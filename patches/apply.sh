@@ -118,4 +118,21 @@ grep -q '^      hl\.monitor(kaizian_whole_rule(rule(monitor\.name, saved), monit
     grep -q '^local function kaizian_whole_rule(r, monitor)$' "$f" || fail "monitor-settings.lua: whole-rule fill not applied"
 ok "monitor-settings.lua (whole monitor rules for Hyprland 0.55)"
 
+# 11. One drawer on the bar: Pocket. The tray keeps its own chevron drawer for every icon not
+#     pinned, so inside Pocket it was a drawer within a drawer. Every icon not hidden sits in
+#     the tray itself, and the chevron is drawn only for bar widgets placed in the tray's own
+#     section (or while one is dragged there), which Kaizian's layout has none of. Hiding an
+#     icon: omarchy bar set omarchy.tray hidden '["<item id>"]' --json
+f=$O/shell/plugins/bar/widgets/Tray.qml
+[[ -f $f ]] || fail "Tray.qml is gone upstream"
+if ! grep -q 'Kaizian: Pocket is the drawer' "$f"; then
+    grep -q '^  readonly property bool hasDrawer: allItems.length > 0 || sectionCount > 0 || barDragging$' "$f" ||
+        fail "Tray.qml: hasDrawer changed upstream"
+    perl -0pi -e 's/(    if \(pinnedIds\.indexOf\(iid\) !== -1\) return "pinned"\n)    return "drawer"\n/$1    return "pinned"  \/\/ Kaizian: Pocket is the drawer\n/' "$f"
+    sed -i 's/^  readonly property bool hasDrawer: allItems.length > 0 || sectionCount > 0 || barDragging$/  readonly property bool hasDrawer: sectionCount > 0 || barDragging/' "$f"
+fi
+grep -q 'return "pinned"  // Kaizian: Pocket is the drawer' "$f" &&
+    grep -q '^  readonly property bool hasDrawer: sectionCount > 0 || barDragging$' "$f" || fail "Tray.qml: drawer not removed"
+ok "Tray.qml (no tray drawer: Pocket is the drawer)"
+
 echo "kaizian patches: all applied to $O"
