@@ -326,7 +326,7 @@ overview_watch() {
     esac
   }
 
-  local reader=$$
+  local reader=$$ shell_pid=$PPID
   {
     local pids=()
     trap 'kill "${pids[@]}" 2>/dev/null' EXIT
@@ -340,8 +340,20 @@ overview_watch() {
     command -v gdbus >/dev/null 2>&1 \
       && { gdbus monitor --system --dest org.freedesktop.UPower 2>/dev/null & pids+=($!); }
     # Nothing here notices the bar going away until the next event, which may
-    # be hours off, so the reader is watched instead.
-    while kill -0 "$reader" 2>/dev/null; do sleep 2; done
+    # be hours off, so the reader is watched instead — and so is the shell
+    # that started it. A shell restart does not end the reader: it is handed to
+    # the user's systemd and goes on waiting for this loop, which saw it alive
+    # and went on too. Each restart left one more pair behind (35 on the test
+    # machine in a day). Its parent changing is the shell gone; a PID check on
+    # the shell itself could be fooled by the number being reused.
+    local stat ppid
+    while kill -0 "$reader" 2>/dev/null; do
+      read -r stat 2>/dev/null </proc/"$reader"/stat || break
+      stat=${stat##*) }
+      read -r _ ppid _ <<<"$stat"
+      [[ $ppid == "$shell_pid" ]] || break
+      sleep 2
+    done
   } | while :; do
         wait_for=$(( switches_at + OVERVIEW_SWITCHES_RECHECK - SECONDS ))
         (( low_at + OVERVIEW_PERIPHERALS_RECHECK - SECONDS < wait_for )) \
