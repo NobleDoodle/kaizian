@@ -135,4 +135,16 @@ grep -q 'return "pinned"  // Kaizian: Pocket is the drawer' "$f" &&
     grep -q '^  readonly property bool hasDrawer: sectionCount > 0 || barDragging$' "$f" || fail "Tray.qml: drawer not removed"
 ok "Tray.qml (no tray drawer: Pocket is the drawer)"
 
+# 12. fontconfig 2.15 (Debian): Omarchy's 50-omarchy.conf *assigns* monospace to JetBrainsMono
+#     Nerd Font, which takes "monospace" out of the pattern before 50-user.conf loads, so the
+#     font chosen with omarchy font set (a prepend_first on "monospace" in the user's
+#     fonts.conf) never matched: the Settings font picker changed the terminals and nothing
+#     else. Prepended instead, JetBrainsMono stays the default and a chosen font goes first.
+f=$O/default/fontconfig/conf.avail/50-omarchy.conf
+[[ -f $f ]] || fail "50-omarchy.conf is gone upstream"
+perl -0pi -e 's{(<test name="family" qual="any">\s*<string>monospace</string>\s*</test>\s*<edit name="family" mode=")assign(" binding="strong">\s*<string>JetBrainsMono Nerd Font</string>)}{${1}prepend$2}' "$f"
+perl -0ne 'exit(/<string>monospace<\/string>\s*<\/test>\s*<edit name="family" mode="prepend" binding="strong">\s*<string>JetBrainsMono Nerd Font/ ? 0 : 1)' "$f" ||
+    fail "50-omarchy.conf: monospace rule changed upstream"
+ok "50-omarchy.conf (monospace prepended, so a chosen font wins)"
+
 echo "kaizian patches: all applied to $O"
