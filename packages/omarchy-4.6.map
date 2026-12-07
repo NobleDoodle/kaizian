@@ -121,7 +121,7 @@ omarchy-power-profiles-daemon apt   power-profiles-daemon
 omarchy-screensaver          build                                  # Rust, Debian backports toolchain
 omarchy-themes-intros        later
 omarchy-themes-loops         later
-omasnap                      later                                  # Omarchy app
+omasnap                      build                                  # 1.27.0, CMake against Debian's Qt 6.8 and layer-shell-qt
 omaview                      later                                  # Omarchy app
 omawrite                     build                                  # 0.7.9, CMake against Debian's Qt 6.8
 owe                          later                                  # Omarchy app
@@ -130,7 +130,7 @@ pamixer                      apt   pamixer
 papers                       apt   papers
 pi-coding-agent              later
 pinta                        later                                  # Debian dropped it
-plain                        later                                  # Omarchy app
+plain                        build                                  # 0.4.2, CMake against Debian's Qt 6.8
 playwright-cli               later
 plocate                      apt   plocate
 plymouth                     apt   plymouth

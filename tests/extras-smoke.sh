@@ -7,7 +7,7 @@ set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 EX=$REPO/out/extras
 [[ -d $EX ]] || { echo "no $EX: run extras/build.sh" >&2; exit 1; }
-sudo podman run --rm --memory=2g -v "$EX":/ex:ro,Z docker.io/library/debian:trixie bash -c '
+sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/library/debian:trixie bash -c '
     export DEBIAN_FRONTEND=noninteractive
     echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
     apt-get update -qq >/dev/null
@@ -33,6 +33,7 @@ sudo podman run --rm --memory=2g -v "$EX":/ex:ro,Z docker.io/library/debian:trix
     check "herdr --version"               "herdr|[0-9]+\.[0-9]+" herdr --version
     # gpu-screen-recorder refuses to run as root: check it as an ordinary user.
     useradd -m smoke
+    mkdir -p -m 0700 /tmp/rt-smoke && chown smoke /tmp/rt-smoke
     check "gpu-screen-recorder --help"    "^usage|options:" runuser -u smoke -- gpu-screen-recorder --help
     check "gsr-kms-server (libraries)"    "" bash -c "ldd /usr/bin/gsr-kms-server | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/gsr-kms-server | grep \"not found\""
     check "omarchy-screensaver --help"    "usage|screensaver" /usr/lib/omarchy-screensaver/omarchy-screensaver --help
@@ -40,6 +41,10 @@ sudo podman run --rm --memory=2g -v "$EX":/ex:ro,Z docker.io/library/debian:trix
     # Qt apps: start offscreen; a clean load runs until the timeout (rc 124) without QML errors.
     check "omacalc (QML loads offscreen)"  "" omacalc
     check "omawrite (QML loads offscreen)" "" omawrite
+    check "omasnap --version"             "^omasnap [0-9]" omasnap --version
+    check "plain --version"               "^plain [0-9]" plain --version
+    check "plain (QML loads offscreen)"    "" runuser -u smoke -- env QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp/rt-smoke plain /etc/hostname
+    check "omasnap OCR (tesseract eng)"   "eng" tesseract --list-langs
     check "qtengine platform theme loads" "" env QT_QPA_PLATFORMTHEME=qtengine QT_DEBUG_PLUGINS=0 omacalc
     echo "smoke: $pass ok, $fail failed"
     ((fail == 0))'

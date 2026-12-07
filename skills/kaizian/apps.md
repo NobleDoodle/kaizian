@@ -8,7 +8,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 |------|---------|----------------|
 | Terminal | foot | `kaizian default terminal <alacritty\|foot\|ghostty\|kitty>` |
 | Browser | Chromium | `kaizian default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
-| Editor (GUI and `$EDITOR`) | Plain, which Kaizian doesn't have yet: set another (nvim, vim, nano are installed) | `kaizian default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
+| Editor (GUI and `$EDITOR`) | Plain | `kaizian default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
 | Dictation | Superwhisper | `kaizian default dictation <superwhisper\|voxtype\|hex>` |
 | Coding agent | chosen at first use | `kaizian default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Nautilus (Omarchy's Folio is not on Kaizian yet) | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which opens Nautilus |

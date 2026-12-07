@@ -79,14 +79,13 @@ than running it.
 |---------|------------|
 | Folio (files) | Nautilus; Super+Shift+F opens it |
 | Omaview (images, video, music) | none chosen: set one with `xdg-mime default` |
-| Plain (editor) | still the default editor setting, but missing: `kaizian default editor nvim` (or vim, nano, ...) |
-| Omasnap (screenshots) | `kaizian capture screenshot` needs it: use `grim` and `slurp` (see capture.md) |
 | Google Chrome | Chromium is the browser |
 | Omacut, Hype, Monologue, Signed, Fantasi, Flowtunes, cliamp, Obsidian, Pinta | not yet |
 | LibreOffice | not preinstalled: `sudo apt install libreoffice` |
 | local AI models (`kaizian models`) | not yet |
 
-Omacalc, Omawrite, Aether, Herdr, LocalSend, btop, the screensaver and the web apps are here.
+Plain (the default editor), Omasnap (screenshots), Omacalc, Omawrite, Aether, Herdr, LocalSend,
+btop, the screensaver and the web apps are here.
 
 ## Kaizian's own pieces
 

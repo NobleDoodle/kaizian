@@ -21,6 +21,8 @@ PIECES=(
   "ttfx|0.5.1|https://github.com/omacom/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
   "omacalc|0.4.2|https://github.com/omacom-io/omacalc/archive/refs/tags/v0.4.2.tar.gz|0d95efcefd22b44c74f502587dc81f21f6dc0e9f46d84117ca8a060f828eb380"
+  "omasnap|1.27.0|https://github.com/omacom/omasnap/archive/refs/tags/v1.27.0.tar.gz|9e5000be952a8204328c470f20c1309d501eb995ea04c9d1f9508ee978d58540"
+  "plain|0.4.2|https://github.com/omacom/plain/archive/refs/tags/v0.4.2.tar.gz|8984138430ed98ddfb2b5b4237301efc3102890299635107a6842d7a57694658"
   "omawrite|0.7.9|https://github.com/omacom/omawrite/archive/refs/tags/v0.7.9.tar.gz|8982f6dde55472aa29168d0b0d66e34229e9ec54ab2ef2e8160a4d70de35ebd7"
   "aether|4.33.0|https://github.com/omacom/aether/archive/refs/tags/v4.33.0.tar.gz|0063835c6c7b8d5325d2e002c1bbf4bf5c3d5a4a3df93538423f0617c62bb9cf"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
@@ -35,6 +37,8 @@ builddeps() {
         tzupdate)            echo "pkg-config ; cargo rustc" ;;
         ttfx)                echo "pkg-config ; cargo rustc" ;;
         omacalc|omawrite)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
+        omasnap)             echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
+        plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         aether)              echo "file ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
@@ -81,6 +85,61 @@ install -D -m 0644 fonts/OFL.txt "$R/usr/share/doc/$NAME/OFL.txt"
 install -D -m 0644 "pkgbuild/$NAME.svg" "$R/usr/share/icons/hicolor/scalable/apps/$NAME.svg"
 install -D -m 0644 "pkgbuild/$NAME.desktop" "$R/usr/share/applications/$NAME.desktop"
 echo "qt6-wayland" >> /out/DEPENDS.extra
+EOS
+    ;;
+    omasnap) cat <<'EOS'
+# Omarchy's screenshot and annotation tool (omarchy-capture-screenshot runs it). Upstream
+# asks for Qt >= 6.8, layer-shell-qt and the staging ext-image-copy-capture protocols:
+# Debian 13 has all three, and Hyprland 0.55 offers the protocols. The tarball unpacks as
+# /src here, not omasnap-<version>, so the version is passed in.
+# QImage::flipped() is Qt 6.9; Qt 6.8's mirrored(horizontal, vertical) does the same.
+sed -i -e 's/\.flipped(Qt::Vertical)/.mirrored(false, true)/g' -e 's/\.flipped(Qt::Horizontal)/.mirrored(true, false)/g' src/stitch.cpp
+! grep -n 'flipped(Qt::' src/*.cpp || { echo "flipped() patch did not apply"; exit 1; }
+echo "patched: stitch.cpp (QImage::flipped -> mirrored, Qt 6.8)"
+# Debian 13 has layer-shell-qt 6.3.4: no Window::setScreen (6.4) and no setActivateOnShow.
+# The QWindow's own screen with ScreenFromQWindow places the overlay the same way; the
+# overlay already takes exclusive keyboard focus, which Hyprland gives it as it maps.
+sed -i -e 's|^  layerWindow->setScreen(targetScreen);$|  window->setScreen(targetScreen);\n  layerWindow->setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow);|' \
+       -e '/^  layerWindow->setActivateOnShow(true);$/d' src/main.cpp
+grep -q 'setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow)' src/main.cpp && ! grep -n 'setActivateOnShow\|layerWindow->setScreen(' src/main.cpp ||
+    { echo "layer-shell-qt 6.3 patch did not apply"; exit 1; }
+echo "patched: main.cpp (layer-shell-qt 6.3 screen placement)"
+# Qt 6.8's offscreen backing store is Format_RGB32 (no alpha) where Qt 6.9+'s keeps it:
+# the repaint check compares alpha only when the backing store has an alpha channel.
+f=tests/editor-smoke.cpp
+sed -i -e 's|^    if (shown.size() != fresh.size())$|    const bool storeHasAlpha = static_cast<QImage *>(device)->hasAlphaChannel();\n    if (shown.size() != fresh.size())|' \
+       -e 's|^            std::abs(qAlpha(was\[x\]) - qAlpha(want\[x\])) > slop)$|            (storeHasAlpha \&\& std::abs(qAlpha(was[x]) - qAlpha(want[x])) > slop))|' "$f"
+[[ "$(grep -c 'storeHasAlpha' "$f")" == 2 ]] || { echo "offscreen alpha test patch did not apply"; exit 1; }
+echo "patched: tests/editor-smoke.cpp (Qt 6.8 offscreen backing store has no alpha)"
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DOMASNAP_VERSION="$VER"
+cmake --build build -j3 -- -k 0      # -k 0: every compile error at once, not the first
+# Upstream's own smoke suite, offscreen, as the Arch package's check() runs it.
+rt=$(mktemp -d); QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 XDG_RUNTIME_DIR=$rt ctest --test-dir build --output-on-failure --no-tests=error
+DESTDIR="$R" cmake --install build
+install -D -m 0644 README.md "$R/usr/share/doc/omasnap/README.md"
+install -D -m 0644 LICENSE "$R/usr/share/doc/omasnap/LICENSE"
+# Run, not linked: OCR (tesseract), the clipboard (wl-copy), Open (xdg-open), Wayland Qt.
+echo "qt6-wayland tesseract-ocr tesseract-ocr-eng wl-clipboard xdg-utils" >> /out/DEPENDS.extra
+EOS
+    ;;
+    plain) cat <<'EOS'
+# Omarchy's default text editor. Its version comes from the source folder's name
+# (plain-<version>), so it builds from a copy named that way.
+cp -a . "/tmp/plain-$VER" && cd "/tmp/plain-$VER"
+# Its tests sort names naturally (file9 before file10), which Qt's collator does in a real
+# locale but not in the container's C locale, as on any desktop: test in en_US.UTF-8.
+sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen && locale-gen >/dev/null
+export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j2
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --no-tests=error
+install -D -m 0755 build/plain "$R/usr/bin/plain"
+install -D -m 0644 LICENSE "$R/usr/share/doc/plain/LICENSE"
+install -D -m 0644 README.md "$R/usr/share/doc/plain/README.md"
+install -D -m 0644 pkgbuild/plain.svg "$R/usr/share/icons/hicolor/scalable/apps/plain.svg"
+install -D -m 0644 pkgbuild/plain.desktop "$R/usr/share/applications/plain.desktop"
+# Wayland Qt, and the portal its Open and Save dialogs go through.
+echo "qt6-wayland xdg-desktop-portal" >> /out/DEPENDS.extra
 EOS
     ;;
     aether) cat <<'EOS'
@@ -136,6 +195,8 @@ EOS
     esac
 }
 
+# Host networking: a build only reaches out (apt, the pinned sources), and Kaizian's
+# firewall denies routed traffic, which leaves a bridged container without a network.
 want=("$@")
 for p in "${PIECES[@]}"; do
     IFS='|' read -r name ver src pin <<<"$p"
@@ -146,8 +207,8 @@ for p in "${PIECES[@]}"; do
     echo "== $name $ver"
     rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"
     IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
-    sudo podman run --rm --memory=3g --memory-swap=3g -v "$OUT/$name":/out:Z \
-        -e NAME="$name" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
+    sudo podman run --rm --network host --memory=3g --memory-swap=3g -v "$OUT/$name":/out:Z \
+        -e NAME="$name" -e VER="$ver" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
         -e RECIPE="$(recipe "$name")" docker.io/library/debian:trixie bash -c '
         set -euo pipefail
         export DEBIAN_FRONTEND=noninteractive R=/out/root

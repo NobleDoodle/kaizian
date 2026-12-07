@@ -111,7 +111,7 @@ Kaizian is built on:
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 | **Settings** (`kaizian-settings [page]`) | One window for the desktop's settings | the same files these guides name |
 
-The default apps are foot, Chromium, Nautilus (files), Papers (PDF) and Omawrite (Markdown); [`apps.md`](apps.md) has the full list and how to change each, and [`kaizian.md`](kaizian.md) the Omarchy apps Kaizian doesn't have yet.
+The default apps are foot, Chromium, Plain (editor), Nautilus (files), Papers (PDF) and Omawrite (Markdown); [`apps.md`](apps.md) has the full list and how to change each, and [`kaizian.md`](kaizian.md) the Omarchy apps Kaizian doesn't have yet.
 
 ## Command Discovery
 

@@ -69,7 +69,7 @@ image. Local changes are lost when it is replaced, and break what the patches fi
          '''| **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 | **Settings** (`kaizian-settings [page]`) | One window for the desktop's settings | the same files these guides name |'''),
         ('''The default apps are foot, Google Chrome, Plain (editor), Folio (files), and Omaview (images, video, music); [`apps.md`](apps.md) has the full list and how to change each.''',
-         '''The default apps are foot, Chromium, Nautilus (files), Papers (PDF) and Omawrite (Markdown); [`apps.md`](apps.md) has the full list and how to change each, and [`kaizian.md`](kaizian.md) the @@OMARCHY@@ apps Kaizian doesn't have yet.'''),
+         '''The default apps are foot, Chromium, Plain (editor), Nautilus (files), Papers (PDF) and Omawrite (Markdown); [`apps.md`](apps.md) has the full list and how to change each, and [`kaizian.md`](kaizian.md) the @@OMARCHY@@ apps Kaizian doesn't have yet.'''),
         ('''| `omarchy update` / `snapshot` | System updates and snapshots | `omarchy update` |''',
          '''| `omarchy snapshot` | Snapshots (apt also takes one around every run) | `omarchy snapshot create` |'''),
         ('''omarchy update                  # Full system update
@@ -103,8 +103,6 @@ It wipes customizations: confirm with the user before running it. `@@omarchy@@ r
     ],
     'omarchy/apps.md': [
         ('''| Browser | Google Chrome | `omarchy default browser''', '''| Browser | Chromium | `omarchy default browser'''),
-        ('''| Editor (GUI and `$EDITOR`) | Plain |''',
-         '''| Editor (GUI and `$EDITOR`) | Plain, which Kaizian doesn't have yet: set another (nvim, vim, nano are installed) |'''),
         ('''| Files | Folio | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Folio |''',
          '''| Files | Nautilus (@@OMARCHY@@'s Folio is not on Kaizian yet) | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which opens Nautilus |'''),
         ('''| Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |''',
@@ -143,18 +141,6 @@ omarchy snapshot create               # Or: omarchy snapshot restore
 ''', ''),
         (re.compile(r'^Both package hooks run as your user.*$', re.M),
          '''@@OMARCHY@@'s two package hooks, `post-update.d` and `pre-refresh-pacman.d`, belong to its pacman update and never run on Kaizian. To run something after every apt transaction, that is an apt hook: a `DPkg::Post-Invoke` line in a file in `/etc/apt/apt.conf.d/` (root's: show the user the file and ask first; Kaizian's own snapshot hook is `/etc/apt/apt.conf.d/` too).'''),
-    ],
-    'omarchy/capture.md': [
-        ('''## Screenshots
-
-''', '''## Screenshots
-
-On Kaizian, the screenshot commands below need Omasnap, which is not on Kaizian yet. Until it
-is, use `grim` and `slurp` (both installed): `grim -g "$(slurp)" ~/Pictures/shot.png` for a
-region, `grim ~/Pictures/shot.png` for every screen, `grim - | wl-copy` to the clipboard.
-Screen recording works as written.
-
-'''),
     ],
     'omarchy/theming.md': [
         ('''built-in one. See `docs/theming.md` in the Omarchy repo.''',

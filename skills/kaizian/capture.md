@@ -5,11 +5,6 @@ the screen, or sharing files with other machines.
 
 ## Screenshots
 
-On Kaizian, the screenshot commands below need Omasnap, which is not on Kaizian yet. Until it
-is, use `grim` and `slurp` (both installed): `grim -g "$(slurp)" ~/Pictures/shot.png` for a
-region, `grim ~/Pictures/shot.png` for every screen, `grim - | wl-copy` to the clipboard.
-Screen recording works as written.
-
 ```bash
 kaizian screenshot                            # Interactive smart-region flow
 kaizian capture screenshot region             # Select a region

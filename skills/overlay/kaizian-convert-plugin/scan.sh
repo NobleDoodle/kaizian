@@ -73,7 +73,7 @@ if [[ -d $OMARCHY_PATH/bin ]]; then
 fi
 
 # Omarchy apps not on Kaizian yet.
-hit APPS '\b(folio|omaview|omasnap|omacut|monologue|fantasi|flowtunes|cliamp|playwright-cli)\b' "${code_files[@]}"
+hit APPS '\b(folio|omaview|omacut|monologue|fantasi|flowtunes|cliamp|playwright-cli)\b' "${code_files[@]}"
 
 # Things Kaizian does its own way.
 hit KAIZIAN '"clonedFrom"[[:space:]]*:[[:space:]]*"omarchy\.lock"|omarchy-shell[^"]*\bsettings\b|"omarchy-shell",[[:space:]]*"settings"' "${code_files[@]}"
