@@ -68,7 +68,7 @@ gliff                        later                                  # Omarchy ap
 gnome-disk-utility           apt   gnome-disk-utility
 gnome-keyring                apt   gnome-keyring
 gnome-themes-extra           apt   gnome-themes-extra
-google-chrome                later                                  # Google's own apt repo
+google-chrome                repo:google-chrome google-chrome-stable
 gpu-screen-recorder          build                                  # 6.2.1, meson against Debian's ffmpeg/VA-API/PipeWire; gsr-kms-server gets cap_sys_admin
 greetd                       bp    greetd
 grim                         apt   grim
@@ -128,7 +128,7 @@ owe                          later                                  # Omarchy ap
 pacman-contrib               none                                   # pacman tooling
 pamixer                      apt   pamixer
 papers                       apt   papers
-pi-coding-agent              later
+pi-coding-agent              agent pi            gh:earendil-works/pi:pi-linux-x64\.tar\.gz
 pinta                        later                                  # Debian dropped it
 plain                        build                                  # 0.4.2, CMake against Debian's Qt 6.8
 playwright-cli               later

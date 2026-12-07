@@ -10,6 +10,9 @@
 #   defaults_system     the themes, the plugins' system parts, /etc/skel
 
 DEFAULT_BAR=io.github.nobledoodle.buoybar
+DEFAULT_BROWSER=brave-origin     # Brave Origin, from Brave's apt repository (pkg/repos/brave.repo)
+DEFAULT_TERMINAL=com.mitchellh.ghostty.desktop   # Ghostty, built by extras/build.sh
+DEFAULT_SHELL=fish                # zsh and bash are a choice away: kaizian default shell
 DEFAULT_MONO_FONT="Noto Mono"   # monospace: terminals, the bar, code (Omarchy ships JetBrainsMono Nerd Font)
 # Theme Sync's GTK 3 theme and its default icon set, from upstream (not in Debian).
 ADW_GTK3_VER=v6.5
@@ -154,8 +157,22 @@ SH
     [[ -f /usr/share/icons/capitaine-cursors/index.theme ]] || warn "Capitaine cursors are not installed (extras): the cursor falls back to Adwaita"
     glib-compile-schemas /usr/share/glib-2.0/schemas
 
+    defaults_apps
+
     log "New accounts: plugins, Buoybar, bar layout, spacing, font sizes, keybindings..."
     defaults_home /etc/skel
+}
+
+# defaults_apps: the default browser and shell, installed in the image (the terminal,
+# Ghostty, comes with the extras).
+defaults_apps() {
+    log "Default apps: Brave Origin, fish..."
+    install_core fish >/dev/null || die "fish did not install"
+    # Brave's repository through the package layer, as "kaizian install browser" adds it.
+    KZ_PKG_DIR=/usr/share/kaizian/pkg bash -c 'source /usr/share/kaizian/pkg/lib.sh && kz_repo_ensure brave' ||
+        die "Brave's apt repository was not added"
+    install_core brave-origin >/dev/null || die "Brave Origin did not install"
+    command -v ghostty >/dev/null || warn "Ghostty is not installed (extras): the terminal falls back to foot"
 }
 
 # defaults_home <home>: Kaizian's plugins and settings into a home (/etc/skel, or an
@@ -190,6 +207,7 @@ defaults_home() {
         bash "$OMARCHY/bin/omarchy-font-set" "$DEFAULT_MONO_FONT" >/dev/null || warn "default font $DEFAULT_MONO_FONT not set"
     grep -qF "<string>$DEFAULT_MONO_FONT</string>" "$h/.config/fontconfig/fonts.conf" 2>/dev/null ||
         warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
+    defaults_apps_home "$h"
     # The cursor for apps that read the XCursor default theme rather than the session's.
     install -d "$h/.local/share/icons/default"
     printf '[Icon Theme]\nInherits=capitaine-cursors\n' > "$h/.local/share/icons/default/index.theme"
@@ -241,4 +259,24 @@ if "org.kaizian.lockscreen" not in restores:
 json.dump(d, open(path, "w"), indent=2, ensure_ascii=False)
 open(path, "a").write("\n")
 PY
+}
+
+# defaults_apps_home <home>: Brave Origin as the default browser, set up as Omarchy's
+# browser installer sets it up (switches file, Omarchy's helpers for it, system title bar);
+# Ghostty as the terminal; fish with Kaizian's setup.
+defaults_apps_home() {
+    local h=$1
+    install -m 0644 "$OMARCHY/config/chromium-flags.conf" "$h/.config/$DEFAULT_BROWSER-flags.conf"
+    env -u XDG_CONFIG_HOME HOME="$h" OMARCHY_PATH="$OMARCHY" PATH="$OMARCHY/bin:$PATH" \
+        bash -c 'omarchy-install-chromium-copy-url && omarchy-install-chromium-ytdlp' >/dev/null ||
+        warn "Omarchy's browser helpers were not registered for Brave Origin"
+    install -d "$h/.config/BraveSoftware/Brave-Origin/Default"
+    printf '{"browser":{"custom_chrome_frame":false}}\n' > "$h/.config/BraveSoftware/Brave-Origin/Default/Preferences"
+    # What `xdg-settings set default-web-browser` writes.
+    python3 "$HERE/lib/mimeapps-set.py" "$h/.config/mimeapps.list" "$DEFAULT_BROWSER.desktop" \
+        text/html x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown
+    printf '%s\n' "$DEFAULT_TERMINAL" > "$h/.config/xdg-terminals.list"
+    install -d "$h/.config/fish/conf.d"
+    printf '# Kaizian: Omarchy'"'"'s environment, prompt, tools and aliases for fish.\nsource /usr/share/kaizian/shell/kaizian.fish\n' \
+        > "$h/.config/fish/conf.d/kaizian.fish"
 }

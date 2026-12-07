@@ -1,0 +1,414 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import qs.Commons
+// Named as well: Qt 6.12 gave QtQuick a `Color` of its own (see Settings' Palette).
+import qs.Commons as Commons
+
+// Kaizian Welcome (alpha): a first-login walk through the default apps — browser,
+// terminal, shell, editor, AI agent and dictation. Every choice is made with the same
+// `kaizian default ...` command the Setup menu and Settings use, so Welcome never writes
+// a setting itself; a choice that has to be installed opens a terminal for the password,
+// and Welcome watches until the choice has taken.
+Item {
+  id: root
+
+  // ---------------- palette (the theme's own colors, as Settings draws them) ----
+  readonly property var theme: Commons.ShellColor || Commons.Color
+  readonly property color foreground: theme.popups.text
+  readonly property color background: Qt.rgba(theme.popups.background.r, theme.popups.background.g, theme.popups.background.b, 1)
+  readonly property color accent: theme.accent
+  function shade(a) { return Qt.rgba(foreground.r, foreground.g, foreground.b, a) }
+  function tint(a) { return Qt.rgba(accent.r, accent.g, accent.b, a) }
+  readonly property color muted: shade(0.62)
+  readonly property color hairline: shade(0.14)
+  readonly property color surface: shade(0.05)
+  readonly property string fontFamily: Style.font.family
+  function px(n) { return Style.space(n) }
+
+  readonly property string helper: decodeURIComponent(String(Qt.resolvedUrl("bin/welcome-state")).replace(/^file:\/\//, ""))
+  readonly property string doneFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/kaizian/welcome-done"
+
+  // ---------------- the steps --------------------------------------------------
+  readonly property var steps: [
+    { id: "welcome", title: "Welcome" },
+    { id: "browser", title: "Browser", command: "omarchy-default-browser",
+      lead: "The browser links open in. Brave Origin comes with Kaizian; the others install when you choose them.",
+      options: [
+        { id: "brave-origin", name: "Brave Origin", note: "Brave, without the extras. Included." },
+        { id: "chromium", name: "Chromium", note: "The open-source base of Chrome." },
+        { id: "firefox", name: "Firefox", note: "Mozilla's browser." },
+        { id: "zen", name: "Zen", note: "A calm Firefox, with vertical tabs." },
+        { id: "vivaldi", name: "Vivaldi", note: "Every setting you could want." },
+        { id: "brave", name: "Brave", note: "Brave, with Rewards, Wallet and Leo." },
+        { id: "chrome", name: "Chrome", note: "Google's browser." },
+        { id: "edge", name: "Edge", note: "Microsoft's browser." },
+        { id: "ladybird", name: "Ladybird", note: "A new, independent engine. Alpha." }
+      ] },
+    { id: "terminal", title: "Terminal", command: "omarchy-default-terminal",
+      lead: "The terminal Super+Return opens.",
+      options: [
+        { id: "ghostty", name: "Ghostty", note: "Fast and native. The default." },
+        { id: "foot", name: "Foot", note: "Small and quick, Wayland only." },
+        { id: "alacritty", name: "Alacritty", note: "GPU-drawn and minimal." },
+        { id: "kitty", name: "Kitty", note: "GPU-drawn, with images and tabs." }
+      ] },
+    { id: "shell", title: "Shell", command: "omarchy-default-shell",
+      lead: "The shell your terminals start. Each comes with Kaizian's prompt, tools and shortcuts.",
+      options: [
+        { id: "fish", name: "Fish", note: "Suggests as you type. The default." },
+        { id: "zsh", name: "Zsh", note: "Bash-like, with better completion." },
+        { id: "bash", name: "Bash", note: "The classic most guides assume." }
+      ] },
+    { id: "editor", title: "Editor", command: "omarchy-default-editor",
+      lead: "The editor that opens text and config files, and the one git and sudoedit use.",
+      options: [
+        { id: "plain", name: "Plain", note: "Omarchy's editor for config files. The default." },
+        { id: "nvim", name: "Neovim", note: "Vim, extended. In the terminal." },
+        { id: "vim", name: "Vim", note: "In the terminal." },
+        { id: "helix", name: "Helix", note: "A modal editor that works out of the box." },
+        { id: "emacs", name: "Emacs", note: "With Omarchy's Emacs setup." },
+        { id: "code", name: "VS Code", note: "Microsoft's editor." },
+        { id: "cursor", name: "Cursor", note: "An editor built around AI." },
+        { id: "zed", name: "Zed", note: "Fast and collaborative." },
+        { id: "sublime_text", name: "Sublime Text", note: "Quick, and paid after the trial." }
+      ] },
+    { id: "agent", title: "AI agent", command: "omarchy-default-agent", optional: true,
+      lead: "The coding agent the Agent launcher opens. You can skip this and pick one later.",
+      options: [
+        { id: "claude", name: "Claude Code", note: "Anthropic." },
+        { id: "codex", name: "Codex", note: "OpenAI." },
+        { id: "opencode", name: "OpenCode", note: "Open source, any model." },
+        { id: "grok", name: "Grok", note: "xAI." },
+        { id: "copilot", name: "Copilot", note: "GitHub." },
+        { id: "crush", name: "Crush", note: "Charm." },
+        { id: "cursor-agent", name: "Cursor Agent", note: "Cursor, in the terminal." },
+        { id: "amp", name: "Amp", note: "Sourcegraph." },
+        { id: "kimi", name: "Kimi", note: "Moonshot AI." },
+        { id: "qwen", name: "Qwen Code", note: "Alibaba." },
+        { id: "kilo", name: "Kilo", note: "Open source." },
+        { id: "devin", name: "Devin", note: "Cognition." },
+        { id: "pi", name: "Pi", note: "A small, open agent." },
+        { id: "openclaw", name: "OpenClaw", note: "A personal assistant." }
+      ] },
+    { id: "dictation", title: "Dictation", command: "omarchy-default-dictation", optional: true,
+      lead: "Speech to text, offline. Hold the dictation key, speak, and it types.",
+      options: [
+        { id: "voxtype", name: "Voxtype", note: "Open source, offline. Included." },
+        { id: "hex", name: "Hex", note: "Anomaly's dictation app (Linux beta)." }
+      ] },
+    { id: "done", title: "Done" }
+  ]
+
+  property int index: 0
+  readonly property var step: steps[index]
+  property var state: ({})
+  property bool loaded: false
+  // What is picked on each page; starts at the current default.
+  property var picked: ({})
+  // A choice being applied: the option, and how long Welcome has waited for it.
+  property string applying: ""
+  property int waited: 0
+
+  function nameFor(stepId, opt) {
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i].id !== stepId) continue
+      var o = steps[i].options || []
+      for (var j = 0; j < o.length; j++) if (o[j].id === opt) return o[j].name
+    }
+    return opt
+  }
+  function current(stepId) { return (state[stepId] || {}).current || "" }
+  function installed(stepId, opt) { return !!(((state[stepId] || {}).installed || {})[opt]) }
+  function pickedFor(stepId) {
+    if (picked[stepId] !== undefined) return picked[stepId]
+    return current(stepId)
+  }
+  function pick(opt) {
+    var p = Object.assign({}, picked); p[step.id] = opt; picked = p
+  }
+  function refresh() { stateProc.running = true }
+
+  function next() {
+    if (!step.command) { go(index + 1); return }
+    var choice = pickedFor(step.id)
+    if (choice === "" || choice === current(step.id)) { go(index + 1); return }
+    applying = choice; waited = 0
+    applyProc.command = [step.command, choice]
+    applyProc.running = true
+    watch.start()
+  }
+  function go(i) {
+    applying = ""; watch.stop()
+    index = Math.max(0, Math.min(steps.length - 1, i))
+    if (step.id === "done") markDone.running = true
+  }
+
+  Process {
+    id: stateProc
+    command: ["bash", root.helper]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        try {
+          var next = JSON.parse(text)
+          if (next && typeof next === "object") { root.state = next; root.loaded = true }
+        } catch (e) {}
+        // A choice taken (in its terminal, perhaps): on to the next page.
+        if (root.applying !== "" && root.current(root.step.id) === root.applying) root.go(root.index + 1)
+      }
+    }
+  }
+  Process { id: applyProc }
+  Process { id: markDone; command: ["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && touch \"$1\"", "welcome", root.doneFile] }
+  // While a choice installs in its terminal, ask again every two seconds.
+  Timer {
+    id: watch
+    interval: 2000; repeat: true
+    onTriggered: { root.waited += 2; if (!stateProc.running) root.refresh() }
+  }
+
+  Component.onCompleted: {
+    // KAIZIAN_WELCOME_PAGE=<step id> opens on that page (for checking a page by itself).
+    var page = Quickshell.env("KAIZIAN_WELCOME_PAGE") || ""
+    for (var i = 0; i < steps.length; i++) if (steps[i].id === page) index = i
+    refresh()
+  }
+
+  function show() { window.visible = true }
+
+  FloatingWindow {
+    id: window
+    visible: false
+    title: "Welcome"
+    color: root.background
+    implicitWidth: root.px(1040)
+    implicitHeight: root.px(700)
+    onVisibleChanged: if (!visible) Qt.quit()
+
+    Item {
+      anchors.fill: parent
+      focus: true
+      Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_Escape) { Qt.quit(); event.accepted = true }
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { root.next(); event.accepted = true }
+      }
+
+      RowLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        // ---- the steps -------------------------------------------------------
+        Rectangle {
+          Layout.fillHeight: true
+          Layout.preferredWidth: root.px(260)
+          color: root.surface
+          Column {
+            anchors.fill: parent
+            anchors.margins: root.px(28)
+            spacing: root.px(6)
+            Text {
+              text: "Kaizian"
+              color: root.accent
+              font.family: root.fontFamily
+              font.pixelSize: root.px(26)
+              font.weight: Font.DemiBold
+              bottomPadding: root.px(18)
+            }
+            Repeater {
+              model: root.steps
+              delegate: Rectangle {
+                id: stepRow
+                required property var modelData
+                required property int index
+                width: parent ? parent.width : 0
+                height: root.px(40)
+                radius: root.px(8)
+                color: stepRow.index === root.index ? root.tint(0.18) : "transparent"
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  x: root.px(12)
+                  text: stepRow.modelData.title
+                  color: stepRow.index === root.index ? root.foreground : (stepRow.index < root.index ? root.muted : root.shade(0.45))
+                  font.family: root.fontFamily
+                  font.pixelSize: root.px(15)
+                }
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  anchors.right: parent.right
+                  anchors.rightMargin: root.px(12)
+                  visible: !!stepRow.modelData.command
+                  text: root.nameFor(stepRow.modelData.id, root.pickedFor(stepRow.modelData.id))
+                  color: root.muted
+                  font.family: root.fontFamily
+                  font.pixelSize: root.px(12)
+                }
+                MouseArea { anchors.fill: parent; onClicked: root.go(stepRow.index) }
+              }
+            }
+          }
+        }
+
+        // ---- the page --------------------------------------------------------
+        ColumnLayout {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          Layout.margins: root.px(40)
+          spacing: root.px(18)
+
+          Text {
+            Layout.fillWidth: true
+            text: root.step.id === "welcome" ? ("Welcome" + (root.state.user ? ", " + root.state.user : "")) :
+                  root.step.id === "done" ? "You're all set" : root.step.title
+            color: root.foreground
+            font.family: root.fontFamily
+            font.pixelSize: root.px(30)
+            font.weight: Font.DemiBold
+          }
+          Text {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            color: root.muted
+            font.family: root.fontFamily
+            font.pixelSize: root.px(15)
+            text: root.step.id === "welcome"
+              ? "Let's choose the apps you work with: your browser, terminal, shell, editor, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
+              : root.step.id === "done"
+              ? "Your defaults are set. Change them any time from Setup > Defaults in the Kaizian menu, or in Settings. Welcome won't open by itself again; find it in the app launcher."
+              : root.step.lead
+          }
+
+          // Options, two columns of cards.
+          GridLayout {
+            Layout.fillWidth: true
+            visible: !!root.step.options
+            columns: (root.step.options || []).length > 9 ? 3 : 2
+            columnSpacing: root.px(12)
+            rowSpacing: root.px(12)
+            Repeater {
+              model: root.step.options || []
+              delegate: Rectangle {
+                id: card
+                required property var modelData
+                readonly property bool chosen: root.pickedFor(root.step.id) === card.modelData.id
+                readonly property bool isDefault: root.current(root.step.id) === card.modelData.id
+                readonly property bool have: root.installed(root.step.id, card.modelData.id)
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.px(74)
+                radius: root.px(10)
+                color: card.chosen ? root.tint(0.16) : (hover.containsMouse ? root.shade(0.07) : root.surface)
+                border.width: card.chosen ? 2 : 1
+                border.color: card.chosen ? root.accent : root.hairline
+                Column {
+                  anchors.left: parent.left
+                  anchors.right: badge.left
+                  anchors.verticalCenter: parent.verticalCenter
+                  anchors.leftMargin: root.px(16)
+                  anchors.rightMargin: root.px(8)
+                  spacing: root.px(4)
+                  Text {
+                    text: card.modelData.name
+                    color: root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: root.px(16)
+                    font.weight: Font.Medium
+                  }
+                  Text {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: card.modelData.note
+                    color: root.muted
+                    font.family: root.fontFamily
+                    font.pixelSize: root.px(12)
+                  }
+                }
+                Text {
+                  id: badge
+                  anchors.right: parent.right
+                  anchors.rightMargin: root.px(16)
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: card.isDefault ? "Current" : (card.have ? "Installed" : "Installs")
+                  color: card.isDefault ? root.accent : root.muted
+                  font.family: root.fontFamily
+                  font.pixelSize: root.px(12)
+                }
+                MouseArea {
+                  id: hover
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  onClicked: root.pick(card.modelData.id)
+                  onDoubleClicked: { root.pick(card.modelData.id); root.next() }
+                }
+              }
+            }
+          }
+
+          Item { Layout.fillHeight: true }
+
+          // What is happening with a choice being applied.
+          Text {
+            Layout.fillWidth: true
+            visible: root.applying !== ""
+            wrapMode: Text.WordWrap
+            color: root.accent
+            font.family: root.fontFamily
+            font.pixelSize: root.px(14)
+            text: root.waited < 4 ? "Setting up…"
+                : "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's done."
+          }
+
+          // ---- buttons ---------------------------------------------------------
+          RowLayout {
+            Layout.fillWidth: true
+            spacing: root.px(10)
+            Repeater {
+              model: [
+                { label: "Back", show: root.index > 0 && root.step.id !== "done", act: function() { root.go(root.index - 1) } },
+                { label: root.applying !== "" ? "Continue anyway" : "Skip", show: !!root.step.command, act: function() { root.go(root.index + 1) } }
+              ]
+              delegate: Rectangle {
+                id: btn
+                required property var modelData
+                visible: btn.modelData.show
+                Layout.preferredHeight: root.px(42)
+                Layout.preferredWidth: label.implicitWidth + root.px(36)
+                radius: root.px(8)
+                color: btnHover.containsMouse ? root.shade(0.1) : "transparent"
+                border.width: 1
+                border.color: root.hairline
+                Text { id: label; anchors.centerIn: parent; text: btn.modelData.label; color: root.foreground; font.family: root.fontFamily; font.pixelSize: root.px(14) }
+                MouseArea { id: btnHover; anchors.fill: parent; hoverEnabled: true; onClicked: btn.modelData.act() }
+              }
+            }
+            Item { Layout.fillWidth: true }
+            Rectangle {
+              Layout.preferredHeight: root.px(42)
+              Layout.preferredWidth: primary.implicitWidth + root.px(44)
+              radius: root.px(8)
+              color: primaryHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent
+              opacity: root.applying !== "" ? 0.5 : 1
+              Text {
+                id: primary
+                anchors.centerIn: parent
+                text: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue"
+                color: root.background
+                font.family: root.fontFamily
+                font.pixelSize: root.px(14)
+                font.weight: Font.DemiBold
+              }
+              MouseArea {
+                id: primaryHover
+                anchors.fill: parent
+                hoverEnabled: true
+                enabled: root.applying === ""
+                onClicked: root.step.id === "done" ? Qt.quit() : root.next()
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

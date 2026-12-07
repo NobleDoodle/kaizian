@@ -83,7 +83,11 @@ fi
 # 4. The owner's account
 # =====================================================================================
 log "Creating $USERNAME..."
-useradd -m -U -s /bin/bash -c "$FULL_NAME" "$USERNAME"
+# Fish is Kaizian's shell (the image has it, with Kaizian's setup in /etc/skel); zsh and
+# bash are a choice away in Welcome or with `kaizian default shell`.
+login_shell=/usr/bin/fish
+[[ -x $login_shell ]] && grep -qxF "$login_shell" /etc/shells || login_shell=/bin/bash
+useradd -m -U -s "$login_shell" -c "$FULL_NAME" "$USERNAME"
 usermod -p "$USER_HASH" "$USERNAME"
 # wheel as well as Debian's sudo: Omarchy's sudo rules and scripts name wheel.
 for g in sudo wheel video audio render input netdev plugdev bluetooth lp; do

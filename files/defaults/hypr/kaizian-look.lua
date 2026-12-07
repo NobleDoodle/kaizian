@@ -21,3 +21,4 @@ hl.env("HYPRCURSOR_SIZE", "36")
 -- Settings (kaizian-settings) is a Quickshell window titled "Settings": floated and
 -- centered like Omarchy's own utility windows. Everything else about it is yours.
 o.window({ class = "^org\\.quickshell$", title = "^Settings$" }, { float = true, center = true, size = { 1200, 820 } })
+o.window({ class = "^org\\.quickshell$", title = "^Welcome$" }, { float = true, center = true, size = { 1040, 700 } })

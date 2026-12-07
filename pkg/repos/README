@@ -1,0 +1,14 @@
+Vendor apt repositories Kaizian adds on demand (pkg/lib.sh kz_repo_ensure), one file per
+repository, KEY=value lines (never sourced):
+  KEY_URL     the vendor's signing key (armored or binary)
+  KEY_FPR     its primary key fingerprint: the key is refused unless it matches
+  URIS SUITES COMPONENTS ARCH    the deb822 source
+  KEYRING     where the key goes (the vendor's own path, so its packages' scripts
+              recognize the source as already there)
+  SOURCES     the .sources file name (the vendor's own, for the same reason)
+  NO_REPO_ADD /etc/default/<file> that stops the package's cron job adding a second,
+              conflicting source (Chrome-style packages)
+  DEBCONF     a debconf selection set before install (VS Code's repository question)
+  PIN_ORIGIN  pin this origin above Debian's packages of the same name
+A source already present for the same URI (added by hand or by the vendor's script) is
+left as it is.

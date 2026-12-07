@@ -1,0 +1,9 @@
+KEY_URL=https://packages.microsoft.com/keys/microsoft.asc
+KEY_FPR=BC528686B50D79E339D3721CEB3E94ADBE1229CF
+URIS=https://packages.microsoft.com/repos/code
+SUITES=stable
+COMPONENTS=main
+ARCH=amd64
+KEYRING=/usr/share/keyrings/microsoft.gpg
+SOURCES=vscode.sources
+DEBCONF=code code/add-microsoft-repo boolean false

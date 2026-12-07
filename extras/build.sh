@@ -24,6 +24,10 @@ PIECES=(
   "omasnap|1.27.0|https://github.com/omacom/omasnap/archive/refs/tags/v1.27.0.tar.gz|9e5000be952a8204328c470f20c1309d501eb995ea04c9d1f9508ee978d58540"
   "plain|0.4.2|https://github.com/omacom/plain/archive/refs/tags/v0.4.2.tar.gz|8984138430ed98ddfb2b5b4237301efc3102890299635107a6842d7a57694658"
   "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
+  "ghostty|1.4.0|https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz|cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005"
+  "omazed|2.3.0|https://github.com/aps6/omazed/archive/refs/tags/v2.3.0.tar.gz|1018b89cb5bc0e559dc2a5524ea789c317b51df416a634f2d5d1710b2ea9f659"
+  "omarchy-emacs|1.10.1|https://github.com/scottjones/omarchy-emacs/archive/refs/tags/v1.10.1.tar.gz|c3c106ca3fb8a90c2132916f5ddd7e7fb8d8b504025c841f676a9502c31a9a49"
+  "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
   "omawrite|0.7.9|https://github.com/omacom/omawrite/archive/refs/tags/v0.7.9.tar.gz|8982f6dde55472aa29168d0b0d66e34229e9ec54ab2ef2e8160a4d70de35ebd7"
   "aether|4.33.0|https://github.com/omacom/aether/archive/refs/tags/v4.33.0.tar.gz|0063835c6c7b8d5325d2e002c1bbf4bf5c3d5a4a3df93538423f0617c62bb9cf"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
@@ -41,6 +45,8 @@ builddeps() {
         omasnap)             echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
+        ghostty)             echo "pkg-config xz-utils gettext minisign pandoc libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libonig-dev libbz2-dev libx11-dev libwayland-dev wayland-protocols libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev zlib1g-dev libpixman-1-dev libglib2.0-dev ;" ;;
+        omazed|omarchy-emacs|openclaw) echo ";" ;;
         aether)              echo "file ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
@@ -159,6 +165,84 @@ cp -dr --no-preserve=ownership dist/light "$R/usr/share/icons/capitaine-cursors-
 install -D -m 0644 COPYING "$R/usr/share/doc/capitaine-cursors/COPYING"
 EOS
     ;;
+    ghostty) cat <<'EOS'
+# Kaizian's default terminal (not in Debian 13), from the official release tarball: it
+# carries the compiled UI files, so Debian's older blueprint-compiler isn't needed. Its
+# minisign signature is checked too, against the key in Ghostty's PACKAGING.md. Built
+# with the Zig its build.zig.zon asks for (0.17.0, pinned); Zig dependencies by checksum.
+curl -fsSL -o /tmp/src.tar.gz.minisig "$SRC.minisig"
+minisign -Vm /tmp/src.tar.gz -x /tmp/src.tar.gz.minisig -P RWQlAjJC23149WL2sEpT/l0QKy7hMIFhYdQOFy0Z7z7PbneUgvlsnYcV
+curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz
+echo "1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026  /tmp/zig.tar.xz" | sha256sum -c -
+mkdir -p /tmp/zig && tar -xJf /tmp/zig.tar.xz -C /tmp/zig --strip-components=1
+export ZIG_GLOBAL_CACHE_DIR=/tmp/zig-cache PATH=/tmp/zig:$PATH
+# Every Zig dependency fetched first and unpacked for --system, exactly as Arch's 1.4.0
+# package does (Ghostty's build.zig.zon.txt; Zig 0.17 keeps fetched packages as archives).
+# One lives on codeberg.org, which can be down: the same commit is on GitHub, and Zig
+# names it by the same content hash.
+while IFS= read -r url; do
+    for try in 1 2 3; do
+        zig fetch "$url" >/dev/null 2>&1 && continue 2
+        case $url in
+        git+https://codeberg.org/ziglang/arocc#*) zig fetch "git+https://github.com/Vexu/arocc#${url##*#}" >/dev/null 2>&1 && continue 2 ;;
+        esac
+        sleep 15
+    done
+    echo "could not fetch $url"; exit 1
+done < build.zig.zon.txt
+for f in "$ZIG_GLOBAL_CACHE_DIR"/p/*.tar.gz; do
+    d=${f%.tar.gz}; mkdir -p "$d"
+    case ${d##*/} in
+    N-V-__8AAIC5lwAVPJJzxnCAahSvZTIlG-HhtOvnM1uh-66x | N-V-__8AAMVLTABmYkLqhZPLXnMl-KyN38R8UVYqGrxqO26s | N-V-__8AANT61wB--nJ95Gj_ctmzAtcjloZ__hRqNw5lC1Kr) n=1 ;;
+    aro-* | zigimg-*) n=1 ;;
+    *) n=2 ;;
+    esac
+    tar -C "$d" -xzf "$f" --strip-components=$n
+done
+# HarfBuzz from Ghostty's own copy: Debian 13's 10.2 lacks HB_BUFFER_CLUSTER_LEVEL_GRAPHEMES.
+DESTDIR="$R" zig build --system "$ZIG_GLOBAL_CACHE_DIR/p" -fno-sys=harfbuzz --prefix /usr -j2 -Doptimize=ReleaseFast -Dcpu=baseline -Dpie=true -Dgtk-x11=true \
+    -Dversion-string="$VER-kaizian"
+[[ -x $R/usr/bin/ghostty ]] || { echo "no ghostty binary"; exit 1; }
+install -D -m 0644 LICENSE "$R/usr/share/doc/ghostty/LICENSE"
+echo "libgtk4-layer-shell0" >> /out/DEPENDS.extra
+EOS
+    ;;
+    omazed) cat <<'EOS'
+# Omarchy's Zed theming (omarchy-install-editor-zed runs "omazed setup"): scripts only.
+install -D -m 0755 omazed "$R/usr/bin/omazed"
+install -D -m 0755 omazed-generator.sh "$R/usr/bin/omazed-generator.sh"
+install -D -m 0644 omazed-theme.tpl "$R/usr/bin/omazed-theme.tpl"
+install -D -m 0755 omazed-font.sh "$R/usr/bin/omazed-font.sh"
+install -D -m 0644 LICENSE "$R/usr/share/doc/omazed/LICENSE"
+echo "jq perl" >> /out/DEPENDS.extra
+EOS
+    ;;
+    openclaw) cat <<'EOS'
+# OpenClaw's seed, as Omarchy's openclaw package lays it out: the npm release and the
+# installer that came with it. omarchy-install-openclaw-cli installs the runtime from it.
+install -D -m 0644 /tmp/src.tar.gz "$R/usr/share/openclaw/openclaw.tgz"
+install -D -m 0644 -t "$R/usr/share/openclaw" scripts/install-*.sh
+install -D -m 0644 dist/control-ui/apple-touch-icon.png "$R/usr/share/openclaw/openclaw.png"
+install -D -m 0644 LICENSE "$R/usr/share/doc/openclaw/LICENSE"
+EOS
+    ;;
+    omarchy-emacs) cat <<'EOS'
+# Omarchy's Emacs setup (omarchy-install-editor-emacs): config, theme hooks and scripts.
+d=$R/usr/share/omarchy-emacs
+install -d -m 0755 "$d/config/themes"
+install -D -m 0644 config/init.el "$d/config/init.el"
+install -D -m 0644 config/omarchy.el "$d/config/omarchy.el"
+install -D -m 0644 config/shell-bashrc "$d/config/shell-bashrc"
+install -D -m 0644 config/themes/omarchy-theme.el "$d/config/themes/omarchy-theme.el"
+install -D -m 0644 omarchy-colors.el.tpl "$d/omarchy-colors.el.tpl"
+install -D -m 0755 hooks/font-set "$d/hooks/font-set"
+install -D -m 0755 hooks/theme-set "$d/hooks/theme-set"
+for b in omarchy-emacs-setup omarchy-emacs-sync-hooks omarchy-restart-emacs omarchy-install-emacs; do
+    install -D -m 0755 "bin/$b" "$R/usr/bin/$b"
+done
+install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-emacs/LICENSE"
+EOS
+    ;;
     aether) cat <<'EOS'
 # Upstream's own release binary (Aether's CI): needs glibc >= 2.34 and WebKitGTK 4.1, both in Debian 13.
 curl -fsSL -o /tmp/aether-bin https://github.com/omacom/aether/releases/download/v4.33.0/aether-linux-amd64
@@ -222,9 +306,10 @@ for p in "${PIECES[@]}"; do
         echo "== $name $ver already built"; continue
     fi
     echo "== $name $ver"
-    rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"
+    sudo rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"     # a failed build leaves root-owned files
     IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
-    sudo podman run --rm --network host --memory=3g --memory-swap=3g -v "$OUT/$name":/out:Z \
+    mem=3g; [[ $name == ghostty ]] && mem=16g    # Zig compiles Ghostty (and glslang) in one process
+    sudo podman run --rm --network host --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z \
         -e NAME="$name" -e VER="$ver" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
         -e RECIPE="$(recipe "$name")" docker.io/library/debian:trixie bash -c '
         set -euo pipefail
@@ -268,5 +353,5 @@ for p in "${PIECES[@]}"; do
         echo "depends: $(tr "\n" " " < /out/DEPENDS)"'
     echo "$ver" > "$OUT/$name/VERSION"
     sudo chown -R "$(id -u):$(id -g)" "$OUT/$name"
-    (cd "$OUT/$name/root" && find . -type f | sed 's|^\.||' | head -12)
+    (cd "$OUT/$name/root" && find . -type f | sed 's|^\.||' | head -12) || true   # head closes the pipe early
 done

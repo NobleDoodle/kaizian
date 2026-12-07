@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+GenericName=Default Apps
+Comment=Choose your browser, terminal, shell, editor, AI agent and dictation
+Exec=kaizian-welcome
+TryExec=kaizian-welcome
+Icon=/usr/share/kaizian/settings/icon.png
+Terminal=false
+StartupNotify=true
+Categories=Settings;DesktopSettings;
+Keywords=welcome;defaults;browser;terminal;shell;editor;fish;zsh;bash;kaizian;

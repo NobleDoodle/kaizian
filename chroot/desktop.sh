@@ -77,6 +77,19 @@ desktop_wire() {
     install -D -m 0644 "$HERE/pkg/lib.sh" /usr/share/kaizian/pkg/lib.sh
     install -m 0644 "$HERE"/packages/omarchy-4.6*.map /usr/share/kaizian/pkg/
     install -m 0755 "$HERE"/pkg/bin/omarchy-pkg-* "$OMARCHY/bin/"
+    # Vendor apt repositories added on demand (key fingerprints pinned) and installers for
+    # apps published only as release files (pkg/repos, pkg/install).
+    rm -rf /usr/share/kaizian/pkg/repos /usr/share/kaizian/pkg/install
+    install -D -m 0644 -t /usr/share/kaizian/pkg/repos "$HERE"/pkg/repos/*.repo "$HERE/pkg/repos/README"
+    install -D -m 0755 -t /usr/share/kaizian/pkg/install "$HERE"/pkg/install/*.sh
+    # Kaizian's own commands beside Omarchy's (kaizian default shell), and its shell setups.
+    install -m 0755 "$HERE"/bin/omarchy-default-shell "$OMARCHY/bin/"
+    install -D -m 0644 -t /usr/share/kaizian/shell "$HERE"/files/shell/kaizian.fish "$HERE"/files/shell/kaizian.zsh
+    # Chromium browsers read Omarchy's ~/.config/<browser>-flags.conf, after every apt run.
+    install -D -m 0755 "$HERE/bin/kaizian-browser-wrap" /usr/local/sbin/kaizian-browser-wrap
+    printf '// Kaizian: Chromium browsers read ~/.config/<browser>-flags.conf (kaizian-browser-wrap).\nDPkg::Post-Invoke { "if [ -x /usr/local/sbin/kaizian-browser-wrap ]; then /usr/local/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \
+        > /etc/apt/apt.conf.d/80kaizian-browser-wrap
+    /usr/local/sbin/kaizian-browser-wrap --all || warn "kaizian-browser-wrap failed"
     install -D -m 0644 -t /usr/share/polkit-1/actions "$OMARCHY"/default/polkit/*.policy
 
     # Commands in /usr/bin, as on Omarchy (its units call /usr/bin/omarchy-*). Never over a Debian file.
@@ -363,6 +376,19 @@ desktop_skills() {
     fi
 }
 
+# Welcome (apps/welcome): the first-login walk through the default apps, an application
+# like Settings, opened once by Omarchy's first-run welcome step (patch 18).
+desktop_welcome_app() {
+    local d=/usr/share/kaizian/welcome
+    rm -rf "$d"; install -d "$d"
+    cp -a --no-preserve=ownership "$HERE/apps/welcome/." "$d/"
+    rm -f "$d/kaizian-welcome" "$d/kaizian-welcome.desktop"
+    ln -sfn "$OMARCHY/shell/Commons" "$d/Commons"
+    chmod -R a+rX "$d"
+    install -m 0755 "$HERE/apps/welcome/kaizian-welcome" /usr/bin/kaizian-welcome
+    install -D -m 0644 "$HERE/apps/welcome/kaizian-welcome.desktop" /usr/share/applications/kaizian-welcome.desktop
+}
+
 desktop_settings_app() {
     local d=/usr/share/kaizian/settings
     [[ -d $OMARCHY/shell/Commons && -d $OMARCHY/shell/Ui ]] || die "no Omarchy shell modules in $OMARCHY/shell"
@@ -383,6 +409,7 @@ desktop_system() {
     desktop_wire
     desktop_skills
     desktop_settings_app
+    desktop_welcome_app
     desktop_system_config
     desktop_fetched
     desktop_extras

@@ -1,0 +1,64 @@
+#!/bin/bash
+# kaizian-browser-wrap --all | <command> <flags-file>
+#
+# Omarchy keeps each Chromium browser's switches (Wayland, the bundled extensions, video
+# decoding) in ~/.config/<browser>-flags.conf, which Arch's launchers read. Debian's
+# packages ship launchers that don't (chromium reads /etc/chromium.d; Brave Origin reads
+# nothing), so the switches never reached the browser. This puts a small launcher in front
+# of the browser's command that reads the file, through a dpkg diversion so upgrades keep
+# it. A launcher that already reads its file is left alone. Run as root; apt runs
+# --all after every transaction (/etc/apt/apt.conf.d/80kaizian-browser-wrap).
+set -euo pipefail
+
+# command | flags file Omarchy writes
+BROWSERS=(
+  "chromium|chromium-flags.conf"
+  "google-chrome-stable|chrome-flags.conf"
+  "microsoft-edge-stable|microsoft-edge-stable-flags.conf"
+  "brave-browser|brave-flags.conf"
+  "brave-origin|brave-origin-flags.conf"
+)
+MARK="# kaizian-browser-wrap"
+
+wrap() {
+  local cmd=$1 flags=$2 bin=/usr/bin/$1 real=/usr/bin/$1.kaizian-real target
+  [[ -e $bin || -L $bin ]] || return 0
+  if grep -qF "$MARK" "$bin" 2>/dev/null; then
+    [[ -e $real ]] && return 0
+    # The package was removed with the diversion still in place: take it down.
+    rm -f "$bin"; dpkg-divert --quiet --local --rename --remove "$bin" || true
+    return 0
+  fi
+  target=$(readlink -f "$bin")
+  if grep -qF -- "$flags" "$target" 2>/dev/null; then
+    return 0   # this launcher reads the flags file itself
+  fi
+  dpkg-divert --quiet --local --rename --divert "$real" --add "$bin"
+  cat >"$bin.tmp" <<EOF
+#!/bin/bash
+$MARK: $cmd with the switches in ~/.config/$flags (one or more per line, # comments),
+# as Arch's launcher reads them; Debian's doesn't. The browser itself is $real.
+conf=\${XDG_CONFIG_HOME:-\$HOME/.config}/$flags
+args=()
+if [[ -r \$conf ]]; then
+  while IFS= read -r line; do
+    read -r -a words <<<"\$line"
+    args+=("\${words[@]}")
+  done < <(sed -E 's/(^|[[:space:]])#.*\$//' "\$conf")
+fi
+exec "$real" "\${args[@]}" "\$@"
+EOF
+  chmod 0755 "$bin.tmp"
+  mv "$bin.tmp" "$bin"
+}
+
+if [[ ${1:-} == --all ]]; then
+  for b in "${BROWSERS[@]}"; do
+    wrap "${b%%|*}" "${b#*|}" || echo "kaizian-browser-wrap: ${b%%|*} not wrapped" >&2
+  done
+elif (($# == 2)); then
+  wrap "$1" "$2"
+else
+  echo "usage: kaizian-browser-wrap --all | <command> <flags-file>" >&2
+  exit 2
+fi

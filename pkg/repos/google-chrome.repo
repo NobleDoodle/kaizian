@@ -1,0 +1,9 @@
+KEY_URL=https://dl.google.com/linux/linux_signing_key.pub
+KEY_FPR=EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+URIS=https://dl.google.com/linux/chrome/deb
+SUITES=stable
+COMPONENTS=main
+ARCH=amd64
+KEYRING=/usr/share/keyrings/google-chrome.gpg
+SOURCES=google-chrome.sources
+NO_REPO_ADD=/etc/default/google-chrome

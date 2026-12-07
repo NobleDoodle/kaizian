@@ -69,7 +69,7 @@ image. Local changes are lost when it is replaced, and break what the patches fi
          '''| **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 | **Settings** (`kaizian-settings [page]`) | One window for the desktop's settings | the same files these guides name |'''),
         ('''The default apps are foot, Google Chrome, Plain (editor), Folio (files), and Omaview (images, video, music); [`apps.md`](apps.md) has the full list and how to change each.''',
-         '''The default apps are foot, Chromium, Plain (editor), Nautilus (files), Papers (PDF) and Omawrite (Markdown); [`apps.md`](apps.md) has the full list and how to change each, and [`kaizian.md`](kaizian.md) the @@OMARCHY@@ apps Kaizian doesn't have yet.'''),
+         '''The default apps are Ghostty (with fish as the shell), Brave Origin, Plain (editor), Nautilus (files), Papers (PDF) and Omawrite (Markdown); [`apps.md`](apps.md) has the full list and how to change each, and [`kaizian.md`](kaizian.md) the @@OMARCHY@@ apps Kaizian doesn't have yet.'''),
         ('''| `omarchy update` / `snapshot` | System updates and snapshots | `omarchy update` |''',
          '''| `omarchy snapshot` | Snapshots (apt also takes one around every run) | `omarchy snapshot create` |'''),
         ('''omarchy update                  # Full system update
@@ -102,7 +102,11 @@ It wipes customizations: confirm with the user before running it. `@@omarchy@@ r
 - "Update the system" -> `sudo apt update && sudo apt full-upgrade` in a visible terminal'''),
     ],
     'omarchy/apps.md': [
-        ('''| Browser | Google Chrome | `omarchy default browser''', '''| Browser | Chromium | `omarchy default browser'''),
+        ('''| Terminal | foot | `omarchy default terminal <alacritty\\|foot\\|ghostty\\|kitty>` |''',
+         '''| Terminal | Ghostty | `omarchy default terminal <alacritty\\|foot\\|ghostty\\|kitty>` |
+| Shell | fish (Kaizian's setup: Omarchy's prompt, tools and aliases) | `kaizian default shell <fish\\|zsh\\|bash>` |'''),
+        ('''| Browser | Google Chrome | `omarchy default browser <chromium\\|chrome\\|brave\\|brave-origin\\|edge\\|firefox\\|zen\\|ladybird>` |''',
+         '''| Browser | Brave Origin | `omarchy default browser <chromium\\|chrome\\|brave\\|brave-origin\\|edge\\|firefox\\|zen\\|ladybird\\|vivaldi>` |'''),
         ('''| Files | Folio | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Folio |''',
          '''| Files | Nautilus (@@OMARCHY@@'s Folio is not on Kaizian yet) | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which opens Nautilus |'''),
         ('''| Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |''',

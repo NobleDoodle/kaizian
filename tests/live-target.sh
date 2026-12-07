@@ -65,6 +65,7 @@ stage_desktop() {
     desktop_wire
     desktop_skills
     desktop_settings_app
+    desktop_welcome_app
     desktop_system_config
     desktop_resolved
     # Test machines only: the firewall shuts out SSH as on any Kaizian install, so the

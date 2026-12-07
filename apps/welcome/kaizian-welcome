@@ -1,0 +1,11 @@
+#!/bin/bash
+# kaizian-welcome [--first-run]: the first-login walk through the default apps (browser,
+# terminal, shell, editor, AI agent, dictation). --first-run (Kaizian's first-login step)
+# opens it only if it hasn't been finished yet.
+set -u
+dir=${KAIZIAN_WELCOME_DIR:-/usr/share/kaizian/welcome}
+if [[ ${1:-} == --first-run && -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]]; then
+    exit 0
+fi
+qs -p "$dir" ipc call welcome show >/dev/null 2>&1 && exit 0
+exec qs -n -p "$dir"

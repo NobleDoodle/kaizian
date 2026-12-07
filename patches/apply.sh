@@ -190,4 +190,74 @@ grep -qF '*"/opt/brave.com/brave-origin/"* ]] && omarchy-cmd-present brave-origi
 bash -n "$f" || fail "omarchy-theme-set-browser no longer parses"
 ok "Brave on Debian (policy folder, refresh of /opt/brave.com browsers)"
 
+# 16. Browsers on Debian, and Vivaldi. Brave's Debian package names its command brave-browser
+#     (Arch: brave). Vivaldi joins the browsers: default, install (Vivaldi's apt repository),
+#     remove, and the Setup menu. Its theme comes from Theme Sync, and it keeps its own
+#     extensions (it ignores the bundled-extension flags), like Firefox and Zen.
+f=$O/bin/omarchy-default-browser
+[[ -f $f ]] || fail "omarchy-default-browser is gone upstream"
+if ! grep -q 'vivaldi-stable.desktop' "$f"; then
+    sed -i -e 's/|zen|ladybird\]/|zen|ladybird|vivaldi]/' -e 's/|zen|ladybird>/|zen|ladybird|vivaldi>/' \
+        -e 's/^  org\.ladybird\.Ladybird\.desktop) echo "ladybird" ;;$/&\n  vivaldi-stable.desktop) echo "vivaldi" ;;/' \
+        -e 's/^\(ladybird) browser="ladybird";.*\)$/\1\nvivaldi) browser="vivaldi"; command="vivaldi-stable"; desktop_id="vivaldi-stable.desktop"; name="Vivaldi"; glyph=󰖟 ;;/' \
+        -e 's/^brave) browser="brave"; command="brave";/brave) browser="brave"; command="brave-browser";/' \
+        -e 's/\[\[ \$browser != "firefox" && \$browser != "zen" && \$browser != "ladybird" \]\]/[[ $browser != "firefox" \&\& $browser != "zen" \&\& $browser != "ladybird" \&\& $browser != "vivaldi" ]]/' "$f"
+fi
+[[ $(grep -c 'vivaldi' "$f") -ge 5 ]] && grep -q '^brave) browser="brave"; command="brave-browser";' "$f" &&
+    grep -q '\$browser != "vivaldi"' "$f" || fail "omarchy-default-browser: browser list changed upstream"
+bash -n "$f" || fail "omarchy-default-browser no longer parses"
+f=$O/bin/omarchy-install-browser
+[[ -f $f ]] || fail "omarchy-install-browser is gone upstream"
+if ! grep -q '^vivaldi)' "$f"; then
+    sed -i -e 's/|zen|ladybird>/|zen|ladybird|vivaldi>/g' "$f"
+    perl -0pi -e 's{^firefox\)\n}{vivaldi)\n  echo "Installing Vivaldi..."\n  omarchy-pkg-add vivaldi || exit 1\n\n  seed_system_title_bar vivaldi\n  omarchy-lifecycle-dispatch post-install vivaldi\n  announce_browser_installed "Vivaldi"\n  ;;\nfirefox)\n}m' "$f"
+fi
+grep -q '^vivaldi)' "$f" && grep -q 'omarchy-pkg-add vivaldi' "$f" || fail "omarchy-install-browser: vivaldi not added"
+bash -n "$f" || fail "omarchy-install-browser no longer parses"
+f=$O/bin/omarchy-remove-browser
+[[ -f $f ]] || fail "omarchy-remove-browser is gone upstream"
+if ! grep -q '^vivaldi)' "$f"; then
+    sed -i -e 's/|zen|ladybird>/|zen|ladybird|vivaldi>/g' "$f"
+    perl -0pi -e 's{^firefox\)\n}{vivaldi)\n  echo "Removing Vivaldi..."\n  set_fallback_default_browser vivaldi-stable.desktop\n  omarchy-pkg-drop vivaldi\n  ;;\nfirefox)\n}m' "$f"
+fi
+grep -q '^vivaldi)' "$f" || fail "omarchy-remove-browser: vivaldi not added"
+bash -n "$f" || fail "omarchy-remove-browser no longer parses"
+f=$O/default/omarchy/omarchy-menu.jsonc
+[[ -f $f ]] || fail "omarchy-menu.jsonc is gone upstream"
+if ! grep -q '"setup.default.browser.vivaldi"' "$f"; then
+    perl -0pi -e 's{(  "setup\.default\.browser\.ladybird": [^\n]*\n)}{$1  "setup.default.browser.vivaldi": {"icon":"󰖟","label":"Vivaldi","checked":"[[ \\"\$(omarchy-default-browser)\\" == \\"vivaldi\\" ]]","action":"omarchy-default-browser vivaldi"},\n}' "$f"
+    perl -0pi -e 's{(  "install\.browser\.ladybird": [^\n]*\n)}{$1  "install.browser.vivaldi": {"icon":"󰖟","label":"Vivaldi","disabled":"omarchy-pkg-present vivaldi","action":"omarchy-launch-floating-terminal-with-presentation \x27omarchy-install-browser vivaldi\x27"},\n}' "$f"
+    perl -0pi -e 's{(  "remove\.browser\.ladybird": [^\n]*\n)}{$1  "remove.browser.vivaldi": {"icon":"󰖟","label":"Vivaldi","when":"omarchy-pkg-present vivaldi","action":"omarchy-launch-floating-terminal-with-presentation \x27omarchy-remove-browser vivaldi\x27"},\n}' "$f"
+fi
+[[ $(grep -c '"\(setup\.default\|install\|remove\)\.browser\.vivaldi"' "$f") == 3 ]] || fail "omarchy-menu.jsonc: Vivaldi entries not added"
+ok "browsers on Debian (brave-browser) and Vivaldi (default, install, remove, menu)"
+
+# 17. Zed on Debian: Zed's own installer (Kaizian's way to install it) names the command zed;
+#     Arch's package names it zeditor, which Omarchy runs.
+f=$O/bin/omarchy-default-editor
+[[ -f $f ]] || fail "omarchy-default-editor is gone upstream"
+sed -i 's/^zed | zeditor) selection="zed"; editor="zeditor";/zed | zeditor) selection="zed"; editor="zed";/' "$f"
+grep -q '^zed | zeditor) selection="zed"; editor="zed";' "$f" || fail "omarchy-default-editor: zed line changed upstream"
+ok "omarchy-default-editor (zed)"
+
+# 18. First login opens Kaizian's Welcome (the default apps: browser, terminal, shell,
+#     editor, agent, dictation) after Omarchy's own welcome notifications.
+f=$O/install/user/first-run/welcome.sh
+[[ -f $f ]] || fail "install/user/first-run/welcome.sh is gone upstream"
+grep -q 'kaizian-welcome --first-run' "$f" ||
+    printf '\n# Kaizian: choose the default apps.\ncommand -v kaizian-welcome >/dev/null && setsid kaizian-welcome --first-run >/dev/null 2>&1 &\n' >> "$f"
+bash -n "$f" || fail "first-run welcome.sh no longer parses"
+ok "first-run welcome.sh (opens Kaizian's Welcome)"
+
+# 19. Pi isn't one of Kaizian's base packages (Omarchy ships it as one): it installs on
+#     demand like the other agents (kaizian pkg add pi-coding-agent, from Pi's release).
+f=$O/bin/omarchy-default-agent
+[[ -f $f ]] || fail "omarchy-default-agent is gone upstream"
+if ! grep -q 'omarchy-pkg-add pi-coding-agent' "$f"; then
+    perl -0pi -e 's{^elif \[\[ \$agent == "pi" \|\| \$agent == "local" \]\]; then\n}{elif [[ \$agent == "pi" ]]; then\n  # Kaizian: Pi installs on demand, from its release.\n  agent_present() { omarchy-cmd-present pi; }\n  agent_install() { omarchy-pkg-add pi-coding-agent; }\nelif [[ \$agent == "local" ]]; then\n}m' "$f"
+fi
+grep -q 'agent_install() { omarchy-pkg-add pi-coding-agent; }' "$f" || fail "omarchy-default-agent: Pi branch changed upstream"
+bash -n "$f" || fail "omarchy-default-agent no longer parses"
+ok "omarchy-default-agent (Pi installs on demand)"
+
 echo "kaizian patches: all applied to $O"

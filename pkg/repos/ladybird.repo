@@ -1,0 +1,8 @@
+KEY_URL=https://apt.ladybird.org/ladybird.asc
+KEY_FPR=4F3D5DFE64EBD9BB35D58FBDCF9EF7324C4B27AE
+URIS=https://apt.ladybird.org
+SUITES=noble
+COMPONENTS=main
+ARCH=amd64
+KEYRING=/etc/apt/keyrings/ladybird.gpg
+SOURCES=ladybird.sources

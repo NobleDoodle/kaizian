@@ -15,22 +15,22 @@ claude-code                  agent claude        script:https://claude.ai/instal
 openai-codex                 agent codex         mise:npm:@openai/codex
 opencode                     agent opencode      mise:npm:opencode-ai
 github-copilot-cli           agent copilot       mise:npm:@github/copilot
-crush-bin                    agent crush         mise:npm:@charmland/crush
+crush-bin                    agent crush         gh:charmbracelet/crush:crush_[0-9.]+_Linux_x86_64\.tar\.gz
 cursor-cli                   agent cursor-agent  script:https://cursor.com/install
 qwen-code                    agent qwen          mise:npm:@qwen-code/qwen-code
 kilocode-cli                 agent kilo          mise:npm:@kilocode/cli
 amp-cli                      agent amp           mise:npm:@sourcegraph/amp
-grok-cli                     later                                  # Omarchy's own package; upstream unclear
-antigravity-cli              later
-muse-code                    later
-oh-my-pi                     later
-openrouter-ori               later
-kimi-code                    later
-deepseek-dsh                 later
-minimax-code                 later
-freebuff                     later
-devin-cli                    later
-openclaw                     later
+grok-cli                     agent grok          kaizian:agent-grok
+antigravity-cli              agent agy           gh:google-antigravity/antigravity-cli:agy_cli_linux_x64\.tar\.gz
+muse-code                    agent muse          kaizian:agent-muse
+oh-my-pi                     agent omp           gh:can1357/oh-my-pi:omp-linux-x64
+openrouter-ori               agent ori           gh:OpenRouterLabs/ori-releases:ori-linux-x64:cli-
+kimi-code                    agent kimi          gh:MoonshotAI/kimi-code:kimi-code-linux-x64\.tar\.gz:@moonshot-ai/kimi-code@
+deepseek-dsh                 agent dsh           mise:npm:@deepseek-ai/dsh
+minimax-code                 agent mcode         mise:npm:@minimax-ai/code
+freebuff                     agent freebuff      gh:CodebuffAI/codebuff-community:freebuff-linux-x64-baseline\.tar\.gz:freebuff-v
+devin-cli                    agent devin         kaizian:agent-devin
+openclaw                     build                                  # 2026.12.3 seed (npm release + its installer), extras/build.sh
 
 # ---- Desktop apps from the Install menu ------------------------------------------------------
 chromium                     apt   chromium
@@ -63,18 +63,18 @@ pipewire-libcamera           apt   libspa-0.2-libcamera
 v4l2loopback-dkms            apt   v4l2loopback-dkms
 v4l2loopback-utils           apt   v4l2loopback-utils
 ydotool                      bp    ydotool
-helix                        later                                  # not in Debian 13
-zed                          later
-omazed                       later
-omarchy-emacs                later
-sublime-text-4               later                                  # vendor apt repo
-visual-studio-code-bin       later                                  # vendor apt repo
-cursor-bin                   later                                  # vendor download
-brave-bin                    later                                  # vendor apt repo
-brave-origin-bin             later
-microsoft-edge-stable-bin    later                                  # vendor apt repo
-zen-browser-bin              later
-ladybird-bin                 later
+helix                        script helix                           # Helix release .deb (not in Debian 13), pkg/install/helix.sh
+zed                          agent zed script:https://zed.dev/install.sh   # Zed's own installer, into ~/.local
+omazed                       build                                  # 2.3.0, in the image (extras/build.sh)
+omarchy-emacs                apt   emacs-pgtk                       # Omarchy's Emacs setup is in the image (extras/build.sh)
+sublime-text-4               script sublime-text                     # Sublime's signed index checked with GnuPG (pkg/install/sublime-text.sh)
+visual-studio-code-bin       repo:vscode code
+cursor-bin                   repo:cursor cursor
+brave-bin                    repo:brave brave-browser
+brave-origin-bin             repo:brave brave-origin                # preinstalled: Kaizian's default browser
+microsoft-edge-stable-bin    repo:microsoft-edge microsoft-edge-stable
+zen-browser-bin              script zen-browser                     # Zen release tarball, pkg/install/zen-browser.sh
+ladybird-bin                 repo:ladybird ladybird                 # Ladybird's own apt repository (Ubuntu 24.04 build, glibc 2.39)
 1password                    later                                  # vendor apt repo
 1password-cli                later                                  # vendor apt repo
 signal-desktop               later                                  # vendor apt repo
@@ -90,7 +90,7 @@ openai-codex-desktop         later
 opencode-desktop             later
 amp-desktop-bin              later
 antigravity                  later
-hermes-desktop               later
+hermes-desktop               later                                  # Hermes is the desktop app's runtime: an Electron build, not ported yet
 t3code-bin                   later
 t3code-nightly-bin           later
 lmstudio-bin                 later
@@ -100,7 +100,7 @@ ollama-rocm                  later
 ollama-vulkan                later
 basecamp-cli                 later
 hey-cli                      later
-hex-bin                      later
+hex-bin                      script hex                             # Hex release .deb, pkg/install/hex.sh
 once-bin                     later
 grok-bot                     later
 symfony-cli                  later
@@ -200,3 +200,12 @@ microsoft-surface-pro-11-sensors none
 microsoft-surface-pro-11-support none
 microsoft-surface-snapdragon-addresses none
 samsung-galaxy-book4-edge-14-support none
+vivaldi                      repo:vivaldi vivaldi-stable            # Kaizian adds Vivaldi to the browsers
+vivaldi-stable               repo:vivaldi vivaldi-stable
+google-chrome-stable         repo:google-chrome google-chrome-stable
+ghostty                      build                                  # 1.4.0, Zig 0.17 (extras/build.sh): the default terminal
+kitty                        apt   kitty
+alacritty                    apt   alacritty
+emacs-wayland                apt   emacs-pgtk
+fish                         apt   fish
+zsh                          apt   zsh

@@ -1,0 +1,8 @@
+KEY_URL=https://downloads.cursor.com/keys/anysphere.asc
+KEY_FPR=380FF4BCDC34A4BD92A3565342A1772E62E492D6
+URIS=https://downloads.cursor.com/aptrepo
+SUITES=stable
+COMPONENTS=main
+ARCH=amd64
+KEYRING=/etc/apt/keyrings/cursor.gpg
+SOURCES=cursor.sources

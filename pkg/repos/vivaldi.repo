@@ -1,0 +1,9 @@
+KEY_URL=https://repo.vivaldi.com/archive/linux_signing_key.pub
+KEY_FPR=8D1FA52AEF58A09D889DD4221256C34716BD9233
+URIS=https://repo.vivaldi.com/archive/deb
+SUITES=stable
+COMPONENTS=main
+ARCH=amd64
+KEYRING=/usr/share/keyrings/vivaldi-browser.gpg
+SOURCES=vivaldi.sources
+NO_REPO_ADD=/etc/default/vivaldi

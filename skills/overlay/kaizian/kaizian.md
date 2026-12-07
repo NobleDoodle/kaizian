@@ -44,6 +44,13 @@ sudo apt install -t trixie-backports <deb>   # A newer Debian build, where backp
   provides it (`apt`, `bp` = backports, `build` = built for Kaizian, `fetch`, `repo` =
   vendor apt repo, `later` = not on Kaizian yet, `none` = not needed), and the Debian
   packages. `kaizian pkg add` says plainly when something is `later`.
+- Browsers and editors from vendors' own apt repositories (Brave, Chrome, Edge, Vivaldi,
+  VS Code, Cursor, Sublime Text, Ladybird) are added on demand by `kaizian pkg add` and the
+  installers, each key checked against a pinned fingerprint (`/usr/share/kaizian/pkg/repos`).
+  Zen, Helix and Hex come from their GitHub releases, checked against GitHub's published
+  digests (`/usr/share/kaizian/pkg/install`). Zed installs with its own installer into `~/.local`.
+- Chromium browsers read Omarchy's `~/.config/<browser>-flags.conf` through a small launcher
+  `kaizian-browser-wrap` puts in front of Debian's (after every apt run).
 - Every apt run takes a Snapper snapshot before and after (`/usr/local/sbin/apt-snapper`)
   and adds it to the Limine boot menu: a bad install or update boots back from there.
 
@@ -79,7 +86,6 @@ than running it.
 |---------|------------|
 | Folio (files) | Nautilus; Super+Shift+F opens it |
 | Omaview (images, video, music) | none chosen: set one with `xdg-mime default` |
-| Google Chrome | Chromium is the browser |
 | Omacut, Hype, Monologue, Signed, Fantasi, Flowtunes, cliamp, Obsidian, Pinta | not yet |
 | LibreOffice | not preinstalled: `sudo apt install libreoffice` |
 | local AI models (`kaizian models`) | not yet |
@@ -97,6 +103,8 @@ btop, the screensaver and the web apps are here.
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
 | kaizian-runner | A tap of Super opens it (`org.kaizian.runner`) | `~/.config/hypr/kaizian-runner.lua` |
 | msn-ctrl, Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/omarchy/plugins/` |
+| Welcome | The first-login walk through the default apps (browser, terminal, shell, editor, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
+| Shells | `kaizian default shell fish\|zsh\|bash`: fish is the default; fish and zsh get Omarchy's environment, prompt, tools and aliases | `/usr/share/kaizian/shell/kaizian.{fish,zsh}`, `~/.config/fish/conf.d/kaizian.fish`, `~/.zshrc` |
 | Look | Kaizian's gaps, borders, corners, cursor (Capitaine, 36 px: `XCURSOR_THEME`/`XCURSOR_SIZE`) and the Settings window rule. Other defaults: Noto Mono as the monospace font (`kaizian font set` changes it), display scale 1 where none was chosen (patched into `default/hypr/monitors.lua`) | `~/.config/hypr/kaizian-look.lua` |
 | Themes | kaizian (default), joyful, verdant, scotch, plus Omarchy's | `kaizian theme list` |
 
