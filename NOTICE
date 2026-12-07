@@ -60,6 +60,6 @@ Kaizian includes work from these projects. Their notices must stay with it.
    - Yaru icon theme — https://github.com/ubuntu/yaru (icons CC BY-SA 4.0; Ubuntu's package)
    - adw-gtk3 — https://github.com/lassekongo83/adw-gtk3 (LGPL-2.1)
    - Voxtype — https://github.com/peteonrails/voxtype (MIT)
-   - Parakeet Ultra GGUF — https://huggingface.co/handy-computer/parakeet-ultra-gguf (model
-     terms as published there)
+   - Parakeet Ultra GGUF — https://huggingface.co/handy-computer/parakeet-ultra-gguf
+     (CC BY 4.0; converted from moondream/parakeet-ultra)
    - LocalSend — https://github.com/localsend/localsend (Apache-2.0)
