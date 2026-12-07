@@ -138,6 +138,10 @@ Item {
     return root.setSettings({ showBarSpaces: shown === true })
   }
 
+  function setBarSpacesMode(mode) {
+    return root.setSettings({ barSpacesMode: String(mode || "") })
+  }
+
   function removeGestureLua() {
     return [
       'hl.gesture({ fingers = 3, direction = "up", mods = "", scale = 1.0, action = "unset" })',
@@ -358,6 +362,11 @@ Item {
     function showBarSpaces(shown: string): string {
       if (shown !== "true" && shown !== "false") return "invalid"
       return JSON.stringify(root.setShowBarSpaces(shown === "true"))
+    }
+
+    function barSpacesMode(mode: string): string {
+      if (WindowModel.BAR_SPACES_MODES.indexOf(String(mode)) < 0) return "invalid"
+      return JSON.stringify(root.setBarSpacesMode(mode))
     }
   }
 

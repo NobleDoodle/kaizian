@@ -42,6 +42,12 @@ Item {
   readonly property var barStyleTitles: ({
     numbers: "Numbers", dots: "Dots", pills: "Pills", lines: "Lines"
   })
+  readonly property var barSpacesModeTitles: ({
+    five: "1–5", ten: "1–10", dynamic: "Dynamic"
+  })
+  readonly property var barSpacesModeHints: ({
+    five: "Always 1–5+", ten: "Always 1–10", dynamic: "1 to highest"
+  })
   property int desktopRevision: 0
   property bool opened: false
   property bool closing: false
@@ -1172,6 +1178,11 @@ Item {
       root.spaceService.setShowBarSpaces(shown)
   }
 
+  function setBarSpacesMode(mode) {
+    if (root.spaceService && typeof root.spaceService.setBarSpacesMode === "function")
+      root.spaceService.setBarSpacesMode(mode)
+  }
+
   // While the panel is open it owns the keyboard: nothing reaches the stage.
   function handleSettingsKey(event) {
     var key = event.key
@@ -1185,6 +1196,8 @@ Item {
     else if (key === Qt.Key_Right || key === Qt.Key_Down || key === Qt.Key_L
         || key === Qt.Key_J || key === Qt.Key_Tab)
       root.setBarStyle(WindowModel.nextBarStyle(style, 1))
+    else if (key === Qt.Key_M)
+      root.setBarSpacesMode(WindowModel.nextBarSpacesMode(root.omissionSettings.barSpacesMode, 1))
     else if (key === Qt.Key_Space || key === Qt.Key_Return || key === Qt.Key_Enter)
       root.setShowBarSpaces(!root.omissionSettings.showBarSpaces)
     else if (number > 0 && number <= WindowModel.BAR_STYLES.length)
@@ -2284,7 +2297,72 @@ Item {
             }
 
             Text {
-              text: "1\u20134 or arrows: style   \u00b7   Space: show or hide   \u00b7   S or Esc: close"
+              text: "Workspaces"
+              color: root.foregroundColor
+              opacity: 0.7
+              font.family: Style.font.menuFamily
+              font.pixelSize: Style.font.caption
+              font.weight: Font.DemiBold
+            }
+
+            Row {
+              id: modeTiles
+              spacing: Math.max(Style.space(8), 8)
+
+              Repeater {
+                model: WindowModel.BAR_SPACES_MODES
+
+                Rectangle {
+                  id: modeTile
+                  required property string modelData
+                  readonly property bool chosen: root.omissionSettings.barSpacesMode === modelData
+
+                  width: Math.floor((styleTiles.width - modeTiles.spacing * 2) / 3)
+                  height: Math.max(Style.space(52), 52)
+                  radius: Math.max(Style.cornerRadius, 8)
+                  color: Util.alpha(root.foregroundColor,
+                    chosen ? 0.12 : (modeTileMouse.containsMouse ? 0.07 : 0.03))
+                  border.color: chosen ? root.selectedBorderColor
+                    : Util.alpha(root.foregroundColor, 0.12)
+                  border.width: chosen ? 2 : 1
+                  opacity: root.omissionSettings.showBarSpaces ? 1 : 0.55
+
+                  Column {
+                    anchors.centerIn: parent
+                    spacing: Math.max(Style.space(2), 2)
+
+                    Text {
+                      anchors.horizontalCenter: parent.horizontalCenter
+                      text: root.barSpacesModeTitles[modeTile.modelData]
+                      color: root.foregroundColor
+                      font.family: Style.font.menuFamily
+                      font.pixelSize: Style.font.body
+                      font.weight: modeTile.chosen ? Font.DemiBold : Font.Normal
+                    }
+
+                    Text {
+                      anchors.horizontalCenter: parent.horizontalCenter
+                      text: root.barSpacesModeHints[modeTile.modelData]
+                      color: root.foregroundColor
+                      opacity: 0.65
+                      font.family: Style.font.menuFamily
+                      font.pixelSize: Style.font.caption
+                    }
+                  }
+
+                  MouseArea {
+                    id: modeTileMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.setBarSpacesMode(modeTile.modelData)
+                  }
+                }
+              }
+            }
+
+            Text {
+              text: "1\u20134 or arrows: style   \u00b7   M: workspaces   \u00b7   Space: show or hide   \u00b7   S or Esc: close"
               color: root.foregroundColor
               opacity: 0.55
               font.family: Style.font.menuFamily

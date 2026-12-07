@@ -212,6 +212,24 @@ function workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedI
   return ids
 }
 
+// Workspace IDs for the bar indicator. Keeps empty workspaces between 1 and
+// the highest active/managed/focused workspace visible so shifting between
+// spaces never hides lower empty ones:
+//   "five"    (default): 1..max(5, highest)
+//   "ten"              : 1..10
+//   "dynamic"          : 1..max(1, highest)
+function barWorkspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds, barSpacesMode) {
+  var mode = String(barSpacesMode || "").trim().toLowerCase()
+  if (BAR_SPACES_MODES.indexOf(mode) < 0) mode = BAR_SPACES_MODES[0]
+  var active = workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds)
+  var highest = active.length > 0 ? active[active.length - 1] : 1
+  var floor = mode === "ten" ? 10 : (mode === "five" ? 5 : 1)
+  var count = Math.min(10, Math.max(floor, highest))
+  var ids = []
+  for (var i = 1; i <= count; i++) ids.push(i)
+  return ids
+}
+
 // A Hyprland border color as `hyprctl getoption` reports it ("ffb8603d
 // ff33ccff 45deg"), or as written in config (rgba(33ccffee), rgb(33ccff),
 // 0xff33ccff): every color stop as "#AARRGGBB" and the angle in degrees.
@@ -411,17 +429,20 @@ function workspaceSwitchMotion(style, entering, left, width, height, gap) {
 }
 
 var BAR_STYLES = ["numbers", "dots", "pills", "lines"]
+var BAR_SPACES_MODES = ["five", "ten", "dynamic"]
 
 // msn-ctrl's own settings (omission-settings.json), chosen in the overview:
-// the bar indicator's style and whether it shows at all. Anything missing or
-// unknown falls back to the original numbered indicator, shown.
+// the bar indicator's style, workspace range mode, and whether it shows at all.
+// Anything missing or unknown falls back to the original numbered indicator, 1-5, shown.
 function normalizedSettings(values) {
   var source = values && typeof values === "object" && !Array.isArray(values)
     ? values : {}
   var style = String(source.barStyle || "").trim().toLowerCase()
+  var spacesMode = String(source.barSpacesMode || "").trim().toLowerCase()
   return {
     barStyle: BAR_STYLES.indexOf(style) >= 0 ? style : BAR_STYLES[0],
-    showBarSpaces: source.showBarSpaces !== false
+    showBarSpaces: source.showBarSpaces !== false,
+    barSpacesMode: BAR_SPACES_MODES.indexOf(spacesMode) >= 0 ? spacesMode : BAR_SPACES_MODES[0]
   }
 }
 
@@ -431,6 +452,14 @@ function nextBarStyle(style, step) {
   if (index < 0) index = 0
   var count = BAR_STYLES.length
   return BAR_STYLES[((index + Math.trunc(numberOr(step, 0))) % count + count) % count]
+}
+
+// The workspace mode `step` places after `mode` in BAR_SPACES_MODES, wrapping both ways.
+function nextBarSpacesMode(mode, step) {
+  var index = BAR_SPACES_MODES.indexOf(String(mode))
+  if (index < 0) index = 0
+  var count = BAR_SPACES_MODES.length
+  return BAR_SPACES_MODES[((index + Math.trunc(numberOr(step, 0))) % count + count) % count]
 }
 
 function gridColumns(count, width, height) {

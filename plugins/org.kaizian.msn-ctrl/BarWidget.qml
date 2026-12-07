@@ -32,11 +32,13 @@ BarWidget {
   }
 
   // One service owns the saved set. Every bar instance and the overview bind
-  // to the exact same array, then merge in any live Hyprland workspace.
-  readonly property var spaceIds: WindowModel.workspaceIds(
+  // to the exact same array, then merge in any live Hyprland workspace without
+  // dropping empty spaces below the highest active slot or configured floor.
+  readonly property var spaceIds: WindowModel.barWorkspaceIds(
     Hyprland.workspaces.values, -1,
     Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1,
-    root.managedIds)
+    root.managedIds,
+    root.barSpacesMode)
 
   function spaceName(workspaceId) {
     return root.spaceService && typeof root.spaceService.spaceName === "function"
@@ -88,6 +90,7 @@ BarWidget {
     ? (root.spaceService.settingsLoaded ? root.spaceService.settings : null)
     : WindowModel.normalizedSettings({})
   readonly property string barStyle: omissionSettings ? omissionSettings.barStyle : "numbers"
+  readonly property string barSpacesMode: omissionSettings ? omissionSettings.barSpacesMode : "five"
   readonly property bool showSpaces: !!omissionSettings && omissionSettings.showBarSpaces
   readonly property var shownIds: showSpaces ? spaceIds : []
   readonly property bool numbered: barStyle === "numbers"
