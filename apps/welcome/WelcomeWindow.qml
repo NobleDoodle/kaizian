@@ -31,9 +31,22 @@ Item {
   readonly property string helper: decodeURIComponent(String(Qt.resolvedUrl("bin/welcome-state")).replace(/^file:\/\//, ""))
   readonly property string doneFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/kaizian/welcome-done"
 
+  readonly property var layoutPresets: [
+    { id: "kaizian", name: "Kaizian", tagline: "Top bar, no dock" },
+    { id: "macos", name: "macOS", tagline: "Top bar + dock" },
+    { id: "win11", name: "Windows 11", tagline: "Centered taskbar" },
+    { id: "ubuntu", name: "Ubuntu", tagline: "Top bar + left dock" },
+    { id: "elementary", name: "elementary", tagline: "Minimal bar + dock" },
+    { id: "chromeos", name: "ChromeOS", tagline: "Bottom shelf" },
+    { id: "compact", name: "Compact Island", tagline: "Floating island" },
+    { id: "cinnamon", name: "Cinnamon", tagline: "Classic bottom bar" }
+  ]
+
   // ---------------- the steps --------------------------------------------------
   readonly property var steps: [
     { id: "welcome", title: "Welcome" },
+    { id: "layout", title: "Layout",
+      lead: "Pick your desktop layout. Your bar, dock, and taskbar update immediately — customize details later in Settings > System Layout." },
     { id: "browser", title: "Browser", command: "omarchy-default-browser",
       lead: "The browser links open in. Brave Origin comes with Kaizian; the others install when you choose them.",
       options: [
@@ -119,6 +132,11 @@ Item {
   property string switchedBrowserName: ""
 
   function nameFor(stepId, opt) {
+    if (stepId === "layout") {
+      for (var k = 0; k < layoutPresets.length; k++)
+        if (layoutPresets[k].id === opt) return layoutPresets[k].name
+      return opt
+    }
     for (var i = 0; i < steps.length; i++) {
       if (steps[i].id !== stepId) continue
       var o = steps[i].options || []
@@ -127,13 +145,28 @@ Item {
     return opt
   }
   function current(stepId) { return (state[stepId] || {}).current || "" }
+  function currentWindowMode() { return String(state.windowMode || "dwindle") }
   function installed(stepId, opt) { return !!(((state[stepId] || {}).installed || {})[opt]) }
   function pickedFor(stepId) {
     if (picked[stepId] !== undefined) return picked[stepId]
     return current(stepId)
   }
+  function pickedWindowMode() {
+    if (picked._windowMode !== undefined) return picked._windowMode
+    return currentWindowMode()
+  }
   function pick(opt) {
     var p = Object.assign({}, picked); p[step.id] = opt; picked = p
+  }
+  function applyLayoutLive(presetId) {
+    pick(presetId)
+    layoutProc.command = ["kaizian-layout", "apply", presetId]
+    layoutProc.running = true
+  }
+  function applyWindowModeLive(mode) {
+    var p = Object.assign({}, picked); p._windowMode = mode; picked = p
+    windowModeProc.command = ["kaizian-layout", "window-mode", mode]
+    windowModeProc.running = true
   }
   function refresh() { stateProc.running = true }
 
@@ -194,6 +227,8 @@ Item {
   }
   Process { id: applyProc }
   Process { id: removeBraveProc }
+  Process { id: layoutProc; onExited: root.refresh() }
+  Process { id: windowModeProc; onExited: root.refresh() }
   Process { id: markDone; command: ["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && touch \"$1\"", "welcome", root.doneFile] }
   // While a choice installs in its terminal, ask again every two seconds.
   Timer {
@@ -284,7 +319,7 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                   anchors.right: parent.right
                   anchors.rightMargin: root.px(12)
-                  visible: !!stepRow.modelData.command
+                  visible: !!stepRow.modelData.command || stepRow.modelData.id === "layout"
                   text: root.nameFor(stepRow.modelData.id, root.pickedFor(stepRow.modelData.id))
                   color: root.muted
                   font.family: root.fontFamily
@@ -336,6 +371,98 @@ Item {
               : root.step.id === "done"
               ? "Your defaults are set. Change them any time from Setup > Defaults in the Kaizian menu, or in Settings. Welcome won't open by itself again; find it in the app launcher."
               : root.step.lead
+          }
+
+          // Zorin-style System Layout picker (4x2 preset grid + Tiling/Floating toggle).
+          ColumnLayout {
+            Layout.fillWidth: true
+            visible: root.step.id === "layout"
+            spacing: root.px(14)
+
+            GridLayout {
+              Layout.fillWidth: true
+              columns: 4
+              columnSpacing: root.px(10)
+              rowSpacing: root.px(10)
+
+              Repeater {
+                model: root.layoutPresets
+                delegate: LayoutPreviewCard {
+                  required property var modelData
+                  Layout.fillWidth: true
+                  Layout.preferredHeight: root.px(124)
+                  layoutId: String(modelData.id)
+                  title: String(modelData.name)
+                  tagline: String(modelData.tagline)
+                  selected: (root.pickedFor("layout") || "kaizian") === String(modelData.id)
+                  foregroundColor: root.foreground
+                  surfaceColor: root.surface
+                  accentColor: root.accent
+                  fontFamily: root.fontFamily
+                  onPicked: function(id) { root.applyLayoutLive(id) }
+                }
+              }
+            }
+
+            RowLayout {
+              Layout.fillWidth: true
+              spacing: root.px(12)
+
+              Column {
+                Layout.fillWidth: true
+                spacing: root.px(2)
+                Text {
+                  text: "Window behavior"
+                  color: root.foreground
+                  font.family: root.fontFamily
+                  font.pixelSize: root.px(14)
+                  font.weight: Font.Medium
+                }
+                Text {
+                  text: "Kaizian defaults to tiling windows across every layout."
+                  color: root.muted
+                  font.family: root.fontFamily
+                  font.pixelSize: root.px(12)
+                }
+              }
+
+              Row {
+                spacing: root.px(8)
+                Repeater {
+                  model: [
+                    { id: "dwindle", label: "Tiling (Default)" },
+                    { id: "floating", label: "Floating" }
+                  ]
+                  delegate: Rectangle {
+                    id: wmBtn
+                    required property var modelData
+                    readonly property bool chosen: root.pickedWindowMode() === String(modelData.id)
+                    height: root.px(34)
+                    width: wmLabel.implicitWidth + root.px(26)
+                    radius: root.px(8)
+                    color: wmBtn.chosen ? root.tint(0.18) : (wmHover.containsMouse ? root.shade(0.08) : root.surface)
+                    border.width: wmBtn.chosen ? 2 : 1
+                    border.color: wmBtn.chosen ? root.accent : root.hairline
+                    Text {
+                      id: wmLabel
+                      anchors.centerIn: parent
+                      text: wmBtn.modelData.label
+                      color: root.foreground
+                      font.family: root.fontFamily
+                      font.pixelSize: root.px(13)
+                      font.weight: wmBtn.chosen ? Font.DemiBold : Font.Normal
+                    }
+                    MouseArea {
+                      id: wmHover
+                      anchors.fill: parent
+                      hoverEnabled: true
+                      cursorShape: Qt.PointingHandCursor
+                      onClicked: root.applyWindowModeLive(String(wmBtn.modelData.id))
+                    }
+                  }
+                }
+              }
+            }
           }
 
           // Options, two columns of cards.

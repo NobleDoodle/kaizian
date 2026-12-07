@@ -120,7 +120,7 @@ stage_defaults() {
         # Agent skills: link Kaizian's into every agent's folder (drops the links to Omarchy's).
         runuser -u "$u" -- env HOME="$h" OMARCHY_PATH="$OMARCHY" "$OMARCHY/bin/omarchy-agent-skills-link" >/dev/null || warn "agent skills not linked for $u"
         chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr" "$h/.config/voxtype"
-        for f in .config/ghostty .config/alacritty .config/kitty .config/foot .config/fontconfig .config/BraveSoftware .local/share/icons .local/state/hyprchroma; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
+        for f in .config/ghostty .config/alacritty .config/kitty .config/foot .config/fontconfig .config/BraveSoftware .local/share/icons .local/state/hyprchroma .local/state/kaizian; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
     done
     return 0
 }

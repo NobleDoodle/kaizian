@@ -57,5 +57,8 @@ for a in "${AGENTS[@]}"; do
   [[ -e $tmp/$a ]] && printf '"%s":true' "$a" || printf '"%s":false' "$a"
 done
 printf '}}'
+printf ',"layout":{"current":"%s"},"windowMode":"%s"' \
+  "$(current kaizian-layout current || echo kaizian)" \
+  "$(current omarchy-hyprland-workspace-layout-default || echo dwindle)"
 printf ',"user":"%s","done":%s}\n' "$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | tr -d '"\\')" \
   "$([[ -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]] && echo true || echo false)"

@@ -57,6 +57,7 @@ Item {
   })
   property var layoutConfig: fallbackBarConfig.layout
   property string centerAnchor: ""
+  property bool compact: false
   property bool requestedTransparent: false
   property bool useTransparentForeground: false
   property bool transparent: false
@@ -780,6 +781,7 @@ Item {
     position = normalizePosition(config.position)
     setRequestedTransparency(config.transparent === true)
     centerAnchor = Util.canonicalWidgetId(config.centerAnchor || "")
+    compact = config.compact === true
 
     // layoutEntries feeds plain JS arrays to the module Repeaters, and QML
     // cannot diff those: reassigning layoutConfig rebuilds every widget on
@@ -1541,11 +1543,20 @@ Item {
 
     Item {
       id: floatCard
-      anchors.fill: parent
+      readonly property bool islandMode: root.compact && !root.vertical
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: islandMode ? undefined : parent.left
+      anchors.right: islandMode ? undefined : parent.right
+      anchors.horizontalCenter: islandMode ? parent.horizontalCenter : undefined
+      width: islandMode
+        ? Math.min(parent.width - root.floatGap * 2,
+            Math.max(Style.space(240), (barLoader.item ? barLoader.item.contentWidth : Style.space(520)) + root.floatBorderWidth * 2))
+        : undefined
       anchors.topMargin: root.position === "bottom" ? 0 : root.floatGap
       anchors.bottomMargin: root.position === "top" ? 0 : root.floatGap
-      anchors.leftMargin: root.position === "right" ? 0 : root.floatGap
-      anchors.rightMargin: root.position === "left" ? 0 : root.floatGap
+      anchors.leftMargin: islandMode || root.position === "right" ? 0 : root.floatGap
+      anchors.rightMargin: islandMode || root.position === "left" ? 0 : root.floatGap
 
       BorderSurface {
         anchors.fill: parent
@@ -1555,6 +1566,7 @@ Item {
       }
 
       Loader {
+        id: barLoader
         anchors.fill: parent
         anchors.margins: root.floatBorderWidth
         sourceComponent: root.vertical ? verticalBar : horizontalBar
@@ -1640,16 +1652,21 @@ Item {
 
       Item {
         anchors.fill: parent
+        readonly property real contentWidth: ((leftMods.implicitWidth > 0 || rightMods.implicitWidth > 0)
+          ? Math.max(leftMods.implicitWidth, rightMods.implicitWidth) * 2 + centerMods.contentWidth
+          : centerMods.contentWidth) + Style.space(28)
 
-        CenterModules { anchors.fill: parent }
+        CenterModules { id: centerMods; anchors.fill: parent }
 
         LeftModules {
+          id: leftMods
           anchors.left: parent.left
           anchors.leftMargin: Style.space(8)
           anchors.verticalCenter: parent.verticalCenter
         }
 
         RightModules {
+          id: rightMods
           anchors.right: parent.right
           anchors.rightMargin: Style.space(8)
           anchors.verticalCenter: parent.verticalCenter
@@ -1825,8 +1842,10 @@ Item {
     property var entries: root.layoutEntries("center")
     readonly property bool hasAnchor: root.entryIndex(entries, root.centerAnchor) !== -1
     readonly property var anchorEntry: root.findCenterAnchorEntry()
+    readonly property real contentWidth: centerLoader.item && centerLoader.item.contentWidth !== undefined ? centerLoader.item.contentWidth : 0
 
     Loader {
+      id: centerLoader
       anchors.fill: parent
       sourceComponent: root.vertical ? verticalCenterModules : horizontalCenterModules
     }
@@ -1836,6 +1855,9 @@ Item {
 
       Item {
         anchors.fill: parent
+        readonly property real contentWidth: !centerRoot.hasAnchor
+          ? plainCenterList.implicitWidth
+          : Math.max(beforeCenterList.implicitWidth, afterCenterList.implicitWidth) * 2 + centerAnchorModule.implicitWidth
 
         CenterGestureArea { anchors.fill: parent }
 
@@ -1844,6 +1866,7 @@ Item {
         }
 
         ModuleList {
+          id: plainCenterList
           visible: !centerRoot.hasAnchor
           entries: centerRoot.entries
           region: "center"
@@ -1851,6 +1874,7 @@ Item {
         }
 
         ModuleList {
+          id: beforeCenterList
           visible: centerRoot.hasAnchor
           entries: root.entriesBefore(centerRoot.entries, root.centerAnchor)
           region: "center"
@@ -1867,6 +1891,7 @@ Item {
         }
 
         ModuleList {
+          id: afterCenterList
           visible: centerRoot.hasAnchor
           entries: root.entriesAfter(centerRoot.entries, root.centerAnchor)
           region: "center"

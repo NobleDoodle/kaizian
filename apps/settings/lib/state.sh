@@ -143,6 +143,7 @@ state_slice() {
     agents) jq -cn --argjson v "$(agents_state)" '{ agents: $v }' ;;
     iconFonts) jq -cn --argjson v "$(icon_font_state)" '{ iconFonts: $v }' ;;
     branding) jq -cn --argjson v "$(branding_state)" '{ branding: $v }' ;;
+    systemLayout) jq -cn --argjson v "$(system_layout_state)" '{ systemLayout: $v }' ;;
     datetime) jq -cn --argjson v "$(datetime_state)" '{ datetime: $v }' ;;
     herdr) jq -cn --argjson v "$(herdr_state)" '{ herdr: $v }' ;;
     tmux) jq -cn --argjson v "$(tmux_state)" '{ tmux: $v }' ;;
@@ -198,7 +199,7 @@ state() {
   # Named slices answer on their own; with nothing named, the whole document.
   if (( $# > 0 )); then state_slices "$@"; return; fi
 
-  local cfg themes fonts theme font nightlight hypr hyprchanged searchindex monitors compose plugins pluginupdates selfupdate agents groups iconfonts datetime herdr textscale workspaces branding
+  local cfg themes fonts theme font nightlight hypr hyprchanged searchindex monitors compose plugins pluginupdates selfupdate agents groups iconfonts datetime herdr textscale workspaces branding systemlayout
   cfg=$(read_shell_json)
 
   # Before the block, both of them: this is the one part of a state read that
@@ -228,6 +229,7 @@ state() {
   par_run dns menu_group_state setup.network.dns
   par_run iconfonts icon_font_state
   par_run branding branding_state
+  par_run systemlayout system_layout_state
   par_run datetime datetime_state
   par_run herdr herdr_state
   par_run tmuxstate tmux_state
@@ -264,6 +266,7 @@ state() {
     '{ browser: $browser, terminal: $terminal, editor: $editor, dns: $dns }')
   iconfonts=$(par_get iconfonts '{}')
   branding=$(par_get branding '{}')
+  systemlayout=$(par_get systemlayout '{}')
   datetime=$(par_get datetime '{}')
   herdr=$(par_get herdr '{}')
   tmuxstate=$(par_get tmuxstate '{}')
@@ -323,6 +326,7 @@ state() {
     --argjson agents "${agents:-null}" \
     --argjson iconFonts "${iconfonts:-{\}}" \
     --argjson branding "${branding:-{\}}" \
+    --argjson systemLayout "${systemlayout:-{\}}" \
     --argjson datetime "${datetime:-{\}}" \
     --argjson groups "${groups:-{\}}" \
     --argjson herdr "${herdr:-{\}}" \
@@ -368,6 +372,7 @@ state() {
       power: $power,
       audio: $audio,
       iconFonts: $iconFonts,
-      branding: $branding
+      branding: $branding,
+      systemLayout: $systemLayout
     }'
 }

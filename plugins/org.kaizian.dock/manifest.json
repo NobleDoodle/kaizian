@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "org.kaizian.dock",
+  "name": "Kaizian Dock",
+  "version": "1.0.0",
+  "author": "NobleDoodle",
+  "license": "MIT",
+  "description": "Flexible application dock and taskbar bar widget backing Kaizian System Layout presets.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "TaskbarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Kaizian Taskbar",
+    "description": "Pinned and running apps in the bar",
+    "category": "Applications",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}

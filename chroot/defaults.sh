@@ -233,6 +233,36 @@ defaults_home() {
     grep -qF "<string>$DEFAULT_MONO_FONT</string>" "$h/.config/fontconfig/fonts.conf" 2>/dev/null ||
         warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
     defaults_apps_home "$h"
+    # Default System Layout preset state (Kaizian: top Buoybar, dock off).
+    if [[ ! -f $h/.local/state/kaizian/layout.json ]]; then
+        install -d -m 0755 "$h/.local/state/kaizian"
+        cat > "$h/.local/state/kaizian/layout.json" <<'JSON'
+{
+  "preset": "kaizian",
+  "dock": {
+    "enabled": false,
+    "position": "bottom",
+    "mode": "floating",
+    "visibility": "intellihide",
+    "iconSize": 44,
+    "showLauncher": true,
+    "pinned": [
+      "org.gnome.Nautilus",
+      "omarchy-browser",
+      "omarchy-terminal",
+      "omarchy-agent",
+      "omacalc",
+      "omawrite"
+    ]
+  },
+  "taskbar": {
+    "showLabels": false,
+    "iconSize": 22
+  }
+}
+JSON
+        chmod 0644 "$h/.local/state/kaizian/layout.json"
+    fi
     # Theme Sync starts with every non-locked framework enabled at install.
     if [[ ! -f $h/.local/state/hyprchroma/settings.json ]]; then
         install -d -m 0700 "$h/.local/state/hyprchroma"
@@ -267,7 +297,8 @@ import json, os, sys
 path, bar_id = sys.argv[1], sys.argv[2]
 d = json.load(open(path)) if os.path.exists(path) else {"version": 1}
 bar = d.setdefault("bar", {})
-bar.update({"id": bar_id, "position": "top", "transparent": False, "centerAnchor": "omarchy.clock"})
+bar.update({"id": bar_id, "position": "top", "transparent": False, "compact": False, "centerAnchor": "omarchy.clock"})
+d.pop("dock", None)
 bar["layout"] = {
     "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
     "centerBegin": [],
@@ -288,8 +319,9 @@ bar["layout"] = {
 plugins = d.setdefault("plugins", [])
 # Settings was a bar plugin before it was the kaizian-settings app.
 plugins[:] = [p for p in plugins if p.get("id") != "org.kaizian.settings"]
-if not any(p.get("id") == "org.kaizian.runner" for p in plugins):
-    plugins.append({"id": "org.kaizian.runner"})
+for pid in ("org.kaizian.runner", "org.kaizian.dock"):
+    if not any(p.get("id") == pid for p in plugins):
+        plugins.append({"id": pid})
 # The lock screen is Lockscreen Settings (a clone of omarchy.lock), on Poster. The stock
 # lock is switched off the way the shell does it when a clone is enabled, so the shell
 # turns it back on if the clone is ever removed.

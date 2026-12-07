@@ -1,0 +1,527 @@
+#!/bin/bash
+# kaizian-layout — Manage Zorin-style System Layout presets, Kaizian Dock,
+# taskbar bar mode, and default Hyprland window mode.
+set -euo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian"
+LAYOUT_FILE="$STATE_DIR/layout.json"
+SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
+
+exec python3 - "$LAYOUT_FILE" "$SHELL_JSON" "$@" <<'PY'
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+layout_path = sys.argv[1]
+shell_path = sys.argv[2]
+args = sys.argv[3:]
+
+DEFAULT_PINNED = [
+    "org.gnome.Nautilus",
+    "omarchy-browser",
+    "omarchy-terminal",
+    "omarchy-agent",
+    "omacalc",
+    "omawrite",
+]
+
+PRESETS = [
+    {
+        "id": "kaizian",
+        "name": "Kaizian",
+        "tagline": "Floating top bar, no dock",
+        "bar": {
+            "position": "top",
+            "compact": False,
+            "centerAnchor": "omarchy.clock",
+            "layout": {
+                "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
+                "centerBegin": [],
+                "center": [
+                    {"id": "omarchy.indicators"},
+                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy", "verticalFormat": "h\n—\nmm AP"},
+                    {"id": "omarchy.elsewhen"},
+                    {"id": "omarchy.weather"},
+                    {"id": "omarchy.system-update"},
+                ],
+                "centerEnd": [],
+                "right": [
+                    {"id": "omarchy.keyboard-layout"},
+                    {"id": "omarchy.tray"},
+                    {"id": "omarchy.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "org.kaizian.chroma"},
+                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "omarchy.agents"},
+                    {"id": "omarchy.bluetooth"},
+                    {"id": "omarchy.network"},
+                    {"id": "omarchy.mv7plus"},
+                    {"id": "omarchy.audio"},
+                    {"id": "omarchy.power"},
+                ],
+            },
+        },
+        "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
+        "taskbar": {"showLabels": False, "iconSize": 22},
+    },
+    {
+        "id": "macos",
+        "name": "macOS",
+        "tagline": "Top bar and bottom floating dock",
+        "bar": {
+            "position": "top",
+            "compact": False,
+            "centerAnchor": "omarchy.clock",
+            "layout": {
+                "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
+                "centerBegin": [],
+                "center": [
+                    {"id": "omarchy.indicators"},
+                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy", "verticalFormat": "h\n—\nmm AP"},
+                    {"id": "omarchy.weather"},
+                ],
+                "centerEnd": [],
+                "right": [
+                    {"id": "omarchy.keyboard-layout"},
+                    {"id": "omarchy.tray"},
+                    {"id": "omarchy.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "org.kaizian.chroma"},
+                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "omarchy.agents"},
+                    {"id": "omarchy.bluetooth"},
+                    {"id": "omarchy.network"},
+                    {"id": "omarchy.mv7plus"},
+                    {"id": "omarchy.audio"},
+                    {"id": "omarchy.power"},
+                ],
+            },
+        },
+        "dock": {"enabled": True, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 48, "showLauncher": True},
+        "taskbar": {"showLabels": False, "iconSize": 22},
+    },
+    {
+        "id": "win11",
+        "name": "Windows 11",
+        "tagline": "Bottom bar, centered menu and apps",
+        "bar": {
+            "position": "bottom",
+            "compact": False,
+            "centerAnchor": "org.kaizian.dock",
+            "layout": {
+                "left": [{"id": "org.kaizian.msn-ctrl"}],
+                "centerBegin": [],
+                "center": [
+                    {"id": "omarchy.menu"},
+                    {"id": "org.kaizian.dock"},
+                ],
+                "centerEnd": [],
+                "right": [
+                    {"id": "omarchy.tray"},
+                    {"id": "omarchy.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "org.kaizian.chroma"},
+                    {"id": "omarchy.bluetooth"},
+                    {"id": "omarchy.network"},
+                    {"id": "omarchy.audio"},
+                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMM yyyy", "verticalFormat": "h\n—\nmm"},
+                    {"id": "omarchy.power"},
+                ],
+            },
+        },
+        "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
+        "taskbar": {"showLabels": False, "iconSize": 22},
+    },
+    {
+        "id": "ubuntu",
+        "name": "Ubuntu",
+        "tagline": "Top bar with left vertical dock",
+        "bar": {
+            "position": "top",
+            "compact": False,
+            "centerAnchor": "omarchy.clock",
+            "layout": {
+                "left": [{"id": "org.kaizian.msn-ctrl"}],
+                "centerBegin": [],
+                "center": [
+                    {"id": "omarchy.clock", "format": "MMM d  h:mm AP", "formatAlt": "d MMMM yyyy", "verticalFormat": "h\n—\nmm"},
+                    {"id": "omarchy.weather"},
+                ],
+                "centerEnd": [],
+                "right": [
+                    {"id": "omarchy.tray"},
+                    {"id": "omarchy.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "org.kaizian.chroma"},
+                    {"id": "omarchy.agents"},
+                    {"id": "omarchy.bluetooth"},
+                    {"id": "omarchy.network"},
+                    {"id": "omarchy.audio"},
+                    {"id": "omarchy.power"},
+                ],
+            },
+        },
+        "dock": {"enabled": True, "position": "left", "mode": "panel", "visibility": "always", "iconSize": 42, "showLauncher": True},
+        "taskbar": {"showLabels": False, "iconSize": 22},
+    },
+    {
+        "id": "elementary",
+        "name": "elementary",
+        "tagline": "Minimal top bar and centered dock",
+        "bar": {
+            "position": "top",
+            "compact": False,
+            "centerAnchor": "omarchy.clock",
+            "layout": {
+                "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
+                "centerBegin": [],
+                "center": [
+                    {"id": "omarchy.clock", "format": "ddd, MMM d  h:mm AP", "formatAlt": "d MMMM yyyy", "verticalFormat": "h\n—\nmm"},
+                ],
+                "centerEnd": [],
+                "right": [
+                    {"id": "omarchy.tray"},
+                    {"id": "omarchy.network"},
+                    {"id": "omarchy.audio"},
+                    {"id": "omarchy.power"},
+                ],
+            },
+        },
+        "dock": {"enabled": True, "position": "bottom", "mode": "floating", "visibility": "always", "iconSize": 46, "showLauncher": False},
+        "taskbar": {"showLabels": False, "iconSize": 22},
+    },
+    {
+        "id": "chromeos",
+        "name": "ChromeOS",
+        "tagline": "Bottom shelf with centered apps",
+        "bar": {
+            "position": "bottom",
+            "compact": False,
+            "centerAnchor": "org.kaizian.dock",
+            "layout": {
+                "left": [{"id": "omarchy.menu"}],
+                "centerBegin": [],
+                "center": [{"id": "org.kaizian.dock"}],
+                "centerEnd": [],
+                "right": [
+                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "omarchy.tray"},
+                    {"id": "omarchy.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "omarchy.network"},
+                    {"id": "omarchy.audio"},
+                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
+                    {"id": "omarchy.power"},
+                ],
+            },
+        },
+        "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
+        "taskbar": {"showLabels": False, "iconSize": 22},
+    },
+    {
+        "id": "compact",
+        "name": "Compact Island",
+        "tagline": "Floating centered bottom island",
+        "bar": {
+            "position": "bottom",
+            "compact": True,
+            "centerAnchor": "",
+            "layout": {
+                "left": [],
+                "centerBegin": [],
+                "center": [
+                    {"id": "omarchy.menu"},
+                    {"id": "org.kaizian.dock"},
+                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
+                    {"id": "omarchy.tray"},
+                    {"id": "omarchy.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "omarchy.audio"},
+                    {"id": "omarchy.network"},
+                    {"id": "omarchy.power"},
+                ],
+                "centerEnd": [],
+                "right": [],
+            },
+        },
+        "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
+        "taskbar": {"showLabels": False, "iconSize": 22},
+    },
+    {
+        "id": "cinnamon",
+        "name": "Cinnamon",
+        "tagline": "Classic bottom panel with window labels",
+        "bar": {
+            "position": "bottom",
+            "compact": False,
+            "centerAnchor": "",
+            "layout": {
+                "left": [
+                    {"id": "omarchy.menu"},
+                    {"id": "org.kaizian.dock"},
+                ],
+                "centerBegin": [],
+                "center": [],
+                "centerEnd": [],
+                "right": [
+                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "omarchy.tray"},
+                    {"id": "omarchy.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "org.kaizian.chroma"},
+                    {"id": "omarchy.bluetooth"},
+                    {"id": "omarchy.network"},
+                    {"id": "omarchy.audio"},
+                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMM yyyy", "verticalFormat": "h\n—\nmm"},
+                    {"id": "omarchy.power"},
+                ],
+            },
+        },
+        "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
+        "taskbar": {"showLabels": True, "iconSize": 20},
+    },
+]
+
+PRESET_MAP = {p["id"]: p for p in PRESETS}
+
+
+def read_json(path, default):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else default
+    except (OSError, ValueError):
+        return default
+
+
+def atomic_write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".tmp-", dir=os.path.dirname(path))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def normalized_pinned(values):
+    if not isinstance(values, list):
+        return list(DEFAULT_PINNED)
+    out, seen = [], set()
+    for v in values:
+        s = str(v or "").strip()
+        if s.endswith(".desktop"):
+            s = s[:-8]
+        if s and s.lower() not in seen:
+            seen.add(s.lower())
+            out.append(s)
+    return out
+
+
+def normalized_layout(raw):
+    preset = str(raw.get("preset", "kaizian")).strip().lower()
+    if preset not in PRESET_MAP:
+        preset = "kaizian"
+    dock = raw.get("dock") if isinstance(raw.get("dock"), dict) else {}
+    taskbar = raw.get("taskbar") if isinstance(raw.get("taskbar"), dict) else {}
+    pos = str(dock.get("position", "bottom")).strip().lower()
+    mode = str(dock.get("mode", "floating")).strip().lower()
+    vis = str(dock.get("visibility", "intellihide")).strip().lower()
+    try:
+        icon_size = max(28, min(64, int(dock.get("iconSize", 44))))
+    except (TypeError, ValueError):
+        icon_size = 44
+    try:
+        tb_size = max(16, min(32, int(taskbar.get("iconSize", 22))))
+    except (TypeError, ValueError):
+        tb_size = 22
+    return {
+        "preset": preset,
+        "dock": {
+            "enabled": dock.get("enabled") is True,
+            "position": pos if pos in ("bottom", "left", "right", "top") else "bottom",
+            "mode": mode if mode in ("floating", "panel") else "floating",
+            "visibility": vis if vis in ("always", "intellihide", "autohide") else "intellihide",
+            "iconSize": icon_size,
+            "showLauncher": dock.get("showLauncher", True) is not False,
+            "pinned": normalized_pinned(dock.get("pinned")),
+        },
+        "taskbar": {
+            "showLabels": taskbar.get("showLabels") is True,
+            "iconSize": tb_size,
+        },
+    }
+
+
+def current_window_mode():
+    try:
+        res = subprocess.run(
+            ["omarchy-hyprland-workspace-layout-default"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=3
+        )
+        val = (res.stdout or "").strip().lower()
+        if val in ("dwindle", "floating", "scrolling"):
+            return val
+    except Exception:
+        pass
+    return "dwindle"
+
+
+def write_shell_for_preset(spec):
+    shell = read_json(shell_path, {"version": 1})
+    shell.pop("dock", None)
+    bar = shell.setdefault("bar", {})
+    if not bar.get("id"):
+        bar["id"] = "io.github.nobledoodle.buoybar"
+    bar["position"] = spec["bar"]["position"]
+    bar["compact"] = spec["bar"]["compact"]
+    bar["centerAnchor"] = spec["bar"]["centerAnchor"]
+    bar["layout"] = spec["bar"]["layout"]
+    plugins = shell.setdefault("plugins", [])
+    if not isinstance(plugins, list):
+        plugins = shell["plugins"] = []
+    for pid in ("org.kaizian.runner", "org.kaizian.dock"):
+        if not any(isinstance(p, dict) and p.get("id") == pid for p in plugins):
+            plugins.append({"id": pid})
+    atomic_write_json(shell_path, shell)
+
+
+def cmd_state():
+    lay = normalized_layout(read_json(layout_path, {}))
+    shell = read_json(shell_path, {})
+    bar = shell.get("bar") if isinstance(shell.get("bar"), dict) else {}
+    doc = {
+        "preset": lay["preset"],
+        "windowMode": current_window_mode(),
+        "dock": lay["dock"],
+        "taskbar": lay["taskbar"],
+        "bar": {
+            "id": str(bar.get("id", "io.github.nobledoodle.buoybar")),
+            "position": str(bar.get("position", "top")),
+            "compact": bar.get("compact") is True,
+        },
+        "presets": [{"id": p["id"], "name": p["name"], "tagline": p["tagline"]} for p in PRESETS],
+    }
+    print(json.dumps(doc))
+
+
+def cmd_apply(preset_id):
+    pid = str(preset_id or "").strip().lower()
+    if pid not in PRESET_MAP:
+        print(f"kaizian-layout: unknown preset '{preset_id}'", file=sys.stderr)
+        sys.exit(1)
+    spec = PRESET_MAP[pid]
+    cur = normalized_layout(read_json(layout_path, {}))
+    pinned = cur["dock"]["pinned"]
+    nxt = {
+        "preset": pid,
+        "dock": dict(spec["dock"], pinned=pinned),
+        "taskbar": dict(spec["taskbar"]),
+    }
+    atomic_write_json(layout_path, nxt)
+    write_shell_for_preset(spec)
+
+
+def cmd_dock(field, value):
+    cur = normalized_layout(read_json(layout_path, {}))
+    d = cur["dock"]
+    val = str(value or "").strip().lower()
+    if field == "enabled":
+        if val not in ("true", "false"):
+            sys.exit(2)
+        d["enabled"] = (val == "true")
+    elif field == "position":
+        if val not in ("bottom", "left", "right", "top"):
+            sys.exit(2)
+        d["position"] = val
+    elif field == "mode":
+        if val not in ("floating", "panel"):
+            sys.exit(2)
+        d["mode"] = val
+    elif field == "visibility":
+        if val not in ("always", "intellihide", "autohide"):
+            sys.exit(2)
+        d["visibility"] = val
+    elif field == "icon-size":
+        d["iconSize"] = max(28, min(64, int(value)))
+    elif field == "show-launcher":
+        if val not in ("true", "false"):
+            sys.exit(2)
+        d["showLauncher"] = (val == "true")
+    else:
+        print(f"kaizian-layout: unknown dock option '{field}'", file=sys.stderr)
+        sys.exit(2)
+    atomic_write_json(layout_path, cur)
+
+
+def cmd_taskbar(field, value):
+    cur = normalized_layout(read_json(layout_path, {}))
+    tb = cur["taskbar"]
+    val = str(value or "").strip().lower()
+    if field == "show-labels":
+        if val not in ("true", "false"):
+            sys.exit(2)
+        tb["showLabels"] = (val == "true")
+    elif field == "icon-size":
+        tb["iconSize"] = max(16, min(32, int(value)))
+    else:
+        sys.exit(2)
+    atomic_write_json(layout_path, cur)
+
+
+def cmd_pin(desktop_id, add=True):
+    raw = str(desktop_id or "").strip()
+    if raw.endswith(".desktop"):
+        raw = raw[:-8]
+    if not raw:
+        sys.exit(2)
+    cur = normalized_layout(read_json(layout_path, {}))
+    pins = cur["dock"]["pinned"]
+    low = raw.lower()
+    if add:
+        if all(p.lower() != low for p in pins):
+            pins.append(raw)
+    else:
+        pins[:] = [p for p in pins if p.lower() != low]
+    atomic_write_json(layout_path, cur)
+
+
+def cmd_window_mode(mode):
+    m = str(mode or "").strip().lower()
+    if m not in ("dwindle", "floating", "scrolling"):
+        print(f"kaizian-layout: expected dwindle|floating|scrolling, got '{mode}'", file=sys.stderr)
+        sys.exit(2)
+    subprocess.run(["omarchy-hyprland-workspace-layout-default", m], check=True)
+
+
+sub = args[0] if args else "state"
+if sub == "state":
+    cmd_state()
+elif sub == "current":
+    print(normalized_layout(read_json(layout_path, {}))["preset"])
+elif sub == "apply" and len(args) == 2:
+    cmd_apply(args[1])
+elif sub == "dock" and len(args) == 3:
+    cmd_dock(args[1], args[2])
+elif sub == "taskbar" and len(args) == 3:
+    cmd_taskbar(args[1], args[2])
+elif sub == "pin" and len(args) == 2:
+    cmd_pin(args[1], add=True)
+elif sub == "unpin" and len(args) == 2:
+    cmd_pin(args[1], add=False)
+elif sub == "window-mode" and len(args) == 2:
+    cmd_window_mode(args[1])
+else:
+    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> <v>|taskbar <k> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>>", file=sys.stderr)
+    sys.exit(2)
+PY

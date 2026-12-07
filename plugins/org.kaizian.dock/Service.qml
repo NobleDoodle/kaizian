@@ -1,0 +1,349 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import qs.Commons
+import "DockModel.js" as DockModel
+
+Item {
+  id: root
+
+  property var shell: null
+  property string omarchyPath: ""
+  property var manifest: null
+
+  readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
+  readonly property var trustedEnvironment: ({ PATH: root.trustedPath })
+
+  readonly property string homeDir: Quickshell.env("HOME")
+  readonly property string xdgDataHome: Quickshell.env("XDG_DATA_HOME") || (homeDir + "/.local/share")
+  readonly property string xdgStateHome: Quickshell.env("XDG_STATE_HOME") || (homeDir + "/.local/state")
+  readonly property string layoutStatePath: xdgStateHome + "/kaizian/layout.json"
+  readonly property string iconsRevisionPath: xdgStateHome + "/omarchy/current/icons.revision"
+  property var iconIndex: ({})
+  property var pendingIconIndex: ({})
+  property int iconIndexVersion: 0
+  property var layoutConfig: DockModel.normalizeLayout({})
+  property bool layoutLoaded: false
+
+  readonly property string preset: layoutConfig.preset
+  readonly property var dockConfig: layoutConfig.dock
+  readonly property var taskbarConfig: layoutConfig.taskbar
+  readonly property bool dockEnabled: dockConfig.enabled === true
+  readonly property string dockPosition: dockConfig.position
+  readonly property string dockMode: dockConfig.mode
+  readonly property string dockVisibility: dockConfig.visibility
+  readonly property int dockIconSize: dockConfig.iconSize
+  readonly property bool showLauncher: dockConfig.showLauncher
+  readonly property bool taskbarShowLabels: taskbarConfig.showLabels === true
+  readonly property int taskbarIconSize: taskbarConfig.iconSize
+
+  function applyRawLayout(raw) {
+    var parsed = {}
+    try {
+      parsed = JSON.parse(String(raw || "{}"))
+    } catch (_e) {
+      parsed = {}
+    }
+    root.layoutConfig = DockModel.normalizeLayout(parsed)
+    root.layoutLoaded = true
+  }
+
+  FileView {
+    id: layoutFile
+    path: root.layoutStatePath
+    watchChanges: true
+    printErrors: false
+    atomicWrites: true
+    onLoaded: root.applyRawLayout(text())
+    onLoadFailed: {
+      root.layoutConfig = DockModel.normalizeLayout({})
+      root.layoutLoaded = true
+    }
+    onFileChanged: reload()
+  }
+
+  // Build snapshot of desktop entries and open Hyprland toplevels so pure
+  // DockModel.js logic drives both the standalone DockWindow and TaskbarWidget.
+  readonly property var desktopEntrySnapshots: {
+    var list = DesktopEntries.applications.values
+    var out = []
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i]
+      if (!e) continue
+      out.push({
+        id: String(e.id || ""),
+        name: String(e.name || e.id || ""),
+        icon: String(e.icon || ""),
+        startupClass: String(e.startupClass || ""),
+        execString: String(e.execString || ""),
+        noDisplay: e.noDisplay === true
+      })
+    }
+    return out
+  }
+
+  readonly property string focusedWindowAddress: {
+    var ft = Hyprland.focusedToplevel
+    if (!ft) return ""
+    var ipc = ft.lastIpcObject
+    return String(ft.address || (ipc && ipc.address) || "")
+  }
+
+  readonly property var toplevelSnapshots: {
+    var list = Hyprland.toplevels.values
+    var out = []
+    for (var i = 0; i < list.length; i++) {
+      var tl = list[i]
+      var wl = tl ? tl.wayland : null
+      if (!wl) continue
+      var ws = tl.workspace
+      if (ws && ws.id < 1 && String(ws.name || "") !== "special:minimized") continue
+      var ipc = tl.lastIpcObject || ({})
+      out.push({
+        address: String(tl.address || ipc.address || ""),
+        appId: String(wl.appId || ""),
+        title: String(wl.title || ""),
+        workspaceId: ws ? ws.id : -1
+      })
+    }
+    return out
+  }
+
+  readonly property var items: DockModel.buildItems(
+    root.dockConfig.pinned,
+    root.desktopEntrySnapshots,
+    root.toplevelSnapshots,
+    root.focusedWindowAddress)
+
+  function normalizeAddr(address) {
+    var s = String(address || "").trim()
+    if (s && s.indexOf("0x") !== 0) s = "0x" + s
+    return /^0x[0-9a-f]+$/i.test(s) ? s : ""
+  }
+
+  function focusAddress(address) {
+    var addr = normalizeAddr(address)
+    if (!addr) return
+    Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + addr + "\" })")
+    Hyprland.dispatch("hl.dsp.window.alter_zorder({ mode = \"top\", window = \"address:" + addr + "\" })")
+  }
+
+  function launchDesktopId(desktopId, name) {
+    var id = String(desktopId || "").trim()
+    if (!id) return
+    var appLib = root.shell && root.shell.appLibrary ? root.shell.appLibrary : null
+    if (appLib && typeof appLib.launch === "function") {
+      appLib.launch(id, name || id)
+      return
+    }
+    var entry = DesktopEntries.byId(id) || DesktopEntries.heuristicLookup(id)
+    if (entry && typeof entry.execute === "function") {
+      entry.execute()
+      return
+    }
+    Quickshell.execDetached({
+      command: ["gtk-launch", id],
+      environment: root.trustedEnvironment
+    })
+  }
+
+  function activateItem(item) {
+    if (!item) return
+    var addrs = item.addresses || []
+    if (addrs.length === 0) {
+      launchDesktopId(item.id, item.name)
+      return
+    }
+    if (addrs.length === 1) {
+      focusAddress(addrs[0])
+      return
+    }
+    var cur = normalizeAddr(root.focusedWindowAddress).toLowerCase()
+    var nextIndex = 0
+    for (var i = 0; i < addrs.length; i++) {
+      if (normalizeAddr(addrs[i]).toLowerCase() === cur) {
+        nextIndex = (i + 1) % addrs.length
+        break
+      }
+    }
+    focusAddress(addrs[nextIndex])
+  }
+
+  function launchNew(item) {
+    if (!item) return
+    launchDesktopId(item.id, item.name)
+  }
+
+  function closeItem(item) {
+    if (!item) return
+    var addrs = item.addresses || []
+    for (var i = 0; i < addrs.length; i++) {
+      var addr = normalizeAddr(addrs[i])
+      if (!addr) continue
+      Hyprland.dispatch("hl.dsp.window.close({ window = \"address:" + addr + "\" })")
+    }
+  }
+
+  function togglePin(item) {
+    if (!item || !item.id) return
+    var verb = item.pinned ? "unpin" : "pin"
+    Quickshell.execDetached({
+      command: ["kaizian-layout", verb, String(item.id)],
+      environment: root.trustedEnvironment
+    })
+  }
+
+  function openLauncher() {
+    if (root.shell && typeof root.shell.toggle === "function"
+        && root.shell.toggle("org.kaizian.runner", "{}"))
+      return
+    Quickshell.execDetached({
+      command: ["kaizian-runner", "toggle"],
+      environment: root.trustedEnvironment
+    })
+  }
+
+  function openSettings() {
+    Quickshell.execDetached({
+      command: ["kaizian-settings", "system-layout"],
+      environment: root.trustedEnvironment
+    })
+  }
+
+  FileView {
+    id: iconsRevisionFile
+    path: root.iconsRevisionPath
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.refreshIconIndex()
+    onFileChanged: root.refreshIconIndex()
+  }
+
+  function refreshIconIndex() {
+    if (iconScan.running) return
+    root.pendingIconIndex = ({})
+    iconScan.running = true
+  }
+
+  Component.onCompleted: root.refreshIconIndex()
+
+  Process {
+    id: iconScan
+    command: [
+      "bash", "-c",
+      [
+        'scan() {',
+        '  for d in "$1" "$2"; do',
+        '    [ -d "$d" ] && find -L "$d" -path "*/apps/*" -name "*.svg" -readable 2>/dev/null;',
+        '    [ -d "$d" ] && find -L "$d" -path "*/apps/*" -name "*.png" -readable 2>/dev/null;',
+        '  done;',
+        '  if [ -d "$3" ]; then',
+        '    find -L "$3" -maxdepth 1 -name "*.svg" -readable 2>/dev/null;',
+        '    find -L "$3" -maxdepth 1 -name "*.png" -readable 2>/dev/null;',
+        '  fi;',
+        '  if [ -d /usr/share/icons/hicolor ]; then',
+        '    find -L /usr/share/icons/hicolor -path "*/apps/*" -name "*.svg" -readable 2>/dev/null;',
+        '    find -L /usr/share/icons/hicolor -path "*/apps/*" -name "*.png" -readable 2>/dev/null | sort -r;',
+        '  fi;',
+        '  if [ -d /usr/share/pixmaps ]; then',
+        '    find -L /usr/share/pixmaps -maxdepth 1 -name "*.svg" -readable 2>/dev/null;',
+        '    find -L /usr/share/pixmaps -maxdepth 1 -name "*.png" -readable 2>/dev/null;',
+        '  fi;',
+        '};',
+        'scan "$1" "$2" "$3" | awk \'{ p=$0; n=p; sub(/^.*\\//, "", n); sub(/\\.[^.]+$/, "", n); if (length(n) && !(n in seen)) { seen[n]=1; print n "\\t" p } }\''
+      ].join(" "),
+      "_",
+      root.xdgDataHome + "/icons",
+      root.homeDir + "/.icons",
+      (root.omarchyPath || "/usr/share/omarchy") + "/applications/icons"
+    ]
+    stdout: SplitParser {
+      onRead: function(line) {
+        var tab = line.indexOf("\t")
+        if (tab <= 0) return
+        var name = line.slice(0, tab)
+        var path = line.slice(tab + 1)
+        if (!name || !path) return
+        if (root.pendingIconIndex[name] === undefined)
+          root.pendingIconIndex[name] = path
+        var lower = name.toLowerCase()
+        if (root.pendingIconIndex[lower] === undefined)
+          root.pendingIconIndex[lower] = path
+      }
+    }
+    onExited: {
+      root.iconIndex = root.pendingIconIndex
+      root.iconIndexVersion++
+    }
+  }
+
+  function iconSourceFor(iconName) {
+    var ver = root.iconIndexVersion
+    var appLib = root.shell && root.shell.appLibrary ? root.shell.appLibrary : null
+    if (appLib && typeof appLib.iconSource === "function")
+      return appLib.iconSource(iconName)
+    var name = String(iconName || "").trim()
+    if (!name) return ""
+    if (name.indexOf("file://") === 0 || name.indexOf("image://") === 0)
+      return name
+    if (name.charAt(0) === "/")
+      return "file://" + name.replace(/ /g, "%20") + "?v=" + ver
+    var idx = root.iconIndex || ({})
+    var hit = idx[name] || idx[name.toLowerCase()] || ""
+    if (hit)
+      return "file://" + String(hit).replace(/ /g, "%20") + "?v=" + ver
+    var resolved = Quickshell.iconPath(name, true)
+    if (resolved) return resolved
+    var fallbackHit = idx["application-x-executable"] || ""
+    if (fallbackHit)
+      return "file://" + String(fallbackHit).replace(/ /g, "%20") + "?v=" + ver
+    return Quickshell.iconPath("application-x-executable", true) || ""
+  }
+
+  Variants {
+    model: root.dockEnabled ? Quickshell.screens : []
+
+    DockWindow {
+      required property var modelData
+      screen: modelData
+      service: root
+    }
+  }
+
+  IpcHandler {
+    target: "org.kaizian.dock"
+
+    function status(): string {
+      return JSON.stringify({
+        preset: root.preset,
+        dockEnabled: root.dockEnabled,
+        position: root.dockPosition,
+        mode: root.dockMode,
+        visibility: root.dockVisibility,
+        itemCount: root.items.length
+      })
+    }
+
+    function reload(): string {
+      layoutFile.reload()
+      return "ok"
+    }
+
+    function pin(id: string): string {
+      Quickshell.execDetached({
+        command: ["kaizian-layout", "pin", String(id || "")],
+        environment: root.trustedEnvironment
+      })
+      return "ok"
+    }
+
+    function unpin(id: string): string {
+      Quickshell.execDetached({
+        command: ["kaizian-layout", "unpin", String(id || "")],
+        environment: root.trustedEnvironment
+      })
+      return "ok"
+    }
+  }
+}

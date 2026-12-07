@@ -61,8 +61,6 @@ if [[ -z $FOLIO ]]; then
     done
     sed -i 's/^inode\/directory=folio\.desktop$/inode\/directory=org.gnome.Nautilus.desktop/' "$O/default/applications/mimeapps.list"
     grep -q '^inode/directory=org.gnome.Nautilus.desktop$' "$O/default/applications/mimeapps.list" || fail "mimeapps: folio default not replaced"
-    sed -i 's/^\(      \)"folio",$/\1"org.gnome.Nautilus",/' "$O/config/omarchy/shell.json"
-    grep -q '"org.gnome.Nautilus",' "$O/config/omarchy/shell.json" || fail "shell.json: folio dock pin not replaced"
     ok "Files -> Nautilus (Folio not built yet)"
 fi
 
@@ -327,5 +325,43 @@ fi
 grep -qF 'else if (root.bar.shell && typeof root.bar.shell.toggle === "function" && root.bar.shell.toggle("org.kaizian.runner", "{}")) return' "$f" ||
     fail "menu/BarWidget.qml: runner toggle not applied"
 ok "menu/BarWidget.qml (menu icon opens kaizian-runner)"
+
+# 23. Remove Omarchy 4.6's built-in dock (Kaizian replaces it with System Layout
+#     and the org.kaizian.dock plugin).
+rm -rf "$O/shell/plugins/dock"
+rm -f "$O/bin/omarchy-dock" "$O/bin/omarchy-refresh-dock" "$O/default/hypr/toggles/dock-glassy.lua"
+f=$O/config/omarchy/shell.json
+if [[ -f $f ]]; then
+    jq 'del(.dock)' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+    jq -e 'has("dock") | not' "$f" >/dev/null || fail "config/omarchy/shell.json: dock still present"
+fi
+f=$O/default/omarchy/omarchy-menu.jsonc
+[[ -f $f ]] || fail "omarchy-menu.jsonc is gone upstream"
+sed -i -E 's/"action":"(omarchy|kaizian)-shell omarchy\.dock apps"/"action":"kaizian-runner toggle"/g; /^  "(appearance\.dock(\.[^"]*)?|update\.config\.dock)": /d' "$f"
+grep -q 'omarchy\.dock' "$f" && fail "omarchy-menu.jsonc: dock entries remain"
+python3 - "$f" <<'PY' || fail "omarchy-menu.jsonc: invalid JSONC after removing dock"
+import json, re, sys
+raw = open(sys.argv[1]).read()
+clean = "\n".join(line for line in raw.splitlines() if not re.match(r"^\s*//", line))
+clean = re.sub(r",(\s*[}\]])", r"\1", clean)
+json.loads(clean)
+PY
+f=$O/default/hypr/bindings/utilities.lua
+[[ -f $f ]] || fail "bindings/utilities.lua is gone upstream"
+sed -i 's/{ ipc = "omarchy\.dock\.apps" }/"kaizian-runner toggle"/' "$f"
+grep -q 'omarchy\.dock' "$f" && fail "bindings/utilities.lua: omarchy.dock still present"
+f=$O/default/omarchy/shortcuts
+[[ -f $f ]] || fail "default/omarchy/shortcuts is gone upstream"
+sed -i '/^ipc omarchy\.dock\.apps$/d' "$f"
+grep -q 'omarchy\.dock' "$f" && fail "shortcuts: omarchy.dock still present"
+for b in omarchy-hyprland-workspace-layout-default omarchy-hyprland-workspace-layout-toggle; do
+    f=$O/bin/$b
+    [[ -f $f ]] || fail "$b is gone upstream"
+    sed -i '/omarchy-dock refresh\|omarchy\.dock refresh/d' "$f"
+    grep -q 'omarchy\.dock' "$f" && fail "$b: omarchy.dock still present"
+    bash -n "$f" || fail "$b no longer parses"
+done
+[[ ! -e $O/shell/plugins/dock && ! -e $O/bin/omarchy-dock ]] || fail "built-in dock files still present"
+ok "Built-in 4.6 dock removed (System Layout + org.kaizian.dock takes over)"
 
 echo "kaizian patches: all applied to $O"

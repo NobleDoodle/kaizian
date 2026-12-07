@@ -71,6 +71,7 @@ Item {
   readonly property var datetime: state.datetime !== undefined ? state.datetime : ({})
   readonly property var groups: state.groups !== undefined ? state.groups : ({})
   readonly property var branding: state.branding !== undefined ? state.branding : ({})
+  readonly property var systemLayout: state.systemLayout !== undefined ? state.systemLayout : ({})
 
   // Mute and volume are the server's, not this window's: the media keys, the
   // bar widget and any other panel move them too. While the Audio page is up,
@@ -1400,6 +1401,7 @@ Item {
     if (!args || args.length === 0) return []
     switch (String(args[0])) {
       case "bar": return ["bar"]
+      case "layout": return ["systemLayout", "bar", "hypr"]
       case "plugin": return ["plugins", "pluginUpdates", "selfUpdate"]
       case "keys": return ["bindings"]
       case "workspaces": return ["workspaces"]
@@ -1629,6 +1631,7 @@ Item {
       { id: "bt", label: "Bluetooth", icon: "\uf293", pages: ["bluetooth"] }
     ] },
     { title: "Experience", items: [
+      { id: "syslayout", label: "System Layout", icon: "\uf2d2", pages: ["system-layout"] },
       { id: "look", label: "Appearance", icon: "\uf1fc", pages: ["theme", "font", "wallpaper", "branding"] },
       { id: "lockscreen", label: "Lockscreen", icon: "\uf023", pages: ["lockscreen"] },
       { id: "fx", label: "Effects", icon: "\uf0d0", pages: ["effects"] },
@@ -1690,6 +1693,7 @@ Item {
   // asked is how the tree version grew its bugs.
   readonly property var pageTitles: ({
     "overview": "Overview",
+    "system-layout": "System Layout",
     "network": "Network",
     "bluetooth": "Bluetooth",
     "audio": "Audio",
@@ -1799,6 +1803,7 @@ Item {
   function sectionSource(id) {
     switch (id) {
     case "overview": return "sections/OverviewSection.qml"
+    case "system-layout": return "sections/SystemLayoutSection.qml"
     case "theme": return "sections/ThemeSection.qml"
     case "font": return "sections/FontSection.qml"
     case "wallpaper": return "sections/WallpaperSection.qml"

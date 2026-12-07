@@ -1,0 +1,88 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import Module from "node:module"
+import { dirname } from "node:path"
+import { fileURLToPath } from "node:url"
+import { test } from "node:test"
+
+const modelUrl = new URL("../DockModel.js", import.meta.url)
+const modelPath = fileURLToPath(modelUrl)
+const exported = [
+  "DEFAULT_PINNED", "VALID_POSITIONS", "VALID_MODES", "VALID_VISIBILITIES",
+  "normalizeAppKey", "normalizePinnedList", "normalizeLayout",
+  "resolveEntryForAppId", "buildItems"
+]
+const source = readFileSync(modelUrl, "utf8")
+  .replace(/^\.pragma library\r?$/m, "")
+  + `\nmodule.exports = { ${exported.join(", ")} }\n`
+
+const compiled = new Module(modelPath, null)
+compiled.filename = modelPath
+compiled.paths = Module._nodeModulePaths(dirname(modelPath))
+compiled._compile(source, modelPath)
+const model = compiled.exports
+
+test("normalizeLayout fills defaults and rejects invalid enum values", () => {
+  const def = model.normalizeLayout({})
+  assert.equal(def.preset, "kaizian")
+  assert.equal(def.dock.enabled, false)
+  assert.equal(def.dock.position, "bottom")
+  assert.equal(def.dock.mode, "floating")
+  assert.equal(def.dock.visibility, "intellihide")
+  assert.equal(def.dock.iconSize, 44)
+  assert.equal(def.dock.showLauncher, true)
+  assert.equal(def.taskbar.showLabels, false)
+  assert.equal(def.taskbar.iconSize, 22)
+
+  const custom = model.normalizeLayout({
+    preset: " MacOS ",
+    dock: { enabled: true, position: "LEFT", mode: "PANEL", visibility: "always", iconSize: 99, showLauncher: false, pinned: ["brave-origin.desktop", "brave-origin"] },
+    taskbar: { showLabels: true, iconSize: 10 }
+  })
+  assert.equal(custom.preset, "macos")
+  assert.equal(custom.dock.enabled, true)
+  assert.equal(custom.dock.position, "left")
+  assert.equal(custom.dock.mode, "panel")
+  assert.equal(custom.dock.visibility, "always")
+  assert.equal(custom.dock.iconSize, 64)
+  assert.equal(custom.dock.showLauncher, false)
+  assert.deepEqual(Array.from(custom.dock.pinned), ["brave-origin"])
+  assert.equal(custom.taskbar.showLabels, true)
+  assert.equal(custom.taskbar.iconSize, 16)
+})
+
+test("buildItems keeps installed pinned entries first, groups windows, and separates running apps", () => {
+  const entries = [
+    { id: "org.gnome.Nautilus", name: "Files", icon: "system-file-manager", startupClass: "", execString: "", noDisplay: false },
+    { id: "omarchy-browser", name: "Brave Origin", icon: "brave-origin", startupClass: "brave-origin", execString: "", noDisplay: false },
+    { id: "omarchy-terminal", name: "Ghostty", icon: "com.mitchellh.ghostty", startupClass: "ghostty", execString: "", noDisplay: false },
+    { id: "hidden-helper", name: "Helper", icon: "helper", startupClass: "", execString: "", noDisplay: true }
+  ]
+  const toplevels = [
+    { address: "0x101", appId: "brave-origin", title: "Docs", workspaceId: 1 },
+    { address: "0x102", appId: "brave-origin", title: "Git", workspaceId: 2 },
+    { address: "0x201", appId: "ghostty", title: "fish", workspaceId: 1 },
+    { address: "0x301", appId: "hidden-helper", title: "Hidden", workspaceId: 1 }
+  ]
+
+  const items = model.buildItems(["org.gnome.Nautilus", "missing-app", "omarchy-browser"], entries, toplevels, "0x201")
+  assert.equal(items.length, 3)
+
+  assert.equal(items[0].id, "org.gnome.Nautilus")
+  assert.equal(items[0].pinned, true)
+  assert.equal(items[0].running, false)
+  assert.equal(items[0].separatorBefore, false)
+
+  assert.equal(items[1].id, "omarchy-browser")
+  assert.equal(items[1].pinned, true)
+  assert.equal(items[1].running, true)
+  assert.equal(items[1].active, false)
+  assert.equal(items[1].windowCount, 2)
+  assert.deepEqual(Array.from(items[1].addresses), ["0x101", "0x102"])
+
+  assert.equal(items[2].id, "omarchy-terminal")
+  assert.equal(items[2].pinned, false)
+  assert.equal(items[2].running, true)
+  assert.equal(items[2].active, true)
+  assert.equal(items[2].separatorBefore, true)
+})
