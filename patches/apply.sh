@@ -133,7 +133,20 @@ if ! grep -q 'Kaizian: Pocket is the drawer' "$f"; then
 fi
 grep -q 'return "pinned"  // Kaizian: Pocket is the drawer' "$f" &&
     grep -q '^  readonly property bool hasDrawer: sectionCount > 0 || barDragging$' "$f" || fail "Tray.qml: drawer not removed"
-ok "Tray.qml (no tray drawer: Pocket is the drawer)"
+if ! grep -q 'function itemIsMonochrome(' "$f"; then
+    grep -q 'readonly property bool symbolic: root.iconIsSymbolic(icon)' "$f" ||
+        fail "Tray.qml: TrayIcon symbolic property changed upstream"
+    perl -0pi -e 's{(  function iconIsSymbolic\(icon\) \{\n    var name = String\(icon \|\| ""\)\.split\("\?"\)\[0\]\n    return name\.slice\(-9\) === "-symbolic"\n  \}\n)}{$1\n  // Kaizian: Voxtype ships a blue pixmap for its idle tray icon; tint it to\n  // the bar foreground to match other widgets, keeping its color when active.\n  function itemIsMonochrome(item) {\n    if (!item || String(item.id || "").toLowerCase() !== "voxtype") return false\n    var tt = String(item.tooltipTitle || item.title || "").toLowerCase()\n    return tt.indexOf("recording") === -1 && tt.indexOf("transcribing") === -1\n  }\n}' "$f"
+    perl -0pi -e 's{(  component TrayIcon: Item \{\n    id: trayIconRoot\n    required property var icon\n)    readonly property bool symbolic: root\.iconIsSymbolic\(icon\)}{$1    property bool monochrome: false\n    readonly property bool symbolic: monochrome || root.iconIsSymbolic(icon)}' "$f"
+    perl -0pi -e 's{(              TrayIcon \{\n                id: rowIcon\n(?:                [^\n]*\n)*?                icon: rowRoot\.modelData\.icon\n)}{$1                monochrome: root.itemIsMonochrome(rowRoot.modelData)\n}' "$f"
+    perl -0pi -e 's{(    TrayIcon \{\n(?:      [^\n]*\n)*?      icon: trayItemRoot\.modelData\.icon\n)}{$1      monochrome: root.itemIsMonochrome(trayItemRoot.modelData)\n}' "$f"
+fi
+grep -q 'function itemIsMonochrome(' "$f" &&
+    grep -q 'readonly property bool symbolic: monochrome || root.iconIsSymbolic(icon)' "$f" &&
+    grep -q 'monochrome: root.itemIsMonochrome(rowRoot.modelData)' "$f" &&
+    grep -q 'monochrome: root.itemIsMonochrome(trayItemRoot.modelData)' "$f" ||
+    fail "Tray.qml: monochrome Voxtype tray icon tint not applied"
+ok "Tray.qml (no tray drawer: Pocket is the drawer; monochrome Voxtype icon)"
 
 # 12. fontconfig 2.15 (Debian): Omarchy's 50-omarchy.conf *assigns* monospace to JetBrainsMono
 #     Nerd Font, which takes "monospace" out of the pattern before 50-user.conf loads, so the

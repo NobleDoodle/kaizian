@@ -243,8 +243,8 @@ if "apps" not in removed:
     def flag(key, default):
         value = frameworks.get(key, default)
         return value if isinstance(value, bool) else default
-    data["appsSaved"] = {"pear": flag("pear", True), "thunderbird": flag("thunderbird", False),
-                         "vesktop": flag("vesktop", False)}
+    data["appsSaved"] = {"pear": flag("pear", True), "thunderbird": flag("thunderbird", True),
+                         "vesktop": flag("vesktop", True)}
     subprocess.run([HELPER, "write-file", "--path", str(path), "--mode", "644"],
                    input=(json.dumps(data, indent=2) + "\n").encode(), check=True)
 PY
@@ -313,7 +313,7 @@ data = read_dict(path)
 data["removed"] = sorted(entry for entry in data.get("removed", []) if entry != "apps")
 saved = data.pop("appsSaved", None)
 if not isinstance(saved, dict):
-    saved = {"pear": True, "thunderbird": False, "vesktop": False}
+    saved = {"pear": True, "thunderbird": True, "vesktop": True}
 subprocess.run([HELPER, "write-file", "--path", str(path), "--mode", "644"],
                input=(json.dumps(data, indent=2) + "\n").encode(), check=True)
 print("true" if saved.get("pear") is True else "false",
@@ -592,7 +592,7 @@ PY
     # choice made while Icons is off is only saved; it applies once it is on.
     shift
     icons_on=0
-    [[ $(jq -r '.frameworks.icons // false' "$SETTINGS_FILE" 2>/dev/null) == true ]] && icons_on=1
+    [[ $(jq -r 'if .frameworks.icons == false then "false" else "true" end' "$SETTINGS_FILE" 2>/dev/null) == true ]] && icons_on=1
     case "${1:-status}" in
       status)
         exec "$HYPRCHROMA_LIB/hyprchroma-icons" status ;;
@@ -862,12 +862,8 @@ qt_kde_left_applied() {
 target_enabled() {
   local key default=true val
   key=$(target_key "$1") || return 1
-  # Flatpak is opt-in: it widens what every sandboxed app may read, which is
-  # not something an install, an upgrade or a different toggle may do on the
-  # user's behalf. Additional browsers and Thunderbird are too: each writes
-  # into profiles. So is Vesktop: it writes into the user's own QuickCSS. So is Icons: it points every Kaizian theme at another icon
-  # theme. Only a recorded true turns any of these on.
-  [[ $key == flatpak || $key == browsers || $key == thunderbird || $key == vesktop || $key == icons ]] && default=false
+  # All non-locked frameworks are enabled by default at install so every app
+  # framework is themed out of the box unless explicitly switched off.
   # Locked off where Kaizian themes Qt itself (4.6+): see omarchy_themes_qt.
   [[ $key == qtKde ]] && omarchy_themes_qt && return 1
   if (( ${FRAMEWORKS_READ:-0} )); then
@@ -968,16 +964,10 @@ settings = read_dict(path)
 frameworks = settings.setdefault("frameworks", {})
 if not isinstance(frameworks, dict):
     frameworks = settings["frameworks"] = {}
-for name in ("gtk", "darkReader", "pear"):
+for name in ("gtk", "darkReader", "pear", "flatpak", "browsers", "thunderbird", "vesktop", "icons"):
     frameworks.setdefault(name, True)
 # Off by default where Kaizian themes Qt itself: see omarchy_themes_qt.
 frameworks.setdefault("qtKde", sys.argv[4] == "true")
-# Opt-in, unlike the rest: see target_enabled.
-frameworks.setdefault("flatpak", False)
-frameworks.setdefault("browsers", False)
-frameworks.setdefault("thunderbird", False)
-frameworks.setdefault("vesktop", False)
-frameworks.setdefault("icons", False)
 frameworks[key] = enabled
 atomic_write(path, json.dumps(settings, indent=2) + "\n")
 PY

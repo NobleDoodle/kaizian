@@ -113,6 +113,9 @@ Item {
   // A choice being applied: the option, and how long Welcome has waited for it.
   property string applying: ""
   property int waited: 0
+  property bool confirmRemoveBrave: false
+  property bool removingBrave: false
+  property string switchedBrowserName: ""
 
   function nameFor(stepId, opt) {
     for (var i = 0; i < steps.length; i++) {
@@ -145,9 +148,20 @@ Item {
     watch.start()
   }
   function go(i) {
-    applying = ""; watch.stop()
+    applying = ""; confirmRemoveBrave = false; removingBrave = false; watch.stop()
     index = Math.max(0, Math.min(steps.length - 1, i))
     if (step.id === "done") markDone.running = true
+  }
+  function keepBrave() {
+    confirmRemoveBrave = false; removingBrave = false; watch.stop()
+    go(index + 1)
+  }
+  function uninstallBrave() {
+    if (removingBrave) return
+    removingBrave = true; waited = 0
+    removeBraveProc.command = ["omarchy-launch-floating-terminal-with-presentation", "omarchy-remove-browser", "brave-origin"]
+    removeBraveProc.running = true
+    watch.start()
   }
 
   Process {
@@ -160,12 +174,25 @@ Item {
           var next = JSON.parse(text)
           if (next && typeof next === "object") { root.state = next; root.loaded = true }
         } catch (e) {}
-        // A choice taken (in its terminal, perhaps): on to the next page.
-        if (root.applying !== "" && root.current(root.step.id) === root.applying) root.go(root.index + 1)
+        // A choice taken (in its terminal, perhaps): offer to remove Brave Origin
+        // when switching away from it, otherwise move on to the next page.
+        if (root.applying !== "" && root.current(root.step.id) === root.applying) {
+          if (root.step.id === "browser" && root.applying !== "brave-origin" && root.installed("browser", "brave-origin")) {
+            root.switchedBrowserName = root.nameFor("browser", root.applying)
+            root.applying = ""; watch.stop()
+            root.confirmRemoveBrave = true
+          } else {
+            root.go(root.index + 1)
+          }
+        } else if (root.removingBrave && !root.installed("browser", "brave-origin")) {
+          root.removingBrave = false; root.confirmRemoveBrave = false; watch.stop()
+          root.go(root.index + 1)
+        }
       }
     }
   }
   Process { id: applyProc }
+  Process { id: removeBraveProc }
   Process { id: markDone; command: ["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && touch \"$1\"", "welcome", root.doneFile] }
   // While a choice installs in its terminal, ask again every two seconds.
   Timer {
@@ -178,6 +205,10 @@ Item {
     // KAIZIAN_WELCOME_PAGE=<step id> opens on that page (for checking a page by itself).
     var page = Quickshell.env("KAIZIAN_WELCOME_PAGE") || ""
     for (var i = 0; i < steps.length; i++) if (steps[i].id === page) index = i
+    if (Quickshell.env("KAIZIAN_WELCOME_CONFIRM_BRAVE") === "1") {
+      switchedBrowserName = nameFor("browser", Quickshell.env("KAIZIAN_WELCOME_SWITCHED") || "firefox")
+      confirmRemoveBrave = true
+    }
     refresh()
   }
 
@@ -196,6 +227,11 @@ Item {
       anchors.fill: parent
       focus: true
       Keys.onPressed: function(event) {
+        if (root.confirmRemoveBrave) {
+          if (event.key === Qt.Key_Escape) { root.keepBrave(); event.accepted = true }
+          else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { event.accepted = true }
+          return
+        }
         if (event.key === Qt.Key_Escape) { Qt.quit(); event.accepted = true }
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { root.next(); event.accepted = true }
       }
@@ -425,6 +461,119 @@ Item {
                 hoverEnabled: true
                 enabled: root.applying === ""
                 onClicked: root.step.id === "done" ? Qt.quit() : root.next()
+              }
+            }
+          }
+        }
+      }
+
+      // ---- confirmation to uninstall Brave Origin when another browser is chosen --
+      Rectangle {
+        anchors.fill: parent
+        visible: root.confirmRemoveBrave
+        color: Qt.rgba(0, 0, 0, 0.55)
+        z: 10
+
+        MouseArea { anchors.fill: parent }
+
+        Rectangle {
+          anchors.centerIn: parent
+          width: root.px(460)
+          height: modalCol.implicitHeight + root.px(48)
+          radius: root.px(12)
+          color: root.background
+          border.width: 1
+          border.color: root.hairline
+
+          ColumnLayout {
+            id: modalCol
+            anchors.fill: parent
+            anchors.margins: root.px(24)
+            spacing: root.px(14)
+
+            Text {
+              Layout.fillWidth: true
+              text: "Uninstall Brave Origin?"
+              color: root.foreground
+              font.family: root.fontFamily
+              font.pixelSize: root.px(20)
+              font.weight: Font.DemiBold
+            }
+
+            Text {
+              Layout.fillWidth: true
+              wrapMode: Text.WordWrap
+              color: root.muted
+              font.family: root.fontFamily
+              font.pixelSize: root.px(14)
+              text: (root.switchedBrowserName || "Your new browser")
+                + " is now your default browser. Would you like to uninstall Brave Origin?"
+            }
+
+            Text {
+              Layout.fillWidth: true
+              visible: root.removingBrave
+              wrapMode: Text.WordWrap
+              color: root.accent
+              font.family: root.fontFamily
+              font.pixelSize: root.px(13)
+              text: root.waited < 4
+                ? "Removing Brave Origin…"
+                : "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's removed."
+            }
+
+            RowLayout {
+              Layout.fillWidth: true
+              Layout.topMargin: root.px(6)
+              spacing: root.px(10)
+
+              Item { Layout.fillWidth: true }
+
+              Rectangle {
+                Layout.preferredHeight: root.px(40)
+                Layout.preferredWidth: keepLabel.implicitWidth + root.px(32)
+                radius: root.px(8)
+                color: keepHover.containsMouse ? root.shade(0.1) : "transparent"
+                border.width: 1
+                border.color: root.hairline
+                Text {
+                  id: keepLabel
+                  anchors.centerIn: parent
+                  text: root.removingBrave ? "Continue anyway" : "Keep Brave Origin"
+                  color: root.foreground
+                  font.family: root.fontFamily
+                  font.pixelSize: root.px(14)
+                }
+                MouseArea {
+                  id: keepHover
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  onClicked: root.keepBrave()
+                }
+              }
+
+              Rectangle {
+                Layout.preferredHeight: root.px(40)
+                Layout.preferredWidth: removeLabel.implicitWidth + root.px(36)
+                radius: root.px(8)
+                color: removeHover.containsMouse && !root.removingBrave ? Qt.lighter(root.accent, 1.12) : root.accent
+                opacity: root.removingBrave ? 0.5 : 1
+                Text {
+                  id: removeLabel
+                  anchors.centerIn: parent
+                  text: "Uninstall Brave Origin"
+                  color: root.background
+                  font.family: root.fontFamily
+                  font.pixelSize: root.px(14)
+                  font.weight: Font.DemiBold
+                }
+                MouseArea {
+                  id: removeHover
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  enabled: !root.removingBrave
+                  onClicked: root.uninstallBrave()
+                }
               }
             }
           }

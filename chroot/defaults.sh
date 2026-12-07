@@ -118,6 +118,9 @@ defaults_dictation_home() {
     [[ -f $h/.config/voxtype/config.toml ]] || install -m 0644 "$OMARCHY/default/voxtype/config.toml" "$h/.config/voxtype/config.toml"
     XDG_CONFIG_HOME=$h/.config voxtype config select-model parakeet "$ULTRA_MODEL" >/dev/null ||
         die "Voxtype would not select Parakeet Ultra"
+    XDG_CONFIG_HOME=$h/.config voxtype config set parakeet.on_demand_loading true >/dev/null ||
+        die "Voxtype would not enable on-demand loading for parakeet"
+    XDG_CONFIG_HOME=$h/.config voxtype config set whisper.on_demand_loading true >/dev/null || true
     echo voxtype > "$h/.config/omarchy/defaults/dictation"
 }
 
@@ -172,6 +175,28 @@ defaults_apps() {
     KZ_PKG_DIR=/usr/share/kaizian/pkg bash -c 'source /usr/share/kaizian/pkg/lib.sh && kz_repo_ensure brave' ||
         die "Brave's apt repository was not added"
     install_core brave-origin >/dev/null || die "Brave Origin did not install"
+    install -d -m 0755 -o root -g root /etc/brave/policies/managed /etc/brave/policies/recommended
+    cat > /etc/brave/policies/managed/kaizian-extensions.json <<'JSON'
+{
+  "ExtensionSettings": {
+    "eimadpbcbfnmbkopoojfekhnkhdbieeh": {
+      "installation_mode": "normal_installed",
+      "update_url": "https://clients2.google.com/service/update2/crx"
+    }
+  }
+}
+JSON
+    chmod 0644 /etc/brave/policies/managed/kaizian-extensions.json
+    cat > /etc/brave/policies/recommended/kaizian.json <<'JSON'
+{
+  "DefaultSearchProviderEnabled": true,
+  "DefaultSearchProviderName": "DuckDuckGo",
+  "DefaultSearchProviderKeyword": ":d",
+  "DefaultSearchProviderSearchURL": "https://duckduckgo.com/?q={searchTerms}&t=brave",
+  "DefaultSearchProviderSuggestURL": "https://ac.duckduckgo.com/ac/?q={searchTerms}&type=list"
+}
+JSON
+    chmod 0644 /etc/brave/policies/recommended/kaizian.json
     command -v ghostty >/dev/null || warn "Ghostty is not installed (extras): the terminal falls back to foot"
 }
 
@@ -208,6 +233,26 @@ defaults_home() {
     grep -qF "<string>$DEFAULT_MONO_FONT</string>" "$h/.config/fontconfig/fonts.conf" 2>/dev/null ||
         warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
     defaults_apps_home "$h"
+    # Theme Sync starts with every non-locked framework enabled at install.
+    if [[ ! -f $h/.local/state/hyprchroma/settings.json ]]; then
+        install -d -m 0700 "$h/.local/state/hyprchroma"
+        cat > "$h/.local/state/hyprchroma/settings.json" <<'JSON'
+{
+  "frameworks": {
+    "gtk": true,
+    "darkReader": true,
+    "pear": true,
+    "qtKde": false,
+    "flatpak": true,
+    "browsers": true,
+    "thunderbird": true,
+    "vesktop": true,
+    "icons": true
+  }
+}
+JSON
+        chmod 0644 "$h/.local/state/hyprchroma/settings.json"
+    fi
     # The cursor for apps that read the XCursor default theme rather than the session's.
     install -d "$h/.local/share/icons/default"
     printf '[Icon Theme]\nInherits=capitaine-cursors\n' > "$h/.local/share/icons/default/index.theme"
@@ -271,7 +316,41 @@ defaults_apps_home() {
         bash -c 'omarchy-install-chromium-copy-url && omarchy-install-chromium-ytdlp' >/dev/null ||
         warn "Omarchy's browser helpers were not registered for Brave Origin"
     install -d "$h/.config/BraveSoftware/Brave-Origin/Default"
-    printf '{"browser":{"custom_chrome_frame":false}}\n' > "$h/.config/BraveSoftware/Brave-Origin/Default/Preferences"
+    if [[ ! -f $h/.config/BraveSoftware/Brave-Origin/"Local State" ]]; then
+        cat > "$h/.config/BraveSoftware/Brave-Origin/Local State" <<'JSON'
+{
+  "brave": {
+    "tabs": {
+      "compact_horizontal_tabs": true
+    }
+  }
+}
+JSON
+        chmod 0644 "$h/.config/BraveSoftware/Brave-Origin/Local State"
+    fi
+    if [[ ! -f $h/.config/BraveSoftware/Brave-Origin/Default/Preferences ]]; then
+        cat > "$h/.config/BraveSoftware/Brave-Origin/Default/Preferences" <<'JSON'
+{
+  "browser": {
+    "custom_chrome_frame": false
+  },
+  "default_search_provider": {
+    "guid": "485bf7d3-0215-45af-87dc-538868000501"
+  },
+  "brave": {
+    "default_private_search_provider_guid": "485bf7d3-0215-45af-87dc-538868000501"
+  },
+  "extensions": {
+    "settings": {
+      "eimadpbcbfnmbkopoojfekhnkhdbieeh": {
+        "incognito": true
+      }
+    }
+  }
+}
+JSON
+        chmod 0644 "$h/.config/BraveSoftware/Brave-Origin/Default/Preferences"
+    fi
     # What `xdg-settings set default-web-browser` writes.
     python3 "$HERE/lib/mimeapps-set.py" "$h/.config/mimeapps.list" "$DEFAULT_BROWSER.desktop" \
         text/html x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown

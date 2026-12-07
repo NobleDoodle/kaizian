@@ -649,9 +649,7 @@ Panel {
     { target: "pear", label: "Pear Desktop (YouTube Music)", icon: "󰎆" }
   ]
 
-  // Flatpak, additional browsers and Thunderbird are opt-in -- one widens
-  // what every sandboxed app may read, the others write into profiles -- so
-  // they are off unless settings record them on.
+  // All non-locked frameworks default on so every framework is themed at install.
   // qtKde is null until settings record it; on Kaizian 4.6 it is locked off
   // whatever they record, see omarchyThemesQt.
   property var enabledTargets: ({
@@ -659,11 +657,11 @@ Panel {
     qtKde: null,
     darkReader: true,
     pear: true,
-    flatpak: false,
-    browsers: false,
-    thunderbird: false,
-    vesktop: false,
-    icons: false
+    flatpak: true,
+    browsers: true,
+    thunderbird: true,
+    vesktop: true,
+    icons: true
   })
 
   function targetKey(target) {
@@ -674,8 +672,6 @@ Panel {
 
   function targetEnabled(target) {
     var key = targetKey(target)
-    if (key === "flatpak" || key === "browsers" || key === "thunderbird" || key === "vesktop" || key === "icons")
-      return enabledTargets[key] === true
     // Locked off where Kaizian themes Qt itself, whatever is recorded.
     if (key === "qtKde" && root.omarchyThemesQt) return false
     return enabledTargets[key] !== false
@@ -706,11 +702,11 @@ Panel {
       qtKde: root.targetEnabled("qt-kde"),
       darkReader: enabledTargets.darkReader !== false,
       pear: enabledTargets.pear !== false,
-      flatpak: enabledTargets.flatpak === true,
-      browsers: enabledTargets.browsers === true,
-      thunderbird: enabledTargets.thunderbird === true,
-      vesktop: enabledTargets.vesktop === true,
-      icons: enabledTargets.icons === true
+      flatpak: enabledTargets.flatpak !== false,
+      browsers: enabledTargets.browsers !== false,
+      thunderbird: enabledTargets.thunderbird !== false,
+      vesktop: enabledTargets.vesktop !== false,
+      icons: enabledTargets.icons !== false
     }
     next[key] = enabled
     enabledTargets = next
@@ -1193,23 +1189,23 @@ Panel {
           qtKde: frameworks.qtKde === undefined || frameworks.qtKde === null ? null : frameworks.qtKde !== false,
           darkReader: frameworks.darkReader !== false,
           pear: frameworks.pear !== false,
-          flatpak: frameworks.flatpak === true,
-          browsers: frameworks.browsers === true,
-          thunderbird: frameworks.thunderbird === true,
-          vesktop: frameworks.vesktop === true,
-          icons: frameworks.icons === true
+          flatpak: frameworks.flatpak !== false,
+          browsers: frameworks.browsers !== false,
+          thunderbird: frameworks.thunderbird !== false,
+          vesktop: frameworks.vesktop !== false,
+          icons: frameworks.icons !== false
         }
         // "force", from before it was removed, now means the confirmation.
         var mode = parsed.restartMode === "force" ? "confirm" : parsed.restartMode
         root.restartMode = root.restartModes.indexOf(mode) !== -1 ? mode : "off"
       } catch (error) {
-        root.enabledTargets = { gtk: true, qtKde: null, darkReader: true, pear: true, flatpak: false, browsers: false, thunderbird: false, vesktop: false, icons: false }
+        root.enabledTargets = { gtk: true, qtKde: null, darkReader: true, pear: true, flatpak: true, browsers: true, thunderbird: true, vesktop: true, icons: true }
         root.restartMode = "off"
       }
     }
     onLoadFailed: {
       root.settingsLoaded = false
-      root.enabledTargets = { gtk: true, qtKde: null, darkReader: true, pear: true, flatpak: false, browsers: false, thunderbird: false, vesktop: false, icons: false }
+      root.enabledTargets = { gtk: true, qtKde: null, darkReader: true, pear: true, flatpak: true, browsers: true, thunderbird: true, vesktop: true, icons: true }
       root.restartMode = "off"
     }
   }

@@ -345,7 +345,7 @@ Kaizian themes them (qtengine), so it is off unless you say so. Switching it
 off puts every theme's own icon setting back, and Qt's.
 ICONS
 settings_dir="${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma"
-if [[ $all_frameworks == no && $(jq -r '.frameworks.icons // false' "$settings_dir/settings.json" 2>/dev/null) == true ]]; then
+if [[ $all_frameworks == no && $(jq -r 'if .frameworks.icons == false then "false" else "true" end' "$settings_dir/settings.json" 2>/dev/null) == true ]]; then
   note "It is on now; answer yes to keep it."
 fi
 want_icons=no
