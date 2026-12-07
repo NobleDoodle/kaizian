@@ -316,4 +316,16 @@ grep -q 'systemctl --user mask --now voxtype.service' "$f" &&
 bash -n "$f" || fail "omarchy-default-dictation no longer parses"
 ok "omarchy-default-dictation (off switch + voxtype fast-path)"
 
+# 22. The bar's menu icon toggles kaizian-runner (falling back to omarchy.menu if disabled).
+f=$O/shell/plugins/menu/BarWidget.qml
+[[ -f $f ]] || fail "shell/plugins/menu/BarWidget.qml is gone upstream"
+if ! grep -qF 'toggle("org.kaizian.runner", "{}")' "$f"; then
+    grep -qF 'if (button === Qt.RightButton) root.bar.run("xdg-terminal-exec")' "$f" ||
+        fail "menu/BarWidget.qml: click handler changed upstream"
+    perl -0pi -e 's{(      if \(button === Qt\.RightButton\) root\.bar\.run\("xdg-terminal-exec"\)\n)}{$1      else if (root.bar.shell && typeof root.bar.shell.toggle === "function" && root.bar.shell.toggle("org.kaizian.runner", "{}")) return\n}m' "$f"
+fi
+grep -qF 'else if (root.bar.shell && typeof root.bar.shell.toggle === "function" && root.bar.shell.toggle("org.kaizian.runner", "{}")) return' "$f" ||
+    fail "menu/BarWidget.qml: runner toggle not applied"
+ok "menu/BarWidget.qml (menu icon opens kaizian-runner)"
+
 echo "kaizian patches: all applied to $O"
