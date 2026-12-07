@@ -96,10 +96,11 @@ Item {
         { id: "openclaw", name: "OpenClaw", note: "A personal assistant." }
       ] },
     { id: "dictation", title: "Dictation", command: "omarchy-default-dictation", optional: true,
-      lead: "Speech to text, offline. Hold the dictation key, speak, and it types.",
+      lead: "Speech to text that runs 100% locally and offline — your voice never leaves this machine. Press Super+Ctrl (or right Ctrl+Alt) to dictate, or disable it below.",
       options: [
-        { id: "voxtype", name: "Voxtype", note: "Open source, offline. Included." },
-        { id: "hex", name: "Hex", note: "Anomaly's dictation app (Linux beta)." }
+        { id: "voxtype", name: "Voxtype", note: "100% local & offline. Included." },
+        { id: "hex", name: "Hex", note: "100% local & offline (Linux beta)." },
+        { id: "none", name: "No dictation", note: "Off. No background service or keys." }
       ] },
     { id: "done", title: "Done" }
   ]

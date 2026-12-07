@@ -299,4 +299,21 @@ sed -i '/^  "install\.ai": {/{/"when"/!s/"label":"AI"}/"label":"AI","when":"! om
 grep -q '^  "install\.ai": {.*"when":"! omarchy-toggle-enabled ai-off"}' "$f" || fail "omarchy-menu.jsonc: Install > AI changed upstream"
 ok "AI off switch (agent, crash offers, first-login invitation, Install > AI)"
 
+# 21. Dictation can be disabled (`kaizian default dictation off` / `none`, from Welcome),
+#     which stops and masks the background service and removes the active dictation
+#     backend; re-selecting Voxtype unmasks and enables it without re-downloading.
+f=$O/bin/omarchy-default-dictation
+[[ -f $f ]] || fail "omarchy-default-dictation is gone upstream"
+if ! grep -q 'systemctl --user mask --now voxtype.service' "$f"; then
+    grep -q 'omarchy-launch-floating-terminal-with-presentation "\$installer"' "$f" ||
+        fail "omarchy-default-dictation changed upstream"
+    sed -i -E 's/^# omarchy:args=\[backend\]$/# omarchy:args=[backend|off]/; s/default dictation \[backend\]/default dictation [backend|off]/g' "$f"
+    perl -0pi -e 's{(if \(\(\$# == 0\)\); then\n  echo "\$backend"\nelse\n)}{$1  if [[ \$backend == "off" || \$backend == "none" ]]; then\n    systemctl --user mask --now voxtype.service >/dev/null 2>&1 || true\n    systemctl --user disable --now hex.service superwhisper.service >/dev/null 2>&1 || true\n    config="\${XDG_CONFIG_HOME:-\$HOME/.config}/omarchy/defaults/dictation"\n    if [[ -d \${config%/*} ]] && command -v flock >/dev/null 2>&1; then\n      ( flock -w 5 9 && rm -f "\$config"; ) 9>"\$config.lock" 2>/dev/null || rm -f "\$config"\n    else\n      rm -f "\$config"\n    fi\n    omarchy-restart-hyprctl >/dev/null 2>&1 || true\n    exit 0\n  fi\n  if [[ \$backend == "voxtype" ]]; then\n    systemctl --user unmask voxtype.service >/dev/null 2>&1 || true\n    config_home="\${XDG_CONFIG_HOME:-\$HOME/.config}"\n    if omarchy-cmd-present voxtype && [[ -f \$config_home/voxtype/config.toml ]]; then\n      systemctl --user enable --now voxtype.service >/dev/null 2>&1 || true\n      omarchy-dictation-use voxtype\n      omarchy-restart-hyprctl >/dev/null 2>&1 || true\n      omarchy-notification-send -g  "\$(omarchy-i18n dictation.voxtypeReady)" "\$(omarchy-i18n dictation.hint)" -t 10000 >/dev/null 2>&1 || true\n      exit 0\n    fi\n  fi\n}m' "$f"
+fi
+grep -q 'systemctl --user mask --now voxtype.service' "$f" &&
+    grep -q 'systemctl --user unmask voxtype.service' "$f" ||
+    fail "omarchy-default-dictation: off/voxtype branches not applied"
+bash -n "$f" || fail "omarchy-default-dictation no longer parses"
+ok "omarchy-default-dictation (off switch + voxtype fast-path)"
+
 echo "kaizian patches: all applied to $O"

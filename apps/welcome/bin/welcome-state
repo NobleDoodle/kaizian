@@ -24,6 +24,7 @@ for c in "${CATEGORIES[@]}"; do
   cur=$(current "$cmd")
   # The editor setting stores a command (subl, zed): report the option it belongs to.
   [[ $cat == editor && $cur == subl ]] && cur=sublime_text
+  [[ $cat == dictation && -z $cur ]] && cur=none
   ((first)) || printf ','; first=0
   printf '"%s":{"current":"%s","installed":{' "$cat" "${cur//\"/}"
   f2=1
