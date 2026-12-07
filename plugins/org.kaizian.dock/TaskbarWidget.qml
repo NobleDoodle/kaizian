@@ -17,7 +17,7 @@ BarWidget {
 
   readonly property var items: dockService ? dockService.items : []
   readonly property bool showLabels: !!dockService && dockService.taskbarShowLabels === true
-  readonly property int iconSize: dockService ? dockService.taskbarIconSize : 22
+  readonly property int iconSize: Math.max(16, Math.min(34, Math.round(root.barSize - Style.space(8))))
   readonly property color fgColor: root.bar ? root.bar.barForeground : Commons.Color.foreground
   readonly property color accentColor: root.bar ? root.bar.urgent : Commons.Color.accent
   readonly property string fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
@@ -43,12 +43,14 @@ BarWidget {
         id: btn
         required property var modelData
         readonly property bool labeled: !root.vertical && root.showLabels && modelData.running
-        readonly property int cellH: root.vertical ? Style.space(30) : Math.max(Style.space(24), root.barSize - Style.space(6))
+        readonly property int cellH: root.vertical
+          ? Math.max(Style.space(28), root.iconSize + Style.space(10))
+          : Math.max(Style.space(22), root.barSize - Style.space(4))
         readonly property int cellW: root.vertical
-          ? Math.max(Style.space(24), root.barSize - Style.space(6))
+          ? Math.max(Style.space(22), root.barSize - Style.space(4))
           : (labeled
-            ? Math.min(Style.space(144), Math.max(Style.space(72), appLabel.implicitWidth + root.iconSize + Style.space(22)))
-            : Math.max(Style.space(28), root.iconSize + Style.space(10)))
+            ? Math.min(Style.space(160), Math.max(Style.space(76), appLabel.implicitWidth + root.iconSize + Style.space(22)))
+            : Math.max(Style.space(26), root.iconSize + Style.space(10)))
 
         Layout.preferredWidth: cellW
         Layout.preferredHeight: cellH

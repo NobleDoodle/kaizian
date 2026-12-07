@@ -72,6 +72,20 @@ Ui.SectionBody {
       onResetRequested: page.app.resetSetting("bar-floating")
     }
 
+    Ui.ChoiceRow {
+      label: "Icon size"
+      description: "Adjust bar height and icon size across the panel."
+      value: page.app.barState.iconSize !== undefined ? String(page.app.barState.iconSize) : "compact"
+      options: [
+        { value: "compact", label: "Compact" },
+        { value: "medium", label: "Medium" },
+        { value: "large", label: "Large" }
+      ]
+      onPicked: function(next) { page.app.set("bar-icon-size", next) }
+      changed: page.app.isChanged("bar-icon-size")
+      onResetRequested: page.app.resetSetting("bar-icon-size")
+    }
+
     Ui.SwitchRow {
       label: "Transparent"
       description: "Drops the bar's own background so the wallpaper shows through."

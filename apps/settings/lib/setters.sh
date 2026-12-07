@@ -33,6 +33,7 @@ setting_current() {
     nightlight) nightlight_enabled ;;
     bar-position) jq -r '.bar.position // "top"' <<<"$(read_shell_json)" ;;
     bar-floating) jq -r '((.bar.floating // true) | tostring)' <<<"$(read_shell_json)" ;;
+    bar-icon-size) jq -r '.bar.iconSize // "compact"' <<<"$(read_shell_json)" ;;
     bar-transparent) jq -r '((.bar.transparent // false) | tostring)' <<<"$(read_shell_json)" ;;
     bar-center-anchor) jq -r '.bar.centerAnchor // ""' <<<"$(read_shell_json)" ;;
     bar-active-switch-count|bar-network-warning|bar-battery-warnings)
@@ -182,6 +183,11 @@ set_key_apply() {
     bar-floating)
       [[ $value == true || $value == false ]] || die "bad bar floating '$value'"
       edit_shell_json '.bar = ((.bar // {}) | .floating = $enabled | if $enabled == false then .compact = false else . end)' --argjson enabled "$value" ;;
+    bar-icon-size)
+      case $value in
+        compact|medium|large) edit_shell_json '.bar = ((.bar // {}) | .iconSize = $size)' --arg size "$value" ;;
+        *) die "bad bar icon size '$value'" ;;
+      esac ;;
     bar-transparent)
       case $value in
         true|false|toggle) omarchy bar transparent "$value" ;;

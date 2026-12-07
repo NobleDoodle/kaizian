@@ -5,7 +5,7 @@ system_layout_state() {
   if raw=$(capture kaizian-layout state) && [[ -n $raw ]] && jq -e . <<<"$raw" >/dev/null 2>&1; then
     printf '%s\n' "$raw"
   else
-    echo '{"preset":"kaizian","windowMode":"dwindle","dock":{"enabled":false,"position":"bottom","mode":"floating","visibility":"intellihide","iconSize":44,"showLauncher":true,"pinned":[]},"taskbar":{"showLabels":false,"iconSize":22},"bar":{"floating":true,"position":"top","compact":false},"presets":[]}'
+    echo '{"preset":"kaizian","windowMode":"dwindle","dock":{"enabled":false,"position":"bottom","mode":"floating","visibility":"intellihide","iconSize":44,"showLauncher":true,"pinned":[]},"taskbar":{"showLabels":false,"iconSize":22},"bar":{"floating":true,"position":"top","compact":false,"iconSize":"compact"},"presets":[]}'
   fi
 }
 

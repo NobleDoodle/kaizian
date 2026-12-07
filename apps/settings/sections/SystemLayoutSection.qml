@@ -83,6 +83,18 @@ Ui.SectionBody {
       ]
       onPicked: function(next) { page.app.set("bar-floating", next === "floating" ? "true" : "false") }
     }
+
+    Ui.ChoiceRow {
+      label: "Icon size"
+      description: "Adjust bar height and icon size across the panel."
+      value: (page.app && page.app.barState && page.app.barState.iconSize) ? String(page.app.barState.iconSize) : "compact"
+      options: [
+        { value: "compact", label: "Compact (Default)" },
+        { value: "medium", label: "Medium" },
+        { value: "large", label: "Large" }
+      ]
+      onPicked: function(next) { page.app.set("bar-icon-size", next) }
+    }
   }
 
   Ui.SettingGroup {

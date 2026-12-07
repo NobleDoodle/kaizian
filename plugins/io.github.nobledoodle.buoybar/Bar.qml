@@ -52,6 +52,7 @@ Item {
   property var fallbackBarConfig: ({
     position: "top",
     floating: true,
+    iconSize: "compact",
     transparent: false,
     centerAnchor: "omarchy.clock",
     layout: { left: [], center: [], right: [] }
@@ -60,6 +61,10 @@ Item {
   property string centerAnchor: ""
   property bool compact: false
   property bool floating: true
+  property string iconSizeMode: "compact"
+  property var baseBarOverrides: ({})
+  property bool barOverridesCaptured: false
+  property bool applyingBarIconScale: false
   property bool requestedTransparent: false
   property bool useTransparentForeground: false
   property bool transparent: false
@@ -337,6 +342,7 @@ Item {
   onModuleSlotsChanged: Qt.callLater(prunePluginBarApis)
 
   Component.onDestruction: {
+    releaseBarIconScale()
     releaseShellGap()
     for (var id in pluginBarApis) {
       root.releasePluginObjects(id)
@@ -705,9 +711,62 @@ Item {
     Style.refresh()
   }
 
+  function shallowCopyObj(obj) {
+    var out = ({})
+    if (!obj || typeof obj !== "object") return out
+    for (var k in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, k)) out[k] = obj[k]
+    }
+    return out
+  }
+
+  function applyBarIconScale() {
+    if (shellGapReleased) return
+    if (!barOverridesCaptured) {
+      baseBarOverrides = shallowCopyObj(Style.barOverrides)
+      barOverridesCaptured = true
+    }
+    var next = shallowCopyObj(baseBarOverrides)
+    if (iconSizeMode === "medium") {
+      next["size-horizontal"] = 34
+      next["size-vertical"] = 36
+      next["icon-slot"] = 34
+      next["icon-canvas"] = 22
+      next["icon-font"] = 16
+      next["icon-size"] = 16
+      next["status-slot"] = 26
+    } else if (iconSizeMode === "large") {
+      next["size-horizontal"] = 42
+      next["size-vertical"] = 44
+      next["icon-slot"] = 40
+      next["icon-canvas"] = 26
+      next["icon-font"] = 20
+      next["icon-size"] = 20
+      next["status-slot"] = 31
+    }
+    if (JSON.stringify(next) !== JSON.stringify(Style.barOverrides || {})) {
+      applyingBarIconScale = true
+      Style.barOverrides = next
+      applyingBarIconScale = false
+    }
+  }
+
+  function releaseBarIconScale() {
+    if (!barOverridesCaptured) return
+    applyingBarIconScale = true
+    Style.barOverrides = shallowCopyObj(baseBarOverrides)
+    applyingBarIconScale = false
+  }
+
   Connections {
     target: Style
     function onGapsOutChanged() { root.applyShellGap() }
+    function onBarOverridesChanged() {
+      if (root.applyingBarIconScale || root.shellGapReleased) return
+      root.baseBarOverrides = root.shallowCopyObj(Style.barOverrides)
+      root.barOverridesCaptured = true
+      root.applyBarIconScale()
+    }
   }
 
   Process {
@@ -794,6 +853,9 @@ Item {
     centerAnchor = Util.canonicalWidgetId(config.centerAnchor || "")
     compact = config.compact === true
     floating = config.floating !== false
+    var rawIconSize = String(config.iconSize || "compact").trim().toLowerCase()
+    iconSizeMode = (rawIconSize === "medium" || rawIconSize === "large") ? rawIconSize : "compact"
+    applyBarIconScale()
 
     // layoutEntries feeds plain JS arrays to the module Repeaters, and QML
     // cannot diff those: reassigning layoutConfig rebuilds every widget on
