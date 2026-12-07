@@ -44,3 +44,22 @@ Kaizian includes work from these projects. Their notices must stay with it.
 
 5. xdg-terminal-exec — https://github.com/Vladimir-csp/xdg-terminal-exec (GPL-3.0)
    Release v0.14.4 is fetched when the image is built and replaces Debian's 0.12.3.
+
+6. Plugins in plugins/, each keeping its own LICENSE file:
+   - OmaControl — https://github.com/twiking/omacontrol (MIT), Copyright (c) 2026 Tobias Wiking;
+     adapted to Debian (packages, apps, disk, about) and to Kaizian's look.
+   - Pocket — https://github.com/jrmmhm/omarchy-pocket (MIT), Copyright (c) 2026 jrmmhm.
+   - LocalSend panel — https://github.com/cryptobredda/omarchy-localsend (MIT), with the
+     NobleDoodle fork's changes.
+   - kaizian-chroma (Omarchroma), msn-ctrl (Omission) and kaizian-runner (noblerunner) —
+     NobleDoodle (MIT), renamed for Kaizian; kaizian-chroma adapted to Debian.
+   - Buoybar — NobleDoodle, part of Kaizian.
+
+7. Installed at image build from upstream, under their own licenses:
+   - Reversal icon theme — https://github.com/yeyushengfan258/Reversal-icon-theme (GPL-3.0)
+   - Yaru icon theme — https://github.com/ubuntu/yaru (icons CC BY-SA 4.0; Ubuntu's package)
+   - adw-gtk3 — https://github.com/lassekongo83/adw-gtk3 (LGPL-2.1)
+   - Voxtype — https://github.com/peteonrails/voxtype (MIT)
+   - Parakeet Ultra GGUF — https://huggingface.co/handy-computer/parakeet-ultra-gguf (model
+     terms as published there)
+   - LocalSend — https://github.com/localsend/localsend (Apache-2.0)
