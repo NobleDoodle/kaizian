@@ -62,6 +62,7 @@ stage_desktop() {
     bash "$HERE/patches/rebrand.sh" "$OMARCHY"
     chmod -R a+rX "$OMARCHY"
     desktop_wire
+    desktop_skills
     desktop_settings_app
     desktop_system_config
     desktop_resolved
@@ -114,6 +115,8 @@ stage_defaults() {
         grep -qs '^X-Kaizian-Settings-Managed=true$' "$h/.local/share/applications/kaizian-settings.desktop" &&
             rm -f "$h/.local/share/applications/kaizian-settings.desktop"
         defaults_home "$h"
+        # Agent skills: link Kaizian's into every agent's folder (drops the links to Omarchy's).
+        runuser -u "$u" -- env HOME="$h" OMARCHY_PATH="$OMARCHY" "$OMARCHY/bin/omarchy-agent-skills-link" >/dev/null || warn "agent skills not linked for $u"
         chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr" "$h/.config/voxtype"
         for f in .config/ghostty .config/alacritty .config/kitty; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
     done

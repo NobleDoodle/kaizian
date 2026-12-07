@@ -344,6 +344,24 @@ desktop_skel() {
 # Settings is an application of its own (apps/settings), run with `qs -p` by
 # kaizian-settings. Commons and Ui link to the Omarchy shell's modules, so it takes
 # the shell's theme, fonts and text size without being a part of the shell.
+# The agent skills: Kaizian's (skills/kaizian-*, made from Omarchy's by skills/import.py) in
+# place of Omarchy's, in the directory omarchy-agent-skills-link links into every agent's
+# skills folder (at first login, and again by its migrations).
+desktop_skills() {
+    local d=$OMARCHY/default/agents/skills s
+    [[ -d $d ]] || die "no agent skills directory in $OMARCHY"
+    rm -rf "$d"/omarchy "$d"/omarchy-*
+    for s in "$HERE"/skills/kaizian*/; do cp -a "$s" "$d/"; done
+    chmod -R a+rX "$d"
+    [[ -f $d/kaizian/SKILL.md && -x $d/kaizian-convert-plugin/scan.sh ]] || die "Kaizian skills did not install"
+    # Game Vibes points a game's agent at the game skill by path.
+    local f=$OMARCHY/default/games/vibes-server.mjs
+    if [[ -f $f ]]; then
+        sed -i "s/'omarchy-make-game', 'SKILL.md'/'kaizian-make-game', 'SKILL.md'/; s/Follow the omarchy-make-game conventions/Follow the kaizian-make-game conventions/" "$f"
+        grep -q "'kaizian-make-game', 'SKILL.md'" "$f" || die "vibes-server.mjs: game skill path changed upstream"
+    fi
+}
+
 desktop_settings_app() {
     local d=/usr/share/kaizian/settings
     [[ -d $OMARCHY/shell/Commons && -d $OMARCHY/shell/Ui ]] || die "no Omarchy shell modules in $OMARCHY/shell"
@@ -362,6 +380,7 @@ desktop_system() {
     desktop_packages
     desktop_tree
     desktop_wire
+    desktop_skills
     desktop_settings_app
     desktop_system_config
     desktop_fetched

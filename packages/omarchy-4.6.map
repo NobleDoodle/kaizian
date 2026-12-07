@@ -159,6 +159,7 @@ starship                     apt   starship
 superwhisper-bin             none                                   # Kaizian dictates with Voxtype (chroot/defaults.sh)
 sway                         apt   sway                             # omarchy-splash needs it in the initramfs
 system-config-printer        apt   system-config-printer
+systemd-coredump             apt   systemd-coredump                       # part of Arch's systemd; Omarchy's crash capture reads its journal entries
 terminus-font                apt   fonts-terminus
 tesseract                    apt   tesseract-ocr
 tesseract-data-eng           apt   tesseract-ocr-eng
