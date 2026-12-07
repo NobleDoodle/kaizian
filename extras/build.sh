@@ -18,6 +18,7 @@ mkdir -p "$OUT"
 # name | version | source (url, or git+url#tag) | sha256 (tarball) or commit (git)
 PIECES=(
   "omarchy-screensaver|1.3.1|https://github.com/omacom/omarchy-screensaver/archive/refs/tags/v1.3.1.tar.gz|7bd9b75abc4fea072f63dec3a8fc339eee282bd1aca148a27a979766b657ff61"
+  "ttfx|0.5.1|https://github.com/omacom/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
   "omacalc|0.4.2|https://github.com/omacom-io/omacalc/archive/refs/tags/v0.4.2.tar.gz|0d95efcefd22b44c74f502587dc81f21f6dc0e9f46d84117ca8a060f828eb380"
   "omawrite|0.7.9|https://github.com/omacom/omawrite/archive/refs/tags/v0.7.9.tar.gz|8982f6dde55472aa29168d0b0d66e34229e9ec54ab2ef2e8160a4d70de35ebd7"
@@ -32,6 +33,7 @@ builddeps() {
     case $1 in
         omarchy-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
         tzupdate)            echo "pkg-config ; cargo rustc" ;;
+        ttfx)                echo "pkg-config ; cargo rustc" ;;
         omacalc|omawrite)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
         aether)              echo "file ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
@@ -48,6 +50,13 @@ CARGO_BUILD_JOBS=2 cargo build --release --locked
 install -D -m 0755 target/release/omarchy-launch-screensaver "$R/usr/lib/omarchy-screensaver/omarchy-screensaver"
 install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-screensaver/LICENSE"
 echo "libwayland-client0 libfontconfig1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
+EOS
+    ;;
+    ttfx) cat <<'EOS'
+# Omarchy's terminal text effects (the lock screen's ttfx designs draw with it).
+CARGO_BUILD_JOBS=2 cargo build --release --locked
+install -D -m 0755 target/release/ttfx "$R/usr/bin/ttfx"
+install -D -m 0644 LICENSE "$R/usr/share/doc/ttfx/LICENSE"
 EOS
     ;;
     tzupdate) cat <<'EOS'

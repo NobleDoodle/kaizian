@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 # Kaizian's defaults: its themes (Kaizian, the default, plus joyful, verdant, scotch), its
 # plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, kaizian-chroma, LocalSend,
-# OmaControl, Pocket), its
+# Settings with Lockscreen Settings, Pocket), its
 # window spacing, font sizes and keybindings. Everything comes from this repository:
 # themes/, plugins/, files/defaults/. Sourced by chroot/image.sh after desktop_system,
 # and by tests/live-target.sh.
@@ -187,10 +187,10 @@ bar["layout"] = {
                 "verticalFormat": "h\n—\nmm AP"},
                {"id": "omarchy.elsewhen"}, {"id": "omarchy.weather"}, {"id": "omarchy.system-update"}],
     "centerEnd": [],
-    # Pocket gathers the tray, Tailscale and OmaControl behind one button.
+    # Pocket gathers the tray, Tailscale and Settings behind one button.
     "right": [{"id": "omarchy.keyboard-layout"}, {"id": "omarchy.tray"}, {"id": "omarchy.tailscale"},
-              {"id": "io.github.twiking.omacontrol"},
-              {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale", "io.github.twiking.omacontrol"],
+              {"id": "org.kaizian.settings"},
+              {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale", "org.kaizian.settings"],
                "pinned": ""},
               {"id": "org.kaizian.chroma"}, {"id": "io.github.nobledoodle.localsend"}, {"id": "omarchy.agents"},
               {"id": "omarchy.bluetooth"}, {"id": "omarchy.network"}, {"id": "omarchy.mv7plus"},
@@ -199,6 +199,17 @@ bar["layout"] = {
 plugins = d.setdefault("plugins", [])
 if not any(p.get("id") == "org.kaizian.runner" for p in plugins):
     plugins.append({"id": "org.kaizian.runner"})
+# The lock screen is Lockscreen Settings (a clone of omarchy.lock), on Poster. The stock
+# lock is switched off the way the shell does it when a clone is enabled, so the shell
+# turns it back on if the clone is ever removed.
+if not any(p.get("id") == "org.kaizian.lockscreen" for p in plugins):
+    plugins.append({"id": "org.kaizian.lockscreen", "design": "poster"})
+disabled = d.setdefault("disabledPlugins", [])
+if "omarchy.lock" not in disabled:
+    disabled.append("omarchy.lock")
+restores = d.setdefault("cloneSourceRestores", [])
+if "org.kaizian.lockscreen" not in restores:
+    restores.append("org.kaizian.lockscreen")
 json.dump(d, open(path, "w"), indent=2, ensure_ascii=False)
 open(path, "a").write("\n")
 PY

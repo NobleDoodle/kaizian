@@ -168,7 +168,7 @@ tobi-try                     later
 tree-sitter-cli              later                                  # Debian has 0.22.6 (trixie); for LazyVim, with omarchy-nvim
 ttf-jetbrains-mono-nerd-basic fetch                                 # Nerd Fonts release, pinned
 maplemono-nf-cn-basic        later                                  # CJK Nerd Font
-ttfx                         later                                  # terminal text effects (screensaver crate has it built in)
+ttfx                         build                                  # 0.5.1, Rust (backports); the lock screen's ttfx designs
 tzupdate                     build                                  # 3.1.0, Rust (backports)
 udisks2                      apt   udisks2
 ufw                          apt   ufw

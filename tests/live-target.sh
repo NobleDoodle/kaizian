@@ -105,6 +105,10 @@ stage_defaults() {
                  .config/ghostty/config .config/alacritty/alacritty.toml .config/kitty/kitty.conf; do
             [[ -f $h/$f ]] && cp -p "$h/$f" "$h/$f.pre-defaults-$stamp"
         done
+        # Renamed since an earlier live run: OmaControl is Settings (org.kaizian.settings).
+        rm -rf "$h/.config/omarchy/plugins/io.github.twiking.omacontrol"
+        grep -qs '^X-OmaControl-Managed=true$' "$h/.local/share/applications/omacontrol.desktop" &&
+            rm -f "$h/.local/share/applications/omacontrol.desktop"
         defaults_home "$h"
         chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr" "$h/.config/voxtype"
         for f in .config/ghostty .config/alacritty .config/kitty; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done

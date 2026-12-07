@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "org.kaizian.lockscreen",
+  "name": "Lockscreen Settings",
+  "version": "2.0.14",
+  "author": "SirJul1337",
+  "license": "MIT",
+  "description": "Kaizian's lock screen: its designs, a picker to preview and switch between them, and a designer for building your own",
+  "kinds": [
+    "service",
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "overlay": "ExplorerHost.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.lock"
+  },
+  "homepage": "https://github.com/SirJul1337/omarchy-lock-explorer"
+}

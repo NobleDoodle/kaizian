@@ -46,8 +46,13 @@ Kaizian includes work from these projects. Their notices must stay with it.
    Release v0.14.4 is fetched when the image is built and replaces Debian's 0.12.3.
 
 6. Plugins in plugins/, each keeping its own LICENSE file:
-   - OmaControl — https://github.com/twiking/omacontrol (MIT), Copyright (c) 2026 Tobias Wiking;
-     adapted to Debian (packages, apps, disk, about) and to Kaizian's look.
+   - Settings (OmaControl) — https://github.com/twiking/omacontrol (MIT), Copyright (c) 2026
+     Tobias Wiking; renamed Settings, adapted to Debian (packages, apps, disk, about), with a
+     Lockscreen page added for Kaizian.
+   - Lockscreen Settings (Lock Screen Explorer) —
+     https://github.com/SirJul1337/omarchy-lock-explorer (MIT), Copyright (c) 2026 SirJul1337;
+     renamed, Poster as the default design, adapted to Debian (PAM, packages, initramfs, boot
+     screen restored to Kaizian's own), and an openDesigner call added for Settings.
    - Pocket — https://github.com/jrmmhm/omarchy-pocket (MIT), Copyright (c) 2026 jrmmhm.
    - LocalSend panel — https://github.com/cryptobredda/omarchy-localsend (MIT), with the
      NobleDoodle fork's changes.
@@ -63,3 +68,5 @@ Kaizian includes work from these projects. Their notices must stay with it.
    - Parakeet Ultra GGUF — https://huggingface.co/handy-computer/parakeet-ultra-gguf
      (CC BY 4.0; converted from moondream/parakeet-ultra)
    - LocalSend — https://github.com/localsend/localsend (Apache-2.0)
+   - ttfx — https://github.com/omacom/ttfx (MIT), built from the v0.5.1 release by
+     extras/build.sh (the lock screen's ttfx designs draw with it)
