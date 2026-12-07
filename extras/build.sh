@@ -23,6 +23,7 @@ PIECES=(
   "omacalc|0.4.2|https://github.com/omacom-io/omacalc/archive/refs/tags/v0.4.2.tar.gz|0d95efcefd22b44c74f502587dc81f21f6dc0e9f46d84117ca8a060f828eb380"
   "omasnap|1.27.0|https://github.com/omacom/omasnap/archive/refs/tags/v1.27.0.tar.gz|9e5000be952a8204328c470f20c1309d501eb995ea04c9d1f9508ee978d58540"
   "plain|0.4.2|https://github.com/omacom/plain/archive/refs/tags/v0.4.2.tar.gz|8984138430ed98ddfb2b5b4237301efc3102890299635107a6842d7a57694658"
+  "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
   "omawrite|0.7.9|https://github.com/omacom/omawrite/archive/refs/tags/v0.7.9.tar.gz|8982f6dde55472aa29168d0b0d66e34229e9ec54ab2ef2e8160a4d70de35ebd7"
   "aether|4.33.0|https://github.com/omacom/aether/archive/refs/tags/v4.33.0.tar.gz|0063835c6c7b8d5325d2e002c1bbf4bf5c3d5a4a3df93538423f0617c62bb9cf"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
@@ -39,6 +40,7 @@ builddeps() {
         omacalc|omawrite)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
         omasnap)             echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
+        capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
         aether)              echo "file ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
@@ -140,6 +142,21 @@ install -D -m 0644 pkgbuild/plain.svg "$R/usr/share/icons/hicolor/scalable/apps/
 install -D -m 0644 pkgbuild/plain.desktop "$R/usr/share/applications/plain.desktop"
 # Wayland Qt, and the portal its Open and Save dialogs go through.
 echo "qt6-wayland xdg-desktop-portal" >> /out/DEPENDS.extra
+EOS
+    ;;
+    capitaine-cursors) cat <<'EOS'
+# Kaizian's cursor (Debian doesn't package it). Rendered from its SVGs as Arch does: Inkscape
+# 1.x's export flag (-o), whole-number sizes for Inkscape, every size up to xxxhd (24-48 px).
+sed -i 's#-z -e#-o#' build.sh
+sed -i -e 's#^  size=$(echo "$SVG_DIM\*$1" | bc)$#  size=$(echo "$SVG_DIM*$1/1" | bc)#' \
+       -e 's#^  dpi=$(echo "$SVG_DPI\*$1" | bc)$#  dpi=$(echo "$SVG_DPI*$1/1" | bc)#' build.sh
+[[ $(grep -c '\$1/1" | bc' build.sh) == 2 ]] && grep -q 'inkscape -o ' build.sh || { echo "capitaine build.sh patch did not apply"; exit 1; }
+for variant in dark light; do xvfb-run -a ./build.sh --max-dpi xxxhd --type "$variant" >/dev/null; done
+[[ -f dist/dark/cursors/left_ptr && -f dist/light/cursors/left_ptr ]] || { echo "no cursors rendered"; exit 1; }
+install -d "$R/usr/share/icons"
+cp -dr --no-preserve=ownership dist/dark "$R/usr/share/icons/capitaine-cursors"
+cp -dr --no-preserve=ownership dist/light "$R/usr/share/icons/capitaine-cursors-light"
+install -D -m 0644 COPYING "$R/usr/share/doc/capitaine-cursors/COPYING"
 EOS
     ;;
     aether) cat <<'EOS'

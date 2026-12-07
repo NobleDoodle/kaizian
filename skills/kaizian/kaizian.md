@@ -97,7 +97,7 @@ btop, the screensaver and the web apps are here.
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
 | kaizian-runner | A tap of Super opens it (`org.kaizian.runner`) | `~/.config/hypr/kaizian-runner.lua` |
 | msn-ctrl, Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/omarchy/plugins/` |
-| Look | Kaizian's gaps, borders, corners and the Settings window rule | `~/.config/hypr/kaizian-look.lua` |
+| Look | Kaizian's gaps, borders, corners, cursor (Capitaine, 36 px: `XCURSOR_THEME`/`XCURSOR_SIZE`) and the Settings window rule. Other defaults: Noto Mono as the monospace font (`kaizian font set` changes it), display scale 1 where none was chosen (patched into `default/hypr/monitors.lua`) | `~/.config/hypr/kaizian-look.lua` |
 | Themes | kaizian (default), joyful, verdant, scotch, plus Omarchy's | `kaizian theme list` |
 
 ## Boot and system

@@ -70,3 +70,8 @@ Kaizian includes work from these projects. Their notices must stay with it.
    - LocalSend — https://github.com/localsend/localsend (Apache-2.0)
    - ttfx — https://github.com/omacom/ttfx (MIT), built from the v0.5.1 release by
      extras/build.sh (the lock screen's ttfx designs draw with it)
+   - Omasnap — https://github.com/omacom/omasnap (MIT; bundled fonts SIL OFL 1.1, Lucide
+     icons ISC), and Plain — https://github.com/omacom/plain (MIT), built from their releases
+     by extras/build.sh (screenshots and the default editor)
+   - Capitaine cursors — https://github.com/keeferrourke/capitaine-cursors (LGPL-3.0),
+     rendered from the r4 release by extras/build.sh (Kaizian's cursor)

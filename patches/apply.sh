@@ -158,4 +158,15 @@ grep -qF 'chmod 0755 "$NEXT_THEME_PATH"' "$f" || fail "omarchy-theme-set: NEXT_T
 bash -n "$f" || fail "omarchy-theme-set no longer parses"
 ok "omarchy-theme-set (staged theme dir is 0755)"
 
+# 14. Display scale: Kaizian's default is 1 (Hyprland's "auto" picked larger scales on 1080p
+#     laptops), with GTK/XWayland at 1 to match. A scale chosen in the display panel or in
+#     Settings still overrides it per monitor, and GDK_SCALE then follows that choice.
+f=$O/default/hypr/monitors.lua
+[[ -f $f ]] || fail "default/hypr/monitors.lua is gone upstream"
+sed -i -e 's/^hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })$/hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })/' \
+       -e 's/^hl.env("GDK_SCALE", "2")$/hl.env("GDK_SCALE", "1")/' "$f"
+grep -qx 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })' "$f" &&
+    grep -qx 'hl.env("GDK_SCALE", "1")' "$f" || fail "monitors.lua: default monitor rule changed upstream"
+ok "monitors.lua (default scale 1, GDK_SCALE 1)"
+
 echo "kaizian patches: all applied to $O"

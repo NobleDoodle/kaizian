@@ -11,6 +11,13 @@ hl.config({
   },
 })
 
+-- Kaizian's cursor: Capitaine at 36 px. It ships XCursor images only, so Hyprland uses
+-- XCURSOR_THEME; 36 is one of its native sizes, so XWayland and GTK cursors stay unscaled.
+-- ("capitaine-cursors-light" is the light variant.)
+hl.env("XCURSOR_THEME", "capitaine-cursors")
+hl.env("XCURSOR_SIZE", "36")
+hl.env("HYPRCURSOR_SIZE", "36")
+
 -- Settings (kaizian-settings) is a Quickshell window titled "Settings": floated and
 -- centered like Omarchy's own utility windows. Everything else about it is yours.
 o.window({ class = "^org\\.quickshell$", title = "^Settings$" }, { float = true, center = true, size = { 1200, 820 } })

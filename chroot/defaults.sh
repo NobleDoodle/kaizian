@@ -10,6 +10,7 @@
 #   defaults_system     the themes, the plugins' system parts, /etc/skel
 
 DEFAULT_BAR=io.github.nobledoodle.buoybar
+DEFAULT_MONO_FONT="Noto Mono"   # monospace: terminals, the bar, code (Omarchy ships JetBrainsMono Nerd Font)
 # Theme Sync's GTK 3 theme and its default icon set, from upstream (not in Debian).
 ADW_GTK3_VER=v6.5
 ADW_GTK3_SHA=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
@@ -146,9 +147,11 @@ SH
         grep -q 'pam_umask\.so nousergroups umask=022' "$pamf" || die "$pamf: pam_umask not updated"
     done
 
-    # GTK apps: Adwaita Sans 12 (Debian's default family, a size up) at 108% text scale.
-    printf '# Kaizian defaults\n[org.gnome.desktop.interface]\nfont-name=%s\ntext-scaling-factor=1.0833\n' \
-        "'Adwaita Sans 12'" > /usr/share/glib-2.0/schemas/90_kaizian.gschema.override
+    # GTK apps: Adwaita Sans 12 (Debian's default family, a size up) at 108% text scale,
+    # Noto Mono as the monospace font, and Kaizian's cursor (Capitaine, 36 px).
+    printf '# Kaizian defaults\n[org.gnome.desktop.interface]\nfont-name=%s\nmonospace-font-name=%s\ntext-scaling-factor=1.0833\ncursor-theme=%s\ncursor-size=36\n' \
+        "'Adwaita Sans 12'" "'$DEFAULT_MONO_FONT 11'" "'capitaine-cursors'" > /usr/share/glib-2.0/schemas/90_kaizian.gschema.override
+    [[ -f /usr/share/icons/capitaine-cursors/index.theme ]] || warn "Capitaine cursors are not installed (extras): the cursor falls back to Adwaita"
     glib-compile-schemas /usr/share/glib-2.0/schemas
 
     log "New accounts: plugins, Buoybar, bar layout, spacing, font sizes, keybindings..."
@@ -175,11 +178,21 @@ defaults_home() {
     grep -q 'require("hypr.kaizian-runner")' "$hl" ||
         printf '\n-- Kaizian: a tap of Super opens kaizian-runner.\nrequire("hypr.kaizian-runner")\n' >> "$hl"
     # Terminals at size 10 (Omarchy's default is 9).
+    [[ -f $h/.config/foot/foot.ini ]] && sed -i -E 's/^(font=[^:,]*):size=[0-9.]+/\1:size=10/' "$h/.config/foot/foot.ini"
     [[ -f $h/.config/ghostty/config ]] && sed -i -E 's/^font-size = .*/font-size = 10/' "$h/.config/ghostty/config"
     [[ -f $h/.config/alacritty/alacritty.toml ]] && sed -i -E 's/^size = .*/size = 10/' "$h/.config/alacritty/alacritty.toml"
     if [[ -f $h/.config/kitty/kitty.conf ]] && ! grep -q '^font_size 10' "$h/.config/kitty/kitty.conf"; then
         printf '\n# Kaizian default\nfont_size 10.0\n' >> "$h/.config/kitty/kitty.conf"
     fi
+    # Kaizian's monospace font, set the way Settings and `kaizian font set` set it (fontconfig
+    # and every terminal's config), headless: there is no session to restart.
+    env -u XDG_CONFIG_HOME HOME="$h" OMARCHY_PATH="$OMARCHY" OMARCHY_FONT_HEADLESS=1 PATH="$OMARCHY/bin:$PATH" \
+        bash "$OMARCHY/bin/omarchy-font-set" "$DEFAULT_MONO_FONT" >/dev/null || warn "default font $DEFAULT_MONO_FONT not set"
+    grep -qF "<string>$DEFAULT_MONO_FONT</string>" "$h/.config/fontconfig/fonts.conf" 2>/dev/null ||
+        warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
+    # The cursor for apps that read the XCursor default theme rather than the session's.
+    install -d "$h/.local/share/icons/default"
+    printf '[Icon Theme]\nInherits=capitaine-cursors\n' > "$h/.local/share/icons/default/index.theme"
     return 0
 }
 
