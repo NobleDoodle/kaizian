@@ -235,6 +235,12 @@ if [[ -f /etc/default/snapper ]]; then
 else
     echo 'SNAPPER_CONFIGS="root"' > /etc/default/snapper
 fi
+# Debian's snapper package brings its own apt hook (80snapper), through snapperd. Kaizian's
+# (80-kaizian-snapper, apt-snapper) also refreshes the boot menu; with both, every install was
+# snapshotted twice, half the kept snapshots were duplicates, and each one's cleanup pulled
+# snapshots from under the other ("IO Error (open failed path://.snapshots/N)").
+sed -i '/^DISABLE_APT_SNAPSHOT=/d' /etc/default/snapper
+echo 'DISABLE_APT_SNAPSHOT="yes"' >> /etc/default/snapper
 
 # =====================================================================================
 # 12. OS identity: Kaizian. os-release and issue belong to base-files, so they are
