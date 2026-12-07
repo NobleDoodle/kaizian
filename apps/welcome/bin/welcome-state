@@ -48,6 +48,7 @@ for a in "${AGENTS[@]}"; do
 done
 wait
 agent=$(current omarchy-default-agent)
+[[ $(current omarchy-ai status) == off ]] && agent=none
 printf ',"agent":{"current":"%s","installed":{' "${agent//\"/}"
 f2=1
 for a in "${AGENTS[@]}"; do

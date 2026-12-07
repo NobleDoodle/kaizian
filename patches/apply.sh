@@ -260,4 +260,30 @@ grep -q 'agent_install() { omarchy-pkg-add pi-coding-agent; }' "$f" || fail "oma
 bash -n "$f" || fail "omarchy-default-agent no longer parses"
 ok "omarchy-default-agent (Pi installs on demand)"
 
+# 20. AI can be turned off (kaizian ai off, bin/omarchy-ai; the switch in Welcome and Settings).
+#     While it is: omarchy-agent starts nothing (the Quake console seeds itself with it), a
+#     crash is not offered to an agent, first login doesn't invite one, and Install > AI is
+#     hidden. Remove > AI stays, for taking agents off.
+f=$O/bin/omarchy-agent
+[[ -f $f ]] || fail "omarchy-agent is gone upstream"
+grep -q 'omarchy-toggle-enabled ai-off' "$f" ||
+    perl -0pi -e 's{^inline=false\n}{# Kaizian: AI turned off.\nif omarchy-toggle-enabled ai-off; then\n  echo "AI is off. Turn it on with: kaizian ai on" >&2\n  exit 1\nfi\n\ninline=false\n}m' "$f"
+grep -q '^if omarchy-toggle-enabled ai-off; then$' "$f" || fail "omarchy-agent changed upstream"
+bash -n "$f" || fail "omarchy-agent no longer parses"
+f=$O/bin/omarchy-crash-watch
+[[ -f $f ]] || fail "omarchy-crash-watch is gone upstream"
+grep -q 'omarchy-toggle-enabled ai-off' "$f" ||
+    perl -0pi -e 's{^(\s*)(\[\[ -n \$\(omarchy-default-agent\) \]\] \|\| continue)$}{$1$2\n$1omarchy-toggle-enabled ai-off && continue}m' "$f"
+grep -q 'omarchy-toggle-enabled ai-off && continue' "$f" || fail "omarchy-crash-watch changed upstream"
+bash -n "$f" || fail "omarchy-crash-watch no longer parses"
+f=$O/install/user/first-run/setup-agent.hook
+[[ -f $f ]] || fail "setup-agent.hook is gone upstream"
+sed -i 's/^if \[\[ -z \$(omarchy-default-agent) \]\] && omarchy-done/if ! omarchy-toggle-enabled ai-off \&\& [[ -z $(omarchy-default-agent) ]] \&\& omarchy-done/' "$f"
+grep -q '^if ! omarchy-toggle-enabled ai-off && ' "$f" || fail "setup-agent.hook changed upstream"
+bash -n "$f" || fail "setup-agent.hook no longer parses"
+f=$O/default/omarchy/omarchy-menu.jsonc
+sed -i '/^  "install\.ai": {/{/"when"/!s/"label":"AI"}/"label":"AI","when":"! omarchy-toggle-enabled ai-off"}/}' "$f"
+grep -q '^  "install\.ai": {.*"when":"! omarchy-toggle-enabled ai-off"}' "$f" || fail "omarchy-menu.jsonc: Install > AI changed upstream"
+ok "AI off switch (agent, crash offers, first-login invitation, Install > AI)"
+
 echo "kaizian patches: all applied to $O"

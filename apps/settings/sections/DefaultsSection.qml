@@ -31,7 +31,20 @@ Ui.SectionBody {
       onPicked: function(next) { page.app.run(["menu", "run", "setup.default.editor." + next]) }
     }
 
+  }
+
+  Ui.SettingGroup {
+    title: "AI"
+    note: "Off takes AI off the desktop: the Agents widget, the AI shortcuts, the Agent and AI web app launchers, and Install > AI in the menu. Nothing is uninstalled. Dictation is separate and stays."
+
+    Ui.SwitchRow {
+      label: "AI features"
+      checked: page.app.agentsState.ai !== false
+      onRequested: function(next) { page.app.run(["agents", next ? "on" : "off"]) }
+    }
+
     Ui.PickerRow {
+      visible: page.app.agentsState.ai !== false
       label: "Coding agent"
       value: page.app.agentsState.current !== undefined ? String(page.app.agentsState.current) : ""
       options: page.app.agentOptions()

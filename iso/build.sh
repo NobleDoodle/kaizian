@@ -24,7 +24,8 @@ MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
 # ---- outside: hand over to a container unless this is a Debian 13 host as root -------
 if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     mkdir -p "$OUT"
-    if [[ $EUID -eq 0 ]] && grep -qs 'VERSION_CODENAME=trixie' /etc/os-release; then
+    # (Not on an installed Kaizian, which is trixie too: it builds in the containers.)
+    if [[ $EUID -eq 0 && ! -f /etc/kaizian/image ]] && grep -qs 'VERSION_CODENAME=trixie' /etc/os-release; then
         KAIZIAN_ISO_INSIDE=1 exec "$0" "$OUT"
     fi
     engine=$(command -v podman || command -v docker || true)
@@ -44,7 +45,8 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     mkdir -p "$work_host"
     devopts=""; [[ $(basename "$engine") == podman ]] && devopts=":dev,suid,exec"
     echo "Building inside debian:$SUITE with $(basename "$engine"), memory cap $ISO_MEM, chroot in $work_host..."
-    exec "$engine" run --rm --privileged --memory="$ISO_MEM" \
+    # Host networking: Kaizian's firewall leaves bridged containers without a network.
+    exec "$engine" run --rm --privileged --network host --memory="$ISO_MEM" \
         -e KAIZIAN_ISO_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" \
         -v "$REPO":/src:ro -v "$OUT":/out -v "$work_host":/work"$devopts" \
         "docker.io/library/debian:$SUITE" /src/iso/build.sh /out

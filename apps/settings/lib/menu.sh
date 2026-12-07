@@ -90,7 +90,14 @@ menu_group() {
         check: (.value.checked // "") }]'
 }
 
-agent_entries() { menu_group "setup.default.agent"; }
+# Omarchy 4.6 took the agents out of its menu (they live in the Agents panel), so this page
+# keeps the list itself: the agents Kaizian can install, as in Welcome.
+agent_entries() {
+  jq -cn '[["claude","Claude Code"],["codex","Codex"],["agy","Gemini (Antigravity)"],["opencode","OpenCode"],
+           ["grok","Grok"],["copilot","Copilot"],["crush","Crush"],["cursor-agent","Cursor Agent"],["amp","Amp"],
+           ["kimi","Kimi"],["qwen","Qwen Code"],["kilo","Kilo"],["devin","Devin"],["pi","Pi"],["openclaw","OpenClaw"]]
+          | map({ id: .[0], label: .[1] })'
+}
 
 # Each entry carries a bash expression saying whether it is the current choice.
 # They all run in one shell rather than one process per entry: a settings
@@ -115,13 +122,13 @@ menu_group_state() {
 }
 
 agents_state() {
-  local state current
-  state=$(menu_group_state "setup.default.agent")
-  # The agent group's own checked tests already say which is current; the
-  # command is asked only as a fallback for a menu without them.
-  current=$(jq -r '.current' <<<"$state")
-  [[ -n $current && $current != "" ]] || current=$(capture omarchy-default-agent | head -n1)
-  jq -c --arg current "$current" '.current = $current' <<<"$state"
+  local current ai
+  current=$(capture omarchy-default-agent | head -n1)
+  ai=$(capture omarchy-ai status | head -n1)
+  # An agent chosen elsewhere that this list doesn't have still shows by its name.
+  agent_entries | jq -c --arg current "$current" --argjson ai "$([[ $ai == off ]] && echo false || echo true)" \
+    '{ items: (. + (if $current == "" or any(.[]; .id == $current) then [] else [{ id: $current, label: $current }] end)),
+       current: $current, ai: $ai }'
 }
 
 # Run a menu entry's action exactly as the menu would. Picking an agent that
@@ -158,7 +165,10 @@ agents_cmd() {
       [[ -n $id ]] || die "no agent given"
       agent_entries | jq -e --arg id "$id" 'any(.[]; .id == $id)' >/dev/null \
         || die "unknown agent '$id'"
-      menu_run "setup.default.agent.$id" ;;
+      # Detached: an agent that isn't installed opens a terminal of its own.
+      setsid omarchy-ai use "$id" >/dev/null 2>&1 &
+      disown 2>/dev/null || true ;;
+    on|off) omarchy-ai "$action" >/dev/null || die "AI could not be turned $action" ;;
     *) die "unknown agents action '$action'" ;;
   esac
 }

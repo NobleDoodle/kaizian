@@ -104,6 +104,7 @@ btop, the screensaver and the web apps are here.
 | kaizian-runner | A tap of Super opens it (`org.kaizian.runner`) | `~/.config/hypr/kaizian-runner.lua` |
 | msn-ctrl, Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/omarchy/plugins/` |
 | Welcome | The first-login walk through the default apps (browser, terminal, shell, editor, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
+| AI switch | `kaizian ai off` takes AI off the desktop (Agents widget, shortcuts, launchers, Install > AI); `kaizian ai on` brings it back; `kaizian ai use <agent>` picks the agent. Also in Welcome and Settings > Default Apps. If `kaizian ai` says off, don't turn it on unasked | `~/.local/state/omarchy/toggles/ai-off` |
 | Shells | `kaizian default shell fish\|zsh\|bash`: fish is the default; fish and zsh get Omarchy's environment, prompt, tools and aliases | `/usr/share/kaizian/shell/kaizian.{fish,zsh}`, `~/.config/fish/conf.d/kaizian.fish`, `~/.zshrc` |
 | Look | Kaizian's gaps, borders, corners, cursor (Capitaine, 36 px: `XCURSOR_THEME`/`XCURSOR_SIZE`) and the Settings window rule. Other defaults: Noto Mono as the monospace font (`kaizian font set` changes it), display scale 1 where none was chosen (patched into `default/hypr/monitors.lua`) | `~/.config/hypr/kaizian-look.lua` |
 | Themes | kaizian (default), joyful, verdant, scotch, plus Omarchy's | `kaizian theme list` |

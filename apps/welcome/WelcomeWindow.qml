@@ -75,16 +75,18 @@ Item {
         { id: "zed", name: "Zed", note: "Fast and collaborative." },
         { id: "sublime_text", name: "Sublime Text", note: "Quick, and paid after the trial." }
       ] },
-    { id: "agent", title: "AI agent", command: "omarchy-default-agent", optional: true,
-      lead: "The coding agent the Agent launcher opens. You can skip this and pick one later.",
+    { id: "agent", title: "AI agent", command: "omarchy-ai", optional: true,
+      lead: "The coding agent the Agent launcher opens. Or no AI at all: it disappears from the bar, the menus and the shortcuts. You can change this later in Settings.",
       options: [
+        { id: "none", name: "No AI", note: "Off everywhere." },
         { id: "claude", name: "Claude Code", note: "Anthropic." },
         { id: "codex", name: "Codex", note: "OpenAI." },
+        { id: "agy", name: "Gemini", note: "Google Antigravity." },
         { id: "opencode", name: "OpenCode", note: "Open source, any model." },
         { id: "grok", name: "Grok", note: "xAI." },
         { id: "copilot", name: "Copilot", note: "GitHub." },
         { id: "crush", name: "Crush", note: "Charm." },
-        { id: "cursor-agent", name: "Cursor Agent", note: "Cursor, in the terminal." },
+        { id: "cursor-agent", name: "Cursor", note: "Its terminal agent." },
         { id: "amp", name: "Amp", note: "Sourcegraph." },
         { id: "kimi", name: "Kimi", note: "Moonshot AI." },
         { id: "qwen", name: "Qwen Code", note: "Alibaba." },
@@ -136,7 +138,9 @@ Item {
     var choice = pickedFor(step.id)
     if (choice === "" || choice === current(step.id)) { go(index + 1); return }
     applying = choice; waited = 0
-    applyProc.command = [step.command, choice]
+    applyProc.command = step.id === "agent"
+      ? (choice === "none" ? [step.command, "off"] : [step.command, "use", choice])
+      : [step.command, choice]
     applyProc.running = true
     watch.start()
   }
@@ -303,7 +307,7 @@ Item {
             visible: !!root.step.options
             columns: (root.step.options || []).length > 9 ? 3 : 2
             columnSpacing: root.px(12)
-            rowSpacing: root.px(12)
+            rowSpacing: (root.step.options || []).length > 9 ? root.px(8) : root.px(12)
             Repeater {
               model: root.step.options || []
               delegate: Rectangle {
@@ -313,7 +317,7 @@ Item {
                 readonly property bool isDefault: root.current(root.step.id) === card.modelData.id
                 readonly property bool have: root.installed(root.step.id, card.modelData.id)
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.px(74)
+                Layout.preferredHeight: (root.step.options || []).length > 9 ? root.px(58) : root.px(74)
                 radius: root.px(10)
                 color: card.chosen ? root.tint(0.16) : (hover.containsMouse ? root.shade(0.07) : root.surface)
                 border.width: card.chosen ? 2 : 1
@@ -346,7 +350,7 @@ Item {
                   anchors.right: parent.right
                   anchors.rightMargin: root.px(16)
                   anchors.verticalCenter: parent.verticalCenter
-                  text: card.isDefault ? "Current" : (card.have ? "Installed" : "Installs")
+                  text: card.isDefault ? "Current" : card.modelData.id === "none" ? "" : (card.have ? "Installed" : "Installs")
                   color: card.isDefault ? root.accent : root.muted
                   font.family: root.fontFamily
                   font.pixelSize: root.px(12)

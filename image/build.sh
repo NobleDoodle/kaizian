@@ -26,7 +26,8 @@ if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
     mkdir -p "$work_host"
     devopts=""; [[ $(basename "$engine") == podman ]] && devopts=":dev,suid,exec"
     echo "Building the system image in debian:$SUITE ($(basename "$engine"), memory cap $IMAGE_MEM)..."
-    exec "$engine" run --rm --privileged --memory="$IMAGE_MEM" \
+    # Host networking: Kaizian's firewall leaves bridged containers without a network.
+    exec "$engine" run --rm --privileged --network host --memory="$IMAGE_MEM" \
         -e KAIZIAN_IMAGE_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" -e KERNEL_FROM="${KERNEL_FROM:-stable}" \
         -v "$REPO":/src:ro -v "$OUT":/out -v "$work_host":/work"$devopts" \
         "docker.io/library/debian:$SUITE" /src/image/build.sh /out
