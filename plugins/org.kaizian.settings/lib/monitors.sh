@@ -279,10 +279,12 @@ monitor_state() {
           width: $live.width,
           height: $live.height,
           refreshRate: $live.refreshRate,
-          # What is in force: what was set here, else what their config gives
-          # it, else what it is actually running.
-          mode: ($ours.mode // $live.mode // $theirs.mode // "preferred"),
-          scale: ($ours.scale // $live.scale // $theirs.scale // 1),
+          # What the display is running, when it is here: a rule can be
+          # overridden after it is applied (Omarchy re-applies its monitor
+          # panel on every config reload), and the page once said 1080p over a
+          # panel running 720p. Else what was set here, else their config.
+          mode: ($live.mode // $ours.mode // $theirs.mode // "preferred"),
+          scale: ($live.scale // $ours.scale // $theirs.scale // 1),
           # The rest of a monitor rule, each read the same way: what was set
           # here, else what the display is actually doing. A display that is
           # not here answers only from what we wrote down.
@@ -354,6 +356,47 @@ monitor_lua_block() {
 
 monitor_settings() {
   jq -c --arg n "$1" '(.monitors // {}) | .[$n] // {}' <<<"$(read_store)"
+}
+
+# ------------------------------------------------ Omarchy's monitor panel store
+#
+# Omarchy's monitor panel keeps choices of its own, one line per physical
+# monitor in ~/.local/state/omarchy/monitors/settings (mode, position, scale,
+# transform, identity; see default/hypr/monitor-settings.lua), and applies them
+# on every config reload after our rule, by connector name. So whatever it
+# holds wins: a scale saved there once, with no mode, put the Latitude's panel
+# back at 720p a second after this page set 1080p. The line for a display is
+# therefore kept saying what this page set — and taken out when the display is
+# handed back. A display that is off is left alone: Omarchy has no word for off.
+monitor_omarchy_sync() {
+  local key=$1 entry=${2:-'{}'} output identity file line tmp
+  command -v omarchy-hyprland-monitor-identity >/dev/null 2>&1 || return 0
+  output=$(monitor_output_name "$key")
+  [[ $output =~ ^[A-Za-z0-9._-]+$ ]] || return 0
+  jq -e '.disabled == true' <<<"$entry" >/dev/null && return 0
+  identity=$(omarchy-hyprland-monitor-identity "$output" 2>/dev/null) || return 0
+  [[ -n $identity ]] || return 0
+  file=${XDG_STATE_HOME:-$HOME_DIR/.local/state}/omarchy/monitors/settings
+  [[ $entry == '{}' && ! -f $file ]] && return 0
+  # The fields as monitor-settings.lua reads them; "preferred" and "auto" are
+  # what an empty field already means there.
+  line=$(jq -r --arg id "$identity" '
+    if . == {} then empty else
+      [ (.mode // "" | if . == "preferred" then "" else . end),
+        (.position // "" | if . == "auto" then "" else . end),
+        (.scale // "" | tostring), (.transform // "" | tostring), $id ] | join("\t")
+    end' <<<"$entry")
+  # The file is read back as config: nothing out of place goes in.
+  [[ -z $line ]] || [[ $line =~ ^([0-9]+x[0-9]+(@[0-9.]+)?)?$'\t'(-?[0-9]+x-?[0-9]+)?$'\t'([0-9]+(\.[0-9]+)?)?$'\t'[0-7]?$'\t'[^$'\t']+$ ]] \
+    || return 0
+  mkdir -p "${file%/*}"
+  [[ -f $file ]] || : >"$file"
+  tmp=$(mktemp "$file.XXXXXX") || return 0
+  awk -F'\t' -v identity="$identity" -v line="$line" '
+    $NF == identity { next } { print } END { if (line != "") print line }' "$file" >"$tmp" \
+    && mv -f "$tmp" "$file" || rm -f "$tmp"
+  hyprctl eval 'if o.monitor_settings and o.monitor_settings.update_gdk_scale then o.monitor_settings.update_gdk_scale() end' \
+    >/dev/null 2>&1 || true
 }
 
 # A display that is not plugged in has nothing to apply to; the managed file
@@ -445,10 +488,16 @@ monitor_set() {
   # Sending a mode on its own therefore took the scale with it — DP-2 dropped to
   # 1.0 the moment a resolution was picked. Whatever the user did not set is
   # filled in with what the display is doing now, so the rule says all of it.
-  edit_store '.monitors = ((.monitors // {})
-    | .[$n] = ($now + (.[$n] // {}) + { ($f): $v }))' \
-    --arg n "$name" --arg f "$field" --argjson v "$json" \
-    --argjson now "$(monitor_in_force "$name")"
+  #
+  # Omarchy's own line for the display is written first: storing re-renders our
+  # Lua, Hyprland reloads its config the moment that file changes, and the
+  # reload applies Omarchy's saved choice after ours.
+  local entry
+  entry=$(jq -c --arg n "$name" --arg f "$field" --argjson v "$json" \
+    --argjson now "$(monitor_in_force "$name")" \
+    '$now + ((.monitors // {})[$n] // {}) + { ($f): $v }' <<<"$(read_store)")
+  monitor_omarchy_sync "$name" "$entry"
+  edit_store '.monitors = ((.monitors // {}) | .[$n] = $e)' --arg n "$name" --argjson e "$entry"
   monitor_apply_live "$name"
 
   # Hyprland takes a scale it cannot do exactly, snaps to the nearest one that
@@ -462,9 +511,11 @@ monitor_set() {
     local applied
     applied=$(monitor_find "$name" \
       | jq -r 'if (. == null or .disabled) then empty else (.scale | tostring) end')
-    [[ -n $applied && $applied != "$value" ]] \
-      && edit_store '.monitors = ((.monitors // {}) | .[$n] = (.[$n] + { scale: $s }))' \
-           --arg n "$name" --argjson s "$applied"
+    if [[ -n $applied && $applied != "$value" ]]; then
+      edit_store '.monitors = ((.monitors // {}) | .[$n] = (.[$n] + { scale: $s }))' \
+        --arg n "$name" --argjson s "$applied"
+      monitor_omarchy_sync "$name" "$(monitor_settings "$name")"
+    fi
   fi
 
   [[ $field == scale ]] && monitor_is_internal "$name" \
@@ -521,6 +572,8 @@ monitor_unset() {
   # between the two writes. So the value in force is read first, and the field
   # the user is dropping is replaced by it rather than deleted.
   now=$(monitor_in_force "$name")
+  monitor_omarchy_sync "$name" "$(jq -c --arg n "$name" --arg f "$field" --argjson now "$now" \
+    '$now + (((.monitors // {})[$n] // {}) | del(.[$f]))' <<<"$(read_store)")"
   edit_store '.monitors = ((.monitors // {})
     | .[$n] = ($now + ((.[$n] // {}) | del(.[$f])))
     | with_entries(select(.value != {})))' \
@@ -691,6 +744,7 @@ monitor_forget() {
   # able to reach an entry whose display is long gone.
   jq -e --arg n "$name" '(.monitors // {}) | has($n)' <<<"$(read_store)" >/dev/null \
     || name=$(monitor_key "$name")
+  monitor_omarchy_sync "$name" '{}'
   edit_store '.monitors = ((.monitors // {}) | del(.[$n]))
     | if .written then .written |= with_entries(select(.key | startswith("monitor:" + $n + ":") | not)) else . end' \
     --arg n "$name"

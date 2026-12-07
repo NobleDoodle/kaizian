@@ -102,4 +102,20 @@ grep -q 'system-local-login' "$f" && fail "omarchy-apply-lock still includes sys
 grep -q 'include                     common-account' "$f" || fail "omarchy-apply-lock: account line changed upstream"
 ok "omarchy-apply-lock (Debian's common-account)"
 
+# 10. Hyprland 0.55: hl.monitor with a partial table does not merge into the monitor's
+#     existing rule (0.56+ does); every field left out takes Hyprland's default, mode
+#     1280x720@60. monitor-settings.lua sends only what the monitor panel saved, so a
+#     saved scale alone dropped the panel to 720p on every config reload. The fields
+#     never chosen there are filled in with what the monitor is running.
+f=$O/default/hypr/monitor-settings.lua
+if ! grep -q 'kaizian_whole_rule' "$f"; then
+    grep -q '^      hl\.monitor(rule(monitor\.name, saved))$' "$f" || fail "monitor-settings.lua: apply call changed upstream"
+    grep -q '^function M\.apply(loading, only)$' "$f" || fail "monitor-settings.lua: M.apply changed upstream"
+    perl -0pi -e 's/^      hl\.monitor\(rule\(monitor\.name, saved\)\)$/      hl.monitor(kaizian_whole_rule(rule(monitor.name, saved), monitor))/m' "$f"
+    perl -0pi -e 's/^function M\.apply\(loading, only\)$/-- Kaizian: Hyprland 0.55 gives every field a rule leaves out its own default\n-- (1280x720\@60, scale 1) instead of keeping the monitor\x27s, so the rule says all of it.\nlocal function kaizian_whole_rule(r, monitor)\n  if not r.mode and (monitor.width or 0) > 0 and (monitor.height or 0) > 0 then\n    r.mode = string.format("%dx%d\@%.3f", monitor.width, monitor.height, monitor.refresh_rate or 60)\n  end\n  r.mode = r.mode or "preferred"\n  if not r.position then\n    r.position = (monitor.x and monitor.y) and string.format("%dx%d", monitor.x, monitor.y) or "auto"\n  end\n  r.scale = r.scale or monitor.scale\n  if r.transform == nil then r.transform = monitor.transform or 0 end\n  return r\nend\n\nfunction M.apply(loading, only)/m' "$f"
+fi
+grep -q '^      hl\.monitor(kaizian_whole_rule(rule(monitor\.name, saved), monitor))$' "$f" &&
+    grep -q '^local function kaizian_whole_rule(r, monitor)$' "$f" || fail "monitor-settings.lua: whole-rule fill not applied"
+ok "monitor-settings.lua (whole monitor rules for Hyprland 0.55)"
+
 echo "kaizian patches: all applied to $O"
