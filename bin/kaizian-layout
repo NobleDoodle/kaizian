@@ -385,6 +385,10 @@ def write_shell_for_preset(spec):
         bar["id"] = "io.github.nobledoodle.buoybar"
     bar["position"] = spec["bar"]["position"]
     bar["compact"] = spec["bar"]["compact"]
+    if spec["bar"].get("compact"):
+        bar["floating"] = True
+    elif not isinstance(bar.get("floating"), bool):
+        bar["floating"] = True
     bar["centerAnchor"] = spec["bar"]["centerAnchor"]
     bar["layout"] = spec["bar"]["layout"]
     plugins = shell.setdefault("plugins", [])
@@ -409,6 +413,7 @@ def cmd_state():
             "id": str(bar.get("id", "io.github.nobledoodle.buoybar")),
             "position": str(bar.get("position", "top")),
             "compact": bar.get("compact") is True,
+            "floating": bar.get("floating", True) is not False,
         },
         "presets": [{"id": p["id"], "name": p["name"], "tagline": p["tagline"]} for p in PRESETS],
     }
@@ -496,6 +501,29 @@ def cmd_pin(desktop_id, add=True):
     atomic_write_json(layout_path, cur)
 
 
+def cmd_bar(field, value):
+    shell = read_json(shell_path, {"version": 1})
+    bar = shell.setdefault("bar", {})
+    val = str(value or "").strip().lower()
+    if field == "style":
+        if val not in ("floating", "pinned"):
+            print(f"kaizian-layout: expected floating|pinned, got '{value}'", file=sys.stderr)
+            sys.exit(2)
+        floating = (val == "floating")
+    elif field == "floating":
+        if val not in ("true", "false"):
+            print(f"kaizian-layout: expected true|false, got '{value}'", file=sys.stderr)
+            sys.exit(2)
+        floating = (val == "true")
+    else:
+        print(f"kaizian-layout: unknown bar option '{field}'", file=sys.stderr)
+        sys.exit(2)
+    bar["floating"] = floating
+    if not floating and bar.get("compact") is True:
+        bar["compact"] = False
+    atomic_write_json(shell_path, shell)
+
+
 def cmd_window_mode(mode):
     m = str(mode or "").strip().lower()
     if m not in ("dwindle", "floating", "scrolling"):
@@ -515,6 +543,8 @@ elif sub == "dock" and len(args) == 3:
     cmd_dock(args[1], args[2])
 elif sub == "taskbar" and len(args) == 3:
     cmd_taskbar(args[1], args[2])
+elif sub == "bar" and len(args) == 3:
+    cmd_bar(args[1], args[2])
 elif sub == "pin" and len(args) == 2:
     cmd_pin(args[1], add=True)
 elif sub == "unpin" and len(args) == 2:
@@ -522,6 +552,6 @@ elif sub == "unpin" and len(args) == 2:
 elif sub == "window-mode" and len(args) == 2:
     cmd_window_mode(args[1])
 else:
-    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> <v>|taskbar <k> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>>", file=sys.stderr)
+    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> <v>|taskbar <k> <v>|bar <style|floating> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>>", file=sys.stderr)
     sys.exit(2)
 PY

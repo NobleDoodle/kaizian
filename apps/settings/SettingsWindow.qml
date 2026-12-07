@@ -1459,7 +1459,7 @@ Item {
   // which is why the changed list comes along with all of them.
   function slicesForKey(key) {
     var name = String(key || "")
-    if (name.indexOf("bar-") === 0) return ["bar", "hyprChanged"]
+    if (name.indexOf("bar-") === 0) return ["bar", "systemLayout", "hyprChanged"]
     if (name.indexOf("idle-") === 0) return ["idle", "hyprChanged"]
     if (name.indexOf("monitor") === 0) return ["monitors", "hyprChanged"]
     if (name.indexOf("herdr:") === 0) return ["herdr", "hyprChanged"]

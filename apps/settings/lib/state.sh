@@ -63,6 +63,7 @@ state_changed() {
 # or the other depending on which read answered last.
 BAR_STATE_JQ='{
   position: (($cfg.bar.position // "top") | tostring),
+  floating: (($cfg.bar.floating // true) != false),
   transparent: (($cfg.bar.transparent // false) == true),
   centerAnchor: (($cfg.bar.centerAnchor // "") | tostring),
   # The gear absent from the bar has no entry, and reads as every default.

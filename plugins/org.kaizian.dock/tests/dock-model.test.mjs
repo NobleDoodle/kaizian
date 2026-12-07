@@ -10,7 +10,8 @@ const modelPath = fileURLToPath(modelUrl)
 const exported = [
   "DEFAULT_PINNED", "VALID_POSITIONS", "VALID_MODES", "VALID_VISIBILITIES",
   "normalizeAppKey", "normalizePinnedList", "normalizeLayout",
-  "resolveEntryForAppId", "buildItems"
+  "resolveEntryForAppId", "buildItems",
+  "dockObstructedByWindows", "pointerInVicinity"
 ]
 const source = readFileSync(modelUrl, "utf8")
   .replace(/^\.pragma library\r?$/m, "")
@@ -85,4 +86,59 @@ test("buildItems keeps installed pinned entries first, groups windows, and separ
   assert.equal(items[2].running, true)
   assert.equal(items[2].active, true)
   assert.equal(items[2].separatorBefore, true)
+})
+
+test("dockObstructedByWindows only triggers when mapped windows overlap dock region", () => {
+  const bottomDock = { x: 700, y: 920, width: 520, height: 64 }
+
+  // Floating window cleanly above the dock does not obstruct
+  assert.equal(
+    model.dockObstructedByWindows(bottomDock, [
+      { mapped: true, hidden: false, at: [200, 120], size: [1100, 720] }
+    ], 4),
+    false
+  )
+
+  // Tiled or low window touching dock cushion obstructs
+  assert.equal(
+    model.dockObstructedByWindows(bottomDock, [
+      { mapped: true, hidden: false, at: [10, 50], size: [1900, 930] }
+    ], 4),
+    true
+  )
+
+  // Hidden/unmapped windows do not obstruct
+  assert.equal(
+    model.dockObstructedByWindows(bottomDock, [
+      { mapped: false, hidden: false, at: [10, 50], size: [1900, 930] },
+      { mapped: true, hidden: true, at: [10, 50], size: [1900, 930] }
+    ], 4),
+    false
+  )
+
+  // Missing geometry falls back safely to obstructing
+  assert.equal(
+    model.dockObstructedByWindows(bottomDock, [
+      { mapped: true, hidden: false, at: null, size: null }
+    ], 4),
+    true
+  )
+})
+
+test("pointerInVicinity holds dock open in lower band and across edges", () => {
+  const mon = { x: 0, y: 0, width: 1920, height: 1080 }
+  const span = { start: 700, length: 520 }
+
+  // Anywhere in lower 156px around dock stays revealed
+  assert.equal(model.pointerInVicinity("bottom", { x: 960, y: 950 }, mon, span, 156, 160), true)
+  assert.equal(model.pointerInVicinity("bottom", { x: 600, y: 1070 }, mon, span, 156, 160), true)
+  // Higher up on the screen hides
+  assert.equal(model.pointerInVicinity("bottom", { x: 960, y: 700 }, mon, span, 156, 160), false)
+  // Outside monitor hides
+  assert.equal(model.pointerInVicinity("bottom", { x: 2050, y: 1000 }, mon, span, 156, 160), false)
+
+  // Left and top edge checks
+  assert.equal(model.pointerInVicinity("left", { x: 90, y: 540 }, mon, { start: 200, length: 500 }, 140, 120), true)
+  assert.equal(model.pointerInVicinity("left", { x: 260, y: 540 }, mon, { start: 200, length: 500 }, 140, 120), false)
+  assert.equal(model.pointerInVicinity("top", { x: 960, y: 80 }, mon, span, 140, 160), true)
 })

@@ -297,7 +297,7 @@ import json, os, sys
 path, bar_id = sys.argv[1], sys.argv[2]
 d = json.load(open(path)) if os.path.exists(path) else {"version": 1}
 bar = d.setdefault("bar", {})
-bar.update({"id": bar_id, "position": "top", "transparent": False, "compact": False, "centerAnchor": "omarchy.clock"})
+bar.update({"id": bar_id, "position": "top", "floating": True, "transparent": False, "compact": False, "centerAnchor": "omarchy.clock"})
 d.pop("dock", None)
 bar["layout"] = {
     "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],

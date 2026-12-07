@@ -51,6 +51,7 @@ Item {
   property string omarchyConfigDir: home + "/.config/omarchy"
   property var fallbackBarConfig: ({
     position: "top",
+    floating: true,
     transparent: false,
     centerAnchor: "omarchy.clock",
     layout: { left: [], center: [], right: [] }
@@ -58,6 +59,7 @@ Item {
   property var layoutConfig: fallbackBarConfig.layout
   property string centerAnchor: ""
   property bool compact: false
+  property bool floating: true
   property bool requestedTransparent: false
   property bool useTransparentForeground: false
   property bool transparent: false
@@ -606,7 +608,11 @@ Item {
   // The bar window spans that whole footprint (see BarPanel), so panels that
   // drop from the window's far edge clear the card as well.
   readonly property int contentSize: vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
-  readonly property int barSize: floatGap + floatThickness
+  readonly property int effectiveGap: root.floating ? floatGap : 0
+  readonly property int effectiveBorderWidth: root.floating ? floatBorderWidth : 0
+  readonly property int effectiveThickness: contentSize + 2 * effectiveBorderWidth
+  readonly property int effectiveRadius: root.floating ? floatRadius : 0
+  readonly property int barSize: effectiveGap + effectiveThickness
 
   // Floating bar: the surface sits off every screen edge by Hyprland's
   // general:gaps_out (raw, unlike the halved Style.gapsOut), carries a border
@@ -685,8 +691,13 @@ Item {
   property bool shellGapReleased: false
 
   function applyShellGap() {
-    if (!floatGapResolved || shellGapReleased) return
+    if (!root.floating || !floatGapResolved || shellGapReleased) return
     if (Style.gapsOut !== floatGap) Style.gapsOut = floatGap
+  }
+
+  onFloatingChanged: {
+    if (floating) applyShellGap()
+    else Style.refresh()
   }
 
   function releaseShellGap() {
@@ -782,6 +793,7 @@ Item {
     setRequestedTransparency(config.transparent === true)
     centerAnchor = Util.canonicalWidgetId(config.centerAnchor || "")
     compact = config.compact === true
+    floating = config.floating !== false
 
     // layoutEntries feeds plain JS arrays to the module Repeaters, and QML
     // cannot diff those: reassigning layoutConfig rebuilds every widget on
@@ -1538,37 +1550,41 @@ Item {
     surfaceFormat.opaque: false
     WlrLayershell.namespace: "omarchy-bar"
     WlrLayershell.layer: WlrLayer.Top
-    // The gap around the card stays click-through.
-    mask: Region { item: floatCard }
+    // The gap around the card stays click-through when floating.
+    Region {
+      id: floatCardRegion
+      item: floatCard
+    }
+    mask: root.floating ? floatCardRegion : null
 
     Item {
       id: floatCard
-      readonly property bool islandMode: root.compact && !root.vertical
+      readonly property bool islandMode: root.compact && root.floating && !root.vertical
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.left: islandMode ? undefined : parent.left
       anchors.right: islandMode ? undefined : parent.right
       anchors.horizontalCenter: islandMode ? parent.horizontalCenter : undefined
       width: islandMode
-        ? Math.min(parent.width - root.floatGap * 2,
-            Math.max(Style.space(240), (barLoader.item ? barLoader.item.contentWidth : Style.space(520)) + root.floatBorderWidth * 2))
+        ? Math.min(parent.width - root.effectiveGap * 2,
+            Math.max(Style.space(240), (barLoader.item ? barLoader.item.contentWidth : Style.space(520)) + root.effectiveBorderWidth * 2))
         : undefined
-      anchors.topMargin: root.position === "bottom" ? 0 : root.floatGap
-      anchors.bottomMargin: root.position === "top" ? 0 : root.floatGap
-      anchors.leftMargin: islandMode || root.position === "right" ? 0 : root.floatGap
-      anchors.rightMargin: islandMode || root.position === "left" ? 0 : root.floatGap
+      anchors.topMargin: (!root.floating || root.position === "bottom") ? 0 : root.effectiveGap
+      anchors.bottomMargin: (!root.floating || root.position === "top") ? 0 : root.effectiveGap
+      anchors.leftMargin: (!root.floating || islandMode || root.position === "right") ? 0 : root.effectiveGap
+      anchors.rightMargin: (!root.floating || islandMode || root.position === "left") ? 0 : root.effectiveGap
 
       BorderSurface {
         anchors.fill: parent
-        color: root.transparent ? "transparent" : root.floatBackground
-        borderSpec: root.floatBorderSpec
-        radius: root.floatRadius
+        color: root.transparent ? "transparent" : (root.floating ? root.floatBackground : root.background)
+        borderSpec: Border.withWidth(root.floatBorderSpec, root.effectiveBorderWidth)
+        radius: root.effectiveRadius
       }
 
       Loader {
         id: barLoader
         anchors.fill: parent
-        anchors.margins: root.floatBorderWidth
+        anchors.margins: root.effectiveBorderWidth
         sourceComponent: root.vertical ? verticalBar : horizontalBar
 
         // A child of the loader, not a sibling of the sections: an ancestor stays

@@ -32,6 +32,7 @@ setting_current() {
     text-scale) omarchy display text size 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1 ;;
     nightlight) nightlight_enabled ;;
     bar-position) jq -r '.bar.position // "top"' <<<"$(read_shell_json)" ;;
+    bar-floating) jq -r '((.bar.floating // true) | tostring)' <<<"$(read_shell_json)" ;;
     bar-transparent) jq -r '((.bar.transparent // false) | tostring)' <<<"$(read_shell_json)" ;;
     bar-center-anchor) jq -r '.bar.centerAnchor // ""' <<<"$(read_shell_json)" ;;
     bar-active-switch-count|bar-network-warning|bar-battery-warnings)
@@ -178,6 +179,9 @@ set_key_apply() {
         top|bottom|left|right) omarchy bar position "$value" ;;
         *) die "bad bar position '$value'" ;;
       esac ;;
+    bar-floating)
+      [[ $value == true || $value == false ]] || die "bad bar floating '$value'"
+      edit_shell_json '.bar = ((.bar // {}) | .floating = $enabled | if $enabled == false then .compact = false else . end)' --argjson enabled "$value" ;;
     bar-transparent)
       case $value in
         true|false|toggle) omarchy bar transparent "$value" ;;

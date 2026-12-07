@@ -186,3 +186,78 @@ function buildItems(pinnedIds, entries, toplevels, focusedAddress) {
 
   return ordered.concat(unpinned)
 }
+
+function finiteNumber(v) {
+  var n = Number(v)
+  return isFinite(n)
+}
+
+// True if any visible window on the active workspace overlaps dockRect (padded
+// by `cushion` px). Windows missing geometry fall back to obstructing so
+// non-Hyprland or pre-map states stay conservative.
+function dockObstructedByWindows(dockRect, windows, cushion) {
+  if (!dockRect || !windows || windows.length === 0) return false
+  var pad = finiteNumber(cushion) ? Math.max(0, Number(cushion)) : 4
+  var dx1 = Number(dockRect.x) - pad
+  var dy1 = Number(dockRect.y) - pad
+  var dx2 = Number(dockRect.x) + Number(dockRect.width) + pad
+  var dy2 = Number(dockRect.y) + Number(dockRect.height) + pad
+
+  for (var i = 0; i < windows.length; i++) {
+    var win = windows[i]
+    if (!win) continue
+    if (win.mapped === false || win.hidden === true) continue
+    var at = win.at
+    var size = win.size
+    if (!at || at.length < 2 || !size || size.length < 2) return true
+    var wx1 = Number(at[0])
+    var wy1 = Number(at[1])
+    var ww = Number(size[0])
+    var wh = Number(size[1])
+    if (!isFinite(wx1) || !isFinite(wy1) || !isFinite(ww) || !isFinite(wh) || ww <= 0 || wh <= 0)
+      return true
+    if (wx1 < dx2 && (wx1 + ww) > dx1 && wy1 < dy2 && (wy1 + wh) > dy1)
+      return true
+  }
+  return false
+}
+
+// True while pointer cursor stays in the general edge vicinity around the dock
+// on this monitor (e.g. lower ~156px band for a bottom dock) so small vertical
+// overshoots or moving toward neighboring dock icons keeps the dock revealed.
+function pointerInVicinity(position, cursor, monitorRect, dockSpan, vicinityDepth, lateralPad) {
+  if (!cursor || !monitorRect) return false
+  var cx = Number(cursor.x)
+  var cy = Number(cursor.y)
+  var mx = Number(monitorRect.x)
+  var my = Number(monitorRect.y)
+  var mw = Number(monitorRect.width)
+  var mh = Number(monitorRect.height)
+  if (!isFinite(cx) || !isFinite(cy) || !isFinite(mx) || !isFinite(my) || !isFinite(mw) || !isFinite(mh) || mw <= 0 || mh <= 0)
+    return false
+  if (cx < mx - 2 || cx > mx + mw + 2 || cy < my - 2 || cy > my + mh + 2)
+    return false
+
+  var pos = String(position || "bottom").trim().toLowerCase()
+  var depth = Math.max(80, finiteNumber(vicinityDepth) ? Number(vicinityDepth) : 156)
+  var pad = Math.max(0, finiteNumber(lateralPad) ? Number(lateralPad) : 160)
+  var hasSpan = dockSpan && finiteNumber(dockSpan.start) && finiteNumber(dockSpan.length) && Number(dockSpan.length) > 0
+
+  if (pos === "left" || pos === "right") {
+    var withinDepth = pos === "left" ? cx <= mx + depth : cx >= (mx + mw) - depth
+    if (!withinDepth) return false
+    var centerStart = my + mh * 0.2
+    var centerEnd = my + mh * 0.8
+    var yStart = hasSpan ? Math.min(centerStart, Number(dockSpan.start) - pad) : centerStart
+    var yEnd = hasSpan ? Math.max(centerEnd, Number(dockSpan.start) + Number(dockSpan.length) + pad) : centerEnd
+    return cy >= yStart && cy <= yEnd
+  }
+
+  var withinV = pos === "top" ? cy <= my + depth : cy >= (my + mh) - depth
+  if (!withinV) return false
+  var hStart = mx + mw * 0.2
+  var hEnd = mx + mw * 0.8
+  var xStart = hasSpan ? Math.min(hStart, Number(dockSpan.start) - pad) : hStart
+  var xEnd = hasSpan ? Math.max(hEnd, Number(dockSpan.start) + Number(dockSpan.length) + pad) : hEnd
+  return cx >= xStart && cx <= xEnd
+}

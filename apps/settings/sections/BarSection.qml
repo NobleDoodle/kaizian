@@ -59,6 +59,19 @@ Ui.SectionBody {
       onResetRequested: page.app.resetSetting("bar-position")
     }
 
+    Ui.ChoiceRow {
+      label: "Style"
+      description: "Float off the screen edge like a window, or pin flush to the edge (standard Omarchy)."
+      value: page.app.barState.floating === false ? "pinned" : "floating"
+      options: [
+        { value: "floating", label: "Floating" },
+        { value: "pinned", label: "Pinned to edge" }
+      ]
+      onPicked: function(next) { page.app.set("bar-floating", next === "floating" ? "true" : "false") }
+      changed: page.app.isChanged("bar-floating")
+      onResetRequested: page.app.resetSetting("bar-floating")
+    }
+
     Ui.SwitchRow {
       label: "Transparent"
       description: "Drops the bar's own background so the wallpaper shows through."

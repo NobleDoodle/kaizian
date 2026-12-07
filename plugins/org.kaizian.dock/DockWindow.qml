@@ -1,14 +1,17 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "DockModel.js" as DockModel
 
 // Standalone multi-screen application dock controlled by org.kaizian.dock Service.
 // Supports centered floating pills (macOS, elementary) and full-edge panels (Ubuntu),
-// across all four edges with always / intellihide / autohide visibility modes.
+// across all four edges with geometric window-dodging, lower-vicinity pointer hold,
+// and smooth glide hide/reveal.
 PanelWindow {
   id: window
 
@@ -25,16 +28,73 @@ PanelWindow {
   readonly property var activeWs: monitor ? monitor.activeWorkspace : null
   readonly property int workspaceId: activeWs ? activeWs.id : -1
 
-  readonly property bool workspaceOccupied: {
+  property int geomRev: 0
+  readonly property int gap: panelMode ? 0 : Style.space(8)
+  readonly property int pad: Style.space(8)
+  readonly property int btnSize: iconSize + Style.space(12)
+  readonly property int shelfThickness: btnSize + pad * 2
+  readonly property int barThickness: shelfThickness + gap * 2
+  readonly property int slideHeadroom: visibilityMode === "always" ? 0 : Style.space(12)
+  readonly property int maxHorizLen: screen ? Math.max(shelfThickness, screen.width - gap * 2) : 1200
+  readonly property int maxVertLen: screen ? Math.max(shelfThickness, screen.height - gap * 2) : 800
+  readonly property int shelfW: vertical
+    ? shelfThickness
+    : (panelMode ? (screen ? screen.width : 1200) : Math.min(maxHorizLen, Math.max(shelfThickness, contentFlow.implicitWidth + pad * 2)))
+  readonly property int shelfH: !vertical
+    ? shelfThickness
+    : (panelMode ? (screen ? screen.height : 800) : Math.min(maxVertLen, Math.max(shelfThickness, contentFlow.implicitHeight + pad * 2)))
+
+  readonly property var monitorRect: {
+    var ipc = monitor && monitor.lastIpcObject ? monitor.lastIpcObject : null
+    var sw = screen ? screen.width : 1920
+    var sh = screen ? screen.height : 1080
+    return {
+      x: ipc && isFinite(Number(ipc.x)) ? Number(ipc.x) : 0,
+      y: ipc && isFinite(Number(ipc.y)) ? Number(ipc.y) : 0,
+      width: sw,
+      height: sh
+    }
+  }
+
+  readonly property var dockRect: {
+    var m = monitorRect
+    var w = shelfW
+    var h = shelfH
+    if (position === "top")
+      return { x: panelMode ? m.x : m.x + Math.round((m.width - w) / 2), y: m.y + gap, width: w, height: h }
+    if (position === "left")
+      return { x: m.x + gap, y: panelMode ? m.y : m.y + Math.round((m.height - h) / 2), width: w, height: h }
+    if (position === "right")
+      return { x: m.x + m.width - gap - w, y: panelMode ? m.y : m.y + Math.round((m.height - h) / 2), width: w, height: h }
+    return { x: panelMode ? m.x : m.x + Math.round((m.width - w) / 2), y: m.y + m.height - gap - h, width: w, height: h }
+  }
+
+  readonly property var activeWindows: {
+    var _rev = geomRev
+    var out = []
     var list = Hyprland.toplevels.values
     for (var i = 0; i < list.length; i++) {
       var tl = list[i]
-      if (tl.workspace && tl.workspace.id === workspaceId) return true
+      if (!tl.workspace || tl.workspace.id !== workspaceId) continue
+      var ipc = tl.lastIpcObject
+      if (!ipc) {
+        out.push({ mapped: true, hidden: false, at: null, size: null })
+        continue
+      }
+      out.push({
+        mapped: ipc.mapped !== false,
+        hidden: ipc.hidden === true,
+        at: ipc.at,
+        size: ipc.size
+      })
     }
-    return false
+    return out
   }
 
+  readonly property bool dockObstructed: DockModel.dockObstructedByWindows(dockRect, activeWindows, 4)
+
   readonly property bool fullscreenCovered: {
+    var _rev = geomRev
     var list = Hyprland.toplevels.values
     for (var i = 0; i < list.length; i++) {
       var tl = list[i]
@@ -47,37 +107,126 @@ PanelWindow {
 
   property bool edgeHovered: false
   property bool dockHovered: false
+  property bool vicinityActive: false
   property var menuItem: null
   property var menuAnchor: null
 
-  readonly property bool tucked: {
-    if (fullscreenCovered) return true
-    if (visibilityMode === "always") return false
-    var shouldHide = visibilityMode === "autohide" || (visibilityMode === "intellihide" && workspaceOccupied)
-    return shouldHide && !(edgeHovered || dockHovered || menuItem !== null)
+  readonly property bool hideSuppressed: edgeHovered || dockHovered || vicinityActive || menuItem !== null
+  readonly property bool needsAutoManage: !fullscreenCovered && (visibilityMode === "autohide" || (visibilityMode === "intellihide" && dockObstructed))
+  readonly property bool tucked: fullscreenCovered || (visibilityMode !== "always" && needsAutoManage && !hideSuppressed)
+
+  function notePointerActive() {
+    vicinityActive = true
+    hideTimer.stop()
   }
 
-  readonly property int gap: panelMode ? 0 : Style.space(8)
-  readonly property int pad: Style.space(8)
-  readonly property int btnSize: iconSize + Style.space(12)
-  readonly property int barThickness: btnSize + pad * 2 + gap * 2
+  function onDockHoverLeft() {
+    if (!needsAutoManage) return
+    if (!cursorProc.running) cursorProc.running = true
+    if (!hideTimer.running) hideTimer.restart()
+  }
+
+  function handleCursorUnavailable() {
+    if (!edgeHovered && !dockHovered && menuItem === null && !hideTimer.running)
+      hideTimer.restart()
+  }
+
+  function handleCursorPos(raw) {
+    try {
+      var pt = JSON.parse(String(raw || "{}"))
+      var r = dockRect
+      var span = vertical
+        ? { start: r.y, length: r.height }
+        : { start: r.x, length: r.width }
+      var inBand = DockModel.pointerInVicinity(
+        position,
+        pt,
+        monitorRect,
+        span,
+        Math.max(148, barThickness + Style.space(84)),
+        Style.space(160))
+      if (inBand) {
+        vicinityActive = true
+        hideTimer.stop()
+      } else if (!edgeHovered && !dockHovered && menuItem === null && !hideTimer.running) {
+        hideTimer.start()
+      }
+    } catch (_e) {
+      handleCursorUnavailable()
+    }
+  }
+
+  onDockObstructedChanged: {
+    if (dockObstructed && visibilityMode === "intellihide" && !fullscreenCovered && !cursorProc.running)
+      cursorProc.running = true
+  }
+
+  Timer {
+    id: geomDebounce
+    interval: 60
+    repeat: false
+    onTriggered: {
+      Hyprland.refreshToplevels()
+      window.geomRev++
+    }
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (!event) return
+      var n = String(event.name || "")
+      if (n === "openwindow" || n === "closewindow" || n === "movewindow" || n === "movewindowv2"
+          || n === "changefloatingmode" || n === "resizeactive" || n === "workspace"
+          || n === "workspacev2" || n === "activewindow" || n === "fullscreen" || n === "focusedmon") {
+        geomDebounce.restart()
+      }
+    }
+  }
+
+  Timer {
+    id: hideTimer
+    interval: 280
+    repeat: false
+    onTriggered: {
+      if (!window.edgeHovered && !window.dockHovered && window.menuItem === null)
+        window.vicinityActive = false
+    }
+  }
+
+  Timer {
+    id: cursorPoll
+    interval: 110
+    repeat: true
+    triggeredOnStart: true
+    running: window.needsAutoManage && window.vicinityActive && !window.tucked && window.menuItem === null
+    onTriggered: if (!cursorProc.running) cursorProc.running = true
+  }
+
+  Process {
+    id: cursorProc
+    command: ["hyprctl", "-j", "cursorpos"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: window.handleCursorPos(text)
+    }
+    onExited: function(code, _status) {
+      if (code !== 0) window.handleCursorUnavailable()
+    }
+  }
 
   anchors {
-    top: position === "top" || (vertical && panelMode)
-    bottom: position === "bottom" || (vertical && panelMode)
-    left: position === "left" || (!vertical && panelMode)
-    right: position === "right" || (!vertical && panelMode)
+    top: position === "top" || vertical
+    bottom: position === "bottom" || vertical
+    left: position === "left" || !vertical
+    right: position === "right" || !vertical
   }
 
-  // Keep a thin 4px edge strip mapped when tucked so pointer edge-reveal works.
-  implicitWidth: vertical
-    ? (tucked ? Math.max(4, barThickness) : barThickness)
-    : (panelMode ? 0 : Math.min(screen ? screen.width - gap * 2 : 1200, Math.max(btnSize + pad * 2, contentFlow.implicitWidth + pad * 2 + gap * 2)))
-  implicitHeight: !vertical
-    ? barThickness
-    : (panelMode ? 0 : Math.min(screen ? screen.height - gap * 2 : 800, Math.max(btnSize + pad * 2, contentFlow.implicitHeight + pad * 2 + gap * 2)))
+  implicitWidth: vertical ? (barThickness + slideHeadroom) : 0
+  implicitHeight: !vertical ? (barThickness + slideHeadroom) : 0
 
-  exclusionMode: visibilityMode === "always" ? ExclusionMode.Auto : ExclusionMode.Ignore
+  exclusionMode: visibilityMode === "always" ? ExclusionMode.Normal : ExclusionMode.Ignore
+  exclusiveZone: visibilityMode === "always" ? barThickness : 0
   visible: true
   color: "transparent"
   surfaceFormat.opaque: false
@@ -85,56 +234,83 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Top
 
   mask: Region {
-    item: window.tucked ? revealStrip : shelf
+    item: window.tucked ? revealStrip : shelfHitArea
   }
 
   Item {
     id: revealStrip
-    anchors.top: window.position === "top" ? parent.top : (window.vertical ? parent.top : undefined)
-    anchors.bottom: window.position === "bottom" ? parent.bottom : (window.vertical ? parent.bottom : undefined)
-    anchors.left: window.position === "left" ? parent.left : (!window.vertical ? parent.left : undefined)
-    anchors.right: window.position === "right" ? parent.right : (!window.vertical ? parent.right : undefined)
-    width: window.vertical ? 5 : undefined
-    height: window.vertical ? undefined : 5
+    anchors.top: window.position === "top" ? parent.top : undefined
+    anchors.bottom: window.position === "bottom" ? parent.bottom : undefined
+    anchors.left: window.position === "left" ? parent.left : (window.panelMode && !window.vertical ? parent.left : undefined)
+    anchors.right: window.position === "right" ? parent.right : (window.panelMode && !window.vertical ? parent.right : undefined)
+    anchors.horizontalCenter: !window.vertical && !window.panelMode ? parent.horizontalCenter : undefined
+    anchors.verticalCenter: window.vertical && !window.panelMode ? parent.verticalCenter : undefined
+    width: window.vertical
+      ? 10
+      : (window.panelMode ? parent.width : Math.min(parent.width, Math.max(window.shelfW + Style.space(220), Math.round(parent.width * 0.6))))
+    height: !window.vertical
+      ? 10
+      : (window.panelMode ? parent.height : Math.min(parent.height, Math.max(window.shelfH + Style.space(220), Math.round(parent.height * 0.6))))
 
     HoverHandler {
-      onHoveredChanged: window.edgeHovered = hovered
+      onHoveredChanged: {
+        window.edgeHovered = hovered
+        if (hovered) window.notePointerActive()
+        else window.onDockHoverLeft()
+      }
     }
   }
 
-  BorderSurface {
-    id: shelf
-    readonly property int radiusPx: window.panelMode ? 0 : Math.max(Style.cornerRadius + 4, 14)
-
-    anchors.top: window.position === "top" || window.panelMode ? parent.top : undefined
-    anchors.bottom: window.position === "bottom" || window.panelMode ? parent.bottom : undefined
-    anchors.left: window.position === "left" || window.panelMode ? parent.left : undefined
-    anchors.right: window.position === "right" || window.panelMode ? parent.right : undefined
+  Item {
+    id: shelfHitArea
+    anchors.top: window.position === "top" || (window.vertical && window.panelMode) ? parent.top : undefined
+    anchors.bottom: window.position === "bottom" || (window.vertical && window.panelMode) ? parent.bottom : undefined
+    anchors.left: window.position === "left" || (!window.vertical && window.panelMode) ? parent.left : undefined
+    anchors.right: window.position === "right" || (!window.vertical && window.panelMode) ? parent.right : undefined
     anchors.horizontalCenter: !window.vertical && !window.panelMode ? parent.horizontalCenter : undefined
     anchors.verticalCenter: window.vertical && !window.panelMode ? parent.verticalCenter : undefined
-    anchors.topMargin: window.panelMode ? 0 : window.gap
-    anchors.bottomMargin: window.panelMode ? 0 : window.gap
-    anchors.leftMargin: window.panelMode ? 0 : window.gap
-    anchors.rightMargin: window.panelMode ? 0 : window.gap
-
-    width: window.vertical
-      ? window.btnSize + window.pad * 2
-      : (window.panelMode ? undefined : Math.min(window.implicitWidth - window.gap * 2, contentFlow.implicitWidth + window.pad * 2))
-    height: !window.vertical
-      ? window.btnSize + window.pad * 2
-      : (window.panelMode ? undefined : Math.min(window.implicitHeight - window.gap * 2, contentFlow.implicitHeight + window.pad * 2))
-
-    radius: radiusPx
-    color: Util.alpha(Commons.Color.background, 0.92)
-    borderSpec: Border.surfaceSpec("dock", "border", Util.alpha(Commons.Color.foreground, 0.16), 1)
-    opacity: window.tucked ? 0 : 1
-    visible: opacity > 0
-
-    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+    width: window.vertical ? (window.shelfW + window.gap) : (window.panelMode ? undefined : window.shelfW)
+    height: !window.vertical ? (window.shelfH + window.gap) : (window.panelMode ? undefined : window.shelfH)
 
     HoverHandler {
-      onHoveredChanged: window.dockHovered = hovered
+      onHoveredChanged: {
+        window.dockHovered = hovered
+        if (hovered) window.notePointerActive()
+        else window.onDockHoverLeft()
+      }
     }
+
+    BorderSurface {
+      id: shelf
+      readonly property int radiusPx: window.panelMode ? 0 : Math.max(Style.cornerRadius + 4, 14)
+      readonly property int slideDist: (window.vertical ? window.shelfW : window.shelfH) + window.gap + Style.space(12)
+
+      anchors.top: window.position === "top" || (window.vertical && window.panelMode) ? parent.top : undefined
+      anchors.bottom: window.position === "bottom" || (window.vertical && window.panelMode) ? parent.bottom : undefined
+      anchors.left: window.position === "left" || (!window.vertical && window.panelMode) ? parent.left : undefined
+      anchors.right: window.position === "right" || (!window.vertical && window.panelMode) ? parent.right : undefined
+      anchors.topMargin: window.position === "top" ? window.gap : 0
+      anchors.bottomMargin: window.position === "bottom" ? window.gap : 0
+      anchors.leftMargin: window.position === "left" ? window.gap : 0
+      anchors.rightMargin: window.position === "right" ? window.gap : 0
+
+      width: window.vertical ? window.shelfW : (window.panelMode ? undefined : window.shelfW)
+      height: !window.vertical ? window.shelfH : (window.panelMode ? undefined : window.shelfH)
+
+      radius: radiusPx
+      color: Util.alpha(Commons.Color.background, 0.92)
+      borderSpec: Border.surfaceSpec("dock", "border", Util.alpha(Commons.Color.foreground, 0.16), 1)
+      opacity: window.tucked ? 0 : 1
+      visible: opacity > 0.01
+
+      transform: Translate {
+        x: window.tucked ? (window.position === "left" ? -shelf.slideDist : (window.position === "right" ? shelf.slideDist : 0)) : 0
+        y: window.tucked ? (window.position === "top" ? -shelf.slideDist : (window.position === "bottom" ? shelf.slideDist : 0)) : 0
+        Behavior on x { NumberAnimation { duration: 220; easing.type: window.tucked ? Easing.InOutCubic : Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: 220; easing.type: window.tucked ? Easing.InOutCubic : Easing.OutCubic } }
+      }
+
+      Behavior on opacity { NumberAnimation { duration: 190; easing.type: Easing.InOutCubic } }
 
     Grid {
       id: contentFlow
@@ -281,6 +457,7 @@ PanelWindow {
         }
       }
     }
+  }
   }
 
   PopupWindow {
