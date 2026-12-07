@@ -169,4 +169,25 @@ grep -qx 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale
     grep -qx 'hl.env("GDK_SCALE", "1")' "$f" || fail "monitors.lua: default monitor rule changed upstream"
 ok "monitors.lua (default scale 1, GDK_SCALE 1)"
 
+# 15. Brave on Debian: Brave's own apt packages install to /opt/brave.com/<brave|brave-origin>/
+#     (Arch: /opt/brave-bin, /opt/brave-origin-bin), and Omarchy only creates Brave's policy
+#     folder when it installs Brave itself, which on Kaizian goes through Brave's repository
+#     instead. So the theme color was never written for Brave, and a running Brave was never
+#     told to reload it. Brave's folder is now made with Chromium's and Chrome's, and the
+#     refresh also recognizes Debian's paths.
+f=$O/install/config/browser-policy.sh
+[[ -f $f ]] || fail "install/config/browser-policy.sh is gone upstream"
+grep -qx 'browser_policy_setup_dir /etc/brave/policies/managed' "$f" ||
+    printf 'browser_policy_setup_dir /etc/brave/policies/managed\n' >> "$f"
+grep -qx 'browser_policy_setup_dir /etc/chromium/policies/managed' "$f" || fail "browser-policy.sh changed upstream"
+f=$O/bin/omarchy-theme-set-browser
+[[ -f $f ]] || fail "omarchy-theme-set-browser is gone upstream"
+if ! grep -qF '/opt/brave.com/brave-origin/' "$f"; then
+    perl -0pi -e 's{^\[\[ \$running_args == \*"/opt/brave-origin-bin/"\* \]\] && omarchy-cmd-present brave-origin && browsers_to_refresh\+=\(brave-origin\)$}{[[ \$running_args == *"/opt/brave-origin-bin/"* || \$running_args == *"/opt/brave.com/brave-origin/"* ]] && omarchy-cmd-present brave-origin && browsers_to_refresh+=(brave-origin)\n# Kaizian: Brave from Brave\x27s apt repository is brave-browser, in /opt/brave.com/brave/.\n[[ \$running_args == *"/opt/brave.com/brave/"* ]] && omarchy-cmd-present brave-browser && browsers_to_refresh+=(brave-browser)}m' "$f"
+fi
+grep -qF '*"/opt/brave.com/brave-origin/"* ]] && omarchy-cmd-present brave-origin' "$f" &&
+    grep -qF '*"/opt/brave.com/brave/"* ]] && omarchy-cmd-present brave-browser' "$f" || fail "omarchy-theme-set-browser: Brave refresh changed upstream"
+bash -n "$f" || fail "omarchy-theme-set-browser no longer parses"
+ok "Brave on Debian (policy folder, refresh of /opt/brave.com browsers)"
+
 echo "kaizian patches: all applied to $O"
