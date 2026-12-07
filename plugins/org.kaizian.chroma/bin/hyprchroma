@@ -166,8 +166,8 @@ notify_error_once() {
   marker="$XDG_RUNTIME_DIR/hyprchroma-error-${session%% *}"
   # Atomic even when several failing processes arrive at once.
   if mkdir -m 700 -- "$marker" 2>/dev/null; then
-    notify-send -a Hyprchroma "Color synchronization failed" \
-      "Open kaizian-chroma to check theme synchronization. Further errors this session will stay quiet." \
+    notify-send -a "Theme Sync" "Color synchronization failed" \
+      "Open Theme Sync to check theme synchronization. Further errors this session will stay quiet." \
       2>/dev/null || true
   fi
 }

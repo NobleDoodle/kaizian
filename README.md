@@ -5,7 +5,7 @@ Limine with bootable snapshots, a Plymouth unlock screen, and sign-in straight
 into Hyprland after the disk is unlocked. The desktop is Omarchy 4.6 on Debian 13
 (trixie), renamed and restyled as Kaizian, with its own defaults: the Kaizian
 theme (plus joyful, verdant and scotch), Buoybar as the bar, msn-ctrl,
-kaizian-runner, kaizian-chroma and LocalSend, Voxtype for dictation, and its
+kaizian-runner, Theme Sync and LocalSend, Voxtype for dictation, and its
 window spacing, font sizes and keybindings. Everything is in this repository.
 
 ## Build the ISO
@@ -36,14 +36,14 @@ On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about
     image/build.sh      ISO build time: debootstrap + chroot/image.sh -> out/rootfs.squashfs
     chroot/image.sh     the whole system: apt, kernel, firmware, NVIDIA modules, Plymouth, Limine, desktop, snapper, OS identity
     chroot/desktop.sh   Omarchy 4.6 on Debian packages (packages/omarchy-4.6.map, patches/apply.sh)
-    chroot/defaults.sh  Kaizian's defaults: themes, plugins, kaizian-chroma's engine and icon sets, Voxtype, spacing, fonts, keys
+    chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
     chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
     chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, account, greetd, initramfs, boot menu
     extras/build.sh     pieces Debian lacks (screensaver, recorder, Omarchy apps...), built for Debian 13
     pkg/                Omarchy's omarchy-pkg-* commands on apt: Arch names -> Debian (packages/*.map), agent CLIs via mise
     lib/                prompts, apt and hardware helpers
     themes/             Kaizian (the default), joyful, verdant, scotch
-    plugins/            Buoybar, msn-ctrl, kaizian-runner, kaizian-chroma, LocalSend (installed for every new account)
+    plugins/            Buoybar, msn-ctrl, kaizian-runner, Theme Sync, LocalSend (installed for every new account)
     files/defaults/     default Hyprland keybindings and window spacing for new accounts
     files/              Plymouth theme script, Limine look, kaizian-art-sync (+ boot unit), limine-snapper-sync, apt-snapper, kernel hook
     iso/                live-build config, launcher, tty1 autologin

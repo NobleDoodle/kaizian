@@ -453,7 +453,7 @@ PanelWindow {
   }
 
   // The shell indexes icon files once, at start. An icon theme rebuilt
-  // since then (kaizian-chroma writes a new hashed folder) leaves stale paths,
+  // since then (Theme Sync writes a new hashed folder) leaves stale paths,
   // so a row whose icon fails to load asks for a rescan. Not on every open:
   // the scan walks every icon file (about 17,000, 130-300ms of CPU) and the
   // index swap reloads every visible icon, which made the open stutter.

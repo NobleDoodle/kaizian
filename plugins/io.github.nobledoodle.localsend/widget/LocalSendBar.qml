@@ -7,7 +7,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Laid out like kaizian-chroma: a glyph header with Settings and About at its
+// Laid out like Theme Sync: a glyph header with Settings and About at its
 // right, then rows of icon, label, key and switch. Every control shows the key
 // that works it, and every key works without a mouse:
 //   main      o receiver, f/d/c share, 1-9 send to device, a/n accept/decline,
@@ -977,7 +977,7 @@ Panel {
     }
   }
 
-  // A small muted heading between groups of rows, like kaizian-chroma's
+  // A small muted heading between groups of rows, like Theme Sync's
   // "Show in panel".
   component SectionCaption: Text {
     width: content.width
@@ -990,7 +990,7 @@ Panel {
     elide: Text.ElideRight
   }
 
-  // kaizian-chroma's row: icon, label, an optional muted value, the key that
+  // Theme Sync's row: icon, label, an optional muted value, the key that
   // works it, then a switch or a glyph in the switch's column. The whole row
   // clicks.
   component KeyRow: Item {

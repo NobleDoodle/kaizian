@@ -130,9 +130,9 @@ BarWidget {
     bar: root.bar
     text: "\udb80\udfd8"
     active: root.alertCount > 0
-    tooltipText: root.opened ? "Close kaizian-chroma"
-      : root.alertCount === 0 ? "Open kaizian-chroma"
-      : "Open kaizian-chroma: "
+    tooltipText: root.opened ? "Close Theme Sync"
+      : root.alertCount === 0 ? "Open Theme Sync"
+      : "Open Theme Sync: "
         + (root.installPending ? "1 install pending (press i)"
             : root.updatePending ? "1 service update pending" : "")
         + ((root.updatePending || root.installPending) && root.staleCount > 0 ? ", and " : "")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Interactive uninstall for kaizian-chroma, opened from the panel (Settings, then
+# Interactive uninstall for Theme Sync, opened from the panel (Settings, then
 # Uninstall) in Kaizian's presented terminal, the same way setup is: it asks
 # before every step, says what that step changes, and asks for a password only
 # for the steps that remove packages. Nothing is downloaded.
@@ -60,7 +60,7 @@ data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/hyprchroma"
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/hyprchroma-setup"
 hooks=("$HOME/.config/omarchy/hooks/theme-set.d/hyprchroma"
        "$HOME/.config/omarchy/hooks/font-set.d/hyprchroma")
-# What setup may have installed for kaizian-chroma, and what each was for. Only
+# What setup may have installed for Theme Sync, and what each was for. Only
 # offered when it was installed on its own (not pulled in by something else),
 # nothing needs it, and Kaizian does not ship it. adw-gtk-theme is not
 # Kaizian's -- Kaizian sets plain Adwaita -- so it is offered like the rest;
@@ -181,7 +181,7 @@ read_regular_capped() {
 
 # Each theme still pointing at Kaizian-Icons after a restore -- its own
 # setting lost with a deleted settings folder -- goes back to Yaru: an overlay
-# kaizian-chroma made for a stock theme is removed, so the stock theme's own
+# Theme Sync made for a stock theme is removed, so the stock theme's own
 # setting applies again; any other theme gets plain Yaru. Then the current
 # theme's setting is staged and handed to GTK, and the generated theme goes.
 icons_fallback() {
@@ -224,7 +224,7 @@ icons_fallback() {
   elif [[ -d $HOME/.icons/Kaizian-Icons ]]; then
     rm -rf -- "$HOME/.icons/Kaizian-Icons"
   fi
-  (( fixed )) && note "$fixed themes still pointed at kaizian-chroma's icons with no record of their own; they use Yaru now."
+  (( fixed )) && note "$fixed themes still pointed at Theme Sync's icons with no record of their own; they use Yaru now."
   return 0
 }
 
@@ -238,7 +238,7 @@ run_restore() {
   elif "$hc" restore --"$mode"; then
     note "Put back."
   elif [[ $mode == captured ]] && "$hc" restore --stock; then
-    note "The snapshot from before kaizian-chroma was not there; put back to Kaizian's defaults."
+    note "The snapshot without theme sync was not there; put back to Kaizian's defaults."
   else
     note "Some of it could not be put back; the output above says what."
   fi
@@ -248,12 +248,12 @@ run_restore() {
 
 # Before anything that theming depends on is removed -- hyprchroma, Reversal,
 # the helpers, the snapshot itself -- theming and icons are put back if that
-# has not happened yet: otherwise apps keep kaizian-chroma's colors with nothing
+# has not happened yet: otherwise apps keep Theme Sync's colors with nothing
 # left to change them, and themes point at icons that are gone.
 ensure_restored() {
   [[ $restored == yes ]] && return 0
   note "First, your apps' theming and icons are put back (step 2 was skipped):"
-  note "removing this would leave kaizian-chroma's colors with nothing to update them,"
+  note "removing this would leave Theme Sync's colors with nothing to update them,"
   note "and themes pointing at icons that are gone."
   run_restore captured
 }
@@ -290,9 +290,9 @@ main() {
   for hook in "${hooks[@]}"; do our_hook "$hook" && found_hooks+=("$hook"); done
 
   cat <<'INTRO'
-kaizian-chroma uninstall
+Theme Sync uninstall
 
-This takes kaizian-chroma off this computer, one step at a time. Each step says
+This takes Theme Sync off this computer, one step at a time. Each step says
 what it changes and asks first. Return puts your apps' theming and icons back;
 at every later step it means no, and nothing in that step is changed. Nothing is downloaded,
 and nothing asks for your password: hyprchroma and the icon sets are part of Kaizian
@@ -300,7 +300,7 @@ and stay installed. Ctrl+C stops at any point.
 INTRO
 
   head2 "Found here"
-  say "  kaizian-chroma panel        $here"
+  say "  Theme Sync panel        $here"
   say "  hyprchroma engine       part of Kaizian (stays installed)"
   say "  Background service      ${service_state:-not set up}"
   say "  Theme hooks             ${#found_hooks[@]} of 2"
@@ -327,18 +327,18 @@ STEP
   # --- put the apps' theming back ----------------------------------------
   step "Put your apps' theming and icons back"
   cat <<'STEP'
-kaizian-chroma changed files in your home folder so apps follow your theme. This
+Theme Sync changed files in your home folder so apps follow your theme. This
 puts them back: GTK and Qt/KDE settings, every theme's icons (back to its
-own), the stylesheets in your browser and Thunderbird profiles, kaizian-chroma's
+own), the stylesheets in your browser and Thunderbird profiles, Theme Sync's
 block in Vesktop's QuickCSS, Pear Desktop's and Dark Reader's colors, and the
 Flatpak permissions it added. Only files in your home folder are touched.
 
-  1) As they were before kaizian-chroma, from the snapshot it took (recommended)
+  1) Without theme sync, from the snapshot it took (recommended)
   2) Kaizian's own defaults, ignoring the snapshot
   3) Leave them, keeping hyprchroma installed (removing it, Reversal or the
      settings below still puts them back first)
 STEP
-  # Return puts them back: an uninstall that leaves kaizian-chroma's colors and
+  # Return puts them back: an uninstall that leaves Theme Sync's colors and
   # icons behind, with nothing left to update them, is a broken desktop.
   local choice
   read -r -p "Choice (1, 2 or 3) [1]: " choice
@@ -367,9 +367,9 @@ STEP
   local leftovers=() path
   for path in "$state_dir" "$data_dir" "$cache_dir"; do [[ -e $path ]] && leftovers+=("$path"); done
   if (( ${#leftovers[@]} )); then
-    step "Delete kaizian-chroma's settings and snapshots"
-    say "These hold your kaizian-chroma choices, generated colors and icons, and the"
-    say "snapshot of your settings from before kaizian-chroma:"
+    step "Delete Theme Sync's settings and snapshots"
+    say "These hold your Theme Sync choices, generated colors and icons, and the"
+    say "snapshot of your settings without theme sync:"
     printf '  %s\n' "${leftovers[@]}"
     say "Keep them to reinstall later with the same choices, or to put your apps'"
     say "theming back later. Deleted, they cannot be brought back."
@@ -382,7 +382,7 @@ STEP
   fi
 
   # --- the panel ---------------------------------------------------------
-  step "Remove the kaizian-chroma panel"
+  step "Remove the Theme Sync panel"
   cat <<STEP
 Last, the panel itself: Kaizian unloads it from the bar and deletes its folder,
 which holds this script:

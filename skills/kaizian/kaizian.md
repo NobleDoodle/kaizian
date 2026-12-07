@@ -96,7 +96,7 @@ btop, the screensaver and the web apps are here.
 | Buoybar | The bar (`io.github.nobledoodle.buoybar`); `kaizian bar ...` edits its layout as usual | `shell.json` `bar` |
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
 | kaizian-runner | A tap of Super opens it (`org.kaizian.runner`) | `~/.config/hypr/kaizian-runner.lua` |
-| msn-ctrl, kaizian-chroma, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/omarchy/plugins/` |
+| msn-ctrl, Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/omarchy/plugins/` |
 | Look | Kaizian's gaps, borders, corners and the Settings window rule | `~/.config/hypr/kaizian-look.lua` |
 | Themes | kaizian (default), joyful, verdant, scotch, plus Omarchy's | `kaizian theme list` |
 

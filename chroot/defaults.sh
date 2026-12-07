@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # Kaizian's defaults: its themes (Kaizian, the default, plus joyful, verdant, scotch), its
-# plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, kaizian-chroma, LocalSend,
+# plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, Theme Sync, LocalSend,
 # Settings with Lockscreen Settings, Pocket), its
 # window spacing, font sizes and keybindings. Everything comes from this repository:
 # themes/, plugins/, files/defaults/. Sourced by chroot/image.sh after desktop_system,
@@ -10,10 +10,10 @@
 #   defaults_system     the themes, the plugins' system parts, /etc/skel
 
 DEFAULT_BAR=io.github.nobledoodle.buoybar
-# kaizian-chroma's GTK 3 theme and its default icon set, from upstream (not in Debian).
+# Theme Sync's GTK 3 theme and its default icon set, from upstream (not in Debian).
 ADW_GTK3_VER=v6.5
 ADW_GTK3_SHA=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
-# Yaru with every accent color kaizian-chroma maps to (Debian's 24.04 lacks wartybrown and
+# Yaru with every accent color Theme Sync maps to (Debian's 24.04 lacks wartybrown and
 # yellow): Ubuntu's architecture-independent icon package.
 YARU_DEB=https://mirrors.kernel.org/ubuntu/pool/main/y/yaru-theme/yaru-theme-icon_26.10.3ubuntu_all.deb
 YARU_SHA=e6dc3e6336870cd32635e42283bdb3e7c92716f0ee3f4d7a973fb625cf820336
@@ -41,11 +41,11 @@ defaults_themes() {
     for r in "$OMARCHY"/default/regions/*/theme; do echo kaizian > "$r"; done
 }
 
-# What kaizian-chroma's engine uses: Debian's packages, adw-gtk3 and Reversal from upstream.
+# What Theme Sync's engine uses: Debian's packages, adw-gtk3 and Reversal from upstream.
 defaults_chroma_deps() {
-    log "kaizian-chroma: its engine and what it uses..."
+    log "Theme Sync: its engine and what it uses..."
     install_available jq python3 python3-pil python3-numpy python3-plyvel \
-        adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of kaizian-chroma's packages failed"
+        adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of Theme Sync's packages failed"
     local tmp; tmp=$(mktemp -d)
     if fetch_pinned "$YARU_DEB" "$YARU_SHA" "$tmp/yaru.deb"; then
         apt-get install -y --no-install-recommends --allow-downgrades "$tmp/yaru.deb" >/dev/null || die "Yaru icons did not install"
@@ -65,7 +65,7 @@ defaults_chroma_deps() {
         git -C "$tmp/reversal" -c advice.detachedHead=false checkout --quiet "$REVERSAL_COMMIT" &&
         [[ $(git -C "$tmp/reversal" rev-parse HEAD) == "$REVERSAL_COMMIT" ]] ||
         die "Reversal icons: could not fetch commit $REVERSAL_COMMIT"
-    # Every color with its dark twin: kaizian-chroma picks the variant nearest each theme's
+    # Every color with its dark twin: Theme Sync picks the variant nearest each theme's
     # accent (Reversal-blue-dark, Reversal-grey...) and builds its sage from Reversal-green.
     (cd "$tmp/reversal" && bash ./install.sh -d /usr/share/icons -t all >/dev/null) || die "Reversal icons did not install"
     rm -rf "$tmp"
@@ -82,7 +82,7 @@ defaults_chroma_deps() {
     for d in blue magenta olive prussiangreen purple red sage wartybrown yellow; do
         [[ -f /usr/share/icons/Yaru-$d/index.theme ]] || missing+=("Yaru-$d")
     done
-    ((${#missing[@]} == 0)) || die "kaizian-chroma's icon sets are incomplete: ${missing[*]}"
+    ((${#missing[@]} == 0)) || die "Theme Sync's icon sets are incomplete: ${missing[*]}"
     # The engine itself, as its Makefile installs it, on for every user.
     make -s -C "$HERE/plugins/org.kaizian.chroma" install PREFIX=/usr >/dev/null
     systemctl --global enable hyprchromad.service >/dev/null 2>&1 || warn "hyprchromad.service not enabled"
@@ -131,7 +131,7 @@ SH
     chmod 0755 /usr/local/bin/kaizian-runner
 
     # umask 022 for everyone, as on Arch: Debian's usergroups rule gives people 002, and
-    # kaizian-chroma (rightly) refuses state folders others can write. Accounts still get
+    # Theme Sync (rightly) refuses state folders others can write. Accounts still get
     # their own group (the installer passes useradd -U). On Debian 13 pam_umask.so ignores
     # USERGROUPS_ENAB and login.defs ships without a UMASK line, so both login.defs and
     # pam_umask.so (nousergroups umask=022) must be set.

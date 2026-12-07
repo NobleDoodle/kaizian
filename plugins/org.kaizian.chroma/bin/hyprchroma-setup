@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kaizian-chroma's setup, run in Kaizian's presented terminal so its questions have
+# Theme Sync's setup, run in Kaizian's presented terminal so its questions have
 # somewhere to be asked. hyprchroma and everything it uses ship with Kaizian: this
 # only records the choices and starts the service.
 set -uo pipefail
@@ -99,7 +99,7 @@ fi
 # --- the file manager ---------------------------------------------------------
 # Folio or Nautilus, chosen here at install or later in the panel's Settings
 # (f); lib/hyprchroma-filemanager points everything that opens a file manager
-# at it. Which of them answers is decided by kaizian-chroma's override in
+# at it. Which of them answers is decided by Theme Sync's override in
 # ~/.local/share/dbus-1/services.
 FILEMANAGER_SERVICE=/usr/share/dbus-1/services/org.freedesktop.FileManager1.service
 fm_label() { case $1 in nautilus) echo Nautilus ;; *) echo Folio ;; esac; }
@@ -130,7 +130,7 @@ if [[ ${1:-} == --file-manager ]]; then
   if offer_file_manager "$fm"; then
     note "$(fm_label "$fm") is installed."
     hyprchroma file-manager use "$fm" ||
-      note "Choose it in kaizian-chroma's Settings (f)."
+      note "Choose it in Theme Sync's Settings (f)."
   fi
   say ""
   read -r -p "Press return to close this window. "
@@ -161,9 +161,9 @@ fi
 # wrapper prints -- about 31 rows, 13 of them the logo -- with no scrolling,
 # so the intro is kept to five lines and WHATSNEW.md to one line per item.
 # tests/test-setup.sh measures it.
-printf '%skaizian-chroma setup%s\n' "$bold" "$reset"
+printf '%sTheme Sync setup%s\n' "$bold" "$reset"
 cat <<'INTRO'
-kaizian-chroma runs a user service called Hyprchroma that carries your Kaizian
+Theme Sync runs a user service called Hyprchroma that carries your Kaizian
 theme into apps that do not follow it on their own. GTK is always on; you
 choose the rest next. Everything it needs is already part of Kaizian: setup
 only asks, and installs nothing.
@@ -427,8 +427,8 @@ if [[ -x /usr/bin/folio ]]; then
   head2 "File manager"
   cat <<'FM'
 Folio is Kaizian's new file manager. You can keep Nautilus if you prefer it:
-kaizian-chroma keeps it in your theme's colors, as it does every GTK app. Or
-change to Folio, here or any time later in the kaizian-chroma panel (Settings,
+Theme Sync keeps it in your theme's colors, as it does every GTK app. Or
+change to Folio, here or any time later in the Theme Sync panel (Settings,
 then f).
 
 The one you choose opens your folders, answers "Show in folder" in other
@@ -440,7 +440,7 @@ FM
   else
     say "  1) Folio     not part of Kaizian yet"
   fi
-  say "  2) Nautilus  GNOME Files, Kaizian's file manager; kaizian-chroma themes it"
+  say "  2) Nautilus  GNOME Files, Kaizian's file manager; Theme Sync themes it"
   note "In use now: $(fm_label "$fm_now")"
   fm_default=1; [[ $fm_now == nautilus ]] && fm_default=2
   read -r -p "File manager [$fm_default]: " fm_choice
@@ -497,7 +497,7 @@ fi
 # --- the engine -------------------------------------------------------------
 # hyprchroma ships with Kaizian (installed with the system), so nothing is built here.
 if ! command -v hyprchroma >/dev/null 2>&1; then
-  say "hyprchroma, kaizian-chroma's engine, is part of Kaizian but is missing here; nothing was changed."
+  say "hyprchroma, Theme Sync's engine, is part of Kaizian but is missing here; nothing was changed."
   exit 1
 fi
 

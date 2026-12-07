@@ -1,10 +1,10 @@
-# kaizian-chroma
+# Theme Sync
 
-![kaizian-chroma showcase banner](preview.png)
+![Theme Sync showcase banner](preview.png)
 
 **Change your Kaizian theme once and let your desktop follow.**
 
-kaizian-chroma applies your active palette to GTK 3/4, libadwaita, GNOME settings,
+Theme Sync applies your active palette to GTK 3/4, libadwaita, GNOME settings,
 Qt/KDE Frameworks, Dark Reader, Flatpak apps, Thunderbird, Pear Desktop
 (YouTube Music), and the browsers Kaizian does not theme itself: Firefox,
 Floorp, Zen, LibreWolf, Waterfox and Vivaldi. If you like, it themes your icons
@@ -26,7 +26,7 @@ popups.
 
 ## Install
 
-kaizian-chroma is part of Kaizian: the plugin, its engine (`hyprchroma`, with the
+Theme Sync is part of Kaizian: the plugin, its engine (`hyprchroma`, with the
 `hyprchromad` user service) and everything it uses are installed with the system.
 The first time you open the panel, setup asks which frameworks to theme and
 whether to restart apps on a theme change; it installs nothing and asks for no
@@ -102,7 +102,7 @@ With the bar widget:
   lists the optional frameworks, and anything removed, each with a switch and a
   number key that removes it or adds it back.
 * KDE apps get your Kaizian theme's icon set too, with KDE's own Breeze filling
-  in the many icons it lacks: kaizian-chroma writes a hidden `kaizian-chroma` icon theme
+  in the many icons it lacks: Theme Sync writes a hidden `kaizian-chroma` icon theme
   that looks in your theme's set first (its dark variant on a dark theme) and
   then in `breeze-dark` (or `breeze` on a light theme). Without it, the icons a set
   like Yaru lacks fell back to light-background Breeze: dark on a dark window.
@@ -117,7 +117,7 @@ With the bar widget:
   and running KDE apps are told to reload theirs. App icons Reversal lacks can be put on its rounded plate (covers);
   a newly installed app gets its cover at the next window event. With Yaru or
   Adwaita every app keeps its own icon. Yaru ships its folders as images, so
-  kaizian-chroma traces them to vectors once and recolors those; Adwaita's are
+  Theme Sync traces them to vectors once and recolors those; Adwaita's are
   vectors already. Kaizian 4.6 no longer ships Yaru: choosing it (`y`) offers
   to install `yaru-icon-theme` from the official repositories. Switching Icons
   off puts every theme's own `icons.theme` back.
@@ -151,7 +151,7 @@ With the bar widget:
   off until you switch it on). Install the
   Dark Reader browser extension manually for it to theme on the next sync.
 * Vesktop (Discord) is themed through its QuickCSS, which it applies at once:
-  kaizian-chroma keeps one block at the top of `~/.config/vesktop/settings/quickCss.css`
+  Theme Sync keeps one block at the top of `~/.config/vesktop/settings/quickCss.css`
   (and the Flatpak's), between two marker lines, on Discord's own color
   variables. Your own QuickCSS stays as it is and, coming after the block, wins.
   Switching it off takes out exactly that block. QuickCSS has to be on in
@@ -163,7 +163,7 @@ With the bar widget:
   or GTK's for Nautilus, in `hyprland-portals.conf`), and `SUPER+SHIFT+F` /
   `SUPER+ALT+SHIFT+F` (a marked block in `hypr/bindings.lua`). It keeps
   `filemanager-switch`'s choice file and block, so either can be used.
-  Kaizian ships Nautilus; Folio is offered once it is part of Kaizian. Uninstalling kaizian-chroma puts the keys back to Kaizian's own and
+  Kaizian ships Nautilus; Folio is offered once it is part of Kaizian. Uninstalling Theme Sync puts the keys back to Kaizian's own and
   leaves the rest of the choice in place. From a terminal:
   `hyprchroma file-manager status|use folio|nautilus`.
 * Dark Reader is themed in every browser profile it is installed in, not only
@@ -280,7 +280,7 @@ The daemon runs rootless, modifying only files in your home directory.
 * **GTK:** Injects a single `@import` line at the top of `gtk.css` to load
   generated colors from `hyprchroma.css`. Custom overrides remain intact.
 * **KDE:** Edits `kdeglobals` in place, touching only the color sections
-  kaizian-chroma manages. Switching it off takes those back out and puts your own
+  Theme Sync manages. Switching it off takes those back out and puts your own
   values for them back; the rest of the file stays as it is.
 * **Hooks:** a theme-set or font-set hook of your own that is already named
   `hyprchroma` is moved to `~/.local/state/hyprchroma/replaced-hooks/`, not
@@ -347,23 +347,23 @@ Generated output is never included in backups.
 
 ## Global Keybindings
 
-kaizian-chroma does not edit your Hyprland config. Bind your own keys in
+Theme Sync does not edit your Hyprland config. Bind your own keys in
 `~/.config/hypr/bindings.lua`:
 
 ```lua
 local om = "omarchy-shell org.kaizian.chroma"
 
-o.bind("SUPER + ALT + G", "kaizian-chroma: toggle GTK", om .. " toggleGtk")
-o.bind("SUPER + ALT + K", "kaizian-chroma: toggle Qt/KDE", om .. " toggleQtKde")
-o.bind("SUPER + ALT + D", "kaizian-chroma: toggle Dark Reader", om .. " toggleDarkReader")
-o.bind("SUPER + ALT + P", "kaizian-chroma: toggle Pear Desktop", om .. " togglePear")
-o.bind("SUPER + ALT + T", "kaizian-chroma: toggle Thunderbird", om .. " toggleThunderbird")
-o.bind("SUPER + ALT + F", "kaizian-chroma: toggle Flatpak apps", om .. " toggleFlatpak")
-o.bind("SUPER + ALT + B", "kaizian-chroma: toggle additional browsers", om .. " toggleBrowsers")
-o.bind("SUPER + ALT + I", "kaizian-chroma: toggle icons", om .. " toggleIcons")
-o.bind("SUPER + ALT + O", "kaizian-chroma: next folder color", om .. " nextFolderColor")
-o.bind("SUPER + ALT + R", "kaizian-chroma: refresh", om .. " refresh")
-o.bind("SUPER + ALT + A", "kaizian-chroma: restart stale applications", om .. " restartStaleApps")
+o.bind("SUPER + ALT + G", "Theme Sync: toggle GTK", om .. " toggleGtk")
+o.bind("SUPER + ALT + K", "Theme Sync: toggle Qt/KDE", om .. " toggleQtKde")
+o.bind("SUPER + ALT + D", "Theme Sync: toggle Dark Reader", om .. " toggleDarkReader")
+o.bind("SUPER + ALT + P", "Theme Sync: toggle Pear Desktop", om .. " togglePear")
+o.bind("SUPER + ALT + T", "Theme Sync: toggle Thunderbird", om .. " toggleThunderbird")
+o.bind("SUPER + ALT + F", "Theme Sync: toggle Flatpak apps", om .. " toggleFlatpak")
+o.bind("SUPER + ALT + B", "Theme Sync: toggle additional browsers", om .. " toggleBrowsers")
+o.bind("SUPER + ALT + I", "Theme Sync: toggle icons", om .. " toggleIcons")
+o.bind("SUPER + ALT + O", "Theme Sync: next folder color", om .. " nextFolderColor")
+o.bind("SUPER + ALT + R", "Theme Sync: refresh", om .. " refresh")
+o.bind("SUPER + ALT + A", "Theme Sync: restart stale applications", om .. " restartStaleApps")
 ```
 
 These drive the bar widget. If running standalone, map to `hyprchroma --force`
@@ -372,18 +372,18 @@ instead.
 ## Remove
 
 Open the panel, press `s` for Settings, then `u` (or click **Uninstall
-kaizian-chroma...**). A terminal walks through each step, says what it changes,
+Theme Sync...**). A terminal walks through each step, says what it changes,
 and asks first. Return at step 2 puts your apps' theming and icons back; at
 every other step it means no:
 
 1. Stop and disable `hyprchromad.service`.
-2. Put your apps' theming and icons back, from the snapshot taken before
-   kaizian-chroma or to Kaizian's defaults. Every theme returns to its own icons.
+2. Put your apps' theming and icons back, from the snapshot without theme sync
+   or to Kaizian's defaults. Every theme returns to its own icons.
 3. Remove the two theme hooks it added.
 4. Remove the `hyprchroma` package (sudo).
 5. Remove Reversal, if setup installed it (sudo).
 6. Remove helper packages setup installed that nothing else needs (sudo).
-7. Delete kaizian-chroma's settings and snapshots.
+7. Delete Theme Sync's settings and snapshots.
 8. Remove the panel itself.
 
 Saying yes to 4 to 7 after leaving step 2 puts theming and icons back first,

@@ -8,7 +8,7 @@ Kaizian never goes to Omarchy as it stands. Sort the bug first:
    or version (Qt 6.8, Hyprland 0.55, Quickshell 0.3.0), one of Kaizian's patches to
    Omarchy, an Omarchy command that isn't ported (it calls pacman), Kaizian's own
    pieces (Settings, Lockscreen Settings, Buoybar, Pocket, kaizian-runner,
-   kaizian-chroma, the themes), the installer, the boot (Limine, Plymouth, greetd), or
+   Theme Sync, the themes), the installer, the boot (Limine, Plymouth, greetd), or
    apt-snapper. Most bugs seen here are this kind.
 2. **Omarchy's bug.** The same code is unchanged from Omarchy 4.6, nothing about Debian
    is involved, and the current Omarchy source still has it (read it on GitHub: Omarchy

@@ -85,7 +85,7 @@ kaizian branding screensaver <image|text|reset>
 
 - Kaizian's themes are `kaizian` (the default), `joyful`, `verdant` and `scotch`, beside
   Omarchy's; `kaizian theme list` shows them all.
-- kaizian-chroma (`org.kaizian.chroma`, in the bar) carries the theme into apps Omarchy's
+- Theme Sync (`org.kaizian.chroma`, in the bar) carries the theme into apps Omarchy's
   templates don't reach: browsers, GTK and Qt apps, and more. Its panel lists what it themes.
 - `kaizian font set <name>` changes the monospace font everywhere: Kaizian patches Omarchy's
   fontconfig rule so the chosen font wins on Debian's fontconfig.

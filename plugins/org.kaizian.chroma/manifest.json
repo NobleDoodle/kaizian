@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "org.kaizian.chroma",
-  "name": "kaizian-chroma",
+  "name": "Theme Sync",
   "version": "4.2.1",
   "author": "NobleDoodle",
   "license": "MIT",
@@ -14,7 +14,7 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "kaizian-chroma",
+    "displayName": "Theme Sync",
     "description": "Force synchronization of application colors",
     "category": "Appearance",
     "allowMultiple": false,

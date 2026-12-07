@@ -1347,7 +1347,7 @@ Panel {
             spacing: Style.space(2)
 
             Text {
-              text: "kaizian-chroma"
+              text: "Theme Sync"
               textFormat: Text.PlainText
               color: root.bar ? root.bar.foreground : Commons.Color.popups.text
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
@@ -1904,7 +1904,7 @@ Panel {
           // from here.
           Button {
             width: settings.width
-            text: "Uninstall kaizian-chroma...  (u)"
+            text: "Uninstall Theme Sync...  (u)"
             iconText: "\udb80\uddb4"
             foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
             onClicked: root.openUninstall()
@@ -2378,7 +2378,7 @@ Panel {
             ? (root.targetEnabled(root.activeTarget)
                 ? "Synchronizing " + root.activeTarget + "..."
                 : "Reverting " + root.activeTarget + "...")
-            : "Off restores the pre-kaizian-chroma look."
+            : "Off restores the look without theme sync."
           color: Commons.Color.muted
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption

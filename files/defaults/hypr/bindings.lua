@@ -69,7 +69,7 @@ end
 -- <<< Kaizian's default bindings <<<
 
 -- >>> filemanager-switch >>>
--- File manager keys follow the choice made in kaizian-chroma (Settings, f).
+-- File manager keys follow the choice made in Theme Sync (Settings, f).
 hl.unbind("SUPER + SHIFT + F")
 o.bind("SUPER + SHIFT + F", "File manager", "hyprchroma file-manager open")
 hl.unbind("SUPER + ALT + SHIFT + F")

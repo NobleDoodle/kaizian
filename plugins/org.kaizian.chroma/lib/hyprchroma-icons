@@ -2007,7 +2007,7 @@ def _index_theme(inherits: str, apps: str = "apps/scalable") -> str:
     return (
         "[Icon Theme]\n"
         f"Name={THEME_NAME}\n"
-        f"Comment={inherits} with folders and app covers from kaizian-chroma\n"
+        f"Comment={inherits} with folders and app covers from Theme Sync\n"
         f"Inherits={inherits},hicolor\n"
         "Example=folder\n"
         f"Directories={apps},places/scalable\n\n"
@@ -2883,7 +2883,7 @@ def vectorize(source: Path) -> str | None:
         if data:
             body.append(f'<path d="{data}" fill="{ROLES[role]}" fill-rule="evenodd"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">\n'
-            f"<!-- Traced by kaizian-chroma from Yaru ({source.name}). Yaru: CC BY-SA 4.0, Ubuntu community. -->\n"
+            f"<!-- Traced by Theme Sync from Yaru ({source.name}). Yaru: CC BY-SA 4.0, Ubuntu community. -->\n"
             + "\n".join(body) + "\n</svg>\n")
 
 

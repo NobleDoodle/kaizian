@@ -198,7 +198,7 @@ ensure_bindings() {
   text=$(read_dotfile "$BINDINGS") || return 0
   grep -qxF -- "$MARK_BEGIN" <<<"$text" && return 0
   printf '%s\n\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$text" "$MARK_BEGIN" \
-    '-- File manager keys follow the choice made in kaizian-chroma (Settings, f).' \
+    '-- File manager keys follow the choice made in Theme Sync (Settings, f).' \
     'hl.unbind("SUPER + SHIFT + F")' \
     'o.bind("SUPER + SHIFT + F", "File manager", "hyprchroma file-manager open")' \
     'hl.unbind("SUPER + ALT + SHIFT + F")' \
@@ -226,7 +226,7 @@ use() {
   if [[ $fm == folio ]] && ! installed folio && ! omarchy_themes_qt; then
     fail "folio is not available in Kaizian 4.5 and below" 3
   fi
-  installed "$fm" || fail "$fm is not installed; kaizian-chroma's Settings can install it" 3
+  installed "$fm" || fail "$fm is not installed; Theme Sync's Settings can install it" 3
   printf '%s\n' "$fm" | write_file "$CHOICE" || fail "could not save the choice"
   write_dbus_override "$fm" || fail "could not point Show in folder at $fm"
   xdg-mime default "$desktop" inode/directory ||
