@@ -1,0 +1,62 @@
+[Unit]
+Description=Hyprchroma theme synchronization daemon
+Documentation=https://github.com/NobleDoodle/hyprchroma
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/hyprchroma daemon
+# Always, not on-failure: the watcher returns 0 when Hyprland's socket is not
+# up yet, which is the ordinary case at login, and on-failure would leave the
+# daemon permanently stopped after that first clean exit. 78 is EX_CONFIG,
+# which the daemon uses for "this is not an Kaizian system" -- the one failure
+# restarting cannot fix.
+Restart=always
+RestartSec=2
+RestartPreventExitStatus=78
+
+# The daemon rewrites the user's own theme configuration and nothing else. It
+# needs no new privilege and no network, so it is given none. Every directive
+# below was checked against a real run rather than added because it looked
+# prudent. ProtectHome and ProtectSystem are absent because it writes $HOME,
+# and ProtectProc because reading other processes is how it knows which
+# applications still hold the old theme. So are PrivateTmp, PrivateDevices,
+# ProtectKernelTunables, ProtectKernelModules, ProtectControlGroups,
+# ProtectHostname and ProtectClock: in a user's service manager each of them
+# needs a mount namespace, which systemd can only make inside a user namespace
+# of the service's own -- and from there no other process's executable, memory
+# map or open file can be read. The daemon then took every window for stale,
+# and wrote beneath browsers it could not see were running.
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+# Hyprland's event stream, D-Bus and dconf are all unix sockets; nothing here
+# opens a network connection, so nothing may.
+RestrictAddressFamilies=AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+LockPersonality=yes
+
+# The theme hook hands its sync to this service, so
+# every theme change now runs here, with the restrictions above -- and with a
+# bound on what one can take. Measured: a cold
+# Icons apply, the heaviest step, peaked at 354 MiB with Reversal (file cache
+# included) and 119 MiB with Yaru; the daemon idles at about 11 MiB. With the
+# writers running side by side a theme change's sync peaked at 30
+# tasks and 158 MiB. Above MemoryHigh the kernel reclaims before anything is
+# killed; MemoryMax ends a runaway sync -- a hostile image, say -- rather than
+# the session, and the next theme change or window event runs it again.
+MemoryHigh=1G
+MemoryMax=1536M
+TasksMax=128
+# A theme change's sync runs while Kaizian is busy with the rest of the change
+# -- the background selector's thumbnails on every core among it. As a unit of
+# its own, it got only an equal share of the CPU against each of those, where
+# the same sync run from the hook shared theirs. Weighted ahead, it applied the
+# theme about 0.5 s sooner, measured live; idle, the weight costs nothing.
+CPUWeight=1000
+
+[Install]
+WantedBy=graphical-session.target

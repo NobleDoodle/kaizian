@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Adapts Omarchy 4.6 (in $1, default /usr/share/omarchy) to Debian 13's packages:
+# Hyprland 0.55.2, Qt 6.8, Quickshell 0.3.0, foot 1.21. Idempotent: run it again after
+# refreshing the tree. Each patch checks that it took, so a change upstream fails loudly
+# here instead of quietly at the first login.
+set -Eeuo pipefail
+O=${1:-/usr/share/omarchy}
+fail() { echo "kaizian patches: $*" >&2; exit 1; }
+ok() { echo "  patched: $*"; }
+
+# 1. Qt 6.8's QML parser reserves `native`; Omarchy uses it as a local variable name
+#    in two files (all 154 shell files checked with Qt 6.8's qmlformat).
+for f in shell/plugins/background/Background.qml shell/services/BackgroundIntro.qml; do
+    [[ -f $O/$f ]] || fail "$f is gone upstream: recheck with qmlformat"
+    perl -pi -e 's/\bnative\b(?=\.|\s*(?:===|&&|=\s))/nativeSz/g' "$O/$f"
+    grep -qE '\bvar native\b' "$O/$f" && fail "$f still declares 'native'"
+    ok "$f (native -> nativeSz)"
+done
+
+# 2. DelegateChooser/DelegateChoice are in Qt.labs.qmlmodels on Qt 6.8 (QtQml.Models from 6.9).
+f=$O/shell/plugins/bar/Bar.qml
+grep -q '^import Qt.labs.qmlmodels$' "$f" ||
+    sed -i 's/^import QtQml.Models$/import QtQml.Models\nimport Qt.labs.qmlmodels/' "$f"
+grep -q '^import Qt.labs.qmlmodels$' "$f" || fail "Bar.qml: could not add the Qt.labs.qmlmodels import"
+ok "Bar.qml (Qt.labs.qmlmodels)"
+
+# 3. Hyprland 0.55: no workspace.special_active event (an unknown event is reported even
+#    inside pcall, so the registration becomes a call to a no-op), no monitor.reserved.
+f=$O/default/hypr/qconsole.lua
+sed -i -e 's/^hl\.on("workspace\.special_active", /;(function() end)("workspace.special_active", /' "$f"
+sed -i -e 's/^  local reserved = monitor\.reserved$/  local reserved = monitor.reserved or { top = 0, bottom = 0, left = 0, right = 0 }/' "$f"
+grep -q '^hl\.on("workspace\.special_active"' "$f" && fail "qconsole.lua: special_active hook not disabled"
+grep -q 'monitor.reserved or {' "$f" || fail "qconsole.lua: monitor.reserved line changed upstream"
+ok "qconsole.lua (Hyprland 0.55 events/fields)"
+
+# 4. foot 1.21: [colors] not [colors-dark], no blur=, cursor color in [cursor].
+f=$O/default/themed/foot.ini.tpl
+if grep -q '^\[colors-dark\]$\|^blur=\|^cursor=' "$f"; then
+    cur=$(sed -n 's/^cursor=//p' "$f")
+    sed -i -e 's/^\[colors-dark\]$/[colors]/' -e '/^blur=/d' -e '/^# Blur only applies/d' \
+        -e '/^# and foot reads it only at launch/d' -e '/^cursor=/d' "$f"
+    [[ -n $cur ]] && printf '\n[cursor]\ncolor=%s\n' "$cur" >> "$f"
+fi
+grep -q '^\[colors\]$' "$f" && ! grep -q '^\[colors-dark\]\|^blur=' "$f" || fail "foot.ini.tpl not adapted"
+ok "foot.ini.tpl (foot 1.21)"
+
+# 5. Arch merged sbin into bin; Omarchy's scripts call swapon, rfkill... by bare name.
+f=$O/default/uwsm/env.d/10-omarchy
+grep -q 'Kaizian: Arch has no separate sbin' "$f" ||
+    printf '\n# Kaizian: Arch has no separate sbin\ncase ":$PATH:" in *:/usr/sbin:*) ;; *) export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin" ;; esac\n' >> "$f"
+ok "uwsm env (sbin on PATH)"
+
+# 6. Folio (Omarchy's own file manager) is not built for Kaizian yet: Files opens
+#    Debian's Nautilus. Remove this patch once Folio is in the image.
+FOLIO=${FOLIO-$(command -v folio || true)}   # FOLIO= forces the patch (tests)
+if [[ -z $FOLIO ]]; then
+    for f in bin/omarchy-launch-files bin/omarchy-launch-files-cwd bin/omarchy-theme-bg-install bin/omarchy-install-gaming-retroarch; do
+        [[ -f $O/$f ]] || fail "$f is gone upstream"
+        sed -i -E 's/(uwsm-app -- |setsid |^)folio( |$)/\1nautilus --new-window\2/' "$O/$f"
+        grep -qE '(^|[ -])folio( |$)' "$O/$f" && fail "$f still starts folio"
+    done
+    sed -i 's/^inode\/directory=folio\.desktop$/inode\/directory=org.gnome.Nautilus.desktop/' "$O/default/applications/mimeapps.list"
+    grep -q '^inode/directory=org.gnome.Nautilus.desktop$' "$O/default/applications/mimeapps.list" || fail "mimeapps: folio default not replaced"
+    sed -i 's/^\(      \)"folio",$/\1"org.gnome.Nautilus",/' "$O/config/omarchy/shell.json"
+    grep -q '"org.gnome.Nautilus",' "$O/config/omarchy/shell.json" || fail "shell.json: folio dock pin not replaced"
+    ok "Files -> Nautilus (Folio not built yet)"
+fi
+
+# 7. bash 5.3 syntax in the interactive shell's setup: the terminal-title hook uses
+#    ${ cmd; } and ${| cmd; } (bash 5.3 command substitutions). Debian 13's bash 5.2 errors
+#    "bad substitution" before every command. Same title, through a plain $( ).
+f=$O/default/bash/init
+if grep -qF '${| _omarchy_set_title; }' "$f"; then
+    perl -0pi -e 's/_omarchy_set_title\(\) \{\n  local cmd=\$\{ HISTTIMEFORMAT= history 1; \}\n(.*?)  REPLY=(\$\{cmd:\+\$.\\033\]2;.\x22\$\{cmd##\*\/\}\x22\$.\\007.\})\n\}/_omarchy_set_title() {\n  local cmd\n  cmd=\$(HISTTIMEFORMAT= history 1)\n$1  printf "%s" "$2"\n}/s' "$f"
+    sed -i "s/^  PS0+='\${| _omarchy_set_title; }'\$/  PS0+='\$(_omarchy_set_title)'/" "$f"
+fi
+grep -qF '${|' "$f" && fail "bash/init: a \${| } substitution is left (bash 5.3 only)"
+grep -qF '${ ' "$f" && fail "bash/init: a \${ cmd; } substitution is left (bash 5.3 only)"
+grep -qF "PS0+='\$(_omarchy_set_title)'" "$f" || fail "bash/init: title hook not rewritten"
+bash -n "$f" || fail "bash/init no longer parses"
+ok "bash/init (title hook without bash 5.3 syntax)"
+
+# 8. Hyprland 0.57 calls Debian's 0.55.2 lacks, on the monitor-change path (a laptop lid,
+#    a display plugged in): each is called only when Hyprland has it. Without the first the
+#    console's new gaps land a frame later; without the second, workspaces keep their ids.
+f=$O/default/hypr/qconsole.lua
+grep -q 'if hl.exec_scheduled_prop_refresh_immediately then' "$f" ||
+    sed -i 's/^\(\s*\)hl\.exec_scheduled_prop_refresh_immediately()$/\1if hl.exec_scheduled_prop_refresh_immediately then hl.exec_scheduled_prop_refresh_immediately() end/' "$f"
+grep -qE '^\s*hl\.exec_scheduled_prop_refresh_immediately\(\)' "$f" && fail "qconsole.lua: exec_scheduled_prop_refresh_immediately still unguarded"
+f=$O/default/hypr/monitor-workspaces.lua
+grep -q 'if hl.dsp.workspace.change_id then' "$f" ||
+    sed -i 's/^\(\s*\)hl\.dispatch(hl\.dsp\.workspace\.change_id(\(.*\)))$/\1if hl.dsp.workspace.change_id then hl.dispatch(hl.dsp.workspace.change_id(\2)) end/' "$f"
+grep -qE '^\s*hl\.dispatch\(hl\.dsp\.workspace\.change_id' "$f" && fail "monitor-workspaces.lua: workspace.change_id still unguarded"
+ok "qconsole.lua, monitor-workspaces.lua (Hyprland 0.57-only calls guarded)"
+
+echo "kaizian patches: all applied to $O"

@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# kaizian-art-sync — draws Kaizian's boot artwork for this machine's display, at its own
+# resolution: the Limine background, the Plymouth unlock screen and shutdown card, and the
+# card the desktop's shutdown cover fades into. kaizian-art draws them from code.
+#
+#   kaizian-art-sync                 render for the main display (the installer runs this)
+#   kaizian-art-sync --size WxH      render for a given size
+#   kaizian-art-sync --if-changed    at boot (kaizian-art.service): only when the display or
+#                                    the artwork changed, then refresh the ESP and initramfs
+set -euo pipefail
+ART=/usr/lib/kaizian/kaizian-art
+STAMP=/var/lib/kaizian/art-size
+PLY=/usr/share/plymouth/themes/kaizian
+size="" if_changed=no
+while (($#)); do
+    case $1 in
+        --size) size=${2:?}; shift 2 ;;
+        --if-changed) if_changed=yes; shift ;;
+        *) echo "usage: kaizian-art-sync [--size WxH] [--if-changed]" >&2; exit 2 ;;
+    esac
+done
+[[ -n $size ]] || size=$("$ART" native-size | tr ' ' x)
+[[ $size =~ ^([0-9]+)x([0-9]+)$ ]] || { echo "kaizian-art-sync: not a size: $size" >&2; exit 1; }
+w=${BASH_REMATCH[1]} h=${BASH_REMATCH[2]}
+want="$size $(sha256sum "$ART" "$PLY/kaizian.script" | sha256sum | cut -c1-16)"
+if [[ $if_changed == yes && -f $STAMP && $(<"$STAMP") == "$want" ]]; then
+    exit 0
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+"$ART" plymouth "$tmp" "$w" "$h"
+install -m 0644 "$tmp"/{logo,entry,lock,bullet,progress_box,progress_bar,shutdown}.png "$PLY/"
+install -D -m 0644 "$tmp/shutdown.png" /usr/share/kaizian/limine/wallpaper.png
+# The desktop's shutdown cover shows this file and fades straight into Plymouth's.
+install -D -m 0644 "$tmp/shutdown.png" /var/lib/omarchy/login/shutdown.png
+[[ -d /usr/share/omarchy/default/plymouth ]] && install -m 0644 "$tmp/shutdown.png" /usr/share/omarchy/default/plymouth/shutdown.png
+mkdir -p "${STAMP%/*}"
+echo "$want" > "$STAMP"
+echo "kaizian-art-sync: artwork drawn for ${w}x${h}"
+
+if [[ $if_changed == yes ]]; then
+    # The ESP copy of the Limine background, then the initramfs that carries the splash.
+    [[ -x /usr/local/sbin/limine-snapper-sync ]] && /usr/local/sbin/limine-snapper-sync || true
+    update-initramfs -u -k all >/dev/null
+fi

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Installed as /etc/kernel/postinst.d, /etc/kernel/postrm.d and /etc/initramfs/post-update.d zz-kaizian-limine
+[ -x /usr/local/sbin/limine-snapper-sync ] && /usr/local/sbin/limine-snapper-sync >&2 || true
+exit 0

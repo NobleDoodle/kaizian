@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# shellcheck shell=bash
+# Kaizian's defaults: its themes (Kaizian, the default, plus joyful, verdant, scotch), its
+# plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, kaizian-chroma, LocalSend), its
+# window spacing, font sizes and keybindings. Everything comes from this repository:
+# themes/, plugins/, files/defaults/. Sourced by chroot/image.sh after desktop_system,
+# and by tests/live-target.sh.
+# Needs: HERE (the repo), OMARCHY, SUITE.
+#   defaults_system     the themes, the plugins' system parts, /etc/skel
+
+DEFAULT_BAR=io.github.nobledoodle.buoybar
+# kaizian-chroma's GTK 3 theme and its default icon set, from upstream (not in Debian).
+ADW_GTK3_VER=v6.5
+ADW_GTK3_SHA=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
+# Yaru with every accent color kaizian-chroma maps to (Debian's 24.04 lacks wartybrown and
+# yellow): Ubuntu's architecture-independent icon package.
+YARU_DEB=https://mirrors.kernel.org/ubuntu/pool/main/y/yaru-theme/yaru-theme-icon_26.10.3ubuntu_all.deb
+YARU_SHA=e6dc3e6336870cd32635e42283bdb3e7c92716f0ee3f4d7a973fb625cf820336
+REVERSAL_URL=https://github.com/yeyushengfan258/Reversal-icon-theme.git
+REVERSAL_COMMIT=2c8122287e3bad5a6bf860ddd8c7e3b78cf4d451
+# Dictation (Omarchy's dictation commands drive it): Voxtype, MIT, its release .deb.
+VOXTYPE_VER=1.3.2
+VOXTYPE_SHA=84b7256f9399d68ed51608b241cc5f632725cfcc8049206046f2baa31a7c0b0f
+
+defaults_themes() {
+    log "Themes: Kaizian (the default), joyful, verdant, scotch..."
+    local t r
+    for t in "$HERE"/themes/*/; do
+        t=$(basename "$t")
+        rm -rf "${OMARCHY:?}/themes/$t"
+        cp -R "$HERE/themes/$t" "$OMARCHY/themes/$t"
+    done
+    chmod -R a+rX "$OMARCHY/themes"
+    # A new install starts on Kaizian, whatever the region (Omarchy picks one per region).
+    for r in "$OMARCHY"/default/regions/*/theme; do echo kaizian > "$r"; done
+}
+
+# What kaizian-chroma's engine uses: Debian's packages, adw-gtk3 and Reversal from upstream.
+defaults_chroma_deps() {
+    log "kaizian-chroma: its engine and what it uses..."
+    install_available jq python3 python3-pil python3-numpy python3-plyvel \
+        adwaita-icon-theme gnome-themes-extra git >/dev/null || warn "some of kaizian-chroma's packages failed"
+    local tmp; tmp=$(mktemp -d)
+    if fetch_pinned "$YARU_DEB" "$YARU_SHA" "$tmp/yaru.deb"; then
+        apt-get install -y --no-install-recommends --allow-downgrades "$tmp/yaru.deb" >/dev/null || die "Yaru icons did not install"
+    else
+        die "Yaru icons: download failed or checksum mismatch"
+    fi
+    if fetch_pinned "https://github.com/lassekongo83/adw-gtk3/releases/download/$ADW_GTK3_VER/adw-gtk3$ADW_GTK3_VER.tar.xz" \
+        "$ADW_GTK3_SHA" "$tmp/adw.tar.xz"; then
+        tar -xJf "$tmp/adw.tar.xz" -C /usr/share/themes
+    else
+        die "adw-gtk3 $ADW_GTK3_VER: download failed or checksum mismatch"
+    fi
+    git clone --quiet "$REVERSAL_URL" "$tmp/reversal" &&
+        git -C "$tmp/reversal" -c advice.detachedHead=false checkout --quiet "$REVERSAL_COMMIT" &&
+        [[ $(git -C "$tmp/reversal" rev-parse HEAD) == "$REVERSAL_COMMIT" ]] ||
+        die "Reversal icons: could not fetch commit $REVERSAL_COMMIT"
+    # Every color with its dark twin: kaizian-chroma picks the variant nearest each theme's
+    # accent (Reversal-blue-dark, Reversal-grey...) and builds its sage from Reversal-green.
+    (cd "$tmp/reversal" && bash ./install.sh -d /usr/share/icons -t all >/dev/null) || die "Reversal icons did not install"
+    rm -rf "$tmp"
+    local d missing=()
+    for d in /usr/share/icons/Reversal*/; do gtk-update-icon-cache -q -f "$d" 2>/dev/null || true; done
+    [[ -d /usr/share/themes/adw-gtk3-dark ]] || missing+=(adw-gtk3-dark)
+    for d in Reversal Reversal-dark Adwaita Yaru Yaru-dark; do
+        [[ -f /usr/share/icons/$d/index.theme ]] || missing+=("$d")
+    done
+    for d in black blue brown cyan green grey lightblue orange pink purple red; do
+        [[ -f /usr/share/icons/Reversal-$d/index.theme && -f /usr/share/icons/Reversal-$d-dark/index.theme ]] ||
+            missing+=("Reversal-$d")
+    done
+    for d in blue magenta olive prussiangreen purple red sage wartybrown yellow; do
+        [[ -f /usr/share/icons/Yaru-$d/index.theme ]] || missing+=("Yaru-$d")
+    done
+    ((${#missing[@]} == 0)) || die "kaizian-chroma's icon sets are incomplete: ${missing[*]}"
+    # The engine itself, as its Makefile installs it, on for every user.
+    make -s -C "$HERE/plugins/org.kaizian.chroma" install PREFIX=/usr >/dev/null
+    systemctl --global enable hyprchromad.service >/dev/null 2>&1 || warn "hyprchromad.service not enabled"
+    command -v hyprchroma >/dev/null || die "hyprchroma did not install"
+}
+
+defaults_dictation() {
+    log "Dictation: Voxtype $VOXTYPE_VER..."
+    local tmp; tmp=$(mktemp -d)
+    if fetch_pinned "https://github.com/peteonrails/voxtype/releases/download/v$VOXTYPE_VER/voxtype_$VOXTYPE_VER-1_amd64.deb" \
+        "$VOXTYPE_SHA" "$tmp/voxtype.deb"; then
+        apt-get install -y --no-install-recommends "$tmp/voxtype.deb" >/dev/null || die "Voxtype did not install"
+    else
+        die "Voxtype $VOXTYPE_VER: download failed or checksum mismatch"
+    fi
+    rm -rf "$tmp"
+}
+
+defaults_system() {
+    defaults_themes
+    defaults_chroma_deps
+    defaults_dictation
+
+    # kaizian-runner, from wherever the user's copy of the plugin is.
+    cat > /usr/local/bin/kaizian-runner <<'SH'
+#!/bin/sh
+# kaizian-runner: Kaizian's launcher.
+exec "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/org.kaizian.runner/bin/noblerunner" "$@"
+SH
+    chmod 0755 /usr/local/bin/kaizian-runner
+
+    # umask 022 for everyone, as on Arch: Debian's usergroups rule gives people 002, and
+    # kaizian-chroma (rightly) refuses state folders others can write. Accounts still get
+    # their own group (the installer passes useradd -U).
+    sed -i -E 's/^USERGROUPS_ENAB[[:space:]]+yes/USERGROUPS_ENAB no/; s/^UMASK[[:space:]]+[0-9]+/UMASK\t\t022/' /etc/login.defs
+    grep -qE '^USERGROUPS_ENAB[[:space:]]+no' /etc/login.defs || die "login.defs: USERGROUPS_ENAB not turned off"
+
+    # GTK apps: Adwaita Sans 12 (Debian's default family, a size up) at 108% text scale.
+    printf '# Kaizian defaults\n[org.gnome.desktop.interface]\nfont-name=%s\ntext-scaling-factor=1.0833\n' \
+        "'Adwaita Sans 12'" > /usr/share/glib-2.0/schemas/90_kaizian.gschema.override
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+
+    log "New accounts: plugins, Buoybar, bar layout, spacing, font sizes, keybindings..."
+    defaults_home /etc/skel
+}
+
+# defaults_home <home>: Kaizian's plugins and settings into a home (/etc/skel, or an
+# existing account's in live tests). Run by root; the caller fixes ownership.
+defaults_home() {
+    local h=$1 p
+    install -d "$h/.config/omarchy/plugins" "$h/.config/hypr"
+    for p in "$HERE"/plugins/*/; do
+        rm -rf "${h:?}/.config/omarchy/plugins/$(basename "$p")"
+        cp -R "$p" "$h/.config/omarchy/plugins/"
+    done
+    defaults_shell_json "$h/.config/omarchy/shell.json"
+    install -m 0644 "$HERE/files/defaults/hypr/bindings.lua" "$h/.config/hypr/bindings.lua"
+    install -m 0644 "$HERE/files/defaults/hypr/kaizian-runner.lua" "$h/.config/hypr/kaizian-runner.lua"
+    install -m 0644 "$HERE/files/defaults/hypr/kaizian-look.lua" "$h/.config/hypr/kaizian-look.lua"
+    local hl=$h/.config/hypr/hyprland.lua
+    grep -q 'require("hypr.kaizian-look")' "$hl" ||
+        printf '\n-- Kaizian: window spacing and corners.\nrequire("hypr.kaizian-look")\n' >> "$hl"
+    grep -q 'require("hypr.kaizian-runner")' "$hl" ||
+        printf '\n-- Kaizian: a tap of Super opens kaizian-runner.\nrequire("hypr.kaizian-runner")\n' >> "$hl"
+    # Terminals at size 10 (Omarchy's default is 9).
+    [[ -f $h/.config/ghostty/config ]] && sed -i -E 's/^font-size = .*/font-size = 10/' "$h/.config/ghostty/config"
+    [[ -f $h/.config/alacritty/alacritty.toml ]] && sed -i -E 's/^size = .*/size = 10/' "$h/.config/alacritty/alacritty.toml"
+    if [[ -f $h/.config/kitty/kitty.conf ]] && ! grep -q '^font_size 10' "$h/.config/kitty/kitty.conf"; then
+        printf '\n# Kaizian default\nfont_size 10.0\n' >> "$h/.config/kitty/kitty.conf"
+    fi
+    return 0
+}
+
+# defaults_shell_json <shell.json>: Buoybar as the bar with Kaizian's layout, kaizian-runner
+# enabled; everything else in the file is kept.
+defaults_shell_json() {
+    python3 - "$1" "$DEFAULT_BAR" <<'PY'
+import json, os, sys
+path, bar_id = sys.argv[1], sys.argv[2]
+d = json.load(open(path)) if os.path.exists(path) else {"version": 1}
+bar = d.setdefault("bar", {})
+bar.update({"id": bar_id, "position": "top", "transparent": False, "centerAnchor": "omarchy.clock"})
+bar["layout"] = {
+    "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
+    "centerBegin": [],
+    "center": [{"id": "omarchy.indicators"},
+               {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy",
+                "verticalFormat": "h\n—\nmm AP"},
+               {"id": "omarchy.elsewhen"}, {"id": "omarchy.weather"}, {"id": "omarchy.system-update"}],
+    "centerEnd": [],
+    "right": [{"id": "omarchy.keyboard-layout"}, {"id": "omarchy.tray"}, {"id": "org.kaizian.chroma"},
+              {"id": "io.github.nobledoodle.localsend"}, {"id": "omarchy.agents"}, {"id": "omarchy.bluetooth"},
+              {"id": "omarchy.network"}, {"id": "omarchy.mv7plus"}, {"id": "omarchy.audio"}, {"id": "omarchy.power"}],
+}
+plugins = d.setdefault("plugins", [])
+if not any(p.get("id") == "org.kaizian.runner" for p in plugins):
+    plugins.append({"id": "org.kaizian.runner"})
+json.dump(d, open(path, "w"), indent=2, ensure_ascii=False)
+open(path, "a").write("\n")
+PY
+}

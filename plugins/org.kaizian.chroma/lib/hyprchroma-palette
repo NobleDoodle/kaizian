@@ -1,0 +1,300 @@
+#!/usr/bin/python3 -I
+"""Resolve the active palette, whatever is providing it.
+
+Kaizian is one source among others now, rather than the only one. A palette
+file takes precedence when it exists, so a plain Hyprland or Quickshell system
+drives this without Kaizian installed at all. With no such file, Kaizian's own
+resolver answers -- which keeps its alias cascade, derived shades and mode
+detection exactly as Kaizian computes them, instead of approximating them
+here and drifting.
+"""
+import hashlib
+import os
+import re
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+PATH_CANDIDATES = ("/usr/bin", "/usr/share/omarchy/bin")
+
+
+def pathlib_read(name: str) -> str:
+    with open(name, "r", encoding="ascii") as handle:
+        return handle.read().strip()
+
+
+def _overflow_uid() -> int:
+    """The uid the kernel shows for an owner not mapped into this namespace, or
+    -1 where that uid belongs to a real account.
+
+    Under systemd's sandboxing -- anything needing a mount namespace, in a
+    user's service manager -- only this account is mapped, and every read-only
+    bind mount (/, /usr, /home) reports this uid instead of root. Such a
+    directory cannot be written by anyone here at all, so it is trusted like
+    root's; the mode check below still applies to it either way. The service's
+    own unit no longer sandboxes that way, and outside such a namespace the
+    same number is the nobody account."""
+    try:
+        overflow = int(pathlib_read("/proc/sys/kernel/overflowuid"))
+    except (OSError, ValueError):
+        overflow = 65534
+    # Only an owner outside every range this namespace maps is the "unmapped"
+    # stand-in. Where the uid is mapped -- the host namespace, where it is the
+    # nobody account -- it is a real account and is trusted with nothing.
+    try:
+        mapping = pathlib_read("/proc/self/uid_map")
+    except OSError:
+        return -1
+    for line in mapping.splitlines():
+        try:
+            inside, _, count = (int(field) for field in line.split())
+        except ValueError:
+            return -1
+        if inside <= overflow < inside + count:
+            return -1
+    return overflow
+
+
+_OVERFLOW_UID = _overflow_uid()
+
+
+def trusted_path() -> str:
+    keep = []
+    for directory in PATH_CANDIDATES:
+        try:
+            info = os.stat(directory)
+        except OSError:
+            continue
+        if not stat.S_ISDIR(info.st_mode):
+            continue
+        if info.st_uid not in (0, _OVERFLOW_UID):
+            continue
+        if info.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+            continue
+        keep.append(directory)
+    return ":".join(keep) if keep else ":".join(PATH_CANDIDATES)
+
+
+os.environ["PATH"] = trusted_path()
+
+# What the generators actually read. A palette file must define every one of
+# them: there is no cascade here, because a half-filled file that silently
+# resolves to something plausible is worse than one that says which key is
+# missing.
+REQUIRED = (
+    "background", "dark_background", "darker_background", "lighter_background",
+    "foreground", "dark_foreground", "light_foreground", "bright_foreground",
+    "selection", "selection_foreground", "accent", "muted",
+    "red", "bright_red", "green", "bright_green",
+    "yellow", "bright_yellow", "blue", "magenta",
+)
+HEX = re.compile(r"\A#[0-9A-Fa-f]{6}\Z")
+MAX_PALETTE = 256 * 1024
+
+
+def palette_file() -> Path:
+    base = os.environ.get("XDG_CONFIG_HOME") or (str(Path.home()) + "/.config")
+    return Path(base) / "hyprchroma" / "palette.toml"
+
+
+def have_omarchy() -> bool:
+    from shutil import which
+    return which("omarchy") is not None
+
+
+def read_palette(path: Path) -> dict:
+    """Parse key = "value" lines. The colors.toml shape, deliberately: it is
+    what Kaizian themes already use, so one can be copied here unchanged."""
+    try:
+        opened = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+    except OSError as error:
+        raise SystemExit(f"hyprchroma-palette: cannot read {path}: {error}")
+    try:
+        if not stat.S_ISREG(os.fstat(opened).st_mode):
+            raise SystemExit(f"hyprchroma-palette: cannot read {path}: not a regular file")
+        chunks, size = [], 0
+        while size <= MAX_PALETTE:
+            chunk = os.read(opened, min(1 << 20, MAX_PALETTE + 1 - size))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            size += len(chunk)
+    except OSError as error:
+        raise SystemExit(f"hyprchroma-palette: cannot read {path}: {error}")
+    finally:
+        os.close(opened)
+    raw = b"".join(chunks)
+    if len(raw) > MAX_PALETTE:
+        raise SystemExit(f"hyprchroma-palette: {path} is implausibly large")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise SystemExit(f"hyprchroma-palette: cannot read {path}: {error}")
+    values = {}
+    for line in text.splitlines():
+        raw = line.strip()
+        if not raw or raw.startswith("#") or "=" not in raw:
+            continue
+        key, _, value = raw.partition("=")
+        value = value.strip()
+        # A quoted value is taken whole: every color here starts with "#", so
+        # stripping a trailing comment first would eat the value itself.
+        if value[:1] in ("\"", "'"):
+            quote = value[0]
+            end = value.find(quote, 1)
+            value = value[1:end] if end > 0 else value[1:]
+        else:
+            value = value.split("#", 1)[0].strip()
+        values[key.strip().strip("\"'")] = value
+    return values
+
+
+def derive_mode(values: dict) -> str:
+    """Kaizian infers mode from background luminance when unset; the same rule
+    is applied here so a hand-written file need not state the obvious."""
+    background = values.get("background", "")
+    if not HEX.match(background):
+        return "dark"
+    red, green, blue = (int(background[i:i + 2], 16) for i in (1, 3, 5))
+    return "light" if red + green + blue > 382 else "dark"
+
+
+def from_file(path: Path) -> dict:
+    values = read_palette(path)
+    missing = [key for key in REQUIRED if key not in values]
+    if missing:
+        raise SystemExit(
+            f"hyprchroma-palette: {path} is missing: {', '.join(missing)}\n"
+            f"hyprchroma-palette: run 'hyprchroma palette --template' for a complete one")
+    bad = [k for k in REQUIRED if not HEX.match(values[k])]
+    if bad:
+        raise SystemExit(
+            f"hyprchroma-palette: {path} has values that are not #rrggbb: {', '.join(bad)}")
+    resolved = {key: values[key] for key in REQUIRED}
+    mode = values.get("mode") or values.get("theme_type") or derive_mode(values)
+    resolved["mode"] = "light" if str(mode).lower() == "light" else "dark"
+    if values.get("font"):
+        resolved["font"] = values["font"]
+    return resolved
+
+
+def from_omarchy() -> dict:
+    """One invocation, not one per key.
+
+    omarchy theme color --all resolves the whole palette in a single pass. Asking
+    key by key ran its parser, its alias cascade and its awk-based color mixing
+    once per key, which made a full sync about nine times slower."""
+    result = subprocess.run(["omarchy", "theme", "color", "--all"],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit("hyprchroma-palette: omarchy could not resolve a palette")
+    values = {}
+    for line in result.stdout.splitlines():
+        key, _, value = line.partition("\t")
+        if key:
+            values[key.strip()] = value.strip()
+    missing = [key for key in REQUIRED if not HEX.match(values.get(key, ""))]
+    if missing:
+        raise SystemExit(
+            f"hyprchroma-palette: omarchy has no usable {', '.join(missing)}")
+    resolved = {key: values[key] for key in REQUIRED}
+    resolved["mode"] = "light" if values.get("mode", "").lower() == "light" else "dark"
+    return resolved
+
+
+def source() -> tuple:
+    path = palette_file()
+    if path.is_file():
+        return ("file", path)
+    if have_omarchy():
+        return ("omarchy", None)
+    raise SystemExit(
+        "hyprchroma-palette: no palette. Either install Kaizian, or create\n"
+        f"  {path}\n"
+        "hyprchroma-palette: 'hyprchroma palette --template' prints a complete one.")
+
+
+def source_id(kind, path) -> str:
+    """Identifies the palette for change detection: the theme name on Kaizian,
+    the file's own content everywhere else."""
+    if kind == "omarchy":
+        result = subprocess.run(["omarchy", "theme", "current"],
+                                capture_output=True, text=True)
+        return result.stdout.strip() or "omarchy"
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
+
+def resolve() -> dict:
+    kind, path = source()
+    return from_file(path) if kind == "file" else from_omarchy()
+
+
+def template() -> str:
+    lines = ["# hyprchroma palette. Every key below is required; each is #rrggbb.",
+             "# The shape is an Kaizian colors.toml, but not a substitute for one:",
+             "# Kaizian derives several of these rather than storing them, so a theme",
+             "# file copied here will be missing keys. On an Kaizian system,",
+             "# 'hyprchroma palette --capture' writes the fully resolved palette here.",
+             "# 'mode' is optional and inferred from the background's luminance.",
+             "",
+             '# mode = "dark"',
+             '# font = "CaskaydiaMono Nerd Font"',
+             ""]
+    for key in REQUIRED:
+        lines.append(f'{key} = "#000000"')
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    argument = sys.argv[1] if len(sys.argv) > 1 else ""
+    if argument == "--template":
+        sys.stdout.write(template())
+        return 0
+    if argument == "--capture":
+        # The resolved palette, written out as a file this can read back. On
+        # Kaizian that means Kaizian's own cascade did the resolving, so the
+        # result is what Kaizian would have produced rather than an
+        # approximation of it made here.
+        resolved = from_omarchy() if have_omarchy() else resolve()
+        out = ["# Captured by 'hyprchroma palette --capture'.",
+               f"# Source: {'omarchy' if have_omarchy() else source()[1]}", ""]
+        mode = resolved.pop("mode", "dark")
+        out.append(f'mode = "{mode}"')
+        out += [f'{key} = "{resolved[key]}"' for key in REQUIRED]
+        sys.stdout.write("\n".join(out) + "\n")
+        return 0
+    if argument == "--source":
+        kind, path = source()
+        print("omarchy" if kind == "omarchy" else str(path))
+        return 0
+    if argument == "--source-id":
+        print(source_id(*source()))
+        return 0
+    if argument == "--all":
+        for key, value in sorted(resolve().items()):
+            print(f"{key}\t{value}")
+        return 0
+    if argument == "--for-sync":
+        # --all and --source-id together, for the sync: it asked for them in
+        # separate runs, and checked a palette existed in a third, each paying
+        # for a start of this and of Kaizian's resolver.
+        kind, path = source()
+        for key, value in sorted((from_file(path) if kind == "file" else from_omarchy()).items()):
+            print(f"{key}\t{value}")
+        print(f"source_id\t{source_id(kind, path)}")
+        return 0
+    if not argument or argument.startswith("-"):
+        print("Usage: hyprchroma-palette (--all | --for-sync | --source | --source-id | --template | <key>)",
+              file=sys.stderr)
+        return 2
+    value = resolve().get(argument)
+    if value is None:
+        print(f"hyprchroma-palette: no such key: {argument}", file=sys.stderr)
+        return 1
+    print(value)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

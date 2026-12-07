@@ -1,0 +1,608 @@
+#!/usr/bin/env bash
+# kaizian-chroma's setup, run in Kaizian's presented terminal so its questions have
+# somewhere to be asked. hyprchroma and everything it uses ship with Kaizian: this
+# only records the choices and starts the service.
+set -uo pipefail
+
+# Commands resolve from a fixed, verified set rather than the inherited PATH.
+# /usr/local/{bin,sbin} are excluded -- nothing here lives there and they are
+# the entries most often left group-writable -- and what remains is checked to
+# be root-owned and unwritable by others. /usr/bin/stat is named absolutely
+# because it is the trust root the check is anchored to.
+omarchroma_trusted_path() {
+  local directory owner mode trusted="" unmapped="" overflow inside count
+  # The overflow uid stands in for an owner this namespace does not map --
+  # root's /usr, under systemd's sandboxing. Where it is mapped, as in the host
+  # namespace, it is the nobody account, and trusted with nothing.
+  if [[ -r /proc/self/uid_map ]] && overflow=$(</proc/sys/kernel/overflowuid); then
+    unmapped=$overflow
+    while read -r inside _ count; do
+      (( overflow >= inside && overflow < inside + count )) && unmapped=""
+    done < /proc/self/uid_map
+  fi
+  for directory in /usr/bin /usr/share/omarchy/bin; do
+    [[ -d $directory ]] || continue
+    read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
+    [[ $owner == 0 || ( -n $unmapped && $owner == "$unmapped" ) ]] || continue
+    (( (8#$mode & 8#022) == 0 )) || continue
+    trusted="${trusted:+$trusted:}$directory"
+  done
+  printf '%s' "${trusted:-/usr/bin:/usr/share/omarchy/bin}"
+}
+PATH=$(omarchroma_trusted_path)
+export PATH
+
+# The plugin's own folder: hyprchroma-dark-reader, used by the Dark Reader
+# question below, is a plain script in it.
+here=$(cd -- "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/.." && pwd)
+
+bold=$'\033[1m'; dim=$'\033[2m'; reset=$'\033[0m'; warn=$'\033[1;33m'
+
+say()  { printf '%s\n' "$*"; }
+head2() { printf '\n%s%s%s\n' "$bold" "$*" "$reset"; }
+note() { printf '%s%s%s\n' "$dim" "$*" "$reset"; }
+
+# Default no. Someone holding return through this should end up with less
+# installed, not more. A second argument of "yes" makes return mean yes, for a
+# question about something already on: keeping it must not take a keypress.
+ask() {
+  local prompt=$1 default=${2:-no} answer
+  if [[ $default == yes ]]; then
+    read -r -p "$prompt [Y/n]: " answer
+    [[ ${answer,,} != n && ${answer,,} != no ]]
+  else
+    read -r -p "$prompt [y/N]: " answer
+    [[ ${answer,,} == y || ${answer,,} == yes ]]
+  fi
+}
+
+# Setup asks questions and calls hyprchroma; on Kaizian it never builds, installs or
+# uses sudo. Closing the window or Ctrl+C ends it cleanly.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+
+# Kaizian themes Qt itself (qtengine), so Qt/KDE is locked off and not offered. The same check as omarchy_themes_qt in bin/hyprchroma.
+omarchy_themes_qt() {
+  [[ -e /usr/share/omarchy/bin/omarchy-theme-set-qt ]] ||
+    [[ ${OMARCHY_PATH:-} == /* && -e $OMARCHY_PATH/bin/omarchy-theme-set-qt ]]
+}
+yaru_installed() {
+  [[ -f ${XDG_DATA_HOME:-$HOME/.local/share}/icons/Yaru/index.theme ||
+     -f /usr/share/icons/Yaru/index.theme ]]
+}
+# Without Reversal, Icons uses Yaru (Kaizian ships both), else Adwaita.
+fallback_set() { if yaru_installed; then echo yaru; else echo adwaita; fi; }
+set_label() { case $1 in yaru) echo Yaru ;; adwaita) echo Adwaita ;; *) echo Reversal ;; esac; }
+
+
+reversal_installed() {
+  [[ -f ${XDG_DATA_HOME:-$HOME/.local/share}/icons/Reversal/index.theme ||
+     -f /usr/share/icons/Reversal/index.theme ]]
+}
+
+# From the panel's Icons view: Reversal and Yaru are part of Kaizian, so choosing one
+# only switches to it.
+if [[ ${1:-} == --reversal || ${1:-} == --yaru ]]; then
+  want=${1#--}
+  if hyprchroma icons set "$want" >/dev/null 2>&1; then
+    note "Icons uses $(set_label "$want") now."
+  else
+    note "$(set_label "$want") is part of Kaizian but was not found; reinstalling Kaizian's icon sets puts it back."
+  fi
+  say ""
+  read -r -p "Press return to close this window. "
+  exit 0
+fi
+
+# --- the file manager ---------------------------------------------------------
+# Folio or Nautilus, chosen here at install or later in the panel's Settings
+# (f); lib/hyprchroma-filemanager points everything that opens a file manager
+# at it. Which of them answers is decided by kaizian-chroma's override in
+# ~/.local/share/dbus-1/services.
+FILEMANAGER_SERVICE=/usr/share/dbus-1/services/org.freedesktop.FileManager1.service
+fm_label() { case $1 in nautilus) echo Nautilus ;; *) echo Folio ;; esac; }
+
+# True when Folio or Nautilus is installed (Kaizian ships Nautilus).
+offer_file_manager() {
+  # Kaizian installs its file manager with the system; setup never installs one.
+  local fm=$1
+  command -v "$fm" >/dev/null 2>&1 && return 0
+  note "$(fm_label "$fm") is not part of Kaizian yet; the file manager stays as it is."
+  return 1
+}
+
+# From the panel's Settings: make one the file manager.
+if [[ ${1:-} == --file-manager ]]; then
+  case ${2:-} in
+    folio|nautilus) fm=$2 ;;
+    *) say "Usage: hyprchroma-setup --file-manager folio|nautilus"; exit 2 ;;
+  esac
+  if [[ $fm == folio ]] && ! omarchy_themes_qt && [[ ! -x /usr/bin/folio ]]; then
+    note "Folio is not available in Kaizian 4.5 and below."
+    say ""
+    if [[ -t 0 ]]; then
+      read -r -p "Press return to close this window. " || true
+    fi
+    exit 1
+  fi
+  if offer_file_manager "$fm"; then
+    note "$(fm_label "$fm") is installed."
+    hyprchroma file-manager use "$fm" ||
+      note "Choose it in kaizian-chroma's Settings (f)."
+  fi
+  say ""
+  read -r -p "Press return to close this window. "
+  exit 0
+fi
+
+# Checked before a single question is asked, not alongside the optional
+# frameworks' dependencies below: jq is what the Dark Reader check right
+# after that question reads its answer with, and python is what every helper
+# this project ships is written in. Missing either does not just leave
+# something optional inactive -- jq missing makes that very check silently
+# wrong, reading "not installed" no matter what is actually true, the same
+# failure mode this project already fixed once for the wrong reason. So this
+# is not offered like the others: declining leaves nothing safe to continue
+# into, and the script stops rather than run partly broken.
+base_missing=()
+for cmd in jq python3; do
+  command -v "$cmd" >/dev/null 2>&1 || base_missing+=("$cmd")
+done
+if (( ${#base_missing[@]} )); then
+  head2 "Before anything else"
+  say "hyprchroma needs ${base_missing[*]}, which Kaizian ships; they are missing here, so setup stops."
+  exit 1
+fi
+
+# The first screen: what this is, what is new, and one question. It has to
+# fit Kaizian's floating terminal (875x600) below the logo the presentation
+# wrapper prints -- about 31 rows, 13 of them the logo -- with no scrolling,
+# so the intro is kept to five lines and WHATSNEW.md to one line per item.
+# tests/test-setup.sh measures it.
+printf '%skaizian-chroma setup%s\n' "$bold" "$reset"
+cat <<'INTRO'
+kaizian-chroma runs a user service called Hyprchroma that carries your Kaizian
+theme into apps that do not follow it on their own. GTK is always on; you
+choose the rest next. Everything it needs is already part of Kaizian: setup
+only asks, and installs nothing.
+INTRO
+
+# What changed in this version, read from the checkout's own WHATSNEW.md -- the
+# same file the repository shows -- so it is written once per release and
+# cannot drift from what is being installed. Its "# " title becomes a heading;
+# a checkout without it just skips this.
+if [[ -f $here/WHATSNEW.md ]]; then
+  head2 "$(sed -n 's/^# //p' "$here/WHATSNEW.md" | head -1)"
+  sed '/^# /d; /^$/d' "$here/WHATSNEW.md"
+fi
+say ""
+if ! ask "Would you like to proceed with the install/update?" yes; then
+  say "Nothing was changed."
+  exit 0
+fi
+# Each block after this starts at the top of the window, not below the last.
+printf '\033[H\033[2J'
+
+# --- the optional frameworks ----------------------------------------------
+# One question first: every framework at once, or one at a time. Either way,
+# what they need is checked and offered afterwards, the same way. What is
+# here to theme is looked up first, so the overview can say so.
+has_flatpak=no
+command -v flatpak >/dev/null && has_flatpak=yes
+# The same helper the service uses decides what is installed, so this asks
+# about exactly the browsers it would theme -- and not at all if there are none.
+found_browsers=$("$here/lib/hyprchroma-state" detect-browsers 2>/dev/null | paste -sd, - | sed 's/,/, /g')
+
+# One line per framework, 80 columns at most: a 20-column name, then a
+# description of 57 or less. A long browser list wraps under its own.
+head2 "Frameworks"
+say "Each one carries your theme into one kind of application:"
+say ""
+framework_line() {
+  local name=$1 line first=yes
+  while IFS= read -r line; do
+    if [[ $first == yes ]]; then
+      printf '  %s%-20s%s %s\n' "$bold" "$name" "$reset" "$line"; first=no
+    else
+      printf '  %-20s %s\n' "" "$line"
+    fi
+  done < <(fold -s -w 57 <<<"$2" | sed 's/ *$//')
+}
+framework_line "GTK and GNOME" "Always on: GTK 3/4 and GNOME apps (needs adw-gtk-theme)"
+omarchy_themes_qt ||
+  framework_line "Qt and KDE" "Always on: Qt and KDE apps, their colors and icons"
+framework_line "Thunderbird" "Its own window; writes a stylesheet into mail profiles"
+framework_line "Pear Desktop" "YouTube Music app, themed once you install it"
+framework_line "Vesktop" "Discord, through its QuickCSS; changes as you switch themes"
+framework_line "Dark Reader" "Tints web pages via the extension (needs python-plyvel)"
+if [[ $has_flatpak == yes ]]; then
+  framework_line "Flatpak apps" "Flatpak apps read your colors: four read-only permissions"
+else
+  framework_line "Flatpak apps" "Flatpak is not installed here, so it stays off"
+fi
+if [[ -n $found_browsers ]]; then
+  framework_line "Additional browsers" "Tabs, toolbar and menus of: $found_browsers"
+else
+  framework_line "Additional browsers" "No Firefox-family browser or Vivaldi here; stays off"
+fi
+framework_line "Icons" "Theme-colored icons and folders (needs python-pillow)"
+cat <<'ALL'
+
+Yes switches on every one with something to theme here; no asks one by one.
+Nothing is downloaded or installed yet: each download or install asks first.
+ALL
+all_frameworks=no
+if ask "Enable every framework"; then all_frameworks=yes; fi
+# One at a time, each section explains itself; all at once, a summary follows.
+explain() { if [[ $all_frameworks == yes ]]; then cat >/dev/null; else cat; fi; }
+section() { [[ $all_frameworks == yes ]] || head2 "$@"; }
+
+section "Additional Apps"
+explain <<'TB'
+Thunderbird does not pick up the GTK theme in its own window. Hyprchroma
+colors it the same way it colors Firefox, which Thunderbird reads the next
+time it starts. This writes into your mail profiles, so it is off unless
+you say so.
+TB
+want_thunderbird=no
+if [[ $all_frameworks == yes ]] || ask "Include Thunderbird"; then want_thunderbird=yes; fi
+explain <<'PEAR'
+Pear Desktop is a desktop app for YouTube Music. Hyprchroma can generate a
+stylesheet for it so its window matches your theme instead of staying black
+regardless of what the rest of the desktop looks like.
+PEAR
+want_pear=no
+if [[ $all_frameworks == yes ]] || ask "Include Pear Desktop (YouTube Music)"; then want_pear=yes; fi
+explain <<'VESKTOP'
+Vesktop is a Discord app. Hyprchroma can color it from your theme by writing
+a block at the top of its QuickCSS, which Vesktop applies at once, so it
+changes as you switch themes without a restart. Your own QuickCSS rules stay
+as they are and still win. It writes into a file of yours, so it is off
+unless you say so.
+VESKTOP
+want_vesktop=no
+if [[ $all_frameworks == yes ]] || ask "Include Vesktop (Discord)"; then want_vesktop=yes; fi
+
+section "Dark Reader"
+explain <<'DR'
+Dark Reader is a browser extension that darkens web pages. Hyprchroma can push
+your theme's colors into it, so pages are tinted to match the rest of the
+desktop rather than the extension's own grey.
+
+Hyprchroma does not install the extension -- that is yours to add from your
+browser's store. This only decides whether it syncs to it, in every browser
+and profile it is installed in, not only your default browser.
+DR
+want_dark=no
+if [[ $all_frameworks == yes ]] || ask "Include Dark Reader"; then
+  want_dark=yes
+  # Right where the question was answered, not after the build finishes
+  # minutes from now: the point is to hand over the store link while it is
+  # still on screen, not to have it scroll past at the very end. By its own
+  # path, not a bare command -- hyprchroma-dark-reader is installed to
+  # /usr/lib/hyprchroma, deliberately off this script's own trusted PATH
+  # above since it is a private helper, and a bare call here always failed
+  # silently and read as "not installed" no matter what was actually true.
+  found_in=$("$here/lib/hyprchroma-dark-reader" --info 2>/dev/null | jq -r '(.browsers // []) | join(", ")' 2>/dev/null || true)
+  if [[ -z $found_in ]]; then
+    say ""
+    note "Dark Reader is not installed in any supported browser yet."
+    note "Add it from a browser's store and Hyprchroma will theme it from the next sync:"
+    note "  Chrome Web Store  https://chromewebstore.google.com/detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh"
+    note "  Firefox Add-ons   https://addons.mozilla.org/firefox/addon/darkreader/"
+  else
+    note "Found in $found_in; each is themed, and any browser you add it to later."
+  fi
+fi
+
+# Only asked where there is something to theme. A machine without Flatpak
+# answers no without being asked, which also keeps the row out of the panel.
+want_flatpak=no
+if [[ $has_flatpak == yes ]]; then
+  section "Flatpak apps"
+  explain <<'FLATPAK'
+Flatpak apps read their settings from a folder of their own, so they miss the
+GTK and Qt/KDE colors above. Hyprchroma can let every Flatpak app read them:
+four read-only permissions -- your two GTK folders, kdeglobals, and your KDE
+color schemes -- and nothing else. Each app picks it up on its next launch.
+
+This changes a permission for every Flatpak app you have, which is why it is
+off unless you say so. Switching it off later removes exactly those four.
+FLATPAK
+  if [[ $all_frameworks == yes ]] || ask "Include Flatpak apps"; then want_flatpak=yes; fi
+fi
+
+want_browsers=no
+if [[ -n $found_browsers ]]; then
+  section "Additional browsers"
+  explain <<BROWSERS
+Kaizian colors Chromium, Chrome, Brave and Helium itself, but not these,
+which Hyprchroma found here: $found_browsers.
+
+Hyprchroma can color their tabs, toolbar and menus too. It adds a stylesheet
+to each Firefox-family profile, and a custom theme to Vivaldi, which it writes
+once Vivaldi is closed. Each browser picks it up on its next start.
+
+It changes files inside your browser profiles, which is why it is off unless
+you say so. Switching it off removes exactly what it added.
+BROWSERS
+  if [[ $all_frameworks == yes ]] || ask "Include additional browsers"; then want_browsers=yes; fi
+fi
+
+# --- icons ------------------------------------------------------------------
+section "Icons"
+explain <<'ICONS'
+Hyprchroma can give every Kaizian theme a matching icon set, Reversal, Yaru or
+Adwaita, in the color nearest the theme's accent. Folders take their color from the
+theme -- its sidebar highlight, its accent or its window border, your choice
+in the panel -- and change with it. App icons Reversal does not have can be
+put on its rounded plate, so the app menu matches.
+
+It points each theme at an icon theme of its own, and Qt apps too where
+Kaizian themes them (qtengine), so it is off unless you say so. Switching it
+off puts every theme's own icon setting back, and Qt's.
+ICONS
+settings_dir="${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma"
+if [[ $all_frameworks == no && $(jq -r '.frameworks.icons // false' "$settings_dir/settings.json" 2>/dev/null) == true ]]; then
+  note "It is on now; answer yes to keep it."
+fi
+want_icons=no
+icon_set=$(jq -r '.icon_set // "reversal"' "$settings_dir/icons/settings.json" 2>/dev/null || echo reversal)
+[[ $icon_set == yaru || $icon_set == adwaita ]] || icon_set=reversal
+if [[ $all_frameworks == yes ]] || ask "Include icons"; then
+  want_icons=yes
+  # All at once keeps the recorded set (Reversal the first time); the panel
+  # switches it with r / y.
+  if [[ $all_frameworks == no ]]; then
+    say ""
+    say "  1) Reversal  colorful rounded icons, with covers for apps it lacks"
+    if yaru_installed; then
+      say "  2) Yaru      Ubuntu's icons; every app keeps its own"
+    else
+      say "  2) Yaru      Ubuntu's icons, from the official repositories; every app keeps its own"
+    fi
+    say "  3) Adwaita   GNOME's icons, already here with GTK; every app keeps its own"
+    default_choice=1; [[ $icon_set == yaru ]] && default_choice=2; [[ $icon_set == adwaita ]] && default_choice=3
+    read -r -p "Icon set [$default_choice]: " set_choice
+    case ${set_choice:-$default_choice} in
+      2) icon_set=yaru ;;
+      3) icon_set=adwaita ;;
+      *) icon_set=reversal ;;
+    esac
+  fi
+fi
+
+if [[ $all_frameworks == yes ]]; then
+  say ""
+  say "Switching on:"
+  say "  Thunderbird, Pear Desktop (YouTube Music), Vesktop (Discord), Dark Reader"
+  [[ $want_flatpak == yes ]] && say "  Flatpak apps"
+  [[ $want_browsers == yes ]] && say "  Additional browsers: $found_browsers"
+  if [[ $icon_set == yaru || $icon_set == adwaita ]]; then
+    say "  Icons, with $(set_label "$icon_set") (the panel switches sets: r / y / d)"
+  else
+    say "  Icons, with Reversal if you install it below, otherwise $(set_label "$(fallback_set)")"
+  fi
+  [[ $has_flatpak == yes ]] || note "No Flatpak here, so Flatpak apps stays off."
+  [[ -n $found_browsers ]] || note "No additional browser found, so Additional browsers stays off."
+fi
+
+# --- restarting apps after a theme change ---------------------------------
+# Yes always means on. It used to ask "Turn it off" when it was already on,
+# and a yes typed out of habit switched it off. Instead the default follows
+# what is recorded, so holding return keeps the current choice either way.
+head2 "Restart apps at theme change"
+cat <<'RESTART'
+Yes: after each theme change, the panel opens with the apps still on the old
+theme, ready to restart. Nothing closes until you press Ctrl+Enter.
+No: restart them yourself when you want, from the panel (/ then Ctrl+Enter).
+
+Restarting closes apps, so save your work first. An app may not offer to
+save, and an app with several windows closes without asking.
+RESTART
+current_restart=$(jq -r '.restartMode // "off"' "${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma/settings.json" 2>/dev/null || echo off)
+restart_default=no
+if [[ $current_restart == confirm || $current_restart == force ]]; then
+  restart_default=yes
+  note "It is on now."
+fi
+want_restart=off
+if ask "Show the restart list after each theme change" "$restart_default"; then
+  want_restart=confirm
+fi
+
+# --- the file manager ---------------------------------------------------------
+# Only where there is a choice: Folio is Kaizian's from 4.6, and before it
+# Nautilus simply is the file manager. Asked whichever way the frameworks were
+# answered: it is a choice of app, not something to theme. Return keeps what
+# is in use now; nothing changes until after the build, and only if the answer
+# differs from what everything already points at.
+want_fm=""
+if [[ -x /usr/bin/folio ]]; then
+  fm_status=$("$here/lib/hyprchroma-filemanager" status --json 2>/dev/null || echo '{}')
+  fm_now=$(jq -r '.choice // "folio"' <<<"$fm_status" 2>/dev/null || echo folio)
+  [[ $fm_now == nautilus ]] || fm_now=folio
+  head2 "File manager"
+  cat <<'FM'
+Folio is Kaizian's new file manager. You can keep Nautilus if you prefer it:
+kaizian-chroma keeps it in your theme's colors, as it does every GTK app. Or
+change to Folio, here or any time later in the kaizian-chroma panel (Settings,
+then f).
+
+The one you choose opens your folders, answers "Show in folder" in other
+apps, draws open and save dialogs, and opens on Super+Shift+F.
+FM
+  say ""
+  if command -v folio >/dev/null 2>&1; then
+    say "  1) Folio     quiet, keyboard-first, follows the theme"
+  else
+    say "  1) Folio     not part of Kaizian yet"
+  fi
+  say "  2) Nautilus  GNOME Files, Kaizian's file manager; kaizian-chroma themes it"
+  note "In use now: $(fm_label "$fm_now")"
+  fm_default=1; [[ $fm_now == nautilus ]] && fm_default=2
+  read -r -p "File manager [$fm_default]: " fm_choice
+  case ${fm_choice:-$fm_default} in
+    2) want_fm=nautilus ;;
+    *) want_fm=folio ;;
+  esac
+fi
+
+# --- Reversal ---------------------------------------------------------------
+# Part of Kaizian; should it be missing, Icons falls back to Yaru or Adwaita.
+if [[ $want_icons == yes && $icon_set == reversal ]] && ! reversal_installed; then
+  icon_set=$(fallback_set)
+fi
+
+# --- what those choices need ----------------------------------------------
+# All of it ships with Kaizian (the Debian packages named here); this only reports a gap.
+missing=()
+[[ -d /usr/share/themes/adw-gtk3-dark || -d $HOME/.local/share/themes/adw-gtk3-dark ]] || missing+=("adw-gtk3 (GTK 3 apps follow the theme)")
+if [[ $want_icons == yes ]]; then
+  python3 -c 'import PIL' 2>/dev/null || missing+=("python3-pil (Icons draws app covers)")
+  if [[ $icon_set == yaru ]]; then
+    python3 -c 'import numpy' 2>/dev/null || missing+=("python3-numpy (Yaru's folders take the theme's color)")
+    yaru_installed || missing+=("yaru-theme-icon (the Yaru icon set)")
+  fi
+fi
+if [[ $want_dark == yes ]]; then
+  python3 -c 'import plyvel' 2>/dev/null || missing+=("python3-plyvel (Dark Reader's settings)")
+fi
+if (( ${#missing[@]} )); then
+  head2 "Dependencies"
+  say "Kaizian ships these, but they are missing here; those parts stay inactive:"
+  printf '  %s\n' "${missing[@]}"
+fi
+
+# The file manager chosen above, if it is not installed yet. Declined, the
+# file manager stays as it is.
+if [[ -n $want_fm ]] && ! offer_file_manager "$want_fm"; then
+  note "The file manager stays $(fm_label "$fm_now"); Settings (f) can change it later."
+  want_fm=$fm_now
+fi
+
+# Pear Desktop is themed once it is installed; setup does not install it. Several
+# YouTube Music desktop apps exist, so the note names the one Hyprchroma themes --
+# as text only: nothing is fetched, and no command is run for it.
+if [[ $want_pear == yes ]] && ! command -v pear-desktop >/dev/null &&
+   [[ ! -d "$HOME/.config/YouTube Music" ]]; then
+  note "Pear Desktop is not installed here. The panel themes it once you install it."
+  note "  App:      Pear Desktop, https://github.com/pear-devs/pear-desktop"
+  note "            (its releases include a .deb)"
+  note "Setup does not install it; this is for reference only."
+fi
+
+# --- the engine -------------------------------------------------------------
+# hyprchroma ships with Kaizian (installed with the system), so nothing is built here.
+if ! command -v hyprchroma >/dev/null 2>&1; then
+  say "hyprchroma, kaizian-chroma's engine, is part of Kaizian but is missing here; nothing was changed."
+  exit 1
+fi
+
+# --- apply the choices, now that the tool exists --------------------------
+head2 "Applying your choices"
+# Thunderbird and Vesktop are opt-in, so a yes has to switch each on. Pear
+# stays on unless it was declined. Declining all three hides the Additional
+# Apps row; saying yes to any leaves the row up and sets each switch on its own.
+if [[ $want_thunderbird == yes ]]; then
+  hyprchroma --target=thunderbird --set-enabled=true --quiet ||
+    note "Could not switch Thunderbird on; the panel can do it: open Additional Apps."
+else
+  hyprchroma --target=thunderbird --set-enabled=false --quiet || true
+fi
+if [[ $want_pear == no ]]; then
+  hyprchroma --target=pear --set-enabled=false --quiet || true
+fi
+if [[ $want_vesktop == yes ]]; then
+  hyprchroma --target=vesktop --set-enabled=true --quiet ||
+    note "Could not switch Vesktop on; the panel can do it: open Additional Apps."
+else
+  hyprchroma --target=vesktop --set-enabled=false --quiet || true
+fi
+if [[ $want_thunderbird == no && $want_pear == no && $want_vesktop == no ]]; then
+  hyprchroma framework remove apps ||
+    note "Could not hide Additional Apps; Settings can do it."
+fi
+[[ $want_dark == yes ]] || hyprchroma framework remove dark-reader
+# Locked off where Kaizian themes Qt itself, and recorded so: an install from
+# before 4.6 that had it on gets KDE's files put back here.
+if omarchy_themes_qt; then
+  hyprchroma --target=qt-kde --set-enabled=false --quiet ||
+    note "Could not switch Qt and KDE off; the service does it at its next sync."
+fi
+# Opt-in, so a yes has to switch it on rather than just leave it listed --
+# which "framework restore" does.
+if [[ $want_flatpak == yes ]]; then
+  hyprchroma framework restore flatpak
+else
+  hyprchroma framework remove flatpak
+fi
+if [[ $want_browsers == yes ]]; then
+  hyprchroma framework restore browsers
+else
+  hyprchroma framework remove browsers
+fi
+# Opt-in like Flatpak: the set first, so switching it on applies that one.
+if [[ $want_icons == yes ]]; then
+  hyprchroma icons set "$icon_set" >/dev/null 2>&1 ||
+    note "Could not choose $icon_set yet (is it installed?); the panel can: open Icons."
+  hyprchroma framework restore icons ||
+    note "Could not switch Icons on; the panel can do it: open Icons, then press i."
+else
+  hyprchroma framework remove icons
+fi
+# Pointed at only when that is not already so: folders, Show in folder, the
+# dialogs and the keys. A choice already in step is left as it is.
+if [[ -n $want_fm ]] &&
+   ! jq -e --arg fm "$want_fm" '.choice == $fm and .inStep == true' <<<"$fm_status" >/dev/null 2>&1; then
+  hyprchroma file-manager use "$want_fm" >/dev/null ||
+    note "Could not make $(fm_label "$want_fm") the file manager; Settings (f) can."
+fi
+hyprchroma --restart-mode="$want_restart" >/dev/null ||
+  note "Could not save the restart setting; it can be set in the panel: press s."
+
+# Then one full, forced sync of everything switched on -- what r in the panel
+# runs. Each choice above synchronizes only its own framework, yet records the
+# whole palette as synchronized; the service's own sync on the way up then
+# found nothing to do, and on a fresh install GTK and Qt/KDE stayed unwritten
+# until r was pressed by hand.
+say "Synchronizing every framework you switched on..."
+if hyprchroma --target=all --force --quiet; then
+  note "Done: your apps follow the current theme."
+else
+  note "The first sync did not finish; press r in the panel to run it again."
+fi
+
+# Restarted, not only started. "enable --now" starts the service only when it
+# is not already running -- on an update it was, so it went on executing the
+# version it had loaded: every fix on the service's side looked as if it had not happened at all,
+# until the next login. Restarting it is safe: the service is ours, it re-runs
+# one quiet sync on the way up, and nothing waits on it staying up meanwhile.
+# Reloaded first, so a changed unit -- its sandboxing, say -- is the one the
+# restart starts.
+systemctl --user daemon-reload ||
+  note "Could not reload the user service manager; the service may start with its previous settings."
+systemctl --user enable hyprchromad.service ||
+  note "Could not enable hyprchromad.service; 'systemctl --user status hyprchromad' will say why."
+systemctl --user restart hyprchromad.service ||
+  note "Could not start hyprchromad.service; 'systemctl --user status hyprchromad' will say why."
+
+# The shell is another matter: it does not notice a changed plugin file, and
+# is not restarted here. omarchy restart shell was tried here and pulled back:
+# live on this project's own test machine, its relaunch step failed silently
+# once, leaving no shell running at all until it was retried by hand -- worse
+# than the stale-code problem it exists to fix. Printing the commands and
+# leaving them to be run and watched is the safer default until that is
+# understood.
+head2 "Restart to finish"
+cat <<'RESTARTINFO'
+Restart your Kaizian shell after closing this window. You can do so from
+your terminal: omarchy restart shell
+RESTARTINFO
+
+head2 "Done"
+say "Anything you left out can be put back from the panel: press s for Settings, then its number."
+say ""
+read -r -p "Press return to close this window. "

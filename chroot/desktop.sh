@@ -1,0 +1,318 @@
+#!/usr/bin/env bash
+# Sourced by chroot/image.sh (desktop_system, at ISO build) and chroot/machine.sh (desktop_user).
+#   desktop_system   in the system image: packages, tree, /etc/skel (the desktop_* steps below,
+#                    which tests/live-target.sh also runs one by one on an installed machine)
+#   desktop_user     at install, after the owner's account exists (Omarchy's per-user steps)
+# What maps to what: packages/omarchy-4.6.map. What had to change: patches/apply.sh.
+# Needs: HERE, UPSTREAM_SRC, UPSTREAM_REF, SUITE (image); USERNAME, FULL_NAME, EMAIL, LOCALE (machine).
+
+OMARCHY=/usr/share/omarchy
+NF_VER=v3.5.1
+NF_SHA=04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf
+BG_VER=2026.12.01
+BG_SHA=b2b779c26ccc2049a93540afd27fee88899ac1d2163e304a812fadb695f15ca4
+# mise (not in Debian): jdx's apt repository. The key expires 2028-01-02.
+MISE_REPO=https://mise.jdx.dev/deb
+MISE_KEY_URL=https://mise.jdx.dev/gpg-key.pub
+MISE_KEY_FPR=24853EC9F655CE80B48E6C3A8B81C9D17413A06D
+# Firefox: Debian ships only the ESR (firefox-esr); Mozilla's own repository has "firefox".
+MOZ_REPO=https://packages.mozilla.org/apt
+MOZ_KEY_URL=https://packages.mozilla.org/apt/repo-signing-key.gpg
+MOZ_KEY_FPR=35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
+# LocalSend: not in Debian; upstream's release .deb (Omarchy preinstalls it).
+LOCALSEND_VER=1.19.0
+LOCALSEND_SHA=f2cc2d1f8a2542799576e4c1cc61ed1f35c6a7dba2f375870e8500eab6fbfe66
+
+# map_pkgs <apt|bp> -> the Debian package names of that kind in the map
+map_pkgs() {
+    awk -v k="$1" '!/^#/ && $2 == k { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' \
+        "$HERE/packages/omarchy-4.6.map" | sort -u
+}
+
+# fetch_pinned <url> <sha256> <file>
+fetch_pinned() {
+    curl -fsSL --retry 3 -o "$3" "$1" && echo "$2  $3" | sha256sum -c --quiet -
+}
+
+desktop_packages() {
+    log "Installing the desktop's Debian packages (packages/omarchy-4.6.map)..."
+    local -a bp apt
+    mapfile -t bp < <(map_pkgs bp)
+    mapfile -t apt < <(map_pkgs apt)
+    # Backports first, in one transaction (Hyprland, Quickshell, uwsm, greetd... share libraries).
+    APT_TARGET="${SUITE}-backports" install_available "${bp[@]}" || warn "some backports packages failed"
+    install_available "${apt[@]}" || {
+        warn "the package set failed as a whole; installing one by one"
+        local p; for p in "${apt[@]}"; do install_available "$p" >/dev/null 2>&1 || warn "could not install $p"; done
+    }
+    # Omarchy's scripts use gawk features (RT); Debian's default awk is mawk.
+    update-alternatives --set awk /usr/bin/gawk >/dev/null
+    # Debian renames two commands Omarchy calls by their usual names.
+    ln -sf /usr/bin/fdfind /usr/local/bin/fd
+    ln -sf /usr/bin/batcat /usr/local/bin/bat
+
+}
+
+# The Omarchy tree from the upstream source, adapted (apply.sh) and renamed (rebrand.sh).
+desktop_tree() {
+    log "Installing Omarchy $UPSTREAM_REF into $OMARCHY..."
+    rm -rf "$OMARCHY"; mkdir -p "$OMARCHY"
+    tar -C "$UPSTREAM_SRC" --exclude=.git -cf - . | tar -C "$OMARCHY" -xf -
+    # "." carries the mktemp dir's 0700 over: the tree must be readable by everyone.
+    chmod 0755 "$OMARCHY"
+    chmod -R a+rX "$OMARCHY"
+    bash "$HERE/patches/apply.sh" "$OMARCHY"
+    # Everything a user sees says Kaizian (names, logos, the mark in the icon font).
+    install_core python3-fonttools
+    bash "$HERE/patches/rebrand.sh" "$OMARCHY"
+
+}
+
+# What the tree puts into the system: commands, kaizian-* names, fonts, units, sudo rules.
+# Idempotent: live tests run it again after changing the tree in place.
+desktop_wire() {
+    local D=$OMARCHY/default
+    # Omarchy's package commands on Debian (pkg/): its menus, agent installers and
+    # migrations ask for Arch names; the maps turn them into apt, mise or "not yet".
+    install -D -m 0644 "$HERE/pkg/lib.sh" /usr/share/kaizian/pkg/lib.sh
+    install -m 0644 "$HERE"/packages/omarchy-4.6*.map /usr/share/kaizian/pkg/
+    install -m 0755 "$HERE"/pkg/bin/omarchy-pkg-* "$OMARCHY/bin/"
+    install -D -m 0644 -t /usr/share/polkit-1/actions "$OMARCHY"/default/polkit/*.policy
+
+    # Commands in /usr/bin, as on Omarchy (its units call /usr/bin/omarchy-*). Never over a Debian file.
+    local f t n=0
+    for f in "$OMARCHY"/bin/*; do
+        [[ -f $f && -x $f ]] || continue
+        t=/usr/bin/${f##*/}
+        if [[ ! -e $t || -L $t ]]; then ln -sf "$f" "$t"; n=$((n + 1)); else warn "kept Debian's $t"; fi
+    done
+    info "$n omarchy commands linked into /usr/bin"
+    # Kaizian's names for the same commands (kaizian, kaizian-*): the ones the manual, the
+    # menus and the commands' help show. The omarchy-* names stay for plugins and units.
+    n=0
+    for t in /usr/bin/omarchy /usr/bin/omarchy-*; do
+        [[ -e $t ]] || continue
+        f=/usr/bin/kaizian${t#/usr/bin/omarchy}
+        if [[ ! -e $f || -L $f ]]; then ln -sfn "${t##*/}" "$f"; n=$((n + 1)); fi
+    done
+    [[ -x /usr/bin/kaizian ]] || die "no kaizian command"
+    info "$n kaizian commands"
+    # pkexec matches the polkit policy against this path: a real file, not a link.
+    rm -f /usr/bin/omarchy-pkg-add-curated
+    install -m 0755 "$OMARCHY/bin/omarchy-pkg-add-curated" /usr/bin/omarchy-pkg-add-curated
+    install -D -m 0644 "$OMARCHY/etc/profile.d/omarchy.sh" /etc/profile.d/omarchy.sh
+    mkdir -p /etc/environment.d
+    printf 'OMARCHY_PATH=%s\n' "$OMARCHY" > /etc/environment.d/90-omarchy.conf
+    printf 'case ":$PATH:" in *:/usr/sbin:*) ;; *) PATH=$PATH:/usr/local/sbin:/usr/sbin:/sbin ;; esac\n' > /etc/profile.d/kaizian-sbin.sh
+
+    # default/ -> system paths, as Omarchy's docs/file-layout.md maps them.
+    install -D -m 0644 "$D/fonts/omarchy/omarchy.ttf" /usr/share/fonts/omarchy/omarchy.ttf
+    install -D -m 0644 "$D/fontconfig/conf.avail/50-omarchy.conf" /usr/share/fontconfig/conf.avail/50-omarchy.conf
+    ln -sf /usr/share/fontconfig/conf.avail/50-omarchy.conf /etc/fonts/conf.d/50-omarchy.conf
+    install -D -m 0644 "$D/uwsm/env.d/10-omarchy" /usr/share/uwsm/env.d/10-omarchy
+    install -D -m 0644 -t /usr/share/xdg-terminal-exec "$D"/xdg-terminal-exec/*.list
+    # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which
+    # Omarchy 4.6 uses: given --print-id it opened a terminal at every sign-in. Upstream's
+    # script at a pinned release replaces it (diverted, so Debian updates cannot undo it).
+    local xte_tag=v0.14.4 xte_sha=80d6ea72054089b59356919e0391a1395460788d xte
+    xte=$(mktemp -d)
+    git clone --quiet --depth 1 --branch "$xte_tag" https://github.com/Vladimir-csp/xdg-terminal-exec "$xte/src"
+    [[ $(git -C "$xte/src" rev-parse HEAD) == "$xte_sha" ]] || die "xdg-terminal-exec $xte_tag is not $xte_sha"
+    dpkg-divert --quiet --local --rename --add /usr/bin/xdg-terminal-exec
+    install -m 0755 "$xte/src/xdg-terminal-exec" /usr/bin/xdg-terminal-exec
+    rm -rf "$xte"
+    local xte_help; xte_help=$(/usr/bin/xdg-terminal-exec --help 2>&1 || true)
+    [[ $xte_help == *--print-id* ]] || die "xdg-terminal-exec lacks --print-id"
+    # Debian starts foot's server in every graphical session; Omarchy never uses it.
+    systemctl --global disable foot-server.service foot-server.socket 2>/dev/null || true
+    install -D -m 0644 -t /usr/lib/environment.d "$D"/environment.d/*.conf
+    cp -R "$D"/systemd/user/. /usr/lib/systemd/user/
+    mkdir -p /etc/xkb && cp -R "$OMARCHY/etc/xkb/." /etc/xkb/
+    # Omarchy's sudo rules: menu actions with no terminal to ask in (DNS, timezone, language,
+    # theme colors for the browser) run without a password, for the wheel group, as on Arch.
+    # Debian has no wheel group: it is created here and the owner joins it (machine.sh).
+    getent group wheel >/dev/null || groupadd --system wheel
+    local sf
+    for sf in "$OMARCHY"/etc/sudoers.d/*; do
+        [[ -f $sf ]] || continue
+        visudo -cqf "$sf" || die "sudoers rule ${sf##*/} does not parse"
+        install -m 0440 "$sf" "/etc/sudoers.d/${sf##*/}"
+    done
+    visudo -cq || die "sudoers no longer parses"
+    # About (Super + Alt + Space > About) reads its layout from here.
+    install -D -m 0644 "$OMARCHY/etc/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
+    # Omarchy 4.6 idles and draws the wallpaper from its shell: Debian's units would fight it.
+    systemctl --global mask hypridle.service hyprpaper.service
+    # Omarchy 4 retired mako, swayosd and hyprpolkitagent: its shell draws notifications,
+    # OSDs and password prompts in the theme. Not installed; masked in case one is added
+    # later, since they would claim those D-Bus names before the shell.
+    systemctl --global mask mako.service hyprpolkitagent.service swayosd-server.service
+
+}
+
+desktop_fetched() {
+    log "Fonts and wallpapers Debian does not package (pinned releases)..."
+    local tmp; tmp=$(mktemp -d)
+    if fetch_pinned "https://github.com/ryanoasis/nerd-fonts/releases/download/$NF_VER/JetBrainsMono.tar.xz" "$NF_SHA" "$tmp/nf.tar.xz"; then
+        mkdir -p /usr/share/fonts/truetype/jetbrains-mono-nerd
+        tar -xJf "$tmp/nf.tar.xz" -C /usr/share/fonts/truetype/jetbrains-mono-nerd --wildcards 'JetBrainsMonoNerdFont-*.ttf'
+    else
+        warn "JetBrainsMono Nerd Font download failed: bar icons will be missing"
+    fi
+    if fetch_pinned "https://github.com/omacom/omarchy-themes-backgrounds/archive/refs/tags/v$BG_VER.tar.gz" "$BG_SHA" "$tmp/bg.tar.gz"; then
+        mkdir "$tmp/bg" && tar -xzf "$tmp/bg.tar.gz" -C "$tmp/bg" --strip-components=1
+        local still
+        for still in "$tmp"/bg/*/*; do
+            [[ -f $still ]] || continue
+            still=${still#"$tmp"/bg/}
+            install -D -m 0644 "$tmp/bg/$still" "$OMARCHY/themes/${still%%/*}/backgrounds/${still#*/}"
+        done
+        install -D -m 0644 "$tmp/bg/LICENSE" /usr/share/doc/omarchy-themes-backgrounds/LICENSE
+    else
+        warn "theme wallpapers download failed"
+    fi
+    rm -rf "$tmp"
+    fc-cache -f >/dev/null 2>&1 || true
+
+}
+
+desktop_extras() {
+    local n
+    # Pieces Debian lacks, built for Debian 13 by extras/build.sh and carried on the ISO:
+    # each brings a staged root/, its Debian runtime packages (DEPENDS) and file capabilities.
+    local d deps=()
+    for d in "$HERE"/extras-bin/*/; do
+        [[ -d $d/root ]] || continue
+        n=$(basename "$d")
+        [[ -s $d/DEPENDS ]] && mapfile -t -O "${#deps[@]}" deps < "$d/DEPENDS"
+        cp -a "$d/root/." /
+        if [[ -s $d/SETCAP ]]; then
+            local file caps
+            while read -r file caps; do
+                setcap "$caps" "/$file" || warn "$n: could not set $caps on /$file"
+            done < "$d/SETCAP"
+        fi
+        info "$n $(cat "$d/VERSION" 2>/dev/null)"
+    done
+    ((${#deps[@]})) && { install_available "${deps[@]}" || warn "some runtime packages of the extras failed"; }
+    [[ -d $HERE/extras-bin ]] || warn "no extras-bin on this installer: screensaver, recorder and Omarchy apps are missing"
+
+}
+
+# Vendors' own repositories and releases: mise, Mozilla (firefox), LocalSend.
+desktop_vendor() {
+    local tmp
+    # mise, as on Omarchy: from its vendor's apt repository, with Omarchy's global settings.
+    log "mise from $MISE_REPO..."
+    tmp=$(mktemp -d)
+    if curl -fsSL --retry 3 -o "$tmp/mise.pub" "$MISE_KEY_URL" &&
+        gpg --batch --quiet --homedir "$tmp" --show-keys --with-colons "$tmp/mise.pub" |
+            awk -F: '$1 == "fpr" { print $10; exit }' | grep -qx "$MISE_KEY_FPR"; then
+        mkdir -p /etc/apt/keyrings
+        gpg --batch --quiet --homedir "$tmp" --dearmor < "$tmp/mise.pub" > /etc/apt/keyrings/mise.gpg
+        printf 'Types: deb\nURIs: %s\nSuites: stable\nComponents: main\nArchitectures: amd64\nSigned-By: /etc/apt/keyrings/mise.gpg\n' \
+            "$MISE_REPO" > /etc/apt/sources.list.d/mise.sources
+        apt-get update -qq && install_core mise || warn "mise did not install"
+    else
+        warn "mise's signing key did not match $MISE_KEY_FPR: mise left out"
+    fi
+    rm -rf "$tmp"
+    mkdir -p /etc/mise/conf.d && cp -R "$OMARCHY/etc/mise/conf.d/." /etc/mise/conf.d/
+
+    # Mozilla's repository, so "apt install firefox" (and Omarchy's browser installer) works.
+    # Nothing from it is installed now; its packages win over Debian's of the same name.
+    log "Adding Mozilla's apt repository (firefox)..."
+    tmp=$(mktemp -d)
+    if curl -fsSL --retry 3 -o "$tmp/moz.gpg" "$MOZ_KEY_URL" &&
+        gpg --batch --quiet --homedir "$tmp" --show-keys --with-colons "$tmp/moz.gpg" |
+            awk -F: '$1 == "fpr" { print $10; exit }' | grep -qx "$MOZ_KEY_FPR"; then
+        mkdir -p /etc/apt/keyrings
+        gpg --batch --quiet --homedir "$tmp" --dearmor < "$tmp/moz.gpg" > /etc/apt/keyrings/mozilla.gpg
+        printf 'Types: deb\nURIs: %s\nSuites: mozilla\nComponents: main\nArchitectures: amd64\nSigned-By: /etc/apt/keyrings/mozilla.gpg\n' \
+            "$MOZ_REPO" > /etc/apt/sources.list.d/mozilla.sources
+        printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla
+        apt-get update -qq || warn "apt update failed after adding Mozilla's repository"
+        local ff_policy; ff_policy=$(apt-cache policy firefox 2>&1 || true)   # no grep -q pipe: pipefail + SIGPIPE
+        [[ $ff_policy == *packages.mozilla.org* ]] || die "firefox has no candidate from Mozilla's repository"
+    else
+        warn "Mozilla's signing key did not match $MOZ_KEY_FPR: firefox stays unavailable"
+    fi
+    rm -rf "$tmp"
+
+    # Flatpak with Flathub for apps Debian lacks (GNOME Software shows them when installed);
+    # no Snap: snapd is pinned away so no Recommends or app store brings it in.
+    log "Flatpak with Flathub; no Snap..."
+    printf '# Kaizian: Flatpak (Flathub) instead of Snap.\nPackage: snapd\nPin: release *\nPin-Priority: -10\n' \
+        > /etc/apt/preferences.d/no-snap
+    install_core flatpak >/dev/null
+    flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo ||
+        warn "could not add Flathub (offline?): flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
+    # GNOME Software, when present, gets its Flatpak plugin instead of Snap's.
+    local gs; gs=$(dpkg-query -W -f '${db:Status-Abbrev}' gnome-software 2>/dev/null || true)
+    if [[ $gs == ii* ]]; then
+        install_core gnome-software-plugin-flatpak >/dev/null || warn "gnome-software-plugin-flatpak did not install"
+    fi
+
+    log "Installing LocalSend $LOCALSEND_VER..."
+    tmp=$(mktemp -d)
+    if fetch_pinned "https://github.com/localsend/localsend/releases/download/v$LOCALSEND_VER/LocalSend-$LOCALSEND_VER-linux-x86-64.deb" \
+        "$LOCALSEND_SHA" "$tmp/localsend.deb"; then
+        apt-get install -y --no-install-recommends "$tmp/localsend.deb" >/dev/null || die "LocalSend did not install"
+        # Upstream's package names its command localsend_app; Omarchy (Share, Nautilus) runs "localsend".
+        ln -sfn /opt/localsend_app/localsend_app /usr/local/bin/localsend
+    else
+        die "LocalSend $LOCALSEND_VER: download failed or checksum mismatch"
+    fi
+    rm -rf "$tmp"
+
+}
+
+desktop_skel() {
+    local D=$OMARCHY/default
+    # New-user skeleton (config/ -> /etc/skel/.config, bashrc, Hyprland toggles).
+    mkdir -p /etc/skel/.config /etc/skel/.local/state/omarchy/toggles/hypr
+    cp -R "$OMARCHY/config/." /etc/skel/.config/
+    # ~/.config/kaizian is the name the manual uses; the files stay where plugins look.
+    ln -sfn omarchy /etc/skel/.config/kaizian
+    # The Kaizian mark in About and the wordmark in the screensaver.
+    install -D -m 0644 "$OMARCHY/icon.txt" /etc/skel/.config/omarchy/branding/about.txt
+    install -D -m 0644 "$OMARCHY/logo.txt" /etc/skel/.config/omarchy/branding/screensaver.txt
+    [[ -f $D/bashrc ]] && install -m 0644 "$D/bashrc" /etc/skel/.bashrc
+    local tg
+    for tg in flags; do   # as upstream: layout toggles stay off until the user turns them on
+        [[ -f $D/hypr/toggles/$tg.lua ]] && install -m 0644 "$D/hypr/toggles/$tg.lua" /etc/skel/.local/state/omarchy/toggles/hypr/
+    done
+}
+
+desktop_system() {
+    desktop_packages
+    desktop_tree
+    desktop_wire
+    desktop_fetched
+    desktop_extras
+    desktop_vendor
+    desktop_skel
+}
+
+desktop_user() {
+    log "Running Omarchy's per-user setup as $USERNAME..."
+    local u_home step
+    u_home=$(getent passwd "$USERNAME" | cut -d: -f6)
+    # A fresh install has no pending migrations: one marker per migration, as omarchy-migrate reads them.
+    install -d -o "$USERNAME" -g "$USERNAME" "$u_home/.local/state/omarchy/migrations"
+    for step in "$OMARCHY"/migrations/*.sh; do
+        [[ -f $step ]] && touch "$u_home/.local/state/omarchy/migrations/${step##*/}"
+    done
+    chown -R "$USERNAME:$USERNAME" "$u_home/.local"
+    for step in theme.sh xcompose.sh region.sh input-method.sh default-keyring.sh hardware/vm-no-animations.sh; do
+        [[ -f $OMARCHY/install/user/$step ]] || { warn "Omarchy has no install/user/$step any more"; continue; }
+        runuser -u "$USERNAME" -- env -i HOME="$u_home" USER="$USERNAME" LOGNAME="$USERNAME" \
+            PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin LANG="${LOCALE:-C.UTF-8}" \
+            OMARCHY_PATH="$OMARCHY" OMARCHY_INSTALL="$OMARCHY/install" OMARCHY_SETUP_CONTEXT=install \
+            OMARCHY_USER_NAME="$FULL_NAME" OMARCHY_USER_EMAIL="$EMAIL" \
+            bash "$OMARCHY/install/user/$step" </dev/null >>/var/log/kaizian-desktop-user.log 2>&1 ||
+            warn "Omarchy's user step $step failed (see /var/log/kaizian-desktop-user.log)"
+    done
+    [[ -s $u_home/.local/state/omarchy/current/theme.name ]] && info "theme: $(cat "$u_home/.local/state/omarchy/current/theme.name")" ||
+        warn "no theme was set for $USERNAME"
+}

@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# Builds the pieces of Omarchy's package set that Debian does not carry, each in a fresh
+# Debian 13 container with Debian's own toolchain (trixie, plus trixie-backports where
+# a newer one is needed). Every source is pinned: a release tarball checked by sha256
+# (the same sum omacom/omarchy-pkgs or Arch uses) or a git tag checked against its commit.
+#
+# Output, per piece, in out/extras/<name>/:
+#   root/      the files, laid out from / (the installer copies this tree into place)
+#   DEPENDS    Debian runtime packages, found from what the binaries link against
+#   VERSION    the pinned version
+#
+#   extras/build.sh [name...]     (podman + sudo; memory-capped; default: all pieces)
+set -Eeuo pipefail
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+OUT=$REPO/out/extras
+mkdir -p "$OUT"
+
+# name | version | source (url, or git+url#tag) | sha256 (tarball) or commit (git)
+PIECES=(
+  "omarchy-screensaver|1.3.1|https://github.com/omacom/omarchy-screensaver/archive/refs/tags/v1.3.1.tar.gz|7bd9b75abc4fea072f63dec3a8fc339eee282bd1aca148a27a979766b657ff61"
+  "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
+  "omacalc|0.4.2|https://github.com/omacom-io/omacalc/archive/refs/tags/v0.4.2.tar.gz|0d95efcefd22b44c74f502587dc81f21f6dc0e9f46d84117ca8a060f828eb380"
+  "omawrite|0.7.9|https://github.com/omacom/omawrite/archive/refs/tags/v0.7.9.tar.gz|8982f6dde55472aa29168d0b0d66e34229e9ec54ab2ef2e8160a4d70de35ebd7"
+  "aether|4.33.0|https://github.com/omacom/aether/archive/refs/tags/v4.33.0.tar.gz|0063835c6c7b8d5325d2e002c1bbf4bf5c3d5a4a3df93538423f0617c62bb9cf"
+  "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
+  "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
+  "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
+)
+
+# Build dependencies per piece: "trixie packages ; trixie-backports packages"
+builddeps() {
+    case $1 in
+        omarchy-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
+        tzupdate)            echo "pkg-config ; cargo rustc" ;;
+        omacalc|omawrite)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
+        aether)              echo "file ;" ;;
+        herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
+        qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
+        gpu-screen-recorder) echo "meson ninja-build pkg-config g++ libavcodec-dev libavformat-dev libavutil-dev libavfilter-dev libswresample-dev libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libpulse-dev libva-dev libdrm-dev libcap-dev libwayland-dev wayland-protocols libpipewire-0.3-dev libspa-0.2-dev libdbus-1-dev libjpeg-dev libegl-dev libgl-dev libglvnd-dev libvulkan-dev libsystemd-dev ;" ;;
+    esac
+}
+
+# The build itself, run inside the container in the unpacked source (cwd), installing into $R.
+recipe() {
+    case $1 in
+    omarchy-screensaver) cat <<'EOS'
+CARGO_BUILD_JOBS=2 cargo build --release --locked
+install -D -m 0755 target/release/omarchy-launch-screensaver "$R/usr/lib/omarchy-screensaver/omarchy-screensaver"
+install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-screensaver/LICENSE"
+echo "libwayland-client0 libfontconfig1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
+EOS
+    ;;
+    tzupdate) cat <<'EOS'
+CARGO_BUILD_JOBS=2 cargo install --no-track --locked --root "$R/usr" --path .
+install -D -m 0644 LICENSE "$R/usr/share/doc/tzupdate/LICENSE"
+EOS
+    ;;
+    omacalc|omawrite) cat <<'EOS'
+# Qt 6.9 split the private modules into their own CMake packages (GuiPrivate); on Debian's
+# Qt 6.8 the Qt6::GuiPrivate target comes with Qt6Gui (qt6-base-private-dev), so the
+# component name is dropped and the target still links.
+if grep -q "GuiPrivate)" CMakeLists.txt; then
+    sed -i "s/ GuiPrivate)/)/" CMakeLists.txt
+    grep -q "COMPONENTS.*GuiPrivate" CMakeLists.txt && { echo "GuiPrivate patch did not apply"; exit 1; }
+    echo "patched: CMakeLists.txt (Qt 6.8 private module)"
+fi
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j2
+install -D -m 0755 "build/$NAME" "$R/usr/bin/$NAME"
+install -D -m 0644 LICENSE "$R/usr/share/doc/$NAME/LICENSE"
+install -D -m 0644 fonts/OFL.txt "$R/usr/share/doc/$NAME/OFL.txt"
+install -D -m 0644 "pkgbuild/$NAME.svg" "$R/usr/share/icons/hicolor/scalable/apps/$NAME.svg"
+install -D -m 0644 "pkgbuild/$NAME.desktop" "$R/usr/share/applications/$NAME.desktop"
+echo "qt6-wayland" >> /out/DEPENDS.extra
+EOS
+    ;;
+    aether) cat <<'EOS'
+# Upstream's own release binary (Aether's CI): needs glibc >= 2.34 and WebKitGTK 4.1, both in Debian 13.
+curl -fsSL -o /tmp/aether-bin https://github.com/omacom/aether/releases/download/v4.33.0/aether-linux-amd64
+echo "756a1a443a1a2f93ed88af2a0abf2d4bcb1ab560057b6cc1ea53d0900991c641  /tmp/aether-bin" | sha256sum -c -
+install -D -m 0755 /tmp/aether-bin "$R/usr/bin/aether"
+install -D -m 0644 build/linux/aether.desktop "$R/usr/share/applications/aether.desktop"
+install -D -m 0644 li.oever.aether.url-handler.desktop "$R/usr/share/applications/li.oever.aether.url-handler.desktop"
+install -D -m 0644 icon.png "$R/usr/share/pixmaps/aether.png"
+install -D -m 0644 assets/aether-icon-512.png "$R/usr/share/icons/hicolor/512x512/apps/aether.png"
+install -D -m 0644 LICENSE "$R/usr/share/doc/aether/LICENSE"
+echo "libwebkit2gtk-4.1-0 libgtk-3-0t64" >> /out/DEPENDS.extra
+EOS
+    ;;
+    herdr) cat <<'EOS'
+# Zig is a build tool here only (herdr links a Zig-built library); pinned like Omarchy's PKGBUILD.
+curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz
+echo "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00  /tmp/zig.tar.xz" | sha256sum -c -
+mkdir -p /tmp/zig && tar -xJf /tmp/zig.tar.xz -C /tmp/zig --strip-components=1
+export ZIG=/tmp/zig/zig ZIG_GLOBAL_CACHE_DIR=/tmp/zig-cache PATH=/tmp/zig:$PATH
+CARGO_BUILD_JOBS=2 cargo build --release --locked
+install -D -m 0755 target/release/herdr "$R/usr/bin/herdr"
+install -D -m 0644 LICENSE "$R/usr/share/doc/herdr/LICENSE"
+EOS
+    ;;
+    qtengine) cat <<'EOS'
+# Upstream asks for Qt >= 6.9 and KDE Frameworks >= 6.20; Debian 13 has Qt 6.8.2 and
+# Frameworks 6.13. Lowered to Debian's versions: the build itself proves the APIs exist.
+sed -i -e 's/^set(QT6_MIN_VERSION 6.9)$/set(QT6_MIN_VERSION 6.8)/' -e 's/^set(KF6_MIN_VERSION "6.20.0")$/set(KF6_MIN_VERSION "6.13.0")/' CMakeLists.txt
+grep -q '^set(QT6_MIN_VERSION 6.8)$' CMakeLists.txt && grep -q '^set(KF6_MIN_VERSION "6.13.0")$' CMakeLists.txt || { echo "qtengine version patch did not apply"; exit 1; }
+echo "patched: CMakeLists.txt (Qt 6.8 / KF6 6.13 minimums)"
+# Qt 6.9 split QJsonParseError into its own header; in 6.8 it is declared in qjsondocument.h.
+grep -rl "#include <qjsonparseerror.h>" src | xargs -r sed -i "s/#include <qjsonparseerror.h>/#include <qjsondocument.h>/"
+echo "patched: qjsonparseerror.h -> qjsondocument.h"
+plugdir=$(qtpaths6 --query QT_INSTALL_PLUGINS)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DCMAKE_REQUIRE_FIND_PACKAGE_Qt6QuickControls2=ON -DBUILD_QT5=OFF -DQT6_PLUGINDIR="${plugdir#/usr/}"
+cmake --build build -j2
+DESTDIR="$R" cmake --install build
+install -D -m 0644 LICENSE "$R/usr/share/doc/qtengine/LICENSE"
+EOS
+    ;;
+    gpu-screen-recorder) cat <<'EOS'
+meson setup build --prefix=/usr --buildtype=release -Dstrip=true -Dsystemd=true -Dffmpeg_static=false
+meson compile -C build -j 2
+meson install -C build --destdir "$R"
+install -D -m 0644 LICENSE "$R/usr/share/doc/gpu-screen-recorder/LICENSE" 2>/dev/null || true
+# The KMS capture helper needs CAP_SYS_ADMIN (Arch's post_install); the installer sets it.
+echo "usr/bin/gsr-kms-server cap_sys_admin=ep" > /out/SETCAP
+EOS
+    ;;
+    esac
+}
+
+want=("$@")
+for p in "${PIECES[@]}"; do
+    IFS='|' read -r name ver src pin <<<"$p"
+    if ((${#want[@]})) && [[ " ${want[*]} " != *" $name "* ]]; then continue; fi
+    if [[ -d $OUT/$name/root && $(cat "$OUT/$name/VERSION" 2>/dev/null) == "$ver" ]]; then
+        echo "== $name $ver already built"; continue
+    fi
+    echo "== $name $ver"
+    rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"
+    IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
+    sudo podman run --rm --memory=3g --memory-swap=3g -v "$OUT/$name":/out:Z \
+        -e NAME="$name" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
+        -e RECIPE="$(recipe "$name")" docker.io/library/debian:trixie bash -c '
+        set -euo pipefail
+        export DEBIAN_FRONTEND=noninteractive R=/out/root
+        echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
+        apt-get update -qq
+        # shellcheck disable=SC2086
+        apt-get install -y -qq --no-install-recommends ca-certificates curl git xz-utils file $BD_MAIN >/dev/null
+        # shellcheck disable=SC2086
+        [[ -z ${BD_BP// } ]] || apt-get install -y -qq --no-install-recommends -t trixie-backports $BD_BP >/dev/null
+        mkdir /src && cd /src
+        if [[ $SRC == git+* ]]; then
+            url=${SRC#git+}; tag=${url##*#}; url=${url%#*}
+            git clone -q --depth 1 --branch "$tag" "$url" . 2>/dev/null
+            got=$(git rev-parse HEAD); [[ $got == "$PIN" ]] || { echo "commit $got is not the pinned $PIN"; exit 1; }
+        else
+            curl -fsSL -o /tmp/src.tar.gz "$SRC"; echo "$PIN  /tmp/src.tar.gz" | sha256sum -c -
+            tar -xzf /tmp/src.tar.gz --strip-components=1
+        fi
+        mkdir -p "$R"
+        eval "$RECIPE"
+        # Runtime packages: whatever owns the libraries the installed ELF files link against.
+        find "$R" -type f -exec sh -c "file -b \"\$1\" 2>/dev/null | grep -q ^ELF" _ {} \; -print 2>/dev/null |
+            xargs -r ldd 2>/dev/null | awk "/=> \\// {print \$3}" | sort -u |
+            xargs -r -n1 sh -c "dpkg -S \"\$(readlink -f \"\$1\")\" 2>/dev/null || dpkg -S \"\$1\" 2>/dev/null" _ |
+            cut -d: -f1 | sort -u | grep -vx "libc6\|libgcc-s1\|libstdc++6" > /out/DEPENDS || true
+        # QML modules load at runtime, not through ldd: map each import to its qml6-module-* package.
+        find /src -name "*.qml" -exec grep -hoE "^import +Q[A-Za-z0-9.]+" {} + 2>/dev/null |
+            awk "{print \$2}" | sort -u | while read -r m; do
+                # A style or submodule (QtQuick.Controls.Material) ships in its parent module package.
+                t=$m; pkg=""
+                while [[ -n $t ]]; do
+                    c=qml6-module-$(echo "$t" | tr "A-Z." "a-z-")
+                    apt-cache show "$c" >/dev/null 2>&1 && { pkg=$c; break; }
+                    [[ $t == *.* ]] && t=${t%.*} || t=""
+                done
+                [[ -n $pkg ]] && echo "$pkg" || echo "  (no Debian package for QML import $m)" >&2
+            done >> /out/DEPENDS
+        [[ -f /out/DEPENDS.extra ]] && { tr " " "\n" < /out/DEPENDS.extra >> /out/DEPENDS; rm /out/DEPENDS.extra; }
+        sort -u -o /out/DEPENDS /out/DEPENDS
+        echo "depends: $(tr "\n" " " < /out/DEPENDS)"'
+    echo "$ver" > "$OUT/$name/VERSION"
+    sudo chown -R "$(id -u):$(id -g)" "$OUT/$name"
+    (cd "$OUT/$name/root" && find . -type f | sed 's|^\.||' | head -12)
+done

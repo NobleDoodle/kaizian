@@ -1,0 +1,6 @@
+#!/bin/bash
+# Kaizian: Omarchy's command on Debian packages (see /usr/share/kaizian/pkg/lib.sh).
+source /usr/share/kaizian/pkg/lib.sh
+
+# Remove the named packages that are installed.
+kz_drop "$@"

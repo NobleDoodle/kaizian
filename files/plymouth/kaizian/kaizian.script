@@ -1,0 +1,263 @@
+# Kaizian Plymouth theme script.
+# Derived from the Omarchy Plymouth theme script (MIT, Copyright (c) David Heinemeier Hansson); see NOTICE.
+#
+# Every picture here is drawn for this machine's display by kaizian-art (kaizian-art-sync
+# renders them at install, and again at boot when the display changes), and plymouthd runs
+# at device scale 1, so they show pixel for pixel. On a screen of another size (a different
+# monitor at boot) the pieces are scaled by the ratio of the two screens instead.
+
+fun background(r, g, b) {
+  Window.SetBackgroundTopColor(r, g, b);
+  Window.SetBackgroundBottomColor(r, g, b);
+}
+background(0.082, 0.039, 0.102);
+
+global.shutting_down = (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot");
+
+# Shutdown and reboot: the title card, rendered for this screen (the same picture the
+# desktop's shutdown cover fades into).
+if (global.shutting_down) {
+  shutdown.image = Image("shutdown.png");
+  if (!shutdown.image) global.shutting_down = 0;
+}
+if (global.shutting_down) {
+  shutdown.sprite = Sprite();
+  shutdown.sprite.SetZ(-10);
+}
+
+# The pieces as drawn. logo.png is 190 units of a 1920x1080 canvas: its height says
+# which unit they were drawn at.
+logo.source = Image("logo.png");
+entry.source = Image("entry.png");
+lock.source = Image("lock.png");
+bullet.source = Image("bullet.png");
+progress_box.source = Image("progress_box.png");
+progress_bar.source = Image("progress_bar.png");
+global.drawn_unit = logo.source.GetHeight() / 190;
+
+fun unit_for(w, h) {
+  return Math.Min(w / 1920, h / 1080);
+}
+
+fun fit(image, k) {
+  if (k > 0.97 && k < 1.03) return image;
+  return image.Scale(Math.Int(image.GetWidth() * k + 0.5), Math.Int(image.GetHeight() * k + 0.5));
+}
+
+logo.sprite = Sprite();
+entry.sprite = Sprite();
+lock.sprite = Sprite();
+progress_box.sprite = Sprite();
+progress_bar.sprite = Sprite();
+bullet.sprites = [];
+if (global.shutting_down) logo.sprite.SetOpacity(0);
+entry.sprite.SetOpacity(0);
+lock.sprite.SetOpacity(0);
+progress_box.sprite.SetOpacity(0);
+progress_bar.sprite.SetOpacity(0);
+
+message_sprite = Sprite();
+message_sprite.SetPosition(10, 10, 10000);
+
+# Fake progress while the disk is unlocked and the system starts (systemd's real
+# progress freezes during the unlock).
+global.fake_progress_limit = 0.9;
+global.fake_progress_duration = 4.0;
+global.animation_frame = 0;
+global.fake_progress = 0.0;
+global.fake_progress_active = 0;
+global.fake_progress_start_time = 0.0;
+global.password_shown = 0;
+global.max_progress = 0.0;
+global.bullet_count = 0;
+global.layout_width = 0;
+global.layout_height = 0;
+
+#----------------------------------------- Progress --------------------------------
+
+fun draw_progress(progress) {
+  w = Math.Int(progress_bar.full.GetWidth() * progress);
+  if (w < 1) w = 1;
+  progress_bar.sprite.SetImage(progress_bar.full.Scale(w, progress_bar.full.GetHeight()));
+}
+
+fun update_progress_bar(progress) {
+  if (progress > global.max_progress) {   # never backwards
+    global.max_progress = progress;
+    draw_progress(progress);
+  }
+}
+
+fun show_progress_bar() {
+  progress_box.sprite.SetOpacity(1);
+  progress_bar.sprite.SetOpacity(1);
+}
+
+fun hide_progress_bar() {
+  progress_box.sprite.SetOpacity(0);
+  progress_bar.sprite.SetOpacity(0);
+}
+
+fun start_fake_progress() {
+  global.fake_progress_active = 1;
+  global.animation_frame = 0;
+  global.max_progress = 0.0;
+  global.fake_progress = 0.0;
+  global.fake_progress_start_time = 0.0;
+}
+
+fun progress_callback(duration, progress) {
+  if (global.fake_progress_start_time == 0.0) global.fake_progress_start_time = duration;
+  # Real progress once it moves again and passes the fake one.
+  if (duration > global.fake_progress_start_time && progress > global.fake_progress) {
+    global.fake_progress_active = 0;
+    update_progress_bar(progress);
+  }
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+#----------------------------------------- Password --------------------------------
+
+fun show_bullets(n) {
+  # As many as fit in the field, to the right of the lock.
+  step = bullet.image.GetWidth() * 1.9;
+  x0 = lock.x + lock.image.GetWidth() + entry.image.GetHeight() * 0.36;
+  room = Math.Int((entry.x + entry.image.GetWidth() - entry.image.GetHeight() * 0.5 - x0) / step);
+  for (i = 0; bullet.sprites[i]; i++) bullet.sprites[i].SetOpacity(0);
+  if (n > room) n = room;
+  for (i = 0; i < n; i++) {
+    if (!bullet.sprites[i]) {
+      bullet.sprites[i] = Sprite(bullet.image);
+      bullet.sprites[i].SetPosition(x0 + i * step,
+        entry.y + entry.image.GetHeight() / 2 - bullet.image.GetHeight() / 2, 10002);
+    }
+    bullet.sprites[i].SetOpacity(1);
+  }
+}
+
+fun display_password_callback(prompt, bullets) {
+  global.password_shown = 1;
+  global.fake_progress_active = 0;
+  hide_progress_bar();
+  entry.sprite.SetOpacity(1);
+  lock.sprite.SetOpacity(1);
+  global.bullet_count = bullets;
+  show_bullets(bullets);
+}
+
+fun display_normal_callback() {
+  entry.sprite.SetOpacity(0);
+  lock.sprite.SetOpacity(0);
+  global.bullet_count = 0;
+  show_bullets(0);
+  mode = Plymouth.GetMode();
+  if ((mode == "boot" || mode == "resume") && global.password_shown == 1) {
+    show_progress_bar();
+    start_fake_progress();
+  }
+}
+
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+#----------------------------------------- Layout --------------------------------
+
+fun layout() {
+  global.layout_width = Window.GetWidth();
+  global.layout_height = Window.GetHeight();
+  W = global.layout_width;
+  H = global.layout_height;
+  u = unit_for(W, H);
+  k = u / global.drawn_unit;
+
+  if (global.shutting_down) {
+    if (shutdown.image.GetWidth() == W && shutdown.image.GetHeight() == H) shutdown.sprite.SetImage(shutdown.image);
+    else shutdown.sprite.SetImage(shutdown.image.Scale(W, H));
+    shutdown.sprite.SetPosition(0, 0, -10);
+  }
+
+  logo.image = fit(logo.source, k);
+  entry.image = fit(entry.source, k);
+  lock.image = fit(lock.source, k);
+  bullet.image = fit(bullet.source, k);
+  progress_box.image = fit(progress_box.source, k);
+  progress_bar.full = fit(progress_bar.source, k);
+
+  # The mark a little above the middle; the password field, or the progress bar, under it.
+  logo.x = W / 2 - logo.image.GetWidth() / 2;
+  logo.y = H * 0.44 - logo.image.GetHeight() / 2;
+  logo.sprite.SetImage(logo.image);
+  logo.sprite.SetPosition(logo.x, logo.y, 1);
+
+  entry.x = W / 2 - entry.image.GetWidth() / 2;
+  entry.y = logo.y + logo.image.GetHeight() + 28 * u;
+  entry.sprite.SetImage(entry.image);
+  entry.sprite.SetPosition(entry.x, entry.y, 10001);
+
+  lock.x = entry.x + entry.image.GetHeight() * 0.36;
+  lock.y = entry.y + entry.image.GetHeight() / 2 - lock.image.GetHeight() / 2;
+  lock.sprite.SetImage(lock.image);
+  lock.sprite.SetPosition(lock.x, lock.y, 10002);
+
+  progress_box.x = W / 2 - progress_box.image.GetWidth() / 2;
+  progress_box.y = entry.y + entry.image.GetHeight() / 2 - progress_box.image.GetHeight() / 2;
+  progress_box.sprite.SetImage(progress_box.image);
+  progress_box.sprite.SetPosition(progress_box.x, progress_box.y, 0);
+  progress_bar.sprite.SetPosition(progress_box.x, progress_box.y, 1);
+  draw_progress(global.max_progress);
+
+  # Bullets are rebuilt at the new size.
+  for (i = 0; bullet.sprites[i]; i++) bullet.sprites[i].SetOpacity(0);
+  bullet.sprites = [];
+  show_bullets(global.bullet_count);
+}
+
+fun refresh_callback() {
+  # A display can come up after plymouthd started (a Thunderbolt monitor): the window
+  # grows to the largest display, so lay everything out again when it changes.
+  if (Window.GetWidth() != global.layout_width || Window.GetHeight() != global.layout_height) layout();
+
+  global.animation_frame++;
+  if (global.fake_progress_active == 1) {
+    t = global.animation_frame / 50.0 / global.fake_progress_duration;   # 50 frames a second
+    if (t > 1.0) t = 1.0;
+    global.fake_progress = (1 - (1 - t) * (1 - t)) * global.fake_progress_limit;
+    update_progress_bar(global.fake_progress);
+  }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+#----------------------------------------- Quit --------------------------------
+
+# greetd ends the splash with "plymouth quit --retain-splash", so the console never shows
+# between the splash and the desktop; this makes the frame that stays a black one.
+fun quit_callback() {
+  logo.sprite.SetOpacity(0);
+  entry.sprite.SetOpacity(0);
+  lock.sprite.SetOpacity(0);
+  hide_progress_bar();
+  show_bullets(0);
+  message_sprite.SetOpacity(0);
+  background(0, 0, 0);
+}
+Plymouth.SetQuitFunction(quit_callback);
+
+#----------------------------------------- Message --------------------------------
+
+fun display_message_callback(text) {
+  # The initramfs unlock reports "cryptsetup: root: set up successfully" through the
+  # splash. Keep the screen clean, but still show cryptsetup errors (wrong password).
+  if (text.SubString(0, 11) == "cryptsetup:" && text.SubString(12, 18) != "ERROR:") return;
+  message = Image.Text(text, 0.85, 0.81, 0.91);
+  message_sprite.SetImage(message);
+  message_sprite.SetOpacity(1);
+}
+
+fun hide_message_callback(text) {
+  message_sprite.SetOpacity(0);
+}
+
+Plymouth.SetDisplayMessageFunction(display_message_callback);
+Plymouth.SetHideMessageFunction(hide_message_callback);
+
+layout();

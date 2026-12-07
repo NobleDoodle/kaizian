@@ -1,0 +1,46 @@
+Kaizian includes work from these projects. Their notices must stay with it.
+
+1. Omarchy — https://github.com/omacom/omarchy (MIT)
+   Used: the Plymouth theme script (files/plymouth/kaizian/kaizian.script, adapted),
+   the kernel parameters, the Limine layout and the snapper retention settings. The
+   installer also fetches the whole Omarchy desktop at a pinned tag into
+   /usr/share/omarchy, adapted to Debian by patches/apply.sh and renamed Kaizian
+   where users see it by patches/rebrand.sh (its icon font keeps Omarchy's other
+   glyphs), with omarchy-screensaver (built by extras/build.sh) and
+   omarchy-themes-backgrounds; each keeps its own LICENSE in /usr/share/doc.
+
+   Copyright (c) David Heinemeier Hansson
+   
+   Permission is hereby granted, free of charge, to any person obtaining
+   a copy of this software and associated documentation files (the
+   "Software"), to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish,
+   distribute, sublicense, and/or sell copies of the Software, and to
+   permit persons to whom the Software is furnished to do so, subject to
+   the following conditions:
+   
+   The above copyright notice and this permission notice shall be
+   included in all copies or substantial portions of the Software.
+   
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+   LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+   OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+   WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+2. debian_gaming — https://github.com/KiziCat/debian_gaming (GPL-3.0)
+   Used: the original live-ISO -> debootstrap -> chroot structure, the prompt and apt helpers
+   (lib/common.sh), limine-snapper-sync and apt-snapper (adapted). Kaizian is
+   therefore GPL-3.0 as well; see LICENSE.
+
+3. Nerd Fonts — https://github.com/ryanoasis/nerd-fonts (fonts: SIL OFL 1.1)
+   JetBrainsMono Nerd Font, fetched from the pinned release when the system image is built.
+
+4. mise — https://github.com/jdx/mise (MIT)
+   Installed into the system image from mise's own apt repository (signing key pinned
+   by fingerprint in chroot/desktop.sh).
+
+5. xdg-terminal-exec — https://github.com/Vladimir-csp/xdg-terminal-exec (GPL-3.0)
+   Release v0.14.4 is fetched when the image is built and replaces Debian's 0.12.3.

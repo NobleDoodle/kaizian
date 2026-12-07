@@ -1,0 +1,206 @@
+# Omarchy 4.6 package list (install/omarchy-base.packages + omarchy-x86_64-only.packages)
+# mapped to Debian 13. One line per Arch package:
+#
+#   <arch name>  <how>  [debian packages...]  [# note]
+#
+#   apt     Debian packages from trixie
+#   bp      Debian packages from trixie-backports (newer, still Debian-built)
+#   build   built for Debian 13 by extras/build.sh from the pinned upstream release (not in Debian)
+#   fetch   upstream release file, pinned by sha256 (fonts, data)
+#   repo    the vendor's own apt repository, signing key pinned by fingerprint
+#   later   not in the first Kaizian release (Omarchy apps, AI, extras)
+#   none    not needed on Debian (Arch tooling, or covered elsewhere)
+#
+# tests/check-packages.sh verifies every apt/bp name exists in Debian.
+
+adwaita-cursors              apt   adwaita-icon-theme
+aether                       build                                  # Omarchy theme designer: upstream release binary (glibc 2.34, WebKitGTK 4.1)
+alsa-utils                   apt   alsa-utils
+asdcontrol                   none                                   # Apple display brightness: Macs only
+avahi                        apt   avahi-daemon
+base-devel                   apt   build-essential
+bash-completion              apt   bash-completion
+bat                          apt   bat
+bluez                        apt   bluez
+bluez-tools                  apt   bluez-tools
+bluez-utils                  none                                   # part of Debian's bluez
+bolt                         apt   bolt
+brightnessctl                apt   brightnessctl
+btop                         apt   btop
+cliamp                       later                                  # Omarchy terminal music player
+cmake                        apt   cmake
+crun                         apt   crun
+cups                         apt   cups
+cups-filters                 apt   cups-filters
+cups-pk-helper               apt   cups-pk-helper
+ddcutil                      apt   ddcutil
+disktree-bin                 later                                  # Omarchy disk usage TUI
+docker                       apt   docker.io
+docker-buildx                apt   docker-buildx
+docker-compose               apt   docker-compose
+dosfstools                   apt   dosfstools
+dotnet-runtime               later                                  # only for Pinta
+exfatprogs                   apt   exfatprogs
+expac                        none                                   # pacman query tool
+eza                          apt   eza
+fakeroot                     apt   fakeroot
+fantasi                      later                                  # Omarchy app
+fastfetch                    apt   fastfetch
+fcitx5                       apt   fcitx5
+fcitx5-chewing               apt   fcitx5-chewing
+fcitx5-chinese-addons        apt   fcitx5-chinese-addons
+fcitx5-gtk                   apt   fcitx5-frontend-gtk3 fcitx5-frontend-gtk4
+fcitx5-hangul                apt   fcitx5-hangul
+fcitx5-mozc                  apt   fcitx5-mozc
+fcitx5-qt                    apt   fcitx5-frontend-qt6
+fcitx5-table-extra           apt   fcitx5-table-extra
+fd                           apt   fd-find                          # Debian names the command fdfind: Kaizian links fd
+ffmpeg                       apt   ffmpeg
+ffmpegthumbnailer            apt   ffmpegthumbnailer
+flowtunes                    later                                  # Omarchy app
+folio                        later                                  # Omarchy app
+fontconfig                   apt   fontconfig
+foot                         apt   foot
+fzf                          apt   fzf
+ghostscript                  apt   ghostscript
+git                          apt   git
+gliff                        later                                  # Omarchy app
+gnome-disk-utility           apt   gnome-disk-utility
+gnome-keyring                apt   gnome-keyring
+gnome-themes-extra           apt   gnome-themes-extra
+google-chrome                later                                  # Google's own apt repo
+gpu-screen-recorder          build                                  # 6.2.1, meson against Debian's ffmpeg/VA-API/PipeWire; gsr-kms-server gets cap_sys_admin
+greetd                       bp    greetd
+grim                         apt   grim
+gum                          apt   gum
+gvfs-mtp                     apt   gvfs-backends
+gvfs-nfs                     apt   gvfs-backends
+gvfs-smb                     apt   gvfs-backends
+herdr                        build                                  # 0.9.5, Rust (backports) + pinned Zig 0.16 as a build tool
+hype                         later                                  # Omarchy app
+hyprland                     bp    hyprland                         # 0.55.2 (Omarchy pins 0.57.2): see patches/
+hyprland-guiutils            bp    hyprland-guiutils
+hyprland-preview-share-picker later                                 # not in Debian
+hyprpicker                   bp    hyprpicker
+hyprsunset                   bp    hyprsunset
+imagemagick                  apt   imagemagick
+inetutils                    apt   inetutils-telnet inetutils-ftp   # hostname/ping come from Debian base
+inotify-tools                apt   inotify-tools
+inxi                         apt   inxi
+jq                           apt   jq
+kernel-modules-hook          none                                   # Debian keeps old kernels' modules
+kmscon                       later                                  # Debian has 10.0.4 (backports); Omarchy 4.6 console setup still to test
+lazygit                      apt   lazygit
+less                         apt   less
+libreoffice-fresh            later                                  # Debian has 26.8 (backports); big
+libsecret                    apt   libsecret-tools
+libvips                      apt   libvips-tools
+libyaml                      apt   libyaml-0-2
+localsend                    none                                   # upstream .deb, installed in the image (chroot/desktop.sh)
+lua51                        apt   lua5.1
+luarocks                     apt   luarocks
+man-db                       apt   man-db
+mariadb-libs                 apt   libmariadb3
+mise-bin                     repo  mise                             # mise's own apt repo (jdx), key fingerprint pinned in chroot/desktop.sh
+monologue                    later                                  # Omarchy app
+networkmanager               apt    network-manager
+nodejs                       apt   nodejs
+noto-fonts                   apt   fonts-noto-core fonts-noto-mono
+noto-fonts-cjk-vf            apt   fonts-noto-cjk
+noto-fonts-emoji             apt   fonts-noto-color-emoji
+nss-mdns                     apt   libnss-mdns
+nvim                         apt   neovim
+obsidian                     later
+omacalc                      build                                  # 0.4.2, CMake against Debian's Qt 6.8
+omacut                       later                                  # Omarchy app
+omarchy-boot-secure          none                                   # Kaizian boots through Limine without Secure Boot
+omarchy-hyprland-titlebars   none                                   # plugin pinned to Hyprland 0.57.2: cannot load on 0.55
+omarchy-local-ai             later
+omarchy-nvim                 later                                  # Omarchy's LazyVim config
+omarchy-power-profiles-daemon apt   power-profiles-daemon
+omarchy-screensaver          build                                  # Rust, Debian backports toolchain
+omarchy-themes-intros        later
+omarchy-themes-loops         later
+omasnap                      later                                  # Omarchy app
+omaview                      later                                  # Omarchy app
+omawrite                     build                                  # 0.7.9, CMake against Debian's Qt 6.8
+owe                          later                                  # Omarchy app
+pacman-contrib               none                                   # pacman tooling
+pamixer                      apt   pamixer
+papers                       apt   papers
+pi-coding-agent              later
+pinta                        later                                  # Debian dropped it
+plain                        later                                  # Omarchy app
+playwright-cli               later
+plocate                      apt   plocate
+plymouth                     apt   plymouth
+podman                       apt   podman
+postgresql-libs              apt   libpq5
+python-gobject               apt   python3-gi
+python-poetry-core           apt   python3-poetry-core
+qemu-user-static-binfmt      apt   qemu-user-binfmt
+qrencode                     apt   qrencode
+qt6-base                     apt   qt6-base-dev-tools libqt6gui6 qt6-xdgdesktopportal-platformtheme   # Arch's qt6-base includes the portal plugin; qtengine loads it for file dialogs
+qt6-declarative              apt   qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qtquick-window qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qt-labs-qmlmodels qml6-module-qt5compat-graphicaleffects
+qt6-imageformats             apt   qt6-image-formats-plugins
+qt6-multimedia               apt   qml6-module-qtmultimedia
+qt6-svg                      apt   qt6-svg-plugins
+qt6-wayland                  apt   qt6-wayland
+qtengine                     build                                  # 0.2.4, CMake against Debian's Qt 6.8 + KDE Frameworks 6
+quickshell                   bp    quickshell                       # 0.3.0 (Omarchy: patched 0.3.2): see patches/
+ripgrep                      apt   ripgrep
+rtkit                        apt   rtkit
+ruby                         apt   ruby
+seatd                        apt   seatd
+signed                       later                                  # Omarchy app
+slurp                        apt   slurp
+socat                        apt   socat
+starship                     apt   starship
+superwhisper-bin             none                                   # Kaizian dictates with Voxtype (chroot/defaults.sh)
+sway                         apt   sway                             # omarchy-splash needs it in the initramfs
+system-config-printer        apt   system-config-printer
+terminus-font                apt   fonts-terminus
+tesseract                    apt   tesseract-ocr
+tesseract-data-eng           apt   tesseract-ocr-eng
+tldr                         apt   tealdeer
+tmux                         apt   tmux
+tobi-try                     later
+tree-sitter-cli              later                                  # Debian has 0.22.6 (trixie); for LazyVim, with omarchy-nvim
+ttf-jetbrains-mono-nerd-basic fetch                                 # Nerd Fonts release, pinned
+maplemono-nf-cn-basic        later                                  # CJK Nerd Font
+ttfx                         later                                  # terminal text effects (screensaver crate has it built in)
+tzupdate                     build                                  # 3.1.0, Rust (backports)
+udisks2                      apt   udisks2
+ufw                          apt   ufw
+ufw-docker                   later
+unzip                        apt   unzip
+usage                        later                                  # mise's usage tool
+uv                           later                                  # comes with mise
+uwsm                         bp    uwsm
+vi                           apt   vim-tiny
+whois                        apt   whois
+wireless-regdb               apt   wireless-regdb
+wireplumber                  bp    wireplumber
+wl-clipboard                 bp    wl-clipboard
+wlroots0.20                  none                                   # sway brings its own wlroots
+woff2-font-awesome           apt   fonts-font-awesome
+wtype                        apt   wtype
+xdg-desktop-portal-gtk       apt   xdg-desktop-portal-gtk
+xdg-desktop-portal-hyprland  bp    xdg-desktop-portal-hyprland
+xdg-terminal-exec            apt   xdg-terminal-exec
+xdg-user-dirs                apt   xdg-user-dirs
+xorg-xrandr                  apt   x11-xserver-utils
+yay                          none                                   # AUR helper
+yt-dlp                       apt   yt-dlp
+zbar                         apt   zbar-tools
+zoxide                       apt   zoxide
+# Not in Omarchy's list but its scripts need them on Debian. (Omarchy 4 retired mako,
+# swayosd, hyprlock, hypridle and hyprpaper: its shell does their jobs, so none is here.)
++gawk                        apt   gawk                             # Omarchy's awk is gawk (RT); Debian's default is mawk
++curl                        apt   curl
++lua5.4                      apt   lua5.4
++libnotify                   apt   libnotify-bin
++upower                      apt   upower
++fonts-jetbrains-mono        apt   fonts-jetbrains-mono
++setcap                      apt   libcap2-bin                      # file capabilities for extras (gpu-screen-recorder)
++libatomic                   apt   libatomic1                       # mise's prebuilt Node (agent CLIs) links it

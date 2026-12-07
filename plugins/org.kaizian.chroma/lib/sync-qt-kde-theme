@@ -1,0 +1,493 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Commands are resolved from a fixed, verified set of directories rather than
+# from whatever PATH was inherited. Most of these scripts run unattended --
+# from the shell service and from theme hooks -- so a directory someone else
+# can write to appearing earlier in PATH would hand them every command run
+# here; the installer and uninstaller pin it for the same reason even though
+# a person starts those.
+# /usr/local/bin and /usr/local/sbin are not in the set -- nothing this plugin
+# invokes lives there, and they are the entries most often left group-writable
+# on a real machine -- and /bin, /sbin and /usr/sbin are usrmerge symlinks to
+# /usr/bin that add nothing. What is left is checked to be root-owned and
+# unwritable by anyone else rather than assumed to be. /usr/bin/stat is named
+# absolutely because it is the trust root the check is anchored to: if it
+# cannot be trusted, nothing here can be.
+hyprchroma_trusted_path() {
+  local directory owner mode trusted="" unmapped="" overflow inside count
+  # The overflow uid stands in for an owner this namespace does not map --
+  # root's /usr, under systemd's sandboxing. Where it is mapped, as in the host
+  # namespace, it is the nobody account, and trusted with nothing.
+  if [[ -r /proc/self/uid_map ]] && overflow=$(</proc/sys/kernel/overflowuid); then
+    unmapped=$overflow
+    while read -r inside _ count; do
+      (( overflow >= inside && overflow < inside + count )) && unmapped=""
+    done < /proc/self/uid_map
+  fi
+  for directory in /usr/bin /usr/share/omarchy/bin; do
+    [[ -d $directory ]] || continue
+    read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
+    # Root, or an owner not mapped into this namespace: under systemd's
+    # sandboxing /usr reports the overflow uid rather than root.
+    [[ $owner == 0 || ( -n $unmapped && $owner == "$unmapped" ) ]] || continue
+    (( (8#$mode & 8#022) == 0 )) || continue
+    trusted="${trusted:+$trusted:}$directory"
+  done
+  # With stat itself unavailable there is nothing to validate against, so fall
+  # back to the same fixed identities rather than to the inherited PATH.
+  printf '%s' "${trusted:-/usr/bin:/usr/share/omarchy/bin}"
+}
+PATH=$(hyprchroma_trusted_path)
+export PATH
+
+# Step timing, only while the hyprchroma sync that started this has it on
+# (its trace-timing file). The descriptor must be one that sync opened -- 10
+# or above, open for writing -- never stdout or stderr, which carry output.
+if [[ ${HYPRCHROMA_TRACE_FD:-} =~ ^[1-9][0-9]+$ && -w /proc/self/fd/$HYPRCHROMA_TRACE_FD ]]; then
+  BASH_XTRACEFD=$HYPRCHROMA_TRACE_FD
+  PS4='+${EPOCHREALTIME} ${BASHPID} ${BASH_SOURCE[0]##*/}:${LINENO} '
+  set -x
+fi
+unset HYPRCHROMA_TRACE_FD
+
+# Derived from this script's own resolved location, never from the
+# environment: it chooses which executable performs every write. See the same
+# reasoning in bin/hyprchroma.
+HYPRCHROMA_LIB=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+
+
+# The palette is resolved once and kept, not asked for a key at a time: each
+# call costs a process start, and a full sync reads more than fifty keys.
+declare -A PALETTE
+PALETTE_LOADED=0
+
+load_palette() {
+  local key value
+  # The sync hands over the palette it has just resolved; this resolves its
+  # own only when run on its own. Every value is checked as #rrggbb by color()
+  # either way, so what arrives here can choose colors and nothing else.
+  while IFS=$'\t' read -r key value; do
+    [[ -n $key ]] && PALETTE[$key]=$value
+  done < <(if [[ -n ${HYPRCHROMA_PALETTE_TSV:-} ]]; then
+             printf '%s\n' "$HYPRCHROMA_PALETTE_TSV"
+           else
+             "$HYPRCHROMA_LIB/hyprchroma-palette" --all 2>&1
+           fi)
+  if [[ -z ${PALETTE[background]:-} ]]; then
+    echo "sync-qt-kde-theme: no palette available; see 'hyprchroma palette --template'" >&2
+    exit 1
+  fi
+  PALETTE_LOADED=1
+}
+
+color() {
+  # Deliberately does not load: every call site is $(color x), which runs in a
+  # subshell, so anything this set would be discarded and the palette would be
+  # re-resolved once per key. The caller loads it once, in the parent shell.
+  local value=${PALETTE[$1]:-}
+  if [[ ! $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+    echo "sync-qt-kde-theme: invalid palette color '$1': $value" >&2
+    exit 1
+  fi
+  printf '%s' "$value"
+}
+
+
+rgb() {
+  local hex=${1#\#}
+  printf '%d,%d,%d' \
+    "$((16#${hex:0:2}))" \
+    "$((16#${hex:2:2}))" \
+    "$((16#${hex:4:2}))"
+}
+
+# Kaizian themes each name an icon theme in icons.theme, but nothing in Kaizian
+# applies it, so KDE and GTK drift apart or fall back to whatever was set last.
+omarchy_icon_theme() {
+  local name_file="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name"
+  [[ -f $name_file ]] || return 0
+  local slug directory value
+  slug=$(tr -d "\\n" <"$name_file")
+  [[ -n $slug ]] || return 0
+  directory=$(omarchy theme dir "$slug" 2>/dev/null) || return 0
+  [[ -f "$directory/icons.theme" ]] || return 0
+  value=$(tr -d "\\n" <"$directory/icons.theme")
+  [[ $value =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || return 0
+  # A theme may name an icon set that is not installed; the stock vantablack and
+  # white themes both do. Applying one would leave apps with no icons at all.
+  [[ -d "/usr/share/icons/$value" || \
+     -d "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$value" ]] || {
+    printf "%s: Kaizian theme requests icon theme '%s', which is not installed\\n" \
+      "$1" "$value" >&2
+    return 0
+  }
+  # Kaizian's themes name the light variant of their icon set -- Yaru-blue,
+  # Yaru-red -- dark themes included. GTK 4 recolors symbolic icons to the text
+  # color, so GTK apps never showed it; KDE recolors only Breeze's, so a KDE app
+  # (Okular, issue #3) drew dark monochrome icons on a dark background. On a dark
+  # theme, the set's own dark variant is used where one is installed. Light
+  # themes, and a theme already naming a dark set, keep exactly what they ask for.
+  local dark=$value-dark
+  if [[ $value != *-dark && $(omarchy-theme-color mode 2>/dev/null) == dark ]] &&
+     [[ -d "/usr/share/icons/$dark" || \
+        -d "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$dark" ]]; then
+    value=$dark
+  fi
+  printf "%s" "$value"
+}
+
+# The icon set KDE applications are given: a theme of kaizian-chroma's own, named
+# kaizian-chroma, holding no icons -- only an order to look them up in. First the
+# set the Kaizian theme names (its dark variant on a dark theme), so its icons
+# are used wherever it has them; then KDE's own Breeze in the theme's
+# brightness, for the many it lacks. Yaru, which Kaizian's themes name, has
+# none of view-preview, bookmarks, go-up and the like, and those fell back to
+# light-background Breeze: dark glyphs on a dark window (issue #3). Verified on
+# Okular: Yaru's colored zoom icons kept, every other icon light, the GTK icon
+# setting left exactly as Kaizian set it.
+#
+# Hidden, so it is never offered as a choice anywhere; one declared directory,
+# because a theme listing none is taken as invalid and skipped entirely --
+# which is what an earlier, directory-less version of this ran into. Written
+# only when it changes, through the state helper like every other write here,
+# together with the scheme and kdeglobals. Sets
+# kde_icon_name (empty when there is nothing to inherit) and queues its files
+# in changed_files: path, mode and content for each.
+changed_files=()
+kde_icon_name=""
+kde_icon_theme() {
+  local breeze=breeze own inherits=() data dir content
+  [[ $(omarchy-theme-color mode 2>/dev/null) == dark ]] && breeze=breeze-dark
+  data=${XDG_DATA_HOME:-$HOME/.local/share}
+  own=$(omarchy_icon_theme "$1")
+  [[ -n $own ]] && inherits+=("$own")
+  [[ -d "/usr/share/icons/$breeze" || -d "$data/icons/$breeze" ]] && inherits+=("$breeze")
+  (( ${#inherits[@]} )) || return 0
+  inherits+=(hicolor)
+  dir="$data/icons/kaizian-chroma"
+  content=$(printf '%s\n' \
+    "[Icon Theme]" "Name=kaizian-chroma" \
+    "Comment=The Kaizian theme's icons, then Breeze for what they lack (kaizian-chroma)" \
+    "Inherits=$(IFS=,; printf '%s' "${inherits[*]}")" \
+    "Hidden=true" "Directories=actions/22" "" \
+    "[actions/22]" "Size=22" "Context=Actions" "Type=Fixed")
+  if ! [[ -f $dir/index.theme && ! -L $dir/index.theme && $content == "$(cat -- "$dir/index.theme" 2>/dev/null)" ]]; then
+    changed_files+=("$dir/index.theme" 644 "$content"$'\n')
+  fi
+  [[ -d $dir/actions/22 ]] || changed_files+=("$dir/actions/22/.omarchroma" 644 "")
+  kde_icon_name=kaizian-chroma
+}
+
+load_palette
+background=$(color background)
+dark_background=$(color dark_background)
+darker_background=$(color darker_background)
+lighter_background=$(color lighter_background)
+foreground=$(color foreground)
+dark_foreground=$(color dark_foreground)
+light_foreground=$(color light_foreground)
+bright_foreground=$(color bright_foreground)
+accent=$(color accent)
+selection=$(color selection)
+selection_foreground=$(color selection_foreground)
+red=$(color red)
+green=$(color green)
+yellow=$(color yellow)
+blue=$(color blue)
+magenta=$(color magenta)
+
+background_rgb=$(rgb "$background")
+dark_background_rgb=$(rgb "$dark_background")
+darker_background_rgb=$(rgb "$darker_background")
+lighter_background_rgb=$(rgb "$lighter_background")
+foreground_rgb=$(rgb "$foreground")
+dark_foreground_rgb=$(rgb "$dark_foreground")
+light_foreground_rgb=$(rgb "$light_foreground")
+bright_foreground_rgb=$(rgb "$bright_foreground")
+accent_rgb=$(rgb "$accent")
+selection_rgb=$(rgb "$selection")
+selection_foreground_rgb=$(rgb "$selection_foreground")
+red_rgb=$(rgb "$red")
+green_rgb=$(rgb "$green")
+yellow_rgb=$(rgb "$yellow")
+blue_rgb=$(rgb "$blue")
+magenta_rgb=$(rgb "$magenta")
+
+scheme_dir="${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes"
+scheme_file="$scheme_dir/Hyprchroma.colors"
+kdeglobals="${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals"
+mkdir -p "$scheme_dir" "$(dirname "$kdeglobals")"
+# The scheme is composed in memory and handed to the state helper, which
+# creates its temporary and renames it relative to a directory descriptor it
+# has verified. Nothing here names the destination directory a second time,
+# so no ancestor can be swapped between composing the file and placing it.
+
+write_roles() {
+  local normal_bg=$1 alternate_bg=$2 normal_fg=$3 inactive_fg=$4
+  cat <<EOF
+BackgroundAlternate=$alternate_bg
+BackgroundNormal=$normal_bg
+DecorationFocus=$accent_rgb
+DecorationHover=$accent_rgb
+ForegroundActive=$accent_rgb
+ForegroundInactive=$inactive_fg
+ForegroundLink=$blue_rgb
+ForegroundNegative=$red_rgb
+ForegroundNeutral=$yellow_rgb
+ForegroundNormal=$normal_fg
+ForegroundPositive=$green_rgb
+ForegroundVisited=$magenta_rgb
+EOF
+}
+
+scheme_content=$({
+  cat <<EOF
+[ColorEffects:Disabled]
+Color=$dark_foreground_rgb
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color=$light_foreground_rgb
+ColorAmount=0.025
+ColorEffect=2
+ContrastAmount=0.1
+ContrastEffect=2
+Enable=false
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+EOF
+  write_roles "$lighter_background_rgb" "$selection_rgb" \
+    "$foreground_rgb" "$dark_foreground_rgb"
+  cat <<EOF
+
+[Colors:Complementary]
+EOF
+  write_roles "$darker_background_rgb" "$dark_background_rgb" \
+    "$bright_foreground_rgb" "$dark_foreground_rgb"
+  cat <<EOF
+
+[Colors:Header]
+EOF
+  write_roles "$dark_background_rgb" "$lighter_background_rgb" \
+    "$foreground_rgb" "$dark_foreground_rgb"
+  cat <<EOF
+
+[Colors:Header][Inactive]
+EOF
+  write_roles "$darker_background_rgb" "$dark_background_rgb" \
+    "$dark_foreground_rgb" "$dark_foreground_rgb"
+  cat <<EOF
+
+[Colors:Selection]
+EOF
+  write_roles "$selection_rgb" "$accent_rgb" \
+    "$selection_foreground_rgb" "$light_foreground_rgb"
+  cat <<EOF
+
+[Colors:Tooltip]
+EOF
+  write_roles "$lighter_background_rgb" "$dark_background_rgb" \
+    "$bright_foreground_rgb" "$light_foreground_rgb"
+  cat <<EOF
+
+[Colors:View]
+EOF
+  write_roles "$dark_background_rgb" "$background_rgb" \
+    "$foreground_rgb" "$dark_foreground_rgb"
+  cat <<EOF
+
+[Colors:Window]
+EOF
+  write_roles "$background_rgb" "$lighter_background_rgb" \
+    "$foreground_rgb" "$dark_foreground_rgb"
+  cat <<EOF
+
+[General]
+ColorScheme=Hyprchroma
+Name=Hyprchroma
+shadeSortColumn=true
+
+[KDE]
+contrast=4
+
+[WM]
+activeBackground=$dark_background_rgb
+activeBlend=$bright_foreground_rgb
+activeForeground=$bright_foreground_rgb
+inactiveBackground=$darker_background_rgb
+inactiveBlend=$dark_foreground_rgb
+inactiveForeground=$dark_foreground_rgb
+EOF
+})
+
+scheme_changed=1
+# Read only when a regular file: a fifo planted in its place would block it.
+if [[ -f $scheme_file && ! -L $scheme_file && $scheme_content == "$(cat -- "$scheme_file" 2>/dev/null)" ]]; then
+  scheme_changed=0
+fi
+kde_icon_theme sync-qt-kde-theme
+
+# One Python start merges kdeglobals and hands the helper everything that
+# changed -- the scheme, the icon theme's files and kdeglobals -- in one
+# write-files request. It is given the scheme as
+# composed here rather than reading back the file it is about to write.
+# Nothing it prints is wanted: the sync parses this script's own output.
+#
+# No signal follows to ask running KDE apps to re-read kdeglobals; they take
+# the new colors when they restart. KConfigWatcher's ConfigChanged carries
+# a{saay}, and the a{sas} gdbus sent instead made Qt's decoder loop and allocate
+# without bound in any app watching kdeglobals -- EasyEffects grew 0.5 GB a
+# second until killed (issue #7). KGlobalSettings.notifyChange, the signal
+# that does repaint, reaches only apps on the KDE platform theme, which Kaizian
+# does not use. Do not add either back without testing against a real
+# KConfigWatcher; tests/test-kde-signal.sh fails if one is sent.
+  HYPRCHROMA_SCHEME_TEXT="$scheme_content"$'\n' /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" \
+    "$scheme_file" "$kdeglobals" "$kde_icon_name" "$scheme_changed" "${changed_files[@]}" >/dev/null <<'PY'
+import sys; HELPER = sys.argv.pop(1)  # this installation's own helper, handed over by the shell
+import hashlib
+import os
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+scheme_path = Path(sys.argv[1])
+globals_path = Path(sys.argv[2])
+icon_theme = sys.argv[3]
+scheme_changed = sys.argv[4] == "1"
+queued = sys.argv[5:]  # path, mode and content of each icon theme file to write
+scheme_text = os.environ["HYPRCHROMA_SCHEME_TEXT"]
+current_text = globals_path.read_text() if globals_path.exists() else ""
+scheme_hash = hashlib.sha1(scheme_text.encode()).hexdigest()
+
+
+def chunks(text):
+    preamble = []
+    sections = []
+    current = None
+    for line in text.splitlines():
+        if line.startswith("[") and line.endswith("]"):
+            current = [line]
+            sections.append(current)
+        elif current is None:
+            preamble.append(line)
+        else:
+            current.append(line)
+    return preamble, sections
+
+
+def set_key(section, key, value):
+    result = [section[0]]
+    written = False
+    for line in section[1:]:
+        if line.strip().startswith(f"{key}="):
+            if not written:
+                result.append(f"{key}={value}")
+                written = True
+        else:
+            result.append(line)
+    if not written:
+        result.append(f"{key}={value}")
+    return result
+
+
+_, scheme_sections = chunks(scheme_text)
+managed = [
+    section
+    for section in scheme_sections
+    if section[0].startswith("[Colors:")
+    or section[0].startswith("[ColorEffects:")
+    or section[0] == "[WM]"
+]
+
+preamble, existing_sections = chunks(current_text)
+output_sections = []
+found_general = False
+found_kde = False
+found_ui_settings = False
+found_icons = False
+for section in existing_sections:
+    header = section[0]
+    if (
+        header.startswith("[Colors:")
+        or header.startswith("[ColorEffects:")
+        or header == "[WM]"
+    ):
+        continue
+    if header == "[General]":
+        section = set_key(section, "ColorScheme", "Hyprchroma")
+        section = set_key(section, "ColorSchemeHash", scheme_hash)
+        found_general = True
+    elif header == "[KDE]":
+        section = set_key(section, "contrast", "4")
+        found_kde = True
+    elif header == "[Icons]" and icon_theme:
+        # KDE reads its icon theme here. Without it, the gtk3 platform theme
+        # decides, so KDE and GTK can disagree about which set to draw from.
+        section = set_key(section, "Theme", icon_theme)
+        found_icons = True
+    elif header == "[UiSettings]":
+        # KColorSchemeManager, which every KXmlGui app instantiates, reads the
+        # active scheme from [UiSettings] ColorScheme and ignores the one in
+        # [General]. Without it the manager overwrites the palette the platform
+        # theme supplied with its compiled-in Breeze defaults. KConfig merges
+        # kdeglobals into every application's config, so setting it here reaches
+        # every KDE app without touching a single per-application file.
+        section = set_key(section, "ColorScheme", "Hyprchroma")
+        found_ui_settings = True
+    output_sections.append(section)
+
+if not found_general:
+    output_sections.append([
+        "[General]",
+        "ColorScheme=Hyprchroma",
+        f"ColorSchemeHash={scheme_hash}",
+    ])
+if not found_kde:
+    output_sections.append(["[KDE]", "contrast=4"])
+if not found_ui_settings:
+    output_sections.append(["[UiSettings]", "ColorScheme=Hyprchroma"])
+if not found_icons and icon_theme:
+    output_sections.append(["[Icons]", f"Theme={icon_theme}"])
+output_sections.extend(managed)
+
+parts = []
+if preamble:
+    parts.append("\n".join(preamble).rstrip())
+parts.extend("\n".join(section).rstrip() for section in output_sections)
+updated_text = "\n\n".join(part for part in parts if part) + "\n"
+
+# Handed to the state helper, which creates each temporary and renames it
+# relative to a directory descriptor it has verified. This was the fifth copy
+# of an atomic_write that made the temporary name exclusive but still
+# resolved the destination directory by pathname.
+writes = []
+if scheme_changed:
+    writes.append((str(scheme_path), "644", scheme_text))
+for index in range(0, len(queued) - 2, 3):
+    writes.append(tuple(queued[index:index + 3]))
+globals_changed = updated_text != current_text
+if globals_changed:
+    mode = (
+        stat.S_IMODE(globals_path.stat().st_mode)
+        if globals_path.exists()
+        else 0o600
+    )
+    writes.append((str(globals_path), format(mode, "o"), updated_text))
+if writes:
+    subprocess.run(
+        [HELPER, "write-files"],
+        input=b"".join(os.fsencode(path) + b"\0" + mode.encode() + b"\0" + content.encode() + b"\0"
+                       for path, mode, content in writes),
+        check=True,
+    )
+PY

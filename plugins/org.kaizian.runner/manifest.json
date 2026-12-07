@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "org.kaizian.runner",
+  "name": "kaizian-runner",
+  "version": "1.0.0",
+  "author": "NobleDoodle",
+  "description": "A Raycast-style launcher for Kaizian: apps, every Kaizian action, calculator and frecency ranking. A fork of omacast by typecraft.",
+  "kinds": [
+    "menu"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "menu": "Launcher.qml"
+  }
+}

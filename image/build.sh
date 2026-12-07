@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Build Kaizian's system image: the complete installed system (packages, kernel, NVIDIA
+# modules, the patched Omarchy 4.6 desktop, the extras), packed as one squashfs that
+# the ISO carries and install.sh unpacks. Built once per ISO, so installing is a copy.
+#
+#   image/build.sh [outdir]      default ./out -> out/rootfs.squashfs (+ .info)
+#
+# Runs itself in a privileged debian:trixie container (podman, else docker), capped
+# at IMAGE_MEM (default 4g: the NVIDIA modules compile here). Needs out/extras from
+# extras/build.sh. Network is needed here, and only here.
+set -Eeuo pipefail
+
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+OUT=${1:-$REPO/out}
+IMAGE_MEM=${IMAGE_MEM:-4g}
+SUITE=${SUITE:-trixie}
+MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
+
+# ---- outside: hand over to a container ---------------------------------------------------
+if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
+    [[ -d $OUT/extras ]] || { echo "No $OUT/extras: run extras/build.sh first." >&2; exit 1; }
+    engine=$(command -v podman || command -v docker || true)
+    [[ -n $engine ]] || { echo "Needs podman or docker." >&2; exit 1; }
+    # The chroot needs device nodes, so it lives on a host directory mounted dev,suid,exec.
+    work_host=${IMAGE_WORKDIR:-/var/tmp/kaizian-image-work}
+    mkdir -p "$work_host"
+    devopts=""; [[ $(basename "$engine") == podman ]] && devopts=":dev,suid,exec"
+    echo "Building the system image in debian:$SUITE ($(basename "$engine"), memory cap $IMAGE_MEM)..."
+    exec "$engine" run --rm --privileged --memory="$IMAGE_MEM" \
+        -e KAIZIAN_IMAGE_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" -e KERNEL_FROM="${KERNEL_FROM:-stable}" \
+        -v "$REPO":/src:ro -v "$OUT":/out -v "$work_host":/work"$devopts" \
+        "docker.io/library/debian:$SUITE" /src/image/build.sh /out
+fi
+
+# ---- inside ----------------------------------------------------------------------------------
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq && apt-get install -y -qq --no-install-recommends debootstrap squashfs-tools ca-certificates >/dev/null
+started=$SECONDS
+R=/work/rootfs
+# Every mount at or under $R ($R itself is not a mount point, so findmnt -R would list nothing).
+mounts_under() { awk -v r="$R" '$5 == r || index($5, r "/") == 1 { print $5 }' /proc/self/mountinfo | sort -r; }
+unmount_all() { local m; for m in $(mounts_under); do umount -l "$m"; done; }
+trap 's=$?; unmount_all; ((s == 0)) || echo "image build FAILED (exit $s)"' EXIT
+unmount_all; rm -rf "${R:?}"; mkdir -p "$R"
+
+echo "== debootstrap $SUITE"
+debootstrap --arch=amd64 --components=main,contrib,non-free,non-free-firmware \
+    --include=locales,sudo,curl,wget,ca-certificates,git,gnupg,initramfs-tools,btrfs-progs,dosfstools,efibootmgr,cryptsetup,cryptsetup-initramfs,console-setup,keyboard-configuration,kmod,linux-base,dbus,systemd-sysv,python3,openssl,xz-utils,zstd,cpio,rsync,nano,less,iproute2,iputils-ping,pciutils \
+    "$SUITE" "$R" "$MIRROR" >/dev/null
+
+mkdir -p "$R/opt/kaizian-installer"
+tar -C /src --exclude=.git --exclude=out --exclude=iso --exclude=tests --exclude='branding/*-source.*' -cf - . |
+    tar -C "$R/opt/kaizian-installer" -xf -
+cp -R /out/extras "$R/opt/kaizian-installer/extras-bin"
+
+mount --rbind /dev "$R/dev"; mount --make-rslave "$R/dev"
+mount -t proc proc "$R/proc"
+mount --rbind /sys "$R/sys"; mount --make-rslave "$R/sys"
+mount -t tmpfs tmpfs "$R/run"
+cp -L /etc/resolv.conf "$R/etc/resolv.conf"
+# No daemon may start while packages install into the image.
+printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod 0755 "$R/usr/sbin/policy-rc.d"
+
+echo "== image stage (chroot/image.sh)"
+chroot "$R" /usr/bin/env -i HOME=/root TERM=dumb SUITE="$SUITE" DEBIAN_MIRROR="$MIRROR" KERNEL_FROM="${KERNEL_FROM:-stable}" \
+    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    /opt/kaizian-installer/chroot/image.sh
+
+unmount_all
+rm -f "$R/usr/sbin/policy-rc.d" "$R/etc/resolv.conf"
+rm -rf "${R:?}/opt/kaizian-installer"
+
+echo "== squashfs"
+left=$(mounts_under)
+[[ -z $left ]] || { echo "still mounted in the image: $left" >&2; exit 1; }
+rm -f /out/rootfs.squashfs.tmp
+# The empty mount points stay; anything inside the virtual filesystems never goes in.
+mksquashfs "$R" /out/rootfs.squashfs.tmp -comp zstd -Xcompression-level 15 -b 1M -mem 1G -noappend -quiet -no-progress \
+    -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'
+mv /out/rootfs.squashfs.tmp /out/rootfs.squashfs
+{
+    cat "$R/etc/kaizian/image"
+    echo "size=$(du -h /out/rootfs.squashfs | cut -f1)"
+    echo "unpacked=$(du -sh "$R" | cut -f1)"
+    echo "packages=$(chroot "$R" dpkg-query -W -f '.\n' | wc -l)"
+    echo "sha256=$(sha256sum /out/rootfs.squashfs | cut -d' ' -f1)"
+} > /out/rootfs.info
+rm -rf "${R:?}"
+cat /out/rootfs.info
+echo "== image built in $(( (SECONDS - started) / 60 )) min"

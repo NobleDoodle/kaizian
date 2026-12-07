@@ -1,0 +1,37 @@
+# Kaizian: the colors of the neon カ (deep night purple, magenta, violet, cyan, amber).
+mode = "dark"
+
+accent = "#9d7bec"
+selection = "#3a2050"
+selection_foreground = "#f2ecf8"
+muted = "#5a4766"
+
+splash_accent = "#9d7bec"
+splash_foreground = "#d9cee8"
+splash_background = "#150a1a"
+
+background = "#150a1a"
+dark_background = "#100714"
+darker_background = "#0b050e"
+lighter_background = "#2a1733"
+
+foreground = "#d9cee8"
+dark_foreground = "#8a7a99"
+light_foreground = "#e6dcf0"
+bright_foreground = "#f2ecf8"
+
+red = "#ff5c7a"
+yellow = "#ffd479"
+orange = "#fc9f42"
+green = "#7ee0a0"
+cyan = "#62c5fc"
+blue = "#7d8cff"
+magenta = "#fa49e1"
+brown = "#8a5a44"
+
+bright_red = "#ff8096"
+bright_yellow = "#ffe29e"
+bright_green = "#a3edbd"
+bright_cyan = "#8fd6fd"
+bright_blue = "#a1acff"
+bright_magenta = "#fc7ce9"

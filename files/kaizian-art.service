@@ -1,0 +1,14 @@
+[Unit]
+Description=Draw Kaizian's boot artwork for this display
+# Late and gentle: a new display gets its artwork from the next boot on.
+After=graphical.target
+ConditionPathExists=/usr/lib/kaizian/kaizian-art
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kaizian-art-sync --if-changed
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=graphical.target

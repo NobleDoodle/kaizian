@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Runs on an installed Kaizian test machine, as root (tests/live-apply.sh copies the repo over
+# and starts it): applies the image's post-install pieces to the running system, with the
+# same functions the image build uses (chroot/desktop.sh, chroot/look.sh), so a change can be
+# tried on real hardware before an ISO is built. A snapper snapshot comes first: every
+# stage can be undone from the Limine menu (or snapper undochange).
+#
+#   live-target.sh packages   pkexec, gtk-launch, every Recommends, mise/Mozilla/LocalSend
+#   live-target.sh desktop    the tree patched and renamed in place, then wired into the system
+#   live-target.sh user       each owner account: wheel, ~/.config/kaizian, About/screensaver art
+#   live-target.sh defaults   Kaizian's themes, plugins, Buoybar, spacing, font sizes, keybindings
+#   live-target.sh boot       artwork for this display, Plymouth, greetd handoff, initramfs, Limine
+#   live-target.sh all        all four, in that order
+set -Eeuo pipefail
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+export DEBIAN_FRONTEND=noninteractive
+SUITE=$(. /etc/os-release && echo "${VERSION_CODENAME:-trixie}")
+KAIZIAN_PLAIN=1
+# shellcheck source=../lib/common.sh
+source "$HERE/lib/common.sh"
+# shellcheck source=../chroot/look.sh
+source "$HERE/chroot/look.sh"
+# shellcheck source=../chroot/desktop.sh
+source "$HERE/chroot/desktop.sh"
+# shellcheck source=../chroot/defaults.sh
+source "$HERE/chroot/defaults.sh"
+[[ $EUID -eq 0 ]] || die "run as root"
+[[ -f /etc/kaizian/image ]] || die "not a Kaizian install (no /etc/kaizian/image)"
+trap 'die "stopped near line $LINENO"' ERR
+
+snapshot() {
+    command -v snapper >/dev/null || return 0
+    local n; n=$(snapper --no-dbus -c root create -p -c number -d "kaizian live: $1")
+    info "snapshot $n before '$1' (undo: snapper -c root undochange $n..0, or boot it from Limine)"
+}
+
+owners() {   # the people's accounts: uid >= 1000 with a home, in the sudo group
+    getent group sudo | cut -d: -f4 | tr ',' '\n' | while read -r u; do
+        [[ -n $u ]] && (( $(id -u "$u") >= 1000 )) && echo "$u"
+    done
+}
+
+stage_packages() {
+    # Snap goes (the image never has it; an app store brought it in here).
+    if dpkg-query -W snapd >/dev/null 2>&1; then
+        log "Removing Snap and its store plugin..."
+        apt-get purge -y -qq snapd gnome-software-plugin-snap >/dev/null
+        rm -rf /snap /var/snap /var/lib/snapd /var/cache/snapd
+    fi
+    log "Packages: apt update"
+    apt-get update -qq
+    install_backports pkexec libgtk-3-bin >/dev/null
+    look_recommends
+    desktop_vendor
+}
+
+stage_desktop() {
+    log "Desktop: patching and renaming $OMARCHY in place"
+    look_art_tools >/dev/null           # rebrand.sh draws the logos with kaizian-art (rsvg-convert)
+    install_core python3-fonttools >/dev/null
+    bash "$HERE/patches/apply.sh" "$OMARCHY"
+    bash "$HERE/patches/rebrand.sh" "$OMARCHY"
+    chmod -R a+rX "$OMARCHY"
+    desktop_wire
+    fc-cache -f >/dev/null 2>&1 || true
+    desktop_skel
+}
+
+stage_user() {
+    local u h
+    for u in $(owners); do
+        h=$(getent passwd "$u" | cut -d: -f6)
+        log "User $u"
+        getent group wheel >/dev/null || groupadd --system wheel
+        usermod -aG wheel "$u"
+        [[ -e $h/.config/kaizian ]] || runuser -u "$u" -- ln -s omarchy "$h/.config/kaizian"
+        runuser -u "$u" -- mkdir -p "$h/.config/omarchy/branding"
+        local f src
+        for f in about:icon screensaver:logo; do
+            src=$OMARCHY/${f#*:}.txt
+            dst=$h/.config/omarchy/branding/${f%%:*}.txt
+            if [[ -f $dst ]] && ! cmp -s "$src" "$dst"; then cp -p "$dst" "$dst.pre-kaizian"; fi
+            install -o "$u" -g "$u" -m 0644 "$src" "$dst"
+        done
+    done
+}
+
+# Kaizian's defaults into the system and /etc/skel, then into each owner's home (plugins,
+# Buoybar and the layout, spacing, font sizes, keybindings), keeping a copy of what it replaces.
+stage_defaults() {
+    defaults_system
+    local u h stamp f
+    stamp=$(date +%Y%m%d%H%M%S)
+    for u in $(owners); do
+        h=$(getent passwd "$u" | cut -d: -f6)
+        log "Defaults for $u"
+        for f in .config/omarchy/shell.json .config/hypr/bindings.lua .config/hypr/hyprland.lua \
+                 .config/ghostty/config .config/alacritty/alacritty.toml .config/kitty/kitty.conf; do
+            [[ -f $h/$f ]] && cp -p "$h/$f" "$h/$f.pre-defaults-$stamp"
+        done
+        defaults_home "$h"
+        chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr"
+        for f in .config/ghostty .config/alacritty .config/kitty; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
+    done
+    return 0
+}
+
+stage_boot() {
+    log "Boot: artwork for this display, Plymouth, greetd handoff"
+    look_art_tools >/dev/null
+    install -m 0644 "$HERE/files/limine/look.conf" /etc/kaizian/limine-look.conf
+    put limine-snapper-sync /usr/local/sbin/limine-snapper-sync
+    look_plymouth
+    look_greetd
+    # The session's output to the journal (machine.sh writes these commands at install).
+    sed -i -E 's/^command = "uwsm start hyprland.desktop"$/command = "systemd-cat --identifier=kaizian-session uwsm start hyprland.desktop"/;
+               s/--cmd '\''uwsm start hyprland.desktop'\''/--cmd '\''systemd-cat --identifier=kaizian-session uwsm start hyprland.desktop'\''/' /etc/greetd/config.toml
+    grep -q 'systemd-cat --identifier=kaizian-session' /etc/greetd/config.toml || warn "greetd config.toml: session not wrapped"
+    systemctl enable kaizian-art.service >/dev/null 2>&1
+    sysctl -q --system >/dev/null 2>&1 || true
+    log "Rebuilding the initramfs (the splash lives there) and the Limine menu..."
+    update-initramfs -u -k all >/dev/null
+    look_check_initramfs
+    /usr/local/sbin/limine-snapper-sync
+    info "reboot to see the new unlock screen and the handoff"
+}
+
+stage=${1:-}
+case $stage in
+    packages|desktop|user|defaults|boot) snapshot "$stage"; "stage_$stage" ;;
+    all) snapshot all; stage_packages; stage_desktop; stage_user; stage_defaults; stage_boot ;;
+    *) sed -n '2,14p' "$0" >&2; exit 2 ;;
+esac
+log "live $stage: done"

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Adapted from KiziCat/debian_gaming (GPL-3.0).
+# Called by /etc/apt/apt.conf.d/80-kaizian-snapper around every dpkg run.
+# Creates a snapper pre/post pair and refreshes the Limine menu. Never blocks apt.
+STATE=/run/apt-snapper.pre
+CFG=root
+command -v snapper >/dev/null 2>&1 || exit 0
+mountpoint -q /.snapshots || exit 0
+case ${1:-} in
+    pre)
+        n=$(snapper --no-dbus -c "$CFG" create -t pre -p -c number -d "apt transaction" 2>/dev/null) || exit 0
+        echo "$n" > "$STATE"
+        /usr/local/sbin/limine-snapper-sync >/dev/null 2>&1
+        ;;
+    post)
+        [[ -s $STATE ]] || exit 0
+        pre=$(cat "$STATE"); rm -f "$STATE"
+        snapper --no-dbus -c "$CFG" create -t post --pre-number "$pre" -c number -d "apt transaction" >/dev/null 2>&1
+        snapper --no-dbus -c "$CFG" cleanup number >/dev/null 2>&1
+        /usr/local/sbin/limine-snapper-sync >/dev/null 2>&1
+        ;;
+esac
+exit 0

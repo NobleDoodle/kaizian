@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Live ISO launcher: runs the installer, which needs no network (the system is
+# on the ISO, prebuilt). Output is also
+# written to /var/log/kaizian-install.log and the serial console (VM tests).
+set -uo pipefail
+
+LOG=/var/log/kaizian-install.log
+
+# shellcheck source=../lib/common.sh
+source /opt/kaizian-installer/lib/common.sh
+banner() {
+    if ((UI)); then
+        ui_clear
+        ui_center $((UI_TOP + 10)) "${U_SOFT}$1"
+        ui_at $((UI_TOP + 12)) 1
+    else
+        clear; printf '\n   Kaizian — installer\n\n   %s\n\n' "$1"
+    fi
+}
+banner "Starting the installer..."
+
+[[ -d /sys/firmware/efi ]] || { banner "Booted in legacy BIOS mode: reboot and pick the UEFI boot entry."; ui_done; exec bash -l; }
+
+# Drop keys pressed while the ISO was booting, so none of them answers the first question.
+while read -r -t 0.2 -n 1024 _ </dev/tty 2>/dev/null; do :; done
+
+out=(tee -a "$LOG")
+[[ -w /dev/ttyS0 ]] && out+=(/dev/ttyS0)
+cd /opt/kaizian-installer || { echo "   /opt/kaizian-installer is missing from this ISO."; exec bash -l; }
+if ((UI)); then
+    # The installer draws its own screens; its output goes to the log and serial port only.
+    KAIZIAN_QUIET=1 ./install.sh 2>&1 | "${out[@]}" >/dev/null
+else
+    ./install.sh 2>&1 | "${out[@]}"
+fi
+status=${PIPESTATUS[0]}
+if ((status == 0)); then
+    echo "KAIZIAN-INSTALL-DONE" | "${out[@]}" >/dev/null
+else
+    echo "KAIZIAN-INSTALL-FAILED $status" | "${out[@]}"
+    echo "   The log is in $LOG. Type kaizian-launch to try again."
+fi
+exec bash -l

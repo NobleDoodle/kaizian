@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.nobledoodle.buoybar",
+  "name": "Buoybar",
+  "version": "1.0.0",
+  "author": "NobleDoodle",
+  "description": "Floating Kaizian bar that mirrors Hyprland gaps, rounding and the active window border",
+  "kinds": [
+    "bar"
+  ],
+  "entryPoints": {
+    "bar": "Bar.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.bar"
+  }
+}

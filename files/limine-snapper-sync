@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# limine-snapper-sync — rewrite /boot/limine.conf from the installed kernels and
+# snapper snapshots. Adapted from KiziCat/debian_gaming (GPL-3.0, see NOTICE) for
+# an encrypted root and Kaizian's bootloader look.
+#
+# Limine reads FAT, not Btrfs, so for every snapper snapshot N this
+#   (a) makes a writable clone /.rescue/N (the snapshot itself stays read-only)
+#   (b) keeps a copy of the matching kernel + initramfs on the ESP in /boot/snapshots/N/
+# and adds an entry that boots the clone with rootflags=subvol=@rescue/N. The
+# initramfs carries crypttab, so a snapshot entry asks for the disk password too.
+# Idempotent, and takes a lock.
+set -uo pipefail
+
+CONF_FILE=/etc/default/kaizian-limine
+LOOK_FILE=/etc/kaizian/limine-look.conf
+# shellcheck disable=SC1090
+[[ -r $CONF_FILE ]] && . "$CONF_FILE"
+: "${ESP:=/boot}" "${TIMEOUT:=1}" "${CMDLINE:=quiet splash}"
+: "${ROOT_SUBVOL:=@}" "${SNAP_DIR:=/.snapshots}" "${RESCUE_DIR:=/.rescue}"
+: "${ROOT_DEV:?ROOT_DEV missing in $CONF_FILE}"
+
+say() { echo "limine-snapper-sync: $*" >&2; }
+
+mountpoint -q "$ESP" || { say "$ESP is not mounted, skipping"; exit 0; }
+exec 9>/run/limine-snapper-sync.lock
+flock 9
+
+# ---- 1. Limine's EFI binary, also as the firmware's fallback loader --------------------
+EFI_SRC=/usr/local/share/limine/BOOTX64.EFI
+if [[ -f $EFI_SRC ]]; then
+    for d in EFI/limine EFI/BOOT; do
+        mkdir -p "$ESP/$d"
+        cmp -s "$EFI_SRC" "$ESP/$d/BOOTX64.EFI" || install -m 0644 "$EFI_SRC" "$ESP/$d/BOOTX64.EFI"
+    done
+fi
+
+# Kaizian's bootloader wallpaper (Limine reads it from the ESP).
+WALL_SRC=/usr/share/kaizian/limine/wallpaper.png
+if [[ -f $WALL_SRC ]]; then
+    mkdir -p "$ESP/kaizian"
+    cmp -s "$WALL_SRC" "$ESP/kaizian/wallpaper.png" || install -m 0644 "$WALL_SRC" "$ESP/kaizian/wallpaper.png"
+fi
+
+# emit_boot <kernel-version> <subvolume> <path-prefix-on-ESP>
+emit_boot() {
+    printf '    protocol: linux\n'
+    printf '    path: boot():/%svmlinuz-%s\n' "$3" "$1"
+    printf '    module_path: boot():/%sinitrd.img-%s\n' "$3" "$1"
+    printf '    cmdline: root=%s rootflags=subvol=%s rw %s\n' "$ROOT_DEV" "$2" "$CMDLINE"
+}
+
+xml_field() { sed -n "s|.*<$1>\\(.*\\)</$1>.*|\\1|p" "$2" 2>/dev/null | head -n1; }
+
+# ---- 2. kernels on the ESP, newest first -------------------------------------------------
+mapfile -t vers < <(
+    for f in "$ESP"/vmlinuz-*; do
+        [[ -e $f ]] || continue
+        v=${f##*/vmlinuz-}
+        [[ -e $ESP/initrd.img-$v ]] && echo "$v"
+    done | sort -Vr
+)
+if ((${#vers[@]} == 0)); then say "no kernels on $ESP, limine.conf left alone"; exit 0; fi
+
+# ---- 3. snapshot entries (clone + kernel copy) -------------------------------------------
+snapshot_entries() {
+    # Without both subvolumes mounted, pruning below would delete everything.
+    mountpoint -q "$SNAP_DIR" && mountpoint -q "$RESCUE_DIR" || return 0
+    mkdir -p "$ESP/snapshots"
+    local id base date type desc v dst m
+    while read -r id; do
+        base=$SNAP_DIR/$id
+        [[ -d $base/snapshot ]] || continue
+        date=$(xml_field date "$base/info.xml")
+        type=$(xml_field type "$base/info.xml")
+        desc=$(xml_field description "$base/info.xml" | tr '/' ' ' | tr -cd '[:alnum:] ._:+-')
+
+        if [[ ! -d $RESCUE_DIR/$id ]]; then
+            btrfs subvolume snapshot "$base/snapshot" "$RESCUE_DIR/$id" >/dev/null 2>&1 \
+                || { say "cannot clone snapshot $id"; continue; }
+        fi
+
+        # The snapshot's newest kernel whose modules it holds.
+        v=$(for m in "$base"/snapshot/usr/lib/modules/*/; do [[ -e ${m}modules.dep ]] && basename "$m"; done | sort -Vr | head -n1)
+        [[ -n $v ]] || continue
+        dst=$ESP/snapshots/$id
+        if [[ ! -e $dst/vmlinuz-$v || ! -e $dst/initrd.img-$v ]]; then
+            [[ -e $ESP/vmlinuz-$v && -e $ESP/initrd.img-$v ]] || continue
+            mkdir -p "$dst"
+            if ! { cp "$ESP/vmlinuz-$v" "$dst/vmlinuz-$v.part" && cp "$ESP/initrd.img-$v" "$dst/initrd.img-$v.part" \
+                   && mv -f "$dst/vmlinuz-$v.part" "$dst/vmlinuz-$v" && mv -f "$dst/initrd.img-$v.part" "$dst/initrd.img-$v"; }; then
+                say "could not copy kernel $v for snapshot $id (ESP full?)"
+                rm -f "$dst"/*.part
+                continue
+            fi
+        fi
+        printf '//%s  %s  %s  (%s)\n' "$id" "$date" "${desc:-$type}" "$v"
+        emit_boot "$v" "@rescue/$id" "snapshots/$id/"
+    done < <(find "$SNAP_DIR" -mindepth 1 -maxdepth 1 -type d -regex '.*/[0-9]+' -printf '%f\n' | sort -nr)
+
+    # Drop clones and kernel copies of snapshots snapper has deleted.
+    for m in "$RESCUE_DIR"/*; do
+        [[ -d $m ]] || continue; id=${m##*/}
+        [[ $id =~ ^[0-9]+$ && ! -d $SNAP_DIR/$id/snapshot ]] && btrfs subvolume delete "$m" >/dev/null 2>&1
+    done
+    for m in "$ESP"/snapshots/*; do
+        [[ -d $m ]] || continue; id=${m##*/}
+        [[ $id =~ ^[0-9]+$ && ! -d $SNAP_DIR/$id/snapshot ]] && rm -rf "$m"
+    done
+}
+SNAP_OUT=$(snapshot_entries)
+
+# ---- 4. write limine.conf ----------------------------------------------------------------
+tmp=$ESP/limine.conf.new
+{
+    echo "timeout: $TIMEOUT"
+    echo "default_entry: 1"
+    if [[ -r $LOOK_FILE ]]; then cat "$LOOK_FILE"; else echo "interface_branding: Kaizian"; fi
+    echo
+    echo "/Kaizian"
+    emit_boot "${vers[0]}" "$ROOT_SUBVOL" ""
+    echo
+    if ((${#vers[@]} > 1)); then
+        echo "/Older kernels"
+        for v in "${vers[@]:1}"; do
+            echo "//Kernel $v"
+            emit_boot "$v" "$ROOT_SUBVOL" ""
+        done
+        echo
+    fi
+    if [[ -n $SNAP_OUT ]]; then
+        echo "/Snapshots"
+        echo "$SNAP_OUT"
+        echo
+    fi
+} > "$tmp" && mv -f "$tmp" "$ESP/limine.conf"
+
+say "limine.conf updated: kernels=${#vers[@]} snapshots=$(grep -c '^//[0-9]' "$ESP/limine.conf")"

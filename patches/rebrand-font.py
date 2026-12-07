@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Puts the Kaizian mark in Omarchy's icon font in place of the Omarchy logo (U+E900),
+which the bar's menu button and the shell's own notifications draw.
+
+  rebrand-font.py <omarchy.ttf> <polygons.json from kaizian-art glyph-json>
+
+Needs fontTools (python3-fonttools). The mark keeps the old glyph's advance and is
+fitted, centered, into the box the old glyph filled, so it sits where the logo sat.
+"""
+import json
+import sys
+
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont
+
+font_path, polys_path = sys.argv[1], sys.argv[2]
+polys = json.load(open(polys_path))
+font = TTFont(font_path)
+glyph_name = font.getBestCmap().get(0xE900)
+if not glyph_name:
+    sys.exit("rebrand-font: the font has no U+E900")
+glyphs = font.getGlyphSet()
+bp = BoundsPen(glyphs)
+glyphs[glyph_name].draw(bp)
+if not bp.bounds:
+    sys.exit("rebrand-font: U+E900 is empty")
+gx0, gy0, gx1, gy1 = bp.bounds
+
+xs = [x for p in polys for x, _ in p]
+ys = [y for p in polys for _, y in p]
+mx0, mx1, my0, my1 = min(xs), max(xs), min(ys), max(ys)
+k = min((gx1 - gx0) / (mx1 - mx0), (gy1 - gy0) / (my1 - my0))
+ox = gx0 + ((gx1 - gx0) - (mx1 - mx0) * k) / 2
+oy = gy0 + ((gy1 - gy0) - (my1 - my0) * k) / 2
+
+pen = TTGlyphPen(glyphs)
+for p in polys:
+    # y flips (the mark is y down, fonts are y up); reversing keeps outer contours clockwise.
+    pts = [(round(ox + (x - mx0) * k), round(oy + (my1 - y) * k)) for x, y in reversed(p)]
+    pen.moveTo(pts[0])
+    for q in pts[1:]:
+        pen.lineTo(q)
+    pen.closePath()
+font["glyf"][glyph_name] = pen.glyph()
+font["glyf"][glyph_name].recalcBounds(font["glyf"])
+font.save(font_path)
+print(f"rebrand-font: U+E900 ({glyph_name}) is the Kaizian mark")

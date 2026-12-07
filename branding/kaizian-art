@@ -1,0 +1,708 @@
+#!/usr/bin/env python3
+"""Kaizian artwork, drawn from code at any size.
+
+Every mark is geometry: thick polylines turned into polygons, clipped and
+filled, so each picture is rendered for the pixels of the screen it is shown on
+instead of scaled from a fixed image. Standard library only; PNGs come from
+rsvg-convert (librsvg2-bin).
+
+  kaizian-art card W H OUT.png        title card (boot menu, shutdown, ISO)
+  kaizian-art plymouth DIR W H        the unlock screen's pieces + shutdown card
+  kaizian-art mark SIZE OUT.png       the カ mark alone, transparent
+  kaizian-art svg card|mark W H       the SVG itself, on stdout
+  kaizian-art qml-path wordmark|mark  fill path data for QtQuick.Shapes (WindingFill)
+  kaizian-art glyph-json              the カ mark's polygons, for the icon font
+  kaizian-art qml-logo                the shell's startup-cover Logo.qml (theme-colored)
+  kaizian-art ascii wordmark|mark COLS  block-character art (about, screensaver)
+  kaizian-art ascii-full wordmark COLS  full blocks only (the installer's console font)
+  kaizian-art native-size             W H of the main display, from /sys
+"""
+import math
+import os
+import subprocess
+import sys
+import tempfile
+
+# ---- palette ---------------------------------------------------------------------------
+BG = "#150a1a"          # the splash and boot background (kept: tests look for it)
+BG_GLOW = "#24122e"     # center of the card's soft light
+MAGENTA = "#fa49e1"
+VIOLET = "#9d7bec"
+CYAN = "#62c5fc"
+AMBER = "#fc9f42"
+TEXT = "#d9cee8"
+TRACK = "#2a1733"
+
+# ---- geometry --------------------------------------------------------------------------
+# A stroke is (points, width). stroke_polygon() offsets the centerline by half the
+# width on each side with miter joins and butt ends; clip() cuts the result by
+# half-planes, which is how the letters get their flat tops and bottoms.
+
+
+def _sub(a, b): return (a[0] - b[0], a[1] - b[1])
+def _add(a, b): return (a[0] + b[0], a[1] + b[1])
+def _mul(a, k): return (a[0] * k, a[1] * k)
+
+
+def _norm(v):
+    d = math.hypot(*v)
+    return (v[0] / d, v[1] / d)
+
+
+def _perp(v): return (-v[1], v[0])
+
+
+def _line_x(p1, d1, p2, d2):
+    """Intersection of p1 + t*d1 and p2 + u*d2 (None when parallel)."""
+    den = d1[0] * d2[1] - d1[1] * d2[0]
+    if abs(den) < 1e-9:
+        return None
+    t = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den
+    return _add(p1, _mul(d1, t))
+
+
+def _side(pts, w, sign):
+    """One edge of the stroke: the centerline offset by sign*w/2, mitered."""
+    h = w / 2 * sign
+    out = []
+    n = len(pts)
+    for i in range(n):
+        if i == 0:
+            d = _norm(_sub(pts[1], pts[0]))
+            out.append(_add(pts[0], _mul(_perp(d), h)))
+        elif i == n - 1:
+            d = _norm(_sub(pts[-1], pts[-2]))
+            out.append(_add(pts[-1], _mul(_perp(d), h)))
+        else:
+            d0 = _norm(_sub(pts[i], pts[i - 1]))
+            d1 = _norm(_sub(pts[i + 1], pts[i]))
+            a = _add(pts[i - 1], _mul(_perp(d0), h))
+            b = _add(pts[i], _mul(_perp(d1), h))
+            x = _line_x(a, d0, b, d1)
+            out.append(x if x else _add(pts[i], _mul(_perp(d0), h)))
+    return out
+
+
+def stroke_polygon(pts, w):
+    return _side(pts, w, 1) + list(reversed(_side(pts, w, -1)))
+
+
+def extend(pts, a=0.0, b=0.0):
+    """Lengthen the first segment backwards by a and the last forwards by b."""
+    pts = list(pts)
+    if a:
+        d = _norm(_sub(pts[0], pts[1]))
+        pts[0] = _add(pts[0], _mul(d, a))
+    if b:
+        d = _norm(_sub(pts[-1], pts[-2]))
+        pts[-1] = _add(pts[-1], _mul(d, b))
+    return pts
+
+
+def clip(poly, keep):
+    """Sutherland-Hodgman against one half-plane: keep(p) -> signed distance (>= 0 kept)."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        dp, dq = keep(p), keep(q)
+        if dp >= 0:
+            out.append(p)
+        if (dp >= 0) != (dq >= 0):
+            t = dp / (dp - dq)
+            out.append(_add(p, _mul(_sub(q, p), t)))
+    return out
+
+
+def clip_box(poly, x0, y0, x1, y1):
+    for f in (lambda p: p[1] - y0, lambda p: y1 - p[1],
+              lambda p: p[0] - x0, lambda p: x1 - p[0]):
+        poly = clip(poly, f)
+        if not poly:
+            break
+    return poly
+
+
+def quad(p0, c, p1, n=24):
+    """A quadratic Bezier as a polyline (the joins between its pieces are invisible)."""
+    return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0],
+             (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1])
+            for t in (i / n for i in range(n + 1))]
+
+
+def area(poly):
+    return sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
+               for i in range(len(poly))) / 2
+
+
+def oriented(poly):
+    """Every polygon clockwise on screen, so nonzero filling unions overlaps."""
+    return poly if area(poly) > 0 else list(reversed(poly))
+
+
+# ---- the wordmark ----------------------------------------------------------------------
+# Cap height 100, y down. Geometric monoline capitals: straight strokes, flat cuts.
+CAP = 100.0
+WEIGHT = 11.5            # stroke width at cap height 100
+TRACK_UNITS = 40.0       # space between letters
+
+
+def _letter(ch, weight=None):
+    s = weight or WEIGHT
+    h = s / 2
+    E = 30  # extension beyond the band, cut off by the clip
+    if ch == "K":
+        w = 68
+        arm = [(h, 66), (w - 1, 0)]
+        t = 0.42                                   # where the leg leaves the arm
+        j = (arm[0][0] + (arm[1][0] - arm[0][0]) * t, arm[0][1] + (arm[1][1] - arm[0][1]) * t)
+        strokes = [[(h, -E), (h, CAP + E)], extend(arm, 0, E), extend([j, (w - 3, CAP)], 0, E)]
+    elif ch == "A":
+        w = 76
+        apex = (w / 2, -4)
+        strokes = [extend([(h + 1, CAP), apex, (w - h - 1, CAP)], E, E),
+                   [(16, 68), (w - 16, 68)]]
+    elif ch == "I":
+        w = s
+        strokes = [[(h, -E), (h, CAP + E)]]
+    elif ch == "Z":
+        w = 64
+        strokes = [[(-E, h), (w - 2, h), (2, CAP - h), (w + E, CAP - h)]]
+    elif ch == "N":
+        w = 70
+        strokes = [[(h, -E), (h, CAP + E)], [(w - h, -E), (w - h, CAP + E)],
+                   extend([(h, 0), (w - h, CAP)], E, E)]
+    else:
+        raise ValueError(ch)
+    polys = []
+    for pts in strokes:
+        p = clip_box(stroke_polygon(pts, s), 0, 0, w, CAP)
+        if len(p) >= 3:
+            polys.append(oriented(p))
+    return w, polys
+
+
+def wordmark(text="KAIZIAN", weight=None):
+    """Polygons of the word at cap height 100, and its width."""
+    x, polys = 0.0, []
+    for i, ch in enumerate(text):
+        w, ps = _letter(ch, weight)
+        polys += [[(px + x, py) for px, py in p] for p in ps]
+        x += w + (TRACK_UNITS if i < len(text) - 1 else 0)
+    return x, polys
+
+
+# ---- the カ mark (100 x 100) -------------------------------------------------------------
+# Traced from the original neon sign (branding history: kaizian-mark-source.jpg) on a
+# 100-unit grid. The sign is ONE tube running round the letter's outline, with a single
+# break at the top between the sweep and the right half of the bar; its color runs pink
+# (left) -> violet (the sweep's top) -> cyan (the right loop); three amber sparks.
+MARK_TUBE = 3.6          # the tube's width, in mark units
+
+
+def spline(pts, n=8):
+    """A Catmull-Rom curve through the points (n samples between each pair)."""
+    out = []
+    p = [pts[0]] + list(pts) + [pts[-1]]
+    for i in range(1, len(p) - 2):
+        p0, p1, p2, p3 = p[i - 1], p[i], p[i + 1], p[i + 2]
+        for j in range(n):
+            t = j / n
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * ((2 * p1[c]) + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 +
+                                    (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3) for c in (0, 1)))
+    out.append(pts[-1])
+    return out
+
+
+# Tube centerlines measured on the original sign's pixels (100 units = its height).
+def mark_tube():
+    """The tube's centerline, one open polyline (the gap at the top is its two ends)."""
+    p = [(50.2, 27.8), (53.2, 2.3), (41.8, 1.7), (38.9, 25.6), (7.8, 25.6), (7.8, 37.5)]
+    p += spline([(37.1, 37.5), (35.4, 45), (32.3, 55), (27.6, 65), (20.5, 75), (9.9, 85), (3.0, 89.9)])  # sweep, outside
+    p += [(12.4, 97.7)]                                                                                   # its cut end
+    p += spline([(16.4, 95), (22.2, 90), (27.1, 85), (34.8, 75), (40.3, 65), (44.2, 55), (46.9, 45), (48.4, 37.5)])  # inside
+    p += spline([(73.6, 37.5), (72.7, 45), (71.5, 55), (70.3, 65), (68.4, 75), (66.9, 81.5), (63.0, 84.8),
+                 (56.0, 84.6), (46.9, 84.2)])                                                                           # stem inside, into the hook
+    p += [(50.1, 96.6)]                                                                     # the hook's slanted end
+    p += spline([(60.0, 96.7), (66.0, 96.2), (70.0, 95.1), (73.6, 92.6), (75.4, 90), (77.8, 85), (80.4, 75), (82.0, 65),
+                 (83.3, 55), (84.5, 45), (85.2, 37.5), (85.6, 32), (84.2, 28.2), (81.0, 26.0), (76.0, 25.6)])  # bottom, stem outside, top corner
+    p += [(56.5, 25.6)]                                                                                   # the bar's right half, to the gap
+    return p
+
+
+def tube_polys(pts, w, miter_limit=6.0):
+    """A stroked polyline as plain filled pieces (one band per segment, a mitered wedge
+    at each outer corner), for renderers that fill gradients but not gradient strokes."""
+    h = w / 2
+    out = []
+    for i in range(len(pts) - 1):
+        d = _sub(pts[i + 1], pts[i])
+        if math.hypot(*d) < 1e-9:
+            continue
+        n = _mul(_perp(_norm(d)), h)
+        out.append(oriented([_add(pts[i], n), _add(pts[i + 1], n), _sub(pts[i + 1], n), _sub(pts[i], n)]))
+    for i in range(1, len(pts) - 1):
+        d0, d1 = _sub(pts[i], pts[i - 1]), _sub(pts[i + 1], pts[i])
+        if math.hypot(*d0) < 1e-9 or math.hypot(*d1) < 1e-9:
+            continue
+        d0, d1 = _norm(d0), _norm(d1)
+        cross = d0[0] * d1[1] - d0[1] * d1[0]
+        if abs(cross) < 1e-6:
+            continue
+        side = -1 if cross > 0 else 1          # the outer side of the turn
+        a = _add(pts[i], _mul(_perp(d0), h * side))
+        b = _add(pts[i], _mul(_perp(d1), h * side))
+        m = _line_x(a, d0, b, d1)
+        if m and math.hypot(*_sub(m, pts[i])) <= miter_limit * h:
+            out.append(oriented([pts[i], a, m, b]))
+        else:
+            out.append(oriented([pts[i], a, b]))
+    return out
+
+
+def mark_sparks():
+    """The three amber sparks (outlines measured on the original): a flat dash above the
+    bar, and two slivers along the sweep and the stem, cut flat on top."""
+    top = [(59.1, 18.2), (63.9, 12.8), (72.4, 12.8), (67.6, 18.2)]
+    left = spline([(21.6, 46.0), (20.1, 50), (17.7, 55), (15.0, 60)], 4) + [(13.4, 63.0)] + \
+        spline([(16.4, 65.6), (17.7, 64), (20.3, 60), (22.9, 55), (25.1, 50), (26.3, 46.5), (26.6, 46.0)], 4)
+    right = spline([(89.3, 76.5), (89.1, 77), (88.2, 80), (86.8, 85), (84.9, 90), (82.5, 95), (81.8, 96.2)], 4) + \
+        spline([(85.6, 98.3), (86.5, 97.5), (87.8, 95), (89.9, 90), (91.7, 85), (93.2, 80), (94.0, 77), (94.2, 76.5)], 4)
+    return [oriented(top), oriented(left), oriented(right)]
+
+
+def mark_strokes(weight=14.5):
+    """The letter as two solid strokes (icon font, terminal art: sizes too small for a tube)."""
+    bent = [(6, 32), (76, 32)] + quad((76, 32), (80.5, 32), (80.3, 38))[1:] + \
+        [(75.2, 82)] + quad((75.2, 82), (74.5, 90.5), (66, 90.5))[1:] + [(47, 90.5)]
+    sweep = [(47.5, 0), (45.5, 32)] + quad((45.5, 32), (41, 74), (6.5, 95))[1:]
+    return [(bent, weight), (sweep, weight)]
+
+
+def mark_polys(weight=14.5):
+    return [oriented(stroke_polygon(p, w)) for p, w in mark_strokes(weight)]
+
+
+def neon_mark(uid, size, x, y, glow=True):
+    """SVG for the neon mark in a size x size box at (x, y)."""
+    pad = MARK_TUBE / 2 + 0.5
+    k = size / (100 + 2 * pad)
+    ox, oy = x + pad * k, y + pad * k
+    tube = mark_tube()
+    d = "M" + " L".join(f"{ox + px * k:.2f} {oy + py * k:.2f}" for px, py in tube)
+    # Color along the letter: a gradient across it, tilted so the hook (low, left of the
+    # stem) is already cyan while the sweep's top is still violet.
+    gx0, gy0, gx1, gy1 = ox + 30 * k, oy + 0 * k, ox + 30 * k + 30 * k, oy + 4.5 * k
+    defs = (f'<linearGradient id="{uid}g" gradientUnits="userSpaceOnUse" x1="{gx0:.1f}" y1="{gy0:.1f}" '
+            f'x2="{gx1:.1f}" y2="{gy1:.1f}"><stop offset="0.25" stop-color="{MAGENTA}"/>'
+            f'<stop offset="0.62" stop-color="{VIOLET}"/><stop offset="1" stop-color="{CYAN}"/></linearGradient>' +
+            _glow(f"{uid}f", size * 0.025))
+    tube_svg = (f'<path d="{d}" fill="none" stroke="url(#{uid}g)" stroke-width="{MARK_TUBE * k:.2f}" '
+                f'stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>')
+    sparks = f'<path d="{path_d(mark_sparks(), k, k, ox, oy)}" fill="{AMBER}"/>'
+    body = ""
+    if glow:
+        body += f'<g opacity="0.45" filter="url(#{uid}f)">{tube_svg}{sparks}</g>'
+    body += tube_svg + sparks
+    return defs, body
+
+
+# ---- the katakana line: カイジアン (each glyph 100 x 100) ---------------------------------
+def kana_strokes():
+    k = [s for s, _ in mark_strokes()]
+    i = [quad((74, 10), (54, 40), (12, 60)), [(50, 36), (50, 96)]]
+    ji = [[(20, 24), (32, 32)], [(14, 48), (26, 56)],
+          quad((16, 90), (66, 78), (86, 30)),
+          [(76, 6), (80, 18)], [(88, 4), (92, 16)]]
+    a = [[(12, 18), (86, 18)] + quad((86, 18), (74, 40), (58, 48))[1:],
+         [(46, 34), (45, 52)] + quad((45, 52), (42, 80), (24, 94))[1:]]
+    n = [[(18, 26), (32, 38)], quad((16, 90), (70, 76), (88, 26))]
+    return [k, i, ji, a, n]
+
+
+def kana_polys(weight=8.0, gap=46.0):
+    x, polys = 0.0, []
+    for g in kana_strokes():
+        for s in g:
+            p = oriented(stroke_polygon(s, weight))
+            polys.append([(px + x, py) for px, py in p])
+        x += 100 + gap
+    return x - gap, polys
+
+
+# ---- SVG -------------------------------------------------------------------------------
+def path_d(polys, sx=1.0, sy=1.0, dx=0.0, dy=0.0, prec=2):
+    out = []
+    for p in polys:
+        pts = [f"{px * sx + dx:.{prec}f} {py * sy + dy:.{prec}f}" for px, py in p]
+        out.append("M" + " L".join(pts) + "Z")
+    return " ".join(out)
+
+
+def _gradient(gid, x0, y0, x1, y1, stops):
+    s = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops)
+    return (f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" '
+            f'x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}">{s}</linearGradient>')
+
+
+NEON = [(0, MAGENTA), (0.55, VIOLET), (1, CYAN)]
+
+
+def _glow(fid, r):
+    return (f'<filter id="{fid}" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">'
+            f'<feGaussianBlur stdDeviation="{r:.2f}"/></filter>')
+
+
+def card_svg(W, H, background=True):
+    """The title card for a W x H screen: the mark over the word over the kana."""
+    u = min(W / 1920, H / 1080)           # 1 at 1080p, and never wider than the screen
+    mark_px = 176 * u
+    cap = 68 * u
+    kana_px = 28 * u
+    gap1, gap2 = 50 * u, 34 * u
+    ww, wpolys = wordmark()
+    kw, kpolys = kana_polys()
+    word_w = ww * cap / CAP
+    kana_w = kw * kana_px / 100
+    block = mark_px + gap1 + cap + gap2 + kana_px
+    top = H * 0.47 - block / 2
+    cx = W / 2
+
+    mx, my = cx - mark_px / 2, top
+    wx, wy = cx - word_w / 2, top + mark_px + gap1
+    kx, ky = cx - kana_w / 2, wy + cap + gap2
+    mdefs, mbody = neon_mark("nm", mark_px, mx, my)
+    wd = path_d(wpolys, cap / CAP, cap / CAP, wx, wy)
+    kd = path_d(kpolys, kana_px / 100, kana_px / 100, kx, ky)
+
+    defs = [
+        mdefs,
+        _gradient("gw", wx, wy, wx + word_w, wy + cap, NEON),
+        _glow("glow", 7 * u), _glow("glows", 3.5 * u),
+        f'<radialGradient id="bg" cx="50%" cy="47%" r="62%"><stop offset="0" stop-color="{BG_GLOW}"/>'
+        f'<stop offset="1" stop-color="{BG}"/></radialGradient>',
+    ]
+    body = []
+    if background:
+        body.append(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
+        body.append(f'<rect width="{W}" height="{H}" fill="url(#bg)"/>')
+    body.append(mbody)
+    for d, fill, op, flt in ((wd, "url(#gw)", 0.45, "glow"), (kd, AMBER, 0.45, "glows")):
+        body.append(f'<path d="{d}" fill="{fill}" fill-rule="nonzero" opacity="{op}" filter="url(#{flt})"/>')
+        body.append(f'<path d="{d}" fill="{fill}" fill-rule="nonzero"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+            f'<defs>{"".join(defs)}</defs>{"".join(body)}</svg>')
+
+
+def mark_svg(size, glow=True):
+    pad = size * 0.05 if glow else 0
+    defs, body = neon_mark("m", size - 2 * pad, pad, pad, glow)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">'
+            f'<defs>{defs}</defs>{body}</svg>')
+
+
+def render(svg, out):
+    with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as f:
+        f.write(svg)
+    try:
+        subprocess.run(["rsvg-convert", "-f", "png", "-o", out, f.name], check=True)
+    finally:
+        os.unlink(f.name)
+
+
+# ---- the unlock screen's pieces --------------------------------------------------------
+def plymouth(dest, W, H):
+    """logo.png, entry.png, bullet.png, lock.png, progress_*.png and shutdown.png, sized
+    for W x H (the script lays them out from their own sizes)."""
+    u = min(W / 1920, H / 1080)
+    os.makedirs(dest, exist_ok=True)
+    logo = max(64, round(190 * u))
+    render(mark_svg(logo), os.path.join(dest, "logo.png"))
+
+    ew, eh = round(300 * u), max(24, round(46 * u))
+    r = eh / 2
+    bw = max(1.0, 1.5 * u)
+    render(f'<svg xmlns="http://www.w3.org/2000/svg" width="{ew}" height="{eh}">'
+           f'<defs>{_gradient("e", 0, 0, ew, 0, NEON)}</defs>'
+           f'<rect x="{bw / 2}" y="{bw / 2}" width="{ew - bw}" height="{eh - bw}" rx="{r - bw / 2}" '
+           f'fill="{TRACK}" fill-opacity="0.55" stroke="url(#e)" stroke-width="{bw}"/></svg>',
+           os.path.join(dest, "entry.png"))
+
+    b = max(6, round(9 * u))
+    render(f'<svg xmlns="http://www.w3.org/2000/svg" width="{b}" height="{b}">'
+           f'<circle cx="{b / 2}" cy="{b / 2}" r="{b / 2}" fill="{TEXT}"/></svg>',
+           os.path.join(dest, "bullet.png"))
+
+    lh = round(eh * 0.62)
+    lw = round(lh * 0.8)
+    sw = max(1.5, lh * 0.1)
+    render(f'<svg xmlns="http://www.w3.org/2000/svg" width="{lw}" height="{lh}" viewBox="0 0 80 100">'
+           f'<defs>{_gradient("l", 0, 0, 80, 100, NEON)}</defs>'
+           f'<path d="M22 46V30a18 18 0 0 1 36 0v16" fill="none" stroke="url(#l)" stroke-width="{sw * 100 / lh:.2f}"/>'
+           f'<rect x="8" y="44" width="64" height="52" rx="10" fill="url(#l)"/></svg>',
+           os.path.join(dest, "lock.png"))
+
+    pw, ph = round(300 * u), max(3, round(4 * u))
+    render(f'<svg xmlns="http://www.w3.org/2000/svg" width="{pw}" height="{ph}">'
+           f'<rect width="{pw}" height="{ph}" rx="{ph / 2}" fill="{TRACK}"/></svg>',
+           os.path.join(dest, "progress_box.png"))
+    render(f'<svg xmlns="http://www.w3.org/2000/svg" width="{pw}" height="{ph}">'
+           f'<defs>{_gradient("p", 0, 0, pw, 0, NEON)}</defs>'
+           f'<rect width="{pw}" height="{ph}" rx="{ph / 2}" fill="url(#p)"/></svg>',
+           os.path.join(dest, "progress_bar.png"))
+    render(card_svg(W, H), os.path.join(dest, "shutdown.png"))
+
+
+# ---- outputs for the shell and the terminal ---------------------------------------------
+def qml_path(which):
+    """Fill path data for Logo.qml's 1215 x 285 box (wordmark) or 100 x 100 (mark)."""
+    if which == "mark":
+        return path_d(mark_polys(), prec=2)
+    ww, polys = wordmark()
+    k = min(1215 * 0.94 / ww, 285 / CAP)
+    dx = (1215 - ww * k) / 2
+    dy = (285 - CAP * k) / 2
+    return path_d(polys, k, k, dx, dy)
+
+
+def qml_logo():
+    """Logo.qml for the shell's startup cover: the neon カ beside the KAIZIAN wordmark,
+    colored from the theme's accent (the cover sets `color`). Drawn as shapes at the
+    cover's own size (ShapePath.scale), so it is crisp on every display."""
+    W, H = 810.0, 190.0                       # the box the startup cover lays out (81:19)
+    pad = MARK_TUBE / 2 + 0.5
+    mk = H / (100 + 2 * pad)                  # mark units -> box units
+    cap = 78.0
+    ww, wpolys = wordmark()
+    word_w = ww * cap / CAP
+    gap = 52.0
+    total = H + gap + word_w
+    mx = (W - total) / 2
+    wx, wy = mx + H + gap, (H - cap) / 2
+    ox, oy = mx + pad * mk, pad * mk
+    tube = path_d(tube_polys(mark_tube(), MARK_TUBE), mk, mk, ox, oy)
+    sparks = path_d(mark_sparks(), mk, mk, ox, oy)
+    word = path_d(wpolys, cap / CAP, cap / CAP, wx, wy)
+    return f"""import QtQuick
+import QtQuick.Shapes
+
+// Kaizian's startup logo: the neon カ (one tube round the letter, three sparks) beside
+// the KAIZIAN wordmark, drawn by branding/kaizian-art and colored from the theme's
+// accent: the tube runs from the accent's warmer neighbor through the accent to its
+// cooler one, as the boot mark runs pink -> violet -> cyan; the sparks take the
+// opposite hue, as the boot mark's are amber. Paths are in an {W:.0f} x {H:.0f} box.
+Item {{
+  id: logo
+
+  property color color
+
+  width: {W:.0f}
+  height: {H:.0f}
+
+  readonly property real sx: width / {W:.1f}
+  readonly property real sy: height / {H:.1f}
+  readonly property real hue: color.hslHue < 0 ? 0.75 : color.hslHue
+  readonly property real sat: color.hslHue < 0 ? 0 : Math.max(0.55, color.hslSaturation)
+  readonly property real lit: Math.max(0.55, Math.min(0.72, color.hslLightness))
+  function tone(shift) {{ return Qt.hsla((hue + shift + 1) % 1, sat, lit, 1) }}
+  readonly property color warm: tone(0.14)
+  readonly property color cool: tone(-0.15)
+  readonly property color spark: Qt.hsla((hue + 0.42) % 1, sat, Math.min(0.68, lit + 0.04), 1)
+
+  readonly property string tubePath: "{tube}"
+  readonly property string sparkPath: "{sparks}"
+  readonly property string wordPath: "{word}"
+
+  Shape {{
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {{
+      scale: Qt.size(logo.sx, logo.sy)
+      strokeColor: "transparent"
+      fillRule: ShapePath.WindingFill
+      fillGradient: LinearGradient {{
+        x1: {mx + 0.3 * H:.1f} * logo.sx; y1: 0
+        x2: {mx + 0.66 * H:.1f} * logo.sx; y2: {0.05 * H:.1f} * logo.sy
+        GradientStop {{ position: 0.0; color: logo.warm }}
+        GradientStop {{ position: 0.55; color: logo.color }}
+        GradientStop {{ position: 1.0; color: logo.cool }}
+      }}
+      PathSvg {{ path: logo.tubePath }}
+    }}
+  }}
+
+  Shape {{
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {{
+      scale: Qt.size(logo.sx, logo.sy)
+      fillColor: logo.spark
+      strokeColor: "transparent"
+      fillRule: ShapePath.WindingFill
+      PathSvg {{ path: logo.sparkPath }}
+    }}
+    ShapePath {{
+      scale: Qt.size(logo.sx, logo.sy)
+      strokeColor: "transparent"
+      fillRule: ShapePath.WindingFill
+      fillGradient: LinearGradient {{
+        x1: {wx:.1f} * logo.sx; y1: 0
+        x2: {wx + word_w:.1f} * logo.sx; y2: 0
+        GradientStop {{ position: 0.0; color: logo.warm }}
+        GradientStop {{ position: 0.55; color: logo.color }}
+        GradientStop {{ position: 1.0; color: logo.cool }}
+      }}
+      PathSvg {{ path: logo.wordPath }}
+    }}
+  }}
+}}
+"""
+
+
+def glyph_json():
+    """The mark's polygons (100-unit box, y down) for patches/rebrand-font.py."""
+    import json
+    return json.dumps([[[round(x, 2), round(y, 2)] for x, y in p] for p in mark_polys(weight=10.5)])
+
+
+def ascii_art(which, cols, full=False):
+    """Half-block art: each character is one pixel wide and two tall. full=True: only
+    "█" and spaces, one pixel per character (console fonts often lack ▀ and ▄)."""
+    if which == "mark":
+        polys, w, h = mark_polys(), 100.0, 100.0
+        xs = [x for p in polys for x, _ in p]
+        ys = [y for p in polys for _, y in p]
+        polys = [[(x - min(xs), y - min(ys)) for x, y in p] for p in polys]
+        w, h = max(xs) - min(xs), max(ys) - min(ys)
+    else:
+        w, polys = wordmark(weight=20)        # heavier: a terminal cell is a coarse pixel
+        h = CAP
+    px_w = cols
+    px_h = max(2, round(h / w * cols * 1.0))      # square pixels; two per character row
+    px_h += px_h % 2
+    k = px_w / w
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{px_w}" height="{px_h}">'
+           f'<rect width="{px_w}" height="{px_h}" fill="#000"/>'
+           f'<path d="{path_d(polys, k, px_h / h)}" fill="#fff"/></svg>')
+    with tempfile.TemporaryDirectory() as d:
+        png = os.path.join(d, "a.png")
+        render(svg, png)
+        px = _png_gray(png)
+    rows = []
+    if full:
+        for y in range(1, px_h, 2):       # every other pixel row: one per character row
+            rows.append("".join("█" if (px[y - 1][x] + px[y][x]) / 2 > 110 else " " for x in range(px_w)).rstrip())
+        return "\n".join(rows)
+    for y in range(0, px_h, 2):
+        line = ""
+        for x in range(px_w):
+            top, bot = px[y][x] > 110, px[y + 1][x] > 110
+            line += "█" if top and bot else "▀" if top else "▄" if bot else " "
+        rows.append(line.rstrip())
+    return "\n".join(rows)
+
+
+def _png_gray(path):
+    """Decode rsvg-convert's 8-bit RGBA PNG into rows of gray values (stdlib only)."""
+    import struct
+    import zlib
+    data = open(path, "rb").read()
+    pos, idat, w = 8, b"", 0
+    while pos < len(data):
+        n, typ = struct.unpack(">I4s", data[pos:pos + 8])
+        chunk = data[pos + 8:pos + 8 + n]
+        if typ == b"IHDR":
+            w, h, depth, ctype = struct.unpack(">IIBB", chunk[:10])
+            if depth != 8 or ctype not in (2, 6):
+                raise SystemExit("kaizian-art: unexpected PNG format")
+            bpp = 4 if ctype == 6 else 3
+        elif typ == b"IDAT":
+            idat += chunk
+        pos += 12 + n
+    raw = zlib.decompress(idat)
+    stride = w * bpp
+    rows, prev, i = [], bytearray(stride), 0
+    for _ in range(h):
+        f, line = raw[i], bytearray(raw[i + 1:i + 1 + stride])
+        i += 1 + stride
+        for x in range(stride):
+            a = line[x - bpp] if x >= bpp else 0
+            b = prev[x]
+            c = prev[x - bpp] if x >= bpp else 0
+            if f == 1: line[x] = (line[x] + a) & 255
+            elif f == 2: line[x] = (line[x] + b) & 255
+            elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
+            elif f == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append([line[x * bpp] for x in range(w)])
+        prev = line
+    return rows
+
+
+def native_size():
+    """The preferred mode of the built-in panel, else of the first connected display."""
+    base = "/sys/class/drm"
+    found = []
+    try:
+        names = sorted(os.listdir(base))
+    except OSError:
+        names = []
+    for n in names:
+        d = os.path.join(base, n)
+        try:
+            if open(os.path.join(d, "status")).read().strip() != "connected":
+                continue
+            mode = open(os.path.join(d, "modes")).readline().strip()
+        except OSError:
+            continue
+        if "x" in mode:
+            w, h = mode.split("x", 1)
+            h = "".join(c for c in h if c.isdigit())
+            internal = any(t in n for t in ("eDP", "LVDS", "DSI"))
+            found.append((0 if internal else 1, int(w), int(h)))
+    if found:
+        found.sort()
+        return found[0][1], found[0][2]
+    try:
+        w, h = open("/sys/class/graphics/fb0/virtual_size").read().strip().split(",")
+        if int(w) >= 640:
+            return int(w), int(h)
+    except (OSError, ValueError):
+        pass
+    return 1920, 1080
+
+
+def main(a):
+    if not a:
+        print(__doc__.strip()); return 2
+    cmd = a[0]
+    if cmd == "card":
+        render(card_svg(int(a[1]), int(a[2])), a[3])
+    elif cmd == "plymouth":
+        plymouth(a[1], int(a[2]), int(a[3]))
+    elif cmd == "mark":
+        n = int(a[1]); render(mark_svg(n), a[2])
+    elif cmd == "svg":
+        print(card_svg(int(a[2]), int(a[3])) if a[1] == "card" else mark_svg(int(a[2])))
+    elif cmd == "qml-path":
+        print(qml_path(a[1]))
+    elif cmd == "qml-logo":
+        print(qml_logo(), end="")
+    elif cmd == "glyph-json":
+        print(glyph_json())
+    elif cmd == "ascii":
+        print(ascii_art(a[1], int(a[2])))
+    elif cmd == "ascii-full":
+        print(ascii_art(a[1], int(a[2]), full=True))
+    elif cmd == "native-size":
+        print(*native_size())
+    else:
+        print(__doc__.strip(), file=sys.stderr); return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

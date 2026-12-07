@@ -1,0 +1,21 @@
+[Unit]
+Description=Greeter daemon
+After=systemd-user-sessions.service plymouth-start.service getty@tty1.service
+Conflicts=getty@tty1.service plymouth-quit.service
+OnFailure=plymouth-quit.service
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/bin/plymouth quit --retain-splash
+ExecStart=/usr/sbin/greetd
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+TimeoutStopSec=30s
+KeyringMode=shared
+Restart=always
+RestartSec=1
+StartLimitBurst=5
+StartLimitInterval=30
+
+[Install]
+Alias=display-manager.service

@@ -1,0 +1,6 @@
+# Live ISO: start the installer on tty1, once. Other consoles get a plain shell.
+[ -f ~/.bashrc ] && . ~/.bashrc
+if [ "$(tty)" = /dev/tty1 ] && [ -z "${KAIZIAN_LAUNCHED:-}" ]; then
+    export KAIZIAN_LAUNCHED=1
+    /usr/local/bin/kaizian-launch
+fi
