@@ -62,6 +62,7 @@ stage_desktop() {
     bash "$HERE/patches/rebrand.sh" "$OMARCHY"
     chmod -R a+rX "$OMARCHY"
     desktop_wire
+    desktop_settings_app
     desktop_system_config
     desktop_resolved
     # Test machines only: the firewall shuts out SSH as on any Kaizian install, so the
@@ -105,10 +106,13 @@ stage_defaults() {
                  .config/ghostty/config .config/alacritty/alacritty.toml .config/kitty/kitty.conf; do
             [[ -f $h/$f ]] && cp -p "$h/$f" "$h/$f.pre-defaults-$stamp"
         done
-        # Renamed since an earlier live run: OmaControl is Settings (org.kaizian.settings).
-        rm -rf "$h/.config/omarchy/plugins/io.github.twiking.omacontrol"
+        # Earlier live runs: OmaControl, then the Settings bar plugin, now the
+        # kaizian-settings app. Their launcher entries would hide the system one.
+        rm -rf "$h/.config/omarchy/plugins/io.github.twiking.omacontrol" "$h/.config/omarchy/plugins/org.kaizian.settings"
         grep -qs '^X-OmaControl-Managed=true$' "$h/.local/share/applications/omacontrol.desktop" &&
             rm -f "$h/.local/share/applications/omacontrol.desktop"
+        grep -qs '^X-Kaizian-Settings-Managed=true$' "$h/.local/share/applications/kaizian-settings.desktop" &&
+            rm -f "$h/.local/share/applications/kaizian-settings.desktop"
         defaults_home "$h"
         chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr" "$h/.config/voxtype"
         for f in .config/ghostty .config/alacritty .config/kitty; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done

@@ -1,0 +1,30 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Kaizian Settings as an application of its own: `qs -p /usr/share/kaizian/settings`,
+// started by kaizian-settings. Commons and Ui are links to the Omarchy shell's own
+// modules, so the window takes the theme, the fonts and the text size the shell
+// uses without being part of the shell.
+ShellRoot {
+  SettingsWindow {
+    id: settings
+    Component.onCompleted: {
+      var page = Quickshell.env("KAIZIAN_SETTINGS_PAGE") || ""
+      if (page !== "") pageId = page
+      show()
+    }
+  }
+
+  // kaizian-settings [page] asks a running copy first: one window, brought to
+  // the page asked for.
+  IpcHandler {
+    target: "settings"
+    function show(): void { settings.show() }
+    function showPage(page: string): void {
+      if (page !== "") settings.pageId = page
+      settings.show()
+    }
+    function close(): void { Qt.quit() }
+  }
+}

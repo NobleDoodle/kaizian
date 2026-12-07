@@ -341,10 +341,28 @@ desktop_skel() {
     done
 }
 
+# Settings is an application of its own (apps/settings), run with `qs -p` by
+# kaizian-settings. Commons and Ui link to the Omarchy shell's modules, so it takes
+# the shell's theme, fonts and text size without being a part of the shell.
+desktop_settings_app() {
+    local d=/usr/share/kaizian/settings
+    [[ -d $OMARCHY/shell/Commons && -d $OMARCHY/shell/Ui ]] || die "no Omarchy shell modules in $OMARCHY/shell"
+    rm -rf "$d"
+    install -d "$d"
+    cp -a "$HERE/apps/settings/." "$d/"
+    rm -f "$d/kaizian-settings" "$d/kaizian-settings.desktop"
+    ln -sfn "$OMARCHY/shell/Commons" "$d/Commons"
+    ln -sfn "$OMARCHY/shell/Ui" "$d/Ui"
+    chmod -R a+rX "$d"
+    install -m 0755 "$HERE/apps/settings/kaizian-settings" /usr/bin/kaizian-settings
+    install -D -m 0644 "$HERE/apps/settings/kaizian-settings.desktop" /usr/share/applications/kaizian-settings.desktop
+}
+
 desktop_system() {
     desktop_packages
     desktop_tree
     desktop_wire
+    desktop_settings_app
     desktop_system_config
     desktop_fetched
     desktop_extras

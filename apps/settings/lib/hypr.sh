@@ -177,7 +177,12 @@ hypr_state() {
   done
   [[ -n $batch ]] || { echo '{}'; return; }
 
-  capture hyprctl -j --batch "${batch% ; }" | jq -s -c --arg pairs "$pairs" '
+  # An option this Hyprland does not have answers "no such option" in plain
+  # text among the JSON, and one such line used to fail the whole parse: every
+  # switch and slider fell back to its default (0.55 has no
+  # group:groupbar:disable_when_only, so natural scrolling always read off).
+  # Pretty-printed JSON never starts a line with a letter; an error always does.
+  capture hyprctl -j --batch "${batch% ; }" | grep -v '^[A-Za-z]' | jq -s -c --arg pairs "$pairs" '
     def value(o; t):
       if t == "int" then (o.int // 0)
       # Gaps come back as a CSS-style "2 2 2 2" box rather than an int; the
@@ -232,8 +237,7 @@ render_managed() {
 heal_managed_lua() {
   [[ -f $MANAGED_LUA ]] || return 0
   command -v luac >/dev/null 2>&1 || return 0
-  luac -p "$MANAGED_LUA" >/dev/null 2>&1 \
-    && grep -q 'namespace = "kaizian-settings"' "$MANAGED_LUA" && return 0
+  luac -p "$MANAGED_LUA" >/dev/null 2>&1 && return 0
   render_managed
   hyprctl reload >/dev/null 2>&1 || true
 }
@@ -252,12 +256,6 @@ render_managed_lua() {
     echo "-- Window rules, workspaces, devices, displays and animation speed set"
     echo "-- from Kaizian Settings. Other Hyprland settings are written into your own"
     echo "-- input.lua and looknfeel.lua."
-    echo ""
-    # Kaizian: the window is a layer surface, so Hyprland blurs behind it
-    # only when a rule says so. ignore_alpha keeps the dimmed backdrop (0.45)
-    # sharp while the card itself (your active_opacity) gets the blur.
-    echo "-- The Kaizian Settings window, blurred the way your windows are."
-    echo 'hl.layer_rule({ match = { namespace = "kaizian-settings" }, blur = true, ignore_alpha = 0.5 })'
     echo ""
 
     render_extras_lua
@@ -530,6 +528,11 @@ hypr_set() {
   esac
 
   kb_check "$key" "$value"
+
+  # Written into their config, a key this Hyprland does not know is a config
+  # error on every reload.
+  capture hyprctl -j getoption "$keyword" | jq -e . >/dev/null 2>&1 \
+    || die "this version of Hyprland has no $keyword"
 
   local json
   if [[ $type == bool ]]; then json=$value

@@ -262,9 +262,11 @@ reopen_window() {
 
 # The layer, not the exit code: the IPC call returns nothing either way, and a
 # summon eaten by a dying panel looks exactly like one that worked.
-window_open() {
-  capture hyprctl layers -j | jq -e '..|select(.namespace? == "kaizian-settings")' >/dev/null 2>&1
-}
+#
+# Kaizian: Settings is an application of its own, not a shell plugin, so a
+# plugin reload or a shell restart no longer takes it down: there is never a
+# window to bring back, and the page reads the job's result itself.
+window_open() { return 1; }
 
 plugin_update_start() {
   local id=$1

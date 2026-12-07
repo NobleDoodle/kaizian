@@ -187,16 +187,18 @@ bar["layout"] = {
                 "verticalFormat": "h\n—\nmm AP"},
                {"id": "omarchy.elsewhen"}, {"id": "omarchy.weather"}, {"id": "omarchy.system-update"}],
     "centerEnd": [],
-    # Pocket gathers the tray, Tailscale and Settings behind one button.
+    # Pocket gathers the tray and Tailscale behind one button. Settings is an app
+    # (kaizian-settings), not a bar widget.
     "right": [{"id": "omarchy.keyboard-layout"}, {"id": "omarchy.tray"}, {"id": "omarchy.tailscale"},
-              {"id": "org.kaizian.settings"},
-              {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale", "org.kaizian.settings"],
+              {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"],
                "pinned": ""},
               {"id": "org.kaizian.chroma"}, {"id": "io.github.nobledoodle.localsend"}, {"id": "omarchy.agents"},
               {"id": "omarchy.bluetooth"}, {"id": "omarchy.network"}, {"id": "omarchy.mv7plus"},
               {"id": "omarchy.audio"}, {"id": "omarchy.power"}],
 }
 plugins = d.setdefault("plugins", [])
+# Settings was a bar plugin before it was the kaizian-settings app.
+plugins[:] = [p for p in plugins if p.get("id") != "org.kaizian.settings"]
 if not any(p.get("id") == "org.kaizian.runner" for p in plugins):
     plugins.append({"id": "org.kaizian.runner"})
 # The lock screen is Lockscreen Settings (a clone of omarchy.lock), on Poster. The stock

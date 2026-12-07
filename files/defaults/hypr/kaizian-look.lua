@@ -11,5 +11,6 @@ hl.config({
   },
 })
 
--- The Settings window, blurred behind like the shell's panels.
-hl.layer_rule({ match = { namespace = "kaizian-settings" }, blur = true, ignore_alpha = 0.5 })
+-- Settings (kaizian-settings) is a Quickshell window titled "Settings": floated and
+-- centered like Omarchy's own utility windows. Everything else about it is yours.
+o.window({ class = "^org\\.quickshell$", title = "^Settings$" }, { float = true, center = true, size = { 1200, 820 } })

@@ -106,6 +106,8 @@ Ui.SectionBody {
     Ui.SwitchRow {
       label: "Hide when alone"
       description: "Hides the strip when the group has one window."
+      // Hyprland 0.56 and later; on an older one there is nothing to set.
+      visible: !searchHidden && page.app.hyprValue("groupbar-disable-when-only", null) !== null
       enabled: page.barOn
       checked: page.app.hyprValue("groupbar-disable-when-only", false) === true
       onRequested: function(next) { page.app.setHypr("groupbar-disable-when-only", next ? "true" : "false") }

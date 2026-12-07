@@ -2,8 +2,15 @@
 
 One window for every Kaizian setting and the machine underneath it: Hyprland,
 keybindings, themes and the lock screen, alongside Wi-Fi, Bluetooth, disks,
-processes and packages. Open it from the gear in the bar, from the launcher
-(Settings), or with `omarchy-shell settings toggle`.
+processes and packages. Open it from the launcher (Settings) or with
+`kaizian-settings`; `kaizian-settings <page>` opens it on a page (`pointer`,
+`displays`, `lockscreen`, ...), or turns the open window to it.
+
+It is an ordinary application, not part of the shell: its own Quickshell
+instance (`qs -p /usr/share/kaizian/settings`), drawn in the shell's theme
+through links to the shell's Commons and Ui modules, in a window Hyprland
+decorates like any other. Kaizian floats and centers it with a window rule in
+`~/.config/hypr/kaizian-look.lua`; change or remove it there.
 
 It is OmaControl by Tobias Wiking (<https://github.com/twiking/omacontrol>, MIT),
 renamed for Kaizian and adapted to Debian: the Packages page runs on dpkg and apt,
@@ -225,32 +232,6 @@ way into the rest of each file for anything the page does not cover.
 </td>
 </tr>
 </table>
-
-## Usage
-
-Click the gear in the bar to open the window, or find it in the launcher as
-Settings.
-
-### The badge on the gear
-
-By default the gear shows a badge for three things:
-
-- **No network:** a click opens Network.
-- **Battery at 10 % or under**, for the laptop or a Bluetooth device: a click
-  opens Power or Bluetooth.
-- **How many of Night light, Do not disturb and Stay awake are on.**
-
-If your bar already shows any of these, turn that part off in
-**Settings → This window**, or from a terminal:
-
-```sh
-omarchy bar set org.kaizian.settings showActiveSwitchCount false --json
-omarchy bar set org.kaizian.settings showNetworkWarning false --json
-omarchy bar set org.kaizian.settings showBatteryWarnings false --json
-```
-
-Hovering over the gear still lists everything, whatever the badge shows. Set an
-option back to `true` to bring that part of the badge back.
 
 ## How it writes
 

@@ -1,0 +1,11 @@
+#!/bin/bash
+# kaizian-settings [page]: opens Settings, or brings the window that is already open
+# to that page (overview, network, lockscreen, displays, ...).
+set -u
+dir=${KAIZIAN_SETTINGS_DIR:-/usr/share/kaizian/settings}
+page=${1:-}
+[[ $page =~ ^[a-z0-9.-]*$ ]] || { echo "kaizian-settings: no page '$page'" >&2; exit 2; }
+if qs -p "$dir" ipc call settings showPage "$page" >/dev/null 2>&1; then
+    exit 0
+fi
+KAIZIAN_SETTINGS_PAGE=$page exec qs -n -p "$dir"

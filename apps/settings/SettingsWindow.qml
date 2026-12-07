@@ -9,7 +9,6 @@ import Quickshell.Wayland
 import qs.Commons
 import qs.Ui
 import "ui" as Ui
-import "ui/HyprLook.js" as HyprLook
 
 // Kaizian Settings — one window for the settings that otherwise live scattered
 // across ~/.config/omarchy/shell.json, the Hyprland config in ~/.config/hypr,
@@ -30,27 +29,12 @@ Item {
   readonly property bool searchFocused: searchInput ? searchInput.activeFocus : false
   readonly property TextField searchInput: searchField.item as TextField
 
-  // Which screen the window was opened on. Hyprland knows which one has the
-  // focus; Quickshell knows the screens by name, and the two are matched here.
-  property var openedOn: null
-
-  function focusedScreen() {
-    var monitor = Hyprland.focusedMonitor
-    var name = monitor ? String(monitor.name || "") : ""
-    if (name === "") return null
-    var screens = Quickshell.screens
-    for (var i = 0; i < screens.length; i++)
-      if (String(screens[i].name) === name) return screens[i]
-    return null
-  }
-
   function show() {
-    openedOn = focusedScreen()
     window.visible = true
     refresh()
-    if (!selfCheckProcess.running) selfCheckProcess.running = true
   }
-  function hide() { window.visible = false }
+  // An application: closing the window is quitting it.
+  function hide() { Qt.quit() }
   function close() { hide() }
 
   // ---------------- palette ------------------------------------------------
@@ -78,33 +62,6 @@ Item {
   property string lastError: ""
 
   readonly property var hypr: state.hypr !== undefined ? state.hypr : ({})
-
-  // Kaizian: the window is a layer surface, which Hyprland does not
-  // decorate, so it takes the look Hyprland gives a focused window — corner
-  // curve, border gradient, opacity and shadow — from the live settings.
-  // Until the first state read lands it keeps Kaizian's own corner.
-  readonly property var hyprLook: {
-    var h = root.hypr
-    var ready = h.rounding !== undefined
-    var power = Number(h["rounding-power"])
-    if (!isFinite(power) || power <= 0) power = 2
-    var border = HyprLook.hyprBorderGradient(h["look-active-border"])
-    var shadow = HyprLook.hyprBorderGradient(h["look-shadow-color"])
-    var opacity = Number(h["active-opacity"])
-    return {
-      ready: ready,
-      radius: ready ? Math.max(0, Number(h.rounding) || 0) * power / 2 : Style.cornerRadius,
-      power: power,
-      border: ready ? Math.max(0, Number(h["border-size"]) || 0) : 0,
-      colors: border.colors,
-      angle: border.angle,
-      opacity: ready && isFinite(opacity) && opacity > 0 ? Math.min(1, opacity) : 1,
-      shadow: ready && h.shadow === true,
-      shadowRange: Number(h["shadow-range"]) || 0,
-      shadowPower: Number(h["shadow-render-power"]) || 1,
-      shadowColor: shadow.colors.length > 0 ? shadow.colors[0] : "transparent"
-    }
-  }
   readonly property var barState: state.bar !== undefined ? state.bar : ({})
   readonly property var idleState: state.idle !== undefined ? state.idle : ({})
   readonly property var monitors: state.monitors !== undefined ? state.monitors : []
@@ -1703,11 +1660,6 @@ Item {
       { id: "usage", label: "Usage", icon: "\uf201", pages: ["usage"] },
       { id: "cfg", label: "Configs", icon: "\uf121", pages: ["apps.herdr", "apps.tmux", "apps.nvim"] }
     ] },
-    // Last and apart: everything above configures the desktop, and this is
-    // the one block about the window itself.
-    { title: "Settings", items: [
-      { id: "omacontrol", label: "This window", icon: "\uf013", pages: ["omacontrol"] }
-    ] }
   ]
 
   // Flat, for everything that walks items rather than blocks: the number keys,
@@ -1776,7 +1728,6 @@ Item {
     "font": "Font",
     "wallpaper": "Wallpaper",
     "branding": "Branding",
-    "omacontrol": "Settings window",
     "lockscreen": "Lockscreen Settings"
   })
 
@@ -1881,7 +1832,6 @@ Item {
     case "apps.defaults": return "sections/DefaultsSection.qml"
     case "apps.tmux": return "sections/TmuxSection.qml"
     case "apps.nvim": return "sections/NvimSection.qml"
-    case "omacontrol": return "sections/OmaControlSection.qml"
     // Named rather than left to the default: the search index reads these
     // cases to learn which file holds which page, and a page reachable only
     // through the default is a page it cannot see.
@@ -1890,82 +1840,24 @@ Item {
     }
   }
 
-  // A layer-shell surface rather than an ordinary window: a toplevel is the
-  // tiler's to place, so it landed beside whatever was open and only floated
-  // for someone who had written a Hyprland rule for it by hand. On the overlay
-  // layer the settings open above the current windows on any machine, with
-  // nothing to install and nothing to configure — the same way the Kaizian
-  // menu and the bar panels do it.
-  PanelWindow {
+  // An ordinary application window. Hyprland places, sizes, borders, rounds,
+  // blurs and animates it like any other app, so Settings looks the way the
+  // desktop is set up rather than imitating it (Kaizian floats and centers it:
+  // a window rule in hypr/kaizian-look.lua).
+  FloatingWindow {
     id: window
     visible: false
-    // A layer surface goes to whichever screen it is given, and given none it
-    // goes to the first one — so on two monitors the settings could open on
-    // the one you are not looking at. Chosen when it opens rather than bound:
-    // a window that hops to another screen while you are reading it is worse
-    // than one that stays where it was opened.
-    screen: root.openedOn !== null ? root.openedOn : null
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-    WlrLayershell.namespace: "kaizian-settings"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    exclusionMode: ExclusionMode.Ignore
-
-    // Dimming what is behind says the settings are in front of it, and gives
-    // the click-outside-to-close target somewhere to live.
-    Rectangle {
-      anchors.fill: parent
-      color: Qt.rgba(0, 0, 0, 0.45)
-    }
-
-    MouseArea {
-      anchors.fill: parent
-      onClicked: root.hide()
-    }
-
-    Ui.HyprFrame {
-      id: hyprFrame
-      target: card
-      look: root.hyprLook
-      visible: root.hyprLook.ready
-    }
+    title: "Settings"
+    color: root.background
+    implicitWidth: Style.space(1200)
+    implicitHeight: Style.space(820)
+    // Closed by Hyprland (killactive, the window's close) is quit as well.
+    onVisibleChanged: if (!visible) Qt.quit()
 
     Rectangle {
       id: card
-      anchors.centerIn: parent
-      // One size, wherever it opens. It used to be nine tenths of the screen,
-      // which reads right on a laptop panel and falls apart on anything
-      // larger: a settings row is a name on the left and a value on the right,
-      // and at 2300 points wide those two are half a metre apart with nothing
-      // in between. So the window is the size a page of settings wants to be
-      // read at, and only a screen smaller than that shrinks it.
-      //
-      // In logical points, not pixels, so a HiDPI screen gets the same window
-      // at twice the density rather than half the size.
-      // A width the settings are read at, and the height of the screen it is
-      // on. Nine tenths either way: a settings row is a name and a value, and
-      // at 2300 points wide those two are half a metre apart — but a page of
-      // them is a list, and a list wants the room.
-      readonly property real preferredWidth: Style.space(1200)
-      width: Math.round(Math.min(preferredWidth, window.width * 0.9))
-      height: Math.round(window.height * 0.9)
+      anchors.fill: parent
       color: root.background
-      radius: root.hyprLook.ready ? 0 : Style.cornerRadius
-      border.width: root.hyprLook.ready ? 0 : 1
-      border.color: root.hairline
-      opacity: root.hyprLook.opacity
-      layer.enabled: root.hyprLook.ready
-      layer.smooth: true
-      layer.effect: MultiEffect {
-        maskEnabled: true
-        maskSource: hyprFrame.mask
-        maskThresholdMin: 0.5
-        maskSpreadAtMin: 1.0
-      }
-
-      // The card is not the scrim: a click that lands on it stays on it.
-      MouseArea { anchors.fill: parent }
 
     // Asked, because this is the one thing here that cannot be undone by
     // clicking again.
