@@ -10,3 +10,7 @@ started by `kaizian-welcome`), with a launcher entry and no bar widget.
   opens a terminal for the password, and Welcome waits until the choice has taken.
 - First login opens it once (Omarchy's first-run welcome step, patch 18); finishing writes
   `~/.local/state/kaizian/welcome-done`. `kaizian-welcome` opens it any time.
+- `LockupStacked.qml` and `LockupRow.qml` are the Kaizian mark with the full wordmark, in the
+  active theme's accent and text colors. They are generated: after changing the artwork, run
+  `branding/kaizian-art qml-lockup stacked > apps/welcome/LockupStacked.qml` and
+  `branding/kaizian-art qml-lockup row > apps/welcome/LockupRow.qml`.

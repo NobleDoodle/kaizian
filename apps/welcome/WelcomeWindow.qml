@@ -209,13 +209,17 @@ Item {
             anchors.fill: parent
             anchors.margins: root.px(28)
             spacing: root.px(6)
-            Text {
-              text: "Kaizian"
-              color: root.accent
-              font.family: root.fontFamily
-              font.pixelSize: root.px(26)
-              font.weight: Font.DemiBold
-              bottomPadding: root.px(18)
+            // The mark beside the full wordmark, in the theme's colors.
+            Item {
+              width: parent.width
+              height: rowLogo.height + root.px(22)
+              LockupRow {
+                id: rowLogo
+                color: root.accent
+                textColor: root.foreground
+                width: parent.width - root.px(8)
+                height: width * implicitHeight / implicitWidth
+              }
             }
             Repeater {
               model: root.steps
@@ -258,8 +262,20 @@ Item {
           Layout.margins: root.px(40)
           spacing: root.px(18)
 
+          // The full logo opens and closes the walk, in the theme's colors.
+          LockupStacked {
+            visible: root.step.id === "welcome" || root.step.id === "done"
+            color: root.accent
+            textColor: root.foreground
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: root.px(8)
+            Layout.bottomMargin: root.px(14)
+            Layout.preferredHeight: root.px(210)
+            Layout.preferredWidth: Layout.preferredHeight * implicitWidth / implicitHeight
+          }
           Text {
             Layout.fillWidth: true
+            horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done") ? Text.AlignHCenter : Text.AlignLeft
             text: root.step.id === "welcome" ? ("Welcome" + (root.state.user ? ", " + root.state.user : "")) :
                   root.step.id === "done" ? "You're all set" : root.step.title
             color: root.foreground
@@ -270,6 +286,7 @@ Item {
           Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
+            horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done") ? Text.AlignHCenter : Text.AlignLeft
             color: root.muted
             font.family: root.fontFamily
             font.pixelSize: root.px(15)
