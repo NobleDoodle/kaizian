@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jrmmhm.pocket",
+  "name": "Pocket",
+  "version": "0.7.0",
+  "author": "jrmmhm",
+  "license": "MIT",
+  "description": "Hide the bar widgets you rarely use behind one mark and reveal them on hover — a drawer that declutters a crowded bar. Drag a widget onto the mark to tuck it away, drag it back past it to take it out. Call it folding, grouping, collapse or overflow. Nothing moves: the hidden icons keep their own bar slots and settings, and stay enabled.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Pocket",
+    "description": "Hides the bar widgets you drag onto it and shows them again while the pointer is on them",
+    "category": "Appearance",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "members": "",
+      "pinned": "",
+      "locked": ""
+    },
+    "schema": [
+      {
+        "key": "members",
+        "type": "string",
+        "label": "Widget ids to tuck away, comma separated",
+        "description": "Usually set by dragging widgets onto the pocket. Edit it here to name them by hand."
+      },
+      {
+        "key": "pinned",
+        "type": "string",
+        "label": "Screens it stays open on, comma separated",
+        "description": "Usually set by left-clicking the pocket on that screen. A laptop panel is named by its connector (eDP-1), any other screen by its model (ASUS VG289) and, where reported, its serial number."
+      },
+      {
+        "key": "locked",
+        "type": "string",
+        "label": "Screens it stays shut on, comma separated",
+        "description": "Keeps the pocket closed there when the pointer passes over it. Usually set by right-clicking the pocket on that screen. Screens are named as for the setting above."
+      }
+    ]
+  }
+}

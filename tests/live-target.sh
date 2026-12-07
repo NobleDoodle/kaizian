@@ -62,6 +62,13 @@ stage_desktop() {
     bash "$HERE/patches/rebrand.sh" "$OMARCHY"
     chmod -R a+rX "$OMARCHY"
     desktop_wire
+    desktop_system_config
+    desktop_resolved
+    # Test machines only: the firewall shuts out SSH as on any Kaizian install, so the
+    # machine running these tests may still reach it.
+    if [[ -n ${KZ_SSH_FROM:-} ]] && command -v ufw >/dev/null; then
+        ufw allow from "$KZ_SSH_FROM" to any port 22 proto tcp comment 'kaizian live tests' >/dev/null
+    fi
     fc-cache -f >/dev/null 2>&1 || true
     desktop_skel
 }
@@ -99,7 +106,7 @@ stage_defaults() {
             [[ -f $h/$f ]] && cp -p "$h/$f" "$h/$f.pre-defaults-$stamp"
         done
         defaults_home "$h"
-        chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr"
+        chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr" "$h/.config/voxtype"
         for f in .config/ghostty .config/alacritty .config/kitty; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
     done
     return 0

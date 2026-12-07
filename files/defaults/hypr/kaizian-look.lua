@@ -10,3 +10,6 @@ hl.config({
     rounding_power = 2,
   },
 })
+
+-- OmaControl's settings window, blurred behind like the shell's panels.
+hl.layer_rule({ match = { namespace = "omacontrol" }, blur = true, ignore_alpha = 0.5 })

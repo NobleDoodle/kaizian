@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # Kaizian's defaults: its themes (Kaizian, the default, plus joyful, verdant, scotch), its
-# plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, kaizian-chroma, LocalSend), its
+# plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, kaizian-chroma, LocalSend,
+# OmaControl, Pocket), its
 # window spacing, font sizes and keybindings. Everything comes from this repository:
 # themes/, plugins/, files/defaults/. Sourced by chroot/image.sh after desktop_system,
 # and by tests/live-target.sh.
@@ -21,6 +22,11 @@ REVERSAL_COMMIT=2c8122287e3bad5a6bf860ddd8c7e3b78cf4d451
 # Dictation (Omarchy's dictation commands drive it): Voxtype, MIT, its release .deb.
 VOXTYPE_VER=1.3.2
 VOXTYPE_SHA=84b7256f9399d68ed51608b241cc5f632725cfcc8049206046f2baa31a7c0b0f
+# Parakeet Ultra (Q8_0), shipped so dictation works offline from the first sign-in; the
+# checksum is the one Voxtype itself pins for this model.
+ULTRA_URL=https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/a1539be1b849ea7463b88343e5277b373d0c4ea9/parakeet-ultra-Q8_0.gguf
+ULTRA_SHA=007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59
+ULTRA_MODEL=/usr/share/voxtype/models/parakeet-ultra-Q8_0.gguf
 
 defaults_themes() {
     log "Themes: Kaizian (the default), joyful, verdant, scotch..."
@@ -89,7 +95,23 @@ defaults_dictation() {
     else
         die "Voxtype $VOXTYPE_VER: download failed or checksum mismatch"
     fi
+    if ! { [[ -f $ULTRA_MODEL ]] && echo "$ULTRA_SHA  $ULTRA_MODEL" | sha256sum -c --quiet - 2>/dev/null; }; then
+        fetch_pinned "$ULTRA_URL" "$ULTRA_SHA" "$tmp/ultra.gguf" || die "Parakeet Ultra: download failed or checksum mismatch"
+        install -D -m 0644 "$tmp/ultra.gguf" "$ULTRA_MODEL"
+    fi
     rm -rf "$tmp"
+    # On for every account (the package ships the user unit).
+    systemctl --global enable voxtype.service >/dev/null 2>&1 || warn "voxtype.service not enabled"
+}
+
+# defaults_dictation_home <home>: Voxtype as the dictation backend, on Parakeet Ultra.
+defaults_dictation_home() {
+    local h=$1
+    install -d "$h/.config/voxtype" "$h/.config/omarchy/defaults"
+    [[ -f $h/.config/voxtype/config.toml ]] || install -m 0644 "$OMARCHY/default/voxtype/config.toml" "$h/.config/voxtype/config.toml"
+    XDG_CONFIG_HOME=$h/.config voxtype config select-model parakeet "$ULTRA_MODEL" >/dev/null ||
+        die "Voxtype would not select Parakeet Ultra"
+    echo voxtype > "$h/.config/omarchy/defaults/dictation"
 }
 
 defaults_system() {
@@ -130,6 +152,7 @@ defaults_home() {
         cp -R "$p" "$h/.config/omarchy/plugins/"
     done
     defaults_shell_json "$h/.config/omarchy/shell.json"
+    defaults_dictation_home "$h"
     install -m 0644 "$HERE/files/defaults/hypr/bindings.lua" "$h/.config/hypr/bindings.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-runner.lua" "$h/.config/hypr/kaizian-runner.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-look.lua" "$h/.config/hypr/kaizian-look.lua"
@@ -164,9 +187,14 @@ bar["layout"] = {
                 "verticalFormat": "h\n—\nmm AP"},
                {"id": "omarchy.elsewhen"}, {"id": "omarchy.weather"}, {"id": "omarchy.system-update"}],
     "centerEnd": [],
-    "right": [{"id": "omarchy.keyboard-layout"}, {"id": "omarchy.tray"}, {"id": "org.kaizian.chroma"},
-              {"id": "io.github.nobledoodle.localsend"}, {"id": "omarchy.agents"}, {"id": "omarchy.bluetooth"},
-              {"id": "omarchy.network"}, {"id": "omarchy.mv7plus"}, {"id": "omarchy.audio"}, {"id": "omarchy.power"}],
+    # Pocket gathers the tray, Tailscale and OmaControl behind one button.
+    "right": [{"id": "omarchy.keyboard-layout"}, {"id": "omarchy.tray"}, {"id": "omarchy.tailscale"},
+              {"id": "io.github.twiking.omacontrol"},
+              {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale", "io.github.twiking.omacontrol"],
+               "pinned": ""},
+              {"id": "org.kaizian.chroma"}, {"id": "io.github.nobledoodle.localsend"}, {"id": "omarchy.agents"},
+              {"id": "omarchy.bluetooth"}, {"id": "omarchy.network"}, {"id": "omarchy.mv7plus"},
+              {"id": "omarchy.audio"}, {"id": "omarchy.power"}],
 }
 plugins = d.setdefault("plugins", [])
 if not any(p.get("id") == "org.kaizian.runner" for p in plugins):

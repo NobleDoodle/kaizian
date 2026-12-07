@@ -93,4 +93,13 @@ grep -q 'if hl.dsp.workspace.change_id then' "$f" ||
 grep -qE '^\s*hl\.dispatch\(hl\.dsp\.workspace\.change_id' "$f" && fail "monitor-workspaces.lua: workspace.change_id still unguarded"
 ok "qconsole.lua, monitor-workspaces.lua (Hyprland 0.57-only calls guarded)"
 
+# 9. PAM: the lock screen's password service includes Arch's system-local-login for its
+#    account checks; Debian's equivalent is common-account (without it the lock screen
+#    cannot authenticate, so it never engages).
+f=$O/bin/omarchy-apply-lock
+sed -i 's/^\(account[[:space:]]\+include[[:space:]]\+\)system-local-login$/\1common-account/' "$f"
+grep -q 'system-local-login' "$f" && fail "omarchy-apply-lock still includes system-local-login"
+grep -q 'include                     common-account' "$f" || fail "omarchy-apply-lock: account line changed upstream"
+ok "omarchy-apply-lock (Debian's common-account)"
+
 echo "kaizian patches: all applied to $O"

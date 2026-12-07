@@ -272,6 +272,7 @@ put hw-report.sh /usr/share/kaizian/hw-report.sh   # hardware-test report (bash 
 #      one if the set as a whole cannot be resolved. Two rounds: Recommends of Recommends.
 # =====================================================================================
 look_recommends
+desktop_resolved      # last thing that needs the network: it takes over resolv.conf
 
 # =====================================================================================
 # 13. Services

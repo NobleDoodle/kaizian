@@ -150,6 +150,63 @@ desktop_wire() {
 
 }
 
+# Omarchy's install/config steps, for Debian: what its installer sets up system-wide
+# beyond packages. Idempotent (live tests run it again).
+desktop_system_config() {
+    log "System configuration: lock screen, firewall, services, SSH, browsers..."
+    local cfg=$OMARCHY/install/config
+    # The lock screen's password check (/etc/pam.d/omarchy-lock-password).
+    OMARCHY_PATH=$OMARCHY OMARCHY_INSTALL_USER=root PATH=$OMARCHY/bin:$PATH \
+        bash "$OMARCHY/bin/omarchy-apply-lock" >/dev/null 2>&1 || true
+    [[ -f /etc/pam.d/omarchy-lock-password ]] || die "the lock screen has no PAM service"
+    grep -q 'common-account' /etc/pam.d/omarchy-lock-password || die "omarchy-lock-password: not Debian's account stack"
+    # Firewall, as Omarchy sets it: nothing in, everything out, LocalSend's port open,
+    # Docker's containers allowed to reach its DNS.
+    if command -v ufw >/dev/null; then
+        ufw --force default deny incoming >/dev/null
+        ufw --force default allow outgoing >/dev/null
+        ufw allow 53317/udp >/dev/null
+        ufw allow 53317/tcp >/dev/null
+        ufw allow in proto udp from 172.16.0.0/12 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
+        ufw allow in proto udp from 192.168.0.0/16 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
+        sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+        systemctl enable ufw >/dev/null 2>&1
+    else
+        warn "ufw is not installed: no firewall"
+    fi
+    # Services Omarchy runs (the Arch-only ones left out), and boot without waiting for
+    # the network.
+    install_available systemd-oomd >/dev/null || true
+    local s
+    for s in cups.socket cups.path avahi-daemon.service docker.socket NetworkManager.service \
+             power-profiles-daemon.service systemd-oomd.service; do
+        systemctl enable "$s" >/dev/null 2>&1 || info "not enabled: $s"
+    done
+    systemctl mask NetworkManager-wait-online.service >/dev/null 2>&1
+    # SSH: keepalive for outgoing connections, and the same PATH as the desktop for
+    # incoming logins (agents, mise shims).
+    OMARCHY_PATH=$OMARCHY bash "$cfg/ssh-keepalive.sh"
+    OMARCHY_PATH=$OMARCHY bash "$cfg/ssh-command-path.sh"
+    # Chromium-family browsers: the policy folders Omarchy's theming writes into, and
+    # dark by default.
+    OMARCHY_PATH=$OMARCHY bash "$cfg/browser-policy.sh"
+    OMARCHY_PATH=$OMARCHY bash "$cfg/theme-system.sh"
+}
+
+# DNS through systemd-resolved, as on Omarchy (its network panel's DNS switch talks to
+# it). Installed last in the image build: it takes over /etc/resolv.conf, and the build
+# needs the network until then.
+desktop_resolved() {
+    log "DNS: systemd-resolved..."
+    install_core systemd-resolved >/dev/null
+    systemctl enable systemd-resolved.service >/dev/null 2>&1
+    # On a running system (live tests), D-Bus must read resolved's bus policy before it can
+    # take its name; in the image build there is no D-Bus to tell.
+    if systemctl is-active --quiet dbus 2>/dev/null; then
+        systemctl reload dbus 2>/dev/null; systemctl restart systemd-resolved NetworkManager 2>/dev/null
+    fi
+}
+
 desktop_fetched() {
     log "Fonts and wallpapers Debian does not package (pinned releases)..."
     local tmp; tmp=$(mktemp -d)
@@ -288,6 +345,7 @@ desktop_system() {
     desktop_packages
     desktop_tree
     desktop_wire
+    desktop_system_config
     desktop_fetched
     desktop_extras
     desktop_vendor
