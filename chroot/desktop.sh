@@ -212,7 +212,7 @@ desktop_fetched() {
     local tmp; tmp=$(mktemp -d)
     if fetch_pinned "https://github.com/ryanoasis/nerd-fonts/releases/download/$NF_VER/JetBrainsMono.tar.xz" "$NF_SHA" "$tmp/nf.tar.xz"; then
         mkdir -p /usr/share/fonts/truetype/jetbrains-mono-nerd
-        tar -xJf "$tmp/nf.tar.xz" -C /usr/share/fonts/truetype/jetbrains-mono-nerd --wildcards 'JetBrainsMonoNerdFont-*.ttf'
+        tar --no-same-owner -xJf "$tmp/nf.tar.xz" -C /usr/share/fonts/truetype/jetbrains-mono-nerd --wildcards 'JetBrainsMonoNerdFont-*.ttf'
     else
         warn "JetBrainsMono Nerd Font download failed: bar icons will be missing"
     fi
@@ -242,7 +242,7 @@ desktop_extras() {
         [[ -d $d/root ]] || continue
         n=$(basename "$d")
         [[ -s $d/DEPENDS ]] && mapfile -t -O "${#deps[@]}" deps < "$d/DEPENDS"
-        cp -a "$d/root/." /
+        cp -a --no-preserve=ownership "$d/root/." /
         if [[ -s $d/SETCAP ]]; then
             local file caps
             while read -r file caps; do
@@ -351,7 +351,8 @@ desktop_skills() {
     local d=$OMARCHY/default/agents/skills s
     [[ -d $d ]] || die "no agent skills directory in $OMARCHY"
     rm -rf "$d"/omarchy "$d"/omarchy-*
-    for s in "$HERE"/skills/kaizian*/; do cp -a "$s" "$d/"; done
+    for s in "$HERE"/skills/kaizian*/; do cp -a --no-preserve=ownership "$s" "$d/"; done
+    chown -R root:root "$d"
     chmod -R a+rX "$d"
     [[ -f $d/kaizian/SKILL.md && -x $d/kaizian-convert-plugin/scan.sh ]] || die "Kaizian skills did not install"
     # Game Vibes points a game's agent at the game skill by path.
@@ -367,7 +368,7 @@ desktop_settings_app() {
     [[ -d $OMARCHY/shell/Commons && -d $OMARCHY/shell/Ui ]] || die "no Omarchy shell modules in $OMARCHY/shell"
     rm -rf "$d"
     install -d "$d"
-    cp -a "$HERE/apps/settings/." "$d/"
+    cp -a --no-preserve=ownership "$HERE/apps/settings/." "$d/"
     rm -f "$d/kaizian-settings" "$d/kaizian-settings.desktop"
     ln -sfn "$OMARCHY/shell/Commons" "$d/Commons"
     ln -sfn "$OMARCHY/shell/Ui" "$d/Ui"

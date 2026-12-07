@@ -14,7 +14,7 @@ sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/libr
     deps=$(cat /ex/*/DEPENDS | sort -u | tr "\n" " ")
     # shellcheck disable=SC2086
     apt-get install -y -qq --no-install-recommends $deps libcap2-bin >/dev/null 2>&1 || echo "WARN: some DEPENDS did not install"
-    for d in /ex/*/; do cp -a "$d/root/." /; done
+    for d in /ex/*/; do cp -a --no-preserve=ownership "$d/root/." /; done
     ldconfig
     pass=0 fail=0
     check() {   # check <label> <expect-regex> <command...>

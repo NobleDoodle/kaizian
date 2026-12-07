@@ -147,4 +147,15 @@ perl -0ne 'exit(/<string>monospace<\/string>\s*<\/test>\s*<edit name="family" mo
     fail "50-omarchy.conf: monospace rule changed upstream"
 ok "50-omarchy.conf (monospace prepended, so a chosen font wins)"
 
+# 13. hyprchroma-icons refuses theme directories writable by group or others; even if a
+#     session started with umask 0002 (e.g. before a relogin), ~/.local/state/omarchy/current/theme
+#     must stay 0755 when staged.
+f=$O/bin/omarchy-theme-set
+[[ -f $f ]] || fail "omarchy-theme-set is gone upstream"
+grep -qF 'chmod 0755 "$NEXT_THEME_PATH"' "$f" ||
+    sed -i 's/^mkdir -p "\$NEXT_THEME_PATH"$/mkdir -p "$NEXT_THEME_PATH" \&\& chmod 0755 "$NEXT_THEME_PATH"/' "$f"
+grep -qF 'chmod 0755 "$NEXT_THEME_PATH"' "$f" || fail "omarchy-theme-set: NEXT_THEME_PATH mkdir changed upstream"
+bash -n "$f" || fail "omarchy-theme-set no longer parses"
+ok "omarchy-theme-set (staged theme dir is 0755)"
+
 echo "kaizian patches: all applied to $O"

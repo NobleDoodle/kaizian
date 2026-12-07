@@ -45,7 +45,7 @@ defaults_themes() {
 defaults_chroma_deps() {
     log "kaizian-chroma: its engine and what it uses..."
     install_available jq python3 python3-pil python3-numpy python3-plyvel \
-        adwaita-icon-theme gnome-themes-extra git >/dev/null || warn "some of kaizian-chroma's packages failed"
+        adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of kaizian-chroma's packages failed"
     local tmp; tmp=$(mktemp -d)
     if fetch_pinned "$YARU_DEB" "$YARU_SHA" "$tmp/yaru.deb"; then
         apt-get install -y --no-install-recommends --allow-downgrades "$tmp/yaru.deb" >/dev/null || die "Yaru icons did not install"
@@ -54,7 +54,10 @@ defaults_chroma_deps() {
     fi
     if fetch_pinned "https://github.com/lassekongo83/adw-gtk3/releases/download/$ADW_GTK3_VER/adw-gtk3$ADW_GTK3_VER.tar.xz" \
         "$ADW_GTK3_SHA" "$tmp/adw.tar.xz"; then
-        tar -xJf "$tmp/adw.tar.xz" -C /usr/share/themes
+        tar --no-same-owner -xJf "$tmp/adw.tar.xz" -C /usr/share/themes
+        # Debian 13 has GTK 4.18.6, which rejects adw-gtk3 v6.5's GTK 4.20 @media rules;
+        # adw-gtk3 is only needed for GTK 3 (libadwaita/GTK 4 apps use ~/.config/gtk-4.0/gtk.css).
+        rm -rf /usr/share/themes/adw-gtk3/gtk-4.0 /usr/share/themes/adw-gtk3-dark/gtk-4.0
     else
         die "adw-gtk3 $ADW_GTK3_VER: download failed or checksum mismatch"
     fi
@@ -129,9 +132,19 @@ SH
 
     # umask 022 for everyone, as on Arch: Debian's usergroups rule gives people 002, and
     # kaizian-chroma (rightly) refuses state folders others can write. Accounts still get
-    # their own group (the installer passes useradd -U).
+    # their own group (the installer passes useradd -U). On Debian 13 pam_umask.so ignores
+    # USERGROUPS_ENAB and login.defs ships without a UMASK line, so both login.defs and
+    # pam_umask.so (nousergroups umask=022) must be set.
     sed -i -E 's/^USERGROUPS_ENAB[[:space:]]+yes/USERGROUPS_ENAB no/; s/^UMASK[[:space:]]+[0-9]+/UMASK\t\t022/' /etc/login.defs
+    grep -qE '^UMASK[[:space:]]+022$' /etc/login.defs || printf '\nUMASK\t\t022\n' >> /etc/login.defs
     grep -qE '^USERGROUPS_ENAB[[:space:]]+no' /etc/login.defs || die "login.defs: USERGROUPS_ENAB not turned off"
+    grep -qE '^UMASK[[:space:]]+022$' /etc/login.defs || die "login.defs: UMASK 022 not set"
+    local pamf
+    for pamf in /etc/pam.d/common-session /etc/pam.d/common-session-noninteractive; do
+        [[ -f $pamf ]] || continue
+        sed -i -E 's/(pam_umask\.so).*$/\1 nousergroups umask=022/' "$pamf"
+        grep -q 'pam_umask\.so nousergroups umask=022' "$pamf" || die "$pamf: pam_umask not updated"
+    done
 
     # GTK apps: Adwaita Sans 12 (Debian's default family, a size up) at 108% text scale.
     printf '# Kaizian defaults\n[org.gnome.desktop.interface]\nfont-name=%s\ntext-scaling-factor=1.0833\n' \
