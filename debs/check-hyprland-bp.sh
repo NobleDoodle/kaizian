@@ -6,8 +6,9 @@
 #   debs/check-hyprland-bp.sh            check, rebuild when needed      (podman + sudo)
 #   debs/check-hyprland-bp.sh --check    only check: exit 0 up to date, 100 rebuild needed
 #
-# New pins are written to out/debs/versions.next.env, not to the checkout: review them, copy
-# them over debs/versions.env and commit. debs/promote.sh build dev comes after that.
+# New pins are written to out/debs/versions.next.env, not to the checkout, so that build is a
+# trial promote.sh refuses. Review them, copy them over debs/versions.env, commit, and run
+# debs/build.sh hyprbars for the one to promote. debs/systemd/ runs this daily.
 set -Eeuo pipefail
 die() { echo "check-hyprland-bp.sh: $*" >&2; exit 1; }
 
@@ -82,4 +83,4 @@ KAIZIAN_VERSIONS=$use KAIZIAN_DEBS_OUT=$next "$REPO/debs/build.sh" hyprbars
 "$REPO/tests/debs-smoke.sh" "$next"
 rm -rf "$OUT.old"; mv "$OUT" "$OUT.old"; mv "$next" "$OUT"; rm -rf "$OUT.old"
 echo "== rebuilt for hyprland $bp in $OUT"
-[[ ! -f $OUT/versions.next.env ]] || echo "   new pins: review $OUT/versions.next.env, copy it to debs/versions.env and commit"
+[[ ! -f $OUT/versions.next.env ]] || echo "   new pins: review $OUT/versions.next.env, copy it to debs/versions.env, commit, then debs/build.sh hyprbars"

@@ -203,6 +203,8 @@ if [[ -z ${KAIZIAN_GIT_COMMIT:-} ]]; then
     KAIZIAN_GIT_BRANCH=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
     [[ -z $(git -C "$REPO" status --porcelain -- debs) ]] || KAIZIAN_GIT_COMMIT+=-dirty     # promote.sh refuses these
 fi
+# Pins that are not the checkout's are not in any commit either.
+cmp -s "$VERSIONS" "$REPO/debs/versions.env" || KAIZIAN_GIT_COMMIT=${KAIZIAN_GIT_COMMIT%-dirty}-dirty
 [[ $KAIZIAN_GIT_COMMIT =~ ^[0-9a-f]{40}(-dirty)?$ && -n ${KAIZIAN_GIT_BRANCH:-} ]] || die "KAIZIAN_GIT_COMMIT must be a full commit, with KAIZIAN_GIT_BRANCH"
 
 mkdir -p "$OUT"

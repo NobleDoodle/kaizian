@@ -1,0 +1,20 @@
+# Runs debs/check-hyprland-bp.sh on a build host, in ~/kaizian-builder of the user named after
+# the @ (a git checkout; the user needs passwordless sudo for podman). It builds and tests in
+# containers and leaves the result in out/debs: nothing is installed or published.
+#
+#   sudo install -m 0644 debs/systemd/kaizian-hyprbars-check@.* /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now kaizian-hyprbars-check@<user>.timer
+#   journalctl -u kaizian-hyprbars-check@<user>       what it found
+[Unit]
+Description=Rebuild kaizian-hyprbars when trixie-backports updates Hyprland
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=%i
+WorkingDirectory=/home/%i/kaizian-builder
+ExecStart=/home/%i/kaizian-builder/debs/check-hyprland-bp.sh
+Nice=10
+TimeoutStartSec=1h
