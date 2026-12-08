@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="kaizian">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaizian — Continuous improvement on Omarchy, built on Debian 13</title>
+  <meta name="description" content="Kaizian brings Omarchy 4.6's Hyprland desktop onto Debian 13 (trixie) with Theme Sync, built-in Settings, 8 System Layouts, and your choice of file manager, shell, terminal, browser, editor, AI, and local dictation.">
+  <meta property="og:title" content="Kaizian — Your choice, not chef's choice">
+  <meta property="og:description" content="Omarchy 4.6 on Debian 13 (trixie): Theme Sync, built-in Settings, 8 System Layouts, LUKS2 + Btrfs bootable snapshots, and first-class choice over your core apps.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nobledoodle.github.io/kaizian/">
+  <meta property="og:image" content="https://nobledoodle.github.io/kaizian/assets/previews/kaizian.webp">
+  <link rel="icon" type="image/svg+xml" href="assets/kaizian-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top">
+        <img src="assets/kaizian-mark.svg" alt="Kaizian mark">
+        <span>KAIZIAN</span>
+        <span class="brand-jp">改善</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#story">Story</a>
+        <a href="#choices">Your Choice</a>
+        <a href="#features">Features</a>
+        <a href="#themes">Themes</a>
+        <a href="#build">Build</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/NobleDoodle/kaizian" target="_blank" rel="noopener">
+        GitHub &rarr;
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-top">
+          <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Omarchy 4.6 &middot; Debian 13 (trixie) &middot; GPL-3.0
+          </span>
+          <h1>
+            Continuous improvement on Omarchy.<br>
+            <span class="gradient-text">Your choice, not chef's choice.</span>
+          </h1>
+          <p class="hero-lead">
+            Named after the Japanese <strong>Kaizen (改善)</strong> — many small, thoughtful improvements —
+            <strong>Kaizian</strong> pairs Omarchy's keyboard-first Hyprland desktop with the stability of Debian 13,
+            bootable Btrfs snapshots, and first-class selectors for the apps you actually live in.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#choices">Explore Your Choices</a>
+            <a class="btn btn-secondary" href="https://github.com/NobleDoodle/kaizian" target="_blank" rel="noopener">View Repository</a>
+          </div>
+        </div>
+
+        <div class="desktop-stage" aria-label="Live Theme Sync desktop preview">
+          <div class="stage-toolbar">
+            <div class="stage-label">
+              <span class="swatches" aria-hidden="true">
+                <span class="swatch" style="background: var(--accent-2)"></span>
+                <span class="swatch" style="background: var(--accent)"></span>
+                <span class="swatch" style="background: var(--accent-3)"></span>
+                <span class="swatch" style="background: var(--accent-4)"></span>
+              </span>
+              <span>Theme Sync Preview &middot; <strong id="active-theme-name">Kaizian</strong></span>
+            </div>
+            <div class="theme-pills" role="tablist" aria-label="Preview theme">
+              <button class="theme-pill is-active" data-theme-pick="kaizian" type="button">Kaizian</button>
+              <button class="theme-pill" data-theme-pick="verdant" type="button">Verdant</button>
+              <button class="theme-pill" data-theme-pick="scotch" type="button">Scotch</button>
+              <button class="theme-pill" data-theme-pick="joyful" type="button">Joyful</button>
+              <button class="theme-pill" data-theme-pick="tokyo-night" type="button">Tokyo Night</button>
+              <button class="theme-pill" data-theme-pick="flexoki-light" type="button">Flexoki Light</button>
+            </div>
+          </div>
+
+          <div class="stage-viewport">
+            <img id="hero-preview-img" src="assets/previews/kaizian.webp" alt="Real Kaizian desktop screenshot in the Kaizian theme">
+          </div>
+
+          <div class="stage-caption">
+            <span id="active-theme-desc">Default neon katakana palette (deep night purple, violet, magenta, cyan, amber) captured on a real sandboxed Kaizian desktop.</span>
+            <code>kaizian theme set "<span id="active-theme-cmd">Kaizian</span>"</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">The Story</div>
+          <h2>From Kaizen to Kaizian</h2>
+          <p>
+            You shouldn't have to choose between a crafted, cohesive Hyprland desktop and the quiet predictability of Debian.
+          </p>
+        </div>
+
+        <div class="story-grid">
+          <article class="story-card">
+            <span class="story-kanji">改善 &middot; Kaizen</span>
+            <h3>Many small improvements</h3>
+            <p>
+              Omarchy 4.6 sets a high bar for tiling ergonomics, typography, and keyboard-driven speed. Kaizian refines it iteratively: standalone Quickshell Settings, a clean first-login Welcome flow, a Pocket bar drawer, and unified theme previews rendered on a real desktop.
+            </p>
+          </article>
+
+          <article class="story-card">
+            <span class="story-kanji">Debian 13 &middot; Trixie</span>
+            <h3>A stable foundation</h3>
+            <p>
+              Built from its own offline live ISO onto Debian 13 (trixie) with <code>apt</code>, LUKS2 encryption, Btrfs subvolumes, and automatic pre/post Snapper snapshots wired into Limine. If an upgrade ever surprises you, boot straight back to the prior snapshot.
+            </p>
+          </article>
+
+          <article class="story-card">
+            <span class="story-kanji">Your Choice</span>
+            <h3>Not chef's choice</h3>
+            <p>
+              Cohesive defaults work from minute one — Ghostty, fish, Brave Origin, Nautilus, Plain, Voxtype — without locking you in. Swap your layout, file manager, shell, terminal, browser, editor, AI, or dictation in Welcome, Settings, or the CLI.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="choices" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Your Choice, Not Chef's Choice</div>
+          <h2>Pick the tools you work in</h2>
+          <p>
+            Every selector in Welcome and Settings uses the same system commands underneath — installing what is missing on demand and wiring keybindings, MIME handlers, portals, and dock pins together.
+          </p>
+        </div>
+
+        <div class="choice-shell">
+          <div class="choice-tabs" role="tablist" aria-label="Default categories">
+            <button class="choice-tab is-active" data-tab="files" type="button">File Manager</button>
+            <button class="choice-tab" data-tab="layouts" type="button">System Layouts</button>
+            <button class="choice-tab" data-tab="shell" type="button">Shell &amp; Terminal</button>
+            <button class="choice-tab" data-tab="browser" type="button">Browser</button>
+            <button class="choice-tab" data-tab="editor" type="button">Editor</button>
+            <button class="choice-tab" data-tab="ai" type="button">AI &amp; Dictation</button>
+          </div>
+
+          <div class="choice-body">
+            <div id="choice-options" class="choice-options" role="region" aria-live="polite"></div>
+
+            <aside class="choice-inspector" aria-live="polite">
+              <h3 id="inspector-title">File Manager</h3>
+              <p id="inspector-desc"></p>
+              <ul id="inspector-list" class="choice-list"></ul>
+              <div class="cmd-box">
+                <code id="inspector-cmd">kaizian default files nautilus</code>
+                <button class="copy-btn" data-copy-target="inspector-cmd" type="button">Copy</button>
+              </div>
+              <div id="inspector-note" class="choice-footnote"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Built Into the Desktop</div>
+          <h2>Crafted pieces that stay in step</h2>
+          <p>
+            Every subsystem talks to the same config and state — no conflicting panels, no manual dotfile surgery required.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card wide">
+            <span class="bento-tag">org.kaizian.chroma</span>
+            <h3>Theme Sync Across Apps &amp; Icons</h3>
+            <p>
+              Switch themes once and Theme Sync propagates colors across GTK 3/4, Qt/KDE, Chromium and Firefox-family browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons — with 27 themes (4 Kaizian originals + 23 Omarchy themes) and sandboxed desktop previews via <code>kaizian theme preview</code>.
+            </p>
+          </article>
+
+          <article class="bento-card wide">
+            <span class="bento-tag">kaizian-settings</span>
+            <h3>Built-in Settings App</h3>
+            <p>
+              A standalone, theme-aware Quickshell window covering Network, Bluetooth, Appearance, Effects, Bar, System Layout, Windows, Workspaces, Keybindings, Input, Sound, Displays, Power, Idle &amp; Lockscreen, Storage &amp; Snapshots, Packages (<code>apt</code>/<code>dpkg</code>), Plugins, and Default Apps — complete with live search and one-click undo.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-tag">kaizian-welcome</span>
+            <h3>First-Login Welcome</h3>
+            <p>
+              Opens once after sign-in to walk you through Layout, Browser, File manager, Terminal, Shell, Editor, AI agent, and Dictation, installing any option you pick on demand.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-tag">LUKS2 + Btrfs + Limine</span>
+            <h3>Bootable Snapshots</h3>
+            <p>
+              Every <code>apt</code> run wraps itself in pre/post Snapper snapshots and refreshes the Limine boot menu automatically via <code>apt-snapper</code> and <code>limine-snapper-sync</code>.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-tag">100% Local &amp; Optional</span>
+            <h3>Offline Dictation &amp; Optional AI</h3>
+            <p>
+              Dictate completely offline with Voxtype (Parakeet Ultra GGUF) or Hex on <code>Super+Ctrl</code>, or switch it off. Keep coding agents one key away, or run <code>kaizian ai off</code> to clear AI from the bar, shortcuts, and menus.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-tag">Buoybar &middot; Pocket &middot; Runner</span>
+            <h3>Wayland Desktop Polish</h3>
+            <p>
+              Includes Buoybar, Pocket single-drawer tray, <code>kaizian-runner</code>, <code>msn-ctrl</code>, Lockscreen Settings, LocalSend, Omasnap screenshots, Omacalc, Omawrite, and Flatpak (Flathub) with Snap disabled.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-tag">pkg/ &middot; Debian 13</span>
+            <h3>Curated Package Bridge</h3>
+            <p>
+              <code>omarchy-pkg-add</code> maps Omarchy packages to Debian 13, <code>trixie-backports</code>, fingerprint-pinned vendor apt repos, GitHub digest-checked releases, or locally built extras.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-tag">iso/build.sh</span>
+            <h3>Offline Image-Based ISO</h3>
+            <p>
+              Builds a self-contained Debian 13 live ISO carrying a prebuilt squashfs root, Plymouth unlock artwork, and greetd handoff straight into Hyprland.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="themes" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Visual Consistency</div>
+          <h2>27 themes, one cohesive look</h2>
+          <p>
+            Click any card below to preview the theme and synchronize the entire page palette.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <button class="gallery-card is-active" data-theme-pick="kaizian" type="button">
+            <img src="assets/previews/kaizian.webp" alt="Kaizian theme desktop preview" loading="lazy">
+            <div class="gallery-meta">
+              <strong>Kaizian</strong>
+              <span>Default &middot; Dark</span>
+            </div>
+          </button>
+
+          <button class="gallery-card" data-theme-pick="verdant" type="button">
+            <img src="assets/previews/verdant.webp" alt="Verdant theme desktop preview" loading="lazy">
+            <div class="gallery-meta">
+              <strong>Verdant</strong>
+              <span>Kaizian &middot; Dark</span>
+            </div>
+          </button>
+
+          <button class="gallery-card" data-theme-pick="scotch" type="button">
+            <img src="assets/previews/scotch.webp" alt="Scotch theme desktop preview" loading="lazy">
+            <div class="gallery-meta">
+              <strong>Scotch</strong>
+              <span>Kaizian &middot; Dark</span>
+            </div>
+          </button>
+
+          <button class="gallery-card" data-theme-pick="joyful" type="button">
+            <img src="assets/previews/joyful.webp" alt="Joyful theme desktop preview" loading="lazy">
+            <div class="gallery-meta">
+              <strong>Joyful</strong>
+              <span>Kaizian &middot; Dark</span>
+            </div>
+          </button>
+
+          <button class="gallery-card" data-theme-pick="tokyo-night" type="button">
+            <img src="assets/previews/tokyo-night.webp" alt="Tokyo Night theme desktop preview" loading="lazy">
+            <div class="gallery-meta">
+              <strong>Tokyo Night</strong>
+              <span>Omarchy &middot; Dark</span>
+            </div>
+          </button>
+
+          <button class="gallery-card" data-theme-pick="flexoki-light" type="button">
+            <img src="assets/previews/flexoki-light.webp" alt="Flexoki Light theme desktop preview" loading="lazy">
+            <div class="gallery-meta">
+              <strong>Flexoki Light</strong>
+              <span>Omarchy &middot; Light</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="build" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Build &amp; Customize</div>
+          <h2>Everything lives in one repository</h2>
+          <p>
+            Build the live ISO from scratch, test the offline installer in QEMU/KVM, or adjust your defaults in seconds after install.
+          </p>
+        </div>
+
+        <div class="build-grid">
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span>build &amp; vm test</span>
+              <button class="copy-btn" data-copy-target="build-commands" type="button">Copy</button>
+            </div>
+            <pre><code id="build-commands"><span class="cmd-comment"># Clone and build the Debian 13 live ISO</span>
+git clone https://github.com/NobleDoodle/kaizian.git
+cd kaizian
+bash iso/build.sh
+
+<span class="cmd-comment"># Run the automated KVM/QEMU offline install test</span>
+tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
+          </div>
+
+          <div class="cli-ref">
+            <h3>Day-one commands</h3>
+            <div class="cli-row">
+              <code>kaizian-welcome</code>
+              <span>Walk through layout, browser, file manager, shell, editor, AI, and dictation</span>
+            </div>
+            <div class="cli-row">
+              <code>kaizian-settings [page]</code>
+              <span>Open Settings directly to any page (displays, lockscreen, defaults, packages)</span>
+            </div>
+            <div class="cli-row">
+              <code>kaizian default files &lt;nautilus|flea|dolphin|strata|yazi&gt;</code>
+              <span>Switch file manager, FileManager1 D-Bus service, portals, and dock pin</span>
+            </div>
+            <div class="cli-row">
+              <code>kaizian default shell &lt;fish|zsh|bash&gt;</code>
+              <span>Change login shell with Kaizian's prompt, mise, starship, zoxide, and fzf setup</span>
+            </div>
+            <div class="cli-row">
+              <code>kaizian-layout apply &lt;preset&gt;</code>
+              <span>Switch between 8 bar, dock, and taskbar layouts without logging out</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img src="assets/kaizian-mark.svg" alt="Kaizian mark">
+        <span>KAIZIAN</span>
+        <span class="brand-jp">GPL-3.0</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/NobleDoodle/kaizian" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/NobleDoodle/kaizian/blob/main/README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/NobleDoodle/kaizian/blob/main/NOTICE" target="_blank" rel="noopener">Credits &amp; NOTICE</a>
+        <a href="https://github.com/NobleDoodle/kaizian/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

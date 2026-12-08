@@ -1,58 +1,129 @@
-# Kaizian
+<p align="center">
+  <img src="docs/assets/kaizian-mark.svg" width="84" alt="Kaizian neon katakana ka mark">
+</p>
 
-Kaizian is a desktop OS installed from its own live ISO: encrypted Btrfs,
-Limine with bootable snapshots, a Plymouth unlock screen, and sign-in straight
-into Hyprland after the disk is unlocked. The desktop is Omarchy 4.6 on Debian 13
-(trixie), renamed and restyled as Kaizian, with its own defaults: the Kaizian
-theme (plus joyful, verdant and scotch), Buoybar as the bar, msn-ctrl,
-kaizian-runner, Theme Sync and LocalSend, Voxtype for dictation, and its
-window spacing, font sizes and keybindings. Everything is in this repository.
+<h1 align="center">Kaizian</h1>
+
+<p align="center">
+  <strong>Continuous improvement on Omarchy, built on Debian 13.</strong><br>
+  <em>Your choice, not chef's choice.</em>
+</p>
+
+<p align="center">
+  <a href="https://nobledoodle.github.io/kaizian/"><strong>Visit the Landing Page &rarr;</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#the-story">The Story</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#your-choice">Your Choice</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#build-the-iso">Build the ISO</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#layout">Layout</a>
+</p>
+
+<p align="center">
+  <img src="themes/kaizian/preview.png" alt="Kaizian desktop running the default Kaizian theme">
+</p>
+
+---
+
+## The Story
+
+**Kaizian** takes its name from the Japanese word **Kaizen** (*改善* — *kai* "change" + *zen* "good"): the practice of continuous, thoughtful improvement rather than chasing reinvention for its own sake.
+
+[Omarchy](https://omarchy.org/) 4.6 proved how fast, cohesive, and joyful a keyboard-first Hyprland desktop can feel. Kaizian brings that complete desktop experience onto the rock-solid foundation of **Debian 13 (trixie)** — `apt`, predictable releases, broad hardware support, and an offline image-based installer with LUKS2 encryption, Btrfs subvolumes, and automatic bootable Snapper snapshots on Limine around every package transaction.
+
+Just as importantly, Kaizian replaces opinionated lock-in with **"your choice, not chef's choice."** Out of the box, everything fits together cleanly — Ghostty, fish, Brave Origin, Nautilus, Plain, Voxtype, and the Kaizian theme. Whenever you want something different, your choice is a first-class selector in **Welcome** and **Settings**, wired all the way through MIME defaults, XDG portals, D-Bus services, Hyprland keybindings, and your dock.
+
+---
+
+## Your Choice
+
+Kaizian ships sensible defaults and lets you swap any core piece from **Welcome** (`kaizian-welcome`), **Settings** (`kaizian-settings`), the Setup menu, or the CLI:
+
+| Role | Default | Options | Command |
+|---|---|---|---|
+| **Layout** | Kaizian | Kaizian, macOS, Windows 11, Ubuntu, elementary, ChromeOS, Compact Island, Cinnamon (+ tiling/floating, bar style & icon size) | `kaizian-layout apply <preset>` |
+| **Browser** | Brave Origin | Brave Origin, Chromium, Firefox, Zen, Vivaldi, Brave, Chrome, Edge, Ladybird | `kaizian default browser <id>` |
+| **File manager** | Nautilus | Nautilus, Flea, Dolphin, Strata, Yazi *(Folio is not coming to Kaizian)* | `kaizian default files <id>` |
+| **Terminal** | Ghostty | Ghostty, Foot, Alacritty, Kitty | `kaizian default terminal <id>` |
+| **Shell** | Fish | Fish, Zsh, Bash *(each pre-configured with prompt, mise, starship, zoxide, fzf)* | `kaizian default shell <id>` |
+| **Editor** | Plain | Plain, Neovim, Vim, Helix, Emacs, VS Code, Cursor, Zed, Sublime Text | `kaizian default editor <id>` |
+| **AI agent** | Optional | Off (`none`) or 15 coding agents (Claude Code, Codex, Gemini, OpenCode, Grok, Copilot, ...) | `kaizian ai off \| on \| use <id>` |
+| **Dictation** | Voxtype | Voxtype (100% local & offline), Hex, or Off | `kaizian default dictation <id>` |
+
+Switching your **default file manager** updates folder opens (`inode/directory`), "Show in folder" (`org.freedesktop.FileManager1`, including a lightweight on-demand D-Bus service for Yazi), file-chooser portals (`flea;gtk`, `strata;gtk`, or `gtk`), `Super+Shift+F`, and your pinned dock app together.
+
+---
+
+## Key Features
+
+- **Theme Sync (`org.kaizian.chroma`) & 27 Curated Themes** — Four original Kaizian themes (`kaizian`, `joyful`, `verdant`, `scotch`) alongside 23 Omarchy themes, each previewed on a real sandboxed Kaizian desktop (`kaizian theme preview <slug>`). Theme Sync keeps GTK, Qt/KDE, browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons synchronized with your palette.
+- **Built-in Settings (`kaizian-settings`)** — A standalone, theme-aware Quickshell control center covering Network, Bluetooth, Appearance, Effects, Bar, System Layout, Windows, Workspaces, Keybindings, Input, Sound, Displays, Power, Idle & Lockscreen, Security, Storage & Snapshots, Processes, Date & Time, Default Apps, Apps, Packages (`apt`/`dpkg`), Plugins, Usage, and Configs — with live search and undo.
+- **First-Login Welcome (`kaizian-welcome`)** — Walks you through your layout, browser, file manager, terminal, shell, editor, AI, and offline dictation on first sign-in without forcing any single workflow.
+- **System Layout Switcher (`kaizian-layout`)** — Switch instantaneously between 8 bar, dock, and taskbar geometries, toggle tiling vs. floating defaults, and choose floating or pinned bar styles at three icon scales.
+- **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine; toggle it with `Super+Ctrl` or right `Ctrl+Alt`, or turn it off cleanly.
+- **Optional AI (`kaizian ai`)** — Keep coding agents one key away, or run `kaizian ai off` to remove AI from the bar, launchers, shortcuts, and Install menu without uninstalling anything.
+- **Debian 13 Foundation & Bootable Snapshots** — Installed offline from a self-contained squashfs image onto LUKS2-encrypted Btrfs. Every `apt` run creates pre/post Snapper snapshots synced into the Limine boot menu (`apt-snapper`, `limine-snapper-sync`). Flatpak with Flathub is configured; `snapd` is pinned out.
+- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, `msn-ctrl`, LocalSend panel, Lockscreen Settings (`org.kaizian.lockscreen`), Omasnap (screenshots), Omacalc, Omawrite, and Aether.
+
+---
 
 ## Build the ISO
 
-    iso/build.sh            # -> out/kaizian-YYYYMMDD.iso (in a container unless on a trixie host as root)
+```bash
+iso/build.sh            # -> out/kaizian-YYYYMMDD.iso (in a container unless on a trixie host as root)
+```
 
 ## Install
 
-Boot the ISO in UEFI mode. It signs in on its own, helps connect to Wi-Fi if
-needed, and asks: keyboard, username, password (also the disk passphrase),
-full name, email, hostname, timezone, disk, then `YES`.
+Boot the ISO in UEFI mode. It signs in on its own, helps connect to Wi-Fi if needed, and asks: keyboard, username, password (also the disk passphrase), full name, email, hostname, timezone, disk, then `YES`.
 
 ## Test
 
-On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about
-5 GB free memory):
+On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about 5 GB free memory):
 
-    tests/vm-test.sh --iso out/kaizian-YYYYMMDD.iso   # boot the ISO, answer, install, unlock, screenshots
-    tests/vm-test.sh                                  # install from this checkout through qemu-nbd
-    tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, offline install test, as a background unit
-    tests/check-packages.sh                           # every mapped Debian name exists
-    tests/extras-smoke.sh                             # the extras start on a clean Debian 13
-    tests/pkg-layer.sh                                # omarchy-pkg-* on apt, mise agents
-    tests/term-art.sh                                 # the terminal logos fit every screen that shows them
+```bash
+tests/vm-test.sh --iso out/kaizian-YYYYMMDD.iso   # boot the ISO, answer, install, unlock, screenshots
+tests/vm-test.sh                                  # install from this checkout through qemu-nbd
+tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, offline install test, as a background unit
+tests/check-packages.sh                           # every mapped Debian name exists
+tests/extras-smoke.sh                             # the extras start on a clean Debian 13
+tests/pkg-layer.sh                                # omarchy-pkg-* on apt, mise agents
+tests/installers-test.sh [group...]               # real default-app installer tests on a throwaway snapshot
+tests/term-art.sh                                 # the terminal logos fit every screen that shows them
+```
+
+---
 
 ## Layout
 
-    install.sh          live side, offline: questions, LUKS2 + Btrfs, unpack the system image
-    image/build.sh      ISO build time: debootstrap + chroot/image.sh -> out/rootfs.squashfs
-    chroot/image.sh     the whole system: apt, kernel, firmware, NVIDIA modules, Plymouth, Limine, desktop, snapper, OS identity
-    chroot/desktop.sh   Omarchy 4.6 on Debian packages (packages/omarchy-4.6.map, patches/apply.sh)
-    chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
-    chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
-    chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, account, greetd, initramfs, boot menu
-    extras/build.sh     pieces Debian lacks (screensaver, recorder, Omarchy apps...), built for Debian 13
-    pkg/                Omarchy's omarchy-pkg-* commands on apt: Arch names -> Debian (packages/*.map), agent CLIs via mise
-    lib/                prompts, apt and hardware helpers
-    themes/             Kaizian (the default), joyful, verdant, scotch
-    previews/           shoot.sh takes every theme's preview.png on a real Kaizian desktop in a sandbox; the pictures for Omarchy's themes
-    plugins/            Buoybar, msn-ctrl, kaizian-runner, Theme Sync, LocalSend (installed for every new account)
-    files/defaults/     default Hyprland keybindings and window spacing for new accounts
-    files/              Plymouth theme script, Limine look, kaizian-art-sync (+ boot unit), limine-snapper-sync, apt-snapper, kernel hook, migrations (for accounts made before a change)
-    iso/                live-build config, launcher, tty1 autologin
-    branding/           kaizian-art: the mark, wordmark and title card drawn from code at any resolution
-    tests/              VM tests; live-apply.sh applies a stage to an installed test machine
+```text
+install.sh          live side, offline: questions, LUKS2 + Btrfs, unpack the system image
+image/build.sh      ISO build time: debootstrap + chroot/image.sh -> out/rootfs.squashfs
+chroot/image.sh     the whole system: apt, kernel, firmware, NVIDIA modules, Plymouth, Limine, desktop, snapper, OS identity
+chroot/desktop.sh   Omarchy 4.6 on Debian packages (packages/omarchy-4.6.map, patches/apply.sh)
+chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
+chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
+chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, account, greetd, initramfs, boot menu
+apps/               standalone Quickshell apps: Settings (kaizian-settings) and Welcome (kaizian-welcome)
+bin/                Kaizian commands (kaizian-layout, omarchy-default-shell, omarchy-default-files, omarchy-launch-files, omarchy-ai, omarchy-theme-preview, yazi-filemanager1, ...)
+extras/build.sh     pieces Debian lacks (screensaver, recorder, Omarchy apps...), built for Debian 13
+pkg/                Omarchy's omarchy-pkg-* commands on apt: Arch names -> Debian (packages/*.map), vendor repos, release installers, agent CLIs
+lib/                prompts, apt, mimeapps, and hardware helpers
+themes/             Kaizian (the default), joyful, verdant, scotch
+previews/           shoot.sh takes every theme's preview.png on a real Kaizian desktop in a sandbox; the pictures for Omarchy's themes
+plugins/            Buoybar, msn-ctrl, kaizian-runner, Theme Sync, Lockscreen Settings, Dock, Pocket, LocalSend
+files/              Plymouth script, Limine look, shell setups (fish/zsh), default bindings, kaizian-art-sync, limine-snapper-sync, apt-snapper, migrations
+iso/                live-build config, launcher, tty1 autologin
+branding/           kaizian-art: the mark, wordmark and title card drawn from code at any resolution
+skills/             agent skills generated for Kaizian's Debian paths and commands (skills/import.py)
+docs/               GitHub Pages landing site (https://nobledoodle.github.io/kaizian/)
+tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=user@host tests/live-apply.sh)
+```
+
+---
 
 ## Licenses
 
-GPL-3.0 (see LICENSE). Kaizian includes adapted work from other projects; their
-notices are in NOTICE.
+GPL-3.0 (see [LICENSE](LICENSE)). Kaizian includes adapted work from [Omarchy](https://github.com/omacom/omarchy), [debian_gaming](https://github.com/KiziCat/debian_gaming), and upstream plugins and tools; their notices are in [NOTICE](NOTICE).

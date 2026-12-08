@@ -5,7 +5,7 @@
 #   KAIZIAN_LIVE=claude@host KAIZIAN_LIVE_KEY=~/.ssh/key tests/live-apply.sh ...
 # The account needs passwordless sudo (a temporary test account, never a person's own).
 set -euo pipefail
-HOST=${KAIZIAN_LIVE:-claude@192.168.86.245}
+HOST=${KAIZIAN_LIVE:?set KAIZIAN_LIVE=user@host}
 KEY=${KAIZIAN_LIVE_KEY:-$HOME/.ssh/kaizian-test}
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SSH="ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes"
