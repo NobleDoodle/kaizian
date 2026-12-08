@@ -1302,7 +1302,11 @@ if [[ $target == "all" || $target == "icons" ]] && target_enabled icons; then
   icons_apps_signature=$(icon_apps_signature)
   if (( ! force )) && [[ $target == "all" && -n $icons_apps_previous &&
         $icons_apps_signature != "$icons_apps_previous" && $fingerprint == "$previous_fingerprint" ]]; then
-    timeout -k 5 "$ICONS_SECONDS" "$HYPRCHROMA_LIB/hyprchroma-icons" apply >/dev/null 2>&1 || true
+    icons_refresh_exit=0
+    timeout -k 5 "$ICONS_SECONDS" "$HYPRCHROMA_LIB/hyprchroma-icons" apply >/dev/null 2>&1 || icons_refresh_exit=$?
+    if (( icons_refresh_exit == 124 || icons_refresh_exit == 137 )); then
+      timeout 5 "$HYPRCHROMA_LIB/hyprchroma-icons" status --write --error "did not finish within $ICONS_SECONDS seconds" >/dev/null 2>&1 || true
+    fi
     if [[ -f $STATUS_FILE && ! -L $STATUS_FILE ]] &&
        (( $(stat -c %s -- "$STATUS_FILE" 2>/dev/null || echo 4194305) <= 4194304 )); then
       timeout 2 head -c 4194305 -- "$STATUS_FILE" 2>/dev/null |
@@ -1457,7 +1461,12 @@ lane_icons() {
   case $icons_exit in
     0) icons_state="synchronized" ;;
     3) icons_state="missing" ;;
-    124|137) icons_state="failed"; icons_summary="did not finish within $ICONS_SECONDS seconds"; notify_error_once ;;
+    124|137)
+      icons_state="failed"
+      icons_summary="did not finish within $ICONS_SECONDS seconds"
+      timeout 5 "$HYPRCHROMA_LIB/hyprchroma-icons" status --write --error "$icons_summary" >/dev/null 2>&1 || true
+      notify_error_once
+      ;;
     *) icons_state="failed"; notify_error_once ;;
   esac
   log "icons: $icons_summary"

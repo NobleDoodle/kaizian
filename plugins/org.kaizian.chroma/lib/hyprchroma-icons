@@ -32,6 +32,7 @@ import math
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -944,8 +945,10 @@ def folder_palette(slug: str, mode: str | None = None, chosen_set: str | None = 
 
 # ------------------------------------------------------------- base sets --
 
-def _walk_icons(root: Path, follow: bool = False):
-    for directory, _dirs, files in os.walk(root, followlinks=follow):
+def _walk_icons(root: Path, follow: bool = False, skip: tuple[str, ...] = ()):
+    for directory, dirs, files in os.walk(root, followlinks=follow):
+        if skip:
+            dirs[:] = [name for name in dirs if not name.startswith(skip)]
         if "/apps" not in directory and "/devices" not in directory:
             continue
         yield directory, files
@@ -996,93 +999,9 @@ def base_icon_names(chosen_set: str) -> dict[str, Path]:
 
 
 # Every program this starts has a time limit, as hyprctl calls elsewhere do:
-# a copy of an icon theme takes a second or two, a cache refresh
-# less, and neither may hold an apply -- and the sync's lock above it -- for
-# good.
-COPY_SECONDS = 120
+# a cache refresh takes a moment and may not hold an apply -- and the sync's
+# lock above it -- for good.
 CACHE_SECONDS = 60
-
-
-_COPY_FILE_LIMIT = 32 << 20
-
-
-def _copy_tree_fd(src_fd: int, dst_fd: int) -> None:
-    with os.scandir(src_fd) as entries:
-        for entry in entries:
-            if entry.is_symlink():
-                target = os.readlink(entry.name, dir_fd=src_fd)
-                for _ in range(_TEMPORARY_ATTEMPTS):
-                    temporary = f".{entry.name}.{os.urandom(8).hex()}.tmp"
-                    try:
-                        os.symlink(target, temporary, dir_fd=dst_fd)
-                    except FileExistsError:
-                        continue
-                    try:
-                        os.replace(temporary, entry.name, src_dir_fd=dst_fd, dst_dir_fd=dst_fd)
-                    except BaseException:
-                        os.unlink(temporary, dir_fd=dst_fd)
-                        raise
-                    break
-            elif entry.is_dir(follow_symlinks=False):
-                try:
-                    os.mkdir(entry.name, 0o755, dir_fd=dst_fd)
-                except FileExistsError:
-                    pass
-                child_src = os.open(entry.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
-                                    dir_fd=src_fd)
-                try:
-                    child_dst = os.open(entry.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
-                                        dir_fd=dst_fd)
-                except BaseException:
-                    os.close(child_src)
-                    raise
-                try:
-                    _copy_tree_fd(child_src, child_dst)
-                finally:
-                    os.close(child_src)
-                    os.close(child_dst)
-            elif entry.is_file(follow_symlinks=False):
-                try:
-                    os.link(entry.name, entry.name, src_dir_fd=src_fd, dst_dir_fd=dst_fd)
-                    continue
-                except OSError:
-                    pass
-                opened = os.open(entry.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
-                                 dir_fd=src_fd)
-                try:
-                    info = os.fstat(opened)
-                    if not stat.S_ISREG(info.st_mode):
-                        continue
-                    chunks, remaining = [], _COPY_FILE_LIMIT + 1
-                    while remaining > 0:
-                        chunk = os.read(opened, min(remaining, 1 << 20))
-                        if not chunk:
-                            break
-                        chunks.append(chunk)
-                        remaining -= len(chunk)
-                finally:
-                    os.close(opened)
-                data = b"".join(chunks)
-                if len(data) <= _COPY_FILE_LIMIT:
-                    atomic_write_at(dst_fd, entry.name, data, stat.S_IMODE(info.st_mode) & 0o777)
-
-
-def _copy_theme(source: Path, destination: Path) -> None:
-    """Copy an icon theme tree through verified directory descriptors,
-    hard-linking files where allowed and writing atomically otherwise."""
-    remove_tree(destination)
-    src_fd = open_dir(source)
-    try:
-        dst_fd = open_dir(destination, create=True)
-    except BaseException:
-        os.close(src_fd)
-        raise
-    try:
-        os.fchmod(dst_fd, 0o755)
-        _copy_tree_fd(src_fd, dst_fd)
-    finally:
-        os.close(src_fd)
-        os.close(dst_fd)
 
 
 def _update_icon_cache(directory: Path, *flags: str) -> None:
@@ -1098,40 +1017,58 @@ def _update_icon_cache(directory: Path, *flags: str) -> None:
         pass
 
 
-def ensure_reversal_sage() -> None:
-    """Build Reversal-sage and Reversal-sage-dark from the green variant.
+def wants_sage(slug: str) -> bool:
+    accent = theme_color(slug, "accent") if slug else None
+    return bool(accent) and base_family(accent) == "Reversal-sage"
 
-    Only the folder artwork differs: green's face and tab become sage. Every
-    rewrite replaces the file (a hard link in the copy) rather than writing
-    through it, or the green theme would change too."""
-    icons = public_icons()
+
+def ensure_reversal_sage() -> None:
+    """Build Reversal-sage and Reversal-sage-dark on top of the green variant.
+
+    Only the folder artwork differs, so each holds just the folders, green's
+    face and tab made sage, and inherits every other icon from green. Copying
+    the whole of green took longer than the sync allows an apply. index.theme
+    is written last: a variant that has one is complete, and is kept."""
     # Sage is made from green; a Reversal installed without its color
     # variants has none, and themes simply inherit Reversal itself then.
-    if find_theme("Reversal-green") is None or find_theme("Reversal-green-dark") is None:
+    sources = {name: find_theme(name) for name in ("Reversal-green", "Reversal-green-dark")}
+    if None in sources.values():
         return
-    sage_folder = icons / "Reversal-sage/places/scalable/folder.svg"
-    if (sage_folder.is_file() and _SAGE_FACE in _read(sage_folder).lower()
-            and (icons / "Reversal-sage-dark/index.theme").is_file()):
-        return
-    for source_name, dest_name in (("Reversal-green", "Reversal-sage"), ("Reversal-green-dark", "Reversal-sage-dark")):
-        source = find_theme(source_name)
-        if source is None:
-            raise SystemExit(f"Reversal's {source_name} theme is not installed")
-        destination = icons / dest_name
-        make_dir(icons)
+    for source_name, source in sources.items():
+        dest_name = source_name.replace("green", "sage")
+        destination = public_icons() / dest_name
+        folder = destination / "places/scalable/folder.svg"
+        if ((destination / "index.theme").is_file() and folder.is_file()
+                and _SAGE_FACE in _read(folder).lower()):
+            continue
         remove_tree(destination)
-        _copy_theme(source, destination)
-        remove_entry(destination / "icon-theme.cache")
-        index = destination / "index.theme"
-        write_text(index, _read(index, 1 << 20).replace(source_name, dest_name), 0o644)
-        for svg in (destination / "places/scalable").glob("*.svg"):
+        places = destination / "places/scalable"
+        make_dir(places)
+        written: set[str] = set()
+        artwork = sorted((source / "places/scalable").glob("*.svg"))
+        for svg in artwork:
             if svg.is_symlink():
                 continue
             body = _read(svg, 1 << 22)
             updated = re.sub(_GREEN_FACE, _SAGE_FACE, body, flags=re.I)
             updated = re.sub(_GREEN_SHADE, _SAGE_SHADE, updated, flags=re.I)
             if updated != body:
-                write_text(svg, updated, 0o644)
+                write_text(places / svg.name, updated, 0o644)
+                written.add(svg.name)
+        for svg in artwork:
+            # Other names for a folder, through any chain of links to it.
+            target = os.path.basename(os.path.realpath(svg))
+            if svg.is_symlink() and target in written:
+                replace_symlink(places / svg.name, target)
+        write_text(destination / "index.theme", (
+            "[Icon Theme]\n"
+            f"Name={dest_name}\n"
+            f"Comment={source_name} with sage folders from Theme Sync\n"
+            f"Inherits={source_name},hicolor\n"
+            "Example=folder\n"
+            "Directories=places/scalable\n\n"
+            "[places/scalable]\nSize=64\nContext=Places\nMinSize=16\nMaxSize=512\nType=Scalable\n"
+        ), 0o644)
         _update_icon_cache(destination)
 
 
@@ -1153,8 +1090,11 @@ def _icon_bases() -> list[Path]:
     return bases
 
 
+_SKIPPED_THEMES = ("Reversal", "Yaru", THEME_NAME)
+
+
 def _skipped_theme(path: Path) -> bool:
-    return any(part.startswith(("Reversal", "Yaru", THEME_NAME)) for part in path.parts)
+    return any(part.startswith(_SKIPPED_THEMES) for part in path.parts)
 
 
 def artwork_index() -> dict[str, Path]:
@@ -1171,7 +1111,7 @@ def artwork_index() -> dict[str, Path]:
     for base in _icon_bases():
         if not base.is_dir():
             continue
-        for directory, files in _walk_icons(base):
+        for directory, files in _walk_icons(base, skip=_SKIPPED_THEMES):
             text = directory + "/"
             for name in files:
                 if not name.endswith((".svg", ".png")):
@@ -1699,7 +1639,7 @@ def apps_stamp(chosen_set: str, covers: bool, store: Path) -> str:
             # theme, and the Qt/KDE generator's "kaizian-chroma", rewritten at
             # every light/dark switch -- hold no artwork for covers, and
             # writing them must not count as a change.
-            if name.startswith(("Reversal", "Yaru", "kaizian-chroma")):
+            if name.startswith(("Reversal", "Yaru", "kaizian-chroma", THEME_NAME)):
                 continue
             parts.append(f"{root}/{name} {_mtime(root / name)}")
         hicolor = root / "hicolor"
@@ -2543,6 +2483,10 @@ def write_status(palette: dict | None = None, **extra) -> dict:
 
 # ------------------------------------------------------------------ apply --
 
+def _terminate(_signum: int, _frame) -> None:
+    raise SystemExit("stopped before finishing")
+
+
 def apply(slug: str = "", reuse_apps: bool = False) -> dict:
     """The whole framework, for the active theme: folders first (what shows at
     once), then app covers, the generated theme, every theme's pointer, and a
@@ -2553,12 +2497,13 @@ def apply(slug: str = "", reuse_apps: bool = False) -> dict:
         message = f"{SET_LABELS[chosen_set]} is not installed"
         write_status(applying=False, error=message)
         raise MissingSet(message)
-    write_status(applying=True, error="")
+    previous_sigterm = signal.signal(signal.SIGTERM, _terminate)
     try:
+        write_status(applying=True, error="")
         with Lock("apply.lock"):
-            if chosen_set == "reversal":
-                ensure_reversal_sage()
             slug = valid_slug(slug) or current_theme_slug()
+            if chosen_set == "reversal" and wants_sage(slug):
+                ensure_reversal_sage()
             palette = recolor_folders(slug)
             store, covers = cover_store(), bool(settings()["covers"])
             counts = reusable_counts(apps_stamp(chosen_set, covers, store), store) if reuse_apps else None
@@ -2576,16 +2521,19 @@ def apply(slug: str = "", reuse_apps: bool = False) -> dict:
             write_theme_pointers(base_changed or "written" in palette)
             if base_changed or "written" in palette:
                 nudge_kde()
+        summary = {"theme": THEME_NAME, "base": base, "slug": slug, "icon_set": chosen_set,
+                   "folders": palette["mode"], "face": palette["face"],
+                   "changed": bool(base_changed or "written" in palette),
+                   "apps_reused": apps_reused,
+                   "applied_at": int(time.time()), **counts}
+        write_json_file(state_dir() / "last-apply.json", summary)
+        write_status(palette, applying=False, error="")
     except BaseException as error:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         write_status(applying=False, error=str(error) or type(error).__name__)
         raise
-    summary = {"theme": THEME_NAME, "base": base, "slug": slug, "icon_set": chosen_set,
-               "folders": palette["mode"], "face": palette["face"],
-               "changed": bool(base_changed or "written" in palette),
-               "apps_reused": apps_reused,
-               "applied_at": int(time.time()), **counts}
-    write_json_file(state_dir() / "last-apply.json", summary)
-    write_status(palette, applying=False, error="")
+    finally:
+        signal.signal(signal.SIGTERM, previous_sigterm)
     return summary
 
 
@@ -2924,6 +2872,7 @@ def main() -> int:
     sub.add_parser("revert")
     status_cmd = sub.add_parser("status")
     status_cmd.add_argument("--write", action="store_true")
+    status_cmd.add_argument("--error", default=None)
     folders = sub.add_parser("folders")
     folders.add_argument("mode", nargs="?", default="")
     folders.add_argument("--save-only", action="store_true")
@@ -2934,7 +2883,8 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.command == "status":
-        data = write_status() if args.write else build_status()
+        extra = {"applying": False, "error": args.error} if args.error is not None else {}
+        data = write_status(**extra) if args.write else build_status(**extra)
         print(json.dumps(data))
         return 0
     if args.command == "folders":
