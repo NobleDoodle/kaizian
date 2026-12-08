@@ -50,9 +50,11 @@ local text = "rgb(" .. (shell.text or palette.foreground or "d9cee8") .. ")"
 -- The floating bar is filled like an inactive window (floatOpacity in the bar's Bar.qml): the
 -- same here, with blur behind it. The blur is needed for another reason too. With window blur on,
 -- the plugin loses the background of a rounded bar unless it blurs it, and it blurs only what is
--- not fully opaque.
+-- not fully opaque. The floor is the one windows have on floating workspaces (workspace-modes.lua).
+local floor = hl.get_config("decoration.blur.enabled") and 0.9 or 0.94
 local opacity = (tonumber(hl.get_config("decoration.inactive_opacity")) or 1) * 0.96
-local bar = string.format("rgba(%s%02x)", shell.background or palette.background or "150a1a", math.floor(math.min(opacity, 0.99) * 255 + 0.5))
+opacity = math.max(floor, math.min(opacity, 0.99))
+local bar = string.format("rgba(%s%02x)", shell.background or palette.background or "150a1a", math.floor(opacity * 255 + 0.5))
 
 -- The icons grow with the bar: the plugin draws one at a bit over 0.4 of its button, and only
 -- the icon is visible.

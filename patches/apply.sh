@@ -488,4 +488,64 @@ perl -0pi -e 's/(handlers\.splice\(index, 1\)\n)    touch\(\)\n/$1    Qt.callLat
 grep -qF 'Qt.callLater(root.touch)' "$f" || fail "IpcRegistry.qml: unregister() changed upstream"
 ok "IpcRegistry.qml (no crash when the shell quits on Quickshell 0.3.0)"
 
+# 24. Windows on floating workspaces. Omarchy makes every one opaque. Kaizian makes the active
+#     one opaque and lets the others show a little of what is behind them: the inactive opacity
+#     that is set, times the 0.96 the floating bar uses, but never so low that they are hard to
+#     read, whatever is set (or Glassy asks for).
+f=$O/default/hypr/workspace-modes.lua
+python3 - "$f" <<'PY' || fail "workspace-modes.lua: the floating opacity rule changed upstream"
+import sys
+p = sys.argv[1]
+s = open(p).read()
+if "kaizian_floating_opacity" in s:
+    sys.exit(0)
+old = """  -- Glassy windows are see-through everywhere, floating workspaces included.
+  local glassy = io.open(paths.state_home .. "/omarchy/toggles/hypr/window-glassy.lua", "r")
+  if glassy then
+    glassy:close()
+  else
+    o.window({ tag = WORKSPACE_TAG }, { opacity = "1.0 override 1.0 override" })
+  end
+"""
+new = """  kaizian_floating_opacity()
+"""
+fn = """-- Kaizian: the active window is opaque. The others take the inactive opacity that is set, down to
+-- a floor: 0.9 with blur, which turns what is behind into soft color, and 0.94 without it, where
+-- text would show through sharp. Small overlays that are watched while inactive stay opaque.
+local function kaizian_floating_opacity()
+  local function toggled(name)
+    local file = io.open(paths.state_home .. "/omarchy/toggles/hypr/" .. name .. ".lua", "r")
+    if file then
+      file:close()
+    end
+    return file ~= nil
+  end
+
+  local fade = 0.96
+  if toggled("window-glassy") then
+    fade = 0.75
+  elseif kaizian_full_opacity or toggled("window-opaque") then
+    fade = 1
+  end
+
+  local floor = hl.get_config("decoration.blur.enabled") and 0.9 or 0.94
+  local inactive = (tonumber(hl.get_config("decoration.inactive_opacity")) or 1) * fade
+  inactive = math.max(floor, math.min(1, inactive))
+
+  o.window({ tag = WORKSPACE_TAG }, { opacity = string.format("1.0 override %.3f override 1.0 override", inactive) })
+  for _, match in ipairs({ { tag = "pip" }, { class = "^WebcamOverlay-(small|medium|large)$" } }) do
+    o.window(match, { opacity = "1.0 override 1.0 override 1.0 override" })
+  end
+end
+
+"""
+at = "-- What floating workspaces need on top of the rest of the config"
+if s.count(old) != 1 or s.count(at) != 1:
+    sys.exit(1)
+s = s.replace(old, new).replace(at, fn + at)
+open(p, "w").write(s)
+PY
+grep -q '^  kaizian_floating_opacity()$' "$f" || fail "workspace-modes.lua: floating opacity not applied"
+ok "workspace-modes.lua (active window opaque, inactive ones softly see-through)"
+
 echo "kaizian patches: all applied to $O"

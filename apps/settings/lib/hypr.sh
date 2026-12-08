@@ -701,6 +701,7 @@ render_extras_lua() {
     echo "-- Full opacity: Kaizian tags every window and fades it to 0.985, which"
     echo "-- multiplies with the opacity settings, so 100% renders at 98.5%."
     echo 'o.window(".*", { opacity = "1.0 1.0" })'
+    echo 'kaizian_full_opacity = true -- for floating workspaces, which set their own'
   fi
 
   [[ $speed == 1 || -z $speed ]] && return 0

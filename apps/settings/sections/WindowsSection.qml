@@ -200,6 +200,7 @@ Ui.SectionBody {
 
     Ui.PercentRow {
       label: "Active window opacity"
+      description: "On floating workspaces the active window is always solid."
       value: page.app.hyprValue("active-opacity", 1)
       onCommitted: function(next) { page.app.setHypr("active-opacity", next) }
       changed: page.app.isChanged("active-opacity")
@@ -208,6 +209,7 @@ Ui.SectionBody {
 
     Ui.PercentRow {
       label: "Inactive window opacity"
+      description: "On floating workspaces, at least 90% with blur on and 94% without, so overlapping windows stay readable."
       value: page.app.hyprValue("inactive-opacity", 1)
       onCommitted: function(next) { page.app.setHypr("inactive-opacity", next) }
       changed: page.app.isChanged("inactive-opacity")
