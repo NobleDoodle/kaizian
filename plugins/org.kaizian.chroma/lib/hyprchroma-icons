@@ -1595,9 +1595,9 @@ def _link_into(store: Path, stem: str, source: Path) -> None:
 # A theme change does not change which apps there are, yet scanning every
 # icon theme on the system for their artwork was most of an apply. The scan
 # is skipped when nothing it reads has moved: the times of the folders desktop
-# entries and app artwork live in, the base set, the remembered absolute
-# sources and the store itself, with this helper's version and the settings
-# that shape a cover. A folder's time moves when an entry is added, removed
+# entries and app artwork live in, Kaizian's drawn icon set, the base set, the
+# remembered absolute sources and the store itself, with this helper's version
+# and the settings that shape a cover. A folder's time moves when an entry is added, removed
 # or replaced, which is how packages install. The stamp sits in the state
 # folder, which other programs as this user could write, so it is trusted
 # with nothing: a wrong one costs one more full scan, or skips one refresh
@@ -1650,6 +1650,10 @@ def apps_stamp(chosen_set: str, covers: bool, store: Path) -> str:
         for size in sizes:
             parts.append(f"hicolor {size} {_mtime(hicolor / size / 'apps')}")
     parts.append(f"pixmaps {_mtime('/usr/share/pixmaps')}")
+    # Kaizian's icon set, drawn again in the theme's colors at every theme
+    # change (omarchy-theme-set-icons). hicolor holds only links to it, whose
+    # folder never moves; each drawing is renamed into this one, which does.
+    parts.append(f"drawn {_mtime(omarchy_current() / 'icons')}")
     remembered = read_json_file(state_dir() / "absolute-sources.json", {})
     for stem in sorted(remembered)[:_STAMP_LIMIT]:
         source = remembered[stem]

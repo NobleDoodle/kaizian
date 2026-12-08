@@ -1450,11 +1450,11 @@ lane_icons() {
   log "synchronizing icons"
   icons_exit=0
   # --reuse-apps: a theme change does not change the apps, so their pass is
-  # skipped unless something it reads moved (the helper keeps a stamp). The
+  # skipped unless something it reads moved (the helper keeps a stamp), as
+  # Kaizian's own icon set does when it is drawn in a new theme's colors. The
   # panel's "Apply again" and a changed setting run it in full.
-  # Bounded, so nothing in it can hold this run's lock for long: a theme
-  # change's apply takes about half a second, a cold one with
-  # every cover drawn a few. A timeout is a failed Icons step like any other,
+  # Bounded, so nothing in it can hold this run's lock for long: an apply that
+  # skips the pass takes about half a second, one that draws covers a few. A timeout is a failed Icons step like any other,
   # and the other frameworks still synchronize.
   icons_output=$(timeout -k 5 "$ICONS_SECONDS" "$HYPRCHROMA_LIB/hyprchroma-icons" apply --reuse-apps 2>&1) || icons_exit=$?
   icons_summary=${icons_output##*$'\n'}
