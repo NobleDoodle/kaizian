@@ -43,6 +43,7 @@ Low-risk cleanups that remove upstream clutter, fix known image-build rough edge
 - [x] Write `CODE_OF_CONDUCT.md` focused on civil, collaborative, on-topic technical conversation — no insults, no politics, no grandstanding, and zero tolerance for harassment, sexism, racism, or discrimination of any kind.
 - [x] Add GitHub issue and PR forms under `.github/` (`.github/ISSUE_TEMPLATE/bug_report.yml`, `feature_request.yml`, `config.yml`, and `.github/PULL_REQUEST_TEMPLATE.md`) so bug reports capture environment/`kaizian-debug` details and PRs carry a clear testing checklist.
 - [x] Publish the public roadmap (`ROADMAP.md`), and link it prominently alongside `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` from [README.md](README.md) and the GitHub Pages site ([docs/index.html](docs/index.html)).
+- [x] Establish `dev`, `test`, and `stable` branches in the repository (active development on `dev`, staging/verification on `test`, frozen release baselines on `stable`).
 
 ### 0.3 Prune Non-Migrated Omarchy Apps *(Easy Win)*
 - [x] Formally drop unmigrated Omarchy apps from [packages/omarchy-4.6.map](packages/omarchy-4.6.map), [packages/omarchy-4.6-extra.map](packages/omarchy-4.6-extra.map), Setup menus, and agent skills — keeping Kaizian lean rather than carrying dead `later` stubs:
@@ -147,10 +148,12 @@ Built natively on the upgraded Hyprland and Quickshell stack from Phase 1, makin
 Eliminate raw root-tree copies (`extras/build.sh` writing straight into `/usr`) and unmanaged install scripts so `dpkg`/`apt` owns every file on disk and every upgrade/rollback is atomic and reversible via Snapper.
 
 ### 3.1 Signed APT Repository Infrastructure
-- [ ] Stand up a static signed APT repository (`reprepro` or `aptly`, hostable on GitHub Pages/Releases, Cloudflare R2, or S3) with two suites/components, publishing Phase 1's Hyprland/Quickshell/`kaizian-hyprbars` `.deb`s directly into:
-  - `trixie-kaizian` — pinned baseline packages and Kaizian first-party apps.
+- [ ] Stand up a static signed APT repository (`reprepro` or `aptly`, hostable on GitHub Pages/Releases, Cloudflare R2, or S3) with suites aligned to Kaizian's git branches, publishing Phase 1's Hyprland/Quickshell/`kaizian-hyprbars` `.deb`s directly into:
+  - `trixie-kaizian-dev` — active development builds from `dev`.
+  - `trixie-kaizian-test` — staging/release-candidate packages promoted from `dev` for validation on `test`.
+  - `trixie-kaizian-stable` — pinned release baseline packages promoted from `test`.
   - `trixie-kaizian-security` — post-1.0 security-only and critical-bugfix updates.
-- [ ] Create `kaizian-archive-keyring` (GPG public key installed under `/usr/share/keyrings/kaizian-archive-keyring.gpg`) and DEB822 source config `/etc/apt/sources.list.d/kaizian.sources` (`Signed-By`, explicit pin priorities so Kaizian packages never get accidentally overwritten by Debian or vice versa).
+- [ ] Create `kaizian-archive-keyring` (GPG public key installed under `/usr/share/keyrings/kaizian-archive-keyring.gpg`) and channel-managed DEB822 source config `/etc/apt/sources.list.d/kaizian.sources` (`Signed-By`, explicit pin priorities so Kaizian packages never get accidentally overwritten by Debian or vice versa, and deterministic switching between `dev`, `test`, and `stable`).
 - [ ] Automate package signing and `Packages` / `InRelease` regeneration in a single reproducible build/publish script.
 
 ### 3.2 Convert All `extras/build.sh` Binaries & Scripted Installs to `.deb` Packages
@@ -173,8 +176,10 @@ Eliminate raw root-tree copies (`extras/build.sh` writing straight into `/usr`) 
   - `kaizian-snap` (Phase 2's window-snapping helper)
 
 ### 3.4 Native `kaizian-update` & `kaizian-debug` *(Easy–Medium Win)*
-- [ ] Build `kaizian-update` to replace `omarchy-update` (currently blocked on `pacman`): wraps `apt update && apt full-upgrade`, leverages `apt-snapper` for automatic pre/post bootable snapshots, refreshes Flatpaks if enabled, and reloads changed shell/Hyprland units cleanly.
-- [ ] Build `kaizian-debug` to replace `omarchy-debug` (which currently errors on `pacman: command not found`): gathers `dpkg-query` versions for Kaizian/Hyprland/Quickshell/Mesa/NVIDIA packages, `journalctl` errors, `hyprctl` monitor/plugin health, and Theme Sync state without leaking sensitive files.
+- [ ] Build `kaizian-update` and `kaizian channel` to replace `omarchy-update` / `omarchy-channel` (currently blocked on `pacman`):
+  - `kaizian channel [status|set <dev|test|stable>]` manages `/etc/apt/sources.list.d/kaizian.sources` and APT pin preferences so users can choose and switch between `dev`, `test`, and `stable` release channels cleanly.
+  - `kaizian-update [--channel <dev|test|stable>]` wraps `apt update && apt full-upgrade` (handling safe downgrades via APT pin > 1000 when moving back to `stable`), leverages `apt-snapper` for automatic pre/post bootable snapshots, refreshes Flatpaks if enabled, and reloads changed shell/Hyprland units cleanly.
+- [ ] Build `kaizian-debug` to replace `omarchy-debug` (which currently errors on `pacman: command not found`): gathers `dpkg-query` versions for Kaizian/Hyprland/Quickshell/Mesa/NVIDIA packages, active release channel, `journalctl` errors, `hyprctl` monitor/plugin health, and Theme Sync state without leaking sensitive files.
 
 ---
 

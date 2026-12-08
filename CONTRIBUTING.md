@@ -62,6 +62,16 @@ If you edit QML, check formatting/parsing with Qt 6.8's `qmlformat` (`qt6-declar
 
 ---
 
+## Branch & Release Channels
+
+Kaizian tracks three primary branches that mirror its APT release channels:
+
+- **`dev`** *(default PR target)* — active development and new features (`trixie-kaizian-dev`).
+- **`test`** — staging and integration verification before promotion (`trixie-kaizian-test`).
+- **`stable`** — frozen release baselines receiving security patches and critical bugfixes only (`trixie-kaizian-stable` + `trixie-kaizian-security`).
+
+---
+
 ## Pull Request & Commit Guidelines
 
 - Keep commits focused and self-contained with clear imperative subjects and concise explanations of **why** a change was made.
