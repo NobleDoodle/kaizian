@@ -374,7 +374,7 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
           <div class="section-kicker">Where Kaizian Is Going</div>
           <h2>Public Roadmap</h2>
           <p>
-            Kaizian is moving to an independent, repo-backed Hyprland baseline on Debian 13 — pinned and maintained with security-only updates after 1.0.
+            Kaizian pairs Debian 13 and <code>trixie-backports</code> with a signed Kaizian APT repository for its own apps and plugins — frozen at 1.0 for security-only maintenance.
           </p>
         </div>
 
@@ -385,17 +385,17 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
               <span class="phase-badge is-done">Executed</span>
             </div>
             <p>
-              Independent positioning, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, issue/PR forms, <code>dev</code> / <code>test</code> / <code>stable</code> branches, pruned non-migrated apps, <code>disktree-bin</code> migration, <code>gir1.2-atk-1.0</code> alignment, and Podman UFW routing.
+              Independent positioning, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>SECURITY.md</code>, issue/PR forms, <code>dev</code> / <code>test</code> / <code>stable</code> branches, pruned non-migrated apps, <code>disktree-bin</code> migration, <code>gir1.2-atk-1.0</code> alignment, Podman UFW routing, and silent installer boot.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 1 &middot; Up-to-Date Hyprland &amp; Quickshell</h3>
+              <h3>Phase 1 &middot; ABI-Locked hyprbars &amp; Packaging</h3>
               <span class="phase-badge is-next">Up Next</span>
             </div>
             <p>
-              Build and pin a modern Hyprland stack + ABI-locked <code>kaizian-hyprbars</code> and Quickshell compiled against Debian 13's system Qt 6.8.2, retiring Hyprland 0.55 workarounds and locking the 1.0 security-only baseline.
+              Stay on Debian <code>trixie-backports</code> Hyprland/Quickshell and system Qt 6.8.2 for upstream CVE coverage, build ABI-locked <code>kaizian-hyprbars</code> with automated backports rebuild checks (plus optional on-demand <code>kaizian-quickshell</code>), and establish channel-neutral <code>dev</code>/<code>test</code>/<code>stable</code> packaging.
             </p>
           </article>
 
@@ -415,7 +415,7 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
               <span class="phase-badge">Planned</span>
             </div>
             <p>
-              Signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT suites with <code>kaizian-archive-keyring</code>, every custom binary packaged as a real <code>.deb</code>, and native <code>kaizian-update</code>, <code>kaizian channel</code>, and <code>kaizian-debug</code>.
+              Signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT suites with zero-rebuild promotion, <code>kaizian-archive-keyring</code>, every custom binary and <code>kaizian-hyprbars</code> packaged as a real <code>.deb</code>, and native <code>kaizian-update</code>, <code>kaizian channel</code>, and <code>kaizian-debug</code>.
             </p>
           </article>
 
@@ -435,7 +435,7 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
               <span class="phase-badge">Planned</span>
             </div>
             <p>
-              Drop-in <code>kaizian plugin</code> CLI with offscreen validation and crash quarantine + isolated <code>kaizian-omarchy-compat</code> shim, native <code>kaizian-core</code> / <code>kaizian-shell</code>, NVIDIA 550 validation, and reproducible 1.0 ISO release.
+              Drop-in <code>kaizian plugin</code> CLI auto-adapting Qt 6.8.2 QML and Hyprland 0.55 Lua differences with offscreen validation and crash quarantine + isolated <code>kaizian-omarchy-compat</code>, native <code>kaizian-core</code> / <code>kaizian-shell</code>, NVIDIA 550 validation, and reproducible 1.0 ISO backed by Debian security updates and <code>trixie-kaizian-security</code>.
             </p>
           </article>
         </div>
