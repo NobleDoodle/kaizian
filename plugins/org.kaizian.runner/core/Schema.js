@@ -1,20 +1,26 @@
 
+// General settings of a new install, and the fallback wherever a value is
+// missing. Existing settings files never take these over their own values.
+var generalDefaults = {
+  windowMode: "compact",
+  showFavoritesInCompactMode: true,
+  windowPresentationMode: "mouse-screen",
+  popToRootTimeout: 90,
+  escapeKeyBehavior: "pop-back-or-close",
+  navigationBindings: "emacs",
+  rootSearchSensitivity: "medium",
+  webSearch: "duckduckgo",
+  uiZoom: 1.1,
+  animationSpeed: 1,
+  theme: "omarchy"
+}
+
 var settingsMigrations = [
   {
     version: 1,
     name: "general-settings",
     up: function(doc) {
-      doc.general = {
-        windowMode: "expanded",
-        showFavoritesInCompactMode: true,
-        windowPresentationMode: "mouse-screen",
-        popToRootTimeout: 90,
-        escapeKeyBehavior: "pop-back-or-close",
-        navigationBindings: "emacs",
-        rootSearchSensitivity: "medium",
-        uiZoom: 1,
-        theme: "omarchy"
-      }
+      doc.general = Object.assign({}, generalDefaults)
       doc.commands = {}
       return doc
     }
@@ -33,7 +39,8 @@ var settingsMigrations = [
     name: "web-search",
     up: function(doc) {
       if (!doc.general || typeof doc.general !== "object") doc.general = {}
-      doc.general.webSearch = "google"
+      // A new file has it from version 1. A version 2 file was using Google.
+      if (doc.general.webSearch === undefined) doc.general.webSearch = "google"
       return doc
     }
   }
@@ -133,6 +140,7 @@ function withConfigDefaults(value) {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    generalDefaults: generalDefaults,
     settingsMigrations: settingsMigrations,
     frecencyMigrations: frecencyMigrations,
     calculatorMigrations: calculatorMigrations,

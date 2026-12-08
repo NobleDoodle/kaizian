@@ -51,7 +51,7 @@ test("a query always ends with the fallback section", () => {
   assert.equal(sections.length, 1)
   assert.equal(sections[0].id, "fallback-commands")
   assert.equal(sections[0].title, "Use “zzzz-nothing” with…")
-  assert.deepEqual(titles(sections[0]), ["Search Google"])
+  assert.deepEqual(titles(sections[0]), ["Search DuckDuckGo"])
 })
 
 test("an exact alias puts its command on top (Phase 1 accept)", () => {
@@ -135,7 +135,8 @@ test("an unmatched query uses only the chosen search engine", () => {
   assert.deepEqual(titles(brave[0]), ["Search Brave"])
   assert.equal(brave[0].rows[0].candidate.url, "https://search.brave.com/search?q={query}")
   const unknown = results("zzzz-nothing", ctx({ webSearch: "nope" }))
-  assert.deepEqual(titles(unknown[0]), ["Search Google"])
+  assert.deepEqual(titles(unknown[0]), ["Search DuckDuckGo"])
+  assert.equal(RS.fallbackEngine().id, "fallback:" + require("../core/Schema.js").generalDefaults.webSearch)
 })
 
 test("fallback URLs encode the query", () => {

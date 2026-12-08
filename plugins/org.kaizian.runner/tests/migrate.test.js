@@ -69,20 +69,39 @@ test("serialize round-trips through parse", () => {
   assert.deepEqual(Migrate.parse(Migrate.serialize(doc)).doc, doc)
 })
 
-test("shipped settings migrations are valid and use Raycast defaults", () => {
+test("a new settings file gets Kaizian's defaults", () => {
   const r = Migrate.migrate(null, Schema.settingsMigrations, 1)
   assert.equal(r.doc.schemaVersion, Schema.settingsMigrations.length)
-  assert.equal(r.doc.general.popToRootTimeout, 90)
-  assert.equal(r.doc.general.escapeKeyBehavior, "pop-back-or-close")
-  assert.equal(r.doc.general.windowPresentationMode, "mouse-screen")
-  assert.equal(r.doc.general.uiZoom, 1)
-  assert.equal(r.doc.general.animationSpeed, 1)
-  assert.equal(r.doc.general.webSearch, "google")
+  assert.deepEqual(r.doc.general, {
+    windowMode: "compact",
+    showFavoritesInCompactMode: true,
+    windowPresentationMode: "mouse-screen",
+    popToRootTimeout: 90,
+    escapeKeyBehavior: "pop-back-or-close",
+    navigationBindings: "emacs",
+    rootSearchSensitivity: "medium",
+    webSearch: "duckduckgo",
+    uiZoom: 1.1,
+    animationSpeed: 1,
+    theme: "omarchy"
+  })
+  assert.deepEqual(r.doc.general, Schema.generalDefaults)
+  assert.notEqual(r.doc.general, Schema.generalDefaults, "the document has its own copy")
   assert.deepEqual(r.doc.commands, {})
-  const v1 = Migrate.migrate(null, Schema.settingsMigrations.slice(0, 1), 1).doc
-  const upgraded = Migrate.migrate(v1, Schema.settingsMigrations, 1)
-  assert.equal(upgraded.doc.general.animationSpeed, 1)
-  assert.equal(upgraded.doc.general.windowMode, "expanded")
+})
+
+test("existing settings keep their values", () => {
+  // As version 1 wrote it, before animationSpeed and webSearch.
+  const general = {
+    windowMode: "expanded", showFavoritesInCompactMode: true, windowPresentationMode: "mouse-screen",
+    popToRootTimeout: 90, escapeKeyBehavior: "pop-back-or-close", navigationBindings: "emacs",
+    rootSearchSensitivity: "medium", uiZoom: 1, theme: "omarchy"
+  }
+  const upgraded = Migrate.migrate({ general, commands: {}, schemaVersion: 1 }, Schema.settingsMigrations, 1).doc
+  assert.deepEqual(upgraded.general, { ...general, animationSpeed: 1, webSearch: "google" })
+  const again = Migrate.migrate(upgraded, Schema.settingsMigrations, 2)
+  assert.equal(again.changed, false)
+  assert.deepEqual(again.doc, upgraded)
 })
 
 test("config keeps known keys of the right type and drops the rest", () => {

@@ -710,8 +710,8 @@ Each running menu-bar command owns one SNI item (ksni):
 | Setting | Default |
 |---|---|
 | appearance | system |
-| uiZoom | 1 (Default/Large/Larger) |
-| windowMode | expanded |
+| uiZoom | 1.1 [D] (Raycast: 1, Default/Large/Larger) |
+| windowMode | compact [D] (Raycast: expanded) |
 | showFavoritesInCompactMode | true |
 | openAtLogin | true |
 | showInMenuBar | true (→ SNI) |
@@ -721,6 +721,7 @@ Each running menu-bar command owns one SNI item (ksni):
 | rootSearchSensitivity | medium |
 | escapeKeyBehavior | navigate back or close |
 | navigationBindings | emacs |
+| webSearch | duckduckgo [D] |
 | faviconProvider | DuckDuckGo [D] |
 
 - **Extensions table:** a tree of Extension → Commands with columns Name, Type, **Alias**, **Hotkey** (recorder with a conflict dot), Enabled. A side pane renders that extension's or command's preferences from its schema. The uninstall dialog offers "Keep Settings" or "Delete Settings".

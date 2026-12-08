@@ -9,6 +9,7 @@ import qs.Ui
 import "../core/Commands.js" as Commands
 import "../core/RootSearch.js" as RootSearch
 import "../core/Rows.js" as Rows
+import "../core/Schema.js" as Schema
 import "FontScale.js" as FontScale
 
 // Kaizian 4.0.x dropped qs.Ui.OverlayWindow; this is the same full-screen
@@ -219,9 +220,9 @@ PanelWindow {
   readonly property var general: {
     window.backend.storeRevision
     var r = window.backend.ready ? window.backend.callSync("settings.getGeneralSettings", null) : null
-    return r && r.ok ? r.data : ({ uiZoom: 1, windowMode: "expanded", escapeKeyBehavior: "pop-back-or-close", popToRootTimeout: 90, navigationBindings: "emacs", animationSpeed: 1 })
+    return r && r.ok ? r.data : Schema.generalDefaults
   }
-  readonly property real zoom: window.general.uiZoom > 0 ? window.general.uiZoom : 1
+  readonly property real zoom: window.general.uiZoom > 0 ? window.general.uiZoom : Schema.generalDefaults.uiZoom
   function px(value) { return Math.round(Style.space(value) * window.zoom) }
 
   readonly property var look: ({
@@ -1018,7 +1019,7 @@ PanelWindow {
     if (key === Qt.Key_Escape || plainLeft) { window.handleEscape(shift); return true }
     if (ctrl && (key === Qt.Key_Plus || key === Qt.Key_Equal)) { window.setZoom(window.zoom + 0.1); return true }
     if (ctrl && key === Qt.Key_Minus) { window.setZoom(window.zoom - 0.1); return true }
-    if (ctrl && key === Qt.Key_0) { window.setZoom(1); return true }
+    if (ctrl && key === Qt.Key_0) { window.setZoom(Schema.generalDefaults.uiZoom); return true }
     if (ctrl && key === Qt.Key_BracketLeft) { window.closePopups(); window.pop(); return true }
     // Ctrl+V, Ctrl+Shift+V (the terminal habit) and Shift+Insert paste.
     var meta = (event.modifiers & Qt.MetaModifier) !== 0

@@ -10,10 +10,13 @@ var FALLBACKS = [
   { id: "fallback:ecosia", title: "Search Ecosia", icon: "", url: "https://www.ecosia.org/search?q={query}" }
 ]
 
+// The engine for a missing or unknown id, as in Schema.generalDefaults.
+var DEFAULT_ENGINE = "duckduckgo"
+
 function fallbackEngine(engineId) {
-  var id = "fallback:" + String(engineId || "google")
+  var id = "fallback:" + String(engineId || DEFAULT_ENGINE)
   for (var i = 0; i < FALLBACKS.length; i++) if (FALLBACKS[i].id === id) return FALLBACKS[i]
-  return FALLBACKS[0]
+  return fallbackEngine(DEFAULT_ENGINE)
 }
 
 // Web searches as root commands with an inline argument pill (ref 04 §2.2
@@ -490,6 +493,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     SUGGESTIONS_LIMIT: SUGGESTIONS_LIMIT,
     FALLBACKS: FALLBACKS,
+    fallbackEngine: fallbackEngine,
     BUILTINS: BUILTINS,
     FILTERS: FILTERS,
     fillArguments: fillArguments,

@@ -117,8 +117,8 @@ Item {
       commands: settingsStore.loaded ? settingsStore.doc.commands : ({}),
       frecency: frecencyStore.loaded ? frecencyStore.doc.items : ({}),
       nowMs: Date.now(),
-      sensitivity: settingsStore.loaded ? settingsStore.doc.general.rootSearchSensitivity : "medium",
-      webSearch: settingsStore.loaded ? settingsStore.doc.general.webSearch : "google"
+      sensitivity: settingsStore.loaded ? settingsStore.doc.general.rootSearchSensitivity : Schema.generalDefaults.rootSearchSensitivity,
+      webSearch: settingsStore.loaded ? settingsStore.doc.general.webSearch : Schema.generalDefaults.webSearch
     }
   }
 

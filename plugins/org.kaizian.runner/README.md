@@ -193,6 +193,8 @@ Settings live inside the launcher. There is no separate window.
 4. Each change applies and saves as you make it. There is nothing to confirm.
 5. Clear the search field or press `Esc` to go back to searching.
 
+A new install starts with Compact, Back out then close, Emacs, Medium, DuckDuckGo, 110% and 1×.
+
 | Row | Values | What it does |
 |---|---|---|
 | Window | Expanded, Compact | Expanded opens with the full list. Compact opens as the search bar alone and grows when you type. |
@@ -200,11 +202,11 @@ Settings live inside the launcher. There is no separate window.
 | Navigation | Emacs, Vim | Emacs moves down with `Ctrl+N` (`Ctrl+P` moves up inside panels and opens the filter in the list). Vim moves with `Ctrl+J` / `Ctrl+K` and puts the action panel on `Alt+K`. |
 | Search sensitivity | Low, Medium, High | How close a result must be to what you typed. Low shows every loose match, High only the strong ones. |
 | Web search | Google, DuckDuckGo, Brave, Bing, Startpage, Ecosia | The search engine offered when nothing matches. |
-| Zoom | 80% to 150% | Size of the launcher, in steps of 10%. `Ctrl +`, `Ctrl −` and `Ctrl 0` change it from anywhere. |
+| Zoom | 80% to 150% | Size of the launcher, in steps of 10%. `Ctrl +` and `Ctrl −` change it from anywhere, and `Ctrl 0` returns to 110%. |
 | Animations | Off, 0.5×, 1×, 1.5×, 2× | Speed of the open, close and expand motion. 2× is twice as fast. |
 
 Settings are stored in `~/.local/share/noblerunner/db/settings.json`. The same values can be set from a
-terminal, for example `noblerunner call settings.updateGeneralSettings '{"webSearch":"duckduckgo"}'`.
+terminal, for example `noblerunner call settings.updateGeneralSettings '{"webSearch":"brave"}'`.
 
 A few options that rarely change are in `~/.config/noblerunner/config.json` (create it if it is missing):
 

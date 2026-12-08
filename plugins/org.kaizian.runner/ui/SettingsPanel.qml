@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import "../core/Schema.js" as Schema
 import "FontScale.js" as FontScale
 
 // The /settings helper. Up and down move. Right or Enter changes the value.
@@ -30,13 +31,15 @@ Item {
     panel.selectedIndex = (panel.selectedIndex + delta + n) % n
   }
 
+  function choiceIndex(row, value) {
+    var i = row.choices.indexOf(value)
+    return i >= 0 ? i : row.choices.indexOf(Schema.generalDefaults[row.key])
+  }
+
   function display(row) {
     var value = panel.general ? panel.general[row.key] : undefined
-    if (row.kind === "choice") {
-      var i = row.choices.indexOf(value)
-      return row.labels[i >= 0 ? i : 0]
-    }
-    if (row.kind === "zoom") return Math.round((Number(value) || 1) * 100) + "%"
+    if (row.kind === "choice") return row.labels[panel.choiceIndex(row, value)]
+    if (row.kind === "zoom") return Math.round((Number(value) || Schema.generalDefaults.uiZoom) * 100) + "%"
     if (row.kind === "speed") {
       var speed = Number(value)
       if (!isFinite(speed) || speed <= 0) return "Off"
@@ -50,11 +53,10 @@ Item {
     if (!row || !panel.apply) return
     var current = panel.general ? panel.general[row.key] : undefined
     if (row.kind === "choice") {
-      var i = row.choices.indexOf(current)
-      if (i < 0) i = 0
+      var i = panel.choiceIndex(row, current)
       panel.apply(row.key, row.choices[(i + (dir < 0 ? -1 : 1) + row.choices.length) % row.choices.length])
     } else if (row.kind === "zoom") {
-      var z = Math.round(((Number(current) || 1) + (dir < 0 ? -0.1 : 0.1)) * 10) / 10
+      var z = Math.round(((Number(current) || Schema.generalDefaults.uiZoom) + (dir < 0 ? -0.1 : 0.1)) * 10) / 10
       panel.apply(row.key, Math.max(0.8, Math.min(1.5, z)))
     } else if (row.kind === "speed") {
       var steps = row.steps
