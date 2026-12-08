@@ -43,7 +43,7 @@ lockscreen_state() {
   jq -e 'type == "array"' "$dir/designs" >/dev/null 2>&1 || echo '[]' > "$dir/designs"
   jq -e 'type == "array"' "$dir/monitors" >/dev/null 2>&1 || echo '[]' > "$dir/monitors"
   local bg
-  bg=$(readlink -f "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/current/background" 2>/dev/null || true)
+  bg=$(readlink -f "$HOME_DIR/.local/state/omarchy/current/background" 2>/dev/null || true)
   [[ -f $bg ]] || bg=""
   jq -n -c \
     --slurpfile status "$dir/status" --slurpfile designs "$dir/designs" --slurpfile monitors "$dir/monitors" \

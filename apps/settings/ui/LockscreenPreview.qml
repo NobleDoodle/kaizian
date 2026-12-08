@@ -19,6 +19,11 @@ Item {
   readonly property string userLockHost: "file://" + homeDir.replace(/ /g, "%20") + "/.config/omarchy/plugins/org.kaizian.lockscreen/LockHost.qml"
   readonly property string skelLockHost: "file:///etc/skel/.config/omarchy/plugins/org.kaizian.lockscreen/LockHost.qml"
   property bool triedSkel: false
+  // The lock screen shows a still frame here, and takes a new one when the
+  // version changes, not the path.
+  readonly property string backgroundPath: String(st && st.backgroundPath || "")
+  property int backgroundVersion: 0
+  onBackgroundPathChanged: backgroundVersion += 1
 
   implicitWidth: parent ? parent.width : Style.space(480)
   implicitHeight: frame.height + Style.space(4)
@@ -88,7 +93,13 @@ Item {
       Binding {
         target: lockLoader.item
         property: "backgroundPath"
-        value: String(root.st.backgroundPath || "")
+        value: root.backgroundPath
+        when: lockLoader.item !== null
+      }
+      Binding {
+        target: lockLoader.item
+        property: "backgroundVersion"
+        value: root.backgroundVersion
         when: lockLoader.item !== null
       }
       Binding {
