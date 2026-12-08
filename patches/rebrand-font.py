@@ -6,6 +6,9 @@ which the bar's menu button and the shell's own notifications draw.
 
 Needs fontTools (python3-fonttools). The mark keeps the old glyph's advance and is
 fitted, centered, into the box the old glyph filled, so it sits where the logo sat.
+
+The mark is also U+10CA00, for text in a terminal: there the font can't be chosen, and the
+Nerd Fonts have their COBOL icon at U+E900.
 """
 import json
 import sys
@@ -44,5 +47,10 @@ for p in polys:
     pen.closePath()
 font["glyf"][glyph_name] = pen.glyph()
 font["glyf"][glyph_name].recalcBounds(font["glyf"])
+wide = [t for t in font["cmap"].tables if t.isUnicode() and t.format == 12]
+if not wide:
+    sys.exit("rebrand-font: no character map that reaches U+10CA00")
+for t in wide:
+    t.cmap[0x10CA00] = glyph_name
 font.save(font_path)
-print(f"rebrand-font: U+E900 ({glyph_name}) is the Kaizian mark")
+print(f"rebrand-font: U+E900 and U+10CA00 ({glyph_name}) are the Kaizian mark")

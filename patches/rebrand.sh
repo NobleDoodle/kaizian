@@ -95,11 +95,14 @@ grep -q 'Kaizian: plymouthd runs at device scale 1' "$f" ||
 grep -q 'Kaizian: plymouthd runs at device scale 1' "$f" || fail "ShutdownCover.qml: device scale not pinned"
 ok "splash and shutdown card left to kaizian-art-sync"
 
-# 5. About: the OS line names Kaizian's own version, not Omarchy's.
+# 5. About: the OS line names Kaizian's own version, not Omarchy's, and has the mark at the
+#    code only our icon font has (rebrand-font.py): at U+E900 terminals find COBOL's logo.
 f=$O/etc/fastfetch/config.jsonc
 if [[ -f $f ]]; then
     perl -pi -e 's/"text": "version=\$\(omarchy-version\) && echo \\"Kaizian \$version\\""/"text": ". \/etc\/os-release && echo \\"\$NAME \$VERSION\\""/' "$f"
     grep -q 'os-release' "$f" || fail "fastfetch: OS line not replaced"
+    perl -CSD -pi -e 's/(?:\x{E900}|\\ue900)(?= OS")/\x{10CA00}/i' "$f"
+    grep -q $'\xf4\x8c\xa8\x80 OS"' "$f" || fail "fastfetch: the OS line's icon not replaced"
     ok "About's OS line"
 fi
 echo "kaizian rebrand: done for $O"
