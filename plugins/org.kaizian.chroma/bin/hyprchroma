@@ -713,6 +713,10 @@ icon_apps_signature() {
   for entry in "${data_dirs[@]}"; do
     [[ $entry == /* ]] && dirs+=("$entry/applications")
   done
+  # The icons helper itself, so an update that draws icons differently redraws
+  # them at the next window event rather than at the next theme change. It is a
+  # launcher and a module once installed, one file in the source tree.
+  dirs+=("$HYPRCHROMA_LIB/hyprchroma-icons" "$HYPRCHROMA_LIB/hyprchroma_icons.py")
   # A folder that does not exist (no Flatpak, say) is simply absent from the
   # list: stat failing for it must not fail the pipeline, and with it the sync.
   { stat -c '%n %Y' -- "${dirs[@]}" 2>/dev/null || true; } | sha256sum | cut -d' ' -f1

@@ -264,7 +264,8 @@ FOLDER_MODES = ("background", "accent", "border", "yaru")
 # Part of every stamp below. Bump when the geometry or the recolor rules change.
 # 4: covers are written 0600, so every one is written again.
 # 5: inode-directory always follows folder (see _recolor_folders_locked).
-VERSION = 5
+# 6: Reversal's file manager icon is recolored with the folders.
+VERSION = 6
 # A theme slug names a directory under ~/.config/omarchy/themes; anything that
 # could climb out of it is not one.
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
@@ -644,6 +645,10 @@ REVERSAL_FOLDER_HEXES = (
     ("#ffc841", "face"), ("#f08705", "face"), ("#f5aa1e", "tab"),
     (_GREEN_FACE, "face"), (_GREEN_SHADE, "tab"),
 )
+# Reversal's one drawing for every file manager (Files, Dolphin, Thunar and the
+# rest are links to it): an open folder, in the folder artwork's own gold in
+# every color variant. It is recolored with the folders and kept beside them.
+FILE_MANAGER_ICON = "file-manager.svg"
 _SAGE_FACE, _SAGE_SHADE = "#627867", "#435848"
 _FALLBACK_COLOR = "#7f7f7f"
 
@@ -1630,6 +1635,16 @@ def build_icon(artwork, name: str, mask):
     return render_plate(artwork, info, dominant_color(artwork, name), mask), "plate"
 
 
+def _themed_source(source: Path) -> Path:
+    """The recolored file manager icon for any of Reversal's names for it, else
+    source itself. The store links to it, so a theme change recolors one file
+    and needs no new scan of the apps."""
+    themed = place_store() / FILE_MANAGER_ICON
+    if os.path.basename(os.path.realpath(source)) == FILE_MANAGER_ICON and themed.is_file():
+        return themed
+    return source
+
+
 def _link_into(store: Path, stem: str, source: Path) -> None:
     link = store / f"{stem}.svg"
     target = os.path.relpath(source, store)
@@ -1799,7 +1814,7 @@ def generate(store: Path, covers: bool, chosen_set: str) -> dict[str, int]:
         alias = ALIASES.get(stem) if chosen_set == "reversal" else None
         alias = alias or (lower.get(stem.lower()) if stem not in names else None)
         if alias and alias in names and names[alias].suffix == ".svg" and not icon.startswith("/"):
-            _link_into(store, stem, names[alias])
+            _link_into(store, stem, _themed_source(names[alias]))
             wanted.add(f"{stem}.svg")
             counts["alias"] += 1
             return
@@ -1811,7 +1826,7 @@ def generate(store: Path, covers: bool, chosen_set: str) -> dict[str, int]:
         # share their app icons, so the light theme's file serves both.
         if not own_icons and stem in names and not icon.startswith("/"):
             if names[stem].suffix == ".svg":
-                _link_into(store, stem, names[stem])
+                _link_into(store, stem, _themed_source(names[stem]))
                 wanted.add(f"{stem}.svg")
                 counts["alias"] += 1
             return
@@ -1967,7 +1982,10 @@ def _recolor_folders_locked(slug: str, mode: str | None) -> dict[str, str]:
     pattern = re.compile("|".join(re.escape(value) for value, _role in template_roles), re.I)
     by_hex = {value.lower(): targets[role] for value, role in template_roles}
     written: set[str] = set()
-    for svg in templates.glob("*.svg"):
+    sources = list(templates.glob("*.svg"))
+    if chosen_set == "reversal":
+        sources.append(templates.parent.parent / "apps/scalable" / FILE_MANAGER_ICON)
+    for svg in sources:
         if svg.is_symlink():
             continue
         if chosen_set == "adwaita" and not ADWAITA_FOLDERS.match(svg.name):
@@ -2588,6 +2606,13 @@ def set_folders(mode: str, apply_now: bool) -> dict:
         return write_status(error=f"{SET_LABELS[icon_set()]} is not installed")
     palette = recolor_folders(current_theme_slug(), mode)
     if "written" in palette:
+        # The file manager's icon changed with the folders. The app menu and the
+        # dock see that only at a new path (see _covers_generation).
+        with Lock("apply.lock"):
+            base = inherited_base()
+            if base:
+                install_theme(base)
+                refresh_icon_cache()
         nudge_gtk()
         nudge_kde()
         nudge_qt()

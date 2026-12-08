@@ -113,7 +113,8 @@ With the bar widget:
   which has one variant for light and dark. Folders
   take the theme's sidebar highlight, accent or window border, or the color of
   the Yaru variant the theme itself names (Yaru-blue, Yaru-sage), as you choose
-  (the accent to start with), and change with every theme switch. Open GTK apps repaint their icons at once,
+  (the accent to start with), and change with every theme switch. With Reversal, the
+  file manager's own icon (Files, Dolphin, Thunar) takes the folder color too. Open GTK apps repaint their icons at once,
   and running KDE apps are told to reload theirs. App icons Reversal lacks can be put on its rounded plate (covers);
   a newly installed app gets its cover at the next window event. With Yaru or
   Adwaita every app keeps its own icon. Yaru ships its folders as images, so
