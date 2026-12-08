@@ -42,8 +42,9 @@ sudo apt install -t trixie-backports <deb>   # A newer Debian build, where backp
 - There is no AUR. `kaizian pkg aur add` looks the name up in Kaizian's maps like any other.
 - The maps are `/usr/share/kaizian/pkg/omarchy-4.6*.map`: each Arch name, how Kaizian
   provides it (`apt`, `bp` = backports, `build` = built for Kaizian, `fetch`, `repo` =
-  vendor apt repo, `later` = not on Kaizian yet, `none` = not needed), and the Debian
-  packages. `kaizian pkg add` says plainly when something is `later`.
+  vendor apt repo, `later` = not on Kaizian yet, `dropped` = intentionally not shipped
+  on Kaizian, `none` = not needed), and the Debian packages. `kaizian pkg add` says
+  plainly when something is `later` or `dropped`.
 - Browsers and editors from vendors' own apt repositories (Brave, Chrome, Edge, Vivaldi,
   VS Code, Cursor, Sublime Text, Ladybird) are added on demand by `kaizian pkg add` and the
   installers, each key checked against a pinned fingerprint (`/usr/share/kaizian/pkg/repos`).
@@ -84,14 +85,15 @@ than running it.
 
 | Omarchy | On Kaizian |
 |---------|------------|
-| Folio (files) | Not coming to Kaizian: Nautilus is default; `kaizian default files <nautilus\|flea\|dolphin\|strata\|yazi>` switches |
-| Omaview (images, video, music) | none chosen: set one with `xdg-mime default` |
-| Omacut, Hype, Monologue, Signed, Fantasi, Flowtunes, cliamp, Obsidian, Pinta | not yet |
+| Folio (files) | Not shipped on Kaizian: Nautilus is default; `kaizian default files <nautilus\|flea\|dolphin\|strata\|yazi>` switches |
+| Omaview (images, video, music) | Not shipped on Kaizian: set a media app with `xdg-mime default` |
+| Omacut, Hype, Monologue, Signed, Fantasi, Flowtunes, Gliff, Owe, cliamp, Hermes desktop | Not shipped on Kaizian (`dropped`) |
+| Obsidian, Pinta | not yet |
 | LibreOffice | not preinstalled: `sudo apt install libreoffice` |
-| local AI models (`kaizian models`) | not yet |
+| local AI models (`kaizian models`) | Not shipped on Kaizian (`dropped`) |
 
-Plain (the default editor), Omasnap (screenshots), Omacalc, Omawrite, Aether, Herdr, LocalSend,
-btop, the screensaver and the web apps are here.
+Plain (the default editor), Omasnap (screenshots), Omacalc, Omawrite, Aether, disktree,
+Herdr, LocalSend, btop, the screensaver and the web apps are here.
 
 ## Kaizian's own pieces
 

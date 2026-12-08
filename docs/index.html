@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kaizian — Many small improvements on Omarchy, built on Debian 13</title>
-  <meta name="description" content="Kaizian brings Omarchy 4.6's Hyprland desktop onto Debian 13 (trixie) with Theme Sync, built-in Settings, 8 System Layouts, and your choice of file manager, shell, terminal, browser, editor, AI, and local dictation.">
+  <title>Kaizian — A refined Hyprland desktop on Debian 13</title>
+  <meta name="description" content="Kaizian is a refined, user-configurable Hyprland desktop on Debian 13 (trixie) with Theme Sync, built-in Settings, 8 System Layouts, and your choice of file manager, shell, terminal, browser, editor, AI, and local dictation.">
   <meta property="og:title" content="Kaizian — Your choice, not chef's choice">
-  <meta property="og:description" content="Omarchy 4.6 on Debian 13 (trixie): Theme Sync, built-in Settings, 8 System Layouts, LUKS2 + Btrfs bootable snapshots, and first-class choice over your core apps.">
+  <meta property="og:description" content="A refined Hyprland desktop on Debian 13 (trixie): Theme Sync, built-in Settings, 8 System Layouts, LUKS2 + Btrfs bootable snapshots, and first-class choice over your core apps.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://nobledoodle.github.io/kaizian/">
   <meta property="og:image" content="https://nobledoodle.github.io/kaizian/assets/preview.png">
@@ -34,6 +34,7 @@
         <a href="#features">Features</a>
         <a href="#themes">Themes</a>
         <a href="#build">Build</a>
+        <a href="https://github.com/NobleDoodle/kaizian/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a>
       </nav>
       <a class="nav-cta" href="https://github.com/NobleDoodle/kaizian" target="_blank" rel="noopener">
         GitHub &rarr;
@@ -47,15 +48,15 @@
         <div class="hero-top">
           <span class="eyebrow">
             <span class="eyebrow-dot"></span>
-            Omarchy 4.6 &middot; Debian 13 (trixie) &middot; GPL-3.0
+            Hyprland &middot; Debian 13 (trixie) &middot; GPL-3.0
           </span>
           <h1>
-            Many small improvements on Omarchy.<br>
+            A refined Hyprland desktop on Debian 13.<br>
             <span class="gradient-text">Your choice, not chef's choice.</span>
           </h1>
           <p class="hero-lead">
             Named after the Japanese <strong>Kaizen (改善)</strong> — many small, thoughtful improvements —
-            <strong>Kaizian</strong> pairs Omarchy's keyboard-first Hyprland desktop with the stability of Debian 13,
+            <strong>Kaizian</strong> pairs a fast, approachable Hyprland desktop with the stability of Debian 13,
             bootable Btrfs snapshots, and first-class selectors for the apps you actually live in.
           </p>
           <div class="hero-actions">
@@ -110,9 +111,9 @@
         <div class="story-grid">
           <article class="story-card">
             <span class="story-kanji">改善 &middot; Kaizen</span>
-            <h3>Many small improvements</h3>
+            <h3>Thoughtful defaults, zero guesswork</h3>
             <p>
-              Omarchy 4.6 sets a high bar for tiling ergonomics, typography, and keyboard-driven speed. Kaizian refines it iteratively: standalone Quickshell Settings, a clean first-login Welcome flow, a Pocket bar drawer, and unified theme previews rendered on a real desktop.
+              Designed for both seasoned Wayland tinkerers and Linux newcomers: clean tiling ergonomics, crisp typography, standalone Quickshell Settings, a guided first-login Welcome app, a Pocket bar drawer, and sandbox-verified theme previews.
             </p>
           </article>
 
@@ -188,7 +189,7 @@
             <span class="bento-tag">org.kaizian.chroma</span>
             <h3>Theme Sync Across Apps &amp; Icons</h3>
             <p>
-              Switch themes once and Theme Sync propagates colors across GTK 3/4, Qt/KDE, Chromium and Firefox-family browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons — with 27 themes (4 Kaizian originals + 23 Omarchy themes) and sandboxed desktop previews via <code>kaizian theme preview</code>.
+              Switch themes once and Theme Sync propagates colors across GTK 3/4, Qt/KDE, Chromium and Firefox-family browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons — with 27 curated themes and sandboxed desktop previews via <code>kaizian theme preview</code>.
             </p>
           </article>
 
@@ -228,15 +229,15 @@
             <span class="bento-tag">Buoybar &middot; Pocket &middot; Runner</span>
             <h3>Wayland Desktop Polish</h3>
             <p>
-              Includes Buoybar, Pocket single-drawer tray, <code>kaizian-runner</code>, <code>msn-ctrl</code>, Lockscreen Settings, LocalSend, Omasnap screenshots, Omacalc, Omawrite, and Flatpak (Flathub) with Snap disabled.
+              Includes Buoybar, Pocket single-drawer tray, <code>kaizian-runner</code>, <code>msn-ctrl</code>, Lockscreen Settings, LocalSend, <code>disktree</code>, Omasnap screenshots, Omacalc, Omawrite, and Flatpak (Flathub) with Snap disabled.
             </p>
           </article>
 
           <article class="bento-card">
             <span class="bento-tag">pkg/ &middot; Debian 13</span>
-            <h3>Curated Package Bridge</h3>
+            <h3>Curated Package Layer</h3>
             <p>
-              <code>omarchy-pkg-add</code> maps Omarchy packages to Debian 13, <code>trixie-backports</code>, fingerprint-pinned vendor apt repos, GitHub digest-checked releases, or locally built extras.
+              <code>kaizian pkg add</code> resolves software cleanly across Debian 13, <code>trixie-backports</code>, fingerprint-pinned vendor apt repos, GitHub digest-checked releases, or container-built extras.
             </p>
           </article>
 
@@ -298,7 +299,7 @@
             <img src="assets/previews/tokyo-night.webp" alt="Tokyo Night theme desktop preview" loading="lazy">
             <div class="gallery-meta">
               <strong>Tokyo Night</strong>
-              <span>Omarchy &middot; Dark</span>
+              <span>Curated &middot; Dark</span>
             </div>
           </button>
 
@@ -306,7 +307,7 @@
             <img src="assets/previews/flexoki-light.webp" alt="Flexoki Light theme desktop preview" loading="lazy">
             <div class="gallery-meta">
               <strong>Flexoki Light</strong>
-              <span>Omarchy &middot; Light</span>
+              <span>Curated &middot; Light</span>
             </div>
           </button>
         </div>
@@ -377,6 +378,9 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
       <div class="footer-links">
         <a href="https://github.com/NobleDoodle/kaizian" target="_blank" rel="noopener">Repository</a>
         <a href="https://github.com/NobleDoodle/kaizian/blob/main/README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/NobleDoodle/kaizian/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a>
+        <a href="https://github.com/NobleDoodle/kaizian/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
+        <a href="https://github.com/NobleDoodle/kaizian/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of Conduct</a>
         <a href="https://github.com/NobleDoodle/kaizian/blob/main/NOTICE" target="_blank" rel="noopener">Credits &amp; NOTICE</a>
         <a href="https://github.com/NobleDoodle/kaizian/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
       </div>

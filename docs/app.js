@@ -46,7 +46,7 @@
         "Sets inode/directory default and Super+Shift+F / Super+Alt+Shift+F",
         "Updates org.freedesktop.FileManager1 (with a lightweight D-Bus service for Yazi)",
         "Configures xdg-desktop-portal FileChooser (flea;gtk, strata;gtk, or gtk) and swaps the dock pin",
-        "Note: Omarchy's Folio is not coming to Kaizian — Nautilus is the preinstalled default"
+        "Nautilus is the preinstalled default; swap anytime without breaking launchers or portals"
       ],
       note: "Missing choices install automatically when selected in Welcome, Settings, or via CLI.",
       options: [

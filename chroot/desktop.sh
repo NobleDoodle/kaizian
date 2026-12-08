@@ -191,6 +191,8 @@ desktop_system_config() {
         ufw allow 53317/tcp >/dev/null
         ufw allow in proto udp from 172.16.0.0/12 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
         ufw allow in proto udp from 192.168.0.0/16 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
+        ufw route allow in on podman0 comment 'allow-podman-bridge' >/dev/null
+        ufw allow in on podman0 proto udp from 10.88.0.0/16 to 10.88.0.1 port 53 comment 'allow-podman-dns' >/dev/null
         sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
         systemctl enable ufw >/dev/null 2>&1
     else

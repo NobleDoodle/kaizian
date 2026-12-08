@@ -46,5 +46,7 @@ sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/libr
     check "plain (QML loads offscreen)"    "" runuser -u smoke -- env QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp/rt-smoke plain /etc/hostname
     check "omasnap OCR (tesseract eng)"   "eng" tesseract --list-langs
     check "qtengine platform theme loads" "" env QT_QPA_PLATFORMTHEME=qtengine QT_DEBUG_PLUGINS=0 omacalc
+    check "disktree (libraries resolve)" "" bash -c "ldd /usr/bin/disktree | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/disktree | grep \"not found\""
+    check "disktree --help"               "usage: disktree|treemap" disktree --help
     echo "smoke: $pass ok, $fail failed"
     ((fail == 0))'

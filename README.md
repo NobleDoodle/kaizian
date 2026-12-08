@@ -5,7 +5,7 @@
 <h1 align="center">Kaizian</h1>
 
 <p align="center">
-  <strong>Many small improvements on Omarchy, built on Debian 13.</strong><br>
+  <strong>A refined, user-configurable Hyprland desktop on Debian 13.</strong><br>
   <em>Your choice, not chef's choice.</em>
 </p>
 
@@ -16,9 +16,11 @@
   &nbsp;&middot;&nbsp;
   <a href="#your-choice">Your Choice</a>
   &nbsp;&middot;&nbsp;
-  <a href="#build-the-iso">Build the ISO</a>
+  <a href="ROADMAP.md">Roadmap</a>
   &nbsp;&middot;&nbsp;
-  <a href="#layout">Layout</a>
+  <a href="CONTRIBUTING.md">Contributing</a>
+  &nbsp;&middot;&nbsp;
+  <a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
 </p>
 
 <p align="center">
@@ -31,9 +33,9 @@
 
 **Kaizian** takes its name from the Japanese word **Kaizen** (*改善* — *kai* "change" + *zen* "good"): the practice of many small, thoughtful improvements rather than chasing reinvention for its own sake.
 
-[Omarchy](https://omarchy.org/) 4.6 proved how fast, cohesive, and joyful a keyboard-first Hyprland desktop can feel. Kaizian brings that complete desktop experience onto the rock-solid foundation of **Debian 13 (trixie)** — `apt`, predictable releases, broad hardware support, and an offline image-based installer with LUKS2 encryption, Btrfs subvolumes, and automatic bootable Snapper snapshots on Limine around every package transaction.
+Kaizian delivers a cohesive, keyboard-friendly Hyprland desktop on the rock-solid foundation of **Debian 13 (trixie)** — approachable enough for Linux newcomers and deeply configurable for power users. Everything is backed by `apt`, predictable releases, broad hardware support, and an offline image-based installer with LUKS2 encryption, Btrfs subvolumes, and automatic bootable Snapper snapshots on Limine around every package transaction.
 
-Just as importantly, Kaizian replaces opinionated lock-in with **"your choice, not chef's choice."** Out of the box, everything fits together cleanly — Ghostty, fish, Brave Origin, Nautilus, Plain, Voxtype, and the Kaizian theme. Whenever you want something different, your choice is a first-class selector in **Welcome** and **Settings**, wired all the way through MIME defaults, XDG portals, D-Bus services, Hyprland keybindings, and your dock.
+Out of the box, everything fits together cleanly — Ghostty, fish, Brave Origin, Nautilus, Plain, Voxtype, and the Kaizian theme. Whenever you want something different, **"your choice, not chef's choice"** means your preference is a first-class selector in **Welcome** and **Settings**, wired all the way through MIME defaults, XDG portals, D-Bus services, Hyprland keybindings, and your dock.
 
 ---
 
@@ -45,7 +47,7 @@ Kaizian ships sensible defaults and lets you swap any core piece from **Welcome*
 |---|---|---|---|
 | **Layout** | Kaizian | Kaizian, macOS, Windows 11, Ubuntu, elementary, ChromeOS, Compact Island, Cinnamon (+ tiling/floating, bar style & icon size) | `kaizian-layout apply <preset>` |
 | **Browser** | Brave Origin | Brave Origin, Chromium, Firefox, Zen, Vivaldi, Brave, Chrome, Edge, Ladybird | `kaizian default browser <id>` |
-| **File manager** | Nautilus | Nautilus, Flea, Dolphin, Strata, Yazi *(Folio is not coming to Kaizian)* | `kaizian default files <id>` |
+| **File manager** | Nautilus | Nautilus, Flea, Dolphin, Strata, Yazi | `kaizian default files <id>` |
 | **Terminal** | Ghostty | Ghostty, Foot, Alacritty, Kitty | `kaizian default terminal <id>` |
 | **Shell** | Fish | Fish, Zsh, Bash *(each pre-configured with prompt, mise, starship, zoxide, fzf)* | `kaizian default shell <id>` |
 | **Editor** | Plain | Plain, Neovim, Vim, Helix, Emacs, VS Code, Cursor, Zed, Sublime Text | `kaizian default editor <id>` |
@@ -58,14 +60,14 @@ Switching your **default file manager** updates folder opens (`inode/directory`)
 
 ## Key Features
 
-- **Theme Sync (`org.kaizian.chroma`) & 27 Curated Themes** — Four original Kaizian themes (`kaizian`, `joyful`, `verdant`, `scotch`) alongside 23 Omarchy themes, each previewed on a real sandboxed Kaizian desktop (`kaizian theme preview <slug>`). Theme Sync keeps GTK, Qt/KDE, browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons synchronized with your palette.
+- **Theme Sync (`org.kaizian.chroma`) & 27 Curated Themes** — Four original Kaizian themes (`kaizian`, `joyful`, `verdant`, `scotch`) alongside 23 curated community themes, each previewed on a real sandboxed Kaizian desktop (`kaizian theme preview <slug>`). Theme Sync keeps GTK, Qt/KDE, browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons synchronized with your palette.
 - **Built-in Settings (`kaizian-settings`)** — A standalone, theme-aware Quickshell control center covering Network, Bluetooth, Appearance, Effects, Bar, System Layout, Windows, Workspaces, Keybindings, Input, Sound, Displays, Power, Idle & Lockscreen, Security, Storage & Snapshots, Processes, Date & Time, Default Apps, Apps, Packages (`apt`/`dpkg`), Plugins, Usage, and Configs — with live search and undo.
 - **First-Login Welcome (`kaizian-welcome`)** — Walks you through your layout, browser, file manager, terminal, shell, editor, AI, and offline dictation on first sign-in without forcing any single workflow.
 - **System Layout Switcher (`kaizian-layout`)** — Switch instantaneously between 8 bar, dock, and taskbar geometries, toggle tiling vs. floating defaults, and choose floating or pinned bar styles at three icon scales.
 - **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine; toggle it with `Super+Ctrl` or right `Ctrl+Alt`, or turn it off cleanly.
 - **Optional AI (`kaizian ai`)** — Keep coding agents one key away, or run `kaizian ai off` to remove AI from the bar, launchers, shortcuts, and Install menu without uninstalling anything.
 - **Debian 13 Foundation & Bootable Snapshots** — Installed offline from a self-contained squashfs image onto LUKS2-encrypted Btrfs. Every `apt` run creates pre/post Snapper snapshots synced into the Limine boot menu (`apt-snapper`, `limine-snapper-sync`). Flatpak with Flathub is configured; `snapd` is pinned out.
-- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, `msn-ctrl`, LocalSend panel, Lockscreen Settings (`org.kaizian.lockscreen`), Omasnap (screenshots), Omacalc, Omawrite, and Aether.
+- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, `msn-ctrl`, LocalSend panel, Lockscreen Settings (`org.kaizian.lockscreen`), `disktree`, Omasnap (screenshots), Omacalc, Omawrite, and Aether.
 
 ---
 
@@ -102,17 +104,17 @@ tests/term-art.sh                                 # the terminal logos fit every
 install.sh          live side, offline: questions, LUKS2 + Btrfs, unpack the system image
 image/build.sh      ISO build time: debootstrap + chroot/image.sh -> out/rootfs.squashfs
 chroot/image.sh     the whole system: apt, kernel, firmware, NVIDIA modules, Plymouth, Limine, desktop, snapper, OS identity
-chroot/desktop.sh   Omarchy 4.6 on Debian packages (packages/omarchy-4.6.map, patches/apply.sh)
+chroot/desktop.sh   Desktop package assembly and system configuration (packages/omarchy-4.6.map, patches/apply.sh)
 chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
 chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
 chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, account, greetd, initramfs, boot menu
 apps/               standalone Quickshell apps: Settings (kaizian-settings) and Welcome (kaizian-welcome)
 bin/                Kaizian commands (kaizian-layout, omarchy-default-shell, omarchy-default-files, omarchy-launch-files, omarchy-ai, omarchy-theme-preview, yazi-filemanager1, ...)
-extras/build.sh     pieces Debian lacks (screensaver, recorder, Omarchy apps...), built for Debian 13
-pkg/                Omarchy's omarchy-pkg-* commands on apt: Arch names -> Debian (packages/*.map), vendor repos, release installers, agent CLIs
+extras/build.sh     extra tools and desktop apps built in clean Debian 13 containers
+pkg/                Debian package mapping layer (packages/*.map), vendor repos, release installers, agent CLIs
 lib/                prompts, apt, mimeapps, and hardware helpers
 themes/             Kaizian (the default), joyful, verdant, scotch
-previews/           shoot.sh takes every theme's preview.png on a real Kaizian desktop in a sandbox; the pictures for Omarchy's themes
+previews/           shoot.sh takes every theme's preview.png on a real Kaizian desktop in a sandbox
 plugins/            Buoybar, msn-ctrl, kaizian-runner, Theme Sync, Lockscreen Settings, Dock, Pocket, LocalSend
 files/              Plymouth script, Limine look, shell setups (fish/zsh), default bindings, kaizian-art-sync, limine-snapper-sync, apt-snapper, migrations
 iso/                live-build config, launcher, tty1 autologin
@@ -124,6 +126,14 @@ tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=u
 
 ---
 
-## Licenses
+## Community & Roadmap
 
-GPL-3.0 (see [LICENSE](LICENSE)). Kaizian includes adapted work from [Omarchy](https://github.com/omacom/omarchy), [debian_gaming](https://github.com/KiziCat/debian_gaming), and upstream plugins and tools; their notices are in [NOTICE](NOTICE).
+- **[ROADMAP.md](ROADMAP.md)** — Phased plan covering up-to-date Hyprland/Quickshell packaging, first-class Floating Mode with dynamic headers and snapping, Kaizian's signed APT repository, drop-in plugin compatibility, and full independence.
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** — Packaging conventions, isolated testing instructions, and pull request checklist.
+- **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Ground rules for civil, collaborative, on-topic discussion.
+
+---
+
+## Credits & Licenses
+
+GPL-3.0 (see [LICENSE](LICENSE)). Kaizian builds on **Debian 13**, **Hyprland**, and **Quickshell**, and began by adapting [Omarchy](https://github.com/omacom/omarchy) 4.6 alongside [debian_gaming](https://github.com/KiziCat/debian_gaming) and upstream plugins and desktop utilities. Full upstream attributions and licenses live in [NOTICE](NOTICE).

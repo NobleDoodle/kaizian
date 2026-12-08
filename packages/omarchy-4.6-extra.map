@@ -95,7 +95,7 @@ openai-codex-desktop         later
 opencode-desktop             later
 amp-desktop-bin              later
 antigravity                  later
-hermes-desktop               later                                  # Hermes is the desktop app's runtime: an Electron build, not ported yet
+hermes-desktop               dropped                                # not shipped on Kaizian
 t3code-bin                   later
 t3code-nightly-bin           later
 lmstudio-bin                 later

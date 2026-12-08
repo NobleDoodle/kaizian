@@ -33,6 +33,7 @@ PIECES=(
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
+  "disktree-bin|0.11.0|https://github.com/tobi/disktree/releases/download/v0.11.0/disktree-0.11.0-x86_64-linux.tar.gz|7e75afa2283c8b4f9290d52eadbfc00d9f14c13aed2d224ccdf0f7826fcc05b2"
 )
 
 # Build dependencies per piece: "trixie packages ; trixie-backports packages"
@@ -51,6 +52,7 @@ builddeps() {
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
         gpu-screen-recorder) echo "meson ninja-build pkg-config g++ libavcodec-dev libavformat-dev libavutil-dev libavfilter-dev libswresample-dev libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libpulse-dev libva-dev libdrm-dev libcap-dev libwayland-dev wayland-protocols libpipewire-0.3-dev libspa-0.2-dev libdbus-1-dev libjpeg-dev libegl-dev libgl-dev libglvnd-dev libvulkan-dev libsystemd-dev ;" ;;
+        disktree-bin)        echo "file libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libglvnd0 libvulkan1 ;" ;;
     esac
 }
 
@@ -291,6 +293,17 @@ meson install -C build --destdir "$R"
 install -D -m 0644 LICENSE "$R/usr/share/doc/gpu-screen-recorder/LICENSE" 2>/dev/null || true
 # The KMS capture helper needs CAP_SYS_ADMIN (Arch's post_install); the installer sets it.
 echo "usr/bin/gsr-kms-server cap_sys_admin=ep" > /out/SETCAP
+EOS
+    ;;
+    disktree-bin) cat <<'EOS'
+install -D -m 0755 disktree "$R/usr/bin/disktree"
+install -D -m 0644 disktree.svg "$R/usr/share/icons/hicolor/scalable/apps/disktree.svg"
+install -d -m 0755 "$R/usr/share/applications"
+sed -e "s|@BINDIR@|/usr/bin|" -e "s|@VERSION@|$VER|" disktree.desktop.in > "$R/usr/share/applications/disktree.desktop"
+chmod 0644 "$R/usr/share/applications/disktree.desktop"
+install -D -m 0644 LICENSE "$R/usr/share/doc/disktree-bin/LICENSE"
+install -D -m 0644 README.md "$R/usr/share/doc/disktree-bin/README.md"
+echo "libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libglvnd0 libvulkan1" >> /out/DEPENDS.extra
 EOS
     ;;
     esac

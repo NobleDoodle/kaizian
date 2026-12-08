@@ -6,6 +6,24 @@ dir=${KAIZIAN_SETTINGS_DIR:-/usr/share/kaizian/settings}
 page=${1:-}
 [[ $page =~ ^[a-z0-9.-]*$ ]] || { echo "kaizian-settings: no page '$page'" >&2; exit 2; }
 if qs -p "$dir" ipc call settings showPage "$page" >/dev/null 2>&1; then
+    addr=$(hyprctl -j clients 2>/dev/null | python3 -c '
+import json, re, sys
+try:
+    clients = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+for c in clients:
+    cls = str(c.get("class") or "")
+    title = str(c.get("title") or "")
+    if cls == "kaizian-settings" or (cls == "org.quickshell" and title == "Settings"):
+        a = str(c.get("address") or "")
+        if re.fullmatch(r"0x[0-9a-fA-F]+", a):
+            print(a)
+            break
+' 2>/dev/null || true)
+    if [[ $addr =~ ^0x[0-9a-fA-F]+$ ]]; then
+        hyprctl --batch "dispatch hl.dsp.focus({ window = \"address:$addr\" }); dispatch hl.dsp.window.alter_zorder({ mode = \"top\", window = \"address:$addr\" })" >/dev/null 2>&1 || true
+    fi
     exit 0
 fi
 KAIZIAN_SETTINGS_PAGE=$page exec qs -n -p "$dir"

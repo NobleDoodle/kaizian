@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a bug or regression in Kaizian
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please share clear reproduction steps so we can fix it cleanly.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Installer / Live ISO
+        - Hyprland / Window Management
+        - Shell / Bar / Dock / Runner / Lockscreen
+        - Theme Sync (org.kaizian.chroma)
+        - Settings (kaizian-settings) / Welcome (kaizian-welcome)
+        - Packages / Default Apps (apt / kaizian pkg)
+        - Snapper / Limine / Boot
+        - Hardware / GPU / Audio / Bluetooth / Network
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: image_version
+    attributes:
+      label: Kaizian Build / Version
+      description: Output of `cat /etc/kaizian/image` (or ISO filename) and kernel (`uname -r`)
+      placeholder: "built=2026-12-08T04:26Z, kernel=6.12.121+deb13-amd64"
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly, including what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or diagnostics
+      description: Paste any journalctl, Theme Sync status, or `kaizian-debug` output (remove any sensitive info first).
+      render: shell

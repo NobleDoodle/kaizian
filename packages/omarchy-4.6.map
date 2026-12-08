@@ -8,7 +8,8 @@
 #   build   built for Debian 13 by extras/build.sh from the pinned upstream release (not in Debian)
 #   fetch   upstream release file, pinned by sha256 (fonts, data)
 #   repo    the vendor's own apt repository, signing key pinned by fingerprint
-#   later   not in the first Kaizian release (Omarchy apps, AI, extras)
+#   later   not in the current Kaizian release (third-party apps, AI, extras)
+#   dropped intentionally not shipped on Kaizian (unmigrated Omarchy apps)
 #   none    not needed on Debian (Arch tooling, or covered elsewhere)
 #
 # tests/check-packages.sh verifies every apt/bp name exists in Debian.
@@ -27,14 +28,14 @@ bluez-utils                  none                                   # part of De
 bolt                         apt   bolt
 brightnessctl                apt   brightnessctl
 btop                         apt   btop
-cliamp                       later                                  # Omarchy terminal music player
+cliamp                       dropped                                # not shipped on Kaizian
 cmake                        apt   cmake
 crun                         apt   crun
 cups                         apt   cups
 cups-filters                 apt   cups-filters
 cups-pk-helper               apt   cups-pk-helper
 ddcutil                      apt   ddcutil
-disktree-bin                 later                                  # Omarchy disk usage TUI
+disktree-bin                 build                                  # 0.11.0, disk space treemap (extras/build.sh)
 docker                       apt   docker.io
 docker-buildx                apt   docker-buildx
 docker-compose               apt   docker-compose
@@ -44,7 +45,7 @@ exfatprogs                   apt   exfatprogs
 expac                        none                                   # pacman query tool
 eza                          apt   eza
 fakeroot                     apt   fakeroot
-fantasi                      later                                  # Omarchy app
+fantasi                      dropped                                # not shipped on Kaizian
 fastfetch                    apt   fastfetch
 fcitx5                       apt   fcitx5
 fcitx5-chewing               apt   fcitx5-chewing
@@ -57,14 +58,14 @@ fcitx5-table-extra           apt   fcitx5-table-extra
 fd                           apt   fd-find                          # Debian names the command fdfind: Kaizian links fd
 ffmpeg                       apt   ffmpeg
 ffmpegthumbnailer            apt   ffmpegthumbnailer
-flowtunes                    later                                  # Omarchy app
+flowtunes                    dropped                                # not shipped on Kaizian
 folio                        none                                   # not coming to Kaizian: kaizian default files offers others
 fontconfig                   apt   fontconfig
 foot                         apt   foot
 fzf                          apt   fzf
 ghostscript                  apt   ghostscript
 git                          apt   git
-gliff                        later                                  # Omarchy app
+gliff                        dropped                                # not shipped on Kaizian
 gnome-disk-utility           apt   gnome-disk-utility
 gnome-keyring                apt   gnome-keyring
 gnome-themes-extra           apt   gnome-themes-extra
@@ -77,7 +78,7 @@ gvfs-mtp                     apt   gvfs-backends
 gvfs-nfs                     apt   gvfs-backends
 gvfs-smb                     apt   gvfs-backends
 herdr                        build                                  # 0.9.5, Rust (backports) + pinned Zig 0.16 as a build tool
-hype                         later                                  # Omarchy app
+hype                         dropped                                # not shipped on Kaizian
 hyprland                     bp    hyprland                         # 0.55.2 (Omarchy pins 0.57.2): see patches/
 hyprland-guiutils            bp    hyprland-guiutils
 hyprland-preview-share-picker later                                 # not in Debian
@@ -102,7 +103,7 @@ luarocks                     apt   luarocks
 man-db                       apt   man-db
 mariadb-libs                 apt   libmariadb3
 mise-bin                     repo  mise                             # mise's own apt repo (jdx), key fingerprint pinned in chroot/desktop.sh
-monologue                    later                                  # Omarchy app
+monologue                    dropped                                # not shipped on Kaizian
 networkmanager               apt    network-manager
 nodejs                       apt   nodejs
 noto-fonts                   apt   fonts-noto-core fonts-noto-mono
@@ -112,19 +113,19 @@ nss-mdns                     apt   libnss-mdns
 nvim                         apt   neovim
 obsidian                     later
 omacalc                      build                                  # 0.4.2, CMake against Debian's Qt 6.8
-omacut                       later                                  # Omarchy app
+omacut                       dropped                                # not shipped on Kaizian
 omarchy-boot-secure          none                                   # Kaizian boots through Limine without Secure Boot
 omarchy-hyprland-titlebars   none                                   # plugin pinned to Hyprland 0.57.2: cannot load on 0.55
-omarchy-local-ai             later
-omarchy-nvim                 later                                  # Omarchy's LazyVim config
+omarchy-local-ai             dropped                                # not shipped on Kaizian
+omarchy-nvim                 dropped                                # not shipped on Kaizian
 omarchy-power-profiles-daemon apt   power-profiles-daemon
 omarchy-screensaver          build                                  # Rust, Debian backports toolchain
-omarchy-themes-intros        later
-omarchy-themes-loops         later
+omarchy-themes-intros        dropped                                # not shipped on Kaizian
+omarchy-themes-loops         dropped                                # not shipped on Kaizian
 omasnap                      build                                  # 1.27.0, CMake against Debian's Qt 6.8 and layer-shell-qt
-omaview                      later                                  # Omarchy app
+omaview                      dropped                                # not shipped on Kaizian
 omawrite                     build                                  # 0.7.9, CMake against Debian's Qt 6.8
-owe                          later                                  # Omarchy app
+owe                          dropped                                # not shipped on Kaizian
 pacman-contrib               none                                   # pacman tooling
 pamixer                      apt   pamixer
 papers                       apt   papers
@@ -152,7 +153,7 @@ ripgrep                      apt   ripgrep
 rtkit                        apt   rtkit
 ruby                         apt   ruby
 seatd                        apt   seatd
-signed                       later                                  # Omarchy app
+signed                       dropped                                # not shipped on Kaizian
 slurp                        apt   slurp
 socat                        apt   socat
 starship                     apt   starship
@@ -205,3 +206,4 @@ zoxide                       apt   zoxide
 +fonts-jetbrains-mono        apt   fonts-jetbrains-mono
 +setcap                      apt   libcap2-bin                      # file capabilities for extras (gpu-screen-recorder)
 +libatomic                   apt   libatomic1                       # mise's prebuilt Node (agent CLIs) links it
++gir1.2-atk-1.0              bp    gir1.2-atk-1.0                   # matches trixie-backports libatk1.0-0t64 so system-config-printer installs cleanly

@@ -9,7 +9,7 @@
 KZ_PKG_DIR=${KZ_PKG_DIR:-/usr/share/kaizian/pkg}
 KZ_SUITE=${KZ_SUITE:-trixie}
 
-# kz_resolve <name>: sets KZ_KIND (apt bp build fetch repo agent script later none deb),
+# kz_resolve <name>: sets KZ_KIND (apt bp build fetch repo agent script later dropped none deb),
 # KZ_DEBS (Debian packages), KZ_REPO (repo:<id>: a vendor repository from repos/),
 # KZ_CMD + KZ_RECIPE for agents, KZ_SCRIPT for script (an installer in install/).
 kz_resolve() {
@@ -134,7 +134,7 @@ kz_present() {
     kz_resolve "$1"
     case $KZ_KIND in
         build | fetch | none) return 0 ;;      # part of the Kaizian image, or not needed
-        later) return 1 ;;
+        later | dropped) return 1 ;;
         agent) kz_agent_path "$KZ_CMD" >/dev/null ;;
         script) kz_script "$KZ_SCRIPT" present ;;
         *) for d in "${KZ_DEBS[@]}"; do kz_deb_installed "$d" || return 1; done ;;
@@ -230,7 +230,7 @@ kz_agent_install() {   # kz_agent_install <command> <recipe>
 
 # kz_add <name...>: install every name that is missing; 1 if any could not be installed.
 kz_add() {
-    local n apt=() bp=() agents=() scripts=() repos=() unavailable=() rc=0
+    local n apt=() bp=() agents=() scripts=() repos=() unavailable=() dropped=() rc=0
     for n in "$@"; do
         kz_present "$n" && continue
         case $KZ_KIND in
@@ -238,6 +238,7 @@ kz_add() {
             bp)     bp+=("${KZ_DEBS[@]}") ;;
             agent)  agents+=("$KZ_CMD $KZ_RECIPE") ;;
             script) scripts+=("$KZ_SCRIPT") ;;
+            dropped) dropped+=("$n") ;;
             *)      unavailable+=("$n") ;;
         esac
     done
@@ -248,6 +249,10 @@ kz_add() {
         echo -e "\033[33mNot available on Kaizian yet: ${unavailable[*]}\033[0m" >&2
         rc=1
     fi
+    if ((${#dropped[@]})); then
+        echo -e "\033[33mNot shipped on Kaizian: ${dropped[*]}\033[0m" >&2
+        rc=1
+    fi
     kz_apt_install bp "${bp[@]}" || rc=1
     kz_apt_install apt "${apt[@]}" || rc=1
     local a
@@ -256,7 +261,7 @@ kz_add() {
         kz_agent_install $a || rc=1
     done
     for n in "$@"; do
-        [[ " ${unavailable[*]} " == *" $n "* ]] && continue
+        [[ " ${unavailable[*]} ${dropped[*]} " == *" $n "* ]] && continue
         kz_present "$n" || { echo -e "\033[31mError: Package '$n' did not install\033[0m" >&2; rc=1; }
     done
     return $rc
