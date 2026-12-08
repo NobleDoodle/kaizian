@@ -26,23 +26,33 @@ if not hl.plugin.hyprbars then
   return
 end
 
--- The current theme's colors; a theme change reloads this file.
-local colors = {}
-local theme = io.open(os.getenv("HOME") .. "/.local/state/omarchy/current/theme/colors.toml", "r")
-if theme then
-  for line in theme:lines() do
-    local key, value = line:match('^%s*([%w_]+)%s*=%s*"#(%x%x%x%x%x%x)"')
-    if key then
-      colors[key] = "rgb(" .. value .. ")"
+-- The colors of the shell's bar and dock: [bar] in the theme's shell.toml, or else the palette.
+-- A theme change reloads this file.
+local theme = os.getenv("HOME") .. "/.local/state/omarchy/current/theme/"
+local function read_colors(name, section)
+  local colors, current = {}, nil
+  local file = io.open(theme .. name, "r")
+  if file then
+    for line in file:lines() do
+      current = line:match("^%s*%[([%w_.-]+)%]") or current
+      local key, value = line:match('^%s*([%w_-]+)%s*=%s*"#(%x%x%x%x%x%x)')
+      if key and current == section then
+        colors[key] = value
+      end
     end
+    file:close()
   end
-  theme:close()
+  return colors
 end
-local text = colors.foreground or "rgb(d9cee8)"
-local bar = colors.lighter_background
-if not bar or bar == colors.background then
-  bar = colors.selection or colors.background or "rgb(2a1733)"
-end
+local palette, shell = read_colors("colors.toml", nil), read_colors("shell.toml", "bar")
+local text = "rgb(" .. (shell.text or palette.foreground or "d9cee8") .. ")"
+
+-- The floating bar is filled like an inactive window (floatOpacity in the bar's Bar.qml): the
+-- same here, with blur behind it. The blur is needed for another reason too. With window blur on,
+-- the plugin loses the background of a rounded bar unless it blurs it, and it blurs only what is
+-- not fully opaque.
+local opacity = (tonumber(hl.get_config("decoration.inactive_opacity")) or 1) * 0.96
+local bar = string.format("rgba(%s%02x)", shell.background or palette.background or "150a1a", math.floor(math.min(opacity, 0.99) * 255 + 0.5))
 
 -- The icons grow with the bar: the plugin draws one at a bit over 0.4 of its button, and only
 -- the icon is visible.
@@ -57,6 +67,7 @@ hl.config({
       enabled = true,
       bar_height = height,
       bar_color = bar,
+      bar_blur = true,
       col = { text = text },
       bar_text_size = 12,
       bar_text_align = "center",
