@@ -63,7 +63,7 @@ state_changed() {
 # or the other depending on which read answered last.
 BAR_STATE_JQ='{
   position: (($cfg.bar.position // "top") | tostring),
-  floating: (($cfg.bar.floating // true) != false),
+  floating: ($cfg.bar.floating != false),
   iconSize: (($cfg.bar.iconSize // "compact") | tostring),
   transparent: (($cfg.bar.transparent // false) == true),
   centerAnchor: (($cfg.bar.centerAnchor // "") | tostring),
