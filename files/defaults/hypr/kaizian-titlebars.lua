@@ -44,10 +44,10 @@ if not bar or bar == colors.background then
   bar = colors.selection or colors.background or "rgb(2a1733)"
 end
 
--- The icons grow with the bar. The plugin draws one at about 0.4 of its button, so a button is
--- larger than the bar is high; only the icon is visible.
+-- The icons grow with the bar: the plugin draws one at a bit over 0.4 of its button, and only
+-- the icon is visible.
 local height = options.height or 30
-local button_size = math.floor(height * 1.25)
+local button_size = height
 
 local maximize = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 
