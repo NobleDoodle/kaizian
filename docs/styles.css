@@ -305,7 +305,24 @@ h1 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.85rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.hero-meta {
+  margin: 0 auto 2.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+}
+
+.hero-meta a {
+  color: var(--accent-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero-meta a:hover {
+  color: var(--fg-bright);
 }
 
 .btn {
@@ -841,6 +858,44 @@ h1 {
 }
 
 /* Build Section */
+.release-banner {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.45rem 1.6rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.release-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-width: 640px;
+}
+
+.release-banner-copy h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--fg-bright);
+}
+
+.release-banner-copy p {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--fg-muted);
+}
+
+.release-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .build-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
