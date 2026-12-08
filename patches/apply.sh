@@ -50,19 +50,47 @@ grep -q 'Kaizian: Arch has no separate sbin' "$f" ||
     printf '\n# Kaizian: Arch has no separate sbin\ncase ":$PATH:" in *:/usr/sbin:*) ;; *) export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin" ;; esac\n' >> "$f"
 ok "uwsm env (sbin on PATH)"
 
-# 6. Folio (Omarchy's own file manager) is not built for Kaizian yet: Files opens
-#    Debian's Nautilus. Remove this patch once Folio is in the image.
-FOLIO=${FOLIO-$(command -v folio || true)}   # FOLIO= forces the patch (tests)
-if [[ -z $FOLIO ]]; then
-    for f in bin/omarchy-launch-files bin/omarchy-launch-files-cwd bin/omarchy-theme-bg-install bin/omarchy-install-gaming-retroarch; do
-        [[ -f $O/$f ]] || fail "$f is gone upstream"
-        sed -i -E 's/(uwsm-app -- |setsid |^)folio( |$)/\1nautilus --new-window\2/' "$O/$f"
-        grep -qE '(^|[ -])folio( |$)' "$O/$f" && fail "$f still starts folio"
-    done
-    sed -i 's/^inode\/directory=folio\.desktop$/inode\/directory=org.gnome.Nautilus.desktop/' "$O/default/applications/mimeapps.list"
-    grep -q '^inode/directory=org.gnome.Nautilus.desktop$' "$O/default/applications/mimeapps.list" || fail "mimeapps: folio default not replaced"
-    ok "Files -> Nautilus (Folio not built yet)"
+# 6. Folio (Omarchy's own file manager) is not coming to Kaizian: Nautilus is the
+#    preinstalled default, and `kaizian default files` switches between Nautilus, Flea,
+#    Dolphin, Strata and Yazi. Upstream's callers use `omarchy-launch-files`, the portal
+#    defaults to gtk, Flea and Strata file dialogs float, and the Setup menu gets Files.
+for f in bin/omarchy-theme-bg-install bin/omarchy-install-gaming-retroarch; do
+    [[ -f $O/$f ]] || fail "$f is gone upstream"
+    sed -i -E 's/(setsid |^)folio( |$)/\1omarchy-launch-files\2/' "$O/$f"
+    grep -qE '(^|[ -])folio( |$)' "$O/$f" && fail "$f still starts folio"
+    bash -n "$O/$f" || fail "$f no longer parses"
+done
+f=$O/shell/plugins/panels/dropbox/Service.qml
+[[ -f $f ]] || fail "dropbox/Service.qml is gone upstream"
+sed -i 's/Quickshell\.execDetached(\["uwsm-app", "--", "folio", String(file\.path)\])/Quickshell.execDetached(["omarchy-launch-files", String(file.path)])/' "$f"
+grep -q '"folio"' "$f" && fail "dropbox/Service.qml still starts folio"
+grep -qF '["omarchy-launch-files", String(file.path)]' "$f" || fail "dropbox/Service.qml: openFile changed upstream"
+f=$O/default/applications/mimeapps.list
+[[ -f $f ]] || fail "default/applications/mimeapps.list is gone upstream"
+sed -i 's/^inode\/directory=folio\.desktop$/inode\/directory=org.gnome.Nautilus.desktop/' "$f"
+grep -q '^inode/directory=org.gnome.Nautilus.desktop$' "$f" || fail "mimeapps: folio default not replaced"
+f=$O/config/xdg-desktop-portal/hyprland-portals.conf
+[[ -f $f ]] || fail "hyprland-portals.conf is gone upstream"
+sed -i 's/^org\.freedesktop\.impl\.portal\.FileChooser=folio;gtk$/org.freedesktop.impl.portal.FileChooser=gtk/' "$f"
+grep -q '^org\.freedesktop\.impl\.portal\.FileChooser=gtk$' "$f" || fail "hyprland-portals.conf: FileChooser still names folio"
+f=$O/default/hypr/apps/system.lua
+[[ -f $f ]] || fail "default/hypr/apps/system.lua is gone upstream"
+if ! grep -q 'com\.thisisgm\.flea\.picker' "$f"; then
+    grep -q '^o\.window("folio-chooser", { tag = "+floating-window" })$' "$f" ||
+        fail "system.lua: folio-chooser rule changed upstream"
+    perl -0pi -e 's{(^o\.window\("folio-chooser", \{ tag = "\+floating-window" \}\)\n)}{$1o.window("com.thisisgm.flea.picker", { tag = "+floating-window" })\no.window("io.github.lgse.Strata.FileChooser", { tag = "+floating-window" })\n}m' "$f"
 fi
+grep -qF 'o.window("com.thisisgm.flea.picker", { tag = "+floating-window" })' "$f" &&
+    grep -qF 'o.window("io.github.lgse.Strata.FileChooser", { tag = "+floating-window" })' "$f" ||
+    fail "system.lua: file chooser floating rules not applied"
+f=$O/default/omarchy/omarchy-menu.jsonc
+[[ -f $f ]] || fail "omarchy-menu.jsonc is gone upstream"
+if ! grep -q '"setup\.default\.files"' "$f"; then
+    grep -q '^  "setup\.default\.editor\.emacs": ' "$f" || fail "omarchy-menu.jsonc: setup.default.editor.emacs changed upstream"
+    perl -0pi -e 's{(  "setup\.default\.editor\.emacs": [^\n]*\n)}{$1  "setup.default.files": {"icon":"󰉋","label":"File manager","title":"Default File Manager"},\n  "setup.default.files.nautilus": {"icon":"󰉋","label":"Nautilus","checked":"[[ \\"\$(omarchy-default-files)\\" == \\"nautilus\\" ]]","action":"omarchy-default-files nautilus"},\n  "setup.default.files.flea": {"icon":"󰉋","label":"Flea","checked":"[[ \\"\$(omarchy-default-files)\\" == \\"flea\\" ]]","action":"omarchy-default-files flea"},\n  "setup.default.files.dolphin": {"icon":"󰉋","label":"Dolphin","checked":"[[ \\"\$(omarchy-default-files)\\" == \\"dolphin\\" ]]","action":"omarchy-default-files dolphin"},\n  "setup.default.files.strata": {"icon":"󰉋","label":"Strata","checked":"[[ \\"\$(omarchy-default-files)\\" == \\"strata\\" ]]","action":"omarchy-default-files strata"},\n  "setup.default.files.yazi": {"icon":"󰉋","label":"Yazi","checked":"[[ \\"\$(omarchy-default-files)\\" == \\"yazi\\" ]]","action":"omarchy-default-files yazi"},\n}' "$f"
+fi
+[[ $(grep -c '"setup\.default\.files' "$f") == 6 ]] || fail "omarchy-menu.jsonc: file manager entries not added"
+ok "Files -> omarchy-launch-files / Nautilus default, floating pickers, Setup menu (Folio not coming)"
 
 # 7. bash 5.3 syntax in the interactive shell's setup: the terminal-title hook uses
 #    ${ cmd; } and ${| cmd; } (bash 5.3 command substitutions). Debian 13's bash 5.2 errors
@@ -251,8 +279,8 @@ sed -i 's/^zed | zeditor) selection="zed"; editor="zeditor";/zed | zeditor) sele
 grep -q '^zed | zeditor) selection="zed"; editor="zed";' "$f" || fail "omarchy-default-editor: zed line changed upstream"
 ok "omarchy-default-editor (zed)"
 
-# 18. First login opens Kaizian's Welcome (the default apps: browser, terminal, shell,
-#     editor, agent, dictation) after Omarchy's own welcome notifications.
+# 18. First login opens Kaizian's Welcome (the default apps: browser, file manager,
+#     terminal, shell, editor, agent, dictation) after Omarchy's own welcome notifications.
 f=$O/install/user/first-run/welcome.sh
 [[ -f $f ]] || fail "install/user/first-run/welcome.sh is gone upstream"
 grep -q 'kaizian-welcome --first-run' "$f" ||

@@ -64,6 +64,11 @@ v4l2loopback-dkms            apt   v4l2loopback-dkms
 v4l2loopback-utils           apt   v4l2loopback-utils
 ydotool                      bp    ydotool
 helix                        script helix                           # Helix release .deb (not in Debian 13), pkg/install/helix.sh
+flea                         script flea                            # release tarball as a .deb, pkg/install/flea.sh
+strata                       script strata                          # release tarball as a .deb, pkg/install/strata.sh
+yazi                         script yazi                            # release .deb (not in Debian 13), pkg/install/yazi.sh
+dolphin                      apt   dolphin kio-extras
+nautilus                     apt   nautilus                         # in the image: the default file manager
 zed                          agent zed script:https://zed.dev/install.sh   # Zed's own installer, into ~/.local
 omazed                       build                                  # 2.3.0, in the image (extras/build.sh)
 omarchy-emacs                apt   emacs-pgtk                       # Omarchy's Emacs setup is in the image (extras/build.sh)

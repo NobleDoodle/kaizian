@@ -108,6 +108,21 @@ for d in json.load(sys.stdin):
     echo "$tag"
 }
 
+# kz_deb_from_tree <dir> <name> <version> <depends> <description>: a Debian package of the
+# files in dir, installed with what it needs, so apt knows every file and removes them all.
+# For an app published only as a tarball.
+kz_deb_from_tree() {
+    local dir=$1 deb
+    deb=$(dirname "$dir")/$2.deb
+    install -d -m 0755 "$dir/DEBIAN"
+    printf 'Package: %s\nVersion: %s\nArchitecture: amd64\nMaintainer: Kaizian <root@localhost>\nInstalled-Size: %s\nDepends: %s\nDescription: %s\n' \
+        "$2" "$3" "$(du -sk "$dir" | cut -f1)" "$4" "$5" > "$dir/DEBIAN/control"
+    chmod -R u+rwX,go+rX,go-w "$dir"
+    dpkg-deb --root-owner-group -Zxz -z1 --build "$dir" "$deb" >/dev/null || return 1
+    chmod 0644 "$deb"
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$deb" >/dev/null
+}
+
 kz_deb_installed() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii* ]]; }
 
 # kz_agent_path <command>: where the agent's command is, outside Omarchy's account shims.

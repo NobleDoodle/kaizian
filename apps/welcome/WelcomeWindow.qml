@@ -8,7 +8,7 @@ import qs.Commons
 import qs.Commons as Commons
 
 // Kaizian Welcome (alpha): a first-login walk through the default apps — browser,
-// terminal, shell, editor, AI agent and dictation. Every choice is made with the same
+// file manager, terminal, shell, editor, AI agent and dictation. Every choice is made with the same
 // `kaizian default ...` command the Setup menu and Settings use, so Welcome never writes
 // a setting itself; a choice that has to be installed opens a terminal for the password,
 // and Welcome watches until the choice has taken.
@@ -59,6 +59,15 @@ Item {
         { id: "chrome", name: "Chrome", note: "Google's browser." },
         { id: "edge", name: "Edge", note: "Microsoft's browser." },
         { id: "ladybird", name: "Ladybird", note: "A new, independent engine. Alpha." }
+      ] },
+    { id: "files", title: "File manager", command: "omarchy-default-files",
+      lead: "The file manager Super+Shift+F and folders open in. Nautilus comes with Kaizian; the others install when you choose them.",
+      options: [
+        { id: "nautilus", name: "Nautilus", note: "GNOME Files. Included." },
+        { id: "flea", name: "Flea", note: "Fast and keyboard-first, with its own file dialog." },
+        { id: "dolphin", name: "Dolphin", note: "KDE's full-featured file manager." },
+        { id: "strata", name: "Strata", note: "Columns, previews and its own file dialog." },
+        { id: "yazi", name: "Yazi", note: "Fast file manager in the terminal." }
       ] },
     { id: "terminal", title: "Terminal", command: "omarchy-default-terminal",
       lead: "The terminal Super+Return opens.",
@@ -403,7 +412,7 @@ Item {
             font.family: root.fontFamily
             font.pixelSize: root.px(15)
             text: root.step.id === "welcome"
-              ? "Let's choose the apps you work with: your browser, terminal, shell, editor, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
+              ? "Let's choose the apps you work with: your browser, file manager, terminal, shell, editor, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
               : root.step.id === "done"
               ? "Your defaults are set. Change them any time from Setup > Defaults in the Kaizian menu, or in Settings. Welcome won't open by itself again; find it in the app launcher."
               : root.step.lead

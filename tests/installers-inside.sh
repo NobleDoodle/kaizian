@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside the throwaway container tests/installers-test.sh starts (as root): every
 # default-app installer, as an ordinary user with sudo, then checks what it left.
-#   installers-inside.sh <group...>     groups: browsers terminals editors shells agents dictation
+#   installers-inside.sh <group...>     groups: browsers files terminals editors shells agents dictation
 # Results: one "PASS|FAIL|SKIP <group>/<option>: detail" line each in /results/summary.txt,
 # each installer's output in /results/<group>-<option>.log.
 set -uo pipefail
@@ -68,6 +68,31 @@ browsers() {
         fi
         out=$(apt_clean) || { result FAIL "browsers/$opt" "apt sources: $out"; continue; }
         result PASS "browsers/$opt" "$cmd $(as_user timeout 30 $cmd --version 2>/dev/null | head -1 | cut -c1-60)"
+    done
+}
+
+files() {
+    local f opt cmd desktop dbus_exec portal out
+    for f in "nautilus|nautilus|org.gnome.Nautilus.desktop|/usr/bin/nautilus --gapplication-service|gtk" \
+             "flea|flea|com.thisisgm.flea.desktop|/usr/lib/flea/flea-filemanager1|flea;gtk" \
+             "dolphin|dolphin|org.kde.dolphin.desktop|/usr/bin/dolphin --daemon|gtk" \
+             "strata|strata|io.github.lgse.Strata.desktop|/usr/bin/strata --gapplication-service|strata;gtk" \
+             "yazi|yazi|yazi.desktop|/usr/share/kaizian/yazi-filemanager1|gtk"; do
+        IFS='|' read -r opt cmd desktop dbus_exec portal <<<"$f"
+        want "$opt" || continue
+        run_case "files/$opt" as_user env KAIZIAN_DEFAULT_FILES_NO_SESSION=1 omarchy-default-files --install "$opt"
+        if ! as_user bash -c "command -v $cmd" >/dev/null; then
+            result FAIL "files/$opt" "no $cmd after omarchy-default-files ($(tail -2 "/results/files-$opt.log" | tr '\n' ' '))"; continue
+        fi
+        [[ -f /usr/share/applications/$desktop ]] || { result FAIL "files/$opt" "no $desktop"; continue; }
+        out=$(as_user omarchy-default-files 2>&1)
+        [[ $out == "$opt" ]] || { result FAIL "files/$opt" "default reads '$out' after setting it"; continue; }
+        grep -qxF "Exec=$dbus_exec" "$H/.local/share/dbus-1/services/org.freedesktop.FileManager1.service" 2>/dev/null ||
+            { result FAIL "files/$opt" "FileManager1.service Exec is not '$dbus_exec'"; continue; }
+        grep -qxF "org.freedesktop.impl.portal.FileChooser=$portal" "$H/.config/xdg-desktop-portal/hyprland-portals.conf" 2>/dev/null ||
+            { result FAIL "files/$opt" "hyprland-portals.conf FileChooser is not '$portal'"; continue; }
+        out=$(apt_clean) || { result FAIL "files/$opt" "apt sources: $out"; continue; }
+        result PASS "files/$opt" "$cmd"
     done
 }
 
@@ -159,7 +184,7 @@ dictation() {
     result SKIP "dictation/superwhisper" "proprietary: Kaizian dictates with Voxtype and Hex"
 }
 
-for g in "${@:-browsers terminals editors shells dictation agents}"; do
+for g in "${@:-browsers files terminals editors shells dictation agents}"; do
     for g2 in $g; do
         echo "== $g2"
         "$g2"

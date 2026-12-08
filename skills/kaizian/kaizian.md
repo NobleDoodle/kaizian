@@ -84,7 +84,7 @@ than running it.
 
 | Omarchy | On Kaizian |
 |---------|------------|
-| Folio (files) | Nautilus; Super+Shift+F opens it |
+| Folio (files) | Not coming to Kaizian: Nautilus is default; `kaizian default files <nautilus\|flea\|dolphin\|strata\|yazi>` switches |
 | Omaview (images, video, music) | none chosen: set one with `xdg-mime default` |
 | Omacut, Hype, Monologue, Signed, Fantasi, Flowtunes, cliamp, Obsidian, Pinta | not yet |
 | LibreOffice | not preinstalled: `sudo apt install libreoffice` |
@@ -103,7 +103,8 @@ btop, the screensaver and the web apps are here.
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
 | kaizian-runner | A tap of Super opens it (`org.kaizian.runner`) | `~/.config/hypr/kaizian-runner.lua` |
 | msn-ctrl, Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/omarchy/plugins/` |
-| Welcome | The first-login walk through the default apps (browser, terminal, shell, editor, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
+| Welcome | The first-login walk through the default apps (browser, file manager, terminal, shell, editor, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
+| File managers | `kaizian default files [nautilus\|flea\|dolphin\|strata\|yazi]`: Nautilus is default; switches folder handler, `FileManager1`, file-chooser portal, `Super+Shift+F` and dock pin | `/usr/share/omarchy/bin/omarchy-default-files`, `/usr/share/kaizian/yazi-filemanager1` |
 | AI switch | `kaizian ai off` takes AI off the desktop (Agents widget, shortcuts, launchers, Install > AI); `kaizian ai on` brings it back; `kaizian ai use <agent>` picks the agent. Also in Welcome and Settings > Default Apps. If `kaizian ai` says off, don't turn it on unasked | `~/.local/state/omarchy/toggles/ai-off` |
 | Shells | `kaizian default shell fish\|zsh\|bash`: fish is the default; fish and zsh get Omarchy's environment, prompt, tools and aliases | `/usr/share/kaizian/shell/kaizian.{fish,zsh}`, `~/.config/fish/conf.d/kaizian.fish`, `~/.zshrc` |
 | Look | Kaizian's gaps, borders, corners, cursor (Capitaine, 36 px: `XCURSOR_THEME`/`XCURSOR_SIZE`) and the Settings window rule. Other defaults: Noto Mono as the monospace font (`kaizian font set` changes it), display scale 1 where none was chosen (patched into `default/hypr/monitors.lua`) | `~/.config/hypr/kaizian-look.lua` |
@@ -143,5 +144,5 @@ btop, the screensaver and the web apps are here.
 
 `/usr/share/omarchy` is Omarchy 4.6 with Kaizian's patches applied at image build: Qt 6.8's
 QML parser, Hyprland 0.55's missing calls guarded, whole monitor rules, Debian PAM and paths,
-Nautilus for Folio, Pocket as the only bar drawer, and a monospace font rule that lets the
+Nautilus and `kaizian default files` (Folio is not coming to Kaizian), Pocket as the only bar drawer, and a monospace font rule that lets the
 chosen font win. Reading the tree is fine; it shows what actually runs here.

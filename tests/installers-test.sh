@@ -6,7 +6,7 @@
 # system or anyone's home; the snapshot is deleted afterwards (KEEP=1 keeps it).
 #
 #   sudo bash tests/installers-test.sh [group...]      on the test machine, from ~/kaizian
-#   groups: browsers terminals editors shells dictation agents (default: all)
+#   groups: browsers files terminals editors shells dictation agents (default: all)
 #   ONLY="opt ..." runs only those options (e.g. ONLY="ghostty kitty" ... terminals)
 # Results: out/installers/summary.txt and one log per option.
 set -Eeuo pipefail
@@ -30,7 +30,8 @@ install -m 0755 "$REPO"/pkg/bin/omarchy-pkg-* "$O/bin/"
 rm -rf "$ROOT/usr/share/kaizian/pkg/repos" "$ROOT/usr/share/kaizian/pkg/install"
 install -D -m 0644 -t "$ROOT/usr/share/kaizian/pkg/repos" "$REPO"/pkg/repos/*.repo
 install -D -m 0755 -t "$ROOT/usr/share/kaizian/pkg/install" "$REPO"/pkg/install/*.sh
-install -m 0755 "$REPO/bin/omarchy-default-shell" "$O/bin/"
+install -m 0755 "$REPO/bin/omarchy-default-shell" "$REPO/bin/omarchy-default-files" "$REPO/bin/omarchy-launch-files" "$REPO/bin/omarchy-launch-files-cwd" "$O/bin/"
+install -D -m 0755 "$REPO/bin/yazi-filemanager1" "$ROOT/usr/share/kaizian/yazi-filemanager1"
 install -D -m 0644 -t "$ROOT/usr/share/kaizian/shell" "$REPO"/files/shell/kaizian.fish "$REPO"/files/shell/kaizian.zsh
 install -D -m 0755 "$REPO/bin/kaizian-browser-wrap" "$ROOT/usr/local/sbin/kaizian-browser-wrap"
 printf 'DPkg::Post-Invoke { "if [ -x /usr/local/sbin/kaizian-browser-wrap ]; then /usr/local/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \

@@ -115,16 +115,18 @@ apps_state() {
 
   par_begin || { echo '{}'; return; }
   par_run browser capture omarchy-default-browser
+  par_run files capture omarchy-default-files
   par_run editor capture omarchy-default-editor
   par_run terminal capture omarchy-default-terminal
   par_run agent capture omarchy-default-agent
   par_wait
   roles=$(jq -cn \
     --arg browser "$(par_get browser | head -n1)" \
+    --arg files "$(par_get files | head -n1)" \
     --arg editor "$(par_get editor | head -n1)" \
     --arg terminal "$(par_get terminal | head -n1)" \
     --arg agent "$(par_get agent | head -n1)" \
-    '{ Browser: $browser, Editor: $editor, Terminal: $terminal, Agent: $agent }
+    '{ Browser: $browser, "File manager": $files, Editor: $editor, Terminal: $terminal, Agent: $agent }
      | with_entries(select(.value != ""))')
   par_end
 
@@ -142,7 +144,8 @@ apps_state() {
                  | $v == ($id | ascii_downcase)
                    or $v == ($class | ascii_downcase)
                    or $v == ($name | ascii_downcase)
-                   or ($id | ascii_downcase | startswith($v)))
+                   or ($id | ascii_downcase | startswith($v))
+                   or ($id | ascii_downcase | endswith("." + $v)))
         | .key ];
     [ $apps[]
       # A running window with no desktop entry belongs to the Workspaces page,

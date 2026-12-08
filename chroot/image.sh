@@ -186,8 +186,8 @@ install_backports hyprland uwsm xdg-desktop-portal-hyprland \
 # (Wi-Fi), dnsmasq-base (hotspot), xwayland (X11 apps), timesyncd (clock), the keyring's
 # PAM module (unlocked at sign-in), ntfs-3g (USB drives), pkexec (Debian splits it from
 # polkitd; Omarchy's menu actions ask through it), libgtk-3-bin (gtk-launch: the
-# launcher and dock start apps with it). Nautilus is Files until Folio
-# is built (patches/apply.sh step 6).
+# launcher and dock start apps with it). Nautilus is the preinstalled default file
+# manager (Folio is not coming to Kaizian; `kaizian default files` switches to others).
 APT_TARGET="${SUITE}-backports" install_available xdg-desktop-portal-gtk fwupd || true
 # More Recommends a desktop needs (the ones Debian's own desktop installs pull in):
 # librsvg2-common draws SVG icons in GTK (without it every scalable/symbolic icon is the

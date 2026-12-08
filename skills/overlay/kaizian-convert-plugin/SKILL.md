@@ -118,7 +118,7 @@ else `apt search` (`qt6-multimedia` is `qml6-module-qtmultimedia` for QML,
 `UNPORTED` is an `omarchy-*` command that calls pacman and fails on Kaizian (the list comes
 from the tree in use). Replace it with the Debian equivalent, or drop the feature on
 Kaizian and say so in the plugin's UI. `APPS` is an Omarchy app Kaizian doesn't have:
-Folio is Nautilus (`omarchy-launch-files` already opens it), and the rest (Omaview,
+Folio is not coming to Kaizian (`omarchy-launch-files` opens the user's chosen file manager), and the rest (Omaview,
 Omacut, Monologue, Fantasi, Flowtunes, cliamp, `playwright-cli`) need a fallback or a
 clear message.
 

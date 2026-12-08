@@ -1,0 +1,58 @@
+#!/bin/bash
+
+# omarchy:summary=Launch the default file manager
+# omarchy:args=[path]
+
+choice=$(omarchy-default-files 2>/dev/null || true)
+case "$choice" in
+nautilus | flea | dolphin | strata | yazi) ;;
+*) choice="nautilus" ;;
+esac
+
+if ! command -v "$choice" >/dev/null 2>&1; then
+  choice="nautilus"
+fi
+
+case "$choice" in
+flea)
+  if [[ -n ${1:-} && -f $1 ]]; then
+    exec setsid uwsm-app -- flea --gui --select "$1"
+  elif [[ -n ${1:-} ]]; then
+    exec setsid uwsm-app -- flea --gui "$1"
+  else
+    exec setsid uwsm-app -- flea --gui
+  fi
+  ;;
+dolphin)
+  if [[ -n ${1:-} && -f $1 ]]; then
+    exec setsid uwsm-app -- dolphin --new-window --select "$1"
+  elif [[ -n ${1:-} ]]; then
+    exec setsid uwsm-app -- dolphin --new-window "$1"
+  else
+    exec setsid uwsm-app -- dolphin --new-window
+  fi
+  ;;
+strata)
+  if [[ -n ${1:-} ]]; then
+    exec setsid uwsm-app -- strata "$1"
+  else
+    exec setsid uwsm-app -- strata
+  fi
+  ;;
+yazi)
+  if [[ -n ${1:-} ]]; then
+    exec omarchy-launch-tui yazi "$1"
+  else
+    exec omarchy-launch-tui yazi
+  fi
+  ;;
+nautilus | *)
+  if [[ -n ${1:-} && -f $1 ]]; then
+    exec setsid uwsm-app -- nautilus --new-window --select -- "$1"
+  elif [[ -n ${1:-} ]]; then
+    exec setsid uwsm-app -- nautilus --new-window -- "$1"
+  else
+    exec setsid uwsm-app -- nautilus --new-window
+  fi
+  ;;
+esac

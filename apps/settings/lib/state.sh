@@ -159,10 +159,11 @@ state_slice() {
     audio) jq -cn --argjson v "$(audio_state)" '{ audio: $v }' ;;
     groups) jq -cn \
       --argjson browser "$(menu_group_state setup.default.browser)" \
+      --argjson files "$(menu_group_state setup.default.files)" \
       --argjson terminal "$(menu_group_state setup.default.terminal)" \
       --argjson editor "$(menu_group_state setup.default.editor)" \
       --argjson dns "$(menu_group_state setup.network.dns)" \
-      '{ groups: { browser: $browser, terminal: $terminal, editor: $editor, dns: $dns } }' ;;
+      '{ groups: { browser: $browser, files: $files, terminal: $terminal, editor: $editor, dns: $dns } }' ;;
 
     # searchIndex is deliberately absent: half of it is the rest of the
     # document, so it is only ever as fresh as a whole read.
@@ -226,6 +227,7 @@ state() {
   par_run selfupdate self_update_state
   par_run agents agents_state
   par_run browser menu_group_state setup.default.browser
+  par_run files menu_group_state setup.default.files
   par_run terminal menu_group_state setup.default.terminal
   par_run editor menu_group_state setup.default.editor
   par_run dns menu_group_state setup.network.dns
@@ -262,10 +264,11 @@ state() {
   agents=$(par_get agents null)
   groups=$(jq -cn \
     --argjson browser "$(par_get browser '{}')" \
+    --argjson files "$(par_get files '{}')" \
     --argjson terminal "$(par_get terminal '{}')" \
     --argjson editor "$(par_get editor '{}')" \
     --argjson dns "$(par_get dns '{}')" \
-    '{ browser: $browser, terminal: $terminal, editor: $editor, dns: $dns }')
+    '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, dns: $dns }')
   iconfonts=$(par_get iconfonts '{}')
   branding=$(par_get branding '{}')
   systemlayout=$(par_get systemlayout '{}')

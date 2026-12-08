@@ -18,6 +18,13 @@ Ui.SectionBody {
     }
 
     Ui.PickerRow {
+      label: "File manager"
+      value: page.app.group("files").current
+      options: page.app.groupOptions("files")
+      onPicked: function(next) { page.app.run(["menu", "run", "setup.default.files." + next]) }
+    }
+
+    Ui.PickerRow {
       label: "Terminal"
       value: page.app.group("terminal").current
       options: page.app.groupOptions("terminal")

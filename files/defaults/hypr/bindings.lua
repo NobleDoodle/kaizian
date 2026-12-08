@@ -66,11 +66,3 @@ if o.dictation_installed and o.dictation_installed() then
 end
 
 -- <<< Kaizian's default bindings <<<
-
--- >>> filemanager-switch >>>
--- File manager keys follow the choice made in Theme Sync (Settings, f).
-hl.unbind("SUPER + SHIFT + F")
-o.bind("SUPER + SHIFT + F", "File manager", "hyprchroma file-manager open")
-hl.unbind("SUPER + ALT + SHIFT + F")
-o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", "hyprchroma file-manager open --cwd")
--- <<< filemanager-switch <<<

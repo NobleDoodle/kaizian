@@ -196,7 +196,7 @@ the release channel it follows.
 <tr>
 <td width="50%" valign="top">
 <b>Default Apps</b><br>
-The browser, terminal, editor and coding agent everything else opens. One
+The browser, file manager, terminal, editor and coding agent everything else opens. One
 you have not installed yet is set up the first time you pick it.
 </td>
 <td width="50%" valign="top">

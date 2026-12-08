@@ -157,16 +157,6 @@ With the bar widget:
   variables. Your own QuickCSS stays as it is and, coming after the block, wins.
   Switching it off takes out exactly that block. QuickCSS has to be on in
   Vesktop's settings, as it is unless you turned it off.
-* **File manager** (Settings, `f`): Folio, Kaizian's own, or Nautilus. Choosing
-  one points everything that opens a file manager at it: folders (the
-  `inode/directory` default), Show in folder (a `FileManager1` override in
-  `~/.local/share/dbus-1/services`), open and save dialogs (Folio's own portal,
-  or GTK's for Nautilus, in `hyprland-portals.conf`), and `SUPER+SHIFT+F` /
-  `SUPER+ALT+SHIFT+F` (a marked block in `hypr/bindings.lua`). It keeps
-  `filemanager-switch`'s choice file and block, so either can be used.
-  Kaizian ships Nautilus; Folio is offered once it is part of Kaizian. Uninstalling Theme Sync puts the keys back to Kaizian's own and
-  leaves the rest of the choice in place. From a terminal:
-  `hyprchroma file-manager status|use folio|nautilus`.
 * Dark Reader is themed in every browser profile it is installed in, not only
   your default browser: Chromium, Chrome, Brave, Brave Origin, Vivaldi, Helium,
   Firefox, Floorp, Zen, LibreWolf and Waterfox. A browser that is open is themed

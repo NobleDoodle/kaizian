@@ -108,7 +108,7 @@ It wipes customizations: confirm with the user before running it. `@@omarchy@@ r
         ('''| Browser | Google Chrome | `omarchy default browser <chromium\\|chrome\\|brave\\|brave-origin\\|edge\\|firefox\\|zen\\|ladybird>` |''',
          '''| Browser | Brave Origin | `omarchy default browser <chromium\\|chrome\\|brave\\|brave-origin\\|edge\\|firefox\\|zen\\|ladybird\\|vivaldi>` |'''),
         ('''| Files | Folio | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Folio |''',
-         '''| Files | Nautilus (@@OMARCHY@@'s Folio is not on Kaizian yet) | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which opens Nautilus |'''),
+         '''| Files | Nautilus (@@OMARCHY@@'s Folio is not coming to Kaizian) | `omarchy default files <nautilus\\|flea\\|dolphin\\|strata\\|yazi>` |'''),
         ('''| Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |''',
          '''| Images, video, music | none chosen (Omaview is not on Kaizian yet) | `xdg-mime default <app>.desktop <mimetype>` |'''),
         ('''Omarchy also ships Omacalc, Omacut (video trimming), Hype (presentations), Monologue (webcam recording), Signed (PDF signing), Obsidian, LibreOffice, Pinta, LocalSend, Fantasi (image and media models), Flowtunes (endless music from the local music model), btop (Activity), and the HEY, ChatGPT and Grok web apps.''',
@@ -121,6 +121,10 @@ sudo apt install <deb...>         # Debian packages by their own names
 omarchy pkg drop <pkg...>         # Remove packages'''),
         ('''`omarchy install --help` and `omarchy remove --help` list them all; the menu's Install and Remove sections hold the same.''',
          '''`omarchy install --help` and `omarchy remove --help` list them all; the menu's Install and Remove sections hold the same. On Kaizian a few still call pacman and fail: the gaming installers for Steam, RetroArch, Xbox controllers and 32-bit GPU libraries, and the OpenClaw CLI. There is no AUR: `@@omarchy@@ pkg aur add` looks the name up like any other.'''),
+    ],
+    'omarchy/hyprland.md': [
+        ('''`{ omarchy = "files" }` always opens Folio, whatever `inode/directory` is set to; to bind another file manager, name it with `{ launch = ... }`.''',
+         '''`{ omarchy = "files" }` follows `omarchy default files` too (@@OMARCHY@@'s Folio is not coming to Kaizian).'''),
     ],
     'omarchy/system.md': [
         ('''omarchy setup security fingerprint     # Fingerprint for sudo, polkit and the lock screen''',

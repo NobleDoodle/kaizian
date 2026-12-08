@@ -58,7 +58,7 @@ fd                           apt   fd-find                          # Debian nam
 ffmpeg                       apt   ffmpeg
 ffmpegthumbnailer            apt   ffmpegthumbnailer
 flowtunes                    later                                  # Omarchy app
-folio                        later                                  # Omarchy app
+folio                        none                                   # not coming to Kaizian: kaizian default files offers others
 fontconfig                   apt   fontconfig
 foot                         apt   foot
 fzf                          apt   fzf

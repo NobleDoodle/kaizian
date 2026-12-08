@@ -10,6 +10,7 @@ current() { timeout 5 "$@" 2>/dev/null | head -1; }
 # category | command that reads the current choice | option:command-that-shows-it-is-installed...
 CATEGORIES=(
   "browser|omarchy-default-browser|brave-origin:brave-origin chromium:chromium firefox:firefox zen:zen-browser vivaldi:vivaldi-stable brave:brave-browser chrome:google-chrome-stable edge:microsoft-edge-stable ladybird:ladybird"
+  "files|omarchy-default-files|nautilus:nautilus flea:flea dolphin:dolphin strata:strata yazi:yazi"
   "terminal|omarchy-default-terminal|ghostty:ghostty foot:foot alacritty:alacritty kitty:kitty"
   "shell|omarchy-default-shell|fish:fish zsh:zsh bash:bash"
   "editor|omarchy-default-editor|plain:plain nvim:nvim vim:vim helix:helix emacs:emacs code:code cursor:cursor zed:zed sublime_text:subl"

@@ -82,8 +82,9 @@ desktop_wire() {
     rm -rf /usr/share/kaizian/pkg/repos /usr/share/kaizian/pkg/install
     install -D -m 0644 -t /usr/share/kaizian/pkg/repos "$HERE"/pkg/repos/*.repo "$HERE/pkg/repos/README"
     install -D -m 0755 -t /usr/share/kaizian/pkg/install "$HERE"/pkg/install/*.sh
-    # Kaizian's own commands beside Omarchy's (kaizian default shell), and its shell setups.
-    install -m 0755 "$HERE"/bin/omarchy-default-shell "$HERE"/bin/omarchy-ai "$HERE"/bin/omarchy-theme-preview "$OMARCHY/bin/"
+    # Kaizian's own commands beside Omarchy's (kaizian default shell/files), and its shell setups.
+    install -m 0755 "$HERE"/bin/omarchy-default-shell "$HERE"/bin/omarchy-default-files "$HERE"/bin/omarchy-launch-files "$HERE"/bin/omarchy-launch-files-cwd "$HERE"/bin/omarchy-ai "$HERE"/bin/omarchy-theme-preview "$OMARCHY/bin/"
+    install -D -m 0755 "$HERE/bin/yazi-filemanager1" /usr/share/kaizian/yazi-filemanager1
     # What kaizian theme preview runs in its sandbox.
     rm -rf /usr/share/kaizian/previews
     install -D -m 0644 -t /usr/share/kaizian/previews "$HERE"/previews/{session.sh,hyprland.lua,shim.c}

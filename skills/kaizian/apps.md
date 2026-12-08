@@ -12,7 +12,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Editor (GUI and `$EDITOR`) | Plain | `kaizian default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
 | Dictation | Superwhisper | `kaizian default dictation <superwhisper\|voxtype\|hex>` |
 | Coding agent | chosen at first use | `kaizian default agent <claude\|codex\|opencode\|pi\|...>` |
-| Files | Nautilus (Omarchy's Folio is not on Kaizian yet) | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which opens Nautilus |
+| Files | Nautilus (Omarchy's Folio is not coming to Kaizian) | `kaizian default files <nautilus\|flea\|dolphin\|strata\|yazi>` |
 | Images, video, music | none chosen (Omaview is not on Kaizian yet) | `xdg-mime default <app>.desktop <mimetype>` |
 | PDF | Papers | `xdg-mime default <app>.desktop application/pdf` |
 | Markdown | Omawrite | `xdg-mime default <app>.desktop text/markdown` |
