@@ -241,6 +241,8 @@ desktop_fetched() {
             install -D -m 0644 "$tmp/bg/$still" "$OMARCHY/themes/${still%%/*}/backgrounds/${still#*/}"
         done
         install -D -m 0644 "$tmp/bg/LICENSE" /usr/share/doc/omarchy-themes-backgrounds/LICENSE
+        # Not the ones with Omarchy's name or logo, nor the Anduril Bluechip theme.
+        bash "$HERE/patches/themes.sh" "$OMARCHY" "$BG_VER" || die "Omarchy's wallpapers are still in the themes"
     else
         warn "theme wallpapers download failed"
     fi

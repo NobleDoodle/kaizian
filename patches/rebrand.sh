@@ -105,4 +105,12 @@ if [[ -f $f ]]; then
     grep -q $'\xf4\x8c\xa8\x80 OS"' "$f" || fail "fastfetch: the OS line's icon not replaced"
     ok "About's OS line"
 fi
+
+# 6. The themes: no wallpapers with Omarchy's name or logo, no Anduril Bluechip theme, and a
+#    migration for people who use one of them. The wallpapers of an image build are only
+#    downloaded later: desktop_fetched runs themes.sh again.
+bash "$HERE/patches/themes.sh" "$O" || fail "the themes"
+[[ -d $O/migrations ]] || fail "migrations/ is gone upstream"
+install -m 0644 -t "$O/migrations" "$HERE"/files/migrations/*.sh
+ok "themes"
 echo "kaizian rebrand: done for $O"

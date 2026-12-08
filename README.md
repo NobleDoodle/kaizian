@@ -46,7 +46,7 @@ On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about
     themes/             Kaizian (the default), joyful, verdant, scotch
     plugins/            Buoybar, msn-ctrl, kaizian-runner, Theme Sync, LocalSend (installed for every new account)
     files/defaults/     default Hyprland keybindings and window spacing for new accounts
-    files/              Plymouth theme script, Limine look, kaizian-art-sync (+ boot unit), limine-snapper-sync, apt-snapper, kernel hook
+    files/              Plymouth theme script, Limine look, kaizian-art-sync (+ boot unit), limine-snapper-sync, apt-snapper, kernel hook, migrations (for accounts made before a change)
     iso/                live-build config, launcher, tty1 autologin
     branding/           kaizian-art: the mark, wordmark and title card drawn from code at any resolution
     tests/              VM tests; live-apply.sh applies a stage to an installed test machine
