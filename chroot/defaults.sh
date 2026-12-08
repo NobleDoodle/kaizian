@@ -326,11 +326,11 @@ plugins[:] = [p for p in plugins if p.get("id") != "org.kaizian.settings"]
 for pid in ("org.kaizian.runner", "org.kaizian.dock"):
     if not any(p.get("id") == pid for p in plugins):
         plugins.append({"id": pid})
-# The lock screen is Lockscreen Settings (a clone of omarchy.lock), on Poster. The stock
-# lock is switched off the way the shell does it when a clone is enabled, so the shell
-# turns it back on if the clone is ever removed.
+# The lock screen is Lockscreen Settings (a clone of omarchy.lock), on Poster with a
+# 12-hour clock. The stock lock is switched off the way the shell does it when a clone is
+# enabled, so the shell turns it back on if the clone is ever removed.
 if not any(p.get("id") == "org.kaizian.lockscreen" for p in plugins):
-    plugins.append({"id": "org.kaizian.lockscreen", "design": "poster"})
+    plugins.append({"id": "org.kaizian.lockscreen", "design": "poster", "clock12": True})
 disabled = d.setdefault("disabledPlugins", [])
 if "omarchy.lock" not in disabled:
     disabled.append("omarchy.lock")
