@@ -108,6 +108,11 @@ inside() {
         apt_setup "$HYPRLAND_BP_SNAPSHOT"
         fetch "$HYPRBARS_REPO" "$HYPRBARS_COMMIT"
         cp -r /debs/recipes/hyprbars/debian /build/src/
+        # Fixes for this one upstream commit: a newer pin has its own folder, or needs none.
+        for f in /debs/recipes/hyprbars/patches/${HYPRBARS_COMMIT:0:7}/*.patch; do
+            [[ -f $f ]] || continue
+            git -C /build/src apply "$f"; echo "patched: ${f##*/}"
+        done
         package $pkg "$ver" "Built for hyprland $HYPRLAND_BP_VERSION."
         ;;
     quickshell)

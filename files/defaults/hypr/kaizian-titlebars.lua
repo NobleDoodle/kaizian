@@ -62,8 +62,8 @@ local bar = string.format("rgba(%s%02x)", background, math.floor(opacity * 255 +
 local height = options.height or 30
 local button_size = height
 
--- The plugin ignores fg_color when the config is Lua: an icon is black on a light button and white
--- on a dark one. The buttons are invisible, so theirs is only the choice between the two.
+-- Icons have the color of the title. kaizian-hyprbars before 1kaizian2 ignores it, and draws black
+-- on a light button and white on a dark one, so the buttons, though invisible, suit the bar.
 local red, green, blue = background:match("(%x%x)(%x%x)(%x%x)")
 local light = tonumber(red, 16) * 0.299 + tonumber(green, 16) * 0.587 + tonumber(blue, 16) * 0.114 > 140
 local button_color = light and "rgba(ffffff00)" or "rgba(00000000)"

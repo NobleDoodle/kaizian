@@ -1,0 +1,15 @@
+Description: use the icon color a Lua config gives a title bar button
+Origin: upstream, commit b3247839c94ceb76506730841f0b3735feccf37c
+---
+diff --git a/hyprbars/main.cpp b/hyprbars/main.cpp
+index 8465874..a49de79 100644
+--- a/hyprbars/main.cpp
++++ b/hyprbars/main.cpp
+@@ -143,6 +143,7 @@ int newLuaButton(lua_State* L) {
+         if (err.errorCode != Config::Lua::PARSE_ERROR_OK)
+             return Config::Lua::Bindings::Internal::configError(L, "add_button: failed to parse fg_color");
+ 
++        button.userfg = true;
+         button.fgcol = parser.parsed();
+     }
+ 
