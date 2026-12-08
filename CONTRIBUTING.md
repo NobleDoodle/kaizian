@@ -15,7 +15,7 @@ Before opening an issue or pull request, please read our [Code of Conduct](CODE_
   3. Signed vendor `apt` repositories (with pinned key fingerprints)
   4. Digest-verified upstream releases
   5. Reproducible container source builds (memory-capped) as a last resort
-- **Focused app scope**: Unmigrated Omarchy apps marked `dropped` in `packages/` are intentionally excluded so Kaizian stays lean.
+- **Focused app scope**: Unmigrated upstream apps marked `dropped` in `packages/` are intentionally excluded so Kaizian stays lean.
 - **Post-1.0 stability**: Kaizian aims for a pinned, reliable Hyprland/Quickshell baseline on `stable` that receives security patches and critical bugfixes rather than churn for its own sake. New features may still be requested after 1.0, subject to strict scrutiny (see below).
 - **American English** across documentation, UI strings, and commit messages.
 

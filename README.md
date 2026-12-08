@@ -93,7 +93,7 @@ tests/vm-test.sh                                  # install from this checkout t
 tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, offline install test, as a background unit
 tests/check-packages.sh                           # every mapped Debian name exists
 tests/extras-smoke.sh                             # the extras start on a clean Debian 13
-tests/pkg-layer.sh                                # omarchy-pkg-* on apt, mise agents
+tests/pkg-layer.sh                                # package layer on apt, mise agents
 tests/installers-test.sh [group...]               # real default-app installer tests on a throwaway snapshot
 tests/term-art.sh                                 # the terminal logos fit every screen that shows them
 ```
@@ -106,12 +106,12 @@ tests/term-art.sh                                 # the terminal logos fit every
 install.sh          live side, offline: questions, LUKS2 + Btrfs, unpack the system image
 image/build.sh      ISO build time: debootstrap + chroot/image.sh -> out/rootfs.squashfs
 chroot/image.sh     the whole system: apt, kernel, firmware, NVIDIA modules, Plymouth, Limine, desktop, snapper, OS identity
-chroot/desktop.sh   Desktop package assembly and system configuration (packages/omarchy-4.6.map, patches/apply.sh)
+chroot/desktop.sh   Desktop package assembly and system configuration (packages/*.map, patches/apply.sh)
 chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
 chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
 chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, account, greetd, initramfs, boot menu
 apps/               standalone Quickshell apps: Settings (kaizian-settings) and Welcome (kaizian-welcome)
-bin/                Kaizian commands (kaizian-layout, omarchy-default-shell, omarchy-default-files, omarchy-launch-files, omarchy-ai, omarchy-theme-preview, yazi-filemanager1, ...)
+bin/                Kaizian commands (kaizian-layout, default-app/theme/AI wrappers, yazi-filemanager1, ...)
 extras/build.sh     extra tools and desktop apps built in clean Debian 13 containers
 pkg/                Debian package mapping layer (packages/*.map), vendor repos, release installers, agent CLIs
 lib/                prompts, apt, mimeapps, and hardware helpers
@@ -139,4 +139,4 @@ tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=u
 
 ## Credits & Licenses
 
-GPL-3.0 (see [LICENSE](LICENSE)). Kaizian builds on **Debian 13**, **Hyprland**, and **Quickshell**, and began by adapting [Omarchy](https://github.com/omacom/omarchy) 4.6 alongside [debian_gaming](https://github.com/KiziCat/debian_gaming) and upstream plugins and desktop utilities. Full upstream attributions and licenses live in [NOTICE](NOTICE).
+GPL-3.0 (see [LICENSE](LICENSE)). Kaizian builds on **Debian 13**, **Hyprland**, **Quickshell**, and open-source desktop utilities and plugins. Full upstream attributions, credits, and licenses live in [NOTICE](NOTICE).
