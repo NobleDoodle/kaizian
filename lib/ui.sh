@@ -30,7 +30,7 @@ fi
 U_RST="${E}[0m${U_BG}"
 
 # The header: the カ beside KAIZIAN, INSTALLER under it (lib/wordmark.txt, made by
-# branding/kaizian-art ascii installer: the screensaver's letters). 7 rows, padded to one
+# branding/kaizian-art ascii installer: the screensaver's letters). 8 rows, padded to one
 # width; full blocks only, since Debian's console fonts have no half blocks.
 mapfile -t UI_WM < "$(dirname "${BASH_SOURCE[0]}")/wordmark.txt"
 UI_WORD_W=0

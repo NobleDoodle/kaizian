@@ -762,6 +762,7 @@ TERM_MARK = [
 # The same for the installer: the console fonts Debian loads have █ but neither ▀ nor ▄.
 CONSOLE_MARK = [
     "      ██      ",
+    "      ██      ",
     "██████████████",
     "      ██    ██",
     "     ██     ██",
@@ -801,8 +802,9 @@ def term_lockup():
 
 
 def console_lockup():
-    """The installer's header: full blocks, with its name where the katakana goes."""
-    text = term_word() + ["", "I N S T A L L E R"]
+    """The installer's header: full blocks, with its name where the katakana goes. The
+    mark's stem rises a row above the word."""
+    text = [""] + term_word() + ["", "I N S T A L L E R"]
     return [m + "   " + t for m, t in zip(CONSOLE_MARK, text)]
 
 

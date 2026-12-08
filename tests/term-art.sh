@@ -18,7 +18,7 @@ check() {   # check NAME ALLOWED-CHARACTERS MAX-COLUMNS MAX-ROWS
 }
 check mark ' █▀▄' 54 26            # About's logo box
 check lockup ' █▀▄' 81 12
-check installer ' █INSTALER' 80 7  # an 80-column console; ui.sh puts text from row 9 on
+check installer ' █INSTALER' 80 8  # an 80-column console; ui.sh puts text from row 9 on
 "$ART" ascii installer | cmp - lib/wordmark.txt || fail "lib/wordmark.txt: regenerate it"
 diff <("$ART" ascii mark) \
     <(sed -n '/^var ICON = \[/,/^\]/{s/^  "\(.*\)",\{0,1\}$/\1/p}' plugins/org.kaizian.lockscreen/designs/Ttfx.js) ||
