@@ -78,11 +78,11 @@ Item {
     { id: "editor", title: "Editor", command: "omarchy-default-editor",
       lead: "The editor that opens text and config files, and the one git and sudoedit use.",
       options: [
-        { id: "plain", name: "Plain", note: "Omarchy's editor for config files. The default." },
+        { id: "plain", name: "Plain", note: "A simple editor for config files. The default." },
         { id: "nvim", name: "Neovim", note: "Vim, extended. In the terminal." },
         { id: "vim", name: "Vim", note: "In the terminal." },
         { id: "helix", name: "Helix", note: "A modal editor that works out of the box." },
-        { id: "emacs", name: "Emacs", note: "With Omarchy's Emacs setup." },
+        { id: "emacs", name: "Emacs", note: "With Kaizian's Emacs setup." },
         { id: "code", name: "VS Code", note: "Microsoft's editor." },
         { id: "cursor", name: "Cursor", note: "An editor built around AI." },
         { id: "zed", name: "Zed", note: "Fast and collaborative." },

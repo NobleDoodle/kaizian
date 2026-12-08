@@ -61,7 +61,7 @@ Ui.SectionBody {
 
     Ui.ChoiceRow {
       label: "Style"
-      description: "Float off the screen edge like a window, or pin flush to the edge (standard Omarchy)."
+      description: "Float off the screen edge like a window, or pin flush to the edge."
       value: page.app.barState.floating === false ? "pinned" : "floating"
       options: [
         { value: "floating", label: "Floating" },
