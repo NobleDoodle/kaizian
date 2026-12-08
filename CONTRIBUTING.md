@@ -36,7 +36,7 @@ While the `1.0` `stable` baseline stays focused on security patches and critical
    - Use temporary `HOME` and XDG directories (`XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR`) when testing scripts, Theme Sync, or QML views.
    - Run offscreen QML/render checks with `QT_QPA_PLATFORM=offscreen` or headless Wayland (`WLR_BACKENDS=headless WLR_RENDERER=pixman`).
 2. **Always cap container memory**:
-   - Container builds (`extras/build.sh`, `image/build.sh`, `iso/build.sh`) must set `--memory` / `--memory-swap` limits so heavy compiles never exhaust host RAM.
+   - Container builds (`extras/build.sh`, `debs/build.sh`, `image/build.sh`, `iso/build.sh`) must set `--memory` / `--memory-swap` limits so heavy compiles never exhaust host RAM.
 3. **Never write personal names, local LAN IPs, or credentials** into code, comments, tests, or commit messages.
 4. **Preserve existing comments and licensing notices**:
    - Keep `NOTICE` and `LICENSE` accurate whenever adding or adapting upstream code, plugins, or icons.
@@ -59,6 +59,9 @@ tests/check-packages.sh
 
 # Smoke-test built extras headless in a clean Debian 13 container
 tests/extras-smoke.sh
+
+# Build Kaizian's .deb packages, then load the plugin into a nested, headless Hyprland
+debs/build.sh && tests/debs-smoke.sh
 
 # Verify package layer mapping & installers (Podman + Debian 13)
 tests/pkg-layer.sh

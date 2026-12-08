@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/architecture.mk
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=cmake+ninja
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		-DDISTRIBUTOR="Kaizian" \
+		-DNO_PCH=ON \
+		-DINSTALL_QML_PREFIX=lib/$(DEB_HOST_MULTIARCH)/qt6/qml \
+		-DBUILD_TESTING=OFF
+
+# No tests are built, and ctest fails on an empty suite.
+override_dh_auto_test:
+
+override_dh_gencontrol:
+	dh_gencontrol -- \
+		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
+		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)"

@@ -75,3 +75,8 @@ Kaizian includes work from these projects. Their notices must stay with it.
      by extras/build.sh (screenshots and the default editor)
    - Capitaine cursors — https://github.com/keeferrourke/capitaine-cursors (LGPL-3.0),
      rendered from the r4 release by extras/build.sh (Kaizian's cursor)
+
+8. Packaged from upstream by debs/build.sh; each package installs its license:
+   - hyprbars, from hyprland-plugins — https://github.com/hyprwm/hyprland-plugins (BSD-3-Clause)
+   - Quickshell — https://github.com/quickshell-mirror/quickshell (LGPL-3.0), only when the
+     optional kaizian-quickshell package is built

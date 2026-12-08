@@ -1,0 +1,19 @@
+Source: kaizian-archive-keyring
+Section: misc
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-archive-keyring
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: public key of the Kaizian package archive
+ The OpenPGP key apt checks the Kaizian archive with. An apt source uses it by
+ naming /usr/share/keyrings/kaizian-archive-keyring.gpg in Signed-By, so it is
+ trusted for that archive and no other.

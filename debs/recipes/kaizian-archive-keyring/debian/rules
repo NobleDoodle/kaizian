@@ -1,0 +1,8 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+
+override_dh_gencontrol:
+	dh_gencontrol -- \
+		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
+		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)"

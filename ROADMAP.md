@@ -81,8 +81,9 @@ Low-risk cleanups that remove upstream clutter, fix known image-build rough edge
 Stay on Debian `trixie` + `trixie-backports` for Hyprland (`0.55.2`), its ecosystem libraries, Quickshell (`0.3.0`), and system **Qt 6.8.2** so Debian's maintainers carry upstream CVE and security tracking, while packaging only what Debian lacks or ships out-of-ABI (`kaizian-hyprbars`, plus optional on-demand `kaizian-quickshell`). The resulting `.deb` packages use channel-neutral versions in `out/debs/` for immediate local/image testing and zero-rebuild promotion across `dev`, `test`, and `stable` in Phase 3.
 
 ### 1.1 ABI-Locked `kaizian-hyprbars` `.deb` Against `trixie-backports`
-- [ ] Build `kaizian-hyprbars` in a clean Debian 13 container directly against `trixie-backports`'s `hyprland-dev` (`0.55.2+ds-1~bpo13+1`), fixing Debian's ABI-mismatched `hyprland-plugin-hyprbars 0.53.0` package and unblocking Phase 2 Floating Mode dynamic headers:
+- [x] Build `kaizian-hyprbars` in a clean Debian 13 container directly against `trixie-backports`'s `hyprland-dev` (`0.55.2+ds-1~bpo13+1`), fixing Debian's ABI-mismatched `hyprland-plugin-hyprbars 0.53.0` package and unblocking Phase 2 Floating Mode dynamic headers:
   - Pin the matching upstream `hyprwm/hyprland-plugins` commit (`3aa21f2e0ca72412f1b434c3126f8f1fec3c716c` for `0.55.2`), declaring `Depends: hyprland (= <exact-bp-version>), ${hyprland:ABI}` so `apt` prevents partial-upgrade ABI mismatches.
+  - Build on the `trixie-backports` snapshot that Hyprland was itself built on: the live archive's `hyprutils`, `aquamarine`, and `hyprgraphics` headers have since moved on, which Hyprland's ABI hash does not detect.
   - Add an automated backports-bump check/rebuild trigger (`debs/check-hyprland-bp.sh`) that detects when `trixie-backports` advances `hyprland`, rebuilds `kaizian-hyprbars` against the new `hyprland-dev`, verifies ABI hash parity, and queues promotion.
 
 ### 1.2 Optional On-Demand `kaizian-quickshell` `.deb` (System Qt 6.8.2)
@@ -94,7 +95,7 @@ Stay on Debian `trixie` + `trixie-backports` for Hyprland (`0.55.2`), its ecosys
 - [ ] Retire #3, #8, #10 (and migrate `bindings.lua` two-modifier release chords to `hl.on("input.keyboard.key", ...)`) cleanly once `trixie-backports` advances to Hyprland `0.57+` (and retire `IpcRegistry.qml` once `0.3.2+` lands). Keep the verified 18-package Hyprland `0.57.2` + Quickshell `0.3.2` self-hosting plan archived as a deferred escape hatch if `trixie-backports` ever stalls permanently.
 
 ### 1.4 Channel-Neutral Packaging & 1.0 Security-Only Maintenance Policy
-- [ ] Define channel-neutral `.deb` versioning (`<upstream>-1kaizian<rev>~deb13`) and provenance metadata (`XB-Kaizian-*`) for zero-rebuild `dev` &rarr; `test` &rarr; `stable` promotion.
+- [x] Define channel-neutral `.deb` versioning (`<upstream>-1kaizian<rev>~deb13`) and provenance metadata (`XB-Kaizian-*`) for zero-rebuild `dev` &rarr; `test` &rarr; `stable` promotion.
 - [ ] Define the post-1.0 **Baseline Freeze Protocol**:
   - Pin exact upstream tags/commits in `trixie-kaizian-stable` (frozen read-only at 1.0 release) for Kaizian first-party apps, `kaizian-hyprbars`, Ghostty, and packaged extras.
   - Rely on Debian `trixie-security` and `trixie-backports` for base OS, Qt `6.8.2`, Hyprland, and Quickshell CVEs; only CVE/security patches, crash fixes, hardware-enablement backports, and automated `kaizian-hyprbars` rebuilds on `trixie-backports` Hyprland bumps enter `trixie-kaizian-security`.

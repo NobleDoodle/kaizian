@@ -1,0 +1,47 @@
+Source: kaizian-hyprbars
+Section: x11
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ pkgconf,
+ hyprland-dev,
+ libaquamarine-dev,
+ libcairo2-dev,
+ libdrm-dev,
+ libgles-dev,
+ libhyprgraphics-dev,
+ libhyprlang-dev,
+ libhyprutils-dev,
+ libinput-dev,
+ libpango1.0-dev,
+ libpixman-1-dev,
+ libudev-dev,
+ libwayland-dev,
+ libxcb-icccm4-dev,
+ libxkbcommon-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/hyprwm/hyprland-plugins
+
+Package: kaizian-hyprbars
+Architecture: amd64
+Multi-Arch: same
+Depends:
+ hyprland (= ${kaizian:HyprlandVersion}),
+ ${hyprland:ABI},
+ ${shlibs:Depends},
+ ${misc:Depends}
+Provides: hyprland-plugin-hyprbars (= ${binary:Version})
+Conflicts: hyprland-plugin-hyprbars
+Replaces: hyprland-plugin-hyprbars
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+XB-Kaizian-Hyprland-ABI: ${kaizian:HyprlandABI}
+Description: window title bars for Hyprland, matched to Debian's build
+ The hyprbars plugin draws a title bar with configurable buttons on windows.
+ .
+ Hyprland only loads plugins built for its exact version, so this package
+ depends on the one hyprland version in trixie-backports it was built for:
+ apt holds hyprland back until the matching plugin is available.

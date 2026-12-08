@@ -1,0 +1,58 @@
+Source: kaizian-quickshell
+Section: x11
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ ninja-build,
+ pkgconf,
+ qt6-base-dev,
+ qt6-base-private-dev,
+ qt6-declarative-dev,
+ qt6-declarative-private-dev,
+ qt6-shadertools-dev,
+ qt6-svg-dev,
+ qt6-wayland-dev,
+ qt6-wayland-private-dev,
+ libcli11-dev,
+ libcpptrace-dev,
+ libdrm-dev,
+ libegl-dev,
+ libgbm-dev,
+ libgles-dev,
+ libglib2.0-dev,
+ libjemalloc-dev,
+ libpam0g-dev,
+ libpipewire-0.3-dev,
+ libpolkit-agent-1-dev,
+ libpolkit-gobject-1-dev,
+ libspa-0.2-dev,
+ libvulkan-dev,
+ libwayland-dev,
+ libxcb1-dev,
+ spirv-tools,
+ wayland-protocols (>= 1.47)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://quickshell.org/
+
+Package: kaizian-quickshell
+Architecture: amd64
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ hicolor-icon-theme,
+ qt6-svg-plugins,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts
+Provides: quickshell (= ${binary:Version})
+Conflicts: quickshell
+Replaces: quickshell
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: QtQuick desktop shell toolkit, newer than trixie-backports
+ Quickshell builds bars, widgets, lock screens and other desktop components
+ from QML. This build uses Debian 13's own Qt and replaces the quickshell
+ package; it is shipped only while a bug in that one blocks Kaizian.

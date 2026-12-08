@@ -1,0 +1,29 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/architecture.mk
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+PLUGINS := usr/lib/$(DEB_HOST_MULTIARCH)/hyprland/plugins
+HYPR_VER := $(shell dpkg-query -W -f='$${Version}' hyprland-dev)
+
+%:
+	dh $@ --sourcedirectory=hyprbars --buildsystem=cmake
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_INSTALL_LIBDIR=lib/$(DEB_HOST_MULTIARCH)/hyprland/plugins
+
+# CMake names the library libhyprbars.so; hyprpm and the docs call the plugin hyprbars.so.
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/kaizian-hyprbars
+	mv debian/kaizian-hyprbars/$(PLUGINS)/libhyprbars.so debian/kaizian-hyprbars/$(PLUGINS)/hyprbars.so
+
+# Loaded by path, never linked against: no shlibs file.
+override_dh_makeshlibs:
+
+override_dh_gencontrol:
+	. /usr/lib/$(DEB_HOST_MULTIARCH)/hyprland/debian-abi-helper && \
+	dh_gencontrol -- \
+		"-Vkaizian:HyprlandVersion=$(HYPR_VER)" \
+		"-Vhyprland:ABI=$${HYPRLAND_ABI}" \
+		"-Vkaizian:HyprlandABI=$(KAIZIAN_ABI_HASH)" \
+		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
+		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)"

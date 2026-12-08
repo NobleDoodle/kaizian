@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# Builds Kaizian's .deb packages, each in a fresh, memory-capped Debian 13 container with
+# trixie-backports. Pins are in debs/versions.env, packaging in debs/recipes/<name>/debian.
+#
+#   debs/build.sh [hyprbars] [keyring] [quickshell]     (podman + sudo)
+#       default: hyprbars, and keyring once its public key is in the recipe.
+#       quickshell is built only when named.
+#
+# Output in out/debs/ (KAIZIAN_DEBS_OUT changes it):
+#   *.deb        channel-neutral packages
+#   SHA256SUMS   their checksums; promotion must keep them
+#   ABI.env      what they were built against, and the package=version list promote.sh reads
+#
+# Environment:
+#   KAIZIAN_VERSIONS     another versions.env (debs/check-hyprland-bp.sh uses it)
+#   KAIZIAN_GIT_COMMIT, KAIZIAN_GIT_BRANCH   for a tree synced without .git
+#   KAIZIAN_TEST_KEY=1   keyring with a throwaway key, into out/debs-testkey/; never promotable
+set -Eeuo pipefail
+die() { echo "build.sh: $*" >&2; exit 1; }
+
+# ---- inside the container ----------------------------------------------------------------
+
+HYPR_LIBS=(aquamarine hyprutils hyprgraphics hyprcursor hyprlang)
+
+apt_setup() {   # apt_setup <snapshot timestamp, or empty for the live archive>
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends ca-certificates >/dev/null
+    if [[ -n $1 ]]; then
+        # Still checked against Debian's archive key; only the expiry date is ignored.
+        echo "deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/$1/ trixie-backports main"
+    else
+        echo "deb http://deb.debian.org/debian trixie-backports main"
+    fi > /etc/apt/sources.list.d/backports.list
+    apt-get -o Acquire::Retries=3 update -qq
+    apt-get install -y -qq --no-install-recommends build-essential debhelper git >/dev/null
+}
+
+fetch() {   # fetch <repo> <commit>: into /build/src
+    git init -q /build/src
+    git -C /build/src fetch -q --depth 1 "$1" "$2"
+    git -C /build/src checkout -q FETCH_HEAD
+    [[ $(git -C /build/src rev-parse HEAD) == "$2" ]] || die "source is not the pinned $2"
+    SOURCE_DATE_EPOCH=$(git -C /build/src show -s --format=%ct HEAD); export SOURCE_DATE_EPOCH
+}
+
+package() {   # package <source name> <version> <changelog line>: builds /build/src
+    cd /build/src
+    printf '%s (%s) trixie; urgency=medium\n\n  * %s\n\n -- %s  %s\n' "$1" "$2" "$3" \
+        "Kaizian Maintainers <maintainers@kaizian.invalid>" "$(date -u -R -d "@$SOURCE_DATE_EPOCH")" > debian/changelog
+    apt-get -o Acquire::Retries=3 build-dep -y -qq --no-install-recommends -t trixie-backports ./ >/dev/null
+    [[ $1 != kaizian-hyprbars ]] || check_headers
+    DEB_BUILD_OPTIONS="noautodbgsym parallel=$JOBS" dpkg-buildpackage -b -us -uc
+    cd /build
+}
+
+# The libraries' headers must be the minor versions Hyprland was built with, and the hash a
+# plugin will report must be the one the packaged Hyprland answers with.
+check_headers() {
+    local inc=/usr/include/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/hyprland/src/version.h
+    local helper=/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/hyprland/debian-abi-helper
+    local lib want have client server HYPRLAND_ABI
+    macro() { sed -n "s/^#define $1 *\"\(.*\)\"$/\1/p" "$inc"; }
+    have=$(dpkg-query -W -f='${Version}' hyprland-dev)
+    [[ $have == "$HYPRLAND_BP_VERSION" ]] || die "hyprland-dev is $have, versions.env pins $HYPRLAND_BP_VERSION"
+    [[ $(macro GIT_COMMIT_HASH) == "$HYPRLAND_COMMIT" ]] || die "hyprland-dev was built from $(macro GIT_COMMIT_HASH)"
+    for lib in "${HYPR_LIBS[@]}"; do
+        want=$(macro "${lib^^}_VERSION"); have=$(pkg-config --modversion "$lib")
+        [[ -n $want && ${want%.*} == "${have%.*}" ]] ||
+            die "$lib headers are $have but Hyprland was built with $want (HYPRLAND_BP_SNAPSHOT)"
+        echo "headers: $lib $have (Hyprland: $want)"
+    done
+    v() { local x; x=$(macro "$1"); echo "${x%.*}"; }
+    client=$(macro GIT_COMMIT_HASH)_aq_$(v AQUAMARINE_VERSION)_hu_$(v HYPRUTILS_VERSION)_hg_$(v HYPRGRAPHICS_VERSION)_hc_$(v HYPRCURSOR_VERSION)_hlg_$(v HYPRLANG_VERSION)
+    server=$(sed -n 's/.*__hyprland_api_get_hash() ~> "\(.*\)"$/\1/p' "$helper")
+    # shellcheck disable=SC1090
+    . "$helper"
+    [[ $client == "$server" ]] || die "ABI hash mismatch: headers $client, Hyprland $server"
+    [[ hyprland-abi-$(printf %s "$client" | sha1sum | cut -c1-7) == "$HYPRLAND_ABI" ]] || die "$HYPRLAND_ABI is not the hash of $client"
+    export KAIZIAN_ABI_HASH=$client
+    echo "abi: $client ($HYPRLAND_ABI)"
+}
+
+check_hyprbars() {   # check_hyprbars <deb>
+    local x=/build/x so dep lib abi
+    dpkg-deb -x "$1" "$x"
+    so=$x/usr/lib/x86_64-linux-gnu/hyprland/plugins/hyprbars.so
+    [[ -f $so && $(stat -c %a "$so") == 644 ]] || die "hyprbars.so is missing or not 0644"
+    needed() { objdump -p "$1" | awk '$1 == "NEEDED" {print $2}'; }
+    # Objects pass between the two: both must use the same build of these C++ libraries.
+    while read -r lib; do
+        needed /usr/bin/Hyprland | grep -qxF "$lib" || die "hyprbars.so links $lib, which Hyprland does not"
+    done < <(needed "$so" | grep -E '^lib(hypr|aquamarine)')
+    dep=$(dpkg-deb -f "$1" Depends)
+    abi=$(. /usr/lib/x86_64-linux-gnu/hyprland/debian-abi-helper; echo "$HYPRLAND_ABI")
+    [[ ", $dep," == *", hyprland (= $HYPRLAND_BP_VERSION),"* ]] || die "Depends lacks the exact hyprland version: $dep"
+    [[ ", $dep," == *", $abi,"* ]] || die "Depends lacks $abi: $dep"
+    echo "depends: $dep"
+}
+
+inside() {
+    local name=$1 ver deb pkg f
+    mkdir -p /build
+    case $name in
+    hyprbars)
+        pkg=kaizian-hyprbars
+        ver=$HYPRBARS_UPSTREAM+git$HYPRBARS_DATE.${HYPRBARS_COMMIT:0:7}-1kaizian$HYPRBARS_REV~deb13
+        apt_setup "$HYPRLAND_BP_SNAPSHOT"
+        fetch "$HYPRBARS_REPO" "$HYPRBARS_COMMIT"
+        cp -r /debs/recipes/hyprbars/debian /build/src/
+        package $pkg "$ver" "Built for hyprland $HYPRLAND_BP_VERSION."
+        ;;
+    quickshell)
+        pkg=kaizian-quickshell
+        ver=$QUICKSHELL_UPSTREAM+git$QUICKSHELL_DATE.${QUICKSHELL_COMMIT:0:7}-1kaizian$QUICKSHELL_REV~deb13
+        apt_setup ""
+        fetch "$QUICKSHELL_REPO" "$QUICKSHELL_COMMIT"
+        cp -r /debs/recipes/quickshell/debian /build/src/
+        package $pkg "$ver" "On-demand build on Debian 13's own Qt."
+        ;;
+    keyring)
+        pkg=kaizian-archive-keyring
+        ver=$KEYRING_UPSTREAM-1kaizian$KEYRING_REV~deb13
+        apt_setup ""
+        apt-get install -y -qq --no-install-recommends gpg gpg-agent >/dev/null
+        cp -r /debs/recipes/kaizian-archive-keyring /build/src
+        export GNUPGHOME=/build/gnupg; mkdir -m 0700 $GNUPGHOME
+        f=/build/src/kaizian-archive-keyring.asc
+        if [[ -n ${KAIZIAN_TEST_KEY:-} ]]; then
+            gpg --batch --quiet --passphrase '' --quick-gen-key "Kaizian TEST key, do not trust" ed25519 sign 1d
+            gpg --batch --armor --export > $f
+            KAIZIAN_KEY_FPR=$(gpg --batch --with-colons --list-keys | awk -F: '$1 == "fpr" {print $10; exit}')
+        fi
+        ! grep -q "PRIVATE KEY" $f || die "the keyring file holds a private key"
+        [[ -n $KAIZIAN_KEY_FPR ]] || die "KAIZIAN_KEY_FPR is empty in versions.env"
+        [[ $(gpg --batch --with-colons --show-keys $f | awk -F: '$1 == "pub" {p = 1} $1 == "fpr" && p {print $10; p = 0}' | sort) == \
+           $(tr ' ' '\n' <<<"$KAIZIAN_KEY_FPR" | sort) ]] || die "the keyring does not hold exactly KAIZIAN_KEY_FPR"
+        gpg --batch --dearmor < $f > /build/src/kaizian-archive-keyring.gpg
+        SOURCE_DATE_EPOCH=$(date -u -d "${KEYRING_UPSTREAM/./-}-01" +%s); export SOURCE_DATE_EPOCH
+        package $pkg "$ver" "Kaizian archive public key."
+        ;;
+    esac
+    deb=$(echo /build/${pkg}_*.deb)
+    [[ $(dpkg-deb -f "$deb" Version) == "$ver" ]] || die "unexpected version in $deb"
+    [[ $(dpkg-deb -f "$deb" Kaizian-Git-Commit) == "$KAIZIAN_GIT_COMMIT" ]] || die "provenance fields are missing from $deb"
+    [[ $name != hyprbars ]] || check_hyprbars "$deb"
+    rm -f /out/${pkg}_*.deb
+    cp "$deb" /out/
+    manifest
+    chown "$OWNER" /out /out/*
+}
+
+# ABI.env and SHA256SUMS always describe the .debs that are there, whatever was built when.
+manifest() {
+    local d p list=""
+    cd /out
+    sha256sum -- *.deb > SHA256SUMS
+    for d in *.deb; do list+="${list:+ }$(dpkg-deb -f "$d" Package)=$(dpkg-deb -f "$d" Version)"; done
+    {
+        echo "# Written by debs/build.sh."
+        echo "PACKAGES=\"$list\""
+        for d in kaizian-hyprbars_*.deb; do
+            [[ -f $d ]] || continue
+            p=$(dpkg-deb -f "$d" Depends)
+            echo "HYPRLAND_BP_VERSION=$(sed -n 's/.*\bhyprland (= \([^)]*\)).*/\1/p' <<<"$p")"
+            echo "HYPRLAND_ABI=$(grep -o 'hyprland-abi-[0-9a-f]*' <<<"$p")"
+            echo "HYPRLAND_ABI_HASH=$(dpkg-deb -f "$d" Kaizian-Hyprland-ABI)"
+        done
+    } > ABI.env
+}
+
+if [[ ${1:-} == --inside ]]; then
+    set -a; . /versions.env; set +a
+    inside "$2"
+    exit
+fi
+
+# ---- on the host -------------------------------------------------------------------------
+
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+VERSIONS=$(realpath "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}")
+# shellcheck source=versions.env
+. "$VERSIONS"
+OUT=${KAIZIAN_DEBS_OUT:-$REPO/out/debs}
+KEY=$REPO/debs/recipes/kaizian-archive-keyring/kaizian-archive-keyring.asc
+
+want=("$@")
+if ((${#want[@]} == 0)); then
+    want=(hyprbars)
+    if [[ -f $KEY ]]; then want+=(keyring); else echo "== keyring skipped: no archive key yet (see ${KEY%/*}/README.md)"; fi
+fi
+for name in "${want[@]}"; do
+    case $name in
+        hyprbars|quickshell) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone" ;;
+        keyring) [[ -f $KEY || -n ${KAIZIAN_TEST_KEY:-} ]] || die "no archive key: see ${KEY%/*}/README.md (KAIZIAN_TEST_KEY=1 tests the packaging)" ;;
+        *) die "unknown package $name (hyprbars, keyring, quickshell)" ;;
+    esac
+done
+[[ -z ${KAIZIAN_TEST_KEY:-} ]] || OUT=$REPO/out/debs-testkey
+
+if [[ -z ${KAIZIAN_GIT_COMMIT:-} ]]; then
+    KAIZIAN_GIT_COMMIT=$(git -C "$REPO" rev-parse HEAD 2>/dev/null) || die "no git here: set KAIZIAN_GIT_COMMIT and KAIZIAN_GIT_BRANCH"
+    KAIZIAN_GIT_BRANCH=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
+    [[ -z $(git -C "$REPO" status --porcelain -- debs) ]] || KAIZIAN_GIT_COMMIT+=-dirty     # promote.sh refuses these
+fi
+[[ $KAIZIAN_GIT_COMMIT =~ ^[0-9a-f]{40}(-dirty)?$ && -n ${KAIZIAN_GIT_BRANCH:-} ]] || die "KAIZIAN_GIT_COMMIT must be a full commit, with KAIZIAN_GIT_BRANCH"
+
+mkdir -p "$OUT"
+for name in "${want[@]}"; do
+    mem=4g; jobs=3
+    [[ $name != quickshell ]] || { mem=8g; jobs=4; }
+    echo "== $name"
+    # Host networking: Kaizian's firewall denies routed traffic, so a bridged container has none.
+    sudo podman run --rm --network host --memory=$mem --memory-swap=$mem \
+        -v "$REPO/debs":/debs:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
+        -e JOBS=$jobs -e OWNER="$(id -u):$(id -g)" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
+        -e KAIZIAN_GIT_COMMIT="$KAIZIAN_GIT_COMMIT" -e KAIZIAN_GIT_BRANCH="$KAIZIAN_GIT_BRANCH" \
+        "$DEBIAN_IMAGE" bash /debs/build.sh --inside "$name"
+done
+echo "== $OUT"
+cat "$OUT/SHA256SUMS" "$OUT/ABI.env"
