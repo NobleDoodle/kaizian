@@ -48,9 +48,9 @@ local palette, shell = read_colors("colors.toml", nil), read_colors("shell.toml"
 local text = "rgb(" .. (shell.text or palette.foreground or "d9cee8") .. ")"
 
 -- The floating bar is filled like an inactive window (floatOpacity in the bar's Bar.qml): the
--- same here, with blur behind it. The blur is needed for another reason too. With window blur on,
--- the plugin loses the background of a rounded bar unless it blurs it, and it blurs only what is
--- not fully opaque. The floor is the one windows have on floating workspaces (workspace-modes.lua).
+-- same here, with blur behind it. The floor is the one windows have on floating workspaces
+-- (workspace-modes.lua). Never fully opaque: the plugin blurs only what is not, and without that
+-- kaizian-hyprbars before 1kaizian3 can lose a rounded bar's background.
 local floor = hl.get_config("decoration.blur.enabled") and 0.9 or 0.94
 local opacity = (tonumber(hl.get_config("decoration.inactive_opacity")) or 1) * 0.96
 opacity = math.max(floor, math.min(opacity, 0.99))

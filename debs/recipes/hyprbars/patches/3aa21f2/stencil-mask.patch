@@ -1,0 +1,17 @@
+Description: draw the bar's background when windows are rounded and blurred
+Origin: backport, upstream commit 2e03a09a92ba8b0adcd2840a69d84ffc2174b886
+---
+diff --git i/hyprbars/barDeco.cpp w/hyprbars/barDeco.cpp
+index 257c4c9..9650110 100644
+--- i/hyprbars/barDeco.cpp
++++ w/hyprbars/barDeco.cpp
+@@ -502,6 +502,9 @@ void CHyprBar::renderPass(PHLMONITOR pMonitor, const float& a) {
+         if (windowBox.w < 1 || windowBox.h < 1)
+             return;
+ 
++        // the stencil write mask may have been left at 0 by an earlier pass (e.g. blur),
++        // which would make both the clear and the window cutout below silently do nothing
++        glStencilMask(0xFF);
+         glClearStencil(0);
+         glClear(GL_STENCIL_BUFFER_BIT);
+ 

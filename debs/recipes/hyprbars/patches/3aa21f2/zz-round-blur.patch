@@ -1,0 +1,68 @@
+Description: keep the blur behind a rounded bar inside the bar
+ Hyprland fills the whole rectangle with the blurred background and turns the
+ stencil test off while it makes it, so the corners outside the rounding and the
+ strip under the window were drawn over.
+ Upstream still draws it this way in December 2026: port this to a newer pin.
+Origin: Kaizian
+---
+diff --git i/hyprbars/barDeco.cpp w/hyprbars/barDeco.cpp
+index 9650110..23e3ab6 100644
+--- i/hyprbars/barDeco.cpp
++++ w/hyprbars/barDeco.cpp
+@@ -491,6 +491,16 @@ void CHyprBar::renderPass(PHLMONITOR pMonitor, const float& a) {
+     if (titleBarBox.w < 1 || titleBarBox.h < 1)
+         return;
+ 
++    // Blurring turns the stencil test off, and a blurred rect is not rounded: blur first, and
++    // draw the result below, inside the stencil.
++    SP<Render::ITexture> blurredBG;
++    CRegion              blurDamage{g_pHyprRenderer->m_renderData.damage};
++    if (SHOULDBLUR && ROUNDING) {
++        blurDamage.intersect(titleBarBox);
++        if (!blurDamage.empty())
++            blurredBG = g_pHyprRenderer->blurMainFramebuffer(a, &blurDamage);
++    }
++
+     g_pHyprOpenGL->scissor(titleBarBox);
+ 
+     if (ROUNDING) {
+@@ -516,14 +526,36 @@ void CHyprBar::renderPass(PHLMONITOR pMonitor, const float& a) {
+         glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+ 
+         windowBox.translate(WORKSPACEOFFSET).scale(pMonitor->m_scale).round();
++
++        if (blurredBG) {
++            // 1 inside the rounded bar, then 0 again where the window is
++            g_pHyprOpenGL->renderRect(titleBarBox, CHyprColor(0, 0, 0, 0), {.round = scaledRounding, .roundingPower = m_pWindow->roundingPower()});
++            glStencilFunc(GL_ALWAYS, 0, -1);
++        }
++
+         g_pHyprOpenGL->renderRect(windowBox, CHyprColor(0, 0, 0, 0), {.round = scaledRounding, .roundingPower = m_pWindow->roundingPower()});
+         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+ 
+-        glStencilFunc(GL_NOTEQUAL, 1, -1);
+-        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
++        if (blurredBG) {
++            glStencilFunc(GL_EQUAL, 1, -1);
++            glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
++        } else {
++            glStencilFunc(GL_NOTEQUAL, 1, -1);
++            glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
++        }
+     }
+ 
+-    if (SHOULDBLUR)
++    if (blurredBG) {
++        const CBox MONITORBOX = {0, 0, pMonitor->m_transformedSize.x, pMonitor->m_transformedSize.y};
++        g_pHyprRenderer->pushMonitorTransformEnabled(true);
++        const auto SAVEDRENDERMODIF               = g_pHyprRenderer->m_renderData.renderModif;
++        g_pHyprRenderer->m_renderData.renderModif = {};
++        g_pHyprOpenGL->renderTexture(blurredBG, MONITORBOX, {.damage = &blurDamage, .a = a, .allowCustomUV = false, .allowDim = false});
++        g_pHyprRenderer->popMonitorTransformEnabled();
++        g_pHyprRenderer->m_renderData.renderModif = SAVEDRENDERMODIF;
++
++        g_pHyprOpenGL->renderRect(titleBarBox, color, {.round = scaledRounding, .roundingPower = m_pWindow->roundingPower()});
++    } else if (SHOULDBLUR && !ROUNDING)
+         g_pHyprOpenGL->renderRect(titleBarBox, color, {.round = scaledRounding, .roundingPower = m_pWindow->roundingPower(), .blur = true, .blurA = a});
+     else
+         g_pHyprOpenGL->renderRect(titleBarBox, color, {.round = scaledRounding, .roundingPower = m_pWindow->roundingPower()});
