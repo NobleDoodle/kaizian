@@ -424,6 +424,7 @@ PanelWindow {
               width: window.iconSize
               height: window.iconSize
               source: window.service ? window.service.iconSourceFor(slot.modelData.icon) : ""
+              onStatusChanged: if (status === Image.Error && window.service) window.service.iconFailed(source)
               sourceSize.width: Math.round(width * Screen.devicePixelRatio)
               sourceSize.height: Math.round(height * Screen.devicePixelRatio)
               fillMode: Image.PreserveAspectFit

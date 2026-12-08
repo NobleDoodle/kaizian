@@ -331,6 +331,41 @@ Item {
     iconScan.running = true
   }
 
+  // Theme Sync puts its app icons in a new folder for each theme and deletes the last
+  // one, some seconds after the shell has heard of the theme: the paths the shell and the
+  // dock hold are then gone, and every icon drawn from then on (another layout) is blank.
+  // So look again when that icon theme is rewritten, or when an icon fails to load.
+  property var failedIcons: ({})
+
+  function iconFailed(source) {
+    // Once for each file: an icon that is simply broken must not keep the scan going.
+    var file = String(source || "").split("?")[0]
+    if (!file || root.failedIcons[file]) return
+    root.failedIcons[file] = true
+    iconsMovedTimer.restart()
+  }
+
+  Timer {
+    id: iconsMovedTimer
+    interval: 300
+    onTriggered: {
+      if (root.appLibrary && typeof root.appLibrary.refreshIcons === "function")
+        root.appLibrary.refreshIcons()
+      root.refreshIconIndex()
+    }
+  }
+
+  FileView {
+    path: root.homeDir + "/.icons/Kaizian-Icons/index.theme"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: {
+      reload()
+      root.failedIcons = ({})
+      iconsMovedTimer.restart()
+    }
+  }
+
   Component.onCompleted: {
     root.refreshIconIndex()
     root.refreshFloatGeometry()

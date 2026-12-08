@@ -74,6 +74,7 @@ BarWidget {
             width: root.iconSize
             height: root.iconSize
             source: root.dockService ? root.dockService.iconSourceFor(btn.modelData.icon) : ""
+            onStatusChanged: if (status === Image.Error && root.dockService) root.dockService.iconFailed(source)
             sourceSize.width: Math.round(width * Screen.devicePixelRatio)
             sourceSize.height: Math.round(height * Screen.devicePixelRatio)
             fillMode: Image.PreserveAspectFit
