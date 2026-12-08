@@ -354,6 +354,7 @@ def normalized_layout(raw):
             "visibility": vis if vis in ("always", "intellihide", "autohide") else "intellihide",
             "iconSize": icon_size,
             "showLauncher": dock.get("showLauncher", True) is not False,
+            "onFloating": dock.get("onFloating") is True,
             "pinned": normalized_pinned(dock.get("pinned")),
         },
         "taskbar": {
@@ -415,6 +416,9 @@ def cmd_state():
             "id": str(bar.get("id", "io.github.nobledoodle.buoybar")),
             "position": str(bar.get("position", "top")),
             "compact": bar.get("compact") is True,
+            "taskbar": any(isinstance(w, dict) and w.get("id") == "org.kaizian.dock"
+                           for sec in (bar.get("layout") if isinstance(bar.get("layout"), dict) else {}).values()
+                           if isinstance(sec, list) for w in sec),
             "floating": bar.get("floating", True) is not False,
             "iconSize": str(bar.get("iconSize", "compact")).strip().lower() if str(bar.get("iconSize", "compact")).strip().lower() in ("compact", "medium", "large") else "compact",
         },
@@ -433,7 +437,7 @@ def cmd_apply(preset_id):
     pinned = cur["dock"]["pinned"]
     nxt = {
         "preset": pid,
-        "dock": dict(spec["dock"], pinned=pinned),
+        "dock": dict(spec["dock"], pinned=pinned, onFloating=cur["dock"]["onFloating"]),
         "taskbar": dict(spec["taskbar"]),
     }
     atomic_write_json(layout_path, nxt)
@@ -448,6 +452,10 @@ def cmd_dock(field, value):
         if val not in ("true", "false"):
             sys.exit(2)
         d["enabled"] = (val == "true")
+    elif field == "on-floating":
+        if val not in ("true", "false"):
+            sys.exit(2)
+        d["onFloating"] = (val == "true")
     elif field == "position":
         if val not in ("bottom", "left", "right", "top"):
             sys.exit(2)

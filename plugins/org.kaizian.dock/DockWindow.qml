@@ -237,7 +237,7 @@ PanelWindow {
 
   exclusionMode: visibilityMode === "always" ? ExclusionMode.Normal : ExclusionMode.Ignore
   exclusiveZone: visibilityMode === "always" ? barThickness : 0
-  visible: true
+  visible: !!service && service.dockShownOn(workspaceId)
   color: "transparent"
   surfaceFormat.opaque: false
   WlrLayershell.namespace: "kaizian-dock"

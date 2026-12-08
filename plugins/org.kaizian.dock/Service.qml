@@ -38,6 +38,17 @@ Item {
   readonly property var dockConfig: layoutConfig.dock
   readonly property var taskbarConfig: layoutConfig.taskbar
   readonly property bool dockEnabled: dockConfig.enabled === true
+  readonly property bool taskbarInBar: shellBarHasTaskbar
+  property bool shellBarHasTaskbar: false
+  property var workspaceModes: ({})
+  readonly property int minimizedCount: {
+    var n = 0
+    for (var i = 0; i < toplevelSnapshots.length; i++) if (toplevelSnapshots[i].minimized) n++
+    return n
+  }
+  // Some workspace may show the dock: which ones is each DockWindow's question.
+  readonly property bool dockNeeded: DockModel.dockShown(dockConfig, taskbarInBar, true, minimizedCount)
+  readonly property bool minimizeSupported: DockModel.minimizeSupported(dockConfig, taskbarInBar)
   readonly property string dockPosition: dockConfig.position
   readonly property string dockMode: dockConfig.mode
   readonly property string dockVisibility: dockConfig.visibility
@@ -45,6 +56,52 @@ Item {
   readonly property bool showLauncher: dockConfig.showLauncher
   readonly property bool taskbarShowLabels: taskbarConfig.showLabels === true
   readonly property int taskbarIconSize: taskbarConfig.iconSize
+
+  function dockShownOn(workspaceId) {
+    return DockModel.dockShown(dockConfig, taskbarInBar,
+      DockModel.workspaceFloats(workspaceModes, workspaceId), minimizedCount)
+  }
+
+  // The title bars have a minimize button only where this is true, and find out as
+  // Hyprland's config loads. A layout is two files, so wait for both to be written.
+  property var titleBarsKnow: undefined
+  readonly property bool layoutKnown: layoutLoaded && shellBarFloatingLoaded
+  onLayoutKnownChanged: titleBarsTimer.restart()
+  onMinimizeSupportedChanged: titleBarsTimer.restart()
+  Timer {
+    id: titleBarsTimer
+    interval: 400
+    onTriggered: {
+      if (!root.layoutKnown || root.titleBarsKnow === root.minimizeSupported) return
+      var first = root.titleBarsKnow === undefined
+      root.titleBarsKnow = root.minimizeSupported
+      if (!first) Quickshell.execDetached(["hyprctl", "reload"])
+    }
+  }
+
+  // A workspace's mode changes without any Hyprland event, so its files are watched.
+  readonly property string workspaceModesDir: xdgStateHome + "/omarchy/workspace-layouts"
+  Process {
+    id: modesScan
+    running: true
+    command: ["sh", "-c", "mkdir -p \"$1\" && grep -Hos -e 'mode = \"[a-z]*\"' -e 'default = \"[a-z]*\"' \"$1\"/*.lua; true", "_", root.workspaceModesDir]
+    property bool again: false
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.workspaceModes = DockModel.parseWorkspaceModes(text)
+    }
+    onExited: if (again) { again = false; running = true } else if (!modesWatch.running) modesWatch.running = true
+  }
+  Process {
+    id: modesWatch
+    command: ["inotifywait", "-mq", "-e", "close_write,moved_to,delete", root.workspaceModesDir]
+    stdout: SplitParser { onRead: function(_line) { modesTimer.restart() } }
+  }
+  Timer {
+    id: modesTimer
+    interval: 60
+    onTriggered: if (modesScan.running) modesScan.again = true; else modesScan.running = true
+  }
 
   function applyRawLayout(raw) {
     var parsed = {}
@@ -112,7 +169,8 @@ Item {
         address: String(tl.address || ipc.address || ""),
         appId: String(wl.appId || ""),
         title: String(wl.title || ""),
-        workspaceId: ws ? ws.id : -1
+        workspaceId: ws ? ws.id : -1,
+        minimized: !!ws && String(ws.name || "") === "special:minimized"
       })
     }
     return out
@@ -133,6 +191,15 @@ Item {
   function focusAddress(address) {
     var addr = normalizeAddr(address)
     if (!addr) return
+    // A minimized window goes back to its workspace first: focused where it is, it would
+    // only open the hidden workspace over this one.
+    for (var i = 0; i < root.toplevelSnapshots.length; i++) {
+      var win = root.toplevelSnapshots[i]
+      if (win.minimized && normalizeAddr(win.address).toLowerCase() === addr.toLowerCase()) {
+        Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-window", "restore", addr.toLowerCase()])
+        return
+      }
+    }
     Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + addr + "\" })")
     Hyprland.dispatch("hl.dsp.window.alter_zorder({ mode = \"top\", window = \"address:" + addr + "\" })")
   }
@@ -262,6 +329,7 @@ Item {
     try {
       var parsed = JSON.parse(String(raw || "{}"))
       root.shellBarFloating = !(parsed && parsed.bar && parsed.bar.floating === false)
+      root.shellBarHasTaskbar = DockModel.barHasTaskbar(parsed ? parsed.bar : null)
       root.shellBarFloatingLoaded = true
     } catch (_e) {
     }
@@ -445,7 +513,7 @@ Item {
   }
 
   Variants {
-    model: root.dockEnabled ? Quickshell.screens : []
+    model: root.dockNeeded ? Quickshell.screens : []
 
     DockWindow {
       required property var modelData
@@ -467,6 +535,10 @@ Item {
       return JSON.stringify({
         preset: root.preset,
         dockEnabled: root.dockEnabled,
+        taskbarInBar: root.taskbarInBar,
+        minimizeSupported: root.minimizeSupported,
+        minimized: root.minimizedCount,
+        shown: Hyprland.focusedWorkspace ? root.dockNeeded && root.dockShownOn(Hyprland.focusedWorkspace.id) : false,
         position: root.dockPosition,
         mode: root.dockMode,
         visibility: root.dockVisibility,

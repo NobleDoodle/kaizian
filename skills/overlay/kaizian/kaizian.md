@@ -110,7 +110,7 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 | AI switch | `kaizian ai off` takes AI off the desktop (Agents widget, shortcuts, launchers, Install > AI); `kaizian ai on` brings it back; `kaizian ai use <agent>` picks the agent. Also in Welcome and Settings > Default Apps. If `kaizian ai` says off, don't turn it on unasked | `~/.local/state/omarchy/toggles/ai-off` |
 | Shells | `kaizian default shell fish\|zsh\|bash`: fish is the default; fish and zsh get Omarchy's environment, prompt, tools and aliases | `/usr/share/kaizian/shell/kaizian.{fish,zsh}`, `~/.config/fish/conf.d/kaizian.fish`, `~/.zshrc` |
 | Look | Kaizian's gaps, borders, corners, cursor (Capitaine, 36 px: `XCURSOR_THEME`/`XCURSOR_SIZE`) and the Settings window rule. Other defaults: Noto Mono as the monospace font (`kaizian font set` changes it), display scale 1 where none was chosen (patched into `default/hypr/monitors.lua`) | `~/.config/hypr/kaizian-look.lua` |
-| Title bars | Theme-colored bars with close and maximize on floating windows, from the `kaizian-hyprbars` package (nothing happens without it). Settings > Windows > Title bars: floating, always or never; height; button side | `~/.config/hypr/kaizian-titlebars.lua` |
+| Title bars | Theme-colored bars with close, maximize and (in layouts with a dock or taskbar) minimize on floating windows, from the `kaizian-hyprbars` package (nothing happens without it). Settings > Windows > Title bars: floating, always or never; height; button side | `~/.config/hypr/kaizian-titlebars.lua` |
 | Themes | kaizian (default), joyful, verdant, scotch, plus Omarchy's | `kaizian theme list` |
 
 ## Boot and system

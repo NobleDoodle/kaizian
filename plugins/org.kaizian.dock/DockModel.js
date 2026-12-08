@@ -60,6 +60,7 @@ function normalizeLayout(raw) {
       visibility: VALID_VISIBILITIES.indexOf(visibility) >= 0 ? visibility : "intellihide",
       iconSize: clampInt(dock.iconSize, 28, 64, 44),
       showLauncher: dock.showLauncher !== false,
+      onFloating: dock.onFloating === true,
       pinned: normalizePinnedList(dock.pinned)
     },
     taskbar: {
@@ -67,6 +68,48 @@ function normalizeLayout(raw) {
       iconSize: clampInt(taskbar.iconSize, 16, 32, 22)
     }
   }
+}
+
+// Whether the bar holds the taskbar widget (shell.json's "bar").
+function barHasTaskbar(bar) {
+  var layout = bar && typeof bar === "object" && bar.layout && typeof bar.layout === "object" ? bar.layout : {}
+  for (var section in layout) {
+    var list = layout[section]
+    if (!Array.isArray(list)) continue
+    for (var i = 0; i < list.length; i++)
+      if (list[i] && list[i].id === "org.kaizian.dock") return true
+  }
+  return false
+}
+
+// Somewhere to bring a minimized window back from. kaizian-window can-minimize is the same rule.
+function minimizeSupported(dock, hasTaskbar) {
+  return dock.enabled === true || dock.onFloating === true || hasTaskbar === true
+}
+
+// Workspace modes from grep's "path/<id|default>.lua:mode = "floating"" lines, the files
+// omarchy-hyprland-workspace-layout-toggle and -default write.
+function parseWorkspaceModes(text) {
+  var modes = {}
+  var lines = String(text || "").split("\n")
+  for (var i = 0; i < lines.length; i++) {
+    var m = lines[i].match(/([0-9]+|default)\.lua:(?:mode|default) = "([a-z]+)"$/)
+    if (m) modes[m[1]] = m[2]
+  }
+  return modes
+}
+
+function workspaceFloats(modes, id) {
+  return (modes[String(id)] || modes["default"] || "") === "floating"
+}
+
+// Whether the dock shows on a workspace: always when it is on. In a layout with neither dock nor
+// taskbar, on floating workspaces if asked for, and while anything is minimized, so that a
+// minimized window can always be brought back.
+function dockShown(dock, hasTaskbar, floats, minimizedCount) {
+  if (dock.enabled === true) return true
+  if (hasTaskbar) return false
+  return (dock.onFloating === true && floats) || minimizedCount > 0
 }
 
 // Resolves a Hyprland appId / class against desktop entries. Entries should be

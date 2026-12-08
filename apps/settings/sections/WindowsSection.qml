@@ -105,7 +105,7 @@ Ui.SectionBody {
     Ui.ChoiceRow {
       label: "Show title bars"
       description: page.titleBars
-        ? "A bar with the window's name, to drag it by, and close and maximize buttons."
+        ? "A bar with the window's name, to drag it by, with close and maximize buttons, and minimize where the layout has a dock or taskbar."
         : "Install the kaizian-hyprbars package to use title bars."
       enabled: page.titleBars
       value: String(page.app.hyprValue("title-bars", "floating"))
@@ -133,7 +133,7 @@ Ui.SectionBody {
 
     Ui.ChoiceRow {
       label: "Title bar buttons"
-      description: "Which end the close and maximize buttons sit at."
+      description: "Which end the buttons sit at."
       enabled: page.titleBars && page.app.hyprValue("title-bars", "floating") !== "never"
       value: String(page.app.hyprValue("title-bar-buttons", "right"))
       options: [

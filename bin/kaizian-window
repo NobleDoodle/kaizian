@@ -1,0 +1,78 @@
+#!/bin/bash
+# kaizian-window: minimize a window to the dock or taskbar, and bring it back.
+#
+#   kaizian-window minimize [address]   the active window when given none
+#   kaizian-window restore <address>    to the workspace it came from, focused
+#   kaizian-window can-minimize         exit 0 when the layout shows minimized windows
+#
+# Hyprland has no minimize: the window waits on the special workspace "minimized", tagged
+# with the workspace it left. The dock and taskbar (org.kaizian.dock) list it there.
+set -u
+state=${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/layout.json
+shell=${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json
+TAG=omarchy-minimized-from-
+
+dispatch() { hyprctl dispatch "$1" >/dev/null; }
+
+# The same rule as minimizeSupported in the dock's DockModel.js.
+can_minimize() {
+    [[ -r $state ]] && jq -e '.dock.enabled == true or .dock.onFloating == true' "$state" >/dev/null 2>&1 && return 0
+    [[ -r $shell ]] && jq -e '[(.bar.layout // {})[]? | arrays[] | objects | .id] | index("org.kaizian.dock") != null' "$shell" >/dev/null 2>&1
+}
+
+untag() {   # untag <address>: forget every workspace it was minimized from
+    local tag
+    while read -r tag; do
+        dispatch "hl.dsp.window.tag({ tag = \"-$tag\", window = \"address:$1\" })"
+    done < <(jq -r --arg a "$1" --arg t "$TAG" '.[] | select(.address == $a) | (.tags // [])[] | select(startswith($t))' <<<"$clients")
+}
+
+minimize() {
+    local address=${1:-} workspace next
+    if ! can_minimize; then
+        omarchy-notification-send -g 󱂬 "Nowhere to minimize to" "This layout has no dock or taskbar. Settings > System Layout can show a dock on floating workspaces." >/dev/null 2>&1
+        exit 1
+    fi
+    [[ -n $address ]] || address=$(hyprctl activewindow -j | jq -r '.address // empty')
+    [[ $address =~ ^0x[0-9a-f]+$ ]] || exit 1
+    clients=$(hyprctl clients -j) || exit 1
+    workspace=$(jq -r --arg a "$address" 'first(.[] | select(.address == $a) | .workspace.id) // empty' <<<"$clients")
+    [[ $workspace =~ ^[1-9][0-9]*$ ]] || exit 1      # already minimized, or on a scratchpad
+    untag "$address"
+    dispatch "hl.dsp.window.tag({ tag = \"+$TAG$workspace\", window = \"address:$address\" })"
+    dispatch "hl.dsp.window.move({ workspace = \"special:minimized\", follow = false, window = \"address:$address\" })"
+    # Focus would stay with the hidden window: hand it to the one used before it here.
+    next=$(jq -r --arg a "$address" --argjson w "$workspace" '
+        [.[] | select(.workspace.id == $w and .address != $a and .mapped != false and .hidden != true)]
+        | sort_by(.focusHistoryID) | first | .address // empty' <<<"$clients")
+    if [[ -n $next ]]; then
+        dispatch "hl.dsp.focus({ window = \"address:$next\" })"
+    elif [[ $(hyprctl activeworkspace -j | jq -r .id) == "$workspace" ]]; then
+        # None left: only changing workspace takes the keyboard away from the hidden window.
+        # Both are empty, so there is nothing to see move.
+        hyprctl --batch "dispatch hl.dsp.focus({ workspace = \"empty\" }) ; dispatch hl.dsp.focus({ workspace = \"$workspace\" })" >/dev/null
+    fi
+}
+
+restore() {
+    local address=${1:-} workspace
+    [[ $address =~ ^0x[0-9a-f]+$ ]] || exit 1
+    clients=$(hyprctl clients -j) || exit 1
+    if jq -e --arg a "$address" 'any(.[]; .address == $a and .workspace.name == "special:minimized")' <<<"$clients" >/dev/null; then
+        workspace=$(jq -r --arg a "$address" --arg t "$TAG" '
+            first(.[] | select(.address == $a) | (.tags // [])[] | select(startswith($t)) | ltrimstr($t)) // empty' <<<"$clients")
+        [[ $workspace =~ ^[1-9][0-9]*$ ]] || workspace=$(hyprctl activeworkspace -j | jq -r '.id')
+        [[ $workspace =~ ^[1-9][0-9]*$ ]] || workspace=1
+        dispatch "hl.dsp.window.move({ workspace = \"$workspace\", follow = false, window = \"address:$address\" })"
+        untag "$address"
+    fi
+    dispatch "hl.dsp.focus({ window = \"address:$address\" })"
+    dispatch "hl.dsp.window.alter_zorder({ mode = \"top\", window = \"address:$address\" })"
+}
+
+case ${1:-} in
+    minimize) minimize "${2:-}" ;;
+    restore) restore "${2:-}" ;;
+    can-minimize) can_minimize ;;
+    *) echo "Usage: kaizian-window minimize [address] | restore <address> | can-minimize" >&2; exit 2 ;;
+esac

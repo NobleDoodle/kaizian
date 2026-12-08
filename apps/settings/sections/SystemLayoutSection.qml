@@ -25,6 +25,8 @@ Ui.SectionBody {
   readonly property string currentPreset: String(layoutState.preset || "kaizian")
   readonly property string windowMode: String(layoutState.windowMode || "dwindle")
   readonly property var dockCfg: layoutState.dock ? layoutState.dock : ({})
+  readonly property bool hasTaskbar: layoutState.bar !== undefined && layoutState.bar.taskbar === true
+  readonly property bool dockUsed: dockCfg.enabled === true || (dockCfg.onFloating === true && !hasTaskbar)
   readonly property var taskbarCfg: layoutState.taskbar ? layoutState.taskbar : ({})
 
   Ui.SettingGroup {
@@ -108,8 +110,17 @@ Ui.SectionBody {
       onRequested: function(next) { page.app.run(["layout", "dock", "enabled", next ? "true" : "false"]) }
     }
 
+    // Only a layout with neither a dock nor a taskbar has a use for it.
+    Ui.SwitchRow {
+      visible: !dockGroup.searchEmpty && page.dockCfg.enabled !== true && !page.hasTaskbar
+      label: "Dock on floating workspaces"
+      description: "Shows the dock while a workspace is floating, and lets windows be minimized to it."
+      checked: page.dockCfg.onFloating === true
+      onRequested: function(next) { page.app.run(["layout", "dock", "on-floating", next ? "true" : "false"]) }
+    }
+
     Ui.ChoiceRow {
-      visible: !dockGroup.searchEmpty && page.dockCfg.enabled === true
+      visible: !dockGroup.searchEmpty && page.dockUsed
       label: "Position"
       value: String(page.dockCfg.position || "bottom")
       options: [
@@ -122,7 +133,7 @@ Ui.SectionBody {
     }
 
     Ui.ChoiceRow {
-      visible: !dockGroup.searchEmpty && page.dockCfg.enabled === true
+      visible: !dockGroup.searchEmpty && page.dockUsed
       label: "Style"
       description: "Floating pill centered on the edge, or full-edge panel."
       value: String(page.dockCfg.mode || "floating")
@@ -134,7 +145,7 @@ Ui.SectionBody {
     }
 
     Ui.ChoiceRow {
-      visible: !dockGroup.searchEmpty && page.dockCfg.enabled === true
+      visible: !dockGroup.searchEmpty && page.dockUsed
       label: "Visibility"
       description: "Intellihide keeps the dock visible until windows cover it."
       value: String(page.dockCfg.visibility || "intellihide")
@@ -147,7 +158,7 @@ Ui.SectionBody {
     }
 
     Ui.ChoiceRow {
-      visible: !dockGroup.searchEmpty && page.dockCfg.enabled === true
+      visible: !dockGroup.searchEmpty && page.dockUsed
       label: "Icon size"
       value: String(page.dockCfg.iconSize !== undefined ? page.dockCfg.iconSize : 44)
       options: [
@@ -160,7 +171,7 @@ Ui.SectionBody {
     }
 
     Ui.SwitchRow {
-      visible: !dockGroup.searchEmpty && page.dockCfg.enabled === true
+      visible: !dockGroup.searchEmpty && page.dockUsed
       label: "Launcher button"
       description: "Show the Kaizian app launcher button on the dock."
       checked: page.dockCfg.showLauncher !== false

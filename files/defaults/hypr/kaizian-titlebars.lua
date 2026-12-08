@@ -71,11 +71,17 @@ hl.config({
 })
 
 -- A click on a bar focuses its window first, so the buttons act on the active one.
--- The first is the outermost. The icons are window-close and window-maximize from the Nerd Font.
-for _, button in ipairs({
+-- The first is the outermost. The icons are window-close, -maximize and -minimize from the Nerd Font.
+local buttons = {
   { icon = "󰖭", action = "hyprctl dispatch 'hl.dsp.window.close()'" },
   { icon = "󰖯", action = maximize },
-}) do
+}
+-- Only in a layout that shows minimized windows; the dock reloads this when that changes.
+if o.shell_succeeds("kaizian-window can-minimize") then
+  table.insert(buttons, { icon = "󰖰", action = "kaizian-window minimize" })
+end
+
+for _, button in ipairs(buttons) do
   hl.plugin.hyprbars.add_button({
     bg_color = "rgba(00000000)",
     fg_color = text,

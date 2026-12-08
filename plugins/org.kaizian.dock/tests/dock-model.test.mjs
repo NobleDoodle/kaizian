@@ -10,6 +10,7 @@ const modelPath = fileURLToPath(modelUrl)
 const exported = [
   "DEFAULT_PINNED", "VALID_POSITIONS", "VALID_MODES", "VALID_VISIBILITIES",
   "normalizeAppKey", "normalizePinnedList", "normalizeLayout",
+  "barHasTaskbar", "minimizeSupported", "parseWorkspaceModes", "workspaceFloats", "dockShown",
   "resolveEntryForAppId", "buildItems",
   "dockObstructedByWindows", "pointerInVicinity"
 ]
@@ -141,4 +142,39 @@ test("pointerInVicinity holds dock open in lower band and across edges", () => {
   assert.equal(model.pointerInVicinity("left", { x: 90, y: 540 }, mon, { start: 200, length: 500 }, 140, 120), true)
   assert.equal(model.pointerInVicinity("left", { x: 260, y: 540 }, mon, { start: 200, length: 500 }, 140, 120), false)
   assert.equal(model.pointerInVicinity("top", { x: 960, y: 80 }, mon, span, 140, 160), true)
+})
+
+test("minimize needs a dock, a taskbar or the dock on floating workspaces", () => {
+  const off = model.normalizeLayout({}).dock
+  assert.equal(off.onFloating, false)
+  assert.equal(model.minimizeSupported(off, false), false)
+  assert.equal(model.minimizeSupported(off, true), true)
+  assert.equal(model.minimizeSupported(model.normalizeLayout({ dock: { enabled: true } }).dock, false), true)
+  assert.equal(model.minimizeSupported(model.normalizeLayout({ dock: { onFloating: true } }).dock, false), true)
+})
+
+test("barHasTaskbar looks in the bar's sections only", () => {
+  assert.equal(model.barHasTaskbar({ layout: { left: [{ id: "omarchy.menu" }], center: [{ id: "org.kaizian.dock" }] } }), true)
+  assert.equal(model.barHasTaskbar({ layout: { left: [{ id: "omarchy.menu" }] }, plugins: [{ id: "org.kaizian.dock" }] }), false)
+  assert.equal(model.barHasTaskbar(null), false)
+})
+
+test("a workspace floats by its own mode, or else by the default", () => {
+  const modes = model.parseWorkspaceModes('/s/1.lua:mode = "floating"\n/s/2.lua:mode = "dwindle"\n/s/default.lua:default = "floating"\njunk\n')
+  assert.deepEqual(modes, { 1: "floating", 2: "dwindle", default: "floating" })
+  assert.equal(model.workspaceFloats(modes, 1), true)
+  assert.equal(model.workspaceFloats(modes, 2), false)
+  assert.equal(model.workspaceFloats(modes, 3), true)
+  assert.equal(model.workspaceFloats({}, 1), false)
+})
+
+test("dockShown follows floating workspaces, and always shows minimized windows somewhere", () => {
+  const off = { enabled: false, onFloating: false }
+  const dyn = { enabled: false, onFloating: true }
+  assert.equal(model.dockShown({ enabled: true }, false, false, 0), true)
+  assert.equal(model.dockShown(off, false, true, 0), false)
+  assert.equal(model.dockShown(dyn, false, true, 0), true)
+  assert.equal(model.dockShown(dyn, false, false, 0), false)
+  assert.equal(model.dockShown(dyn, true, true, 3), false)
+  assert.equal(model.dockShown(off, false, false, 1), true)
 })
