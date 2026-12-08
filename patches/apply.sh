@@ -450,4 +450,14 @@ with open(p, "w") as f:
 PY
 ok "About's lines (fastfetch 2.40, dash, no package channel)"
 
+# Quickshell 0.3.0 deletes its IPC registry before the shell's objects when it quits (fixed
+# in 0.3.2). Each ShellIpc that went made the others check who answers for their target,
+# which used the deleted registry: every shell restart ended in a crash and its notice. One
+# turn of the event loop later is as good while running, and never comes when quitting.
+f=$O/shell/Commons/IpcRegistry.qml
+[[ -f $f ]] || fail "Commons/IpcRegistry.qml is gone upstream"
+perl -0pi -e 's/(handlers\.splice\(index, 1\)\n)    touch\(\)\n/$1    Qt.callLater(root.touch)\n/' "$f"
+grep -qF 'Qt.callLater(root.touch)' "$f" || fail "IpcRegistry.qml: unregister() changed upstream"
+ok "IpcRegistry.qml (no crash when the shell quits on Quickshell 0.3.0)"
+
 echo "kaizian patches: all applied to $O"
