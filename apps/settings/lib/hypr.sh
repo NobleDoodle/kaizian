@@ -616,9 +616,9 @@ hypr_reset() {
   hyprctl reload >/dev/null 2>&1 || true
 }
 
-# ------------------------------------------------- the two that are not keys
+# ------------------------------------------------- the ones that are not keys
 #
-# Speed and full opacity are not Hyprland keywords, so they cannot be set or
+# Speed, full opacity and title bars are not plain keywords, so they cannot be set or
 # read like the rest. Each is a small piece of Lua written into the managed
 # file, and a value of our own kept beside it saying what to write.
 #
@@ -659,7 +659,39 @@ omarchy_animations() {
   python3 -I "$OMACONTROL_LIB/hypr_user.py" animations "$HYPR_DIR" "$source" 2>/dev/null
 }
 
+#
+# The title bars' three go to kaizian-titlebars.lua, which is loaded later and
+# reads them from this table. A default is left out: that file knows it.
+TITLE_BAR_PLUGIN=/usr/lib/x86_64-linux-gnu/hyprland/plugins/hyprbars.so
+title_bars_installed() { [[ -f $TITLE_BAR_PLUGIN ]] && echo true || echo false; }
+
+extras_default() {
+  case $1 in
+    animation-speed) echo 1 ;;
+    opaque-windows) echo false ;;
+    title-bars) echo floating ;;
+    title-bar-height) echo 30 ;;
+    title-bar-buttons) echo right ;;
+    *) return 1 ;;
+  esac
+}
+
+render_title_bars_lua() {
+  local lua
+  lua=$(jq -r '.extras // {}
+    | [ (.["title-bars"] // empty | "show = " + @json),
+        (.["title-bar-height"] // empty | "height = " + tostring),
+        (.["title-bar-buttons"] // empty | "buttons = " + @json) ]
+    | if length > 0 then "kaizian_titlebars = { " + join(", ") + " }" else empty end' <<<"$(read_store)")
+  [[ -n $lua ]] || return 0
+  echo ""
+  echo "-- Title bars, for kaizian-titlebars.lua."
+  echo "$lua"
+}
+
 render_extras_lua() {
+  render_title_bars_lua
+
   local speed opaque
   speed=$(extras_get animation-speed 1)
   opaque=$(extras_get opaque-windows false)

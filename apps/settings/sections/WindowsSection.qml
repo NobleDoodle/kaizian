@@ -6,6 +6,7 @@ import "../ui" as Ui
 Ui.SectionBody {
   id: page
   property var app: null
+  readonly property bool titleBars: page.app.hyprValue("title-bars-installed", false) === true
   Ui.SettingGroup {
     title: "Gaps and borders"
 
@@ -95,6 +96,53 @@ Ui.SectionBody {
       onCommitted: function(next) { page.app.setHypr("rounding-power", next) }
       changed: page.app.isChanged("rounding-power")
       onResetRequested: page.app.resetSetting("rounding-power")
+    }
+  }
+
+  Ui.SettingGroup {
+    title: "Title bars"
+
+    Ui.ChoiceRow {
+      label: "Show title bars"
+      description: page.titleBars
+        ? "A bar with the window's name, to drag it by, and close and maximize buttons. Browsers that draw their own have none."
+        : "Install the kaizian-hyprbars package to use title bars."
+      enabled: page.titleBars
+      value: String(page.app.hyprValue("title-bars", "floating"))
+      options: [
+        { value: "floating", label: "Floating" },
+        { value: "always", label: "Always" },
+        { value: "never", label: "Never" }
+      ]
+      onPicked: function(next) { page.app.setHypr("title-bars", next) }
+      changed: page.app.isChanged("title-bars")
+      onResetRequested: page.app.resetSetting("title-bars")
+    }
+
+    Ui.NumberRow {
+      label: "Title bar height"
+      suffix: "px"
+      enabled: page.titleBars && page.app.hyprValue("title-bars", "floating") !== "never"
+      value: page.app.hyprValue("title-bar-height", 30)
+      from: 20
+      to: 48
+      onCommitted: function(next) { page.app.setHypr("title-bar-height", next) }
+      changed: page.app.isChanged("title-bar-height")
+      onResetRequested: page.app.resetSetting("title-bar-height")
+    }
+
+    Ui.ChoiceRow {
+      label: "Title bar buttons"
+      description: "Which end the close and maximize buttons sit at."
+      enabled: page.titleBars && page.app.hyprValue("title-bars", "floating") !== "never"
+      value: String(page.app.hyprValue("title-bar-buttons", "right"))
+      options: [
+        { value: "left", label: "Left" },
+        { value: "right", label: "Right" }
+      ]
+      onPicked: function(next) { page.app.setHypr("title-bar-buttons", next) }
+      changed: page.app.isChanged("title-bar-buttons")
+      onResetRequested: page.app.resetSetting("title-bar-buttons")
     }
   }
 

@@ -152,6 +152,15 @@ set_key_apply() {
     opaque-windows)
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       extras_set opaque-windows "$value" false ;;
+    title-bars)
+      [[ $value =~ ^(floating|always|never)$ ]] || die "'$value' is not floating, always or never"
+      extras_set title-bars "$value" floating ;;
+    title-bar-height)
+      [[ $value =~ ^[0-9]{2}$ ]] && ((10#$value >= 20 && 10#$value <= 48)) || die "'$value' is not a height from 20 to 48"
+      extras_set title-bar-height "$value" 30 ;;
+    title-bar-buttons)
+      [[ $value == right || $value == left ]] || die "'$value' is not right or left"
+      extras_set title-bar-buttons "$value" right ;;
     theme) [[ -n $value ]] || die "no theme given"; omarchy-theme-set "$value" ;;
     font) [[ -n $value ]] || die "no font given"; omarchy font set "$value" ;;
     text-scale) [[ -n $value ]] || die "no text size given"; omarchy display text size "$value" ;;
@@ -294,14 +303,18 @@ setting_reset() {
       [[ -n $k ]] || continue
       setting_reset "$k"
     done < <(devices_changed | jq -r '.[]')
+    while read -r k; do
+      [[ -n $k ]] || continue
+      setting_reset "$k"
+    done < <(extras_changed | jq -r '.[]')
     hypr_reset --all
     return
   fi
 
   # A per-device setting is an override like a Hyprland key: clearing it hands
   # the device back to the global setting, so there is nothing to write back.
-  if [[ $key == animation-speed ]]; then extras_set animation-speed 1 1; return; fi
-  if [[ $key == opaque-windows ]]; then extras_set opaque-windows false false; return; fi
+  local default
+  if default=$(extras_default "$key"); then extras_set "$key" "$default" "$default"; return; fi
 
   if [[ $key == device:* ]]; then
     local rest=${key#device:} name option

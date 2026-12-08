@@ -231,9 +231,12 @@ defaults_home() {
     install -m 0644 "$HERE/files/defaults/hypr/bindings.lua" "$h/.config/hypr/bindings.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-runner.lua" "$h/.config/hypr/kaizian-runner.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-look.lua" "$h/.config/hypr/kaizian-look.lua"
+    install -m 0644 "$HERE/files/defaults/hypr/kaizian-titlebars.lua" "$h/.config/hypr/kaizian-titlebars.lua"
     local hl=$h/.config/hypr/hyprland.lua
     grep -q 'require("hypr.kaizian-look")' "$hl" ||
         printf '\n-- Kaizian: window spacing and corners.\nrequire("hypr.kaizian-look")\n' >> "$hl"
+    grep -q 'require("hypr.kaizian-titlebars")' "$hl" ||
+        printf '\n-- Kaizian: title bars, when kaizian-hyprbars is installed.\nrequire("hypr.kaizian-titlebars")\n' >> "$hl"
     grep -q 'require("hypr.kaizian-runner")' "$hl" ||
         printf '\n-- Kaizian: a tap of Super opens kaizian-runner.\nrequire("hypr.kaizian-runner")\n' >> "$hl"
     # Terminals at size 10 (Omarchy's default is 9).
