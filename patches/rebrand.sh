@@ -60,8 +60,8 @@ ok "command names in the manual, menus, help and launcher entries"
 #    cover, the app icon, and the mark in the icon font (the bar's menu button and the
 #    shell's own notifications).
 # Each drawn aside first: a failed drawing must not leave an empty logo behind.
-"$ART" ascii wordmark 81 > "$tmp/logo.txt"
-"$ART" ascii mark 50 > "$tmp/icon.txt"
+"$ART" ascii lockup > "$tmp/logo.txt"
+"$ART" ascii mark > "$tmp/icon.txt"
 "$ART" svg mark 512 512 > "$tmp/logo.svg"
 "$ART" mark 512 "$tmp/icon.png"
 for f in logo.txt icon.txt logo.svg icon.png; do

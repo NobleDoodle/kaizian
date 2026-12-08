@@ -14,8 +14,9 @@ rsvg-convert (librsvg2-bin).
   kaizian-art glyph-json              the カ mark's polygons, for the icon font
   kaizian-art qml-logo                the shell's startup-cover Logo.qml (theme-colored)
   kaizian-art qml-lockup stacked|row  the mark with the full wordmark, a themed QML item (Welcome)
-  kaizian-art ascii wordmark|mark COLS  block-character art (about, screensaver)
-  kaizian-art ascii-full wordmark COLS  full blocks only (the installer's console font)
+  kaizian-art ascii mark              the neon カ in half blocks (icon.txt: About, fastfetch)
+  kaizian-art ascii lockup            the カ beside KAIZIAN and カイジアン (logo.txt: screensaver)
+  kaizian-art ascii installer         the same in full blocks (lib/wordmark.txt)
   kaizian-art native-size             W H of the main display, from /sys
 """
 import math
@@ -274,7 +275,7 @@ def mark_sparks():
 
 
 def mark_strokes(weight=14.5):
-    """The letter as two solid strokes (icon font, terminal art: sizes too small for a tube)."""
+    """The letter as two solid strokes (icon font, katakana line: sizes too small for a tube)."""
     bent = [(6, 32), (76, 32)] + quad((76, 32), (80.5, 32), (80.3, 38))[1:] + \
         [(75.2, 82)] + quad((75.2, 82), (74.5, 90.5), (66, 90.5))[1:] + [(47, 90.5)]
     sweep = [(47.5, 0), (45.5, 32)] + quad((45.5, 32), (41, 74), (6.5, 95))[1:]
@@ -674,80 +675,142 @@ def glyph_json():
     return json.dumps([[[round(x, 2), round(y, 2)] for x, y in p] for p in mark_polys(weight=10.5)])
 
 
-def ascii_art(which, cols, full=False):
-    """Half-block art: each character is one pixel wide and two tall. full=True: only
-    "█" and spaces, one pixel per character (console fonts often lack ▀ and ▄)."""
-    if which == "mark":
-        polys, w, h = mark_polys(), 100.0, 100.0
-        xs = [x for p in polys for x, _ in p]
-        ys = [y for p in polys for _, y in p]
-        polys = [[(x - min(xs), y - min(ys)) for x, y in p] for p in polys]
-        w, h = max(xs) - min(xs), max(ys) - min(ys)
-    else:
-        w, polys = wordmark(weight=20)        # heavier: a terminal cell is a coarse pixel
-        h = CAP
-    px_w = cols
-    px_h = max(2, round(h / w * cols * 1.0))      # square pixels; two per character row
-    px_h += px_h % 2
-    k = px_w / w
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{px_w}" height="{px_h}">'
-           f'<rect width="{px_w}" height="{px_h}" fill="#000"/>'
-           f'<path d="{path_d(polys, k, px_h / h)}" fill="#fff"/></svg>')
-    with tempfile.TemporaryDirectory() as d:
-        png = os.path.join(d, "a.png")
-        render(svg, png)
-        px = _png_gray(png)
-    rows = []
-    if full:
-        for y in range(1, px_h, 2):       # every other pixel row: one per character row
-            rows.append("".join("█" if (px[y - 1][x] + px[y][x]) / 2 > 110 else " " for x in range(px_w)).rstrip())
-        return "\n".join(rows)
-    for y in range(0, px_h, 2):
-        line = ""
-        for x in range(px_w):
-            top, bot = px[y][x] > 110, px[y + 1][x] > 110
-            line += "█" if top and bot else "▀" if top else "▄" if bot else " "
-        rows.append(line.rstrip())
-    return "\n".join(rows)
+# ---- terminal art ------------------------------------------------------------------------
+# The Welcome lockup on a character grid. A terminal cell is about twice as tall as it is
+# wide, so a half block is a square pixel. Set by hand, because at this size a rasterized
+# curve comes out ragged. Only █ ▀ ▄ and spaces: one column each, in every font, and what
+# the About sheen, ttfx and the lock screen can all draw. The letters use full blocks alone
+# and every diagonal moves one column a row, so the word is the same in the screensaver and
+# on the installer's console.
+
+# The neon sign (mark_tube and mark_sparks): About, fastfetch, the lock screen.
+TERM_SIGN = [
+    "                      ▄▄▄▄▄▄▄▄",
+    "                      ██▀▀▀▀██",
+    "                      ██    ██",
+    "                     ▄█▀   ▄█▀",
+    "                     ██    ██    ▄██████▀",
+    "                     ██    ██",
+    "                    ▄█▀   ▄█▀",
+    "    ██████████████████    ██  █████████████▄▄",
+    "    ██                                     ▀██",
+    "    ██                                      ██",
+    "    ████████████████    ████████████████    ██",
+    "                  ██    ██            ██    ██",
+    "           ▄█▀   ▄█▀   ▄█▀            ██    ██",
+    "           ██    ██    ██            ▄█▀   ▄█▀",
+    "          ██    ██    ██             ██    ██",
+    "        ▄█▀   ▄█▀    ▄█▀             ██    ██",
+    "       ██    ██     ██              ▄█▀   ▄█▀",
+    "           ▄█▀    ▄█▀               ██    ██",
+    "         ▄█▀     ▄█▀                ██    ██    ██",
+    "       ▄█▀     ▄█▀                 ▄█▀   ▄█▀   ▄█▀",
+    "    ▄██▀    ▄██▀      ██████████████▀    ██    ██",
+    " ▄██▀    ▄██▀          ██               ▄█▀   ▄█▀",
+    "▀██▄  ▄██▀              ██▄▄▄▄▄▄▄▄▄▄▄▄██▀    ██",
+    "  ▀███▀                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀",
+]
+
+TERM_WORD = {
+    "K": ["██   ██",
+          "██  ██ ",
+          "█████  ",
+          "██  ██ ",
+          "██   ██"],
+    "A": ["    ██    ",
+          "   ████   ",
+          "  ██  ██  ",
+          " ████████ ",
+          "██      ██"],
+    "I": ["██"] * 5,
+    "Z": ["███████",
+          "    ██ ",
+          "   ██  ",
+          "  ██   ",
+          "███████"],
+    "N": ["██    ██",
+          "████  ██",
+          "██ ██ ██",
+          "██  ████",
+          "██    ██"],
+}
+
+# カイジアン, 8 x 8 pixels each.
+TERM_KANA = [
+    ["...#....", "...#....", "#######.", "...#..#.", "...#..#.", "..#...#.", ".#....#.", "#...##.."],
+    ["......#.", ".....#..", "....#...", "..##....", "##.#....", "...#....", "...#....", "...#...."],
+    [".#...#.#", "..#..#.#", "#.......", ".#.....#", "......#.", ".....#..", "...##...", "###....."],
+    ["#######.", "......#.", "...#.#..", "...##...", "...#....", "...#....", "..#.....", "##......"],
+    ["#.......", ".#......", "......#.", "......#.", ".....#..", "....#...", "..##....", "##......"],
+]
+
+# The solid カ, as tall as the two lines of the word beside it. No sparks at this size: they
+# would read as the two dots that make カ (ka) a ガ (ga).
+TERM_MARK = [
+    "       ███        ",
+    "       ███        ",
+    "▄▄▄▄▄▄▄███▄▄▄▄▄▄▄▄",
+    "██████████████████",
+    "       ███     ███",
+    "      ▄██▀     ███",
+    "      ███     ▄██▀",
+    "    ▄███▀     ███ ",
+    "  ▄███▀  ▄▄▄▄▄███ ",
+    "███▀     ███████▀ ",
+]
+
+# The same for the installer: the console fonts Debian loads have █ but neither ▀ nor ▄.
+CONSOLE_MARK = [
+    "      ██      ",
+    "██████████████",
+    "      ██    ██",
+    "     ██     ██",
+    "    ██      ██",
+    "  ███      ██ ",
+    "███     ████  ",
+]
 
 
-def _png_gray(path):
-    """Decode rsvg-convert's 8-bit RGBA PNG into rows of gray values (stdlib only)."""
-    import struct
-    import zlib
-    data = open(path, "rb").read()
-    pos, idat, w = 8, b"", 0
-    while pos < len(data):
-        n, typ = struct.unpack(">I4s", data[pos:pos + 8])
-        chunk = data[pos + 8:pos + 8 + n]
-        if typ == b"IHDR":
-            w, h, depth, ctype = struct.unpack(">IIBB", chunk[:10])
-            if depth != 8 or ctype not in (2, 6):
-                raise SystemExit("kaizian-art: unexpected PNG format")
-            bpp = 4 if ctype == 6 else 3
-        elif typ == b"IDAT":
-            idat += chunk
-        pos += 12 + n
-    raw = zlib.decompress(idat)
-    stride = w * bpp
-    rows, prev, i = [], bytearray(stride), 0
-    for _ in range(h):
-        f, line = raw[i], bytearray(raw[i + 1:i + 1 + stride])
-        i += 1 + stride
-        for x in range(stride):
-            a = line[x - bpp] if x >= bpp else 0
-            b = prev[x]
-            c = prev[x - bpp] if x >= bpp else 0
-            if f == 1: line[x] = (line[x] + a) & 255
-            elif f == 2: line[x] = (line[x] + b) & 255
-            elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
-            elif f == 4:
-                p = a + b - c
-                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
-        rows.append([line[x * bpp] for x in range(w)])
-        prev = line
+def half_blocks(px):
+    """Rows of on/off pixels as text, two pixel rows to a line."""
+    px = list(px) + ([[0] * len(px[0])] if len(px) % 2 else [])
+    return ["".join(" ▀▄█"[bool(t) + 2 * bool(b)] for t, b in zip(px[y], px[y + 1]))
+            for y in range(0, len(px), 2)]
+
+
+def term_word(text="KAIZIAN"):
+    """The word, 5 lines tall. The A's slopes already open space, so they sit closer."""
+    rows = list(TERM_WORD[text[0]])
+    for a, b in zip(text, text[1:]):
+        gap = " " * (2 if "A" in (a, b) else 3)
+        rows = [r + gap + g for r, g in zip(rows, TERM_WORD[b])]
     return rows
+
+
+def term_kana(width):
+    """The katakana line, 4 lines tall, spread over the word's width."""
+    gap = (width - 8 * len(TERM_KANA)) // (len(TERM_KANA) - 1)
+    return half_blocks([[c == "#" for c in ("." * gap).join(g[y] for g in TERM_KANA)] for y in range(8)])
+
+
+def term_lockup():
+    """The mark beside KAIZIAN over カイジアン (LockupRow.qml's arrangement)."""
+    word = term_word()
+    text = word + [""] + term_kana(len(word[0]))
+    return [m + "   " + t for m, t in zip(TERM_MARK, text)]
+
+
+def console_lockup():
+    """The installer's header: full blocks, with its name where the katakana goes."""
+    text = term_word() + ["", "I N S T A L L E R"]
+    return [m + "   " + t for m, t in zip(CONSOLE_MARK, text)]
+
+
+TERM_ART = {"mark": lambda: TERM_SIGN, "lockup": term_lockup, "installer": console_lockup}
+
+
+def term_art(which):
+    return "\n".join(r.rstrip() for r in TERM_ART[which]())
 
 
 def native_size():
@@ -804,9 +867,9 @@ def main(a):
     elif cmd == "glyph-json":
         print(glyph_json())
     elif cmd == "ascii":
-        print(ascii_art(a[1], int(a[2])))
-    elif cmd == "ascii-full":
-        print(ascii_art(a[1], int(a[2]), full=True))
+        if len(a) != 2 or a[1] not in TERM_ART:
+            print("usage: kaizian-art ascii " + "|".join(TERM_ART), file=sys.stderr); return 2
+        print(term_art(a[1]))
     elif cmd == "native-size":
         print(*native_size())
     else:

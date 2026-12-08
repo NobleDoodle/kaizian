@@ -29,6 +29,7 @@ On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about
     tests/check-packages.sh                           # every mapped Debian name exists
     tests/extras-smoke.sh                             # the extras start on a clean Debian 13
     tests/pkg-layer.sh                                # omarchy-pkg-* on apt, mise agents
+    tests/term-art.sh                                 # the terminal logos fit every screen that shows them
 
 ## Layout
 

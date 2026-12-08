@@ -29,8 +29,9 @@ else
 fi
 U_RST="${E}[0m${U_BG}"
 
-# The KAIZIAN wordmark (lib/wordmark.txt, drawn by branding/kaizian-art: the same letters as
-# the boot screens), 6 rows of half blocks, padded to one width.
+# The header: the カ beside KAIZIAN, INSTALLER under it (lib/wordmark.txt, made by
+# branding/kaizian-art ascii installer: the screensaver's letters). 7 rows, padded to one
+# width; full blocks only, since Debian's console fonts have no half blocks.
 mapfile -t UI_WM < "$(dirname "${BASH_SOURCE[0]}")/wordmark.txt"
 UI_WORD_W=0
 for _r in "${UI_WM[@]}"; do ((${#_r} > UI_WORD_W)) && UI_WORD_W=${#_r}; done
@@ -55,14 +56,16 @@ for ((_c = 0; _c < UI_WORD_W; _c++)); do
 done
 unset _c _t _u _r _g _b
 
-# ui_wordmark_row ROW FILLED: one row of the wordmark, the first FILLED columns in the
-# gradient and the rest dim (the install's progress fills the letters).
+# ui_wordmark_row ROW FILLED: one row of the header, the first FILLED columns in the
+# gradient and the rest dim (the install's progress fills the mark and the letters). The
+# INSTALLER line is always amber, as the katakana is on the boot screens.
 ui_wordmark_row() {
     local row=${UI_WM[$1]} filled=$2 out="" last="" c col i
     for ((i = 0; i < UI_WORD_W; i++)); do
         c=${row:i:1}
         if [[ $c == ' ' ]]; then out+=' '; continue; fi
-        if ((i < filled)); then col=${UI_GRAD[i]}; else col=$U_DIM; fi
+        if [[ $c != █ ]]; then col=$U_ORG
+        elif ((i < filled)); then col=${UI_GRAD[i]}; else col=$U_DIM; fi
         [[ $col == "$last" ]] || { out+=$col; last=$col; }
         out+=$c
     done
@@ -97,7 +100,6 @@ ui_header() {
         for r in "${!UI_WM[@]}"; do UI_HEADER+=("$(ui_wordmark_row "$r" "$UI_WORD_W")"); done
     fi
     for r in "${!UI_WM[@]}"; do ui_center $((UI_TOP + r)) "${UI_HEADER[r]}" "$UI_WORD_W"; done
-    ui_center $((UI_TOP + 7)) "${U_ORG}I N S T A L L E R" 17
 }
 
 # ui_clear: paint the whole screen in the background color, header on top.

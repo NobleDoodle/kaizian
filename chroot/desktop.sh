@@ -347,7 +347,7 @@ desktop_skel() {
     cp -R "$OMARCHY/config/." /etc/skel/.config/
     # ~/.config/kaizian is the name the manual uses; the files stay where plugins look.
     ln -sfn omarchy /etc/skel/.config/kaizian
-    # The Kaizian mark in About and the wordmark in the screensaver.
+    # The neon mark in About and fastfetch, the mark with the wordmark in the screensaver.
     install -D -m 0644 "$OMARCHY/icon.txt" /etc/skel/.config/omarchy/branding/about.txt
     install -D -m 0644 "$OMARCHY/logo.txt" /etc/skel/.config/omarchy/branding/screensaver.txt
     [[ -f $D/bashrc ]] && install -m 0644 "$D/bashrc" /etc/skel/.bashrc
