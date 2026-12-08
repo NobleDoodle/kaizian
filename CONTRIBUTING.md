@@ -77,7 +77,7 @@ Kaizian tracks three primary branches that mirror its APT release channels:
 
 - **`dev`** *(default PR target)* — active development and new features (`trixie-kaizian-dev`).
 - **`test`** — staging and integration verification before promotion (`trixie-kaizian-test`).
-- **`stable`** — frozen release baselines receiving security patches and critical bugfixes only (`trixie-kaizian-stable` + `trixie-kaizian-security`).
+- **`main`** *(stable)* — frozen release baselines receiving security patches and critical bugfixes only (`trixie-kaizian-stable` + `trixie-kaizian-security`).
 
 ---
 
