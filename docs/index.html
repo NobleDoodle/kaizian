@@ -401,40 +401,40 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
           <article class="roadmap-card">
             <div class="roadmap-head">
               <h3>Phase 0 &middot; Baseline &amp; Community</h3>
-              <span class="phase-badge is-done">Executed</span>
+              <span class="phase-badge is-done">Mostly Done</span>
             </div>
             <p>
-              Independent positioning, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>SECURITY.md</code>, issue/PR forms, <code>dev</code> / <code>test</code> / <code>main</code> branches, pruned non-migrated apps, <code>disktree-bin</code> migration, <code>gir1.2-atk-1.0</code> alignment, Podman UFW routing, and silent installer boot.
+              Independent positioning, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>SECURITY.md</code>, issue/PR forms, <code>dev</code> / <code>test</code> / <code>main</code> branches, pruned non-migrated apps, <code>disktree-bin</code> migration, <code>gir1.2-atk-1.0</code> alignment, Podman UFW routing, silent installer boot, and <code>kaizian-0.1.0-alpha</code> prerelease.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
               <h3>Phase 1 &middot; ABI-Locked hyprbars &amp; Packaging</h3>
-              <span class="phase-badge is-next">Up Next</span>
+              <span class="phase-badge is-done">Complete</span>
             </div>
             <p>
-              Stay on Debian <code>trixie-backports</code> Hyprland/Quickshell and system Qt 6.8.2 for upstream CVE coverage, build ABI-locked <code>kaizian-hyprbars</code> with automated backports rebuild checks (plus optional on-demand <code>kaizian-quickshell</code>), and establish channel-neutral <code>dev</code>/<code>test</code>/<code>stable</code> packaging.
+              Built and verified ABI-locked <code>kaizian-hyprbars</code> (<code>1kaizian3</code>) on <code>trixie-backports</code> Hyprland with clean blurred corners, daily backports checks, optional on-demand <code>kaizian-quickshell</code> recipe on Qt 6.8.2, and live <code>trixie-kaizian-stable</code> packages wired into the installer on <code>dev</code>.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
               <h3>Phase 2 &middot; First-Class Floating Mode</h3>
-              <span class="phase-badge">Planned</span>
+              <span class="phase-badge is-next">In Progress</span>
             </div>
             <p>
-              Dynamic floating-only <code>kaizian-hyprbars</code> headers synced live with Theme Sync, Windows 11-style snapping hotkeys (<code>kaizian-snap</code>) with pre-snap geometry restore, edge-drag ghost zone previews, and Snap Layouts.
+              <strong>Done:</strong> floating <code>kaizian-hyprbars</code> titlebars, Settings &gt; Windows controls, Theme Sync / blurred corner fixes, and minimize to dock/taskbar. <strong>Next:</strong> Windows 11-style snapping hotkeys (<code>kaizian-snap</code>), pre-snap memory, edge-drag previews, and Snap Layouts.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
               <h3>Phase 3 &middot; Signed APT Repo &amp; Channels</h3>
-              <span class="phase-badge">Planned</span>
+              <span class="phase-badge is-next">In Progress</span>
             </div>
             <p>
-              Signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT suites with zero-rebuild promotion, <code>kaizian-archive-keyring</code>, every custom binary and <code>kaizian-hyprbars</code> packaged as a real <code>.deb</code>, and native <code>kaizian-update</code>, <code>kaizian channel</code>, and <code>kaizian-debug</code>.
+              <strong>Live:</strong> signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT repo + <code>kaizian-archive-keyring</code> with zero-rebuild promotion. <strong>Next:</strong> native <code>kaizian-update</code>, <code>kaizian channel</code>, <code>kaizian-debug</code>, and migrating remaining binaries to <code>.deb</code> packages.
             </p>
           </article>
 

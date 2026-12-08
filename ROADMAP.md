@@ -17,16 +17,16 @@ Six core pillars guide this roadmap:
 
 ## At-a-Glance Phase Matrix
 
-| Phase | Focus | Complexity | Easy Wins / Quick Targets | Key Dependencies | Definition of Done |
-|---|---|---|---|---|---|
-| **0** | Immediate Stabilizers & Public Repositioning | **Low** | `README.md` + `docs/` rewrite; `CONTRIBUTING.md` + `CODE_OF_CONDUCT.md` + `SECURITY.md` + GitHub forms + public roadmap; prune unmigrated upstream apps; migrate `disktree-bin`; `gir1.2-atk-1.0` backports fix; UFW/Podman policy; silent installer boot | None | Clean public messaging & contributor templates, public roadmap live, clean package maps, `disktree` built & tested, zero-error image `apt` pass |
-| **1** | ABI-Locked `hyprbars` & Channel Packaging Baseline | **Low–Medium** | Build `kaizian-hyprbars` against `trixie-backports` `hyprland-dev` + automated backports rebuild check | Phase 0 | `kaizian-hyprbars` `.deb` ABI-locked to `trixie-backports` Hyprland (+ optional on-demand `kaizian-quickshell` on Qt 6.8.2); channel-neutral `dev`/`test`/`stable` packaging & 1.0 freeze policy defined |
-| **2** | First-Class Floating Mode & Snap Management | **Medium–High** | Milestone A: keyboard snapping hotkeys + pre-snap memory (`kaizian-snap`) | Phase 1 | Dynamic theme-aware `kaizian-hyprbars` titlebars, keyboard & mouse edge snapping, ghost previews, Snap Layouts overlay built on `trixie-backports` Hyprland + `kaizian-hyprbars` |
-| **3** | Signed APT Repository & `.deb` Packaging | **Medium** | Native `kaizian-update`, `kaizian channel`, & `kaizian-debug`; `kaizian-archive-keyring` + DEB822 `.sources` | Phase 1 *(can overlap with Phase 2)* | Signed `dev`/`test`/`stable`/`security` APT repo live hosting `kaizian-hyprbars`, every `extras/build.sh`, `pkg/install/*.sh`, and Kaizian-native component as a `.deb` |
-| **4** | Kaizian App Forks & Remaining Debian Ports | **Medium** *(parallelizable)* | Retire Arch-only `pacman` stubs; fork small Qt apps (`omacalc`, `plain`) | Phase 3 | All 7 migrated apps live in Kaizian forks with `.deb` packages; PAM (`fprintd`/`u2f`) & CLI ports complete |
-| **5** | Drop-In Plugin CLI & Compat Shim | **Medium–High** | Wrap existing `skills/kaizian-convert-plugin/scan.sh` in `kaizian plugin scan` | Phases 1, 3 | `kaizian plugin install <url\|path>` safely stages, converts (Qt 6.8.2 + Hyprland 0.55 guards), smoke-tests, and crash-guards plugins |
-| **6** | Full Decoupling & Native Kaizian Core | **High** | Replace `skills/import.py` generator with standalone Kaizian skills | Phases 1, 3, 4, 5 | Zero `UPSTREAM_SRC` cloning or `patches/`; `kaizian-core` + `kaizian-shell` native; `kaizian-compat` optional |
-| **7** | Hardware Validation, 1.0 Release & Maintenance | **Release Gate** | Automated KVM & installer smoke gates (`tests/vm-test.sh`, `tests/installers-test.sh`) | Phases 0–6 | NVIDIA 550 verified; reproducible repo-backed ISO; 1.0 baseline frozen for security-only maintenance (`trixie-kaizian-security` + Debian security/backports) |
+| Phase | Status | Focus | Complexity | Easy Wins / Quick Targets | Key Dependencies | Definition of Done |
+|---|---|---|---|---|---|---|
+| **0** | **Mostly Done** | Immediate Stabilizers & Public Repositioning | **Low** | `README.md` + `docs/` rewrite; `CONTRIBUTING.md` + `CODE_OF_CONDUCT.md` + `SECURITY.md` + GitHub forms + public roadmap; prune unmigrated upstream apps; migrate `disktree-bin`; `gir1.2-atk-1.0` backports fix; UFW/Podman policy; silent installer boot; `0.1.0-alpha` prerelease | None | Clean public messaging & contributor templates, public roadmap live, clean package maps, `disktree` built & tested, zero-error image `apt` pass *(remaining: interactive hardware QA + 3 Welcome/Settings polish items)* |
+| **1** | **Complete** | ABI-Locked `hyprbars` & Channel Packaging Baseline | **Low–Medium** | Built `kaizian-hyprbars` (`1kaizian3`) against `trixie-backports` `hyprland-dev` + daily backports check timer; live on `stable` + wired into installer on `dev` | Phase 0 | `kaizian-hyprbars` `.deb` ABI-locked to `trixie-backports` Hyprland (+ optional on-demand `kaizian-quickshell` recipe on Qt 6.8.2); channel-neutral `dev`/`test`/`stable` packaging & 1.0 freeze policy defined |
+| **2** | **In Progress** | First-Class Floating Mode & Snap Management | **Medium–High** | **Milestone B largely complete** (`kaizian-hyprbars`, Settings > Windows, Theme Sync/blur corners, minimize to dock/taskbar); **Next:** Milestone A keyboard snapping + pre-snap memory (`kaizian-snap`) | Phase 1 | Dynamic theme-aware `kaizian-hyprbars` titlebars, keyboard & mouse edge snapping, ghost previews, Snap Layouts overlay built on `trixie-backports` Hyprland + `kaizian-hyprbars` |
+| **3** | **In Progress** | Signed APT Repository & `.deb` Packaging | **Medium** | **3.1 complete** (`https://nobledoodle.github.io/kaizian-pkg/apt` live across `dev`/`test`/`stable`/`security` + `kaizian-archive-keyring`); **Next:** `kaizian-update`, `kaizian channel`, `kaizian-debug` & `.deb` conversions | Phase 1 *(can overlap with Phase 2)* | Signed `dev`/`test`/`stable`/`security` APT repo live hosting `kaizian-hyprbars`, every `extras/build.sh`, `pkg/install/*.sh`, and Kaizian-native component as a `.deb` |
+| **4** | **Planned** | Kaizian App Forks & Remaining Debian Ports | **Medium** *(parallelizable)* | Retire Arch-only `pacman` stubs; fork small Qt apps (`omacalc`, `plain`) | Phase 3 | All 7 migrated apps live in Kaizian forks with `.deb` packages; PAM (`fprintd`/`u2f`) & CLI ports complete |
+| **5** | **Planned** | Drop-In Plugin CLI & Compat Shim | **Medium–High** | Wrap existing `skills/kaizian-convert-plugin/scan.sh` in `kaizian plugin scan` | Phases 1, 3 | `kaizian plugin install <url\|path>` safely stages, converts (Qt 6.8.2 + Hyprland 0.55 guards), smoke-tests, and crash-guards plugins |
+| **6** | **Planned** | Full Decoupling & Native Kaizian Core | **High** | Replace `skills/import.py` generator with standalone Kaizian skills | Phases 1, 3, 4, 5 | Zero `UPSTREAM_SRC` cloning or `patches/`; `kaizian-core` + `kaizian-shell` native; `kaizian-compat` optional |
+| **7** | **Planned** | Hardware Validation, 1.0 Release & Maintenance | **Release Gate** | Automated KVM & installer smoke gates (`tests/vm-test.sh`, `tests/installers-test.sh`) | Phases 0–6 | NVIDIA 550 verified; reproducible repo-backed ISO; 1.0 baseline frozen for security-only maintenance (`trixie-kaizian-security` + Debian security/backports) |
 
 ---
 
@@ -64,7 +64,8 @@ Low-risk cleanups that remove upstream clutter, fix known image-build rough edge
 ### 0.6 Resolve UFW + Podman Bridge Policy *(Easy Win)*
 - [x] Because Kaizian's `ufw` defaults deny routed traffic, bridged Podman containers lack outbound network access unless run with `--network host`.
 - [x] Decide between adding a narrowly scoped `ufw route allow` rule for Podman's bridge interface (matching how Docker DNS rules are handled in [chroot/desktop.sh](chroot/desktop.sh)) or documenting `--network host` cleanly in Kaizian's docs and developer skills.
-- [x] Silence GRUB boot beep and live console PC speaker in [iso/build.sh](iso/build.sh) (`fa6c199`).
+- [x] Silence GRUB boot beep and live console PC speaker in [iso/build.sh](iso/build.sh) (`fa6c199`) and publish the `kaizian-0.1.0-alpha` prerelease on `main`.
+- [x] Keep `fcitx5-mozc` Setup hidden from the application launcher (`3597b0a`) and refresh Theme Sync app icons when Kaizian's drawn icon set updates (`73f1143`).
 
 ### 0.7 Finish Interactive Verification & Small UX Polish
 - [ ] Complete hands-on hardware checks for Omasnap (`Print` / region drag, window pick, editor, OCR, pin, scroll capture), Plain (`kaizian-launch-editor`), Voxtype dictation, lock-before-suspend, and the Welcome AI switch + floating rule.
@@ -76,38 +77,36 @@ Low-risk cleanups that remove upstream clutter, fix known image-build rough edge
 
 ---
 
-## Phase 1 — Streamlined Wayland Plugin & Channel Packaging Baseline *(Low–Medium Complexity)*
+## Phase 1 — Streamlined Wayland Plugin & Channel Packaging Baseline *(Complete)*
 
-Stay on Debian `trixie` + `trixie-backports` for Hyprland (`0.55.2`), its ecosystem libraries, Quickshell (`0.3.0`), and system **Qt 6.8.2** so Debian's maintainers carry upstream CVE and security tracking, while packaging only what Debian lacks or ships out-of-ABI (`kaizian-hyprbars`, plus optional on-demand `kaizian-quickshell`). The resulting `.deb` packages use channel-neutral versions in `out/debs/` for immediate local/image testing and zero-rebuild promotion across `dev`, `test`, and `stable` in Phase 3.
+Stay on Debian `trixie` + `trixie-backports` for Hyprland (`0.55.2`), its ecosystem libraries, Quickshell (`0.3.0`), and system **Qt 6.8.2** so Debian's maintainers carry upstream CVE and security tracking, while packaging only what Debian lacks or ships out-of-ABI (`kaizian-hyprbars`, plus optional on-demand `kaizian-quickshell`). The resulting `.deb` packages use channel-neutral versions in `out/debs/` for immediate local/image testing and zero-rebuild promotion across `dev`, `test`, and `stable`.
 
 ### 1.1 ABI-Locked `kaizian-hyprbars` `.deb` Against `trixie-backports`
-- [x] Build `kaizian-hyprbars` in a clean Debian 13 container directly against `trixie-backports`'s `hyprland-dev` (`0.55.2+ds-1~bpo13+1`), fixing Debian's ABI-mismatched `hyprland-plugin-hyprbars 0.53.0` package and unblocking Phase 2 Floating Mode dynamic headers:
-  - Pin the matching upstream `hyprwm/hyprland-plugins` commit (`3aa21f2e0ca72412f1b434c3126f8f1fec3c716c` for `0.55.2`), declaring `Depends: hyprland (= <exact-bp-version>), ${hyprland:ABI}` so `apt` prevents partial-upgrade ABI mismatches.
-  - Build on the `trixie-backports` snapshot that Hyprland was itself built on: the live archive's `hyprutils`, `aquamarine`, and `hyprgraphics` headers have since moved on, which Hyprland's ABI hash does not detect.
-  - Add an automated backports-bump check/rebuild trigger (`debs/check-hyprland-bp.sh`) that detects when `trixie-backports` advances `hyprland`, rebuilds `kaizian-hyprbars` against the new `hyprland-dev`, verifies ABI hash parity, and queues promotion.
+- [x] Build `kaizian-hyprbars` (`0.55.2+git20260512.3aa21f2-1kaizian3~deb13`) in a clean Debian 13 container directly against `trixie-backports`'s `hyprland-dev` (`0.55.2+ds-1~bpo13+1`), fixing Debian's ABI-mismatched `hyprland-plugin-hyprbars 0.53.0` package and unblocking Phase 2 Floating Mode dynamic headers:
+  - Pinned matching upstream `hyprwm/hyprland-plugins` commit (`3aa21f2e0ca72412f1b434c3126f8f1fec3c716c` for `0.55.2`) with backports/fixes (`stencil-mask.patch`, `fg-color-lua.patch`, and `zz-round-blur.patch` for clean blurred rounded corners), declaring `Depends: hyprland (= <exact-bp-version>), ${hyprland:ABI}`.
+  - Built on the `trixie-backports` snapshot (`20260604T204126Z`) that Hyprland was built on so `hyprutils`, `aquamarine`, and `hyprgraphics` headers match exactly.
+  - Added automated daily backports check/rebuild tooling (`debs/check-hyprland-bp.sh` + `debs/systemd/kaizian-hyprbars-check@.{service,timer}`), nested-Hyprland container smoke test (`tests/debs-smoke.sh`, 20/20 passing), and hardware verification.
+  - Wired `kaizian-archive-keyring` + `kaizian-hyprbars` installation into [chroot/image.sh](chroot/image.sh), [image/build.sh](image/build.sh), and the package map (`147333a` on `dev`), and published `1kaizian3` live to `trixie-kaizian-{dev,test,stable}` (pending ISO rebuild & VM verification).
 
 ### 1.2 Optional On-Demand `kaizian-quickshell` `.deb` (System Qt 6.8.2)
-- [ ] Keep `trixie-backports`'s `quickshell` (`0.3.0`) as the default; maintain a ready-to-build `kaizian-quickshell` `.deb` recipe (`0.3.2+git20261017.9b0f339`) compiled against Debian 13's system **Qt 6.8.2**, built and shipped **only if** a Quickshell `0.3.0` bug blocks Kaizian before `trixie-backports` picks up `0.3.2`.
-- [ ] **Architectural rule**: Keep Debian 13's system Qt 6.8.2 rather than bundling or replacing Qt 6.9/6.10 system-wide — this preserves binary compatibility with Debian's KDE Frameworks (`libkf6*`), `qtengine`, `qt6-gtk-platformtheme`, `Plain`, `Omasnap`, and ensures Qt itself receives Debian security updates automatically.
+- [x] Keep `trixie-backports`'s `quickshell` (`0.3.0`) as the default and stage the ready-to-build on-demand `kaizian-quickshell` `.deb` recipe (`debs/recipes/quickshell/`, `0.3.2+git20261017.9b0f339`) compiled against Debian 13's system **Qt 6.8.2** — built and shipped **only if** a Quickshell `0.3.0` bug blocks Kaizian before `trixie-backports` picks up `0.3.2`.
+- [x] **Architectural rule**: Keep Debian 13's system Qt 6.8.2 rather than bundling or replacing Qt 6.9/6.10 system-wide — preserving binary compatibility with Debian's KDE Frameworks (`libkf6*`), `qtengine`, `qt6-gtk-platformtheme`, `Plain`, `Omasnap`, and automatic Debian Qt security updates.
 
 ### 1.3 Hyprland 0.55 Compatibility Patches & Backports Upgrade Path
-- [ ] Keep the existing Hyprland `0.55` compatibility patches in [patches/apply.sh](patches/apply.sh) (#3 `qconsole.lua`, #8 `monitor-workspaces.lua` / `qconsole.lua`, #10 `monitor-settings.lua`), the `IpcRegistry.qml` Quickshell `0.3.0` patch, and [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua)'s two-modifier Voxtype release chords while `trixie-backports` remains on `0.55.2` / `0.3.0`.
+- [x] Keep the existing Hyprland `0.55` compatibility patches in [patches/apply.sh](patches/apply.sh) (#3 `qconsole.lua`, #8 `monitor-workspaces.lua` / `qconsole.lua`, #10 `monitor-settings.lua`), the `IpcRegistry.qml` Quickshell `0.3.0` patch, and [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua)'s two-modifier Voxtype release chords while `trixie-backports` remains on `0.55.2` / `0.3.0`.
 - [ ] Retire #3, #8, #10 (and migrate `bindings.lua` two-modifier release chords to `hl.on("input.keyboard.key", ...)`) cleanly once `trixie-backports` advances to Hyprland `0.57+` (and retire `IpcRegistry.qml` once `0.3.2+` lands). Keep the verified 18-package Hyprland `0.57.2` + Quickshell `0.3.2` self-hosting plan archived as a deferred escape hatch if `trixie-backports` ever stalls permanently.
 
 ### 1.4 Channel-Neutral Packaging & 1.0 Security-Only Maintenance Policy
-- [x] Define channel-neutral `.deb` versioning (`<upstream>-1kaizian<rev>~deb13`) and provenance metadata (`XB-Kaizian-*`) for zero-rebuild `dev` &rarr; `test` &rarr; `stable` promotion.
-- [ ] Define the post-1.0 **Baseline Freeze Protocol**:
-  - Pin exact upstream tags/commits in `trixie-kaizian-stable` (frozen read-only at 1.0 release) for Kaizian first-party apps, `kaizian-hyprbars`, Ghostty, and packaged extras.
-  - Rely on Debian `trixie-security` and `trixie-backports` for base OS, Qt `6.8.2`, Hyprland, and Quickshell CVEs; only CVE/security patches, crash fixes, hardware-enablement backports, and automated `kaizian-hyprbars` rebuilds on `trixie-backports` Hyprland bumps enter `trixie-kaizian-security`.
-  - Document the post-1.0 feature request gate: new features can still be requested after 1.0 for `dev`/future releases, but undergo heavy scrutiny — they must meaningfully improve UX, preserve configurable and straightforward system operations, avoid unnecessary bloat or stability risks, and not introduce immature projects or poorly supported AI-coded applications (AI-coded apps are not automatically denied, but are closely scrutinized for maturity and support).
+- [x] Defined channel-neutral `.deb` versioning (`<upstream>-1kaizian<rev>~deb13`), `XB-Kaizian-*` provenance metadata, and zero-rebuild `dev` &rarr; `test` &rarr; `stable` promotion (`debs/promote.sh`, including the `conf/stable.frozen` 1.0 freeze lock).
+- [x] Defined the post-1.0 **Baseline Freeze Protocol** and feature-request gate: pin `trixie-kaizian-stable` read-only at 1.0, rely on Debian `trixie-security`/`trixie-backports` for OS/Qt/Hyprland/Quickshell CVEs, route Kaizian security/ABI fixes through `trixie-kaizian-security`, and scrutinize post-1.0 feature requests heavily for UX value, configurable/straightforward operations, zero bloat, and software maturity (closely scrutinizing AI-coded apps).
 
 ---
 
-## Phase 2 — First-Class Floating Mode: Dynamic Window Headers & Windows 11-Style Window Management *(Medium–High Complexity, High Impact)*
+## Phase 2 — First-Class Floating Mode: Dynamic Window Headers & Windows 11-Style Window Management *(In Progress — Milestone B Largely Complete)*
 
 Built on Debian `trixie-backports` Hyprland + Phase 1's ABI-locked `kaizian-hyprbars`, making Floating Mode feel as intentional, fast, and polished as Tiling Mode — welcoming Windows/macOS switchers while keeping Hyprland's speed and keyboard muscle memory.
 
-### 2.1 Milestone A — Keyboard Snapping & Pre-Snap Geometry Memory *(Easy–Medium Win)*
+### 2.1 Milestone A — Keyboard Snapping & Pre-Snap Geometry Memory *(Easy–Medium Win — Up Next)*
 - [ ] Build a lightweight window-management helper (`kaizian-snap`, Lua + `hyprctl` IPC daemon/script reading usable monitor workareas via `hyprctl monitors -j` reserved insets on `0.55.2`, seamlessly adopting native Lua `monitor.reserved` when `0.57+` lands) that records each floating window's **pre-snap geometry** (`x, y, w, h`) before snapping or maximizing so restoring returns the window to its exact previous size and position.
 - [ ] Implement Windows 11-style floating hotkeys (active when a window is floating or workspace default is `floating`, without breaking tiling bindings):
   - `Super+Left` / `Super+Right` — snap to left/right 50% workarea (accounting for Buoybar/Dock reserved area and `gaps_in`/`gaps_out`).
@@ -117,16 +116,12 @@ Built on Debian `trixie-backports` Hyprland + Phase 1's ABI-locked `kaizian-hypr
 - [ ] Expose mode switching (`Tiling` / `Floating` / `Scrolling`) cleanly in `kaizian-layout` and [WindowsSection.qml](apps/settings/sections/WindowsSection.qml).
 
 ### 2.2 Milestone B — Dynamic Window Headers (`kaizian-hyprbars` + Theme Sync)
-- [ ] Enable `kaizian-hyprbars` (already built and ABI-locked in Phase 1) with dynamic per-window titlebar visibility:
-  - Default rule: **show headers on floating windows only** (`hyprbars:no_bar` unset for `floating:true`, enabled automatically when tiled).
-  - Setting in **Settings > Windows** (`apps/settings/sections/WindowsSection.qml`): `Floating windows only` (default) / `Always` / `Never`, plus header height and button order (Right-aligned Windows/Kaizian style vs. Left-aligned macOS style).
-- [ ] Integrate `kaizian-hyprbars` styling into **Theme Sync (`org.kaizian.chroma`)**:
-  - Dynamically update bar background, title text color, active/inactive border contrast, and button glyphs from the active theme's `colors.toml` without restarting Hyprland.
-  - Match Kaizian's `decoration:rounding = 12` seamlessly.
-- [ ] Standard header ergonomics:
-  - Close, Maximize/Restore, and Minimize buttons (minimize moves window to special workspace/minimized tray recognized by `org.kaizian.dock` and Buoybar taskbar).
-  - Double-click titlebar to maximize/restore.
-  - Dragging a maximized or snapped window by its header restores its pre-snap size centered proportionally under the cursor, matching Windows 11 behavior.
+- [x] Enable `kaizian-hyprbars` with dynamic per-window titlebar visibility ([files/defaults/hypr/kaizian-titlebars.lua](files/defaults/hypr/kaizian-titlebars.lua), `dc3b7a4`–`cb8031d`):
+  - Shows headers on floating windows by default across all windows including browsers (`76643bc`), wired into **Settings > Windows** ([WindowsSection.qml](apps/settings/sections/WindowsSection.qml)): `Floating windows only` / `Always` / `Never`, header height (`28` default), and button side (Right/Left).
+- [x] Integrate `kaizian-hyprbars` styling into **Theme Sync**:
+  - Syncs bar background, title text color, Nerd Font button icons, light/dark icon contrast (`9104919`, `3cd9461`), blurred translucent bar rendering (`96ed70a`), clean rounded blurred corners (`cb8031d` / `zz-round-blur.patch`), and floating-workspace inactive opacity floor (`18a56b0`).
+- [x] Ship Close, Maximize/Restore, and Minimize header buttons + `Super+M` (`bin/kaizian-window`, `74a6e89`), minimizing cleanly to `org.kaizian.dock` and Buoybar taskbar (with auto-show while any window is minimized and Settings option for floating workspaces).
+- [ ] Remaining Milestone B ergonomics: double-click titlebar to maximize/restore, and dragging a maximized or snapped window by its header to restore its pre-snap size centered proportionally under the cursor (paired with Milestone A pre-snap memory).
 
 ### 2.3 Milestone C — Mouse Edge-Drag Snapping, Ghost Previews & Snap Layouts Overlay
 - [ ] **Edge & Corner Drag Snapping**: Monitor pointer + window drag state (`hyprctl` cursor/window events) so dragging a floating window to the top edge (maximize), left/right edges (50% halves), or screen corners (25% quadrants) renders a translucent **Quickshell layer-shell ghost zone preview** and snaps on mouse release.
@@ -137,18 +132,18 @@ Built on Debian `trixie-backports` Hyprland + Phase 1's ABI-locked `kaizian-hypr
 
 ---
 
-## Phase 3 — Signed Kaizian APT Repository & `.deb` Packaging Foundation *(Medium Complexity)*
+## Phase 3 — Signed Kaizian APT Repository & `.deb` Packaging Foundation *(In Progress — 3.1 Live)*
 
 Eliminate raw root-tree copies (`extras/build.sh` writing straight into `/usr`) and unmanaged install scripts so `dpkg`/`apt` owns every file on disk and every upgrade/rollback is atomic and reversible via Snapper.
 
 ### 3.1 Signed APT Repository Infrastructure
-- [ ] Stand up a static signed APT repository (`reprepro` or `aptly`, hostable on GitHub Pages/Releases, Cloudflare R2, or S3) with a shared content-addressed `pool/` and suites aligned to Kaizian's git branches, publishing Phase 1's `kaizian-hyprbars` (and optional `kaizian-quickshell` if activated) plus Kaizian apps and extras with zero-rebuild promotion:
-  - `trixie-kaizian-dev` — active development builds from `dev`.
-  - `trixie-kaizian-test` — staging/release-candidate packages promoted from `dev` for validation on `test`.
-  - `trixie-kaizian-stable` — pinned release baseline packages promoted from `test` for `main`.
-  - `trixie-kaizian-security` — post-1.0 security-only and critical-bugfix updates.
-- [ ] Create `kaizian-archive-keyring` (GPG public key installed under `/usr/share/keyrings/kaizian-archive-keyring.gpg`) and channel-managed DEB822 source config `/etc/apt/sources.list.d/kaizian.sources` (`Signed-By`, explicit pin priorities so Kaizian packages never get accidentally overwritten by Debian or vice versa, and deterministic switching between `dev`, `test`, and `stable`).
-- [ ] Automate package signing and `Packages` / `InRelease` regeneration in a single reproducible build/publish script.
+- [x] Stood up the live static signed APT repository at `https://nobledoodle.github.io/kaizian-pkg/apt` (`reprepro`, shared `pool/`, `Acquire-By-Hash: yes`, zero-rebuild promotion via [debs/promote.sh](debs/promote.sh)) publishing `kaizian-archive-keyring` (`2026.12-1kaizian1~deb13`) and `kaizian-hyprbars` (`0.55.2+git20260512.3aa21f2-1kaizian3~deb13`):
+  - `trixie-kaizian-dev` — active development builds from `dev` *(populated)*.
+  - `trixie-kaizian-test` — staging/release-candidate packages promoted from `dev` *(populated)*.
+  - `trixie-kaizian-stable` — pinned release baseline packages promoted from `test` *(populated)*.
+  - `trixie-kaizian-security` — post-1.0 security-only and critical-bugfix updates *(ready & signed)*.
+- [x] Created [debs/recipes/kaizian-archive-keyring/](debs/recipes/kaizian-archive-keyring/) (`/usr/share/keyrings/kaizian-archive-keyring.gpg`) and wired DEB822 `/etc/apt/sources.list.d/kaizian.sources`, `/etc/kaizian/channel`, and `/etc/apt/preferences.d/kaizian-channel` (pinning Kaizian at `990` and `hyprland-plugin-hyprbars` at `-10`) into [chroot/image.sh](chroot/image.sh) (`147333a` on `dev`).
+- [x] Automated offline-key GPG signing, signature verification, and `tests/archive-test.sh` tamper/HTTP tests in [debs/publish.sh](debs/publish.sh).
 
 ### 3.2 Convert All `extras/build.sh` Binaries & Scripted Installs to `.deb` Packages
 - [ ] Package every binary currently built into `out/extras/<name>/root/` in [extras/build.sh](extras/build.sh) as a proper `.deb` (with `debian/control`, accurate `Depends:`, `Provides:`, `Replaces:`, and maintainer scripts):
