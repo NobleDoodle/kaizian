@@ -5,7 +5,7 @@
 <h1 align="center">Kaizian</h1>
 
 <p align="center">
-  <strong>Continuous improvement on Omarchy, built on Debian 13.</strong><br>
+  <strong>Many small improvements on Omarchy, built on Debian 13.</strong><br>
   <em>Your choice, not chef's choice.</em>
 </p>
 
@@ -29,7 +29,7 @@
 
 ## The Story
 
-**Kaizian** takes its name from the Japanese word **Kaizen** (*改善* — *kai* "change" + *zen* "good"): the practice of continuous, thoughtful improvement rather than chasing reinvention for its own sake.
+**Kaizian** takes its name from the Japanese word **Kaizen** (*改善* — *kai* "change" + *zen* "good"): the practice of many small, thoughtful improvements rather than chasing reinvention for its own sake.
 
 [Omarchy](https://omarchy.org/) 4.6 proved how fast, cohesive, and joyful a keyboard-first Hyprland desktop can feel. Kaizian brings that complete desktop experience onto the rock-solid foundation of **Debian 13 (trixie)** — `apt`, predictable releases, broad hardware support, and an offline image-based installer with LUKS2 encryption, Btrfs subvolumes, and automatic bootable Snapper snapshots on Limine around every package transaction.
 
