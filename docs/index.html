@@ -374,7 +374,7 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
           <div class="section-kicker">Where Kaizian Is Going</div>
           <h2>Public Roadmap</h2>
           <p>
-            Kaizian pairs Debian 13 and <code>trixie-backports</code> with a signed Kaizian APT repository for its own apps and plugins — frozen at 1.0 for security-only maintenance.
+            Kaizian pairs Debian 13 and <code>trixie-backports</code> with a signed Kaizian APT repository for its own apps and plugins — frozen at 1.0 for security-only <code>stable</code> updates, while post-1.0 feature requests remain open under strict UX, maturity, and stability scrutiny.
           </p>
         </div>
 
@@ -474,7 +474,7 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
             <span class="story-kanji">Contributing</span>
             <h3>Debian-first &amp; test-isolated</h3>
             <p>
-              Dependencies follow strict Debian priority (<code>trixie</code> &rarr; backports &rarr; signed vendor repos &rarr; digest-verified releases &rarr; capped containers). Test in scratch XDG homes without touching live desktops, and use the issue/PR templates.
+              Dependencies follow strict Debian priority (<code>trixie</code> &rarr; backports &rarr; signed vendor repos &rarr; digest-verified releases &rarr; capped containers). Test in scratch XDG homes without touching live desktops; post-1.0 feature requests are welcome under heavy scrutiny against bloat, immature or poorly supported software (including unvetted AI-coded apps), and stability regressions.
             </p>
             <div class="card-links">
               <a class="card-link" href="https://github.com/NobleDoodle/kaizian/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>

@@ -6,7 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check [ROADMAP.md](../blob/main/ROADMAP.md) first to see if this is already planned or intentionally out of scope.
+        Please check [ROADMAP.md](../blob/main/ROADMAP.md) and [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) first to see if this is already planned or intentionally out of scope.
+        Post-1.0 feature requests are welcome for `dev` and future releases, but undergo **heavy scrutiny**: proposals must genuinely improve UX without breaking Kaizian's foundations, keep system operations configurable and straightforward, add no unnecessary bloat or stability risk, and avoid immature projects or poorly supported AI-coded applications (AI-coded apps are not automatically denied, but are closely scrutinized for maturity and ongoing support).
   - type: textarea
     id: problem
     attributes:
@@ -27,4 +28,6 @@ body:
       label: Roadmap & Philosophy Alignment
       options:
         - label: Follows "your choice, not chef's choice" (keeps defaults reversible / optional)
+        - label: Keeps system operations configurable and straightforward without unnecessary bloat
+        - label: Avoids immature projects or poorly supported applications and does not jeopardize system stability
         - label: Uses Debian 13 packages or clean self-contained tooling rather than unmaintained external dependencies

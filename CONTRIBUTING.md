@@ -16,8 +16,17 @@ Before opening an issue or pull request, please read our [Code of Conduct](CODE_
   4. Digest-verified upstream releases
   5. Reproducible container source builds (memory-capped) as a last resort
 - **Focused app scope**: Unmigrated Omarchy apps marked `dropped` in `packages/` are intentionally excluded so Kaizian stays lean.
-- **Post-1.0 stability**: Kaizian aims for a pinned, reliable Hyprland/Quickshell baseline that receives security patches and critical bugfixes rather than churn for its own sake.
+- **Post-1.0 stability**: Kaizian aims for a pinned, reliable Hyprland/Quickshell baseline on `stable` that receives security patches and critical bugfixes rather than churn for its own sake. New features may still be requested after 1.0, subject to strict scrutiny (see below).
 - **American English** across documentation, UI strings, and commit messages.
+
+### Post-1.0 Feature Request Policy
+
+While the `1.0` `stable` baseline stays focused on security patches and critical bugfixes, **new feature requests remain welcome after 1.0** for `dev` and future releases. Every post-1.0 proposal is held to **heavy scrutiny** against four requirements:
+
+1. **Measurable UX improvement without breaking foundations:** It must clearly improve the overall user experience and fit Kaizian's core design rather than breaking from the project's foundations.
+2. **Configurable and straightforward operations:** It must keep system operations configurable, reversible, and straightforward (*"your choice, not chef's choice"*), without adding opaque complexity.
+3. **No unnecessary bloat or stability risk:** It must not introduce unnecessary bloat or anything that jeopardizes system stability.
+4. **Mature, well-supported software:** It must not add immature projects or immature, poorly supported AI-coded applications. AI-coded applications are **not automatically denied**, but they will be closely scrutinized for maturity, reliability, maintainability, and ongoing support.
 
 ---
 
