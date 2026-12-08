@@ -374,4 +374,60 @@ fi
 [[ ! -e $O/shell/plugins/dock && ! -e $O/bin/omarchy-dock ]] || fail "built-in dock files still present"
 ok "Built-in 4.6 dock removed (System Layout + org.kaizian.dock takes over)"
 
+# fastfetch 2.40 (Debian) prints the whole logo, moves the cursor back up and prints the
+# modules beside it; newer ones print both row by row. About counts newlines to size its
+# window, so it came out twice as tall, and it reads the logo's color off one row, where 2.40
+# sets it only once, above the first: the sheen then repainted the logo in the text color.
+f=$O/bin/omarchy-launch-about
+[[ -f $f ]] || fail "omarchy-launch-about is gone upstream"
+python3 - "$f" <<'PY' || fail "omarchy-launch-about: the layout measurement changed upstream"
+import sys
+p = sys.argv[1]
+s = open(p).read()
+if "# Kaizian: fastfetch 2.40" not in s:
+    for old, new in (
+        ("""  LAYOUT_ROWS=$(printf '%s' "$rendered" | wc -l)\n""",
+         """  # Kaizian: fastfetch 2.40 goes back up over the logo; those rows are not new ones.
+  local up
+  for up in $(printf '%s' "$rendered" | grep -oE "$ESC\\\\[[0-9]+A" | tr -dc '0-9\\n'); do
+    LAYOUT_ROWS=$(( LAYOUT_ROWS - up ))
+  done\n"""),
+        ("""  [[ $row =~ ^(($ESC\\[[0-9;]*m)+) ]] && LOGO_COLOR=${BASH_REMATCH[1]}\n""",
+         """  # Kaizian: fastfetch 2.40 sets the color once, above the logo.
+  [[ -n $LOGO_COLOR ]] ||
+    LOGO_COLOR=$(printf '%s' "$rendered" | head -n "$LOGO_ROW" | grep -oE "$ESC\\\\[[0-9;]*m" | tr -d '\\n')\n"""),
+    ):
+        if s.count(old) != 1:
+            sys.exit(1)
+        s = s.replace(old, old + new)
+    open(p, "w").write(s)
+PY
+bash -n "$f" || fail "omarchy-launch-about no longer parses"
+ok "omarchy-launch-about (window height and logo color with fastfetch 2.40)"
+
+# About's lines: fastfetch 2.40 hands one command's format on to every later command without
+# its own (the CPU details' tree bars showed up all over), Debian's sh prints echo's -e, and
+# the package channel is read from pacman's files, which Kaizian doesn't have.
+f=$O/etc/fastfetch/config.jsonc
+[[ -f $f ]] || fail "etc/fastfetch/config.jsonc is gone upstream"
+python3 - "$f" <<'PY' || fail "fastfetch config: the channel or theme line changed upstream"
+import json, sys
+p = sys.argv[1]
+c = json.load(open(p))
+cmds = [m for m in c["modules"] if isinstance(m, dict) and m.get("type") == "command"]
+channel = [m for m in cmds if "omarchy-version-channel" in m["text"]]
+theme = [m for m in cmds if "omarchy-theme-current" in m["text"]]
+done = all("format" in m for m in cmds)
+if len(theme) != 1 or len(channel) != (0 if done else 1):
+    sys.exit(1)
+c["modules"] = [m for m in c["modules"] if m not in channel]
+for m in cmds:
+    m.setdefault("format", "{result}")
+theme[0]["text"] = theme[0]["text"].replace("echo -e ", "echo ").replace("\\e[", "\x1b[")
+with open(p, "w") as f:
+    json.dump(c, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+PY
+ok "About's lines (fastfetch 2.40, dash, no package channel)"
+
 echo "kaizian patches: all applied to $O"
