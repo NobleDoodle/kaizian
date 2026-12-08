@@ -313,7 +313,7 @@ PanelWindow {
       color: Util.alpha(window.dockBaseBg, window.dockOpacity)
       borderSpec: window.usesThemeBorder
         ? Border.withWidth(Border.hyprlandActiveSpec(Commons.Color.accent, window.floatBorderW), window.floatBorderW)
-        : Border.surfaceSpec("dock", "border", Util.alpha(Commons.Color.foreground, 0.16), 1)
+        : Border.none()
       opacity: window.tucked ? 0 : 1
       visible: opacity > 0.01
 
