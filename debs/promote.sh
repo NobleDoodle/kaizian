@@ -11,7 +11,7 @@
 # The archive is a local reprepro tree in out/repo (KAIZIAN_REPO changes it). The change is
 # made on a copy, every package must install from the target suite, and only then does the
 # copy take the archive's place. A file out/repo/conf/stable.frozen closes stable for good
-# (the 1.0 freeze). Nothing is signed or uploaded here: that comes with the public archive.
+# (the 1.0 freeze). Nothing is signed or uploaded here: debs/publish.sh does that, around this.
 set -Eeuo pipefail
 die() { echo "promote.sh: $*" >&2; exit 1; }
 SUITES=(dev test stable security)
@@ -57,6 +57,18 @@ if [[ ${1:-} == --inside ]]; then
     # The same bytes: what the target index promises, and what is in the pool.
     holds "$to" || die "trixie-kaizian-$to does not hold exactly these builds afterwards"
     rp checkpool
+
+    # Signatures from before no longer fit. By-hash copies of the indexes let apt fetch the
+    # ones its Release names even while a web cache still holds the previous ones.
+    rm -f /repo/dists/*/InRelease /repo/dists/*/Release.gpg
+    for rel in /repo/dists/*/Release; do
+        sed -i '/^Acquire-By-Hash:/d; s/^Codename: .*/&\nAcquire-By-Hash: yes/' "$rel"
+        while read -r sum _ f; do
+            i=${rel%/*}/$f
+            [[ $f == */Packages* && -f $i ]] || continue
+            install -D -m 0644 "$i" "${i%/*}/by-hash/SHA256/$sum"
+        done < <(awk '/^[^ ]/ {on = ($1 == "SHA256:")} on && /^ /' "$rel")
+    done
 
     # Can a Debian 13 machine install them from the target suite?
     echo "deb [trusted=yes] file:/repo trixie-kaizian-$to main" > /etc/apt/sources.list.d/kaizian.list
