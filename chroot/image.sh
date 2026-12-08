@@ -19,6 +19,10 @@ DEBIAN_MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
 UPSTREAM_REPO=${UPSTREAM_REPO:-https://github.com/omacom/omarchy.git}
 UPSTREAM_REF=${UPSTREAM_REF:-v4.6.0}
 MAPPER=${MAPPER:-root}
+KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL:-stable}
+KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL/#main/stable}
+[[ $KAIZIAN_CHANNEL =~ ^(dev|test|stable)$ ]] || die "KAIZIAN_CHANNEL must be dev, test, or stable (got: $KAIZIAN_CHANNEL)"
+KAIZIAN_APT_URL=${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}
 
 
 # The image builds no initramfs: each one would be thrown away, because the machine's
@@ -188,6 +192,67 @@ install_backports hyprland uwsm xdg-desktop-portal-hyprland \
 # polkitd; Omarchy's menu actions ask through it), libgtk-3-bin (gtk-launch: the
 # launcher and dock start apps with it). Nautilus is the preinstalled default file
 # manager (Folio is not coming to Kaizian; `kaizian default files` switches to others).
+
+# =====================================================================================
+# 8b. Kaizian APT repository and ABI-locked hyprbars
+# =====================================================================================
+log "Configuring Kaizian APT repository ($KAIZIAN_CHANNEL) and installing kaizian-hyprbars..."
+mkdir -p /etc/kaizian /etc/apt/sources.list.d /etc/apt/preferences.d /usr/share/keyrings
+# shellcheck source=../debs/versions.env
+source "$HERE/debs/versions.env"
+key_asc=$HERE/debs/recipes/kaizian-archive-keyring/kaizian-archive-keyring.asc
+[[ -r $key_asc ]] || die "missing Kaizian archive key: $key_asc"
+key_tmp=$(mktemp -d)
+got_fpr=$(gpg --batch --quiet --homedir "$key_tmp" --show-keys --with-colons "$key_asc" 2>/dev/null |
+    awk -F: '$1 == "pub" { pub = 1; next } pub && $1 == "fpr" { print $10; pub = 0 }' | sort)
+want_fpr=$(printf '%s\n' $KAIZIAN_KEY_FPR | sort)
+[[ -n $got_fpr && $got_fpr == "$want_fpr" ]] || {
+    rm -rf "$key_tmp"
+    die "Kaizian archive key fingerprint mismatch: got '$got_fpr', expected '$want_fpr'"
+}
+gpg --batch --dearmor < "$key_asc" > /usr/share/keyrings/kaizian-archive-keyring.gpg
+chmod 0644 /usr/share/keyrings/kaizian-archive-keyring.gpg
+rm -rf "$key_tmp"
+
+printf '%s\n' "$KAIZIAN_CHANNEL" > /etc/kaizian/channel
+chmod 0644 /etc/kaizian/channel
+
+cat > /etc/apt/sources.list.d/kaizian.sources <<KAIZIAN_SRC
+# Managed by kaizian-channel. Do not edit by hand.
+Types: deb
+URIs: $KAIZIAN_APT_URL
+Suites: ${SUITE}-kaizian-${KAIZIAN_CHANNEL} ${SUITE}-kaizian-security
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/kaizian-archive-keyring.gpg
+KAIZIAN_SRC
+chmod 0644 /etc/apt/sources.list.d/kaizian.sources
+
+cat > /etc/apt/preferences.d/kaizian-channel <<KAIZIAN_PIN
+# Managed by kaizian-channel (active channel: $KAIZIAN_CHANNEL)
+Package: *
+Pin: release o=Kaizian,n=${SUITE}-kaizian-${KAIZIAN_CHANNEL}
+Pin-Priority: 990
+
+Package: *
+Pin: release o=Kaizian,n=${SUITE}-kaizian-security
+Pin-Priority: 990
+
+# Prevent trixie-backports's ABI-mismatched 0.53.0 hyprbars from shadowing kaizian-hyprbars.
+Package: hyprland-plugin-hyprbars
+Pin: release a=${SUITE}-backports
+Pin-Priority: -10
+KAIZIAN_PIN
+chmod 0644 /etc/apt/preferences.d/kaizian-channel
+
+apt-get update -o APT::Update::Error-Mode=any
+if ! apt-get install -y --no-install-recommends kaizian-archive-keyring kaizian-hyprbars; then
+    installed_hypr=$(dpkg-query -W -f='${Version}' hyprland 2>/dev/null || echo none)
+    cand_hyprbars=$(apt-cache policy kaizian-hyprbars 2>/dev/null | awk '/Candidate:/ { print $2; exit }' || echo none)
+    die "failed to install kaizian-archive-keyring / kaizian-hyprbars from ${SUITE}-kaizian-${KAIZIAN_CHANNEL} (hyprland=$installed_hypr, kaizian-hyprbars candidate=$cand_hyprbars). Run debs/check-hyprland-bp.sh --check or promote matching packages to $KAIZIAN_CHANNEL first."
+fi
+apt-get update -o APT::Update::Error-Mode=any
+
 APT_TARGET="${SUITE}-backports" install_available xdg-desktop-portal-gtk fwupd || true
 # More Recommends a desktop needs (the ones Debian's own desktop installs pull in):
 # librsvg2-common draws SVG icons in GTK (without it every scalable/symbolic icon is the
@@ -299,6 +364,8 @@ for c in wpa_supplicant NetworkManager Xwayland nautilus Hyprland quickshell uws
     command -v "$c" >/dev/null || missing+=("$c")
 done
 [[ -f /usr/lib/x86_64-linux-gnu/security/pam_gnome_keyring.so ]] || missing+=(pam_gnome_keyring.so)
+[[ -f /usr/lib/x86_64-linux-gnu/hyprland/plugins/hyprbars.so ]] || missing+=(hyprbars.so)
+[[ -f /usr/share/keyrings/kaizian-archive-keyring.gpg ]] || missing+=(kaizian-archive-keyring.gpg)
 ((${#missing[@]} == 0)) || die "the image is missing: ${missing[*]}"
 # Omarchy's shell is the notification server: another one would claim the name first.
 rival=$(grep -lx 'Name=org.freedesktop.Notifications' /usr/share/dbus-1/services/*.service 2>/dev/null || true)
@@ -321,6 +388,7 @@ rm -rf /tmp/* /var/tmp/* /root/.cache
 {
     echo "built=$(date -u +%Y-%m-%dT%H:%MZ)"
     echo "suite=$SUITE"
+    echo "channel=$KAIZIAN_CHANNEL"
     echo "omarchy=$UPSTREAM_REF"
     echo "kernel=$kver"
     echo "limine=$got"

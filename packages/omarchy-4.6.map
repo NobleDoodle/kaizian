@@ -115,7 +115,7 @@ obsidian                     later
 omacalc                      build                                  # 0.4.2, CMake against Debian's Qt 6.8
 omacut                       dropped                                # not shipped on Kaizian
 omarchy-boot-secure          none                                   # Kaizian boots through Limine without Secure Boot
-omarchy-hyprland-titlebars   none                                   # plugin pinned to Hyprland 0.57.2: cannot load on 0.55
+omarchy-hyprland-titlebars   repo  kaizian-hyprbars                 # Kaizian apt repo (ABI-locked to trixie-backports Hyprland), configured in chroot/image.sh
 omarchy-local-ai             dropped                                # not shipped on Kaizian
 omarchy-nvim                 dropped                                # not shipped on Kaizian
 omarchy-power-profiles-daemon apt   power-profiles-daemon

@@ -29,6 +29,8 @@ if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
     # Host networking: Kaizian's firewall leaves bridged containers without a network.
     exec "$engine" run --rm --privileged --network host --memory="$IMAGE_MEM" \
         -e KAIZIAN_IMAGE_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" -e KERNEL_FROM="${KERNEL_FROM:-stable}" \
+        -e KAIZIAN_CHANNEL="${KAIZIAN_CHANNEL:-stable}" \
+        -e KAIZIAN_APT_URL="${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}" \
         -v "$REPO":/src:ro -v "$OUT":/out -v "$work_host":/work"$devopts" \
         "docker.io/library/debian:$SUITE" /src/image/build.sh /out
 fi
@@ -64,6 +66,8 @@ printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod 0755 "$R/usr/s
 
 echo "== image stage (chroot/image.sh)"
 chroot "$R" /usr/bin/env -i HOME=/root TERM=dumb SUITE="$SUITE" DEBIAN_MIRROR="$MIRROR" KERNEL_FROM="${KERNEL_FROM:-stable}" \
+    KAIZIAN_CHANNEL="${KAIZIAN_CHANNEL:-stable}" \
+    KAIZIAN_APT_URL="${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}" \
     PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     /opt/kaizian-installer/chroot/image.sh
 
