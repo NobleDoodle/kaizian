@@ -1624,17 +1624,18 @@ Item {
       readonly property bool islandMode: root.compact && root.floating && !root.vertical
       anchors.top: parent.top
       anchors.bottom: parent.bottom
-      anchors.left: islandMode ? undefined : parent.left
-      anchors.right: islandMode ? undefined : parent.right
-      anchors.horizontalCenter: islandMode ? parent.horizontalCenter : undefined
+      // Placed by x and width: swapping left, right and horizontalCenter anchors when the
+      // layout changes leaves one of them unset (Qt refuses all three at once, even for a
+      // moment), and the card then ran off the screen's right edge after the island.
+      readonly property real leftGap: (!root.floating || root.position === "right") ? 0 : root.effectiveGap
+      readonly property real rightGap: (!root.floating || root.position === "left") ? 0 : root.effectiveGap
       width: islandMode
         ? Math.min(parent.width - root.effectiveGap * 2,
             Math.max(Style.space(240), (barLoader.item ? barLoader.item.contentWidth : Style.space(520)) + root.effectiveBorderWidth * 2))
-        : undefined
+        : parent.width - leftGap - rightGap
+      x: islandMode ? Math.round((parent.width - width) / 2) : leftGap
       anchors.topMargin: (!root.floating || root.position === "bottom") ? 0 : root.effectiveGap
       anchors.bottomMargin: (!root.floating || root.position === "top") ? 0 : root.effectiveGap
-      anchors.leftMargin: (!root.floating || islandMode || root.position === "right") ? 0 : root.effectiveGap
-      anchors.rightMargin: (!root.floating || islandMode || root.position === "left") ? 0 : root.effectiveGap
 
       BorderSurface {
         anchors.fill: parent
