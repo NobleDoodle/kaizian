@@ -123,6 +123,9 @@ EOF
 # Boot menu: live-build's GRUB templates with Kaizian's menu, theme and splash on top.
 mkdir -p config/bootloaders
 cp -R /usr/share/live/build/bootloaders/grub-pc config/bootloaders/
+# Strip Debian live-build's PC-speaker boot beep (`insmod play` / `play 960 440 ...`).
+sed -i -e '/^insmod play$/d' -e '/^play /d' config/bootloaders/grub-pc/config.cfg
+! grep -qE '^(insmod play|play )' config/bootloaders/grub-pc/config.cfg || { echo "GRUB boot beep not removed" >&2; exit 1; }
 cp "$REPO/iso/grub/grub.cfg" "$REPO/iso/grub/splash.png" config/bootloaders/grub-pc/
 cp "$REPO/iso/grub/theme.txt" config/bootloaders/grub-pc/live-theme/theme.txt
 
@@ -134,6 +137,8 @@ printf 'PRETTY_NAME="Kaizian live"\nNAME="Kaizian"\nID=kaizian\nID_LIKE=debian\n
 
 # The installer itself, the launcher, and root autologin on tty1.
 inc=config/includes.chroot_after_packages
+install -d -m 0755 "$inc/etc/modprobe.d"
+printf 'blacklist pcspkr\nblacklist snd_pcsp\n' > "$inc/etc/modprobe.d/kaizian-nobeep.conf"
 mkdir -p "$inc/opt/kaizian-installer"
 tar -C "$REPO" --exclude=.git --exclude=out --exclude=iso --exclude='branding/*-source.*' -cf - . | tar -C "$inc/opt/kaizian-installer" -xf -
 # The system image goes on the medium itself (/run/live/medium/kaizian/), not into the
