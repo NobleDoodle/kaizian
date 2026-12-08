@@ -2169,7 +2169,11 @@ Item {
     readonly property string moduleName: root.entryId(entry)
     readonly property var moduleSettings: root.entrySettings(entry)
     readonly property string customType: root.customModuleType(entry)
-    readonly property var registryMetadata: root.barWidgetRegistry.metadataFor(root.canonicalWidgetId(moduleName))
+    readonly property var registryMetadata: {
+      var _rev = root.barWidgetRegistry.revision
+      var _w = root.barWidgetRegistry.widgets
+      return root.barWidgetRegistry.metadataFor(root.canonicalWidgetId(moduleName))
+    }
     readonly property bool firstParty: registryMetadata && registryMetadata.firstParty === true
     readonly property string pluginApiId: registered ? root.canonicalWidgetId(moduleName) : "bar-entry:" + moduleName
     // Re-evaluate when the registry mutates (Component reference changes,
@@ -2385,6 +2389,7 @@ Item {
     }
 
     onActiveItemChanged: Qt.callLater(injectProps)
+    onFirstPartyChanged: injectProps()
     onModuleSettingsChanged: injectProps()
 
     function injectProps() {

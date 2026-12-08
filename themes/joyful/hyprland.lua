@@ -81,4 +81,4 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 2, bezier = "joyMove
 -- full-screen dimming scrims stay sharp: ignore_alpha skips the scrim pixels).
 hl.layer_rule({ match = { namespace = "omarchy-bar" }, blur = true, ignore_alpha = 0 })
 hl.layer_rule({ match = { namespace = "omarchy-menu" }, blur = true, ignore_alpha = 0.75 })
-hl.layer_rule({ match = { namespace = "omarchy-dock-apps" }, blur = true, ignore_alpha = 0.75 })
+hl.layer_rule({ match = { namespace = "kaizian-dock-apps" }, blur = true, ignore_alpha = 0.75 })

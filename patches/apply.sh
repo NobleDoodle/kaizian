@@ -326,10 +326,27 @@ grep -qF 'else if (root.bar.shell && typeof root.bar.shell.toggle === "function"
     fail "menu/BarWidget.qml: runner toggle not applied"
 ok "menu/BarWidget.qml (menu icon opens kaizian-runner)"
 
-# 23. Remove Omarchy 4.6's built-in dock (Kaizian replaces it with System Layout
-#     and the org.kaizian.dock plugin).
+# 23. Remove Omarchy 4.6's built-in dock (Kaizian replaces it with System Layout,
+#     org.kaizian.dock, and its AppGrid overlay).
 rm -rf "$O/shell/plugins/dock"
 rm -f "$O/bin/omarchy-dock" "$O/bin/omarchy-refresh-dock" "$O/default/hypr/toggles/dock-glassy.lua"
+f=$O/shell/shell.qml
+[[ -f $f ]] || fail "shell/shell.qml is gone upstream"
+python3 - "$f" <<'PY' || fail "shell/shell.qml: plugin capability grant changed upstream"
+import sys
+p = sys.argv[1]
+s = open(p).read()
+if 'key === "org.kaizian.dock"' not in s:
+    old1 = 'shell.manifestHasKind(manifest, "menu") ? "menu" : "no-menu"'
+    new1 = '(shell.manifestHasKind(manifest, "menu") || String(manifest && manifest.id || "") === "org.kaizian.dock") ? "menu" : "no-menu"'
+    old2 = 'appLibrary: shell.manifestHasKind(manifest, "menu")'
+    new2 = 'appLibrary: (shell.manifestHasKind(manifest, "menu") || key === "org.kaizian.dock")'
+    if s.count(old1) != 1 or s.count(old2) != 1:
+        sys.exit(1)
+    s = s.replace(old1, new1).replace(old2, new2)
+    open(p, "w").write(s)
+PY
+grep -qF 'key === "org.kaizian.dock"' "$f" || fail "shell/shell.qml: org.kaizian.dock appLibrary grant missing"
 f=$O/config/omarchy/shell.json
 if [[ -f $f ]]; then
     jq 'del(.dock)' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
@@ -337,8 +354,9 @@ if [[ -f $f ]]; then
 fi
 f=$O/default/omarchy/omarchy-menu.jsonc
 [[ -f $f ]] || fail "omarchy-menu.jsonc is gone upstream"
-sed -i -E 's/"action":"(omarchy|kaizian)-shell omarchy\.dock apps"/"action":"kaizian-runner toggle"/g; /^  "(appearance\.dock(\.[^"]*)?|update\.config\.dock)": /d' "$f"
+sed -i -E 's/"action":"(omarchy|kaizian)-shell omarchy\.dock apps"/"action":"omarchy-shell org.kaizian.dock apps"/g; /^  "apps": /s/"action":"kaizian-runner toggle"/"action":"omarchy-shell org.kaizian.dock apps"/g; /^  "(appearance\.dock(\.[^"]*)?|update\.config\.dock)": /d' "$f"
 grep -q 'omarchy\.dock' "$f" && fail "omarchy-menu.jsonc: dock entries remain"
+grep -q '"apps":.*"action":"omarchy-shell org\.kaizian\.dock apps"' "$f" || fail "omarchy-menu.jsonc: apps action missing"
 python3 - "$f" <<'PY' || fail "omarchy-menu.jsonc: invalid JSONC after removing dock"
 import json, re, sys
 raw = open(sys.argv[1]).read()
@@ -348,8 +366,9 @@ json.loads(clean)
 PY
 f=$O/default/hypr/bindings/utilities.lua
 [[ -f $f ]] || fail "bindings/utilities.lua is gone upstream"
-sed -i 's/{ ipc = "omarchy\.dock\.apps" }/"kaizian-runner toggle"/' "$f"
+sed -i -E 's/\{ ipc = "omarchy\.dock\.apps" \}/"omarchy-shell org.kaizian.dock apps"/; /"Apps", /s/"kaizian-runner toggle"/"omarchy-shell org.kaizian.dock apps"/' "$f"
 grep -q 'omarchy\.dock' "$f" && fail "bindings/utilities.lua: omarchy.dock still present"
+grep -qF '"Apps", "omarchy-shell org.kaizian.dock apps"' "$f" || fail "bindings/utilities.lua: Apps binding missing"
 f=$O/default/omarchy/shortcuts
 [[ -f $f ]] || fail "default/omarchy/shortcuts is gone upstream"
 sed -i '/^ipc omarchy\.dock\.apps$/d' "$f"
@@ -363,8 +382,9 @@ for b in omarchy-hyprland-workspace-layout-default omarchy-hyprland-workspace-la
 done
 f=$O/default/hypr/apps/omarchy-shell.lua
 if [[ -f $f ]]; then
-    sed -i -E 's/omarchy-dock(\|omarchy-dock-preview\|omarchy-dock-apps)?/kaizian-dock/g' "$f"
+    sed -i -E 's/omarchy-dock(\|omarchy-dock-preview\|omarchy-dock-apps)?/kaizian-dock|kaizian-dock-apps/g; s/kaizian-dock(\|kaizian-dock-apps)?/kaizian-dock|kaizian-dock-apps/g' "$f"
     grep -q 'omarchy-dock' "$f" && fail "omarchy-shell.lua: omarchy-dock remains"
+    grep -qF 'kaizian-dock|kaizian-dock-apps' "$f" || fail "omarchy-shell.lua: kaizian-dock-apps missing"
 fi
 f=$O/default/hypr/toggles/window-glassy.lua
 if [[ -f $f ]] && ! grep -q 'kaizian-dock' "$f"; then

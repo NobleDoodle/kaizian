@@ -11,9 +11,7 @@ Item {
   property var shell: null
   property string omarchyPath: ""
   property var manifest: null
-
-  readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  readonly property var trustedEnvironment: ({ PATH: root.trustedPath })
+  readonly property var appLibrary: root.shell && root.shell.appLibrary ? root.shell.appLibrary : null
 
   readonly property string homeDir: Quickshell.env("HOME")
   readonly property string xdgConfigHome: Quickshell.env("XDG_CONFIG_HOME") || (homeDir + "/.config")
@@ -152,10 +150,7 @@ Item {
       entry.execute()
       return
     }
-    Quickshell.execDetached({
-      command: ["gtk-launch", id],
-      environment: root.trustedEnvironment
-    })
+    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "gtk-launch", id])
   }
 
   function activateItem(item) {
@@ -198,27 +193,51 @@ Item {
   function togglePin(item) {
     if (!item || !item.id) return
     var verb = item.pinned ? "unpin" : "pin"
-    Quickshell.execDetached({
-      command: ["kaizian-layout", verb, String(item.id)],
-      environment: root.trustedEnvironment
-    })
+    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", verb, String(item.id)])
+  }
+
+  function isPinned(desktopId) {
+    var needle = DockModel.normalizeAppKey(desktopId)
+    if (!needle) return false
+    var pins = root.dockConfig && Array.isArray(root.dockConfig.pinned) ? root.dockConfig.pinned : []
+    for (var i = 0; i < pins.length; i++) {
+      if (DockModel.normalizeAppKey(pins[i]) === needle) return true
+    }
+    return false
+  }
+
+  function setPinned(desktopId, pinned) {
+    var id = String(desktopId || "").trim()
+    if (!id) return
+    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", pinned ? "pin" : "unpin", id])
+  }
+
+  function launchEntry(entry) {
+    if (!entry) return
+    root.launchDesktopId(entry.id, entry.name)
+  }
+
+  function toggleApps() {
+    appGrid.toggle()
+  }
+
+  function openApps() {
+    appGrid.open()
+  }
+
+  function closeApps() {
+    appGrid.close()
   }
 
   function openLauncher() {
     if (root.shell && typeof root.shell.toggle === "function"
         && root.shell.toggle("org.kaizian.runner", "{}"))
       return
-    Quickshell.execDetached({
-      command: ["kaizian-runner", "toggle"],
-      environment: root.trustedEnvironment
-    })
+    Quickshell.execDetached(["sh", "-c", "kaizian-runner toggle >/dev/null 2>&1 || omarchy-menu toggle root"])
   }
 
   function openSettings() {
-    Quickshell.execDetached({
-      command: ["kaizian-settings", "system-layout"],
-      environment: root.trustedEnvironment
-    })
+    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-settings", "system-layout"])
   }
 
   FileView {
@@ -400,6 +419,12 @@ Item {
     }
   }
 
+  AppGrid {
+    id: appGrid
+    appLibrary: root.appLibrary
+    dock: root
+  }
+
   IpcHandler {
     target: "org.kaizian.dock"
 
@@ -410,7 +435,10 @@ Item {
         position: root.dockPosition,
         mode: root.dockMode,
         visibility: root.dockVisibility,
-        itemCount: root.items.length
+        itemCount: root.items.length,
+        hasAppLibrary: !!root.appLibrary,
+        appGridOpen: appGrid.opened,
+        appGridCount: appGrid.apps.length
       })
     }
 
@@ -419,19 +447,33 @@ Item {
       return "ok"
     }
 
+    function apps(): string {
+      appGrid.toggle()
+      return appGrid.opened ? "shown" : "hidden"
+    }
+
+    function openApps(): string {
+      appGrid.open()
+      return "shown"
+    }
+
+    function closeApps(): string {
+      appGrid.close()
+      return "hidden"
+    }
+
+    function openLauncher(): string {
+      root.openLauncher()
+      return "ok"
+    }
+
     function pin(id: string): string {
-      Quickshell.execDetached({
-        command: ["kaizian-layout", "pin", String(id || "")],
-        environment: root.trustedEnvironment
-      })
+      Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", "pin", String(id || "")])
       return "ok"
     }
 
     function unpin(id: string): string {
-      Quickshell.execDetached({
-        command: ["kaizian-layout", "unpin", String(id || "")],
-        environment: root.trustedEnvironment
-      })
+      Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", "unpin", String(id || "")])
       return "ok"
     }
   }

@@ -133,6 +133,10 @@ defaults_system() {
     cat > /usr/local/bin/kaizian-runner <<'SH'
 #!/bin/sh
 # kaizian-runner: Kaizian's launcher.
+if [ -z "${OMARCHY_PATH:-}" ]; then
+    [ -r /etc/omarchy.conf ] && . /etc/omarchy.conf 2>/dev/null
+    export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+fi
 exec "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/org.kaizian.runner/bin/noblerunner" "$@"
 SH
     chmod 0755 /usr/local/bin/kaizian-runner
