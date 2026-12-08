@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="themes/kaizian/preview.png" alt="Kaizian desktop running the default Kaizian theme">
+  <img src="docs/assets/preview.png" alt="Kaizian desktop preview highlighting Debian 13, Theme Sync, System Layouts, built-in Settings, and user-selectable core apps">
 </p>
 
 ---
