@@ -5,7 +5,7 @@
 #   sudo install -m 0644 debs/systemd/kaizian-hyprbars-check@.* /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now kaizian-hyprbars-check@<user>.timer
-#   journalctl -u kaizian-hyprbars-check@<user>       what it found
+#   sudo journalctl -u kaizian-hyprbars-check@<user>  what it found
 [Unit]
 Description=Rebuild kaizian-hyprbars when trixie-backports updates Hyprland
 Wants=network-online.target
