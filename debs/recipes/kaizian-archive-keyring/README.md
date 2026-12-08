@@ -2,13 +2,15 @@
 
 Installs the archive's public key as `/usr/share/keyrings/kaizian-archive-keyring.gpg`.
 
-The key does not exist yet, so a normal build skips this package. To add it:
+`kaizian-archive-keyring.asc` is that public key:
 
-1. Create the primary key on an offline machine, with a separate signing subkey for the
-   repository. Only the public half ever comes here.
-2. Save `gpg --armor --export <fingerprint>` as `kaizian-archive-keyring.asc` in this directory.
-3. Set `KAIZIAN_KEY_FPR` in `debs/versions.env` to the full primary fingerprint. The build stops
-   if the file holds any other key, or a private one.
+- Primary key `7B1B DB53 D28E 4394 8F46  F923 1937 E44C E882 582F`, which only certifies. It does
+  not expire.
+- A signing subkey for the repository, valid until December 2028. Renew it before then
+  and ship the new export here well ahead of the date, or `apt` will reject the archive.
+
+The private key is never in this repository. The build stops if the file holds a private key, or any
+primary key other than `KAIZIAN_KEY_FPR` in `debs/versions.env`.
 
 To rotate, export the old and the new key together, list both fingerprints, raise
 `KEYRING_UPSTREAM`, and drop the old key after an overlap.
