@@ -34,7 +34,8 @@
         <a href="#features">Features</a>
         <a href="#themes">Themes</a>
         <a href="#build">Build</a>
-        <a href="https://github.com/NobleDoodle/kaizian/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#community">Community</a>
       </nav>
       <a class="nav-cta" href="https://github.com/NobleDoodle/kaizian" target="_blank" rel="noopener">
         GitHub &rarr;
@@ -363,6 +364,134 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
               <span>Switch between 8 bar, dock, and taskbar layouts without logging out</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Where Kaizian Is Going</div>
+          <h2>Public Roadmap</h2>
+          <p>
+            Kaizian is moving to an independent, repo-backed Hyprland baseline on Debian 13 — pinned and maintained with security-only updates after 1.0.
+          </p>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>Phase 0 &middot; Baseline &amp; Community</h3>
+              <span class="phase-badge is-done">Executed</span>
+            </div>
+            <p>
+              Independent positioning, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, issue/PR forms, <code>dev</code> / <code>test</code> / <code>stable</code> branches, pruned non-migrated apps, <code>disktree-bin</code> migration, <code>gir1.2-atk-1.0</code> alignment, and Podman UFW routing.
+            </p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>Phase 1 &middot; Up-to-Date Hyprland &amp; Quickshell</h3>
+              <span class="phase-badge is-next">Up Next</span>
+            </div>
+            <p>
+              Build and pin a modern Hyprland stack + ABI-locked <code>kaizian-hyprbars</code> and Quickshell compiled against Debian 13's system Qt 6.8.2, retiring Hyprland 0.55 workarounds and locking the 1.0 security-only baseline.
+            </p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>Phase 2 &middot; First-Class Floating Mode</h3>
+              <span class="phase-badge">Planned</span>
+            </div>
+            <p>
+              Dynamic floating-only <code>kaizian-hyprbars</code> headers synced live with Theme Sync, Windows 11-style snapping hotkeys (<code>kaizian-snap</code>) with pre-snap geometry restore, edge-drag ghost zone previews, and Snap Layouts.
+            </p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>Phase 3 &middot; Signed APT Repo &amp; Channels</h3>
+              <span class="phase-badge">Planned</span>
+            </div>
+            <p>
+              Signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT suites with <code>kaizian-archive-keyring</code>, every custom binary packaged as a real <code>.deb</code>, and native <code>kaizian-update</code>, <code>kaizian channel</code>, and <code>kaizian-debug</code>.
+            </p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>Phase 4 &middot; Kaizian App Forks &amp; PAM</h3>
+              <span class="phase-badge">Planned</span>
+            </div>
+            <p>
+              Independent Kaizian forks and <code>.deb</code> packages for all 7 migrated apps (<code>kaizian-snap</code>, <code>kaizian-plain</code>, <code>kaizian-calc</code>, <code>kaizian-write</code>, <code>kaizian-aether</code>, <code>kaizian-screensaver</code>, <code>kaizian-disktree</code>), plus Debian fingerprint/FIDO2 PAM and remaining CLI ports.
+            </p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>Phases 5–7 &middot; Plugins, Native Core &amp; 1.0</h3>
+              <span class="phase-badge">Planned</span>
+            </div>
+            <p>
+              Drop-in <code>kaizian plugin</code> CLI with offscreen validation and crash quarantine + isolated <code>kaizian-omarchy-compat</code> shim, native <code>kaizian-core</code> / <code>kaizian-shell</code>, NVIDIA 550 validation, and reproducible 1.0 ISO release.
+            </p>
+          </article>
+        </div>
+
+        <div class="roadmap-actions">
+          <a class="btn btn-primary" href="https://github.com/NobleDoodle/kaizian/blob/main/ROADMAP.md" target="_blank" rel="noopener">Read Full ROADMAP.md &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="community" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Governance &amp; Channels</div>
+          <h2>Built in the open, kept civil</h2>
+          <p>
+            This site publishes exclusively from stable <code>main</code>. Explore active branches, contribution rules, and community expectations below.
+          </p>
+        </div>
+
+        <div class="story-grid">
+          <article class="story-card">
+            <span class="story-kanji">Channels &middot; Branches</span>
+            <h3>stable &middot; test &middot; dev</h3>
+            <p>
+              <strong><code>main</code> / <code>stable</code></strong> holds frozen baselines and security-only updates; <strong><code>test</code></strong> stages integrated candidates for hardware/VM checks; <strong><code>dev</code></strong> tracks active work and is the default target for pull requests.
+            </p>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/NobleDoodle/kaizian/tree/stable" target="_blank" rel="noopener">stable</a>
+              <a class="card-link" href="https://github.com/NobleDoodle/kaizian/tree/test" target="_blank" rel="noopener">test</a>
+              <a class="card-link" href="https://github.com/NobleDoodle/kaizian/tree/dev" target="_blank" rel="noopener">dev</a>
+            </div>
+          </article>
+
+          <article class="story-card">
+            <span class="story-kanji">Contributing</span>
+            <h3>Debian-first &amp; test-isolated</h3>
+            <p>
+              Dependencies follow strict Debian priority (<code>trixie</code> &rarr; backports &rarr; signed vendor repos &rarr; digest-verified releases &rarr; capped containers). Test in scratch XDG homes without touching live desktops, and use the issue/PR templates.
+            </p>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/NobleDoodle/kaizian/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>
+              <a class="card-link" href="https://github.com/NobleDoodle/kaizian/issues/new/choose" target="_blank" rel="noopener">Open Issue</a>
+            </div>
+          </article>
+
+          <article class="story-card">
+            <span class="story-kanji">Code of Conduct</span>
+            <h3>Civil &amp; collaborative</h3>
+            <p>
+              Keep discussions constructive, welcoming to newcomers, and focused on technical work. Critique code, never people — no insults, politics, or grandstanding, and zero tolerance for harassment, sexism, racism, or discrimination of any kind.
+            </p>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/NobleDoodle/kaizian/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">CODE_OF_CONDUCT.md</a>
+            </div>
+          </article>
         </div>
       </div>
     </section>

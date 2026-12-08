@@ -928,6 +928,98 @@ h1 {
   color: var(--fg-muted);
 }
 
+/* Roadmap & Community */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.roadmap-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.roadmap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.roadmap-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--fg-bright);
+}
+
+.roadmap-card p {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--fg-muted);
+}
+
+.phase-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.phase-badge.is-done {
+  border-color: var(--accent-3);
+  color: var(--accent-3);
+}
+
+.phase-badge.is-next {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.roadmap-actions {
+  margin-top: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--fg-bright);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.card-link:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
@@ -961,7 +1053,8 @@ h1 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .choice-body,
-  .build-grid {
+  .build-grid,
+  .roadmap-grid {
     grid-template-columns: 1fr;
   }
   .bento-card,
