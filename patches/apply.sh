@@ -548,4 +548,12 @@ PY
 grep -q '^  kaizian_floating_opacity()$' "$f" || fail "workspace-modes.lua: floating opacity not applied"
 ok "workspace-modes.lua (active window opaque, inactive ones softly see-through)"
 
+# 25. Mozc Setup, the settings of the Japanese input method. Debian's fcitx5-mozc brings its
+#     launcher entry along; it stays out of the launcher, as Omarchy keeps fcitx5's own tools.
+f=$O/default/omarchy/launcher.hides
+[[ -f $f ]] || fail "launcher.hides is gone upstream"
+grep -qx 'setup-mozc' "$f" || sed -i '$a setup-mozc' "$f"
+grep -qx 'setup-mozc' "$f" || fail "launcher.hides: setup-mozc not added"
+ok "launcher.hides (Mozc Setup)"
+
 echo "kaizian patches: all applied to $O"
