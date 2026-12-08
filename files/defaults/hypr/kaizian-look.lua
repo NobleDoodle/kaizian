@@ -1,4 +1,4 @@
--- Kaizian's window spacing and corners (loaded from hyprland.lua after Kaizian's defaults).
+-- Kaizian's window spacing, corners, blur, and shadow defaults (loaded from hyprland.lua before user looknfeel).
 hl.config({
   general = {
     gaps_in = 3,
@@ -8,6 +8,18 @@ hl.config({
   decoration = {
     rounding = 12,
     rounding_power = 2,
+    blur = {
+      enabled = true,
+      size = 9,
+      passes = 2,
+      brightness = 1.20,
+      vibrancy_darkness = 0.04,
+    },
+    shadow = {
+      enabled = true,
+      range = 3,
+      render_power = 2,
+    },
   },
 })
 

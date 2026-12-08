@@ -2,7 +2,7 @@
 // General settings of a new install, and the fallback wherever a value is
 // missing. Existing settings files never take these over their own values.
 var generalDefaults = {
-  windowMode: "compact",
+  windowMode: "expanded",
   showFavoritesInCompactMode: true,
   windowPresentationMode: "mouse-screen",
   popToRootTimeout: 90,

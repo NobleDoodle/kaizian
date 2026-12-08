@@ -233,8 +233,20 @@ defaults_home() {
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-look.lua" "$h/.config/hypr/kaizian-look.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-titlebars.lua" "$h/.config/hypr/kaizian-titlebars.lua"
     local hl=$h/.config/hypr/hyprland.lua
-    grep -q 'require("hypr.kaizian-look")' "$hl" ||
-        printf '\n-- Kaizian: window spacing and corners.\nrequire("hypr.kaizian-look")\n' >> "$hl"
+    if ! grep -q 'require("hypr.kaizian-look")' "$hl"; then
+        if grep -q 'require("hypr.looknfeel")' "$hl"; then
+            python3 - "$hl" <<'PY_HYPR_LOOK'
+import sys
+p = sys.argv[1]
+txt = open(p, encoding="utf-8").read()
+target = 'require("hypr.looknfeel")'
+block = '-- Kaizian: window spacing, corners, blur and shadows.\nrequire("hypr.kaizian-look")\n\n'
+open(p, "w", encoding="utf-8").write(txt.replace(target, block + target, 1))
+PY_HYPR_LOOK
+        else
+            printf '\n-- Kaizian: window spacing, corners, blur and shadows.\nrequire("hypr.kaizian-look")\n' >> "$hl"
+        fi
+    fi
     grep -q 'require("hypr.kaizian-titlebars")' "$hl" ||
         printf '\n-- Kaizian: title bars, when kaizian-hyprbars is installed.\nrequire("hypr.kaizian-titlebars")\n' >> "$hl"
     grep -q 'require("hypr.kaizian-runner")' "$hl" ||
@@ -283,10 +295,11 @@ defaults_home() {
 JSON
         chmod 0644 "$h/.local/state/kaizian/layout.json"
     fi
-    # Theme Sync starts with every non-locked framework enabled at install.
+    # Theme Sync starts with all active frameworks, Icon Sync (Reversal), and app
+    # restart confirmation enabled at install (qtKde stays off: Kaizian themes Qt).
     if [[ ! -f $h/.local/state/hyprchroma/settings.json ]]; then
         install -d -m 0700 "$h/.local/state/hyprchroma"
-        cat > "$h/.local/state/hyprchroma/settings.json" <<'JSON'
+        cat > "$h/.local/state/hyprchroma/settings.json" <<'CHROMA_SETTINGS'
 {
   "frameworks": {
     "gtk": true,
@@ -298,10 +311,23 @@ JSON
     "thunderbird": true,
     "vesktop": true,
     "icons": true
-  }
+  },
+  "removed": [],
+  "restartMode": "confirm"
 }
-JSON
+CHROMA_SETTINGS
         chmod 0644 "$h/.local/state/hyprchroma/settings.json"
+    fi
+    if [[ ! -f $h/.local/state/hyprchroma/icons/settings.json ]]; then
+        install -d -m 0700 "$h/.local/state/hyprchroma/icons"
+        cat > "$h/.local/state/hyprchroma/icons/settings.json" <<'ICON_SETTINGS'
+{
+  "icon_set": "reversal",
+  "covers": true,
+  "folder_mode": "accent"
+}
+ICON_SETTINGS
+        chmod 0644 "$h/.local/state/hyprchroma/icons/settings.json"
     fi
     # The cursor for apps that read the XCursor default theme rather than the session's.
     install -d "$h/.local/share/icons/default"

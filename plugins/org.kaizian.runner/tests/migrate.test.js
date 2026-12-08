@@ -73,7 +73,7 @@ test("a new settings file gets Kaizian's defaults", () => {
   const r = Migrate.migrate(null, Schema.settingsMigrations, 1)
   assert.equal(r.doc.schemaVersion, Schema.settingsMigrations.length)
   assert.deepEqual(r.doc.general, {
-    windowMode: "compact",
+    windowMode: "expanded",
     showFavoritesInCompactMode: true,
     windowPresentationMode: "mouse-screen",
     popToRootTimeout: 90,
