@@ -69,7 +69,7 @@ PRESETS = [
     {
         "id": "macos",
         "name": "macOS",
-        "tagline": "Top bar and bottom floating dock",
+        "tagline": "Top bar, bottom floating dock",
         "bar": {
             "position": "top",
             "compact": False,
@@ -105,7 +105,7 @@ PRESETS = [
     {
         "id": "win11",
         "name": "Windows 11",
-        "tagline": "Bottom bar, centered menu and apps",
+        "tagline": "Bottom bar, centered apps",
         "bar": {
             "position": "bottom",
             "compact": False,
@@ -137,7 +137,7 @@ PRESETS = [
     {
         "id": "ubuntu",
         "name": "Ubuntu",
-        "tagline": "Top bar with left vertical dock",
+        "tagline": "Top bar, left vertical dock",
         "bar": {
             "position": "top",
             "compact": False,
@@ -169,7 +169,7 @@ PRESETS = [
     {
         "id": "elementary",
         "name": "elementary",
-        "tagline": "Minimal top bar and centered dock",
+        "tagline": "Minimal top bar, centered dock",
         "bar": {
             "position": "top",
             "compact": False,
@@ -195,7 +195,7 @@ PRESETS = [
     {
         "id": "chromeos",
         "name": "ChromeOS",
-        "tagline": "Bottom shelf with centered apps",
+        "tagline": "Bottom shelf, centered apps",
         "bar": {
             "position": "bottom",
             "compact": False,
@@ -223,7 +223,7 @@ PRESETS = [
     {
         "id": "compact",
         "name": "Compact Island",
-        "tagline": "Floating centered bottom island",
+        "tagline": "Centered floating bottom island",
         "bar": {
             "position": "bottom",
             "compact": True,
@@ -253,7 +253,7 @@ PRESETS = [
     {
         "id": "cinnamon",
         "name": "Cinnamon",
-        "tagline": "Classic bottom panel with window labels",
+        "tagline": "Bottom panel with window labels",
         "bar": {
             "position": "bottom",
             "compact": False,

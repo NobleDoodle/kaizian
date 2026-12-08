@@ -14,13 +14,13 @@ Ui.SectionBody {
     ? layoutState.presets
     : [
         { id: "kaizian", name: "Kaizian", tagline: "Floating top bar, no dock" },
-        { id: "macos", name: "macOS", tagline: "Top bar and bottom floating dock" },
-        { id: "win11", name: "Windows 11", tagline: "Bottom bar, centered menu and apps" },
-        { id: "ubuntu", name: "Ubuntu", tagline: "Top bar with left vertical dock" },
-        { id: "elementary", name: "elementary", tagline: "Minimal top bar and centered dock" },
-        { id: "chromeos", name: "ChromeOS", tagline: "Bottom shelf with centered apps" },
-        { id: "compact", name: "Compact Island", tagline: "Floating centered bottom island" },
-        { id: "cinnamon", name: "Cinnamon", tagline: "Classic bottom panel with window labels" }
+        { id: "macos", name: "macOS", tagline: "Top bar, bottom floating dock" },
+        { id: "win11", name: "Windows 11", tagline: "Bottom bar, centered apps" },
+        { id: "ubuntu", name: "Ubuntu", tagline: "Top bar, left vertical dock" },
+        { id: "elementary", name: "elementary", tagline: "Minimal top bar, centered dock" },
+        { id: "chromeos", name: "ChromeOS", tagline: "Bottom shelf, centered apps" },
+        { id: "compact", name: "Compact Island", tagline: "Centered floating bottom island" },
+        { id: "cinnamon", name: "Cinnamon", tagline: "Bottom panel with window labels" }
       ]
   readonly property string currentPreset: String(layoutState.preset || "kaizian")
   readonly property string windowMode: String(layoutState.windowMode || "dwindle")
@@ -43,7 +43,7 @@ Ui.SectionBody {
         delegate: Ui.LayoutPreviewCard {
           required property var modelData
           Layout.fillWidth: true
-          Layout.preferredHeight: Style.space(116)
+          Layout.preferredHeight: Style.space(124)
           layoutId: String(modelData.id)
           title: String(modelData.name)
           tagline: String(modelData.tagline)

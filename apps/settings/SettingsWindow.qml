@@ -32,6 +32,8 @@ Item {
   function show() {
     window.visible = true
     refresh()
+    if (String(pageId).indexOf("lockscreen") === 0 && !lockscreenLoaded)
+      reloadLockscreen()
   }
   // An application: closing the window is quitting it.
   function hide() { Qt.quit() }
@@ -72,6 +74,66 @@ Item {
   readonly property var groups: state.groups !== undefined ? state.groups : ({})
   readonly property var branding: state.branding !== undefined ? state.branding : ({})
   readonly property var systemLayout: state.systemLayout !== undefined ? state.systemLayout : ({})
+
+  // Shared Lockscreen Settings state and image-only preview modal across all
+  // Lockscreen submenu pages.
+  property var lockscreenState: ({ available: true, status: {}, designs: [], monitors: [], favorites: [], backgroundPath: "" })
+  property bool lockscreenLoaded: false
+  property bool lockscreenPreviewOpen: false
+  property url lockscreenPreviewImage: ""
+
+  function reloadLockscreen() {
+    if (!readLockscreenProc.running) readLockscreenProc.running = true
+  }
+
+  function lockscreenCall(fn, args) {
+    var argv = ["bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
+    callLockscreenProc.queue = callLockscreenProc.queue.concat([argv])
+    callLockscreenProc.next()
+  }
+
+  function showLockscreenPreviewImage(url) {
+    if (!url || String(url) === "") return
+    lockscreenPreviewImage = url
+    lockscreenPreviewOpen = true
+  }
+
+  function hideLockscreenPreviewImage() {
+    lockscreenPreviewOpen = false
+    lockscreenPreviewImage = ""
+  }
+
+  Process {
+    id: readLockscreenProc
+    command: ["bash", root.helperPath, "lockscreen", "state"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        try { root.lockscreenState = JSON.parse(text) } catch (_e) { root.lockscreenState = { available: false } }
+        root.lockscreenLoaded = true
+      }
+    }
+  }
+
+  Process {
+    id: callLockscreenProc
+    property var queue: []
+    function next() {
+      if (callLockscreenProc.running || callLockscreenProc.queue.length === 0) return
+      callLockscreenProc.command = callLockscreenProc.queue[0]
+      callLockscreenProc.queue = callLockscreenProc.queue.slice(1)
+      callLockscreenProc.running = true
+    }
+    onExited: {
+      if (callLockscreenProc.queue.length > 0) callLockscreenProc.next()
+      else lockscreenRefreshTimer.restart()
+    }
+  }
+
+  Timer {
+    id: lockscreenRefreshTimer
+    interval: 350
+    onTriggered: root.reloadLockscreen()
+  }
 
   // Mute and volume are the server's, not this window's: the media keys, the
   // bar widget and any other panel move them too. While the Audio page is up,
@@ -1574,6 +1636,7 @@ Item {
   onPageIdChanged: {
     navIndex = -1
     navRows = []
+    if (String(pageId).indexOf("lockscreen") === 0) reloadLockscreen()
     bodyLoader.setSource(sectionSource(pageId), { app: root })
   }
 
@@ -1633,7 +1696,8 @@ Item {
     { title: "Experience", items: [
       { id: "syslayout", label: "System Layout", icon: "\uf2d2", pages: ["system-layout"] },
       { id: "look", label: "Appearance", icon: "\uf1fc", pages: ["theme", "font", "wallpaper", "branding"] },
-      { id: "lockscreen", label: "Lockscreen", icon: "\uf023", pages: ["lockscreen"] },
+      { id: "lockscreen", label: "Lockscreen", icon: "\uf023",
+        pages: ["lockscreen", "lockscreen.look", "lockscreen.security", "lockscreen.boot"] },
       { id: "fx", label: "Effects", icon: "\uf0d0", pages: ["effects"] },
       { id: "bar", label: "Bar", icon: "\uf0c9", pages: ["bar"] },
       { id: "wm", label: "Windows", icon: "\uf2d0", pages: ["windows", "layout", "groups"] },
@@ -1732,7 +1796,10 @@ Item {
     "font": "Font",
     "wallpaper": "Wallpaper",
     "branding": "Branding",
-    "lockscreen": "Lockscreen Settings"
+    "lockscreen": "Design",
+    "lockscreen.look": "Look & Unlock",
+    "lockscreen.security": "Screen & Security",
+    "lockscreen.boot": "Boot & Explorer"
   })
 
   // Which item is open. Driven by the page rather than held on its own: an
@@ -1823,6 +1890,9 @@ Item {
     case "displays": return "sections/DisplaysSection.qml"
     case "idle": return "sections/IdleSection.qml"
     case "lockscreen": return "sections/LockscreenSection.qml"
+    case "lockscreen.look": return "sections/LockscreenLookSection.qml"
+    case "lockscreen.security": return "sections/LockscreenSecuritySection.qml"
+    case "lockscreen.boot": return "sections/LockscreenBootSection.qml"
     case "plugins": return "sections/PluginsSection.qml"
     case "compose": return "sections/ComposeSection.qml"
     case "datetime": return "sections/DateTimeSection.qml"
@@ -2653,6 +2723,43 @@ Item {
       }
       }
     }
+    }
+  }
+
+  // ---------------- image-only fullscreen lockscreen preview ---------------
+  PanelWindow {
+    id: lockscreenImagePreview
+    visible: root.lockscreenPreviewOpen
+    anchors { top: true; bottom: true; left: true; right: true }
+    color: Qt.rgba(0, 0, 0, 0.92)
+    WlrLayershell.namespace: "kaizian-settings-lockscreen-preview"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    exclusionMode: ExclusionMode.Ignore
+
+    Item {
+      anchors.fill: parent
+      focus: lockscreenImagePreview.visible
+      Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_Escape || event.key === Qt.Key_Return
+            || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+          root.hideLockscreenPreviewImage()
+          event.accepted = true
+        }
+      }
+
+      Image {
+        anchors.fill: parent
+        fillMode: Image.PreserveAspectFit
+        source: root.lockscreenPreviewImage
+        smooth: true
+      }
+
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.hideLockscreenPreviewImage()
+      }
     }
   }
 

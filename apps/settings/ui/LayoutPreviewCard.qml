@@ -36,14 +36,14 @@ Rectangle {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: Style.space(10)
-    spacing: Style.space(8)
+    anchors.margins: Style.space(8)
+    spacing: Style.space(5)
 
     // Mini monitor wireframe.
     Rectangle {
       id: screenBox
       Layout.fillWidth: true
-      Layout.preferredHeight: Style.space(76)
+      Layout.preferredHeight: Style.space(62)
       radius: Style.space(6)
       color: Qt.rgba(foregroundColor.r, foregroundColor.g, foregroundColor.b, 0.04)
       border.width: 1

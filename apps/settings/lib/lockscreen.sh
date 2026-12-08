@@ -42,8 +42,12 @@ lockscreen_state() {
   fi
   jq -e 'type == "array"' "$dir/designs" >/dev/null 2>&1 || echo '[]' > "$dir/designs"
   jq -e 'type == "array"' "$dir/monitors" >/dev/null 2>&1 || echo '[]' > "$dir/monitors"
+  local bg
+  bg=$(readlink -f "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/current/background" 2>/dev/null || true)
+  [[ -f $bg ]] || bg=""
   jq -n -c \
     --slurpfile status "$dir/status" --slurpfile designs "$dir/designs" --slurpfile monitors "$dir/monitors" \
+    --arg backgroundPath "$bg" \
     --arg favorites "$(r favorites)" \
     --arg followTheme "$(r followTheme)" \
     --arg rotateDesigns "$(r rotateDesigns)" \
@@ -59,6 +63,7 @@ lockscreen_state() {
     --arg lockOnKeyRemoval "$(r lockOnKeyRemoval)" \
     --arg wakeOnKeyInsert "$(r wakeOnKeyInsert)" \
     '{ available: true, status: $status[0], designs: $designs[0], monitors: $monitors[0],
+       backgroundPath: $backgroundPath,
        favorites: ($favorites | split("\n") | map(select(length > 0))),
        followTheme: ($followTheme == "on"), rotateDesigns: $rotateDesigns,
        ownerMessage: $ownerMessage, openAs: $openAs, barIcon: ($barIcon == "on"),
