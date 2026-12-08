@@ -243,18 +243,29 @@ PanelWindow {
   WlrLayershell.namespace: "kaizian-dock"
   WlrLayershell.layer: WlrLayer.Top
 
+  // Everything here is placed by x, y, width and height, not by anchors that depend on the
+  // layout: while those change one after another Qt refuses some combinations (left, right
+  // and center at once) and leaves the rest set, so a dock going from the left edge to the
+  // bottom kept its old shape, without its icons.
+  function alongX(size, whole) {
+    if (position === "left") return 0
+    if (position === "right") return whole - size
+    return panelMode ? 0 : Math.round((whole - size) / 2)
+  }
+  function alongY(size, whole) {
+    if (position === "top") return 0
+    if (position === "bottom") return whole - size
+    return panelMode ? 0 : Math.round((whole - size) / 2)
+  }
+
   mask: Region {
     item: window.tucked ? revealStrip : shelfHitArea
   }
 
   Item {
     id: revealStrip
-    anchors.top: window.position === "top" ? parent.top : undefined
-    anchors.bottom: window.position === "bottom" ? parent.bottom : undefined
-    anchors.left: window.position === "left" ? parent.left : (window.panelMode && !window.vertical ? parent.left : undefined)
-    anchors.right: window.position === "right" ? parent.right : (window.panelMode && !window.vertical ? parent.right : undefined)
-    anchors.horizontalCenter: !window.vertical && !window.panelMode ? parent.horizontalCenter : undefined
-    anchors.verticalCenter: window.vertical && !window.panelMode ? parent.verticalCenter : undefined
+    x: window.alongX(width, parent.width)
+    y: window.alongY(height, parent.height)
     width: window.vertical
       ? 10
       : (window.panelMode ? parent.width : Math.min(parent.width, Math.max(window.shelfW + Style.space(220), Math.round(parent.width * 0.6))))
@@ -273,14 +284,10 @@ PanelWindow {
 
   Item {
     id: shelfHitArea
-    anchors.top: window.position === "top" || (window.vertical && window.panelMode) ? parent.top : undefined
-    anchors.bottom: window.position === "bottom" || (window.vertical && window.panelMode) ? parent.bottom : undefined
-    anchors.left: window.position === "left" || (!window.vertical && window.panelMode) ? parent.left : undefined
-    anchors.right: window.position === "right" || (!window.vertical && window.panelMode) ? parent.right : undefined
-    anchors.horizontalCenter: !window.vertical && !window.panelMode ? parent.horizontalCenter : undefined
-    anchors.verticalCenter: window.vertical && !window.panelMode ? parent.verticalCenter : undefined
-    width: window.vertical ? (window.shelfW + window.gap) : (window.panelMode ? undefined : window.shelfW)
-    height: !window.vertical ? (window.shelfH + window.gap) : (window.panelMode ? undefined : window.shelfH)
+    x: window.alongX(width, parent.width)
+    y: window.alongY(height, parent.height)
+    width: window.vertical ? (window.shelfW + window.gap) : (window.panelMode ? parent.width : window.shelfW)
+    height: !window.vertical ? (window.shelfH + window.gap) : (window.panelMode ? parent.height : window.shelfH)
 
     HoverHandler {
       onHoveredChanged: {
@@ -297,17 +304,13 @@ PanelWindow {
         : 0
       readonly property int slideDist: (window.vertical ? window.shelfW : window.shelfH) + window.gap + Style.space(12)
 
-      anchors.top: window.position === "top" || (window.vertical && window.panelMode) ? parent.top : undefined
-      anchors.bottom: window.position === "bottom" || (window.vertical && window.panelMode) ? parent.bottom : undefined
-      anchors.left: window.position === "left" || (!window.vertical && window.panelMode) ? parent.left : undefined
-      anchors.right: window.position === "right" || (!window.vertical && window.panelMode) ? parent.right : undefined
-      anchors.topMargin: (window.position === "top" || (window.vertical && window.floatingPanel)) ? window.gap : 0
-      anchors.bottomMargin: (window.position === "bottom" || (window.vertical && window.floatingPanel)) ? window.gap : 0
-      anchors.leftMargin: (window.position === "left" || (!window.vertical && window.floatingPanel)) ? window.gap : 0
-      anchors.rightMargin: (window.position === "right" || (!window.vertical && window.floatingPanel)) ? window.gap : 0
-
-      width: window.vertical ? window.shelfW : (window.panelMode ? undefined : window.shelfW)
-      height: !window.vertical ? window.shelfH : (window.panelMode ? undefined : window.shelfH)
+      // The gap to the screen: across the dock on its own edge, along it at both ends of a
+      // floating panel.
+      readonly property int endGap: window.floatingPanel ? window.gap : 0
+      x: window.vertical ? (window.position === "left" ? window.gap : 0) : endGap
+      y: window.vertical ? endGap : (window.position === "top" ? window.gap : 0)
+      width: window.vertical || !window.panelMode ? window.shelfW : parent.width - endGap * 2
+      height: !window.vertical || !window.panelMode ? window.shelfH : parent.height - endGap * 2
 
       radius: radiusPx
       color: Util.alpha(window.dockBaseBg, window.dockOpacity)
@@ -328,13 +331,10 @@ PanelWindow {
 
     Grid {
       id: contentFlow
-      anchors.centerIn: window.panelMode ? undefined : parent
-      anchors.top: window.panelMode && window.vertical ? parent.top : undefined
-      anchors.left: window.panelMode && !window.vertical ? parent.left : undefined
-      anchors.verticalCenter: window.panelMode && !window.vertical ? parent.verticalCenter : undefined
-      anchors.horizontalCenter: window.panelMode && window.vertical ? parent.horizontalCenter : undefined
-      anchors.topMargin: window.panelMode && window.vertical ? (window.pad + (window.floatingPanel ? window.floatBorderW : 0)) : 0
-      anchors.leftMargin: window.panelMode && !window.vertical ? (window.pad + (window.floatingPanel ? window.floatBorderW : 0)) : 0
+      // A panel's icons start at its top or left end; a pill's are centered.
+      readonly property int startPad: window.pad + (window.floatingPanel ? window.floatBorderW : 0)
+      x: window.panelMode && !window.vertical ? startPad : Math.round((parent.width - width) / 2)
+      y: window.panelMode && window.vertical ? startPad : Math.round((parent.height - height) / 2)
       columns: window.vertical ? 1 : 99
       spacing: Style.space(4)
 
@@ -425,8 +425,13 @@ PanelWindow {
               height: window.iconSize
               source: window.service ? window.service.iconSourceFor(slot.modelData.icon) : ""
               onStatusChanged: if (status === Image.Error && window.service) window.service.iconFailed(source)
-              sourceSize.width: Math.round(width * Screen.devicePixelRatio)
-              sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+              // Theme Sync's icons are 256-pixel pictures inside an SVG. Asked for at their final
+              // size they are shrunk in one rough step, with jagged edges: take them four times as
+              // large and let mipmaps bring them down.
+              sourceSize.width: Math.round(width * Screen.devicePixelRatio) * 4
+              sourceSize.height: Math.round(height * Screen.devicePixelRatio) * 4
+              smooth: true
+              mipmap: true
               fillMode: Image.PreserveAspectFit
               asynchronous: true
               scale: itemMouse.containsMouse ? 1.08 : 1.0
@@ -441,12 +446,8 @@ PanelWindow {
               radius: 2
               color: slot.modelData.active ? Commons.Color.accent : Commons.Color.foreground
               opacity: slot.modelData.active ? 1 : 0.72
-              anchors.bottom: !window.vertical ? parent.bottom : undefined
-              anchors.horizontalCenter: !window.vertical ? parent.horizontalCenter : undefined
-              anchors.left: window.position === "left" ? parent.left : undefined
-              anchors.right: window.position === "right" ? parent.right : undefined
-              anchors.verticalCenter: window.vertical ? parent.verticalCenter : undefined
-              anchors.margins: 2
+              x: window.position === "left" ? 2 : window.position === "right" ? parent.width - width - 2 : Math.round((parent.width - width) / 2)
+              y: window.vertical ? Math.round((parent.height - height) / 2) : parent.height - height - 2
             }
 
             MouseArea {

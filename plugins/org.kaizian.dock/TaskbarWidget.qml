@@ -63,10 +63,8 @@ BarWidget {
         border.color: Util.alpha(root.accentColor, 0.5)
 
         Row {
-          anchors.centerIn: btn.labeled ? undefined : parent
-          anchors.verticalCenter: btn.labeled ? parent.verticalCenter : undefined
-          anchors.left: btn.labeled ? parent.left : undefined
-          anchors.leftMargin: btn.labeled ? Style.space(7) : 0
+          x: btn.labeled ? Style.space(7) : Math.round((parent.width - width) / 2)
+          y: Math.round((parent.height - height) / 2)
           spacing: Style.space(6)
 
           Image {
@@ -75,8 +73,13 @@ BarWidget {
             height: root.iconSize
             source: root.dockService ? root.dockService.iconSourceFor(btn.modelData.icon) : ""
             onStatusChanged: if (status === Image.Error && root.dockService) root.dockService.iconFailed(source)
-            sourceSize.width: Math.round(width * Screen.devicePixelRatio)
-            sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+            // Theme Sync's icons are 256-pixel pictures inside an SVG. Asked for at their final
+            // size they are shrunk in one rough step, with jagged edges: take them four times as
+            // large and let mipmaps bring them down.
+            sourceSize.width: Math.round(width * Screen.devicePixelRatio) * 4
+            sourceSize.height: Math.round(height * Screen.devicePixelRatio) * 4
+            smooth: true
+            mipmap: true
             fillMode: Image.PreserveAspectFit
             asynchronous: true
           }
