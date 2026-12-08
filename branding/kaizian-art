@@ -275,7 +275,7 @@ def mark_sparks():
 
 
 def mark_strokes(weight=14.5):
-    """The letter as two solid strokes (icon font, katakana line: sizes too small for a tube)."""
+    """The letter as two solid strokes (katakana line: too small for a tube)."""
     bent = [(6, 32), (76, 32)] + quad((76, 32), (80.5, 32), (80.3, 38))[1:] + \
         [(75.2, 82)] + quad((75.2, 82), (74.5, 90.5), (66, 90.5))[1:] + [(47, 90.5)]
     sweep = [(47.5, 0), (45.5, 32)] + quad((45.5, 32), (41, 74), (6.5, 95))[1:]
@@ -284,6 +284,17 @@ def mark_strokes(weight=14.5):
 
 def mark_polys(weight=14.5):
     return [oriented(stroke_polygon(p, w)) for p, w in mark_strokes(weight)]
+
+
+def mark_icon():
+    """The letter for the icon font: the bar's menu button is 12 pixels, beside solid icons.
+    Two heavy pieces, the sweep and the hook, parted where the neon tube has its break;
+    the ends are cut at the sign's angles."""
+    sweep = [(35, 0), (55, 0), (53.5, 20), (52.9, 28)] + quad((52, 38), (47, 78), (15, 100)) + \
+        quad((0, 86), (28, 68), (33, 38)) + [(0, 38), (0, 20), (33.5, 20)]
+    hook = [(62, 20)] + quad((88, 20), (100, 20), (99, 31)) + quad((93, 82), (91, 100), (73, 100)) + \
+        [(46, 100), (50, 82)] + quad((67, 82), (74, 82), (74.8, 75)) + [(79.5, 38), (60.2, 38)]
+    return [oriented(sweep), oriented(hook)]
 
 
 def neon_mark(uid, size, x, y, glow=True):
@@ -672,7 +683,7 @@ Item {{
 def glyph_json():
     """The mark's polygons (100-unit box, y down) for patches/rebrand-font.py."""
     import json
-    return json.dumps([[[round(x, 2), round(y, 2)] for x, y in p] for p in mark_polys(weight=10.5)])
+    return json.dumps([[[round(x, 2), round(y, 2)] for x, y in p] for p in mark_icon()])
 
 
 # ---- terminal art ------------------------------------------------------------------------

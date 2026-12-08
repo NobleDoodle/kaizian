@@ -4,8 +4,8 @@ which the bar's menu button and the shell's own notifications draw.
 
   rebrand-font.py <omarchy.ttf> <polygons.json from kaizian-art glyph-json>
 
-Needs fontTools (python3-fonttools). The mark keeps the old glyph's advance and is
-fitted, centered, into the box the old glyph filled, so it sits where the logo sat.
+Needs fontTools (python3-fonttools). The mark keeps the old glyph's advance and
+is fitted, centered, into the em square, which Omarchy's logo filled.
 
 The mark is also U+10CA00, for text in a terminal: there the font can't be chosen, and the
 Nerd Fonts have their COBOL icon at U+E900.
@@ -13,7 +13,6 @@ Nerd Fonts have their COBOL icon at U+E900.
 import json
 import sys
 
-from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
@@ -24,11 +23,9 @@ glyph_name = font.getBestCmap().get(0xE900)
 if not glyph_name:
     sys.exit("rebrand-font: the font has no U+E900")
 glyphs = font.getGlyphSet()
-bp = BoundsPen(glyphs)
-glyphs[glyph_name].draw(bp)
-if not bp.bounds:
-    sys.exit("rebrand-font: U+E900 is empty")
-gx0, gy0, gx1, gy1 = bp.bounds
+advance = font["hmtx"][glyph_name][0]
+# Not the old glyph's bounds: on a second run those are the mark's own.
+gx0, gy0, gx1, gy1 = 0, 0, advance, font["head"].unitsPerEm
 
 xs = [x for p in polys for x, _ in p]
 ys = [y for p in polys for _, y in p]
@@ -47,6 +44,8 @@ for p in polys:
     pen.closePath()
 font["glyf"][glyph_name] = pen.glyph()
 font["glyf"][glyph_name].recalcBounds(font["glyf"])
+# Renderers move a glyph's left edge to this bearing: the old logo's would shift the mark.
+font["hmtx"][glyph_name] = (advance, font["glyf"][glyph_name].xMin)
 wide = [t for t in font["cmap"].tables if t.isUnicode() and t.format == 12]
 if not wide:
     sys.exit("rebrand-font: no character map that reaches U+10CA00")
