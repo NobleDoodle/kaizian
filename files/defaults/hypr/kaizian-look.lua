@@ -18,10 +18,10 @@ hl.env("XCURSOR_THEME", "capitaine-cursors")
 hl.env("XCURSOR_SIZE", "36")
 hl.env("HYPRCURSOR_SIZE", "36")
 
--- Settings (kaizian-settings) is a Quickshell window titled "Settings": floated and
--- centered like Omarchy's own utility windows. Everything else about it is yours.
-o.window({ class = "^org\\.quickshell$", title = "^Settings$" }, { float = true, center = true, size = { 1200, 820 } })
-o.window({ class = "^org\\.quickshell$", title = "^Welcome$" }, { float = true, center = true, size = { 1040, 700 } })
+-- Settings and Welcome (kaizian-settings, kaizian-welcome) are windows of their own: floated
+-- and centered like Omarchy's own utility windows. Everything else about them is yours.
+o.window({ class = "^(kaizian-settings|org\\.quickshell)$", title = "^Settings$" }, { float = true, center = true, size = { 1200, 820 } })
+o.window({ class = "^(kaizian-welcome|org\\.quickshell)$", title = "^Welcome$" }, { float = true, center = true, size = { 1040, 700 } })
 
 -- Kaizian Dock: honor Hyprland's decoration:blur settings without blurring the
 -- transparent area around the floating pill, and let QML own its slide animation.

@@ -1,3 +1,4 @@
+//@ pragma AppId kaizian-welcome
 import QtQuick
 import Quickshell
 import Quickshell.Io

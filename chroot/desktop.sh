@@ -404,6 +404,8 @@ desktop_settings_app() {
     chmod -R a+rX "$d"
     install -m 0755 "$HERE/apps/settings/kaizian-settings" /usr/bin/kaizian-settings
     install -D -m 0644 "$HERE/apps/settings/kaizian-settings.desktop" /usr/share/applications/kaizian-settings.desktop
+    # By name, not by path: Theme Sync's version of an icon is found under its name.
+    install -D -m 0644 "$HERE/apps/settings/icon.png" /usr/share/icons/hicolor/256x256/apps/kaizian-settings.png
 }
 
 desktop_system() {
