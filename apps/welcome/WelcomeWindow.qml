@@ -146,6 +146,8 @@ Item {
   }
   function current(stepId) { return (state[stepId] || {}).current || "" }
   function currentWindowMode() { return String(state.windowMode || "dwindle") }
+  function currentBarStyle() { return state.barFloating === false ? "pinned" : "floating" }
+  function currentBarIconSize() { return String(state.barIconSize || "compact") }
   function installed(stepId, opt) { return !!(((state[stepId] || {}).installed || {})[opt]) }
   function pickedFor(stepId) {
     if (picked[stepId] !== undefined) return picked[stepId]
@@ -155,11 +157,22 @@ Item {
     if (picked._windowMode !== undefined) return picked._windowMode
     return currentWindowMode()
   }
+  function pickedBarStyle() {
+    if (picked._barStyle !== undefined) return picked._barStyle
+    return currentBarStyle()
+  }
+  function pickedBarIconSize() {
+    if (picked._barIconSize !== undefined) return picked._barIconSize
+    return currentBarIconSize()
+  }
   function pick(opt) {
     var p = Object.assign({}, picked); p[step.id] = opt; picked = p
   }
   function applyLayoutLive(presetId) {
     pick(presetId)
+    var p = Object.assign({}, picked)
+    if (presetId === "compact") p._barStyle = "floating"
+    picked = p
     layoutProc.command = ["kaizian-layout", "apply", presetId]
     layoutProc.running = true
   }
@@ -167,6 +180,27 @@ Item {
     var p = Object.assign({}, picked); p._windowMode = mode; picked = p
     windowModeProc.command = ["kaizian-layout", "window-mode", mode]
     windowModeProc.running = true
+  }
+  function applyBarStyleLive(style) {
+    var p = Object.assign({}, picked); p._barStyle = style; picked = p
+    barStyleProc.command = ["kaizian-layout", "bar", "style", style]
+    barStyleProc.running = true
+  }
+  function applyBarIconSizeLive(size) {
+    var p = Object.assign({}, picked); p._barIconSize = size; picked = p
+    barIconSizeProc.command = ["kaizian-layout", "bar", "icon-size", size]
+    barIconSizeProc.running = true
+  }
+  function layoutOptionValue(key) {
+    if (key === "windowMode") return pickedWindowMode()
+    if (key === "barStyle") return pickedBarStyle()
+    if (key === "barIconSize") return pickedBarIconSize()
+    return ""
+  }
+  function applyLayoutOption(key, value) {
+    if (key === "windowMode") applyWindowModeLive(value)
+    else if (key === "barStyle") applyBarStyleLive(value)
+    else if (key === "barIconSize") applyBarIconSizeLive(value)
   }
   function refresh() { stateProc.running = true }
 
@@ -229,6 +263,8 @@ Item {
   Process { id: removeBraveProc }
   Process { id: layoutProc; onExited: root.refresh() }
   Process { id: windowModeProc; onExited: root.refresh() }
+  Process { id: barStyleProc; onExited: root.refresh() }
+  Process { id: barIconSizeProc; onExited: root.refresh() }
   Process { id: markDone; command: ["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && touch \"$1\"", "welcome", root.doneFile] }
   // While a choice installs in its terminal, ask again every two seconds.
   Timer {
@@ -373,24 +409,24 @@ Item {
               : root.step.lead
           }
 
-          // Zorin-style System Layout picker (4x2 preset grid + Tiling/Floating toggle).
+          // Zorin-style System Layout picker (4x2 preset grid + Window, Bar style & icon size).
           ColumnLayout {
             Layout.fillWidth: true
             visible: root.step.id === "layout"
-            spacing: root.px(14)
+            spacing: root.px(10)
 
             GridLayout {
               Layout.fillWidth: true
               columns: 4
               columnSpacing: root.px(10)
-              rowSpacing: root.px(10)
+              rowSpacing: root.px(8)
 
               Repeater {
                 model: root.layoutPresets
                 delegate: LayoutPreviewCard {
                   required property var modelData
                   Layout.fillWidth: true
-                  Layout.preferredHeight: root.px(124)
+                  Layout.preferredHeight: root.px(112)
                   layoutId: String(modelData.id)
                   title: String(modelData.name)
                   tagline: String(modelData.tagline)
@@ -404,60 +440,97 @@ Item {
               }
             }
 
-            RowLayout {
-              Layout.fillWidth: true
-              spacing: root.px(12)
-
-              Column {
-                Layout.fillWidth: true
-                spacing: root.px(2)
-                Text {
-                  text: "Window behavior"
-                  color: root.foreground
-                  font.family: root.fontFamily
-                  font.pixelSize: root.px(14)
-                  font.weight: Font.Medium
-                }
-                Text {
-                  text: "Kaizian defaults to tiling windows across every layout."
-                  color: root.muted
-                  font.family: root.fontFamily
-                  font.pixelSize: root.px(12)
-                }
-              }
-
-              Row {
-                spacing: root.px(8)
-                Repeater {
-                  model: [
+            Repeater {
+              model: [
+                {
+                  key: "windowMode",
+                  title: "Window behavior",
+                  desc: "Kaizian defaults to tiling windows across every layout.",
+                  opts: [
                     { id: "dwindle", label: "Tiling (Default)" },
                     { id: "floating", label: "Floating" }
                   ]
-                  delegate: Rectangle {
-                    id: wmBtn
-                    required property var modelData
-                    readonly property bool chosen: root.pickedWindowMode() === String(modelData.id)
-                    height: root.px(34)
-                    width: wmLabel.implicitWidth + root.px(26)
-                    radius: root.px(8)
-                    color: wmBtn.chosen ? root.tint(0.18) : (wmHover.containsMouse ? root.shade(0.08) : root.surface)
-                    border.width: wmBtn.chosen ? 2 : 1
-                    border.color: wmBtn.chosen ? root.accent : root.hairline
-                    Text {
-                      id: wmLabel
-                      anchors.centerIn: parent
-                      text: wmBtn.modelData.label
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: root.px(13)
-                      font.weight: wmBtn.chosen ? Font.DemiBold : Font.Normal
-                    }
-                    MouseArea {
-                      id: wmHover
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      cursorShape: Qt.PointingHandCursor
-                      onClicked: root.applyWindowModeLive(String(wmBtn.modelData.id))
+                },
+                {
+                  key: "barStyle",
+                  title: "Bar style",
+                  desc: "Float off the screen edge like a window, or pin flush to the edge.",
+                  opts: [
+                    { id: "floating", label: "Floating (Default)" },
+                    { id: "pinned", label: "Pinned to edge" }
+                  ]
+                },
+                {
+                  key: "barIconSize",
+                  title: "Bar icon size",
+                  desc: "Adjust bar height and icon size across the panel.",
+                  opts: [
+                    { id: "compact", label: "Compact (Default)" },
+                    { id: "medium", label: "Medium" },
+                    { id: "large", label: "Large" }
+                  ]
+                }
+              ]
+
+              delegate: RowLayout {
+                id: optRow
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: root.px(12)
+
+                Column {
+                  Layout.fillWidth: true
+                  Layout.minimumWidth: 0
+                  spacing: root.px(2)
+                  Text {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: optRow.modelData.title
+                    color: root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: root.px(13)
+                    font.weight: Font.Medium
+                  }
+                  Text {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: optRow.modelData.desc
+                    color: root.muted
+                    font.family: root.fontFamily
+                    font.pixelSize: root.px(11)
+                  }
+                }
+
+                Row {
+                  spacing: root.px(6)
+                  Repeater {
+                    model: optRow.modelData.opts
+                    delegate: Rectangle {
+                      id: pillBtn
+                      required property var modelData
+                      readonly property bool chosen: root.layoutOptionValue(optRow.modelData.key) === String(pillBtn.modelData.id)
+                      height: root.px(30)
+                      width: pillLabel.implicitWidth + root.px(22)
+                      radius: root.px(8)
+                      color: pillBtn.chosen ? root.tint(0.18) : (pillHover.containsMouse ? root.shade(0.08) : root.surface)
+                      border.width: pillBtn.chosen ? 2 : 1
+                      border.color: pillBtn.chosen ? root.accent : root.hairline
+                      Text {
+                        id: pillLabel
+                        anchors.centerIn: parent
+                        text: pillBtn.modelData.label
+                        color: root.foreground
+                        font.family: root.fontFamily
+                        font.pixelSize: root.px(12)
+                        font.weight: pillBtn.chosen ? Font.DemiBold : Font.Normal
+                      }
+                      MouseArea {
+                        id: pillHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.applyLayoutOption(optRow.modelData.key, String(pillBtn.modelData.id))
+                      }
                     }
                   }
                 }

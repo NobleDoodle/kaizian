@@ -34,12 +34,12 @@ Rectangle {
   ColumnLayout {
     anchors.fill: parent
     anchors.margins: Style.space(8)
-    spacing: Style.space(6)
+    spacing: Style.space(5)
 
     Rectangle {
       id: screenBox
       Layout.fillWidth: true
-      Layout.preferredHeight: Style.space(68)
+      Layout.preferredHeight: Style.space(58)
       radius: Style.space(6)
       color: Qt.rgba(foregroundColor.r, foregroundColor.g, foregroundColor.b, 0.04)
       border.width: 1

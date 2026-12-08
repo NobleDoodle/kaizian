@@ -57,8 +57,14 @@ for a in "${AGENTS[@]}"; do
   [[ -e $tmp/$a ]] && printf '"%s":true' "$a" || printf '"%s":false' "$a"
 done
 printf '}}'
-printf ',"layout":{"current":"%s"},"windowMode":"%s"' \
-  "$(current kaizian-layout current || echo kaizian)" \
-  "$(current omarchy-hyprland-workspace-layout-default || echo dwindle)"
+layout_json=$(current kaizian-layout state || echo '{}')
+layout_cur=$(jq -r '.preset // "kaizian"' <<<"$layout_json" 2>/dev/null || echo kaizian)
+bar_floating=$(jq -r 'if .bar.floating == false then "false" else "true" end' <<<"$layout_json" 2>/dev/null || echo true)
+bar_icon_size=$(jq -r '.bar.iconSize // "compact"' <<<"$layout_json" 2>/dev/null || echo compact)
+printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSize":"%s"' \
+  "${layout_cur//\"/}" \
+  "$(current omarchy-hyprland-workspace-layout-default || echo dwindle)" \
+  "$bar_floating" \
+  "${bar_icon_size//\"/}"
 printf ',"user":"%s","done":%s}\n' "$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | tr -d '"\\')" \
   "$([[ -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]] && echo true || echo false)"

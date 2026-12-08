@@ -16,10 +16,19 @@ Item {
   readonly property var trustedEnvironment: ({ PATH: root.trustedPath })
 
   readonly property string homeDir: Quickshell.env("HOME")
+  readonly property string xdgConfigHome: Quickshell.env("XDG_CONFIG_HOME") || (homeDir + "/.config")
   readonly property string xdgDataHome: Quickshell.env("XDG_DATA_HOME") || (homeDir + "/.local/share")
   readonly property string xdgStateHome: Quickshell.env("XDG_STATE_HOME") || (homeDir + "/.local/state")
+  readonly property string shellJsonPath: xdgConfigHome + "/omarchy/shell.json"
   readonly property string layoutStatePath: xdgStateHome + "/kaizian/layout.json"
   readonly property string iconsRevisionPath: xdgStateHome + "/omarchy/current/icons.revision"
+  property bool shellBarFloating: true
+  property bool shellBarFloatingLoaded: false
+  readonly property bool barFloating: shellBarFloatingLoaded
+    ? shellBarFloating
+    : !(root.shell && root.shell.barConfig && root.shell.barConfig.floating === false)
+  property int floatGap: 7
+  property int floatBorderWidth: 2
   property var iconIndex: ({})
   property var pendingIconIndex: ({})
   property int iconIndexVersion: 0
@@ -220,13 +229,82 @@ Item {
     onFileChanged: root.refreshIconIndex()
   }
 
+  FileView {
+    id: shellJsonFile
+    path: root.shellJsonPath
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.applyRawShellJson(text())
+    onFileChanged: reload()
+  }
+
+  function applyRawShellJson(raw) {
+    try {
+      var parsed = JSON.parse(String(raw || "{}"))
+      root.shellBarFloating = !(parsed && parsed.bar && parsed.bar.floating === false)
+      root.shellBarFloatingLoaded = true
+    } catch (_e) {
+    }
+  }
+
+  function applyHyprOption(raw, apply) {
+    try {
+      var json = JSON.parse(String(raw || "{}"))
+      var parts = String(json.css || "").match(/-?\d+(?:\.\d+)?/g) || []
+      var n = parts.length > 0 ? Number(parts[0]) : Number(json.int)
+      if (isFinite(n) && n >= 0) apply(Math.round(n))
+    } catch (_e) {
+    }
+  }
+
+  function refreshFloatGeometry() {
+    if (!floatGapProc.running) floatGapProc.running = true
+    if (!floatBorderProc.running) floatBorderProc.running = true
+  }
+
+  Process {
+    id: floatGapProc
+    command: ["hyprctl", "-j", "getoption", "general:gaps_out"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyHyprOption(text, function(n) { root.floatGap = n })
+    }
+  }
+
+  Process {
+    id: floatBorderProc
+    command: ["hyprctl", "-j", "getoption", "general:border_size"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyHyprOption(text, function(n) { root.floatBorderWidth = n })
+    }
+  }
+
+  Timer {
+    id: floatRefreshTimer
+    interval: 200
+    repeat: false
+    onTriggered: root.refreshFloatGeometry()
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event && String(event.name || "") === "configreloaded")
+        floatRefreshTimer.restart()
+    }
+  }
+
   function refreshIconIndex() {
     if (iconScan.running) return
     root.pendingIconIndex = ({})
     iconScan.running = true
   }
 
-  Component.onCompleted: root.refreshIconIndex()
+  Component.onCompleted: {
+    root.refreshIconIndex()
+    root.refreshFloatGeometry()
+  }
 
   Process {
     id: iconScan

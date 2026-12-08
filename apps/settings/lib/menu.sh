@@ -245,7 +245,7 @@ search_index() {
   # Which file is which page, taken from the window's own routing rather than
   # a copy of it.
   local pages
-  pages=$(sed -n 's/.*case "\([a-z.]*\)": return "sections\/\([A-Za-z]*\.qml\)".*/\1\t\2/p' \
+  pages=$(sed -n 's/.*case "\([a-z.-]*\)": return "sections\/\([A-Za-z]*\.qml\)".*/\1\t\2/p' \
     "$dir/SettingsWindow.qml" 2>/dev/null)
   [[ -n $pages ]] || { echo '{}'; return; }
 

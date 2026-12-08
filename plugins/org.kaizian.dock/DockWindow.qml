@@ -29,20 +29,24 @@ PanelWindow {
   readonly property int workspaceId: activeWs ? activeWs.id : -1
 
   property int geomRev: 0
-  readonly property int gap: panelMode ? 0 : Style.space(8)
+  readonly property bool barFloating: !service || service.barFloating !== false
+  readonly property int edgeGap: service ? service.floatGap : 7
+  readonly property int floatBorderW: service ? service.floatBorderWidth : 2
+  readonly property bool floatingPanel: panelMode && barFloating
+  readonly property int gap: (panelMode && !barFloating) ? 0 : edgeGap
   readonly property int pad: Style.space(8)
   readonly property int btnSize: iconSize + Style.space(12)
   readonly property int shelfThickness: btnSize + pad * 2
-  readonly property int barThickness: shelfThickness + gap * 2
+  readonly property int barThickness: shelfThickness + gap
   readonly property int slideHeadroom: visibilityMode === "always" ? 0 : Style.space(12)
   readonly property int maxHorizLen: screen ? Math.max(shelfThickness, screen.width - gap * 2) : 1200
   readonly property int maxVertLen: screen ? Math.max(shelfThickness, screen.height - gap * 2) : 800
   readonly property int shelfW: vertical
     ? shelfThickness
-    : (panelMode ? (screen ? screen.width : 1200) : Math.min(maxHorizLen, Math.max(shelfThickness, contentFlow.implicitWidth + pad * 2)))
+    : (panelMode ? (screen ? Math.max(shelfThickness, screen.width - gap * 2) : 1200) : Math.min(maxHorizLen, Math.max(shelfThickness, contentFlow.implicitWidth + pad * 2)))
   readonly property int shelfH: !vertical
     ? shelfThickness
-    : (panelMode ? (screen ? screen.height : 800) : Math.min(maxVertLen, Math.max(shelfThickness, contentFlow.implicitHeight + pad * 2)))
+    : (panelMode ? (screen ? Math.max(shelfThickness, screen.height - gap * 2) : 800) : Math.min(maxVertLen, Math.max(shelfThickness, contentFlow.implicitHeight + pad * 2)))
 
   readonly property var monitorRect: {
     var ipc = monitor && monitor.lastIpcObject ? monitor.lastIpcObject : null
@@ -60,13 +64,14 @@ PanelWindow {
     var m = monitorRect
     var w = shelfW
     var h = shelfH
+    var inset = floatingPanel ? gap : 0
     if (position === "top")
-      return { x: panelMode ? m.x : m.x + Math.round((m.width - w) / 2), y: m.y + gap, width: w, height: h }
+      return { x: panelMode ? m.x + inset : m.x + Math.round((m.width - w) / 2), y: m.y + gap, width: w, height: h }
     if (position === "left")
-      return { x: m.x + gap, y: panelMode ? m.y : m.y + Math.round((m.height - h) / 2), width: w, height: h }
+      return { x: m.x + gap, y: panelMode ? m.y + inset : m.y + Math.round((m.height - h) / 2), width: w, height: h }
     if (position === "right")
-      return { x: m.x + m.width - gap - w, y: panelMode ? m.y : m.y + Math.round((m.height - h) / 2), width: w, height: h }
-    return { x: panelMode ? m.x : m.x + Math.round((m.width - w) / 2), y: m.y + m.height - gap - h, width: w, height: h }
+      return { x: m.x + m.width - gap - w, y: panelMode ? m.y + inset : m.y + Math.round((m.height - h) / 2), width: w, height: h }
+    return { x: panelMode ? m.x + inset : m.x + Math.round((m.width - w) / 2), y: m.y + m.height - gap - h, width: w, height: h }
   }
 
   readonly property var activeWindows: {
@@ -282,24 +287,28 @@ PanelWindow {
 
     BorderSurface {
       id: shelf
-      readonly property int radiusPx: window.panelMode ? 0 : Math.max(Style.cornerRadius + 4, 14)
+      readonly property int radiusPx: window.floatingPanel
+        ? (Style.cornerRadius + window.floatBorderW)
+        : (window.panelMode ? 0 : Math.max(Style.cornerRadius + 4, 14))
       readonly property int slideDist: (window.vertical ? window.shelfW : window.shelfH) + window.gap + Style.space(12)
 
       anchors.top: window.position === "top" || (window.vertical && window.panelMode) ? parent.top : undefined
       anchors.bottom: window.position === "bottom" || (window.vertical && window.panelMode) ? parent.bottom : undefined
       anchors.left: window.position === "left" || (!window.vertical && window.panelMode) ? parent.left : undefined
       anchors.right: window.position === "right" || (!window.vertical && window.panelMode) ? parent.right : undefined
-      anchors.topMargin: window.position === "top" ? window.gap : 0
-      anchors.bottomMargin: window.position === "bottom" ? window.gap : 0
-      anchors.leftMargin: window.position === "left" ? window.gap : 0
-      anchors.rightMargin: window.position === "right" ? window.gap : 0
+      anchors.topMargin: (window.position === "top" || (window.vertical && window.floatingPanel)) ? window.gap : 0
+      anchors.bottomMargin: (window.position === "bottom" || (window.vertical && window.floatingPanel)) ? window.gap : 0
+      anchors.leftMargin: (window.position === "left" || (!window.vertical && window.floatingPanel)) ? window.gap : 0
+      anchors.rightMargin: (window.position === "right" || (!window.vertical && window.floatingPanel)) ? window.gap : 0
 
       width: window.vertical ? window.shelfW : (window.panelMode ? undefined : window.shelfW)
       height: !window.vertical ? window.shelfH : (window.panelMode ? undefined : window.shelfH)
 
       radius: radiusPx
       color: Util.alpha(Commons.Color.background, 0.92)
-      borderSpec: Border.surfaceSpec("dock", "border", Util.alpha(Commons.Color.foreground, 0.16), 1)
+      borderSpec: window.floatingPanel
+        ? Border.withWidth(Border.hyprlandActiveSpec(Commons.Color.accent, window.floatBorderW), window.floatBorderW)
+        : Border.surfaceSpec("dock", "border", Util.alpha(Commons.Color.foreground, 0.16), 1)
       opacity: window.tucked ? 0 : 1
       visible: opacity > 0.01
 
@@ -319,8 +328,8 @@ PanelWindow {
       anchors.left: window.panelMode && !window.vertical ? parent.left : undefined
       anchors.verticalCenter: window.panelMode && !window.vertical ? parent.verticalCenter : undefined
       anchors.horizontalCenter: window.panelMode && window.vertical ? parent.horizontalCenter : undefined
-      anchors.topMargin: window.panelMode && window.vertical ? window.pad : 0
-      anchors.leftMargin: window.panelMode && !window.vertical ? window.pad : 0
+      anchors.topMargin: window.panelMode && window.vertical ? (window.pad + (window.floatingPanel ? window.floatBorderW : 0)) : 0
+      anchors.leftMargin: window.panelMode && !window.vertical ? (window.pad + (window.floatingPanel ? window.floatBorderW : 0)) : 0
       columns: window.vertical ? 1 : 99
       spacing: Style.space(4)
 

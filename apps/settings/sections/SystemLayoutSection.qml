@@ -43,7 +43,7 @@ Ui.SectionBody {
         delegate: Ui.LayoutPreviewCard {
           required property var modelData
           Layout.fillWidth: true
-          Layout.preferredHeight: Style.space(140)
+          Layout.preferredHeight: Style.space(116)
           layoutId: String(modelData.id)
           title: String(modelData.name)
           tagline: String(modelData.tagline)
@@ -76,7 +76,7 @@ Ui.SectionBody {
     Ui.ChoiceRow {
       label: "Bar style"
       description: "Float off the screen edge like a window, or pin flush to the edge (standard Omarchy)."
-      value: (page.app && page.app.barState && page.app.barState.floating === false) ? "pinned" : "floating"
+      value: (page.app && page.app.barState && page.app.barState.floating !== undefined ? page.app.barState.floating : (page.layoutState.bar ? page.layoutState.bar.floating : true)) === false ? "pinned" : "floating"
       options: [
         { value: "floating", label: "Floating (Default)" },
         { value: "pinned", label: "Pinned to edge" }
@@ -87,7 +87,7 @@ Ui.SectionBody {
     Ui.ChoiceRow {
       label: "Icon size"
       description: "Adjust bar height and icon size across the panel."
-      value: (page.app && page.app.barState && page.app.barState.iconSize) ? String(page.app.barState.iconSize) : "compact"
+      value: String((page.app && page.app.barState && page.app.barState.iconSize) || (page.layoutState.bar && page.layoutState.bar.iconSize) || "compact")
       options: [
         { value: "compact", label: "Compact (Default)" },
         { value: "medium", label: "Medium" },
