@@ -72,7 +72,7 @@ Go to the space it is showing with a three-finger swipe **down**. `Control + Dow
 | Double-click a space | Switch to that space |
 | Drag a space | Reorder spaces; Hyprland IDs are renumbered to match |
 | Space `+` button | Create and switch to a persistent space |
-| Space `×` button | Remove a space and move its windows to its neighbor |
+| Space `×` button | Remove a space and move its windows to its neighbor (with three spaces or more) |
 | Space `Edit` button | Edit the space name inline; `Enter` saves and `Escape` cancels |
 | `Control + Left` / `Control + Right` | Preview the adjacent space while the overview stays open |
 | `Shift + Left` / `Shift + Right` | Reorder the selected space |
@@ -89,7 +89,9 @@ The plugin registers its shortcuts and gestures at runtime. If any of them repla
 
 **Closing returns you to where you opened it.** `Escape`, `Q`, and `Control + Down` restore the window that was focused when the overview opened, which is Hyprland's behavior when a layer surface closes. Use a swipe down, `Enter`, or a double-click to go somewhere else.
 
-msn-ctrl remembers managed spaces in `~/.local/state/omarchy/omission-spaces.json` and custom names in `~/.local/state/omarchy/omission-space-names.json`. Names follow their space when positions are reordered and appear in the dynamic Kaizian bar. It supports spaces 1 through 10, matching Kaizian's workspace conventions. Removing the final remaining space is disabled.
+msn-ctrl remembers managed spaces in `~/.local/state/omarchy/omission-spaces.json` and custom names in `~/.local/state/omarchy/omission-space-names.json`. Names follow their space when positions are reordered and appear in the dynamic Kaizian bar. It supports ten spaces on each monitor, numbered 1 through 10, matching Kaizian's workspace conventions (Hyprland's own IDs are 11 through 20 on the second monitor, and so on).
+
+**There are always at least two spaces on every monitor.** When only one is in use, the lowest free one is kept beside it, empty. It is a real Hyprland workspace, so `Super + Tab`, `Super + 2`, a sideways swipe, and a click on the bar all reach it. It goes away when two other spaces are in use or saved, and comes back when they are not. With two spaces left, the `×` button is hidden. There is nothing to turn on, and no window is moved or renumbered to make room.
 
 ### Desktop thumbnails and wallpapers
 
@@ -101,7 +103,7 @@ Static wallpaper paths come from Kaizian's current-background state link. When `
 
 ## Bar widget
 
-The plugin also ships a bar widget, `msn-ctrl Spaces`. Instead of always painting workspaces 1-5, it renders the union of the overview's saved spaces and the workspaces Hyprland currently has (up to space 10), so the bar grows and shrinks with the overview. Occupied and focused spaces keep the stock styling, vertical bars are supported, and clicking a space focuses it.
+The plugin also ships a bar widget, `msn-ctrl Spaces`. Instead of always painting workspaces 1-5, it renders the union of the overview's saved spaces and the workspaces Hyprland currently has (up to space 10), and never fewer than two, so the bar grows and shrinks with the overview. Each bar shows its own monitor's spaces. Occupied and focused spaces keep the stock styling, vertical bars are supported, and clicking a space focuses it.
 
 The plugin service is the single owner of `~/.local/state/omarchy/omission-spaces.json`. The overview and every bar instance bind directly to that service's normalized ID array, so create, remove, or reorder updates are synchronous and cannot diverge across independent file watchers.
 
@@ -171,6 +173,7 @@ The service:
 - Owns `~/.local/state/omarchy/omission-spaces.json`, `~/.local/state/omarchy/omission-space-names.json`, and `~/.local/state/omarchy/omission-settings.json`, and renumbers Hyprland workspace IDs to match managed spaces. It never writes to `~/.config/omarchy/shell.json` or `bar.layout`; bar-widget placement happens only through Kaizian's own plugin commands when you run them.
 - Registers the `Control+Up` and `Control+Down` shortcuts and the three-finger swipe-up and swipe-down gestures at runtime through `hyprctl eval`. The bindings run fixed `omarchy-shell -q shell …` command lines through Hyprland's `exec_cmd`. This replaces any three-finger vertical gestures you configured, until the plugin is disabled.
 - Registers one Hyprland layer rule (`hl.layer_rule`) that turns off Hyprland's fade for the overview's own layer namespace, `omission`, so the hand-over is not washed out by a second animation.
+- Keeps saved spaces, and the spare ones that make two on every monitor, alive while they are empty, with persistent `hl.workspace_rule` entries set at runtime through `hyprctl eval`. They are built only from workspace numbers and validated connector names, withdrawn when a space is no longer kept, and cleared by the reload when the plugin is disabled.
 - Intentionally replaces the configured `Alt+Tab` and `Alt+Shift+Tab` chords while enabled, with owner-guarded Hyprland Lua callbacks and a temporary switcher submap, bounded Alt-state polling, and coalesced navigation.
 - Invokes fixed `omarchy-shell` IPC methods on `org.kaizian.msn-ctrl`: `advance`, `commit`, and `cancel` (Alt-Tab), and `activateDisplayed` (the swipe-down gesture).
 - Tears down through one serialized `sh -c` chain (Alt-Tab cleanup, then host cleanup, then exactly one final `hyprctl reload` that restores configured bindings), with no fixed sleep and no independent second cleanup process.
@@ -178,7 +181,7 @@ The service:
 
 The overlay reads Quickshell's native Hyprland toplevel model and drives workspace renumbering and window moves with `hyprctl eval`. After you activate a window or space it sends a fixed `hl.dsp.focus(...)` expression, built only from a validated hexadecimal stable ID or a workspace number, over Hyprland's IPC socket through Quickshell's own `Hyprland.dispatch`, once Hyprland reports the overlay's layer closed. On startup and after a config reload it runs one read-only `hyprctl --batch` to read `general:border_size`, `general:col.active_border`, `general:col.inactive_border`, `decoration:rounding`, `decoration:rounding_power`, `general:gaps_workspaces`, and `animations:workspace_wraparound` for the outlines, corners, and space-switch motion, and one read-only `hyprctl -j animations` for the workspace animation's style, speed, and curve. For desktop thumbnails it executes the bundled `bin/background-source` helper, a read-only Bash script that inspects local process metadata under `/proc` and the Kaizian current-background state link and canonicalizes wallpaper candidates with coreutils `realpath`. It also loads the current wallpaper image file. Neither the overlay nor the helper performs network requests, privileged commands, package installation, or filesystem writes.
 
-The bar widget renders from the same in-process service and writes nothing. Clicking a space sends one `hl.dsp.focus(...)` expression, built only from a workspace number from 1 to 10, through Quickshell's `Hyprland.dispatch`; no shell is involved.
+The bar widget renders from the same in-process service and writes nothing. Clicking a space sends one `hl.dsp.focus(...)` expression (two when the bar is on a monitor without focus), built only from a workspace number and the monitor's validated connector name, through Quickshell's `Hyprland.dispatch`; no shell is involved.
 
 Runtime commands, exactly as shipped: `hyprctl` (`eval`, `reload`, one read-only `--batch` of `getoption` calls, and read-only `-j animations`); `omarchy-shell` (invoked by the registered Hyprland bindings and by the generated Alt-Tab Lua); the bundled `bin/background-source` script (Bash through `/usr/bin/env`, using coreutils `realpath`); `sh -c` (the serialized teardown chain only); and optional failure-path `notify-send`. All of them ship with a stock Kaizian installation, and none requires root privileges, downloads, or network access. Every one is launched with `PATH` pinned to the root-owned `/usr/local/bin:/usr/bin:/bin`, so a directory earlier in the `PATH` the shell inherited cannot stand in for any of them.
 

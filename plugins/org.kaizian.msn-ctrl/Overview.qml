@@ -32,6 +32,12 @@ Item {
     ? root.shell.serviceFor("org.kaizian.msn-ctrl") : null
   readonly property var managedWorkspaceIds: spaceService && spaceService.spacesLoaded
     ? spaceService.managedWorkspaceIds : []
+  // This monitor's saved spaces and the spare ones that make at least two.
+  readonly property var keptWorkspaceIds: spaceService && spaceService.spacesLoaded
+    ? spaceService.managedWorkspaceIds.concat(spaceService.keptFor(root.targetMonitorId)) : []
+  // The ten workspaces this monitor owns: 0 for 1-10, 1 for 11-20, and so on.
+  property int spaceBlock: 0
+  onKeptWorkspaceIdsChanged: if (root.opened && !root.closing) refreshTimer.restart()
   readonly property bool spacesLoaded: !!spaceService && spaceService.spacesLoaded
   property int editingWorkspaceId: -1
   // The settings panel behind the rail's gear (or S): bar indicator style
@@ -681,7 +687,7 @@ Item {
     if (!root.dragActive) {
       root.workspaceIds = WindowModel.workspaceIds(
         Hyprland.workspaces.values, root.targetMonitorId, root.selectedWorkspaceId,
-        root.managedWorkspaceIds)
+        root.keptWorkspaceIds, root.spaceBlock)
 
       if (root.workspaceIds.indexOf(root.selectedWorkspaceId) === -1)
         root.selectedWorkspaceId = root.workspaceIds.length > 0 ? root.workspaceIds[0] : -1
@@ -708,6 +714,7 @@ Item {
     var requestedWorkspace = Number(payload.workspace)
     root.selectedWorkspaceId = requestedWorkspace > 0
       ? requestedWorkspace : (activeWorkspace ? Number(activeWorkspace.id) : -1)
+    root.spaceBlock = WindowModel.spaceBlock(activeWorkspace ? activeWorkspace.id : -1)
 
     Hyprland.refreshWorkspaces()
     Hyprland.refreshToplevels()
@@ -1007,10 +1014,14 @@ Item {
   }
 
   function addWorkspace() {
-    var nextId = WindowModel.nextFreeWorkspaceId(root.workspaceIds, 10)
-    if (nextId <= 0) return
+    var slot = WindowModel.nextFreeWorkspaceId(
+      root.workspaceIds.map(WindowModel.spaceSlot), WindowModel.SPACE_SLOTS)
+    if (slot <= 0) return
+    var nextId = root.spaceBlock * WindowModel.SPACE_SLOTS + slot
 
-    var nextManaged = root.managedWorkspaceIds.slice()
+    // Save the spare space along with the new one: once there are enough
+    // spaces without it, it would otherwise go away as this one arrives.
+    var nextManaged = root.keptWorkspaceIds.slice()
     nextManaged.push(nextId)
     root.saveManagedSpaces(nextManaged)
     runWorkspaceLua(
@@ -1058,7 +1069,7 @@ Item {
       maxId = Math.max(maxId, Math.floor(Number(currentIds[i]) || 0))
 
     var actualIds = WindowModel.workspaceIds(
-      Hyprland.workspaces.values, root.targetMonitorId, -1, [])
+      Hyprland.workspaces.values, root.targetMonitorId, -1, [], root.spaceBlock)
     var moves = WindowModel.reassignPlan(
       currentIds, desiredIds, 1000 + maxId, actualIds)
     if (moves.length > 0) {
@@ -1073,8 +1084,12 @@ Item {
     if (root.spaceService && typeof root.spaceService.remapNames === "function")
       root.spaceService.remapNames(currentIds, desiredIds)
 
-    root.saveManagedSpaces(WindowModel.remapWorkspaceIds(
-      root.managedWorkspaceIds, currentIds, desiredIds))
+    // The other monitors' saved spaces are not part of this move.
+    var elsewhere = root.managedWorkspaceIds.filter(function(id) {
+      return currentIds.indexOf(id) < 0
+    })
+    root.saveManagedSpaces(elsewhere.concat(WindowModel.remapWorkspaceIds(
+      root.managedWorkspaceIds, currentIds, desiredIds)))
     var selectedPosition = desiredIds.indexOf(root.selectedWorkspaceId)
     if (selectedPosition >= 0) {
       root.selectedWorkspaceId = currentIds[selectedPosition]
@@ -1566,7 +1581,7 @@ Item {
           root.moveSelection(0, 1)
           event.accepted = true
         } else if (workspaceNumber > 0) {
-          var workspaceId = workspaceNumber
+          var workspaceId = root.spaceBlock * WindowModel.SPACE_SLOTS + workspaceNumber
           if (root.workspaceIds.indexOf(workspaceId) !== -1) {
             if (event.modifiers & Qt.ShiftModifier)
               root.moveSelectedWindowToWorkspace(workspaceId)
@@ -1737,7 +1752,7 @@ Item {
                 readonly property string customName: root.spaceService
                   && root.spaceService.namesLoaded
                   ? String(root.spaceService.spaceNames[String(modelData)] || "") : ""
-                readonly property string displayName: customName || ("Space " + modelData)
+                readonly property string displayName: customName || ("Space " + WindowModel.spaceSlot(modelData))
                 readonly property var previewModel: root.desktopCaptureModel(modelData)
                 readonly property int windowCount: previewModel.totalCount
                 readonly property int omittedWindowCount: previewModel.omittedCount
@@ -1987,7 +2002,7 @@ Item {
                   id: removeSpaceButton
                   visible: workspaceChip.hovered && !root.dragActive
                     && !root.windowDragActive && root.editingWorkspaceId < 0
-                    && root.workspaceIds.length > 1
+                    && root.workspaceIds.length > WindowModel.MIN_SPACES
                   anchors.top: parent.top
                   anchors.right: parent.right
                   anchors.margins: 4
@@ -2781,7 +2796,7 @@ Item {
 
               Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "No windows in Space " + root.selectedWorkspaceId
+                text: "No windows in Space " + WindowModel.spaceSlot(root.selectedWorkspaceId)
                 color: root.foregroundColor
                 font.family: Style.font.menuFamily
                 font.pixelSize: Math.max(Style.font.title, 20)

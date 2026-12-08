@@ -32,8 +32,81 @@ Item {
   property var settings: WindowModel.normalizedSettings({})
   property bool settingsLoaded: false
 
+  // Every monitor has at least two spaces. This is the one place that decides
+  // which ones: the overview and the bars draw it, and Hyprland is told to
+  // keep the same ones, so a key or a swipe reaches whatever they show.
+  readonly property var keptSpaces: {
+    if (!root.spacesLoaded) return []
+    var monitors = []
+    var screens = Hyprland.monitors.values
+    for (var i = 0; i < screens.length; i++) {
+      monitors.push({
+        id: screens[i].id,
+        name: screens[i].name,
+        activeId: screens[i].activeWorkspace ? screens[i].activeWorkspace.id : -1
+      })
+    }
+    var live = []
+    var workspaces = Hyprland.workspaces.values
+    for (var j = 0; j < workspaces.length; j++) {
+      live.push({
+        id: workspaces[j].id,
+        monitorId: workspaces[j].monitor ? workspaces[j].monitor.id : -1,
+        windows: workspaces[j].toplevels.values.length
+      })
+    }
+    return WindowModel.keptSpaces(monitors, live, root.managedWorkspaceIds)
+  }
+  readonly property string keptSpacesLua: root.keptSpaces.length > 0
+    ? WindowModel.keptSpacesLua(root.keptSpaces) : ""
+  property bool keepQueued: false
+  onKeptSpacesLuaChanged: root.queueKeep()
+
+  function keptFor(monitorId) {
+    for (var i = 0; i < root.keptSpaces.length; i++)
+      if (root.keptSpaces[i].id === Number(monitorId)) return root.keptSpaces[i].ids
+    return []
+  }
+
+  function queueKeep() {
+    if (!root.shuttingDown) keepTimer.restart()
+  }
+
+  function keepSpaces() {
+    if (root.shuttingDown || !root.keptSpacesLua) return
+    if (keepProcess.running) {
+      root.keepQueued = true
+      return
+    }
+    root.keepQueued = false
+    keepProcess.command = ["hyprctl", "eval", root.keptSpacesLua]
+    keepProcess.running = true
+  }
+
+  // One change arrives as several events (a window leaves, a workspace goes);
+  // wait for the last, so no rule is made for a state in between.
+  Timer {
+    id: keepTimer
+    interval: 100
+    repeat: false
+    onTriggered: root.keepSpaces()
+  }
+
+  Process {
+    id: keepProcess
+    environment: root.trustedEnvironment
+    stdout: StdioCollector { id: keepStdout; waitForEnd: true }
+    onExited: function(exitCode) {
+      if (root.shuttingDown) return
+      if (exitCode !== 0)
+        console.warn("org.kaizian.msn-ctrl: failed to keep the minimum spaces (exit "
+          + exitCode + "): " + String(keepStdout.text || "").trim())
+      if (root.keepQueued) root.queueKeep()
+    }
+  }
+
   function normalizedManagedSpaces(values) {
-    return WindowModel.workspaceIds([], -1, -1, values)
+    return WindowModel.normalizedSpaceIds(values)
   }
 
   function loadManagedSpaces(raw) {
@@ -63,7 +136,7 @@ Item {
     for (var key in source) {
       var id = Math.floor(Number(key))
       var name = WindowModel.normalizedSpaceName(source[key], 32)
-      if (id > 0 && id <= 10 && name) next[String(id)] = name
+      if (WindowModel.isSpaceId(id) && name) next[String(id)] = name
     }
     return next
   }
@@ -96,7 +169,7 @@ Item {
 
   function setSpaceName(workspaceId, value) {
     var id = Math.floor(Number(workspaceId))
-    if (id <= 0 || id > 10) return ""
+    if (!WindowModel.isSpaceId(id)) return ""
     var next = JSON.parse(JSON.stringify(root.spaceNames || ({})))
     var name = WindowModel.normalizedSpaceName(value, 32)
     if (name) next[String(id)] = name
@@ -263,7 +336,19 @@ Item {
   Connections {
     target: Hyprland
     function onRawEvent(event) {
-      if (event && String(event.name) === "configreloaded") root.queueApply()
+      var name = event ? String(event.name) : ""
+      if (name === "configreloaded") {
+        root.queueApply()
+        root.queueKeep()
+      }
+      // Quickshell credits a workspace switch to the focused monitor and does
+      // not follow a workspace that changes monitor or number: ask Hyprland.
+      if (name === "workspacev2" || name === "moveworkspacev2"
+          || name === "changeworkspaceid" || name === "monitoraddedv2"
+          || name === "monitorremovedv2") {
+        Hyprland.refreshMonitors()
+        Hyprland.refreshWorkspaces()
+      }
     }
   }
 
@@ -320,6 +405,10 @@ Item {
       return JSON.stringify(root.managedWorkspaceIds)
     }
 
+    function kept(): string {
+      return JSON.stringify(root.keptSpaces)
+    }
+
     function set(ids: string): string {
       var raw = String(ids || "").trim()
       var values = raw ? raw.split(":") : []
@@ -373,6 +462,8 @@ Item {
   Component.onDestruction: {
     root.shuttingDown = true
     applyTimer.stop()
+    keepTimer.stop()
+    if (keepProcess.running) keepProcess.running = false
     if (removeGestureProcess.running) removeGestureProcess.running = false
     if (applyProcess.running) applyProcess.running = false
     // One sequential detached command: Alt-Tab cleanup, then this

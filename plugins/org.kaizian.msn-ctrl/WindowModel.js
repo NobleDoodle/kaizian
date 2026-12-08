@@ -183,14 +183,132 @@ function workspaceThumbnailRect(toplevel, monitor, frameWidth, frameHeight, padd
 
 
 
-function workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds) {
+// Kaizian gives every monitor ten workspaces of its own: 1-10 on the first,
+// 11-20 on the next, and so on. A block is one monitor's ten, a slot the
+// number from 1 to 10 a space has inside it.
+var SPACE_SLOTS = 10
+var MAX_SPACE_ID = 1000
+// A monitor never has fewer spaces than this; the spare ones may be empty.
+var MIN_SPACES = 2
+
+function isSpaceId(id) {
+  return Math.floor(id) === id && id > 0 && id <= MAX_SPACE_ID
+}
+
+function spaceBlock(id) {
+  var value = numberOr(id, -1)
+  return isSpaceId(value) ? Math.floor((value - 1) / SPACE_SLOTS) : 0
+}
+
+function spaceSlot(id) {
+  return (numberOr(id, 1) - 1) % SPACE_SLOTS + 1
+}
+
+// Saved space IDs of every monitor, sorted, without repeats or strangers.
+function normalizedSpaceIds(values) {
+  var source = valuesOf(values)
+  var ids = []
+  for (var i = 0; i < source.length; i++) {
+    var id = numberOr(source[i], -1)
+    if (isSpaceId(id) && ids.indexOf(id) === -1) ids.push(id)
+  }
+  ids.sort(function(left, right) { return left - right })
+  return ids
+}
+
+// The spaces each monitor must keep while they are empty: the saved ones in
+// its block, plus the lowest free ones it takes to reach MIN_SPACES. A space
+// that merely happens to be shown does not count toward the minimum, so
+// visiting an empty space never moves the spare one. Takes monitors as
+// { id, name, activeId } and live workspaces as { id, monitorId, windows };
+// returns { id, name, block, ids } for each monitor.
+function keptSpaces(monitors, workspaces, managedIds) {
+  var live = valuesOf(workspaces)
+  var managed = normalizedSpaceIds(managedIds)
+  var screens = valuesOf(monitors).slice().filter(function(monitor) {
+    return isSpaceId(numberOr(monitor.activeId, -1))
+  })
+  screens.sort(function(left, right) { return left.id - right.id })
+
+  // Without Kaizian's blocks two monitors share 1-10: each space has one owner.
+  var owner = ({})
+  for (var i = 0; i < live.length; i++) owner[live[i].id] = live[i].monitorId
+
+  var plan = []
+  for (var j = 0; j < screens.length; j++) {
+    var screen = screens[j]
+    var block = spaceBlock(screen.activeId)
+    var kept = []
+    var count = 0
+    for (var slot = 1; slot <= SPACE_SLOTS; slot++) {
+      var id = block * SPACE_SLOTS + slot
+      var saved = managed.indexOf(id) >= 0
+      if (owner[id] === undefined && saved) owner[id] = screen.id
+      if (owner[id] !== screen.id) continue
+      var occupied = live.some(function(workspace) {
+        return workspace.id === id && workspace.windows > 0
+      })
+      if (saved) kept.push(id)
+      if (saved || occupied) count++
+    }
+    for (var spare = 1; spare <= SPACE_SLOTS && count < MIN_SPACES; spare++) {
+      var spareId = block * SPACE_SLOTS + spare
+      if (owner[spareId] !== undefined && owner[spareId] !== screen.id) continue
+      if (kept.indexOf(spareId) >= 0 || live.some(function(workspace) {
+        return workspace.id === spareId && workspace.windows > 0
+      })) continue
+      owner[spareId] = screen.id
+      kept.push(spareId)
+      count++
+    }
+    kept.sort(function(left, right) { return left - right })
+    plan.push({ id: screen.id, name: screen.name, block: block, ids: kept })
+  }
+  return plan
+}
+
+// Hyprland drops an empty workspace nobody looks at unless a rule makes it
+// persistent. This hands it the kept spaces and withdraws the rules of those
+// no longer kept, which drops them if they are empty. What was asked for last
+// lives in Hyprland's own Lua state, so a restarted shell leaves nothing
+// behind, and a config reload, which clears both, starts over.
+function keptSpacesLua(plan) {
+  var wanted = []
+  var source = valuesOf(plan)
+  for (var i = 0; i < source.length; i++) {
+    if (!/^[A-Za-z0-9_.:-]{1,64}$/.test(String(source[i].name))) continue
+    for (var j = 0; j < source[i].ids.length; j++)
+      if (isSpaceId(source[i].ids[j]))
+        wanted.push("[" + source[i].ids[j] + '] = "' + source[i].name + '"')
+  }
+  return [
+    "local wanted = { " + wanted.join(", ") + " }",
+    "local kept = _G.omission_kept_spaces or {}",
+    "for id, monitor in pairs(wanted) do",
+    "  if kept[id] ~= monitor then",
+    "    hl.workspace_rule({ workspace = tostring(id), monitor = monitor, persistent = true })",
+    "  end",
+    "end",
+    "for id in pairs(kept) do",
+    "  if not wanted[id] then",
+    "    hl.workspace_rule({ workspace = tostring(id), persistent = false })",
+    "  end",
+    "end",
+    "_G.omission_kept_spaces = wanted"
+  ].join("\n")
+}
+
+// The spaces of one block: the selected one, the given saved or kept ones,
+// and every live workspace on the wanted monitor (any monitor when negative).
+function workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds, block) {
+  var first = Math.max(0, Math.floor(numberOr(block, 0))) * SPACE_SLOTS
   var source = valuesOf(workspaces)
   var monitor = numberOr(wantedMonitorId, -1)
   var selected = numberOr(selectedWorkspaceId, -1)
   var ids = []
 
   function include(id) {
-    if (id > 0 && id <= 10 && ids.indexOf(id) === -1) ids.push(id)
+    if (id > first && id <= first + SPACE_SLOTS && ids.indexOf(id) === -1) ids.push(id)
   }
 
   include(selected)
@@ -217,16 +335,18 @@ function workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedI
 // spaces never hides lower empty ones:
 //   "five"    (default): 1..max(5, highest)
 //   "ten"              : 1..10
-//   "dynamic"          : 1..max(1, highest)
-function barWorkspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds, barSpacesMode) {
+//   "dynamic"          : 1..max(MIN_SPACES, highest)
+// counted inside the monitor's block.
+function barWorkspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds, barSpacesMode, block) {
   var mode = String(barSpacesMode || "").trim().toLowerCase()
   if (BAR_SPACES_MODES.indexOf(mode) < 0) mode = BAR_SPACES_MODES[0]
-  var active = workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds)
-  var highest = active.length > 0 ? active[active.length - 1] : 1
-  var floor = mode === "ten" ? 10 : (mode === "five" ? 5 : 1)
-  var count = Math.min(10, Math.max(floor, highest))
+  var active = workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds, block)
+  var first = Math.max(0, Math.floor(numberOr(block, 0))) * SPACE_SLOTS
+  var highest = active.length > 0 ? active[active.length - 1] - first : 1
+  var floor = mode === "ten" ? 10 : (mode === "five" ? 5 : MIN_SPACES)
+  var count = Math.min(SPACE_SLOTS, Math.max(floor, highest))
   var ids = []
-  for (var i = 1; i <= count; i++) ids.push(i)
+  for (var i = 1; i <= count; i++) ids.push(first + i)
   return ids
 }
 
@@ -561,7 +681,7 @@ function reassignPlan(currentIds, desiredIds, tempBase, existingIds) {
 
 function removalNeighbor(ids, removedId) {
   var source = valuesOf(ids)
-  if (source.length < 2) return -1
+  if (source.length <= MIN_SPACES) return -1
 
   var index = source.indexOf(Math.floor(numberOr(removedId, -1)))
   if (index === -1) return -1

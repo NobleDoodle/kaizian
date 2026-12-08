@@ -99,7 +99,7 @@ test("every launched command resolves through a pinned, root-owned PATH", () => 
 test("the bar focuses spaces in process, from a bounded workspace number", () => {
   const bar = readFileSync(new URL("../BarWidget.qml", import.meta.url), "utf8")
   assert.doesNotMatch(bar, /bar\.run\(/)
-  assert.match(bar, /var workspace = Math\.floor\(Number\(id\)\)\s*\n\s*if \(!\(workspace > 0 && workspace <= 10\)\) return\s*\n\s*Hyprland\.dispatch\('hl\.dsp\.focus\(\{ workspace = "' \+ workspace \+ '" \}\)'\)/)
+  assert.match(bar, /var workspace = Math\.floor\(Number\(id\)\)\s*\n\s*if \(!WindowModel\.isSpaceId\(workspace\)\) return\s*\n[\s\S]*?if \(\/\^\[A-Za-z0-9_\.:-\]\{1,64\}\$\/\.test\(name\)\)\s*\n\s*Hyprland\.dispatch\('hl\.dsp\.focus\(\{ monitor = "' \+ name \+ '" \}\)'\)\s*\n\s*Hyprland\.dispatch\('hl\.dsp\.focus\(\{ workspace = "' \+ workspace \+ '" \}\)'\)/)
 })
 
 test("only a hex window address is spliced into workspace Lua", () => {

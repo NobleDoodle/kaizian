@@ -20,7 +20,7 @@ const exported = [
   "nextGridIndex", "nextFreeWorkspaceId", "moveArrayValue", "reassignPlan",
   "removalNeighbor", "remapWorkspaceIds", "normalizedSpaceName",
   "remapSpaceNames", "spaceCardIndexAt", "shortenedTitle",
-  "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "hyprBorderGradient", "hyprGradientLine", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion"
+  "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "MIN_SPACES", "isSpaceId", "spaceBlock", "spaceSlot", "normalizedSpaceIds", "keptSpaces", "keptSpacesLua", "hyprBorderGradient", "hyprGradientLine", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion"
 ]
 
 const source = readFileSync(modelUrl, "utf8")
@@ -291,7 +291,8 @@ test("picks an adjacent neighbor for workspace removal", () => {
   assert.equal(model.removalNeighbor([1, 2, 3], 1), 2)
   assert.equal(model.removalNeighbor([1, 2, 3], 3), 2)
   assert.equal(model.removalNeighbor([1], 1), -1)
-  assert.equal(model.removalNeighbor([1, 2], 9), -1)
+  assert.equal(model.removalNeighbor([1, 2], 2), -1)
+  assert.equal(model.removalNeighbor([1, 2, 3], 9), -1)
 })
 
 test("maps space row pointer hits to card indexes and rejects gaps and out-of-bounds", () => {
@@ -419,12 +420,78 @@ test("barWorkspaceIds keeps empty spaces visible across modes without gaps", () 
   assert.deepEqual(Array.from(model.barWorkspaceIds([], 7, -1, [], "ten")), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   assert.deepEqual(Array.from(model.barWorkspaceIds(onlyTwo, 7, 2, [], "ten")), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
-  // "dynamic": 1..highest without hiding lower empty spaces.
-  assert.deepEqual(Array.from(model.barWorkspaceIds([], 7, -1, [], "dynamic")), [1])
-  assert.deepEqual(Array.from(model.barWorkspaceIds(onlyOne, 7, 1, [], "dynamic")), [1])
+  // "dynamic": 1..highest, at least two, without hiding lower empty spaces.
+  assert.deepEqual(Array.from(model.barWorkspaceIds([], 7, -1, [], "dynamic")), [1, 2])
+  assert.deepEqual(Array.from(model.barWorkspaceIds(onlyOne, 7, 1, [], "dynamic")), [1, 2])
   assert.deepEqual(Array.from(model.barWorkspaceIds(onlyTwo, 7, 2, [], "dynamic")), [1, 2])
   assert.deepEqual(Array.from(model.barWorkspaceIds([{ id: 4, monitor: { id: 7 } }], 7, 4, [], "dynamic")), [1, 2, 3, 4])
   assert.deepEqual(Array.from(model.barWorkspaceIds(onlyOne, 7, 1, [6], "dynamic")), [1, 2, 3, 4, 5, 6])
+
+  // A second monitor counts inside its own block.
+  const second = [{ id: 1, monitor: { id: 0 } }, { id: 11, monitor: { id: 7 } }]
+  assert.deepEqual(Array.from(model.barWorkspaceIds(second, -1, 11, [3], "dynamic", 1)), [11, 12])
+  assert.deepEqual(Array.from(model.barWorkspaceIds(second, -1, 11, [13], "dynamic", 1)), [11, 12, 13])
+  assert.deepEqual(Array.from(model.barWorkspaceIds(second, -1, 11, [], "five", 1)), [11, 12, 13, 14, 15])
+})
+
+const kept = (monitors, workspaces, managed = []) =>
+  Array.from(model.keptSpaces(
+    monitors.map(([id, activeId]) => ({ id, name: `DP-${id}`, activeId })),
+    workspaces.map(([id, monitorId, windows]) => ({ id, monitorId, windows })),
+    managed
+  )).map((entry) => Array.from(entry.ids))
+
+test("every monitor keeps at least two spaces", () => {
+  assert.equal(model.MIN_SPACES, 2)
+  // A fresh login, on one monitor and on two with their own blocks.
+  assert.deepEqual(kept([[0, 1]], [[1, 0, 0]]), [[1, 2]])
+  assert.deepEqual(kept([[0, 1], [1, 11]], [[1, 0, 0], [11, 1, 0]]), [[1, 2], [11, 12]])
+  // One used space gets one empty companion, the lowest free one.
+  assert.deepEqual(kept([[0, 1]], [[1, 0, 3]]), [[2]])
+  assert.deepEqual(kept([[0, 2]], [[2, 0, 1]]), [[1]])
+  assert.deepEqual(kept([[0, 4]], [[4, 0, 1]]), [[1]])
+})
+
+test("spare spaces go once there are two without them, and stay put while visited", () => {
+  assert.deepEqual(kept([[0, 2]], [[1, 0, 1], [2, 0, 1]]), [[]])
+  assert.deepEqual(kept([[0, 3]], [[1, 0, 1], [2, 0, 0], [3, 0, 1]]), [[]])
+  // Looking at an empty space does not count, so leaving it changes nothing.
+  assert.deepEqual(kept([[0, 2]], [[1, 0, 1], [2, 0, 0]]), [[2]])
+  assert.deepEqual(kept([[0, 3]], [[1, 0, 1], [2, 0, 0], [3, 0, 0]]), [[2]])
+})
+
+test("saved spaces are kept, and count toward the two", () => {
+  assert.deepEqual(kept([[0, 1]], [[1, 0, 1]], [1, 2]), [[1, 2]])
+  assert.deepEqual(kept([[0, 1]], [[1, 0, 1]], [3]), [[3]])
+  assert.deepEqual(kept([[0, 1]], [[1, 0, 0]], [3]), [[1, 3]])
+  assert.deepEqual(kept([[0, 1], [1, 11]], [[1, 0, 1], [11, 1, 1]], [1, 2, 3]), [[1, 2, 3], [12]])
+})
+
+test("monitors sharing one block never claim the same space", () => {
+  assert.deepEqual(kept([[0, 1], [1, 2]], [[1, 0, 0], [2, 1, 0]]), [[1, 3], [2, 4]])
+  assert.deepEqual(kept([[0, 1], [1, 2]], [[1, 0, 1], [2, 1, 1]], [5]), [[5], [1 + 2]])
+  // No monitor, or one without a regular workspace yet: nothing to keep.
+  assert.deepEqual(kept([], []), [])
+  assert.deepEqual(kept([[0, -99], [1, 5000]], []), [])
+})
+
+test("space IDs map to a monitor's block and slot", () => {
+  assert.deepEqual([1, 10, 11, 25, -3].map((id) => model.spaceBlock(id)), [0, 0, 1, 2, 0])
+  assert.deepEqual([1, 10, 11, 25].map((id) => model.spaceSlot(id)), [1, 10, 1, 5])
+  assert.deepEqual(Array.from(model.normalizedSpaceIds([12, 2, "2", 1.5, 0, 1001, null, 1])), [1, 2, 12])
+})
+
+test("the Lua keeps validated spaces only and withdraws the rest", () => {
+  const lua = model.keptSpacesLua([
+    { name: "eDP-1", ids: [1, 2] },
+    { name: 'x" }) os.exit() --', ids: [11] },
+    { name: "DP-2", ids: [21, "22) evil", 1001] }
+  ])
+  assert.match(lua, /^local wanted = \{ \[1\] = "eDP-1", \[2\] = "eDP-1", \[21\] = "DP-2" \}$/m)
+  assert.doesNotMatch(lua, /evil|os\.exit/)
+  assert.match(lua, /monitor = monitor, persistent = true/)
+  assert.match(lua, /if not wanted\[id\] then\n\s*hl\.workspace_rule\(\{ workspace = tostring\(id\), persistent = false \}\)/)
+  assert.match(lua, /_G\.omission_kept_spaces = wanted$/)
 })
 
 test("Hyprland border colors keep every gradient stop and the angle", () => {

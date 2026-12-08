@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Commons
@@ -10,8 +11,9 @@ import "WindowModel.js" as WindowModel
 // Bar counterpart of the msn-ctrl overview. The stock Workspaces
 // widget always paints slots 1-5; this one shows exactly the spaces that
 // exist: the managed spaces recorded by the overview (which persist across
-// Hyprland restarts even while empty) plus every live workspace, so adding
-// or removing a space in msn-ctrl reshapes the bar immediately.
+// Hyprland restarts even while empty) plus every live workspace, and never
+// fewer than two, so adding or removing a space in msn-ctrl reshapes the bar
+// immediately. Each bar shows its own monitor's spaces, numbered from 1.
 BarWidget {
   id: root
   moduleName: "org.kaizian.msn-ctrl"
@@ -19,8 +21,18 @@ BarWidget {
   readonly property var spaceService: root.bar && root.bar.shell
     && typeof root.bar.shell.serviceFor === "function"
     ? root.bar.shell.serviceFor("org.kaizian.msn-ctrl") : null
+  readonly property var monitor: {
+    var window = root.QsWindow.window
+    var screen = window ? window.screen : null
+    return screen ? Hyprland.monitorFor(screen) : Hyprland.focusedMonitor
+  }
+  readonly property int activeId: monitor && monitor.activeWorkspace
+    ? monitor.activeWorkspace.id : -1
+  readonly property int block: WindowModel.spaceBlock(activeId)
+  // The saved spaces and the spare ones that make two, from the service.
   readonly property var managedIds: spaceService && spaceService.spacesLoaded
-    ? spaceService.managedWorkspaceIds : []
+    ? spaceService.managedWorkspaceIds.concat(monitor ? spaceService.keptFor(monitor.id) : [])
+    : []
 
   function workspaceById(id) {
     var values = Hyprland.workspaces.values
@@ -35,10 +47,8 @@ BarWidget {
   // to the exact same array, then merge in any live Hyprland workspace without
   // dropping empty spaces below the highest active slot or configured floor.
   readonly property var spaceIds: WindowModel.barWorkspaceIds(
-    Hyprland.workspaces.values, -1,
-    Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1,
-    root.managedIds,
-    root.barSpacesMode)
+    Hyprland.workspaces.values, -1, root.activeId,
+    root.managedIds, root.barSpacesMode, root.block)
 
   function spaceName(workspaceId) {
     return root.spaceService && typeof root.spaceService.spaceName === "function"
@@ -46,10 +56,15 @@ BarWidget {
   }
 
 
-  // In-process, no shell: only a workspace number reaches the dispatch.
+  // In-process, no shell: only a workspace number and the connector name of
+  // this bar's monitor reach the dispatch. An empty space is created on the
+  // focused monitor, so a click on another monitor's bar focuses that first.
   function focusWorkspace(id) {
     var workspace = Math.floor(Number(id))
-    if (!(workspace > 0 && workspace <= 10)) return
+    if (!WindowModel.isSpaceId(workspace)) return
+    var name = root.monitor && !root.monitor.focused ? String(root.monitor.name) : ""
+    if (/^[A-Za-z0-9_.:-]{1,64}$/.test(name))
+      Hyprland.dispatch('hl.dsp.focus({ monitor = "' + name + '" })')
     Hyprland.dispatch('hl.dsp.focus({ workspace = "' + workspace + '" })')
   }
 
@@ -119,11 +134,11 @@ BarWidget {
 
         readonly property var workspace: root.workspaceById(modelData)
         readonly property bool occupied: workspace !== null && workspace.toplevels.values.length > 0
-        readonly property bool focused: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === modelData
+        readonly property bool focused: root.activeId === modelData
         readonly property string customName: root.spaceService
           && root.spaceService.namesLoaded
           ? String(root.spaceService.spaceNames[String(modelData)] || "") : ""
-        readonly property string numberLabel: modelData === 10 ? "0" : String(modelData)
+        readonly property string numberLabel: String(WindowModel.spaceSlot(modelData) % 10)
         // Grows the focused mark only after creation, so it animates in.
         property bool ready: false
         Component.onCompleted: ready = true
