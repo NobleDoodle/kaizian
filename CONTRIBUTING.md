@@ -2,7 +2,7 @@
 
 Thank you for helping improve **Kaizian** — an approachable, configurable Hyprland desktop built on Debian 13 (trixie) with *"your choice, not chef's choice"* at its core.
 
-Before opening an issue or pull request, please read our [Code of Conduct](CODE_OF_CONDUCT.md) and review the [Roadmap](ROADMAP.md) to see current priorities and scope.
+Before opening an issue or pull request, please read our [Code of Conduct](CODE_OF_CONDUCT.md) and review the [Roadmap](ROADMAP.md) to see current priorities and scope. For security vulnerabilities, do **not** open a public issue — report privately via [SECURITY.md](SECURITY.md).
 
 ---
 

@@ -44,6 +44,7 @@ Low-risk cleanups that remove upstream clutter, fix known image-build rough edge
 - [x] Add GitHub issue and PR forms under `.github/` (`.github/ISSUE_TEMPLATE/bug_report.yml`, `feature_request.yml`, `config.yml`, and `.github/PULL_REQUEST_TEMPLATE.md`) so bug reports capture environment/`kaizian-debug` details and PRs carry a clear testing checklist.
 - [x] Publish the public roadmap (`ROADMAP.md`), and link it prominently alongside `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` from [README.md](README.md) and the GitHub Pages site ([docs/index.html](docs/index.html)).
 - [x] Establish `dev`, `test`, and `stable` branches in the repository (active development on `dev`, staging/verification on `test`, frozen release baselines on `stable`).
+- [x] Enable GitHub Private Vulnerability Reporting and add `SECURITY.md` for anonymous/private security disclosure.
 
 ### 0.3 Prune Non-Migrated Omarchy Apps *(Easy Win)*
 - [x] Formally drop unmigrated Omarchy apps from [packages/omarchy-4.6.map](packages/omarchy-4.6.map), [packages/omarchy-4.6-extra.map](packages/omarchy-4.6-extra.map), Setup menus, and agent skills — keeping Kaizian lean rather than carrying dead `later` stubs:
