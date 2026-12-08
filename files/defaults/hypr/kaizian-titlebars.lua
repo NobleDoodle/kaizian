@@ -54,12 +54,19 @@ local text = "rgb(" .. (shell.text or palette.foreground or "d9cee8") .. ")"
 local floor = hl.get_config("decoration.blur.enabled") and 0.9 or 0.94
 local opacity = (tonumber(hl.get_config("decoration.inactive_opacity")) or 1) * 0.96
 opacity = math.max(floor, math.min(opacity, 0.99))
-local bar = string.format("rgba(%s%02x)", shell.background or palette.background or "150a1a", math.floor(opacity * 255 + 0.5))
+local background = shell.background or palette.background or "150a1a"
+local bar = string.format("rgba(%s%02x)", background, math.floor(opacity * 255 + 0.5))
 
 -- The icons grow with the bar: the plugin draws one at a bit over 0.4 of its button, and only
 -- the icon is visible.
 local height = options.height or 30
 local button_size = height
+
+-- The plugin ignores fg_color when the config is Lua: an icon is black on a light button and white
+-- on a dark one. The buttons are invisible, so theirs is only the choice between the two.
+local red, green, blue = background:match("(%x%x)(%x%x)(%x%x)")
+local light = tonumber(red, 16) * 0.299 + tonumber(green, 16) * 0.587 + tonumber(blue, 16) * 0.114 > 140
+local button_color = light and "rgba(ffffff00)" or "rgba(00000000)"
 
 local maximize = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 
@@ -96,7 +103,7 @@ end
 
 for _, button in ipairs(buttons) do
   hl.plugin.hyprbars.add_button({
-    bg_color = "rgba(00000000)",
+    bg_color = button_color,
     fg_color = text,
     size = button_size,
     icon = button.icon,
