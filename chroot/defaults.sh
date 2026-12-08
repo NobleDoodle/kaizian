@@ -40,6 +40,19 @@ defaults_themes() {
         rm -rf "${OMARCHY:?}/themes/$t"
         cp -R "$HERE/themes/$t" "$OMARCHY/themes/$t"
     done
+    # Omarchy's themes get pictures of Kaizian's desktop too, all the same but for the theme
+    # (previews/shoot.sh makes them; Kaizian's own themes carry theirs).
+    for t in "$HERE"/previews/themes/*.png; do
+        r=$OMARCHY/themes/$(basename "$t" .png)
+        [[ -f $r/colors.toml ]] || { warn "previews/themes: there is no theme ${r##*/} any more"; continue; }
+        rm -f "$r"/preview.*
+        install -m 0644 "$t" "$r/preview.png"
+    done
+    for t in "$OMARCHY"/themes/*/; do
+        t=$(basename "$t")
+        [[ -f $HERE/previews/themes/$t.png || -f $HERE/themes/$t/preview.png ]] ||
+            warn "theme $t has no picture of Kaizian's desktop: run previews/shoot.sh"
+    done
     chmod -R a+rX "$OMARCHY/themes"
     # A new install starts on Kaizian, whatever the region (Omarchy picks one per region).
     for r in "$OMARCHY"/default/regions/*/theme; do echo kaizian > "$r"; done

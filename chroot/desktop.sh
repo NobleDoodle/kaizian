@@ -83,7 +83,12 @@ desktop_wire() {
     install -D -m 0644 -t /usr/share/kaizian/pkg/repos "$HERE"/pkg/repos/*.repo "$HERE/pkg/repos/README"
     install -D -m 0755 -t /usr/share/kaizian/pkg/install "$HERE"/pkg/install/*.sh
     # Kaizian's own commands beside Omarchy's (kaizian default shell), and its shell setups.
-    install -m 0755 "$HERE"/bin/omarchy-default-shell "$HERE"/bin/omarchy-ai "$OMARCHY/bin/"
+    install -m 0755 "$HERE"/bin/omarchy-default-shell "$HERE"/bin/omarchy-ai "$HERE"/bin/omarchy-theme-preview "$OMARCHY/bin/"
+    # What kaizian theme preview runs in its sandbox.
+    rm -rf /usr/share/kaizian/previews
+    install -D -m 0644 -t /usr/share/kaizian/previews "$HERE"/previews/{session.sh,hyprland.lua,shim.c}
+    cp -R --no-preserve=ownership "$HERE/previews/home" /usr/share/kaizian/previews/
+    chmod -R a+rX /usr/share/kaizian/previews
     install -m 0755 "$HERE"/bin/kaizian-layout /usr/bin/kaizian-layout
     rm -f /usr/bin/omarchy-dock /usr/bin/omarchy-refresh-dock /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock
     install -D -m 0644 "$HERE/files/defaults/ai-off.lua" /usr/share/kaizian/ai-off.lua

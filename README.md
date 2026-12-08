@@ -44,6 +44,7 @@ On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about
     pkg/                Omarchy's omarchy-pkg-* commands on apt: Arch names -> Debian (packages/*.map), agent CLIs via mise
     lib/                prompts, apt and hardware helpers
     themes/             Kaizian (the default), joyful, verdant, scotch
+    previews/           shoot.sh takes every theme's preview.png on a real Kaizian desktop in a sandbox; the pictures for Omarchy's themes
     plugins/            Buoybar, msn-ctrl, kaizian-runner, Theme Sync, LocalSend (installed for every new account)
     files/defaults/     default Hyprland keybindings and window spacing for new accounts
     files/              Plymouth theme script, Limine look, kaizian-art-sync (+ boot unit), limine-snapper-sync, apt-snapper, kernel hook, migrations (for accounts made before a change)

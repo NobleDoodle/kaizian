@@ -149,8 +149,30 @@ omarchy snapshot create               # Or: omarchy snapshot restore
     'omarchy/theming.md': [
         ('''built-in one. See `docs/theming.md` in the Omarchy repo.''',
          '''built-in one. See `docs/theming.md` in Omarchy's repository (github.com/omacom/omarchy).'''),
+        ('''omarchy theme install <url>     # Install from git repo
+''', '''omarchy theme install <url>     # Install from git repo
+omarchy theme preview <name>    # Take the preview.png of a theme of your own (in a sandbox, 3 minutes)
+'''),
         ('''The boot splash, its disk-unlock prompt and the login screen follow the theme's colors on their own. On Apple Silicon the disk-unlock prompt keeps Omarchy's default look, and nothing themes it.''',
          '''The boot splash, its disk-unlock prompt and the shutdown card are Kaizian's own artwork, drawn for the display by kaizian-art-sync, and don't change with the theme. Lockscreen Settings can replace the boot screen with one of its designs.'''),
+    ],
+    # ------------------------------------------------------------------ themes
+    'omarchy-make-theme/SKILL.md': [
+        ('''and `preview.png`, a screenshot taken when a theme is published. A new theme has none of them, so it leaves them all out.''',
+         '''and `preview.png`, its picture in the theme picker. A new theme leaves the first two out; the picture is the optional step 5, never drawn by hand.'''),
+        ('''4. When done with the theme, run `omarchy theme set "Name of new theme"`.
+''',
+         '''4. When done with the theme, run `omarchy theme set "Name of new theme"`.
+5. Optional: the theme's picture. Without one the theme picker and Settings show its first background, which is fine for a theme of one's own. Take it when the user asks for a preview or is going to share the theme; otherwise offer it in one line once the theme is done, and leave it out if they don't want it.
+
+   ```bash
+   omarchy theme preview <slug>
+   ```
+
+   This starts a new account's real Kaizian desktop in a sandbox, out of sight, with the same four windows every built-in theme's picture has (editor, btop, terminal, Files), and writes `preview.png` (1920x1080) into the theme, replacing one that is there. It doesn't touch the running desktop, its theme or the user's files, and nothing of theirs is in the picture but btop's name for the processor. It takes about three minutes, so give the command a timeout of ten. Open the picture and look at it: text that is hard to read there is hard to read on the desktop, so fix `colors.toml` and take it again. Take it again too after any later change to the palette or the first background.
+
+   If it fails, it says why and where its logs are (it needs a GPU with an open driver, so not NVIDIA's alone). Tell the user and leave `preview.png` out. Don't put a screenshot of their desktop, a picture from `omarchy agent look theme` or a drawn one in its place.
+'''),
     ],
     'omarchy/shell.md': [
         ('''omarchy dock pin folio

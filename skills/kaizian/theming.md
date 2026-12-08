@@ -13,6 +13,7 @@ kaizian theme bg next           # Cycle background
 kaizian theme bg set <path>     # Use any image or video as the background
 kaizian theme bg intro <enable|disable>  # Background intros
 kaizian theme install <url>     # Install from git repo
+kaizian theme preview <name>    # Take the preview.png of a theme of your own (in a sandbox, 3 minutes)
 ```
 
 Additional user backgrounds for any theme (stock or custom) go in
