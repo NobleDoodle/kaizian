@@ -105,7 +105,7 @@ Ui.SectionBody {
     Ui.ChoiceRow {
       label: "Show title bars"
       description: page.titleBars
-        ? "A bar with the window's name, to drag it by, and close and maximize buttons. Browsers that draw their own have none."
+        ? "A bar with the window's name, to drag it by, and close and maximize buttons."
         : "Install the kaizian-hyprbars package to use title bars."
       enabled: page.titleBars
       value: String(page.app.hyprValue("title-bars", "floating"))

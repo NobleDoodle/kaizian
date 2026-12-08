@@ -44,37 +44,42 @@ if not bar or bar == colors.background then
   bar = colors.selection or colors.background or "rgb(2a1733)"
 end
 
+-- The icons grow with the bar. The plugin draws one at about 0.4 of its button, so a button is
+-- larger than the bar is high; only the icon is visible.
+local height = options.height or 30
+local button_size = math.floor(height * 1.25)
+
 local maximize = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 
 hl.config({
   plugin = {
     hyprbars = {
       enabled = true,
-      bar_height = options.height or 30,
+      bar_height = height,
       bar_color = bar,
       col = { text = text },
-      bar_text_size = 11,
+      bar_text_size = 12,
       bar_text_align = "center",
       bar_buttons_alignment = options.buttons or "right",
       bar_part_of_window = true,
       bar_precedence_over_border = true,
-      bar_padding = 10,
-      bar_button_padding = 8,
+      bar_padding = 4,
+      bar_button_padding = 0,
       on_double_click = maximize,
     },
   },
 })
 
 -- A click on a bar focuses its window first, so the buttons act on the active one.
--- The first is the outermost.
+-- The first is the outermost. The icons are window-close and window-maximize from the Nerd Font.
 for _, button in ipairs({
-  { icon = "×", action = "hyprctl dispatch 'hl.dsp.window.close()'" },
-  { icon = "□", action = maximize },
+  { icon = "󰖭", action = "hyprctl dispatch 'hl.dsp.window.close()'" },
+  { icon = "󰖯", action = maximize },
 }) do
   hl.plugin.hyprbars.add_button({
     bg_color = "rgba(00000000)",
     fg_color = text,
-    size = 18,
+    size = button_size,
     icon = button.icon,
     action = button.action,
   })
@@ -83,6 +88,6 @@ end
 if show ~= "always" then
   hl.window_rule({ match = { float = false }, ["hyprbars:no_bar"] = true })
 end
--- Apps that draw their own frame have none, nor does picture-in-picture.
-hl.window_rule({ match = { class = o.self_framed_apps }, ["hyprbars:no_bar"] = true })
+-- Every other window has one, browsers too, so that all can be moved and closed the same way.
+-- Picture-in-picture stays bare.
 hl.window_rule({ match = { tag = "pip" }, ["hyprbars:no_bar"] = true })
