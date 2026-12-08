@@ -29,6 +29,7 @@ Item {
     : !(root.shell && root.shell.barConfig && root.shell.barConfig.floating === false)
   property int floatGap: 7
   property int floatBorderWidth: 2
+  property bool blurEnabled: false
   property var iconIndex: ({})
   property var pendingIconIndex: ({})
   property int iconIndexVersion: 0
@@ -260,6 +261,7 @@ Item {
   function refreshFloatGeometry() {
     if (!floatGapProc.running) floatGapProc.running = true
     if (!floatBorderProc.running) floatBorderProc.running = true
+    if (!blurEnabledProc.running) blurEnabledProc.running = true
   }
 
   Process {
@@ -277,6 +279,15 @@ Item {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyHyprOption(text, function(n) { root.floatBorderWidth = n })
+    }
+  }
+
+  Process {
+    id: blurEnabledProc
+    command: ["hyprctl", "-j", "getoption", "decoration:blur:enabled"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyHyprOption(text, function(n) { root.blurEnabled = (n !== 0) })
     }
   }
 

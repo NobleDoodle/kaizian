@@ -22,3 +22,13 @@ hl.env("HYPRCURSOR_SIZE", "36")
 -- centered like Omarchy's own utility windows. Everything else about it is yours.
 o.window({ class = "^org\\.quickshell$", title = "^Settings$" }, { float = true, center = true, size = { 1200, 820 } })
 o.window({ class = "^org\\.quickshell$", title = "^Welcome$" }, { float = true, center = true, size = { 1040, 700 } })
+
+-- Kaizian Dock: honor Hyprland's decoration:blur settings without blurring the
+-- transparent area around the floating pill, and let QML own its slide animation.
+hl.layer_rule({
+  match = { namespace = "^kaizian-dock$" },
+  blur = true,
+  ignore_alpha = 0.25,
+  no_anim = true,
+  animation = "none",
+})

@@ -32,21 +32,26 @@ PanelWindow {
   readonly property bool barFloating: !service || service.barFloating !== false
   readonly property int edgeGap: service ? service.floatGap : 7
   readonly property int floatBorderW: service ? service.floatBorderWidth : 2
+  readonly property bool blurEnabled: !!service && service.blurEnabled === true
   readonly property bool floatingPanel: panelMode && barFloating
+  readonly property bool usesThemeBorder: !panelMode || barFloating
+  readonly property int borderPad: usesThemeBorder ? floatBorderW : 0
+  readonly property color dockBaseBg: Commons.Color.bar ? Commons.Color.bar.background : Commons.Color.background
+  readonly property real dockOpacity: blurEnabled ? 0.72 : 0.94
   readonly property int gap: (panelMode && !barFloating) ? 0 : edgeGap
   readonly property int pad: Style.space(8)
   readonly property int btnSize: iconSize + Style.space(12)
-  readonly property int shelfThickness: btnSize + pad * 2
+  readonly property int shelfThickness: btnSize + pad * 2 + borderPad * 2
   readonly property int barThickness: shelfThickness + gap
   readonly property int slideHeadroom: visibilityMode === "always" ? 0 : Style.space(12)
   readonly property int maxHorizLen: screen ? Math.max(shelfThickness, screen.width - gap * 2) : 1200
   readonly property int maxVertLen: screen ? Math.max(shelfThickness, screen.height - gap * 2) : 800
   readonly property int shelfW: vertical
     ? shelfThickness
-    : (panelMode ? (screen ? Math.max(shelfThickness, screen.width - gap * 2) : 1200) : Math.min(maxHorizLen, Math.max(shelfThickness, contentFlow.implicitWidth + pad * 2)))
+    : (panelMode ? (screen ? Math.max(shelfThickness, screen.width - gap * 2) : 1200) : Math.min(maxHorizLen, Math.max(shelfThickness, contentFlow.implicitWidth + pad * 2 + borderPad * 2)))
   readonly property int shelfH: !vertical
     ? shelfThickness
-    : (panelMode ? (screen ? Math.max(shelfThickness, screen.height - gap * 2) : 800) : Math.min(maxVertLen, Math.max(shelfThickness, contentFlow.implicitHeight + pad * 2)))
+    : (panelMode ? (screen ? Math.max(shelfThickness, screen.height - gap * 2) : 800) : Math.min(maxVertLen, Math.max(shelfThickness, contentFlow.implicitHeight + pad * 2 + borderPad * 2)))
 
   readonly property var monitorRect: {
     var ipc = monitor && monitor.lastIpcObject ? monitor.lastIpcObject : null
@@ -287,9 +292,9 @@ PanelWindow {
 
     BorderSurface {
       id: shelf
-      readonly property int radiusPx: window.floatingPanel
+      readonly property int radiusPx: window.usesThemeBorder
         ? (Style.cornerRadius + window.floatBorderW)
-        : (window.panelMode ? 0 : Math.max(Style.cornerRadius + 4, 14))
+        : 0
       readonly property int slideDist: (window.vertical ? window.shelfW : window.shelfH) + window.gap + Style.space(12)
 
       anchors.top: window.position === "top" || (window.vertical && window.panelMode) ? parent.top : undefined
@@ -305,8 +310,8 @@ PanelWindow {
       height: !window.vertical ? window.shelfH : (window.panelMode ? undefined : window.shelfH)
 
       radius: radiusPx
-      color: Util.alpha(Commons.Color.background, 0.92)
-      borderSpec: window.floatingPanel
+      color: Util.alpha(window.dockBaseBg, window.dockOpacity)
+      borderSpec: window.usesThemeBorder
         ? Border.withWidth(Border.hyprlandActiveSpec(Commons.Color.accent, window.floatBorderW), window.floatBorderW)
         : Border.surfaceSpec("dock", "border", Util.alpha(Commons.Color.foreground, 0.16), 1)
       opacity: window.tucked ? 0 : 1

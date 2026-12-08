@@ -361,6 +361,16 @@ for b in omarchy-hyprland-workspace-layout-default omarchy-hyprland-workspace-la
     grep -q 'omarchy\.dock' "$f" && fail "$b: omarchy.dock still present"
     bash -n "$f" || fail "$b no longer parses"
 done
+f=$O/default/hypr/apps/omarchy-shell.lua
+if [[ -f $f ]]; then
+    sed -i -E 's/omarchy-dock(\|omarchy-dock-preview\|omarchy-dock-apps)?/kaizian-dock/g' "$f"
+    grep -q 'omarchy-dock' "$f" && fail "omarchy-shell.lua: omarchy-dock remains"
+fi
+f=$O/default/hypr/toggles/window-glassy.lua
+if [[ -f $f ]] && ! grep -q 'kaizian-dock' "$f"; then
+    sed -i 's/omarchy-bar|/omarchy-bar|kaizian-dock|/' "$f"
+    grep -q 'kaizian-dock' "$f" || fail "window-glassy.lua: kaizian-dock not added"
+fi
 [[ ! -e $O/shell/plugins/dock && ! -e $O/bin/omarchy-dock ]] || fail "built-in dock files still present"
 ok "Built-in 4.6 dock removed (System Layout + org.kaizian.dock takes over)"
 
