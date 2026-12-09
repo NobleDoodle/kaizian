@@ -12,15 +12,16 @@
 
 about_fastfetch() {
   emit_json "$(capture fastfetch --format json \
-    -s OS:Kernel:Host:CPU:GPU:Memory:Uptime:Packages)" '[]'
+    -s OS:Kernel:Host:CPU:GPU:Memory:Uptime)" '[]'
 }
 
 about_state() {
   par_begin || { echo '{}'; return; }
   par_run fetch about_fastfetch
-  par_run version omarchy_version
-  par_run channel omarchy_channel
-  par_run updated omarchy_last_update
+  par_run version kaizian_version
+  par_run channel kaizian_channel
+  par_run updated packages_last_update
+  par_run packages about_package_count
   par_run compositor about_compositor
   par_run disk about_disk
   par_run chassis about_chassis
@@ -29,11 +30,12 @@ about_state() {
   par_run branding about_branding
   par_wait
 
-  local fetch version channel updated compositor disk age branding chassis waiting updatedAt
+  local fetch version channel updated compositor disk age branding chassis waiting packages
   fetch=$(par_get fetch '[]')
   version=$(par_get version '')
   channel=$(par_get channel '')
-  updated=$(par_get updated '')
+  updated=$(par_get updated 0)
+  packages=$(par_get packages null)
   compositor=$(par_get compositor '')
   disk=$(emit_json "$(par_get disk '{}')" '{}')
   chassis=$(par_get chassis '')
@@ -41,20 +43,20 @@ about_state() {
   age=$(par_get age null)
   branding=$(par_get branding '')
   par_end
-  updatedAt=$(about_epoch "$updated")
 
   jq -cn \
     --argjson fetch "${fetch:-[]}" \
     --arg version "$version" \
     --arg channel "$channel" \
-    --arg updated "$updated" \
+    --arg updated "$(about_when "$updated")" \
     --arg compositor "$compositor" \
     --argjson disk "${disk:-{\}}" \
     --argjson age "${age:-null}" \
     --arg branding "$branding" \
     --arg chassis "$chassis" \
     --argjson waiting "$waiting" \
-    --argjson updatedAt "${updatedAt:-null}" '''
+    --argjson packages "${packages:-null}" \
+    --argjson updatedAt "${updated:-0}" '''
     # fastfetch answers as a list of modules; keyed by type it reads like a
     # record, which is what every line below wants.
     ( reduce $fetch[] as $m ({}; .[$m.type] = $m.result) ) as $f
@@ -72,13 +74,13 @@ about_state() {
         memoryBytes: ($f.Memory.total // null),
         kernel: ([ $f.Kernel.name // "", $f.Kernel.release // "" ]
                  | map(select(. != "")) | join(" ")),
-        packages: ($f.Packages.all // $f.Packages.pacman // null),
+        packages: $packages,
         uptimeSeconds: (if $f.Uptime.uptime then ($f.Uptime.uptime / 1000 | floor) else null end),
         disk: { model: ($disk.model // ""), size: ($disk.size // null) },
         version: $version,
         channel: $channel,
         lastUpdate: $updated,
-        lastUpdateAt: $updatedAt,
+        lastUpdateAt: (if $updatedAt > 0 then $updatedAt else null end),
         chassis: $chassis,
         waiting: $waiting,
         compositor: $compositor,
@@ -115,18 +117,21 @@ about_waiting() {
   packages_pending_cached | jq -c '{ count: ((.items // []) | length), checkedAt: (.checkedAt // 0) }'
 }
 
-# `omarchy-version-pkgs` words the date for people — "Saturday, September 26
-# 2026 at 09:26" — and the page also wants how long ago that was.
-about_epoch() {
-  local words=${1#*, }
-  [[ -n $1 ]] || { printf null; return; }
-  date -d "${words/ at / }" +%s 2>/dev/null || printf null
+# The last update as a date for people; the page says how long ago beside it.
+about_when() {
+  (( ${1:-0} > 0 )) || return 0
+  LC_TIME=C date -d "@$1" '+%A, %B %-d %Y at %H:%M' 2>/dev/null
 }
 
-omarchy_version() { capture omarchy-version; }
-omarchy_channel() { capture omarchy-channel-current; }
-# Kaizian already words this the way the About page shows it.
-omarchy_last_update() { capture omarchy-version-pkgs; }
+# Installed packages only, as the Packages page counts them: dpkg also lists
+# the ones that were removed and left their configuration behind.
+about_package_count() {
+  capture dpkg-query -W -f='${db:Status-Abbrev}\n' \
+    | awk '/^ii/ { n++ } END { if (n) print n; else print "null" }'
+}
+
+kaizian_version() { capture kaizian-version | head -n1; }
+kaizian_channel() { capture kaizian-channel current | head -n1; }
 
 about_compositor() {
   local version
@@ -140,7 +145,7 @@ about_compositor() {
 about_os_age() {
   local birth now
   birth=$(stat -c %Y /var/log/kaizian-install.log 2>/dev/null) || birth=""
-  [[ -n $birth ]] || birth=$(stat -c %Y /etc/kaizian-image 2>/dev/null) || { printf 'null'; return; }
+  [[ -n $birth ]] || birth=$(stat -c %Y /etc/kaizian/image 2>/dev/null) || { printf 'null'; return; }
   now=$(date +%s)
   printf '%s' $(( (now - birth) / 86400 ))
 }
@@ -155,11 +160,15 @@ about_branding() {
 about_cmd() {
   case ${1:-state} in
     state|poll) about_state ;;
-    channel) shift; [[ -n ${1:-} ]] || die "usage: omacontrol about channel <stable|rc|dev>"
+    channel) shift
+      case ${1:-} in
+        stable|test|dev) ;;
+        *) die "usage: omacontrol about channel <stable|test|dev>" ;;
+      esac
       # Changing channel changes what every future update pulls, so it goes
       # through Kaizian's own command and its confirmation.
       setsid -f omarchy-launch-floating-terminal-with-presentation \
-        "omarchy-channel-set $1" >/dev/null 2>&1 ;;
+        "kaizian-channel set $1" >/dev/null 2>&1 ;;
     # One block of text, the way a bug report wants it.
     copy) about_text | wl-copy 2>/dev/null || die "could not copy" ;;
     *) die "usage: omacontrol about state|poll|channel <name>|copy" ;;
@@ -177,7 +186,7 @@ about_text() {
       line("OS"; "Kaizian " + .version + (if .channel != "" then " (" + .channel + " channel)" else "" end)),
       line("Kernel"; .kernel),
       line("Compositor"; .compositor),
-      line("Packages"; (.packages | tostring)),
+      line("Packages"; (if .packages then (.packages | tostring) + " (dpkg)" else "" end)),
       line("OS age"; (if .osAgeDays then (.osAgeDays | tostring) + " days" else "" end))
     ] | join("\n")'''
 }

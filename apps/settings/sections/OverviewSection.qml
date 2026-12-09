@@ -30,15 +30,8 @@ Ui.SectionBody {
   // Mostly the reader's, plus the one thing the window already knows about
   // itself. Nothing here re-reads what it is already holding.
   readonly property var updates: app.overview.updates !== undefined ? app.overview.updates : ({})
-  readonly property var news: app.overview.news !== undefined ? app.overview.news : ({})
-  readonly property var newsItems: news.items !== undefined ? news.items : []
-  readonly property int unreadNews: {
-    var n = 0
-    for (var i = 0; i < newsItems.length; i++) if (newsItems[i].read === false) n++
-    return n
-  }
   readonly property var updatePlugins: updates.plugins !== undefined ? updates.plugins : []
-  readonly property bool hasUpdates: (updates.omarchy !== undefined && updates.omarchy !== null)
+  readonly property bool hasUpdates: (updates.kaizian !== undefined && updates.kaizian.length > 0)
     || updates.packages > 0 || updatePlugins.length > 0
 
   readonly property var attention: {
@@ -73,20 +66,6 @@ Ui.SectionBody {
     repeat: true
     triggeredOnStart: true
     onTriggered: page.app.pollOverview()
-  }
-
-  // The one thing in this window that leaves the machine, and the *cache's
-  // age* decides whether it happens — not the page, and not the reader. A
-  // fetch that finds the cache under half an hour old does nothing at all, so
-  // asking on open and again on a timer costs nothing but catches the case
-  // this is for: a window left open all afternoon.
-  Component.onCompleted: app.fetchNews()
-
-  Timer {
-    interval: 1800000
-    running: page.app.shown
-    repeat: true
-    onTriggered: page.app.fetchNews()
   }
 
   // First, and tiles across rather than rows down, with no heading over them.
@@ -181,14 +160,14 @@ Ui.SectionBody {
       : "Mirrors have not been checked yet."
     visible: !searchEmpty && page.hasUpdates
 
-    // Kaizian ships as a package, so its row is that package pulled out of
-    // the list and named as the thing the reader actually thinks about.
+    // Kaizian's own packages, pulled out of the list and named as the thing
+    // the reader actually thinks about.
     Ui.NoticeRow {
-      visible: !searchHidden && page.updates.omarchy !== undefined && page.updates.omarchy !== null
+      visible: !searchHidden && page.updates.kaizian !== undefined && page.updates.kaizian.length > 0
       glyph: ""
-      label: page.updates.omarchy ? "Kaizian " + page.updates.omarchy.available : ""
-      description: "You are on " + page.updates.version
-        + (page.updates.channel !== "" ? " · " + page.updates.channel + " channel" : "")
+      label: "Kaizian update"
+      description: (page.updates.version ? "You are on " + page.updates.version : "Waiting")
+        + (page.updates.channel ? " · " + page.updates.channel + " channel" : "")
       actionText: "Update"
       onTriggered: { page.app.run(["packages", "update"]); page.app.hide() }
     }
@@ -209,52 +188,6 @@ Ui.SectionBody {
       description: page.updatePlugins.join(" · ")
       actionText: "Open Plugins"
       onTriggered: page.app.pageId = "plugins"
-    }
-  }
-
-  // The only thing in this window that comes off the network. It is last
-  // because it is the only thing on the page that is not about this machine.
-  Ui.SettingGroup {
-    framed: true
-    title: "News from omarchy.org"
-    // The count first, because it is the only part of this heading anyone
-    // scans for; the age second, because a headline with no age on it is one
-    // you cannot judge.
-    note: (page.unreadNews > 0 ? (page.unreadNews === 1 ? "1 new · " : page.unreadNews + " new · ") : "")
-      + (page.news.fetchedAt !== undefined && page.news.fetchedAt > 0
-         ? "fetched " + page.app.formatWhen(page.news.fetchedAt) : "")
-    visible: !searchEmpty && page.newsItems.length > 0
-
-    Repeater {
-      model: page.newsItems.slice(0, 5)
-
-      // A headline is a link, so the whole row is one. A Read button beside
-      // each of five rows is five buttons doing what clicking the headline
-      // already does, and they out-weigh everything above them on the page.
-      Ui.LinkRow {
-        required property var modelData
-
-        label: modelData.title
-        // What the site itself printed, rather than a date reformatted into
-        // something its author would not recognise.
-        value: modelData.shown !== undefined ? modelData.shown : ""
-        unread: modelData.read === false
-        // Opening one reads it — the reader does not have to say so twice —
-        // and `news open` records that itself, so both paths agree.
-        //
-        // Then this window gets out of the way. It takes keyboard focus
-        // exclusively while it is open, so leaving it up means the article you
-        // just asked for is behind a settings window you have to dismiss.
-        // `news open` follows the browser to its workspace from its side.
-        onTriggered: { page.app.run(["news", "open", modelData.url]); page.app.hide() }
-        onStarred: page.app.run(["news", "read", modelData.url])
-      }
-    }
-
-    Ui.Chip {
-      visible: page.unreadNews > 0
-      text: "Mark all as read"
-      onClicked: page.app.run(["news", "read-all"])
     }
   }
 }

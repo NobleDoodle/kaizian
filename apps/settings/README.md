@@ -14,7 +14,8 @@ decorates like any other. Kaizian floats and centers it with a window rule in
 
 It is OmaControl by Tobias Wiking (<https://github.com/twiking/omacontrol>, MIT),
 renamed for Kaizian and adapted to Debian: the Packages page runs on dpkg and apt,
-Apps removes with `apt purge`, and the news feed is off.
+Apps removes with `apt purge`, updates go through `kaizian-update`, and the news
+feed and the online plugin catalog are gone.
 
 - **Find anything.** Type "blur" or "border" and every setting that touches it
   appears with its current value, whatever file it normally lives in.
@@ -47,9 +48,7 @@ the full size.
 <b>Overview</b><br>
 Opens on what needs you: a partition filling up, a peripheral about to run
 out of battery. The switches you reach for daily — night light, do not
-disturb, stay awake, dictation. What is waiting to update. And the latest from
-omarchy.org, checked every half hour, with a star on anything you have not
-read yet.
+disturb, stay awake, dictation. And what is waiting to update.
 </td>
 <td width="50%" valign="top">
 <b>Network</b><br>
@@ -184,7 +183,7 @@ is not.
 <b>About</b><br>
 What this machine is — model, CPU, GPU, memory, disk, kernel, compositor —
 as one block you can copy into a bug report. When it was last updated, and
-the release channel it follows.
+the release channel it follows: stable, test or dev.
 </td>
 <td width="50%" valign="top"></td>
 </tr>
@@ -216,7 +215,7 @@ remove one or several at once, and update everything in one press.
 <td width="50%" valign="top">
 <b>Plugins</b><br>
 Your shell plugins and the ones built into Kaizian: switch them on and off,
-update them, remove them, and add new ones from plugins.omarchy.org.
+update them, remove them, and add one from a git URL.
 </td>
 </tr>
 <tr>

@@ -22,7 +22,6 @@ GlyphIcon GlyphIcon.qml
 HeroCard HeroCard.qml
 KeyCap KeyCap.qml
 LayoutPreviewCard LayoutPreviewCard.qml
-LinkRow LinkRow.qml
 LockscreenPreview LockscreenPreview.qml
 Meter Meter.qml
 MinutesRow MinutesRow.qml

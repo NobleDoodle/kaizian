@@ -375,7 +375,11 @@ disk_cmd() {
       capture_err udisksctl mount -b "$1" ;;
     unmount) shift; [[ -n ${1:-} ]] || die "usage: omacontrol disk unmount <device>"
       capture_err udisksctl unmount -b "$1" ;;
-    snapshot) capture_err omarchy-snapshot ;;
+    # Root's to do, so it asks in a terminal; the sync puts the new snapshot in
+    # the Limine menu.
+    snapshot) setsid -f omarchy-launch-floating-terminal-with-presentation \
+      "sudo snapper -c root create -c number -d 'Taken from Settings' && sudo /usr/local/sbin/limine-snapper-sync" \
+      >/dev/null 2>&1 ;;
     open) shift; [[ -n ${1:-} ]] || die "usage: omacontrol disk open <path>"
       setsid -f xdg-open "$1" >/dev/null 2>&1 ;;
     *) die "usage: omacontrol disk state|poll|breakdown|mount <device>|unmount <device>|snapshot|open <path>" ;;

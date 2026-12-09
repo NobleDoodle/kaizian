@@ -14,7 +14,7 @@ PACKAGES_MAX_AGE=${OMACONTROL_PACKAGES_MAX_AGE:-3600}
 # How long a check may stand before the page makes one itself.
 PACKAGES_AUTO_AGE=${OMACONTROL_PACKAGES_AUTO_AGE:-86400}
 # A private copy of apt's package lists, refreshed without root and without apt's lock
-# (the way checkupdates works on Arch), so asking "what is waiting" never touches the
+# so asking "what is waiting" never touches the
 # system's own lists.
 PACKAGES_LISTS="${OMACONTROL_PACKAGES_LISTS:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/omarchy/omacontrol/apt-lists}"
 APT_LOG=/var/log/apt/history.log
@@ -40,7 +40,6 @@ packages_inventory() {
     | { installed: ($all | length),
         orphans: ($orphans | length),
         kernels: $kernels,
-        omarchyPackage: "omarchy",
         diskBytes: ([ $all[] | .bytes ] | add // 0) }' \
     <<<"$rows")" '{}'
 }
@@ -169,7 +168,10 @@ packages_refresh() {
     --argjson at "$(date +%s)" '
     { checkedAt: $at,
       items: [ $items[] | . as $row
-               | $row + { foreign: false,
+               | $row + { # Kaizian is several packages: its own by name, and
+                          # whatever else its repository carries.
+                          kaizian: (($row.name | startswith("kaizian"))
+                                    or ($row.repo | contains("-kaizian-"))),
                           explicit: ($explicit | index($row.name) != null),
                           bytes: ($sizes[$row.name] // null) } ] }')
   mkdir -p "$(dirname "$PACKAGES_CACHE")"
@@ -196,20 +198,20 @@ packages_sizes() {
 packages_housekeeping() {
   par_begin || { echo '{}'; return; }
   par_run cache du_bytes /var/cache/apt/archives
-  par_run pacnew packages_pacnew
+  par_run conffiles packages_conffiles
   par_wait
-  local cache pacnew
+  local cache conffiles
   cache=$(par_get cache null)
-  pacnew=$(par_get pacnew 0)
+  conffiles=$(par_get conffiles 0)
   par_end
 
-  jq -cn --argjson cache "${cache:-null}" --argjson pacnew "${pacnew:-0}" \
-    '{ cacheBytes: $cache, pacnew: $pacnew }'
+  jq -cn --argjson cache "${cache:-null}" --argjson conffiles "${conffiles:-0}" \
+    '{ cacheBytes: $cache, conffiles: $conffiles }'
 }
 
 # Configuration a package update wanted to change and did not: dpkg and ucf leave
 # the new version beside yours (.dpkg-dist, .dpkg-new, .ucf-dist).
-packages_pacnew() {
+packages_conffiles() {
   local n
   n=$(capture find /etc -maxdepth 3 \( -name '*.dpkg-dist' -o -name '*.dpkg-new' -o -name '*.ucf-dist' \) | wc -l)
   printf '%s' "${n:-0}"
@@ -253,8 +255,17 @@ packages_history() {
         | { at: .[0], verb: .[1], count: (.[2] | tonumber? // 1), name: .[3] } ]' 2>/dev/null)" '[]'
 }
 
-# When the machine last brought a package up to date, as an instant.
+# When the machine was last brought up to date, as an instant. kaizian-last-update
+# owns the answer, as epoch seconds or ISO 8601; apt's log is for a machine where
+# it has none. The About page reads this too, so the two cannot disagree.
 packages_last_update() {
+  local said
+  said=$(capture kaizian-last-update | head -n1)
+  [[ $said =~ ^[0-9]+$ ]] && said=@$said
+  if [[ -n $said ]] && said=$(date -d "$said" +%s 2>/dev/null) && (( said > 0 )); then
+    echo "$said"
+    return
+  fi
   [[ -r $APT_LOG ]] || { echo 0; return; }
   local stamp
   stamp=$(capture tail -c 400000 "$APT_LOG" \
@@ -327,24 +338,26 @@ packages_cmd() {
     fetch) packages_fetch ;;
     stale) packages_stale && echo true || echo false ;;
     info) shift; packages_info "${1:-}" ;;
-    # Each of these happens in a terminal, where apt lists what it will do and asks.
+    # Each of these happens in a terminal, where it says what it will do and asks.
+    # kaizian-update and not apt: it takes one snapshot pair around the whole
+    # update and refreshes the Limine entries afterwards.
     update) setsid -f omarchy-launch-floating-terminal-with-presentation \
-      "sudo apt update && sudo apt full-upgrade" >/dev/null 2>&1 ;;
+      kaizian-update >/dev/null 2>&1 ;;
     clean) setsid -f omarchy-launch-floating-terminal-with-presentation \
       "sudo apt clean" >/dev/null 2>&1 ;;
     orphans) setsid -f omarchy-launch-floating-terminal-with-presentation \
       "sudo apt autoremove --purge" >/dev/null 2>&1 ;;
     # The configuration updates waiting beside yours, each shown as a diff.
-    pacnew) setsid -f omarchy-launch-floating-terminal-with-presentation \
+    conffiles) setsid -f omarchy-launch-floating-terminal-with-presentation \
       "find /etc -maxdepth 3 \\( -name '*.dpkg-dist' -o -name '*.dpkg-new' -o -name '*.ucf-dist' \\) -print -exec sh -c 'diff -u \"\${1%.*}\" \"\$1\"' _ {} \\; | less -R" >/dev/null 2>&1 ;;
     remove) shift
       [[ -n ${1:-} ]] || die "usage: omacontrol packages remove <name>"
       setsid -f omarchy-launch-floating-terminal-with-presentation \
         "sudo apt purge $(printf '%q' "$1")" >/dev/null 2>&1 ;;
-    # Pick one of the packages that were asked for (a dependency is not one to remove
-    # on its own), then apt shows what goes with it.
+    # Pick from the packages that were asked for (a dependency is not one to remove
+    # on its own), Tab for more than one; then apt shows what goes with them.
     pick) setsid -f omarchy-launch-floating-terminal-with-presentation \
-      "p=\$(apt-mark showmanual | fzf --prompt='Remove> ') && sudo apt purge \"\$p\"" >/dev/null 2>&1 ;;
+      "apt-mark showmanual | fzf -m --prompt='Remove> ' | xargs -r -o sudo apt purge" >/dev/null 2>&1 ;;
     site) shift
       [[ -n ${1:-} ]] || die "usage: omacontrol packages site <name>"
       local url
@@ -352,6 +365,6 @@ packages_cmd() {
       [[ $url == http://* || $url == https://* ]] || die "no web page for $1"
       setsid -f xdg-open "$url" >/dev/null 2>&1 ;;
     log) setsid -f omarchy-launch-tui "less +G $APT_LOG" >/dev/null 2>&1 ;;
-    *) die "usage: omacontrol packages poll|list|refresh|fetch|stale|info <name>|update|clean|orphans|pacnew|remove <name>|pick|site <name>|log" ;;
+    *) die "usage: omacontrol packages poll|list|refresh|fetch|stale|info <name>|update|clean|orphans|conffiles|remove <name>|pick|site <name>|log" ;;
   esac
 }

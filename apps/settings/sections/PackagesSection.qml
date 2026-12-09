@@ -135,8 +135,8 @@ Ui.SectionBody {
     && Number(app.packages.diskBytes) > 0
   onSizedChanged: if (!sized && order === "size") { order = "name"; ascending = true }
 
-  // The places these came from, named as the column names them. Arch and
-  // Kaizian first because that is the order the machine is built in, and a
+  // The places these came from, named as the column names them. Debian
+  // and Kaizian first because that is the order the machine is built in, and a
   // repository that is neither goes after them under its own name.
   readonly property var origins: {
     var present = []
@@ -145,7 +145,7 @@ Ui.SectionBody {
       if (o !== "" && present.indexOf(o) < 0) present.push(o)
     }
     var out = []
-    var preferred = ["Debian", "Backports", "Local"]
+    var preferred = ["Debian", "Kaizian", "Backports", "Local"]
     for (var j = 0; j < preferred.length; j++)
       if (present.indexOf(preferred[j]) >= 0) out.push(preferred[j])
     for (var k = 0; k < present.length; k++)
@@ -175,22 +175,12 @@ Ui.SectionBody {
   // Over everything waiting, not over whatever the chips have narrowed it to:
   // this is the figure on the card, and the card is about the update, not
   // about the filter three rows below it.
-  //
-  // Only the repositories publish a download size — a downloaded .deb has none
-  // rather than fetched — so the group's own note says what the figure leaves
-  // out rather than presenting a partial sum as a total.
   readonly property real pendingBytes: {
     var total = 0
     for (var i = 0; i < pending.length; i++)
       if (pending[i].bytes !== null && pending[i].bytes !== undefined)
         total += Number(pending[i].bytes)
     return total
-  }
-
-  readonly property bool aurWaiting: {
-    for (var i = 0; i < pending.length; i++)
-      if (pending[i].foreign === true) return true
-    return false
   }
 
   // A kernel update is the one that changes what happens at the next boot, so
@@ -219,23 +209,20 @@ Ui.SectionBody {
     return parts.join(", ")
   }
 
-  // Kaizian itself, which is a package like any other and is the one everybody
-  // means by "is there an update". Which package that is comes from the
-  // reader, since omarchy-dev is what is installed on a machine following the
-  // branch — the same question omarchy-update-available asks before it looks.
-  readonly property var omarchyPending: {
-    var name = app.packages.omarchyPackage !== undefined
-      ? String(app.packages.omarchyPackage) : ""
-    if (name === "") return null
+  // Kaizian's own packages, which are what everybody means by "is there an
+  // update". Which ones those are is the reader's answer.
+  readonly property var kaizianPending: {
+    var out = []
     for (var i = 0; i < pending.length; i++)
-      if (String(pending[i].name) === name) return pending[i]
-    return null
+      if (pending[i].kaizian === true) out.push(pending[i])
+    return out
   }
 
-  // No package name in front of these: the box is already called Kaizian, and
-  // there is only ever one of it.
-  readonly property string omarchyVersions: omarchyPending !== null
-    ? omarchyPending.installed + " → " + omarchyPending.available : ""
+  // Named while there is one; a count past that, since the table below has
+  // every one of them with its versions.
+  readonly property string kaizianVersions: kaizianPending.length === 1
+    ? kaizianPending[0].name + " " + kaizianPending[0].installed + " → " + kaizianPending[0].available
+    : kaizianPending.length + " packages"
 
   // Whether the package on screen is one of the ones waiting, which is worth
   // knowing before removing it and worth knowing instead of removing it.
@@ -266,15 +253,16 @@ Ui.SectionBody {
     return by.length + " other packages"
   }
 
-  // Where a package came from, in the three names that mean something to
-  // whoever is reading: Debian's own suites (stable and its updates), its
-  // backports, and a package that is in no repository at all — installed here
+  // Where a package came from, in the four names that mean something to
+  // whoever is reading: Debian's own suites (stable and its updates), Kaizian's
+  // repository, Debian's backports, and a package that is in no repository at all — installed here
   // from a .deb. A vendor's repository someone added (mozilla, mise...) is named
-  // rather than folded into one of the three, and a row whose origin is not known
+  // rather than folded into one of those, and a row whose origin is not known
   // yet says nothing rather than guessing at one.
   function originOf(p) {
     if (p.foreign === true) return "Local"
     var repo = p.repo !== undefined && p.repo !== null ? String(p.repo) : ""
+    if (repo.indexOf("-kaizian-") > 0) return "Kaizian"
     if (repo.indexOf("-backports") > 0) return "Backports"
     if (repo === "stable" || repo === "trixie" || repo.indexOf("trixie-") === 0
         || repo.indexOf("stable-") === 0) return "Debian"
@@ -332,12 +320,8 @@ Ui.SectionBody {
         Layout.fillWidth: true
         label: "Waiting"
         value: root.checkedAt === 0 ? "—" : (root.pending.length === 0 ? "None" : String(root.pending.length))
-        // Only the repositories publish a download size — a downloaded .deb
-        // built rather than fetched — so the figure says what it leaves out
-        // rather than presenting a partial sum as a total.
         note: root.pendingBytes > 0
           ? root.app.formatBytes(root.pendingBytes) + " to download"
-            + (root.aurWaiting ? ", plus what is built" : "")
           : (root.checkedAt === 0 ? "Not checked yet" : "")
       }
 
@@ -376,7 +360,7 @@ Ui.SectionBody {
     RowLayout {
       width: parent.width
       spacing: Style.space(12)
-      visible: root.kernelPending.length > 0 || root.omarchyPending !== null
+      visible: root.kernelPending.length > 0 || root.kaizianPending.length > 0
 
       Ui.CalloutCard {
         Layout.fillWidth: true
@@ -392,17 +376,16 @@ Ui.SectionBody {
 
       Ui.CalloutCard {
         Layout.fillWidth: true
-        visible: !searchHidden && root.omarchyPending !== null
+        visible: !searchHidden && root.kaizianPending.length > 0
         glyph: ""
         label: "Kaizian update"
-        detail: root.omarchyVersions
+        detail: root.kaizianVersions
       }
     }
 
-    // One press, because `omarchy-update` is one thing — it prunes the cache,
-    // takes a snapshot, updates the repositories and mise, clears
-    // orphans and offers the reboot — and nothing is said about that here,
-    // because it says it itself in the terminal it opens, where the answer can
+    // One press, because `kaizian-update` is one thing — it takes a snapshot,
+    // updates every package and refreshes the boot entries — and nothing is
+    // said about that here, because it says it itself in the terminal it opens, where the answer can
     // still be no.
     Row {
       spacing: Style.space(8)
@@ -525,12 +508,11 @@ Ui.SectionBody {
 
     // Kaizian's own picker. Everything is in the table above now, so this is
     // not the only way to reach a package — it is the one that removes several
-    // in a run, and it removes what you pick there and then, with no second
-    // prompt, since choosing in the finder *is* the confirmation.
+    // in a run.
     Ui.ActionRow {
       label: "Remove several at once"
-      description: "Search the ones you chose by name, with each one's details beside it. "
-        + "What you pick there is removed without asking again."
+      description: "Search the ones you chose by name and mark them with Tab. "
+        + "apt lists everything that goes and asks."
       buttonText: "Search"
       onTriggered: { root.app.run(["packages", "pick"]); root.app.hide() }
     }

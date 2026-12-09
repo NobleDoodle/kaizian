@@ -48,8 +48,7 @@ write_update_cache() {
 # `emit_json` and not `… | jq … || echo '[]'`. Under pipefail the status of
 # `producer | jq` is the *producer's*, so a plugin list that printed perfectly
 # good JSON and then exited non-zero got `[]` stapled to the end of it — and
-# the result is not JSON at all. It matters more than it did: the page's poll
-# and both halves of the marketplace lookup now read this.
+# the result is not JSON at all.
 plugins_state() {
   emit_json "$(capture omarchy plugin list --json | jq -c '[.[] | {
     id: .id,
@@ -118,9 +117,8 @@ plugin_updates() {
         #
         # The version upstream is calling itself comes off the same FETCH_HEAD
         # too, so the row can name what is coming rather than only counting
-        # it. Read from the manifest in that commit and not from the
-        # marketplace listing: the listing is what was submitted, and this is
-        # what the Update button would actually install.
+        # it. Read from the manifest in that commit, which is what the Update
+        # button would actually install.
         printf "%s\t%s\t%s\t%s\n" "$id" \
           "$(timeout 10 git -C "$repo" rev-list --count HEAD..FETCH_HEAD 2>/dev/null | head -c 32 || echo 0)" \
           "$(timeout 10 git -C "$repo" log --format=%s -n 3 HEAD..FETCH_HEAD 2>/dev/null \
@@ -398,55 +396,28 @@ plugin_update_run() {
 
 # --------------------------------------------- what the machine itself knows
 #
-# What a marketplace verification can be held against: where this copy was
-# cloned from, the commit it is at, and whether its files are still that
-# commit's. Sets `origin`, `head` and `pristine` in the caller; `pristine` is
-# null when git could not answer, which is not the same as a copy changed.
+# Where a copy was cloned from, as an address a browser can open: an ssh remote
+# is the same repository over https, and a sign-in in the address is left out.
+# Empty for a local path, and for anything that is not a checkout.
 #
 # Only a directory with its own `.git` is asked. Without that check git walks
 # upwards, and a plugin copied into a dotfiles repository would answer with
-# the dotfiles' remote and commit.
-#
-# Untracked files are judged by the plugin's own `.gitignore` alone, not by
-# this machine's global excludes or `info/exclude`: a plugin that builds a
-# helper on install leaves output its repository already declares, and only
-# a file it does not account for makes the copy different from the commit.
-# That leaves the `.gitignore` files themselves, which are read whether
-# tracked or not — so an untracked one, which could hide itself and anything
-# beside it, is a change on its own.
-#
-# fsmonitor is off because reading the index otherwise starts a daemon in
-# every plugin for anyone who has it on globally, and replace objects and
-# external diff drivers are off so the commit compared is the one named.
-plugin_git() {
-  capture git -c core.fsmonitor=false --no-replace-objects -C "$path" "$@"
-}
-
-plugin_checkout() {
-  local path=$1 rc listed
-  origin='' head='' pristine=null
-  [[ -e $path/.git ]] || { pristine=false; return 0; }
-  # `get-url` rather than the raw config, so an `insteadOf` alias arrives as
-  # the address it stands for.
-  origin=$(plugin_git remote get-url origin)
-  head=$(plugin_git rev-parse --verify -q HEAD)
-  [[ -n $head ]] || return 0
-
-  plugin_git diff --quiet --no-ext-diff --no-textconv HEAD -- >/dev/null
-  rc=$?
-  (( rc == 1 )) && { pristine=false; return 0; }
-  (( rc == 0 )) || return 0
-
-  # Files git has been told to stop looking at: assume-unchanged (lower case)
-  # and skip-worktree (S) are both edits a diff will not show.
-  listed=$(plugin_git ls-files -v) || return 0
-  [[ $'\n'$listed =~ $'\n'[a-zS]' ' ]] && { pristine=false; return 0; }
-
-  listed=$(plugin_git ls-files --others -- ':(glob)**/.gitignore') || return 0
-  [[ -n $listed ]] && { pristine=false; return 0; }
-  listed=$(plugin_git ls-files --others --exclude-per-directory=.gitignore) || return 0
-  [[ -n $listed ]] && pristine=false || pristine=true
-  return 0
+# the dotfiles' remote. `get-url` rather than the raw config, so an `insteadOf`
+# alias arrives as the address it stands for.
+plugin_origin() {
+  local url
+  [[ -e $1/.git ]] || return 0
+  url=$(capture git -C "$1" remote get-url origin)
+  if [[ $url =~ ^(https?)://([^/@]*@)?(.+)$ ]]; then
+    url="${BASH_REMATCH[1]}://${BASH_REMATCH[3]}"
+  elif [[ $url =~ ^ssh://([^/@]*@)?([^/:]+)(:[0-9]+)?/(.+)$ ]]; then
+    url="https://${BASH_REMATCH[2]}/${BASH_REMATCH[4]}"
+  elif [[ $url =~ ^([^/@]*@)?([^/:]+):([^/].*)$ ]]; then
+    url="https://${BASH_REMATCH[2]}/${BASH_REMATCH[3]}"
+  else
+    return 0
+  fi
+  printf '%s' "${url%.git}"
 }
 
 # What each installed plugin declares about itself, and what it occupies.
@@ -459,7 +430,7 @@ plugin_checkout() {
 # Keyed by the manifest's id, not the directory's name, because that is how
 # the shell keys them. Two directories claiming one id are both loaded under
 # it and only one of them runs, so neither can be said to be the copy the
-# page is describing: the entry is marked `contested` and earns no listing.
+# page is describing: the entry is marked `contested` and names no repository.
 plugin_local() {
   local dir="$HOME_DIR/.config/omarchy/plugins"
   [[ -d $dir ]] || { echo '{}'; return; }
@@ -476,7 +447,7 @@ plugin_local() {
   # `du -L` and not `du -x`: a plugin can be a symlink to a checkout elsewhere,
   # which is how anyone developing one has it, and the question is what the
   # plugin is rather than what this directory entry costs.
-  local rows name bytes history manifest origin head pristine
+  local rows name bytes history manifest origin
   rows=$(
     while IFS= read -r name; do
       [[ -n $name ]] || continue
@@ -489,13 +460,11 @@ plugin_local() {
                                   description: (.description // "") }' \
                    "$dir/$name/manifest.json")
       [[ -n $manifest ]] || manifest='{}'
-      plugin_checkout "$dir/$name"
+      origin=$(plugin_origin "$dir/$name")
       jq -cn --arg name "$name" --argjson bytes "${bytes:-0}" --argjson history "${history:-0}" \
-        --argjson manifest "$manifest" \
-        --arg origin "$origin" --arg head "$head" --argjson pristine "$pristine" \
+        --argjson manifest "$manifest" --arg origin "$origin" \
         '$manifest + { id: (if ($manifest.id // "") != "" then $manifest.id else $name end),
-                       bytes: $bytes, gitBytes: $history,
-                       origin: $origin, head: $head, pristine: $pristine }' 2>/dev/null
+                       bytes: $bytes, gitBytes: $history, origin: $origin }' 2>/dev/null
     done <<<"$names"
   )
 
@@ -503,283 +472,55 @@ plugin_local() {
     group_by(.id)
     | map({ key: .[0].id,
             value: (if length == 1 then .[0] + { contested: false }
-                    else .[0] + { contested: true, origin: "", head: "", pristine: false,
+                    else .[0] + { contested: true, origin: "",
                                   bytes: (map(.bytes) | add) } end) })
     | from_entries' <<<"$rows" 2>/dev/null)" '{}'
 }
 
-# ------------------------------------------------ what the marketplace says
-#
-# A plugin is someone else's code running inside the shell, and the two
-# questions that raises — who wrote this, and has anyone looked at it — cannot
-# be answered on the machine. They are answered at plugins.omarchy.org, whose
-# catalogue is a static document, and by the engagement API behind it, which
-# holds the hearts.
-#
-# Both are the network, so neither is ever on a poll: the page asks at most
-# once a day, says when it last asked, and shows the previous answer until
-# then. Same shape as the package check, for the same reason.
-#
-# The catalogue is nine megabytes describing three and a half thousand
-# plugins, of which a machine has twenty. It is asked for compressed, streamed
-# through jq and reduced to those twenty before any of it is kept, so what
-# lands in the cache is a few hundred bytes a plugin.
-#
-# **The id finds the listing; the copy has to earn it.** A listing is a
-# repository, and a verification is one commit of it. A fork that kept the id,
-# or a copy edited where it sits, shares the id and none of what was
-# reviewed. So `plugins_report` gives a copy its listing only when it was
-# cloned from the listed repository, and the badge only when it is at the
-# verified commit with its files unchanged (`plugin_checkout`). Handing
-# someone else's verification to code nobody looked at is the one mistake a
-# badge like this must not make.
-PLUGIN_DIRECTORY_CACHE="${OMACONTROL_PLUGIN_DIRECTORY:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/omarchy/omacontrol/plugin-directory.json}"
-PLUGIN_CATALOG_URL="${OMACONTROL_PLUGIN_CATALOG_URL:-https://plugins.omarchy.org/catalog.json}"
-PLUGIN_STATS_URL="${OMACONTROL_PLUGIN_STATS_URL:-https://api.omarchyplugins.com/v1/stats}"
-# A day, for the same reason the package check uses one: long enough that
-# opening the page ten times in an afternoon is ten local reads and no
-# network, short enough that a verification badge is never a week old.
-PLUGIN_DIRECTORY_AUTO_AGE=${OMACONTROL_PLUGIN_DIRECTORY_AUTO_AGE:-86400}
-PLUGIN_DIRECTORY_TIMEOUT=${OMACONTROL_PLUGIN_DIRECTORY_TIMEOUT:-45}
-# Generous on purpose. The ceiling is here to stop a redirect to something
-# enormous, not to police the catalogue's growth — past it the read is
-# truncated, jq refuses the fragment, and the last good answer stands.
-PLUGIN_CATALOG_MAX=${OMACONTROL_PLUGIN_CATALOG_MAX:-67108864}
-PLUGIN_STATS_MAX=${OMACONTROL_PLUGIN_STATS_MAX:-8388608}
-# A request that does not say what it is gives the other end no way to ask it
-# to stop. The same one the news reader sends.
-PLUGIN_DIRECTORY_AGENT="omacontrol (+https://github.com/twiking/omacontrol)"
-
-plugin_directory_cached() {
-  emit_json "$(read_file "$PLUGIN_DIRECTORY_CACHE" \
-    | jq -c '{ checkedAt: (.checkedAt // 0), ids: (.ids // []), plugins: (.plugins // {}) }' \
-      2>/dev/null)" '{"checkedAt":0,"ids":[],"plugins":{}}'
-}
-
-# A fresh random sibling renamed into place, like the update cache beside it:
-# the path is as predictable as any other, so a name planted there is replaced
-# rather than written through.
-write_directory_cache() {
-  local tmp
-  mkdir -p "$(dirname "$PLUGIN_DIRECTORY_CACHE")" || return 1
-  tmp=$(mktemp "$PLUGIN_DIRECTORY_CACHE.XXXXXX") || return 1
-  cat >"$tmp" || { rm -f "$tmp"; return 1; }
-  [[ -s $tmp ]] || { rm -f "$tmp"; return 1; }
-  mv "$tmp" "$PLUGIN_DIRECTORY_CACHE"
-}
-
-plugin_directory_refresh() {
-  local ids listed stats merged
-  ids=$(plugins_state | jq -c '[ .[] | .id ]' 2>/dev/null)
-  [[ -n $ids ]] || ids='[]'
-
-  listed=$(curl --compressed -sS -L --max-time "$PLUGIN_DIRECTORY_TIMEOUT" \
-      -A "$PLUGIN_DIRECTORY_AGENT" "$PLUGIN_CATALOG_URL" 2>/dev/null \
-    | head -c "$PLUGIN_CATALOG_MAX" \
-    | jq -c --argjson ids "$ids" '
-        ($ids | map({ key: ., value: true }) | from_entries) as $want
-        | [ .plugins[]
-            | select($want[.id] == true)
-            | { key: .id,
-                value: { author: (.author // ""),
-                         version: (.version // ""),
-                         category: (.category // ""),
-                         license: (.license // ""),
-                         # The catalogue'"'"'s own word for whether the plugin
-                         # still installs: "Available", "Manual setup",
-                         # "Compatibility failed".
-                         status: (.status // ""),
-                         stars: (.stars // 0),
-                         repo: (.repo // ""),
-                         verified: (.verificationStatus == "verified"),
-                         commit: (.verificationCommit // ""),
-                         verifiedAt: (.verificationCheckedAt // "") } } ]
-        | from_entries' 2>/dev/null)
-
-  # A catalogue that did not arrive, or arrived as something other than a
-  # catalogue, is not an answer. The previous one stands rather than every
-  # plugin on the page suddenly reporting itself unlisted.
-  [[ -n $listed ]] || { plugin_directory_cached; return; }
-
-  stats=$(curl --compressed -sS -L --max-time "$PLUGIN_DIRECTORY_TIMEOUT" \
-      -A "$PLUGIN_DIRECTORY_AGENT" "$PLUGIN_STATS_URL" 2>/dev/null \
-    | head -c "$PLUGIN_STATS_MAX" \
-    | jq -c --argjson ids "$ids" '
-        ($ids | map({ key: ., value: true }) | from_entries) as $want
-        | (.plugins // {})
-        | with_entries(select($want[.key] == true))
-        | with_entries(.value = { hearts: (.value.hearts // 0),
-                                  views: (.value.views // 0),
-                                  copies: (.value.copies // 0) })' 2>/dev/null)
-  # The hearts are the softer half of this: a catalogue entry without them is
-  # still worth keeping, so a stats request that failed costs the counts and
-  # not the badge.
-  [[ -n $stats ]] || stats='{}'
-
-  # `ids` records which plugins this check actually asked about. Without it a
-  # plugin installed since cannot be told from one the catalogue does not have.
-  merged=$(jq -cn --argjson listed "$listed" --argjson stats "$stats" \
-    --argjson ids "$ids" --argjson at "$(date +%s)" '
-      { checkedAt: $at,
-        ids: $ids,
-        plugins: ($listed | with_entries(.value += ($stats[.key] // {}))) }' 2>/dev/null)
-  [[ -n $merged ]] || { plugin_directory_cached; return; }
-
-  printf '%s\n' "$merged" | write_directory_cache
-  printf '%s' "$merged"
-}
-
-# Asked on open, and free to ask: the age is compared here rather than in the
-# page, so the page may ask as often as it likes and only a check that is
-# actually owed costs a request. The same shape as `packages fetch` and
-# `news fetch`, for the same reason.
-#
-# Coverage counts as well as age. A plugin installed since the last check was
-# never looked up, and the page would otherwise call it unlisted for a day —
-# which is exactly the moment someone wants to know whether what they have
-# just installed is verified.
-plugin_directory_fetch() {
-  local cached ids at missing
-  cached=$(plugin_directory_cached)
-  ids=$(plugins_state | jq -c '[ .[] | .id ]' 2>/dev/null)
-  [[ -n $ids ]] || ids='[]'
-
-  at=$(jq -r '.checkedAt // 0' <<<"$cached" 2>/dev/null)
-  # `$known | index(.)` would be the trap CLAUDE.md names: past the pipe the
-  # `.` is `$known`, so the array is asked to find *itself*, every answer is
-  # null, and nothing is ever missing. Bound first, it asks the question it
-  # looks like it is asking.
-  #
-  # An entry without the verified commit was cached before the badge needed
-  # one, and it would take every badge away for up to a day; it counts as
-  # missing too.
-  missing=$(jq -r --argjson ids "$ids" \
-    '(.ids // []) as $known
-     | ([ $ids[] | . as $id | select(($known | index($id)) == null) ] | length)
-       + ([ (.plugins // {})[] | select(has("commit") | not) ] | length)' \
-    <<<"$cached" 2>/dev/null)
-
-  if (( $(date +%s) - ${at:-0} > PLUGIN_DIRECTORY_AUTO_AGE )) || (( ${missing:-0} > 0 )); then
-    plugin_directory_refresh
-  else
-    printf '%s' "$cached"
-  fi
-}
-
 # The plugin's own repository, looked up here rather than handed in: the window
-# never passes a URL to be opened, so there is nothing to point elsewhere. The
-# address is a stranger's listing either way, so http and https are opened and
-# nothing else is.
+# never passes a URL to be opened, so there is nothing to point elsewhere.
 plugin_site() {
   local id=$1 url
-  url=$(plugin_directory_cached | jq -r --arg id "$id" '.plugins[$id].repo // ""' 2>/dev/null)
-  [[ $url == http://* || $url == https://* ]] || die "no page listed for $id"
+  url=$(plugin_local | jq -r --arg id "$id" '.[$id].origin // ""' 2>/dev/null)
+  [[ $url == http://* || $url == https://* ]] || die "no repository known for $id"
   setsid -f xdg-open "$url" >/dev/null 2>&1
 }
 
 # ------------------------------------------------------------- the page
 #
-# Everything the Plugins page shows, in one read.
+# Everything the Plugins page shows, in one read, and all of it off this
+# machine.
 #
 # The page reports as much as it configures, so this is not in the state
-# document: what every plugin declares, what each occupies and what the
-# marketplace says are questions for the page on screen, and a state read
-# happens after every write anywhere in the window. `plugins` stays in the
-# document because the Bar page needs the widget ids, and that is all it needs.
+# document: what every plugin declares and what each occupies are questions for
+# the page on screen, and a state read happens after every write anywhere in
+# the window. `plugins` stays in the document because the Bar page needs the
+# widget ids, and that is all it needs.
 plugins_report() {
   par_begin || { echo '{}'; return; }
   par_run list plugins_state
   par_run mine plugin_local
   par_wait
-  local list mine directory
+  local list mine
   list=$(par_get list '[]')
   mine=$(par_get mine '{}')
   par_end
 
-  # Off the cache, never fetched here: this runs on the page's poll.
-  directory=$(plugin_directory_cached)
-
-  # A remote spelled as https, as ssh, with or without `.git`, is still one
-  # repository; GitHub does not care about case in either half of the name.
-  emit_json "$(jq -cn --argjson list "${list:-[]}" --argjson mine "${mine:-{\}}" \
-    --argjson directory "${directory:-{\}}" '
-      def repository:
-        ascii_downcase
-        | if test("^[a-z][a-z0-9+.-]*://")
-          then sub("^[a-z][a-z0-9+.-]*://(?:[^@/]*@)?(?<host>[^/:]+)(?::[0-9]*)?"; "\(.host)")
-          else sub("^(?:[^@/]*@)?(?<host>[^/:]+):"; "\(.host)/") end
-        | sub("/+$"; "") | sub("\\.git$"; "");
-      ($directory.plugins // {}) as $listing
-      | ($directory.ids // []) as $covered
-      | [ $list[]
-          | . as $p
-          | ($mine[$p.id] // {}) as $own
-          | ($listing[$p.id] // null) as $candidate
-          # Both sides have to name a repository before they can be compared.
-          | (($own.origin // "") != "" and ($candidate.repo // "") != "") as $matchable
-          # Kaizian ships its own plugins and reserves their namespace, so
-          # for those the id is the whole answer. Anyone else has to have
-          # been cloned from the repository the listing names.
-          | ($candidate != null
-             and ($p.firstParty == true
-                  or ($matchable and ($own.contested // false | not)
-                      and ($own.origin | repository) == ($candidate.repo | repository))))
-            as $same
-          | (if $same then $candidate else null end) as $entry
-          # A verification that does not say which commit it covers cannot be
-          # held against any copy.
-          | (($entry.verified // false) and ($entry.commit // "") != "") as $reviewed
-          | (if $own | has("pristine") then $own.pristine else null end) as $pristine
-          | $p + { version: ($own.version // ""),
-                   # The manifest first and the listing second: the listing is
-                   # what was submitted, the manifest is what is installed.
-                   author: (if ($own.author // "") != "" then $own.author
-                            else ($entry.author // "") end),
-                   license: (if ($own.license // "") != "" then $own.license
-                             else ($entry.license // "") end),
-                   description: (if ($own.description // "") != "" then $own.description
-                                 else ($p.description // "") end),
-                   bytes: ($own.bytes // 0),
-                   gitBytes: ($own.gitBytes // 0),
-                   listed: ($entry != null),
-                   # Only a plugin the last check asked about can be said to be
-                   # missing from the catalogue. One installed since was never
-                   # looked up, and calling it unlisted would be inventing an
-                   # answer nobody went and got.
-                   looked: (($covered | index($p.id)) != null),
-                   # The id is listed, but from a repository this copy did not
-                   # come from, or one of the two cannot be named, or two
-                   # copies here claim it.
-                   elsewhere: ($candidate != null and ($same | not)),
-                   elsewhereReviewed: ($candidate != null and ($same | not)
-                                       and ($candidate.verified // false)),
-                   contested: ($own.contested // false),
-                   matchable: $matchable,
-                   origin: ($own.origin // ""),
-                   # What was reviewed, and whether this copy is it. A built-in
-                   # has no checkout to compare: it is the package Kaizian
-                   # installed, so the listing speaks for it.
-                   reviewed: $reviewed,
-                   reviewedCommit: (if $reviewed then $entry.commit else "" end),
-                   head: ($own.head // ""),
-                   pristine: $pristine,
-                   verified: ($reviewed
-                              and ($p.firstParty == true
-                                   or (($own.head // "") == $entry.commit and $pristine == true))),
-                   verifiedAt: ($entry.verifiedAt // ""),
-                   status: ($entry.status // ""),
-                   category: ($entry.category // ""),
-                   repo: ($entry.repo // ""),
-                   # Null and not zero: a plugin nobody has hearted and one
-                   # nobody has looked up are different answers, and a column
-                   # of zeroes says the second when it means the first.
-                   hearts: ($entry.hearts // null),
-                   views: ($entry.views // null),
-                   copies: ($entry.copies // null),
-                   stars: ($entry.stars // null) } ] as $items
+  emit_json "$(jq -cn --argjson list "${list:-[]}" --argjson mine "${mine:-{\}}" '
+      [ $list[]
+        | . as $p
+        | ($mine[$p.id] // {}) as $own
+        | $p + { version: ($own.version // ""),
+                 author: ($own.author // ""),
+                 license: ($own.license // ""),
+                 description: (if ($own.description // "") != "" then $own.description
+                               else ($p.description // "") end),
+                 bytes: ($own.bytes // 0),
+                 gitBytes: ($own.gitBytes // 0),
+                 contested: ($own.contested // false),
+                 repo: ($own.origin // "") } ] as $items
       | { items: $items,
           diskBytes: ([ $items[] | .bytes ] | add // 0),
           installed: ($items | length),
-          on: ([ $items[] | select(.enabled == true) ] | length),
-          directoryAt: ($directory.checkedAt // 0) }')" '{}'
+          on: ([ $items[] | select(.enabled == true) ] | length) }')" '{}'
 }

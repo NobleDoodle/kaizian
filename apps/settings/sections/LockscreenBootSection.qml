@@ -67,7 +67,7 @@ Ui.SectionBody {
 
     Ui.ChoiceRow {
       label: "Opens as"
-      description: "What omarchy-shell lock explore opens first."
+      description: "What opens first when you browse lock screen designs."
       value: page.st.openAs === "full" ? "full" : "panel"
       options: [{ value: "panel", label: "Side panel" }, { value: "full", label: "Full explorer" }]
       onPicked: function(v) { page.app.lockscreenCall("setOpenAs", [v]) }

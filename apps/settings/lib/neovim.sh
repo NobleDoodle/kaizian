@@ -2,12 +2,38 @@
 
 # -------------------------------------------------------------------- neovim
 
-# LazyVim reads user options from lua/config/options.lua. Same rule as the
-# other hand-written files: replace in place, append when absent.
-NVIM_OPTIONS="${OMACONTROL_NVIM_OPTIONS:-$HOME_DIR/.config/nvim/lua/config/options.lua}"
+# Kaizian ships Neovim without a preset, so which file holds the options is the
+# reader's own setup to say:
+#
+#   LazyVim             lua/config/options.lua, which LazyVim loads itself
+#   their own Lua       the same file if init.lua loads it, otherwise init.lua
+#   nothing yet         init.lua, made on the first change
+#   init.vim            not editable here: it is not Lua, and an init.lua beside
+#                       it makes Neovim refuse both
+#
+# Same rule as the other hand-written files: replace in place, append when absent.
+NVIM_DIR="${OMACONTROL_NVIM_DIR:-$HOME_DIR/.config/nvim}"
 
+nvim_is_lazyvim() {
+  grep -qsE '^[^-]*LazyVim/LazyVim' "$NVIM_DIR/init.lua" "$NVIM_DIR/lua/config/lazy.lua"
+}
+
+if [[ -n ${OMACONTROL_NVIM_OPTIONS:-} ]]; then
+  NVIM_OPTIONS=$OMACONTROL_NVIM_OPTIONS
+elif nvim_is_lazyvim || { [[ -f $NVIM_DIR/lua/config/options.lua ]] \
+     && grep -qsE '^[^-]*require.*config[./]options' "$NVIM_DIR/init.lua"; }; then
+  NVIM_OPTIONS=$NVIM_DIR/lua/config/options.lua
+else
+  NVIM_OPTIONS=$NVIM_DIR/init.lua
+fi
+
+nvim_editable() { [[ ! -e $NVIM_DIR/init.vim || -e $NVIM_DIR/init.lua ]]; }
+
+# Key, type, and what it is when the file does not say: Neovim's own default, or
+# LazyVim's where LazyVim is what sets it.
 nvim_schema() {
-  cat <<'SCHEMA'
+  if nvim_is_lazyvim; then
+    cat <<'SCHEMA'
 number	bool	true
 relativenumber	bool	true
 wrap	bool	false
@@ -21,6 +47,22 @@ conceallevel	int	2
 colorcolumn	string	
 signcolumn	string	yes
 SCHEMA
+  else
+    cat <<'SCHEMA'
+number	bool	false
+relativenumber	bool	false
+wrap	bool	true
+cursorline	bool	false
+expandtab	bool	false
+spell	bool	false
+scrolloff	int	0
+tabstop	int	8
+shiftwidth	int	8
+conceallevel	int	0
+colorcolumn	string	
+signcolumn	string	auto
+SCHEMA
+  fi
 }
 
 nvim_read() {
@@ -42,7 +84,7 @@ nvim_read() {
 }
 
 nvim_state() {
-  local present installed
+  local present installed editable
   # A double-quoted string is decoded, or a quote written from here comes back
   # as \" and is written back doubled by the next edit, or by a reset. Lua
   # escapes JSON has no word for fall back to the text between quotes.
@@ -55,14 +97,16 @@ nvim_state() {
     | map(select(length > 0) | split("\t") | { key: .[0], value: (.[1] // "" | unquote) })
     | from_entries')
   installed=$(command -v nvim >/dev/null 2>&1 && echo true || echo false)
+  editable=$(nvim_editable && echo true || echo false)
 
   nvim_schema | jq -R -s -c --argjson present "${present:-{\}}" --argjson installed "$installed" \
-    --arg path "$NVIM_OPTIONS" '
+    --argjson editable "$editable" --arg path "$NVIM_OPTIONS" '
     def cast(v; t):
       if t == "bool" then (v == "true")
       elif t == "int" then (v | tonumber? // 0)
       else v end;
     { installed: $installed,
+      editable: $editable,
       path: $path,
       values: (split("\n")
         | map(select(length > 0) | split("\t"))
@@ -72,6 +116,8 @@ nvim_state() {
 
 nvim_write() {
   local key=$1 raw=$2 type=$3 formatted
+
+  nvim_editable || die "Neovim is set up in init.vim, which this cannot edit"
 
   case $type in
     bool)

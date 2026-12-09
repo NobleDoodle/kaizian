@@ -6,12 +6,18 @@ import "../ui" as Ui
 Ui.SectionBody {
   id: page
   property var app: null
+
+  // Which file that is depends on the setup: LazyVim's options.lua, or init.lua.
+  readonly property string filePath: page.app.nvim.path !== undefined
+    ? String(page.app.nvim.path) : "$HOME/.config/nvim/init.lua"
+  readonly property string fileName: filePath.substring(filePath.lastIndexOf("/") + 1)
+
   Ui.SettingGroup {
     title: "The gutter"
 
     Ui.SwitchRow {
       label: "Line numbers"
-      checked: page.app.nvimValue("number", true) === true
+      checked: page.app.nvimValue("number", false) === true
       onRequested: function(next) { page.app.setNvim("number", next ? "true" : "false") }
       changed: page.app.isChanged("nvim:number")
       onResetRequested: page.app.resetSetting("nvim:number")
@@ -19,7 +25,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Relative line numbers"
-      checked: page.app.nvimValue("relativenumber", true) === true
+      checked: page.app.nvimValue("relativenumber", false) === true
       onRequested: function(next) { page.app.setNvim("relativenumber", next ? "true" : "false") }
       changed: page.app.isChanged("nvim:relativenumber")
       onResetRequested: page.app.resetSetting("nvim:relativenumber")
@@ -28,7 +34,7 @@ Ui.SectionBody {
     Ui.PickerRow {
       label: "Sign column"
       description: "Where git marks and diagnostics appear."
-      value: String(page.app.nvimValue("signcolumn", "yes"))
+      value: String(page.app.nvimValue("signcolumn", "auto"))
       options: [
         { value: "yes", label: "Always" },
         { value: "auto", label: "Only when needed" },
@@ -45,7 +51,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Wrap long lines"
-      checked: page.app.nvimValue("wrap", false) === true
+      checked: page.app.nvimValue("wrap", true) === true
       onRequested: function(next) { page.app.setNvim("wrap", next ? "true" : "false") }
       changed: page.app.isChanged("nvim:wrap")
       onResetRequested: page.app.resetSetting("nvim:wrap")
@@ -53,7 +59,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Highlight the current line"
-      checked: page.app.nvimValue("cursorline", true) === true
+      checked: page.app.nvimValue("cursorline", false) === true
       onRequested: function(next) { page.app.setNvim("cursorline", next ? "true" : "false") }
       changed: page.app.isChanged("nvim:cursorline")
       onResetRequested: page.app.resetSetting("nvim:cursorline")
@@ -72,7 +78,7 @@ Ui.SectionBody {
     Ui.NumberRow {
       label: "Keep visible above and below"
       suffix: "lines"
-      value: Number(page.app.nvimValue("scrolloff", 4))
+      value: Number(page.app.nvimValue("scrolloff", 0))
       from: 0
       to: 20
       onCommitted: function(next) { page.app.setNvim("scrolloff", next) }
@@ -94,7 +100,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Spaces instead of tabs"
-      checked: page.app.nvimValue("expandtab", true) === true
+      checked: page.app.nvimValue("expandtab", false) === true
       onRequested: function(next) { page.app.setNvim("expandtab", next ? "true" : "false") }
       changed: page.app.isChanged("nvim:expandtab")
       onResetRequested: page.app.resetSetting("nvim:expandtab")
@@ -103,7 +109,7 @@ Ui.SectionBody {
     Ui.NumberRow {
       label: "Indent width"
       suffix: "spaces"
-      value: Number(page.app.nvimValue("shiftwidth", 2))
+      value: Number(page.app.nvimValue("shiftwidth", 8))
       from: 1
       to: 8
       onCommitted: function(next) { page.app.setNvim("shiftwidth", next) }
@@ -114,7 +120,7 @@ Ui.SectionBody {
     Ui.NumberRow {
       label: "Tab width"
       suffix: "spaces"
-      value: Number(page.app.nvimValue("tabstop", 2))
+      value: Number(page.app.nvimValue("tabstop", 8))
       from: 1
       to: 8
       onCommitted: function(next) { page.app.setNvim("tabstop", next) }
@@ -129,9 +135,9 @@ Ui.SectionBody {
 
     Ui.ActionRow {
       label: "The rest of the config"
-      description: "Open options.lua for anything this page does not cover."
+      description: "Open " + page.fileName + " for anything this page does not cover."
       buttonText: "Edit…"
-      onTriggered: page.app.editConfig("$HOME/.config/nvim/lua/config/options.lua")
+      onTriggered: page.app.editConfig(page.filePath)
     }
   }
 }

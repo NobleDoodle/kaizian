@@ -121,7 +121,7 @@ wifi_networks() {
 }
 
 # The address the rest of the internet sees. The only lookup on this page that
-# leaves the machine, and unlike the news it is asked afresh every time the
+# leaves the machine, and it is asked afresh every time the
 # page is opened: opening a settings page is a deliberate act a few times a
 # day, and an hour-old address is wrong the moment a VPN goes up.
 #
