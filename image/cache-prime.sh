@@ -73,9 +73,13 @@ else
     echo "cached: limine $got"
 fi
 
-engine=$(command -v podman || command -v docker || true)
+engine=${CONTAINER_ENGINE:-}
+if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    engine=$(command -v docker)
+fi
+[[ -n $engine ]] || engine=$(command -v podman || command -v docker || true)
 if [[ -n $engine ]]; then
-    echo "pulling base container image docker.io/library/debian:$SUITE..."
+    echo "pulling base container image docker.io/library/debian:$SUITE via $(basename "$engine")..."
     "$engine" pull -q "docker.io/library/debian:$SUITE" >/dev/null && echo "cached: debian:$SUITE"
 fi
 

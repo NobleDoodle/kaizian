@@ -31,7 +31,11 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     if [[ $EUID -eq 0 && ! -f /etc/kaizian/image ]] && grep -qs 'VERSION_CODENAME=trixie' /etc/os-release; then
         KAIZIAN_ISO_INSIDE=1 exec "$0" "$OUT"
     fi
-    engine=$(command -v podman || command -v docker || true)
+    engine=${CONTAINER_ENGINE:-}
+    if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+        engine=$(command -v docker)
+    fi
+    [[ -n $engine ]] || engine=$(command -v podman || command -v docker || true)
     [[ -n $engine ]] || { echo "Needs podman or docker (or run as root on Debian 13)." >&2; exit 1; }
     # Compiled pieces Debian lacks, built with Debian's toolchain, then the complete system image.
     if [[ ${ROOTFS_REUSE:-} == 1 && -s $OUT/rootfs.squashfs ]]; then

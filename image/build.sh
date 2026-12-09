@@ -22,7 +22,11 @@ APT_PROXY=${APT_PROXY:-}
 # ---- outside: hand over to a container ---------------------------------------------------
 if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
     [[ -d $OUT/extras ]] || { echo "No $OUT/extras: run extras/build.sh first." >&2; exit 1; }
-    engine=$(command -v podman || command -v docker || true)
+    engine=${CONTAINER_ENGINE:-}
+    if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+        engine=$(command -v docker)
+    fi
+    [[ -n $engine ]] || engine=$(command -v podman || command -v docker || true)
     [[ -n $engine ]] || { echo "Needs podman or docker." >&2; exit 1; }
     # The chroot needs device nodes, so it lives on a host directory mounted dev,suid,exec.
     work_host=${IMAGE_WORKDIR:-/var/tmp/kaizian-image-work}
