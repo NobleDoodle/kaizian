@@ -244,8 +244,9 @@ if ((settings)); then
     findings=$(grep -rnoP '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
         while IFS=: read -r f n c; do
             [[ -e $tree/bin/$c || -e bin/$c || -e files/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
-            # Only where a command stands; the rest are ids, files and package names.
-            sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
+            # Only where a command stands; the rest are ids, files, layer namespaces and package names.
+            sed -n "${n}p" "$f" | grep -qv 'WlrLayershell\.namespace' &&
+                sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
         done)
     none "Settings: every command it calls exists" "$findings"
 fi
