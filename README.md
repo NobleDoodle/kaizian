@@ -130,7 +130,7 @@ tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=u
 
 ## Community & Roadmap
 
-- **[ROADMAP.md](ROADMAP.md)** — Phased plan covering completed Phase 0–2 stabilizers, packaging baselines, de-Arch cleanup, and Settings/Menu fixes, with Phase 3 (intact in-tree base system retiring clone-and-patch + persistent local build-server cache) up next, followed by Floating Mode snapping, `.deb` packaging, app forks, drop-in plugin compatibility, and 1.0 release.
+- **[ROADMAP.md](ROADMAP.md)** — Phased plan covering completed Phase 0–1 foundations and ongoing Phase 2 work (initial de-Arch/Settings pass landed; intact in-tree base system, persistent build-server cache, and remaining menu/migration bug fixes next), followed by native paths/manifests, Floating Mode snapping, `.deb` packaging, app forks, drop-in plugins, and 1.0 release.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — Packaging conventions, isolated testing instructions, and pull request checklist.
 - **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Ground rules for civil, collaborative, on-topic discussion.
 - **[SECURITY.md](SECURITY.md)** — Private, anonymous vulnerability reporting via GitHub Security Advisories.

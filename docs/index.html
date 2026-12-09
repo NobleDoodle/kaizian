@@ -420,21 +420,21 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 2 &middot; De-Arch &amp; Fix Settings/Menus</h3>
-              <span class="phase-badge is-done">Complete</span>
+              <h3>Phase 2 &middot; De-Arch, In-Tree Base &amp; Menus</h3>
+              <span class="phase-badge is-next">In Progress</span>
             </div>
             <p>
-              Stripped 37signals/vendor webapps, external news/catalog feeds, and unrelated stubs; retired all Arch/<code>pacman</code>/<code>mkinitcpio</code>/<code>.pacnew</code> specifics; shipped native <code>kaizian-update</code>, <code>kaizian-channel</code>, <code>kaizian-debug</code>, Debian PAM/Limine/Snapper helpers, and verified every Settings page and Menu entry.
+              <strong>Done:</strong> initial vendor/feed strip, native <code>kaizian-update</code>/<code>channel</code>/<code>debug</code> CLIs, and Settings updates. <strong>Next:</strong> commit the intact, already-patched base system in-repo, add a persistent build-server cache, and fix remaining broken menus &amp; migrations.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 3 &middot; In-Tree Base System &amp; Build Cache</h3>
-              <span class="phase-badge is-next">Up Next</span>
+              <h3>Phase 3 &middot; Native Paths, Manifests &amp; Skills</h3>
+              <span class="phase-badge">Planned</span>
             </div>
             <p>
-              Commit the intact, already-patched base desktop directly inside the repository (retiring clone-and-patch build scripts), move natively to Kaizian paths/manifests/skills, and keep a persistent cache of all packages and components on the build server.
+              Move runtime paths natively to <code>/usr/share/kaizian/</code> and <code>~/.config/kaizian/</code>, adopt native Debian base manifests and standalone first-party skills, and ship seamless in-place user migrations.
             </p>
           </article>
 
@@ -444,7 +444,7 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
               <span class="phase-badge is-next">In Progress</span>
             </div>
             <p>
-              <strong>Done:</strong> floating <code>kaizian-hyprbars</code> titlebars, Settings &gt; Windows controls, Theme Sync / blurred corner fixes, and minimize to dock/taskbar. <strong>After Phase 3:</strong> Windows 11-style snapping hotkeys (<code>kaizian-snap</code>), pre-snap memory, edge-drag previews, and Snap Layouts.
+              <strong>Done:</strong> floating <code>kaizian-hyprbars</code> titlebars, Settings &gt; Windows controls, Theme Sync / blurred corner fixes, and minimize to dock/taskbar. <strong>After Phase 2:</strong> Windows 11-style snapping hotkeys (<code>kaizian-snap</code>), pre-snap memory, edge-drag previews, and Snap Layouts.
             </p>
           </article>
 
