@@ -1,0 +1,4 @@
+// Kaizian: refresh the package lists daily (apt-daily.timer), so kaizian-update --check
+// counts what is there today. Nothing is downloaded or installed by itself.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "0";

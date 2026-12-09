@@ -103,10 +103,7 @@ ollama                       later                                  # vendor ins
 ollama-cuda                  later
 ollama-rocm                  later
 ollama-vulkan                later
-basecamp-cli                 later
-hey-cli                      later
 hex-bin                      script hex                             # Hex release .deb, pkg/install/hex.sh
-once-bin                     later
 grok-bot                     later
 symfony-cli                  later
 voxtype-bin                  none                                   # in the image (chroot/defaults.sh)
@@ -125,9 +122,19 @@ lutris                       apt   lutris
 winetricks                   apt   winetricks
 wine-staging                 apt   wine wine64                      # Debian's wine is stable, not staging
 steam-devices                apt   steam-devices
-steam                        later                                  # needs i386 multiarch (steam-installer)
-lib32-gamemode               later
-lib32-mangohud               later
+retroarch                    apt   retroarch
+retroarch-assets             apt   retroarch-assets
+libretro-core-info           apt   libretro-core-info
+libretro-beetle-vb           apt   libretro-beetle-vb
+libretro-beetle-wswan        apt   libretro-beetle-wswan
+libretro-bsnes-mercury-balanced apt libretro-bsnes-mercury-balanced
+libretro-desmume             apt   libretro-desmume
+libretro-gambatte            apt   libretro-gambatte
+libretro-genesisplusgx       apt   libretro-genesisplusgx
+libretro-mgba                apt   libretro-mgba
+libretro-nestopia            apt   libretro-nestopia
+libretro-snes9x              apt   libretro-snes9x
+steam                        apt   steam-installer steam-devices    # after i386 is turned on (omarchy-install-gaming-steam)
 wine-gecko                   later
 wine-mono                    later
 umu-launcher                 later
@@ -138,11 +145,11 @@ xpadneo                      later
 xpadneo-dkms                 later
 
 # ---- Hardware ------------------------------------------------------------------------------------
-fprintd                      apt   fprintd
+fprintd                      apt   fprintd libpam-fprintd
 libfprint                    apt   libfprint-2-2
 libfprint-git                none
-libfido2                     apt   libfido2-1
-pam-u2f                      apt   libpam-u2f
+libfido2                     apt   fido2-tools                      # brings libfido2-1; never listed itself: OpenSSH needs it, so removing it would remove ssh
+pam-u2f                      apt   libpam-u2f pamu2fcfg
 fwupd                        apt   fwupd
 thermald                     apt   thermald
 sof-firmware                 apt   firmware-sof-signed
@@ -214,3 +221,11 @@ alacritty                    apt   alacritty
 emacs-wayland                apt   emacs-pgtk
 fish                         apt   fish
 zsh                          apt   zsh
+
+# ---- Fonts (Install > Style > Font) -----------------------------------------------------------
+# Debian's fonts, without the Nerd Font symbols: those come from JetBrainsMono Nerd Font, in the image.
+fonts-cascadia-code          apt   fonts-cascadia-code
+fonts-firacode               apt   fonts-firacode
+fonts-hack                   apt   fonts-hack
+fonts-ibm-plex               apt   fonts-ibm-plex
+fonts-jetbrains-mono         apt   fonts-jetbrains-mono

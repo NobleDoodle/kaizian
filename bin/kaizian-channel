@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# kaizian-channel: which Kaizian package channel this machine follows.
+#
+#   kaizian-channel [current]              print the channel: stable, test or dev
+#   kaizian-channel list                   print the channels, one per line, strictest first
+#   kaizian-channel set <stable|test|dev>  follow another one
+#
+# set rewrites /etc/kaizian/channel, the Kaizian apt source and its pin, and refreshes the
+# package lists. Moving to a stricter channel (dev -> test -> stable) also takes packages back
+# to that channel's versions; moving the other way, the newer ones come with kaizian-update.
+# The image build renders the same files with "kaizian-channel write <channel>" (no apt).
+set -Eeuo pipefail
+
+CHANNELS=(stable test dev)
+# Tests may work on another root; root itself never takes one from the environment.
+ROOT=""
+((EUID == 0)) || ROOT=${KAIZIAN_ROOT:-}
+CHANNEL_FILE=$ROOT/etc/kaizian/channel
+SOURCES=$ROOT/etc/apt/sources.list.d/kaizian.sources
+PREFS=$ROOT/etc/apt/preferences.d/kaizian-channel
+SWITCH_PIN=$ROOT/etc/apt/preferences.d/99-kaizian-channel-switch
+DEFAULT_URL=https://nobledoodle.github.io/kaizian-pkg/apt
+
+die() { echo "kaizian-channel: $*" >&2; exit 1; }
+usage() { echo "Usage: kaizian-channel [current | list | set <stable|test|dev>]" >&2; exit 2; }
+
+rank() {
+    local i
+    for i in "${!CHANNELS[@]}"; do [[ ${CHANNELS[i]} == "$1" ]] && { echo "$i"; return 0; }; done
+    return 1
+}
+
+current() {
+    local c=""
+    [[ -r $CHANNEL_FILE ]] && read -r c < "$CHANNEL_FILE" || true
+    if ! rank "$c" >/dev/null && [[ -r $SOURCES ]]; then
+        c=$(sed -nE 's/^Suites:.*-kaizian-(stable|test|dev)([[:space:]].*)?$/\1/p' "$SOURCES" | head -n1)
+    fi
+    rank "$c" >/dev/null || c=stable
+    echo "$c"
+}
+
+suite() {
+    local s=${SUITE:-}
+    [[ -n $s ]] || s=$(. "${ROOT:-}/etc/os-release" 2>/dev/null && echo "${VERSION_CODENAME:-}") || true
+    echo "${s:-trixie}"
+}
+
+# put_file <path>: stdin, in place at once and readable by apt's own user.
+put_file() {
+    local tmp
+    mkdir -p "${1%/*}"
+    tmp=$(mktemp "${1%/*}/.kaizian-channel.XXXXXX")
+    cat > "$tmp" && chmod 0644 "$tmp" && mv -f "$tmp" "$1"
+}
+
+write_files() {
+    local channel=$1 base url
+    base=$(suite)
+    url=${KAIZIAN_APT_URL:-}
+    [[ -n $url || ! -r $SOURCES ]] || url=$(sed -n 's/^URIs:[[:space:]]*//p' "$SOURCES" | head -n1)
+    put_file "$SOURCES" <<EOF
+# Managed by kaizian-channel. Do not edit by hand.
+Types: deb
+URIs: ${url:-$DEFAULT_URL}
+Suites: $base-kaizian-$channel $base-kaizian-security
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/kaizian-archive-keyring.gpg
+EOF
+    put_file "$PREFS" <<EOF
+# Managed by kaizian-channel (active channel: $channel)
+Package: *
+Pin: release o=Kaizian,n=$base-kaizian-$channel
+Pin-Priority: 990
+
+Package: *
+Pin: release o=Kaizian,n=$base-kaizian-security
+Pin-Priority: 990
+
+# Prevent $base-backports's ABI-mismatched 0.53.0 hyprbars from shadowing kaizian-hyprbars.
+Package: hyprland-plugin-hyprbars
+Pin: release a=$base-backports
+Pin-Priority: -10
+EOF
+    put_file "$CHANNEL_FILE" <<< "$channel"
+}
+
+apt() { DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 "$@"; }
+
+set_channel() {
+    local new=$1 old backup base f
+    old=$(current)
+    base=$(suite)
+    backup=$(mktemp -d)
+    trap 'rm -f "$SWITCH_PIN"; rm -rf "${backup:-}"' EXIT
+    trap 'exit 130' INT TERM HUP
+    for f in "$CHANNEL_FILE" "$SOURCES" "$PREFS"; do
+        [[ ! -e $f ]] || cp -p "$f" "$backup/${f##*/}"
+    done
+
+    write_files "$new"
+    echo "Refreshing the package lists for the $new channel..."
+    if ! apt update -o APT::Update::Error-Mode=any; then
+        for f in "$CHANNEL_FILE" "$SOURCES" "$PREFS"; do
+            if [[ -e $backup/${f##*/} ]]; then cp -p "$backup/${f##*/}" "$f"; else rm -f "$f"; fi
+        done
+        die "the $new channel could not be reached; still on $old"
+    fi
+
+    # The same channel again repeats this step, to finish a switch that stopped part way.
+    if (($(rank "$new") <= $(rank "$old"))); then
+        echo "Taking Kaizian's packages back to their versions in $new..."
+        put_file "$SWITCH_PIN" <<EOF
+# Written by kaizian-channel for one apt run, and removed after it.
+Package: *
+Pin: release o=Kaizian,n=$base-kaizian-$new
+Pin-Priority: 1001
+
+Package: *
+Pin: release o=Kaizian,n=$base-kaizian-security
+Pin-Priority: 1001
+EOF
+        apt -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+            --allow-downgrades dist-upgrade ||
+            die "this machine follows $new now, but its packages did not all change; run: kaizian-channel set $new"
+        rm -f "$SWITCH_PIN"
+    else
+        echo "Newer packages come with the next kaizian-update."
+    fi
+    echo "Channel: $new"
+}
+
+case ${1:-current} in
+    current) (($# <= 1)) || usage; current ;;
+    list) (($# == 1)) || usage; printf '%s\n' "${CHANNELS[@]}" ;;
+    set | write)
+        (($# == 2)) || usage
+        rank "$2" >/dev/null || { echo "kaizian-channel: no channel '$2' (stable, test or dev)" >&2; exit 2; }
+        if ((EUID != 0)) && [[ -z $ROOT ]]; then
+            self=$(readlink -f "$0")
+            if [[ -t 0 ]] || sudo -n true 2>/dev/null; then exec sudo "$self" "$@"; else exec pkexec "$self" "$@"; fi
+        fi
+        if [[ $1 == set ]]; then set_channel "$2"; else write_files "$2"; fi
+        ;;
+    -h | --help) echo "Usage: kaizian-channel [current | list | set <stable|test|dev>]" ;;
+    *) usage ;;
+esac

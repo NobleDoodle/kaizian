@@ -2,6 +2,9 @@
 # Adapted from KiziCat/debian_gaming (GPL-3.0).
 # Called by /etc/apt/apt.conf.d/80-kaizian-snapper around every dpkg run.
 # Creates a snapper pre/post pair and refreshes the Limine menu. Never blocks apt.
+# kaizian-update makes one pair around its whole run and sets KAIZIAN_SNAPPER_OUTER=1, so the
+# apt calls inside it are not snapshotted again.
+[[ ${KAIZIAN_SNAPPER_OUTER:-} == 1 ]] && exit 0
 STATE=/run/apt-snapper.pre
 CFG=root
 command -v snapper >/dev/null 2>&1 || exit 0

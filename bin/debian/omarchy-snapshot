@@ -1,0 +1,62 @@
+#!/bin/bash
+
+# omarchy:summary=Create, list or restore system snapshots
+# omarchy:args=<create|list|restore [NUMBER]>
+# omarchy:examples=kaizian snapshot create | kaizian snapshot list | kaizian snapshot restore 12
+# omarchy:requires-sudo=true
+
+# Snapper takes them and limine-snapper-sync puts each one in the boot menu, under Snapshots,
+# where it can be started to look around. restore makes one the system that starts from then on.
+
+set -e
+
+LIST=${OMARCHY_SNAPSHOT_LIST:-/var/lib/kaizian/snapshots}
+USAGE="Usage: kaizian-snapshot <create|list|restore [NUMBER]>"
+
+# The snapshot the running system was booted from, if any.
+booted_snapshot() {
+  sed -nE 's#.*rootflags=[^ ]*subvol=@rescue/([0-9]+)( .*|,.*|$)#\1#p' "${OMARCHY_PROC_CMDLINE:-/proc/cmdline}"
+}
+
+if [[ -z ${1:-} ]]; then
+  echo "$USAGE" >&2
+  exit 1
+fi
+if omarchy-cmd-missing snapper; then
+  exit 127
+fi
+
+case "$1" in
+create)
+  echo -e "\e[32m$(omarchy-i18n snapshot.create)\e[0m"
+  sudo snapper --no-dbus -c root create -c number -d "${2:-Kaizian $(omarchy-version 2>/dev/null || true)}"
+  sudo snapper --no-dbus -c root cleanup number
+  sudo /usr/local/sbin/limine-snapper-sync
+  echo "$(omarchy-i18n snapshot.bootSelectable)"
+  ;;
+list)
+  # "NUMBER<TAB>TITLE", newest first, without a password (the menu has no terminal to ask in).
+  if [[ -r $LIST ]]; then cat "$LIST"; fi
+  ;;
+restore)
+  target=${2:-$(booted_snapshot)}
+  if [[ -z $target ]]; then
+    target=$(awk -F'\t' '{ print $1 "  " $2 }' "$LIST" 2>/dev/null | gum choose --header "$(omarchy-i18n snapshot.restoreWhich)" | awk '{ print $1 }') || exit 1
+  fi
+  [[ $target =~ ^[0-9]+$ ]] || { echo "$USAGE" >&2; exit 1; }
+  echo "Snapshot $target takes the place of the system as it is now, from the next boot on."
+  echo "Your files in /home stay as they are, and the system as it is now is kept aside."
+  echo
+  gum confirm "$(omarchy-i18n snapshot.restoreConfirm)" || exit 1
+  sudo /usr/local/sbin/kaizian-snapshot-restore "$target"
+  if gum confirm "$(omarchy-i18n snapshot.restoreReboot)"; then
+    omarchy-system reboot
+  else
+    echo "$(omarchy-i18n snapshot.nextReboot)"
+  fi
+  ;;
+*)
+  echo "$USAGE" >&2
+  exit 1
+  ;;
+esac

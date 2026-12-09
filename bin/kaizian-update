@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# kaizian-update: update Kaizian and Debian packages.
+#
+#   kaizian-update              ask, then update (in a terminal)
+#   kaizian-update --yes | -y   the same without questions
+#   kaizian-update --check      print how many packages can be upgraded (0 when none) and exit 0;
+#                               --available is the same. Asks for nothing and changes nothing.
+#
+# One snapper pre/post pair covers the whole run: KAIZIAN_SNAPPER_OUTER=1 tells the apt hook
+# (/usr/local/sbin/apt-snapper) to leave its own out. The Limine menu is refreshed after both.
+# Configuration files you changed are kept; a package's new version is put beside them as
+# .dpkg-dist. Run as your user: migrations and the desktop's restarts are yours, not root's.
+set -Eeuo pipefail
+export OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+STAMP=/var/lib/kaizian/last-update
+
+usage() { echo "Usage: kaizian-update [--yes | --check]"; }
+step() { printf '\n\e[32m%s\e[0m\n' "$*"; }
+note() { printf '\e[33m%s\e[0m\n' "$*" >&2; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# Packages a full upgrade would install or replace, from the lists apt has.
+pending() {
+    local plan
+    if ! plan=$(LC_ALL=C apt-get -s -o Debug::NoLocking=1 dist-upgrade 2>/dev/null); then
+        echo "kaizian-update: apt could not work out the upgrade (try: sudo apt-get -f install)" >&2
+        plan=""
+    fi
+    grep -c '^Inst ' <<< "$plan" || true
+}
+
+yes=0
+while (($#)); do
+    case $1 in
+        --check | --available) pending; exit 0 ;;
+        -y | --yes) yes=1 ;;
+        -h | --help) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+    shift
+done
+
+if ((!yes)); then
+    [[ -t 0 && -t 1 ]] || { echo "kaizian-update: no terminal to ask in; use --yes" >&2; exit 2; }
+    echo "Kaizian $(kaizian-version 2>/dev/null || true), $(kaizian-channel current 2>/dev/null || echo stable) channel."
+    echo "A snapshot is taken first. Keep the machine on, and plugged in."
+    if have gum; then
+        gum confirm "Update now?" || { echo "Nothing was changed."; exit 0; }
+    else
+        read -r -p "Update now? [y/N] " answer
+        [[ $answer == [yY]* ]] || { echo "Nothing was changed."; exit 0; }
+    fi
+fi
+
+# One update at a time, for this user; apt's own lock covers everyone else.
+lock=${XDG_RUNTIME_DIR:-$HOME}/.kaizian-update.lock
+exec 9>"$lock"
+flock -n 9 || { echo "kaizian-update: an update is already running" >&2; exit 1; }
+
+if ((EUID == 0)); then
+    root() { "$@"; }
+else
+    root() { sudo "$@"; }
+    sudo true || exit 1
+    # Keep the one password good through long downloads.
+    ( exec 9>&-; while sleep 60; do kill -0 $$ 2>/dev/null && sudo -n true 2>/dev/null || exit 0; done ) &
+    keepalive=$!
+fi
+
+apt() {
+    root env DEBIAN_FRONTEND=noninteractive KAIZIAN_SNAPPER_OUTER=1 apt-get -y \
+        -o DPkg::Lock::Timeout=300 \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@" 9>&-
+}
+boot_menu() { root test -x /usr/local/sbin/limine-snapper-sync && root /usr/local/sbin/limine-snapper-sync 9>&-; }
+
+pre="" awake=0
+snapshot_before() {
+    have snapper && root mountpoint -q /.snapshots || return 0
+    if pre=$(root snapper --no-dbus -c root create -t pre -p -c number -d "kaizian-update"); then
+        echo "Snapshot $pre: the system as it is now."
+        # Now, while the kernel it needs is still on the boot partition.
+        boot_menu || note "The boot menu could not be refreshed."
+    else
+        pre=""
+        note "No snapshot could be taken; going on without one."
+    fi
+}
+snapshot_after() {
+    [[ -n $pre ]] || return 0
+    root snapper --no-dbus -c root create -t post --pre-number "$pre" -c number -d "kaizian-update" ||
+        note "The snapshot after the update could not be taken."
+    pre=""
+    root snapper --no-dbus -c root cleanup number || true
+    boot_menu || note "The boot menu could not be refreshed."
+}
+finish() {
+    local rc=$?
+    trap - EXIT
+    set +e
+    snapshot_after
+    ((awake)) && omarchy-update-stay-awake stop
+    [[ -n ${keepalive:-} ]] && kill "$keepalive" 2>/dev/null
+    ((rc == 0)) || printf '\n\e[31mThe update stopped before it was done. Read the messages above, then run kaizian-update again.\nThe system as it was is in the boot menu, under Snapshots.\e[0m\n' >&2
+    exit "$rc"
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+
+if ((EUID != 0)) && have omarchy-update-stay-awake; then omarchy-update-stay-awake start 9>&- && awake=1 || true; fi
+
+step "Package lists"
+apt update -o APT::Update::Error-Mode=any
+
+count=$(pending)
+if ((count)); then
+    step "$count package(s) to update"
+    snapshot_before
+    apt dist-upgrade
+    apt autoremove
+    snapshot_after
+else
+    echo "Every package is up to date."
+fi
+root install -d -m 0755 "${STAMP%/*}"
+date +%s | root tee "$STAMP" >/dev/null
+root chmod 0644 "$STAMP"
+
+# The rest belongs to the desktop's owner.
+if ((EUID != 0)); then
+    if have omarchy-migrate; then
+        if omarchy-migrate --pending >/dev/null; then step "Migrations"; fi
+        omarchy-migrate 9>&-
+    fi
+    omarchy-done mark first-update 2>/dev/null || true
+    omarchy-shell -q omarchy.system-update clear >/dev/null 2>&1 || true
+    if have omarchy-hook; then omarchy-hook post-update 9>&- || note "A post-update hook failed."; fi
+    if have omarchy-update-mise; then omarchy-update-mise 9>&- || note "Some mise tools were not updated; try: kaizian update mise"; fi
+    if have omarchy-update-restart && ((count)); then
+        omarchy-update-restart --services-only 9>&- || true
+    fi
+fi
+((awake)) && { omarchy-update-stay-awake stop || true; awake=0; }
+step "Kaizian is up to date."
+if ((EUID != 0)) && have omarchy-update-restart; then
+    OMARCHY_UPDATE_UNATTENDED=${OMARCHY_UPDATE_UNATTENDED:-$yes} omarchy-update-restart --reboot-only 9>&- || true
+fi

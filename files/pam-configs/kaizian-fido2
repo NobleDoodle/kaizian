@@ -1,0 +1,6 @@
+Name: FIDO2 security key (Kaizian)
+Default: no
+Priority: 280
+Auth-Type: Primary
+Auth:
+	[success=end default=ignore]	pam_u2f.so cue authfile=/etc/fido2/fido2

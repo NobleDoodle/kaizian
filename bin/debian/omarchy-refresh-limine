@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# omarchy:summary=Write the Limine boot menu again from the installed kernels and snapshots
+# omarchy:requires-sudo=true
+
+exec sudo /usr/local/sbin/limine-snapper-sync

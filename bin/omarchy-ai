@@ -41,7 +41,6 @@ turn_off() {
   fi
   install -m 0644 /usr/share/kaizian/ai-off.lua "$binds" || failed=1
   omarchy-plugin-disable omarchy.agents >/dev/null 2>&1 || failed=1
-  omarchy-plugin-disable omarchy.local-models >/dev/null 2>&1 || true
   while IFS= read -r -d '' f; do
     grep -q '^NoDisplay=' "$f" || sed -i "0,/^\[Desktop Entry\]/s//[Desktop Entry]\n$hidden_mark\nNoDisplay=true/" "$f"
   done < <(ai_launchers)
@@ -56,7 +55,6 @@ turn_on() {
   section=$(jq -r '.section // empty' "$marker" 2>/dev/null)
   index=$(jq -r '.index // empty' "$marker" 2>/dev/null)
   rm -f "$marker" "$binds"
-  omarchy-plugin-enable omarchy.local-models >/dev/null 2>&1 || true
   if [[ -n $section ]]; then
     omarchy-plugin-enable omarchy.agents >/dev/null 2>&1 || true
     omarchy-bar move omarchy.agents --section "$section" --index "$index" >/dev/null 2>&1 || true

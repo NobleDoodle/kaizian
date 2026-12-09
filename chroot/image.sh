@@ -19,6 +19,7 @@ DEBIAN_MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
 UPSTREAM_REPO=${UPSTREAM_REPO:-https://github.com/omacom/omarchy.git}
 UPSTREAM_REF=${UPSTREAM_REF:-v4.6.0}
 MAPPER=${MAPPER:-root}
+KAIZIAN_VERSION=${KAIZIAN_VERSION:-0.1.0-alpha}     # kaizian-version
 KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL:-stable}
 KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL/#main/stable}
 [[ $KAIZIAN_CHANNEL =~ ^(dev|test|stable)$ ]] || die "KAIZIAN_CHANNEL must be dev, test, or stable (got: $KAIZIAN_CHANNEL)"
@@ -214,36 +215,9 @@ gpg --batch --dearmor < "$key_asc" > /usr/share/keyrings/kaizian-archive-keyring
 chmod 0644 /usr/share/keyrings/kaizian-archive-keyring.gpg
 rm -rf "$key_tmp"
 
-printf '%s\n' "$KAIZIAN_CHANNEL" > /etc/kaizian/channel
-chmod 0644 /etc/kaizian/channel
-
-cat > /etc/apt/sources.list.d/kaizian.sources <<KAIZIAN_SRC
-# Managed by kaizian-channel. Do not edit by hand.
-Types: deb
-URIs: $KAIZIAN_APT_URL
-Suites: ${SUITE}-kaizian-${KAIZIAN_CHANNEL} ${SUITE}-kaizian-security
-Components: main
-Architectures: amd64
-Signed-By: /usr/share/keyrings/kaizian-archive-keyring.gpg
-KAIZIAN_SRC
-chmod 0644 /etc/apt/sources.list.d/kaizian.sources
-
-cat > /etc/apt/preferences.d/kaizian-channel <<KAIZIAN_PIN
-# Managed by kaizian-channel (active channel: $KAIZIAN_CHANNEL)
-Package: *
-Pin: release o=Kaizian,n=${SUITE}-kaizian-${KAIZIAN_CHANNEL}
-Pin-Priority: 990
-
-Package: *
-Pin: release o=Kaizian,n=${SUITE}-kaizian-security
-Pin-Priority: 990
-
-# Prevent trixie-backports's ABI-mismatched 0.53.0 hyprbars from shadowing kaizian-hyprbars.
-Package: hyprland-plugin-hyprbars
-Pin: release a=${SUITE}-backports
-Pin-Priority: -10
-KAIZIAN_PIN
-chmod 0644 /etc/apt/preferences.d/kaizian-channel
+# /etc/kaizian/channel, the apt source and its pin, as kaizian-channel set writes them later.
+SUITE=$SUITE KAIZIAN_APT_URL=$KAIZIAN_APT_URL bash "$HERE/bin/kaizian-channel" write "$KAIZIAN_CHANNEL"
+[[ $(bash "$HERE/bin/kaizian-channel" current) == "$KAIZIAN_CHANNEL" ]] || die "the $KAIZIAN_CHANNEL channel was not set"
 
 apt-get update -o APT::Update::Error-Mode=any
 if ! apt-get install -y --no-install-recommends kaizian-archive-keyring kaizian-hyprbars; then
@@ -330,6 +304,7 @@ ANSI_COLOR="38;2;250;73;225"
 LOGO=kaizian
 OSREL
 ln -sf ../usr/lib/os-release /etc/os-release
+echo "$KAIZIAN_VERSION" > /etc/kaizian/version
 printf 'Kaizian \\n \\l\n\n' > /etc/issue
 echo 'Kaizian' > /etc/issue.net
 /usr/lib/kaizian/kaizian-art mark 256 /usr/share/pixmaps/kaizian.png
@@ -360,7 +335,8 @@ systemctl enable systemd-timesyncd 2>/dev/null || true
 missing=()
 for c in wpa_supplicant NetworkManager Xwayland nautilus Hyprland quickshell uwsm greetd \
     pipewire wireplumber bluetoothctl udisksctl upower powerprofilesctl rfkill iw \
-    gnome-keyring-daemon mise snapper cryptsetup gpu-screen-recorder gtk-launch localsend pkexec; do
+    gnome-keyring-daemon mise snapper cryptsetup gpu-screen-recorder gtk-launch localsend pkexec \
+    kaizian-channel kaizian-update kaizian-version kaizian-last-update kaizian-debug; do
     command -v "$c" >/dev/null || missing+=("$c")
 done
 [[ -f /usr/lib/x86_64-linux-gnu/security/pam_gnome_keyring.so ]] || missing+=(pam_gnome_keyring.so)
@@ -386,6 +362,7 @@ rm -f /etc/resolv.conf
 find /var/log -type f -delete
 rm -rf /tmp/* /var/tmp/* /root/.cache
 {
+    echo "version=$KAIZIAN_VERSION"
     echo "built=$(date -u +%Y-%m-%dT%H:%MZ)"
     echo "suite=$SUITE"
     echo "channel=$KAIZIAN_CHANNEL"

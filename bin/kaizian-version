@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# kaizian-version: print the Kaizian release this machine runs (0.1.0-alpha).
+# From /etc/kaizian/version, or for images older than that file, os-release.
+v=""
+[[ -r /etc/kaizian/version ]] && read -r v < /etc/kaizian/version
+[[ -n $v ]] || v=$(. /etc/os-release 2>/dev/null && [[ ${ID:-} == kaizian ]] && echo "${VERSION_ID:-}")
+[[ -n $v ]] || v=$(dpkg-query -W -f '${Version}' kaizian-archive-keyring 2>/dev/null)
+[[ -n $v ]] || { echo "kaizian-version: no version found" >&2; exit 1; }
+echo "$v"
