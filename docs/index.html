@@ -430,31 +430,31 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 3 &middot; First-Class Floating Mode</h3>
-              <span class="phase-badge is-next">In Progress</span>
+              <h3>Phase 3 &middot; In-Tree Base System &amp; Build Cache</h3>
+              <span class="phase-badge is-next">Up Next</span>
             </div>
             <p>
-              <strong>Done:</strong> floating <code>kaizian-hyprbars</code> titlebars, Settings &gt; Windows controls, Theme Sync / blurred corner fixes, and minimize to dock/taskbar. <strong>Next:</strong> Windows 11-style snapping hotkeys (<code>kaizian-snap</code>), pre-snap memory, edge-drag previews, and Snap Layouts.
+              Commit the intact, already-patched base desktop directly inside the repository (retiring clone-and-patch build scripts), move natively to Kaizian paths/manifests/skills, and keep a persistent cache of all packages and components on the build server.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 4 &middot; Signed APT Repo &amp; .debs</h3>
+              <h3>Phase 4 &middot; First-Class Floating Mode</h3>
               <span class="phase-badge is-next">In Progress</span>
             </div>
             <p>
-              <strong>Live:</strong> signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT repo + <code>kaizian-archive-keyring</code> with zero-rebuild promotion. <strong>After Phase 3:</strong> migrate remaining binaries, installers, and first-party components to <code>.deb</code> packages.
+              <strong>Done:</strong> floating <code>kaizian-hyprbars</code> titlebars, Settings &gt; Windows controls, Theme Sync / blurred corner fixes, and minimize to dock/taskbar. <strong>After Phase 3:</strong> Windows 11-style snapping hotkeys (<code>kaizian-snap</code>), pre-snap memory, edge-drag previews, and Snap Layouts.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phases 5–8 &middot; Forks, Plugins, Core &amp; 1.0</h3>
-              <span class="phase-badge">Planned</span>
+              <h3>Phases 5–8 &middot; .debs, Forks, Plugins &amp; 1.0</h3>
+              <span class="phase-badge">In Progress / Planned</span>
             </div>
             <p>
-              First-party forks for all 7 migrated apps, drop-in <code>kaizian plugin</code> CLI (Qt 6.8.2 + Hyprland 0.55 guards, offscreen checks, crash quarantine + isolated compat shim), native <code>kaizian-core</code> / <code>kaizian-shell</code>, NVIDIA 550 validation, and reproducible 1.0 baseline.
+              <strong>Live:</strong> signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT repo. <strong>Planned:</strong> remaining <code>.deb</code> packaging, 7 first-party app forks, drop-in <code>kaizian plugin</code> CLI + compat shim, NVIDIA 550 validation, and reproducible 1.0 baseline.
             </p>
           </article>
         </div>
