@@ -19,13 +19,11 @@ source "$HERE/chroot/defaults.sh"
 [[ -f /etc/kaizian/image ]] || die "not a Kaizian system image"
 trap 'die "refresh stopped near line $LINENO"' ERR
 
-log "The tree, as tests/live-target.sh desktop patches it"
-bash "$HERE/patches/apply.sh" "$OMARCHY" >/dev/null
-bash "$HERE/patches/rebrand.sh" "$OMARCHY" >/dev/null
-chmod -R a+rX "$OMARCHY"
-# From desktop_wire (which downloads): the icon font with Kaizian's mark, and the commands.
+log "Installing base/ into $OMARCHY"
+desktop_tree
+# From desktop_wire (which downloads): the icon font and the menu-guard helper.
 install -D -m 0644 "$OMARCHY/default/fonts/omarchy/omarchy.ttf" /usr/share/fonts/omarchy/omarchy.ttf
-install -m 0755 "$HERE"/bin/omarchy-default-shell "$HERE"/bin/omarchy-ai "$HERE"/bin/omarchy-theme-preview "$OMARCHY/bin/"
+install -D -m 0644 "$HERE/files/menu-guards.sh" /usr/share/kaizian/menu-guards.sh
 rm -rf /usr/share/kaizian/previews
 install -D -m 0644 -t /usr/share/kaizian/previews "$HERE"/previews/{session.sh,hyprland.lua,shim.c}
 cp -R --no-preserve=ownership "$HERE/previews/home" /usr/share/kaizian/previews/

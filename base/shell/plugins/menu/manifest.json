@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "omarchy.menu",
+  "name": "Kaizian menu",
+  "version": "1.0.0",
+  "author": "Kaizian",
+  "description": "Quickshell-powered Kaizian command menu",
+  "kinds": [
+    "menu",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "menu": "Menu.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Kaizian menu",
+    "description": "Launches the Kaizian menu",
+    "category": "Compositor",
+    "allowMultiple": false
+  }
+}

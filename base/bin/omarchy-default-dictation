@@ -1,0 +1,60 @@
+#!/bin/bash
+
+# omarchy:summary=Get or set the default dictation backend
+# omarchy:args=[backend|off]
+# omarchy:examples=kaizian default dictation | kaizian default dictation superwhisper
+
+if (($# > 1)); then
+  echo "Usage: kaizian default dictation [backend|off]" >&2
+  exit 1
+fi
+
+if (($# == 0)); then
+  config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/defaults/dictation"
+  if [[ ! -s $config ]]; then
+    echo "No dictation backend configured. Select one in Setup > Defaults > Dictation." >&2
+    exit 1
+  fi
+  read -r backend < "$config"
+else
+  backend=$1
+fi
+
+if [[ ! $backend =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+  echo "Invalid dictation backend: $backend" >&2
+  exit 1
+fi
+
+if (($# == 0)); then
+  echo "$backend"
+else
+  if [[ $backend == "off" || $backend == "none" ]]; then
+    systemctl --user mask --now voxtype.service >/dev/null 2>&1 || true
+    systemctl --user disable --now hex.service superwhisper.service >/dev/null 2>&1 || true
+    config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/defaults/dictation"
+    if [[ -d ${config%/*} ]] && command -v flock >/dev/null 2>&1; then
+      ( flock -w 5 9 && rm -f "$config"; ) 9>"$config.lock" 2>/dev/null || rm -f "$config"
+    else
+      rm -f "$config"
+    fi
+    omarchy-restart-hyprctl >/dev/null 2>&1 || true
+    exit 0
+  fi
+  if [[ $backend == "voxtype" ]]; then
+    systemctl --user unmask voxtype.service >/dev/null 2>&1 || true
+    config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+    if omarchy-cmd-present voxtype && [[ -f $config_home/voxtype/config.toml ]]; then
+      systemctl --user enable --now voxtype.service >/dev/null 2>&1 || true
+      omarchy-dictation-use voxtype
+      omarchy-restart-hyprctl >/dev/null 2>&1 || true
+      omarchy-notification-send -g  "$(omarchy-i18n dictation.voxtypeReady)" "$(omarchy-i18n dictation.hint)" -t 10000 >/dev/null 2>&1 || true
+      exit 0
+    fi
+  fi
+  installer="omarchy-install-dictation-$backend"
+  if omarchy-cmd-missing "$installer"; then
+    echo "No installer available for dictation backend: $backend" >&2
+    exit 1
+  fi
+  omarchy-launch-floating-terminal-with-presentation "$installer"
+fi

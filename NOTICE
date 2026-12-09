@@ -3,11 +3,11 @@ Kaizian includes work from these projects. Their notices must stay with it.
 1. Omarchy — https://github.com/omacom/omarchy (MIT)
    Used: the Plymouth theme script (files/plymouth/kaizian/kaizian.script, adapted),
    the kernel parameters, the Limine layout and the snapper retention settings. The
-   installer also fetches the whole Omarchy desktop at a pinned tag into
-   /usr/share/omarchy, adapted to Debian by patches/apply.sh and renamed Kaizian
-   where users see it by patches/rebrand.sh (its icon font keeps Omarchy's other
-   glyphs), with omarchy-screensaver (built by extras/build.sh) and
-   omarchy-themes-backgrounds; each keeps its own LICENSE in /usr/share/doc.
+   The Kaizian base desktop tree (`base/`, installed to /usr/share/omarchy) is already
+   adapted to Debian 13 and rebranded Kaizian where users see it (its icon font keeps
+   the upstream glyphs alongside Kaizian's mark), with omarchy-screensaver (built by
+   extras/build.sh) and omarchy-themes-backgrounds; each keeps its own LICENSE in
+   /usr/share/doc.
 
    Copyright (c) David Heinemeier Hansson
    

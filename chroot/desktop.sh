@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Sourced by chroot/image.sh (desktop_system, at ISO build) and chroot/machine.sh (desktop_user).
-#   desktop_system   in the system image: packages, tree, /etc/skel (the desktop_* steps below,
-#                    which tests/live-target.sh also runs one by one on an installed machine)
-#   desktop_user     at install, after the owner's account exists (Omarchy's per-user steps)
-# What maps to what: packages/omarchy-4.6.map. What had to change: patches/apply.sh.
-# Needs: HERE, UPSTREAM_SRC, UPSTREAM_REF, SUITE (image); USERNAME, FULL_NAME, EMAIL, LOCALE (machine).
+#   desktop_system   in the system image: packages, intact base/ tree, /etc/skel (the desktop_* steps
+#                    below, which tests/live-target.sh also runs one by one on an installed machine)
+#   desktop_user     at install, after the owner's account exists
+# What maps to what: packages/omarchy-4.6.map.
+# Needs: HERE, SUITE (image); USERNAME, FULL_NAME, EMAIL, LOCALE (machine).
 
 OMARCHY=/usr/share/omarchy
 NF_VER=v3.5.1
@@ -29,9 +29,20 @@ map_pkgs() {
         "$HERE/packages/omarchy-4.6.map" | sort -u
 }
 
-# fetch_pinned <url> <sha256> <file>
+# fetch_pinned <url> <sha256> <file> [cache_name]
 fetch_pinned() {
-    curl -fsSL --retry 3 -o "$3" "$1" && echo "$2  $3" | sha256sum -c --quiet -
+    local url=$1 sha=$2 dest=$3 name=${4:-}
+    local cache_dir=/var/cache/kaizian-build/downloads
+    if [[ -n $name && ${REFRESH_CACHE:-0} != 1 && -s $cache_dir/$name ]] &&
+        echo "$sha  $cache_dir/$name" | sha256sum -c --quiet - 2>/dev/null; then
+        info "cache hit: $name"
+        cp "$cache_dir/$name" "$dest"
+        return 0
+    fi
+    curl -fsSL --retry 3 -o "$dest" "$url" && echo "$sha  $dest" | sha256sum -c --quiet - || return 1
+    if [[ -n $name && -d $cache_dir ]]; then
+        install -m 0644 "$dest" "$cache_dir/$name.part" && mv -f "$cache_dir/$name.part" "$cache_dir/$name"
+    fi
 }
 
 desktop_packages() {
@@ -53,19 +64,21 @@ desktop_packages() {
 
 }
 
-# The Omarchy tree from the upstream source, adapted (apply.sh) and renamed (rebrand.sh).
+# The intact, already-patched, rebranded base desktop tree from base/ -> /usr/share/omarchy.
 desktop_tree() {
-    log "Installing Omarchy $UPSTREAM_REF into $OMARCHY..."
-    rm -rf "$OMARCHY"; mkdir -p "$OMARCHY"
-    tar -C "$UPSTREAM_SRC" --exclude=.git -cf - . | tar -C "$OMARCHY" -xf -
-    # "." carries the mktemp dir's 0700 over: the tree must be readable by everyone.
+    log "Installing Kaizian base tree into $OMARCHY..."
+    [[ -d $HERE/base/bin && -d $HERE/base/shell ]] || die "no base tree in $HERE/base"
+    if [[ -d $OMARCHY/bin ]] && command -v rsync >/dev/null 2>&1; then
+        # Keep downloaded theme wallpapers and installed Kaizian skills when refreshing an existing tree.
+        rsync -a --delete --no-owner --no-group \
+            --exclude='/themes/*/backgrounds' --exclude='/default/agents/skills/kaizian*' \
+            "$HERE/base/" "$OMARCHY/"
+    else
+        rm -rf "$OMARCHY"; mkdir -p "$OMARCHY"
+        cp -a --no-preserve=ownership "$HERE/base/." "$OMARCHY/"
+    fi
     chmod 0755 "$OMARCHY"
     chmod -R a+rX "$OMARCHY"
-    bash "$HERE/patches/apply.sh" "$OMARCHY"
-    # Everything a user sees says Kaizian (names, logos, the mark in the icon font).
-    install_core python3-fonttools
-    bash "$HERE/patches/rebrand.sh" "$OMARCHY"
-
 }
 
 # Kaizian's own system commands (updates, channel, version, bug reports) and what Debian's boot,
@@ -103,8 +116,6 @@ desktop_wire() {
     rm -rf /usr/share/kaizian/pkg/repos /usr/share/kaizian/pkg/install
     install -D -m 0644 -t /usr/share/kaizian/pkg/repos "$HERE"/pkg/repos/*.repo "$HERE/pkg/repos/README"
     install -D -m 0755 -t /usr/share/kaizian/pkg/install "$HERE"/pkg/install/*.sh
-    # Kaizian's own commands beside Omarchy's (kaizian default shell/files), and its shell setups.
-    install -m 0755 "$HERE"/bin/omarchy-default-shell "$HERE"/bin/omarchy-default-files "$HERE"/bin/omarchy-launch-files "$HERE"/bin/omarchy-launch-files-cwd "$HERE"/bin/omarchy-ai "$HERE"/bin/omarchy-theme-preview "$HERE"/bin/omarchy-hyprland-window-minimize "$OMARCHY/bin/"
     install -D -m 0755 "$HERE/bin/yazi-filemanager1" /usr/share/kaizian/yazi-filemanager1
     # What kaizian theme preview runs in its sandbox.
     rm -rf /usr/share/kaizian/previews
@@ -125,7 +136,7 @@ desktop_wire() {
 
     # Commands in /usr/bin, as on Omarchy (its units call /usr/bin/omarchy-*). Never over a Debian file.
     local f t n=0
-    # Links to commands an older tree had (patches/debian.sh takes them out) go first. Twice,
+    # Broken links left from commands an older base tree had go first. Twice,
     # because a kaizian-* link points at its omarchy-* one.
     for t in /usr/bin/omarchy-* /usr/bin/omarchy-* /usr/bin/kaizian-*; do
         [[ -L $t && ! -e $t ]] && rm -f "$t"
@@ -164,12 +175,20 @@ desktop_wire() {
     # Omarchy 4.6 uses: given --print-id it opened a terminal at every sign-in. Upstream's
     # script at a pinned release replaces it (diverted, so Debian updates cannot undo it).
     local xte_tag=v0.14.4 xte_sha=80d6ea72054089b59356919e0391a1395460788d xte
-    xte=$(mktemp -d)
-    git clone --quiet --depth 1 --branch "$xte_tag" https://github.com/Vladimir-csp/xdg-terminal-exec "$xte/src"
-    [[ $(git -C "$xte/src" rev-parse HEAD) == "$xte_sha" ]] || die "xdg-terminal-exec $xte_tag is not $xte_sha"
-    dpkg-divert --quiet --local --rename --add /usr/bin/xdg-terminal-exec
-    install -m 0755 "$xte/src/xdg-terminal-exec" /usr/bin/xdg-terminal-exec
-    rm -rf "$xte"
+    local xte_cache=/var/cache/kaizian-build/downloads/xdg-terminal-exec-$xte_tag
+    if [[ ${REFRESH_CACHE:-0} != 1 && -s $xte_cache ]]; then
+        info "cache hit: xdg-terminal-exec $xte_tag"
+        dpkg-divert --quiet --local --rename --add /usr/bin/xdg-terminal-exec
+        install -m 0755 "$xte_cache" /usr/bin/xdg-terminal-exec
+    else
+        xte=$(mktemp -d)
+        git clone --quiet --depth 1 --branch "$xte_tag" https://github.com/Vladimir-csp/xdg-terminal-exec "$xte/src"
+        [[ $(git -C "$xte/src" rev-parse HEAD) == "$xte_sha" ]] || die "xdg-terminal-exec $xte_tag is not $xte_sha"
+        dpkg-divert --quiet --local --rename --add /usr/bin/xdg-terminal-exec
+        install -m 0755 "$xte/src/xdg-terminal-exec" /usr/bin/xdg-terminal-exec
+        [[ -d ${xte_cache%/*} ]] && install -m 0755 "$xte/src/xdg-terminal-exec" "$xte_cache"
+        rm -rf "$xte"
+    fi
     local xte_help; xte_help=$(/usr/bin/xdg-terminal-exec --help 2>&1 || true)
     [[ $xte_help == *--print-id* ]] || die "xdg-terminal-exec lacks --print-id"
     # Debian starts foot's server in every graphical session; Omarchy never uses it.
@@ -261,13 +280,13 @@ desktop_resolved() {
 desktop_fetched() {
     log "Fonts and wallpapers Debian does not package (pinned releases)..."
     local tmp; tmp=$(mktemp -d)
-    if fetch_pinned "https://github.com/ryanoasis/nerd-fonts/releases/download/$NF_VER/JetBrainsMono.tar.xz" "$NF_SHA" "$tmp/nf.tar.xz"; then
+    if fetch_pinned "https://github.com/ryanoasis/nerd-fonts/releases/download/$NF_VER/JetBrainsMono.tar.xz" "$NF_SHA" "$tmp/nf.tar.xz" "JetBrainsMono-$NF_VER.tar.xz"; then
         mkdir -p /usr/share/fonts/truetype/jetbrains-mono-nerd
         tar --no-same-owner -xJf "$tmp/nf.tar.xz" -C /usr/share/fonts/truetype/jetbrains-mono-nerd --wildcards 'JetBrainsMonoNerdFont-*.ttf'
     else
         warn "JetBrainsMono Nerd Font download failed: bar icons will be missing"
     fi
-    if fetch_pinned "https://github.com/omacom/omarchy-themes-backgrounds/archive/refs/tags/v$BG_VER.tar.gz" "$BG_SHA" "$tmp/bg.tar.gz"; then
+    if fetch_pinned "https://github.com/omacom/omarchy-themes-backgrounds/archive/refs/tags/v$BG_VER.tar.gz" "$BG_SHA" "$tmp/bg.tar.gz" "omarchy-themes-backgrounds-$BG_VER.tar.gz"; then
         mkdir "$tmp/bg" && tar -xzf "$tmp/bg.tar.gz" -C "$tmp/bg" --strip-components=1
         local still
         for still in "$tmp"/bg/*/*; do
@@ -277,7 +296,7 @@ desktop_fetched() {
         done
         install -D -m 0644 "$tmp/bg/LICENSE" /usr/share/doc/omarchy-themes-backgrounds/LICENSE
         # Not the ones with Omarchy's name or logo, nor the Anduril Bluechip theme.
-        bash "$HERE/patches/themes.sh" "$OMARCHY" "$BG_VER" || die "Omarchy's wallpapers are still in the themes"
+        bash "$HERE/chroot/clean-themes.sh" "$OMARCHY" "$BG_VER" || die "Omarchy's wallpapers are still in the themes"
     else
         warn "theme wallpapers download failed"
     fi
@@ -366,7 +385,7 @@ desktop_vendor() {
     log "Installing LocalSend $LOCALSEND_VER..."
     tmp=$(mktemp -d)
     if fetch_pinned "https://github.com/localsend/localsend/releases/download/v$LOCALSEND_VER/LocalSend-$LOCALSEND_VER-linux-x86-64.deb" \
-        "$LOCALSEND_SHA" "$tmp/localsend.deb"; then
+        "$LOCALSEND_SHA" "$tmp/localsend.deb" "LocalSend-$LOCALSEND_VER-linux-x86-64.deb"; then
         apt-get install -y --no-install-recommends "$tmp/localsend.deb" >/dev/null || die "LocalSend did not install"
         # Upstream's package names its command localsend_app; Omarchy (Share, Nautilus) runs "localsend".
         ln -sfn /opt/localsend_app/localsend_app /usr/local/bin/localsend
@@ -408,11 +427,11 @@ desktop_skills() {
     chown -R root:root "$d"
     chmod -R a+rX "$d"
     [[ -f $d/kaizian/SKILL.md && -x $d/kaizian-convert-plugin/scan.sh ]] || die "Kaizian skills did not install"
-    # Game Vibes points a game's agent at the game skill by path.
+    # Game Vibes points a game's agent at the game skill by path (already updated in base/).
     local f=$OMARCHY/default/games/vibes-server.mjs
-    if [[ -f $f ]]; then
+    if [[ -f $f ]] && ! grep -q "'kaizian-make-game', 'SKILL.md'" "$f"; then
         sed -i "s/'omarchy-make-game', 'SKILL.md'/'kaizian-make-game', 'SKILL.md'/; s/Follow the omarchy-make-game conventions/Follow the kaizian-make-game conventions/" "$f"
-        grep -q "'kaizian-make-game', 'SKILL.md'" "$f" || die "vibes-server.mjs: game skill path changed upstream"
+        grep -q "'kaizian-make-game', 'SKILL.md'" "$f" || die "vibes-server.mjs: game skill path changed"
     fi
 }
 

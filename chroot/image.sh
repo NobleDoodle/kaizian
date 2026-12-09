@@ -16,14 +16,13 @@ trap 'warn "image.sh failed near line $LINENO"' ERR
 
 SUITE=${SUITE:-trixie}
 DEBIAN_MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
-UPSTREAM_REPO=${UPSTREAM_REPO:-https://github.com/omacom/omarchy.git}
-UPSTREAM_REF=${UPSTREAM_REF:-v4.6.0}
 MAPPER=${MAPPER:-root}
 KAIZIAN_VERSION=${KAIZIAN_VERSION:-0.1.0-alpha}     # kaizian-version
 KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL:-stable}
 KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL/#main/stable}
 [[ $KAIZIAN_CHANNEL =~ ^(dev|test|stable)$ ]] || die "KAIZIAN_CHANNEL must be dev, test, or stable (got: $KAIZIAN_CHANNEL)"
 KAIZIAN_APT_URL=${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}
+BUILD_CACHE=/var/cache/kaizian-build
 
 
 # The image builds no initramfs: each one would be thrown away, because the machine's
@@ -59,15 +58,11 @@ locale-gen
 update-locale LANG=en_US.UTF-8
 
 # =====================================================================================
-# 2. Upstream desktop source (pinned tag, see NOTICE)
+# 2. Kernel parameters from intact in-tree base/ (default/boot/cmdline-defaults.conf)
 # =====================================================================================
-log "Fetching the upstream desktop source ($UPSTREAM_REF)..."
-UPSTREAM_SRC=$(mktemp -d)
-git clone --quiet --depth 1 --branch "$UPSTREAM_REF" "$UPSTREAM_REPO" "$UPSTREAM_SRC"
-
-# Upstream kernel parameters (default/boot/cmdline-defaults.conf), comments dropped.
-UPSTREAM_CMDLINE=$(grep -v '^[[:space:]]*#' "$UPSTREAM_SRC/default/boot/cmdline-defaults.conf" | tr -s '[:space:]' ' ')
-CMDLINE="rootfstype=btrfs zswap.enabled=0 ${UPSTREAM_CMDLINE% }"
+[[ -d $HERE/base/bin && -d $HERE/base/shell ]] || die "Missing intact base tree in $HERE/base"
+BASE_CMDLINE=$(grep -v '^[[:space:]]*#' "$HERE/base/default/boot/cmdline-defaults.conf" | tr -s '[:space:]' ' ')
+CMDLINE="rootfstype=btrfs zswap.enabled=0 ${BASE_CMDLINE% }"
 
 # =====================================================================================
 # 3. Boot tooling first, so the first kernel install already has the Limine hooks
@@ -94,24 +89,39 @@ TIMEOUT=1
 CMDLINE="$CMDLINE"
 EOF
 
-log "Fetching Limine..."
-LIMINE_URL=https://github.com/limine-bootloader/limine.git
-mapfile -t limine_branches < <(
-    [[ -n ${LIMINE_BRANCH:-} ]] && echo "$LIMINE_BRANCH"
-    git ls-remote --heads "$LIMINE_URL" 'v*.x-binary' 2>/dev/null | sed 's|.*refs/heads/||' | sort -Vr
-)
-tmp=$(mktemp -d); got=""
-for br in "${limine_branches[@]}"; do
-    rm -rf "$tmp/limine"
-    if git clone --quiet --depth 1 --branch "$br" "$LIMINE_URL" "$tmp/limine" 2>/dev/null && [[ -f $tmp/limine/BOOTX64.EFI ]]; then
-        got=$br; break
+got=""
+if [[ ${REFRESH_CACHE:-0} != 1 && -s $BUILD_CACHE/limine/BOOTX64.EFI && -s $BUILD_CACHE/limine/VERSION ]]; then
+    read -r got < "$BUILD_CACHE/limine/VERSION" || true
+    if [[ -n $got ]]; then
+        info "Limine from cache ($got)"
+        install -D -m 0644 "$BUILD_CACHE/limine/BOOTX64.EFI" /usr/local/share/limine/BOOTX64.EFI
+        echo "$got" > /usr/local/share/limine/VERSION
     fi
-done
-[[ -n $got ]] || die "No Limine binary branch could be downloaded. Set LIMINE_BRANCH and retry."
-info "Limine from $got"
-install -D -m 0644 "$tmp/limine/BOOTX64.EFI" /usr/local/share/limine/BOOTX64.EFI
-echo "$got" > /usr/local/share/limine/VERSION
-rm -rf "$tmp"
+fi
+if [[ ! -s /usr/local/share/limine/BOOTX64.EFI ]]; then
+    log "Fetching Limine..."
+    LIMINE_URL=https://github.com/limine-bootloader/limine.git
+    mapfile -t limine_branches < <(
+        [[ -n ${LIMINE_BRANCH:-} ]] && echo "$LIMINE_BRANCH"
+        git ls-remote --heads "$LIMINE_URL" 'v*.x-binary' 2>/dev/null | sed 's|.*refs/heads/||' | sort -Vr
+    )
+    tmp=$(mktemp -d); got=""
+    for br in "${limine_branches[@]}"; do
+        rm -rf "$tmp/limine"
+        if git clone --quiet --depth 1 --branch "$br" "$LIMINE_URL" "$tmp/limine" 2>/dev/null && [[ -f $tmp/limine/BOOTX64.EFI ]]; then
+            got=$br; break
+        fi
+    done
+    [[ -n $got ]] || die "No Limine binary branch could be downloaded. Set LIMINE_BRANCH and retry."
+    info "Limine from $got"
+    install -D -m 0644 "$tmp/limine/BOOTX64.EFI" /usr/local/share/limine/BOOTX64.EFI
+    echo "$got" > /usr/local/share/limine/VERSION
+    if [[ -d $BUILD_CACHE ]]; then
+        install -D -m 0644 "$tmp/limine/BOOTX64.EFI" "$BUILD_CACHE/limine/BOOTX64.EFI"
+        echo "$got" > "$BUILD_CACHE/limine/VERSION"
+    fi
+    rm -rf "$tmp"
+fi
 
 # =====================================================================================
 # 4. Firmware, microcode and video drivers for every machine Kaizian may land on
@@ -268,7 +278,7 @@ systemctl set-default graphical.target
 # =====================================================================================
 log "Configuring snapper..."
 mkdir -p /etc/snapper/configs
-install -m 0644 "$UPSTREAM_SRC/default/snapper/root" /etc/snapper/configs/root
+install -m 0644 "$HERE/base/default/snapper/root" /etc/snapper/configs/root
 if [[ -f /etc/default/snapper ]]; then
     sed -i 's/^SNAPPER_CONFIGS=.*/SNAPPER_CONFIGS="root"/' /etc/default/snapper
 else
@@ -352,8 +362,8 @@ log "Sealing the image..."
 rm -f /usr/sbin/update-initramfs
 dpkg-divert --local --rename --remove /usr/sbin/update-initramfs >/dev/null
 rm -f /boot/initrd.img-*                   # none should exist; the installer builds the real one
-rm -rf "$UPSTREAM_SRC"
-apt-get clean
+# Keep the host's bind-mounted apt cache intact; unmounted images keep an empty /var/cache/apt/archives.
+mountpoint -q /var/cache/apt/archives 2>/dev/null || apt-get clean
 # machine-id is written by the installer (an empty one would make systemd's first boot
 # apply presets over the units enabled above); host keys and the random seed likewise.
 rm -f /etc/machine-id /var/lib/dbus/machine-id /var/lib/systemd/random-seed /etc/ssh/ssh_host_*
@@ -366,7 +376,7 @@ rm -rf /tmp/* /var/tmp/* /root/.cache
     echo "built=$(date -u +%Y-%m-%dT%H:%MZ)"
     echo "suite=$SUITE"
     echo "channel=$KAIZIAN_CHANNEL"
-    echo "omarchy=$UPSTREAM_REF"
+    echo "base=in-tree"
     echo "kernel=$kver"
     echo "limine=$got"
 } > /etc/kaizian/image

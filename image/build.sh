@@ -15,6 +15,9 @@ OUT=${1:-$REPO/out}
 IMAGE_MEM=${IMAGE_MEM:-4g}
 SUITE=${SUITE:-trixie}
 MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
+KAIZIAN_CACHE=${KAIZIAN_CACHE:-}
+[[ -n $KAIZIAN_CACHE || ! -d $REPO/out/cache ]] || KAIZIAN_CACHE=$REPO/out/cache
+APT_PROXY=${APT_PROXY:-}
 
 # ---- outside: hand over to a container ---------------------------------------------------
 if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
@@ -25,19 +28,29 @@ if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
     work_host=${IMAGE_WORKDIR:-/var/tmp/kaizian-image-work}
     mkdir -p "$work_host"
     devopts=""; [[ $(basename "$engine") == podman ]] && devopts=":dev,suid,exec"
+    cache_args=()
+    if [[ -n $KAIZIAN_CACHE ]]; then
+        mkdir -p "$KAIZIAN_CACHE"/{apt-image,debootstrap,downloads,limine,live-build}
+        cache_args+=(-v "$KAIZIAN_CACHE:/cache" -e KAIZIAN_CACHE=/cache)
+        echo "Using persistent build cache: $KAIZIAN_CACHE"
+    fi
+    [[ -n $APT_PROXY ]] && cache_args+=(-e APT_PROXY="$APT_PROXY")
+    [[ -n ${REFRESH_CACHE:-} ]] && cache_args+=(-e REFRESH_CACHE="$REFRESH_CACHE")
     echo "Building the system image in debian:$SUITE ($(basename "$engine"), memory cap $IMAGE_MEM)..."
     # Host networking: Kaizian's firewall leaves bridged containers without a network.
     exec "$engine" run --rm --privileged --network host --memory="$IMAGE_MEM" \
         -e KAIZIAN_IMAGE_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" -e KERNEL_FROM="${KERNEL_FROM:-stable}" \
         -e KAIZIAN_CHANNEL="${KAIZIAN_CHANNEL:-stable}" \
         -e KAIZIAN_APT_URL="${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}" \
+        "${cache_args[@]}" \
         -v "$REPO":/src:ro -v "$OUT":/out -v "$work_host":/work"$devopts" \
         "docker.io/library/debian:$SUITE" /src/image/build.sh /out
 fi
 
 # ---- inside ----------------------------------------------------------------------------------
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq && apt-get install -y -qq --no-install-recommends debootstrap squashfs-tools ca-certificates >/dev/null
+[[ -n ${APT_PROXY:-} ]] && export http_proxy="$APT_PROXY"
+apt-get update -qq && apt-get install -y -qq --no-install-recommends debootstrap squashfs-tools ca-certificates rsync >/dev/null
 started=$SECONDS
 R=/work/rootfs
 # Every mount at or under $R ($R itself is not a mount point, so findmnt -R would list nothing).
@@ -47,7 +60,10 @@ trap 's=$?; unmount_all; ((s == 0)) || echo "image build FAILED (exit $s)"' EXIT
 unmount_all; rm -rf "${R:?}"; mkdir -p "$R"
 
 echo "== debootstrap $SUITE"
+debootstrap_args=()
+[[ -d ${KAIZIAN_CACHE:-}/debootstrap ]] && debootstrap_args+=(--cache-dir="$KAIZIAN_CACHE/debootstrap")
 debootstrap --arch=amd64 --components=main,contrib,non-free,non-free-firmware \
+    "${debootstrap_args[@]}" \
     --include=locales,sudo,curl,wget,ca-certificates,git,gnupg,initramfs-tools,btrfs-progs,dosfstools,efibootmgr,cryptsetup,cryptsetup-initramfs,console-setup,keyboard-configuration,kmod,linux-base,dbus,systemd-sysv,python3,openssl,xz-utils,zstd,cpio,rsync,nano,less,iproute2,iputils-ping,pciutils \
     "$SUITE" "$R" "$MIRROR" >/dev/null
 
@@ -60,6 +76,15 @@ mount --rbind /dev "$R/dev"; mount --make-rslave "$R/dev"
 mount -t proc proc "$R/proc"
 mount --rbind /sys "$R/sys"; mount --make-rslave "$R/sys"
 mount -t tmpfs tmpfs "$R/run"
+if [[ -d ${KAIZIAN_CACHE:-} ]]; then
+    mkdir -p "$R/var/cache/apt/archives" "$R/var/cache/kaizian-build"
+    mount --bind "$KAIZIAN_CACHE/apt-image" "$R/var/cache/apt/archives"
+    mount --bind "$KAIZIAN_CACHE" "$R/var/cache/kaizian-build"
+    printf 'APT::Keep-Downloaded-Packages "true";\n' > "$R/etc/apt/apt.conf.d/99-kaizian-keep-cache"
+fi
+if [[ -n ${APT_PROXY:-} ]]; then
+    printf 'Acquire::http::Proxy "%s";\n' "$APT_PROXY" > "$R/etc/apt/apt.conf.d/99-kaizian-proxy"
+fi
 cp -L /etc/resolv.conf "$R/etc/resolv.conf"
 # No daemon may start while packages install into the image.
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod 0755 "$R/usr/sbin/policy-rc.d"
@@ -68,11 +93,14 @@ echo "== image stage (chroot/image.sh)"
 chroot "$R" /usr/bin/env -i HOME=/root TERM=dumb SUITE="$SUITE" DEBIAN_MIRROR="$MIRROR" KERNEL_FROM="${KERNEL_FROM:-stable}" \
     KAIZIAN_CHANNEL="${KAIZIAN_CHANNEL:-stable}" \
     KAIZIAN_APT_URL="${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}" \
+    REFRESH_CACHE="${REFRESH_CACHE:-0}" \
     PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     /opt/kaizian-installer/chroot/image.sh
 
 unmount_all
-rm -f "$R/usr/sbin/policy-rc.d" "$R/etc/resolv.conf"
+rm -f "$R/usr/sbin/policy-rc.d" "$R/etc/resolv.conf" \
+    "$R/etc/apt/apt.conf.d/99-kaizian-keep-cache" "$R/etc/apt/apt.conf.d/99-kaizian-proxy"
+rmdir "$R/var/cache/kaizian-build" 2>/dev/null || true
 rm -rf "${R:?}/opt/kaizian-installer"
 
 echo "== squashfs"

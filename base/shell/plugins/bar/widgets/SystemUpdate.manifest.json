@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "omarchy.system-update",
+  "name": "Kaizian update",
+  "version": "1.0.0",
+  "author": "Kaizian",
+  "description": "Indicates available Kaizian updates",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "SystemUpdate.qml"
+  },
+  "barWidget": {
+    "displayName": "Kaizian update",
+    "description": "Indicates available Kaizian updates",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

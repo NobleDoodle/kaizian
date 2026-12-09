@@ -106,7 +106,7 @@ tests/term-art.sh                                 # the terminal logos fit every
 install.sh          live side, offline: questions, LUKS2 + Btrfs, unpack the system image
 image/build.sh      ISO build time: debootstrap + chroot/image.sh -> out/rootfs.squashfs
 chroot/image.sh     the whole system: apt, kernel, firmware, NVIDIA modules, Plymouth, Limine, desktop, snapper, OS identity
-chroot/desktop.sh   Desktop package assembly and system configuration (packages/*.map, patches/apply.sh)
+chroot/desktop.sh   Desktop package assembly, intact base/ installation, and system configuration (packages/*.map)
 chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
 chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
 chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, account, greetd, initramfs, boot menu
@@ -118,7 +118,8 @@ lib/                prompts, apt, mimeapps, and hardware helpers
 themes/             Kaizian (the default), joyful, verdant, scotch
 previews/           shoot.sh takes every theme's preview.png on a real Kaizian desktop in a sandbox
 plugins/            Buoybar, msn-ctrl, kaizian-runner, Theme Sync, Lockscreen Settings, Dock, Pocket, LocalSend
-files/              Plymouth script, Limine look, shell setups (fish/zsh), default bindings, kaizian-art-sync, limine-snapper-sync, apt-snapper, migrations
+files/              Plymouth script, Limine look, shell setups (fish/zsh), default bindings, kaizian-art-sync, limine-snapper-sync, apt-snapper
+base/               Intact, Debian-adapted and Kaizian-rebranded base desktop tree (shell, scripts, themes, defaults)
 iso/                live-build config, launcher, tty1 autologin
 branding/           kaizian-art: the mark, wordmark and title card drawn from code at any resolution
 skills/             agent skills generated for Kaizian's Debian paths and commands (skills/import.py)

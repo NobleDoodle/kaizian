@@ -20,6 +20,9 @@ OUT=${1:-$REPO/out}
 ISO_MEM=${ISO_MEM:-3g}
 SUITE=${SUITE:-trixie}
 MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
+KAIZIAN_CACHE=${KAIZIAN_CACHE:-}
+[[ -n $KAIZIAN_CACHE || ! -d $REPO/out/cache ]] || KAIZIAN_CACHE=$REPO/out/cache
+APT_PROXY=${APT_PROXY:-}
 
 # ---- outside: hand over to a container unless this is a Debian 13 host as root -------
 if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
@@ -30,8 +33,7 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     fi
     engine=$(command -v podman || command -v docker || true)
     [[ -n $engine ]] || { echo "Needs podman or docker (or run as root on Debian 13)." >&2; exit 1; }
-    # Omarchy's compiled pieces Debian lacks, built with Debian's toolchain, then the
-    # complete system image that carries them.
+    # Compiled pieces Debian lacks, built with Debian's toolchain, then the complete system image.
     if [[ ${ROOTFS_REUSE:-} == 1 && -s $OUT/rootfs.squashfs ]]; then
         echo "Reusing $OUT/rootfs.squashfs: $(tr '\n' ' ' < "$OUT/rootfs.info" 2>/dev/null)"
     else
@@ -44,23 +46,46 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     work_host=${ISO_WORKDIR:-/var/tmp/kaizian-iso-work}
     mkdir -p "$work_host"
     devopts=""; [[ $(basename "$engine") == podman ]] && devopts=":dev,suid,exec"
+    cache_args=()
+    if [[ -n $KAIZIAN_CACHE ]]; then
+        mkdir -p "$KAIZIAN_CACHE/live-build"/{packages.chroot,packages.binary}
+        cache_args+=(-v "$KAIZIAN_CACHE:/cache" -e KAIZIAN_CACHE=/cache)
+    fi
+    [[ -n $APT_PROXY ]] && cache_args+=(-e APT_PROXY="$APT_PROXY")
     echo "Building inside debian:$SUITE with $(basename "$engine"), memory cap $ISO_MEM, chroot in $work_host..."
     # Host networking: Kaizian's firewall leaves bridged containers without a network.
     exec "$engine" run --rm --privileged --network host --memory="$ISO_MEM" \
         -e KAIZIAN_ISO_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" \
+        "${cache_args[@]}" \
         -v "$REPO":/src:ro -v "$OUT":/out -v "$work_host":/work"$devopts" \
         "docker.io/library/debian:$SUITE" /src/iso/build.sh /out
 fi
 
 # ---- inside: live-build ------------------------------------------------------------------
 export DEBIAN_FRONTEND=noninteractive
+[[ -n ${APT_PROXY:-} ]] && export http_proxy="$APT_PROXY"
 command -v lb >/dev/null || { apt-get update -qq && apt-get install -y -qq --no-install-recommends live-build ca-certificates >/dev/null; }
 
 work_base=/var/tmp; [[ -d /work ]] && work_base=/work
 WORK=$(mktemp -d "$work_base/kaizian-iso.XXXXXX")
-trap '(cd "$WORK" && lb clean --purge >/dev/null 2>&1) || true; rm -rf "$WORK"' EXIT
+lb_unmount() {
+    local d
+    for d in packages.chroot packages.binary; do
+        mountpoint -q "$WORK/cache/$d" 2>/dev/null && umount -l "$WORK/cache/$d"
+    done
+    return 0
+}
+trap 'lb_unmount; (cd "$WORK" && lb clean --purge >/dev/null 2>&1) || true; rm -rf "$WORK"' EXIT
 cd "$WORK"
+if [[ -d ${KAIZIAN_CACHE:-}/live-build ]]; then
+    for d in packages.chroot packages.binary; do
+        mkdir -p "$KAIZIAN_CACHE/live-build/$d" "$WORK/cache/$d"
+        mount --bind "$KAIZIAN_CACHE/live-build/$d" "$WORK/cache/$d"
+    done
+fi
 
+lb_extra=()
+[[ -n ${APT_PROXY:-} ]] && lb_extra+=(--apt-http-proxy "$APT_PROXY")
 lb config \
     --distribution "$SUITE" \
     --architectures amd64 \
@@ -76,6 +101,7 @@ lb config \
     --iso-volume "KAIZIAN" \
     --iso-publisher "NobleDoodle" \
     --bootappend-live "boot=live components quiet live-config.noautologin live-config.hostname=kaizian-live console=tty0 console=ttyS0,115200" \
+    "${lb_extra[@]}" \
     >/dev/null
 
 # Packages in the live session: what install.sh needs (it installs offline), plus
@@ -140,7 +166,7 @@ inc=config/includes.chroot_after_packages
 install -d -m 0755 "$inc/etc/modprobe.d"
 printf 'blacklist pcspkr\nblacklist snd_pcsp\n' > "$inc/etc/modprobe.d/kaizian-nobeep.conf"
 mkdir -p "$inc/opt/kaizian-installer"
-tar -C "$REPO" --exclude=.git --exclude=out --exclude=iso --exclude='branding/*-source.*' -cf - . | tar -C "$inc/opt/kaizian-installer" -xf -
+tar -C "$REPO" --exclude=.git --exclude=out --exclude=iso --exclude=base --exclude='branding/*-source.*' -cf - . | tar -C "$inc/opt/kaizian-installer" -xf -
 # The system image goes on the medium itself (/run/live/medium/kaizian/), not into the
 # live system's squashfs.
 [[ -s $OUT/rootfs.squashfs ]] || { echo "No $OUT/rootfs.squashfs (image/build.sh)" >&2; exit 1; }

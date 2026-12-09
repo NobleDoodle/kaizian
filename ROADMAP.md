@@ -131,16 +131,14 @@ Stay on Debian `trixie` + `trixie-backports` for Hyprland (`0.55.2`), its ecosys
 - [x] **Audit Every Route in the System Menu & Runner:** Filtered `omarchy-menu.jsonc` via [patches/menu.py](patches/menu.py) and fast dpkg guard helper [files/menu-guards.sh](files/menu-guards.sh) (`415` menu rows, `183` commands verified), updated `learn.kaizian` / `update.kaizian` / `update.channel.{stable,test,dev}` / Limine `system.snapshots`, and audited `plugins/org.kaizian.runner/`.
 - [x] **Automated De-Arch & Settings/Menu Gate ([tests/menu-settings-audit.sh](tests/menu-settings-audit.sh)):** Initial static gate verifying Menu/Runner/Settings commands and `pacman`/`systemd-boot`/`rc`/`edge`/37signals removals *(remaining live menu & migration bugs tracked in `2.6`)*.
 
-### 2.4 Commit the Intact, Already-Patched Base System In-Tree *(Next Up)*
-- [ ] Materialize the cleaned, Debian-adapted, patched desktop system tree directly into the Kaizian repository so the repo holds the complete, buildable base system (everything except Debian packages) rather than a sparse overlay on top of an upstream clone.
-- [ ] Retire `UPSTREAM_REPO` / `UPSTREAM_REF` shallow cloning, `desktop_tree()` tarball fetching, [patches/apply.sh](patches/apply.sh), [patches/debian.sh](patches/debian.sh), [patches/debian.py](patches/debian.py), [patches/menu.py](patches/menu.py), and [patches/rebrand.sh](patches/rebrand.sh) from [chroot/image.sh](chroot/image.sh), [chroot/desktop.sh](chroot/desktop.sh), and [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh).
-- [ ] All subsequent fixes and improvements (`2.6` onward) edit the committed first-party files directly instead of adding patch-on-patch layers.
+### 2.4 Commit the Intact, Already-Patched Base System In-Tree *(Complete)*
+- [x] Materialized the cleaned, Debian-adapted, patched desktop system tree directly into [base/](base/) so the repository holds the complete, buildable base system (everything except Debian packages) rather than a sparse overlay on top of an external clone.
+- [x] Retired `UPSTREAM_REPO` / `UPSTREAM_REF` shallow cloning, `desktop_tree()` tarball fetching, `patches/apply.sh`, `patches/debian.sh`, `patches/debian.py`, `patches/menu.py`, and `patches/rebrand.sh` from [chroot/image.sh](chroot/image.sh), [chroot/desktop.sh](chroot/desktop.sh), [tests/live-target.sh](tests/live-target.sh), [tests/installers-test.sh](tests/installers-test.sh), [previews/refresh.sh](previews/refresh.sh), and [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh).
+- [x] All subsequent fixes and improvements (`2.6` onward) edit the committed first-party files in [base/](base/) directly instead of adding patch-on-patch layers.
 
-### 2.5 Persistent Build-Server Component & Package Cache *(Next Up)*
-- [ ] Keep a full local cache/copy on the build server itself of every component needed to compile the image and ISO so rebuilds do not re-download packages and external sources on every run:
-  - Persistent local Debian APT / `debootstrap` / `live-build` package cache across container builds.
-  - Pre-cached copies on the build server of pinned container base images (`debian:trixie`), third-party source/release archives for `extras/build.sh` and `pkg/install/*.sh`, `xdg-terminal-exec`, Limine binaries, and local `kaizian-pkg` `.deb` pools.
-  - Cache-first build mode (`OFFLINE=1` / cache verification) alongside explicit refresh targets so security/package updates stay deliberate and fast.
+### 2.5 Persistent Build-Server Component & Package Cache *(Prepared — Ready to Prime on Server)*
+- [x] Wired `KAIZIAN_CACHE` and optional `APT_PROXY` persistent caching into [image/build.sh](image/build.sh), [iso/build.sh](iso/build.sh), [chroot/image.sh](chroot/image.sh), and [chroot/desktop.sh](chroot/desktop.sh), plus [image/cache-prime.sh](image/cache-prime.sh) to pre-populate external pinned downloads, Limine, `xdg-terminal-exec`, `debootstrap`, `apt`, `live-build`, and container base images.
+- [ ] Stand up the persistent local cache directory / APT proxy on the build server (`KAIZIAN_CACHE=... ./image/cache-prime.sh`) and verify offline/cache-first image + ISO builds across repeated runs without re-downloading packages or external sources.
 
 ### 2.6 Remaining Menu/Settings Bug-Squashing & Bare-Metal Verification *(Final Phase 2 Gate)*
 - [ ] Walk every live System Menu route, submenu, toggle, installer, and remaining helper script against the intact in-tree files from `2.4` and fix everything still broken or unmigrated on Debian 13.

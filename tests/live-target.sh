@@ -56,12 +56,8 @@ stage_packages() {
 }
 
 stage_desktop() {
-    log "Desktop: patching and renaming $OMARCHY in place"
-    look_art_tools >/dev/null           # rebrand.sh draws the logos with kaizian-art (rsvg-convert)
-    install_core python3-fonttools >/dev/null
-    bash "$HERE/patches/apply.sh" "$OMARCHY"
-    bash "$HERE/patches/rebrand.sh" "$OMARCHY"
-    chmod -R a+rX "$OMARCHY"
+    log "Desktop: installing base/ into $OMARCHY"
+    desktop_tree
     desktop_wire
     desktop_skills
     desktop_settings_app

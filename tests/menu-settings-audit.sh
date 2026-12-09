@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
-# Audits the desktop tree Kaizian ships: every menu row runs something that exists, and nothing
-# of Arch Linux, systemd-boot, 37signals or the apps Kaizian dropped is left. Exits 1 on any
-# finding. Changes nothing outside a temporary folder and its cache; needs no root.
+# Audits the desktop tree Kaizian ships (`base/` by default): every menu row runs something that
+# exists, and nothing of Arch Linux, systemd-boot, 37signals or the apps Kaizian dropped is left.
+# Exits 1 on any finding. Changes nothing outside a temporary folder; needs no root.
 #
-#   tests/menu-settings-audit.sh                  patch a fresh upstream tree and audit that
-#   tests/menu-settings-audit.sh --tree DIR       audit a tree already patched (/usr/share/omarchy)
+#   tests/menu-settings-audit.sh                  audit base/ in this repo
+#   tests/menu-settings-audit.sh --tree DIR       audit a tree already installed (/usr/share/omarchy)
 #   tests/menu-settings-audit.sh --with-settings  also every command the Settings app calls
-#
-# Upstream's source is cloned once, at the tag chroot/image.sh pins, into ~/.cache/kaizian, or
-# taken from OMARCHY_SRC=<checkout of that tag>.
 set -uo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$REPO" || exit 1
@@ -28,21 +25,9 @@ none() { if [[ -z $2 ]]; then pass "$1"; else flunk "$1:"; printf '%s\n' "$2" | 
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 
 if [[ -z $tree ]]; then
-    ref=$(sed -nE 's/^UPSTREAM_REF=\$\{UPSTREAM_REF:-(.*)\}$/\1/p' chroot/image.sh)
-    url=$(sed -nE 's/^UPSTREAM_REPO=\$\{UPSTREAM_REPO:-(.*)\}$/\1/p' chroot/image.sh)
-    src=${OMARCHY_SRC:-${XDG_CACHE_HOME:-$HOME/.cache}/kaizian/omarchy-$ref}
-    if [[ ! -d $src/bin ]]; then
-        mkdir -p "${src%/*}"
-        git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$ref" "$url" "$src.part" && mv "$src.part" "$src" ||
-            { echo "could not fetch $url $ref (or set OMARCHY_SRC)" >&2; exit 1; }
-    fi
-    tree=$work/tree
-    mkdir "$tree" && tar -C "$src" --exclude=.git -cf - . | tar -C "$tree" -xf -
-    for round in first second; do
-        bash patches/apply.sh "$tree" > "$work/apply.log" 2>&1 || { tail -15 "$work/apply.log" >&2; flunk "patches/apply.sh, $round run"; exit 1; }
-        [[ $round == first ]] && cp -a "$tree" "$work/once"
-    done
-    none "the patches apply, and a second run changes nothing" "$(diff -rq --no-dereference "$work/once" "$tree" 2>&1)"
+    tree=$REPO/base
+    [[ -d $tree/bin && -d $tree/shell ]] || { echo "no base tree in $tree" >&2; exit 1; }
+    pass "auditing intact in-tree base/"
 fi
 menu=$tree/default/omarchy/omarchy-menu.jsonc
 [[ -f $menu ]] || { echo "no menu in $tree" >&2; exit 1; }
@@ -57,7 +42,11 @@ raw = (tree / "default/omarchy/omarchy-menu.jsonc").read_text()
 clean = "\n".join(l for l in raw.splitlines() if not re.match(r"^\s*//", l))
 menu = json.loads(re.sub(r",(\s*[}\]])", r"\1", clean))
 
-ours = {p.name for p in (tree / "bin").iterdir()} | {p.name for p in (repo / "bin").glob("kaizian-*")}
+ours = (
+    {p.name for p in (tree / "bin").iterdir()}
+    | {p.name for p in (repo / "pkg/bin").glob("omarchy-pkg-*")}
+    | {p.name for p in (repo / "bin").glob("kaizian-*")}
+)
 # kaizian-* names for the tree's commands are links desktop_wire makes.
 ours |= {"kaizian" + n[len("omarchy"):] for n in ours if n.startswith("omarchy")}
 
@@ -166,7 +155,7 @@ none "menu: every command and package exists ($(tail -n1 "$work/count"))" "$find
 # The runner reads the same menu: what it runs by name must be there as well.
 findings=$(grep -rhoE '(omarchy|kaizian)-[a-z]+(-[a-z0-9]+)*' plugins/org.kaizian.runner/{core,services,ui,bin,*.qml} 2>/dev/null | sort -u |
     while read -r c; do
-        [[ -e $tree/bin/$c || -e bin/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+        [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
         # Names that are not commands: list ids, layer names, its own launcher.
         case $c in omarchy-action | omarchy-link | omarchy-menu | kaizian-runner) continue ;; esac
         echo "$c"
@@ -175,7 +164,7 @@ none "runner: every command it names exists" "$findings"
 
 # ---- 2. and 3. What must not be left -----------------------------------------------------------------
 code=("$tree/bin" "$menu" "$tree/applications" "$tree/shell/plugins/menu" "$tree/config" "$tree/default/hypr"
-    "$tree/default/applications" "$tree/default/regions" "$tree/default/systemd" bin files plugins/org.kaizian.runner/{core,services,ui,bin})
+    "$tree/default/applications" "$tree/default/regions" "$tree/default/systemd" bin pkg/bin files plugins/org.kaizian.runner/{core,services,ui,bin})
 look() { grep -rnI --exclude='*.md' "$@" 2>/dev/null | sed "s|^$tree/||"; }
 
 none "no Arch tools in any command" \
@@ -202,9 +191,8 @@ while IFS= read -r -d '' f; do
         '#!'*) continue ;;
         *) [[ $f == *.sh ]] && out=$(bash -n "$f" 2>&1) || continue ;;
     esac || findings+="${out:-$f}"$'\n'
-done < <(find bin files patches chroot tests "$tree/bin" -type f -print0)
+done < <(find bin pkg/bin files chroot tests "$tree/bin" -type f -print0)
 none "every shell script parses" "${findings%$'\n'}"
-none "every Python patch parses" "$(for f in patches/*.py; do python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "$f" 2>&1 | tail -n1; done)"
 
 # ---- 5. Nothing personal -------------------------------------------------------------------------------
 # The names come from the machine this runs on, so the test itself carries none.
@@ -212,7 +200,7 @@ mapfile -t words < <({
     id -un; getent passwd "$(id -u)" | cut -d: -f5 | cut -d, -f1 | tr ' ' '\n'; uname -n
     git config --global user.name | tr ' ' '\n'; git config --global user.email | sed 's/@.*//'
 } 2>/dev/null | awk 'length($0) > 2' | grep -vixE 'root|user|kaizian|omarchy|debian|localhost|nobledoodle|claude|runner|linux' | sort -u)
-mine=(bin files patches chroot packages plugins/org.kaizian.runner tests/menu-settings-audit.sh)
+mine=(bin pkg/bin files chroot packages plugins/org.kaizian.runner tests/menu-settings-audit.sh)
 findings=$(for w in "${words[@]}"; do look -wiF -- "$w" "${mine[@]}"; done)
 none "no personal or host names" "$findings"
 # Docker's and Podman's own bridges, and whole networks (a /prefix), are nobody's address.
@@ -243,7 +231,7 @@ none "kaizian-channel and the snapshot guard keep the contract" "${findings%$'\n
 if ((settings)); then
     findings=$(grep -rnoP '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
         while IFS=: read -r f n c; do
-            [[ -e $tree/bin/$c || -e bin/$c || -e files/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+            [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
             # Only where a command stands; the rest are ids, files, layer namespaces and package names.
             sed -n "${n}p" "$f" | grep -qv 'WlrLayershell\.namespace' &&
                 sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
