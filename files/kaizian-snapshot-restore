@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# kaizian-snapshot-restore <number>: make a snapper snapshot the system that boots next.
+# Called by omarchy-snapshot restore (kaizian snapshot restore), as root.
+#
+# The main root subvolume (@) is renamed to @before-restore-<time> and a writable copy of the
+# snapshot takes its name, so nothing is deleted and the running system goes on until the
+# reboot. /home, /var/log and the snapshots are subvolumes of their own and stay as they are.
+# The snapshot's kernel is put back on the ESP and the Limine menu is written for it; if that
+# fails, the rename is undone.
+set -Eeuo pipefail
+die() { echo "kaizian-snapshot-restore: $*" >&2; exit 1; }
+
+((EUID == 0)) || die "run as root"
+n=${1:-}
+[[ $n =~ ^[0-9]+$ ]] || die "usage: kaizian-snapshot-restore <number>"
+# shellcheck disable=SC1091
+source /etc/default/kaizian-limine
+: "${ROOT_DEV:?}" "${ESP:=/boot}" "${ROOT_SUBVOL:=@}" "${SNAP_DIR:=/.snapshots}"
+snapshot=$SNAP_DIR/$n/snapshot
+mountpoint -q "$ESP" || die "$ESP is not mounted"
+[[ -d $snapshot ]] || die "there is no snapshot $n"
+
+# Not while packages change: the kernel on the ESP would change under this.
+exec 8>/var/lib/dpkg/lock-frontend
+flock -n 8 || die "apt is running; try again when it is done"
+
+# The snapshot's newest kernel that is still on the ESP, in the snapshot's folder or the main one.
+kernel="" from=""
+while IFS= read -r v; do
+    for dir in "$ESP/snapshots/$n" "$ESP"; do
+        if [[ -s $dir/vmlinuz-$v && -s $dir/initrd.img-$v ]]; then kernel=$v from=$dir; break 2; fi
+    done
+done < <(for m in "$snapshot"/usr/lib/modules/*/modules.dep; do [[ -e $m ]] && basename "$(dirname "$m")"; done | sort -Vr)
+[[ -n $kernel ]] || die "no kernel for snapshot $n is left on $ESP: it would not boot"
+
+top=$(mktemp -d /run/kaizian-restore.XXXXXX)
+old=$ROOT_SUBVOL-before-restore-$(date +%Y%m%d-%H%M%S)
+new=$ROOT_SUBVOL-restoring
+swapped=0
+undo() {
+    local rc=$?
+    trap - EXIT
+    set +e
+    if ((rc != 0 && swapped)); then
+        # Back to the root that was there, with its own kernels in the menu.
+        [[ -e $top/$ROOT_SUBVOL ]] && mv -T "$top/$ROOT_SUBVOL" "$top/$new"
+        mv -T "$top/$old" "$top/$ROOT_SUBVOL" && echo "kaizian-snapshot-restore: undone, nothing changed" >&2
+        KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules /usr/local/sbin/limine-snapper-sync
+    fi
+    ((rc != 0)) && [[ -d $top/$new ]] && btrfs subvolume delete "$top/$new" >/dev/null
+    mountpoint -q "$top" && umount "$top"
+    rmdir "$top"
+    exit "$rc"
+}
+trap undo EXIT
+trap 'exit 130' INT TERM HUP
+
+mount -o subvolid=5 "$ROOT_DEV" "$top"
+[[ -d $top/$ROOT_SUBVOL ]] || die "no subvolume $ROOT_SUBVOL on $ROOT_DEV"
+[[ ! -e $top/$new ]] || btrfs subvolume delete "$top/$new" >/dev/null
+btrfs subvolume snapshot "$snapshot" "$top/$new" >/dev/null
+
+if [[ $from != "$ESP" ]]; then
+    for f in "vmlinuz-$kernel" "initrd.img-$kernel"; do
+        [[ -s $ESP/$f ]] && continue
+        cp "$from/$f" "$ESP/$f.part"
+        mv -f "$ESP/$f.part" "$ESP/$f"
+    done
+fi
+
+swapped=1
+mv -T "$top/$ROOT_SUBVOL" "$top/$old"
+mv -T "$top/$new" "$top/$ROOT_SUBVOL"
+KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules \
+    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/local/sbin/limine-snapper-sync
+grep -q "vmlinuz-$kernel\$" "$ESP/limine.conf" || die "the boot menu does not name kernel $kernel"
+sync
+
+echo "Snapshot $n starts at the next boot (kernel $kernel)."
+echo "The system as it was is kept in the subvolume $old. To free its space once all is well:"
+echo "  sudo mount -o subvolid=5 $ROOT_DEV /mnt && sudo btrfs subvolume delete /mnt/$old; sudo umount /mnt"

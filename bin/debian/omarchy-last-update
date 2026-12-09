@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# omarchy:summary=Print when system packages were last upgraded, as Unix seconds
+
+exec /usr/local/bin/kaizian-last-update "$@"

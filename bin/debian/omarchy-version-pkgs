@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# omarchy:summary=Print when system packages were last upgraded
+
+# About shows this line (etc/fastfetch/config.jsonc).
+updated=$(/usr/local/bin/kaizian-last-update) || exit 1
+locale=$(omarchy-language locale)
+
+omarchy-i18n about.updatedAt \
+  "$(LC_TIME=$locale date -d "@$updated" +"%A %d %B %Y")" \
+  "$(date -d "@$updated" +"%H:%M")"

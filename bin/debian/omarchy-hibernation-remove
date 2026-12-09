@@ -1,0 +1,48 @@
+#!/bin/bash
+
+# omarchy:summary=Remove hibernation setup including swap and boot resume settings
+# omarchy:requires-sudo=true
+
+set -euo pipefail
+
+RESUME_CONF="/etc/initramfs-tools/conf.d/resume"
+SWAP_FILE="/swap/swapfile"
+
+if [[ ! -f $RESUME_CONF && -z $(omarchy-boot-cmdline get resume) ]] && ! grep -qF "$SWAP_FILE" /etc/fstab; then
+  echo "Hibernation is not set up"
+  exit 0
+fi
+
+gum confirm "Remove hibernation setup?" || exit 0
+
+if swapon --show=NAME --noheadings | grep -qxF "$SWAP_FILE"; then
+  echo "Turning the swapfile off"
+  sudo swapoff "$SWAP_FILE"
+fi
+if mountpoint -q /swap; then
+  echo "Removing the swap subvolume"
+  root_device=$(findmnt -no SOURCE / | sed 's/\[.*\]//')
+  sudo umount /swap
+  top=$(mktemp -d)
+  sudo mount -o subvolid=5 "$root_device" "$top"
+  trap 'sudo umount "$top" && rmdir "$top"' EXIT
+  [[ ! -d $top/@swap ]] || sudo btrfs subvolume delete "$top/@swap"
+  sudo umount "$top" && rmdir "$top"
+  trap - EXIT
+  sudo rmdir /swap
+fi
+if grep -qF "$SWAP_FILE" /etc/fstab; then
+  sudo cp -a /etc/fstab "/etc/fstab.$(date +%Y%m%d%H%M%S).back"
+  sudo sed -i -e '\|^/swap/swapfile |d' -e '\|[[:space:]]/swap[[:space:]].*subvol=@swap|d' -e '/^# Swapfile for hibernation$/d' /etc/fstab
+  sudo systemctl daemon-reload
+fi
+
+sudo omarchy-boot-cmdline unset resume
+sudo omarchy-boot-cmdline unset rtc-alarm
+# Not just gone: initramfs-tools would then look for a swap device by itself.
+echo 'RESUME=none' | sudo tee "$RESUME_CONF" >/dev/null
+echo "Rebuilding the boot images..."
+sudo omarchy-boot-rebuild
+sudo rm -f "$RESUME_CONF"
+
+echo "Hibernation removed"

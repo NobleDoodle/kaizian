@@ -556,4 +556,8 @@ grep -qx 'setup-mozc' "$f" || sed -i '$a setup-mozc' "$f"
 grep -qx 'setup-mozc' "$f" || fail "launcher.hides: setup-mozc not added"
 ok "launcher.hides (Mozc Setup)"
 
+# 26. Arch Linux, systemd-boot, 37signals and what else Kaizian does not have come out, and
+#     Debian's way goes in (debian.sh, debian.py, menu.py, bin/debian).
+bash "$(dirname "${BASH_SOURCE[0]}")/debian.sh" "$O" || fail "the Debian port"
+
 echo "kaizian patches: all applied to $O"

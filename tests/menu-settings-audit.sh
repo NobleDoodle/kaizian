@@ -1,0 +1,255 @@
+#!/usr/bin/env bash
+# Audits the desktop tree Kaizian ships: every menu row runs something that exists, and nothing
+# of Arch Linux, systemd-boot, 37signals or the apps Kaizian dropped is left. Exits 1 on any
+# finding. Changes nothing outside a temporary folder and its cache; needs no root.
+#
+#   tests/menu-settings-audit.sh                  patch a fresh upstream tree and audit that
+#   tests/menu-settings-audit.sh --tree DIR       audit a tree already patched (/usr/share/omarchy)
+#   tests/menu-settings-audit.sh --with-settings  also every command the Settings app calls
+#
+# Upstream's source is cloned once, at the tag chroot/image.sh pins, into ~/.cache/kaizian, or
+# taken from OMARCHY_SRC=<checkout of that tag>.
+set -uo pipefail
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$REPO" || exit 1
+tree="" settings=0 failures=0
+while (($#)); do
+    case $1 in
+        --tree) tree=${2:?--tree needs a folder}; shift ;;
+        --with-settings) settings=1 ;;
+        *) sed -n '2,13p' "$0"; exit 2 ;;
+    esac
+    shift
+done
+pass() { echo "ok    $*"; }
+flunk() { echo "FAIL  $*" >&2; failures=$((failures + 1)); }
+# none <what> <findings>: passes when there are none
+none() { if [[ -z $2 ]]; then pass "$1"; else flunk "$1:"; printf '%s\n' "$2" | cut -c1-200 | head -20 | sed 's/^/        /' >&2; fi; }
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+
+if [[ -z $tree ]]; then
+    ref=$(sed -nE 's/^UPSTREAM_REF=\$\{UPSTREAM_REF:-(.*)\}$/\1/p' chroot/image.sh)
+    url=$(sed -nE 's/^UPSTREAM_REPO=\$\{UPSTREAM_REPO:-(.*)\}$/\1/p' chroot/image.sh)
+    src=${OMARCHY_SRC:-${XDG_CACHE_HOME:-$HOME/.cache}/kaizian/omarchy-$ref}
+    if [[ ! -d $src/bin ]]; then
+        mkdir -p "${src%/*}"
+        git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$ref" "$url" "$src.part" && mv "$src.part" "$src" ||
+            { echo "could not fetch $url $ref (or set OMARCHY_SRC)" >&2; exit 1; }
+    fi
+    tree=$work/tree
+    mkdir "$tree" && tar -C "$src" --exclude=.git -cf - . | tar -C "$tree" -xf -
+    for round in first second; do
+        bash patches/apply.sh "$tree" > "$work/apply.log" 2>&1 || { tail -15 "$work/apply.log" >&2; flunk "patches/apply.sh, $round run"; exit 1; }
+        [[ $round == first ]] && cp -a "$tree" "$work/once"
+    done
+    none "the patches apply, and a second run changes nothing" "$(diff -rq --no-dereference "$work/once" "$tree" 2>&1)"
+fi
+menu=$tree/default/omarchy/omarchy-menu.jsonc
+[[ -f $menu ]] || { echo "no menu in $tree" >&2; exit 1; }
+
+# ---- 1. The menu: every command in it is there, every package in it can be installed ----------------
+cat > "$work/menu.py" <<'PY'
+import json, re, shlex, sys
+from pathlib import Path
+
+tree, repo = Path(sys.argv[1]), Path(sys.argv[2])
+raw = (tree / "default/omarchy/omarchy-menu.jsonc").read_text()
+clean = "\n".join(l for l in raw.splitlines() if not re.match(r"^\s*//", l))
+menu = json.loads(re.sub(r",(\s*[}\]])", r"\1", clean))
+
+ours = {p.name for p in (tree / "bin").iterdir()} | {p.name for p in (repo / "bin").glob("kaizian-*")}
+# kaizian-* names for the tree's commands are links desktop_wire makes.
+ours |= {"kaizian" + n[len("omarchy"):] for n in ours if n.startswith("omarchy")}
+
+# Commands from packages of the image: command -> Debian package.
+DEBIAN = {
+    "awk": "gawk", "cat": "coreutils", "find": "findutils", "findmnt": "util-linux", "flatpak": "flatpak",
+    "getconf": "libc-bin", "grep": "grep", "hyprpicker": "hyprpicker", "pkill": "procps", "snapper": "snapper",
+    "systemctl": "systemd", "uwsm-app": "uwsm", "wc": "coreutils", "xdg-terminal-exec": "xdg-terminal-exec",
+    "localsend": "localsend",
+}
+# From an optional package: the row's own "when" asks for it first.
+GUARDED = {"dell-xps-touchpad-haptics"}
+BUILTIN = {"[[", "]]", "echo", "command", "compgen", "test", "true", "false", "cd", "exec", "source", "printf", "read", ":"}
+KEYWORD = {"if", "then", "elif", "else", "fi", "while", "do", "done", "for", "!", "{", "}"}
+RUNS_REST = {"omarchy-launch-floating-terminal-with-presentation", "uwsm-app", "xdg-terminal-exec", "exec", "command"}
+
+
+def commands(text):
+    """The command words of a shell line, those inside $( ) and in quoted command lines included."""
+    out = []
+    text = re.sub(r"\$'(?:\\.|[^'\\])*'", "X", text)
+    inner = re.findall(r"\$\(((?:[^()]|\([^()]*\))*)\)", re.sub(r"\(\((.*?)\)\)", r" \1 ", text))
+    for part in inner:
+        if not part.startswith("("):
+            out += commands(part)
+    text = re.sub(r"\$\((?:[^()]|\([^()]*\))*\)", "X", re.sub(r"\(\(.*?\)\)(?=$|\s)", "true", text))
+    text = re.sub(r"\[\[.*?\]\]", "true", text)
+    lexer = shlex.shlex(text, posix=True, punctuation_chars=";|&<>")
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    start, words = True, []
+    for word in list(lexer) + [";"]:
+        if re.fullmatch(r"[;|&]+", word):
+            if words:
+                out.append(words[0])
+                if words[0] in RUNS_REST:
+                    rest = [w for w in words[1:] if not w.startswith("-")]
+                    if rest:
+                        out += commands(rest[0])
+            words = []
+        elif not words and (word in KEYWORD or re.match(r"^\w+=", word)):
+            continue
+        else:
+            words.append(word)
+    return out
+
+
+kinds = {}
+for path in sorted((repo / "packages").glob("omarchy-4.6*.map")):
+    for line in path.read_text().splitlines():
+        f = line.split()
+        if len(f) > 1 and not line.startswith("#"):
+            kinds.setdefault(f[0], f[1])
+
+checked, bad = set(), []
+providers = (tree / "shell/plugins/menu/Menu.qml").read_text()
+for key, row in menu.items():
+    for field in ("when", "checked", "disabled", "action"):
+        line = row.get(field, "")
+        if not line:
+            continue
+        try:
+            found = commands(line)
+        except ValueError as error:
+            bad.append(f"{key}: {field} does not parse as shell ({error}): {line}")
+            continue
+        # Every command of ours named anywhere, in a quoted line or an argument too.
+        found += re.findall(r"(?<![\w./-])(?:omarchy|kaizian)-[a-z0-9-]+", line)
+        for command in found:
+            checked.add(command)
+            if command in ours or command in DEBIAN or command in BUILTIN or command in GUARDED:
+                continue
+            if command.startswith("$") or command == "X" or command in kinds:   # a package's name
+                continue
+            if f"|{command})" in line and any(c.startswith(command + "-") for c in ours):   # a pattern
+                continue
+            bad.append(f"{key}: {field} runs {command}, which is nowhere")
+    if row.get("target") and row["target"] not in menu:
+        bad.append(f"{key}: leads to {row['target']}, which is not in the menu")
+    if row.get("provider") and row["provider"] != "apps" and f'"{row["provider"]}": {{' not in providers:
+        bad.append(f"{key}: no provider {row['provider']} in Menu.qml")
+    if "." in key and key.rsplit(".", 1)[0] not in menu:
+        bad.append(f"{key}: its parent is not in the menu")
+    if not any(f in row for f in ("action", "target", "provider")) and not any(k.startswith(key + ".") for k in menu):
+        bad.append(f"{key}: an empty submenu")
+    if key.startswith("install."):
+        text = row.get("disabled", "") + " ; " + row.get("action", "")
+        names = [n for g in re.findall(r"omarchy-pkg-(?:present|add|add-curated) ([\w+. -]+)", text) for n in g.split()]
+        names += [n for q, b in re.findall(r"omarchy-install-(?:and-launch|app|font) (?:'[^']*'|\S+) (?:'([^']*)'|([\w+.-]+))", text) for n in (q or b).split()]
+        for name in names:
+            if kinds.get(name, "unknown") in ("later", "dropped", "unknown"):
+                bad.append(f"{key}: package {name} is {kinds.get(name, 'in no map')}")
+
+ids = [k for k in menu if k.startswith("update.channel.")]
+if ids != ["update.channel.stable", "update.channel.test", "update.channel.dev"]:
+    bad.append(f"the channels are {ids}, not stable, test, dev")
+for need in ("update.kaizian", "update.kernel", "learn.kaizian", "system.snapshots", "system.snapshots.restore"):
+    if need not in menu:
+        bad.append(f"{need} is missing")
+print(f"{len(menu)} rows, {len(checked)} commands", file=sys.stderr)
+print("\n".join(dict.fromkeys(bad)))
+PY
+findings=$(python3 "$work/menu.py" "$tree" "$REPO" 2> "$work/count") || { cat "$work/count" >&2; flunk "the menu could not be read"; }
+none "menu: every command and package exists ($(tail -n1 "$work/count"))" "$findings"
+
+# The runner reads the same menu: what it runs by name must be there as well.
+findings=$(grep -rhoE '(omarchy|kaizian)-[a-z]+(-[a-z0-9]+)*' plugins/org.kaizian.runner/{core,services,ui,bin,*.qml} 2>/dev/null | sort -u |
+    while read -r c; do
+        [[ -e $tree/bin/$c || -e bin/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+        # Names that are not commands: list ids, layer names, its own launcher.
+        case $c in omarchy-action | omarchy-link | omarchy-menu | kaizian-runner) continue ;; esac
+        echo "$c"
+    done)
+none "runner: every command it names exists" "$findings"
+
+# ---- 2. and 3. What must not be left -----------------------------------------------------------------
+code=("$tree/bin" "$menu" "$tree/applications" "$tree/shell/plugins/menu" "$tree/config" "$tree/default/hypr"
+    "$tree/default/applications" "$tree/default/regions" "$tree/default/systemd" bin files plugins/org.kaizian.runner/{core,services,ui,bin})
+look() { grep -rnI --exclude='*.md' "$@" 2>/dev/null | sed "s|^$tree/||"; }
+
+none "no Arch tools in any command" \
+    "$(look -wE 'pacman|pacman-(key|conf)|checkupdates|makepkg|yay|paru|aur|AUR|mkinitcpio|limine-mkinitcpio|limine-entry-tool|sbctl|bootctl|arch-chroot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files | grep -v 'bin/omarchy-\(hw-platform\|security-functions\|theme-set-gnome\):.*arch-chroot')"
+none "no systemd-boot guards" "$(look -F 'systemd-boot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files)"
+none "no rc or edge channel" \
+    "$(look -E 'channel[ ._-](set[ ._-])?(rc|edge)\b|(stable|test|dev)\|(rc|edge)\b|\b(rc|edge)\|(stable|dev)\b|kaizian-(rc|edge)\b' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files chroot)"
+none "no 37signals, no mislabeled editor" \
+    "$(look -E '\bonce-bin\b|\bBasecamp\b|\bbasecamp\b|\bHEY\b|\bhey-cli\b|app\.hey\.com|37signals|Grok Build' "${code[@]}" "$tree/default/polkit"; look -F cursor-bin "$menu")"
+none "no Omarchy catalog, news or log uploads" "$(look -E 'plugins\.omarchy\.org|omarchy\.org/news|logs\.omarchy\.org|omarchy\.org/discord|discord\.gg' "${code[@]}")"
+none "no dropped apps in the menu, launchers, defaults or bindings" \
+    "$(look -wE 'folio|omaview|omacut|hype|monologue|signed|fantasi|flowtunes|gliff|owe|cliamp|omarchy-nvim|omarchy-local-ai' "$menu" "$tree/applications" "$tree/default/applications" "$tree/default/hypr/bindings" "$tree/default/regions" | grep -v 'folio-chooser')"
+none "no removed files" "$(cd "$tree" && find . \( -iname '*basecamp*' -o -name 'HEY.*' -o -name 'hey.svg*' -o -name 'omarchy-secure-boot-ca*' -o -path './default/pacman' \
+    -o -path './default/libalpm' -o -path './default/initcpio' -o -name 'snapdragon-power-tuning.md' -o -path '*/tunings/*n1x' -o -path '*/tunings/*ux3607oa' \) -not -path './test/*' 2>/dev/null)"
+none "sign-in goes through common-auth, SSH is ssh.service" \
+    "$(look -E 'sshd\.service|is-(active|enabled)[^|;]* sshd\b|system-auth|system-local-login|(sed|tee)[^|]*/etc/pam\.d/(sudo|polkit-1)' "$tree/bin" "$menu" bin files)"
+
+# ---- 4. Everything parses ------------------------------------------------------------------------------
+findings=""
+while IFS= read -r -d '' f; do
+    case $(head -c 64 "$f" | tr -d '\0' | head -n1) in
+        '#!'*bash*) out=$(bash -n "$f" 2>&1) ;;
+        '#!/bin/sh'*) out=$(sh -n "$f" 2>&1) ;;
+        '#!'*) continue ;;
+        *) [[ $f == *.sh ]] && out=$(bash -n "$f" 2>&1) || continue ;;
+    esac || findings+="${out:-$f}"$'\n'
+done < <(find bin files patches chroot tests "$tree/bin" -type f -print0)
+none "every shell script parses" "${findings%$'\n'}"
+none "every Python patch parses" "$(for f in patches/*.py; do python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "$f" 2>&1 | tail -n1; done)"
+
+# ---- 5. Nothing personal -------------------------------------------------------------------------------
+# The names come from the machine this runs on, so the test itself carries none.
+mapfile -t words < <({
+    id -un; getent passwd "$(id -u)" | cut -d: -f5 | cut -d, -f1 | tr ' ' '\n'; uname -n
+    git config --global user.name | tr ' ' '\n'; git config --global user.email | sed 's/@.*//'
+} 2>/dev/null | awk 'length($0) > 2' | grep -vixE 'root|user|kaizian|omarchy|debian|localhost|nobledoodle|claude|runner|linux' | sort -u)
+mine=(bin files patches chroot packages plugins/org.kaizian.runner tests/menu-settings-audit.sh)
+findings=$(for w in "${words[@]}"; do look -wiF -- "$w" "${mine[@]}"; done)
+none "no personal or host names" "$findings"
+# Docker's and Podman's own bridges, and whole networks (a /prefix), are nobody's address.
+none "no LAN addresses" "$(look -P '(?<![\d.])(192\.168|10\.\d{1,3}|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\d./])' "${mine[@]}" |
+    sed -E 's/172\.17\.0\.1|10\.88\.0\.1//g' | grep -P '(192\.168|10\.\d{1,3}|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\d./])')"
+
+# ---- 6. The contract Settings relies on ------------------------------------------------------------------
+findings=""
+want() { [[ $2 == "$3" ]] || findings+="$1: got '$2', expected '$3'"$'\n'; }
+export KAIZIAN_ROOT=$work/root
+if ((EUID)); then
+    mkdir -p "$KAIZIAN_ROOT"
+    want "list" "$(bash bin/kaizian-channel list | paste -sd' ')" "stable test dev"
+    want "current, nothing set" "$(bash bin/kaizian-channel)" stable
+    SUITE=trixie bash bin/kaizian-channel write dev
+    want "current" "$(bash bin/kaizian-channel current)" dev
+    want "suites" "$(sed -n 's/^Suites: //p' "$KAIZIAN_ROOT/etc/apt/sources.list.d/kaizian.sources")" "trixie-kaizian-dev trixie-kaizian-security"
+    rm "$KAIZIAN_ROOT/etc/kaizian/channel"
+    want "current, from the apt source" "$(bash bin/kaizian-channel current)" dev
+    for c in rc edge "" main; do bash bin/kaizian-channel set "$c" >/dev/null 2>&1 && findings+="set '$c' was accepted"$'\n'; done
+fi
+unset KAIZIAN_ROOT
+want "the outer snapshot guard" "$(KAIZIAN_SNAPPER_OUTER=1 bash -x files/apt-snapper pre 2>&1 | grep -c snapper)" 0
+grep -q '/etc/kaizian/image' chroot/image.sh || findings+="image.sh writes no /etc/kaizian/image"$'\n'
+none "kaizian-channel and the snapshot guard keep the contract" "${findings%$'\n'}"
+
+# ---- 7. The Settings app (after both Phase 2 branches are merged) -----------------------------------------
+if ((settings)); then
+    findings=$(grep -rnoP '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
+        while IFS=: read -r f n c; do
+            [[ -e $tree/bin/$c || -e bin/$c || -e files/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+            # Only where a command stands; the rest are ids, files and package names.
+            sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
+        done)
+    none "Settings: every command it calls exists" "$findings"
+fi
+
+echo
+((failures == 0)) && echo "menu-settings-audit: all passed" || echo "menu-settings-audit: $failures failed" >&2
+((failures == 0))

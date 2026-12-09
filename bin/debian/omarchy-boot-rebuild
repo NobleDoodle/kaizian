@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# omarchy:summary=Rebuild the boot images and the Limine menu
+# omarchy:hidden=true
+# omarchy:requires-sudo=true
+
+set -euo pipefail
+
+if (( EUID != 0 )); then
+  exec sudo "$(readlink -f "$0")" "$@"
+fi
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+update-initramfs -u -k all
+# initramfs-tools' hook refreshes the menu too, but says nothing when it fails.
+limine-snapper-sync

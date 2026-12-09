@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# omarchy:summary=Open the Kaizian guide
+
+exec omarchy-launch-webapp "https://nobledoodle.github.io/kaizian/"

@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# omarchy:summary=Let a fingerprint answer for the password in sudo, polkit and at sign-in
+# omarchy:args=[--remove]
+# omarchy:requires-sudo=true
+# omarchy:hidden=true
+
+# Debian's sudo, polkit and greeter all include /etc/pam.d/common-auth, which pam-auth-update
+# writes from the profiles in /usr/share/pam-configs. Kaizian's kaizian-fingerprint is Debian's
+# own with a gate before it: with the lid shut the reader can't be reached, so it is skipped.
+# The fingerprint setup runs this once a print is enrolled and verified: from a terminal as the
+# user, where sudo asks, and from the fingerprint panel's helper, which pkexec has made root.
+
+set -e
+
+as_root() {
+  if (( EUID == 0 )); then "$@"; else sudo "$@"; fi
+}
+
+if [[ ${1:-} == "--remove" ]]; then
+  as_root env DEBIAN_FRONTEND=noninteractive /usr/sbin/pam-auth-update --disable kaizian-fingerprint fprintd
+  if grep -qs 'pam_fprintd\.so' /etc/pam.d/common-auth; then
+    echo "/etc/pam.d/common-auth was changed by hand and still asks for a fingerprint. Run: sudo pam-auth-update" >&2
+    exit 1
+  fi
+  exit 0
+fi
+
+# Without the module every sign-in would complain about it.
+if ! compgen -G "/usr/lib/*/security/pam_fprintd.so" >/dev/null; then
+  echo "libpam-fprintd is not installed" >&2
+  exit 1
+fi
+echo "Configuring sudo, polkit and sign-in for fingerprint authentication..."
+as_root env DEBIAN_FRONTEND=noninteractive /usr/sbin/pam-auth-update --disable fprintd
+as_root env DEBIAN_FRONTEND=noninteractive /usr/sbin/pam-auth-update --enable kaizian-fingerprint
+if ! grep -qs 'pam_fprintd\.so' /etc/pam.d/common-auth; then
+  echo "/etc/pam.d/common-auth was changed by hand, so it was left alone. Run: sudo pam-auth-update" >&2
+  exit 1
+fi

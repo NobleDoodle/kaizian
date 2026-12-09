@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# kaizian-last-update: when this machine's packages were last upgraded, as Unix seconds.
+# kaizian-update writes /var/lib/kaizian/last-update. Before the first one: the last upgrade in
+# apt's history, then apt's update stamp, then the day the image was built.
+stamp=/var/lib/kaizian/last-update
+if [[ -r $stamp ]] && read -r t < "$stamp" && [[ $t =~ ^[0-9]+$ ]]; then echo "$t"; exit 0; fi
+
+t=$(awk '/^Start-Date:/ { up = 0 } /^Upgrade:/ { up = 1 } /^End-Date:/ && up { print $2, $3 }' \
+    /var/log/apt/history.log 2>/dev/null | tail -n1)
+[[ -n $t ]] && date -d "$t" +%s 2>/dev/null && exit 0
+stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null && exit 0
+stat -c %Y /etc/kaizian/image 2>/dev/null && exit 0
+echo "kaizian-last-update: no update recorded" >&2
+exit 1

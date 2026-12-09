@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# omarchy:summary=Turn on 32-bit packages and install the 32-bit graphics drivers games need
+# omarchy:group=install
+# omarchy:name=gaming gpu-lib32
+# omarchy:requires-sudo=true
+
+set -e
+
+echo "Installing 32-bit graphics drivers..."
+
+if ! dpkg --print-foreign-architectures | grep -qx i386; then
+  sudo dpkg --add-architecture i386
+  sudo apt-get update
+fi
+
+# The 32-bit build of a library must be the very version of the 64-bit one, and Kaizian's Mesa
+# comes from backports.
+packages=()
+for package in mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0; do
+  version=$(dpkg-query -W -f '${Version}' "$package:amd64" 2>/dev/null) || version=""
+  packages+=("$package:i386${version:+=$version}")
+done
+if [[ $(dpkg-query -W -f '${db:Status-Abbrev}' nvidia-driver 2>/dev/null) == ii* ]]; then
+  packages+=("nvidia-driver-libs:i386=$(dpkg-query -W -f '${Version}' nvidia-driver-libs:amd64)")
+fi
+
+codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -t "$codename-backports" "${packages[@]}"

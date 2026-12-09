@@ -68,6 +68,25 @@ desktop_tree() {
 
 }
 
+# Kaizian's own system commands (updates, channel, version, bug reports) and what Debian's boot,
+# snapshots and sign-in need for the commands in bin/debian. Also on a machine installed before.
+desktop_system_commands() {
+    install -m 0755 "$HERE"/bin/kaizian-{channel,update,version,last-update,debug} /usr/local/bin/
+    put limine-snapper-sync       /usr/local/sbin/limine-snapper-sync
+    put apt-snapper               /usr/local/sbin/apt-snapper
+    put kaizian-snapshot-restore  /usr/local/sbin/kaizian-snapshot-restore
+    put passwordless-unlock       /usr/local/lib/kaizian/passwordless-unlock
+    put apt-periodic              /etc/apt/apt.conf.d/20kaizian-periodic 0644
+    # Profiles for pam-auth-update, off until a fingerprint or a security key is set up.
+    put pam-configs/kaizian-fingerprint /usr/share/pam-configs/kaizian-fingerprint 0644
+    put pam-configs/kaizian-fido2       /usr/share/pam-configs/kaizian-fido2 0644
+    # Ends passwordless sudo at every boot; omarchy-sudo-passwordless grants none without it.
+    install -D -m 0644 "$OMARCHY/etc/tmpfiles.d/omarchy-nopasswd-sudo.conf" /etc/tmpfiles.d/omarchy-nopasswd-sudo.conf
+    # An older install's sudo rule for a command that is gone.
+    rm -f /etc/sudoers.d/omarchy-theme-splash /usr/lib/systemd/user/omarchy-boot-notify.service
+    install -d -m 0755 /var/lib/kaizian
+}
+
 # What the tree puts into the system: commands, kaizian-* names, fonts, units, sudo rules.
 # Idempotent: live tests run it again after changing the tree in place.
 desktop_wire() {
@@ -77,6 +96,8 @@ desktop_wire() {
     install -D -m 0644 "$HERE/pkg/lib.sh" /usr/share/kaizian/pkg/lib.sh
     install -m 0644 "$HERE"/packages/omarchy-4.6*.map /usr/share/kaizian/pkg/
     install -m 0755 "$HERE"/pkg/bin/omarchy-pkg-* "$OMARCHY/bin/"
+    rm -f "$OMARCHY"/bin/omarchy-pkg-aur-*
+    install -m 0644 "$HERE/files/menu-guards.sh" /usr/share/kaizian/menu-guards.sh
     # Vendor apt repositories added on demand (key fingerprints pinned) and installers for
     # apps published only as release files (pkg/repos, pkg/install).
     rm -rf /usr/share/kaizian/pkg/repos /usr/share/kaizian/pkg/install
@@ -91,6 +112,7 @@ desktop_wire() {
     cp -R --no-preserve=ownership "$HERE/previews/home" /usr/share/kaizian/previews/
     chmod -R a+rX /usr/share/kaizian/previews
     install -m 0755 "$HERE"/bin/kaizian-layout "$HERE"/bin/kaizian-window /usr/bin/
+    desktop_system_commands
     rm -f /usr/bin/omarchy-dock /usr/bin/omarchy-refresh-dock /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock
     install -D -m 0644 "$HERE/files/defaults/ai-off.lua" /usr/share/kaizian/ai-off.lua
     install -D -m 0644 -t /usr/share/kaizian/shell "$HERE"/files/shell/kaizian.fish "$HERE"/files/shell/kaizian.zsh
@@ -103,6 +125,11 @@ desktop_wire() {
 
     # Commands in /usr/bin, as on Omarchy (its units call /usr/bin/omarchy-*). Never over a Debian file.
     local f t n=0
+    # Links to commands an older tree had (patches/debian.sh takes them out) go first. Twice,
+    # because a kaizian-* link points at its omarchy-* one.
+    for t in /usr/bin/omarchy-* /usr/bin/omarchy-* /usr/bin/kaizian-*; do
+        [[ -L $t && ! -e $t ]] && rm -f "$t"
+    done
     for f in "$OMARCHY"/bin/*; do
         [[ -f $f && -x $f ]] || continue
         t=/usr/bin/${f##*/}

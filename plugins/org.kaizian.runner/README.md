@@ -8,7 +8,7 @@
 
 # noblerunner
 
-**A Raycast-esque launcher for [Kaizian](https://omarchy.org).**
+**A Raycast-esque launcher for [Kaizian](https://nobledoodle.github.io/kaizian/).**
 It learns what you use, searches your apps and every Kaizian action, and looks like it shipped with your theme.
 
 <img src="docs/screenshots/superwhisper.png" alt="Superwhisper's glow along the bottom edge of the search bar" width="656">

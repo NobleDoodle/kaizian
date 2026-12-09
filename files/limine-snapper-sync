@@ -9,6 +9,11 @@
 # and adds an entry that boots the clone with rootflags=subvol=@rescue/N. The
 # initramfs carries crypttab, so a snapshot entry asks for the disk password too.
 # Idempotent, and takes a lock.
+#
+# Also read: /etc/kaizian/cmdline.d/*.conf (kernel parameters added by omarchy-boot-cmdline)
+# and /etc/kaizian/kernel (the kernel to start by default, omarchy-kernel). Every run leaves
+# the bootable snapshots, "<number><TAB><title>", in /var/lib/kaizian/snapshots, which the
+# desktop menu reads: snapper's own list needs root.
 set -uo pipefail
 
 CONF_FILE=/etc/default/kaizian-limine
@@ -18,6 +23,15 @@ LOOK_FILE=/etc/kaizian/limine-look.conf
 : "${ESP:=/boot}" "${TIMEOUT:=1}" "${CMDLINE:=quiet splash}"
 : "${ROOT_SUBVOL:=@}" "${SNAP_DIR:=/.snapshots}" "${RESCUE_DIR:=/.rescue}"
 : "${ROOT_DEV:?ROOT_DEV missing in $CONF_FILE}"
+# kaizian-snapshot-restore runs this for the root it is about to boot, not the running one.
+MODULES_DIR=${KAIZIAN_MODULES_DIR:-}
+STATE_DIR=${KAIZIAN_STATE_DIR:-/var/lib/kaizian}
+for f in /etc/kaizian/cmdline.d/*.conf; do
+    [[ -r $f ]] || continue
+    extra=$(grep -v '^[[:space:]]*#' "$f" | tr -s '[:space:]' ' ')
+    extra=${extra# }; extra=${extra% }
+    [[ -n $extra ]] && CMDLINE+=" $extra"
+done
 
 say() { echo "limine-snapper-sync: $*" >&2; }
 
@@ -60,6 +74,26 @@ mapfile -t vers < <(
     done | sort -Vr
 )
 if ((${#vers[@]} == 0)); then say "no kernels on $ESP, limine.conf left alone"; exit 0; fi
+
+# Only kernels the main root has modules for: after a snapshot is restored, the ESP can hold a
+# newer one that root never had. Booted into a snapshot, the main root is not the running one
+# and its modules cannot be seen, so every kernel stays.
+if [[ -z $MODULES_DIR && $(findmnt -no FSROOT / 2>/dev/null) == "/$ROOT_SUBVOL" ]]; then
+    MODULES_DIR=/usr/lib/modules
+fi
+if [[ -n $MODULES_DIR ]]; then
+    with_modules=()
+    for v in "${vers[@]}"; do [[ -e $MODULES_DIR/$v/modules.dep ]] && with_modules+=("$v"); done
+    ((${#with_modules[@]})) && vers=("${with_modules[@]}")
+fi
+
+# The chosen kernel first, while it is installed; without a choice, the newest.
+chosen=$(cat /etc/kaizian/kernel 2>/dev/null || true)
+if [[ -n $chosen && " ${vers[*]} " == *" $chosen "* ]]; then
+    others=()
+    for v in "${vers[@]}"; do [[ $v == "$chosen" ]] || others+=("$v"); done
+    vers=("$chosen" "${others[@]}")
+fi
 
 # ---- 3. snapshot entries (clone + kernel copy) -------------------------------------------
 snapshot_entries() {
@@ -120,7 +154,7 @@ tmp=$ESP/limine.conf.new
     emit_boot "${vers[0]}" "$ROOT_SUBVOL" ""
     echo
     if ((${#vers[@]} > 1)); then
-        echo "/Older kernels"
+        echo "/Other kernels"
         for v in "${vers[@]:1}"; do
             echo "//Kernel $v"
             emit_boot "$v" "$ROOT_SUBVOL" ""
@@ -133,5 +167,11 @@ tmp=$ESP/limine.conf.new
         echo
     fi
 } > "$tmp" && mv -f "$tmp" "$ESP/limine.conf"
+
+# //12  2026-12-08 10:11:12  apt transaction  (6.12...) -> 12<TAB>Snapshot 12 (apt transaction · 2026-12-08 10:11)
+if mkdir -p "$STATE_DIR" && tmp=$(mktemp "$STATE_DIR/.snapshots.XXXXXX"); then
+    sed -nE 's|^//([0-9]+)  ([0-9-]+ [0-9]+:[0-9]+)(:[0-9]+)?  (.*)  \([^()]*\)$|\1\tSnapshot \1 (\4 · \2)|p' <<< "$SNAP_OUT" > "$tmp"
+    chmod 0644 "$tmp" && mv -f "$tmp" "$STATE_DIR/snapshots"
+fi
 
 say "limine.conf updated: kernels=${#vers[@]} snapshots=$(grep -c '^//[0-9]' "$ESP/limine.conf")"
