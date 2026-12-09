@@ -12,9 +12,8 @@ import "../ui" as Ui
 // Every plugin this shell has, what each one is, and what is known about it.
 // A plugin is someone else's code running inside the process that draws the
 // bar, so the page answers three questions rather than one: is it on, is it
-// current, and who wrote it. The third is the one nothing else here could
-// answer — it comes from plugins.omarchy.org, which is the network, so it is
-// cached, stamped, and the page says how old it is.
+// current, and who wrote it. All of it comes from the plugins' own manifests
+// and checkouts; only checking for updates asks each plugin's repository.
 //
 // It reports as much as it configures, so the readings poll and are not in the
 // state document. `plugins` stays there for the Bar page's widget ids.
@@ -39,8 +38,7 @@ Ui.SectionBody {
   // before it is taken.
   property var changes: (app.state.pluginUpdates && app.state.pluginUpdates.changes) || ({})
   // And what upstream is calling itself at that commit, off the same read: the
-  // version the Update button would actually install, which is not always the
-  // one the marketplace has listed.
+  // version the Update button would actually install.
   property var upstream: (app.state.pluginUpdates && app.state.pluginUpdates.versions) || ({})
   property double checkedAt: (app.state.pluginUpdates && app.state.pluginUpdates.checkedAt) || 0
   property bool checked: checkedAt > 0
@@ -66,13 +64,8 @@ Ui.SectionBody {
     catchUp.restart()
   }
 
-  // What each plugin declares and occupies is a local read and polls; what the
-  // marketplace says is a request, so it is asked for on open and the reader
-  // decides whether one is owed. Free whenever it is not.
-  Component.onCompleted: {
-    app.fetchPluginDirectory()
-    if (working) updateWatch.start()
-  }
+  // What each plugin declares and occupies is a local read and polls.
+  Component.onCompleted: if (working) updateWatch.start()
 
   Timer {
     interval: 20000
@@ -156,10 +149,7 @@ Ui.SectionBody {
     }
   }
 
-  // One button, because from the reader's side there is one question: go and
-  // ask. Both halves of the answer are the network — a fetch per plugin for
-  // what is waiting, one request for what the marketplace says — and neither
-  // is worth a button of its own.
+  // A fetch per plugin, from the repository it was cloned from.
   function checkUpdates() {
     if (updateProc.running) return
     // Only the ones the sweep will actually report on. It walks the plugins
@@ -171,7 +161,6 @@ Ui.SectionBody {
       if (items[i].firstParty !== true) pending[items[i].id] = true
     page.checking = pending
     updateProc.running = true
-    app.refreshPluginDirectory()
   }
 
   // The one reader this page still owns, and the reason it does: the sweep
@@ -209,7 +198,7 @@ Ui.SectionBody {
     }
   }
 
-  readonly property bool busy: updateProc.running || app.pluginDirectorySyncing
+  readonly property bool busy: updateProc.running
 
   // ------------------------------------------------------------ one of them
   //
@@ -245,12 +234,9 @@ Ui.SectionBody {
     return null
   }
 
-  // With the tick, the way the row it was opened from carries it: a reader
-  // who came here from a verified row should not have to wonder whether the
-  // page is about the same plugin.
   readonly property string headerTitle: creating ? "Add a plugin"
     : opened === null ? ""
-    : String(opened.name) + (opened.verified === true ? "  \uf058" : "")
+    : String(opened.name)
   readonly property bool headerBack: openPlugin !== "" || creating
   function headerBackTriggered() { openPlugin = ""; creating = false }
 
@@ -306,14 +292,12 @@ Ui.SectionBody {
   // otherwise take the chip away and leave its emptiness on screen.
   onWaitingChanged: if (filter === "updates" && waiting.length === 0) filter = "yours"
 
-  // Six of the columns are about a plugin somebody chose, and the built-in
+  // Four of the columns are about a plugin somebody chose, and the built-in
   // list has no answer for any of them: the author is Kaizian thirty-seven
   // times, no built-in manifest declares a version so there is nothing
-  // installed or available to compare, nothing measures a size for code that
-  // lives outside the plugins directory, and the marketplace's two figures —
-  // which the catalogue does carry, so those are not empty columns — are the
-  // one repository's stars on every row and hearts for something nobody
-  // chose to install. They go with that list, headings and cells together.
+  // installed or available to compare, and nothing measures a size for code
+  // that lives outside the plugins directory. They go with that list, headings
+  // and cells together.
   readonly property bool builtinList: filter === "builtin"
 
   readonly property var shown: {
@@ -392,39 +376,6 @@ Ui.SectionBody {
     for (var i = 0; i < items.length; i++)
       if ((behind[String(items[i].id)] || 0) > 0) n++
     return n
-  }
-
-  // What the marketplace's answer for one plugin is, in a sentence. The
-  // difference between the last two is the whole point: nobody went and
-  // looked is not the same as looked and it is not there. And a listing that
-  // was verified says so only of the copy that was reviewed — a newer
-  // commit, an edit made here, or a fork under the same id is something else.
-  function standing(p) {
-    if (p === null || p === undefined) return "—"
-    if (p.verified === true)
-      return p.verifiedAt !== "" ? "Verified " + shortDate(p.verifiedAt) : "Verified"
-    if (p.listed === true && p.reviewed === true) {
-      if (p.head !== p.reviewedCommit) return "Listed, this version not verified"
-      if (p.pristine === false) return "Listed, changed on this machine"
-      return "Listed, this copy not checked"
-    }
-    if (p.listed === true) return "Listed, not verified"
-    if (p.contested === true) return "Listed, installed twice"
-    if (p.elsewhere === true)
-      return p.matchable === true ? "Listed from another repository" : "Listed, source unknown"
-    if (p.looked === true) return "Not listed"
-    return "Not checked yet"
-  }
-
-  // An ISO instant as a date anyone reads. Taken apart rather than parsed:
-  // Date.parse on a string this window did not write is a guess, and the day
-  // is the only part of it worth showing.
-  function shortDate(stamp) {
-    var text = String(stamp)
-    if (text.length < 10) return text
-    var d = new Date(text)
-    if (isNaN(d.getTime())) return text.substring(0, 10)
-    return Qt.formatDate(d, "d MMM yyyy")
   }
 
   function askRemove(p) {
@@ -626,18 +577,12 @@ Ui.SectionBody {
     Ui.DataTable {
       navigable: true
       rowActionLabel: "Open"
-      // The two counts are headed by their own mark rather than by a word.
-      // "Hearts" and "GitHub stars" are wider than any figure under them, and
-      // a column headed by a word it is three times the width of is a column
-      // spent on its own label.
       columns: {
         var cols = [{ title: "Plugin", weight: 2.2 }]
         if (!page.builtinList) {
           cols.push({ title: "Author", weight: 1.2 })
           cols.push({ title: "Installed", weight: 1 })
           cols.push({ title: "Available", weight: 1 })
-          cols.push({ title: "\uf004", weight: 0.55, align: "center" })
-          cols.push({ title: "\uf005", weight: 0.55, align: "center" })
           cols.push({ title: "Size", weight: 0.85, align: "right" })
         }
         // Headed by nothing. "Update" over a column of Update buttons is the
@@ -661,10 +606,7 @@ Ui.SectionBody {
           var n = page.behind[id] === undefined ? 0 : page.behind[id]
           var ahead = page.upstream[id]
           var cells = [
-            // The check rides with the name rather than taking a column: it
-            // is a fact about the plugin, not a value to be compared down a
-            // column of mostly blanks.
-            { text: p.name, strong: true, mark: p.verified === true ? "" : "" },
+            { text: p.name, strong: true },
             // Built in is not an author, but it is the true answer to who is
             // responsible for this one, and it is the same answer for all
             // thirty-six.
@@ -693,8 +635,6 @@ Ui.SectionBody {
                 : ahead !== undefined ? String(ahead)
                 : n === 0 ? String(p.version) : "",
               strong: n > 0 },
-            { text: p.hearts !== null && p.hearts !== undefined ? String(p.hearts) : "" },
-            { text: p.stars !== null && p.stars !== undefined ? String(p.stars) : "" },
             // No bar. A bar earns its place where the reader is asking which
             // row is the big one — that is the question on the Packages page,
             // and it is not the question here: a plugin's size is a fact you
@@ -724,11 +664,11 @@ Ui.SectionBody {
               ? { text: "Always on" }
               : { toggle: true, on: p.enabled === true, id: "toggle" }
           ]
-          // The headings above drop five of the columns for the built-in
+          // The headings above drop four of the columns for the built-in
           // list, so the cells drop with them: a row longer than its header
           // puts every figure after the gap under the wrong word, and the
           // last of them off the end of the table.
-          if (page.builtinList) cells.splice(1, 6)
+          if (page.builtinList) cells.splice(1, 4)
           out.push({ cells: cells })
         }
         return out
@@ -776,9 +716,6 @@ Ui.SectionBody {
 
     Ui.FactGrid {
       columns: 4
-      // The marketplace's verdict runs the width of the grid, last: it is the
-      // one value here that is a sentence rather than a figure, and the one
-      // worth reading after all the figures.
       layout: [
         { key: "version", label: "Version" },
         { key: "available", label: "Available" },
@@ -787,15 +724,7 @@ Ui.SectionBody {
         { rule: true },
         { key: "size", label: "Size on disk" },
         { key: "history", label: "Of that, history" },
-        { key: "provides", label: "Provides" },
-        { key: "category", label: "Category" },
-        { rule: true },
-        { key: "hearts", label: "Hearts" },
-        { key: "stars", label: "GitHub stars" },
-        { key: "views", label: "Views" },
-        { key: "copies", label: "Installs copied" },
-        { rule: true },
-        { key: "standing", label: "Marketplace", span: 4 }
+        { key: "provides", label: "Provides", span: 2 }
       ]
       values: ({
         "version": page.opened !== null && String(page.opened.version) !== ""
@@ -814,14 +743,7 @@ Ui.SectionBody {
         // not saying it.
         "history": page.opened !== null && page.opened.gitBytes > 0
           ? page.app.formatBytes(page.opened.gitBytes) : "—",
-        "provides": page.providesText,
-        "category": page.opened !== null && String(page.opened.category) !== ""
-          ? String(page.opened.category) : "—",
-        "standing": page.standing(page.opened),
-        "hearts": page.count(page.opened !== null ? page.opened.hearts : null),
-        "stars": page.count(page.opened !== null ? page.opened.stars : null),
-        "views": page.count(page.opened !== null ? page.opened.views : null),
-        "copies": page.count(page.opened !== null ? page.opened.copies : null)
+        "provides": page.providesText
       })
     }
   }
@@ -863,74 +785,14 @@ Ui.SectionBody {
     return words.join(", ")
   }
 
-  // Null is not zero here: nobody has hearted this, and nobody has looked it
-  // up, are different answers, and a dash says the second.
-  function count(value) {
-    return value === null || value === undefined ? "—" : String(value)
-  }
-
   Ui.SettingGroup {
     visible: !searchEmpty && page.openPlugin !== ""
 
-    // The marketplace's own verdict on whether the plugin still installs, said
-    // out loud rather than left in a field: it is about the code in the shell.
     Ui.NoticeRow {
-      visible: !searchHidden && page.opened !== null
-        && String(page.opened.status) === "Compatibility failed"
-      glyph: ""
-      urgent: true
-      label: "The marketplace could not get this one working"
-      description: "Its last check of this plugin failed against the current Kaizian. "
-        + "It may still run here; it is no longer offered to anyone else."
-    }
-
-    Ui.NoticeRow {
-      visible: !searchHidden && page.opened !== null && page.opened.firstParty !== true
-        && page.opened.listed !== true && page.opened.looked === true
-      glyph: ""
-      // The grid above already says "Not listed" under Marketplace, so the
-      // notice says what that *means* — nobody has read this code — and why
-      // it is usually nothing to act on. A copy whose id is listed from
-      // somewhere it did not come from is the case that matters: the review
-      // exists, and it is of other code.
-      label: "Nobody has reviewed this one"
-      description: page.opened === null || page.opened.elsewhere !== true
-        ? "It is not on plugins.omarchy.org, which is expected for one of "
-          + "your own or one installed straight from a git URL."
-        : page.opened.contested === true
-          ? "More than one copy here claims this id and only one of them runs, so "
-            + "neither can be matched to the plugins.omarchy.org listing."
-        : page.opened.matchable === true
-          ? "plugins.omarchy.org lists this id from a different repository than the "
-            + "one this copy was cloned from"
-            + (page.opened.elsewhereReviewed === true
-               ? ", so its review is of that code, not this." : ".")
-        : page.opened.origin === ""
-          ? "This copy does not say where it was cloned from, so it cannot be "
-            + "matched to the plugins.omarchy.org listing under the same id."
-          : "The plugins.omarchy.org listing under this id does not name its "
-            + "repository, so this copy cannot be matched to it."
-    }
-
-    // Listed and verified, but not this copy. The grid says that much; what it
-    // cannot say is which commit was reviewed and which one is here.
-    Ui.NoticeRow {
-      visible: !searchHidden && page.opened !== null && page.opened.listed === true
-        && page.opened.reviewed === true && page.opened.verified !== true
-      label: "This copy is not the one that was reviewed"
-      description: {
-        if (page.opened === null) return ""
-        var reviewed = String(page.opened.reviewedCommit).slice(0, 7)
-        if (page.opened.head !== page.opened.reviewedCommit)
-          return "plugins.omarchy.org verified commit " + reviewed + ", and this copy is at "
-            + (page.opened.head !== "" ? String(page.opened.head).slice(0, 7) : "no commit")
-            + "."
-        if (page.opened.pristine === false)
-          return "Files here differ from commit " + reviewed
-            + ", the one plugins.omarchy.org verified."
-        return "Its files could not be read in time to compare them with commit "
-          + reviewed + ", the one plugins.omarchy.org verified."
-      }
+      visible: !searchHidden && page.opened !== null && page.opened.contested === true
+      glyph: "\uf071"
+      label: "Installed twice"
+      description: "More than one copy here claims this id, and only one of them runs."
     }
 
     Ui.SwitchRow {

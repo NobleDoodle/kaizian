@@ -231,7 +231,7 @@ apps_return_after_terminal() {
   # The page it came from, and a re-read with it: the application it was about
   # is either gone now or still there, and both are answers the list has to
   # give rather than keep from before.
-  omarchy-shell omacontrol showPage apps.list >/dev/null 2>&1
+  kaizian-settings apps.list >/dev/null 2>&1
 }
 
 # Making a launcher, with the answers already in hand.

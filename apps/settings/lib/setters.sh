@@ -234,13 +234,8 @@ plugin_cmd() {
   # that takes no id.
   [[ $action == updates ]] && { plugin_updates; return; }
   [[ $action == updates-cached ]] && { plugin_updates_cache; return; }
-  # Everything the page reads, and the two halves of the marketplace lookup:
-  # `directory` is the cache, `directory-fetch` asks only if a check is owed,
-  # and `directory-refresh` is the button that always asks.
+  # Everything the page reads.
   [[ $action == poll ]] && { plugins_report; return; }
-  [[ $action == directory ]] && { plugin_directory_cached; return; }
-  [[ $action == directory-fetch ]] && { plugin_directory_fetch; return; }
-  [[ $action == directory-refresh ]] && { plugin_directory_refresh; return; }
   [[ $action == self ]] && { self_update_state; return; }
   [[ $action == self-check ]] && { self_check; return; }
   # Adding is the one action whose argument is a git URL rather than an id:

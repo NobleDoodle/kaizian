@@ -164,8 +164,8 @@ overview_updates() {
   local pending plugins version channel
   pending=$(packages_pending_cached)
   plugins=$(plugin_updates_cache)
-  version=$(omarchy_version)
-  channel=$(omarchy_channel)
+  version=$(kaizian_version)
+  channel=$(kaizian_channel)
 
   jq -cn \
     --argjson pending "${pending:-{\}}" \
@@ -173,14 +173,12 @@ overview_updates() {
     --arg version "$version" \
     --arg channel "$channel" '''
     ( [ $pending.items[]? ] ) as $items
-    # Kaizian ships as a package like everything else, so its own row is that
-    # package pulled out of the list and named properly.
-    | ( $items | map(select(.name == "omarchy" or .name == "omarchy-dev")) | first ) as $omarchy
     | ( [ $plugins.results // {} | to_entries[] | select(.value > 0) | .key ] ) as $behind
     | { checkedAt: ($pending.checkedAt // 0),
         version: $version,
         channel: $channel,
-        omarchy: (if $omarchy then { available: $omarchy.available } else null end),
+        # Kaizian ships as several packages, so its row stands for all of them.
+        kaizian: [ $items[] | select(.kaizian == true) | .name ],
         packages: ($items | length),
         plugins: $behind }'''
 }
@@ -210,14 +208,12 @@ overview_state() {
   par_run toggles overview_toggles
   par_run attention overview_attention
   par_run updates overview_updates
-  par_run news news_cached
   par_run dismissed overview_dismissed
   par_wait
-  local toggles attention uptime updates news
+  local toggles attention uptime updates
   toggles=$(par_get toggles '[]')
   attention=$(par_get attention '[]')
   updates=$(par_get updates '{}')
-  news=$(par_get news '{}')
   local dismissed
   dismissed=$(par_get dismissed '[]')
   par_end
@@ -232,11 +228,10 @@ overview_state() {
     --argjson attention "${attention:-[]}" \
     --argjson uptime "${uptime:-0}" \
     --argjson updates "${updates:-{\}}" \
-    --argjson news "${news:-{\}}" \
     --argjson dismissed "${dismissed:-[]}" \
     '{ toggles: $toggles,
        attention: [ $attention[] | select((.id // "") as $id | $dismissed | index($id) == null) ],
-       uptime: $uptime, updates: $updates, news: $news }'
+       uptime: $uptime, updates: $updates }'
 }
 
 # The three switches the bar's gear counts, from the same readers the page

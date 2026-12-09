@@ -9,7 +9,11 @@
 SECURITY_UFW_CONF=/etc/ufw/ufw.conf
 SECURITY_UFW_DEFAULTS=/etc/default/ufw
 SECURITY_UFW_RULES=(/etc/ufw/user.rules /etc/ufw/user6.rules)
-SECURITY_PAM_SUDO=/etc/pam.d/sudo
+# Debian keeps the ways of signing in in common-auth, where pam-auth-update puts
+# them and which sudo, polkit and the login screen include. The other two are for
+# a line written into one of them by hand.
+SECURITY_PAM_DIR="${OMACONTROL_PAM_DIR:-/etc/pam.d}"
+SECURITY_PAM_FILES=(common-auth sudo polkit-1)
 SECURITY_UFW_AFTER=/etc/ufw/after.rules
 SECURITY_SSHD_CONFIG=/etc/ssh/sshd_config
 
@@ -133,8 +137,8 @@ security_firewall() {
 # They do not say whether fingerprint or FIDO2 is set up. Their remove entries
 # show once the package is installed, and both setup scripts install it before
 # they enrol a print or register a key, so a setup that failed halfway would
-# read as done. PAM is the last thing either writes, so the line in sudo's
-# stack is the answer.
+# read as done. What signs you in is the PAM stack, so the module's line there
+# is the answer.
 SECURITY_SIGN_IN=(fingerprint fido2 sshd)
 
 # Whether sshd takes a password, read the way sshd reads it: the first value
@@ -167,6 +171,22 @@ security_sshd_passwords() {
     END { if (!done) print ((pa != "no" || kbd != "no") ? "true" : "false") }'
 }
 
+# Whether a PAM module is in use, commented-out lines aside.
+security_pam_has() {
+  grep -qsE "^[^#]*\b$1\.so" "${SECURITY_PAM_FILES[@]/#/$SECURITY_PAM_DIR/}"
+}
+
+# Debian's OpenSSH server is ssh.service, or ssh.socket where it is started on
+# the first connection. Started by hand and never enabled is still a server
+# taking connections.
+security_ssh_running() {
+  local unit
+  for unit in ssh.service ssh.socket; do
+    [[ $(capture systemctl is-active "$unit") == active ]] && return 0
+  done
+  return 1
+}
+
 security_sign_in() {
   local script
   script=$(menu_entries | jq -r --args '. as $menu | $ARGS.positional[] as $id
@@ -175,10 +195,9 @@ security_sign_in() {
     | "if \($when); then echo \"\($id)\t\($side)\ttrue\"; else echo \"\($id)\t\($side)\tfalse\"; fi"' \
     "${SECURITY_SIGN_IN[@]}")
   local fingerprint=false fido2=false sshd_running=false passwords entries
-  grep -q 'pam_fprintd\.so' "$SECURITY_PAM_SUDO" 2>/dev/null && fingerprint=true
-  grep -q 'pam_u2f\.so' "$SECURITY_PAM_SUDO" 2>/dev/null && fido2=true
-  # Started by hand and never enabled is still a server taking connections.
-  [[ $(capture systemctl is-active sshd) == active ]] && sshd_running=true
+  security_pam_has pam_fprintd && fingerprint=true
+  security_pam_has pam_u2f && fido2=true
+  security_ssh_running && sshd_running=true
   passwords=$(security_sshd_passwords)
   # An Kaizian older than these entries, or a menu someone has trimmed, has
   # nothing for a button to run.

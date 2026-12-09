@@ -17,7 +17,7 @@
 #   menu.sh          the Kaizian menu definition: groups, actions, icon fonts
 #   herdr.sh         ~/.config/herdr/config.toml
 #   tmux.sh          ~/.config/tmux/tmux.conf
-#   neovim.sh        ~/.config/nvim/lua/config/options.lua
+#   neovim.sh        ~/.config/nvim: init.lua, or LazyVim's options.lua
 #   bindings.sh      Hyprland keybindings
 #   wifi.sh          NetworkManager
 #   bluetooth.sh     BlueZ, through Kaizian's power and device wrappers
@@ -30,7 +30,6 @@
 #   security.sh      what can reach this machine, and how you sign in to it
 #   hosts.sh         /etc/hosts, read; edited only in the reader's own editor
 #   usage.sh         what the coding agent has been spending
-#   news.sh          headlines from omarchy.org — the one outbound request
 #   apps.sh          every application, and what this desktop does with it
 #   about.sh         what this machine is
 #   branding.sh      the ASCII the screensaver and About screen draw
@@ -45,7 +44,7 @@ OMACONTROL_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
 # itself: it is started from the window's own copy, which is not on any PATH.
 OMACONTROL_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
-for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux neovim bindings themes wifi bluetooth power audio disk processes packages security hosts apps usage news about branding overview migrate lockscreen system_layout setters state; do
+for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux neovim bindings themes wifi bluetooth power audio disk processes packages security hosts apps usage about branding overview migrate lockscreen system_layout setters state; do
   # shellcheck source=/dev/null
   source "$OMACONTROL_LIB/$module.sh"
 done
@@ -84,7 +83,6 @@ case ${1:-state} in
   hosts) shift; hosts_cmd "$@" ;;
   apps) shift; apps_cmd "$@" ;;
   usage) shift; usage_cmd "$@" ;;
-  news) shift; news_cmd "$@" ;;
   about) shift; about_cmd "$@" ;;
   lockscreen) shift; lockscreen_cmd "$@" ;;
   layout) shift; system_layout_cmd "$@" ;;
@@ -100,8 +98,6 @@ usage:
   omacontrol agents list | run <agent-id>
   omacontrol plugin self | plugin self-check     (is this window itself behind?)
   omacontrol plugin poll | plugin site <id>      (what the page reads; the plugin's own repository)
-  omacontrol plugin directory | directory-fetch | directory-refresh
-                                         (what plugins.omarchy.org says: verified, author, hearts)
   omacontrol search                      (every setting the pages declare, for the search box)
   omacontrol bar move <widget-id> left|center|right | bar shift <widget-id> up|down
                  | bar enable|disable <widget-id>   (in or out of the bar, settings and place kept)
@@ -125,13 +121,12 @@ usage:
   omacontrol disk poll | breakdown | mount|unmount <device> | trim | snapshot | open <path>
   omacontrol processes poll | end|kill <pid>... | renice <pid> <nice>
   omacontrol overview poll | switches | watch | toggle nightlight|dnd|awake|dictation | dismiss <id>
-  omacontrol packages poll | refresh | fetch | stale | info <name> | update | clean | orphans | pacnew
+  omacontrol packages poll | refresh | fetch | stale | info <name> | update | clean | orphans | conffiles
                  | remove <name> | pick | site <name> | log
   omacontrol security poll              (the firewall's open ports, what is behind them, and how you sign in)
   omacontrol hosts list | edit                (/etc/hosts: what it adds, and the reader's editor to change it)
   omacontrol usage poll | refresh [provider]
-  omacontrol news poll | fetch | stale | open <url>
-  omacontrol about poll | channel <stable|rc|dev> | copy
+  omacontrol about poll | channel <stable|test|dev> | copy
 USAGE
     exit 1 ;;
 esac

@@ -21,7 +21,7 @@ die() { echo "omacontrol: $*" >&2; exit 1; }
 # what this window hands it is often a document read from a private file:
 # shell.json, with whatever tokens and keys a widget keeps in its settings; the
 # store, which holds those settings while the widget is switched off; a
-# plugin's remote, which can carry credentials. A marketplace review found the
+# plugin's remote, which can carry credentials. A review found the
 # whole of shell.json going past that way on every state read.
 #
 # So no value reaches jq through argv. Each `--arg` and `--argjson` travels in

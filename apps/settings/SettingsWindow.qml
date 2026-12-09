@@ -30,13 +30,24 @@ Item {
   readonly property TextField searchInput: searchField.item as TextField
 
   function show() {
+    leaving = false
     window.visible = true
     refresh()
     if (String(pageId).indexOf("lockscreen") === 0 && !lockscreenLoaded)
       reloadLockscreen()
   }
-  // An application: closing the window is quitting it.
-  function hide() { Qt.quit() }
+  // An application: closing the window is quitting it. But quitting kills the
+  // command still running, and most buttons that close the window have just
+  // started one — the update, the channel switch, a setup script. So the window
+  // goes at once and the application when that command has handed off. Asked a
+  // beat later, since some callers hide first and run second.
+  property bool leaving: false
+  function hide() {
+    leaving = true
+    window.visible = false
+    Qt.callLater(quitWhenIdle)
+  }
+  function quitWhenIdle() { if (leaving && !applyProc.running) Qt.quit() }
   function close() { hide() }
 
   // ---------------- palette ------------------------------------------------
@@ -344,7 +355,7 @@ Item {
   Poller { id: packageInfoPoll; onParsed: function(value) { root.packageInfo = value } }
 
   // The Plugins page reports as much as it configures: what each plugin
-  // declares, what it occupies, and what plugins.omarchy.org says about it.
+  // declares, what it occupies, and where it was cloned from.
   // None of that belongs in the state document — a state read happens after
   // every write anywhere in the window — so the page polls for it, like Disk,
   // Packages and Apps. `plugins` stays in the document for the Bar page's
@@ -379,26 +390,6 @@ Item {
   Poller { id: pluginUpdatesPoll; onParsed: function(value) { root.pluginUpdateCache = value } }
   Poller { id: pluginUpdateStart; onParsed: function(value) { root.pluginUpdateCache = value } }
 
-  // The marketplace is the network, so it is asked for and never assumed.
-  // `directory-fetch` compares the cache's age itself and does nothing if the
-  // last answer is under a day old, so the page may ask on open without that
-  // being a request; the Check button is `directory-refresh`, which always
-  // asks. Both go through the same process, so the page shows "Checking…" for
-  // an automatic check exactly as it does for one the reader asked for.
-  property bool pluginDirectorySyncing: false
-  function refreshPluginDirectory() { pluginDirectory("directory-refresh") }
-  function fetchPluginDirectory() { pluginDirectory("directory-fetch") }
-  function pluginDirectory(action) {
-    if (pluginDirectorySync.running) return
-    pluginDirectorySyncing = true
-    pluginDirectorySync.command = ["bash", root.helperPath, "plugin", action]
-    pluginDirectorySync.running = true
-  }
-  Process {
-    id: pluginDirectorySync
-    onRunningChanged: if (!running) { root.pluginDirectorySyncing = false; root.pollPlugins() }
-  }
-
   // Brightness is a reading, not a setting: the media keys and Kaizian's own
   // OSD move it, and on a desktop monitor asking costs a DDC round trip over
   // the video cable. So it is not in the state document — the Displays page
@@ -430,23 +421,6 @@ Item {
   function pollHosts() { pollInto(hostsPoll, ["hosts", "list"]) }
   Poller { id: hostsPoll; onParsed: function(value) { root.hostsLive = value } }
 
-  // The one outbound request this window makes. Asking is free: `news fetch`
-  // checks the cache's age itself and does nothing if it is still warm, so the
-  // page can ask on every open and on a timer without either being a request.
-  //
-  // No "asked once" flag. There was one, and it made the half-hourly timer
-  // ornamental — the second call returned early for the life of the window,
-  // which is exactly the window this is for.
-  function fetchNews() {
-    if (newsFetch.running) return
-    newsFetch.command = ["bash", root.helperPath, "news", "fetch"]
-    newsFetch.running = true
-  }
-  Process {
-    id: newsFetch
-    onRunningChanged: if (!running) root.pollOverview()
-  }
-
   property var processesLive: null
   readonly property var processes: processesLive !== null ? processesLive : ({})
   function pollProcesses() { pollInto(processPoll, ["processes", "poll"]) }
@@ -454,8 +428,8 @@ Item {
 
   // A poll asked for while one is in flight is *owed*, not dropped. Dropped
   // was the first version, and it cost every action on every live page up to a
-  // full poll interval of staleness: marking a headline read wrote the store
-  // immediately and the star sat there for another five seconds, because the
+  // full poll interval of staleness: dismissing a notice wrote the store
+  // immediately and the notice sat there for another five seconds, because the
   // poll that would have noticed was refused while the timer's own poll — which
   // had already read the old value — finished.
   //
@@ -1123,7 +1097,8 @@ Item {
   function pageAvailable(id) {
     switch (id) {
     case "apps.tmux": return state.tmux === undefined || state.tmux.installed !== false
-    case "apps.nvim": return state.nvim === undefined || state.nvim.installed !== false
+    case "apps.nvim": return state.nvim === undefined
+      || (state.nvim.installed !== false && state.nvim.editable !== false)
     case "apps.herdr": return state.herdr === undefined || state.herdr.installed !== false
     default: return true
     }
@@ -1429,14 +1404,13 @@ Item {
 
   // A live page's own reader, re-run once the write it asked for has actually
   // finished. Pages used to call their poller on the line after `run`, which
-  // races the write: `news read` marks a headline in the store while the poll
-  // that would notice is already reading it, so the star cleared five seconds
-  // later on the next tick instead of at once.
+  // races the write: dismissing a notice marks it in the store while the poll
+  // that would notice is already reading it, so it went five seconds later on
+  // the next tick instead of at once.
   function pollFor(args) {
     if (!args || args.length === 0) return
     switch (String(args[0])) {
       case "overview": pollOverview(); return
-      case "news": pollOverview(); return
       case "disk": pollDisk(); return
       case "processes": pollProcesses(); return
       case "packages": pollPackages(); return
@@ -1486,7 +1460,6 @@ Item {
       case "packages": return []
       case "apps": return []
       case "usage": return []
-      case "news": return []
       case "about": return []
       case "set": return slicesForKey(args.length > 1 ? args[1] : "")
     }
@@ -1505,7 +1478,7 @@ Item {
     // hear back. Re-reading the whole document for a mount would be seconds
     // spent to learn nothing.
     return command === "overview" || command === "disk" || command === "processes"
-      || command === "packages" || command === "apps" || command === "usage" || command === "news"
+      || command === "packages" || command === "apps" || command === "usage"
       || command === "about"
       // Opening an editor changes nothing until the editor is closed.
       || command === "hosts"
@@ -1606,6 +1579,7 @@ Item {
     }
     onRunningChanged: if (!running) {
       root.busy = false
+      if (root.leaving) { root.quitWhenIdle(); return }
       // What the change was about, answered now; everything else a beat
       // later. The wait used to come first, so a click that had already
       // landed sat there for 400ms before the window even asked what it did.
@@ -1927,7 +1901,7 @@ Item {
     implicitWidth: Style.space(1200)
     implicitHeight: Style.space(820)
     // Closed by Hyprland (killactive, the window's close) is quit as well.
-    onVisibleChanged: if (!visible) Qt.quit()
+    onVisibleChanged: if (!visible && !root.leaving) root.hide()
 
     Rectangle {
       id: card

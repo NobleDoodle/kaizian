@@ -156,8 +156,8 @@ Ui.SectionBody {
         value: root.app.formatDuration(root.about.uptimeSeconds)
       }
 
-      // Dated from Kaizian's install log, which is the closest
-      // thing an Arch install has to a birthday.
+      // Dated from Kaizian's install log, or from the image it was installed
+      // from when the log is gone.
       Ui.Divider { visible: !searchHidden && root.known(root.about.osAgeDays) }
 
       Ui.SpecRow {
@@ -218,7 +218,7 @@ Ui.SectionBody {
       label: "Release channel"
       description: root.known(root.about.channel) && root.about.channel !== "stable"
         ? root.about.channel + " takes updates before they reach stable" : ""
-      options: ["stable", "rc", "dev"]
+      options: ["stable", "test", "dev"]
       value: root.about.channel !== undefined ? root.about.channel : ""
       onPicked: function(next) {
         if (next === root.about.channel) return

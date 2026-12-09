@@ -1,0 +1,146 @@
+#!/bin/bash
+# tests/run.sh: checks Settings' reader (bin/omacontrol) against the Kaizian commands
+# and Debian paths it relies on. Everything runs in a scratch HOME with a PATH of
+# stand-ins, so nothing on this machine is read, launched or changed.
+set -u
+APP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+T=$(mktemp -d) || exit 1
+trap 'rm -rf "$T"' EXIT
+mkdir -p "$T"/{bin,home,run,tmp,pam.d,omarchy/default/omarchy}
+chmod 700 "$T/run"
+fails=0 count=0
+
+stub() { printf '#!/bin/bash\n%s\n' "$2" >"$T/bin/$1"; chmod +x "$T/bin/$1"; }
+om() {
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
+    LANG=C.UTF-8 TZ=UTC USER=tester OMARCHY_PATH="$T/omarchy" OMACONTROL_PAM_DIR="$T/pam.d" \
+    OMACONTROL_READ_DRAIN=0.2 bash "$APP/bin/omacontrol" "$@"
+}
+is() { # <what> <expected> <actual>
+  count=$((count + 1))
+  if [[ $2 == "$3" ]]; then echo "ok    $1"
+  else echo "FAIL  $1"; echo "      expected: $2"; echo "      got:      $3"; fails=$((fails + 1)); fi
+}
+# What the last action handed to a terminal or a browser. It is detached, so wait for it.
+launched() {
+  local i
+  for i in {1..40}; do [[ -s $T/launched ]] && break; sleep 0.05; done
+  cat "$T/launched" 2>/dev/null; rm -f "$T/launched"
+}
+
+for c in omarchy-launch-floating-terminal-with-presentation xdg-open; do
+  stub "$c" "printf '%s' \"\$*\" >'$T/launched'"
+done
+for c in omarchy omarchy-shell omarchy-default-browser hyprctl upower nmcli voxtype omarchy-toggle-idle \
+         omarchy-cmd-present omarchy-toggle-nightlight ss ufw docker lsblk findmnt sudo curl; do
+  stub "$c" 'exit 1'
+done
+stub fastfetch "echo '[]'"
+stub kaizian-version 'echo 0.1.0-alpha'
+stub kaizian-channel '[[ ${1:-current} == current ]] && echo test'
+stub kaizian-last-update 'echo 1790000000'
+stub dpkg-query 'case "$*" in
+  *Installed-Size*) printf "ii \t10\tkaizian-hyprbars\t1\nii \t20\tbash\t5\nrc \t5\tgone\t1\n" ;;
+  *Status-Abbrev*) printf "ii \nii \nrc \n" ;;
+esac'
+stub apt-mark 'echo bash'
+stub apt-get 'exit 0'
+stub apt-cache 'exit 0'
+stub apt 'case "$*" in *--upgradable*)
+  echo "kaizian-hyprbars/trixie-kaizian-stable 2 amd64 [upgradable from: 1]"
+  echo "hyprland/trixie-kaizian-stable 3 amd64 [upgradable from: 2]"
+  echo "bash/stable-updates 6 amd64 [upgradable from: 5]" ;;
+esac'
+stub systemctl '[[ $* == "is-active ssh.service" && -e '"$T"'/ssh-on ]] && echo active || echo inactive'
+cat >"$T/omarchy/default/omarchy/omarchy-menu.jsonc" <<'MENU'
+{ "setup.security.fingerprint": {"label":"Fingerprint","when":"true","action":"true"},
+  "setup.security.fido2": {"label":"Fido2","action":"true"},
+  "setup.security.sshd": {"label":"SSHD","action":"true"},
+  "remove.security.sshd": {"label":"SSHD","when":"false","action":"true"} }
+MENU
+
+echo "== About"
+about=$(om about poll)
+is "version, channel and package count" '["0.1.0-alpha","test",2]' "$(jq -c '[.version, .channel, .packages]' <<<"$about")"
+is "last update from epoch seconds" 1790000000 "$(jq .lastUpdateAt <<<"$about")"
+is "last update in words" "Monday, September 21 2026 at 14:13" "$(jq -r .lastUpdate <<<"$about")"
+stub kaizian-last-update 'echo 2026-09-21T14:13:20+00:00'
+is "last update from ISO 8601" 1790000000 "$(om about poll | jq .lastUpdateAt)"
+for ch in stable test dev; do
+  om about channel "$ch"; is "channel $ch" "kaizian-channel set $ch" "$(launched)"
+done
+for ch in rc edge "" "dev; id"; do
+  om about channel "$ch" 2>/dev/null
+  is "channel '$ch' is refused" "" "$(sleep 0.2; cat "$T/launched" 2>/dev/null)"
+done
+
+echo "== Packages and Overview"
+om packages refresh >/dev/null
+pk=$(om packages poll)
+is "Kaizian's waiting packages" '["hyprland","kaizian-hyprbars"]' "$(jq -c '[.pending[] | select(.kaizian) | .name]' <<<"$pk")"
+is "conffiles is counted" number "$(jq -r '.conffiles | type' <<<"$pk")"
+is "one last update for both pages" 1790000000 "$(jq .updatedAt <<<"$pk")"
+is "Overview's updates" '["0.1.0-alpha","test",3,["hyprland","kaizian-hyprbars"]]' \
+  "$(om overview poll | jq -c '.updates | [.version, .channel, .packages, .kaizian]')"
+om packages update; is "update runs kaizian-update" "kaizian-update" "$(launched)"
+om packages conffiles; is "conffiles looks for dpkg's copies" yes "$([[ $(launched) == *dpkg-dist*ucf-dist* ]] && echo yes)"
+om disk snapshot; is "snapshot goes through snapper and Limine" yes \
+  "$([[ $(launched) == *"snapper -c root create"*"/usr/local/sbin/limine-snapper-sync" ]] && echo yes)"
+
+echo "== Security"
+signin() { om security poll | jq -c '.signIn | [.fingerprint.active, .fido2.active, .sshd.active]'; }
+printf '@include common-auth\n' >"$T/pam.d/sudo"
+printf '#auth sufficient pam_fprintd.so\nauth required pam_unix.so\n' >"$T/pam.d/common-auth"
+is "nothing set up" '[false,false,false]' "$(signin)"
+printf 'auth [success=2 default=ignore] pam_fprintd.so max-tries=1\nauth sufficient pam_u2f.so cue\n' >"$T/pam.d/common-auth"
+touch "$T/ssh-on"
+is "common-auth and ssh.service" '[true,true,true]' "$(signin)"
+
+echo "== Neovim"
+nv="$T/home/.config/nvim"
+field() { om nvim state | jq -c "[(.path | ltrimstr(\"$nv/\")), .editable, .values.number, .values.tabstop]"; }
+is "no config: init.lua, Neovim's defaults" '["init.lua",true,false,8]' "$(field)"
+om nvim set number true
+is "a change makes init.lua" "vim.opt.number = true" "$(cat "$nv/init.lua")"
+is "and is read back" '["init.lua",true,true,8]' "$(field)"
+mkdir -p "$nv/lua/config"; echo 'vim.opt.tabstop = 3' >"$nv/lua/config/options.lua"
+is "options.lua nothing loads is left alone" '["init.lua",true,true,8]' "$(field)"
+echo 'require("config.options")' >"$nv/init.lua"
+is "options.lua init.lua loads" '["lua/config/options.lua",true,false,3]' "$(field)"
+echo 'require("config.lazy")' >"$nv/init.lua"
+echo '{ "LazyVim/LazyVim", import = "lazyvim.plugins" },' >"$nv/lua/config/lazy.lua"
+is "LazyVim: its file and its defaults" '["lua/config/options.lua",true,true,3]' "$(field)"
+rm -rf "$nv"; mkdir -p "$nv"; echo 'set number' >"$nv/init.vim"
+is "init.vim is not editable" false "$(om nvim state | jq .editable)"
+om nvim set number true 2>/dev/null
+is "and no init.lua is put beside it" init.vim "$(ls "$nv")"
+
+echo "== Plugins"
+stub omarchy 'echo "[{\"id\":\"a.one\",\"name\":\"One\",\"enabled\":true},{\"id\":\"b.two\",\"name\":\"Two\"}]"'
+p="$T/home/.config/omarchy/plugins"
+for pair in "a.one git@github.com:acme/one.git" "b.two https://user:secret@example.com/acme/two.git"; do
+  d=$p/${pair%% *}; mkdir -p "$d"
+  echo "{\"id\":\"${pair%% *}\",\"version\":\"1.2\",\"author\":\"Acme\"}" >"$d/manifest.json"
+  env -i PATH=/usr/bin:/bin HOME="$T/home" git init -q "$d"
+  env -i PATH=/usr/bin:/bin HOME="$T/home" git -C "$d" remote add origin "${pair#* }"
+done
+is "local report, sign-in left out" \
+  '[["a.one","1.2","Acme","https://github.com/acme/one"],["b.two","1.2","Acme","https://example.com/acme/two"]]' \
+  "$(om plugin poll | jq -c '[.items[] | [.id, .version, .author, .repo]]')"
+om plugin site a.one; is "site opens the repository" "https://github.com/acme/one" "$(launched)"
+
+echo "== Removed, and not coming back"
+for c in "news poll" "plugin directory-fetch x"; do
+  # shellcheck disable=SC2086
+  om $c >/dev/null 2>"$T/err"; is "'$c' is gone" yes "$(grep -qE 'usage|unknown' "$T/err" && echo yes)"
+done
+# Bracketed so that the same search over this directory does not find itself.
+is "no upstream or other-distribution references" "" "$(grep -rnE \
+  'omarchy[.]org|omarchy[p]lugins|pac[n]ew|pac[m]an|make[p]kg|mkinit[c]pio|systemd[-]boot|sb[c]tl|\b[A]rch\b|\b[A]UR\b|/etc/kaizian[-]image|is-active [s]shd|"[r]c"|"[e]dge"|37[s]ignals|Base[c]amp|omarchy-([v]ersion|[c]hannel|[u]pdate|[s]napshot)\b' "$APP")"
+bad=""
+for f in "$APP/bin/omacontrol" "$APP/kaizian-settings" "$APP"/lib/*.sh "$APP"/tests/*.sh; do bash -n "$f" || bad+=" $f"; done
+is "every script parses" "" "$bad"
+
+echo
+echo "$((count - fails)) of $count passed"
+((fails == 0))
