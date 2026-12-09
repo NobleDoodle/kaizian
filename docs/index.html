@@ -420,41 +420,41 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 2 &middot; First-Class Floating Mode</h3>
+              <h3>Phase 2 &middot; De-Arch &amp; Fix Settings/Menus</h3>
+              <span class="phase-badge is-next">Up Next</span>
+            </div>
+            <p>
+              <strong>Blocking priority before further work:</strong> strip 37signals/vendor webapps, external feeds, and unrelated stubs; retire all Arch/<code>pacman</code>/<code>mkinitcpio</code>/<code>.pacnew</code> specifics; ship native <code>kaizian-update</code>, <code>kaizian channel</code>, <code>kaizian-debug</code>, and Debian PAM; and fix every Settings page and Menu entry.
+            </p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>Phase 3 &middot; First-Class Floating Mode</h3>
               <span class="phase-badge is-next">In Progress</span>
             </div>
             <p>
-              <strong>Done:</strong> floating <code>kaizian-hyprbars</code> titlebars, Settings &gt; Windows controls, Theme Sync / blurred corner fixes, and minimize to dock/taskbar. <strong>Next:</strong> Windows 11-style snapping hotkeys (<code>kaizian-snap</code>), pre-snap memory, edge-drag previews, and Snap Layouts.
+              <strong>Done:</strong> floating <code>kaizian-hyprbars</code> titlebars, Settings &gt; Windows controls, Theme Sync / blurred corner fixes, and minimize to dock/taskbar. <strong>After Phase 2:</strong> Windows 11-style snapping hotkeys (<code>kaizian-snap</code>), pre-snap memory, edge-drag previews, and Snap Layouts.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 3 &middot; Signed APT Repo &amp; Channels</h3>
+              <h3>Phase 4 &middot; Signed APT Repo &amp; .debs</h3>
               <span class="phase-badge is-next">In Progress</span>
             </div>
             <p>
-              <strong>Live:</strong> signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT repo + <code>kaizian-archive-keyring</code> with zero-rebuild promotion. <strong>Next:</strong> native <code>kaizian-update</code>, <code>kaizian channel</code>, <code>kaizian-debug</code>, and migrating remaining binaries to <code>.deb</code> packages.
+              <strong>Live:</strong> signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT repo + <code>kaizian-archive-keyring</code> with zero-rebuild promotion. <strong>After Phase 3:</strong> migrate remaining binaries, installers, and first-party components to <code>.deb</code> packages.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 4 &middot; Kaizian App Forks &amp; PAM</h3>
+              <h3>Phases 5–8 &middot; Forks, Plugins, Core &amp; 1.0</h3>
               <span class="phase-badge">Planned</span>
             </div>
             <p>
-              Independent Kaizian forks and <code>.deb</code> packages for all 7 migrated apps (<code>kaizian-snap</code>, <code>kaizian-plain</code>, <code>kaizian-calc</code>, <code>kaizian-write</code>, <code>kaizian-aether</code>, <code>kaizian-screensaver</code>, <code>kaizian-disktree</code>), plus Debian fingerprint/FIDO2 PAM and remaining CLI ports.
-            </p>
-          </article>
-
-          <article class="roadmap-card">
-            <div class="roadmap-head">
-              <h3>Phases 5–7 &middot; Plugins, Native Core &amp; 1.0</h3>
-              <span class="phase-badge">Planned</span>
-            </div>
-            <p>
-              Drop-in <code>kaizian plugin</code> CLI auto-adapting Qt 6.8.2 QML and Hyprland 0.55 Lua differences with offscreen validation and crash quarantine + isolated legacy compatibility shim, native <code>kaizian-core</code> / <code>kaizian-shell</code>, NVIDIA 550 validation, and reproducible 1.0 ISO backed by Debian security updates and <code>trixie-kaizian-security</code>.
+              First-party forks for all 7 migrated apps, drop-in <code>kaizian plugin</code> CLI (Qt 6.8.2 + Hyprland 0.55 guards, offscreen checks, crash quarantine + isolated compat shim), native <code>kaizian-core</code> / <code>kaizian-shell</code>, NVIDIA 550 validation, and reproducible 1.0 baseline.
             </p>
           </article>
         </div>

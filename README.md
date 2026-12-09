@@ -130,7 +130,7 @@ tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=u
 
 ## Community & Roadmap
 
-- **[ROADMAP.md](ROADMAP.md)** — Phased plan covering ABI-locked `kaizian-hyprbars` on Debian `trixie-backports`, first-class Floating Mode with dynamic headers and snapping, Kaizian's signed APT repository with `dev`/`test`/`stable` channels, drop-in plugin compatibility, and full independence.
+- **[ROADMAP.md](ROADMAP.md)** — Phased plan prioritizing full de-Arch cleanup, stripping unnecessary vendor/upstream clutter, and fixing every Settings and Menu option (Phase 2) before resuming Floating Mode snapping, `.deb` packaging, app forks, drop-in plugin compatibility, and 1.0 independence.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — Packaging conventions, isolated testing instructions, and pull request checklist.
 - **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Ground rules for civil, collaborative, on-topic discussion.
 - **[SECURITY.md](SECURITY.md)** — Private, anonymous vulnerability reporting via GitHub Security Advisories.
