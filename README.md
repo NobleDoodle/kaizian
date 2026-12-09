@@ -130,7 +130,7 @@ tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=u
 
 ## Community & Roadmap
 
-- **[ROADMAP.md](ROADMAP.md)** — Phased plan prioritizing full de-Arch cleanup, stripping unnecessary vendor/upstream clutter, and fixing every Settings and Menu option (Phase 2) before resuming Floating Mode snapping, `.deb` packaging, app forks, drop-in plugin compatibility, and 1.0 independence.
+- **[ROADMAP.md](ROADMAP.md)** — Phased plan covering completed Phase 0–2 stabilizers, packaging baselines, de-Arch cleanup, and Settings/Menu fixes, with Floating Mode snapping (`kaizian-snap`), `.deb` packaging, app forks, drop-in plugin compatibility, and 1.0 independence up next.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — Packaging conventions, isolated testing instructions, and pull request checklist.
 - **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Ground rules for civil, collaborative, on-topic discussion.
 - **[SECURITY.md](SECURITY.md)** — Private, anonymous vulnerability reporting via GitHub Security Advisories.
