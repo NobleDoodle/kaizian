@@ -44,7 +44,7 @@ OMACONTROL_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
 # itself: it is started from the window's own copy, which is not on any PATH.
 OMACONTROL_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
-for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux neovim bindings themes wifi bluetooth power audio disk processes packages security hosts apps usage about branding overview migrate lockscreen system_layout setters state; do
+for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux neovim bindings themes wifi bluetooth power audio disk processes packages security hosts apps usage about branding overview migrate lockscreen system_layout themesync setters state; do
   # shellcheck source=/dev/null
   source "$OMACONTROL_LIB/$module.sh"
 done
@@ -82,6 +82,7 @@ case ${1:-state} in
   security) shift; security_cmd "$@" ;;
   hosts) shift; hosts_cmd "$@" ;;
   apps) shift; apps_cmd "$@" ;;
+  themesync) shift; themesync_cmd "$@" ;;
   usage) shift; usage_cmd "$@" ;;
   about) shift; about_cmd "$@" ;;
   lockscreen) shift; lockscreen_cmd "$@" ;;

@@ -671,9 +671,9 @@ Panel {
     || (refreshProcess.running && (root.activeTarget === "icons" || root.activeTarget === "all"))
   readonly property string folderMode: ["background", "accent", "border", "yaru"].indexOf(String(iconStatus.mode)) !== -1
     ? String(iconStatus.mode) : "accent"
-  readonly property string iconSet: ["yaru", "adwaita"].indexOf(String(iconStatus.icon_set)) !== -1
+  readonly property string iconSet: ["yaru", "adwaita", "whitesur"].indexOf(String(iconStatus.icon_set)) !== -1
     ? String(iconStatus.icon_set) : "reversal"
-  readonly property var iconSetLabels: ({ reversal: "Reversal", yaru: "Yaru", adwaita: "Adwaita" })
+  readonly property var iconSetLabels: ({ reversal: "Reversal", yaru: "Yaru", adwaita: "Adwaita", whitesur: "WhiteSur" })
   readonly property bool iconCovers: iconStatus.covers !== false
   readonly property bool coversApply: root.iconSet === "reversal"
   readonly property var folderModes: [
@@ -984,6 +984,7 @@ Panel {
       if (key === "r") { root.setIconSet("reversal"); return }
       if (key === "y") { root.setIconSet("yaru"); return }
       if (key === "d") { root.setIconSet("adwaita"); return }
+      if (key === "w") { root.setIconSet("whitesur"); return }
       if (key === "c") { root.toggleCovers(); return }
       if (key === "a") { root.reapplyIcons(); return }
       if (key === String(root.iconsRowNumber)) { root.iconsOpen = false; return }
@@ -1783,6 +1784,7 @@ Panel {
               { label: "License", value: (root.pluginLicense !== "" ? root.pluginLicense : "MIT")
                   + (root.pluginAuthor !== "" ? " \u00b7 \u00a9 " + root.pluginAuthor : "") },
               { label: "Reversal icons", value: "yeyushengfan258 \u00b7 GPL-3.0" },
+              { label: "WhiteSur icons", value: "vinceliuice \u00b7 GPL-3.0" },
               { label: "Yaru icons", value: "Ubuntu community \u00b7 CC BY-SA 4.0" },
               { label: "Adwaita icons", value: "GNOME Project \u00b7 CC BY-SA 3.0 or LGPL-3.0" }
             ]
@@ -2023,7 +2025,7 @@ Panel {
           Item { width: iconsView.width; height: Style.space(6) }
 
           PanelSectionHeader {
-            text: "Icon set  (r / y / d)"
+            text: "Icon set  (r / y / d / w)"
             foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           }
@@ -2040,7 +2042,9 @@ Panel {
               { value: "yaru", label: "Yaru" + (root.setInstalled("yaru") ? "" : " (not installed)"),
                 tooltip: root.setInstalled("yaru") ? "" : "Not installed: Kaizian ships it (yaru-theme-icon)" },
               { value: "adwaita", label: "Adwaita" + (root.setInstalled("adwaita") ? "" : " (missing)"),
-                tooltip: root.setInstalled("adwaita") ? "" : "Not installed: Kaizian ships it (adwaita-icon-theme)" }
+                tooltip: root.setInstalled("adwaita") ? "" : "Not installed: Kaizian ships it (adwaita-icon-theme)" },
+              { value: "whitesur", label: "WhiteSur" + (root.setInstalled("whitesur") ? "" : " (not installed)"),
+                tooltip: root.setInstalled("whitesur") ? "" : "Not installed: Kaizian ships it" }
             ]
             onChanged: function(value) { root.setIconSet(value) }
           }

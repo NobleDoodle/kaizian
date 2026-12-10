@@ -131,7 +131,7 @@ BarWidget {
     text: "\udb80\udfd8"
     active: root.alertCount > 0
     tooltipText: root.opened ? "Close Theme Sync"
-      : root.alertCount === 0 ? "Open Theme Sync"
+      : root.alertCount === 0 ? "Theme Sync settings"
       : "Open Theme Sync: "
         + (root.installPending ? "1 install pending (press i)"
             : root.updatePending ? "1 service update pending" : "")
@@ -139,7 +139,13 @@ BarWidget {
         + (root.staleCount > 0
             ? panelLoader.item.windowsPhrase(root.staleCount) + " to close for the new theme" : "")
     onPressed: function(buttonCode) {
-      if (buttonCode === Qt.LeftButton) root.togglePanel()
+      // Theme Sync's options live in Settings now. The panel stays for what
+      // needs doing there and then -- an install, a service update, apps to
+      // close for the new theme -- which is what the badge counts.
+      if (buttonCode === Qt.LeftButton) {
+        if (root.opened || root.alertCount > 0) root.togglePanel()
+        else Quickshell.execDetached(["kaizian-settings", "themesync"])
+      }
       // Right click cycles where folders take their color, without opening
       // the panel -- only while Icons is on, so it never changes anything else.
       else if (buttonCode === Qt.RightButton) root.nextFolderColor()
