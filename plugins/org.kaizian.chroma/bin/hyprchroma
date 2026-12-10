@@ -5,8 +5,7 @@ set -euo pipefail
 # from whatever PATH was inherited. Most of these scripts run unattended --
 # from the shell service and from theme hooks -- so a directory someone else
 # can write to appearing earlier in PATH would hand them every command run
-# here; the installer and uninstaller pin it for the same reason even though
-# a person starts those.
+# here.
 # /usr/local/bin and /usr/local/sbin are not in the set -- nothing this plugin
 # invokes lives there, and they are the entries most often left group-writable
 # on a real machine -- and /bin, /sbin and /usr/sbin are usrmerge symlinks to
@@ -205,134 +204,6 @@ target_key() {
   esac
 }
 
-# Additional Apps is one panel row with three frameworks behind it. Removing
-# the row reverts each and remembers how each was set, so putting the row back
-# restores those switches instead of turning them all on.
-framework_apps() {
-  local action=$1 saved_pear saved_thunderbird saved_vesktop
-  if [[ $action == remove ]]; then
-    /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$SETTINGS_FILE" <<'PY'
-import sys; HELPER = sys.argv.pop(1)
-import json, os, stat, subprocess
-from pathlib import Path
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-path = Path(sys.argv[1])
-data = read_dict(path)
-removed = [entry for entry in data.get("removed", []) if isinstance(entry, str)]
-if "apps" not in removed:
-    frameworks = data.get("frameworks") if isinstance(data.get("frameworks"), dict) else {}
-    def flag(key, default):
-        value = frameworks.get(key, default)
-        return value if isinstance(value, bool) else default
-    data["appsSaved"] = {"pear": flag("pear", True), "thunderbird": flag("thunderbird", True),
-                         "vesktop": flag("vesktop", True)}
-    subprocess.run([HELPER, "write-file", "--path", str(path), "--mode", "644"],
-                   input=(json.dumps(data, indent=2) + "\n").encode(), check=True)
-PY
-    "$HYPRCHROMA_SELF" --target=thunderbird --set-enabled=false --quiet || true
-    "$HYPRCHROMA_SELF" --target=vesktop --set-enabled=false --quiet || true
-    "$HYPRCHROMA_SELF" --target=pear --set-enabled=false --quiet || true
-    /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$SETTINGS_FILE" <<'PY'
-import sys; HELPER = sys.argv.pop(1)
-import json, os, stat, subprocess
-from pathlib import Path
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-path = Path(sys.argv[1])
-data = read_dict(path)
-removed = [entry for entry in data.get("removed", []) if entry != "apps"]
-removed.append("apps")
-data["removed"] = sorted(removed)
-subprocess.run([HELPER, "write-file", "--path", str(path), "--mode", "644"],
-               input=(json.dumps(data, indent=2) + "\n").encode(), check=True)
-PY
-  else
-    read -r saved_pear saved_thunderbird saved_vesktop < <(/usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$SETTINGS_FILE" <<'PY'
-import sys; HELPER = sys.argv.pop(1)
-import json, os, stat, subprocess
-from pathlib import Path
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-path = Path(sys.argv[1])
-data = read_dict(path)
-data["removed"] = sorted(entry for entry in data.get("removed", []) if entry != "apps")
-saved = data.pop("appsSaved", None)
-if not isinstance(saved, dict):
-    saved = {"pear": True, "thunderbird": True, "vesktop": True}
-subprocess.run([HELPER, "write-file", "--path", str(path), "--mode", "644"],
-               input=(json.dumps(data, indent=2) + "\n").encode(), check=True)
-print("true" if saved.get("pear") is True else "false",
-      "true" if saved.get("thunderbird") is True else "false",
-      "true" if saved.get("vesktop") is True else "false")
-PY
-)
-    if [[ $saved_thunderbird == true ]]; then
-      "$HYPRCHROMA_SELF" --target=thunderbird --set-enabled=true --quiet || true
-    fi
-    if [[ $saved_vesktop == true ]]; then
-      "$HYPRCHROMA_SELF" --target=vesktop --set-enabled=true --quiet || true
-    fi
-    if [[ $saved_pear == true ]]; then
-      "$HYPRCHROMA_SELF" --target=pear --set-enabled=true --quiet || true
-    fi
-  fi
-}
-
 case "${1:-}" in
   daemon)
     # Kaizian is where the palette comes from, so without it there is nothing
@@ -376,134 +247,6 @@ case "${1:-}" in
   install-hooks)
     install_hooks
     exit 0
-    ;;
-  restore)
-    shift
-    mode="captured"
-    for argument in "$@"; do
-      case "$argument" in
-        --stock) mode="stock" ;;
-        --captured) mode="captured" ;;
-        *) echo "hyprchroma restore: unknown option: $argument" >&2; exit 2 ;;
-      esac
-    done
-    # Every part runs even when one fails, and the failure is reported at the
-    # end: Dark Reader missing python-plyvel once stopped this before GTK and
-    # the rest were put back, on an uninstall that then removed the service.
-    restore_status=0
-    "$HYPRCHROMA_LIB/hyprchroma-dark-reader" --restore --mode="$mode" \
-      --state-dir "$STATE_DIR" --status "$STATUS_FILE" || restore_status=$?
-    # Kaizian has no icon theming of its own to go back to, so stock and
-    # captured both mean each theme's own icons.theme, as it was.
-    if [[ -d $STATE_DIR/icons ]]; then
-      "$HYPRCHROMA_LIB/hyprchroma-icons" revert || restore_status=$?
-    fi
-    "$HYPRCHROMA_LIB/hyprchroma-state" \
-      --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" restore --mode "$mode" || restore_status=$?
-    exit $restore_status
-    ;;
-  framework)
-    # A framework the user does not want is not the same as one switched off.
-    # Off is a toggle they flipped and will flip back; removed means take it out
-    # of the panel entirely. Both stop syncing and both revert, so the service
-    # treats them identically -- the difference is only whether the row is
-    # there to flip. Recorded here so the panel can act on it and so the choice
-    # survives a reinstall.
-    shift
-    action=${1:-}; name=${2:-}
-    case "$action" in
-      list)
-        /usr/bin/python3 -I - "$SETTINGS_FILE" <<'PY'
-import json, os, stat, sys
-from pathlib import Path
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-data = read_dict(Path(sys.argv[1]))
-for entry in data.get("removed", []):
-    print(entry)
-PY
-        exit 0
-        ;;
-      remove|restore)
-        [[ -n $name ]] || fail "hyprchroma framework $action needs a target"
-        if [[ $name == apps ]]; then
-          framework_apps "$action"
-          printf 'Hyprchroma: %s %sd\n' "$name" "$action"
-          exit 0
-        fi
-        key=$(target_key "$name") || fail "unknown target: $name"
-        # Reverting first, while it is still listed, so the framework hands back
-        # what it changed before it disappears from the panel.
-        if [[ $action == remove ]]; then
-          "$HYPRCHROMA_SELF" --target="$name" --set-enabled=false --quiet || true
-        fi
-        /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$SETTINGS_FILE" "$key" "$action" <<'PY'
-import sys; HELPER = sys.argv.pop(1)  # this installation's own helper, handed over by the shell
-import json, os, stat, subprocess, sys
-from pathlib import Path
-
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-
-path, key, action = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-data = read_dict(path)
-removed = [entry for entry in data.get("removed", []) if entry != key]
-if action == "remove":
-    removed.append(key)
-data["removed"] = sorted(removed)
-subprocess.run(
-    [HELPER,
-     "write-file", "--path", str(path), "--mode", "644"],
-    input=(json.dumps(data, indent=2) + "\n").encode(), check=True)
-PY
-        # Restoring last, so it is back in the panel before it syncs.
-        if [[ $action == restore ]]; then
-          "$HYPRCHROMA_SELF" --target="$name" --set-enabled=true --quiet || true
-        fi
-        printf 'Hyprchroma: %s %sd\n' "$name" "$action"
-        exit 0
-        ;;
-      *)
-        echo "Usage: hyprchroma framework (list | remove <target> | restore <target>)" >&2
-        exit 2
-        ;;
-    esac
     ;;
   palette)
     shift
@@ -646,14 +389,12 @@ Usage: hyprchroma [--target=gtk|qt-kde|dark-reader|pear|flatpak|browsers|thunder
                   [--set-enabled=true|false] [--force] [--quiet] [--notify]
        hyprchroma daemon           watch for changes and keep everything in step
        hyprchroma install-hooks    place the Kaizian theme and font hooks
-       hyprchroma framework (list|remove <target>|restore <target>)
        hyprchroma icons (status|folders [mode|next]|set reversal|yaru|adwaita|whitesur|covers on|off|apply)
        hyprchroma palette [--all|--capture|--template|--source]
        hyprchroma stale-apps       list apps still showing the old theme, and their windows
        hyprchroma restart-stale [--notify]   close and relaunch every one of them
        hyprchroma dismiss-stale    stop listing them until the next theme change
        hyprchroma --restart-mode=confirm|off   ask after a theme change, or not
-       hyprchroma restore [--stock|--captured]
        hyprchroma --version
 USAGE
       exit 0
@@ -1082,7 +823,7 @@ read_framework_switches
 if [[ $set_enabled == "false" ]]; then
   revert_exit=0
   if [[ $target == "dark-reader" ]]; then
-    "$HYPRCHROMA_LIB/hyprchroma-dark-reader" --restore --mode=captured \
+    "$HYPRCHROMA_LIB/hyprchroma-dark-reader" --restore \
       --state-dir "$STATE_DIR" --status "$STATUS_FILE" || revert_exit=$?
     if (( revert_exit == 2 )); then
       # Dark Reader's settings live in the browser's own database, so the revert
@@ -1124,7 +865,7 @@ if [[ $set_enabled == "false" ]]; then
     fi
     "$HYPRCHROMA_LIB/hyprchroma-state" \
       --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" \
-      restore --target "$target" --mode captured || revert_exit=$?
+      restore --target "$target" || revert_exit=$?
   fi
   if (( revert_exit != 0 )); then
     log "$target disabled, but reverting it failed"
