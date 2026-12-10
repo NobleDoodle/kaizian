@@ -213,6 +213,23 @@ Item {
   }
   function refresh() { stateProc.running = true }
 
+  // The last page's next steps: the guide first, then what still applies here.
+  readonly property var nextSteps: {
+    var list = [
+      { glyph: "\uf02d", title: "Read the user guide", note: "Keybindings, defaults, and where every setting lives.", command: ["omarchy-launch-manual"] },
+      { glyph: "\uf11c", title: "Learn the keybindings", note: "Super + K lists them all.", command: ["omarchy-menu-keybindings"] },
+      { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["omarchy-shell", "shell", "summon", "omarchy.image-picker", "{\"source\":\"themes\"}"] }
+    ]
+    if (state.online === false)
+      list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["omarchy-shell", "shell", "toggle", "omarchy.network"] })
+    if (state.fingerprint === true)
+      list.push({ glyph: "\uf577", title: "Set up fingerprint", note: "Unlock and sudo with a touch.", command: ["omarchy-setup-security-fingerprint"] })
+    list.push({ glyph: "\uf013", title: "Open Settings", note: "Everything else, in one place.", command: ["kaizian-settings"] })
+    return list
+  }
+  // Starts something of its own, detached, so closing Welcome leaves it running.
+  function launch(cmd) { Quickshell.execDetached(cmd) }
+
   function next() {
     if (!step.command) { go(index + 1); return }
     var choice = pickedFor(step.id)
@@ -414,8 +431,129 @@ Item {
             text: root.step.id === "welcome"
               ? "Let's choose the apps you work with: your browser, file manager, terminal, shell, editor, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
               : root.step.id === "done"
-              ? "Your defaults are set. Change them any time from Setup > Defaults in the Kaizian menu, or in Settings. Welcome won't open by itself again; find it in the app launcher."
+              ? "Your defaults are set; change them any time in Settings. A few things to try next. Welcome won't open by itself again; find it in the app launcher."
               : root.step.lead
+          }
+
+          // The user guide, offered on the first page, and the network the apps install over.
+          ColumnLayout {
+            Layout.fillWidth: true
+            visible: root.step.id === "welcome"
+            spacing: root.px(12)
+
+            Rectangle {
+              Layout.alignment: Qt.AlignHCenter
+              Layout.preferredHeight: root.px(40)
+              Layout.preferredWidth: guideLink.implicitWidth + root.px(36)
+              radius: root.px(20)
+              color: guideHover.containsMouse ? root.shade(0.1) : root.surface
+              border.width: 1
+              border.color: root.hairline
+              Text {
+                id: guideLink
+                anchors.centerIn: parent
+                text: "New to Kaizian? Read the user guide  \u2192"
+                color: root.accent
+                font.family: root.fontFamily
+                font.pixelSize: root.px(14)
+                font.weight: Font.DemiBold
+              }
+              MouseArea { id: guideHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.launch(["omarchy-launch-manual"]) }
+            }
+
+            Rectangle {
+              Layout.fillWidth: true
+              visible: root.loaded && root.state.online === false
+              Layout.preferredHeight: offlineRow.implicitHeight + root.px(24)
+              radius: root.px(10)
+              color: root.surface
+              border.width: 1
+              border.color: root.accent
+              RowLayout {
+                id: offlineRow
+                anchors.fill: parent
+                anchors.margins: root.px(12)
+                spacing: root.px(12)
+                Text {
+                  Layout.fillWidth: true
+                  wrapMode: Text.WordWrap
+                  text: "You're offline. Connect to a network first, so Kaizian can install the apps you choose."
+                  color: root.foreground
+                  font.family: root.fontFamily
+                  font.pixelSize: root.px(14)
+                }
+                Rectangle {
+                  Layout.preferredHeight: root.px(34)
+                  Layout.preferredWidth: connectLabel.implicitWidth + root.px(28)
+                  radius: root.px(8)
+                  color: connectHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent
+                  Text { id: connectLabel; anchors.centerIn: parent; text: "Connect"; color: root.background; font.family: root.fontFamily; font.pixelSize: root.px(14); font.weight: Font.DemiBold }
+                  MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["omarchy-shell", "shell", "toggle", "omarchy.network"]) }
+                }
+              }
+            }
+          }
+
+          // What the first-login notifications used to offer, as one set of next steps.
+          GridLayout {
+            Layout.fillWidth: true
+            visible: root.step.id === "done"
+            columns: 2
+            columnSpacing: root.px(10)
+            rowSpacing: root.px(10)
+            Repeater {
+              model: root.nextSteps
+              delegate: Rectangle {
+                id: tile
+                required property var modelData
+                required property int index
+                Layout.fillWidth: true
+                Layout.columnSpan: tile.index === 0 ? 2 : 1
+                Layout.preferredHeight: tileCol.implicitHeight + root.px(26)
+                radius: root.px(10)
+                color: tile.index === 0
+                  ? (tileHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent)
+                  : (tileHover.containsMouse ? root.shade(0.1) : root.surface)
+                border.width: 1
+                border.color: tile.index === 0 ? root.accent : root.hairline
+                RowLayout {
+                  anchors.fill: parent
+                  anchors.margins: root.px(13)
+                  spacing: root.px(12)
+                  Text {
+                    text: tile.modelData.glyph
+                    color: tile.index === 0 ? root.background : root.accent
+                    font.family: root.fontFamily
+                    font.pixelSize: root.px(22)
+                    Layout.preferredWidth: root.px(28)
+                    horizontalAlignment: Text.AlignHCenter
+                  }
+                  ColumnLayout {
+                    id: tileCol
+                    Layout.fillWidth: true
+                    spacing: root.px(2)
+                    Text {
+                      Layout.fillWidth: true
+                      text: tile.modelData.title
+                      color: tile.index === 0 ? root.background : root.foreground
+                      font.family: root.fontFamily
+                      font.pixelSize: root.px(15)
+                      font.weight: Font.DemiBold
+                      elide: Text.ElideRight
+                    }
+                    Text {
+                      Layout.fillWidth: true
+                      text: tile.modelData.note
+                      color: tile.index === 0 ? Qt.rgba(root.background.r, root.background.g, root.background.b, 0.8) : root.muted
+                      font.family: root.fontFamily
+                      font.pixelSize: root.px(12)
+                      wrapMode: Text.WordWrap
+                    }
+                  }
+                }
+                MouseArea { id: tileHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.launch(tile.modelData.command) }
+              }
+            }
           }
 
           // Zorin-style System Layout picker (4x2 preset grid + Window, Bar style & icon size).
