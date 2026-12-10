@@ -28,6 +28,12 @@ if [[ -e /run/omarchy-splash-hold/adopt ]]; then
   export AQ_SPLASH_ADOPT=1
 fi
 
+# A VM without a GPU Hyprland can render on (VirtualBox's VMSVGA with 3D
+# acceleration off) would crash Hyprland at start: render on the CPU instead.
+if [[ -z ${LIBGL_ALWAYS_SOFTWARE:-} ]] && "${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-hw-needs-software-gl"; then
+  export LIBGL_ALWAYS_SOFTWARE=1
+fi
+
 # Hyprland itself, not start-hyprland: after a crash that restarts it in safe
 # mode, which ignores --config and so has no greeter. greetd starts a new
 # greeter when this one ends, however it ends. Its output goes to the journal,

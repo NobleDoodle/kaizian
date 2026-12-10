@@ -20,6 +20,12 @@ fi
 export MESA_SHADER_CACHE_MAX_SIZE="${MESA_SHADER_CACHE_MAX_SIZE:-4G}"
 export __GL_SHADER_DISK_CACHE_SIZE="${__GL_SHADER_DISK_CACHE_SIZE:-4294967296}"
 
+# A VM without a GPU Hyprland can render on (VirtualBox's VMSVGA with 3D
+# acceleration off) would crash Hyprland at start: render on the CPU instead.
+if [ -z "${LIBGL_ALWAYS_SOFTWARE:-}" ] && "$OMARCHY_PATH/bin/omarchy-hw-needs-software-gl"; then
+  export LIBGL_ALWAYS_SOFTWARE=1
+fi
+
 # aquamarine keeps whatever a display shows rather than set its mode, which is
 # the boot splash's picture only for the first compositor after it
 # (default/splash/hold); after the login screen it is the console. The first
