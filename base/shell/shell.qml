@@ -63,6 +63,13 @@ ShellRoot {
 
   property var defaultsConfig: builtinShellConfig
   property var shellConfig: builtinShellConfig
+  // Appearance > Gradient, from shell.json: read by every BorderSurface that
+  // opts in (the bar, the dock) through Style.
+  Binding {
+    target: Style
+    property: "surfaceGradient"
+    value: !!(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradient === true)
+  }
   // shell.json has text the shell could not use; persisting would replace it with defaults.
   property bool userConfigUnreadable: false
   property bool pluginReloading: false

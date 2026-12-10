@@ -18,6 +18,19 @@ Ui.SectionBody {
   // that jumps back to the old theme half way through the switch.
 
   Ui.SettingGroup {
+    title: "Gradient"
+
+    Ui.SwitchRow {
+      label: "Gradient"
+      description: "The bar and the dock fade from top to bottom, their background and their accent border both, in every style."
+      checked: page.app.barState.gradient === true
+      onRequested: function(next) { page.app.set("bar-gradient", next ? "true" : "false") }
+      changed: page.app.isChanged("bar-gradient")
+      onResetRequested: page.app.resetSetting("bar-gradient")
+    }
+  }
+
+  Ui.SettingGroup {
     // The page is called Theme and the pictures are the choice, so a heading
     // over them would say the page's name a second time.
     visible: !searchEmpty

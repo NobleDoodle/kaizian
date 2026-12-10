@@ -72,6 +72,8 @@ BAR_STATE_JQ='{
   floating: ($cfg.bar.floating != false),
   iconSize: (($cfg.bar.iconSize // "compact") | tostring),
   transparent: (($cfg.bar.transparent // false) == true),
+  # Appearance > Gradient: in shell.json beside the bar, as it styles the dock too.
+  gradient: (($cfg.appearance.gradient // false) == true),
   centerAnchor: (($cfg.bar.centerAnchor // "") | tostring),
   # The gear absent from the bar has no entry, and reads as every default.
   gear: ([ ($cfg.bar.layout // {})[][]? | select(.id == "org.kaizian.settings") ]

@@ -240,4 +240,19 @@ QtObject {
   function left(spec) { return spec && spec.widths ? spec.widths.left : 0 }
   function uniformWidth(spec) { return spec && spec.widths ? spec.widths.top : 0 }
   function color(spec) { return spec ? spec.color : "transparent" }
+
+  // The border of a surface with Appearance > Gradient on: its own color, or
+  // the first of its gradient, full at the top and its last faint at the
+  // bottom, along the same vertical fade as the surface's fill.
+  function verticalFade(spec) {
+    if (!spec || !spec.widths) return spec
+    var colors = spec.gradient && spec.gradient.enabled ? spec.gradient.colors : []
+    var first = colors.length > 0 ? colors[0] : spec.color
+    var last = Qt.lighter(colors.length > 0 ? colors[colors.length - 1] : spec.color, 1.0)
+    return {
+      color: spec.color,
+      widths: spec.widths,
+      gradient: { colors: [first, Qt.rgba(last.r, last.g, last.b, last.a * 0.3)], angle: 90, enabled: true }
+    }
+  }
 }

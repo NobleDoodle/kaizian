@@ -1642,6 +1642,7 @@ Item {
         color: root.transparent ? "transparent" : (root.floating ? root.floatBackground : root.background)
         borderSpec: Border.withWidth(root.floatBorderSpec, root.effectiveBorderWidth)
         radius: root.effectiveRadius
+        fade: true
       }
 
       Loader {
