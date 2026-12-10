@@ -73,8 +73,10 @@ BAR_STATE_JQ='{
   iconSize: (($cfg.bar.iconSize // "compact") | tostring),
   transparent: (($cfg.bar.transparent // false) == true),
   # Effects > Gradient: in shell.json beside the bar, as it styles the dock too.
+  # Unset reads as off for both: a new install has them written (gradient on,
+  # pinned off, chroot/defaults.sh), so off is what a pinned bar gets there too.
   gradient: (($cfg.appearance.gradient // false) == true),
-  gradientPinned: (($cfg.appearance.gradientPinned // true) != false),
+  gradientPinned: (($cfg.appearance.gradientPinned // false) == true),
   centerAnchor: (($cfg.bar.centerAnchor // "") | tostring),
   # The gear absent from the bar has no entry, and reads as every default.
   gear: ([ ($cfg.bar.layout // {})[][]? | select(.id == "org.kaizian.settings") ]

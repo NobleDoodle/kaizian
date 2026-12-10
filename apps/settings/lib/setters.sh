@@ -36,7 +36,7 @@ setting_current() {
     bar-icon-size) jq -r '.bar.iconSize // "compact"' <<<"$(read_shell_json)" ;;
     bar-transparent) jq -r '((.bar.transparent // false) | tostring)' <<<"$(read_shell_json)" ;;
     bar-gradient) jq -r '((.appearance.gradient // false) | tostring)' <<<"$(read_shell_json)" ;;
-    bar-gradient-pinned) jq -r '((.appearance.gradientPinned != false) | tostring)' <<<"$(read_shell_json)" ;;
+    bar-gradient-pinned) jq -r '((.appearance.gradientPinned == true) | tostring)' <<<"$(read_shell_json)" ;;
     bar-center-anchor) jq -r '.bar.centerAnchor // ""' <<<"$(read_shell_json)" ;;
     bar-active-switch-count|bar-network-warning|bar-battery-warnings)
       jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?

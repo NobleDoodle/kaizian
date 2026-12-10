@@ -277,6 +277,13 @@ PY_HYPR_LOOK
     grep -qF "<string>$DEFAULT_MONO_FONT</string>" "$h/.config/fontconfig/fonts.conf" 2>/dev/null ||
         warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
     defaults_apps_home "$h"
+    # msn-ctrl's bar spaces: pills, dynamic (the plugin's own fallback too, WindowModel.js).
+    if [[ ! -f $h/.local/state/omarchy/omission-settings.json ]]; then
+        install -d -m 0755 "$h/.local/state/omarchy"
+        printf '%s\n' '{"barStyle":"pills","showBarSpaces":true,"barSpacesMode":"dynamic"}' \
+            > "$h/.local/state/omarchy/omission-settings.json"
+        chmod 0644 "$h/.local/state/omarchy/omission-settings.json"
+    fi
     # Default System Layout preset state (Kaizian: top Buoybar, dock off).
     if [[ ! -f $h/.local/state/kaizian/layout.json ]]; then
         install -d -m 0755 "$h/.local/state/kaizian"
@@ -349,7 +356,7 @@ ICON_SETTINGS
 }
 
 # defaults_shell_json <shell.json>: Buoybar as the bar with Kaizian's layout, kaizian-runner
-# enabled; everything else in the file is kept.
+# enabled, Effects > Gradient on but off for a pinned bar; everything else in the file is kept.
 defaults_shell_json() {
     python3 - "$1" "$DEFAULT_BAR" <<'PY'
 import json, os, sys
@@ -358,6 +365,11 @@ d = json.load(open(path)) if os.path.exists(path) else {"version": 1}
 bar = d.setdefault("bar", {})
 bar.update({"id": bar_id, "position": "top", "floating": True, "iconSize": "compact", "transparent": False, "compact": False, "centerAnchor": "omarchy.clock"})
 d.pop("dock", None)
+# Effects > Gradient: on, with a pinned bar kept flat. Seeded only where unset, so a choice
+# already made stands. (Blur is Hyprland's, on in files/defaults/hypr/kaizian-look.lua.)
+appearance = d.setdefault("appearance", {})
+appearance.setdefault("gradient", True)
+appearance.setdefault("gradientPinned", False)
 bar["layout"] = {
     "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
     "centerBegin": [],
