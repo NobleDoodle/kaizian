@@ -127,20 +127,6 @@ FLATPAK_FILESYSTEMS = (
 # A GTK_THEME reaching the sandbox names a theme to use over the stylesheet.
 FLATPAK_UNSET_ENV = "GTK_THEME"
 
-# Reverting to "stock" cannot mean replaying the snapshot: on a machine that has
-# had Hyprchroma before, the snapshot's "originals" are themselves Hyprchroma
-# output from an earlier install. Stock is derived from Kaizian instead, and
-# these two groups are the whole of the distinction.
-#
-# Kaizian writes these three in omarchy-theme-set-gnome, so stock is whatever
-# Kaizian would write for the current theme -- not the schema default.
-OMARCHY_OWNED_GSETTINGS = ("gtk-theme", "color-scheme", "icon-theme")
-# Kaizian never writes these: omarchy-font-set edits fontconfig, kitty and
-# alacritty but no gsettings key, and nothing in Kaizian sets an accent color
-# (grep -rl accent-color over /usr/share/omarchy finds nothing). Only Hyprchroma
-# sets them, so stock is the schema default.
-HYPRCHROMA_ONLY_GSETTINGS = ("accent-color", "monospace-font-name")
-
 # Where each captured file belongs, relative to the home folder, mirroring
 # snapshot() below. A restore writes or removes only these paths, and reads a
 # capture only from original/files/<key>. The manifest's own "path" and
@@ -157,20 +143,6 @@ RESTORE_DESTINATIONS = {
     "pear_config": ".config/YouTube Music/config.json",
     "pear_css": ".config/YouTube Music/hyprchroma.css",
 }
-
-# Files Kaizian itself never creates, so stock means absent rather than any
-# recorded content. gtk.css, kdeglobals and a color-scheme are all Hyprchroma's
-# alone; Kaizian ships no GTK-CSS and no KDE theming at all.
-STOCK_ABSENT_FILES = {
-    "gtk": (".config/gtk-3.0/gtk.css", ".config/gtk-4.0/gtk.css"),
-    "qt-kde": (".config/kdeglobals", ".local/share/color-schemes/Hyprchroma.colors"),
-    "pear": (".config/YouTube Music/hyprchroma.css",),
-    "flatpak": (),
-    "browsers": (),
-    "thunderbird": (),
-    "vesktop": (),
-}
-
 
 # --------------------------------------------------------------- safe io --
 # This block is shared verbatim between bin/hyprchroma-state and
@@ -535,8 +507,8 @@ GENERATED_PROBES = {
 }
 
 # Files that are Hyprchroma's in their entirety once a probe recognizes them, so
-# a capture records them absent and stores nothing -- which is also their correct
-# stock value, Kaizian writing none of them. A gtk.css carrying the generated
+# a capture records them absent and stores nothing, Kaizian writing none of
+# them. A gtk.css carrying the generated
 # header is ours whole; one without it is the user's and is captured normally.
 # gtk.css is the user's: only an import line is added to it, so it is backed
 # up as their file. What is wholly generated is the stylesheet it points at.
@@ -3988,7 +3960,7 @@ def apply_and_check_clear(state_dir, data_dir, action):
     if action == "revert":
         # A sync cannot do this: qtKde was disabled a moment ago, so every sync
         # from here skips the framework and the revert would never happen.
-        restore(state_dir, data_dir, ("qt-kde",), "captured")
+        restore(state_dir, data_dir, ("qt-kde",))
     else:
         subprocess.run(
             ["/usr/bin/hyprchroma", "--target=qt-kde", "--quiet"],
@@ -4699,7 +4671,7 @@ def watch_browser_exit(state_dir, data_dir, action="sync"):
     # Switching the toggle off already recorded darkReader as disabled, so a
     # sync would now skip this framework entirely. Call the helper directly
     # instead, or the revert the toggle promised would never happen.
-    revert = [dark_reader_helper(), "--restore", "--mode=captured",
+    revert = [dark_reader_helper(), "--restore",
               "--state-dir", str(state_dir), "--status", status]
     # Applying calls the helper directly too, not a whole sync. A sync spends
     # most of a second -- several under load -- resolving the palette and
@@ -5146,10 +5118,6 @@ def watch_kde_exit(state_dir, data_dir, action="sync"):
             return  # nothing holding the files, so that run wrote the palette
 
 
-def gsettings_reset(key):
-    subprocess.run(["gsettings", "reset", "org.gnome.desktop.interface", key], check=False)
-
-
 def remove_hybrid_icon_theme():
     """Take away the kaizian-chroma icon theme the Qt/KDE sync writes for KDE
     applications: its two files, then the directories they leave empty. Only
@@ -5170,20 +5138,6 @@ def remove_hybrid_icon_theme():
             pass
         finally:
             os.close(descriptor)
-
-
-def reauthor_omarchy_gsettings():
-    """Let Kaizian write the three interface keys it owns.
-
-    omarchy-theme-set-gnome sets exactly gtk-theme, color-scheme and icon-theme
-    from the current theme and calls no hook, so this re-authors them without
-    running a whole theme switch -- which would fire the Hyprchroma theme-set
-    hook and immediately re-apply what was just reverted."""
-    if shutil.which("omarchy-theme-set-gnome") is None:
-        return False
-    subprocess.run(["omarchy-theme-set-gnome"], check=False,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return True
 
 
 def rewrite_pear_themes(chosen):
@@ -5256,46 +5210,6 @@ def restore_target_captured(snapshot_dir, manifest, target):
             remove_flatpak_grants(
                 [grant for grant in FLATPAK_FILESYSTEMS if grant not in present],
                 None if record.get("presentUnsetEnv") else FLATPAK_UNSET_ENV)
-
-
-def restore_target_stock(snapshot_dir, manifest, target):
-    home = Path.home()
-    for relative in STOCK_ABSENT_FILES[target]:
-        safe_unlink(home / relative)
-    if target == "pear":
-        rewrite_pear_themes(without_hyprchroma_themes)
-    elif target == "gtk":
-        # Stock means Kaizian's own defaults, which include no import of ours.
-        for directory in (".config/gtk-3.0", ".config/gtk-4.0"):
-            remove_import(Path.home() / directory / "gtk.css",
-                          '@import url("hyprchroma.css");')
-        for key in HYPRCHROMA_ONLY_GSETTINGS:
-            gsettings_reset(key)
-        if not reauthor_omarchy_gsettings():
-            # Without Kaizian on PATH there is nothing authoritative to ask, so
-            # fall back to what was captured for the keys Kaizian owns.
-            restore_gsettings({key: value
-                               for key, value in manifest.get("gsettings", {}).items()
-                               if key in OMARCHY_OWNED_GSETTINGS})
-    elif target == "qt-kde":
-        # Kaizian pins no per-app color scheme, so it has no stock value to
-        # offer. The recorded one is the app's own: Hyprchroma only ever deleted
-        # these keys and never wrote them, so it cannot be Hyprchroma output.
-        restore_app_color_schemes(manifest)
-        remove_hybrid_icon_theme()
-        # Only if empty -- os.rmdir refuses otherwise -- and relative to a
-        # verified descriptor, like every other removal.
-        try:
-            descriptor = open_dir(home / ".local/share")
-            try:
-                os.rmdir("color-schemes", dir_fd=descriptor)
-            finally:
-                os.close(descriptor)
-        except OSError:
-            pass
-    elif target == "flatpak":
-        # Kaizian grants Flatpak apps none of these, so stock has none of them.
-        remove_flatpak_grants(FLATPAK_FILESYSTEMS, FLATPAK_UNSET_ENV)
 
 
 # ---------------------------------------------------------------- Vesktop --
@@ -5500,18 +5414,17 @@ def sync_vesktop(state_dir, data_dir, revert=False):
     return "synchronized", "; ".join(["Vesktop"] + notes)
 
 
-def restore(state_dir, data_dir, targets, mode):
+def restore(state_dir, data_dir, targets):
     snapshot_dir = state_dir / "original"
     manifest = read_json(snapshot_dir / "manifest.json")
     for target in targets:
         if target == "browsers":
-            # Kaizian themes none of these, so stock and captured are the same.
             state, summary, _ = sync_browsers(state_dir, data_dir, revert=True)
             if state == "pending":
                 print(f"Hyprchroma: browsers reverted: {summary}")
                 continue
         elif target == "vesktop":
-            # Its own block, found by its markers: the same either way.
+            # Its own block, found by its markers.
             state, summary = sync_vesktop(state_dir, data_dir, revert=True)
             if summary:
                 print(f"Hyprchroma: vesktop: {summary}")
@@ -5521,22 +5434,9 @@ def restore(state_dir, data_dir, targets, mode):
             if state == "pending":
                 print(f"Hyprchroma: thunderbird reverted: {summary}")
                 continue
-        elif mode == "stock":
-            restore_target_stock(snapshot_dir, manifest, target)
         else:
             restore_target_captured(snapshot_dir, manifest, target)
-        print(f"Hyprchroma: {target} reverted to its {mode} state")
-
-    if set(targets) != set(TARGETS):
-        return
-    # Hyprchroma's own runtime state, which belongs to no framework. Only
-    # cleared on a full revert; a single toggle must not drop settings.json,
-    # which is where that toggle was just recorded.
-    for path in (data_dir / "dark-reader-theme.json",
-                 state_dir / "settings.json",
-                 state_dir / "status.json",
-                 state_dir / "last-stale-notify"):
-        safe_unlink(path)
+        print(f"Hyprchroma: {target} reverted to its captured state")
 
 
 PRESERVE_LIMIT = 1 << 20
@@ -5641,8 +5541,8 @@ def main():
     # helper, before its writers run side by side.
     snap.add_argument("--target", required=True, action="append")
     rest = sub.add_parser("restore")
-    rest.add_argument("--target", default="all", choices=("all",) + TARGETS)
-    rest.add_argument("--mode", default="captured", choices=("captured", "stock"))
+    # One framework at a time: what switching it off reverts.
+    rest.add_argument("--target", required=True, choices=TARGETS)
     sub.add_parser("clear-app-color-schemes")
     preserve = sub.add_parser("preserve-file")
     preserve.add_argument("--path", required=True, type=Path)
@@ -5898,8 +5798,7 @@ def main():
     elif args.command == "watch-browser-exit":
         watch_browser_exit(args.state_dir, args.data_dir, args.action)
     else:
-        targets = TARGETS if args.target == "all" else (args.target,)
-        restore(args.state_dir, args.data_dir, targets, args.mode)
+        restore(args.state_dir, args.data_dir, (args.target,))
 
 
 if __name__ == "__main__":

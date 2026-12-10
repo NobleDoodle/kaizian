@@ -287,8 +287,9 @@ os.environ["PATH"] = trusted_path()
 CHROMIUM_STORE_EXTENSION_ID = "eimadpbcbfnmbkopoojfekhnkhdbieeh"
 FIREFOX_EXTENSION_ID = "addon@darkreader.org"
 
-# Every key Hyprchroma writes or edits. Snapshotting records these, and a stock
-# reset deletes them so Dark Reader regenerates its own defaults on next start.
+# Every key Hyprchroma writes or edits. Snapshotting records these, and a reset
+# (no capture to put back) deletes them so Dark Reader regenerates its own
+# defaults on next start.
 MANAGED_KEYS = [
     b"theme",
     b"enabled",
@@ -1114,20 +1115,6 @@ def restore_theme(state_dir: Path, status_file: Path | None) -> int:
                    "restored", "restore-pending-browser-exit", status_file)
 
 
-def reset_theme(status_file: Path | None) -> int:
-    """Return Dark Reader to its factory defaults, in every profile.
-
-    Deliberately independent of the captures. On a machine that has had
-    Hyprchroma before, a recorded "original" can itself be Hyprchroma output --
-    its theme and every builtIn entry in customThemes already name the generated
-    scheme -- so replaying it reinstates a previous generation rather than
-    stock. Deleting the managed keys instead lets Dark Reader rebuild its own
-    defaults, and costs nothing user-made: Hyprchroma only ever overwrote the
-    built-in schemes in place."""
-    return outcome(*for_each_target(dark_reader_targets(), reset_target, "reset"),
-                   "reset", "reset-pending-browser-exit", status_file)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(prog="hyprchroma-dark-reader")
     parser.add_argument("--info", action="store_true")
@@ -1137,17 +1124,14 @@ def main() -> int:
     parser.add_argument("--state-dir", type=Path)
     parser.add_argument("--status", type=Path)
     parser.add_argument("--restore", action="store_true")
-    parser.add_argument("--mode", default="captured", choices=("captured", "stock"))
     args = parser.parse_args()
 
     if args.info:
         print(json.dumps(browser_info(running=args.running)))
         return 0
     if args.restore:
-        if args.mode == "stock":
-            return reset_theme(args.status)
         if args.state_dir is None:
-            parser.error("--state-dir is required with --restore --mode=captured")
+            parser.error("--state-dir is required with --restore")
         return restore_theme(args.state_dir, args.status)
     if args.theme is None:
         parser.error("--theme is required unless --info is used")
