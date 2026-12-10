@@ -277,6 +277,7 @@ PY_HYPR_LOOK
     grep -qF "<string>$DEFAULT_MONO_FONT</string>" "$h/.config/fontconfig/fonts.conf" 2>/dev/null ||
         warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
     defaults_apps_home "$h"
+    defaults_ai_off_home "$h"
     # msn-ctrl's bar spaces: pills, dynamic (the plugin's own fallback too, WindowModel.js).
     if [[ ! -f $h/.local/state/omarchy/omission-settings.json ]]; then
         install -d -m 0755 "$h/.local/state/omarchy"
@@ -409,6 +410,34 @@ if "org.kaizian.lockscreen" not in restores:
 json.dump(d, open(path, "w"), indent=2, ensure_ascii=False)
 open(path, "a").write("\n")
 PY
+}
+
+# defaults_ai_off_home <home>: No AI until the user chooses an agent (Welcome, Settings),
+# as `kaizian ai off` leaves it: the marker holding the Agents widget's place on the bar (so
+# choosing an agent puts it back there), the AI keybindings off, and the widget off the bar.
+# First run runs `kaizian ai off` again for the AI launchers made after this.
+defaults_ai_off_home() {
+    local h=$1 t=$1/.local/state/omarchy/toggles
+    [[ -f $t/ai-off ]] && return 0
+    install -d -m 0755 "$t/hypr"
+    install -m 0644 "$HERE/files/defaults/ai-off.lua" "$t/hypr/ai-off.lua"
+    python3 - "$h/.config/omarchy/shell.json" "$t/ai-off" <<'PY'
+import json, sys
+path, marker = sys.argv[1], sys.argv[2]
+d = json.load(open(path))
+place = {}
+for section, widgets in (d.get("bar", {}).get("layout") or {}).items():
+    if not isinstance(widgets, list):
+        continue
+    for i, w in enumerate(widgets):
+        if not place and isinstance(w, dict) and w.get("id") == "omarchy.agents":
+            place = {"section": section, "index": i}
+    widgets[:] = [w for w in widgets if not (isinstance(w, dict) and w.get("id") == "omarchy.agents")]
+open(marker, "w").write(json.dumps(place, separators=(",", ":")) + "\n")
+json.dump(d, open(path, "w"), indent=2)
+open(path, "a").write("\n")
+PY
+    chmod 0644 "$t/ai-off"
 }
 
 # defaults_apps_home <home>: Brave Origin as the default browser, set up as Omarchy's

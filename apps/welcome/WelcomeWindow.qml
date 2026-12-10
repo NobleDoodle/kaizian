@@ -438,6 +438,7 @@ Item {
           // The user guide, offered on the first page, and the network the apps install over.
           ColumnLayout {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignHCenter
             visible: root.step.id === "welcome"
             spacing: root.px(12)
 
