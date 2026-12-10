@@ -307,8 +307,10 @@ PY_HYPR_LOOK
 JSON
         chmod 0644 "$h/.local/state/kaizian/layout.json"
     fi
-    # Theme Sync starts with all active frameworks, Icon Sync (Reversal), and app
-    # restart confirmation enabled at install (qtKde stays off: Kaizian themes Qt).
+    # Theme Sync is part of Kaizian and has no setup step: these seeds and the
+    # globally enabled hyprchromad.service are all it needs. It starts with every
+    # active framework, Icons (Reversal) and the restart confirmation on (qtKde
+    # stays off: Kaizian themes Qt); its first sync writes everything.
     if [[ ! -f $h/.local/state/hyprchroma/settings.json ]]; then
         install -d -m 0700 "$h/.local/state/hyprchroma"
         cat > "$h/.local/state/hyprchroma/settings.json" <<'CHROMA_SETTINGS'
@@ -324,7 +326,6 @@ JSON
     "vesktop": true,
     "icons": true
   },
-  "removed": [],
   "restartMode": "confirm"
 }
 CHROMA_SETTINGS

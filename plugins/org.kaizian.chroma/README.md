@@ -11,26 +11,25 @@ Floorp, Zen, LibreWolf, Waterfox and Vivaldi. If you like, it themes your icons
 too: Reversal, Yaru or Adwaita in the color nearest your theme's accent, with
 folders that take their color from the theme and change with it.
 
-It runs as a standalone user service (`hyprchroma`) with an optional Kaizian
-bar widget for convenience.
+It is part of Kaizian: the engine (`hyprchroma`, run by the `hyprchromad` user
+service), the bar icon and its panel come with the system, and its options are
+in Settings > Appearance > Theme Sync.
 
 Theme changes and panel actions do not send routine desktop notifications.
 Synchronization errors show at most one notification per desktop session,
 shared across the service, hooks and panel actions. Further errors remain in
 the logs. The bar icon still takes the theme's alert color, with a count,
-while applications are on the previous theme, or the service is waiting to be
-installed or updated (press `i` in the panel).
+while applications are on the previous theme.
 Settings (`s`, then `b`) hides that display. The panel list stays either way.
 `--notify` remains accepted for compatibility, but no longer enables routine
 popups.
 
-## Install
+## Built in
 
-Theme Sync is part of Kaizian: the plugin, its engine (`hyprchroma`, with the
-`hyprchromad` user service) and everything it uses are installed with the system.
-The first time you open the panel, setup asks which frameworks to theme and
-whether to restart apps on a theme change; it installs nothing and asks for no
-password. Run it again any time from the panel (press `s`, then setup).
+Everything Theme Sync needs is installed with Kaizian, and the service is on
+for every account from the first login, starting with every framework, Icons
+(Reversal) and the restart confirmation. There is nothing to set up, update or
+uninstall: change its options in Settings > Appearance > Theme Sync.
 
 ## Showcase
 
@@ -47,13 +46,10 @@ password. Run it again any time from the panel (press `s`, then setup).
 hyprchroma                        # sync only what changed
 hyprchroma --force                # rewrite everything
 hyprchroma --target=gtk --force   # gtk | qt-kde | dark-reader | pear | flatpak | browsers | thunderbird | icons
-hyprchroma framework remove apps  # hide Additional Apps and revert both
-hyprchroma framework restore apps # put the row back, as each switch was
 hyprchroma icons folders next     # folder color: background | accent | border | yaru | next
-hyprchroma icons set adwaita      # icon set: reversal | yaru | adwaita
+hyprchroma icons set adwaita      # icon set: reversal | yaru | adwaita | whitesur
 hyprchroma icons covers off       # covers for app icons Reversal lacks: on | off
 hyprchroma palette --capture      # pin the current palette to a file
-hyprchroma restore --stock        # revert everything to stock defaults
 hyprchroma restart-stale          # close and relaunch every stale application
 hyprchroma --restart-mode=confirm # confirm | off -- see below
 ```
@@ -62,7 +58,7 @@ With the bar widget:
 
 | Input | Action |
 |---|---|
-| Left click palette icon | Open/close the panel |
+| Left click palette icon | Settings > Appearance > Theme Sync; the panel while apps are left on the old theme |
 | Right click palette icon | Next folder color, while Icons is on |
 | `1` – `5` | Toggle a framework |
 | `6` | Open Icons |
@@ -70,7 +66,7 @@ With the bar widget:
 | `8`, `9` (while it is open) | Thunderbird, then Pear Desktop (YouTube Music) |
 | `i` (in Icons) | Switch Icons on or off |
 | `1` – `4` (in Icons) | Folder color: sidebar highlight, accent, window border, the theme's Yaru color |
-| `r`, `y`, `d` (in Icons) | Icon set: Reversal, Yaru, Adwaita. With Reversal or Yaru not installed, `r` or `y` offers to install it |
+| `r`, `y`, `d`, `w` (in Icons) | Icon set: Reversal, Yaru, Adwaita, WhiteSur |
 | `c` (in Icons) | Covers for app icons Reversal lacks |
 | `a` (in Icons) | Apply again |
 | `r` | Refresh every enabled framework |
@@ -79,28 +75,16 @@ With the bar widget:
 | `Ctrl+Enter` (in that review) | Close and relaunch them |
 | `d` (in that list or review) | Dismiss: leave them as they are until the next theme change |
 | `s` | Settings |
-| `?` | About: plugin and service versions, license, and links |
-| `i` (in About) | Open a new issue: a bug report, a feature request, or a question |
-| `g` (in About) | Open the source on GitHub |
-| `b` (in About) | Buy me a coffee |
 | `c` (in Settings) | Restart apps at theme change: on (always asks first, Ctrl+Enter to go ahead) / off |
 | `b` (in Settings) | Show the bar icon's alert color and count. On unless you turn it off |
-| `u` (in Settings) | Uninstall: opens a terminal that asks before each step |
-| `1` – `5` (in Settings) | Show an optional framework in the panel, or remove it |
-| `i` | Install, update, or start hyprchroma when prompted |
+| `o` (in Settings) | Every option, in Settings > Appearance > Theme Sync |
 | `Esc` | Go back or close the panel |
 
 * While applications are still showing the previous theme, the icon takes your
   theme's alert color with a small count of how many windows to close; `/`
   lists the applications, with how many windows each has open. Settings can
   hide the icon's color and count. The list in the panel stays.
-* When the installed service is older than the plugin, the icon alerts the
-  same way, counting the update as one, and the panel's Update button is lit
-  in that color until it is run. Hiding the bar display leaves that button.
 * Turning a framework off reverts it to its original state.
-* Removing one hides it from the panel entirely and reverts it. Settings (`s`)
-  lists the optional frameworks, and anything removed, each with a switch and a
-  number key that removes it or adds it back.
 * KDE apps get your Kaizian theme's icon set too, with KDE's own Breeze filling
   in the many icons it lacks: Theme Sync writes a hidden `kaizian-chroma` icon theme
   that looks in your theme's set first (its dark variant on a dark theme) and
@@ -119,8 +103,7 @@ With the bar widget:
   a newly installed app gets its cover at the next window event. With Yaru or
   Adwaita every app keeps its own icon. Yaru ships its folders as images, so
   Theme Sync traces them to vectors once and recolors those; Adwaita's are
-  vectors already. Kaizian 4.6 no longer ships Yaru: choosing it (`y`) offers
-  to install `yaru-icon-theme` from the official repositories. Switching Icons
+  vectors already. Every set ships with Kaizian. Switching Icons
   off puts every theme's own `icons.theme` back.
 * On Kaizian 4.6, Icons also points Qt apps at the theme, through qtengine's
   `~/.config/qtengine/config.json` (written through a dotfile manager's link,
@@ -143,7 +126,7 @@ With the bar widget:
   stale-apps`). Files (Nautilus) and other GTK apps repaint on their own.
 * GTK is always included. Qt/KDE is too before Kaizian 4.6; from 4.6, where
   Kaizian colors Qt apps itself through qtengine, it is locked off and hidden:
-  setup does not offer it, the panel shows no row for it, and
+  the panel and Settings show no switch for it, and
   `hyprchroma --target=qt-kde --set-enabled=true` is refused. An install that
   had it on before the upgrade gets KDE's files put back once, at the next
   sync. Icons still reaches Qt apps. Dark Reader, Flatpak apps, Additional
@@ -255,14 +238,14 @@ stops and changes nothing.
 | `python3-plyvel` | Dark Reader in Chromium | Part of Kaizian |
 | [Dark Reader](https://chromewebstore.google.com/detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh) | Browser page theming | Web pages won't be themed |
 | [Pear Desktop](https://github.com/pear-devs/pear-desktop) | YouTube Music theming | Install it yourself (its releases include a .deb); it is themed once present |
-| Thunderbird | Mail window theming | Not offered; off until switched on |
-| `flatpak` | Flatpak app theming | Not offered |
+| Thunderbird | Mail window theming | Nothing to theme; off until switched on |
+| `flatpak` | Flatpak app theming | Nothing to theme |
 | `yaru-theme-icon` | Icons with Yaru | Part of Kaizian |
 | `adwaita-icon-theme` | Icons with Adwaita | Part of Kaizian |
 | [Reversal](https://github.com/yeyushengfan258/Reversal-icon-theme) | Icons with Reversal, the default pack | Part of Kaizian |
 | `python3-pil` | Icons: app covers and Yaru folders | Part of Kaizian |
 | `python3-numpy` | Icons: Yaru folders | Part of Kaizian |
-| Firefox, Floorp, Zen, LibreWolf, Waterfox or Vivaldi | Additional browsers | Not offered |
+| Firefox, Floorp, Zen, LibreWolf, Waterfox or Vivaldi | Additional browsers | Nothing to theme |
 
 ## What it changes
 
@@ -360,32 +343,11 @@ o.bind("SUPER + ALT + A", "Theme Sync: restart stale applications", om .. " rest
 These drive the bar widget. If running standalone, map to `hyprchroma --force`
 instead.
 
-## Remove
+## Turning it off
 
-Open the panel, press `s` for Settings, then `u` (or click **Uninstall
-Theme Sync...**). A terminal walks through each step, says what it changes,
-and asks first. Return at step 2 puts your apps' theming and icons back; at
-every other step it means no:
-
-1. Stop and disable `hyprchromad.service`.
-2. Put your apps' theming and icons back, from the snapshot without theme sync
-   or to Kaizian's defaults. Every theme returns to its own icons.
-3. Remove the two theme hooks it added.
-4. Remove the `hyprchroma` package (sudo).
-5. Remove Reversal, if setup installed it (sudo).
-6. Remove helper packages setup installed that nothing else needs (sudo).
-7. Delete Theme Sync's settings and snapshots.
-8. Remove the panel itself.
-
-Saying yes to 4 to 7 after leaving step 2 puts theming and icons back first,
-so nothing is left pointing at what was removed. Only steps that apply are
-shown. By hand, the same thing:
-
-```bash
-hyprchroma restore --stock        # Do this first (or use --captured)
-systemctl --user disable --now hyprchromad.service
-kaizian plugin remove org.kaizian.chroma        # the engine stays: it is part of Kaizian
-```
+Theme Sync is part of Kaizian and is not removed. Each framework, Icons too,
+can be switched off in Settings > Appearance > Theme Sync (or with its number
+in the panel); switching one off puts back what it changed.
 
 ## Contributors
 
@@ -395,10 +357,8 @@ Thanks also to [@Crucialjun](https://github.com/Crucialjun) ([#4](https://github
 
 ## Security
 
-Please report security problems privately through
-[private vulnerability reporting](https://github.com/NobleDoodle/omarchroma/security/advisories/new),
-not as a public issue. See [SECURITY.md](SECURITY.md) for what to include and
-what is in scope.
+Theme Sync is covered by Kaizian's security policy: see
+[SECURITY.md](../../SECURITY.md) for how to report a problem privately.
 
 ## License
 
