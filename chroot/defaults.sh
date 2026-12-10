@@ -217,6 +217,17 @@ defaults_brave_extensions() {
     # preferences to be written; SIGTERM lets Brave save them.
     sleep 10
     kill -TERM "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+    # Closed by a signal, Brave records a crash and offers to restore the session on
+    # first use: record a normal exit.
+    python3 - "$p/Default/Preferences" <<'PY' || warn "Brave Origin's profile could not be marked as closed normally"
+import json, sys
+path = sys.argv[1]
+d = json.load(open(path))
+profile = d.setdefault("profile", {})
+profile["exit_type"] = "Normal"
+profile["exited_cleanly"] = True
+json.dump(d, open(path, "w"), separators=(",", ":"))
+PY
     rm -rf "$tmp" "$p"/Default/{Cache,"Code Cache",GPUCache,"Service Worker"} "$p"/{GrShaderCache,GraphiteDawnCache,ShaderCache,component_crx_cache,extensions_crx_cache} \
         "$p"/Singleton* "$p/Crash Reports"
     compgen -G "$p/Default/Extensions/$ext/*/manifest.json" >/dev/null ||
