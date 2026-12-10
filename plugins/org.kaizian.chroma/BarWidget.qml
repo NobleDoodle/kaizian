@@ -12,22 +12,14 @@ BarWidget {
   readonly property bool popoutSwitchClosing: panelLoader.item
     ? panelLoader.item.popoutSwitchClosing === true : false
 
-  // Windows still on the previous theme, plus a service update waiting to be
-  // installed. The icon takes the theme's urgent color and a raised count.
+  // Windows still on the previous theme. The icon takes the theme's urgent color and a raised count.
   // Settings can hide that display; the panel list stays either way. Windows
   // rather than applications, since that is what there is to close: two
   // Vivaldi windows are two, and Vivaldi changes after the second.
   readonly property bool barAlert: setting("barAlert", true) !== false
   readonly property int staleCount: panelLoader.item && panelLoader.item.staleWindowCount
     ? panelLoader.item.staleWindowCount : 0
-  // A service older than this plugin is one more thing to deal with, and says
-  // so the same way: the icon in the urgent color, counting it as one. The
-  // panel's Update button, lit in the same color, is what clears it.
-  readonly property bool updatePending: panelLoader.item ? panelLoader.item.outdated === true : false
-  // Not installed at all counts as one too, cleared by the panel's Install.
-  readonly property bool installPending: panelLoader.item ? panelLoader.item.installPending === true : false
-  readonly property int alertCount: root.barAlert
-    ? root.staleCount + (root.updatePending || root.installPending ? 1 : 0) : 0
+  readonly property int alertCount: root.barAlert ? root.staleCount : 0
 
   function open() { if (panelLoader.item) panelLoader.item.open() }
   function close() { if (panelLoader.item) panelLoader.item.close() }
@@ -132,16 +124,11 @@ BarWidget {
     active: root.alertCount > 0
     tooltipText: root.opened ? "Close Theme Sync"
       : root.alertCount === 0 ? "Theme Sync settings"
-      : "Open Theme Sync: "
-        + (root.installPending ? "1 install pending (press i)"
-            : root.updatePending ? "1 service update pending" : "")
-        + ((root.updatePending || root.installPending) && root.staleCount > 0 ? ", and " : "")
-        + (root.staleCount > 0
-            ? panelLoader.item.windowsPhrase(root.staleCount) + " to close for the new theme" : "")
+      : "Open Theme Sync: " + panelLoader.item.windowsPhrase(root.staleCount) + " to close for the new theme"
     onPressed: function(buttonCode) {
-      // Theme Sync's options live in Settings now. The panel stays for what
-      // needs doing there and then -- an install, a service update, apps to
-      // close for the new theme -- which is what the badge counts.
+      // Theme Sync's options live in Settings. The panel stays for what needs
+      // doing there and then -- apps to close for the new theme, which is
+      // what the badge counts.
       if (buttonCode === Qt.LeftButton) {
         if (root.opened || root.alertCount > 0) root.togglePanel()
         else Quickshell.execDetached(["kaizian-settings", "themesync"])

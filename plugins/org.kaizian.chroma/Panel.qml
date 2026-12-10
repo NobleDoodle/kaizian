@@ -130,211 +130,13 @@ Panel {
     return name.replace(/[-_.]+/g, " ").toUpperCase()
   }
 
-  // hyprchroma is a separate package and does all the actual work; this panel
-  // only drives it. Without it every toggle would fail quietly and the panel
-  // would look broken, so the state is checked on open and the panel offers to
-  // install it instead of pretending it can do anything.
-  property bool dependencyChecked: false
-  property bool dependencyPresent: false
-  property bool daemonRunning: false
-  property bool installing: false
-  readonly property bool ready: dependencyPresent && daemonRunning && !outdated
-
-  // The service and this panel ship from one repository, so what the panel
-  // expects is simply its own version -- read from the manifest beside it
-  // rather than written down twice. They are still installed by different
-  // things, "kaizian plugin update" and a system update, so the installed service can
-  // lag behind the checkout and this is what notices.
-  property string expectedVersion: ""
-  property string installedVersion: ""
-  // For About, from the same manifest, so it cannot disagree with it.
-  property string pluginLicense: ""
-  property string pluginAuthor: ""
-  readonly property bool outdated: dependencyPresent && installedVersion !== ""
-    && expectedVersion !== "" && root.olderThan(installedVersion, expectedVersion)
-  // The service not installed at all: the same alert as an update, since the
-  // same button clears it. Only once the check has run, so the bar does not
-  // flash an alert while the panel is still finding out.
-  readonly property bool installPending: dependencyChecked && !dependencyPresent
-  readonly property bool serviceAlert: root.outdated || root.installPending
-
-  // Watched, so "omarchy plugin update" lights the bar icon as soon as the
-  // checkout moves ahead of the installed service, not at the next login.
-  CappedFile {
-    id: manifestFile
-    path: Quickshell.env("HOME") + "/.config/omarchy/plugins/" + root.moduleName + "/manifest.json"
-    onLoaded: (text) => {
-      try {
-        var manifest = JSON.parse(text)
-        root.expectedVersion = String(manifest.version || "")
-        root.pluginLicense = String(manifest.license || "")
-        root.pluginAuthor = String(manifest.author || "")
-      } catch (error) {
-        root.expectedVersion = ""
-      }
-    }
-  }
-
-  // And the other side: a system update replacing the service's binary -- an update run
-  // from a terminal rather than from here -- asks the version again, so the
-  // alert clears without the panel having to be opened.
-  // Only watched, never loaded: the change is the news.
-  FileView {
-    id: serviceBinary
-    path: "/usr/bin/hyprchroma"
-    printErrors: false
-    watchChanges: true
-    preload: false
-    onFileChanged: presenceProcess.running = true
-  }
-
-  // Asked once as the shell starts, not only when the panel opens: the bar icon
-  // shows a pending update, so it has to know about one without being clicked.
-  Component.onCompleted: presenceProcess.running = true
-
-  // Numeric compare, field by field. "1.10.0" is newer than "1.9.0", which a
-  // string compare gets backwards.
-  function olderThan(have, want) {
-    var a = String(have).split("."), b = String(want).split(".")
-    for (var i = 0; i < Math.max(a.length, b.length); i++) {
-      var x = parseInt(a[i] || "0", 10), y = parseInt(b[i] || "0", 10)
-      if (isNaN(x)) x = 0
-      if (isNaN(y)) y = 0
-      if (x !== y) return x < y
-    }
-    return false
-  }
-
-  // Asking hyprchroma its version cannot answer "is hyprchroma installed":
-  // when the binary is absent the process never starts, and Quickshell emits
-  // no started, runningChanged or exited signal for a process that never ran.
-  // Nothing set dependencyChecked, so the panel that offers to install it
-  // stayed hidden in exactly the case it exists for -- a machine without the
-  // service. This asks a binary that is always there instead, and only runs
-  // the version probe once it has said yes.
-  Process {
-    id: presenceProcess
-    command: [ "/usr/bin/test", "-x", "/usr/bin/hyprchroma" ]
-    environment: ({ PATH: root.trustedPath })
-    onExited: function(code) {
-      if (code === 0) {
-        versionProcess.running = true
-      } else {
-        root.dependencyPresent = false
-        root.dependencyChecked = true
-        root.daemonRunning = false
-        root.installedVersion = ""
-        root.staleWindows = ({})
-        root.staleApps = []
-      }
-    }
-  }
-
-  Process {
-    id: versionProcess
-    command: [ "/usr/bin/hyprchroma", "--version" ]
-    environment: ({ PATH: root.trustedPath })
-    stdout: StdioCollector {
-      waitForEnd: true
-      // "hyprchroma 1.4.1" -> "1.4.1"
-      onStreamFinished: {
-        var match = /([0-9]+(?:\.[0-9]+)*)/.exec(String(text))
-        root.installedVersion = match ? match[1] : ""
-      }
-    }
-    onExited: function(code) {
-      root.dependencyPresent = (code === 0)
-      root.dependencyChecked = true
-      if (root.dependencyPresent) {
-        daemonProcess.running = true
-        // Setup may have just made the state folder; read what it wrote.
-        root.reloadStateFiles()
-        // Asked here rather than when the panel opens: the stale list comes
-        // from the same binary, so it can only be asked once presence is
-        // settled, and presence is settled asynchronously.
-        root.refreshStaleApps()
-      } else {
-        root.daemonRunning = false
-        root.installedVersion = ""
-      }
-    }
-  }
-
-  Process {
-    id: daemonProcess
-    command: [ "systemctl", "--user", "is-active", "--quiet", "hyprchromad.service" ]
-    environment: ({ PATH: root.trustedPath })
-    onExited: function(code) { root.daemonRunning = (code === 0) }
-  }
-
-  // Run in Kaizian's presented terminal, never inside omarchy-shell: this
-  // authenticates, and a password prompt with nowhere to type is a hang. The
-  // panel closes first so the terminal has the keyboard. Sentinels in the
-  // runtime directory let the result be picked up after the panel is gone.
-  // Installing and updating both run the same setup script, shipped with this
-  // plugin, in Kaizian's presented terminal. It has to be a terminal: it asks
-  // which optional frameworks you want, offers to install what those need, and
-  // a package install asks for a password -- none of which has anywhere to happen inside
-  // omarchy-shell. The panel closes first so the terminal takes the keyboard.
-  //
-  // No sentinel files. An earlier version wrote .done/.failed markers into
-  // $XDG_RUNTIME_DIR, falling back to /tmp -- a predictable name in a
-  // world-writable directory, truncated with ":>", which is a symlink target
-  // another account can plant. Nothing ever read them: onExited says when the
-  // terminal finished and the version check that follows says whether it
-  // worked.
-  readonly property string setupScript:
-    Quickshell.env("HOME") + "/.config/omarchy/plugins/" + root.moduleName
-      + "/bin/hyprchroma-setup"
-
-  Process {
-    id: installProcess
-    command: [ "omarchy", "launch", "floating", "terminal", "with", "presentation", root.setupScript ]
-    environment: ({ PATH: root.trustedPath })
-    onExited: { root.installing = false; presenceProcess.running = true }
-  }
-
-  // Uninstalling is the same kind of job: it asks before each step and needs
-  // a password for the package steps, so it runs in the presented terminal
-  // too, from the script shipped beside setup.
-  readonly property string uninstallScript:
-    Quickshell.env("HOME") + "/.config/omarchy/plugins/" + root.moduleName
-      + "/bin/hyprchroma-uninstall"
-
-  Process {
-    id: uninstallProcess
-    command: [ "omarchy", "launch", "floating", "terminal", "with", "presentation", root.uninstallScript ]
-    environment: ({ PATH: root.trustedPath })
-    onExited: presenceProcess.running = true
-  }
-
-  function openUninstall() {
-    if (uninstallProcess.running || root.installing) return
-    root.settingsOpen = false
-    root.close()
-    uninstallProcess.running = true
-  }
-
-  Process {
-    id: restoreProcess
-    environment: ({ PATH: root.trustedPath })
-    onExited: settingsFile.reload()
-  }
-
-  // Putting one back is a single command, and it syncs on the way in, so the
-  // framework is styled again by the time its row reappears.
-  function restoreFramework(target) {
-    if (restoreProcess.running) return
-    restoreProcess.command = [ "/usr/bin/hyprchroma", "framework", "restore", target ]
-    restoreProcess.running = true
-  }
-
-  // The mirror of restoreFramework: the service reverts it first, while it is
-  // still listed, then takes it out of the panel.
-  function removeFramework(target) {
-    if (restoreProcess.running) return
-    restoreProcess.command = [ "/usr/bin/hyprchroma", "framework", "remove", target ]
-    restoreProcess.running = true
+  // hyprchroma, the service this panel drives, is part of Kaizian: installed
+  // and enabled with the system, so there is nothing here to install, update
+  // or start. Its files are read once the shell starts, so the bar icon counts
+  // apps on the old theme without the panel being opened.
+  Component.onCompleted: {
+    root.reloadStateFiles()
+    root.refreshStaleApps()
   }
 
   function toggleRestartMode() {
@@ -364,67 +166,21 @@ Panel {
     root.setBarAlert(!root.barAlert)
   }
 
-  function frameworkRemoved(target) {
-    return root.removedTargets.indexOf(root.targetKey(target)) !== -1
+  // Every option, the service's state among them, is on Settings' own page:
+  // Appearance > Theme Sync.
+  function openSettingsPage() {
+    root.close()
+    Quickshell.execDetached(["kaizian-settings", "themesync"])
   }
 
-  // Remove or add back, by the same key in Settings: one list, one action that
-  // flips, so taking a framework out and putting it back are the same gesture.
-  function toggleRemoved(target) {
-    if (root.frameworkRemoved(target)) root.restoreFramework(target)
-    else root.removeFramework(target)
-  }
-
-  readonly property string issuesUrl: "https://github.com/NobleDoodle/omarchroma/issues/new/choose"
-  readonly property string coffeeUrl: "https://buymeacoffee.com/nobledoodle"
-  readonly property string repoUrl: "https://github.com/NobleDoodle/omarchroma"
-
-  // About, on "?" and the help icon: what is installed and under what
-  // license, then the links -- an issue or question, the source, a coffee.
-  property bool aboutOpen: false
   // Additional Apps: Thunderbird and Pear Desktop, in a drop-down under its
   // row on the main list. Its row has no switch of its own: it only opens this.
   property bool appsOpen: false
   // Icons: a view of its own, like Settings, opened from its row on the main
   // list: the switch, the folder color, the icon set and app covers.
   property bool iconsOpen: false
-  readonly property bool mainShown: !root.guideOpen && !root.settingsOpen && !root.aboutOpen
+  readonly property bool mainShown: !root.guideOpen && !root.settingsOpen
                                     && !root.confirmRestartOpen && !root.iconsOpen
-
-  function openAbout() {
-    root.guideOpen = false
-    root.settingsOpen = false
-    root.appsOpen = false
-    root.iconsOpen = false
-    root.aboutOpen = true
-  }
-
-  // Opens a link in the browser and gets the panel out of its way.
-  function openLink(url) {
-    Qt.openUrlExternally(url)
-    root.aboutOpen = false
-    root.close()
-  }
-
-  Process {
-    id: startDaemonProcess
-    command: [ "systemctl", "--user", "enable", "--now", "hyprchromad.service" ]
-    environment: ({ PATH: root.trustedPath })
-    onExited: { root.installing = false; presenceProcess.running = true }
-  }
-
-  function installDependency() {
-    if (root.installing) return
-    root.installing = true
-    if (root.dependencyPresent && !root.outdated && !root.daemonRunning) {
-      // Only the service needs starting; that takes no password and no terminal.
-      startDaemonProcess.running = true
-      return
-    }
-    // Missing or too old: the same build either way.
-    root.close()
-    installProcess.running = true
-  }
 
   // Applications with a window open that started before the palette was last
   // written, so they are still drawing the previous theme. Kept in the panel
@@ -512,50 +268,27 @@ Panel {
   // cursor movement and x for delete, so "k" cannot reach this panel to mean
   // KDE; and "q" reads as quit in almost every keyboard UI, which is a poor
   // thing to wire to a toggle that reverts the framework it switches off.
-  property var removedTargets: []
-
-  // Every framework this knows about, and the ones left after the user's
-  // removals. Rows are numbered by position in the visible list, so removing
-  // one renumbers the rest rather than leaving a gap.
-  readonly property var visibleFrameworks:
-    frameworksHere.filter(function(entry) {
-      return root.removedTargets.indexOf(root.targetKey(entry.target)) === -1
-    })
-  readonly property var hiddenFrameworks:
-    frameworksHere.filter(function(entry) {
-      return root.removedTargets.indexOf(root.targetKey(entry.target)) !== -1
-    })
   // Qt and KDE is locked off where Kaizian themes Qt itself (4.6+), so it is
-  // not shown at all there: not as a row, and not in Settings.
-  readonly property var frameworksHere:
+  // not shown at all there.
+  readonly property var visibleFrameworks:
     allFrameworks.filter(function(entry) {
       return !(entry.target === "qt-kde" && root.omarchyThemesQt)
-    })
-  // What Settings offers to remove or add back: the optional frameworks, and
-  // any other that was removed anyway (the CLI can remove GTK too), so whatever
-  // is gone can always be brought back from here. Numbered in this order.
-  readonly property var settingsFrameworks:
-    frameworksHere.filter(function(entry) {
-      return entry.optional === true || root.frameworkRemoved(entry.target)
     })
 
   readonly property var allFrameworks: [
     { target: "gtk", label: "GTK and GNOME", icon: "󰍛" },
     { target: "qt-kde", label: "Qt and KDE", icon: "󰖯" },
-    { target: "dark-reader", label: "Dark Reader", icon: "󰈈", optional: true },
-    { target: "flatpak", label: "Flatpak apps", icon: "󰏗", optional: true },
-    { target: "browsers", label: "Additional browsers", icon: "󰖟", optional: true },
-    { target: "icons", label: "Icons", icon: "\uf07b", optional: true, view: true },
-    { target: "apps", label: "Additional Apps", icon: "󰀻", optional: true, menu: true }
+    { target: "dark-reader", label: "Dark Reader", icon: "󰈈" },
+    { target: "flatpak", label: "Flatpak apps", icon: "󰏗" },
+    { target: "browsers", label: "Additional browsers", icon: "󰖟" },
+    { target: "icons", label: "Icons", icon: "\uf07b", view: true },
+    { target: "apps", label: "Additional Apps", icon: "󰀻", menu: true }
   ]
 
   // Under the Additional Apps row. Thunderbird is opt-in: it writes into mail
   // profiles. So is Vesktop: it writes into the user's own QuickCSS. Pear
   // stays on unless settings say otherwise.
-  // Open, and its row still there: Settings can remove the row while it is open.
-  readonly property bool appsListShown: root.appsOpen && root.visibleFrameworks.some(function(entry) {
-    return entry.menu === true
-  })
+  readonly property bool appsListShown: root.appsOpen
   readonly property var appFrameworks: [
     { target: "thunderbird", label: "Thunderbird", icon: "󰇮" },
     { target: "vesktop", label: "Vesktop (Discord)", icon: "󰙯" },
@@ -711,14 +444,13 @@ Panel {
   function openIcons() {
     root.guideOpen = false
     root.settingsOpen = false
-    root.aboutOpen = false
     root.appsOpen = false
     root.iconsOpen = true
     iconsStatusProcess.running = true
   }
 
   function runIcons(args) {
-    if (iconsProcess.running || !root.dependencyPresent) return
+    if (iconsProcess.running) return
     root.iconsError = ""
     iconsProcess.command = [ "/usr/bin/hyprchroma", "icons" ].concat(args)
     iconsProcess.running = true
@@ -726,47 +458,12 @@ Panel {
 
   function setFolderMode(mode) { if (mode !== root.folderMode) root.runIcons(["folders", mode]) }
   function nextFolderMode() { root.runIcons(["folders", "next"]) }
-  // Reversal or Yaru not installed yet: choosing it offers the install
-  // instead, in the same terminal setup uses, which switches to it once it is
-  // there. Kaizian stopped shipping Yaru in 4.6. Adwaita comes with GTK.
+  // Every set ships with Kaizian; one that is missing anyway is not chosen.
   function setIconSet(name) {
-    if (name === "reversal" && root.iconStatusKnown && !root.setInstalled("reversal")) {
-      root.installReversal()
-      return
-    }
-    if (name === "yaru" && root.iconStatusKnown && !root.setInstalled("yaru")) {
-      root.installYaru()
-      return
-    }
     if (name !== root.iconSet && root.setInstalled(name)) root.runIcons(["set", name])
   }
   readonly property bool iconStatusKnown: root.iconStatus.sets !== undefined
 
-  Process {
-    id: reversalProcess
-    command: [ "omarchy", "launch", "floating", "terminal", "with", "presentation", root.setupScript, "--reversal" ]
-    environment: ({ PATH: root.trustedPath })
-    onExited: iconsStatusProcess.running = true
-  }
-
-  function installReversal() {
-    if (reversalProcess.running || !root.dependencyPresent) return
-    root.close()
-    reversalProcess.running = true
-  }
-
-  Process {
-    id: yaruProcess
-    command: [ "omarchy", "launch", "floating", "terminal", "with", "presentation", root.setupScript, "--yaru" ]
-    environment: ({ PATH: root.trustedPath })
-    onExited: iconsStatusProcess.running = true
-  }
-
-  function installYaru() {
-    if (yaruProcess.running || !root.dependencyPresent) return
-    root.close()
-    yaruProcess.running = true
-  }
   // Plates are Reversal's shape; with Yaru or Adwaita every app keeps its own icon.
   function toggleCovers() {
     if (root.coversApply) root.runIcons(["covers", root.iconCovers ? "off" : "on"])
@@ -847,7 +544,6 @@ Panel {
     // on without the panel, and reports through its notification.
     root.guideOpen = false
     root.settingsOpen = false
-    root.aboutOpen = false
     root.appsOpen = false
     root.iconsOpen = false
     root.close()
@@ -869,7 +565,6 @@ Panel {
     root.refreshStaleApps()
     root.guideOpen = false
     root.settingsOpen = false
-    root.aboutOpen = false
     root.appsOpen = false
     root.iconsOpen = false
     root.confirmRestartOpen = true
@@ -895,7 +590,6 @@ Panel {
     root.confirmRestartOpen = false
     root.guideOpen = false
     root.settingsOpen = false
-    root.aboutOpen = false
     root.appsOpen = false
     root.iconsOpen = false
     dismissProcess.running = true
@@ -913,17 +607,6 @@ Panel {
   // digits match each row's position, which the row displays.
   function handleKey(text) {
     var key = (text || "").toLowerCase()
-    // "i" only does anything while the panel is offering it, so it cannot be
-    // pressed by accident into an install nobody asked for.
-    if (key === "i" && root.dependencyChecked && !root.ready) {
-      root.installDependency()
-      return
-    }
-    // Nothing below this can work without hyprchroma: the guide lists
-    // applications a framework toggle left stale, and there is no framework
-    // toggle without the service. A key that would open it is ignored rather
-    // than opening an always-empty screen.
-    if (!root.ready) return
     // The confirmation takes no single key as a yes -- only Ctrl+Enter (the
     // Shortcut beside it), so a stray keypress can never close the user's
     // applications. Its one key is "d", Dismiss, which closes nothing; every
@@ -937,7 +620,6 @@ Panel {
     // reason the framework rows are numbered.
     if (key === "/") {
       root.settingsOpen = false
-      root.aboutOpen = false
       root.appsOpen = false
       root.iconsOpen = false
       root.guideOpen = !root.guideOpen
@@ -946,7 +628,6 @@ Panel {
     }
     if (key === "s") {
       root.guideOpen = false
-      root.aboutOpen = false
       root.appsOpen = false
       root.iconsOpen = false
       root.settingsOpen = !root.settingsOpen
@@ -959,22 +640,17 @@ Panel {
       if (key === "d") root.dismissStale()
       return
     }
-    // Settings: c flips the restart mode, b the bar alert,
-    // u opens the uninstaller, and a digit removes or adds back the framework
-    // beside it.
+    // Settings: c flips the restart mode, b the bar alert, o opens every
+    // option in Kaizian's Settings.
     if (root.settingsOpen) {
       if (key === "c") { root.toggleRestartMode(); return }
       if (key === "b") { root.toggleBarAlert(); return }
-      if (key === "u") { root.openUninstall(); return }
-      var back = parseInt(key, 10) - 1
-      if (back >= 0 && back < root.settingsFrameworks.length) {
-        root.toggleRemoved(root.settingsFrameworks[back].target)
-      }
+      if (key === "o") { root.openSettingsPage(); return }
       return
     }
     // Icons: i switches it, 1-4 pick where folders take their color, r, y and
-    // d the icon set, c covers, a applies again; its own row's number goes back.
-    // "?" still opens About, which credits the icon sets.
+    // d and w the icon set, c covers, a applies again; its own row's number
+    // goes back.
     if (root.iconsOpen) {
       if (key === "i") { root.setTargetEnabled("icons", !root.targetEnabled("icons")); return }
       if (key === "1") { root.setFolderMode("background"); return }
@@ -988,18 +664,6 @@ Panel {
       if (key === "c") { root.toggleCovers(); return }
       if (key === "a") { root.reapplyIcons(); return }
       if (key === String(root.iconsRowNumber)) { root.iconsOpen = false; return }
-      if (key !== "?") return
-    }
-    // About: i for an issue or question, g for the source, b for a coffee, ? back.
-    if (root.aboutOpen) {
-      if (key === "i") root.openLink(root.issuesUrl)
-      else if (key === "g") root.openLink(root.repoUrl)
-      else if (key === "b") root.openLink(root.coffeeUrl)
-      else if (key === "?") root.aboutOpen = false
-      return
-    }
-    if (key === "?") {
-      root.openAbout()
       return
     }
     if (key === "r") {
@@ -1024,9 +688,6 @@ Panel {
   }
 
   function refreshStaleApps() {
-    // Same absent binary, same silent non-start. Nothing to ask until the
-    // presence probe has said the service is there.
-    if (!root.dependencyPresent) { root.staleWindows = ({}); root.staleApps = []; return }
     if (!staleProcess.running) staleProcess.running = true
   }
 
@@ -1079,8 +740,8 @@ Panel {
 
   onOpenedChanged: {
     if (root.opened) {
-      presenceProcess.running = true
-      if (root.dependencyPresent) iconsStatusProcess.running = true
+      root.reloadStateFiles()
+      iconsStatusProcess.running = true
     } else {
       root.iconsOpen = false
     }
@@ -1094,9 +755,6 @@ Panel {
       try {
         var parsed = JSON.parse(text)
         var frameworks = parsed.frameworks || {}
-        // Frameworks the user said they did not want. Off is a toggle; removed
-        // takes the row out of the panel entirely.
-        root.removedTargets = Array.isArray(parsed.removed) ? parsed.removed : []
         root.enabledTargets = {
           gtk: frameworks.gtk !== false,
           qtKde: frameworks.qtKde === undefined || frameworks.qtKde === null ? null : frameworks.qtKde !== false,
@@ -1152,8 +810,8 @@ Panel {
   }
 
   // A file whose folder does not exist yet is never watched: the folder is
-  // made later -- by setup, on a first install or after Uninstall removed
-  // it -- and the file appears without a word. Measured on Quickshell: a
+  // made later -- by the service's first sync -- and the file appears without
+  // a word. Measured on Quickshell: a
   // missing file in an existing folder is noticed when it is created; one in
   // a missing folder is not, until its watcher's path is set again, which
   // CappedFile.reload() does, after which changes are watched as usual. So
@@ -1171,8 +829,7 @@ Panel {
     id: stateFileRetry
     interval: 2000
     repeat: true
-    running: root.dependencyPresent
-      && (!root.settingsLoaded || !root.statusLoaded
+    running: (!root.settingsLoaded || !root.statusLoaded
           || (!root.iconStatusLoaded && root.targetEnabled("icons")))
     onTriggered: root.reloadStateFiles()
   }
@@ -1198,7 +855,6 @@ Panel {
         if (root.confirmRestartOpen) root.confirmRestartOpen = false
         else if (root.guideOpen) root.guideOpen = false
         else if (root.settingsOpen) root.settingsOpen = false
-        else if (root.aboutOpen) root.aboutOpen = false
         else if (root.iconsOpen) root.iconsOpen = false
         else if (root.appsOpen) root.appsOpen = false
         else root.close()
@@ -1344,8 +1000,6 @@ Panel {
               ? (root.staleWindowCount > 0 ? "Save your work first" : "Nothing to restart")
                 : root.settingsOpen
                 ? "Settings"
-                : root.aboutOpen
-                ? "About"
                 : root.iconsOpen
                 ? "Icons"
                 : root.guideOpen
@@ -1364,7 +1018,7 @@ Panel {
 
           Row {
             id: headerIcons
-            visible: header.hero && root.ready
+            visible: header.hero
             anchors.right: parent.right
             anchors.top: parent.top
             spacing: Style.space(2)
@@ -1376,12 +1030,6 @@ Panel {
               onClicked: root.settingsOpen = true
             }
 
-            Button {
-              iconText: "\udb81\ude25"
-              tooltipText: "About and help  (?)"
-              foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-              onClicked: root.openAbout()
-            }
           }
         }
 
@@ -1486,7 +1134,7 @@ Panel {
             model: root.staleApps.slice(0, root.staleShown)
 
             // Each app with how many of its windows are open, spelled out so it
-            // is not taken for a key like the numbers beside removed frameworks.
+            // is not taken for a key like the numbers beside the frameworks.
             delegate: Item {
               id: staleRow
               required property string modelData
@@ -1533,7 +1181,7 @@ Panel {
           // is the one place that already talks about applications left on
           // the previous theme, and the only place the user ever sees them.
           PanelSeparator {
-            visible: root.staleApps.length > 0 || root.hiddenFrameworks.length > 0
+            visible: root.staleApps.length > 0
             foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
           }
 
@@ -1568,8 +1216,8 @@ Panel {
           }
         }
 
-        // Settings: the restart switch and which optional frameworks the panel
-        // shows. Its own view, on "s", so the list of windows to close on "/"
+        // Settings: the restart switch and the bar alert, and the way to every
+        // other option in Kaizian's Settings. Its own view, on "s", so the list of windows to close on "/"
         // stays just that.
         Column {
           id: settings
@@ -1680,84 +1328,16 @@ Panel {
             }
           }
 
-          Text {
-            text: "Show in panel"
-            color: Commons.Color.muted
-            font.family: root.bar ? root.bar.fontFamily : Style.font.family
-            font.pixelSize: Style.font.caption
-            topPadding: Style.space(8)
-          }
-
-          // Off removes the framework from the panel (reverting it), on puts it
-          // back: the same switch and the same key both ways.
-          Repeater {
-            model: root.settingsFrameworks
-            delegate: Item {
-              id: shown
-              required property var modelData
-              required property int index
-              width: settings.width
-              height: Math.max(Style.spacing.controlHeight, shownLabel.implicitHeight)
-
-              Text {
-                id: shownIcon
-                text: shown.modelData.icon
-                color: root.frameworkRemoved(shown.modelData.target) ? Commons.Color.muted : (root.bar ? root.bar.foreground : Commons.Color.popups.text)
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.body
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-              }
-
-              Text {
-                id: shownLabel
-                text: shown.modelData.label
-                color: root.frameworkRemoved(shown.modelData.target) ? Commons.Color.muted : (root.bar ? root.bar.foreground : Commons.Color.popups.text)
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.body
-                anchors.left: shownIcon.right
-                anchors.leftMargin: Style.space(10)
-                anchors.right: shownKey.left
-                anchors.rightMargin: Style.space(10)
-                anchors.verticalCenter: parent.verticalCenter
-                elide: Text.ElideRight
-              }
-
-              Text {
-                id: shownKey
-                text: String(shown.index + 1)
-                color: Commons.Color.muted
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.caption
-                anchors.right: shownSwitch.left
-                anchors.rightMargin: Style.space(10)
-                anchors.verticalCenter: parent.verticalCenter
-              }
-
-              ToggleSwitch {
-                id: shownSwitch
-                checked: !root.frameworkRemoved(shown.modelData.target)
-                busy: restoreProcess.running
-                foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                onToggled: root.toggleRemoved(shown.modelData.target)
-              }
-            }
-          }
-
           PanelSeparator {
             foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
           }
 
-          // Opens a terminal that asks before each step; nothing is removed
-          // from here.
           Button {
             width: settings.width
-            text: "Uninstall Theme Sync...  (u)"
-            iconText: "\udb80\uddb4"
+            text: "All options in Settings  (o)"
+            iconText: "\udb81\udc93"
             foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-            onClicked: root.openUninstall()
+            onClicked: root.openSettingsPage()
           }
 
           Button {
@@ -1766,95 +1346,6 @@ Panel {
             iconText: "\udb80\udf0d"
             foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
             onClicked: root.settingsOpen = false
-          }
-        }
-
-        // About: versions and license as plain read-outs, then the links as
-        // buttons, each with its key.
-        Column {
-          id: about
-          visible: root.aboutOpen && !root.confirmRestartOpen
-          width: content.width
-          spacing: Style.space(4)
-
-          Repeater {
-            model: [
-              { label: "Plugin", value: root.expectedVersion ? root.expectedVersion : "unknown" },
-              { label: "Service", value: root.installedVersion ? "hyprchroma " + root.installedVersion : "not installed" },
-              { label: "License", value: (root.pluginLicense !== "" ? root.pluginLicense : "MIT")
-                  + (root.pluginAuthor !== "" ? " \u00b7 \u00a9 " + root.pluginAuthor : "") },
-              { label: "Reversal icons", value: "yeyushengfan258 \u00b7 GPL-3.0" },
-              { label: "WhiteSur icons", value: "vinceliuice \u00b7 GPL-3.0" },
-              { label: "Yaru icons", value: "Ubuntu community \u00b7 CC BY-SA 4.0" },
-              { label: "Adwaita icons", value: "GNOME Project \u00b7 CC BY-SA 3.0 or LGPL-3.0" }
-            ]
-            delegate: Item {
-              id: fact
-              required property var modelData
-              width: about.width
-              height: Math.max(factLabel.implicitHeight, factValue.implicitHeight)
-
-              Text {
-                id: factLabel
-                text: fact.modelData.label
-                color: Commons.Color.muted
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.caption
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-              }
-
-              Text {
-                id: factValue
-                text: fact.modelData.value
-                textFormat: Text.PlainText
-                color: root.bar ? root.bar.foreground : Commons.Color.popups.text
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.body
-                horizontalAlignment: Text.AlignRight
-                anchors.left: factLabel.right
-                anchors.leftMargin: Style.space(10)
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                elide: Text.ElideLeft
-              }
-            }
-          }
-
-          PanelSeparator {
-            foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-          }
-
-          Button {
-            width: about.width
-            text: "Open issue/ask for help  (i)"
-            iconText: "\udb81\ude25"
-            foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-            onClicked: root.openLink(root.issuesUrl)
-          }
-
-          Button {
-            width: about.width
-            text: "Source on GitHub  (g)"
-            iconText: "\udb80\udea4"
-            foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-            onClicked: root.openLink(root.repoUrl)
-          }
-
-          Button {
-            width: about.width
-            text: "Buy me a coffee  (b)"
-            iconText: "\udb80\udd76"
-            foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-            onClicked: root.openLink(root.coffeeUrl)
-          }
-
-          Button {
-            width: about.width
-            text: "Back  (?)"
-            iconText: "\udb80\udf0d"
-            foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-            onClicked: root.aboutOpen = false
           }
         }
 
@@ -2163,30 +1654,6 @@ Panel {
 
           PanelSeparator { foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text }
 
-          // Reversal is the default pack; until it is installed, Icons uses
-          // Yaru or Adwaita and this offers it.
-          Button {
-            width: iconsView.width
-            visible: root.iconStatusKnown && !root.setInstalled("reversal")
-            enabled: !reversalProcess.running
-            text: "Install Reversal...  (r)"
-            iconText: "\udb80\uddda"
-            foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-            onClicked: root.installReversal()
-          }
-
-          // Yaru chosen, but gone: Kaizian 4.6 removes the package it used to
-          // ship, so a set chosen before the upgrade is offered back here.
-          Button {
-            width: iconsView.width
-            visible: root.iconStatusKnown && root.iconSet === "yaru" && !root.setInstalled("yaru")
-            enabled: !yaruProcess.running
-            text: "Install Yaru...  (y)"
-            iconText: "\udb80\uddda"
-            foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-            onClicked: root.installYaru()
-          }
-
           Button {
             width: iconsView.width
             visible: root.targetEnabled("icons")
@@ -2209,24 +1676,24 @@ Panel {
         // Same break the fan panel uses between its header and its controls:
         // a gap, a rule, and a gap. It sits above the status line.
         Item {
-          visible: header.hero && root.ready
+          visible: header.hero
           width: parent.width
           height: Style.space(10)
         }
 
         PanelSeparator {
-          visible: header.hero && root.ready
+          visible: header.hero
           foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
         }
 
         Item {
-          visible: header.hero && root.ready
+          visible: header.hero
           width: parent.width
           height: Style.space(10)
         }
 
         Text {
-          visible: root.mainShown && root.ready
+          visible: root.mainShown
           text: refreshProcess.running
             ? (root.targetEnabled(root.activeTarget)
                 ? "Synchronizing " + root.activeTarget + "..."
@@ -2239,50 +1706,12 @@ Panel {
           width: parent.width
         }
 
-        // Until hyprchroma exists there is exactly one thing to do from this
-        // panel, so it gets exactly one control: the header above already
-        // says what panel this is, and this button says the one action
-        // available, in the same "Label  (key)" shape as the buttons below
-        // it once the service is ready. Everything below this block -- the
-        // framework toggles, the separator, refresh, the close-apps count --
-        // is real only once the service is; each is gated on root.ready for
-        // the same reason this replaces the old descriptive sentence.
-        Button {
-          visible: root.mainShown && root.dependencyChecked && !root.ready
-          width: content.width
-          enabled: !root.installing
-          text: root.installing
-            ? "Working..."
-            : (!root.dependencyPresent
-                ? "Install  (i)"
-                : root.outdated ? "Update  (i)" : "Start  (i)")
-          // Lit in the theme's alert color while the service is behind this
-          // panel -- the color the bar icon takes, since this is what clears
-          // it: a fill and a solid border of it, under the panel's own text,
-          // which stays readable where a theme's alert color is a muted one.
-          // Drawn here rather than through the kit's "selected" state, which a
-          // theme may fix to a color of its own.
-          readonly property color alertColor: root.bar ? root.bar.urgent : Commons.Color.urgent
-          foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
-          background: root.serviceAlert ? Util.alpha(alertColor, 0.30) : "transparent"
-
-          Rectangle {
-            anchors.fill: parent
-            visible: root.serviceAlert
-            color: "transparent"
-            radius: parent.radius
-            border.width: 1
-            border.color: parent.alertColor
-          }
-          onClicked: root.installDependency()
-        }
-
         Repeater {
           model: root.visibleFrameworks
 
           delegate: Item {
             id: row
-            visible: root.mainShown && root.ready
+            visible: root.mainShown
             required property var modelData
             required property int index
             width: content.width
@@ -2388,7 +1817,7 @@ Panel {
         // frameworks behind that row. It is the last row, so this sits under it.
         Column {
           id: apps
-          visible: root.appsListShown && root.mainShown && root.ready
+          visible: root.appsListShown && root.mainShown
           width: content.width
           leftPadding: Style.space(16)
           spacing: Style.space(4)
@@ -2450,18 +1879,14 @@ Panel {
           }
         }
 
-        // Gated on root.ready, not just !guideOpen: these act on a running
-        // service, and with none installed they were showing "Refresh
-        // enabled" and "Nothing to close" over an otherwise empty panel --
-        // controls for a thing that does not exist yet.
         PanelSeparator {
-          visible: root.mainShown && root.ready
+          visible: root.mainShown
           foreground: root.bar ? root.bar.foreground : Commons.Color.popups.text
         }
 
 
         Button {
-          visible: root.mainShown && root.ready
+          visible: root.mainShown
           width: content.width
           text: "Refresh enabled  (r)"
           iconText: "󰑐"
@@ -2473,7 +1898,7 @@ Panel {
         // Reachable by mouse as well as by "/", and carries the count so the
         // number of windows waiting is visible without opening it.
         Button {
-          visible: root.mainShown && root.ready
+          visible: root.mainShown
           width: content.width
           text: root.staleWindowCount > 0
             ? "View " + root.windowsPhrase(root.staleWindowCount) + " to close  (/)"
