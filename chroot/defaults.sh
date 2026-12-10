@@ -516,7 +516,8 @@ JSON
     "guid": "485bf7d3-0215-45af-87dc-538868000501"
   },
   "brave": {
-    "default_private_search_provider_guid": "485bf7d3-0215-45af-87dc-538868000501"
+    "default_private_search_provider_guid": "485bf7d3-0215-45af-87dc-538868000501",
+    "has_seen_brave_welcome_page": true
   },
   "extensions": {
     "settings": {
