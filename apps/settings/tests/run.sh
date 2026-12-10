@@ -129,6 +129,22 @@ is "local report, sign-in left out" \
   "$(om plugin poll | jq -c '[.items[] | [.id, .version, .author, .repo]]')"
 om plugin site a.one; is "site opens the repository" "https://github.com/acme/one" "$(launched)"
 
+echo "== Icon previews"
+# A Reversal of two icons, and Theme Sync's recolored folder for it: the card
+# takes the recolored folder and the rest from the set; without Theme Sync's
+# list, the set's own folder.
+ic=$T/share/icons/Reversal
+mkdir -p "$ic/places/scalable" "$ic/apps/scalable" "$T/drawn"
+printf '[Icon Theme]\nName=Reversal\n' >"$ic/index.theme"
+touch "$ic/places/scalable/folder.svg" "$ic/apps/scalable/firefox.svg" "$T/drawn/folder.svg"
+pv() { # <Theme Sync's preview JSON>: the Reversal card's folder
+  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_DATA_DIRS="$T/share" \
+    /usr/bin/python3 -I "$APP/lib/icon_previews.py" <<<"$1" | jq -r '.reversal.icons[0]'
+}
+is "the folder Theme Sync recolored" "$T/drawn/folder.svg" \
+  "$(pv "{\"sets\":{\"reversal\":{\"base\":\"Reversal\",\"icons\":{\"places/folder\":\"$T/drawn/folder.svg\"}}}}")"
+is "the set's own without Theme Sync's list" "$ic/places/scalable/folder.svg" "$(pv '{}')"
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086

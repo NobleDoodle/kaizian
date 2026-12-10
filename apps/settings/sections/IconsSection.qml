@@ -4,8 +4,10 @@ import "../ui" as Ui
 
 // Icons: one icon set for every theme, with folders in the theme's color.
 // Each set is shown by the same eight icons drawn from its own files
-// (lib/icon_previews.py); the one in use shows its folders in your theme's
-// colors. Theme Sync's service draws the icons; this page chooses.
+// (lib/icon_previews.py), every one as Theme Sync would draw it for the
+// current theme: folders in its colors (hyprchroma icons preview), each a new
+// file per palette, so a theme change redraws the cards at the next poll.
+// Theme Sync's service draws the icons; this page chooses.
 Ui.SectionBody {
   id: page
   property var app: null

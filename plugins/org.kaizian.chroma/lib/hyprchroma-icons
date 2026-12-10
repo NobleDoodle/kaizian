@@ -1846,17 +1846,18 @@ def generate(store: Path, covers: bool, chosen_set: str) -> dict[str, int]:
 
 # --------------------------------------------------------------- folders --
 
-def ensure_yaru_templates() -> Path:
+def ensure_yaru_templates(target: Path | None = None, stems: tuple[str, ...] = ()) -> Path:
     """Trace Yaru's folder PNGs to SVG once. The stamp is the tracer version
-    and every source file's time, so a Yaru update re-traces."""
+    and every source file's time, so a Yaru update re-traces. The Icons
+    page's previews trace only the stems they show, into their own cache."""
     root = find_theme("Yaru")
     if root is None:
         raise SystemExit("Yaru is not installed (yaru-icon-theme)")
     source = root / "256x256@2x/places"
     if not source.is_dir():
         source = root / "256x256/places"
-    target = data_dir() / "templates" / "yaru"
-    files = sorted(source.glob("*.png"))
+    target = target or data_dir() / "templates" / "yaru"
+    files = sorted(path for path in source.glob("*.png") if not stems or path.stem in stems)
     stamp = f"{TRACE_VERSION}|" + "|".join(f"{p.name}:{p.lstat().st_mtime_ns}" for p in files)
     if _read(target / ".stamp") == stamp:
         return target
@@ -1922,6 +1923,20 @@ def folder_templates(chosen_set: str) -> tuple[Path, tuple[tuple[str, str], ...]
     return reversal / "places/scalable", REVERSAL_FOLDER_HEXES
 
 
+def folder_targets(palette: dict[str, str], chosen_set: str) -> dict[str, str]:
+    """The color of every folder role for a palette from folder_palette."""
+    if chosen_set in FOLDER_ROLES:
+        return relative_roles(palette["face"], FOLDER_ROLES[chosen_set])
+    return {"face": palette["face"], "tab": palette["shade"]}
+
+
+def folder_recolorer(template_roles, targets: dict[str, str]):
+    """A function rewriting an SVG's template hexes to their roles' targets."""
+    pattern = re.compile("|".join(re.escape(value) for value, _role in template_roles), re.I)
+    by_hex = {value.lower(): targets[role] for value, role in template_roles}
+    return lambda body: pattern.sub(lambda match: by_hex[match.group(0).lower()], body)
+
+
 def recolor_folders(slug: str = "", mode: str | None = None) -> dict[str, str]:
     """Rewrite the shared folder icons for the theme and mode. Takes its own
     short lock, so a folder change does not wait behind a whole apply."""
@@ -1944,12 +1959,7 @@ def _recolor_folders_locked(slug: str, mode: str | None) -> dict[str, str]:
     templates, template_roles = folder_templates(chosen_set)
     if not templates.is_dir():
         raise SystemExit(f"missing folder templates: {templates}")
-    if chosen_set in FOLDER_ROLES:
-        targets = relative_roles(palette["face"], FOLDER_ROLES[chosen_set])
-    else:
-        targets = {"face": palette["face"], "tab": palette["shade"]}
-    pattern = re.compile("|".join(re.escape(value) for value, _role in template_roles), re.I)
-    by_hex = {value.lower(): targets[role] for value, role in template_roles}
+    recolor = folder_recolorer(template_roles, folder_targets(palette, chosen_set))
     written: set[str] = set()
     sources = list(templates.glob("*.svg"))
     if chosen_set == "reversal":
@@ -1960,7 +1970,7 @@ def _recolor_folders_locked(slug: str, mode: str | None) -> dict[str, str]:
         if chosen_set == "adwaita" and not ADWAITA_FOLDERS.match(svg.name):
             continue
         body = _read(svg, 1 << 22)
-        updated = pattern.sub(lambda match: by_hex[match.group(0).lower()], body)
+        updated = recolor(body)
         if updated != body:
             destination = store / svg.name
             if destination.is_symlink():
@@ -2516,6 +2526,10 @@ def _terminate(_signum: int, _frame) -> None:
     raise SystemExit("stopped before finishing")
 
 
+# What each set inherits when no theme is known.
+DEFAULT_BASES = {"reversal": "Reversal-dark", "yaru": "Yaru-dark", "adwaita": "Adwaita", "whitesur": "WhiteSur-dark"}
+
+
 def apply(slug: str = "", reuse_apps: bool = False) -> dict:
     """The whole framework, for the active theme: folders first (what shows at
     once), then app covers, the generated theme, every theme's pointer, and a
@@ -2543,8 +2557,7 @@ def apply(slug: str = "", reuse_apps: bool = False) -> dict:
                 # may rewrite a desktop file of the user's own.
                 write_json_file(state_dir() / APPS_STAMP,
                                 {"stamp": apps_stamp(chosen_set, covers, store), "counts": counts})
-            base = base_theme_for(slug, chosen_set) if slug else {
-                "yaru": "Yaru-dark", "adwaita": "Adwaita", "whitesur": "WhiteSur-dark"}.get(chosen_set, "Reversal-dark")
+            base = base_theme_for(slug, chosen_set) if slug else DEFAULT_BASES[chosen_set]
             base_changed = install_theme(base)
             refresh_icon_cache()
             write_theme_pointers(base_changed or "written" in palette)
@@ -2889,6 +2902,85 @@ def vectorize(source: Path) -> str | None:
             + "\n".join(body) + "\n</svg>\n")
 
 
+# -------------------------------------------------------------- previews --
+# The Icons page shows each set by a few icons. The ones Theme Sync recolors
+# are drawn here for every set, as recolor_folders would draw them for the
+# current theme, so each card shows the set as it would be once chosen. Only
+# those few files are written, into a cache folder per set named after what
+# they hold: a new palette is a new path, which the page draws afresh.
+
+PREVIEW_VERSION = 1
+# Recolored artwork the page shows, and the other names it is asked for by.
+PREVIEW_PLACES = {"folder": ("folder", "inode-directory"), "user-home": ("user-home", "folder-home")}
+PREVIEW_APPS = {"file-manager": ("file-manager", "system-file-manager", "org.gnome.Nautilus")}
+
+
+def preview_root() -> Path:
+    return _xdg("XDG_CACHE_HOME", ".cache") / "kaizian" / "icon-previews"
+
+
+def render_preview(slug: str, chosen_set: str, root: Path) -> dict:
+    """The recolored preview icons of one set for a theme:
+    {"installed", "base", "mode", "face", "icons": {"places/folder": path, ...}}."""
+    result = {"installed": set_installed(chosen_set), "base": "", "mode": "", "face": "", "icons": {}}
+    if not result["installed"]:
+        return result
+    result["base"] = base_theme_for(slug, chosen_set) if slug else DEFAULT_BASES[chosen_set]
+    palette = folder_palette(slug, None, chosen_set)
+    result.update(mode=palette["mode"], face=palette["face"])
+    if chosen_set == "yaru":
+        # Traced into the previews' own cache: Theme Sync's templates are
+        # its own, made when Yaru is chosen.
+        templates = ensure_yaru_templates(root / "templates" / "yaru", tuple(PREVIEW_PLACES))
+        template_roles = tuple((value, role) for role, value in ROLES.items())
+    else:
+        templates, template_roles = folder_templates(chosen_set)
+    sources = {("places", stem): templates / f"{stem}.svg" for stem in PREVIEW_PLACES}
+    if chosen_set == "reversal":
+        for stem in PREVIEW_APPS:
+            sources[("apps", stem)] = templates.parent.parent / "apps/scalable" / f"{stem}.svg"
+    targets = folder_targets(palette, chosen_set)
+    recolor = folder_recolorer(template_roles, targets)
+    drawn: dict[tuple[str, str], str] = {}
+    for key, path in sources.items():
+        body = _read(path, 1 << 22)
+        updated = recolor(body) if body else ""
+        if updated and updated != body:  # artwork the set does not recolor shows as it is
+            drawn[key] = updated
+    digest = hashlib.sha256(json.dumps(
+        [PREVIEW_VERSION, VERSION, chosen_set, sorted(drawn.items())]).encode()).hexdigest()[:16]
+    folder = root / chosen_set / digest
+    if not (folder / ".done").is_file():
+        for (context, stem), body in drawn.items():
+            write_text(folder / f"{context}-{stem}.svg", body, 0o644)
+        write_text(folder / ".done", "", 0o644)  # last: a folder with it is complete
+    for old in (root / chosen_set).iterdir():
+        if old.name != digest:
+            try:
+                remove_tree(old)
+            except OSError:
+                pass  # another page drawing at the same moment; the next one tidies it
+    names = {**PREVIEW_PLACES, **PREVIEW_APPS}
+    for context, stem in drawn:
+        for name in names[stem]:
+            result["icons"][f"{context}/{name}"] = str(folder / f"{context}-{stem}.svg")
+    return result
+
+
+def previews(slug: str = "") -> dict:
+    """Every set's preview icons for a theme, the current one by default."""
+    slug = valid_slug(slug) or current_theme_slug()
+    root = preview_root()
+    out = {"slug": slug, "sets": {}}
+    for name in ICON_SETS:
+        try:
+            out["sets"][name] = render_preview(slug, name, root)
+        except (OSError, ValueError, SystemExit) as error:
+            out["sets"][name] = {"installed": set_installed(name), "base": "", "icons": {},
+                                 "error": str(error) or type(error).__name__}
+    return out
+
+
 # -------------------------------------------------------------------- cli --
 
 def main() -> int:
@@ -2909,7 +3001,13 @@ def main() -> int:
     choose.add_argument("icon_set", choices=ICON_SETS)
     covers = sub.add_parser("covers")
     covers.add_argument("value", choices=("on", "off"))
+    preview = sub.add_parser("preview", help="draw each set's preview icons for the Icons page")
+    preview.add_argument("--theme", default="")
     args = parser.parse_args()
+
+    if args.command == "preview":
+        print(json.dumps(previews(args.theme)))
+        return 0
 
     if args.command == "status":
         extra = {"applying": False, "error": args.error} if args.error is not None else {}

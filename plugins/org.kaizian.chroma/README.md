@@ -49,6 +49,7 @@ hyprchroma --target=gtk --force   # gtk | qt-kde | dark-reader | pear | flatpak 
 hyprchroma icons folders next     # folder color: background | accent | border | yaru | next
 hyprchroma icons set adwaita      # icon set: reversal | yaru | adwaita | whitesur
 hyprchroma icons covers off       # covers for app icons Reversal lacks: on | off
+hyprchroma icons preview          # each set's folders in this theme's colors, for Settings (JSON)
 hyprchroma palette --capture      # pin the current palette to a file
 hyprchroma restart-stale          # close and relaunch every stale application
 hyprchroma --restart-mode=confirm # confirm | off -- see below
