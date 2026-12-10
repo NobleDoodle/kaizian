@@ -10,10 +10,10 @@ Ui.SectionBody {
   id: page
   property var app: null
 
-  readonly property var data: app.iconsInfo || ({})
-  readonly property var status: data.status || ({})
-  readonly property var previews: data.previews || ({})
-  readonly property bool enabled: data.enabled !== false
+  readonly property var info: app.iconsInfo || ({})
+  readonly property var status: info.status || ({})
+  readonly property var previews: info.previews || ({})
+  readonly property bool enabled: info.enabled !== false
   readonly property string chosen: String(status.icon_set || "reversal")
 
   Timer {
@@ -76,16 +76,16 @@ Ui.SectionBody {
             rowSpacing: Style.space(10)
             columnSpacing: Style.space(18)
 
+            // Only the icons the set has: a gap reads as a broken icon.
             Repeater {
-              model: 8
+              model: (card.preview.icons || []).filter(function(path) { return String(path || "") !== "" })
               delegate: Item {
-                required property int index
+                required property var modelData
                 width: Style.space(40)
                 height: Style.space(40)
                 Image {
                   anchors.fill: parent
-                  readonly property string path: String((card.preview.icons || [])[parent.index] || "")
-                  source: path !== "" ? "file://" + path : ""
+                  source: "file://" + String(parent.modelData)
                   sourceSize.width: Math.round(width * Screen.devicePixelRatio)
                   sourceSize.height: Math.round(height * Screen.devicePixelRatio)
                   fillMode: Image.PreserveAspectFit

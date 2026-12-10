@@ -32,11 +32,11 @@ SETS = {
 SLOTS = [
     ("places", ["folder", "inode-directory"]),
     ("places", ["user-home", "folder-home"]),
-    ("apps", ["firefox", "org.mozilla.firefox", "web-browser", "brave-browser", "chromium"]),
-    ("apps", ["utilities-terminal", "org.gnome.Terminal", "com.mitchellh.ghostty", "terminal"]),
+    ("apps", ["firefox", "org.mozilla.firefox", "web-browser", "brave-browser", "brave-origin", "chromium"]),
+    ("apps", ["utilities-terminal", "org.gnome.Terminal", "com.mitchellh.ghostty", "terminal", "omarchy-terminal"]),
     ("apps", ["org.gnome.Nautilus", "system-file-manager", "file-manager"]),
-    ("apps", ["preferences-system", "org.gnome.Settings", "preferences-desktop"]),
-    ("apps", ["accessories-text-editor", "org.gnome.TextEditor", "text-editor"]),
+    ("apps", ["preferences-system", "org.gnome.Settings", "preferences-desktop", "kaizian-settings"]),
+    ("apps", ["accessories-text-editor", "org.gnome.TextEditor", "text-editor", "plain", "omawrite"]),
     ("apps", ["multimedia-audio-player", "audio-player", "org.gnome.Rhythmbox3", "rhythmbox"]),
 ]
 
