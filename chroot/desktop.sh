@@ -171,6 +171,10 @@ desktop_wire() {
     ln -sf /usr/share/fontconfig/conf.avail/50-omarchy.conf /etc/fonts/conf.d/50-omarchy.conf
     install -D -m 0644 "$D/uwsm/env.d/10-omarchy" /usr/share/uwsm/env.d/10-omarchy
     install -D -m 0644 -t /usr/share/xdg-terminal-exec "$D"/xdg-terminal-exec/*.list
+    # Kaizian's default apps by file type (folders in Nautilus, PDFs in Papers, text in the
+    # editor). Without it nothing named a folder handler, and xdg-mime fell back to the first
+    # desktop entry claiming inode/directory: disktree, which Welcome then showed as the default.
+    install -D -m 0644 "$D/applications/mimeapps.list" /usr/share/applications/mimeapps.list
     # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which
     # Omarchy 4.6 uses: given --print-id it opened a terminal at every sign-in. Upstream's
     # script at a pinned release replaces it (diverted, so Debian updates cannot undo it).
