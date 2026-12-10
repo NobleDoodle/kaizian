@@ -16,6 +16,29 @@ Ui.SectionBody {
   readonly property bool glowOn: app.hyprValue("glow", false) === true
 
   Ui.SettingGroup {
+    title: "Gradient"
+    note: "The bar and the dock fade from top to bottom: their background, and their accent border with it. In every style."
+
+    Ui.SwitchRow {
+      label: "Enabled"
+      checked: page.app.barState.gradient === true
+      onRequested: function(next) { page.app.set("bar-gradient", next ? "true" : "false") }
+      changed: page.app.isChanged("bar-gradient")
+      onResetRequested: page.app.resetSetting("bar-gradient")
+    }
+
+    Ui.SwitchRow {
+      label: "Pinned bar"
+      description: "Off keeps the bar flat while it is pinned to the screen edge; floating, it still fades."
+      enabled: page.app.barState.gradient === true
+      checked: page.app.barState.gradientPinned !== false
+      onRequested: function(next) { page.app.set("bar-gradient-pinned", next ? "true" : "false") }
+      changed: page.app.isChanged("bar-gradient-pinned")
+      onResetRequested: page.app.resetSetting("bar-gradient-pinned")
+    }
+  }
+
+  Ui.SettingGroup {
     title: "Blur"
     note: "Blurs whatever is behind translucent windows and layers. Costs GPU."
 

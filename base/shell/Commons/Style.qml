@@ -46,9 +46,12 @@ QtObject {
   // may be palette roles (`foreground`, `accent`, `urgent`, `background`)
   // or hex colors. Set a state's border width to 0 to drop that border.
   property var styleOverrides: ({})
-  // Appearance > Gradient (shell.json appearance.gradient, set by shell.qml):
+  // Effects > Gradient (shell.json appearance.gradient, set by shell.qml):
   // the bar and the dock fade top to bottom, fill and border (BorderSurface.fade).
   property bool surfaceGradient: false
+  // Effects > Gradient > Pinned bar: off keeps a pinned bar flat (the dock and
+  // a floating bar still fade).
+  property bool surfaceGradientPinned: true
 
   function styleRawNum(key) {
     var v = styleOverrides[key]

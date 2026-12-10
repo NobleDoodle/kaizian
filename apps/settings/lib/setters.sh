@@ -36,6 +36,7 @@ setting_current() {
     bar-icon-size) jq -r '.bar.iconSize // "compact"' <<<"$(read_shell_json)" ;;
     bar-transparent) jq -r '((.bar.transparent // false) | tostring)' <<<"$(read_shell_json)" ;;
     bar-gradient) jq -r '((.appearance.gradient // false) | tostring)' <<<"$(read_shell_json)" ;;
+    bar-gradient-pinned) jq -r '((.appearance.gradientPinned != false) | tostring)' <<<"$(read_shell_json)" ;;
     bar-center-anchor) jq -r '.bar.centerAnchor // ""' <<<"$(read_shell_json)" ;;
     bar-active-switch-count|bar-network-warning|bar-battery-warnings)
       jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?
@@ -193,6 +194,9 @@ set_key_apply() {
     bar-gradient)
       [[ $value == true || $value == false ]] || die "bad gradient '$value'"
       edit_shell_json '.appearance = ((.appearance // {}) | .gradient = $enabled)' --argjson enabled "$value" ;;
+    bar-gradient-pinned)
+      [[ $value == true || $value == false ]] || die "bad gradient pinned '$value'"
+      edit_shell_json '.appearance = ((.appearance // {}) | .gradientPinned = $enabled)' --argjson enabled "$value" ;;
     bar-floating)
       [[ $value == true || $value == false ]] || die "bad bar floating '$value'"
       edit_shell_json '.bar = ((.bar // {}) | .floating = $enabled | if $enabled == false then .compact = false else . end)' --argjson enabled "$value" ;;

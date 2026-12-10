@@ -71,21 +71,20 @@ Ui.SectionBody {
     { target: "thunderbird", label: "Thunderbird", description: "Its window and message list." },
     { target: "vesktop", label: "Vesktop (Discord)", description: "Follows live, without a restart." },
     { target: "pear", label: "Pear Desktop (YouTube Music)", description: "Its stylesheet." },
-    { target: "icons", label: "Icons", description: "One icon set for every theme, with folders in its color. Set below." }
+    { target: "icons", label: "Icons", description: "One icon set for every theme, with folders in its color. Chosen on the Icons page." }
   ]
 
   Ui.SettingGroup {
     title: "Theme Sync"
     note: page.installed
       ? "Carries your Kaizian theme into the apps that do not follow it by themselves."
-      : "Theme Sync's service is not installed."
+      : "Theme Sync's service is missing."
 
     Ui.NoticeRow {
       visible: !page.installed
-      label: "Set up Theme Sync"
-      description: "Installs its service and asks which apps to follow your theme. It opens in a terminal."
-      actionText: "Set up..."
-      onTriggered: page.app.run(["themesync", "setup"])
+      urgent: true
+      label: "Theme Sync's service is missing"
+      description: "It is part of Kaizian; reinstalling the system's packages puts it back."
     }
 
     Ui.FactGrid {
@@ -132,94 +131,6 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
-    title: "Icons"
-    visible: page.installed
-    note: page.iconsOn ? "" : "Icons is off above; these take effect when it is on."
-
-    Ui.ChoiceRow {
-      label: "Icon set"
-      description: {
-        if (page.iconSet === "reversal") return "Colorful rounded icons, in the color nearest the theme's accent."
-        if (page.iconSet === "whitesur") return "macOS-style icons. Apps it has no icon for keep their own."
-        if (page.iconSet === "yaru") return "Ubuntu's icons. Apps it has no icon for keep their own."
-        return "GNOME's own icons. Every app keeps its own."
-      }
-      value: page.iconSet
-      options: ["reversal", "yaru", "adwaita", "whitesur"].map(function(name) {
-        var sets = page.icons.sets || {}
-        var label = { reversal: "Reversal", yaru: "Yaru", adwaita: "Adwaita", whitesur: "WhiteSur" }[name]
-        var known = sets[name] !== undefined
-        return { value: name, label: known && sets[name].installed !== true ? label + " (not installed)" : label }
-      })
-      onPicked: function(next) {
-        page.app.run(["themesync", "icons", "set", next])
-        if (page.iconsOn) page.app.run(["themesync", "icons", "apply"])
-      }
-    }
-
-    Ui.ChoiceRow {
-      label: "Folder color"
-      description: "Where folders take their color from in each theme: now "
-        + String(page.icons.face || "unknown") + "."
-      value: String(page.icons.mode || "accent")
-      options: [
-        { value: "background", label: "Sidebar highlight" },
-        { value: "accent", label: "Accent" },
-        { value: "border", label: "Window border" },
-        { value: "yaru", label: "Theme's Yaru color" }
-      ].filter(function(option) {
-        var modes = page.icons.modes || {}
-        return option.value !== "yaru" || (modes.yaru && modes.yaru.available === true)
-      })
-      onPicked: function(next) { page.app.run(["themesync", "icons", "folders", next]) }
-    }
-
-    Ui.SwitchRow {
-      visible: page.iconSet === "reversal"
-      label: "Covers for other apps"
-      description: "Puts apps Reversal has no icon for on its rounded plate, so the dock and the app menu match."
-      checked: page.icons.covers === true
-      onRequested: function(next) {
-        page.app.run(["themesync", "icons", "covers", next ? "on" : "off"])
-        if (page.iconsOn) page.app.run(["themesync", "icons", "apply"])
-      }
-    }
-
-    Ui.FactGrid {
-      columns: 4
-      layout: [
-        { key: "base", label: "Inherits" },
-        { key: "apps", label: "App icons" },
-        { key: "applied", label: "Last drawn", span: 2 }
-      ]
-      values: {
-        var last = page.icons.last_apply || {}
-        var drawn = (last.clip || 0) + (last.plate || 0) + (last.plain || 0)
-        return {
-          base: page.iconsOn ? String(page.icons.base || "") : "off",
-          apps: last.alias !== undefined ? drawn + " drawn, " + last.alias + " from the set" : "",
-          applied: page.icons.applying ? "drawing now..." : page.when(last.applied_at)
-        }
-      }
-    }
-
-    Ui.NoticeRow {
-      visible: String(page.icons.error || "") !== ""
-      urgent: true
-      label: "The icons could not be drawn"
-      description: String(page.icons.error || "")
-    }
-
-    Ui.ActionRow {
-      label: "Draw the icons again"
-      description: "After installing apps, or if an icon looks out of date."
-      buttonText: "Draw again"
-      actionEnabled: page.iconsOn && !page.icons.applying
-      onTriggered: page.app.run(["themesync", "icons", "apply"])
-    }
-  }
-
-  Ui.SettingGroup {
     title: "After a theme change"
     visible: page.installed
 
@@ -240,28 +151,6 @@ Ui.SectionBody {
         "Close and reopen " + page.staleApps.join(", ") + "? Anything unsaved in them is lost.",
         "Restart", function() { page.app.run(["themesync", "restart-stale"]) })
       onDismissed: page.app.run(["themesync", "dismiss-stale"])
-    }
-  }
-
-  Ui.SettingGroup {
-    title: "Theme Sync itself"
-    visible: page.installed
-    note: "Icon sets: Reversal (yeyushengfan258, GPL-3.0), WhiteSur (vinceliuice, GPL-3.0), "
-      + "Yaru (Ubuntu community, CC BY-SA 4.0), Adwaita (GNOME Project, CC BY-SA 3.0 or LGPL-3.0)."
-
-    Ui.ActionRow {
-      label: "Set up again"
-      description: "Asks again which apps to follow your theme, in a terminal."
-      buttonText: "Set up..."
-      onTriggered: page.app.run(["themesync", "setup"])
-    }
-
-    Ui.ActionRow {
-      label: "Uninstall Theme Sync"
-      description: "Puts every app's own theme back, then removes the service. It asks before each step, in a terminal."
-      buttonText: "Uninstall..."
-      onTriggered: page.app.askConfirm("Uninstall Theme Sync? Apps go back to their own themes.", "Uninstall",
-        function() { page.app.run(["themesync", "uninstall"]) })
     }
   }
 }

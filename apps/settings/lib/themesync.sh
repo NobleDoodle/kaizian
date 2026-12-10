@@ -8,12 +8,7 @@
 #   themesync framework <target> on|off  switch one framework (a sync follows)
 #   themesync refresh [target]           synchronize again, all or one
 #   themesync restart-mode confirm|off   ask to restart apps after a theme change
-#   themesync icons set <set>            reversal | yaru | adwaita | whitesur
-#   themesync icons folders <mode>       background | accent | border | yaru | next
-#   themesync icons covers on|off        plates for app icons Reversal lacks
-#   themesync icons apply                draw the icons again
 #   themesync restart-stale | dismiss-stale
-#   themesync setup [--reversal|--yaru] | uninstall   (in a terminal)
 
 THEMESYNC_BIN=/usr/bin/hyprchroma
 THEMESYNC_TARGETS=" gtk qt-kde dark-reader pear flatpak browsers thunderbird vesktop icons "
@@ -57,14 +52,6 @@ themesync_poll() {
       settings: $settings, status: $status, icons: $icons}'
 }
 
-themesync_terminal() {
-  local script
-  script="$(themesync_plugin_dir)/bin/$1"
-  shift
-  [[ -x $script ]] || { echo "themesync: $script is missing" >&2; return 1; }
-  setsid omarchy-launch-floating-terminal-with-presentation "$script" "$@" >/dev/null 2>&1 &
-}
-
 themesync_cmd() {
   case ${1:-} in
     poll) themesync_poll ;;
@@ -82,23 +69,8 @@ themesync_cmd() {
       [[ ${2:-} == confirm || ${2:-} == off ]] || { echo "themesync: confirm or off" >&2; return 2; }
       "$THEMESYNC_BIN" --restart-mode="$2"
       ;;
-    icons)
-      case ${2:-} in
-        set) [[ ${3:-} =~ ^(reversal|yaru|adwaita|whitesur)$ ]] || { echo "themesync: no icon set ${3:-}" >&2; return 2; } ;;
-        folders) [[ ${3:-} =~ ^(background|accent|border|yaru|next)$ ]] || { echo "themesync: no folder mode ${3:-}" >&2; return 2; } ;;
-        covers) [[ ${3:-} =~ ^(on|off)$ ]] || { echo "themesync: on or off" >&2; return 2; } ;;
-        apply) ;;
-        *) echo "themesync: icons set|folders|covers|apply" >&2; return 2 ;;
-      esac
-      "$THEMESYNC_BIN" icons "${@:2:2}"
-      ;;
     restart-stale) "$THEMESYNC_BIN" restart-stale --notify ;;
     dismiss-stale) "$THEMESYNC_BIN" dismiss-stale ;;
-    setup)
-      case ${2:-} in ""|--reversal|--yaru) ;; *) echo "themesync: setup [--reversal|--yaru]" >&2; return 2 ;; esac
-      themesync_terminal hyprchroma-setup ${2:+"$2"}
-      ;;
-    uninstall) themesync_terminal hyprchroma-uninstall ;;
-    *) echo "Usage: omacontrol themesync poll|framework|refresh|restart-mode|icons|restart-stale|dismiss-stale|setup|uninstall" >&2; return 2 ;;
+    *) echo "Usage: omacontrol themesync poll|framework|refresh|restart-mode|restart-stale|dismiss-stale" >&2; return 2 ;;
   esac
 }

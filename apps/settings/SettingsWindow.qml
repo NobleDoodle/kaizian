@@ -293,6 +293,12 @@ Item {
   function pollThemeSync() { pollInto(themeSyncPoll, ["themesync", "poll"]) }
   Poller { id: themeSyncPoll; onParsed: function(value) { root.themeSyncLive = value } }
 
+  // The Icons page: Theme Sync's icon status and each set's preview files.
+  property var iconsLive: null
+  readonly property var iconsInfo: iconsLive !== null ? iconsLive : ({})
+  function pollIcons() { pollInto(iconsPoll, ["icons", "poll"]) }
+  Poller { id: iconsPoll; onParsed: function(value) { root.iconsLive = value } }
+
   // The same asking, for anything a page cannot take back by being clicked
   // again. A page hands over the words and what to do, and the window owns
   // the dialog: a page is unloaded the moment the reader navigates, and a
@@ -1374,6 +1380,7 @@ Item {
       case "plugin": pollPlugins(); return
       case "apps": pollApps(); return
       case "themesync": pollThemeSync(); return
+      case "icons": pollIcons(); return
       case "usage": pollUsage(); return
       case "about": pollAbout(); return
       // The command has returned, so the wait is over either way.
@@ -1416,6 +1423,7 @@ Item {
       case "packages": return []
       case "apps": return []
       case "themesync": return []
+      case "icons": return []
       case "usage": return []
       case "about": return []
       case "set": return slicesForKey(args.length > 1 ? args[1] : "")
@@ -1436,7 +1444,7 @@ Item {
     // spent to learn nothing.
     return command === "overview" || command === "disk" || command === "processes"
       || command === "packages" || command === "apps" || command === "usage"
-      || command === "themesync"
+      || command === "themesync" || command === "icons"
       || command === "about"
       // Opening an editor changes nothing until the editor is closed.
       || command === "hosts"
@@ -1627,7 +1635,7 @@ Item {
     ] },
     { title: "Experience", items: [
       { id: "syslayout", label: "System Layout", icon: "\uf2d2", pages: ["system-layout"] },
-      { id: "look", label: "Appearance", icon: "\uf1fc", pages: ["theme", "themesync", "font", "wallpaper", "branding"] },
+      { id: "look", label: "Appearance", icon: "\uf1fc", pages: ["theme", "icons", "themesync", "font", "wallpaper", "branding"] },
       { id: "lockscreen", label: "Lockscreen", icon: "\uf023",
         pages: ["lockscreen", "lockscreen.look", "lockscreen.security", "lockscreen.boot"] },
       { id: "fx", label: "Effects", icon: "\uf0d0", pages: ["effects"] },
@@ -1726,6 +1734,7 @@ Item {
     "apps.nvim": "Neovim",
     "theme": "Theme",
     "themesync": "Theme Sync",
+    "icons": "Icons",
     "font": "Font",
     "wallpaper": "Wallpaper",
     "branding": "Branding",
@@ -1806,6 +1815,7 @@ Item {
     case "system-layout": return "sections/SystemLayoutSection.qml"
     case "theme": return "sections/ThemeSection.qml"
     case "themesync": return "sections/ThemeSyncSection.qml"
+    case "icons": return "sections/IconsSection.qml"
     case "font": return "sections/FontSection.qml"
     case "wallpaper": return "sections/WallpaperSection.qml"
     case "branding": return "sections/BrandingSection.qml"

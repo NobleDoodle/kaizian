@@ -241,7 +241,7 @@ QtObject {
   function uniformWidth(spec) { return spec && spec.widths ? spec.widths.top : 0 }
   function color(spec) { return spec ? spec.color : "transparent" }
 
-  // The border of a surface with Appearance > Gradient on: its own color, or
+  // The border of a surface with Effects > Gradient on: its own color, or
   // the first of its gradient, full at the top and its last faint at the
   // bottom, along the same vertical fade as the surface's fill.
   function verticalFade(spec) {

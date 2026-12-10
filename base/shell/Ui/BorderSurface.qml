@@ -8,7 +8,7 @@ Rectangle {
   id: root
 
   property var borderSpec: Border.none()
-  // Opt in to Appearance > Gradient (Style.surfaceGradient): the bar and the
+  // Opt in to Effects > Gradient (Style.surfaceGradient): the bar and the
   // dock do. The fill then fades from the top, warmed toward the accent and a
   // little lighter, to a little darker at the bottom, and the border fades the
   // same way. Any style: the colors faded are the ones it already has.
