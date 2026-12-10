@@ -73,7 +73,7 @@ ShellRoot {
   Binding {
     target: Style
     property: "surfaceGradientPinned"
-    value: !(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientPinned === false)
+    value: !!(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientPinned === true)
   }
   // shell.json has text the shell could not use; persisting would replace it with defaults.
   property bool userConfigUnreadable: false

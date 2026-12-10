@@ -49,9 +49,9 @@ QtObject {
   // Effects > Gradient (shell.json appearance.gradient, set by shell.qml):
   // the bar and the dock fade top to bottom, fill and border (BorderSurface.fade).
   property bool surfaceGradient: false
-  // Effects > Gradient > Pinned bar: off keeps a pinned bar flat (the dock and
-  // a floating bar still fade).
-  property bool surfaceGradientPinned: true
+  // Effects > Gradient > Pinned bar (appearance.gradientPinned, off unless true):
+  // off keeps a pinned bar flat (the dock and a floating bar still fade).
+  property bool surfaceGradientPinned: false
 
   function styleRawNum(key) {
     var v = styleOverrides[key]

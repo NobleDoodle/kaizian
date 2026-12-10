@@ -31,7 +31,7 @@ Ui.SectionBody {
       label: "Pinned bar"
       description: "Off keeps the bar flat while it is pinned to the screen edge; floating, it still fades."
       enabled: page.app.barState.gradient === true
-      checked: page.app.barState.gradientPinned !== false
+      checked: page.app.barState.gradientPinned === true
       onRequested: function(next) { page.app.set("bar-gradient-pinned", next ? "true" : "false") }
       changed: page.app.isChanged("bar-gradient-pinned")
       onResetRequested: page.app.resetSetting("bar-gradient-pinned")

@@ -134,6 +134,9 @@ Open the overview and click the gear at the top left of the strip, or press `S`.
   - **Dots**: 8 px dots; the focused space grows into a 16 px accent pill over 90 ms. This is the design of [Workspace Dots](https://github.com/voyagen/oma-dots) by Voyagen.
   - **Pills**: numbers (or names) in rounded badges; the focused badge is filled with the accent color, empty spaces are outlined.
   - **Lines**: short bars; the focused one is longer and accent colored, empty spaces fainter.
+- **Spaces.** **1–5** always shows at least five, **1–10** always ten, **Dynamic** from 1 to the highest space in use.
+
+A new install starts on **Pills** and **Dynamic**, shown; a missing or unknown value falls back to the same.
 
 With the panel open, `1` to `4` or the arrow keys pick a style, `Space` or `Enter` shows or hides the indicator, and `S`, `Q`, or `Escape` close the panel. A click outside the panel closes it too. Dots and lines show custom names as tooltips.
 

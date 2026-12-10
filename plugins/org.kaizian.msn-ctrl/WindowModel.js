@@ -333,13 +333,13 @@ function workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedI
 // Workspace IDs for the bar indicator. Keeps empty workspaces between 1 and
 // the highest active/managed/focused workspace visible so shifting between
 // spaces never hides lower empty ones:
-//   "five"    (default): 1..max(5, highest)
+//   "five"             : 1..max(5, highest)
 //   "ten"              : 1..10
-//   "dynamic"          : 1..max(MIN_SPACES, highest)
+//   "dynamic" (default): 1..max(MIN_SPACES, highest)
 // counted inside the monitor's block.
 function barWorkspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds, barSpacesMode, block) {
   var mode = String(barSpacesMode || "").trim().toLowerCase()
-  if (BAR_SPACES_MODES.indexOf(mode) < 0) mode = BAR_SPACES_MODES[0]
+  if (BAR_SPACES_MODES.indexOf(mode) < 0) mode = DEFAULT_BAR_SPACES_MODE
   var active = workspaceIds(workspaces, wantedMonitorId, selectedWorkspaceId, managedIds, block)
   var first = Math.max(0, Math.floor(numberOr(block, 0))) * SPACE_SLOTS
   var highest = active.length > 0 ? active[active.length - 1] - first : 1
@@ -550,19 +550,23 @@ function workspaceSwitchMotion(style, entering, left, width, height, gap) {
 
 var BAR_STYLES = ["numbers", "dots", "pills", "lines"]
 var BAR_SPACES_MODES = ["five", "ten", "dynamic"]
+// What a new install (and a missing or unknown value) gets: pills, dynamic spaces.
+// The arrays above keep their order: it is the order the overview lists and cycles them.
+var DEFAULT_BAR_STYLE = "pills"
+var DEFAULT_BAR_SPACES_MODE = "dynamic"
 
 // msn-ctrl's own settings (omission-settings.json), chosen in the overview:
 // the bar indicator's style, workspace range mode, and whether it shows at all.
-// Anything missing or unknown falls back to the original numbered indicator, 1-5, shown.
+// Anything missing or unknown falls back to the defaults above, shown.
 function normalizedSettings(values) {
   var source = values && typeof values === "object" && !Array.isArray(values)
     ? values : {}
   var style = String(source.barStyle || "").trim().toLowerCase()
   var spacesMode = String(source.barSpacesMode || "").trim().toLowerCase()
   return {
-    barStyle: BAR_STYLES.indexOf(style) >= 0 ? style : BAR_STYLES[0],
+    barStyle: BAR_STYLES.indexOf(style) >= 0 ? style : DEFAULT_BAR_STYLE,
     showBarSpaces: source.showBarSpaces !== false,
-    barSpacesMode: BAR_SPACES_MODES.indexOf(spacesMode) >= 0 ? spacesMode : BAR_SPACES_MODES[0]
+    barSpacesMode: BAR_SPACES_MODES.indexOf(spacesMode) >= 0 ? spacesMode : DEFAULT_BAR_SPACES_MODE
   }
 }
 

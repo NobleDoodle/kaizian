@@ -20,7 +20,7 @@ const exported = [
   "nextGridIndex", "nextFreeWorkspaceId", "moveArrayValue", "reassignPlan",
   "removalNeighbor", "remapWorkspaceIds", "normalizedSpaceName",
   "remapSpaceNames", "spaceCardIndexAt", "shortenedTitle",
-  "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "MIN_SPACES", "isSpaceId", "spaceBlock", "spaceSlot", "normalizedSpaceIds", "keptSpaces", "keptSpacesLua", "hyprBorderGradient", "hyprGradientLine", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion"
+  "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "DEFAULT_BAR_STYLE", "DEFAULT_BAR_SPACES_MODE", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "MIN_SPACES", "isSpaceId", "spaceBlock", "spaceSlot", "normalizedSpaceIds", "keptSpaces", "keptSpacesLua", "hyprBorderGradient", "hyprGradientLine", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion"
 ]
 
 const source = readFileSync(modelUrl, "utf8")
@@ -372,8 +372,10 @@ test("arrow keys move through the tiled layout by geometry", () => {
   assert.equal(model.spatialNeighborIndex(rects, 1, 0, 0), 1)
 })
 
-test("settings fall back to the numbered indicator, 1-5, shown", () => {
-  const defaults = { barStyle: "numbers", showBarSpaces: true, barSpacesMode: "five" }
+test("settings fall back to pills, dynamic spaces, shown", () => {
+  const defaults = { barStyle: "pills", showBarSpaces: true, barSpacesMode: "dynamic" }
+  assert.equal(model.DEFAULT_BAR_STYLE, "pills")
+  assert.equal(model.DEFAULT_BAR_SPACES_MODE, "dynamic")
   assert.deepEqual(Array.from(model.BAR_STYLES), ["numbers", "dots", "pills", "lines"])
   assert.deepEqual(Array.from(model.BAR_SPACES_MODES), ["five", "ten", "dynamic"])
   for (const raw of [undefined, null, "dots", [], {}, { barStyle: "stars", barSpacesMode: "eight" }, { barStyle: 3 }])
@@ -381,7 +383,9 @@ test("settings fall back to the numbered indicator, 1-5, shown", () => {
   assert.deepEqual({ ...model.normalizedSettings({ barStyle: " Dots ", showBarSpaces: false, barSpacesMode: " Dynamic " }) },
     { barStyle: "dots", showBarSpaces: false, barSpacesMode: "dynamic" })
   assert.deepEqual({ ...model.normalizedSettings({ barSpacesMode: "ten" }) },
-    { barStyle: "numbers", showBarSpaces: true, barSpacesMode: "ten" })
+    { barStyle: "pills", showBarSpaces: true, barSpacesMode: "ten" })
+  assert.deepEqual({ ...model.normalizedSettings({ barStyle: "numbers", barSpacesMode: "five" }) },
+    { barStyle: "numbers", showBarSpaces: true, barSpacesMode: "five" })
   assert.equal(model.normalizedSettings({ showBarSpaces: "false" }).showBarSpaces, true)
   assert.equal(model.normalizedSettings({ showBarSpaces: 0 }).showBarSpaces, true)
   assert.equal("extra" in model.normalizedSettings({ barStyle: "lines", extra: 1 }), false)
@@ -410,17 +414,18 @@ test("barWorkspaceIds keeps empty spaces visible across modes without gaps", () 
   const highSeven = [{ id: 2, monitor: { id: 7 } }, { id: 7, monitor: { id: 7 } }]
   const onlyOne = [{ id: 1, monitor: { id: 7 } }]
 
-  // "five" (default): always at least 1..5, expands seamlessly to highest active/managed.
+  // "five": always at least 1..5, expands seamlessly to highest active/managed.
   assert.deepEqual(Array.from(model.barWorkspaceIds([], 7, -1, [], "five")), [1, 2, 3, 4, 5])
   assert.deepEqual(Array.from(model.barWorkspaceIds(onlyTwo, 7, 2, [], "five")), [1, 2, 3, 4, 5])
   assert.deepEqual(Array.from(model.barWorkspaceIds(highSeven, 7, 2, [], "five")), [1, 2, 3, 4, 5, 6, 7])
-  assert.deepEqual(Array.from(model.barWorkspaceIds(onlyTwo, 7, 2, [], "invalid")), [1, 2, 3, 4, 5])
 
   // "ten": always 1..10.
   assert.deepEqual(Array.from(model.barWorkspaceIds([], 7, -1, [], "ten")), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   assert.deepEqual(Array.from(model.barWorkspaceIds(onlyTwo, 7, 2, [], "ten")), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
-  // "dynamic": 1..highest, at least two, without hiding lower empty spaces.
+  // "dynamic" (default, and what an unknown mode means): 1..highest, at least two,
+  // without hiding lower empty spaces.
+  assert.deepEqual(Array.from(model.barWorkspaceIds(onlyTwo, 7, 2, [], "invalid")), [1, 2])
   assert.deepEqual(Array.from(model.barWorkspaceIds([], 7, -1, [], "dynamic")), [1, 2])
   assert.deepEqual(Array.from(model.barWorkspaceIds(onlyOne, 7, 1, [], "dynamic")), [1, 2])
   assert.deepEqual(Array.from(model.barWorkspaceIds(onlyTwo, 7, 2, [], "dynamic")), [1, 2])
