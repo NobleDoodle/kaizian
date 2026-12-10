@@ -11,6 +11,7 @@ local modules = {
   "geforce",
   "hermes",
   "inkscape",
+  "kaizian-guide",
   "jetbrains",
   "localsend",
   "moonlight",

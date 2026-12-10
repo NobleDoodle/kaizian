@@ -39,6 +39,10 @@
     </div>
   </header>
 
+  <div class="close-hint" id="close-hint" role="status" hidden>
+    Press <kbd>Super</kbd> <kbd>Q</kbd> to close
+  </div>
+
   <main id="top" class="guide">
     <section class="hero guide-hero">
       <div class="container">
@@ -333,5 +337,18 @@ o.bind("SUPER + SHIFT + B", "Browser", "omarchy-launch-browser")</code></pre>
       </div>
     </div>
   </footer>
+  <script>
+    // Opened from Kaizian (Learn, Welcome), the guide runs full screen with no
+    // window controls: say how to close it while it fills the screen.
+    (() => {
+      if (new URLSearchParams(location.search).get("from") !== "kaizian") return;
+      const hint = document.getElementById("close-hint");
+      const full = () => matchMedia("(display-mode: fullscreen)").matches ||
+        (innerWidth >= screen.width - 2 && innerHeight >= screen.height - 2);
+      const update = () => { hint.hidden = !full(); };
+      addEventListener("resize", update);
+      update();
+    })();
+  </script>
 </body>
 </html>

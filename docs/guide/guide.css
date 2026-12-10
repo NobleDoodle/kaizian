@@ -116,3 +116,23 @@ table.defaults tr:last-child td { border-bottom: 0; }
   .key-card dd { margin-bottom: 8px; color: var(--fg-muted); }
   .steps li { padding-left: 56px; }
 }
+
+/* "Press Super + Q to close", shown while the guide fills the screen (opened from Kaizian). */
+.close-hint {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 10px 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  color: var(--fg-bright);
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.close-hint[hidden] { display: none; }

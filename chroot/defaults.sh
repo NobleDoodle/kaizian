@@ -193,6 +193,34 @@ SH
 
     log "New accounts: plugins, Buoybar, bar layout, spacing, font sizes, keybindings..."
     defaults_home /etc/skel
+    defaults_brave_extensions /etc/skel/.config/BraveSoftware/Brave-Origin
+}
+
+# defaults_brave_extensions <profile>: Dark Reader installed into a Brave Origin profile
+# ahead of time. Dark Reader opens its help page whenever it is installed (no setting
+# stops it), so with the policy alone that page met every new user the first time Brave
+# opened. Brave runs once, headless, in the profile, installs Dark Reader from the policy
+# and is closed; new accounts copy the profile with Dark Reader in place.
+defaults_brave_extensions() {
+    local p=$1 ext=eimadpbcbfnmbkopoojfekhnkhdbieeh i pid tmp
+    compgen -G "$p/Default/Extensions/$ext/*/manifest.json" >/dev/null && return 0
+    tmp=$(mktemp -d)
+    HOME=$tmp timeout 240 "$DEFAULT_BROWSER" --headless=new --no-sandbox --disable-gpu \
+        --user-data-dir="$p" about:blank >/dev/null 2>&1 &
+    pid=$!
+    for i in $(seq 1 180); do
+        compgen -G "$p/Default/Extensions/$ext/*/manifest.json" >/dev/null && break
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 1
+    done
+    # Time for Dark Reader to start (its help tab opens here, unseen) and for the
+    # preferences to be written; SIGTERM lets Brave save them.
+    sleep 10
+    kill -TERM "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+    rm -rf "$tmp" "$p"/Default/{Cache,"Code Cache",GPUCache,"Service Worker"} "$p"/{GrShaderCache,GraphiteDawnCache,ShaderCache,component_crx_cache,extensions_crx_cache} \
+        "$p"/Singleton* "$p/Crash Reports"
+    compgen -G "$p/Default/Extensions/$ext/*/manifest.json" >/dev/null ||
+        warn "Dark Reader was not installed ahead of time: its help page opens on first use of Brave"
 }
 
 # defaults_apps: the default browser and shell, installed in the image (the terminal,
