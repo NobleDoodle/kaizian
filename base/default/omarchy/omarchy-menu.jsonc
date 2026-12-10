@@ -42,6 +42,7 @@
   "system.logout": {"icon":"󰍃","label":"Logout","action":"omarchy-system logout"},
   "system.snapshots": {"icon":"󰁯","label":"Snapshots","when":"command -v snapper && [[ -n $(omarchy-snapshot list) ]]","provider":"snapshots"},
   "system.snapshots.restore": {"icon":"󰦛","label":"Restore This Snapshot","when":"grep -q 'subvol=@rescue/[0-9]' /proc/cmdline","action":"omarchy-launch-floating-terminal-with-presentation omarchy-snapshot restore"},
+  "system.factory-restore": {"icon":"󰦛","label":"Factory Restore","description":"Back to the fresh install: deletes everything since","when":"[[ -e /var/lib/kaizian/factory-restore ]]","action":"omarchy-launch-floating-terminal-with-presentation omarchy-system-factory-restore"},
   "system.reboot": {"icon":"󰜉","label":"Reboot","alt":"system.firmware","action":"omarchy-system reboot"},
   // Stands in for Reboot while Alt is held.
   "system.firmware": {"icon":"󰘚","label":"Reboot to BIOS","description":"Restart into the UEFI firmware setup","when":"[[ -d /sys/firmware/efi ]]","action":"omarchy-system firmware"},

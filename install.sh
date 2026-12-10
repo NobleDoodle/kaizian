@@ -367,6 +367,18 @@ if [[ -f /var/log/kaizian-install.log ]]; then
         awk 'NR > 1 && !on && /\[\+\] Partitioning / { sub(/^.*\[\+\] Partitioning /, "[+] Partitioning "); on = 1 } NR == 1 || on' |
         install -m 0600 /dev/stdin "$TARGET/var/log/kaizian-install.log"
 fi
+# Factory Restore's copies (files/kaizian-factory-restore): the system and home exactly as
+# installed, read-only and outside snapper, whose cleanup could drop its own "Fresh install",
+# with the kernel they boot on. Taken last, when nothing more is written to either.
+log "Keeping a copy of the fresh install for Factory Restore..."
+mkdir -p "$TARGET/var/lib/kaizian" && : > "$TARGET/var/lib/kaizian/factory-restore"
+mkdir -p "$TARGET/boot/factory"
+cp "$TARGET"/boot/vmlinuz-* "$TARGET"/boot/initrd.img-* "$TARGET/boot/factory/"
+sync
+mount "$ROOT_DEV" /mnt/btrfs-top
+btrfs subvolume snapshot -r /mnt/btrfs-top/@ /mnt/btrfs-top/@factory-root >/dev/null
+btrfs subvolume snapshot -r /mnt/btrfs-top/@home /mnt/btrfs-top/@factory-home >/dev/null
+umount /mnt/btrfs-top
 sync
 log "Installed in $(( SECONDS / 60 )) min $(( SECONDS % 60 )) s."
 info "Remove the live medium and reboot. Unlock the disk with your password; you are signed in after that."

@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# kaizian-factory-restore: make the next boot exactly the fresh install, system and home.
+# Called by omarchy-system-factory-restore (Kaizian menu > System > Factory Restore), as root,
+# after the owner has confirmed.
+#
+# The installer keeps two read-only copies of the machine as it was installed, outside snapper
+# (whose cleanup could drop its own "Fresh install" snapshot): @factory-root and @factory-home,
+# and the kernel they boot on in <ESP>/factory/. This puts writable copies of them in place of
+# @ and @home, as kaizian-snapshot-restore does for one snapshot: the running system goes on
+# until the reboot, the old @ and @home are renamed aside and deleted at the next boot, and if
+# anything fails before the swap is complete it is undone. Every snapper snapshot taken since
+# the install goes too, and the Limine menu is written for the restored system.
+# /var/log and the apt cache are subvolumes of their own and are kept.
+set -Eeuo pipefail
+die() { echo "kaizian-factory-restore: $*" >&2; exit 1; }
+
+((EUID == 0)) || die "run as root"
+# shellcheck disable=SC1091
+source /etc/default/kaizian-limine
+: "${ROOT_DEV:?}" "${ESP:=/boot}" "${ROOT_SUBVOL:=@}" "${SNAP_DIR:=/.snapshots}"
+HOME_SUBVOL=@home
+mountpoint -q "$ESP" || die "$ESP is not mounted"
+
+# Not while packages change: the kernel on the ESP would change under this.
+exec 8>/var/lib/dpkg/lock-frontend
+flock -n 8 || die "apt is running; try again when it is done"
+
+top=$(mktemp -d /run/kaizian-factory.XXXXXX)
+stamp=$(date +%Y%m%d-%H%M%S)
+old_root=$ROOT_SUBVOL-before-factory-restore-$stamp
+old_home=$HOME_SUBVOL-before-factory-restore-$stamp
+new_root=$ROOT_SUBVOL-factory-restoring
+new_home=$HOME_SUBVOL-factory-restoring
+swapped=0
+undo() {
+    local rc=$?
+    trap - EXIT
+    set +e
+    if ((rc != 0 && swapped)); then
+        # Back to the system and home that were there, with their own kernels in the menu.
+        for pair in "$ROOT_SUBVOL:$old_root:$new_root" "$HOME_SUBVOL:$old_home:$new_home"; do
+            IFS=: read -r live old new <<<"$pair"
+            [[ -e $top/$old ]] || continue
+            [[ -e $top/$live ]] && mv -T "$top/$live" "$top/$new"
+            mv -T "$top/$old" "$top/$live"
+        done
+        echo "kaizian-factory-restore: undone, nothing changed" >&2
+        KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules /usr/local/sbin/limine-snapper-sync
+    fi
+    if ((rc != 0)); then
+        for new in "$new_root" "$new_home"; do
+            [[ -d $top/$new ]] && btrfs subvolume delete "$top/$new" >/dev/null
+        done
+    fi
+    mountpoint -q "$top" && umount "$top"
+    rmdir "$top"
+    exit "$rc"
+}
+trap undo EXIT
+trap 'exit 130' INT TERM HUP
+
+mount -o subvolid=5 "$ROOT_DEV" "$top"
+for sv in @factory-root @factory-home "$ROOT_SUBVOL" "$HOME_SUBVOL"; do
+    [[ -d $top/$sv ]] || die "no subvolume $sv on $ROOT_DEV: this install has no factory copy"
+done
+
+# The fresh install's newest kernel, kept in <ESP>/factory, back in the ESP's main folder.
+kernel=""
+while IFS= read -r v; do
+    if [[ -s $ESP/factory/vmlinuz-$v && -s $ESP/factory/initrd.img-$v ]]; then kernel=$v; break; fi
+done < <(for m in "$top"/@factory-root/usr/lib/modules/*/modules.dep; do [[ -e $m ]] && basename "$(dirname "$m")"; done | sort -Vr)
+[[ -n $kernel ]] || die "the fresh install's kernel is not in $ESP/factory: it would not boot"
+
+for new in "$new_root" "$new_home"; do
+    [[ ! -e $top/$new ]] || btrfs subvolume delete "$top/$new" >/dev/null
+done
+btrfs subvolume snapshot "$top/@factory-root" "$top/$new_root" >/dev/null
+btrfs subvolume snapshot "$top/@factory-home" "$top/$new_home" >/dev/null
+
+for f in "vmlinuz-$kernel" "initrd.img-$kernel"; do
+    cmp -s "$ESP/factory/$f" "$ESP/$f" && continue
+    cp "$ESP/factory/$f" "$ESP/$f.part"
+    mv -f "$ESP/$f.part" "$ESP/$f"
+done
+
+# At the next boot, the restored system deletes what it replaced, and then this unit.
+cleanup=$top/$new_root/usr/local/sbin/kaizian-factory-cleanup
+install -D -m 0755 /dev/stdin "$cleanup" <<EOF
+#!/bin/bash
+# Written by kaizian-factory-restore: deletes the system and home a Factory Restore replaced.
+# Subvolumes made inside them since (Docker's, machined's) go first, deepest first.
+top=\$(mktemp -d /run/kaizian-factory-cleanup.XXXXXX)
+delete_tree() {
+    btrfs subvolume list -o "\$top/\$1" | awk '{print \$NF}' | sort -r |
+        while IFS= read -r nested; do btrfs subvolume delete "\$top/\$nested" >/dev/null; done
+    btrfs subvolume delete "\$top/\$1" >/dev/null
+}
+if mount -o subvolid=5 "$ROOT_DEV" "\$top"; then
+    delete_tree "$old_root"; delete_tree "$old_home"
+    umount "\$top"
+fi
+rmdir "\$top"
+rm -f /etc/systemd/system/kaizian-factory-cleanup.service \\
+    /etc/systemd/system/multi-user.target.wants/kaizian-factory-cleanup.service \\
+    /usr/local/sbin/kaizian-factory-cleanup
+EOF
+install -D -m 0644 /dev/stdin "$top/$new_root/etc/systemd/system/kaizian-factory-cleanup.service" <<'EOF'
+[Unit]
+Description=Delete the system and home a Factory Restore replaced
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kaizian-factory-cleanup
+
+[Install]
+WantedBy=multi-user.target
+EOF
+mkdir -p "$top/$new_root/etc/systemd/system/multi-user.target.wants"
+ln -sf ../kaizian-factory-cleanup.service \
+    "$top/$new_root/etc/systemd/system/multi-user.target.wants/kaizian-factory-cleanup.service"
+
+swapped=1
+mv -T "$top/$ROOT_SUBVOL" "$top/$old_root"
+mv -T "$top/$new_root" "$top/$ROOT_SUBVOL"
+mv -T "$top/$HOME_SUBVOL" "$top/$old_home"
+mv -T "$top/$new_home" "$top/$HOME_SUBVOL"
+
+KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules \
+    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/local/sbin/limine-snapper-sync
+grep -q "vmlinuz-$kernel\$" "$ESP/limine.conf" || die "the boot menu does not name kernel $kernel"
+sync
+# From here the restore stands: nothing below is undone.
+swapped=0
+
+# Every snapshot taken since the install: the fresh install's own baseline is the only one
+# the restored system knows.
+baseline=$(sed -n 's|.*<description>Fresh install</description>.*|x|p' "$SNAP_DIR"/1/info.xml 2>/dev/null)
+mapfile -t numbers < <(find "$SNAP_DIR" -mindepth 1 -maxdepth 1 -type d -regex '.*/[0-9]+' -printf '%f\n' | sort -n)
+for n in "${numbers[@]}"; do
+    [[ $n == 1 && -n $baseline ]] && continue
+    snapper --no-dbus -c root delete "$n" >/dev/null 2>&1 ||
+        { btrfs subvolume delete "$SNAP_DIR/$n/snapshot" >/dev/null 2>&1; rm -rf "${SNAP_DIR:?}/$n"; }
+done
+
+KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules \
+    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/local/sbin/limine-snapper-sync || true
+sync
+
+echo "The fresh install starts at the next boot (kernel $kernel)."
