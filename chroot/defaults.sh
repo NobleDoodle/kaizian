@@ -450,10 +450,15 @@ defaults_apps_home() {
         bash -c 'omarchy-install-chromium-copy-url && omarchy-install-chromium-ytdlp' >/dev/null ||
         warn "Omarchy's browser helpers were not registered for Brave Origin"
     install -d "$h/.config/BraveSoftware/Brave-Origin/Default"
+    # origin.free_tier_accepted is what "Proceed with Origin for free on Linux" records on
+    # Brave Origin's first screen: Origin is free on Linux, so that screen is skipped.
     if [[ ! -f $h/.config/BraveSoftware/Brave-Origin/"Local State" ]]; then
         cat > "$h/.config/BraveSoftware/Brave-Origin/Local State" <<'JSON'
 {
   "brave": {
+    "origin": {
+      "free_tier_accepted": true
+    },
     "tabs": {
       "compact_horizontal_tabs": true
     }
