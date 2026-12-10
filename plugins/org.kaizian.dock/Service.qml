@@ -128,6 +128,32 @@ Item {
     onFileChanged: reload()
   }
 
+  // No AI (`omarchy-ai off`, the marker omarchy-toggle-enabled reads): the agent pins are
+  // hidden, not forgotten. The toggles folder is watched, since the marker comes and goes.
+  readonly property string aiTogglesDir: homeDir + "/.local/state/omarchy/toggles"
+  property bool aiOff: false
+  Process {
+    id: aiScan
+    running: true
+    command: ["sh", "-c", "mkdir -p \"$1\"; test -e \"$1/ai-off\" && echo off || echo on", "_", root.aiTogglesDir]
+    property bool again: false
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.aiOff = text.trim() === "off"
+    }
+    onExited: if (again) { again = false; running = true } else if (!aiWatch.running) aiWatch.running = true
+  }
+  Process {
+    id: aiWatch
+    command: ["inotifywait", "-mq", "-e", "create,delete,moved_to,moved_from", root.aiTogglesDir]
+    stdout: SplitParser { onRead: function(_line) { aiTimer.restart() } }
+  }
+  Timer {
+    id: aiTimer
+    interval: 60
+    onTriggered: if (aiScan.running) aiScan.again = true; else aiScan.running = true
+  }
+
   // Build snapshot of desktop entries and open Hyprland toplevels so pure
   // DockModel.js logic drives both the standalone DockWindow and TaskbarWidget.
   readonly property var desktopEntrySnapshots: {
@@ -177,7 +203,7 @@ Item {
   }
 
   readonly property var items: DockModel.buildItems(
-    root.dockConfig.pinned,
+    DockModel.visiblePins(root.dockConfig.pinned, root.aiOff),
     root.desktopEntrySnapshots,
     root.toplevelSnapshots,
     root.focusedWindowAddress)

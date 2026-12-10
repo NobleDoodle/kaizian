@@ -191,6 +191,10 @@ cmd_defaults() {
     fi
   done
 
+  # With No AI chosen the default bar leaves the Agents widget out.
+  local ai_marker=$HOME/.local/state/omarchy/toggles/ai-off ai_off=false
+  [[ -f $ai_marker ]] && ai_off=true
+
   # This remains one file mutation so it also works during the headless
   # Quattro upgrade and cannot race the shell's in-memory config.
   commit "$NORMALIZE
@@ -207,9 +211,17 @@ cmd_defaults() {
             + .bar.layout[\$widget.section][\$index:]
           )
       )
+    | if \$ai_off then .bar.layout |= map_values(if type == \"array\" then map(select(entry_id != \"omarchy.agents\")) end) end
   " \
     --slurpfile defaults "$DEFAULTS_FILE" \
-    --argjson widgets "$optional_widgets"
+    --argjson widgets "$optional_widgets" \
+    --argjson ai_off "$ai_off"
+  # No AI: the default bar's Agents place is what `omarchy-ai on` restores (see omarchy-ai).
+  if [[ $ai_off == true ]]; then
+    jq -c '[.bar.layout // {} | to_entries[] | .key as $s | .value | to_entries[]
+            | select(.value.id == "omarchy.agents") | {section: $s, index: .key}][0] // {}' \
+      "$DEFAULTS_FILE" >"$ai_marker" 2>/dev/null || true
+  fi
   sync_glass || fail "could not change the blur behind the bar"
   echo "Restored the default Kaizian bar"
 }

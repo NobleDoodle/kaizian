@@ -8,6 +8,7 @@ LAYOUT_FILE="$STATE_DIR/layout.json"
 SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
 
 exec python3 - "$LAYOUT_FILE" "$SHELL_JSON" "$@" <<'PY'
+import copy
 import json
 import os
 import subprocess
@@ -378,6 +379,40 @@ def current_window_mode():
     return "dwindle"
 
 
+# No AI (`omarchy-ai off`): its marker is the switch, and holds the Agents widget's place on
+# the bar as {"section", "index"} so that `omarchy-ai on` puts it back. A layout applied while
+# AI is off leaves the widget out and moves that place to where this layout has it.
+AI_OFF_MARKER = os.path.join(os.path.expanduser("~"), ".local/state/omarchy/toggles/ai-off")
+AGENTS_WIDGET = "omarchy.agents"
+
+
+def ai_off():
+    return os.path.isfile(AI_OFF_MARKER)
+
+
+def bar_layout_for_ai(layout, off):
+    layout = copy.deepcopy(layout)
+    place = {}
+    if not off:
+        return layout, place
+    for section, widgets in layout.items():
+        if not isinstance(widgets, list):
+            continue
+        for i, w in enumerate(widgets):
+            if isinstance(w, dict) and w.get("id") == AGENTS_WIDGET and not place:
+                place = {"section": section, "index": i}
+        layout[section] = [w for w in widgets if not (isinstance(w, dict) and w.get("id") == AGENTS_WIDGET)]
+    return layout, place
+
+
+def remember_agents_place(place):
+    try:
+        with open(AI_OFF_MARKER, "w", encoding="utf-8") as f:
+            f.write(json.dumps(place, separators=(",", ":")) + "\n")
+    except OSError:
+        pass
+
+
 def write_shell_for_preset(spec):
     shell = read_json(shell_path, {"version": 1})
     shell.pop("dock", None)
@@ -393,7 +428,8 @@ def write_shell_for_preset(spec):
     cur_icon_size = str(bar.get("iconSize", "compact")).strip().lower()
     bar["iconSize"] = cur_icon_size if cur_icon_size in ("compact", "medium", "large") else "compact"
     bar["centerAnchor"] = spec["bar"]["centerAnchor"]
-    bar["layout"] = spec["bar"]["layout"]
+    off = ai_off()
+    bar["layout"], agents_place = bar_layout_for_ai(spec["bar"]["layout"], off)
     plugins = shell.setdefault("plugins", [])
     if not isinstance(plugins, list):
         plugins = shell["plugins"] = []
@@ -401,6 +437,8 @@ def write_shell_for_preset(spec):
         if not any(isinstance(p, dict) and p.get("id") == pid for p in plugins):
             plugins.append({"id": pid})
     atomic_write_json(shell_path, shell)
+    if off:
+        remember_agents_place(agents_place)
 
 
 def cmd_state():

@@ -11,7 +11,7 @@ const exported = [
   "DEFAULT_PINNED", "VALID_POSITIONS", "VALID_MODES", "VALID_VISIBILITIES",
   "normalizeAppKey", "normalizePinnedList", "normalizeLayout",
   "barHasTaskbar", "minimizeSupported", "parseWorkspaceModes", "workspaceFloats", "dockShown",
-  "resolveEntryForAppId", "buildItems",
+  "resolveEntryForAppId", "buildItems", "visiblePins",
   "dockObstructedByWindows", "pointerInVicinity"
 ]
 const source = readFileSync(modelUrl, "utf8")
@@ -177,4 +177,12 @@ test("dockShown follows floating workspaces, and always shows minimized windows 
   assert.equal(model.dockShown(dyn, false, false, 0), false)
   assert.equal(model.dockShown(dyn, true, true, 3), false)
   assert.equal(model.dockShown(off, false, false, 1), true)
+})
+
+test("visiblePins hides the AI launchers with No AI, and keeps them stored", () => {
+  const pins = ["org.gnome.Nautilus", "omarchy-agent", "omarchy-agent-claude.desktop", "ChatGPT", "Claude Chat", "omacalc"]
+  assert.deepEqual(model.visiblePins(pins, true), ["org.gnome.Nautilus", "omacalc"])
+  assert.deepEqual(model.visiblePins(pins, false), ["org.gnome.Nautilus", "omarchy-agent", "omarchy-agent-claude", "ChatGPT", "Claude Chat", "omacalc"])
+  assert.equal(model.visiblePins(undefined, true).indexOf("omarchy-agent"), -1)
+  assert.notEqual(model.visiblePins(undefined, false).indexOf("omarchy-agent"), -1)
 })

@@ -41,6 +41,22 @@ function normalizePinnedList(values) {
   return out
 }
 
+// The launchers `omarchy-ai off` hides (see base/bin/omarchy-ai, ai_launchers): with No AI
+// chosen their pins stay stored, so choosing an agent again brings them back, but the dock
+// does not show them.
+var AI_LAUNCHERS = ["omarchy-agent", "chatgpt", "deepseek", "grok", "qwen", "claude chat"]
+
+function isAiLauncher(id) {
+  var k = normalizeAppKey(id)
+  return AI_LAUNCHERS.indexOf(k) !== -1 || k.indexOf("omarchy-agent-") === 0
+}
+
+function visiblePins(pinnedIds, aiOff) {
+  var pins = normalizePinnedList(pinnedIds)
+  if (aiOff !== true) return pins
+  return pins.filter(function(id) { return !isAiLauncher(id) })
+}
+
 function normalizeLayout(raw) {
   var src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}
   var dock = src.dock && typeof src.dock === "object" && !Array.isArray(src.dock) ? src.dock : {}
