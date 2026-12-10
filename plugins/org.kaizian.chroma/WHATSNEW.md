@@ -1,3 +1,10 @@
+# What's new in 4.3.0
+
+- No bar icon: Theme Sync lives in Settings > Appearance > Theme Sync, where the apps still on the old theme are listed too.
+- With "Offer to restart apps" on, a theme change that leaves apps behind says so in a notification, with Restart and Settings buttons.
+- Keys bound to `omarchy-shell org.kaizian.chroma ...` keep working: the toggles flip the framework, and opening Theme Sync opens its Settings page.
+- `hyprchroma --target=<name> --set-enabled=toggle` flips a framework from the command line.
+
 # What's new in 4.2.1
 
 - Security improvements throughout.

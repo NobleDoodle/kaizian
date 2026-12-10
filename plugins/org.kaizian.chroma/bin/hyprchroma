@@ -155,7 +155,7 @@ fail() {
   exit 1
 }
 
-# Share one error popup across concurrent hooks, daemon runs and panel actions.
+# Share one error popup across concurrent hooks, daemon runs and Settings actions.
 # The compositor signature changes at login, but survives service/shell reloads.
 notify_error_once() {
   local session marker
@@ -166,7 +166,7 @@ notify_error_once() {
   # Atomic even when several failing processes arrive at once.
   if mkdir -m 700 -- "$marker" 2>/dev/null; then
     notify-send -a "Theme Sync" "Color synchronization failed" \
-      "Open Theme Sync to check theme synchronization. Further errors this session will stay quiet." \
+      "Check Settings > Appearance > Theme Sync. Further errors this session will stay quiet." \
       2>/dev/null || true
   fi
 }
@@ -285,9 +285,10 @@ case "${1:-}" in
   restart-stale)
     # Closes every window of each application still showing the previous
     # theme, then launches it again the way the launcher would, in the
-    # session's environment. Reached only through the panel's
-    # confirmation, after the user has seen what will close and pressed
-    # Ctrl+Enter -- nothing runs it on its own.
+    # session's environment. Reached only through a confirmation -- Settings'
+    # "Restart them..." or the Restart button on the notification that names
+    # the apps -- after the user has seen what will close. Nothing runs it on
+    # its own.
     shift
     want_notify=0
     for argument in "$@"; do
@@ -381,12 +382,14 @@ for argument in "$@"; do
     --target=icons) target="icons" ;;
     --set-enabled=true) set_enabled="true" ;;
     --set-enabled=false) set_enabled="false" ;;
+    # For a key of one's own: flips whatever the target is now.
+    --set-enabled=toggle) set_enabled="toggle" ;;
     --restart-mode=confirm) restart_mode="confirm" ;;
     --restart-mode=off) restart_mode="off" ;;
     -h|--help)
       cat <<'USAGE'
 Usage: hyprchroma [--target=gtk|qt-kde|dark-reader|pear|flatpak|browsers|thunderbird|vesktop|icons]
-                  [--set-enabled=true|false] [--force] [--quiet] [--notify]
+                  [--set-enabled=true|false|toggle] [--force] [--quiet] [--notify]
        hyprchroma daemon           watch for changes and keep everything in step
        hyprchroma install-hooks    place the Kaizian theme and font hooks
        hyprchroma icons (status|folders [mode|next]|set reversal|yaru|adwaita|whitesur|covers on|off|apply)
@@ -411,7 +414,7 @@ log() {
 }
 
 notify_user() {
-  # Routine status belongs in the panel, including explicit --notify actions.
+  # Routine status belongs in Settings, including explicit --notify actions.
   return 0
 }
 
@@ -471,7 +474,7 @@ wait_color_scheme() {
 report_stale_apps() {
   local stale_apps stale_list
   # --record keeps the list in status.json too, with each app's window count,
-  # where the bar widget reads how many are left to close. Only here, under the
+  # where Settings reads which are left to close. Only here, under the
   # sync lock. An app with more than one window reads "Vivaldi (2 windows)".
   stale_apps=$("$HYPRCHROMA_LIB/hyprchroma-state" \
     --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" report-stale-apps --record 2>/dev/null || true)
@@ -483,7 +486,29 @@ report_stale_apps() {
   fi
   stale_list=${stale_apps//$'\n'/, }
   log "restart to pick up the new theme: $stale_list"
-  # Stale applications remain visible in the panel without a desktop popup.
+  # Listed in Settings; offer_stale_restart says so after a theme change.
+}
+
+# The notification that took over from the bar icon's count. notify-send waits
+# for the answer, so it runs apart from this sync -- detached, its own session,
+# with the sync lock (fd 9) closed -- and this run finishes at once.
+offer_stale_restart() {
+  local apps count
+  command -v notify-send >/dev/null || return 0
+  apps=$(jq -r '(.staleApps // []) | map(if type == "object" then (.name // empty) else . end)
+    | map(tostring) | join(", ")' "$STATUS_FILE" 2>/dev/null) || return 0
+  count=$(jq -r '(.staleApps // []) | length' "$STATUS_FILE" 2>/dev/null) || return 0
+  [[ $count =~ ^[0-9]+$ ]] && (( count > 0 )) || return 0
+  local summary="$count apps still show the old theme"
+  (( count == 1 )) && summary="One app still shows the old theme"
+  setsid -f /usr/bin/bash -c '
+    answer=$(notify-send -a "Theme Sync" -i preferences-desktop-theme --wait \
+      -A restart=Restart -A settings=Settings -- "$1" "Restart $2 to show the new theme? Anything unsaved in them is lost.")
+    case $answer in
+      restart) exec "$3" restart-stale --notify ;;
+      settings) exec kaizian-settings themesync ;;
+    esac' hyprchroma-offer "$summary" "$apps" "$HYPRCHROMA_SELF" \
+    </dev/null >/dev/null 2>&1 9>&- 7>&- || true
 }
 
 # The palette is resolved once and kept, not asked for a key at a time: each
@@ -641,6 +666,9 @@ restart_mode() {
 if [[ -n $set_enabled ]]; then
   [[ $target != "all" ]] || fail "--set-enabled requires a specific --target"
   settings_key=$(target_key "$target") || fail "unknown target: $target"
+  if [[ $set_enabled == toggle ]]; then
+    if target_enabled "$target"; then set_enabled=false; else set_enabled=true; fi
+  fi
   if [[ $target == qt-kde && $set_enabled == true ]] && omarchy_themes_qt; then
     fail "Qt and KDE stays off: Kaizian 4.6 themes Qt apps itself (Icons still reaches them)"
   fi
@@ -1775,19 +1803,18 @@ log "$message"
 # and moved just now if this run changed anything. Not against the Kaizian
 # theme switch, which a toggle or a palette file changes without; and not
 # against this run, which may have changed nothing at all: that made every
-# window open at the time count as stale, and the count on the bar icon
+# window open at the time count as stale, and the list in Settings
 # changed as unrelated windows came and went. Idle services are recycled only
 # when there is something new for their next launch to read.
 if (( theme_changed )); then
   recycle_idle_apps
 fi
 report_stale_apps
-# restartMode=confirm: once the list is recorded -- the panel reads it from
-# status.json -- open the panel's own confirmation, the one a restartStaleApps
-# hotkey opens, answered with "a" (or Enter) to restart or Esc to leave them.
-# Only after a theme change that left something to restart, and best-effort:
-# -q makes a shell that is not running a quiet no-op, not an error.
-if (( theme_changed )) && [[ -z ${HYPRCHROMA_NO_AUTO_RESTART:-} && $(restart_mode) == confirm ]] &&
-   [[ $(jq -r '(.staleApps // []) | length' "$STATUS_FILE" 2>/dev/null || echo 0) != 0 ]]; then
-  omarchy-shell -q org.kaizian.chroma restartStaleApps >/dev/null 2>&1 </dev/null 9>&- || true
+# restartMode=confirm: once the list is recorded in status.json, say which
+# apps still show the old theme in a notification that names them, with
+# Restart (closes and reopens them) and Settings (the Theme Sync page, which
+# lists them too). Dismissing it leaves them as they are. Only after a theme
+# change that left something to restart, and best-effort.
+if (( theme_changed )) && [[ -z ${HYPRCHROMA_NO_AUTO_RESTART:-} && $(restart_mode) == confirm ]]; then
+  offer_stale_restart
 fi

@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 #
-# Theme Sync: everything its bar panel used to offer, for the Theme Sync page.
+# Theme Sync: everything its old bar panel offered, for the Theme Sync page.
 # The work is hyprchroma's (the org.kaizian.chroma plugin's service); this
 # only reads what it keeps and calls it, with the same arguments the panel did.
 #

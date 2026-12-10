@@ -2,22 +2,15 @@
   "schemaVersion": 1,
   "id": "org.kaizian.chroma",
   "name": "Theme Sync",
-  "version": "4.2.1",
+  "version": "4.3.0",
   "author": "NobleDoodle",
   "license": "MIT",
-  "description": "True theme sync to all of your desktop applications, the easy way. Syncs your active Kaizian theme to GTK/GNOME, Qt/KDE, Dark Reader (web apps), Pear Desktop (YouTube Music), Thunderbird, Flatpak apps, additional browsers (Firefox, Zen, Floorp, Vivaldi and more) and icons (Reversal, Yaru or Adwaita, folders in your theme's colors), and lists the apps still on the previous theme. Part of Kaizian: the syncing is done by its hyprchroma service, and the options are in Settings > Appearance > Theme Sync.",
+  "description": "True theme sync to all of your desktop applications, the easy way. Syncs your active Kaizian theme to GTK/GNOME, Qt/KDE, Dark Reader (web apps), Pear Desktop (YouTube Music), Thunderbird, Flatpak apps, additional browsers (Firefox, Zen, Floorp, Vivaldi and more) and icons (Reversal, Yaru or Adwaita, folders in your theme's colors), and lists the apps still on the previous theme. Part of Kaizian: the syncing is done by its hyprchroma service, and the options are in Settings > Appearance > Theme Sync. It has no bar icon.",
   "kinds": [
-    "bar-widget"
+    "service"
   ],
   "keepLoaded": true,
   "entryPoints": {
-    "barWidget": "BarWidget.qml"
-  },
-  "barWidget": {
-    "displayName": "Theme Sync",
-    "description": "Force synchronization of application colors",
-    "category": "Appearance",
-    "allowMultiple": false,
-    "defaultSection": "right"
+    "service": "Service.qml"
   }
 }

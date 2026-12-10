@@ -52,7 +52,6 @@ PRESETS = [
                     {"id": "omarchy.tray"},
                     {"id": "omarchy.tailscale"},
                     {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "org.kaizian.chroma"},
                     {"id": "io.github.nobledoodle.localsend"},
                     {"id": "omarchy.agents"},
                     {"id": "omarchy.bluetooth"},
@@ -88,7 +87,6 @@ PRESETS = [
                     {"id": "omarchy.tray"},
                     {"id": "omarchy.tailscale"},
                     {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "org.kaizian.chroma"},
                     {"id": "io.github.nobledoodle.localsend"},
                     {"id": "omarchy.agents"},
                     {"id": "omarchy.bluetooth"},
@@ -122,7 +120,6 @@ PRESETS = [
                     {"id": "omarchy.tray"},
                     {"id": "omarchy.tailscale"},
                     {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "org.kaizian.chroma"},
                     {"id": "omarchy.bluetooth"},
                     {"id": "omarchy.network"},
                     {"id": "omarchy.audio"},
@@ -154,7 +151,6 @@ PRESETS = [
                     {"id": "omarchy.tray"},
                     {"id": "omarchy.tailscale"},
                     {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "org.kaizian.chroma"},
                     {"id": "omarchy.agents"},
                     {"id": "omarchy.bluetooth"},
                     {"id": "omarchy.network"},
@@ -271,7 +267,6 @@ PRESETS = [
                     {"id": "omarchy.tray"},
                     {"id": "omarchy.tailscale"},
                     {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "org.kaizian.chroma"},
                     {"id": "omarchy.bluetooth"},
                     {"id": "omarchy.network"},
                     {"id": "omarchy.audio"},
@@ -397,7 +392,8 @@ def write_shell_for_preset(spec):
     plugins = shell.setdefault("plugins", [])
     if not isinstance(plugins, list):
         plugins = shell["plugins"] = []
-    for pid in ("org.kaizian.runner", "org.kaizian.dock"):
+    # Theme Sync has no bar icon; its service still loads from plugins[].
+    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
         if not any(isinstance(p, dict) and p.get("id") == pid for p in plugins):
             plugins.append({"id": pid})
     atomic_write_json(shell_path, shell)
