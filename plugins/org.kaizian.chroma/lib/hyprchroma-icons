@@ -257,16 +257,17 @@ THEME_NAME = "Kaizian-Icons"
 # the name in its config changes, so each change Qt apps must see swaps the
 # config between the two names: one write, and every Qt app reloads.
 QT_ALT_NAME = THEME_NAME + "-Alt"
-ICON_SETS = ("reversal", "yaru", "adwaita")
-SET_LABELS = {"reversal": "Reversal", "yaru": "Yaru", "adwaita": "Adwaita"}
+ICON_SETS = ("reversal", "yaru", "adwaita", "whitesur")
+SET_LABELS = {"reversal": "Reversal", "yaru": "Yaru", "adwaita": "Adwaita", "whitesur": "WhiteSur"}
 # The icon theme each set is, by its folder name.
-SET_ROOTS = {"reversal": "Reversal", "yaru": "Yaru", "adwaita": "Adwaita"}
+SET_ROOTS = {"reversal": "Reversal", "yaru": "Yaru", "adwaita": "Adwaita", "whitesur": "WhiteSur"}
 FOLDER_MODES = ("background", "accent", "border", "yaru")
 # Part of every stamp below. Bump when the geometry or the recolor rules change.
 # 4: covers are written 0600, so every one is written again.
 # 5: inode-directory always follows folder (see _recolor_folders_locked).
 # 6: Reversal's file manager icon is recolored with the folders.
-VERSION = 6
+# 7: WhiteSur, a fourth icon set.
+VERSION = 7
 # A theme slug names a directory under ~/.config/omarchy/themes; anything that
 # could climb out of it is not one.
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
@@ -342,7 +343,8 @@ def set_installed(icon_set: str) -> bool:
         return find_theme("Reversal") is not None
     if icon_set in SET_ROOTS:
         # Yaru from yaru-icon-theme, which Kaizian stopped shipping in 4.6;
-        # Adwaita from adwaita-icon-theme, which GTK brings along.
+        # Adwaita from adwaita-icon-theme, which GTK brings along; WhiteSur
+        # (its blue, -light and -dark) from upstream, as Kaizian installs it.
         return find_theme(SET_ROOTS[icon_set]) is not None
     return False
 
@@ -779,6 +781,11 @@ def base_theme_for(slug: str, chosen_set: str | None = None) -> str:
     if chosen_set == "adwaita":
         # No color variants and no -dark: the folders carry the theme's color.
         return "Adwaita"
+    if chosen_set == "whitesur":
+        # Its color variants differ only in their folders, which carry the
+        # theme's color anyway: the blue one, light or dark for the panel.
+        name = "WhiteSur-light" if theme_mode(slug) == "light" else "WhiteSur-dark"
+        return name if find_theme(name) else "WhiteSur"
     accent = theme_color(slug, "accent")
     fallbacks = {
         "reversal": {"omacarchy": "Reversal-grey", "osaka-jade": "Reversal-green"},
@@ -995,6 +1002,8 @@ def yaru_icon_names() -> dict[str, Path]:
 def base_icon_names(chosen_set: str) -> dict[str, Path]:
     if chosen_set == "yaru":
         return yaru_icon_names()
+    if chosen_set == "whitesur":
+        return reversal_icon_names("WhiteSur")
     return reversal_icon_names("Adwaita" if chosen_set == "adwaita" else "Reversal")
 
 
@@ -1090,7 +1099,7 @@ def _icon_bases() -> list[Path]:
     return bases
 
 
-_SKIPPED_THEMES = ("Reversal", "Yaru", THEME_NAME)
+_SKIPPED_THEMES = ("Reversal", "Yaru", "WhiteSur", THEME_NAME)
 
 
 def _skipped_theme(path: Path) -> bool:
@@ -1639,7 +1648,7 @@ def apps_stamp(chosen_set: str, covers: bool, store: Path) -> str:
             # theme, and the Qt/KDE generator's "kaizian-chroma", rewritten at
             # every light/dark switch -- hold no artwork for covers, and
             # writing them must not count as a change.
-            if name.startswith(("Reversal", "Yaru", "kaizian-chroma", THEME_NAME)):
+            if name.startswith(("Reversal", "Yaru", "WhiteSur", "kaizian-chroma", THEME_NAME)):
                 continue
             parts.append(f"{root}/{name} {_mtime(root / name)}")
         hicolor = root / "hicolor"
@@ -1879,6 +1888,17 @@ ADWAITA_ROLES = {
     "shine": "#afd4ff",
     "edge": "#c0d5ea",
 }
+# WhiteSur's folder artwork in its own blue (places/scalable; the color
+# variants swap in other copies of the same drawing): the front's gradient,
+# top (face, the theme color exactly) to bottom (highlight), the back (tab)
+# and the rim along the bottom edge. The drop shadow is an embedded black
+# image and stays as it is.
+WHITESUR_ROLES = {
+    "face": "#60c0f0",
+    "highlight": "#83d4fb",
+    "tab": "#46a2d7",
+    "rim": "#008ea2",
+}
 ADWAITA_FOLDERS = re.compile(r"^(folder(-[a-z-]+)?|user-home|user-desktop|user-bookmarks)\.svg$")
 
 
@@ -1891,6 +1911,11 @@ def folder_templates(chosen_set: str) -> tuple[Path, tuple[tuple[str, str], ...]
         if adwaita is None:
             raise SystemExit("Adwaita is not installed (adwaita-icon-theme)")
         return adwaita / "scalable/places", tuple((value, role) for role, value in ADWAITA_ROLES.items())
+    if chosen_set == "whitesur":
+        whitesur = find_theme("WhiteSur")
+        if whitesur is None:
+            raise SystemExit("WhiteSur is not installed")
+        return whitesur / "places/scalable", tuple((value, role) for role, value in WHITESUR_ROLES.items())
     reversal = find_theme("Reversal")
     if reversal is None:
         raise SystemExit("Reversal is not installed")
@@ -2519,7 +2544,7 @@ def apply(slug: str = "", reuse_apps: bool = False) -> dict:
                 write_json_file(state_dir() / APPS_STAMP,
                                 {"stamp": apps_stamp(chosen_set, covers, store), "counts": counts})
             base = base_theme_for(slug, chosen_set) if slug else {
-                "yaru": "Yaru-dark", "adwaita": "Adwaita"}.get(chosen_set, "Reversal-dark")
+                "yaru": "Yaru-dark", "adwaita": "Adwaita", "whitesur": "WhiteSur-dark"}.get(chosen_set, "Reversal-dark")
             base_changed = install_theme(base)
             refresh_icon_cache()
             write_theme_pointers(base_changed or "written" in palette)
@@ -2668,7 +2693,7 @@ ROLES = {
 }
 # Sets whose folders keep every one of their own steps, worked out from the
 # face; Reversal's are a face and a tab, see folder_colors.
-FOLDER_ROLES = {"yaru": ROLES, "adwaita": ADWAITA_ROLES}
+FOLDER_ROLES = {"yaru": ROLES, "adwaita": ADWAITA_ROLES, "whitesur": WHITESUR_ROLES}
 # Each layer is its own role plus every role painted above it inside it, so
 # stacked layers leave no seams.
 _LAYERS = (

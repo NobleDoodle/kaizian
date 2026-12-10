@@ -604,7 +604,7 @@ PY
         (( icons_on )) || { echo "Hyprchroma: icons are switched off" >&2; exit 1; }
         exec "$HYPRCHROMA_SELF" --target=icons --force --quiet ;;
       *)
-        echo "Usage: hyprchroma icons (status | folders [background|accent|border|yaru|next] | set reversal|yaru|adwaita | covers on|off | apply)" >&2
+        echo "Usage: hyprchroma icons (status | folders [background|accent|border|yaru|next] | set reversal|yaru|adwaita|whitesur | covers on|off | apply)" >&2
         exit 2 ;;
     esac
     ;;
@@ -647,7 +647,7 @@ Usage: hyprchroma [--target=gtk|qt-kde|dark-reader|pear|flatpak|browsers|thunder
        hyprchroma daemon           watch for changes and keep everything in step
        hyprchroma install-hooks    place the Kaizian theme and font hooks
        hyprchroma framework (list|remove <target>|restore <target>)
-       hyprchroma icons (status|folders [mode|next]|set reversal|yaru|adwaita|covers on|off|apply)
+       hyprchroma icons (status|folders [mode|next]|set reversal|yaru|adwaita|whitesur|covers on|off|apply)
        hyprchroma palette [--all|--capture|--template|--source]
        hyprchroma stale-apps       list apps still showing the old theme, and their windows
        hyprchroma restart-stale [--notify]   close and relaunch every one of them

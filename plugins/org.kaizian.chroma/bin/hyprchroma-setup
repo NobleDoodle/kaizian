@@ -74,7 +74,7 @@ yaru_installed() {
 }
 # Without Reversal, Icons uses Yaru (Kaizian ships both), else Adwaita.
 fallback_set() { if yaru_installed; then echo yaru; else echo adwaita; fi; }
-set_label() { case $1 in yaru) echo Yaru ;; adwaita) echo Adwaita ;; *) echo Reversal ;; esac; }
+set_label() { case $1 in yaru) echo Yaru ;; adwaita) echo Adwaita ;; whitesur) echo WhiteSur ;; *) echo Reversal ;; esac; }
 
 
 reversal_installed() {
@@ -293,8 +293,8 @@ fi
 # --- icons ------------------------------------------------------------------
 section "Icons"
 explain <<'ICONS'
-Hyprchroma can give every Kaizian theme a matching icon set, Reversal, Yaru or
-Adwaita, in the color nearest the theme's accent. Folders take their color from the
+Hyprchroma can give every Kaizian theme a matching icon set, Reversal, Yaru,
+Adwaita or WhiteSur, in the color nearest the theme's accent. Folders take their color from the
 theme -- its sidebar highlight, its accent or its window border, your choice
 in the panel -- and change with it. App icons Reversal does not have can be
 put on its rounded plate, so the app menu matches.
@@ -309,7 +309,7 @@ if [[ $all_frameworks == no && $(jq -r 'if .frameworks.icons == false then "fals
 fi
 want_icons=no
 icon_set=$(jq -r '.icon_set // "reversal"' "$settings_dir/icons/settings.json" 2>/dev/null || echo reversal)
-[[ $icon_set == yaru || $icon_set == adwaita ]] || icon_set=reversal
+[[ $icon_set == yaru || $icon_set == adwaita || $icon_set == whitesur ]] || icon_set=reversal
 if [[ $all_frameworks == yes ]] || ask "Include icons"; then
   want_icons=yes
   # All at once keeps the recorded set (Reversal the first time); the panel
@@ -323,11 +323,14 @@ if [[ $all_frameworks == yes ]] || ask "Include icons"; then
       say "  2) Yaru      Ubuntu's icons, from the official repositories; every app keeps its own"
     fi
     say "  3) Adwaita   GNOME's icons, already here with GTK; every app keeps its own"
+    say "  4) WhiteSur  macOS-style icons; apps it lacks keep their own"
     default_choice=1; [[ $icon_set == yaru ]] && default_choice=2; [[ $icon_set == adwaita ]] && default_choice=3
+    [[ $icon_set == whitesur ]] && default_choice=4
     read -r -p "Icon set [$default_choice]: " set_choice
     case ${set_choice:-$default_choice} in
       2) icon_set=yaru ;;
       3) icon_set=adwaita ;;
+      4) icon_set=whitesur ;;
       *) icon_set=reversal ;;
     esac
   fi
@@ -339,7 +342,7 @@ if [[ $all_frameworks == yes ]]; then
   say "  Thunderbird, Pear Desktop (YouTube Music), Vesktop (Discord), Dark Reader"
   [[ $want_flatpak == yes ]] && say "  Flatpak apps"
   [[ $want_browsers == yes ]] && say "  Additional browsers: $found_browsers"
-  if [[ $icon_set == yaru || $icon_set == adwaita ]]; then
+  if [[ $icon_set == yaru || $icon_set == adwaita || $icon_set == whitesur ]]; then
     say "  Icons, with $(set_label "$icon_set") (the panel switches sets: r / y / d)"
   else
     say "  Icons, with Reversal if you install it below, otherwise $(set_label "$(fallback_set)")"

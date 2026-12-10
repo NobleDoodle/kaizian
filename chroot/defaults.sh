@@ -23,6 +23,9 @@ YARU_DEB=https://mirrors.kernel.org/ubuntu/pool/main/y/yaru-theme/yaru-theme-ico
 YARU_SHA=e6dc3e6336870cd32635e42283bdb3e7c92716f0ee3f4d7a973fb625cf820336
 REVERSAL_URL=https://github.com/yeyushengfan258/Reversal-icon-theme.git
 REVERSAL_COMMIT=2c8122287e3bad5a6bf860ddd8c7e3b78cf4d451
+# WhiteSur (GPL-3.0), macOS-style icons, Theme Sync's fourth set: a pinned release tarball.
+WHITESUR_VER=2026-09-10
+WHITESUR_SHA=406c9cd59705583f1754b0eaca96cc48bafda042b88ef143f16d8ae1820ecd95
 # Dictation (Omarchy's dictation commands drive it): Voxtype, MIT, its release .deb.
 VOXTYPE_VER=1.3.2
 VOXTYPE_SHA=84b7256f9399d68ed51608b241cc5f632725cfcc8049206046f2baa31a7c0b0f
@@ -85,11 +88,20 @@ defaults_chroma_deps() {
     # Every color with its dark twin: Theme Sync picks the variant nearest each theme's
     # accent (Reversal-blue-dark, Reversal-grey...) and builds its sage from Reversal-green.
     (cd "$tmp/reversal" && bash ./install.sh -d /usr/share/icons -t all >/dev/null) || die "Reversal icons did not install"
+    # Only its blue, with -light and -dark: its other colors differ in their folders alone,
+    # and Theme Sync draws those in each theme's own color.
+    if fetch_pinned "https://github.com/vinceliuice/WhiteSur-icon-theme/archive/refs/tags/$WHITESUR_VER.tar.gz" \
+        "$WHITESUR_SHA" "$tmp/whitesur.tar.gz"; then
+        mkdir "$tmp/whitesur" && tar --no-same-owner -xzf "$tmp/whitesur.tar.gz" -C "$tmp/whitesur" --strip-components=1
+        (cd "$tmp/whitesur" && bash ./install.sh -d /usr/share/icons >/dev/null) || die "WhiteSur icons did not install"
+    else
+        die "WhiteSur icons $WHITESUR_VER: download failed or checksum mismatch"
+    fi
     rm -rf "$tmp"
     local d missing=()
     for d in /usr/share/icons/Reversal*/; do gtk-update-icon-cache -q -f "$d" 2>/dev/null || true; done
     [[ -d /usr/share/themes/adw-gtk3-dark ]] || missing+=(adw-gtk3-dark)
-    for d in Reversal Reversal-dark Adwaita Yaru Yaru-dark; do
+    for d in Reversal Reversal-dark Adwaita Yaru Yaru-dark WhiteSur WhiteSur-light WhiteSur-dark; do
         [[ -f /usr/share/icons/$d/index.theme ]] || missing+=("$d")
     done
     for d in black blue brown cyan green grey lightblue orange pink purple red; do
