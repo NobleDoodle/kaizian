@@ -4,6 +4,7 @@
 #
 #   tests/vbox-test.sh install out/kaizian-YYYYMMDD.iso   new VM, install with the test answers,
 #                                                         power off and take the ISO out
+#   tests/vbox-test.sh reset                back to the fresh install (snapshot "fresh-install")
 #   tests/vbox-test.sh boot                 start the installed VM
 #   tests/vbox-test.sh unlock               type the disk password at Plymouth (and Enter)
 #   tests/vbox-test.sh shot <name>          screenshot to $WORK/shots/<name>.png
@@ -102,11 +103,13 @@ install() {
     sleep 3; shot 03-installed
     poweroff
     vbox storageattach "$VM" --storagectl SATA --port 1 --type dvddrive --medium emptydrive
-    echo "Installed. Next: $0 boot"
+    vbox snapshot "$VM" take fresh-install --description "Fresh install of ${iso##*/}, never booted" >/dev/null
+    echo "Installed (snapshot fresh-install). Next: $0 boot"
 }
 
 case ${1:-} in
     install) install "${2:-}" ;;
+    reset) poweroff; vbox snapshot "$VM" restore fresh-install >/dev/null && echo "back to the fresh install" ;;
     boot) vbox startvm "$VM" --type headless >/dev/null && echo "started $VM" ;;
     unlock) typetext "$PASS"; key enter ;;
     shot) shot "${2:?shot needs a name}" ;;
