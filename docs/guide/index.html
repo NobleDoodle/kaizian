@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="kaizian">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaizian User Guide — keybindings, defaults and Settings</title>
+  <meta name="description" content="The Kaizian user guide: your first login, the keybindings worth learning, what a new install sets up, where every setting lives, themes, snapshots and Factory Restore.">
+  <meta property="og:title" content="Kaizian User Guide">
+  <meta property="og:description" content="Keybindings, defaults, Settings, themes, snapshots and Factory Restore on Kaizian.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://nobledoodle.github.io/kaizian/guide/">
+  <meta property="og:image" content="https://nobledoodle.github.io/kaizian/assets/preview.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/kaizian-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="../">
+        <img src="../assets/kaizian-mark.svg" alt="Kaizian mark">
+        <span>KAIZIAN</span>
+        <span class="brand-jp">改善</span>
+      </a>
+      <nav class="nav-links" aria-label="Guide">
+        <a href="#start">First steps</a>
+        <a href="#keys">Keybindings</a>
+        <a href="#defaults">Defaults</a>
+        <a href="#settings">Settings</a>
+        <a href="#looks">Looks</a>
+        <a href="#safety">Snapshots</a>
+      </nav>
+      <a class="nav-cta" href="../">Home &rarr;</a>
+    </div>
+  </header>
+
+  <main id="top" class="guide">
+    <section class="hero guide-hero">
+      <div class="container">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>User Guide</span>
+        <h1>Welcome to Kaizian.<br><span class="gradient-text">Here's how to find your way.</span></h1>
+        <p class="hero-lead">
+          Three keys get you everywhere: <kbd>Super</kbd> on its own opens the app launcher,
+          <kbd>Super</kbd> <kbd>Space</kbd> opens the Kaizian menu, and <kbd>Super</kbd> <kbd>K</kbd>
+          lists every keybinding. The rest of this guide covers the shortcuts worth learning,
+          what a new install sets up for you, and where to change it.
+        </p>
+        <p class="hero-meta">Open this guide again any time from <strong>Menu &rsaquo; Learn &rsaquo; Kaizian User Guide</strong>.</p>
+      </div>
+    </section>
+
+    <!-- First steps -->
+    <section id="start" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">First steps</div>
+          <h2>Your first login</h2>
+          <p>Welcome opens by itself the first time you log in, and walks you through the choices that matter.</p>
+        </div>
+        <ol class="steps">
+          <li><strong>Pick a System Layout.</strong> Kaizian, macOS, Windows 11, Ubuntu, elementary, ChromeOS, Compact Island or Cinnamon: each sets up the bar, the dock and how windows open. Try them all; switching is instant.</li>
+          <li><strong>Choose your apps.</strong> Browser, file manager, terminal, shell, editor, AI agent and dictation. Keep the defaults or pick another and Kaizian installs it for you.</li>
+          <li><strong>Finish up.</strong> The last page of Welcome links back here and offers the rest: a theme, the keybindings, Wi-Fi and fingerprint login when your machine has a reader.</li>
+        </ol>
+        <p class="note">Missed something? Welcome is in the app launcher, and every choice it makes can be changed later in <strong>Settings</strong>.</p>
+      </div>
+    </section>
+
+    <!-- Keybindings -->
+    <section id="keys" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Keybindings</div>
+          <h2>The shortcuts worth learning</h2>
+          <p><kbd>Super</kbd> is the Windows or Command key. Press <kbd>Super</kbd> <kbd>K</kbd> on your desktop for the full, searchable list, including everything you've added yourself.</p>
+        </div>
+
+        <div class="key-grid">
+          <article class="key-card">
+            <h3>Get around</h3>
+            <dl>
+              <dt><kbd>Super</kbd> <span>tap</span></dt><dd>App launcher</dd>
+              <dt><kbd>Super</kbd> <kbd>Space</kbd></dt><dd>Kaizian menu</dd>
+              <dt><kbd>Super</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></dt><dd>All apps</dd>
+              <dt><kbd>Super</kbd> <kbd>K</kbd></dt><dd>Keybindings</dd>
+              <dt><kbd>Super</kbd> <kbd>Esc</kbd></dt><dd>System menu (lock, log out, restart)</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>L</kbd></dt><dd>Lock</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>V</kbd></dt><dd>Clipboard history</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>E</kbd></dt><dd>Emojis</dd>
+            </dl>
+          </article>
+
+          <article class="key-card">
+            <h3>Open apps</h3>
+            <dl>
+              <dt><kbd>Super</kbd> <kbd>Return</kbd></dt><dd>Terminal</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>B</kbd></dt><dd>Browser</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Alt</kbd> <kbd>B</kbd></dt><dd>Private browser window</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>F</kbd></dt><dd>File manager</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>N</kbd></dt><dd>Editor</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Q</kbd></dt><dd>Calculator</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd></dt><dd>Activity (processes)</dd>
+              <dt><kbd>Super</kbd> <kbd>`</kbd></dt><dd>Drop-down console</dd>
+            </dl>
+          </article>
+
+          <article class="key-card">
+            <h3>Windows</h3>
+            <dl>
+              <dt><kbd>Super</kbd> <kbd>Q</kbd></dt><dd>Close window</dd>
+              <dt><kbd>Super</kbd> <kbd>F</kbd></dt><dd>Full screen</dd>
+              <dt><kbd>Super</kbd> <kbd>Alt</kbd> <kbd>F</kbd></dt><dd>Full width</dd>
+              <dt><kbd>Super</kbd> <kbd>T</kbd></dt><dd>Float or tile</dd>
+              <dt><kbd>Super</kbd> <kbd>M</kbd></dt><dd>Minimize to the dock</dd>
+              <dt><kbd>Super</kbd> <kbd>O</kbd></dt><dd>Pop out (float and pin on top)</dd>
+              <dt><kbd>Super</kbd> <kbd>&larr;</kbd><kbd>&rarr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd></dt><dd>Focus the neighboring window</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Arrows</kbd></dt><dd>Swap with the neighbor</dd>
+              <dt><kbd>Alt</kbd> <kbd>Tab</kbd></dt><dd>Next window</dd>
+              <dt><kbd>Super</kbd> <kbd>J</kbd></dt><dd>Flip the split</dd>
+              <dt><kbd>Super</kbd> <kbd>G</kbd></dt><dd>Group windows into tabs</dd>
+              <dt><kbd>Super</kbd> <kbd>drag</kbd></dt><dd>Move (left button) or resize (right button)</dd>
+            </dl>
+          </article>
+
+          <article class="key-card">
+            <h3>Workspaces</h3>
+            <dl>
+              <dt><kbd>Super</kbd> <kbd>1</kbd>&ndash;<kbd>0</kbd></dt><dd>Go to workspace 1&ndash;10</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>1</kbd>&ndash;<kbd>0</kbd></dt><dd>Move the window there</dd>
+              <dt><kbd>Super</kbd> <kbd>Tab</kbd></dt><dd>Next workspace</dd>
+              <dt><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Tab</kbd></dt><dd>Previous workspace</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Tab</kbd></dt><dd>Back to the last one</dd>
+              <dt><kbd>Ctrl</kbd> <kbd>&uarr;</kbd> <span>or swipe up with three fingers</span></dt><dd>Overview of every workspace</dd>
+              <dt><kbd>Super</kbd> <kbd>[</kbd> / <kbd>]</kbd></dt><dd>Move the window one workspace over</dd>
+              <dt><kbd>Super</kbd> <kbd>L</kbd></dt><dd>Cycle the workspace layout</dd>
+              <dt><kbd>Super</kbd> <kbd>S</kbd></dt><dd>Scratchpad</dd>
+            </dl>
+          </article>
+
+          <article class="key-card">
+            <h3>Capture and share</h3>
+            <dl>
+              <dt><kbd>Print</kbd></dt><dd>Screenshot</dd>
+              <dt><kbd>Alt</kbd> <kbd>Print</kbd></dt><dd>Screen recording</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd></dt><dd>Capture menu</dd>
+              <dt><kbd>Super</kbd> <kbd>Print</kbd></dt><dd>Color picker</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Print</kbd></dt><dd>Copy text from the screen (OCR)</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Share</dd>
+              <dt><kbd>Super</kbd> <kbd>C</kbd> / <kbd>V</kbd> / <kbd>X</kbd></dt><dd>Copy, paste, cut in any app, terminals included</dd>
+            </dl>
+          </article>
+
+          <article class="key-card">
+            <h3>Panels and voice</h3>
+            <dl>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>N</kbd></dt><dd>Network and Wi-Fi</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>B</kbd></dt><dd>Bluetooth</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>A</kbd></dt><dd>Audio</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>D</kbd></dt><dd>Displays</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>P</kbd></dt><dd>Power</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>T</kbd></dt><dd>Themes</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd></dt><dd>Backgrounds</dd>
+              <dt><kbd>Super</kbd> <kbd>,</kbd></dt><dd>Act on the last notification</dd>
+              <dt><kbd>Super</kbd> <kbd>Ctrl</kbd> <span>press and release</span></dt><dd>Dictate (also right <kbd>Ctrl</kbd> <kbd>Alt</kbd>)</dd>
+              <dt><kbd>F9</kbd> <span>hold</span></dt><dd>Push-to-talk dictation</dd>
+            </dl>
+          </article>
+        </div>
+
+        <div class="tip">
+          <h3>Make a shortcut your own</h3>
+          <p>Keybindings are edited in Settings &rsaquo; Keyboard &rsaquo; Bindings, or by hand in <code>~/.config/hypr/bindings.lua</code>. Unbind a default before giving its keys a new job:</p>
+<pre><code>hl.unbind("SUPER + SHIFT + B")
+o.bind("SUPER + SHIFT + B", "Browser", "omarchy-launch-browser")</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Defaults -->
+    <section id="defaults" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Defaults</div>
+          <h2>What a new install sets up</h2>
+          <p>Everything here is a starting point. Each row says where to change it.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="defaults">
+            <thead><tr><th>What</th><th>Default</th><th>Change it in</th></tr></thead>
+            <tbody>
+              <tr><th colspan="3" class="group">Apps</th></tr>
+              <tr><td>Browser</td><td>Brave Origin</td><td rowspan="7">Settings &rsaquo; Default Apps, Welcome, or Menu &rsaquo; Setup &rsaquo; Defaults</td></tr>
+              <tr><td>File manager</td><td>Nautilus</td></tr>
+              <tr><td>Terminal</td><td>Ghostty</td></tr>
+              <tr><td>Shell</td><td>fish</td></tr>
+              <tr><td>Editor</td><td>Plain</td></tr>
+              <tr><td>AI agent</td><td>None until you choose one (or choose No AI)</td></tr>
+              <tr><td>Dictation</td><td>Voxtype, fully offline</td></tr>
+              <tr><th colspan="3" class="group">Desktop</th></tr>
+              <tr><td>System Layout</td><td>Kaizian</td><td>Settings &rsaquo; System Layout, or Welcome</td></tr>
+              <tr><td>Theme</td><td>Kaizian</td><td>Menu &rsaquo; Appearance &rsaquo; Theme, or <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>T</kbd></td></tr>
+              <tr><td>Icons</td><td>Reversal, recolored to your theme</td><td>Settings &rsaquo; Appearance &rsaquo; Icons</td></tr>
+              <tr><td>Theme Sync</td><td>On: apps, icons and folders follow the theme</td><td>Settings &rsaquo; Appearance &rsaquo; Theme Sync</td></tr>
+              <tr><td>Workspace switcher</td><td>Pill style, Dynamic (shows the workspaces in use)</td><td>The workspace overview (<kbd>Ctrl</kbd> <kbd>&uarr;</kbd>)</td></tr>
+              <tr><th colspan="3" class="group">Effects</th></tr>
+              <tr><td>Blur</td><td>On</td><td rowspan="3">Settings &rsaquo; Effects</td></tr>
+              <tr><td>Gradient</td><td>On: the bar and dock fade from top to bottom</td></tr>
+              <tr><td>Gradient on a pinned bar</td><td>Off: a bar pinned to the edge stays flat</td></tr>
+              <tr><th colspan="3" class="group">System</th></tr>
+              <tr><td>Disk</td><td>Encrypted (LUKS2) Btrfs</td><td>Chosen at install</td></tr>
+              <tr><td>Snapshots</td><td>Before and after every update, bootable from the boot menu</td><td>Settings &rsaquo; Storage</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="settings" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Settings</div>
+          <h2>Where everything lives</h2>
+          <p>Open Settings from the app launcher: tap <kbd>Super</kbd> and type <em>Settings</em>. The search box at the top finds any option by name.</p>
+        </div>
+        <div class="story-grid">
+          <article class="story-card">
+            <span class="story-kanji">Experience</span>
+            <h3>How it looks and feels</h3>
+            <p><strong>System Layout</strong>, <strong>Appearance</strong> (theme, icons, Theme Sync, font, wallpaper), <strong>Lock screen</strong>, <strong>Effects</strong>, <strong>Bar</strong>, <strong>Windows</strong>, <strong>Workspaces</strong>, <strong>Keyboard</strong>, <strong>Mouse &amp; touchpad</strong>, <strong>Sound</strong> and <strong>Displays</strong>.</p>
+          </article>
+          <article class="story-card">
+            <span class="story-kanji">System</span>
+            <h3>The machine itself</h3>
+            <p><strong>Network</strong>, <strong>Bluetooth</strong>, <strong>Power</strong>, <strong>Idle</strong>, <strong>Security</strong> (fingerprint, password), <strong>Storage</strong> (disks and snapshots), <strong>Processes</strong>, <strong>Date &amp; Time</strong> and <strong>About</strong>.</p>
+          </article>
+          <article class="story-card">
+            <span class="story-kanji">Apps &amp; Packages</span>
+            <h3>What you run</h3>
+            <p><strong>Default Apps</strong>, <strong>Apps</strong>, <strong>Packages</strong>, <strong>Plugins</strong>, <strong>Usage</strong>, and <strong>Configs</strong> for Herdr, tmux and Neovim.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Looks -->
+    <section id="looks" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Looks</div>
+          <h2>Themes, icons and Theme Sync</h2>
+        </div>
+        <div class="story-grid">
+          <article class="story-card">
+            <span class="story-kanji">Themes</span>
+            <h3>One choice, every app</h3>
+            <p>Pick a theme with <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>T</kbd>. The bar, dock, terminals, GTK and Qt apps, browsers, the login screen and the boot splash all change together.</p>
+          </article>
+          <article class="story-card">
+            <span class="story-kanji">Theme Sync</span>
+            <h3>Built in, nothing to install</h3>
+            <p>Theme Sync recolors apps and icons to match. If an app still shows the old theme after a change, a notification offers to restart it. Choose which apps it covers in Settings &rsaquo; Appearance &rsaquo; Theme Sync.</p>
+          </article>
+          <article class="story-card">
+            <span class="story-kanji">Icons</span>
+            <h3>Four sets, your colors</h3>
+            <p>Reversal, Yaru, Adwaita and WhiteSur, each previewed in your theme's colors before you pick. Folder colors can follow the accent or stay in the set's own color.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Snapshots -->
+    <section id="safety" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Peace of mind</div>
+          <h2>Snapshots and Factory Restore</h2>
+        </div>
+        <div class="story-grid">
+          <article class="story-card">
+            <span class="story-kanji">Snapshots</span>
+            <h3>Undo an update</h3>
+            <p>Every update takes a snapshot first. If something breaks, restart and pick an earlier snapshot in the boot menu, then choose <strong>Menu &rsaquo; System &rsaquo; Snapshots &rsaquo; Restore This Snapshot</strong> to keep it. Your home folder is not rolled back.</p>
+          </article>
+          <article class="story-card">
+            <span class="story-kanji">Factory Restore</span>
+            <h3>Back to day one</h3>
+            <p><strong>Menu &rsaquo; System &rsaquo; Factory Restore</strong> returns the whole machine to the fresh install. It asks twice, because it also deletes your files and settings. Copy anything you want to keep first.</p>
+          </article>
+          <article class="story-card">
+            <span class="story-kanji">Updates</span>
+            <h3>Keep current</h3>
+            <p><strong>Menu &rsaquo; Update</strong> brings Debian and Kaizian up to date in one step, with a snapshot taken before it starts.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Help</div>
+          <h2>Still stuck?</h2>
+          <p>Search the open issues or start a new one. Include what you did and what you saw; <strong>Menu &rsaquo; System &rsaquo; About</strong> has your version.</p>
+        </div>
+        <div class="card-links">
+          <a class="card-link" href="https://github.com/NobleDoodle/kaizian/issues" target="_blank" rel="noopener">Issues</a>
+          <a class="card-link" href="https://wiki.hypr.land/" target="_blank" rel="noopener">Hyprland wiki</a>
+          <a class="card-link" href="../">Kaizian home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img src="../assets/kaizian-mark.svg" alt="Kaizian mark">
+        <span>KAIZIAN</span>
+        <span class="brand-jp">GPL-3.0</span>
+      </div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="https://github.com/NobleDoodle/kaizian" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/NobleDoodle/kaizian/releases/latest" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

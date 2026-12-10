@@ -49,8 +49,8 @@
   "system.shutdown": {"icon":"󰐥","label":"Shutdown","action":"omarchy-system shutdown"},
 
   // Learn
+  "learn.kaizian": {"icon":"","label":"Kaizian User Guide","aliases":["guide","manual","help"],"description":"Keybindings, defaults and where every setting lives","action":"omarchy-launch-manual"},
   "learn.keybindings": {"icon":"","label":"Keybindings","action":"omarchy-shell shell summon omarchy.menu '{\"mode\":\"keybindings\"}'"},
-  "learn.kaizian": {"icon":"","label":"Kaizian","action":"omarchy-launch-manual"},
   "learn.hyprland": {"icon":"","label":"Hyprland","action":"omarchy-launch-webapp 'https://wiki.hypr.land/'"},
   "learn.herdr-keybindings": {"icon":"","label":"Herdr","action":"omarchy-menu-herdr-keybindings"},
 

@@ -67,5 +67,12 @@ printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSi
   "$(current omarchy-hyprland-workspace-layout-default || echo dwindle)" \
   "$bar_floating" \
   "${bar_icon_size//\"/}"
+# What the last page offers to finish: Wi-Fi when offline (the apps install from
+# the network), fingerprint login when there is a reader not set up yet.
+online=false; have nm-online && nm-online -q -x -t 2 >/dev/null 2>&1 && online=true
+have nm-online || online=true
+fingerprint=false
+have omarchy-hw-fingerprint && timeout 5 omarchy-hw-fingerprint >/dev/null 2>&1 && [[ ! -f /etc/pam.d/omarchy-lock-fingerprint ]] && fingerprint=true
+printf ',"online":%s,"fingerprint":%s' "$online" "$fingerprint"
 printf ',"user":"%s","done":%s}\n' "$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | tr -d '"\\')" \
   "$([[ -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]] && echo true || echo false)"

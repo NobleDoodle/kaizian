@@ -10,7 +10,7 @@ usage() {
   cat <<USAGE
 Usage: omarchy-provision-first-run [--force]
 
-Run first-login user setup and notification hooks. By default this only runs
+Run first-login user setup and open Welcome. By default this only runs
 once per user.
 USAGE
 }
@@ -93,12 +93,10 @@ omarchy-notification-wait || log_first_run "Timed out waiting for notification s
 # Superwhisper places its bar panel through the shell, so it waits for it too.
 run_first_run_step "configure Superwhisper dictation" \
   bash "$OMARCHY_PATH/install/user/first-run/superwhisper.sh"
-# Each send returns only once the server has taken the toast, so sending in
-# order is enough to stack them newest-on-top.
-run_first_run_step "show welcome notification" \
+# No first-login toasts: Welcome covers the guide, keybindings, theme, Wi-Fi,
+# agent and fingerprint.
+run_first_run_step "open Welcome" \
   bash "$OMARCHY_PATH/install/user/first-run/welcome.sh"
-run_first_run_step "schedule Wi-Fi, agent and fingerprint notifications" \
-  bash "$OMARCHY_PATH/install/user/first-run/wifi.sh"
 
 if (( first_run_failed == 0 )); then
   omarchy-done mark "$FIRST_RUN_DONE"

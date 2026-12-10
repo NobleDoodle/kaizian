@@ -1,14 +1,4 @@
-# Toasts stack newest-on-top, so the theme invitation goes first to sit below
-# the keybindings one.
-omarchy-notification-send -u critical -g 󰸌 "$(omarchy-i18n firstRun.themeTitle)" \
-  "$(omarchy-i18n firstRun.themeBody)" \
-  --exec omarchy-shell shell summon omarchy.image-picker '{"source":"themes"}'
-
-# The catalog entry holds a real newline, not a literal \n: the card renders the
-# body as it arrives, and elides past three lines.
-omarchy-notification-send -u critical -g  "$(omarchy-i18n firstRun.keybindingsTitle)" \
-  "$(omarchy-i18n firstRun.keybindingsBody)" \
-  --exec omarchy-menu-keybindings
-
-# Kaizian: choose the default apps.
+# Kaizian: Welcome is the one first-login greeting. It walks through the layout
+# and default apps, and its last page offers what the old first-run toasts did
+# (user guide, keybindings, theme, Wi-Fi, fingerprint), so none are sent here.
 command -v kaizian-welcome >/dev/null && setsid kaizian-welcome --first-run >/dev/null 2>&1 &
