@@ -371,14 +371,16 @@ bar["layout"] = {
     "right": [{"id": "omarchy.keyboard-layout"}, {"id": "omarchy.tray"}, {"id": "omarchy.tailscale"},
               {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"],
                "pinned": ""},
-              {"id": "org.kaizian.chroma"}, {"id": "io.github.nobledoodle.localsend"}, {"id": "omarchy.agents"},
+              {"id": "io.github.nobledoodle.localsend"}, {"id": "omarchy.agents"},
               {"id": "omarchy.bluetooth"}, {"id": "omarchy.network"}, {"id": "omarchy.mv7plus"},
               {"id": "omarchy.audio"}, {"id": "omarchy.power"}],
 }
 plugins = d.setdefault("plugins", [])
 # Settings was a bar plugin before it was the kaizian-settings app.
 plugins[:] = [p for p in plugins if p.get("id") != "org.kaizian.settings"]
-for pid in ("org.kaizian.runner", "org.kaizian.dock"):
+# Theme Sync has no bar icon (Settings > Appearance > Theme Sync); its service
+# loads from plugins[].
+for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
     if not any(p.get("id") == pid for p in plugins):
         plugins.append({"id": pid})
 # The lock screen is Lockscreen Settings (a clone of omarchy.lock), on Poster with a

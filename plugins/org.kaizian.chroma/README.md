@@ -12,17 +12,16 @@ too: Reversal, Yaru or Adwaita in the color nearest your theme's accent, with
 folders that take their color from the theme and change with it.
 
 It is part of Kaizian: the engine (`hyprchroma`, run by the `hyprchromad` user
-service), the bar icon and its panel come with the system, and its options are
-in Settings > Appearance > Theme Sync.
+service) comes with the system, and its options are in Settings > Appearance >
+Theme Sync (`kaizian-settings themesync`). It has no bar icon.
 
-Theme changes and panel actions do not send routine desktop notifications.
-Synchronization errors show at most one notification per desktop session,
-shared across the service, hooks and panel actions. Further errors remain in
-the logs. The bar icon still takes the theme's alert color, with a count,
-while applications are on the previous theme.
-Settings (`s`, then `b`) hides that display. The panel list stays either way.
-`--notify` remains accepted for compatibility, but no longer enables routine
-popups.
+Theme changes do not send routine desktop notifications. Synchronization
+errors show at most one notification per desktop session, shared across the
+service and hooks. Further errors remain in the logs. The apps still on the
+previous theme are listed on the Theme Sync page; with "Offer to restart apps"
+on, a theme change that leaves some behind also says so in a notification,
+with Restart and Settings buttons. `--notify` remains accepted for
+compatibility, but no longer enables routine popups.
 
 ## Built in
 
@@ -55,36 +54,9 @@ hyprchroma restart-stale          # close and relaunch every stale application
 hyprchroma --restart-mode=confirm # confirm | off -- see below
 ```
 
-With the bar widget:
+Every switch below is in Settings > Appearance > Theme Sync, and the icon
+sets in Settings > Appearance > Icons.
 
-| Input | Action |
-|---|---|
-| Left click palette icon | Settings > Appearance > Theme Sync; the panel while apps are left on the old theme |
-| Right click palette icon | Next folder color, while Icons is on |
-| `1` – `5` | Toggle a framework |
-| `6` | Open Icons |
-| `7` | Open or close the Additional Apps drop-down |
-| `8`, `9` (while it is open) | Thunderbird, then Pear Desktop (YouTube Music) |
-| `i` (in Icons) | Switch Icons on or off |
-| `1` – `4` (in Icons) | Folder color: sidebar highlight, accent, window border, the theme's Yaru color |
-| `r`, `y`, `d`, `w` (in Icons) | Icon set: Reversal, Yaru, Adwaita, WhiteSur |
-| `c` (in Icons) | Covers for app icons Reversal lacks |
-| `a` (in Icons) | Apply again |
-| `r` | Refresh every enabled framework |
-| `/` | Show apps still using the old theme |
-| `Ctrl+Enter` (in that list) | Restart All: lists what will close, then Ctrl+Enter again to go ahead |
-| `Ctrl+Enter` (in that review) | Close and relaunch them |
-| `d` (in that list or review) | Dismiss: leave them as they are until the next theme change |
-| `s` | Settings |
-| `c` (in Settings) | Restart apps at theme change: on (always asks first, Ctrl+Enter to go ahead) / off |
-| `b` (in Settings) | Show the bar icon's alert color and count. On unless you turn it off |
-| `o` (in Settings) | Every option, in Settings > Appearance > Theme Sync |
-| `Esc` | Go back or close the panel |
-
-* While applications are still showing the previous theme, the icon takes your
-  theme's alert color with a small count of how many windows to close; `/`
-  lists the applications, with how many windows each has open. Settings can
-  hide the icon's color and count. The list in the panel stays.
 * Turning a framework off reverts it to its original state.
 * KDE apps get your Kaizian theme's icon set too, with KDE's own Breeze filling
   in the many icons it lacks: Theme Sync writes a hidden `kaizian-chroma` icon theme
@@ -92,7 +64,7 @@ With the bar widget:
   then in `breeze-dark` (or `breeze` on a light theme). Without it, the icons a set
   like Yaru lacks fell back to light-background Breeze: dark on a dark window.
   The GTK icon setting is left exactly as Kaizian sets it, unless Icons is on.
-* **Icons** is off until you switch it on (`6`, then `i`). Every Kaizian theme
+* **Icons** is off until you switch it on (Settings > Appearance > Icons). Every Kaizian theme
   then points at one icon theme, `Kaizian-Icons`, that inherits the Reversal or Yaru
   color nearest the theme's accent (its dark variant on a dark theme), or Adwaita,
   which has one variant for light and dark. Folders
@@ -123,11 +95,11 @@ With the bar widget:
   is reopened: it redraws its view's icons only when Qt's palette changes,
   which Kaizian does early in a theme change, before Icons has recolored them.
   After a theme change it is listed with the apps to restart, like any app
-  still showing the old theme (the panel's restart list, `hyprchroma
+  still showing the old theme (the Theme Sync page, `hyprchroma
   stale-apps`). Files (Nautilus) and other GTK apps repaint on their own.
 * GTK is always included. Qt/KDE is too before Kaizian 4.6; from 4.6, where
   Kaizian colors Qt apps itself through qtengine, it is locked off and hidden:
-  the panel and Settings show no switch for it, and
+  Settings shows no switch for it, and
   `hyprchroma --target=qt-kde --set-enabled=true` is refused. An install that
   had it on before the upgrade gets KDE's files put back once, at the next
   sync. Icons still reaches Qt apps. Dark Reader, Flatpak apps, Additional
@@ -152,20 +124,16 @@ With the bar widget:
   Chrome, Brave and Helium are not included; Kaizian colors those itself.
   Thunderbird is not one of them. It is under Additional Apps, and it is off
   until you switch it on for the same reason: it writes into mail profiles.
-* The applications-to-close list has a Restart All button, and a restart
-  setting below it. Nothing ever restarts on its own: every restart goes
-  through a confirmation that lists each window it will close, warns you to
-  save your work first, and spells out what can go wrong. It only goes ahead
-  on **Ctrl+Enter** (or its Restart button); Esc leaves everything as it is.
-  **Dismiss** (`d`), in the list and in the confirmation, leaves the apps on
-  the old theme and stops counting them, on the bar icon and in the panel,
-  until the next theme change lists whatever that leaves behind. Nothing
-  closes.
-  **Confirm** opens that confirmation by itself after a theme switch that
-  leaves apps on the old theme; **Off**, the default, waits for Restart All.
-  A global hotkey can open it from anywhere too (bind one to
-  `restartStaleApps` in your own bindings.lua, the way the toggles above are
-  bound).
+* The Theme Sync page lists the applications still on the old theme, with
+  **Restart them...** and **Dismiss**. Nothing ever restarts on its own:
+  every restart goes through a confirmation that names the apps it will
+  close and warns you to save your work first. **Dismiss** leaves the apps on
+  the old theme and stops listing them until the next theme change lists
+  whatever that leaves behind. Nothing closes.
+  **Offer to restart apps** (on the same page) makes a theme switch that
+  leaves apps on the old theme say so in a notification naming them, with
+  **Restart** and **Settings** buttons; dismissing it leaves everything as it
+  is. Off, the default, waits for you on the Theme Sync page.
 
   **The risks, plainly:** a restart closes applications, and unsaved changes
   can be lost. An app asked to close may offer to save first, but that is up
@@ -341,14 +309,15 @@ o.bind("SUPER + ALT + R", "Theme Sync: refresh", om .. " refresh")
 o.bind("SUPER + ALT + A", "Theme Sync: restart stale applications", om .. " restartStaleApps")
 ```
 
-These drive the bar widget. If running standalone, map to `hyprchroma --force`
-instead.
+These run `hyprchroma` (the toggles as `--set-enabled=toggle`, refresh as
+`--force`); `restartStaleApps`, like `open`, opens the Theme Sync page in
+Settings, where the restart is confirmed.
 
 ## Turning it off
 
 Theme Sync is part of Kaizian and is not removed. Each framework, Icons too,
-can be switched off in Settings > Appearance > Theme Sync (or with its number
-in the panel); switching one off puts back what it changed.
+can be switched off in Settings > Appearance > Theme Sync; switching one off
+puts back what it changed.
 
 ## Contributors
 
