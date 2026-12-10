@@ -3,10 +3,13 @@
 the Icons page can draw a preview of each set from the set itself.
 
 Prints {"<set>": {"installed": bool, "icons": [path or "" per slot]}}.
-The set in use draws its folders from Theme Sync's own theme (Kaizian-Icons),
-in the current theme's colors; the others show their own. A set with no icon
-of its own for an app (Adwaita has none) shows the app's own, from hicolor,
-which is what choosing it gives.
+Every set shows what Theme Sync would draw for the current theme: the icons it
+recolors (folders, Reversal's file manager) come from `hyprchroma icons
+preview`, whose JSON icons.sh passes on stdin, and the rest from the variant
+the set would inherit (Reversal-purple-dark, Yaru-red, ...). Without that JSON
+(an older Theme Sync), the set in use shows its folders from Kaizian-Icons and
+the others their stock ones. A set with no icon of its own for an app (Adwaita
+has none) shows the app's own, from hicolor, which is what choosing it gives.
 """
 
 import json
@@ -74,6 +77,48 @@ def index(theme_dir):
     return {key: path for key, (_score, path) in best.items()}
 
 
+def inherited(name, family, depth=4):
+    """A theme's directory, then those it inherits from its own set (family:
+    the set's theme names); Reversal's breeze and hicolor are left out."""
+    found, queue = [], [name]
+    while queue and len(found) < depth:
+        theme = find_theme(queue.pop(0))
+        if theme is None or theme in found or not theme.name.startswith(tuple(family)):
+            continue
+        found.append(theme)
+        try:
+            text = (theme / "index.theme").read_text(errors="replace")[:65536]
+        except OSError:
+            continue
+        match = re.search(r"^Inherits\s*=\s*(.+)$", text, re.M)
+        if match:
+            queue += [part.strip() for part in match.group(1).split(",") if part.strip()]
+    return found
+
+
+def theme_sync_previews():
+    """`hyprchroma icons preview` output from stdin, or {} without it."""
+    if sys.stdin is None or sys.stdin.isatty():
+        return {}
+    try:
+        value = json.loads(sys.stdin.read(1 << 20) or "{}")
+    except ValueError:
+        return {}
+    sets = value.get("sets") if isinstance(value, dict) else None
+    return sets if isinstance(sets, dict) else {}
+
+
+def drawn_icons(entry):
+    """{(context, name): path} of a set's recolored previews."""
+    icons = entry.get("icons") if isinstance(entry, dict) else None
+    out = {}
+    for key, path in (icons or {}).items():
+        context, _slash, name = str(key).partition("/")
+        if context in ("places", "apps") and isinstance(path, str) and path.startswith("/") and os.path.isfile(path):
+            out[(context, name)] = path
+    return out
+
+
 def current_set():
     state = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state")
     try:
@@ -87,16 +132,28 @@ def current_set():
 def main():
     hicolor_dir = find_theme("hicolor")
     hicolor = index(hicolor_dir) if hicolor_dir else {}
-    live_dir = find_theme("Kaizian-Icons")
-    live = index(live_dir) if live_dir else {}
+    drawn = theme_sync_previews()
+    live = {}
+    if not drawn:
+        live_dir = find_theme("Kaizian-Icons")
+        live = {key: path for key, path in (index(live_dir) if live_dir else {}).items() if key[0] == "places"}
     chosen = current_set()
+    indexed = {}
     out = {}
     for name, themes in SETS.items():
         dirs = [d for d in (find_theme(t) for t in themes) if d is not None]
-        indexes = [index(d) for d in dirs]
+        entry = drawn.get(name) if isinstance(drawn.get(name), dict) else {}
+        base = str(entry.get("base") or "")
+        # The variant Theme Sync would inherit, then the set itself.
+        chain = (inherited(base, themes) if base else []) + dirs
+        chain = [d for i, d in enumerate(chain) if d not in chain[:i]]
+        for directory in chain:
+            if directory not in indexed:
+                indexed[directory] = index(directory)
+        first = drawn_icons(entry) if drawn else (live if name == chosen else {})
         icons = []
         for context, names in SLOTS:
-            sources = ([live] if name == chosen and context == "places" else []) + indexes + [hicolor]
+            sources = [first] + [indexed[d] for d in chain] + [hicolor]
             found = ""
             for source in sources:
                 for stem in names:

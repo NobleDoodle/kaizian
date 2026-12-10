@@ -332,6 +332,10 @@ case "${1:-}" in
     case "${1:-status}" in
       status)
         exec "$HYPRCHROMA_LIB/hyprchroma-icons" status ;;
+      preview)
+        # Settings' Icons page: each set's folders in this theme's colors,
+        # drawn into ~/.cache, whether or not Icons is on.
+        exec "$HYPRCHROMA_LIB/hyprchroma-icons" preview ;;
       folders)
         # Fast on its own: only the folder artwork is rewritten, and running
         # apps are told to repaint. A full apply would also rescan every app.
@@ -347,7 +351,7 @@ case "${1:-}" in
         (( icons_on )) || { echo "Hyprchroma: icons are switched off" >&2; exit 1; }
         exec "$HYPRCHROMA_SELF" --target=icons --force --quiet ;;
       *)
-        echo "Usage: hyprchroma icons (status | folders [background|accent|border|yaru|next] | set reversal|yaru|adwaita|whitesur | covers on|off | apply)" >&2
+        echo "Usage: hyprchroma icons (status | preview | folders [background|accent|border|yaru|next] | set reversal|yaru|adwaita|whitesur | covers on|off | apply)" >&2
         exit 2 ;;
     esac
     ;;
@@ -389,7 +393,7 @@ Usage: hyprchroma [--target=gtk|qt-kde|dark-reader|pear|flatpak|browsers|thunder
                   [--set-enabled=true|false] [--force] [--quiet] [--notify]
        hyprchroma daemon           watch for changes and keep everything in step
        hyprchroma install-hooks    place the Kaizian theme and font hooks
-       hyprchroma icons (status|folders [mode|next]|set reversal|yaru|adwaita|whitesur|covers on|off|apply)
+       hyprchroma icons (status|preview|folders [mode|next]|set reversal|yaru|adwaita|whitesur|covers on|off|apply)
        hyprchroma palette [--all|--capture|--template|--source]
        hyprchroma stale-apps       list apps still showing the old theme, and their windows
        hyprchroma restart-stale [--notify]   close and relaunch every one of them

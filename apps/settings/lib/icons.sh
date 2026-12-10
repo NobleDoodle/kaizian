@@ -2,7 +2,8 @@
 #
 # Icons: the icon set every theme uses, its folder color and covers, drawn by
 # Theme Sync's service (hyprchroma). The page shows each set from its own files
-# (icon_previews.py).
+# (icon_previews.py), with the icons Theme Sync recolors drawn in the current
+# theme's colors (hyprchroma icons preview).
 #
 #   icons poll                 the service's icon status and a preview of each set
 #   icons set <set>            reversal | yaru | adwaita | whitesur, drawn at once
@@ -13,10 +14,14 @@
 ICONS_BIN=/usr/bin/hyprchroma
 
 icons_poll() {
-  local status previews
+  local status previews drawn
   status=$(timeout 15 "$ICONS_BIN" icons status 2>/dev/null)
   jq -e 'type == "object"' >/dev/null 2>&1 <<<"$status" || status='{}'
-  previews=$(timeout 20 /usr/bin/python3 -I "$OMACONTROL_LIB/icon_previews.py" 2>/dev/null)
+  # Theme Sync draws each set's folders in this theme's colors into ~/.cache;
+  # the previews pick its files up, and the rest of each set from its own.
+  drawn=$(timeout 15 "$ICONS_BIN" icons preview 2>/dev/null)
+  jq -e 'type == "object"' >/dev/null 2>&1 <<<"$drawn" || drawn='{}'
+  previews=$(timeout 20 /usr/bin/python3 -I "$OMACONTROL_LIB/icon_previews.py" 2>/dev/null <<<"$drawn")
   jq -e 'type == "object"' >/dev/null 2>&1 <<<"$previews" || previews='{}'
   local enabled
   enabled=$(jq -r 'if .frameworks.icons == false then "false" else "true" end' \
