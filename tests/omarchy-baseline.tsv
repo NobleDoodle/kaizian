@@ -1,11 +1,9 @@
 arch	base/agents	6
-arch	base/config	1
-arch	base/default	82
+arch	base/default	1
 arch	base/docs	123
-arch	base/etc	3
-arch	base/install	3
+arch	base/install	2
 arch	packages	5
-arch	plugins	16
+arch	plugins	12
 arch	skills	94
 arch	tests	17
 mentions	.	2
@@ -14,9 +12,9 @@ mentions	base/agents	175
 mentions	base/applications	43
 mentions	base/bin	5299
 mentions	base/config	60
-mentions	base/default	2145
+mentions	base/default	2126
 mentions	base/docs	1139
-mentions	base/etc	127
+mentions	base/etc	126
 mentions	base/install	305
 mentions	base/migrations	5
 mentions	base/shell	1052
@@ -40,7 +38,7 @@ names	base/bin	619
 names	base/config	9
 names	base/default	68
 names	base/docs	1
-names	base/etc	60
+names	base/etc	58
 names	base/icons	130
 names	base/install	4
 names	packages	2

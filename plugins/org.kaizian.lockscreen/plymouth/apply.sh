@@ -30,7 +30,7 @@ here="$(dirname "$(realpath "$0")")"
 # different image: matching only that name parked the addon next to a UKI
 # nothing boots and the boot screen silently stopped changing (issue #33).
 # Every Kaizian UKI gets the addon instead, which also matches the legacy
-# bake-and-rebuild path — limine-mkinitcpio with no argument rebuilds every
+# bake-and-rebuild path — update-initramfs -k all rebuilds every
 # kernel — so the boot screen is the same whichever entry is picked.
 addon_stub=/usr/lib/systemd/boot/efi/addonx64.efi.stub
 

@@ -259,9 +259,7 @@ esac
 if [[ $need_rebuild == 1 ]]; then
   if command -v update-initramfs >/dev/null 2>&1; then
     update-initramfs -u -k all
-  elif command -v limine-mkinitcpio >/dev/null 2>&1; then
-    limine-mkinitcpio
   else
-    mkinitcpio -P
+    echo "update-initramfs is missing: the boot splash changes at the next kernel update" >&2
   fi
 fi

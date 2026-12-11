@@ -6,7 +6,7 @@
 # splash a text to show, such as omarchy-restore's. Anything else a hook tells
 # Plymouth is accepted and has nothing to do.
 #
-# This runs under the initramfs's busybox ash, like mkinitcpio's own hooks.
+# This runs under the initramfs's busybox sh, like initramfs-tools' own scripts.
 
 run=/run/omarchy-splash
 

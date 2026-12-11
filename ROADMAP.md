@@ -94,10 +94,11 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
 - [ ] Hands-on hardware checks: screenshot tool (`Print`, region drag, window pick, editor, OCR, pin, scroll capture), Plain as the editor, Voxtype dictation, lock before suspend, the Welcome AI switch and its floating rule.
 - [ ] Welcome: keyboard arrow/Tab navigation between choice cards; install progress beyond simple polling.
 - [ ] Settings: a tray-icon list and visibility page.
+- [ ] Port or drop the system tuning in `base/etc` that the image never installs (it ships only to `/usr/share/omarchy/etc`): logind (power key, lid on external power, inhibit delay), faster shutdown and `NOFILE` limits, the session/user slice memory protection, the sleep login-recover and shutdown-splash drop-ins, resolved (no LLMNR/mDNS, Docker DNS), Docker's `daemon.json`, PipeWire's rtkit, cups-browsed hardening, thermald on DYTC ThinkPads, plocate on AC only, dirmngr keyservers. Each needs a VM check before it goes in.
 - [ ] Cover every fixed bug in [apps/settings/tests/run.sh](apps/settings/tests/run.sh) or the menu audit where it can be tested.
 
 ### 2C Delete Cruft
-- [ ] Remove every script and migration that only makes sense on Arch (the 132 files above), keeping Debian replacements in `bin/debian/` where a feature is still wanted.
+- [x] Remove every script and migration that only makes sense on Arch (the 132 files above), keeping Debian replacements in `bin/debian/` where a feature is still wanted. Arch calls are gone from everything Kaizian runs; what remains is in `base/docs`, `skills/` and the package maps (items below), plus the tests that check for them.
 - [x] Retire the 426 upstream migrations and start a Kaizian migrations folder (numbered from `0001.sh`; Kaizian's one migration, Theme Sync off the bar, is `0001`), so `kaizian-update` runs only Kaizian's own migrations.
 - [x] Remove package lists and helpers for hardware Kaizian does not support (Apple, Qualcomm, Snapdragon, arm64), upstream's `.github`/`.greptile` folders inside `base/`, and `base/install` steps the image no longer runs (112 files nothing reached; the hardware quirk fixes stay in git history for any Debian port under 2B).
 - [ ] `base/docs`: keep only what the shell READMEs, plugin skills and `chroot/clean-themes.sh` use (shell and theming references); retire the rest with the skills (below).
