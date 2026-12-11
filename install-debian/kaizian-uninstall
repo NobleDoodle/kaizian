@@ -148,8 +148,29 @@ apt-get autoremove --purge -y -o APT::AutoRemove::RecommendsImportant=false -o A
 # The before system's own marks again.
 comm -23 <(cut -d: -f1 "$STATE/before/packages" | sort -u) <(sort -u "$STATE/before/manual") |
     xargs -r apt-mark auto >/dev/null 2>&1 || true
+# Second pass: autoremove keeps any package that provides something an installed one asks for
+# (a terminal, a PDF viewer), even when an old package already provides it. Each new package
+# still here is purged on its own if apt's simulation of that removes nothing from before.
+BEFORE_NAMES=$(mktemp)
+cut -d: -f1 "$STATE/before/packages" | sort -u > "$BEFORE_NAMES"
+for pass in 1 2 3; do
+    mapfile -t left < <(comm -12 <(printf '%s\n' "${NEW_PKGS[@]}" | sort) <(now_packages))
+    ((${#left[@]})) || break
+    safe=()
+    for pk in "${left[@]}"; do
+        mapfile -t would < <(apt-get -s purge "${pk%%:*}" 2>/dev/null | awk '/^Purg / { sub(/:.*/, "", $2); print $2 }' | sort -u)
+        ((${#would[@]})) || continue
+        [[ -z $(comm -12 <(printf '%s\n' "${would[@]}") "$BEFORE_NAMES") ]] && safe+=("${pk%%:*}")
+    done
+    ((${#safe[@]})) || break
+    info "pass $pass: purging ${#safe[@]} more: ${safe[*]}"
+    apt-get purge -y "${safe[@]}" >/dev/null 2>&1 || {
+        for pk in "${safe[@]}"; do apt-get purge -y "$pk" >/dev/null 2>&1 || true; done
+    }
+done
+rm -f "$BEFORE_NAMES"
 leftover=$(comm -12 <(printf '%s\n' "${NEW_PKGS[@]}" | sort) <(now_packages) | paste -sd' ')
-[[ -n $leftover ]] && warn "still installed (something from before needs them now): $leftover"
+[[ -n $leftover ]] && warn "still installed (removing them would take a package from before with them): $leftover"
 
 # ---- 2. Diversions (os-release, issue, xdg-terminal-exec) -------------------------------
 say "Diversions"
@@ -173,6 +194,21 @@ find /usr /opt -xdev -type d -empty 2>/dev/null | sort | comm -13 "$STATE/before
     sort -r | xargs -r rmdir 2>/dev/null || true
 rm -f "$USR_LIST"
 
+# Moving and copying one path (a file or a link) between a tree and the leftovers. The parent
+# folder is dirname's: for a path at the top of the tree (~/.bashrc) it is the tree itself.
+aside() {   # aside <root> <rel> <leftovers-root>: move <root>/<rel> into the leftovers
+    mkdir -p "$(dirname "$3/$2")"
+    mv "$1/$2" "$3/$2"
+}
+put() {     # put <from-root> <rel> <to-root>: copy <from-root>/<rel> to <to-root>/<rel>
+    mkdir -p "$(dirname "$3/$2")"
+    cp -a "$1/$2" "$3/$2"
+}
+same() {    # same <a> <b>: two links to the same place, or two regular files with the same bytes
+    if [[ -L $1 || -L $2 ]]; then [[ -L $1 && -L $2 && $(readlink "$1") == "$(readlink "$2")" ]]
+    else [[ -f $1 && -f $2 ]] && cmp -s "$1" "$2"; fi
+}
+
 # ---- 4. /etc as it was ------------------------------------------------------------------
 say "/etc as it was"
 # Accounts are not rewritten from the copy (a password changed since would be lost): their
@@ -185,18 +221,15 @@ restored=0 moved=0
 while IFS= read -r p; do
     [[ $p =~ $KEEP ]] && continue
     [[ -e /$p || -L /$p ]] || continue
-    mkdir -p "$LEFT/${p%/*}"; mv "/$p" "$LEFT/$p"; moved=$((moved + 1))
+    aside / "$p" "$LEFT"; moved=$((moved + 1))
 done < <(comm -13 "$STATE/before/etc-files" <(cd / && find etc -xdev \( -type f -o -type l \) | sort))
 # Changed or gone: the copy from before, the current one kept in the leftovers.
 while IFS= read -r p; do
     [[ $p =~ $KEEP ]] && continue
-    if [[ -L $old/$p ]]; then
-        [[ -L /$p && $(readlink "/$p") == "$(readlink "$old/$p")" ]] && continue
-    elif [[ -f /$p && ! -L /$p ]] && cmp -s "$old/$p" "/$p"; then
-        continue
-    fi
-    if [[ -e /$p || -L /$p ]]; then mkdir -p "$LEFT/${p%/*}"; mv "/$p" "$LEFT/$p"; fi
-    mkdir -p "/${p%/*}"; cp -a "$old/$p" "/$p"; restored=$((restored + 1))
+    [[ -f $old/$p || -L $old/$p ]] || continue
+    same "$old/$p" "/$p" && continue
+    if [[ -e /$p || -L /$p ]]; then aside / "$p" "$LEFT"; fi
+    put "$old" "$p" /; restored=$((restored + 1))
 done < "$STATE/before/etc-files"
 rm -rf "$old"
 find /etc -xdev -type d -empty 2>/dev/null | sed 's|^/||' | sort | comm -13 "$STATE/before/etc-dirs" - |
@@ -231,16 +264,16 @@ while read -r u _; do
     # What kaizian-install (or the desktop since) made in the saved places: moved aside.
     while IFS= read -r p; do
         [[ -e $h/$p || -L $h/$p ]] || continue
-        mkdir -p "$keep/${p%/*}"; mv "$h/$p" "$keep/$p"
+        aside "$h" "$p" "$keep"
     done < <(comm -13 "$STATE/before/home-$u.files" <(cd "$h" && bash "$STATE/home-list" | sort))
     # What was there: as it was (the current copy of a changed file goes to the leftovers too).
     old=$(mktemp -d)
     tar -xpf "$STATE/before/home-$u.tar" -C "$old"
     while IFS= read -r p; do
         [[ -f $old/$p || -L $old/$p ]] || continue
-        if [[ -f $h/$p && ! -L $h/$p ]] && cmp -s "$old/$p" "$h/$p"; then continue; fi
-        if [[ -e $h/$p || -L $h/$p ]]; then mkdir -p "$keep/${p%/*}"; mv "$h/$p" "$keep/$p"; fi
-        mkdir -p "$h/${p%/*}"; cp -a "$old/$p" "$h/$p"
+        same "$old/$p" "$h/$p" && continue
+        if [[ -e $h/$p || -L $h/$p ]]; then aside "$h" "$p" "$keep"; fi
+        put "$old" "$p" "$h"
     done < "$STATE/before/home-$u.files"
     rm -rf "$old"
     (cd "$h" && find .config .local -xdev -type d -empty 2>/dev/null | sort -r | xargs -r rmdir 2>/dev/null) || true
