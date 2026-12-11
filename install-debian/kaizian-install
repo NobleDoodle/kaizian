@@ -109,8 +109,9 @@ detect_os() {
 # one shows the whole report.
 detect_virt() {
     VIRT=$(systemd-detect-virt 2>/dev/null || true); VIRT=${VIRT:-none}
+    [[ $VIRT == none ]] && VIRT="no virtualization"
     if systemd-detect-virt -cq 2>/dev/null || [[ -f /.dockerenv || -f /run/.containerenv ]]; then
-        [[ $VIRT == none ]] && VIRT=container
+        [[ $VIRT == "no virtualization" ]] && VIRT=container
         # Tests only: run the install stages in a throwaway container (nothing there boots).
         if [[ ${KZ_INSTALL_TEST_CONTAINER:-} == 1 ]]; then
             note "container ($VIRT), allowed by KZ_INSTALL_TEST_CONTAINER=1: a test of the install stages, not an install"
@@ -179,11 +180,15 @@ detect_desktop() {
     SESSIONS=()
     local f
     for f in /usr/share/xsessions/*.desktop /usr/share/wayland-sessions/*.desktop; do
-        [[ -f $f ]] && SESSIONS+=("$(basename "$f" .desktop)")
+        [[ -f $f ]] || continue
+        f=$(basename "$f" .desktop)
+        [[ " ${SESSIONS[*]} " == *" $f "* ]] || SESSIONS+=("$f")   # X11 and Wayland often share a name
     done
+    # Desktop environments, not the language tasks (Debian's live images install all of those).
     DESKTOP_TASKS=()
-    while read -r p; do [[ -n $p ]] && DESKTOP_TASKS+=("$p"); done < <(
-        dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 'task-*-desktop' 2>/dev/null | awk '$1 ~ /^ii/ { print $2 }')
+    for p in gnome kde xfce lxde lxqt cinnamon mate gnome-flashback; do
+        has_pkg "task-$p-desktop" && DESKTOP_TASKS+=("task-$p-desktop")
+    done
 }
 
 detect_system() {
