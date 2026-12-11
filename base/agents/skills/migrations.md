@@ -3,7 +3,7 @@
 Read this before creating or changing migrations under `migrations/`.
 
 Kaizian migrations are one-time repair scripts for existing installs. They are
-used when a package update needs to change state that pacman cannot safely own by
+used when a package update needs to change state that apt cannot safely own by
 itself.
 
 ## Migration model
@@ -101,7 +101,7 @@ Exit behavior:
 Output is one pending migration per line:
 
 ```text
-1781158082.sh
+0002.sh
 ```
 
 ## Creating a migration
@@ -115,7 +115,7 @@ omarchy-dev-add-migration --no-edit
 This creates:
 
 ```text
-migrations/<unix timestamp>.sh
+migrations/<next number>.sh   # 0001.sh, 0002.sh, … (four digits, so they sort in order)
 ```
 
 New migration format:
@@ -135,7 +135,7 @@ New migration format:
 - Never restart the Kaizian shell. `omarchy update` restarts it unconditionally
   after migrations run, and the login-time shell already runs current code and
   hot-reloads `shell.json` edits.
-- Raw `pacman`, `command -v`, and direct config edits are acceptable when
+- Raw `apt-get`, `command -v`, and direct config edits are acceptable when
   needed for one-off repair work.
 
 Example:
@@ -155,7 +155,7 @@ ln -sfn "$current_relative_target" "$theme_link"
 Run a migration against a temporary home when possible:
 
 ```bash
-HOME=$(mktemp -d) bash -euo pipefail migrations/<timestamp>.sh
+HOME=$(mktemp -d) bash -euo pipefail migrations/<number>.sh
 ```
 
 To rerun a migration locally, remove its marker and run the migrator:

@@ -1,4 +1,4 @@
-arch	base/agents	8
+arch	base/agents	6
 arch	base/config	1
 arch	base/default	82
 arch	base/docs	123
@@ -6,7 +6,6 @@ arch	base/etc	3
 arch	base/.github	17
 arch	base/.greptile	5
 arch	base/install	81
-arch	base/migrations	281
 arch	packages	5
 arch	plugins	16
 arch	skills	94
@@ -23,7 +22,7 @@ mentions	base/etc	127
 mentions	base/.github	37
 mentions	base/.greptile	49
 mentions	base/install	1206
-mentions	base/migrations	2051
+mentions	base/migrations	5
 mentions	base/shell	1052
 mentions	base/themes	1
 mentions	bin	130

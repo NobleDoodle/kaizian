@@ -98,7 +98,7 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
 
 ### 2C Delete Cruft
 - [ ] Remove every script and migration that only makes sense on Arch (the 132 files above), keeping Debian replacements in `bin/debian/` where a feature is still wanted.
-- [ ] Retire the 426 upstream migrations and start a Kaizian migrations folder (empty, numbered from 1), so `kaizian-update` runs only Kaizian's own migrations.
+- [x] Retire the 426 upstream migrations and start a Kaizian migrations folder (numbered from `0001.sh`; Kaizian's one migration, Theme Sync off the bar, is `0001`), so `kaizian-update` runs only Kaizian's own migrations.
 - [ ] Remove package lists and helpers for hardware Kaizian does not support (Apple, Qualcomm, Snapdragon, arm64), upstream's `.github`/`.greptile`/docs folders inside `base/`, and `base/install` steps the image no longer runs.
 - [ ] Replace the Arch-mapped package lists (`packages/omarchy-4.6*.map`) with native Debian manifests (`packages/kaizian-base.list`, `packages/kaizian-desktop.list`); keep the mapping only for third-party plugin dependencies (2F shim).
 - [ ] Replace [skills/import.py](skills/import.py), which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.

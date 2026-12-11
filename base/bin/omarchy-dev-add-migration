@@ -31,7 +31,10 @@ done
 
 cd "${OMARCHY_PATH:-$(pwd)}"
 mkdir -p migrations
-migration_file="migrations/$(git log -1 --format=%cd --date=unix).sh"
+# Numbered from 0001, padded so the migration runner's glob keeps them in order.
+last=$(find migrations -maxdepth 1 -name '[0-9][0-9][0-9][0-9].sh' -printf '%f\n' | sort | tail -n1)
+last=${last%.sh}
+migration_file=$(printf 'migrations/%04d.sh' $((10#${last:-0} + 1)))
 touch "$migration_file"
 
 if (( ! no_edit )); then
