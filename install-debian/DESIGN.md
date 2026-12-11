@@ -27,8 +27,8 @@ the first `/usr/share/<name>` variable in `chroot/desktop.sh`, as the 3A package
 | 2 | Report | the table, the plan, the notes; `--dry-run` ends here | no |
 | 3 | Confirm | `[y/N]` unless `--yes`; log to `/var/log/kaizian-install.log` from here | no |
 | 4 | APT | `run_apt`: backports and missing components in `sources.list.d/kaizian-debian.sources`, beside the owner's sources; update; full-upgrade | yes |
-| 5 | Repository | `system_kaizian_repo` (key fingerprint against `debs/versions.env`, channel, `kaizian-hyprbars`) | yes |
-| 6 | Snapshot before | Btrfs only: `snapper create-config /`, `system_snapper`, snapshot "Before kaizian-install" | yes |
+| 5 | Snapshot before | Btrfs only: `snapper create-config /`, `system_snapper`, snapshot "Before kaizian-install" | yes |
+| 6 | Hyprland, then repository | `look_art_tools`, `system_desktop_base` (Hyprland from backports), then `system_kaizian_repo` (key fingerprint against `debs/versions.env`, channel, `kaizian-hyprbars`, which depends on exactly that Hyprland) | yes |
 | 7 | Desktop | `--source local`: the image's steps (section 3); `--source repo`: `apt install kaizian` | yes |
 | 8 | Identity, services | `system_identity`, `system_services` | yes |
 | 9 | Sign-in | the old display manager disabled (only with `--replace-dm`), `system_greetd`, `/etc/greetd/config.toml` | yes |
@@ -118,7 +118,10 @@ Duplicated in the script until `chroot/machine.sh` has functions (owner item 6):
 7. **`desktop_system`**: once 3A ships `kaizian-settings` and `kaizian-welcome`, drop
    `desktop_settings_app`/`desktop_welcome_app` from it, so all three ways in install the packages.
 8. **`system_check`**: name `cryptsetup` only when the root is encrypted, or install it everywhere.
-9. **`limine-snapper-sync`** writes Settings' snapshot list (`/var/lib/kaizian/snapshots`) only
+9. **`system_kaizian_repo`** only works after `system_desktop_base`: `kaizian-hyprbars` depends on
+   the backports Hyprland, and a plain `apt-get install` does not take backports (the container
+   run failed on `libxkbcommon0`). Say so in its comment, or install with `-t ${SUITE}-backports`.
+10. **`limine-snapper-sync`** writes Settings' snapshot list (`/var/lib/kaizian/snapshots`) only
    after it finds a mounted ESP at `/boot` and a `ROOT_DEV`. With GRUB kept it exits first, so
    Settings > Storage shows no snapshots. Split the list from the boot menu.
 

@@ -361,12 +361,13 @@ make_plan() {
     else
         step "APT: sources already complete; update and full-upgrade"
     fi
-    step "Kaizian's signed repository, channel $channel (system_kaizian_repo: key fingerprint checked against debs/versions.env)"
     [[ $SNAP == on ]] && step "Snapper on $ROOT_SUBVOL (system_snapper), then a snapshot \"Before kaizian-install\""
+    step "Hyprland, audio and network from backports (system_desktop_base), before the repository: kaizian-hyprbars depends on that Hyprland"
+    step "Kaizian's signed repository, channel $channel (system_kaizian_repo: key fingerprint checked against debs/versions.env)"
     if [[ $source == repo ]]; then
         step "apt install kaizian (3A's metapackage; stops if the repository has none yet)"
     else
-        step "Desktop, as the image builds it: system_desktop_base, system_desktop_extras, desktop_packages, desktop_tree, desktop_wire, desktop_skills, desktop_system_config, desktop_fetched, desktop_extras, desktop_vendor, desktop_skel"
+        step "Desktop, as the image builds it: system_desktop_extras, desktop_packages, desktop_tree, desktop_wire, desktop_skills, desktop_system_config, desktop_fetched, desktop_extras, desktop_vendor, desktop_skel"
         if ((${#LOCAL_DEBS[@]})); then
             step "Kaizian's packages from out/debs: $(for d in "${LOCAL_DEBS[@]}"; do basename "$d"; done | paste -sd' ')"
         fi
@@ -489,9 +490,7 @@ run_snapper_before() {
 
 run_desktop_local() {
     stage "Desktop (the image's steps)"
-    look_art_tools
     install_core snapper     # system_services enables snapper-cleanup.timer; system_check wants it
-    system_desktop_base
     system_desktop_extras
     desktop_packages
     desktop_tree
@@ -614,9 +613,14 @@ run() {
         "$(date -u +%Y-%m-%dT%H:%MZ)" "$boot" "$SNAP" "$source" "$channel" > "$MARKER"
 
     run_apt
+    [[ $SNAP == on ]] && run_snapper_before
+    # As in chroot/image.sh: Hyprland from backports first, then the repository, whose
+    # kaizian-hyprbars depends on exactly that Hyprland (apt alone would not take backports).
+    stage "Hyprland, audio, network (backports)"
+    look_art_tools
+    system_desktop_base
     stage "Kaizian's repository"
     system_kaizian_repo
-    [[ $SNAP == on ]] && run_snapper_before
     if [[ $source == repo ]]; then run_desktop_repo; else run_desktop_local; fi
     stage "OS identity and services"
     system_identity
