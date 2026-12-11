@@ -135,8 +135,10 @@ detect_firmware() {
         SECURE_BOOT=n/a
     fi
     BOOTLOADER=none
-    has_pkg grub-efi-amd64 && BOOTLOADER=grub-efi
-    has_pkg grub-pc && BOOTLOADER=grub-pc
+    # The metapackage, or only -bin/-signed as Debian's cloud images install it.
+    local g
+    for g in grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed; do has_pkg "$g" && BOOTLOADER=grub-efi; done
+    for g in grub-pc grub-pc-bin; do has_pkg "$g" && [[ $FIRMWARE == BIOS ]] && BOOTLOADER=grub-pc; done
     has_pkg systemd-boot && BOOTLOADER="${BOOTLOADER/none/}${BOOTLOADER:+ }systemd-boot"
     BOOTLOADER=${BOOTLOADER# }
 }
