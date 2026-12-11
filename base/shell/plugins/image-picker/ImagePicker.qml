@@ -62,8 +62,7 @@ Item {
   property color selectedBorder: Commons.Color.imagePicker.selectedBorder
   property color unselectedBorder: Commons.Color.imagePicker.unselectedBorder
   // A coverflow of rounded cards: the selection large and 16:9, its neighbors
-  // narrow portrait cards beside it, over the selection itself, blurred, as
-  // the backdrop.
+  // narrow portrait cards beside it, over the desktop, dimmed.
   property int expandedWidth: 768
   property int expandedHeight: 432
   property int sliceWidth: 150
@@ -853,41 +852,14 @@ Item {
       onTriggered: root.settleReveal()
     }
 
-    // The selection fills the screen behind the cards, blurred and dimmed.
-    Item {
+    // The desktop stays in view behind the cards, dimmed.
+    Rectangle {
       id: backdrop
       anchors.fill: parent
       visible: card.visible
       opacity: root.layoutSettled ? 1 : 0
       Behavior on opacity { NumberAnimation { duration: 180 } }
-      readonly property var selectedData: root.imageArray[root.selectedIndex]
-
-      Image {
-        id: backdropImage
-        anchors.fill: parent
-        visible: false
-        source: previewHold.held && backdrop.selectedData && backdrop.selectedData.thumbnailPath ? Util.fileUrl(backdrop.selectedData.thumbnailPath) : ""
-        sourceSize.width: Math.ceil(root.expandedWidth * Screen.devicePixelRatio)
-        sourceSize.height: Math.ceil(root.expandedHeight * Screen.devicePixelRatio)
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-      }
-
-      MultiEffect {
-        anchors.fill: parent
-        source: backdropImage
-        visible: backdropImage.status === Image.Ready
-        blurEnabled: true
-        blur: 1.0
-        blurMax: 48
-        saturation: 0.1
-      }
-
-      Rectangle {
-        anchors.fill: parent
-        color: Util.alpha(root.dimColor, 0.55)
-      }
+      color: Util.alpha(root.dimColor, 0.6)
     }
 
     // Previous and next, for a mouse: round buttons at the carousel's ends.
