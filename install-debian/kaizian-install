@@ -31,6 +31,7 @@ LIMINE_ESP_MIN=$((3 * 1024 * 1024 * 1024))   # the ISO's ESP: Limine reads a ker
 ESP_SNAPSHOT_FLOOR=$((1024 * 1024 * 1024))   # under this, Limine has no room for snapshot entries at all
 ROOT_FREE_MIN=$((12 * 1024 * 1024 * 1024))   # the desktop, its Recommends and the extras
 LOG=/var/log/kaizian-install.log
+MARKER=/etc/kaizian/install-debian     # this script ran here (a rerun resumes; an ISO install has none)
 # The desktop tree's path, through debs/paths.env (rename step 3 changes it there once).
 KAIZIAN_TREE=
 # shellcheck source=../debs/paths.env
@@ -72,19 +73,28 @@ has_pkg() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii*
 
 # ---- 1. Detection -----------------------------------------------------------------------
 detect_os() {
-    OS_ID="" OS_VERSION_ID="" OS_CODENAME="" OS_PRETTY=""
-    if [[ -r /etc/os-release ]]; then
-        OS_ID=$(. /etc/os-release && echo "${ID:-}")
-        OS_VERSION_ID=$(. /etc/os-release && echo "${VERSION_ID:-}")
-        OS_CODENAME=$(. /etc/os-release && echo "${VERSION_CODENAME:-}")
-        OS_PRETTY=$(. /etc/os-release && echo "${PRETTY_NAME:-$ID}")
+    OS_ID="" OS_VERSION_ID="" OS_CODENAME="" OS_PRETTY="" RERUN=no
+    local osr=/etc/os-release
+    # A run of this script that stopped part way: system_identity already moved Debian's
+    # os-release aside (.base-files), and the marker says it was this script, not an ISO.
+    if [[ -f $MARKER && -r /usr/lib/os-release.base-files ]]; then osr=/usr/lib/os-release.base-files; RERUN=yes; fi
+    [[ -f $MARKER ]] && RERUN=yes
+    if [[ -r $osr ]]; then
+        # shellcheck disable=SC1090
+        OS_ID=$(. "$osr" && echo "${ID:-}")
+        # shellcheck disable=SC1090
+        OS_VERSION_ID=$(. "$osr" && echo "${VERSION_ID:-}")
+        # shellcheck disable=SC1090
+        OS_CODENAME=$(. "$osr" && echo "${VERSION_CODENAME:-}")
+        # shellcheck disable=SC1090
+        OS_PRETTY=$(. "$osr" && echo "${PRETTY_NAME:-$ID}")
     fi
     DEBIAN_VERSION=$(cat /etc/debian_version 2>/dev/null || true)
     ARCH=$(dpkg --print-architecture 2>/dev/null || echo "none (no dpkg)")
     MACHINE=$(uname -m)
     if [[ -z $OS_ID ]]; then
         refuse "no /etc/os-release: not a Debian system"
-    elif [[ $OS_ID == kaizian || -e /etc/kaizian/image ]]; then
+    elif [[ $RERUN == no && ( $OS_ID == kaizian || -e /etc/kaizian/image ) ]]; then
         refuse "this is already Kaizian ($OS_PRETTY). Alpha installs are not converted: reinstall from a later ISO"
     elif [[ $OS_ID != debian ]]; then
         refuse "$OS_PRETTY is not Debian: kaizian-install runs on Debian 13 (trixie) only"
@@ -582,6 +592,9 @@ run() {
     # shellcheck disable=SC2034
     BUILD_CACHE=/var/cache/kaizian-build
     trap 'warn "kaizian-install stopped near line $LINENO (log: $LOG)"' ERR
+    mkdir -p "${MARKER%/*}"
+    printf 'started=%s\nboot=%s\nsnapshots=%s\nsource=%s\nchannel=%s\n' \
+        "$(date -u +%Y-%m-%dT%H:%MZ)" "$boot" "$SNAP" "$source" "$channel" > "$MARKER"
 
     run_apt
     stage "Kaizian's repository"
@@ -596,6 +609,17 @@ run() {
     [[ $SNAP == on ]] && run_snapper_after
     stage "Check"
     ( system_check ) || warn "system_check found missing pieces (above): the desktop may lack them"
+    # What system_seal records in the image, for About, kaizian-debug and kaizian-last-update.
+    {
+        echo "version=$KAIZIAN_VERSION"
+        echo "built=$(date -u +%Y-%m-%dT%H:%MZ)"
+        echo "suite=$SUITE"
+        echo "channel=$KAIZIAN_CHANNEL"
+        echo "base=debian-install"
+        echo "kernel=$(uname -r)"
+        echo "limine="
+    } > /etc/kaizian/image
+    echo "finished=$(date -u +%Y-%m-%dT%H:%MZ)" >> "$MARKER"
     log "Kaizian is installed. Reboot to sign in to it."
 }
 
@@ -616,6 +640,7 @@ if ((os_refusals == 0)); then
     detect_users
     detect_sources
     decide
+    [[ $RERUN == yes ]] && note "kaizian-install ran here before ($MARKER): it runs again from the start; every step is safe to repeat"
     make_plan
 fi
 report
