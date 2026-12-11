@@ -211,9 +211,10 @@ A script (`kaizian-install`) that turns a plain Debian 13 install into Kaizian: 
 
 ### 5B Live Test Session with a Switch to the Installer
 Today the ISO boots straight into the installer (root signs in on tty1), and carries two systems: a minimal live system plus the installed system as an image on the medium.
-- [ ] **Spike first:** boot the same system image as the live system, with a small second squashfs stacked on top for the live-only parts (live-boot, a live user, greetd autologin, the install launcher). The installer keeps unpacking only the untouched image, so nothing live-only gets installed, and the ISO carries one system instead of two.
-- [ ] **Boot menu:** "Try Kaizian" (default), "Install Kaizian" (today's direct path), and a safe-graphics entry for NVIDIA machines.
+- [x] **Spike first:** boot the same system image as the live system, with a small second squashfs stacked on top for the live-only parts (live-boot, a live user, greetd autologin, the install launcher). The installer keeps unpacking only the untouched image, so nothing live-only gets installed, and the ISO carries one system instead of two. *(Done: `LIVE_SESSION=1`, [iso/LIVE-SESSION.md](iso/LIVE-SESSION.md); boots from the ISO to the live desktop, 2026-12-11.)*
+- [ ] **Boot menu:** "Try Kaizian" (default), "Install Kaizian" (today's direct path), and a safe-graphics entry for NVIDIA machines. *(All three entries are in; "Install Kaizian" is still the default until the switch below is solid.)*
 - [ ] **Switch to the installer** from the session: an "Install Kaizian" launcher and a Welcome page that open the installer full screen.
+  - [ ] **UX issue (reported 2026-12-11):** the only visible way to start the install is the "Try Kaizian" notification's button; once that toast is gone, the live session offers no obvious way back to the installer. Give it a lasting entry point: a launcher entry users can find, a System Menu row (System > Install Kaizian), a Welcome page, and/or a bar or desktop button, all opening the same full-screen installer.
 - [ ] **Live-session rules:** no Factory Restore, snapshots or channel changes; a clear note that changes are lost at shutdown; enough memory checked at boot, with a warning on small VMs.
 
 ### 5C ISO Built from the Signed Repo
