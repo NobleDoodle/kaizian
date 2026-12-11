@@ -41,6 +41,37 @@ this script touched, so the second run reads Debian's own os-release (moved asid
 `system_identity`) and goes through every stage again. Every reused function is idempotent
 (the live tests already run them twice).
 
+## 1b. Uninstall: Back to the Debian System from Before
+
+Only on systems this script converted; an ISO install has neither the command nor the menu row.
+
+- **Record first.** Before stage 4 changes anything, `record_before` writes
+  `/var/lib/kaizian-install/before/` (root only): the installed packages with versions and
+  manual marks, the diversions, a tar of `/etc` with its file list, the file and folder lists of
+  `/usr` and `/opt`, the groups, each set-up account's groups, and a tar of each account's
+  settings (dot folders and files, without caches and app data such as browser profiles). A
+  rerun keeps the first record.
+- **`/usr/local/sbin/kaizian-uninstall`** (from `install-debian/kaizian-uninstall`), and a
+  **System > Uninstall Kaizian** row in each converted account's menu extension (the
+  extension file is found through `/etc/skel`, so its path follows the rename). The row opens
+  the command in a terminal; it asks for sudo, shows what it will undo, and asks again. The
+  app launcher has the same row (`/usr/local/share/applications/kaizian-uninstall.desktop`,
+  `OnlyShowIn=Hyprland`), which the uninstall removes with Kaizian's other files.
+- **What it undoes, in order:** Kaizian's apt hooks; packages: everything from before is held
+  (marked manual for the run), everything new is marked auto, `apt-get autoremove --purge`
+  removes what nothing from before needs, then the old marks come back; diversions
+  (os-release, issue, xdg-terminal-exec); files in `/usr` and `/opt` that are new and owned by
+  no package (never module indexes, caches, compiled Python, the MIME database: those are
+  rebuilt); `/etc` file by file as it was (not passwd, shadow, group, gshadow); packages that
+  were removed (the cloud kernel) come back; groups added to accounts and new groups; each
+  account's settings as they were; Kaizian's caches, the Flathub remote if it was new; caches,
+  `daemon-reload`, `update-grub`.
+- **Nothing is deleted that someone made:** a file in `/etc` or a home that is new or changed
+  since the record is moved to `/var/lib/kaizian-install/leftovers-<time>/` (the home ones are
+  given back to the account), so Wi-Fi networks or app settings made while on Kaizian are kept.
+- **What stays:** packages kaizian-install *upgraded* (full-upgrade, backports pulled in by
+  Hyprland) stay at the newer version, listed in `upgraded-<time>`; the running kernel stays.
+
 ## 2. Detection, and What Each Finding Decides
 
 | Finding | How | Decides |
@@ -181,5 +212,6 @@ checks: `systemctl is-active greetd`, `kaizian-version`, `snapper list` (B), `uf
 ## 7. Files
 
 - `kaizian-install`: the script.
+- `kaizian-uninstall`: back to the system from before (section 1b); installed by the script.
 - `vm-run.sh`: one throwaway VM from Debian's cloud image (row A), driven over SSH.
 - `REPORT-5A.md`: what was run, and what is left.

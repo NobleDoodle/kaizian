@@ -1,0 +1,214 @@
+#!/usr/bin/env bash
+# kaizian-uninstall: undo kaizian-install on a Debian 13 system, back to the Debian it was.
+# Works from the record kaizian-install took before it changed anything ($STATE). Installed as
+# /usr/local/sbin/kaizian-uninstall by kaizian-install only (never on an ISO install), and
+# reached from the menu: System > Uninstall Kaizian.
+#
+#   kaizian-uninstall              show what it will undo, ask, then undo it
+#   kaizian-uninstall --dry-run    only show it
+#   kaizian-uninstall --yes        do not ask
+#
+# Nothing the owner made is deleted: files that are not the ones from before kaizian-install
+# (in /etc and in each home) are moved to a folder of leftovers, not removed.
+#
+# What it cannot undo (said again when it runs): packages kaizian-install upgraded stay at
+# their newer version (a downgrade could break them), and the running kernel stays installed.
+set -Eeuo pipefail
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive
+STATE=${KZ_INSTALL_STATE:-/var/lib/kaizian-install}
+
+dry_run=0 assume_yes=0
+for a in "$@"; do
+    case $a in
+        --dry-run) dry_run=1 ;;
+        --yes | -y) assume_yes=1 ;;
+        -h | --help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "kaizian-uninstall: unknown option '$a'" >&2; exit 2 ;;
+    esac
+done
+
+say() { printf '\e[32m[+]\e[0m %s\n' "$*"; }
+info() { printf '\e[34m[i]\e[0m %s\n' "$*"; }
+warn() { printf '\e[33m[!]\e[0m %s\n' "$*" >&2; }
+die() { printf '\e[31m[x]\e[0m %s\n' "$*" >&2; exit 1; }
+
+# From the menu it runs as the account: ask for root the way the desktop's commands do.
+if ((EUID != 0)); then
+    exec sudo "$(readlink -f "$0")" "$@"
+fi
+[[ -s $STATE/before/packages && -s $STATE/before/etc.tar ]] ||
+    die "no record of the system before kaizian-install in $STATE: nothing to undo from"
+
+STAMP=$(date +%Y%m%d-%H%M%S)
+LEFT=$STATE/leftovers-$STAMP     # what is moved aside, never deleted
+
+# ---- What changed -----------------------------------------------------------------------
+now_packages() { dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}\n' | awk '$1 ~ /^ii/ { print $2 }' | sort -u; }
+running_kernel=$(dpkg-query -S "/boot/vmlinuz-$(uname -r)" 2>/dev/null | cut -d: -f1 | head -n1 || true)
+mapfile -t NEW_PKGS < <(comm -13 "$STATE/before/packages" <(now_packages) |
+    grep -vxF -e "${running_kernel:-none}:amd64" -e "linux-image-amd64:amd64" || true)
+mapfile -t GONE_PKGS < <(comm -23 "$STATE/before/packages" <(now_packages) || true)
+mapfile -t UPGRADED < <(
+    join <(sort "$STATE/before/versions") <(dpkg-query -W -f '${Package}:${Architecture} ${Version}\n' | sort) |
+        awk '$2 != $3 { print $1 " " $2 " -> " $3 }')
+# Only the local diversions kaizian-install made: a package's own go away with the package.
+mapfile -t NEW_DIVERSIONS < <(comm -13 <(sort "$STATE/before/diversions") <(dpkg-divert --list | sort) | grep '^local diversion' || true)
+
+echo
+echo "Uninstall Kaizian: back to the Debian 13 system from before kaizian-install ($(cat "$STATE/before/taken" 2>/dev/null))"
+echo
+echo "  Packages to remove:     ${#NEW_PKGS[@]} (the ones kaizian-install added; apt keeps any the old system now needs)"
+echo "  Packages to put back:   ${#GONE_PKGS[@]}${GONE_PKGS[*]:+ (${GONE_PKGS[*]})}"
+echo "  Stay at a newer version: ${#UPGRADED[@]} (upgraded by kaizian-install's full-upgrade and backports; not downgraded)"
+echo "  System files:           /etc as it was (sign-in, firewall, APT sources, sudo and PAM rules, groups),"
+echo "                          Kaizian's files in /usr and /opt removed, ${#NEW_DIVERSIONS[@]} diversions undone (os-release)"
+echo "  Accounts:               $(cut -d' ' -f1 "$STATE/before/users" 2>/dev/null | paste -sd' '): their settings as they were, groups as they were"
+echo "  Kept, never deleted:    anything changed or made since, moved to $LEFT"
+[[ -n $running_kernel ]] && echo "  The running kernel stays: $running_kernel"
+echo
+((dry_run)) && exit 0
+if ((!assume_yes)); then
+    read -r -p "Uninstall Kaizian now? [y/N] " a </dev/tty || a=""
+    [[ $a == [yY]* ]] || { echo "Nothing changed."; exit 1; }
+fi
+mkdir -p "$LEFT"
+exec > >(tee -a "$STATE/uninstall-$STAMP.log") 2>&1
+
+# ---- 1. Packages ------------------------------------------------------------------------
+say "Packages"
+# Kaizian's apt hooks call scripts this run removes: out of the way first.
+rm -f /etc/apt/apt.conf.d/80-kaizian-snapper /etc/apt/apt.conf.d/80kaizian-browser-wrap
+# Everything from before is kept (marked manual for the run), everything new may go: apt
+# removes the new packages nothing from before still needs.
+xargs -r apt-mark manual < <(cut -d: -f1 "$STATE/before/packages") >/dev/null 2>&1 || true
+((${#NEW_PKGS[@]})) && printf '%s\n' "${NEW_PKGS[@]%%:*}" | xargs -r apt-mark auto >/dev/null
+apt-mark manual "${running_kernel:-linux-image-amd64}" linux-image-amd64 >/dev/null 2>&1 || true
+apt-get autoremove --purge -y || warn "apt could not remove every new package"
+# The before system's own marks again.
+comm -23 <(cut -d: -f1 "$STATE/before/packages" | sort -u) <(sort -u "$STATE/before/manual") |
+    xargs -r apt-mark auto >/dev/null 2>&1 || true
+leftover=$(comm -12 <(printf '%s\n' "${NEW_PKGS[@]}" | sort) <(now_packages) | paste -sd' ')
+[[ -n $leftover ]] && warn "still installed (something from before needs them now): $leftover"
+
+# ---- 2. Diversions (os-release, issue, xdg-terminal-exec) -------------------------------
+say "Diversions"
+for line in "${NEW_DIVERSIONS[@]}"; do
+    f=$(sed -E 's/^local diversion of (.*) to .*/\1/' <<< "$line")
+    [[ -n $f && $f == /* ]] || continue
+    rm -f "$f"
+    dpkg-divert --local --rename --remove "$f" >/dev/null || warn "could not undo the diversion of $f"
+done
+
+# ---- 3. /usr and /opt: files kaizian-install put there that no package owns -------------
+say "Files in /usr and /opt"
+# Never: what the system generates for itself (kernel module indexes, caches, compiled Python,
+# the MIME database): those are rebuilt below, and a module index missing breaks the kernel.
+GENERATED='^/usr/lib/modules/|/__pycache__/|^/usr/share/mime/|\.cache$|^/usr/lib/locale/|^/usr/share/info/dir|^/usr/local/share/ca-certificates/'
+owned=$(mktemp); now=$(mktemp)
+cat /var/lib/dpkg/info/*.list | sort -u > "$owned"
+find /usr /opt -xdev \( -type f -o -type l \) 2>/dev/null | sort > "$now"
+n=0
+while IFS= read -r p; do
+    rm -f "$p" && n=$((n + 1))
+done < <(comm -13 "$STATE/before/usr-files" "$now" | comm -23 - "$owned" | grep -vE "$GENERATED" || true)
+info "$n files removed"
+find /usr /opt -xdev -type d -empty 2>/dev/null | sort | comm -13 "$STATE/before/usr-dirs" - |
+    sort -r | xargs -r rmdir 2>/dev/null || true
+rm -f "$owned" "$now"
+
+# ---- 4. /etc as it was ------------------------------------------------------------------
+say "/etc as it was"
+# Accounts are not rewritten from the copy (a password changed since would be lost): their
+# groups are handled below.
+KEEP='^etc/(passwd|shadow|group|gshadow|subuid|subgid)-?$|^etc/(machine-id|adjtime|ld\.so\.cache|mtab)$'
+old=$(mktemp -d)
+tar -xpf "$STATE/before/etc.tar" -C "$old" --xattrs --acls 2>/dev/null || tar -xpf "$STATE/before/etc.tar" -C "$old"
+restored=0 moved=0
+# New since: moved to the leftovers.
+while IFS= read -r p; do
+    [[ $p =~ $KEEP ]] && continue
+    [[ -e /$p || -L /$p ]] || continue
+    mkdir -p "$LEFT/${p%/*}"; mv "/$p" "$LEFT/$p"; moved=$((moved + 1))
+done < <(comm -13 "$STATE/before/etc-files" <(cd / && find etc -xdev \( -type f -o -type l \) | sort))
+# Changed or gone: the copy from before, the current one kept in the leftovers.
+while IFS= read -r p; do
+    [[ $p =~ $KEEP ]] && continue
+    if [[ -L $old/$p ]]; then
+        [[ -L /$p && $(readlink "/$p") == "$(readlink "$old/$p")" ]] && continue
+    elif [[ -f /$p && ! -L /$p ]] && cmp -s "$old/$p" "/$p"; then
+        continue
+    fi
+    if [[ -e /$p || -L /$p ]]; then mkdir -p "$LEFT/${p%/*}"; mv "/$p" "$LEFT/$p"; fi
+    mkdir -p "/${p%/*}"; cp -a "$old/$p" "/$p"; restored=$((restored + 1))
+done < "$STATE/before/etc-files"
+rm -rf "$old"
+find /etc -xdev -type d -empty 2>/dev/null | sed 's|^/||' | sort | comm -13 "$STATE/before/etc-dirs" - |
+    sort -r | sed 's|^|/|' | xargs -r rmdir 2>/dev/null || true
+info "$restored files put back, $moved new ones moved aside"
+
+# ---- 4b. Packages kaizian-install removed (the cloud kernel), from the sources as they were
+apt-get update -qq || warn "apt update failed: run it again after the reboot"
+if ((${#GONE_PKGS[@]})); then
+    say "Packages put back"
+    apt-get install -y "${GONE_PKGS[@]%%:*}" || warn "could not put back: ${GONE_PKGS[*]}"
+fi
+
+# ---- 5. Groups and accounts -------------------------------------------------------------
+say "Groups"
+while read -r u groups; do
+    getent passwd "$u" >/dev/null || continue
+    for g in $(id -nG "$u"); do
+        [[ " $groups " == *" $g "* ]] || gpasswd -d "$u" "$g" >/dev/null 2>&1 || true
+    done
+done < "$STATE/before/users"
+while IFS= read -r g; do
+    [[ -n $g ]] || continue
+    if ! grep -qx "$g" "$STATE/before/groups" && groupdel "$g" 2>/dev/null; then info "group $g removed"; fi
+done < <(getent group | cut -d: -f1)
+
+# ---- 6. Each account's settings ---------------------------------------------------------
+while read -r u _; do
+    h=$(getent passwd "$u" | cut -d: -f6)
+    [[ -d $h && -s $STATE/before/home-$u.tar ]] || continue
+    say "Settings of $u"
+    keep=$LEFT/home-$u
+    # What kaizian-install (or the desktop since) made in the saved places: moved aside.
+    while IFS= read -r p; do
+        [[ -e $h/$p || -L $h/$p ]] || continue
+        mkdir -p "$keep/${p%/*}"; mv "$h/$p" "$keep/$p"
+    done < <(comm -13 "$STATE/before/home-$u.files" <(cd "$h" && bash "$STATE/home-list" | sort))
+    # What was there: as it was (the current copy of a changed file goes to the leftovers too).
+    old=$(mktemp -d)
+    tar -xpf "$STATE/before/home-$u.tar" -C "$old"
+    while IFS= read -r p; do
+        [[ -f $old/$p || -L $old/$p ]] || continue
+        if [[ -f $h/$p && ! -L $h/$p ]] && cmp -s "$old/$p" "$h/$p"; then continue; fi
+        if [[ -e $h/$p || -L $h/$p ]]; then mkdir -p "$keep/${p%/*}"; mv "$h/$p" "$keep/$p"; fi
+        mkdir -p "$h/${p%/*}"; cp -a "$old/$p" "$h/$p"
+    done < "$STATE/before/home-$u.files"
+    rm -rf "$old"
+    (cd "$h" && find .config .local -xdev -type d -empty 2>/dev/null | sort -r | xargs -r rmdir 2>/dev/null) || true
+    chown -R "$u:" "$keep" 2>/dev/null || true
+    info "$u: settings put back; Kaizian's in $keep"
+done < "$STATE/before/users"
+
+# ---- 7. The rest ------------------------------------------------------------------------
+say "Caches and services"
+rm -rf /var/lib/kaizian /var/cache/kaizian-build
+if command -v flatpak >/dev/null && ! grep -qx flathub "$STATE/before/flatpak-remotes" 2>/dev/null; then
+    flatpak remote-delete --system --force flathub 2>/dev/null || true
+fi
+ldconfig
+command -v glib-compile-schemas >/dev/null && glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+command -v fc-cache >/dev/null && fc-cache -f >/dev/null 2>&1 || true
+command -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications 2>/dev/null || true
+command -v update-mime-database >/dev/null && update-mime-database /usr/share/mime 2>/dev/null || true
+for d in /usr/share/icons/*/; do
+    [[ -f $d/index.theme ]] && command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -f "$d" 2>/dev/null || true
+done
+systemctl daemon-reload
+command -v update-grub >/dev/null && update-grub 2>/dev/null || true
+((${#UPGRADED[@]})) && info "${#UPGRADED[@]} packages stay at the version kaizian-install brought (list: $STATE/upgraded-$STAMP)"
+printf '%s\n' "${UPGRADED[@]}" > "$STATE/upgraded-$STAMP"
+echo "uninstalled=$STAMP" >> "$STATE/journal"
+say "Kaizian is uninstalled. Reboot to sign in to Debian as before. Leftovers: $LEFT"

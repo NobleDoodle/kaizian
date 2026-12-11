@@ -32,6 +32,8 @@ ESP_SNAPSHOT_FLOOR=$((1024 * 1024 * 1024))   # under this, Limine has no room fo
 ROOT_FREE_MIN=$((12 * 1024 * 1024 * 1024))   # the desktop, its Recommends and the extras
 LOG=/var/log/kaizian-install.log
 MARKER=/etc/kaizian/install-debian     # this script ran here (a rerun resumes; an ISO install has none)
+STATE=/var/lib/kaizian-install         # the system as it was, for kaizian-uninstall (root only)
+UNINSTALL=/usr/local/sbin/kaizian-uninstall
 # The desktop tree's path, through debs/paths.env (rename step 3 changes it there once).
 KAIZIAN_TREE=
 # shellcheck source=../debs/paths.env
@@ -365,6 +367,11 @@ decide() {
 # ---- 3. The plan ------------------------------------------------------------------------
 make_plan() {
     local add=()
+    if [[ -s $STATE/before/packages ]]; then
+        step "Record of the system from before: kept from the first run ($STATE)"
+    else
+        step "Record the system as it is in $STATE (packages, /etc, files in /usr and /opt, groups, each account's settings), then install $UNINSTALL"
+    fi
     [[ $APT_BACKPORTS == yes ]] || add+=("${SUITE}-backports")
     ((${#APT_COMPONENTS_MISSING[@]})) && add+=("components ${APT_COMPONENTS_MISSING[*]}")
     if ((${#add[@]})); then
@@ -401,6 +408,7 @@ make_plan() {
     done
     [[ $SNAP == on ]] && step "Snapshots around every apt run (80-kaizian-snapper), and \"After kaizian-install\""
     [[ $KERNEL_CLOUD == yes ]] && step "Remove the cloud kernel (linux-image-cloud-amd64 and $KERNEL)"
+    step "Uninstall Kaizian: in the app launcher, and System > Uninstall Kaizian in each set-up account's menu ($UNINSTALL reverts everything above)"
     step "Check: system_check; then reboot"
 }
 
@@ -445,6 +453,86 @@ report() {
 
 # ---- 4. The run -------------------------------------------------------------------------
 stage() { log "== $*"; }
+
+# The system as it is, before anything changes: what kaizian-uninstall goes back to. A rerun
+# keeps the first record (the second would record a half-converted system).
+record_before() {
+    local d=$STATE/before u h
+    if [[ -s $d/packages ]]; then info "the record from before the first run stays ($d)"; return 0; fi
+    stage "Recording the system as it is (for kaizian-uninstall)"
+    install -d -m 0700 "$STATE" "$d"
+    date -u +%Y-%m-%dT%H:%MZ > "$d/taken"
+    dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}\n' | awk '$1 ~ /^ii/ { print $2 }' | sort -u > "$d/packages"
+    dpkg-query -W -f '${Package}:${Architecture} ${Version}\n' | sort > "$d/versions"
+    apt-mark showmanual | sort -u > "$d/manual"
+    dpkg-divert --list | sort > "$d/diversions"
+    tar -cpf "$d/etc.tar" --xattrs --acls -C / etc
+    (cd / && find etc -xdev \( -type f -o -type l \) | sort) > "$d/etc-files"
+    (cd / && find etc -xdev -type d | sort) > "$d/etc-dirs"
+    find /usr /opt -xdev \( -type f -o -type l \) 2>/dev/null | sort > "$d/usr-files"
+    find /usr /opt -xdev -type d 2>/dev/null | sort > "$d/usr-dirs"
+    getent group | cut -d: -f1 | sort > "$d/groups"
+    { command -v flatpak >/dev/null && flatpak remotes --system --columns=name; } > "$d/flatpak-remotes" 2>/dev/null || true
+    # Each account's settings: its dot folders and files, without caches and app data (browser
+    # profiles, Steam, Flatpak apps), which kaizian-install never touches.
+    cat > "$STATE/home-list" <<'LIST'
+find . -xdev \( -path ./.cache -o -path ./.var -o -path ./.mozilla -o -path ./.thunderbird -o -path ./.steam \
+    -o -path ./.local/share/Steam -o -path ./.local/share/Trash -o -path ./.local/share/flatpak \
+    -o -path ./.local/share/containers -o -path ./.config/google-chrome -o -path ./.config/chromium/Default \
+    -o -path './.config/BraveSoftware/*/Default' -o -path ./.config/Code \) -prune \
+    -o -path './.*' \( -type f -o -type l \) -print | sed 's|^\./||'
+LIST
+    : > "$d/users"
+    for u in "${users[@]}"; do
+        h=$(getent passwd "$u" | cut -d: -f6)
+        echo "$u $(id -nG "$u")" >> "$d/users"
+        (cd "$h" && bash "$STATE/home-list" | sort > "$d/home-$u.files" && tar -cpf "$d/home-$u.tar" -T "$d/home-$u.files")
+        info "$u: $(wc -l < "$d/home-$u.files") settings files recorded"
+    done
+    echo "recorded=$(cat "$d/taken")" >> "$STATE/journal"
+    info "recorded in $STATE ($(du -sh "$STATE" | cut -f1))"
+}
+
+# kaizian-uninstall, and System > Uninstall Kaizian in each converted account's menu. Only this
+# script adds them: a machine installed from the ISO has neither.
+install_uninstall() {
+    install -D -m 0755 "$HERE/install-debian/kaizian-uninstall" "$UNINSTALL"
+    # The app launcher's row (Kaizian's session only: in another desktop the terminal wrapper
+    # is not there to run it; there, run kaizian-uninstall in a terminal).
+    install -d -m 0755 /usr/local/share/applications
+    cat > /usr/local/share/applications/kaizian-uninstall.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=Uninstall Kaizian
+Comment=Back to the Debian system from before kaizian-install
+Keywords=uninstall;remove;revert;debian;
+Icon=edit-delete
+Exec=kaizian-launch-floating-terminal-with-presentation $UNINSTALL
+Terminal=false
+OnlyShowIn=Hyprland;
+Categories=System;
+EOF
+    chmod 0644 /usr/local/share/applications/kaizian-uninstall.desktop
+}
+
+# menu_entry <user> <home>: the row in the account's own menu extension (the file /etc/skel
+# gives every account), found through /etc/skel so its name follows the rename.
+menu_entry() {
+    local u=$1 h=$2 rel f entry
+    rel=$(cd /etc/skel && find . -path '*/extensions/*menu.jsonc' -print -quit | sed 's|^\./||')
+    [[ -n $rel ]] || { warn "no menu extension in /etc/skel: Uninstall Kaizian is not in the menu (run $UNINSTALL)"; return 0; }
+    f=$h/$rel
+    [[ -f $f ]] || install -D -o "$u" -g "$u" -m 0644 "/etc/skel/$rel" "$f"
+    grep -q '"system.uninstall-kaizian"' "$f" && return 0
+    entry='  "system.uninstall-kaizian": {"icon":"󰚃","label":"Uninstall Kaizian","description":"Back to the Debian system from before kaizian-install","when":"[[ -x '"$UNINSTALL"' ]]","action":"kaizian-launch-floating-terminal-with-presentation '"$UNINSTALL"'"},'
+    if [[ $(tail -n1 "$f") == "}" ]]; then
+        sed -i '$d' "$f"
+        printf '%s\n}\n' "$entry" >> "$f"
+        info "$u: System > Uninstall Kaizian added to the menu"
+    else
+        warn "$f does not end in }: Uninstall Kaizian is not in the menu (run $UNINSTALL)"
+    fi
+}
 
 run_apt() {
     stage "APT sources"
@@ -593,6 +681,7 @@ run_users() {
             getent group "$g" >/dev/null && usermod -aG "$g" "$u"
         done
         merge_skel "$u" "$h"
+        menu_entry "$u" "$h"
         USERNAME=$u FULL_NAME=$(getent passwd "$u" | cut -d: -f5 | cut -d, -f1) \
             EMAIL=$(runuser -u "$u" -- git config --global user.email 2>/dev/null || true) \
             LOCALE=$(. /etc/default/locale 2>/dev/null && echo "${LANG:-C.UTF-8}") desktop_user
@@ -626,6 +715,8 @@ run() {
     # shellcheck disable=SC2034
     BUILD_CACHE=/var/cache/kaizian-build
     trap 'warn "kaizian-install stopped near line $LINENO (log: $LOG)"' ERR
+    record_before
+    install_uninstall
     mkdir -p "${MARKER%/*}"
     printf 'started=%s\nboot=%s\nsnapshots=%s\nsource=%s\nchannel=%s\n' \
         "$(date -u +%Y-%m-%dT%H:%MZ)" "$boot" "$SNAP" "$source" "$channel" > "$MARKER"
