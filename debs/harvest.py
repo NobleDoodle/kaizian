@@ -7,7 +7,7 @@
   harvest.py rewrite <folder> <relocated.list>
       rewrites the moved paths in the text files under <folder> (the app recipes)
 
-  harvest.py sort <before> <after> <dpkg-owned> <packages.map> <relocated.list> <out> <tree>
+  harvest.py sort <before> <after> <dpkg-owned> <packages.map> <relocated.list> <out> <tree> <compat list>
       sorts the paths the image's steps made into staging roots <out>/<package>/, as
       packages.map says, moving /usr/local paths as relocated.list says; fails on a path no
       rule takes and on a change to the system no "edit" rule allows.
@@ -74,7 +74,16 @@ def glob_re(pattern):
     return re.compile(out + "$")
 
 
-def read_rules(path, tree):
+def old_name(compat_list):
+    """The upstream name the compatibility shim keeps (compat/commands.list: <old>-<x>)."""
+    for line in open(compat_list, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#"):
+            return line.split("-", 1)[0]
+    sys.exit("harvest: compat/commands.list names no command")
+
+
+def read_rules(path, tree, old):
     rules = []
     with open(path, encoding="utf-8") as fh:
         for n, line in enumerate(fh, 1):
@@ -82,7 +91,7 @@ def read_rules(path, tree):
             if not line:
                 continue
             action, pattern = line.split(None, 1)
-            rules.append((action, glob_re(pattern.replace("$TREE", tree)), n))
+            rules.append((action, glob_re(pattern.replace("$TREE", tree).replace("$OLD", old)), n))
     return rules
 
 
@@ -148,11 +157,11 @@ def unit_of(path, target):
     return scope, "enable", os.path.basename(target)
 
 
-def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree):
+def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree, compat_list):
     before, after = read_snap(before_p), read_snap(after_p)
     with open(owned_p, encoding="utf-8", errors="surrogateescape") as fh:
         owned = {line.rstrip("\n") for line in fh}
-    rules = read_rules(map_p, tree)
+    rules = read_rules(map_p, tree, old_name(compat_list))
     pairs = read_relocations(reloc_p)
 
     def rule_for(p, kind=""):
@@ -303,7 +312,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "snapshot":
         snapshot(sys.argv[2])
     elif sys.argv[1] == "sort":
-        sort(*sys.argv[2:9])
+        sort(*sys.argv[2:10])
     elif sys.argv[1] == "rewrite":
         rewrite_tree(sys.argv[2], sys.argv[3])
     else:

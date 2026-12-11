@@ -6,7 +6,7 @@
 #   divert:<package> <glob> another package's file the steps replace: <package> ships the
 #                           image's version and diverts the other aside (dpkg-divert)
 # Globs: ** spans folders, * and ? stay within one name; $TREE is the desktop tree
-# (chroot/desktop.sh). Paths are the image's, before debs/relocated.list moves them out of
+# (chroot/desktop.sh), $OLD the upstream name the compatibility shim keeps (compat/commands.list). Paths are the image's, before debs/relocated.list moves them out of
 # /usr/local. A new path no rule takes, or a change no edit rule allows, fails the build.
 
 # ---- not Kaizian's own --------------------------------------------------------------------------
@@ -161,6 +161,8 @@ kaizian-desktop  /etc/brave/**
 kaizian-desktop  /etc/brave
 kaizian-desktop  /etc/kaizian
 kaizian-desktop  /etc/skel/**
+# The compatibility shim's paths (ROADMAP 2F): the old tree and config folder names, as links.
+kaizian-desktop  /usr/share/$OLD
 edit:kaizian-desktop  /etc/group
 edit:kaizian-desktop  /etc/group-
 edit:kaizian-desktop  /etc/gshadow

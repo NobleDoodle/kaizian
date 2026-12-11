@@ -112,7 +112,7 @@ snapshot /build/after.snap
 cat /var/lib/dpkg/info/*.list | LC_ALL=C sort -u > /build/dpkg-owned
 rm -rf "$OUT"; mkdir -p "$OUT"
 python3 -I "$HERE/debs/harvest.py" sort /build/before.snap /build/after.snap /build/dpkg-owned \
-    "$HERE/debs/packages.map" "$HERE/debs/relocated.list" "$OUT" "$KAIZIAN_TREE" || die "the image's files do not sort into packages"
+    "$HERE/debs/packages.map" "$HERE/debs/relocated.list" "$OUT" "$KAIZIAN_TREE" "$HERE/compat/commands.list" || die "the image's files do not sort into packages"
 
 # kaizian-desktop's Depends: the package set, at least the backports version where the image
 # takes backports (apt would otherwise pick trixie's).
