@@ -472,6 +472,7 @@ record_before() {
     find /usr /opt -xdev \( -type f -o -type l \) 2>/dev/null | sort > "$d/usr-files"
     find /usr /opt -xdev -type d 2>/dev/null | sort > "$d/usr-dirs"
     getent group | cut -d: -f1 | sort > "$d/groups"
+    echo "$KAIZIAN_TREE" > "$d/tree"
     { command -v flatpak >/dev/null && flatpak remotes --system --columns=name; } > "$d/flatpak-remotes" 2>/dev/null || true
     # Each account's settings: its dot folders and files, without caches and app data (browser
     # profiles, Steam, Flatpak apps), which kaizian-install never touches.

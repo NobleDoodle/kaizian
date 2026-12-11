@@ -54,6 +54,42 @@ mapfile -t UPGRADED < <(
 # Only the local diversions kaizian-install made: a package's own go away with the package.
 mapfile -t NEW_DIVERSIONS < <(comm -13 <(sort "$STATE/before/diversions") <(dpkg-divert --list | sort) | grep '^local diversion' || true)
 
+# Files in /usr and /opt to remove: only in the places kaizian-install writes to, only new
+# since the record, and only what no package owns. dpkg lists many files by their /lib, /bin or
+# /sbin path while they live under /usr: both spellings count as owned. Never what the system
+# generates for itself (module indexes, caches, compiled Python, the MIME database).
+TREE=$(cat "$STATE/before/tree" 2>/dev/null || true)
+# A record without it (taken before it was written down): where the kaizian command leads.
+[[ -n $TREE ]] || TREE=$(dirname "$(dirname "$(readlink -f /usr/bin/kaizian 2>/dev/null || echo /x/y/z)")")
+[[ -s $STATE/before/usr-files ]] || die "the record has no file list of /usr: refusing to remove any file there"
+OURS="^/usr/local/|^/opt/|^/usr/share/kaizian/|^/usr/lib/kaizian/|^/usr/share/fonts/|^/usr/share/icons/|^/usr/share/themes/"
+OURS+="|^/usr/share/plymouth/themes/kaizian/|^/usr/share/glib-2\.0/schemas/90_kaizian|^/usr/share/applications/"
+OURS+="|^/usr/share/uwsm/|^/usr/share/fontconfig/|^/usr/share/xdg-terminal-exec/|^/usr/lib/environment\.d/"
+OURS+="|^/usr/lib/systemd/user/|^/usr/share/polkit-1/actions/|^/usr/share/doc/|^/usr/share/voxtype/|^/usr/bin/|^/usr/sbin/"
+if [[ $TREE =~ ^/usr/share/[a-z]+$ ]]; then OURS+="|^$TREE/"; fi
+GENERATED='^/usr/lib/modules/|/__pycache__/|^/usr/share/mime/|\.cache$|^/usr/lib/locale/|^/usr/share/info/dir|^/usr/local/share/ca-certificates/'
+USR_LIMIT=200000
+usr_candidates() {
+    local owned
+    owned=$(mktemp)
+    cat /var/lib/dpkg/info/*.list | awk '{ print } /^\/(lib|lib64|bin|sbin)\// { print "/usr" $0 }' | sort -u > "$owned"
+    find /usr /opt -xdev \( -type f -o -type l \) 2>/dev/null | sort |
+        comm -13 "$STATE/before/usr-files" - | comm -23 - "$owned" | grep -E "$OURS" | grep -vE "$GENERATED" |
+        while IFS= read -r p; do
+            # In /usr/bin and /usr/sbin only links and Kaizian's own commands, never another file.
+            if [[ $p == /usr/bin/* || $p == /usr/sbin/* ]] && [[ ! -L $p && ${p##*/} != kaizian* ]]; then continue; fi
+            printf '%s\n' "$p"
+        done
+    rm -f "$owned"
+}
+USR_LIST=$(mktemp)
+usr_candidates > "$USR_LIST"
+usr_count=$(wc -l < "$USR_LIST")
+((usr_count <= USR_LIMIT)) || die "$usr_count files in /usr would be removed, more than Kaizian puts there: stopping (list: $USR_LIST)"
+# Groups: only the one Kaizian's desktop creates (wheel), and only when it is new.
+NEW_GROUPS=()
+getent group wheel >/dev/null && ! grep -qx wheel "$STATE/before/groups" && NEW_GROUPS+=(wheel)
+
 echo
 echo "Uninstall Kaizian: back to the Debian 13 system from before kaizian-install ($(cat "$STATE/before/taken" 2>/dev/null))"
 echo
@@ -61,12 +97,17 @@ echo "  Packages to remove:     ${#NEW_PKGS[@]} (the ones kaizian-install added;
 echo "  Packages to put back:   ${#GONE_PKGS[@]}${GONE_PKGS[*]:+ (${GONE_PKGS[*]})}"
 echo "  Stay at a newer version: ${#UPGRADED[@]} (upgraded by kaizian-install's full-upgrade and backports; not downgraded)"
 echo "  System files:           /etc as it was (sign-in, firewall, APT sources, sudo and PAM rules, groups),"
-echo "                          Kaizian's files in /usr and /opt removed, ${#NEW_DIVERSIONS[@]} diversions undone (os-release)"
+echo "                          ${#NEW_DIVERSIONS[@]} diversions undone (os-release)"
+echo "  Files in /usr and /opt: $usr_count of Kaizian's removed (by place: $(sed -E 's|^(/[^/]+/[^/]+/[^/]+).*|\1|' "$USR_LIST" | sort | uniq -c | sort -rn | head -6 | awk '{ printf "%s %s, ", $2, $1 }')...)"
+echo "  Groups removed:         ${NEW_GROUPS[*]:-none}"
 echo "  Accounts:               $(cut -d' ' -f1 "$STATE/before/users" 2>/dev/null | paste -sd' '): their settings as they were, groups as they were"
 echo "  Kept, never deleted:    anything changed or made since, moved to $LEFT"
 [[ -n $running_kernel ]] && echo "  The running kernel stays: $running_kernel"
 echo
-((dry_run)) && exit 0
+if ((dry_run)); then
+    cp "$USR_LIST" "$STATE/dry-run-usr-files" 2>/dev/null && echo "  (the full list of files in /usr: $STATE/dry-run-usr-files)"
+    exit 0
+fi
 if ((!assume_yes)); then
     read -r -p "Uninstall Kaizian now? [y/N] " a </dev/tty || a=""
     [[ $a == [yY]* ]] || { echo "Nothing changed."; exit 1; }
@@ -83,7 +124,9 @@ rm -f /etc/apt/apt.conf.d/80-kaizian-snapper /etc/apt/apt.conf.d/80kaizian-brows
 xargs -r apt-mark manual < <(cut -d: -f1 "$STATE/before/packages") >/dev/null 2>&1 || true
 ((${#NEW_PKGS[@]})) && printf '%s\n' "${NEW_PKGS[@]%%:*}" | xargs -r apt-mark auto >/dev/null
 apt-mark manual "${running_kernel:-linux-image-amd64}" linux-image-amd64 >/dev/null 2>&1 || true
-apt-get autoremove --purge -y || warn "apt could not remove every new package"
+# Recommends and Suggests do not keep a new package: the old system did without them.
+apt-get autoremove --purge -y -o APT::AutoRemove::RecommendsImportant=false -o APT::AutoRemove::SuggestsImportant=false ||
+    warn "apt could not remove every new package"
 # The before system's own marks again.
 comm -23 <(cut -d: -f1 "$STATE/before/packages" | sort -u) <(sort -u "$STATE/before/manual") |
     xargs -r apt-mark auto >/dev/null 2>&1 || true
@@ -101,20 +144,16 @@ done
 
 # ---- 3. /usr and /opt: files kaizian-install put there that no package owns -------------
 say "Files in /usr and /opt"
-# Never: what the system generates for itself (kernel module indexes, caches, compiled Python,
-# the MIME database): those are rebuilt below, and a module index missing breaks the kernel.
-GENERATED='^/usr/lib/modules/|/__pycache__/|^/usr/share/mime/|\.cache$|^/usr/lib/locale/|^/usr/share/info/dir|^/usr/local/share/ca-certificates/'
-owned=$(mktemp); now=$(mktemp)
-cat /var/lib/dpkg/info/*.list | sort -u > "$owned"
-find /usr /opt -xdev \( -type f -o -type l \) 2>/dev/null | sort > "$now"
+# Again after the packages left, from the same rules: a package's own files went with it.
+usr_candidates > "$USR_LIST"
 n=0
 while IFS= read -r p; do
     rm -f "$p" && n=$((n + 1))
-done < <(comm -13 "$STATE/before/usr-files" "$now" | comm -23 - "$owned" | grep -vE "$GENERATED" || true)
+done < "$USR_LIST"
 info "$n files removed"
-find /usr /opt -xdev -type d -empty 2>/dev/null | sort | comm -13 "$STATE/before/usr-dirs" - |
+find /usr /opt -xdev -type d -empty 2>/dev/null | sort | comm -13 "$STATE/before/usr-dirs" - | grep -E "$OURS" |
     sort -r | xargs -r rmdir 2>/dev/null || true
-rm -f "$owned" "$now"
+rm -f "$USR_LIST"
 
 # ---- 4. /etc as it was ------------------------------------------------------------------
 say "/etc as it was"
@@ -161,10 +200,9 @@ while read -r u groups; do
         [[ " $groups " == *" $g "* ]] || gpasswd -d "$u" "$g" >/dev/null 2>&1 || true
     done
 done < "$STATE/before/users"
-while IFS= read -r g; do
-    [[ -n $g ]] || continue
-    if ! grep -qx "$g" "$STATE/before/groups" && groupdel "$g" 2>/dev/null; then info "group $g removed"; fi
-done < <(getent group | cut -d: -f1)
+for g in "${NEW_GROUPS[@]}"; do
+    if groupdel "$g" 2>/dev/null; then info "group $g removed"; fi
+done
 
 # ---- 6. Each account's settings ---------------------------------------------------------
 while read -r u _; do
