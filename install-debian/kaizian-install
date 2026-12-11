@@ -438,17 +438,31 @@ run_apt() {
     missing=("${APT_COMPONENTS_MISSING[@]}")
     mirror=$(apt-get indextargets --format '$(CODENAME) $(REPO_URI)' 2>/dev/null | awk -v s="$SUITE" '$1 == s { print $2; exit }')
     mirror=${mirror%/}
+    # The same Signed-By as the owner's Debian entries: apt refuses two values for one source.
+    # Debian 13's installer writes debian-archive-keyring.pgp; one-line sources.list entries
+    # usually name none, and then the added entries name none either.
+    local kr
+    kr=$(sed -n 's/^Signed-By:[[:space:]]*\(.*debian-archive-keyring[^[:space:]]*\).*/\1/p' /etc/apt/sources.list.d/*.sources 2>/dev/null | head -n1)
+    if [[ -z $kr ]] && ! grep -qsE '^[[:space:]]*deb[[:space:]]' /etc/apt/sources.list; then
+        kr=/usr/share/keyrings/debian-archive-keyring.pgp
+        [[ -r $kr ]] || kr=/usr/share/keyrings/debian-archive-keyring.gpg
+    fi
+    local signed=${kr:+Signed-By: $kr\\n}
     [[ $mirror == http* ]] || mirror=http://deb.debian.org/debian
+    local security
+    security=$(apt-get indextargets --format '$(CODENAME) $(REPO_URI)' 2>/dev/null | awk -v s="$SUITE-security" '$1 == s { print $2; exit }')
+    security=${security%/}
+    [[ $security == http* ]] || security=http://security.debian.org/debian-security
     : > "$f.new"
     if [[ $APT_BACKPORTS != yes ]]; then
-        printf 'Types: deb\nURIs: %s\nSuites: %s-backports\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\n' \
+        printf "Types: deb\\nURIs: %s\\nSuites: %s-backports\\nComponents: main contrib non-free non-free-firmware\\n$signed\\n" \
             "$mirror" "$SUITE" >> "$f.new"
     fi
     if ((${#missing[@]})); then
-        printf 'Types: deb\nURIs: %s\nSuites: %s %s-updates\nComponents: %s\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\n' \
+        printf "Types: deb\\nURIs: %s\\nSuites: %s %s-updates\\nComponents: %s\\n$signed\\n" \
             "$mirror" "$SUITE" "$SUITE" "${missing[*]}" >> "$f.new"
-        printf 'Types: deb\nURIs: http://security.debian.org/debian-security\nSuites: %s-security\nComponents: %s\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' \
-            "$SUITE" "${missing[*]}" >> "$f.new"
+        printf "Types: deb\\nURIs: %s\\nSuites: %s-security\\nComponents: %s\\n$signed" \
+            "$security" "$SUITE" "${missing[*]}" >> "$f.new"
     fi
     if [[ -s $f.new ]]; then mv -f "$f.new" "$f"; info "added $f"; else rm -f "$f.new"; fi
     echo 'Acquire::Languages "none";' > /etc/apt/apt.conf.d/90-no-translations
