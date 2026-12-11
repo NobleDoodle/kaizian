@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Kaizian live session: start the installer from the desktop, full screen in a terminal.
+#   kaizian-live-install          opens the terminal (the "Install Kaizian" launcher)
+#   kaizian-live-install --here   runs the installer in this terminal
+# The installer is the ISO's own (/opt/kaizian-installer/install.sh): it unpacks the
+# untouched system image from the medium, never this live session.
+set -uo pipefail
+
+LOG=/var/log/kaizian-install.log
+INSTALLER=/opt/kaizian-installer/install.sh
+
+if [[ ${1:-} != --here ]]; then
+    # One installer at a time.
+    pgrep -f "$INSTALLER" >/dev/null && { notify-send "Kaizian" "The installer is already open." 2>/dev/null; exit 0; }
+    # The session's keyboard layout is the one the disk password is typed in now, so the
+    # installed system gets the same one (the installer then skips its keyboard question;
+    # change it in Settings first).
+    layout=$(hyprctl -j getoption input:kb_layout 2>/dev/null | sed -n 's/.*"str": *"\([^",]*\).*/\1/p')
+    variant=$(hyprctl -j getoption input:kb_variant 2>/dev/null | sed -n 's/.*"str": *"\([^",]*\).*/\1/p')
+    export KAIZIAN_LIVE_KB_LAYOUT=${layout:-} KAIZIAN_LIVE_KB_VARIANT=${variant:-}
+    if command -v kitty >/dev/null; then
+        exec kitty --class kaizian-installer --start-as=fullscreen -e "$0" --here
+    elif command -v foot >/dev/null; then
+        exec foot --app-id kaizian-installer --fullscreen "$0" --here
+    fi
+    exec xdg-terminal-exec "$0" --here
+fi
+
+# The rest runs as root (the live user needs no password for sudo).
+((EUID == 0)) || exec sudo KAIZIAN_LIVE_KB_LAYOUT="${KAIZIAN_LIVE_KB_LAYOUT:-}" \
+    KAIZIAN_LIVE_KB_VARIANT="${KAIZIAN_LIVE_KB_VARIANT:-}" TERM="${TERM:-xterm-256color}" "$0" --here
+[[ -d /sys/firmware/efi ]] || { echo "Booted in legacy BIOS mode: Kaizian installs in UEFI mode only."; read -r -p "Press Enter to close. " _; exit 1; }
+env=(KAIZIAN_QUIET=1 TERM="${TERM:-xterm-256color}")
+[[ -n ${KAIZIAN_LIVE_KB_LAYOUT:-} ]] && env+=(KB_LAYOUT="$KAIZIAN_LIVE_KB_LAYOUT" KB_VARIANT="${KAIZIAN_LIVE_KB_VARIANT:-}")
+out=(tee -a "$LOG")
+[[ -w /dev/ttyS0 ]] && out+=(/dev/ttyS0)
+cd /opt/kaizian-installer || exit 1
+# The installer draws its own screens on the terminal; its output goes to the log only.
+env "${env[@]}" "$INSTALLER" 2>&1 | "${out[@]}" >/dev/null
+status=${PIPESTATUS[0]}
+if ((status == 0)); then
+    echo "KAIZIAN-INSTALL-DONE" | "${out[@]}" >/dev/null
+else
+    echo "KAIZIAN-INSTALL-FAILED $status" | "${out[@]}" >/dev/null
+    printf '\n   The installer stopped. The log is in %s.\n   Start "Install Kaizian" again to retry.\n\n' "$LOG"
+    read -r -p "   Press Enter to close. " _
+fi
