@@ -202,6 +202,9 @@ detect_system() {
         [[ $(cat "$d/vendor" 2>/dev/null) == 0x10de && $(cat "$d/class" 2>/dev/null) == 0x03* ]] && NVIDIA=yes
     done
     MEM=$(awk '/^MemTotal:/ { print $2 * 1024 }' /proc/meminfo)
+    # Debian's cloud kernel has no display drivers (no /dev/dri): Hyprland cannot start on it.
+    KERNEL=$(uname -r) KERNEL_CLOUD=no
+    if [[ $KERNEL == *-cloud-amd64 ]] || has_pkg linux-image-cloud-amd64; then KERNEL_CLOUD=yes; fi
     detect_apt
     [[ -n $APT_HAVE ]] || note "apt has no index files yet (apt-get update never ran): the sources are checked again after the first update"
 }
@@ -265,7 +268,7 @@ detect_sources() {
 }
 
 # The image's functions run here, in this order (see DESIGN.md "Reused").
-REUSED=(look_art_tools system_kaizian_repo system_desktop_base system_desktop_extras
+REUSED=(look_art_tools system_kernel system_kaizian_repo system_desktop_base system_desktop_extras
     desktop_packages desktop_tree desktop_wire desktop_skills desktop_settings_app desktop_welcome_app
     desktop_system_config desktop_fetched desktop_extras desktop_vendor desktop_skel
     defaults_system look_recommends desktop_resolved system_greetd system_snapper
@@ -335,6 +338,8 @@ decide() {
     ((ROOT_FREE >= ROOT_FREE_MIN)) ||
         stop "/ has $(gib "$ROOT_FREE") free; the desktop needs about $(gib "$ROOT_FREE_MIN")"
     ((MEM >= 2 * 1024 * 1024 * 1024)) || note "$(gib "$MEM") of memory: the desktop wants 4 GiB or more"
+    [[ $KERNEL_CLOUD == yes ]] &&
+        note "the kernel is Debian's cloud kernel ($KERNEL), which has no display drivers: Debian's generic kernel replaces it (a reboot finishes the switch)"
     [[ $NVIDIA == yes ]] &&
         note "NVIDIA GPU: this version does not install the proprietary driver (the image's system_nvidia plus machine.sh's module options); Hyprland runs on nouveau until then"
     [[ $SSHD == yes* ]] &&
@@ -364,6 +369,7 @@ make_plan() {
         step "APT: sources already complete; update and full-upgrade"
     fi
     [[ $SNAP == on ]] && step "Snapper on $ROOT_SUBVOL (system_snapper), then a snapshot \"Before kaizian-install\""
+    [[ $KERNEL_CLOUD == yes ]] && step "Kernel: linux-image-amd64 (system_kernel); the cloud kernel is removed at the end"
     step "Hyprland, audio and network from backports (system_desktop_base), before the repository: kaizian-hyprbars depends on that Hyprland"
     step "Kaizian's signed repository, channel $channel (system_kaizian_repo: key fingerprint checked against debs/versions.env)"
     if [[ $source == repo ]]; then
@@ -379,7 +385,7 @@ make_plan() {
     fi
     [[ $SSHD == yes* ]] && step "ufw: allow 22/tcp (SSH server enabled here)"
     step "Boot: $boot (the boot loader, ${BOOTLOADER:-none}, and the initramfs are left as they are)"
-    step "OS identity: Kaizian, ID_LIKE=debian (system_identity diverts os-release); services (system_services)"
+    step "OS identity: Kaizian, ID_LIKE=debian (system_identity diverts os-release); services (system_services; kaizian-art off: it draws Limine and Plymouth artwork, which --boot keep leaves out)"
     local signin="greetd on tty1 (system_greetd)"
     [[ $DM != none && $DM != greetd ]] && signin+=", $DM disabled"
     [[ $AUTOLOGIN == yes ]] && signin+=", first sign-in automatic for ${users[0]}" || signin+=", no automatic sign-in"
@@ -389,6 +395,7 @@ make_plan() {
         step "Account $u: wheel and desktop groups (wheel only if already in sudo), /etc/skel merged into the home (replaced files kept as *.pre-kaizian), the desktop's per-user steps (desktop_user)"
     done
     [[ $SNAP == on ]] && step "Snapshots around every apt run (80-kaizian-snapper), and \"After kaizian-install\""
+    [[ $KERNEL_CLOUD == yes ]] && step "Remove the cloud kernel (linux-image-cloud-amd64 and $KERNEL)"
     step "Check: system_check; then reboot"
 }
 
@@ -414,6 +421,7 @@ report() {
         Network "${NETWORK[*]}; SSH server: $SSHD" \
         "GPU NVIDIA" "$NVIDIA" \
         Memory "$(gib "$MEM")" \
+        Kernel "$KERNEL$( [[ $KERNEL_CLOUD == yes ]] && echo " (cloud: no display drivers)")" \
         APT "$( [[ -n $APT_HAVE ]] && echo "backports: $APT_BACKPORTS; missing components: ${APT_COMPONENTS_MISSING[*]:-none}" || echo "no indexes yet (apt-get update never ran)")" \
         Accounts "people: ${PEOPLE[*]:-none}; to set up: ${users[*]:-none}" \
         Choices "--boot $boot, --snapshots $snapshots (-> $SNAP: $SNAP_WHY), --source $source, --channel $channel"
@@ -619,6 +627,7 @@ run() {
 
     run_apt
     [[ $SNAP == on ]] && run_snapper_before
+    if [[ $KERNEL_CLOUD == yes ]]; then stage "Kernel"; system_kernel; fi
     # As in chroot/image.sh: Hyprland from backports first, then the repository, whose
     # kaizian-hyprbars depends on exactly that Hyprland (apt alone would not take backports).
     stage "Hyprland, audio, network (backports)"
@@ -630,9 +639,19 @@ run() {
     stage "OS identity and services"
     system_identity
     system_services
+    # kaizian-art-sync draws the Limine background and the Plymouth splash; with the boot
+    # loader kept neither is installed, and the unit fails at every boot.
+    if [[ $boot == keep ]]; then systemctl disable kaizian-art.service 2>/dev/null || true; fi
     run_signin
     run_users
     [[ $SNAP == on ]] && run_snapper_after
+    if [[ $KERNEL_CLOUD == yes ]]; then
+        # Last, so nothing after it loads a module of the running kernel. Debian asks before
+        # removing the running kernel; the answer is given here.
+        stage "Remove the cloud kernel"
+        echo "linux-base linux-base/removing-running-kernel boolean false" | debconf-set-selections
+        apt-get purge -y linux-image-cloud-amd64 "linux-image-$KERNEL" || warn "the cloud kernel stays: choose the generic one in GRUB"
+    fi
     stage "Check"
     ( system_check ) || warn "system_check found missing pieces (above): the desktop may lack them"
     # What system_seal records in the image, for About, kaizian-debug and kaizian-last-update.
@@ -652,7 +671,7 @@ run() {
 # ---- Main -------------------------------------------------------------------------------
 # Unknown until detected (a refusal at the first check leaves the rest unread).
 FIRMWARE=- SECURE_BOOT=- BOOTLOADER=- ROOT_FS=- ROOT_DEV=- ROOT_SUBVOL="" ROOT_FREE=0 BOOT_SEPARATE=-
-ESP_MNT="" ESP_DEV="" ESP_SIZE=0 ESP_FREE=0 ENCRYPTED=- DM=- NETWORK=(-) SSHD=- NVIDIA=- MEM=0
+ESP_MNT="" ESP_DEV="" ESP_SIZE=0 ESP_FREE=0 ENCRYPTED=- DM=- NETWORK=(-) SSHD=- NVIDIA=- MEM=0 KERNEL=- KERNEL_CLOUD=no
 APT_BACKPORTS=- APT_COMPONENTS_MISSING=() APT_HAVE="" SNAP=- SNAP_WHY="not decided" DEBIAN_VERSION="" VIRT=-
 DMS_INSTALLED=() SESSIONS=() DESKTOP_TASKS=() PEOPLE=()
 detect_os

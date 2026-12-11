@@ -41,8 +41,7 @@ vssh_in() {
 }
 running() { [[ -s $DIR/qemu.pid ]] && kill -0 "$(cat "$DIR/qemu.pid")" 2>/dev/null; }
 wait_ssh() {
-    local i
-    for i in $(seq 1 120); do
+    for _ in $(seq 1 120); do
         vssh true 2>/dev/null && { say "SSH is up"; return 0; }
         running || die "QEMU exited (see $DIR/serial.log)"
         sleep 5
