@@ -123,7 +123,8 @@ while read -r p from; do
         echo "harvest: $p is in no archive; the image skips it, so does kaizian-desktop" >&2; continue
     fi
     if [[ $from == backports ]]; then
-        v=$(apt-cache madison "$p" | awk -F'|' '$3 ~ /backports/ { gsub(/ /, "", $2); print $2; exit }')
+        # awk reads to the end: stopping early would kill madison with SIGPIPE (pipefail).
+        v=$(apt-cache madison "$p" | awk -F'|' '$3 ~ /backports/ && v == "" { gsub(/ /, "", $2); v = $2 } END { print v }')
         [[ -n $v ]] && { echo "$p (>= $v)"; continue; }
     fi
     echo "$p"
