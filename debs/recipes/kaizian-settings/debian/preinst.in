@@ -1,0 +1,10 @@
+#!/bin/sh
+# Alpha installs carry @DIR@ as a plain copy (chroot/desktop.sh), which dpkg does not own:
+# files the package no longer ships would stay behind. On first install the folder goes,
+# as desktop.sh itself replaces it; later upgrades are dpkg's.
+set -e
+if [ "$1" = install ] && [ -d "@DIR@" ] && ! dpkg-query -S "@DIR@" >/dev/null 2>&1; then
+    rm -rf "@DIR@"
+fi
+#DEBHELPER#
+exit 0

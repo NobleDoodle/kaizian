@@ -1,0 +1,29 @@
+Source: kaizian-settings
+Section: x11
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-settings
+Architecture: all
+Depends: ${misc:Depends},
+ quickshell,
+ qml6-module-qtquick,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-window,
+ hyprland,
+ jq,
+ python3
+Recommends: network-manager, bluez, pulseaudio-utils, snapper
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: Kaizian's Settings application
+ One window for appearance, the bar, windows, input, displays, idle, plugins
+ and compose keys, run by kaizian-settings with Quickshell (qs -p). It takes
+ the theme, fonts and text size from the desktop shell's Commons and Ui
+ modules, which it links to, so it needs Kaizian's desktop tree to start.

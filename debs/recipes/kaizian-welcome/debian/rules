@@ -1,0 +1,39 @@
+#!/usr/bin/make -f
+# Welcome as chroot/desktop.sh (desktop_welcome_app) installs it, from apps/welcome, which
+# debs/build.sh copies to app/. Paths come from debs/build.sh, so the 2F rename moves them
+# in one place:
+#   KAIZIAN_WELCOME_DIR    where the app lives (/usr/share/kaizian/welcome)
+#   KAIZIAN_SHELL_DIR      the desktop shell's modules; Commons links into it
+P := debian/kaizian-welcome
+DIR := $(KAIZIAN_WELCOME_DIR)
+
+%:
+	dh $@
+
+override_dh_auto_configure override_dh_auto_build override_dh_auto_test override_dh_auto_clean:
+
+override_dh_auto_install:
+	test -n "$(DIR)" && test -n "$(KAIZIAN_SHELL_DIR)" || { echo "rules: KAIZIAN_WELCOME_DIR and KAIZIAN_SHELL_DIR are empty" >&2; exit 1; }
+	test -f app/shell.qml && test -x app/kaizian-welcome
+	install -d $(P)$(DIR)
+	cp -a --no-preserve=ownership app/. $(P)$(DIR)/
+	rm -f $(P)$(DIR)/kaizian-welcome $(P)$(DIR)/kaizian-welcome.desktop
+	ln -sfn $(KAIZIAN_SHELL_DIR)/Commons $(P)$(DIR)/Commons
+	chmod -R u+rwX,go+rX,go-w $(P)$(DIR)
+	install -D -m 0755 app/kaizian-welcome $(P)/usr/bin/kaizian-welcome
+	install -D -m 0644 app/kaizian-welcome.desktop $(P)/usr/share/applications/kaizian-welcome.desktop
+
+# The image keeps the app's files as it copies them; dh_fixperms would change
+# some modes, and a package must install what the image does.
+override_dh_fixperms:
+	dh_fixperms -X$(DIR)
+
+# preinst: on an alpha install the folder is a copy dpkg does not own.
+override_dh_installdeb:
+	sed 's|@DIR@|$(DIR)|g' debian/preinst.in > debian/kaizian-welcome.preinst
+	dh_installdeb
+
+override_dh_gencontrol:
+	dh_gencontrol -- \
+		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
+		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)"

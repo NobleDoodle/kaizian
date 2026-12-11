@@ -2,9 +2,11 @@
 # Builds Kaizian's .deb packages, each in a fresh, memory-capped Debian 13 container with
 # trixie-backports. Pins are in debs/versions.env, packaging in debs/recipes/<name>/debian.
 #
-#   debs/build.sh [hyprbars] [keyring] [quickshell]     (podman + sudo)
+#   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome]     (podman + sudo)
 #       default: hyprbars, and keyring once its public key is in the recipe.
-#       quickshell is built only when named.
+#       quickshell, settings and welcome are built only when named.
+#       settings and welcome are Kaizian's own apps (apps/<name>, Phase 3A): they need the
+#       git history, and install where debs/paths.env says.
 #
 # Output in out/debs/ (KAIZIAN_DEBS_OUT changes it):
 #   *.deb        channel-neutral packages
@@ -123,6 +125,16 @@ inside() {
         cp -r /debs/recipes/quickshell/debian /build/src/
         package $pkg "$ver" "On-demand build on Debian 13's own Qt."
         ;;
+    settings|welcome)
+        pkg=kaizian-$name
+        ver=$KAIZIAN_UPSTREAM+git$KAIZIAN_APP_STAMP-1kaizian$KAIZIAN_APPS_REV~deb13
+        apt_setup ""
+        mkdir -p /build/src
+        cp -a /apps/$name /build/src/app
+        cp -r /debs/recipes/$pkg/debian /build/src/
+        export SOURCE_DATE_EPOCH=$KAIZIAN_APP_EPOCH
+        package $pkg "$ver" "Kaizian's $name app at ${KAIZIAN_APP_STAMP#*.}."
+        ;;
     keyring)
         pkg=kaizian-archive-keyring
         ver=$KEYRING_UPSTREAM-1kaizian$KEYRING_REV~deb13
@@ -173,7 +185,7 @@ VERSIONS=$(realpath "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}")
 OUT=${KAIZIAN_DEBS_OUT:-$REPO/out/debs}
 KEY=$REPO/debs/recipes/kaizian-archive-keyring/kaizian-archive-keyring.asc
 
-want=("$@")
+want=("$@") apps=()
 if ((${#want[@]} == 0)); then
     want=(hyprbars)
     if [[ -f $KEY ]]; then want+=(keyring); else echo "== keyring skipped: no archive key yet (see ${KEY%/*}/README.md)"; fi
@@ -182,7 +194,8 @@ for name in "${want[@]}"; do
     case $name in
         hyprbars|quickshell) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone" ;;
         keyring) [[ -f $KEY || -n ${KAIZIAN_TEST_KEY:-} ]] || die "no archive key: see ${KEY%/*}/README.md (KAIZIAN_TEST_KEY=1 tests the packaging)" ;;
-        *) die "unknown package $name (hyprbars, keyring, quickshell)" ;;
+        settings|welcome) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone"; apps+=("apps/$name") ;;
+        *) die "unknown package $name (hyprbars, keyring, quickshell, settings, welcome)" ;;
     esac
 done
 [[ -z ${KAIZIAN_TEST_KEY:-} ]] || OUT=$REPO/out/debs-testkey
@@ -190,22 +203,49 @@ done
 if [[ -z ${KAIZIAN_GIT_COMMIT:-} ]]; then
     KAIZIAN_GIT_COMMIT=$(git -C "$REPO" rev-parse HEAD 2>/dev/null) || die "no git here: set KAIZIAN_GIT_COMMIT and KAIZIAN_GIT_BRANCH"
     KAIZIAN_GIT_BRANCH=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
-    [[ -z $(git -C "$REPO" status --porcelain -- debs) ]] || KAIZIAN_GIT_COMMIT+=-dirty     # promote.sh refuses these
+    [[ -z $(git -C "$REPO" status --porcelain -- debs "${apps[@]}") ]] || KAIZIAN_GIT_COMMIT+=-dirty     # promote.sh refuses these
 fi
 # Pins that are not the checkout's are not in any commit either.
 cmp -s "$VERSIONS" "$REPO/debs/versions.env" || KAIZIAN_GIT_COMMIT=${KAIZIAN_GIT_COMMIT%-dirty}-dirty
 [[ $KAIZIAN_GIT_COMMIT =~ ^[0-9a-f]{40}(-dirty)?$ && -n ${KAIZIAN_GIT_BRANCH:-} ]] || die "KAIZIAN_GIT_COMMIT must be a full commit, with KAIZIAN_GIT_BRANCH"
 
+# Kaizian's own apps: where they install (debs/paths.env), and the desktop tree whose shell
+# modules they link to, which is where chroot/desktop.sh puts base/.
+if ((${#apps[@]})); then
+    # shellcheck source=paths.env
+    . "$REPO/debs/paths.env"
+    [[ -n $KAIZIAN_TREE ]] ||
+        KAIZIAN_TREE=$(awk -F= '/^[A-Z]+=\/usr\/share\/[a-z]+$/ { print $2; exit }' "$REPO/chroot/desktop.sh")
+    [[ $KAIZIAN_TREE == /usr/share/* && -d $REPO/base/shell/Commons && -d $REPO/base/shell/Ui ]] ||
+        die "no desktop tree path (KAIZIAN_TREE in debs/paths.env) or no base/shell/{Commons,Ui}"
+    for d in "$KAIZIAN_SETTINGS_DIR" "$KAIZIAN_WELCOME_DIR"; do
+        [[ $d == /usr/share/?*/?* ]] || die "$d: an app installs under /usr/share"
+    done
+    git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "settings and welcome need the git history: build from a clone"
+fi
+# app_stamp <name> -> "<YYYYMMDD>.<shortsha> <epoch>" of the last commit touching the app
+app_stamp() {
+    local h
+    h=$(git -C "$REPO" log -1 --format='%cd %ct %H' --date=format:%Y%m%d -- "apps/$1" "debs/recipes/kaizian-$1")
+    [[ -n $h ]] || die "no commit touches apps/$1"
+    set -- $h
+    echo "$1.${3:0:7} $2"
+}
+
 mkdir -p "$OUT"
 for name in "${want[@]}"; do
-    mem=4g; jobs=3
+    mem=4g; jobs=3 stamp="" epoch=""
     [[ $name != quickshell ]] || { mem=8g; jobs=4; }
+    case $name in settings|welcome) mem=2g; read -r stamp epoch < <(app_stamp "$name") ;; esac
     echo "== $name"
     # Host networking: Kaizian's firewall denies routed traffic, so a bridged container has none.
     sudo podman run --rm --network host --memory=$mem --memory-swap=$mem \
-        -v "$REPO/debs":/debs:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
+        -v "$REPO/debs":/debs:ro -v "$REPO/apps":/apps:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
         -e JOBS=$jobs -e OWNER="$(id -u):$(id -g)" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
         -e KAIZIAN_GIT_COMMIT="$KAIZIAN_GIT_COMMIT" -e KAIZIAN_GIT_BRANCH="$KAIZIAN_GIT_BRANCH" \
+        -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" \
+        -e KAIZIAN_SHELL_DIR="${KAIZIAN_TREE:+$KAIZIAN_TREE/shell}" \
+        -e KAIZIAN_SETTINGS_DIR="${KAIZIAN_SETTINGS_DIR:-}" -e KAIZIAN_WELCOME_DIR="${KAIZIAN_WELCOME_DIR:-}" \
         "$DEBIAN_IMAGE" bash /debs/build.sh --inside "$name"
 done
 echo "== $OUT"

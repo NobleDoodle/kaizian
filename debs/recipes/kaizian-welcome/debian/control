@@ -1,0 +1,24 @@
+Source: kaizian-welcome
+Section: x11
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-welcome
+Architecture: all
+Depends: ${misc:Depends},
+ quickshell,
+ qml6-module-qtquick,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ jq
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: Kaizian's first-login welcome
+ Walks a new account through its default apps (browser, terminal, shell,
+ editor, AI agent, dictation), run by kaizian-welcome with Quickshell
+ (qs -p). It takes the theme from the desktop shell's Commons module, which
+ it links to, so it needs Kaizian's desktop tree to start.
