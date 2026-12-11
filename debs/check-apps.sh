@@ -35,7 +35,8 @@ listing() {
         [[ -e $p || -L $p ]] || { echo "missing $p"; continue; }
         find "$p" -printf '%y %m %u:%g %p\n'
     done | while read -r y m o path; do
-        if [[ $y == l ]]; then m=-; target=" -> $(readlink -m "$path")"; else target=""
+        if [[ $y == missing ]]; then echo "missing $m"; continue
+        elif [[ $y == l ]]; then m=-; target=" -> $(readlink -m "$path")"; else target=""
             [[ ${1:-} == --raw ]] || m=$(printf '%o' $((8#$m & ~8#022)))
         fi
         echo "$y $m $o $path$target"
@@ -68,7 +69,7 @@ inside() {
         image_way
         listing > /out/image.list
         listing --raw | while read -r y m o path; do
-            [[ $y == l ]] || (( (8#$m & 8#022) == 0 )) || echo "$path"
+            [[ $y == l || $y == missing ]] || (( (8#$m & 8#022) == 0 )) || echo "$path"
         done > /out/image-writable.list
         ;;
     package)
