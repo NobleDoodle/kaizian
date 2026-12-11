@@ -216,7 +216,9 @@ defaults_brave_extensions() {
     # Time for Dark Reader to start (its help tab opens here, unseen) and for the
     # preferences to be written; SIGTERM lets Brave save them.
     sleep 10
-    kill -TERM "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+    # The image build stops on any failing command, and a Brave stopped this way exits 143.
+    kill -TERM "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
     # Closed by a signal, Brave records a crash and offers to restore the session on
     # first use: record a normal exit.
     python3 - "$p/Default/Preferences" <<'PY' || warn "Brave Origin's profile could not be marked as closed normally"
