@@ -120,7 +120,7 @@ Package what [extras/build.sh](extras/build.sh) builds as `.deb`s in the signed 
 - [ ] Limine as a package (pinned, replacing the git clone in the image build; its EFI binary moves out of `/usr/local`, so `limine-snapper-sync` and the installer change with it: VM test).
 - [x] **Then:** `qtengine`, `capitaine-cursors`, `herdr`, `tzupdate`, `kaizian-disktree`.
 - [x] **Migrated apps**, from pinned upstream plus Kaizian's patches as `kaizian-hyprbars` is built: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver` (with `ttfx`). Forking stays a separate decision (4C). Packed as named; `ttfx` is its own package.
-- [ ] Publish: `debs/publish.sh build dev` with the packed extras (then test, stable), so `kaizian-update` updates them on installed machines; a migration takes the old copied files' place on alpha installs.
+- [ ] Publish: `debs/publish.sh build dev` with the packed extras (then test, stable), so `kaizian-update` updates them on installed machines (alpha installs are not migrated: see 3A).
 - [x] **Not packaged:** AI agent installers and `openclaw` (fast-moving; AI is optional), Helix and hex (upstream ships `.deb`s), Zen (fast releases; keep the verified installer), vendor apt repositories (Brave, Chrome, Edge, Vivaldi, Firefox, mise, Sublime Text) kept pinned with verified keyrings. The Zed and Emacs presets are scripts only and fold into `kaizian-desktop` (3A). `kaizian-quickshell` stays on demand only.
 
 ### 2F Rename Omarchy to Kaizian *(One Owner, Freeze Windows)*
@@ -149,7 +149,8 @@ Kaizian's own files become packages in the signed repo, so the ISO, the install 
 | Package | Contents |
 |---|---|
 | `kaizian-core` | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug`; the package layer, menu guards, browser wrapper, apt periodic settings |
-| `kaizian-desktop` | The desktop tree, Settings, Welcome, `kaizian-layout`, `kaizian-window`, fonts, uwsm environment, polkit policies, user units, `/etc/skel` defaults; `Depends:` on the desktop package set |
+| `kaizian-desktop` | The desktop tree, `kaizian-layout`, `kaizian-window`, fonts, uwsm environment, polkit policies, user units, `/etc/skel` defaults; `Depends:` on the desktop package set, `kaizian-settings` and `kaizian-welcome` |
+| `kaizian-settings`, `kaizian-welcome` | The Settings and Welcome apps, each its own package (recipes in `debs/recipes/`, checked by [debs/check-apps.sh](debs/check-apps.sh); plan in [debs/PACKAGES.md](debs/PACKAGES.md)) |
 | `kaizian-plugins` | Buoybar, dock, lock screen, msn-ctrl, runner, Pocket, LocalSend, Theme Sync |
 | `kaizian-themes` | `themes/` (about 146 MB; rarely changes, so desktop updates stay small) |
 | `kaizian-boot-limine` | Pinned Limine, kernel hooks, `limine-snapper-sync`, the boot look |
@@ -160,7 +161,9 @@ Kaizian's own files become packages in the signed repo, so the ISO, the install 
 - [ ] **Nothing in `/usr/local`:** packages install to `/usr`. `kaizian-core` removes the raw copies alpha installs carry in `/usr/local` (`/usr/local/bin` comes before `/usr/bin` in `PATH`, so a stale copy would hide the packaged one) and the files left in the old desktop tree.
 - [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`.
 
-**Phase 3 is done when** every Kaizian file is installed by a package, alpha installs have moved onto them cleanly, and `kaizian-update` updates every Kaizian file.
+- **Alpha installs are not migrated** (decided 2026-12-11): 0.1.x alpha installs keep their copied files and are reinstalled from a 1.0-era ISO; no migration installs the first packages on them.
+
+**Phase 3 is done when** every Kaizian file is installed by a package and `kaizian-update` updates every Kaizian file.
 
 ---
 

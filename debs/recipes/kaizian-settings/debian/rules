@@ -1,0 +1,41 @@
+#!/usr/bin/make -f
+# Settings as chroot/desktop.sh (desktop_settings_app) installs it, from apps/settings, which
+# debs/build.sh copies to app/. Paths come from debs/build.sh, so the 2F rename moves them
+# in one place:
+#   KAIZIAN_SETTINGS_DIR   where the app lives (/usr/share/kaizian/settings)
+#   KAIZIAN_SHELL_DIR      the desktop shell's modules; Commons and Ui link into it
+P := debian/kaizian-settings
+DIR := $(KAIZIAN_SETTINGS_DIR)
+
+%:
+	dh $@
+
+override_dh_auto_configure override_dh_auto_build override_dh_auto_test override_dh_auto_clean:
+
+override_dh_auto_install:
+	test -n "$(DIR)" && test -n "$(KAIZIAN_SHELL_DIR)" || { echo "rules: KAIZIAN_SETTINGS_DIR and KAIZIAN_SHELL_DIR are empty" >&2; exit 1; }
+	test -f app/shell.qml && test -x app/kaizian-settings
+	install -d $(P)$(DIR)
+	cp -a --no-preserve=ownership app/. $(P)$(DIR)/
+	rm -f $(P)$(DIR)/kaizian-settings $(P)$(DIR)/kaizian-settings.desktop
+	ln -sfn $(KAIZIAN_SHELL_DIR)/Commons $(P)$(DIR)/Commons
+	ln -sfn $(KAIZIAN_SHELL_DIR)/Ui $(P)$(DIR)/Ui
+	chmod -R u+rwX,go+rX,go-w $(P)$(DIR)
+	install -D -m 0755 app/kaizian-settings $(P)/usr/bin/kaizian-settings
+	install -D -m 0644 app/kaizian-settings.desktop $(P)/usr/share/applications/kaizian-settings.desktop
+	install -D -m 0644 app/icon.png $(P)/usr/share/icons/hicolor/256x256/apps/kaizian-settings.png
+
+# The image keeps scripts in lib/ and sections/ as it copies them; dh_fixperms would change
+# some modes, and a package must install what the image does.
+override_dh_fixperms:
+	dh_fixperms -X$(DIR)
+
+# preinst: on an alpha install the folder is a copy dpkg does not own.
+override_dh_installdeb:
+	sed 's|@DIR@|$(DIR)|g' debian/preinst.in > debian/kaizian-settings.preinst
+	dh_installdeb
+
+override_dh_gencontrol:
+	dh_gencontrol -- \
+		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
+		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)"
