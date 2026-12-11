@@ -8,6 +8,9 @@ set -e
 TREE=@TREE@
 
 if [ "$1" = configure ]; then
+    # desktop_skel: Kaizian's versions of other packages' files (/etc/skel/.bashrc), diverted
+    # aside by preinst.
+#KAIZIAN_DIVERT_PUT#
     # desktop_wire: the desktop's sudo rules are for the wheel group, which Debian lacks.
     getent group wheel >/dev/null || groupadd --system wheel
     visudo -cq || { echo "kaizian-desktop: the sudo rules do not parse" >&2; exit 1; }

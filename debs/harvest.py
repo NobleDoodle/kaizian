@@ -109,6 +109,8 @@ def relocate(path, pairs):
 
 
 NAME_CHAR = re.compile(rb"[A-Za-z0-9._-]")
+# Where a package keeps its versions of other packages' files (packages.map "divert:").
+DIVERTED = "/usr/share/kaizian/diverted"
 
 
 def rewrite(data, pairs):
@@ -168,10 +170,12 @@ def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree):
             if before[p] != after[p] and t != "d":
                 pkg, n = rule_for(p, "divert")
                 if pkg is not None:
-                    # Another package's file the image replaces: the package ships its own
-                    # and diverts the other's aside (dpkg-divert, in the recipe's scripts).
+                    # Another package's file the image replaces: the package diverts the
+                    # other aside (preinst) and puts the image's version in its place
+                    # (postinst) from DIVERTED. Not shipped at the path itself: dpkg asks
+                    # about a conffile shipped where another package's was diverted from.
                     diverts.append((pkg, p))
-                    staged.append((pkg, t, mode, data, p, relocate(p, pairs)))
+                    staged.append((pkg, t, mode, data, p, DIVERTED + p))
                     used.add(n)
                     continue
                 pkg, n = rule_for(p, "edit")

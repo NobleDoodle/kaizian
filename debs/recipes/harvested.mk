@@ -23,8 +23,9 @@ override_dh_fixperms override_dh_strip override_dh_dwz override_dh_shlibdeps ove
 
 # Maintainer scripts: @TREE@ is the desktop tree, @TREEVAR@ its environment variable;
 # #KAIZIAN_UNITS# / #KAIZIAN_UNITS_UNDO# become the systemctl calls for the units the image's
-# steps enabled or masked (units.list), #KAIZIAN_DIVERT# / #KAIZIAN_DIVERT_UNDO# the
-# dpkg-divert calls for other packages' files the image replaces (diverts.list).
+# steps enabled or masked (units.list); #KAIZIAN_DIVERT#, #KAIZIAN_DIVERT_PUT# and
+# #KAIZIAN_DIVERT_UNDO# divert other packages' files the image replaces (diverts.list), put
+# the image's version in place from /usr/share/kaizian/diverted, and undo both.
 override_dh_installdeb:
 	set -e; for s in postinst postrm preinst prerm; do \
 		[ -f debian/$$s.in ] || continue; \
@@ -36,11 +37,13 @@ override_dh_installdeb:
 				un[n] = "    systemctl " g undo " " unit " >/dev/null 2>&1 || true" } next } \
 			/^#KAIZIAN_UNITS#$$/ { for (i = 1; i <= n; i++) print do_[i]; next } \
 			FILENAME ~ /diverts\.list$$/ { if ($$1 == p) { \
-				dv[++m] = "    dpkg-divert --package " p " --add --rename --divert " $$2 ".distrib " $$2 " >/dev/null"; \
-				ud[m] = "    dpkg-divert --package " p " --remove --rename --divert " $$2 ".distrib " $$2 " >/dev/null" } next } \
+				dv[++m] = "    dpkg-divert --package " p " --add --rename --divert " $$2 ".distrib " $$2 " >/dev/null 2>&1"; \
+				put[m] = "    cp -p /usr/share/kaizian/diverted" $$2 " " $$2; \
+				ud[m] = "    rm -f " $$2 "; dpkg-divert --package " p " --remove --rename --divert " $$2 ".distrib " $$2 " >/dev/null" } next } \
 			/^#KAIZIAN_UNITS_UNDO#$$/ { for (i = 1; i <= n; i++) print un[i]; next } \
 			/^#KAIZIAN_DIVERT#$$/ { for (i = 1; i <= m; i++) print dv[i]; next } \
 			/^#KAIZIAN_DIVERT_UNDO#$$/ { for (i = 1; i <= m; i++) print ud[i]; next } \
+			/^#KAIZIAN_DIVERT_PUT#$$/ { for (i = 1; i <= m; i++) print put[i]; next } \
 			{ gsub(/@TREE@/, tree); gsub(/@TREEVAR@/, treevar); print }' tree="$(KAIZIAN_TREE)" treevar="$(TREEVAR)" \
 			$(KAIZIAN_HARVEST)/units.list $(KAIZIAN_HARVEST)/diverts.list debian/$$s.in > debian/$(P).$$s; \
 	done
