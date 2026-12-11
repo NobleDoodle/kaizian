@@ -504,4 +504,19 @@ desktop_user() {
     done
     [[ -s $u_home/.local/state/omarchy/current/theme.name ]] && info "theme: $(cat "$u_home/.local/state/omarchy/current/theme.name")" ||
         warn "no theme was set for $USERNAME"
+    # The theme above is set headless, which skips the browser policy (it needs root), so
+    # Brave would start unthemed until the first theme switch. Write it here, as root, from
+    # the theme's chromium.theme, the way omarchy-theme-set-browser does.
+    local color
+    color=$(bash -c 'source "$1/install/helpers/browser-policy.sh"
+        f=$2/.local/state/omarchy/current/theme/chromium.theme
+        [[ -f $f ]] && browser_policy_theme_hex "$(<"$f")" || printf %s "$BROWSER_POLICY_DEFAULT_COLOR"' \
+        _ "$OMARCHY" "$u_home")
+    if [[ $color =~ ^#[0-9a-f]{6}$ ]]; then
+        "$OMARCHY/bin/omarchy-theme-set-browser-policy" "${color#\#}" ||
+            warn "the browser theme color was not written"
+        info "browser theme color: $color"
+    else
+        warn "no browser theme color for $USERNAME's theme"
+    fi
 }
