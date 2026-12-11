@@ -1,11 +1,11 @@
 # Editor used by CLI
-export EDITOR="${EDITOR:-omarchy-launch-editor --inline}"
+export EDITOR="${EDITOR:-kaizian-launch-editor --inline}"
 export SUDO_EDITOR="$EDITOR"
 
 # Used by terminal programs (like gh) to open URLs detached from the terminal
 # process tree. Shell-scoped on purpose: exporting BROWSER session-wide makes
 # xdg-settings refuse to change the default browser.
-export BROWSER="${BROWSER:-omarchy-launch-browser}"
+export BROWSER="${BROWSER:-kaizian-launch-browser}"
 export BAT_THEME=ansi
 
 # Color man pages with bat
@@ -14,8 +14,8 @@ export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # Idempotent — already sourced by /etc/skel/.bashrc; re-source here only when
 # this shell hasn't run it yet (e.g. SSH or non-interactive non-login bash).
-if [ -z "${_OMARCHY_ENV_BOOTSTRAPPED:-}" ] && [ -r /usr/share/omarchy/default/bash/env-bootstrap ]; then
-  . /usr/share/omarchy/default/bash/env-bootstrap
+if [ -z "${_KAIZIAN_ENV_BOOTSTRAPPED:-}" ] && [ -r /usr/share/kaizian/default/bash/env-bootstrap ]; then
+  . /usr/share/kaizian/default/bash/env-bootstrap
 fi
 
 # /etc/profile.d/locale.sh is what puts /etc/locale.conf into the environment,
@@ -35,9 +35,9 @@ fi
 # session's Wayland display inside herdr panes without exporting it to plain
 # SSH sessions (where kaizian-launch-editor falls back to vi).
 if [[ ${HERDR_ENV:-} == 1 && -z ${WAYLAND_DISPLAY:-} ]]; then
-  _omarchy_wayland=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^WAYLAND_DISPLAY=//p')
-  [[ -n $_omarchy_wayland && -S ${XDG_RUNTIME_DIR:-/run/user/$UID}/$_omarchy_wayland ]] && export WAYLAND_DISPLAY=$_omarchy_wayland
-  unset _omarchy_wayland
+  _kaizian_wayland=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^WAYLAND_DISPLAY=//p')
+  [[ -n $_kaizian_wayland && -S ${XDG_RUNTIME_DIR:-/run/user/$UID}/$_kaizian_wayland ]] && export WAYLAND_DISPLAY=$_kaizian_wayland
+  unset _kaizian_wayland
 fi
 
 case ":$PATH:" in

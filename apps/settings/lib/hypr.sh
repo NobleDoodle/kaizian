@@ -654,8 +654,8 @@ extras_set() {
 # by leaf, so Speed scales what is on screen instead of putting Kaizian's
 # stock set back. Still read from files rather than the running config, for
 # the reason above; the managed file is not one of them.
-omarchy_animations() {
-  local source="${OMARCHY_PATH:-/usr/share/omarchy}/default/hypr/looknfeel.lua"
+kaizian_animations() {
+  local source="${KAIZIAN_PATH:-/usr/share/kaizian}/default/hypr/looknfeel.lua"
   python3 -I "$OMACONTROL_LIB/hypr_user.py" animations "$HYPR_DIR" "$source" 2>/dev/null
 }
 
@@ -707,7 +707,7 @@ render_extras_lua() {
   [[ $speed == 1 || -z $speed ]] && return 0
   echo ""
   echo "-- Animation speed: the animations in force, every speed multiplied by $speed."
-  omarchy_animations | while read -r line; do
+  kaizian_animations | while read -r line; do
     awk -v factor="$speed" '
       {
         line = $0

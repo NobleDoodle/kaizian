@@ -1,13 +1,13 @@
 #!/usr/bin/ash
 # Takes the splash down. In the initramfs (an emergency shell, or a passphrase
 # asked on the console), seatd hands the console back in text mode with its
-# keyboard on as sway goes. In the real root, whose omarchy-splash-stop.service
+# keyboard on as sway goes. In the real root, whose kaizian-splash-stop.service
 # runs this with /bin/sh just before the login screen, seatd most likely can't:
 # its root is still the initramfs, whose /dev switch_root moved away, so the
 # console stays in graphics mode with its keyboard off ("The handoff to the
 # desktop" in docs/boot-splash.md).
 
-run=/run/omarchy-splash
+run=/run/kaizian-splash
 
 # Sends signal $1 to the splash's own processes among those named in the rest:
 # those systemd didn't start. The initramfs started them in the root cgroup,
@@ -39,7 +39,7 @@ if [ -n "$session" ] && [ "$(cat "/proc/$session/comm" 2>/dev/null)" = session ]
     progress=$(XDG_RUNTIME_DIR=$run/runtime timeout 1 quickshell ipc --pid "$ui" call splash progress 2>/dev/null) && break
   done
   case $progress in
-    none | [0-9]*) echo "$progress" >/run/omarchy-splash-progress ;;
+    none | [0-9]*) echo "$progress" >/run/kaizian-splash-progress ;;
   esac
   # Tells the session not to start the splash again (see session).
   touch "$run/stopping"

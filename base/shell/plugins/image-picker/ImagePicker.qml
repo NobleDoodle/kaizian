@@ -11,15 +11,15 @@ import "ImagePickerModel.js" as ImagePickerModel
 Item {
   id: root
 
-  // Injected by kaizian-shell; defaults to the session OMARCHY_PATH.
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  // Injected by kaizian-shell; defaults to the session KAIZIAN_PATH.
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property string stateHome: Quickshell.env("HOME") + "/.local/state"
-  property string userThemesPath: Quickshell.env("HOME") + "/.config/omarchy/themes"
-  property string imageDirs: Quickshell.env("OMARCHY_IMAGE_SELECTOR_DIRS") || Quickshell.env("OMARCHY_IMAGE_SELECTOR_DIR") || Quickshell.env("OMARCHY_STOCK_BACKGROUNDS_DIR") || (stateHome + "/omarchy/current/theme/backgrounds")
+  property string userThemesPath: Quickshell.env("HOME") + "/.config/kaizian/themes"
+  property string imageDirs: Quickshell.env("KAIZIAN_IMAGE_SELECTOR_DIRS") || Quickshell.env("KAIZIAN_IMAGE_SELECTOR_DIR") || Quickshell.env("KAIZIAN_STOCK_BACKGROUNDS_DIR") || (stateHome + "/kaizian/current/theme/backgrounds")
   property string imageRows: ""
   property string loadedImageRows: ""
-  property string selectionFile: Quickshell.env("OMARCHY_IMAGE_SELECTOR_SELECTION_FILE") || Quickshell.env("OMARCHY_BACKGROUND_SELECTION_FILE")
-  property string selectedImage: Quickshell.env("OMARCHY_IMAGE_SELECTOR_SELECTED")
+  property string selectionFile: Quickshell.env("KAIZIAN_IMAGE_SELECTOR_SELECTION_FILE") || Quickshell.env("KAIZIAN_BACKGROUND_SELECTION_FILE")
+  property string selectedImage: Quickshell.env("KAIZIAN_IMAGE_SELECTOR_SELECTED")
   property int selectedIndex: 0
   property bool imagesLoaded: false
   property bool opened: false
@@ -99,7 +99,7 @@ Item {
   }
 
   function scriptPath(name) {
-    return omarchyPath + "/shell/plugins/image-picker/" + name
+    return kaizianPath + "/shell/plugins/image-picker/" + name
   }
 
   function focusPicker() {
@@ -589,7 +589,7 @@ Item {
 
   FileView {
     id: themeNameFile
-    path: root.stateHome + "/omarchy/current/theme.name"
+    path: root.stateHome + "/kaizian/current/theme.name"
     watchChanges: true
     onFileChanged: {
       reload()
@@ -608,7 +608,7 @@ Item {
     id: backgroundRowsProc
     property bool queued: false
     property int activeGeneration: 0
-    command: [root.omarchyPath + "/bin/kaizian-theme-bg-switcher", "--print-rows"]
+    command: [root.kaizianPath + "/bin/kaizian-theme-bg-switcher", "--print-rows"]
     stdout: StdioCollector {
       onStreamFinished: {
         if (backgroundRowsProc.activeGeneration !== root.backgroundRowsGeneration) return
@@ -628,7 +628,7 @@ Item {
     id: currentBackgroundProc
     property bool queued: false
     property int activeGeneration: 0
-    command: ["readlink", "-f", root.stateHome + "/omarchy/current/background"]
+    command: ["readlink", "-f", root.stateHome + "/kaizian/current/background"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -658,7 +658,7 @@ Item {
   Process {
     id: themeRowsProc
     property bool queued: false
-    command: [root.omarchyPath + "/bin/kaizian-theme-switcher", "--print-rows"]
+    command: [root.kaizianPath + "/bin/kaizian-theme-switcher", "--print-rows"]
     stdout: StdioCollector {
       onStreamFinished: root.updateThemeRows(String(text || "").trim())
     }
@@ -689,7 +689,7 @@ Item {
 
   Process {
     id: stockThemesProc
-    command: ["find", root.omarchyPath + "/themes", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%f\n"]
+    command: ["find", root.kaizianPath + "/themes", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%f\n"]
     stdout: StdioCollector {
       onStreamFinished: root.stockThemeNames = ImagePickerModel.parseThemeNames(String(text || ""))
     }
@@ -827,7 +827,7 @@ Item {
     id: panel
     shown: root.opened
     shownKeyboardFocus: root.imagesLoaded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    WlrLayershell.namespace: "omarchy-image-selector"
+    WlrLayershell.namespace: "kaizian-image-selector"
 
     MouseArea {
       anchors.fill: parent

@@ -56,7 +56,7 @@ stage_packages() {
 }
 
 stage_desktop() {
-    log "Desktop: installing base/ into $OMARCHY"
+    log "Desktop: installing base/ into $KAIZIAN"
     desktop_tree
     desktop_wire
     desktop_skills
@@ -80,12 +80,12 @@ stage_user() {
         log "User $u"
         getent group wheel >/dev/null || groupadd --system wheel
         usermod -aG wheel "$u"
-        [[ -e $h/.config/kaizian ]] || runuser -u "$u" -- ln -s omarchy "$h/.config/kaizian"
-        runuser -u "$u" -- mkdir -p "$h/.config/omarchy/branding"
+        [[ -e $h/.config/kaizian ]] || runuser -u "$u" -- ln -s kaizian "$h/.config/kaizian"
+        runuser -u "$u" -- mkdir -p "$h/.config/kaizian/branding"
         local f src
         for f in about:icon screensaver:logo; do
-            src=$OMARCHY/${f#*:}.txt
-            dst=$h/.config/omarchy/branding/${f%%:*}.txt
+            src=$KAIZIAN/${f#*:}.txt
+            dst=$h/.config/kaizian/branding/${f%%:*}.txt
             if [[ -f $dst ]] && ! cmp -s "$src" "$dst"; then cp -p "$dst" "$dst.pre-kaizian"; fi
             install -o "$u" -g "$u" -m 0644 "$src" "$dst"
         done
@@ -101,21 +101,21 @@ stage_defaults() {
     for u in $(owners); do
         h=$(getent passwd "$u" | cut -d: -f6)
         log "Defaults for $u"
-        for f in .config/omarchy/shell.json .config/hypr/bindings.lua .config/hypr/hyprland.lua \
+        for f in .config/kaizian/shell.json .config/hypr/bindings.lua .config/hypr/hyprland.lua \
                  .config/ghostty/config .config/alacritty/alacritty.toml .config/kitty/kitty.conf; do
             [[ -f $h/$f ]] && cp -p "$h/$f" "$h/$f.pre-defaults-$stamp"
         done
         # Earlier live runs: OmaControl, then the Settings bar plugin, now the
         # kaizian-settings app. Their launcher entries would hide the system one.
-        rm -rf "$h/.config/omarchy/plugins/io.github.twiking.omacontrol" "$h/.config/omarchy/plugins/org.kaizian.settings"
+        rm -rf "$h/.config/kaizian/plugins/io.github.twiking.omacontrol" "$h/.config/kaizian/plugins/org.kaizian.settings"
         grep -qs '^X-OmaControl-Managed=true$' "$h/.local/share/applications/omacontrol.desktop" &&
             rm -f "$h/.local/share/applications/omacontrol.desktop"
         grep -qs '^X-Kaizian-Settings-Managed=true$' "$h/.local/share/applications/kaizian-settings.desktop" &&
             rm -f "$h/.local/share/applications/kaizian-settings.desktop"
         defaults_home "$h"
         # Agent skills: link Kaizian's into every agent's folder (drops the links to Omarchy's).
-        runuser -u "$u" -- env HOME="$h" OMARCHY_PATH="$OMARCHY" "$OMARCHY/bin/kaizian-agent-skills-link" >/dev/null || warn "agent skills not linked for $u"
-        chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr" "$h/.config/voxtype"
+        runuser -u "$u" -- env HOME="$h" KAIZIAN_PATH="$KAIZIAN" "$KAIZIAN/bin/kaizian-agent-skills-link" >/dev/null || warn "agent skills not linked for $u"
+        chown -R "$u:$u" "$h/.config/kaizian" "$h/.config/hypr" "$h/.config/voxtype"
         for f in .config/ghostty .config/alacritty .config/kitty .config/foot .config/fontconfig .config/BraveSoftware .local/share/icons .local/state/hyprchroma .local/state/kaizian; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
     done
     return 0

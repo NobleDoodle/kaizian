@@ -83,7 +83,7 @@ test("a new settings file gets Kaizian's defaults", () => {
     webSearch: "duckduckgo",
     uiZoom: 1.1,
     animationSpeed: 1,
-    theme: "omarchy"
+    theme: "kaizian"
   })
   assert.deepEqual(r.doc.general, Schema.generalDefaults)
   assert.notEqual(r.doc.general, Schema.generalDefaults, "the document has its own copy")
@@ -95,7 +95,7 @@ test("existing settings keep their values", () => {
   const general = {
     windowMode: "expanded", showFavoritesInCompactMode: true, windowPresentationMode: "mouse-screen",
     popToRootTimeout: 90, escapeKeyBehavior: "pop-back-or-close", navigationBindings: "emacs",
-    rootSearchSensitivity: "medium", uiZoom: 1, theme: "omarchy"
+    rootSearchSensitivity: "medium", uiZoom: 1, theme: "kaizian"
   }
   const upgraded = Migrate.migrate({ general, commands: {}, schemaVersion: 1 }, Schema.settingsMigrations, 1).doc
   assert.deepEqual(upgraded.general, { ...general, animationSpeed: 1, webSearch: "google" })

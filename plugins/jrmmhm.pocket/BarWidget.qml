@@ -59,7 +59,7 @@ BarWidget {
   // inline write rebuilds the entry from `settings` (0019). So the pocket reads
   // its own entry from the file, and while the host is still handing it the
   // slot's frozen copy, takes the file's instead. docs/decisions/0025.
-  property string configPath: Quickshell.env("HOME") + "/.config/omarchy/shell.json"
+  property string configPath: Quickshell.env("HOME") + "/.config/kaizian/shell.json"
 
   // The file's copy once it has been taken over, or null.
   property var adoptedSettings: null

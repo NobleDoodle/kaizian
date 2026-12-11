@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Wait for the desktop notification server to accept notifications
-# omarchy:args=[timeout-seconds]
-# omarchy:hidden=true
+# kaizian:summary=Wait for the desktop notification server to accept notifications
+# kaizian:args=[timeout-seconds]
+# kaizian:hidden=true
 
 set -uo pipefail
 

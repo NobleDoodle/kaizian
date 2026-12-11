@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Wait at login until this user can open the camera media devices
-# omarchy:hidden=true
+# kaizian:summary=Wait at login until this user can open the camera media devices
+# kaizian:hidden=true
 
 # libcamera opens every camera's media device once, when WirePlumber starts,
 # and does not look again when access arrives later. At login the user manager
@@ -12,8 +12,8 @@
 # their cameras reach PipeWire through libcamera alone, while PipeWire's V4L2
 # monitor watches its devices and finds a webcam once access arrives.
 
-media_path=${OMARCHY_MEDIA_DEVICES_PATH:-/dev}
-tries=${OMARCHY_CAMERA_ACCESS_TRIES:-50}
+media_path=${KAIZIAN_MEDIA_DEVICES_PATH:-/dev}
+tries=${KAIZIAN_CAMERA_ACCESS_TRIES:-50}
 
 devices=()
 if kaizian-hw-aarch64-qualcomm; then

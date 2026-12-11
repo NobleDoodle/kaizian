@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Let an integrated AMD or Intel GPU map all of RAM but 8 GiB from the next boot
-# omarchy:requires-sudo=true
-# omarchy:hidden=true
+# kaizian:summary=Let an integrated AMD or Intel GPU map all of RAM but 8 GiB from the next boot
+# kaizian:requires-sudo=true
+# kaizian:hidden=true
 
 set -euo pipefail
 
@@ -10,7 +10,7 @@ set -euo pipefail
 # like Strix Halo, or Intel graphics on the xe driver like the Arc B390, has
 # next to no VRAM of its own, so that is all the GPU can use: a 64 GB machine
 # can't load a 38 GiB local model. Raise the cap to all of RAM but 8 GiB for
-# the desktop, the reserve omarchy-local-ai keeps too. It is a limit, not a
+# the desktop, the reserve kaizian-local-ai keeps too. It is a limit, not a
 # reservation: the RAM stays the desktop's while the GPU doesn't hold it. On
 # 16 GB or less the default is already as high, so nothing is set.
 #
@@ -18,18 +18,18 @@ set -euo pipefail
 # at all of RAM, leaving the cap as the only limit, so this writes a boot
 # setting and builds nothing; the caller rebuilds the boot image, and the new
 # cap applies from the next boot. The parameter group keeps the name it had
-# when only AMD got it, which omarchy-local-ai reads to tell a raise is waiting.
+# when only AMD got it, which kaizian-local-ai reads to tell a raise is waiting.
 
 # Written through kaizian-boot-cmdline as the amd-gpu-memory group; the test
 # seam names the group's file.
-drop_in="${OMARCHY_AMD_GPU_MEMORY_CONF:-/etc/kaizian/cmdline.d/amd-gpu-memory.conf}"
-pci_devices_path="${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
-meminfo="${OMARCHY_MEMINFO:-/proc/meminfo}"
+drop_in="${KAIZIAN_AMD_GPU_MEMORY_CONF:-/etc/kaizian/cmdline.d/amd-gpu-memory.conf}"
+pci_devices_path="${KAIZIAN_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
+meminfo="${KAIZIAN_MEMINFO:-/proc/meminfo}"
 reserve_kib=$(( 8 * 1024 * 1024 ))
 
 # An AMD display controller, or Intel's integrated graphics, which is always
 # the device at 00:02.0, on xe. The older i915 driver's GPUs are left alone:
-# omarchy-local-ai runs no model on them.
+# kaizian-local-ai runs no model on them.
 unified_gpu() {
   local device vendor
 
@@ -58,7 +58,7 @@ if (( pages <= total_kib / 2 / page_kib )); then
 fi
 
 cmdline() {
-  OMARCHY_BOOT_LIMINE_DROPINS=$(dirname "$drop_in") kaizian-boot-cmdline "$1" "$(basename "$drop_in" .conf)" "${@:2}"
+  KAIZIAN_BOOT_LIMINE_DROPINS=$(dirname "$drop_in") kaizian-boot-cmdline "$1" "$(basename "$drop_in" .conf)" "${@:2}"
 }
 
 if [[ $(cmdline get) == "ttm.pages_limit=$pages" ]]; then

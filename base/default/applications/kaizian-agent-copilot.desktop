@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=GitHub Copilot
+Comment=Start GitHub Copilot in a terminal
+Exec=kaizian-agent --agent copilot --app-id=org.kaizian.copilot
+Icon=kaizian-agent-copilot
+X-Kaizian-Titlebar-Icon=kaizian-agent-copilot-logo
+StartupWMClass=org.kaizian.copilot
+Terminal=false
+Type=Application
+Categories=Development;
+X-Kaizian-Dock-Click=new

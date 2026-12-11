@@ -1,5 +1,5 @@
 #!/bin/bash
 
-# omarchy:summary=Launch or attach to the Work tmux session in a terminal
+# kaizian:summary=Launch or attach to the Work tmux session in a terminal
 
 exec kaizian-launch-terminal bash -c "tmux attach || tmux new -s Work"

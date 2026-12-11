@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# omarchy:summary=Measure Kaizian CLI response times
-# omarchy:args=[--repeat=<count>]
-# omarchy:examples=kaizian dev benchmark cli | kaizian dev benchmark cli --repeat=10
+# kaizian:summary=Measure Kaizian CLI response times
+# kaizian:args=[--repeat=<count>]
+# kaizian:examples=kaizian dev benchmark cli | kaizian dev benchmark cli --repeat=10
 
 set -euo pipefail
 
-OMARCHY_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-CLI="$OMARCHY_BIN_DIR/omarchy"
+KAIZIAN_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+CLI="$KAIZIAN_BIN_DIR/kaizian"
 REPEAT=5
 
 show_help() {
   cat <<'EOF'
 Usage:
-  omarchy dev benchmark cli [--repeat=<count>]
+  kaizian dev benchmark cli [--repeat=<count>]
 
 Measure response times for common Kaizian CLI surfaces.
 
@@ -96,12 +96,12 @@ if [[ ! $REPEAT =~ ^[0-9]+$ ]] || (( REPEAT < 1 )); then
 fi
 
 printf 'Kaizian CLI benchmark (%d runs each)\n\n' "$REPEAT"
-run_case "omarchy" "$CLI"
-run_case "omarchy --help" "$CLI" --help
-run_case "omarchy commands" "$CLI" commands
-run_case "omarchy commands --json" "$CLI" commands --json
-run_case "omarchy commands --all --json" "$CLI" commands --all --json
-run_case "omarchy theme set --help" "$CLI" theme set --help
-run_case "omarchy screenshot --help" "$CLI" screenshot --help
-run_case "omarchy restart --help" "$CLI" restart --help
-run_case "omarchy theme current" "$CLI" theme current
+run_case "kaizian" "$CLI"
+run_case "kaizian --help" "$CLI" --help
+run_case "kaizian commands" "$CLI" commands
+run_case "kaizian commands --json" "$CLI" commands --json
+run_case "kaizian commands --all --json" "$CLI" commands --all --json
+run_case "kaizian theme set --help" "$CLI" theme set --help
+run_case "kaizian screenshot --help" "$CLI" screenshot --help
+run_case "kaizian restart --help" "$CLI" restart --help
+run_case "kaizian theme current" "$CLI" theme current

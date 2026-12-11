@@ -6,7 +6,7 @@
 #
 #   hypr_user.py put     <hypr_dir> <keyword> <lua-literal>
 #   hypr_user.py restore <hypr_dir> <keyword> <lua-literal-or-empty>
-#   hypr_user.py animations <hypr_dir> <omarchy looknfeel.lua>
+#   hypr_user.py animations <hypr_dir> <kaizian looknfeel.lua>
 #
 # put: the last active assignment of the option in their files (the one
 # Hyprland ends up using) has its value replaced where it stands, comment and

@@ -3,9 +3,9 @@
 # terminal modes stuck on. Detect the drop within a minute so the shell's ssh
 # wrapper can clean up and reconnect. ~/.ssh/config is read first and wins, so
 # users can still override these defaults per host.
-if [[ ! -f /etc/ssh/ssh_config.d/20-omarchy-keepalive.conf ]]; then
+if [[ ! -f /etc/ssh/ssh_config.d/20-kaizian-keepalive.conf ]]; then
   install -d -m 755 /etc/ssh/ssh_config.d
-  cat >/etc/ssh/ssh_config.d/20-omarchy-keepalive.conf <<'EOF'
+  cat >/etc/ssh/ssh_config.d/20-kaizian-keepalive.conf <<'EOF'
 # Kaizian: notice dropped connections quickly instead of hanging until TCP
 # times out. Settings in ~/.ssh/config take precedence over these defaults.
 Host *
@@ -13,5 +13,5 @@ Host *
   ServerAliveCountMax 3
   ConnectTimeout 10
 EOF
-  chmod 644 /etc/ssh/ssh_config.d/20-omarchy-keepalive.conf
+  chmod 644 /etc/ssh/ssh_config.d/20-kaizian-keepalive.conf
 fi

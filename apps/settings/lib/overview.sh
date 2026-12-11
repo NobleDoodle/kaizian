@@ -292,7 +292,7 @@ OVERVIEW_SWITCHES_RECHECK=60
 OVERVIEW_PERIPHERALS_RECHECK=300
 
 overview_watch() {
-  local state="$HOME_DIR/.local/state/omarchy" last next line rc wait_for
+  local state="$HOME_DIR/.local/state/kaizian" last next line rc wait_for
   local switches online low switches_at=$SECONDS low_at=$SECONDS
   local want_switches=0 want_online=0 want_low=0
   mkdir -p "$state/indicators" 2>/dev/null

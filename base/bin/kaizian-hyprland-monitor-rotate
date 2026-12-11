@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set a Hyprland monitor's rotation (the focused one by default)
-# omarchy:args=[--monitor NAME] [0|90|180|270]
-# omarchy:examples=kaizian hyprland monitor rotate | kaizian hyprland monitor rotate 90 | kaizian hyprland monitor rotate --monitor DP-2 270
+# kaizian:summary=Show or set a Hyprland monitor's rotation (the focused one by default)
+# kaizian:args=[--monitor NAME] [0|90|180|270]
+# kaizian:examples=kaizian hyprland monitor rotate | kaizian hyprland monitor rotate 90 | kaizian hyprland monitor rotate --monitor DP-2 270
 
 usage() {
   echo "Usage: kaizian-hyprland-monitor-rotate [--monitor NAME] [0|90|180|270]"

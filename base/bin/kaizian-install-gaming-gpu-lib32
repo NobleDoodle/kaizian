@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Turn on 32-bit packages and install the 32-bit graphics drivers games need
-# omarchy:group=install
-# omarchy:name=gaming gpu-lib32
-# omarchy:requires-sudo=true
+# kaizian:summary=Turn on 32-bit packages and install the 32-bit graphics drivers games need
+# kaizian:group=install
+# kaizian:name=gaming gpu-lib32
+# kaizian:requires-sudo=true
 
 set -e
 

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Print the sink whose volume and mute a given output really uses
-# omarchy:args=[sink-name]
-# omarchy:group=audio
-# omarchy:examples=kaizian audio output sink | kaizian audio output sink omarchy_speaker_tuning
+# kaizian:summary=Print the sink whose volume and mute a given output really uses
+# kaizian:args=[sink-name]
+# kaizian:group=audio
+# kaizian:examples=kaizian audio output sink | kaizian audio output sink kaizian_speaker_tuning
 
 set -uo pipefail
 

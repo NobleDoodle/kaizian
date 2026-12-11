@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Close all open windows
-# omarchy:args=[--wait]
+# kaizian:summary=Close all open windows
+# kaizian:args=[--wait]
 
 clients=$(hyprctl clients -j) || exit 1
 

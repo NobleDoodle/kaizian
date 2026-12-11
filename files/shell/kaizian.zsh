@@ -1,12 +1,13 @@
-# Kaizian's zsh setup: what Omarchy's bash setup ($OMARCHY_PATH/default/bash) gives bash,
+# Kaizian's zsh setup: what Omarchy's bash setup ($KAIZIAN_PATH/default/bash) gives bash,
 # for zsh: the environment, history and completion, mise, the starship prompt, zoxide, fzf
 # and the same aliases. Sourced from ~/.zshrc; put your own below that line.
 
-: "${OMARCHY_PATH:=/usr/share/omarchy}"; export OMARCHY_PATH
+: "${KAIZIAN_PATH:=/usr/share/kaizian}"; export KAIZIAN_PATH
+: "${OMARCHY_PATH:=$KAIZIAN_PATH}"; export OMARCHY_PATH   # for plugins written for upstream (compat shim)
 [[ :$PATH: == *":$HOME/.local/bin:"* ]] || export PATH="$PATH:$HOME/.local/bin"
-export EDITOR="${EDITOR:-omarchy-launch-editor --inline}"
+export EDITOR="${EDITOR:-kaizian-launch-editor --inline}"
 export SUDO_EDITOR="$EDITOR"
-export BROWSER="${BROWSER:-omarchy-launch-browser}"
+export BROWSER="${BROWSER:-kaizian-launch-browser}"
 export BAT_THEME=ansi
 export MANROFFOPT="-c"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
@@ -27,7 +28,7 @@ if (( $+commands[mise] )); then
   eval "$(mise activate zsh)"
 fi
 # Omarchy's agent accounts wrap the agent commands: their folder goes first, after mise.
-_kz_accounts=$HOME/.local/state/omarchy/agent-accounts/bin
+_kz_accounts=$HOME/.local/state/kaizian/agent-accounts/bin
 [[ -d $_kz_accounts ]] && path=($_kz_accounts ${path:#$_kz_accounts})
 unset _kz_accounts
 if [[ $TERM != dumb ]] && (( $+commands[starship] )); then
@@ -37,7 +38,7 @@ if (( $+commands[fzf] )); then
   source <(fzf --zsh 2>/dev/null)
 fi
 
-# Aliases, as Omarchy's bash has them ($OMARCHY_PATH/default/bash/aliases).
+# Aliases, as Omarchy's bash has them ($KAIZIAN_PATH/default/bash/aliases).
 if (( $+commands[eza] )); then
   alias ls='eza -lh --group-directories-first --icons=auto'
   alias lsa='ls -a'

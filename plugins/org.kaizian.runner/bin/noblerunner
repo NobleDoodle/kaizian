@@ -10,12 +10,12 @@ LEGACY_NAME="omacast"
 
 self=$(readlink -f "${BASH_SOURCE[0]}")
 repo=$(cd "$(dirname "$self")/.." && pwd -P)
-plugins_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins"
+plugins_dir="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins"
 plugin_link="$plugins_dir/$PLUGIN_ID"
 hypr_dir="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
 cli_link="$HOME/.local/bin/noblerunner"
 
-# A marketplace install (`omarchy plugin add`) is this repo cloned straight into
+# A marketplace install (`kaizian plugin add`) is this repo cloned straight into
 # the plugins dir. A development checkout lives elsewhere and is symlinked in.
 managed() { [[ $repo == "$(cd "$plugins_dir" 2>/dev/null && pwd -P)/$PLUGIN_ID" ]]; }
 
@@ -40,7 +40,7 @@ Launcher
 
 Setup
   install                Enable the plugin and link this CLI into ~/.local/bin
-                         (a development checkout is also linked into omarchy-shell)
+                         (a development checkout is also linked into kaizian-shell)
   uninstall              Disable and remove the plugin, offering to remove the hotkey
   setup hyprland         Choose the hotkey (Alt+Space, Super, Super+Space or Off);
                          it goes in ~/.config/hypr/noblerunner.lua
@@ -56,10 +56,10 @@ USAGE
 
 die() { echo "noblerunner: $*" >&2; exit 1; }
 
-ipc() { omarchy-shell "$IPC_TARGET" "$@"; }
+ipc() { kaizian-shell "$IPC_TARGET" "$@"; }
 
 need_shell() {
-  command -v omarchy-shell >/dev/null || die "omarchy-shell not found; noblerunner runs inside the Kaizian shell"
+  command -v kaizian-shell >/dev/null || die "kaizian-shell not found; noblerunner runs inside the Kaizian shell"
 }
 
 interactive() { [[ -t 0 && -t 1 ]]; }
@@ -95,15 +95,15 @@ remove_legacy_install() {
     [[ -L $link ]] || continue
     rm "$link" && echo "removed old link $link" && removed=1
   done
-  if omarchy plugin list --json 2>/dev/null | jq -e --arg id "$LEGACY_ID" 'any(.[]; .id == $id and .enabled)' >/dev/null 2>&1 ||
-    jq -e --arg id "$LEGACY_ID" '.plugins // [] | any(.id == $id)' "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json" >/dev/null 2>&1; then
-    omarchy plugin disable "$LEGACY_ID" >/dev/null 2>&1 && echo "disabled $LEGACY_ID"
+  if kaizian plugin list --json 2>/dev/null | jq -e --arg id "$LEGACY_ID" 'any(.[]; .id == $id and .enabled)' >/dev/null 2>&1 ||
+    jq -e --arg id "$LEGACY_ID" '.plugins // [] | any(.id == $id)' "${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/shell.json" >/dev/null 2>&1; then
+    kaizian plugin disable "$LEGACY_ID" >/dev/null 2>&1 && echo "disabled $LEGACY_ID"
   fi
   local old_cli="$HOME/.local/bin/$LEGACY_NAME"
   if [[ -L $old_cli && ( ! -e $old_cli || $(readlink "$old_cli") == "$repo"/* ) ]]; then
     rm "$old_cli" && echo "removed old $old_cli"
   fi
-  (( removed )) && omarchy-shell -q shell rescanPlugins
+  (( removed )) && kaizian-shell -q shell rescanPlugins
   return 0
 }
 
@@ -132,31 +132,31 @@ cmd_install() {
   if ! managed; then
     mkdir -p "$plugins_dir"
     if [[ -e $plugin_link && ! -L $plugin_link ]]; then
-      die "$plugin_link exists and is not a symlink; remove it with: omarchy plugin remove $PLUGIN_ID"
+      die "$plugin_link exists and is not a symlink; remove it with: kaizian plugin remove $PLUGIN_ID"
     fi
     ln -sfn "$repo" "$plugin_link"
     echo "linked $plugin_link -> $repo"
   fi
   link_cli
 
-  omarchy-shell -q shell rescanPlugins
+  kaizian-shell -q shell rescanPlugins
   local out i
   for i in $(seq 1 50); do
-    out=$(omarchy plugin enable "$PLUGIN_ID" 2>&1) && break
+    out=$(kaizian plugin enable "$PLUGIN_ID" 2>&1) && break
     [[ $out == *"not ready"* || $out == *"could not find"* || $out == *"not known"* ]] || break
     sleep 0.1
   done
   [[ -n $out ]] && echo "$out"
 
   for i in $(seq 1 100); do
-    if [[ $(omarchy-shell "$IPC_TARGET" ping 2>/dev/null) == "ok" ]]; then
+    if [[ $(kaizian-shell "$IPC_TARGET" ping 2>/dev/null) == "ok" ]]; then
       echo "noblerunner is running"
       [[ -f $hypr_dir/noblerunner.lua ]] || echo "bind a hotkey with: noblerunner setup hyprland"
       return 0
     fi
     sleep 0.1
   done
-  die "plugin did not answer; check the shell log with: qs log -n -p \"\$OMARCHY_PATH/shell\""
+  die "plugin did not answer; check the shell log with: qs log -n -p \"\$KAIZIAN_PATH/shell\""
 }
 
 cmd_uninstall() {
@@ -180,14 +180,14 @@ cmd_uninstall() {
   if managed; then
     local args=()
     (( assume_yes )) && args=(--yes)
-    exec omarchy plugin remove "$PLUGIN_ID" "${args[@]}"
+    exec kaizian plugin remove "$PLUGIN_ID" "${args[@]}"
   fi
-  omarchy plugin disable "$PLUGIN_ID" 2>/dev/null || true
+  kaizian plugin disable "$PLUGIN_ID" 2>/dev/null || true
   local link
   while IFS= read -r link; do
     [[ -n $link ]] && rm "$link" && echo "removed $link"
   done < <(installed_links)
-  omarchy-shell -q shell rescanPlugins
+  kaizian-shell -q shell rescanPlugins
 }
 
 need_checkout() {
@@ -487,8 +487,8 @@ cmd_doctor() {
     if "$@" >/dev/null 2>&1; then printf '  ok    %s\n' "$label"; else printf '  FAIL  %s\n' "$label"; bad=1; fi
   }
   echo "noblerunner doctor"
-  check "omarchy-shell is installed" command -v omarchy-shell
-  check "omarchy-shell is running" omarchy-shell shell ping
+  check "kaizian-shell is installed" command -v kaizian-shell
+  check "kaizian-shell is running" kaizian-shell shell ping
   check "socat is installed (fast shell IPC)" command -v socat
   check "Hyprland socket is reachable" hyprctl version
   if managed; then
@@ -496,9 +496,9 @@ cmd_doctor() {
   else
     check "plugin is linked into $plugins_dir" test -n "$(current_link)"
   fi
-  check "plugin is enabled" bash -c "omarchy plugin list --json 2>/dev/null | jq -e --arg id '$PLUGIN_ID' 'any(.[]; .id == \$id and .enabled)'"
-  check "plugin answers IPC" bash -c "[[ \$(omarchy-shell $IPC_TARGET ping) == ok ]]"
-  check "backend answers system.healthPing" bash -c "omarchy-shell $IPC_TARGET call system.healthPing '{}' | grep -q '\"ok\":true'"
+  check "plugin is enabled" bash -c "kaizian plugin list --json 2>/dev/null | jq -e --arg id '$PLUGIN_ID' 'any(.[]; .id == \$id and .enabled)'"
+  check "plugin answers IPC" bash -c "[[ \$(kaizian-shell $IPC_TARGET ping) == ok ]]"
+  check "backend answers system.healthPing" bash -c "kaizian-shell $IPC_TARGET call system.healthPing '{}' | grep -q '\"ok\":true'"
   if [[ -x $repo/bin/noblerunner-search ]]; then
     printf '  ok    flea-search helper is built\n'
   else

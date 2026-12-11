@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set how dates, times, numbers and units are written
-# omarchy:args=[<code>|list|default]
-# omarchy:examples=kaizian region formats | kaizian region formats en-DK | kaizian region formats default | kaizian region formats list
+# kaizian:summary=Show or set how dates, times, numbers and units are written
+# kaizian:args=[<code>|list|default]
+# kaizian:examples=kaizian region formats | kaizian region formats en-DK | kaizian region formats default | kaizian region formats list
 
 set -euo pipefail
 
-locales_json=$OMARCHY_PATH/default/i18n/locales.json
-regions_json=$OMARCHY_PATH/default/i18n/regions.json
-samples_json=$OMARCHY_PATH/default/i18n/format-samples.json
+locales_json=$KAIZIAN_PATH/default/i18n/locales.json
+regions_json=$KAIZIAN_PATH/default/i18n/regions.json
+samples_json=$KAIZIAN_PATH/default/i18n/format-samples.json
 
 source kaizian-locale-session
 
@@ -16,9 +16,9 @@ source kaizian-locale-session
 # with the language, so the interface keeps speaking it.
 categories=(LC_TIME LC_NUMERIC LC_MONETARY LC_MEASUREMENT LC_PAPER)
 
-# uwsm sources this at login after 50-omarchy-language, so these win over the
+# uwsm sources this at login after 50-kaizian-language, so these win over the
 # LANG it sets for the categories they name.
-session_env=${XDG_CONFIG_HOME:-$HOME/.config}/uwsm/env.d/51-omarchy-region
+session_env=${XDG_CONFIG_HOME:-$HOME/.config}/uwsm/env.d/51-kaizian-region
 
 # Every code a format choice can name: the regions, then the languages, whose
 # locales are their own regions'.

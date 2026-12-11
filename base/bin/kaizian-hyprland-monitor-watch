@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Watch Hyprland monitor events and reconcile clamshell display state
-# omarchy:hidden=true
+# kaizian:summary=Watch Hyprland monitor events and reconcile clamshell display state
+# kaizian:hidden=true
 
 is_pgid_leader() {
   local stat="" pgrp=""
@@ -14,15 +14,15 @@ is_pgid_leader() {
 # Lead our own process group in-place (preserving PID and cgroup) so shutdown
 # stops every worker and stuck helper atomically with `kill -- -$$`, even when
 # launched in a shared process group (uwsm-app).
-if ! is_pgid_leader && [[ -z ${OMARCHY_MONITOR_WATCH_PGID:-} ]] && command -v setsid >/dev/null 2>&1; then
-  exec env OMARCHY_MONITOR_WATCH_PGID=1 setsid "$0" "$@"
+if ! is_pgid_leader && [[ -z ${KAIZIAN_MONITOR_WATCH_PGID:-} ]] && command -v setsid >/dev/null 2>&1; then
+  exec env KAIZIAN_MONITOR_WATCH_PGID=1 setsid "$0" "$@"
 fi
-unset OMARCHY_MONITOR_WATCH_PGID
+unset KAIZIAN_MONITOR_WATCH_PGID
 
 SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
-LOCK="${XDG_RUNTIME_DIR:-/tmp}/omarchy-monitor-clamshell.lock"
-MODELESS_LOCK="${XDG_RUNTIME_DIR:-/tmp}/omarchy-monitor-modeless.lock"
-BACKSTOP_SECONDS="${OMARCHY_CLAMSHELL_BACKSTOP_SECONDS:-60}"
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/kaizian-monitor-clamshell.lock"
+MODELESS_LOCK="${XDG_RUNTIME_DIR:-/tmp}/kaizian-monitor-modeless.lock"
+BACKSTOP_SECONDS="${KAIZIAN_CLAMSHELL_BACKSTOP_SECONDS:-60}"
 [[ $BACKSTOP_SECONDS =~ ^[1-9][0-9]*$ ]] || BACKSTOP_SECONDS=60
 socket_fd=""
 

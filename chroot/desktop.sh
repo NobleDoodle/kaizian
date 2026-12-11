@@ -6,7 +6,7 @@
 # What it installs: packages/kaizian-desktop.list.
 # Needs: HERE, SUITE (image); USERNAME, FULL_NAME, EMAIL, LOCALE (machine).
 
-OMARCHY=/usr/share/omarchy
+KAIZIAN=/usr/share/kaizian
 NF_VER=v3.5.1
 NF_SHA=04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf
 BG_VER=2026.12.01
@@ -64,21 +64,32 @@ desktop_packages() {
 
 }
 
-# The intact, already-patched, rebranded base desktop tree from base/ -> /usr/share/omarchy.
+# The intact, already-patched, rebranded base desktop tree from base/ -> /usr/share/kaizian.
 desktop_tree() {
-    log "Installing Kaizian base tree into $OMARCHY..."
+    log "Installing Kaizian base tree into $KAIZIAN..."
     [[ -d $HERE/base/bin && -d $HERE/base/shell ]] || die "no base tree in $HERE/base"
-    if [[ -d $OMARCHY/bin ]] && command -v rsync >/dev/null 2>&1; then
-        # Keep downloaded theme wallpapers and installed Kaizian skills when refreshing an existing tree.
-        rsync -a --delete --no-owner --no-group \
-            --exclude='/themes/*/backgrounds' --exclude='/default/agents/skills/kaizian*' \
-            "$HERE/base/" "$OMARCHY/"
+    # $KAIZIAN also holds Kaizian's own pieces beside the tree (pkg/, settings/, welcome/,
+    # previews/, compat/, profile/, ...), so only the tree's own entries are synced or replaced.
+    local e
+    mkdir -p "$KAIZIAN"
+    if command -v rsync >/dev/null 2>&1; then
+        # Keep downloaded theme wallpapers and installed Kaizian skills when refreshing.
+        for e in "$HERE"/base/* "$HERE"/base/.[!.]*; do
+            [[ -e $e ]] || continue
+            rsync -a --delete --no-owner --no-group \
+                --exclude='/themes/*/backgrounds' --exclude='/default/agents/skills/kaizian*' \
+                --exclude='/*/backgrounds' --exclude='/agents/skills/kaizian*' \
+                "$e" "$KAIZIAN/"
+        done
     else
-        rm -rf "$OMARCHY"; mkdir -p "$OMARCHY"
-        cp -a --no-preserve=ownership "$HERE/base/." "$OMARCHY/"
+        for e in "$HERE"/base/* "$HERE"/base/.[!.]*; do
+            [[ -e $e ]] || continue
+            rm -rf "${KAIZIAN:?}/${e##*/}"
+            cp -a --no-preserve=ownership "$e" "$KAIZIAN/"
+        done
     fi
-    chmod 0755 "$OMARCHY"
-    chmod -R a+rX "$OMARCHY"
+    chmod 0755 "$KAIZIAN"
+    chmod -R a+rX "$KAIZIAN"
 }
 
 # Kaizian's own system commands (updates, channel, version, bug reports) and what Debian's boot,
@@ -95,22 +106,22 @@ desktop_system_commands() {
     put pam-configs/kaizian-fingerprint /usr/share/pam-configs/kaizian-fingerprint 0644
     put pam-configs/kaizian-fido2       /usr/share/pam-configs/kaizian-fido2 0644
     # Ends passwordless sudo at every boot; kaizian-sudo-passwordless grants none without it.
-    install -D -m 0644 "$OMARCHY/etc/tmpfiles.d/omarchy-nopasswd-sudo.conf" /etc/tmpfiles.d/omarchy-nopasswd-sudo.conf
+    install -D -m 0644 "$KAIZIAN/etc/tmpfiles.d/kaizian-nopasswd-sudo.conf" /etc/tmpfiles.d/kaizian-nopasswd-sudo.conf
     # An older install's sudo rule for a command that is gone.
-    rm -f /etc/sudoers.d/omarchy-theme-splash /usr/lib/systemd/user/omarchy-boot-notify.service
+    rm -f /etc/sudoers.d/kaizian-theme-splash /usr/lib/systemd/user/kaizian-boot-notify.service
     install -d -m 0755 /var/lib/kaizian
 }
 
 # What the tree puts into the system: commands, kaizian-* names, fonts, units, sudo rules.
 # Idempotent: live tests run it again after changing the tree in place.
 desktop_wire() {
-    local D=$OMARCHY/default
+    local D=$KAIZIAN/default
     # The package commands (pkg/): the menu's installers and the desktop's commands ask the
     # catalog for a name, and it says apt, a vendor repository, mise or "not yet".
     install -D -m 0644 "$HERE/pkg/lib.sh" /usr/share/kaizian/pkg/lib.sh
     rm -f /usr/share/kaizian/pkg/*.map
     install -m 0644 "$HERE"/packages/{kaizian-catalog,upstream-names,kaizian-desktop}.list /usr/share/kaizian/pkg/
-    install -m 0755 "$HERE"/pkg/bin/kaizian-pkg-* "$OMARCHY/bin/"
+    install -m 0755 "$HERE"/pkg/bin/kaizian-pkg-* "$KAIZIAN/bin/"
     install -m 0644 "$HERE/files/menu-guards.sh" /usr/share/kaizian/menu-guards.sh
     # Vendor apt repositories added on demand (key fingerprints pinned) and installers for
     # apps published only as release files (pkg/repos, pkg/install).
@@ -125,15 +136,15 @@ desktop_wire() {
     chmod -R a+rX /usr/share/kaizian/previews
     install -m 0755 "$HERE"/bin/kaizian-layout "$HERE"/bin/kaizian-window /usr/bin/
     desktop_system_commands
-    rm -f /usr/bin/omarchy-dock /usr/bin/omarchy-refresh-dock /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock
+    rm -f /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock
     install -D -m 0644 "$HERE/files/defaults/ai-off.lua" /usr/share/kaizian/ai-off.lua
-    install -D -m 0644 -t /usr/share/kaizian/shell "$HERE"/files/shell/kaizian.fish "$HERE"/files/shell/kaizian.zsh
+    install -D -m 0644 -t /usr/share/kaizian/profile "$HERE"/files/shell/kaizian.fish "$HERE"/files/shell/kaizian.zsh
     # Chromium browsers read ~/.config/<browser>-flags.conf, after every apt run.
     install -D -m 0755 "$HERE/bin/kaizian-browser-wrap" /usr/local/sbin/kaizian-browser-wrap
     printf '// Kaizian: Chromium browsers read ~/.config/<browser>-flags.conf (kaizian-browser-wrap).\nDPkg::Post-Invoke { "if [ -x /usr/local/sbin/kaizian-browser-wrap ]; then /usr/local/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \
         > /etc/apt/apt.conf.d/80kaizian-browser-wrap
     /usr/local/sbin/kaizian-browser-wrap --all || warn "kaizian-browser-wrap failed"
-    install -D -m 0644 -t /usr/share/polkit-1/actions "$OMARCHY"/default/polkit/*.policy
+    install -D -m 0644 -t /usr/share/polkit-1/actions "$KAIZIAN"/default/polkit/*.policy
 
     # Commands in /usr/bin (units and sudo rules call /usr/bin/kaizian-*). Never over a Debian file.
     local f t n=0 old
@@ -142,7 +153,7 @@ desktop_wire() {
     for t in /usr/bin/kaizian /usr/bin/kaizian-* /usr/bin/omarchy /usr/bin/omarchy-* /usr/bin/omarchy-*; do
         [[ -L $t && ! -e $t ]] && rm -f "$t"
     done
-    for f in "$OMARCHY"/bin/*; do
+    for f in "$KAIZIAN"/bin/*; do
         [[ -f $f && -x $f ]] || continue
         t=/usr/bin/${f##*/}
         if [[ ! -e $t || -L $t ]]; then ln -sf "$f" "$t"; n=$((n + 1)); else warn "kept Debian's $t"; fi
@@ -160,20 +171,24 @@ desktop_wire() {
         if [[ ! -e $t || -L $t ]]; then ln -sfn "$f" "$t"; n=$((n + 1)); fi
     done < "$HERE/compat/commands.list"
     [[ ! -e /usr/bin/omarchy || -L /usr/bin/omarchy ]] && ln -sfn kaizian /usr/bin/omarchy
+    # The old tree path, for plugins and configs written for upstream.
+    [[ -L /usr/share/omarchy || ! -e /usr/share/omarchy ]] && ln -sfn kaizian /usr/share/omarchy
     info "$n omarchy-* compatibility links"
     # pkexec matches the polkit policy against this path: a real file, not a link.
     rm -f /usr/bin/kaizian-pkg-add-curated
-    install -m 0755 "$OMARCHY/bin/kaizian-pkg-add-curated" /usr/bin/kaizian-pkg-add-curated
-    install -D -m 0644 "$OMARCHY/etc/profile.d/omarchy.sh" /etc/profile.d/omarchy.sh
+    install -m 0755 "$KAIZIAN/bin/kaizian-pkg-add-curated" /usr/bin/kaizian-pkg-add-curated
+    install -D -m 0644 "$KAIZIAN/etc/profile.d/kaizian.sh" /etc/profile.d/kaizian.sh
     mkdir -p /etc/environment.d
-    printf 'OMARCHY_PATH=%s\n' "$OMARCHY" > /etc/environment.d/90-omarchy.conf
+    # OMARCHY_PATH too, for plugins written for upstream (compatibility shim, ROADMAP 2F).
+    printf 'KAIZIAN_PATH=%s\nOMARCHY_PATH=%s\n' "$KAIZIAN" "$KAIZIAN" > /etc/environment.d/90-kaizian.conf
+    rm -f /etc/environment.d/90-omarchy.conf
     printf 'case ":$PATH:" in *:/usr/sbin:*) ;; *) PATH=$PATH:/usr/local/sbin:/usr/sbin:/sbin ;; esac\n' > /etc/profile.d/kaizian-sbin.sh
 
     # default/ -> system paths (base/docs/file-layout.md).
-    install -D -m 0644 "$D/fonts/omarchy/omarchy.ttf" /usr/share/fonts/omarchy/omarchy.ttf
-    install -D -m 0644 "$D/fontconfig/conf.avail/50-omarchy.conf" /usr/share/fontconfig/conf.avail/50-omarchy.conf
-    ln -sf /usr/share/fontconfig/conf.avail/50-omarchy.conf /etc/fonts/conf.d/50-omarchy.conf
-    install -D -m 0644 "$D/uwsm/env.d/10-omarchy" /usr/share/uwsm/env.d/10-omarchy
+    install -D -m 0644 "$D/fonts/kaizian/kaizian.ttf" /usr/share/fonts/kaizian/kaizian.ttf
+    install -D -m 0644 "$D/fontconfig/conf.avail/50-kaizian.conf" /usr/share/fontconfig/conf.avail/50-kaizian.conf
+    ln -sf /usr/share/fontconfig/conf.avail/50-kaizian.conf /etc/fonts/conf.d/50-kaizian.conf
+    install -D -m 0644 "$D/uwsm/env.d/10-kaizian" /usr/share/uwsm/env.d/10-kaizian
     install -D -m 0644 -t /usr/share/xdg-terminal-exec "$D"/xdg-terminal-exec/*.list
     # Kaizian's default apps by file type (folders in Nautilus, PDFs in Papers, text in the
     # editor). Without it nothing named a folder handler, and xdg-mime fell back to the first
@@ -211,20 +226,20 @@ desktop_wire() {
     systemctl --global disable foot-server.service foot-server.socket 2>/dev/null || true
     install -D -m 0644 -t /usr/lib/environment.d "$D"/environment.d/*.conf
     cp -R "$D"/systemd/user/. /usr/lib/systemd/user/
-    mkdir -p /etc/xkb && cp -R "$OMARCHY/etc/xkb/." /etc/xkb/
+    mkdir -p /etc/xkb && cp -R "$KAIZIAN/etc/xkb/." /etc/xkb/
     # The desktop's sudo rules: menu actions with no terminal to ask in (DNS, timezone, language,
     # theme colors for the browser) run without a password, for the wheel group, as on Arch.
     # Debian has no wheel group: it is created here and the owner joins it (machine.sh).
     getent group wheel >/dev/null || groupadd --system wheel
     local sf
-    for sf in "$OMARCHY"/etc/sudoers.d/*; do
+    for sf in "$KAIZIAN"/etc/sudoers.d/*; do
         [[ -f $sf ]] || continue
         visudo -cqf "$sf" || die "sudoers rule ${sf##*/} does not parse"
         install -m 0440 "$sf" "/etc/sudoers.d/${sf##*/}"
     done
     visudo -cq || die "sudoers no longer parses"
     # About (Super + Alt + Space > About) reads its layout from here.
-    install -D -m 0644 "$OMARCHY/etc/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
+    install -D -m 0644 "$KAIZIAN/etc/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
     # The desktop shell idles and draws the wallpaper: Debian's units would fight it.
     systemctl --global mask hypridle.service hyprpaper.service
     # No mako, swayosd or hyprpolkitagent: the desktop shell draws notifications,
@@ -238,12 +253,12 @@ desktop_wire() {
 # beyond packages. Idempotent (live tests run it again).
 desktop_system_config() {
     log "System configuration: lock screen, firewall, services, SSH, browsers..."
-    local cfg=$OMARCHY/install/config
-    # The lock screen's password check (/etc/pam.d/omarchy-lock-password).
-    OMARCHY_PATH=$OMARCHY OMARCHY_INSTALL_USER=root PATH=$OMARCHY/bin:$PATH \
-        bash "$OMARCHY/bin/kaizian-apply-lock" >/dev/null 2>&1 || true
-    [[ -f /etc/pam.d/omarchy-lock-password ]] || die "the lock screen has no PAM service"
-    grep -q 'common-account' /etc/pam.d/omarchy-lock-password || die "omarchy-lock-password: not Debian's account stack"
+    local cfg=$KAIZIAN/install/config
+    # The lock screen's password check (/etc/pam.d/kaizian-lock-password).
+    KAIZIAN_PATH=$KAIZIAN KAIZIAN_INSTALL_USER=root PATH=$KAIZIAN/bin:$PATH \
+        bash "$KAIZIAN/bin/kaizian-apply-lock" >/dev/null 2>&1 || true
+    [[ -f /etc/pam.d/kaizian-lock-password ]] || die "the lock screen has no PAM service"
+    grep -q 'common-account' /etc/pam.d/kaizian-lock-password || die "kaizian-lock-password: not Debian's account stack"
     # Firewall: nothing in, everything out, LocalSend's port open,
     # Docker's containers allowed to reach its DNS.
     if command -v ufw >/dev/null; then
@@ -271,12 +286,12 @@ desktop_system_config() {
     systemctl mask NetworkManager-wait-online.service >/dev/null 2>&1
     # SSH: keepalive for outgoing connections, and the same PATH as the desktop for
     # incoming logins (agents, mise shims).
-    OMARCHY_PATH=$OMARCHY bash "$cfg/ssh-keepalive.sh"
-    OMARCHY_PATH=$OMARCHY bash "$cfg/ssh-command-path.sh"
+    KAIZIAN_PATH=$KAIZIAN bash "$cfg/ssh-keepalive.sh"
+    KAIZIAN_PATH=$KAIZIAN bash "$cfg/ssh-command-path.sh"
     # Chromium-family browsers: the policy folders the theming writes into, and
     # dark by default.
-    OMARCHY_PATH=$OMARCHY bash "$cfg/browser-policy.sh"
-    OMARCHY_PATH=$OMARCHY bash "$cfg/theme-system.sh"
+    KAIZIAN_PATH=$KAIZIAN bash "$cfg/browser-policy.sh"
+    KAIZIAN_PATH=$KAIZIAN bash "$cfg/theme-system.sh"
 }
 
 # DNS through systemd-resolved (the network panel's DNS switch talks to
@@ -308,11 +323,11 @@ desktop_fetched() {
         for still in "$tmp"/bg/*/*; do
             [[ -f $still ]] || continue
             still=${still#"$tmp"/bg/}
-            install -D -m 0644 "$tmp/bg/$still" "$OMARCHY/themes/${still%%/*}/backgrounds/${still#*/}"
+            install -D -m 0644 "$tmp/bg/$still" "$KAIZIAN/themes/${still%%/*}/backgrounds/${still#*/}"
         done
         install -D -m 0644 "$tmp/bg/LICENSE" /usr/share/doc/omarchy-themes-backgrounds/LICENSE
         # Not the ones with Omarchy's name or logo, nor the Anduril Bluechip theme.
-        bash "$HERE/chroot/clean-themes.sh" "$OMARCHY" "$BG_VER" || die "Omarchy's wallpapers are still in the themes"
+        bash "$HERE/chroot/clean-themes.sh" "$KAIZIAN" "$BG_VER" || die "Omarchy's wallpapers are still in the themes"
     else
         warn "theme wallpapers download failed"
     fi
@@ -373,7 +388,7 @@ desktop_vendor() {
         warn "mise's signing key did not match $MISE_KEY_FPR: mise left out"
     fi
     rm -rf "$tmp"
-    mkdir -p /etc/mise/conf.d && cp -R "$OMARCHY/etc/mise/conf.d/." /etc/mise/conf.d/
+    mkdir -p /etc/mise/conf.d && cp -R "$KAIZIAN/etc/mise/conf.d/." /etc/mise/conf.d/
 
     # Mozilla's repository, so "apt install firefox" (and the browser installer) works.
     # Nothing from it is installed now; its packages win over Debian's of the same name.
@@ -424,19 +439,19 @@ desktop_vendor() {
 }
 
 desktop_skel() {
-    local D=$OMARCHY/default
+    local D=$KAIZIAN/default
     # New-user skeleton (config/ -> /etc/skel/.config, bashrc, Hyprland toggles).
-    mkdir -p /etc/skel/.config /etc/skel/.local/state/omarchy/toggles/hypr
-    cp -R "$OMARCHY/config/." /etc/skel/.config/
-    # ~/.config/kaizian is the name the manual uses; the files stay where plugins look.
-    ln -sfn omarchy /etc/skel/.config/kaizian
+    mkdir -p /etc/skel/.config /etc/skel/.local/state/kaizian/toggles/hypr
+    cp -R "$KAIZIAN/config/." /etc/skel/.config/
+    # Compatibility shim (ROADMAP 2F): ~/.config/omarchy, where plugins written for upstream look.
+    ln -sfn kaizian /etc/skel/.config/omarchy
     # The neon mark in About and fastfetch, the mark with the wordmark in the screensaver.
-    install -D -m 0644 "$OMARCHY/icon.txt" /etc/skel/.config/omarchy/branding/about.txt
-    install -D -m 0644 "$OMARCHY/logo.txt" /etc/skel/.config/omarchy/branding/screensaver.txt
+    install -D -m 0644 "$KAIZIAN/icon.txt" /etc/skel/.config/kaizian/branding/about.txt
+    install -D -m 0644 "$KAIZIAN/logo.txt" /etc/skel/.config/kaizian/branding/screensaver.txt
     [[ -f $D/bashrc ]] && install -m 0644 "$D/bashrc" /etc/skel/.bashrc
     local tg
     for tg in flags; do   # as upstream: layout toggles stay off until the user turns them on
-        [[ -f $D/hypr/toggles/$tg.lua ]] && install -m 0644 "$D/hypr/toggles/$tg.lua" /etc/skel/.local/state/omarchy/toggles/hypr/
+        [[ -f $D/hypr/toggles/$tg.lua ]] && install -m 0644 "$D/hypr/toggles/$tg.lua" /etc/skel/.local/state/kaizian/toggles/hypr/
     done
 }
 
@@ -447,16 +462,16 @@ desktop_skel() {
 # kaizian-agent-skills-link links into every agent's
 # skills folder (at first login, and again by its migrations).
 desktop_skills() {
-    local d=$OMARCHY/default/agents/skills s
+    local d=$KAIZIAN/default/agents/skills s
     install -d -m 0755 "$d"
     for s in "$HERE"/skills/kaizian*/; do cp -a --no-preserve=ownership "$s" "$d/"; done
     chown -R root:root "$d"
     chmod -R a+rX "$d"
     [[ -f $d/kaizian/SKILL.md && -x $d/kaizian-convert-plugin/scan.sh ]] || die "Kaizian skills did not install"
     # Game Vibes points a game's agent at the game skill by path (already updated in base/).
-    local f=$OMARCHY/default/games/vibes-server.mjs
+    local f=$KAIZIAN/default/games/vibes-server.mjs
     if [[ -f $f ]] && ! grep -q "'kaizian-make-game', 'SKILL.md'" "$f"; then
-        sed -i "s/'omarchy-make-game', 'SKILL.md'/'kaizian-make-game', 'SKILL.md'/; s/Follow the omarchy-make-game conventions/Follow the kaizian-make-game conventions/" "$f"
+        sed -i "s/'kaizian-make-game', 'SKILL.md'/'kaizian-make-game', 'SKILL.md'/; s/Follow the kaizian-make-game conventions/Follow the kaizian-make-game conventions/" "$f"
         grep -q "'kaizian-make-game', 'SKILL.md'" "$f" || die "vibes-server.mjs: game skill path changed"
     fi
 }
@@ -468,7 +483,7 @@ desktop_welcome_app() {
     rm -rf "$d"; install -d "$d"
     cp -a --no-preserve=ownership "$HERE/apps/welcome/." "$d/"
     rm -f "$d/kaizian-welcome" "$d/kaizian-welcome.desktop"
-    ln -sfn "$OMARCHY/shell/Commons" "$d/Commons"
+    ln -sfn "$KAIZIAN/shell/Commons" "$d/Commons"
     chmod -R a+rX "$d"
     install -m 0755 "$HERE/apps/welcome/kaizian-welcome" /usr/bin/kaizian-welcome
     install -D -m 0644 "$HERE/apps/welcome/kaizian-welcome.desktop" /usr/share/applications/kaizian-welcome.desktop
@@ -476,13 +491,13 @@ desktop_welcome_app() {
 
 desktop_settings_app() {
     local d=/usr/share/kaizian/settings
-    [[ -d $OMARCHY/shell/Commons && -d $OMARCHY/shell/Ui ]] || die "no Omarchy shell modules in $OMARCHY/shell"
+    [[ -d $KAIZIAN/shell/Commons && -d $KAIZIAN/shell/Ui ]] || die "no Omarchy shell modules in $KAIZIAN/shell"
     rm -rf "$d"
     install -d "$d"
     cp -a --no-preserve=ownership "$HERE/apps/settings/." "$d/"
     rm -f "$d/kaizian-settings" "$d/kaizian-settings.desktop"
-    ln -sfn "$OMARCHY/shell/Commons" "$d/Commons"
-    ln -sfn "$OMARCHY/shell/Ui" "$d/Ui"
+    ln -sfn "$KAIZIAN/shell/Commons" "$d/Commons"
+    ln -sfn "$KAIZIAN/shell/Ui" "$d/Ui"
     chmod -R a+rX "$d"
     install -m 0755 "$HERE/apps/settings/kaizian-settings" /usr/bin/kaizian-settings
     install -D -m 0644 "$HERE/apps/settings/kaizian-settings.desktop" /usr/share/applications/kaizian-settings.desktop
@@ -509,32 +524,32 @@ desktop_user() {
     local u_home step
     u_home=$(getent passwd "$USERNAME" | cut -d: -f6)
     # A fresh install has no pending migrations: one marker per migration, as kaizian-migrate reads them.
-    install -d -o "$USERNAME" -g "$USERNAME" "$u_home/.local/state/omarchy/migrations"
-    for step in "$OMARCHY"/migrations/*.sh; do
-        [[ -f $step ]] && touch "$u_home/.local/state/omarchy/migrations/${step##*/}"
+    install -d -o "$USERNAME" -g "$USERNAME" "$u_home/.local/state/kaizian/migrations"
+    for step in "$KAIZIAN"/migrations/*.sh; do
+        [[ -f $step ]] && touch "$u_home/.local/state/kaizian/migrations/${step##*/}"
     done
     chown -R "$USERNAME:$USERNAME" "$u_home/.local"
     for step in theme.sh xcompose.sh region.sh input-method.sh default-keyring.sh hardware/vm-no-animations.sh; do
-        [[ -f $OMARCHY/install/user/$step ]] || { warn "Omarchy has no install/user/$step any more"; continue; }
+        [[ -f $KAIZIAN/install/user/$step ]] || { warn "Omarchy has no install/user/$step any more"; continue; }
         runuser -u "$USERNAME" -- env -i HOME="$u_home" USER="$USERNAME" LOGNAME="$USERNAME" \
             PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin LANG="${LOCALE:-C.UTF-8}" \
-            OMARCHY_PATH="$OMARCHY" OMARCHY_INSTALL="$OMARCHY/install" OMARCHY_SETUP_CONTEXT=install \
-            OMARCHY_USER_NAME="$FULL_NAME" OMARCHY_USER_EMAIL="$EMAIL" \
-            bash "$OMARCHY/install/user/$step" </dev/null >>/var/log/kaizian-desktop-user.log 2>&1 ||
+            KAIZIAN_PATH="$KAIZIAN" KAIZIAN_INSTALL="$KAIZIAN/install" KAIZIAN_SETUP_CONTEXT=install \
+            KAIZIAN_USER_NAME="$FULL_NAME" KAIZIAN_USER_EMAIL="$EMAIL" \
+            bash "$KAIZIAN/install/user/$step" </dev/null >>/var/log/kaizian-desktop-user.log 2>&1 ||
             warn "the desktop's user step $step failed (see /var/log/kaizian-desktop-user.log)"
     done
-    [[ -s $u_home/.local/state/omarchy/current/theme.name ]] && info "theme: $(cat "$u_home/.local/state/omarchy/current/theme.name")" ||
+    [[ -s $u_home/.local/state/kaizian/current/theme.name ]] && info "theme: $(cat "$u_home/.local/state/kaizian/current/theme.name")" ||
         warn "no theme was set for $USERNAME"
     # The theme above is set headless, which skips the browser policy (it needs root), so
     # Brave would start unthemed until the first theme switch. Write it here, as root, from
     # the theme's chromium.theme, the way kaizian-theme-set-browser does.
     local color
     color=$(bash -c 'source "$1/install/helpers/browser-policy.sh"
-        f=$2/.local/state/omarchy/current/theme/chromium.theme
+        f=$2/.local/state/kaizian/current/theme/chromium.theme
         [[ -f $f ]] && browser_policy_theme_hex "$(<"$f")" || printf %s "$BROWSER_POLICY_DEFAULT_COLOR"' \
-        _ "$OMARCHY" "$u_home")
+        _ "$KAIZIAN" "$u_home")
     if [[ $color =~ ^#[0-9a-f]{6}$ ]]; then
-        "$OMARCHY/bin/kaizian-theme-set-browser-policy" "${color#\#}" ||
+        "$KAIZIAN/bin/kaizian-theme-set-browser-policy" "${color#\#}" ||
             warn "the browser theme color was not written"
         info "browser theme color: $color"
     else

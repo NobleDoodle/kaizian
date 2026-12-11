@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Install a packaged app and launch it once it finishes
-# omarchy:args=<display-name> <packages> <desktop-id>
-# omarchy:examples=kaizian install and launch 'Sublime Text' sublime-text-4 sublime_text
+# kaizian:summary=Install a packaged app and launch it once it finishes
+# kaizian:args=<display-name> <packages> <desktop-id>
+# kaizian:examples=kaizian install and launch 'Sublime Text' sublime-text-4 sublime_text
 
 name="${1-}"
 packages="${2-}"

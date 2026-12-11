@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Claude Code
+Comment=Start Claude Code in a terminal
+Exec=kaizian-agent --agent claude --app-id=org.kaizian.claude
+Icon=kaizian-agent-claude
+X-Kaizian-Titlebar-Icon=kaizian-agent-claude-logo
+StartupWMClass=org.kaizian.claude
+Terminal=false
+Type=Application
+Categories=Development;
+X-Kaizian-Dock-Click=new

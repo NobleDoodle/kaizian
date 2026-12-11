@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Retire a mise wrapper an older Kaizian release left in ~/.local/bin
-# omarchy:args=<package> [command-name [bin-name]]
-# omarchy:hidden=true
+# kaizian:summary=Retire a mise wrapper an older Kaizian release left in ~/.local/bin
+# kaizian:args=<package> [command-name [bin-name]]
+# kaizian:hidden=true
 
 # This once wrote a ~/.local/bin wrapper that installed a tool through mise the
 # first time it ran. Kaizian installs nothing that way anymore, but migrations

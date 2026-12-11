@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Show, list, or set the kernel that boots by default
-# omarchy:args=[get|list|set <version>]
-# omarchy:examples=kaizian kernel | kaizian kernel list
-# omarchy:requires-sudo=true
+# kaizian:summary=Show, list, or set the kernel that boots by default
+# kaizian:args=[get|list|set <version>]
+# kaizian:examples=kaizian kernel | kaizian kernel list
+# kaizian:requires-sudo=true
 
 # The newest kernel starts unless another one was chosen, which /etc/kaizian/kernel names and
 # limine-snapper-sync puts first. Choosing the newest takes the choice back, so later kernels
@@ -11,8 +11,8 @@
 
 set -euo pipefail
 
-MODULES_DIR=${OMARCHY_KERNEL_MODULES_DIR:-/usr/lib/modules}
-CHOICE=${OMARCHY_KERNEL_CHOICE:-/etc/kaizian/kernel}
+MODULES_DIR=${KAIZIAN_KERNEL_MODULES_DIR:-/usr/lib/modules}
+CHOICE=${KAIZIAN_KERNEL_CHOICE:-/etc/kaizian/kernel}
 if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   MODULES_DIR=/usr/lib/modules CHOICE=/etc/kaizian/kernel

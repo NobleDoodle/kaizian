@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Create a desktop launcher for a RetroArch game
-# omarchy:args=[core path-to-game]
-# omarchy:examples=kaizian games retro install snes9x ~/Games/roms/snes/game.sfc | kaizian-games-retro-install /usr/lib/x86_64-linux-gnu/libretro/mgba_libretro.so ~/Games/roms/gba/game.gba
+# kaizian:summary=Create a desktop launcher for a RetroArch game
+# kaizian:args=[core path-to-game]
+# kaizian:examples=kaizian games retro install snes9x ~/Games/roms/snes/game.sfc | kaizian-games-retro-install /usr/lib/x86_64-linux-gnu/libretro/mgba_libretro.so ~/Games/roms/gba/game.gba
 
 set -e
 

@@ -111,7 +111,7 @@ Ui.SectionBody {
 
     Ui.ActionRow {
       label: "Code editor"
-      description: "Copy the current design into ~/.config/omarchy/lock-designs and edit its QML, with a live preview."
+      description: "Copy the current design into ~/.config/kaizian/lock-designs and edit its QML, with a live preview."
       buttonText: "Edit code"
       onTriggered: page.app.lockscreenCall("customize", [page.designId])
     }

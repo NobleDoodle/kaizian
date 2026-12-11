@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# omarchy:summary=Print the GitHub Copilot usage record as JSON
-# omarchy:args=[--force] [--limits-only]
-# omarchy:hidden=true
+# kaizian:summary=Print the GitHub Copilot usage record as JSON
+# kaizian:args=[--force] [--limits-only]
+# kaizian:hidden=true
 """Collect GitHub Copilot usage into one display-ready JSON record.
 
 GitHub exposes no supported personal-account usage API — the Copilot REST
@@ -22,7 +22,7 @@ use), asked with a token from COPILOT_QUOTA_TOKEN, GH_TOKEN, GITHUB_TOKEN, or
 failed check keeps the last answer, marked stale. An answer under 15 seconds
 old is reused rather than asked again (--force always asks), and `gh` is only
 run when GitHub is actually asked. Only when it can't be asked at all does a
-monthlyCredits budget from ~/.config/omarchy/agents/copilot.json give a local
+monthlyCredits budget from ~/.config/kaizian/agents/copilot.json give a local
 estimate, labeled as one, of this machine's CLI spend:
 
   {
@@ -54,7 +54,7 @@ from typing import Any
 
 # The shared collector plumbing ships with the agents panel.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["OMARCHY_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
 from collectors import (  # noqa: E402
   NUMBER_CEILING,
   HttpError,
@@ -103,7 +103,7 @@ def expand_path(value: str) -> Path:
 
 
 def read_config() -> dict[str, Any]:
-  return read_json(config_home() / "omarchy" / "agents" / "copilot.json")
+  return read_json(config_home() / "kaizian" / "agents" / "copilot.json")
 
 
 TOKEN_KEYS = tuple(empty_bucket())
@@ -660,7 +660,7 @@ def ask_quota(token: str) -> dict[str, Any]:
     headers={
       "Authorization": f"Bearer {token}",
       "Accept": "application/json",
-      "User-Agent": "omarchy-agent-usage",
+      "User-Agent": "kaizian-agent-usage",
     },
   )
   try:

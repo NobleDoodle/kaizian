@@ -1,8 +1,8 @@
 #!/usr/bin/python3
 
-# omarchy:summary=Preview a theme an agent made as a desktop, without applying it
-# omarchy:args=<theme-dir> [--out file.png]
-# omarchy:examples=kaizian agent look theme ~/.config/kaizian/themes/tea-house
+# kaizian:summary=Preview a theme an agent made as a desktop, without applying it
+# kaizian:args=<theme-dir> [--out file.png]
+# kaizian:examples=kaizian agent look theme ~/.config/kaizian/themes/tea-house
 
 # Draws the theme as it would look on screen: its first background with a
 # bar, a focused terminal and an unfocused window in the theme's colors. An
@@ -14,7 +14,7 @@ import os, re, subprocess, sys, tempfile
 
 args = sys.argv[1:]
 if not args or args[0].startswith("-"):
-    sys.exit("Usage: omarchy agent look theme <theme-dir> [--out file.png]")
+    sys.exit("Usage: kaizian agent look theme <theme-dir> [--out file.png]")
 theme = args[0]
 out = args[args.index("--out") + 1] if "--out" in args else tempfile.mkstemp(suffix=".png", prefix="look-")[1]
 REQUIRED = ["mode", "accent", "selection", "muted", "background", "dark_background", "darker_background",
@@ -77,9 +77,9 @@ if mode == "dark" and luminance(bg) > 0.2:
     problems.append(f"mode is dark but background {bg} is light")
 
 bgdir = os.path.join(theme, "backgrounds")
-images = sorted(f for f in os.listdir(bgdir) if not f.startswith("omarchy.") and os.path.isfile(os.path.join(bgdir, f))) if os.path.isdir(bgdir) else []
+images = sorted(f for f in os.listdir(bgdir) if not f.startswith("kaizian.") and os.path.isfile(os.path.join(bgdir, f))) if os.path.isdir(bgdir) else []
 if not images:
-    problems.append("no backgrounds (besides omarchy.*) in backgrounds/")
+    problems.append("no backgrounds (besides kaizian.*) in backgrounds/")
 for name in images:
     p = os.path.join(bgdir, name)
     try:

@@ -1,8 +1,9 @@
-# Kaizian's fish setup: what Omarchy's bash setup ($OMARCHY_PATH/default/bash) gives bash,
+# Kaizian's fish setup: what Omarchy's bash setup ($KAIZIAN_PATH/default/bash) gives bash,
 # for fish: the environment, mise, the starship prompt, zoxide, fzf and the same aliases.
 # Loaded from ~/.config/fish/conf.d/kaizian.fish; put your own in ~/.config/fish/config.fish.
 
-set -q OMARCHY_PATH; or set -gx OMARCHY_PATH /usr/share/omarchy
+set -q KAIZIAN_PATH; or set -gx KAIZIAN_PATH /usr/share/kaizian
+set -q OMARCHY_PATH; or set -gx OMARCHY_PATH $KAIZIAN_PATH   # for plugins written for upstream (compat shim)
 fish_add_path --global --append $HOME/.local/bin
 set -q EDITOR; or set -gx EDITOR "kaizian-launch-editor --inline"
 set -gx SUDO_EDITOR $EDITOR
@@ -19,8 +20,8 @@ if command -q mise
     mise activate fish | source
 end
 # Omarchy's agent accounts wrap the agent commands: their folder goes first, after mise.
-if test -d $HOME/.local/state/omarchy/agent-accounts/bin
-    fish_add_path --global --move --prepend $HOME/.local/state/omarchy/agent-accounts/bin
+if test -d $HOME/.local/state/kaizian/agent-accounts/bin
+    fish_add_path --global --move --prepend $HOME/.local/state/kaizian/agent-accounts/bin
 end
 if test "$TERM" != dumb; and command -q starship
     starship init fish | source
@@ -29,7 +30,7 @@ if command -q fzf
     fzf --fish 2>/dev/null | source
 end
 
-# Aliases, as Omarchy's bash has them ($OMARCHY_PATH/default/bash/aliases).
+# Aliases, as Omarchy's bash has them ($KAIZIAN_PATH/default/bash/aliases).
 if command -q eza
     alias ls 'eza -lh --group-directories-first --icons=auto'
     alias lsa 'ls -a'

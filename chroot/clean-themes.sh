@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Takes Omarchy's branding out of the wallpapers downloaded for the themes in $1 (default
-# /usr/share/omarchy) during desktop_fetched (chroot/desktop.sh). Every wallpaper on the
+# /usr/share/kaizian) during desktop_fetched (chroot/desktop.sh). Every wallpaper on the
 # list must be there, and the release must be the one that was looked through.
 #
 #   chroot/clean-themes.sh [tree [wallpaper-release]]
 set -Eeuo pipefail
-O=${1:-/usr/share/omarchy}
+O=${1:-/usr/share/kaizian}
 RELEASE=${2:-}
 fail() { echo "kaizian themes: $*" >&2; exit 1; }
 [[ -d $O/themes ]] || fail "$O has no themes"

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Resolve semantic colors from an Kaizian theme colors.toml
-# omarchy:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
-# omarchy:hidden=true
+# kaizian:summary=Resolve semantic colors from an Kaizian theme colors.toml
+# kaizian:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
+# kaizian:hidden=true
 
 # Shared colors.toml parser/resolver. The alias/fallback cascade mirrors what
 # kaizian-theme-set-templates bakes into the generated configs at theme-set
@@ -17,7 +17,7 @@
 # Theme mode precedence: `mode` key, legacy `theme_type` key, a light.mode
 # file beside the colors.toml, background luminance auto-detect, dark.
 
-COLORS_FILE="$HOME/.local/state/omarchy/current/theme/colors.toml"
+COLORS_FILE="$HOME/.local/state/kaizian/current/theme/colors.toml"
 OUTPUT=""
 QUERY_KEY=""
 QUERY_FALLBACK=""

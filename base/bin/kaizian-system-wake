@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Wake displays and restore brightness after idle
-# omarchy:group=system
-# omarchy:name=wake
-# omarchy:examples=kaizian system wake
+# kaizian:summary=Wake displays and restore brightness after idle
+# kaizian:group=system
+# kaizian:name=wake
+# kaizian:examples=kaizian system wake
 
 kaizian-brightness-display on
 kaizian-brightness-keyboard restore

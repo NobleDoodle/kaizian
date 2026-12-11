@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Install the Hermes desktop app
-# omarchy:requires-sudo=true
+# kaizian:summary=Install the Hermes desktop app
+# kaizian:requires-sudo=true
 
 set -e
 

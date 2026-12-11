@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:hidden=true
-# omarchy:summary=Provide internal helpers for privileged Kaizian entrypoints
+# kaizian:hidden=true
+# kaizian:summary=Provide internal helpers for privileged Kaizian entrypoints
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   echo "kaizian-security-functions is an internal function library." >&2
   exit 64
 fi
 
-omarchy_security_require_privileged_bash_startup() {
+kaizian_security_require_privileged_bash_startup() {
   [[ $- == *p* ]] || return 1
   # The caller is this check's parent, under the number this /proc gives it.
   # arch-chroot runs the installer in a new PID namespace beneath the outer
@@ -21,10 +21,10 @@ omarchy_security_require_privileged_bash_startup() {
     [[ $executable == "/usr/bin/bash" &&
       ( ${argv[0]:-} == "/bin/bash" || ${argv[0]:-} == "/usr/bin/bash" ) &&
       ${argv[1]:-} == "-p" ]]
-  ' omarchy-bash-startup
+  ' kaizian-bash-startup
 }
 
-omarchy_security_sanitize_bash_environment() {
+kaizian_security_sanitize_bash_environment() {
   local script=$1
   shift
   local entry name lastpipe_was_set=false
@@ -53,27 +53,27 @@ omarchy_security_sanitize_bash_environment() {
   fi
 }
 
-omarchy_security_require_source_root() {
+kaizian_security_require_source_root() {
   local command_source command_name=${1##*/}
   command_source=$(/usr/bin/readlink -e -- "$1") || return 1
 
   # A runtime root selects the code used by this invocation. Accept the
   # canonical checkout containing the entrypoint or the package's bin links.
-  if [[ ${OMARCHY_PATH:-} != /* || $(/usr/bin/realpath -e -- "$OMARCHY_PATH") != "$OMARCHY_PATH" ]] ||
-    ! { [[ $command_source == "$OMARCHY_PATH/bin/$command_name" ]] ||
-      [[ $OMARCHY_PATH == "/usr/share/omarchy" && $command_source == "/usr/bin/$command_name" ]]; }; then
-    echo "OMARCHY_PATH does not match this Kaizian command." >&2
+  if [[ ${KAIZIAN_PATH:-} != /* || $(/usr/bin/realpath -e -- "$KAIZIAN_PATH") != "$KAIZIAN_PATH" ]] ||
+    ! { [[ $command_source == "$KAIZIAN_PATH/bin/$command_name" ]] ||
+      [[ $KAIZIAN_PATH == "/usr/share/kaizian" && $command_source == "/usr/bin/$command_name" ]]; }; then
+    echo "KAIZIAN_PATH does not match this Kaizian command." >&2
     return 1
   fi
 }
 
-omarchy_security_install_signal_exit_traps() {
+kaizian_security_install_signal_exit_traps() {
   trap 'exit 129' HUP
   trap 'exit 130' INT
   trap 'exit 143' TERM
 }
 
-omarchy_security_assert_root_directory() {
+kaizian_security_assert_root_directory() {
   local path=$1 expected_mode=$2 canonical owner actual_mode
 
   [[ $path == /* && -d $path && ! -L $path ]] || return 1
@@ -83,14 +83,14 @@ omarchy_security_assert_root_directory() {
   [[ $owner == "0" && $actual_mode == "$expected_mode" ]]
 }
 
-omarchy_security_prepare_private_root_directory() {
+kaizian_security_prepare_private_root_directory() {
   local path=$1 parent=$2
 
-  omarchy_security_assert_root_directory "$parent" 755 || return 1
+  kaizian_security_assert_root_directory "$parent" 755 || return 1
   if [[ -e $path || -L $path ]]; then
-    omarchy_security_assert_root_directory "$path" 700
+    kaizian_security_assert_root_directory "$path" 700
   else
     /usr/bin/install -d -o root -g root -m 0700 -- "$path" || return 1
-    omarchy_security_assert_root_directory "$path" 700
+    kaizian_security_assert_root_directory "$path" 700
   fi
 }

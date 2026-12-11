@@ -1,6 +1,6 @@
 #!/bin/bash
 # PAM service for security-key unlock on the lock screen.
-#   setup-fido2.sh            write /etc/pam.d/omarchy-lock-fido2
+#   setup-fido2.sh            write /etc/pam.d/kaizian-lock-fido2
 #   setup-fido2.sh --remove   delete it again (only if this script wrote it)
 #
 # The plugin never touches PAM from QML; this is the one place that needs root,
@@ -15,7 +15,7 @@ for d in /usr/lib/x86_64-linux-gnu/security /usr/lib/aarch64-linux-gnu/security 
 done
 [[ -n $PAM_MODULE ]] || PAM_MODULE="/usr/lib/x86_64-linux-gnu/security/pam_u2f.so"
 AUTHFILE="/etc/fido2/fido2"
-TARGET="/etc/pam.d/omarchy-lock-fido2"
+TARGET="/etc/pam.d/kaizian-lock-fido2"
 MARKER="org.kaizian.lockscreen"
 
 # /etc/pam.d is root-owned, so only root can put a link here. Refused all the
@@ -57,7 +57,7 @@ if [[ ! -f $PAM_MODULE ]]; then
 fi
 
 if [[ ! -f $AUTHFILE ]]; then
-  echo "enroll a key first: Kaizian menu > Setup > Security > Fido2 (omarchy-setup-security-fido2)"
+  echo "enroll a key first: Kaizian menu > Setup > Security > Fido2 (kaizian-setup-security-fido2)"
   exit 1
 fi
 
@@ -79,7 +79,7 @@ cat <<EOF | sudo install -o root -g root -m 0644 /dev/stdin "$TARGET" || exit 1
 #%PAM-1.0
 # Security-key unlock for the Kaizian lock screen ($MARKER).
 # Its own service on purpose: a \`sufficient pam_u2f.so\` line in
-# omarchy-lock-password would send every mistyped password to the key as a
+# kaizian-lock-password would send every mistyped password to the key as a
 # PIN attempt. \`required\` with no pam_unix fallback: the way back to the
 # password is Tab on the lock screen, not a silent fall-through.
 # No pinverification=1: pam_u2f ORs it with the per-credential flag and

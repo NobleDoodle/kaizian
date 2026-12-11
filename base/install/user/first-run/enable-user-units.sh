@@ -18,13 +18,13 @@ kaizian-input-method configure --defaults || echo "Input method defaults deferre
 units=(
   bt-agent.service
   owed.service
-  omarchy-recover-internal-monitor.service
-  omarchy-sleep-lock.service
-  omarchy-migrate-notify.service
-  omarchy-boot-notify.service
-  omarchy-fcitx5.service
-  omarchy-crash-watch.service
-  omarchy-clock-resync.timer
+  kaizian-recover-internal-monitor.service
+  kaizian-sleep-lock.service
+  kaizian-migrate-notify.service
+  kaizian-boot-notify.service
+  kaizian-fcitx5.service
+  kaizian-crash-watch.service
+  kaizian-clock-resync.timer
 )
 
 failed=0

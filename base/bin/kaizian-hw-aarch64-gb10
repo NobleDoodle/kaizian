@@ -1,6 +1,6 @@
 #!/bin/bash -p
 
-# omarchy:summary=Detect whether the computer is an NVIDIA GB10 desktop, such as the DGX Spark.
+# kaizian:summary=Detect whether the computer is an NVIDIA GB10 desktop, such as the DGX Spark.
 
 # Callers run this by absolute path, from systemd and from the shell, so use the
 # detector shipped beside it rather than whichever one PATH finds. -p keeps a

@@ -8,12 +8,12 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "omarchy.camera"
+  moduleName: "kaizian.camera"
 
   readonly property bool previewMode: moduleName === "preview"
   readonly property string homeDir: Quickshell.env("HOME") || ""
   readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (homeDir + "/.config")
-  readonly property string envFilePath: configHome + "/omarchy/camera-relay.env"
+  readonly property string envFilePath: configHome + "/kaizian/camera-relay.env"
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.4)

@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Transcode an image into ASCII/Unicode art text
-# omarchy:group=transcode
-# omarchy:name=ascii
-# omarchy:args=<input-image.svg|png> <output-path> [--width <columns>] [--height <rows>] [--mode <braille|block>] [--threshold <percent>] [--invert]
-# omarchy:examples=kaizian transcode ascii ~/logo.svg /tmp/logo.txt | kaizian transcode ascii ~/logo.png ~/.config/kaizian/branding/screensaver.txt --width 80
+# kaizian:summary=Transcode an image into ASCII/Unicode art text
+# kaizian:group=transcode
+# kaizian:name=ascii
+# kaizian:args=<input-image.svg|png> <output-path> [--width <columns>] [--height <rows>] [--mode <braille|block>] [--threshold <percent>] [--invert]
+# kaizian:examples=kaizian transcode ascii ~/logo.svg /tmp/logo.txt | kaizian transcode ascii ~/logo.png ~/.config/kaizian/branding/screensaver.txt --width 80
 
 set -o pipefail
 

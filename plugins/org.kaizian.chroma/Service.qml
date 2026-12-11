@@ -15,7 +15,7 @@ Item {
   // absolute path or from the system bin directories only, never from a PATH
   // the shell happened to inherit.
   readonly property string hyprchroma: "/usr/bin/hyprchroma"
-  readonly property var trustedEnv: ({ PATH: "/usr/bin:/usr/share/omarchy/bin" })
+  readonly property var trustedEnv: ({ PATH: "/usr/bin:/usr/share/kaizian/bin" })
 
   function run(args) {
     Quickshell.execDetached({ command: [root.hyprchroma].concat(args), environment: root.trustedEnv })

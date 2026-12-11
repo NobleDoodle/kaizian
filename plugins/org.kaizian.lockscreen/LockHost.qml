@@ -8,7 +8,7 @@ Item {
 
   property string designId: Designs.DEFAULT_ID
   property int revision: 0
-  // Service.userDesigns, the scanned ~/.config/omarchy/lock-designs.
+  // Service.userDesigns, the scanned ~/.config/kaizian/lock-designs.
   property var userDesigns: []
   property bool fadeIn: false
 
@@ -51,17 +51,17 @@ Item {
   property bool screenAwake: true
   property bool unlockPlayback: false
   property real clipSpeed: 1
-  // 12-hour clocks with AM/PM, see `omarchy-shell lock setClockFormat`.
+  // 12-hour clocks with AM/PM, see `kaizian-shell lock setClockFormat`.
   property bool twelveHour: false
   // The wallpaper setting: a blur that replaces the design's (-1 keeps it)
   // and a shift on the design's own dim. Wallpaper reads both off the design.
   property real wallpaperBlur: -1
   property real wallpaperDim: 0
-  // Size (see `omarchy-shell lock setSize`): the design is laid out on a
+  // Size (see `kaizian-shell lock setSize`): the design is laid out on a
   // screen this many times smaller and drawn back up to fill this one, so
   // every text, field and picture in it grows and it still fits.
   property real uiScale: 1
-  // Reduce motion (see `omarchy-shell lock setReduceMotion`): the design runs
+  // Reduce motion (see `kaizian-shell lock setReduceMotion`): the design runs
   // as always underneath, keyboard and all, but what is shown is a still frame
   // of it, taken once it has settled and again whenever something it says
   // changes -- a typed character, a failed attempt, the minute on the clock.

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Rename this computer, as it shows up on the network
-# omarchy:args=[<name>]
-# omarchy:examples=kaizian setup hostname | kaizian setup hostname workshop
+# kaizian:summary=Rename this computer, as it shows up on the network
+# kaizian:args=[<name>]
+# kaizian:examples=kaizian setup hostname | kaizian setup hostname workshop
 
 set -euo pipefail
 

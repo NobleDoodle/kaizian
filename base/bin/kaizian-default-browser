@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set the default browser for Kaizian and XDG handlers
-# omarchy:args=[chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird|vivaldi]
-# omarchy:examples=kaizian default browser firefox | kaizian default browser brave
+# kaizian:summary=Set the default browser for Kaizian and XDG handlers
+# kaizian:args=[chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird|vivaldi]
+# kaizian:examples=kaizian default browser firefox | kaizian default browser brave
 
 installing=false
 if [[ ${1:-} == "--install" ]]; then
@@ -62,7 +62,7 @@ elif [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" && 
 fi
 
 # xdg-settings checks what it set by reading the handler back, which the
-# desktop-specific list would answer with omarchy-browser.desktop, so it must
+# desktop-specific list would answer with kaizian-browser.desktop, so it must
 # only see mimeapps.list, where the browser itself is kept.
 env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser "$desktop_id" || exit 1
 

@@ -21,13 +21,13 @@
 require("default.hypr.helpers")
 local paths = require("default.hypr.paths")
 
-local FLOATED_TAG = "omarchy-mode-floated"
-local WORKSPACE_TAG = "omarchy-floating-workspace"
-local OPENED_TAG = "omarchy-mode-opened"
-local OPEN_RULE = "omarchy-floating-open-"
+local FLOATED_TAG = "kaizian-mode-floated"
+local WORKSPACE_TAG = "kaizian-floating-workspace"
+local OPENED_TAG = "kaizian-mode-opened"
+local OPEN_RULE = "kaizian-floating-open-"
 local LAST_WORKSPACE = 2147483647
-local TITLEBARS = "/usr/lib/omarchy-hyprland-titlebars/titlebars.so"
-local TITLEBAR_TAG = "omarchy-titlebar"
+local TITLEBARS = "/usr/lib/kaizian-hyprland-titlebars/titlebars.so"
+local TITLEBAR_TAG = "kaizian-titlebar"
 local TITLEBAR_HEIGHT = 30
 local CASCADE_STEP = 36
 local CASCADE_SLOTS = 4
@@ -446,7 +446,7 @@ local function theme_colors()
   local colors = {}
   -- kaizian-theme-set writes the current theme under ~/.local/state whatever
   -- XDG_STATE_HOME says, and Hyprland loads the theme's own config from there.
-  local file = io.open(paths.home .. "/.local/state/omarchy/current/theme/colors.toml", "r")
+  local file = io.open(paths.home .. "/.local/state/kaizian/current/theme/colors.toml", "r")
 
   if file then
     for line in file:lines() do
@@ -475,7 +475,7 @@ local function theme_colors()
   }
 end
 
--- Titlebars come from omarchy-hyprland-titlebars, loaded on every config load.
+-- Titlebars come from kaizian-hyprland-titlebars, loaded on every config load.
 -- The plugin reloads the config once it is in, which is the pass that finds its
 -- options here. Its options reset on every load, so it draws nothing until enabled.
 --
@@ -598,7 +598,7 @@ end
 -- text would show through sharp. Small overlays that are watched while inactive stay opaque.
 local function kaizian_floating_opacity()
   local function toggled(name)
-    local file = io.open(paths.state_home .. "/omarchy/toggles/hypr/" .. name .. ".lua", "r")
+    local file = io.open(paths.state_home .. "/kaizian/toggles/hypr/" .. name .. ".lua", "r")
     if file then
       file:close()
     end

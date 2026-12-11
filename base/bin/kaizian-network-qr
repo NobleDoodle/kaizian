@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Generate a Wi-Fi QR matrix for the shell
-# omarchy:group=network
-# omarchy:args=[--meta] [interface]
+# kaizian:summary=Generate a Wi-Fi QR matrix for the shell
+# kaizian:group=network
+# kaizian:args=[--meta] [interface]
 
 set -euo pipefail
 

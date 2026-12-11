@@ -1,4 +1,4 @@
-// Copy this file to ~/.config/omarchy/lock-designs/ and edit it.
+// Copy this file to ~/.config/kaizian/lock-designs/ and edit it.
 // The import below points at the plugin's shared parts (DesignBase,
 // PasswordField, LockInput, Wallpaper, Avatar). Keep it as is.
 import QtQuick

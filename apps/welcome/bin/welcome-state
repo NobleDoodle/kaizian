@@ -72,7 +72,7 @@ printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSi
 online=false; have nm-online && nm-online -q -x -t 2 >/dev/null 2>&1 && online=true
 have nm-online || online=true
 fingerprint=false
-have kaizian-hw-fingerprint && timeout 5 kaizian-hw-fingerprint >/dev/null 2>&1 && [[ ! -f /etc/pam.d/omarchy-lock-fingerprint ]] && fingerprint=true
+have kaizian-hw-fingerprint && timeout 5 kaizian-hw-fingerprint >/dev/null 2>&1 && [[ ! -f /etc/pam.d/kaizian-lock-fingerprint ]] && fingerprint=true
 printf ',"online":%s,"fingerprint":%s' "$online" "$fingerprint"
 printf ',"user":"%s","done":%s}\n' "$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | tr -d '"\\')" \
   "$([[ -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]] && echo true || echo false)"

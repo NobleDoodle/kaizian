@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Send an IPC call to the running Kaizian shell
-# omarchy:args=[-q] <target> <method> [args...]
-# omarchy:examples=kaizian shell shell ping | kaizian-shell shell toggle omarchy.menu '{"menu":"root"}'
+# kaizian:summary=Send an IPC call to the running Kaizian shell
+# kaizian:args=[-q] <target> <method> [args...]
+# kaizian:examples=kaizian shell shell ping | kaizian-shell shell toggle kaizian.menu '{"menu":"root"}'
 
 QUIET=0
 if [[ ${1:-} == "-q" ]]; then
@@ -29,16 +29,16 @@ Options:
 
 Examples:
   kaizian-shell shell ping
-  kaizian-shell -q omarchy.indicators refresh
+  kaizian-shell -q kaizian.indicators refresh
   kaizian-shell shell listPlugins
-  kaizian-shell shell toggle omarchy.menu '{"menu":"root"}'
+  kaizian-shell shell toggle kaizian.menu '{"menu":"root"}'
 USAGE
   exit 0
 fi
 
 (( $# >= 2 )) || fail "Usage: kaizian-shell <target> <method> [args...]"
-[[ -n ${OMARCHY_PATH:-} ]] || fail "OMARCHY_PATH is not set"
-[[ -f $OMARCHY_PATH/shell/shell.qml ]] || fail "kaizian-shell config not found: $OMARCHY_PATH/shell/shell.qml"
+[[ -n ${KAIZIAN_PATH:-} ]] || fail "KAIZIAN_PATH is not set"
+[[ -f $KAIZIAN_PATH/shell/shell.qml ]] || fail "kaizian-shell config not found: $KAIZIAN_PATH/shell/shell.qml"
 
 # qs matches instances by display, and a caller from outside the session (an
 # ssh or TTY kaizian-restart-shell, and the migrations it runs for) has none,
@@ -72,8 +72,8 @@ fi
 # request is out is reported, not retried: the call may already have run.
 # Like qs ipc, the socket belongs to one shell, the one running this config on
 # this display, and the shell derives its name from the same two values.
-socket_id=$(printf '%s\n%s' "$OMARCHY_PATH/shell" "${WAYLAND_DISPLAY:-}" | md5sum)
-socket="${XDG_RUNTIME_DIR:-/run/user/$UID}/omarchy-shell-${socket_id:0:16}.sock"
+socket_id=$(printf '%s\n%s' "$KAIZIAN_PATH/shell" "${WAYLAND_DISPLAY:-}" | md5sum)
+socket="${XDG_RUNTIME_DIR:-/run/user/$UID}/kaizian-shell-${socket_id:0:16}.sock"
 request="$*"
 if [[ -S $socket && $request != *$'\x1e'* && $request != *$'\x1f'* ]]; then
   saved_ifs=$IFS
@@ -83,7 +83,7 @@ if [[ -S $socket && $request != *$'\x1e'* && $request != *$'\x1f'* ]]; then
   # socat waits as long as the shell takes; the timeout alone bounds the call.
   # Its own errors land in the reply too, so a connection it could not make
   # is told apart from one that failed after the request went out.
-  reply=$(printf '%s\x1e' "$request" | timeout --kill-after=1s "${OMARCHY_SHELL_IPC_TIMEOUT:-2s}" socat -t 86400 - "UNIX-CONNECT:$socket" 2>&1)
+  reply=$(printf '%s\x1e' "$request" | timeout --kill-after=1s "${KAIZIAN_SHELL_IPC_TIMEOUT:-2s}" socat -t 86400 - "UNIX-CONNECT:$socket" 2>&1)
 
   # An answer counts only once its record separator arrived: a reply cut off
   # partway must not pass for the whole of it.
@@ -110,38 +110,38 @@ fi
 # The -- keeps function names that shadow qs subcommands (e.g. show) as
 # positionals. qs reports connection failures with a nonzero exit, but IPC-level
 # failures (unknown target/function, bad arguments) go to stdout with exit 0.
-ipc_timeout=${OMARCHY_SHELL_IPC_TIMEOUT:-2s}
-output=$(timeout --kill-after=1s "$ipc_timeout" qs ipc -n -p "$OMARCHY_PATH/shell" call -- "$@" 2>/dev/null)
+ipc_timeout=${KAIZIAN_SHELL_IPC_TIMEOUT:-2s}
+output=$(timeout --kill-after=1s "$ipc_timeout" qs ipc -n -p "$KAIZIAN_PATH/shell" call -- "$@" 2>/dev/null)
 ipc_status=$?
 
 if (( ipc_status == 124 || ipc_status == 137 )); then
   fail "kaizian-shell is not responding"
 elif (( ipc_status != 0 )); then
-  # After dev-link/dev-unlink (or omarchy channel set dev) before reboot, a
-  # caller using the configured install tree points at the new OMARCHY_PATH
+  # After dev-link/dev-unlink (or kaizian channel set dev) before reboot, a
+  # caller using the configured install tree points at the new KAIZIAN_PATH
   # while the running desktop shell still serves the session path exported at
   # login (see kaizian-restart-shell). Fail closed by redirecting only exact
   # non-config-mutating session calls once qs exits 255 with its no-instance
   # diagnostic (proving no request was sent) and the caller matches
-  # /etc/omarchy.conf (keeping scratch tests and unlinked worktrees isolated).
+  # /etc/kaizian.conf (keeping scratch tests and unlinked worktrees isolated).
   case "$1"$'\x1f'"$2" in
     "notifications"$'\x1f'"ping" | "notifications"$'\x1f'"dismiss" | \
     "lock"$'\x1f'"lock" | "lock"$'\x1f'"status" | "lock"$'\x1f'"wake" | \
-    "omarchy.system-update"$'\x1f'"clear" | \
+    "kaizian.system-update"$'\x1f'"clear" | \
     "background"$'\x1f'"set" | "shell"$'\x1f'"ping")
       if (( ipc_status == 255 )) && [[ $output == "No running instances for"* ]]; then
-        conf="${OMARCHY_CONF_FILE:-/etc/omarchy.conf}"
+        conf="${KAIZIAN_CONF_FILE:-/etc/kaizian.conf}"
         # shellcheck source=/dev/null
-        configured=$(unset OMARCHY_PATH; [[ -r $conf ]] && . "$conf" 2>/dev/null; printf '%s' "${OMARCHY_PATH:-/usr/share/omarchy}")
-        if [[ $OMARCHY_PATH -ef $configured ]]; then
+        configured=$(unset KAIZIAN_PATH; [[ -r $conf ]] && . "$conf" 2>/dev/null; printf '%s' "${KAIZIAN_PATH:-/usr/share/kaizian}")
+        if [[ $KAIZIAN_PATH -ef $configured ]]; then
           session=$(timeout --kill-after=0.1s 0.25s busctl --user --timeout=250ms -j get-property \
             org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager Environment 2>/dev/null |
-            jq -r '.data[] | select(startswith("OMARCHY_PATH=")) | sub("^OMARCHY_PATH="; "")' 2>/dev/null | tail -n 1)
-          if [[ -n $session && ! $session -ef $OMARCHY_PATH && -f $session/shell/shell.qml ]]; then
+            jq -r '.data[] | select(startswith("KAIZIAN_PATH=")) | sub("^KAIZIAN_PATH="; "")' 2>/dev/null | tail -n 1)
+          if [[ -n $session && ! $session -ef $KAIZIAN_PATH && -f $session/shell/shell.qml ]]; then
             quiet=()
             (( QUIET )) && quiet=(-q)
-            # Drop BASH_ENV via env so even a readonly startup hook cannot reset OMARCHY_PATH.
-            exec env -u BASH_ENV OMARCHY_PATH="$session" "$0" "${quiet[@]}" "$@"
+            # Drop BASH_ENV via env so even a readonly startup hook cannot reset KAIZIAN_PATH.
+            exec env -u BASH_ENV KAIZIAN_PATH="$session" "$0" "${quiet[@]}" "$@"
           fi
         fi
       fi

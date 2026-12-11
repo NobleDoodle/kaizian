@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Wait at login until SoundWire audio peripherals finish enumerating
-# omarchy:hidden=true
+# kaizian:summary=Wait at login until SoundWire audio peripherals finish enumerating
+# kaizian:hidden=true
 
 # PipeWire probes a sound card's ALSA UCM profiles once when WirePlumber opens
 # it and does not re-probe if a PCM fails to prepare. On SoundWire laptops, the
@@ -13,9 +13,9 @@
 # WirePlumber restarts. Wait up to five seconds for bound SoundWire peripherals
 # to finish enumerating before WirePlumber starts.
 
-soundwire_path=${OMARCHY_SOUNDWIRE_DEVICES_PATH:-/sys/bus/soundwire/devices}
-tries=${OMARCHY_SOUNDWIRE_TRIES:-50}
-delay=${OMARCHY_SOUNDWIRE_DELAY:-0.1}
+soundwire_path=${KAIZIAN_SOUNDWIRE_DEVICES_PATH:-/sys/bus/soundwire/devices}
+tries=${KAIZIAN_SOUNDWIRE_TRIES:-50}
+delay=${KAIZIAN_SOUNDWIRE_DELAY:-0.1}
 
 [[ -d $soundwire_path ]] || exit 0
 

@@ -7,7 +7,7 @@ import qs.Commons as Commons
 
 // Visual reference + live playground for kaizian-shell's common UI
 // components. Summon with `kaizian dev ui-preview`, or directly via:
-//   kaizian-shell shell summon omarchy.dev-gallery "{}"
+//   kaizian-shell shell summon kaizian.dev-gallery "{}"
 //
 // Every section here renders the REAL component (not a copy) so the
 // gallery doubles as a smoke test. When you add a new common component,
@@ -59,7 +59,7 @@ Item {
   // User-initiated close (Esc, window close button). Tell the shell so its
   // openPanelIds map stays consistent and `toggle` works on the next call.
   function requestClose() {
-    if (shell && typeof shell.hide === "function") shell.hide("omarchy.dev-gallery")
+    if (shell && typeof shell.hide === "function") shell.hide("kaizian.dev-gallery")
     else window.visible = false
   }
 
@@ -285,7 +285,7 @@ Item {
 
     onVisibleChanged: {
       if (!visible && !root.closingFromHost && root.shell && typeof root.shell.hide === "function")
-        root.shell.hide("omarchy.dev-gallery")
+        root.shell.hide("kaizian.dev-gallery")
     }
 
     FocusScope {
@@ -1597,7 +1597,7 @@ Item {
                   width: Style.spacing.dropdownWidth
                   label: "Center anchor"
                   fontFamily: root.fontFamily
-                  options: ["omarchy.clock", "omarchy.weather", "omarchy.power"]
+                  options: ["kaizian.clock", "kaizian.weather", "kaizian.power"]
                   value: root.dropdownDemoValue
                   hasCursor: root.focusSection === "dropdown" && root.selectedIndex === 0
                   onHovered: function(h) {
@@ -1661,7 +1661,7 @@ Item {
                   options: [
                     { value: "Clock", label: "Clock", description: "Time + date display" },
                     { value: "Weather", label: "Weather", description: "Local conditions and forecast" },
-                    { value: "omarchy.power", label: "Power", description: "Charge level + power profile" },
+                    { value: "kaizian.power", label: "Power", description: "Charge level + power profile" },
                     { value: "audio", label: "Audio", description: "Output sink + volume" },
                     { value: "network", label: "Network", description: "Wi-Fi + ethernet status" },
                     { value: "bluetooth", label: "Bluetooth", description: "Paired and nearby devices" },

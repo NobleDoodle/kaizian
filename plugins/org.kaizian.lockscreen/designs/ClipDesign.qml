@@ -5,7 +5,7 @@ import qs.Commons as Commons
 
 // A design built around one clip: its first frame is the lock screen and the
 // rest of it is the unlock. Storm, Eyes, Rally and River are this with
-// different files from ~/.config/omarchy/lock-videos.
+// different files from ~/.config/kaizian/lock-videos.
 DesignBase {
   id: lock
   inputItem: field.input
@@ -13,7 +13,7 @@ DesignBase {
 
   property string clipName: ""
   readonly property string clipPath: clipName.length > 0
-    ? Quickshell.env("HOME") + "/.config/omarchy/lock-videos/" + clipName : ""
+    ? Quickshell.env("HOME") + "/.config/kaizian/lock-videos/" + clipName : ""
 
   // What shows if the file is missing.
   Wallpaper { anchors.fill: parent; lock: lock; blur: 0.8; dim: 0.25 }
@@ -109,7 +109,7 @@ DesignBase {
       Text {
         anchors.horizontalCenter: parent.horizontalCenter
         visible: lock.clipName.length > 0 && still.failed
-        text: "Missing " + lock.clipName + " in ~/.config/omarchy/lock-videos"
+        text: "Missing " + lock.clipName + " in ~/.config/kaizian/lock-videos"
         textFormat: Text.PlainText
         color: lock.withAlpha(Commons.Color.lock.text, 0.55)
         font.family: Style.font.family

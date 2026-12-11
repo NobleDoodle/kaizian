@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the fastfetch TUI that gives information about the current system.
+# kaizian:summary=Launch the fastfetch TUI that gives information about the current system.
 
 # The size that hugs the About content depends on the terminal font and the user's
 # logo, so it can only be measured from inside the terminal. We remember the size
@@ -8,12 +8,12 @@
 # it instead of resizing after the first paint. Bash defers WINCH traps while read
 # blocks, so poll for size changes and re-render fastfetch whenever it is resized.
 
-LOGO_FILE="$HOME/.config/omarchy/branding/about.txt"
-FIT_FILE="$HOME/.local/state/omarchy/windows/about.fit"
-OMARCHY_FASTFETCH_DIR=/etc/fastfetch
+LOGO_FILE="$HOME/.config/kaizian/branding/about.txt"
+FIT_FILE="$HOME/.local/state/kaizian/windows/about.fit"
+KAIZIAN_FASTFETCH_DIR=/etc/fastfetch
 # Without a runtime directory there is nowhere private to put the translated
 # copy, so the untranslated config runs as it is.
-ABOUT_CONFIG=${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/omarchy/about-fastfetch.jsonc}
+ABOUT_CONFIG=${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/kaizian/about-fastfetch.jsonc}
 
 # The logo block in the fastfetch config. The fit below reproduces this layout to
 # size the window, and the sheen has to repaint the very cells fastfetch drew the
@@ -50,7 +50,7 @@ custom_fastfetch_config() {
   while IFS= read -r directory; do
     listed=true
     directory=${directory% (\*)}
-    [[ ${directory%/} == "$OMARCHY_FASTFETCH_DIR" ]] && return 1
+    [[ ${directory%/} == "$KAIZIAN_FASTFETCH_DIR" ]] && return 1
     [[ -f ${directory%/}/config.jsonc ]] && return 0
   done < <(fastfetch --list-config-paths 2>/dev/null)
 
@@ -87,12 +87,12 @@ write_about_config() {
 
   [[ -n $ABOUT_CONFIG ]] || return 0
 
-  language_file=${OMARCHY_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language}
+  language_file=${KAIZIAN_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/language}
   if [[ -f $language_file ]]; then
     candidate=""
     read -r candidate <"$language_file" || true
     candidate=${candidate//[[:space:]]/}
-    if [[ $candidate =~ ^[a-z]{2,3}(-[A-Za-z]{2})?$ && -f $OMARCHY_PATH/default/i18n/$candidate/cli.json ]]; then
+    if [[ $candidate =~ ^[a-z]{2,3}(-[A-Za-z]{2})?$ && -f $KAIZIAN_PATH/default/i18n/$candidate/cli.json ]]; then
       language=$candidate
     fi
   fi
@@ -106,9 +106,9 @@ write_about_config() {
 
   stamp_file="$ABOUT_CONFIG.stamp"
   stamp=$(printf '%s\n' "$language"; stat -c '%y:%s' \
-    "$OMARCHY_FASTFETCH_DIR/config.jsonc" \
-    "$OMARCHY_PATH/default/i18n/$language/cli.json" \
-    "$OMARCHY_PATH/default/i18n/en/cli.json" 2>/dev/null || true)
+    "$KAIZIAN_FASTFETCH_DIR/config.jsonc" \
+    "$KAIZIAN_PATH/default/i18n/$language/cli.json" \
+    "$KAIZIAN_PATH/default/i18n/en/cli.json" 2>/dev/null || true)
   if [[ -f $ABOUT_CONFIG && -f $stamp_file && $(<"$stamp_file") == "$stamp" ]]; then
     return 0
   fi
@@ -130,7 +130,7 @@ write_about_config() {
         (.key | capture("^(?<icon>\\S+) (?<label>.+)$")) as $k
         | if $keys[$k.label] then .key = "\($k.icon) \($keys[$k.label])" else . end
       else . end
-    )' "$OMARCHY_FASTFETCH_DIR/config.jsonc" >"$ABOUT_CONFIG.new"
+    )' "$KAIZIAN_FASTFETCH_DIR/config.jsonc" >"$ABOUT_CONFIG.new"
   then
     mv "$ABOUT_CONFIG.new" "$ABOUT_CONFIG"
     printf '%s\n' "$stamp" >"$stamp_file"
@@ -175,9 +175,9 @@ remember_fit() {
 # starting size — where a Hyprland without the Lua API stays too.
 apply_size_rule() {
   local rule=""
-  (( $# == 2 )) && rule="omarchy_about_size_rule = hl.window_rule({ match = { class = \"org.omarchy.about\" }, size = { $1, $2 } })"
+  (( $# == 2 )) && rule="kaizian_about_size_rule = hl.window_rule({ match = { class = \"org.kaizian.about\" }, size = { $1, $2 } })"
 
-  hyprctl eval "if omarchy_about_size_rule then omarchy_about_size_rule:set_enabled(false) end; omarchy_about_size_rule = nil; $rule" >/dev/null 2>&1
+  hyprctl eval "if kaizian_about_size_rule then kaizian_about_size_rule:set_enabled(false) end; kaizian_about_size_rule = nil; $rule" >/dev/null 2>&1
 }
 
 # Sized before the terminal is spawned, so the window maps at its final size.
@@ -247,7 +247,7 @@ fit_window() {
   local nudges=0 rows cols address width height shift_w shift_h target_w target_h
   while :; do
     read -r rows cols <<<"$(stty size)"
-    read -r address width height <<<"$(hyprctl clients -j | jq -r '.[] | select(.class == "org.omarchy.about") | "\(.address) \(.size[0]) \(.size[1])"')"
+    read -r address width height <<<"$(hyprctl clients -j | jq -r '.[] | select(.class == "org.kaizian.about") | "\(.address) \(.size[0]) \(.size[1])"')"
     [[ -n ${address:-} ]] || return 1
     (( cols > 0 && rows > 0 && width > 0 && height > 0 )) || return 1
 
@@ -474,4 +474,4 @@ fi
 
 render_args=(--render)
 presize_window && render_args+=(--presized)
-exec kaizian-launch-or-focus-tui --app-id=org.omarchy.about kaizian-launch-about "${render_args[@]}"
+exec kaizian-launch-or-focus-tui --app-id=org.kaizian.about kaizian-launch-about "${render_args[@]}"

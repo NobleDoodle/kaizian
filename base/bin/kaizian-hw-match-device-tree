@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Match against the device tree's top-level compatible strings (whole string, case-insensitive).
-# omarchy:args=<compatibles...>
+# kaizian:summary=Match against the device tree's top-level compatible strings (whole string, case-insensitive).
+# kaizian:args=<compatibles...>
 
 # Bash folds case by the session's locale, and a Turkish one turns I into a
 # dotless i that no compatible string holds.
@@ -11,10 +11,10 @@ LC_ALL=C
 # name. Unprivileged tests fake the device tree with the fixture roots
 # kaizian-hw-platform reads; root reads only the live one.
 sources=(/proc/device-tree/compatible /sys/firmware/devicetree/base/compatible)
-if (( EUID != 0 )) && [[ -n ${OMARCHY_PROC_ROOT:-}${OMARCHY_SYS_ROOT:-}${OMARCHY_IMAGE_ROOT:-} ]]; then
+if (( EUID != 0 )) && [[ -n ${KAIZIAN_PROC_ROOT:-}${KAIZIAN_SYS_ROOT:-}${KAIZIAN_IMAGE_ROOT:-} ]]; then
   sources=()
-  [[ -z ${OMARCHY_PROC_ROOT:-} ]] || sources+=("$OMARCHY_PROC_ROOT/device-tree/compatible")
-  [[ -z ${OMARCHY_SYS_ROOT:-} ]] || sources+=("$OMARCHY_SYS_ROOT/firmware/devicetree/base/compatible")
+  [[ -z ${KAIZIAN_PROC_ROOT:-} ]] || sources+=("$KAIZIAN_PROC_ROOT/device-tree/compatible")
+  [[ -z ${KAIZIAN_SYS_ROOT:-} ]] || sources+=("$KAIZIAN_SYS_ROOT/firmware/devicetree/base/compatible")
 fi
 
 # The first one that can be read answers, since both name the same tree.

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Let Chromium decode video on the video chip of Snapdragon laptops
+# kaizian:summary=Let Chromium decode video on the video chip of Snapdragon laptops
 
 set -euo pipefail
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Put this computer back exactly as it was installed: system, settings and files
-# omarchy:requires-sudo=true
+# kaizian:summary=Put this computer back exactly as it was installed: system, settings and files
+# kaizian:requires-sudo=true
 
 # Kaizian menu > System > Factory Restore runs this in a terminal. The installer kept a copy of
 # the system and of /home as they were installed (/var/lib/kaizian/factory-restore marks an

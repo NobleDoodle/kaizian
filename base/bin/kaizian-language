@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set the Kaizian language and the session's locale
-# omarchy:args=[<code>|list|locale [<code>]|seed <code>]
-# omarchy:examples=kaizian language | kaizian language da | kaizian language list
+# kaizian:summary=Show or set the Kaizian language and the session's locale
+# kaizian:args=[<code>|list|locale [<code>]|seed <code>]
+# kaizian:examples=kaizian language | kaizian language da | kaizian language list
 
 set -euo pipefail
 
-locales_json=${OMARCHY_LOCALES_JSON:-$OMARCHY_PATH/default/i18n/locales.json}
-language_file=${OMARCHY_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language}
+locales_json=${KAIZIAN_LOCALES_JSON:-$KAIZIAN_PATH/default/i18n/locales.json}
+language_file=${KAIZIAN_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/language}
 
 # Root always writes the real file; the override is for unprivileged tests
 # (the convention the upstream installer used for /etc/locale.conf).
 locale_gen=/etc/locale.gen
 if (( EUID != 0 )); then
-  locale_gen=${OMARCHY_LOCALE_GEN:-$locale_gen}
+  locale_gen=${KAIZIAN_LOCALE_GEN:-$locale_gen}
 fi
 
 known_language() {
@@ -62,7 +62,7 @@ source kaizian-locale-session
 
 # The session's LANG lives with the user, beside the language choice:
 # uwsm sources this at login and exports it to every app it launches.
-session_env=${XDG_CONFIG_HOME:-$HOME/.config}/uwsm/env.d/50-omarchy-language
+session_env=${XDG_CONFIG_HOME:-$HOME/.config}/uwsm/env.d/50-kaizian-language
 
 # Sets LANG for the next login, and for the apps opened from now on.
 apply_session_locale() {
@@ -83,7 +83,7 @@ seed_typing() {
   zh-TW) method=chewing ;;
   *) return 0 ;;
   esac
-  /usr/bin/python3 "$OMARCHY_PATH/default/input-methods/typing_setup.py" seed-language "$method" || true
+  /usr/bin/python3 "$KAIZIAN_PATH/default/input-methods/typing_setup.py" seed-language "$method" || true
 }
 
 set_language() {
@@ -134,7 +134,7 @@ seed)
   # picked; set before the language, so an interrupted install retries it.
   font=$(font_for "$code")
   if [[ -n $font && ! -e $HOME/.config/fontconfig/fonts.conf ]]; then
-    OMARCHY_FONT_HEADLESS=1 kaizian-font-set "$font" || echo "Could not set $font, the font for $code" >&2
+    KAIZIAN_FONT_HEADLESS=1 kaizian-font-set "$font" || echo "Could not set $font, the font for $code" >&2
   fi
   echo "$code" >"$language_file"
   ;;

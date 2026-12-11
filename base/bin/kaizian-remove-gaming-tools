@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove gaming performance tools (MangoHud, Gamescope, GameMode).
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove gaming performance tools (MangoHud, Gamescope, GameMode).
+# kaizian:requires-sudo=true
 
 set -e
 

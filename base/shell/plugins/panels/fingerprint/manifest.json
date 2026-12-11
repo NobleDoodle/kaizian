@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.fingerprint",
+  "id": "kaizian.fingerprint",
   "name": "Fingerprint",
   "version": "1.0.0",
   "author": "Kaizian",
-  "description": "Full-screen fingerprint setup. Summon with: kaizian-shell shell summon omarchy.fingerprint",
+  "description": "Full-screen fingerprint setup. Summon with: kaizian-shell shell summon kaizian.fingerprint",
   "kinds": [
     "panel"
   ],

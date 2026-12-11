@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Emit every first-party and user plugin manifest as JSON
-# omarchy:group=plugin
-# omarchy:hidden=true
+# kaizian:summary=Emit every first-party and user plugin manifest as JSON
+# kaizian:group=plugin
+# kaizian:hidden=true
 
-# Walks $OMARCHY_PATH/shell/plugins and ~/.config/omarchy/plugins, reads every
+# Walks $KAIZIAN_PATH/shell/plugins and ~/.config/kaizian/plugins, reads every
 # manifest.json / *.manifest.json, and emits one JSON object per plugin with
 # computed fields (sourceDir, barWidgetPath, barPath, firstParty). This is the
 # single source of truth used by bar selection and plugin enable/clone, so
@@ -16,9 +16,9 @@ paths=()
 
 while IFS= read -r manifest; do
   paths+=("$manifest")
-done < <(find "$OMARCHY_PATH/shell/plugins" -mindepth 2 -maxdepth 4 -type f \( -name manifest.json -o -name '*.manifest.json' \) | sort)
+done < <(find "$KAIZIAN_PATH/shell/plugins" -mindepth 2 -maxdepth 4 -type f \( -name manifest.json -o -name '*.manifest.json' \) | sort)
 
-user_dir="$HOME/.config/omarchy/plugins"
+user_dir="$HOME/.config/kaizian/plugins"
 if [[ -d $user_dir ]]; then
   while IFS= read -r manifest; do
     paths+=("$manifest")
@@ -41,7 +41,7 @@ jq -n '
         name: ($manifest.name // $manifest.id // ""),
         description: ($manifest.description // ""),
         kinds: ($manifest.kinds // []),
-        firstParty: (($manifest.id // "") | startswith("omarchy.")),
+        firstParty: (($manifest.id // "") | startswith("kaizian.")),
         manifestPath: $manifestPath,
         sourceDir: $sourceDir,
         entryPoints: ($manifest.entryPoints // {}),

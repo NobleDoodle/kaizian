@@ -97,7 +97,7 @@ Item {
   property bool loadBackground: true
   property string passwordText: ""
 
-  // Set with `omarchy-shell lock setVideo`. Designs show it with VideoWallpaper,
+  // Set with `kaizian-shell lock setVideo`. Designs show it with VideoWallpaper,
   // which keeps the still wallpaper underneath when there is none. videoPlaying
   // goes false while the screen is blanked so nothing decodes into a dark panel.
   property string videoPath: ""
@@ -113,7 +113,7 @@ Item {
   // built around a clip (see UnlockClip): the clip plays through and
   // unlockFinished() hands the screen back.
   property bool unlockPlayback: false
-  // Playback rate for unlock clips, see `omarchy-shell lock setClipSpeed`.
+  // Playback rate for unlock clips, see `kaizian-shell lock setClipSpeed`.
   property real clipSpeed: 1
   signal unlockFinished()
 
@@ -152,7 +152,7 @@ Item {
     return u.length > 0 ? u.charAt(0).toUpperCase() + u.slice(1) : u
   }
 
-  // Set with `omarchy-shell lock pickAvatar` or the A key in the explorer.
+  // Set with `kaizian-shell lock pickAvatar` or the A key in the explorer.
   // Designs show it with Avatar, which falls back to userInitial when unset.
   readonly property bool hasAvatar: avatarPath.length > 0
   readonly property string avatarUrl: {
@@ -170,7 +170,7 @@ Item {
   function cleanHostName(h) {
     return String(h || "").trim().replace(/[^A-Za-z0-9.-]/g, "").substring(0, 64)
   }
-  property string hostName: cleanHostName(Quickshell.env("HOSTNAME") || Quickshell.env("HOST")) || "omarchy"
+  property string hostName: cleanHostName(Quickshell.env("HOSTNAME") || Quickshell.env("HOST")) || "kaizian"
   FileView {
     path: "/etc/hostname"
     printErrors: false
@@ -486,7 +486,7 @@ Item {
     onTriggered: base.now = new Date()
   }
 
-  // Clocks read 24-hour unless this is on, see `omarchy-shell lock setClockFormat`
+  // Clocks read 24-hour unless this is on, see `kaizian-shell lock setClockFormat`
   // and the Clock row in the explorer's Settings tab. The service pushes it
   // down through LockHost; designs never read the setting themselves, they
   // render their clock through clock() below.

@@ -49,7 +49,7 @@ test("interpolates only a fixed inventory of validated Lua string literals", () 
     "omission_alt_tab_owner",
     "omission_alt_tab_active",
     "omission_alt_tab_binds",
-    "omarchy-shell -q shell call io.github.nobledoodle.omission ",
+    "kaizian-shell -q shell call io.github.nobledoodle.omission ",
     "reset",
     "table",
     "userdata",
@@ -191,7 +191,7 @@ test("rapid advances coalesce into one signed delta IPC call", () => {
 
 test("emitted shell methods are exactly advance, commit and cancel", () => {
   assert.equal((apply.match(/hl\.exec_cmd/g) || []).length, 1, "single pcall-wrapped exec site")
-  assert.match(apply, /pcall\(hl\.exec_cmd, "omarchy-shell -q shell call io\.github\.nobledoodle\.omission "/)
+  assert.match(apply, /pcall\(hl\.exec_cmd, "kaizian-shell -q shell call io\.github\.nobledoodle\.omission "/)
   const shellMethods = Array.from(apply.matchAll(/shell_call\("([a-z]+)"/g), m => m[1])
   const settleMethods = Array.from(apply.matchAll(/settle\("([a-z]+)", (?:true|false)\)/g), m => m[1])
   for (const method of [...shellMethods, ...settleMethods]) {

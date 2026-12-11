@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Open the Docker TUI (lazydocker) with access to the Docker daemon
-# omarchy:hidden=true
+# kaizian:summary=Open the Docker TUI (lazydocker) with access to the Docker daemon
+# kaizian:hidden=true
 
 # By default the install user is NOT in the docker group: membership is
 # root-equivalent (a container can bind-mount / and rewrite the host as root),

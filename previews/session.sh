@@ -50,24 +50,24 @@ until_ok 10 "the headless output" eval 'hyprctl -j monitors | jq -e "any(.[]; .w
 
 # ---- the desktop -------------------------------------------------------------------------
 # A new account's first steps (chroot/desktop.sh desktop_user).
-mkdir -p ~/.local/state/omarchy/migrations
-for f in "$OMARCHY_PATH"/migrations/*.sh; do touch ~/.local/state/omarchy/migrations/"${f##*/}"; done
+mkdir -p ~/.local/state/kaizian/migrations
+for f in "$KAIZIAN_PATH"/migrations/*.sh; do touch ~/.local/state/kaizian/migrations/"${f##*/}"; done
 kaizian-done mark first-run-user
-mkdir -p ~/.config/omarchy/themes ~/.config/btop/themes
-ln -snf ~/.local/state/omarchy/current/theme/btop.theme ~/.config/btop/themes/current.theme
+mkdir -p ~/.config/kaizian/themes ~/.config/btop/themes
+ln -snf ~/.local/state/kaizian/current/theme/btop.theme ~/.config/btop/themes/current.theme
 # Start on another theme than the first: setting a theme that is set already means its next
 # wallpaper, and the picture shows the first one.
 before=kaizian
-[[ $1 != "$before" ]] || before=$(cd "$OMARCHY_PATH/themes" && printf '%s\n' */ | tr -d / | grep -vxm1 kaizian)
-OMARCHY_THEME_HEADLESS=1 kaizian-theme-set "$before" > $S/log/theme.log 2>&1
+[[ $1 != "$before" ]] || before=$(cd "$KAIZIAN_PATH/themes" && printf '%s\n' */ | tr -d / | grep -vxm1 kaizian)
+KAIZIAN_THEME_HEADLESS=1 kaizian-theme-set "$before" > $S/log/theme.log 2>&1
 hyprctl reload >/dev/null
 
 # The shell as kaizian-launch-shell starts it, with a clock that stands still.
 clock=$(date -d '2026-06-09 10:08' +%s)
-LD_PRELOAD=$S/shim.so PREVIEW_CLOCK=$clock OMARCHY_SESSION_ID=preview \
-    OMARCHY_STARTUP_BACKGROUND=$(readlink -f ~/.local/state/omarchy/current/background) \
+LD_PRELOAD=$S/shim.so PREVIEW_CLOCK=$clock KAIZIAN_SESSION_ID=preview \
+    KAIZIAN_STARTUP_BACKGROUND=$(readlink -f ~/.local/state/kaizian/current/background) \
     QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QS_DISABLE_CRASH_HANDLER=1 \
-    quickshell -n -p "$OMARCHY_PATH/shell" > $S/log/shell.log 2>&1 &
+    quickshell -n -p "$KAIZIAN_PATH/shell" > $S/log/shell.log 2>&1 &
 until_ok 30 "the shell's start" kaizian-shell shell ping
 sleep 3
 
@@ -139,13 +139,13 @@ settled() {
     done
 }
 icons_follow() { hyprchroma icons status | jq -e --arg t "$1" '.active and .last_apply.slug == $t and .error == ""' >/dev/null; }
-first_wallpaper() { find -L ~/.local/state/omarchy/current/theme/backgrounds -maxdepth 1 -type f | sort |
+first_wallpaper() { find -L ~/.local/state/kaizian/current/theme/backgrounds -maxdepth 1 -type f | sort |
     grep -iEm1 '\.(jpe?g|png|gif|bmp|webp|mp4|m4v|mov|webm|mkv|avi)$'; }
 for theme in "$@"; do
     began=$SECONDS
-    OMARCHY_THEME_WAIT=1 kaizian-theme-set "$theme" >> $S/log/theme.log 2>&1 || fail "kaizian-theme-set $theme failed"
-    [[ $(< ~/.local/state/omarchy/current/theme.name) == "$theme" ]] || fail "the theme is not $theme"
-    [[ $(readlink ~/.local/state/omarchy/current/background) == "$(first_wallpaper)" ]] || fail "$theme: not its first wallpaper"
+    KAIZIAN_THEME_WAIT=1 kaizian-theme-set "$theme" >> $S/log/theme.log 2>&1 || fail "kaizian-theme-set $theme failed"
+    [[ $(< ~/.local/state/kaizian/current/theme.name) == "$theme" ]] || fail "the theme is not $theme"
+    [[ $(readlink ~/.local/state/kaizian/current/background) == "$(first_wallpaper)" ]] || fail "$theme: not its first wallpaper"
     hyprchroma >> $S/log/chroma.log 2>&1 || fail "Theme Sync failed on $theme"
     # On a busy machine its icon step can give up; the folders belong in the theme's color.
     for _ in 1 2 3; do

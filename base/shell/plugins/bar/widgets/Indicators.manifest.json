@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.indicators",
+  "id": "kaizian.indicators",
   "name": "Indicators",
   "version": "1.0.0",
   "author": "Kaizian",
@@ -77,7 +77,7 @@
       }
     ]
   },
-  "omarchy": {
+  "kaizian": {
     "clonePaths": [
       {
         "source": "../indicators",

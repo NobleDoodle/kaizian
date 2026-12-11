@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Install Lutris with Wine + DXVK for running Windows games (Battle.net, EA, Ubisoft Connect, etc.)
-# omarchy:requires-sudo=true
+# kaizian:summary=Install Lutris with Wine + DXVK for running Windows games (Battle.net, EA, Ubisoft Connect, etc.)
+# kaizian:requires-sudo=true
 
 set -e
 

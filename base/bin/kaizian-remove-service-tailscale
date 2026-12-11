@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Remove Tailscale and its bar plugin.
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove Tailscale and its bar plugin.
+# kaizian:requires-sudo=true
 
 echo "Removing Tailscale..."
 tailscale down 2>/dev/null || true
-systemctl --user disable --now omarchy-tailscale-receive.service 2>/dev/null || true
+systemctl --user disable --now kaizian-tailscale-receive.service 2>/dev/null || true
 sudo systemctl disable --now tailscaled.service 2>/dev/null || true
-kaizian-plugin-disable omarchy.tailscale
+kaizian-plugin-disable kaizian.tailscale
 kaizian-webapp-remove "Tailscale" 2>/dev/null || true
 kaizian-pkg-drop tailscale
 

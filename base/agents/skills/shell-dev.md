@@ -19,13 +19,13 @@ Run `kaizian-restart-shell` after making changes to QML files.
 - First-party plugins live directly under `shell/plugins/` or one category
   level deeper, such as `shell/plugins/panels/weather/`. First-party bar-only
   widgets may use adjacent `*.manifest.json` files. Third-party plugins live
-  at `~/.config/omarchy/plugins/<id>/` with a `manifest.json` at the root.
+  at `~/.config/kaizian/plugins/<id>/` with a `manifest.json` at the root.
 - Every plugin manifest declares `schemaVersion`, `id`, `name`, `version`,
   `kinds`, and `entryPoints`. See
-  [`docs/omarchy-shell.md`](../../docs/omarchy-shell.md) and
+  [`docs/kaizian-shell.md`](../../docs/kaizian-shell.md) and
   `shell/services/PluginRegistry.qml` for the current contract; fields such as
   `activation` are optional.
-- Entry-point QML files are `Item`s (not `ShellRoot`), and accept the shell-injected properties `omarchyPath`, `shell`, `manifest`, and `pluginRegistry` / `barWidgetRegistry` as appropriate. First-party plugins receive the host objects. Third-party plugins receive capability-scoped facades: ordinary plugins may look up and control only their own service and lifecycle, built-in clones retain narrow source-specific configuration and UI compatibility, menu plugins receive an application-library facade, and plugins can read detached scalar bar state; full-bar plugins additionally receive detached bar configuration and widget-catalog snapshots, narrow proxies for the non-authentication services used by built-in bar widgets, and lifecycle control over configured non-authentication UI plugins. Authentication capabilities must be stamped from trusted first-party manifests, and third-party registry views and bar configuration must be detached snapshots rather than shared objects. These facades reduce accidental authority but are not a same-process QML sandbox: a visual bar widget can walk its parent hierarchy to ordinary host objects. Authentication services must therefore remain outside both `ShellRoot._services` and the host QObject tree. Do not expose authentication services through new third-party-facing properties.
+- Entry-point QML files are `Item`s (not `ShellRoot`), and accept the shell-injected properties `kaizianPath`, `shell`, `manifest`, and `pluginRegistry` / `barWidgetRegistry` as appropriate. First-party plugins receive the host objects. Third-party plugins receive capability-scoped facades: ordinary plugins may look up and control only their own service and lifecycle, built-in clones retain narrow source-specific configuration and UI compatibility, menu plugins receive an application-library facade, and plugins can read detached scalar bar state; full-bar plugins additionally receive detached bar configuration and widget-catalog snapshots, narrow proxies for the non-authentication services used by built-in bar widgets, and lifecycle control over configured non-authentication UI plugins. Authentication capabilities must be stamped from trusted first-party manifests, and third-party registry views and bar configuration must be detached snapshots rather than shared objects. These facades reduce accidental authority but are not a same-process QML sandbox: a visual bar widget can walk its parent hierarchy to ordinary host objects. Authentication services must therefore remain outside both `ShellRoot._services` and the host QObject tree. Do not expose authentication services through new third-party-facing properties.
 - Panel / overlay / menu plugins must expose `open(payloadJson)` and
   `close()` lifecycle methods for `shell summon` and `shell hide`.
 - A panel built on `KeyboardPanel` passes its card as `content: PanelKeyCatcher { … }` rather than as children, so the tree is built the first time the panel opens instead of at startup on every monitor, and kept from then on. Ids inside the content are invisible to the rest of the file: expose the ones root-level code needs with `property alias` on the content root, read them through `panel.loadedContent` (null until the first open), and keep anything that must run while the panel is closed (timers, data, IPC) outside the content.
@@ -38,11 +38,11 @@ Run `kaizian-restart-shell` after making changes to QML files.
 - The `shell` IPC target exposes lifecycle and configuration methods including
   `ping`, `summon`, `hide`, `toggle`, `call`, `rescanPlugins`, `reloadPlugins`, `reloadConfig`,
   `setPluginEnabled`, and `listPlugins`. `shell.qml` also registers
-  `image-selector`, which drives the `omarchy.image-picker` panel.
+  `image-selector`, which drives the `kaizian.image-picker` panel.
 - Individual plugins register their own IPC targets, named for the plugin rather
   than for where they appear: the background switcher registers `background`, and
-  bar widgets register one target each — `omarchy.indicators`,
-  `omarchy.system-update`, `omarchy.clock`. There is no `bar` target.
+  bar widgets register one target each — `kaizian.indicators`,
+  `kaizian.system-update`, `kaizian.clock`. There is no `bar` target.
 
 ## Keeping state current without polling
 

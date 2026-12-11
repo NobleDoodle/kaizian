@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Restart audio services and recover stuck USB audio devices.
-# omarchy:examples=kaizian restart audio | kaizian-restart-audio
+# kaizian:summary=Restart audio services and recover stuck USB audio devices.
+# kaizian:examples=kaizian restart audio | kaizian-restart-audio
 
 services=(wireplumber.service pipewire.service pipewire-pulse.service)
 

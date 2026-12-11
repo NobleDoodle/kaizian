@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Reconcile displays and wake the screen when the laptop lid opens
-# omarchy:group=system
-# omarchy:hidden=true
+# kaizian:summary=Reconcile displays and wake the screen when the laptop lid opens
+# kaizian:group=system
+# kaizian:hidden=true
 
 # On non-ACPI laptops, kaizian-hw-laptop-closed queries logind, which reads the
 # switch independently of Hyprland and can briefly lag behind switch:off.

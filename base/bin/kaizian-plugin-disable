@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Disable a shell plugin
-# omarchy:group=plugin
-# omarchy:args=<id>
+# kaizian:summary=Disable a shell plugin
+# kaizian:group=plugin
+# kaizian:args=<id>
 
 set -euo pipefail
 

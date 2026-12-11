@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Print the desktop entry ID of the default web browser
-# omarchy:hidden=true
+# kaizian:summary=Print the desktop entry ID of the default web browser
+# kaizian:hidden=true
 
 # Read the http handler from mimeapps.list files in XDG MIME Apps spec order
 # (config dirs, then data dirs' applications/, desktop-specific list first),
@@ -67,11 +67,11 @@ for list_dir in "${mimeapps_dirs[@]}"; do
 
     read_default_http "$list" || continue
 
-    # omarchy-browser.desktop only routes links back through
+    # kaizian-browser.desktop only routes links back through
     # kaizian-launch-browser, so the browser is whatever is listed after it.
     IFS=';' read -ra entries <<<"$REPLY"
     for entry in "${entries[@]}"; do
-      if [[ -n $entry && $entry != "omarchy-browser.desktop" ]] && installed "$entry"; then
+      if [[ -n $entry && $entry != "kaizian-browser.desktop" ]] && installed "$entry"; then
         echo "$entry"
         exit 0
       fi
@@ -81,19 +81,19 @@ done
 
 # Nothing set in a config dir: let xdg-settings search the data dirs and caches.
 # It consults $BROWSER too, which the session points back at kaizian-launch-browser,
-# and the desktop-specific list, which points at omarchy-browser.desktop.
+# and the desktop-specific list, which points at kaizian-browser.desktop.
 #
 # Either answer can outlive its browser, so an entry is only taken once
 # installed() agrees, and xdg-mime still gets its say when xdg-settings names
 # one that is gone.
 browser=$(env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings get default-web-browser 2>/dev/null)
-if [[ -n $browser && $browser != "omarchy-browser.desktop" ]] && installed "$browser"; then
+if [[ -n $browser && $browser != "kaizian-browser.desktop" ]] && installed "$browser"; then
   echo "$browser"
   exit 0
 fi
 
 browser=$(XDG_CURRENT_DESKTOP= xdg-mime query default x-scheme-handler/https 2>/dev/null)
-if [[ -n $browser && $browser != "omarchy-browser.desktop" ]] && installed "$browser"; then
+if [[ -n $browser && $browser != "kaizian-browser.desktop" ]] && installed "$browser"; then
   echo "$browser"
   exit 0
 fi
@@ -111,7 +111,7 @@ for data_dir in "${data_dirs[@]}"; do
     [[ $line == x-scheme-handler/https=* ]] || continue
     IFS=';' read -ra entries <<<"${line#x-scheme-handler/https=}"
     for entry in "${entries[@]}"; do
-      if [[ -n $entry && $entry != "omarchy-browser.desktop" ]] && installed "$entry"; then
+      if [[ -n $entry && $entry != "kaizian-browser.desktop" ]] && installed "$entry"; then
         echo "$entry"
         exit 0
       fi

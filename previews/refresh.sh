@@ -19,16 +19,16 @@ source "$HERE/chroot/defaults.sh"
 [[ -f /etc/kaizian/image ]] || die "not a Kaizian system image"
 trap 'die "refresh stopped near line $LINENO"' ERR
 
-log "Installing base/ into $OMARCHY"
+log "Installing base/ into $KAIZIAN"
 desktop_tree
 # From desktop_wire (which downloads): the icon font and the menu-guard helper.
-install -D -m 0644 "$OMARCHY/default/fonts/omarchy/omarchy.ttf" /usr/share/fonts/omarchy/omarchy.ttf
+install -D -m 0644 "$KAIZIAN/default/fonts/kaizian/kaizian.ttf" /usr/share/fonts/kaizian/kaizian.ttf
 install -D -m 0644 "$HERE/files/menu-guards.sh" /usr/share/kaizian/menu-guards.sh
 rm -rf /usr/share/kaizian/previews
 install -D -m 0644 -t /usr/share/kaizian/previews "$HERE"/previews/{session.sh,hyprland.lua,shim.c}
 cp -R --no-preserve=ownership "$HERE/previews/home" /usr/share/kaizian/previews/
 install -m 0755 "$HERE/bin/kaizian-layout" /usr/bin/kaizian-layout
-for f in "$OMARCHY"/bin/*; do
+for f in "$KAIZIAN"/bin/*; do
     [[ -e /usr/bin/${f##*/} ]] || ln -s "$f" "/usr/bin/${f##*/}"
 done
 fc-cache -f

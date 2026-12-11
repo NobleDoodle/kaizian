@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Open a clipboard history entry
-# omarchy:group=clipboard
-# omarchy:args=--history-index <index>
-# omarchy:hidden=true
+# kaizian:summary=Open a clipboard history entry
+# kaizian:group=clipboard
+# kaizian:args=--history-index <index>
+# kaizian:hidden=true
 
 history_index=""
-history_path="$HOME/.local/state/omarchy/clipboard-history.json"
+history_path="$HOME/.local/state/kaizian/clipboard-history.json"
 
 while (( $# > 0 )); do
   case "$1" in
@@ -63,7 +63,7 @@ open_text() {
     exec kaizian-launch-browser "$url"
   fi
 
-  open_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/clipboard-open"
+  open_dir="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/clipboard-open"
   mkdir -p "$open_dir"
   open_file=$(mktemp --tmpdir="$open_dir" clipboard.XXXXXX.txt) || exit 1
   printf '%s' "$text" >"$open_file"

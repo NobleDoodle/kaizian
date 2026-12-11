@@ -12,7 +12,7 @@ WidgetButton {
   readonly property real visualIconSize: Style.bar.iconSize
   readonly property real canvasSize: Math.max(visualIconSize, opticalSize)
   property string labelText: ""
-  property bool debugOpticalBounds: Quickshell.env("OMARCHY_DEBUG_BAR_ICONS") === "1"
+  property bool debugOpticalBounds: Quickshell.env("KAIZIAN_DEBUG_BAR_ICONS") === "1"
   // The empty canvas either side of a full-size icon, and of a narrow one
   // (the battery).
   readonly property real labelInset: (canvasSize - visualIconSize) / 2

@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Install, launch, stop, inspect, or remove the Windows VM
-# omarchy:subcommand=install — Install and configure the Windows VM
-# omarchy:subcommand=launch [-k|--keep-alive] — Start the VM if needed and connect over RDP
-# omarchy:subcommand=stop — Stop the running Windows VM
-# omarchy:subcommand=status — Show the current VM status
-# omarchy:subcommand=remove — Remove the Windows VM and optionally its data
-# omarchy:requires-sudo=true
+# kaizian:summary=Install, launch, stop, inspect, or remove the Windows VM
+# kaizian:subcommand=install — Install and configure the Windows VM
+# kaizian:subcommand=launch [-k|--keep-alive] — Start the VM if needed and connect over RDP
+# kaizian:subcommand=stop — Stop the running Windows VM
+# kaizian:subcommand=status — Show the current VM status
+# kaizian:subcommand=remove — Remove the Windows VM and optionally its data
+# kaizian:requires-sudo=true
 
 # The VM is an x86_64 Windows guest under KVM, which only an x86_64 host runs.
 if ! kaizian-hw-x86; then
@@ -29,7 +29,7 @@ fi
 # process could edit and then trigger a privileged bring-up of — a file-swap
 # path to root. Do not move it back under $HOME.
 
-RUNTIME_DIR="${OMARCHY_WINDOWS_DIR:-/var/lib/omarchy/windows}"
+RUNTIME_DIR="${KAIZIAN_WINDOWS_DIR:-/var/lib/kaizian/windows}"
 COMPOSE_FILE="$RUNTIME_DIR/docker-compose.yml"
 LEGACY_COMPOSE_FILE="$HOME/.config/windows/docker-compose.yml"
 # The guest password lives in the root-owned compose (readable by root and the
@@ -37,7 +37,7 @@ LEGACY_COMPOSE_FILE="$HOME/.config/windows/docker-compose.yml"
 # the user's own config, so the plaintext password is never world-readable.
 CREDENTIALS_FILE="$HOME/.config/windows/credentials"
 IMAGE="dockurr/windows"
-CONTAINER="omarchy-windows"
+CONTAINER="kaizian-windows"
 VM_LOCK_DIR=/run/lock/kaizian-windows-vm
 # Removal is the only path that recursively proves there are no bind aliases.
 # Bound every metadata walk so a large or hostile caller tree fails closed
@@ -192,7 +192,7 @@ resolve_caller() {
   # A direct, non-root development invocation with a non-standard runtime has
   # no privilege boundary and may use its current HOME (which also keeps these
   # functions testable). Production always uses the account database value.
-  if ((EUID != 0)) && [[ $RUNTIME_DIR != /var/lib/omarchy/windows ]]; then
+  if ((EUID != 0)) && [[ $RUNTIME_DIR != /var/lib/kaizian/windows ]]; then
     CALLER_HOME=${HOME:-$CALLER_HOME}
   fi
   canonical=$(realpath -e -- "$CALLER_HOME" 2>/dev/null) || return 1
@@ -236,7 +236,7 @@ resolve_caller() {
   # The first protected-anchor implementation used a root-owned sibling of
   # home. Recognize that exact derived pair during upgrade, but never accept a
   # path read from user input.
-  OLD_MOUNT_ROOT="$(dirname -- "$CALLER_HOME")/.omarchy-windows"
+  OLD_MOUNT_ROOT="$(dirname -- "$CALLER_HOME")/.kaizian-windows"
   OLD_EXPECTED_STORAGE="$OLD_MOUNT_ROOT/users/$CALLER_UID/storage"
   OLD_EXPECTED_SHARED="$OLD_MOUNT_ROOT/users/$CALLER_UID/shared"
 }
@@ -245,7 +245,7 @@ boundary_owner() {
   # Production boundaries remain root-owned even when a docker-group user runs
   # the read-only bring-up checks directly. A non-standard runtime is supported
   # only for unprivileged tests/development and is owned by that caller.
-  if ((EUID == 0)) || [[ $RUNTIME_DIR == /var/lib/omarchy/windows ]]; then
+  if ((EUID == 0)) || [[ $RUNTIME_DIR == /var/lib/kaizian/windows ]]; then
     printf '0'
   else
     printf '%s' "$CALLER_UID"
@@ -283,7 +283,7 @@ prepare_runtime_tree() {
   local owner probe runtime_parent
   owner=$(boundary_owner)
   if ((EUID == 0)); then
-    [[ $RUNTIME_DIR == /var/lib/omarchy/windows ]] || {
+    [[ $RUNTIME_DIR == /var/lib/kaizian/windows ]] || {
       echo "kaizian-windows-vm: refusing a non-standard privileged runtime path" >&2
       return 1
     }
@@ -303,7 +303,7 @@ prepare_runtime_tree() {
 
   runtime_parent=$(dirname -- "$RUNTIME_DIR")
   if ((EUID == 0)) && [[ ! -e $runtime_parent && ! -L $runtime_parent ]]; then
-    [[ $runtime_parent == /var/lib/omarchy ]] || return 1
+    [[ $runtime_parent == /var/lib/kaizian ]] || return 1
     assert_boundary_dir /var/lib 0 || return 1
     install -d -o root -g root -m 0755 -- "$runtime_parent" || return 1
   fi
@@ -704,7 +704,7 @@ write_compose_atomically() (
   esc_password=${esc_password//\$/\$\$}
 
   tmp=$(mktemp "$RUNTIME_DIR/.compose.XXXXXX") || exit 1
-  # omarchy:heredoc-expands paths=EXPECTED_STORAGE,EXPECTED_SHARED -- both are
+  # kaizian:heredoc-expands paths=EXPECTED_STORAGE,EXPECTED_SHARED -- both are
   # root-protected anchors derived from the authenticated caller uid and bound
   # to source inodes that were opened and validated before this compose is
   # written. The remaining expansions are revalidated scalar settings.

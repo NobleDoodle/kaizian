@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Install herdr's status and session-restore integration for coding agents
-# omarchy:args=<agent...>
-# omarchy:hidden=true
+# kaizian:summary=Install herdr's status and session-restore integration for coding agents
+# kaizian:args=<agent...>
+# kaizian:hidden=true
 
 # kaizian-install-ai-cli runs this once it has installed an agent's package.
 # herdr only installs into a config directory the agent already made, and the

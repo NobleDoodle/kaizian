@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Dismiss a notification by summary substring. Used by the first-run notifications to dismiss them after clicking for action.
-# omarchy:args=<summary>
+# kaizian:summary=Dismiss a notification by summary substring. Used by the first-run notifications to dismiss them after clicking for action.
+# kaizian:args=<summary>
 
 if (($# == 0)); then
   echo "Usage: kaizian-notification-dismiss <summary>"

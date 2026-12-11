@@ -8,7 +8,7 @@
 # time by checking again, so it lives in the cache rather than next to the
 # settings the user actually chose.
 OMACONTROL_FETCH_TIMEOUT="${OMACONTROL_FETCH_TIMEOUT:-30}"
-UPDATE_CACHE="${OMACONTROL_UPDATE_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/omarchy/omacontrol/plugin-updates.json}"
+UPDATE_CACHE="${OMACONTROL_UPDATE_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/plugin-updates.json}"
 
 # The cache path is as predictable as any other, and it is read straight into
 # the window, so it is read the same bounded, descriptor-checked way as
@@ -70,7 +70,7 @@ plugins_state() {
 # failed (no network, private remote, gone), and -3 that it was not tried
 # because the remote's address carries a sign-in.
 plugin_updates() {
-  local dir="$HOME_DIR/.config/omarchy/plugins"
+  local dir="$HOME_DIR/.config/kaizian/plugins"
   [[ -d $dir ]] || return 0
 
   # The comparison is kaizian-plugin-update's own, on purpose: it fetches
@@ -203,7 +203,7 @@ self_check() {
   local id repo behind
   id=$(self_id)
   [[ -n $id ]] || return 0
-  repo="$HOME_DIR/.config/omarchy/plugins/$id"
+  repo="$HOME_DIR/.config/kaizian/plugins/$id"
   [[ -d $repo/.git ]] || { self_update_state; return 0; }
 
   # Not fetched with a sign-in in the address, for the reason the sweep gives.
@@ -432,7 +432,7 @@ plugin_origin() {
 # it and only one of them runs, so neither can be said to be the copy the
 # page is describing: the entry is marked `contested` and names no repository.
 plugin_local() {
-  local dir="$HOME_DIR/.config/omarchy/plugins"
+  local dir="$HOME_DIR/.config/kaizian/plugins"
   [[ -d $dir ]] || { echo '{}'; return; }
 
   local names

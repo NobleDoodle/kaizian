@@ -1,9 +1,9 @@
 #!/bin/bash -p
 
-# omarchy:summary=Detect whether the computer is an Apple Silicon Mac (the old name of kaizian-hw-aarch64-apple).
-# omarchy:hidden=true
+# kaizian:summary=Detect whether the computer is an Apple Silicon Mac (the old name of kaizian-hw-aarch64-apple).
+# kaizian:hidden=true
 
-# Kept while omarchy-mac's packages and units still call it by this name. Like
+# Kept while kaizian-mac's packages and units still call it by this name. Like
 # the predicate it runs, it refuses a launch without -p and searches no PATH.
 if [[ $- != *p* ]]; then
   echo "Refusing an unsafe Bash startup." >&2

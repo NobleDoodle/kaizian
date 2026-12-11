@@ -43,7 +43,7 @@ ShellRoot {
       mask: Region {}
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-      WlrLayershell.namespace: "omarchy-restart-cover"
+      WlrLayershell.namespace: "kaizian-restart-cover"
 
       ScreencopyView {
         id: still

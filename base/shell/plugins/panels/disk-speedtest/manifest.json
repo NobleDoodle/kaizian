@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.disk-speedtest",
+  "id": "kaizian.disk-speedtest",
   "name": "Disk speed test",
   "version": "1.0.0",
   "author": "Kaizian",
-  "description": "Live disk write and read speed dials. Summon with: kaizian-shell shell summon omarchy.disk-speedtest",
+  "description": "Live disk write and read speed dials. Summon with: kaizian-shell shell summon kaizian.disk-speedtest",
   "kinds": [
     "panel"
   ],

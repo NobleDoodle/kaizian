@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Check that this machine's hardware works: Wi-Fi, Bluetooth, audio, panel, touchpad, graphics, battery and services
-# omarchy:args=[--json] [--list] [check...]
-# omarchy:examples=kaizian rollcall | kaizian rollcall wifi bluetooth | kaizian rollcall --json
+# kaizian:summary=Check that this machine's hardware works: Wi-Fi, Bluetooth, audio, panel, touchpad, graphics, battery and services
+# kaizian:args=[--json] [--list] [check...]
+# kaizian:examples=kaizian rollcall | kaizian rollcall wifi bluetooth | kaizian rollcall --json
 
 # A roll call of the machine's hardware: each check passes, fails, or skips
 # with a reason. Hardware that is absent is a skip; hardware that is there
@@ -19,7 +19,7 @@
 set -uo pipefail
 
 # Tests point this at a fake tree holding sys/, proc/, dev/ and run/udev/.
-root=${OMARCHY_ROLLCALL_ROOT:-}
+root=${KAIZIAN_ROLLCALL_ROOT:-}
 sys=$root/sys
 proc=$root/proc
 udev_data=$root/run/udev/data
@@ -101,12 +101,12 @@ describe_pci() {
 }
 
 laptop() {
-  OMARCHY_ACPI_LID_PATH=$proc/acpi/button/lid OMARCHY_INPUT_CLASS_PATH=$sys/class/input \
-    OMARCHY_DMI_CHASSIS_TYPE_PATH=$sys/class/dmi/id/chassis_type kaizian-hw-laptop
+  KAIZIAN_ACPI_LID_PATH=$proc/acpi/button/lid KAIZIAN_INPUT_CLASS_PATH=$sys/class/input \
+    KAIZIAN_DMI_CHASSIS_TYPE_PATH=$sys/class/dmi/id/chassis_type kaizian-hw-laptop
 }
 
 lid_closed() {
-  OMARCHY_ACPI_LID_PATH=$proc/acpi/button/lid OMARCHY_INPUT_CLASS_PATH=$sys/class/input kaizian-hw-laptop-closed
+  KAIZIAN_ACPI_LID_PATH=$proc/acpi/button/lid KAIZIAN_INPUT_CLASS_PATH=$sys/class/input kaizian-hw-laptop-closed
 }
 
 # rfkill state for a radio type: "hard" when any switch is held by hardware,
@@ -518,7 +518,7 @@ check_backlight() {
 
   open_laptop || return $SKIP
 
-  if ! device=$(OMARCHY_BACKLIGHT_PATH=$sys/class/backlight kaizian-hw-display); then
+  if ! device=$(KAIZIAN_BACKLIGHT_PATH=$sys/class/backlight kaizian-hw-display); then
     echo "no backlight control"
     return $FAIL
   fi
@@ -704,7 +704,7 @@ check_services() {
 
 # A last guard on what the machine and the check details say: MAC addresses (as
 # kernels, BlueZ and PipeWire write them, and inside wlx/enx interface names),
-# the hostname and the username. Names under three letters, and "omarchy",
+# the hostname and the username. Names under three letters, and "kaizian",
 # which the kernel and Kaizian's own units carry, would garble the text rather
 # than hide anyone. Done in jq on values only, so a username that is also a key
 # stays a key.
@@ -715,7 +715,7 @@ redact() {
   jq --arg host "$host" --arg user "$user" '
     def escape: gsub("(?<c>[.*+?^${}()|\\[\\]\\\\/-])"; "\\\(.c)");
     ([{word: $host, as: "<host>"}, {word: ($host | split(".")[0]), as: "<host>"}, {word: $user, as: "<user>"}]
-      | map(select((.word | length >= 3) and (.word | ascii_downcase) != "omarchy"))) as $words
+      | map(select((.word | length >= 3) and (.word | ascii_downcase) != "kaizian"))) as $words
     | def scrub:
         gsub("([0-9A-Fa-f]{2}[:_-]){5}[0-9A-Fa-f]{2}"; "<mac>")
         | gsub("(?<p>wl|en)x[0-9a-fA-F]{12}"; "\(.p)x<mac>")
@@ -769,7 +769,7 @@ render_text() {
     line("GPU"; (.machine.gpus // []) | join(", ")),
     line("Platform"; .platform),
     line("Kernel"; .kernel),
-    line("Kaizian"; if .omarchy == "" then "" elif .channel == "" then .omarchy else "\(.omarchy) (\(.channel))" end),
+    line("Kaizian"; if .kaizian == "" then "" elif .channel == "" then .kaizian else "\(.kaizian) (\(.channel))" end),
     "",
     (.checks[] | "  \(.result | mark) \(.id | . + " " * (14 - length))\(if .result == "skip" then "skipped: " else "" end)\(.detail)"),
     "",
@@ -824,13 +824,13 @@ else
   (( ${#selected[@]} )) || selected=("${CHECKS[@]}")
 
   report=$(jq -n \
-    --arg omarchy "$(kaizian-version 2>/dev/null)" \
+    --arg kaizian "$(kaizian-version 2>/dev/null)" \
     --arg channel "$(kaizian-channel current 2>/dev/null)" \
     --arg kernel "$(uname -r)" \
     --arg platform "$(kaizian-hw-platform 2>/dev/null)" \
     --argjson machine "$(machine_json)" \
     --argjson checks "$(run_checks | jq -sc .)" \
-    '{version: 1, omarchy: $omarchy, channel: $channel, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
+    '{version: 1, kaizian: $kaizian, channel: $channel, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
   report=$(redact <<<"$report")
 
   if [[ $json == "true" ]]; then

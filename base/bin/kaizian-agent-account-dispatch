@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Write the account dispatchers for the installed claude, codex and grok
-# omarchy:args=[claude|codex|grok...]
-# omarchy:hidden=true
+# kaizian:summary=Write the account dispatchers for the installed claude, codex and grok
+# kaizian:args=[claude|codex|grok...]
+# kaizian:hidden=true
 
 # A dispatcher runs its CLI as the selected subscription account
 # (kaizian-agent-account-exec), and leads PATH so scripts and editors follow
@@ -10,7 +10,7 @@
 # claude command before Claude Code is. Installing or removing an agent through
 # Kaizian runs this; with no agents named, every one is brought in line.
 
-dir="$HOME/.local/state/omarchy/agent-accounts/bin"
+dir="$HOME/.local/state/kaizian/agent-accounts/bin"
 
 agents=("$@")
 (( ${#agents[@]} )) || agents=(claude codex grok)
@@ -22,7 +22,7 @@ for agent in "${agents[@]}"; do
   esac
 
   # The real CLI is whatever PATH finds past the dispatchers, this home's or not.
-  if type -aP "$agent" | grep -qvF /omarchy/agent-accounts/bin/; then
+  if type -aP "$agent" | grep -qvF /kaizian/agent-accounts/bin/; then
     # Renamed into place, so a command starting while this runs never finds
     # the dispatcher half written.
     mkdir -p "$dir"

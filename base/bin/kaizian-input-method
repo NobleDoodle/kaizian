@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Configure, inspect, or switch input methods
-# omarchy:args=<status|cycle [back]|configure --seed|--defaults>
-# omarchy:hidden=true
+# kaizian:summary=Configure, inspect, or switch input methods
+# kaizian:args=<status|cycle [back]|configure --seed|--defaults>
+# kaizian:hidden=true
 
 set -euo pipefail
 
@@ -18,5 +18,5 @@ if [[ ${1:-} == "cycle" ]]; then
     exit 1
   fi
 else
-  /usr/bin/python3 "$OMARCHY_PATH/default/input-methods/configure.py" "$@"
+  /usr/bin/python3 "$KAIZIAN_PATH/default/input-methods/configure.py" "$@"
 fi

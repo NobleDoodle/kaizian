@@ -1,12 +1,12 @@
 #!/usr/bin/python3
-# omarchy:summary=Add branded glyphs to the Kaizian icon font
-# omarchy:subcommand=list [--font PATH] — Show the marks the font carries
-# omarchy:subcommand=add <name> <svg-file-or-url> [--codepoint U+E9xx] [--font PATH] — Append a mark from a monochrome SVG
-# omarchy:examples=kaizian dev font list | kaizian dev font add ollama https://simpleicons.org/icons/ollama.svg
-"""Append monochrome SVG marks to default/fonts/omarchy/omarchy.ttf.
+# kaizian:summary=Add branded glyphs to the Kaizian icon font
+# kaizian:subcommand=list [--font PATH] — Show the marks the font carries
+# kaizian:subcommand=add <name> <svg-file-or-url> [--codepoint U+E9xx] [--font PATH] — Append a mark from a monochrome SVG
+# kaizian:examples=kaizian dev font list | kaizian dev font add ollama https://simpleicons.org/icons/ollama.svg
+"""Append monochrome SVG marks to default/fonts/kaizian/kaizian.ttf.
 
 The font is a private-use icon font: the menu renders a mark by setting
-"iconFont":"omarchy" on an entry and using the glyph's codepoint as its
+"iconFont":"kaizian" on an entry and using the glyph's codepoint as its
 icon. Adding a mark means appending a glyph here, then pointing a menu
 entry at the codepoint this prints.
 
@@ -586,10 +586,10 @@ def svg_contours(svg, location):
 
 
 def default_font():
-    root = os.environ.get('OMARCHY_PATH')
+    root = os.environ.get('KAIZIAN_PATH')
     if not root:
-        sys.exit('OMARCHY_PATH is not set')
-    return os.path.join(root, 'default/fonts/omarchy/omarchy.ttf')
+        sys.exit('KAIZIAN_PATH is not set')
+    return os.path.join(root, 'default/fonts/kaizian/kaizian.ttf')
 
 
 def readme_for(font_path):
@@ -614,9 +614,9 @@ def record_source(font_path, codepoint, label, location):
 def main():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument('--font', help='font to edit '
-                        '(default: $OMARCHY_PATH/default/fonts/omarchy/omarchy.ttf)')
+                        '(default: $KAIZIAN_PATH/default/fonts/kaizian/kaizian.ttf)')
 
-    p = argparse.ArgumentParser(prog='omarchy dev font', parents=[common],
+    p = argparse.ArgumentParser(prog='kaizian dev font', parents=[common],
                                 description=__doc__.split('\n')[0])
     sub = p.add_subparsers(dest='command')
     sub.add_parser('list', parents=[common], help='show the marks the font carries')
@@ -654,9 +654,9 @@ def main():
     print('Next:')
     if readme:
         print('  - check the new line in %s' % os.path.relpath(readme))
-    print('  - point a menu entry at it: "icon":"%s","iconFont":"omarchy"' % chr(cp))
+    print('  - point a menu entry at it: "icon":"%s","iconFont":"kaizian"' % chr(cp))
     print('  - the font is package-owned, so it reaches the desktop through an')
-    print('    omarchy-settings release, not through omarchy update')
+    print('    omarchy-settings release, not through kaizian update')
 
 
 if __name__ == '__main__':

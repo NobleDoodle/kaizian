@@ -15,7 +15,7 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 [[ -f /etc/kaizian/image ]] || { echo "not a Kaizian install" >&2; exit 1; }
 ROOT=/var/tmp/kz-installers-root
 RES=$REPO/out/installers
-O=$ROOT/usr/share/omarchy
+O=$ROOT/usr/share/kaizian
 
 [[ -d $ROOT ]] && btrfs subvolume delete "$ROOT" >/dev/null
 btrfs subvolume snapshot / "$ROOT" >/dev/null
@@ -31,7 +31,7 @@ rm -rf "$ROOT/usr/share/kaizian/pkg/repos" "$ROOT/usr/share/kaizian/pkg/install"
 install -D -m 0644 -t "$ROOT/usr/share/kaizian/pkg/repos" "$REPO"/pkg/repos/*.repo
 install -D -m 0755 -t "$ROOT/usr/share/kaizian/pkg/install" "$REPO"/pkg/install/*.sh
 install -D -m 0755 "$REPO/bin/yazi-filemanager1" "$ROOT/usr/share/kaizian/yazi-filemanager1"
-install -D -m 0644 -t "$ROOT/usr/share/kaizian/shell" "$REPO"/files/shell/kaizian.fish "$REPO"/files/shell/kaizian.zsh
+install -D -m 0644 -t "$ROOT/usr/share/kaizian/profile" "$REPO"/files/shell/kaizian.fish "$REPO"/files/shell/kaizian.zsh
 install -D -m 0755 "$REPO/bin/kaizian-browser-wrap" "$ROOT/usr/local/sbin/kaizian-browser-wrap"
 printf 'DPkg::Post-Invoke { "if [ -x /usr/local/sbin/kaizian-browser-wrap ]; then /usr/local/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \
     > "$ROOT/etc/apt/apt.conf.d/80kaizian-browser-wrap"

@@ -59,9 +59,9 @@ podman run --rm --network none --memory=2g --security-opt label=disable \
     { tail -20 "$WORK/refresh.log"; die "refresh.sh failed"; }
 
 themes=("$@")
-((${#themes[@]})) || mapfile -t themes < <(cd "$ROOT/usr/share/omarchy/themes" && ls -d -- */ | tr -d /)
+((${#themes[@]})) || mapfile -t themes < <(cd "$ROOT/usr/share/kaizian/themes" && ls -d -- */ | tr -d /)
 for t in "${themes[@]}"; do
-    [[ -f $ROOT/usr/share/omarchy/themes/$t/colors.toml ]] || die "no theme $t in the image or the repo"
+    [[ -f $ROOT/usr/share/kaizian/themes/$t/colors.toml ]] || die "no theme $t in the image or the repo"
 done
 
 # ---- the pictures, with the same command people have (kaizian theme preview) --------------

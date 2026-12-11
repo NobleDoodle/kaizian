@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Match a PCI device in sysfs by vendor:device ID and optional class prefix.
-# omarchy:args=[--class <hex[,hex...]>] <vendor:device|vendor:*>...
-# omarchy:hidden=true
+# kaizian:summary=Match a PCI device in sysfs by vendor:device ID and optional class prefix.
+# kaizian:args=[--class <hex[,hex...]>] <vendor:device|vendor:*>...
+# kaizian:hidden=true
 
 # Read the cached sysfs IDs rather than lspci, which reads PCI config space and
 # resumes runtime-suspended devices.
-pci_devices_path="${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
+pci_devices_path="${KAIZIAN_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
 
 classes=()
 if [[ ${1:-} == "--class" ]]; then

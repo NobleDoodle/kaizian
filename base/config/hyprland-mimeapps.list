@@ -4,5 +4,5 @@
 # browser itself stays in mimeapps.list, which this desktop-specific list is
 # read before.
 [Default Applications]
-x-scheme-handler/http=omarchy-browser.desktop
-x-scheme-handler/https=omarchy-browser.desktop
+x-scheme-handler/http=kaizian-browser.desktop
+x-scheme-handler/https=kaizian-browser.desktop

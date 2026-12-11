@@ -5,7 +5,7 @@
 local paths = require("default.hypr.paths")
 
 local function default_dictation()
-  local file = io.open(paths.config_home .. "/omarchy/defaults/dictation", "r")
+  local file = io.open(paths.config_home .. "/kaizian/defaults/dictation", "r")
   if not file then
     return nil
   end

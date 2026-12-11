@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Decode a QR code from a screenshot region
-# omarchy:group=capture
-# omarchy:examples=kaizian capture qr
+# kaizian:summary=Decode a QR code from a screenshot region
+# kaizian:group=capture
+# kaizian:examples=kaizian capture qr
 
 # Keep hyprpicker alive until after grim captures so the screenshot sees the
 # frozen overlay rather than live content shifting during teardown.

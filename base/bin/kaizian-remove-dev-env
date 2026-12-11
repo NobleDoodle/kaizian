@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Remove a development environment that was previously installed via kaizian-install-dev-env.
-# omarchy:args=<ruby|node|bun|deno|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|dotnet|ocaml|clojure|scala>
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove a development environment that was previously installed via kaizian-install-dev-env.
+# kaizian:args=<ruby|node|bun|deno|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|dotnet|ocaml|clojure|scala>
+# kaizian:requires-sudo=true
 
 if [[ -z $1 ]]; then
   echo "Usage: kaizian-remove-dev-env <ruby|node|bun|deno|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|dotnet|ocaml|clojure|scala>" >&2

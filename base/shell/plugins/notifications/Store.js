@@ -34,8 +34,8 @@ function snapshot(n, key, urgencyEnum) {
   var id = Markup.identify(raw)
   var found = Detect.scan(id.summary, id.body)
   // The hint may arrive as a list, which normalise() would read as no string.
-  var argv = Security.parseExecArgv(hints["omarchy-exec-argv"])
-  var actions = Security.parseExecActions(hints["omarchy-actions"])
+  var argv = Security.parseExecArgv(hints["kaizian-exec-argv"])
+  var actions = Security.parseExecActions(hints["kaizian-actions"])
   return normalise({
     key: key,
     originalId: n.id || 0,
@@ -43,11 +43,11 @@ function snapshot(n, key, urgencyEnum) {
     senderPid: Number(hints["sender-pid"] || 0) || 0,
     execArgv: argv ? JSON.stringify(argv) : "",
     execActions: actions ? JSON.stringify(actions) : "",
-    glyph: hints["omarchy-glyph"],
+    glyph: hints["kaizian-glyph"],
     transient: hints["transient"] === true || hints["transient"] === 1,
     // kaizian-notification-send --sticky: news you'd come back for, like an
     // agent ready, waits like a critical one without its alarm.
-    sticky: hints["omarchy-sticky"] === true || hints["omarchy-sticky"] === 1,
+    sticky: hints["kaizian-sticky"] === true || hints["kaizian-sticky"] === 1,
     app: raw.app,
     // Else the desktop-entry hint, which names the app's .desktop file and so,
     // usually, its icon. normalise() drops it when it is a path (Chrome's).
@@ -160,7 +160,7 @@ function restored(entry) {
 
 // ------------------------------------------------------------ persistence
 //
-// Service.qml keeps three files in ~/.local/state/omarchy/notifications/:
+// Service.qml keeps three files in ~/.local/state/kaizian/notifications/:
 // live.json (the rows on screen, oldest first, restored after a restart),
 // history.json (closed rows, newest first) and quiet.json. A row goes through
 // persistable() on the way out and again on the way back in, so one an older

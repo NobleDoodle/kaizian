@@ -22,7 +22,7 @@ perform machine-wide repairs when needed.
 Completion state is per-user:
 
 ```text
-~/.local/state/omarchy/migrations/<migration filename>
+~/.local/state/kaizian/migrations/<migration filename>
 ```
 
 That means every user gets a chance to run every migration. Migrations run as the
@@ -47,7 +47,7 @@ all pending migrations for the current user in the visible update terminal.
 
 ### At login
 
-Every graphical login starts `omarchy-migrate-notify.service` after
+Every graphical login starts `kaizian-migrate-notify.service` after
 `graphical-session.target`. The notifier checks:
 
 ```bash
@@ -123,14 +123,14 @@ New migration format:
   with `bash -euo pipefail`, not through executable bits.
 - No shebang line.
 - Start with an `echo` describing what the migration does.
-- Use `$OMARCHY_PATH` to reference the Kaizian directory.
+- Use `$KAIZIAN_PATH` to reference the Kaizian directory.
 - Be idempotent. Check existing state before changing it.
 - Migrations are strictly ordered and synchronous. A migration that cannot finish must exit non-zero, remain pending, and stop the queue; never mark later migrations complete against state an earlier migration has not established.
 - A migration waiting on a package that has not landed yet (a settings package still declaring what it changes, say) exits `75` with a line saying what it waits for. It stays pending and stops the queue like a failure, but `kaizian update` carries on, and the next update or login runs it again. A dev checkout routinely runs ahead of its packages, so a plain failure there would break every update until the package is rebuilt. Any other non-zero exit is a real failure and stops the update.
 - Use helper commands such as `kaizian-cmd-present`, `kaizian-cmd-missing`,
   `kaizian-pkg-add`, `kaizian-pkg-drop`, `kaizian-pkg-present`, and
   `kaizian-pkg-missing` when appropriate.
-- Don't stop the update to ask the user to close an app. When a change can only land while an app is closed (a running browser writes its own Preferences back over it), queue an Kaizian command that finishes it with `kaizian-provision-next-boot add <omarchy-command>` and `kaizian-state set reboot-required`. Hyprland's start runs the queue before the user opens anything, and a command that fails stays queued for the next login.
+- Don't stop the update to ask the user to close an app. When a change can only land while an app is closed (a running browser writes its own Preferences back over it), queue an Kaizian command that finishes it with `kaizian-provision-next-boot add <kaizian-command>` and `kaizian-state set reboot-required`. Hyprland's start runs the queue before the user opens anything, and a command that fails stays queued for the next login.
 - Never restart the Kaizian shell. `kaizian update` restarts it unconditionally
   after migrations run, and the login-time shell already runs current code and
   hot-reloads `shell.json` edits.
@@ -143,7 +143,7 @@ Example:
 echo "Relink Neovim theme to Kaizian current state"
 
 theme_link="$HOME/.config/nvim/lua/plugins/theme.lua"
-current_relative_target="../../../../.local/state/omarchy/current/theme/neovim.lua"
+current_relative_target="../../../../.local/state/kaizian/current/theme/neovim.lua"
 
 [[ -L $theme_link ]] || exit 0
 ln -sfn "$current_relative_target" "$theme_link"
@@ -160,13 +160,13 @@ HOME=$(mktemp -d) bash -euo pipefail migrations/<number>.sh
 To rerun a migration locally, remove its marker and run the migrator:
 
 ```bash
-rm ~/.local/state/omarchy/migrations/<migration>.sh
+rm ~/.local/state/kaizian/migrations/<migration>.sh
 kaizian-migrate
 ```
 
-Don't add a test for a migration under `test/`. It runs once per machine and is frozen once it ships, so the test stops guarding anything. If a migration needs logic worth testing, put that logic in a `bin/` command the migration calls and test the command. Tests of `kaizian-migrate`, the login notifier, and `omarchy-upgrade-to-quattro` stay.
+Don't add a test for a migration under `test/`. It runs once per machine and is frozen once it ships, so the test stops guarding anything. If a migration needs logic worth testing, put that logic in a `bin/` command the migration calls and test the command. Tests of `kaizian-migrate`, the login notifier, and `kaizian-upgrade-to-quattro` stay.
 
-Kaizian 4.0 is upgraded through `bin/omarchy-upgrade-to-quattro`, not through the
+Kaizian 4.0 is upgraded through `bin/kaizian-upgrade-to-quattro`, not through the
 normal migration runner. Do not add compatibility migrations for old installer
 layouts; put pre-4 package-layout transition work in the upgrade command instead.
 

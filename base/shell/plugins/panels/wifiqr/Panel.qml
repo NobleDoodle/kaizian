@@ -18,7 +18,7 @@ import "Model.js" as Model
 Item {
   id: root
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
 
@@ -97,7 +97,7 @@ Item {
 
   function dismiss() {
     if (root.shell && typeof root.shell.hide === "function")
-      root.shell.hide((root.manifest && root.manifest.id) || "omarchy.wifiqr")
+      root.shell.hide((root.manifest && root.manifest.id) || "kaizian.wifiqr")
     else close()
   }
 
@@ -228,7 +228,7 @@ Item {
 
   OverlayWindow {
     shown: root.opened
-    WlrLayershell.namespace: "omarchy-network-qr"
+    WlrLayershell.namespace: "kaizian-network-qr"
 
     // Deep scrim: the floating code needs the backdrop to carry the contrast
     // on any wallpaper.

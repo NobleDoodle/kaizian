@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Run Kaizian commands queued for the next login, or queue one
-# omarchy:args=[add <kaizian-command>]
-# omarchy:hidden=true
+# kaizian:summary=Run Kaizian commands queued for the next login, or queue one
+# kaizian:args=[add <kaizian-command>]
+# kaizian:hidden=true
 
 # Some updates can only finish once the session is gone: a running browser
 # writes its own settings back over a change when it exits, so that change has
@@ -15,34 +15,34 @@
 # for the next login when it fails, which is how a command that still finds its
 # app running (one started with the session) tries again. Only Kaizian commands
 # can be queued, by name and without arguments, so the queue never holds shell,
-# and each runs from $OMARCHY_PATH/bin.
+# and each runs from $KAIZIAN_PATH/bin.
 
 set -euo pipefail
 
-queue_dir="$HOME/.local/state/omarchy/next-boot"
+queue_dir="$HOME/.local/state/kaizian/next-boot"
 
 valid_command() {
-  [[ $1 =~ ^omarchy-[a-z0-9-]+$ && $1 != "kaizian-provision-next-boot" ]]
+  [[ $1 =~ ^kaizian-[a-z0-9-]+$ && $1 != "kaizian-provision-next-boot" ]]
 }
 
 if [[ ${1:-} == "add" ]]; then
   if (( $# != 2 )) || ! valid_command "$2"; then
-    echo "Usage: kaizian-provision-next-boot add <omarchy-command>" >&2
+    echo "Usage: kaizian-provision-next-boot add <kaizian-command>" >&2
     exit 1
   fi
   mkdir -p "$queue_dir"
   touch "$queue_dir/$2"
 elif (( $# )); then
-  echo "Usage: kaizian-provision-next-boot [add <omarchy-command>]" >&2
+  echo "Usage: kaizian-provision-next-boot [add <kaizian-command>]" >&2
   exit 1
 else
   for entry in "$queue_dir"/*; do
     [[ -f $entry ]] || continue
     command=${entry##*/}
     # A command a later release removed has nothing left to finish.
-    if ! valid_command "$command" || [[ ! -x $OMARCHY_PATH/bin/$command ]]; then
+    if ! valid_command "$command" || [[ ! -x $KAIZIAN_PATH/bin/$command ]]; then
       rm -f "$entry"
-    elif "$OMARCHY_PATH/bin/$command" >/dev/null; then
+    elif "$KAIZIAN_PATH/bin/$command" >/dev/null; then
       rm -f "$entry"
     else
       echo "$command did not finish; it runs again at the next login" >&2

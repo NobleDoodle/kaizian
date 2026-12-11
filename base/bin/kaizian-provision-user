@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Finalize Kaizian user setup (runtime tweaks /etc/skel can't do)
-# omarchy:hidden=true
+# kaizian:summary=Finalize Kaizian user setup (runtime tweaks /etc/skel can't do)
+# kaizian:hidden=true
 
 set -euo pipefail
 
 usage() {
   cat <<USAGE
-Usage: omarchy finalize user [--force] [--first-install]
+Usage: kaizian finalize user [--force] [--first-install]
 
 Runs the per-user setup steps that /etc/skel can't seed:
 dev-aware skill symlinks, xdg-user-dirs + gtk bookmarks (need \$HOME),
@@ -19,7 +19,7 @@ For shipped configs see /etc/skel (new users) and kaizian-reinstall-configs
 --first-install is used by the ISO in the target chroot. It marks shipped
 migrations complete for the freshly-created user.
 
-Idempotency marker: ~/.local/state/omarchy/done/finalize-user
+Idempotency marker: ~/.local/state/kaizian/done/finalize-user
 USAGE
 }
 
@@ -53,7 +53,7 @@ while (($#)); do
   esac
 done
 
-state_dir="$HOME/.local/state/omarchy"
+state_dir="$HOME/.local/state/kaizian"
 mkdir -p "$state_dir"
 
 if kaizian-done check finalize-user && (( force == 0 )); then
@@ -61,19 +61,19 @@ if kaizian-done check finalize-user && (( force == 0 )); then
   exit 0
 fi
 
-export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
-export OMARCHY_INSTALL="${OMARCHY_INSTALL:-$OMARCHY_PATH/install}"
-export OMARCHY_SETUP_CONTEXT="${OMARCHY_SETUP_CONTEXT:-runtime}"
-export PATH="$OMARCHY_PATH/bin:$PATH"
+export KAIZIAN_PATH="${KAIZIAN_PATH:-/usr/share/kaizian}"
+export KAIZIAN_INSTALL="${KAIZIAN_INSTALL:-$KAIZIAN_PATH/install}"
+export KAIZIAN_SETUP_CONTEXT="${KAIZIAN_SETUP_CONTEXT:-runtime}"
+export PATH="$KAIZIAN_PATH/bin:$PATH"
 
-if (( first_install )) && [[ $OMARCHY_SETUP_CONTEXT == "runtime" ]]; then
+if (( first_install )) && [[ $KAIZIAN_SETUP_CONTEXT == "runtime" ]]; then
   # The ISO chroot doesn't set a context; first-boot setup runs first-install
-  # finalization too but with OMARCHY_SETUP_CONTEXT=provision-owner already set.
-  export OMARCHY_SETUP_CONTEXT=iso-chroot
+  # finalization too but with KAIZIAN_SETUP_CONTEXT=provision-owner already set.
+  export KAIZIAN_SETUP_CONTEXT=iso-chroot
 fi
 
-if [[ -n ${OMARCHY_INSTALL_LOG_FILE:-} && -f $OMARCHY_INSTALL/helpers/logging.sh ]]; then
-  source "$OMARCHY_INSTALL/helpers/logging.sh"
+if [[ -n ${KAIZIAN_INSTALL_LOG_FILE:-} && -f $KAIZIAN_INSTALL/helpers/logging.sh ]]; then
+  source "$KAIZIAN_INSTALL/helpers/logging.sh"
 else
   run_logged() {
     local script="$1"
@@ -81,16 +81,16 @@ else
   }
 fi
 
-# Dev-aware skill symlinks. Cannot live in /etc/skel because OMARCHY_PATH may
-# point at a dev checkout (omarchy dev link) where the target differs.
-"$OMARCHY_PATH/bin/kaizian-agent-skills-link"
+# Dev-aware skill symlinks. Cannot live in /etc/skel because KAIZIAN_PATH may
+# point at a dev checkout (kaizian dev link) where the target differs.
+"$KAIZIAN_PATH/bin/kaizian-agent-skills-link"
 
 # Pi's extensions link the same way, dev-aware, beside Pi's own defaults.
-"$OMARCHY_PATH/bin/kaizian-agent-pi-defaults"
+"$KAIZIAN_PATH/bin/kaizian-agent-pi-defaults"
 
 # Personal agent rules live in ~/.agents/AGENTS.md beside the skills, linked
 # into each harness that reads its own global instructions file.
-"$OMARCHY_PATH/bin/kaizian-agent-instructions" >/dev/null || true
+"$KAIZIAN_PATH/bin/kaizian-agent-instructions" >/dev/null || true
 
 mkdir -p ~/Downloads ~/Pictures ~/Videos ~/.config/gtk-3.0
 xdg-user-dirs-update --set TEMPLATES "$HOME"
@@ -111,12 +111,12 @@ for dir in Downloads Projects Pictures Videos; do
   grep -qxF "$bookmark" ~/.config/gtk-3.0/bookmarks || echo "$bookmark" >>~/.config/gtk-3.0/bookmarks
 done
 
-source "$OMARCHY_INSTALL/user/all.sh"
+source "$KAIZIAN_INSTALL/user/all.sh"
 
 # /etc/skel seeds every shipped launcher before the region is known, so a new
 # home starts over from the region's list.
 if (( first_install )); then
-  for launcher in "$OMARCHY_PATH"/applications/*.desktop; do
+  for launcher in "$KAIZIAN_PATH"/applications/*.desktop; do
     rm -f ~/.local/share/applications/"${launcher##*/}"
   done
 fi
@@ -128,7 +128,7 @@ if (( first_install )); then
   mkdir -p "$state_dir/migrations"
   # One touch for all of them: a basename and a touch per migration were over
   # 500 processes, 1.4s on an N1x.
-  migrations=("$OMARCHY_PATH"/migrations/*.sh)
+  migrations=("$KAIZIAN_PATH"/migrations/*.sh)
   if [[ -f ${migrations[0]} ]]; then
     migrations=("${migrations[@]##*/}")
     touch "${migrations[@]/#/$state_dir/migrations/}"

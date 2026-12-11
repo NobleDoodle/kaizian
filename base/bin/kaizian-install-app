@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Install a packaged app, surfacing the install in a floating terminal
-# omarchy:args=<display-name> <packages>
-# omarchy:examples=kaizian install app 'LM Studio' lmstudio
+# kaizian:summary=Install a packaged app, surfacing the install in a floating terminal
+# kaizian:args=<display-name> <packages>
+# kaizian:examples=kaizian install app 'LM Studio' lmstudio
 
 name="${1-}"
 packages="${2-}"

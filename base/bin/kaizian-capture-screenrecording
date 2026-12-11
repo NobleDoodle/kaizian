@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Start or stop screen recording
-# omarchy:group=capture
-# omarchy:args=[--fullscreen] [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--webcam-size=<small|medium|large>] [--resolution=<size>] [--stop-recording] [--status]
-# omarchy:examples=kaizian screenrecord | kaizian capture screenrecording --with-desktop-audio
-# omarchy:aliases=kaizian screenrecord
+# kaizian:summary=Start or stop screen recording
+# kaizian:group=capture
+# kaizian:args=[--fullscreen] [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--webcam-size=<small|medium|large>] [--resolution=<size>] [--stop-recording] [--status]
+# kaizian:examples=kaizian screenrecord | kaizian capture screenrecording --with-desktop-audio
+# kaizian:aliases=kaizian screenrecord
 #
-# Env: OMARCHY_SCREENRECORD_USE_PORTAL=true skips the built-in slurp picker and
+# Env: KAIZIAN_SCREENRECORD_USE_PORTAL=true skips the built-in slurp picker and
 # uses gpu-screen-recorder's xdg-desktop-portal capture backend instead. The
 # portal backend was originally added (PR #3401) for HDR-aware capture, support
 # for monitors driven by external GPUs, and window capture — enable it if any
@@ -14,8 +14,8 @@
 # DMA-BUF modifier import on some configurations, leaving recording unable to
 # start.
 #
-# Env: OMARCHY_SCREENRECORD_DEBUG=true appends the recorder's stderr (and the
-# picker target it was launched with) to $XDG_RUNTIME_DIR/omarchy-screenrecord.log
+# Env: KAIZIAN_SCREENRECORD_DEBUG=true appends the recorder's stderr (and the
+# picker target it was launched with) to $XDG_RUNTIME_DIR/kaizian-screenrecord.log
 # so users can attach a log when reporting capture failures.
 #
 # Backend: gpu-screen-recorder. Where it is not installed, or it exits before
@@ -42,21 +42,21 @@ STATUS="false"
 # the picked geometry, which is nobody else's business either. Fall back to
 # the state directory when there is no session runtime dir -- :-/tmp would put
 # both files back at the fixed names this comment describes.
-RUNTIME_DIR="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy}"
-RECORDING_FILE="$RUNTIME_DIR/omarchy-screenrecord-filename"
-REGION_FILE="$RUNTIME_DIR/omarchy-screenrecord-region"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/kaizian}"
+RECORDING_FILE="$RUNTIME_DIR/kaizian-screenrecord-filename"
+REGION_FILE="$RUNTIME_DIR/kaizian-screenrecord-region"
 # The recorder's pid, so stop and status act on that process alone.
-REC_PID_FILE="$RUNTIME_DIR/omarchy-screenrecord-pid"
+REC_PID_FILE="$RUNTIME_DIR/kaizian-screenrecord-pid"
 # The PulseAudio module ids of a combined-audio null sink, for cleanup.
-PA_MODULES_FILE="$RUNTIME_DIR/omarchy-screenrecord-pa-modules"
+PA_MODULES_FILE="$RUNTIME_DIR/kaizian-screenrecord-pa-modules"
 # Present while a start holds the lock; another toggle or stop then leaves
 # CANCEL_FILE for that start instead of queueing behind its picker or recorder.
-STARTING_FILE="$RUNTIME_DIR/omarchy-screenrecord-starting"
-CANCEL_FILE="$RUNTIME_DIR/omarchy-screenrecord-cancel"
+STARTING_FILE="$RUNTIME_DIR/kaizian-screenrecord-starting"
+CANCEL_FILE="$RUNTIME_DIR/kaizian-screenrecord-cancel"
 # How long a recorder may take to create its file, except through the portal,
 # whose picker waits on the user.
 READY_TIMEOUT_TICKS=75
-LOG_FILE=$([[ ${OMARCHY_SCREENRECORD_DEBUG:-false} == "true" ]] && echo "$RUNTIME_DIR/omarchy-screenrecord.log" || echo "/dev/null")
+LOG_FILE=$([[ ${KAIZIAN_SCREENRECORD_DEBUG:-false} == "true" ]] && echo "$RUNTIME_DIR/kaizian-screenrecord.log" || echo "/dev/null")
 
 for arg in "$@"; do
   case "$arg" in
@@ -84,7 +84,7 @@ esac
 # it needs no recordings directory and never notifies.
 if [[ $STATUS != "true" ]]; then
   [[ -f ~/.config/user-dirs.dirs ]] && source ~/.config/user-dirs.dirs
-  OUTPUT_DIR="${OMARCHY_SCREENRECORD_DIR:-${XDG_VIDEOS_DIR:-$HOME/Videos}}"
+  OUTPUT_DIR="${KAIZIAN_SCREENRECORD_DIR:-${XDG_VIDEOS_DIR:-$HOME/Videos}}"
   if [[ ! -d $OUTPUT_DIR ]]; then
     kaizian-notification-send -u critical -t 3000 "$(kaizian-i18n capture.noRecordingDir "$OUTPUT_DIR")"
     exit 1
@@ -206,7 +206,7 @@ screenrecording_needs_cpu_encoder() {
   )
   local device vendor id
 
-  for device in "${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"/*; do
+  for device in "${KAIZIAN_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"/*; do
     [[ -r $device/device ]] && read -r vendor <"$device/vendor" && read -r id <"$device/device" || continue
     [[ $vendor == "0x1002" && " ${polaris[*]} " == *" $id "* ]] && return 0
   done
@@ -265,20 +265,20 @@ wf_audio_device() {
   [[ $source == "@DEFAULT_SOURCE@" ]] && source=""
 
   if [[ -n $sink && -n $source ]]; then
-    if m=$(pactl load-module module-null-sink sink_name=omarchy_screenrec sink_properties=device.description=omarchy_screenrec 2>/dev/null); then
+    if m=$(pactl load-module module-null-sink sink_name=kaizian_screenrec sink_properties=device.description=kaizian_screenrec 2>/dev/null); then
       echo "$m" >"$PA_MODULES_FILE"
-      if m=$(pactl load-module module-loopback source="${sink}.monitor" sink=omarchy_screenrec latency_msec=20 2>/dev/null); then
+      if m=$(pactl load-module module-loopback source="${sink}.monitor" sink=kaizian_screenrec latency_msec=20 2>/dev/null); then
         echo "$m" >>"$PA_MODULES_FILE"
       else
         sink=""
       fi
-      if m=$(pactl load-module module-loopback source="$source" sink=omarchy_screenrec latency_msec=20 2>/dev/null); then
+      if m=$(pactl load-module module-loopback source="$source" sink=kaizian_screenrec latency_msec=20 2>/dev/null); then
         echo "$m" >>"$PA_MODULES_FILE"
       else
         source=""
       fi
       if [[ -n $sink && -n $source ]]; then
-        echo "omarchy_screenrec.monitor"
+        echo "kaizian_screenrec.monitor"
         return
       fi
       wf_audio_cleanup
@@ -372,7 +372,7 @@ start_screenrecording() {
   # the portal backend supports and the kms backend doesn't). Default flow uses
   # slurp + the kms backend, which avoids the EGL DMA-BUF modifier import
   # failures the portal path can hit on some configurations.
-  if [[ ${OMARCHY_SCREENRECORD_USE_PORTAL:-false} == "true" ]]; then
+  if [[ ${KAIZIAN_SCREENRECORD_USE_PORTAL:-false} == "true" ]]; then
     target="portal"
     capture_args=(-w portal -s "${RESOLUTION:-$(default_resolution)}")
   elif [[ $FULLSCREEN == "true" ]]; then
@@ -504,7 +504,7 @@ stop_screenrecording() {
     :
   else
     local filename=$(cat "$RECORDING_FILE" 2>/dev/null)
-    local preview="$RUNTIME_DIR/omarchy-screenrecord-preview-$$.png"
+    local preview="$RUNTIME_DIR/kaizian-screenrecord-preview-$$.png"
 
     # Take the preview frame from the raw recording while finalizing runs,
     # 0.2s in: the frame the finalized video, trimmed by 0.1s, shows at 0.1s.
@@ -580,7 +580,7 @@ recording_details() {
 }
 
 toggle_screenrecording_indicator() {
-  kaizian-shell -q omarchy.indicators refresh
+  kaizian-shell -q kaizian.indicators refresh
 }
 
 screenrecording_active() {
@@ -689,4 +689,4 @@ fi
       fi
     fi
   fi
-} 9>>"$RUNTIME_DIR/omarchy-screenrecord.lock"
+} 9>>"$RUNTIME_DIR/kaizian-screenrecord.lock"

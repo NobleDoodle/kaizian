@@ -30,7 +30,7 @@ Ui.SectionBody {
   // Blank space is the one bar widget you add rather than own — its manifest
   // allows more than one — so it is added to a section here and removed from
   // it, and never sits in the Disabled group waiting to come back.
-  readonly property string spacerId: "omarchy.spacer"
+  readonly property string spacerId: "kaizian.spacer"
 
   // One width for every row's controls, so the names after them line up down
   // the whole page. Wide enough for the longest set — two arrows, Move and

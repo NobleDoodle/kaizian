@@ -143,7 +143,7 @@ bindings_state() {
             canonical: $key,
             description: (if $mine[$key] then $mine[$key].description else .description end),
             command: (if $mine[$key] then $mine[$key].command else "" end),
-            source: (if $mine[$key] then "yours" else "omarchy" end) }] as $live
+            source: (if $mine[$key] then "yours" else "kaizian" end) }] as $live
     | ($live | map(.canonical)) as $liveKeys
     | { added: $added,
         disabled: $disabled,

@@ -16,8 +16,8 @@ import qs.Commons as Commons
 // commands said in a floating terminal.
 //
 // For looking at it without touching root or the reader:
-//   kaizian-shell shell summon omarchy.fingerprint '{"demo": true}'
-//   kaizian-shell shell summon omarchy.fingerprint '{"demo": "fail"}'
+//   kaizian-shell shell summon kaizian.fingerprint '{"demo": true}'
+//   kaizian-shell shell summon kaizian.fingerprint '{"demo": "fail"}'
 Item {
   id: root
 
@@ -59,7 +59,7 @@ Item {
 
   function dismiss() {
     if (root.shell && typeof root.shell.hide === "function")
-      root.shell.hide((root.manifest && root.manifest.id) || "omarchy.fingerprint")
+      root.shell.hide((root.manifest && root.manifest.id) || "kaizian.fingerprint")
     else close()
   }
 
@@ -77,7 +77,7 @@ Item {
           "kaizian-setup-security-fingerprint --terminal"])
       } else {
         // What the commands said, at the end, where the error is.
-        Quickshell.execDetached(["setsid", "uwsm-app", "--", "xdg-terminal-exec", "--app-id=org.omarchy.terminal",
+        Quickshell.execDetached(["setsid", "uwsm-app", "--", "xdg-terminal-exec", "--app-id=org.kaizian.terminal",
           "--title=Kaizian", "-e", "less", "+G", logPath])
       }
       // Dismissing resets the failure this handler is answering, so let the
@@ -105,7 +105,7 @@ Item {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omarchy-fingerprint"
+    WlrLayershell.namespace: "kaizian-fingerprint"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 

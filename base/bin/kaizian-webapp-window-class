@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Print the window class Chromium gives a web app opened at a URL
-# omarchy:args=<url>
-# omarchy:hidden=true
+# kaizian:summary=Print the window class Chromium gives a web app opened at a URL
+# kaizian:args=<url>
+# kaizian:hidden=true
 
 # Chromium names an --app window after the URL's host and path, so a web app's
 # launcher can name its window in StartupWMClass, which titlebars use to show

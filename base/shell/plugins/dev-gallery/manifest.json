@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.dev-gallery",
+  "id": "kaizian.dev-gallery",
   "name": "Dev gallery",
   "version": "1.0.0",
   "author": "Kaizian",
-  "description": "Visual reference for kaizian-shell common UI components. Summon with: kaizian-shell shell summon omarchy.dev-gallery '{}' (or run: kaizian dev ui-preview).",
+  "description": "Visual reference for kaizian-shell common UI components. Summon with: kaizian-shell shell summon kaizian.dev-gallery '{}' (or run: kaizian dev ui-preview).",
   "kinds": [
     "panel"
   ],

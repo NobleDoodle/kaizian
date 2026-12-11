@@ -4,7 +4,7 @@ local home = os.getenv("HOME")
 local reload_prefixes = {
   "default.hypr",
   "hypr",
-  "omarchy.current.theme",
+  "kaizian.current.theme",
 }
 
 local function should_reload_module(module)
@@ -29,11 +29,11 @@ for _, module in ipairs(modules_to_reload) do
 end
 
 -- Load generated state from ~/.local/state, user modules from ~/.config, and
--- Kaizian defaults from $OMARCHY_PATH.
+-- Kaizian defaults from $KAIZIAN_PATH.
 package.path = home
   .. "/.local/state/?.lua;"
   .. home
   .. "/.config/?.lua;"
-  .. (os.getenv("OMARCHY_PATH") or "/usr/share/omarchy")
+  .. (os.getenv("KAIZIAN_PATH") or "/usr/share/kaizian")
   .. "/?.lua;"
   .. package.path

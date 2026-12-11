@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set the layout of workspaces without one of their own: dwindle, floating, or scrolling
-# omarchy:args=[dwindle|floating|scrolling]
-# omarchy:examples=kaizian hyprland workspace layout default | kaizian hyprland workspace layout default scrolling
+# kaizian:summary=Show or set the layout of workspaces without one of their own: dwindle, floating, or scrolling
+# kaizian:args=[dwindle|floating|scrolling]
+# kaizian:examples=kaizian hyprland workspace layout default | kaizian hyprland workspace layout default scrolling
 
 # Layout changes replace one notification instead of stacking a new one for
 # each press, so cycling through the layouts leaves a single, current one.
 notify_layout() {
-  local state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layout-notification"
+  local state="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layout-notification"
   local last id
   [[ -r $state ]] && read -r last <"$state"
   if id=$(kaizian-notification-send -p -r "${last:-0}" -g 󱂬 "$1") && [[ $id =~ ^[0-9]+$ ]]; then
@@ -15,7 +15,7 @@ notify_layout() {
   fi
 }
 
-MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
+MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layouts"
 DEFAULT_FILE="$MODES_DIR/default.lua"
 
 # Without a saved default, Hyprland's own layout is the default, which the
@@ -58,8 +58,8 @@ busy_workspace_ids() {
         [$clients[]
           | select(.workspace.name == "special:minimized")
           | (.tags // [])[]
-          | select(test("^omarchy-minimized-from-[1-9][0-9]*$"))
-          | sub("^omarchy-minimized-from-"; "")
+          | select(test("^kaizian-minimized-from-[1-9][0-9]*$"))
+          | sub("^kaizian-minimized-from-"; "")
           | tonumber]
       ) | unique | .[]
     else
@@ -92,5 +92,5 @@ done
 printf 'o.workspace_mode({ default = "%s" })\n' "$1" >"$DEFAULT_FILE"
 
 kaizian-restart-hyprctl
-kaizian-shell -q omarchy.workspaces refresh
+kaizian-shell -q kaizian.workspaces refresh
 notify_layout "$MESSAGE"

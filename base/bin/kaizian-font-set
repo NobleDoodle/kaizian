@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set the system monospace font
-# omarchy:args=<font-name>
-# omarchy:examples=kaizian font list | kaizian font set "CaskaydiaMono Nerd Font"
+# kaizian:summary=Set the system monospace font
+# kaizian:args=<font-name>
+# kaizian:examples=kaizian font list | kaizian font set "CaskaydiaMono Nerd Font"
 
 usage() {
   echo "Usage: kaizian-font-set <font-name>"
@@ -23,7 +23,7 @@ esac
 
 # Install has no session to tell, and its chroot can share the host's processes.
 headless=false
-[[ ${OMARCHY_FONT_HEADLESS:-} == "1" ]] && headless=true
+[[ ${KAIZIAN_FONT_HEADLESS:-} == "1" ]] && headless=true
 
 if ! fc-list | grep -Fqi -- "$font_name"; then
   echo "Font '$font_name' not found."
@@ -85,7 +85,7 @@ if [[ -f ~/.config/foot/foot.ini ]]; then
   sed --follow-symlinks -i "s/^font=.*/font=$sed_font_name:size=$foot_size/g" ~/.config/foot/foot.ini
 fi
 
-# fontconfig is the canonical source of truth — the omarchy shell, Qt apps,
+# fontconfig is the canonical source of truth — the kaizian shell, Qt apps,
 # and anything resolving "monospace" all read from here. This file is loaded
 # after the package-owned default, and prepend_first puts the chosen family at
 # the head of the list so it wins over the family that default prefers.

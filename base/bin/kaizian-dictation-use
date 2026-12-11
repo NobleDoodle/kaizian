@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:hidden=true
-# omarchy:summary=Save a configured dictation backend after stopping the previous backend
-# omarchy:args=<backend>
+# kaizian:hidden=true
+# kaizian:summary=Save a configured dictation backend after stopping the previous backend
+# kaizian:args=<backend>
 
 set -e
 
@@ -11,7 +11,7 @@ if (($# != 1)) || [[ ! $1 =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
   exit 1
 fi
 
-config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/defaults/dictation"
+config="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/defaults/dictation"
 mkdir -p "${config%/*}"
 exec 9> "$config.lock"
 if ! flock -w 5 9; then
@@ -20,8 +20,8 @@ if ! flock -w 5 9; then
 fi
 
 previous=$(kaizian-default-dictation 2>/dev/null) || previous=""
-if [[ -n $previous && $previous != "$1" ]] && kaizian-cmd-present "omarchy-dictation-$previous"; then
-  if ! "omarchy-dictation-$previous" stop 9>&-; then
+if [[ -n $previous && $previous != "$1" ]] && kaizian-cmd-present "kaizian-dictation-$previous"; then
+  if ! "kaizian-dictation-$previous" stop 9>&-; then
     echo "Could not stop $previous; keeping the existing dictation backend." >&2
     exit 1
   fi

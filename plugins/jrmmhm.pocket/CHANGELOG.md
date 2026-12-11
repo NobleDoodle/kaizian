@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Pocket on Kaizian 4.5.0, which reworked how bar widgets are dragged, laid out
 and drawn. Tested live on eDP-1, and on eDP-1 beside an ASUS VG289 for the
 per-screen checks.
-[Decision 0026](docs/decisions/0026-omarchy-4-5-and-the-fold-off-the-run.md)
+[Decision 0026](docs/decisions/0026-kaizian-4-5-and-the-fold-off-the-run.md)
 owns the measurements of the drag, the mark and the fold,
 [decision 0027](docs/decisions/0027-the-slide-goes-through-the-layout-and-a-pulled-member-leaves.md)
 those of the slide and the removal.
@@ -94,7 +94,7 @@ owns the measurements.
 
 ## [0.6.1] — 2026-10-29
 
-A hot reload, which `omarchy plugin update` takes, no longer forgets a pin or a
+A hot reload, which `kaizian plugin update` takes, no longer forgets a pin or a
 member changed since the last restart, and no longer writes the old state back.
 The README's recordings are re-shot on 0.6.0. Tested live on eDP-1 with a
 second monitor attached;
@@ -104,7 +104,7 @@ owns the measurements.
 ### Fixed
 
 - **A hot reload no longer forgets what changed since the last restart.**
-  After `omarchy plugin update` or a plugin rescan the pocket came back with its
+  After `kaizian plugin update` or a plugin rescan the pocket came back with its
   settings as they were when the shell started: a pin set or released, or a
   member taken in or let go, since then was lost, and the next pin or drag
   wrote the old state back into `shell.json`. The cause is the host's
@@ -639,7 +639,7 @@ owns the measurements.
   also settles that no upstream issue tracks the `SUPER+CTRL+1…9` caveat, and
   that the one the README used to cite never did.
 - The README now says what the dragged order survives — a restart, a reboot, an
-  `omarchy plugin update`, a member whose widget fails to load — and the known
+  `kaizian plugin update`, a member whose widget fails to load — and the known
   way to lose it.
 - `bash tests/run.sh` now also loads `BarWidget.qml` in Quickshell against a
   fake bar, which is the only way to cover the drop steering's wiring to the

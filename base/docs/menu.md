@@ -1,9 +1,9 @@
 # The Kaizian menu
 
-The menu is the `omarchy.menu` plugin of the Quickshell desktop, with its
-content defined as data in `default/omarchy/omarchy-menu.jsonc` (read at
-runtime from `$OMARCHY_PATH`) and overlaid by the user's
-`~/.config/omarchy/extensions/omarchy-menu.jsonc`. The shell parses both files
+The menu is the `kaizian.menu` plugin of the Quickshell desktop, with its
+content defined as data in `default/kaizian/kaizian-menu.jsonc` (read at
+runtime from `$KAIZIAN_PATH`) and overlaid by the user's
+`~/.config/kaizian/extensions/kaizian-menu.jsonc`. The shell parses both files
 at startup and watches them for changes, so the keybind → IPC → visible path
 never shells out to parse anything, and edits to either file take effect
 without restarting the shell. Rendering and behavior live in
@@ -33,7 +33,7 @@ submenu. The fields:
 | Field | Meaning |
 |---|---|
 | `icon` | Glyph in the icon column (usually Nerd Font) |
-| `iconFont` | Font family for the glyph when it differs from the menu font — how the private `omarchy` font's brand glyphs render |
+| `iconFont` | Font family for the glyph when it differs from the menu font — how the private `kaizian` font's brand glyphs render |
 | `label` | Visible row title; defaults to the id |
 | `title` | Header text when the submenu is open; defaults to `label`. Lets a row read "Browser" under Defaults while the open menu says "Default Browser" |
 | `action` | Shell command to run, detached, when selected |
@@ -61,7 +61,7 @@ or re-icon a row without re-declaring its action, and an overridden entry
 keeps its original position in the list. New ids append. A `root` entry is
 injected if neither file declares one.
 
-The sample extension at `config/omarchy/extensions/omarchy-menu.jsonc`
+The sample extension at `config/kaizian/extensions/kaizian-menu.jsonc`
 (refreshed into `~/.config/`) documents the format in its header and ships
 only comments, so the default state adds nothing.
 
@@ -84,7 +84,7 @@ describes — which is why the batch works hard to be fast:
 - Commands that several rows read a value from — every Defaults > Browser row
   compares against `$(kaizian-default-browser)` — run once, with the captured
   answer substituted into each expression. The reader list is
-  `GUARD_READERS` in `MenuModel.js`; a new `$(omarchy-...)` reader used by
+  `GUARD_READERS` in `MenuModel.js`; a new `$(kaizian-...)` reader used by
   more than one row must be added there, and `menu-guards-test.sh` fails the
   build if it is not. The readers all start at once, before the package
   snapshot is built.

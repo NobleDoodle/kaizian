@@ -185,7 +185,7 @@ test("a gear at the strip's top left, or S, opens the bar settings panel", () =>
 })
 
 test("the service owns the settings file the bar and overview bind to", () => {
-  assert.match(service, /"\/\.local\/state\/omarchy\/omission-settings\.json"/)
+  assert.match(service, /"\/\.local\/state\/kaizian\/omission-settings\.json"/)
   assert.match(service, /id: settingsFile[\s\S]*?atomicWrites: true[\s\S]*?onLoaded: root\.loadSettings\(text\(\)\)/)
   assert.match(service, /var next = WindowModel\.normalizedSettings\(merged\)/)
   const bar = readFileSync(new URL("../BarWidget.qml", import.meta.url), "utf8")

@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Print the active Kaizian dev-link git branch
-# omarchy:hidden=true
+# kaizian:summary=Print the active Kaizian dev-link git branch
+# kaizian:hidden=true
 
-omarchy_path=${OMARCHY_PATH:-/usr/share/omarchy}
-omarchy_path=${omarchy_path%/}
+kaizian_path=${KAIZIAN_PATH:-/usr/share/kaizian}
+kaizian_path=${kaizian_path%/}
 
-[[ $omarchy_path != "/usr/share/omarchy" ]] || exit 1
+[[ $kaizian_path != "/usr/share/kaizian" ]] || exit 1
 
-branch=$(git -C "$omarchy_path" branch --show-current 2>/dev/null || true)
+branch=$(git -C "$kaizian_path" branch --show-current 2>/dev/null || true)
 if [[ -z $branch ]]; then
-  hash=$(git -C "$omarchy_path" rev-parse --short HEAD 2>/dev/null || true)
+  hash=$(git -C "$kaizian_path" rev-parse --short HEAD 2>/dev/null || true)
   [[ -n $hash ]] || exit 1
   branch="detached@$hash"
 fi

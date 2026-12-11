@@ -1,24 +1,24 @@
 #!/bin/bash
 
-# omarchy:summary=Set up Kaizian's extensions and defaults for Pi
-# omarchy:args=[kaizian-root]
-# omarchy:hidden=true
+# kaizian:summary=Set up Kaizian's extensions and defaults for Pi
+# kaizian:args=[kaizian-root]
+# kaizian:hidden=true
 
 # Pi gets Kaizian's package of extensions (web_fetch, web_search, and the Kaizian look),
 # which it discovers as a folder in its extensions directory,
-# linked from one Kaizian tree: the package, or the checkout `omarchy dev link`
+# linked from one Kaizian tree: the package, or the checkout `kaizian dev link`
 # points at. A link into another Kaizian tree is moved to this one, and a
 # folder or a link of the user's own by that name wins. Settings are only
 # written where the user hasn't chosen.
 
 set -euo pipefail
 
-root=${1:-$OMARCHY_PATH}
+root=${1:-$KAIZIAN_PATH}
 pi_dir=~/.pi/agent
 mkdir -p "$pi_dir"
 
 package="$root/default/agents/pi"
-link="$pi_dir/extensions/omarchy"
+link="$pi_dir/extensions/kaizian"
 if [[ -L $link && $(readlink "$link") == */default/agents/pi ]]; then
   rm "$link"
 fi

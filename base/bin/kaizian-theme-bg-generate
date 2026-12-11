@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Draw a theme background from its colors and the Kaizian mark
-# omarchy:args=<theme-dir>
-# omarchy:hidden=true
+# kaizian:summary=Draw a theme background from its colors and the Kaizian mark
+# kaizian:args=<theme-dir>
+# kaizian:hidden=true
 
 # A theme with no backgrounds of its own, because omarchy-themes-backgrounds
 # isn't installed or the theme ships none, still gets one: the Kaizian mark in
-# the theme's accent, centered on its background color, as backgrounds/omarchy.png.
+# the theme's accent, centered on its background color, as backgrounds/kaizian.png.
 
 theme=${1:?Usage: kaizian-theme-bg-generate <theme-dir>}
 
@@ -19,5 +19,5 @@ fi
 
 mkdir -p "$theme/backgrounds"
 magick -size 3840x2160 "xc:$background" \
-  -font omarchy -pointsize 432 -fill "$accent" -gravity center -annotate +0+0 $'' \
-  "$theme/backgrounds/omarchy.png"
+  -font kaizian -pointsize 432 -fill "$accent" -gravity center -annotate +0+0 $'' \
+  "$theme/backgrounds/kaizian.png"

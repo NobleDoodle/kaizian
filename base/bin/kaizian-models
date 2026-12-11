@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Says that Kaizian ships no local models
-# omarchy:hidden=true
+# kaizian:summary=Says that Kaizian ships no local models
+# kaizian:hidden=true
 
 # The engine behind this command is not part of Kaizian. What still asks it (an agent set to a
 # local model before, a panel of upstream's) takes the failure for "no model is set up".

@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Install a supported browser
-# omarchy:args=<chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird|vivaldi>
-# omarchy:examples=kaizian install browser chromium | kaizian install browser firefox
+# kaizian:summary=Install a supported browser
+# kaizian:args=<chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird|vivaldi>
+# kaizian:examples=kaizian install browser chromium | kaizian install browser firefox
 
 set -e
 
-source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
+source "$KAIZIAN_PATH/install/helpers/browser-policy.sh"
 
 
 setup_chromium_policy_directory() {
@@ -22,7 +22,7 @@ announce_browser_installed() {
 # looks for one in its own install directory.
 copy_chromium_flags() {
   mkdir -p ~/.config
-  cp -f "$OMARCHY_PATH/config/chromium-flags.conf" "$1"
+  cp -f "$KAIZIAN_PATH/config/chromium-flags.conf" "$1"
   kaizian-install-chromium-copy-url
   kaizian-install-chromium-ytdlp
   kaizian-install-video-decode
@@ -44,7 +44,7 @@ seed_system_title_bar() {
 
 setup_firefox_wayland() {
   mkdir -p ~/.config/environment.d
-  echo "MOZ_ENABLE_WAYLAND=1" > ~/.config/environment.d/omarchy-firefox-wayland.conf
+  echo "MOZ_ENABLE_WAYLAND=1" > ~/.config/environment.d/kaizian-firefox-wayland.conf
 }
 
 case $1 in

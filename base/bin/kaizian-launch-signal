@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Launch Signal or start its installer when missing.
+# kaizian:summary=Launch Signal or start its installer when missing.
 
 set -e
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the default browser as determined by xdg-settings.
-# omarchy:args=[url]
+# kaizian:summary=Launch the default browser as determined by xdg-settings.
+# kaizian:args=[url]
 
 default_browser=$(kaizian-cmd-default-browser)
 
@@ -29,7 +29,7 @@ done
 # Handing an empty command to uwsm-app surfaces as "Command not found: \"\"",
 # which fails a keybinding silently. Say what is missing and how to fix it.
 if [[ -z $browser_exec ]]; then
-  echo "kaizian-launch-browser: no default browser found; set one with 'omarchy default browser <browser>'" >&2
+  echo "kaizian-launch-browser: no default browser found; set one with 'kaizian default browser <browser>'" >&2
   kaizian-notification-send -u critical -g 󰖟 "$(kaizian-i18n browser.notFound)" "$(kaizian-i18n browser.notFoundHint)"
   exit 1
 fi
@@ -70,7 +70,7 @@ for argument in "$@"; do
 done
 
 if ! kaizian-cmd-browser-handoff "$browser_exec" "${launch_args[@]}"; then
-  systemd-run --user --quiet --collect --unit="omarchy-browser-$(date +%s%N)" \
+  systemd-run --user --quiet --collect --unit="kaizian-browser-$(date +%s%N)" \
     --property=StandardOutput=null --property=StandardError=null \
     uwsm-app -- "$browser_exec" "${launch_args[@]}"
 fi

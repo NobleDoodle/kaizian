@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=List installed RetroArch core names
+# kaizian:summary=List installed RetroArch core names
 
 set -e
 

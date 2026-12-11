@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Restart the browser kept running hidden, unless its windows are open
-# omarchy:args=[--quiet|--force]
+# kaizian:summary=Restart the browser kept running hidden, unless its windows are open
+# kaizian:args=[--quiet|--force]
 
 # The hidden browser keeps running the binary it started from, so an update
 # restarts it too. Restarting under open windows would lose their tabs, so it
@@ -29,7 +29,7 @@ if pkill -u "$USER" -x "$browsers"; then
   pgrep -u "$USER" -x "$browsers" >/dev/null && exit 1
 fi
 
-systemctl --user restart omarchy-browser-prewarm.service 2>/dev/null || true
+systemctl --user restart kaizian-browser-prewarm.service 2>/dev/null || true
 
 if [[ -n ${reopen:-} ]]; then
   setsid kaizian-launch-browser >/dev/null 2>&1 &

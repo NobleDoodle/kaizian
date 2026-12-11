@@ -2,10 +2,10 @@ const test = require("node:test")
 const assert = require("node:assert/strict")
 const Ranker = require("../core/Ranker.js")
 const Frecency = require("../core/Frecency.js")
-const OmarchyMenu = require("../core/OmarchyMenu.js")
+const KaizianMenu = require("../core/KaizianMenu.js")
 const RS = require("../core/RootSearch.js")
 
-const deps = { Ranker, Frecency, OmarchyMenu }
+const deps = { Ranker, Frecency, KaizianMenu }
 const NOW = Date.UTC(2026, 9, 19, 12)
 
 const apps = ["firefox", "chromium", "signal-desktop", "org.gnome.Nautilus", "Alacritty", "libreoffice-writer"].map((id) => ({
@@ -16,13 +16,13 @@ const apps = ["firefox", "chromium", "signal-desktop", "org.gnome.Nautilus", "Al
   icon: id
 }))
 
-const menu = OmarchyMenu.buildTree(OmarchyMenu.parse(`{
+const menu = KaizianMenu.buildTree(KaizianMenu.parse(`{
   "system": {"label":"System"},
-  "system.lock": {"icon":"l","label":"Lock","action":"omarchy-system-lock"},
-  "system.shutdown": {"label":"Shutdown","action":"omarchy-system shutdown"},
+  "system.lock": {"icon":"l","label":"Lock","action":"kaizian-system-lock"},
+  "system.shutdown": {"label":"Shutdown","action":"kaizian-system shutdown"},
   "trigger": {"label":"Trigger"},
   "trigger.toggle": {"label":"Toggle"},
-  "trigger.toggle.nightlight": {"label":"Nightlight","action":"omarchy-toggle-nightlight"},
+  "trigger.toggle.nightlight": {"label":"Nightlight","action":"kaizian-toggle-nightlight"},
   "style": {"label":"Style"},
   "style.font": {"label":"Font","provider":"fonts"}
 }`).items, [])
@@ -76,12 +76,12 @@ test("deep Omarchy items only appear while searching, with breadcrumbs", () => {
   const night = results("nightlight")[0].rows[0].candidate
   assert.equal(night.title, "Nightlight")
   assert.equal(night.subtitle, "Trigger › Toggle")
-  assert.equal(night.kind, "omarchy-action")
+  assert.equal(night.kind, "kaizian-action")
 })
 
 test("empty root: favorites, suggestions, commands, applications", () => {
   const c = ctx({
-    commands: { "omarchy:system.lock": { favoriteOrder: 0 } },
+    commands: { "kaizian:system.lock": { favoriteOrder: 0 } },
     frecency: { "app:signal-desktop": Frecency.recordVisit(null, NOW - 1000, "") }
   })
   const sections = results("", c)
@@ -106,7 +106,7 @@ test("a submenu lists its children, and searches its descendants", () => {
 })
 
 test("provider rows are searchable under their menu", () => {
-  const rows = OmarchyMenu.providerItems("style.font", "fonts", "Iosevka\tIosevka\tIosevka\n")
+  const rows = KaizianMenu.providerItems("style.font", "fonts", "Iosevka\tIosevka\tIosevka\n")
   const sections = RS.rootSections(candidates(null, { "style.font": rows }), "iosevka", ctx(), deps)
   const hit = sections[0].rows[0].candidate
   assert.equal(hit.title, "Iosevka")
@@ -119,8 +119,8 @@ test("actions: primary first, favourites and alias offered", () => {
   const ids = RS.actionsFor(app).map((a) => a.id)
   assert.equal(ids[0], "open")
   assert.ok(ids.includes("favorite-add") && ids.includes("set-alias") && ids.includes("copy-id"))
-  const menuItem = RS.decorate(candidates().find((c) => c.id === "omarchy:system.lock"), ctx(), deps)
-  assert.deepEqual(RS.actionsFor(menuItem).slice(0, 2).map((a) => a.id), ["open", "open-in-omarchy-menu"])
+  const menuItem = RS.decorate(candidates().find((c) => c.id === "kaizian:system.lock"), ctx(), deps)
+  assert.deepEqual(RS.actionsFor(menuItem).slice(0, 2).map((a) => a.id), ["open", "open-in-kaizian-menu"])
 })
 
 test("favourite reordering", () => {
@@ -163,17 +163,17 @@ test("the root filter narrows by type and drops calculator and fallbacks", () =>
 })
 
 test("power commands and delete-all ask for confirmation", () => {
-  assert.equal(RS.confirmationFor("omarchy:system.shutdown", "open").primary, "Shut Down")
-  assert.equal(RS.confirmationFor("omarchy:system.shutdown", "copy-command"), null)
-  assert.equal(RS.confirmationFor("omarchy:system.lock", "open"), null)
+  assert.equal(RS.confirmationFor("kaizian:system.shutdown", "open").primary, "Shut Down")
+  assert.equal(RS.confirmationFor("kaizian:system.shutdown", "copy-command"), null)
+  assert.equal(RS.confirmationFor("kaizian:system.lock", "open"), null)
   assert.ok(RS.confirmationFor("calculator-history:x", "delete-all-entries").destructive)
 })
 
 test("the about panel describes a row", () => {
   const lock = results("lock")[0].rows[0].candidate
   const about = Object.fromEntries(RS.aboutFor(lock, NOW).map((r) => [r.label, r.value]))
-  assert.equal(about.Command, "omarchy-system-lock")
-  assert.equal(about.ID, "omarchy:system.lock")
+  assert.equal(about.Command, "kaizian-system-lock")
+  assert.equal(about.ID, "kaizian:system.lock")
   assert.equal(about.Location, "System")
   const calc = RS.aboutFor({ kind: "calculator", calcInput: "2+2", calcResult: "4", calcResultCaption: "Four" }, NOW)
   assert.deepEqual(calc.map((r) => r.label), ["Question", "Answer", "Type"])
@@ -182,7 +182,7 @@ test("the about panel describes a row", () => {
 test("app windows: keys from desktop id, StartupWMClass and web app URL", () => {
   assert.deepEqual(RS.appWindowKeys({ id: "sublime_text", startupClass: "subl" }), ["sublime_text", "subl"])
   assert.deepEqual(RS.appWindowKeys({ id: "WhatsApp", execString: '/home/u/.local/bin/chrome-webapp "https://web.whatsapp.com/"' }), ["whatsapp", "webapp:web.whatsapp.com"])
-  assert.deepEqual(RS.appWindowKeys({ id: "Chat", command: ["omarchy-launch-webapp", "https://app.parlichat.com/chats"] }), ["chat", "webapp:app.parlichat.com/chats"])
+  assert.deepEqual(RS.appWindowKeys({ id: "Chat", command: ["kaizian-launch-webapp", "https://app.parlichat.com/chats"] }), ["chat", "webapp:app.parlichat.com/chats"])
   assert.deepEqual(RS.windowClassKeys("chrome-discord.com__channels_@me-Profile_1"), ["chrome-discord.com__channels_@me-profile_1", "webapp:discord.com/channels/@me"])
   assert.deepEqual(RS.appWindowKeys({ id: "firefox", execString: "firefox https://example.com" }), ["firefox"])
   assert.deepEqual(RS.windowClassKeys("chrome-web.whatsapp.com__-Default"), ["chrome-web.whatsapp.com__-default", "webapp:web.whatsapp.com"])

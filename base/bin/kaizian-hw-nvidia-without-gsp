@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Detect whether the computer has an NVIDIA GPU without GSP firmware (Maxwell/Pascal/Volta).
+# kaizian:summary=Detect whether the computer has an NVIDIA GPU without GSP firmware (Maxwell/Pascal/Volta).
 
 # Bounded at both ends, because the callers install the 580xx driver on a match
 # and it supports exactly this span. GSP firmware arrived with Turing, which is
@@ -9,7 +9,7 @@
 #
 # Read the cached sysfs IDs rather than lspci, which reads PCI config space and
 # resumes runtime-suspended GPUs.
-pci_devices_path="${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
+pci_devices_path="${KAIZIAN_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
 
 shopt -s nullglob
 

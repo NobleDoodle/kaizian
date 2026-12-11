@@ -36,7 +36,7 @@ sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/libr
     mkdir -p -m 0700 /tmp/rt-smoke && chown smoke /tmp/rt-smoke
     check "gpu-screen-recorder --help"    "^usage|options:" runuser -u smoke -- gpu-screen-recorder --help
     check "gsr-kms-server (libraries)"    "" bash -c "ldd /usr/bin/gsr-kms-server | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/gsr-kms-server | grep \"not found\""
-    check "omarchy-screensaver --help"    "usage|screensaver" /usr/lib/omarchy-screensaver/omarchy-screensaver --help
+    check "kaizian-screensaver --help"    "usage|screensaver" /usr/lib/kaizian-screensaver/kaizian-screensaver --help
     check "aether (libraries resolve)"    "" bash -c "ldd /usr/bin/aether | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/aether | grep \"not found\""
     # Qt apps: start offscreen; a clean load runs until the timeout (rc 124) without QML errors.
     check "omacalc (QML loads offscreen)"  "" omacalc

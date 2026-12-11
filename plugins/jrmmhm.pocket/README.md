@@ -84,7 +84,7 @@ has both.
 
 It also imports the shell's own `qs.Commons` and `qs.Ui` modules. A renamed
 module is the one failure with no graceful half. And before Kaizian 4.5 it
-reads its own entry from `~/.config/omarchy/shell.json` after a reload; a shell
+reads its own entry from `~/.config/kaizian/shell.json` after a reload; a shell
 that keeps the file elsewhere only loses that repair.
 
 [Decision 0015](docs/decisions/0015-the-host-answers-by-capability-now.md) has
@@ -95,7 +95,7 @@ the whole table, what each fallback cost, and what is not recoverable.
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/jrmmhm/omarchy-pocket.git --enable
+kaizian plugin add https://github.com/jrmmhm/omarchy-pocket.git --enable
 ```
 
 It will show you Kaizian's own warning that plugins run as unsandboxed code
@@ -186,11 +186,11 @@ collects at the end of the list when that happens.
 ## Settings
 
 Everything is written to this plugin's own entry in
-`~/.config/omarchy/shell.json`, so it survives a restart, and you can still edit
+`~/.config/kaizian/shell.json`, so it survives a restart, and you can still edit
 it by hand:
 
 ```json
-{ "id": "jrmmhm.pocket", "members": "omaplug, omarchy.tailscale, ianswope.snapshots" }
+{ "id": "jrmmhm.pocket", "members": "omaplug, kaizian.tailscale, ianswope.snapshots" }
 ```
 
 | Setting | Type | Default | What it does |
@@ -213,8 +213,8 @@ monitors` lists it as `model`), followed by its serial number where that
 reaches Pocket. The tooltip does not show the name, but `shell.json` does once
 you have clicked. By hand, separate the names with commas — not
 spaces, because a model name has spaces in it — as in
-`omarchy bar set jrmmhm.pocket locked "eDP-1, ASUS VG289"`, or write a JSON
-array into the file. Do not hand a list to `omarchy bar set … --json`: that is
+`kaizian bar set jrmmhm.pocket locked "eDP-1, ASUS VG289"`, or write a JSON
+array into the file. Do not hand a list to `kaizian bar set … --json`: that is
 the shell's command, and
 [decision 0022](docs/decisions/0022-every-screen-tested-and-the-panel-a-keybinding-opens.md)
 records what it did with one. A name no
@@ -224,7 +224,7 @@ edit.
 
 The order you drag survives more than a restart. The run's physical order lives
 in `bar.layout` and `members` mirrors it, both in that one file, written by the
-host atomically — so a reboot is just a restart, and `omarchy plugin update`
+host atomically — so a reboot is just a restart, and `kaizian plugin update`
 pulls a new version and rebuilds the widgets without touching the file at all. A
 member whose widget fails to load after an update keeps its place, because the
 place is read from the file rather than from what is running. The same goes for
@@ -233,7 +233,7 @@ its settings as they were at the last restart, so there the pocket reads its
 members, pins and locks back from the file
 ([decision 0025](docs/decisions/0025-a-reload-reads-the-entry-from-the-file.md));
 from 4.5 on the shell hands over the current settings itself, and the file is
-left alone ([decision 0026](docs/decisions/0026-omarchy-4-5-and-the-fold-off-the-run.md)).
+left alone ([decision 0026](docs/decisions/0026-kaizian-4-5-and-the-fold-off-the-run.md)).
 
 ## Why this one keeps your setup honest
 
@@ -247,7 +247,7 @@ is *enabled* by whether its id appears anywhere in `shell.json`, a bar entry
 **or** a `plugins[]` entry, so the widget keeps reporting as enabled. What it
 no longer is, is *on the bar*, and that split is where things come apart:
 
-- `omarchy-shell shell toggle <id>` and its keybinding stop working. The shell
+- `kaizian-shell shell toggle <id>` and its keybinding stop working. The shell
   checks "is it enabled", passes, then asks the bar for the widget's slot — and
   there is none, because the bar never placed it. The failure is a line in a
   log, not an error you see.
@@ -381,7 +381,7 @@ A few things change your first hour with it:
 - **Each screen's pocket folds on its own.** A pocket folds a moment after the
   pointer leaves its mark and its members, whether the pointer goes elsewhere
   on the bar, onto another monitor's bar or off the bars altogether. Until 0.6.2 it waited for the pointer to leave the bar;
-  [decision 0026](docs/decisions/0026-omarchy-4-5-and-the-fold-off-the-run.md)
+  [decision 0026](docs/decisions/0026-kaizian-4-5-and-the-fold-off-the-run.md)
   has why that wait could go. On Kaizian 4.0.2 and older it still waits, and
   there the bar counts hover once for the whole shell, so no pocket folds
   while the pointer is on *any* monitor's bar.
@@ -467,7 +467,7 @@ A few things change your first hour with it:
   the mark, dragging the mark does nothing: it lets go as soon as the drag
   starts. (A flick so fast that the button comes up in the same instant can
   still get through; one drag puts the mark back.) To move the whole group, drag the members out, move the mark, and
-  drag them back in, or use `omarchy bar move` for each. An empty mark, or one
+  drag them back in, or use `kaizian bar move` for each. An empty mark, or one
   that already stands apart from its members, moves as usual; see
   [decision 0024](docs/decisions/0024-the-mark-stays-with-its-run.md).
 
@@ -481,7 +481,7 @@ A few things change your first hour with it:
   the left will draw over the centre section on a narrow screen rather than push
   it aside. How many fit is your screen's business; Pocket does not change it,
   it only decides when they are asked for.
-- **`omarchy.tray` is a poor member.** Kaizian pins it to its section's inner
+- **`kaizian.tray` is a poor member.** Kaizian pins it to its section's inner
   edge on every config load, and its own drawer assumes it sits there.
 - **A disable/enable round-trip loses placement.** Re-enabling a bar widget
   rewrites its entry as a bare `{ "id": ... }` at the widget's default spot.
@@ -538,7 +538,7 @@ a widget id and not `{ "id": … }` either.
 ## Remove
 
 ```bash
-omarchy plugin remove jrmmhm.pocket
+kaizian plugin remove jrmmhm.pocket
 ```
 
 Every hidden widget comes back. The hidden state is never written anywhere, so
@@ -548,7 +548,7 @@ copy takes over. Nothing stays lost.
 
 What does not come back is the `members` list. Removing a plugin disables it
 first, and disabling a bar widget deletes its layout entry — and `members` lives
-on that entry. Copy the line out of `~/.config/omarchy/shell.json` first if you
+on that entry. Copy the line out of `~/.config/kaizian/shell.json` first if you
 plan to come back.
 
 ## Development
@@ -604,11 +604,11 @@ rescan and a restart. With `--system` it also turns Hyprland's animations off,
 docks the bar vertically and moves the pocket to the left and centre sections,
 and puts each of them back. With a second monitor attached it also runs the
 per-screen checks there. Each check prints PASS or FAIL;
-[decision 0026](docs/decisions/0026-omarchy-4-5-and-the-fold-off-the-run.md)
+[decision 0026](docs/decisions/0026-kaizian-4-5-and-the-fold-off-the-run.md)
 has the run that found the centre sections' oscillation.
 
 Note that the shell's plugin file-watcher does not follow symlinks, so if you
-develop against a symlinked checkout, apply changes with `omarchy restart shell`.
+develop against a symlinked checkout, apply changes with `kaizian restart shell`.
 
 Design decisions live in [`docs/decisions/`](docs/decisions/). How the figures
 and recordings in this README were made, and on what, is in

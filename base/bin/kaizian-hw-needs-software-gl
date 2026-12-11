@@ -1,7 +1,7 @@
 #!/bin/sh
 
-# omarchy:summary=Returns true in a virtual machine without a GPU Hyprland can render on, so it must render on the CPU
-# omarchy:hidden=true
+# kaizian:summary=Returns true in a virtual machine without a GPU Hyprland can render on, so it must render on the CPU
+# kaizian:hidden=true
 
 # VirtualBox's default graphics for a Linux guest, VMSVGA with 3D acceleration
 # off, is the common case. Mesa's VMware driver refuses to start ("VMware: No
@@ -17,5 +17,5 @@
 # pays for the probe at login.
 
 systemd-detect-virt --vm --quiet 2>/dev/null || exit 1
-"${OMARCHY_PATH:-/usr/share/omarchy}/bin/kaizian-hw-software-rendering" >/dev/null 2>&1
+"${KAIZIAN_PATH:-/usr/share/kaizian}/bin/kaizian-hw-software-rendering" >/dev/null 2>&1
 [ $? -ne 1 ]

@@ -153,7 +153,7 @@ about_os_age() {
 # The ASCII the About screen draws, if the user has set one. Shown as the page's
 # mark rather than a logo we chose for them.
 about_branding() {
-  local file="$HOME_DIR/.config/omarchy/branding/about.txt"
+  local file="$HOME_DIR/.config/kaizian/branding/about.txt"
   [[ -r $file ]] && read_file "$file" || true
 }
 

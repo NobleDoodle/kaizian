@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Show or adjust DDC/CI display brightness for a Hyprland monitor.
-# omarchy:args=<monitor> [+N%|N%-|N%]
-# omarchy:examples=kaizian-brightness-display-ddc DP-1 | kaizian-brightness-display-ddc DP-1 50%
+# kaizian:summary=Show or adjust DDC/CI display brightness for a Hyprland monitor.
+# kaizian:args=<monitor> [+N%|N%-|N%]
+# kaizian:examples=kaizian-brightness-display-ddc DP-1 | kaizian-brightness-display-ddc DP-1 50%
 
 monitor="${1:-}"
 step="${2:-}"

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Overwrite the Herdr desktop app's keys with the Kaizian default (backs up your version).
+# kaizian:summary=Overwrite the Herdr desktop app's keys with the Kaizian default (backs up your version).
 
 set -euo pipefail
 
 app_home="${HERDR_APP_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app}"
-default_keys="$OMARCHY_PATH/default/herdr-app/keys.json"
+default_keys="$KAIZIAN_PATH/default/herdr-app/keys.json"
 user_keys="$app_home/keys.json"
 
 # Herdr reloads keys.json live. It also treats any keys file it didn't write as

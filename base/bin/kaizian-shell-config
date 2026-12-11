@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Shared helpers for editing ~/.config/kaizian/shell.json (source this, don't run it).
-# omarchy:hidden=true
+# kaizian:summary=Shared helpers for editing ~/.config/kaizian/shell.json (source this, don't run it).
+# kaizian:hidden=true
 
-CONFIG_FILE="$HOME/.config/omarchy/shell.json"
-DEFAULTS_FILE="$OMARCHY_PATH/config/omarchy/shell.json"
+CONFIG_FILE="$HOME/.config/kaizian/shell.json"
+DEFAULTS_FILE="$KAIZIAN_PATH/config/kaizian/shell.json"
 
 fail() {
   echo "${0##*/}: $*" >&2

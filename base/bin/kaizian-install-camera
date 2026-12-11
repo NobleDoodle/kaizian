@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Let Chromium use the cameras of Snapdragon and Intel IPU7 laptops
+# kaizian:summary=Let Chromium use the cameras of Snapdragon and Intel IPU7 laptops
 
 set -euo pipefail
 

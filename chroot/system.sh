@@ -245,8 +245,18 @@ system_desktop_extras() {
     # codecs, Intel GPU/media firmware, GTK video playback, Nautilus search and preview.
     install_backports librsvg2-common adwaita-icon-theme-legacy alsa-ucm-conf alsa-topology-conf \
         firmware-intel-graphics firmware-intel-misc
-    install_available gstreamer1.0-libav gstreamer1.0-plugins-bad libgtk-4-media-gstreamer \
-        localsearch gnome-sushi lm-sensors libnss-systemd qt6-gtk-platformtheme || true
+    # From backports, as the desktop base is: Hyprland there pulls newer Mesa and xkbcommon,
+    # which trixie's builds of these refuse, and apt then skipped the whole set. One by one if
+    # the set as a whole fails, so a single bad package costs only itself, said aloud.
+    # localsearch is left out: trixie has no package by that name (Nautilus search comes
+    # from tracker-miner-fs, installed with the desktop base).
+    local extras=(gstreamer1.0-libav gstreamer1.0-plugins-bad libgtk-4-media-gstreamer
+        gnome-sushi lm-sensors libnss-systemd qt6-gtk-platformtheme) p
+    if ! APT_TARGET="${SUITE}-backports" install_available "${extras[@]}"; then
+        for p in "${extras[@]}"; do
+            APT_TARGET="${SUITE}-backports" install_available "$p" >/dev/null 2>&1 || warn "desktop extra not installed: $p"
+        done
+    fi
     loaders=$(cat /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders.cache 2>/dev/null || true)
     [[ $loaders == *svg* ]] || die "GTK has no SVG loader: icons would be placeholders"
     systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service 2>/dev/null || true

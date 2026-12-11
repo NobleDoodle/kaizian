@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Wait for the DRM device to settle before starting the login screen
-# omarchy:group=system
-# omarchy:hidden=true
+# kaizian:summary=Wait for the DRM device to settle before starting the login screen
+# kaizian:group=system
+# kaizian:hidden=true
 
 set -euo pipefail
 shopt -s nullglob

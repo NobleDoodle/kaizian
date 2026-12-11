@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Remove all TUIs installed via kaizian-tui-install.
+# kaizian:summary=Remove all TUIs installed via kaizian-tui-install.
 
 set -e
 

@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# omarchy:summary=Write the current theme color into the browser policy directories
-# omarchy:args=<rrggbb>
-# omarchy:hidden=true
+# kaizian:summary=Write the current theme color into the browser policy directories
+# kaizian:args=<rrggbb>
+# kaizian:hidden=true
 
 set -euo pipefail
 
 # Whenever this runs as root — invoked directly through the passwordless
 # sudoers rule, or re-execed by require_root below — sudo's secure_path decides
-# where a bare helper resolves, and a dev link (etc/sudoers.d/omarchy-dev-path)
+# where a bare helper resolves, and a dev link (etc/sudoers.d/kaizian-dev-path)
 # prepends a user-writable checkout bin/ to it. Every helper this script calls
 # by bare name (printf's builtin aside: install, mktemp, rm) is a system tool,
-# never an omarchy-* command, so pin PATH to trusted system directories and keep
+# never an kaizian-* command, so pin PATH to trusted system directories and keep
 # root from resolving one out of that checkout. The unprivileged wrapper phase
 # keeps the caller's PATH so it can still find sudo/pkexec.
 if (( EUID == 0 )); then
@@ -27,9 +27,9 @@ POLICY_DIRS=(
   /etc/brave/policies/managed
 )
 
-# The path etc/sudoers.d/omarchy-theme-browser names. The privileged half always
+# The path etc/sudoers.d/kaizian-theme-browser names. The privileged half always
 # runs from there rather than from whichever copy was invoked, so the rule
-# matches even where $OMARCHY_PATH points at a checkout.
+# matches even where $KAIZIAN_PATH points at a checkout.
 PACKAGED_PATH=/usr/bin/kaizian-theme-set-browser-policy
 
 usage() {
@@ -56,7 +56,7 @@ fi
 # `sudo -l` on its own reports whether a command is permitted, which the blanket
 # %wheel rule answers yes to for everything; the long listing prints the matched
 # entry's tags, so !authenticate is the grant in
-# etc/sudoers.d/omarchy-theme-browser and nothing else. Listing runs nothing
+# etc/sudoers.d/kaizian-theme-browser and nothing else. Listing runs nothing
 # and, under -n, prompts for nothing.
 sudo_grants_passwordless() {
   sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'

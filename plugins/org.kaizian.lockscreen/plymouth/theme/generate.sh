@@ -1,7 +1,7 @@
 #!/bin/bash
 # "Theme colors" boot screen: the stock Kaizian splash layout (logo, entry,
 # progress bar), recolored from the active theme the same way
-# omarchy-plymouth-set does, with the theme's unlock.png as the logo. For when
+# kaizian-plymouth-set does, with the theme's unlock.png as the logo. For when
 # you want the boot screen themed but not tied to a lock design. Stages the
 # theme into the directory given as $1.
 set -euo pipefail
@@ -10,8 +10,8 @@ source "$(dirname "$(realpath "$0")")/../common.sh"
 staging="${1:?usage: generate.sh <staging-dir>}"
 mkdir -p "$staging"
 
-stock_dir="${OMARCHY_PATH:-$HOME/.local/share/omarchy}/default/plymouth"
-theme_dir="$HOME/.local/state/omarchy/current/theme"
+stock_dir="${KAIZIAN_PATH:-$HOME/.local/share/kaizian}/default/plymouth"
+theme_dir="$HOME/.local/state/kaizian/current/theme"
 
 if [[ ! -f $stock_dir/omarchy.script ]]; then
   echo "Cannot find the stock Kaizian plymouth theme at $stock_dir" >&2
@@ -24,10 +24,10 @@ bg_f=$(hex_floats "$bg")
 
 # Only the images and the script: root refuses a theme with anything else.
 find "$stock_dir" -maxdepth 1 -type f -name '*.png' -exec cp -t "$staging/" {} +
-cp "$stock_dir/omarchy.script" "$staging/omarchy-boot.script"
+cp "$stock_dir/omarchy.script" "$staging/kaizian-boot.script"
 
-sed -i "s/^Window.SetBackgroundTopColor.*/Window.SetBackgroundTopColor($bg_f);/" "$staging/omarchy-boot.script"         # sec-ok: bg_f is numeric hex_floats output
-sed -i "s/^Window.SetBackgroundBottomColor.*/Window.SetBackgroundBottomColor($bg_f);/" "$staging/omarchy-boot.script"   # sec-ok: bg_f is numeric hex_floats output
+sed -i "s/^Window.SetBackgroundTopColor.*/Window.SetBackgroundTopColor($bg_f);/" "$staging/kaizian-boot.script"         # sec-ok: bg_f is numeric hex_floats output
+sed -i "s/^Window.SetBackgroundBottomColor.*/Window.SetBackgroundBottomColor($bg_f);/" "$staging/kaizian-boot.script"   # sec-ok: bg_f is numeric hex_floats output
 
 for asset in bullet.png entry.png lock.png progress_bar.png; do
   [[ -f $staging/$asset ]] && magick "$staging/$asset" -channel RGB +level-colors "#$fg","#$fg" "$staging/$asset"
@@ -35,15 +35,15 @@ done
 
 if src=$(image_in "$theme_dir/unlock.png"); then magick "${src}[0]" "png:$staging/logo.png"; fi
 
-cat > "$staging/omarchy-boot.plymouth" <<EOF
+cat > "$staging/kaizian-boot.plymouth" <<EOF
 [Plymouth Theme]
 Name=Kaizian Boot (Lockscreen Settings)
 Description=The stock Kaizian splash in the active theme's colors.
 ModuleName=script
 
 [script]
-ImageDir=/usr/share/plymouth/themes/omarchy-boot
-ScriptFile=/usr/share/plymouth/themes/omarchy-boot/omarchy-boot.script
+ImageDir=/usr/share/plymouth/themes/kaizian-boot
+ScriptFile=/usr/share/plymouth/themes/kaizian-boot/kaizian-boot.script
 ConsoleLogBackgroundColor=0x$bg
 Font=Cantarell 11
 MonospaceFont=Cantarell 11

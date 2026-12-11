@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Generate themed config files from Kaizian templates
-# omarchy:hidden=true
+# kaizian:summary=Generate themed config files from Kaizian templates
+# kaizian:hidden=true
 
-TEMPLATES_DIR="$OMARCHY_PATH/default/themed"
-USER_TEMPLATES_DIR="$HOME/.config/omarchy/themed"
-NEXT_THEME_DIR="$HOME/.local/state/omarchy/current/next-theme"
+TEMPLATES_DIR="$KAIZIAN_PATH/default/themed"
+USER_TEMPLATES_DIR="$HOME/.config/kaizian/themed"
+NEXT_THEME_DIR="$HOME/.local/state/kaizian/current/next-theme"
 COLORS_FILE="$NEXT_THEME_DIR/colors.toml"
 
 # With --icons <theme dir> <out dir> <set dir>, render only the app icon

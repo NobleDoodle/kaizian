@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Launch a URL as a web app in the default supported browser
-# omarchy:args=<url>
+# kaizian:summary=Launch a URL as a web app in the default supported browser
+# kaizian:args=<url>
 
 browser=$(kaizian-cmd-default-browser)
 
@@ -35,7 +35,7 @@ done
 # which fails a keybinding silently. A web app runs in a Chromium-based
 # browser, so say that rather than claiming no browser is set.
 if [[ -z $browser_exec ]]; then
-  echo "kaizian-launch-webapp: web apps need a Chromium-based browser; install Chromium with 'omarchy install browser chromium'" >&2
+  echo "kaizian-launch-webapp: web apps need a Chromium-based browser; install Chromium with 'kaizian install browser chromium'" >&2
   kaizian-notification-send -u critical -g 󰖟 "$(kaizian-i18n browser.webappNeedsChromium)" "$(kaizian-i18n browser.webappNeedsChromiumHint)"
   exit 1
 fi

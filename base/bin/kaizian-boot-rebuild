@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Rebuild the boot images and the Limine menu
-# omarchy:hidden=true
-# omarchy:requires-sudo=true
+# kaizian:summary=Rebuild the boot images and the Limine menu
+# kaizian:hidden=true
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 

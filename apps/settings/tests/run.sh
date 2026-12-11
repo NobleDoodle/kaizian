@@ -6,14 +6,14 @@ set -u
 APP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 T=$(mktemp -d) || exit 1
 trap 'rm -rf "$T"' EXIT
-mkdir -p "$T"/{bin,home,run,tmp,pam.d,omarchy/default/omarchy}
+mkdir -p "$T"/{bin,home,run,tmp,pam.d,kaizian/default/kaizian}
 chmod 700 "$T/run"
 fails=0 count=0
 
 stub() { printf '#!/bin/bash\n%s\n' "$2" >"$T/bin/$1"; chmod +x "$T/bin/$1"; }
 om() {
   env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
-    LANG=C.UTF-8 TZ=UTC USER=tester OMARCHY_PATH="$T/omarchy" OMACONTROL_PAM_DIR="$T/pam.d" \
+    LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" OMACONTROL_PAM_DIR="$T/pam.d" \
     KAIZIAN_SNAPSHOT_LIST="$T/snapshots" KAIZIAN_SNAPSHOT_BYTES="$T/snapshots-bytes" OMACONTROL_READ_DRAIN=0.2 bash "$APP/bin/omacontrol" "$@"
 }
 is() { # <what> <expected> <actual>
@@ -31,7 +31,7 @@ launched() {
 for c in kaizian-launch-floating-terminal-with-presentation xdg-open; do
   stub "$c" "printf '%s' \"\$*\" >'$T/launched'"
 done
-for c in kaizian omarchy kaizian-shell kaizian-default-browser hyprctl upower nmcli voxtype kaizian-toggle-idle \
+for c in kaizian kaizian kaizian-shell kaizian-default-browser hyprctl upower nmcli voxtype kaizian-toggle-idle \
          kaizian-cmd-present kaizian-toggle-nightlight ss ufw docker lsblk findmnt sudo curl; do
   stub "$c" 'exit 1'
 done
@@ -52,7 +52,7 @@ stub apt 'case "$*" in *--upgradable*)
   echo "bash/stable-updates 6 amd64 [upgradable from: 5]" ;;
 esac'
 stub systemctl '[[ $* == "is-active ssh.service" && -e '"$T"'/ssh-on ]] && echo active || echo inactive'
-cat >"$T/omarchy/default/omarchy/omarchy-menu.jsonc" <<'MENU'
+cat >"$T/kaizian/default/kaizian/kaizian-menu.jsonc" <<'MENU'
 { "setup.security.fingerprint": {"label":"Fingerprint","when":"true","action":"true"},
   "setup.security.fido2": {"label":"Fido2","action":"true"},
   "setup.security.sshd": {"label":"SSHD","action":"true"},
@@ -124,7 +124,7 @@ is "and no init.lua is put beside it" init.vim "$(ls "$nv")"
 
 echo "== Plugins"
 stub kaizian 'echo "[{\"id\":\"a.one\",\"name\":\"One\",\"enabled\":true},{\"id\":\"b.two\",\"name\":\"Two\"}]"'
-p="$T/home/.config/omarchy/plugins"
+p="$T/home/.config/kaizian/plugins"
 for pair in "a.one git@github.com:acme/one.git" "b.two https://user:secret@example.com/acme/two.git"; do
   d=$p/${pair%% *}; mkdir -p "$d"
   echo "{\"id\":\"${pair%% *}\",\"version\":\"1.2\",\"author\":\"Acme\"}" >"$d/manifest.json"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # The lock screen half of a unified custom layout: reads the same layout.conf
 # the boot screen uses and emits a matching Quickshell lock design QML into
-# ~/.config/omarchy/lock-designs/, plus a preview PNG for the editor. So one
+# ~/.config/kaizian/lock-designs/, plus a preview PNG for the editor. So one
 # layout gives you a lock screen and a boot screen that look the same.
 #
 # Usage: genlock.sh <layout.conf> <name> [preview-out.png]
@@ -56,7 +56,7 @@ case "$background" in
 esac
 
 # ------------------------------------------------ QML
-out_dir="$HOME/.config/omarchy/lock-designs"
+out_dir="$HOME/.config/kaizian/lock-designs"
 safe_dir "$out_dir"
 qml="$out_dir/$name.qml"
 
@@ -167,7 +167,7 @@ family=$(mono_font_family); font_file=$(fc-match -f '%{file}' "$family")
 tc=$(theme_color foreground)
 pv=( -size 720x405 "xc:#$bg_t" )
 if [[ $background == wallpaper || ( $background != theme && $background != '#'* ) ]]; then
-  link="$HOME/.local/state/omarchy/current/background"
+  link="$HOME/.local/state/kaizian/current/background"
   [[ -e $link ]] && src=$(image_in "$(readlink -f "$link")") && pv=( "$src" -resize '720x405^' -gravity center -extent 720x405 -blur 0x10 -fill black -colorize 22 )
 elif [[ $background == '#'* ]]; then
   pv=( -size 720x405 "xc:$background" )

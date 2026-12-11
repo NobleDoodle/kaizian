@@ -26,7 +26,7 @@ DesignBase {
     onPositionChanged: lock.wakeRequested()
   }
 
-  OmarchyLogo { id: logoSource }
+  KaizianLogo { id: logoSource }
 
   Rectangle {
     id: panel

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Restart the login screen after sleep if no local seat session exists
-# omarchy:group=system
-# omarchy:hidden=true
+# kaizian:summary=Restart the login screen after sleep if no local seat session exists
+# kaizian:group=system
+# kaizian:hidden=true
 
 set -euo pipefail
 

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Install Hermes Desktop for the default agent; its runtime provides the hermes command
-# omarchy:args=<--check|--now|--retire-mise>
-# omarchy:examples=kaizian install hermes cli --now | kaizian install hermes cli --check
-# omarchy:requires-sudo=true
+# kaizian:summary=Install Hermes Desktop for the default agent; its runtime provides the hermes command
+# kaizian:args=<--check|--now|--retire-mise>
+# kaizian:examples=kaizian install hermes cli --now | kaizian install hermes cli --check
+# kaizian:requires-sudo=true
 
 # There is one Hermes on a machine, and it is the desktop app's. hermes-desktop
 # ships upstream's installer and the release it was built from, and that
@@ -112,7 +112,7 @@ retire_mise() {
   fi
   echo "Could not remove the Hermes that mise built. Finish by hand:" >&2
   if kaizian-cmd-missing mise; then
-    echo "  omarchy pkg add mise" >&2
+    echo "  kaizian pkg add mise" >&2
   fi
   echo "  mise rm -g '$legacy_tool'" >&2
   echo "  mise uninstall --all '$legacy_tool'" >&2
@@ -249,8 +249,8 @@ keep_main() {
   if [[ -n $main_commit && $main_commit != "$release_commit" && $main_commit != "$(git -C "$runtime" rev-parse --verify refs/remotes/origin/main 2>/dev/null)" ]]; then
     # A run that stopped after this point keeps it again on the next try; one
     # branch at that commit is enough.
-    if [[ -z $(git -C "$runtime" for-each-ref --points-at "$main_commit" 'refs/heads/main-before-omarchy-*') ]]; then
-      kept="main-before-omarchy-$(date +%s)"
+    if [[ -z $(git -C "$runtime" for-each-ref --points-at "$main_commit" 'refs/heads/main-before-kaizian-*') ]]; then
+      kept="main-before-kaizian-$(date +%s)"
       git -C "$runtime" branch "$kept" "$main_commit"
       echo "Kept what Hermes main pointed at as the branch $kept; main now starts at the packaged release."
     fi
@@ -371,7 +371,7 @@ fi
 
 if [[ ! -r /usr/share/hermes-desktop/install.sh || ! -r /usr/share/hermes-desktop/runtime.patch ]] ||
   ! release_commit=$(jq -er 'select(.branch == "main") | .commit | select(test("^[0-9a-f]{40}$"))' /opt/hermes-desktop/resources/install-stamp.json 2>/dev/null); then
-  echo "The installed Hermes package cannot prepare in-app updates. Run 'omarchy update', then try again." >&2
+  echo "The installed Hermes package cannot prepare in-app updates. Run 'kaizian update', then try again." >&2
   exit 1
 fi
 
@@ -551,6 +551,6 @@ settle_path || exit 1
 # terminal and reports to the journal.
 if [[ $set_up == "true" ]]; then
   echo "Matching Hermes to the current theme once it is set up..."
-  systemctl --user stop omarchy-hermes-theme.service 2>/dev/null || true
-  systemd-run --user --quiet --collect --unit=omarchy-hermes-theme kaizian-theme-set-hermes --wait
+  systemctl --user stop kaizian-hermes-theme.service 2>/dev/null || true
+  systemd-run --user --quiet --collect --unit=kaizian-hermes-theme kaizian-theme-set-hermes --wait
 fi

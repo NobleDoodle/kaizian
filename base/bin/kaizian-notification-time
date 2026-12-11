@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Show the current time and date notification
+# kaizian:summary=Show the current time and date notification
 
 # Day and month names follow the Kaizian language right away, rather than
 # LC_TIME, which only catches up with it at the next login. One timestamp feeds

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Draw a preview image of an icon set
-# omarchy:args=<icon-set-dir> <preview.png> [theme-dir]
-# omarchy:hidden=true
+# kaizian:summary=Draw a preview image of an icon set
+# kaizian:args=<icon-set-dir> <preview.png> [theme-dir]
+# kaizian:hidden=true
 
 # A sheet of every icon in the set, drawn in a theme's colors on its background,
 # at the size of a theme's preview. The picker fills its frame with the image
@@ -12,7 +12,7 @@
 
 SET_DIR="${1:-}"
 PREVIEW="${2:-}"
-THEME="${3:-$HOME/.local/state/omarchy/current/theme}"
+THEME="${3:-$HOME/.local/state/kaizian/current/theme}"
 WIDTH=2560
 HEIGHT=1440
 CONTENT_WIDTH=1960

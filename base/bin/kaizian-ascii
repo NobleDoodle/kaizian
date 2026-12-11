@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Render text as ASCII art in the font the Kaizian logo is drawn in
-# omarchy:args=[text...]
-# omarchy:examples=kaizian ascii Kaizian | kaizian ascii "Hello there"
+# kaizian:summary=Render text as ASCII art in the font the Kaizian logo is drawn in
+# kaizian:args=[text...]
+# kaizian:examples=kaizian ascii Kaizian | kaizian ascii "Hello there"
 
 set -o pipefail
 

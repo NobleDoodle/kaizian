@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Returns true if Tailscale is running.
-# omarchy:hidden=true
+# kaizian:summary=Returns true if Tailscale is running.
+# kaizian:hidden=true
 
 set -euo pipefail
 

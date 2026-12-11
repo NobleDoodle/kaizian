@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=List Claude, Codex, and Grok subscription accounts and their limits
-# omarchy:args=[claude|codex|grok] [--json]
-# omarchy:examples=kaizian agent account list | kaizian agent account list claude --json
+# kaizian:summary=List Claude, Codex, and Grok subscription accounts and their limits
+# kaizian:args=[claude|codex|grok] [--json]
+# kaizian:examples=kaizian agent account list | kaizian agent account list claude --json
 
 set -uo pipefail
 
@@ -19,7 +19,7 @@ for arg in "$@"; do
   esac
 done
 
-usage_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agents/usage"
+usage_dir="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/agents/usage"
 accounts=$(kaizian-agent-account-state list $provider) || exit 1
 
 # Join each account with the limits its provider's usage record last saw. With

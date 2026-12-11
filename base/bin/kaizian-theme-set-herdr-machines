@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Mirror the current theme to your herdr machines that run Kaizian
-# omarchy:args=[--available]
-# omarchy:hidden=true
+# kaizian:summary=Mirror the current theme to your herdr machines that run Kaizian
+# kaizian:args=[--available]
+# kaizian:hidden=true
 
 # kaizian-theme-set runs this in the background after every theme change. Sync is off until
 # the herdr-theme-sync toggle is turned on, and a machine only accepts themes with it on too.
@@ -21,39 +21,39 @@ if [[ $1 == "--available" ]]; then
 fi
 
 # Skip locking and querying herdr when theme sync is disabled or echoing back.
-if [[ -n $OMARCHY_THEME_SYNC_FROM || ! -f $HOME/.local/state/omarchy/toggles/herdr-theme-sync ]]; then
+if [[ -n $KAIZIAN_THEME_SYNC_FROM || ! -f $HOME/.local/state/kaizian/toggles/herdr-theme-sync ]]; then
   exit 0
 fi
 
 # Serialize runs and send whichever theme is current once the lock is held,
 # so a slow earlier run can never overwrite a later theme change.
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set-herdr-machines.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/kaizian-theme-set-herdr-machines.lock"
 flock 9
 
 # A theme that arrived from another machine stops here, so machines never echo it back.
 # The toggle is checked once the lock is held, so turning sync off also stops a queued run.
-if [[ -n $OMARCHY_THEME_SYNC_FROM || ! -f $HOME/.local/state/omarchy/toggles/herdr-theme-sync ]]; then
+if [[ -n $KAIZIAN_THEME_SYNC_FROM || ! -f $HOME/.local/state/kaizian/toggles/herdr-theme-sync ]]; then
   exit 0
 fi
 
 targets=$(list_targets)
 
-theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
-control_dir="$XDG_RUNTIME_DIR/omarchy-theme-sync"
+theme=$(cat "$HOME/.local/state/kaizian/current/theme.name" 2>/dev/null)
+control_dir="$XDG_RUNTIME_DIR/kaizian-theme-sync"
 mkdir -m 700 -p "$control_dir"
 
-# Runs on the remote machine under a login shell, so OMARCHY_PATH and PATH are set there.
+# Runs on the remote machine under a login shell, so KAIZIAN_PATH and PATH are set there.
 # SSH carries no desktop session, so the environment comes from the live Hyprland instance.
 # The flag is read directly, so an Kaizian that predates theme sync simply counts as off.
 # Braces make bash read the whole script before running it, so nothing it runs can consume the rest.
 read -r -d '' REMOTE_SCRIPT <<'EOF'
 {
-  if [[ ! -f ~/.local/state/omarchy/toggles/herdr-theme-sync ]]; then
+  if [[ ! -f ~/.local/state/kaizian/toggles/herdr-theme-sync ]]; then
     echo "theme sync is off"
     exit
   fi
 
-  if [[ $(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null) == "$theme" ]]; then
+  if [[ $(cat ~/.local/state/kaizian/current/theme.name 2>/dev/null) == "$theme" ]]; then
     echo "already on $theme"
     exit
   fi
@@ -68,9 +68,9 @@ read -r -d '' REMOTE_SCRIPT <<'EOF'
   read -r HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY <<<"$instance"
   export HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY
   export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-  export OMARCHY_THEME_SYNC_FROM="$from"
+  export KAIZIAN_THEME_SYNC_FROM="$from"
 
-  if omarchy theme set "$theme" >/dev/null 2>&1; then
+  if kaizian theme set "$theme" >/dev/null 2>&1; then
     echo "set $theme"
   else
     echo "failed to set $theme"

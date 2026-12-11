@@ -153,7 +153,7 @@ bar_shift_at() {
 # is why it is added and removed here rather than enabled and disabled, and
 # why it is kept out of the Disabled group: nothing is waiting there to come
 # back.
-BAR_SPACER_ID="omarchy.spacer"
+BAR_SPACER_ID="kaizian.spacer"
 BAR_SPACER_DEFAULT=12
 BAR_SPACER_MAX=400
 

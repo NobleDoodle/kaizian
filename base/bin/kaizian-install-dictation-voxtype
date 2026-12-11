@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Install and configure Voxtype dictation
-# omarchy:requires-sudo=true
+# kaizian:summary=Install and configure Voxtype dictation
+# kaizian:requires-sudo=true
 
 set -e
 
-voxtype_lib_path="${OMARCHY_VOXTYPE_LIB_PATH:-/usr/lib/voxtype}"
+voxtype_lib_path="${KAIZIAN_VOXTYPE_LIB_PATH:-/usr/lib/voxtype}"
 
 if kaizian-cmd-missing voxtype; then
   if gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-i18n common.no)" "$(kaizian-i18n dictation.installVoxtype)"; then
@@ -18,7 +18,7 @@ fi
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$config_home/voxtype"
 if [[ ! -e $config_home/voxtype/config.toml ]]; then
-  cp "$OMARCHY_PATH/default/voxtype/config.toml" "$config_home/voxtype/"
+  cp "$KAIZIAN_PATH/default/voxtype/config.toml" "$config_home/voxtype/"
   # A Vulkan runtime is not enough: aarch64 voxtype-bin ships no Vulkan backend.
   if kaizian-hw-vulkan && [[ -x $voxtype_lib_path/voxtype-vulkan ]]; then
     voxtype setup gpu --enable || true

@@ -15,14 +15,14 @@ import "ExplorerStrings.js" as UiText
 Item {
   id: root
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
   property var service: null
   readonly property var userDesigns: service && service.userDesigns ? service.userDesigns : []
 
   // Kaizian 4.0.3 hands this overlay `service = null`: the service is an
-  // authentication service (a clone of omarchy.lock) and the host keeps those
+  // authentication service (a clone of kaizian.lock) and the host keeps those
   // private (issue #16). The service publishes a facade of itself through
   // Bridge.js instead; adopt it whenever the injected one is missing, and
   // again whenever the service is reloaded. Older hosts still inject the
@@ -70,7 +70,7 @@ Item {
   onOpenedChanged: {
     if (!opened) return
     thumbSlots = 0
-    Quickshell.execDetached(["omarchy-shell", "osd", "close"])
+    Quickshell.execDetached(["kaizian-shell", "osd", "close"])
     // The entries can be added or removed outside the explorer too.
     if (root.service && typeof root.service.refreshMenuEntry === "function") root.service.refreshMenuEntry()
     if (pendingResnapshot) {
@@ -82,7 +82,7 @@ Item {
   property int selectedIndex: 0
   property bool fullPreview: false
   // Which of the two this overlay is showing: the side panel (SidePanel.qml)
-  // or the full explorer. `omarchy-shell lock explore` asks for the one picked
+  // or the full explorer. `kaizian-shell lock explore` asks for the one picked
   // in Settings; a reopen nobody asked a view for, after a file dialog say,
   // comes back to the one that was up.
   property string view: "full"
@@ -155,7 +155,7 @@ Item {
 
   function lockNow() {
     root.dismiss()
-    Quickshell.execDetached(["omarchy-shell", "lock", "lock"])
+    Quickshell.execDetached(["kaizian-shell", "lock", "lock"])
   }
 
   // Enter in the side panel: the design becomes the lock screen and the panel
@@ -299,11 +299,11 @@ Item {
                   packages: ["qt6-imageformats"] })
     var dirs = service && service.shadowingDirs ? service.shadowingDirs : []
     if (dirs.length > 0)
-      list.push({ text: root.tr("Another copy of this plugin may load instead of this one: %1. Move it out of ~/.config/omarchy/plugins/ (to ~/.local/share/omarchy/lockscreen-backups) and restart the shell.").arg(dirs.join(", ")),
+      list.push({ text: root.tr("Another copy of this plugin may load instead of this one: %1. Move it out of ~/.config/kaizian/plugins/ (to ~/.local/share/kaizian/lockscreen-backups) and restart the shell.").arg(dirs.join(", ")),
                   packages: [], fix: "copies" })
     var rivals = service && service.rivalLockPlugins ? service.rivalLockPlugins : []
     if (rivals.length > 0)
-      list.push({ text: root.tr("Another lock screen plugin is enabled too: %1. Only one of them gets omarchy-shell lock. Keep one: omarchy plugin disable %2 && omarchy restart shell").arg(rivals.join(", ")).arg(rivals[0]),
+      list.push({ text: root.tr("Another lock screen plugin is enabled too: %1. Only one of them gets kaizian-shell lock. Keep one: kaizian plugin disable %2 && kaizian restart shell").arg(rivals.join(", ")).arg(rivals[0]),
                   packages: [] })
     return list
   }
@@ -382,7 +382,7 @@ Item {
   readonly property var selectedDesign: designs.length > 0 ? designs[Math.max(0, Math.min(selectedIndex, designs.length - 1))] : null
   readonly property string avatarUrl: service ? service.avatarUrl : ""
 
-  // Quick setting for the unlock animation, the same one `omarchy-shell lock
+  // Quick setting for the unlock animation, the same one `kaizian-shell lock
   // setUnlockAnimation` writes. Off by default.
   readonly property var unlockOptions: [
     { id: "none", name: "Off", hint: "The lock screen disappears at once" },
@@ -520,7 +520,7 @@ Item {
   }
 
   // Quick setting for the boot (LUKS decrypt) screen, applied through
-  // `omarchy-shell lock setBoot`. Only designs with a Plymouth twin under
+  // `kaizian-shell lock setBoot`. Only designs with a Plymouth twin under
   // plymouth/ can style it; "follow" tracks the lock design when it has one.
   readonly property string followHint: {
     var d = Designs.byId(activeDesignId, root.userDesigns)
@@ -595,7 +595,7 @@ Item {
 
   function bootCardPreview(id) {
     var fileId = String(id).split(":").join("-")
-    return "file://" + Quickshell.env("HOME") + "/.local/state/omarchy/lockscreen-boot-previews/" + fileId + "-" + bootCurrentTheme + ".png?v=" + bootPreviewsVersion
+    return "file://" + Quickshell.env("HOME") + "/.local/state/kaizian/lockscreen-boot-previews/" + fileId + "-" + bootCurrentTheme + ".png?v=" + bootPreviewsVersion
   }
 
   property string bootEditing: ""
@@ -796,7 +796,7 @@ Item {
     snapshotMkdirProc.command = Bounded.run(["bash", "-c",
       'source "$1" && safe_dir "$2" && for f in "$2/$3.png" "$2/$3-plain.png"; do [ ! -L "$f" ] || rm -f -- "$f"; done && for f in "$2/$3"@*.png; do [ ! -e "$f" ] && [ ! -L "$f" ] || rm -f -- "$f"; done',
       "--", root.service.safePathsLib,
-      Quickshell.env("HOME") + "/.local/state/omarchy/lockscreen-snapshots", sid], { deadline: 10 })
+      Quickshell.env("HOME") + "/.local/state/kaizian/lockscreen-snapshots", sid], { deadline: 10 })
     // Flip snapshot mode before the render delay so any layout it causes has
     // settled long before the geometry is measured and the frame grabbed.
     if (snapshotHost.item && snapshotHost.item.snapshotHideClock !== undefined)
@@ -824,7 +824,7 @@ Item {
     onTriggered: {
       var id = snapshotHost.designId
       var pass = root.snapshotPass
-      var path = Quickshell.env("HOME") + "/.local/state/omarchy/lockscreen-snapshots/" + id + root.snapshotSuffix + ".png"
+      var path = Quickshell.env("HOME") + "/.local/state/kaizian/lockscreen-snapshots/" + id + root.snapshotSuffix + ".png"
       // The design keeps its input box but empties it (see snapshotMode); the
       // boot theme puts its bullets inside that box, so the boot screen uses
       // the design's own field instead of a generic pill.
@@ -928,7 +928,7 @@ Item {
     interval: 150
     onTriggered: {
       var id = snapshotHost.designId
-      var ppath = Quickshell.env("HOME") + "/.local/state/omarchy/lockscreen-snapshots/" + id + root.snapshotSuffix + "-plain.png"
+      var ppath = Quickshell.env("HOME") + "/.local/state/kaizian/lockscreen-snapshots/" + id + root.snapshotSuffix + "-plain.png"
       var ok = snapshotSource.grabToImage(function(result) {
         var saved = result && result.saveToFile(ppath)
         if (root.service) root.service.logEvent("snapshot-grab-plain " + id + root.snapshotSuffix + (saved ? " ok" : " save-failed"))
@@ -1116,10 +1116,10 @@ Item {
   readonly property int thumbWidth: cellWidth - gap
   readonly property int thumbHeight: Math.round(thumbWidth * 9 / 16)
 
-  // Tab asked for via `omarchy-shell lock exploreTab <tab>`; open() resets to
+  // Tab asked for via `kaizian-shell lock exploreTab <tab>`; open() resets to
   // styling otherwise, so the request has to survive the summon.
   property string requestedTab: ""
-  // `omarchy-shell lock openDesigner`: start the designer once the explorer is up.
+  // `kaizian-shell lock openDesigner`: start the designer once the explorer is up.
   property bool requestedDesigner: false
 
   function startRequestedDesigner() {
@@ -1496,7 +1496,7 @@ Item {
   }
 
   function openExternal(path) {
-    Quickshell.execDetached(["omarchy-launch-editor", path])
+    Quickshell.execDetached(["kaizian-launch-editor", path])
     root.dismiss()
   }
 
@@ -1557,7 +1557,7 @@ Item {
       root.requestedTab = tab
       if (root.opened) root.mainTab = tab
     }
-    // Which of the two `omarchy-shell lock explore` wants; open() runs next.
+    // Which of the two `kaizian-shell lock explore` wants; open() runs next.
     function onExploreViewRequested(view) {
       root.requestedView = view
     }
@@ -1581,7 +1581,7 @@ Item {
     // The authentication service is intentionally private in Kaizian 4.0.3.
     // Use its existing settings command, never expose the PAM service to UI.
     selectDesignProc.dismissAfter = dismissAfter
-    selectDesignProc.command = Bounded.run(["omarchy-shell", "lock", how === "all" ? "setDesignForAll" : "setDesign", String(id)], { deadline: 15, cap: 65536 })
+    selectDesignProc.command = Bounded.run(["kaizian-shell", "lock", how === "all" ? "setDesignForAll" : "setDesign", String(id)], { deadline: 15, cap: 65536 })
     selectDesignProc.running = true
   }
 
@@ -1855,7 +1855,7 @@ Item {
           Text {
             text: {
               if (root.wallpaperBroken) return root.tr("Wallpaper failed to load")
-                + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("sudo apt install qt6-image-formats-plugins").arg("omarchy restart shell") : "")
+                + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("sudo apt install qt6-image-formats-plugins").arg("kaizian restart shell") : "")
               if (root.mainTab === "settings") return root.tr("How the lock screen looks, unlocks and looks after itself")
               if (root.mainTab === "boot") return root.tr("The disk-passphrase screen at first boot") + " · " + root.tr("A broken theme falls back to a plain text prompt")
               if (root.mainTab === "animation" && root.multimediaMissing)
@@ -2327,7 +2327,7 @@ Item {
                   explorer: root
                   label: root.tr("Video ends as wallpaper")
                   help: root.clipWallpaper
-                        ? root.tr("The desktop opens on the frame the clip stopped on, set with omarchy-theme-bg-set.")
+                        ? root.tr("The desktop opens on the frame the clip stopped on, set with kaizian-theme-bg-set.")
                         : root.tr("The desktop keeps its own wallpaper after a clip.")
                   options: root.onOffOptions
                   current: root.clipWallpaper ? "on" : "off"
@@ -2677,7 +2677,7 @@ Item {
                   onPicked: function(id) { root.setFingerprintInDark(id === "on") }
                 }
 
-                // Only once /etc/pam.d/omarchy-lock-fido2 is in place; off sends
+                // Only once /etc/pam.d/kaizian-lock-fido2 is in place; off sends
                 // the lock screen back to the password without touching PAM, so
                 // the key still works everywhere else.
                 SettingRow {
@@ -2732,7 +2732,7 @@ Item {
                 SettingRow {
                   explorer: root
                   label: root.tr("Opens as")
-                  help: root.tr("What omarchy-shell lock explore opens first. The side panel has a button for the full explorer.")
+                  help: root.tr("What kaizian-shell lock explore opens first. The side panel has a button for the full explorer.")
                   options: root.openAsOptions
                   current: root.openAs
                   onPicked: function(id) { root.setOpenAs(id) }
@@ -2771,7 +2771,7 @@ Item {
                 SettingRow {
                   explorer: root
                   label: root.tr("Bar icon")
-                  help: root.tr("A lock in the bar. A click opens the same as omarchy-shell lock explore, a right click the full explorer.")
+                  help: root.tr("A lock in the bar. A click opens the same as kaizian-shell lock explore, a right click the full explorer.")
                   options: root.shownHiddenOptions
                   current: root.barIconShown ? "show" : "hide"
                   onPicked: function(id) { root.setBarIcon(id === "show") }
@@ -3729,7 +3729,7 @@ Item {
                         Image {
                           id: editorLockPreview
                           anchors.fill: parent; anchors.margins: 1
-                          source: "file://" + Quickshell.env("HOME") + "/.local/state/omarchy/lockscreen-boot-previews/custom-" + root.bootEditing + "-lock-" + root.bootCurrentTheme + ".png?v=" + root.bootPreviewsVersion
+                          source: "file://" + Quickshell.env("HOME") + "/.local/state/kaizian/lockscreen-boot-previews/custom-" + root.bootEditing + "-lock-" + root.bootCurrentTheme + ".png?v=" + root.bootPreviewsVersion
                           fillMode: Image.PreserveAspectCrop
                           asynchronous: true
                           cache: false
@@ -4070,7 +4070,7 @@ Item {
               avatarVersion: root.service ? root.service.avatarVersion : 0
               inputEnabled: false
               loadBackground: root.opened && !root.sideView
-              passwordText: "omarchy"
+              passwordText: "kaizian"
               videoPath: root.service ? root.service.videoPath : ""
               videoPlaying: root.opened && !root.sideView
             }
@@ -4131,7 +4131,7 @@ Item {
               // exactly what is on the boot image — snapshots included, which
               // the per-card cache never carries.
               source: root.bootApplied.length > 0
-                ? "file://" + Quickshell.env("HOME") + "/.local/state/omarchy/lockscreen-boot-preview.png?v="
+                ? "file://" + Quickshell.env("HOME") + "/.local/state/kaizian/lockscreen-boot-preview.png?v="
                   + (root.service ? root.service.bootAppliedVersion : 0)
                 : root.bootCardPreview("stock")
               fillMode: Image.PreserveAspectCrop
@@ -4322,7 +4322,7 @@ Item {
                     fingerprintConfigured: root.service ? root.service.fingerprintConfigured : false
                     inputEnabled: false
                     loadBackground: root.opened
-                    passwordText: "omarchy"
+                    passwordText: "kaizian"
                     videoPath: root.service ? root.service.videoPath : ""
                     // Only the cell on screen decodes, the rest hold still.
                     videoPlaying: cell.inView

@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# omarchy:group=transcode
-# omarchy:name=
-# omarchy:summary=Transcode pictures and videos for sharing
-# omarchy:args=[--path path] [input] [format] [resolution]
-# omarchy:examples=kaizian transcode|kaizian transcode --path ~/Downloads|kaizian transcode ~/Videos/demo.mov mp4 1080p|kaizian transcode ~/Pictures/background.heic jpg medium
+# kaizian:group=transcode
+# kaizian:name=
+# kaizian:summary=Transcode pictures and videos for sharing
+# kaizian:args=[--path path] [input] [format] [resolution]
+# kaizian:examples=kaizian transcode|kaizian transcode --path ~/Downloads|kaizian transcode ~/Videos/demo.mov mp4 1080p|kaizian transcode ~/Pictures/background.heic jpg medium
 
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
 Usage:
-  omarchy transcode [--path path] [input] [format] [resolution]
+  kaizian transcode [--path path] [input] [format] [resolution]
 
 With no input, pick a picture or video from ~/Pictures and ~/Videos,
 or only from --path when provided. Then pick the output format and resolution.

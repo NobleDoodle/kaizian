@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Run the userland v4l2-relayd webcam relay with Kaizian camera tuning
-# omarchy:hidden=true
+# kaizian:summary=Run the userland v4l2-relayd webcam relay with Kaizian camera tuning
+# kaizian:hidden=true
 
 set -euo pipefail
 
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-env_file="${OMARCHY_CAMERA_RELAY_ENV:-$config_home/omarchy/camera-relay.env}"
-user_ipa_dir="$config_home/omarchy/camera/ipa"
-sys_v4l_dir="${OMARCHY_V4L_VIRTUAL_PATH:-/sys/devices/virtual/video4linux}"
-dev_dir="${OMARCHY_DEV_PATH:-/dev}"
-dma_heap="${OMARCHY_DMA_HEAP_PATH:-$dev_dir/dma_heap/system}"
+env_file="${KAIZIAN_CAMERA_RELAY_ENV:-$config_home/kaizian/camera-relay.env}"
+user_ipa_dir="$config_home/kaizian/camera/ipa"
+sys_v4l_dir="${KAIZIAN_V4L_VIRTUAL_PATH:-/sys/devices/virtual/video4linux}"
+dev_dir="${KAIZIAN_DEV_PATH:-/dev}"
+dma_heap="${KAIZIAN_DMA_HEAP_PATH:-$dev_dir/dma_heap/system}"
 
 if [[ ! -r $env_file ]]; then
   echo "kaizian-camera-relay: missing $env_file" >&2
@@ -74,7 +74,7 @@ if ((${#ipa_paths[@]})); then
   export LIBCAMERA_IPA_CONFIG_PATH="${LIBCAMERA_IPA_CONFIG_PATH%:}"
 fi
 
-if [[ -n ${OMARCHY_V4L2_RELAYD_BIN:-} ]]; then
+if [[ -n ${KAIZIAN_V4L2_RELAYD_BIN:-} ]]; then
   src_opts=("camera-name=${CAMERA_NAME}")
   [[ -n ${GAMMA:-} ]] && src_opts+=("gamma=${GAMMA}")
   [[ -n ${CONTRAST:-} ]] && src_opts+=("contrast=${CONTRAST}")
@@ -83,10 +83,10 @@ if [[ -n ${OMARCHY_V4L2_RELAYD_BIN:-} ]]; then
   videosrc="libcamerasrc ${src_opts[*]} ! video/x-raw,width=${WIDTH},height=${HEIGHT} ! videoconvert n-threads=4"
   output="appsrc name=appsrc caps=video/x-raw,format=${FORMAT},width=${WIDTH},height=${HEIGHT},framerate=${FRAMERATE} ! videoconvert ! v4l2sink name=v4l2sink device=${dev_dir}/${node}"
 
-  exec "$OMARCHY_V4L2_RELAYD_BIN" -i "$videosrc" -o "$output"
+  exec "$KAIZIAN_V4L2_RELAYD_BIN" -i "$videosrc" -o "$output"
 fi
 
 script_dir="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-export OMARCHY_CAMERA_DEVICE="${dev_dir}/${node}"
+export KAIZIAN_CAMERA_DEVICE="${dev_dir}/${node}"
 export CAMERA_NAME WIDTH HEIGHT FORMAT FRAMERATE BASE_GAMMA GAMMA CONTRAST SATURATION BRIGHTNESS WARMTH TINT
-exec "${OMARCHY_CAMERA_RELAY_DAEMON:-$script_dir/kaizian-camera-relay-daemon}"
+exec "${KAIZIAN_CAMERA_RELAY_DAEMON:-$script_dir/kaizian-camera-relay-daemon}"

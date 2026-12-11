@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Unload the FaceTime HD camera driver for hibernation, refusing to hibernate while the camera is in use
-# omarchy:args=<pre|post>
-# omarchy:group=system
-# omarchy:hidden=true
+# kaizian:summary=Unload the FaceTime HD camera driver for hibernation, refusing to hibernate while the camera is in use
+# kaizian:args=<pre|post>
+# kaizian:group=system
+# kaizian:hidden=true
 
 # facetimehd deadlocks the kernel's hibernation freeze, so the hibernating sleep units run this before they start and
 # after they stop. The driver cannot be unloaded while an app has the camera open, and failing here is what cancels the
@@ -11,16 +11,16 @@
 
 set -uo pipefail
 
-module=${OMARCHY_FACETIMEHD_MODULE:-/sys/module/facetimehd}
-proc=${OMARCHY_FACETIMEHD_PROC:-/proc}
-pci=${OMARCHY_FACETIMEHD_PCI:-/sys/bus/pci/devices}
+module=${KAIZIAN_FACETIMEHD_MODULE:-/sys/module/facetimehd}
+proc=${KAIZIAN_FACETIMEHD_PROC:-/proc}
+pci=${KAIZIAN_FACETIMEHD_PCI:-/sys/bus/pci/devices}
 # post runs within the sleep unit's stop timeout, so it waits briefly and leaves anything longer to the fetcher.
-probe_wait=${OMARCHY_FACETIMEHD_PROBE_WAIT:-2}
-lock_wait=${OMARCHY_FACETIMEHD_LOCK_WAIT:-10}
+probe_wait=${KAIZIAN_FACETIMEHD_PROBE_WAIT:-2}
+lock_wait=${KAIZIAN_FACETIMEHD_LOCK_WAIT:-10}
 
 # Shared with facetimehd-firmware-fetcher, which loads the driver once it has the firmware. Under the lock, it never
 # loads the driver while a hibernating sleep is in progress, and leaves its activation pending for post to resume.
-run=${OMARCHY_FACETIMEHD_RUN:-/run/lock}
+run=${KAIZIAN_FACETIMEHD_RUN:-/run/lock}
 lock=$run/facetimehd.lock
 sleeping=$run/facetimehd.sleeping
 unloaded=$run/facetimehd.unloaded

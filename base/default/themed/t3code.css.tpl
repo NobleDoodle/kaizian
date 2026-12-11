@@ -1,5 +1,5 @@
 /* Kaizian chrome for T3 Code. kaizian-theme-set-t3code prepends
-   --omarchy-radius from Hyprland's decoration:rounding, so corners follow the
+   --kaizian-radius from Hyprland's decoration:rounding, so corners follow the
    theme and `kaizian hyprland corners`. Colors mirror the shell's control
    tokens: foreground over the background at 4/8/12/18/40%. */
 
@@ -9,7 +9,7 @@
   --font-sans: monospace, monospace;
   --font-mono: monospace, monospace;
   --default-font-family: var(--font-sans);
-  --radius: var(--omarchy-radius);
+  --radius: var(--kaizian-radius);
 }
 html, body { font-family: var(--font-sans) !important; }
 
@@ -26,7 +26,7 @@ html, body { font-family: var(--font-sans) !important; }
 [data-thread-details-card],
 [data-user-message-bubble],
 .chat-markdown-codeblock {
-  border-radius: var(--omarchy-radius) !important;
+  border-radius: var(--kaizian-radius) !important;
 }
 
 /* Menus and dialogs: flat, framed in the foreground. */
@@ -80,7 +80,7 @@ html, body { font-family: var(--font-sans) !important; }
   background: {{ mix background foreground 4% }} !important;
   color: {{ foreground }} !important;
   border: 1px solid {{ mix background foreground 40% }} !important;
-  border-radius: var(--omarchy-radius) !important;
+  border-radius: var(--kaizian-radius) !important;
   box-shadow: none !important;
 }
 [data-slot="toggle-group"][data-variant="segmented"] [data-slot="toggle"]::before {
@@ -107,7 +107,7 @@ html, body { font-family: var(--font-sans) !important; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: {{ muted }}; border-radius: var(--omarchy-radius); }
+::-webkit-scrollbar-thumb { background: {{ muted }}; border-radius: var(--kaizian-radius); }
 ::-webkit-scrollbar-thumb:hover { background: {{ dark_foreground }}; }
 [data-slot="scroll-area-thumb"] { background: {{ muted }} !important; }
 

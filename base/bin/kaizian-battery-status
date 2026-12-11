@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Returns a formatted battery status string with percentage and power draw/charge.
-# omarchy:args=[--shell]
+# kaizian:summary=Returns a formatted battery status string with percentage and power draw/charge.
+# kaizian:args=[--shell]
 
 shell_output=false
-power_supply_path="${OMARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
-sleep_run_dir="${OMARCHY_SLEEP_RUN_DIR:-/run/omarchy}"
-battery_state_dir="${OMARCHY_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/battery}"
+power_supply_path="${KAIZIAN_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
+sleep_run_dir="${KAIZIAN_SLEEP_RUN_DIR:-/run/kaizian}"
+battery_state_dir="${KAIZIAN_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/battery}"
 
 case "${1:-}" in
   "")
@@ -267,7 +267,7 @@ if [[ $shell_output == "true" ]]; then
     [[ -n $upower_threshold_start ]] && printf 'limit_start\t%s\n' "$upower_threshold_start"
   fi
 
-  # Last sleep drain telemetry written by /usr/lib/systemd/system-sleep/omarchy-sleep-stats.
+  # Last sleep drain telemetry written by /usr/lib/systemd/system-sleep/kaizian-sleep-stats.
   last_sleep_file="$sleep_run_dir/last-sleep"
   if [[ -r $last_sleep_file ]]; then
     s_mode="" s_dur="" s_ac="0" s_dpct="" s_pct_hr="" s_w="" s_s0ix=""

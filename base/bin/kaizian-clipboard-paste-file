@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Copy a file to the clipboard and paste it
-# omarchy:group=clipboard
-# omarchy:args=[--copy-only] <mime-type> <path>
-# omarchy:examples=kaizian clipboard paste file image/png /tmp/screenshot.png
-# omarchy:hidden=true
+# kaizian:summary=Copy a file to the clipboard and paste it
+# kaizian:group=clipboard
+# kaizian:args=[--copy-only] <mime-type> <path>
+# kaizian:examples=kaizian clipboard paste file image/png /tmp/screenshot.png
+# kaizian:hidden=true
 
 copy_only=false
 

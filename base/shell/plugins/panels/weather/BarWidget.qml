@@ -4,7 +4,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "omarchy.weather"
+  moduleName: "kaizian.weather"
 
   function injectPanel() {
     var target = panelLoader.item

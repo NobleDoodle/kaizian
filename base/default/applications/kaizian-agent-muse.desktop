@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Muse Code
+Comment=Start Muse Code in a terminal
+Exec=kaizian-agent --agent muse --app-id=org.kaizian.muse
+Icon=kaizian-agent-muse
+X-Kaizian-Titlebar-Icon=kaizian-agent-muse-logo
+StartupWMClass=org.kaizian.muse
+Terminal=false
+Type=Application
+Categories=Development;
+X-Kaizian-Dock-Click=new

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Refresh the ~/.config/chromium-flags.conf file from the Kaizian defaults.
+# kaizian:summary=Refresh the ~/.config/chromium-flags.conf file from the Kaizian defaults.
 
 # Refresh the Chromium configuration
 kaizian-refresh-config chromium-flags.conf

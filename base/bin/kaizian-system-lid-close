@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Lock and reconcile displays when the laptop lid closes
-# omarchy:group=system
-# omarchy:hidden=true
+# kaizian:summary=Lock and reconcile displays when the laptop lid closes
+# kaizian:group=system
+# kaizian:hidden=true
 
 # Locking here rather than waiting for PrepareForSleep is what keeps the lock
 # off the critical path. logind's delay inhibitor is a timer that expires

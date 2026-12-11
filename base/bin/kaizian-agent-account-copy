@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Copy subscription account logins to another Kaizian machine over SSH
-# omarchy:args=[--replace] <ssh-host> [claude|codex|grok...]
-# omarchy:examples=kaizian agent account copy laptop | kaizian agent account copy user@desktop claude
+# kaizian:summary=Copy subscription account logins to another Kaizian machine over SSH
+# kaizian:args=[--replace] <ssh-host> [claude|codex|grok...]
+# kaizian:examples=kaizian agent account copy laptop | kaizian agent account copy user@desktop claude
 
 set -euo pipefail
 

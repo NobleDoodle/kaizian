@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# omarchy:summary=Open text files in the default editor from every app
-# omarchy:args=[--unless-chosen]
-# omarchy:hidden=true
+# kaizian:summary=Open text files in the default editor from every app
+# kaizian:args=[--unless-chosen]
+# kaizian:hidden=true
 
 set -euo pipefail
 
-# Points each type omarchy-launch-editor.desktop declares at that handler, in
+# Points each type kaizian-launch-editor.desktop declares at that handler, in
 # the user's ~/.config/mimeapps.list, so every app opens text files in the
 # editor picked under Setup > Default > Editor. --unless-chosen leaves a type
 # alone when the user picked an app for it themselves, keeping only Kaizian's
 # own past defaults (Neovim, then Plain) to replace.
 
-handler=omarchy-launch-editor.desktop
+handler=kaizian-launch-editor.desktop
 unless_chosen=false
 [[ ${1:-} == "--unless-chosen" ]] && unless_chosen=true
 
@@ -20,11 +20,11 @@ unless_chosen=false
 applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 if [[ ! -f $applications/$handler ]]; then
   mkdir -p "$applications"
-  cp "$OMARCHY_PATH/applications/$handler" "$applications/"
+  cp "$KAIZIAN_PATH/applications/$handler" "$applications/"
   command -v update-desktop-database >/dev/null && update-desktop-database "$applications" || true
 fi
 
-types=$(sed -n 's/^MimeType=//p' "$OMARCHY_PATH/applications/$handler" | tr ';' '\n' | sed '/^$/d')
+types=$(sed -n 's/^MimeType=//p' "$KAIZIAN_PATH/applications/$handler" | tr ';' '\n' | sed '/^$/d')
 list="${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list"
 mkdir -p "$(dirname "$list")"
 [[ -f $list ]] || printf '[Default Applications]\n' >"$list"

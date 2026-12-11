@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Install T3 Code and point it at the Kaizian palette
-# omarchy:args=[stable|nightly] [--no-launch]
-# omarchy:requires-sudo=true
+# kaizian:summary=Install T3 Code and point it at the Kaizian palette
+# kaizian:args=[stable|nightly] [--no-launch]
+# kaizian:requires-sudo=true
 
 set -e
 
@@ -72,14 +72,14 @@ echo "Matching T3 Code to the current theme..."
 mkdir -p "$T3CODE_STATE_DIR"
 
 # An updated user's current theme may have been staged before this template existed.
-if [[ ! -f $HOME/.local/state/omarchy/current/theme/t3code.json ]]; then
+if [[ ! -f $HOME/.local/state/kaizian/current/theme/t3code.json ]]; then
   kaizian-theme-refresh
 fi
 
 kaizian-theme-set-t3code
 
 # Selects the published palette before the app's first launch.
-t3_cli theme set omarchy --base-dir "$T3CODE_HOME"
+t3_cli theme set kaizian --base-dir "$T3CODE_HOME"
 
 # Only once the app is in place and themed. Until then a package is still
 # there, so the migration that replaces it stays pending and retries the lot.

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Screenshot a shell plugin's bar widget and report its QML errors
-# omarchy:args=<plugin-dir> [--set property=value]... [--out file.png]
-# omarchy:examples=kaizian agent look plugin ~/.config/kaizian/plugins/alice.counter | kaizian agent look plugin ~/.config/kaizian/plugins/alice.counter --set count=42
+# kaizian:summary=Screenshot a shell plugin's bar widget and report its QML errors
+# kaizian:args=<plugin-dir> [--set property=value]... [--out file.png]
+# kaizian:examples=kaizian agent look plugin ~/.config/kaizian/plugins/alice.counter | kaizian agent look plugin ~/.config/kaizian/plugins/alice.counter --set count=42
 
 # Renders the plugin's bar widget in a bar-sized window with the current theme
 # and saves it as an image, so an agent sees its widget without reloading the
@@ -16,7 +16,7 @@
 
 set -uo pipefail
 
-usage="Usage: omarchy agent look plugin <plugin-dir> [--set property=value]... [--out file.png]"
+usage="Usage: kaizian agent look plugin <plugin-dir> [--set property=value]... [--out file.png]"
 if [[ -z ${1:-} || $1 == -* ]]; then
   echo "$usage" >&2
   exit 2
@@ -54,7 +54,7 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/config"
-for item in "$OMARCHY_PATH"/shell/*; do
+for item in "$KAIZIAN_PATH"/shell/*; do
   [[ $(basename "$item") == "shell.qml" ]] || ln -s "$item" "$work/config/$(basename "$item")"
 done
 
@@ -141,7 +141,7 @@ if [[ $offscreen == "true" ]]; then
   QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= \
     timeout 20 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null &
 else
-  command="export HOME=${HOME@Q} OMARCHY_PATH=${OMARCHY_PATH@Q} QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE=; exec timeout 20 quickshell -p ${work@Q}/config --no-color >${work@Q}/log 2>&1"
+  command="export HOME=${HOME@Q} KAIZIAN_PATH=${KAIZIAN_PATH@Q} QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE=; exec timeout 20 quickshell -p ${work@Q}/config --no-color >${work@Q}/log 2>&1"
   hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "bash -c ${command@Q}" '$c'), { float = true, no_initial_focus = true })" >/dev/null
 fi
 for _ in {1..50}; do

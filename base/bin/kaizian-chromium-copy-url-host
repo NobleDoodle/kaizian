@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Native messaging host: copy a Chromium tab URL to the clipboard
-# omarchy:hidden=true
+# kaizian:summary=Native messaging host: copy a Chromium tab URL to the clipboard
+# kaizian:hidden=true
 
 set -euo pipefail
 
 SCRIPT_PATH="${BASH_SOURCE[0]}"
-export OMARCHY_PATH="${OMARCHY_PATH:-$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)}"
-export PATH="$OMARCHY_PATH/bin:/usr/local/bin:/usr/bin:$PATH"
+export KAIZIAN_PATH="${KAIZIAN_PATH:-$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)}"
+export PATH="$KAIZIAN_PATH/bin:/usr/local/bin:/usr/bin:$PATH"
 
 parse_url() {
   jq -r '.url // empty' 2>/dev/null <<<"$1" || true

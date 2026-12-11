@@ -13,7 +13,7 @@ Ui.SectionBody {
 
   Ui.SettingGroup {
     // The wallpapers of the theme in force, plus any you dropped into
-    // ~/.config/omarchy/backgrounds for it — the two places Kaizian's own
+    // ~/.config/kaizian/backgrounds for it — the two places Kaizian's own
     // "next background" walks, in its order.
     title: ""
     note: page.app.wallpaperList.length === 0

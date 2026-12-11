@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Pick how dates, times, numbers and units are written
-# omarchy:group=menu
-# omarchy:name=region
+# kaizian:summary=Pick how dates, times, numbers and units are written
+# kaizian:group=menu
+# kaizian:name=region
 
 set -euo pipefail
 
@@ -19,7 +19,7 @@ mark() {
 }
 
 same_label=$(kaizian-i18n region.sameAsLanguage)
-same_sample=$(jq -r --arg locale "$(kaizian-language locale)" '.[$locale] // empty' "$OMARCHY_PATH/default/i18n/format-samples.json")
+same_sample=$(jq -r --arg locale "$(kaizian-language locale)" '.[$locale] // empty' "$KAIZIAN_PATH/default/i18n/format-samples.json")
 
 rows=("$(mark default)"$'\t'"$same_label"$'\t'"$same_sample")
 declare -A codes

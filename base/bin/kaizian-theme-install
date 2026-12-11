@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Install a theme from a git repository
-# omarchy:args=[git-repo-url]
-# omarchy:examples=kaizian theme install https://github.com/example/omarchy-example-theme.git
-# omarchy:examples=kaizian theme install git@github.com:example/omarchy-example-theme.git
+# kaizian:summary=Install a theme from a git repository
+# kaizian:args=[git-repo-url]
+# kaizian:examples=kaizian theme install https://github.com/example/omarchy-example-theme.git
+# kaizian:examples=kaizian theme install git@github.com:example/kaizian-example-theme.git
 
 if [[ -z $1 ]]; then
   echo -e "\e[32mSee https://omarchy.org/themes/\n\e[0m"
@@ -21,15 +21,15 @@ fi
 # leaves this non-zero, which refuses the URL rather than cloning it.
 kaizian-git-url-check "$REPO_URL" || exit 1
 
-THEMES_DIR="$HOME/.config/omarchy/themes"
+THEMES_DIR="$HOME/.config/kaizian/themes"
 
 # Strip user@host: prefix from scp-style SSH URLs so basename sees just the path.
 # git reads a URL as scp-style when a colon appears before any slash, so the path
-# after it need not hold one: `git@host:omarchy-blue-theme.git` is a repo in that
+# after it need not hold one: `git@host:kaizian-blue-theme.git` is a repo in that
 # user's home, and leaving its prefix on names the theme after the whole URL.
 REPO_PATH="$REPO_URL"
 [[ $REPO_PATH != *"://"* && $REPO_PATH == *:* && ${REPO_PATH%%:*} != */* ]] && REPO_PATH="${REPO_PATH#*:}"
-THEME_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^omarchy-//; s/-theme$//' | tr '[:upper:]' '[:lower:]')
+THEME_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^kaizian-//; s/-theme$//' | tr '[:upper:]' '[:lower:]')
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
 
 # The name comes from the URL, is joined into a path that is about to be
@@ -37,7 +37,7 @@ THEME_PATH="$THEMES_DIR/$THEME_NAME"
 # name: Appearance > Unlock builds a command line out of the one the picker
 # returned. So it is held to the characters a theme name needs rather than
 # screened for the harm of the day -- a repo called `..` would take
-# ~/.config/omarchy with it, and one called `a';'id` would carry its own
+# ~/.config/kaizian with it, and one called `a';'id` would carry its own
 # command into that picker. The leading character is kept out of `.` and `-`,
 # which also covers `host:-s/foo.git` leaving basename with `.git`.
 # A bracket range follows the locale's collation, not ASCII: `[a-z]` takes in
@@ -52,7 +52,7 @@ if [[ -d $THEME_PATH ]]; then
   rm -rf "$THEME_PATH"
 fi
 
-# Clone the repo directly to ~/.config/omarchy/themes
+# Clone the repo directly to ~/.config/kaizian/themes
 if ! git clone -- "$REPO_URL" "$THEME_PATH"; then
   echo "Error: Failed to clone theme repo."
   exit 1
