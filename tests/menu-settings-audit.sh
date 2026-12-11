@@ -229,9 +229,10 @@ none "kaizian-channel and the snapshot guard keep the contract" "${findings%$'\n
 
 # ---- 7. The Settings app (after both Phase 2 branches are merged) -----------------------------------------
 if ((settings)); then
-    findings=$(grep -rnoP '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
+    # icon_previews.py runs nothing: its omarchy-*/kaizian-* words are icon names.
+    findings=$(grep -rnoP --exclude=icon_previews.py '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
         while IFS=: read -r f n c; do
-            [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+            [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e apps/settings/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
             # Only where a command stands; the rest are ids, files, layer namespaces and package names.
             sed -n "${n}p" "$f" | grep -qv 'WlrLayershell\.namespace' &&
                 sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
