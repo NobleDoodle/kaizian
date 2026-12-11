@@ -546,7 +546,7 @@ run_apt() {
     # Debian 13's installer writes debian-archive-keyring.pgp; one-line sources.list entries
     # usually name none, and then the added entries name none either.
     local kr
-    kr=$(sed -n 's/^Signed-By:[[:space:]]*\(.*debian-archive-keyring[^[:space:]]*\).*/\1/p' /etc/apt/sources.list.d/*.sources 2>/dev/null | head -n1)
+    kr=$(sed -n 's/^Signed-By:[[:space:]]*\(.*debian-archive-keyring[^[:space:]]*\).*/\1/p' /etc/apt/sources.list.d/*.sources 2>/dev/null | head -n1 || true)
     if [[ -z $kr ]] && ! grep -qsE '^[[:space:]]*deb[[:space:]]' /etc/apt/sources.list; then
         kr=/usr/share/keyrings/debian-archive-keyring.pgp
         [[ -r $kr ]] || kr=/usr/share/keyrings/debian-archive-keyring.gpg
