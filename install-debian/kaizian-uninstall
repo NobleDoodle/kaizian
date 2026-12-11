@@ -190,8 +190,13 @@ while IFS= read -r p; do
     rm -f "$p" && n=$((n + 1))
 done < "$USR_LIST"
 info "$n files removed"
-find /usr /opt -xdev -type d -empty 2>/dev/null | sort | comm -13 "$STATE/before/usr-dirs" - | grep -E "$OURS" |
-    sort -r | xargs -r rmdir 2>/dev/null || true
+# Folders left empty, new since the record and in Kaizian's places; again until none empties.
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    mapfile -t empty < <(find /usr /opt -xdev -mindepth 1 -type d -empty 2>/dev/null | sort |
+        comm -13 "$STATE/before/usr-dirs" - | grep -E "$OURS" || true)
+    ((${#empty[@]})) || break
+    rmdir "${empty[@]}" 2>/dev/null || true
+done
 rm -f "$USR_LIST"
 
 # Moving and copying one path (a file or a link) between a tree and the leftovers. The parent
@@ -276,7 +281,13 @@ while read -r u _; do
         put "$old" "$p" "$h"
     done < "$STATE/before/home-$u.files"
     rm -rf "$old"
-    (cd "$h" && find .config .local -xdev -type d -empty 2>/dev/null | sort -r | xargs -r rmdir 2>/dev/null) || true
+    # Folders left empty that held none of the files from before; again until none empties.
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        mapfile -t empty < <(cd "$h" && find .config .local -xdev -mindepth 1 -type d -empty 2>/dev/null |
+            while IFS= read -r d; do grep -qF -- "$d/" "$STATE/before/home-$u.files" || printf '%s\n' "$h/$d"; done)
+        ((${#empty[@]})) || break
+        rmdir "${empty[@]}" 2>/dev/null || true
+    done
     chown -R "$u:" "$keep" 2>/dev/null || true
     info "$u: settings put back; Kaizian's in $keep"
 done < "$STATE/before/users"
