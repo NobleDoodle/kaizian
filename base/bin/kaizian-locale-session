@@ -15,7 +15,7 @@ locale_generated() {
 }
 
 # Generating a locale is the one step that needs root. The helper does it from
-# a registry code alone, at the path etc/sudoers.d/kaizian-locale-generate
+# a registry code alone, at the path etc/sudoers.d/omarchy-locale-generate
 # names, so the passwordless rule matches even where $OMARCHY_PATH points at a
 # checkout; without the package (a bare dev checkout) the checkout's own copy
 # runs, behind a password prompt.

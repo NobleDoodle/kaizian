@@ -33,7 +33,9 @@ BINARY = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".ttf", ".otf", ".wo
 # character, "@" (a unit template) or ".<letter>" (a unit, a file).
 TOKEN = re.compile(r"(?<![A-Za-z0-9_.-])omarchy-[a-z0-9][a-z0-9-]*(?![A-Za-z0-9_@-])(?!\.[A-Za-z0-9])")
 DYNAMIC = re.compile(r"omarchy-(\$|\"|'|\*|%s|\{)|[\"']omarchy-[\"']")
-LAYER = re.compile(r"namespace|layer_rule|layerrule|WlrLayershell|layerNamespace")
+# Lines whose omarchy-* names are identifiers that only look like commands: Wayland layers,
+# icon names, Hyprland app modules (default/hypr/apps/<name>.lua), journal identifiers.
+LAYER = re.compile(r"namespace|layer_rule|layerrule|WlrLayershell|layerNamespace|^Icon=|Titlebar-Icon=|iconName|default\.hypr\.apps")
 ROUTER = re.compile(r"(?<![A-Za-z0-9_./~-])omarchy(?= [a-z])")
 
 
