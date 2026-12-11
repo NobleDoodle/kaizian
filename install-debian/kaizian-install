@@ -9,6 +9,8 @@
 #
 # Options:
 #   --boot keep|limine        keep the boot loader Debian set up (default), or switch to Limine
+#   --splash on|off           with --boot keep: Kaizian's Plymouth splash under GRUB, which also
+#                             asks for the disk password (default on)
 #   --snapshots auto|off      Snapper on a Btrfs root (auto, the default) or never
 #   --source local|repo       local: the image's copy steps plus the .debs in out/debs (default
 #                             until 3A's packages are published); repo: apt install kaizian
@@ -41,14 +43,15 @@ KAIZIAN_TREE=
 [[ -n $KAIZIAN_TREE ]] ||
     KAIZIAN_TREE=$(sed -n 's|^[A-Z_]*=\(/usr/share/[a-z]*\)$|\1|p' "$HERE/chroot/desktop.sh" | head -n1)
 
-dry_run=0 boot=keep snapshots=auto source=local channel=stable replace_dm=0 assume_yes=0
+dry_run=0 boot=keep splash=on snapshots=auto source=local channel=stable replace_dm=0 assume_yes=0
 users=()
-usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
 while (($#)); do
     case $1 in
         --dry-run) dry_run=1 ;;
         --boot) boot=${2:-}; shift ;;
         --snapshots) snapshots=${2:-}; shift ;;
+        --splash) splash=${2:-}; shift ;;
         --source) source=${2:-}; shift ;;
         --channel) channel=${2:-}; shift ;;
         --user) users+=("${2:-}"); shift ;;
@@ -61,6 +64,7 @@ while (($#)); do
 done
 [[ $boot =~ ^(keep|limine)$ ]] || die "--boot is keep or limine (got '$boot')"
 [[ $snapshots =~ ^(auto|off)$ ]] || die "--snapshots is auto or off (got '$snapshots')"
+[[ $splash =~ ^(on|off)$ ]] || die "--splash is on or off (got '$splash')"
 [[ $source =~ ^(local|repo)$ ]] || die "--source is local or repo (got '$source')"
 [[ $channel =~ ^(stable|test|dev)$ ]] || die "--channel is stable, test or dev (got '$channel')"
 
@@ -275,7 +279,7 @@ detect_sources() {
 }
 
 # The image's functions run here, in this order (see DESIGN.md "Reused").
-REUSED=(look_art_tools system_kernel system_kaizian_repo system_desktop_base system_desktop_extras
+REUSED=(look_art_tools system_plymouth system_cmdline look_check_initramfs system_kernel system_kaizian_repo system_desktop_base system_desktop_extras
     desktop_packages desktop_tree desktop_wire desktop_skills desktop_settings_app desktop_welcome_app
     desktop_system_config desktop_fetched desktop_extras desktop_vendor desktop_skel
     defaults_system look_recommends desktop_resolved system_greetd system_snapper
@@ -396,8 +400,12 @@ make_plan() {
         step "Defaults: themes, plugins, /etc/skel (defaults_system); every Recommends (look_recommends); systemd-resolved (desktop_resolved)"
     fi
     [[ $SSHD == yes* ]] && step "ufw: allow 22/tcp (SSH server enabled here)"
-    step "Boot: $boot (the boot loader, ${BOOTLOADER:-none}, and the initramfs are left as they are)"
-    step "OS identity: Kaizian, ID_LIKE=debian (system_identity diverts os-release); services (system_services; kaizian-art off: it draws Limine and Plymouth artwork, which --boot keep leaves out)"
+    if [[ $boot == keep && $splash == on ]]; then
+        step "Boot: GRUB kept; Kaizian's Plymouth splash (system_plymouth), which asks for the disk password; GRUB's kernel line from the desktop's defaults (quiet splash ...) and its menu hidden (Esc shows it), in /etc/default/grub.d/kaizian.cfg; initramfs rebuilt"
+    else
+        step "Boot: $boot (the boot loader, ${BOOTLOADER:-none}, and the initramfs are left as they are)"
+    fi
+    step "OS identity: Kaizian, ID_LIKE=debian (system_identity diverts os-release); services (system_services$( [[ $splash == off ]] && echo "; kaizian-art off: it draws the Plymouth splash, left out"))"
     local signin="greetd on tty1 (system_greetd)"
     [[ $DM != none && $DM != greetd ]] && signin+=", $DM disabled"
     [[ $AUTOLOGIN == yes ]] && signin+=", first sign-in automatic for ${users[0]}" || signin+=", no automatic sign-in"
@@ -653,6 +661,24 @@ run_signin() {
     } > /etc/greetd/config.toml
 }
 
+# Kaizian's splash under GRUB: what the ISO's Limine boot shows, the disk password included.
+run_splash() {
+    stage "Boot splash (Plymouth under GRUB)"
+    system_plymouth
+    system_cmdline      # BASE_CMDLINE: the desktop's kernel line (quiet splash, no console noise)
+    install -d /etc/default/grub.d
+    cat > /etc/default/grub.d/kaizian.cfg <<EOF
+# Written by kaizian-install: Kaizian's splash, as an ISO install boots. Remove this file and
+# run update-grub to go back to Debian's.
+GRUB_CMDLINE_LINUX_DEFAULT="${BASE_CMDLINE% }"
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=1
+EOF
+    update-initramfs -u -k all
+    look_check_initramfs
+    update-grub
+}
+
 # merge_skel <user> <home>: /etc/skel into an existing home; a file it replaces is kept beside it.
 merge_skel() {
     local u=$1 h=$2 rel src dst stamp
@@ -736,9 +762,10 @@ run() {
     stage "OS identity and services"
     system_identity
     system_services
-    # kaizian-art-sync draws the Limine background and the Plymouth splash; with the boot
-    # loader kept neither is installed, and the unit fails at every boot.
-    if [[ $boot == keep ]]; then systemctl disable kaizian-art.service 2>/dev/null || true; fi
+    # kaizian-art-sync draws the Limine background and the Plymouth splash; without the splash
+    # there is nothing for it to draw, and the unit fails at every boot.
+    if [[ $boot == keep && $splash == off ]]; then systemctl disable kaizian-art.service 2>/dev/null || true; fi
+    if [[ $boot == keep && $splash == on ]]; then run_splash; fi
     run_signin
     run_users
     [[ $SNAP == on ]] && run_snapper_after

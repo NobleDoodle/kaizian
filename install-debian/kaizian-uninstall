@@ -39,6 +39,7 @@ fi
 [[ -s $STATE/before/packages && -s $STATE/before/etc.tar ]] ||
     die "no record of the system before kaizian-install in $STATE: nothing to undo from"
 
+echo "Working out what kaizian-install changed (this reads every file in /usr: a minute or two)..."
 STAMP=$(date +%Y%m%d-%H%M%S)
 LEFT=$STATE/leftovers-$STAMP     # what is moved aside, never deleted
 
@@ -75,16 +76,19 @@ usr_candidates() {
     local owned
     owned=$(mktemp)
     cat /var/lib/dpkg/info/*.list | awk '{ print } /^\/(lib|lib64|bin|sbin)\// { print "/usr" $0 }' | sort -u > "$owned"
+    local found
+    found=$(mktemp)
     find /usr /opt -xdev \( -type f -o -type l \) 2>/dev/null | sort |
-        comm -13 "$STATE/before/usr-files" - | comm -23 - "$owned" | grep -E "$OURS" | grep -vE "$GENERATED" |
-        while IFS= read -r p; do
-            # In /usr/bin and /usr/sbin only links and Kaizian's own commands, never another file.
-            if [[ $p == /usr/bin/* || $p == /usr/sbin/* ]] && [[ ! -L $p && ${p##*/} != kaizian* ]]; then continue; fi
-            # Never a link update-alternatives manages (dpkg does not list them as owned).
-            if [[ -L $p && $(readlink "$p") == /etc/alternatives/* ]]; then continue; fi
-            printf '%s\n' "$p"
-        done
-    rm -f "$owned"
+        comm -13 "$STATE/before/usr-files" - | comm -23 - "$owned" | grep -E "$OURS" | grep -vE "$GENERATED" > "$found" || true
+    grep -vE '^/usr/s?bin/' "$found" || true
+    # In /usr/bin and /usr/sbin only links and Kaizian's own commands, never another file, and
+    # never a link update-alternatives manages (dpkg does not list those as owned).
+    grep -E '^/usr/s?bin/' "$found" | while IFS= read -r p; do
+        if [[ ! -L $p && ${p##*/} != kaizian* ]]; then continue; fi
+        if [[ -L $p && $(readlink "$p") == /etc/alternatives/* ]]; then continue; fi
+        printf '%s\n' "$p"
+    done
+    rm -f "$owned" "$found"
 }
 USR_LIST=$(mktemp)
 usr_candidates > "$USR_LIST"
@@ -254,6 +258,8 @@ for d in /usr/share/icons/*/; do
     [[ -f $d/index.theme ]] && command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -f "$d" 2>/dev/null || true
 done
 systemctl daemon-reload
+# The boot as it was: initramfs without Kaizian's splash, GRUB's own settings.
+command -v update-initramfs >/dev/null && { update-initramfs -u -k all || warn "update-initramfs failed: run it again before the next kernel update"; }
 command -v update-grub >/dev/null && update-grub 2>/dev/null || true
 ((${#UPGRADED[@]})) && info "${#UPGRADED[@]} packages stay at the version kaizian-install brought (list: $STATE/upgraded-$STAMP)"
 printf '%s\n' "${UPGRADED[@]}" > "$STATE/upgraded-$STAMP"

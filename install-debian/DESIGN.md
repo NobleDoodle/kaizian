@@ -110,7 +110,8 @@ system.
 | `system_apt` | **no** | rewrites every source and resets the locale; `run_apt` adds instead (owner item 1) |
 | `system_cmdline`, `system_boot_hooks`, `system_limine` | not yet | `--boot limine` (owner items 3, 4) |
 | `system_firmware` | **no** | the machine already has its firmware; it also disables `qemu-guest-agent` (owner item 2) |
-| `system_initramfs_config`, `system_plymouth` | not yet | only with Limine; Debian's GRUB and initramfs stay untouched |
+| `system_plymouth`, `system_cmdline` | with `--splash on` (the default) | Kaizian's splash under GRUB: `system_plymouth`, the desktop's kernel line (`BASE_CMDLINE`) and a hidden GRUB menu in `/etc/default/grub.d/kaizian.cfg`, `update-initramfs`, `look_check_initramfs`, `update-grub` |
+| `system_initramfs_config` | not yet | only with Limine (`MODULES=most` is for snapshot boots) |
 | `system_kernel` | cloud kernel only | Debian's generic kernel is usually installed already |
 | `system_nvidia` | not yet | needs machine.sh's GPU section as a function (owner item 6) |
 | `system_desktop_base`, `system_desktop_extras` | as is | |
