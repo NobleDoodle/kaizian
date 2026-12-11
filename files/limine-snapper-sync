@@ -184,4 +184,18 @@ if mkdir -p "$STATE_DIR" && tmp=$(mktemp "$STATE_DIR/.snapshots.XXXXXX"); then
     chmod 0644 "$tmp" && mv -f "$tmp" "$STATE_DIR/snapshots"
 fi
 
+# What the snapshots hold on their own, for Settings > Storage (btrfs filesystem du needs
+# root). Counting can take a while on a big disk, so it runs in the background at idle
+# priority, one count at a time; the last answer stays in place until a new one is ready.
+if [[ -d $SNAP_DIR ]] && command -v btrfs >/dev/null && mkdir -p "$STATE_DIR"; then
+    (
+        exec 9>"$STATE_DIR/.snapshots-bytes.lock"
+        flock -n 9 || exit 0
+        bytes=$(timeout 600 nice -n 19 ionice -c 3 btrfs filesystem du -s --raw "$SNAP_DIR" 2>/dev/null | awk 'NR == 2 { print $2 }')
+        [[ $bytes =~ ^[0-9]+$ ]] || exit 0
+        out=$(mktemp "$STATE_DIR/.snapshots-bytes.XXXXXX") || exit 0
+        echo "$bytes" > "$out" && chmod 0644 "$out" && mv -f "$out" "$STATE_DIR/snapshots-bytes"
+    ) </dev/null >/dev/null 2>&1 &
+fi
+
 say "limine.conf updated: kernels=${#vers[@]} snapshots=$(grep -c '^//[0-9]' "$ESP/limine.conf")"

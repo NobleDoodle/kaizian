@@ -159,11 +159,18 @@ disk_backing_device() {
 
 # Snapper is how Kaizian takes snapshots when the root is btrfs. A machine
 # without it has no snapshots rather than an error.
+# Counting needs root, so limine-snapper-sync leaves the count for everyone after each
+# snapshot change; only root counts here directly.
 disk_snapshot_bytes() {
-  local used
-  used=$(capture_for "$OMACONTROL_WALK_TIMEOUT" btrfs filesystem du -s --raw /.snapshots \
-    | awk 'NR==2 { print $2 }')
-  printf '%s' "${used:-0}"
+  local used="" file=${KAIZIAN_SNAPSHOT_BYTES:-/var/lib/kaizian/snapshots-bytes}
+  if [[ -r $file ]]; then
+    read -r used < "$file" || true
+  elif ((EUID == 0)); then
+    used=$(capture_for "$OMACONTROL_WALK_TIMEOUT" btrfs filesystem du -s --raw /.snapshots \
+      | awk 'NR==2 { print $2 }')
+  fi
+  [[ $used =~ ^[0-9]+$ ]] || used=0
+  printf '%s' "$used"
 }
 
 # Snapper's own list needs root, so Settings reads the list limine-snapper-sync leaves
