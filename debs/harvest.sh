@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# Runs the image's own steps (chroot/*.sh) in a throwaway build container and gathers what
+# they install into one staging root per package, so Kaizian's packages hold exactly what
+# the image installs, without a second copy of the image's logic. debs/build.sh runs it
+# (target "system"), inside its container; it is never run on a real system.
+#
+#   harvest.sh <repo, read-only> <out>
+#
+# <out>/<package>/   staging root of each package (debs/packages.map says which path goes where)
+# <out>/*.list       what was found: image.list (every packaged path, as the image has it),
+#                    edits.list (files of the system the steps changed), units.list (units the
+#                    steps enabled or masked), relocated.list (paths moved out of /usr/local)
+# <out>/desktop-depends   Depends for kaizian-desktop, from packages/kaizian-desktop.list
+#
+# Steps that only make sense on a real machine or need what packages cannot ship stay in the
+# image and are left out here (see PACKAGES.md "Image steps that stay"): the Debian package
+# set itself, vendor repositories, dictation, Brave's first-run profile, Plymouth drawing.
+set -Eeuo pipefail
+die() { echo "harvest: $*" >&2; exit 1; }
+SRC=$1 OUT=$2
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C
+
+# ---- 1. what the steps call, installed before the first snapshot ------------------------------
+# Packages the steps would install on their own (install_core, install_available) come first,
+# so their files are Debian's and not taken for Kaizian's.
+TOOLS=(rsync git curl ca-certificates gpg xz-utils file make python3 python3-pil python3-numpy
+    python3-plyvel jq gawk sudo passwd fontconfig fonts-noto-mono librsvg2-bin libgtk-3-bin
+    adwaita-icon-theme gnome-themes-extra dconf-cli snapper inotify-tools fish systemd systemd-oomd
+    libglib2.0-bin)
+apt-get install -y -qq --no-install-recommends "${TOOLS[@]}" >/dev/null || die "the tools did not install"
+
+# A writable copy: some steps build in the source tree (make install).
+rm -rf /build/repo; rsync -a --exclude=/.git --exclude=/out "$SRC/" /build/repo/
+HERE=/build/repo
+
+# ---- 2. the state before ----------------------------------------------------------------------
+PRUNE='^/(proc|sys|dev|run|tmp|build|repo|debs|out|root|var/(tmp|cache|log|lib/(apt|dpkg|systemd))|usr/lib/python3[^/]*/__pycache__)(/|$)'
+snapshot() {   # snapshot <file>: "<type> <mode> <sha256 or link target> <path>" for every path
+    python3 -I "$HERE/debs/harvest.py" snapshot "$PRUNE" > "$1"
+}
+snapshot /build/before.snap
+
+# ---- 3. the image's steps -----------------------------------------------------------------------
+# shellcheck source=../lib/common.sh
+source "$HERE/lib/common.sh"
+# shellcheck source=../chroot/look.sh
+source "$HERE/chroot/look.sh"
+# shellcheck source=../chroot/system.sh
+source "$HERE/chroot/system.sh"
+# shellcheck source=../chroot/desktop.sh
+source "$HERE/chroot/desktop.sh"
+# shellcheck source=../chroot/defaults.sh
+source "$HERE/chroot/defaults.sh"
+set +E; trap - ERR
+SUITE=trixie MAPPER=root BUILD_CACHE=/nonexistent REFRESH_CACHE=1
+# shellcheck source=versions.env
+. "$HERE/debs/versions.env"
+
+# Left out (see the header): they need a real machine, a vendor's binary or the network at
+# install time. Defined after sourcing, so the steps that call them skip them.
+defaults_dictation() { :; }
+defaults_dictation_home() { :; }
+defaults_brave_extensions() { :; }
+# Brave Origin itself comes from Brave's repository at install time, not from Kaizian's.
+install_core() {
+    local a=() p
+    for p; do [[ $p == brave-origin ]] || a+=("$p"); done
+    ((${#a[@]} == 0)) || apt-get install -y --no-install-recommends "${a[@]}"
+}
+
+# The desktop tree, where chroot/desktop.sh puts it (its first /usr/share/<name> variable).
+KAIZIAN_TREE=$(awk -F= '/^[A-Z]+=\/usr\/share\/[a-z]+$/ { print $2; exit }' "$HERE/chroot/desktop.sh")
+[[ -d $HERE/base/shell && $KAIZIAN_TREE == /usr/share/* ]] || die "no desktop tree path in chroot/desktop.sh"
+
+# Limine as pinned in versions.env: the branch must still be at the pinned commit.
+[[ $(git ls-remote https://github.com/limine-bootloader/limine.git "refs/heads/$LIMINE_BRANCH" | cut -f1) == "$LIMINE_COMMIT" ]] ||
+    die "Limine's $LIMINE_BRANCH has moved past $LIMINE_COMMIT: update versions.env"
+LIMINE_BRANCH=$LIMINE_BRANCH
+
+# In image.sh's order (chroot/image.sh), the steps that install Kaizian's own files.
+system_cmdline
+system_boot_hooks
+system_limine
+desktop_tree
+desktop_wire
+desktop_skills
+desktop_system_config
+desktop_fetched
+desktop_skel             # the last of desktop_system: before defaults_system fills /etc/skel
+defaults_system
+system_snapper
+# desktop_packages installs the Debian package set (kaizian-desktop's Depends); its own
+# files are the two commands Debian names differently.
+ln -sf /usr/bin/fdfind /usr/local/bin/fd
+ln -sf /usr/bin/batcat /usr/local/bin/bat
+# The pieces of steps that otherwise need a real machine: look_plymouth's theme files (the
+# drawing is kaizian-art-sync's, run by kaizian-desktop's postinst), look_greetd's unit,
+# look_plymouth's console setting and system_identity's report script and logo.
+install -d /usr/share/plymouth/themes/kaizian
+install -m 0644 "$HERE"/files/plymouth/kaizian/* /usr/share/plymouth/themes/kaizian/
+put greetd.service /etc/systemd/system/greetd.service 0644
+printf '# Kaizian: keep the console clear between the splash and the desktop\nkernel.printk = 3 3 3 3\n' \
+    > /etc/sysctl.d/10-kaizian-console.conf
+put hw-report.sh /usr/share/kaizian/hw-report.sh
+/usr/lib/kaizian/kaizian-art mark 256 /usr/share/pixmaps/kaizian.png
+
+[[ $(sha256sum /usr/local/share/limine/BOOTX64.EFI | cut -d' ' -f1) == "$LIMINE_SHA256" ]] ||
+    die "Limine's BOOTX64.EFI is not the pinned $LIMINE_SHA256"
+
+# ---- 4. the state after, sorted into packages -------------------------------------------------
+snapshot /build/after.snap
+cat /var/lib/dpkg/info/*.list | LC_ALL=C sort -u > /build/dpkg-owned
+rm -rf "$OUT"; mkdir -p "$OUT"
+python3 -I "$HERE/debs/harvest.py" sort /build/before.snap /build/after.snap /build/dpkg-owned \
+    "$HERE/debs/packages.map" "$HERE/debs/relocated.list" "$OUT" "$KAIZIAN_TREE" || die "the image's files do not sort into packages"
+
+# kaizian-desktop's Depends: the package set, at least the backports version where the image
+# takes backports (apt would otherwise pick trixie's).
+apt-get -o Acquire::Retries=3 update -qq
+while read -r p from; do
+    pol=$(apt-cache policy "$p" 2>/dev/null)
+    if [[ -z $pol || $pol == *"Candidate: (none)"* ]]; then
+        echo "harvest: $p is in no archive; the image skips it, so does kaizian-desktop" >&2; continue
+    fi
+    if [[ $from == backports ]]; then
+        v=$(apt-cache madison "$p" | awk -F'|' '$3 ~ /backports/ { gsub(/ /, "", $2); print $2; exit }')
+        [[ -n $v ]] && { echo "$p (>= $v)"; continue; }
+    fi
+    echo "$p"
+done < <(awk '!/^#/ && NF { print $1, ($2 == "backports" ? "backports" : "apt") }' "$HERE/packages/kaizian-desktop.list" | sort -u) |
+    paste -sd, | sed 's/,/, /g' > "$OUT/desktop-depends"
+echo "harvest: done"

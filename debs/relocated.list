@@ -1,0 +1,22 @@
+# Paths the image puts in /usr/local, and where Kaizian's packages put them (Debian leaves
+# /usr/local to the administrator). debs/harvest.py moves each one, with what is inside it,
+# and rewrites every reference to it in the packaged text files (whole paths only, so
+# /usr/local/bin/opam stays as it is); the recipes of kaizian-settings and kaizian-welcome
+# rewrite the same. The build fails on a packaged /usr/local path this list does not move.
+# Once the sources name the new paths (owner, with 2F step 3), the rewrite finds nothing.
+/usr/local/bin/kaizian-channel          /usr/bin/kaizian-channel
+/usr/local/bin/kaizian-update           /usr/bin/kaizian-update
+/usr/local/bin/kaizian-version          /usr/bin/kaizian-version
+/usr/local/bin/kaizian-last-update      /usr/bin/kaizian-last-update
+/usr/local/bin/kaizian-debug            /usr/bin/kaizian-debug
+/usr/local/bin/kaizian-runner           /usr/bin/kaizian-runner
+/usr/local/bin/fd                       /usr/bin/fd
+/usr/local/bin/bat                      /usr/bin/bat
+/usr/local/sbin/kaizian-browser-wrap    /usr/sbin/kaizian-browser-wrap
+/usr/local/sbin/kaizian-art-sync        /usr/sbin/kaizian-art-sync
+/usr/local/sbin/limine-snapper-sync     /usr/sbin/limine-snapper-sync
+/usr/local/sbin/apt-snapper             /usr/sbin/apt-snapper
+/usr/local/sbin/kaizian-snapshot-restore /usr/sbin/kaizian-snapshot-restore
+/usr/local/sbin/kaizian-factory-restore /usr/sbin/kaizian-factory-restore
+/usr/local/lib/kaizian                  /usr/lib/kaizian
+/usr/local/share/limine                 /usr/lib/kaizian/limine
