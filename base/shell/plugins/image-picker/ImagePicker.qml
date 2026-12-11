@@ -3,7 +3,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Shapes
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -62,13 +61,16 @@ Item {
   property color foreground: Commons.Color.imagePicker.text
   property color selectedBorder: Commons.Color.imagePicker.selectedBorder
   property color unselectedBorder: Commons.Color.imagePicker.unselectedBorder
+  // A coverflow of rounded cards: the selection large and 16:9, its neighbors
+  // narrow portrait cards beside it, over the selection itself, blurred, as
+  // the backdrop.
   property int expandedWidth: 768
-  property int expandedHeight: 475
-  property int sliceWidth: 108
-  property int sliceHeight: 432
-  property int sliceSpacing: -30
-  property int skewOffset: 28
-  property int bottomChromeHeight: showLabels ? (filterable ? 104 : 74) : (filterable ? 60 : 30)
+  property int expandedHeight: 432
+  property int sliceWidth: 150
+  property int sliceHeight: 400
+  property int sliceSpacing: 14
+  property int cardRadius: 16
+  property int bottomChromeHeight: (filterable && filterText) ? 128 : 96
   // Render only what fits on this display, plus one prefetch slice per side.
   readonly property int previewRadius: Math.max(1, Math.min(16, Math.ceil((panel.width - expandedWidth) / (2 * (sliceWidth + sliceSpacing))) + 1))
   onPreviewRadiusChanged: updateVisibleItems()
@@ -157,6 +159,21 @@ Item {
     if (!path) return filterText ? Commons.I18n.t("common.noMatches") : ""
 
     return labelForPath(path)
+  }
+
+  function positionText() {
+    var total = matchingImageIndices.length
+    var at = matchingImageIndices.indexOf(selectedIndex)
+    return total > 0 && at >= 0 ? (at + 1) + " / " + total : "0 / 0"
+  }
+
+  function hintText() {
+    var hints = [Commons.I18n.t("imagePicker.hintBrowse", "\u2190 \u2192  browse"),
+                 Commons.I18n.t("imagePicker.hintApply", "enter  apply"),
+                 Commons.I18n.t("imagePicker.hintClose", "esc  close")]
+    if (filterable) hints.push(Commons.I18n.t("imagePicker.hintFilter", "type  filter"))
+    if (canDeleteSelectedTheme()) hints.push(Commons.I18n.t("imagePicker.hintDelete", "del  delete"))
+    return hints.join("      ")
   }
 
   function itemMatches(index) {
@@ -836,6 +853,80 @@ Item {
       onTriggered: root.settleReveal()
     }
 
+    // The selection fills the screen behind the cards, blurred and dimmed.
+    Item {
+      id: backdrop
+      anchors.fill: parent
+      visible: card.visible
+      opacity: root.layoutSettled ? 1 : 0
+      Behavior on opacity { NumberAnimation { duration: 180 } }
+      readonly property var selectedData: root.imageArray[root.selectedIndex]
+
+      Image {
+        id: backdropImage
+        anchors.fill: parent
+        visible: false
+        source: previewHold.held && backdrop.selectedData && backdrop.selectedData.thumbnailPath ? Util.fileUrl(backdrop.selectedData.thumbnailPath) : ""
+        sourceSize.width: Math.ceil(root.expandedWidth * Screen.devicePixelRatio)
+        sourceSize.height: Math.ceil(root.expandedHeight * Screen.devicePixelRatio)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: false
+      }
+
+      MultiEffect {
+        anchors.fill: parent
+        source: backdropImage
+        visible: backdropImage.status === Image.Ready
+        blurEnabled: true
+        blur: 1.0
+        blurMax: 48
+        saturation: 0.1
+      }
+
+      Rectangle {
+        anchors.fill: parent
+        color: Util.alpha(root.dimColor, 0.55)
+      }
+    }
+
+    // Previous and next, for a mouse: round buttons at the carousel's ends.
+    Repeater {
+      model: [-1, 1]
+      delegate: Rectangle {
+        id: arrow
+        required property int modelData
+        visible: card.visible && root.matchingImageIndices.length > 1
+        opacity: root.layoutSettled ? 1 : 0
+        z: 5
+        width: 48
+        height: 48
+        radius: 24
+        x: modelData < 0 ? Style.space(28) : panel.width - width - Style.space(28)
+        y: card.y + carousel.y + root.expandedHeight / 2 - height / 2
+        color: arrowHover.containsMouse ? Util.alpha(root.dimColor, 0.95) : Util.alpha(root.dimColor, 0.75)
+        border.width: 1
+        border.color: arrowHover.containsMouse ? root.selectedBorder : root.unselectedBorder
+
+        Text {
+          anchors.centerIn: parent
+          text: arrow.modelData < 0 ? "\u2039" : "\u203a"
+          color: root.foreground
+          font.pixelSize: 30
+          font.weight: Font.DemiBold
+        }
+
+        MouseArea {
+          id: arrowHover
+          anchors.fill: parent
+          hoverEnabled: true
+          enabled: root.layoutSettled
+          cursorShape: Qt.PointingHandCursor
+          onClicked: root.selectFromKeyboard(carousel.mirrored ? -arrow.modelData : arrow.modelData)
+        }
+      }
+    }
+
     Item {
       id: card
       visible: root.opened && root.imagesLoaded && root.imageArray.length > 0
@@ -936,32 +1027,40 @@ Item {
               y: selected ? 0 : (root.expandedHeight - root.sliceHeight) / 2
               z: selected ? 100 : 50 - Math.min(Math.abs(relativeIndex), 40)
 
-              readonly property real skAbs: Math.abs(root.skewOffset)
-              readonly property real topLeft: root.skewOffset >= 0 ? skAbs : 0
-              readonly property real topRight: root.skewOffset >= 0 ? width : width - skAbs
-              readonly property real bottomRight: root.skewOffset >= 0 ? width - skAbs : width
-              readonly property real bottomLeft: root.skewOffset >= 0 ? 0 : skAbs
+              Behavior on x { enabled: root.layoutSettled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+              Behavior on width { enabled: root.layoutSettled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+              Behavior on height { enabled: root.layoutSettled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+              Behavior on y { enabled: root.layoutSettled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-              Item {
+              // The selection lifts off the backdrop.
+              Rectangle {
+                id: shadowSource
+                anchors.fill: parent
+                visible: false
+                radius: root.cardRadius
+                color: "black"
+                layer.enabled: item.selected && root.opened
+              }
+              MultiEffect {
+                anchors.fill: parent
+                visible: item.selected
+                source: shadowSource
+                autoPaddingEnabled: true
+                shadowEnabled: true
+                shadowBlur: 1.0
+                shadowOpacity: 0.6
+                shadowColor: "black"
+                shadowVerticalOffset: 8
+              }
+
+              Rectangle {
                 id: maskShape
                 anchors.fill: parent
                 visible: false
+                radius: root.cardRadius
+                color: "white"
+                antialiasing: true
                 layer.enabled: root.opened
-
-                Shape {
-                  anchors.fill: parent
-                  antialiasing: true
-                  preferredRendererType: Shape.CurveRenderer
-                  ShapePath {
-                    fillColor: "white"
-                    strokeColor: "transparent"
-                    startX: item.topLeft; startY: 0
-                    PathLine { x: item.topRight; y: 0 }
-                    PathLine { x: item.bottomRight; y: item.height }
-                    PathLine { x: item.bottomLeft; y: item.height }
-                    PathLine { x: item.topLeft; y: 0 }
-                  }
-                }
               }
 
               Item {
@@ -999,24 +1098,17 @@ Item {
 
                 Rectangle {
                   anchors.fill: parent
-                  color: Util.alpha(root.dimColor, item.selected ? 0 : 0.42)
+                  color: Util.alpha(root.dimColor, item.selected ? 0 : 0.35)
                 }
               }
 
-              Shape {
+              Rectangle {
                 anchors.fill: parent
+                radius: root.cardRadius
+                color: "transparent"
                 antialiasing: true
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                  fillColor: "transparent"
-                  strokeColor: item.selected ? root.selectedBorder : root.unselectedBorder
-                  strokeWidth: item.selected ? 3 : 1
-                  startX: item.topLeft; startY: 0
-                  PathLine { x: item.topRight; y: 0 }
-                  PathLine { x: item.bottomRight; y: item.height }
-                  PathLine { x: item.bottomLeft; y: item.height }
-                  PathLine { x: item.topLeft; y: 0 }
-                }
+                border.width: item.selected ? 3 : 1
+                border.color: item.selected ? root.selectedBorder : root.unselectedBorder
               }
 
               MouseArea {
@@ -1029,25 +1121,62 @@ Item {
           }
         }
 
-        Text {
+        // "8 / 12   name": where the selection sits, and what it is.
+        Rectangle {
           id: selectedLabel
-          textFormat: Text.PlainText
-          visible: root.showLabels
           anchors.top: carousel.bottom
           anchors.topMargin: Style.space(16)
           anchors.horizontalCenter: carousel.horizontalCenter
-          width: root.expandedWidth
-          text: root.currentLabel()
+          width: Math.min(root.expandedWidth, infoRow.implicitWidth + Style.space(28))
+          height: infoRow.implicitHeight + Style.space(12)
+          radius: height / 2
+          color: Util.alpha(root.dimColor, 0.82)
+          border.width: 1
+          border.color: root.unselectedBorder
+
+          Row {
+            id: infoRow
+            anchors.centerIn: parent
+            spacing: Style.space(14)
+            Text {
+              textFormat: Text.PlainText
+              text: root.positionText()
+              color: root.foreground
+              font.family: Style.fontFamily
+              font.pixelSize: Style.font.body
+              font.weight: Font.DemiBold
+            }
+            Text {
+              textFormat: Text.PlainText
+              text: root.currentLabel()
+              color: root.foreground
+              opacity: 0.8
+              font.family: Style.fontFamily
+              font.pixelSize: Style.font.body
+              width: Math.min(implicitWidth, root.expandedWidth - Style.space(120))
+              elide: Text.ElideMiddle
+            }
+          }
+        }
+
+        // The keys, quietly, under the label.
+        Text {
+          id: keyHints
+          textFormat: Text.PlainText
+          anchors.top: filterLine.visible ? filterLine.bottom : selectedLabel.bottom
+          anchors.topMargin: Style.space(10)
+          anchors.horizontalCenter: carousel.horizontalCenter
+          text: root.hintText()
           color: root.foreground
+          opacity: 0.55
           style: Text.Outline
-          styleColor: Util.alpha(root.dimColor, 0.7)
-          font.pixelSize: Style.font.display
-          font.weight: Font.DemiBold
-          horizontalAlignment: Text.AlignHCenter
-          elide: Text.ElideRight
+          styleColor: Util.alpha(root.dimColor, 0.6)
+          font.family: Style.fontFamily
+          font.pixelSize: Style.font.bodySmall
         }
 
         Text {
+          id: filterLine
           textFormat: Text.PlainText
           visible: root.filterable && root.filterText
           anchors.top: selectedLabel.bottom
