@@ -111,6 +111,11 @@ detect_virt() {
     VIRT=$(systemd-detect-virt 2>/dev/null || true); VIRT=${VIRT:-none}
     if systemd-detect-virt -cq 2>/dev/null || [[ -f /.dockerenv || -f /run/.containerenv ]]; then
         [[ $VIRT == none ]] && VIRT=container
+        # Tests only: run the install stages in a throwaway container (nothing there boots).
+        if [[ ${KZ_INSTALL_TEST_CONTAINER:-} == 1 ]]; then
+            note "container ($VIRT), allowed by KZ_INSTALL_TEST_CONTAINER=1: a test of the install stages, not an install"
+            return 0
+        fi
         refuse "this is a container ($VIRT): Kaizian needs a machine or VM that boots on its own"
     fi
 }
