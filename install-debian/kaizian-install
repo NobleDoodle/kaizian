@@ -501,10 +501,13 @@ run_desktop_local() {
     ((${#LOCAL_DEBS[@]})) && apt-get install -y --no-install-recommends "${LOCAL_DEBS[@]}"
     [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-settings_"* ]] || desktop_settings_app
     [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-welcome_"* ]] || desktop_welcome_app
-    desktop_system_config
+    # The SSH rule goes in before desktop_system_config turns ufw on (ENABLED=yes in its
+    # config): after that, ufw applies each new rule to a firewall that is not running yet,
+    # and fails ("problem running").
     if [[ $SSHD == yes* ]] && command -v ufw >/dev/null; then
         ufw allow 22/tcp comment 'kaizian-install: SSH server was enabled' >/dev/null
     fi
+    desktop_system_config
     desktop_fetched
     desktop_extras
     desktop_vendor
