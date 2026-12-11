@@ -1,87 +1,115 @@
-# Lane 3A Report: Kaizian's Own Packages (Build Setup and First Recipes)
+# Lane 3A Report, Round 2: Kaizian's Own Packages
 
-Branch `lane/3a-packages`, based on `0d3dd84`. Only `debs/` and this file changed; no frozen
-folder was touched. `tests/menu-settings-audit.sh` passes (the debs/ upstream-name count stays
-at its baseline of 1).
+Branch `lane/3a-packages`, on dev at `80fbf40`. Only `debs/` changed. `tests/menu-settings-audit.sh`
+passes; no file in debs/ adds an upstream-name mention.
 
 ## What Was Built
 
-- **`debs/PACKAGES.md`:** the plan. It covers the package split, a file-by-file map from
-  `chroot/*.sh`, maintainer scripts (what `desktop_wire` does and how each step stays
-  idempotent), conffiles, Depends, how alpha installs move onto packages, what waits for 2F,
-  and the order of work.
-- **Recipes:** `debs/recipes/kaizian-settings/debian`, `debs/recipes/kaizian-welcome/debian`
-  (debhelper 13, arch all). They install what `desktop_settings_app` and `desktop_welcome_app`
-  install. A `preinst` removes the unowned copy an alpha install carries.
-- **`debs/build.sh settings welcome`:** new targets, built only when named. They use the same
-  container, provenance fields (`XB-Kaizian-Git-Commit`, `XB-Kaizian-Build-Branch`) and
-  `manifest.sh`. The version is `KAIZIAN_UPSTREAM+git<date>.<sha>-1kaizian<rev>~deb13`, from
-  the last commit that touched the app or its recipe. Pins are in `debs/versions.env`.
-- **`debs/paths.env`:** the install paths, kept as variables until rename step 3. The desktop
-  tree path is read from `chroot/desktop.sh`, so the packages follow whatever the image uses.
-- **`PODMAN` override in `debs/build.sh`:** `PODMAN=podman` builds rootless with the same
-  memory caps. The server has no passwordless sudo, so this is how I built there. The default
-  is still `sudo podman`.
-- **`debs/check-apps.sh`:** the check described below; it can be run again.
+Every remaining package of `debs/PACKAGES.md`, built by **`debs/build.sh system`** (with
+`settings` and `welcome`): `kaizian-core`, `kaizian-desktop`, `kaizian-themes`, `kaizian-plugins`,
+`kaizian-snapshots`, `kaizian-boot-limine` and the `kaizian` metapackage.
+
+**How:** the packages are filled by the image's own steps, not by a second copy of them.
+`debs/harvest.sh` runs `chroot/*.sh`'s functions in image.sh's order inside the build container;
+`debs/harvest.py` sorts every new path into a package by **`debs/packages.map`** and fails the
+build on any path or change to the system the map does not account for. Units the steps enable
+or mask, other packages' files they replace (`/etc/skel/.bashrc`, diverted) and edits they make
+(`login.defs`, `pam_env.conf`, `/etc/default/snapper`...) become maintainer-script steps, each
+quoting the image function it mirrors. So when chroot/ changes (rename steps 3 and 4 included),
+the packages follow at the next build; a new kind of file fails the build until the map says
+where it goes.
+
+- **Nothing in `/usr/local`:** `debs/relocated.list` moves the 16 `/usr/local` paths to `/usr` and
+  rewrites references to them in 24 packaged files (whole paths only). Where a moved command
+  lands on the tree's `/usr/bin` link of the same name (`kaizian-update` and four more), the
+  command wins and the wrapper's link goes.
+- **Limine pinned** as the image takes it (a `vX.x-binary` branch): `LIMINE_BRANCH`, `LIMINE_COMMIT`
+  and `LIMINE_SHA256` in `debs/versions.env` (`v11.x-binary` at `5be26a7`); the build fails if
+  the branch moved or the binary differs.
+- **Depends** of kaizian-desktop are generated from `packages/kaizian-desktop.list`, with
+  `>= <backports version>` where the image takes backports.
+- **Versions** are stamped per package from the sources its files come from, so a desktop fix
+  does not re-download the 310 MB themes.
+- **Settings and Welcome:** the alpha `preinst` is gone (alpha installs are not migrated); both
+  get the same `/usr` rewrite (Settings calls `limine-snapper-sync`).
+- **`debs/check-system.sh`** (new) and **`debs/check-apps.sh`** (alpha step removed).
+- **`debs/PACKAGES.md`** rewritten: the harvest, the split with sizes, maintainer scripts, section 5
+  is now the decision (no alpha migration), section 8 lists per package what rename step 3 and a
+  system-wide plugin folder must give it, section 9 the owner's items.
+
+Sizes: core 90 KB, desktop 8.6 MB, themes 310 MB, plugins 13 MB, snapshots 6 KB, boot-limine
+126 KB, metapackage 2 KB.
 
 ## Commits
 
-`64a9b90` recipes and build targets · `7d083b1` check-apps.sh · `f97b9d7` PODMAN override ·
-`59df71d`, `cc7039e` check fixes · `c154e17` plan · `8e434fa` plan wording for the ratchet.
+`fc32de4` Settings/Welcome: no alpha preinst, /usr paths · `89b2add` the harvest · `3d60620` the
+recipes and build target · `90f9510` check-system.sh · `8109cf9` check-apps.sh without alpha ·
+`6e8cc33` moved commands win over tree links · `a9a570f` PACKAGES.md · `417803f` diverted files
+outside /etc, the check installs as the image does · `8b2e190` no SIGPIPE in the Depends step ·
+`7e2946d` faster check, docs installed · and this report.
 
 ## How It Was Tested
 
-On the build server, in `/var/tmp/kz-3a/` (a clone of a bundle of this branch at `cc7039e`).
-I waited until the ISO build had finished and you had said the server was free.
+Built locally (rootless podman, Debian 13 amd64 `trixie-slim`, 3 GB cap) from a clone of
+`417803f`, then `debs/check-system.sh` in a clean Debian 13 container (3 GB cap), with
+`kaizian-archive-keyring` and 2E's `xdg-terminal-exec` 0.14.4 copied from the server's ISO build
+output:
 
-1. `PODMAN=podman debs/build.sh settings welcome` (rootless, 2 GB cap) built:
-   - `kaizian-settings_0.1.1~alpha+git20261211.64a9b90-1kaizian1~deb13_all.deb`
-     (sha256 `9bfe5eb6…2c7e797`)
-   - `kaizian-welcome_0.1.1~alpha+git20261211.64a9b90-1kaizian1~deb13_all.deb`
-     (sha256 `1be81b1a…23292c7a`)
-2. `PODMAN=podman debs/check-apps.sh` ran in clean Debian 13 containers, capped at 2 GB, with
-   all checks passing:
-   - `ok` the packages install what desktop.sh installs (159 paths: type, mode, owner, where
-     links lead)
-   - `ok` every path is owned by a package
-   - `ok` an alpha install (desktop.sh copy plus a stale file) moves onto the packages, and the
-     stale files are gone
-   - `ok` removal (purge) leaves nothing, both fresh and after an alpha install
-   - Depends resolve with trixie-backports enabled, with Hyprland and Quickshell taken from
-     backports first, as the image does.
-3. Not tested: starting the apps from the packages. That needs the desktop tree and a session,
-   which means the VM.
+```
+ok    the packages install what the image installs (491829 paths: type, mode, content, link)
+ok    sudo rules parse / wheel group / umask 022 (login.defs)
+ok    masked NetworkManager-wait-online, hypridle, hyprpaper, hyprpolkitagent, mako, swayosd-server
+ok    enabled hyprchromad.service
+ok    purge leaves none of their files or links
+```
 
-## Findings for the Owner (Outside My Folders)
+The whole desktop package set installs through kaizian-desktop's Depends. "Same content"
+means byte-identical to what the image's steps wrote, after the `/usr` rewrite; one file is
+excluded because postinst redraws it (below).
 
-- **The image installs group-writable files.** `desktop_tree`, `desktop_settings_app` and
-  `desktop_welcome_app` use `cp -a` and `chmod a+rX`, so they keep the checkout's modes. The
-  server's checkout has 141 group-writable files under `apps/` and `base/` (umask 002). An ISO
-  built there probably ships them group-writable under `/usr/share`. They are root-owned with
-  group root, so the risk is low, but it's wrong. The fix in `chroot/desktop.sh` is
-  `chmod -R go-w` after each copy. It needs the frozen `chroot/` folder. The packages already
-  install 0755/0644.
-- **Settings and Welcome are separate packages,** where the ROADMAP 3A table puts them inside
-  `kaizian-desktop`. `kaizian-desktop` will depend on both. The ROADMAP table needs one line
-  changed if you agree.
-- **Open: how alpha installs get the first package.** `apt dist-upgrade` installs no new
-  package, and alpha installs own nothing that could pull in `kaizian`. 2E's packages have the
-  same problem. The options are in PACKAGES.md section 5; this is a decision for you.
-- **The image keeps copying for now.** Switching `desktop_settings_app` and
-  `desktop_welcome_app` to `apt-get install` of these packages is a `chroot/` change, for
-  after the freeze. Until then the packages are built only when named and are not published.
+**On the server:** a first build at 2 GB stopped with exit 141 (the SIGPIPE fixed in `8b2e190`);
+the rebuild at `7e2946d` is running at the time of writing (`/var/tmp/kz-3a/build3.log`), see the
+addendum. Two other runs were not started or were stopped because an ISO build was running.
 
-## What's Left (Plan Section 8)
+Not tested: a boot. The packages install and purge cleanly in a container, but the desktop
+from packages has not been started in a VM; that needs the image to install the packages first.
 
-`kaizian-core` next, after rename step 2 merges (its package commands are now `kaizian-pkg-*`).
-Then `kaizian-themes`, and `kaizian-desktop` after step 3. `kaizian-plugins` needs the
-system-wide plugin folder. The boot and snapshot packages come with 2E's Limine package.
-`check-apps.sh` should grow into a check per package. A VM test of an alpha install updated
-onto packages needs the VM; it is not needed yet.
+## For the Owner (Outside debs/)
 
-## Merging
+1. **Backports and apt.** Installing kaizian-desktop on plain Debian needs `-t trixie-backports`
+   for the whole transaction, not only for the backports names: Hyprland's backports libraries
+   (libelf1t64) clash with trixie's bluez and others otherwise. The image gets away with it
+   because `system_desktop_base` installs its base in Hyprland's backports transaction. For 5A
+   and the image from packages, decide: install with `-t trixie-backports`, or ship an apt pin
+   (kaizian-core could carry one).
+2. **`kaizian-art-sync` writes into the tree** (`$TREE/default/plymouth/shutdown.png`, and
+   `/var/lib/<old>/login/`). In a package that file is dpkg's: an upgrade puts the static one
+   back, and art-sync redraws only when the display size changes. It should write to `/var/lib`
+   only (files/kaizian-art-sync, base/).
+3. **Sources naming `/usr/local`:** the list is in PACKAGES.md section 9. Once they name `/usr`
+   (with step 3), the build-time rewrite finds nothing and the five tree wrappers that only `exec`
+   the core command can go.
+4. **The image switching to packages** (a chroot/ change): `apt-get install kaizian
+   kaizian-snapshots kaizian-boot-limine` in place of `desktop_system`, `defaults_system` and the
+   boot and snapshot steps, keeping the steps of PACKAGES.md section 7; `machine.sh` then reads
+   Limine from `/usr/lib/kaizian/limine`.
+5. **`yaru-theme-icon` 26.10** (Ubuntu's, for Theme Sync's Yaru colors) is a Recommends until
+   Kaizian's repository carries it.
+6. **kaizian-themes is 310 MB**, mostly Theme Sync's icon sets; splitting them into their own
+   package would keep theme updates smaller (one map rule and one recipe).
+7. **After step 3:** with the tree at `/usr/share/kaizian`, the apps (`settings`, `welcome`), core
+   (`pkg/`, `menu-guards.sh`...) and the tree share one folder. `packages.map` is ordered so the
+   specific rules win, but the base tree must not ship folders with those names; the first build
+   after step 3 shows it (a clash fails the build).
+8. **System-wide plugin folder** (shell change): until it exists, kaizian-plugins puts the plugins
+   into `/etc/skel` only, so existing accounts never get plugin updates from apt.
 
-No conflicts expected with rename step 2 (`543fac4`): the recipes name no upstream-named
-command. They take `apps/` as it is at build time, so after the merge the packages carry the
-renamed apps. The `Commons`/`Ui` links follow `KAIZIAN_TREE` from `chroot/desktop.sh`. Nothing
-was pushed or published.
+## What's Left
+
+- The server build and check (addendum below, or rerun: `PODMAN=podman debs/build.sh system
+  settings welcome`, then `PODMAN=podman debs/check-system.sh` with the keyring and
+  xdg-terminal-exec packages in `out/debs`).
+- The first build after rename steps 3 and 4 (paths through `chroot/desktop.sh`; nothing in debs/
+  should need to change, `packages.map` excepted if new kinds of files appear).
+- A VM install from packages, once the image installs them (I'd need a throwaway QEMU VM; the
+  owner's VirtualBox VMs were not touched).
