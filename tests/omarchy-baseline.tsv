@@ -7,10 +7,10 @@ arch	tests	17
 mentions	.	1
 mentions	apps	113
 mentions	base/agents	68
-mentions	base/applications	17
-mentions	base/bin	3158
+mentions	base/applications	19
+mentions	base/bin	3162
 mentions	base/config	46
-mentions	base/default	919
+mentions	base/default	920
 mentions	base/docs	296
 mentions	base/etc	46
 mentions	base/install	242

@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-# Runs as root through the passwordless rule in etc/sudoers.d/kaizian-locale-generate,
+# Runs as root through the passwordless rule in etc/sudoers.d/omarchy-locale-generate,
 # which names each registry code as the whole argument. Under sudo's
 # secure_path a dev link prepends a user-writable checkout bin/ to PATH, and
 # every helper this calls by bare name (grep, sed, localedef) is a system
