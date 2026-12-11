@@ -9,7 +9,7 @@ Item {
   id: root
 
   property var shell: null
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
 
   readonly property int batteryThreshold: 10
   property string pendingPowerSource: ""
@@ -27,7 +27,7 @@ Item {
   readonly property string stateDir: {
     var stateHome = Quickshell.env("XDG_STATE_HOME")
     if (!stateHome) stateHome = Quickshell.env("HOME") + "/.local/state"
-    return stateHome + "/omarchy/battery"
+    return stateHome + "/kaizian/battery"
   }
   readonly property string topUpOncePath: stateDir + "/top-up-once"
   readonly property bool topUpOnce: topUpOnceFile.text.trim().length > 0
@@ -35,7 +35,7 @@ Item {
 
   PersistentProperties {
     id: persisted
-    reloadableId: "omarchy-battery"
+    reloadableId: "kaizian-battery"
     property bool notifiedLowBattery: false
   }
 

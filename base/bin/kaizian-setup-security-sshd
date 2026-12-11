@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Set up the OpenSSH server, open the firewall, and authorize an SSH key
-# omarchy:args=[--key=<public-key>] [--gh-keys <github-username>]
-# omarchy:examples=kaizian-setup-security-sshd | kaizian-setup-security-sshd --gh-keys dhh | kaizian-setup-security-sshd --key="ssh-ed25519 AAAA... user@host"
-# omarchy:requires-sudo=true
+# kaizian:summary=Set up the OpenSSH server, open the firewall, and authorize an SSH key
+# kaizian:args=[--key=<public-key>] [--gh-keys <github-username>]
+# kaizian:examples=kaizian-setup-security-sshd | kaizian-setup-security-sshd --gh-keys dhh | kaizian-setup-security-sshd --key="ssh-ed25519 AAAA... user@host"
+# kaizian:requires-sudo=true
 
 set -e
 
@@ -93,7 +93,7 @@ open_firewall() {
   fi
 
   echo "Opening the SSH port in the firewall (rate limited against brute force)..."
-  sudo ufw limit 22/tcp comment "omarchy-sshd" >/dev/null
+  sudo ufw limit 22/tcp comment "kaizian-sshd" >/dev/null
   sudo ufw reload >/dev/null
 }
 
@@ -176,7 +176,7 @@ authorize_pasted_key() {
 # Only called after a key is authorized. Disabling password authentication
 # before then could lock the owner out of the machine.
 disable_password_auth() {
-  local config=/etc/ssh/sshd_config.d/10-omarchy-hardening.conf
+  local config=/etc/ssh/sshd_config.d/10-kaizian-hardening.conf
   local effective_config
 
   if [[ ! -s $AUTHORIZED_KEYS ]]; then

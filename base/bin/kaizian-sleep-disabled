@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Check whether Kaizian has turned off system sleep on this machine.
-# omarchy:hidden=true
+# kaizian:summary=Check whether Kaizian has turned off system sleep on this machine.
+# kaizian:hidden=true
 
-[[ -f ${OMARCHY_SLEEP_CONFIG_DIR:-/etc/systemd/sleep.conf.d}/omarchy-sleep-disabled.conf ]]
+[[ -f ${KAIZIAN_SLEEP_CONFIG_DIR:-/etc/systemd/sleep.conf.d}/kaizian-sleep-disabled.conf ]]

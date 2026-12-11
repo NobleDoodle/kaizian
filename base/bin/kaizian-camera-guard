@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Keep the userland webcam relay healthy on libcamera 0.7.2
-# omarchy:hidden=true
+# kaizian:summary=Keep the userland webcam relay healthy on libcamera 0.7.2
+# kaizian:hidden=true
 
 # Two faults in libcamera 0.7.2 with v4l2-relayd 0.2.0 degrade or stop the camera:
 #  - every stream stop leaks the GPU debayer EGL context and one 8.3 MB frame
@@ -14,7 +14,7 @@
 # stop deadlock); --needed lets the unit stand down once that version is installed.
 set -u
 
-unit=omarchy-camera-relay.service
+unit=kaizian-camera-relay.service
 procs="/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/session.slice/$unit/cgroup.procs"
 COOLDOWN=4
 

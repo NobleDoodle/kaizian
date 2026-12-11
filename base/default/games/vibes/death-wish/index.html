@@ -124,7 +124,7 @@ const KEY_REPEAT = false;                 // true: a held move key repeats, for 
 // score, best, state, shake, $. Names starting with _ are the frame's alone.
 // =============================================================================
 
-// omarchy-games-launch opens the game as index.html#palette=<the current theme as JSON>, and
+// kaizian-games-launch opens the game as index.html#palette=<the current theme as JSON>, and
 // `kaizian agent look page --theme` does the same for another theme. #seed=1 replays the same round.
 function launchParam(name) {
   return new URLSearchParams(location.hash.slice(1)).get(name);
@@ -145,8 +145,8 @@ for (const [key, value] of Object.entries(PALETTE)) document.documentElement.sty
 
 // Saved data. Storage can fail or hold junk; the game must still run.
 const saved = {
-  get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(`omarchy-game:${NAME}:${key}`)); return v ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
+  get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(`kaizian-game:${NAME}:${key}`)); return v ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(`kaizian-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
 };
 
 // Seeded randomness, so #seed=1 plays the same round on every run.

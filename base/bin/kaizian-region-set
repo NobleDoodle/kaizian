@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Set this machine's edition: China or global (docs/regions.md)
-# omarchy:args=<cn|global>
-# omarchy:examples=kaizian region set cn | kaizian region set global
-# omarchy:requires-sudo=true
+# kaizian:summary=Set this machine's edition: China or global (docs/regions.md)
+# kaizian:args=<cn|global>
+# kaizian:examples=kaizian region set cn | kaizian region set global
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
@@ -17,19 +17,19 @@ if (( $# != 1 )) || [[ $1 != "cn" && $1 != "global" ]]; then
   exit 1
 fi
 region=$1
-environment="$OMARCHY_PATH/default/regions/$region/environment.conf"
+environment="$KAIZIAN_PATH/default/regions/$region/environment.conf"
 
 # A failure past this point leaves the switch half-applied, so say how to
 # pick it back up rather than dying silently under set -e.
 trap 'echo -e "\nThe edition switch did not complete. Review the error above, then rerun: kaizian-region-set '"$region"'" >&2' ERR
 
-printf '%s\n' "$region" | sudo install -D -m 644 /dev/stdin /etc/omarchy/region
+printf '%s\n' "$region" | sudo install -D -m 644 /dev/stdin /etc/kaizian/region
 
 # The region's developer-tool mirrors, from the next restart.
 if [[ -f $environment ]]; then
-  sudo install -D -m 644 "$environment" /etc/environment.d/60-omarchy-region.conf
+  sudo install -D -m 644 "$environment" /etc/environment.d/60-kaizian-region.conf
 else
-  sudo rm -f /etc/environment.d/60-omarchy-region.conf
+  sudo rm -f /etc/environment.d/60-kaizian-region.conf
 fi
 
 # The registries only a config file points elsewhere: another edition's copies
@@ -37,9 +37,9 @@ fi
 # missing. Neither reaches through a symlink, as into a dotfiles repo.
 shopt -s nullglob
 real_home=$(realpath "$HOME")
-chosen="$OMARCHY_PATH/default/regions/$region/home"
+chosen="$KAIZIAN_PATH/default/regions/$region/home"
 homes=()
-for home in "$OMARCHY_PATH"/default/regions/*/home; do
+for home in "$KAIZIAN_PATH"/default/regions/*/home; do
   if [[ $home != "$chosen" ]]; then
     homes+=("$home")
   fi

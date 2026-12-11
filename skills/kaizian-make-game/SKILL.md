@@ -12,7 +12,7 @@ Every game starts from `template.html` beside this file: a complete, working gam
 
 ## Keeping on with a game in Game Vibes
 
-A game in `~/Games/vibes/<name>` is the user's own: change it where it is. A game that isn't there is one Kaizian ships, read-only in `$OMARCHY_PATH/default/games/vibes`, so copy it first and change the copy, which takes its place in Game Vibes:
+A game in `~/Games/vibes/<name>` is the user's own: change it where it is. A game that isn't there is one Kaizian ships, read-only in `$KAIZIAN_PATH/default/games/vibes`, so copy it first and change the copy, which takes its place in Game Vibes:
 
 ```bash
 kaizian-games-vibes-copy <game>
@@ -39,7 +39,7 @@ If `~/Games/vibes/<name>` already holds a game, ask before replacing it. Otherwi
 ```bash
 mkdir -p ~/Games/vibes/<name>
 cp "$SKILL_DIR/template.html" ~/Games/vibes/<name>/index.html
-cp "$OMARCHY_PATH/default/games/vibes/three.min.js" ~/Games/vibes/
+cp "$KAIZIAN_PATH/default/games/vibes/three.min.js" ~/Games/vibes/
 ```
 
 The second copy is three.js, which the game loads from `../three.min.js`; Game Vibes puts it there too, but only once it has opened.
@@ -117,11 +117,11 @@ When it's done, open it for the user in Game Vibes, which lists it by its `<titl
 kaizian-games-vibes-launch <name>
 ```
 
-Do this once, at the end, not while checking (skip it when `OMARCHY_GAME_VIBES_STUDIO=1`, since Game Vibes Studio is already open and loads new games automatically). Game Vibes refreshes its list each time it opens, so later edits and a changed title need nothing more. Tell the user the game is open, that it's in Game Vibes in the app launcher (Super + Space), where the file is, and the controls.
+Do this once, at the end, not while checking (skip it when `KAIZIAN_GAME_VIBES_STUDIO=1`, since Game Vibes Studio is already open and loads new games automatically). Game Vibes refreshes its list each time it opens, so later edits and a changed title need nothing more. Tell the user the game is open, that it's in Game Vibes in the app launcher (Super + Space), where the file is, and the controls.
 
 ## Sharing a game
 
-A game is shared as a git repository with its `index.html` and `icon.svg` at the root, named `omarchy-<name>-game` so it installs as `<name>`. When the user asks to share one, run `git init` in `~/Games/vibes/<name>`, commit those files, and push to the remote they give. Anyone on Kaizian then installs it from the menu (Install > Gaming > Game Vibes) or with:
+A game is shared as a git repository with its `index.html` and `icon.svg` at the root, named `kaizian-<name>-game` so it installs as `<name>`. When the user asks to share one, run `git init` in `~/Games/vibes/<name>`, commit those files, and push to the remote they give. Anyone on Kaizian then installs it from the menu (Install > Gaming > Game Vibes) or with:
 
 ```bash
 kaizian games vibes install <git-repo-url>

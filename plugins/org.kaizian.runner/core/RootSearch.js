@@ -41,11 +41,11 @@ var BUILTINS = [
   webSearch(FALLBACKS[4], ["startpage"]),
   webSearch(FALLBACKS[5], ["ecosia"]),
   {
-    id: "builtin:omarchy-menu",
+    id: "builtin:kaizian-menu",
     title: "Kaizian Menu",
     subtitle: "Open the original Kaizian menu",
-    keywords: ["menu", "omarchy"],
-    run: { summon: "omarchy.menu", payload: "{\"menu\":\"root\"}" },
+    keywords: ["menu", "kaizian"],
+    run: { summon: "kaizian.menu", payload: "{\"menu\":\"root\"}" },
     rootSearch: { when: "always" }
   },
   {
@@ -137,14 +137,14 @@ function findAppWindow(clients, keys) {
 }
 
 function menuCandidate(tree, item, guards, deps) {
-  var crumbs = deps.OmarchyMenu.breadcrumb(tree, item.id)
+  var crumbs = deps.KaizianMenu.breadcrumb(tree, item.id)
   var keywords = item.aliases.map(words).filter(function(k) { return k })
   if (item.title && item.title !== item.label) keywords.push(item.title)
   if (item.description) keywords.push(item.description)
   return {
-    id: "omarchy:" + item.id,
+    id: "kaizian:" + item.id,
     type: "command",
-    kind: item.kind === "action" ? "omarchy-action" : (item.kind === "link" ? "omarchy-link" : "omarchy-menu"),
+    kind: item.kind === "action" ? "kaizian-action" : (item.kind === "link" ? "kaizian-link" : "kaizian-menu"),
     title: item.label,
     subtitle: crumbs.length > 0 ? crumbs.join(" › ") : "Kaizian",
     keywords: keywords,
@@ -171,7 +171,7 @@ function builtinCandidate(def) {
     keywords: def.keywords || [],
     typeLabel: "Command",
     glyph: def.glyph || "",
-    glyphFont: def.glyph ? "" : "omarchy",
+    glyphFont: def.glyph ? "" : "kaizian",
     run: def.run,
     arguments: def.arguments || [],
     rootSearch: def.rootSearch || { when: "always" }
@@ -182,12 +182,12 @@ function menuCandidates(tree, guards, providerItems, deps) {
   var out = []
   for (var i = 0; i < tree.order.length; i++) {
     var item = tree.items[tree.order[i]]
-    if (!deps.OmarchyMenu.isVisible(tree, guards, item.id)) continue
+    if (!deps.KaizianMenu.isVisible(tree, guards, item.id)) continue
     out.push(menuCandidate(tree, item, guards, deps))
   }
   var extra = providerItems || {}
   for (var menuId in extra) {
-    if (!tree.items[menuId] || !deps.OmarchyMenu.isVisible(tree, guards, menuId)) continue
+    if (!tree.items[menuId] || !deps.KaizianMenu.isVisible(tree, guards, menuId)) continue
     for (var j = 0; j < extra[menuId].length; j++) {
       var row = extra[menuId][j]
       var withTree = { items: tree.items, order: tree.order, children: tree.children }
@@ -335,7 +335,7 @@ function rootSections(candidates, query, ctx, deps) {
 }
 
 function submenuSections(candidates, menuId, query, ctx, deps) {
-  var prefix = "omarchy:" + menuId + "."
+  var prefix = "kaizian:" + menuId + "."
   var q = String(query || "").trim()
   var inside = []
   for (var i = 0; i < candidates.length; i++) {
@@ -371,9 +371,9 @@ function actionsFor(candidate) {
   var list = []
   switch (candidate.kind) {
     case "app": primary = { id: "open", title: "Open Application", icon: "" }; break
-    case "omarchy-action": primary = { id: "open", title: "Run", icon: "" }; break
-    case "omarchy-menu":
-    case "omarchy-link": primary = { id: "open", title: "Open Menu", icon: "" }; break
+    case "kaizian-action": primary = { id: "open", title: "Run", icon: "" }; break
+    case "kaizian-menu":
+    case "kaizian-link": primary = { id: "open", title: "Open Menu", icon: "" }; break
     case "fallback": primary = { id: "open", title: candidate.title, icon: "" }; break
     default: primary = { id: "open", title: "Open Command", icon: "" }
   }
@@ -381,13 +381,13 @@ function actionsFor(candidate) {
   primary.section = "primary"
   list.push(primary)
 
-  if (candidate.kind && candidate.kind.indexOf("omarchy-") === 0)
-    list.push({ id: "open-in-omarchy-menu", title: "Open in Kaizian Menu", shortcut: "Ctrl ↵", section: "primary", icon: "" })
+  if (candidate.kind && candidate.kind.indexOf("kaizian-") === 0)
+    list.push({ id: "open-in-kaizian-menu", title: "Open in Kaizian Menu", shortcut: "Ctrl ↵", section: "primary", icon: "" })
   if (candidate.kind === "fallback") return list
 
   if (candidate.kind === "app") list.push({ id: "open-new", title: "Open New Window", shortcut: "Shift ↵", section: "primary", icon: "" })
   if (candidate.kind === "app") list.push({ id: "copy-id", title: "Copy Desktop ID", shortcut: "Ctrl Shift C", section: "copy", icon: "" })
-  if (candidate.kind === "omarchy-action") list.push({ id: "copy-command", title: "Copy Command", shortcut: "Ctrl Shift C", section: "copy", icon: "" })
+  if (candidate.kind === "kaizian-action") list.push({ id: "copy-command", title: "Copy Command", shortcut: "Ctrl Shift C", section: "copy", icon: "" })
 
   if (candidate.favoriteOrder === null || candidate.favoriteOrder === undefined) {
     list.push({ id: "favorite-add", title: "Add to Favorites", shortcut: "Ctrl Shift F", section: "favorites", icon: "" })
@@ -442,9 +442,9 @@ function missingArgument(defs, values) {
 // you sure you want to shut down?", ref 04 §1) [O]. Kaizian's own scripts
 // don't confirm.
 var CONFIRMATIONS = {
-  "omarchy:system.shutdown": { title: "Shut Down", message: "Are you sure you want to shut down?", primary: "Shut Down" },
-  "omarchy:system.reboot": { title: "Restart", message: "Are you sure you want to restart?", primary: "Restart" },
-  "omarchy:system.logout": { title: "Log Out", message: "Are you sure you want to log out?", primary: "Log Out" }
+  "kaizian:system.shutdown": { title: "Shut Down", message: "Are you sure you want to shut down?", primary: "Shut Down" },
+  "kaizian:system.reboot": { title: "Restart", message: "Are you sure you want to restart?", primary: "Restart" },
+  "kaizian:system.logout": { title: "Log Out", message: "Are you sure you want to log out?", primary: "Log Out" }
 }
 
 function confirmationFor(id, action) {
@@ -477,8 +477,8 @@ function aboutFor(c, nowMs) {
   if (c.kind !== "fallback") add("Location", c.subtitle)
   add("ID", c.id)
   if (c.kind === "app") add("Desktop Entry", c.appId + ".desktop")
-  if (c.kind === "omarchy-action") add("Command", c.action)
-  if (c.kind === "omarchy-link") add("Opens", c.target)
+  if (c.kind === "kaizian-action") add("Command", c.action)
+  if (c.kind === "kaizian-link") add("Opens", c.target)
   add("URL", c.url || (c.run && c.run.url))
   add("Arguments", (c.arguments || []).map(function(a) { return a.name + (a.required ? "" : " (optional)") }).join(", "))
   add("Keywords", (c.keywords || []).join(", "))

@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Prompt for text input from a menu
-# omarchy:group=menu
-# omarchy:name=input
-# omarchy:args=prompt [menu args...]
-# omarchy:examples=kaizian menu input Reminder|kaizian-menu-input "Reminder in minutes" --width 400
+# kaizian:summary=Prompt for text input from a menu
+# kaizian:group=menu
+# kaizian:name=input
+# kaizian:args=prompt [menu args...]
+# kaizian:examples=kaizian menu input Reminder|kaizian-menu-input "Reminder in minutes" --width 400
 
 set -euo pipefail
 
@@ -50,7 +50,7 @@ payload=$(jq -nc \
     + (if ($width | length) > 0 then { width: ($width | tonumber? // 0 | trunc) } else {} end)
   ')
 
-kaizian-shell shell summon omarchy.menu "$payload" >/dev/null
+kaizian-shell shell summon kaizian.menu "$payload" >/dev/null
 
 while [[ ! -e $done_file ]]; do
   sleep 0.05

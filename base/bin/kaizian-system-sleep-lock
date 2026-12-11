@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Lock before suspend and wait for the session lock to become secure
-# omarchy:group=system
-# omarchy:hidden=true
+# kaizian:summary=Lock before suspend and wait for the session lock to become secure
+# kaizian:group=system
+# kaizian:hidden=true
 
 # Overrunning the budget is the failure this whole path exists to prevent:
 # logind stops honouring the inhibitor and suspends mid-lock. Every call below
@@ -68,7 +68,7 @@ lock_ipc() {
   (( limit < remaining )) || limit=$remaining
   printf -v seconds '%d.%03d' $((limit / 1000)) $((limit % 1000))
 
-  OMARCHY_SHELL_IPC_TIMEOUT="$seconds" \
+  KAIZIAN_SHELL_IPC_TIMEOUT="$seconds" \
     timeout --kill-after=0.1s "$seconds" kaizian-shell "$@"
 }
 

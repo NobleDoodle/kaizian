@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove Ollama along with every model it pulled.
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove Ollama along with every model it pulled.
+# kaizian:requires-sudo=true
 
 set -e
 

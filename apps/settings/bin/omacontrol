@@ -11,7 +11,7 @@
 #   devices.sh       per-device input settings (Hyprland's hl.device)
 #   monitors.sh      displays: resolution and scale, per screen (keyed by the
 #                    display's own description, not the connector it is in)
-#   shell_config.sh  ~/.config/omarchy/shell.json
+#   shell_config.sh  ~/.config/kaizian/shell.json
 #   compose.sh       ~/.XCompose
 #   plugins.sh       installed shell plugins
 #   menu.sh          the Kaizian menu definition: groups, actions, icon fonts

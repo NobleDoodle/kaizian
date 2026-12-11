@@ -1,6 +1,6 @@
 #!/bin/bash
 # Renders a preview thumbnail for every boot screen option into
-# ~/.local/state/omarchy/lockscreen-boot-previews/, one per option and
+# ~/.local/state/kaizian/lockscreen-boot-previews/, one per option and
 # theme, so the explorer can show what each would look like before applying
 # anything. Existing previews for the current theme are kept, other themes'
 # are pruned. Safe to re-run; does nothing privileged.
@@ -9,10 +9,10 @@ here="$(dirname "$(realpath "$0")")"
 # shellcheck source=extras/safe-paths.sh
 source "$here/../extras/safe-paths.sh"
 
-outdir="${1:-$HOME/.local/state/omarchy/lockscreen-boot-previews}"
+outdir="${1:-$HOME/.local/state/kaizian/lockscreen-boot-previews}"
 safe_dir "$outdir"
 # Part of every preview file name and a find pattern: held to a name pattern.
-theme=$(f="$HOME/.local/state/omarchy/current/theme.name"; [[ -f $f && ! -L $f ]] && head -c 128 -- "$f" | head -n 1) || true
+theme=$(f="$HOME/.local/state/kaizian/current/theme.name"; [[ -f $f && ! -L $f ]] && head -c 128 -- "$f" | head -n 1) || true
 [[ $theme =~ ^[A-Za-z0-9._-]{1,64}$ && $theme != *..* ]] || theme=unknown
 
 find "$outdir" -name '*.png' ! -name "*-$theme.png" -delete 2>/dev/null || true
@@ -20,7 +20,7 @@ find "$outdir" -name '*.png' ! -name "*-$theme.png" -delete 2>/dev/null || true
 # The stock splash ships with its own colors, but the thumbnail still gets a
 # per-theme name so pruning and cache busting stay uniform.
 if [[ ! -f $outdir/stock-$theme.png ]]; then
-  stock="${OMARCHY_PATH:-$HOME/.local/share/omarchy}/default/plymouth"
+  stock="${KAIZIAN_PATH:-$HOME/.local/share/kaizian}/default/plymouth"
   if [[ -f $stock/logo.png ]]; then
     staging=$(mktemp -d)
     if magick -size 720x405 xc:'#1a1b26' \
@@ -51,8 +51,8 @@ done
 
 # The user's own clips and boot layouts. Preview filenames swap ':' for '-'
 # to stay filesystem friendly; the explorer does the same lookup.
-for clip in "$HOME"/.config/omarchy/lock-videos/*.mp4 "$HOME"/.config/omarchy/lock-videos/*.webm \
-            "$HOME"/.config/omarchy/lock-videos/*.mkv "$HOME"/.config/omarchy/lock-videos/*.mov; do
+for clip in "$HOME"/.config/kaizian/lock-videos/*.mp4 "$HOME"/.config/kaizian/lock-videos/*.webm \
+            "$HOME"/.config/kaizian/lock-videos/*.mkv "$HOME"/.config/kaizian/lock-videos/*.mov; do
   [[ -f $clip ]] || continue
   name=$(basename "$clip")
   staging=$(mktemp -d)
@@ -65,7 +65,7 @@ for clip in "$HOME"/.config/omarchy/lock-videos/*.mp4 "$HOME"/.config/omarchy/lo
   rm -rf "$staging"
 done
 
-for conf in "$HOME"/.config/omarchy/boot-designs/*.conf; do
+for conf in "$HOME"/.config/kaizian/boot-designs/*.conf; do
   [[ -f $conf ]] || continue
   name=$(basename "$conf" .conf)
   out="$outdir/custom-$name-$theme.png"

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Print CPU and memory stats for the shell
-# omarchy:group=system
-# omarchy:args=[--bar-widget]
+# kaizian:summary=Print CPU and memory stats for the shell
+# kaizian:group=system
+# kaizian:args=[--bar-widget]
 
 bar_widget_stats() {
   LC_ALL=C awk '

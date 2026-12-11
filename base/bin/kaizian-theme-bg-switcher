@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Open the Kaizian background switcher
-# omarchy:group=theme
-# omarchy:name=bg-switcher
-# omarchy:aliases=kaizian background
+# kaizian:summary=Open the Kaizian background switcher
+# kaizian:group=theme
+# kaizian:name=bg-switcher
+# kaizian:aliases=kaizian background
 
 print_rows=false
 if [[ ${1:-} == "--print-rows" ]]; then
@@ -11,21 +11,21 @@ if [[ ${1:-} == "--print-rows" ]]; then
   shift
 fi
 
-theme_name=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
-current_background=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null)
+theme_name=$(cat "$HOME/.local/state/kaizian/current/theme.name" 2>/dev/null)
+current_background=$(readlink -f "$HOME/.local/state/kaizian/current/background" 2>/dev/null)
 
 if [[ $print_rows == "true" ]]; then
   exec kaizian-menu-images \
     --lazy-thumbnails \
     --print-rows \
     --selected "$current_background" \
-    "$HOME/.local/state/omarchy/current/theme/backgrounds" \
-    "$HOME/.config/omarchy/backgrounds/$theme_name"
+    "$HOME/.local/state/kaizian/current/theme/backgrounds" \
+    "$HOME/.config/kaizian/backgrounds/$theme_name"
 else
   kaizian-menu-images \
     --selected "$current_background" \
-    "$HOME/.local/state/omarchy/current/theme/backgrounds" \
-    "$HOME/.config/omarchy/backgrounds/$theme_name"
+    "$HOME/.local/state/kaizian/current/theme/backgrounds" \
+    "$HOME/.config/kaizian/backgrounds/$theme_name"
   status=$?
 
   if (( status == 3 )); then

@@ -9,14 +9,14 @@
 # Knowing what is *available* means fetching the package lists, which is a network
 # round trip -- so it is cached, stamped, and never made because someone opened a page.
 
-PACKAGES_CACHE="${OMACONTROL_PACKAGES_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/omarchy/omacontrol/updates.json}"
+PACKAGES_CACHE="${OMACONTROL_PACKAGES_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/updates.json}"
 PACKAGES_MAX_AGE=${OMACONTROL_PACKAGES_MAX_AGE:-3600}
 # How long a check may stand before the page makes one itself.
 PACKAGES_AUTO_AGE=${OMACONTROL_PACKAGES_AUTO_AGE:-86400}
 # A private copy of apt's package lists, refreshed without root and without apt's lock
 # so asking "what is waiting" never touches the
 # system's own lists.
-PACKAGES_LISTS="${OMACONTROL_PACKAGES_LISTS:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/omarchy/omacontrol/apt-lists}"
+PACKAGES_LISTS="${OMACONTROL_PACKAGES_LISTS:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/apt-lists}"
 APT_LOG=/var/log/apt/history.log
 
 # -------------------------------------------------------------- what is here

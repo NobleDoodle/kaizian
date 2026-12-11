@@ -5,7 +5,7 @@
 # way kaizian-powerprofiles-set stores it: a laptop wants performance on the
 # wall and power-saver on the train, and should not be asked twice a day.
 
-POWERPROFILES_STATE="${OMARCHY_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME_DIR/.local/state}/omarchy/powerprofiles}"
+POWERPROFILES_STATE="${KAIZIAN_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME_DIR/.local/state}/kaizian/powerprofiles}"
 
 power_battery_device() {
   capture upower -e | grep -m1 'BAT'

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# omarchy:summary=Export or import subscription account credentials for SSH transfer
-# omarchy:args=<capabilities|export|bundle|receiver-command|import> [--replace] [claude|codex|grok...]
-# omarchy:hidden=true
+# kaizian:summary=Export or import subscription account credentials for SSH transfer
+# kaizian:args=<capabilities|export|bundle|receiver-command|import> [--replace] [claude|codex|grok...]
+# kaizian:hidden=true
 """The private, versioned stream behind account copy. Never log its payload."""
 
 from __future__ import annotations
@@ -21,10 +21,10 @@ from pathlib import Path
 from typing import Any
 
 # SSH supplies the matching backend in memory on older destinations.
-if "_omarchy_account_state" in sys.modules:
-  accounts = sys.modules["_omarchy_account_state"]
+if "_kaizian_account_state" in sys.modules:
+  accounts = sys.modules["_kaizian_account_state"]
 else:
-  loader = importlib.machinery.SourceFileLoader("accounts", str(Path(os.environ["OMARCHY_PATH"]) / "bin/kaizian-agent-account-state"))
+  loader = importlib.machinery.SourceFileLoader("accounts", str(Path(os.environ["KAIZIAN_PATH"]) / "bin/kaizian-agent-account-state"))
   spec = importlib.util.spec_from_loader(loader.name, loader)
   accounts = importlib.util.module_from_spec(spec)
   loader.exec_module(accounts)
@@ -60,16 +60,16 @@ if installed and (bundle.get("accounts") or {}).get("namePolicy") == "source":
     capabilities = {}
   use_installed = isinstance(capabilities, dict) and capabilities.get("sourceNames") is True
   if not use_installed:
-    root = os.environ.get("OMARCHY_PATH")
+    root = os.environ.get("KAIZIAN_PATH")
     local_backend = pathlib.Path(root) / "bin/kaizian-agent-account-state" if root else None
     if local_backend is None or not local_backend.is_file():
       sys.exit("Account copy failed: destination account backend is unavailable")
 if use_installed:
   result = subprocess.run([installed, "import", *sys.argv[1:]], input=json.dumps(bundle.get("accounts")).encode())
   sys.exit(result.returncode)
-for name, field in (("_omarchy_account_state", "backend"), ("_omarchy_account_transfer", "receiver")):
+for name, field in (("_kaizian_account_state", "backend"), ("_kaizian_account_transfer", "receiver")):
   module = types.ModuleType(name)
-  module.__file__ = "<omarchy-account-copy>"
+  module.__file__ = "<kaizian-account-copy>"
   sys.modules[name] = module
   source = local_backend.read_text() if field == "backend" and local_backend else bundle[field]
   exec(compile(source, module.__file__, "exec"), module.__dict__)
@@ -203,7 +203,7 @@ def home_in_use(provider: str, home: Path) -> bool:
   if home != accounts.primary_home(provider):
     return False
   home_key = accounts.PROVIDERS[provider]["home_env"].encode() + b"="
-  pinned_key = f"OMARCHY_AGENT_{provider.upper()}_HOME=".encode()
+  pinned_key = f"KAIZIAN_AGENT_{provider.upper()}_HOME=".encode()
   for proc in Path("/proc").glob("[0-9]*"):
     if proc.name == str(os.getpid()):
       continue
@@ -381,7 +381,7 @@ def main(args: list[str]) -> int:
         command += " --replace"
       # Avoid user profiles, BASH_ENV and home-directory Python modules
       # while credentials are on stdin. Load only the system bootstrap.
-      command = ". /etc/profile.d/omarchy.sh 2>/dev/null; exec " + command
+      command = ". /etc/profile.d/kaizian.sh 2>/dev/null; exec " + command
       print("/bin/bash --noprofile --norc -p -c " + shlex.quote(command))
     elif args and args[0] in ("export", "bundle"):
       payload = export_accounts(args[1:] or list(FILES))
@@ -391,7 +391,7 @@ def main(args: list[str]) -> int:
       if args[0] == "bundle":
         payload = {
           "version": 1,
-          "backend": (Path(os.environ["OMARCHY_PATH"]) / "bin/kaizian-agent-account-state").read_text(),
+          "backend": (Path(os.environ["KAIZIAN_PATH"]) / "bin/kaizian-agent-account-state").read_text(),
           "receiver": Path(__file__).read_text(),
           "accounts": payload,
         }

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle single-window square aspect ratio.
+# kaizian:summary=Toggle single-window square aspect ratio.
 
 case $(kaizian-hyprland-toggle single-window-aspect-ratio) in
   on) kaizian-notification-send -g  "$(kaizian-i18n window.squareOn)" ;;

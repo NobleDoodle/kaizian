@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Update system firmware using fwupd
-# omarchy:requires-sudo=true
+# kaizian:summary=Update system firmware using fwupd
+# kaizian:requires-sudo=true
 
 set -e
 echo -e "\e[32mUpdate Firmware\e[0m"

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Open the Kaizian icon set switcher
+# kaizian:summary=Open the Kaizian icon set switcher
 
 # The picker the theme switcher uses, over one large preview per icon set, and
 # it prints the set that was picked. A set brings its own preview.png; the
@@ -8,10 +8,10 @@
 # sheet of its icons drawn in the current theme, kept until an icon of the set
 # or a color of the theme changes.
 
-USER_SETS_PATH="$HOME/.config/omarchy/icons"
-OMARCHY_SETS_PATH="$OMARCHY_PATH/icons"
-CURRENT="$HOME/.local/state/omarchy/current"
-CACHE_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/icons-selector"
+USER_SETS_PATH="$HOME/.config/kaizian/icons"
+KAIZIAN_SETS_PATH="$KAIZIAN_PATH/icons"
+CURRENT="$HOME/.local/state/kaizian/current"
+CACHE_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/kaizian/icons-selector"
 preview_dir="$CACHE_PATH/previews"
 drawn_dir="$CACHE_PATH/drawn"
 
@@ -49,7 +49,7 @@ drawn_stamp() {
 
 while read -r set_name; do
   preview=$(find_preview "$USER_SETS_PATH/$set_name")
-  [[ -n $preview ]] || preview=$(find_preview "$OMARCHY_SETS_PATH/$set_name")
+  [[ -n $preview ]] || preview=$(find_preview "$KAIZIAN_SETS_PATH/$set_name")
 
   if [[ -z $preview && -d $USER_SETS_PATH/$set_name ]]; then
     drawn="$drawn_dir/$set_name.png"

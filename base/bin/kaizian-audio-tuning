@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# omarchy:summary=Manage the speaker tuning for this laptop
-# omarchy:subcommand=on [--force] — Play the speakers through the tuning matched to this laptop
-# omarchy:subcommand=off — Remove the speaker tuning
-# omarchy:subcommand=status — Show whether a tuning is installed and running
-# omarchy:subcommand=match — Print the tuning that matches this laptop, if any
-# omarchy:subcommand=fronted-sink — Print the speaker sink the tuning sits in front of
-# omarchy:group=audio
-# omarchy:examples=kaizian audio tuning status | kaizian audio tuning on | kaizian audio tuning off
+# kaizian:summary=Manage the speaker tuning for this laptop
+# kaizian:subcommand=on [--force] — Play the speakers through the tuning matched to this laptop
+# kaizian:subcommand=off — Remove the speaker tuning
+# kaizian:subcommand=status — Show whether a tuning is installed and running
+# kaizian:subcommand=match — Print the tuning that matches this laptop, if any
+# kaizian:subcommand=fronted-sink — Print the speaker sink the tuning sits in front of
+# kaizian:group=audio
+# kaizian:examples=kaizian audio tuning status | kaizian audio tuning on | kaizian audio tuning off
 
 set -uo pipefail
 
-tunings_dir="$OMARCHY_PATH/default/audio/tunings"
+tunings_dir="$KAIZIAN_PATH/default/audio/tunings"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # The tuning is hosted by its own PipeWire client, under its own config name, so
@@ -20,26 +20,26 @@ config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 # restarted by hand. The name is deliberately not PipeWire's stock
 # filter-chain.conf, which merges every fragment in filter-chain.conf.d/ and would
 # make this service host unrelated user filters too.
-host_config_name=omarchy-speaker-tuning.conf
+host_config_name=kaizian-speaker-tuning.conf
 host_config="$config_home/pipewire/$host_config_name"
-host_source="$OMARCHY_PATH/default/audio/filter-chain-host.conf"
+host_source="$KAIZIAN_PATH/default/audio/filter-chain-host.conf"
 fragment="$config_home/pipewire/$host_config_name.d/90-tuning.conf"
-unit_name=omarchy-speaker-tuning.service
+unit_name=kaizian-speaker-tuning.service
 unit="$config_home/systemd/user/$unit_name"
-unit_source="$OMARCHY_PATH/default/systemd/user/$unit_name"
+unit_source="$KAIZIAN_PATH/default/systemd/user/$unit_name"
 
 # Earlier revisions loaded the tuning into the daemon, as a WirePlumber smart
 # filter, or into the shared filter-chain.conf.d namespace. Remove all three so
 # they cannot be loaded alongside the current one.
-stale_daemon="$config_home/pipewire/pipewire.conf.d/90-omarchy-speaker-tuning.conf"
-stale_wireplumber="$config_home/wireplumber/wireplumber.conf.d/90-omarchy-speaker-tuning.conf"
-stale_shared="$config_home/pipewire/filter-chain.conf.d/90-omarchy-speaker-tuning.conf"
+stale_daemon="$config_home/pipewire/pipewire.conf.d/90-kaizian-speaker-tuning.conf"
+stale_wireplumber="$config_home/wireplumber/wireplumber.conf.d/90-kaizian-speaker-tuning.conf"
+stale_shared="$config_home/pipewire/filter-chain.conf.d/90-kaizian-speaker-tuning.conf"
 
-sink_name=omarchy_speaker_tuning
-sink_wait_tries="${OMARCHY_AUDIO_TUNING_WAIT_TRIES:-20}"
-sink_wait_delay="${OMARCHY_AUDIO_TUNING_WAIT_DELAY:-0.5}"
+sink_name=kaizian_speaker_tuning
+sink_wait_tries="${KAIZIAN_AUDIO_TUNING_WAIT_TRIES:-20}"
+sink_wait_delay="${KAIZIAN_AUDIO_TUNING_WAIT_DELAY:-0.5}"
 persist_tries=20
-persist_delay="${OMARCHY_AUDIO_TUNING_PERSIST_DELAY:-0.25}"
+persist_delay="${KAIZIAN_AUDIO_TUNING_PERSIST_DELAY:-0.25}"
 
 action="${1:-status}"
 force=0
@@ -321,11 +321,11 @@ case "$action" in
         else
           echo "is present. Recover audio and re-run:" >&2
         fi
-        echo "  omarchy restart audio && omarchy audio tuning on" >&2
+        echo "  kaizian restart audio && kaizian audio tuning on" >&2
       else
         echo "A tuning applies to this laptop but no audio server is running yet." >&2
         echo "Re-run after login:" >&2
-        echo "  omarchy audio tuning on" >&2
+        echo "  kaizian audio tuning on" >&2
       fi
       exit 1
     fi

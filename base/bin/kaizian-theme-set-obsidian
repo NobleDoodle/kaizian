@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Sync Kaizian theme to all Obsidian vaults
-# omarchy:hidden=true
+# kaizian:summary=Sync Kaizian theme to all Obsidian vaults
+# kaizian:hidden=true
 
-CURRENT_THEME_DIR="$HOME/.local/state/omarchy/current/theme"
+CURRENT_THEME_DIR="$HOME/.local/state/kaizian/current/theme"
 
 [[ -f $CURRENT_THEME_DIR/obsidian.css ]] || exit 0
 

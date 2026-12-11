@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Derive the app icon colors from a resolved theme palette
-# omarchy:args=< key<TAB>value lines from kaizian-theme-color --all, and its --raw lines prefixed raw_
-# omarchy:hidden=true
+# kaizian:summary=Derive the app icon colors from a resolved theme palette
+# kaizian:args=< key<TAB>value lines from kaizian-theme-color --all, and its --raw lines prefixed raw_
+# kaizian:hidden=true
 
 # Kaizian's own app icons are drawn from a few roles rather than raw palette
 # keys, because the same key means different things across themes: magenta is

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Enroll one finger and set up fingerprint authentication, reporting progress as events
-# omarchy:args=status | enroll <finger> | demo <finger> | demo-fail <finger>
-# omarchy:hidden=true
+# kaizian:summary=Enroll one finger and set up fingerprint authentication, reporting progress as events
+# kaizian:args=status | enroll <finger> | demo <finger> | demo-fail <finger>
+# kaizian:hidden=true
 
 # What the fingerprint panel runs. It prints one event per line for the panel
 # to draw, and never asks anything on a terminal.
@@ -185,11 +185,11 @@ enroll() {
   local packages=(fprintd usbutils) duplicate_check=0 attempt status
 
   (( EUID == 0 )) || fail not-root
-  # pkexec clears the environment, OMARCHY_PATH with it, and root runs only
+  # pkexec clears the environment, KAIZIAN_PATH with it, and root runs only
   # the packaged Kaizian: its commands on a PATH of system directories, and
   # the files kaizian-apply-lock installs from the packaged tree.
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
-  export OMARCHY_PATH=/usr/share/omarchy
+  export KAIZIAN_PATH=/usr/share/kaizian
   cd /
   [[ ${PKEXEC_UID:-} =~ ^[0-9]+$ ]] || fail not-root
   user=$(id -nu "$PKEXEC_UID") || fail not-root
@@ -273,7 +273,7 @@ enroll() {
   emit "step secure"
   kaizian-apply-fingerprint-pam >&2 </dev/null || fail secure
   kaizian-apply-lock >&2 </dev/null || fail secure
-  [[ -f /etc/pam.d/omarchy-lock-fingerprint ]] || fail secure
+  [[ -f /etc/pam.d/kaizian-lock-fingerprint ]] || fail secure
   emit "done"
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# omarchy:summary=Print the Z.ai GLM Coding Plan usage record as JSON
-# omarchy:args=[--force] [--limits-only]
-# omarchy:hidden=true
+# kaizian:summary=Print the Z.ai GLM Coding Plan usage record as JSON
+# kaizian:args=[--force] [--limits-only]
+# kaizian:hidden=true
 """Collect Z.ai (GLM Coding Plan) usage into one display-ready JSON record.
 
 Rate limits and the plan tier come from Z.ai's coding-plan monitor endpoint
@@ -30,7 +30,7 @@ from typing import Any
 
 # The shared collector plumbing ships with the agents panel.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["OMARCHY_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
 from collectors import (  # noqa: E402
   HttpError,
   LimitsCache,
@@ -55,10 +55,10 @@ from collectors import (  # noqa: E402
 AGENT_ID = "zai"
 AGENT_NAME = "Z.ai"
 AUTH_HELP_NO_KEY = (
-  "Set ZAI_API_KEY (or add ~/.config/omarchy/agents/zai.json) to show Coding Plan limits."
+  "Set ZAI_API_KEY (or add ~/.config/kaizian/agents/zai.json) to show Coding Plan limits."
 )
 AUTH_HELP_BAD_KEY = (
-  "Z.ai rejected the saved API key. Update it in ~/.config/omarchy/agents/zai.json or ZAI_API_KEY."
+  "Z.ai rejected the saved API key. Update it in ~/.config/kaizian/agents/zai.json or ZAI_API_KEY."
 )
 
 # Global (Z.ai) vs China (Zhipu / BigModel) split the same API under two hosts.
@@ -118,7 +118,7 @@ def read_env_file(path: Path) -> dict[str, str]:
 
 
 def read_config() -> dict[str, Any]:
-  return read_json(config_home() / "omarchy" / "agents" / "zai.json")
+  return read_json(config_home() / "kaizian" / "agents" / "zai.json")
 
 
 def pi_agent_dir() -> Path:

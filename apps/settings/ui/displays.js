@@ -4,7 +4,7 @@
 // interesting part here is arithmetic and arithmetic is worth being able to
 // read on its own.
 //
-// The snapping follows the approach taken by Fluffet's omarchy-advanced-displays
+// The snapping follows the approach taken by Fluffet's kaizian-advanced-displays
 // (MIT): snap edges to the neighbours, push out of any overlap along the
 // cheapest axis, then close whatever gap is left. The last step is the one
 // that matters and the one that is easy to leave out — Hyprland will happily

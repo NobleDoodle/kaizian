@@ -20,7 +20,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 
 Each `kaizian default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. `kaizian install terminal <name>` installs a terminal and switches to it; `kaizian install browser <name>` only installs, so change the browser with `kaizian default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `kaizian-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.
 
-`xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Kaizian's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `omarchy-browser.desktop`, which opens them in whichever browser is the default.
+`xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Kaizian's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `kaizian-browser.desktop`, which opens them in whichever browser is the default.
 
 Kaizian also ships Omacalc, Omawrite, Aether, Herdr, LocalSend, btop (Activity), and the HEY, ChatGPT and Grok web apps. Omarchy's Omacut, Hype, Monologue, Signed, Obsidian, Pinta, Fantasi and Flowtunes are not on Kaizian yet; LibreOffice is `sudo apt install libreoffice`. `kaizian menu keybindings --print` shows which of them have hotkeys.
 

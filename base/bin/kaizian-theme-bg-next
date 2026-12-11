@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Cycle to the next background for the current theme
-# omarchy:examples=kaizian theme bg next
+# kaizian:summary=Cycle to the next background for the current theme
+# kaizian:examples=kaizian theme bg next
 
-THEME_NAME=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
-THEME_BACKGROUNDS_PATH="$HOME/.local/state/omarchy/current/theme/backgrounds/"
-USER_BACKGROUNDS_PATH="$HOME/.config/omarchy/backgrounds/$THEME_NAME/"
-CURRENT_BACKGROUND_LINK="$HOME/.local/state/omarchy/current/background"
+THEME_NAME=$(cat "$HOME/.local/state/kaizian/current/theme.name" 2>/dev/null)
+THEME_BACKGROUNDS_PATH="$HOME/.local/state/kaizian/current/theme/backgrounds/"
+USER_BACKGROUNDS_PATH="$HOME/.config/kaizian/backgrounds/$THEME_NAME/"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/kaizian/current/background"
 
 mapfile -d '' -t BACKGROUNDS < <(
   find -L "$USER_BACKGROUNDS_PATH" "$THEME_BACKGROUNDS_PATH" -maxdepth 1 -type f \

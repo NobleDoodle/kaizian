@@ -15,9 +15,9 @@ Item {
   property var intro: null
   readonly property var backgroundService: intro ? intro.backgroundService : null
   readonly property string home: Quickshell.env("HOME")
-  readonly property string backgroundLink: home + "/.local/state/omarchy/current/background"
-  readonly property string transitionCache: home + "/.cache/omarchy/background-transitions"
-  readonly property string themeSetLock: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/omarchy-theme-set.lock"
+  readonly property string backgroundLink: home + "/.local/state/kaizian/current/background"
+  readonly property string transitionCache: home + "/.cache/kaizian/background-transitions"
+  readonly property string themeSetLock: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kaizian-theme-set.lock"
 
   // The change in progress, named by its cover's token.
   property string token: ""

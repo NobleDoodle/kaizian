@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Collect a bug report with names and addresses taken out
-# omarchy:args=[--print|--output <file>] [--no-sudo]
-# omarchy:examples=kaizian debug | kaizian debug --print --no-sudo
-# omarchy:requires-sudo=true
+# kaizian:summary=Collect a bug report with names and addresses taken out
+# kaizian:args=[--print|--output <file>] [--no-sudo]
+# kaizian:examples=kaizian debug | kaizian debug --print --no-sudo
+# kaizian:requires-sudo=true
 
 exec /usr/local/bin/kaizian-debug "$@"

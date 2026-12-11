@@ -5,7 +5,7 @@ import Quickshell.Wayland
 import qs.Commons
 
 // Fullscreen shutdown/reboot cover: fades straight from the desktop into the
-// exact Kaizian logo screen Plymouth renders (/var/lib/omarchy/login/shutdown.png,
+// exact Kaizian logo screen Plymouth renders (/var/lib/kaizian/login/shutdown.png,
 // falling back to default/plymouth/shutdown.png), matching Plymouth's
 // device-scale and integer-scale geometry so the handoff from Hyprland to
 // Plymouth has no black gap or icon jump.
@@ -13,9 +13,9 @@ Item {
   id: root
 
   readonly property size referenceCanvasSize: Qt.size(3840, 2160)
-  readonly property string themedImageUrl: Util.fileUrl("/var/lib/omarchy/login/shutdown.png")
+  readonly property string themedImageUrl: Util.fileUrl("/var/lib/kaizian/login/shutdown.png")
   readonly property string fallbackImageUrl: {
-    var path = Quickshell.env("OMARCHY_PATH")
+    var path = Quickshell.env("KAIZIAN_PATH")
     return path ? Util.fileUrl(path + "/default/plymouth/shutdown.png") : ""
   }
 
@@ -137,7 +137,7 @@ Item {
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-      WlrLayershell.namespace: "omarchy-shutdown"
+      WlrLayershell.namespace: "kaizian-shutdown"
 
       MouseArea {
         anchors.fill: parent

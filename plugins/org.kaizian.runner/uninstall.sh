@@ -17,7 +17,7 @@ while [[ $# -gt 0 ]]; do
     -h|--help)
       echo "Usage: uninstall.sh [--hotkey] [--remove-plugin]"
       echo "  --hotkey         Delete ~/.config/hypr/noblerunner.lua and its require line"
-      echo "  --remove-plugin  Remove the hotkey too, then run: omarchy plugin remove $PLUGIN_ID"
+      echo "  --remove-plugin  Remove the hotkey too, then run: kaizian plugin remove $PLUGIN_ID"
       exit 0
       ;;
     *) echo "unknown option: $1" >&2; exit 1 ;;
@@ -46,9 +46,9 @@ else
 fi
 
 if [[ "$REMOVE_PLUGIN" -eq 1 ]]; then
-  omarchy plugin remove "$PLUGIN_ID" --yes
+  kaizian plugin remove "$PLUGIN_ID" --yes
 else
-  info "The plugin is still installed. Remove it with: omarchy plugin remove $PLUGIN_ID"
+  info "The plugin is still installed. Remove it with: kaizian plugin remove $PLUGIN_ID"
 fi
 
 info "Settings and history were kept under ~/.config/noblerunner and ~/.local/share/noblerunner"

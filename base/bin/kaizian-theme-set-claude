@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Sync the generated Kaizian theme to Claude Code
-# omarchy:args=[--activate]
-# omarchy:hidden=true
+# kaizian:summary=Sync the generated Kaizian theme to Claude Code
+# kaizian:args=[--activate]
+# kaizian:hidden=true
 
 set -euo pipefail
 
-CLAUDE_SOURCE_PATH="$HOME/.local/state/omarchy/current/theme/claude.json"
+CLAUDE_SOURCE_PATH="$HOME/.local/state/kaizian/current/theme/claude.json"
 CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-CLAUDE_THEME_PATH="$CLAUDE_CONFIG_DIR/themes/omarchy.json"
+CLAUDE_THEME_PATH="$CLAUDE_CONFIG_DIR/themes/kaizian.json"
 CLAUDE_SETTINGS_PATH="$CLAUDE_CONFIG_DIR/settings.json"
 CLAUDE_ACTIVATE=0
 
@@ -51,12 +51,12 @@ write_setting_theme() {
 
   if [[ -f $CLAUDE_SETTINGS_PATH ]]; then
     tmp=$(mktemp "$CLAUDE_SETTINGS_PATH.XXXXXX")
-    jq '.theme = "custom:omarchy"' "$CLAUDE_SETTINGS_PATH" >"$tmp"
+    jq '.theme = "custom:kaizian"' "$CLAUDE_SETTINGS_PATH" >"$tmp"
     mv "$tmp" "$CLAUDE_SETTINGS_PATH"
   else
     cat >"$CLAUDE_SETTINGS_PATH" <<EOF
 {
-  "theme": "custom:omarchy"
+  "theme": "custom:kaizian"
 }
 EOF
   fi

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Focus a Hyprland window by application identity
-# omarchy:args=<app-name>
-# omarchy:examples=kaizian hyprland focus app Slack
+# kaizian:summary=Focus a Hyprland window by application identity
+# kaizian:args=<app-name>
+# kaizian:examples=kaizian hyprland focus app Slack
 
 usage() {
   echo "Usage: kaizian-hyprland-focus-app <app-name>" >&2
@@ -13,7 +13,7 @@ app=${1:-}
 [[ -n $app ]] || usage
 
 # Agent terminals notify as kitty/foot/etc. while their shared window class is
-# org.omarchy.agent, leaving the terminal name only in initialTitle. So match
+# org.kaizian.agent, leaving the terminal name only in initialTitle. So match
 # by class first, then fall back to the launch-time title of agent windows.
 # Among several matches take the one focused last, which is also the window a
 # browser hands a new tab to.
@@ -24,7 +24,7 @@ address=$(
        sort_by(.focusHistoryID) |
        first(
          (.[] | select(matches(.class))),
-         (.[] | select(.initialClass == "org.omarchy.agent" and matches(.initialTitle)))
+         (.[] | select(.initialClass == "org.kaizian.agent" and matches(.initialTitle)))
        ).address // empty'
 )
 

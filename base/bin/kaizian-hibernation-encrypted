@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Check that every disk swap a hibernation image can go to is encrypted
+# kaizian:summary=Check that every disk swap a hibernation image can go to is encrypted
 
 found=0
 

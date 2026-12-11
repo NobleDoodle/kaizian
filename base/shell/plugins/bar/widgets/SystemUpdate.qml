@@ -6,7 +6,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "omarchy.system-update"
+  moduleName: "kaizian.system-update"
 
   property bool updateAvailable: false
   // A refresh asked for while a check is running (say, the network coming back
@@ -29,7 +29,7 @@ BarWidget {
   implicitHeight: button.implicitHeight
 
   ShellIpc {
-    target: "omarchy.system-update"
+    target: "kaizian.system-update"
 
     function refresh(): void {
       root.broadcast("refresh")

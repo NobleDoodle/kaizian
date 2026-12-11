@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Check whether an external monitor is active in Hyprland
-# omarchy:hidden=true
+# kaizian:summary=Check whether an external monitor is active in Hyprland
+# kaizian:hidden=true
 
 # Hyprland stands in a FALLBACK output when no real monitor is enabled. It is
 # not an external display, so counting it would keep the internal panel off

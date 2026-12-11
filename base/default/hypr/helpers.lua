@@ -77,7 +77,7 @@ local shell_shortcuts = nil
 local function shell_shortcut_registered(name)
   if not shell_shortcuts then
     shell_shortcuts = {}
-    local file = io.open(paths.omarchy_path .. "/default/omarchy/shortcuts", "r")
+    local file = io.open(paths.kaizian_path .. "/default/kaizian/shortcuts", "r")
     if file then
       for line in file:lines() do
         local kind, target = line:match("^(%a+)%s+(%S+)%s*$")
@@ -97,7 +97,7 @@ end
 local function shell_dispatcher(kind, target, command)
   local name = kind .. "." .. target
   if shell_shortcut_registered(name) then
-    return hl.dsp.global("omarchy:" .. name)
+    return hl.dsp.global("kaizian:" .. name)
   end
 
   return command
@@ -108,8 +108,8 @@ local function command_from(value, description)
     return value
   end
 
-  if value.omarchy then
-    return "omarchy-launch-" .. value.omarchy
+  if value.kaizian then
+    return "kaizian-launch-" .. value.kaizian
   elseif value.menu then
     return shell_dispatcher("menu", value.menu, "kaizian-menu toggle " .. shell_quote(value.menu))
   elseif value.panel then
@@ -147,18 +147,18 @@ local function command_from(value, description)
 end
 
 function o.preinstalled_bindings_enabled()
-  if _G.omarchy_preinstalled_bindings ~= nil then
-    return _G.omarchy_preinstalled_bindings == true
+  if _G.kaizian_preinstalled_bindings ~= nil then
+    return _G.kaizian_preinstalled_bindings == true
   end
 
-  return not file_exists((os.getenv("HOME") or "") .. "/.local/state/omarchy/preinstalls-removed")
+  return not file_exists((os.getenv("HOME") or "") .. "/.local/state/kaizian/preinstalls-removed")
 end
 
 -- The region this machine was installed for (docs/regions.md).
 function o.region()
-  local path = os.getenv("OMARCHY_REGION_FILE")
+  local path = os.getenv("KAIZIAN_REGION_FILE")
   if not path or path == "" then
-    path = "/etc/omarchy/region"
+    path = "/etc/kaizian/region"
   end
 
   local file = io.open(path, "r")
@@ -248,7 +248,7 @@ function o.launch_sole(match, command)
 end
 
 function o.bind_toggle(keys, description, toggle, options)
-  o.bind(keys, description, "omarchy-toggle-" .. toggle, options)
+  o.bind(keys, description, "kaizian-toggle-" .. toggle, options)
 end
 
 -- Hyprland starts a fresh Lua state on every reload, so a hold binding would
@@ -263,7 +263,7 @@ local function hold_marker(keys)
     return nil
   end
 
-  return runtime .. "/hypr/" .. signature .. "/omarchy-held-" .. keys:gsub("[^%w]", "_")
+  return runtime .. "/hypr/" .. signature .. "/kaizian-held-" .. keys:gsub("[^%w]", "_")
 end
 
 -- Bind one action to a key's press and another to its release, as for
@@ -352,8 +352,8 @@ function o.software_rendering_defaults()
     return false
   end
 
-  return file_exists(runtime .. "/hypr/" .. signature .. "/omarchy-software-rendering")
-    and not file_exists(paths.home .. "/.local/state/omarchy/toggles/animations-without-gpu")
+  return file_exists(runtime .. "/hypr/" .. signature .. "/kaizian-software-rendering")
+    and not file_exists(paths.home .. "/.local/state/kaizian/toggles/animations-without-gpu")
 end
 
 -- What makes apps float on their own account, so a floating workspace can

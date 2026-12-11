@@ -14,7 +14,7 @@
 #      canonicalize to the mpvpaper executable resolved from PATH. argv[0]
 #      is chosen by the process itself and proves nothing.
 #   2. state — the Kaizian current-background symlink, OMISSION_BACKGROUND_LINK
-#      (default $HOME/.local/state/omarchy/current/background).
+#      (default $HOME/.local/state/kaizian/current/background).
 #
 # Safety: argv bytes from other processes are only ever compared or passed as
 # quoted arguments to realpath(1) — never evaluated or interpolated into
@@ -231,7 +231,7 @@ main() {
 
   link=${OMISSION_BACKGROUND_LINK:-}
   if [[ -z $link && -n ${HOME:-} ]]; then
-    link=$HOME/.local/state/omarchy/current/background
+    link=$HOME/.local/state/kaizian/current/background
   fi
   if [[ -n $link ]] && resolve_local "$link"; then
     emit_result "$RESOLVED" state

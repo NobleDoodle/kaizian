@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Move from Chromium to Google Chrome as the default browser
-# omarchy:args=[--offer]
-# omarchy:hidden=true
+# kaizian:summary=Move from Chromium to Google Chrome as the default browser
+# kaizian:args=[--offer]
+# kaizian:hidden=true
 
 set -e
 
@@ -15,7 +15,7 @@ if [[ ${1:-} == "--offer" ]]; then
     --action "$(kaizian-i18n default.chromeOfferDismiss)" true
 fi
 
-lock="${XDG_RUNTIME_DIR:-/tmp/omarchy-$EUID}/omarchy-update.lock"
+lock="${XDG_RUNTIME_DIR:-/tmp/kaizian-$EUID}/kaizian-update.lock"
 
 update_running() {
   [[ -f $lock ]] && ! flock -n "$lock" true
@@ -53,11 +53,11 @@ if pkill -x chromium; then
   done
 fi
 
-mapfile -t pinned < <(omarchy-dock pinned)
+mapfile -t pinned < <(kaizian-dock pinned)
 for i in "${!pinned[@]}"; do
   if [[ ${pinned[i]} == "chromium" ]]; then
     pinned[i]=google-chrome
-    omarchy-dock pinned "${pinned[@]}" >/dev/null
+    kaizian-dock pinned "${pinned[@]}" >/dev/null
   fi
 done
 

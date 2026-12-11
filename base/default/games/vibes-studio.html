@@ -2782,7 +2782,7 @@
         m.fillStyle = PLATE; m.fillRect(0, top - 2, cv.width, lines.length * tall + 4);
         lines.forEach((line, n) => write(line.length > room ? line.slice(0, room - 3) + '...' : line, small, INK, cx, top + n * tall, null, 800, m));
       } else {
-        const scroll = `   ... VIBES CREW PROUDLY PRESENTS ... ${prompt} ... CODED IN ${clock} AND COUNTING ... GREETZ TO ALL OMARCHY SCENERS ...   `;
+        const scroll = `   ... VIBES CREW PROUDLY PRESENTS ... ${prompt} ... CODED IN ${clock} AND COUNTING ... GREETZ TO ALL KAIZIAN SCENERS ...   `;
         const step = Math.round(fat * 0.65), slide = (t * 62) % (scroll.length * step);
         for (let x = -step - (slide % step), k = Math.floor(slide / step); x < MW + step; x += step, k++) {
           const ch = scroll[k % scroll.length];

@@ -1,15 +1,15 @@
 #!/usr/bin/python3
 
-# omarchy:summary=Control wired Ethernet interfaces, profiles, DHCP, and static IPv4
-# omarchy:group=network
-# omarchy:subcommand=status [--json] — Show Ethernet interfaces, carrier, link speed, and IP details
-# omarchy:subcommand=list [--json] — List saved Ethernet connection profiles
-# omarchy:subcommand=connect [interface|profile] [--json] — Connect an Ethernet interface or profile
-# omarchy:subcommand=disconnect [interface] [--json] — Disconnect an Ethernet interface
-# omarchy:subcommand=dhcp [interface|profile] [--json] — Configure an Ethernet connection for automatic DHCP
-# omarchy:subcommand=static <ip/prefix> --gateway <gw> [--dns <ip,...>] [interface|profile] — Set a static IPv4 address
-# omarchy:subcommand=forget <profile|uuid> [--json] — Delete saved Ethernet connection profile(s)
-# omarchy:examples=kaizian network ethernet status | kaizian network ethernet connect | kaizian network ethernet static 192.168.1.50/24 --gateway 192.168.1.1 --dns 1.1.1.1 | kaizian network ethernet dhcp
+# kaizian:summary=Control wired Ethernet interfaces, profiles, DHCP, and static IPv4
+# kaizian:group=network
+# kaizian:subcommand=status [--json] — Show Ethernet interfaces, carrier, link speed, and IP details
+# kaizian:subcommand=list [--json] — List saved Ethernet connection profiles
+# kaizian:subcommand=connect [interface|profile] [--json] — Connect an Ethernet interface or profile
+# kaizian:subcommand=disconnect [interface] [--json] — Disconnect an Ethernet interface
+# kaizian:subcommand=dhcp [interface|profile] [--json] — Configure an Ethernet connection for automatic DHCP
+# kaizian:subcommand=static <ip/prefix> --gateway <gw> [--dns <ip,...>] [interface|profile] — Set a static IPv4 address
+# kaizian:subcommand=forget <profile|uuid> [--json] — Delete saved Ethernet connection profile(s)
+# kaizian:examples=kaizian network ethernet status | kaizian network ethernet connect | kaizian network ethernet static 192.168.1.50/24 --gateway 192.168.1.1 --dns 1.1.1.1 | kaizian network ethernet dhcp
 
 """Human- and agent-friendly CLI for wired Ethernet management via NetworkManager."""
 
@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 USAGE = """\
-Usage: omarchy network ethernet [--json] <command> [args...]
+Usage: kaizian network ethernet [--json] <command> [args...]
 
   status [interface] [--json]           Show Ethernet interfaces, carrier, speed, and IP
   list [--json]                         List saved Ethernet connection profiles
@@ -93,7 +93,7 @@ def nm_parse_kv(output: str) -> dict[str, list[str]]:
 
 
 def sysfs_read(iface: str, attr: str) -> str:
-    net_root = os.environ.get("OMARCHY_NET_CLASS_PATH", "/sys/class/net")
+    net_root = os.environ.get("KAIZIAN_NET_CLASS_PATH", "/sys/class/net")
     try:
         with open(os.path.join(net_root, iface, attr), "r", encoding="utf-8") as fh:
             return fh.read().strip()
@@ -355,7 +355,7 @@ def strip_double_dash(args: list[str]) -> list[str]:
 def cmd_connect(args: list[str], as_json: bool) -> int:
     pos = strip_double_dash(args)
     if len(pos) > 1:
-        raise UsageError("Usage: omarchy network ethernet connect [interface|profile]")
+        raise UsageError("Usage: kaizian network ethernet connect [interface|profile]")
     target = pos[0] if pos else None
     devs = ethernet_devices()
     profiles = saved_ethernet_profiles()
@@ -391,7 +391,7 @@ def cmd_connect(args: list[str], as_json: bool) -> int:
 def cmd_disconnect(args: list[str], as_json: bool) -> int:
     pos = strip_double_dash(args)
     if len(pos) > 1:
-        raise UsageError("Usage: omarchy network ethernet disconnect [interface]")
+        raise UsageError("Usage: kaizian network ethernet disconnect [interface]")
     dev = pick_ethernet_device(pos[0] if pos else None)
     if dev["state"] not in IDLE_DEVICE_STATES:
         run_cmd(["nmcli", "device", "disconnect", dev["device"]], check=True)
@@ -406,7 +406,7 @@ def cmd_disconnect(args: list[str], as_json: bool) -> int:
 def cmd_dhcp(args: list[str], as_json: bool) -> int:
     pos = strip_double_dash(args)
     if len(pos) > 1:
-        raise UsageError("Usage: omarchy network ethernet dhcp [interface|profile]")
+        raise UsageError("Usage: kaizian network ethernet dhcp [interface|profile]")
     prof, iface = resolve_profile_for_target(pos[0] if pos else None)
     run_cmd(
         [
@@ -476,7 +476,7 @@ def cmd_static(args: list[str], as_json: bool) -> int:
 
     if not cidr or not gateway:
         raise UsageError(
-            "Usage: omarchy network ethernet static <ip/prefix> --gateway <gw> [--dns <ip,...>] [interface|profile]"
+            "Usage: kaizian network ethernet static <ip/prefix> --gateway <gw> [--dns <ip,...>] [interface|profile]"
         )
 
     if "/" not in cidr:
@@ -555,7 +555,7 @@ def cmd_static(args: list[str], as_json: bool) -> int:
 def cmd_forget(args: list[str], as_json: bool) -> int:
     pos = strip_double_dash(args)
     if len(pos) != 1:
-        raise UsageError("Usage: omarchy network ethernet forget <profile|uuid>")
+        raise UsageError("Usage: kaizian network ethernet forget <profile|uuid>")
     target = pos[0]
     matches = [p for p in saved_ethernet_profiles() if p["uuid"] == target or p["name"] == target]
     if not matches:
@@ -610,7 +610,7 @@ def main(argv: list[str]) -> int:
     if cmd == "status":
         pos = strip_double_dash(rest)
         if len(pos) > 1:
-            raise UsageError("Usage: omarchy network ethernet status [interface]")
+            raise UsageError("Usage: kaizian network ethernet status [interface]")
         devs = ethernet_devices()
         if pos:
             devs = [d for d in devs if d["device"] == pos[0]]
@@ -621,7 +621,7 @@ def main(argv: list[str]) -> int:
 
     if cmd == "list":
         if strip_double_dash(rest):
-            raise UsageError("Usage: omarchy network ethernet list")
+            raise UsageError("Usage: kaizian network ethernet list")
         print_ethernet_profiles(saved_ethernet_profiles(), as_json)
         return 0
 

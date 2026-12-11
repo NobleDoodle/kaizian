@@ -2,7 +2,7 @@
 # — language, keyboard, account, hostname, timezone — the table they are reviewed
 # in, plus the rules those answers are checked against. Shared by the two places that ask them: the ISO
 # configurator's user step and this package's first-boot owner setup
-# (omarchy-provision-owner). Sourced by both, so the copies cannot drift the way
+# (kaizian-provision-owner). Sourced by both, so the copies cannot drift the way
 # the keyboard list already did.
 #
 # The form also holds the XKB layout of each keymap in that list that systemd's
@@ -26,20 +26,20 @@
 # keyboard_input_method, keyboard_xkb_layout, username,
 # password, password_confirmation, full_name, email_address, hostname, timezone.
 #
-# Callers may also set OMARCHY_FORM_LANGUAGE (a language registry code for the
-# form's text), OMARCHY_FORM_KEYBOARD_DEFAULT (a layout label to preselect),
-# OMARCHY_FORM_TIMEZONE_DEFAULT (a timezone that beats the network's guess) and
-# OMARCHY_FORM_TIMEZONE_FALLBACK (one used only when that guess fails).
-# omarchy_prompt_language sets the first and, from the language picked, the
+# Callers may also set KAIZIAN_FORM_LANGUAGE (a language registry code for the
+# form's text), KAIZIAN_FORM_KEYBOARD_DEFAULT (a layout label to preselect),
+# KAIZIAN_FORM_TIMEZONE_DEFAULT (a timezone that beats the network's guess) and
+# KAIZIAN_FORM_TIMEZONE_FALLBACK (one used only when that guess fails).
+# kaizian_prompt_language sets the first and, from the language picked, the
 # second and fourth.
 
 # The form is drawn on the Linux console, whose font (console-font.sh) covers
 # Latin, Cyrillic and Greek. These are the languages it can be read in there;
 # any other is listed under its English name and leaves the form in English.
-OMARCHY_FORM_CONSOLE_LANGUAGES='bg ca cs da de el en es-MX et fi fil fr ga hr hu id is it lt lv ms nl no pl pt pt-BR ro ru sk sl sr sv sw tr uk uz'
+KAIZIAN_FORM_CONSOLE_LANGUAGES='bg ca cs da de el en es-MX et fi fil fr ga hr hu id is it lt lv ms nl no pl pt pt-BR ro ru sk sl sr sv sw tr uk uz'
 
-OMARCHY_FORM_BACK=1
-OMARCHY_FORM_SIGNAL=130
+KAIZIAN_FORM_BACK=1
+KAIZIAN_FORM_SIGNAL=130
 
 # How every screen of the form looks. gum's key hints ("enter submit") are
 # hardcoded English and add nothing to prompts that already say what to do.
@@ -61,7 +61,7 @@ export COLORTERM=${COLORTERM:-yes}
 # so an alphabetical English (US) landed deep enough to sit alone at the edge
 # of a page of layouts nobody scanning for it reads. Up here the default and
 # its variants are the first thing on screen no matter how the list grows.
-OMARCHY_KEYBOARD_LAYOUTS=$'English (US)|us
+KAIZIAN_KEYBOARD_LAYOUTS=$'English (US)|us
 English (UK)|uk
 English (US, Dvorak)|dvorak
 English (US, Colemak)|colemak
@@ -119,7 +119,7 @@ Ukrainian|ua'
 # kbd's cz is QWERTY, and bg-cp1251 is phonetic. A non-Latin layout keeps US as
 # its second layout, so the shared password stays typeable. Prints "layout
 # variant options" with "-" for an empty field, or returns 1 for other keymaps.
-omarchy_keymap_xkb_extra() {
+kaizian_keymap_xkb_extra() {
   local layout variant=- options=- switch=grp:shifts_toggle,grp_led:scroll
   case $1 in
     colemak) layout=us variant=colemak ;;
@@ -136,14 +136,14 @@ omarchy_keymap_xkb_extra() {
 }
 
 # Prints the /etc/vconsole.conf XKB lines for a keymap that
-# omarchy_keymap_xkb_extra knows, or returns 1. systemd-firstboot and localectl
+# kaizian_keymap_xkb_extra knows, or returns 1. systemd-firstboot and localectl
 # write XKB lines only for keymaps in kbd-model-map. Hyprland, the login screen
 # and the boot splash read the layout from these lines. The ISO and first-boot
 # setup add them when they write the keymap of the installed system, and the
 # boot splash's migration on a machine set up before them.
-omarchy_keymap_xkb_settings() {
+kaizian_keymap_xkb_settings() {
   local layout variant options
-  read -r layout variant options < <(omarchy_keymap_xkb_extra "$1") || return 1
+  read -r layout variant options < <(kaizian_keymap_xkb_extra "$1") || return 1
 
   printf 'XKBLAYOUT=%s\nXKBMODEL=pc105\n' "$layout"
   [[ $variant == "-" ]] || printf 'XKBVARIANT=%s\n' "$variant"
@@ -151,14 +151,14 @@ omarchy_keymap_xkb_settings() {
   printf 'XKBOPTIONS=terminate:ctrl_alt_bksp%s\n' "${options:+,$options}"
 }
 
-OMARCHY_USERNAME_PATTERN='^[a-z_][a-z0-9_-]*[$]?$'
-OMARCHY_RESERVED_USERNAMES='^(root|bin|daemon|mail|ftp|http|nobody|dbus|systemd-coredump|systemd-network|systemd-oom|systemd-journal-remote|systemd-resolve|systemd-timesync|tss|uuidd|alpm|git|avahi|cups|cups-browsed|lp|_talkd|polkitd|rtkit|qemu|brltty|gluster|rpc|libvirt-qemu|pcscd|nvidia-persistenced|sddm|greeter)$'
-OMARCHY_HOSTNAME_PATTERN='^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
-OMARCHY_HOSTNAME_DEFAULT='omarchy'
+KAIZIAN_USERNAME_PATTERN='^[a-z_][a-z0-9_-]*[$]?$'
+KAIZIAN_RESERVED_USERNAMES='^(root|bin|daemon|mail|ftp|http|nobody|dbus|systemd-coredump|systemd-network|systemd-oom|systemd-journal-remote|systemd-resolve|systemd-timesync|tss|uuidd|alpm|git|avahi|cups|cups-browsed|lp|_talkd|polkitd|rtkit|qemu|brltty|gluster|rpc|libvirt-qemu|pcscd|nvidia-persistenced|sddm|greeter)$'
+KAIZIAN_HOSTNAME_PATTERN='^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
+KAIZIAN_HOSTNAME_DEFAULT='kaizian'
 
 # Installer targets are empty, so any account is fair game; first-boot setup
 # overrides this because its machine already has users.
-omarchy_username_taken() { return 1; }
+kaizian_username_taken() { return 1; }
 
 # `x=$(gum ...) && status=0 || status=$?` rather than a bare assignment followed
 # by `status=$?`: one caller runs under `set -e`, where a cancelled prompt is a
@@ -167,30 +167,30 @@ omarchy_username_taken() { return 1; }
 # Install media for one market can leave its keyboard and timezone choices for
 # a first-boot owner setup: plain KEY=value lines, read as data. The live
 # installer sets the same defaults in its environment instead.
-omarchy_form_defaults=${OMARCHY_FORM_DEFAULTS:-/etc/omarchy/form-defaults}
-if [[ -r $omarchy_form_defaults ]]; then
-  while IFS='=' read -r omarchy_form_key omarchy_form_value; do
-    case "$omarchy_form_key" in
-      KEYBOARD) : "${OMARCHY_FORM_KEYBOARD_DEFAULT:=$omarchy_form_value}" ;;
-      TIMEZONE) : "${OMARCHY_FORM_TIMEZONE_DEFAULT:=$omarchy_form_value}" ;;
+kaizian_form_defaults=${KAIZIAN_FORM_DEFAULTS:-/etc/kaizian/form-defaults}
+if [[ -r $kaizian_form_defaults ]]; then
+  while IFS='=' read -r kaizian_form_key kaizian_form_value; do
+    case "$kaizian_form_key" in
+      KEYBOARD) : "${KAIZIAN_FORM_KEYBOARD_DEFAULT:=$kaizian_form_value}" ;;
+      TIMEZONE) : "${KAIZIAN_FORM_TIMEZONE_DEFAULT:=$kaizian_form_value}" ;;
     esac
-  done <"$omarchy_form_defaults"
-  unset omarchy_form_key omarchy_form_value
+  done <"$kaizian_form_defaults"
+  unset kaizian_form_key kaizian_form_value
 fi
 # A layout the caller or the install media named: the one a language's own
 # layout does not replace.
-omarchy_form_keyboard_preset=${OMARCHY_FORM_KEYBOARD_DEFAULT:-}
+kaizian_form_keyboard_preset=${KAIZIAN_FORM_KEYBOARD_DEFAULT:-}
 
 # The form's strings live in Kaizian's CLI catalogs, which the live ISO carries
-# too. The caller names the language in OMARCHY_FORM_LANGUAGE; English fills in.
-omarchy_form_i18n=${OMARCHY_PATH:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}/default/i18n
+# too. The caller names the language in KAIZIAN_FORM_LANGUAGE; English fills in.
+kaizian_form_i18n=${KAIZIAN_PATH:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}/default/i18n
 
-# omarchy_form_text <key> [args...]: the string, %1.. filled from the arguments.
-omarchy_form_text() {
-  local language=${OMARCHY_FORM_LANGUAGE:-en} text key=$1 arg i=1
-  local -a catalogs=("$omarchy_form_i18n/en/cli.json")
-  [[ $language =~ ^[a-z]{2,3}(-[A-Z]{2})?$ && -r $omarchy_form_i18n/$language/cli.json ]] &&
-    catalogs=("$omarchy_form_i18n/$language/cli.json" "${catalogs[@]}")
+# kaizian_form_text <key> [args...]: the string, %1.. filled from the arguments.
+kaizian_form_text() {
+  local language=${KAIZIAN_FORM_LANGUAGE:-en} text key=$1 arg i=1
+  local -a catalogs=("$kaizian_form_i18n/en/cli.json")
+  [[ $language =~ ^[a-z]{2,3}(-[A-Z]{2})?$ && -r $kaizian_form_i18n/$language/cli.json ]] &&
+    catalogs=("$kaizian_form_i18n/$language/cli.json" "${catalogs[@]}")
   text=$(jq -rn --arg key "$1" 'first(inputs | .[$key] // empty) // empty' "${catalogs[@]}" 2>/dev/null) || text=""
   text=${text:-$key}
   shift
@@ -202,16 +202,16 @@ omarchy_form_text() {
 }
 
 # Beside this file in the runtime, and beside the copy the ISO vendors.
-omarchy_form_language_defaults=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/language-defaults.json
+kaizian_form_language_defaults=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/language-defaults.json
 
-omarchy_form_language_drawn() {
-  [[ " $OMARCHY_FORM_CONSOLE_LANGUAGES " == *" $1 "* ]]
+kaizian_form_language_drawn() {
+  [[ " $KAIZIAN_FORM_CONSOLE_LANGUAGES " == *" $1 "* ]]
 }
 
-omarchy_form_language_label() {
+kaizian_form_language_label() {
   local field=englishName
-  omarchy_form_language_drawn "$1" && field=name
-  jq -r --arg code "$1" --arg field "$field" '.[$code][$field] // $code' "$omarchy_form_i18n/locales.json" 2>/dev/null || printf '%s' "$1"
+  kaizian_form_language_drawn "$1" && field=name
+  jq -r --arg code "$1" --arg field "$field" '.[$code][$field] // $code' "$kaizian_form_i18n/locales.json" 2>/dev/null || printf '%s' "$1"
 }
 
 # What follows from the language: the form's own text, the layout preselected
@@ -220,45 +220,45 @@ omarchy_form_language_label() {
 # no single country (English, Arabic, Swahili, Tamil) falls back to UTC: with
 # no fallback the timezone step opens on a search, where Enter takes the first
 # zone, Africa/Abidjan.
-omarchy_form_use_language() {
-  local defaults=$omarchy_form_language_defaults keyboard_default="" timezone_default=""
+kaizian_form_use_language() {
+  local defaults=$kaizian_form_language_defaults keyboard_default="" timezone_default=""
   language=$1
-  OMARCHY_FORM_LANGUAGE=en
-  omarchy_form_language_drawn "$language" && OMARCHY_FORM_LANGUAGE=$language
+  KAIZIAN_FORM_LANGUAGE=en
+  kaizian_form_language_drawn "$language" && KAIZIAN_FORM_LANGUAGE=$language
 
   if [[ -r $defaults ]]; then
     keyboard_default=$(jq -r --arg code "$language" '.[$code].keyboard // empty' "$defaults" 2>/dev/null) || keyboard_default=""
     timezone_default=$(jq -r --arg code "$language" '.[$code].timezone // empty' "$defaults" 2>/dev/null) || timezone_default=""
   fi
-  OMARCHY_FORM_KEYBOARD_DEFAULT=${omarchy_form_keyboard_preset:-${keyboard_default:-English (US)}}
-  OMARCHY_FORM_TIMEZONE_FALLBACK=${timezone_default:-UTC}
+  KAIZIAN_FORM_KEYBOARD_DEFAULT=${kaizian_form_keyboard_preset:-${keyboard_default:-English (US)}}
+  KAIZIAN_FORM_TIMEZONE_FALLBACK=${timezone_default:-UTC}
 }
 
 # Every Kaizian language, English first and the rest alphabetical by what is
 # shown, with the current one selected.
-omarchy_prompt_language() {
+kaizian_prompt_language() {
   local choice status drawn languages
-  drawn=$(jq -Rn --arg s "$OMARCHY_FORM_CONSOLE_LANGUAGES" '$s | split(" ")')
+  drawn=$(jq -Rn --arg s "$KAIZIAN_FORM_CONSOLE_LANGUAGES" '$s | split(" ")')
   languages=$(jq -r --argjson drawn "$drawn" '
       to_entries
       | map({code: .key, label: (if (.key | IN($drawn[])) then .value.name else .value.englishName end)})
       | sort_by(.code != "en", (.label | sub("^Í"; "I") | sub("^Č"; "C") | ascii_downcase))
       | .[] | "\(.label)\t\(.code)"
-    ' "$omarchy_form_i18n/locales.json")
-  choice=$(gum choose --height 10 --label-delimiter $'\t' --selected "$(omarchy_form_language_label "${language:-en}")" \
-    --header "$(omarchy_form_text setupForm.languageHeader)" <<<"$languages") && status=0 || status=$?
+    ' "$kaizian_form_i18n/locales.json")
+  choice=$(gum choose --height 10 --label-delimiter $'\t' --selected "$(kaizian_form_language_label "${language:-en}")" \
+    --header "$(kaizian_form_text setupForm.languageHeader)" <<<"$languages") && status=0 || status=$?
   ((status == 0)) || return $status
   [[ -n $choice ]] || return 1
 
-  omarchy_form_use_language "$choice"
+  kaizian_form_use_language "$choice"
 }
 
-omarchy_prompt_keyboard() {
-  local choice status layouts default=${OMARCHY_FORM_KEYBOARD_DEFAULT:-English (US)}
-  layouts=$(cut -d'|' -f1 <<<"$OMARCHY_KEYBOARD_LAYOUTS")
+kaizian_prompt_keyboard() {
+  local choice status layouts default=${KAIZIAN_FORM_KEYBOARD_DEFAULT:-English (US)}
+  layouts=$(cut -d'|' -f1 <<<"$KAIZIAN_KEYBOARD_LAYOUTS")
   # gum splits --selected on commas, so "Chinese (Simplified, Pinyin)" needs them escaped.
   choice=$(gum choose --height 10 --selected "${default//,/\\,}" \
-    --header "$(omarchy_form_text setupForm.keyboardHeader)" <<<"$layouts") && status=0 || status=$?
+    --header "$(kaizian_form_text setupForm.keyboardHeader)" <<<"$layouts") && status=0 || status=$?
   ((status == 0)) || return $status
 
   local line selection=""
@@ -267,7 +267,7 @@ omarchy_prompt_keyboard() {
       selection=$line
       break
     fi
-  done <<<"$OMARCHY_KEYBOARD_LAYOUTS"
+  done <<<"$KAIZIAN_KEYBOARD_LAYOUTS"
   [[ -n $selection ]] || return 1
   IFS='|' read -r keyboard_label keyboard keyboard_input_method keyboard_xkb_layout <<< "$selection"
   keyboard_input_method=${keyboard_input_method:-none}
@@ -276,48 +276,48 @@ omarchy_prompt_keyboard() {
 
 # Root-side persistence. Console keymaps remain real keymaps; the input
 # preference survives separately for every user of the installed system.
-omarchy_persist_input_selection() {
+kaizian_persist_input_selection() {
   local target_root=${1:-} method=${keyboard_input_method:-none} layout=${keyboard_xkb_layout:-}
   case "$method" in none | mozc | hangul | pinyin | chewing | cangjie5) ;; *) return 1 ;; esac
   case "$layout" in "" | kr | kr:kr104 | la) ;; *) return 1 ;; esac
-  mkdir -p "$target_root/etc/omarchy"
-  printf 'INPUT_METHOD=%s\nXKB_LAYOUT=%s\n' "$method" "$layout" > "$target_root/etc/omarchy/input-method"
+  mkdir -p "$target_root/etc/kaizian"
+  printf 'INPUT_METHOD=%s\nXKB_LAYOUT=%s\n' "$method" "$layout" > "$target_root/etc/kaizian/input-method"
 }
 
-omarchy_prompt_username() {
+kaizian_prompt_username() {
   local status
   while true; do
-    username=$(gum input --placeholder "$(omarchy_form_text setupForm.usernamePlaceholder)" --prompt.foreground="#845DF9" --prompt "$(omarchy_form_text setupForm.usernamePrompt)") && status=0 || status=$?
+    username=$(gum input --placeholder "$(kaizian_form_text setupForm.usernamePlaceholder)" --prompt.foreground="#845DF9" --prompt "$(kaizian_form_text setupForm.usernamePrompt)") && status=0 || status=$?
     ((status == 0)) || return $status
 
-    if [[ "$username" =~ $OMARCHY_USERNAME_PATTERN ]]; then
-      if [[ "$username" =~ $OMARCHY_RESERVED_USERNAMES ]]; then
-        notice "$(omarchy_form_text setupForm.usernameReserved)" 1
-      elif omarchy_username_taken "$username"; then
-        notice "$(omarchy_form_text setupForm.usernameTaken)" 1
+    if [[ "$username" =~ $KAIZIAN_USERNAME_PATTERN ]]; then
+      if [[ "$username" =~ $KAIZIAN_RESERVED_USERNAMES ]]; then
+        notice "$(kaizian_form_text setupForm.usernameReserved)" 1
+      elif kaizian_username_taken "$username"; then
+        notice "$(kaizian_form_text setupForm.usernameTaken)" 1
       else
         return 0
       fi
     else
-      notice "$(omarchy_form_text setupForm.usernameInvalid)" 1
+      notice "$(kaizian_form_text setupForm.usernameInvalid)" 1
     fi
   done
 }
 
-omarchy_prompt_password() {
+kaizian_prompt_password() {
   local status
   while true; do
-    password=$(gum input --placeholder "$(omarchy_form_text setupForm.passwordPlaceholder)" --prompt.foreground="#845DF9" --password --prompt "$(omarchy_form_text setupForm.passwordPrompt)") && status=0 || status=$?
+    password=$(gum input --placeholder "$(kaizian_form_text setupForm.passwordPlaceholder)" --prompt.foreground="#845DF9" --password --prompt "$(kaizian_form_text setupForm.passwordPrompt)") && status=0 || status=$?
     ((status == 0)) || return $status
-    password_confirmation=$(gum input --placeholder "$(omarchy_form_text setupForm.confirmPlaceholder)" --prompt.foreground="#845DF9" --password --prompt "$(omarchy_form_text setupForm.confirmPrompt)") && status=0 || status=$?
+    password_confirmation=$(gum input --placeholder "$(kaizian_form_text setupForm.confirmPlaceholder)" --prompt.foreground="#845DF9" --password --prompt "$(kaizian_form_text setupForm.confirmPrompt)") && status=0 || status=$?
     ((status == 0)) || return $status
 
     if [[ -n "$password" && "$password" == "$password_confirmation" ]]; then
       return 0
     elif [[ -z "$password" ]]; then
-      notice "$(omarchy_form_text setupForm.passwordBlank)" 1
+      notice "$(kaizian_form_text setupForm.passwordBlank)" 1
     else
-      notice "$(omarchy_form_text setupForm.passwordMismatch)" 1
+      notice "$(kaizian_form_text setupForm.passwordMismatch)" 1
     fi
   done
 }
@@ -325,7 +325,7 @@ omarchy_prompt_password() {
 # Only ISO configurators from before kaizian-setup-git still call this.
 # Both fields are skippable with Return, so an empty value is a real answer and
 # only Esc/Ctrl+C end the prompt early.
-omarchy_prompt_identity() {
+kaizian_prompt_identity() {
   local status
   full_name=$(gum input --placeholder "Used for git authentication (hit return to skip)" --prompt.foreground="#845DF9" --prompt "Full name> ") && status=0 || status=$?
   ((status == 0)) || return $status
@@ -335,7 +335,7 @@ omarchy_prompt_identity() {
 
 # Lowercase letters and digits, every other run of characters one dash, none at
 # either end: "Dell Inc." is "dell-inc".
-omarchy_hostname_slug() {
+kaizian_hostname_slug() {
   sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' <<<"${1,,}"
 }
 
@@ -345,8 +345,8 @@ omarchy_hostname_slug() {
 # which is the name people know: XPS 14 9440, EliteBook 840 G10 Notebook PC,
 # Laptop 13 (AMD Ryzen 7040Series). Virtual machines are "vm", and placeholders
 # from boards nobody filled in are nothing.
-omarchy_hardware_name() {
-  local dmi=${OMARCHY_DMI_DIR:-/sys/class/dmi/id} tree=${OMARCHY_DEVICE_TREE_MODEL:-/proc/device-tree/model}
+kaizian_hardware_name() {
+  local dmi=${KAIZIAN_DMI_DIR:-/sys/class/dmi/id} tree=${KAIZIAN_DEVICE_TREE_MODEL:-/proc/device-tree/model}
   local vendor="" model="" maker first words
 
   if [[ -r $dmi/sys_vendor ]]; then
@@ -373,7 +373,7 @@ omarchy_hardware_name() {
   case ${vendor,,} in *"to be filled"* | *"system manufacturer"* | *"default string"* | *"not applicable"*) vendor="" ;; esac
   case ${model,,} in *"to be filled"* | *"system product name"* | *"default string"* | *"not applicable"*) model="" ;; esac
 
-  first=$(omarchy_hostname_slug "${vendor%% *}")
+  first=$(kaizian_hostname_slug "${vendor%% *}")
   case $first in
     asustek) maker=asus ;;
     micro-star) maker=msi ;;
@@ -383,7 +383,7 @@ omarchy_hardware_name() {
 
   # Drop what's in parentheses, and the maker's name where the model repeats
   # it (HP EliteBook, ASUS Zenbook).
-  read -ra words <<<"$(omarchy_hostname_slug "$(sed -E 's/\([^)]*\)//g' <<<"$model")" | tr - ' ')"
+  read -ra words <<<"$(kaizian_hostname_slug "$(sed -E 's/\([^)]*\)//g' <<<"$model")" | tr - ' ')"
   [[ -n ${words[0]:-} && (${words[0]} == "$maker" || ${words[0]} == "$first") ]] && words=("${words[@]:1}")
   model="${words[0]:-}${words[1]:-}"
 
@@ -392,12 +392,12 @@ omarchy_hardware_name() {
 
 # The hostname, made from the owner and the machine (dhh-dell-xps14) rather
 # than asked for; Setup > Network > Hostname changes it after install.
-omarchy_generate_hostname() {
+kaizian_generate_hostname() {
   local hardware
-  hardware=$(omarchy_hardware_name)
-  [[ -n ${hardware// /} ]] || hardware=$OMARCHY_HOSTNAME_DEFAULT
-  hostname=$(omarchy_hostname_slug "${username:0:30} $hardware")
-  [[ $hostname =~ $OMARCHY_HOSTNAME_PATTERN ]] || hostname=$OMARCHY_HOSTNAME_DEFAULT
+  hardware=$(kaizian_hardware_name)
+  [[ -n ${hardware// /} ]] || hardware=$KAIZIAN_HOSTNAME_DEFAULT
+  hostname=$(kaizian_hostname_slug "${username:0:30} $hardware")
+  [[ $hostname =~ $KAIZIAN_HOSTNAME_PATTERN ]] || hostname=$KAIZIAN_HOSTNAME_DEFAULT
 }
 
 # A fresh machine often hasn't joined a network yet, so the geo guess fails
@@ -408,22 +408,22 @@ omarchy_generate_hostname() {
 # searches every zone. Neither --value nor --selected does this. --value puts
 # the guess in the search, so typing "london" searches "Europe/Amsterdamlondon".
 # At limit 1, --selected prints that entry even after another one was picked.
-omarchy_prompt_timezone() {
+kaizian_prompt_timezone() {
   local guess status zones
   # A preset install media names its timezone; otherwise ask geo.omarchy.org,
   # Kaizian's own lookup of where this network is, and failing that take the
   # caller's fallback, like the language's capital.
-  guess=${OMARCHY_FORM_TIMEZONE_DEFAULT:-}
+  guess=${KAIZIAN_FORM_TIMEZONE_DEFAULT:-}
   [[ -n $guess ]] || guess=$(curl -fsS --max-time 5 https://geo.omarchy.org/ 2>/dev/null | jq -r '.timezone // empty' 2>/dev/null) || guess=""
-  [[ -n $guess ]] || guess=${OMARCHY_FORM_TIMEZONE_FALLBACK:-}
+  [[ -n $guess ]] || guess=${KAIZIAN_FORM_TIMEZONE_FALLBACK:-}
 
   zones=$(timedatectl list-timezones)
   if [[ -n $guess && $guess != *$'\n'* && $'\n'$zones$'\n' == *$'\n'"$guess"$'\n'* ]]; then
     zones=$(printf '%s\n' "$guess"; grep -vxF -- "$guess" <<<"$zones")
   fi
 
-  timezone=$(gum filter --height 10 --header "$(omarchy_form_text setupForm.timezoneHeader)" \
-    --placeholder "$(omarchy_form_text setupForm.timezonePlaceholder)" <<<"$zones") && status=0 || status=$?
+  timezone=$(gum filter --height 10 --header "$(kaizian_form_text setupForm.timezoneHeader)" \
+    --placeholder "$(kaizian_form_text setupForm.timezonePlaceholder)" <<<"$zones") && status=0 || status=$?
   ((status == 0)) || return $status
 
   [[ -n $timezone ]] || timezone="UTC"
@@ -432,19 +432,19 @@ omarchy_prompt_timezone() {
 # The answers in one table, and the question that ends the form: 0 they are
 # right, 1 they are to be changed (or Esc), 130 Ctrl+C. gum table ignores gum's
 # padding, so the caller passes the indent its other widgets get.
-omarchy_form_review() {
+kaizian_form_review() {
   local indent=${1:-}
   printf '%s\t%s\n' \
-    "$(omarchy_form_text setupForm.reviewField)" "$(omarchy_form_text setupForm.reviewValue)" \
-    "$(omarchy_form_text setupForm.reviewLanguage)" "$(omarchy_form_language_label "${language:-en}")" \
-    "$(omarchy_form_text setupForm.reviewKeyboard)" "${keyboard_label:-$keyboard}" \
-    "$(omarchy_form_text setupForm.reviewTimezone)" "$timezone" \
-    "$(omarchy_form_text setupForm.reviewUsername)" "$username" \
-    "$(omarchy_form_text setupForm.reviewPassword)" "$(printf "%${#password}s" | tr ' ' '*')" \
-    "$(omarchy_form_text setupForm.reviewHostname)" "$hostname" |
+    "$(kaizian_form_text setupForm.reviewField)" "$(kaizian_form_text setupForm.reviewValue)" \
+    "$(kaizian_form_text setupForm.reviewLanguage)" "$(kaizian_form_language_label "${language:-en}")" \
+    "$(kaizian_form_text setupForm.reviewKeyboard)" "${keyboard_label:-$keyboard}" \
+    "$(kaizian_form_text setupForm.reviewTimezone)" "$timezone" \
+    "$(kaizian_form_text setupForm.reviewUsername)" "$username" \
+    "$(kaizian_form_text setupForm.reviewPassword)" "$(printf "%${#password}s" | tr ' ' '*')" \
+    "$(kaizian_form_text setupForm.reviewHostname)" "$hostname" |
     gum table -s $'\t' -p | sed "s/^/$indent/"
 
   echo
-  gum confirm --affirmative "$(omarchy_form_text setupForm.reviewYes)" --negative "$(omarchy_form_text setupForm.reviewChange)" \
-    "$(omarchy_form_text setupForm.reviewPrompt)"
+  gum confirm --affirmative "$(kaizian_form_text setupForm.reviewYes)" --negative "$(kaizian_form_text setupForm.reviewChange)" \
+    "$(kaizian_form_text setupForm.reviewPrompt)"
 }

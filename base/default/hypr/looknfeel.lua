@@ -102,7 +102,7 @@ hl.animation({ leaf = "monitorAdded", enabled = false })
 -- docs/boot-splash.md). A running Hyprland an update reloads can predate the
 -- option.
 if hl.get_config("misc.startup_hold_layer") ~= nil then
-  hl.config({ misc = { startup_hold_layer = "overlay:omarchy-background" } })
+  hl.config({ misc = { startup_hold_layer = "overlay:kaizian-background" } })
 end
 
 -- Nor does Hyprland's own cursor show over that frame or the cover: none until

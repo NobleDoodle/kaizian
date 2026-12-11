@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Run a named hook from ~/.config/kaizian/hooks/<name> and ~/.config/kaizian/hooks/<name>.d/.
-# omarchy:args=[name] [args...]
+# kaizian:summary=Run a named hook from ~/.config/kaizian/hooks/<name> and ~/.config/kaizian/hooks/<name>.d/.
+# kaizian:args=[name] [args...]
 
 set -e
 
@@ -23,7 +23,7 @@ if [[ -z $HOOK || $HOOK == */* || $HOOK == "." || $HOOK == ".." ]]; then
   exit 2
 fi
 
-HOOK_PATH="$HOME/.config/omarchy/hooks/$1"
+HOOK_PATH="$HOME/.config/kaizian/hooks/$1"
 HOOK_DIR="$HOOK_PATH.d"
 shift
 

@@ -1,23 +1,23 @@
 #!/bin/bash
 
-# omarchy:summary=Show the current Kaizian dev-link state
-# omarchy:group=dev
+# kaizian:summary=Show the current Kaizian dev-link state
+# kaizian:group=dev
 
 set -euo pipefail
 
-default_target="/usr/share/omarchy"
-sudoers_file="/etc/sudoers.d/omarchy-dev-path"
+default_target="/usr/share/kaizian"
+sudoers_file="/etc/sudoers.d/kaizian-dev-path"
 configured="$default_target"
 conf_present=0
 linked=0
 
-if [[ -f /etc/omarchy.conf ]]; then
+if [[ -f /etc/kaizian.conf ]]; then
   conf_present=1
   configured=$(
-    OMARCHY_PATH=
+    KAIZIAN_PATH=
     # shellcheck disable=SC1091
-    . /etc/omarchy.conf
-    printf '%s' "${OMARCHY_PATH:-<empty>}"
+    . /etc/kaizian.conf
+    printf '%s' "${KAIZIAN_PATH:-<empty>}"
   )
   if [[ $configured != "$default_target" ]]; then
     linked=1
@@ -26,7 +26,7 @@ fi
 
 # /etc/sudoers.d is root-only, so report what sudo resolves rather than reading
 # the drop-in — and say so plainly instead of guessing when there is no cached
-# credential to ask with. A missing entry here is what makes `sudo omarchy-*`
+# credential to ask with. A missing entry here is what makes `sudo kaizian-*`
 # run the packaged copy of a command the checkout has changed.
 sudo_bin_dir() {
   local resolved
@@ -46,19 +46,19 @@ sudo_bin_dir() {
 
 if (( linked )); then
   echo "dev-link: configured"
-  echo "  /etc/omarchy.conf -> OMARCHY_PATH=$configured"
-  echo "  sudo resolves omarchy-* from: $(sudo_bin_dir)"
+  echo "  /etc/kaizian.conf -> KAIZIAN_PATH=$configured"
+  echo "  sudo resolves kaizian-* from: $(sudo_bin_dir)"
   echo "  status: reboot required before all session layers use this checkout"
 else
   echo "dev-link: inactive"
   if (( conf_present )); then
-    echo "  /etc/omarchy.conf -> OMARCHY_PATH=$configured (default guard)"
+    echo "  /etc/kaizian.conf -> KAIZIAN_PATH=$configured (default guard)"
   fi
 fi
 
-echo "  current shell:       OMARCHY_PATH=${OMARCHY_PATH:-<unset>}"
+echo "  current shell:       KAIZIAN_PATH=${KAIZIAN_PATH:-<unset>}"
 
-if [[ ${OMARCHY_PATH:-$default_target} != "$configured" ]]; then
+if [[ ${KAIZIAN_PATH:-$default_target} != "$configured" ]]; then
   echo
-  echo "Note: the running session does not match /etc/omarchy.conf. Reboot to settle it."
+  echo "Note: the running session does not match /etc/kaizian.conf. Reboot to settle it."
 fi

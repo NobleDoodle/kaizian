@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Print the CPU line of the About box, split in two when it overruns the box.
-# omarchy:args=[name|details]
-# omarchy:hidden=true
+# kaizian:summary=Print the CPU line of the About box, split in two when it overruns the box.
+# kaizian:args=[name|details]
+# kaizian:hidden=true
 
 # A row of the About box can't wrap on its own: fastfetch writes a value as one
 # line, and a newline inside one lands under the logo. So the CPU is two rows in

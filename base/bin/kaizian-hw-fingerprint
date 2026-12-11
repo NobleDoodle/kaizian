@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Returns true when a fingerprint reader is present
-# omarchy:hidden=true
+# kaizian:summary=Returns true when a fingerprint reader is present
+# kaizian:hidden=true
 
 # Detect straight from sysfs so this works before fprintd/usbutils are
 # installed (the fingerprint setup pulls those in). USB vendor IDs listed here
@@ -13,13 +13,13 @@
 # ESS"), so the product string can never carry them, while its touch devices
 # bind usbhid/i2c-hid and are rejected by the driver check below.
 fingerprint_vendors=" 27c6 138a 06cb 08ff 1c7a 147e 2808 "
-usb_devices_path="${OMARCHY_USB_DEVICES_PATH:-/sys/bus/usb/devices}"
+usb_devices_path="${KAIZIAN_USB_DEVICES_PATH:-/sys/bus/usb/devices}"
 
 # A reader the kernel drives without USB (a Mac's Touch ID, behind its Secure
 # Enclave) is the platform's to name: each line of its fingerprint-readers file
 # is a file (a shell glob) and the value that file reads once the reader is
 # usable (see docs/file-layout.md).
-platform_readers=/usr/share/omarchy-platform/fingerprint-readers
+platform_readers=/usr/share/kaizian-platform/fingerprint-readers
 if [[ -r $platform_readers ]]; then
   while IFS=$' \t\r' read -r reader_glob reader_value extra || [[ -n $reader_glob ]]; do
     [[ $reader_glob == /* && -n $reader_value && -z $extra ]] || continue

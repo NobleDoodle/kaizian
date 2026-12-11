@@ -31,7 +31,7 @@ BarIndicator {
   Component.onCompleted: refresh()
 
   // No polling: each probe is a hardened script plus sudo calls that can log.
-  // kaizian-sudo-passwordless refreshes omarchy.indicators on enable, disable
+  // kaizian-sudo-passwordless refreshes kaizian.indicators on enable, disable
   // and expiry instead.
   Connections {
     target: root.indicatorHost

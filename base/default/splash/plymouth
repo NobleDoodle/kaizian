@@ -1,14 +1,14 @@
 #!/usr/bin/ash
 # Stands in for Plymouth's client inside an initramfs built with the
-# omarchy-splash hook. The encrypt hook asks `plymouth --ping` whether a splash
+# kaizian-splash hook. The encrypt hook asks `plymouth --ping` whether a splash
 # is up and then hands the unlock to `plymouth ask-for-password
 # --command=...`, so those two follow Plymouth. `display-message` hands the
-# splash a text to show, such as omarchy-restore's. Anything else a hook tells
+# splash a text to show, such as kaizian-restore's. Anything else a hook tells
 # Plymouth is accepted and has nothing to do.
 #
 # This runs under the initramfs's busybox sh, like initramfs-tools' own scripts.
 
-run=/run/omarchy-splash
+run=/run/kaizian-splash
 
 alive() {
   [ -r "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null
@@ -80,7 +80,7 @@ wait_ready() {
 console() {
   local command=$1 tries=$2 status
 
-  /usr/lib/omarchy-splash/stop
+  /usr/lib/kaizian-splash/stop
   while :; do
     unlocked "$command" && return 0
     # Unquoted on purpose: Plymouth splits the command on spaces.
@@ -194,6 +194,6 @@ case $1 in
   --ping) alive "$run/session.pid" ;;
   ask-for-password) shift; ask_for_password "$@" ;;
   display-message) shift; display_message "$@" ;;
-  quit | --quit) /usr/lib/omarchy-splash/stop ;;
+  quit | --quit) /usr/lib/kaizian-splash/stop ;;
   *) exit 0 ;;
 esac

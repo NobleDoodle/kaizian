@@ -3,7 +3,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "omarchy.menu"
+  moduleName: "kaizian.menu"
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
@@ -13,13 +13,13 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     text: "\ue900"
-    fontFamily: "omarchy"
+    fontFamily: "kaizian"
     onPressed: function(button) {
       if (!root.bar) return
       if (button === Qt.RightButton) root.bar.run("xdg-terminal-exec")
       else if (root.bar.shell && typeof root.bar.shell.toggle === "function" && root.bar.shell.toggle("org.kaizian.runner", "{}")) return
-      else if (!root.bar.shell || typeof root.bar.shell.toggle !== "function" || !root.bar.shell.toggle("omarchy.menu", JSON.stringify({ menu: "root" })))
-        root.bar.run("kaizian-shell shell toggle omarchy.menu '{\"menu\":\"root\"}'")
+      else if (!root.bar.shell || typeof root.bar.shell.toggle !== "function" || !root.bar.shell.toggle("kaizian.menu", JSON.stringify({ menu: "root" })))
+        root.bar.run("kaizian-shell shell toggle kaizian.menu '{\"menu\":\"root\"}'")
     }
   }
 }

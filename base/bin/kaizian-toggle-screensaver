@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle screensaver availability
+# kaizian:summary=Toggle screensaver availability
 
 kaizian-toggle screensaver-off
 

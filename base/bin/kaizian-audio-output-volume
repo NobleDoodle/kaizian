@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Adjust output volume and show the Kaizian OSD
-# omarchy:args=<raise|lower|mute-toggle|+N|-N>
-# omarchy:examples=kaizian audio output volume raise | kaizian audio output volume lower | kaizian audio output volume mute-toggle | kaizian audio output volume +1
+# kaizian:summary=Adjust output volume and show the Kaizian OSD
+# kaizian:args=<raise|lower|mute-toggle|+N|-N>
+# kaizian:examples=kaizian audio output volume raise | kaizian audio output volume lower | kaizian audio output volume mute-toggle | kaizian audio output volume +1
 
 action="${1:-}"
 
@@ -53,7 +53,7 @@ esac
 
 if [[ $action == "mute-toggle" ]]; then
   runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
-  debounce_file="$runtime_dir/omarchy-audio-output-volume-mute-toggle.last"
+  debounce_file="$runtime_dir/kaizian-audio-output-volume-mute-toggle.last"
   now_us=${EPOCHREALTIME//[!0-9]/}
   now=$(( 10#$now_us / 1000 ))
   last=0

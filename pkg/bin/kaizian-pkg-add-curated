@@ -4,7 +4,7 @@ source /usr/share/kaizian/pkg/lib.sh
 
 # Kaizian's curated apps install without a password through polkit; agents install for
 # the desktop user. Root mode (pkexec) only installs names the polkit policy lists.
-policy=/usr/share/polkit-1/actions/org.omarchy.pkg-add-curated.policy
+policy=/usr/share/polkit-1/actions/org.kaizian.pkg-add-curated.policy
 curated() {
   [[ $1 =~ ^[a-z0-9][a-z0-9+._-]*$ ]] &&
     /usr/bin/grep -qF "<annotate key=\"org.freedesktop.policykit.exec.argv1\">$1</annotate>" "$policy" 2>/dev/null

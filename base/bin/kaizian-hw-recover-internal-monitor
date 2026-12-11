@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Clear the internal-monitor-disable toggle if no external display is connected.
+# kaizian:summary=Clear the internal-monitor-disable toggle if no external display is connected.
 
-TOGGLE="$HOME/.local/state/omarchy/toggles/hypr/internal-monitor-disable.lua"
+TOGGLE="$HOME/.local/state/kaizian/toggles/hypr/internal-monitor-disable.lua"
 
 if [[ -f $TOGGLE ]] && ! kaizian-hw-external-monitors; then
   rm -f "$TOGGLE"

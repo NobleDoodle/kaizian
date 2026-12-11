@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the default file manager
-# omarchy:args=[path]
+# kaizian:summary=Launch the default file manager
+# kaizian:args=[path]
 
 choice=$(kaizian-default-files 2>/dev/null || true)
 case "$choice" in

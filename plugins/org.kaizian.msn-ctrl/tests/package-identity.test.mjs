@@ -16,9 +16,9 @@ const shippedFiles = readdirSync(rootPath, { withFileTypes: true })
 // Mission Control's identifiers, which Omission was derived from. Only the
 // README may name them (to say how to switch over); nothing that runs may.
 // Built from pieces so this file does not contain them either.
-const upstreamId = ["bitr0t", "omarchy-mission-control"].join(".")
-const upstreamDashNamespace = ["bitr0t", "omarchy-mission-control"].join("-")
-const upstreamLuaNamespace = ["bitr0t", "omarchy_mission_control"].join("_")
+const upstreamId = ["bitr0t", "kaizian-mission-control"].join(".")
+const upstreamDashNamespace = ["bitr0t", "kaizian-mission-control"].join("-")
+const upstreamLuaNamespace = ["bitr0t", "kaizian_mission_control"].join("_")
 
 test("package uses one public plugin identity", () => {
   assert.equal(manifest.id, "io.github.nobledoodle.omission")
@@ -40,10 +40,10 @@ test("plugin service never rewrites shell configuration", () => {
 
 test("the package documents explicit install, update, and removal", () => {
   const readme = readFileSync(new URL("README.md", root), "utf8")
-  assert.match(readme, /omarchy plugin add https:\/\/github\.com\/NobleDoodle\/omission --enable/)
-  assert.match(readme, /omarchy plugin update io\.github\.nobledoodle\.omission/)
-  assert.match(readme, /omarchy plugin remove io\.github\.nobledoodle\.omission/)
-  assert.match(readme, /never edits `~\/\.config\/omarchy\/shell\.json` or `bar\.layout` itself/)
+  assert.match(readme, /kaizian plugin add https:\/\/github\.com\/NobleDoodle\/omission --enable/)
+  assert.match(readme, /kaizian plugin update io\.github\.nobledoodle\.omission/)
+  assert.match(readme, /kaizian plugin remove io\.github\.nobledoodle\.omission/)
+  assert.match(readme, /never edits `~\/\.config\/kaizian\/shell\.json` or `bar\.layout` itself/)
   assert.match(readme, /\[MIT\]\(LICENSE\)/)
 })
 
@@ -54,5 +54,5 @@ test("the license keeps the original author's copyright alongside ours", () => {
   assert.match(license, /Copyright \(c\) 2026 Ryan Macy/)
   const readme = readFileSync(new URL("README.md", root), "utf8")
   assert.match(readme, /Ryan Macy/)
-  assert.match(readme, /rmacy\/omarchy-mission-control/)
+  assert.match(readme, /rmacy\/kaizian-mission-control/)
 })

@@ -11,7 +11,7 @@ The shell is the notification daemon: `shell/plugins/notifications/Service.qml` 
 | `Store.js` | Notification snapshots, normalisation, what a stored row keeps, the stored file formats, restore |
 | `Markup.js` | Safe body markup, source lifting (`web:app.slack.com`), one-line previews |
 | `Detect.js` | Verification codes and links |
-| `Security.js` | URL policy, bounds, the sender image path policy, the `omarchy-exec-argv` and glyph checks |
+| `Security.js` | URL policy, bounds, the sender image path policy, the `kaizian-exec-argv` and glyph checks |
 | `Icons.js` | The names a card's icon may go by: site names, symbolic icons |
 | `Layout.js` | Pure deck layout: rows in, placements out |
 | `Delivery.js` | Quiet rules, ephemeral rules, bar clearance |
@@ -26,17 +26,17 @@ A collapsed deck draws its cards at the front card's height; hovering opens it. 
 
 Live `Notification` objects are kept in a plain JS map (`refs`), never a ListModel role, which would dangle once the server destroys the object. At most 100 are live.
 
-The surface is one fixed-width `WlrLayer.Overlay` window per output (namespace `omarchy-notifications`), input-masked to the deck. It stays mapped while idle, because a layer surface coming and going makes Hyprland re-evaluate focus and drags a scrolling layout's viewport. The exception is a fullscreen window: the surface unmaps over it when nothing is showing so the window can be scanned out directly.
+The surface is one fixed-width `WlrLayer.Overlay` window per output (namespace `kaizian-notifications`), input-masked to the deck. It stays mapped while idle, because a layer surface coming and going makes Hyprland re-evaluate focus and drags a scrolling layout's viewport. The exception is a fullscreen window: the surface unmaps over it when nothing is showing so the window can be scanned out directly.
 
 ## Toast lifecycle
 
 A card stays at least 5s (low), 8s (normal), or until dismissed (critical), stretched up to 30s by a longer `expire_timeout`. Its time pauses while the deck is open; a content update restarts it. Left-click activates; right-click, middle-click, or the close mark on hover dismisses.
 
-A click tries, in order: the card's `omarchy-exec-argv` command; the sender's `default` action; the sender's window by pid; a window showing the source (exact class, then for a site a browser window whose title names it); the site itself; the first link in the text; `kaizian-hyprland-focus-app` by app name. A sender answers its action by raising a window, which Hyprland only marks urgent, since the click landed on the shell and the sender has no input of its own to show for it; a window of the sender's (by pid, source or app name) that goes urgent within three seconds of an action is focused.
+A click tries, in order: the card's `kaizian-exec-argv` command; the sender's `default` action; the sender's window by pid; a window showing the source (exact class, then for a site a browser window whose title names it); the site itself; the first link in the text; `kaizian-hyprland-focus-app` by app name. A sender answers its action by raising a window, which Hyprland only marks urgent, since the click landed on the shell and the sender has no input of its own to show for it; a window of the sender's (by pid, source or app name) that goes urgent within three seconds of an action is focused.
 
 ## Persistence
 
-The shell keeps its state in `~/.local/state/omarchy/notifications/` (0700), three JSON files it reads with `FileView` once at startup and rewrites whole:
+The shell keeps its state in `~/.local/state/kaizian/notifications/` (0700), three JSON files it reads with `FileView` once at startup and rewrites whole:
 
 - `live.json`: the rows on screen, oldest first, put back after a shell restart with a 20s grace (critical ones still wait). At most 100.
 - `history.json`: closed rows, newest first, each with `closed_ts` and `closed_reason`. Capped at 100 entries and 24 hours. Rows whose reason is `silenced` were held back by Do Not Disturb; `fullscreen` marks rows held back while the target display had a fullscreen window.
@@ -48,7 +48,7 @@ A card with the `transient` hint is never written to either file, as the hint as
 
 Writes go through one short timer, started (not restarted) by a change, so a burst of arrivals writes each file once and a flood writes at most four times a second; no file is written before it has been read. `FileView` writes atomically, which keeps the mode of the file it replaces, so the files are created at 0600 before anything writes them.
 
-At startup one process makes the directory and those files; a symlink in place of a state file is replaced. Persistence starts no other process. Older layouts' leftovers, which hold old message content, are removed once by migration `1792648436`: 4.0's `<ms>-<id>.json` popups and its `history/` and `images/` directories. It carries 4.0's Do Not Disturb from `~/.local/state/omarchy/notifications.json` into `quiet.json` and removes that file.
+At startup one process makes the directory and those files; a symlink in place of a state file is replaced. Persistence starts no other process. Older layouts' leftovers, which hold old message content, are removed once by migration `1792648436`: 4.0's `<ms>-<id>.json` popups and its `history/` and `images/` directories. It carries 4.0's Do Not Disturb from `~/.local/state/kaizian/notifications.json` into `quiet.json` and removes that file.
 
 ## Icons
 
@@ -73,11 +73,11 @@ Do Not Disturb is a boolean in `quiet.json`, toggled via `kaizian-shell notifica
 
 Three kinds of notification get through Do Not Disturb and fullscreen silencing:
 
-- `app_name` = `omarchy-action`: Kaizian's own confirmation toasts for something the user just did.
+- `app_name` = `kaizian-action`: Kaizian's own confirmation toasts for something the user just did.
 - urgency critical *and* `app_name` = `notify-send`: bare-CLI emergency alerts. Critical alone is not enough, because chat apps use it to force visibility under their own app name.
 - a detected verification code: it was asked for a moment ago and expires in minutes.
 
-Silenced notifications are recorded in history, so `showHistory` can put them back on screen. Ephemeral ones (the `transient` hint, or `app_name` `notify-send`/`omarchy-action`) are dropped.
+Silenced notifications are recorded in history, so `showHistory` can put them back on screen. Ephemeral ones (the `transient` hint, or `app_name` `notify-send`/`kaizian-action`) are dropped.
 
 ## Appearance
 
@@ -94,13 +94,13 @@ flags map onto that call:
 
 | Flag | Becomes | Meaning |
 |---|---|---|
-| `-g` / `--glyph` | hint `omarchy-glyph` | Nerd Font glyph for the icon slot when no image icon resolves |
-| `--exec <program> [args…]` | hint `omarchy-exec-argv` | the click command; consumes the rest of the line, so it comes last. Each word is a discrete argument the shell runs without re-parsing (see below) |
-| `--action <label> <program> [words…]` | hint `omarchy-actions` | a button, up to three; the first is also the click. Its words end at the next `--action`, `--with` or `--exec`. Cannot be combined with `--exec` |
+| `-g` / `--glyph` | hint `kaizian-glyph` | Nerd Font glyph for the icon slot when no image icon resolves |
+| `--exec <program> [args…]` | hint `kaizian-exec-argv` | the click command; consumes the rest of the line, so it comes last. Each word is a discrete argument the shell runs without re-parsing (see below) |
+| `--action <label> <program> [words…]` | hint `kaizian-actions` | a button, up to three; the first is also the click. Its words end at the next `--action`, `--with` or `--exec`. Cannot be combined with `--exec` |
 | `--with <args…>` | appended to every action | the data the actions act on; consumes the rest of the line, so it comes last |
 | `--image` | hint `image-path` | the standard freedesktop image hint |
 | `-i` / `--icon` | `app_icon` | themed icon name for the toast |
-| `--app-name` | `app_name` | defaults to `omarchy-action` |
+| `--app-name` | `app_name` | defaults to `kaizian-action` |
 | `-u` / `--urgency` | hint `urgency` (byte) | `low`/`normal`/`critical`; defaults to `low` |
 | `-t` / `--expire-time` | `expire_timeout` | milliseconds on screen; server default otherwise |
 | `--transient` | hint `transient` (boolean) | not restored after a restart or kept in history; for reminders that are sent again whenever they still apply |
@@ -165,7 +165,7 @@ caller. Because it calls `Notify` directly, the headline and description are
 typed string parameters — a relayed value like `--hint=…` or `-rf` is the
 summary or body, never an option or a hint, and there is no argv/option layer
 (no `notify-send`) left to reinterpret it. `--exec` is the only thing that can
-build the `omarchy-exec-argv` hint. (The leading `--` on the `busctl` call is a
+build the `kaizian-exec-argv` hint. (The leading `--` on the `busctl` call is a
 belt for `busctl`'s own getopt, which would otherwise read a dash-leading value
 as a `busctl` option; the summary/body themselves are never parsed as options.)
 
@@ -182,7 +182,7 @@ kaizian-notification-send "Screen recording saved" "$name" \
 
 The two halves follow the click-command rule. An action's own words are literals written at the call site, so they can end at the next `--action`, `--with` or `--exec` without being mistaken for data. Untrusted data goes once, after `--with`, which takes the rest of the line and is appended to every action's argv: a filename that reads `--action` stays part of the filename. Options go before the first `--action`, as anything after it is an action's word.
 
-The buttons ride as the `omarchy-actions` hint (`[{"label", "argv"}]`, each argv checked like `omarchy-exec-argv`), and the first action's argv is also set as the click command. Like the click, they are not libnotify actions: the shell runs them itself and stores them with the row, so the sender exits at once and a card restored after a shell restart, or brought back from history, keeps its buttons. The card shows them as a bar along its bottom edge while it is the front card of its deck, or, once a deck is open, only while it is the card hovered or selected.
+The buttons ride as the `kaizian-actions` hint (`[{"label", "argv"}]`, each argv checked like `kaizian-exec-argv`), and the first action's argv is also set as the click command. Like the click, they are not libnotify actions: the shell runs them itself and stores them with the row, so the sender exits at once and a card restored after a shell restart, or brought back from history, keeps its buttons. The card shows them as a bar along its bottom edge while it is the front card of its deck, or, once a deck is open, only while it is the card hovered or selected.
 
 ## Helper commands
 
@@ -194,7 +194,7 @@ The buttons ride as the `omarchy-actions` hint (`[{"label", "argv"}]`, each argv
 - `kaizian-notification-time` / `-battery` — the hotkey notices: one-line
   low-urgency glyph toasts wrapping `date` and `kaizian-battery-status`.
 - `kaizian-notification-weather` — despite the name, not a sender: it toggles
-  the `omarchy.weather` shell panel.
+  the `kaizian.weather` shell panel.
 
 Keybindings live in `default/hypr/bindings/utilities.lua`: `Super+comma` variants map to the IPC methods `dismissOne`, `dismissAll`, `invokeLast`, `showHistory` (put the last few back on screen), `keyboard`, and the silencing toggle.
 
@@ -206,7 +206,7 @@ The `notifications` IPC target also answers `ping` (used by `kaizian-notificatio
 
 Everything goes through the same sender contract, so the pieces are small:
 
-- **Low battery** — `kaizian-battery-low` sends a normal toast that expires after 30 seconds (paused, like any card, while the deck is open) and runs the `battery-low` hook. Not critical: a critical toast never expires and comes back on every shell start, so the warning would outlive the charger going in. As an `omarchy-action` toast it still gets through Do Not Disturb.
+- **Low battery** — `kaizian-battery-low` sends a normal toast that expires after 30 seconds (paused, like any card, while the deck is open) and runs the `battery-low` hook. Not critical: a critical toast never expires and comes back on every shell start, so the warning would outlive the charger going in. As an `kaizian-action` toast it still gets through Do Not Disturb.
 - **Crash capture** — `kaizian-crash-watch` follows the systemd-coredump
   journal stream and announces each crashed program (deduped per minute) as a
   critical toast whose click runs `kaizian-agent-crash` (via `--exec`, so a
@@ -223,17 +223,17 @@ Everything goes through the same sender contract, so the pieces are small:
 Reminders ride on notifications rather than being their own daemon.
 `bin/kaizian-reminder <minutes> [message]` creates a transient systemd user
 timer via `systemd-run --user --collect --on-active=<minutes>m` under the
-unit name `omarchy-reminder-<minutes>m-<epoch>`; the timer's payload sends the
+unit name `kaizian-reminder-<minutes>m-<epoch>`; the timer's payload sends the
 reminder toast, deletes its message file, and refreshes the bar indicator.
-Custom messages are stashed in `$XDG_RUNTIME_DIR/omarchy-reminders/<unit>.message`
+Custom messages are stashed in `$XDG_RUNTIME_DIR/kaizian-reminders/<unit>.message`
 since a unit name cannot carry arbitrary text. `--collect` means fired timers
 leave nothing behind.
 
 The state therefore lives entirely in systemd: `show` and `clear` enumerate
-`systemctl --user list-timers "omarchy-reminder-*.timer"` — `show` as a
+`systemctl --user list-timers "kaizian-reminder-*.timer"` — `show` as a
 summary toast, `show --json` as the JSON the bar's Reminder indicator polls
-(refreshed by the same `kaizian-shell -q omarchy.indicators refresh` call the
+(refreshed by the same `kaizian-shell -q kaizian.indicators refresh` call the
 timers and mutations make). `kaizian-reminder -i` summons the
-`omarchy.reminders` overlay (`shell/plugins/reminders/ReminderFlow.qml`), a
+`kaizian.reminders` overlay (`shell/plugins/reminders/ReminderFlow.qml`), a
 two-step minutes/message prompt that shells back out to `kaizian-reminder` to
 do the setting.

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Reinstall the Debian packages Kaizian's desktop is made of
-# omarchy:requires-sudo=true
+# kaizian:summary=Reinstall the Debian packages Kaizian's desktop is made of
+# kaizian:requires-sudo=true
 
 set -eo pipefail
 

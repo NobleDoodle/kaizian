@@ -1,3 +1,3 @@
 import QtQuick
 
-ClipDesign { clipName: "omarchy-storm.mp4" }
+ClipDesign { clipName: "kaizian-storm.mp4" }

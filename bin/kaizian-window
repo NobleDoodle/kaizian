@@ -9,8 +9,8 @@
 # with the workspace it left. The dock and taskbar (org.kaizian.dock) list it there.
 set -u
 state=${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/layout.json
-shell=${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json
-TAG=omarchy-minimized-from-
+shell=${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/shell.json
+TAG=kaizian-minimized-from-
 
 dispatch() { hyprctl dispatch "$1" >/dev/null; }
 

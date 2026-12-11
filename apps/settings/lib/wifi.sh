@@ -134,7 +134,7 @@ wifi_networks() {
 # ipinfo would be a new party learning an address. `cdn-cgi/trace` is plain
 # key=value text and needs no key, and `colo` names the datacentre that
 # answered, which is the nearest thing to a location that costs nothing.
-PUBLIC_IP_CACHE="${OMACONTROL_PUBLIC_IP_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/omarchy/omacontrol/publicip.json}"
+PUBLIC_IP_CACHE="${OMACONTROL_PUBLIC_IP_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/publicip.json}"
 PUBLIC_IP_MIN_INTERVAL=${OMACONTROL_PUBLIC_IP_MIN_INTERVAL:-15}
 
 public_ip_cached() {
@@ -359,7 +359,7 @@ wifi_cmd() {
       # summon. Same call here, with the network named the way that panel names
       # it, rather than a second copy of the measurement.
       local ssid=${2:-}
-      kaizian-shell -q shell summon omarchy.speedtest \
+      kaizian-shell -q shell summon kaizian.speedtest \
         "$(jq -cn --arg c "${ssid:-Wi-Fi}" '{ connection: $c }')" >/dev/null 2>&1 || true ;;
     link)
       local device

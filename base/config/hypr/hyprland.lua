@@ -1,20 +1,20 @@
 -- Learn how to configure Hyprland: https://wiki.hypr.land/Configuring/Start/
 
 -- Kaizian's bootstrap keeps path setup out of this user config.
-dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
+dofile((os.getenv("KAIZIAN_PATH") or "/usr/share/kaizian") .. "/default/hypr/bootstrap.lua")
 
 -- Disable all Kaizian default bindings. Add your own in hypr/bindings.lua.
--- omarchy_default_bindings = false
+-- kaizian_default_bindings = false
 --
 -- Or disable only bindings for Kaizian's preinstalled apps/web apps while
 -- keeping core window-manager bindings:
--- omarchy_preinstalled_bindings = false
+-- kaizian_preinstalled_bindings = false
 --
 -- Disable Kaizian's default touchpad gestures. Add your own in hypr/input.lua.
--- omarchy_default_gestures = false
+-- kaizian_default_gestures = false
 
 -- Load Kaizian defaults.
-require("default.hypr.omarchy")
+require("default.hypr.kaizian")
 
 -- Put your personal overrides in these files. They're loaded after Kaizian's
 -- defaults so package updates can improve the defaults without rewriting your

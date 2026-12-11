@@ -3,7 +3,7 @@ set -u
 
 plugin_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 shell_qml="$plugin_dir/tests/runtime/shell.qml"
-shell_root=/usr/share/omarchy/shell
+shell_root=/usr/share/kaizian/shell
 
 command -v quickshell >/dev/null 2>&1 || { echo "runtime smoke: quickshell not found" >&2; exit 1; }
 [[ -d $shell_root/Commons && -d $shell_root/Ui ]] || { echo "runtime smoke: Omarchy Commons/Ui missing" >&2; exit 1; }

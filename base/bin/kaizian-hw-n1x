@@ -1,7 +1,7 @@
 #!/bin/bash -p
 
-# omarchy:summary=Detect whether the computer is an NVIDIA N1x laptop (the old name of kaizian-hw-aarch64-n1x).
-# omarchy:hidden=true
+# kaizian:summary=Detect whether the computer is an NVIDIA N1x laptop (the old name of kaizian-hw-aarch64-n1x).
+# kaizian:hidden=true
 
 # Kept while N1x install images still call it by this name. Like the predicate
 # it runs, it refuses a launch without -p and searches no PATH.

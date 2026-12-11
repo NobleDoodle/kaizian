@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Get or set the default dictation backend
-# omarchy:args=[backend|off]
-# omarchy:examples=kaizian default dictation | kaizian default dictation superwhisper
+# kaizian:summary=Get or set the default dictation backend
+# kaizian:args=[backend|off]
+# kaizian:examples=kaizian default dictation | kaizian default dictation superwhisper
 
 if (($# > 1)); then
   echo "Usage: kaizian default dictation [backend|off]" >&2
@@ -10,7 +10,7 @@ if (($# > 1)); then
 fi
 
 if (($# == 0)); then
-  config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/defaults/dictation"
+  config="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/defaults/dictation"
   if [[ ! -s $config ]]; then
     echo "No dictation backend configured. Select one in Setup > Defaults > Dictation." >&2
     exit 1
@@ -31,7 +31,7 @@ else
   if [[ $backend == "off" || $backend == "none" ]]; then
     systemctl --user mask --now voxtype.service >/dev/null 2>&1 || true
     systemctl --user disable --now hex.service superwhisper.service >/dev/null 2>&1 || true
-    config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/defaults/dictation"
+    config="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/defaults/dictation"
     if [[ -d ${config%/*} ]] && command -v flock >/dev/null 2>&1; then
       ( flock -w 5 9 && rm -f "$config"; ) 9>"$config.lock" 2>/dev/null || rm -f "$config"
     else
@@ -51,7 +51,7 @@ else
       exit 0
     fi
   fi
-  installer="omarchy-install-dictation-$backend"
+  installer="kaizian-install-dictation-$backend"
   if kaizian-cmd-missing "$installer"; then
     echo "No installer available for dictation backend: $backend" >&2
     exit 1

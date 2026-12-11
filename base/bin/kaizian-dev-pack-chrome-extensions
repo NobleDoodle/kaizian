@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Repack the bundled browser extensions as signed CRX files for Google Chrome
-# omarchy:hidden=true
+# kaizian:summary=Repack the bundled browser extensions as signed CRX files for Google Chrome
+# kaizian:hidden=true
 
 # Google Chrome ignores --load-extension, so it gets the bundled extensions as
 # signed CRX files that policy installs from default/chromium/crx/updates.xml.
@@ -16,12 +16,12 @@
 
 set -euo pipefail
 
-extensions_dir="$OMARCHY_PATH/default/chromium/extensions"
-crx_dir="$OMARCHY_PATH/default/chromium/crx"
-export OP_ACCOUNT=${OP_ACCOUNT:-omarchy.1password.com}
-vault=${OMARCHY_CHROME_EXTENSION_KEYS_VAULT:-Shared}
+extensions_dir="$KAIZIAN_PATH/default/chromium/extensions"
+crx_dir="$KAIZIAN_PATH/default/chromium/crx"
+export OP_ACCOUNT=${OP_ACCOUNT:-kaizian.1password.com}
+vault=${KAIZIAN_CHROME_EXTENSION_KEYS_VAULT:-Shared}
 item="Kaizian Chrome extension keys"
-install_root=/usr/share/omarchy/default/chromium/crx
+install_root=/usr/share/kaizian/default/chromium/crx
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -104,4 +104,4 @@ done
 # profile and kept current from updates.xml.
 printf '%s\n' "${ids[@]}" | jq -R . | jq -s --arg url "file://$install_root/updates.xml" \
   '{ExtensionSettings: (map({key: ., value: {installation_mode: "force_installed", update_url: $url}}) | from_entries)}' \
-  >"$OMARCHY_PATH/default/chromium/policies/chrome-extensions.json"
+  >"$KAIZIAN_PATH/default/chromium/policies/chrome-extensions.json"

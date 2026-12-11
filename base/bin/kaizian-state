@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Manage persistent state files for Kaizian toggles and settings.
-# omarchy:args=<set|clear> <state-name-or-pattern>
-# omarchy:hidden=true
+# kaizian:summary=Manage persistent state files for Kaizian toggles and settings.
+# kaizian:args=<set|clear> <state-name-or-pattern>
+# kaizian:hidden=true
 
-STATE_DIR="$HOME/.local/state/omarchy"
+STATE_DIR="$HOME/.local/state/kaizian"
 mkdir -p "$STATE_DIR"
 
 COMMAND="$1"

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Take a theme's preview.png on a real Kaizian desktop, out of sight
-# omarchy:args=<theme> [picture.png]
-# omarchy:examples=kaizian theme preview tea-house | kaizian theme preview nord ~/Pictures/nord.png
+# kaizian:summary=Take a theme's preview.png on a real Kaizian desktop, out of sight
+# kaizian:args=<theme> [picture.png]
+# kaizian:examples=kaizian theme preview tea-house | kaizian theme preview nord ~/Pictures/nord.png
 
 # Kaizian's own command: the picture the theme picker shows, the same for every theme but for
 # the theme. A new account's desktop starts in a sandbox (its own home, processes and D-Bus,
@@ -22,7 +22,7 @@ set -eEo pipefail
 root=${KAIZIAN_PREVIEW_ROOT:-/}
 files=${KAIZIAN_PREVIEW_FILES:-/usr/share/kaizian/previews}
 gpu=${KAIZIAN_PREVIEW_GPU:-}
-user_themes=$HOME/.config/omarchy/themes
+user_themes=$HOME/.config/kaizian/themes
 
 die() {
   echo "kaizian-theme-preview: $*" >&2
@@ -56,9 +56,9 @@ for theme in "${themes[@]}"; do
   [[ $theme =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] || die "not a theme name: $theme"
   # The user's themes belong to this system's desktop, not to another one's.
   if [[ $root == "/" && -d $user_themes/$theme ]]; then
-    [[ -f $user_themes/$theme/colors.toml || -f $user_themes/$theme/alacritty.toml || -f /usr/share/omarchy/themes/$theme/colors.toml ]] ||
+    [[ -f $user_themes/$theme/colors.toml || -f $user_themes/$theme/alacritty.toml || -f /usr/share/kaizian/themes/$theme/colors.toml ]] ||
       die "$user_themes/$theme has no colors.toml"
-  elif [[ ! -f $root/usr/share/omarchy/themes/$theme/colors.toml ]]; then
+  elif [[ ! -f $root/usr/share/kaizian/themes/$theme/colors.toml ]]; then
     die "there is no theme $theme"
   elif [[ -z $into && -z $output ]]; then
     die "$theme is a built-in theme: name the picture to write"
@@ -93,7 +93,7 @@ failed() {
 # A new account with the sample project, and the user's copy of the themes in question.
 mkdir -p "$work"/{home,log,out,src}
 cp -R --no-preserve=ownership "${root%/}/etc/skel/." "$work/home/"
-mkdir -p "$work"/home/{Documents,Downloads,Music,Pictures,Videos} "$work/home/.config/omarchy/themes"
+mkdir -p "$work"/home/{Documents,Downloads,Music,Pictures,Videos} "$work/home/.config/kaizian/themes"
 cp -R "$files/home/." "$work/home/"
 cp "$files"/{session.sh,hyprland.lua} "$work/src/"
 if [[ $root == "/" ]]; then
@@ -103,7 +103,7 @@ if [[ $root == "/" ]]; then
     # and its links stay links, so none can bring a private file into the picture.
     follow=-L
     [[ ! -d $user_themes/$theme/.git ]] || follow=-H
-    cp -R "$follow" "$user_themes/$theme" "$work/home/.config/omarchy/themes/"
+    cp -R "$follow" "$user_themes/$theme" "$work/home/.config/kaizian/themes/"
   done
 fi
 gcc -O2 -shared -fPIC -o "$work/shim.so" "$files/shim.c" -ldl
@@ -128,7 +128,7 @@ prlimit --core=1:1 bwrap --unshare-all --die-with-parent --new-session --hostnam
   --ro-bind "$work/passwd" /etc/passwd --ro-bind "$work/group" /etc/group \
   --clearenv --setenv HOME /home/kaizian --setenv USER kaizian --setenv LOGNAME kaizian \
   --setenv SHELL /usr/bin/fish --setenv LANG en_US.UTF-8 --setenv TZ UTC \
-  --setenv PATH /usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin --setenv OMARCHY_PATH /usr/share/omarchy \
+  --setenv PATH /usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin --setenv KAIZIAN_PATH /usr/share/kaizian \
   --setenv XDG_RUNTIME_DIR "$run" --setenv XDG_SESSION_TYPE wayland --setenv XDG_CURRENT_DESKTOP Hyprland \
   dbus-run-session -- bash /run/session/src/session.sh "${themes[@]}" \
   2>"$work/log/session.log" 9>&- | { [[ -n $into ]] && grep --line-buffered '^  ' || cat >/dev/null; } || failed

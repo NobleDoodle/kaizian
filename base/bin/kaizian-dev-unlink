@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Restore Kaizian to the package install after reboot
-# omarchy:group=dev
-# omarchy:args=[--no-reboot]
+# kaizian:summary=Restore Kaizian to the package install after reboot
+# kaizian:group=dev
+# kaizian:args=[--no-reboot]
 
 set -euo pipefail
 
@@ -13,7 +13,7 @@ fi
 
 prompt_reboot=1
 
-sudoers_file="/etc/sudoers.d/omarchy-dev-path"
+sudoers_file="/etc/sudoers.d/kaizian-dev-path"
 
 if (( $# > 1 )); then
   echo "Usage: kaizian dev unlink [--no-reboot]" >&2
@@ -28,14 +28,14 @@ case "${1:-}" in
     ;;
   -h|--help)
     cat <<USAGE
-Usage: omarchy dev unlink [--no-reboot]
+Usage: kaizian dev unlink [--no-reboot]
 
-Writes /etc/omarchy.conf so OMARCHY_PATH resolves to /usr/share/omarchy
+Writes /etc/kaizian.conf so KAIZIAN_PATH resolves to /usr/share/kaizian
 after reboot. This intentionally does not rewrite the running Hyprland,
 systemd, shell, or app-launcher environment; reboot to make every layer agree.
 
 Removes $sudoers_file, the drop-in that pointed sudo
-at the checkout, so sudo goes back to the packaged omarchy-* immediately,
+at the checkout, so sudo goes back to the packaged kaizian-* immediately,
 and links every agent harness's Kaizian skills back to the package's.
 
 Use --no-reboot when another command will handle the reboot prompt.
@@ -48,9 +48,9 @@ USAGE
     ;;
 esac
 
-default_target="/usr/share/omarchy"
+default_target="/usr/share/kaizian"
 
-printf 'export OMARCHY_PATH="%s"\n' "$default_target" | sudo tee /etc/omarchy.conf >/dev/null
+printf 'export KAIZIAN_PATH="%s"\n' "$default_target" | sudo tee /etc/kaizian.conf >/dev/null
 
 # kaizian-dev-link prepended the checkout to sudo's secure_path. Drop it in the
 # same step that drops the checkout, or sudo keeps running a tree nothing else
@@ -58,7 +58,7 @@ printf 'export OMARCHY_PATH="%s"\n' "$default_target" | sudo tee /etc/omarchy.co
 sudo rm -f "$sudoers_file"
 
 # The command beside this one links the agent skills back to the package:
-# the package's may predate it, and this session's OMARCHY_PATH may name a
+# the package's may predate it, and this session's KAIZIAN_PATH may name a
 # tree older still.
 "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/kaizian-agent-skills-link" "$default_target"
 "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/kaizian-agent-pi-defaults" "$default_target"

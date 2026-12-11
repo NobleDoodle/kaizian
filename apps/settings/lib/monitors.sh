@@ -361,14 +361,14 @@ monitor_settings() {
 # ------------------------------------------------ Omarchy's monitor panel store
 #
 # Omarchy's monitor panel keeps choices of its own, one line per physical
-# monitor in ~/.local/state/omarchy/monitors/settings (mode, position, scale,
+# monitor in ~/.local/state/kaizian/monitors/settings (mode, position, scale,
 # transform, identity; see default/hypr/monitor-settings.lua), and applies them
 # on every config reload after our rule, by connector name. So whatever it
 # holds wins: a scale saved there once, with no mode, put the Latitude's panel
 # back at 720p a second after this page set 1080p. The line for a display is
 # therefore kept saying what this page set — and taken out when the display is
 # handed back. A display that is off is left alone: Omarchy has no word for off.
-monitor_omarchy_sync() {
+monitor_kaizian_sync() {
   local key=$1 entry=${2:-'{}'} output identity file line tmp
   command -v kaizian-hyprland-monitor-identity >/dev/null 2>&1 || return 0
   output=$(monitor_output_name "$key")
@@ -376,7 +376,7 @@ monitor_omarchy_sync() {
   jq -e '.disabled == true' <<<"$entry" >/dev/null && return 0
   identity=$(kaizian-hyprland-monitor-identity "$output" 2>/dev/null) || return 0
   [[ -n $identity ]] || return 0
-  file=${XDG_STATE_HOME:-$HOME_DIR/.local/state}/omarchy/monitors/settings
+  file=${XDG_STATE_HOME:-$HOME_DIR/.local/state}/kaizian/monitors/settings
   [[ $entry == '{}' && ! -f $file ]] && return 0
   # The fields as monitor-settings.lua reads them; "preferred" and "auto" are
   # what an empty field already means there.
@@ -496,7 +496,7 @@ monitor_set() {
   entry=$(jq -c --arg n "$name" --arg f "$field" --argjson v "$json" \
     --argjson now "$(monitor_in_force "$name")" \
     '$now + ((.monitors // {})[$n] // {}) + { ($f): $v }' <<<"$(read_store)")
-  monitor_omarchy_sync "$name" "$entry"
+  monitor_kaizian_sync "$name" "$entry"
   edit_store '.monitors = ((.monitors // {}) | .[$n] = $e)' --arg n "$name" --argjson e "$entry"
   monitor_apply_live "$name"
 
@@ -514,7 +514,7 @@ monitor_set() {
     if [[ -n $applied && $applied != "$value" ]]; then
       edit_store '.monitors = ((.monitors // {}) | .[$n] = (.[$n] + { scale: $s }))' \
         --arg n "$name" --argjson s "$applied"
-      monitor_omarchy_sync "$name" "$(monitor_settings "$name")"
+      monitor_kaizian_sync "$name" "$(monitor_settings "$name")"
     fi
   fi
 
@@ -572,7 +572,7 @@ monitor_unset() {
   # between the two writes. So the value in force is read first, and the field
   # the user is dropping is replaced by it rather than deleted.
   now=$(monitor_in_force "$name")
-  monitor_omarchy_sync "$name" "$(jq -c --arg n "$name" --arg f "$field" --argjson now "$now" \
+  monitor_kaizian_sync "$name" "$(jq -c --arg n "$name" --arg f "$field" --argjson now "$now" \
     '$now + (((.monitors // {})[$n] // {}) | del(.[$f]))' <<<"$(read_store)")"
   edit_store '.monitors = ((.monitors // {})
     | .[$n] = ($now + ((.[$n] // {}) | del(.[$f])))
@@ -744,7 +744,7 @@ monitor_forget() {
   # able to reach an entry whose display is long gone.
   jq -e --arg n "$name" '(.monitors // {}) | has($n)' <<<"$(read_store)" >/dev/null \
     || name=$(monitor_key "$name")
-  monitor_omarchy_sync "$name" '{}'
+  monitor_kaizian_sync "$name" '{}'
   edit_store '.monitors = ((.monitors // {}) | del(.[$n]))
     | if .written then .written |= with_entries(select(.key | startswith("monitor:" + $n + ":") | not)) else . end' \
     --arg n "$name"

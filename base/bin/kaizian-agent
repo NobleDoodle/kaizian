@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the default coding agent in a terminal
-# omarchy:args=[--inline] [--pick] [--local-model <recipe>] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai>] [--session <id>|--continue] [--app-id=<app-id>]
-# omarchy:examples=kaizian agent | kaizian agent --inline | kaizian agent --agent codex | kaizian agent --provider fireworks
+# kaizian:summary=Launch the default coding agent in a terminal
+# kaizian:args=[--inline] [--pick] [--local-model <recipe>] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai>] [--session <id>|--continue] [--app-id=<app-id>]
+# kaizian:examples=kaizian agent | kaizian agent --inline | kaizian agent --agent codex | kaizian agent --provider fireworks
 
 # Kaizian: AI turned off.
 if kaizian-toggle-enabled ai-off; then
@@ -21,7 +21,7 @@ session=""
 continue_last=false
 account_home_override=""
 account_home_overridden=false
-app_id="org.omarchy.agent"
+app_id="org.kaizian.agent"
 launch_args=("$@")
 
 # Flags only. A bare prompt would shadow the subcommands under this group, so
@@ -78,7 +78,7 @@ while (($#)); do
       ;;
     *)
       echo "Unexpected argument: $1" >&2
-      echo "To pass a prompt: omarchy agent prompt \"$*\"" >&2
+      echo "To pass a prompt: kaizian agent prompt \"$*\"" >&2
       exit 1
       ;;
   esac
@@ -115,7 +115,7 @@ if [[ $agent == "local" ]]; then
   agent=pi
   # The model the default pins, unless it's since been removed from this
   # machine; a paired machine's is that machine's to answer for.
-  pinned=$(cat "$HOME/.config/omarchy/defaults/local-model" 2>/dev/null)
+  pinned=$(cat "$HOME/.config/kaizian/defaults/local-model" 2>/dev/null)
   if [[ -z $local_model && -n $pinned ]]; then
     if [[ $pinned == */* ]] || kaizian-models status --json 2>/dev/null | jq -e --arg recipe "$pinned" '.models[$recipe]' >/dev/null; then
       local_model=$pinned
@@ -137,9 +137,9 @@ if [[ -z $agent ]]; then
       printf '%s' "$prompt" | wl-copy
       kaizian-notification-send -g 󰅇 "$(kaizian-i18n agents.chooseForPrompt)" "$(kaizian-i18n agents.promptOnClipboardBody)"
     fi
-    exec kaizian-shell omarchy.agents open
+    exec kaizian-shell kaizian.agents open
   fi
-  echo "Choose default agent with: omarchy default agent <name>" >&2
+  echo "Choose default agent with: kaizian default agent <name>" >&2
   exit 1
 fi
 
@@ -157,7 +157,7 @@ if [[ $check_only != "true" ]] && kaizian-cmd-missing "$agent" && ! { [[ $agent 
       exec kaizian-launch-floating-terminal-with-presentation "kaizian-install-ai-cli $agent && ${relaunch% }"
     fi
   else
-    echo "$agent is not installed. Choose an installed agent with: omarchy default agent <name>" >&2
+    echo "$agent is not installed. Choose an installed agent with: kaizian default agent <name>" >&2
     exit 1
   fi
 fi
@@ -364,7 +364,7 @@ if [[ $use_local == "true" && $local_model != */* ]]; then
   fi
 fi
 
-# A local model points pi at the model `omarchy models use` runs, through a
+# A local model points pi at the model `kaizian models use` runs, through a
 # launch-time overlay Kaizian owns, never by editing pi's own config.
 if [[ $use_local == "true" ]]; then
   mapfile -t overlay < <(kaizian-models overlay pi ${local_model:+"$local_model"})
@@ -391,7 +391,7 @@ if [[ -n $provider ]]; then
   provider_last=$(jq -r --arg provider "$provider_id" 'first(.recent[]? | select(.providerID == $provider) | .modelID) // empty' \
     "${XDG_STATE_HOME:-$HOME/.local/state}/opencode/model.json" 2>/dev/null)
 
-  provider_record="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agents/usage/$provider.json"
+  provider_record="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/agents/usage/$provider.json"
   provider_model=$(awk -v last="$provider_last" '
     FILENAME == ARGV[1] { used[++count] = $0; next }
     $0 == "" { next }
@@ -437,7 +437,7 @@ grok) home_env="GROK_HOME" ;;
 *) home_env="" ;;
 esac
 if [[ -n $home_env ]]; then
-  account_pin="OMARCHY_AGENT_${agent^^}_HOME"
+  account_pin="KAIZIAN_AGENT_${agent^^}_HOME"
   if [[ $account_home_overridden == "true" ]]; then
     account_env=(env -u "$home_env" "$account_pin=$account_home_override")
     [[ -n $account_home_override ]] && account_env+=("$home_env=$account_home_override")
@@ -469,7 +469,7 @@ if [[ $inline == "true" ]]; then
   [[ -n $title ]] && printf '\e]2;%s\a' "$title"
   exec "${command[@]}"
 else
-  # A fixed app-id rather than the default org.omarchy.<binary>, so every agent
+  # A fixed app-id rather than the default org.kaizian.<binary>, so every agent
   # window shares one class for window rules and themes to single out.
   exec kaizian-launch-tui --app-id="$app_id" ${title:+"--title=$title"} "${command[@]}"
 fi

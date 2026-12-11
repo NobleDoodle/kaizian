@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Install the native messaging host for the Copy URL Chromium extension
+# kaizian:summary=Install the native messaging host for the Copy URL Chromium extension
 
 set -euo pipefail
 
-HOST_NAME="com.omarchy.copy_url"
-HOST_PATH="$OMARCHY_PATH/bin/kaizian-chromium-copy-url-host"
-TEMPLATE="$OMARCHY_PATH/default/chromium/native-messaging-hosts/$HOST_NAME.json"
+HOST_NAME="com.kaizian.copy_url"
+HOST_PATH="$KAIZIAN_PATH/bin/kaizian-chromium-copy-url-host"
+TEMPLATE="$KAIZIAN_PATH/default/chromium/native-messaging-hosts/$HOST_NAME.json"
 
 browser_dirs=(
   "$HOME/.config/chromium"

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=List the package version of every app in the launcher
+# kaizian:summary=List the package version of every app in the launcher
 
 # Prints "<desktop-id>\t<version>" for every launcher entry a package owns. The app grid uses
 # it to show the version of the app in focus. The version drops the epoch and the Debian

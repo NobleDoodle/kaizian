@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Print the layout of a workspace: dwindle, floating, or scrolling
-# omarchy:args=[workspace-id]
+# kaizian:summary=Print the layout of a workspace: dwindle, floating, or scrolling
+# kaizian:args=[workspace-id]
 
 if [[ -n $1 ]]; then
   WORKSPACE_ID=$1
@@ -10,7 +10,7 @@ else
   read -r WORKSPACE_ID TILED_LAYOUT < <(hyprctl activeworkspace -j | jq -r '"\(.id) \(.tiledLayout // "")"')
 fi
 
-MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
+MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layouts"
 
 # Hyprland only reports the tiled layout, and floating is not one, so the mode is
 # read back from the file kaizian-hyprland-workspace-layout-toggle wrote. Files

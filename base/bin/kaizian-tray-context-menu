@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Open a tray item's own context menu at the pointer
-# omarchy:args=<item-id>
-# omarchy:examples=kaizian tray context menu wine-0x200d4-0
-# omarchy:hidden=true
+# kaizian:summary=Open a tray item's own context menu at the pointer
+# kaizian:args=<item-id>
+# kaizian:examples=kaizian tray context menu wine-0x200d4-0
+# kaizian:hidden=true
 
 # The bar runs this on right-click for tray items that publish no D-Bus menu,
 # such as Windows apps under Wine. Quickshell can only show D-Bus menus, so

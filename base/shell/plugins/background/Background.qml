@@ -15,8 +15,8 @@ Item {
   property bool suspended: false
   readonly property string home: Quickshell.env("HOME")
   readonly property string stateHome: home + "/.local/state"
-  readonly property string currentBackgroundLink: stateHome + "/omarchy/current/background"
-  readonly property string currentThemeBackgrounds: stateHome + "/omarchy/current/theme/backgrounds"
+  readonly property string currentBackgroundLink: stateHome + "/kaizian/current/background"
+  readonly property string currentThemeBackgrounds: stateHome + "/kaizian/current/theme/backgrounds"
 
   property string currentBackground: ""
   property string displayedBackground: ""
@@ -308,8 +308,8 @@ Item {
 
     // A cloned background may not summon the picker in-process, so it takes
     // the IPC route instead.
-    if (!root.shell || !root.shell.summon("omarchy.image-picker", payload))
-      Util.execArgv(["kaizian-shell", "shell", "summon", "omarchy.image-picker", payload])
+    if (!root.shell || !root.shell.summon("kaizian.image-picker", payload))
+      Util.execArgv(["kaizian-shell", "shell", "summon", "kaizian.image-picker", payload])
   }
 
   function openThemeSwitcher() {
@@ -317,8 +317,8 @@ Item {
 
     // A cloned background may not summon the picker in-process, so it takes
     // the IPC route instead.
-    if (!root.shell || !root.shell.summon("omarchy.image-picker", payload))
-      Util.execArgv(["kaizian-shell", "shell", "summon", "omarchy.image-picker", payload])
+    if (!root.shell || !root.shell.summon("kaizian.image-picker", payload))
+      Util.execArgv(["kaizian-shell", "shell", "summon", "kaizian.image-picker", payload])
   }
 
   Process {
@@ -516,7 +516,7 @@ Item {
         })
       }
 
-      WlrLayershell.namespace: "omarchy-background"
+      WlrLayershell.namespace: "kaizian-background"
       WlrLayershell.layer: WlrLayer.Background
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       exclusionMode: ExclusionMode.Ignore
@@ -640,7 +640,7 @@ Item {
       color: "transparent"
       anchors { top: true; bottom: true; left: true; right: true }
       exclusionMode: ExclusionMode.Ignore
-      WlrLayershell.namespace: "omarchy-background"
+      WlrLayershell.namespace: "kaizian-background"
       WlrLayershell.layer: WlrLayer.Bottom
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

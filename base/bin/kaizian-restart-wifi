@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Unblock and restart the Wi-Fi service.
+# kaizian:summary=Unblock and restart the Wi-Fi service.
 
 echo -e "Unblocking wifi...\n"
 

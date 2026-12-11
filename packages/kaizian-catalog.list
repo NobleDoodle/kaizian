@@ -112,13 +112,13 @@ neovim                         apt                 neovim
 obsidian                       later
 omacalc                        build                                               # 0.4.2, CMake against Debian's Qt 6.8
 omacut                         dropped                                             # not shipped on Kaizian
-omarchy-hyprland-titlebars     repo                kaizian-hyprbars                # Kaizian apt repo (ABI-locked to trixie-backports Hyprland), configured in chroot/image.sh
-omarchy-local-ai               dropped                                             # not shipped on Kaizian
-omarchy-nvim                   dropped                                             # not shipped on Kaizian
+kaizian-hyprland-titlebars     repo                kaizian-hyprbars                # Kaizian apt repo (ABI-locked to trixie-backports Hyprland), configured in chroot/image.sh
+kaizian-local-ai               dropped                                             # not shipped on Kaizian
+kaizian-nvim                   dropped                                             # not shipped on Kaizian
 power-profiles-daemon          apt                 power-profiles-daemon
-omarchy-screensaver            build                                               # Rust, Debian backports toolchain
-omarchy-themes-intros          dropped                                             # not shipped on Kaizian
-omarchy-themes-loops           dropped                                             # not shipped on Kaizian
+kaizian-screensaver            build                                               # Rust, Debian backports toolchain
+kaizian-themes-intros          dropped                                             # not shipped on Kaizian
+kaizian-themes-loops           dropped                                             # not shipped on Kaizian
 omasnap                        build                                               # 1.27.0, CMake against Debian's Qt 6.8 and layer-shell-qt
 omaview                        dropped                                             # not shipped on Kaizian
 omawrite                       build                                               # 0.7.9, CMake against Debian's Qt 6.8
@@ -154,7 +154,7 @@ slurp                          apt                 slurp
 socat                          apt                 socat
 starship                       apt                 starship
 superwhisper                   none                                                # Kaizian dictates with Voxtype (chroot/defaults.sh)
-sway                           apt                 sway                            # omarchy-splash needs it in the initramfs
+sway                           apt                 sway                            # kaizian-splash needs it in the initramfs
 system-config-printer          apt                 system-config-printer
 systemd-coredump               apt                 systemd-coredump                # part of Arch's systemd; Omarchy's crash capture reads its journal entries
 fonts-terminus                 apt                 fonts-terminus
@@ -163,7 +163,7 @@ tesseract-ocr-eng              apt                 tesseract-ocr-eng
 tealdeer                       apt                 tealdeer
 tmux                           apt                 tmux
 tobi-try                       later
-tree-sitter-cli                later                                               # Debian has 0.22.6 (trixie); for LazyVim, with omarchy-nvim
+tree-sitter-cli                later                                               # Debian has 0.22.6 (trixie); for LazyVim, with kaizian-nvim
 ttf-jetbrains-mono-nerd-basic  fetch                                               # Nerd Fonts release, pinned
 maplemono-nf-cn-basic          later                                               # CJK Nerd Font
 ttfx                           build                                               # 0.5.1, Rust (backports); the lock screen's ttfx designs

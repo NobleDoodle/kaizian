@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Set who the login screen signs in, and whether boot signs them in by itself
-# omarchy:args=[--root <dir>] (<user> [--autologin] | --no-autologin | --from-sddm | --reset)
-# omarchy:examples=kaizian system login alice --autologin | kaizian system login --no-autologin
-# omarchy:requires-sudo=true
-# omarchy:hidden=true
+# kaizian:summary=Set who the login screen signs in, and whether boot signs them in by itself
+# kaizian:args=[--root <dir>] (<user> [--autologin] | --no-autologin | --from-sddm | --reset)
+# kaizian:examples=kaizian system login alice --autologin | kaizian system login --no-autologin
+# kaizian:requires-sudo=true
+# kaizian:hidden=true
 
 set -euo pipefail
 
@@ -31,7 +31,7 @@ elif (( EUID != 0 )); then
 fi
 
 config=$root/etc/greetd/config.toml
-splash=/usr/share/omarchy/default/splash
+splash=/usr/share/kaizian/default/splash
 username_pattern='^[a-z_][a-z0-9_-]*[$]?$'
 
 usage() {
@@ -77,7 +77,7 @@ case ${1:-} in
       # A deferred install's first boot can still have temporary SDDM
       # autologin. Its pending cleanup only removes SDDM's file; importing
       # that exception here would make greetd keep it on every later boot.
-      cleanup=$root/etc/systemd/system/graphical.target.wants/omarchy-provision-autologin-once.service
+      cleanup=$root/etc/systemd/system/graphical.target.wants/kaizian-provision-autologin-once.service
       if [[ -e $cleanup || -L $cleanup ]]; then
         autologin=false
       else
@@ -129,10 +129,10 @@ mkdir -p "${config%/*}"
   echo "[terminal]"
   echo "vt = 1"
   echo "text_mode = false"
-  if [[ -f $root/etc/pam.d/omarchy-login ]]; then
+  if [[ -f $root/etc/pam.d/kaizian-login ]]; then
     echo
     echo "[general]"
-    echo "service = \"omarchy-login\""
+    echo "service = \"kaizian-login\""
   fi
   echo
   echo "[default_session]"

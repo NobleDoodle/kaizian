@@ -29,10 +29,10 @@ PanelWindow {
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-  WlrLayershell.namespace: "omarchy-splash"
+  WlrLayershell.namespace: "kaizian-splash"
   color: colors.background
 
-  // The one font the boot image carries (etc/initcpio/install/omarchy-splash),
+  // The one font the boot image carries (etc/initcpio/install/kaizian-splash),
   // at the same path in the real root for the login screen.
   FontLoader {
     id: mono

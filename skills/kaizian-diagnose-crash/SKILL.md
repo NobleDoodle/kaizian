@@ -134,5 +134,5 @@ _Trigger > Toggle > Crash Capture_.
 Most application crashes are upstream bugs in those applications, not Kaizian's
 doing. In the minority of cases where the cause really does sit within Kaizian's
 or Omarchy's sphere of control (a Debian version Kaizian picked, one of its patches, the shell), follow the kaizian-contribute skill
-(`$OMARCHY_PATH/default/agents/skills/kaizian-contribute/SKILL.md`) before
+(`$KAIZIAN_PATH/default/agents/skills/kaizian-contribute/SKILL.md`) before
 offering to file anything.

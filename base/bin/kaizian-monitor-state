@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Print monitor panel state for the shell
-# omarchy:group=monitor
+# kaizian:summary=Print monitor panel state for the shell
+# kaizian:group=monitor
 
 # Hyprland reports `mirrorOf` as the mirrored monitor's id, so name it here
 # for everything below and for the panel.

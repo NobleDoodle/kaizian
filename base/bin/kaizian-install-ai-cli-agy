@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Install Antigravity CLI and configure its defaults
-# omarchy:requires-sudo=true
-# omarchy:hidden=true
+# kaizian:summary=Install Antigravity CLI and configure its defaults
+# kaizian:requires-sudo=true
+# kaizian:hidden=true
 
 set -euo pipefail
 
-OMARCHY_INSTALL_AI_CLI_BASE=1 kaizian-install-ai-cli agy
+KAIZIAN_INSTALL_AI_CLI_BASE=1 kaizian-install-ai-cli agy
 
 # Antigravity CLI's default inline rendering clears and replays scrollback on
 # resize, flashing blank when tiled windows open or close beside it. Alternate

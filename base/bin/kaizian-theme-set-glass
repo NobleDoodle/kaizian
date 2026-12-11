@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Ask terminals and GTK apps for blur behind them while windows are glassy
-# omarchy:args=[theme-dir]
-# omarchy:hidden=true
+# kaizian:summary=Ask terminals and GTK apps for blur behind them while windows are glassy
+# kaizian:args=[theme-dir]
+# kaizian:hidden=true
 
 # Glassy fades every window, terminals included, with a Hyprland opacity rule.
 # Some apps still have to ask for the blur behind them: foot turns compositor
@@ -10,8 +10,8 @@
 # backdrop-filter. Those lines go in each theme file between markers, so
 # leaving glassy takes them out again.
 
-THEME_DIR="${1:-$HOME/.local/state/omarchy/current/theme}"
-TOGGLES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/hypr"
+THEME_DIR="${1:-$HOME/.local/state/kaizian/current/theme}"
+TOGGLES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/toggles/hypr"
 GLASSY=false
 [[ -f $TOGGLES_DIR/window-glassy.lua ]] && GLASSY=true
 status=0
@@ -30,12 +30,12 @@ remove_block() {
   local begin end
   # Theme switches wait on this, and a freshly rendered file has no block, so
   # look for one before building its sed addresses.
-  [[ -f $file ]] && grep -qF "$open omarchy-glass begin" "$file" || return 0
-  begin=$(regex "$open omarchy-glass begin")
-  end=$(regex "$open omarchy-glass end$close")
+  [[ -f $file ]] && grep -qF "$open kaizian-glass begin" "$file" || return 0
+  begin=$(regex "$open kaizian-glass begin")
+  end=$(regex "$open kaizian-glass end$close")
 
   local added_newline=false
-  grep -qxF "$open omarchy-glass begin after a line without a newline$close" "$file" && added_newline=true
+  grep -qxF "$open kaizian-glass begin after a line without a newline$close" "$file" && added_newline=true
   sed --follow-symlinks -i "/^$begin/,/^$end\$/d" "$file" || return 1
   if [[ $added_newline == "true" && -s $file && -z $(tail -c 1 "$file") ]]; then
     truncate -s -1 "$file" || return 1
@@ -45,9 +45,9 @@ remove_block() {
 append_block() {
   local file="$1" open="$2" close="$3" lines="$4"
   if [[ -s $file && -n $(tail -c 1 "$file") ]]; then
-    printf '\n%s\n%s\n%s\n' "$open omarchy-glass begin after a line without a newline$close" "$lines" "$open omarchy-glass end$close" >>"$file"
+    printf '\n%s\n%s\n%s\n' "$open kaizian-glass begin after a line without a newline$close" "$lines" "$open kaizian-glass end$close" >>"$file"
   else
-    printf '%s\n%s\n%s\n' "$open omarchy-glass begin$close" "$lines" "$open omarchy-glass end$close" >>"$file"
+    printf '%s\n%s\n%s\n' "$open kaizian-glass begin$close" "$lines" "$open kaizian-glass end$close" >>"$file"
   fi
 }
 
@@ -78,7 +78,7 @@ glass() {
   if [[ -n $section ]] && grep -qE "$header" "$file"; then
     local block
     block=$(mktemp) || return 1
-    printf '# omarchy-glass begin\n%s\n# omarchy-glass end\n' "$lines" >"$block"
+    printf '# kaizian-glass begin\n%s\n# kaizian-glass end\n' "$lines" >"$block"
     sed --follow-symlinks -i -E "0,/$header/{/$header/r $block
 }" "$file"
     local result=$?
@@ -96,7 +96,7 @@ if [[ $GLASSY == "true" ]]; then
   # takes as custom CSS and reloads live; its background-blur speaks only KDE's
   # blur protocol.
   glass ghostty.conf '' \
-    '' "gtk-custom-css = $OMARCHY_PATH/default/gtk/glass.css" || status=1
+    '' "gtk-custom-css = $KAIZIAN_PATH/default/gtk/glass.css" || status=1
 
   # Glassy used to give these a see-through background of their own as well,
   # which doubled up with the window fade. Glassing them with no settings takes
@@ -114,7 +114,7 @@ else
   if (( ${#candidates[@]} > 0 )); then
     while IFS= read -r matched; do
       remove_block "$matched" "#" "" || status=1
-    done < <(grep -lF "# omarchy-glass begin" "${candidates[@]}" 2>/dev/null || true)
+    done < <(grep -lF "# kaizian-glass begin" "${candidates[@]}" 2>/dev/null || true)
   fi
 fi
 
@@ -126,7 +126,7 @@ if (( $# == 0 )); then
   remove_block "$gtk_css" "/*" " */" || status=1
   if [[ $GLASSY == "true" ]]; then
     { mkdir -p "${gtk_css%/*}" &&
-      append_block "$gtk_css" "/*" " */" "@import url(\"file://$OMARCHY_PATH/default/gtk/glass.css\");"; } || status=1
+      append_block "$gtk_css" "/*" " */" "@import url(\"file://$KAIZIAN_PATH/default/gtk/glass.css\");"; } || status=1
   fi
 fi
 

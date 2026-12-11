@@ -251,7 +251,7 @@ def pathlib_read(name: str) -> str:
 _OVERFLOW_UID = _overflow_uid()
 
 
-PATH_CANDIDATES = ("/usr/bin", "/usr/share/omarchy/bin")
+PATH_CANDIDATES = ("/usr/bin", "/usr/share/kaizian/bin")
 
 
 def trusted_path() -> str:

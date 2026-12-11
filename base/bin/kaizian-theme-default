@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Print the theme a new user starts on
-# omarchy:hidden=true
+# kaizian:summary=Print the theme a new user starts on
+# kaizian:hidden=true
 
 # A theme made for this computer (one whose `hardware` file matches it) comes
 # before the region's choice (docs/regions.md).
@@ -9,7 +9,7 @@
 shopt -s nullglob
 
 default_theme=""
-for hardware in "$OMARCHY_PATH"/themes/*/hardware; do
+for hardware in "$KAIZIAN_PATH"/themes/*/hardware; do
   theme=${hardware%/hardware}
   theme=${theme##*/}
   if [[ -z $default_theme ]] && kaizian-theme-available "$theme"; then
@@ -18,7 +18,7 @@ for hardware in "$OMARCHY_PATH"/themes/*/hardware; do
 done
 
 if [[ -z $default_theme ]]; then
-  default_theme=$(<"$OMARCHY_PATH/default/regions/$(kaizian-region)/theme")
+  default_theme=$(<"$KAIZIAN_PATH/default/regions/$(kaizian-region)/theme")
 fi
 
 echo "$default_theme"

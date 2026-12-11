@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove Voxtype dictation and its configuration
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove Voxtype dictation and its configuration
+# kaizian:requires-sudo=true
 
 set -e
 
@@ -18,7 +18,7 @@ if kaizian-cmd-present voxtype; then
   kaizian-pkg-drop voxtype
   rm -rf ~/.config/voxtype
   rm -rf ~/.local/share/voxtype
-  backend_config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/defaults/dictation"
+  backend_config="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/defaults/dictation"
   if [[ -f $backend_config && $(< "$backend_config") == "voxtype" ]]; then
     rm "$backend_config"
   fi

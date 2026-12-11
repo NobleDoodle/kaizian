@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Enable, disable, or toggle a Hyprland input device
-# omarchy:args=<touchpad|touchscreen> [on|off|toggle|cycle]
-# omarchy:hidden=true
+# kaizian:summary=Enable, disable, or toggle a Hyprland input device
+# kaizian:args=<touchpad|touchscreen> [on|off|toggle|cycle]
+# kaizian:hidden=true
 
 KIND="${1:-}"
 ACTION="${2:-toggle}"
@@ -25,9 +25,9 @@ esac
 # device. Names come from USB descriptors and must not be interpolated into
 # shell or Lua. The path is hardcoded to ~/.local/state like the sibling
 # toggle tools, so it keeps working when XDG_STATE_HOME diverges.
-NAME_FILE="$HOME/.local/state/omarchy/toggles/hypr/$KIND-disabled-name"
+NAME_FILE="$HOME/.local/state/kaizian/toggles/hypr/$KIND-disabled-name"
 
-device="$("omarchy-hw-$KIND")"
+device="$("kaizian-hw-$KIND")"
 
 require_device() {
   if [[ -z $device ]]; then

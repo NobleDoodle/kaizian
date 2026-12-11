@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Offer to move from Chromium to Google Chrome as the default browser
-# omarchy:hidden=true
+# kaizian:summary=Offer to move from Chromium to Google Chrome as the default browser
+# kaizian:hidden=true
 
 # Queued for the login after the update that brings the offer. A browser chosen
 # since then is left alone; failing to reach the notification server keeps it

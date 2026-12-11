@@ -4,8 +4,8 @@ const fs = require("node:fs")
 const path = require("node:path")
 const { execFileSync } = require("node:child_process")
 
-// The repo root is what `omarchy plugin add` installs. These mirror
-// omarchy-plugin-validate and the marketplace's SUBMISSION.md, so CI catches
+// The repo root is what `kaizian plugin add` installs. These mirror
+// kaizian-plugin-validate and the marketplace's SUBMISSION.md, so CI catches
 // a broken listing without Omarchy installed.
 const root = path.join(__dirname, "..")
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"))
@@ -18,7 +18,7 @@ test("manifest has every field the marketplace lists", () => {
   assert.equal(manifest.id, "nobledoodle.noblerunner")
   assert.equal(manifest.name, "noblerunner")
   assert.match(manifest.id, /^[A-Za-z0-9][A-Za-z0-9._-]*$/)
-  assert.ok(!manifest.id.startsWith("omarchy."))
+  assert.ok(!manifest.id.startsWith("kaizian."))
   assert.ok(manifest.version.length <= 64)
 })
 
@@ -39,8 +39,8 @@ test("root has a README and a license", () => {
 
 test("install.sh checks the runtime dependencies after plugin add", () => {
   const script = fs.readFileSync(path.join(root, "install.sh"), "utf8")
-  for (const cmd of ["omarchy-shell", "socat", "jq", "hyprctl"]) assert.match(script, new RegExp(cmd))
-  assert.match(script, /omarchy plugin add/)
+  for (const cmd of ["kaizian-shell", "socat", "jq", "hyprctl"]) assert.match(script, new RegExp(cmd))
+  assert.match(script, /kaizian plugin add/)
   assert.match(script, /--hotkey/)
 })
 

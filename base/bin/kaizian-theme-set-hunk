@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Tell running Hunk sessions to pick up the new terminal colors
-# omarchy:hidden=true
+# kaizian:summary=Tell running Hunk sessions to pick up the new terminal colors
+# kaizian:hidden=true
 
 # Hunk's default terminal theme re-reads the terminal palette on SIGWINCH. Terminals reload
 # their colors in parallel with this hook, so nudge once now and once after they have settled;

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove a terminal UI desktop launcher
-# omarchy:args=[name]
+# kaizian:summary=Remove a terminal UI desktop launcher
+# kaizian:args=[name]
 
 set -e
 
@@ -69,7 +69,7 @@ rm -f "$ICON_DIR/$icon_name.png"
 if [[ $APP_NAME != */* && $APP_NAME != "." && $APP_NAME != ".." ]]; then
   rm -f "$ICON_DIR/$APP_NAME.png" "$OLD_ICON_DIR/$APP_NAME.png"
 fi
-if [[ ${OMARCHY_REMOVE_NOTIFY:-true} != "false" ]]; then
+if [[ ${KAIZIAN_REMOVE_NOTIFY:-true} != "false" ]]; then
   kaizian-notification-send -g  "$(kaizian-i18n tui.removed)" "$APP_NAME"
 fi
 update-desktop-database "$DESKTOP_DIR" &>/dev/null || true

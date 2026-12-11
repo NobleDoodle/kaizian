@@ -9,7 +9,7 @@ require("default.hypr.glass")()
 o.window(".*", { opacity = "0.75 0.75" })
 
 hl.layer_rule({
-  match = { namespace = "^(omarchy-bar|kaizian-dock|omarchy-menu|omarchy-notifications|omarchy-osd|omarchy-polkit|omarchy-reminders|omarchy-clipboard|omarchy-emojis|omarchy-image-selector|omarchy-keyboard-panel|omarchy-network-qr)$" },
+  match = { namespace = "^(kaizian-bar|kaizian-dock|kaizian-menu|kaizian-notifications|kaizian-osd|kaizian-polkit|kaizian-reminders|kaizian-clipboard|kaizian-emojis|kaizian-image-selector|kaizian-keyboard-panel|kaizian-network-qr)$" },
   blur = true,
   ignore_alpha = 0.3,
 })

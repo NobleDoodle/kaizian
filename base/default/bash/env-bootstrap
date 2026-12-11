@@ -1,27 +1,30 @@
-# Single source of truth for OMARCHY_PATH + PATH adjustments. Sourced by:
-#   /etc/profile.d/omarchy.sh                 (system login shells)
+# Single source of truth for KAIZIAN_PATH + PATH adjustments. Sourced by:
+#   /etc/profile.d/kaizian.sh                 (system login shells)
 #   /etc/skel/.bashrc                         (interactive shells)
-#   /usr/share/uwsm/env.d/10-omarchy          (Hyprland session via uwsm)
-#   /usr/share/omarchy/default/bash/envs      (bash rc chain; SSH/non-login)
+#   /usr/share/uwsm/env.d/10-kaizian          (Hyprland session via uwsm)
+#   /usr/share/kaizian/default/bash/envs      (bash rc chain; SSH/non-login)
 
-# /etc/omarchy.conf is written by kaizian-dev-link and reset by
+# /etc/kaizian.conf is written by kaizian-dev-link and reset by
 # kaizian-dev-unlink. When absent, force the packaged default instead of
 # preserving a stale inherited value.
-if [ -f /etc/omarchy.conf ]; then
-  . /etc/omarchy.conf
-  : "${OMARCHY_PATH:=/usr/share/omarchy}"
+if [ -f /etc/kaizian.conf ]; then
+  . /etc/kaizian.conf
+  : "${KAIZIAN_PATH:=/usr/share/kaizian}"
 else
-  OMARCHY_PATH=/usr/share/omarchy
+  KAIZIAN_PATH=/usr/share/kaizian
 fi
+export KAIZIAN_PATH
+# Plugins written for upstream read OMARCHY_PATH (compatibility shim, ROADMAP 2F).
+OMARCHY_PATH=$KAIZIAN_PATH
 export OMARCHY_PATH
 
 # Only prepend in dev-link mode. On a production install, the binaries are
 # already on PATH as /usr/bin/kaizian-* (linked by the image) — prepending
-# /usr/share/omarchy/bin would just be noise.
-if [ "$OMARCHY_PATH" != /usr/share/omarchy ]; then
+# /usr/share/kaizian/bin would just be noise.
+if [ "$KAIZIAN_PATH" != /usr/share/kaizian ]; then
   case ":$PATH:" in
-    *":${OMARCHY_PATH%/}/bin:"*) ;;
-    *) PATH="${OMARCHY_PATH%/}/bin${PATH:+:$PATH}" ;;
+    *":${KAIZIAN_PATH%/}/bin:"*) ;;
+    *) PATH="${KAIZIAN_PATH%/}/bin${PATH:+:$PATH}" ;;
   esac
 fi
 
@@ -31,37 +34,37 @@ fi
 # directory is dropped wherever an older session left it. mise's shims go just
 # ahead of the system directories, as in the uwsm session, so a version pinned
 # with mise wins in login shells too while anything a parent put first stays first.
-omarchy_wrapper_dir="$HOME/.local/state/omarchy/agent-accounts/bin"
-omarchy_old_wrapper_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/command-wrappers/bin"
-omarchy_shims_dir="$HOME/.local/share/mise/shims"
-omarchy_wrapper_path=$omarchy_wrapper_dir
-omarchy_shims_placed=0
+kaizian_wrapper_dir="$HOME/.local/state/kaizian/agent-accounts/bin"
+kaizian_old_wrapper_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/command-wrappers/bin"
+kaizian_shims_dir="$HOME/.local/share/mise/shims"
+kaizian_wrapper_path=$kaizian_wrapper_dir
+kaizian_shims_placed=0
 if [ -n "${PATH:-}" ]; then
-  omarchy_remaining_path=$PATH
+  kaizian_remaining_path=$PATH
   while :; do
-    omarchy_path_entry=${omarchy_remaining_path%%:*}
-    case "$omarchy_path_entry" in
-      "$omarchy_wrapper_dir" | "$omarchy_old_wrapper_dir" | "$omarchy_shims_dir") ;;
+    kaizian_path_entry=${kaizian_remaining_path%%:*}
+    case "$kaizian_path_entry" in
+      "$kaizian_wrapper_dir" | "$kaizian_old_wrapper_dir" | "$kaizian_shims_dir") ;;
       /usr/local/sbin | /usr/local/bin | /usr/sbin | /usr/bin | /sbin | /bin)
-        if [ "$omarchy_shims_placed" = 0 ]; then
-          omarchy_wrapper_path="$omarchy_wrapper_path:$omarchy_shims_dir"
-          omarchy_shims_placed=1
+        if [ "$kaizian_shims_placed" = 0 ]; then
+          kaizian_wrapper_path="$kaizian_wrapper_path:$kaizian_shims_dir"
+          kaizian_shims_placed=1
         fi
-        omarchy_wrapper_path="$omarchy_wrapper_path:$omarchy_path_entry"
+        kaizian_wrapper_path="$kaizian_wrapper_path:$kaizian_path_entry"
         ;;
-      *) omarchy_wrapper_path="$omarchy_wrapper_path:$omarchy_path_entry" ;;
+      *) kaizian_wrapper_path="$kaizian_wrapper_path:$kaizian_path_entry" ;;
     esac
-    case "$omarchy_remaining_path" in
-      *:*) omarchy_remaining_path=${omarchy_remaining_path#*:} ;;
+    case "$kaizian_remaining_path" in
+      *:*) kaizian_remaining_path=${kaizian_remaining_path#*:} ;;
       *) break ;;
     esac
   done
 fi
-if [ "$omarchy_shims_placed" = 0 ]; then
-  omarchy_wrapper_path="$omarchy_wrapper_path:$omarchy_shims_dir"
+if [ "$kaizian_shims_placed" = 0 ]; then
+  kaizian_wrapper_path="$kaizian_wrapper_path:$kaizian_shims_dir"
 fi
-PATH=$omarchy_wrapper_path
-unset omarchy_wrapper_dir omarchy_old_wrapper_dir omarchy_shims_dir omarchy_wrapper_path omarchy_shims_placed omarchy_remaining_path omarchy_path_entry
+PATH=$kaizian_wrapper_path
+unset kaizian_wrapper_dir kaizian_old_wrapper_dir kaizian_shims_dir kaizian_wrapper_path kaizian_shims_placed kaizian_remaining_path kaizian_path_entry
 
 # Arch's ROCm packages keep their commands in /opt/rocm/bin, which rocm-core's
 # /etc/profile.d/rocm.sh adds only for login shells.
@@ -81,4 +84,4 @@ case ":$PATH:" in
   *) PATH="${PATH:+$PATH:}$HOME/.local/bin" ;;
 esac
 export PATH
-_OMARCHY_ENV_BOOTSTRAPPED=1
+_KAIZIAN_ENV_BOOTSTRAPPED=1

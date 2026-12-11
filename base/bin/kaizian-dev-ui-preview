@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Open the kaizian-shell dev gallery (qs.Ui kit preview)
-# omarchy:args=[section]
-# omarchy:examples=kaizian dev ui-preview | kaizian dev ui-preview button | kaizian dev ui-preview button-group | kaizian dev ui-preview slider
+# kaizian:summary=Open the kaizian-shell dev gallery (qs.Ui kit preview)
+# kaizian:args=[section]
+# kaizian:examples=kaizian dev ui-preview | kaizian dev ui-preview button | kaizian dev ui-preview button-group | kaizian dev ui-preview slider
 #
 # Pass a section name to jump straight to that component instead of
 # scrolling from the top. Section names match the cursor section ids in
@@ -17,4 +17,4 @@ else
   payload='{}'
 fi
 
-kaizian-shell shell summon omarchy.dev-gallery "$payload"
+kaizian-shell shell summon kaizian.dev-gallery "$payload"

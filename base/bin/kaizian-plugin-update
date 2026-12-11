@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Update installed git-managed plugins
-# omarchy:group=plugin
-# omarchy:args=[id] [--yes]
+# kaizian:summary=Update installed git-managed plugins
+# kaizian:group=plugin
+# kaizian:args=[id] [--yes]
 
 set -euo pipefail
 
 export GIT_TERMINAL_PROMPT=0
 export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -oBatchMode=yes}"
 
-PLUGINS_DIR="$HOME/.config/omarchy/plugins"
+PLUGINS_DIR="$HOME/.config/kaizian/plugins"
 ASSUME_YES=0
 UPDATED_ANY=0
 

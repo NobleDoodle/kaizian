@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Install Helix and configure it to use the current Kaizian theme
+# kaizian:summary=Install Helix and configure it to use the current Kaizian theme
 
 echo "Installing Helix..."
 kaizian-pkg-add helix
@@ -8,17 +8,17 @@ kaizian-pkg-add helix
 mkdir -p ~/.config/helix/themes
 
 # Symlink the rendered Kaizian theme so Helix tracks the active theme
-ln -sf "$HOME/.local/state/omarchy/current/theme/helix.toml" ~/.config/helix/themes/omarchy.toml
+ln -sf "$HOME/.local/state/kaizian/current/theme/helix.toml" ~/.config/helix/themes/kaizian.toml
 
 # Only seed a config.toml if the user does not already have one
 if [[ ! -f ~/.config/helix/config.toml ]]; then
   cat >~/.config/helix/config.toml <<'EOF'
-theme = "omarchy"
+theme = "kaizian"
 EOF
 fi
 
 # Ensure the symlink target exists for users whose current theme predates this template
-if [[ ! -e $HOME/.local/state/omarchy/current/theme/helix.toml ]]; then
+if [[ ! -e $HOME/.local/state/kaizian/current/theme/helix.toml ]]; then
   kaizian-theme-refresh
 fi
 

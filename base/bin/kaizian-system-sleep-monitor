@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Monitor sleep preparation and lock before suspend
-# omarchy:group=system
-# omarchy:hidden=true
+# kaizian:summary=Monitor sleep preparation and lock before suspend
+# kaizian:group=system
+# kaizian:hidden=true
 
 consume_sleep_events() {
   local line sleep_lock
-  sleep_lock="$OMARCHY_PATH/bin/kaizian-system-sleep-lock"
+  sleep_lock="$KAIZIAN_PATH/bin/kaizian-system-sleep-lock"
 
   while IFS= read -r line; do
     if [[ $line == *"boolean true"* ]]; then
@@ -51,7 +51,7 @@ case ${1:-} in
     ;;
 esac
 
-sleep_monitor="$OMARCHY_PATH/bin/kaizian-system-sleep-monitor"
+sleep_monitor="$KAIZIAN_PATH/bin/kaizian-system-sleep-monitor"
 
 exec systemd-inhibit \
   --what=sleep \

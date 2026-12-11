@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Show, set, or adjust a Hyprland monitor's scaling (the focused one by default)
-# omarchy:args=[--monitor NAME] [up|down|SCALE]
-# omarchy:examples=kaizian hyprland monitor scaling | kaizian hyprland monitor scaling 1.6 | kaizian hyprland monitor scaling up | kaizian hyprland monitor scaling --monitor DP-2 2
+# kaizian:summary=Show, set, or adjust a Hyprland monitor's scaling (the focused one by default)
+# kaizian:args=[--monitor NAME] [up|down|SCALE]
+# kaizian:examples=kaizian hyprland monitor scaling | kaizian hyprland monitor scaling 1.6 | kaizian hyprland monitor scaling up | kaizian hyprland monitor scaling --monitor DP-2 2
 
 SCALES=(1 1.25 1.6 2 3 4)
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian"
 SCALE_LOG="$STATE_DIR/monitors/scaling"
 
 usage() {

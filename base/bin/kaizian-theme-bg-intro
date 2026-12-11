@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Enable or disable background intros
-# omarchy:args=<enable|disable|toggle|status>
-# omarchy:examples=kaizian theme bg intro toggle | kaizian theme bg intro disable
+# kaizian:summary=Enable or disable background intros
+# kaizian:args=<enable|disable|toggle|status>
+# kaizian:examples=kaizian theme bg intro toggle | kaizian theme bg intro disable
 
 set -euo pipefail
 
-toggle="$HOME/.local/state/omarchy/toggles/background-intros-off"
+toggle="$HOME/.local/state/kaizian/toggles/background-intros-off"
 case ${1:-} in
   enable)
     rm -f "$toggle"

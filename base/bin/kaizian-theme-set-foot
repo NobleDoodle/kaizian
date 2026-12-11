@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Apply current Kaizian theme colors and background alpha to running Foot terminals
-# omarchy:hidden=true
+# kaizian:summary=Apply current Kaizian theme colors and background alpha to running Foot terminals
+# kaizian:hidden=true
 
-colors_toml=$HOME/.local/state/omarchy/current/theme/colors.toml
-foot_ini=$HOME/.local/state/omarchy/current/theme/foot.ini
+colors_toml=$HOME/.local/state/kaizian/current/theme/colors.toml
+foot_ini=$HOME/.local/state/kaizian/current/theme/foot.ini
 
 [[ -f $colors_toml ]] || exit 0
 

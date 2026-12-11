@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set the glyph forms for Chinese, Japanese, and Korean text
-# omarchy:args=[jp|kr|sc|tc|hk|default]
-# omarchy:examples=kaizian font cjk | kaizian font cjk jp | kaizian font cjk default
+# kaizian:summary=Show or set the glyph forms for Chinese, Japanese, and Korean text
+# kaizian:args=[jp|kr|sc|tc|hk|default]
+# kaizian:examples=kaizian font cjk | kaizian font cjk jp | kaizian font cjk default
 
 set -euo pipefail
 
 # Also seeded by the first CJK input method or language chosen. Tagged text and
 # a CJK session language keep their own forms regardless.
-preference=${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/50-omarchy-input-method.conf
+preference=${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/50-kaizian-input-method.conf
 
 case "${1:-}" in
 "")
@@ -20,7 +20,7 @@ case "${1:-}" in
   echo "${variant:-default}"
   ;;
 jp | kr | sc | tc | hk | default)
-  /usr/bin/python3 "$OMARCHY_PATH/default/input-methods/configure.py" font "$1"
+  /usr/bin/python3 "$KAIZIAN_PATH/default/input-methods/configure.py" font "$1"
   kaizian-restart-shell
   kaizian-notification-send -g  "$(kaizian-i18n font.cjkChanged)" "$(kaizian-i18n font.restartAppsToSeeChange)"
   ;;

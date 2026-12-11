@@ -66,8 +66,8 @@ ShellRoot {
     root.check(overview.manifest && overview.manifest.id === "io.github.nobledoodle.omission"
       && switcher.manifest && switcher.manifest.version === "4.0.0",
       "manifest was not forwarded to both surfaces")
-    root.check(switcher.omarchyPath === root.overlay.omarchyPath,
-      "omarchyPath was not forwarded to the switcher")
+    root.check(switcher.kaizianPath === root.overlay.kaizianPath,
+      "kaizianPath was not forwarded to the switcher")
 
     // Both forwarded public API groups exist.
     for (var name of ["open", "toggle", "close", "status", "interactionGeometry",

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Enable an SSH agent (gcr-ssh-agent) that prompts for key passphrases graphically.
+# kaizian:summary=Enable an SSH agent (gcr-ssh-agent) that prompts for key passphrases graphically.
 
 set -e
 

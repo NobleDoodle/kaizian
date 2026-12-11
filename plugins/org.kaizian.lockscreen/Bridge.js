@@ -1,6 +1,6 @@
 // Shared between Service.qml and Explorer.qml so the explorer can reach its
 // own service on Kaizian 4.0.3+, where the host no longer hands authentication
-// services (which a clone of omarchy.lock is) to the plugin's own overlay.
+// services (which a clone of kaizian.lock is) to the plugin's own overlay.
 //
 // `.pragma library` makes this one instance per QML engine, so both files see
 // the same `api`. The service publishes a facade of itself here, never the

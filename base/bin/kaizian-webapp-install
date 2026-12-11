@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Create a desktop launcher for a web app
-# omarchy:args=[name url icon-url-or-name [custom-exec] [mime-types]]
+# kaizian:summary=Create a desktop launcher for a web app
+# kaizian:args=[name url icon-url-or-name [custom-exec] [mime-types]]
 
 set -e
 

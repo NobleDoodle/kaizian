@@ -12,7 +12,7 @@ import Quickshell
 Item {
   id: root
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
   readonly property bool opened: overviewSurface.opened || switcherSurface.opened
@@ -30,7 +30,7 @@ Item {
 
   WindowSwitcher {
     id: switcherSurface
-    omarchyPath: root.omarchyPath
+    kaizianPath: root.kaizianPath
     shell: root.shell
     manifest: root.manifest
   }

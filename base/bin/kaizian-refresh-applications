@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Ensure default application launchers are installed.
+# kaizian:summary=Ensure default application launchers are installed.
 
 # The region's list names the launchers it installs (docs/regions.md).
 mkdir -p ~/.local/share/applications
 launchers=()
 while read -r name; do
-  launchers+=("$OMARCHY_PATH/applications/$name.desktop")
-done < <(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$OMARCHY_PATH/default/regions/$(kaizian-region)/applications")
+  launchers+=("$KAIZIAN_PATH/applications/$name.desktop")
+done < <(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$KAIZIAN_PATH/default/regions/$(kaizian-region)/applications")
 
 if kaizian-cmd-present alacritty; then
-  launchers+=("$OMARCHY_PATH/default/alacritty/Alacritty.desktop")
+  launchers+=("$KAIZIAN_PATH/default/alacritty/Alacritty.desktop")
 fi
 
 if (( ${#launchers[@]} > 0 )); then

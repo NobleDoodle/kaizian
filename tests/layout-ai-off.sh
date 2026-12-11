@@ -18,20 +18,20 @@ for s in kaizian-runs-dropbox kaizian-runs-tailscale; do printf '#!/bin/sh\nexit
 chmod +x "$stubs"/*
 
 export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_STATE_HOME=$work/home/.local/state
-export OMARCHY_PATH=$REPO/base PATH=$stubs:$REPO/base/bin:$PATH
-marker=$HOME/.local/state/omarchy/toggles/ai-off
-shell_json=$XDG_CONFIG_HOME/omarchy/shell.json
+export KAIZIAN_PATH=$REPO/base PATH=$stubs:$REPO/base/bin:$PATH
+marker=$HOME/.local/state/kaizian/toggles/ai-off
+shell_json=$XDG_CONFIG_HOME/kaizian/shell.json
 layout=$REPO/bin/kaizian-layout
 mkdir -p "$(dirname "$marker")" "$(dirname "$shell_json")"
 
 # The widget's place, as kaizian-ai records it when AI is turned off.
 widget_place() {
     jq -c '[.bar.layout // {} | to_entries[] | .key as $s | .value | to_entries[]
-            | select(.value.id == "omarchy.agents") | {section: $s, index: .key}][0] // {}' "$shell_json"
+            | select(.value.id == "kaizian.agents") | {section: $s, index: .key}][0] // {}' "$shell_json"
 }
 declare -A places
-agents_on_bar() { jq -e '[.bar.layout[]? | arrays[] | objects | .id] | index("omarchy.agents") != null' "$shell_json" >/dev/null; }
-preset_has_agents() { grep -q . <<<"$(sed -n "/\"id\": \"$1\"/,/\"dock\":/p" "$layout" | grep -F '"omarchy.agents"')"; }
+agents_on_bar() { jq -e '[.bar.layout[]? | arrays[] | objects | .id] | index("kaizian.agents") != null' "$shell_json" >/dev/null; }
+preset_has_agents() { grep -q . <<<"$(sed -n "/\"id\": \"$1\"/,/\"dock\":/p" "$layout" | grep -F '"kaizian.agents"')"; }
 presets=$(python3 -c 'import json,sys; print(" ".join(p["id"] for p in json.load(sys.stdin)["presets"]))' \
     < <(HOME=$HOME "$layout" state))
 [[ -n $presets ]] || { echo "no presets from kaizian-layout state" >&2; exit 1; }

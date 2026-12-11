@@ -1,5 +1,5 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the default file manager in the active terminal's current directory
+# kaizian:summary=Launch the default file manager in the active terminal's current directory
 
 exec kaizian-launch-files "$(kaizian-cmd-terminal-cwd)"

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=List Kaizian's default mise tools, or opt this user out of or back into them
-# omarchy:args=<list|declares <tool>|disable|enable>
-# omarchy:hidden=true
+# kaizian:summary=List Kaizian's default mise tools, or opt this user out of or back into them
+# kaizian:args=<list|declares <tool>|disable|enable>
+# kaizian:hidden=true
 
 set -euo pipefail
 
@@ -10,7 +10,7 @@ set -euo pipefail
 # rather than by deleting it. Skipping the file drops only Kaizian's
 # declarations: the same tools declared in a project or the user's own config
 # still load, which a disable_tools entry would block as well.
-tools_config="${OMARCHY_MISE_CONFIG_PATH:-/etc/mise/conf.d/omarchy-tools.toml}"
+tools_config="${KAIZIAN_MISE_CONFIG_PATH:-/etc/mise/conf.d/kaizian-tools.toml}"
 
 # mise reads ignored_config_paths before any config file loads, so the setting
 # lives in miserc.toml, which `mise settings` does not edit. Only this exact

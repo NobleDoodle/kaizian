@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Enable sudoless Docker by adding your user to the docker group (root-equivalent!)
-# omarchy:requires-sudo=true
+# kaizian:summary=Enable sudoless Docker by adding your user to the docker group (root-equivalent!)
+# kaizian:requires-sudo=true
 
 set -e
 
@@ -32,16 +32,16 @@ if gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-
   sudo usermod -aG docker "$USER"
   # A new docker group membership is only picked up by a fresh session, and in
   # practice logging out or newgrp isn't enough — only a reboot reliably applies
-  # it. Record it so a later `omarchy update` still prompts
+  # it. Record it so a later `kaizian update` still prompts
   # (kaizian-update-restart reads this), then offer to do it now.
   kaizian-state set reboot-required
   echo ""
   echo "Sudoless Docker ENABLED. It takes effect after a reboot."
   echo "To disable it again: Setup > Security > Sudoless Docker."
   echo ""
-  # The migration reuses this command during 'omarchy update' and defers the
+  # The migration reuses this command during 'kaizian update' and defers the
   # reboot to kaizian-update-restart, so it doesn't cut the update short.
-  if [[ -z ${OMARCHY_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-i18n common.no)" "$(kaizian-i18n docker.rebootToApply)"; then
+  if [[ -z ${KAIZIAN_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-i18n common.no)" "$(kaizian-i18n docker.rebootToApply)"; then
     kaizian-system reboot
   fi
 else

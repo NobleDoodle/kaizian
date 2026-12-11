@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Shared helpers for animating the About branding (source this, don't run it).
-# omarchy:group=branding
-# omarchy:name=about-animation
-# omarchy:hidden=true
+# kaizian:summary=Shared helpers for animating the About branding (source this, don't run it).
+# kaizian:group=branding
+# kaizian:name=about-animation
+# kaizian:hidden=true
 
 # The About branding's animation: a sheen, and the frames that make it. *When*
 # those frames are written stays with the caller, because that is inseparable

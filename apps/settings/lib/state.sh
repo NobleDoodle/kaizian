@@ -101,9 +101,9 @@ BAR_STATE_JQ='{
   # (No apostrophes in here: this whole filter is one single-quoted
   # string, and one would end it.)
   sizes: {
-    left: [($cfg.bar.layout.left // [])[] | if .id == "omarchy.spacer" then ((.size // 12) | tonumber? // 12) else null end],
-    center: [($cfg.bar.layout.center // [])[] | if .id == "omarchy.spacer" then ((.size // 12) | tonumber? // 12) else null end],
-    right: [($cfg.bar.layout.right // [])[] | if .id == "omarchy.spacer" then ((.size // 12) | tonumber? // 12) else null end]
+    left: [($cfg.bar.layout.left // [])[] | if .id == "kaizian.spacer" then ((.size // 12) | tonumber? // 12) else null end],
+    center: [($cfg.bar.layout.center // [])[] | if .id == "kaizian.spacer" then ((.size // 12) | tonumber? // 12) else null end],
+    right: [($cfg.bar.layout.right // [])[] | if .id == "kaizian.spacer" then ((.size // 12) | tonumber? // 12) else null end]
   }
 }'
 

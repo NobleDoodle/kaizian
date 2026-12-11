@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle suspend availability in the system menu
+# kaizian:summary=Toggle suspend availability in the system menu
 
 if kaizian-sleep-disabled; then
   kaizian-notification-send -g 󰒲 "$(kaizian-i18n suspend.turnedOffOnMachine)"

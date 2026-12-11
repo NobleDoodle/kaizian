@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# omarchy:summary=Sync the generated Kaizian theme to T3 Code
-# omarchy:hidden=true
+# kaizian:summary=Sync the generated Kaizian theme to T3 Code
+# kaizian:hidden=true
 
 set -euo pipefail
 
-T3CODE_SOURCE_PATH="$HOME/.local/state/omarchy/current/theme/t3code.json"
-T3CODE_CSS_SOURCE_PATH="$HOME/.local/state/omarchy/current/theme/t3code.css"
+T3CODE_SOURCE_PATH="$HOME/.local/state/kaizian/current/theme/t3code.json"
+T3CODE_CSS_SOURCE_PATH="$HOME/.local/state/kaizian/current/theme/t3code.css"
 T3CODE_HOME="${T3CODE_HOME:-$HOME/.t3}"
 T3CODE_STATE_DIR="$T3CODE_HOME/userdata"
 # The filename is the theme id T3 Code shows and `t3 theme set` accepts, and
 # it stays stable while the colors change underneath on every theme switch.
-T3CODE_THEME_PATH="$T3CODE_STATE_DIR/themes/omarchy.json"
+T3CODE_THEME_PATH="$T3CODE_STATE_DIR/themes/kaizian.json"
 
 # Only follow an install that already exists. Creating the directory here would
 # leave a stray T3 Code state dir on machines that do not run it.
@@ -21,7 +21,7 @@ T3CODE_THEME_PATH="$T3CODE_STATE_DIR/themes/omarchy.json"
 # change runs this one on its own. Hold it through publication so a switch
 # cannot swap the theme between reading its JSON and its CSS, and an older run
 # cannot publish after a newer one.
-exec {theme_lock}>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
+exec {theme_lock}>"${XDG_RUNTIME_DIR:-/tmp}/kaizian-theme-set.lock"
 flock "$theme_lock"
 
 [[ -f $T3CODE_SOURCE_PATH ]] || exit 0
@@ -52,7 +52,7 @@ corner_radius() {
 css=""
 if [[ -n $chrome ]]; then
   radius=$(corner_radius)
-  css=":root { --omarchy-radius: ${radius}px; }"$'\n'
+  css=":root { --kaizian-radius: ${radius}px; }"$'\n'
   # T3 Code rounds pills and badges with fixed sizes no variable reaches, so
   # square corners have to be forced everywhere.
   if (( radius == 0 )); then

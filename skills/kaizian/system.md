@@ -6,7 +6,7 @@ Read this before setting environment variables or changing idle, power, language
 
 - Shell aliases, functions, and exports for terminals go in `~/.bashrc`. Updates never overwrite it.
 - Variables the whole desktop should see go in a file in `~/.config/uwsm/env.d/` (e.g. `~/.config/uwsm/env.d/20-mine`, with `export NAME=value` lines). They take effect at the next login. These files run before the desktop starts, so a shell error in one sends the user back to the login screen: keep the syntax plain, and tell the user that moving the file out of `env.d` undoes it.
-- Kaizian's own session defaults (`TERMINAL=xdg-terminal-exec`, `EDITOR="kaizian-launch-editor --inline"`, and so on) are in `$OMARCHY_PATH/default/uwsm/default`; override them in `env.d` rather than editing `~/.config/uwsm/default`.
+- Kaizian's own session defaults (`TERMINAL=xdg-terminal-exec`, `EDITOR="kaizian-launch-editor --inline"`, and so on) are in `$KAIZIAN_PATH/default/uwsm/default`; override them in `env.d` rather than editing `~/.config/uwsm/default`.
 
 ## Toggles
 
@@ -72,7 +72,7 @@ These are interactive: run them in a terminal the user can see.
 
 ## Updates, Snapshots, and Recovery
 
-Kaizian updates with apt: `kaizian update` (in a terminal the user can see), on the channel `kaizian channel` shows. Every apt run takes a Snapper snapshot before and after and adds it to the Limine menu, so a bad update boots back from there. The desktop itself (`/usr/share/omarchy`) comes with the Kaizian image.
+Kaizian updates with apt: `kaizian update` (in a terminal the user can see), on the channel `kaizian channel` shows. Every apt run takes a Snapper snapshot before and after and adds it to the Limine menu, so a bad update boots back from there. The desktop itself (`/usr/share/kaizian`) comes with the Kaizian image.
 
 ```bash
 kaizian update                        # System update, in a terminal the user can see

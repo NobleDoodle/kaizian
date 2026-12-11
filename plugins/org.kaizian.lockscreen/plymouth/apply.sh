@@ -8,7 +8,7 @@
 #                                  (handy for testing in a VM, no root needed)
 #
 # On Kaizian's UKI boot (Limine -> systemd-stub) the theme ships as a stub
-# initrd ADDON on the ESP — omarchy_linux*.efi.extra.d/*.addon.efi — which the
+# initrd ADDON on the ESP — kaizian_linux*.efi.extra.d/*.addon.efi — which the
 # stub concatenates after the baked-in initrd, so later cpio entries win and
 # the theme applies with NO initramfs rebuild (proven on real hardware
 # 2026-08-24, see extras/no-rebuild-boot-theme.md). Systems without a UKI
@@ -18,15 +18,15 @@
 # The privileged part (one file write to the ESP, or the legacy install +
 # rebuild) runs through a single pkexec call, so the shell UI gets one polkit
 # dialog. On success the applied design id is recorded in
-# ~/.local/state/omarchy/lockscreen-boot for the explorer to read.
+# ~/.local/state/kaizian/lockscreen-boot for the explorer to read.
 set -euo pipefail
 here="$(dirname "$(realpath "$0")")"
 
 # Limine's entry tool names every kernel's UKI after its package, so there is
-# no single fixed filename: omarchy_linux.efi for `linux`, omarchy_linux-t2.efi
-# on T2 Macs, and omarchy_linux-omarchy.efi since Kaizian 4.0.4 moved to the
-# linux-omarchy kernel. That update leaves the old kernel installed as a
-# fallback, so omarchy_linux.efi is still on the ESP while the machine boots a
+# no single fixed filename: kaizian_linux.efi for `linux`, kaizian_linux-t2.efi
+# on T2 Macs, and kaizian_linux-kaizian.efi since Kaizian 4.0.4 moved to the
+# linux-kaizian kernel. That update leaves the old kernel installed as a
+# fallback, so kaizian_linux.efi is still on the ESP while the machine boots a
 # different image: matching only that name parked the addon next to a UKI
 # nothing boots and the boot screen silently stopped changing (issue #33).
 # Every Kaizian UKI gets the addon instead, which also matches the legacy
@@ -70,7 +70,7 @@ case $target in
   *) [[ $target =~ ^[a-z0-9-]{1,32}$ ]] ;;
 esac || { echo "Refusing boot screen target: $target" >&2; exit 1; }
 
-state_dir="$HOME/.local/state/omarchy"
+state_dir="$HOME/.local/state/kaizian"
 state_file="$state_dir/lockscreen-boot"
 mkdir -p "$state_dir"
 
@@ -82,7 +82,7 @@ if [[ $target == stock && -f /usr/share/plymouth/themes/kaizian/kaizian.plymouth
   exit 0
 fi
 if [[ $target == stock ]]; then
-  stock_dir="${OMARCHY_PATH:-$HOME/.local/share/omarchy}/default/plymouth"
+  stock_dir="${KAIZIAN_PATH:-$HOME/.local/share/kaizian}/default/plymouth"
   if [[ ! -f $stock_dir/omarchy.plymouth ]]; then
     echo "Cannot find the stock Kaizian plymouth theme at $stock_dir" >&2
     exit 1
@@ -100,23 +100,23 @@ staging=$(mktemp -d)
 
 case $target in
   video:*)
-    # A clip of the user's own from ~/.config/omarchy/lock-videos.
+    # A clip of the user's own from ~/.config/kaizian/lock-videos.
     bash "$here/cliptwin.sh" "$staging" "$target" "${target#video:}"
     ;;
   custom:*)
     # A layout made in the explorer's boot editor.
     bash "$here/custom/generate.sh" "$staging" \
-      "$HOME/.config/omarchy/boot-designs/${target#custom:}.conf" "$target"
+      "$HOME/.config/kaizian/boot-designs/${target#custom:}.conf" "$target"
     ;;
   snapshot:*)
     # A full-screen snapshot of a lock design (grabbed by the explorer),
     # used as the boot background with a passphrase field on top.
-    snap="$HOME/.local/state/omarchy/lockscreen-snapshots/${target#snapshot:}.png"
+    snap="$HOME/.local/state/kaizian/lockscreen-snapshots/${target#snapshot:}.png"
     [[ -f $snap ]] || { echo "No snapshot for ${target#snapshot:}" >&2; exit 1; }
     # The box-free companion grab (see the explorer's snapshot flow): shown
     # whenever no prompt is up. Trusted only when newer than the snapshot
     # itself -- an older file is a leftover from a previous grab.
-    plain="$HOME/.local/state/omarchy/lockscreen-snapshots/${target#snapshot:}-plain.png"
+    plain="$HOME/.local/state/kaizian/lockscreen-snapshots/${target#snapshot:}-plain.png"
     [[ -f $plain && $plain -nt $snap ]] || plain=""
     # Captures of the design at the other monitor sizes, <id>@<W>x<H>.png,
     # taken in the same flow right after the main one (so newer than it): the
@@ -177,7 +177,7 @@ fi
 # pkexec boundary into a root sed on limine.conf, so it must never carry
 # sed syntax.
 theme_bg=$(awk -F= '/^[[:space:]]*background[[:space:]]*=/ {v=$2; gsub(/[[:space:]"]/,"",v); sub(/^#/,"",v); print v; exit}' \
-  "$HOME/.local/state/omarchy/current/theme/colors.toml" 2>/dev/null || true)
+  "$HOME/.local/state/kaizian/current/theme/colors.toml" 2>/dev/null || true)
 [[ $theme_bg =~ ^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$ ]] || theme_bg=""
 
 theme_tar=$(pack_theme "$staging")
@@ -190,7 +190,7 @@ fi
 # Record which Kaizian theme the colors were baked from, so the shell can
 # offer to regenerate when the theme changes.
 # One line in the state file the shell reads back: held to a name pattern.
-theme_name=$(f="$HOME/.local/state/omarchy/current/theme.name"; [[ -f $f && ! -L $f ]] && head -c 128 -- "$f" | head -n 1) || true
+theme_name=$(f="$HOME/.local/state/kaizian/current/theme.name"; [[ -f $f && ! -L $f ]] && head -c 128 -- "$f" | head -n 1) || true
 [[ $theme_name =~ ^[A-Za-z0-9._-]{1,64}$ && $theme_name != *..* ]] || theme_name=unknown
 echo "$target $theme_name" > "$state_file"
 [[ -f $staging/preview.png ]] && cp "$staging/preview.png" "$state_dir/lockscreen-boot-preview.png"

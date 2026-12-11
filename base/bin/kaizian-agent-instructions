@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Link every agent harness's global instructions to ~/.agents/AGENTS.md
-# omarchy:args=[--edit] [harness...]
-# omarchy:examples=kaizian agent instructions | kaizian agent instructions --edit | kaizian agent instructions codex
+# kaizian:summary=Link every agent harness's global instructions to ~/.agents/AGENTS.md
+# kaizian:args=[--edit] [harness...]
+# kaizian:examples=kaizian agent instructions | kaizian agent instructions --edit | kaizian agent instructions codex
 
 # One set of personal agent rules, kept in ~/.agents/AGENTS.md beside the
 # shared skills in ~/.agents/skills, and linked into the place each harness

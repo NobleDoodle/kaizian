@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Ask the browser kept running hidden to quit before its service stops
-# omarchy:hidden=true
+# kaizian:summary=Ask the browser kept running hidden to quit before its service stops
+# kaizian:hidden=true
 
-# Run as ExecStop of omarchy-browser-prewarm.service with its $MAINPID. At
+# Run as ExecStop of kaizian-browser-prewarm.service with its $MAINPID. At
 # startup the browser moves itself into an app-*.scope of its own, so stopping
 # the service kills the zygote and GPU helpers it left behind but never signals
 # the browser, which then aborts with a core dump. Asked first, while its
@@ -11,10 +11,10 @@
 # service's cgroup, so the browser is the process that has left it.
 main=${MAINPID:-}
 [[ -n $main ]] || exit 0
-cgroup_root=${OMARCHY_CGROUP_ROOT:-/sys/fs/cgroup}
+cgroup_root=${KAIZIAN_CGROUP_ROOT:-/sys/fs/cgroup}
 # Only the unified hierarchy's line counts: a cgroup v1 hierarchy some service
 # mounts (a VPN's net_cls, say) adds a line of its own.
-unit_cgroup=$(sed -n 's/^0:://p' "${OMARCHY_SELF_CGROUP:-/proc/$$/cgroup}")
+unit_cgroup=$(sed -n 's/^0:://p' "${KAIZIAN_SELF_CGROUP:-/proc/$$/cgroup}")
 unit_procs="$cgroup_root$unit_cgroup/cgroup.procs"
 # Unable to tell who left the unit, signal nobody and leave it to systemd.
 [[ -n $unit_cgroup && -r $unit_procs ]] || exit 0

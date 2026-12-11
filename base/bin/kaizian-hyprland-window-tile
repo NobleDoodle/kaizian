@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Tile a floating window
-# omarchy:args=[window-address]
+# kaizian:summary=Tile a floating window
+# kaizian:args=[window-address]
 
 # The active window when given no address. This is what the titlebar's tile
 # button runs. A dispatch that fails tiled nothing, so it says nothing either.
@@ -13,7 +13,7 @@ fi
 
 # A tiled window has no titlebar, so no button to float it again with. The
 # first time says which key does, and never again.
-HINTED="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/window-tile-hinted"
+HINTED="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/window-tile-hinted"
 
 if [[ ! -e $HINTED ]] && kaizian-notification-send -g 󱂬 "$(kaizian-i18n window.tiled)" "$(kaizian-i18n window.tiledHint)" >/dev/null; then
   mkdir -p "$(dirname "$HINTED")" && touch "$HINTED"

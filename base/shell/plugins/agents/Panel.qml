@@ -11,8 +11,8 @@ import "../panels/tailscale" as Tailscale
 
 Panel {
   id: root
-  moduleName: "omarchy.agents"
-  ipcTarget: "omarchy.agents"
+  moduleName: "kaizian.agents"
+  ipcTarget: "kaizian.agents"
   manageIpc: false
 
   // Items inside the panel's lazily built content, null until it first
@@ -464,7 +464,7 @@ Panel {
 
   FileView {
     id: regionFile
-    path: Quickshell.env("OMARCHY_REGION_FILE") || "/etc/omarchy/region"
+    path: Quickshell.env("KAIZIAN_REGION_FILE") || "/etc/kaizian/region"
     watchChanges: true
     printErrors: false
     onLoaded: root.region = String(text() || "").trim() || "global"
@@ -504,7 +504,7 @@ Panel {
   // their lines start, stop, share, update and remove, and those a paired
   // machine runs. The local models service follows kaizian-models and runs
   // the setups started from the add screen.
-  readonly property var localModelsService: bar && bar.shell ? bar.shell.firstPartyServiceFor("omarchy.local-models") : null
+  readonly property var localModelsService: bar && bar.shell ? bar.shell.firstPartyServiceFor("kaizian.local-models") : null
   readonly property var localModels: localModelsService && localModelsService.localModel ? localModelsService.localModel.models || {} : {}
 
   // A line for each coding model set up on this machine, in whatever state,
@@ -1134,7 +1134,7 @@ Panel {
     root.close()
     if (id === "kimi") {
       Util.execArgv(["kaizian-launch-floating-terminal-with-presentation",
-                     'kaizian-install-ai-cli kimi && kimi login && { kaizian-shell omarchy.agents showAgent kimi true >/dev/null 2>&1 || true; } && { kaizian-agent-launcher kimi || true; } && { kaizian-agent-usage-update --force kimi || true; } && { [[ -n $(kaizian-default-agent) ]] || kaizian-default-agent --select kimi; }'])
+                     'kaizian-install-ai-cli kimi && kimi login && { kaizian-shell kaizian.agents showAgent kimi true >/dev/null 2>&1 || true; } && { kaizian-agent-launcher kimi || true; } && { kaizian-agent-usage-update --force kimi || true; } && { [[ -n $(kaizian-default-agent) ]] || kaizian-default-agent --select kimi; }'])
     }
   }
 
@@ -1151,7 +1151,7 @@ Panel {
   // browser (Grok, Muse, OpenCode), and an invitation to paste one back (Claude).
   function handleAddLine(line) {
     var text = String(line).replace(/\u001b\[[0-9;]*m/g, "")
-    var tagged = text.match(/^@@omarchy (status|progress|paste|key|done|error) (.*)$/)
+    var tagged = text.match(/^@@kaizian (status|progress|paste|key|done|error) (.*)$/)
     if (tagged) {
       if (tagged[1] === "paste" || tagged[1] === "key") {
         addPasteHint = tagged[2]
@@ -1320,7 +1320,7 @@ Panel {
     for (var win of ToplevelManager.toplevels.values) {
       var appId = win.appId.toLowerCase()
       // ChatGPT also uses the Codex app id. The harness lives in a terminal
-      // with its own id (org.omarchy.codex), which must never claim this.
+      // with its own id (org.kaizian.codex), which must never claim this.
       if (!win.parent && appId && (appId === id || appId === startupClass || (id === "chatgpt" && appId === "codex"))) {
         win.activate()
         return

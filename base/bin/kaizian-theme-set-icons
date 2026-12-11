@@ -1,23 +1,23 @@
 #!/bin/bash
 
-# omarchy:summary=Draw the current icon set in the current theme's colors
-# omarchy:hidden=true
+# kaizian:summary=Draw the current icon set in the current theme's colors
+# kaizian:hidden=true
 
 # An icon set is a directory of app icons named after the Icon= of the desktop
 # entries they are for: <icon name>.svg.tpl is drawn in the theme's colors, and
 # <icon name>.svg is used as it is. Kaizian's own sets live in icons,
-# the user's in ~/.config/omarchy/icons, and `omarchy icons set` picks the one
+# the user's in ~/.config/kaizian/icons, and `kaizian icons set` picks the one
 # in use. A set and a theme are chosen separately: the theme only ever supplies
 # the colors, so it ships no icons of its own.
 #
 # A user's set with the name of a built-in one is laid over it, icon by icon, so
-# ~/.config/omarchy/icons/papercraft/<icon name>.svg.tpl redraws a single icon
+# ~/.config/kaizian/icons/papercraft/<icon name>.svg.tpl redraws a single icon
 # of the default set. A set that isn't there draws nothing, which is how the
 # `original` set brings every app's own icon back.
 #
 # This runs after the theme is on screen, so drawing icons never holds up a
 # switch. The icons render into a scratch dir and each one replaces its
-# predecessor in ~/.local/state/omarchy/current/icons with a rename, so an app
+# predecessor in ~/.local/state/kaizian/current/icons with a rename, so an app
 # or the shell reading one mid-switch gets the old icon or the new, never a
 # missing or half-written one.
 #
@@ -29,10 +29,10 @@
 #
 # The shell watches icons.revision and redraws the icons when it changes.
 
-CURRENT="$HOME/.local/state/omarchy/current"
+CURRENT="$HOME/.local/state/kaizian/current"
 THEME="$CURRENT/theme"
 ICONS="$CURRENT/icons"
-MODEL_FALLBACKS="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agent-local/icons"
+MODEL_FALLBACKS="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/agent-local/icons"
 LINKS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
 
 shopt -s nullglob
@@ -46,8 +46,8 @@ exec 7>"$CURRENT/.icons.lock"
 flock 7
 
 SET=$(kaizian-icons-current --id)
-BUILT_IN_SET="$OMARCHY_PATH/icons/$SET"
-USER_SET="$HOME/.config/omarchy/icons/$SET"
+BUILT_IN_SET="$KAIZIAN_PATH/icons/$SET"
+USER_SET="$HOME/.config/kaizian/icons/$SET"
 
 scratch=$(mktemp -d "$CURRENT/.icons.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT

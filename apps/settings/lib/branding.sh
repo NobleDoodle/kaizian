@@ -6,7 +6,7 @@
 # was typed or transcoded from an image — so the page can show what it is
 # about to change rather than describing it.
 branding_file() {
-  local file="$HOME_DIR/.config/omarchy/branding/$1.txt"
+  local file="$HOME_DIR/.config/kaizian/branding/$1.txt"
   [[ -r $file ]] && read_file "$file" || true
 }
 

@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# omarchy:summary=Sync the generated Kaizian theme to Hermes as a skin
-# omarchy:args=[--activate] [--wait]
-# omarchy:hidden=true
+# kaizian:summary=Sync the generated Kaizian theme to Hermes as a skin
+# kaizian:args=[--activate] [--wait]
+# kaizian:hidden=true
 
 # A skin is Hermes' one theme unit for the desktop app, the TUI and the CLI;
 # its gateway watches the active skin file and repaints every surface on change.
 
 set -euo pipefail
 
-HERMES_SOURCE_PATH="$HOME/.local/state/omarchy/current/theme/hermes.yaml"
-HERMES_THEME_NAME_PATH="$HOME/.local/state/omarchy/current/theme.name"
+HERMES_SOURCE_PATH="$HOME/.local/state/kaizian/current/theme/hermes.yaml"
+HERMES_THEME_NAME_PATH="$HOME/.local/state/kaizian/current/theme.name"
 HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
 HERMES_CONFIG_PATH="$HERMES_HOME/config.yaml"
-HERMES_SKIN_NAME="omarchy"
+HERMES_SKIN_NAME="kaizian"
 # The command the readiness probe vets, rather than whichever hermes is on PATH.
 HERMES_COMMAND="$HOME/.local/bin/hermes"
 # Written by the desktop app once the runtime its first launch provisions is in.

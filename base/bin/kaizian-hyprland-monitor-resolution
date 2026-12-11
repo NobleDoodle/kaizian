@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set a Hyprland monitor's resolution (the focused one by default)
-# omarchy:args=[--monitor NAME] [WIDTHxHEIGHT[@RATE]]
-# omarchy:examples=kaizian hyprland monitor resolution | kaizian hyprland monitor resolution 3840x2160 | kaizian hyprland monitor resolution --monitor DP-2 2560x1440@144
+# kaizian:summary=Show or set a Hyprland monitor's resolution (the focused one by default)
+# kaizian:args=[--monitor NAME] [WIDTHxHEIGHT[@RATE]]
+# kaizian:examples=kaizian hyprland monitor resolution | kaizian hyprland monitor resolution 3840x2160 | kaizian hyprland monitor resolution --monitor DP-2 2560x1440@144
 
 usage() {
   echo "Usage: kaizian-hyprland-monitor-resolution [--monitor NAME] [WIDTHxHEIGHT[@RATE]]"

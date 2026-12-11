@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set window corners: theme, sharp, or rounded
-# omarchy:args=[theme|sharp|rounded]
-# omarchy:examples=kaizian hyprland corners | kaizian hyprland corners rounded
+# kaizian:summary=Show or set window corners: theme, sharp, or rounded
+# kaizian:args=[theme|sharp|rounded]
+# kaizian:examples=kaizian hyprland corners | kaizian hyprland corners rounded
 
-TOGGLES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/hypr"
+TOGGLES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/toggles/hypr"
 
 # Sharp and rounded are toggle files loaded after every theme, so they override
 # the corners of whichever theme is current. Theme removes both.
@@ -31,7 +31,7 @@ esac
 
 # Save the new choice before dropping the old one, so a failed save keeps it.
 if [[ $1 != "theme" ]]; then
-  mkdir -p "$TOGGLES_DIR" && cp "$OMARCHY_PATH/default/hypr/toggles/corners-$1.lua" "$TOGGLES_DIR/corners-$1.lua" || exit 1
+  mkdir -p "$TOGGLES_DIR" && cp "$KAIZIAN_PATH/default/hypr/toggles/corners-$1.lua" "$TOGGLES_DIR/corners-$1.lua" || exit 1
 fi
 for mode in sharp rounded; do
   [[ $mode == "$1" ]] || rm -f "$TOGGLES_DIR/corners-$mode.lua" || exit 1

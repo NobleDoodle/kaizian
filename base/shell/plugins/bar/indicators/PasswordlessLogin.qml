@@ -31,7 +31,7 @@ BarIndicator {
   Component.onCompleted: refresh()
 
   // No polling: kaizian-setup-security-passwordless-login refreshes
-  // omarchy.indicators on enable and disable.
+  // kaizian.indicators on enable and disable.
   Connections {
     target: root.indicatorHost
     ignoreUnknownSignals: true

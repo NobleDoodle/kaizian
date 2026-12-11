@@ -173,7 +173,7 @@ function masked(lock, dot, max) {
   return t.length > max ? "…" + t.slice(t.length - max + 1) : t
 }
 
-// The Kaizian mark, as /usr/share/omarchy/icon.txt has it (branding/kaizian-art ascii mark),
+// The Kaizian mark, as /usr/share/kaizian/icon.txt has it (branding/kaizian-art ascii mark),
 // for when neither the branding copy nor that file can be read.
 var ICON = [
   "                      ▄▄▄▄▄▄▄▄",

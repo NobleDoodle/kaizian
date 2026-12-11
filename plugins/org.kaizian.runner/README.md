@@ -26,7 +26,7 @@ Kaizian's built-in menu is great at what it does. noblerunner adds what Raycast 
 * **Your shortcuts.** Give anything an alias, pin favorites, and hide the commands you never touch.
 * **Keyboard-first.** A Ctrl+K action panel, Ctrl+1–9 quick picks, search history on ↑, section jumping, and emacs-style navigation.
 * **Superwhisper.** Dictate into the open bar. The words land in the search field, and Superwhisper's own glow sits along the bottom edge of the card. This is only active when Superwhisper is installed.
-* **Native to Kaizian.** It runs inside `omarchy-shell` as a plugin, with no Electron, no Node and no extra daemons. It opens in about 40 ms and follows your theme live when you run `omarchy theme set`.
+* **Native to Kaizian.** It runs inside `kaizian-shell` as a plugin, with no Electron, no Node and no extra daemons. It opens in about 40 ms and follows your theme live when you run `kaizian theme set`.
 
 ## Screenshots
 
@@ -57,15 +57,15 @@ There's no theme config. noblerunner binds to Kaizian's own colors and to your H
 
 ## Install
 
-Requires Kaizian with `omarchy-shell`. Install the plugin, then run its setup script:
+Requires Kaizian with `kaizian-shell`. Install the plugin, then run its setup script:
 
 ```bash
-omarchy plugin add https://github.com/NobleDoodle/noblerunner --enable
-~/.config/omarchy/plugins/org.kaizian.runner/install.sh
+kaizian plugin add https://github.com/NobleDoodle/noblerunner --enable
+~/.config/kaizian/plugins/org.kaizian.runner/install.sh
 ```
 
 The first command is the normal Kaizian plugin install. The second checks that
-`omarchy-shell`, `socat`, `jq` and `hyprctl` are present, links the `noblerunner`
+`kaizian-shell`, `socat`, `jq` and `hyprctl` are present, links the `noblerunner`
 command into `~/.local/bin`, builds the optional search helper when Rust
 is installed, and then asks which key should open the launcher. It does not
 install packages. A missing required command stops the script and names the
@@ -116,21 +116,21 @@ question up front, and `install.sh --no-hotkey` skips it. Run without a
 terminal, the script does not ask and leaves the hotkey alone.
 
 noblerunner stays loaded in the shell, so if the launcher does not appear
-after the first install, restart the shell once with `omarchy-restart-shell`.
+after the first install, restart the shell once with `kaizian-restart-shell`.
 
-Update the plugin with `omarchy plugin update org.kaizian.runner`, then
+Update the plugin with `kaizian plugin update org.kaizian.runner`, then
 run `install.sh` again so the command link and search helper match the new
 files.
 
 ### Remove
 
 ```bash
-~/.config/omarchy/plugins/org.kaizian.runner/uninstall.sh --remove-plugin
+~/.config/kaizian/plugins/org.kaizian.runner/uninstall.sh --remove-plugin
 ```
 
 This also deletes `~/.config/hypr/noblerunner.lua` and its `require` line, so
 a key the launcher took goes back to what it did before. If you remove the
-plugin with `omarchy plugin remove` instead, run
+plugin with `kaizian plugin remove` instead, run
 `noblerunner setup hyprland --key=off --yes` first, or delete that file and
 line yourself. Your settings and history stay in `~/.config/noblerunner`,
 `~/.local/share/noblerunner`, `~/.cache/noblerunner` and
@@ -138,7 +138,7 @@ line yourself. Your settings and history stay in `~/.config/noblerunner`,
 
 ### Dependencies and network access
 
-`install.sh` requires `omarchy-shell`, `socat` and `jq`, which Kaizian
+`install.sh` requires `kaizian-shell`, `socat` and `jq`, which Kaizian
 already provides, and `hyprctl` for the hotkey. It adds no packages and no
 background services.
 
@@ -152,10 +152,10 @@ background services.
   downloaded prebuilt. Without it, noblerunner uses the built-in matcher, so a marketplace install works without
   Rust. Aliases, favorites, learned terms and frecency stay in noblerunner's ranker either way. If the helper fails
   or times out, search falls back to the built-in matcher until the plugin reloads. Rebuild it after
-  `omarchy plugin update`.
+  `kaizian plugin update`.
 
 - **Blur.** noblerunner asks Hyprland to blur what is behind its card. It shows when your menu background is
-  see-through (`background-alpha` below 1 under `[menu]` in `~/.config/omarchy/shell.toml`); with Kaizian's
+  see-through (`background-alpha` below 1 under `[menu]` in `~/.config/kaizian/shell.toml`); with Kaizian's
   default opaque menu the card looks the same as before.
 - **Superwhisper glow.** When Superwhisper is installed, the launcher opens an invisible window behind its
   card while it is open, because Superwhisper draws its glow on the focused window. noblerunner adds a
@@ -244,7 +244,7 @@ A few options that rarely change are in `~/.config/noblerunner/config.json` (cre
 
 ```sh
 noblerunner toggle | show | hide
-noblerunner run <commandId>         # e.g. app:com.mitchellh.ghostty, omarchy:appearance.theme
+noblerunner run <commandId>         # e.g. app:com.mitchellh.ghostty, kaizian:appearance.theme
 noblerunner call <method> [json]    # call any backend method
 noblerunner doctor
 ```
@@ -266,13 +266,13 @@ The full plan is in [`SPEC.md`](SPEC.md).
 ```sh
 git clone https://github.com/NobleDoodle/noblerunner.git
 cd noblerunner
-bin/noblerunner install         # symlink this checkout into omarchy-shell instead of a marketplace copy
+bin/noblerunner install         # symlink this checkout into kaizian-shell instead of a marketplace copy
 node --test tests/*.test.js # unit tests, no npm install needed
 tests/smoke.sh              # live checks against the running shell
 noblerunner dev                 # reload on every save
 ```
 
-Remove a marketplace install first (`omarchy plugin remove org.kaizian.runner`); both use the same plugin id.
+Remove a marketplace install first (`kaizian plugin remove org.kaizian.runner`); both use the same plugin id.
 Quickshell caches QML for the life of the process, so run `noblerunner reload` after editing a checkout. See [`CLAUDE.md`](CLAUDE.md) for the layout and conventions.
 
 ## Notes

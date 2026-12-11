@@ -17,7 +17,7 @@ skill; this one is for a plugin someone else wrote.
 
 ## 1. Work on a copy
 
-Never edit or clone straight into `~/.config/omarchy/plugins/`: the shell reloads a plugin
+Never edit or clone straight into `~/.config/kaizian/plugins/`: the shell reloads a plugin
 on every file change, so a half-converted plugin is live, and a plugin with an
 `IpcHandler` can be left answering "Function not found" until the shell restarts.
 
@@ -27,7 +27,7 @@ git clone --depth 1 <git-url> ~/Work/plugin-ports/<id>     # or: cp -a <folder> 
 ```
 
 Read `manifest.json`: the `id`, `kinds` (bar-widget, panel, service), `entryPoints`, and
-`omarchy.clonedFrom` if it replaces a built-in. Read the README for what it installs or
+`kaizian.clonedFrom` if it replaces a built-in. Read the README for what it installs or
 runs (scripts in `bin/`, `extras/`, systemd units, PAM files). A plugin is unsandboxed code
 in the shell: before running any of its scripts, read them, and tell the user about
 anything that downloads, runs as root, or sends data anywhere.
@@ -68,7 +68,7 @@ Not scannable by name. Load it (step 4) and read the errors: a Quickshell type o
 newer than 0.3.0 shows as "is not a type" or "Cannot assign to non-existent property".
 Kaizian's shell is Omarchy 4.6's, so plugin APIs Omarchy added after 4.6 (a `qs.Ui`
 component, a `qs.Commons` helper) are missing too: compare against
-`$OMARCHY_PATH/shell/Ui` and `$OMARCHY_PATH/shell/Commons`, and copy the component
+`$KAIZIAN_PATH/shell/Ui` and `$KAIZIAN_PATH/shell/Commons`, and copy the component
 into the plugin with its license if it is small.
 
 ### Hyprland 0.55 (`HYPR`)
@@ -125,7 +125,7 @@ clear message.
 
 ### Kaizian's own way (`KAIZIAN`)
 
-- `"clonedFrom": "omarchy.lock"`: Kaizian's lock screen is already a clone of it
+- `"clonedFrom": "kaizian.lock"`: Kaizian's lock screen is already a clone of it
   (Lockscreen Settings, `org.kaizian.lockscreen`). Two clones fight over the lock: ask the
   user which one should own it, and disable the other with `kaizian plugin disable <id>`.
 - `kaizian-shell settings ...`: on Kaizian, Settings is an application. Open a page with
@@ -147,7 +147,7 @@ none. Panels and services don't render this way: their errors show once installe
 ## 5. Install
 
 ```bash
-cp -a ~/Work/plugin-ports/<id> ~/.config/omarchy/plugins/<id>
+cp -a ~/Work/plugin-ports/<id> ~/.config/kaizian/plugins/<id>
 kaizian plugin enable <id>
 kaizian restart shell                     # always, for a plugin with an IpcHandler or a service
 journalctl -b --since "-2min" | grep -F "plugins/<id>/"     # what it logged as it loaded
@@ -171,5 +171,5 @@ the changes that are harmless on Arch.
 For a plugin that ships in the Kaizian image (the Kaizian repository, not a user's
 machine): put the converted copy in `plugins/<id>/`, add the author, license and source to
 `NOTICE`, enable it in `chroot/defaults.sh`, and rename user-visible "Omarchy" to
-"Kaizian" in its text while keeping identifiers (`kaizian-shell`, `~/.config/omarchy`,
-`omarchy.*` ids) as they are.
+"Kaizian" in its text while keeping identifiers (`kaizian-shell`, `~/.config/kaizian`,
+`kaizian.*` ids) as they are.

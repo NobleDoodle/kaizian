@@ -69,7 +69,7 @@ def pathlib_read(name: str) -> str:
 
 _OVERFLOW_UID = _overflow_uid()
 
-PATH_CANDIDATES = ("/usr/bin", "/usr/share/omarchy/bin")
+PATH_CANDIDATES = ("/usr/bin", "/usr/share/kaizian/bin")
 
 
 def trusted_path() -> str:
@@ -268,7 +268,7 @@ FOLDER_MODES = ("background", "accent", "border", "yaru")
 # 6: Reversal's file manager icon is recolored with the folders.
 # 7: WhiteSur, a fourth icon set.
 VERSION = 7
-# A theme slug names a directory under ~/.config/omarchy/themes; anything that
+# A theme slug names a directory under ~/.config/kaizian/themes; anything that
 # could climb out of it is not one.
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
@@ -308,16 +308,16 @@ def public_icons() -> Path:
 
 
 def user_themes() -> Path:
-    return _xdg("XDG_CONFIG_HOME", ".config") / "omarchy" / "themes"
+    return _xdg("XDG_CONFIG_HOME", ".config") / "kaizian" / "themes"
 
 
 def stock_themes() -> Path:
-    root = os.environ.get("OMARCHY_PATH", "")
-    return (Path(root) if root.startswith("/") else Path("/usr/share/omarchy")) / "themes"
+    root = os.environ.get("KAIZIAN_PATH", "")
+    return (Path(root) if root.startswith("/") else Path("/usr/share/kaizian")) / "themes"
 
 
-def omarchy_current() -> Path:
-    return _xdg("XDG_STATE_HOME", ".local/state") / "omarchy" / "current"
+def kaizian_current() -> Path:
+    return _xdg("XDG_STATE_HOME", ".local/state") / "kaizian" / "current"
 
 
 def icon_roots() -> list[Path]:
@@ -758,7 +758,7 @@ def theme_file(slug: str, name: str) -> Path | None:
 def theme_color(slug: str, key: str) -> str | None:
     texts = [_read(theme_file(slug, "colors.toml"))]
     if slug and slug == current_theme_slug():
-        texts.insert(0, _read(omarchy_current() / "theme" / "colors.toml"))
+        texts.insert(0, _read(kaizian_current() / "theme" / "colors.toml"))
     for text in texts:
         match = re.search(rf'^{re.escape(key)}\s*=\s*"?(#[0-9A-Fa-f]{{6}})\b', text, re.M)
         if match:
@@ -801,7 +801,7 @@ def base_theme_for(slug: str, chosen_set: str | None = None) -> str:
 
 
 def current_theme_slug() -> str:
-    text = _read(omarchy_current() / "theme.name", 256).strip().lower().replace(" ", "-")
+    text = _read(kaizian_current() / "theme.name", 256).strip().lower().replace(" ", "-")
     return valid_slug(text)
 
 
@@ -842,7 +842,7 @@ def border_color(slug: str) -> str | None:
     """First stop of the theme's active window border."""
     if slug and slug == current_theme_slug():
         match = re.search(r'^active-border\s*=\s*"([^"]+)"',
-                          _read(omarchy_current() / "theme" / "shell.toml"), re.M)
+                          _read(kaizian_current() / "theme" / "shell.toml"), re.M)
         if match and _first_color(match.group(1)):
             return _first_color(match.group(1))
     match = re.search(r'^hyprland_active_border\s*=\s*"([^"]+)"', _read(theme_file(slug, "colors.toml")), re.M)
@@ -1190,7 +1190,7 @@ _ICON_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]{0,199}$")
 # MiB that starts like an image. Anything else is skipped and the entry keeps
 # its own icon.
 ABSOLUTE_ICON_LIMIT = 4 << 20
-_HOME_ICON_PLACES = (".local/share", ".local/opt", ".icons", "Applications", ".config/omarchy/plugins")
+_HOME_ICON_PLACES = (".local/share", ".local/opt", ".icons", "Applications", ".config/kaizian/plugins")
 _SYSTEM_ICON_PLACES = ("/usr", "/opt", "/var/lib/flatpak", "/var/lib/snapd", "/snap")
 _USER_DIR_KEYS = ("DESKTOP", "DOWNLOAD", "TEMPLATES", "PUBLICSHARE", "DOCUMENTS", "MUSIC", "PICTURES", "VIDEOS")
 _USER_DIR_DEFAULTS = ("Desktop", "Downloads", "Templates", "Public", "Documents", "Music", "Pictures", "Videos")
@@ -1660,9 +1660,9 @@ def apps_stamp(chosen_set: str, covers: bool, store: Path) -> str:
             parts.append(f"hicolor {size} {_mtime(hicolor / size / 'apps')}")
     parts.append(f"pixmaps {_mtime('/usr/share/pixmaps')}")
     # Kaizian's icon set, drawn again in the theme's colors at every theme
-    # change (omarchy-theme-set-icons). hicolor holds only links to it, whose
+    # change (kaizian-theme-set-icons). hicolor holds only links to it, whose
     # folder never moves; each drawing is renamed into this one, which does.
-    parts.append(f"drawn {_mtime(omarchy_current() / 'icons')}")
+    parts.append(f"drawn {_mtime(kaizian_current() / 'icons')}")
     remembered = read_json_file(state_dir() / "absolute-sources.json", {})
     for stem in sorted(remembered)[:_STAMP_LIMIT]:
         source = remembered[stem]
@@ -2153,7 +2153,7 @@ def write_theme_pointers(base_changed: bool) -> None:
         dirty |= _remember_original(manifest, slug, path, overlay)
         make_dir(directory)
         write_text(path, pointer, 0o644)
-    staged = omarchy_current() / "theme" / "icons.theme"
+    staged = kaizian_current() / "theme" / "icons.theme"
     if staged.parent.is_dir() and _read(staged) != pointer:
         if "staged" not in manifest:
             manifest["staged"] = staged.is_file()
@@ -2171,7 +2171,7 @@ def write_theme_pointers(base_changed: bool) -> None:
 
 # ------------------------------------------------------------------- Qt --
 # Kaizian 4.6 themes Qt through qtengine, whose config names the icon theme.
-# Kaizian sets it to Adwaita at every theme change (omarchy-theme-set-qt),
+# Kaizian sets it to Adwaita at every theme change (kaizian-theme-set-qt),
 # before its hooks run, so Icons points it back at this theme on every apply.
 # Only an existing config is changed: without one, qtengine is not in use.
 
@@ -2269,16 +2269,16 @@ def point_qt(manifest: dict, nudge: bool) -> bool:
 # nudge_kde's signal; one started before the key was written keeps Breeze
 # until it restarts.
 
-_OMARCHY_PACKAGED_BIN = Path("/usr/share/omarchy/bin")
+_KAIZIAN_PACKAGED_BIN = Path("/usr/share/kaizian/bin")
 
 
-def omarchy_themes_qt() -> bool:
+def kaizian_themes_qt() -> bool:
     """Kaizian 4.6 or later, decided as bin/hyprchroma decides it: its
-    omarchy-theme-set-qt is there."""
-    roots = [_OMARCHY_PACKAGED_BIN]
-    if os.environ.get("OMARCHY_PATH", "").startswith("/"):
-        roots.append(Path(os.environ["OMARCHY_PATH"]) / "bin")
-    return any(os.path.exists(root / "omarchy-theme-set-qt") for root in roots)
+    kaizian-theme-set-qt is there."""
+    roots = [_KAIZIAN_PACKAGED_BIN]
+    if os.environ.get("KAIZIAN_PATH", "").startswith("/"):
+        roots.append(Path(os.environ["KAIZIAN_PATH"]) / "bin")
+    return any(os.path.exists(root / "kaizian-theme-set-qt") for root in roots)
 
 
 def kdeglobals_path() -> Path:
@@ -2348,7 +2348,7 @@ def point_kde(manifest: dict) -> bool:
     """Name this theme in kdeglobals on Kaizian 4.6, written through a validated
     dotfile manager's link. What it named before, and whether there was a file
     at all, is kept in manifest for revert, once. True when manifest changed."""
-    if not omarchy_themes_qt():
+    if not kaizian_themes_qt():
         return False
     path = kdeglobals_path()
     real = resolve_dotfile_link(path)
@@ -2652,7 +2652,7 @@ def revert() -> None:
                     pass  # something else of the user's is in it now
                 finally:
                     os.close(parent_fd)
-        staged = omarchy_current() / "theme" / "icons.theme"
+        staged = kaizian_current() / "theme" / "icons.theme"
         if staged.parent.is_dir() and _read(staged).strip() == THEME_NAME:
             saved = _saved_pointer(backup / "staged-icons.theme")
             if saved is not None:

@@ -7,7 +7,7 @@
 set -uo pipefail
 export DEBIAN_FRONTEND=noninteractive
 U=kztest H=/home/kztest
-OMARCHY=/usr/share/omarchy
+KAIZIAN=/usr/share/kaizian
 mkdir -p /results; : > /results/summary.txt
 
 id "$U" >/dev/null 2>&1 || useradd -m -s /bin/bash "$U"
@@ -15,7 +15,7 @@ echo "$U ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/zz-kztest; chmod 0440 /etc/su
 
 as_user() {   # as_user <command...>: the user's login environment, no display
     runuser -u "$U" -- env -i HOME="$H" USER="$U" LOGNAME="$U" SHELL=/bin/bash LANG=C.UTF-8 TERM=xterm-256color \
-        OMARCHY_PATH="$OMARCHY" PATH="$H/.local/bin:$OMARCHY/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin" \
+        KAIZIAN_PATH="$KAIZIAN" PATH="$H/.local/bin:$KAIZIAN/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin" \
         XDG_RUNTIME_DIR=/tmp/xdg-$U timeout 1200 "$@"
 }
 mkdir -p -m 0700 /tmp/xdg-$U; chown "$U" /tmp/xdg-$U
@@ -137,7 +137,7 @@ shells() {
         zsh)  out=$(as_user zsh -i -c 'whence -w zd; whence starship_precmd >/dev/null && echo starship' 2>&1) ;;
         # In a pseudo-terminal (script), as a terminal starts it: an interactive bash with no
         # terminal at all doesn't get as far as ~/.bashrc here.
-        bash) out=$(runuser -u "$U" -- env -i HOME="$H" USER="$U" TERM=xterm PATH="$OMARCHY/bin:/usr/local/bin:/usr/bin:/bin" \
+        bash) out=$(runuser -u "$U" -- env -i HOME="$H" USER="$U" TERM=xterm PATH="$KAIZIAN/bin:/usr/local/bin:/usr/bin:/bin" \
                   script -qec "bash -i -c 'type -t zd'" /dev/null </dev/null 2>&1) ;;
         esac
         [[ $out == *zd* || ($s == bash && $out == *function*) ]] || { result FAIL "shells/$s" "Kaizian's setup did not load: ${out:0:200}"; continue; }

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Set and show lightweight desktop notification reminders
-# omarchy:subcommand=<minutes> [message] — Remind after the given number of minutes
-# omarchy:subcommand=-i|--interactive — Ask for the minutes and message
-# omarchy:subcommand=show [-j|--json] — Show the pending reminders
-# omarchy:subcommand=clear — Cancel all pending reminders
-# omarchy:examples=kaizian reminder -i | kaizian reminder 5 | kaizian reminder 30 "Check the oven" | kaizian reminder show | kaizian reminder show --json | kaizian reminder clear
+# kaizian:summary=Set and show lightweight desktop notification reminders
+# kaizian:subcommand=<minutes> [message] — Remind after the given number of minutes
+# kaizian:subcommand=-i|--interactive — Ask for the minutes and message
+# kaizian:subcommand=show [-j|--json] — Show the pending reminders
+# kaizian:subcommand=clear — Cancel all pending reminders
+# kaizian:examples=kaizian reminder -i | kaizian reminder 5 | kaizian reminder 30 "Check the oven" | kaizian reminder show | kaizian reminder show --json | kaizian reminder clear
 
 set -euo pipefail
 
@@ -35,27 +35,27 @@ active_reminder_timers() {
     ((next <= now)) && continue
 
     printf "%s\t%s\n" "$timer" "$next"
-  done < <(systemctl --user list-timers --all --output=json "omarchy-reminder-*.timer" 2>/dev/null | jq -r '.[] | [.unit, .next] | @tsv')
+  done < <(systemctl --user list-timers --all --output=json "kaizian-reminder-*.timer" 2>/dev/null | jq -r '.[] | [.unit, .next] | @tsv')
 }
 
 refresh_indicator() {
-  kaizian-shell -q omarchy.indicators refresh >/dev/null 2>&1 || true
+  kaizian-shell -q kaizian.indicators refresh >/dev/null 2>&1 || true
 }
 
 open_interactive() {
-  kaizian-shell shell summon omarchy.reminders "{}"
+  kaizian-shell shell summon kaizian.reminders "{}"
 }
 
 show_reminders() {
   local timer next remaining reminder reminder_minutes body=""
-  local reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/omarchy-reminders"
+  local reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/kaizian-reminders"
   local reminder_message=""
   local now=$(date +%s)
 
   while IFS=$'\t' read -r timer next; do
     remaining=$((next - now))
     reminder=${timer%.timer}
-    reminder=${reminder#omarchy-reminder-}
+    reminder=${reminder#kaizian-reminder-}
     reminder_minutes=${reminder%%m-*}
     reminder_message=""
     [[ -f $reminder_dir/${timer%.timer}.message ]] && reminder_message=$(<"$reminder_dir/${timer%.timer}.message")
@@ -73,7 +73,7 @@ show_reminders() {
 
 show_json() {
   local timer next remaining reminder reminder_minutes unit reminder_message label item_json reminders_json="[]"
-  local reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/omarchy-reminders"
+  local reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/kaizian-reminders"
   local now=$(date +%s)
   local count=0
   local tooltip
@@ -83,7 +83,7 @@ show_json() {
     count=$((count + 1))
 
     unit=${timer%.timer}
-    reminder=${unit#omarchy-reminder-}
+    reminder=${unit#kaizian-reminder-}
     reminder_minutes=${reminder%%m-*}
     [[ ! $reminder_minutes =~ ^[0-9]+$ ]] && reminder_minutes=0
     remaining=$((next - now))
@@ -119,15 +119,15 @@ show_json() {
 
 clear_reminders() {
   local units
-  local reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/omarchy-reminders"
+  local reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/kaizian-reminders"
 
-  units=$(systemctl --user list-timers --all --no-legend --no-pager "omarchy-reminder-*.timer" 2>/dev/null | awk '{ print $(NF - 1), $NF }')
+  units=$(systemctl --user list-timers --all --no-legend --no-pager "kaizian-reminder-*.timer" 2>/dev/null | awk '{ print $(NF - 1), $NF }')
 
   if [[ -n $units ]]; then
     xargs -r systemctl --user stop <<<"$units" || true
   fi
 
-  rm -f "$reminder_dir"/omarchy-reminder-*.message 2>/dev/null || true
+  rm -f "$reminder_dir"/kaizian-reminder-*.message 2>/dev/null || true
   refresh_indicator
   kaizian-notification-send -g 󰢌 "$(kaizian-i18n reminder.cleared)"
 }
@@ -181,8 +181,8 @@ fi
 
 set_at=$(date +%s)
 remind_at=$(date -d "+${minutes} minutes" +%H:%M)
-unit="omarchy-reminder-${minutes}m-$set_at"
-reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/omarchy-reminders"
+unit="kaizian-reminder-${minutes}m-$set_at"
+reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/kaizian-reminders"
 message_file="$reminder_dir/$unit.message"
 confirmation=$(kaizian-i18n reminder.willRemindAt "$remind_at")
 confirmation_title=$(kaizian-i18n --count "$minutes" reminder.setForMinutes "$minutes")
@@ -195,7 +195,7 @@ if [[ -n $custom_message ]]; then
 fi
 
 systemd-run --user --quiet --collect --on-active="${minutes}m" --unit="$unit" \
-  bash -c 'kaizian-notification-send -g 󰢌 "$(kaizian-i18n reminder.title)" "$1"; rm -f "$2"; kaizian-shell -q omarchy.indicators refresh >/dev/null 2>&1 || true' bash "$message" "$message_file"
+  bash -c 'kaizian-notification-send -g 󰢌 "$(kaizian-i18n reminder.title)" "$1"; rm -f "$2"; kaizian-shell -q kaizian.indicators refresh >/dev/null 2>&1 || true' bash "$message" "$message_file"
 
 refresh_indicator
 kaizian-notification-send -g 󰢌 "$confirmation_title" "$confirmation"

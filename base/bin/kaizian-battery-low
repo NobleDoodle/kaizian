@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Send the low battery warning notification and run battery-low hooks.
-# omarchy:args=<percentage>
-# omarchy:hidden=true
+# kaizian:summary=Send the low battery warning notification and run battery-low hooks.
+# kaizian:args=<percentage>
+# kaizian:hidden=true
 
 set -euo pipefail
 

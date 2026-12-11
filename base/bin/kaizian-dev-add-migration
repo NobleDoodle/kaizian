@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Create a new Kaizian migration in the current source tree.
-# omarchy:args=[--no-edit]
+# kaizian:summary=Create a new Kaizian migration in the current source tree.
+# kaizian:args=[--no-edit]
 
 set -euo pipefail
 
@@ -29,7 +29,7 @@ while (($#)); do
   esac
 done
 
-cd "${OMARCHY_PATH:-$(pwd)}"
+cd "${KAIZIAN_PATH:-$(pwd)}"
 mkdir -p migrations
 # Numbered from 0001, padded so the migration runner's glob keeps them in order.
 last=$(find migrations -maxdepth 1 -name '[0-9][0-9][0-9][0-9].sh' -printf '%f\n' | sort | tail -n1)

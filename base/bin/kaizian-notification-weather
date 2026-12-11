@@ -1,5 +1,5 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle the current weather panel
+# kaizian:summary=Toggle the current weather panel
 
-kaizian-shell shell toggle omarchy.weather
+kaizian-shell shell toggle kaizian.weather

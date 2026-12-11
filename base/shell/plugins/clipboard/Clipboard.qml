@@ -10,7 +10,7 @@ import "ClipboardHistory.js" as ClipboardHistory
 Item {
   id: root
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property bool opened: false
   property string filterText: ""
   property int selectedIndex: 0
@@ -25,11 +25,11 @@ Item {
   property bool textWatcherEmpty: false
   property bool imageWatcherEmpty: false
 
-  property string historyPath: Quickshell.env("HOME") + "/.local/state/omarchy/clipboard-history.json"
-  readonly property string imageDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy/clipboard-images"
-  property string captureScript: root.omarchyPath + "/shell/plugins/clipboard/capture.sh"
-  property string persistScript: root.omarchyPath + "/shell/plugins/clipboard/persist.sh"
-  property string sweepScript: root.omarchyPath + "/shell/plugins/clipboard/sweep.sh"
+  property string historyPath: Quickshell.env("HOME") + "/.local/state/kaizian/clipboard-history.json"
+  readonly property string imageDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/kaizian/clipboard-images"
+  property string captureScript: root.kaizianPath + "/shell/plugins/clipboard/capture.sh"
+  property string persistScript: root.kaizianPath + "/shell/plugins/clipboard/persist.sh"
+  property string sweepScript: root.kaizianPath + "/shell/plugins/clipboard/sweep.sh"
   // Shares the [menu] surface tokens — themes that style the menu also
   // style the clipboard. Selected-row colors composed in the
   // singleton so consumers drop them straight into Rectangle bindings.
@@ -103,7 +103,7 @@ Item {
       "    fi\n" +
       "  done\n" +
       ") 9>\"$dir/.lock\"\n",
-      "omarchy-clipboard-prune",
+      "kaizian-clipboard-prune",
       root.imageDir
     ].concat(args))
   }
@@ -364,9 +364,9 @@ Item {
     if (!row) return
     root.opened = false
     if (row.entryType === "image") {
-      Quickshell.execDetached([root.omarchyPath + "/bin/kaizian-clipboard-paste-file", row.mime, row.path])
+      Quickshell.execDetached([root.kaizianPath + "/bin/kaizian-clipboard-paste-file", row.mime, row.path])
     } else if (row.fullText) {
-      Quickshell.execDetached([root.omarchyPath + "/bin/kaizian-clipboard-paste-text", "--shift-insert", "--history-index", String(row.historyIndex)])
+      Quickshell.execDetached([root.kaizianPath + "/bin/kaizian-clipboard-paste-text", "--shift-insert", "--history-index", String(row.historyIndex)])
     }
   }
 
@@ -374,16 +374,16 @@ Item {
     if (!row) return
     root.opened = false
     if (row.entryType === "image") {
-      Quickshell.execDetached([root.omarchyPath + "/bin/kaizian-clipboard-paste-file", "--copy-only", row.mime, row.path])
+      Quickshell.execDetached([root.kaizianPath + "/bin/kaizian-clipboard-paste-file", "--copy-only", row.mime, row.path])
     } else if (row.fullText) {
-      Quickshell.execDetached([root.omarchyPath + "/bin/kaizian-clipboard-paste-text", "--copy-only", "--history-index", String(row.historyIndex)])
+      Quickshell.execDetached([root.kaizianPath + "/bin/kaizian-clipboard-paste-text", "--copy-only", "--history-index", String(row.historyIndex)])
     }
   }
 
   function openSelected(row) {
     if (!row) return
     root.opened = false
-    Quickshell.execDetached([root.omarchyPath + "/bin/kaizian-clipboard-open", "--history-index", String(row.historyIndex)])
+    Quickshell.execDetached([root.kaizianPath + "/bin/kaizian-clipboard-open", "--history-index", String(row.historyIndex)])
   }
 
   Component.onCompleted: initProc.running = true
@@ -405,7 +405,7 @@ Item {
 
   // Sole writer: atomicWrites preserves the 0600 mode prepared by initProc,
   // and omitting watchChanges avoids re-reading and re-parsing history on our
-  // own writes or unrelated changes under ~/.local/state/omarchy.
+  // own writes or unrelated changes under ~/.local/state/kaizian.
   FileView {
     id: historyFile
     path: root.historyReady ? root.historyPath : ""
@@ -430,7 +430,7 @@ Item {
       "if [[ -f $file ]]; then chmod 600 -- \"$file\"; had_history=1; elif [[ ! -e $file ]]; then printf '[]\\n' >\"$file\"; fi\n" +
       "pkill -f 'wl-paste .*--watch .*/shell/plugins/clipboard/capture\\.sh' || true\n" +
       "if (( had_history )) && [[ -d $dir ]]; then \"$sweep\" \"$file\" \"$dir\" || true; fi\n",
-      "omarchy-clipboard-init", root.historyPath, root.imageDir, root.sweepScript]
+      "kaizian-clipboard-init", root.historyPath, root.imageDir, root.sweepScript]
     onExited: {
       root.historyReady = true
       currentProc.running = true
@@ -504,7 +504,7 @@ Item {
   OverlayWindow {
     id: panel
     shown: root.opened
-    WlrLayershell.namespace: "omarchy-clipboard"
+    WlrLayershell.namespace: "kaizian-clipboard"
 
     Rectangle {
       anchors.fill: parent

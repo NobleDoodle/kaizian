@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set the location used for weather reports
+# kaizian:summary=Show or set the location used for weather reports
 #
-# State lives in ~/.local/state/omarchy/settings/weather.json as
+# State lives in ~/.local/state/kaizian/settings/weather.json as
 # {"name": ..., "latitude": ..., "longitude": ..., "country": ...}. A missing
 # file means the location is auto-detected by geo.omarchy.org, which answers in
 # this shape. Coordinates make the weather panel exact; a hand-written
@@ -16,7 +16,7 @@
 #                       store a location
 #   --clear             return to IP auto-detect
 
-LOC_FILE="$HOME/.local/state/omarchy/settings/weather.json"
+LOC_FILE="$HOME/.local/state/kaizian/settings/weather.json"
 COORDS_PATTERN='^(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?)$'
 COUNTRY_PATTERN='^[A-Z]{2}$'
 USAGE="Usage: kaizian-weather-location [--set <name> [lat,lon] [--country <code>]|--clear]"

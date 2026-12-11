@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Choose whether the keyboard's top row sends F1-F12 or media keys by default
-# omarchy:args=[mediakeys|fnkeys]
-# omarchy:examples=kaizian device keyboard toprow | kaizian device keyboard toprow mediakeys | kaizian device keyboard toprow fnkeys
-# omarchy:requires-sudo=true
+# kaizian:summary=Choose whether the keyboard's top row sends F1-F12 or media keys by default
+# kaizian:args=[mediakeys|fnkeys]
+# kaizian:examples=kaizian device keyboard toprow | kaizian device keyboard toprow mediakeys | kaizian device keyboard toprow fnkeys
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
@@ -17,10 +17,10 @@ set -euo pipefail
 # mediakeys: the top row sends the media keys, and Fn gives F1-F12.
 # fnkeys: the top row sends F1-F12, and Fn gives the media keys.
 
-modprobe_dir=${OMARCHY_MODPROBE_DIR:-/etc/modprobe.d}
-sys_module=${OMARCHY_SYS_MODULE:-/sys/module}
-conf="$modprobe_dir/omarchy-toprow.conf"
-rebuild_pending=${OMARCHY_TOPROW_REBUILD_PENDING:-/var/lib/omarchy/toprow-rebuild-pending}
+modprobe_dir=${KAIZIAN_MODPROBE_DIR:-/etc/modprobe.d}
+sys_module=${KAIZIAN_SYS_MODULE:-/sys/module}
+conf="$modprobe_dir/kaizian-toprow.conf"
+rebuild_pending=${KAIZIAN_TOPROW_REBUILD_PENDING:-/var/lib/kaizian/toprow-rebuild-pending}
 
 usage() {
   echo "Usage: kaizian-device-keyboard-toprow [mediakeys|fnkeys] [--no-rebuild]" >&2
@@ -67,7 +67,7 @@ if [[ -z $state ]]; then
 fi
 
 if kaizian-hw-aarch64-apple; then
-  echo "On Apple Silicon the omarchy-mac package sets the keyboard's mode." >&2
+  echo "On Apple Silicon the kaizian-mac package sets the keyboard's mode." >&2
   exit 1
 fi
 

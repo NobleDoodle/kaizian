@@ -10,7 +10,7 @@ import "EmojiSearch.js" as EmojiSearch
 Item {
   id: root
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
 
@@ -60,7 +60,7 @@ Item {
   function dismiss() {
     root.opened = false
     if (root.shell && typeof root.shell.hide === "function")
-      root.shell.hide((root.manifest && root.manifest.id) || "omarchy.emojis")
+      root.shell.hide((root.manifest && root.manifest.id) || "kaizian.emojis")
   }
 
   function toggle() {
@@ -152,7 +152,7 @@ Item {
   function applySelected(emoji) {
     if (!emoji) return
     root.dismiss()
-    Quickshell.execDetached([root.omarchyPath + "/bin/kaizian-menu-emoji-insert", emoji])
+    Quickshell.execDetached([root.kaizianPath + "/bin/kaizian-menu-emoji-insert", emoji])
   }
 
   PointerMoveGate {
@@ -161,13 +161,13 @@ Item {
   }
 
   FileView {
-    path: root.omarchyPath + "/shell/plugins/emojis/emojis.json"
+    path: root.kaizianPath + "/shell/plugins/emojis/emojis.json"
     onLoaded: root.loadEmojis(text())
   }
   OverlayWindow {
     id: panel
     shown: root.opened
-    WlrLayershell.namespace: "omarchy-emojis"
+    WlrLayershell.namespace: "kaizian-emojis"
 
     Rectangle {
       anchors.fill: parent

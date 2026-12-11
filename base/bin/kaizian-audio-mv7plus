@@ -1,21 +1,21 @@
 #!/usr/bin/python3
 
-# omarchy:summary=Control a connected Shure MV7+ microphone's onboard DSP
-# omarchy:group=audio
-# omarchy:subcommand=status [--json] — Show current MV7+ settings
-# omarchy:subcommand=mode [auto|manual] — Show or set Auto Level / Manual mode
-# omarchy:subcommand=gain [0..36] — Show or set manual gain in dB
-# omarchy:subcommand=tone [-100..100|dark|natural|bright] — Show or set tone
-# omarchy:subcommand=mute [on|off|toggle] — Show, set, or toggle hardware mute
-# omarchy:subcommand=hpf [off|75|150] — Show or set high-pass filter
-# omarchy:subcommand=denoiser [on|off|toggle] — Show, set, or toggle Real-time Denoiser
-# omarchy:subcommand=popper [on|off|toggle] — Show, set, or toggle Popper Stopper
-# omarchy:subcommand=limiter [on|off|toggle] — Show, set, or toggle Limiter (manual mode)
-# omarchy:subcommand=compressor [off|light|medium|heavy] — Show or set Compressor (manual mode)
-# omarchy:subcommand=reverb [on|off|toggle|type|intensity|monitor] — Control Reverb settings
-# omarchy:subcommand=monitor <mic|playback> [0..100] — Show or set headphone monitor mix
-# omarchy:subcommand=preset <neutral|factory> — Apply Neutral (DSP off) or Factory Defaults
-# omarchy:examples=kaizian audio mv7plus status | kaizian audio mv7plus preset neutral | kaizian audio mv7plus hpf 75 | kaizian audio mv7plus denoiser on
+# kaizian:summary=Control a connected Shure MV7+ microphone's onboard DSP
+# kaizian:group=audio
+# kaizian:subcommand=status [--json] — Show current MV7+ settings
+# kaizian:subcommand=mode [auto|manual] — Show or set Auto Level / Manual mode
+# kaizian:subcommand=gain [0..36] — Show or set manual gain in dB
+# kaizian:subcommand=tone [-100..100|dark|natural|bright] — Show or set tone
+# kaizian:subcommand=mute [on|off|toggle] — Show, set, or toggle hardware mute
+# kaizian:subcommand=hpf [off|75|150] — Show or set high-pass filter
+# kaizian:subcommand=denoiser [on|off|toggle] — Show, set, or toggle Real-time Denoiser
+# kaizian:subcommand=popper [on|off|toggle] — Show, set, or toggle Popper Stopper
+# kaizian:subcommand=limiter [on|off|toggle] — Show, set, or toggle Limiter (manual mode)
+# kaizian:subcommand=compressor [off|light|medium|heavy] — Show or set Compressor (manual mode)
+# kaizian:subcommand=reverb [on|off|toggle|type|intensity|monitor] — Control Reverb settings
+# kaizian:subcommand=monitor <mic|playback> [0..100] — Show or set headphone monitor mix
+# kaizian:subcommand=preset <neutral|factory> — Apply Neutral (DSP off) or Factory Defaults
+# kaizian:examples=kaizian audio mv7plus status | kaizian audio mv7plus preset neutral | kaizian audio mv7plus hpf 75 | kaizian audio mv7plus denoiser on
 
 """Read and control Shure MV7+ (14ed:1019) onboard DSP over /dev/hidraw."""
 
@@ -88,7 +88,7 @@ PRESETS = {
 }
 
 USAGE = """\
-Usage: omarchy audio mv7plus [--json] <command> [args...]
+Usage: kaizian audio mv7plus [--json] <command> [args...]
 
   status [--json]                         Show current MV7+ settings
   mode [auto|manual]                      Show or set Auto Level / Manual mode
@@ -297,8 +297,8 @@ class MV7Plus:
 def lock_path():
     runtime = os.environ.get("XDG_RUNTIME_DIR")
     if runtime and os.path.isdir(runtime):
-        return os.path.join(runtime, "omarchy-mv7plus-hid.lock")
-    return os.path.join("/tmp", f"omarchy-mv7plus-hid-{os.getuid()}.lock")
+        return os.path.join(runtime, "kaizian-mv7plus-hid.lock")
+    return os.path.join("/tmp", f"kaizian-mv7plus-hid-{os.getuid()}.lock")
 
 
 def acquire_lock(path: str, timeout_s: float = 3.0):
@@ -576,7 +576,7 @@ def parse_cli(argv):
             raise UsageError(f"preset must be neutral or factory (got: {got})")
         return json_mode, ("preset", rest[0].lower(), None, None)
 
-    raise UsageError(f"unknown command: {cmd} (try: omarchy audio mv7plus --help)")
+    raise UsageError(f"unknown command: {cmd} (try: kaizian audio mv7plus --help)")
 
 
 def emit_json(obj):

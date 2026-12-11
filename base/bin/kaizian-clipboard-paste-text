@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Copy text to the clipboard and type or paste it
-# omarchy:group=clipboard
-# omarchy:args=[--shift-insert|--universal] [--copy-only] [--history-index <index>|<text>]
-# omarchy:examples=kaizian clipboard paste text "hello" | kaizian clipboard paste text --shift-insert "hello"
-# omarchy:hidden=true
+# kaizian:summary=Copy text to the clipboard and type or paste it
+# kaizian:group=clipboard
+# kaizian:args=[--shift-insert|--universal] [--copy-only] [--history-index <index>|<text>]
+# kaizian:examples=kaizian clipboard paste text "hello" | kaizian clipboard paste text --shift-insert "hello"
+# kaizian:hidden=true
 
 use_shift_insert=false
 use_universal=false
@@ -41,7 +41,7 @@ while (( $# > 0 )); do
 done
 
 copy_history_entry() {
-  local history_path="$HOME/.local/state/omarchy/clipboard-history.json"
+  local history_path="$HOME/.local/state/kaizian/clipboard-history.json"
   local entry_json
 
   [[ $history_index =~ ^[0-9]+$ ]] || exit

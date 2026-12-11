@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# omarchy:summary=Add a shell plugin from git
-# omarchy:group=plugin
-# omarchy:args=[git-url] [--enable] [--yes]
-# omarchy:examples=kaizian plugin add https://github.com/acme/omarchy-weather.git --enable
-# omarchy:alias=kaizian plugin install
+# kaizian:summary=Add a shell plugin from git
+# kaizian:group=plugin
+# kaizian:args=[git-url] [--enable] [--yes]
+# kaizian:examples=kaizian plugin add https://github.com/acme/omarchy-weather.git --enable
+# kaizian:alias=kaizian plugin install
 
 set -euo pipefail
 
 export GIT_TERMINAL_PROMPT=0
 export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -oBatchMode=yes}"
 
-PLUGINS_DIR="$HOME/.config/omarchy/plugins"
+PLUGINS_DIR="$HOME/.config/kaizian/plugins"
 ASSUME_YES=0
 
 fail() {
@@ -89,7 +89,7 @@ done
 
 if [[ -z $url ]]; then
   interactive ||
-    fail "a git URL is required (e.g. omarchy plugin add https://github.com/acme/omarchy-weather.git)"
+    fail "a git URL is required (e.g. kaizian plugin add https://github.com/acme/omarchy-weather.git)"
   url=$(gum input --prompt "$(kaizian-i18n plugin.gitUrlPrompt)") || fail "cancelled"
   [[ -n $url ]] || fail "a git URL is required"
 fi
@@ -141,7 +141,7 @@ fi
 target="$PLUGINS_DIR/$id"
 if [[ -e $target || -L $target ]]; then
   rm -rf "$stage"
-  fail "plugin '$id' is already installed; update it with: omarchy plugin update $id"
+  fail "plugin '$id' is already installed; update it with: kaizian plugin update $id"
 fi
 
 mv "$stage" "$target"
@@ -172,5 +172,5 @@ if [[ $enable_after == true ]]; then
   (( discovered )) || fail "plugin '$id' is not known"
   kaizian-plugin-enable "$id" "${ENABLE_PLACEMENT[@]}"
 else
-  echo "Enable it later with: omarchy plugin enable $id"
+  echo "Enable it later with: kaizian plugin enable $id"
 fi

@@ -9,7 +9,7 @@ import "core/Schema.js" as Schema
 import "core/Ranker.js" as Ranker
 import "core/FleaSearch.js" as FleaSearch
 import "core/Frecency.js" as Frecency
-import "core/OmarchyMenu.js" as OmarchyMenu
+import "core/KaizianMenu.js" as KaizianMenu
 import "core/RootSearch.js" as RootSearch
 import "core/Calculator.js" as Calculator
 import "services"
@@ -30,7 +30,7 @@ Item {
 
   readonly property var registry: Rpc.createRegistry()
   readonly property double startedAt: Date.now()
-  readonly property var deps: ({ Ranker: Ranker, Frecency: Frecency, OmarchyMenu: OmarchyMenu })
+  readonly property var deps: ({ Ranker: Ranker, Frecency: Frecency, KaizianMenu: KaizianMenu })
 
   property var candidates: []
   property var candidatesById: ({})
@@ -207,11 +207,11 @@ Item {
 
   function summonPlugin(id, payload) {
     if (backend.summon && backend.summon(id, payload)) return
-    Quickshell.execDetached(["omarchy-shell", "shell", "summon", id, payload || "{}"])
+    Quickshell.execDetached(["kaizian-shell", "shell", "summon", id, payload || "{}"])
   }
 
   function runShell(command) {
-    var summon = OmarchyMenu.summonAction(command)
+    var summon = KaizianMenu.summonAction(command)
     if (summon) backend.summonPlugin(summon.id, summon.payload)
     else Util.execDetached(command)
   }
@@ -236,17 +236,17 @@ Item {
     backend.emit("settings.commandSettingsChanged", { commandId: id })
   }
 
-  function omarchyRouteFor(candidate) {
-    if (candidate.kind === "omarchy-action") {
+  function kaizianRouteFor(candidate) {
+    if (candidate.kind === "kaizian-action") {
       var item = menuSource.tree.items[candidate.menuId]
       return item && item.parent ? item.parent : "root"
     }
-    return candidate.kind === "omarchy-link" ? candidate.target : candidate.menuId
+    return candidate.kind === "kaizian-link" ? candidate.target : candidate.menuId
   }
 
   function openMenu(item) {
-    if (item.provider && !OmarchyMenu.PROVIDERS[item.provider]) {
-      backend.summonPlugin("omarchy.menu", JSON.stringify({ menu: item.id }))
+    if (item.provider && !KaizianMenu.PROVIDERS[item.provider]) {
+      backend.summonPlugin("kaizian.menu", JSON.stringify({ menu: item.id }))
       return { close: true }
     }
     return { push: { kind: "menu", menuId: item.id, title: item.label } }
@@ -270,15 +270,15 @@ Item {
           backend.recordVisit(id, query)
           appFocuser.open(candidate)
           return { close: true }
-        case "omarchy-action":
+        case "kaizian-action":
           if (candidate.disabled) return { toast: { style: "failure", title: candidate.title + " is already set up" } }
           backend.recordVisit(id, query)
           backend.runShell(candidate.action)
           return { close: true }
-        case "omarchy-menu":
+        case "kaizian-menu":
           backend.recordVisit(id, query)
           return backend.openMenu(menuSource.tree.items[candidate.menuId])
-        case "omarchy-link":
+        case "kaizian-link":
           backend.recordVisit(id, query)
           var target = menuSource.tree.items[candidate.target]
           if (!target) return { toast: { style: "failure", title: "Menu " + candidate.target + " not found" } }
@@ -289,7 +289,7 @@ Item {
             var missing = RootSearch.missingArgument(candidate.arguments, values)
             if (missing >= 0) throw new Error("Type a " + candidate.arguments[missing].placeholder.toLowerCase() + " first")
             backend.recordVisit(id, query)
-            Util.execArgv(["omarchy-launch-browser", RootSearch.fillArguments(candidate.run.url, values)])
+            Util.execArgv(["kaizian-launch-browser", RootSearch.fillArguments(candidate.run.url, values)])
             return { close: true }
           }
           backend.recordVisit(id, query)
@@ -297,7 +297,7 @@ Item {
           if (candidate.run.summon) backend.summonPlugin(candidate.run.summon, candidate.run.payload || "{}")
           return { close: true }
         case "fallback":
-          Util.execArgv(["omarchy-launch-browser", RootSearch.fallbackUrl(candidate, query)])
+          Util.execArgv(["kaizian-launch-browser", RootSearch.fallbackUrl(candidate, query)])
           return { close: true }
       }
       throw new Error("Cannot open " + id)
@@ -308,8 +308,8 @@ Item {
         backend.recordVisit(id, query)
         backend.launchApp(candidate)
         return { close: true }
-      case "open-in-omarchy-menu":
-        backend.summonPlugin("omarchy.menu", JSON.stringify({ menu: backend.omarchyRouteFor(candidate) }))
+      case "open-in-kaizian-menu":
+        backend.summonPlugin("kaizian.menu", JSON.stringify({ menu: backend.kaizianRouteFor(candidate) }))
         return { close: true }
       case "copy-command":
       case "copy-id":
@@ -480,7 +480,7 @@ Item {
         }
         var fallback = RootSearch.FALLBACKS.filter(function(f) { return f.id === (data && data.id) })[0]
         if (fallback) {
-          Util.execArgv(["omarchy-launch-browser", RootSearch.fallbackUrl(fallback, data.query)])
+          Util.execArgv(["kaizian-launch-browser", RootSearch.fallbackUrl(fallback, data.query)])
           return { close: true }
         }
         // The calculator row is the query itself, evaluated again.
@@ -585,10 +585,10 @@ Item {
     }
   }
 
-  OmarchyMenuSource {
+  KaizianMenuSource {
     id: menuSource
     onRevisionChanged: rebuildTimer.restart()
-    onMessage: function(level, text, metadata) { backend.log(level, "omarchy-menu", text, metadata) }
+    onMessage: function(level, text, metadata) { backend.log(level, "kaizian-menu", text, metadata) }
   }
 
   JsonStore {

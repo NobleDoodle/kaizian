@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Install a hook into ~/.config/kaizian/hooks/<type>.d/
-# omarchy:group=hook
-# omarchy:name=install
-# omarchy:args=<type> <file>
-# omarchy:examples=kaizian hook install post-update ~/my-hook
+# kaizian:summary=Install a hook into ~/.config/kaizian/hooks/<type>.d/
+# kaizian:group=hook
+# kaizian:name=install
+# kaizian:args=<type> <file>
+# kaizian:examples=kaizian hook install post-update ~/my-hook
 
 set -e
 
@@ -26,7 +26,7 @@ if [[ -z $HOOK_TYPE || $HOOK_TYPE == */* || $HOOK_TYPE == "." || $HOOK_TYPE == "
   exit 2
 fi
 
-HOOK_DIR="$HOME/.config/omarchy/hooks/$HOOK_TYPE.d"
+HOOK_DIR="$HOME/.config/kaizian/hooks/$HOOK_TYPE.d"
 HOOK_NAME=$(basename -- "$HOOK_FILE")
 HOOK_PATH="$HOOK_DIR/$HOOK_NAME"
 

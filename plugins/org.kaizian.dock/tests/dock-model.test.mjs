@@ -56,8 +56,8 @@ test("normalizeLayout fills defaults and rejects invalid enum values", () => {
 test("buildItems keeps installed pinned entries first, groups windows, and separates running apps", () => {
   const entries = [
     { id: "org.gnome.Nautilus", name: "Files", icon: "system-file-manager", startupClass: "", execString: "", noDisplay: false },
-    { id: "omarchy-browser", name: "Brave Origin", icon: "brave-origin", startupClass: "brave-origin", execString: "", noDisplay: false },
-    { id: "omarchy-terminal", name: "Ghostty", icon: "com.mitchellh.ghostty", startupClass: "ghostty", execString: "", noDisplay: false },
+    { id: "kaizian-browser", name: "Brave Origin", icon: "brave-origin", startupClass: "brave-origin", execString: "", noDisplay: false },
+    { id: "kaizian-terminal", name: "Ghostty", icon: "com.mitchellh.ghostty", startupClass: "ghostty", execString: "", noDisplay: false },
     { id: "hidden-helper", name: "Helper", icon: "helper", startupClass: "", execString: "", noDisplay: true }
   ]
   const toplevels = [
@@ -67,7 +67,7 @@ test("buildItems keeps installed pinned entries first, groups windows, and separ
     { address: "0x301", appId: "hidden-helper", title: "Hidden", workspaceId: 1 }
   ]
 
-  const items = model.buildItems(["org.gnome.Nautilus", "missing-app", "omarchy-browser"], entries, toplevels, "0x201")
+  const items = model.buildItems(["org.gnome.Nautilus", "missing-app", "kaizian-browser"], entries, toplevels, "0x201")
   assert.equal(items.length, 3)
 
   assert.equal(items[0].id, "org.gnome.Nautilus")
@@ -75,14 +75,14 @@ test("buildItems keeps installed pinned entries first, groups windows, and separ
   assert.equal(items[0].running, false)
   assert.equal(items[0].separatorBefore, false)
 
-  assert.equal(items[1].id, "omarchy-browser")
+  assert.equal(items[1].id, "kaizian-browser")
   assert.equal(items[1].pinned, true)
   assert.equal(items[1].running, true)
   assert.equal(items[1].active, false)
   assert.equal(items[1].windowCount, 2)
   assert.deepEqual(Array.from(items[1].addresses), ["0x101", "0x102"])
 
-  assert.equal(items[2].id, "omarchy-terminal")
+  assert.equal(items[2].id, "kaizian-terminal")
   assert.equal(items[2].pinned, false)
   assert.equal(items[2].running, true)
   assert.equal(items[2].active, true)
@@ -154,8 +154,8 @@ test("minimize needs a dock, a taskbar or the dock on floating workspaces", () =
 })
 
 test("barHasTaskbar looks in the bar's sections only", () => {
-  assert.equal(model.barHasTaskbar({ layout: { left: [{ id: "omarchy.menu" }], center: [{ id: "org.kaizian.dock" }] } }), true)
-  assert.equal(model.barHasTaskbar({ layout: { left: [{ id: "omarchy.menu" }] }, plugins: [{ id: "org.kaizian.dock" }] }), false)
+  assert.equal(model.barHasTaskbar({ layout: { left: [{ id: "kaizian.menu" }], center: [{ id: "org.kaizian.dock" }] } }), true)
+  assert.equal(model.barHasTaskbar({ layout: { left: [{ id: "kaizian.menu" }] }, plugins: [{ id: "org.kaizian.dock" }] }), false)
   assert.equal(model.barHasTaskbar(null), false)
 })
 
@@ -180,9 +180,9 @@ test("dockShown follows floating workspaces, and always shows minimized windows 
 })
 
 test("visiblePins hides the AI launchers with No AI, and keeps them stored", () => {
-  const pins = ["org.gnome.Nautilus", "omarchy-agent", "omarchy-agent-claude.desktop", "ChatGPT", "Claude Chat", "omacalc"]
+  const pins = ["org.gnome.Nautilus", "kaizian-agent", "kaizian-agent-claude.desktop", "ChatGPT", "Claude Chat", "omacalc"]
   assert.deepEqual(model.visiblePins(pins, true), ["org.gnome.Nautilus", "omacalc"])
-  assert.deepEqual(model.visiblePins(pins, false), ["org.gnome.Nautilus", "omarchy-agent", "omarchy-agent-claude", "ChatGPT", "Claude Chat", "omacalc"])
-  assert.equal(model.visiblePins(undefined, true).indexOf("omarchy-agent"), -1)
-  assert.notEqual(model.visiblePins(undefined, false).indexOf("omarchy-agent"), -1)
+  assert.deepEqual(model.visiblePins(pins, false), ["org.gnome.Nautilus", "kaizian-agent", "kaizian-agent-claude", "ChatGPT", "Claude Chat", "omacalc"])
+  assert.equal(model.visiblePins(undefined, true).indexOf("kaizian-agent"), -1)
+  assert.notEqual(model.visiblePins(undefined, false).indexOf("kaizian-agent"), -1)
 })

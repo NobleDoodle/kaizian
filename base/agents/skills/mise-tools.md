@@ -4,7 +4,7 @@ Read this before adding a tool to Kaizian, or before changing how Kaizian uses m
 
 ## Kaizian declares no mise tools
 
-mise manages the language runtimes a user sets up from _Install > Development_ (`kaizian-install-dev-env`), each one written to the user's own config with `mise use --global`. Kaizian installs nothing through mise on its own, and ships no lazy tools or auto-install stubs: `etc/mise/conf.d/omarchy-tools.toml` declares nothing.
+mise manages the language runtimes a user sets up from _Install > Development_ (`kaizian-install-dev-env`), each one written to the user's own config with `mise use --global`. Kaizian installs nothing through mise on its own, and ships no lazy tools or auto-install stubs: `etc/mise/conf.d/kaizian-tools.toml` declares nothing.
 
 Every other tool is a Debian package, updated by `kaizian-update` like the rest of the system:
 
@@ -17,10 +17,10 @@ Don't split a kind of tool between mise and packages, and don't add a mise decla
 
 ## What Kaizian still asks of mise
 
-- `etc/mise/conf.d/omarchy.toml` holds settings, such as keeping the version a running process uses when `mise up` upgrades it.
+- `etc/mise/conf.d/kaizian.toml` holds settings, such as keeping the version a running process uses when `mise up` upgrades it.
 - `kaizian update` runs `kaizian-update-mise` for the runtimes the user set up.
 
-Account switching for `claude`, `codex` and `grok` is Kaizian's own, not mise's: `kaizian-agent-account-dispatch` writes a dispatcher into `~/.local/state/omarchy/agent-accounts/bin` for each of them that is installed, running `kaizian-agent-account-exec`, and `default/bash/env-bootstrap` puts that directory first on PATH, so every session, script and editor runs as the selected subscription account. There is no dispatcher for a CLI that isn't installed: installing or removing an agent through Kaizian rewrites them, and one whose CLI was removed some other way takes itself away the next time it runs.
+Account switching for `claude`, `codex` and `grok` is Kaizian's own, not mise's: `kaizian-agent-account-dispatch` writes a dispatcher into `~/.local/state/kaizian/agent-accounts/bin` for each of them that is installed, running `kaizian-agent-account-exec`, and `default/bash/env-bootstrap` puts that directory first on PATH, so every session, script and editor runs as the selected subscription account. There is no dispatcher for a CLI that isn't installed: installing or removing an agent through Kaizian rewrites them, and one whose CLI was removed some other way takes itself away the next time it runs.
 
 ## Leave the user's config alone
 

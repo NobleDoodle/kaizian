@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Enable, disable, toggle, or recover mirroring the internal display to every external monitor
-# omarchy:args=<on|off|toggle|recover>
+# kaizian:summary=Enable, disable, toggle, or recover mirroring the internal display to every external monitor
+# kaizian:args=<on|off|toggle|recover>
 
 TOGGLE="internal-monitor-mirror"
-TOGGLE_FLAG="$HOME/.local/state/omarchy/toggles/hypr/$TOGGLE.lua"
+TOGGLE_FLAG="$HOME/.local/state/kaizian/toggles/hypr/$TOGGLE.lua"
 DISABLE_TOGGLE="internal-monitor-disable"
 
 INTERNAL=$(kaizian-hyprland-monitor-laptop)

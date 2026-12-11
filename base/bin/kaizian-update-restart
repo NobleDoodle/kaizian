@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Prompt for required reboot or service restarts after updates
-# omarchy:args=[--services-only|--reboot-only]
+# kaizian:summary=Prompt for required reboot or service restarts after updates
+# kaizian:args=[--services-only|--reboot-only]
 
 mode="${1:-all}"
 case "$mode" in
@@ -10,7 +10,7 @@ case "$mode" in
 esac
 
 confirm_reboot() {
-  if [[ ${OMARCHY_UPDATE_UNATTENDED:-0} == "1" ]]; then
+  if [[ ${KAIZIAN_UPDATE_UNATTENDED:-0} == "1" ]]; then
     echo "$(kaizian-i18n update.rebootLater "$1" "kaizian-system reboot")"
   elif gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-i18n common.no)" "$1"; then
     kaizian-system reboot
@@ -33,7 +33,7 @@ kernel_replaced() {
 if [[ $mode != "--services-only" ]]; then
   if kernel_replaced; then
     confirm_reboot "$(kaizian-i18n update.kernelReboot)"
-  elif [[ -f $HOME/.local/state/omarchy/reboot-required || -f /run/reboot-required ]]; then
+  elif [[ -f $HOME/.local/state/kaizian/reboot-required || -f /run/reboot-required ]]; then
     confirm_reboot "$(kaizian-i18n update.rebootRequired)"
   else
     for pid in $(pgrep -x Hyprland); do
@@ -46,13 +46,13 @@ if [[ $mode != "--services-only" ]]; then
 fi
 
 if [[ $mode != "--reboot-only" ]]; then
-  for file in "$HOME"/.local/state/omarchy/restart-*-required; do
+  for file in "$HOME"/.local/state/kaizian/restart-*-required; do
     if [[ -f $file ]]; then
       filename=$(basename "$file")
       service=$(echo "$filename" | sed 's/restart-\(.*\)-required/\1/')
       echo "$(kaizian-i18n update.restartingService "$service")"
       kaizian-state clear "$filename"
-      omarchy-restart-"$service"
+      kaizian-restart-"$service"
     fi
   done
 

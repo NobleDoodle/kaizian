@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Save a monitor's scale, and optionally its mode, position and rotation, for that monitor
-# omarchy:args=OUTPUT SCALE [MODE] [POSITION] [TRANSFORM]
-# omarchy:hidden=true
+# kaizian:summary=Save a monitor's scale, and optionally its mode, position and rotation, for that monitor
+# kaizian:args=OUTPUT SCALE [MODE] [POSITION] [TRANSFORM]
+# kaizian:hidden=true
 
 # Saves the settings by the physical monitor rather than its connector, since a
 # dock renames connectors between plugs: one line per monitor in
-# $XDG_STATE_HOME/omarchy/monitors/settings, which default/hypr/monitor-settings.lua
+# $XDG_STATE_HOME/kaizian/monitors/settings, which default/hypr/monitor-settings.lua
 # applies whenever the config loads or the monitor arrives. Each line holds the
 # mode, position, scale and transform, then the monitor's identity last; lines
 # saved before rotation was saved lack the transform. An empty MODE, POSITION
@@ -34,7 +34,7 @@ if [[ ! $output =~ ^[A-Za-z0-9._-]+$ || ! $scale =~ ^[0-9]+([.][0-9]+)?$ ]] ||
   exit 1
 fi
 
-settings="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/monitors/settings"
+settings="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/monitors/settings"
 identity=$(kaizian-hyprland-monitor-identity "$output")
 
 mkdir -p "${settings%/*}"

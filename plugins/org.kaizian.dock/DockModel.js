@@ -2,9 +2,9 @@
 
 var DEFAULT_PINNED = [
   "org.gnome.Nautilus",
-  "omarchy-browser",
-  "omarchy-terminal",
-  "omarchy-agent",
+  "kaizian-browser",
+  "kaizian-terminal",
+  "kaizian-agent",
   "omacalc",
   "omawrite"
 ]
@@ -41,14 +41,14 @@ function normalizePinnedList(values) {
   return out
 }
 
-// The launchers `omarchy-ai off` hides (see base/bin/omarchy-ai, ai_launchers): with No AI
+// The launchers `kaizian-ai off` hides (see base/bin/kaizian-ai, ai_launchers): with No AI
 // chosen their pins stay stored, so choosing an agent again brings them back, but the dock
 // does not show them.
-var AI_LAUNCHERS = ["omarchy-agent", "chatgpt", "deepseek", "grok", "qwen", "claude chat"]
+var AI_LAUNCHERS = ["kaizian-agent", "chatgpt", "deepseek", "grok", "qwen", "claude chat"]
 
 function isAiLauncher(id) {
   var k = normalizeAppKey(id)
-  return AI_LAUNCHERS.indexOf(k) !== -1 || k.indexOf("omarchy-agent-") === 0
+  return AI_LAUNCHERS.indexOf(k) !== -1 || k.indexOf("kaizian-agent-") === 0
 }
 
 function visiblePins(pinnedIds, aiOff) {
@@ -104,7 +104,7 @@ function minimizeSupported(dock, hasTaskbar) {
 }
 
 // Workspace modes from grep's "path/<id|default>.lua:mode = "floating"" lines, the files
-// omarchy-hyprland-workspace-layout-toggle and -default write.
+// kaizian-hyprland-workspace-layout-toggle and -default write.
 function parseWorkspaceModes(text) {
   var modes = {}
   var lines = String(text || "").split("\n")
@@ -151,8 +151,8 @@ function resolveEntryForAppId(appId, entries) {
     if (!entry || !entry.execString) continue
     if (String(entry.execString).indexOf(flag) >= 0) return entry
   }
-  if (needle.indexOf("org.omarchy.") === 0) {
-    var cmd = needle.slice("org.omarchy.".length)
+  if (needle.indexOf("org.kaizian.") === 0) {
+    var cmd = needle.slice("org.kaizian.".length)
     for (i = 0; i < entries.length; i++) {
       entry = entries[i]
       if (!entry) continue

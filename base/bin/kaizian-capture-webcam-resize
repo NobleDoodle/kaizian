@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Resize the active webcam recording overlay
-# omarchy:group=capture
-# omarchy:args=<smaller|larger|reset|small|medium|large>
-# omarchy:examples=kaizian capture webcam resize smaller | kaizian-capture-webcam-resize reset
+# kaizian:summary=Resize the active webcam recording overlay
+# kaizian:group=capture
+# kaizian:args=<smaller|larger|reset|small|medium|large>
+# kaizian:examples=kaizian capture webcam resize smaller | kaizian-capture-webcam-resize reset
 
 set -euo pipefail
 
@@ -11,7 +11,7 @@ readonly MARGIN=40
 # Has to resolve to whatever kaizian-capture-screenrecording writes, fallback
 # included, or a recording without a session runtime dir anchors the camera to
 # the whole monitor instead of the region it recorded.
-readonly REGION_FILE="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy}/omarchy-screenrecord-region"
+readonly REGION_FILE="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/kaizian}/kaizian-screenrecord-region"
 
 usage() {
   echo "Usage: kaizian-capture-webcam-resize <smaller|larger|reset|small|medium|large>" >&2

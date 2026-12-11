@@ -472,9 +472,9 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
 // memo never survives to the expression after it.
 var GUARD_READERS = [
   "kaizian-bar background",
-  "kaizian-bar get omarchy.power showPercentage",
-  "kaizian-bar get omarchy.clock format",
-  "kaizian-bar get omarchy.clock verticalFormat",
+  "kaizian-bar get kaizian.power showPercentage",
+  "kaizian-bar get kaizian.clock format",
+  "kaizian-bar get kaizian.clock verticalFormat",
   "kaizian-bar position",
   "kaizian-channel current",
   "kaizian-default-agent",
@@ -526,8 +526,8 @@ function guardPrelude(guards) {
     // The guards arrive already substituted, so what marks a reader as wanted
     // is the slot standing in for it, not the call it replaced.
     if (guards.indexOf(guardReaderSlot(i)) < 0) continue
-    var value = "__omarchy_read_" + i
-    var fd = "__omarchy_read_fd_" + i
+    var value = "__kaizian_read_" + i
+    var fd = "__kaizian_read_fd_" + i
     start += "exec {" + fd + "}< <(" + GUARD_READERS[i] + " 2>/dev/null)\n"
     // `|| :` because read reports the EOF it stops at, and a login shell may
     // have turned on errexit.
@@ -540,7 +540,7 @@ function guardPrelude(guards) {
 }
 
 function guardReaderSlot(index) {
-  return "${__omarchy_read_" + index + "}"
+  return "${__kaizian_read_" + index + "}"
 }
 
 function substituteGuardReaders(expression) {
@@ -597,11 +597,11 @@ function guardScript(items) {
     groups[group] = (groups[group] || "") + lines[j]
   }
 
-  var script = guardPrelude(lines.join("")) + "__omarchy_groups=()\n"
-  for (var k = 0; k < groups.length; k++) script += "{\n" + groups[k] + "} &\n__omarchy_groups+=($!)\n"
-  return script + "__omarchy_failed=0\n"
-    + 'for __omarchy_group in "${__omarchy_groups[@]}"; do wait "$__omarchy_group" || __omarchy_failed=1; done\n'
-    + "((__omarchy_failed == 0))\n"
+  var script = guardPrelude(lines.join("")) + "__kaizian_groups=()\n"
+  for (var k = 0; k < groups.length; k++) script += "{\n" + groups[k] + "} &\n__kaizian_groups+=($!)\n"
+  return script + "__kaizian_failed=0\n"
+    + 'for __kaizian_group in "${__kaizian_groups[@]}"; do wait "$__kaizian_group" || __kaizian_failed=1; done\n'
+    + "((__kaizian_failed == 0))\n"
 }
 
 // An action that only asks this shell to summon one of its own plugins can be

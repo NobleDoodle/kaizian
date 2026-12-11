@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Install Sunshine and open Moonlight streaming ports for LAN and Tailscale.
-# omarchy:requires-sudo=true
+# kaizian:summary=Install Sunshine and open Moonlight streaming ports for LAN and Tailscale.
+# kaizian:requires-sudo=true
 
 set -e
 
 TCP_PORTS=(47984 47989 48010)
 UDP_PORTS=(5353 47998 47999 48000 48002 48010)
 PRIVATE_CIDRS=(10.0.0.0/8 172.16.0.0/12 192.168.0.0/16)
-UFW_COMMENT="omarchy-sunshine"
+UFW_COMMENT="kaizian-sunshine"
 SUNSHINE_ADMIN_APP="Sunshine Admin"
 SUNSHINE_ADMIN_URL="https://localhost:47990"
 SUNSHINE_ADMIN_EXEC="kaizian-launch-webapp $SUNSHINE_ADMIN_URL --ignore-certificate-errors"

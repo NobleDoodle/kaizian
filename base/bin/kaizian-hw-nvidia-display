@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Detect whether NVIDIA drives the display (rather than a hybrid iGPU).
+# kaizian:summary=Detect whether NVIDIA drives the display (rather than a hybrid iGPU).
 
 # On hybrid laptops the display is usually wired to the integrated GPU while
 # the NVIDIA card only handles offloaded rendering. Forcing NVIDIA's VA-API and
@@ -14,7 +14,7 @@
 #
 # Read the cached sysfs IDs rather than lspci, which reads PCI config space and
 # resumes runtime-suspended GPUs.
-pci_devices_path="${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
+pci_devices_path="${KAIZIAN_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
 
 shopt -s nullglob
 

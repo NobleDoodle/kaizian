@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Open a captive portal's sign-in window, pausing any Tailscale exit node until online
-# omarchy:group=network
-# omarchy:args=<url>
+# kaizian:summary=Open a captive portal's sign-in window, pausing any Tailscale exit node until online
+# kaizian:group=network
+# kaizian:args=<url>
 
 set -euo pipefail
 
 url=${1:?Usage: kaizian-network-captive-portal <url>}
 tailscale_socket=/var/run/tailscale/tailscaled.sock
-lock=${XDG_RUNTIME_DIR:-/run/user/$UID}/omarchy-network-captive-portal.lock
+lock=${XDG_RUNTIME_DIR:-/run/user/$UID}/kaizian-network-captive-portal.lock
 paused_exit_node=0
 
 # An exit node routes the portal's sign-in page into a tunnel the portal is

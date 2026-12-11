@@ -1,17 +1,17 @@
 #!/usr/bin/python3
 
-# omarchy:summary=Control Wi-Fi radio, networks, connections, and band
-# omarchy:group=network
-# omarchy:subcommand=status [--json] — Show Wi-Fi radio, active connection, signal, band, and IP details
-# omarchy:subcommand=on|off|toggle [--json] — Turn the Wi-Fi radio on, off, or toggle it
-# omarchy:subcommand=list [--rescan] [--known] [--json] — List nearby Wi-Fi networks or saved profiles
-# omarchy:subcommand=scan [--json] — Rescan and list nearby Wi-Fi networks
-# omarchy:subcommand=connect <ssid> [options] — Connect to a Wi-Fi network (known, open, PSK, or enterprise)
-# omarchy:subcommand=disconnect [interface] — Disconnect the active Wi-Fi interface
-# omarchy:subcommand=forget <ssid|uuid> — Delete saved Wi-Fi connection profile(s)
-# omarchy:subcommand=password [interface] — Print the active Wi-Fi connection's password
-# omarchy:subcommand=band [auto|2.4|5|6] [--json] — Show or pin the Wi-Fi frequency band
-# omarchy:examples=kaizian network wifi status | kaizian network wifi list --rescan | kaizian network wifi connect "MyWiFi" --password-stdin | kaizian network wifi band 5
+# kaizian:summary=Control Wi-Fi radio, networks, connections, and band
+# kaizian:group=network
+# kaizian:subcommand=status [--json] — Show Wi-Fi radio, active connection, signal, band, and IP details
+# kaizian:subcommand=on|off|toggle [--json] — Turn the Wi-Fi radio on, off, or toggle it
+# kaizian:subcommand=list [--rescan] [--known] [--json] — List nearby Wi-Fi networks or saved profiles
+# kaizian:subcommand=scan [--json] — Rescan and list nearby Wi-Fi networks
+# kaizian:subcommand=connect <ssid> [options] — Connect to a Wi-Fi network (known, open, PSK, or enterprise)
+# kaizian:subcommand=disconnect [interface] — Disconnect the active Wi-Fi interface
+# kaizian:subcommand=forget <ssid|uuid> — Delete saved Wi-Fi connection profile(s)
+# kaizian:subcommand=password [interface] — Print the active Wi-Fi connection's password
+# kaizian:subcommand=band [auto|2.4|5|6] [--json] — Show or pin the Wi-Fi frequency band
+# kaizian:examples=kaizian network wifi status | kaizian network wifi list --rescan | kaizian network wifi connect "MyWiFi" --password-stdin | kaizian network wifi band 5
 
 """Human- and agent-friendly CLI for Wi-Fi management via NetworkManager."""
 
@@ -25,7 +25,7 @@ import sys
 import uuid as uuid_mod
 
 USAGE = """\
-Usage: omarchy network wifi [--json] <command> [args...]
+Usage: kaizian network wifi [--json] <command> [args...]
 
   status [--json]                       Show Wi-Fi radio, link, signal, band, and IP
   on | off | toggle [--json]            Turn the Wi-Fi radio on, off, or toggle it
@@ -341,12 +341,12 @@ def read_band_info_for(iface: str, ssid: str, freq_mhz: int | None, con_uuid: st
     return {"current": current, "selected": selected, "available": available}
 
 
-def omarchy_bin(name: str) -> str:
-    return os.path.join(os.environ["OMARCHY_PATH"], "bin", name)
+def kaizian_bin(name: str) -> str:
+    return os.path.join(os.environ["KAIZIAN_PATH"], "bin", name)
 
 
 def read_band_info() -> dict:
-    proc = run_cmd([omarchy_bin("kaizian-network-band")])
+    proc = run_cmd([kaizian_bin("kaizian-network-band")])
     info = {"current": "", "selected": "auto", "available": []}
     if proc.returncode != 0:
         return info
@@ -873,7 +873,7 @@ def cmd_connect(args: list[str], as_json: bool) -> int:
             raise UsageError(f"unexpected argument '{tok}'")
 
     if not ssid:
-        raise UsageError("Usage: omarchy network wifi connect <ssid> [options]")
+        raise UsageError("Usage: kaizian network wifi connect <ssid> [options]")
     if password is not None and password_stdin:
         raise UsageError("use only one of --password or --password-stdin")
     if password_stdin:
@@ -946,7 +946,7 @@ def cmd_forget(args: list[str], as_json: bool) -> int:
             raise UsageError(f"unknown option '{tok}'")
         pos.append(tok)
     if len(pos) != 1:
-        raise UsageError("Usage: omarchy network wifi forget [--ssid] <ssid|uuid>")
+        raise UsageError("Usage: kaizian network wifi forget [--ssid] <ssid|uuid>")
     target = pos[0]
     profiles = saved_wifi_profiles()
     if ssid_only:
@@ -972,11 +972,11 @@ def cmd_forget(args: list[str], as_json: bool) -> int:
 def cmd_band(args: list[str], as_json: bool) -> int:
     pos = strip_double_dash(args)
     if len(pos) > 1:
-        raise UsageError("Usage: omarchy network wifi band [auto|2.4|5|6]")
+        raise UsageError("Usage: kaizian network wifi band [auto|2.4|5|6]")
     if pos and pos[0] not in ("auto", "2.4", "5", "6"):
         raise UsageError(f"invalid band '{pos[0]}' (expected auto, 2.4, 5, or 6)")
     if pos:
-        run_cmd([omarchy_bin("kaizian-network-band"), pos[0]], check=True)
+        run_cmd([kaizian_bin("kaizian-network-band"), pos[0]], check=True)
     info = read_band_info()
     if as_json:
         print(json.dumps(info))
@@ -1028,13 +1028,13 @@ def main(argv: list[str]) -> int:
     if cmd == "status":
         pos = strip_double_dash(rest)
         if len(pos) > 1:
-            raise UsageError("Usage: omarchy network wifi status [interface]")
+            raise UsageError("Usage: kaizian network wifi status [interface]")
         print_wifi_status(read_wifi_status(pos[0] if pos else None), as_json)
         return 0
 
     if cmd in ("on", "off", "toggle"):
         if strip_double_dash(rest):
-            raise UsageError(f"Usage: omarchy network wifi {cmd}")
+            raise UsageError(f"Usage: kaizian network wifi {cmd}")
         target = ("off" if radio_enabled() else "on") if cmd == "toggle" else cmd
         run_cmd(["nmcli", "radio", "wifi", target], check=True)
         if as_json:
@@ -1075,7 +1075,7 @@ def main(argv: list[str]) -> int:
     if cmd == "disconnect":
         pos = strip_double_dash(rest)
         if len(pos) > 1:
-            raise UsageError("Usage: omarchy network wifi disconnect [interface]")
+            raise UsageError("Usage: kaizian network wifi disconnect [interface]")
         dev = pick_wifi_device(pos[0] if pos else None)
         if dev is None:
             raise RuntimeError("no Wi-Fi interface found")
@@ -1094,11 +1094,11 @@ def main(argv: list[str]) -> int:
     if cmd == "password":
         pos = strip_double_dash(rest)
         if len(pos) > 1:
-            raise UsageError("Usage: omarchy network wifi password [interface]")
+            raise UsageError("Usage: kaizian network wifi password [interface]")
         dev = pick_wifi_device(pos[0] if pos else None)
         if dev is None or dev["state"] != "connected":
             raise RuntimeError("no active Wi-Fi connection")
-        proc = run_cmd([omarchy_bin("kaizian-network-password"), dev["device"]], check=True)
+        proc = run_cmd([kaizian_bin("kaizian-network-password"), dev["device"]], check=True)
         pw = proc.stdout.rstrip("\r\n")
         if as_json:
             print(json.dumps({"interface": dev["device"], "ssid": dev["connection"], "password": pw}))

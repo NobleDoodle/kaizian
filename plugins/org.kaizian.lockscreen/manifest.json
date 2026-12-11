@@ -15,8 +15,8 @@
     "service": "Service.qml",
     "overlay": "ExplorerHost.qml"
   },
-  "omarchy": {
-    "clonedFrom": "omarchy.lock"
+  "kaizian": {
+    "clonedFrom": "kaizian.lock"
   },
   "homepage": "https://github.com/SirJul1337/omarchy-lock-explorer"
 }

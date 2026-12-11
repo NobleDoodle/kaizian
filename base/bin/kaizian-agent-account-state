@@ -1,14 +1,14 @@
 #!/usr/bin/python3
-# omarchy:summary=Read and change the registry of Claude, Codex, and Grok subscription accounts
-# omarchy:args=<registry|home|homes|list|refresh|begin|register|relogin|recover|use|rename|remove|threshold|link|alert> [provider] [args...]
-# omarchy:hidden=true
-"""The account registry behind `omarchy agent account`.
+# kaizian:summary=Read and change the registry of Claude, Codex, and Grok subscription accounts
+# kaizian:args=<registry|home|homes|list|refresh|begin|register|relogin|recover|use|rename|remove|threshold|link|alert> [provider] [args...]
+# kaizian:hidden=true
+"""The account registry behind `kaizian agent account`.
 
 An account is a Claude Code, Codex, or Grok login Kaizian keeps a home for.
 The login you already have stays where the CLI put it (~/.claude, ~/.codex,
 ~/.grok) and
 is the primary account; added accounts get a home of their own under
-~/.local/state/omarchy/agents/accounts/<provider>/<id>/ that holds only that
+~/.local/state/kaizian/agents/accounts/<provider>/<id>/ that holds only that
 account's credentials and links everything else back to the primary home, so
 conversation history, settings and skills stay one set across accounts.
 
@@ -71,7 +71,7 @@ DEFAULT_THRESHOLD = 95
 # `use next` cycles, a provider name is read as the provider when it comes
 # first, and the menu's Add Account row is `.add`.
 RESERVED_IDS = {"next", "add", "claude", "codex", "grok", "primary"}
-LOGIN_RECEIPT = ".omarchy-login.json"
+LOGIN_RECEIPT = ".kaizian-login.json"
 
 # Providers whose running sessions follow a switch: Claude Code re-reads its
 # credentials when the file changes, while Codex keeps the account it started as.
@@ -86,7 +86,7 @@ class AccountError(Exception):
 
 
 def state_root() -> Path:
-  return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "omarchy" / "agents"
+  return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "kaizian" / "agents"
 
 
 def accounts_root() -> Path:
@@ -919,7 +919,7 @@ def promote(provider: str, registry: dict[str, Any], old: dict[str, Any], succes
     for name in LOGIN_FILES[provider]:
       target = (primary / name).resolve()
       if (own / name).exists():
-        staged = target.with_name(f".{target.name}.omarchy")
+        staged = target.with_name(f".{target.name}.kaizian")
         shutil.copy2(own / name, staged)
         os.replace(staged, target)
       else:
@@ -1144,7 +1144,7 @@ def usage_by_account(provider: str) -> tuple[dict[str, Any], frozenset[str]]:
 # What a person reads, in the Kaizian language. Each lookup is written as
 # "kaizian-i18n <key>", the form the catalog check finds references by, and
 # carries its English, which stands in when the lookup can't run (as in tests
-# that leave OMARCHY_PATH unset) or the key isn't in the catalog yet.
+# that leave KAIZIAN_PATH unset) or the key isn't in the catalog yet.
 def tr(lookup: str, english: str, *args: Any) -> str:
   key = lookup.split()[1]
   values = [str(arg) for arg in args]

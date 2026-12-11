@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Remove a user-installed icon set
-# omarchy:args=[icon-set-name]
-# omarchy:examples=kaizian icons remove "Example"
+# kaizian:summary=Remove a user-installed icon set
+# kaizian:args=[icon-set-name]
+# kaizian:examples=kaizian icons remove "Example"
 
-SETS_DIR="$HOME/.config/omarchy/icons"
+SETS_DIR="$HOME/.config/kaizian/icons"
 
 if [[ -z $1 ]]; then
   mapfile -t extra_sets < <(find "$SETS_DIR" -mindepth 1 -maxdepth 1 -type d ! -xtype l -printf '%f\n' 2>/dev/null)
@@ -38,7 +38,7 @@ fi
 # made at the same moment then lands before this or after it, never between
 # the check and the clear, where it would be wiped. The lock is let go before
 # the draw below takes it.
-CURRENT="$HOME/.local/state/omarchy/current"
+CURRENT="$HOME/.local/state/kaizian/current"
 mkdir -p "$CURRENT"
 exec 7>"$CURRENT/.icons.lock"
 flock 7
@@ -50,7 +50,7 @@ rm -rf "$SET_PATH"
 # that set as Kaizian ships it.
 redraw=false
 if [[ $(kaizian-icons-current --id) == "$SET_NAME" ]]; then
-  [[ -d $OMARCHY_PATH/icons/$SET_NAME ]] || rm -f "$CURRENT/icons.name"
+  [[ -d $KAIZIAN_PATH/icons/$SET_NAME ]] || rm -f "$CURRENT/icons.name"
   redraw=true
 fi
 

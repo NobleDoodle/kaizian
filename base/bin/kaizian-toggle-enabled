@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Check if a toggle is enabled (flag file exists)
-# omarchy:args=<flag-name>
+# kaizian:summary=Check if a toggle is enabled (flag file exists)
+# kaizian:args=<flag-name>
 
-[[ -f "$HOME/.local/state/omarchy/toggles/$1" ]]
+[[ -f "$HOME/.local/state/kaizian/toggles/$1" ]]

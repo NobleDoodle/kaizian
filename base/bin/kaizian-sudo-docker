@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Succeed when Docker needs sudo, fail when it can be used directly
-# omarchy:args=[--configured]
-# omarchy:examples=kaizian-sudo-docker && echo "needs sudo" | kaizian-sudo-docker --configured
-# omarchy:hidden=true
+# kaizian:summary=Succeed when Docker needs sudo, fail when it can be used directly
+# kaizian:args=[--configured]
+# kaizian:examples=kaizian-sudo-docker && echo "needs sudo" | kaizian-sudo-docker --configured
+# kaizian:hidden=true
 
 # The docker group is root-equivalent, so Kaizian leaves users out of it by
 # default and reaches the daemon through a prompt instead. Everything that has
@@ -23,7 +23,7 @@
 #
 # Succeeds (exit 0) when sudo is needed, so it reads as `if kaizian-sudo-docker`.
 
-DOCKER_SOCKET="${OMARCHY_DOCKER_SOCKET:-/var/run/docker.sock}"
+DOCKER_SOCKET="${KAIZIAN_DOCKER_SOCKET:-/var/run/docker.sock}"
 
 case "${1:-}" in
 --configured)

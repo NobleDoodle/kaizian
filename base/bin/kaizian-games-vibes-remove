@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Remove a game from ~/Games/vibes
-# omarchy:args=[game]
-# omarchy:examples=kaizian games vibes remove snake
+# kaizian:summary=Remove a game from ~/Games/vibes
+# kaizian:args=[game]
+# kaizian:examples=kaizian games vibes remove snake
 
 VIBES="$HOME/Games/vibes"
 
@@ -31,7 +31,7 @@ if [[ ! $GAME_NAME =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
 fi
 
 if [[ ! -d $VIBES/$GAME_NAME ]]; then
-  if [[ -d $OMARCHY_PATH/default/games/vibes/$GAME_NAME ]]; then
+  if [[ -d $KAIZIAN_PATH/default/games/vibes/$GAME_NAME ]]; then
     echo "Error: $GAME_NAME comes with Kaizian and cannot be removed."
   else
     echo "Error: No game called $GAME_NAME in ~/Games/vibes."

@@ -215,7 +215,7 @@ test("reports none when no mpvpaper runs and the state link is broken", async ()
 test("uses the default state link under HOME when OMISSION_BACKGROUND_LINK is unset", async () => {
   await withSandbox(async (fx) => {
     const background = fx.addFile("home-background.png")
-    const defaultLink = join(fx.env.HOME, ".local/state/omarchy/current/background")
+    const defaultLink = join(fx.env.HOME, ".local/state/kaizian/current/background")
     mkdirSync(dirname(defaultLink), { recursive: true })
     symlinkSync(background, defaultLink)
     const { stdout } = await exec(script, ["DP-1"], {

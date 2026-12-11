@@ -8,7 +8,7 @@
 
 var SUBMAP = "omission-alt-tab"
 var SHELL_TARGET = "org.kaizian.msn-ctrl"
-var IPC_COMMAND = "omarchy-shell -q shell call " + SHELL_TARGET + " "
+var IPC_COMMAND = "kaizian-shell -q shell call " + SHELL_TARGET + " "
 
 // Bounded registration retry policy consumed by AltTabService.qml.
 var REGISTRATION_RETRY = {

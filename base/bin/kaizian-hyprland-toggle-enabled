@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Check if a Hyprland toggle is currently enabled.
-# omarchy:args=<flag-name>
+# kaizian:summary=Check if a Hyprland toggle is currently enabled.
+# kaizian:args=<flag-name>
 
-[[ -f "$HOME/.local/state/omarchy/toggles/hypr/$1.lua" ]]
+[[ -f "$HOME/.local/state/kaizian/toggles/hypr/$1.lua" ]]

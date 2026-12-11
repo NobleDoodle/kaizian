@@ -4,44 +4,44 @@ These plugins ship with Kaizian and are discovered by the shell at startup.
 They use the same `manifest.json` contract as third-party plugins; the
 only difference is that the shell flags them with `__isFirstParty: true`.
 First-party non-bar plugins are enabled unless listed in `disabledPlugins[]`;
-`omarchy.bar` is the default bar option and becomes inactive only while another
+`kaizian.bar` is the default bar option and becomes inactive only while another
 `kind: "bar"` plugin is selected. Services and keep-loaded panels are mounted
 at startup; other panels, overlays, and menus are loaded on demand.
 
 User-installed plugins live alongside these conceptually but on disk under
-`~/.config/omarchy/plugins/<plugin-id>/` rather than in this directory.
+`~/.config/kaizian/plugins/<plugin-id>/` rather than in this directory.
 
 | Plugin        | id                        | kinds                   | entry point                           |
 |---------------|---------------------------|-------------------------|---------------------------------------|
-| Bar           | `omarchy.bar`             | `bar`                   | `bar/Bar.qml`                         |
-| Image picker  | `omarchy.image-picker`    | `overlay`               | `image-picker/ImagePicker.qml`        |
-| Emojis        | `omarchy.emojis`          | `overlay`               | `emojis/Emojis.qml`                   |
-| Clipboard mgr | `omarchy.clipboard`       | `overlay`               | `clipboard/Clipboard.qml`             |
-| Reminders     | `omarchy.reminders`       | `overlay`               | `reminders/ReminderFlow.qml`          |
-| Kaizian menu  | `omarchy.menu`            | `menu`, `bar-widget`    | `menu/Menu.qml`, `menu/BarWidget.qml` |
-| Notifications | `omarchy.notifications`   | `service`               | `notifications/Service.qml`           |
-| Audio         | `omarchy.audio`           | `bar-widget`            | `panels/audio/Panel.qml`              |
-| Shure MV7+    | `omarchy.mv7plus`         | `bar-widget`            | `panels/mv7plus/Panel.qml`            |
-| Bluetooth     | `omarchy.bluetooth`       | `bar-widget`            | `panels/bluetooth/Panel.qml`          |
-| Clock         | `omarchy.clock`           | `bar-widget`            | `panels/clock/BarWidget.qml`          |
-| Elsewhen      | `omarchy.elsewhen`        | `bar-widget`            | `panels/elsewhen/Panel.qml`           |
-| Monitor       | `omarchy.monitor`         | `bar-widget`            | `panels/monitor/Panel.qml`            |
-| Network       | `omarchy.network`         | `bar-widget`            | `panels/network/Panel.qml`            |
-| Power         | `omarchy.power`           | `bar-widget`            | `panels/power/Panel.qml`              |
-| Tailscale     | `omarchy.tailscale`       | `bar-widget`            | `panels/tailscale/Panel.qml`          |
-| Agents   | `omarchy.agents`     | `bar-widget`            | `agents/Panel.qml`               |
-| Local models | `omarchy.local-models` | `service`           | `local-models/Models.qml`             |
-| Weather       | `omarchy.weather`         | `bar-widget`            | `panels/weather/BarWidget.qml`        |
-| Media         | `omarchy.media`           | `service`, `bar-widget` | `services/media/Service.qml`, `services/media/BarWidget.qml` |
-| Battery       | `omarchy.battery`         | `service`               | `services/battery/Service.qml`        |
-| Idle          | `omarchy.idle`            | `service`               | `services/idle/Service.qml`           |
-| Night light   | `omarchy.nightlight`      | `service`               | `services/nightlight/Service.qml`     |
-| Remote session | `omarchy.remote-session` | `service`               | `services/remote-session/Service.qml` |
-| Lock screen   | `omarchy.lock`            | `service`               | `lock/Service.qml`                    |
-| Fingerprint   | `omarchy.fingerprint`     | `panel`                 | `panels/fingerprint/Panel.qml`        |
-| OSD           | `omarchy.osd`             | `panel`                 | `osd/Osd.qml`                         |
-| Polkit agent  | `omarchy.polkit`          | `service`               | `polkit/PolkitAgent.qml`              |
-| Dock          | `omarchy.dock`            | `service`               | `dock/Dock.qml`                       |
+| Bar           | `kaizian.bar`             | `bar`                   | `bar/Bar.qml`                         |
+| Image picker  | `kaizian.image-picker`    | `overlay`               | `image-picker/ImagePicker.qml`        |
+| Emojis        | `kaizian.emojis`          | `overlay`               | `emojis/Emojis.qml`                   |
+| Clipboard mgr | `kaizian.clipboard`       | `overlay`               | `clipboard/Clipboard.qml`             |
+| Reminders     | `kaizian.reminders`       | `overlay`               | `reminders/ReminderFlow.qml`          |
+| Kaizian menu  | `kaizian.menu`            | `menu`, `bar-widget`    | `menu/Menu.qml`, `menu/BarWidget.qml` |
+| Notifications | `kaizian.notifications`   | `service`               | `notifications/Service.qml`           |
+| Audio         | `kaizian.audio`           | `bar-widget`            | `panels/audio/Panel.qml`              |
+| Shure MV7+    | `kaizian.mv7plus`         | `bar-widget`            | `panels/mv7plus/Panel.qml`            |
+| Bluetooth     | `kaizian.bluetooth`       | `bar-widget`            | `panels/bluetooth/Panel.qml`          |
+| Clock         | `kaizian.clock`           | `bar-widget`            | `panels/clock/BarWidget.qml`          |
+| Elsewhen      | `kaizian.elsewhen`        | `bar-widget`            | `panels/elsewhen/Panel.qml`           |
+| Monitor       | `kaizian.monitor`         | `bar-widget`            | `panels/monitor/Panel.qml`            |
+| Network       | `kaizian.network`         | `bar-widget`            | `panels/network/Panel.qml`            |
+| Power         | `kaizian.power`           | `bar-widget`            | `panels/power/Panel.qml`              |
+| Tailscale     | `kaizian.tailscale`       | `bar-widget`            | `panels/tailscale/Panel.qml`          |
+| Agents   | `kaizian.agents`     | `bar-widget`            | `agents/Panel.qml`               |
+| Local models | `kaizian.local-models` | `service`           | `local-models/Models.qml`             |
+| Weather       | `kaizian.weather`         | `bar-widget`            | `panels/weather/BarWidget.qml`        |
+| Media         | `kaizian.media`           | `service`, `bar-widget` | `services/media/Service.qml`, `services/media/BarWidget.qml` |
+| Battery       | `kaizian.battery`         | `service`               | `services/battery/Service.qml`        |
+| Idle          | `kaizian.idle`            | `service`               | `services/idle/Service.qml`           |
+| Night light   | `kaizian.nightlight`      | `service`               | `services/nightlight/Service.qml`     |
+| Remote session | `kaizian.remote-session` | `service`               | `services/remote-session/Service.qml` |
+| Lock screen   | `kaizian.lock`            | `service`               | `lock/Service.qml`                    |
+| Fingerprint   | `kaizian.fingerprint`     | `panel`                 | `panels/fingerprint/Panel.qml`        |
+| OSD           | `kaizian.osd`             | `panel`                 | `osd/Osd.qml`                         |
+| Polkit agent  | `kaizian.polkit`          | `service`               | `polkit/PolkitAgent.qml`              |
+| Dock          | `kaizian.dock`            | `service`               | `dock/Dock.qml`                       |
 
 First-party bar-only widgets also carry manifests next to their QML files,
 e.g. `bar/widgets/Workspaces.manifest.json`. Rich popup widgets live in their
@@ -50,8 +50,8 @@ own plugin directories, each with its own `manifest.json`.
 ## Bar
 
 The built-in status bar and default full-bar option. Layout lives in the
-top-level `bar:` subtree of `~/.config/omarchy/shell.json` (with the shell
-providing [`config/omarchy/shell.json`](../../config/omarchy/shell.json) when
+top-level `bar:` subtree of `~/.config/kaizian/shell.json` (with the shell
+providing [`config/kaizian/shell.json`](../../config/kaizian/shell.json) when
 the user has no file). See [`bar/README.md`](bar/README.md) for the widget catalogue
 and customization schema.
 
@@ -63,7 +63,7 @@ other caller that wants to present a directory of images with previews.
 
 Two ways to drive it:
 
-- Shell-level summon: `kaizian-shell shell summon omarchy.image-picker '<jsonPayload>'`.
+- Shell-level summon: `kaizian-shell shell summon kaizian.image-picker '<jsonPayload>'`.
   The payload can carry `imageDirs`, `imageRows`, `selectedImage`,
   `selectionFile`, `doneFile`, `showLabels`, `filterable`. Best for
   in-shell callers that already speak JSON.
@@ -87,8 +87,8 @@ The carousel renders only the slices that fit on the screen plus one prefetch sl
 ## Lock screen
 
 Session-lock surface using Quickshell's native `WlSessionLock` and two
-separate PAM services: `omarchy-lock-password` for password auth and,
-only when fingerprints are enrolled, `omarchy-lock-fingerprint` for
+separate PAM services: `kaizian-lock-password` for password auth and,
+only when fingerprints are enrolled, `kaizian-lock-fingerprint` for
 fingerprint auth. It mirrors the previous lock screen field dimensions,
 colors, blurred wallpaper, placeholder, and Hyprland-driven corners.
 The plugin sets `keepLoaded: true` so a plugin hot-reload (for example
@@ -97,7 +97,7 @@ client while Hyprland still holds the session lock.
 
 ## Fingerprint
 
-Full-screen fingerprint setup, summoned by `kaizian-setup-security-fingerprint`: a fingerprint on a darkened scrim whose ridges light up as the touches come in, over one status line. It opens and signs off on a scratchy transmission. The panel registers the next free finger by running `kaizian-setup-security-fingerprint-enroll` through `pkexec`, which installs the packages, enrolls, asks for a verifying touch and sets up PAM for sudo, polkit and the lock screen, printing one event per line; `EnrollmentModel.js` validates those lines. A failure one line can't explain closes the panel and opens the run's log (`~/.local/state/omarchy/fingerprint.log`) in a floating terminal, and a reader its platform keeps off hands over to `kaizian-setup-security-fingerprint --terminal`. Summon it with `{"demo": true}` or `{"demo": "fail"}` to look at it without touching root or the reader.
+Full-screen fingerprint setup, summoned by `kaizian-setup-security-fingerprint`: a fingerprint on a darkened scrim whose ridges light up as the touches come in, over one status line. It opens and signs off on a scratchy transmission. The panel registers the next free finger by running `kaizian-setup-security-fingerprint-enroll` through `pkexec`, which installs the packages, enrolls, asks for a verifying touch and sets up PAM for sudo, polkit and the lock screen, printing one event per line; `EnrollmentModel.js` validates those lines. A failure one line can't explain closes the panel and opens the run's log (`~/.local/state/kaizian/fingerprint.log`) in a floating terminal, and a reader its platform keeps off hands over to `kaizian-setup-security-fingerprint --terminal`. Summon it with `{"demo": true}` or `{"demo": "fail"}` to look at it without touching root or the reader.
 
 ## Polkit agent
 
@@ -108,22 +108,22 @@ runs inside the long-lived `kaizian-shell` process, replacing the old
 
 ## Dock
 
-App dock shown on floating workspaces, and hidden on tiled ones and behind a fullscreen window. Floating is not a Hyprland layout, so the dock reads each workspace's mode through `kaizian-hyprland-workspace-layout-current`, caches it, and is told to read again over `kaizian-shell omarchy.dock refresh` by the layout commands. `kaizian-shell omarchy.dock apps` toggles its grid of every app.
+App dock shown on floating workspaces, and hidden on tiled ones and behind a fullscreen window. Floating is not a Hyprland layout, so the dock reads each workspace's mode through `kaizian-hyprland-workspace-layout-current`, caches it, and is told to read again over `kaizian-shell kaizian.dock refresh` by the layout commands. `kaizian-shell kaizian.dock apps` toggles its grid of every app.
 
-Its settings live in the `dock:` subtree of `shell.json`: `position` (`top`, `bottom`, `left` or `right`) and `pinned` (desktop ids). A `shell.json` without pins uses the defaults. `omarchy dock` sets both.
+Its settings live in the `dock:` subtree of `shell.json`: `position` (`top`, `bottom`, `left` or `right`) and `pinned` (desktop ids). A `shell.json` without pins uses the defaults. `kaizian dock` sets both.
 
 ## Kaizian menu
 
 Quickshell-powered Kaizian command menu.
 The menu UI lives in `menu/Menu.qml` as a first-party `menu` plugin and is
-summoned through the shell (`kaizian-shell shell summon omarchy.menu ...`),
+summoned through the shell (`kaizian-shell shell summon kaizian.menu ...`),
 so it shares the long-running `kaizian-shell` process instead of starting a
 second Quickshell instance.
 
 The menu definition lives outside the shell host code:
 
-- defaults: `default/omarchy/omarchy-menu.jsonc`
-- user extensions: `~/.config/omarchy/extensions/omarchy-menu.jsonc`
+- defaults: `default/kaizian/kaizian-menu.jsonc`
+- user extensions: `~/.config/kaizian/extensions/kaizian-menu.jsonc`
 
 The shell parses both JSONC files at startup (with `watchChanges: true`
 so edits take effect without a restart), evaluates `when:` / `checked:`
@@ -134,4 +134,4 @@ keybind → IPC → visible path costs ~30ms cold.
 
 ## Coming soon
 
-- `omarchy.theme-switcher` — folds theme switching into the shell.
+- `kaizian.theme-switcher` — folds theme switching into the shell.

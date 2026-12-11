@@ -8,7 +8,7 @@ UKI** (see `addon-vm-test.sh`, 2026-08-24).
 "The boot decrypt screen is baked into the encrypted disk, so it can't be
 changed without rebuilding" is only half right. The Plymouth theme *is* baked
 into the initramfs — but the initramfs lives inside the UKI at
-`/boot/EFI/Linux/omarchy_<kernel-package>.efi`, which sits on the
+`/boot/EFI/Linux/kaizian_<kernel-package>.efi`, which sits on the
 **unencrypted ESP**
 (firmware has to read it before LUKS is unlocked). What made theme changes
 expensive was never encryption; it was that the UKI is a packed archive that
@@ -18,21 +18,21 @@ expensive was never encryption; it was that the UKI is a packed archive that
 
 Kaizian's boot chain is:
 
-    OVMF/firmware → Limine (`protocol: efi`) → omarchy_linux.efi (systemd-stub UKI)
+    OVMF/firmware → Limine (`protocol: efi`) → kaizian_linux.efi (systemd-stub UKI)
 
 systemd-stub (v256+, Kaizian currently ships 261) loads **companion addons**
 from the ESP next to the UKI, with no signature requirement while Secure Boot
 is disabled (Kaizian's default):
 
-    /boot/EFI/Linux/omarchy_<kernel-package>.efi.extra.d/*.addon.efi
+    /boot/EFI/Linux/kaizian_<kernel-package>.efi.extra.d/*.addon.efi
 
-The UKI filename follows the kernel **package** (`CUSTOM_UKI_NAME="omarchy"`
-in Kaizian's `limine-entry-tool` defaults): `omarchy_linux.efi` for `linux`,
-`omarchy_linux-omarchy.efi` since Kaizian 4.0.4 migrated to the Kaizian
-kernel, `omarchy_linux-t2.efi` on T2 Macs. 4.0.4 leaves the replaced kernel
+The UKI filename follows the kernel **package** (`CUSTOM_UKI_NAME="kaizian"`
+in Kaizian's `limine-entry-tool` defaults): `kaizian_linux.efi` for `linux`,
+`kaizian_linux-kaizian.efi` since Kaizian 4.0.4 migrated to the Kaizian
+kernel, `kaizian_linux-t2.efi` on T2 Macs. 4.0.4 leaves the replaced kernel
 installed as a fallback, so several of these can sit side by side and the old
 one is no longer the one that boots (issue #33). `apply.sh` therefore drops
-the addon next to **every** `omarchy_linux*.efi` rather than a fixed name.
+the addon next to **every** `kaizian_linux*.efi` rather than a fixed name.
 
 An addon is a tiny PE file whose `.initrd` section holds a cpio archive. The
 stub concatenates addon initrds **after** the UKI's embedded initrd — the
@@ -78,7 +78,7 @@ objcopy --add-section .initrd=theme.cpio --change-section-vma .initrd=$vma \
 
 `ukify build --stub .../addonx64.efi.stub --initrd theme.cpio` does the same
 if `systemd-ukify` is installed. Install to
-`/boot/EFI/Linux/omarchy_linux.efi.extra.d/` (root). Multiple addons are
+`/boot/EFI/Linux/kaizian_linux.efi.extra.d/` (root). Multiple addons are
 loaded in sorted filename order.
 
 The addon isn't limited to theme assets: it's an arbitrary initrd overlay, so
@@ -87,11 +87,11 @@ a `.cmdline` section could tweak kernel args. Full flexibility, zero rebuild.
 
 ## What this means for Kaizian ("the API")
 
-1. `omarchy-plymouth-set` (and `-set-by-theme`) can drop its
+1. `kaizian-plymouth-set` (and `-set-by-theme`) can drop its
    `limine-mkinitcpio`/`mkinitcpio -P` step: stage the recolored theme as
    today, then emit `boot-theme.addon.efi` instead. Theme switching updates
    the boot screen instantly instead of in ~30s.
-2. The baked-in `omarchy` theme stays in the initramfs as the guaranteed
+2. The baked-in `kaizian` theme stays in the initramfs as the guaranteed
    fallback (and for snapshots).
 3. New lock-screen designs with matching boot twins (the DHH ask) become a
    file-drop: one addon per design, swapping = replacing one small file on

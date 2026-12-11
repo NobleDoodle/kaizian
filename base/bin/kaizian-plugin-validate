@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Validate a plugin folder against the Kaizian plugin manifest schema
-# omarchy:group=plugin
-# omarchy:args=<plugin-folder>
-# omarchy:examples=kaizian plugin validate ./my-plugin
+# kaizian:summary=Validate a plugin folder against the Kaizian plugin manifest schema
+# kaizian:group=plugin
+# kaizian:args=<plugin-folder>
+# kaizian:examples=kaizian plugin validate ./my-plugin
 
 # Mirrors the checks in shell/services/PluginRegistry.qml so the CLI refuses to
 # install anything the running shell would silently reject (or worse, load
@@ -18,7 +18,7 @@ fail() {
 
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
   cat <<USAGE
-Usage: omarchy plugin validate <plugin-folder>
+Usage: kaizian plugin validate <plugin-folder>
 
 Checks a plugin folder's manifest.json against the schema the shell enforces:
 schemaVersion, required fields, safe relative entry points that exist, an entry
@@ -50,7 +50,7 @@ ID=$(jq -r '.id // ""' "$MANIFEST")
 [[ -n $ID ]] || fail "manifest 'id' is empty"
 [[ $ID =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail "invalid plugin id '$ID'"
 [[ $ID != *".."* ]] || fail "invalid plugin id '$ID'"
-[[ $ID != omarchy.* ]] || fail "plugin id '$ID' uses the reserved omarchy.* namespace"
+[[ $ID != kaizian.* ]] || fail "plugin id '$ID' uses the reserved kaizian.* namespace"
 
 # kinds must be a non-empty array.
 jq -e '(.kinds | type) == "array" and (.kinds | length) > 0' "$MANIFEST" >/dev/null 2>&1 \

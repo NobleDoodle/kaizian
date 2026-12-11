@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Minimize a window to the dock or taskbar
-# omarchy:args=[window-address]
+# kaizian:summary=Minimize a window to the dock or taskbar
+# kaizian:args=[window-address]
 
 # Kaizian: Super + M and the title bars minimize only where the layout can bring a window back.
 exec kaizian-window minimize "$@"

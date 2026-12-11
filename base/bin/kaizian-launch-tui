@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Launch a TUI command in the default terminal with Kaizian styling
-# omarchy:args=[--app-id=<app-id>] [--title=<title>] <command> [args...]
+# kaizian:summary=Launch a TUI command in the default terminal with Kaizian styling
+# kaizian:args=[--app-id=<app-id>] [--title=<title>] <command> [args...]
 
 APP_ID=""
 TITLE=""
@@ -12,7 +12,7 @@ while [[ ${1:-} == --app-id=* || ${1:-} == --title=* ]]; do
   esac
   shift
 done
-[[ -z $APP_ID ]] && APP_ID="org.omarchy.$(basename -- "$1")"
+[[ -z $APP_ID ]] && APP_ID="org.kaizian.$(basename -- "$1")"
 
 # Without --title, the window is named after the command it runs.
 if [[ -z $TITLE ]]; then
@@ -40,5 +40,5 @@ fi
 # Emit OSC 2 inside the terminal instead of passing --title so initialTitle
 # stays the terminal's own name (used by Hyprland scroll/focus rules) and
 # Ghostty doesn't lock the title against runtime updates.
-exec "$OMARCHY_PATH/bin/kaizian-launch-terminal" --dir="$PWD" --app-id="$APP_ID" -e \
+exec "$KAIZIAN_PATH/bin/kaizian-launch-terminal" --dir="$PWD" --app-id="$APP_ID" -e \
   sh -c 'printf "\033]2;%s\007" "$1"; shift; exec "$@"' _ "$TITLE" "$@"

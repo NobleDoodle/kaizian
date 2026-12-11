@@ -62,8 +62,8 @@ recipe() {
     case $1 in
     omarchy-screensaver) cat <<'EOS'
 CARGO_BUILD_JOBS=2 cargo build --release --locked
-install -D -m 0755 target/release/kaizian-launch-screensaver "$R/usr/lib/omarchy-screensaver/omarchy-screensaver"
-install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-screensaver/LICENSE"
+install -D -m 0755 target/release/omarchy-launch-screensaver "$R/usr/lib/kaizian-screensaver/kaizian-screensaver"
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-screensaver/LICENSE"
 echo "libwayland-client0 libfontconfig1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
 EOS
     ;;

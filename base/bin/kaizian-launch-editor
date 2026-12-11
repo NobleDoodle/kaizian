@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the default editor selected via Kaizian defaults.
-# omarchy:args=[--inline|--terminal] <path>
+# kaizian:summary=Launch the default editor selected via Kaizian defaults.
+# kaizian:args=[--inline|--terminal] <path>
 
-default_editor="$HOME/.local/state/omarchy/defaults/editor"
+default_editor="$HOME/.local/state/kaizian/defaults/editor"
 
 # --inline waits for the editor; --terminal also keeps it in the calling
 # terminal, so a window editor gives way to vi.

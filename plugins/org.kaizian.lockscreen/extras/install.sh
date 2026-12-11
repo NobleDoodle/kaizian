@@ -1,7 +1,7 @@
 #!/bin/bash
 # App launcher entry, icon and Kaizian menu entry (Style -> Lock Screen) for the
 # explorer. A plugin cannot run anything when it is installed, so these are
-# opt-in: the Settings tab's "Kaizian menu" row and `omarchy-shell lock
+# opt-in: the Settings tab's "Kaizian menu" row and `kaizian-shell lock
 # setMenuEntry on` both come through here.
 #   install.sh            add them
 #   install.sh --remove   take them out again
@@ -15,8 +15,8 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 apps=$HOME/.local/share/applications
 icons=$HOME/.local/share/icons/hicolor/scalable/apps
-extensions=$HOME/.config/omarchy/extensions
-menu_name=omarchy-menu.jsonc
+extensions=$HOME/.config/kaizian/extensions
+menu_name=kaizian-menu.jsonc
 key='"style.lockscreen"'
 
 # shellcheck source=extras/safe-paths.sh
@@ -32,7 +32,7 @@ refresh() {
   update-desktop-database "$apps" 2>/dev/null || true
   gtk-update-icon-cache -q "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
   # Kaizian 4 re-reads the JSONC on request; older releases parse it on open.
-  omarchy-menu refresh >/dev/null 2>&1 || true
+  kaizian-menu refresh >/dev/null 2>&1 || true
 }
 
 # The menu file is read only when it is a plain file of ours.
@@ -79,7 +79,7 @@ if [[ -e $extensions/$menu_name ]] && read_menu | grep -q "$key"; then
   echo "menu entry already present"
 else
   # insert before the final closing brace
-  entry='  "style.lockscreen": {"icon":"󰌾","label":"Lock Screen","aliases":["lockscreen","lock-screen"],"description":"Preview and choose a lock screen design","action":"omarchy-shell lock explore"}'
+  entry='  "style.lockscreen": {"icon":"󰌾","label":"Lock Screen","aliases":["lockscreen","lock-screen"],"description":"Preview and choose a lock screen design","action":"kaizian-shell lock explore"}'
   read_menu | awk -v e="$entry" '
     { lines[NR]=$0 }
     END {

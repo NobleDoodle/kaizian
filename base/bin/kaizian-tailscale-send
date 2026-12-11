@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Send files to a machine on your tailnet with Taildrop
-# omarchy:args=<machine> [file...]
-# omarchy:examples=kaizian tailscale send dhh-fd | kaizian tailscale send dhh-fd ~/Downloads/notes.pdf
+# kaizian:summary=Send files to a machine on your tailnet with Taildrop
+# kaizian:args=<machine> [file...]
+# kaizian:examples=kaizian tailscale send dhh-fd | kaizian tailscale send dhh-fd ~/Downloads/notes.pdf
 
 set -euo pipefail
 

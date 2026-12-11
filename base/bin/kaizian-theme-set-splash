@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Does nothing: the boot splash does not follow the theme
-# omarchy:hidden=true
+# kaizian:summary=Does nothing: the boot splash does not follow the theme
+# kaizian:hidden=true
 
 # Kaizian: the boot splash and shutdown card are drawn by kaizian-art-sync, not the theme.
 exit 0

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove the Hermes desktop app along with the Hermes runtime it installed.
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove the Hermes desktop app along with the Hermes runtime it installed.
+# kaizian:requires-sudo=true
 
 # -u so an unset HOME is an error rather than a set of rm -rf paths rooted at /.
 set -euo pipefail
@@ -162,7 +162,7 @@ done
 
 # The installer leaves a unit waiting to hand the app the Kaizian theme; it
 # runs Hermes itself to do so, so it is stopped before the sweep reaches it.
-systemctl --user stop omarchy-hermes-theme.service 2>/dev/null || true
+systemctl --user stop kaizian-hermes-theme.service 2>/dev/null || true
 
 echo "Removing Hermes Desktop..."
 hermes_holders stop

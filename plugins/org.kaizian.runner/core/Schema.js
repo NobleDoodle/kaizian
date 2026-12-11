@@ -12,7 +12,7 @@ var generalDefaults = {
   webSearch: "duckduckgo",
   uiZoom: 1.1,
   animationSpeed: 1,
-  theme: "omarchy"
+  theme: "kaizian"
 }
 
 var settingsMigrations = [

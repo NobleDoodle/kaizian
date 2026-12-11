@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Print when system packages were last upgraded
+# kaizian:summary=Print when system packages were last upgraded
 
 # About shows this line (etc/fastfetch/config.jsonc).
 updated=$(/usr/local/bin/kaizian-last-update) || exit 1

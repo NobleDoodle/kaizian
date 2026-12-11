@@ -906,7 +906,7 @@ PanelWindow {
   }
 
   function hud(text) {
-    Quickshell.execDetached(["omarchy-shell", "osd", "show", JSON.stringify({ icon: "", message: String(text), duration: 1500 })])
+    Quickshell.execDetached(["kaizian-shell", "osd", "show", JSON.stringify({ icon: "", message: String(text), duration: 1500 })])
   }
 
 
@@ -1412,7 +1412,7 @@ PanelWindow {
           textFormat: Text.PlainText
           text: window.view.kind === "alias" ? "" : ""
           color: window.look.accent
-          font.family: window.view.kind === "alias" ? window.look.fontFamily : "omarchy"
+          font.family: window.view.kind === "alias" ? window.look.fontFamily : "kaizian"
           font.pixelSize: FontScale.px(window.px(28))
         }
         Text {

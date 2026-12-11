@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Remove or uninstall the selected launcher entry
-# omarchy:args=<desktop-id> <name>
-# omarchy:hidden=true
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove or uninstall the selected launcher entry
+# kaizian:args=<desktop-id> <name>
+# kaizian:hidden=true
+# kaizian:requires-sudo=true
 
 set -e
 
@@ -81,12 +81,12 @@ desktop_name="${desktop_name%.desktop}"
 exec_line="$(sed -n 's/^Exec=//p' -- "$desktop_file" | head -1)"
 
 if [[ $exec_line =~ kaizian-launch-webapp|omarchy-webapp-handler ]]; then
-  OMARCHY_REMOVE_NOTIFY=false kaizian-webapp-remove "$desktop_name"
+  KAIZIAN_REMOVE_NOTIFY=false kaizian-webapp-remove "$desktop_name"
   exit 0
 fi
 
 if [[ $exec_line =~ (^|[[:space:]])(\$TERMINAL|xdg-terminal-exec)[[:space:]].*-e([[:space:]]|$) ]]; then
-  OMARCHY_REMOVE_NOTIFY=false kaizian-tui-remove "$desktop_name"
+  KAIZIAN_REMOVE_NOTIFY=false kaizian-tui-remove "$desktop_name"
   exit 0
 fi
 
