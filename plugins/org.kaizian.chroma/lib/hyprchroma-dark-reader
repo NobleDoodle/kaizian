@@ -300,7 +300,19 @@ MANAGED_KEYS = [
     b"syncSettings",
     b"customThemes",
     b"presets",
+    b"disabledFor",
 ]
+
+# Sites Dark Reader leaves alone: Kaizian's own pages are already drawn in the
+# theme's colors, and Dark Reader would recolor them a second time. Added to
+# the user's list, never in place of it.
+KEEP_UNTOUCHED = ["nobledoodle.github.io/kaizian"]
+
+
+def with_untouched(sites: object) -> list:
+    """The user's disabledFor list with Kaizian's own pages in it."""
+    sites = [site for site in sites if isinstance(site, str)] if isinstance(sites, list) else []
+    return sites + [site for site in KEEP_UNTOUCHED if site not in sites]
 
 # A Chromium extension id is exactly 32 characters drawn from a-p: it is a
 # hex digest re-encoded into that alphabet. Anything else is not an id.
@@ -944,6 +956,11 @@ def apply_chromium(target, theme: dict, capture) -> None:
         db.put(b"automation", b'{"enabled":false,"mode":"","behavior":"OnOff"}')
         db.put(b"changeBrowserTheme", b"false")
         db.put(b"syncSettings", b"true")
+        try:
+            sites = json.loads(db.get(b"disabledFor") or b"[]")
+        except (ValueError, RecursionError):
+            sites = []
+        db.put(b"disabledFor", json.dumps(with_untouched(sites), separators=(",", ":")).encode())
         for key in (b"customThemes", b"presets"):
             raw = db.get(key)
             if raw is None:
@@ -966,6 +983,7 @@ def apply_firefox(target, theme: dict, capture) -> None:
     data["automation"] = {"enabled": False, "mode": "", "behavior": "OnOff"}
     data["changeBrowserTheme"] = False
     data["syncSettings"] = True
+    data["disabledFor"] = with_untouched(data.get("disabledFor"))
     for key in ("customThemes", "presets"):
         recolored(data.get(key), theme)
     write_firefox_storage_data(database, data)
