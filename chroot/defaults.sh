@@ -26,7 +26,7 @@ REVERSAL_COMMIT=2c8122287e3bad5a6bf860ddd8c7e3b78cf4d451
 # WhiteSur (GPL-3.0), macOS-style icons, Theme Sync's fourth set: a pinned release tarball.
 WHITESUR_VER=2026-09-10
 WHITESUR_SHA=406c9cd59705583f1754b0eaca96cc48bafda042b88ef143f16d8ae1820ecd95
-# Dictation (Omarchy's dictation commands drive it): Voxtype, MIT, its release .deb.
+# Dictation (the desktop's dictation commands drive it): Voxtype, MIT, its release .deb.
 VOXTYPE_VER=1.3.2
 VOXTYPE_SHA=84b7256f9399d68ed51608b241cc5f632725cfcc8049206046f2baa31a7c0b0f
 # Parakeet Ultra (Q8_0), shipped so dictation works offline from the first sign-in; the
@@ -481,15 +481,15 @@ PY
     chmod 0644 "$t/ai-off"
 }
 
-# defaults_apps_home <home>: Brave Origin as the default browser, set up as Omarchy's
-# browser installer sets it up (switches file, Omarchy's helpers for it, system title bar);
+# defaults_apps_home <home>: Brave Origin as the default browser, set up as the desktop's
+# browser installer sets it up (switches file, its browser helpers, system title bar);
 # Ghostty as the terminal; fish with Kaizian's setup.
 defaults_apps_home() {
     local h=$1
     install -m 0644 "$OMARCHY/config/chromium-flags.conf" "$h/.config/$DEFAULT_BROWSER-flags.conf"
     env -u XDG_CONFIG_HOME HOME="$h" OMARCHY_PATH="$OMARCHY" PATH="$OMARCHY/bin:$PATH" \
         bash -c 'omarchy-install-chromium-copy-url && omarchy-install-chromium-ytdlp' >/dev/null ||
-        warn "Omarchy's browser helpers were not registered for Brave Origin"
+        warn "the browser helpers were not registered for Brave Origin"
     install -d "$h/.config/BraveSoftware/Brave-Origin/Default"
     # browser.first_run_finished and origin.free_tier_accepted: the first-run page is done, and
     # origin.free_tier_accepted is what "Proceed with Origin for free on Linux" records on
@@ -544,6 +544,6 @@ JSON
         text/html x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown
     printf '%s\n' "$DEFAULT_TERMINAL" > "$h/.config/xdg-terminals.list"
     install -d "$h/.config/fish/conf.d"
-    printf '# Kaizian: Omarchy'"'"'s environment, prompt, tools and aliases for fish.\nsource /usr/share/kaizian/shell/kaizian.fish\n' \
+    printf '# Kaizian: the desktop'"'"'s environment, prompt, tools and aliases for fish.\nsource /usr/share/kaizian/shell/kaizian.fish\n' \
         > "$h/.config/fish/conf.d/kaizian.fish"
 }

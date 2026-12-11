@@ -42,7 +42,7 @@ omarchy-migrate
 omarchy-hook post-update
 ```
 
-`omarchy-migrate` waits for any active pacman transaction to finish, then runs
+`omarchy-migrate` waits for any active apt or dpkg run to finish, then runs
 all pending migrations for the current user in the visible update terminal.
 
 ### At login
@@ -67,8 +67,7 @@ omarchy-migrate
 The notifier never runs migrations silently in the background.
 
 This is what covers users who did not run the update themselves: someone who
-bypassed the pacman guard with `sudo env OMARCHY_ALLOW_DIRECT_PACMAN=1 pacman
--Syu`, and any second user on the machine, whose migration markers are per-user
+updated with `sudo apt full-upgrade` directly, and any second user on the machine, whose migration markers are per-user
 and therefore still missing after another user updated.
 
 Login is the only trigger on purpose. Watching the packaged migration directory

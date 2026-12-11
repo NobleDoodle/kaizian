@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# scan.sh <plugin-dir>: what in an Omarchy shell plugin won't work on Kaizian (Omarchy 4.6 on
-# Debian 13: Qt 6.8, Quickshell 0.3.0, Hyprland 0.55, bash 5.2, apt). Read-only.
+# scan.sh <plugin-dir>: what in an Omarchy shell plugin won't work on Kaizian (Debian 13:
+# Qt 6.8, Quickshell 0.3.0, Hyprland 0.55, bash 5.2, apt). Read-only.
 #
 # Prints one line per finding, "[CATEGORY] file:line: text", then a count per category and
 # where in SKILL.md each is fixed. Exit 0 when nothing was found, 1 when something was,
@@ -62,7 +62,7 @@ hit ARCH '\b(pacman|yay|paru|makepkg|expac|paccache|pactree|checkupdates|archlin
 # Arch paths and PAM names that are different on Debian.
 hit DEBIAN '/usr/lib/(security|qt6?/(qml|plugins)|qt/(qml|plugins)|libpam|udev/rules)|system-local-login|system-auth|system-login|/usr/bin/python([^3]|$)|\bplymouth-set-default-theme[^|]*-R\b' "${code_files[@]}"
 
-# Omarchy commands Kaizian hasn't ported (they call pacman), found from the tree in use.
+# omarchy-* commands that still call Arch tools on the tree in use (none on current Kaizian).
 if [[ -d $OMARCHY_PATH/bin ]]; then
     mapfile -t unported < <(grep -lE '\b(pacman|yay|paru|makepkg|expac)\b' "$OMARCHY_PATH"/bin/omarchy-* 2>/dev/null |
         sed 's|.*/||' | grep -v '^omarchy-pkg-')

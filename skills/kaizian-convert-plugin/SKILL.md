@@ -1,14 +1,14 @@
 ---
 name: kaizian-convert-plugin
 description: >
-  Convert an Omarchy shell plugin so it works on Kaizian (Omarchy 4.6 on Debian 13): scan it for what Kaizian's versions and Debian don't have (Qt 6.8, Quickshell 0.3.0, Hyprland 0.55, bash 5.2, apt instead of pacman, Debian paths and PAM, Omarchy commands and apps not on Kaizian), fix each in a working copy, check it renders, and install it. Use when asked to install, port, convert, adapt or fix an Omarchy plugin on Kaizian, when a plugin from the Omarchy marketplace or a git URL fails here, or before adding a third-party plugin to Kaizian itself. Triggers: convert plugin, port plugin, Omarchy plugin on Kaizian, plugin doesn't work, plugin from GitHub, marketplace plugin, "is not a type", Function not found, pacman in a plugin.
+  Convert an Omarchy shell plugin so it works on Kaizian (Hyprland on Debian 13, with a shell that began as Omarchy 4.6's): scan it for what Kaizian's versions and Debian don't have (Qt 6.8, Quickshell 0.3.0, Hyprland 0.55, bash 5.2, apt instead of pacman, Debian paths and PAM, Omarchy commands and apps not on Kaizian), fix each in a working copy, check it renders, and install it. Use when asked to install, port, convert, adapt or fix an Omarchy plugin on Kaizian, when a plugin from the Omarchy marketplace or a git URL fails here, or before adding a third-party plugin to Kaizian itself. Triggers: convert plugin, port plugin, Omarchy plugin on Kaizian, plugin doesn't work, plugin from GitHub, marketplace plugin, "is not a type", Function not found, pacman in a plugin.
 ---
 
 # Converting an Omarchy Plugin for Kaizian
 
 Kaizian runs Omarchy's shell, so most Omarchy plugins load as they are. The ones that
 don't were written against Arch: newer Qt, Quickshell and Hyprland than Debian 13 has,
-pacman, Arch's paths, and Omarchy commands or apps Kaizian hasn't ported. This skill finds
+pacman, Arch's paths, and Omarchy commands or apps Kaizian doesn't have. This skill finds
 those and fixes them in a copy, without touching the running bar until the copy is ready.
 
 Read [`../kaizian/kaizian.md`](../kaizian/kaizian.md) first: the versions, what isn't
@@ -91,8 +91,8 @@ into the plugin with its license if it is small.
 
 | Arch | Kaizian |
 |------|---------|
-| `pacman -S <pkgs>`, `yay -S`, `paru -S` | `omarchy-pkg-add <pkgs>`: takes Arch names and maps them to Debian packages, or says Kaizian doesn't have one |
-| `pacman -Q <pkg>`, `pacman -Qi` | `omarchy-pkg-present <pkg>` (Arch name, mapped), or `dpkg-query -W -f='${Status}' <deb>` |
+| `pacman -S <pkgs>`, `yay -S`, `paru -S` | `omarchy-pkg-add <pkgs>`: Kaizian's catalog names (Arch names still work, translated), or says Kaizian doesn't have one |
+| `pacman -Q <pkg>`, `pacman -Qi` | `omarchy-pkg-present <pkg>` (catalog or Arch name), or `dpkg-query -W -f='${Status}' <deb>` |
 | a user-facing "sudo pacman -S x" hint | `sudo apt install <debian name>`, or `kaizian pkg add <name>` |
 | `makepkg`, a PKGBUILD | No AUR on Kaizian: build from the release (see kaizian-make-app), or find a Debian package |
 | `mkinitcpio -P`, `limine-mkinitcpio`, `limine-update` | `sudo update-initramfs -u -k all` (Kaizian's hook copies it to the ESP and refreshes Limine) |
@@ -115,9 +115,10 @@ Debian names differ: look an Arch name up in `/usr/share/kaizian/pkg/upstream-na
 
 ### Omarchy commands and apps (`UNPORTED`, `APPS`)
 
-`UNPORTED` is an `omarchy-*` command that calls pacman and fails on Kaizian (the list comes
-from the tree in use). Replace it with the Debian equivalent, or drop the feature on
-Kaizian and say so in the plugin's UI. `APPS` is an Omarchy app Kaizian doesn't have:
+`UNPORTED` is an `omarchy-*` command that still calls Arch tools on the system in use
+(current Kaizian has none, so a hit means an older install). Replace it with the Debian
+equivalent, or drop the feature on Kaizian and say so in the plugin's UI. An `omarchy-*`
+command the system doesn't have at all shows up when the converted plugin runs. `APPS` is an Omarchy app Kaizian doesn't have:
 Folio is not shipped on Kaizian (`omarchy-launch-files` opens the user's chosen file manager), and the other unshipped Omarchy apps (Omaview,
 Omacut, Hype, Monologue, Signed, Fantasi, Flowtunes, Gliff, Owe, cliamp, `playwright-cli`) are not shipped on Kaizian and need a fallback or a
 clear message.

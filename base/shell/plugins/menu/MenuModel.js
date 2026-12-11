@@ -498,7 +498,7 @@ var GUARD_READERS = [
 // them everywhere, including for no arguments at all (present is true of
 // nothing, missing is not).
 //
-// Kaizian's menu-guards.sh does that from dpkg and the package maps. Without it the real commands
+// Kaizian's menu-guards.sh does that from dpkg and the package catalog. Without it the real commands
 // answer, one process each.
 function guardHelpers() {
   return '[[ ! -r /usr/share/kaizian/menu-guards.sh ]] || source /usr/share/kaizian/menu-guards.sh\n'

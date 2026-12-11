@@ -56,9 +56,9 @@ desktop_packages() {
         warn "the package set failed as a whole; installing one by one"
         local p; for p in "${apt[@]}"; do install_available "$p" >/dev/null 2>&1 || warn "could not install $p"; done
     }
-    # Omarchy's scripts use gawk features (RT); Debian's default awk is mawk.
+    # The desktop's scripts use gawk features (RT); Debian's default awk is mawk.
     update-alternatives --set awk /usr/bin/gawk >/dev/null
-    # Debian renames two commands Omarchy calls by their usual names.
+    # Debian renames two commands the desktop calls by their usual names.
     ln -sf /usr/bin/fdfind /usr/local/bin/fd
     ln -sf /usr/bin/batcat /usr/local/bin/bat
 
@@ -128,7 +128,7 @@ desktop_wire() {
     rm -f /usr/bin/omarchy-dock /usr/bin/omarchy-refresh-dock /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock
     install -D -m 0644 "$HERE/files/defaults/ai-off.lua" /usr/share/kaizian/ai-off.lua
     install -D -m 0644 -t /usr/share/kaizian/shell "$HERE"/files/shell/kaizian.fish "$HERE"/files/shell/kaizian.zsh
-    # Chromium browsers read Omarchy's ~/.config/<browser>-flags.conf, after every apt run.
+    # Chromium browsers read ~/.config/<browser>-flags.conf, after every apt run.
     install -D -m 0755 "$HERE/bin/kaizian-browser-wrap" /usr/local/sbin/kaizian-browser-wrap
     printf '// Kaizian: Chromium browsers read ~/.config/<browser>-flags.conf (kaizian-browser-wrap).\nDPkg::Post-Invoke { "if [ -x /usr/local/sbin/kaizian-browser-wrap ]; then /usr/local/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \
         > /etc/apt/apt.conf.d/80kaizian-browser-wrap
@@ -166,7 +166,7 @@ desktop_wire() {
     printf 'OMARCHY_PATH=%s\n' "$OMARCHY" > /etc/environment.d/90-omarchy.conf
     printf 'case ":$PATH:" in *:/usr/sbin:*) ;; *) PATH=$PATH:/usr/local/sbin:/usr/sbin:/sbin ;; esac\n' > /etc/profile.d/kaizian-sbin.sh
 
-    # default/ -> system paths, as Omarchy's docs/file-layout.md maps them.
+    # default/ -> system paths (base/docs/file-layout.md).
     install -D -m 0644 "$D/fonts/omarchy/omarchy.ttf" /usr/share/fonts/omarchy/omarchy.ttf
     install -D -m 0644 "$D/fontconfig/conf.avail/50-omarchy.conf" /usr/share/fontconfig/conf.avail/50-omarchy.conf
     ln -sf /usr/share/fontconfig/conf.avail/50-omarchy.conf /etc/fonts/conf.d/50-omarchy.conf
@@ -196,12 +196,12 @@ desktop_wire() {
     fi
     local xte_help; xte_help=$(/usr/bin/xdg-terminal-exec --help 2>&1 || true)
     [[ $xte_help == *--print-id* ]] || die "xdg-terminal-exec lacks --print-id"
-    # Debian starts foot's server in every graphical session; Omarchy never uses it.
+    # Debian starts foot's server in every graphical session; the desktop never uses it.
     systemctl --global disable foot-server.service foot-server.socket 2>/dev/null || true
     install -D -m 0644 -t /usr/lib/environment.d "$D"/environment.d/*.conf
     cp -R "$D"/systemd/user/. /usr/lib/systemd/user/
     mkdir -p /etc/xkb && cp -R "$OMARCHY/etc/xkb/." /etc/xkb/
-    # Omarchy's sudo rules: menu actions with no terminal to ask in (DNS, timezone, language,
+    # The desktop's sudo rules: menu actions with no terminal to ask in (DNS, timezone, language,
     # theme colors for the browser) run without a password, for the wheel group, as on Arch.
     # Debian has no wheel group: it is created here and the owner joins it (machine.sh).
     getent group wheel >/dev/null || groupadd --system wheel
@@ -214,16 +214,16 @@ desktop_wire() {
     visudo -cq || die "sudoers no longer parses"
     # About (Super + Alt + Space > About) reads its layout from here.
     install -D -m 0644 "$OMARCHY/etc/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
-    # Omarchy 4.6 idles and draws the wallpaper from its shell: Debian's units would fight it.
+    # The desktop shell idles and draws the wallpaper: Debian's units would fight it.
     systemctl --global mask hypridle.service hyprpaper.service
-    # Omarchy 4 retired mako, swayosd and hyprpolkitagent: its shell draws notifications,
+    # No mako, swayosd or hyprpolkitagent: the desktop shell draws notifications,
     # OSDs and password prompts in the theme. Not installed; masked in case one is added
     # later, since they would claim those D-Bus names before the shell.
     systemctl --global mask mako.service hyprpolkitagent.service swayosd-server.service
 
 }
 
-# Omarchy's install/config steps, for Debian: what its installer sets up system-wide
+# System-wide configuration beyond packages (base/install/config and here)
 # beyond packages. Idempotent (live tests run it again).
 desktop_system_config() {
     log "System configuration: lock screen, firewall, services, SSH, browsers..."
@@ -233,7 +233,7 @@ desktop_system_config() {
         bash "$OMARCHY/bin/omarchy-apply-lock" >/dev/null 2>&1 || true
     [[ -f /etc/pam.d/omarchy-lock-password ]] || die "the lock screen has no PAM service"
     grep -q 'common-account' /etc/pam.d/omarchy-lock-password || die "omarchy-lock-password: not Debian's account stack"
-    # Firewall, as Omarchy sets it: nothing in, everything out, LocalSend's port open,
+    # Firewall: nothing in, everything out, LocalSend's port open,
     # Docker's containers allowed to reach its DNS.
     if command -v ufw >/dev/null; then
         ufw --force default deny incoming >/dev/null
@@ -249,7 +249,7 @@ desktop_system_config() {
     else
         warn "ufw is not installed: no firewall"
     fi
-    # Services Omarchy runs (the Arch-only ones left out), and boot without waiting for
+    # The desktop's services, and boot without waiting for
     # the network.
     install_available systemd-oomd >/dev/null || true
     local s
@@ -262,13 +262,13 @@ desktop_system_config() {
     # incoming logins (agents, mise shims).
     OMARCHY_PATH=$OMARCHY bash "$cfg/ssh-keepalive.sh"
     OMARCHY_PATH=$OMARCHY bash "$cfg/ssh-command-path.sh"
-    # Chromium-family browsers: the policy folders Omarchy's theming writes into, and
+    # Chromium-family browsers: the policy folders the theming writes into, and
     # dark by default.
     OMARCHY_PATH=$OMARCHY bash "$cfg/browser-policy.sh"
     OMARCHY_PATH=$OMARCHY bash "$cfg/theme-system.sh"
 }
 
-# DNS through systemd-resolved, as on Omarchy (its network panel's DNS switch talks to
+# DNS through systemd-resolved (the network panel's DNS switch talks to
 # it). Installed last in the image build: it takes over /etc/resolv.conf, and the build
 # needs the network until then.
 desktop_resolved() {
@@ -329,14 +329,14 @@ desktop_extras() {
         info "$n $(cat "$d/VERSION" 2>/dev/null)"
     done
     ((${#deps[@]})) && { install_available "${deps[@]}" || warn "some runtime packages of the extras failed"; }
-    [[ -d $HERE/extras-bin ]] || warn "no extras-bin on this installer: screensaver, recorder and Omarchy apps are missing"
+    [[ -d $HERE/extras-bin ]] || warn "no extras-bin on this installer: screensaver, recorder and the migrated apps are missing"
 
 }
 
 # Vendors' own repositories and releases: mise, Mozilla (firefox), LocalSend.
 desktop_vendor() {
     local tmp
-    # mise, as on Omarchy: from its vendor's apt repository, with Omarchy's global settings.
+    # mise: from its vendor's apt repository, with the desktop's global settings.
     log "mise from $MISE_REPO..."
     tmp=$(mktemp -d)
     if curl -fsSL --retry 3 -o "$tmp/mise.pub" "$MISE_KEY_URL" &&
@@ -353,7 +353,7 @@ desktop_vendor() {
     rm -rf "$tmp"
     mkdir -p /etc/mise/conf.d && cp -R "$OMARCHY/etc/mise/conf.d/." /etc/mise/conf.d/
 
-    # Mozilla's repository, so "apt install firefox" (and Omarchy's browser installer) works.
+    # Mozilla's repository, so "apt install firefox" (and the browser installer) works.
     # Nothing from it is installed now; its packages win over Debian's of the same name.
     log "Adding Mozilla's apt repository (firefox)..."
     tmp=$(mktemp -d)
@@ -392,7 +392,7 @@ desktop_vendor() {
     if fetch_pinned "https://github.com/localsend/localsend/releases/download/v$LOCALSEND_VER/LocalSend-$LOCALSEND_VER-linux-x86-64.deb" \
         "$LOCALSEND_SHA" "$tmp/localsend.deb" "LocalSend-$LOCALSEND_VER-linux-x86-64.deb"; then
         apt-get install -y --no-install-recommends "$tmp/localsend.deb" >/dev/null || die "LocalSend did not install"
-        # Upstream's package names its command localsend_app; Omarchy (Share, Nautilus) runs "localsend".
+        # Upstream's package names its command localsend_app; the desktop (Share, Nautilus) runs "localsend".
         ln -sfn /opt/localsend_app/localsend_app /usr/local/bin/localsend
     else
         die "LocalSend $LOCALSEND_VER: download failed or checksum mismatch"
@@ -419,7 +419,7 @@ desktop_skel() {
 }
 
 # Settings is an application of its own (apps/settings), run with `qs -p` by
-# kaizian-settings. Commons and Ui link to the Omarchy shell's modules, so it takes
+# kaizian-settings. Commons and Ui link to the desktop shell's modules, so it takes
 # the shell's theme, fonts and text size without being a part of the shell.
 # The agent skills: Kaizian's own (skills/kaizian-*), in the directory
 # omarchy-agent-skills-link links into every agent's
@@ -440,7 +440,7 @@ desktop_skills() {
 }
 
 # Welcome (apps/welcome): the first-login walk through the default apps, an application
-# like Settings, opened once by Omarchy's first-run welcome step (patch 18).
+# like Settings, opened once by the first-run welcome step.
 desktop_welcome_app() {
     local d=/usr/share/kaizian/welcome
     rm -rf "$d"; install -d "$d"
@@ -483,7 +483,7 @@ desktop_system() {
 }
 
 desktop_user() {
-    log "Running Omarchy's per-user setup as $USERNAME..."
+    log "Running the desktop's per-user setup as $USERNAME..."
     local u_home step
     u_home=$(getent passwd "$USERNAME" | cut -d: -f6)
     # A fresh install has no pending migrations: one marker per migration, as omarchy-migrate reads them.
@@ -499,7 +499,7 @@ desktop_user() {
             OMARCHY_PATH="$OMARCHY" OMARCHY_INSTALL="$OMARCHY/install" OMARCHY_SETUP_CONTEXT=install \
             OMARCHY_USER_NAME="$FULL_NAME" OMARCHY_USER_EMAIL="$EMAIL" \
             bash "$OMARCHY/install/user/$step" </dev/null >>/var/log/kaizian-desktop-user.log 2>&1 ||
-            warn "Omarchy's user step $step failed (see /var/log/kaizian-desktop-user.log)"
+            warn "the desktop's user step $step failed (see /var/log/kaizian-desktop-user.log)"
     done
     [[ -s $u_home/.local/state/omarchy/current/theme.name ]] && info "theme: $(cat "$u_home/.local/state/omarchy/current/theme.name")" ||
         warn "no theme was set for $USERNAME"

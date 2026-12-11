@@ -1,5 +1,10 @@
 # Boot splash and login screen
 
+> **Not used on Kaizian yet.** Kaizian boots with Plymouth (`files/plymouth`) and greetd signs
+> the owner in directly (`chroot/machine.sh`); the splash and greeter below are upstream's,
+> and their initramfs hook was written for mkinitcpio, which Debian does not use. They stay
+> in the tree for the startup cover's logo and for a later Kaizian login screen.
+
 Kaizian draws the drive-unlock prompt at boot, and the login screen after it, with the same Quickshell window: the logo, the password field and a progress bar, in the theme's colors. The boot splash replaces Plymouth in a busybox initramfs; the login screen replaces SDDM and runs under greetd.
 
 ## The boot splash

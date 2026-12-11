@@ -65,7 +65,7 @@ When no filename matches — metadata-moved routes like `omarchy share`, and ali
 
 Both paths intercept `--help`/`-h` *anywhere* in the leftover arguments, not
 just the first one. Resolution can succeed with unresolved words still ahead of
-the flag — `omarchy update aur --help` resolves `update` with leftovers `aur
+the flag — `omarchy update bogus --help` resolves `update` with leftovers `bogus
 --help` — and checking only the first leftover once let that invocation start a
 real update. A `--` ends the scan: everything after it belongs to the command,
 so `omarchy foo run -- --help` forwards the flag. `--json` alongside `--help`

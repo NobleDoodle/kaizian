@@ -59,7 +59,7 @@ kaizian restart audio|bluetooth|wifi|trackpad   # When one gets stuck
 ## Security
 
 ```bash
-kaizian setup security fingerprint     # Fingerprint for sudo, polkit and the lock screen (not ported yet: it installs with pacman)
+kaizian setup security fingerprint     # Fingerprint for sudo, polkit and the lock screen
 kaizian setup security fido2           # Security key for sudo and polkit
 kaizian setup security sshd            # SSH server, firewall, and an authorized key
 kaizian setup security ssh-agent
@@ -72,19 +72,19 @@ These are interactive: run them in a terminal the user can see.
 
 ## Updates, Snapshots, and Recovery
 
-Kaizian updates with apt. `omarchy update` and `omarchy channel` are Omarchy's pacman flow and are not ported: don't run them. Every apt run takes a Snapper snapshot before and after and adds it to the Limine menu, so a bad update boots back from there. The desktop itself (`/usr/share/omarchy`) comes with the Kaizian image.
+Kaizian updates with apt: `kaizian update` (in a terminal the user can see), on the channel `kaizian channel` shows. Every apt run takes a Snapper snapshot before and after and adds it to the Limine menu, so a bad update boots back from there. The desktop itself (`/usr/share/omarchy`) comes with the Kaizian image.
 
 ```bash
-sudo apt update && sudo apt full-upgrade   # System update, in a terminal the user can see
+kaizian update                        # System update, in a terminal the user can see
 kaizian snapshot create               # Or: kaizian snapshot restore
 kaizian kernel [list|set <kernel>]    # Kernel Limine boots by default
 kaizian update firmware
-kaizian setup factory reset           # Back to a fresh install (destructive; confirm with the user first)
+kaizian system factory restore        # Back to the fresh install (destructive; confirm with the user first)
 ```
 
 ## AI Agents and Dictation
 
 - `kaizian default agent <name>` picks the coding agent that `kaizian agent` and the bar's agents panel use. Personal rules for every agent go in `~/.agents/AGENTS.md` (`kaizian agent instructions --edit`).
-- `kaizian agent account list|add|use` manages Claude, Codex and Grok subscription accounts; `kaizian models use best <text|image|video|music>` runs the recommended open model of that kind on this machine.
+- `kaizian agent account list|add|use` manages Claude, Codex and Grok subscription accounts. Kaizian ships no local models.
 - `kaizian agent resume set [--agent <name>] [--session <id>|--continue] [--dir <path>] [--prompt <text>|--prompt-file <path>]` arms a one-shot resume that reopens the coding agent on the next login and disarms itself automatically (`status` inspects it, `off` cancels it). Pass `--session <id>` when you know your current session/conversation ID, `--continue` to rejoin the latest session in `--dir` (supported for `agy`, `claude`, `codex`, `pi`, `opencode`, and `kilo`), or omit both to open a fresh session with a concrete handoff prompt; if the agent needs another reboot, arm it again. On encrypted disks, unattended reboots also need Passwordless Login (`omarchy-setup-security-passwordless-login --active` checks it; never enable it without the user's go-ahead).
 - Dictation is Alt+Space, or hold Right Alt to talk; `kaizian default dictation <superwhisper|voxtype|hex>` picks the backend. Superwhisper installs a `superwhisper` skill of its own for its settings.

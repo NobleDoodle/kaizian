@@ -1,7 +1,7 @@
 ---
 name: kaizian
 description: >
-  REQUIRED for end-user customization of a Kaizian desktop (Omarchy 4.6 on Debian 13), and when editing ANY file in ~/.config/
+  REQUIRED for end-user customization of a Kaizian desktop (Hyprland on Debian 13), and when editing ANY file in ~/.config/
   (hypr, omarchy, alacritty, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
   rules, gaps, borders, blur, opacity, animations, workspaces, the bar, dock and widgets, themes, fonts,
   backgrounds, terminal config, default apps (browser, terminal, editor), web apps, installing software,
@@ -32,7 +32,7 @@ matching guide before starting:
 - [`system.md`](system.md) - environment variables, toggles, language, power, network, audio, security, updates
 - [`hooks.md`](hooks.md) - automation hooks that run on system events
 - [`capture.md`](capture.md) - screenshots, screen recordings, OCR and QR capture, and file sharing
-- [`kaizian.md`](kaizian.md) - what differs from Omarchy on Arch: apt, versions, commands not ported yet, Kaizian's own pieces
+- [`kaizian.md`](kaizian.md) - apt and the package catalog, versions, updates, Kaizian's own pieces, advice written for Arch
 
 Making something new has a skill of its own: `kaizian-make-theme`, `kaizian-make-plugin`, `kaizian-make-app`, and `kaizian-make-game`. Reporting a bug or contributing a fix upstream follows `kaizian-contribute`, and making an Omarchy plugin work here follows `kaizian-convert-plugin`.
 
@@ -42,8 +42,8 @@ For privileged commands, follow the Privilege Escalation rules below: `sudo` whe
 
 **For end-user customization tasks, NEVER modify anything in `/usr/share/omarchy/`** - but READING is safe and encouraged.
 
-This directory is Kaizian's patched copy of Omarchy 4.6, installed with the system
-image. Local changes are lost when it is replaced, and break what the patches fixed.
+This directory is Kaizian's desktop tree, installed with the system image. Local
+changes are lost when it is replaced.
 
 ```
 /usr/share/omarchy/     # READ-ONLY - NEVER EDIT (reading is OK)
@@ -237,7 +237,7 @@ kaizian refresh hyprland
 ## System Commands
 
 ```bash
-sudo apt update && sudo apt full-upgrade   # Full system update (`omarchy update` is not ported)
+kaizian update                             # Full system update (apt, snapshots, migrations)
 grep -E '^(NAME|VERSION)=' /etc/os-release # Kaizian version
 omarchy-debug --no-sudo --print # Debug info (ALWAYS use these flags)
 kaizian system lock             # Lock screen
@@ -267,8 +267,8 @@ kaizian refresh config <config-file>
 kaizian reinstall configs
 ```
 
-It wipes customizations: confirm with the user before running it. `omarchy reinstall`
-(packages) uses pacman and is not ported.
+It wipes customizations: confirm with the user before running it. `kaizian reinstall`
+reinstalls the desktop's Debian packages.
 
 ## Decision Framework
 
@@ -278,11 +278,11 @@ When user requests system changes:
 2. **Is it a config edit?** Edit in `~/.config/`, never `/usr/share/omarchy/`
 3. **Is it a theme customization?** Follow [`theming.md`](theming.md); overlay or fork into `~/.config/omarchy/themes/`, never edit a stock theme
 4. **Is it automation?** Follow [`hooks.md`](hooks.md); use `kaizian hook install` and the hook `.d` directories
-5. **Is it a package install?** Prefer a curated `kaizian install ...` when one exists, else `kaizian pkg add <pkgs...>` (Arch or Debian names, installed with apt; there is no AUR) or `sudo apt install`; see [`apps.md`](apps.md) and [`kaizian.md`](kaizian.md)
+5. **Is it a package install?** Prefer a curated `kaizian install ...` when one exists, else `kaizian pkg add <pkgs...>` (catalog names, installed with apt; there is no AUR) or `sudo apt install`; see [`apps.md`](apps.md) and [`kaizian.md`](kaizian.md)
 6. **Is it which app opens something?** Use `kaizian default ...` or `xdg-mime`; see [`apps.md`](apps.md)
 7. **Is it an environment variable?** `~/.bashrc` for terminals, `~/.config/uwsm/env.d/` for the desktop; see [`system.md`](system.md)
 8. **Is it built-in shell/plugin code?** Follow [`shell.md`](shell.md); clone it with `kaizian plugin clone`, never edit the packaged copy
-9. **Unsure if command exists?** Run `kaizian commands` (or `kaizian <group> --help` for one group), and check it isn't one that calls pacman ([`kaizian.md`](kaizian.md))
+9. **Unsure if command exists?** Run `kaizian commands` (or `kaizian <group> --help` for one group), and translate advice written for Arch ([`kaizian.md`](kaizian.md))
 10. **Is it a setting the Settings window has?** Either is fine: Settings (`kaizian-settings`) writes the same files
 
 ### Reminder Requests

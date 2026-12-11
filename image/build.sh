@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Kaizian's system image: the complete installed system (packages, kernel, NVIDIA
-# modules, the patched Omarchy 4.6 desktop, the extras), packed as one squashfs that
+# modules, the Kaizian desktop, the extras), packed as one squashfs that
 # the ISO carries and install.sh unpacks. Built once per ISO, so installing is a copy.
 #
 #   image/build.sh [outdir]      default ./out -> out/rootfs.squashfs (+ .info)

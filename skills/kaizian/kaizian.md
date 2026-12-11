@@ -1,11 +1,11 @@
-# Kaizian: What Differs From Omarchy
+# Kaizian: What to Know Before Changing This System
 
-Read this before running an Omarchy command you haven't run on this machine, installing
-software, or following advice written for Omarchy on Arch.
+Read this before installing software, updating, or following advice written for another
+distribution (Omarchy on Arch in particular, which Kaizian's desktop grew out of).
 
-Kaizian is Omarchy 4.6 on Debian 13 (trixie), renamed and restyled. The desktop is
-Omarchy's own code, patched where Debian's versions need it, so almost everything in
-these guides works as written. What doesn't is below.
+Kaizian is an independent Hyprland desktop on Debian 13 (trixie). Its desktop tree began as
+a port of Omarchy and still carries many of Omarchy's names underneath (below); everything
+installs and updates with apt.
 
 ## Names
 
@@ -14,8 +14,7 @@ these guides works as written. What doesn't is below.
 - Everything underneath keeps Omarchy's names: `~/.config/omarchy/`, `$OMARCHY_PATH`
   (`/usr/share/omarchy`), `omarchy-shell`, plugin ids such as `omarchy.clock`, the Lua
   globals `omarchy_*`, and `require("default.hypr.omarchy")`. Don't rename them.
-- The version is in `/etc/os-release` (`NAME="Kaizian"`); `kaizian version` reads pacman
-  and prints nothing.
+- `kaizian version` prints the installed version (also `/etc/kaizian/version`).
 
 ## Versions
 
@@ -32,7 +31,7 @@ these guides works as written. What doesn't is below.
 ## Software: apt, not pacman
 
 ```bash
-kaizian pkg add <pkg...>        # Arch or Debian names; Arch names are mapped to Debian packages
+kaizian pkg add <pkg...>        # by Kaizian's catalog names (Debian's where one package does it)
 sudo apt install <deb...>       # Debian packages directly
 apt search <words>              # Find a Debian package
 apt-cache policy <deb>          # Installed and available versions
@@ -59,30 +58,18 @@ sudo apt install -t trixie-backports <deb>   # A newer Debian build, where backp
 ## Updates
 
 ```bash
-sudo apt update && sudo apt full-upgrade     # in a terminal the user can see
+kaizian update                  # apt update + full-upgrade, snapshots, then Kaizian's migrations
+kaizian channel                 # the update channel: stable, test or dev
 ```
 
-`kaizian update` is Omarchy's pacman update and is not ported: don't run it. The desktop
-itself (`/usr/share/omarchy`) comes with the Kaizian image, patched for Debian; don't edit it.
+Run updates in a terminal the user can see. The desktop itself (`/usr/share/omarchy`)
+comes with the Kaizian image; don't edit it.
 
-## Omarchy commands that don't work here yet
+No Kaizian command calls Arch tools (pacman, yay, makepkg, mkinitcpio): a guard in
+Kaizian's tests keeps it that way. Advice that does is for Arch: translate it (apt,
+`update-initramfs`) rather than running it.
 
-A command that calls pacman, yay, makepkg or expac fails on Kaizian. Before running an
-Omarchy command you haven't seen work, check it:
-
-```bash
-grep -lE '\b(pacman|yay|paru|makepkg|expac)\b' "$(command -v omarchy-<group>-<action>)"
-```
-
-Today that is 51 of 686, among them `update` and everything under it, `channel`,
-`version`, `reinstall` (packages), `refresh pacman`, `migrate`, `models`,
-`setup security fingerprint`, `setup security secure-boot`, `sudo passwordless`, and the
-gaming installers for Steam, RetroArch, Xbox controllers and 32-bit GPU libraries.
-`omarchy-debug --no-sudo --print` works apart from its package section (ignore its
-`pacman: command not found` lines). Say so when a request needs one of these, rather
-than running it.
-
-## Omarchy apps that aren't on Kaizian yet
+## Omarchy apps and Kaizian
 
 | Omarchy | On Kaizian |
 |---------|------------|
@@ -144,9 +131,9 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
   answering "Function not found" after a reload: `kaizian restart shell` fixes it.
 - Bringing an Omarchy plugin over: the kaizian-convert-plugin skill.
 
-## How Kaizian patches Omarchy
+## The desktop tree
 
-`/usr/share/omarchy` is Omarchy 4.6 with Kaizian's patches applied at image build: Qt 6.8's
-QML parser, Hyprland 0.55's missing calls guarded, whole monitor rules, Debian PAM and paths,
-Nautilus and `kaizian default files` (Folio is not coming to Kaizian), Pocket as the only bar drawer, and a monospace font rule that lets the
-chosen font win. Reading the tree is fine; it shows what actually runs here.
+`/usr/share/omarchy` is Kaizian's desktop tree (its name is due to change): written for
+Qt 6.8's QML, Hyprland 0.55's Lua API, whole monitor rules, Debian PAM and paths,
+Nautilus and `kaizian default files`, Pocket as the only bar drawer, and a monospace font
+rule that lets the chosen font win. Reading it is fine; it shows what actually runs here.

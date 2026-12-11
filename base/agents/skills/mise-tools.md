@@ -4,14 +4,14 @@ Read this before adding a tool to Kaizian, or before changing how Kaizian uses m
 
 ## Kaizian declares no mise tools
 
-mise manages the language runtimes a user sets up from _Install > Development_ (`omarchy-install-dev-env`), each one written to the user's own config with `mise use --global`. Kaizian installs nothing through mise on its own, and ships no lazy tools or auto-install stubs: `etc/mise/conf.d/omarchy-tools.toml` declares nothing, and stays only because older migrations wait for it to exist.
+mise manages the language runtimes a user sets up from _Install > Development_ (`omarchy-install-dev-env`), each one written to the user's own config with `mise use --global`. Kaizian installs nothing through mise on its own, and ships no lazy tools or auto-install stubs: `etc/mise/conf.d/omarchy-tools.toml` declares nothing.
 
 Every other tool is a Debian package, updated by `kaizian-update` like the rest of the system:
 
 - A tool everyone gets goes in `packages/kaizian-desktop.list` and the catalog, `packages/kaizian-catalog.list`.
-- A coding agent is a package on the fast ring, which publishes each upstream release to every channel within the hour. It is installed explicitly, from _Install > AI > CLI_ or by picking it in the agents panel, through `omarchy-install-ai-cli`, which maps the agent's command to its package. Add a new agent there, under `install.ai.cli` and `remove.ai.cli` in the menu, in `omarchy-default-agent`, and in `omarchy-agent`.
-- Any other optional CLI goes under _Install > CLI_ and _Remove > CLI_ (GitHub, Hunk, Basecamp, Cloudflare, HEY); gh also comes with _Setup > Git_.
-- A package turns off the tool's own updater, since pacman owns updates.
+- A coding agent is an `agent` entry in the catalog (mise, the vendor's installer, or a checked GitHub release). It is installed explicitly, from _Install > AI > CLI_ or by picking it in the agents panel, through `omarchy-install-ai-cli`, which maps the agent's command to its package. Add a new agent there, under `install.ai.cli` and `remove.ai.cli` in the menu, in `omarchy-default-agent`, and in `omarchy-agent`.
+- Any other optional CLI goes under _Install > CLI_ and _Remove > CLI_ (GitHub, Hunk, Cloudflare); gh also comes with _Setup > Git_.
+- A packaged tool's own updater is turned off: apt owns updates.
 
 Don't split a kind of tool between mise and packages, and don't add a mise declaration to get a tool installed.
 

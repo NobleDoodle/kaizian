@@ -97,18 +97,18 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
 - [ ] Port or drop the system tuning in `base/etc` that the image never installs (it ships only to `/usr/share/omarchy/etc`): logind (power key, lid on external power, inhibit delay), faster shutdown and `NOFILE` limits, the session/user slice memory protection, the sleep login-recover and shutdown-splash drop-ins, resolved (no LLMNR/mDNS, Docker DNS), Docker's `daemon.json`, PipeWire's rtkit, cups-browsed hardening, thermald on DYTC ThinkPads, plocate on AC only, dirmngr keyservers. Each needs a VM check before it goes in.
 - [ ] Cover every fixed bug in [apps/settings/tests/run.sh](apps/settings/tests/run.sh) or the menu audit where it can be tested.
 
-### 2C Delete Cruft
+### 2C Delete Cruft *(Done)*
 - [x] Remove every script and migration that only makes sense on Arch (the 132 files above), keeping Debian replacements in `bin/debian/` where a feature is still wanted. Arch calls are gone from everything Kaizian runs; what remains is in `base/docs`, `skills/` and the package maps (items below), plus the tests that check for them.
 - [x] Retire the 426 upstream migrations and start a Kaizian migrations folder (numbered from `0001.sh`; Kaizian's one migration, Theme Sync off the bar, is `0001`), so `kaizian-update` runs only Kaizian's own migrations.
 - [x] Remove package lists and helpers for hardware Kaizian does not support (Apple, Qualcomm, Snapdragon, arm64), upstream's `.github`/`.greptile` folders inside `base/`, and `base/install` steps the image no longer runs (112 files nothing reached; the hardware quirk fixes stay in git history for any Debian port under 2B).
 - [x] `base/docs`: the docs for what Kaizian does not have are gone (systemd-boot, the pacman update process, local models, upstream's test suites and installer skills).
-  - [ ] Rewrite what stays for Kaizian with the skills (`file-layout.md` still maps upstream's Arch packages; `regions.md` mentions pacman mirrors).
+  - [x] What stays is rewritten for Kaizian: `file-layout.md` (where the image puts things), `regions.md`, the menu guards, passwordless sudo; the unused lifecycle dispatcher's doc and step are gone, and the upstream boot splash is marked as not used yet.
 - [x] Replace the Arch-mapped package lists (`packages/omarchy-4.6*.map`) with native Debian manifests; keep the mapping only for third-party plugin dependencies (2F shim).
   - [x] The image installs [packages/kaizian-desktop.list](packages/kaizian-desktop.list) (149 Debian names); the core list moves out of `chroot/image.sh` with 2D.
   - [x] On demand, everything resolves through [packages/kaizian-catalog.list](packages/kaizian-catalog.list) (344 names, Debian's where one package does it); [packages/upstream-names.list](packages/upstream-names.list) translates 135 upstream names for third-party plugins. Kaizian's menu and commands use catalog names only (the audit checks).
-- [ ] Replace skills/import.py, which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.
+- [x] Replace skills/import.py, which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.
   - [x] The generator and its overlay are gone; `skills/kaizian-*` is edited directly.
-  - [ ] Rewrite them as Kaizian's own (they still describe "Omarchy 4.6 on Debian" and upstream's contribution process), after 2F settles command names and paths.
+  - [x] Rewritten as Kaizian's own: no "Omarchy 4.6 on Debian" framing or not-ported lists (every command works with apt), `kaizian update`/`channel`/`reinstall` described as they are, and `kaizian-contribute` reports to Kaizian's repository. Command and path names follow 2F; Floating Mode joins with 4A.
 
 ### 2D Split the Image Build into Reusable Functions
 - [ ] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (5A) and [tests/live-target.sh](tests/live-target.sh) call the same code.

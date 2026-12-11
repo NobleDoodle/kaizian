@@ -9,7 +9,7 @@
 # ISO_MEM (default 3g).
 #
 # The ISO is UEFI-only, like the installer. It signs root in on tty1 and starts
-# kaizian-launch, which runs install.sh. Like Omarchy's ISO it installs offline:
+# kaizian-launch, which runs install.sh. It installs offline:
 # it carries the whole system prebuilt (image/build.sh -> kaizian/rootfs.squashfs
 # on the medium), so installing is partitioning plus a copy.
 #   ROOTFS_REUSE=1 iso/build.sh   reuse out/rootfs.squashfs instead of rebuilding it

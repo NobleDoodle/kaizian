@@ -64,9 +64,9 @@ look_greetd() {
         die "display-manager.service does not point at Kaizian's greetd.service"
 }
 
-# Never: Omarchy 4 retired these (its shell does notifications, OSD, idle, lock, wallpaper,
+# Never: the desktop shell does what these do (notifications, OSD, idle, lock, wallpaper,
 # polkit), needrestart would stop apt upgrades with questions, default-mta is a mail server,
-# and Omarchy has no Snap.
+# and Kaizian has no Snap.
 RECS_SKIP='snapd|gnome-software-plugin-snap|default-mta|mail-transport-agent|mako-notifier|dunst|notification-daemon|xfce4-notifyd|swaync|swayosd|hypridle|hyprpaper|hyprlock|hyprpolkitagent|needrestart|x-terminal-emulator|ssh-client'
 
 look_recommends() {

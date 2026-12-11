@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs INSIDE the Kaizian system image while the ISO is built (image/build.sh), never on
 # the machine being installed. Everything that is the same on every machine happens
-# here: packages, kernel, firmware, NVIDIA modules, the patched Omarchy 4.6 desktop,
+# here: packages, kernel, firmware, NVIDIA modules, the Kaizian desktop,
 # the extras, Limine, Plymouth, snapper, the OS identity. The installer then only
 # unpacks this image and runs chroot/machine.sh.
 set -Eeuo pipefail
@@ -200,7 +200,7 @@ install_backports hyprland uwsm xdg-desktop-portal-hyprland \
 # Installs skip Recommends, so the ones the desktop needs are named above: wpasupplicant
 # (Wi-Fi), dnsmasq-base (hotspot), xwayland (X11 apps), timesyncd (clock), the keyring's
 # PAM module (unlocked at sign-in), ntfs-3g (USB drives), pkexec (Debian splits it from
-# polkitd; Omarchy's menu actions ask through it), libgtk-3-bin (gtk-launch: the
+# polkitd; the menu's actions ask through it), libgtk-3-bin (gtk-launch: the
 # launcher and dock start apps with it). Nautilus is the preinstalled default file
 # manager (Folio is not coming to Kaizian; `kaizian default files` switches to others).
 
@@ -258,7 +258,7 @@ swap-priority = 100
 EOF
 
 # =====================================================================================
-# 9. Omarchy 4.6's desktop: packages, the patched tree, system files, /etc/skel
+# 9. The desktop: packages, the desktop tree, system files, /etc/skel
 # =====================================================================================
 # shellcheck source=desktop.sh
 source "$HERE/chroot/desktop.sh"
@@ -353,7 +353,7 @@ done
 [[ -f /usr/lib/x86_64-linux-gnu/hyprland/plugins/hyprbars.so ]] || missing+=(hyprbars.so)
 [[ -f /usr/share/keyrings/kaizian-archive-keyring.gpg ]] || missing+=(kaizian-archive-keyring.gpg)
 ((${#missing[@]} == 0)) || die "the image is missing: ${missing[*]}"
-# Omarchy's shell is the notification server: another one would claim the name first.
+# The desktop shell is the notification server: another one would claim the name first.
 rival=$(grep -lx 'Name=org.freedesktop.Notifications' /usr/share/dbus-1/services/*.service 2>/dev/null || true)
 [[ -z $rival ]] || die "another notification server is installed: $rival"
 info "all required desktop commands are present"
