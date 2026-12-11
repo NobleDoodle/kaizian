@@ -30,7 +30,10 @@ ACCOUNT=tester
 
 say() { echo "[vm] $*" >&2; }
 die() { echo "[vm] $*" >&2; exit 1; }
-vssh() {
+# vssh never reads this script's stdin (a caller's heredoc would be swallowed); `vm-run.sh ssh`
+# passes stdin through with vssh_in.
+vssh() { vssh_in "$@" </dev/null; }
+vssh_in() {
     ssh -q -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         -o ConnectTimeout=5 -i "$DIR/key" -p "$PORT" "$ACCOUNT@127.0.0.1" "$@"
 }
@@ -112,7 +115,7 @@ stop() {
 
 case ${1:-} in
     create) create ;;
-    ssh) shift; vssh "$@" ;;
+    ssh) shift; vssh_in "$@" ;;
     push)
         [[ -s ${2:-} ]] || die "push needs a git bundle"
         scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$DIR/key" -P "$PORT" \
