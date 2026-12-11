@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
-# Checks that every Debian package named in packages/omarchy-4.6*.map exists in the
-# suite it is mapped to (apt = trixie, bp = trixie-backports), in a Debian 13 container.
+# Checks that every Debian package the image installs (packages/kaizian-desktop.list) and
+# every one the on-demand catalog maps to (packages/omarchy-4.6*.map) exists in its suite
+# (trixie, or trixie-backports), in a Debian 13 container.
 #   tests/check-packages.sh      (podman + sudo; prints MISSING lines, exit 1 if any)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 MAP=("$REPO"/packages/omarchy-4.6*.map)
-apt_pkgs=$(awk '!/^#/ && $2 == "apt" { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' "${MAP[@]}" | sort -u | tr '\n' ' ')
-bp_pkgs=$(awk '!/^#/ && $2 == "bp" { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' "${MAP[@]}" | sort -u | tr '\n' ' ')
+LIST=$REPO/packages/kaizian-desktop.list
+apt_pkgs=$({ awk '!/^#/ && $2 == "apt" { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' "${MAP[@]}"
+    awk '!/^#/ && NF && $2 != "backports" { print $1 }' "$LIST"; } | sort -u | tr '\n' ' ')
+bp_pkgs=$({ awk '!/^#/ && $2 == "bp" { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' "${MAP[@]}"
+    awk '!/^#/ && NF && $2 == "backports" { print $1 }' "$LIST"; } | sort -u | tr '\n' ' ')
 sudo podman run --rm --memory=1g -e APT_PKGS="$apt_pkgs" -e BP_PKGS="$bp_pkgs" docker.io/library/debian:trixie bash -c '
     sed -i "s/^Components: main$/Components: main contrib non-free non-free-firmware/" /etc/apt/sources.list.d/debian.sources
     echo "deb http://deb.debian.org/debian trixie-backports main contrib non-free non-free-firmware" > /etc/apt/sources.list.d/backports.list

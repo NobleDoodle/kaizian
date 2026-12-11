@@ -103,6 +103,8 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
 - [x] Remove package lists and helpers for hardware Kaizian does not support (Apple, Qualcomm, Snapdragon, arm64), upstream's `.github`/`.greptile` folders inside `base/`, and `base/install` steps the image no longer runs (112 files nothing reached; the hardware quirk fixes stay in git history for any Debian port under 2B).
 - [ ] `base/docs`: keep only what the shell READMEs, plugin skills and `chroot/clean-themes.sh` use (shell and theming references); retire the rest with the skills (below).
 - [ ] Replace the Arch-mapped package lists (`packages/omarchy-4.6*.map`) with native Debian manifests (`packages/kaizian-base.list`, `packages/kaizian-desktop.list`); keep the mapping only for third-party plugin dependencies (2F shim).
+  - [x] The image installs [packages/kaizian-desktop.list](packages/kaizian-desktop.list) (149 Debian names, the same set as before); the core list moves out of `chroot/image.sh` with 2D.
+  - [ ] The on-demand catalog: key the maps by Kaizian/Debian names and rewrite each caller (109 upstream names in 99 files, mostly `base/bin` and the menu; run it with or after 2F's command step, which touches the same files).
 - [ ] Replace [skills/import.py](skills/import.py), which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.
 
 ### 2D Split the Image Build into Reusable Functions

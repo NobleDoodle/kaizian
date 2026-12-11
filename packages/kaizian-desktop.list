@@ -1,0 +1,156 @@
+# The desktop's Debian packages: chroot/desktop.sh installs them, backports first.
+#
+#   <package>  [backports]  [# why]
+#
+# tests/check-packages.sh checks every name exists in Debian 13 (or its backports).
+# The core system (kernel, Hyprland, audio, network, sign-in) is in chroot/image.sh.
+
+adwaita-icon-theme
+alsa-utils
+avahi-daemon
+bash-completion
+bat
+bluez
+bluez-tools
+bolt
+brightnessctl
+btop
+build-essential
+cmake
+crun
+cups
+cups-filters
+cups-pk-helper
+curl
+ddcutil
+docker-buildx
+docker-compose
+docker.io
+dosfstools
+exfatprogs
+eza
+fakeroot
+fastfetch
+fcitx5
+fcitx5-chewing
+fcitx5-chinese-addons
+fcitx5-frontend-gtk3
+fcitx5-frontend-gtk4
+fcitx5-frontend-qt6
+fcitx5-hangul
+fcitx5-mozc
+fcitx5-table-extra
+fd-find                                      # Debian names the command fdfind: Kaizian links fd
+ffmpeg
+ffmpegthumbnailer
+fontconfig
+fonts-font-awesome
+fonts-jetbrains-mono
+fonts-noto-cjk
+fonts-noto-color-emoji
+fonts-noto-core
+fonts-noto-mono
+fonts-terminus
+foot
+fzf
+gawk                                         # the desktop's scripts need gawk (RT); Debian's default is mawk
+ghostscript
+gir1.2-atk-1.0                    backports  # matches trixie-backports libatk1.0-0t64 so system-config-printer installs cleanly
+git
+gnome-disk-utility
+gnome-keyring
+gnome-themes-extra
+greetd                            backports
+grim
+gum
+gvfs-backends
+hyprland                          backports
+hyprland-guiutils                 backports
+hyprpicker                        backports
+hyprsunset                        backports
+imagemagick
+inetutils-ftp
+inetutils-telnet
+inotify-tools
+inxi
+jq
+lazygit
+less
+libatomic1                                   # mise's prebuilt Node (agent CLIs) links it
+libcap2-bin                                  # file capabilities for extras (gpu-screen-recorder)
+libmariadb3
+libnotify-bin
+libnss-mdns
+libpq5
+libqt6gui6
+libsecret-tools
+libvips-tools
+libyaml-0-2
+lua5.1
+lua5.4
+luarocks
+man-db
+neovim
+network-manager
+nodejs
+pamixer
+papers
+plocate
+plymouth
+podman
+power-profiles-daemon
+python3-gi
+python3-poetry-core
+qemu-user-binfmt
+qml6-module-qt-labs-qmlmodels
+qml6-module-qt5compat-graphicaleffects
+qml6-module-qtmultimedia
+qml6-module-qtqml-models
+qml6-module-qtqml-workerscript
+qml6-module-qtquick
+qml6-module-qtquick-controls
+qml6-module-qtquick-effects
+qml6-module-qtquick-layouts
+qml6-module-qtquick-shapes
+qml6-module-qtquick-templates
+qml6-module-qtquick-window
+qrencode
+qt6-base-dev-tools
+qt6-image-formats-plugins
+qt6-svg-plugins
+qt6-wayland
+qt6-xdgdesktopportal-platformtheme
+quickshell                        backports
+ripgrep
+rtkit
+ruby
+seatd
+slurp
+socat
+starship
+sway                                         # the boot splash needs it in the initramfs
+system-config-printer
+systemd-coredump                             # the crash capture reads its journal entries
+tealdeer
+tesseract-ocr
+tesseract-ocr-eng
+tmux
+udisks2
+ufw
+unzip
+upower
+uwsm                              backports
+vim-tiny
+whois
+wireless-regdb
+wireplumber                       backports
+wl-clipboard                      backports
+wtype
+x11-xserver-utils
+xdg-desktop-portal-gtk
+xdg-desktop-portal-hyprland       backports
+xdg-terminal-exec
+xdg-user-dirs
+yt-dlp
+zbar-tools
+zoxide

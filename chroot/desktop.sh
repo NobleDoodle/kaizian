@@ -3,7 +3,7 @@
 #   desktop_system   in the system image: packages, intact base/ tree, /etc/skel (the desktop_* steps
 #                    below, which tests/live-target.sh also runs one by one on an installed machine)
 #   desktop_user     at install, after the owner's account exists
-# What maps to what: packages/omarchy-4.6.map.
+# What it installs: packages/kaizian-desktop.list.
 # Needs: HERE, SUITE (image); USERNAME, FULL_NAME, EMAIL, LOCALE (machine).
 
 OMARCHY=/usr/share/omarchy
@@ -23,10 +23,10 @@ MOZ_KEY_FPR=35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
 LOCALSEND_VER=1.19.0
 LOCALSEND_SHA=f2cc2d1f8a2542799576e4c1cc61ed1f35c6a7dba2f375870e8500eab6fbfe66
 
-# map_pkgs <apt|bp> -> the Debian package names of that kind in the map
-map_pkgs() {
-    awk -v k="$1" '!/^#/ && $2 == k { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' \
-        "$HERE/packages/omarchy-4.6.map" | sort -u
+# desktop_list <apt|backports> -> the packages of packages/kaizian-desktop.list from that suite
+desktop_list() {
+    awk -v k="$1" '!/^#/ && NF { from = ($2 == "backports") ? "backports" : "apt"; if (from == k) print $1 }' \
+        "$HERE/packages/kaizian-desktop.list" | sort -u
 }
 
 # fetch_pinned <url> <sha256> <file> [cache_name]
@@ -46,10 +46,10 @@ fetch_pinned() {
 }
 
 desktop_packages() {
-    log "Installing the desktop's Debian packages (packages/omarchy-4.6.map)..."
+    log "Installing the desktop's Debian packages (packages/kaizian-desktop.list)..."
     local -a bp apt
-    mapfile -t bp < <(map_pkgs bp)
-    mapfile -t apt < <(map_pkgs apt)
+    mapfile -t bp < <(desktop_list backports)
+    mapfile -t apt < <(desktop_list apt)
     # Backports first, in one transaction (Hyprland, Quickshell, uwsm, greetd... share libraries).
     APT_TARGET="${SUITE}-backports" install_available "${bp[@]}" || warn "some backports packages failed"
     install_available "${apt[@]}" || {

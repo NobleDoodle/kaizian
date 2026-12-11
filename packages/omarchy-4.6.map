@@ -1,5 +1,7 @@
-# Omarchy 4.6 package list (install/omarchy-base.packages + omarchy-x86_64-only.packages)
-# mapped to Debian 13. One line per Arch package:
+# The on-demand catalog for names the desktop's commands still ask for in upstream (Arch)
+# form: the package commands and the menu's installers resolve them here (pkg/lib.sh). The image
+# itself installs packages/kaizian-desktop.list. Being replaced by a Kaizian-named catalog
+# (ROADMAP 2C). One line per upstream name:
 #
 #   <arch name>  <how>  [debian packages...]  [# note]
 #

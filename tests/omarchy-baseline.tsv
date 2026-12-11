@@ -20,13 +20,13 @@ mentions	base/migrations	5
 mentions	base/shell	1052
 mentions	base/themes	1
 mentions	bin	130
-mentions	chroot	272
+mentions	chroot	269
 mentions	docs	3
 mentions	extras	37
 mentions	files	55
 mentions	image	3
 mentions	iso	1
-mentions	packages	39
+mentions	packages	36
 mentions	pkg	60
 mentions	plugins	1276
 mentions	previews	34
