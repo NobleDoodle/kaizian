@@ -187,7 +187,7 @@ detect_desktop() {
     # Desktop environments, not the language tasks (Debian's live images install all of those).
     DESKTOP_TASKS=()
     for p in gnome kde xfce lxde lxqt cinnamon mate gnome-flashback; do
-        has_pkg "task-$p-desktop" && DESKTOP_TASKS+=("task-$p-desktop")
+        if has_pkg "task-$p-desktop"; then DESKTOP_TASKS+=("task-$p-desktop"); fi
     done
 }
 
