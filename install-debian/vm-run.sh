@@ -8,6 +8,8 @@
 #   vm-run.sh ssh [cmd...]    run a command in the VM (as the test account, sudo works)
 #   vm-run.sh push <bundle>   clone a git bundle of this repository into the VM (~/kaizian)
 #   vm-run.sh reboot          reboot the VM and wait for SSH
+#   vm-run.sh start           boot the VM again after `stop` (same disk)
+#   vm-run.sh screenshot <png>  what the VM's screen shows (QEMU monitor screendump)
 #   vm-run.sh stop            power the VM off
 #   vm-run.sh destroy         stop it and delete $KZ_VM_DIR
 #
@@ -101,6 +103,7 @@ boot() {
         -drive "file=$DIR/seed.iso,if=virtio,media=cdrom,readonly=on" \
         -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$PORT-:22" -device virtio-net-pci,netdev=n0 \
         -device virtio-vga -display none -serial "file:$DIR/serial.log" \
+        -monitor "unix:$DIR/monitor.sock,server,nowait" \
         -daemonize -pidfile "$DIR/qemu.pid"
     wait_ssh
 }
@@ -111,6 +114,26 @@ stop() {
     for _ in $(seq 1 30); do running || { say "stopped"; return 0; }; sleep 2; done
     kill "$(cat "$DIR/qemu.pid")" 2>/dev/null || true
     say "stopped (killed)"
+}
+
+# screenshot <png>: the monitor's screendump (PPM), turned into a PNG with Python's standard library.
+screenshot() {
+    local out=${1:?screenshot needs a .png path}
+    running || die "not running"
+    python3 - "$DIR/monitor.sock" "$DIR/screen.ppm" "$out" <<'PYEOF'
+import socket, sys, time, zlib, struct
+sock, ppm, png = sys.argv[1:4]
+s = socket.socket(socket.AF_UNIX); s.connect(sock); time.sleep(0.3); s.recv(4096)
+s.sendall(f"screendump {ppm}\n".encode()); time.sleep(1.5); s.close()
+data = open(ppm, "rb").read()
+magic, dims, maxval, raw = data.split(b"\n", 3)
+w, h = map(int, dims.split())
+rows = b"".join(b"\x00" + raw[y * w * 3:(y + 1) * w * 3] for y in range(h))
+def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+open(png, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                      + chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b""))
+print(f"{png}: {w}x{h}")
+PYEOF
 }
 
 case ${1:-} in
@@ -125,6 +148,8 @@ case ${1:-} in
         ;;
     reboot) vssh sudo systemctl reboot || true; sleep 10; wait_ssh ;;
     stop) stop ;;
+    start) running && die "already running"; boot ;;
+    screenshot) shift; screenshot "$@" ;;
     destroy) stop; rm -rf "$DIR"; say "deleted $DIR" ;;
-    *) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    *) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
