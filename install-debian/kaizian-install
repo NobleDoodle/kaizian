@@ -604,7 +604,7 @@ run() {
     # shellcheck disable=SC2034  # read by the sourced functions
     KAIZIAN_CHANNEL=$channel
     KAIZIAN_APT_URL=${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}
-    KAIZIAN_VERSION=${KAIZIAN_VERSION:-$(git -C "$HERE" describe --tags --always 2>/dev/null || echo debian-install)}
+    KAIZIAN_VERSION=${KAIZIAN_VERSION:-$(git -c safe.directory="$HERE" -C "$HERE" describe --tags --always 2>/dev/null || echo debian-install)}
     # shellcheck disable=SC2034
     BUILD_CACHE=/var/cache/kaizian-build
     trap 'warn "kaizian-install stopped near line $LINENO (log: $LOG)"' ERR
@@ -674,5 +674,5 @@ if ((!assume_yes)); then
 fi
 mkdir -p "${LOG%/*}"
 exec > >(tee -a "$LOG") 2>&1
-echo "kaizian-install $(date -u +%Y-%m-%dT%H:%MZ) from $(git -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+echo "kaizian-install $(date -u +%Y-%m-%dT%H:%MZ) from $(git -c safe.directory="$HERE" -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 run
