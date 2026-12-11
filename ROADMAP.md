@@ -13,9 +13,10 @@ It reaches people three ways, all built from the same packages:
 ### Priorities, in order
 
 1. **Fix bugs and remove Omarchy.** Kaizian began as a Debian port of Omarchy. Every Omarchy name, path, script and leftover goes, except the attributions in [NOTICE](NOTICE) and a small, removable compatibility shim for third-party plugins. This comes first and is never paused for feature work.
-2. **New features:** Kaizian's own packages, the install script for an existing Debian system, and the live test session.
+2. **Kaizian's own packages**, so every fix and feature reaches installed machines through `kaizian-update`.
 3. **Planned features:** Floating Mode window zones, the plugin manager, and app forks where needed.
-4. **The 1.0 release gate.**
+4. **New ways in:** the install script for an existing Debian system, the live test session, and the ISO built from the signed repo.
+5. **The 1.0 release gate.**
 
 ### Guiding principles
 
@@ -32,11 +33,12 @@ It reaches people three ways, all built from the same packages:
 |---|---|---|---|---|
 | **Done** | Complete | Foundations: Debian port, signed APT repo, `kaizian-hyprbars`, in-tree base, build cache, two alpha releases | — | — |
 | **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk | No Omarchy outside NOTICE and the shim; every menu and Settings route works on bare metal |
-| **3** | Next (priority) | New features: packages, install on Debian, live session | 3A Kaizian packages · 3B install on Debian · 3C live session · 3D ISO from the repo | All three ways in install the same packages and pass their tests |
+| **3** | Next | Kaizian's own packages | 3A Kaizian packages (one lane, split by package) | Every Kaizian file installed and updated by `apt` |
 | **4** | Planned | Floating Mode zones, plugin manager, app forks | 4A Floating Mode · 4B plugin manager · 4C forks | Each lane's own definition of done |
-| **5** | Release gate | Hardware validation, 1.0, maintenance | Test matrix · NVIDIA · freeze | Kaizian 1.0 tagged and `stable` frozen |
+| **5** | Planned | New ways in: install on Debian, live session, ISO from the repo | 5A install on Debian · 5B live session · 5C ISO from the repo | All three ways in install the same packages and pass their tests |
+| **6** | Release gate | Hardware validation, 1.0, maintenance | Test matrix · NVIDIA · freeze | Kaizian 1.0 tagged and `stable` frozen |
 
-Phases overlap. Lanes in Phase 3 that need nothing from Phase 2 start during Phase 2 (each lane says when), and Phase 4 lanes may take spare capacity in Phase 3, but never ahead of Phase 2 or Phase 3 work.
+Phases overlap. A lane that needs nothing from the phases before it may start early when there is spare capacity (each lane map says when), but never ahead of Phase 2 work, and earlier phases keep first claim on every lane. Phases 4 and 5 do not depend on each other, so they can run side by side once Phase 3 has landed.
 
 ---
 
@@ -45,7 +47,7 @@ Phases overlap. Lanes in Phase 3 that need nothing from Phase 2 start during Pha
 - **One worktree and branch per lane**, each owning named folders; a coordinating session merges into `dev`. Two lanes never edit the same folder at the same time.
 - **The rename (2F) has one owner and works in freeze windows.** Before each step it names the folders it will touch; every open branch touching them is merged first; the rename runs as a script in one commit per area, with the tests; then the folders reopen. Other lanes keep working everywhere else.
 - **Never touch a tester's live desktop from automated tests**: scratch `HOME`/`XDG` folders, offscreen QML, throwaway VMs and snapshots.
-- **About four lanes at once** fits the current setup. In Phase 2 that is typically 2B, 2E, one of 2C/2D/the 3C spike, and 2F whenever a rename window is open.
+- **About four lanes at once** fits the current setup. In Phase 2 that is typically 2B, 2E, one of 2C/2D/the 5B spike, and 2F whenever a rename window is open.
 
 ### Phase 2 lane map
 
@@ -54,19 +56,20 @@ Phases overlap. Lanes in Phase 3 that need nothing from Phase 2 start during Pha
 | 2A Guard | `tests/` | Everything; do it first | — |
 | 2B Bugs and polish | Whatever the bug touches | Everything except an open rename window over the same folder | 2G |
 | 2C Cruft | `base/` (by subfolder), `packages/`, `skills/` | Everything; split by subfolder | 2F reaches that subfolder |
-| 2D Installer split | `chroot/`, `image/` | Everything | 2F reaches `chroot/`; 3B |
-| 2E Third-party packages | `debs/`, `extras/` | Everything (nothing there carries Omarchy names) | 3D |
+| 2D Installer split | `chroot/`, `image/` | Everything | 2F reaches `chroot/`; 5A |
+| 2E Third-party packages | `debs/`, `extras/` | Everything (nothing there carries Omarchy names) | 5C |
 | 2F Rename | One area per window | Lanes outside the frozen area | 2G; 3A |
-| 2G Full walk | The whole desktop, read-mostly | 3B/3C work that needs no final names | Phase 2 closes |
+| 2G Full walk | The whole desktop, read-mostly | 3A build setup; 5A/5B spikes that need no final names | Phase 2 closes |
 
-### Phase 3 lane map
+### Phases 3–5 lane map
 
 | Lane | Can start | Needs before it can finish |
 |---|---|---|
 | 3A Kaizian packages | Build setup and recipes during Phase 2 | 2F (final paths); a system-wide plugin folder |
-| 3B Install on Debian | Detection, stages and test VMs during Phase 2, on 2D's functions | 3A |
-| 3C Live session | Spike any time (touches `iso/` only) | 2F, for Welcome and launcher names |
-| 3D ISO from the repo | After 3A's first packages | 2E, 3A |
+| 4A–4C Planned features | After Phase 3 (4A sooner with spare capacity: it touches hypr Lua and Settings › Windows only) | 4B needs 2F's shim |
+| 5A Install on Debian | Detection, stages and test VMs any time, on 2D's functions | 3A |
+| 5B Live session | Spike any time (touches `iso/` only) | 2F, for Welcome and launcher names |
+| 5C ISO from the repo | After 3A's first packages | 2E, 3A |
 
 ---
 
@@ -101,7 +104,7 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
 - [ ] Replace [skills/import.py](skills/import.py), which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.
 
 ### 2D Split the Image Build into Reusable Functions
-- [ ] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (3B) and [tests/live-target.sh](tests/live-target.sh) call the same code.
+- [ ] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (5A) and [tests/live-target.sh](tests/live-target.sh) call the same code.
 - [ ] No change in behavior: the image built before and after must list the same packages and files.
 
 ### 2E Third-Party Packages
@@ -129,10 +132,10 @@ Scripted, one commit per area, tests and a VM install after each step:
 
 ---
 
-## Phase 3 — New Features: Packages, Install on Debian, Live Session *(Next, Priority)*
+## Phase 3 — Kaizian's Own Packages *(Next)*
 
 ### 3A Kaizian's Own Packages
-Kaizian's own files become packages in the signed repo, so the ISO, the install on Debian and updates all use the same thing:
+Kaizian's own files become packages in the signed repo, so the ISO, the install on Debian (Phase 5) and updates all use the same thing:
 
 | Package | Contents |
 |---|---|
@@ -148,32 +151,11 @@ Kaizian's own files become packages in the signed repo, so the ISO, the install 
 - [ ] **Nothing in `/usr/local`:** packages install to `/usr`. `kaizian-core` removes the raw copies alpha installs carry in `/usr/local` (`/usr/local/bin` comes before `/usr/bin` in `PATH`, so a stale copy would hide the packaged one) and the files left in the old desktop tree.
 - [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`.
 
-### 3B Install on an Existing Debian 13 *(New)*
-A script (`kaizian-install`) that turns a plain Debian 13 install into Kaizian: add the signed repo and keyring, `apt install kaizian`, then optional boot and snapshot packages and per-user setup.
-- [ ] **Choices:** `--boot limine|keep` (keep GRUB) and `--snapshots auto|off`.
-- [ ] **Detect, don't assume:**
-  - Root not on Btrfs (Debian's default is ext4): no snapshots, and say why.
-  - ESP size: Kaizian's ISO makes a 3 GiB ESP because Limine reads a kernel copy per snapshot from FAT. On a small ESP, offer snapshots without boot entries (roll back with `snapper undochange`) or keep GRUB.
-  - Disk encryption: the automatic first sign-in assumes the disk password identified the owner, so it stays off on an unencrypted disk.
-  - Existing desktops and display managers: hand over to greetd cleanly, or stop and explain.
-- [ ] Reuses 2D's functions; the per-user steps are the ones the image runs.
-- [ ] **Test matrix (throwaway VMs):** ext4 + GRUB; Btrfs + GRUB; Btrfs + Limine; small ESP; encrypted and unencrypted.
-
-### 3C Live Test Session with a Switch to the Installer *(New)*
-Today the ISO boots straight into the installer (root signs in on tty1), and carries two systems: a minimal live system plus the installed system as an image on the medium.
-- [ ] **Spike first:** boot the same system image as the live system, with a small second squashfs stacked on top for the live-only parts (live-boot, a live user, greetd autologin, the install launcher). The installer keeps unpacking only the untouched image, so nothing live-only gets installed, and the ISO carries one system instead of two.
-- [ ] **Boot menu:** "Try Kaizian" (default), "Install Kaizian" (today's direct path), and a safe-graphics entry for NVIDIA machines.
-- [ ] **Switch to the installer** from the session: an "Install Kaizian" launcher and a Welcome page that open the installer full screen.
-- [ ] **Live-session rules:** no Factory Restore, snapshots or channel changes; a clear note that changes are lost at shutdown; enough memory checked at boot, with a warning on small VMs.
-
-### 3D ISO Built from the Signed Repo
-- [ ] The image build installs Kaizian's packages (2E, 3A) from the signed repo instead of copying files, with Debian 13, the repo and the build cache as its only inputs: no live clones or unpinned downloads while the ISO is built.
-
-**Phase 3 is done when** the ISO install, the install on Debian (every row of the 3B matrix) and the live session (including the switch to the installer) all install the same packages and pass their tests, and `kaizian-update` updates every Kaizian file.
+**Phase 3 is done when** every Kaizian file is installed by a package, alpha installs have moved onto them cleanly, and `kaizian-update` updates every Kaizian file.
 
 ---
 
-## Phase 4 — Planned Features *(After Phase 3; Spare Capacity Earlier)*
+## Phase 4 — Planned Features *(After Phase 3)*
 
 ### 4A First-Class Floating Mode
 Floating Mode as intentional and polished as tiling, for people coming from Windows and macOS, without losing Hyprland's keyboard speed. Already done: theme-aware `kaizian-hyprbars` window headers, Settings › Windows, blurred rounded corners, Close/Maximize/Minimize buttons, and minimize to the dock and taskbar.
@@ -202,25 +184,52 @@ Floating Mode as intentional and polished as tiling, for people coming from Wind
 
 ---
 
-## Phase 5 — Hardware Validation, 1.0 and Maintenance *(Release Gate)*
+## Phase 5 — New Ways In: Install on Debian, Live Session, ISO from the Repo *(Planned)*
 
-### 5.1 Test Matrix for All Three Ways In
+### 5A Install on an Existing Debian 13
+A script (`kaizian-install`) that turns a plain Debian 13 install into Kaizian: add the signed repo and keyring, `apt install kaizian`, then optional boot and snapshot packages and per-user setup.
+- [ ] **Choices:** `--boot limine|keep` (keep GRUB) and `--snapshots auto|off`.
+- [ ] **Detect, don't assume:**
+  - Root not on Btrfs (Debian's default is ext4): no snapshots, and say why.
+  - ESP size: Kaizian's ISO makes a 3 GiB ESP because Limine reads a kernel copy per snapshot from FAT. On a small ESP, offer snapshots without boot entries (roll back with `snapper undochange`) or keep GRUB.
+  - Disk encryption: the automatic first sign-in assumes the disk password identified the owner, so it stays off on an unencrypted disk.
+  - Existing desktops and display managers: hand over to greetd cleanly, or stop and explain.
+- [ ] Reuses 2D's functions and installs 3A's packages; the per-user steps are the ones the image runs.
+- [ ] **Test matrix (throwaway VMs):** ext4 + GRUB; Btrfs + GRUB; Btrfs + Limine; small ESP; encrypted and unencrypted.
+
+### 5B Live Test Session with a Switch to the Installer
+Today the ISO boots straight into the installer (root signs in on tty1), and carries two systems: a minimal live system plus the installed system as an image on the medium.
+- [ ] **Spike first:** boot the same system image as the live system, with a small second squashfs stacked on top for the live-only parts (live-boot, a live user, greetd autologin, the install launcher). The installer keeps unpacking only the untouched image, so nothing live-only gets installed, and the ISO carries one system instead of two.
+- [ ] **Boot menu:** "Try Kaizian" (default), "Install Kaizian" (today's direct path), and a safe-graphics entry for NVIDIA machines.
+- [ ] **Switch to the installer** from the session: an "Install Kaizian" launcher and a Welcome page that open the installer full screen.
+- [ ] **Live-session rules:** no Factory Restore, snapshots or channel changes; a clear note that changes are lost at shutdown; enough memory checked at boot, with a warning on small VMs.
+
+### 5C ISO Built from the Signed Repo
+- [ ] The image build installs Kaizian's packages (2E, 3A) from the signed repo instead of copying files, with Debian 13, the repo and the build cache as its only inputs: no live clones or unpinned downloads while the ISO is built.
+
+**Phase 5 is done when** the ISO install, the install on Debian (every row of the 5A matrix) and the live session (including the switch to the installer) all install the same packages and pass their tests.
+
+---
+
+## Phase 6 — Hardware Validation, 1.0 and Maintenance *(Release Gate)*
+
+### 6.1 Test Matrix for All Three Ways In
 - [ ] [tests/vm-test.sh](tests/vm-test.sh): unattended UEFI + LUKS2 + Btrfs + Limine install from the ISO, unlock and boot.
-- [ ] Every row of the 3B matrix, on throwaway VMs.
+- [ ] Every row of the 5A matrix, on throwaway VMs.
 - [ ] The live session: boot, sign in, open the installer, install, boot the result.
 - [ ] [tests/installers-test.sh](tests/installers-test.sh), [tests/pkg-layer.sh](tests/pkg-layer.sh), [tests/check-packages.sh](tests/check-packages.sh), [tests/term-art.sh](tests/term-art.sh), [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh), [apps/settings/tests/run.sh](apps/settings/tests/run.sh).
 - [ ] Theme Sync and Floating Mode (`kaizian-zones` with `kaizian-hyprbars`) end to end.
 - [ ] Snapshot before and after an `apt` run, and booting a snapshot from Limine.
 
-### 5.2 NVIDIA 550
+### 6.2 NVIDIA 550
 - [ ] `nvidia-driver` 550 (`trixie-backports`) on kernel 6.12 on real hardware: detection and the keep/remove decision at install, the live session's safe-graphics entry, Hyprland and Quickshell rendering, external monitors, suspend and resume, lock before suspend, and hardware encoding in `gpu-screen-recorder`.
 
-### 5.3 Kaizian 1.0 Freeze and Maintenance
+### 6.3 Kaizian 1.0 Freeze and Maintenance
 - [ ] Tag `kaizian-1.0` and freeze `trixie-kaizian-stable` (read-only); from then on `stable` takes only `trixie-kaizian-security` (CVE fixes, critical bug fixes, `kaizian-hyprbars` ABI rebuilds) plus Debian's `trixie-security` and `trixie-backports`.
 - [ ] Keep post-1.0 feature proposals open on `dev` under heavy scrutiny: real UX value, configurable and straightforward operation, no bloat or stability risk, mature software only (AI-coded apps are scrutinized, not refused outright).
 - [ ] Remove temporary test accounts, SSH test drop-ins and test firewall rules from every development and test machine before shipping.
 
-### 5.4 Upstream Watch *(Ongoing)*
+### 6.4 Upstream Watch *(Ongoing)*
 - [ ] When `trixie-backports` reaches Hyprland 0.57+, retire Kaizian's 0.55 compatibility code (`qconsole.lua`, `monitor-workspaces.lua`, `monitor-settings.lua` fixes) and move the two-modifier Voxtype release chords in [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua) to `hl.on("input.keyboard.key", ...)`; retire the `IpcRegistry.qml` fix once Quickshell 0.3.2+ arrives.
 - [ ] Keep the 18-package Hyprland 0.57.2 + Quickshell 0.3.2 self-hosting plan archived as an escape hatch in case `trixie-backports` stalls.
 - [ ] The daily `kaizian-hyprbars` backports check ([debs/check-hyprland-bp.sh](debs/check-hyprland-bp.sh)) keeps rebuilding it against new backports Hyprland releases.
@@ -253,7 +262,7 @@ Earlier versions of this roadmap used different phase numbers; commits and issue
 | 0.1–0.6, 0.8 | Done |
 | 0.7 hardware checks and polish | 2B |
 | 1.1, 1.2, 1.4 | Done |
-| 1.3 retire Hyprland 0.55 compatibility code | 5.4 |
+| 1.3 retire Hyprland 0.55 compatibility code | 6.4 |
 | 2.1–2.5 | Done |
 | 2.6 menu and Settings bugs, bare metal | 2B and 2G |
 | 3.1 native paths and identifiers | 2F |
@@ -266,8 +275,8 @@ Earlier versions of this roadmap used different phase numbers; commits and issue
 | 6 app forks | 4C (`kaizian-snap` is now the screenshot app) |
 | 7.1–7.3 plugin manager | 4B |
 | 7.4 compatibility shim | 2F (minimal shim) and 4B (`kaizian-compat` package) |
-| 8.1 NVIDIA | 5.2 |
-| 8.2 reproducible ISO | 3D |
-| 8.3, 8.4 release gate and maintenance | 5.1, 5.3 |
-| — (new) install on an existing Debian 13 | 3B |
-| — (new) live test session | 3C |
+| 8.1 NVIDIA | 6.2 |
+| 8.2 reproducible ISO | 5C |
+| 8.3, 8.4 release gate and maintenance | 6.1, 6.3 |
+| — (new) install on an existing Debian 13 | 5A |
+| — (new) live test session | 5B |
