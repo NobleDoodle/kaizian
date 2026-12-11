@@ -2,7 +2,7 @@
 
 ## North Star Vision
 
-**Kaizian** is evolving into a completely independent, self-hosted, fully Kaizian-branded Hyprland desktop distribution on Debian 13 (trixie) — welcoming for Linux newcomers and deeply configurable for power users (**"your choice, not chef's choice"**). Phase 2 is **In Progress**: the initial de-Arch cleanup, vendor/feed removal, native `kaizian-update`/`kaizian-channel`/`kaizian-debug` tools, and Settings fixes are on `dev`, while moving the **intact, already-patched base desktop system directly in-tree (`2.4`)** and setting up a **persistent build-server component & package cache (`2.5`)** come next *before* final Phase 2 menu/migration bug-squashing (`2.6`) and Phases 3–8.
+**Kaizian** is evolving into a completely independent, self-hosted, fully Kaizian-branded Hyprland desktop distribution on Debian 13 (trixie) — welcoming for Linux newcomers and deeply configurable for power users (**"your choice, not chef's choice"**). Phase 2 is **In Progress**: the de-Arch cleanup, vendor/feed removal, native `kaizian-update`/`kaizian-channel`/`kaizian-debug` tools, Settings fixes, the **intact in-tree base system (`2.4`)** and the **persistent build-server cache (`2.5`)** have all landed, and `kaizian-0.1.1-alpha` is out. The final Phase 2 gate, menu/migration bug-squashing and bare-metal verification (`2.6`), comes before Phases 3–8.
 
 Six core pillars guide this roadmap:
 
@@ -19,9 +19,9 @@ Six core pillars guide this roadmap:
 
 | Phase | Status | Focus | Complexity | Easy Wins / Quick Targets | Key Dependencies | Definition of Done |
 |---|---|---|---|---|---|---|
-| **0** | **Mostly Done** | Immediate Stabilizers & Public Repositioning | **Low** | `README.md` + `docs/` rewrite; `CONTRIBUTING.md` + `CODE_OF_CONDUCT.md` + `SECURITY.md` + GitHub forms + public roadmap; prune unmigrated upstream apps; migrate `disktree-bin`; `gir1.2-atk-1.0` backports fix; UFW/Podman policy; silent installer boot; `0.1.0-alpha` prerelease | None | Clean public messaging & contributor templates, public roadmap live, clean package maps, `disktree` built & tested, zero-error image `apt` pass *(remaining: interactive hardware QA + 3 Welcome/Settings polish items)* |
+| **0** | **Mostly Done** | Immediate Stabilizers & Public Repositioning | **Low** | `README.md` + `docs/` rewrite; `CONTRIBUTING.md` + `CODE_OF_CONDUCT.md` + `SECURITY.md` + GitHub forms + public roadmap; prune unmigrated upstream apps; migrate `disktree-bin`; `gir1.2-atk-1.0` backports fix; UFW/Podman policy; silent installer boot; `0.1.0-alpha` and `0.1.1-alpha` prereleases | None | Clean public messaging & contributor templates, public roadmap live, clean package maps, `disktree` built & tested, zero-error image `apt` pass *(remaining: interactive hardware QA + 3 Welcome/Settings polish items)* |
 | **1** | **Complete** | ABI-Locked `hyprbars` & Channel Packaging Baseline | **Low–Medium** | Built `kaizian-hyprbars` (`1kaizian3`) against `trixie-backports` `hyprland-dev` + daily backports check timer; live on `stable` + wired into installer on `dev` | Phase 0 | `kaizian-hyprbars` `.deb` ABI-locked to `trixie-backports` Hyprland (+ optional on-demand `kaizian-quickshell` recipe on Qt 6.8.2); channel-neutral `dev`/`test`/`stable` packaging & 1.0 freeze policy defined |
-| **2** | **In Progress *(Active Gate)*** | Strip Clutter, De-Arch, In-Tree Base, Build Cache & Fix Menus/Settings | **High** | **2.1–2.5 landed:** initial vendor/feed strip, Arch replacement CLIs, Settings audit, `2.4` intact `base/`, and `2.5` persistent `KAIZIAN_CACHE` + `APT_PROXY`; **Next:** `2.6` menu/migration bug-squashing | Phases 0, 1 | Zero unnecessary upstream/37signals/vendor clutter, zero `pacman`/`yay`/`paru`/`mkinitcpio`/`.pacnew` or `UPSTREAM_SRC`/`patches/` patching, persistent build-server cache active, every remaining broken menu & migration fixed and verified on bare metal |
+| **2** | **In Progress *(Active Gate)*** | Strip Clutter, De-Arch, In-Tree Base, Build Cache & Fix Menus/Settings | **High** | **2.1–2.5 landed:** initial vendor/feed strip, Arch replacement CLIs, Settings audit, `2.4` intact `base/`, and `2.5` persistent `KAIZIAN_CACHE` + `APT_PROXY`; **`2.6` started** (first-run, Theme Sync, Brave and VirtualBox fixes in `0.1.1-alpha`); **Next:** full menu/Settings walk + bare-metal check | Phases 0, 1 | Zero unnecessary upstream/37signals/vendor clutter, zero `pacman`/`yay`/`paru`/`mkinitcpio`/`.pacnew` or `UPSTREAM_SRC`/`patches/` patching, persistent build-server cache active, every remaining broken menu & migration fixed and verified on bare metal |
 | **3** | **Planned** | Native Kaizian Paths, Manifests & Standalone Skills | **Medium–High** | Replace `skills/import.py` generator with standalone Kaizian skills | Phases 0, 1, 2 | Runtime paths native under `/usr/share/kaizian/` & `~/.config/kaizian/`, pure Debian base manifests, standalone first-party skills, and idempotent user migrations |
 | **4** | **In Progress** | First-Class Floating Mode & Snap Management | **Medium–High** | **Milestone B largely complete** (`kaizian-hyprbars`, Settings > Windows, Theme Sync/blur corners, minimize to dock/taskbar); **Next (after Phase 2):** Milestone A keyboard snapping + `kaizian-snap` | Phases 1, 2 | Dynamic theme-aware `kaizian-hyprbars` titlebars, keyboard & mouse edge snapping, ghost previews, Snap Layouts overlay built on `trixie-backports` Hyprland + `kaizian-hyprbars` |
 | **5** | **In Progress** | Signed APT Repository & `.deb` Packaging | **Medium** | **5.1 complete** (`https://nobledoodle.github.io/kaizian-pkg/apt` live across `dev`/`test`/`stable`/`security` + `kaizian-archive-keyring`); **Next (after Phase 4):** convert `extras/build.sh` & first-party tools to `.deb`s | Phases 1, 2, 3 | Signed `dev`/`test`/`stable`/`security` APT repo live hosting `kaizian-hyprbars`, every `extras/build.sh`, `pkg/install/*.sh`, and Kaizian-native component as a `.deb` |
@@ -75,6 +75,13 @@ Low-risk cleanups that remove upstream clutter, fix known image-build rough edge
   - [ ] Install progress feedback beyond simple polling in `kaizian-welcome`.
   - [ ] Tray-icon list/visibility management page in `kaizian-settings`.
   - [x] Raise and focus an already-open `kaizian-settings` window when invoked from another workspace.
+
+### 0.8 `kaizian-0.1.1-alpha`: First Login, Defaults & Look *(Complete)*
+- [x] Publish the [`kaizian-0.1.1-alpha`](https://github.com/NobleDoodle/kaizian/releases/tag/kaizian-0.1.1-alpha) prerelease (`8519a57`), built from the cache-backed pipeline.
+- [x] **User guide** at [nobledoodle.github.io/kaizian/guide](https://nobledoodle.github.io/kaizian/guide/) (keybindings, defaults, Settings map, themes, snapshots), opened full screen from **Learn › Kaizian User Guide** with a "Press Super + Q to close" hint.
+- [x] **Welcome replaces the first-login toasts:** a guide link, an offline notice with Connect, and next steps (keybindings, theme, Wi-Fi, fingerprint, Settings) on its last page.
+- [x] **New-install defaults:** No AI (kept off across System Layout changes), msn-ctrl Pill style with Dynamic spaces, Effects › Gradient on with a flat pinned bar.
+- [x] **Look:** Effects › Gradient (the bar and dock fade top to bottom), a separate **Icons** page previewing each set in the theme's colors (WhiteSur added as a fourth set), and a coverflow theme and background picker over the dimmed desktop, rounded like Hyprland's windows.
 
 ---
 
@@ -140,7 +147,13 @@ Stay on Debian `trixie` + `trixie-backports` for Hyprland (`0.55.2`), its ecosys
 - [x] Wired `KAIZIAN_CACHE` and optional `APT_PROXY` persistent caching into [image/build.sh](image/build.sh), [iso/build.sh](iso/build.sh), [chroot/image.sh](chroot/image.sh), and [chroot/desktop.sh](chroot/desktop.sh), plus [image/cache-prime.sh](image/cache-prime.sh) to pre-populate external pinned downloads, Limine, `xdg-terminal-exec`, `debootstrap`, `apt`, `live-build`, and container base images.
 - [x] Verified persistent local cache and APT proxy end-to-end across a full image and ISO build on the build server (all pinned downloads & Limine served from cache, `2.4G` build cache + `1.9G` APT proxy cache populated cleanly for subsequent runs).
 
-### 2.6 Remaining Menu/Settings Bug-Squashing & Bare-Metal Verification *(Final Phase 2 Gate)*
+### 2.6 Remaining Menu/Settings Bug-Squashing & Bare-Metal Verification *(Final Phase 2 Gate — Started)*
+- [x] **Fixed in `0.1.1-alpha`:**
+  - VirtualBox login loop: software rendering when the VM has no usable GPU (`553510f`).
+  - Kaizian's default apps registered by file type (`2813f08`), so Welcome no longer shows `disktree` as the file manager.
+  - **Factory Restore** (System menu): back to the fresh install, system and home, after two confirmations.
+  - **Theme Sync is native:** no setup, uninstall or bar icon; every option lives in Settings › Appearance › Theme Sync, with a restart notification after theme changes.
+  - **Brave Origin opens ready:** themed from the first start (the color policy a headless theme set skipped), Dark Reader preinstalled, no Origin, first-run or welcome pages, and Dark Reader kept off Kaizian's own site.
 - [ ] Walk every live System Menu route, submenu, toggle, installer, and remaining helper script against the intact in-tree files from `2.4` and fix everything still broken or unmigrated on Debian 13.
 - [ ] Fix any remaining edge cases uncovered in `apps/settings/` during live desktop testing and expand `tests/menu-settings-audit.sh` + `apps/settings/tests/run.sh` to cover them.
 - [ ] Verify cleanly on bare metal from a cache-backed ISO before closing Phase 2.
