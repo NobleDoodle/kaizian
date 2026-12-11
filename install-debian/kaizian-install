@@ -186,7 +186,7 @@ detect_system() {
     grep -qsE '^\s*(auto|allow-hotplug)\s+[^l]' /etc/network/interfaces && NETWORK+=(ifupdown)
     ((${#NETWORK[@]})) || NETWORK=(none)
     SSHD=no
-    systemctl is-enabled -q ssh 2>/dev/null && SSHD=yes
+    { systemctl is-enabled -q ssh.service || systemctl is-enabled -q ssh.socket; } 2>/dev/null && SSHD=yes
     [[ -n ${SSH_CONNECTION:-} ]] && SSHD="$SSHD (this session is over SSH)"
     # NVIDIA: PCI display controllers (class 0x03....) from vendor 0x10de.
     NVIDIA=no
@@ -234,7 +234,8 @@ detect_users() {
 detect_sources() {
     LOCAL_DEBS=()
     local deb
-    for deb in "$HERE"/out/debs/kaizian-*.deb; do [[ -f $deb ]] && LOCAL_DEBS+=("$deb"); done
+    # Only the apps 3A packages so far; each one found replaces the image's copy of it.
+    for deb in "$HERE"/out/debs/kaizian-{settings,welcome}_*_all.deb; do [[ -f $deb ]] && LOCAL_DEBS+=("$deb"); done
     EXTRAS=no
     compgen -G "$HERE/extras-bin/*/root" >/dev/null || compgen -G "$HERE/extras-debs/*.deb" >/dev/null && EXTRAS=yes
     # The functions this script calls (2D): a rename or split shows here, before anything runs.
@@ -363,9 +364,9 @@ make_plan() {
         step "Desktop, as the image builds it: system_desktop_base, system_desktop_extras, desktop_packages, desktop_tree, desktop_wire, desktop_skills, desktop_system_config, desktop_fetched, desktop_extras, desktop_vendor, desktop_skel"
         if ((${#LOCAL_DEBS[@]})); then
             step "Kaizian's packages from out/debs: $(for d in "${LOCAL_DEBS[@]}"; do basename "$d"; done | paste -sd' ')"
-        else
-            step "Settings and Welcome copied (desktop_settings_app, desktop_welcome_app)"
         fi
+        [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-settings_"* ]] || step "Settings copied (desktop_settings_app)"
+        [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-welcome_"* ]] || step "Welcome copied (desktop_welcome_app)"
         step "Defaults: themes, plugins, /etc/skel (defaults_system); every Recommends (look_recommends); systemd-resolved (desktop_resolved)"
     fi
     [[ $SSHD == yes* ]] && step "ufw: allow 22/tcp (SSH server enabled here)"
@@ -477,12 +478,9 @@ run_desktop_local() {
     desktop_tree
     desktop_wire
     desktop_skills
-    if ((${#LOCAL_DEBS[@]})); then
-        apt-get install -y --no-install-recommends "${LOCAL_DEBS[@]}"
-    else
-        desktop_settings_app
-        desktop_welcome_app
-    fi
+    ((${#LOCAL_DEBS[@]})) && apt-get install -y --no-install-recommends "${LOCAL_DEBS[@]}"
+    [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-settings_"* ]] || desktop_settings_app
+    [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-welcome_"* ]] || desktop_welcome_app
     desktop_system_config
     if [[ $SSHD == yes* ]] && command -v ufw >/dev/null; then
         ufw allow 22/tcp comment 'kaizian-install: SSH server was enabled' >/dev/null
