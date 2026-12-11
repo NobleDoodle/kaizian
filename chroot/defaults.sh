@@ -544,6 +544,6 @@ JSON
         text/html x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown
     printf '%s\n' "$DEFAULT_TERMINAL" > "$h/.config/xdg-terminals.list"
     install -d "$h/.config/fish/conf.d"
-    printf '# Kaizian: the desktop'"'"'s environment, prompt, tools and aliases for fish.\nsource /usr/share/kaizian/shell/kaizian.fish\n' \
+    printf '# Kaizian'"'"'s environment, prompt, tools and aliases for fish.\nsource /usr/share/kaizian/shell/kaizian.fish\n' \
         > "$h/.config/fish/conf.d/kaizian.fish"
 }

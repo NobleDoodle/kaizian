@@ -235,6 +235,26 @@ for root in roots:
                         print(f"{f}:{i}: {n} (catalog: {upstream[n]})")
 PY
 )"
+# On-screen text says Kaizian (ROADMAP 2F step 1): no translation string, menu label or alias
+# names Omarchy, in any language.
+none "on-screen text never says Omarchy" "$(python3 -I - "$tree" <<'PY'
+import json, re, sys
+from pathlib import Path
+tree = Path(sys.argv[1])
+def walk(v, where):
+    if isinstance(v, str):
+        if re.search(r"omarchy", v, re.I): print(f"{where}: {v[:100]}")
+    elif isinstance(v, dict):
+        for k, x in v.items(): walk(x, f"{where}:{k}")
+    elif isinstance(v, list):
+        for x in v: walk(x, where)
+for f in sorted((tree / "default/i18n").glob("*/*.json")):
+    walk(json.loads(f.read_text()), f"{f.parent.name}/{f.name}")
+raw = (tree / "default/omarchy/omarchy-menu.jsonc").read_text()
+for m in re.finditer(r'"(label|aliases|description)":\s*("[^"]*"|\[[^\]]*\])', raw):
+    if re.search(r"omarchy", m.group(2), re.I): print(f"menu {m.group(1)}: {m.group(2)[:100]}")
+PY
+)"
 none "sign-in goes through common-auth, SSH is ssh.service" \
     "$(look -E 'sshd\.service|is-(active|enabled)[^|;]* sshd\b|system-auth|system-local-login|(sed|tee)[^|]*/etc/pam\.d/(sudo|polkit-1)' "$tree/bin" "$menu" bin files)"
 

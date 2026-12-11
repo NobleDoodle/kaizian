@@ -92,7 +92,7 @@ DesignBase {
             font.weight: Font.Bold
           }
         }
-        Mono { height: parent.height; text: "  omarchy  "; color: lock.withAlpha(Commons.Color.lock.text, 0.6) }
+        Mono { height: parent.height; text: "  kaizian  "; color: lock.withAlpha(Commons.Color.lock.text, 0.6) }
         Mono { height: parent.height; text: "[+]"; color: lock.withAlpha(Commons.Color.lock.text, 0.35); visible: lock.passwordText.length > 0 }
       }
 

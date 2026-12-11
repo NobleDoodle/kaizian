@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kaizian: Omarchy's package remover on Debian (packages installed by request).
+# Kaizian's package remover (packages installed by request).
 fzf_args=(
   --multi
   --preview 'dpkg-query -s {1} 2>/dev/null'

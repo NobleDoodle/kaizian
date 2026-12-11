@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kaizian: Omarchy's package picker on Debian's archive.
+# Kaizian's package picker, over Debian's archive.
 fzf_args=(
   --multi
   --preview 'apt-cache show {1} 2>/dev/null | sed -n "1,/^\$/p"'

@@ -125,7 +125,7 @@ Package what [extras/build.sh](extras/build.sh) builds as `.deb`s in the signed 
 
 ### 2F Rename Omarchy to Kaizian *(One Owner, Freeze Windows)*
 Scripted, one commit per area, tests and a VM install after each step:
-- [ ] **Step 1, on-screen text:** menus, notifications, Settings and Welcome text, translations, About.
+- [x] **Step 1, on-screen text:** menus, notifications, Settings and Welcome text, translations, About. The audit fails on Omarchy in any translation, menu label or alias. Paths shown on screen (`~/.config/omarchy/...`) change with step 3.
 - [ ] **Step 2, commands:** `omarchy-*` becomes `kaizian-*`; the old names stay as links in the compatibility shim.
 - [ ] **Step 3, paths:** `/usr/share/omarchy` → `/usr/share/kaizian`, `~/.config/omarchy` → `~/.config/kaizian`, `~/.local/state/omarchy` → `~/.local/state/kaizian` (and the share and cache folders), with an idempotent migration for alpha installs and links in the shim. Also systemd units, polkit policies, the glyph font (`kaizian.ttf`) and the Hyprland Lua framework.
 - [ ] **Step 4, shell identifiers:** `omarchy.*` widget and plugin IDs become `org.kaizian.*` (bar, Pocket, dock, runner, lock screen, notifications, OSD, polkit prompt, wallpaper and idle services, Theme Sync), rewritten in existing `shell.json` layouts by the migration.
