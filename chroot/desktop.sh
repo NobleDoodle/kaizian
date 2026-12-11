@@ -421,13 +421,12 @@ desktop_skel() {
 # Settings is an application of its own (apps/settings), run with `qs -p` by
 # kaizian-settings. Commons and Ui link to the Omarchy shell's modules, so it takes
 # the shell's theme, fonts and text size without being a part of the shell.
-# The agent skills: Kaizian's (skills/kaizian-*, made from Omarchy's by skills/import.py) in
-# place of Omarchy's, in the directory omarchy-agent-skills-link links into every agent's
+# The agent skills: Kaizian's own (skills/kaizian-*), in the directory
+# omarchy-agent-skills-link links into every agent's
 # skills folder (at first login, and again by its migrations).
 desktop_skills() {
     local d=$OMARCHY/default/agents/skills s
-    [[ -d $d ]] || die "no agent skills directory in $OMARCHY"
-    rm -rf "$d"/omarchy "$d"/omarchy-*
+    install -d -m 0755 "$d"
     for s in "$HERE"/skills/kaizian*/; do cp -a --no-preserve=ownership "$s" "$d/"; done
     chown -R root:root "$d"
     chmod -R a+rX "$d"

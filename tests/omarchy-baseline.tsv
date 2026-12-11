@@ -4,13 +4,13 @@ arch	base/docs	123
 arch	base/install	2
 arch	packages	5
 arch	plugins	12
-arch	skills	94
+arch	skills	44
 arch	tests	17
 mentions	.	2
 mentions	apps	288
 mentions	base/agents	175
 mentions	base/applications	43
-mentions	base/bin	5299
+mentions	base/bin	5298
 mentions	base/config	60
 mentions	base/default	2126
 mentions	base/docs	1139
@@ -20,7 +20,7 @@ mentions	base/migrations	5
 mentions	base/shell	1052
 mentions	base/themes	1
 mentions	bin	130
-mentions	chroot	269
+mentions	chroot	264
 mentions	docs	3
 mentions	extras	37
 mentions	files	55
@@ -30,7 +30,7 @@ mentions	packages	36
 mentions	pkg	60
 mentions	plugins	1276
 mentions	previews	34
-mentions	skills	747
+mentions	skills	404
 mentions	tests	197
 mentions	themes	3
 names	base/applications	32

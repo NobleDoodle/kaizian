@@ -122,7 +122,7 @@ files/              Plymouth script, Limine look, shell setups (fish/zsh), defau
 base/               Intact, Debian-adapted and Kaizian-rebranded base desktop tree (shell, scripts, themes, defaults)
 iso/                live-build config, launcher, tty1 autologin
 branding/           kaizian-art: the mark, wordmark and title card drawn from code at any resolution
-skills/             agent skills generated for Kaizian's Debian paths and commands (skills/import.py)
+skills/             Kaizian's agent skills (installed into every agent's skills folder)
 docs/               GitHub Pages landing site (https://nobledoodle.github.io/kaizian/)
 tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=user@host tests/live-apply.sh)
 ```

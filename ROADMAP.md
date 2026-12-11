@@ -105,7 +105,9 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
 - [ ] Replace the Arch-mapped package lists (`packages/omarchy-4.6*.map`) with native Debian manifests (`packages/kaizian-base.list`, `packages/kaizian-desktop.list`); keep the mapping only for third-party plugin dependencies (2F shim).
   - [x] The image installs [packages/kaizian-desktop.list](packages/kaizian-desktop.list) (149 Debian names, the same set as before); the core list moves out of `chroot/image.sh` with 2D.
   - [ ] The on-demand catalog: key the maps by Kaizian/Debian names and rewrite each caller (109 upstream names in 99 files, mostly `base/bin` and the menu; run it with or after 2F's command step, which touches the same files).
-- [ ] Replace [skills/import.py](skills/import.py), which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.
+- [ ] Replace skills/import.py, which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.
+  - [x] The generator and its overlay are gone; `skills/kaizian-*` is edited directly.
+  - [ ] Rewrite them as Kaizian's own (they still describe "Omarchy 4.6 on Debian" and upstream's contribution process), after 2F settles command names and paths.
 
 ### 2D Split the Image Build into Reusable Functions
 - [ ] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (5A) and [tests/live-target.sh](tests/live-target.sh) call the same code.
