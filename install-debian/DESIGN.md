@@ -61,6 +61,7 @@ this script touched, so the second run reads Debian's own os-release (moved asid
 | Network | NetworkManager, systemd-networkd, ifupdown interfaces | notes: ifupdown interfaces stay outside the network panel; networkd would compete |
 | SSH server | `ssh.service` enabled, `SSH_CONNECTION` | adds `ufw allow 22/tcp` after the firewall turns on |
 | NVIDIA | PCI vendor 0x10de, class 0x03 | note: no proprietary driver in this version |
+| Kernel | `uname -r` ends in `-cloud-amd64`, or `linux-image-cloud-amd64` installed | the cloud kernel has no display drivers: `system_kernel` installs the generic one, the cloud one is purged last |
 | APT | `apt-get indextargets`: backports, the four components | what `run_apt` adds; read again after the first `apt-get update` |
 | Room | `df /` against 12 GiB; memory against 2 GiB | under 12 GiB **stops** |
 | Accounts | uid 1000–59999 with a home and a login shell; `--user`, else `SUDO_USER`, else the only one | none found **stops** until `--user` |
@@ -79,7 +80,7 @@ system.
 | `system_cmdline`, `system_boot_hooks`, `system_limine` | not yet | `--boot limine` (owner items 3, 4) |
 | `system_firmware` | **no** | the machine already has its firmware; it also disables `qemu-guest-agent` (owner item 2) |
 | `system_initramfs_config`, `system_plymouth` | not yet | only with Limine; Debian's GRUB and initramfs stay untouched |
-| `system_kernel` | **no** | Debian's kernel is already installed |
+| `system_kernel` | cloud kernel only | Debian's generic kernel is usually installed already |
 | `system_nvidia` | not yet | needs machine.sh's GPU section as a function (owner item 6) |
 | `system_desktop_base`, `system_desktop_extras` | as is | |
 | `system_kaizian_repo` | as is | |
@@ -93,7 +94,7 @@ system.
 | `desktop_resolved` | as is | restarts NetworkManager: the network drops for a moment |
 | `system_greetd` (`look_greetd`) | as is | after the old display manager is disabled |
 | `system_snapper` | after `snapper create-config /` | it writes the config by hand for a chroot; a running system needs the `.snapshots` subvolume first (owner item 3) |
-| `system_identity`, `system_services` | as is | `system_services` needs snapper installed even on ext4 |
+| `system_identity`, `system_services` | as is | `system_services` needs snapper installed even on ext4; with `--boot keep`, `kaizian-art.service` is disabled after it (it draws Limine and Plymouth artwork that is not installed) |
 | `system_check` | in a subshell, reported | its list names `cryptsetup`, which an unencrypted Debian may lack (owner item 8) |
 | `desktop_user` | as is | with `USERNAME`, `FULL_NAME` (GECOS), `EMAIL` (git), `LOCALE` (`/etc/default/locale`) |
 
@@ -158,13 +159,14 @@ maintainer scripts, not this script, own the hooks.
 
 ## 6. Test Plan
 
-Throwaway QEMU/KVM VMs on the build server, one at a time, memory-capped (`-m 4096`), in
+Throwaway QEMU/KVM VMs on the build server, one at a time and never beside a running VirtualBox
+guest (one hypervisor at a time on its AMD CPU), memory-capped (`-m 3072`), in
 `/var/tmp/kz-5a/`, deleted afterwards. The VM reaches the server's apt cache through QEMU's
 user network. `install-debian/vm-run.sh` (section 7) has the recipe.
 
 | Row | Disk | Boot | Expected |
 |---|---|---|---|
-| A | ext4, unencrypted, small ESP (cloud image) | GRUB, `--boot keep` | snapshots off (ext4), no autologin, greetd, desktop starts |
+| A | ext4, unencrypted, small ESP (cloud image, `-cloud` kernel) | GRUB, `--boot keep` | snapshots off (ext4), generic kernel replaces the cloud one, no autologin, greetd, desktop starts |
 | B | Btrfs in `@rootfs`, unencrypted | GRUB, `--boot keep` | snapshots on, before/after snapshots, apt pairs, no boot entries |
 | C | Btrfs, 3 GiB ESP | `--boot limine` | stops (not implemented); later: Limine menu with snapshots |
 | D | ext4, 127 MiB ESP | `--boot limine` | stops: ESP too small, BIOS or ext4 named |

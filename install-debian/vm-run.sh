@@ -91,6 +91,11 @@ create() {
 
 boot() {
     local fw=()
+    # One hypervisor at a time: a VirtualBox guest on the same AMD host crashed (triple fault)
+    # while this KVM guest ran beside it.
+    if pgrep -x VBoxHeadless >/dev/null || pgrep -x VirtualBoxVM >/dev/null; then
+        die "VirtualBox runs on this host: no KVM guest beside it (one hypervisor at a time)"
+    fi
     if [[ $FIRMWARE == uefi ]]; then
         [[ -s $DIR/OVMF_VARS.fd ]] || cp "$OVMF_VARS" "$DIR/OVMF_VARS.fd"
         fw=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" -drive "if=pflash,format=raw,file=$DIR/OVMF_VARS.fd")
@@ -112,7 +117,9 @@ stop() {
     vssh sudo systemctl poweroff 2>/dev/null || true
     for _ in $(seq 1 30); do running || { say "stopped"; return 0; }; sleep 2; done
     kill "$(cat "$DIR/qemu.pid")" 2>/dev/null || true
-    say "stopped (killed)"
+    for _ in $(seq 1 10); do running || { say "stopped (SIGTERM)"; return 0; }; sleep 1; done
+    kill -9 "$(cat "$DIR/qemu.pid")" 2>/dev/null || true
+    say "stopped (SIGKILL)"
 }
 
 # screenshot <png>: the monitor's screendump (PPM), turned into a PNG with Python's standard library.
