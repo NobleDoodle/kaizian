@@ -192,8 +192,9 @@ done < "$USR_LIST"
 info "$n files removed"
 # Folders left empty, new since the record and in Kaizian's places; again until none empties.
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    # A folder counts as Kaizian's place with a slash after it (/usr/share/kaizian itself too).
     mapfile -t empty < <(find /usr /opt -xdev -mindepth 1 -type d -empty 2>/dev/null | sort |
-        comm -13 "$STATE/before/usr-dirs" - | grep -E "$OURS" || true)
+        comm -13 "$STATE/before/usr-dirs" - | sed 's|$|/|' | grep -E "$OURS" | sed 's|/$||' || true)
     ((${#empty[@]})) || break
     rmdir "${empty[@]}" 2>/dev/null || true
 done
