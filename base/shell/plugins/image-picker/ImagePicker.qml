@@ -68,7 +68,8 @@ Item {
   property int sliceWidth: 150
   property int sliceHeight: 400
   property int sliceSpacing: 14
-  property int cardRadius: 16
+  // Hyprland's decoration:rounding, so the cards round like windows do.
+  readonly property int cardRadius: Style.cornerRadius
   property int bottomChromeHeight: (filterable && filterText) ? 128 : 96
   // Render only what fits on this display, plus one prefetch slice per side.
   readonly property int previewRadius: Math.max(1, Math.min(16, Math.ceil((panel.width - expandedWidth) / (2 * (sliceWidth + sliceSpacing))) + 1))
