@@ -1,6 +1,6 @@
 #!/bin/bash
-# omarchy:summary=Launch emojis
-# omarchy:group=menu
-# omarchy:examples=kaizian menu emoji
+# kaizian:summary=Launch emojis
+# kaizian:group=menu
+# kaizian:examples=kaizian menu emoji
 
-kaizian-shell shell toggle omarchy.emojis
+kaizian-shell shell toggle kaizian.emojis

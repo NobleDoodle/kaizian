@@ -1,21 +1,21 @@
 #!/bin/bash
 
-# omarchy:summary=Measure theme switcher cache and selector prep times
-# omarchy:args=[--repeat=<count>] [--keep-cache]
-# omarchy:examples=kaizian dev benchmark theme switcher | kaizian dev benchmark theme-switcher --repeat=10
-# omarchy:aliases=kaizian dev benchmark theme-switcher
+# kaizian:summary=Measure theme switcher cache and selector prep times
+# kaizian:args=[--repeat=<count>] [--keep-cache]
+# kaizian:examples=kaizian dev benchmark theme switcher | kaizian dev benchmark theme-switcher --repeat=10
+# kaizian:aliases=kaizian dev benchmark theme-switcher
 
 set -euo pipefail
 
-OMARCHY_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-OMARCHY_ROOT=$(cd -- "$OMARCHY_BIN_DIR/.." && pwd)
+KAIZIAN_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+KAIZIAN_ROOT=$(cd -- "$KAIZIAN_BIN_DIR/.." && pwd)
 REPEAT=5
 KEEP_CACHE=false
 
 show_help() {
   cat <<'EOF'
 Usage:
-  omarchy dev benchmark theme switcher [--repeat=<count>] [--keep-cache]
+  kaizian dev benchmark theme switcher [--repeat=<count>] [--keep-cache]
 
 Measure the non-interactive parts of the theme switcher:
 - theme preview index build (kaizian-theme-switcher before UI handoff)
@@ -118,38 +118,38 @@ exit 0
 EOF
 chmod +x "$stub_bin/kaizian-menu-images"
 
-omarchy_path_env=()
-if [[ -d $OMARCHY_ROOT/themes ]]; then
-  omarchy_path_env=("OMARCHY_PATH=$OMARCHY_ROOT")
+kaizian_path_env=()
+if [[ -d $KAIZIAN_ROOT/themes ]]; then
+  kaizian_path_env=("KAIZIAN_PATH=$KAIZIAN_ROOT")
 fi
 
 benchmark_env=(
   env
-  "${omarchy_path_env[@]}"
+  "${kaizian_path_env[@]}"
   "XDG_CACHE_HOME=$benchmark_cache"
-  "PATH=$stub_bin:$OMARCHY_BIN_DIR:$PATH"
+  "PATH=$stub_bin:$KAIZIAN_BIN_DIR:$PATH"
 )
 
 thumbnail_env=(
   env
-  "${omarchy_path_env[@]}"
+  "${kaizian_path_env[@]}"
   "XDG_CACHE_HOME=$thumbnail_cache"
-  "PATH=$stub_bin:$OMARCHY_BIN_DIR:$PATH"
+  "PATH=$stub_bin:$KAIZIAN_BIN_DIR:$PATH"
 )
 
-preview_dir="$benchmark_cache/omarchy/theme-selector/previews"
-thumbnail_preview_dir="$thumbnail_cache/omarchy/theme-selector/previews"
+preview_dir="$benchmark_cache/kaizian/theme-selector/previews"
+thumbnail_preview_dir="$thumbnail_cache/kaizian/theme-selector/previews"
 
 build_theme_index() {
-  "${benchmark_env[@]}" "$OMARCHY_BIN_DIR/kaizian-theme-switcher"
+  "${benchmark_env[@]}" "$KAIZIAN_BIN_DIR/kaizian-theme-switcher"
 }
 
 prepare_selector_lazy() {
-  "${benchmark_env[@]}" "$OMARCHY_BIN_DIR/kaizian-menu-images" --prepare-only --lazy-thumbnails --show-labels --filterable "$preview_dir"
+  "${benchmark_env[@]}" "$KAIZIAN_BIN_DIR/kaizian-menu-images" --prepare-only --lazy-thumbnails --show-labels --filterable "$preview_dir"
 }
 
 prepare_image_cache() {
-  "${thumbnail_env[@]}" "$OMARCHY_BIN_DIR/kaizian-menu-images" --cache-only "$thumbnail_preview_dir"
+  "${thumbnail_env[@]}" "$KAIZIAN_BIN_DIR/kaizian-menu-images" --cache-only "$thumbnail_preview_dir"
 }
 
 printf 'Theme switcher benchmark (%d warm runs each)\n\n' "$REPEAT"
@@ -157,7 +157,7 @@ printf '%-34s %s ms\n' "theme index cold" "$(format_ms "$(measure_once build_the
 run_case "theme index warm" build_theme_index
 printf '%-34s %s ms\n' "selector prep cold (lazy)" "$(format_ms "$(measure_once prepare_selector_lazy)")"
 run_case "selector prep warm (lazy)" prepare_selector_lazy
-"${thumbnail_env[@]}" "$OMARCHY_BIN_DIR/kaizian-theme-switcher" >/dev/null
+"${thumbnail_env[@]}" "$KAIZIAN_BIN_DIR/kaizian-theme-switcher" >/dev/null
 printf '%-34s %s ms\n' "thumbnail cache cold" "$(format_ms "$(measure_once prepare_image_cache)")"
 run_case "thumbnail cache warm" prepare_image_cache
 

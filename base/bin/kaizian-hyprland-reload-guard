@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Pause or resume Hyprland config auto-reload around package transactions.
-# omarchy:hidden=true
+# kaizian:summary=Pause or resume Hyprland config auto-reload around package transactions.
+# kaizian:hidden=true
 
 set -euo pipefail
 
@@ -14,10 +14,10 @@ case "$command" in
     ;;
 esac
 
-run_root="${OMARCHY_HYPRLAND_RELOAD_GUARD_RUN_ROOT:-/run/user}"
-state_dir="${OMARCHY_HYPRLAND_RELOAD_GUARD_STATE_DIR:-/run/omarchy/hyprland-reload-guard}"
+run_root="${KAIZIAN_HYPRLAND_RELOAD_GUARD_RUN_ROOT:-/run/user}"
+state_dir="${KAIZIAN_HYPRLAND_RELOAD_GUARD_STATE_DIR:-/run/kaizian/hyprland-reload-guard}"
 hyprctl_bin="${HYPRCTL:-/usr/bin/hyprctl}"
-proc_root="${OMARCHY_HYPRLAND_RELOAD_GUARD_PROC_ROOT:-/proc}"
+proc_root="${KAIZIAN_HYPRLAND_RELOAD_GUARD_PROC_ROOT:-/proc}"
 
 hyprctl_instance() {
   local runtime_dir="$1"

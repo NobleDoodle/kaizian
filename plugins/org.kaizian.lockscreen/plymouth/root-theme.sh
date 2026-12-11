@@ -15,7 +15,7 @@ addon_stub=/usr/lib/systemd/boot/efi/addonx64.efi.stub
 png_magic=89504e470d0a1a0a
 
 # seal_theme <dir> <slot>: <dir> is root's own unpacked copy of a theme for
-# the omarchy-boot or omarchy slot. Every file has to be what the generators
+# the kaizian-boot or kaizian slot. Every file has to be what the generators
 # make: the slot's .plymouth and .script, the small `design` marker, and PNG
 # images (checked by their signature, not their name). The .plymouth is then
 # replaced with one root writes: the script plugin, ImageDir and ScriptFile
@@ -24,10 +24,10 @@ png_magic=89504e470d0a1a0a
 seal_theme() {
   local dir="$1" slot="$2" ini f rel bg font mono name desc
   case $slot in
-    omarchy-boot)
+    kaizian-boot)
       name="Kaizian Boot (Lockscreen Settings)"
       desc="Boot screen twin of a lock screen design from kaizian-lockscreen." ;;
-    omarchy)
+    kaizian)
       name="Kaizian"
       desc="Kaizian splash screen." ;;
     *) return 1 ;;
@@ -70,10 +70,10 @@ build_addon() {
   local theme="$1" out="$2" overlay font vma
   [[ -f $addon_stub ]] || return 1
   overlay=$(mktemp -d -p "$(dirname "$out")") || return 1
-  install -d "$overlay/usr/share/plymouth/themes/omarchy-boot" \
+  install -d "$overlay/usr/share/plymouth/themes/kaizian-boot" \
     "$overlay/etc/plymouth" "$overlay/usr/share/fonts" || return 1
-  cp -r --no-preserve=mode,ownership "$theme/." "$overlay/usr/share/plymouth/themes/omarchy-boot/" || return 1
-  printf '[Daemon]\nTheme=omarchy-boot\n' > "$overlay/etc/plymouth/plymouthd.conf"
+  cp -r --no-preserve=mode,ownership "$theme/." "$overlay/usr/share/plymouth/themes/kaizian-boot/" || return 1
+  printf '[Daemon]\nTheme=kaizian-boot\n' > "$overlay/etc/plymouth/plymouthd.conf"
   font=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font' 2>/dev/null || true)
   if [[ $font == /usr/share/fonts/* && -f $font && ! -L $font ]]; then
     cp "$font" "$overlay/usr/share/fonts/Plymouth.ttf"

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Point Kaizian at a local checkout after reboot
-# omarchy:group=dev
-# omarchy:args=<path-to-checkout> [--no-reboot]
-# omarchy:examples=kaizian dev link ~/omarchy
+# kaizian:summary=Point Kaizian at a local checkout after reboot
+# kaizian:group=dev
+# kaizian:args=<path-to-checkout> [--no-reboot]
+# kaizian:examples=kaizian dev link ~/kaizian
 
 set -euo pipefail
 
@@ -15,28 +15,28 @@ fi
 prompt_reboot=1
 
 # sudo resolves a bare command name against secure_path, never the caller's
-# PATH, so a dev-linked checkout is invisible to `sudo omarchy-*`: a command the
+# PATH, so a dev-linked checkout is invisible to `sudo kaizian-*`: a command the
 # package does not ship yet fails outright, and one it does ship silently runs
 # the packaged copy while every unprivileged call runs the checkout. Prepending
 # the checkout's bin keeps root on the code being edited — the same trust the
-# link already extends to every system script Kaizian runs out of $OMARCHY_PATH.
-sudoers_file="/etc/sudoers.d/omarchy-dev-path"
+# link already extends to every system script Kaizian runs out of $KAIZIAN_PATH.
+sudoers_file="/etc/sudoers.d/kaizian-dev-path"
 system_secure_path="/usr/local/sbin:/usr/local/bin:/usr/bin"
 
 if (( $# < 1 || $# > 2 )) || [[ $1 == "-h" || $1 == "--help" ]]; then
   cat <<USAGE
-Usage: omarchy dev link <path-to-checkout> [--no-reboot]
+Usage: kaizian dev link <path-to-checkout> [--no-reboot]
 
-Writes /etc/omarchy.conf so OMARCHY_PATH resolves to <path-to-checkout>
+Writes /etc/kaizian.conf so KAIZIAN_PATH resolves to <path-to-checkout>
 after reboot. This intentionally does not rewrite the running Hyprland,
 systemd, shell, or app-launcher environment; reboot to make every layer agree.
 
-Affects only \$OMARCHY_PATH-resolved trees: bin/, default/, shell/,
+Affects only \$KAIZIAN_PATH-resolved trees: bin/, default/, shell/,
 themes/, applications/, config/. Files installed at fixed system paths
 (/etc/, /usr/lib/systemd/, udev rule bodies, /etc/skel after user
 creation) are NOT covered.
 
-Also writes $sudoers_file so sudo resolves omarchy-*
+Also writes $sudoers_file so sudo resolves kaizian-*
 from the checkout instead of the packaged copies, and links every agent
 harness's Kaizian skills to the checkout's. Those take effect immediately,
 no reboot needed.
@@ -55,7 +55,7 @@ if (( $# == 2 )); then
   fi
 fi
 
-omarchy_conf_quote() {
+kaizian_conf_quote() {
   local value="$1"
   value=${value//\\/\\\\}
   value=${value//\"/\\\"}
@@ -103,15 +103,15 @@ if ! visudo -cf "$staged_sudoers" >/dev/null; then
 fi
 
 {
-  printf 'export OMARCHY_PATH='
-  omarchy_conf_quote "$target"
+  printf 'export KAIZIAN_PATH='
+  kaizian_conf_quote "$target"
   printf '\n'
-} | sudo tee /etc/omarchy.conf >/dev/null
+} | sudo tee /etc/kaizian.conf >/dev/null
 
 sudo install -Dm440 -o root -g root "$staged_sudoers" "$sudoers_file"
 
 echo "Pointed Kaizian at $target"
-echo "sudo now resolves omarchy-* from $target/bin"
+echo "sudo now resolves kaizian-* from $target/bin"
 
 # Agents read the skills of the code they run. The checkout's own command
 # does it, since the package's may predate it; a checkout older than the

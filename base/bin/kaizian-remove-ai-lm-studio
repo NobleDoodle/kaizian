@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove LM Studio along with its configuration and every model it downloaded.
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove LM Studio along with its configuration and every model it downloaded.
+# kaizian:requires-sudo=true
 
 set -e
 

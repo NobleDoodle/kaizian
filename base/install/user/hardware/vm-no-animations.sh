@@ -5,7 +5,7 @@
 # directly rather than through the commands, which reload Hyprland.
 if kaizian-hw-vm; then
   echo "Detected a virtual machine. Turning off animations and transparency."
-  mkdir -p "$HOME/.local/state/omarchy/toggles/hypr"
-  cp "$OMARCHY_PATH/default/hypr/toggles/no-animations.lua" "$HOME/.local/state/omarchy/toggles/hypr/"
-  cp "$OMARCHY_PATH/default/hypr/toggles/window-opaque.lua" "$HOME/.local/state/omarchy/toggles/hypr/"
+  mkdir -p "$HOME/.local/state/kaizian/toggles/hypr"
+  cp "$KAIZIAN_PATH/default/hypr/toggles/no-animations.lua" "$HOME/.local/state/kaizian/toggles/hypr/"
+  cp "$KAIZIAN_PATH/default/hypr/toggles/window-opaque.lua" "$HOME/.local/state/kaizian/toggles/hypr/"
 fi

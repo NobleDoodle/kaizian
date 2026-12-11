@@ -9,7 +9,7 @@ const root = resolve(new URL("../..", import.meta.url).pathname)
 const requestedOutput = process.env.OMISSION_VISUAL_OUTPUT || process.argv[2] || ""
 let outputDir = ""
 const inputHelper = resolve(process.env.OMISSION_UINPUT || `${root}/.build/omission-uinput`)
-const statePath = `${process.env.HOME}/.local/state/omarchy/omission-spaces.json`
+const statePath = `${process.env.HOME}/.local/state/kaizian/omission-spaces.json`
 const results = []
 const screenshots = []
 const fixtures = []
@@ -48,7 +48,7 @@ async function command(program, args = [], options = {}) {
 async function shellCommand(args, options = {}) {
   let lastResult = null
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    const result = await command("omarchy-shell", args, { ...options, allowFailure: true })
+    const result = await command("kaizian-shell", args, { ...options, allowFailure: true })
     if (!result.error) return result
     lastResult = result
     const detail = String(result.stderr || result.error.message)
@@ -57,7 +57,7 @@ async function shellCommand(args, options = {}) {
     await sleep(250)
   }
   if (options.allowFailure) return lastResult
-  throw new Error(`omarchy-shell ${args.join(" ")} failed: ${String(
+  throw new Error(`kaizian-shell ${args.join(" ")} failed: ${String(
     lastResult?.stderr || lastResult?.error?.message || "unknown error").trim()}`)
 }
 
@@ -391,7 +391,7 @@ async function cleanup() {
 }
 
 async function main() {
-  const required = ["omarchy-shell", "hyprctl", "grim", "magick", "foot", "jq"]
+  const required = ["kaizian-shell", "hyprctl", "grim", "magick", "foot", "jq"]
   if (!process.env.HYPRLAND_INSTANCE_SIGNATURE) throw new Error("visual tests require an active Hyprland session")
   if (process.env.OMISSION_VISUAL_ALLOW_ACTIVE_SESSION !== "1")
     throw new Error("visual tests control the active desktop; rerun with OMISSION_VISUAL_ALLOW_ACTIVE_SESSION=1")
@@ -660,7 +660,7 @@ async function main() {
   const addedId = idsAfterAdd.find(id => !idsBeforeAdd.includes(id))
   const addImage = await capture("space-add", "Add space")
   record("Add button creates managed space", Number.isInteger(addedId), `added ${addedId}`, addImage)
-  const shellLayout = await jsonCommand("jq", ["-c", ".bar.layout.left | map(.id)", `${process.env.HOME}/.config/omarchy/shell.json`])
+  const shellLayout = await jsonCommand("jq", ["-c", ".bar.layout.left | map(.id)", `${process.env.HOME}/.config/kaizian/shell.json`])
     .catch(() => [])
   record("Dynamic bar widget reflects managed spaces",
     Array.isArray(shellLayout) && shellLayout.includes("io.github.nobledoodle.omission"),

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set the default terminal used by xdg-terminal-exec
-# omarchy:args=[alacritty|foot|ghostty|kitty]
-# omarchy:examples=kaizian default terminal ghostty | kaizian default terminal kitty
+# kaizian:summary=Set the default terminal used by xdg-terminal-exec
+# kaizian:args=[alacritty|foot|ghostty|kitty]
+# kaizian:examples=kaizian default terminal ghostty | kaizian default terminal kitty
 
 installing=false
 if [[ ${1:-} == "--install" ]]; then

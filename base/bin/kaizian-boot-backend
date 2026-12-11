@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Print the boot loader Kaizian manages: limine or none
-# omarchy:args=[--managed]
-# omarchy:hidden=true
+# kaizian:summary=Print the boot loader Kaizian manages: limine or none
+# kaizian:args=[--managed]
+# kaizian:hidden=true
 
 if [[ -x /usr/local/sbin/limine-snapper-sync && -f /etc/default/kaizian-limine ]]; then
   echo limine

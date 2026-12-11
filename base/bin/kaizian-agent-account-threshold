@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Set how full a Claude, Codex, or Grok account gets before Kaizian offers to switch
-# omarchy:args=[claude|codex|grok] [percent]
-# omarchy:examples=kaizian agent account threshold | kaizian agent account threshold 90 | kaizian agent account threshold codex 90
+# kaizian:summary=Set how full a Claude, Codex, or Grok account gets before Kaizian offers to switch
+# kaizian:args=[claude|codex|grok] [percent]
+# kaizian:examples=kaizian agent account threshold | kaizian agent account threshold 90 | kaizian agent account threshold codex 90
 
 set -uo pipefail
 
 # The provider can be left out when it's your default agent:
-# `omarchy agent account threshold 90`.
+# `kaizian agent account threshold 90`.
 if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" ]]; then
   default=$(kaizian-default-agent)
   [[ $default == "claude" || $default == "codex" || $default == "grok" ]] && set -- "$default" "$@"

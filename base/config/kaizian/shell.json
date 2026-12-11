@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "idle": {
+    "screensaver": 150,
+    "lock": 300
+  },
+  "bar": {
+    "position": "top",
+    "background": "none",
+    "layout": {
+      "left": [
+        {
+          "id": "kaizian.menu"
+        },
+        {
+          "id": "kaizian.workspaces"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "kaizian.indicators"
+        }
+      ],
+      "center": [
+        {
+          "id": "kaizian.clock",
+          "format": "dddd HH:mm",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "verticalFormat": "HH\n—\nmm"
+        }
+      ],
+      "centerEnd": [
+        {
+          "id": "kaizian.elsewhen"
+        },
+        {
+          "id": "kaizian.weather"
+        },
+        {
+          "id": "kaizian.system-update"
+        }
+      ],
+      "right": [
+        {
+          "id": "kaizian.tray"
+        },
+        {
+          "id": "kaizian.camera"
+        },
+        {
+          "id": "kaizian.keyboard-layout"
+        },
+        {
+          "id": "kaizian.agents"
+        },
+        {
+          "id": "kaizian.bluetooth"
+        },
+        {
+          "id": "kaizian.mv7plus"
+        },
+        {
+          "id": "kaizian.audio"
+        },
+        {
+          "id": "kaizian.network"
+        },
+        {
+          "id": "kaizian.monitor"
+        },
+        {
+          "id": "kaizian.power"
+        }
+      ]
+    }
+  },
+  "plugins": []
+}

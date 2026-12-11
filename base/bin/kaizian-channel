@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Show or change the package channel this machine follows
-# omarchy:args=[current|list|set <stable|test|dev>]
-# omarchy:examples=kaizian channel | kaizian channel list | kaizian channel set test
-# omarchy:requires-sudo=true
+# kaizian:summary=Show or change the package channel this machine follows
+# kaizian:args=[current|list|set <stable|test|dev>]
+# kaizian:examples=kaizian channel | kaizian channel list | kaizian channel set test
+# kaizian:requires-sudo=true
 
 exec /usr/local/bin/kaizian-channel "$@"

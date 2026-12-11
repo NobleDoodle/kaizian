@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Choose a legible transparent bar text color
-# omarchy:hidden=true
+# kaizian:summary=Choose a legible transparent bar text color
+# kaizian:hidden=true
 
 set -e
 
@@ -50,7 +50,7 @@ valid_hex "$background_color" || fallback
 kaizian-cmd-present magick || fallback
 
 if [[ -z $background_path ]]; then
-  background_path=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null || true)
+  background_path=$(readlink -f "$HOME/.local/state/kaizian/current/background" 2>/dev/null || true)
 fi
 [[ -f $background_path ]] || fallback
 

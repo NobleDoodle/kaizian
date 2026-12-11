@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# omarchy:summary=Print the self-hosted model usage record as JSON
-# omarchy:args=[--force] [--limits-only]
-# omarchy:hidden=true
+# kaizian:summary=Print the self-hosted model usage record as JSON
+# kaizian:args=[--force] [--limits-only]
+# kaizian:hidden=true
 """Collect self-hosted model usage into one display-ready JSON record.
 
 Every other collector counts what a subscription or a provider bills. This
@@ -13,7 +13,7 @@ provider collectors: a provider id another collector counts is never counted
 here, and the Codex collector's own `openai` rollouts never are either.
 
 A provider is self-hosted when it is a well-known local runtime, an id named
-in ~/.config/omarchy/agents/local.json, or a Codex model_providers entry whose
+in ~/.config/kaizian/agents/local.json, or a Codex model_providers entry whose
 base_url is on a loopback, private, link-local or LAN address:
 
     {"providers": ["homelab", "my-gateway"]}
@@ -37,7 +37,7 @@ from pathlib import Path
 
 # The shared collector plumbing ships with the agents panel.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["OMARCHY_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
 from collectors import (  # noqa: E402
   Stats,
   base_record,
@@ -74,7 +74,7 @@ AGENT_NAME = "Local models"
 # Codex's built-in `--oss` providers have no config.toml entry.
 KNOWN_LOCAL_PROVIDERS = {
   "gpt4all", "jan", "koboldcpp", "llama-cpp", "llamacpp", "llamafile",
-  "lm-studio", "lmstudio", "local", "localai", "mlx", "ollama", "omarchy-local",
+  "lm-studio", "lmstudio", "local", "localai", "mlx", "ollama", "kaizian-local",
   "openai-local", "oss", "sglang", "tabby", "text-generation-webui", "vllm",
 }
 
@@ -121,7 +121,7 @@ def model_name(raw):
 
 
 def config_path():
-  return config_home() / "omarchy" / "agents" / "local.json"
+  return config_home() / "kaizian" / "agents" / "local.json"
 
 
 def configured_providers():
@@ -140,8 +140,8 @@ def antigravity_row(provider, model):
 
 
 # The provider ids Kaizian gives a paired machine's models on the tailnet,
-# omarchy-local-<host>: self-hosted, whatever the host is called.
-PAIRED_PREFIX = "omarchy-local-"
+# kaizian-local-<host>: self-hosted, whatever the host is called.
+PAIRED_PREFIX = "kaizian-local-"
 
 
 class Classifier:
@@ -204,8 +204,8 @@ HARNESSES = ("hermes", "kimi", "qwen", "vibe")
 
 
 def harness(name):
-  path = os.path.join(os.environ["OMARCHY_PATH"], "bin", f"omarchy-agent-usage-{name}")
-  loader = importlib.machinery.SourceFileLoader(f"omarchy_agent_usage_{name}", path)
+  path = os.path.join(os.environ["KAIZIAN_PATH"], "bin", f"kaizian-agent-usage-{name}")
+  loader = importlib.machinery.SourceFileLoader(f"kaizian_agent_usage_{name}", path)
   module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
   loader.exec_module(module)
   return module

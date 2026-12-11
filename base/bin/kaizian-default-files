@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set the default file manager (Nautilus, Flea, Dolphin, Strata or Yazi)
-# omarchy:args=[nautilus|flea|dolphin|strata|yazi]
-# omarchy:examples=kaizian default files | kaizian default files flea | kaizian default files yazi
+# kaizian:summary=Set the default file manager (Nautilus, Flea, Dolphin, Strata or Yazi)
+# kaizian:args=[nautilus|flea|dolphin|strata|yazi]
+# kaizian:examples=kaizian default files | kaizian default files flea | kaizian default files yazi
 
 set -uo pipefail
 

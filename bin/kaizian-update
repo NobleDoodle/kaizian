@@ -11,7 +11,7 @@
 # Configuration files you changed are kept; a package's new version is put beside them as
 # .dpkg-dist. Run as your user: migrations and the desktop's restarts are yours, not root's.
 set -Eeuo pipefail
-export OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+export KAIZIAN_PATH=${KAIZIAN_PATH:-/usr/share/kaizian}
 STAMP=/var/lib/kaizian/last-update
 
 usage() { echo "Usage: kaizian-update [--yes | --check]"; }
@@ -134,7 +134,7 @@ if ((EUID != 0)); then
         kaizian-migrate 9>&-
     fi
     kaizian-done mark first-update 2>/dev/null || true
-    kaizian-shell -q omarchy.system-update clear >/dev/null 2>&1 || true
+    kaizian-shell -q kaizian.system-update clear >/dev/null 2>&1 || true
     if have kaizian-hook; then kaizian-hook post-update 9>&- || note "A post-update hook failed."; fi
     if have kaizian-update-mise; then kaizian-update-mise 9>&- || note "Some mise tools were not updated; try: kaizian update mise"; fi
     if have kaizian-update-restart && ((count)); then
@@ -144,5 +144,5 @@ fi
 ((awake)) && { kaizian-update-stay-awake stop || true; awake=0; }
 step "Kaizian is up to date."
 if ((EUID != 0)) && have kaizian-update-restart; then
-    OMARCHY_UPDATE_UNATTENDED=${OMARCHY_UPDATE_UNATTENDED:-$yes} kaizian-update-restart --reboot-only 9>&- || true
+    KAIZIAN_UPDATE_UNATTENDED=${KAIZIAN_UPDATE_UNATTENDED:-$yes} kaizian-update-restart --reboot-only 9>&- || true
 fi

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the Kaizian screensaver on every display.
-# omarchy:args=[force] [options]
+# kaizian:summary=Launch the Kaizian screensaver on every display.
+# kaizian:args=[force] [options]
 
-exec /usr/lib/omarchy-screensaver/omarchy-screensaver "$@"
+exec /usr/lib/kaizian-screensaver/kaizian-screensaver "$@"

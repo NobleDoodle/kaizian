@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Turn off animations, blur and shadows for a Hyprland session that renders on the CPU
-# omarchy:hidden=true
+# kaizian:summary=Turn off animations, blur and shadows for a Hyprland session that renders on the CPU
+# kaizian:hidden=true
 
 # Hyprland draws every frame on the CPU when Mesa has no driver for the GPU
 # (llvmpipe or softpipe), and animations then stutter and cost real CPU time.
@@ -16,7 +16,7 @@ if [[ -z ${XDG_RUNTIME_DIR:-} || -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
   exit 0
 fi
 
-marker="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/omarchy-software-rendering"
+marker="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/kaizian-software-rendering"
 if [[ -e $marker ]]; then
   exit 0
 fi
@@ -39,7 +39,7 @@ if (( status == 0 )); then
   printf '%s\n' "$renderer" >"$marker"
 
   if kaizian-toggle-enabled animations-without-gpu; then
-    logger -t omarchy "Hyprland renders on the CPU ($renderer); animations stay on, as Appearance turned them back on."
+    logger -t kaizian "Hyprland renders on the CPU ($renderer); animations stay on, as Appearance turned them back on."
   else
     hyprctl reload >/dev/null
 
@@ -55,29 +55,29 @@ if (( status == 0 )); then
     done
 
     if (( unread )); then
-      logger -t omarchy -p user.debug "Hyprland renders on the CPU ($renderer), but its animations, blur or shadows setting couldn't be read after the reload."
+      logger -t kaizian -p user.debug "Hyprland renders on the CPU ($renderer), but its animations, blur or shadows setting couldn't be read after the reload."
     elif (( ${#kept[@]} == 0 )); then
-      logger -t omarchy "Hyprland renders on the CPU ($renderer), so animations, blur and shadows are off for this session."
+      logger -t kaizian "Hyprland renders on the CPU ($renderer), so animations, blur and shadows are off for this session."
       # The notice shows once per machine, and not where animations were
       # already off by choice (a VM install turns them off); the journal line
       # above repeats at every login. The shell serves notifications and comes
-      # up slowly on the CPU, so wait for it. Not omarchy-action, as it's a
+      # up slowly on the CPU, so wait for it. Not kaizian-action, as it's a
       # notice, not a confirmation: Do Not Disturb holds it.
-      noticed="$HOME/.local/state/omarchy/software-rendering-noticed"
+      noticed="$HOME/.local/state/kaizian/software-rendering-noticed"
       if [[ ! -e $noticed ]] && ! kaizian-hyprland-toggle-enabled no-animations; then
         if kaizian-notification-wait 15; then
           kaizian-notification-send --app-name "Software Rendering" -g 󰘚 -u normal -t 30000 "$(kaizian-i18n animations.softwareRendering)" "$(kaizian-i18n animations.softwareRenderingBody)"
           mkdir -p "${noticed%/*}"
           touch "$noticed"
         else
-          logger -t omarchy -p user.debug "No notification server after 15s, so the software-rendering notice went unshown."
+          logger -t kaizian -p user.debug "No notification server after 15s, so the software-rendering notice went unshown."
         fi
       fi
     else
       kept_list=${kept[*]}
-      logger -t omarchy "Hyprland renders on the CPU ($renderer); keeping the ${kept_list// / and } ~/.config/hypr turns on."
+      logger -t kaizian "Hyprland renders on the CPU ($renderer); keeping the ${kept_list// / and } ~/.config/hypr turns on."
     fi
   fi
 elif (( status == 2 )); then
-  logger -t omarchy -p user.debug "Couldn't read Hyprland's GL renderer after $(( attempt - 1 )) tries, so its animations stay as configured."
+  logger -t kaizian -p user.debug "Couldn't read Hyprland's GL renderer after $(( attempt - 1 )) tries, so its animations stay as configured."
 fi

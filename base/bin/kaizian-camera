@@ -1,17 +1,17 @@
 #!/usr/bin/python3
 
-# omarchy:summary=Control the tuned webcam's live image settings
-# omarchy:group=camera
-# omarchy:subcommand=status [--json] — Show current camera image settings
-# omarchy:subcommand=brightness [-1.0..1.0] — Show or set camera brightness
-# omarchy:subcommand=gamma [0.5..3.0] — Show or set camera gamma
-# omarchy:subcommand=contrast [0.0..2.0] — Show or set camera contrast
-# omarchy:subcommand=saturation [0.0..2.0] — Show or set camera saturation
-# omarchy:subcommand=warmth [-1.0..1.0] — Show or set camera white-balance warmth (cool to warm)
-# omarchy:subcommand=tint [-1.0..1.0] — Show or set camera white-balance tint (green to magenta)
-# omarchy:subcommand=set <key=value ...> — Set multiple camera image controls at once
-# omarchy:subcommand=reset [control] — Restore all controls (or one control) to defaults
-# omarchy:examples=kaizian camera status | kaizian camera warmth 0.25 | kaizian camera brightness -- -0.10 | kaizian camera reset
+# kaizian:summary=Control the tuned webcam's live image settings
+# kaizian:group=camera
+# kaizian:subcommand=status [--json] — Show current camera image settings
+# kaizian:subcommand=brightness [-1.0..1.0] — Show or set camera brightness
+# kaizian:subcommand=gamma [0.5..3.0] — Show or set camera gamma
+# kaizian:subcommand=contrast [0.0..2.0] — Show or set camera contrast
+# kaizian:subcommand=saturation [0.0..2.0] — Show or set camera saturation
+# kaizian:subcommand=warmth [-1.0..1.0] — Show or set camera white-balance warmth (cool to warm)
+# kaizian:subcommand=tint [-1.0..1.0] — Show or set camera white-balance tint (green to magenta)
+# kaizian:subcommand=set <key=value ...> — Set multiple camera image controls at once
+# kaizian:subcommand=reset [control] — Restore all controls (or one control) to defaults
+# kaizian:examples=kaizian camera status | kaizian camera warmth 0.25 | kaizian camera brightness -- -0.10 | kaizian camera reset
 
 """CLI for live camera image controls, state inspection, and stream watching."""
 
@@ -51,7 +51,7 @@ CONTROLS = (
 CONTROL_MAP = {c[0]: c for c in CONTROLS}
 
 USAGE = """\
-Usage: omarchy camera [--json] <command> [args...]
+Usage: kaizian camera [--json] <command> [args...]
 
   status [--json]                   Show current camera image settings
   brightness [--live] [-1.0..1.0]   Show or set camera brightness
@@ -76,21 +76,21 @@ def config_home() -> str:
 
 def env_file_path() -> str:
     return os.environ.get(
-        "OMARCHY_CAMERA_RELAY_ENV",
-        os.path.join(config_home(), "omarchy", "camera-relay.env"),
+        "KAIZIAN_CAMERA_RELAY_ENV",
+        os.path.join(config_home(), "kaizian", "camera-relay.env"),
     )
 
 
 def relay_socket_path() -> str:
     runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
     return os.environ.get(
-        "OMARCHY_CAMERA_RELAY_SOCKET",
-        os.path.join(runtime_dir, "omarchy-camera-relay.sock"),
+        "KAIZIAN_CAMERA_RELAY_SOCKET",
+        os.path.join(runtime_dir, "kaizian-camera-relay.sock"),
     )
 
 
 def tuning_bin_path() -> str:
-    override = os.environ.get("OMARCHY_CAMERA_TUNING_BIN")
+    override = os.environ.get("KAIZIAN_CAMERA_TUNING_BIN")
     if override:
         return override
     script_dir = os.path.dirname(os.path.realpath(__file__))
@@ -123,11 +123,11 @@ def parse_shell_env(path: str) -> dict[str, str]:
 
 def read_shipped_defaults(tuning_name: str) -> dict[str, float]:
     defaults = {c[0]: c[4] for c in CONTROLS}
-    omarchy_path = os.environ.get("OMARCHY_PATH", "")
-    if not tuning_name or not omarchy_path:
+    kaizian_path = os.environ.get("KAIZIAN_PATH", "")
+    if not tuning_name or not kaizian_path:
         return defaults
     conf_path = os.path.join(
-        omarchy_path, "default", "camera", "tunings", tuning_name, "tuning.conf"
+        kaizian_path, "default", "camera", "tunings", tuning_name, "tuning.conf"
     )
     parsed = parse_shell_env(conf_path)
     for key, _env_key, lo, hi, fallback, _signed in CONTROLS:
@@ -266,8 +266,8 @@ def print_status(state: dict, as_json: bool) -> None:
 
 
 def find_loopback_device(card_label: str) -> str | None:
-    v4l_dir = os.environ.get("OMARCHY_V4L_VIRTUAL_PATH", SYS_V4L_DIR)
-    dev_dir = os.environ.get("OMARCHY_DEV_PATH", "/dev")
+    v4l_dir = os.environ.get("KAIZIAN_V4L_VIRTUAL_PATH", SYS_V4L_DIR)
+    dev_dir = os.environ.get("KAIZIAN_DEV_PATH", "/dev")
     try:
         entries = sorted(os.listdir(v4l_dir))
     except OSError:
@@ -478,7 +478,7 @@ def main(argv: list[str]) -> int:
                 print(format_value(cmd, val))
             return 0
         if len(rest) > 1:
-            raise UsageError(f"Usage: omarchy camera {cmd} [--live] [value]")
+            raise UsageError(f"Usage: kaizian camera {cmd} [--live] [value]")
         val = parse_control_value(cmd, rest[0])
         if live_only:
             if not send_live_datagram({cmd: val}):
@@ -493,7 +493,7 @@ def main(argv: list[str]) -> int:
 
     if cmd == "set":
         if not rest:
-            raise UsageError("Usage: omarchy camera set [--live] <key=value ...>")
+            raise UsageError("Usage: kaizian camera set [--live] <key=value ...>")
         updates: dict[str, float] = {}
         for item in rest:
             if "=" not in item:
@@ -516,7 +516,7 @@ def main(argv: list[str]) -> int:
 
     if cmd == "reset":
         if len(rest) > 1:
-            raise UsageError("Usage: omarchy camera reset [control]")
+            raise UsageError("Usage: kaizian camera reset [control]")
         state = read_state()
         if not rest:
             if live_only:

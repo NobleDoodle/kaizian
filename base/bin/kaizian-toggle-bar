@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle bar visibility without killing the Kaizian shell (on hides the bar, off shows it)
-# omarchy:args=[toggle|on|off]
-# omarchy:examples=kaizian toggle bar | kaizian toggle bar off | kaizian toggle bar on
+# kaizian:summary=Toggle bar visibility without killing the Kaizian shell (on hides the bar, off shows it)
+# kaizian:args=[toggle|on|off]
+# kaizian:examples=kaizian toggle bar | kaizian toggle bar off | kaizian toggle bar on
 
 kaizian-toggle bar-off "${1:-toggle}"
 
@@ -10,4 +10,4 @@ kaizian-toggle bar-off "${1:-toggle}"
 # quick succession, stranding the bar off screen until the shell restarts.
 # Nudge the bar to re-read the flag; quiet best-effort so the toggle still
 # works when the shell is not up.
-kaizian-shell -q omarchy.bar syncHidden
+kaizian-shell -q kaizian.bar syncHidden

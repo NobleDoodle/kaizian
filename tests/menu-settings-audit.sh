@@ -4,7 +4,7 @@
 # Exits 1 on any finding. Changes nothing outside a temporary folder; needs no root.
 #
 #   tests/menu-settings-audit.sh                  audit base/ in this repo
-#   tests/menu-settings-audit.sh --tree DIR       audit a tree already installed (/usr/share/omarchy)
+#   tests/menu-settings-audit.sh --tree DIR       audit a tree already installed (/usr/share/kaizian)
 #   tests/menu-settings-audit.sh --with-settings  also every command the Settings app calls
 #   tests/menu-settings-audit.sh --rebaseline     lock in lower Omarchy/Arch counts (--force to raise)
 set -uo pipefail
@@ -50,7 +50,7 @@ if [[ -z $tree ]]; then
     [[ -d $tree/bin && -d $tree/shell ]] || { echo "no base tree in $tree" >&2; exit 1; }
     pass "auditing intact in-tree base/"
 fi
-menu=$tree/default/omarchy/omarchy-menu.jsonc
+menu=$tree/default/kaizian/kaizian-menu.jsonc
 [[ -f $menu ]] || { echo "no menu in $tree" >&2; exit 1; }
 
 # ---- 1. The menu: every command in it is there, every package in it can be installed ----------------
@@ -59,7 +59,7 @@ import json, re, shlex, sys
 from pathlib import Path
 
 tree, repo = Path(sys.argv[1]), Path(sys.argv[2])
-raw = (tree / "default/omarchy/omarchy-menu.jsonc").read_text()
+raw = (tree / "default/kaizian/kaizian-menu.jsonc").read_text()
 clean = "\n".join(l for l in raw.splitlines() if not re.match(r"^\s*//", l))
 menu = json.loads(re.sub(r",(\s*[}\]])", r"\1", clean))
 
@@ -160,8 +160,8 @@ for key, row in menu.items():
         bad.append(f"{key}: an empty submenu")
     if key.startswith("install."):
         text = row.get("disabled", "") + " ; " + row.get("action", "")
-        names = [n for g in re.findall(r"omarchy-pkg-(?:present|add|add-curated) ([\w+. -]+)", text) for n in g.split()]
-        names += [n for q, b in re.findall(r"omarchy-install-(?:and-launch|app|font) (?:'[^']*'|\S+) (?:'([^']*)'|([\w+.-]+))", text) for n in (q or b).split()]
+        names = [n for g in re.findall(r"kaizian-pkg-(?:present|add|add-curated) ([\w+. -]+)", text) for n in g.split()]
+        names += [n for q, b in re.findall(r"kaizian-install-(?:and-launch|app|font) (?:'[^']*'|\S+) (?:'([^']*)'|([\w+.-]+))", text) for n in (q or b).split()]
         for name in names:
             if kinds.get(name, "unknown") in ("later", "dropped", "unknown"):
                 bad.append(f"{key}: package {name} is {kinds.get(name, 'in no map')}")
@@ -169,7 +169,7 @@ for key, row in menu.items():
 # Kaizian's own rows ask by catalog name; upstream names are for third-party plugins only.
 for key, row in menu.items():
     for field in ("when", "disabled", "action"):
-        for g in re.findall(r"omarchy-pkg-(?:present|missing|add|add-curated|drop) ([\w+. -]+)", row.get(field, "")):
+        for g in re.findall(r"kaizian-pkg-(?:present|missing|add|add-curated|drop) ([\w+. -]+)", row.get(field, "")):
             for name in g.split():
                 if name in upstream and name not in catalog:
                     bad.append(f"{key}: asks for {name} by its upstream name ({upstream[name]} in the catalog)")
@@ -191,7 +191,7 @@ findings=$(grep -rhoE '(omarchy|kaizian)-[a-z]+(-[a-z0-9]+)*' plugins/org.kaizia
     while read -r c; do
         [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/kaizian${c#omarchy} || -e pkg/bin/kaizian${c#omarchy} ]] && continue
         # Names that are not commands: list ids, layer names, its own launcher.
-        case $c in omarchy-action | omarchy-link | kaizian-menu | kaizian-runner) continue ;; esac
+        case $c in kaizian-action | kaizian-link | kaizian-menu | kaizian-runner) continue ;; esac
         echo "$c"
     done)
 none "runner: every command it names exists" "$findings"
@@ -222,7 +222,7 @@ repo, tree = Path(sys.argv[1]), Path(sys.argv[2])
 def names(f):
     return {l.split()[0]: l.split()[1] for l in (repo / "packages" / f).read_text().splitlines() if l.strip() and not l.startswith("#")}
 catalog, upstream = names("kaizian-catalog.list"), names("upstream-names.list")
-cmd = re.compile(r"omarchy-pkg-(?:add-curated|add|present|missing|drop)\b((?:\s+[a-z0-9][a-z0-9+._-]*)+)")
+cmd = re.compile(r"kaizian-pkg-(?:add-curated|add|present|missing|drop)\b((?:\s+[a-z0-9][a-z0-9+._-]*)+)")
 roots = [tree / "bin", tree / "install", repo / "bin", repo / "files", repo / "apps", repo / "pkg/install"]
 for root in roots:
     for f in sorted(p for p in root.rglob("*") if p.is_file()):
@@ -251,7 +251,7 @@ def walk(v, where):
         for x in v: walk(x, where)
 for f in sorted((tree / "default/i18n").glob("*/*.json")):
     walk(json.loads(f.read_text()), f"{f.parent.name}/{f.name}")
-raw = (tree / "default/omarchy/omarchy-menu.jsonc").read_text()
+raw = (tree / "default/kaizian/kaizian-menu.jsonc").read_text()
 for m in re.finditer(r'"(label|aliases|description)":\s*("[^"]*"|\[[^\]]*\])', raw):
     if re.search(r"omarchy", m.group(2), re.I): print(f"menu {m.group(1)}: {m.group(2)[:100]}")
 PY

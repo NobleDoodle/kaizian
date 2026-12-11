@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Print the current working directory of the active terminal or Files window
-# omarchy:args=[terminal-pid]
-# omarchy:hidden=true
+# kaizian:summary=Print the current working directory of the active terminal or Files window
+# kaizian:args=[terminal-pid]
+# kaizian:hidden=true
 
 terminal_pid=${1:-$(hyprctl activewindow | awk '/pid:/ {print $2}')}
-kitty_socket="$XDG_RUNTIME_DIR/omarchy-kitty-$terminal_pid"
+kitty_socket="$XDG_RUNTIME_DIR/kaizian-kitty-$terminal_pid"
 cwd=""
 
 if [[ -n $terminal_pid ]]; then

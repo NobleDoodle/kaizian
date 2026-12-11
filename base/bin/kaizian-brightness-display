@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Show or adjust brightness on the focused display.
-# omarchy:args=[--no-osd] [--monitor name] [+N%|N%-|N%|off|on]
-# omarchy:examples=kaizian brightness display | kaizian brightness display +5% | kaizian brightness display --monitor DP-1 50% | kaizian brightness display off | kaizian brightness display on
+# kaizian:summary=Show or adjust brightness on the focused display.
+# kaizian:args=[--no-osd] [--monitor name] [+N%|N%-|N%|off|on]
+# kaizian:examples=kaizian brightness display | kaizian brightness display +5% | kaizian brightness display --monitor DP-1 50% | kaizian brightness display off | kaizian brightness display on
 
 no_osd=0
 monitor=""
@@ -59,7 +59,7 @@ use_ddc_display() {
 # I2C buses, slowly, so only a connector with a ddc node is probed. Everywhere
 # else every external monitor is.
 monitor_may_have_ddc() {
-  local displays_conf=/usr/share/omarchy-platform/displays.conf directive argument
+  local displays_conf=/usr/share/kaizian-platform/displays.conf directive argument
   [[ -r $displays_conf ]] || return 0
 
   while IFS=$' \t\r' read -r directive argument || [[ -n $directive ]]; do
@@ -112,7 +112,7 @@ fi
 
 # Drop overlapping brightness key events so concurrent invocations do not race.
 # Hardware key repeat present on some devices can otherwise glitch OSD rendering.
-exec {lock_fd}>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-brightness-display.lock"
+exec {lock_fd}>"${XDG_RUNTIME_DIR:-/tmp}/kaizian-brightness-display.lock"
 flock -n "$lock_fd" || exit 0
 
 if use_apple_display; then

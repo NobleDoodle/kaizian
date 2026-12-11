@@ -26,7 +26,7 @@ this repository ──(image build: chroot/*.sh)──► the installed system �
 
 | Path | What | Put there by |
 | --- | --- | --- |
-| `/usr/share/omarchy/` | the desktop tree: `bin/`, `shell/`, `default/`, `config/`, `themes/`, `install/user/`, `migrations/` | `desktop_tree` (copy of `base/`) |
+| `/usr/share/kaizian/` | the desktop tree: `bin/`, `shell/`, `default/`, `config/`, `themes/`, `install/user/`, `migrations/` | `desktop_tree` (copy of `base/`) |
 | `/usr/bin/kaizian`, `/usr/bin/kaizian-*` | links to the tree's commands | `desktop_wire` |
 | `/usr/bin/omarchy`, `/usr/bin/omarchy-*` | the old names, as links to the `kaizian` ones (compatibility shim, `compat/commands.list`) | `desktop_wire` |
 | `/usr/local/bin/kaizian-{update,channel,version,last-update,debug}` | Kaizian's system commands | `desktop_system_commands` |
@@ -34,44 +34,44 @@ this repository ──(image build: chroot/*.sh)──► the installed system �
 | `/usr/share/kaizian/settings`, `/usr/share/kaizian/welcome` | the Settings and Welcome apps (`kaizian-settings`, `kaizian-welcome` in `/usr/bin`) | `desktop_settings_app`, `desktop_welcome_app` |
 | `/usr/share/kaizian/pkg/` | the package layer: `lib.sh`, `kaizian-catalog.list`, `upstream-names.list`, `kaizian-desktop.list`, vendor `repos/`, release `install/` scripts | `desktop_wire` |
 | `/usr/share/kaizian/` (rest) | menu guards, shell profiles (`shell/kaizian.{fish,zsh}`), the AI-off layout, theme previews, the hardware report | `desktop_wire`, `system_identity` |
-| `/usr/share/omarchy/default/agents/skills/` | agent skills (`skills/kaizian*`), linked into each agent's skills folder | `desktop_skills` |
-| `/etc/skel/.config/omarchy/plugins/` | Kaizian's plugins and their settings | `defaults_home /etc/skel` |
+| `/usr/share/kaizian/default/agents/skills/` | agent skills (`skills/kaizian*`), linked into each agent's skills folder | `desktop_skills` |
+| `/etc/skel/.config/kaizian/plugins/` | Kaizian's plugins and their settings | `defaults_home /etc/skel` |
 | `/usr/lib/systemd/user/`, `/usr/lib/environment.d/`, `/usr/share/uwsm/env.d/` | user units and session environment from `default/` | `desktop_wire` |
 | `/usr/share/polkit-1/actions/`, `/etc/sudoers.d/` | polkit policies and sudo rules from `default/` | `desktop_wire` |
-| `/etc/profile.d/omarchy.sh`, `/etc/fastfetch/`, `/etc/xkb/`, `/etc/mise/conf.d/`, `/etc/tmpfiles.d/omarchy-nopasswd-sudo.conf` | the parts of `base/etc/` the image installs | `desktop_*` |
+| `/etc/profile.d/kaizian.sh`, `/etc/fastfetch/`, `/etc/xkb/`, `/etc/mise/conf.d/`, `/etc/tmpfiles.d/kaizian-nopasswd-sudo.conf` | the parts of `base/etc/` the image installs | `desktop_*` |
 | `/etc/snapper/configs/root`, `/etc/kernel/*.d/zz-kaizian-limine`, `/etc/kaizian/` | snapshots, the Limine hooks, the channel and version | `system.sh`, `machine.sh` |
 | `/usr/share/plymouth/themes/kaizian/` | the boot splash | `look.sh` |
 | `/var/lib/kaizian/snapshots` | the snapshot list Limine's menu and Settings read | `limine-snapper-sync` |
 
 Most of `base/etc/` is not installed: it is upstream's tuning, listed in ROADMAP 2B to port
-or drop. Nothing writes to `/usr/share/omarchy` after the image build; don't edit it on a
+or drop. Nothing writes to `/usr/share/kaizian` after the image build; don't edit it on a
 running system.
 
 ## In a user's home
 
 | Path | What |
 | --- | --- |
-| `~/.config/omarchy/` | the user's desktop settings: `shell.json` (bar, plugins), `plugins/`, `themes/`, toggles, branding |
+| `~/.config/kaizian/` | the user's desktop settings: `shell.json` (bar, plugins), `plugins/`, `themes/`, toggles, branding |
 | `~/.config/hypr/` | Hyprland: the user's Lua files, plus `kaizian-look.lua`, `kaizian-titlebars.lua`, `kaizian-runner.lua` |
-| `~/.local/state/omarchy/` | generated state: `current/` (theme and background), `toggles/`, `migrations/`, `done/` |
+| `~/.local/state/kaizian/` | generated state: `current/` (theme and background), `toggles/`, `migrations/`, `done/` |
 | `~/.local/share/applications/` | launchers, composed by `kaizian-refresh-applications` |
 
-## Platform files (`/usr/share/omarchy-platform`)
+## Platform files (`/usr/share/kaizian-platform`)
 
-A platform's runtime package (omarchy-mac on Apple Silicon, say) adds its desktop files under a fixed root that only the one installed platform package owns. Kaizian ships nothing there, and a missing root or file means no platform additions. No environment variable moves it; tests reach fixtures through test-only seams, never through a desktop session's environment.
+A platform's runtime package (kaizian-mac on Apple Silicon, say) adds its desktop files under a fixed root that only the one installed platform package owns. Kaizian ships nothing there, and a missing root or file means no platform additions. No environment variable moves it; tests reach fixtures through test-only seams, never through a desktop session's environment.
 
 ```
-/usr/share/omarchy-platform/
+/usr/share/kaizian-platform/
   displays.conf                backlight and DDC hints for the display commands (below)
   key-names                    "<keysym> <name>" lines the keybindings menu shows in place of keysyms
-  display-cutouts.json         camera cutouts the top bar keeps out of (see omarchy-shell.md)
+  display-cutouts.json         camera cutouts the top bar keeps out of (see kaizian-shell.md)
   audio.json                   audio processing nodes the audio panel and microphone widget leave out (below)
   fingerprint-readers          readers the kernel drives without USB, and the file that shows each one is usable (below)
 ```
 
 ### Display hints (`displays.conf`)
 
-`kaizian-hw-display` picks the built-in panel's backlight by name (`gmux_backlight`, then `amdgpu_bl*`, `intel_backlight`, `acpi_video*`, else the first one listed, never a T2 Touch Bar's `appletb_backlight`), and `kaizian-brightness-display` probes every external monitor over DDC. Where a platform's names or display driver differ, its platform package says so in `/usr/share/omarchy-platform/displays.conf`; Kaizian ships none, and without it both behave as above. One directive per line, whitespace-separated; blank lines, whole-line `#` comments, unknown directives, and lines with a wrong word count or a name that is `.`, `..` or has a `/` are ignored:
+`kaizian-hw-display` picks the built-in panel's backlight by name (`gmux_backlight`, then `amdgpu_bl*`, `intel_backlight`, `acpi_video*`, else the first one listed, never a T2 Touch Bar's `appletb_backlight`), and `kaizian-brightness-display` probes every external monitor over DDC. Where a platform's names or display driver differ, its platform package says so in `/usr/share/kaizian-platform/displays.conf`; Kaizian ships none, and without it both behave as above. One directive per line, whitespace-separated; blank lines, whole-line `#` comments, unknown directives, and lines with a wrong word count or a name that is `.`, `..` or has a `/` are ignored:
 
 - `backlight-skip <glob>`: a `/sys/class/backlight` name (a shell glob) that never drives the built-in panel, such as a Touch Bar's. It is never picked, not even when a later directive or the built-in order names it.
 - `backlight-prefer <name>`: the built-in panel's backlight, a literal name, tried after `gmux_backlight` and before the GPU and ACPI ones, in file order.
@@ -81,13 +81,13 @@ No environment variable moves the file: these commands also run under `sudo` and
 
 ### Fingerprint readers (`fingerprint-readers`)
 
-`kaizian-hw-fingerprint` finds USB readers by their product string or vendor. A reader the kernel drives some other way (a Mac's Touch ID sensor, behind its Secure Enclave) is named by the platform package in `/usr/share/omarchy-platform/fingerprint-readers`; Kaizian ships none. Each line is an absolute path, a shell glob, then the value that file reads once the reader is usable; the reader is present when any file the glob matches reads that value. The value must be the file's whole content, not part of it (Touch ID reads `not-ready` before it reads `ready`). Three details decide a match: the file's trailing newlines are dropped before comparing (sysfs ends every value with one), fields are split on whitespace (so neither the glob nor the value can contain a space), and the file is read as the user running the check, the session user, so it must be readable by that user and not only by root. Blank lines, whole-line `#` comments, relative paths and lines with a missing or extra word are ignored. A platform file never hides a USB reader: when no platform-named file matches, the USB scan still runs. On Apple Silicon, omarchy-mac names `/run/omarchy-mac/touchid` twice, with `ready` and with `available`. Its own units write that file (`0644`): `available` at boot on a Mac that can set up Touch ID but whose owner hasn't turned it on, since nothing loads the Secure Enclave driver before the owner agrees, and `ready` once the driver's attributes say Touch ID can enrol and match; anything else is a reason, which no line names. A reader that is only `available` is turned on by setup's `enable-fingerprint` hook, which asks the owner first. The file follows the kernel's names for the Secure Enclave driver (`apple_sep`) and its `diag` attributes, read by omarchy-mac, so a kernel rename is that package's to follow.
+`kaizian-hw-fingerprint` finds USB readers by their product string or vendor. A reader the kernel drives some other way (a Mac's Touch ID sensor, behind its Secure Enclave) is named by the platform package in `/usr/share/kaizian-platform/fingerprint-readers`; Kaizian ships none. Each line is an absolute path, a shell glob, then the value that file reads once the reader is usable; the reader is present when any file the glob matches reads that value. The value must be the file's whole content, not part of it (Touch ID reads `not-ready` before it reads `ready`). Three details decide a match: the file's trailing newlines are dropped before comparing (sysfs ends every value with one), fields are split on whitespace (so neither the glob nor the value can contain a space), and the file is read as the user running the check, the session user, so it must be readable by that user and not only by root. Blank lines, whole-line `#` comments, relative paths and lines with a missing or extra word are ignored. A platform file never hides a USB reader: when no platform-named file matches, the USB scan still runs. On Apple Silicon, kaizian-mac names `/run/kaizian-mac/touchid` twice, with `ready` and with `available`. Its own units write that file (`0644`): `available` at boot on a Mac that can set up Touch ID but whose owner hasn't turned it on, since nothing loads the Secure Enclave driver before the owner agrees, and `ready` once the driver's attributes say Touch ID can enrol and match; anything else is a reason, which no line names. A reader that is only `available` is turned on by setup's `enable-fingerprint` hook, which asks the owner first. The file follows the kernel's names for the Secure Enclave driver (`apple_sep`) and its `diag` attributes, read by kaizian-mac, so a kernel rename is that package's to follow.
 
 The rest of the fingerprint path is the same for every reader: Welcome's fingerprint step follows `kaizian-hw-fingerprint`, so it appears on a machine once its platform's reader is usable or can be turned on, and `kaizian-setup-security-fingerprint` installs `fprintd`, runs the platform's `enable-fingerprint` hook (a no-op where there is none) and enrolls. On the desktop that command summons the fingerprint panel, which does the same through `kaizian-setup-security-fingerprint-enroll` and leaves the hook, which asks on a terminal, to `kaizian-setup-security-fingerprint --terminal`. Removal (`kaizian-remove-security-fingerprint`) authenticates `sudo` in view, then deletes the user's prints through `fprintd-delete` while fprintd still runs, since a match-on-chip reader (a Mac's Touch ID among them) keeps them in the device too; a delete that fails, or finds no reader, is reported and doesn't stop the removal. It runs `disable-fingerprint` before the packages go.
 
 ### Audio hints (`audio.json`)
 
-The audio panel lists every output, input and playback stream PipeWire has, and the microphone widget counts every recording as the microphone in use (the shell's own level meters never count). A platform whose audio runs through its own processing (DSP filter graphs in front of raw devices, say) has nodes that are neither devices nor apps, and its platform package names them in `/usr/share/omarchy-platform/audio.json`; Kaizian ships none, and without it nothing is left out.
+The audio panel lists every output, input and playback stream PipeWire has, and the microphone widget counts every recording as the microphone in use (the shell's own level meters never count). A platform whose audio runs through its own processing (DSP filter graphs in front of raw devices, say) has nodes that are neither devices nor apps, and its platform package names them in `/usr/share/kaizian-platform/audio.json`; Kaizian ships none, and without it nothing is left out.
 
 ```json
 {
@@ -102,32 +102,32 @@ A virtual source (an `Audio/Source/Virtual`, such as EasyEffects' or a platform'
 
 ## Env bootstrap (`default/bash/env-bootstrap`)
 
-Single source of truth for `OMARCHY_PATH` and dev-link-aware `PATH`. It:
+Single source of truth for `KAIZIAN_PATH` and dev-link-aware `PATH`. It:
 
-- Sources `/etc/omarchy.conf` (written by `kaizian-dev-link`, reset to the
+- Sources `/etc/kaizian.conf` (written by `kaizian-dev-link`, reset to the
   package path by `kaizian-dev-unlink`) if present; otherwise forces
-  `OMARCHY_PATH=/usr/share/omarchy` so a stale inherited value can't survive
+  `KAIZIAN_PATH=/usr/share/kaizian` so a stale inherited value can't survive
   an `kaizian-dev-unlink`.
-- Prepends `$OMARCHY_PATH/bin` to `PATH` **only when** `OMARCHY_PATH` is
-  not `/usr/share/omarchy`. On an installed system the commands are
+- Prepends `$KAIZIAN_PATH/bin` to `PATH` **only when** `KAIZIAN_PATH` is
+  not `/usr/share/kaizian`. On an installed system the commands are
   already on `PATH`: the image links every `kaizian-*` into `/usr/bin` (with the old `omarchy-*` names as links).
-- Prepends `~/.local/state/omarchy/agent-accounts/bin` so subscription account dispatch runs before inherited tool binaries (and drops mise's old `command-wrappers/bin` that did this once), puts mise's shims just ahead of the system directories, so login shells and SSH commands run the versions pinned with mise over system copies as the uwsm session does, while in a login shell directories a parent put first keep their place, and appends `~/.local/bin`. SSH commands that run no shell setup get the same order from the PAM PATH line `install/config/ssh-command-path.sh` writes. The directory holds a dispatcher for each of `claude`, `codex` and `grok` that is installed, which `kaizian-agent-account-dispatch` writes when an agent is installed or removed through Kaizian. Each invocation resolves the selected account through `kaizian-agent-account-exec`, while an explicit provider home takes precedence. Claude sessions all start in `~/.claude`, which holds the active account's login; the others wait in their own homes (Main's in `accounts/claude/.primary`), and switching moves logins between them under Claude Code's own lock directories, so running sessions re-read the new login on their next message. Codex and Grok credentials and running sessions remain in their original account homes.
+- Prepends `~/.local/state/kaizian/agent-accounts/bin` so subscription account dispatch runs before inherited tool binaries (and drops mise's old `command-wrappers/bin` that did this once), puts mise's shims just ahead of the system directories, so login shells and SSH commands run the versions pinned with mise over system copies as the uwsm session does, while in a login shell directories a parent put first keep their place, and appends `~/.local/bin`. SSH commands that run no shell setup get the same order from the PAM PATH line `install/config/ssh-command-path.sh` writes. The directory holds a dispatcher for each of `claude`, `codex` and `grok` that is installed, which `kaizian-agent-account-dispatch` writes when an agent is installed or removed through Kaizian. Each invocation resolves the selected account through `kaizian-agent-account-exec`, while an explicit provider home takes precedence. Claude sessions all start in `~/.claude`, which holds the active account's login; the others wait in their own homes (Main's in `accounts/claude/.primary`), and switching moves logins between them under Claude Code's own lock directories, so running sessions re-read the new login on their next message. Codex and Grok credentials and running sessions remain in their original account homes.
 - Appends `/opt/rocm/bin` and sets `ROCM_PATH` when ROCm is installed, as rocm-core's `/etc/profile.d/rocm.sh` does for login shells only; AMD machines get its GPU tools (`rocminfo`, `amd-smi`, `rocm-smi`) by default.
 
 Sourced by every entry point that needs the env set:
 
 ```
-/etc/profile.d/omarchy.sh                      (system login shells)
+/etc/profile.d/kaizian.sh                      (system login shells)
 /etc/skel/.bashrc                              (interactive shells)
-/usr/share/uwsm/env.d/10-omarchy               (Hyprland session via uwsm)
-/usr/share/omarchy/default/bash/envs           (SSH / non-login bash)
+/usr/share/uwsm/env.d/10-kaizian               (Hyprland session via uwsm)
+/usr/share/kaizian/default/bash/envs           (SSH / non-login bash)
 ```
 
 Idempotent — safe to source more than once in the same shell.
 
 `PATH` covers everything the user runs, but not `sudo`, which resolves command
 names against `secure_path` from `/etc/sudoers`. So `kaizian-dev-link` also
-writes `/etc/sudoers.d/omarchy-dev-path`:
+writes `/etc/sudoers.d/kaizian-dev-path`:
 
 ```
 Defaults secure_path="<checkout>/bin:/usr/local/sbin:/usr/local/bin:/usr/bin"
@@ -136,7 +136,7 @@ Defaults secure_path="<checkout>/bin:/usr/local/sbin:/usr/local/bin:/usr/bin"
 Without it, `sudo kaizian-*` fails for a command the image has not shipped
 yet and silently runs the installed copy of one it has. The drop-in is validated
 with `visudo -c` before install and removed by `kaizian-dev-unlink`; unlike
-`/etc/omarchy.conf`, it takes effect without a reboot.
+`/etc/kaizian.conf`, it takes effect without a reboot.
 
 
 ## Runtime finalization (`kaizian-provision-user`)
@@ -150,7 +150,7 @@ seeded it. It only does what `/etc/skel` can't:
 - sources `install/user/all.sh`: theme, Chromium, XCompose, language, region, input method,
   mise, per-user hardware quirks, the default keyring.
 
-Idempotency marker: `~/.local/state/omarchy/done/finalize-user`, managed by `kaizian-done`.
+Idempotency marker: `~/.local/state/kaizian/done/finalize-user`, managed by `kaizian-done`.
 
 The image build runs the same per-user steps for the owner's account at install
 (`desktop_user` in `chroot/desktop.sh`) and marks every shipped migration as done for it.
@@ -159,8 +159,8 @@ The image build runs the same per-user steps for the owner's account at install
 
 See [`migrations.md`](../agents/skills/migrations.md). Kaizian's migrations are
 `migrations/NNNN.sh`, run per user by `kaizian-migrate` (completion state in
-`~/.local/state/omarchy/migrations/`). `kaizian update` runs them after apt, in the update's
-terminal; `omarchy-migrate-notify.service` offers them at login to a user who did not run
+`~/.local/state/kaizian/migrations/`). `kaizian update` runs them after apt, in the update's
+terminal; `kaizian-migrate-notify.service` offers them at login to a user who did not run
 the update. `kaizian-migrate` waits for any running apt or dpkg first.
 
 ## First-run (`kaizian-provision-first-run`)
@@ -169,7 +169,7 @@ Runs once at the first graphical login (`default/hypr/autostart.lua`). It runs
 `kaizian-provision-user` first so finalization catches up if it never ran, then the steps that
 need the session: enabling the shipped user units, GNOME/GTK settings that need dconf,
 audio and camera tuning, Superwhisper's setup where it is the dictation choice, and Welcome
-(`install/user/first-run/welcome.sh`). One marker, `~/.local/state/omarchy/done/first-run-user`;
+(`install/user/first-run/welcome.sh`). One marker, `~/.local/state/kaizian/done/first-run-user`;
 on failure it is not written and the sequence runs again at the next login.
 
 ## Explicit resync (`kaizian-reinstall-configs`)
@@ -201,11 +201,11 @@ return to the packaged default.
 | One-time fix for existing installs | `base/migrations/NNNN.sh` (`kaizian-dev-add-migration`) |
 | A Debian package everyone gets | `packages/kaizian-desktop.list` and `packages/kaizian-catalog.list` |
 | Something installable on demand | `packages/kaizian-catalog.list` (and a menu row under Install) |
-| User-facing command | `base/bin/omarchy-<group>-<verb>` — see `GROUP_DESCRIPTIONS` in `bin/omarchy` |
+| User-facing command | `base/bin/kaizian-<group>-<verb>` — see `GROUP_DESCRIPTIONS` in `bin/kaizian` |
 | A Kaizian system command | `bin/kaizian-*` or `files/`, installed by `chroot/desktop.sh` |
 | New stock theme | `themes/<name>/` (Kaizian's) or `base/themes/<name>/` |
-| User-installed theme | `~/.config/omarchy/themes/<name>/` |
-| Generated current theme/background state | `~/.local/state/omarchy/current/` |
+| User-installed theme | `~/.config/kaizian/themes/<name>/` |
+| Generated current theme/background state | `~/.local/state/kaizian/current/` |
 
 ## Kitty defaults and user overrides
 

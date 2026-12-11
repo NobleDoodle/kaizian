@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Install the Claude extension for Chromium-based browsers
-# omarchy:requires-sudo=true
+# kaizian:summary=Install the Claude extension for Chromium-based browsers
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
@@ -11,7 +11,7 @@ fi
 
 EXTENSION_ID="fcoeoabgfenejglbffodgkkbkcdhcgfn"
 EXTENSION_JSON='{ "external_update_url": "https://clients2.google.com/service/update2/crx" }'
-# The path etc/sudoers.d/omarchy-chromium-claude names. The privileged half
+# The path etc/sudoers.d/kaizian-chromium-claude names. The privileged half
 # always runs from there, so the rule matches even from a dev-linked checkout.
 PACKAGED_PATH=/usr/bin/kaizian-install-chromium-claude
 
@@ -40,7 +40,7 @@ if (( EUID == 0 )); then
   done
 elif [[ -t 0 ]] || sudo -n -l -l "$PACKAGED_PATH" 2>/dev/null | grep -q '!authenticate'; then
   # The long listing prints the matched entry's tags, so !authenticate is the
-  # passwordless grant in etc/sudoers.d/omarchy-chromium-claude, not the
+  # passwordless grant in etc/sudoers.d/kaizian-chromium-claude, not the
   # blanket %wheel rule. Without it, and without a terminal, polkit asks.
   exec sudo "$PACKAGED_PATH"
 else

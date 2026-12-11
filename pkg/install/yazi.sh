@@ -27,7 +27,7 @@ Terminal=false
 Categories=System;FileTools;FileManager;
 MimeType=inode/directory;
 Keywords=files;folder;manager;terminal;
-StartupWMClass=org.omarchy.yazi
+StartupWMClass=org.kaizian.yazi
 DESKTOP
     chmod 0644 "$ENTRY"
     ;;

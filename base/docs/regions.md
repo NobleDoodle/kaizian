@@ -8,14 +8,14 @@ reserved for "no region in particular".
 
 ## Runtime configuration
 
-The region is plain text in `/etc/omarchy/region` (root-owned, `0644`). A missing file means
+The region is plain text in `/etc/kaizian/region` (root-owned, `0644`). A missing file means
 `global`. Kaizian's installer does not pick a region, so every install starts as `global`;
 `kaizian region set cn` (or `global`) switches.
 
 - `kaizian region` prints the region; `kaizian-region-cn` and `kaizian-region-global` answer
   yes or no for scripts and menu guards.
 - `kaizian region set <cn|global>` (`kaizian-region-set`, needs sudo) writes the file, then:
-  - installs the region's `environment.conf` as `/etc/environment.d/60-omarchy-region.conf`
+  - installs the region's `environment.conf` as `/etc/environment.d/60-kaizian-region.conf`
     (or removes it for a region without one), so the mirrors apply from the next login;
   - seeds the region's `home/` files into `$HOME` where the user has none, and removes
     another region's copies only while they are unchanged; neither reaches through a

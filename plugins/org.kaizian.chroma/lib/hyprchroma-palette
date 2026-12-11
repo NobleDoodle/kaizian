@@ -16,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PATH_CANDIDATES = ("/usr/bin", "/usr/share/omarchy/bin")
+PATH_CANDIDATES = ("/usr/bin", "/usr/share/kaizian/bin")
 
 
 def pathlib_read(name: str) -> str:
@@ -98,9 +98,9 @@ def palette_file() -> Path:
     return Path(base) / "hyprchroma" / "palette.toml"
 
 
-def have_omarchy() -> bool:
+def have_kaizian() -> bool:
     from shutil import which
-    return which("omarchy") is not None
+    return which("kaizian") is not None
 
 
 def read_palette(path: Path) -> dict:
@@ -179,16 +179,16 @@ def from_file(path: Path) -> dict:
     return resolved
 
 
-def from_omarchy() -> dict:
+def from_kaizian() -> dict:
     """One invocation, not one per key.
 
-    omarchy theme color --all resolves the whole palette in a single pass. Asking
+    kaizian theme color --all resolves the whole palette in a single pass. Asking
     key by key ran its parser, its alias cascade and its awk-based color mixing
     once per key, which made a full sync about nine times slower."""
-    result = subprocess.run(["omarchy", "theme", "color", "--all"],
+    result = subprocess.run(["kaizian", "theme", "color", "--all"],
                             capture_output=True, text=True)
     if result.returncode != 0:
-        raise SystemExit("hyprchroma-palette: omarchy could not resolve a palette")
+        raise SystemExit("hyprchroma-palette: kaizian could not resolve a palette")
     values = {}
     for line in result.stdout.splitlines():
         key, _, value = line.partition("\t")
@@ -197,7 +197,7 @@ def from_omarchy() -> dict:
     missing = [key for key in REQUIRED if not HEX.match(values.get(key, ""))]
     if missing:
         raise SystemExit(
-            f"hyprchroma-palette: omarchy has no usable {', '.join(missing)}")
+            f"hyprchroma-palette: kaizian has no usable {', '.join(missing)}")
     resolved = {key: values[key] for key in REQUIRED}
     resolved["mode"] = "light" if values.get("mode", "").lower() == "light" else "dark"
     return resolved
@@ -207,8 +207,8 @@ def source() -> tuple:
     path = palette_file()
     if path.is_file():
         return ("file", path)
-    if have_omarchy():
-        return ("omarchy", None)
+    if have_kaizian():
+        return ("kaizian", None)
     raise SystemExit(
         "hyprchroma-palette: no palette. Either install Kaizian, or create\n"
         f"  {path}\n"
@@ -218,16 +218,16 @@ def source() -> tuple:
 def source_id(kind, path) -> str:
     """Identifies the palette for change detection: the theme name on Kaizian,
     the file's own content everywhere else."""
-    if kind == "omarchy":
-        result = subprocess.run(["omarchy", "theme", "current"],
+    if kind == "kaizian":
+        result = subprocess.run(["kaizian", "theme", "current"],
                                 capture_output=True, text=True)
-        return result.stdout.strip() or "omarchy"
+        return result.stdout.strip() or "kaizian"
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
 def resolve() -> dict:
     kind, path = source()
-    return from_file(path) if kind == "file" else from_omarchy()
+    return from_file(path) if kind == "file" else from_kaizian()
 
 
 def template() -> str:
@@ -256,9 +256,9 @@ def main() -> int:
         # Kaizian that means Kaizian's own cascade did the resolving, so the
         # result is what Kaizian would have produced rather than an
         # approximation of it made here.
-        resolved = from_omarchy() if have_omarchy() else resolve()
+        resolved = from_kaizian() if have_kaizian() else resolve()
         out = ["# Captured by 'hyprchroma palette --capture'.",
-               f"# Source: {'omarchy' if have_omarchy() else source()[1]}", ""]
+               f"# Source: {'kaizian' if have_kaizian() else source()[1]}", ""]
         mode = resolved.pop("mode", "dark")
         out.append(f'mode = "{mode}"')
         out += [f'{key} = "{resolved[key]}"' for key in REQUIRED]
@@ -266,7 +266,7 @@ def main() -> int:
         return 0
     if argument == "--source":
         kind, path = source()
-        print("omarchy" if kind == "omarchy" else str(path))
+        print("kaizian" if kind == "kaizian" else str(path))
         return 0
     if argument == "--source-id":
         print(source_id(*source()))
@@ -280,7 +280,7 @@ def main() -> int:
         # separate runs, and checked a palette existed in a third, each paying
         # for a start of this and of Kaizian's resolver.
         kind, path = source()
-        for key, value in sorted((from_file(path) if kind == "file" else from_omarchy()).items()):
+        for key, value in sorted((from_file(path) if kind == "file" else from_kaizian()).items()):
             print(f"{key}\t{value}")
         print(f"source_id\t{source_id(kind, path)}")
         return 0

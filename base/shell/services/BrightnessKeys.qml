@@ -82,7 +82,7 @@ Item {
     var level = readNumber(brightnessFile)
     if (!(level >= 0)) return
     var percent = Math.round(100 * level / max)
-    host.summon("omarchy.osd", JSON.stringify({
+    host.summon("kaizian.osd", JSON.stringify({
       icon: "brightness",
       message: "",
       value: String(percent),

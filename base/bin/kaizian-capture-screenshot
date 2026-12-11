@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Take a screenshot
-# omarchy:group=capture
-# omarchy:args=[smart|region|windows|fullscreen|scroll] [copy|save]
-# omarchy:examples=kaizian screenshot | kaizian capture screenshot region
-# omarchy:aliases=kaizian screenshot
+# kaizian:summary=Take a screenshot
+# kaizian:group=capture
+# kaizian:args=[smart|region|windows|fullscreen|scroll] [copy|save]
+# kaizian:examples=kaizian screenshot | kaizian capture screenshot region
+# kaizian:aliases=kaizian screenshot
 
-if [[ -n ${OMARCHY_SCREENSHOT_DIR:-} && -z ${OMASNAP_SCREENSHOT_DIR:-} ]]; then
-  export OMASNAP_SCREENSHOT_DIR="$OMARCHY_SCREENSHOT_DIR"
+if [[ -n ${KAIZIAN_SCREENSHOT_DIR:-} && -z ${OMASNAP_SCREENSHOT_DIR:-} ]]; then
+  export OMASNAP_SCREENSHOT_DIR="$KAIZIAN_SCREENSHOT_DIR"
 fi
 
 # --notify announces saved shots with Open and Edit buttons instead of a

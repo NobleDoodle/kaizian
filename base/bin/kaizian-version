@@ -1,5 +1,5 @@
 #!/bin/bash
 
-# omarchy:summary=Print the installed Kaizian version
+# kaizian:summary=Print the installed Kaizian version
 
 exec /usr/local/bin/kaizian-version "$@"

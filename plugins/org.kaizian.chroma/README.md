@@ -249,7 +249,7 @@ The daemon runs rootless, modifying only files in your home directory.
   it added, byte for byte, and puts your own Vivaldi theme back.
 
 * **Icons** (only when switched on): writes `icons.theme` in each Kaizian
-  theme's folder under `~/.config/omarchy/themes` (a stock theme gets a folder
+  theme's folder under `~/.config/kaizian/themes` (a stock theme gets a folder
   holding only that file), builds the `Kaizian-Icons` icon theme in `~/.icons` with a
   link to it in `~/.local/share/icons`, and sets GTK's icon theme. Each theme's
   own `icons.theme` is saved first and put back when Icons is switched off.
@@ -274,7 +274,7 @@ Generated output is never included in backups.
 ~/.config/YouTube Music/hyprchroma.css
 ~/.local/share/color-schemes/Hyprchroma.colors
 ~/.local/{share,state}/hyprchroma/
-~/.config/omarchy/hooks/{theme-set,font-set}.d/hyprchroma
+~/.config/kaizian/hooks/{theme-set,font-set}.d/hyprchroma
 ~/.local/share/flatpak/overrides/global  Flatpak apps only, when switched on:
     xdg-config/gtk-3.0:ro  xdg-config/gtk-4.0:ro  xdg-config/kdeglobals:ro
     xdg-data/color-schemes:ro  and GTK_THEME unset
@@ -283,7 +283,7 @@ Generated output is never included in backups.
 <browser profile>/chrome/userChrome.css  one @import line, nothing else
 <browser profile>/user.js                one preference line, nothing else
 <Vivaldi profile>/Preferences            the Kaizian theme, selected
-~/.config/omarchy/themes/*/icons.theme   Icons only: "Kaizian-Icons"
+~/.config/kaizian/themes/*/icons.theme   Icons only: "Kaizian-Icons"
 ~/.icons/Kaizian-Icons, ~/.local/share/icons/Kaizian-Icons  Icons only
 ~/.local/share/hyprchroma/icons/         Icons only: folders and covers
 ```
@@ -294,7 +294,7 @@ Theme Sync does not edit your Hyprland config. Bind your own keys in
 `~/.config/hypr/bindings.lua`:
 
 ```lua
-local om = "omarchy-shell org.kaizian.chroma"
+local om = "kaizian-shell org.kaizian.chroma"
 
 o.bind("SUPER + ALT + G", "Theme Sync: toggle GTK", om .. " toggleGtk")
 o.bind("SUPER + ALT + K", "Theme Sync: toggle Qt/KDE", om .. " toggleQtKde")

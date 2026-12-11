@@ -37,8 +37,8 @@ theme_slug() {
 # colours and no backgrounds. Everything here reads the pair.
 theme_dirs() {
   local slug=$1
-  [[ -d $HOME_DIR/.config/omarchy/themes/$slug ]] && printf '%s\n' "$HOME_DIR/.config/omarchy/themes/$slug"
-  [[ -d ${OMARCHY_PATH:-/usr/share/omarchy}/themes/$slug ]] && printf '%s\n' "${OMARCHY_PATH:-/usr/share/omarchy}/themes/$slug"
+  [[ -d $HOME_DIR/.config/kaizian/themes/$slug ]] && printf '%s\n' "$HOME_DIR/.config/kaizian/themes/$slug"
+  [[ -d ${KAIZIAN_PATH:-/usr/share/kaizian}/themes/$slug ]] && printf '%s\n' "${KAIZIAN_PATH:-/usr/share/kaizian}/themes/$slug"
   return 0
 }
 
@@ -85,9 +85,9 @@ themes_list() {
 themes_backgrounds() {
   local theme mine theirs current files
   theme=$(capture kaizian-theme-current)
-  mine="$HOME_DIR/.config/omarchy/backgrounds/$theme"
-  theirs="$HOME_DIR/.local/state/omarchy/current/theme/backgrounds"
-  current=$(readlink -f "$HOME_DIR/.local/state/omarchy/current/background" 2>/dev/null)
+  mine="$HOME_DIR/.config/kaizian/backgrounds/$theme"
+  theirs="$HOME_DIR/.local/state/kaizian/current/theme/backgrounds"
+  current=$(readlink -f "$HOME_DIR/.local/state/kaizian/current/background" 2>/dev/null)
 
   files=$(find -L "$mine" "$theirs" -maxdepth 1 -type f \
     \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' \

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Switch between audio outputs while preserving the mute status
+# kaizian:summary=Switch between audio outputs while preserving the mute status
 
 # Skip the physical sink an active speaker tuning fronts: rotating onto it would
 # silently bypass the tuning rather than pick a different output.

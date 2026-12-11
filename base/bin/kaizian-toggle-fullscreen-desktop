@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle a full screen desktop: hide the top bar and remove the window gaps together
-# omarchy:args=[toggle|on|off]
-# omarchy:examples=kaizian toggle fullscreen desktop | kaizian toggle fullscreen desktop off | kaizian toggle fullscreen desktop on
+# kaizian:summary=Toggle a full screen desktop: hide the top bar and remove the window gaps together
+# kaizian:args=[toggle|on|off]
+# kaizian:examples=kaizian toggle fullscreen desktop | kaizian toggle fullscreen desktop off | kaizian toggle fullscreen desktop on
 
 ACTION="${1:-toggle}"
 

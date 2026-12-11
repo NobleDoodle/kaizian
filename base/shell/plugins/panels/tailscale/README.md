@@ -42,4 +42,4 @@ Renders the Tailscale mark natively as a theme-colored 3×3 dot grid, matching t
 
 ## Add to the bar
 
-This widget ships as first-party plugin `omarchy.tailscale`. Add it with `kaizian plugin enable omarchy.tailscale`, then place it with `kaizian bar move omarchy.tailscale` if desired.
+This widget ships as first-party plugin `kaizian.tailscale`. Add it with `kaizian plugin enable kaizian.tailscale`, then place it with `kaizian bar move kaizian.tailscale` if desired.

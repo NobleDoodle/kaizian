@@ -9,8 +9,8 @@ import "Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "omarchy.monitor"
-  ipcTarget: "omarchy.monitor"
+  moduleName: "kaizian.monitor"
+  ipcTarget: "kaizian.monitor"
   manageIpc: false
 
   // manageIpc: false so this panel can own the single IpcHandler the target
@@ -365,7 +365,7 @@ Panel {
   }
 
   ShellIpc {
-    target: "omarchy.monitor"
+    target: "kaizian.monitor"
 
     function brightness(percent: string): string { return root.brightnessIpc(percent) }
     function state(): string { return root.stateIpc() }
@@ -426,7 +426,7 @@ Panel {
 
   function showBrightnessOsd(percent) {
     if (!bar || !bar.shell) return
-    bar.shell.summon("omarchy.osd", JSON.stringify({
+    bar.shell.summon("kaizian.osd", JSON.stringify({
       icon: "brightness",
       value: percent
     }))

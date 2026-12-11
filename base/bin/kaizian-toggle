@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle Kaizian features between enabled and disabled
-# omarchy:args=<flag-name> [toggle|on|off]
+# kaizian:summary=Toggle Kaizian features between enabled and disabled
+# kaizian:args=<flag-name> [toggle|on|off]
 
 if (($# < 1)); then
   echo "Usage: kaizian-toggle <flag-name> [toggle|on|off]" >&2
@@ -10,7 +10,7 @@ fi
 
 FLAG_NAME="$1"
 ACTION="${2:-toggle}"
-FLAG="$HOME/.local/state/omarchy/toggles/$FLAG_NAME"
+FLAG="$HOME/.local/state/kaizian/toggles/$FLAG_NAME"
 
 enable() {
   mkdir -p "$(dirname "$FLAG")"

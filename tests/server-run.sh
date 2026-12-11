@@ -8,7 +8,7 @@
 #   bash ~/kaizian/tests/server-run.sh --test-only  test the newest ISO in out/
 #   bash ~/kaizian/tests/server-run.sh --look       build the ISO, then screenshot the installer only
 #   bash ~/kaizian/tests/server-run.sh --trial      install from the newest ISO, stage Omarchy 4.6 on
-#                                                     Debian packages (tests/omarchy-trial.sh), boot it
+#                                                     Debian packages (tests/kaizian-trial.sh), boot it
 #   bash ~/kaizian/tests/server-run.sh --trial-again  re-stage the disk already installed, boot it
 #   bash ~/kaizian/tests/server-run.sh --boot         boot the disk already installed (screenshots only)
 #
@@ -47,8 +47,8 @@ sudo systemd-run --unit=kaizian-test --collect \
         if [[ $TRIAL == 2 ]]; then
             echo "== boot $(date -Is)"; VM_MEM=3072 tests/vm-test.sh --boot-only
         elif [[ $TRIAL == 1 ]]; then
-            echo "== omarchy trial stage $(date -Is)"; tests/omarchy-trial.sh
-            echo "== omarchy trial boot $(date -Is)"; VM_MEM=3072 tests/vm-test.sh --boot-only
+            echo "== kaizian trial stage $(date -Is)"; tests/kaizian-trial.sh
+            echo "== kaizian trial boot $(date -Is)"; VM_MEM=3072 tests/vm-test.sh --boot-only
         fi
         echo "== done $(date -Is)"'
 echo "Started. Log: $LOG"

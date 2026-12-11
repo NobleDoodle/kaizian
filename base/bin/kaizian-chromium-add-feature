@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Add a feature to --enable-features in the user's Chrome and Chromium flags files
-# omarchy:args=<feature>
-# omarchy:hidden=true
+# kaizian:summary=Add a feature to --enable-features in the user's Chrome and Chromium flags files
+# kaizian:args=<feature>
+# kaizian:hidden=true
 
 set -euo pipefail
 

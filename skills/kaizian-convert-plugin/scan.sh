@@ -10,7 +10,7 @@ set -uo pipefail
 dir=${1:-}
 [[ -n $dir && -d $dir ]] || { echo "usage: scan.sh <plugin-dir>" >&2; exit 2; }
 dir=$(cd "$dir" && pwd)
-OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+KAIZIAN_PATH=${KAIZIAN_PATH:-/usr/share/kaizian}
 
 declare -A count=()
 total=0
@@ -63,8 +63,8 @@ hit ARCH '\b(pacman|yay|paru|makepkg|expac|paccache|pactree|checkupdates|archlin
 hit DEBIAN '/usr/lib/(security|qt6?/(qml|plugins)|qt/(qml|plugins)|libpam|udev/rules)|system-local-login|system-auth|system-login|/usr/bin/python([^3]|$)|\bplymouth-set-default-theme[^|]*-R\b' "${code_files[@]}"
 
 # kaizian-* commands that still call Arch tools on the tree in use (none on current Kaizian).
-if [[ -d $OMARCHY_PATH/bin ]]; then
-    mapfile -t unported < <(grep -lE '\b(pacman|yay|paru|makepkg|expac)\b' "$OMARCHY_PATH"/bin/kaizian-* 2>/dev/null |
+if [[ -d $KAIZIAN_PATH/bin ]]; then
+    mapfile -t unported < <(grep -lE '\b(pacman|yay|paru|makepkg|expac)\b' "$KAIZIAN_PATH"/bin/kaizian-* 2>/dev/null |
         sed 's|.*/||' | grep -v '^kaizian-pkg-')
     if ((${#unported[@]})); then
         # A plugin may call either name: kaizian-<x>, or the omarchy-<x> compatibility link.

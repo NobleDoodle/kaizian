@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Save incoming Taildrop files and announce them
-# omarchy:args=[--once] [directory]
-# omarchy:examples=kaizian tailscale receive | kaizian tailscale receive --once ~/Desktop
+# kaizian:summary=Save incoming Taildrop files and announce them
+# kaizian:args=[--once] [directory]
+# kaizian:examples=kaizian tailscale receive | kaizian tailscale receive --once ~/Desktop
 
 set -euo pipefail
 
@@ -18,7 +18,7 @@ dir="${1:-${XDG_DOWNLOAD_DIR:-$HOME/Downloads}}"
 # downloads directory: waiting for a delivery can take hours, and everything
 # else that shows up meanwhile is somebody else's file. Same filesystem, so
 # handing the finished file over is a rename.
-staging="$dir/.omarchy-taildrop"
+staging="$dir/.kaizian-taildrop"
 mkdir -p "$staging"
 
 # Take the name by linking to it rather than by looking and then renaming.

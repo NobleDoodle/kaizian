@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Install RetroArch with Debian's libretro cores and a ~/Games ROM directory.
-# omarchy:requires-sudo=true
+# kaizian:summary=Install RetroArch with Debian's libretro cores and a ~/Games ROM directory.
+# kaizian:requires-sudo=true
 
 set -e
 

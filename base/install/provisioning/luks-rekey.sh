@@ -56,7 +56,7 @@ luks_is_luks2() {
 
 # Read calibrated Argon2id parameters staged by the installer so luksAddKey
 # avoids a ~7 s live PBKDF benchmark on first boot. Enforces the same bounds
-# and ownership checks as omarchy-iso's luks_calibration.py; outputs nothing
+# and ownership checks as kaizian-iso's luks_calibration.py; outputs nothing
 # on any mismatch so cryptsetup falls back to its own calibration.
 luks_calibration_args() {
   local device=$1 cal="$PROVISIONING_DIR/luks-calibration.json"
@@ -91,10 +91,10 @@ if (type(iterations) is not int or not 4 <= iterations <= 2**32 - 1
         or type(parallel) is not int or not 1 <= parallel <= 4):
     sys.exit(0)
 meminfo_path = "/proc/meminfo"
-if os.environ.get("OMARCHY_MEMINFO_PATH") and (
-    os.geteuid() != 0 or os.path.realpath(path) != "/var/lib/omarchy/provisioning/luks-calibration.json"
+if os.environ.get("KAIZIAN_MEMINFO_PATH") and (
+    os.geteuid() != 0 or os.path.realpath(path) != "/var/lib/kaizian/provisioning/luks-calibration.json"
 ):
-    meminfo_path = os.environ["OMARCHY_MEMINFO_PATH"]
+    meminfo_path = os.environ["KAIZIAN_MEMINFO_PATH"]
 meminfo = Path(meminfo_path).read_text()
 mem_total = int(re.search(r"^MemTotal:\s+(\d+)", meminfo, re.M)[1])
 mem_avail = int(re.search(r"^MemAvailable:\s+(\d+)", meminfo, re.M)[1])

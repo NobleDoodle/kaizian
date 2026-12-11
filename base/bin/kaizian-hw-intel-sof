@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Detect an Intel SOF-capable audio DSP
+# kaizian:summary=Detect an Intel SOF-capable audio DSP
 
 # Match only the PCI class/subclass/prog-if values Linux intel-dsp-config routes
 # to SOF: 0x040100 (DSP-only multimedia audio) and 0x040380 (HD Audio with DSP).

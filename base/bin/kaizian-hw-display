@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Print the most likely display backlight device.
-# omarchy:examples=kaizian-hw-display
+# kaizian:summary=Print the most likely display backlight device.
+# kaizian:examples=kaizian-hw-display
 
-backlight_path="${OMARCHY_BACKLIGHT_PATH:-/sys/class/backlight}"
+backlight_path="${KAIZIAN_BACKLIGHT_PATH:-/sys/class/backlight}"
 
 # The platform package may name backlights to skip and to prefer (see
 # docs/file-layout.md).
-displays_conf=/usr/share/omarchy-platform/displays.conf
+displays_conf=/usr/share/kaizian-platform/displays.conf
 skips=()
 prefers=()
 if [[ -r $displays_conf ]]; then

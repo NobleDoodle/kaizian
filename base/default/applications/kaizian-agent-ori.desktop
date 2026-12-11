@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Ori
+Comment=Start Ori in a terminal
+Exec=kaizian-agent --agent ori --app-id=org.kaizian.ori
+Icon=kaizian-agent-ori
+X-Kaizian-Titlebar-Icon=kaizian-agent-ori-logo
+StartupWMClass=org.kaizian.ori
+Terminal=false
+Type=Application
+Categories=Development;
+X-Kaizian-Dock-Click=new

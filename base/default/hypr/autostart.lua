@@ -8,7 +8,7 @@ hl.on("hyprland.start", function()
   -- The hidden browser keeps the environment it starts with all session, and a
   -- queued command may need the browser closed, so it starts after both and
   -- out of the way of the first frame.
-  hl.exec_cmd("dbus-update-activation-environment --systemd --all; kaizian-provision-next-boot; sleep 2; systemctl --user start omarchy-browser-prewarm.service")
+  hl.exec_cmd("dbus-update-activation-environment --systemd --all; kaizian-provision-next-boot; sleep 2; systemctl --user start kaizian-browser-prewarm.service")
   hl.exec_cmd("kaizian-powerprofiles-init")
   hl.exec_cmd("kaizian-hyprland-software-rendering")
   hl.exec_cmd(o.launch("kaizian-hyprland-monitor-watch"))

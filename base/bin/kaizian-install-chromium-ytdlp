@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Install the native messaging host for the yt-dlp Chromium extension
+# kaizian:summary=Install the native messaging host for the yt-dlp Chromium extension
 
 set -euo pipefail
 
-HOST_NAME="com.omarchy.ytdlp"
-HOST_PATH="$OMARCHY_PATH/bin/kaizian-chromium-ytdlp-host"
-TEMPLATE="$OMARCHY_PATH/default/chromium/native-messaging-hosts/$HOST_NAME.json"
+HOST_NAME="com.kaizian.ytdlp"
+HOST_PATH="$KAIZIAN_PATH/bin/kaizian-chromium-ytdlp-host"
+TEMPLATE="$KAIZIAN_PATH/default/chromium/native-messaging-hosts/$HOST_NAME.json"
 
 # Chromium-based browser profile roots that use the NativeMessagingHosts layout.
 browser_dirs=(

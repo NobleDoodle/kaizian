@@ -28,8 +28,8 @@ def keyboard_catalog():
 while IFS= read -r choice; do
   IFS="|" read -r _ keymap _ <<<"$choice"
   printf "%s\\t" "$choice"
-  omarchy_keymap_xkb_extra "$keymap" || echo
-done <<<"$OMARCHY_KEYBOARD_LAYOUTS"''', "bash", str(setup.ROOT / "install/provisioning/setup-form.sh")])
+  kaizian_keymap_xkb_extra "$keymap" || echo
+done <<<"$KAIZIAN_KEYBOARD_LAYOUTS"''', "bash", str(setup.ROOT / "install/provisioning/setup-form.sh")])
   # Convert every other keymap through systemd's mapping, as localectl does
   # during install.
   mappings = {}
@@ -191,7 +191,7 @@ def keyboard_values(selected):
 def save_keyboard(selected):
   layouts, variants = keyboard_values(selected)
   config_home = Path(os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config"))
-  path = config_home / "omarchy/keyboard-layouts"
+  path = config_home / "kaizian/keyboard-layouts"
   original = setup.read(path) if path.exists() else None
   group, old_layout, before = setup.live_group()
   group_changed = False

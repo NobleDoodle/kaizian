@@ -218,10 +218,10 @@ Item {
     var list = [
       { glyph: "\uf02d", title: "Read the user guide", note: "Keybindings, defaults, and where every setting lives.", command: ["kaizian-launch-manual"] },
       { glyph: "\uf11c", title: "Learn the keybindings", note: "Super + K lists them all.", command: ["kaizian-menu-keybindings"] },
-      { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["kaizian-shell", "shell", "summon", "omarchy.image-picker", "{\"source\":\"themes\"}"] }
+      { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["kaizian-shell", "shell", "summon", "kaizian.image-picker", "{\"source\":\"themes\"}"] }
     ]
     if (state.online === false)
-      list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["kaizian-shell", "shell", "toggle", "omarchy.network"] })
+      list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["kaizian-shell", "shell", "toggle", "kaizian.network"] })
     if (state.fingerprint === true)
       list.push({ glyph: "\uf577", title: "Set up fingerprint", note: "Unlock and sudo with a touch.", command: ["kaizian-setup-security-fingerprint"] })
     list.push({ glyph: "\uf013", title: "Open Settings", note: "Everything else, in one place.", command: ["kaizian-settings"] })
@@ -489,7 +489,7 @@ Item {
                   radius: root.px(8)
                   color: connectHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent
                   Text { id: connectLabel; anchors.centerIn: parent; text: "Connect"; color: root.background; font.family: root.fontFamily; font.pixelSize: root.px(14); font.weight: Font.DemiBold }
-                  MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["kaizian-shell", "shell", "toggle", "omarchy.network"]) }
+                  MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["kaizian-shell", "shell", "toggle", "kaizian.network"]) }
                 }
               }
             }

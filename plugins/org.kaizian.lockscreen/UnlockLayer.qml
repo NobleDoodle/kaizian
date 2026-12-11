@@ -7,7 +7,7 @@ import QtQuick
 Item {
   id: layer
 
-  // "fade", "zoom", "rise" or "none", see `omarchy-shell lock unlockAnimation`.
+  // "fade", "zoom", "rise" or "none", see `kaizian-shell lock unlockAnimation`.
   property string animation: "fade"
   property int duration: 400
   property bool active: false

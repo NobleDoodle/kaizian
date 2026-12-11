@@ -153,7 +153,7 @@ pub fn state_directory() -> Result<PathBuf> {
         .filter(|path| path.is_absolute())
         .or_else(|| home_directory().map(|home| home.join(".local/state")))
         .context("Neither XDG_STATE_HOME nor HOME provides an absolute state directory")?;
-    Ok(base.join("omarchy/localsend-controller"))
+    Ok(base.join("kaizian/localsend-controller"))
 }
 
 pub fn default_socket_path() -> Result<PathBuf> {
@@ -161,7 +161,7 @@ pub fn default_socket_path() -> Result<PathBuf> {
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .context("XDG_RUNTIME_DIR is missing or not absolute")?;
-    Ok(runtime.join("omarchy-localsend.sock"))
+    Ok(runtime.join("kaizian-localsend.sock"))
 }
 
 pub fn default_destination() -> Result<PathBuf> {

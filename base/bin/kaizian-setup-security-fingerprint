@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set up fingerprint authentication for sudo, polkit, and lock screen
-# omarchy:args=[--terminal]
-# omarchy:requires-sudo=true
+# kaizian:summary=Set up fingerprint authentication for sudo, polkit, and lock screen
+# kaizian:args=[--terminal]
+# kaizian:requires-sudo=true
 
 set -e
 
@@ -12,7 +12,7 @@ set -e
 # The menu and the first-run invitation start this with no terminal, so with
 # the panel unavailable (its plugin disabled, say) it opens one for itself.
 if [[ ${1:-} != "--terminal" ]]; then
-  if [[ $(kaizian-shell shell summon omarchy.fingerprint 2>/dev/null) == "ok" ]]; then
+  if [[ $(kaizian-shell shell summon kaizian.fingerprint 2>/dev/null) == "ok" ]]; then
     exit 0
   elif [[ ! -t 0 ]]; then
     exec kaizian-launch-floating-terminal-with-presentation "kaizian-setup-security-fingerprint --terminal"
@@ -196,8 +196,8 @@ if (( enroll_status == 0 )); then
     # Editing the stacks up front would leave those machines pointing at
     # pam_fprintd with nothing to match.
     kaizian-apply-fingerprint-pam
-    "$OMARCHY_PATH/bin/kaizian-apply-lock"
-    if [[ ! -f /etc/pam.d/omarchy-lock-fingerprint ]]; then
+    "$KAIZIAN_PATH/bin/kaizian-apply-lock"
+    if [[ ! -f /etc/pam.d/kaizian-lock-fingerprint ]]; then
       echo "Fingerprint enrollment succeeded, but lock-screen configuration could not be confirmed. Run kaizian-apply-lock and try again." >&2
       exit 1
     fi

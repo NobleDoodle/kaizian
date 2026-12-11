@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Returns true if hyprsunset is running.
-# omarchy:hidden=true
+# kaizian:summary=Returns true if hyprsunset is running.
+# kaizian:hidden=true
 
 pgrep -u "$USER" -x hyprsunset >/dev/null

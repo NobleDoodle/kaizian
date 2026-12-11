@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Generate a theme's colors.toml from its alacritty.toml palette
-# omarchy:args=<theme-dir>
-# omarchy:hidden=true
+# kaizian:summary=Generate a theme's colors.toml from its alacritty.toml palette
+# kaizian:args=<theme-dir>
+# kaizian:hidden=true
 
 set -e
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Launch a floating terminal with the Kaizian presentation wrapper
-# omarchy:args=<command>
+# kaizian:summary=Launch a floating terminal with the Kaizian presentation wrapper
+# kaizian:args=<command>
 
 # Export the current theme's gum styling so gum widgets match the active theme
 # even after a theme switch (the inherited environment is captured at login).
@@ -11,4 +11,4 @@ cmd="$*"
 # 130 is the user bailing with Ctrl-C; anything else gets the Done/Failed prompt.
 presentation_script="kaizian-show-logo; $cmd; code=\$?; if (( code != 130 )); then kaizian-show-done \$code; fi"
 
-exec setsid uwsm-app -p OOMPolicy=continue -- xdg-terminal-exec --app-id=org.omarchy.terminal --title=Kaizian -e bash -c "$presentation_script"
+exec setsid uwsm-app -p OOMPolicy=continue -- xdg-terminal-exec --app-id=org.kaizian.terminal --title=Kaizian -e bash -c "$presentation_script"

@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Returns true when the laptop lid is closed
-# omarchy:hidden=true
+# kaizian:summary=Returns true when the laptop lid is closed
+# kaizian:hidden=true
 
-acpi_lid="${OMARCHY_ACPI_LID_PATH:-/proc/acpi/button/lid}"
-input_class="${OMARCHY_INPUT_CLASS_PATH:-/sys/class/input}"
+acpi_lid="${KAIZIAN_ACPI_LID_PATH:-/proc/acpi/button/lid}"
+input_class="${KAIZIAN_INPUT_CLASS_PATH:-/sys/class/input}"
 
 shopt -s nullglob
 acpi_states=("$acpi_lid"/*/state)

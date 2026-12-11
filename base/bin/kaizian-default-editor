@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set the default editor used by kaizian-launch-editor
-# omarchy:args=[plain|code|cursor|zed|sublime_text|helix|vim|emacs|nvim]
-# omarchy:examples=kaizian default editor | kaizian default editor plain | kaizian default editor helix
+# kaizian:summary=Set the default editor used by kaizian-launch-editor
+# kaizian:args=[plain|code|cursor|zed|sublime_text|helix|vim|emacs|nvim]
+# kaizian:examples=kaizian default editor | kaizian default editor plain | kaizian default editor helix
 
 installing=false
 if [[ ${1:-} == "--install" ]]; then
@@ -10,7 +10,7 @@ if [[ ${1:-} == "--install" ]]; then
   shift
 fi
 
-editor_file="$HOME/.local/state/omarchy/defaults/editor"
+editor_file="$HOME/.local/state/kaizian/defaults/editor"
 
 if (($# == 0)); then
   if [[ -f $editor_file ]]; then

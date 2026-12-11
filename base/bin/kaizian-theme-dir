@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Print the directory holding a theme, preferring a user-installed copy
-# omarchy:args=<theme-name>
-# omarchy:examples=kaizian theme dir tokyo-night
+# kaizian:summary=Print the directory holding a theme, preferring a user-installed copy
+# kaizian:args=<theme-name>
+# kaizian:examples=kaizian theme dir tokyo-night
 
 theme="${1:-}"
 
@@ -11,8 +11,8 @@ if [[ -z $theme ]]; then
   exit 1
 fi
 
-if [[ -d $HOME/.config/omarchy/themes/$theme ]]; then
-  echo "$HOME/.config/omarchy/themes/$theme"
+if [[ -d $HOME/.config/kaizian/themes/$theme ]]; then
+  echo "$HOME/.config/kaizian/themes/$theme"
 else
-  echo "$OMARCHY_PATH/themes/$theme"
+  echo "$KAIZIAN_PATH/themes/$theme"
 fi

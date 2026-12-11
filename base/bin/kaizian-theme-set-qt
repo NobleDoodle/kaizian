@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Apply the current theme's icon theme to Qt apps
-# omarchy:hidden=true
+# kaizian:summary=Apply the current theme's icon theme to Qt apps
+# kaizian:hidden=true
 
 set -euo pipefail
 
@@ -21,8 +21,8 @@ fi
 
 # Write through a dotfiles symlink rather than replacing it.
 config=$(realpath "$CONFIG")
-if ! jq --arg icon_theme "$icon_theme" '.theme.iconTheme = $icon_theme' "$config" >"$config.omarchy-tmp"; then
-  rm -f "$config.omarchy-tmp"
+if ! jq --arg icon_theme "$icon_theme" '.theme.iconTheme = $icon_theme' "$config" >"$config.kaizian-tmp"; then
+  rm -f "$config.kaizian-tmp"
   exit 1
 fi
-mv "$config.omarchy-tmp" "$config"
+mv "$config.kaizian-tmp" "$config"

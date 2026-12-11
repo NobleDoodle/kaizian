@@ -27,4 +27,4 @@ fi
 # export OMASNAP_SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
 
 # Use a custom directory for screenrecordings (remember to make the directory!)
-# export OMARCHY_SCREENRECORD_DIR="$HOME/Videos/Screencasts"
+# export KAIZIAN_SCREENRECORD_DIR="$HOME/Videos/Screencasts"

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Sync the generated Kaizian theme to the Herdr desktop app
-# omarchy:args=[--activate]
-# omarchy:hidden=true
+# kaizian:summary=Sync the generated Kaizian theme to the Herdr desktop app
+# kaizian:args=[--activate]
+# kaizian:hidden=true
 
 set -euo pipefail
 
@@ -15,9 +15,9 @@ case "${1:-}" in
 esac
 (( $# <= 1 )) || exit 1
 
-source_path="$HOME/.local/state/omarchy/current/theme/herdr-app.json"
+source_path="$HOME/.local/state/kaizian/current/theme/herdr-app.json"
 app_home="${HERDR_APP_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app}"
-theme_path="$app_home/themes/omarchy.json"
+theme_path="$app_home/themes/kaizian.json"
 
 # Do not create state for an app the person has never opened.
 if [[ ! -d $app_home ]]; then
@@ -44,7 +44,7 @@ fi
 # Theme setters release this lock before running app helpers. Hold it through
 # publication so a setter cannot swap the source directory mid-read and an
 # older helper cannot publish after a newer helper.
-exec {theme_lock}>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
+exec {theme_lock}>"${XDG_RUNTIME_DIR:-/tmp}/kaizian-theme-set.lock"
 flock "$theme_lock"
 if [[ ! -f $source_path ]]; then
   echo "Skipping Herdr theme: refresh the current Kaizian theme to generate its palette." >&2
@@ -80,7 +80,7 @@ fi
 # staging while it does; it selects whichever palette is current at that time.
 flock -u "$theme_lock"
 if (( activate == 1 )); then
-  if ! HERDR_APP_HOME="$app_home" herdr-app do app.theme --name omarchy; then
+  if ! HERDR_APP_HOME="$app_home" herdr-app do app.theme --name kaizian; then
     echo "Kaizian was published. Open Herdr and rerun with --activate to select it." >&2
     exit 1
   fi

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Print the OEM Windows product key stored in firmware
-# omarchy:requires-sudo=true
+# kaizian:summary=Print the OEM Windows product key stored in firmware
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
-MSDM=${OMARCHY_MSDM_PATH:-/sys/firmware/acpi/tables/MSDM}
+MSDM=${KAIZIAN_MSDM_PATH:-/sys/firmware/acpi/tables/MSDM}
 
 if [[ ! -e $MSDM ]]; then
   echo "No Windows license key found in firmware." >&2

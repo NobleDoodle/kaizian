@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Turn on BlueZ device privacy so Bluetooth LE controllers keep their pairing
-# omarchy:requires-sudo=true
-# omarchy:hidden=true
+# kaizian:summary=Turn on BlueZ device privacy so Bluetooth LE controllers keep their pairing
+# kaizian:requires-sudo=true
+# kaizian:hidden=true
 
 set -e
 

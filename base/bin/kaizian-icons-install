@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Install an icon set from a git repository
-# omarchy:args=[git-repo-url]
-# omarchy:examples=kaizian icons install https://github.com/example/omarchy-example-icons.git
-# omarchy:examples=kaizian icons install git@github.com:example/omarchy-example-icons.git
+# kaizian:summary=Install an icon set from a git repository
+# kaizian:args=[git-repo-url]
+# kaizian:examples=kaizian icons install https://github.com/example/omarchy-example-icons.git
+# kaizian:examples=kaizian icons install git@github.com:example/kaizian-example-icons.git
 
 if [[ -z $1 ]]; then
   REPO_URL=$(gum input --placeholder="$(kaizian-i18n icons.repoPlaceholder)" --header="")
@@ -20,18 +20,18 @@ fi
 # checker leaves this non-zero, which refuses the URL rather than cloning it.
 kaizian-git-url-check "$REPO_URL" || exit 1
 
-SETS_DIR="$HOME/.config/omarchy/icons"
+SETS_DIR="$HOME/.config/kaizian/icons"
 
 # Strip user@host: prefix from scp-style SSH URLs so basename sees just the
 # path, as kaizian-theme-install does.
 REPO_PATH="$REPO_URL"
 [[ $REPO_PATH != *"://"* && $REPO_PATH == *:* && ${REPO_PATH%%:*} != */* ]] && REPO_PATH="${REPO_PATH#*:}"
-SET_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^omarchy-//; s/-icons$//' | tr '[:upper:]' '[:lower:]')
+SET_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^kaizian-//; s/-icons$//' | tr '[:upper:]' '[:lower:]')
 SET_PATH="$SETS_DIR/$SET_NAME"
 
 # The name comes from the URL and is joined into a path that is replaced, so
 # it is held to the characters a set name needs: a repo called `..` would take
-# ~/.config/omarchy with it. The locale is pinned so the bracket
+# ~/.config/kaizian with it. The locale is pinned so the bracket
 # ranges are the ASCII ones written here. A set may not take the name of
 # `original`, which always means no icon set at all.
 if ! (LC_ALL=C; [[ $SET_NAME =~ ^[a-z0-9_][a-z0-9._+-]*$ ]]) || [[ $SET_NAME == "original" ]]; then
@@ -63,7 +63,7 @@ fi
 # Cloned beside the sets and moved into place once it is whole, so a clone that
 # fails leaves the set that was there as it was.
 mkdir -p "$SETS_DIR"
-staging=$(mktemp -d "$HOME/.config/omarchy/.icons-install.XXXXXX")
+staging=$(mktemp -d "$HOME/.config/kaizian/.icons-install.XXXXXX")
 trap 'rm -rf "$staging"' EXIT
 
 if ! git clone -- "$REPO_URL" "$staging/$SET_NAME"; then

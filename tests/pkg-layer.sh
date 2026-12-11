@@ -45,8 +45,8 @@ sudo podman run --rm --memory=3g -v "$REPO":/src:ro,Z docker.io/library/debian:t
     t "present: openai-codex"                                    0 kaizian-pkg-present openai-codex
     t "curated agent: claude-code via its own installer"         0 kaizian-pkg-add-curated claude-code
     t "claude on PATH"                                           0 bash -c "claude --version"
-    t "queue: deferred add writes the queue"                     0 env OMARCHY_PKG_DEFER=1 OMARCHY_PKG_QUEUE_FILE=/tmp/q kaizian-pkg-add rlwrap
-    t "queue: next add flushes it"                               0 env OMARCHY_PKG_QUEUE_FILE=/tmp/q kaizian-pkg-add
+    t "queue: deferred add writes the queue"                     0 env KAIZIAN_PKG_DEFER=1 KAIZIAN_PKG_QUEUE_FILE=/tmp/q kaizian-pkg-add rlwrap
+    t "queue: next add flushes it"                               0 env KAIZIAN_PKG_QUEUE_FILE=/tmp/q kaizian-pkg-add
     t "present: rlwrap from the queue"                           0 kaizian-pkg-present rlwrap
     echo "pkg-layer: $pass ok, $fail failed"
     ((fail == 0))'

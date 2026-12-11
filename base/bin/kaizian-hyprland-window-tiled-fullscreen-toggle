@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle tiled fullscreen for the focused Hyprland window
+# kaizian:summary=Toggle tiled fullscreen for the focused Hyprland window
 
 set -euo pipefail
 

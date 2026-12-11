@@ -11,7 +11,7 @@ Item {
   property string keys: ""
   property string description: ""
   property string command: ""
-  property string source: "omarchy"
+  property string source: "kaizian"
 
   signal removeRequested()
   signal disableRequested()

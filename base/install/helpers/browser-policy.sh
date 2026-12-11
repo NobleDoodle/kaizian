@@ -85,28 +85,28 @@ browser_policy_low_memory() {
   # and larger machines user-controlled.
   local low_memory_kib=9437184
 
-  # Image builds run on the build host, not the target machine; omarchy-provision-owner
+  # Image builds run on the build host, not the target machine; kaizian-provision-owner
   # re-runs browser_policy_setup_dir on the target machine's first boot.
-  (( EUID != 0 )) && image_root=${OMARCHY_IMAGE_ROOT:-}
-  [[ ! -e $image_root/var/lib/omarchy/image/target ]] || return 1
+  (( EUID != 0 )) && image_root=${KAIZIAN_IMAGE_ROOT:-}
+  [[ ! -e $image_root/var/lib/kaizian/image/target ]] || return 1
 
-  total_kib=$(awk '$1 == "MemTotal:" { print $2; exit }' "${OMARCHY_MEMINFO:-/proc/meminfo}" 2>/dev/null)
+  total_kib=$(awk '$1 == "MemTotal:" { print $2; exit }' "${KAIZIAN_MEMINFO:-/proc/meminfo}" 2>/dev/null)
   [[ $total_kib =~ ^[0-9]+$ ]] && (( total_kib > 0 && total_kib <= low_memory_kib ))
 }
 
-# Links reach the browser through omarchy-browser.desktop, so the browser never
+# Links reach the browser through kaizian-browser.desktop, so the browser never
 # sees itself as the default. Hide its check and its button to become one, which
 # would rewrite mimeapps.list behind Kaizian's back.
 browser_policy_install_defaults() {
   local policy_dir=$1
-  local policies=${2:-$OMARCHY_PATH/default/chromium/policies/omarchy.json}
+  local policies=${2:-$KAIZIAN_PATH/default/chromium/policies/kaizian.json}
 
-  as_root install -m 644 -o root -g root -T "$policies" "$policy_dir/omarchy.json"
+  as_root install -m 644 -o root -g root -T "$policies" "$policy_dir/kaizian.json"
 
   # Google Chrome ignores --load-extension, so its policy installs the bundled
   # extensions from the CRXs Kaizian ships instead.
   if [[ $policy_dir == "/etc/opt/chrome/policies/managed" ]]; then
-    as_root install -m 644 -o root -g root -T "$OMARCHY_PATH/default/chromium/policies/chrome-extensions.json" "$policy_dir/omarchy-extensions.json"
+    as_root install -m 644 -o root -g root -T "$KAIZIAN_PATH/default/chromium/policies/chrome-extensions.json" "$policy_dir/kaizian-extensions.json"
   fi
 
   # On <=8 GiB machines, enforce Memory Saver in Balanced mode for Chrome,
@@ -114,9 +114,9 @@ browser_policy_install_defaults() {
   # HighEfficiencyModeEnabled and MemorySaverModeSavings mandatory-only, so
   # policies/recommended/ ignores them; per-site exceptions stay editable.
   if browser_policy_low_memory; then
-    as_root install -m 644 -o root -g root -T "$OMARCHY_PATH/default/chromium/policies/omarchy-low-memory.json" "$policy_dir/omarchy-low-memory.json"
+    as_root install -m 644 -o root -g root -T "$KAIZIAN_PATH/default/chromium/policies/kaizian-low-memory.json" "$policy_dir/kaizian-low-memory.json"
   else
-    as_root rm -f "$policy_dir/omarchy-low-memory.json"
+    as_root rm -f "$policy_dir/kaizian-low-memory.json"
   fi
 }
 
@@ -125,14 +125,14 @@ browser_policy_install_defaults() {
 # left off" bar has nothing to ask.
 browser_policy_install_recommended() {
   local managed_dir=$1
-  local policies=${2:-$OMARCHY_PATH/default/chromium/policies/omarchy-recommended.json}
+  local policies=${2:-$KAIZIAN_PATH/default/chromium/policies/kaizian-recommended.json}
   local dir=${managed_dir%/managed}/recommended
 
   [[ $managed_dir == */managed ]] || return 0
 
   browser_policy_setup_parent "$dir"
   browser_policy_purge_dir "$dir"
-  as_root install -m 644 -o root -g root -T "$policies" "$dir/omarchy.json"
+  as_root install -m 644 -o root -g root -T "$policies" "$dir/kaizian.json"
 }
 
 browser_policy_setup_dir() {
@@ -211,7 +211,7 @@ browser_policy_firefox_hardened() {
 
 browser_policy_install_firefox_policies() {
   local distribution_dir=$1
-  local policies=${2:-$OMARCHY_PATH/default/firefox/policies.json}
+  local policies=${2:-$KAIZIAN_PATH/default/firefox/policies.json}
 
   as_root install -m 644 -o root -g root -T "$policies" "$distribution_dir/policies.json"
 }
@@ -246,7 +246,7 @@ browser_policy_firefox_disable_app_update() {
 
 browser_policy_setup_firefox_distribution() {
   local distribution_dir=$1
-  local policies=${2:-$OMARCHY_PATH/default/firefox/policies.json}
+  local policies=${2:-$KAIZIAN_PATH/default/firefox/policies.json}
 
   browser_policy_setup_parent "$distribution_dir"
   browser_policy_purge_dir "$distribution_dir"

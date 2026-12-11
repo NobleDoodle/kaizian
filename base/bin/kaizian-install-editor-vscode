@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Install VS Code and configure Kaizian defaults for secrets, updates, and theme
+# kaizian:summary=Install VS Code and configure Kaizian defaults for secrets, updates, and theme
 
 echo "Installing VSCode..."
 kaizian-pkg-add visual-studio-code

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=List webcam devices that support video capture
-# omarchy:hidden=true
+# kaizian:summary=List webcam devices that support video capture
+# kaizian:hidden=true
 
 capture_capable() {
   local device="$1"

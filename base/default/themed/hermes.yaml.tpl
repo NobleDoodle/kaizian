@@ -1,4 +1,4 @@
-name: omarchy
+name: kaizian
 description: Kaizian system theme
 colors:
   background: "{{ background }}"

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Display annotated Tmux keybindings using an interactive search menu.
-# omarchy:args=[--print|-p] [--config <path>]
+# kaizian:summary=Display annotated Tmux keybindings using an interactive search menu.
+# kaizian:args=[--print|-p] [--config <path>]
 
 print_only=false
 config_file="${TMUX_CONF:-$HOME/.config/tmux/tmux.conf}"
@@ -24,7 +24,7 @@ while (($#)); do
 done
 
 if [[ ! -f $config_file ]]; then
-  default_config="$OMARCHY_PATH/config/tmux/tmux.conf"
+  default_config="$KAIZIAN_PATH/config/tmux/tmux.conf"
 
   if [[ -f $default_config ]]; then
     config_file="$default_config"
@@ -149,7 +149,7 @@ output_keybindings() {
   fi
 
   local cache_dir cache_name cache_file hash _ tmp_file
-  cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy"
+  cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/kaizian"
   read -r hash _ < <(
     {
       printf 'v1\n'

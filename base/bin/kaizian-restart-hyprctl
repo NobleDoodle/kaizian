@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Reload the Hyprland configuration, from inside or outside the session.
+# kaizian:summary=Reload the Hyprland configuration, from inside or outside the session.
 
 # Outside the session (ssh, a remotely started herdr) there is no instance
 # signature, so reach the running Hyprland directly.
@@ -13,8 +13,8 @@ fi
 # Callers that run mid-update (such as kaizian-theme-refresh during migrations)
 # opt in to skip reloading a compositor whose binary was replaced on disk,
 # keeping kaizian-hyprland-reload-guard's suppression intact.
-if [[ ${OMARCHY_RELOAD_SKIP_REPLACED:-} == "1" ]]; then
-  proc_root="${OMARCHY_RESTART_HYPRCTL_PROC_ROOT:-/proc}"
+if [[ ${KAIZIAN_RELOAD_SKIP_REPLACED:-} == "1" ]]; then
+  proc_root="${KAIZIAN_RESTART_HYPRCTL_PROC_ROOT:-/proc}"
   hypr_dir="${XDG_RUNTIME_DIR:-/run/user/$UID}/hypr"
   pid=""
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=List discovered shell plugins
-# omarchy:group=plugin
-# omarchy:args=[--json]
+# kaizian:summary=List discovered shell plugins
+# kaizian:group=plugin
+# kaizian:args=[--json]
 
 set -euo pipefail
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Install the Epic Games Launcher with graphics drivers.
-# omarchy:requires-sudo=true
+# kaizian:summary=Install the Epic Games Launcher with graphics drivers.
+# kaizian:requires-sudo=true
 
 set -e
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Install the Herdr desktop app from its official installer
+# kaizian:summary=Install the Herdr desktop app from its official installer
 
 set -euo pipefail
 
@@ -23,7 +23,7 @@ sh "$installer"
 kaizian-theme-set-icons || true
 
 # An updated user's current theme may have been staged before this template existed.
-if [[ ! -f $HOME/.local/state/omarchy/current/theme/herdr-app.json ]]; then
+if [[ ! -f $HOME/.local/state/kaizian/current/theme/herdr-app.json ]]; then
   kaizian-theme-refresh
 fi
 

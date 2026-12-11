@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Choose which Claude, Codex, or Grok account sessions use
-# omarchy:args=[claude|codex|grok] [account|next]
-# omarchy:examples=kaizian agent account use work | kaizian agent account use main | kaizian agent account use codex next
+# kaizian:summary=Choose which Claude, Codex, or Grok account sessions use
+# kaizian:args=[claude|codex|grok] [account|next]
+# kaizian:examples=kaizian agent account use work | kaizian agent account use main | kaizian agent account use codex next
 
 set -uo pipefail
 
 # The provider can be left out when it's your default agent:
-# `omarchy agent account use work`.
+# `kaizian agent account use work`.
 if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" ]]; then
   default=$(kaizian-default-agent)
   [[ $default == "claude" || $default == "codex" || $default == "grok" ]] && set -- "$default" "$@"

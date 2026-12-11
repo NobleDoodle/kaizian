@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the default coding agent with a prompt
-# omarchy:args=[--inline] <prompt...>
-# omarchy:examples=kaizian agent prompt "Review this project"
+# kaizian:summary=Launch the default coding agent with a prompt
+# kaizian:args=[--inline] <prompt...>
+# kaizian:examples=kaizian agent prompt "Review this project"
 
-# Prompts live here rather than on `omarchy agent`, where a bare prompt would
+# Prompts live here rather than on `kaizian agent`, where a bare prompt would
 # shadow the subcommands under that group.
 
 set -euo pipefail

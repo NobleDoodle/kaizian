@@ -1,6 +1,6 @@
 #!/usr/bin/python3
-# omarchy:summary=Detect whether Hyprland renders on the CPU (llvmpipe or softpipe) instead of a GPU
-# omarchy:args=[--print]
+# kaizian:summary=Detect whether Hyprland renders on the CPU (llvmpipe or softpipe) instead of a GPU
+# kaizian:args=[--print]
 """Exit 0 when the session's GL renderer is a software rasterizer, 1 when it
 is a GPU, and 2 when the renderer can't be read. --print also writes the GL
 renderer's name.

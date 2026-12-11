@@ -3,7 +3,7 @@
 set -euo pipefail
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-target_dir="${CARGO_TARGET_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-localsend/target}"
+target_dir="${CARGO_TARGET_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/kaizian-localsend/target}"
 manifest="$repo_root/controller/Cargo.toml"
 
 "$repo_root/scripts/test-launcher"
@@ -18,6 +18,6 @@ if command -v qmllint >/dev/null 2>&1; then
     "$repo_root/widget/LocalSendBar.qml"
 fi
 
-if command -v omarchy >/dev/null 2>&1; then
-  omarchy plugin validate "$repo_root"
+if command -v kaizian >/dev/null 2>&1; then
+  kaizian plugin validate "$repo_root"
 fi

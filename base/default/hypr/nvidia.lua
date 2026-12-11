@@ -1,9 +1,9 @@
 local paths = require("default.hypr.paths")
 
-local nvidia = paths.omarchy_path .. "/bin/kaizian-hw-nvidia"
-local nvidia_display = paths.omarchy_path .. "/bin/kaizian-hw-nvidia-display"
-local nvidia_gsp = paths.omarchy_path .. "/bin/kaizian-hw-nvidia-gsp"
-local nvidia_without_gsp = paths.omarchy_path .. "/bin/kaizian-hw-nvidia-without-gsp"
+local nvidia = paths.kaizian_path .. "/bin/kaizian-hw-nvidia"
+local nvidia_display = paths.kaizian_path .. "/bin/kaizian-hw-nvidia-display"
+local nvidia_gsp = paths.kaizian_path .. "/bin/kaizian-hw-nvidia-gsp"
+local nvidia_without_gsp = paths.kaizian_path .. "/bin/kaizian-hw-nvidia-without-gsp"
 
 -- These detectors read cached sysfs IDs rather than shelling out to lspci.
 -- lspci reads PCI config space, which resumes a runtime-suspended GPU, and on a

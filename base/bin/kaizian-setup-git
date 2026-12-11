@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set the name and email for your git commits, and sign in to GitHub
-# omarchy:args=[--name <name>] [--email <email>]
-# omarchy:examples=kaizian setup git | kaizian setup git --name "Jane Doe" --email jane@example.com
+# kaizian:summary=Set the name and email for your git commits, and sign in to GitHub
+# kaizian:args=[--name <name>] [--email <email>]
+# kaizian:examples=kaizian setup git | kaizian setup git --name "Jane Doe" --email jane@example.com
 
 set -e
 

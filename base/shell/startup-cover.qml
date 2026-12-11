@@ -27,7 +27,7 @@ ShellRoot {
   // The first login after first-boot setup comes from setup's last frame, not
   // from the splash: the picture setup painted as it finished, which this shows
   // in place of the logo and bar (kaizian-launch-shell).
-  readonly property string setupPicture: Quickshell.env("OMARCHY_STARTUP_COVER_IMAGE") || ""
+  readonly property string setupPicture: Quickshell.env("KAIZIAN_STARTUP_COVER_IMAGE") || ""
   readonly property real startProgress: Math.min(Math.max(Number(splashBar) || 0, 0), 0.95)
   // Fake progress, as nothing reports how far startup has got: from rest at
   // startProgress it picks up within half a second, then slows as it nears
@@ -82,7 +82,7 @@ ShellRoot {
 
   FileView {
     id: splashProgress
-    path: "/run/omarchy-splash-progress"
+    path: "/run/kaizian-splash-progress"
     blockLoading: true
     watchChanges: false
     printErrors: false
@@ -90,7 +90,7 @@ ShellRoot {
 
   FileView {
     id: splashScaleFile
-    path: "/run/omarchy-splash-scale"
+    path: "/run/kaizian-splash-scale"
     blockLoading: true
     watchChanges: false
     printErrors: false
@@ -146,7 +146,7 @@ ShellRoot {
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-      WlrLayershell.namespace: "omarchy-background"
+      WlrLayershell.namespace: "kaizian-background"
 
       // No pointer over the startup cover, as over the splash: the cover takes
       // the pointer, which also keeps clicks off the desktop it hides.
@@ -190,7 +190,7 @@ ShellRoot {
           anchors.centerIn: parent
           width: Math.min(810, Math.max(0, parent.width / cover.splashUnit - 80)) * cover.splashUnit
           height: width * 19 / 81
-          source: Util.fileUrl(Quickshell.env("OMARCHY_PATH") + "/default/splash/ui/Logo.qml")
+          source: Util.fileUrl(Quickshell.env("KAIZIAN_PATH") + "/default/splash/ui/Logo.qml")
           onLoaded: item.color = Qt.binding(() => Commons.Color.splashAccent)
         }
 

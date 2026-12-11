@@ -26,7 +26,7 @@ hyprchroma_trusted_path() {
       (( overflow >= inside && overflow < inside + count )) && unmapped=""
     done < /proc/self/uid_map
   fi
-  for directory in /usr/bin /usr/share/omarchy/bin; do
+  for directory in /usr/bin /usr/share/kaizian/bin; do
     [[ -d $directory ]] || continue
     read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
     # Root, or an owner not mapped into this namespace: under systemd's
@@ -37,7 +37,7 @@ hyprchroma_trusted_path() {
   done
   # With stat itself unavailable there is nothing to validate against, so fall
   # back to the same fixed identities rather than to the inherited PATH.
-  printf '%s' "${trusted:-/usr/bin:/usr/share/omarchy/bin}"
+  printf '%s' "${trusted:-/usr/bin:/usr/share/kaizian/bin}"
 }
 PATH=$(hyprchroma_trusted_path)
 export PATH
@@ -121,13 +121,13 @@ contrasting_fg() {
 
 # Kaizian themes each name an icon theme in icons.theme, but nothing in Kaizian
 # applies it, so KDE and GTK drift apart or fall back to whatever was set last.
-omarchy_icon_theme() {
-  local name_file="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name"
+kaizian_icon_theme() {
+  local name_file="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/current/theme.name"
   [[ -f $name_file ]] || return 0
   local slug directory value
   slug=$(tr -d "\\n" <"$name_file")
   [[ -n $slug ]] || return 0
-  directory=$(omarchy theme dir "$slug" 2>/dev/null) || return 0
+  directory=$(kaizian theme dir "$slug" 2>/dev/null) || return 0
   [[ -f "$directory/icons.theme" ]] || return 0
   value=$(tr -d "\\n" <"$directory/icons.theme")
   [[ $value =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || return 0
@@ -142,12 +142,12 @@ omarchy_icon_theme() {
   printf "%s" "$value"
 }
 
-# Kaizian owns the monospace font (omarchy font set), but it only rewrites
+# Kaizian owns the monospace font (kaizian font set), but it only rewrites
 # terminal configs and fontconfig -- it never touches gsettings, so the GTK
 # monospace font goes stale the moment the font changes.
-omarchy_font() {
+kaizian_font() {
   local value
-  value=$(omarchy font current 2>/dev/null) || return 0
+  value=$(kaizian font current 2>/dev/null) || return 0
   value=${value//$'\n'/}
   [[ -n $value ]] || return 0
   [[ $value =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]*$ ]] || return 0
@@ -511,13 +511,13 @@ fi
 set_interface color-scheme "$color_scheme"
 set_interface accent-color "$gnome_accent"
 
-icon_theme=$(omarchy_icon_theme sync-gtk-theme)
+icon_theme=$(kaizian_icon_theme sync-gtk-theme)
 if [[ -n $icon_theme ]]; then
   set_interface icon-theme "$icon_theme"
 fi
 
 # Only the family follows Kaizian; the point size stays whatever the user chose.
-monospace_font=$(omarchy_font)
+monospace_font=$(kaizian_font)
 if [[ -n $monospace_font ]]; then
   current_monospace=$(gsettings get org.gnome.desktop.interface monospace-font-name 2>/dev/null || printf "''")
   current_monospace=${current_monospace#\'}

@@ -21,7 +21,7 @@ program it merely installs is almost always that program's or Debian's.
 
 Kaizian's sphere of control:
 
-- the `kaizian` / `omarchy` commands and everything in `/usr/share/omarchy` and `/usr/share/kaizian`
+- the `kaizian` / `kaizian` commands and everything in `/usr/share/kaizian` and `/usr/share/kaizian`
 - the shell, its plugins (Buoybar, Pocket, kaizian-runner, Lockscreen Settings, Theme Sync,
   msn-ctrl), Settings and Welcome
 - the Hyprland, terminal and application configuration it ships, and its themes
@@ -64,8 +64,8 @@ the description: `kaizian capture screenshot region`, or `kaizian screenrecord -
 and `kaizian screenrecord --stop-recording`. Keep recordings short and on the misbehavior, and
 check that nothing private is on screen. Attach them with `gh --attach` (below).
 
-For screen-recording failures, rerun with `OMARCHY_SCREENRECORD_DEBUG=true` and include
-`$XDG_RUNTIME_DIR/omarchy-screenrecord.log`.
+For screen-recording failures, rerun with `KAIZIAN_SCREENRECORD_DEBUG=true` and include
+`$XDG_RUNTIME_DIR/kaizian-screenrecord.log`.
 
 ## Search Before Filing
 
@@ -124,7 +124,7 @@ rather than inventing a version string.
 
 ## Submitting a PR
 
-Never develop against `/usr/share/omarchy` or `/usr/share/kaizian`. Clone a working copy:
+Never develop against `/usr/share/kaizian` or `/usr/share/kaizian`. Clone a working copy:
 
 ```bash
 gh repo fork NobleDoodle/kaizian --clone

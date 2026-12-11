@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Clone a built-in Kaizian shell plugin into your own config
-# omarchy:group=plugin
-# omarchy:args=<source-id> [--edit]
+# kaizian:summary=Clone a built-in Kaizian shell plugin into your own config
+# kaizian:group=plugin
+# kaizian:args=<source-id> [--edit]
 
 set -euo pipefail
 
-PLUGINS_DIR="$HOME/.config/omarchy/plugins"
+PLUGINS_DIR="$HOME/.config/kaizian/plugins"
 
 fail() {
   echo "kaizian-plugin-clone: $*" >&2
@@ -45,7 +45,7 @@ copy_plugin() {
   done < <(jq -r '
     [
       (.entryPoints[] | {source: ., target: .}),
-      (.omarchy.clonePaths[]? | {source: .source, target: .target})
+      (.kaizian.clonePaths[]? | {source: .source, target: .target})
     ] | unique_by(.target)[] | [.source, .target] | @tsv
   ' "$manifest")
 }
@@ -70,20 +70,20 @@ update_manifest() {
       else
         .
       end |
-      .omarchy = (
-        (if (.omarchy | type) == "object" then .omarchy else {} end) +
+      .kaizian = (
+        (if (.kaizian | type) == "object" then .kaizian else {} end) +
         { clonedFrom: $sourceId }
       ) |
-      del(.omarchy.clonePaths)
+      del(.kaizian.clonePaths)
     ' "$manifest" >"$manifest.tmp"
   mv "$manifest.tmp" "$manifest"
 }
 
 usage() {
   cat <<USAGE
-Usage: omarchy plugin clone <source-id> [--edit]
+Usage: kaizian plugin clone <source-id> [--edit]
 
-Copies a built-in plugin into ~/.config/omarchy/plugins/<username>.<id>/ so you
+Copies a built-in plugin into ~/.config/kaizian/plugins/<username>.<id>/ so you
 can edit it freely. The clone keeps all of the source plugin's files and kinds
 and uses "My <name>" as its display name, then replaces the built-in with the
 clone. The username prefix keeps the id yours, so a shared clone does not
@@ -128,7 +128,7 @@ source_info=$(kaizian-plugin-catalog | jq -r --arg id "$source_id" '
 [[ -n $source_info ]] || fail "unknown built-in plugin: $source_id"
 IFS=$'\t' read -r source_dir source_manifest source_name <<<"$source_info"
 
-new_id="${USER:-$(id -un)}.${source_id#omarchy.}"
+new_id="${USER:-$(id -un)}.${source_id#kaizian.}"
 display_name="My $source_name"
 target_dir="$PLUGINS_DIR/$new_id"
 [[ ! -e $target_dir && ! -L $target_dir ]] || fail "$target_dir already exists"

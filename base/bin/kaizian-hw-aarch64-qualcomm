@@ -1,6 +1,6 @@
 #!/bin/bash -p
 
-# omarchy:summary=Detect whether the computer is a Qualcomm Snapdragon machine.
+# kaizian:summary=Detect whether the computer is a Qualcomm Snapdragon machine.
 
 # Callers run this by absolute path, from systemd and from the shell, so use the
 # detector shipped beside it rather than whichever one PATH finds. -p keeps a

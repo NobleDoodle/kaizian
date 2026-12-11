@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Silence crash notifications for one program, or list what is silenced
-# omarchy:args=[--] [<program>] [on|off|toggle]
-# omarchy:examples=kaizian crash mute | kaizian crash mute hyprland | kaizian crash mute /usr/bin/hyprland | kaizian crash mute hyprland off
+# kaizian:summary=Silence crash notifications for one program, or list what is silenced
+# kaizian:args=[--] [<program>] [on|off|toggle]
+# kaizian:examples=kaizian crash mute | kaizian crash mute hyprland | kaizian crash mute /usr/bin/hyprland | kaizian crash mute hyprland off
 
 # The flag kaizian-crash-watch reads before announcing a crash. Muting is per
 # program; Trigger > Toggle > Crash Capture is the switch for all of them.
 
 set -uo pipefail
 
-readonly MUTES="$HOME/.local/state/omarchy/toggles/crash-ignore"
+readonly MUTES="$HOME/.local/state/kaizian/toggles/crash-ignore"
 
 usage() {
   echo "Usage: kaizian crash mute [--] [<program>] [on|off|toggle]" >&2
@@ -32,7 +32,7 @@ list() {
 }
 
 # A program may be named -h, and the router answers that with its own help
-# before this ever runs. `omarchy crash mute -- -h` is the way through.
+# before this ever runs. `kaizian crash mute -- -h` is the way through.
 [[ ${1:-} == "--" ]] && shift
 
 if (($# == 0)); then

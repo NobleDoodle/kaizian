@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Control a Bluetooth device
-# omarchy:group=bluetooth
-# omarchy:args=[pair|connect|disconnect|forget] <address>
-# omarchy:examples=kaizian bluetooth device connect 00:11:22:33:44:55
+# kaizian:summary=Control a Bluetooth device
+# kaizian:group=bluetooth
+# kaizian:args=[pair|connect|disconnect|forget] <address>
+# kaizian:examples=kaizian bluetooth device connect 00:11:22:33:44:55
 
 set -e
 

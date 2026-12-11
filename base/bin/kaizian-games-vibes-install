@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Install a game into Game Vibes from a git repository
-# omarchy:args=[git-repo-url]
-# omarchy:examples=kaizian games vibes install https://github.com/example/omarchy-snake-game.git
+# kaizian:summary=Install a game into Game Vibes from a git repository
+# kaizian:args=[git-repo-url]
+# kaizian:examples=kaizian games vibes install https://github.com/example/omarchy-snake-game.git
 
 # A game someone shares is a git repository with the game's index.html at its
-# root, as the omarchy-make-game skill makes them. It's cloned into ~/Games/vibes, named
+# root, as the kaizian-make-game skill makes them. It's cloned into ~/Games/vibes, named
 # after the repository, and opened in Game Vibes.
 
 if [[ -z $1 ]]; then
@@ -22,11 +22,11 @@ fi
 kaizian-git-url-check "$REPO_URL" || exit 1
 
 # Named as kaizian-theme-install names a theme: the repository's own name,
-# without the scp-style host, an omarchy- prefix or a -game suffix. It becomes
+# without the scp-style host, an kaizian- prefix or a -game suffix. It becomes
 # a folder and a name passed around, so it is held to what a game's name is.
 REPO_PATH="$REPO_URL"
 [[ $REPO_PATH != *"://"* && $REPO_PATH == *:* && ${REPO_PATH%%:*} != */* ]] && REPO_PATH="${REPO_PATH#*:}"
-GAME_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^omarchy-//; s/-game$//' | tr '[:upper:]_.' '[:lower:]--')
+GAME_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^kaizian-//; s/-game$//' | tr '[:upper:]_.' '[:lower:]--')
 if ! (LC_ALL=C; [[ $GAME_NAME =~ ^[a-z0-9][a-z0-9-]*$ ]]); then
   echo "Error: '$REPO_URL' does not give a usable game name."
   exit 1

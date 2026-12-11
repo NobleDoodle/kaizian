@@ -3,7 +3,7 @@
 # display-manager.service lets Plymouth start at the beginning of shutdown while
 # the compositor is still alive, take DRM master via a KD_GRAPHICS VT switch
 # (default/splash/shutdown-handoff), and scan out shutdown.png before
-# omarchy-shutdown-splash.service releases sessions to exit.
+# kaizian-shutdown-splash.service releases sessions to exit.
 [Unit]
 Description=Show Plymouth Reboot Screen
 After=plymouth-start.service
@@ -14,7 +14,7 @@ ConditionVirtualization=!container
 
 [Service]
 TimeoutStartSec=5s
-ExecStartPre=-/usr/share/omarchy/default/splash/shutdown-handoff
+ExecStartPre=-/usr/share/kaizian/default/splash/shutdown-handoff
 ExecStart=/usr/bin/plymouthd --mode=reboot --attach-to-session --tty=/dev/tty63
 ExecStartPost=-/usr/bin/plymouth show-splash
 ExecStartPost=-/usr/bin/plymouth --ping

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Print OSC sequences for an Kaizian color theme
-# omarchy:hidden=true
+# kaizian:summary=Print OSC sequences for an Kaizian color theme
+# kaizian:hidden=true
 
-theme="${1:-$HOME/.local/state/omarchy/current/theme/colors.toml}"
+theme="${1:-$HOME/.local/state/kaizian/current/theme/colors.toml}"
 
 [[ -f $theme ]] || exit 0
 

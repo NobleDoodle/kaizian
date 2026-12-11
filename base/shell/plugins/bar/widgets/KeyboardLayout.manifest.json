@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.keyboard-layout",
+  "id": "kaizian.keyboard-layout",
   "name": "Keyboard layout",
   "version": "1.0.0",
   "author": "Kaizian",
@@ -18,7 +18,7 @@
     "defaultSection": "right",
     "allowMultiple": false
   },
-  "omarchy": {
+  "kaizian": {
     "clonePaths": [
       {
         "source": "KeyboardLayoutModel.js",

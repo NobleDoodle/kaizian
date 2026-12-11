@@ -355,7 +355,7 @@ PanelWindow {
             anchors.centerIn: parent
             text: "\ue900"
             color: Commons.Color.foreground
-            font.family: "omarchy"
+            font.family: "kaizian"
             font.pixelSize: Math.round(window.iconSize * 0.56)
           }
         }

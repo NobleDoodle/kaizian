@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Remove a supported browser and clean up Kaizian browser defaults
-# omarchy:args=<chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird|vivaldi>
-# omarchy:examples=kaizian remove browser firefox | kaizian remove browser brave
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove a supported browser and clean up Kaizian browser defaults
+# kaizian:args=<chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird|vivaldi>
+# kaizian:examples=kaizian remove browser firefox | kaizian remove browser brave
+# kaizian:requires-sudo=true
 
 set_fallback_default_browser() {
   local current_browser
@@ -27,21 +27,21 @@ chrome)
   set_fallback_default_browser google-chrome.desktop
   kaizian-pkg-drop google-chrome
   rm -f ~/.config/chrome-flags.conf
-  sudo rm -f /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/managed/omarchy.json /etc/opt/chrome/policies/recommended/omarchy.json /etc/opt/chrome/policies/managed/omarchy-extensions.json
+  sudo rm -f /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/managed/kaizian.json /etc/opt/chrome/policies/recommended/kaizian.json /etc/opt/chrome/policies/managed/kaizian-extensions.json
   ;;
 chromium)
   echo "Removing Chromium..."
   set_fallback_default_browser chromium.desktop
   kaizian-pkg-drop chromium
   rm -f ~/.config/chromium-flags.conf
-  sudo rm -f /etc/chromium/policies/managed/color.json /etc/chromium/policies/managed/omarchy.json /etc/chromium/policies/recommended/omarchy.json
+  sudo rm -f /etc/chromium/policies/managed/color.json /etc/chromium/policies/managed/kaizian.json /etc/chromium/policies/recommended/kaizian.json
   ;;
 edge)
   echo "Removing Edge..."
   set_fallback_default_browser microsoft-edge.desktop
   kaizian-pkg-drop microsoft-edge-stable
   rm -f ~/.config/microsoft-edge-stable-flags.conf
-  sudo rm -f /etc/opt/edge/policies/managed/color.json /etc/opt/edge/policies/managed/omarchy.json /etc/opt/edge/policies/recommended/omarchy.json
+  sudo rm -f /etc/opt/edge/policies/managed/color.json /etc/opt/edge/policies/managed/kaizian.json /etc/opt/edge/policies/recommended/kaizian.json
   ;;
 brave)
   echo "Removing Brave..."

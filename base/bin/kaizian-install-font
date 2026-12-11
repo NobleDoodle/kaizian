@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Install a Nerd Font package and switch the system to it
-# omarchy:args=<display-name> <package> <family>
-# omarchy:examples=kaizian install font 'Cascadia Mono' ttf-cascadia-mono-nerd 'CaskaydiaMono Nerd Font'
+# kaizian:summary=Install a Nerd Font package and switch the system to it
+# kaizian:args=<display-name> <package> <family>
+# kaizian:examples=kaizian install font 'Cascadia Mono' ttf-cascadia-mono-nerd 'CaskaydiaMono Nerd Font'
 
 name="${1-}"
 package="${2-}"

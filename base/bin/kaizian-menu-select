@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Pick one or multiple options from a menu
-# omarchy:group=menu
-# omarchy:name=select
-# omarchy:args=prompt [option...] [-- --multiple --selected <value> --on-change <command-json> --change-key <key> --width <pixels> --maxheight <pixels>]
-# omarchy:examples=kaizian menu select Format jpg png|kaizian-menu-select Resolution 4k 1080p 720p -- --width 400
+# kaizian:summary=Pick one or multiple options from a menu
+# kaizian:group=menu
+# kaizian:name=select
+# kaizian:args=prompt [option...] [-- --multiple --selected <value> --on-change <command-json> --change-key <key> --width <pixels> --maxheight <pixels>]
+# kaizian:examples=kaizian menu select Format jpg png|kaizian-menu-select Resolution 4k 1080p 720p -- --width 400
 
 # An option may lead with an icon, as "<glyph><TAB><label>", and may trail a
 # subtext shown under the label, as "<glyph><TAB><label><TAB><subtext>". The
@@ -139,7 +139,7 @@ payload=$(
     ' --args -- "${options[@]}"
 )
 
-kaizian-shell shell summon omarchy.menu "$payload" >/dev/null || exit 2
+kaizian-shell shell summon kaizian.menu "$payload" >/dev/null || exit 2
 
 while [[ ! -e $done_file ]]; do
   sleep 0.05

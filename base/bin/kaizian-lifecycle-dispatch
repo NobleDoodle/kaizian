@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Run a fixed lifecycle operation through the platform's own packages
-# omarchy:args=[--resolve] <operation> [arguments...]
-# omarchy:hidden=true
+# kaizian:summary=Run a fixed lifecycle operation through the platform's own packages
+# kaizian:args=[--resolve] <operation> [arguments...]
+# kaizian:hidden=true
 
 # Upstream runs the steps of Apple Silicon's own packages here. On x86-64, which is all Kaizian
 # runs on, no package registers any: every operation does nothing, and --resolve names nothing.

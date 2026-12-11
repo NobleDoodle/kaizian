@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Install Microsoft Outlook, Word, Excel, PowerPoint, Teams, and OneDrive as web apps.
+# kaizian:summary=Install Microsoft Outlook, Word, Excel, PowerPoint, Teams, and OneDrive as web apps.
 
 set -e
 

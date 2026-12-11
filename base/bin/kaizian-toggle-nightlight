@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle nightlight screen temperature
-# omarchy:args=[--status]
-# omarchy:examples=kaizian toggle nightlight
+# kaizian:summary=Toggle nightlight screen temperature
+# kaizian:args=[--status]
+# kaizian:examples=kaizian toggle nightlight
 
 ON_TEMP=4000
 OFF_TEMP=6500

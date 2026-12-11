@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Launch a terminal in the active terminal's current directory
-# omarchy:args=[--pid=<terminal-pid>] [--dir=<dir>] [command...]
+# kaizian:summary=Launch a terminal in the active terminal's current directory
+# kaizian:args=[--pid=<terminal-pid>] [--dir=<dir>] [command...]
 
 pid=""
 dir_override=""

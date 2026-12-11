@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Launch or focus Spotify, preferring a natively installed client over the web app.
+# kaizian:summary=Launch or focus Spotify, preferring a natively installed client over the web app.
 
 if [[ -x /usr/bin/spotify ]]; then
   exec kaizian-launch-or-focus spotify "uwsm-app -- /usr/bin/spotify"

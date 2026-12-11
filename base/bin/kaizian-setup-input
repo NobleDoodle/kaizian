@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Select input methods for Japanese, Korean, or Chinese typing
-# omarchy:args=[mozc|hangul|pinyin|chewing|cangjie5]
-# omarchy:examples=kaizian setup input | kaizian setup input mozc
-# omarchy:requires-sudo=true
+# kaizian:summary=Select input methods for Japanese, Korean, or Chinese typing
+# kaizian:args=[mozc|hangul|pinyin|chewing|cangjie5]
+# kaizian:examples=kaizian setup input | kaizian setup input mozc
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
@@ -14,7 +14,7 @@ fi
 
 method=${1:-}
 if [[ -z $method ]]; then
-  /usr/bin/python3 "$OMARCHY_PATH/default/input-methods/typing_setup.py" input
+  /usr/bin/python3 "$KAIZIAN_PATH/default/input-methods/typing_setup.py" input
   exit
 fi
 
@@ -23,7 +23,7 @@ case "$method" in
   *) echo "Unknown input method: $method" >&2; exit 1 ;;
 esac
 
-mapfile -t packages < <(jq -r --arg method "$method" '.[$method].packages[]' "$OMARCHY_PATH/default/input-methods/presets.json")
+mapfile -t packages < <(jq -r --arg method "$method" '.[$method].packages[]' "$KAIZIAN_PATH/default/input-methods/presets.json")
 kaizian-pkg-add "${packages[@]}"
-/usr/bin/python3 "$OMARCHY_PATH/default/input-methods/typing_setup.py" add "$method"
+/usr/bin/python3 "$KAIZIAN_PATH/default/input-methods/typing_setup.py" add "$method"
 echo "Input method added. Use Super+I or the Japanese/Korean input key to switch; existing custom Fcitx keys are preserved."

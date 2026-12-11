@@ -1,6 +1,6 @@
 {
   "theme": {
-    "colorScheme": "~/.local/state/omarchy/current/theme/qtengine.colors",
+    "colorScheme": "~/.local/state/kaizian/current/theme/qtengine.colors",
     "iconTheme": "Adwaita",
     "style": "Fusion",
     "quickStyle": "Fusion",

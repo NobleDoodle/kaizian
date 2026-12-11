@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Returns true when the compositor holds a session lock no other locker is alive to own
-# omarchy:args=<own-pid>
-# omarchy:hidden=true
+# kaizian:summary=Returns true when the compositor holds a session lock no other locker is alive to own
+# kaizian:args=<own-pid>
+# kaizian:hidden=true
 
 # Hyprland lets any client take over a held lock (misc:allow_session_lock_restore),
 # so a shell that recovers a lock it merely sees can take the live lock screen of

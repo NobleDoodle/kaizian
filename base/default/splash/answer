@@ -8,7 +8,7 @@
 # kills when it exits (Escape, or sway going away): an unlock under way is
 # never cut short, and its answer still arrives.
 
-run=/run/omarchy-splash
+run=/run/kaizian-splash
 id=$1
 shift
 

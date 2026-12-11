@@ -16,8 +16,8 @@ Item {
   readonly property var status: st && st.status ? st.status : ({})
   readonly property var fields: status.fieldItems || ({})
   readonly property string homeDir: Quickshell.env("HOME")
-  readonly property string userLockHost: "file://" + homeDir.replace(/ /g, "%20") + "/.config/omarchy/plugins/org.kaizian.lockscreen/LockHost.qml"
-  readonly property string skelLockHost: "file:///etc/skel/.config/omarchy/plugins/org.kaizian.lockscreen/LockHost.qml"
+  readonly property string userLockHost: "file://" + homeDir.replace(/ /g, "%20") + "/.config/kaizian/plugins/org.kaizian.lockscreen/LockHost.qml"
+  readonly property string skelLockHost: "file:///etc/skel/.config/kaizian/plugins/org.kaizian.lockscreen/LockHost.qml"
   property bool triedSkel: false
   // The lock screen shows a still frame here, and takes a new one when the
   // version changes, not the path.

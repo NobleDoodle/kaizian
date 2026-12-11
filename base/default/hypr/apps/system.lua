@@ -4,7 +4,7 @@ o.window({ tag = "floating-window" }, { center = true })
 o.window({ tag = "floating-window" }, { size = { 875, 600 } })
 
 o.window(
-  "(org.omarchy.btop|org.omarchy.terminal|org.omarchy.bash|org.codeberg.dnkl.foot|org.gnome.NautilusPreviewer|org.gnome.Papers|Kaizian|About|TUI.float)",
+  "(org.kaizian.btop|org.kaizian.terminal|org.kaizian.bash|org.codeberg.dnkl.foot|org.gnome.NautilusPreviewer|org.gnome.Papers|Kaizian|About|TUI.float)",
   {
     tag = "+floating-window",
   }
@@ -23,9 +23,9 @@ o.window({
 -- This size only covers the first launch: kaizian-launch-about measures the
 -- rendered content, remembers the size that hugs it, and applies that as its own
 -- rule before every later launch.
-o.window("org.omarchy.about", { float = true })
-o.window("org.omarchy.about", { center = true })
-o.window("org.omarchy.about", { size = { 920, 480 } })
+o.window("org.kaizian.about", { float = true })
+o.window("org.kaizian.about", { center = true })
+o.window("org.kaizian.about", { size = { 920, 480 } })
 
 -- Files' Space preview floats over the file manager, at the size it picks
 -- to fit the screen.

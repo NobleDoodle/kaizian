@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Have an agent make a new theme, plugin, app, or game
-# omarchy:args=[--agent <id> | --provider <id> | --local-model <model>] <theme|plugin|app|game>
-# omarchy:examples=kaizian agent make theme | kaizian agent make --agent claude app | kaizian agent make --local-model qwen3.8-27b-gufo game
+# kaizian:summary=Have an agent make a new theme, plugin, app, or game
+# kaizian:args=[--agent <id> | --provider <id> | --local-model <model>] <theme|plugin|app|game>
+# kaizian:examples=kaizian agent make theme | kaizian agent make --agent claude app | kaizian agent make --local-model qwen3.8-27b-gufo game
 
 # A few ways into making Kaizian your own, shared by the agents panel's starter
 # tiles and the make icons on each of its lines. The task goes to the default agent, or to the agent, provider, or
@@ -17,9 +17,9 @@ case "${1:-}" in
 esac
 
 case "${1:-}" in
-theme) prompt="Make me a new Kaizian theme. Ask me what look or inspiration I have in mind, then build it following the omarchy-make-theme skill and switch to it." ;;
-plugin) prompt="Make me a new Kaizian shell plugin. Ask me what I'd like it to do, then build it following the omarchy-make-plugin skill and enable it." ;;
-app) prompt="Make me a new app for my Kaizian desktop. Ask me what it should do, then build it following the omarchy-make-app skill and install it so it shows up in the app launcher." ;;
+theme) prompt="Make me a new Kaizian theme. Ask me what look or inspiration I have in mind, then build it following the kaizian-make-theme skill and switch to it." ;;
+plugin) prompt="Make me a new Kaizian shell plugin. Ask me what I'd like it to do, then build it following the kaizian-make-plugin skill and enable it." ;;
+app) prompt="Make me a new app for my Kaizian desktop. Ask me what it should do, then build it following the kaizian-make-app skill and install it so it shows up in the app launcher." ;;
 game)
   # Launch straight into Game Vibes Studio's New Game deck for agents Studio
   # streams directly, with the requested agent and model pre-selected.
@@ -38,7 +38,7 @@ game)
   if (( ${#studio_args[@]} > 0 )); then
     exec kaizian-games-vibes-launch "${studio_args[@]}"
   else
-    prompt="Make me a new game for my Kaizian desktop. Ask me what kind of game I'd like, or which game in Game Vibes to keep working on, then build it following the omarchy-make-game skill and open it in Game Vibes."
+    prompt="Make me a new game for my Kaizian desktop. Ask me what kind of game I'd like, or which game in Game Vibes to keep working on, then build it following the kaizian-make-game skill and open it in Game Vibes."
   fi
   ;;
 *)

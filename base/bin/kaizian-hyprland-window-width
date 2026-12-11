@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Save or restore the focused Hyprland window width
-# omarchy:args=<save|restore>
-# omarchy:examples=kaizian hyprland window width save | kaizian-hyprland-window-width restore
+# kaizian:summary=Save or restore the focused Hyprland window width
+# kaizian:args=<save|restore>
+# kaizian:examples=kaizian hyprland window width save | kaizian-hyprland-window-width restore
 
 set -euo pipefail
 
-STATE_DIR="$HOME/.local/state/omarchy/windows"
+STATE_DIR="$HOME/.local/state/kaizian/windows"
 
 usage() {
   echo "Usage: kaizian-hyprland-window-width save|restore" >&2

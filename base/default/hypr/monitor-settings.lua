@@ -13,18 +13,18 @@
 -- go. Applied again when a monitor arrives, skipping one that already runs as
 -- saved, so plugging it back in doesn't reconfigure it for nothing.
 --
--- Setting omarchy_monitor_panel_settings = false in hypr/monitors.lua leaves
+-- Setting kaizian_monitor_panel_settings = false in hypr/monitors.lua leaves
 -- that file alone in charge, GDK_SCALE included.
 
 local paths = require("default.hypr.paths")
 
-local STATE_FILE = paths.state_home .. "/omarchy/monitors/settings"
+local STATE_FILE = paths.state_home .. "/kaizian/monitors/settings"
 
 local M = {}
 
 local function load()
   local settings = {}
-  if _G.omarchy_monitor_panel_settings == false then
+  if _G.kaizian_monitor_panel_settings == false then
     return settings
   end
 

@@ -11,7 +11,7 @@ import qs.Ui
 import "ui" as Ui
 
 // Kaizian Settings — one window for the settings that otherwise live scattered
-// across ~/.config/omarchy/shell.json, the Hyprland config in ~/.config/hypr,
+// across ~/.config/kaizian/shell.json, the Hyprland config in ~/.config/hypr,
 // and ~/.XCompose.
 //
 // The window never parses or rewrites those files itself. It reads one JSON
@@ -946,19 +946,19 @@ Item {
   }
 
   // Menu entries can ask for Kaizian's own icon font. Asking Qt for the family
-  // by name is not enough — a stale user-installed omarchy.ttf with a single
+  // by name is not enough — a stale user-installed kaizian.ttf with a single
   // glyph shadows the complete system copy, and the icons come out blank — so
   // the helper resolves which file actually carries the glyphs and this loads
   // that file directly. Falling back to the family name keeps a system without
   // fontconfig from losing the icons entirely.
-  readonly property string omarchyFontPath: state.iconFonts && state.iconFonts.omarchy
-    ? String(state.iconFonts.omarchy) : ""
-  readonly property string omarchyFontFamily: omarchyFontLoader.status === FontLoader.Ready
-    && omarchyFontLoader.font.family !== "" ? omarchyFontLoader.font.family : "omarchy"
+  readonly property string kaizianFontPath: state.iconFonts && state.iconFonts.kaizian
+    ? String(state.iconFonts.kaizian) : ""
+  readonly property string kaizianFontFamily: kaizianFontLoader.status === FontLoader.Ready
+    && kaizianFontLoader.font.family !== "" ? kaizianFontLoader.font.family : "kaizian"
 
   FontLoader {
-    id: omarchyFontLoader
-    source: root.omarchyFontPath !== "" ? "file://" + root.omarchyFontPath : ""
+    id: kaizianFontLoader
+    source: root.kaizianFontPath !== "" ? "file://" + root.kaizianFontPath : ""
   }
 
   // Which Hyprland settings this window has written, and the way to hand one

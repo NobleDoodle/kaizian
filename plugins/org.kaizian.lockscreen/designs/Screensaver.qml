@@ -6,17 +6,17 @@ import qs.Commons as Commons
 import "Ttfx.js" as Ttfx
 
 // The Kaizian screensaver as a lock screen: your branding logo from
-// ~/.config/omarchy/branding/screensaver.txt, run through one ttfx effect after
+// ~/.config/kaizian/branding/screensaver.txt, run through one ttfx effect after
 // another across the whole screen, with the clock and field tucked underneath.
 DesignBase {
   id: lock
   inputItem: field.input
 
-  property string logo: "omarchy"
+  property string logo: "kaizian"
   property int lastPick: -1
 
   CappedFile {
-    path: Quickshell.env("HOME") + "/.config/omarchy/branding/screensaver.txt"
+    path: Quickshell.env("HOME") + "/.config/kaizian/branding/screensaver.txt"
     maxBytes: 65536
     onLoaded: {
       var t = String(text() || "").replace(/\s+$/, "")

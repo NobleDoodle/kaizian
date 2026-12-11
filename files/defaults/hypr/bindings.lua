@@ -5,12 +5,12 @@
 --   kaizian menu keybindings --print
 
 -- To disable every Kaizian default binding, set this in
--- ~/.config/hypr/hyprland.lua before require("default.hypr.omarchy"), then add
+-- ~/.config/hypr/hyprland.lua before require("default.hypr.kaizian"), then add
 -- only the bindings you want below:
---   omarchy_default_bindings = false
+--   kaizian_default_bindings = false
 
 -- To disable all preinstalled app/webapp bindings, set:
---   omarchy_preinstalled_bindings = false
+--   kaizian_preinstalled_bindings = false
 
 -- Add a new binding.
 -- o.bind("SUPER + SHIFT + R", "SSH", "alacritty -e ssh your-server")
@@ -26,7 +26,7 @@
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + SHIFT + S", nil, "kaizian-capture-screenshot")
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
--- o.bind("SUPER + PERIOD", nil, "kaizian-shell shell toggle omarchy.emojis")
+-- o.bind("SUPER + PERIOD", nil, "kaizian-shell shell toggle kaizian.emojis")
 
 -- >>> Kaizian's default bindings >>>
 -- Close the active window with SUPER + Q (Kaizian's default already binds it), not SUPER + W.

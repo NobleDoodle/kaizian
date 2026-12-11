@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Automount removable drives and prompt to unlock encrypted ones
-# omarchy:hidden=true
+# kaizian:summary=Automount removable drives and prompt to unlock encrypted ones
+# kaizian:hidden=true
 
 # Lightweight UDisks2 event watcher replacing udiskie (~23 MiB Python) with
 # gdbus monitor + bash (~1.8 MiB). Mounts removable filesystems with

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Remove a user-installed theme
-# omarchy:args=[theme-name]
-# omarchy:examples=kaizian theme remove "My Theme"
+# kaizian:summary=Remove a user-installed theme
+# kaizian:args=[theme-name]
+# kaizian:examples=kaizian theme remove "My Theme"
 
 if [[ -z $1 ]]; then
-  mapfile -t extra_themes < <(find ~/.config/omarchy/themes -mindepth 1 -maxdepth 1 -type d ! -xtype l -printf '%f\n')
+  mapfile -t extra_themes < <(find ~/.config/kaizian/themes -mindepth 1 -maxdepth 1 -type d ! -xtype l -printf '%f\n')
 
   if (( ${#extra_themes[@]} > 0 )); then
     mapfile -t extra_themes < <(printf '%s\n' "${extra_themes[@]}" | sort)
@@ -18,10 +18,10 @@ else
   THEME_NAME="$1"
 fi
 
-THEMES_DIR="$HOME/.config/omarchy/themes"
+THEMES_DIR="$HOME/.config/kaizian/themes"
 
 # The name kaizian-theme-list shows (My Theme) finds its folder (my-theme) when no folder has that exact name.
-if [[ ! -d $THEMES_DIR/$THEME_NAME && ! -d $OMARCHY_PATH/themes/$THEME_NAME ]]; then
+if [[ ! -d $THEMES_DIR/$THEME_NAME && ! -d $KAIZIAN_PATH/themes/$THEME_NAME ]]; then
   THEME_NAME=$(echo "$THEME_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
 fi
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
@@ -34,7 +34,7 @@ fi
 
 # Check if theme exists before attempting removal
 if [[ ! -d $THEME_PATH ]]; then
-  if [[ -d $OMARCHY_PATH/themes/$THEME_NAME ]]; then
+  if [[ -d $KAIZIAN_PATH/themes/$THEME_NAME ]]; then
     echo "Error: Theme '$THEME_NAME' comes with Kaizian and cannot be removed."
   else
     echo "Error: Theme '$THEME_NAME' not found."

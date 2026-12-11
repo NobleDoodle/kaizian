@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Open the Kaizian theme switcher
+# kaizian:summary=Open the Kaizian theme switcher
 
 print_rows=false
 
@@ -11,9 +11,9 @@ if [[ $1 == "--print-rows" ]]; then
   shift
 fi
 
-USER_THEMES_PATH="$HOME/.config/omarchy/themes"
-OMARCHY_THEMES_PATH="$OMARCHY_PATH/themes"
-CACHE_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/theme-selector"
+USER_THEMES_PATH="$HOME/.config/kaizian/themes"
+KAIZIAN_THEMES_PATH="$KAIZIAN_PATH/themes"
+CACHE_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/kaizian/theme-selector"
 preview_dir="$CACHE_PATH/previews"
 fast_signature_file="$CACHE_PATH/fast-signature"
 
@@ -65,7 +65,7 @@ add_theme_preview() {
 
 shopt -s nullglob
 sig_dirs=()
-for theme_dir in "$USER_THEMES_PATH" "$OMARCHY_THEMES_PATH"; do
+for theme_dir in "$USER_THEMES_PATH" "$KAIZIAN_THEMES_PATH"; do
   if [[ -d $theme_dir ]]; then
     sig_dirs+=("$theme_dir")
     for theme_path in "$theme_dir"/*; do
@@ -90,7 +90,7 @@ if [[ ! -f $fast_signature_file ]] || ! cmp -s "$fast_signature_file" <(printf '
     preview=$(find_preview "$USER_THEMES_PATH/$theme_name")
 
     if [[ -z $preview ]]; then
-      preview=$(find_preview "$OMARCHY_THEMES_PATH/$theme_name")
+      preview=$(find_preview "$KAIZIAN_THEMES_PATH/$theme_name")
     fi
 
     add_theme_preview "$theme_name" "$preview"
@@ -99,7 +99,7 @@ if [[ ! -f $fast_signature_file ]] || ! cmp -s "$fast_signature_file" <(printf '
   printf '%s' "$fast_signature" >"$fast_signature_file"
 fi
 
-current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
+current_theme=$(cat "$HOME/.local/state/kaizian/current/theme.name" 2>/dev/null)
 selected_preview=""
 for extension in png jpg jpeg webp gif bmp mp4 m4v mov webm mkv avi; do
   if [[ -e $preview_dir/$current_theme.$extension ]]; then

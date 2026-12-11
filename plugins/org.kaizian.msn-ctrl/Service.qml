@@ -8,7 +8,7 @@ Item {
   id: root
 
   property var shell: null
-  property string omarchyPath: ""
+  property string kaizianPath: ""
   readonly property string ownerToken: "org.kaizian.msn-ctrl-" + Date.now()
     + "-" + Math.random().toString(36).slice(2)
   // Commands resolve through root-owned directories only, never the PATH the
@@ -19,16 +19,16 @@ Item {
   property bool shuttingDown: false
 
   readonly property string spacesStatePath: Quickshell.env("HOME")
-    + "/.local/state/omarchy/omission-spaces.json"
+    + "/.local/state/kaizian/omission-spaces.json"
   property var managedWorkspaceIds: []
   property bool spacesLoaded: false
   readonly property string spaceNamesPath: Quickshell.env("HOME")
-    + "/.local/state/omarchy/omission-space-names.json"
+    + "/.local/state/kaizian/omission-space-names.json"
   property var spaceNames: ({})
   property bool namesLoaded: false
   // The overview's settings panel writes these; every bar instance binds them.
   readonly property string settingsPath: Quickshell.env("HOME")
-    + "/.local/state/omarchy/omission-settings.json"
+    + "/.local/state/kaizian/omission-settings.json"
   property var settings: WindowModel.normalizedSettings({})
   property bool settingsLoaded: false
 
@@ -233,10 +233,10 @@ Item {
       'hl.unbind("CTRL + UP")',
       'hl.unbind("CTRL + DOWN")',
       'hl.bind("CTRL + UP",',
-      '  hl.dsp.exec_cmd("omarchy-shell -q shell summon org.kaizian.msn-ctrl {}"),',
+      '  hl.dsp.exec_cmd("kaizian-shell -q shell summon org.kaizian.msn-ctrl {}"),',
       '  { description = "Open msn-ctrl" })',
       'hl.bind("CTRL + DOWN",',
-      '  hl.dsp.exec_cmd("omarchy-shell -q shell hide org.kaizian.msn-ctrl"),',
+      '  hl.dsp.exec_cmd("kaizian-shell -q shell hide org.kaizian.msn-ctrl"),',
       '  { description = "Close msn-ctrl" })',
       'hl.gesture({',
       '  fingers = 3,',
@@ -244,7 +244,7 @@ Item {
       '  mods = "",',
       '  scale = 1.0,',
       '  action = function()',
-      '    hl.exec_cmd("omarchy-shell -q shell summon org.kaizian.msn-ctrl {}")',
+      '    hl.exec_cmd("kaizian-shell -q shell summon org.kaizian.msn-ctrl {}")',
       '  end',
       '})',
       'hl.gesture({',
@@ -253,7 +253,7 @@ Item {
       '  mods = "",',
       '  scale = 1.0,',
       '  action = function()',
-      '    hl.exec_cmd("omarchy-shell -q shell call org.kaizian.msn-ctrl activateDisplayed ignored")',
+      '    hl.exec_cmd("kaizian-shell -q shell call org.kaizian.msn-ctrl activateDisplayed ignored")',
       '  end',
       '})'
     ].join("\n")

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Agent
+Comment=Start a coding agent in a terminal
+Exec=kaizian-agent --pick
+Icon=kaizian-agent
+X-Kaizian-Titlebar-Icon=kaizian-agent-logo
+StartupWMClass=org.kaizian.agent
+Terminal=false
+Type=Application
+Categories=Development;
+X-Kaizian-Dock-Click=new

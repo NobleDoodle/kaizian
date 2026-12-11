@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Notify the user when Kaizian has pending migrations
+# kaizian:summary=Notify the user when Kaizian has pending migrations
 
 set -euo pipefail
 
 update_in_progress() {
-  local lock="${XDG_RUNTIME_DIR:-}/omarchy-update.lock"
+  local lock="${XDG_RUNTIME_DIR:-}/kaizian-update.lock"
 
   [[ -n ${XDG_RUNTIME_DIR:-} && -f $lock ]] || return 1
 
@@ -22,7 +22,7 @@ pending_count=$(printf '%s\n' "$pending_migrations" | sed '/^[[:space:]]*$/d' | 
 
 message=$(kaizian-i18n --count "$pending_count" migrate.clickToRun "$pending_count")
 
-# This runs from omarchy-migrate-notify.service after graphical-session.target,
+# This runs from kaizian-migrate-notify.service after graphical-session.target,
 # but the target can be reached before the shell has claimed
 # org.freedesktop.Notifications. Without the wait the toast is sent into the
 # void and the user never learns about their pending migrations.

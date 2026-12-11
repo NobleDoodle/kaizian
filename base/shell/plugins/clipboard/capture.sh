@@ -24,7 +24,7 @@ clear|sensitive)
   ;;
 esac
 
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian"
 IMAGE_DIR="$STATE_DIR/clipboard-images"
 mkdir -p "$IMAGE_DIR"
 chmod 700 "$IMAGE_DIR"

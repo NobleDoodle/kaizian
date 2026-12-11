@@ -9,9 +9,9 @@ run inside a single long-running Quickshell process (logged in the journal as
 `kaizian-shell`). The `kaizian-shell` command is its IPC client.
 
 ```
-~/.config/omarchy/shell.json             # User overrides: bar, plugins, idle
-~/.config/omarchy/plugins/<plugin-id>/   # User-owned shell plugins
-$OMARCHY_PATH/config/omarchy/shell.json  # Canonical defaults
+~/.config/kaizian/shell.json             # User overrides: bar, plugins, idle
+~/.config/kaizian/plugins/<plugin-id>/   # User-owned shell plugins
+$KAIZIAN_PATH/config/kaizian/shell.json  # Canonical defaults
 ```
 
 The shell hot-reloads `shell.json` on save — no restart needed for layout
@@ -26,16 +26,16 @@ Use the `kaizian bar` group to move and manage widgets:
 ```bash
 kaizian bar position [top|bottom|left|right]
 kaizian bar background [opaque|glassy|none|cycle]
-kaizian bar move omarchy.clock --section right
-kaizian bar put omarchy.keyboard-layout --after omarchy.clock   # Add a widget
-kaizian bar set omarchy.clock format "dddd h:mm AP"             # A widget's own option (here a 12-hour clock)
-kaizian bar get omarchy.clock format
+kaizian bar move kaizian.clock --section right
+kaizian bar put kaizian.keyboard-layout --after kaizian.clock   # Add a widget
+kaizian bar set kaizian.clock format "dddd h:mm AP"             # A widget's own option (here a 12-hour clock)
+kaizian bar get kaizian.clock format
 kaizian bar reset                                               # Back to the built-in bar
 kaizian toggle bar [on|off]                                     # Hide or show it (on hides)
 ```
 
 For layout edits beyond what the commands cover, edit the bar configuration
-in `~/.config/omarchy/shell.json`; it hot-reloads on save.
+in `~/.config/kaizian/shell.json`; it hot-reloads on save.
 
 `bar.layout` has five sections, in the order they run along the bar: `left`,
 `centerBegin`, `center`, `centerEnd`, and `right`, plus `tray`, drawn inside
@@ -58,25 +58,25 @@ kaizian refresh dock                 # back to the default settings and pinned a
 
 ## Customizing Built-In Plugins and Widgets
 
-To customize a built-in bar widget, never edit `$OMARCHY_PATH/shell/plugins/`.
+To customize a built-in bar widget, never edit `$KAIZIAN_PATH/shell/plugins/`.
 Clone it into the user plugin directory instead:
 
 ```bash
-kaizian plugin clone omarchy.workspaces
-# Edit ~/.config/omarchy/plugins/<username>.workspaces/; saved changes reload automatically.
+kaizian plugin clone kaizian.workspaces
+# Edit ~/.config/kaizian/plugins/<username>.workspaces/; saved changes reload automatically.
 ```
 
 Cloning switches the bar to the cloned copy (e.g. `<username>.workspaces`),
 which is yours to edit and survives updates. Follow the kaizian-make-plugin
 skill for the QML you write in it.
 
-Saving a file anywhere under `~/.config/omarchy/plugins/` reloads plugin code
+Saving a file anywhere under `~/.config/kaizian/plugins/` reloads plugin code
 automatically. If a change somehow fails to apply, force a reload with
 `kaizian-shell shell reloadPlugins`.
 
 ## Idle and Lock
 
-Set `idle.screensaver` and `idle.lock` in `~/.config/omarchy/shell.json`,
+Set `idle.screensaver` and `idle.lock` in `~/.config/kaizian/shell.json`,
 in seconds since user idle began. Example: "lock after ten minutes" means
 setting `idle.lock` to `600`.
 
@@ -87,13 +87,13 @@ setting `idle.lock` to `600`.
   bar, not Kaizian's; Kaizian's layout is in the Kaizian repository's `chroot/defaults.sh`.
 - **Pocket** (`jrmmhm.pocket`) is the bar's one drawer: the widgets in its `members` stay
   hidden until the pointer is on it. Tuck a widget away by dragging it onto Pocket, or with
-  `kaizian bar set jrmmhm.pocket members '["omarchy.tray","omarchy.tailscale"]' --json`.
+  `kaizian bar set jrmmhm.pocket members '["kaizian.tray","kaizian.tailscale"]' --json`.
   The tray has no chevron drawer here: every tray icon shows in the tray, and the tray sits
-  in Pocket. Hide one icon with `kaizian bar set omarchy.tray hidden '["<item id>"]' --json`.
+  in Pocket. Hide one icon with `kaizian bar set kaizian.tray hidden '["<item id>"]' --json`.
 - **Settings** is an application, not a bar widget: `kaizian-settings` opens it,
   `kaizian-settings <page>` opens a page (`displays`, `pointer`, `lockscreen`, `idle`, ...).
 - The **lock screen** is Lockscreen Settings (`org.kaizian.lockscreen`, a clone of
-  `omarchy.lock`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
+  `kaizian.lock`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
   `kaizian-shell lock setDesign <id>`, and its page in Settings.
 - Other Kaizian plugins: `org.kaizian.runner` (Super tap), `org.kaizian.msn-ctrl` (mission
   control), `org.kaizian.chroma` (app theming), `io.github.nobledoodle.localsend`.

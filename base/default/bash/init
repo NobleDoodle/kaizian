@@ -1,6 +1,6 @@
-_omarchy_prioritize_agent_accounts_path() {
+_kaizian_prioritize_agent_accounts_path() {
   local rc=$?
-  local dir="$HOME/.local/state/omarchy/agent-accounts/bin"
+  local dir="$HOME/.local/state/kaizian/agent-accounts/bin"
   if [[ $PATH != "$dir":* && $PATH != "$dir" ]]; then
     local p=":$PATH:"
     p="${p//":$dir:"/:}"
@@ -11,12 +11,12 @@ _omarchy_prioritize_agent_accounts_path() {
   return "$rc"
 }
 
-_omarchy_starship_now() {
+_kaizian_starship_now() {
   local t="${EPOCHREALTIME/[.,]/}"
   printf -v "$1" '%s' "${t%???}"
 }
 
-_omarchy_starship_ps2_is_static() {
+_kaizian_starship_ps2_is_static() {
   local cfg="$1"
   if [[ -z $cfg || ! -r $cfg ]]; then
     return 0
@@ -40,7 +40,7 @@ _omarchy_starship_ps2_is_static() {
   return 0
 }
 
-_omarchy_transform_mise_init() {
+_kaizian_transform_mise_init() {
   local output="$1"
   local line
   local -a lines=()
@@ -48,7 +48,7 @@ _omarchy_transform_mise_init() {
   while IFS= read -r line; do
     case "$line" in
       *'eval "$(mise hook-env '* | *'eval "$(command '*' "$command" "$@")"'*)
-        lines+=("$line; _omarchy_prioritize_agent_accounts_path")
+        lines+=("$line; _kaizian_prioritize_agent_accounts_path")
         ;;
       *) lines+=("$line") ;;
     esac
@@ -57,21 +57,21 @@ _omarchy_transform_mise_init() {
   printf '%s\n' "${lines[@]}"
 }
 
-_omarchy_transform_starship_init() {
+_kaizian_transform_starship_init() {
   local bin="$1" output="$2"
   local bin_q ps2 ps2_assign
 
   printf -v bin_q '%q' "$bin"
-  output="${output//"STARSHIP_START_TIME=\$($bin time)"/"_omarchy_starship_now STARSHIP_START_TIME"}"
-  output="${output//"STARSHIP_START_TIME=\$('$bin' time)"/"_omarchy_starship_now STARSHIP_START_TIME"}"
-  output="${output//"STARSHIP_START_TIME=\$($bin_q time)"/"_omarchy_starship_now STARSHIP_START_TIME"}"
-  output="${output//"STARSHIP_END_TIME=\$($bin time)"/"_omarchy_starship_now STARSHIP_END_TIME"}"
-  output="${output//"STARSHIP_END_TIME=\$('$bin' time)"/"_omarchy_starship_now STARSHIP_END_TIME"}"
-  output="${output//"STARSHIP_END_TIME=\$($bin_q time)"/"_omarchy_starship_now STARSHIP_END_TIME"}"
+  output="${output//"STARSHIP_START_TIME=\$($bin time)"/"_kaizian_starship_now STARSHIP_START_TIME"}"
+  output="${output//"STARSHIP_START_TIME=\$('$bin' time)"/"_kaizian_starship_now STARSHIP_START_TIME"}"
+  output="${output//"STARSHIP_START_TIME=\$($bin_q time)"/"_kaizian_starship_now STARSHIP_START_TIME"}"
+  output="${output//"STARSHIP_END_TIME=\$($bin time)"/"_kaizian_starship_now STARSHIP_END_TIME"}"
+  output="${output//"STARSHIP_END_TIME=\$('$bin' time)"/"_kaizian_starship_now STARSHIP_END_TIME"}"
+  output="${output//"STARSHIP_END_TIME=\$($bin_q time)"/"_kaizian_starship_now STARSHIP_END_TIME"}"
   output="${output//'if [[ "${PS0-}" != *"starship_preexec_ps0"* ]]; then'/'if [[ "${PS0-}" != *"STARSHIP_START_TIME"* ]]; then'}"
   output="${output//'STARSHIP_START_TIME="$(starship_preexec_ps0)"'/'STARSHIP_START_TIME=${EPOCHREALTIME/[.,]/},STARSHIP_START_TIME/=1000'}"
 
-  if _omarchy_starship_ps2_is_static "${_omarchy_starship_cfg:-}" && [[ $output == *"PS2=\"\$($bin prompt --continuation)\""* ||
+  if _kaizian_starship_ps2_is_static "${_kaizian_starship_cfg:-}" && [[ $output == *"PS2=\"\$($bin prompt --continuation)\""* ||
     $output == *"PS2=\"\$('$bin' prompt --continuation)\""* ||
     $output == *"PS2=\"\$($bin_q prompt --continuation)\""* ]]; then
     if ps2=$(STARSHIP_SHELL=bash "$bin" prompt --continuation 2>/dev/null); then
@@ -85,12 +85,12 @@ _omarchy_transform_starship_init() {
   printf '%s\n' "$output"
 }
 
-_omarchy_source_cached_init() {
+_kaizian_source_cached_init() {
   local name="$1" bin="$2" stamp="$3" transform="$4"
   shift 4
-  local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/bash"
+  local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/kaizian/bash"
   local cache="$cache_dir/$name.bash"
-  local header="# omarchy-init:$bin:$stamp"
+  local header="# kaizian-init:$bin:$stamp"
   local first=""
 
   if [[ -n $stamp && -s $cache ]]; then
@@ -122,53 +122,53 @@ _omarchy_source_cached_init() {
 }
 
 if command -v mise &> /dev/null; then
-  if _omarchy_mise_init=$(mise activate bash 2>/dev/null); then
-    eval "$(_omarchy_transform_mise_init "$_omarchy_mise_init")"
-    _omarchy_prioritize_agent_accounts_path
+  if _kaizian_mise_init=$(mise activate bash 2>/dev/null); then
+    eval "$(_kaizian_transform_mise_init "$_kaizian_mise_init")"
+    _kaizian_prioritize_agent_accounts_path
   fi
-  unset _omarchy_mise_init
+  unset _kaizian_mise_init
 fi
 
-_omarchy_init_paths=()
-_omarchy_starship=""
-_omarchy_starship_cfg=""
-_omarchy_zoxide=""
+_kaizian_init_paths=()
+_kaizian_starship=""
+_kaizian_starship_cfg=""
+_kaizian_zoxide=""
 if [[ $- == *i* ]] && [[ ${TERM:-} != "dumb" ]]; then
-  if _omarchy_starship=$(type -P starship); then
-    _omarchy_init_paths+=("$_omarchy_starship")
-    _omarchy_starship_cfg="${STARSHIP_CONFIG:-$HOME/.config/starship.toml}"
-    if [[ -e $_omarchy_starship_cfg ]]; then
-      _omarchy_init_paths+=("$_omarchy_starship_cfg")
+  if _kaizian_starship=$(type -P starship); then
+    _kaizian_init_paths+=("$_kaizian_starship")
+    _kaizian_starship_cfg="${STARSHIP_CONFIG:-$HOME/.config/starship.toml}"
+    if [[ -e $_kaizian_starship_cfg ]]; then
+      _kaizian_init_paths+=("$_kaizian_starship_cfg")
     else
-      _omarchy_starship_cfg=""
+      _kaizian_starship_cfg=""
     fi
   fi
 fi
-if _omarchy_zoxide=$(type -P zoxide); then
-  _omarchy_init_paths+=("$_omarchy_zoxide")
+if _kaizian_zoxide=$(type -P zoxide); then
+  _kaizian_init_paths+=("$_kaizian_zoxide")
 fi
 
-if (( ${#_omarchy_init_paths[@]} > 0 )); then
-  mapfile -t _omarchy_init_stamps < <(stat -Lc '%d:%i:%s:%y' "${_omarchy_init_paths[@]}" 2>/dev/null)
-  _omarchy_stamp_idx=0
-  if [[ -n $_omarchy_starship ]]; then
-    _omarchy_starship_stamp="${_omarchy_init_stamps[$_omarchy_stamp_idx]:-}"
-    (( ++_omarchy_stamp_idx ))
-    if [[ -n $_omarchy_starship_cfg ]]; then
-      _omarchy_starship_stamp+=":${_omarchy_init_stamps[$_omarchy_stamp_idx]:-}"
-      (( ++_omarchy_stamp_idx ))
+if (( ${#_kaizian_init_paths[@]} > 0 )); then
+  mapfile -t _kaizian_init_stamps < <(stat -Lc '%d:%i:%s:%y' "${_kaizian_init_paths[@]}" 2>/dev/null)
+  _kaizian_stamp_idx=0
+  if [[ -n $_kaizian_starship ]]; then
+    _kaizian_starship_stamp="${_kaizian_init_stamps[$_kaizian_stamp_idx]:-}"
+    (( ++_kaizian_stamp_idx ))
+    if [[ -n $_kaizian_starship_cfg ]]; then
+      _kaizian_starship_stamp+=":${_kaizian_init_stamps[$_kaizian_stamp_idx]:-}"
+      (( ++_kaizian_stamp_idx ))
     else
-      _omarchy_starship_stamp+=":none"
+      _kaizian_starship_stamp+=":none"
     fi
-    _omarchy_starship_stamp+=":${NO_COLOR:+1}:${NO_COLOR+set}:v1"
-    _omarchy_source_cached_init starship "$_omarchy_starship" "$_omarchy_starship_stamp" _omarchy_transform_starship_init init bash --print-full-init
+    _kaizian_starship_stamp+=":${NO_COLOR:+1}:${NO_COLOR+set}:v1"
+    _kaizian_source_cached_init starship "$_kaizian_starship" "$_kaizian_starship_stamp" _kaizian_transform_starship_init init bash --print-full-init
   fi
-  if [[ -n $_omarchy_zoxide ]]; then
-    _omarchy_source_cached_init zoxide "$_omarchy_zoxide" "${_omarchy_init_stamps[$_omarchy_stamp_idx]:-}" "" init bash
+  if [[ -n $_kaizian_zoxide ]]; then
+    _kaizian_source_cached_init zoxide "$_kaizian_zoxide" "${_kaizian_init_stamps[$_kaizian_stamp_idx]:-}" "" init bash
   fi
 fi
-unset _omarchy_init_paths _omarchy_init_stamps _omarchy_stamp_idx _omarchy_starship _omarchy_starship_cfg _omarchy_starship_stamp _omarchy_zoxide
-unset -f _omarchy_source_cached_init _omarchy_transform_mise_init _omarchy_transform_starship_init _omarchy_starship_ps2_is_static
+unset _kaizian_init_paths _kaizian_init_stamps _kaizian_stamp_idx _kaizian_starship _kaizian_starship_cfg _kaizian_starship_stamp _kaizian_zoxide
+unset -f _kaizian_source_cached_init _kaizian_transform_mise_init _kaizian_transform_starship_init _kaizian_starship_ps2_is_static
 
 if command -v try &> /dev/null; then
   try() {
@@ -186,7 +186,7 @@ if command -v fzf &> /dev/null; then
   fi
 fi
 
-_omarchy_set_title() {
+_kaizian_set_title() {
   local cmd
   cmd=$(HISTTIMEFORMAT= history 1)
   cmd=${cmd#*[0-9]? }
@@ -194,8 +194,8 @@ _omarchy_set_title() {
   printf "%s" "${cmd:+$'\033]2;'"${cmd##*/}"$'\007'}"
 }
 
-if [[ $- == *i* && ${TERM:-} != "dumb" && ${TERM:-} != "linux" && ${PS0-} != *"_omarchy_set_title"* ]]; then
-  PS0+='$(_omarchy_set_title)'
+if [[ $- == *i* && ${TERM:-} != "dumb" && ${TERM:-} != "linux" && ${PS0-} != *"_kaizian_set_title"* ]]; then
+  PS0+='$(_kaizian_set_title)'
 fi
 
-source "$OMARCHY_PATH/default/bash/completions"
+source "$KAIZIAN_PATH/default/bash/completions"

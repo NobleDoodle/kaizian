@@ -8,7 +8,7 @@ import "../ui" as Ui
 // row reads, and the calls every control makes.
 //
 // What the coding agent on this machine has been spending. None of it is
-// computed here or in lib/: `omarchy-agent-usage-<provider>` already collects
+// computed here or in lib/: `kaizian-agent-usage-<provider>` already collects
 // the whole picture and prints it as one record, and Kaizian's own agents
 // panel reads exactly that. A second opinion about someone's rate limits is
 // worse than no opinion.

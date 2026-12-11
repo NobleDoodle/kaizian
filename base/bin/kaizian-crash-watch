@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Watch for process crashes and OOM kills and notify the user
-# omarchy:hidden=true
+# kaizian:summary=Watch for process crashes and OOM kills and notify the user
+# kaizian:hidden=true
 
 # systemd-coredump journals every core dump under COREDUMP_MESSAGE_ID with
 # structured COREDUMP_* fields. systemd journals systemd-oomd kills under
@@ -21,15 +21,15 @@ readonly OOM_GLYPH=$'\U000f035b'
 
 # Crash loops dump core repeatedly, so announce each program at most once a
 # window.
-readonly dedupe_seconds=${OMARCHY_CRASH_DEDUPE_SECONDS:-60}
+readonly dedupe_seconds=${KAIZIAN_CRASH_DEDUPE_SECONDS:-60}
 
 # Suppress secondary crash toasts briefly after an OOM kill: when systemd-oomd
 # kills an app's scope, sibling or parent processes (such as Chrome's browser
 # process) often trap and dump core right afterward.
-readonly oom_grace_seconds=${OMARCHY_OOM_CRASH_GRACE_SECONDS:-15}
+readonly oom_grace_seconds=${KAIZIAN_OOM_CRASH_GRACE_SECONDS:-15}
 
 # Extended regex of process names never worth announcing.
-readonly ignore_pattern=${OMARCHY_CRASH_IGNORE:-}
+readonly ignore_pattern=${KAIZIAN_CRASH_IGNORE:-}
 
 declare -A last_notified
 declare -A last_oom_notified
@@ -100,7 +100,7 @@ announce_crash() {
   kaizian-notification-wait || return 1
 
   # --exec rather than a libnotify action: the shell runs clicks from its own
-  # hint and never emits ActionInvoked. Keeps the default "omarchy-action" app
+  # hint and never emits ActionInvoked. Keeps the default "kaizian-action" app
   # name, the only one shouldBypassDnd() lets through. Crash details ride as
   # discrete argv words, so a hostile process name can't be reparsed as a
   # command. --exec consumes the rest of the line, so it comes last.
@@ -238,7 +238,7 @@ journalctl -f -n 0 -o json \
     [[ -n $ignore_pattern && $name =~ $ignore_pattern ]] && continue
 
     # Never announce our own machinery, or it notifies about itself.
-    [[ $name == omarchy-crash-* || $name == omarchy-agent-* ]] && continue
+    [[ $name == kaizian-crash-* || $name == kaizian-agent-* ]] && continue
 
     # Muted at the end of a diagnosis, when the user was offered it and said
     # yes. A flag per program rather than one list, so kaizian-crash-mute can

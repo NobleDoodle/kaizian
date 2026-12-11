@@ -3,7 +3,7 @@
 # vconsole.conf lines: the XKB layouts of vconsole.conf ($1), US among them,
 # the one the prompt starts in first, and its other settings but for layout
 # shortcuts (grp:, grp_led:), as Splash.qml's keyboard button and Shift+Tab
-# switch instead. The omarchy-splash hook builds it into the image,
+# switch instead. The kaizian-splash hook builds it into the image,
 # and default/splash/greeter reads it for the login screen.
 #
 # A first layout that types no Latin letters starts in US, as at every other

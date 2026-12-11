@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops, like Asus G14).
-# omarchy:requires-sudo=true
+# kaizian:summary=Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops, like Asus G14).
+# kaizian:requires-sudo=true
 
 install_root_file() {
   local source="$1"
@@ -9,7 +9,7 @@ install_root_file() {
   local mode="$3"
   local stage
 
-  stage=$(sudo /usr/bin/mktemp -- "${destination%/*}/.${destination##*/}.omarchy.XXXXXX") || return 1
+  stage=$(sudo /usr/bin/mktemp -- "${destination%/*}/.${destination##*/}.kaizian.XXXXXX") || return 1
   safe_stage_path "$stage" "$destination" || return 1
 
   if sudo /usr/bin/install -m "$mode" -o root -g root -T "$source" "$stage" &&
@@ -26,7 +26,7 @@ safe_stage_path() {
   local destination="$2"
   local prefix suffix
 
-  prefix="${destination%/*}/.${destination##*/}.omarchy."
+  prefix="${destination%/*}/.${destination##*/}.kaizian."
   [[ $stage == "$prefix"* ]] || return 1
   suffix=${stage#"$prefix"}
   [[ $suffix =~ ^[[:alnum:]]{6}$ ]]
@@ -87,7 +87,7 @@ case "$gpu_mode" in
     # Delay supergfxd startup to avoid race condition with display manager
     # that can cause system freeze when booting in Integrated mode
     sudo mkdir -p /etc/systemd/system/supergfxd.service.d
-    if ! install_root_file "$OMARCHY_PATH/default/systemd/system/supergfxd.service.d/delay-start.conf" \
+    if ! install_root_file "$KAIZIAN_PATH/default/systemd/system/supergfxd.service.d/delay-start.conf" \
       /etc/systemd/system/supergfxd.service.d/delay-start.conf 0644; then
       echo "Could not install the supergfxd startup-delay override" >&2
       exit 1
@@ -97,7 +97,7 @@ case "$gpu_mode" in
     # remains inert while the config says Hybrid, so any failed step is safe to
     # retry without leaving the GPU config partially switched.
     sudo mkdir -p /usr/lib/systemd/system-sleep
-    if ! install_root_file "$OMARCHY_PATH/default/systemd/system-sleep/force-igpu" \
+    if ! install_root_file "$KAIZIAN_PATH/default/systemd/system-sleep/force-igpu" \
       /usr/lib/systemd/system-sleep/force-igpu 0755; then
       echo "Could not install the force-igpu system-sleep hook" >&2
       exit 1

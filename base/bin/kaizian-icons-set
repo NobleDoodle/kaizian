@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Apply an icon set
-# omarchy:args=<icon-set-name>
-# omarchy:examples=kaizian icons list | kaizian icons set "Original"
+# kaizian:summary=Apply an icon set
+# kaizian:args=<icon-set-name>
+# kaizian:examples=kaizian icons list | kaizian icons set "Original"
 
 if [[ -z $1 ]]; then
   echo "Usage: kaizian-icons-set <icon-set-name>"
   exit 1
 fi
 
-CURRENT="$HOME/.local/state/omarchy/current"
+CURRENT="$HOME/.local/state/kaizian/current"
 
 # A set is named as kaizian-icons-list prints it or as its directory is.
 SET_NAME=$(tr '[:upper:]' '[:lower:]' <<<"$1" | tr ' ' '-')
@@ -20,7 +20,7 @@ if ! (LC_ALL=C; [[ $SET_NAME =~ ^[a-z0-9_][a-z0-9._+-]*$ ]]); then
   exit 1
 fi
 
-if [[ $SET_NAME != "original" && ! -d $HOME/.config/omarchy/icons/$SET_NAME && ! -d $OMARCHY_PATH/icons/$SET_NAME ]]; then
+if [[ $SET_NAME != "original" && ! -d $HOME/.config/kaizian/icons/$SET_NAME && ! -d $KAIZIAN_PATH/icons/$SET_NAME ]]; then
   echo "Icon set '$SET_NAME' does not exist"
   exit 1
 fi

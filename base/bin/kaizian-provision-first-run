@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Finish first-login setup for Kaizian.
-# omarchy:args=[--force]
-# omarchy:hidden=true
+# kaizian:summary=Finish first-login setup for Kaizian.
+# kaizian:args=[--force]
+# kaizian:hidden=true
 
 set -e
 
@@ -36,7 +36,7 @@ while (($#)); do
   esac
 done
 
-state_dir=~/.local/state/omarchy
+state_dir=~/.local/state/kaizian
 FIRST_RUN_DONE="first-run-user"
 if kaizian-done check "$FIRST_RUN_DONE" && (( force == 0 )); then
   echo "First-run already complete."
@@ -69,21 +69,21 @@ run_first_run_step() {
 }
 
 run_first_run_step "enable user systemd units" \
-  bash "$OMARCHY_PATH/install/user/first-run/enable-user-units.sh"
+  bash "$KAIZIAN_PATH/install/user/first-run/enable-user-units.sh"
 # Finalization ran it too, maybe without a session; the platform finishes what
 # needs one here.
 run_first_run_step "run the platform's user setup" \
   kaizian-lifecycle-dispatch setup-user
 run_first_run_step "set GNOME theme" \
-  bash "$OMARCHY_PATH/install/user/first-run/gnome-theme.sh"
+  bash "$KAIZIAN_PATH/install/user/first-run/gnome-theme.sh"
 run_first_run_step "set GTK primary paste" \
-  bash "$OMARCHY_PATH/install/user/first-run/gtk-primary-paste.sh"
+  bash "$KAIZIAN_PATH/install/user/first-run/gtk-primary-paste.sh"
 run_first_run_step "hide GTK window buttons" \
-  bash "$OMARCHY_PATH/install/user/first-run/gtk-window-buttons.sh"
+  bash "$KAIZIAN_PATH/install/user/first-run/gtk-window-buttons.sh"
 run_first_run_step "apply speaker tuning" \
-  bash "$OMARCHY_PATH/install/user/first-run/audio-tuning.sh"
+  bash "$KAIZIAN_PATH/install/user/first-run/audio-tuning.sh"
 run_first_run_step "apply camera tuning" \
-  bash "$OMARCHY_PATH/install/user/first-run/camera-tuning.sh"
+  bash "$KAIZIAN_PATH/install/user/first-run/camera-tuning.sh"
 # The root image sets the theme before there is an ESP to put its colors on, so
 # the boot splash and login screen take them from here on. Not a step: a failure
 # shouldn't rerun first-run, and the next theme change tries again.
@@ -92,11 +92,11 @@ kaizian-theme-set-splash || log_first_run "Could not color the boot splash, logi
 kaizian-notification-wait || log_first_run "Timed out waiting for notification service; continuing"
 # Superwhisper places its bar panel through the shell, so it waits for it too.
 run_first_run_step "configure Superwhisper dictation" \
-  bash "$OMARCHY_PATH/install/user/first-run/superwhisper.sh"
+  bash "$KAIZIAN_PATH/install/user/first-run/superwhisper.sh"
 # No first-login toasts: Welcome covers the guide, keybindings, theme, Wi-Fi,
 # agent and fingerprint.
 run_first_run_step "open Welcome" \
-  bash "$OMARCHY_PATH/install/user/first-run/welcome.sh"
+  bash "$KAIZIAN_PATH/install/user/first-run/welcome.sh"
 
 if (( first_run_failed == 0 )); then
   kaizian-done mark "$FIRST_RUN_DONE"

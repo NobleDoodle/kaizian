@@ -32,21 +32,21 @@ applies nor validates them:
 
 ## Keybindings
 
-Edit `~/.config/hypr/bindings.lua`. The defaults it loads live in `$OMARCHY_PATH/default/hypr/bindings/*.lua` and are the best examples. Format:
+Edit `~/.config/hypr/bindings.lua`. The defaults it loads live in `$KAIZIAN_PATH/default/hypr/bindings/*.lua` and are the best examples. Format:
 ```lua
 o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh your-server")  -- a plain command; xdg-terminal-exec opens the default terminal
-o.bind("SUPER + SHIFT + B", "Browser", { omarchy = "browser" })     -- runs kaizian-launch-browser (the default browser)
+o.bind("SUPER + SHIFT + B", "Browser", { kaizian = "browser" })     -- runs kaizian-launch-browser (the default browser)
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian" })    -- launch wraps with uwsm-app
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })  -- focus the window if it's already open
 o.bind("SUPER + SHIFT + E", "Email", { webapp = "https://app.hey.com" })  -- open a URL as a web app (add focus = true to reuse its window)
 o.bind("SUPER + SHIFT + D", "Docker", { tui = "lazydocker" })       -- run a TUI in the default terminal (add focus = true to reuse its window)
 o.bind("SUPER + M", "Theme menu", { menu = "theme" })              -- toggle a Kaizian menu route
-o.bind("SUPER + N", "Network", { panel = "omarchy.network" })      -- toggle a shell panel
+o.bind("SUPER + N", "Network", { panel = "kaizian.network" })      -- toggle a shell panel
 ```
 
-Launch the user's chosen defaults through `{ omarchy = "browser" }`, `{ omarchy = "editor" }` and `o.launch_terminal()` rather than naming an app, so the binding follows `kaizian default ...` (see [`apps.md`](apps.md)). `{ omarchy = "files" }` follows `kaizian default files` too (Omarchy's Folio is not coming to Kaizian).
+Launch the user's chosen defaults through `{ kaizian = "browser" }`, `{ kaizian = "editor" }` and `o.launch_terminal()` rather than naming an app, so the binding follows `kaizian default ...` (see [`apps.md`](apps.md)). `{ kaizian = "files" }` follows `kaizian default files` too (Omarchy's Folio is not coming to Kaizian).
 
-Prefer `{ menu = ... }` and `{ panel = ... }` over running `kaizian-menu toggle ...` or `kaizian-shell shell toggle ...` as a command. Routes and panels listed in `$OMARCHY_PATH/default/omarchy/shortcuts` go straight to the running shell as Hyprland global shortcuts, with no process started on each press; any other route or panel still works, through the command.
+Prefer `{ menu = ... }` and `{ panel = ... }` over running `kaizian-menu toggle ...` or `kaizian-shell shell toggle ...` as a command. Routes and panels listed in `$KAIZIAN_PATH/default/kaizian/shortcuts` go straight to the running shell as Hyprland global shortcuts, with no process started on each press; any other route or panel still works, through the command.
 
 View current bindings: `kaizian menu keybindings --print`
 
@@ -59,10 +59,10 @@ View current bindings: `kaizian menu keybindings --print`
 Example - rebinding SUPER+F (which is bound to fullscreen by default):
 ```lua
 -- Replace SUPER+F (was: fullscreen) with the file manager.
-o.rebind("SUPER + F", "File manager", { omarchy = "files" })
+o.rebind("SUPER + F", "File manager", { kaizian = "files" })
 ```
 
-Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. The bindings for preinstalled apps (Obsidian, Signal, Spotify, the HEY and ChatGPT web apps, and so on) go away with `kaizian remove preinstalls`. To drop only those bindings, uncomment `omarchy_preinstalled_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.omarchy")` line, or it's read too late); `omarchy_default_bindings = false` there drops every Kaizian binding.
+Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. The bindings for preinstalled apps (Obsidian, Signal, Spotify, the HEY and ChatGPT web apps, and so on) go away with `kaizian remove preinstalls`. To drop only those bindings, uncomment `kaizian_preinstalled_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.kaizian")` line, or it's read too late); `kaizian_default_bindings = false` there drops every Kaizian binding.
 
 ## Look and Feel
 
@@ -87,7 +87,7 @@ Keyboard layouts, repeat rate, mouse sensitivity, and touchpad behavior go in `~
 hl.config({
   input = {
     kb_layout = "us,dk",
-    kb_options = "omarchy:shift_caps_compose,grp:alts_toggle",  -- Left Alt + Right Alt switches layouts
+    kb_options = "kaizian:shift_caps_compose,grp:alts_toggle",  -- Left Alt + Right Alt switches layouts
     touchpad = { natural_scroll = true },
   },
 })
@@ -96,11 +96,11 @@ hl.config({
 - `kaizian setup keyboard` picks the layouts interactively, and `kaizian setup input [mozc|hangul|pinyin|chewing|cangjie5]` adds a Japanese, Korean or Chinese input method (fcitx5, configured in `~/.config/fcitx5/`).
 - Compose sequences go in `~/.XCompose`; apply with `kaizian restart xcompose`.
 - `kaizian device keyboard toprow [mediakeys|fnkeys]` picks what the top row sends; `kaizian device touchpad|touchscreen [on|off|toggle]` turns those off.
-- To drop Kaizian's touchpad gestures, uncomment `omarchy_default_gestures = false` in `~/.config/hypr/hyprland.lua`, above the line that loads Kaizian's defaults.
+- To drop Kaizian's touchpad gestures, uncomment `kaizian_default_gestures = false` in `~/.config/hypr/hyprland.lua`, above the line that loads Kaizian's defaults.
 
 ## Display/Monitors
 
-Set a monitor's scale, resolution and position with the commands the monitor panel uses. They apply at once and save the choice for that physical monitor in `~/.local/state/omarchy/monitors/settings`, which wins over `monitors.lua`:
+Set a monitor's scale, resolution and position with the commands the monitor panel uses. They apply at once and save the choice for that physical monitor in `~/.local/state/kaizian/monitors/settings`, which wins over `monitors.lua`:
 ```bash
 kaizian hyprland monitor scaling --monitor DP-1 1.6
 kaizian hyprland monitor resolution --monitor DP-1 3840x2160@60
@@ -111,7 +111,7 @@ kaizian hyprland monitor internal mirror [on|off|toggle]  # Mirror it to every e
 kaizian display text size [9-20|reset]                 # Scale text in the shell, GTK apps and terminals together
 ```
 
-Edit `~/.config/hypr/monitors.lua` only for what those don't cover: a mode the monitor panel doesn't offer (it already sets resolution, refresh rate and rotation), keeping a monitor off (`disabled = true`), 10-bit color, variable refresh rate, the default scale for monitors without a choice, or `GDK_SCALE`. The file ships with commented examples. If the user wants that file alone to set their monitors, overriding the monitor panel, add `omarchy_monitor_panel_settings = false` to it. Format:
+Edit `~/.config/hypr/monitors.lua` only for what those don't cover: a mode the monitor panel doesn't offer (it already sets resolution, refresh rate and rotation), keeping a monitor off (`disabled = true`), 10-bit color, variable refresh rate, the default scale for monitors without a choice, or `GDK_SCALE`. The file ships with commented examples. If the user wants that file alone to set their monitors, overriding the monitor panel, add `kaizian_monitor_panel_settings = false` to it. Format:
 ```lua
 hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "auto", scale = 1.5 })
 ```
@@ -127,7 +127,7 @@ Before writing ANY window rules, you MUST fetch the current documentation from t
 
 DO NOT rely on cached or memorized window rule syntax. The format has changed multiple times and using outdated syntax will cause errors or unexpected behavior.
 
-Window rules go in `~/.config/hypr/hyprland.lua` or a required Lua module. Prefer Kaizian's `o.window(match, rules)` helper — see examples in `$OMARCHY_PATH/default/hypr/windows.lua`.
+Window rules go in `~/.config/hypr/hyprland.lua` or a required Lua module. Prefer Kaizian's `o.window(match, rules)` helper — see examples in `$KAIZIAN_PATH/default/hypr/windows.lua`.
 
 ## On Kaizian
 
@@ -146,4 +146,4 @@ exist (`hyprctl getoption` says "no such option").
   writes window rules, devices and displays to `~/.config/hypr/omacontrol.lua`. Edits by
   hand and from Settings don't fight: Settings reads the live value.
 - A resolution or scale chosen in Settings' Displays page is also saved in the monitor
-  panel's store (`~/.local/state/omarchy/monitors/settings`), so both agree after a reload.
+  panel's store (`~/.local/state/kaizian/monitors/settings`), so both agree after a reload.

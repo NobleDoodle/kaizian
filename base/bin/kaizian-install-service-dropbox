@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Install and start the Dropbox service. Must then be authenticated via the web.
-# omarchy:requires-sudo=true
+# kaizian:summary=Install and start the Dropbox service. Must then be authenticated via the web.
+# kaizian:requires-sudo=true
 
 echo "Installing all dependencies..."
 kaizian-pkg-add dropbox dropbox-cli libayatana-appindicator3-1 python3-gpg
 
 echo "Adding Dropbox to the bar..."
-kaizian-plugin-enable omarchy.dropbox
+kaizian-plugin-enable kaizian.dropbox
 
 echo "Starting Dropbox..."
 uwsm-app -- dropbox-cli start &>/dev/null &

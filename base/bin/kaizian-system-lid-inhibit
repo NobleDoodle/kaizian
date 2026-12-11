@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Keep logind from suspending on lid close while a display it misses is in use
-# omarchy:group=system
-# omarchy:hidden=true
+# kaizian:summary=Keep logind from suspending on lid close while a display it misses is in use
+# kaizian:group=system
+# kaizian:hidden=true
 
 # systemd-logind treats a closed lid as docked only when an external display is
 # on a connector type it lists (HDMI, DisplayPort, DVI, VGA...). USB-C displays
@@ -14,9 +14,9 @@
 # lid that is still shut suspends at once: logind rechecks a closed lid after
 # every event.
 
-UNIT="omarchy-lid-inhibit.service"
-drm_path="${OMARCHY_DRM_PATH:-/sys/class/drm}"
-cgroup_path="${OMARCHY_CGROUP_PATH:-/proc/self/cgroup}"
+UNIT="kaizian-lid-inhibit.service"
+drm_path="${KAIZIAN_DRM_PATH:-/sys/class/drm}"
+cgroup_path="${KAIZIAN_CGROUP_PATH:-/proc/self/cgroup}"
 
 # Connected connectors of the external types logind does not count, by the name
 # Hyprland gives them (card2-USB-2 is USB-2). DVI-A and Composite are on its

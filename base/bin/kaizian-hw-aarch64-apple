@@ -1,6 +1,6 @@
 #!/bin/bash -p
 
-# omarchy:summary=Detect whether the computer is an Apple Silicon Mac.
+# kaizian:summary=Detect whether the computer is an Apple Silicon Mac.
 
 # Callers run this by absolute path, from systemd and from the shell, so use the
 # detector shipped beside it rather than whichever one PATH finds. -p keeps a

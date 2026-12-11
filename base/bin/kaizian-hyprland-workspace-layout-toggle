@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Cycle the current active workspace through the dwindle, floating, and scrolling layouts, or set one
-# omarchy:args=[back|dwindle|floating|scrolling]
+# kaizian:summary=Cycle the current active workspace through the dwindle, floating, and scrolling layouts, or set one
+# kaizian:args=[back|dwindle|floating|scrolling]
 
 # Layout changes replace one notification instead of stacking a new one for
 # each press, so cycling through the layouts leaves a single, current one.
 notify_layout() {
-  local state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layout-notification"
+  local state="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layout-notification"
   local last id
   [[ -r $state ]] && read -r last <"$state"
   if id=$(kaizian-notification-send -p -r "${last:-0}" -g 󱂬 "$1") && [[ $id =~ ^[0-9]+$ ]]; then
@@ -25,7 +25,7 @@ ACTIVE_WORKSPACE=$(hyprctl activeworkspace -j | jq -r '.id')
 # selector relative to the current workspace: targeting one lands on workspace 1
 # and reconfigures that instead.
 [[ $ACTIVE_WORKSPACE =~ ^[0-9]+$ ]] || exit 1
-MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
+MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layouts"
 MODE_FILE="$MODES_DIR/$ACTIVE_WORKSPACE.lua"
 
 CURRENT_MODE=$(kaizian-hyprland-workspace-layout-current)
@@ -93,7 +93,7 @@ fi
 
 # The bar shows the focused workspace's layout, and the dock follows it.
 if (( APPLIED )); then
-  kaizian-shell -q omarchy.workspaces refresh
+  kaizian-shell -q kaizian.workspaces refresh
 fi
 
 # The titlebar plugin is loaded while the config loads, so a session whose config

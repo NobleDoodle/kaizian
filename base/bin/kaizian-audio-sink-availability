@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Print PulseAudio sink or source availability for the shell
-# omarchy:group=audio
-# omarchy:args=[sources]
+# kaizian:summary=Print PulseAudio sink or source availability for the shell
+# kaizian:group=audio
+# kaizian:args=[sources]
 
 # With "sources", print source availability instead: a jack input such as a
 # headset microphone reports its port unavailable while nothing is plugged in.

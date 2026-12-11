@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Check whether updates are available.
+# kaizian:summary=Check whether updates are available.
 
 # The bar's update indicator reads the exit status: 0 when there is something to update.
 count=$(/usr/local/bin/kaizian-update --check 2>/dev/null)

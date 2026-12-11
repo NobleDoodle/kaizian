@@ -6,7 +6,7 @@
 # says plainly that Kaizian does not have it yet. An upstream (Arch) name, as a third-party
 # plugin may ask for, is translated first (upstream-names.list). Names in neither are taken
 # as Debian names.
-# Sourced by the commands in pkg/bin (installed over $OMARCHY_PATH/bin/kaizian-pkg-*).
+# Sourced by the commands in pkg/bin (installed over $KAIZIAN_PATH/bin/kaizian-pkg-*).
 
 KZ_PKG_DIR=${KZ_PKG_DIR:-/usr/share/kaizian/pkg}
 KZ_SUITE=${KZ_SUITE:-trixie}
@@ -141,7 +141,7 @@ kz_deb_from_tree() {
 kz_deb_installed() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii* ]]; }
 
 # kz_agent_path <command>: where the agent's command is, outside Omarchy's account shims.
-kz_agent_path() { type -aP "$1" 2>/dev/null | grep -vFm1 /omarchy/agent-accounts/bin/; }
+kz_agent_path() { type -aP "$1" 2>/dev/null | grep -vFm1 /kaizian/agent-accounts/bin/; }
 
 # kz_present <name>: 0 when Omarchy may consider the package installed.
 kz_present() {

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Copy a game in Game Vibes into ~/Games/vibes to keep working on it
-# omarchy:args=<game> [new-name]
-# omarchy:examples=kaizian games vibes copy checkmate | kaizian games vibes copy neon-swarm neon-swarm-2
+# kaizian:summary=Copy a game in Game Vibes into ~/Games/vibes to keep working on it
+# kaizian:args=<game> [new-name]
+# kaizian:examples=kaizian games vibes copy checkmate | kaizian games vibes copy neon-swarm neon-swarm-2
 
 # A game Kaizian ships is read-only and updates with Kaizian. Copied under its
 # own name, it takes the shipped game's place in Game Vibes and is yours to
@@ -21,8 +21,8 @@ fi
 vibes="$HOME/Games/vibes"
 if [[ -f $vibes/$game/index.html ]]; then
   source="$vibes/$game"
-elif [[ -f $OMARCHY_PATH/default/games/vibes/$game/index.html ]]; then
-  source="$OMARCHY_PATH/default/games/vibes/$game"
+elif [[ -f $KAIZIAN_PATH/default/games/vibes/$game/index.html ]]; then
+  source="$KAIZIAN_PATH/default/games/vibes/$game"
 else
   echo "No game called $game in Game Vibes" >&2
   exit 1

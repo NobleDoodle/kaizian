@@ -176,7 +176,7 @@ Item {
         text: row.glyph
         color: row.selected ? row.look.accent : row.look.foreground
         font.family: row.glyphFont || row.look.fontFamily
-        font.pixelSize: FontScale.px(row.glyphFont === "omarchy" ? row.px(14) : row.px(17))
+        font.pixelSize: FontScale.px(row.glyphFont === "kaizian" ? row.px(14) : row.px(17))
       }
     }
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Returns a formatted weather status string with temperature and wind speed.
+# kaizian:summary=Returns a formatted weather status string with temperature and wind speed.
 
 place=$(kaizian-weather-location 2>/dev/null)
 

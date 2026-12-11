@@ -1,28 +1,28 @@
 #!/bin/bash
 
-# omarchy:summary=Resume a coding agent session once on the next login
-# omarchy:subcommand=set [--agent <name>] [--session <id>|--continue] [--dir <path>] [--prompt <text>|--prompt-file <path>] [--app-id=<id>] — Arm a one-shot resume on the next login
-# omarchy:subcommand=status [--json] — Show the armed resume state
-# omarchy:subcommand=off — Disarm resume on next login and remove its user service
-# omarchy:subcommand=--active — Exit 0 when a one-shot resume is armed
-# omarchy:examples=kaizian agent resume set --prompt "Check kernel logs after reboot" | kaizian agent resume status | kaizian agent resume off
+# kaizian:summary=Resume a coding agent session once on the next login
+# kaizian:subcommand=set [--agent <name>] [--session <id>|--continue] [--dir <path>] [--prompt <text>|--prompt-file <path>] [--app-id=<id>] — Arm a one-shot resume on the next login
+# kaizian:subcommand=status [--json] — Show the armed resume state
+# kaizian:subcommand=off — Disarm resume on next login and remove its user service
+# kaizian:subcommand=--active — Exit 0 when a one-shot resume is armed
+# kaizian:examples=kaizian agent resume set --prompt "Check kernel logs after reboot" | kaizian agent resume status | kaizian agent resume off
 
 set -euo pipefail
 
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian"
 state_file="$state_dir/agent-resume.json"
 lock_file="$state_dir/agent-resume.lock"
-unit_name="omarchy-agent-resume.service"
+unit_name="kaizian-agent-resume.service"
 unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 unit_file="$unit_dir/$unit_name"
 
 usage() {
   cat <<'USAGE'
 Usage:
-  omarchy agent resume set [options]
-  omarchy agent resume status [--json]
-  omarchy agent resume off
-  omarchy agent resume --active
+  kaizian agent resume set [options]
+  kaizian agent resume status [--json]
+  kaizian agent resume off
+  kaizian agent resume --active
 
 Options for `set`:
   --agent <name>         Coding agent to resume (defaults to kaizian-default-agent)
@@ -31,7 +31,7 @@ Options for `set`:
   --dir <path>           Working directory (defaults to current directory)
   --prompt <text>        Prompt to send when the session reopens
   --prompt-file <path>   Read the prompt from a file
-  --app-id=<id>          Terminal app-id (default: org.omarchy.agent)
+  --app-id=<id>          Terminal app-id (default: org.kaizian.agent)
 USAGE
 }
 
@@ -82,13 +82,13 @@ install_and_enable_unit() {
 [Unit]
 Description=Resume coding agent session once after login
 After=graphical-session.target wayland-session-waitenv.service wayland-wm-app-daemon.service
-ConditionEnvironment=OMARCHY_PATH
+ConditionEnvironment=KAIZIAN_PATH
 ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=oneshot
 KillMode=process
-ExecStart=/bin/bash -c 'exec "$OMARCHY_PATH/bin/kaizian-agent-resume" run'
+ExecStart=/bin/bash -c 'exec "$KAIZIAN_PATH/bin/kaizian-agent-resume" run'
 
 [Install]
 WantedBy=graphical-session.target
@@ -125,7 +125,7 @@ consume_state_locked() {
 
 cmd_set() {
   local agent="" session="" continue_last=false dir=""
-  local prompt="" prompt_set=false prompt_file="" app_id="org.omarchy.agent"
+  local prompt="" prompt_set=false prompt_file="" app_id="org.kaizian.agent"
 
   while (( $# > 0 )); do
     case "$1" in
@@ -192,7 +192,7 @@ cmd_set() {
     agent=$(kaizian-default-agent)
   fi
   if [[ -z $agent ]]; then
-    echo "No default agent configured. Pass --agent <name> or run: omarchy default agent <name>" >&2
+    echo "No default agent configured. Pass --agent <name> or run: kaizian default agent <name>" >&2
     return 1
   fi
 
@@ -338,7 +338,7 @@ cmd_run() {
   continue_last=$(jq -r '.continue_last // false' <<<"$state_json")
   dir=$(jq -r '.dir // ""' <<<"$state_json")
   prompt=$(jq -r '.prompt // ""' <<<"$state_json")
-  app_id=$(jq -r '.app_id // "org.omarchy.agent"' <<<"$state_json")
+  app_id=$(jq -r '.app_id // "org.kaizian.agent"' <<<"$state_json")
   account_env_name=$(jq -r '.account_env_name // ""' <<<"$state_json")
   account_env_value=$(jq -r '.account_env_value // ""' <<<"$state_json")
 

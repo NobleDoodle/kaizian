@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove Grok Bot along with its settings and data.
-# omarchy:requires-sudo=true
+# kaizian:summary=Remove Grok Bot along with its settings and data.
+# kaizian:requires-sudo=true
 
 set -e
 

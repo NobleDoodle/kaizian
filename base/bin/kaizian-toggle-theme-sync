@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle mirroring theme changes to and from your herdr machines
+# kaizian:summary=Toggle mirroring theme changes to and from your herdr machines
 
 kaizian-toggle herdr-theme-sync
 

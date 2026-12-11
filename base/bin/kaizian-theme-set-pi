@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Sync the generated Kaizian Pi theme
-# omarchy:args=[--activate]
-# omarchy:hidden=true
+# kaizian:summary=Sync the generated Kaizian Pi theme
+# kaizian:args=[--activate]
+# kaizian:hidden=true
 
 set -euo pipefail
 
-CURRENT_THEME_PATH="$HOME/.local/state/omarchy/current/theme"
+CURRENT_THEME_PATH="$HOME/.local/state/kaizian/current/theme"
 PI_SOURCE_PATH="$CURRENT_THEME_PATH/pi.json"
 PI_AGENT_DIR="$HOME/.pi/agent"
 PI_THEME_DIR="$PI_AGENT_DIR/themes"
-PI_THEME_PATH="$PI_THEME_DIR/omarchy-system.json"
+PI_THEME_PATH="$PI_THEME_DIR/kaizian-system.json"
 PI_SETTINGS_PATH="$PI_AGENT_DIR/settings.json"
 PI_ACTIVATE=0
 

@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Rename a Claude, Codex, or Grok subscription account
-# omarchy:args=[claude|codex|grok] <account> <name>
-# omarchy:examples=kaizian agent account rename primary Hey | kaizian agent account rename codex side Side project
+# kaizian:summary=Rename a Claude, Codex, or Grok subscription account
+# kaizian:args=[claude|codex|grok] <account> <name>
+# kaizian:examples=kaizian agent account rename primary Hey | kaizian agent account rename codex side Side project
 
 set -uo pipefail
 
 # The provider can be left out when it's your default agent:
-# `omarchy agent account rename primary Hey`.
+# `kaizian agent account rename primary Hey`.
 if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" ]]; then
   default=$(kaizian-default-agent)
   [[ $default == "claude" || $default == "codex" || $default == "grok" ]] && set -- "$default" "$@"
@@ -19,6 +19,6 @@ if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" ]] || (( $# < 
 fi
 
 account=$(kaizian-agent-account-state rename "$@") || exit 1
-echo "Renamed to $(jq -r .label <<<"$account"). Switch to it with: omarchy agent account use $1 $(jq -r .id <<<"$account")"
+echo "Renamed to $(jq -r .label <<<"$account"). Switch to it with: kaizian agent account use $1 $(jq -r .id <<<"$account")"
 # The panel reads account names from the usage record.
 kaizian-agent-usage-update --limits-only "$1" >/dev/null 2>&1 &

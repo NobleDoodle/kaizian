@@ -5,7 +5,7 @@ import qs.Ui
 
 // A lock in the bar. The bar loads this as a custom QML module, put into the
 // layout by extras/bar-icon.sh (Settings > System > Bar icon). A click opens
-// what `omarchy-shell lock explore` opens (the side panel or the full
+// what `kaizian-shell lock explore` opens (the side panel or the full
 // explorer, see Settings > System > Opens as), a right click always the full
 // explorer.
 Item {
@@ -27,8 +27,8 @@ Item {
     tooltipText: "Lock screen"
 
     onPressed: function(b) {
-      if (b === Qt.RightButton) Quickshell.execDetached(["omarchy-shell", "lock", "exploreFull"])
-      else Quickshell.execDetached(["omarchy-shell", "lock", "explore"])
+      if (b === Qt.RightButton) Quickshell.execDetached(["kaizian-shell", "lock", "exploreFull"])
+      else Quickshell.execDetached(["kaizian-shell", "lock", "explore"])
     }
   }
 }

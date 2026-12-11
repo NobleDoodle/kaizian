@@ -5,8 +5,8 @@
 // Loaded from BarWidget.qml as `import "Model.js" as Model` and from
 // tests/model-test.js as a CommonJS module.
 
-// Widget ids as the shell writes them: omarchy.audio, jerome.focus, omaplug,
-// omarchy-overview. Anchored on both ends, because a half-matching id would
+// Widget ids as the shell writes them: kaizian.audio, jerome.focus, omaplug,
+// kaizian-overview. Anchored on both ends, because a half-matching id would
 // resolve to nothing and look like a typo the user cannot see.
 var ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
 
@@ -16,7 +16,7 @@ function isWidgetId(value) {
 
 // The `members` setting is written by hand in shell.json or through Kaizian's
 // settings form. The form can only produce a string, so both shapes have to
-// work: ["omarchy.audio", "omaplug"] and "omarchy.audio, omaplug".
+// work: ["kaizian.audio", "omaplug"] and "kaizian.audio, omaplug".
 //
 // Deliberately not Array.isArray(). The bar parses shell.json into a
 // QVariantList and injects it, and what arrives in QML is a sequence type that

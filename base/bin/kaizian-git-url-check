@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Check that a git URL names a repository, not a transport helper
-# omarchy:args=<git-url>
-# omarchy:hidden=true
+# kaizian:summary=Check that a git URL names a repository, not a transport helper
+# kaizian:args=<git-url>
+# kaizian:hidden=true
 
 set -euo pipefail
 

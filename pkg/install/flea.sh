@@ -28,8 +28,8 @@ install)
     sed -i "s/^  \"version\": \"[^\"]*\",\$/  \"version\": \"$v\",/" "$r/usr/share/flea/shelf/manifest.json"
     # Its UI draws with the shell's own modules.
     for d in ui ui/boot; do
-        ln -sfn /usr/share/omarchy/shell/Commons "$r/usr/share/flea/$d/Commons"
-        ln -sfn /usr/share/omarchy/shell/Ui "$r/usr/share/flea/$d/Ui"
+        ln -sfn /usr/share/kaizian/shell/Commons "$r/usr/share/flea/$d/Commons"
+        ln -sfn /usr/share/kaizian/shell/Ui "$r/usr/share/flea/$d/Ui"
     done
     kz_deb_from_tree "$r" kaizian-flea "$v" "$DEPENDS" "Flea, a fast, keyboard-first file manager"
     ;;

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Open Voxtype configuration
+# kaizian:summary=Open Voxtype configuration
 
 set -e
 

@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Sync the generated Kaizian theme to the Fcitx candidate window
-# omarchy:args=[--activate]
-# omarchy:hidden=true
+# kaizian:summary=Sync the generated Kaizian theme to the Fcitx candidate window
+# kaizian:args=[--activate]
+# kaizian:hidden=true
 
 set -euo pipefail
 
-THEME_SOURCE="$HOME/.local/state/omarchy/current/theme/fcitx5-theme.conf"
-THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/themes/omarchy"
+THEME_SOURCE="$HOME/.local/state/kaizian/current/theme/fcitx5-theme.conf"
+THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/themes/kaizian"
 CLASSICUI_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/fcitx5/conf/classicui.conf"
-PACKAGED_THEME="${OMARCHY_FCITX5_PACKAGED_THEME:-/usr/share/fcitx5/themes/default}"
+PACKAGED_THEME="${KAIZIAN_FCITX5_PACKAGED_THEME:-/usr/share/fcitx5/themes/default}"
 ACTIVATE=0
 
 usage() {
@@ -46,17 +46,17 @@ select_theme() {
   for key in Theme DarkTheme; do
     value=$(sed -n "s/^$key=//p" <<<"$updated" | tail -n 1)
     if [[ -z $value ]]; then
-      updated+="${updated:+$'\n'}$key=omarchy"
+      updated+="${updated:+$'\n'}$key=kaizian"
     elif [[ $value == "default" || $value == "default-dark" ]]; then
-      updated=$(sed "s/^$key=.*/$key=omarchy/" <<<"$updated")
+      updated=$(sed "s/^$key=.*/$key=kaizian/" <<<"$updated")
     fi
   done
 
   if [[ $updated != "$original" ]]; then
     # Write through a dotfiles symlink rather than replacing it.
     mkdir -p "${conf%/*}"
-    printf '%s\n' "$updated" >"$conf.omarchy-tmp"
-    mv "$conf.omarchy-tmp" "$conf"
+    printf '%s\n' "$updated" >"$conf.kaizian-tmp"
+    mv "$conf.kaizian-tmp" "$conf"
   fi
 }
 

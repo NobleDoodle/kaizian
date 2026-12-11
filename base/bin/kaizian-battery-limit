@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# omarchy:summary=Manage the battery charge limit (80% cap, 100% once, or full)
-# omarchy:subcommand=status [--shell] — Show the current battery charge limit state
-# omarchy:subcommand=on — Enable the hardware battery charge limit
-# omarchy:subcommand=off — Disable the charge limit and allow full charging
-# omarchy:subcommand=once — Charge to 100% once, then re-enable the limit automatically
-# omarchy:subcommand=toggle — Toggle the battery charge limit on or off
+# kaizian:summary=Manage the battery charge limit (80% cap, 100% once, or full)
+# kaizian:subcommand=status [--shell] — Show the current battery charge limit state
+# kaizian:subcommand=on — Enable the hardware battery charge limit
+# kaizian:subcommand=off — Disable the charge limit and allow full charging
+# kaizian:subcommand=once — Charge to 100% once, then re-enable the limit automatically
+# kaizian:subcommand=toggle — Toggle the battery charge limit on or off
 
 set -euo pipefail
 
-state_dir="${OMARCHY_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/battery}"
+state_dir="${KAIZIAN_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/battery}"
 once_file="$state_dir/top-up-once"
-power_supply_path="${OMARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
+power_supply_path="${KAIZIAN_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
 
 usage() {
   echo "Usage: kaizian-battery-limit [status [--shell]|on|off|once|toggle]" >&2

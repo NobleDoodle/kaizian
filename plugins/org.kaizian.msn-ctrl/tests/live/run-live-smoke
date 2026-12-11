@@ -8,7 +8,7 @@ if [[ ${WINDOW_SWITCHER_LIVE_TEST:-} != 1 ]]; then
 fi
 
 plugin_id=io.github.nobledoodle.omission
-for command in cc jq hyprctl omarchy-shell; do
+for command in cc jq hyprctl kaizian-shell; do
   command -v "$command" >/dev/null 2>&1 || { echo "live smoke: missing $command" >&2; exit 1; }
 done
 [[ -w /dev/uinput ]] || { echo "live smoke: /dev/uinput is not writable" >&2; exit 1; }
@@ -25,7 +25,7 @@ original_cursor_x=$(hyprctl -j cursorpos | jq -r '.x')
 original_cursor_y=$(hyprctl -j cursorpos | jq -r '.y')
 cleanup() {
   if [[ -n $probe_pid ]]; then kill "$probe_pid" >/dev/null 2>&1 || true; wait "$probe_pid" >/dev/null 2>&1 || true; fi
-  omarchy-shell shell call "$plugin_id" cancel smoke-cleanup >/dev/null 2>&1 || true
+  kaizian-shell shell call "$plugin_id" cancel smoke-cleanup >/dev/null 2>&1 || true
   hyprctl dispatch 'hl.dsp.submap("reset")' >/dev/null 2>&1 || true
   if [[ $original_workspace =~ ^-?[0-9]+$ ]]; then
     hyprctl dispatch "hl.dsp.focus({ workspace = \"$original_workspace\" })" >/dev/null 2>&1 || true
@@ -44,7 +44,7 @@ trap cleanup EXIT INT TERM
 cc -O2 -Wall -Wextra -o "$tmp/alttab-uinput" "$plugin_dir/tests/live/alttab-uinput.c"
 
 status_json() {
-  omarchy-shell shell call "$plugin_id" switcherStatus '' | sed -n '/^{/p' | tail -n 1
+  kaizian-shell shell call "$plugin_id" switcherStatus '' | sed -n '/^{/p' | tail -n 1
 }
 wait_for_open() {
   local status
@@ -117,7 +117,7 @@ read -r anchor_x anchor_y <<<"$anchor_geometry"
 }
 focus_anchor
 
-omarchy-shell shell call "$plugin_id" cancel smoke-start >/dev/null
+kaizian-shell shell call "$plugin_id" cancel smoke-start >/dev/null
 hyprctl dispatch 'hl.dsp.submap("reset")' >/dev/null
 
 run_probe forward

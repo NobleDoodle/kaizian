@@ -1,25 +1,25 @@
 #!/bin/bash
 
-# omarchy:summary=Edit, set, or reset About branding
-# omarchy:group=branding
-# omarchy:name=about
-# omarchy:args=<image|text|reset>
-# omarchy:examples=kaizian branding about image | kaizian branding about text | kaizian branding about reset
+# kaizian:summary=Edit, set, or reset About branding
+# kaizian:group=branding
+# kaizian:name=about
+# kaizian:args=<image|text|reset>
+# kaizian:examples=kaizian branding about image | kaizian branding about text | kaizian branding about reset
 
 set -euo pipefail
 
 case "${1:-}" in
 image)
   image=$(kaizian-file-select --title "$(kaizian-i18n branding.pickAboutImage)" --extensions "png svg")
-  if kaizian-transcode-ascii "$image" ~/.config/omarchy/branding/about.txt --width 54 --height 26; then
+  if kaizian-transcode-ascii "$image" ~/.config/kaizian/branding/about.txt --width 54 --height 26; then
     kaizian-launch-about >/dev/null 2>&1
   fi
   ;;
 text)
-  kaizian-launch-editor ~/.config/omarchy/branding/about.txt >/dev/null 2>&1 && kaizian-launch-about >/dev/null 2>&1
+  kaizian-launch-editor ~/.config/kaizian/branding/about.txt >/dev/null 2>&1 && kaizian-launch-about >/dev/null 2>&1
   ;;
 reset)
-  cp "$OMARCHY_PATH/icon.txt" ~/.config/omarchy/branding/about.txt && kaizian-launch-about >/dev/null 2>&1
+  cp "$KAIZIAN_PATH/icon.txt" ~/.config/kaizian/branding/about.txt && kaizian-launch-about >/dev/null 2>&1
   ;;
 *)
   echo "Usage: kaizian-branding-about <image|text|reset>" >&2

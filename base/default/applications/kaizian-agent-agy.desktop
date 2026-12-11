@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Antigravity
+Comment=Start Antigravity in a terminal
+Exec=kaizian-agent --agent agy --app-id=org.kaizian.agy
+Icon=kaizian-agent-agy
+X-Kaizian-Titlebar-Icon=kaizian-agent-agy-logo
+StartupWMClass=org.kaizian.agy
+Terminal=false
+Type=Application
+Categories=Development;
+X-Kaizian-Dock-Click=new

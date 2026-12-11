@@ -47,7 +47,7 @@ Item {
 
   function dismiss() {
     if (shell && typeof shell.hide === "function")
-      shell.hide((manifest && manifest.id) || "omarchy.disk-speedtest")
+      shell.hide((manifest && manifest.id) || "kaizian.disk-speedtest")
     else close()
   }
 
@@ -131,7 +131,7 @@ Item {
 
   SpeedTestOverlay {
     fontFamily: Style.font.family
-    layerNamespace: "omarchy-disk-speedtest"
+    layerNamespace: "kaizian-disk-speedtest"
     title: root.diskName
     leftLabel: I18n.t("diskSpeedtest.read")
     rightLabel: I18n.t("diskSpeedtest.write")

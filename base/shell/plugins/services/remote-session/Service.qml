@@ -24,11 +24,11 @@ Item {
     // Closing is recorded in Hyprland itself so an in-flight enable cannot
     // turn the override back on after the service has been destroyed.
     var owner = JSON.stringify(root.captureOwner)
-    var lua = "omarchy_closed_capture_owners = omarchy_closed_capture_owners or {}; "
-    if (closing) lua += "omarchy_closed_capture_owners[" + owner + "] = true; "
-    lua += "if " + (closing ? "omarchy_capture_owner == " + owner : "not omarchy_closed_capture_owners[" + owner + "]") + " then "
-    if (!closing) lua += "omarchy_capture_owner = " + owner + "; "
-    lua += 'hl.window_rule({ name = "omarchy-remote-screen-share", match = { class = ".*" }, no_screen_share = false, enabled = ' + (active ? "true" : "false") + " }); end"
+    var lua = "kaizian_closed_capture_owners = kaizian_closed_capture_owners or {}; "
+    if (closing) lua += "kaizian_closed_capture_owners[" + owner + "] = true; "
+    lua += "if " + (closing ? "kaizian_capture_owner == " + owner : "not kaizian_closed_capture_owners[" + owner + "]") + " then "
+    if (!closing) lua += "kaizian_capture_owner = " + owner + "; "
+    lua += 'hl.window_rule({ name = "kaizian-remote-screen-share", match = { class = ".*" }, no_screen_share = false, enabled = ' + (active ? "true" : "false") + " }); end"
     Quickshell.execDetached(["hyprctl", "eval", lua])
   }
 
@@ -90,7 +90,7 @@ Item {
 
   Process {
     id: statusProbe
-    command: ["bash", Quickshell.env("OMARCHY_PATH") + "/shell/plugins/services/remote-session/probe.sh"]
+    command: ["bash", Quickshell.env("KAIZIAN_PATH") + "/shell/plugins/services/remote-session/probe.sh"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyProbe(text)

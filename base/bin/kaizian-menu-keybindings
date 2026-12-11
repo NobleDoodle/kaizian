@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Display Hyprland keybindings defined in your configuration using an interactive search menu.
+# kaizian:summary=Display Hyprland keybindings defined in your configuration using an interactive search menu.
 
 # `hyprctl binds` cannot say what a Lua bind runs: Hyprland 0.56 reports it as
 # dispatcher __lua, 0.57 as HL.Dispatcher(<name>) or function: 0x... with a
@@ -13,7 +13,7 @@ declare -A LUA_BIND_ARG_MAP
 # A platform package can name keys the way its keyboards print them: one
 # "<keysym> <name>" per line (on a MacBook, XF86MonBrightnessUp is F2), in the
 # fixed platform root, which no environment variable moves.
-key_names_file=/usr/share/omarchy-platform/key-names
+key_names_file=/usr/share/kaizian-platform/key-names
 
 # The leading layout and variant, which Hyprland resolves bindings against.
 # Only names XKB could know pass, since they end up on a command line.
@@ -228,7 +228,7 @@ end
 
 local function dispatcher(kind, arg, expr)
   return {
-    __omarchy_dispatcher = true,
+    __kaizian_dispatcher = true,
     kind = kind or "",
     arg = arg or "",
     expr = expr or "",
@@ -338,7 +338,7 @@ hl = setmetatable({
       local kind = ""
       local arg = ""
 
-      if type(bind_dispatcher) == "table" and bind_dispatcher.__omarchy_dispatcher then
+      if type(bind_dispatcher) == "table" and bind_dispatcher.__kaizian_dispatcher then
         kind = bind_dispatcher.kind or ""
         arg = bind_dispatcher.arg or bind_dispatcher.expr or ""
       elseif type(bind_dispatcher) == "string" and bind_dispatcher ~= "" then
@@ -470,7 +470,7 @@ dynamic_bindings() {
       esac
 
       modifiers=${MODMASK_TEXT[$modmask]-$modmask}
-      arg="${arg//~\/.local\/share\/omarchy\/bin\//}"
+      arg="${arg//~\/.local\/share\/kaizian\/bin\//}"
 
       printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "$modifiers" "$key" "$description" "$dispatcher" "$arg"
     done
@@ -658,7 +658,7 @@ prioritize_entries() {
 translate_binding_records() {
   local language catalog
   language=$(kaizian-language 2>/dev/null) || language=en
-  catalog=$OMARCHY_PATH/default/i18n/$language/keybindings.json
+  catalog=$KAIZIAN_PATH/default/i18n/$language/keybindings.json
   if [[ $language == "en" || ! -f $catalog ]]; then
     cat
     return
@@ -718,14 +718,14 @@ keybindings_cache_key() {
     {
       printf 'v23\n'
       printf '%s\n' "$lang"
-      [[ -n $lang ]] && cat "$OMARCHY_PATH/default/i18n/$lang/keybindings.json" 2>/dev/null
+      [[ -n $lang ]] && cat "$KAIZIAN_PATH/default/i18n/$lang/keybindings.json" 2>/dev/null
       cat "$key_names_file" 2>/dev/null
       # Hyprland reports Lua binds only by an opaque dispatcher/number, so
       # editing a Lua bind's command leaves `hyprctl binds` unchanged. Hash the
       # Lua config files (including nested regional bindings) scanned by
       # build_lua_bind_cache() too.
       shopt -s nullglob globstar
-      for f in "$HOME/.config/hypr"/**/*.lua "$OMARCHY_PATH/default/hypr/bindings.lua" "$OMARCHY_PATH/default/hypr/bindings"/**/*.lua; do
+      for f in "$HOME/.config/hypr"/**/*.lua "$KAIZIAN_PATH/default/hypr/bindings.lua" "$KAIZIAN_PATH/default/hypr/bindings"/**/*.lua; do
         [[ -f $f && -r $f ]] || continue
         printf 'lua:%s\n' "$f"
         cat "$f"
@@ -762,7 +762,7 @@ refresh_keybindings_cache() {
 output_binding_records() {
   local cache_dir cache_file cache_name
 
-  cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy"
+  cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/kaizian"
   cache_name="keybindings-$(keybindings_cache_key).records"
   cache_file="$cache_dir/$cache_name"
 
@@ -864,7 +864,7 @@ elif [[ ${1:-} == "--records" ]]; then
   output_binding_records
 elif [[ ${1:-} == "--dispatch" ]]; then
   dispatch_binding "${2:-}" "${3:-}"
-elif kaizian-shell shell toggle omarchy.menu '{"mode":"keybindings"}' >/dev/null 2>&1; then
+elif kaizian-shell shell toggle kaizian.menu '{"mode":"keybindings"}' >/dev/null 2>&1; then
   :
 else
   records=$(output_binding_records)

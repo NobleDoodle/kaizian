@@ -8,8 +8,8 @@ import "Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "omarchy.power"
-  ipcTarget: "omarchy.power"
+  moduleName: "kaizian.power"
+  ipcTarget: "kaizian.power"
   // manageIpc: false so this panel can own the single IpcHandler the target
   // permits — needed for the togglePercentage method below.
   manageIpc: false
@@ -22,7 +22,7 @@ Panel {
   property string chargeLimitError: ""
   property bool cursorActive: false
   readonly property var batteryService: bar && bar.shell && typeof bar.shell.firstPartyServiceFor === "function"
-    ? bar.shell.firstPartyServiceFor("omarchy.battery") : null
+    ? bar.shell.firstPartyServiceFor("kaizian.battery") : null
   readonly property bool showPercentage: setting("showPercentage", false) === true
   // With the percentage shown the button paints a text block wider than an
   // icon, so the open-panel mark takes the painted width instead of the
@@ -310,7 +310,7 @@ Panel {
   }
 
   ShellIpc {
-    target: "omarchy.power"
+    target: "kaizian.power"
 
     function open() { root.open() }
     function close() { root.close() }

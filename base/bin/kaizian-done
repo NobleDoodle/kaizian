@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Check or mark completed Kaizian setup tasks
-# omarchy:args=<check|mark|ensure> <name>
-# omarchy:hidden=true
+# kaizian:summary=Check or mark completed Kaizian setup tasks
+# kaizian:args=<check|mark|ensure> <name>
+# kaizian:hidden=true
 
 set -e
 
@@ -13,7 +13,7 @@ fi
 
 action=$1
 name=$2
-done_dir="$HOME/.local/state/omarchy/done"
+done_dir="$HOME/.local/state/kaizian/done"
 marker="$done_dir/$name"
 
 if [[ $name == */* || $name == "." || $name == ".." ]]; then

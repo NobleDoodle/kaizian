@@ -50,7 +50,7 @@ app_owner() {
 # would answer "what applications have I got" with thirteen more than Super+
 # Space does, and one of the two would be wrong.
 app_hidden_ids() {
-  local script="${OMARCHY_PATH:-/usr/share/omarchy}/shell/services/hidden-entries.sh"
+  local script="${KAIZIAN_PATH:-/usr/share/kaizian}/shell/services/hidden-entries.sh"
   [[ -x $script || -f $script ]] || { echo '[]'; return; }
   local desktop
   desktop=$(printf '%s:%s:%s' "${XDG_CURRENT_DESKTOP:-}" "${XDG_SESSION_DESKTOP:-}" "${DESKTOP_SESSION:-}")
@@ -203,12 +203,12 @@ apps_state_full() {
 # a moment ago. So the job outlives the hide and brings the page back.
 #
 # The terminal is launched detached and does not wait, so "finished" is the
-# window going away: the new `org.omarchy.terminal` client, the one that was
+# window going away: the new `org.kaizian.terminal` client, the one that was
 # not there before, no longer being there. Waiting on a count instead would
 # return early for anyone who already had an Kaizian terminal open.
 apps_terminal_windows() {
   capture hyprctl -j clients \
-    | jq -r '[ .[] | select(.initialClass == "org.omarchy.terminal") | .address ] | join(" ")'
+    | jq -r '[ .[] | select(.initialClass == "org.kaizian.terminal") | .address ] | join(" ")'
 }
 
 apps_return_after_terminal() {

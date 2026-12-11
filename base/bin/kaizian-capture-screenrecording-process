@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Check or signal the current user's recording processes
-# omarchy:args=[--pid <pid>] [--signal INT|KILL]
-# omarchy:hidden=true
+# kaizian:summary=Check or signal the current user's recording processes
+# kaizian:args=[--pid <pid>] [--signal INT|KILL]
+# kaizian:hidden=true
 
 usage() {
   echo "Usage: kaizian-capture-screenrecording-process [--pid <pid>]... [--signal INT|KILL]" >&2
   exit 2
 }
 
-proc_root=${OMARCHY_PROC_ROOT:-/proc}
+proc_root=${KAIZIAN_PROC_ROOT:-/proc}
 wanted_pids=()
 declare -A wanted_seen=()
 signal=""

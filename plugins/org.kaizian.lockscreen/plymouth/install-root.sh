@@ -48,13 +48,13 @@ limine_conf=/boot/limine.conf
 addon_name=kaizian-lockscreen.addon.efi
 need_rebuild=0
 
-# Each kernel's UKI is named after its package (omarchy_linux.efi for `linux`,
-# omarchy_linux-omarchy.efi for the Kaizian kernel that 4.0.4 migrated to,
-# omarchy_linux-t2.efi on T2 Macs), and 4.0.4 leaves the replaced kernel
+# Each kernel's UKI is named after its package (kaizian_linux.efi for `linux`,
+# kaizian_linux-kaizian.efi for the Kaizian kernel that 4.0.4 migrated to,
+# kaizian_linux-t2.efi on T2 Macs), and 4.0.4 leaves the replaced kernel
 # installed as a fallback. Pinning the old name attached the addon to a UKI
 # the machine no longer boots (issue #33), so every Kaizian UKI is covered.
 uki_dir=/boot/EFI/Linux
-uki_glob='omarchy_linux*.efi'
+uki_glob='kaizian_linux*.efi'
 
 # The addon directory beside every UKI that is currently installed.
 extra_dirs() {
@@ -182,7 +182,7 @@ install_quit_dropin() {
 
 case $mode in
   addon)
-    receive_theme omarchy-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
+    receive_theme kaizian-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
     installed=0
     if [[ -n $(extra_dirs) ]]; then
       build_addon "$work/theme" "$work/$addon_name" || { echo "Could not build the boot screen addon" >&2; exit 1; }
@@ -203,13 +203,13 @@ case $mode in
     # The shutdown half: plymouth-reboot/poweroff run plymouthd from the root
     # fs, which never sees the addon, so a live copy of the theme goes there
     # too and becomes the default. plymouthd reads it directly -- no rebuild.
-    install_theme "$theme_root/omarchy-boot" replace
-    plymouth-set-default-theme omarchy-boot
+    install_theme "$theme_root/kaizian-boot" replace
+    plymouth-set-default-theme kaizian-boot
     ;;
   theme)
-    receive_theme omarchy-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
-    install_theme "$theme_root/omarchy-boot" replace
-    plymouth-set-default-theme omarchy-boot
+    receive_theme kaizian-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
+    install_theme "$theme_root/kaizian-boot" replace
+    plymouth-set-default-theme kaizian-boot
     install_quit_dropin
     [[ -n $bg_hex ]] && sync_limine_backdrop "${bg_hex#\#}"
     need_rebuild=1
@@ -221,12 +221,12 @@ case $mode in
       rmdir "$extra_dir" 2>/dev/null || true
     done < <(stale_extra_dirs)
     receive_theme omarchy.plymouth || { echo "Refusing the theme: not the stock theme as the plugin packs it" >&2; exit 1; }
-    install_theme "$theme_root/omarchy" merge
-    plymouth-set-default-theme omarchy
+    install_theme "$theme_root/kaizian" merge
+    plymouth-set-default-theme kaizian
     # Only rebuild when a theme was actually baked in by the old flow;
     # removing the addon alone restores stock instantly.
-    if [[ -d $theme_root/omarchy-boot ]]; then
-      rm -rf "$theme_root/omarchy-boot"
+    if [[ -d $theme_root/kaizian-boot ]]; then
+      rm -rf "$theme_root/kaizian-boot"
       need_rebuild=1
     fi
     rm -f "$quit_dropin"
@@ -242,8 +242,8 @@ case $mode in
       rmdir "$extra_dir" 2>/dev/null || true
     done < <(stale_extra_dirs)
     plymouth-set-default-theme kaizian
-    if [[ -d $theme_root/omarchy-boot ]]; then
-      rm -rf "$theme_root/omarchy-boot"
+    if [[ -d $theme_root/kaizian-boot ]]; then
+      rm -rf "$theme_root/kaizian-boot"
       need_rebuild=1
     fi
     rm -f "$quit_dropin"

@@ -17,7 +17,7 @@ Item {
 
   property var shell: null
   property var manifest: null
-  property string omarchyPath: ""
+  property string kaizianPath: ""
 
   LocalSettings { id: localSettings; pluginId: root.pluginId }
   readonly property var settingsConfig: shell && shell.shellConfig
@@ -47,10 +47,10 @@ Item {
     var r = designsRevision
     var d = Designs.byId(designId, userDesigns)
     if (!d || !d.clip || !d.clipFile) return ""
-    return home + "/.config/omarchy/lock-videos/" + d.clipFile
+    return home + "/.config/kaizian/lock-videos/" + d.clipFile
   }
 
-  // "all" or an output name (see `omarchy-shell lock monitors`). Other
+  // "all" or an output name (see `kaizian-shell lock monitors`). Other
   // monitors get the companion screen.
   property string inputMonitorOverride: ""
   readonly property string configuredInputMonitor: {
@@ -185,14 +185,14 @@ Item {
 
   // Kaizian's own commands, so a lock screen reboot is the reboot the menu
   // does. Nothing here runs without the setting on and a second click.
-  // Current Kaizian ships `omarchy-system <reboot|shutdown>`; the standalone
-  // omarchy-system-<action> scripts are only a fallback for older installs.
+  // Current Kaizian ships `kaizian-system <reboot|shutdown>`; the standalone
+  // kaizian-system-<action> scripts are only a fallback for older installs.
   function runPowerAction(action) {
     if (!powerActions) return false
     if (action === "suspend") Quickshell.execDetached(["systemctl", "suspend"])
     else if (action === "reboot" || action === "shutdown")
       Quickshell.execDetached(["bash", "-c",
-        "if command -v omarchy-system >/dev/null; then exec omarchy-system \"$1\"; else exec \"omarchy-system-$1\"; fi",
+        "if command -v kaizian-system >/dev/null; then exec kaizian-system \"$1\"; else exec \"kaizian-system-$1\"; fi",
         "bash", action])
     else return false
     logEvent("power-action=" + action)
@@ -369,7 +369,7 @@ Item {
     return true
   }
 
-  // What `omarchy-shell lock explore` opens: the side panel, which has a
+  // What `kaizian-shell lock explore` opens: the side panel, which has a
   // button for the full explorer, or the full explorer straight away. Saved on
   // the plugin entry as `openAs`. An entry from before the side panel has
   // settings on it and no `openAs`, and keeps opening the full explorer; a new
@@ -843,14 +843,14 @@ Item {
     return shell.updateEntryInline(pluginId, entry)
   }
 
-  // A copy of these settings outside ~/.config/omarchy/plugins/. Kaizian drops
+  // A copy of these settings outside ~/.config/kaizian/plugins/. Kaizian drops
   // a plugin's entry from shell.json when the plugin is removed, so removing
   // and adding it again -- the usual way out of a broken install -- started
   // over from every default. Every write is mirrored here, and at startup an
   // entry with no settings left takes them back from the copy. The copy always
   // matches the last write, so settings put back to their defaults stay that
   // way; deleting the file is how to really start over.
-  readonly property string settingsBackupPath: home + "/.config/omarchy/lockscreen.json"
+  readonly property string settingsBackupPath: home + "/.config/kaizian/lockscreen.json"
   // Keys Kaizian keeps on the entry for itself.
   readonly property var hostEntryKeys: ["id", "enabled"]
   property bool settingsRestoreChecked: false
@@ -1282,7 +1282,7 @@ Item {
     }
   }
 
-  readonly property string userDesignsDir: home + "/.config/omarchy/lock-designs"
+  readonly property string userDesignsDir: home + "/.config/kaizian/lock-designs"
   property int designsRevision: 0
   // Designs found in userDesignsDir, see Designs.fromUserFile. Every reader
   // gets this list passed in rather than reading Designs.js module state.
@@ -1293,13 +1293,13 @@ Item {
   }
 
   // The clip designs' videos ship in <plugin>/videos; link any that are
-  // missing into ~/.config/omarchy/lock-videos, where ClipDesign and the
+  // missing into ~/.config/kaizian/lock-videos, where ClipDesign and the
   // boot twins resolve them. Idempotent, never overwrites a user's file.
   Process {
     id: shippedClipsProc
     running: true
     command: Bounded.run(["bash", "-c",
-      "dst=\"$HOME/.config/omarchy/lock-videos\"; mkdir -p \"$dst\"; for f in \"$0\"/videos/*.mp4; do [ -e \"$f\" ] || continue; b=$(basename \"$f\"); [ -e \"$dst/$b\" ] || ln -s \"$f\" \"$dst/$b\"; done",
+      "dst=\"$HOME/.config/kaizian/lock-videos\"; mkdir -p \"$dst\"; for f in \"$0\"/videos/*.mp4; do [ -e \"$f\" ] || continue; b=$(basename \"$f\"); [ -e \"$dst/$b\" ] || ln -s \"$f\" \"$dst/$b\"; done",
       root.pluginDir], { deadline: 30 })
   }
 
@@ -1313,7 +1313,7 @@ Item {
     return decodeURIComponent(u.replace(/^file:\/\//, "")).replace(/\/$/, "")
   }
 
-  // A timestamped backup copy left in ~/.config/omarchy/plugins/ is found as a
+  // A timestamped backup copy left in ~/.config/kaizian/plugins/ is found as a
   // second plugin with this same id, and which of the two the shell loads is
   // not something either copy decides. It costs an afternoon to work out from
   // the symptoms, so say it plainly at startup (issue #29).
@@ -1327,7 +1327,7 @@ Item {
     command: Bounded.run(["bash", "-c",
       "find \"$1\" -mindepth 2 -maxdepth 2 -name manifest.json -type f 2>/dev/null | while read -r m; do " +
       "grep -D skip -q \"\\\"id\\\"[[:space:]]*:[[:space:]]*\\\"$2\\\"\" \"$m\" && dirname \"$m\"; done",
-      "bash", Quickshell.env("HOME") + "/.config/omarchy/plugins", root.pluginId], { deadline: 15, cap: 1048576 })
+      "bash", Quickshell.env("HOME") + "/.config/kaizian/plugins", root.pluginId], { deadline: 15, cap: 1048576 })
     stdout: StdioCollector { id: duplicatePluginStdout; waitForEnd: true }
     onExited: {
       var found = String(duplicatePluginStdout.text || "").split("\n")
@@ -1338,12 +1338,12 @@ Item {
       root.logEvent("shadowed-by " + found.join(" "))
       console.warn("lockscreen: another copy of this plugin is installed under the same id and"
         + " may load instead of this one: " + found.join(", ")
-        + ". Move it out of ~/.config/omarchy/plugins/ (a backup belongs anywhere else).")
+        + ". Move it out of ~/.config/kaizian/plugins/ (a backup belongs anywhere else).")
     }
   }
 
-  // Another enabled plugin that also replaces omarchy.lock registers the same
-  // `lock` IPC target. Whichever loads first keeps it, so `omarchy-shell lock
+  // Another enabled plugin that also replaces kaizian.lock registers the same
+  // `lock` IPC target. Whichever loads first keeps it, so `kaizian-shell lock
   // explore` answers "Function not found" and nothing in the shell says why
   // (issue #41). Ask the shell which plugins are on and name the other one.
   property var rivalLockPlugins: []
@@ -1359,25 +1359,25 @@ Item {
 
   Process {
     id: rivalLockProc
-    command: Bounded.run(["omarchy-shell", "shell", "listPlugins"], { deadline: 15, cap: 1048576 })
+    command: Bounded.run(["kaizian-shell", "shell", "listPlugins"], { deadline: 15, cap: 1048576 })
     stdout: StdioCollector { id: rivalLockStdout; waitForEnd: true }
     onExited: {
       var plugins = []
       try { plugins = JSON.parse(String(rivalLockStdout.text || "[]")) } catch (e) { return }
       if (!Array.isArray(plugins)) return
       var found = plugins.filter(function(p) {
-        return p && p.enabled === true && String(p.clonedFrom || "") === "omarchy.lock"
+        return p && p.enabled === true && String(p.clonedFrom || "") === "kaizian.lock"
           && String(p.id || "") !== root.pluginId
       }).map(function(p) { return String(p.id) })
       root.rivalLockPlugins = found
       if (found.length === 0) return
       root.logEvent("rival-lock " + found.join(" "))
       console.warn("lockscreen: another lock screen plugin is enabled and may own the `lock` IPC target: "
-        + found.join(", ") + ". Keep one: omarchy plugin disable " + found[0] + " && omarchy restart shell")
+        + found.join(", ") + ". Keep one: kaizian plugin disable " + found[0] + " && kaizian restart shell")
       if (root.rivalLockNotified) return
       root.rivalLockNotified = true
       Quickshell.execDetached(["notify-send", "-a", "Lockscreen Settings", found.join(", ") + " is also enabled",
-        "Two lock screen plugins are on. Keep one:\nomarchy plugin disable " + found[0] + "\nomarchy restart shell"])
+        "Two lock screen plugins are on. Keep one:\nkaizian plugin disable " + found[0] + "\nkaizian restart shell"])
     }
   }
 
@@ -1408,7 +1408,7 @@ Item {
   function openInTerminal(command, fallback) {
     if (terminalProc.running) return false
     terminalFallback = fallback || command
-    terminalProc.command = Bounded.run(["bash", "-c", "count() { hyprctl clients -j 2>/dev/null | jq '[.[] | select(.class == \"org.omarchy.terminal\")] | length' 2>/dev/null; }; launch() { setsid -f omarchy-launch-floating-terminal-with-presentation \"$1\" >/dev/null 2>&1; }; if ! command -v hyprctl >/dev/null || ! command -v jq >/dev/null; then launch \"$1\"; exit 0; fi; before=$(count); before=${before:-0}; launch \"$1\"; for _ in $(seq 24); do sleep 0.25; now=$(count); (( ${now:-0} > before )) && exit 0; done; exit 1", "bash", command], { deadline: 30 })
+    terminalProc.command = Bounded.run(["bash", "-c", "count() { hyprctl clients -j 2>/dev/null | jq '[.[] | select(.class == \"org.kaizian.terminal\")] | length' 2>/dev/null; }; launch() { setsid -f kaizian-launch-floating-terminal-with-presentation \"$1\" >/dev/null 2>&1; }; if ! command -v hyprctl >/dev/null || ! command -v jq >/dev/null; then launch \"$1\"; exit 0; fi; before=$(count); before=${before:-0}; launch \"$1\"; for _ in $(seq 24); do sleep 0.25; now=$(count); (( ${now:-0} > before )) && exit 0; done; exit 1", "bash", command], { deadline: 30 })
     terminalProc.running = true
     return true
   }
@@ -1418,8 +1418,8 @@ Item {
     if (list.length === 0) return false
     var debian = { "qt6-multimedia": "qml6-module-qtmultimedia", "qt6-imageformats": "qt6-image-formats-plugins" }
     var pkgs = list.map(function(n) { return debian[n] || n })
-    openInTerminal("sudo apt install " + pkgs.join(" ") + " && omarchy restart shell",
-                   "sudo apt install " + pkgs.join(" ") + " && omarchy restart shell")
+    openInTerminal("sudo apt install " + pkgs.join(" ") + " && kaizian restart shell",
+                   "sudo apt install " + pkgs.join(" ") + " && kaizian restart shell")
     logEvent("install " + list.join(" "))
     return true
   }
@@ -1455,12 +1455,12 @@ Item {
 
   // The app launcher entry and the Kaizian menu entry (Style -> Lock Screen).
   // A plugin cannot run anything when it is installed, so they are opt-in:
-  // the Settings tab's "Kaizian menu" row and `omarchy-shell lock setMenuEntry`
+  // the Settings tab's "Kaizian menu" row and `kaizian-shell lock setMenuEntry`
   // run extras/install.sh, which also takes them out again.
   readonly property string menuInstallPath: pluginDir + "/extras/install.sh"
   // The lock in the bar (BarWidget.qml), a custom module in the bar layout
   // of shell.json put there by extras/bar-icon.sh: the Settings tab's "Bar
-  // icon" row and `omarchy-shell lock setBarIcon on`. Whether it is there is
+  // icon" row and `kaizian-shell lock setBarIcon on`. Whether it is there is
   // read off the file, which the shell rewrites when the layout changes.
   readonly property string barIconPath: pluginDir + "/extras/bar-icon.sh"
   readonly property bool barIconShown: localSettings.barHasWidget
@@ -1545,7 +1545,7 @@ target="$dir/$base.qml"; n=2
 while [[ -e "$target" ]]; do target="$dir/$base$n.qml"; n=$((n+1)); done
 {
   if [[ $name == new ]]; then echo "// New design. Edit it in the explorer (E) or with:"; else echo "// Customized copy of the $name design. Edit it here or with:"; fi
-  echo "//   omarchy-shell lock editDesign my-$(basename "$target" .qml | tr "[:upper:]" "[:lower:]")"
+  echo "//   kaizian-shell lock editDesign my-$(basename "$target" .qml | tr "[:upper:]" "[:lower:]")"
   awk -v imp="$imp" \'
     /^import / { last = NR }
     { lines[NR] = $0 }
@@ -1624,10 +1624,10 @@ echo "$target"
   // -------------------------------------------------------------- components
   //
   // Pieces saved out of the designer, so they can be dropped into any design
-  // later. One JSON file each in ~/.config/omarchy/lock-components, written
+  // later. One JSON file each in ~/.config/kaizian/lock-components, written
   // on a single line; the scan below reads them all in one go.
 
-  readonly property string componentsDir: home + "/.config/omarchy/lock-components"
+  readonly property string componentsDir: home + "/.config/kaizian/lock-components"
   property var components: []
 
   function rescanComponents() {
@@ -1715,7 +1715,7 @@ echo "$target"
 
   Process {
     id: imagePickProc
-    command: Bounded.run(["omarchy-file-select", "--title", "Pick an image for the design", "--extensions", "png jpg jpeg webp svg"], { deadline: 1800, cap: 65536 })
+    command: Bounded.run(["kaizian-file-select", "--title", "Pick an image for the design", "--extensions", "png jpg jpeg webp svg"], { deadline: 1800, cap: 65536 })
     stdout: StdioCollector {
       id: imagePickOut
       waitForEnd: true
@@ -1780,8 +1780,8 @@ echo "$target"
   }
 
   readonly property string detectAvatarScript: '
-for f in "$HOME/.config/omarchy/lock-avatar.png" "$HOME/.config/omarchy/lock-avatar.jpg" \
-         "$HOME/.config/omarchy/lock-avatar.jpeg" "$HOME/.config/omarchy/lock-avatar.webp" \
+for f in "$HOME/.config/kaizian/lock-avatar.png" "$HOME/.config/kaizian/lock-avatar.jpg" \
+         "$HOME/.config/kaizian/lock-avatar.jpeg" "$HOME/.config/kaizian/lock-avatar.webp" \
          "$HOME/.face" "$HOME/.face.icon" "/var/lib/AccountsService/icons/$USER"; do
   [[ -f $f ]] && { echo "$f"; exit 0; }
 done
@@ -1805,7 +1805,7 @@ done
 
   Process {
     id: avatarPickProc
-    command: Bounded.run(["omarchy-file-select", "--title", "Pick a lock screen avatar", "--extensions", "png jpg jpeg webp"], { deadline: 1800, cap: 65536 })
+    command: Bounded.run(["kaizian-file-select", "--title", "Pick a lock screen avatar", "--extensions", "png jpg jpeg webp"], { deadline: 1800, cap: 65536 })
     stdout: StdioCollector {
       id: avatarPickOut
       waitForEnd: true
@@ -1877,7 +1877,7 @@ done
     if (videoPickProc.running) return false
     videoPickTarget = String(target || "video")
     videoPickReopens = reopenExplorer === true
-    videoPickProc.command = Bounded.run(["omarchy-file-select",
+    videoPickProc.command = Bounded.run(["kaizian-file-select",
       "--title", videoPickTarget === "sting" ? "Pick an unlock clip"
         : videoPickTarget === "clip" ? "Pick a video for a new clip design"
         : "Pick a lock screen video",
@@ -1905,8 +1905,8 @@ done
     }
   }
 
-  // A picked video becomes a one-line ClipDesign in ~/.config/omarchy/lock-designs,
-  // with the file itself copied to ~/.config/omarchy/lock-videos where ClipDesign
+  // A picked video becomes a one-line ClipDesign in ~/.config/kaizian/lock-designs,
+  // with the file itself copied to ~/.config/kaizian/lock-videos where ClipDesign
   // resolves clips from. Same freeze-then-play-on-unlock behavior as Storm.
   signal clipDesignAdded(string id)
 
@@ -1916,7 +1916,7 @@ done
     if (src.length === 0 || clipDesignProc.running) return false
     var importLine = 'import "../plugins/' + pluginId + '/designs"'
     clipDesignProc.command = Bounded.run(["bash", "-c", clipDesignScript, safePathsLib,
-      src, home + "/.config/omarchy/lock-videos", userDesignsDir, importLine], { deadline: 900, cap: 65536 })
+      src, home + "/.config/kaizian/lock-videos", userDesignsDir, importLine], { deadline: 900, cap: 65536 })
     clipDesignProc.running = true
     return true
   }
@@ -1944,7 +1944,7 @@ while [[ -e "$target" ]]; do target="$dir/$name$n.qml"; n=$((n+1)); done
 q=\'"\'
 {
   echo "// Clip design: $base holds its first frame while locked and plays"
-  echo "// through as the unlock. The video lives in ~/.config/omarchy/lock-videos."
+  echo "// through as the unlock. The video lives in ~/.config/kaizian/lock-videos."
   echo "$imp"
   echo ""
   echo "ClipDesign { clipName: $q$base$q }"
@@ -1995,7 +1995,7 @@ printf "%s\\t%s\\n" "$target" "$base"
     return /^[a-z0-9-]{1,32}$/.test(v)
   }
 
-  // Delete a user design from ~/.config/omarchy/lock-designs. A clip design's
+  // Delete a user design from ~/.config/kaizian/lock-designs. A clip design's
   // video goes with it, unless the boot screen, the Motion video or the unlock
   // clip still point at it, or another design names it.
   function deleteDesign(id) {
@@ -2016,7 +2016,7 @@ printf "%s\\t%s\\n" "$target" "$base"
     }
     if (designId === d.id) setDesign(Designs.DEFAULT_ID)
     deleteDesignProc.command = Bounded.run(["bash", "-c", deleteDesignScript, "deldesign",
-      file, home + "/.config/omarchy/lock-videos", clip, userDesignsDir], { deadline: 30 })
+      file, home + "/.config/kaizian/lock-videos", clip, userDesignsDir], { deadline: 30 })
     deleteDesignProc.running = true
     logEvent("delete-design=" + d.id)
     return true
@@ -2040,7 +2040,7 @@ fi
   }
 
   // Delete a boot card of the user's own: a video from
-  // ~/.config/omarchy/lock-videos (video:<file>) or a custom boot layout
+  // ~/.config/kaizian/lock-videos (video:<file>) or a custom boot layout
   // (custom:<name>, taking its generated lock design along). Videos still
   // used as the Motion video or the unlock clip are left alone.
   function deleteBootItem(id) {
@@ -2054,9 +2054,9 @@ fi
     }
     if (bootSetting === v) setBoot("stock")
     deleteBootItemProc.command = Bounded.run(["bash", "-c", deleteBootItemScript, "delboot",
-      v, home + "/.config/omarchy/lock-videos", home + "/.config/omarchy/boot-designs",
-      home + "/.config/omarchy/lock-designs",
-      home + "/.local/state/omarchy/lockscreen-boot-previews"], { deadline: 30 })
+      v, home + "/.config/kaizian/lock-videos", home + "/.config/kaizian/boot-designs",
+      home + "/.config/kaizian/lock-designs",
+      home + "/.local/state/kaizian/lockscreen-boot-previews"], { deadline: 30 })
     deleteBootItemProc.running = true
     logEvent("delete-boot=" + v)
     return true
@@ -2116,7 +2116,7 @@ esac
 
   // "The last frame becomes your wallpaper": with clipWallpaper on, the frame
   // the unlock video ends on is extracted while the screen is still locked and
-  // handed to omarchy-theme-bg-set the moment the clip gives the screen back,
+  // handed to kaizian-theme-bg-set the moment the clip gives the screen back,
   // so the desktop opens exactly where the video stopped. Saved on the plugin
   // entry as `clipWallpaper: true`, off by default.
   property int clipWallpaperOverride: -1
@@ -2151,13 +2151,13 @@ esac
     if (clipWallPrepProc.running) return
     preparedClipWallpaper = ""
     clipWallPrepProc.command = Bounded.run(["bash", "-c", clipWallScript, safePathsLib,
-      String(path), home + "/.local/state/omarchy/lockscreen-clip-wallpapers"], { deadline: 300, cap: 65536 })
+      String(path), home + "/.local/state/kaizian/lockscreen-clip-wallpapers"], { deadline: 300, cap: 65536 })
     clipWallPrepProc.running = true
   }
 
   function commitClipWallpaper() {
     if (!clipWallpaper || preparedClipWallpaper.length === 0) return
-    Quickshell.execDetached(["omarchy-theme-bg-set", preparedClipWallpaper])
+    Quickshell.execDetached(["kaizian-theme-bg-set", preparedClipWallpaper])
     logEvent("clip-wallpaper-set=" + preparedClipWallpaper)
   }
 
@@ -2290,7 +2290,7 @@ echo "$out"
   // and command line applies.
   // Watched by a FileView that never reads; the read is a CappedFile.
   FileView {
-    path: root.stateHome + "/omarchy/lockscreen-boot"
+    path: root.stateHome + "/kaizian/lockscreen-boot"
     preload: false
     watchChanges: true
     printErrors: false
@@ -2298,7 +2298,7 @@ echo "$out"
   }
   Parts.CappedFile {
     id: bootStateFile
-    path: root.stateHome + "/omarchy/lockscreen-boot"
+    path: root.stateHome + "/kaizian/lockscreen-boot"
     maxBytes: 4096
     onLoaded: {
       var parts = String(text()).trim().split(/\s+/)
@@ -2435,7 +2435,7 @@ echo "$out"
 
   Process {
     id: bootListsProc
-    command: Bounded.run(["bash", "-c", "ls -1 \"$HOME/.config/omarchy/lock-videos\" 2>/dev/null; echo ::; for f in \"$HOME\"/.config/omarchy/boot-designs/*.conf; do [ -f \"$f\" ] && basename \"$f\" .conf; done"], { deadline: 15, cap: 1048576 })
+    command: Bounded.run(["bash", "-c", "ls -1 \"$HOME/.config/kaizian/lock-videos\" 2>/dev/null; echo ::; for f in \"$HOME\"/.config/kaizian/boot-designs/*.conf; do [ -f \"$f\" ] && basename \"$f\" .conf; done"], { deadline: 15, cap: 1048576 })
     stdout: StdioCollector {
       id: bootListsOut
       waitForEnd: true
@@ -2569,7 +2569,7 @@ echo "$out"
     bootDesignPendingLoad = String(name)
     bootLoadProc.command = Bounded.run(["bash", "-c",
       'f="$1"; [ -f "$f" ] && [ ! -L "$f" ] && [ "$(stat -c %s -- "$f")" -le 65536 ] && head -c 65536 -- "$f"',
-      "--", home + "/.config/omarchy/boot-designs/" + bootDesignPendingLoad + ".conf"], { deadline: 15, cap: 1048576 })
+      "--", home + "/.config/kaizian/boot-designs/" + bootDesignPendingLoad + ".conf"], { deadline: 15, cap: 1048576 })
     bootLoadProc.running = true
     return true
   }
@@ -2590,7 +2590,7 @@ echo "$out"
     if (text.length > 65536) return false
     bootSaveName = String(name)
     bootSaveProc.command = Bounded.run(["bash", "-c",
-      'source "$1" && d="$HOME/.config/omarchy/boot-designs" && safe_dir "$d" && printf %s "$2" | put_file "$d" "$3.conf"',
+      'source "$1" && d="$HOME/.config/kaizian/boot-designs" && safe_dir "$d" && printf %s "$2" | put_file "$d" "$3.conf"',
       "--", safePathsLib, text, bootSaveName], { deadline: 15 })
     bootSaveProc.running = true
     return true
@@ -2601,9 +2601,9 @@ echo "$out"
     onExited: function(exitCode) {
       // Generate the matching lock screen QML + its preview from the same
       // layout, so the pair stays in sync.
-      var previews = root.stateHome + "/omarchy/lockscreen-boot-previews"
+      var previews = root.stateHome + "/kaizian/lockscreen-boot-previews"
       lockGenProc.command = Bounded.run(["bash", "-c",
-        'mkdir -p "$3" && bash "$1" "$HOME/.config/omarchy/boot-designs/$2.conf" "$2" "$3/custom-$2-lock-$4.png"',
+        'mkdir -p "$3" && bash "$1" "$HOME/.config/kaizian/boot-designs/$2.conf" "$2" "$3/custom-$2-lock-$4.png"',
         "--", root.pluginDir + "/plymouth/custom/genlock.sh", root.bootSaveName, previews, root.bootCurrentTheme], { deadline: 600 })
       lockGenProc.running = true
     }
@@ -2620,7 +2620,7 @@ echo "$out"
 
   function createBootDesign() {
     bootCreateProc.command = Bounded.run(["bash", "-c",
-      'source "$2" || exit 1; dir="$HOME/.config/omarchy/boot-designs"; safe_dir "$dir"; n="my-boot"; i=2; while [ -e "$dir/$n.conf" ] || [ -L "$dir/$n.conf" ]; do n="my-boot-$i"; i=$((i+1)); done; put_file "$dir" "$n.conf" < "$1" && echo "$n"',
+      'source "$2" || exit 1; dir="$HOME/.config/kaizian/boot-designs"; safe_dir "$dir"; n="my-boot"; i=2; while [ -e "$dir/$n.conf" ] || [ -L "$dir/$n.conf" ]; do n="my-boot-$i"; i=$((i+1)); done; put_file "$dir" "$n.conf" < "$1" && echo "$n"',
       "--", pluginDir + "/plymouth/custom/template.conf", safePathsLib], { deadline: 600, cap: 65536 })
     bootCreateProc.running = true
   }
@@ -2742,7 +2742,7 @@ echo "$out"
       root.logEvent(exitCode === 0 ? "boot-rotate-helper-removed" : "boot-rotate-helper-remove-failed=" + exitCode)
       if (exitCode !== 0)
         Quickshell.execDetached(["notify-send", "-a", "Lockscreen Settings", "The old boot screen helper is still installed",
-          "It will be asked for again at the next start, or run: omarchy-shell lock removeBootRotationHelper"])
+          "It will be asked for again at the next start, or run: kaizian-shell lock removeBootRotationHelper"])
       bootRotateCheckProc.running = true
     }
   }
@@ -2779,7 +2779,7 @@ echo "$out"
 
   Process {
     id: bootRotateStampProc
-    command: Bounded.run(["bash", "-c", "bid=$(cat /proc/sys/kernel/random/boot_id); f=\"$HOME/.local/state/omarchy/lockscreen-boot-rotated\"; [ -f \"$f\" ] && [ ! -L \"$f\" ] && [ \"$(head -c 64 -- \"$f\")\" = \"$bid\" ] && echo skip || { [ ! -L \"$f\" ] || rm -f -- \"$f\"; echo \"$bid\" > \"$f\"; echo go; }"], { deadline: 10, cap: 65536 })
+    command: Bounded.run(["bash", "-c", "bid=$(cat /proc/sys/kernel/random/boot_id); f=\"$HOME/.local/state/kaizian/lockscreen-boot-rotated\"; [ -f \"$f\" ] && [ ! -L \"$f\" ] && [ \"$(head -c 64 -- \"$f\")\" = \"$bid\" ] && echo skip || { [ ! -L \"$f\" ] || rm -f -- \"$f\"; echo \"$bid\" > \"$f\"; echo go; }"], { deadline: 10, cap: 65536 })
     stdout: StdioCollector {
       id: bootRotateStampOut
       waitForEnd: true
@@ -2814,7 +2814,7 @@ echo "$out"
   // and the design follows it when asked to (followThemeDesign).
   // Watched by a FileView that never reads; the read is a CappedFile.
   FileView {
-    path: root.stateHome + "/omarchy/current/theme.name"
+    path: root.stateHome + "/kaizian/current/theme.name"
     preload: false
     watchChanges: true
     printErrors: false
@@ -2822,7 +2822,7 @@ echo "$out"
   }
   Parts.CappedFile {
     id: themeNameFile
-    path: root.stateHome + "/omarchy/current/theme.name"
+    path: root.stateHome + "/kaizian/current/theme.name"
     maxBytes: 256
     onLoaded: {
       // Joined into preview file names; anything off a plain name is ignored.
@@ -2862,7 +2862,7 @@ echo "$out"
   readonly property string home: Quickshell.env("HOME")
   readonly property string stateHome: home + "/.local/state"
   readonly property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME")
-  readonly property string currentBackgroundLink: stateHome + "/omarchy/current/background"
+  readonly property string currentBackgroundLink: stateHome + "/kaizian/current/background"
 
   property bool lockRequested: false
   property bool pendingSessionLock: false
@@ -2886,7 +2886,7 @@ echo "$out"
   property bool faceConfigured: false
   // Security-key unlock is a mode the user is in. It does not run alongside
   // the password: pam_u2f gets its own PAM service and its own context, since
-  // sharing omarchy-lock-password would send every mistyped password to the
+  // sharing kaizian-lock-password would send every mistyped password to the
   // key as a PIN attempt, and a key locks itself out after eight.
   property string authMode: "password" // "password" | "fido2"
   // Picked once per lock by the probe; a later probe never overrides a choice.
@@ -3052,7 +3052,7 @@ echo "$out"
   // keystrokes that switched the screen on never land in the password.
   property bool inputBlocked: false
   // Set by a blank, taken by the one wake that undoes it. Only that wake runs
-  // omarchy-system-wake and so starts the grace: a key or pointer move after
+  // kaizian-system-wake and so starts the grace: a key or pointer move after
   // it used to run the helpers again, and each run pushed the grace back, so
   // the field stayed inert for as long as anyone kept typing (#86). A shell
   // started over a panel left dark still owes it one.
@@ -3232,7 +3232,7 @@ echo "$out"
   function logEvent(event) {
     lastEvent = event
     lastEventAt = new Date().toISOString()
-    console.log("omarchy lock " + lastEventAt + " " + event)
+    console.log("kaizian lock " + lastEventAt + " " + event)
   }
 
   function resetAuthenticationState() {
@@ -4016,14 +4016,14 @@ echo "$out"
     onStatusChanged: {
       if (status === Loader.Error) {
         console.warn("lockscreen: qt6-multimedia is not installed; video designs and unlock clips are disabled."
-          + " Install it with `sudo apt install qml6-module-qtmultimedia`, then run `omarchy restart shell`.")
+          + " Install it with `sudo apt install qml6-module-qtmultimedia`, then run `kaizian restart shell`.")
       }
     }
   }
 
   PamContext {
     id: passwordPam
-    config: "omarchy-lock-password"
+    config: "kaizian-lock-password"
     user: root.userName
 
     onResponseRequiredChanged: root.respondToPasswordPrompt()
@@ -4045,7 +4045,7 @@ echo "$out"
 
   PamContext {
     id: fingerprintPam
-    config: "omarchy-lock-fingerprint"
+    config: "kaizian-lock-fingerprint"
     user: root.userName
 
     onPamMessage: root.handleFingerprintMessage()
@@ -4062,7 +4062,7 @@ echo "$out"
 
   PamContext {
     id: facePam
-    config: "omarchy-lock-face"
+    config: "kaizian-lock-face"
     user: root.userName
 
     onCompleted: function(result) {
@@ -4077,7 +4077,7 @@ echo "$out"
 
   PamContext {
     id: fido2Pam
-    config: "omarchy-lock-fido2"
+    config: "kaizian-lock-fido2"
     user: root.userName
 
     onResponseRequiredChanged: root.handleFido2Message()
@@ -4368,7 +4368,7 @@ echo "$out"
 
   Process {
     id: fingerprintCheckProc
-    command: Bounded.run(["bash", "-c", "if [[ -f /etc/pam.d/omarchy-lock-fingerprint ]] && command -v fprintd-list >/dev/null 2>&1 && fprintd-list \"$USER\" 2>/dev/null | grep -qi finger; then echo yes; else echo no; fi"], { deadline: 20, cap: 65536 })
+    command: Bounded.run(["bash", "-c", "if [[ -f /etc/pam.d/kaizian-lock-fingerprint ]] && command -v fprintd-list >/dev/null 2>&1 && fprintd-list \"$USER\" 2>/dev/null | grep -qi finger; then echo yes; else echo no; fi"], { deadline: 20, cap: 65536 })
     stdout: StdioCollector { id: fingerprintCheckStdout; waitForEnd: true }
     onExited: {
       root.fingerprintConfigured = String(fingerprintCheckStdout.text || "").trim() === "yes"
@@ -4489,7 +4489,7 @@ echo "$out"
     // 0 locked and nobody holds it, 1 not locked, 2 no answer yet,
     // 3 locked and another copy of this service still holds it.
     command: Bounded.run(["bash", "-c",
-      "omarchy-hyprland-session-locked || exit $?; " +
+      "kaizian-hyprland-session-locked || exit $?; " +
       "[[ -s $1 ]] || exit 0; " +
       "[[ $(head -n1 -- \"$1\") == \"$2\" ]] && exit 0; " +
       "age=$(( $(date +%s) - $(stat -c %Y -- \"$1\") )); " +
@@ -4515,7 +4515,7 @@ echo "$out"
 
   Process {
     id: wakeProcess
-    command: Bounded.run(["bash", "-c", "rm -f \"$1/display-off\"; omarchy-system-wake", "bash", root.blankMarkerDir], { deadline: 30 })
+    command: Bounded.run(["bash", "-c", "rm -f \"$1/display-off\"; kaizian-system-wake", "bash", root.blankMarkerDir], { deadline: 30 })
     onExited: {
       var grace = root.resumeWake ? 0 : root.wakeInputGrace
       root.resumeWake = false
@@ -4553,8 +4553,8 @@ echo "$out"
     // The marker goes down before the display does: the shell can be gone
     // within two seconds of the output dropping.
     command: Bounded.run(["bash", "-c", root.displayBlankingSuppressed
-      ? "omarchy-brightness-keyboard off"
-      : "mkdir -p \"$1\" && : > \"$1/display-off\"; omarchy-brightness-keyboard off; omarchy-brightness-display off",
+      ? "kaizian-brightness-keyboard off"
+      : "mkdir -p \"$1\" && : > \"$1/display-off\"; kaizian-brightness-keyboard off; kaizian-brightness-display off",
       "bash", root.blankMarkerDir], { deadline: 30 })
     onExited: {
       if (!root.wakeAfterBlank) return
@@ -4649,7 +4649,7 @@ echo "$out"
   }
 
   FileView {
-    path: "/etc/pam.d/omarchy-lock-password"
+    path: "/etc/pam.d/kaizian-lock-password"
     watchChanges: true
     printErrors: false
     onLoaded: root.passwordPamConfigured = true
@@ -4930,7 +4930,7 @@ echo "$out"
 
   Process {
     id: launchOsdStateProc
-    command: Bounded.run(["omarchy-shell", "osd", "state"], { deadline: 10, cap: 65536 })
+    command: Bounded.run(["kaizian-shell", "osd", "state"], { deadline: 10, cap: 65536 })
     stdout: StdioCollector { id: launchOsdStateOut; waitForEnd: true }
     onExited: function(code) {
       if (String(launchOsdStateOut.text || "").trim() !== "open") return
@@ -4942,7 +4942,7 @@ echo "$out"
   Timer {
     id: launchOsdClose
     interval: 2000
-    onTriggered: Quickshell.execDetached(["omarchy-shell", "osd", "close"])
+    onTriggered: Quickshell.execDetached(["kaizian-shell", "osd", "close"])
   }
 
   function summonExplorer(view) {
@@ -5386,7 +5386,7 @@ echo "$out"
     function editDesign(id: string): string {
       var d = Designs.byId(String(id || ""), root.userDesigns)
       if (!d || !d.path) return "not-a-custom-design"
-      Quickshell.execDetached(["omarchy-launch-editor", decodeURIComponent(d.path.replace(/^file:\/\//, ""))])
+      Quickshell.execDetached(["kaizian-launch-editor", decodeURIComponent(d.path.replace(/^file:\/\//, ""))])
       return "ok"
     }
 

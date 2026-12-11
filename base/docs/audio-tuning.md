@@ -11,10 +11,10 @@ default/audio/tunings/<vendor>-<model>/
 └── filter-chain.conf  # the graph, with @SPEAKER_SINK@ substituted on install
 ```
 
-`on` renders the graph into `~/.config/pipewire/omarchy-speaker-tuning.conf.d/`
-(plus the shared host config `omarchy-speaker-tuning.conf`, from
+`on` renders the graph into `~/.config/pipewire/kaizian-speaker-tuning.conf.d/`
+(plus the shared host config `kaizian-speaker-tuning.conf`, from
 `default/audio/filter-chain-host.conf`) and runs it as its own PipeWire client via
-`omarchy-speaker-tuning.service`, rather than
+`kaizian-speaker-tuning.service`, rather than
 loading it into the audio daemon. The daemon only reads its own config at startup,
 so a daemon-loaded tuning could only be switched by restarting PipeWire — which
 drops every PulseAudio client's connection, and applications that do not reconnect
@@ -74,7 +74,7 @@ defining none never matches.
 
 `sink_pattern` is required whichever method you use, since the graph's target sink
 is substituted from it. The graph must also keep two fixed properties: the sink
-node is named `omarchy_speaker_tuning` (the install checks for that exact name,
+node is named `kaizian_speaker_tuning` (the install checks for that exact name,
 so renaming it silently fails verification), and its output stream sets
 `node.dont-fallback` alongside `node.dont-move`, so WirePlumber cannot link it
 somewhere else when the target sink is absent at host start.
@@ -94,12 +94,12 @@ Two hard requirements:
 ## Building one
 
 Measuring a laptop and fitting a filter-chain to it is a separate job with its own
-tools, in [omarchy-audio-tuner](https://github.com/omacom-io/omarchy-audio-tuner).
+tools, in [kaizian-audio-tuner](https://github.com/omacom-io/omarchy-audio-tuner).
 It is not installed by default — almost nobody authoring a tuning, and it needs
 python, ffmpeg and mpv.
 
 ```bash
-omarchy pkg add omarchy-audio-tuner
+kaizian pkg add kaizian-audio-tuner
 ```
 
 Its README is the walkthrough, and covers both cases: copying a reference that
