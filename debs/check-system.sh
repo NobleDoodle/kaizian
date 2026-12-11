@@ -14,27 +14,54 @@
 # next to the .debs), kaizian-settings, kaizian-welcome, and the packages they need that are
 # not in Debian: kaizian-archive-keyring and xdg-terminal-exec (debs/pack-extras.sh).
 # Environment: PODMAN (default "sudo podman"), KAIZIAN_CHECK_MEM (default 2g),
-# KAIZIAN_VERSIONS (another versions.env, as for debs/build.sh).
+# KAIZIAN_VERSIONS (another versions.env, as for debs/build.sh), KAIZIAN_CHECK_OUT (keep the
+# lists and logs there).
 set -Eeuo pipefail
 die() { echo "check-system: $*" >&2; exit 1; }
 
 # ---- inside the container ----------------------------------------------------------------
 
-# state <image.list>: "<package> <type> <mode> <sha256 or target> <path>" as installed now
-state() {
-    local pkg t mode data path
-    while IFS=$'\t' read -r pkg t mode data path; do
-        if [[ ! -e $path && ! -L $path ]]; then echo "$pkg missing - - $path"; continue; fi
-        if [[ -L $path ]]; then echo "$pkg l 777 $(readlink "$path") $path"
-        elif [[ -d $path ]]; then echo "$pkg d $(stat -c %a "$path") - $path"
-        else echo "$pkg f $(stat -c %a "$path") $(sha256sum < "$path" | cut -d' ' -f1) $path"
-        fi
-    done < "$1"
+# listing <want|state> <image.list>: "<package> <type> <mode> <sha256 or where it leads> <path>",
+# as the image had it (want) or as installed now (state). Links by where they lead: debhelper
+# makes absolute links relative, to the same place. Python: half a million paths.
+listing() {
+    python3 -I - "$1" "$2" <<'PY_LIST'
+import hashlib, os, stat, sys
+mode, path = sys.argv[1], sys.argv[2]
+def leads(link, target):
+    return os.path.normpath(target if target.startswith("/") else os.path.join(os.path.dirname(link), target))
+out = sys.stdout
+for line in open(path, encoding="utf-8", errors="surrogateescape"):
+    pkg, t, m, data, p = line.rstrip("\n").split("\t", 4)
+    if mode == "want":
+        if t == "l":
+            data = leads(p, data)
+        out.write(f"{pkg} {t} {m} {data} {p}\n")
+        continue
+    try:
+        st = os.lstat(p)
+    except FileNotFoundError:
+        out.write(f"{pkg} missing - - {p}\n")
+        continue
+    if stat.S_ISLNK(st.st_mode):
+        out.write(f"{pkg} l 777 {leads(p, os.readlink(p))} {p}\n")
+    elif stat.S_ISDIR(st.st_mode):
+        out.write(f"{pkg} d {stat.S_IMODE(st.st_mode):o} - {p}\n")
+    else:
+        h = hashlib.sha256()
+        with open(p, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        out.write(f"{pkg} f {stat.S_IMODE(st.st_mode):o} {h.hexdigest()} {p}\n")
+PY_LIST
 }
 
 inside() {
     export DEBIAN_FRONTEND=noninteractive
     echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
+    # Debian's container images keep dpkg from writing /usr/share/doc and the like; a machine
+    # has every file.
+    grep -l '^path-exclude' /etc/dpkg/dpkg.cfg.d/* 2>/dev/null | xargs -r rm -f
     apt-get -o Acquire::Retries=3 update -qq
     # The backports set first, in one transaction with -t trixie-backports, as the image
     # does (system_desktop_base, desktop_packages): apt does not follow a versioned Depends
@@ -49,8 +76,8 @@ inside() {
     { apt-get install -y -qq --no-install-recommends -t trixie-backports "${bp[@]}" &&
         apt-get install -y -qq --no-install-recommends -t trixie-backports "${debs[@]}"; } > /out/install.log 2>&1 ||
         { tail -40 /out/install.log; die "the packages do not install"; }
-    awk -F'\t' '{ print $1 "\t" $2 "\t" $3 "\t" $4 "\t" $5 }' /debs/image.list > /out/want.raw
-    state /debs/image.list > /out/installed.list
+    listing want /debs/image.list > /out/want.raw
+    listing state /debs/image.list > /out/installed.list
     # 2. What the maintainer scripts do.
     {
         visudo -cq && echo "ok sudo rules parse" || echo "FAIL sudo rules"
@@ -71,7 +98,7 @@ inside() {
     # 3. Purge.
     mapfile -t ours < <(dpkg-query -W -f '${Package}\n' 'kaizian*' | grep -v '^kaizian-archive-keyring$')
     apt-get purge -y -qq "${ours[@]}" > /out/purge.log 2>&1 || { tail -20 /out/purge.log; die "purge failed"; }
-    state /debs/image.list | awk '$2 == "f" || $2 == "l"' > /out/left.list
+    listing state /debs/image.list | awk '$2 == "f" || $2 == "l"' > /out/left.list
     chown -R "$OWNER" /out
 }
 
@@ -93,8 +120,9 @@ for p in kaizian kaizian-core kaizian-desktop kaizian-themes kaizian-plugins kai
     compgen -G "$DEBS/${p}_*.deb" >/dev/null || die "no $p package in $DEBS"
 done
 
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# The results stay in KAIZIAN_CHECK_OUT (default: a temporary folder, removed afterwards).
+if [[ -n ${KAIZIAN_CHECK_OUT:-} ]]; then work=$KAIZIAN_CHECK_OUT; mkdir -p "$work"
+else work=$(mktemp -d); trap 'rm -rf "$work"' EXIT; fi
 $PODMAN run --rm --network host --memory="${KAIZIAN_CHECK_MEM:-2g}" --memory-swap="${KAIZIAN_CHECK_MEM:-2g}" \
     -v "$REPO/debs/check-system.sh":/check.sh:ro -v "$DEBS":/debs:ro -v "$work":/out:Z -e OWNER="$owner" \
     "$DEBIAN_IMAGE" bash /check.sh --inside
@@ -103,8 +131,12 @@ fail=0
 check() {   # check <what> <command...>
     if "${@:2}" > "$work/diff" 2>&1; then echo "ok    $1"; else echo "FAIL  $1"; head -40 "$work/diff"; fail=1; fi
 }
-tr '\t' ' ' < "$work/want.raw" | LC_ALL=C sort > "$work/want.list"
-LC_ALL=C sort "$work/installed.list" > "$work/have.list"
+# Redrawn on the machine by kaizian-art-sync (desktop postinst): the boot artwork for the
+# display, written into the tree.
+REDRAWN=" default/plymouth/shutdown.png "
+redrawn() { awk -v r="$REDRAWN" '{ n = split($5, a, "/"); rel = a[n-2] "/" a[n-1] "/" a[n]; if (index(r, " " rel " ")) next; print }'; }
+redrawn < "$work/want.raw" | LC_ALL=C sort > "$work/want.list"
+redrawn < "$work/installed.list" | LC_ALL=C sort > "$work/have.list"
 check "the packages install what the image installs ($(wc -l < "$work/want.list") paths: type, mode, content, link)" \
     diff "$work/want.list" "$work/have.list"
 grep -q . "$work/scripts.list" && while read -r r rest; do
