@@ -17,6 +17,7 @@
 #   KAIZIAN_VERSIONS     another versions.env (debs/check-hyprland-bp.sh uses it)
 #   KAIZIAN_GIT_COMMIT, KAIZIAN_GIT_BRANCH   for a tree synced without .git
 #   KAIZIAN_TEST_KEY=1   keyring with a throwaway key, into out/debs-testkey/; never promotable
+#   PODMAN               default "sudo podman"; "podman" runs rootless (cgroup v2 memory caps)
 set -Eeuo pipefail
 die() { echo "build.sh: $*" >&2; exit 1; }
 
@@ -232,6 +233,9 @@ app_stamp() {
     echo "$1.${3:0:7} $2"
 }
 
+PODMAN=${PODMAN:-sudo podman}
+# Rootless podman maps the container's root to the caller.
+owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
 mkdir -p "$OUT"
 for name in "${want[@]}"; do
     mem=4g; jobs=3 stamp="" epoch=""
@@ -239,9 +243,9 @@ for name in "${want[@]}"; do
     case $name in settings|welcome) mem=2g; read -r stamp epoch < <(app_stamp "$name") ;; esac
     echo "== $name"
     # Host networking: Kaizian's firewall denies routed traffic, so a bridged container has none.
-    sudo podman run --rm --network host --memory=$mem --memory-swap=$mem \
+    $PODMAN run --rm --network host --memory=$mem --memory-swap=$mem \
         -v "$REPO/debs":/debs:ro -v "$REPO/apps":/apps:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
-        -e JOBS=$jobs -e OWNER="$(id -u):$(id -g)" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
+        -e JOBS=$jobs -e OWNER="$owner" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
         -e KAIZIAN_GIT_COMMIT="$KAIZIAN_GIT_COMMIT" -e KAIZIAN_GIT_BRANCH="$KAIZIAN_GIT_BRANCH" \
         -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" \
         -e KAIZIAN_SHELL_DIR="${KAIZIAN_TREE:+$KAIZIAN_TREE/shell}" \
