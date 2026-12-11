@@ -82,6 +82,6 @@ if ! disable_hook=$(omarchy-lifecycle-dispatch --resolve disable-fingerprint) ||
 fi
 
 echo "Removing fingerprint packages..."
-omarchy-pkg-drop fprintd libfprint libfprint-git
+omarchy-pkg-drop fprintd libfprint-2-2
 
 echo -e "\e[32mFingerprint authentication and $fingerprint_user's local saved fingerprints have been removed.\e[0m"

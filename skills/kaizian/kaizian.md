@@ -39,12 +39,13 @@ apt-cache policy <deb>          # Installed and available versions
 sudo apt install -t trixie-backports <deb>   # A newer Debian build, where backports has one
 ```
 
-- There is no AUR. `kaizian pkg aur add` looks the name up in Kaizian's maps like any other.
-- The maps are `/usr/share/kaizian/pkg/omarchy-4.6*.map`: each Arch name, how Kaizian
-  provides it (`apt`, `bp` = backports, `build` = built for Kaizian, `fetch`, `repo` =
-  vendor apt repo, `later` = not on Kaizian yet, `dropped` = intentionally not shipped
-  on Kaizian, `none` = not needed), and the Debian packages. `kaizian pkg add` says
-  plainly when something is `later` or `dropped`.
+- There is no AUR. Every name goes through Kaizian's catalog,
+  `/usr/share/kaizian/pkg/kaizian-catalog.list`: each name, how Kaizian provides it
+  (`apt`, `bp` = backports, `build` = built for Kaizian, `fetch`, `repo` = vendor apt repo,
+  `script`, `agent`, `later` = not on Kaizian yet, `dropped` = intentionally not shipped,
+  `none` = nothing to install), and the Debian packages. `kaizian pkg add` says plainly
+  when something is `later` or `dropped`. Upstream (Arch) names still work, translated by
+  `upstream-names.list`; the desktop's own packages are `kaizian-desktop.list`.
 - Browsers and editors from vendors' own apt repositories (Brave, Chrome, Edge, Vivaldi,
   VS Code, Cursor, Sublime Text, Ladybird) are added on demand by `kaizian pkg add` and the
   installers, each key checked against a pinned fingerprint (`/usr/share/kaizian/pkg/repos`).

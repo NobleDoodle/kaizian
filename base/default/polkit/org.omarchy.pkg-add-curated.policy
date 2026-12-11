@@ -76,7 +76,7 @@
       <allow_active>yes</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">crush-bin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">crush</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.cursor_cli">
     <description>Install Cursor CLI</description>
@@ -252,7 +252,7 @@
       <allow_active>yes</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">github-cli</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">gh</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.claude_desktop">
     <description>Install Claude Desktop</description>
@@ -296,7 +296,7 @@
       <allow_active>yes</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">amp-desktop-bin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">amp-desktop</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.antigravity">
     <description>Install Antigravity Desktop</description>
@@ -340,6 +340,6 @@
       <allow_active>yes</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">lmstudio-bin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">lmstudio</annotate>
   </action>
 </policyconfig>

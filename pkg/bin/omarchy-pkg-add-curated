@@ -2,7 +2,7 @@
 # Kaizian: Omarchy's command on Debian packages (see /usr/share/kaizian/pkg/lib.sh).
 source /usr/share/kaizian/pkg/lib.sh
 
-# Omarchy's curated apps install without a password through polkit; agents install for
+# Kaizian's curated apps install without a password through polkit; agents install for
 # the desktop user. Root mode (pkexec) only installs names the polkit policy lists.
 policy=/usr/share/polkit-1/actions/org.omarchy.pkg-add-curated.policy
 curated() {
@@ -10,6 +10,8 @@ curated() {
     /usr/bin/grep -qF "<annotate key=\"org.freedesktop.policykit.exec.argv1\">$1</annotate>" "$policy" 2>/dev/null
 }
 if (( EUID == 0 )); then
+  # An upstream name (a third-party plugin's) is checked by the catalog name it stands for.
+  (( $# == 1 )) && set -- "$(kz_name "$1")"
   if (( $# != 1 )) || ! curated "$1"; then
     echo "kaizian-pkg-add-curated: '${1:-}' is not one of Kaizian's curated apps" >&2
     exit 1
@@ -22,6 +24,7 @@ if (( $# == 0 )); then
 fi
 others=()
 for package in "$@"; do
+  package=$(kz_name "$package")
   if kz_present "$package"; then
     continue
   elif [[ $KZ_KIND == agent ]]; then

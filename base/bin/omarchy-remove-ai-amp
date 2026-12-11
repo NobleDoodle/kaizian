@@ -11,7 +11,7 @@ set -euo pipefail
 pkill -x amp-desktop || true
 
 echo "Removing Amp Desktop..."
-omarchy-pkg-drop amp-desktop-bin
+omarchy-pkg-drop amp-desktop
 
 # Not ~/.config/amp, ~/.local/share/amp, or ~/.cache/amp: those belong to the
 # Amp CLI, which is installed and used on its own. The desktop app pins its

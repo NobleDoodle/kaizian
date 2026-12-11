@@ -105,12 +105,12 @@ desktop_system_commands() {
 # Idempotent: live tests run it again after changing the tree in place.
 desktop_wire() {
     local D=$OMARCHY/default
-    # Omarchy's package commands on Debian (pkg/): its menus, agent installers and
-    # migrations ask for Arch names; the maps turn them into apt, mise or "not yet".
+    # The package commands (pkg/): the menu's installers and the desktop's commands ask the
+    # catalog for a name, and it says apt, a vendor repository, mise or "not yet".
     install -D -m 0644 "$HERE/pkg/lib.sh" /usr/share/kaizian/pkg/lib.sh
-    install -m 0644 "$HERE"/packages/omarchy-4.6*.map /usr/share/kaizian/pkg/
+    rm -f /usr/share/kaizian/pkg/*.map
+    install -m 0644 "$HERE"/packages/{kaizian-catalog,upstream-names,kaizian-desktop}.list /usr/share/kaizian/pkg/
     install -m 0755 "$HERE"/pkg/bin/omarchy-pkg-* "$OMARCHY/bin/"
-    rm -f "$OMARCHY"/bin/omarchy-pkg-aur-*
     install -m 0644 "$HERE/files/menu-guards.sh" /usr/share/kaizian/menu-guards.sh
     # Vendor apt repositories added on demand (key fingerprints pinned) and installers for
     # apps published only as release files (pkg/repos, pkg/install).

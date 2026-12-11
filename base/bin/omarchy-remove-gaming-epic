@@ -16,7 +16,7 @@ for (( i = 0; i < 50; i++ )); do
 done
 pkill -KILL -u "$USER" -f "$launcher" || true
 
-omarchy-pkg-drop epic-games-launcher-bin
+omarchy-pkg-drop epic-games-launcher
 
 rm -rf \
   "${XDG_DATA_HOME:-$HOME/.local/share}/com.epicgames.eglv2" \

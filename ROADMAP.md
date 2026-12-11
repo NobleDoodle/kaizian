@@ -103,9 +103,9 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
 - [x] Remove package lists and helpers for hardware Kaizian does not support (Apple, Qualcomm, Snapdragon, arm64), upstream's `.github`/`.greptile` folders inside `base/`, and `base/install` steps the image no longer runs (112 files nothing reached; the hardware quirk fixes stay in git history for any Debian port under 2B).
 - [x] `base/docs`: the docs for what Kaizian does not have are gone (systemd-boot, the pacman update process, local models, upstream's test suites and installer skills).
   - [ ] Rewrite what stays for Kaizian with the skills (`file-layout.md` still maps upstream's Arch packages; `regions.md` mentions pacman mirrors).
-- [ ] Replace the Arch-mapped package lists (`packages/omarchy-4.6*.map`) with native Debian manifests (`packages/kaizian-base.list`, `packages/kaizian-desktop.list`); keep the mapping only for third-party plugin dependencies (2F shim).
-  - [x] The image installs [packages/kaizian-desktop.list](packages/kaizian-desktop.list) (149 Debian names, the same set as before); the core list moves out of `chroot/image.sh` with 2D.
-  - [ ] The on-demand catalog: key the maps by Kaizian/Debian names and rewrite each caller (109 upstream names in 99 files, mostly `base/bin` and the menu; run it with or after 2F's command step, which touches the same files).
+- [x] Replace the Arch-mapped package lists (`packages/omarchy-4.6*.map`) with native Debian manifests; keep the mapping only for third-party plugin dependencies (2F shim).
+  - [x] The image installs [packages/kaizian-desktop.list](packages/kaizian-desktop.list) (149 Debian names); the core list moves out of `chroot/image.sh` with 2D.
+  - [x] On demand, everything resolves through [packages/kaizian-catalog.list](packages/kaizian-catalog.list) (344 names, Debian's where one package does it); [packages/upstream-names.list](packages/upstream-names.list) translates 135 upstream names for third-party plugins. Kaizian's menu and commands use catalog names only (the audit checks).
 - [ ] Replace skills/import.py, which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.
   - [x] The generator and its overlay are gone; `skills/kaizian-*` is edited directly.
   - [ ] Rewrite them as Kaizian's own (they still describe "Omarchy 4.6 on Debian" and upstream's contribution process), after 2F settles command names and paths.

@@ -6,7 +6,7 @@
 set -e
 
 echo "Removing LM Studio..."
-omarchy-pkg-drop lmstudio-bin
+omarchy-pkg-drop lmstudio
 
 # LM Studio's home is relocatable and the pointer is the only record of where
 # the models went, so it has to be read before it is deleted with everything else.

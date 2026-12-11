@@ -6,7 +6,7 @@
 set -e
 
 echo "Installing Epic Games Launcher..."
-omarchy-pkg-add epic-games-launcher-bin steam-devices
+omarchy-pkg-add epic-games-launcher steam-devices
 omarchy-install-gaming-gpu-lib32
 
 # Closing the Epic Games Launcher window minimizes it to the system tray by

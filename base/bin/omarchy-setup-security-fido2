@@ -31,7 +31,7 @@ echo -e "\e[32mSetting up FIDO2 device for authentication.\n\e[0m"
 
 # Install required packages
 echo "Installing required packages..."
-omarchy-pkg-add libfido2 pam-u2f
+omarchy-pkg-add fido2-tools pam-u2f
 
 if ! check_fido2_hardware; then
   exit 1

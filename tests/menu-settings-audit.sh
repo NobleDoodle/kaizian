@@ -115,12 +115,16 @@ def commands(text):
     return out
 
 
-kinds = {}
-for path in sorted((repo / "packages").glob("omarchy-4.6*.map")):
-    for line in path.read_text().splitlines():
-        f = line.split()
-        if len(f) > 1 and not line.startswith("#"):
-            kinds.setdefault(f[0], f[1])
+kinds, upstream, catalog = {}, {}, set()
+for line in (repo / "packages/kaizian-catalog.list").read_text().splitlines():
+    f = line.split()
+    if len(f) > 1 and not line.startswith("#"):
+        kinds.setdefault(f[0], f[1]); catalog.add(f[0])
+for line in (repo / "packages/upstream-names.list").read_text().splitlines():
+    f = line.split()
+    if len(f) > 1 and not line.startswith("#"):
+        upstream[f[0]] = f[1]
+        kinds.setdefault(f[0], "none" if f[1] == "-" else kinds.get(f[1], "unknown"))
 
 checked, bad = set(), []
 providers = (tree / "shell/plugins/menu/Menu.qml").read_text()
@@ -161,6 +165,14 @@ for key, row in menu.items():
             if kinds.get(name, "unknown") in ("later", "dropped", "unknown"):
                 bad.append(f"{key}: package {name} is {kinds.get(name, 'in no map')}")
 
+# Kaizian's own rows ask by catalog name; upstream names are for third-party plugins only.
+for key, row in menu.items():
+    for field in ("when", "disabled", "action"):
+        for g in re.findall(r"omarchy-pkg-(?:present|missing|add|add-curated|drop) ([\w+. -]+)", row.get(field, "")):
+            for name in g.split():
+                if name in upstream and name not in catalog:
+                    bad.append(f"{key}: asks for {name} by its upstream name ({upstream[name]} in the catalog)")
+
 ids = [k for k in menu if k.startswith("update.channel.")]
 if ids != ["update.channel.stable", "update.channel.test", "update.channel.dev"]:
     bad.append(f"the channels are {ids}, not stable, test, dev")
@@ -200,6 +212,29 @@ none "no dropped apps in the menu, launchers, defaults or bindings" \
     "$(look -wE 'folio|omaview|omacut|hype|monologue|signed|fantasi|flowtunes|gliff|owe|cliamp|omarchy-nvim|omarchy-local-ai' "$menu" "$tree/applications" "$tree/default/applications" "$tree/default/hypr/bindings" "$tree/default/regions" | grep -v 'folio-chooser')"
 none "no removed files" "$(cd "$tree" && find . \( -iname '*basecamp*' -o -name 'HEY.*' -o -name 'hey.svg*' -o -name 'omarchy-secure-boot-ca*' -o -path './default/pacman' \
     -o -path './default/libalpm' -o -path './default/initcpio' -o -name 'snapdragon-power-tuning.md' -o -path '*/tunings/*n1x' -o -path '*/tunings/*ux3607oa' \) -not -path './test/*' 2>/dev/null)"
+# Kaizian's own commands ask the package layer by catalog name (upstream names are for
+# third-party plugins, through packages/upstream-names.list).
+none "package commands use catalog names" "$(python3 -I - "$REPO" "$tree" <<'PY'
+import re, sys
+from pathlib import Path
+repo, tree = Path(sys.argv[1]), Path(sys.argv[2])
+def names(f):
+    return {l.split()[0]: l.split()[1] for l in (repo / "packages" / f).read_text().splitlines() if l.strip() and not l.startswith("#")}
+catalog, upstream = names("kaizian-catalog.list"), names("upstream-names.list")
+cmd = re.compile(r"omarchy-pkg-(?:add-curated|add|present|missing|drop)\b((?:\s+[a-z0-9][a-z0-9+._-]*)+)")
+roots = [tree / "bin", tree / "install", repo / "bin", repo / "files", repo / "apps", repo / "pkg/install"]
+for root in roots:
+    for f in sorted(p for p in root.rglob("*") if p.is_file()):
+        try: lines = f.read_text().splitlines()
+        except Exception: continue
+        for i, line in enumerate(lines, 1):
+            if "Usage:" in line: continue
+            for m in cmd.finditer(line):
+                for n in m.group(1).split():
+                    if n in upstream and n not in catalog:
+                        print(f"{f}:{i}: {n} (catalog: {upstream[n]})")
+PY
+)"
 none "sign-in goes through common-auth, SSH is ssh.service" \
     "$(look -E 'sshd\.service|is-(active|enabled)[^|;]* sshd\b|system-auth|system-local-login|(sed|tee)[^|]*/etc/pam\.d/(sudo|polkit-1)' "$tree/bin" "$menu" bin files)"
 

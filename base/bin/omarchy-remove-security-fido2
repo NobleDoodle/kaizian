@@ -31,6 +31,6 @@ if [[ -e $authdir || -L $authdir ]]; then
 fi
 
 echo "Removing FIDO2 packages..."
-omarchy-pkg-drop libfido2 pam-u2f
+omarchy-pkg-drop fido2-tools pam-u2f
 
 echo -e "\e[32mFIDO2 authentication has been completely removed.\e[0m"

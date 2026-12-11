@@ -1,0 +1,376 @@
+# Kaizian's install catalog: how each thing the desktop's commands and the System Menu's
+# installers can ask for gets onto a Debian 13 system. One line per name:
+#
+#   <name>  <how>  [debian packages... | recipe]  [# note]
+#
+#   apt     Debian packages from trixie
+#   bp      Debian packages from trixie-backports (newer, still Debian-built)
+#   build   built for Debian 13 by extras/build.sh from the pinned upstream release
+#   fetch   upstream release file, pinned by sha256 (fonts, data)
+#   repo    the vendor's own apt repository (pkg/repos/<id>.repo), key pinned by fingerprint
+#   script  an installer in pkg/install/ for apps published only as release files
+#   agent   <command> <recipe>: an AI agent CLI for the desktop user
+#           (mise:<tool>, script:<url>, gh:<owner/repo>:<asset-regex>, kaizian:<installer>)
+#   later   not on Kaizian yet: the package commands say so instead of failing obscurely
+#   dropped intentionally not shipped on Kaizian
+#   none    nothing to install on Kaizian (in the image another way): counts as present
+#
+# Names are Debian package names where one package does it, otherwise Kaizian's own.
+# Upstream (Arch) names that third-party plugins may still ask for are translated by
+# packages/upstream-names.list. The image installs packages/kaizian-desktop.list.
+# tests/check-packages.sh checks every apt/bp name exists in Debian.
+# ---- The desktop (the image installs these: packages/kaizian-desktop.list) ---------------
+adwaita-icon-theme             apt                 adwaita-icon-theme
+aether                         build                                               # Omarchy theme designer: upstream release binary (glibc 2.34, WebKitGTK 4.1)
+alsa-utils                     apt                 alsa-utils
+avahi-daemon                   apt                 avahi-daemon
+build-essential                apt                 build-essential
+bash-completion                apt                 bash-completion
+bat                            apt                 bat
+bluez                          apt                 bluez
+bluez-tools                    apt                 bluez-tools
+bolt                           apt                 bolt
+brightnessctl                  apt                 brightnessctl
+btop                           apt                 btop
+cliamp                         dropped                                             # not shipped on Kaizian
+cmake                          apt                 cmake
+crun                           apt                 crun
+cups                           apt                 cups
+cups-filters                   apt                 cups-filters
+cups-pk-helper                 apt                 cups-pk-helper
+ddcutil                        apt                 ddcutil
+disktree                       build                                               # 0.11.0, disk space treemap (extras/build.sh)
+docker.io                      apt                 docker.io
+docker-buildx                  apt                 docker-buildx
+docker-compose                 apt                 docker-compose
+dosfstools                     apt                 dosfstools
+dotnet-runtime                 later                                               # only for Pinta
+exfatprogs                     apt                 exfatprogs
+eza                            apt                 eza
+fakeroot                       apt                 fakeroot
+fantasi                        dropped                                             # not shipped on Kaizian
+fastfetch                      apt                 fastfetch
+fcitx5                         apt                 fcitx5
+fcitx5-chewing                 apt                 fcitx5-chewing
+fcitx5-chinese-addons          apt                 fcitx5-chinese-addons
+fcitx5-gtk                     apt                 fcitx5-frontend-gtk3 fcitx5-frontend-gtk4
+fcitx5-hangul                  apt                 fcitx5-hangul
+fcitx5-mozc                    apt                 fcitx5-mozc
+fcitx5-frontend-qt6            apt                 fcitx5-frontend-qt6
+fcitx5-table-extra             apt                 fcitx5-table-extra
+fd-find                        apt                 fd-find                         # Debian names the command fdfind: Kaizian links fd
+ffmpeg                         apt                 ffmpeg
+ffmpegthumbnailer              apt                 ffmpegthumbnailer
+flowtunes                      dropped                                             # not shipped on Kaizian
+fontconfig                     apt                 fontconfig
+foot                           apt                 foot
+fzf                            apt                 fzf
+ghostscript                    apt                 ghostscript
+git                            apt                 git
+gliff                          dropped                                             # not shipped on Kaizian
+gnome-disk-utility             apt                 gnome-disk-utility
+gnome-keyring                  apt                 gnome-keyring
+gnome-themes-extra             apt                 gnome-themes-extra
+google-chrome                  repo:google-chrome  google-chrome-stable
+gpu-screen-recorder            build                                               # 6.2.1, meson against Debian's ffmpeg/VA-API/PipeWire; gsr-kms-server gets cap_sys_admin
+greetd                         bp                  greetd
+grim                           apt                 grim
+gum                            apt                 gum
+gvfs-backends                  apt                 gvfs-backends
+herdr                          build                                               # 0.9.5, Rust (backports) + pinned Zig 0.16 as a build tool
+hype                           dropped                                             # not shipped on Kaizian
+hyprland                       bp                  hyprland                        # 0.55.2 (Omarchy pins 0.57.2): see patches/
+hyprland-guiutils              bp                  hyprland-guiutils
+hyprland-preview-share-picker  later                                               # not in Debian
+hyprpicker                     bp                  hyprpicker
+hyprsunset                     bp                  hyprsunset
+imagemagick                    apt                 imagemagick
+inetutils                      apt                 inetutils-telnet inetutils-ftp  # hostname/ping come from Debian base
+inotify-tools                  apt                 inotify-tools
+inxi                           apt                 inxi
+jq                             apt                 jq
+kmscon                         later                                               # Debian has 10.0.4 (backports); Omarchy 4.6 console setup still to test
+lazygit                        apt                 lazygit
+less                           apt                 less
+libreoffice-fresh              later                                               # Debian has 26.8 (backports); big
+libsecret-tools                apt                 libsecret-tools
+libvips-tools                  apt                 libvips-tools
+libyaml-0-2                    apt                 libyaml-0-2
+lua5.1                         apt                 lua5.1
+luarocks                       apt                 luarocks
+man-db                         apt                 man-db
+libmariadb3                    apt                 libmariadb3
+mise                           repo                mise                            # mise's own apt repo (jdx), key fingerprint pinned in chroot/desktop.sh
+monologue                      dropped                                             # not shipped on Kaizian
+network-manager                apt                 network-manager
+nodejs                         apt                 nodejs
+noto-fonts                     apt                 fonts-noto-core fonts-noto-mono
+fonts-noto-cjk                 apt                 fonts-noto-cjk
+fonts-noto-color-emoji         apt                 fonts-noto-color-emoji
+libnss-mdns                    apt                 libnss-mdns
+neovim                         apt                 neovim
+obsidian                       later
+omacalc                        build                                               # 0.4.2, CMake against Debian's Qt 6.8
+omacut                         dropped                                             # not shipped on Kaizian
+omarchy-hyprland-titlebars     repo                kaizian-hyprbars                # Kaizian apt repo (ABI-locked to trixie-backports Hyprland), configured in chroot/image.sh
+omarchy-local-ai               dropped                                             # not shipped on Kaizian
+omarchy-nvim                   dropped                                             # not shipped on Kaizian
+power-profiles-daemon          apt                 power-profiles-daemon
+omarchy-screensaver            build                                               # Rust, Debian backports toolchain
+omarchy-themes-intros          dropped                                             # not shipped on Kaizian
+omarchy-themes-loops           dropped                                             # not shipped on Kaizian
+omasnap                        build                                               # 1.27.0, CMake against Debian's Qt 6.8 and layer-shell-qt
+omaview                        dropped                                             # not shipped on Kaizian
+omawrite                       build                                               # 0.7.9, CMake against Debian's Qt 6.8
+owe                            dropped                                             # not shipped on Kaizian
+pamixer                        apt                 pamixer
+papers                         apt                 papers
+pi-coding-agent                agent               pi gh:earendil-works/pi:pi-linux-x64\.tar\.gz
+pinta                          later                                               # Debian dropped it
+plain                          build                                               # 0.4.2, CMake against Debian's Qt 6.8
+playwright-cli                 later
+plocate                        apt                 plocate
+plymouth                       apt                 plymouth
+podman                         apt                 podman
+libpq5                         apt                 libpq5
+python3-gi                     apt                 python3-gi
+python3-poetry-core            apt                 python3-poetry-core
+qemu-user-binfmt               apt                 qemu-user-binfmt
+qrencode                       apt                 qrencode
+qt6-base                       apt                 qt6-base-dev-tools libqt6gui6 qt6-xdgdesktopportal-platformtheme # Arch's qt6-base includes the portal plugin; qtengine loads it for file dialogs
+qt6-declarative                apt                 qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qtquick-window qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qt-labs-qmlmodels qml6-module-qt5compat-graphicaleffects
+qt6-image-formats-plugins      apt                 qt6-image-formats-plugins
+qml6-module-qtmultimedia       apt                 qml6-module-qtmultimedia
+qt6-svg-plugins                apt                 qt6-svg-plugins
+qt6-wayland                    apt                 qt6-wayland
+qtengine                       build                                               # 0.2.4, CMake against Debian's Qt 6.8 + KDE Frameworks 6
+quickshell                     bp                  quickshell                      # 0.3.0 (Omarchy: patched 0.3.2): see patches/
+ripgrep                        apt                 ripgrep
+rtkit                          apt                 rtkit
+ruby                           apt                 ruby
+seatd                          apt                 seatd
+signed                         dropped                                             # not shipped on Kaizian
+slurp                          apt                 slurp
+socat                          apt                 socat
+starship                       apt                 starship
+superwhisper                   none                                                # Kaizian dictates with Voxtype (chroot/defaults.sh)
+sway                           apt                 sway                            # omarchy-splash needs it in the initramfs
+system-config-printer          apt                 system-config-printer
+systemd-coredump               apt                 systemd-coredump                # part of Arch's systemd; Omarchy's crash capture reads its journal entries
+fonts-terminus                 apt                 fonts-terminus
+tesseract-ocr                  apt                 tesseract-ocr
+tesseract-ocr-eng              apt                 tesseract-ocr-eng
+tealdeer                       apt                 tealdeer
+tmux                           apt                 tmux
+tobi-try                       later
+tree-sitter-cli                later                                               # Debian has 0.22.6 (trixie); for LazyVim, with omarchy-nvim
+ttf-jetbrains-mono-nerd-basic  fetch                                               # Nerd Fonts release, pinned
+maplemono-nf-cn-basic          later                                               # CJK Nerd Font
+ttfx                           build                                               # 0.5.1, Rust (backports); the lock screen's ttfx designs
+tzupdate                       build                                               # 3.1.0, Rust (backports)
+udisks2                        apt                 udisks2
+ufw                            apt                 ufw
+ufw-docker                     later
+unzip                          apt                 unzip
+usage                          later                                               # mise's usage tool
+uv                             later                                               # comes with mise
+uwsm                           bp                  uwsm
+vim-tiny                       apt                 vim-tiny
+whois                          apt                 whois
+wireless-regdb                 apt                 wireless-regdb
+wireplumber                    bp                  wireplumber
+wl-clipboard                   bp                  wl-clipboard
+fonts-font-awesome             apt                 fonts-font-awesome
+wtype                          apt                 wtype
+xdg-desktop-portal-gtk         apt                 xdg-desktop-portal-gtk
+xdg-desktop-portal-hyprland    bp                  xdg-desktop-portal-hyprland
+xdg-terminal-exec              apt                 xdg-terminal-exec
+xdg-user-dirs                  apt                 xdg-user-dirs
+x11-xserver-utils              apt                 x11-xserver-utils
+yt-dlp                         apt                 yt-dlp
+zbar-tools                     apt                 zbar-tools
+zoxide                         apt                 zoxide
+gawk                           apt                 gawk                            # Omarchy's awk is gawk (RT); Debian's default is mawk
+curl                           apt                 curl
+lua5.4                         apt                 lua5.4
+libnotify-bin                  apt                 libnotify-bin
+upower                         apt                 upower
+fonts-jetbrains-mono           apt                 fonts-jetbrains-mono
+libcap2-bin                    apt                 libcap2-bin                     # file capabilities for extras (gpu-screen-recorder)
+libatomic1                     apt                 libatomic1                      # mise's prebuilt Node (agent CLIs) links it
+gir1.2-atk-1.0                 bp                  gir1.2-atk-1.0                  # matches trixie-backports libatk1.0-0t64 so system-config-printer installs cleanly
+
+# ---- AI agent CLIs ------------------------------------------------
+claude-code                    agent               claude script:https://claude.ai/install.sh
+openai-codex                   agent               codex mise:npm:@openai/codex
+opencode                       agent               opencode mise:npm:opencode-ai
+github-copilot-cli             agent               copilot mise:npm:@github/copilot
+crush                          agent               crush gh:charmbracelet/crush:crush_[0-9.]+_Linux_x86_64\.tar\.gz
+cursor-cli                     agent               cursor-agent script:https://cursor.com/install
+qwen-code                      agent               qwen mise:npm:@qwen-code/qwen-code
+kilocode-cli                   agent               kilo mise:npm:@kilocode/cli
+amp-cli                        agent               amp mise:npm:@sourcegraph/amp
+grok-cli                       agent               grok kaizian:agent-grok
+antigravity-cli                agent               agy gh:google-antigravity/antigravity-cli:agy_cli_linux_x64\.tar\.gz
+muse-code                      agent               muse kaizian:agent-muse
+oh-my-pi                       agent               omp gh:can1357/oh-my-pi:omp-linux-x64
+openrouter-ori                 agent               ori gh:OpenRouterLabs/ori-releases:ori-linux-x64:cli-
+kimi-code                      agent               kimi gh:MoonshotAI/kimi-code:kimi-code-linux-x64\.tar\.gz:@moonshot-ai/kimi-code@
+deepseek-dsh                   agent               dsh mise:npm:@deepseek-ai/dsh
+minimax-code                   agent               mcode mise:npm:@minimax-ai/code
+freebuff                       agent               freebuff gh:CodebuffAI/codebuff-community:freebuff-linux-x64-baseline\.tar\.gz:freebuff-v
+devin-cli                      agent               devin kaizian:agent-devin
+openclaw                       build                                               # 2026.12.3 seed (npm release + its installer), extras/build.sh
+
+# ---- Desktop apps from the Install menu ------------------------------------------------------
+chromium                       apt                 chromium
+firefox                        apt                 firefox                         # from Mozilla's apt repo (chroot/desktop.sh)
+flatpak                        apt                 flatpak
+vim                            apt                 vim
+gh                             apt                 gh
+clang                          apt                 clang
+composer                       apt                 composer
+php-cli                        apt                 php-cli
+php-sqlite3                    apt                 php-sqlite3
+php-xdebug                     apt                 php-xdebug
+rlwrap                         apt                 rlwrap
+netcat-openbsd                 apt                 netcat-openbsd
+openssh                        apt                 openssh-client openssh-server
+pciutils                       apt                 pciutils
+pkexec                         apt                 pkexec
+python3-gpg                    apt                 python3-gpg
+python3-protobuf               apt                 python3-protobuf
+systemd-ukify                  apt                 systemd-ukify
+fuse3                          apt                 fuse3
+freerdp3-x11                   apt                 freerdp3-x11
+nautilus-dropbox               apt                 nautilus-dropbox
+lsp-plugins-lv2                apt                 lsp-plugins-lv2
+jackd2                         apt                 jackd2
+libayatana-appindicator3-1     apt                 libayatana-appindicator3-1
+libspa-0.2-libcamera           apt                 libspa-0.2-libcamera
+v4l2loopback-dkms              apt                 v4l2loopback-dkms
+v4l2loopback-utils             apt                 v4l2loopback-utils
+ydotool                        bp                  ydotool
+helix                          script              helix                           # Helix release .deb (not in Debian 13), pkg/install/helix.sh
+flea                           script              flea                            # release tarball as a .deb, pkg/install/flea.sh
+strata                         script              strata                          # release tarball as a .deb, pkg/install/strata.sh
+yazi                           script              yazi                            # release .deb (not in Debian 13), pkg/install/yazi.sh
+dolphin                        apt                 dolphin kio-extras
+nautilus                       apt                 nautilus                        # in the image: the default file manager
+zed                            agent               zed script:https://zed.dev/install.sh # Zed's own installer, into ~/.local
+omazed                         build                                               # 2.3.0, in the image (extras/build.sh)
+emacs-pgtk                     apt                 emacs-pgtk                      # Omarchy's Emacs setup is in the image (extras/build.sh)
+sublime-text-4                 script              sublime-text                    # Sublime's signed index checked with GnuPG (pkg/install/sublime-text.sh)
+visual-studio-code             repo:vscode         code
+cursor                         repo:cursor         cursor
+brave                          repo:brave          brave-browser
+brave-origin                   repo:brave          brave-origin                    # preinstalled: Kaizian's default browser
+microsoft-edge-stable          repo:microsoft-edge microsoft-edge-stable
+zen-browser                    script              zen-browser                     # Zen release tarball, pkg/install/zen-browser.sh
+ladybird                       repo:ladybird       ladybird                        # Ladybird's own apt repository (Ubuntu 24.04 build, glibc 2.39)
+1password                      later                                               # vendor apt repo
+1password-cli                  later                                               # vendor apt repo
+signal-desktop                 later                                               # vendor apt repo
+slack-desktop                  later                                               # vendor apt repo
+tailscale                      later                                               # vendor apt repo
+nordvpn                        later                                               # vendor apt repo
+dropbox                        later
+dropbox-cli                    later
+notion-desktop                 later
+perplexity                     later
+claude-desktop                 later
+openai-codex-desktop           later
+opencode-desktop               later
+amp-desktop                    later
+antigravity                    later
+hermes-desktop                 dropped                                             # not shipped on Kaizian
+t3code                         later
+t3code-nightly                 later
+lmstudio                       later
+ollama                         later                                               # vendor installer
+ollama-cuda                    later
+ollama-rocm                    later
+ollama-vulkan                  later
+hex                            script              hex                             # Hex release .deb, pkg/install/hex.sh
+grok-bot                       later
+symfony-cli                    later
+voxtype                        none                                                # in the image (chroot/defaults.sh)
+dingtalk                       later
+wechat                         later
+sunshine                       later
+moonlight-qt                   later
+qmk-hid                        later
+v4l2-relayd                    later
+
+# ---- Gaming ------------------------------------------------------------------------------------
+gamemode                       apt                 gamemode
+mangohud                       apt                 mangohud
+gamescope                      bp                  gamescope
+lutris                         apt                 lutris
+winetricks                     apt                 winetricks
+wine-staging                   apt                 wine wine64                     # Debian's wine is stable, not staging
+steam-devices                  apt                 steam-devices
+retroarch                      apt                 retroarch
+retroarch-assets               apt                 retroarch-assets
+libretro-core-info             apt                 libretro-core-info
+libretro-beetle-vb             apt                 libretro-beetle-vb
+libretro-beetle-wswan          apt                 libretro-beetle-wswan
+libretro-bsnes-mercury-balanced apt                 libretro-bsnes-mercury-balanced
+libretro-desmume               apt                 libretro-desmume
+libretro-gambatte              apt                 libretro-gambatte
+libretro-genesisplusgx         apt                 libretro-genesisplusgx
+libretro-mgba                  apt                 libretro-mgba
+libretro-nestopia              apt                 libretro-nestopia
+libretro-snes9x                apt                 libretro-snes9x
+steam                          apt                 steam-installer steam-devices   # after i386 is turned on (omarchy-install-gaming-steam)
+wine-gecko                     later
+wine-mono                      later
+umu-launcher                   later
+heroic-games-launcher          later
+epic-games-launcher            later
+minecraft-launcher             later
+xpadneo                        later
+xpadneo-dkms                   later
+
+# ---- Hardware ------------------------------------------------------------------------------------
+fprintd                        apt                 fprintd libpam-fprintd
+libfprint-2-2                  apt                 libfprint-2-2
+fido2-tools                    apt                 fido2-tools                     # brings libfido2-1; never listed itself: OpenSSH needs it, so removing it would remove ssh
+pam-u2f                        apt                 libpam-u2f pamu2fcfg
+fwupd                          apt                 fwupd
+thermald                       apt                 thermald
+firmware-sof-signed            apt                 firmware-sof-signed
+intel-media-va-driver-non-free apt                 intel-media-va-driver-non-free
+i965-va-driver                 apt                 i965-va-driver
+libvpl2                        apt                 libvpl2
+libmfx-gen1.2                  apt                 libmfx-gen1.2
+broadcom-sta-dkms              apt                 broadcom-sta-dkms
+firmware-qcom-soc              apt                 firmware-qcom-soc
+rocminfo                       apt                 rocminfo
+librocm-smi64-1                apt                 librocm-smi64-1
+linux-headers-amd64            bp                  linux-headers-amd64             # Kaizian's kernel is from backports
+amdsmi                         later
+asusctl                        later
+supergfxctl                    later
+iptsd                          later
+intel-lpmd                     later
+intel-ipu7-drivers-dkms        later
+intel-ipu7-camera              later
+openrazer-driver               later
+openrazer-driver-dkms          later
+libva-nvidia-driver            later
+nvidia-container-toolkit       later                                               # vendor apt repo
+vivaldi                        repo:vivaldi        vivaldi-stable                  # Kaizian adds Vivaldi to the browsers
+vivaldi-stable                 repo:vivaldi        vivaldi-stable
+google-chrome-stable           repo:google-chrome  google-chrome-stable
+ghostty                        build                                               # 1.4.0, Zig 0.17 (extras/build.sh): the default terminal
+kitty                          apt                 kitty
+alacritty                      apt                 alacritty
+fish                           apt                 fish
+zsh                            apt                 zsh
+
+# ---- Fonts (Install > Style > Font) -----------------------------------------------------------
+fonts-cascadia-code            apt                 fonts-cascadia-code
+fonts-firacode                 apt                 fonts-firacode
+fonts-hack                     apt                 fonts-hack
+fonts-ibm-plex                 apt                 fonts-ibm-plex

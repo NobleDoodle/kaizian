@@ -5,11 +5,11 @@
 
 set -eo pipefail
 
-# The desktop's packages, from the map the image is built from; one that was removed on
+# The desktop's packages, from the list the image is built from; one that was removed on
 # purpose comes back.
-map=/usr/share/kaizian/pkg/omarchy-4.6.map
-mapfile -t packages < <(awk '!/^#/ && ($2 == "apt" || $2 == "bp") { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' "$map" | sort -u)
-(( ${#packages[@]} )) || { echo "No package list in $map" >&2; exit 1; }
+list=/usr/share/kaizian/pkg/kaizian-desktop.list
+mapfile -t packages < <(awk '!/^#/ && NF { print $1 }' "$list" | sort -u)
+(( ${#packages[@]} )) || { echo "No package list in $list" >&2; exit 1; }
 
 sudo apt-get update
 

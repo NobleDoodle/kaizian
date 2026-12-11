@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Checks that every Debian package the image installs (packages/kaizian-desktop.list) and
-# every one the on-demand catalog maps to (packages/omarchy-4.6*.map) exists in its suite
+# every one the install catalog names (packages/kaizian-catalog.list) exists in its suite
 # (trixie, or trixie-backports), in a Debian 13 container.
 #   tests/check-packages.sh      (podman + sudo; prints MISSING lines, exit 1 if any)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-MAP=("$REPO"/packages/omarchy-4.6*.map)
+MAP=("$REPO"/packages/kaizian-catalog.list)
 LIST=$REPO/packages/kaizian-desktop.list
 apt_pkgs=$({ awk '!/^#/ && $2 == "apt" { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' "${MAP[@]}"
     awk '!/^#/ && NF && $2 != "backports" { print $1 }' "$LIST"; } | sort -u | tr '\n' ' ')

@@ -15,7 +15,7 @@ remove_php() {
   mise tool-alias unset php
 
   # PHP from before it moved to mise
-  omarchy-pkg-drop php composer php-sqlite xdebug
+  omarchy-pkg-drop php-cli composer php-sqlite3 php-xdebug
 }
 
 case "$1" in

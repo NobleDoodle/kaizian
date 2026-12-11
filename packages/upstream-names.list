@@ -1,0 +1,142 @@
+# Upstream (Arch) package names -> Kaizian's catalog names, for third-party plugins and
+# installers written for upstream (compatibility; see ROADMAP 2F). "-" = nothing to install
+# on Debian (Arch tooling, upstream-only kernels and kits). Kaizian's own code uses catalog
+# names only (tests/menu-settings-audit.sh checks).
+#
+#   <upstream name>  <catalog name | ->
+
+acer-aspire-16-ai-audio        -
+adwaita-cursors                adwaita-icon-theme
+amp-desktop-bin                amp-desktop
+anduril-bluechip-support       -
+archlinuxarm-keyring           -
+asdcontrol                     -                             # Apple display brightness: Macs only
+asus-proart-p14-audio          -
+asus-proart-pz13-audio         -
+asus-zenbook-14-ux3480qa-audio -
+asus-zenbook-a16-audio         -
+asus-zenbook-a16-firmware      -
+asus-zenbook-a16-support       -
+ath12k-board-fallback          -
+avahi                          avahi-daemon
+base-devel                     build-essential
+bluez-utils                    -                             # part of Debian's bluez
+brave-bin                      brave
+brave-origin-bin               brave-origin
+broadcom-wl-dkms               broadcom-sta-dkms
+crush-bin                      crush
+cursor-bin                     cursor
+dell-xps-touchpad-haptics      -
+dingtalk-bin                   dingtalk
+disktree-bin                   disktree
+docker                         docker.io
+emacs-wayland                  emacs-pgtk
+epic-games-launcher-bin        epic-games-launcher
+expac                          -                             # pacman query tool
+fcitx5-qt                      fcitx5-frontend-qt6
+fd                             fd-find
+folio                          -                             # not coming to Kaizian: kaizian default files offers others
+freerdp                        freerdp3-x11
+github-cli                     gh
+gvfs-mtp                       gvfs-backends
+gvfs-nfs                       gvfs-backends
+gvfs-smb                       gvfs-backends
+heroic-games-launcher-bin      heroic-games-launcher
+hex-bin                        hex
+hp-omnibook-3-audio            -
+hp-omnibook-ultra-14-audio     -
+intel-media-driver             intel-media-va-driver-non-free
+jack                           -                             # pipewire-jack covers it
+jack2                          jackd2
+kernel-modules-hook            -                             # Debian keeps old kernels' modules
+ladybird-bin                   ladybird
+libappindicator                libayatana-appindicator3-1
+libatomic                      libatomic1
+libfido2                       fido2-tools
+libfprint                      libfprint-2-2
+libfprint-git                  -
+libnotify                      libnotify-bin
+libsecret                      libsecret-tools
+libva-intel-driver             i965-va-driver
+libvips                        libvips-tools
+libvpl                         libvpl2
+libyaml                        libyaml-0-2
+limine                         -                             # Kaizian ships Limine
+linux                          -
+linux-aarch64                  -
+linux-aarch64-headers          -
+linux-firmware-marvell         -                             # in firmware-misc-nonfree
+linux-firmware-qcom            firmware-qcom-soc
+linux-headers                  linux-headers-amd64
+linux-omarchy                  -
+linux-omarchy-eevdf-xpadneo    -
+linux-omarchy-muqss-xpadneo    -
+linux-omarchy-nvidia-open      -
+linux-omarchy-openrazer        -
+linux-omarchy-xpadneo          -
+linux-t2                       -
+lmstudio-bin                   lmstudio
+localsend                      -                             # upstream .deb, installed in the image (chroot/desktop.sh)
+lua51                          lua5.1
+macbook12-spi-driver-dkms      -
+mariadb-libs                   libmariadb3
+microsoft-edge-stable-bin      microsoft-edge-stable
+microsoft-surface-laptop-7-support -
+microsoft-surface-laptop-8-support -
+microsoft-surface-pro-11-sensors -
+microsoft-surface-pro-11-support -
+microsoft-surface-snapdragon-addresses -
+mise-bin                       mise
+networkmanager                 network-manager
+nordvpn-bin                    nordvpn
+noto-fonts-cjk-vf              fonts-noto-cjk
+noto-fonts-emoji               fonts-noto-color-emoji
+nss-mdns                       libnss-mdns
+nvidia-580xx-utils             -
+nvidia-utils                   -                             # the installer sets NVIDIA up
+nvim                           neovim
+omarchy-boot-secure            -                             # Kaizian boots through Limine without Secure Boot
+omarchy-emacs                  emacs-pgtk
+omarchy-keyring                -
+omarchy-pkg-add-curated        -
+omarchy-power-profiles-daemon  power-profiles-daemon
+openbsd-netcat                 netcat-openbsd
+pacman                         -
+pacman-contrib                 -                             # pacman tooling
+php                            php-cli
+php-sqlite                     php-sqlite3
+pipewire-libcamera             libspa-0.2-libcamera
+postgresql-libs                libpq5
+python-gobject                 python3-gi
+python-gpgme                   python3-gpg
+python-poetry-core             python3-poetry-core
+python-protobuf                python3-protobuf
+qcom-firmware-extract          -
+qemu-user-static-binfmt        qemu-user-binfmt
+qt6-imageformats               qt6-image-formats-plugins
+qt6-multimedia                 qml6-module-qtmultimedia
+qt6-svg                        qt6-svg-plugins
+raspberry-pi-4-bluetooth-firmware -
+rocm-smi-lib                   librocm-smi64-1
+samsung-galaxy-book4-edge-14-support -
+setcap                         libcap2-bin
+sof-firmware                   firmware-sof-signed
+superwhisper-bin               superwhisper
+t3code-bin                     t3code
+t3code-nightly-bin             t3code-nightly
+terminus-font                  fonts-terminus
+tesseract                      tesseract-ocr
+tesseract-data-eng             tesseract-ocr-eng
+tldr                           tealdeer
+vi                             vim-tiny
+visual-studio-code-bin         visual-studio-code
+voxtype-bin                    voxtype
+vpl-gpu-rt                     libmfx-gen1.2
+wechat-bin                     wechat
+wlroots0.20                    -                             # sway brings its own wlroots
+woff2-font-awesome             fonts-font-awesome
+xdebug                         php-xdebug
+xorg-xrandr                    x11-xserver-utils
+yay                            -                             # AUR helper
+zbar                           zbar-tools
+zen-browser-bin                zen-browser

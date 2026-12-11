@@ -99,8 +99,8 @@ into the plugin with its license if it is small.
 | `plymouth-set-default-theme -R x` | `plymouth-set-default-theme x` then `sudo update-initramfs -u -k all` |
 | `checkupdates`, `expac`, `paccache`, `pactree` | `apt list --upgradable`, `dpkg-query -W`, nothing, `apt-cache depends` |
 
-Debian names differ: look an Arch name up in `/usr/share/kaizian/pkg/omarchy-4.6*.map`,
-else `apt search` (`qt6-multimedia` is `qml6-module-qtmultimedia` for QML,
+Debian names differ: look an Arch name up in `/usr/share/kaizian/pkg/upstream-names.list`
+(and the catalog beside it, `kaizian-catalog.list`), else `apt search` (`qt6-multimedia` is `qml6-module-qtmultimedia` for QML,
 `qt6-imageformats` is `qt6-image-formats-plugins`, `pam-u2f` is `libpam-u2f`).
 
 ### Debian paths and PAM (`DEBIAN`)

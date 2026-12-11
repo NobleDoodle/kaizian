@@ -25,7 +25,7 @@ echo "throwaway root: $ROOT"
 # This checkout's pieces, as the image build installs them.
 rsync -a --delete --no-owner --no-group --exclude='/themes/*/backgrounds' --exclude='/default/agents/skills/kaizian*' "$REPO/base/" "$O/"
 install -D -m 0644 "$REPO/pkg/lib.sh" "$ROOT/usr/share/kaizian/pkg/lib.sh"
-install -m 0644 "$REPO"/packages/omarchy-4.6*.map "$ROOT/usr/share/kaizian/pkg/"
+install -m 0644 "$REPO"/packages/{kaizian-catalog,upstream-names,kaizian-desktop}.list "$ROOT/usr/share/kaizian/pkg/"
 install -m 0755 "$REPO"/pkg/bin/omarchy-pkg-* "$O/bin/"
 rm -rf "$ROOT/usr/share/kaizian/pkg/repos" "$ROOT/usr/share/kaizian/pkg/install"
 install -D -m 0644 -t "$ROOT/usr/share/kaizian/pkg/repos" "$REPO"/pkg/repos/*.repo

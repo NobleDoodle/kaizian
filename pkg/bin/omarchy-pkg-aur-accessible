@@ -1,6 +1,0 @@
-#!/bin/bash
-# Kaizian: Omarchy's command on Debian packages (see /usr/share/kaizian/pkg/lib.sh).
-source /usr/share/kaizian/pkg/lib.sh
-
-# Debian has no AUR.
-exit 1

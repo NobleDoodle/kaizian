@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# Kaizian's package layer behind Omarchy's omarchy-pkg-* commands: Omarchy asks for Arch
-# package names; this resolves them through the maps in /usr/share/kaizian/pkg and
-# installs the Debian packages (apt), an agent CLI (mise or the vendor's installer), or
-# says plainly that Kaizian does not have it yet. Names in no map are taken as Debian names.
+# Kaizian's package layer behind the omarchy-pkg-* commands: resolves a name through
+# Kaizian's catalog (kaizian-catalog.list in /usr/share/kaizian/pkg) and installs the Debian
+# packages (apt), a vendor repository's, an agent CLI (mise or the vendor's installer), or
+# says plainly that Kaizian does not have it yet. An upstream (Arch) name, as a third-party
+# plugin may ask for, is translated first (upstream-names.list). Names in neither are taken
+# as Debian names.
 # Sourced by the commands in pkg/bin (installed over $OMARCHY_PATH/bin/omarchy-pkg-*).
 
 KZ_PKG_DIR=${KZ_PKG_DIR:-/usr/share/kaizian/pkg}
@@ -12,10 +14,23 @@ KZ_SUITE=${KZ_SUITE:-trixie}
 # kz_resolve <name>: sets KZ_KIND (apt bp build fetch repo agent script later dropped none deb),
 # KZ_DEBS (Debian packages), KZ_REPO (repo:<id>: a vendor repository from repos/),
 # KZ_CMD + KZ_RECIPE for agents, KZ_SCRIPT for script (an installer in install/).
+kz_catalog_line() { awk -v n="$1" '!/^#/ && $1 == n { sub(/[[:space:]]+#.*/, ""); print; exit }' "$KZ_PKG_DIR/kaizian-catalog.list" 2>/dev/null; }
+kz_upstream_name() { awk -v n="$1" '!/^#/ && $1 == n { print $2; exit }' "$KZ_PKG_DIR/upstream-names.list" 2>/dev/null; }
+# kz_name <name>: the catalog's name for an upstream name, otherwise the name as given.
+kz_name() {
+    local name
+    if [[ -z $(kz_catalog_line "$1") ]]; then name=$(kz_upstream_name "$1"); [[ -n $name && $name != - ]] && { echo "$name"; return; }; fi
+    echo "$1"
+}
 kz_resolve() {
-    local line
+    local line name
     KZ_KIND=deb KZ_DEBS=("$1") KZ_CMD="" KZ_RECIPE="" KZ_REPO="" KZ_SCRIPT=""
-    line=$(awk -v n="$1" '!/^#/ && $1 == n { sub(/[[:space:]]+#.*/, ""); print; exit }' "$KZ_PKG_DIR"/*.map 2>/dev/null)
+    line=$(kz_catalog_line "$1")
+    if [[ -z $line ]]; then
+        name=$(kz_upstream_name "$1")
+        if [[ $name == - ]]; then KZ_KIND=none KZ_DEBS=(); return 0; fi
+        [[ -n $name ]] && { KZ_DEBS=("$name"); line=$(kz_catalog_line "$name"); }
+    fi
     [[ -n $line ]] || return 0
     read -r _ KZ_KIND line <<<"$line"
     if [[ $KZ_KIND == repo:* ]]; then KZ_REPO=${KZ_KIND#repo:}; KZ_KIND=repo; fi

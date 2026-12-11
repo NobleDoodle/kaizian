@@ -1179,7 +1179,7 @@ install_windows() {
   check_prerequisites
 
   echo "Installing Windows VM dependencies..."
-  omarchy-pkg-add freerdp openbsd-netcat gum
+  omarchy-pkg-add freerdp3-x11 netcat-openbsd gum
 
   mkdir -p "$HOME/.local/share/applications"
 

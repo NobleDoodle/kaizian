@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests Kaizian's omarchy-pkg-* layer (pkg/) in a Debian 13 container: name mapping,
+# Tests Kaizian's omarchy-pkg-* layer (pkg/) in a Debian 13 container: the catalog and upstream names,
 # present/missing, apt and backports installs, "not yet" answers, and an agent CLI
 # installed through mise for an ordinary user.
 #   tests/pkg-layer.sh      (podman + sudo, network)
@@ -17,7 +17,7 @@ sudo podman run --rm --memory=3g -v "$REPO":/src:ro,Z docker.io/library/debian:t
     printf "Types: deb\nURIs: https://mise.jdx.dev/deb\nSuites: stable\nComponents: main\nArchitectures: amd64\nSigned-By: /etc/apt/keyrings/mise.gpg\n" > /etc/apt/sources.list.d/mise.sources
     apt-get update -qq >/dev/null && apt-get install -y -qq mise >/dev/null
     install -D -m 0644 /src/pkg/lib.sh /usr/share/kaizian/pkg/lib.sh
-    install -m 0644 /src/packages/omarchy-4.6*.map /usr/share/kaizian/pkg/
+    install -m 0644 /src/packages/{kaizian-catalog,upstream-names,kaizian-desktop}.list /usr/share/kaizian/pkg/
     install -m 0755 /src/pkg/bin/omarchy-pkg-* /usr/local/bin/
     useradd -m -s /bin/bash tester && echo "tester ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/tester
 
@@ -36,10 +36,10 @@ sudo podman run --rm --memory=3g -v "$REPO":/src:ro,Z docker.io/library/debian:t
     t "missing: false once installed"                            1 omarchy-pkg-missing github-cli
     t "add: ydotool (backports)"                                 0 omarchy-pkg-add ydotool
     t "add: helix is not available yet -> fails"                 1 omarchy-pkg-add helix
-    t "add: Debian name not in any map (cowsay)"                 0 omarchy-pkg-add cowsay
+    t "add: Debian name not in the catalog (cowsay)"                 0 omarchy-pkg-add cowsay
     t "drop: cowsay"                                             0 omarchy-pkg-drop cowsay
     t "missing: cowsay after drop"                               0 omarchy-pkg-missing cowsay
-    t "aur-accessible: no AUR"                                   1 omarchy-pkg-aur-accessible
+    t "present: gh by its catalog name"                         0 omarchy-pkg-present gh
     t "curated agent: openai-codex via mise (Node LTS)"          0 omarchy-pkg-add-curated openai-codex
     t "agent command on PATH without mise activation"            0 bash -c "codex --version"
     t "present: openai-codex"                                    0 omarchy-pkg-present openai-codex

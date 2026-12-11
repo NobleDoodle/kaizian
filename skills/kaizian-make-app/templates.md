@@ -1412,6 +1412,6 @@ DESTDIR="$R" cmake --install build --prefix /usr
 EOS
 ```
 
-and a line in `packages/omarchy-4.6-extra.map` (or the base map, to preinstall it):
+and a line in `packages/kaizian-catalog.list` (and `packages/kaizian-desktop.list`, to preinstall it):
 `<name>  build  # what it is`. Kaizian's installer copies the built tree into place and
 installs the Debian runtime packages the build found it links against.

@@ -59,4 +59,4 @@ kaizian remove preinstalls             # Drop the preinstalled web apps, TUIs an
 kaizian install preinstalls            # Bring them back
 ```
 
-`kaizian install --help` and `kaizian remove --help` list them all; the menu's Install and Remove sections hold the same. On Kaizian a few still call pacman and fail: the gaming installers for Steam, RetroArch, Xbox controllers and 32-bit GPU libraries, and the OpenClaw CLI. There is no AUR: `omarchy pkg aur add` looks the name up like any other.
+`kaizian install --help` and `kaizian remove --help` list them all; the menu's Install and Remove sections hold the same. There is no AUR: every name goes through Kaizian's catalog (`/usr/share/kaizian/pkg/kaizian-catalog.list`), and one Kaizian does not have yet says so.
