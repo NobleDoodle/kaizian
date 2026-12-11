@@ -12,6 +12,12 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$HERE/lib/common.sh"
 # shellcheck source=look.sh
 source "$HERE/chroot/look.sh"
+# shellcheck source=system.sh
+source "$HERE/chroot/system.sh"
+# shellcheck source=desktop.sh
+source "$HERE/chroot/desktop.sh"
+# shellcheck source=defaults.sh
+source "$HERE/chroot/defaults.sh"
 trap 'warn "image.sh failed near line $LINENO"' ERR
 
 SUITE=${SUITE:-trixie}
@@ -24,360 +30,31 @@ KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL/#main/stable}
 KAIZIAN_APT_URL=${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}
 BUILD_CACHE=/var/cache/kaizian-build
 
-
-# The image builds no initramfs: each one would be thrown away, because the machine's
-# own (crypttab, keymap, GPU modules) is built at install time. Undone at the end.
-dpkg-divert --local --rename --add /usr/sbin/update-initramfs >/dev/null
-ln -sf /bin/true /usr/sbin/update-initramfs
-
-# =====================================================================================
-# 1. APT: trixie + updates + security + backports (backports only where asked for)
-# =====================================================================================
-log "Configuring APT..."
-rm -f /etc/apt/sources.list
-cat > /etc/apt/sources.list.d/debian.sources <<EOF
-Types: deb
-URIs: $DEBIAN_MIRROR
-Suites: $SUITE ${SUITE}-updates ${SUITE}-backports
-Components: main contrib non-free non-free-firmware
-Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
-
-Types: deb
-URIs: http://security.debian.org/debian-security
-Suites: ${SUITE}-security
-Components: main contrib non-free non-free-firmware
-Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
-EOF
-echo 'Acquire::Languages "none";' > /etc/apt/apt.conf.d/90-no-translations
-apt-get update
-apt-get -y full-upgrade
-
-# The default locale; the installer generates the owner's own if it differs.
-sed -i 's/^# *en_US\.UTF-8 /en_US.UTF-8 /' /etc/locale.gen
-locale-gen
-update-locale LANG=en_US.UTF-8
-
-# =====================================================================================
-# 2. Kernel parameters from intact in-tree base/ (default/boot/cmdline-defaults.conf)
-# =====================================================================================
-[[ -d $HERE/base/bin && -d $HERE/base/shell ]] || die "Missing intact base tree in $HERE/base"
-BASE_CMDLINE=$(grep -v '^[[:space:]]*#' "$HERE/base/default/boot/cmdline-defaults.conf" | tr -s '[:space:]' ' ')
-CMDLINE="rootfstype=btrfs zswap.enabled=0 ${BASE_CMDLINE% }"
-
-# =====================================================================================
-# 3. Boot tooling first, so the first kernel install already has the Limine hooks
-#    (they do nothing here: no ESP is mounted while the image is built)
-# =====================================================================================
-log "Installing snapper and the Limine hooks..."
-install_core snapper inotify-tools
-put limine-snapper-sync   /usr/local/sbin/limine-snapper-sync
-put apt-snapper           /usr/local/sbin/apt-snapper
-put limine-kernel-hook    /etc/kernel/postinst.d/zz-kaizian-limine
-put limine-kernel-hook    /etc/kernel/postrm.d/zz-kaizian-limine
-# initramfs-tools runs this after every initramfs rebuild (e.g. a Plymouth theme change)
-put limine-kernel-hook    /etc/initramfs/post-update.d/zz-kaizian-limine
-
-mkdir -p /etc/kaizian
-install -m 0644 "$HERE/files/limine/look.conf" /etc/kaizian/limine-look.conf
-look_art_tools
-cat > /etc/default/kaizian-limine <<EOF
-# Read by /usr/local/sbin/limine-snapper-sync. Run it after editing.
-ROOT_DEV=/dev/mapper/$MAPPER
-ROOT_SUBVOL=@
-ESP=/boot
-TIMEOUT=1
-CMDLINE="$CMDLINE"
-EOF
-
-got=""
-if [[ ${REFRESH_CACHE:-0} != 1 && -s $BUILD_CACHE/limine/BOOTX64.EFI && -s $BUILD_CACHE/limine/VERSION ]]; then
-    read -r got < "$BUILD_CACHE/limine/VERSION" || true
-    if [[ -n $got ]]; then
-        info "Limine from cache ($got)"
-        install -D -m 0644 "$BUILD_CACHE/limine/BOOTX64.EFI" /usr/local/share/limine/BOOTX64.EFI
-        echo "$got" > /usr/local/share/limine/VERSION
-    fi
-fi
-if [[ ! -s /usr/local/share/limine/BOOTX64.EFI ]]; then
-    log "Fetching Limine..."
-    LIMINE_URL=https://github.com/limine-bootloader/limine.git
-    mapfile -t limine_branches < <(
-        [[ -n ${LIMINE_BRANCH:-} ]] && echo "$LIMINE_BRANCH"
-        git ls-remote --heads "$LIMINE_URL" 'v*.x-binary' 2>/dev/null | sed 's|.*refs/heads/||' | sort -Vr
-    )
-    tmp=$(mktemp -d); got=""
-    for br in "${limine_branches[@]}"; do
-        rm -rf "$tmp/limine"
-        if git clone --quiet --depth 1 --branch "$br" "$LIMINE_URL" "$tmp/limine" 2>/dev/null && [[ -f $tmp/limine/BOOTX64.EFI ]]; then
-            got=$br; break
-        fi
-    done
-    [[ -n $got ]] || die "No Limine binary branch could be downloaded. Set LIMINE_BRANCH and retry."
-    info "Limine from $got"
-    install -D -m 0644 "$tmp/limine/BOOTX64.EFI" /usr/local/share/limine/BOOTX64.EFI
-    echo "$got" > /usr/local/share/limine/VERSION
-    if [[ -d $BUILD_CACHE ]]; then
-        install -D -m 0644 "$tmp/limine/BOOTX64.EFI" "$BUILD_CACHE/limine/BOOTX64.EFI"
-        echo "$got" > "$BUILD_CACHE/limine/VERSION"
-    fi
-    rm -rf "$tmp"
-fi
-
-# =====================================================================================
-# 4. Firmware, microcode and video drivers for every machine Kaizian may land on
-# =====================================================================================
-log "Firmware, microcode and video drivers..."
-install_available amd64-microcode intel-microcode \
-    firmware-linux-nonfree firmware-misc-nonfree firmware-amd-graphics firmware-iwlwifi firmware-realtek \
-    firmware-atheros firmware-brcm80211 firmware-mediatek firmware-sof-signed \
-    mesa-va-drivers intel-media-va-driver-non-free \
-    qemu-guest-agent spice-vdagent || warn "some firmware packages failed, continuing"
-# qemu-guest-agent is enabled by the installer in a VM only.
-systemctl disable qemu-guest-agent.service 2>/dev/null || true
-
-# initramfs: MODULES=most because 'dep' guesses wrong inside a chroot and would break snapshot boots.
-sed -i 's/^MODULES=.*/MODULES=most/' /etc/initramfs-tools/initramfs.conf
-if grep -q '^COMPRESS=' /etc/initramfs-tools/initramfs.conf; then
-    sed -i 's/^COMPRESS=.*/COMPRESS=zstd/' /etc/initramfs-tools/initramfs.conf
-else
-    echo 'COMPRESS=zstd' >> /etc/initramfs-tools/initramfs.conf
-fi
-# The console keymap goes into the initramfs, so the disk password types in the chosen layout.
-if grep -q '^KEYMAP=' /etc/initramfs-tools/initramfs.conf; then
-    sed -i 's/^KEYMAP=.*/KEYMAP=y/' /etc/initramfs-tools/initramfs.conf
-else
-    echo 'KEYMAP=y' >> /etc/initramfs-tools/initramfs.conf
-fi
-# Always include the LUKS unlock, even when the chroot hides which device holds /.
-mkdir -p /etc/cryptsetup-initramfs
-grep -qs '^CRYPTSETUP=y' /etc/cryptsetup-initramfs/conf-hook || echo 'CRYPTSETUP=y' >> /etc/cryptsetup-initramfs/conf-hook
-
-# =====================================================================================
-# 5. Plymouth: the Kaizian splash asks for the disk password
-# =====================================================================================
-log "Installing Plymouth with the Kaizian theme..."
-install_core plymouth plymouth-themes fonts-cantarell
-install_available plymouth-label || true          # Image.Text in kaizian.script needs the label plugin
-look_plymouth 1920x1080      # the installer redraws it for the display
-
-# =====================================================================================
-# 6. Kernel. Trixie's own (6.12 LTS) by default: NVIDIA 550 in trixie-backports does not
-#    build for the backports kernel (7.3) yet. KERNEL_FROM=backports takes the newest.
-# =====================================================================================
-log "Installing the kernel (${KERNEL_FROM:=stable})..."
-if [[ $KERNEL_FROM == backports ]]; then
-    install_backports linux-image-amd64 linux-headers-amd64
-else
-    install_core linux-image-amd64 linux-headers-amd64
-fi
-
-# =====================================================================================
-# 7. NVIDIA (proprietary, 550 from trixie-backports), modules compiled here for the
-#    image's kernel. The installer keeps it on NVIDIA machines and purges it elsewhere.
-# =====================================================================================
-log "Installing the NVIDIA driver and building its modules..."
-install_backports nvidia-kernel-dkms nvidia-driver nvidia-suspend-common
-kver=$(find /lib/modules -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -n1)
-if [[ -n $(find "/lib/modules/$kver" -name 'nvidia*.ko*' -print -quit) ]]; then
-    info "nvidia modules built for $kver"
-else
-    die "the NVIDIA modules were not built for $kver"
-fi
-
-# =====================================================================================
-# 8. Desktop base: Hyprland + uwsm from trixie-backports, audio, network
-# =====================================================================================
-log "Installing Hyprland, audio, network and power..."
-# One backports transaction: Hyprland pulls newer libpipewire from backports, so the
-# audio stack (and anything else linking it) must come from the same place.
-install_backports hyprland uwsm xdg-desktop-portal-hyprland \
-    pipewire-audio pipewire-alsa pipewire-pulse wireplumber \
-    greetd kitty foot network-manager bluez power-profiles-daemon upower polkitd pkexec qt6-wayland \
-    systemd-zram-generator xdg-user-dirs fonts-noto-core fonts-noto-color-emoji \
-    nautilus tracker-miner-fs libgtk-3-bin \
-    wpasupplicant wireless-regdb iw rfkill dnsmasq-base xwayland systemd-timesyncd \
-    libpam-gnome-keyring ntfs-3g at-spi2-core
-# Installs skip Recommends, so the ones the desktop needs are named above: wpasupplicant
-# (Wi-Fi), dnsmasq-base (hotspot), xwayland (X11 apps), timesyncd (clock), the keyring's
-# PAM module (unlocked at sign-in), ntfs-3g (USB drives), pkexec (Debian splits it from
-# polkitd; the menu's actions ask through it), libgtk-3-bin (gtk-launch: the
-# launcher and dock start apps with it). Nautilus is the preinstalled default file
-# manager (Folio is not coming to Kaizian; `kaizian default files` switches to others).
-
-# =====================================================================================
-# 8b. Kaizian APT repository and ABI-locked hyprbars
-# =====================================================================================
-log "Configuring Kaizian APT repository ($KAIZIAN_CHANNEL) and installing kaizian-hyprbars..."
-mkdir -p /etc/kaizian /etc/apt/sources.list.d /etc/apt/preferences.d /usr/share/keyrings
-# shellcheck source=../debs/versions.env
-source "$HERE/debs/versions.env"
-key_asc=$HERE/debs/recipes/kaizian-archive-keyring/kaizian-archive-keyring.asc
-[[ -r $key_asc ]] || die "missing Kaizian archive key: $key_asc"
-key_tmp=$(mktemp -d)
-got_fpr=$(gpg --batch --quiet --homedir "$key_tmp" --show-keys --with-colons "$key_asc" 2>/dev/null |
-    awk -F: '$1 == "pub" { pub = 1; next } pub && $1 == "fpr" { print $10; pub = 0 }' | sort)
-want_fpr=$(printf '%s\n' $KAIZIAN_KEY_FPR | sort)
-[[ -n $got_fpr && $got_fpr == "$want_fpr" ]] || {
-    rm -rf "$key_tmp"
-    die "Kaizian archive key fingerprint mismatch: got '$got_fpr', expected '$want_fpr'"
-}
-gpg --batch --dearmor < "$key_asc" > /usr/share/keyrings/kaizian-archive-keyring.gpg
-chmod 0644 /usr/share/keyrings/kaizian-archive-keyring.gpg
-rm -rf "$key_tmp"
-
-# /etc/kaizian/channel, the apt source and its pin, as kaizian-channel set writes them later.
-SUITE=$SUITE KAIZIAN_APT_URL=$KAIZIAN_APT_URL bash "$HERE/bin/kaizian-channel" write "$KAIZIAN_CHANNEL"
-[[ $(bash "$HERE/bin/kaizian-channel" current) == "$KAIZIAN_CHANNEL" ]] || die "the $KAIZIAN_CHANNEL channel was not set"
-
-apt-get update -o APT::Update::Error-Mode=any
-if ! apt-get install -y --no-install-recommends kaizian-archive-keyring kaizian-hyprbars; then
-    installed_hypr=$(dpkg-query -W -f='${Version}' hyprland 2>/dev/null || echo none)
-    cand_hyprbars=$(apt-cache policy kaizian-hyprbars 2>/dev/null | awk '/Candidate:/ { print $2; exit }' || echo none)
-    die "failed to install kaizian-archive-keyring / kaizian-hyprbars from ${SUITE}-kaizian-${KAIZIAN_CHANNEL} (hyprland=$installed_hypr, kaizian-hyprbars candidate=$cand_hyprbars). Run debs/check-hyprland-bp.sh --check or promote matching packages to $KAIZIAN_CHANNEL first."
-fi
-apt-get update -o APT::Update::Error-Mode=any
-
-APT_TARGET="${SUITE}-backports" install_available xdg-desktop-portal-gtk fwupd || true
-# More Recommends a desktop needs (the ones Debian's own desktop installs pull in):
-# librsvg2-common draws SVG icons in GTK (without it every scalable/symbolic icon is the
-# missing-image placeholder), the full-color Adwaita set, UCM sound profiles for laptop
-# codecs, Intel GPU/media firmware, GTK video playback, Nautilus search and preview.
-install_backports librsvg2-common adwaita-icon-theme-legacy alsa-ucm-conf alsa-topology-conf \
-    firmware-intel-graphics firmware-intel-misc
-install_available gstreamer1.0-libav gstreamer1.0-plugins-bad libgtk-4-media-gstreamer \
-    localsearch gnome-sushi lm-sensors libnss-systemd qt6-gtk-platformtheme || true
-loaders=$(cat /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders.cache 2>/dev/null || true)
-[[ $loaders == *svg* ]] || die "GTK has no SVG loader: icons would be placeholders"
-systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service 2>/dev/null || true
-
-cat > /etc/systemd/zram-generator.conf <<'EOF'
-[zram0]
-zram-size = ram / 2
-compression-algorithm = zstd
-swap-priority = 100
-EOF
-
-# =====================================================================================
-# 9. The desktop: packages, the desktop tree, system files, /etc/skel
-# =====================================================================================
-# shellcheck source=desktop.sh
-source "$HERE/chroot/desktop.sh"
-desktop_system
-# shellcheck source=defaults.sh
-source "$HERE/chroot/defaults.sh"
-defaults_system
-
-# =====================================================================================
-# 10. greetd on VT 1 (the installer writes config.toml with the owner's name)
-# =====================================================================================
-look_greetd
-systemctl set-default graphical.target
-
-# =====================================================================================
-# 11. Snapper (upstream retention settings), configured by hand so it works in a chroot
-# =====================================================================================
-log "Configuring snapper..."
-mkdir -p /etc/snapper/configs
-install -m 0644 "$HERE/base/default/snapper/root" /etc/snapper/configs/root
-if [[ -f /etc/default/snapper ]]; then
-    sed -i 's/^SNAPPER_CONFIGS=.*/SNAPPER_CONFIGS="root"/' /etc/default/snapper
-else
-    echo 'SNAPPER_CONFIGS="root"' > /etc/default/snapper
-fi
-# Debian's snapper package brings its own apt hook (80snapper), through snapperd. Kaizian's
-# (80-kaizian-snapper, apt-snapper) also refreshes the boot menu; with both, every install was
-# snapshotted twice, half the kept snapshots were duplicates, and each one's cleanup pulled
-# snapshots from under the other ("IO Error (open failed path://.snapshots/N)").
-sed -i '/^DISABLE_APT_SNAPSHOT=/d' /etc/default/snapper
-echo 'DISABLE_APT_SNAPSHOT="yes"' >> /etc/default/snapper
-
-# =====================================================================================
-# 12. OS identity: Kaizian. os-release and issue belong to base-files, so they are
-#     diverted: a base-files upgrade then writes its copies aside instead of over ours.
-#     ID_LIKE and VERSION_CODENAME stay, because apt-based tools and third-party
-#     repositories read them to pick packages.
-# =====================================================================================
-log "Setting the OS identity..."
-for f in /usr/lib/os-release /etc/issue /etc/issue.net; do
-    dpkg-divert --local --rename --divert "$f.base-files" --add "$f" >/dev/null
-done
-codename=$(. /usr/lib/os-release.base-files && echo "${VERSION_CODENAME:-$SUITE}")
-cat > /usr/lib/os-release <<OSREL
-PRETTY_NAME="Kaizian"
-NAME="Kaizian"
-ID=kaizian
-ID_LIKE=debian
-VERSION="0.1"
-VERSION_ID="0.1"
-VERSION_CODENAME=$codename
-ANSI_COLOR="38;2;250;73;225"
-LOGO=kaizian
-OSREL
-ln -sf ../usr/lib/os-release /etc/os-release
-echo "$KAIZIAN_VERSION" > /etc/kaizian/version
-printf 'Kaizian \\n \\l\n\n' > /etc/issue
-echo 'Kaizian' > /etc/issue.net
-/usr/lib/kaizian/kaizian-art mark 256 /usr/share/pixmaps/kaizian.png
-put hw-report.sh /usr/share/kaizian/hw-report.sh   # hardware-test report (bash /usr/share/kaizian/hw-report.sh)
-
-# =====================================================================================
-# 12b. Recommends: everything Debian recommends for what is installed.
-#      Installs above skip Recommends to keep each step's set exact; a desktop missing
-#      them shows it (SVG icons, sound profiles, firmware, video playback). Backports
-#      versions first, as for the desktop itself (atk & co. are newer there), and one by
-#      one if the set as a whole cannot be resolved. Two rounds: Recommends of Recommends.
-# =====================================================================================
+# The steps, in order (chroot/system.sh, desktop.sh, defaults.sh, look.sh). Boot tooling
+# comes before the kernel, so the first kernel install already has the Limine hooks.
+system_no_initramfs
+system_apt
+system_cmdline
+system_boot_hooks
+system_limine
+system_firmware
+system_initramfs_config
+system_plymouth
+system_kernel
+system_nvidia
+system_desktop_base
+system_kaizian_repo
+system_desktop_extras
+desktop_system           # the desktop: packages, the desktop tree, system files, /etc/skel
+defaults_system          # Kaizian's themes, plugins and settings
+system_greetd
+system_snapper
+system_identity
+# Recommends: everything Debian recommends for what is installed. Installs above skip
+# Recommends to keep each step's set exact; a desktop missing them shows it (SVG icons,
+# sound profiles, firmware, video playback). Two rounds: Recommends of Recommends.
 look_recommends
-desktop_resolved      # last thing that needs the network: it takes over resolv.conf
-
-# =====================================================================================
-# 13. Services
-# =====================================================================================
-log "Enabling services..."
-systemctl enable NetworkManager bluetooth power-profiles-daemon fstrim.timer snapper-cleanup.timer kaizian-art.service
-systemctl disable snapper-timeline.timer 2>/dev/null || true
-systemctl enable systemd-timesyncd 2>/dev/null || true
-
-# =====================================================================================
-# 14. Seal: the image must not carry anything one machine would share with another
-# =====================================================================================
-# Commands the desktop cannot work without (a missing Recommends once cost Wi-Fi).
-missing=()
-for c in wpa_supplicant NetworkManager Xwayland nautilus Hyprland quickshell uwsm greetd \
-    pipewire wireplumber bluetoothctl udisksctl upower powerprofilesctl rfkill iw \
-    gnome-keyring-daemon mise snapper cryptsetup gpu-screen-recorder gtk-launch localsend pkexec \
-    kaizian-channel kaizian-update kaizian-version kaizian-last-update kaizian-debug; do
-    command -v "$c" >/dev/null || missing+=("$c")
-done
-[[ -f /usr/lib/x86_64-linux-gnu/security/pam_gnome_keyring.so ]] || missing+=(pam_gnome_keyring.so)
-[[ -f /usr/lib/x86_64-linux-gnu/hyprland/plugins/hyprbars.so ]] || missing+=(hyprbars.so)
-[[ -f /usr/share/keyrings/kaizian-archive-keyring.gpg ]] || missing+=(kaizian-archive-keyring.gpg)
-((${#missing[@]} == 0)) || die "the image is missing: ${missing[*]}"
-# The desktop shell is the notification server: another one would claim the name first.
-rival=$(grep -lx 'Name=org.freedesktop.Notifications' /usr/share/dbus-1/services/*.service 2>/dev/null || true)
-[[ -z $rival ]] || die "another notification server is installed: $rival"
-info "all required desktop commands are present"
-
-log "Sealing the image..."
-rm -f /usr/sbin/update-initramfs
-dpkg-divert --local --rename --remove /usr/sbin/update-initramfs >/dev/null
-rm -f /boot/initrd.img-*                   # none should exist; the installer builds the real one
-# Keep the host's bind-mounted apt cache intact; unmounted images keep an empty /var/cache/apt/archives.
-mountpoint -q /var/cache/apt/archives 2>/dev/null || apt-get clean
-# machine-id is written by the installer (an empty one would make systemd's first boot
-# apply presets over the units enabled above); host keys and the random seed likewise.
-rm -f /etc/machine-id /var/lib/dbus/machine-id /var/lib/systemd/random-seed /etc/ssh/ssh_host_*
-: > /etc/hostname
-rm -f /etc/resolv.conf
-find /var/log -type f -delete
-rm -rf /tmp/* /var/tmp/* /root/.cache
-{
-    echo "version=$KAIZIAN_VERSION"
-    echo "built=$(date -u +%Y-%m-%dT%H:%MZ)"
-    echo "suite=$SUITE"
-    echo "channel=$KAIZIAN_CHANNEL"
-    echo "base=in-tree"
-    echo "kernel=$kver"
-    echo "limine=$got"
-} > /etc/kaizian/image
-log "Image stage done."
+desktop_resolved         # last thing that needs the network: it takes over resolv.conf
+system_services
+system_check
+system_seal

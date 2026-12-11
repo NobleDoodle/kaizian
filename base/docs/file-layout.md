@@ -11,8 +11,8 @@ this repository ──(image build: chroot/*.sh)──► the installed system �
 - **The repository** holds the desktop tree (`base/`), Kaizian's own commands (`bin/`,
   `files/`), apps (`apps/settings`, `apps/welcome`), plugins (`plugins/`), themes,
   the package lists (`packages/`) and the build (`chroot/`, `image/`, `iso/`).
-- **The image build** (`chroot/image.sh`, which sources `desktop.sh`, `defaults.sh` and
-  `look.sh`) installs Debian's packages and copies everything else into place. The
+- **The image build** (`chroot/image.sh`, which calls the steps in `system.sh`, `desktop.sh`,
+  `defaults.sh` and `look.sh`) installs Debian's packages and copies everything else into place. The
   installer (`install.sh`, then `chroot/machine.sh` inside the new system) adds what
   depends on the machine and its owner: disk, boot entry, greetd, the account.
 - **Updates** reach installed machines through apt only: Debian's packages, Kaizian's
@@ -32,13 +32,13 @@ this repository ──(image build: chroot/*.sh)──► the installed system �
 | `/usr/local/sbin/` | `apt-snapper`, `limine-snapper-sync`, `kaizian-snapshot-restore`, `kaizian-factory-restore`, `kaizian-browser-wrap`, `kaizian-art-sync` | `desktop_system_commands`, `look.sh` |
 | `/usr/share/kaizian/settings`, `/usr/share/kaizian/welcome` | the Settings and Welcome apps (`kaizian-settings`, `kaizian-welcome` in `/usr/bin`) | `desktop_settings_app`, `desktop_welcome_app` |
 | `/usr/share/kaizian/pkg/` | the package layer: `lib.sh`, `kaizian-catalog.list`, `upstream-names.list`, `kaizian-desktop.list`, vendor `repos/`, release `install/` scripts | `desktop_wire` |
-| `/usr/share/kaizian/` (rest) | menu guards, shell profiles (`shell/kaizian.{fish,zsh}`), the AI-off layout, theme previews, the hardware report | `desktop_wire`, `image.sh` |
+| `/usr/share/kaizian/` (rest) | menu guards, shell profiles (`shell/kaizian.{fish,zsh}`), the AI-off layout, theme previews, the hardware report | `desktop_wire`, `system_identity` |
 | `/usr/share/omarchy/default/agents/skills/` | agent skills (`skills/kaizian*`), linked into each agent's skills folder | `desktop_skills` |
 | `/etc/skel/.config/omarchy/plugins/` | Kaizian's plugins and their settings | `defaults_home /etc/skel` |
 | `/usr/lib/systemd/user/`, `/usr/lib/environment.d/`, `/usr/share/uwsm/env.d/` | user units and session environment from `default/` | `desktop_wire` |
 | `/usr/share/polkit-1/actions/`, `/etc/sudoers.d/` | polkit policies and sudo rules from `default/` | `desktop_wire` |
 | `/etc/profile.d/omarchy.sh`, `/etc/fastfetch/`, `/etc/xkb/`, `/etc/mise/conf.d/`, `/etc/tmpfiles.d/omarchy-nopasswd-sudo.conf` | the parts of `base/etc/` the image installs | `desktop_*` |
-| `/etc/snapper/configs/root`, `/etc/kernel/*.d/zz-kaizian-limine`, `/etc/kaizian/` | snapshots, the Limine hooks, the channel and version | `image.sh`, `machine.sh` |
+| `/etc/snapper/configs/root`, `/etc/kernel/*.d/zz-kaizian-limine`, `/etc/kaizian/` | snapshots, the Limine hooks, the channel and version | `system.sh`, `machine.sh` |
 | `/usr/share/plymouth/themes/kaizian/` | the boot splash | `look.sh` |
 | `/var/lib/kaizian/snapshots` | the snapshot list Limine's menu and Settings read | `limine-snapper-sync` |
 

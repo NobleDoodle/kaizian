@@ -280,7 +280,7 @@ if ((EUID)); then
 fi
 unset KAIZIAN_ROOT
 want "the outer snapshot guard" "$(KAIZIAN_SNAPPER_OUTER=1 bash -x files/apt-snapper pre 2>&1 | grep -c snapper)" 0
-grep -q '/etc/kaizian/image' chroot/image.sh || findings+="image.sh writes no /etc/kaizian/image"$'\n'
+grep -q '/etc/kaizian/image' chroot/system.sh || findings+="system_seal writes no /etc/kaizian/image"$'\n'
 none "kaizian-channel and the snapshot guard keep the contract" "${findings%$'\n'}"
 
 # ---- 7. The Settings app (after both Phase 2 branches are merged) -----------------------------------------

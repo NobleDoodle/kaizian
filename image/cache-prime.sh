@@ -10,7 +10,7 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 CACHE=${1:-${KAIZIAN_CACHE:-$REPO/out/cache}}
 SUITE=${SUITE:-trixie}
 
-# Pin coordinates match chroot/desktop.sh and chroot/image.sh.
+# Pin coordinates match chroot/desktop.sh and chroot/system.sh.
 NF_VER=$(sed -nE 's/^NF_VER=(.*)$/\1/p' "$REPO/chroot/desktop.sh")
 NF_SHA=$(sed -nE 's/^NF_SHA=(.*)$/\1/p' "$REPO/chroot/desktop.sh")
 BG_VER=$(sed -nE 's/^BG_VER=(.*)$/\1/p' "$REPO/chroot/desktop.sh")

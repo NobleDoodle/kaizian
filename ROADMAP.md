@@ -111,8 +111,8 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
   - [x] Rewritten as Kaizian's own: no "Omarchy 4.6 on Debian" framing or not-ported lists (every command works with apt), `kaizian update`/`channel`/`reinstall` described as they are, and `kaizian-contribute` reports to Kaizian's repository. Command and path names follow 2F; Floating Mode joins with 4A.
 
 ### 2D Split the Image Build into Reusable Functions
-- [ ] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (5A) and [tests/live-target.sh](tests/live-target.sh) call the same code.
-- [ ] No change in behavior: the image built before and after must list the same packages and files.
+- [x] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (5A) and [tests/live-target.sh](tests/live-target.sh) call the same code.
+- [ ] No change in behavior: the image built before and after must list the same packages and files. *(Checked statically: expanded, the new `image.sh` runs the same commands in the same order; confirm with the next image build.)*
 
 ### 2E Third-Party Packages
 Package what [extras/build.sh](extras/build.sh) builds as `.deb`s in the signed repo (`debian/control`, real `Depends:`, maintainer scripts), so installed machines receive updates. Package names are Kaizian's from the first build, so no rename follows later:

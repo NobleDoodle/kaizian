@@ -4,7 +4,7 @@
 # plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, Theme Sync, LocalSend,
 # Settings with Lockscreen Settings, Pocket), its
 # window spacing, font sizes and keybindings. Everything comes from this repository:
-# themes/, plugins/, files/defaults/. Sourced by chroot/image.sh after desktop_system,
+# themes/, plugins/, files/defaults/. Sourced by chroot/image.sh (run after desktop_system),
 # and by tests/live-target.sh.
 # Needs: HERE (the repo), OMARCHY, SUITE.
 #   defaults_system     the themes, the plugins' system parts, /etc/skel

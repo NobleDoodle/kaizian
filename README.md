@@ -105,7 +105,8 @@ tests/term-art.sh                                 # the terminal logos fit every
 ```text
 install.sh          live side, offline: questions, LUKS2 + Btrfs, unpack the system image
 image/build.sh      ISO build time: debootstrap + chroot/image.sh -> out/rootfs.squashfs
-chroot/image.sh     the whole system: apt, kernel, firmware, NVIDIA modules, Plymouth, Limine, desktop, snapper, OS identity
+chroot/image.sh     the whole system, in order: the steps in chroot/system.sh (apt, kernel, firmware, NVIDIA modules,
+                    Plymouth, Limine, snapper, OS identity), desktop.sh and defaults.sh
 chroot/desktop.sh   Desktop package assembly, intact base/ installation, and system configuration (packages/*.map)
 chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
 chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
