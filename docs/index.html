@@ -402,61 +402,51 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
         <div class="roadmap-grid">
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 0 &middot; Baseline &amp; Community</h3>
-              <span class="phase-badge is-done">Mostly Done</span>
+              <h3>Foundations</h3>
+              <span class="phase-badge is-done">Done</span>
             </div>
             <p>
-              Independent positioning, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>SECURITY.md</code>, issue/PR forms, <code>dev</code> / <code>test</code> / <code>main</code> branches, pruned non-migrated apps, <code>disktree-bin</code> migration, <code>gir1.2-atk-1.0</code> alignment, Podman UFW routing, silent installer boot, a user guide, Welcome as the first-login greeting, No AI by default, and the <code>kaizian-0.1.0-alpha</code> and <code>kaizian-0.1.1-alpha</code> prereleases.
+              Debian 13 port with native <code>kaizian-update</code>/<code>channel</code>/<code>debug</code>, a signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT repo, ABI-locked <code>kaizian-hyprbars</code>, the in-tree base system, a persistent build cache, a user guide, and the <code>kaizian-0.1.0-alpha</code> and <code>kaizian-0.1.1-alpha</code> prereleases.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 1 &middot; ABI-Locked hyprbars &amp; Packaging</h3>
-              <span class="phase-badge is-done">Complete</span>
+              <h3>Phase 2 &middot; Fix Bugs &amp; Remove Omarchy</h3>
+              <span class="phase-badge is-next">Active</span>
             </div>
             <p>
-              Built and verified ABI-locked <code>kaizian-hyprbars</code> (<code>1kaizian3</code>) on <code>trixie-backports</code> Hyprland with clean blurred corners, daily backports checks, optional on-demand <code>kaizian-quickshell</code> recipe on Qt 6.8.2, and live <code>trixie-kaizian-stable</code> packages wired into the installer on <code>dev</code>.
+              The first priority: fix every bug testers and VM runs find, delete Arch and upstream leftovers, rename every remaining Omarchy command, path and identifier to Kaizian (with a small shim for third-party plugins), then walk every menu and Settings route and verify on bare metal.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 2 &middot; De-Arch, In-Tree Base &amp; Menus</h3>
-              <span class="phase-badge is-next">In Progress</span>
+              <h3>Phase 3 &middot; Packages, Install on Debian &amp; Live Session</h3>
+              <span class="phase-badge">Next</span>
             </div>
             <p>
-              <strong>Done:</strong> initial vendor/feed strip, native <code>kaizian-update</code>/<code>channel</code>/<code>debug</code> CLIs, Settings updates, intact in-repo <code>base/</code>, persistent build cache, and the first <code>2.6</code> fixes in <code>0.1.1-alpha</code> (native Theme Sync, Factory Restore, Brave first-run, VirtualBox). <strong>Next:</strong> walk and fix every remaining menu &amp; Settings route, then verify on bare metal.
+              Every Kaizian file as a <code>.deb</code>, so updates reach installed machines; an install script that turns an existing Debian 13 system into Kaizian, with or without Limine and snapshots; and a live session on the ISO to try Kaizian, with a switch to the installer.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 3 &middot; Native Paths, Manifests &amp; Skills</h3>
+              <h3>Phase 4 &middot; Floating Mode, Plugins &amp; Forks</h3>
               <span class="phase-badge">Planned</span>
             </div>
             <p>
-              Move runtime paths natively to <code>/usr/share/kaizian/</code> and <code>~/.config/kaizian/</code>, adopt native Debian base manifests and standalone first-party skills, and ship seamless in-place user migrations.
+              Windows 11-style window zones (<code>kaizian-zones</code>) with remembered sizes, edge-drag previews and a layouts picker; the <code>kaizian plugin</code> manager with a crash guard; and app forks only where patches cannot go upstream.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 4 &middot; First-Class Floating Mode</h3>
-              <span class="phase-badge is-next">In Progress</span>
+              <h3>Phase 5 &middot; Release Gate &amp; 1.0</h3>
+              <span class="phase-badge">Planned</span>
             </div>
             <p>
-              <strong>Done:</strong> floating <code>kaizian-hyprbars</code> titlebars, Settings &gt; Windows controls, Theme Sync / blurred corner fixes, and minimize to dock/taskbar. <strong>After Phase 2:</strong> Windows 11-style snapping hotkeys (<code>kaizian-snap</code>), pre-snap memory, edge-drag previews, and Snap Layouts.
-            </p>
-          </article>
-
-          <article class="roadmap-card">
-            <div class="roadmap-head">
-              <h3>Phases 5–8 &middot; .debs, Forks, Plugins &amp; 1.0</h3>
-              <span class="phase-badge">In Progress / Planned</span>
-            </div>
-            <p>
-              <strong>Live:</strong> signed <code>trixie-kaizian-{dev,test,stable,security}</code> APT repo. <strong>Planned:</strong> remaining <code>.deb</code> packaging, 7 first-party app forks, drop-in <code>kaizian plugin</code> CLI + compat shim, NVIDIA 550 validation, and reproducible 1.0 baseline.
+              Automated tests for all three ways in (ISO, install on Debian, live session), NVIDIA 550 on real hardware, then Kaizian 1.0 with <code>stable</code> frozen for security-only updates.
             </p>
           </article>
         </div>

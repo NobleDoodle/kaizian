@@ -4,7 +4,7 @@
 
 ## Related Issue / Roadmap Phase
 
-<!-- e.g., Fixes #123 or Phase 0.4 -->
+<!-- e.g., Fixes #123 or Phase 2C -->
 
 ## Verification
 
