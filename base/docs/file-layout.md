@@ -130,7 +130,6 @@ default/boot/pacman/{90-mkinitcpio-install,60-mkinitcpio-remove}.hook
                                ──►  omarchy-boot-systemd /etc/pacman.d/hooks/
 default/boot/snapper/20-omarchy-boot
                                ──►  omarchy-boot-systemd /usr/lib/snapper/plugins/
-                                                        (see docs/boot.md)
 default/snapper/root           ──►  omarchy-settings    /etc/snapper/config-templates/omarchy
                                                         (+ /usr/share/omarchy/default/snapper/root)
 
