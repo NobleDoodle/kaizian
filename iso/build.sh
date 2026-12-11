@@ -42,6 +42,12 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
         echo "Reusing $OUT/rootfs.squashfs: $(tr '\n' ' ' < "$OUT/rootfs.info" 2>/dev/null)"
     else
         "$REPO/extras/build.sh"
+        # The extras as Debian packages, which the image installs (needs dpkg-deb on this host).
+        if command -v dpkg-deb >/dev/null; then
+            KAIZIAN_DEBS_OUT=$OUT/debs "$REPO/debs/pack-extras.sh"
+        else
+            echo "no dpkg-deb here: the image copies the extras' files instead of installing packages" >&2
+        fi
         "$REPO/image/build.sh" "$OUT"
     fi
     # live-build's chroot needs device nodes (/dev/null, /dev/pts). A container's own

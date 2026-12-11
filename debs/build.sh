@@ -151,28 +151,12 @@ inside() {
     [[ $name != hyprbars ]] || check_hyprbars "$deb"
     rm -f /out/${pkg}_*.deb
     cp "$deb" /out/
-    manifest
+    (cd /out && manifest)
     chown "$OWNER" /out /out/*
 }
 
-# ABI.env and SHA256SUMS always describe the .debs that are there, whatever was built when.
-manifest() {
-    local d p list=""
-    cd /out
-    sha256sum -- *.deb > SHA256SUMS
-    for d in *.deb; do list+="${list:+ }$(dpkg-deb -f "$d" Package)=$(dpkg-deb -f "$d" Version)"; done
-    {
-        echo "# Written by debs/build.sh."
-        echo "PACKAGES=\"$list\""
-        for d in kaizian-hyprbars_*.deb; do
-            [[ -f $d ]] || continue
-            p=$(dpkg-deb -f "$d" Depends)
-            echo "HYPRLAND_BP_VERSION=$(sed -n 's/.*\bhyprland (= \([^)]*\)).*/\1/p' <<<"$p")"
-            echo "HYPRLAND_ABI=$(grep -o 'hyprland-abi-[0-9a-f]*' <<<"$p")"
-            echo "HYPRLAND_ABI_HASH=$(dpkg-deb -f "$d" Kaizian-Hyprland-ABI)"
-        done
-    } > ABI.env
-}
+# shellcheck source=manifest.sh
+. "$(dirname "${BASH_SOURCE[0]}")/manifest.sh"
 
 if [[ ${1:-} == --inside ]]; then
     set -a; . /versions.env; set +a

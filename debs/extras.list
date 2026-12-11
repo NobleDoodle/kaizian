@@ -1,0 +1,21 @@
+# What debs/pack-extras.sh packs from extras/build.sh's output (out/extras/<piece>), and as what.
+# The package's version is the piece's upstream version plus -0kaizian<rev>; raise rev to
+# republish the same upstream version (a packaging fix). Names are final: a package keeps its
+# name for good, so installed machines never see a rename.
+#
+#   <piece>               <package>             <rev> <section> <description>
+xdg-terminal-exec         xdg-terminal-exec     1     utils     Default terminal execution utility (newer than Debian 13's)
+ghostty                   ghostty               1     x11       Fast, native, feature-rich terminal emulator (Kaizian's default)
+gpu-screen-recorder       gpu-screen-recorder   1     video     Screen recorder that encodes on the GPU
+herdr                     herdr                 1     utils     Terminal workspace manager for coding agents
+tzupdate                  tzupdate              1     admin     Set the time zone from the machine's location
+qtengine                  qtengine              1     libs      Qt platform theme that follows the desktop's colors
+capitaine-cursors         capitaine-cursors     1     x11       Capitaine cursor theme (Kaizian's default cursor)
+ttfx                      ttfx                  1     utils     Terminal text effects (lock screen designs)
+disktree-bin              kaizian-disktree      1     utils     Disk usage viewer
+omasnap                   kaizian-snap          1     graphics  Screenshot, annotation and OCR tool
+plain                     kaizian-plain         1     editors   Plain text editor (Kaizian's default editor)
+omacalc                   kaizian-calc          1     math      Calculator
+omawrite                  kaizian-write         1     editors   Distraction-free writing app
+aether                    kaizian-aether        1     graphics  Theme designer for the desktop
+omarchy-screensaver       kaizian-screensaver   1     x11       Terminal screensaver

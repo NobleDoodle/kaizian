@@ -33,6 +33,7 @@ PIECES=(
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
+  "xdg-terminal-exec|0.14.4|git+https://github.com/Vladimir-csp/xdg-terminal-exec#v0.14.4|80d6ea72054089b59356919e0391a1395460788d"
   "disktree-bin|0.11.0|https://github.com/tobi/disktree/releases/download/v0.11.0/disktree-0.11.0-x86_64-linux.tar.gz|7e75afa2283c8b4f9290d52eadbfc00d9f14c13aed2d224ccdf0f7826fcc05b2"
 )
 
@@ -47,7 +48,7 @@ builddeps() {
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
         ghostty)             echo "pkg-config xz-utils gettext minisign pandoc libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libonig-dev libbz2-dev libx11-dev libwayland-dev wayland-protocols libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev zlib1g-dev libpixman-1-dev libglib2.0-dev ;" ;;
-        omazed|omarchy-emacs|openclaw) echo ";" ;;
+        omazed|omarchy-emacs|openclaw|xdg-terminal-exec) echo ";" ;;
         aether)              echo "file ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
@@ -64,6 +65,17 @@ CARGO_BUILD_JOBS=2 cargo build --release --locked
 install -D -m 0755 target/release/omarchy-launch-screensaver "$R/usr/lib/omarchy-screensaver/omarchy-screensaver"
 install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-screensaver/LICENSE"
 echo "libwayland-client0 libfontconfig1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
+EOS
+    ;;
+    xdg-terminal-exec) cat <<'EOS'
+# The desktop's terminal launcher at a release newer than Debian 13's 0.12.3, which lacks
+# --print-id, --app-id and --dir. Packaged under Debian's own name at a higher version, so
+# apt replaces Debian's copy and keeps it replaced.
+install -D -m 0755 xdg-terminal-exec "$R/usr/bin/xdg-terminal-exec"
+help=$("$R/usr/bin/xdg-terminal-exec" --help 2>&1 || true)
+[[ $help == *--print-id* ]] || { echo "xdg-terminal-exec lacks --print-id"; exit 1; }
+for f in LICENSE COPYING README.md; do [[ -f $f ]] && install -D -m 0644 "$f" "$R/usr/share/doc/xdg-terminal-exec/$f"; done
+true
 EOS
     ;;
     ttfx) cat <<'EOS'

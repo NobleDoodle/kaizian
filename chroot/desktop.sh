@@ -179,9 +179,17 @@ desktop_wire() {
     # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which
     # Omarchy 4.6 uses: given --print-id it opened a terminal at every sign-in. Upstream's
     # script at a pinned release replaces it (diverted, so Debian updates cannot undo it).
-    local xte_tag=v0.14.4 xte_sha=80d6ea72054089b59356919e0391a1395460788d xte
+    local xte_tag=v0.14.4 xte_sha=80d6ea72054089b59356919e0391a1395460788d xte xte_deb
     local xte_cache=/var/cache/kaizian-build/downloads/xdg-terminal-exec-$xte_tag
-    if [[ ${REFRESH_CACHE:-0} != 1 && -s $xte_cache ]]; then
+    xte_deb=$(compgen -G "$HERE/extras-debs/xdg-terminal-exec_*.deb" | head -n1 || true)
+    if [[ -n $xte_deb ]]; then
+        # Kaizian's package: Debian's name at a higher version, so apt keeps it in place.
+        if dpkg-divert --list /usr/bin/xdg-terminal-exec | grep -q local; then
+            rm -f /usr/bin/xdg-terminal-exec
+            dpkg-divert --quiet --local --rename --remove /usr/bin/xdg-terminal-exec
+        fi
+        apt-get install -y --no-install-recommends "$xte_deb" >/dev/null || die "xdg-terminal-exec package did not install"
+    elif [[ ${REFRESH_CACHE:-0} != 1 && -s $xte_cache ]]; then
         info "cache hit: xdg-terminal-exec $xte_tag"
         dpkg-divert --quiet --local --rename --add /usr/bin/xdg-terminal-exec
         install -m 0755 "$xte_cache" /usr/bin/xdg-terminal-exec
@@ -312,12 +320,23 @@ desktop_fetched() {
 
 desktop_extras() {
     local n
-    # Pieces Debian lacks, built for Debian 13 by extras/build.sh and carried on the ISO:
-    # each brings a staged root/, its Debian runtime packages (DEPENDS) and file capabilities.
-    local d deps=()
+    # Pieces Debian lacks, built for Debian 13 by extras/build.sh and carried on the ISO.
+    # Packed ones (extras-debs, debs/pack-extras.sh) install as packages, so dpkg owns their
+    # files and Kaizian's repository updates them; the rest bring a staged root/, their Debian
+    # runtime packages (DEPENDS) and file capabilities.
+    local d deps=() debs=() packed=" " deb
+    for deb in "$HERE"/extras-debs/*.deb; do
+        [[ -f $deb ]] || continue
+        debs+=("$deb"); packed+="$(dpkg-deb -f "$deb" Kaizian-Extras-Piece) "
+    done
+    if ((${#debs[@]})); then
+        apt-get install -y --no-install-recommends "${debs[@]}" || die "the extras packages did not install"
+        info "extras as packages: $(for deb in "${debs[@]}"; do dpkg-deb -f "$deb" Package; done | paste -sd' ')"
+    fi
     for d in "$HERE"/extras-bin/*/; do
         [[ -d $d/root ]] || continue
         n=$(basename "$d")
+        [[ $packed == *" $n "* ]] && continue
         [[ -s $d/DEPENDS ]] && mapfile -t -O "${#deps[@]}" deps < "$d/DEPENDS"
         cp -a --no-preserve=ownership "$d/root/." /
         if [[ -s $d/SETCAP ]]; then

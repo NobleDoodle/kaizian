@@ -116,10 +116,12 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
 
 ### 2E Third-Party Packages
 Package what [extras/build.sh](extras/build.sh) builds as `.deb`s in the signed repo (`debian/control`, real `Depends:`, maintainer scripts), so installed machines receive updates. Package names are Kaizian's from the first build, so no rename follows later:
-- [ ] **First:** `ghostty` (default terminal; heavy Zig build; needs security updates), `xdg-terminal-exec` (`0.14.4`, newer than Debian's `0.12.3`, replacing today's `dpkg-divert`), `gpu-screen-recorder` (its `cap_sys_admin` capability set in `postinst`), and Limine (pinned, replacing the git clone in the image build).
-- [ ] **Then:** `qtengine`, `capitaine-cursors`, `herdr`, `tzupdate`, `kaizian-disktree`.
-- [ ] **Migrated apps**, from pinned upstream plus Kaizian's patches as `kaizian-hyprbars` is built: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver` (with `ttfx`). Forking stays a separate decision (4C).
-- [ ] **Not packaged:** AI agent installers and `openclaw` (fast-moving; AI is optional), Helix and hex (upstream ships `.deb`s), Zen (fast releases; keep the verified installer), vendor apt repositories (Brave, Chrome, Edge, Vivaldi, Firefox, mise, Sublime Text) kept pinned with verified keyrings. The Zed and Emacs presets are scripts only and fold into `kaizian-desktop` (3A). `kaizian-quickshell` stays on demand only.
+- [x] **First:** `ghostty` (default terminal; heavy Zig build; needs security updates), `xdg-terminal-exec` (`0.14.4`, newer than Debian's `0.12.3`, replacing today's `dpkg-divert`), `gpu-screen-recorder` (its `cap_sys_admin` capability set in `postinst`). [debs/pack-extras.sh](debs/pack-extras.sh) packs every built piece by [debs/extras.list](debs/extras.list); the image installs the packages, so dpkg owns their files.
+- [ ] Limine as a package (pinned, replacing the git clone in the image build; its EFI binary moves out of `/usr/local`, so `limine-snapper-sync` and the installer change with it: VM test).
+- [x] **Then:** `qtengine`, `capitaine-cursors`, `herdr`, `tzupdate`, `kaizian-disktree`.
+- [x] **Migrated apps**, from pinned upstream plus Kaizian's patches as `kaizian-hyprbars` is built: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver` (with `ttfx`). Forking stays a separate decision (4C). Packed as named; `ttfx` is its own package.
+- [ ] Publish: `debs/publish.sh build dev` with the packed extras (then test, stable), so `kaizian-update` updates them on installed machines; a migration takes the old copied files' place on alpha installs.
+- [x] **Not packaged:** AI agent installers and `openclaw` (fast-moving; AI is optional), Helix and hex (upstream ships `.deb`s), Zen (fast releases; keep the verified installer), vendor apt repositories (Brave, Chrome, Edge, Vivaldi, Firefox, mise, Sublime Text) kept pinned with verified keyrings. The Zed and Emacs presets are scripts only and fold into `kaizian-desktop` (3A). `kaizian-quickshell` stays on demand only.
 
 ### 2F Rename Omarchy to Kaizian *(One Owner, Freeze Windows)*
 Scripted, one commit per area, tests and a VM install after each step:

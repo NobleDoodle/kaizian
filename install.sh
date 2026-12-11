@@ -318,7 +318,7 @@ EOF
 # --------------------------------------------------------------------------------------
 log "Preparing the chroot..."
 mkdir -p "$TARGET/opt/kaizian-installer"
-tar -C "$SCRIPT_DIR" --exclude=.git --exclude=tests --exclude=extras-bin -cf - . | tar -C "$TARGET/opt/kaizian-installer" -xf -
+tar -C "$SCRIPT_DIR" --exclude=.git --exclude=tests --exclude=extras-bin --exclude=extras-debs -cf - . | tar -C "$TARGET/opt/kaizian-installer" -xf -
 
 USER_HASH=$(printf '%s' "$USERPASS" | openssl passwd -6 -stdin)
 unset USERPASS

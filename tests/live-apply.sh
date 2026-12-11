@@ -9,7 +9,7 @@ HOST=${KAIZIAN_LIVE:?set KAIZIAN_LIVE=user@host}
 KEY=${KAIZIAN_LIVE_KEY:-$HOME/.ssh/kaizian-test}
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SSH="ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes"
-rsync -a --delete --exclude .git --exclude out --exclude extras-bin -e "$SSH" "$REPO/" "$HOST:kaizian/"
+rsync -a --delete --exclude .git --exclude out --exclude extras-bin --exclude extras-debs -e "$SSH" "$REPO/" "$HOST:kaizian/"
 # KZ_SSH_FROM: the address the test machine sees this SSH connection come from (after any
 # router or Tailscale hop); its firewall lets SSH in from there. Stage names only, so the
 # arguments need no quoting.

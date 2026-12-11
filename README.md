@@ -114,6 +114,7 @@ chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, 
 apps/               standalone Quickshell apps: Settings (kaizian-settings) and Welcome (kaizian-welcome)
 bin/                Kaizian commands (kaizian-layout, default-app/theme/AI wrappers, yazi-filemanager1, ...)
 extras/build.sh     extra tools and desktop apps built in clean Debian 13 containers
+debs/pack-extras.sh those as Debian packages (debs/extras.list), installed by the image and published with debs/
 pkg/                Debian package mapping layer (packages/*.map), vendor repos, release installers, agent CLIs
 lib/                prompts, apt, mimeapps, and hardware helpers
 themes/             Kaizian (the default), joyful, verdant, scotch

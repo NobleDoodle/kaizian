@@ -75,6 +75,12 @@ mkdir -p "$R/opt/kaizian-installer"
 tar -C /src --exclude=.git --exclude=out --exclude=iso --exclude=tests --exclude='branding/*-source.*' -cf - . |
     tar -C "$R/opt/kaizian-installer" -xf -
 cp -R /out/extras "$R/opt/kaizian-installer/extras-bin"
+# The extras packed as Debian packages (debs/pack-extras.sh): the image installs these, so
+# dpkg owns their files and updates reach them from Kaizian's repository.
+mkdir -p "$R/opt/kaizian-installer/extras-debs"
+for deb in /out/debs/*.deb; do
+    [[ -f $deb && -n $(dpkg-deb -f "$deb" Kaizian-Extras-Piece 2>/dev/null) ]] && cp "$deb" "$R/opt/kaizian-installer/extras-debs/"
+done
 
 mount --rbind /dev "$R/dev"; mount --make-rslave "$R/dev"
 mount -t proc proc "$R/proc"
