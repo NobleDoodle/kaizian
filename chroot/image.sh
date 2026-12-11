@@ -17,7 +17,7 @@ trap 'warn "image.sh failed near line $LINENO"' ERR
 SUITE=${SUITE:-trixie}
 DEBIAN_MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
 MAPPER=${MAPPER:-root}
-KAIZIAN_VERSION=${KAIZIAN_VERSION:-0.1.0-alpha}     # kaizian-version
+KAIZIAN_VERSION=${KAIZIAN_VERSION:-0.1.1-alpha}     # kaizian-version
 KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL:-stable}
 KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL/#main/stable}
 [[ $KAIZIAN_CHANNEL =~ ^(dev|test|stable)$ ]] || die "KAIZIAN_CHANNEL must be dev, test, or stable (got: $KAIZIAN_CHANNEL)"
