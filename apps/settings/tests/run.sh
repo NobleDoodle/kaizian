@@ -14,7 +14,7 @@ stub() { printf '#!/bin/bash\n%s\n' "$2" >"$T/bin/$1"; chmod +x "$T/bin/$1"; }
 om() {
   env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
     LANG=C.UTF-8 TZ=UTC USER=tester OMARCHY_PATH="$T/omarchy" OMACONTROL_PAM_DIR="$T/pam.d" \
-    OMACONTROL_READ_DRAIN=0.2 bash "$APP/bin/omacontrol" "$@"
+    KAIZIAN_SNAPSHOT_LIST="$T/snapshots" OMACONTROL_READ_DRAIN=0.2 bash "$APP/bin/omacontrol" "$@"
 }
 is() { # <what> <expected> <actual>
   count=$((count + 1))
@@ -86,6 +86,10 @@ om packages update; is "update runs kaizian-update" "kaizian-update" "$(launched
 om packages conffiles; is "conffiles looks for dpkg's copies" yes "$([[ $(launched) == *dpkg-dist*ucf-dist* ]] && echo yes)"
 om disk snapshot; is "snapshot goes through snapper and Limine" yes \
   "$([[ $(launched) == *"snapper -c root create"*"/usr/local/sbin/limine-snapper-sync" ]] && echo yes)"
+# Snapper's own list needs root: Settings reads limine-snapper-sync's list, old or new form.
+printf '12\tSnapshot 12 (apt transaction \xc2\xb7 2026-12-08 10:11)\t2026-12-08 10:11:12\tpre\tapt transaction\n1\tSnapshot 1 (Fresh install \xc2\xb7 2026-12-07 09:00)\n' >"$T/snapshots"
+is "snapshots from limine-snapper-sync's list" '[["12","pre","2026-12-08 10:11:12","apt transaction"],["1","","2026-12-07 09:00","Fresh install"]]' \
+  "$(om disk poll | jq -c '[.snapshots[] | [.number, .kind, .date, .description]]')"
 
 echo "== Security"
 signin() { om security poll | jq -c '.signIn | [.fingerprint.active, .fido2.active, .sshd.active]'; }

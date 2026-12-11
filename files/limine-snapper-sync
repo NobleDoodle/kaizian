@@ -168,9 +168,19 @@ tmp=$ESP/limine.conf.new
     fi
 } > "$tmp" && mv -f "$tmp" "$ESP/limine.conf"
 
-# //12  2026-12-08 10:11:12  apt transaction  (6.12...) -> 12<TAB>Snapshot 12 (apt transaction · 2026-12-08 10:11)
+# //12  2026-12-08 10:11:12  apt transaction  (6.12...) ->
+# 12<TAB>Snapshot 12 (apt transaction · 2026-12-08 10:11)<TAB>2026-12-08 10:11:12<TAB>single<TAB>apt transaction
+# The menu reads the first two columns; Settings > Storage reads them all (snapper's own
+# list needs root).
 if mkdir -p "$STATE_DIR" && tmp=$(mktemp "$STATE_DIR/.snapshots.XXXXXX"); then
-    sed -nE 's|^//([0-9]+)  ([0-9-]+ [0-9]+:[0-9]+)(:[0-9]+)?  (.*)  \([^()]*\)$|\1\tSnapshot \1 (\4 · \2)|p' <<< "$SNAP_OUT" > "$tmp"
+    line_re='^//([0-9]+)  ([0-9-]+ [0-9]+:[0-9]+)(:[0-9]+)?  (.*)  \([^()]*\)$'
+    while IFS= read -r line; do
+        [[ $line =~ $line_re ]] || continue
+        id=${BASH_REMATCH[1]} short=${BASH_REMATCH[2]} full=${BASH_REMATCH[2]}${BASH_REMATCH[3]} label=${BASH_REMATCH[4]}
+        type=$(xml_field type "$SNAP_DIR/$id/info.xml" | tr -d '\t')
+        desc=$(xml_field description "$SNAP_DIR/$id/info.xml" | tr -d '\t'); desc=${desc:-$label}
+        printf '%s\tSnapshot %s (%s · %s)\t%s\t%s\t%s\n' "$id" "$id" "$label" "$short" "$full" "$type" "$desc"
+    done <<< "$SNAP_OUT" > "$tmp"
     chmod 0644 "$tmp" && mv -f "$tmp" "$STATE_DIR/snapshots"
 fi
 

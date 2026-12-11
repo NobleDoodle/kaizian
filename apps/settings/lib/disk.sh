@@ -166,7 +166,21 @@ disk_snapshot_bytes() {
   printf '%s' "${used:-0}"
 }
 
+# Snapper's own list needs root, so Settings reads the list limine-snapper-sync leaves
+# for everyone: number, title, date, type, description, newest first. An older list has
+# only the first two columns; then the date and description come out of the title.
 disk_snapshots() {
+  local list=${KAIZIAN_SNAPSHOT_LIST:-/var/lib/kaizian/snapshots}
+  if [[ -r $list ]]; then
+    emit_json "$(head -n 12 "$list" | jq -Rc -s '
+      [ split("\n")[] | select(length > 0) | split("\t")
+        | (.[1] // "") as $title
+        | { number: .[0],
+            kind: (.[3] // ""),
+            date: (.[2] // ((try ($title | capture(" · (?<d>[^)]*)\\)$").d) catch "") // "")),
+            description: (.[4] // ((try ($title | capture("^Snapshot [0-9]+ \\((?<d>.*) · ").d) catch $title) // $title)) } ]' 2>/dev/null)" '[]'
+    return
+  fi
   command -v snapper >/dev/null 2>&1 || { echo '[]'; return; }
   emit_json "$(capture snapper --machine-readable csv list --columns number,type,date,description 2>/dev/null \
     | awk -F, 'NR > 1 && $1 != "" && $1 != "0" {
