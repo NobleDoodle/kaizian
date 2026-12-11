@@ -6,18 +6,39 @@
 #   tests/menu-settings-audit.sh                  audit base/ in this repo
 #   tests/menu-settings-audit.sh --tree DIR       audit a tree already installed (/usr/share/omarchy)
 #   tests/menu-settings-audit.sh --with-settings  also every command the Settings app calls
+#   tests/menu-settings-audit.sh --rebaseline     lock in lower Omarchy/Arch counts (--force to raise)
 set -uo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$REPO" || exit 1
-tree="" settings=0 failures=0
+BASELINE=$REPO/tests/omarchy-baseline.tsv
+tree="" settings=0 failures=0 rebaseline=0 force=0
 while (($#)); do
     case $1 in
         --tree) tree=${2:?--tree needs a folder}; shift ;;
         --with-settings) settings=1 ;;
-        *) sed -n '2,13p' "$0"; exit 2 ;;
+        --rebaseline) rebaseline=1 ;;
+        --force) force=1 ;;
+        *) sed -n '2,14p' "$0"; exit 2 ;;
     esac
     shift
 done
+
+# The folder a path counts toward: base/ by its subfolder, the rest by the top folder, files at the top as ".".
+ratchet_folder() { awk -F/ '{ print (NF == 1 ? "." : ($1 == "base" && NF > 2) ? $1 "/" $2 : $1) }'; }
+ratchet_exempt() { grep -vE '^(NOTICE|ROADMAP\.md|compat/.*|tests/omarchy-baseline\.tsv)(:|$)'; }
+# "metric<TAB>folder<TAB>count" for tracked and new (not ignored) files of the working tree.
+ratchet_counts() {
+    {
+        git grep -Iio --untracked omarchy | ratchet_exempt | cut -d: -f1 | ratchet_folder | sed 's/^/mentions\t/'
+        git ls-files -co --exclude-standard | grep -i omarchy | ratchet_exempt | ratchet_folder | sed 's/^/names\t/'
+        git grep -Iow --untracked -E 'pacman|yay|makepkg|mkinitcpio' | ratchet_exempt | cut -d: -f1 | ratchet_folder | sed 's/^/arch\t/'
+    } | sort | uniq -c | awk '{ printf "%s\t%s\t%d\n", $2, $3, $1 }'
+}
+# Lines of $1 whose count is above $2's (a folder missing from $2 counts as 0).
+ratchet_compare() {
+    awk -F'\t' 'NR == FNR { base[$1 FS $2] = $3; next }
+        $3 > base[$1 FS $2] + 0 { printf "%s in %s: %d, was %d\n", $1, $2, $3, base[$1 FS $2] + 0 }' "$2" "$1"
+}
 pass() { echo "ok    $*"; }
 flunk() { echo "FAIL  $*" >&2; failures=$((failures + 1)); }
 # none <what> <findings>: passes when there are none
@@ -238,6 +259,28 @@ if ((settings)); then
                 sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
         done)
     none "Settings: every command it calls exists" "$findings"
+fi
+
+# ---- 8. The Omarchy and Arch ratchet (roadmap 2A) ---------------------------------------------------------
+# Per folder, counts may only go down: Omarchy mentions, paths named omarchy, and pacman/yay/makepkg/
+# mkinitcpio words, against tests/omarchy-baseline.tsv. NOTICE, the roadmap and the compatibility
+# shim (compat/) are exempt. Only for this repo, not an installed --tree.
+if [[ $tree == "$REPO/base" ]]; then
+    ratchet_counts > "$work/counts"
+    if ((rebaseline)); then
+        raised=""; [[ -f $BASELINE ]] && raised=$(ratchet_compare "$work/counts" "$BASELINE")
+        if [[ -n $raised && $force -eq 0 ]]; then
+            flunk "rebaseline would raise counts (add --force and say why in the commit):"; sed 's/^/        /' <<< "$raised" >&2
+        else
+            cp "$work/counts" "$BASELINE"; pass "baseline written: $(wc -l < "$BASELINE") folder counts"
+        fi
+    elif [[ ! -f $BASELINE ]]; then
+        flunk "no $BASELINE: run tests/menu-settings-audit.sh --rebaseline"
+    else
+        none "Omarchy and Arch counts only go down (vs ${BASELINE#"$REPO"/})" "$(ratchet_compare "$work/counts" "$BASELINE")"
+        lower=$(ratchet_compare "$BASELINE" "$work/counts" | wc -l)
+        ((lower)) && echo "      $lower folder counts went down: run --rebaseline to lock them in"
+    fi
 fi
 
 echo

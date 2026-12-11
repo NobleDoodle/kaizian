@@ -85,9 +85,9 @@ Kaizian still carries much of the Omarchy tree it was ported from. Measured on `
 
 Also open: nothing outside `apt` reaches installed machines. `kaizian-update` runs `apt dist-upgrade` only, so fixes to the files the image copies in (`base/`, Settings, Welcome, plugins, `/usr/local` tools, extras) reach existing installs only by reinstalling. Lanes 2E and 3A close that gap.
 
-### 2A Guard Against New Omarchy Names *(First)*
-- [ ] Add an Omarchy count check to [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh): it records the current count per folder and fails when any count goes up, so every merge can only lower it. [NOTICE](NOTICE), this roadmap and the compatibility shim are exempt.
-- [ ] Extend the existing Arch check to fail on any new `pacman`/`yay`/`makepkg`/`mkinitcpio` call.
+### 2A Guard Against New Omarchy Names *(Done)*
+- [x] Add an Omarchy count check to [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh): it records the current count per folder in [tests/omarchy-baseline.tsv](tests/omarchy-baseline.tsv) and fails when any count goes up, so every merge can only lower it; `--rebaseline` locks in lower counts. [NOTICE](NOTICE), this roadmap and the compatibility shim (`compat/`) are exempt.
+- [x] Extend the existing Arch check to fail on any new `pacman`/`yay`/`makepkg`/`mkinitcpio` call, in every folder (baseline: 733 uses).
 
 ### 2B Bugs and Polish *(Continuous)*
 - [ ] Fix bugs reported by testers and found in VM runs as they come, in small per-area branches.
