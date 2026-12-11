@@ -88,6 +88,11 @@ usr_candidates() {
         if [[ -L $p && $(readlink "$p") == /etc/alternatives/* ]]; then continue; fi
         printf '%s\n' "$p"
     done
+    # Compatibility links beside the tree (an old name for it in /usr/share), new since the record.
+    if [[ $TREE =~ ^/usr/share/[a-z]+$ ]]; then
+        find /usr/share -maxdepth 1 -type l 2>/dev/null | sort | comm -13 "$STATE/before/usr-files" - |
+            while IFS= read -r p; do [[ $(readlink -f "$p") == "$TREE" ]] && printf '%s\n' "$p"; done
+    fi
     rm -f "$owned" "$found"
 }
 USR_LIST=$(mktemp)
