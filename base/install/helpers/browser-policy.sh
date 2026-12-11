@@ -1,5 +1,5 @@
 # Chromium-family machine policy is mandatory for every profile. Directories
-# stay 0755 root:root; omarchy-theme-set-browser-policy is the privileged
+# stay 0755 root:root; kaizian-theme-set-browser-policy is the privileged
 # write for color.json.
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/as-root.sh"

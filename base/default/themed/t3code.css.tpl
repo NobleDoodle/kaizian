@@ -1,10 +1,10 @@
-/* Kaizian chrome for T3 Code. omarchy-theme-set-t3code prepends
+/* Kaizian chrome for T3 Code. kaizian-theme-set-t3code prepends
    --omarchy-radius from Hyprland's decoration:rounding, so corners follow the
-   theme and `omarchy hyprland corners`. Colors mirror the shell's control
+   theme and `kaizian hyprland corners`. Colors mirror the shell's control
    tokens: foreground over the background at 4/8/12/18/40%. */
 
 :root, .dark {
-  /* The fontconfig alias `omarchy font set` writes. Naming it twice keeps
+  /* The fontconfig alias `kaizian font set` writes. Naming it twice keeps
      Chromium from shrinking a lone `monospace` to its 13px default. */
   --font-sans: monospace, monospace;
   --font-mono: monospace, monospace;

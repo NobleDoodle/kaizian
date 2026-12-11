@@ -25,7 +25,7 @@ done
 
 # The folder a path counts toward: base/ by its subfolder, the rest by the top folder, files at the top as ".".
 ratchet_folder() { awk -F/ '{ print (NF == 1 ? "." : ($1 == "base" && NF > 2) ? $1 "/" $2 : $1) }'; }
-ratchet_exempt() { grep -vE '^(NOTICE|ROADMAP\.md|compat/.*|tests/omarchy-baseline\.tsv)(:|$)'; }
+ratchet_exempt() { grep -vE '^(NOTICE|ROADMAP\.md|compat/.*|tools/rename-[a-z-]*\.py|tests/omarchy-baseline\.tsv)(:|$)'; }
 # "metric<TAB>folder<TAB>count" for tracked and new (not ignored) files of the working tree.
 ratchet_counts() {
     {
@@ -65,11 +65,12 @@ menu = json.loads(re.sub(r",(\s*[}\]])", r"\1", clean))
 
 ours = (
     {p.name for p in (tree / "bin").iterdir()}
-    | {p.name for p in (repo / "pkg/bin").glob("omarchy-pkg-*")}
+    | {p.name for p in (repo / "pkg/bin").glob("kaizian-pkg-*")}
     | {p.name for p in (repo / "bin").glob("kaizian-*")}
 )
 # kaizian-* names for the tree's commands are links desktop_wire makes.
-ours |= {"kaizian" + n[len("omarchy"):] for n in ours if n.startswith("omarchy")}
+# The old omarchy-* names are links the image keeps for each kaizian-* command (compat/).
+ours |= {"omarchy" + n[len("kaizian"):] for n in ours if n.startswith("kaizian")}
 
 # Commands from packages of the image: command -> Debian package.
 DEBIAN = {
@@ -82,7 +83,7 @@ DEBIAN = {
 GUARDED = {"dell-xps-touchpad-haptics"}
 BUILTIN = {"[[", "]]", "echo", "command", "compgen", "test", "true", "false", "cd", "exec", "source", "printf", "read", ":"}
 KEYWORD = {"if", "then", "elif", "else", "fi", "while", "do", "done", "for", "!", "{", "}"}
-RUNS_REST = {"omarchy-launch-floating-terminal-with-presentation", "uwsm-app", "xdg-terminal-exec", "exec", "command"}
+RUNS_REST = {"kaizian-launch-floating-terminal-with-presentation", "uwsm-app", "xdg-terminal-exec", "exec", "command"}
 
 
 def commands(text):
@@ -188,9 +189,9 @@ none "menu: every command and package exists ($(tail -n1 "$work/count"))" "$find
 # The runner reads the same menu: what it runs by name must be there as well.
 findings=$(grep -rhoE '(omarchy|kaizian)-[a-z]+(-[a-z0-9]+)*' plugins/org.kaizian.runner/{core,services,ui,bin,*.qml} 2>/dev/null | sort -u |
     while read -r c; do
-        [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+        [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/kaizian${c#omarchy} || -e pkg/bin/kaizian${c#omarchy} ]] && continue
         # Names that are not commands: list ids, layer names, its own launcher.
-        case $c in omarchy-action | omarchy-link | omarchy-menu | kaizian-runner) continue ;; esac
+        case $c in omarchy-action | omarchy-link | kaizian-menu | kaizian-runner) continue ;; esac
         echo "$c"
     done)
 none "runner: every command it names exists" "$findings"
@@ -201,7 +202,7 @@ code=("$tree/bin" "$menu" "$tree/applications" "$tree/shell/plugins/menu" "$tree
 look() { grep -rnI --exclude='*.md' "$@" 2>/dev/null | sed "s|^$tree/||"; }
 
 none "no Arch tools in any command" \
-    "$(look -wE 'pacman|pacman-(key|conf)|checkupdates|makepkg|yay|paru|aur|AUR|mkinitcpio|limine-mkinitcpio|limine-entry-tool|sbctl|bootctl|arch-chroot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files | grep -v 'bin/omarchy-\(hw-platform\|security-functions\|theme-set-gnome\):.*arch-chroot')"
+    "$(look -wE 'pacman|pacman-(key|conf)|checkupdates|makepkg|yay|paru|aur|AUR|mkinitcpio|limine-mkinitcpio|limine-entry-tool|sbctl|bootctl|arch-chroot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files | grep -v 'bin/\(kaizian\|omarchy\)-\(hw-platform\|security-functions\|theme-set-gnome\):.*arch-chroot')"
 none "no systemd-boot guards" "$(look -F 'systemd-boot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files)"
 none "no rc or edge channel" \
     "$(look -E 'channel[ ._-](set[ ._-])?(rc|edge)\b|(stable|test|dev)\|(rc|edge)\b|\b(rc|edge)\|(stable|dev)\b|kaizian-(rc|edge)\b' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files chroot)"
@@ -308,7 +309,7 @@ if ((settings)); then
     # icon_previews.py runs nothing: its omarchy-*/kaizian-* words are icon names.
     findings=$(grep -rnoP --exclude=icon_previews.py '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
         while IFS=: read -r f n c; do
-            [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e apps/settings/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+            [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e apps/settings/$c || -e $tree/bin/kaizian${c#omarchy} ]] && continue
             # Only where a command stands; the rest are ids, files, layer namespaces and package names.
             sed -n "${n}p" "$f" | grep -qv 'WlrLayershell\.namespace' &&
                 sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"

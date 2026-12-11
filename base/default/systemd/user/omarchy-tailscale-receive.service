@@ -10,7 +10,7 @@ ConditionEnvironment=OMARCHY_PATH
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/omarchy-tailscale-receive
+ExecStart=/usr/bin/kaizian-tailscale-receive
 Restart=always
 RestartSec=5
 

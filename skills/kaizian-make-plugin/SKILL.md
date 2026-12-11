@@ -6,7 +6,7 @@ description: >
 
 # Making a Kaizian Shell Plugin
 
-The bar, notification daemon, settings panel, and assorted overlays all run inside a single long-running Quickshell process (`omarchy-shell`). A plugin is a folder of QML under `~/.config/omarchy/plugins/<plugin-id>/` that runs inside it. Saving any file under the plugin folder reloads it, and `omarchy-shell shell reloadPlugins` forces a reload if a change somehow fails to apply. The built-in plugins in `$OMARCHY_PATH/shell/plugins/` are the reference for anything bigger than the examples here.
+The bar, notification daemon, settings panel, and assorted overlays all run inside a single long-running Quickshell process (`kaizian-shell`). A plugin is a folder of QML under `~/.config/omarchy/plugins/<plugin-id>/` that runs inside it. Saving any file under the plugin folder reloads it, and `kaizian-shell shell reloadPlugins` forces a reload if a change somehow fails to apply. The built-in plugins in `$OMARCHY_PATH/shell/plugins/` are the reference for anything bigger than the examples here.
 
 ## A Bar Widget
 
@@ -57,7 +57,7 @@ BarWidget {
 ```
 
 - Keep state in QML properties and drive time with a `Timer` that runs only while something is counting; an idle widget starts no timers or processes. Don't name a property after one every item already has (`state`, `visible`, `enabled`, `width`, `opacity`): `property int state` collides with the item's own `state`, and assigning to it fails.
-- Run commands with `root.bar.run("omarchy-notification-send 'Counter' 'Reached 100'")`.
+- Run commands with `root.bar.run("kaizian-notification-send 'Counter' 'Reached 100'")`.
 - Icons are Nerd Font glyphs written straight into the label text, as the built-in widgets do (`text: "󰐊"`). Find one by name in Nerd Fonts' table rather than by drawing the font, preferring the `md-` (Material Design) set the bar uses, then look at the widget to check it:
 
   ```bash
@@ -215,7 +215,7 @@ Write for those versions:
   everything Kaizian lacks.
 - Hyprland calls from a plugin: `hyprctl eval 'hl.config({...})'` and
   `hyprctl dispatch 'hl.dsp.<name>({...})'`, never `hyprctl keyword` or the legacy dispatch form.
-- Commands a plugin runs must work on Debian: no pacman (`omarchy-pkg-add <name>` installs
+- Commands a plugin runs must work on Debian: no pacman (`kaizian-pkg-add <name>` installs
   through apt, by Kaizian's catalog name), and Debian paths (`/usr/lib/x86_64-linux-gnu/...`)
   (`../kaizian/kaizian.md`).
 - A plugin with an `IpcHandler` can keep answering "Function not found" after its files

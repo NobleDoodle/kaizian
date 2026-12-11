@@ -8,7 +8,7 @@ import qs.Commons as Commons
 
 // The startup cover: the boot splash's look (theme background, accent logo,
 // progress bar) at the splash's size, from Hyprland's first frame until the
-// desktop is ready. omarchy-launch-shell starts this small instance ahead of
+// desktop is ready. kaizian-launch-shell starts this small instance ahead of
 // a session's first shell, whose plugins and services take a second or more to
 // load. The shell (BackgroundIntro.qml) says over the socket below when to
 // reveal the desktop; this fills its bar and fades out then, and quits, which
@@ -26,7 +26,7 @@ ShellRoot {
 
   // The first login after first-boot setup comes from setup's last frame, not
   // from the splash: the picture setup painted as it finished, which this shows
-  // in place of the logo and bar (omarchy-launch-shell).
+  // in place of the logo and bar (kaizian-launch-shell).
   readonly property string setupPicture: Quickshell.env("OMARCHY_STARTUP_COVER_IMAGE") || ""
   readonly property real startProgress: Math.min(Math.max(Number(splashBar) || 0, 0), 0.95)
   // Fake progress, as nothing reports how far startup has got: from rest at

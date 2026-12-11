@@ -1,0 +1,21 @@
+#!/bin/sh
+
+# omarchy:summary=Returns true in a virtual machine without a GPU Hyprland can render on, so it must render on the CPU
+# omarchy:hidden=true
+
+# VirtualBox's default graphics for a Linux guest, VMSVGA with 3D acceleration
+# off, is the common case. Mesa's VMware driver refuses to start ("VMware: No
+# 3D enabled"). A GL client asking on the render node is then given llvmpipe,
+# but Hyprland's own EGL setup gets no such fallback and aborts at start
+# ("egl: failed to create dri2 screen"). The session and the login screen set
+# LIBGL_ALWAYS_SOFTWARE=1 instead, which renders on llvmpipe (and Kaizian's
+# software rendering look follows, default/hypr/software-rendering.lua).
+#
+# kaizian-hw-software-rendering exits 1 only for a hardware renderer: 0 for a
+# software one, 2 for none at all. Forcing software where it is software
+# already changes nothing that worked. Only in a VM, so a real machine never
+# pays for the probe at login.
+
+systemd-detect-virt --vm --quiet 2>/dev/null || exit 1
+"${OMARCHY_PATH:-/usr/share/omarchy}/bin/kaizian-hw-software-rendering" >/dev/null 2>&1
+[ $? -ne 1 ]

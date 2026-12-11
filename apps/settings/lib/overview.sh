@@ -52,7 +52,7 @@ overview_dnd() {
   local state
   # The shell owns do-not-disturb, so the shell is asked. There is no file to
   # read: notifications are held in the running process.
-  state=$(capture omarchy-shell notifications dndState)
+  state=$(capture kaizian-shell notifications dndState)
   case ${state:-} in
     on)  echo '{"on":true,"note":"Notifications held"}' ;;
     off) echo '{"on":false,"note":"Notifications shown"}' ;;
@@ -62,7 +62,7 @@ overview_dnd() {
 
 overview_stay_awake() {
   local status
-  status=$(capture omarchy-toggle-idle --status)
+  status=$(capture kaizian-toggle-idle --status)
   [[ -n $status ]] || { echo '{"available":false}'; return; }
   emit_json "$(jq -c '{ on: (.enabled == true),
            note: (if .enabled == true then "Idle inhibited"
@@ -79,7 +79,7 @@ overview_stay_awake() {
 # transcribe anything, and a switch for it is a switch that cannot work — so
 # that counts as unavailable and the row is not offered.
 overview_dictation() {
-  omarchy-cmd-present voxtype || { echo '{"available":false}'; return; }
+  kaizian-cmd-present voxtype || { echo '{"available":false}'; return; }
   local status
   status=$(capture voxtype status --extended --format json)
   [[ -n $status ]] || { echo '{"available":false}'; return; }
@@ -390,8 +390,8 @@ overview_cmd() {
         nightlight)
           if [[ $(nightlight_enabled) == true ]]; then set_key_apply nightlight false
           else set_key_apply nightlight true; fi ;;
-        dnd) capture_err omarchy-toggle-notification-silencing ;;
-        awake) capture_err omarchy-toggle-idle ;;
+        dnd) capture_err kaizian-toggle-notification-silencing ;;
+        awake) capture_err kaizian-toggle-idle ;;
         dictation) setsid -f voxtype record toggle >/dev/null 2>&1 ;;
         *) die "usage: omacontrol overview toggle nightlight|dnd|awake|dictation" ;;
       esac ;;

@@ -5,8 +5,8 @@
 # { audio = "raise" }, { brightness = "raise" } or { ipc = "media.next" }
 # dispatches the matching shortcut straight to the shell, with no process to
 # spawn per keypress. Anything missing here still binds, through the
-# omarchy-menu, omarchy-shell, omarchy-audio-output-volume or
-# omarchy-brightness-display command instead.
+# kaizian-menu, kaizian-shell, kaizian-audio-output-volume or
+# kaizian-brightness-display command instead.
 menu root
 menu apps
 menu capture

@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# omarchy:summary=Toggle mirroring theme changes to and from your herdr machines
+
+kaizian-toggle herdr-theme-sync
+
+if kaizian-toggle-enabled herdr-theme-sync; then
+  kaizian-notification-send -g 󰸌 "$(kaizian-i18n themeSync.enabled)"
+else
+  kaizian-notification-send -g 󰸌 "$(kaizian-i18n themeSync.disabled)"
+fi

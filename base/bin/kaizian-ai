@@ -1,0 +1,87 @@
+#!/bin/bash
+
+# omarchy:summary=Turn the desktop's AI features on or off
+# omarchy:args=[status|on|off|use <agent>]
+# omarchy:examples=kaizian ai | kaizian ai off | kaizian ai on | kaizian ai use claude
+
+# Kaizian's own command, behind the AI switch in Welcome and Settings. Off takes AI off the
+# desktop: the Agents widget and its usage checks, the AI shortcuts and the swipe to the AI
+# console, Install > AI in the menu, the Agent and AI web app launchers, and the offers to set
+# up an agent or have one look at a crash. Nothing is uninstalled and no choice is forgotten,
+# so on brings it all back. Dictation is separate: it is speech to text, on this machine.
+
+set -uo pipefail
+
+state=$HOME/.local/state/omarchy/toggles
+marker=$state/ai-off                  # kaizian-toggle-enabled ai-off; holds the widget's place
+binds=$state/hypr/ai-off.lua          # loaded by Omarchy's hypr toggles, after every binding
+apps=$HOME/.local/share/applications
+shell_json=$HOME/.config/omarchy/shell.json
+hidden_mark="# kaizian-ai-off"          # the line above the NoDisplay this adds (no comments after values)
+
+ai_launchers() {
+  local f
+  for f in "$apps"/omarchy-agent.desktop "$apps"/omarchy-agent-*.desktop "$apps"/{ChatGPT,DeepSeek,Grok,Qwen}.desktop "$apps/Claude Chat.desktop"; do
+    [[ -f $f ]] && printf '%s\0' "$f"
+  done
+}
+
+# The Agents widget's place on the bar, as {"section":..., "index":...}, or {} when it has none.
+widget_place() {
+  jq -c '[.bar.layout // {} | to_entries[] | .key as $s | .value | to_entries[]
+          | select(.value.id == "omarchy.agents") | {section: $s, index: .key}][0] // {}' "$shell_json" 2>/dev/null || echo '{}'
+}
+
+turn_off() {
+  local place f failed=0
+  mkdir -p "$state/hypr"
+  if [[ ! -f $marker ]]; then
+    place=$(widget_place)
+    printf '%s\n' "${place:-{\}}" >"$marker"
+  fi
+  install -m 0644 /usr/share/kaizian/ai-off.lua "$binds" || failed=1
+  kaizian-plugin-disable omarchy.agents >/dev/null 2>&1 || failed=1
+  while IFS= read -r -d '' f; do
+    grep -q '^NoDisplay=' "$f" || sed -i "0,/^\[Desktop Entry\]/s//[Desktop Entry]\n$hidden_mark\nNoDisplay=true/" "$f"
+  done < <(ai_launchers)
+  update-desktop-database "$apps" 2>/dev/null || true
+  hyprctl reload >/dev/null 2>&1 || true
+  ((failed == 0)) || { echo "AI is off, but the Agents widget could not be taken off the bar (is the shell running?)" >&2; return 1; }
+}
+
+turn_on() {
+  local section index f
+  [[ -f $marker ]] || return 0
+  section=$(jq -r '.section // empty' "$marker" 2>/dev/null)
+  index=$(jq -r '.index // empty' "$marker" 2>/dev/null)
+  rm -f "$marker" "$binds"
+  if [[ -n $section ]]; then
+    kaizian-plugin-enable omarchy.agents >/dev/null 2>&1 || true
+    kaizian-bar move omarchy.agents --section "$section" --index "$index" >/dev/null 2>&1 || true
+  fi
+  while IFS= read -r -d '' f; do
+    sed -i "/^$hidden_mark\$/,+1d" "$f"
+  done < <(ai_launchers)
+  update-desktop-database "$apps" 2>/dev/null || true
+  hyprctl reload >/dev/null 2>&1 || true
+}
+
+case ${1:-status} in
+status) [[ -f $marker ]] && echo off || echo on ;;
+off) turn_off && echo "AI is off. Turn it back on with: kaizian ai on" ;;
+on) turn_on && echo "AI is on." ;;
+use)
+  # Choosing an agent is choosing to have AI. An installed one only becomes the default; one
+  # that isn't installs in a terminal first, as from the menu.
+  [[ -n ${2:-} ]] || { echo "Usage: kaizian ai use <agent>" >&2; exit 1; }
+  turn_on
+  if kaizian-default-agent --installed "$2" >/dev/null 2>&1; then
+    exec kaizian-default-agent --select "$2"
+  fi
+  exec kaizian-default-agent "$2"
+  ;;
+*)
+  echo "Usage: kaizian ai [status|on|off|use <agent>]" >&2
+  exit 1
+  ;;
+esac

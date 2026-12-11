@@ -6,7 +6,7 @@ import Quickshell.Services.Greetd
 // The login screen. greetd runs it as the greeter user under Hyprland
 // (default/splash/greeter) on the boot splash's own window: the logo and the
 // password field, for the one user greetd's configuration names
-// (omarchy-system-login writes it). greetd checks the password through PAM and
+// (kaizian-system-login writes it). greetd checks the password through PAM and
 // starts that user's session.
 ShellRoot {
   id: root

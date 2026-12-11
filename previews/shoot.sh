@@ -12,7 +12,7 @@
 # out/*.iso (PREVIEW_IMAGE=file for another). It is unpacked once into PREVIEW_WORK
 # (/var/tmp/kaizian-previews, 11 GB; delete it with `podman unshare rm -rf`), then patched
 # from this repo as it is now (refresh.sh). The pictures are taken in a sandbox by
-# bin/omarchy-theme-preview, which is also `kaizian theme preview` on an installed Kaizian.
+# bin/kaizian-theme-preview, which is also `kaizian theme preview` on an installed Kaizian.
 #
 # btop shows the processor it really runs on. Its numbers are the same for every theme of
 # one run, not from one run to the next: for pictures that match to the digit, make all.
@@ -69,7 +69,7 @@ echo "== ${#themes[@]} pictures"
 out=$WORK/out
 rm -rf "$out"; mkdir -p "$out" "$REPO/previews/themes"
 KAIZIAN_PREVIEW_ROOT=$ROOT KAIZIAN_PREVIEW_FILES=$REPO/previews XDG_CACHE_HOME=$WORK \
-    "$REPO/bin/omarchy-theme-preview" --into "$out" "${themes[@]}"
+    "$REPO/bin/kaizian-theme-preview" --into "$out" "${themes[@]}"
 for t in "${themes[@]}"; do
     if [[ -d $REPO/themes/$t ]]; then to=$REPO/themes/$t/preview.png; else to=$REPO/previews/themes/$t.png; fi
     install -m 0644 "$out/$t.png" "$to"

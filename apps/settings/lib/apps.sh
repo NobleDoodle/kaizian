@@ -114,11 +114,11 @@ apps_state() {
   owners=$(apps_owners)
 
   par_begin || { echo '{}'; return; }
-  par_run browser capture omarchy-default-browser
-  par_run files capture omarchy-default-files
-  par_run editor capture omarchy-default-editor
-  par_run terminal capture omarchy-default-terminal
-  par_run agent capture omarchy-default-agent
+  par_run browser capture kaizian-default-browser
+  par_run files capture kaizian-default-files
+  par_run editor capture kaizian-default-editor
+  par_run terminal capture kaizian-default-terminal
+  par_run agent capture kaizian-default-agent
   par_wait
   roles=$(jq -cn \
     --arg browser "$(par_get browser | head -n1)" \
@@ -236,7 +236,7 @@ apps_return_after_terminal() {
 
 # Making a launcher, with the answers already in hand.
 #
-# `omarchy-webapp-install` and `omarchy-tui-install` prompt with gum when they
+# `kaizian-webapp-install` and `kaizian-tui-install` prompt with gum when they
 # are given nothing and take every answer as an argument when they are given
 # everything — so the window asks in its own fields and hands the whole lot
 # over. What is *not* reimplemented is any of what they then do: the favicon
@@ -254,7 +254,7 @@ apps_create() {
       [[ -n $url ]] || die "the web app needs an address"
       # Left empty, the icon is the site's own: the script fetches it, and
       # asking for one up front would be asking for something most sites give.
-      out=$(timeout 45 omarchy-webapp-install "$name" "$url" "$icon" 2>&1)
+      out=$(timeout 45 kaizian-webapp-install "$name" "$url" "$icon" 2>&1)
       status=$? ;;
     tui)
       local name=${1:-} command=${2:-} style=${3:-float} icon=${4:-}
@@ -263,7 +263,7 @@ apps_create() {
       [[ -n $command ]] || die "the app needs a command to run"
       [[ $style == float || $style == tile ]] || die "'$style' is not float or tile"
       [[ -n $icon ]] || die "the app needs an icon name or URL"
-      out=$(timeout 45 omarchy-tui-install "$name" "$command" "$style" "$icon" 2>&1)
+      out=$(timeout 45 kaizian-tui-install "$name" "$command" "$style" "$icon" 2>&1)
       status=$? ;;
     *) die "unknown thing to create '$kind'" ;;
   esac
@@ -288,7 +288,7 @@ app_made_with() {
 
   local url="" command="" style=""
   case $kind in
-    web) url=$(sed -nE 's/.*omarchy-launch-webapp[[:space:]]+"?([^"[:space:]]+)"?.*/\1/p' <<<"$exec") ;;
+    web) url=$(sed -nE 's/.*(kaizian|omarchy)-launch-webapp[[:space:]]+"?([^"[:space:]]+)"?.*/\2/p' <<<"$exec") ;;
     tui)
       command=$(sed -nE 's/.*--app-id=TUI\.[a-z]+[[:space:]]+-e[[:space:]]+(.*)$/\1/p' <<<"$exec")
       style=$(sed -nE 's/.*--app-id=TUI\.([a-z]+).*/\1/p' <<<"$exec") ;;
@@ -327,11 +327,11 @@ apps_edit() {
 
   if [[ $kind == web ]]; then
     [[ -n $url ]] || die "the web app needs an address"
-    out=$(timeout 45 omarchy-webapp-install "$name" "$url" "$icon" 2>&1)
+    out=$(timeout 45 kaizian-webapp-install "$name" "$url" "$icon" 2>&1)
   else
     [[ -n $command ]] || die "the app needs a command to run"
     [[ -n $icon ]] || die "the app needs an icon name or URL"
-    out=$(timeout 45 omarchy-tui-install "$name" "$command" "${style:-float}" "$icon" 2>&1)
+    out=$(timeout 45 kaizian-tui-install "$name" "$command" "${style:-float}" "$icon" 2>&1)
   fi
   status=$?
   [[ $status -eq 0 ]] || die "${out:-could not save it}"
@@ -358,8 +358,8 @@ apps_cmd() {
       if [[ $kind == web || $kind == tui ]]; then
         local name
         name=$(apps_state | jq -r --arg id "$id" '.[] | select(.id == $id) | .name')
-        if [[ $kind == web ]]; then capture omarchy-webapp-remove "$name" >/dev/null
-        else capture omarchy-tui-remove "$name" >/dev/null; fi
+        if [[ $kind == web ]]; then capture kaizian-webapp-remove "$name" >/dev/null
+        else capture kaizian-tui-remove "$name" >/dev/null; fi
         return 0
       fi
       owner=$(app_owner "$id")
@@ -368,14 +368,14 @@ apps_cmd() {
       # nothing at all — which is exactly how it looked.
       if [[ -z $owner ]]; then
         before=$(apps_terminal_windows)
-        setsid -f omarchy-launch-floating-terminal-with-presentation \
+        setsid -f kaizian-launch-floating-terminal-with-presentation \
           "echo 'No package owns $(printf '%q' "$id"). It was installed by hand, so it has to be removed by hand.'" \
           >/dev/null 2>&1
         setsid -f bash "$OMACONTROL_BIN" apps return-after "$before" >/dev/null 2>&1
         return 0
       fi
       before=$(apps_terminal_windows)
-      setsid -f omarchy-launch-floating-terminal-with-presentation \
+      setsid -f kaizian-launch-floating-terminal-with-presentation \
         "sudo apt purge $(printf '%q' "$owner")" >/dev/null 2>&1
       # Detached and re-entered rather than a child: the window is hiding as
       # this returns, and a job of its own would go with the page that asked.

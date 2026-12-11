@@ -5,4 +5,4 @@ ConditionMemory=>=56G
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/omarchy-apply-high-memory
+ExecStart=/usr/bin/kaizian-apply-high-memory

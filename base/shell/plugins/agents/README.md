@@ -2,7 +2,7 @@
 
 One bar icon and one panel for every AI coding subscription on the machine.
 The panel is strictly a display: it watches the usage records that
-`omarchy-agent-usage-update` writes to `~/.local/state/omarchy/agents/usage/`
+`kaizian-agent-usage-update` writes to `~/.local/state/omarchy/agents/usage/`
 and draws whatever appears there. `Panel.qml` owns the bar button and the
 popup; `Main.qml` discovers and watches the records (and handles the optional
 cross-device aggregation); `Agent.qml` is the per-record file watcher.
@@ -34,7 +34,7 @@ per local coding model added.
   else beside the name. Each meter's tooltip says how old it is. The name,
   account, and plan stop short of the line's controls and shorten to fit.
 - **Accounts** — an agent with more than one subscription account (see
-  `omarchy agent account`) gets a line for each, read as the agent's name and
+  `kaizian agent account`) gets a line for each, read as the agent's name and
   then the account's beside its plan, Claude Work · Max 20x (the email on
   hover), with its own limits. `Main.qml`'s `accountLines` splits the record
   into these; each is keyed by the account's email, or its id without one,
@@ -47,7 +47,7 @@ per local coding model added.
   `~/.local/state/omarchy/agents/local-models.json`. A line shows its
   maker's mark, its name, the machine for a paired one, and its memory,
   speed, and context where a subscription shows limits. While it runs, its
-  terminal button opens Pi on it (`omarchy agent --local-model`); until
+  terminal button opens Pi on it (`kaizian agent --local-model`); until
   then the play button is its only one. A model on this machine has a play or pause button to start
   or stop it (greyed out, saying so, when there isn't the memory to start
   it), the Tailscale mark to share it on the tailnet while it runs, and an
@@ -55,29 +55,29 @@ per local coding model added.
   the download, load, stop, update, or removal as it goes, an error that
   opens its logs, or why sharing failed. Stopped, it steps back. Delete on
   a model on this machine removes it, download and all
-  (`omarchy-models remove`), after asking, and + can set it up again; on a
+  (`kaizian-models remove`), after asking, and + can set it up again; on a
   paired machine's, it unlinks it from the panel, still running there. The
   default's line hands the default to the highest line that can take it,
-  or stays when none can. Pairing is `omarchy models pair`'s; image, video
+  or stays when none can. Pairing is `kaizian models pair`'s; image, video
   and music models aren't shown.
 - **Default** — each line that can be the default carries a star, filled on
-  the default agent (`omarchy default agent`) and, for an agent with several
+  the default agent (`kaizian default agent`) and, for an agent with several
   accounts, on the account in use. Any other line's star shows while the line
   is hovered or the keyboard is on it, and makes it the default without
-  opening it, through `omarchy default agent --select`: starring an account
+  opening it, through `kaizian default agent --select`: starring an account
   also switches to it, starring a pay-as-you-go provider chooses OpenCode, and
-  starring a local model pins it (`omarchy default agent local <model>`),
+  starring a local model pins it (`kaizian default agent local <model>`),
   which the default then opens instead of the model started last.
 - **Make icons** — the line in use also shows a sparkles icon beside its
   terminal button, which opens into a theme, plugin, app, and game icon that
-  start that line's agent on the task through `omarchy agent make`, as the
+  start that line's agent on the task through `kaizian agent make`, as the
   starter tiles do with the default. They fold back when the line is left.
 - **Balance** — prepaid agents show a credit ledger instead of limits: a
   meter that fills as the funded credit is spent, and the remaining credit.
 - **Terminal button** — at the end of a line, it opens the harness made for
   that subscription, switching to an account first when it isn't the one in
   use. Pay-as-you-go providers have none of their own, so theirs opens
-  OpenCode, where their key is saved, through `omarchy agent --provider`,
+  OpenCode, where their key is saved, through `kaizian agent --provider`,
   always on one of that provider's models: the one OpenCode last used there,
   so a switch made in a session sticks, else the one the section's record has
   used most, else the first OpenCode lists.
@@ -98,7 +98,7 @@ per local coding model added.
   beside each reply on this machine, and mark the amount ≈ as an estimate.
   A section with a balance shows the balance alone, without the spend.
 - **Make something cool** — starter prompts (a new theme, plugin, app, or game),
-  two across, that start the default agent on the task through `omarchy agent make`.
+  two across, that start the default agent on the task through `kaizian agent make`.
 - **Adding a subscription** — the + in the hero's corner swaps the page for
   three blocks: _Use a subscription_ (Claude, Codex, Grok, Gemini,
   signed in through Antigravity, Muse, Cursor, Copilot, and More: the
@@ -117,7 +117,7 @@ per local coding model added.
   model is offered), then any others set up on this machine and not added or in
   the local models catalog that fit this computer, then another DGX Spark cabled
   to this one, which
-  sets both up in a terminal (`omarchy models link setup`). The first one is
+  sets both up in a terminal (`kaizian models link setup`). The first one is
   focused and the hero reads Add an agent. A model on this machine the
   memory free now can't start, set up or not, is dimmed, says so (what it
   needs and what's free, from `/proc/meminfo` read as the add screen opens),
@@ -133,7 +133,7 @@ per local coding model added.
   the X that goes back. A further Claude, Codex, or Grok account asks for a
   name first, and Enter signs it in; the others keep one sign-in each, which
   signing in again replaces. The
-  panel then runs `omarchy-agent-account-add --events` and follows it: the
+  panel then runs `kaizian-agent-account-add --events` and follows it: the
   status, the code Grok, Muse, or OpenCode asks you to confirm in the browser,
   a field to paste back the code Gemini's page shows (or Claude's, if its
   page shows one instead of finishing), and a link to
@@ -142,7 +142,7 @@ per local coding model added.
   provider, then saved in OpenCode, which is installed first if it's missing. Esc or the X stops the login. The browser taking focus may close the panel; the sign-in
   carries on and its result arrives as a notification. Signing in to an
   agent that was hidden from the panel shows it again.
-- **Deleting** — Delete (or X) on a line forgets its sign-in through `omarchy agent account remove`, then hides the agent, so a key it still reads from the environment, pi, or omp doesn't bring it back. One of several Claude, Codex, or Grok accounts is only forgotten, its sessions moving to another account first when it's the one in use. Gemini's sign-in is cleared from the keyring and agy's token file, Cursor and Muse run their own logout, a key is logged out of OpenCode, and Copilot opens a terminal on its own `/logout`. An agent with no sign-in of its own is only hidden.
+- **Deleting** — Delete (or X) on a line forgets its sign-in through `kaizian agent account remove`, then hides the agent, so a key it still reads from the environment, pi, or omp doesn't bring it back. One of several Claude, Codex, or Grok accounts is only forgotten, its sessions moving to another account first when it's the one in use. Gemini's sign-in is cleared from the keyring and agy's token file, Cursor and Muse run their own logout, a key is logged out of OpenCode, and Copilot opens a terminal on its own `/logout`. An agent with no sign-in of its own is only hidden.
 
 The icon is always in the bar. On a machine with no agent yet, the panel is
 the blank slate for setting one up: it opens on the same choice of agents,
@@ -150,12 +150,12 @@ and the first one signed in that has a harness of its own becomes the default ag
 none was picked. An agent appears once it is enabled in settings and has
 recorded usage, on this machine or a synced one; a CLI installed
 mid-session shows up at the next refresh. Drop the widget with
-`omarchy plugin disable omarchy.agents`.
+`kaizian plugin disable omarchy.agents`.
 
 ## Data
 
 Each agent is one JSON record in `~/.local/state/omarchy/agents/usage/`,
-written by `omarchy-agent-usage-update`. That command runs one
+written by `kaizian-agent-usage-update`. That command runs one
 `omarchy-agent-usage-<agent>` collector per agent; the widget invokes it
 on its refresh timer and whenever you ask for a refresh, and picks up any
 record that lands in the directory regardless of who wrote it.
@@ -190,7 +190,7 @@ Adding an agent needs no QML changes: ship a collector that follows the contract
 
 Every collector follows the same rules, so the same situation reads the same for every agent: a recent answer is reused for 15 seconds unless refresh is pressed, each credential or account keeps its own last good answer, a failed check keeps it with its age on hover and windows that have since reset back at zero, an endpoint that can't be reached is retried soon, and an agent the machine doesn't use stays out of the panel. Tokens are counted once, under the provider that bills them: pi, omp, and opencode sessions are split by provider into the matching collector. A pi compaction's usage counts, but omp records only the context's size before and after one, not what its summary request used, so omp's compactions are missing from the tokens. pi and omp sessions are read from every profile, and from `PI_CODING_AGENT_DIR`, `PI_CODING_AGENT_SESSION_DIR`, and a `settings.json` `sessionDir` as well as the defaults when set, a forked session's copied messages once; opencode is read from both its `message` and V2 `session_message` stores in the database `OPENCODE_DB` names, a message migrated into both once and a fork's copied history not at all. A machine with none of an agent's home, CLI, or usage prints an empty record the panel skips; one that has them but no sign-in says it is waiting for one. The sections below cover where each agent's sign-in and data come from.
 
-When `~/.local/state/omarchy/agents/accounts/<claude|codex|grok>.json` registers more than one account, the `claude`, `codex`, and `grok` records also carry `accounts: [{ id, label, email, plan, active, primary, limits, stale, fetchedAt, retryAdvised, usageStatusText, authHelpText }]`, each account probed with its own sign-in (each account caches its own last limits; Codex runs one app-server per account home), and `accountSwitch: { threshold }`. The record's top-level `limits` and `tierLabel` keep describing the active account, and local stats stay one set, since every account shares the primary home's history. After each run, `omarchy-agent-usage-update` hands the fresh limits to `omarchy-agent-account-state alert`, which notifies when the active account crosses its threshold and offers the switch as the notification's click.
+When `~/.local/state/omarchy/agents/accounts/<claude|codex|grok>.json` registers more than one account, the `claude`, `codex`, and `grok` records also carry `accounts: [{ id, label, email, plan, active, primary, limits, stale, fetchedAt, retryAdvised, usageStatusText, authHelpText }]`, each account probed with its own sign-in (each account caches its own last limits; Codex runs one app-server per account home), and `accountSwitch: { threshold }`. The record's top-level `limits` and `tierLabel` keep describing the active account, and local stats stay one set, since every account shares the primary home's history. After each run, `kaizian-agent-usage-update` hands the fresh limits to `kaizian-agent-account-state alert`, which notifies when the active account crosses its threshold and offers the switch as the notification's click.
 
 ### Claude Code
 
@@ -390,13 +390,13 @@ It is the exact complement of the provider collectors: a provider id another col
 - Accounts: while an agent with several accounts has its active one within
   15 points of its alert threshold (80% at the default), the limits refresh
   every three minutes.
-- IPC: `omarchy-shell omarchy.agents <open|close|toggle|refresh>`.
+- IPC: `kaizian-shell omarchy.agents <open|close|toggle|refresh>`.
 
 ## Settings
 
 Settings live in the widget's entry in `~/.config/omarchy/shell.json`. The
 top-level keys can be set with
-`omarchy bar set omarchy.agents <key> <value>`:
+`kaizian bar set omarchy.agents <key> <value>`:
 
 | Key | Default | What it does |
 |---|---|---|
@@ -409,8 +409,8 @@ top-level keys can be set with
 Numbers need `--json`, or they land in `shell.json` as strings:
 
 ```bash
-omarchy bar set omarchy.agents refreshIntervalSec 300 --json
-omarchy bar set omarchy.agents syncDir '~/Sync/agent-usage'
+kaizian bar set omarchy.agents refreshIntervalSec 300 --json
+kaizian bar set omarchy.agents syncDir '~/Sync/agent-usage'
 ```
 
 Per-agent enablement is nested, and `set` writes its key literally rather
@@ -418,7 +418,7 @@ than walking a dotted path — so pass the whole `providers` object as JSON (or
 edit `shell.json` directly):
 
 ```bash
-omarchy bar set omarchy.agents providers '{
+kaizian bar set omarchy.agents providers '{
   "claude": { "enabled": true },
   "codex": { "enabled": false },
   "fireworks": { "enabled": true },

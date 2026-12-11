@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# omarchy:summary=Apply the current theme keyboard color to supported keyboards
+# omarchy:hidden=true
+
+kaizian-theme-set-keyboard-asus-rog
+kaizian-theme-set-keyboard-f16
+kaizian-theme-set-keyboard-razer

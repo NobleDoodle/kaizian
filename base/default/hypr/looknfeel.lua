@@ -138,7 +138,7 @@ hl.config({
     -- fullscreen toggle and bounced fullscreen video back out.
     vrr = 0,
     -- Let a fresh shell re-acquire the session lock after the lock client
-    -- died, so omarchy-restart-shell can recover the LOCK failsafe.
+    -- died, so kaizian-restart-shell can recover the LOCK failsafe.
     allow_session_lock_restore = true,
     -- Don't chime on every terminal BEL (tab-completion misses, TUI alerts).
     -- During an upgrade the running compositor can predate this option.

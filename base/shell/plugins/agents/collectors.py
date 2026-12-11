@@ -2716,7 +2716,7 @@ def read_codex_rollout(path: Path, stat_result: os.stat_result, previous: dict[s
   return record
 
 
-# How long a refresh's start, as omarchy-agent-usage-update hands it to the
+# How long a refresh's start, as kaizian-agent-usage-update hands it to the
 # collectors it runs, speaks for a forced read: longer than any refresh takes,
 # so a stamp inherited from elsewhere soon stops standing in for --force.
 CODEX_REFRESH_SECONDS = 300
@@ -3851,7 +3851,7 @@ def cursor_token(auth_path: Path | None = None, state_db: Path | None = None) ->
 
 
 def registered_accounts(agent_id: str) -> list[dict[str, Any]]:
-  """The accounts `omarchy agent account` registered for the agent, read
+  """The accounts `kaizian agent account` registered for the agent, read
   straight from its registry, each marked `active` and carrying the
   registry's alert threshold as `switch`. Only a registry holding a second account
   matters: with one, the record is exactly what it always was."""
@@ -3863,7 +3863,7 @@ def registered_accounts(agent_id: str) -> list[dict[str, Any]]:
   active_id = registry.get("active") or accounts[0]["id"]
   if not any(a["id"] == active_id for a in accounts):
     active_id = accounts[0]["id"]
-  # The threshold reads as `omarchy agent account` reads it: a percentage
+  # The threshold reads as `kaizian agent account` reads it: a percentage
   # held to 50-100, 95 when it isn't one.
   try:
     threshold = max(50, min(100, int(registry.get("threshold"))))

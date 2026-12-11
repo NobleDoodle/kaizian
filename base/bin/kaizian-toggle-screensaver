@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# omarchy:summary=Toggle screensaver availability
+
+kaizian-toggle screensaver-off
+
+if kaizian-toggle-enabled screensaver-off; then
+  kaizian-notification-send -g 󱄄 "$(kaizian-i18n screensaver.disabled)"
+else
+  kaizian-notification-send -g 󱄄 "$(kaizian-i18n screensaver.enabled)"
+fi

@@ -16,7 +16,7 @@ if o.preinstalled_bindings_enabled() then
   o.bind("SUPER + SHIFT + Q", "Calculator", "omacalc")
   o.bind("XF86Calculator", "Calculator", "omacalc")
   if o.cmd_present("lazydocker") then
-    o.bind("SUPER + SHIFT + D", "Docker", { tui = "omarchy-launch-docker-tui" })
+    o.bind("SUPER + SHIFT + D", "Docker", { tui = "kaizian-launch-docker-tui" })
   end
   o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
   o.bind("SUPER + SHIFT + W", "Omawrite", { launch = "omawrite" })

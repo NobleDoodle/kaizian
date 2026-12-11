@@ -45,7 +45,7 @@ function snapshot(n, key, urgencyEnum) {
     execActions: actions ? JSON.stringify(actions) : "",
     glyph: hints["omarchy-glyph"],
     transient: hints["transient"] === true || hints["transient"] === 1,
-    // omarchy-notification-send --sticky: news you'd come back for, like an
+    // kaizian-notification-send --sticky: news you'd come back for, like an
     // agent ready, waits like a critical one without its alarm.
     sticky: hints["omarchy-sticky"] === true || hints["omarchy-sticky"] === 1,
     app: raw.app,

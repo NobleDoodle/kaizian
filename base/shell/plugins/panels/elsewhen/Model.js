@@ -424,7 +424,7 @@ function hereAfterPick(zones, current, pick, localZone) {
 // then tells the bar clock. `-n`: a missing rule fails rather than waiting on a
 // password nobody can type. The zone is an argument, never script text.
 function timezoneCommand(zone) {
-  return ["bash", "-c", 'sudo -n timedatectl set-timezone "$1" && omarchy-shell -q omarchy.clock refresh', "bash", String(zone)]
+  return ["bash", "-c", 'sudo -n timedatectl set-timezone "$1" && kaizian-shell -q omarchy.clock refresh', "bash", String(zone)]
 }
 
 // ---- people

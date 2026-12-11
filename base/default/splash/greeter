@@ -1,6 +1,6 @@
 #!/bin/bash
 # The login screen, as greetd runs it for the greeter user (see
-# omarchy-system-login): Hyprland, running the Quickshell greeter
+# kaizian-system-login): Hyprland, running the Quickshell greeter
 # (ui/greeter.qml) for the user named in $1, and exiting with it.
 
 user=${1:-}
@@ -30,7 +30,7 @@ fi
 
 # A VM without a GPU Hyprland can render on (VirtualBox's VMSVGA with 3D
 # acceleration off) would crash Hyprland at start: render on the CPU instead.
-if [[ -z ${LIBGL_ALWAYS_SOFTWARE:-} ]] && "${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-hw-needs-software-gl"; then
+if [[ -z ${LIBGL_ALWAYS_SOFTWARE:-} ]] && "${OMARCHY_PATH:-/usr/share/omarchy}/bin/kaizian-hw-needs-software-gl"; then
   export LIBGL_ALWAYS_SOFTWARE=1
 fi
 

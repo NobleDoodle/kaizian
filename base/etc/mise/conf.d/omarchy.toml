@@ -3,7 +3,7 @@
 #
 # Skip re-evaluating hook-env on rapid idle prompts; directory changes and
 # MISE_ENV changes still refresh immediately, and out-of-process updates
-# (like omarchy-update-mise) are picked up once the TTL expires.
+# (like kaizian-update-mise) are picked up once the TTL expires.
 [settings]
 upgrade.auto_prune = false
 hook_env.cache_ttl = "5s"

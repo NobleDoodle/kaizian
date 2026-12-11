@@ -1,6 +1,6 @@
 #!/bin/bash
 # welcome-state: what Welcome shows, as one JSON document on stdout. For each kind of
-# default app: the current choice (asked of the same omarchy-default-* command Welcome
+# default app: the current choice (asked of the same kaizian-default-* command Welcome
 # sets it with) and, per option, whether it is installed already. Read-only.
 set -uo pipefail
 
@@ -9,12 +9,12 @@ current() { timeout 5 "$@" 2>/dev/null | head -1; }
 
 # category | command that reads the current choice | option:command-that-shows-it-is-installed...
 CATEGORIES=(
-  "browser|omarchy-default-browser|brave-origin:brave-origin chromium:chromium firefox:firefox zen:zen-browser vivaldi:vivaldi-stable brave:brave-browser chrome:google-chrome-stable edge:microsoft-edge-stable ladybird:ladybird"
-  "files|omarchy-default-files|nautilus:nautilus flea:flea dolphin:dolphin strata:strata yazi:yazi"
-  "terminal|omarchy-default-terminal|ghostty:ghostty foot:foot alacritty:alacritty kitty:kitty"
-  "shell|omarchy-default-shell|fish:fish zsh:zsh bash:bash"
-  "editor|omarchy-default-editor|plain:plain nvim:nvim vim:vim helix:helix emacs:emacs code:code cursor:cursor zed:zed sublime_text:subl"
-  "dictation|omarchy-default-dictation|voxtype:voxtype hex:hex"
+  "browser|kaizian-default-browser|brave-origin:brave-origin chromium:chromium firefox:firefox zen:zen-browser vivaldi:vivaldi-stable brave:brave-browser chrome:google-chrome-stable edge:microsoft-edge-stable ladybird:ladybird"
+  "files|kaizian-default-files|nautilus:nautilus flea:flea dolphin:dolphin strata:strata yazi:yazi"
+  "terminal|kaizian-default-terminal|ghostty:ghostty foot:foot alacritty:alacritty kitty:kitty"
+  "shell|kaizian-default-shell|fish:fish zsh:zsh bash:bash"
+  "editor|kaizian-default-editor|plain:plain nvim:nvim vim:vim helix:helix emacs:emacs code:code cursor:cursor zed:zed sublime_text:subl"
+  "dictation|kaizian-default-dictation|voxtype:voxtype hex:hex"
 )
 AGENTS=(claude codex opencode pi grok copilot crush cursor-agent amp kimi qwen kilo devin agy omp ori muse dsh mcode freebuff openclaw)
 
@@ -42,15 +42,15 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 for a in "${AGENTS[@]}"; do
   (
     case $a in
-    openclaw | hermes) timeout 10 "omarchy-install-$a-cli" --check >/dev/null 2>&1 ;;
+    openclaw | hermes) timeout 10 "kaizian-install-$a-cli" --check >/dev/null 2>&1 ;;
     pi) have pi ;;
-    *) timeout 10 omarchy-install-ai-cli --check "$a" >/dev/null 2>&1 ;;
+    *) timeout 10 kaizian-install-ai-cli --check "$a" >/dev/null 2>&1 ;;
     esac && touch "$tmp/$a"
   ) &
 done
 wait
-agent=$(current omarchy-default-agent)
-[[ $(current omarchy-ai status) == off ]] && agent=none
+agent=$(current kaizian-default-agent)
+[[ $(current kaizian-ai status) == off ]] && agent=none
 printf ',"agent":{"current":"%s","installed":{' "${agent//\"/}"
 f2=1
 for a in "${AGENTS[@]}"; do
@@ -64,7 +64,7 @@ bar_floating=$(jq -r 'if .bar.floating == false then "false" else "true" end' <<
 bar_icon_size=$(jq -r '.bar.iconSize // "compact"' <<<"$layout_json" 2>/dev/null || echo compact)
 printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSize":"%s"' \
   "${layout_cur//\"/}" \
-  "$(current omarchy-hyprland-workspace-layout-default || echo dwindle)" \
+  "$(current kaizian-hyprland-workspace-layout-default || echo dwindle)" \
   "$bar_floating" \
   "${bar_icon_size//\"/}"
 # What the last page offers to finish: Wi-Fi when offline (the apps install from
@@ -72,7 +72,7 @@ printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSi
 online=false; have nm-online && nm-online -q -x -t 2 >/dev/null 2>&1 && online=true
 have nm-online || online=true
 fingerprint=false
-have omarchy-hw-fingerprint && timeout 5 omarchy-hw-fingerprint >/dev/null 2>&1 && [[ ! -f /etc/pam.d/omarchy-lock-fingerprint ]] && fingerprint=true
+have kaizian-hw-fingerprint && timeout 5 kaizian-hw-fingerprint >/dev/null 2>&1 && [[ ! -f /etc/pam.d/omarchy-lock-fingerprint ]] && fingerprint=true
 printf ',"online":%s,"fingerprint":%s' "$online" "$fingerprint"
 printf ',"user":"%s","done":%s}\n' "$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | tr -d '"\\')" \
   "$([[ -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]] && echo true || echo false)"

@@ -3,5 +3,5 @@
 code=
 [[ -r /etc/omarchy/language ]] && read -r code </etc/omarchy/language
 if [[ -n $code ]]; then
-  "$OMARCHY_PATH/bin/omarchy-language" seed "$code" || echo "Could not set the preset language $code" >&2
+  "$OMARCHY_PATH/bin/kaizian-language" seed "$code" || echo "Could not set the preset language $code" >&2
 fi

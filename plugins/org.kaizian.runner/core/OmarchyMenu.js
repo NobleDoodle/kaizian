@@ -205,7 +205,7 @@ function providerItems(menuId, providerName, output) {
 }
 
 function summonAction(action) {
-  var m = /^omarchy-shell shell summon ([A-Za-z0-9._-]+)(?: '([^']*)')?$/.exec(String(action || "").trim())
+  var m = /^(?:kaizian|omarchy)-shell shell summon ([A-Za-z0-9._-]+)(?: '([^']*)')?$/.exec(String(action || "").trim())
   return m ? { id: m[1], payload: m[2] || "{}" } : null
 }
 

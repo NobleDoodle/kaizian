@@ -2,7 +2,7 @@
 Version=1.0
 Name=Ori
 Comment=Start Ori in a terminal
-Exec=omarchy-agent --agent ori --app-id=org.omarchy.ori
+Exec=kaizian-agent --agent ori --app-id=org.omarchy.ori
 Icon=omarchy-agent-ori
 X-Omarchy-Titlebar-Icon=omarchy-agent-ori-logo
 StartupWMClass=org.omarchy.ori

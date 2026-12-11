@@ -13,7 +13,7 @@ Item {
 
   property string omarchyPath: Quickshell.env("OMARCHY_PATH")
   // The shell that owns this library; launch feedback drives the OSD plugin
-  // through it in-process rather than through a spawned omarchy-shell call.
+  // through it in-process rather than through a spawned kaizian-shell call.
   property var shell: null
 
   property var configuredHiddenEntryIds: ({})
@@ -138,7 +138,7 @@ Item {
     // titlebars can tell Neovim from the terminal it runs in.
     var command = root.terminalCommand(DesktopEntries.byId(id))
     if (command.length > 0) {
-      Util.execArgv(["omarchy-launch-tui"].concat(command))
+      Util.execArgv(["kaizian-launch-tui"].concat(command))
       return
     }
     // Start gtk-launch inside a scope under app-graphical.slice so apps do not
@@ -160,7 +160,7 @@ Item {
     if (!id) return
     // The login shell gives the removal commands the session PATH.
     removal.createObject(root, {
-      command: ["bash", "-lc", 'exec "$@"', "bash", root.omarchyPath + "/bin/omarchy-remove-launcher-entry", id, String(name || id)],
+      command: ["bash", "-lc", 'exec "$@"', "bash", root.omarchyPath + "/bin/kaizian-remove-launcher-entry", id, String(name || id)],
       running: true
     })
   }
@@ -345,7 +345,7 @@ Item {
 
   Process {
     id: versionScan
-    command: [root.omarchyPath + "/bin/omarchy-launch-versions"]
+    command: [root.omarchyPath + "/bin/kaizian-launch-versions"]
     stdout: SplitParser {
       onRead: function(line) {
         var tab = line.indexOf("\t")

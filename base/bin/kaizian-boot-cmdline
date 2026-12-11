@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# omarchy:summary=Set, remove or show a named group of kernel command line parameters
+# omarchy:args=set NAME PARAMS... | unset NAME | get NAME
+# omarchy:examples=kaizian-boot-cmdline set fred fred=on | kaizian-boot-cmdline unset fred
+# omarchy:hidden=true
+# omarchy:requires-sudo=true
+
+# Each group is one file in /etc/kaizian/cmdline.d, which limine-snapper-sync adds to every
+# boot entry. Run kaizian-boot-rebuild afterwards for the change to reach the next boot.
+
+set -euo pipefail
+
+dir=${OMARCHY_BOOT_CMDLINE_DIR:-/etc/kaizian/cmdline.d}
+
+usage() {
+  echo "Usage: kaizian-boot-cmdline set NAME PARAMS... | unset NAME | get NAME" >&2
+  exit 2
+}
+
+(($# >= 2)) || usage
+action=$1 name=$2
+shift 2
+[[ $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "Invalid group name: $name" >&2; exit 2; }
+
+case $action in
+set)
+  (($#)) || usage
+  params="$*"
+  [[ $params != *'"'* && $params != *$'\n'* ]] || { echo "Parameters cannot contain quotes or newlines" >&2; exit 2; }
+  mkdir -p "$dir"
+  printf '%s\n' "$params" >"$dir/$name.conf.new"
+  mv -f "$dir/$name.conf.new" "$dir/$name.conf"
+  ;;
+unset)
+  (($# == 0)) || usage
+  rm -f "$dir/$name.conf"
+  ;;
+get)
+  (($# == 0)) || usage
+  if [[ -f $dir/$name.conf ]]; then
+    { grep -v '^[[:space:]]*#' "$dir/$name.conf" || true; } | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//'
+    echo
+  fi
+  ;;
+*)
+  usage
+  ;;
+esac

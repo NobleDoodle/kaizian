@@ -6,7 +6,7 @@
 # words is the one description of a look that helps nobody.
 #
 # Which picture stands for a theme is Kaizian's own rule, lifted from
-# `omarchy-theme-switcher`: a preview file at the theme's root, in any of the
+# `kaizian-theme-switcher`: a preview file at the theme's root, in any of the
 # formats it accepts, and failing that the first of its backgrounds. A second
 # rule here would show a different picture for the same theme in two places.
 theme_preview() {
@@ -24,14 +24,14 @@ theme_preview() {
        -o -iname '*.bmp' -o -iname '*.webp' \) 2>/dev/null | sort | head -n1
 }
 
-# `omarchy-theme-list` prints display names — "Catppuccin Latte" — while every
+# `kaizian-theme-list` prints display names — "Catppuccin Latte" — while every
 # path is the slug the directory is actually called. The list command builds
 # one from the other with a sed; this is that transformation run backwards.
 theme_slug() {
   printf '%s\n' "${1,,}" | tr ' ' '-'
 }
 
-# Both homes of a theme, user first. `omarchy-theme-dir` answers with one or
+# Both homes of a theme, user first. `kaizian-theme-dir` answers with one or
 # the other, and on this machine the user's copy of Catppuccin holds a single
 # neovim.lua — a partial override — so asking it alone finds a theme with no
 # colours and no backgrounds. Everything here reads the pair.
@@ -44,11 +44,11 @@ theme_dirs() {
 
 themes_list() {
   local current names name slug dir dirs preview rows=""
-  current=$(capture omarchy-theme-current)
+  current=$(capture kaizian-theme-current)
   # Read the whole list before looping. Commands run inside a `while read`
   # loop share its stdin and eat the rest of the list — which is why the first
   # version returned exactly one theme.
-  names=$(capture omarchy-theme-list)
+  names=$(capture kaizian-theme-list)
 
   while IFS= read -r name; do
     [[ -n $name ]] || continue
@@ -77,14 +77,14 @@ themes_list() {
           current: (.[0] == $current) })' <<<"$rows"
 }
 
-# Exactly the two places `omarchy-theme-bg-next` looks, in its order: the
+# Exactly the two places `kaizian-theme-bg-next` looks, in its order: the
 # wallpapers you dropped in for this theme, then the theme's own. And the one
 # in force is read off the symlink rather than matched by name —
-# `omarchy-theme-bg-current` prints a prettified title, which is a string to
+# `kaizian-theme-bg-current` prints a prettified title, which is a string to
 # show a person, not a key to compare paths against.
 themes_backgrounds() {
   local theme mine theirs current files
-  theme=$(capture omarchy-theme-current)
+  theme=$(capture kaizian-theme-current)
   mine="$HOME_DIR/.config/omarchy/backgrounds/$theme"
   theirs="$HOME_DIR/.local/state/omarchy/current/theme/backgrounds"
   current=$(readlink -f "$HOME_DIR/.local/state/omarchy/current/background" 2>/dev/null)
@@ -110,7 +110,7 @@ themes_cmd() {
     bg)
       [[ -n ${2:-} ]] || die "no background given"
       [[ -f $2 ]] || die "no such image"
-      omarchy-theme-bg-set "$2" >/dev/null 2>&1 || die "could not set the background" ;;
+      kaizian-theme-bg-set "$2" >/dev/null 2>&1 || die "could not set the background" ;;
     *) die "unknown theme action '$action'" ;;
   esac
 }

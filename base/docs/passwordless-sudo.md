@@ -1,6 +1,6 @@
 # Passwordless sudo
 
-`omarchy-sudo-passwordless` publishes a timed or permanent grant for the numeric UID authenticated by sudo. Its user interface inspects sudo policy without prompting and authenticates only the enable action when access is off; fixed installed internal actions run as root and serialize on `/run/lock/omarchy-sudo-passwordless.lock`.
+`kaizian-sudo-passwordless` publishes a timed or permanent grant for the numeric UID authenticated by sudo. Its user interface inspects sudo policy without prompting and authenticates only the enable action when access is off; fixed installed internal actions run as root and serialize on `/run/lock/omarchy-sudo-passwordless.lock`.
 
 The menu bar's `PasswordlessSudo` indicator runs `--active` when the shell starts and whenever `omarchy.indicators` is refreshed, and shows the passwordless sudo icon in red while access is active. The probe normally reads sudo's noninteractive long policy listing for the installed `__status` action and checks its `!authenticate` tag. If listing requires authentication, it falls back to a noninteractive `__status` call that ignores cached credentials. Neither path prompts. Interactive setup likewise falls back to noninteractive status and, when authentication is unavailable, leaves validation to the single confirmed enable action. Clicking the active indicator runs `--disable` noninteractively without opening a terminal, so a grant expiring between display and click cannot start the enable flow. The indicator never polls: every enable or disable attempt refreshes it directly, failed ones included since a rolled-back renewal can remove the previous grant, and enabling a timed grant also starts a transient user timer on the same wall-clock deadline that refreshes it two seconds later, so expiry during suspend shows on resume. The root expiry timer cannot reach the user's shell. If that refresh is missed, the indicator stays red past expiry, and clicking it reports access is already disabled and clears it.
 
@@ -18,7 +18,7 @@ Permanent grants live under `/etc/sudoers.d/99-omarchy-permanent-nopasswd-<uid>`
 
 ## On Kaizian
 
-The image installs `omarchy-security-functions` and the commands with the rest of the desktop
+The image installs `kaizian-security-functions` and the commands with the rest of the desktop
 tree, and `chroot/desktop.sh` installs `/etc/tmpfiles.d/omarchy-nopasswd-sudo.conf`, which
 removes every temporary grant (`/etc/sudoers.d/99-omarchy-nopasswd-*`) early at each boot.
 No package manager hook revokes grants before an upgrade: the desktop tree is not an apt

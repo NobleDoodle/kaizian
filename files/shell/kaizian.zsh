@@ -73,7 +73,7 @@ open() ( xdg-open "$@" >/dev/null 2>&1 & )
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
-alias a='omarchy-agent --inline'
+alias a='kaizian-agent --inline'
 alias c='opencode --auto'
 alias cx='printf "\033[2J\033[3J\033[H" && claude --permission-mode auto'
 alias cy='codex --approve-for-me'

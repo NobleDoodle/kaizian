@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# omarchy:summary=Show the current battery status notification
+
+kaizian-notification-send -g 󰁹 -u low "$(kaizian-battery-status)"

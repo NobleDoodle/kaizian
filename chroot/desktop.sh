@@ -94,7 +94,7 @@ desktop_system_commands() {
     # Profiles for pam-auth-update, off until a fingerprint or a security key is set up.
     put pam-configs/kaizian-fingerprint /usr/share/pam-configs/kaizian-fingerprint 0644
     put pam-configs/kaizian-fido2       /usr/share/pam-configs/kaizian-fido2 0644
-    # Ends passwordless sudo at every boot; omarchy-sudo-passwordless grants none without it.
+    # Ends passwordless sudo at every boot; kaizian-sudo-passwordless grants none without it.
     install -D -m 0644 "$OMARCHY/etc/tmpfiles.d/omarchy-nopasswd-sudo.conf" /etc/tmpfiles.d/omarchy-nopasswd-sudo.conf
     # An older install's sudo rule for a command that is gone.
     rm -f /etc/sudoers.d/omarchy-theme-splash /usr/lib/systemd/user/omarchy-boot-notify.service
@@ -110,7 +110,7 @@ desktop_wire() {
     install -D -m 0644 "$HERE/pkg/lib.sh" /usr/share/kaizian/pkg/lib.sh
     rm -f /usr/share/kaizian/pkg/*.map
     install -m 0644 "$HERE"/packages/{kaizian-catalog,upstream-names,kaizian-desktop}.list /usr/share/kaizian/pkg/
-    install -m 0755 "$HERE"/pkg/bin/omarchy-pkg-* "$OMARCHY/bin/"
+    install -m 0755 "$HERE"/pkg/bin/kaizian-pkg-* "$OMARCHY/bin/"
     install -m 0644 "$HERE/files/menu-guards.sh" /usr/share/kaizian/menu-guards.sh
     # Vendor apt repositories added on demand (key fingerprints pinned) and installers for
     # apps published only as release files (pkg/repos, pkg/install).
@@ -135,11 +135,11 @@ desktop_wire() {
     /usr/local/sbin/kaizian-browser-wrap --all || warn "kaizian-browser-wrap failed"
     install -D -m 0644 -t /usr/share/polkit-1/actions "$OMARCHY"/default/polkit/*.policy
 
-    # Commands in /usr/bin, as on Omarchy (its units call /usr/bin/omarchy-*). Never over a Debian file.
-    local f t n=0
-    # Broken links left from commands an older base tree had go first. Twice,
-    # because a kaizian-* link points at its omarchy-* one.
-    for t in /usr/bin/omarchy-* /usr/bin/omarchy-* /usr/bin/kaizian-*; do
+    # Commands in /usr/bin (units and sudo rules call /usr/bin/kaizian-*). Never over a Debian file.
+    local f t n=0 old
+    # Broken links left from commands an older tree had go first. Twice, because an
+    # omarchy-* compatibility link points at its kaizian-* one.
+    for t in /usr/bin/kaizian /usr/bin/kaizian-* /usr/bin/omarchy /usr/bin/omarchy-* /usr/bin/omarchy-*; do
         [[ -L $t && ! -e $t ]] && rm -f "$t"
     done
     for f in "$OMARCHY"/bin/*; do
@@ -147,20 +147,23 @@ desktop_wire() {
         t=/usr/bin/${f##*/}
         if [[ ! -e $t || -L $t ]]; then ln -sf "$f" "$t"; n=$((n + 1)); else warn "kept Debian's $t"; fi
     done
-    info "$n omarchy commands linked into /usr/bin"
-    # Kaizian's names for the same commands (kaizian, kaizian-*): the ones the manual, the
-    # menus and the commands' help show. The omarchy-* names stay for plugins and units.
-    n=0
-    for t in /usr/bin/omarchy /usr/bin/omarchy-*; do
-        [[ -e $t ]] || continue
-        f=/usr/bin/kaizian${t#/usr/bin/omarchy}
-        if [[ ! -e $f || -L $f ]]; then ln -sfn "${t##*/}" "$f"; n=$((n + 1)); fi
-    done
     [[ -x /usr/bin/kaizian ]] || die "no kaizian command"
-    info "$n kaizian commands"
+    info "$n kaizian commands linked into /usr/bin"
+    # The compatibility shim (ROADMAP 2F): the old omarchy-* names, as links to Kaizian's, for
+    # third-party plugins and configs written before the rename. compat/commands.list names them.
+    install -D -m 0644 "$HERE/compat/commands.list" /usr/share/kaizian/compat/commands.list
+    n=0
+    while read -r old; do
+        [[ -z $old || $old == \#* ]] && continue
+        f=kaizian-${old#omarchy-}; t=/usr/bin/$old
+        [[ -e /usr/bin/$f ]] || continue
+        if [[ ! -e $t || -L $t ]]; then ln -sfn "$f" "$t"; n=$((n + 1)); fi
+    done < "$HERE/compat/commands.list"
+    [[ ! -e /usr/bin/omarchy || -L /usr/bin/omarchy ]] && ln -sfn kaizian /usr/bin/omarchy
+    info "$n omarchy-* compatibility links"
     # pkexec matches the polkit policy against this path: a real file, not a link.
-    rm -f /usr/bin/omarchy-pkg-add-curated
-    install -m 0755 "$OMARCHY/bin/omarchy-pkg-add-curated" /usr/bin/omarchy-pkg-add-curated
+    rm -f /usr/bin/kaizian-pkg-add-curated
+    install -m 0755 "$OMARCHY/bin/kaizian-pkg-add-curated" /usr/bin/kaizian-pkg-add-curated
     install -D -m 0644 "$OMARCHY/etc/profile.d/omarchy.sh" /etc/profile.d/omarchy.sh
     mkdir -p /etc/environment.d
     printf 'OMARCHY_PATH=%s\n' "$OMARCHY" > /etc/environment.d/90-omarchy.conf
@@ -238,7 +241,7 @@ desktop_system_config() {
     local cfg=$OMARCHY/install/config
     # The lock screen's password check (/etc/pam.d/omarchy-lock-password).
     OMARCHY_PATH=$OMARCHY OMARCHY_INSTALL_USER=root PATH=$OMARCHY/bin:$PATH \
-        bash "$OMARCHY/bin/omarchy-apply-lock" >/dev/null 2>&1 || true
+        bash "$OMARCHY/bin/kaizian-apply-lock" >/dev/null 2>&1 || true
     [[ -f /etc/pam.d/omarchy-lock-password ]] || die "the lock screen has no PAM service"
     grep -q 'common-account' /etc/pam.d/omarchy-lock-password || die "omarchy-lock-password: not Debian's account stack"
     # Firewall: nothing in, everything out, LocalSend's port open,
@@ -441,7 +444,7 @@ desktop_skel() {
 # kaizian-settings. Commons and Ui link to the desktop shell's modules, so it takes
 # the shell's theme, fonts and text size without being a part of the shell.
 # The agent skills: Kaizian's own (skills/kaizian-*), in the directory
-# omarchy-agent-skills-link links into every agent's
+# kaizian-agent-skills-link links into every agent's
 # skills folder (at first login, and again by its migrations).
 desktop_skills() {
     local d=$OMARCHY/default/agents/skills s
@@ -505,7 +508,7 @@ desktop_user() {
     log "Running the desktop's per-user setup as $USERNAME..."
     local u_home step
     u_home=$(getent passwd "$USERNAME" | cut -d: -f6)
-    # A fresh install has no pending migrations: one marker per migration, as omarchy-migrate reads them.
+    # A fresh install has no pending migrations: one marker per migration, as kaizian-migrate reads them.
     install -d -o "$USERNAME" -g "$USERNAME" "$u_home/.local/state/omarchy/migrations"
     for step in "$OMARCHY"/migrations/*.sh; do
         [[ -f $step ]] && touch "$u_home/.local/state/omarchy/migrations/${step##*/}"
@@ -524,14 +527,14 @@ desktop_user() {
         warn "no theme was set for $USERNAME"
     # The theme above is set headless, which skips the browser policy (it needs root), so
     # Brave would start unthemed until the first theme switch. Write it here, as root, from
-    # the theme's chromium.theme, the way omarchy-theme-set-browser does.
+    # the theme's chromium.theme, the way kaizian-theme-set-browser does.
     local color
     color=$(bash -c 'source "$1/install/helpers/browser-policy.sh"
         f=$2/.local/state/omarchy/current/theme/chromium.theme
         [[ -f $f ]] && browser_policy_theme_hex "$(<"$f")" || printf %s "$BROWSER_POLICY_DEFAULT_COLOR"' \
         _ "$OMARCHY" "$u_home")
     if [[ $color =~ ^#[0-9a-f]{6}$ ]]; then
-        "$OMARCHY/bin/omarchy-theme-set-browser-policy" "${color#\#}" ||
+        "$OMARCHY/bin/kaizian-theme-set-browser-policy" "${color#\#}" ||
             warn "the browser theme color was not written"
         info "browser theme color: $color"
     else

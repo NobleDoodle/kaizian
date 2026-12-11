@@ -1,16 +1,16 @@
-# omarchy-shell
+# kaizian-shell
 
 A single long-running [Quickshell](https://quickshell.org/) instance
 that hosts the Kaizian desktop. The bar, panels, overlays, menus, and
 services all run inside as plugins. Hyprland autostart launches the
-shell via `omarchy-launch-shell`; restart it with `omarchy-restart-shell`.
+shell via `kaizian-launch-shell`; restart it with `kaizian-restart-shell`.
 On a new login the launcher also starts the startup cover, a short-lived
 instance of its own (`shell/startup-cover.qml`).
 
-A restart has a cover too (`shell/restart-cover.qml`): a still of each screen that `omarchy-restart-shell` holds over the desktop while the shell is swapped underneath, and fades out once the fresh shell reports `desktopReady`, so the bar and wallpaper never visibly leave and windows do not resize around a missing bar. The cover takes no input and lets go after four seconds whatever the restart is doing.
+A restart has a cover too (`shell/restart-cover.qml`): a still of each screen that `kaizian-restart-shell` holds over the desktop while the shell is swapped underneath, and fades out once the fresh shell reports `desktopReady`, so the bar and wallpaper never visibly leave and windows do not resize around a missing bar. The cover takes no input and lets go after four seconds whatever the restart is doing.
 
 IPC is the canonical way for CLIs to talk to a running shell —
-`omarchy-shell` forwards a call and fails when the shell is not running
+`kaizian-shell` forwards a call and fails when the shell is not running
 (`-q` makes it quiet best-effort; `OMARCHY_SHELL_IPC_TIMEOUT` bounds the
 wait).
 
@@ -67,9 +67,9 @@ clones it straight into `~/.config/omarchy/plugins/<id>/`; updating is a
 fast-forward pull:
 
 ```bash
-omarchy plugin add https://github.com/acme/omarchy-weather.git
-omarchy plugin update                # fetches, shows a diff, fast-forwards
-omarchy plugin remove acme.weather
+kaizian plugin add https://github.com/acme/omarchy-weather.git
+kaizian plugin update                # fetches, shows a diff, fast-forwards
+kaizian plugin remove acme.weather
 ```
 
 **Setup › Plugins** offers Enable, Disable, Add, Clone, and Remove. Enable and
@@ -92,27 +92,27 @@ switched off under `disabledPlugins[]`. A full bar has no off state: enabling
 one replaces the active bar, and it is therefore never offered under Disable.
 Bar widgets may set `barWidget.defaultSection` to `left`, `centerBegin`, `centerEnd`, `tray`, or `right`; widgets that omit it default to `centerEnd`, beside the center box rather than in it. A manifest's `center` means beside the clock and lands in `centerEnd` too, so a new widget never pushes the clock off center.
 
-Plugins run as **unsandboxed code** inside `omarchy-shell`. Adding warns you before cloning, plugins land disabled so you can review the code before `omarchy plugin enable`, and updates show a diff before touching anything. Commands confirm in a terminal even when given arguments; without one they refuse rather than guess. Add `--yes` to skip every prompt (the path for scripts and agents). The scoped interfaces remove direct access to authentication services and avoid handing generic cross-plugin service factories to replacement bars, but visual plugins can still traverse ordinary objects in their shared QML scene. Plugin code also has the same user-level file and process access as the shell.
+Plugins run as **unsandboxed code** inside `kaizian-shell`. Adding warns you before cloning, plugins land disabled so you can review the code before `kaizian plugin enable`, and updates show a diff before touching anything. Commands confirm in a terminal even when given arguments; without one they refuse rather than guess. Add `--yes` to skip every prompt (the path for scripts and agents). The scoped interfaces remove direct access to authentication services and avoid handing generic cross-plugin service factories to replacement bars, but visual plugins can still traverse ordinary objects in their shared QML scene. Plugin code also has the same user-level file and process access as the shell.
 
 You can still install by hand: drop a plugin into
-`~/.config/omarchy/plugins/<id>/`, run `omarchy-shell shell rescanPlugins`, then
-`omarchy plugin enable <id>`. A bar widget starts in its declared default
-section; enabling a full bar replaces the one in use. `omarchy bar` drives the
+`~/.config/omarchy/plugins/<id>/`, run `kaizian-shell shell rescanPlugins`, then
+`kaizian plugin enable <id>`. A bar widget starts in its declared default
+section; enabling a full bar replaces the one in use. `kaizian bar` drives the
 bar from the CLI — `use | reset | defaults | position | background | put |
 move | set | get`, with placement flags such as `--section` and `--index`.
-The lower-level IPC methods remain available through `omarchy-shell shell ...`.
+The lower-level IPC methods remain available through `kaizian-shell shell ...`.
 
 ## Keeping the clock current
 
 The clock's `WallClock` moves only on its next whole-minute tick (whole-second with a seconds format), and its Qt timer counts on `CLOCK_MONOTONIC`. So after a resume, a stepped clock or a new timezone the label keeps the old time until that tick, up to a minute later. `omarchy-clock-resync.timer` closes that gap without a process or a poll. `omarchy-settings` ships it and `omarchy-clock-resync.service` in `/usr/lib/systemd/user`; first-run enables the timer on new installs and a migration enables it on existing ones.
 
-`OnClockChange=yes` makes the user manager wait on a `timerfd` created with `TFD_TIMER_CANCEL_ON_SET`. The kernel cancels that timerfd when `CLOCK_REALTIME` jumps against `CLOCK_MONOTONIC`, which a resume from suspend, an NTP step, `settimeofday` and `timedatectl set-time` all do. `OnTimezoneChange=yes` fires when `/etc/localtime` is replaced or relinked, which `timedatectl set-timezone` and `ln -sf` both do. The timer starts the service, which runs `omarchy-shell -q omarchy.clock resync`.
+`OnClockChange=yes` makes the user manager wait on a `timerfd` created with `TFD_TIMER_CANCEL_ON_SET`. The kernel cancels that timerfd when `CLOCK_REALTIME` jumps against `CLOCK_MONOTONIC`, which a resume from suspend, an NTP step, `settimeofday` and `timedatectl set-time` all do. `OnTimezoneChange=yes` fires when `/etc/localtime` is replaced or relinked, which `timedatectl set-timezone` and `ln -sf` both do. The timer starts the service, which runs `kaizian-shell -q omarchy.clock resync`.
 
 `resync` makes the label's `WallClock` and the calendar's re-read the time and arm their next tick from now. Unlike `refresh`, it leaves a month the user is browsing in the calendar where it is. A plugin with a clock of its own can register an IPC method that does the same and have a user unit call it.
 
 ## Elsewhen
 
-Elsewhen (`omarchy.elsewhen`), the world clock, is a first-party plugin in `shell/plugins/panels/elsewhen/`; [`elsewhen.md`](elsewhen.md) covers how it works. It shipped as the separate `elsewhen` package under the id `omacom.elsewhen` until it moved in. New installs place it immediately after the clock, before Weather; the placement migration uses `omarchy bar put omarchy.elsewhen --after omarchy.clock`, which preserves an existing placement and uses Elsewhen's normal right-side placement if the clock is absent. With no shell to ask, as in an update from a TTY, it skips the placement rather than failing the update. A later migration renames existing `omacom.elsewhen` entries in `shell.json`, keeping their settings, and removes the retired package and any dev-checkout link to its `/usr/share/omarchy` path, leaving links and checkouts the user made alone.
+Elsewhen (`omarchy.elsewhen`), the world clock, is a first-party plugin in `shell/plugins/panels/elsewhen/`; [`elsewhen.md`](elsewhen.md) covers how it works. It shipped as the separate `elsewhen` package under the id `omacom.elsewhen` until it moved in. New installs place it immediately after the clock, before Weather; the placement migration uses `kaizian bar put omarchy.elsewhen --after omarchy.clock`, which preserves an existing placement and uses Elsewhen's normal right-side placement if the clock is absent. With no shell to ask, as in an update from a TTY, it skips the placement rather than failing the update. A later migration renames existing `omacom.elsewhen` entries in `shell.json`, keeping their settings, and removes the retired package and any dev-checkout link to its `/usr/share/omarchy` path, leaving links and checkouts the user made alone.
 
 ## IPC
 
@@ -138,7 +138,7 @@ or `omarchy.power`. There is no `bar` target.
 | `cycleInput <next\|back>`             | switch to the next or previous input method or layout (Super+I, Super+Shift+I); `not running` without the input reader |
 | `setPluginEnabled <id> <"true"\|…>`   | flip enabled bit (`ok` / `unknown`) |
 | `enablePlugin <id> <placementJson>`   | enable and place in one mutation |
-| `putBarWidget <id> <placementJson>`   | place a widget only where absent (`omarchy bar put`) |
+| `putBarWidget <id> <placementJson>`   | place a widget only where absent (`kaizian bar put`) |
 | `moveBarWidget <id> <placementJson>`  | move a configured widget        |
 | `setBarWidget <id> <key> <valueJson> <selectorJson>` | set an inline widget option |
 | `listPlugins`                         | JSON of every discovered plugin |
@@ -197,7 +197,7 @@ Rules:
 7. `idle.screensaver` and `idle.lock` are seconds since user idle began.
 8. `version: 1` is required.
 
-The bar's sections run along it in the order `left`, `centerBegin`, `center`, `centerEnd`, `right`. `center` is a box in the middle of the bar whose widgets are centered as one group; `centerBegin` and `centerEnd` hang off its two edges and move out as it grows. An empty box takes no room, so the two meet in the middle of the bar. While a widget is dragged, the other widgets make room for it where it would land, and it gives up its own room unless it would land back there; the box shows as an outline, or a line across the bar when empty, that it can be dropped into or beside, and grows to take in a widget that would land in it. A drop within the bar's thickness of an empty box's middle lands in it. The tray's drawer, which opens while a widget is dragged, holds the tray section the same way: it shows as an outline, or a line when empty, and a drop over it, or within half the bar's thickness of it, lands in it. A layout written from elsewhere during a drag (`omarchy bar move`, a hand edit) that moves widgets about makes the drag let go, and the layout stays as written.
+The bar's sections run along it in the order `left`, `centerBegin`, `center`, `centerEnd`, `right`. `center` is a box in the middle of the bar whose widgets are centered as one group; `centerBegin` and `centerEnd` hang off its two edges and move out as it grows. An empty box takes no room, so the two meet in the middle of the bar. While a widget is dragged, the other widgets make room for it where it would land, and it gives up its own room unless it would land back there; the box shows as an outline, or a line across the bar when empty, that it can be dropped into or beside, and grows to take in a widget that would land in it. A drop within the bar's thickness of an empty box's middle lands in it. The tray's drawer, which opens while a widget is dragged, holds the tray section the same way: it shows as an outline, or a line when empty, and a drop over it, or within half the bar's thickness of it, lands in it. A layout written from elsewhere during a drag (`kaizian bar move`, a hand edit) that moves widgets about makes the drag let go, and the layout stays as written.
 
 `config/omarchy/shell.json` describes the fresh-install state. When no
 user `shell.json` exists, defaults are used verbatim. Once the user
@@ -207,7 +207,7 @@ customizes, `shell.json` is canonical — there is no deep-merge.
 (next section). Both are current — they answer different questions. A
 machine-level `~/.config/omarchy/shell.toml` is watched live by the
 shell and its keys win over the active theme's `shell.toml`, so
-overrides like `omarchy display text size` survive theme switches.
+overrides like `kaizian display text size` survive theme switches.
 
 ## Theme tokens
 
@@ -233,7 +233,7 @@ sizing in `themes/<name>/shell.toml`. Defaults are generated from
 `default/themed/shell.toml.tpl`; a theme may also drop a hand-written
 `shell.toml` next to its `colors.toml` to replace the generated file,
 or override a single section with `shell.<section>.toml`, merged in by
-`omarchy-theme-set-templates` (see [`theming.md`](theming.md)).
+`kaizian-theme-set-templates` (see [`theming.md`](theming.md)).
 
 `colors.toml` uses `foreground` and `background` for the foundational
 text/background palette, exposed to QML as `Commons.Color.foreground` and
@@ -252,7 +252,7 @@ The shell exposes these tokens to QML via three singletons in
   state tokens/helpers, spacing (`Style.spacing.*` / `Style.space(px)`),
   the type scale (`Style.font.*`), bar dimensions
   (`Style.bar.sizeHorizontal` / `Style.bar.sizeVertical`), and motion:
-  `Style.duration(ms)`, which every animation length goes through and which returns 0 when `omarchy toggle animations` has turned Hyprland's animations off (`Style.reduceMotion`), and `Style.easeOut`, the strong ease-out curve (`cubic-bezier(0.23, 1, 0.32, 1)`) for movement and entrances, used as `easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut`. [`agents/skills/motion.md`](../agents/skills/motion.md) has the rules for using them.
+  `Style.duration(ms)`, which every animation length goes through and which returns 0 when `kaizian toggle animations` has turned Hyprland's animations off (`Style.reduceMotion`), and `Style.easeOut`, the strong ease-out curve (`cubic-bezier(0.23, 1, 0.32, 1)`) for movement and entrances, used as `easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut`. [`agents/skills/motion.md`](../agents/skills/motion.md) has the rules for using them.
 - `Border` — border-spec helpers for QML surfaces. Use with
   `BorderSurface` from `qs.Ui` when a border should honor shell theme
   gradients or per-side widths. `Commons.Color.<section>.border` is only the
@@ -401,7 +401,7 @@ Recognized override keys: `base-size`, `caption`, `body-small`,
 `base-size` has no upper clamp; the shell only floors it at **1px** to
 avoid nonsensical zero/negative sizes. Per-token overrides aren't clamped
 either. The shell font family is the fontconfig `monospace` alias —
-themes don't set it, the user does via `omarchy font set <name>`.
+themes don't set it, the user does via `kaizian font set <name>`.
 
 ### Bar size
 

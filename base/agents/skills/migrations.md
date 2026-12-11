@@ -14,8 +14,8 @@ Migrations live in:
 migrations/*.sh
 ```
 
-They run as the current Kaizian user through `omarchy-migrate`, normally during
-`omarchy update`. A migration may touch user/session state (`~/.config`,
+They run as the current Kaizian user through `kaizian-migrate`, normally during
+`kaizian update`. A migration may touch user/session state (`~/.config`,
 `~/.local`, user systemd, browser/editor prefs, DBus/session state), and may also
 perform machine-wide repairs when needed.
 
@@ -33,16 +33,16 @@ that and no-op.
 
 ## When migrations run
 
-### During `omarchy update`
+### During `kaizian update`
 
-`omarchy update` is the normal update path. It runs package updates, then:
+`kaizian update` is the normal update path. It runs package updates, then:
 
 ```bash
-omarchy-migrate
-omarchy-hook post-update
+kaizian-migrate
+kaizian-hook post-update
 ```
 
-`omarchy-migrate` waits for any active apt or dpkg run to finish, then runs
+`kaizian-migrate` waits for any active apt or dpkg run to finish, then runs
 all pending migrations for the current user in the visible update terminal.
 
 ### At login
@@ -51,17 +51,17 @@ Every graphical login starts `omarchy-migrate-notify.service` after
 `graphical-session.target`. The notifier checks:
 
 ```bash
-omarchy-migrate --pending
+kaizian-migrate --pending
 ```
 
-It stays silent while `omarchy update` holds its lock, since that update applies
+It stays silent while `kaizian update` holds its lock, since that update applies
 the pending migrations itself.
 
 If that user has pending migrations, it shows a notification that opens a
 terminal for:
 
 ```bash
-omarchy-migrate
+kaizian-migrate
 ```
 
 The notifier never runs migrations silently in the background.
@@ -71,15 +71,15 @@ updated with `sudo apt full-upgrade` directly, and any second user on the machin
 and therefore still missing after another user updated.
 
 Login is the only trigger on purpose. Watching the packaged migration directory
-also fires during a normal `omarchy update`, which prompts for migrations that
-`omarchy-migrate` is about to run in the visible update terminal.
+also fires during a normal `kaizian update`, which prompts for migrations that
+`kaizian-migrate` is about to run in the visible update terminal.
 
 ### Manually
 
 Users can safely run:
 
 ```bash
-omarchy-migrate
+kaizian-migrate
 ```
 
 at any time. Already-completed migrations are skipped.
@@ -89,7 +89,7 @@ at any time. Already-completed migrations are skipped.
 Use:
 
 ```bash
-omarchy-migrate --pending
+kaizian-migrate --pending
 ```
 
 Exit behavior:
@@ -108,7 +108,7 @@ Output is one pending migration per line:
 Use the helper:
 
 ```bash
-omarchy-dev-add-migration --no-edit
+kaizian-dev-add-migration --no-edit
 ```
 
 This creates:
@@ -126,12 +126,12 @@ New migration format:
 - Use `$OMARCHY_PATH` to reference the Kaizian directory.
 - Be idempotent. Check existing state before changing it.
 - Migrations are strictly ordered and synchronous. A migration that cannot finish must exit non-zero, remain pending, and stop the queue; never mark later migrations complete against state an earlier migration has not established.
-- A migration waiting on a package that has not landed yet (a settings package still declaring what it changes, say) exits `75` with a line saying what it waits for. It stays pending and stops the queue like a failure, but `omarchy update` carries on, and the next update or login runs it again. A dev checkout routinely runs ahead of its packages, so a plain failure there would break every update until the package is rebuilt. Any other non-zero exit is a real failure and stops the update.
-- Use helper commands such as `omarchy-cmd-present`, `omarchy-cmd-missing`,
-  `omarchy-pkg-add`, `omarchy-pkg-drop`, `omarchy-pkg-present`, and
-  `omarchy-pkg-missing` when appropriate.
-- Don't stop the update to ask the user to close an app. When a change can only land while an app is closed (a running browser writes its own Preferences back over it), queue an Kaizian command that finishes it with `omarchy-provision-next-boot add <omarchy-command>` and `omarchy-state set reboot-required`. Hyprland's start runs the queue before the user opens anything, and a command that fails stays queued for the next login.
-- Never restart the Kaizian shell. `omarchy update` restarts it unconditionally
+- A migration waiting on a package that has not landed yet (a settings package still declaring what it changes, say) exits `75` with a line saying what it waits for. It stays pending and stops the queue like a failure, but `kaizian update` carries on, and the next update or login runs it again. A dev checkout routinely runs ahead of its packages, so a plain failure there would break every update until the package is rebuilt. Any other non-zero exit is a real failure and stops the update.
+- Use helper commands such as `kaizian-cmd-present`, `kaizian-cmd-missing`,
+  `kaizian-pkg-add`, `kaizian-pkg-drop`, `kaizian-pkg-present`, and
+  `kaizian-pkg-missing` when appropriate.
+- Don't stop the update to ask the user to close an app. When a change can only land while an app is closed (a running browser writes its own Preferences back over it), queue an Kaizian command that finishes it with `kaizian-provision-next-boot add <omarchy-command>` and `kaizian-state set reboot-required`. Hyprland's start runs the queue before the user opens anything, and a command that fails stays queued for the next login.
+- Never restart the Kaizian shell. `kaizian update` restarts it unconditionally
   after migrations run, and the login-time shell already runs current code and
   hot-reloads `shell.json` edits.
 - Raw `apt-get`, `command -v`, and direct config edits are acceptable when
@@ -161,13 +161,13 @@ To rerun a migration locally, remove its marker and run the migrator:
 
 ```bash
 rm ~/.local/state/omarchy/migrations/<migration>.sh
-omarchy-migrate
+kaizian-migrate
 ```
 
-Don't add a test for a migration under `test/`. It runs once per machine and is frozen once it ships, so the test stops guarding anything. If a migration needs logic worth testing, put that logic in a `bin/` command the migration calls and test the command. Tests of `omarchy-migrate`, the login notifier, and `omarchy-upgrade-to-quattro` stay.
+Don't add a test for a migration under `test/`. It runs once per machine and is frozen once it ships, so the test stops guarding anything. If a migration needs logic worth testing, put that logic in a `bin/` command the migration calls and test the command. Tests of `kaizian-migrate`, the login notifier, and `omarchy-upgrade-to-quattro` stay.
 
 Kaizian 4.0 is upgraded through `bin/omarchy-upgrade-to-quattro`, not through the
 normal migration runner. Do not add compatibility migrations for old installer
 layouts; put pre-4 package-layout transition work in the upgrade command instead.
 
-Clearing a privileged file that a retired installer left on disk is the exception, and belongs in a migration whether or not that installer was part of a package layout transition. The upgrade command only runs on a machine still making the 3 to 4 crossing, so anything put there never reaches an install that crossed already, and it never runs at all for an installer that was retired on its own — while the file the installer wrote is still sitting on those machines. The upgrade command finishes by running `omarchy-migrate` (`run_post_upgrade_migrations`), so one migration reaches every population; a copy in the upgrade command would only be a second copy of the same predicate to keep correct. Such a migration must name the defect it clears and match what the old installer actually produced before deleting it. Leave safe administrator-authored files alone; if one still contains the vulnerable privileged action, preserve it under an inactive name rather than discarding custom content or leaving the action executable. A user config that depends on the same retired compatibility path may be repaired in that migration when doing so eliminates an overlapping migration, but only by matching and replacing the exact legacy path while preserving the rest of the file.
+Clearing a privileged file that a retired installer left on disk is the exception, and belongs in a migration whether or not that installer was part of a package layout transition. The upgrade command only runs on a machine still making the 3 to 4 crossing, so anything put there never reaches an install that crossed already, and it never runs at all for an installer that was retired on its own — while the file the installer wrote is still sitting on those machines. The upgrade command finishes by running `kaizian-migrate` (`run_post_upgrade_migrations`), so one migration reaches every population; a copy in the upgrade command would only be a second copy of the same predicate to keep correct. Such a migration must name the defect it clears and match what the old installer actually produced before deleting it. Leave safe administrator-authored files alone; if one still contains the vulnerable privileged action, preserve it under an inactive name rather than discarding custom content or leaving the action executable. A user config that depends on the same retired compatibility path may be repaired in that migration when doing so eliminates an overlapping migration, but only by matching and replacing the exact legacy path while preserving the rest of the file.

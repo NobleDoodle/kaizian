@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# Kaizian's package layer behind the omarchy-pkg-* commands: resolves a name through
+# Kaizian's package layer behind the kaizian-pkg-* commands: resolves a name through
 # Kaizian's catalog (kaizian-catalog.list in /usr/share/kaizian/pkg) and installs the Debian
 # packages (apt), a vendor repository's, an agent CLI (mise or the vendor's installer), or
 # says plainly that Kaizian does not have it yet. An upstream (Arch) name, as a third-party
 # plugin may ask for, is translated first (upstream-names.list). Names in neither are taken
 # as Debian names.
-# Sourced by the commands in pkg/bin (installed over $OMARCHY_PATH/bin/omarchy-pkg-*).
+# Sourced by the commands in pkg/bin (installed over $OMARCHY_PATH/bin/kaizian-pkg-*).
 
 KZ_PKG_DIR=${KZ_PKG_DIR:-/usr/share/kaizian/pkg}
 KZ_SUITE=${KZ_SUITE:-trixie}
@@ -48,7 +48,7 @@ kz_repo_get() { awk -v k="$2" 'index($0, k "=") == 1 { print substr($0, length(k
 # against the pinned fingerprint. A source for the same URI already there is kept.
 kz_repo_ensure() {
     local id=$1 f=$KZ_PKG_DIR/repos/$1.repo uris key_url fpr keyring sources tmp got comps arch v
-    [[ -f $f ]] || { echo "omarchy-pkg-add: no repository definition for $id" >&2; return 1; }
+    [[ -f $f ]] || { echo "kaizian-pkg-add: no repository definition for $id" >&2; return 1; }
     uris=$(kz_repo_get "$id" URIS)
     v=$(kz_repo_get "$id" NO_REPO_ADD)
     [[ -n $v && ! -f $v ]] && printf 'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n' | kz_root tee "$v" >/dev/null
@@ -62,11 +62,11 @@ kz_repo_ensure() {
     comps=$(kz_repo_get "$id" COMPONENTS) arch=$(kz_repo_get "$id" ARCH)
     echo "Adding the $id apt repository ($uris)..."
     tmp=$(mktemp -d)
-    curl -fsSL --retry 3 -o "$tmp/key" "$key_url" || { rm -rf "$tmp"; echo "omarchy-pkg-add: could not fetch $key_url" >&2; return 1; }
+    curl -fsSL --retry 3 -o "$tmp/key" "$key_url" || { rm -rf "$tmp"; echo "kaizian-pkg-add: could not fetch $key_url" >&2; return 1; }
     got=$(gpg --batch --quiet --homedir "$tmp" --show-keys --with-colons "$tmp/key" 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
     if [[ $got != "$fpr" ]]; then
         rm -rf "$tmp"
-        echo "omarchy-pkg-add: $id's signing key is $got, not the pinned $fpr: not added" >&2
+        echo "kaizian-pkg-add: $id's signing key is $got, not the pinned $fpr: not added" >&2
         return 1
     fi
     gpg --batch --quiet --homedir "$tmp" --import "$tmp/key" 2>/dev/null
@@ -87,7 +87,7 @@ kz_repo_ensure() {
 # published only as release files (tarballs, a .deb on GitHub). Installs run as root.
 kz_script() {
     local f=$KZ_PKG_DIR/install/$1.sh
-    [[ -f $f ]] || { echo "omarchy-pkg-add: no installer for $1" >&2; return 1; }
+    [[ -f $f ]] || { echo "kaizian-pkg-add: no installer for $1" >&2; return 1; }
     case $2 in
         present) KZ_PKG_DIR=$KZ_PKG_DIR bash "$f" present ;;
         *)       kz_root env KZ_PKG_DIR="$KZ_PKG_DIR" bash "$f" "$2" ;;
@@ -178,14 +178,14 @@ kz_apt_install() {   # kz_apt_install <apt|bp> deb...
 kz_agent_install() {   # kz_agent_install <command> <recipe>
     local cmd=$1 recipe=$2 tool shim tmp
     if ((EUID == 0)); then
-        echo "omarchy-pkg-add: agent CLIs install for your desktop user; run this without sudo." >&2
+        echo "kaizian-pkg-add: agent CLIs install for your desktop user; run this without sudo." >&2
         return 1
     fi
     mkdir -p "$HOME/.local/bin"
     case $recipe in
         mise:*)
             tool=${recipe#mise:}
-            command -v mise >/dev/null || { echo "omarchy-pkg-add: mise is missing" >&2; return 1; }
+            command -v mise >/dev/null || { echo "kaizian-pkg-add: mise is missing" >&2; return 1; }
             # npm tools run on mise's Node LTS: Debian's Node is older than some agents need.
             if [[ $tool == npm:* ]] && ! mise which node >/dev/null 2>&1; then
                 MISE_MINIMUM_RELEASE_AGE=0 mise use -g --quiet node@lts || return 1
@@ -195,7 +195,7 @@ kz_agent_install() {   # kz_agent_install <command> <recipe>
             # A link to mise's shim puts the command on PATH even where mise is not activated
             # (launchers, Omarchy's checks), and keeps working across upgrades.
             shim=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims/$cmd
-            [[ -x $shim ]] || { echo "omarchy-pkg-add: $tool installed no $cmd" >&2; return 1; }
+            [[ -x $shim ]] || { echo "kaizian-pkg-add: $tool installed no $cmd" >&2; return 1; }
             ln -sfn "$shim" "$HOME/.local/bin/$cmd"
             ;;
         gh:*)
@@ -223,7 +223,7 @@ kz_agent_install() {   # kz_agent_install <command> <recipe>
             if [[ -z $bin ]] && [[ $(find "$dir" -type f -perm -u+x | wc -l) == 1 ]]; then
                 bin=$(find "$dir" -type f -perm -u+x)
             fi
-            [[ -n $bin ]] || { echo "omarchy-pkg-add: no $cmd in $repo's release" >&2; return 1; }
+            [[ -n $bin ]] || { echo "kaizian-pkg-add: no $cmd in $repo's release" >&2; return 1; }
             chmod 0755 "$bin"
             ln -sfn "$bin" "$HOME/.local/bin/$cmd"
             ;;
@@ -238,7 +238,7 @@ kz_agent_install() {   # kz_agent_install <command> <recipe>
             rm -f "$tmp"
             ((rc == 0)) || return 1
             ;;
-        *) echo "omarchy-pkg-add: unknown recipe $recipe" >&2; return 1 ;;
+        *) echo "kaizian-pkg-add: unknown recipe $recipe" >&2; return 1 ;;
     esac
     PATH=$HOME/.local/bin:$PATH kz_agent_path "$cmd" >/dev/null
 }

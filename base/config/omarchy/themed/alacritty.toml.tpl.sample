@@ -29,7 +29,7 @@
 #   Semantic aliases are also available: {{ background }}, {{ foreground }}, {{ red }}, {{ green }},
 #   {{ yellow }}, {{ blue }}, {{ magenta }}, {{ cyan }}, {{ muted }} and the
 #   {{ bright_* }} variants. The two forms are kept in sync by
-#   bin/omarchy-theme-set-templates.
+#   bin/kaizian-theme-set-templates.
 #
 # VARIABLE MODIFIERS:
 #   {{ variable_strip }} - Hex color without the # prefix (e.g., "1a1b26")

@@ -1,4 +1,4 @@
--- Workspace modes for omarchy-hyprland-workspace-layout-toggle.
+-- Workspace modes for kaizian-hyprland-workspace-layout-toggle.
 --
 -- Hyprland has dwindle and scrolling as tiled layouts, but nothing that floats a
 -- whole workspace: it reports a workspace's `tiledLayout` and takes an unknown
@@ -444,7 +444,7 @@ end
 
 local function theme_colors()
   local colors = {}
-  -- omarchy-theme-set writes the current theme under ~/.local/state whatever
+  -- kaizian-theme-set writes the current theme under ~/.local/state whatever
   -- XDG_STATE_HOME says, and Hyprland loads the theme's own config from there.
   local file = io.open(paths.home .. "/.local/state/omarchy/current/theme/colors.toml", "r")
 
@@ -553,10 +553,10 @@ local function titlebars()
   for _, button in ipairs({
     { icon = "×", shape = "close", action = "hyprctl dispatch 'hl.dsp.window.close({ " .. window .. " })'" },
     -- Tiling takes the titlebar away, so Super + T is the way back.
-    { icon = "◫", shape = "tile", action = "omarchy-hyprland-window-tile %WINDOW%" },
+    { icon = "◫", shape = "tile", action = "kaizian-hyprland-window-tile %WINDOW%" },
     { icon = "□", shape = "maximize", action = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"toggle\", " .. window .. " })'" },
     -- Minimized windows wait in the dock, which brings them back.
-    { icon = "−", shape = "minimize", action = "omarchy-hyprland-window-minimize %WINDOW%" },
+    { icon = "−", shape = "minimize", action = "kaizian-hyprland-window-minimize %WINDOW%" },
   }) do
     hl.plugin.hyprbars.add_button({
       bg_color = "rgba(00000000)",

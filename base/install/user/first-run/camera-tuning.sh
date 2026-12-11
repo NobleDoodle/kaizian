@@ -6,4 +6,4 @@
 
 set -euo pipefail
 
-omarchy-camera-tuning on
+kaizian-camera-tuning on

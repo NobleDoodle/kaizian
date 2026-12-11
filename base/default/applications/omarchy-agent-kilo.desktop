@@ -2,7 +2,7 @@
 Version=1.0
 Name=Kilo
 Comment=Start Kilo in a terminal
-Exec=omarchy-agent --agent kilo --app-id=org.omarchy.kilo
+Exec=kaizian-agent --agent kilo --app-id=org.omarchy.kilo
 Icon=omarchy-agent-kilo
 X-Omarchy-Titlebar-Icon=omarchy-agent-kilo-logo
 StartupWMClass=org.omarchy.kilo

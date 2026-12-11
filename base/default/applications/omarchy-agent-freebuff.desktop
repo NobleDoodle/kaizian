@@ -2,7 +2,7 @@
 Version=1.0
 Name=Freebuff
 Comment=Start Freebuff in a terminal
-Exec=omarchy-agent --agent freebuff --app-id=org.omarchy.freebuff
+Exec=kaizian-agent --agent freebuff --app-id=org.omarchy.freebuff
 Icon=omarchy-agent-freebuff
 X-Omarchy-Titlebar-Icon=omarchy-agent-freebuff-logo
 StartupWMClass=org.omarchy.freebuff

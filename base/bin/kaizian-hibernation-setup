@@ -1,0 +1,102 @@
+#!/bin/bash
+
+# omarchy:summary=Set up hibernation with swap and boot resume configuration
+# omarchy:requires-sudo=true
+# omarchy:args=[--force] [--no-rebuild]
+
+# A swapfile as big as the memory, in a subvolume of its own (@swap, beside @home and the
+# others, so snapshots and restores leave it alone), and where to find it again at boot:
+# RESUME= for initramfs-tools, resume= and resume_offset= on Limine's kernel command line.
+
+set -euo pipefail
+
+FORCE=false
+NO_REBUILD=false
+for arg in "$@"; do
+  case "$arg" in
+    --force) FORCE=true ;;
+    --no-rebuild) NO_REBUILD=true ;;
+    *) echo "Usage: kaizian-hibernation-setup [--force] [--no-rebuild]" >&2; exit 2 ;;
+  esac
+done
+
+RESUME_CONF="/etc/initramfs-tools/conf.d/resume"
+SWAP_FILE="/swap/swapfile"
+
+if kaizian-sleep-disabled; then
+  echo "Hibernation is turned off on this machine" >&2
+  exit 0
+elif [[ ! -f /sys/power/image_size || " $(cat /sys/power/state 2>/dev/null) " != *" disk "* ]]; then
+  echo "This machine's kernel does not allow hibernation" >&2
+  exit 0
+elif [[ $(kaizian-boot-backend) == none || $(findmnt -no FSTYPE /) != btrfs ]]; then
+  echo "Hibernation needs Kaizian's Limine boot menu and a Btrfs system disk" >&2
+  exit 0
+elif kaizian-hibernation-available && [[ $(kaizian-boot-cmdline get resume) == *resume_offset=[0-9]* ]]; then
+  echo "Hibernation is already set up"
+  exit 0
+fi
+
+if ! $FORCE; then
+  memory=$(LC_ALL=C free --human | awk '/Mem/ { print $2 }')
+  gum confirm "Use $memory on boot drive to make hibernation available?" || exit 0
+fi
+
+root_device=$(findmnt -no SOURCE / | sed 's/\[.*\]//')
+root_uuid=$(findmnt -no UUID /)
+
+if ! mountpoint -q /swap; then
+  echo "Creating the swap subvolume"
+  top=$(mktemp -d)
+  sudo mount -o subvolid=5 "$root_device" "$top"
+  trap 'sudo umount "$top" && rmdir "$top"' EXIT
+  [[ -d $top/@swap ]] || sudo btrfs subvolume create "$top/@swap"
+  sudo umount "$top" && rmdir "$top"
+  trap - EXIT
+  sudo mkdir -p /swap
+  if ! grep -qE '^[^#]+[[:space:]]/swap[[:space:]]' /etc/fstab; then
+    sudo cp -a /etc/fstab "/etc/fstab.$(date +%Y%m%d%H%M%S).back"
+    printf '\n# Swapfile for hibernation\nUUID=%s  /swap  btrfs  noatime,nofail,subvol=@swap 0 0\n%s none swap defaults,nofail,pri=0 0 0\n' \
+      "$root_uuid" "$SWAP_FILE" | sudo tee -a /etc/fstab >/dev/null
+  fi
+  sudo systemctl daemon-reload
+  sudo mount /swap
+fi
+
+if ! sudo swaplabel "$SWAP_FILE" &>/dev/null; then
+  echo "Creating the swapfile"
+  sudo btrfs filesystem mkswapfile -s "$(awk '/MemTotal/ { print $2 }' /proc/meminfo)k" "$SWAP_FILE"
+fi
+swapon --show=NAME --noheadings | grep -qxF "$SWAP_FILE" || sudo swapon -p 0 "$SWAP_FILE"
+
+if ! sudo install -Dm755 -o root -g root "$OMARCHY_PATH/default/systemd/system-sleep/keyboard-backlight" \
+  /usr/lib/systemd/system-sleep/keyboard-backlight; then
+  echo "Could not install the keyboard-backlight system-sleep hook" >&2
+  exit 1
+fi
+
+# A mapper name is the disk's on every boot; a kernel name can be another disk's, its UUID not.
+if [[ $root_device == /dev/mapper/* ]]; then resume=$root_device; else resume="UUID=$root_uuid"; fi
+offset=$(sudo btrfs inspect-internal map-swapfile -r "$SWAP_FILE")
+[[ $offset =~ ^[0-9]+$ ]] || { echo "Could not find where $SWAP_FILE is on the disk" >&2; exit 1; }
+sudo kaizian-boot-cmdline set resume "resume=$resume" "resume_offset=$offset"
+
+# Use the ACPI alarm for RTC wakeup on s2idle systems (needed for suspend-then-hibernate)
+if grep -q "\[s2idle\]" /sys/power/mem_sleep 2>/dev/null; then
+  sudo kaizian-boot-cmdline set rtc-alarm rtc_cmos.use_acpi_alarm=1
+fi
+
+printf 'RESUME=%s\n' "$resume" | sudo tee "$RESUME_CONF" >/dev/null
+
+if ! $NO_REBUILD; then
+  echo "Rebuilding the boot images..."
+  if ! sudo kaizian-boot-rebuild; then
+    sudo rm -f "$RESUME_CONF"
+    echo "Could not rebuild the boot images; run kaizian-hibernation-setup again once that is fixed" >&2
+    exit 1
+  fi
+fi
+
+if ! $FORCE && ! $NO_REBUILD && gum confirm "Reboot to enable hibernation?"; then
+  kaizian-system reboot
+fi

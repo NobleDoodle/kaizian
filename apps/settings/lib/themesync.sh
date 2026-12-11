@@ -40,7 +40,7 @@ themesync_poll() {
   systemctl --user is-active --quiet hyprchromad.service && service=true || service=false
   # Kaizian themes Qt itself (qtengine), so Qt/KDE is locked off there.
   qt_locked=false
-  [[ -e ${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-theme-set-qt ]] && qt_locked=true
+  [[ -e ${OMARCHY_PATH:-/usr/share/omarchy}/bin/kaizian-theme-set-qt ]] && qt_locked=true
   icons=$(timeout 15 "$THEMESYNC_BIN" icons status 2>/dev/null)
   jq -e 'type == "object"' >/dev/null 2>&1 <<<"$icons" || icons='{}'
   jq -nc --arg version "$version" --argjson service "$service" --argjson qtLocked "$qt_locked" \

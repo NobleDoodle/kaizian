@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# omarchy:summary=Edit, set, or reset screensaver branding
+# omarchy:group=branding
+# omarchy:name=screensaver
+# omarchy:args=<image|text|reset>
+# omarchy:examples=kaizian branding screensaver image | kaizian branding screensaver text | kaizian branding screensaver reset
+
+set -euo pipefail
+
+case "${1:-}" in
+image)
+  image=$(kaizian-file-select --title "$(kaizian-i18n branding.pickScreensaverImage)" --extensions "png svg")
+  if kaizian-transcode-ascii "$image" ~/.config/omarchy/branding/screensaver.txt; then
+    kaizian-launch-screensaver force >/dev/null 2>&1
+  fi
+  ;;
+text)
+  kaizian-launch-editor ~/.config/omarchy/branding/screensaver.txt >/dev/null 2>&1 && kaizian-launch-screensaver force >/dev/null 2>&1
+  ;;
+reset)
+  cp "$OMARCHY_PATH/logo.txt" ~/.config/omarchy/branding/screensaver.txt && kaizian-launch-screensaver force >/dev/null 2>&1
+  ;;
+*)
+  echo "Usage: kaizian-branding-screensaver <image|text|reset>" >&2
+  exit 1
+  ;;
+esac

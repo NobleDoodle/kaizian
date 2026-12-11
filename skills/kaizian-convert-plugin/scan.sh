@@ -62,12 +62,13 @@ hit ARCH '\b(pacman|yay|paru|makepkg|expac|paccache|pactree|checkupdates|archlin
 # Arch paths and PAM names that are different on Debian.
 hit DEBIAN '/usr/lib/(security|qt6?/(qml|plugins)|qt/(qml|plugins)|libpam|udev/rules)|system-local-login|system-auth|system-login|/usr/bin/python([^3]|$)|\bplymouth-set-default-theme[^|]*-R\b' "${code_files[@]}"
 
-# omarchy-* commands that still call Arch tools on the tree in use (none on current Kaizian).
+# kaizian-* commands that still call Arch tools on the tree in use (none on current Kaizian).
 if [[ -d $OMARCHY_PATH/bin ]]; then
-    mapfile -t unported < <(grep -lE '\b(pacman|yay|paru|makepkg|expac)\b' "$OMARCHY_PATH"/bin/omarchy-* 2>/dev/null |
-        sed 's|.*/||' | grep -v '^omarchy-pkg-')
+    mapfile -t unported < <(grep -lE '\b(pacman|yay|paru|makepkg|expac)\b' "$OMARCHY_PATH"/bin/kaizian-* 2>/dev/null |
+        sed 's|.*/||' | grep -v '^kaizian-pkg-')
     if ((${#unported[@]})); then
-        re=$(printf '%s|' "${unported[@]}"); re="\\b(${re%|})\\b"
+        # A plugin may call either name: kaizian-<x>, or the omarchy-<x> compatibility link.
+        re=$(printf '%s|' "${unported[@]#kaizian-}"); re="\\b(kaizian|omarchy)-(${re%|})\\b"
         hit UNPORTED "$re" "${code_files[@]}"
     fi
 fi
@@ -76,7 +77,7 @@ fi
 hit APPS '\b(folio|omaview|omacut|monologue|fantasi|flowtunes|cliamp|playwright-cli)\b' "${code_files[@]}"
 
 # Things Kaizian does its own way.
-hit KAIZIAN '"clonedFrom"[[:space:]]*:[[:space:]]*"omarchy\.lock"|omarchy-shell[^"]*\bsettings\b|"omarchy-shell",[[:space:]]*"settings"' "${code_files[@]}"
+hit KAIZIAN '"clonedFrom"[[:space:]]*:[[:space:]]*"omarchy\.lock"|(kaizian|omarchy)-shell[^"]*\bsettings\b|"(kaizian|omarchy)-shell",[[:space:]]*"settings"' "${code_files[@]}"
 
 # Qt 6.8's own parser, where it is installed (qt6-declarative-dev-tools).
 qmlformat=""

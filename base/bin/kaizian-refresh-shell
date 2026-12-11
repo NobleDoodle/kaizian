@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# omarchy:summary=Reset shell.json to Kaizian defaults
+# omarchy:examples=kaizian refresh shell
+
+set -euo pipefail
+
+kaizian-refresh-config omarchy/shell.json
+kaizian-bar defaults
+
+kaizian-restart-shell

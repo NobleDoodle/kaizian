@@ -15,7 +15,7 @@ import "BarModel.js" as BarModel
 Item {
   id: root
 
-  // The omarchy-shell host injects omarchyPath from OMARCHY_PATH.
+  // The kaizian-shell host injects omarchyPath from OMARCHY_PATH.
   property string omarchyPath: Quickshell.env("OMARCHY_PATH")
   // Injected by the host shell so bar slots can resolve enabled widgets.
   property var barWidgetRegistry: fallbackBarWidgetRegistry
@@ -74,7 +74,7 @@ Item {
   property int barConfigSerial: 0
   property string position: "top"
   // Resolves through fontconfig at paint time (Style.font.family defaults
-  // to "monospace"), so changing the system font (via `omarchy-font-set`)
+  // to "monospace"), so changing the system font (via `kaizian-font-set`)
   // updates the bar without a reload.
   property string fontFamily: Style.font.family
   // Bound to the central Color singleton so the bar tracks shell.toml's
@@ -846,7 +846,7 @@ Item {
     if (look !== "none") glassy = look === "glassy"
     if (look !== glassSyncedLook) {
       glassSyncedLook = look
-      Util.execDetached("omarchy-bar sync-glass")
+      Util.execDetached("kaizian-bar sync-glass")
     }
 
     // Each widget keeps its key while it stays in the layout, wherever it
@@ -1056,9 +1056,9 @@ Item {
   }
 
   // Steps the bar background from clear to glassy to opaque and around. Through
-  // omarchy-bar, which keeps Hyprland's blur behind a glassy bar in step.
+  // kaizian-bar, which keeps Hyprland's blur behind a glassy bar in step.
   function cycleBackground() {
-    Util.execDetached("omarchy-bar background cycle")
+    Util.execDetached("kaizian-bar background cycle")
   }
 
   function moduleDropAtScene(scenePoint, sourceSlot) {
@@ -1559,7 +1559,7 @@ Item {
   }
 
   // The stretches of the bar that hold widgets, as "start-end" fractions of
-  // its length, neighbours joined. omarchy-bar-text-color checks the wallpaper
+  // its length, neighbours joined. kaizian-bar-text-color checks the wallpaper
   // behind each on its own, so a busy patch under the clock gets the mist
   // though the strip as a whole reads fine.
   function widgetSpans() {
@@ -1634,7 +1634,7 @@ Item {
     sampledSpans = widgetSpans()
     sampledAnswer = ""
     transparentForegroundProc.command = [
-      "omarchy-bar-text-color",
+      "kaizian-bar-text-color",
       root.position,
       String(root.barSize),
       colorHex(root.themeForeground),
@@ -1785,7 +1785,7 @@ Item {
 
   // Presence of the `bar-off` flag = bar hidden. Watching the parent toggles
   // directory because FileView can't observe a file that doesn't exist yet,
-  // and the flag is created/removed by `omarchy-toggle-bar`.
+  // and the flag is created/removed by `kaizian-toggle-bar`.
   Process {
     id: barHiddenProbe
     running: true
@@ -1801,7 +1801,7 @@ Item {
 
   // The directory watch can permanently stop delivering events after flag
   // changes land in quick succession, stranding the bar off screen until the
-  // shell restarts. `omarchy-toggle-bar` nudges this after flipping the flag
+  // shell restarts. `kaizian-toggle-bar` nudges this after flipping the flag
   // so the probe re-reads it even when the watch has gone quiet.
   ShellIpc {
     target: "omarchy.bar"

@@ -15,10 +15,10 @@ Every game starts from `template.html` beside this file: a complete, working gam
 A game in `~/Games/vibes/<name>` is the user's own: change it where it is. A game that isn't there is one Kaizian ships, read-only in `$OMARCHY_PATH/default/games/vibes`, so copy it first and change the copy, which takes its place in Game Vibes:
 
 ```bash
-omarchy-games-vibes-copy <game>
+kaizian-games-vibes-copy <game>
 ```
 
-Give a second name (`omarchy-games-vibes-copy <game> <new-name>`) only when the user wants a variant beside the original, of a shipped game or their own, and then give it its own `NAME`, `<title>` and title screen so its saved scores and its tile are its own. Either way, skip to the step the change needs: the game section for a new rule, step 3 for polish, and always step 4 to check it and step 5 to open it. These games are already built on the template.
+Give a second name (`kaizian-games-vibes-copy <game> <new-name>`) only when the user wants a variant beside the original, of a shipped game or their own, and then give it its own `NAME`, `<title>` and title screen so its saved scores and its tile are its own. Either way, skip to the step the change needs: the game section for a new rule, step 3 for polish, and always step 4 to check it and step 5 to open it. These games are already built on the template.
 
 ## 1. Settle the game
 
@@ -88,7 +88,7 @@ Keys go a quarter of a second apart. To steer, put a wait between them, `+600` f
 Then check the way back, from the list as a player comes in, mid-round: start a round, pause it, and leave. The shot must show the Game Vibes list, not the game.
 
 ```bash
-kaizian agent look page "$(omarchy-games-vibes-launch --url <name>)" --keys "Space Escape KeyQ" --after 1500
+kaizian agent look page "$(kaizian-games-vibes-launch --url <name>)" --keys "Space Escape KeyQ" --after 1500
 ```
 
 Open every screenshot with your tool for viewing images; reading the path is not looking. For each, write one line answering each of these, then fix every no and look again:
@@ -114,7 +114,7 @@ magick /tmp/<name>-icon.png -resize 32x32 /tmp/<name>-icon-32.png
 When it's done, open it for the user in Game Vibes, which lists it by its `<title>` and icon and opens straight into it:
 
 ```bash
-omarchy-games-vibes-launch <name>
+kaizian-games-vibes-launch <name>
 ```
 
 Do this once, at the end, not while checking (skip it when `OMARCHY_GAME_VIBES_STUDIO=1`, since Game Vibes Studio is already open and loads new games automatically). Game Vibes refreshes its list each time it opens, so later edits and a changed title need nothing more. Tell the user the game is open, that it's in Game Vibes in the app launcher (Super + Space), where the file is, and the controls.

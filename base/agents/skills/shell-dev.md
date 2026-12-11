@@ -3,16 +3,16 @@
 Read this before editing the Quickshell desktop under `shell/`.
 
 The Quickshell desktop runs as a single long-running process out of
-`shell/`. Hyprland autostart launches `bin/omarchy-launch-shell`, which runs
+`shell/`. Hyprland autostart launches `bin/kaizian-launch-shell`, which runs
 `quickshell -n -p` under `systemd-cat` (journal logging), a respawn loop, and
 reload-suppressing env vars; do not start additional standalone Quickshell
 instances for individual components. The exceptions are the two covers: the
 startup cover (`shell/startup-cover.qml`), which the launcher starts beside the
 shell to cover a login until the shell reveals the desktop
 (`docs/boot-splash.md`), and the restart cover (`shell/restart-cover.qml`),
-which `omarchy-restart-shell` holds over the desktop while it swaps the shell.
+which `kaizian-restart-shell` holds over the desktop while it swaps the shell.
 
-Run `omarchy-restart-shell` after making changes to QML files.
+Run `kaizian-restart-shell` after making changes to QML files.
 
 ## Plugin contract
 
@@ -32,7 +32,7 @@ Run `omarchy-restart-shell` after making changes to QML files.
 
 ## IPC
 
-- `bin/omarchy-shell` is the canonical IPC entry point. It forwards to
+- `bin/kaizian-shell` is the canonical IPC entry point. It forwards to
   the running shell and does not start it. Prefer it over re-implementing
   direct Quickshell socket calls in every CLI.
 - The `shell` IPC target exposes lifecycle and configuration methods including
@@ -51,7 +51,7 @@ The shell runs all day on battery, and a widget is built once per monitor, so a 
 - A native Quickshell service that signals on change: `UPower` and `PowerProfiles` (`Quickshell.Services.UPower`), `Hyprland` and each workspace's `lastIpcObject`, `Pipewire`, `Mpris`, `SystemTray`, `Notifications`, and `Networking` (`Quickshell.Networking`), whose `connectivity` turning `NetworkConnectivity.Full` is the cue to refetch anything that needs the internet.
 - An event stream the shell already runs, such as the Hyprland IPC events or the long-running `pactl subscribe` in `Commons/UntypedInput.qml`. Extend it rather than starting a second one.
 - A file watch: `FileView` with `watchChanges`, or the directory watch in `plugins/bar/Bar.qml`, when the state lives in a file the user can read.
-- A push from the command that changes the state. If only Kaizian commands change it, have them call `omarchy-shell -q <target> refresh` after the change, the way `omarchy-reminder` and `omarchy-sudo-passwordless` do. When the change happens later, without a command running (an expiry, say), schedule the refresh with a transient `systemd-run --user --on-active=…` timer. A root-owned timer cannot reach the user's shell.
+- A push from the command that changes the state. If only Kaizian commands change it, have them call `kaizian-shell -q <target> refresh` after the change, the way `kaizian-reminder` and `kaizian-sudo-passwordless` do. When the change happens later, without a command running (an expiry, say), schedule the refresh with a transient `systemd-run --user --on-active=…` timer. A root-owned timer cannot reach the user's shell.
 
 Polling is the last resort, kept for state with no change signal at all (a remote API, say). Then gate the timer on the panel being open where you can, pick the longest interval the UI can tolerate, and put the poll in one shared service rather than in a per-monitor widget. Never poll a privileged probe: every `sudo -n` can write to the auth log.
 

@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# omarchy:summary=Install the NordVPN service with optional GUI.
+# omarchy:requires-sudo=true
+
+echo "Installing NordVPN..."
+kaizian-pkg-add nordvpn
+
+echo "Enabling NordVPN daemon..."
+sudo systemctl enable --now nordvpnd
+
+echo "Adding user to nordvpn group..."
+sudo usermod -aG nordvpn "$USER"
+
+echo -e "\nNordVPN installed! After reboot, run 'nordvpn login' to authenticate."
+
+echo
+gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-i18n common.no)" "$(kaizian-i18n nordvpn.rebootNow)" && kaizian-system reboot

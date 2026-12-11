@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests Kaizian's omarchy-pkg-* layer (pkg/) in a Debian 13 container: the catalog and upstream names,
+# Tests Kaizian's kaizian-pkg-* layer (pkg/) in a Debian 13 container: the catalog and upstream names,
 # present/missing, apt and backports installs, "not yet" answers, and an agent CLI
 # installed through mise for an ordinary user.
 #   tests/pkg-layer.sh      (podman + sudo, network)
@@ -18,7 +18,7 @@ sudo podman run --rm --memory=3g -v "$REPO":/src:ro,Z docker.io/library/debian:t
     apt-get update -qq >/dev/null && apt-get install -y -qq mise >/dev/null
     install -D -m 0644 /src/pkg/lib.sh /usr/share/kaizian/pkg/lib.sh
     install -m 0644 /src/packages/{kaizian-catalog,upstream-names,kaizian-desktop}.list /usr/share/kaizian/pkg/
-    install -m 0755 /src/pkg/bin/omarchy-pkg-* /usr/local/bin/
+    install -m 0755 /src/pkg/bin/kaizian-pkg-* /usr/local/bin/
     useradd -m -s /bin/bash tester && echo "tester ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/tester
 
     pass=0 fail=0
@@ -28,25 +28,25 @@ sudo podman run --rm --memory=3g -v "$REPO":/src:ro,Z docker.io/library/debian:t
         if [[ $rc == "$want" ]]; then echo "ok   $label"; pass=$((pass + 1))
         else echo "FAIL $label (rc $rc, want $want)"; echo "$out" | tail -4 | sed "s/^/     /"; fail=$((fail + 1)); fi
     }
-    t "present: extra built into the image (gpu-screen-recorder)" 0 omarchy-pkg-present gpu-screen-recorder
-    t "present: not needed on Debian (pacman)"                   0 omarchy-pkg-present pacman
-    t "missing: github-cli before install"                       0 omarchy-pkg-missing github-cli
-    t "add: github-cli -> gh (apt)"                              0 omarchy-pkg-add github-cli
-    t "present: github-cli after install"                        0 omarchy-pkg-present github-cli
-    t "missing: false once installed"                            1 omarchy-pkg-missing github-cli
-    t "add: ydotool (backports)"                                 0 omarchy-pkg-add ydotool
-    t "add: helix is not available yet -> fails"                 1 omarchy-pkg-add helix
-    t "add: Debian name not in the catalog (cowsay)"                 0 omarchy-pkg-add cowsay
-    t "drop: cowsay"                                             0 omarchy-pkg-drop cowsay
-    t "missing: cowsay after drop"                               0 omarchy-pkg-missing cowsay
-    t "present: gh by its catalog name"                         0 omarchy-pkg-present gh
-    t "curated agent: openai-codex via mise (Node LTS)"          0 omarchy-pkg-add-curated openai-codex
+    t "present: extra built into the image (gpu-screen-recorder)" 0 kaizian-pkg-present gpu-screen-recorder
+    t "present: not needed on Debian (pacman)"                   0 kaizian-pkg-present pacman
+    t "missing: github-cli before install"                       0 kaizian-pkg-missing github-cli
+    t "add: github-cli -> gh (apt)"                              0 kaizian-pkg-add github-cli
+    t "present: github-cli after install"                        0 kaizian-pkg-present github-cli
+    t "missing: false once installed"                            1 kaizian-pkg-missing github-cli
+    t "add: ydotool (backports)"                                 0 kaizian-pkg-add ydotool
+    t "add: helix is not available yet -> fails"                 1 kaizian-pkg-add helix
+    t "add: Debian name not in the catalog (cowsay)"                 0 kaizian-pkg-add cowsay
+    t "drop: cowsay"                                             0 kaizian-pkg-drop cowsay
+    t "missing: cowsay after drop"                               0 kaizian-pkg-missing cowsay
+    t "present: gh by its catalog name"                         0 kaizian-pkg-present gh
+    t "curated agent: openai-codex via mise (Node LTS)"          0 kaizian-pkg-add-curated openai-codex
     t "agent command on PATH without mise activation"            0 bash -c "codex --version"
-    t "present: openai-codex"                                    0 omarchy-pkg-present openai-codex
-    t "curated agent: claude-code via its own installer"         0 omarchy-pkg-add-curated claude-code
+    t "present: openai-codex"                                    0 kaizian-pkg-present openai-codex
+    t "curated agent: claude-code via its own installer"         0 kaizian-pkg-add-curated claude-code
     t "claude on PATH"                                           0 bash -c "claude --version"
-    t "queue: deferred add writes the queue"                     0 env OMARCHY_PKG_DEFER=1 OMARCHY_PKG_QUEUE_FILE=/tmp/q omarchy-pkg-add rlwrap
-    t "queue: next add flushes it"                               0 env OMARCHY_PKG_QUEUE_FILE=/tmp/q omarchy-pkg-add
-    t "present: rlwrap from the queue"                           0 omarchy-pkg-present rlwrap
+    t "queue: deferred add writes the queue"                     0 env OMARCHY_PKG_DEFER=1 OMARCHY_PKG_QUEUE_FILE=/tmp/q kaizian-pkg-add rlwrap
+    t "queue: next add flushes it"                               0 env OMARCHY_PKG_QUEUE_FILE=/tmp/q kaizian-pkg-add
+    t "present: rlwrap from the queue"                           0 kaizian-pkg-present rlwrap
     echo "pkg-layer: $pass ok, $fail failed"
     ((fail == 0))'

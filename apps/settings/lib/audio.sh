@@ -7,10 +7,10 @@
 # Which sinks are worth offering. An HDMI output with no cable in it still
 # exists in the graph, and a speaker tuning puts a virtual sink in front of the
 # real speakers — picking the physical one would only bypass the tuning. The
-# bar's audio widget asks omarchy-audio-sink-availability about both; so does
+# bar's audio widget asks kaizian-audio-sink-availability about both; so does
 # this, or the two lists disagree about what you own.
 audio_availability() {
-  omarchy-audio-sink-availability 2>/dev/null \
+  kaizian-audio-sink-availability 2>/dev/null \
     | jq -R -s -c 'split("\n")
       | map(select(length > 0) | split("\t") | { key: .[0], value: (.[1] != "0") })
       | from_entries'
@@ -51,7 +51,7 @@ audio_devices() {
 # keyboard moves another and neither agrees with the OSD.
 audio_output_sink() {
   local sink
-  sink=$(capture omarchy-audio-output-sink)
+  sink=$(capture kaizian-audio-output-sink)
   [[ -n $sink ]] && printf '%s\n' "$sink" && return
   capture pactl get-default-sink
 }

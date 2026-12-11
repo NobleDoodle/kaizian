@@ -4,9 +4,9 @@
 
 set -q OMARCHY_PATH; or set -gx OMARCHY_PATH /usr/share/omarchy
 fish_add_path --global --append $HOME/.local/bin
-set -q EDITOR; or set -gx EDITOR "omarchy-launch-editor --inline"
+set -q EDITOR; or set -gx EDITOR "kaizian-launch-editor --inline"
 set -gx SUDO_EDITOR $EDITOR
-set -q BROWSER; or set -gx BROWSER omarchy-launch-browser
+set -q BROWSER; or set -gx BROWSER kaizian-launch-browser
 set -gx BAT_THEME ansi
 set -gx MANROFFOPT -c
 set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
@@ -71,7 +71,7 @@ end
 alias .. 'cd ..'
 alias ... 'cd ../..'
 alias .... 'cd ../../..'
-alias a 'omarchy-agent --inline'
+alias a 'kaizian-agent --inline'
 alias c 'opencode --auto'
 alias cx 'printf "\033[2J\033[3J\033[H"; and claude --permission-mode auto'
 alias cy 'codex --approve-for-me'

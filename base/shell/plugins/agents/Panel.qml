@@ -39,7 +39,7 @@ Panel {
     if (i >= 0 && removable(providers[i])) deleteTarget = providers[i]
   }
 
-  // What omarchy agent account remove takes to sign a line out: the
+  // What kaizian agent account remove takes to sign a line out: the
   // provider, and for an agent with accounts, the line's own or, where it has
   // only the one, the login this machine started with. Empty for a line with
   // no sign-in of its own.
@@ -79,7 +79,7 @@ Panel {
     }) || null
   }
 
-  // Signs the line out through omarchy agent account remove, which hides
+  // Signs the line out through kaizian agent account remove, which hides
   // the agent once its last sign-in is gone; a line with no sign-in of its
   // own is only hidden. A model on this machine is removed from it,
   // download and all, and a paired machine's is unlinked, still running
@@ -102,7 +102,7 @@ Panel {
       // takes it off the panel. A setup the service still owns has nothing
       // on disk: a failure is forgotten, and one waiting its turn dropped.
       if (model && !model.panelSetup) {
-        Util.execArgv(["bash", "-c", 'omarchy-models remove "$1"; omarchy-models refresh --quiet', "remove", model.recipe])
+        Util.execArgv(["bash", "-c", 'kaizian-models remove "$1"; kaizian-models refresh --quiet', "remove", model.recipe])
         return
       }
       if (model && model.install.phase === "failed") localModelsService.dismissSetupFailure()
@@ -113,12 +113,12 @@ Panel {
     var args = signOutArgs(target)
     // Copilot signs out only inside a session of its own, in a terminal.
     if (target.providerId === "copilot") {
-      Util.execArgv(["omarchy-launch-floating-terminal-with-presentation", "omarchy-agent-account-remove --yes --agent copilot"])
+      Util.execArgv(["kaizian-launch-floating-terminal-with-presentation", "kaizian-agent-account-remove --yes --agent copilot"])
       root.close()
       return
     }
     if (args.length > 0) {
-      Util.execArgv(["bash", "-c", 'out=$(omarchy-agent-account-remove --yes --agent "${@:2}" </dev/null 2>&1) || omarchy-notification-send -u critical -g 󰚩 --image "$(omarchy-agent-logo "$2")" "$1" "$out"',
+      Util.execArgv(["bash", "-c", 'out=$(kaizian-agent-account-remove --yes --agent "${@:2}" </dev/null 2>&1) || kaizian-notification-send -u critical -g 󰚩 --image "$(kaizian-agent-logo "$2")" "$1" "$out"',
                      "remove-account", Commons.I18n.t("agents.removeFailed").arg(lineName(target))].concat(args))
       return
     }
@@ -415,14 +415,14 @@ Panel {
   //
   // Adding a subscription happens right here: pick a provider, name it if
   // it's a second account, then sign in through the browser while the panel
-  // follows omarchy-agent-account-add --events. The browser taking focus may
+  // follows kaizian-agent-account-add --events. The browser taking focus may
   // close the panel; the login carries on, and its result arrives as a
   // notification too.
 
   // Every agent the panel can sign in to, and so offer to sign in to again.
   // The add picker shows those with a group, in its blocks: the four
   // subscriptions, then the model providers whose key or plan runs in
-  // OpenCode. Copilot, Cursor, and Muse are added with `omarchy agent account
+  // OpenCode. Copilot, Cursor, and Muse are added with `kaizian agent account
   // add`. Muse and OpenCode print their sign-in page rather than opening it,
   // so the panel opens it for them. Copilot's limits are asked with gh's
   // sign-in, which its own login doesn't renew, so trouble there keeps its
@@ -502,7 +502,7 @@ Panel {
   //
   // The coding models that run on hardware you own: this machine's, which
   // their lines start, stop, share, update and remove, and those a paired
-  // machine runs. The local models service follows omarchy-models and runs
+  // machine runs. The local models service follows kaizian-models and runs
   // the setups started from the add screen.
   readonly property var localModelsService: bar && bar.shell ? bar.shell.firstPartyServiceFor("omarchy.local-models") : null
   readonly property var localModels: localModelsService && localModelsService.localModel ? localModelsService.localModel.models || {} : {}
@@ -510,7 +510,7 @@ Panel {
   // A line for each coding model set up on this machine, in whatever state,
   // and for each one a paired machine that's online is running. Its target
   // is what opens it: the recipe, or host/recipe for a paired machine's. The
-  // lines carry only what names a model, so the status omarchy-models
+  // lines carry only what names a model, so the status kaizian-models
   // rewrites twice a second while one downloads or loads doesn't rebuild
   // them: a line reads its model's state through localModelState.
   readonly property string localModelLinesKey: JSON.stringify(buildLocalModelLines(localModels,
@@ -860,7 +860,7 @@ Panel {
   }
 
   // Starting, stopping, sharing and updating run in the background, and the
-  // line follows what omarchy-models writes. The panel has no terminal: a
+  // line follows what kaizian-models writes. The panel has no terminal: a
   // start that fails records its reason, which the line shows.
   function runLocalAction(local, action) {
     var model = localModelState(local)
@@ -869,9 +869,9 @@ Panel {
       var running = model.unit === "active" || model.unit === "activating"
       // Greyed out means not startable by any route: click, Return or Enter.
       if (!running && localStartBlocked(model)) return
-      Util.execArgv(["omarchy-models", running ? "stop" : "start", model.recipe])
+      Util.execArgv(["kaizian-models", running ? "stop" : "start", model.recipe])
     } else if (action === "share") {
-      Util.execArgv(["omarchy-models", "share", model.recipe].concat(model.shared ? ["--off"] : []))
+      Util.execArgv(["kaizian-models", "share", model.recipe].concat(model.shared ? ["--off"] : []))
     } else if (action === "update") {
       // Its bar starts at the press, before the engine has said a word, and
       // runs until the model is updated.
@@ -879,7 +879,7 @@ Panel {
         var section = providerSections.itemAt(i)
         if (section && section.local && section.local.target === local.target) section.askUpdate()
       }
-      Util.execArgv(["omarchy-models", "update", "--detach", model.recipe])
+      Util.execArgv(["kaizian-models", "update", "--detach", model.recipe])
     }
   }
 
@@ -899,15 +899,15 @@ Panel {
   function showLocalLogs(model) {
     var recipe = Util.shellQuote(String(model.recipe))
     var command = model.panelSetup ? "printf %s " + Util.shellQuote(String(model.output)) + "; false"
-      : "omarchy-models logs " + recipe + "; logs=$?; omarchy-models dismiss " + recipe + " >/dev/null 2>&1; (exit $logs)"
-    Util.execArgv(["omarchy-launch-floating-terminal-with-presentation", command])
+      : "kaizian-models logs " + recipe + "; logs=$?; kaizian-models dismiss " + recipe + " >/dev/null 2>&1; (exit $logs)"
+    Util.execArgv(["kaizian-launch-floating-terminal-with-presentation", command])
     root.close()
   }
 
   function selectLocalDefault(target) {
     usage.defaultAgent = "local"
     usage.localPin = target
-    selectDefault.command = ["omarchy-default-agent", "--select", "local", target]
+    selectDefault.command = ["kaizian-default-agent", "--select", "local", target]
     selectDefault.running = true
   }
 
@@ -938,7 +938,7 @@ Panel {
     if (!offer || offer.shortfall) return
     if (offer.link) {
       root.close()
-      Util.execArgv(["omarchy-launch-floating-terminal-with-presentation", "omarchy-models link setup"])
+      Util.execArgv(["kaizian-launch-floating-terminal-with-presentation", "kaizian-models link setup"])
       return
     }
     // A tailnet model not paired yet is paired with in the background, its
@@ -972,7 +972,7 @@ Panel {
       var recipe = offer.recipe || (localModelsService.localRecipes || []).find(function(r) { return String(r.id) === offer.target })
       if (recipe) localModelsService.setUp(recipe)
     } else if ((model.unit === "inactive" || model.unit === "failed") && !localStartBlocked(model)) {
-      Util.execArgv(["omarchy-models", "start", model.recipe])
+      Util.execArgv(["kaizian-models", "start", model.recipe])
     }
   }
 
@@ -1105,7 +1105,7 @@ Panel {
 
   function startAdd(label) {
     beginAdd(addProvider, (addChecks[addProvider] || "") === "additional", false,
-      ["omarchy-agent-account-add", "--events", addProvider].concat(label !== "" ? [label] : []))
+      ["kaizian-agent-account-add", "--events", addProvider].concat(label !== "" ? [label] : []))
   }
 
   function cancelAdd() {
@@ -1126,15 +1126,15 @@ Panel {
   // Every other provider OpenCode signs in to, in its own picker.
   function openOpenCodeLogin() {
     root.close()
-    Util.execArgv(["omarchy-launch-floating-terminal-with-presentation",
-                   'omarchy-install-ai-cli opencode && opencode auth login && { [[ -n $(omarchy-default-agent) ]] || omarchy-default-agent --select opencode; }'])
+    Util.execArgv(["kaizian-launch-floating-terminal-with-presentation",
+                   'kaizian-install-ai-cli opencode && opencode auth login && { [[ -n $(kaizian-default-agent) ]] || kaizian-default-agent --select opencode; }'])
   }
 
   function openTerminalLogin(id) {
     root.close()
     if (id === "kimi") {
-      Util.execArgv(["omarchy-launch-floating-terminal-with-presentation",
-                     'omarchy-install-ai-cli kimi && kimi login && { omarchy-shell omarchy.agents showAgent kimi true >/dev/null 2>&1 || true; } && { omarchy-agent-launcher kimi || true; } && { omarchy-agent-usage-update --force kimi || true; } && { [[ -n $(omarchy-default-agent) ]] || omarchy-default-agent --select kimi; }'])
+      Util.execArgv(["kaizian-launch-floating-terminal-with-presentation",
+                     'kaizian-install-ai-cli kimi && kimi login && { kaizian-shell omarchy.agents showAgent kimi true >/dev/null 2>&1 || true; } && { kaizian-agent-launcher kimi || true; } && { kaizian-agent-usage-update --force kimi || true; } && { [[ -n $(kaizian-default-agent) ]] || kaizian-default-agent --select kimi; }'])
     }
   }
 
@@ -1233,11 +1233,11 @@ Panel {
 
   function reopenSignIn() {
     if (addUrl === "") return
-    Util.execArgv(addPrivate ? ["omarchy-launch-browser", "--private", addUrl] : ["omarchy-launch-browser", addUrl])
+    Util.execArgv(addPrivate ? ["kaizian-launch-browser", "--private", addUrl] : ["kaizian-launch-browser", addUrl])
   }
 
   // A few ways into making Kaizian your own, handed to the default agent. The
-  // prompts live in omarchy-agent-make.
+  // prompts live in kaizian-agent-make.
   readonly property var starterPrompts: [
     { glyph: "󰏘", label: Commons.I18n.t("agents.theme"), kind: "theme" },
     { glyph: "󰐱", label: Commons.I18n.t("agents.plugin"), kind: "plugin" },
@@ -1266,12 +1266,12 @@ Panel {
 
   function startPrompt(kind) {
     root.close()
-    Util.execArgv(["omarchy-agent-make", kind])
+    Util.execArgv(["kaizian-agent-make", kind])
   }
 
   function renameAccount(p, account, label) {
     if (!p || !account) return
-    Util.execArgv(["omarchy-agent-account-rename", p.providerId, String(account.id), label])
+    Util.execArgv(["kaizian-agent-account-rename", p.providerId, String(account.id), label])
   }
 
   // A line's name: the agent's, and its account's when it's one of several.
@@ -1333,13 +1333,13 @@ Panel {
   // switching to the line's account when it isn't the one in use.
   function runLine(line, kind) {
     if (!launches(line)) return
-    var command = [kind ? "omarchy-agent-make" : "omarchy-agent"]
+    var command = [kind ? "kaizian-agent-make" : "kaizian-agent"]
     if (line.localModel) command.push("--local-model", line.localModel.target)
     else if (opensInAgent(line)) command.push("--provider", line.providerId)
     else command.push("--agent", harnessFor(line))
     if (kind) command.push(kind)
     if (command[1] === "--agent" && line.account && !line.account.active)
-      command = ["bash", "-c", 'omarchy-agent-account-use "$1" "$2" >/dev/null && exec "${@:3}"',
+      command = ["bash", "-c", 'kaizian-agent-account-use "$1" "$2" >/dev/null && exec "${@:3}"',
                  "run-line", line.providerId, String(line.account.id)].concat(command)
     Util.execArgv(command)
     root.close()
@@ -1347,7 +1347,7 @@ Panel {
 
   function useAccount(p, account) {
     if (!p || !account || account.active) return
-    Util.execArgv(["omarchy-agent-account-use", p.providerId, String(account.id)])
+    Util.execArgv(["kaizian-agent-account-use", p.providerId, String(account.id)])
   }
 
   function activateSelection() {
@@ -1412,7 +1412,7 @@ Panel {
     if (panel.loadedContent) panel.loadedContent.forceActiveFocus()
   }
 
-  // Only the agents `omarchy-agent-account-add` signs in get the link; any
+  // Only the agents `kaizian-agent-account-add` signs in get the link; any
   // other agent's sign-in trouble stays text, with its own help to follow.
   function supportsSignIn(p) {
     for (var i = 0; i < signInProviders.length; i++)
@@ -1449,7 +1449,7 @@ Panel {
   function signInAgain(p, account) {
     if (!supportsSignIn(p) || addStage === "running") return
     beginAdd(p.providerId, !!account && account.primary !== true, true,
-      ["omarchy-agent-account-add", "--events", "--reauth",
+      ["kaizian-agent-account-add", "--events", "--reauth",
         account && account.primary !== true ? String(account.id) : ":primary", p.providerId])
   }
 
@@ -1475,7 +1475,7 @@ Panel {
   }
 
   function launchAgent() {
-    if (root.bar) root.bar.run("omarchy-agent --pick")
+    if (root.bar) root.bar.run("kaizian-agent --pick")
     root.close()
   }
 
@@ -1547,7 +1547,7 @@ Panel {
     if (account && !account.active) useAccount(provider, account)
     if (usage.defaultAgent === id) return
     usage.defaultAgent = id
-    selectDefault.command = ["omarchy-default-agent", "--select", id]
+    selectDefault.command = ["kaizian-default-agent", "--select", id]
     selectDefault.running = true
   }
 
@@ -1961,7 +1961,7 @@ Panel {
 
   function editInstructions() {
     root.close()
-    Util.execArgv(["omarchy-agent-instructions", "--edit"])
+    Util.execArgv(["kaizian-agent-instructions", "--edit"])
   }
 
   // Adding takes over the hero's line, and the cursor starts over.
@@ -2021,12 +2021,12 @@ Panel {
     if (panelFlick) panelFlick.contentY = 0
     usage.reloadDefaults()
     // Defer the external usage/network refresh past the open animation so
-    // spawning omarchy-agent-usage-update doesn't compete with rendering it.
+    // spawning kaizian-agent-usage-update doesn't compete with rendering it.
     openRefresh.restart()
     // Whether a stopped model fits is as the engine last judged it; memory
     // freed since lets it start, so it's judged again.
     if (Object.keys(localModels).some(function(id) { return localModels[id].fits === false }))
-      Util.execArgv(["omarchy-models", "status", "--write"])
+      Util.execArgv(["kaizian-models", "status", "--write"])
     Qt.callLater(function() { if (root.openFocusItem) root.openFocusItem.forceActiveFocus() })
   }
 
@@ -2070,7 +2070,7 @@ Panel {
   Process {
     id: checkProcess
     running: false
-    command: ["omarchy-agent-account-add", "--check"]
+    command: ["kaizian-agent-account-add", "--check"]
     stdout: SplitParser {
       onRead: function(line) {
         var parts = String(line).trim().split(" ")
@@ -2139,7 +2139,7 @@ Panel {
     function hide(): void { root.close() }
     function toggle(): void { root.toggle() }
     function refresh(): string { root.refreshNow(); return "ok" }
-    // Shown as "true" or "false": omarchy-shell hands every argument over as
+    // Shown as "true" or "false": kaizian-shell hands every argument over as
     // text, and a bool parameter takes the text "false" as true.
     function showAgent(id: string, shown: string): string { root.setProviderShown(id, shown === "true"); return "ok" }
   }

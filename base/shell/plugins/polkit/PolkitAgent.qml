@@ -59,7 +59,7 @@ Item {
   // to the password even when a sensor is enrolled. Refreshed per request.
   property bool laptopClosed: false
   property int shakeOffset: 0
-  // The encrypted drive being asked for (omarchy-drive-unlock), not polkit:
+  // The encrypted drive being asked for (kaizian-drive-unlock), not polkit:
   // the card unlocks it with the password itself, so a wrong one is asked again.
   property string driveDevice: ""
   property string driveLabel: ""
@@ -189,7 +189,7 @@ Item {
       triggerFailureFeedback()
       return
     }
-    if (exitCode !== 0) console.warn("omarchy drive unlock failed: " + error.trim())
+    if (exitCode !== 0) console.warn("kaizian drive unlock failed: " + error.trim())
     driveDevice = ""
     resetSnapshot()
     nextDrive()
@@ -345,7 +345,7 @@ Item {
 
   Process {
     id: laptopClosedProc
-    command: ["bash", "-c", "omarchy-hw-laptop-closed && echo closed || echo open"]
+    command: ["bash", "-c", "kaizian-hw-laptop-closed && echo closed || echo open"]
     stdout: StdioCollector { id: laptopClosedOut; waitForEnd: true }
     onExited: root.laptopClosed = String(laptopClosedOut.text || "").trim() === "closed"
   }

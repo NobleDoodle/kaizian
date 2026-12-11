@@ -3,7 +3,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <!--
   One action per app Kaizian curates: the coding agents, the Install > CLI tools,
-  gh, and the AI desktop apps. omarchy-pkg-add-curated runs itself through pkexec
+  gh, and the AI desktop apps. kaizian-pkg-add-curated runs itself through pkexec
   with one package, and pkexec picks the action whose exec.path and exec.argv1
   match. The active local session installs without a password; anywhere else,
   such as over SSH, the prompt names the app. These actions are also the list
@@ -20,7 +20,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">claude-code</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.openai_codex">
@@ -31,7 +31,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">openai-codex</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.grok_cli">
@@ -42,7 +42,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">grok-cli</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.opencode">
@@ -53,7 +53,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">opencode</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.github_copilot_cli">
@@ -64,7 +64,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">github-copilot-cli</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.crush_bin">
@@ -75,7 +75,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">crush</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.cursor_cli">
@@ -86,7 +86,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">cursor-cli</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.antigravity_cli">
@@ -97,7 +97,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">antigravity-cli</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.muse_code">
@@ -108,7 +108,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">muse-code</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.oh_my_pi">
@@ -119,7 +119,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">oh-my-pi</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.openrouter_ori">
@@ -130,7 +130,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">openrouter-ori</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.kimi_code">
@@ -141,7 +141,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">kimi-code</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.qwen_code">
@@ -152,7 +152,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">qwen-code</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.deepseek_dsh">
@@ -163,7 +163,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">deepseek-dsh</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.minimax_code">
@@ -174,7 +174,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">minimax-code</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.freebuff">
@@ -185,7 +185,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">freebuff</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.kilocode_cli">
@@ -196,7 +196,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">kilocode-cli</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.devin_cli">
@@ -207,7 +207,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">devin-cli</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.amp_cli">
@@ -218,7 +218,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">amp-cli</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.cloudflare_cli">
@@ -229,7 +229,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">cloudflare-cli</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.hunk">
@@ -240,7 +240,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">hunk</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.github_cli">
@@ -251,7 +251,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">gh</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.claude_desktop">
@@ -262,7 +262,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">claude-desktop</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.openai_codex_desktop">
@@ -273,7 +273,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">openai-codex-desktop</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.opencode_desktop">
@@ -284,7 +284,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">opencode-desktop</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.amp_desktop_bin">
@@ -295,7 +295,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">amp-desktop</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.antigravity">
@@ -306,7 +306,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">antigravity</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.grok_bot">
@@ -317,7 +317,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">grok-bot</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.perplexity">
@@ -328,7 +328,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">perplexity</annotate>
   </action>
   <action id="org.omarchy.pkg-add-curated.lmstudio_bin">
@@ -339,7 +339,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-pkg-add-curated</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">lmstudio</annotate>
   </action>
 </policyconfig>

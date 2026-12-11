@@ -27,7 +27,7 @@ Panel {
   // Open-Meteo's API answers curl's default User-Agent with 403 Forbidden,
   // which leaves the forecast fetch failing and the bar widget hidden.
   // Identify the caller the way the API asks and the same query answers 200.
-  readonly property string openMeteoUserAgent: "omarchy-shell (+https://github.com/omacom/omarchy)"
+  readonly property string openMeteoUserAgent: "kaizian-shell (+https://github.com/omacom/omarchy)"
 
   function open() {
     openedFromHotkey = false
@@ -66,7 +66,7 @@ Panel {
   property var dailyForecastReport: null
 
   // Configured location, read from the weather.json state file (owned by
-  // omarchy-weather-location). The watch makes hand edits take effect live.
+  // kaizian-weather-location). The watch makes hand edits take effect live.
   property var configuredLocationState: ({ name: "", latitude: null, longitude: null, country: "" })
   readonly property string configuredLocation: configuredLocationState.name
 
@@ -286,7 +286,7 @@ Panel {
   // The country rides along so the panel can pick units from the place itself
   // rather than whichever provider happens to answer first.
   function persistLocation(name, latitude, longitude, country) {
-    var args = ["omarchy-weather-location"]
+    var args = ["kaizian-weather-location"]
     if (name && latitude !== null && longitude !== null)
       args = args.concat(["--set", name, latitude + "," + longitude])
     else if (name)
@@ -366,7 +366,7 @@ Panel {
     return Model.iconForOpenMeteoCode(code)
   }
 
-  // Mirrors omarchy-weather-icon's wttr.in code → nerd-font glyph mapping.
+  // Mirrors kaizian-weather-icon's wttr.in code → nerd-font glyph mapping.
   function iconForCode(code, night) {
     return Model.iconForCode(code, night)
   }

@@ -341,22 +341,22 @@ packages_cmd() {
     # Each of these happens in a terminal, where it says what it will do and asks.
     # kaizian-update and not apt: it takes one snapshot pair around the whole
     # update and refreshes the Limine entries afterwards.
-    update) setsid -f omarchy-launch-floating-terminal-with-presentation \
+    update) setsid -f kaizian-launch-floating-terminal-with-presentation \
       kaizian-update >/dev/null 2>&1 ;;
-    clean) setsid -f omarchy-launch-floating-terminal-with-presentation \
+    clean) setsid -f kaizian-launch-floating-terminal-with-presentation \
       "sudo apt clean" >/dev/null 2>&1 ;;
-    orphans) setsid -f omarchy-launch-floating-terminal-with-presentation \
+    orphans) setsid -f kaizian-launch-floating-terminal-with-presentation \
       "sudo apt autoremove --purge" >/dev/null 2>&1 ;;
     # The configuration updates waiting beside yours, each shown as a diff.
-    conffiles) setsid -f omarchy-launch-floating-terminal-with-presentation \
+    conffiles) setsid -f kaizian-launch-floating-terminal-with-presentation \
       "find /etc -maxdepth 3 \\( -name '*.dpkg-dist' -o -name '*.dpkg-new' -o -name '*.ucf-dist' \\) -print -exec sh -c 'diff -u \"\${1%.*}\" \"\$1\"' _ {} \\; | less -R" >/dev/null 2>&1 ;;
     remove) shift
       [[ -n ${1:-} ]] || die "usage: omacontrol packages remove <name>"
-      setsid -f omarchy-launch-floating-terminal-with-presentation \
+      setsid -f kaizian-launch-floating-terminal-with-presentation \
         "sudo apt purge $(printf '%q' "$1")" >/dev/null 2>&1 ;;
     # Pick from the packages that were asked for (a dependency is not one to remove
     # on its own), Tab for more than one; then apt shows what goes with them.
-    pick) setsid -f omarchy-launch-floating-terminal-with-presentation \
+    pick) setsid -f kaizian-launch-floating-terminal-with-presentation \
       "apt-mark showmanual | fzf -m --prompt='Remove> ' | xargs -r -o sudo apt purge" >/dev/null 2>&1 ;;
     site) shift
       [[ -n ${1:-} ]] || die "usage: omacontrol packages site <name>"
@@ -364,7 +364,7 @@ packages_cmd() {
       url=$(capture dpkg-query -W -f='${Homepage}' -- "$1" | head -n1)
       [[ $url == http://* || $url == https://* ]] || die "no web page for $1"
       setsid -f xdg-open "$url" >/dev/null 2>&1 ;;
-    log) setsid -f omarchy-launch-tui "less +G $APT_LOG" >/dev/null 2>&1 ;;
+    log) setsid -f kaizian-launch-tui "less +G $APT_LOG" >/dev/null 2>&1 ;;
     *) die "usage: omacontrol packages poll|list|refresh|fetch|stale|info <name>|update|clean|orphans|conffiles|remove <name>|pick|site <name>|log" ;;
   esac
 }

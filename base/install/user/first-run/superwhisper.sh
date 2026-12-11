@@ -7,6 +7,6 @@
 
 set -e
 
-if omarchy-pkg-present superwhisper && [[ $(omarchy-default-dictation 2>/dev/null) == "superwhisper" ]]; then
+if kaizian-pkg-present superwhisper && [[ $(kaizian-default-dictation 2>/dev/null) == "superwhisper" ]]; then
   omarchy-install-dictation-superwhisper --background
 fi

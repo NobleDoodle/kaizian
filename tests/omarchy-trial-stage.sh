@@ -160,13 +160,13 @@ printf 'export OMARCHY_PATH=%s\n' "$O" >> "$H/.config/uwsm/env"
 chown -R "$U:$U" "$H/.config"
 ls "$H/.config/hypr"
 
-step "Migrations: a fresh install has none pending (marker per migration, as omarchy-migrate reads them)"
+step "Migrations: a fresh install has none pending (marker per migration, as kaizian-migrate reads them)"
 su - "$U" -c "mkdir -p ~/.local/state/omarchy/migrations && for m in $O/migrations/*.sh; do touch ~/.local/state/omarchy/migrations/\${m##*/}; done; ls ~/.local/state/omarchy/migrations | wc -l"
 
 step "Default theme (as Omarchy's installer sets it, headless)"
 su - "$U" -c "export OMARCHY_PATH=$O OMARCHY_THEME_HEADLESS=1 OMARCHY_SETUP_CONTEXT=install
-  t=\$(omarchy-theme-default 2>&1); echo \"default theme: \$t\"
-  omarchy-theme-set \"\$t\" 2>&1 | tail -n 25
+  t=\$(kaizian-theme-default 2>&1); echo \"default theme: \$t\"
+  kaizian-theme-set \"\$t\" 2>&1 | tail -n 25
   ls -l \$HOME/.local/state/omarchy/current/ 2>&1 | head" 2>&1
 
 step "Generated foot theme (foot 1.21 check)"

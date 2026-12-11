@@ -167,7 +167,7 @@ about_cmd() {
       esac
       # Changing channel changes what every future update pulls, so it goes
       # through Kaizian's own command and its confirmation.
-      setsid -f omarchy-launch-floating-terminal-with-presentation \
+      setsid -f kaizian-launch-floating-terminal-with-presentation \
         "kaizian-channel set $1" >/dev/null 2>&1 ;;
     # One block of text, the way a bug report wants it.
     copy) about_text | wl-copy 2>/dev/null || die "could not copy" ;;

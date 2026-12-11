@@ -60,7 +60,7 @@ Item {
     return path && !Util.isVideoPath(path) ? path : ""
   }
 
-  // omarchy-theme-bg-set's selection, with the intro it found for it.
+  // kaizian-theme-bg-set's selection, with the intro it found for it.
   function switchTo(path, clipPath) {
     path = String(path || "").trim()
     if (!path || !intro || !backgroundService) return "unavailable"
@@ -178,10 +178,10 @@ Item {
       else Quickshell.execDetached(["rm", "-f", "--", path])
     }
     ownedCovers = kept
-    // The queued selection goes back through omarchy-theme-bg-set, which
+    // The queued selection goes back through kaizian-theme-bg-set, which
     // finds its intro under the settings and theme as they are now.
     if (queuedPath) {
-      Quickshell.execDetached(["omarchy-theme-bg-set", queuedPath])
+      Quickshell.execDetached(["kaizian-theme-bg-set", queuedPath])
       queuedPath = ""
     }
   }
@@ -204,7 +204,7 @@ Item {
   // taken and runs before it is released, so no new intro can start between.
   Process {
     id: reloadLock
-    command: ["flock", root.themeSetLock, "bash", "-c", 'echo locked; read -r go; [[ $go != reload ]] || exec omarchy-restart-hyprctl']
+    command: ["flock", root.themeSetLock, "bash", "-c", 'echo locked; read -r go; [[ $go != reload ]] || exec kaizian-restart-hyprctl']
     stdinEnabled: true
     stdout: SplitParser {
       onRead: {

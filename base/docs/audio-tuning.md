@@ -34,9 +34,9 @@ install. Matching itself deliberately does not consult the audio graph, so the
 LV2 dependency is still installed in the chroot.
 
 ```bash
-omarchy audio tuning on        # install the matching tuning
-omarchy audio tuning off       # remove it, back to raw speakers
-omarchy audio tuning status    # installed? in use? what matches?
+kaizian audio tuning on        # install the matching tuning
+kaizian audio tuning off       # remove it, back to raw speakers
+kaizian audio tuning status    # installed? in use? what matches?
 ```
 
 `match` and `fronted-sink` are also accepted; they exist for the install hooks
@@ -131,7 +131,7 @@ real bugs:
   becomes the default output, and changing *its* volume would alter the level
   going into the processing — moving the display while the speakers stay put, and
   changing the tone of anything with a compressor or limiter in it.
-  `omarchy-audio-output-sink` is the single definition of "which sink does this
+  `kaizian-audio-output-sink` is the single definition of "which sink does this
   output's volume really use": it resolves a sink through any DSP sink to the
   physical one, and with no argument resolves the current default output. The
   volume keys, the output switcher's OSD and the audio panel all use it, so they
@@ -140,8 +140,8 @@ real bugs:
   tuning still exists.
 - **The fronted sink is hidden.** The tuning and the physical speakers both exist
   in the graph, and selecting the physical one would only bypass the tuning. So
-  `omarchy-audio-sink-availability` reports it unavailable and
-  `omarchy-audio-output-switch` skips it, leaving one speaker entry in the panel.
+  `kaizian-audio-sink-availability` reports it unavailable and
+  `kaizian-audio-output-switch` skips it, leaving one speaker entry in the panel.
   A WirePlumber smart filter would remove the need for both — it leaves the real
   device as the default output — but on PipeWire 1.6.8 / WirePlumber 0.5.15 the
   graph loads and links correctly as a smart filter and then passes audio through
@@ -154,5 +154,5 @@ real bugs:
   playback stream like any other, so anything rerouting "all streams" to a newly
   selected output would drag the processing with it — onto headphones, or into the
   tuning's own sink, which is a cycle. The tuning sets `node.dont-move`, and
-  `omarchy-audio-output-set-default` moves only streams that carry an
+  `kaizian-audio-output-set-default` moves only streams that carry an
   `application.name`.

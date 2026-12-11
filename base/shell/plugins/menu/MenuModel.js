@@ -464,31 +464,31 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
 
 // Commands a `checked:` expression reads a value out of. Every sibling row
 // asks the same one -- Defaults > Browser has seven rows all comparing
-// against `omarchy-default-browser` -- so the batch runs it once and the rows
+// against `kaizian-default-browser` -- so the batch runs it once and the rows
 // read the captured answer.
 //
 // The capture has to be eager. These are read inside `$(...)`, and a value
 // cached while one expression runs lives in that subshell only, so a lazy
 // memo never survives to the expression after it.
 var GUARD_READERS = [
-  "omarchy-bar background",
-  "omarchy-bar get omarchy.power showPercentage",
-  "omarchy-bar get omarchy.clock format",
-  "omarchy-bar get omarchy.clock verticalFormat",
-  "omarchy-bar position",
+  "kaizian-bar background",
+  "kaizian-bar get omarchy.power showPercentage",
+  "kaizian-bar get omarchy.clock format",
+  "kaizian-bar get omarchy.clock verticalFormat",
+  "kaizian-bar position",
   "kaizian-channel current",
-  "omarchy-default-agent",
-  "omarchy-default-browser",
-  "omarchy-default-editor",
-  "omarchy-default-terminal",
-  "omarchy-default-dictation",
-  "omarchy-dns",
-  "omarchy-hyprland-corners",
-  "omarchy-hyprland-window-transparency",
-  "omarchy-hyprland-workspace-layout-default",
-  "omarchy-region",
-  "omarchy-shell notifications isDnd",
-  "omarchy-toggle-nightlight --status"
+  "kaizian-default-agent",
+  "kaizian-default-browser",
+  "kaizian-default-editor",
+  "kaizian-default-terminal",
+  "kaizian-default-dictation",
+  "kaizian-dns",
+  "kaizian-hyprland-corners",
+  "kaizian-hyprland-window-transparency",
+  "kaizian-hyprland-workspace-layout-default",
+  "kaizian-region",
+  "kaizian-shell notifications isDnd",
+  "kaizian-toggle-nightlight --status"
 ]
 
 // Package and command presence account for most of what the guards ask, and
@@ -502,8 +502,8 @@ var GUARD_READERS = [
 // answer, one process each.
 function guardHelpers() {
   return '[[ ! -r /usr/share/kaizian/menu-guards.sh ]] || source /usr/share/kaizian/menu-guards.sh\n'
-    + 'omarchy-cmd-present() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 1; done; return 0; }\n'
-    + 'omarchy-cmd-missing() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 0; done; return 1; }\n'
+    + 'kaizian-cmd-present() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 1; done; return 0; }\n'
+    + 'kaizian-cmd-missing() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 0; done; return 1; }\n'
 }
 
 // Substitute the captured answer into the expression rather than shadowing
@@ -609,7 +609,7 @@ function guardScript(items) {
 // bare call, such as a second command or a shell-expanded payload, is left to
 // bash.
 function summonAction(action) {
-  var match = /^omarchy-shell shell summon ([A-Za-z0-9._-]+)(?: '([^']*)')?$/.exec(String(action || ""))
+  var match = /^(?:kaizian|omarchy)-shell shell summon ([A-Za-z0-9._-]+)(?: '([^']*)')?$/.exec(String(action || ""))
   if (!match) return null
   return { id: match[1], payload: match[2] || "{}" }
 }
@@ -634,7 +634,7 @@ function toggleDmenuSelection(selected, value) {
     : selected.filter(function(item) { return item !== value })
 }
 
-// Parses tab-separated records from `omarchy-menu-keybindings --records`:
+// Parses tab-separated records from `kaizian-menu-keybindings --records`:
 // "<display>\t<dispatcher>\t<arg>". Keeps any literal tabs inside <arg>.
 function parseKeybindingsRecords(raw) {
   var lines = String(raw || "").split("\n")

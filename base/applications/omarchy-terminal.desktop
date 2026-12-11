@@ -2,7 +2,7 @@
 Version=1.0
 Name=Terminal
 Comment=Open the default terminal
-Exec=omarchy-launch-terminal
+Exec=kaizian-launch-terminal
 Icon=omarchy-terminal
 Terminal=false
 Type=Application

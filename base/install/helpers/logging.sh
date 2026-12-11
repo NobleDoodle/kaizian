@@ -133,10 +133,10 @@ omarchy_skip_leaf() {
   omarchy_leaf_platform "$rel" required || return 1
 
   if [[ -z ${_omarchy_hw_platform:-} ]]; then
-    if ! omarchy-hw-aarch64; then
+    if ! kaizian-hw-aarch64; then
       _omarchy_hw_platform=x86
     else
-      _omarchy_hw_platform=$(omarchy-hw-platform 2>/dev/null || echo aarch64)
+      _omarchy_hw_platform=$(kaizian-hw-platform 2>/dev/null || echo aarch64)
     fi
   fi
 

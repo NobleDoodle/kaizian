@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# omarchy:summary=Refresh the ~/.config/chromium-flags.conf file from the Kaizian defaults.
+
+# Refresh the Chromium configuration
+kaizian-refresh-config chromium-flags.conf
+
+# Install/refresh the native messaging hosts used by the bundled extensions
+kaizian-install-chromium-copy-url
+kaizian-install-chromium-ytdlp
+
+# Put the Snapdragon camera and video decoding settings back. Last, so a
+# failure of either is the command's result.
+status=0
+kaizian-install-camera || status=$?
+kaizian-install-video-decode || status=$?
+exit "$status"

@@ -28,11 +28,11 @@ launched() {
   cat "$T/launched" 2>/dev/null; rm -f "$T/launched"
 }
 
-for c in omarchy-launch-floating-terminal-with-presentation xdg-open; do
+for c in kaizian-launch-floating-terminal-with-presentation xdg-open; do
   stub "$c" "printf '%s' \"\$*\" >'$T/launched'"
 done
-for c in omarchy omarchy-shell omarchy-default-browser hyprctl upower nmcli voxtype omarchy-toggle-idle \
-         omarchy-cmd-present omarchy-toggle-nightlight ss ufw docker lsblk findmnt sudo curl; do
+for c in kaizian omarchy kaizian-shell kaizian-default-browser hyprctl upower nmcli voxtype kaizian-toggle-idle \
+         kaizian-cmd-present kaizian-toggle-nightlight ss ufw docker lsblk findmnt sudo curl; do
   stub "$c" 'exit 1'
 done
 stub fastfetch "echo '[]'"
@@ -123,7 +123,7 @@ om nvim set number true 2>/dev/null
 is "and no init.lua is put beside it" init.vim "$(ls "$nv")"
 
 echo "== Plugins"
-stub omarchy 'echo "[{\"id\":\"a.one\",\"name\":\"One\",\"enabled\":true},{\"id\":\"b.two\",\"name\":\"Two\"}]"'
+stub kaizian 'echo "[{\"id\":\"a.one\",\"name\":\"One\",\"enabled\":true},{\"id\":\"b.two\",\"name\":\"Two\"}]"'
 p="$T/home/.config/omarchy/plugins"
 for pair in "a.one git@github.com:acme/one.git" "b.two https://user:secret@example.com/acme/two.git"; do
   d=$p/${pair%% *}; mkdir -p "$d"

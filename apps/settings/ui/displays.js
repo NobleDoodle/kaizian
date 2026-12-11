@@ -145,7 +145,7 @@ function normalize(rects) {
 // pixels in 1/120 steps; anything else it silently rounds, and the page then
 // shows a number the screen is not using. So the choices offered are computed
 // from the mode rather than typed in, which is the same rule
-// omarchy-hyprland-monitor-scaling follows.
+// kaizian-hyprland-monitor-scaling follows.
 
 function normalizeScale(scale) {
   var n = parseFloat(String(scale || ""))

@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# omarchy:summary=Compatibility wrapper for kaizian-migrate-notify.
+# omarchy:hidden=true
+
+exec kaizian-migrate-notify "$@"

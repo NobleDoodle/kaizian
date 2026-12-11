@@ -2,7 +2,7 @@
 Version=1.0
 Name=Codex
 Comment=Start Codex in a terminal
-Exec=omarchy-agent --agent codex --app-id=org.omarchy.codex
+Exec=kaizian-agent --agent codex --app-id=org.omarchy.codex
 Icon=omarchy-agent-codex
 X-Omarchy-Titlebar-Icon=omarchy-agent-codex-logo
 StartupWMClass=org.omarchy.codex

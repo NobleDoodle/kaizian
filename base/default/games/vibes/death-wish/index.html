@@ -104,7 +104,7 @@
 // =============================================================================
 // SETTINGS — change these.
 // NAME namespaces saved data. PALETTE is the Kaizian theme the game was made in, from
-// `omarchy-theme-color --all`. Launched from the app launcher, themed() swaps in the
+// `kaizian-theme-color --all`. Launched from the app launcher, themed() swaps in the
 // desktop's current theme, so take every colour from PALETTE and keep themed() around it.
 // =============================================================================
 const NAME = 'death-wish';
@@ -125,7 +125,7 @@ const KEY_REPEAT = false;                 // true: a held move key repeats, for 
 // =============================================================================
 
 // omarchy-games-launch opens the game as index.html#palette=<the current theme as JSON>, and
-// `omarchy agent look page --theme` does the same for another theme. #seed=1 replays the same round.
+// `kaizian agent look page --theme` does the same for another theme. #seed=1 replays the same round.
 function launchParam(name) {
   return new URLSearchParams(location.hash.slice(1)).get(name);
 }

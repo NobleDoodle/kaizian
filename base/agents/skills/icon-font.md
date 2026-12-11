@@ -20,11 +20,11 @@ came from. Keep that list accurate — it is the only record of provenance.
 
 ## Adding a glyph
 
-`omarchy dev font` does the work:
+`kaizian dev font` does the work:
 
 ```bash
-omarchy dev font list
-omarchy dev font add ollama https://simpleicons.org/icons/ollama.svg
+kaizian dev font list
+kaizian dev font add ollama https://simpleicons.org/icons/ollama.svg
 ```
 
 `add` fetches the SVG, scales it into the same 64..960 box the existing marks
@@ -54,7 +54,7 @@ The command prints these, and all of them matter:
 
 The font is package-owned: `omarchy-settings` installs it to
 `/usr/share/fonts/omarchy/omarchy.ttf`, so a new glyph reaches the desktop
-through a settings release, not through `omarchy update`. Between the merge and
+through a settings release, not through `kaizian update`. Between the merge and
 that release, a pulled checkout renders the new entry with no icon.
 
 ## Verifying
@@ -70,4 +70,4 @@ magick -background white -fill black -font default/fonts/omarchy/omarchy.ttf \
 
 Then confirm it in the running menu per [`visual-verification.md`](visual-verification.md). Avoid leaving two fonts with the `omarchy` family registered: Qt can use an old copy in `~/.local/share/fonts` even when `fc-match omarchy` reports the packaged font. For a preview, either replace the packaged file in the disposable VM or temporarily exclude it with a `<rejectfont>` rule in `~/.config/fontconfig/conf.d/` before loading the candidate.
 
-Refresh the font cache and restart the shell afterwards — Qt reads the font database at startup, so `omarchy menu refresh` alone will not pick up a changed font. Remove temporary fonts and rules after verification.
+Refresh the font cache and restart the shell afterwards — Qt reads the font database at startup, so `kaizian menu refresh` alone will not pick up a changed font. Remove temporary fonts and rules after verification.

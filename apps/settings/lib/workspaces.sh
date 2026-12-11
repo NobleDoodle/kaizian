@@ -69,7 +69,7 @@ workspace_desktop_entries() {
             # both a desktop entry wrapping a launcher, and the wrapper is the
             # only thing that says which.
             kind = ""
-            if (exec ~ /omarchy-launch-webapp/) kind = "web"
+            if (exec ~ /kaizian-launch-webapp/) kind = "web"
             else if (exec ~ /--app-id=TUI\./) kind = "tui"
             print name "\t" class "\t" file "\t" icon "\t" kind
           }

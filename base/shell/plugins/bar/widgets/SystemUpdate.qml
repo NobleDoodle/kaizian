@@ -21,7 +21,7 @@ BarWidget {
   function clear() { updateAvailable = false }
 
   function runUpdate() {
-    if (root.bar) root.bar.run("omarchy-launch-floating-terminal-with-presentation omarchy-update")
+    if (root.bar) root.bar.run("kaizian-launch-floating-terminal-with-presentation kaizian-update")
   }
 
   visible: updateAvailable
@@ -42,7 +42,7 @@ BarWidget {
 
   Process {
     id: updateProc
-    command: ["omarchy-update-available"]
+    command: ["kaizian-update-available"]
     onExited: function(exitCode) {
       root.updateAvailable = exitCode === 0
       if (root.refreshPending) {

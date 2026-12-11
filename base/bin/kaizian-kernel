@@ -1,0 +1,81 @@
+#!/bin/bash
+
+# omarchy:summary=Show, list, or set the kernel that boots by default
+# omarchy:args=[get|list|set <version>]
+# omarchy:examples=kaizian kernel | kaizian kernel list
+# omarchy:requires-sudo=true
+
+# The newest kernel starts unless another one was chosen, which /etc/kaizian/kernel names and
+# limine-snapper-sync puts first. Choosing the newest takes the choice back, so later kernels
+# start by themselves again. Debian's linux-image-amd64 brings new kernels with kaizian-update.
+
+set -euo pipefail
+
+MODULES_DIR=${OMARCHY_KERNEL_MODULES_DIR:-/usr/lib/modules}
+CHOICE=${OMARCHY_KERNEL_CHOICE:-/etc/kaizian/kernel}
+if (( EUID == 0 )); then
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  MODULES_DIR=/usr/lib/modules CHOICE=/etc/kaizian/kernel
+fi
+
+usage() { echo "Usage: kaizian-kernel [get|list|set <version>]"; }
+
+# Newest first. A removed kernel can leave a folder behind, without modules.dep.
+installed_kernels() {
+  local dir
+  for dir in "$MODULES_DIR"/*/; do
+    if [[ -e ${dir}modules.dep ]]; then basename "$dir"; fi
+  done | sort -Vr
+}
+
+default_kernel() {
+  local chosen=""
+  local -a kernels
+  mapfile -t kernels < <(installed_kernels)
+  if [[ -r $CHOICE ]]; then read -r chosen <"$CHOICE" || true; fi
+  if [[ -n $chosen && " ${kernels[*]} " == *" $chosen "* ]]; then
+    echo "$chosen"
+  elif (( ${#kernels[@]} )); then
+    echo "${kernels[0]}"
+  fi
+}
+
+set_kernel() {
+  local kernel=${1:-} self=/usr/bin/kaizian-kernel
+  local -a kernels
+  if [[ -z $kernel ]]; then usage >&2; exit 1; fi
+  mapfile -t kernels < <(installed_kernels)
+  if [[ " ${kernels[*]} " != *" $kernel "* ]]; then
+    echo "Error: $kernel is not an installed kernel. Installed: ${kernels[*]}" >&2
+    exit 1
+  fi
+
+  if (( EUID == 0 )); then
+    if [[ $kernel == "${kernels[0]}" ]]; then
+      rm -f "$CHOICE"
+    else
+      mkdir -p "${CHOICE%/*}"
+      printf '%s\n' "$kernel" >"$CHOICE"
+    fi
+    limine-snapper-sync
+  elif [[ -t 0 ]]; then
+    sudo "$self" set "$kernel"
+    kaizian-state set reboot-required
+    echo "$kernel will boot after the next restart."
+  elif pkexec "$self" set "$kernel"; then
+    # From the menu there is no terminal, so polkit asks once, on screen.
+    kaizian-state set reboot-required
+    kaizian-notification-send -g  -t 30000 "$(kaizian-i18n kernel.nowUsing "$kernel")" "$(kaizian-i18n kernel.rebootToUse)" --exec kaizian-system reboot
+  else
+    kaizian-notification-send -g  -u critical -t 30000 "$(kaizian-i18n kernel.switchFailed "$kernel")" "$(kaizian-i18n kernel.retryInTerminal)" --exec kaizian-launch-floating-terminal-with-presentation "kaizian-kernel set $kernel"
+    exit 1
+  fi
+}
+
+case "${1:-get}" in
+  get) default_kernel ;;
+  list) installed_kernels ;;
+  set) set_kernel "${2:-}" ;;
+  -h | --help | help) usage ;;
+  *) usage >&2; exit 1 ;;
+esac

@@ -16,7 +16,7 @@ import "ui" as Ui
 //
 // The window never parses or rewrites those files itself. It reads one JSON
 // document from bin/omacontrol and sends every change back as a `set` call;
-// that script owns hyprctl, the omarchy commands, the generated Lua, and the
+// that script owns hyprctl, the kaizian commands, the generated Lua, and the
 // one-time backup taken before any hand-written file is touched.
 Item {
   id: root
@@ -661,7 +661,7 @@ Item {
     themeProcess.running = true
   }
 
-  // Asked again while the claim is unconfirmed. `omarchy-theme-set` returns
+  // Asked again while the claim is unconfirmed. `kaizian-theme-set` returns
   // before everything it started has finished, so the first read back can
   // still name the old theme; clearing the mark on any answer at all is what
   // made the ring jump back and forth.
@@ -917,7 +917,7 @@ Item {
   function setNvim(key, value) { run(["nvim", "set", key, String(value)]) }
 
   function editConfig(path) {
-    editProcess.command = ["bash", "-lc", "omarchy-launch-editor \"" + path + "\""]
+    editProcess.command = ["bash", "-lc", "kaizian-launch-editor \"" + path + "\""]
     editProcess.running = true
   }
 

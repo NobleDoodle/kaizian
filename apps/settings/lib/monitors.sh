@@ -370,11 +370,11 @@ monitor_settings() {
 # handed back. A display that is off is left alone: Omarchy has no word for off.
 monitor_omarchy_sync() {
   local key=$1 entry=${2:-'{}'} output identity file line tmp
-  command -v omarchy-hyprland-monitor-identity >/dev/null 2>&1 || return 0
+  command -v kaizian-hyprland-monitor-identity >/dev/null 2>&1 || return 0
   output=$(monitor_output_name "$key")
   [[ $output =~ ^[A-Za-z0-9._-]+$ ]] || return 0
   jq -e '.disabled == true' <<<"$entry" >/dev/null && return 0
-  identity=$(omarchy-hyprland-monitor-identity "$output" 2>/dev/null) || return 0
+  identity=$(kaizian-hyprland-monitor-identity "$output" 2>/dev/null) || return 0
   [[ -n $identity ]] || return 0
   file=${XDG_STATE_HOME:-$HOME_DIR/.local/state}/omarchy/monitors/settings
   [[ $entry == '{}' && ! -f $file ]] && return 0
@@ -586,7 +586,7 @@ monitor_unset() {
 # ------------------------------------------------- the laptop panel is theirs
 #
 # Kaizian watches the internal panel and puts its scale back. While a laptop is
-# docked, `omarchy-hyprland-monitor-clamshell` runs every couple of seconds,
+# docked, `kaizian-hyprland-monitor-clamshell` runs every couple of seconds,
 # reads the scale out of ~/.config/hypr/monitors.lua, and re-applies it if the
 # panel is running anything else — so a scale set from here survived about a
 # second. It won every time, and no error said so.
@@ -601,11 +601,11 @@ monitor_unset() {
 #
 # This is also the one place that has to write a connector name rather than a
 # description key. The watcher looks the panel's rule up by the output name
-# `omarchy-hyprland-monitor-laptop` prints, so a `desc:` rule in that file is a
+# `kaizian-hyprland-monitor-laptop` prints, so a `desc:` rule in that file is a
 # rule it cannot see — it would read no scale, fall back, and fight us again.
 monitor_internal() {
-  command -v omarchy-hyprland-monitor-laptop >/dev/null 2>&1 || return 0
-  omarchy-hyprland-monitor-laptop 2>/dev/null
+  command -v kaizian-hyprland-monitor-laptop >/dev/null 2>&1 || return 0
+  kaizian-hyprland-monitor-laptop 2>/dev/null
 }
 
 monitor_is_internal() {
@@ -623,7 +623,7 @@ monitor_is_internal() {
 #
 # Kaizian writes the rule that disables the panel into its own toggles
 # directory, and it is the writing-down that matters: the clamshell watcher
-# and `omarchy-hw-recover-internal-monitor` clear that file again the moment
+# and `kaizian-hw-recover-internal-monitor` clear that file again the moment
 # the external display goes away, so a lid closed on a dock is never left with
 # no screen at all. A `disabled = true` of ours has no such way back — the
 # panel would stay dark through the undock and the next boot, with nothing on
@@ -643,7 +643,7 @@ monitor_internal_power() {
       | with_entries(select(.value != {})))' --arg n "$key"
   fi
 
-  omarchy-hyprland-monitor-internal "$action" >/dev/null 2>&1 \
+  kaizian-hyprland-monitor-internal "$action" >/dev/null 2>&1 \
     || die "the laptop display could not be turned $action"
 }
 
@@ -652,7 +652,7 @@ monitor_internal_power() {
 # — the toggle would write a file nothing reads, which is a switch that does
 # nothing and says nothing about why. Our own rule goes in instead.
 monitor_toggles_loaded() {
-  command -v omarchy-hyprland-monitor-internal >/dev/null 2>&1 || return 1
+  command -v kaizian-hyprland-monitor-internal >/dev/null 2>&1 || return 1
   [[ -f $HYPR_DIR/hyprland.lua ]] || return 1
   read_file "$HYPR_DIR/hyprland.lua" | grep -qE "$HYPR_TOGGLES_RE"
 }
@@ -715,7 +715,7 @@ monitor_lua_scale() {
       flush()
       if (!found && value != "--") {
         print marker ": the internal panel'"'"'s scale is kept here as well, because"
-        print marker ": omarchy-hyprland-monitor-clamshell reads this file and puts"
+        print marker ": kaizian-hyprland-monitor-clamshell reads this file and puts"
         print marker ": the panel back to it every couple of seconds while docked."
         printf "hl.monitor({ output = \"%s\", mode = \"preferred\", position = \"auto\", scale = %s })  %s\n", name, value, marker
       }
@@ -777,10 +777,10 @@ monitor_value_now() {
 # thirds of a second the first time, which is not a price every write on every
 # other page should pay. The Displays page asks for it while it is open.
 #
-# omarchy-brightness-display already knows that a laptop panel is the kernel
+# kaizian-brightness-display already knows that a laptop panel is the kernel
 # backlight and everything else is DDC, and that an Apple display is neither.
 monitor_brightness() {
-  command -v omarchy-brightness-display >/dev/null 2>&1 || { echo '{}'; return 0; }
+  command -v kaizian-brightness-display >/dev/null 2>&1 || { echo '{}'; return 0; }
   local outputs
   outputs=$(monitor_live | jq -r '.[] | select(.disabled != true) | .name')
   [[ -n $outputs ]] || { echo '{}'; return 0; }
@@ -805,7 +805,7 @@ monitor_brightness() {
 }
 
 monitor_brightness_of() {
-  timeout 5 omarchy-brightness-display --no-osd --monitor "$1" 2>/dev/null \
+  timeout 5 kaizian-brightness-display --no-osd --monitor "$1" 2>/dev/null \
     | grep -oE '^[0-9]+' | head -n1
 }
 
@@ -818,7 +818,7 @@ monitor_brightness_set() {
   (( value >= 0 && value <= 100 )) || die "brightness is a percentage"
   output=$(monitor_output_name "$(monitor_key "$key")")
   [[ -n $output ]] || die "that display is not plugged in"
-  omarchy-brightness-display --no-osd --monitor "$output" "$value%" >/dev/null 2>&1
+  kaizian-brightness-display --no-osd --monitor "$output" "$value%" >/dev/null 2>&1
 }
 
 monitor_cmd() {

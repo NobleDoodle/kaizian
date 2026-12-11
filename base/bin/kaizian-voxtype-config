@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# omarchy:summary=Open Voxtype configuration
+
+set -e
+
+kaizian-launch-floating-terminal-with-presentation "voxtype configure"
+kaizian-restart-shell

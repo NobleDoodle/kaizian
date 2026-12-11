@@ -27,9 +27,9 @@ gear_field() {
 setting_current() {
   local cfg
   case ${1:-} in
-    theme) omarchy-theme-current 2>/dev/null | head -n1 ;;
-    font) omarchy font current 2>/dev/null | head -n1 ;;
-    text-scale) omarchy display text size 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1 ;;
+    theme) kaizian-theme-current 2>/dev/null | head -n1 ;;
+    font) kaizian font current 2>/dev/null | head -n1 ;;
+    text-scale) kaizian display text size 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1 ;;
     nightlight) nightlight_enabled ;;
     bar-position) jq -r '.bar.position // "top"' <<<"$(read_shell_json)" ;;
     bar-floating) jq -r '(.bar.floating != false) | tostring' <<<"$(read_shell_json)" ;;
@@ -163,32 +163,32 @@ set_key_apply() {
     title-bar-buttons)
       [[ $value == right || $value == left ]] || die "'$value' is not right or left"
       extras_set title-bar-buttons "$value" right ;;
-    theme) [[ -n $value ]] || die "no theme given"; omarchy-theme-set "$value" ;;
-    font) [[ -n $value ]] || die "no font given"; omarchy font set "$value" ;;
-    text-scale) [[ -n $value ]] || die "no text size given"; omarchy display text size "$value" ;;
+    theme) [[ -n $value ]] || die "no theme given"; kaizian-theme-set "$value" ;;
+    font) [[ -n $value ]] || die "no font given"; kaizian font set "$value" ;;
+    text-scale) [[ -n $value ]] || die "no text size given"; kaizian display text size "$value" ;;
     nightlight)
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       [[ $(nightlight_enabled) == "$value" ]] && return 0
       # Kaizian: the shell's nightlight service owns the temperature. Its
       # off restores the hyprsunset.conf profile in force (the warm base),
       # where the toggle's off would clear the screen to neutral.
-      if [[ $(capture omarchy-shell nightlight status) == *enabled* ]]; then
-        if [[ $value == true ]]; then omarchy-shell nightlight enable >/dev/null 2>&1
-        else omarchy-shell nightlight disable >/dev/null 2>&1; fi
+      if [[ $(capture kaizian-shell nightlight status) == *enabled* ]]; then
+        if [[ $value == true ]]; then kaizian-shell nightlight enable >/dev/null 2>&1
+        else kaizian-shell nightlight disable >/dev/null 2>&1; fi
       elif [[ $value == false ]]; then
         # Off is not the toggle's off: 6500 is still a matrix on the screen,
         # and --status reads the last temperature set, so 6500 then identity.
         hyprctl hyprsunset temperature 6500 >/dev/null 2>&1
         hyprctl hyprsunset identity >/dev/null 2>&1
-        omarchy-shell -q nightlight refresh >/dev/null 2>&1
+        kaizian-shell -q nightlight refresh >/dev/null 2>&1
       else
         # The toggle starts hyprsunset without redirecting it, and a daemon
         # left holding our stdout keeps bin/omacontrol's output open for ever.
-        omarchy-toggle-nightlight >/dev/null 2>&1
+        kaizian-toggle-nightlight >/dev/null 2>&1
       fi ;;
     bar-position)
       case $value in
-        top|bottom|left|right) omarchy bar position "$value" ;;
+        top|bottom|left|right) kaizian bar position "$value" ;;
         *) die "bad bar position '$value'" ;;
       esac ;;
     bar-gradient)
@@ -207,7 +207,7 @@ set_key_apply() {
       esac ;;
     bar-transparent)
       case $value in
-        true|false|toggle) omarchy bar transparent "$value" ;;
+        true|false|toggle) kaizian bar transparent "$value" ;;
         *) die "bad bar transparency '$value'" ;;
       esac ;;
     bar-center-anchor)
@@ -255,12 +255,12 @@ plugin_cmd() {
   [[ $action == add-clear ]] && { plugin_add_clear; return; }
   [[ -n $id ]] || die "no plugin id given"
   case $action in
-    enable) omarchy plugin enable "$id" ;;
-    disable) omarchy plugin disable "$id" ;;
+    enable) kaizian plugin enable "$id" ;;
+    disable) kaizian plugin disable "$id" ;;
     # Removal asks for confirmation and prints what it deleted, so it belongs
     # in a terminal of its own — and one that outlives this window.
     remove)
-      setsid bash -lc "omarchy-launch-floating-terminal-with-presentation $(printf '%q' "omarchy-plugin-remove $(printf '%q' "$id")")" >/dev/null 2>&1 &
+      setsid bash -lc "kaizian-launch-floating-terminal-with-presentation $(printf '%q' "kaizian-plugin-remove $(printf '%q' "$id")")" >/dev/null 2>&1 &
       disown 2>/dev/null || true ;;
     # Updating asks nothing this window has not already asked — the row says
     # how many commits are coming and what they say — so no terminal. It does

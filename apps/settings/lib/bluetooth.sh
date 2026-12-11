@@ -3,7 +3,7 @@
 # Bluetooth, driven through Kaizian's own wrappers rather than bluetoothctl:
 # powering an adapter means clearing an rfkill soft block (bluetoothctl alone
 # forgets across reboots), and connecting a device means trusting it first.
-# omarchy-bluetooth-power and omarchy-bluetooth-device already know that.
+# kaizian-bluetooth-power and kaizian-bluetooth-device already know that.
 
 # `bluetoothctl devices [Paired|Connected]` prints "Device <mac> <name>".
 #
@@ -56,7 +56,7 @@ bluetooth_state() {
   local powered devices paired connected discoverable adapter rssi
 
   command -v bluetoothctl >/dev/null 2>&1 || { echo '{"available": false, "powered": false, "devices": []}'; return; }
-  powered=$(capture omarchy-bluetooth-power is-on >/dev/null 2>&1 && echo true || echo false)
+  powered=$(capture kaizian-bluetooth-power is-on >/dev/null 2>&1 && echo true || echo false)
 
   # The name and the switch that decide whether pairing can start from the
   # other device, which is the half of pairing this window cannot drive.
@@ -123,7 +123,7 @@ bluetooth_cmd() {
     state) bluetooth_state ;;
     power)
       case $address in
-        on|off|toggle) omarchy-bluetooth-power "$address" >/dev/null 2>&1 || die "could not turn Bluetooth $address" ;;
+        on|off|toggle) kaizian-bluetooth-power "$address" >/dev/null 2>&1 || die "could not turn Bluetooth $address" ;;
         *) die "expected on, off or toggle" ;;
       esac ;;
     discoverable)
@@ -145,7 +145,7 @@ bluetooth_cmd() {
       # to be left in, not a one-shot, so this keeps one running and returns
       # what is known right now. The timeout means that when the page stops
       # polling, discovery stops by itself shortly after.
-      if [[ $(capture omarchy-bluetooth-power is-on >/dev/null 2>&1 && echo on) == on ]] \
+      if [[ $(capture kaizian-bluetooth-power is-on >/dev/null 2>&1 && echo on) == on ]] \
         && ! capture bluetoothctl show | grep -q "Discovering: yes"; then
         setsid bluetoothctl --timeout 30 scan on >/dev/null 2>&1 &
         disown 2>/dev/null || true
@@ -154,7 +154,7 @@ bluetooth_cmd() {
     pair|connect|disconnect|forget)
       [[ $address =~ ^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$ ]] || die "'$address' is not a device address"
       local output
-      output=$(timeout 45 omarchy-bluetooth-device "$action" "$address" 2>&1) \
+      output=$(timeout 45 kaizian-bluetooth-device "$action" "$address" 2>&1) \
         || die "could not $action that device${output:+: $output}" ;;
     *) die "unknown bluetooth action '$action'" ;;
   esac

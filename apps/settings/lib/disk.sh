@@ -398,7 +398,7 @@ disk_cmd() {
       capture_err udisksctl unmount -b "$1" ;;
     # Root's to do, so it asks in a terminal; the sync puts the new snapshot in
     # the Limine menu.
-    snapshot) setsid -f omarchy-launch-floating-terminal-with-presentation \
+    snapshot) setsid -f kaizian-launch-floating-terminal-with-presentation \
       "sudo snapper -c root create -c number -d 'Taken from Settings' && sudo /usr/local/sbin/limine-snapper-sync" \
       >/dev/null 2>&1 ;;
     open) shift; [[ -n ${1:-} ]] || die "usage: omacontrol disk open <path>"

@@ -145,7 +145,7 @@ Item {
   function openFile(file) {
     if (!file || !file.path) return
     // Files opens a file's folder with the file selected.
-    Quickshell.execDetached(["omarchy-launch-files", String(file.path)])
+    Quickshell.execDetached(["kaizian-launch-files", String(file.path)])
   }
 
   function fileUri(path) {

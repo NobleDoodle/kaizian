@@ -18,7 +18,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Markdown | Omawrite | `xdg-mime default <app>.desktop text/markdown` |
 | Email links | HEY web app | `xdg-mime default <app>.desktop x-scheme-handler/mailto` |
 
-Each `kaizian default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. `kaizian install terminal <name>` installs a terminal and switches to it; `kaizian install browser <name>` only installs, so change the browser with `kaizian default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `omarchy-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.
+Each `kaizian default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. `kaizian install terminal <name>` installs a terminal and switches to it; `kaizian install browser <name>` only installs, so change the browser with `kaizian default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `kaizian-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.
 
 `xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Kaizian's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `omarchy-browser.desktop`, which opens them in whichever browser is the default.
 

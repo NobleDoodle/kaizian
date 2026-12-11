@@ -23,7 +23,7 @@ DEFAULT_PINNED = [
     "org.gnome.Nautilus",
     "omarchy-browser",
     "omarchy-terminal",
-    "omarchy-agent",
+    "kaizian-agent",
     "omacalc",
     "omawrite",
 ]
@@ -363,7 +363,7 @@ def normalized_layout(raw):
 def current_window_mode():
     try:
         res = subprocess.run(
-            ["omarchy-hyprland-workspace-layout-default"],
+            ["kaizian-hyprland-workspace-layout-default"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=3
         )
         val = (res.stdout or "").strip().lower()
@@ -374,8 +374,8 @@ def current_window_mode():
     return "dwindle"
 
 
-# No AI (`omarchy-ai off`): its marker is the switch, and holds the Agents widget's place on
-# the bar as {"section", "index"} so that `omarchy-ai on` puts it back. A layout applied while
+# No AI (`kaizian-ai off`): its marker is the switch, and holds the Agents widget's place on
+# the bar as {"section", "index"} so that `kaizian-ai on` puts it back. A layout applied while
 # AI is off leaves the widget out and moves that place to where this layout has it.
 AI_OFF_MARKER = os.path.join(os.path.expanduser("~"), ".local/state/omarchy/toggles/ai-off")
 AGENTS_WIDGET = "omarchy.agents"
@@ -582,7 +582,7 @@ def cmd_window_mode(mode):
     if m not in ("dwindle", "floating", "scrolling"):
         print(f"kaizian-layout: expected dwindle|floating|scrolling, got '{mode}'", file=sys.stderr)
         sys.exit(2)
-    subprocess.run(["omarchy-hyprland-workspace-layout-default", m], check=True)
+    subprocess.run(["kaizian-hyprland-workspace-layout-default", m], check=True)
 
 
 sub = args[0] if args else "state"

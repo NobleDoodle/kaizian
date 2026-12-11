@@ -283,7 +283,7 @@ Panel {
     activeProfile = profile
     var idx = profiles.indexOf(profile)
     if (idx >= 0) profileIndex = idx
-    actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
+    actionProc.command = ["kaizian-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
     actionProc.running = true
   }
 
@@ -292,7 +292,7 @@ Panel {
     chargeLimitError = ""
     activeChargeLimit = mode
     if (mode === "off" && focusRow === "topup") focusRow = "limit"
-    limitProc.command = ["omarchy-battery-limit", mode]
+    limitProc.command = ["kaizian-battery-limit", mode]
     limitProc.running = true
   }
 
@@ -365,7 +365,7 @@ Panel {
 
   Process {
     id: batteryProc
-    command: ["omarchy-battery-status", "--shell"]
+    command: ["kaizian-battery-status", "--shell"]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateBatteryInfo(text) }
     onExited: {
       if (root.batteryRefreshPending) Qt.callLater(root.refreshBatteryInfo)
@@ -374,7 +374,7 @@ Panel {
 
   Process {
     id: profilesProc
-    command: ["omarchy-powerprofiles-list", "--active-state"]
+    command: ["kaizian-powerprofiles-list", "--active-state"]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateProfiles(text) }
   }
 

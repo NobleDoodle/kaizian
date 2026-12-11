@@ -261,7 +261,7 @@ bar_enable() {
   # A widget this window never switched off has no place to go back to, so the
   # question of where it belongs is Kaizian's to answer, not ours to invent.
   if [[ -z $stash ]]; then
-    capture omarchy plugin enable "$id" >/dev/null 2>&1 \
+    capture kaizian plugin enable "$id" >/dev/null 2>&1 \
       || die "could not enable '$id'"
     return 0
   fi

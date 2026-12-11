@@ -2,7 +2,7 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <!--
-  The fingerprint panel runs omarchy-setup-security-fingerprint-enroll through
+  The fingerprint panel runs kaizian-setup-security-fingerprint-enroll through
   pkexec to install packages, enroll a print, and configure PAM. Giving it its
   own action lets polkit show the reason on a single line instead of the
   truncated command line, while keeping arbitrary pkexec commands visible.
@@ -18,7 +18,7 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>auth_admin</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-setup-security-fingerprint-enroll</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kaizian-setup-security-fingerprint-enroll</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">enroll</annotate>
   </action>
 </policyconfig>

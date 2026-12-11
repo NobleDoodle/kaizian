@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# omarchy:summary=Reinstall the Debian packages Kaizian's desktop is made of
+# omarchy:requires-sudo=true
+
+set -eo pipefail
+
+# The desktop's packages, from the list the image is built from; one that was removed on
+# purpose comes back.
+list=/usr/share/kaizian/pkg/kaizian-desktop.list
+mapfile -t packages < <(awk '!/^#/ && NF { print $1 }' "$list" | sort -u)
+(( ${#packages[@]} )) || { echo "No package list in $list" >&2; exit 1; }
+
+sudo apt-get update
+
+# Split, because --reinstall of a package that isn't there takes whatever version is the
+# candidate, while one from backports must come from there.
+missing=() present=()
+for package in "${packages[@]}"; do
+  if [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$package" 2>/dev/null) == ii* ]]; then
+    present+=("$package")
+  else
+    missing+=("$package")
+  fi
+done
+(( ${#present[@]} == 0 )) || sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall --no-install-recommends "${present[@]}"
+(( ${#missing[@]} == 0 )) || kaizian-pkg-add "${missing[@]}"

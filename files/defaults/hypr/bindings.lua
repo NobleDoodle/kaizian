@@ -24,9 +24,9 @@
 -- hl.unbind("SUPER + SHIFT + B")
 
 -- Logitech MX Keys examples:
--- o.bind("SUPER + SHIFT + S", nil, "omarchy-capture-screenshot")
+-- o.bind("SUPER + SHIFT + S", nil, "kaizian-capture-screenshot")
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
--- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
+-- o.bind("SUPER + PERIOD", nil, "kaizian-shell shell toggle omarchy.emojis")
 
 -- >>> Kaizian's default bindings >>>
 -- Close the active window with SUPER + Q (Kaizian's default already binds it), not SUPER + W.
@@ -48,21 +48,21 @@ o.bind("SUPER + SHIFT + A", "Claude", { webapp = "https://claude.ai/new" })
 -- browser's back shortcut) into dictation.
 hl.unbind("ALT + SPACE")
 hl.unbind("ALT + Alt_R")
--- Toggle dictation (Voxtype, through omarchy-dictation) by pressing SUPER + CTRL (left)
+-- Toggle dictation (Voxtype, through kaizian-dictation) by pressing SUPER + CTRL (left)
 -- or CTRL + ALT (right) together and letting go, in either order.
 -- Kaizian runs Debian's Hyprland 0.55, whose release binds still match a two-modifier
 -- chord (0.57 broke that, which is why setups on 0.57 listen to
 -- input.keyboard.key instead; 0.55 has no such event). Holding SUPER + CTRL also
 -- shadows kaizian-runner's tap-of-Super bind, so the chord never opens the launcher.
 if o.dictation_installed and o.dictation_installed() then
-  local function dictation_toggle() hl.exec_cmd("omarchy-dictation toggle") end
-  o.bind_commands[dictation_toggle] = "omarchy-dictation toggle"
+  local function dictation_toggle() hl.exec_cmd("kaizian-dictation toggle") end
+  o.bind_commands[dictation_toggle] = "kaizian-dictation toggle"
   hl.bind("SUPER + CTRL + Control_L", dictation_toggle, { description = "Dictation (Super+Ctrl / right Ctrl+Alt)", release = true })
   hl.bind("SUPER + CTRL + Super_L", dictation_toggle, { release = true })
   hl.bind("CTRL + ALT + Control_R", dictation_toggle, { release = true })
   hl.bind("CTRL + ALT + Alt_R", dictation_toggle, { release = true })
-  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
-  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "kaizian-dictation toggle")
+  o.bind_hold("F9", "Start dictation (push-to-talk)", "kaizian-dictation start", "Stop dictation (push-to-talk)", "kaizian-dictation stop")
 end
 
 -- <<< Kaizian's default bindings <<<

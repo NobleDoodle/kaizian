@@ -61,7 +61,7 @@ BarWidget {
       if (b === Qt.MiddleButton) {
         if (!root.bar) return
         if (!root.bar.shell || typeof root.bar.shell.toggle !== "function" || !root.bar.shell.toggle("omarchy.audio", "{}"))
-          root.bar.run("omarchy-shell shell toggle omarchy.audio")
+          root.bar.run("kaizian-shell shell toggle omarchy.audio")
       } else {
         root.toggleMute()
       }

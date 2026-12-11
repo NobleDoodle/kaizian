@@ -57,19 +57,19 @@ and customization schema.
 
 ## Image picker
 
-Fullscreen image-grid selector overlay. Used by `omarchy-menu-images`
-(wallpaper picker) and `omarchy-theme-switcher` (theme picker) and any
+Fullscreen image-grid selector overlay. Used by `kaizian-menu-images`
+(wallpaper picker) and `kaizian-theme-switcher` (theme picker) and any
 other caller that wants to present a directory of images with previews.
 
 Two ways to drive it:
 
-- Shell-level summon: `omarchy-shell shell summon omarchy.image-picker '<jsonPayload>'`.
+- Shell-level summon: `kaizian-shell shell summon omarchy.image-picker '<jsonPayload>'`.
   The payload can carry `imageDirs`, `imageRows`, `selectedImage`,
   `selectionFile`, `doneFile`, `showLabels`, `filterable`. Best for
   in-shell callers that already speak JSON.
-- Direct IPC target: `omarchy-shell image-selector open <imageDirs> <imageRowsB64> <selectedImage> <selectionFile> <doneFile> <showLabels> <filterable>`.
+- Direct IPC target: `kaizian-shell image-selector open <imageDirs> <imageRowsB64> <selectedImage> <selectionFile> <doneFile> <showLabels> <filterable>`.
   Positional args; `imageRowsB64` is base64-encoded so embedded newlines /
-  tabs survive the bash argv handoff. This is what `omarchy-menu-images`
+  tabs survive the bash argv handoff. This is what `kaizian-menu-images`
   uses. Colors come from the central shell theme singleton; there is no
   per-call override surface.
 
@@ -97,18 +97,18 @@ client while Hyprland still holds the session lock.
 
 ## Fingerprint
 
-Full-screen fingerprint setup, summoned by `omarchy-setup-security-fingerprint`: a fingerprint on a darkened scrim whose ridges light up as the touches come in, over one status line. It opens and signs off on a scratchy transmission. The panel registers the next free finger by running `omarchy-setup-security-fingerprint-enroll` through `pkexec`, which installs the packages, enrolls, asks for a verifying touch and sets up PAM for sudo, polkit and the lock screen, printing one event per line; `EnrollmentModel.js` validates those lines. A failure one line can't explain closes the panel and opens the run's log (`~/.local/state/omarchy/fingerprint.log`) in a floating terminal, and a reader its platform keeps off hands over to `omarchy-setup-security-fingerprint --terminal`. Summon it with `{"demo": true}` or `{"demo": "fail"}` to look at it without touching root or the reader.
+Full-screen fingerprint setup, summoned by `kaizian-setup-security-fingerprint`: a fingerprint on a darkened scrim whose ridges light up as the touches come in, over one status line. It opens and signs off on a scratchy transmission. The panel registers the next free finger by running `kaizian-setup-security-fingerprint-enroll` through `pkexec`, which installs the packages, enrolls, asks for a verifying touch and sets up PAM for sudo, polkit and the lock screen, printing one event per line; `EnrollmentModel.js` validates those lines. A failure one line can't explain closes the panel and opens the run's log (`~/.local/state/omarchy/fingerprint.log`) in a floating terminal, and a reader its platform keeps off hands over to `kaizian-setup-security-fingerprint --terminal`. Summon it with `{"demo": true}` or `{"demo": "fail"}` to look at it without touching root or the reader.
 
 ## Polkit agent
 
 Theme-aware authentication dialog for privileged actions. It uses
 Quickshell's native `Quickshell.Services.Polkit.PolkitAgent` backend and
-runs inside the long-lived `omarchy-shell` process, replacing the old
+runs inside the long-lived `kaizian-shell` process, replacing the old
 `polkit-gnome-authentication-agent-1` autostart.
 
 ## Dock
 
-App dock shown on floating workspaces, and hidden on tiled ones and behind a fullscreen window. Floating is not a Hyprland layout, so the dock reads each workspace's mode through `omarchy-hyprland-workspace-layout-current`, caches it, and is told to read again over `omarchy-shell omarchy.dock refresh` by the layout commands. `omarchy-shell omarchy.dock apps` toggles its grid of every app.
+App dock shown on floating workspaces, and hidden on tiled ones and behind a fullscreen window. Floating is not a Hyprland layout, so the dock reads each workspace's mode through `kaizian-hyprland-workspace-layout-current`, caches it, and is told to read again over `kaizian-shell omarchy.dock refresh` by the layout commands. `kaizian-shell omarchy.dock apps` toggles its grid of every app.
 
 Its settings live in the `dock:` subtree of `shell.json`: `position` (`top`, `bottom`, `left` or `right`) and `pinned` (desktop ids). A `shell.json` without pins uses the defaults. `omarchy dock` sets both.
 
@@ -116,8 +116,8 @@ Its settings live in the `dock:` subtree of `shell.json`: `position` (`top`, `bo
 
 Quickshell-powered Kaizian command menu.
 The menu UI lives in `menu/Menu.qml` as a first-party `menu` plugin and is
-summoned through the shell (`omarchy-shell shell summon omarchy.menu ...`),
-so it shares the long-running `omarchy-shell` process instead of starting a
+summoned through the shell (`kaizian-shell shell summon omarchy.menu ...`),
+so it shares the long-running `kaizian-shell` process instead of starting a
 second Quickshell instance.
 
 The menu definition lives outside the shell host code:

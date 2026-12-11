@@ -47,7 +47,7 @@ Item {
     { id: "welcome", title: "Welcome" },
     { id: "layout", title: "Layout",
       lead: "Pick your desktop layout. Your bar, dock, and taskbar update immediately — customize details later in Settings > System Layout." },
-    { id: "browser", title: "Browser", command: "omarchy-default-browser",
+    { id: "browser", title: "Browser", command: "kaizian-default-browser",
       lead: "The browser links open in. Brave Origin comes with Kaizian; the others install when you choose them.",
       options: [
         { id: "brave-origin", name: "Brave Origin", note: "Brave, without the extras. Included." },
@@ -60,7 +60,7 @@ Item {
         { id: "edge", name: "Edge", note: "Microsoft's browser." },
         { id: "ladybird", name: "Ladybird", note: "A new, independent engine. Alpha." }
       ] },
-    { id: "files", title: "File manager", command: "omarchy-default-files",
+    { id: "files", title: "File manager", command: "kaizian-default-files",
       lead: "The file manager Super+Shift+F and folders open in. Nautilus comes with Kaizian; the others install when you choose them.",
       options: [
         { id: "nautilus", name: "Nautilus", note: "GNOME Files. Included." },
@@ -69,7 +69,7 @@ Item {
         { id: "strata", name: "Strata", note: "Columns, previews and its own file dialog." },
         { id: "yazi", name: "Yazi", note: "Fast file manager in the terminal." }
       ] },
-    { id: "terminal", title: "Terminal", command: "omarchy-default-terminal",
+    { id: "terminal", title: "Terminal", command: "kaizian-default-terminal",
       lead: "The terminal Super+Return opens.",
       options: [
         { id: "ghostty", name: "Ghostty", note: "Fast and native. The default." },
@@ -77,14 +77,14 @@ Item {
         { id: "alacritty", name: "Alacritty", note: "GPU-drawn and minimal." },
         { id: "kitty", name: "Kitty", note: "GPU-drawn, with images and tabs." }
       ] },
-    { id: "shell", title: "Shell", command: "omarchy-default-shell",
+    { id: "shell", title: "Shell", command: "kaizian-default-shell",
       lead: "The shell your terminals start. Each comes with Kaizian's prompt, tools and shortcuts.",
       options: [
         { id: "fish", name: "Fish", note: "Suggests as you type. The default." },
         { id: "zsh", name: "Zsh", note: "Bash-like, with better completion." },
         { id: "bash", name: "Bash", note: "The classic most guides assume." }
       ] },
-    { id: "editor", title: "Editor", command: "omarchy-default-editor",
+    { id: "editor", title: "Editor", command: "kaizian-default-editor",
       lead: "The editor that opens text and config files, and the one git and sudoedit use.",
       options: [
         { id: "plain", name: "Plain", note: "A simple editor for config files. The default." },
@@ -97,7 +97,7 @@ Item {
         { id: "zed", name: "Zed", note: "Fast and collaborative." },
         { id: "sublime_text", name: "Sublime Text", note: "Quick, and paid after the trial." }
       ] },
-    { id: "agent", title: "AI agent", command: "omarchy-ai", optional: true,
+    { id: "agent", title: "AI agent", command: "kaizian-ai", optional: true,
       lead: "The coding agent the Agent launcher opens. Or no AI at all: it disappears from the bar, the menus and the shortcuts. You can change this later in Settings.",
       options: [
         { id: "none", name: "No AI", note: "Off everywhere." },
@@ -117,7 +117,7 @@ Item {
         { id: "pi", name: "Pi", note: "A small, open agent." },
         { id: "openclaw", name: "OpenClaw", note: "A personal assistant." }
       ] },
-    { id: "dictation", title: "Dictation", command: "omarchy-default-dictation", optional: true,
+    { id: "dictation", title: "Dictation", command: "kaizian-default-dictation", optional: true,
       lead: "Speech to text that runs 100% locally and offline — your voice never leaves this machine. Press Super+Ctrl (or right Ctrl+Alt) to dictate, or disable it below.",
       options: [
         { id: "voxtype", name: "Voxtype", note: "100% local & offline. Included." },
@@ -216,14 +216,14 @@ Item {
   // The last page's next steps: the guide first, then what still applies here.
   readonly property var nextSteps: {
     var list = [
-      { glyph: "\uf02d", title: "Read the user guide", note: "Keybindings, defaults, and where every setting lives.", command: ["omarchy-launch-manual"] },
-      { glyph: "\uf11c", title: "Learn the keybindings", note: "Super + K lists them all.", command: ["omarchy-menu-keybindings"] },
-      { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["omarchy-shell", "shell", "summon", "omarchy.image-picker", "{\"source\":\"themes\"}"] }
+      { glyph: "\uf02d", title: "Read the user guide", note: "Keybindings, defaults, and where every setting lives.", command: ["kaizian-launch-manual"] },
+      { glyph: "\uf11c", title: "Learn the keybindings", note: "Super + K lists them all.", command: ["kaizian-menu-keybindings"] },
+      { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["kaizian-shell", "shell", "summon", "omarchy.image-picker", "{\"source\":\"themes\"}"] }
     ]
     if (state.online === false)
-      list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["omarchy-shell", "shell", "toggle", "omarchy.network"] })
+      list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["kaizian-shell", "shell", "toggle", "omarchy.network"] })
     if (state.fingerprint === true)
-      list.push({ glyph: "\uf577", title: "Set up fingerprint", note: "Unlock and sudo with a touch.", command: ["omarchy-setup-security-fingerprint"] })
+      list.push({ glyph: "\uf577", title: "Set up fingerprint", note: "Unlock and sudo with a touch.", command: ["kaizian-setup-security-fingerprint"] })
     list.push({ glyph: "\uf013", title: "Open Settings", note: "Everything else, in one place.", command: ["kaizian-settings"] })
     return list
   }
@@ -253,7 +253,7 @@ Item {
   function uninstallBrave() {
     if (removingBrave) return
     removingBrave = true; waited = 0
-    removeBraveProc.command = ["omarchy-launch-floating-terminal-with-presentation", "omarchy-remove-browser", "brave-origin"]
+    removeBraveProc.command = ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-browser", "brave-origin"]
     removeBraveProc.running = true
     watch.start()
   }
@@ -459,7 +459,7 @@ Item {
                 font.pixelSize: root.px(14)
                 font.weight: Font.DemiBold
               }
-              MouseArea { id: guideHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.launch(["omarchy-launch-manual"]) }
+              MouseArea { id: guideHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.launch(["kaizian-launch-manual"]) }
             }
 
             Rectangle {
@@ -489,7 +489,7 @@ Item {
                   radius: root.px(8)
                   color: connectHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent
                   Text { id: connectLabel; anchors.centerIn: parent; text: "Connect"; color: root.background; font.family: root.fontFamily; font.pixelSize: root.px(14); font.weight: Font.DemiBold }
-                  MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["omarchy-shell", "shell", "toggle", "omarchy.network"]) }
+                  MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["kaizian-shell", "shell", "toggle", "omarchy.network"]) }
                 }
               }
             }

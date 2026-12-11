@@ -8,7 +8,7 @@ function countryCode(value) {
 
 // weather.json holds
 // {"name": ..., "latitude": ..., "longitude": ..., "country": ...} (see
-// omarchy-weather-location, which owns the format). Missing, blank, or
+// kaizian-weather-location, which owns the format). Missing, blank, or
 // unparseable means the location is auto-detected (see isAutoLocation).
 function parseLocationFile(raw) {
   var unset = { name: "", latitude: null, longitude: null, country: "" }

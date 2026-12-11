@@ -123,8 +123,8 @@ menu_group_state() {
 
 agents_state() {
   local current ai
-  current=$(capture omarchy-default-agent | head -n1)
-  ai=$(capture omarchy-ai status | head -n1)
+  current=$(capture kaizian-default-agent | head -n1)
+  ai=$(capture kaizian-ai status | head -n1)
   # An agent chosen elsewhere that this list doesn't have still shows by its name.
   agent_entries | jq -c --arg current "$current" --argjson ai "$([[ $ai == off ]] && echo false || echo true)" \
     '{ items: (. + (if $current == "" or any(.[]; .id == $current) then [] else [{ id: $current, label: $current }] end)),
@@ -166,9 +166,9 @@ agents_cmd() {
       agent_entries | jq -e --arg id "$id" 'any(.[]; .id == $id)' >/dev/null \
         || die "unknown agent '$id'"
       # Detached: an agent that isn't installed opens a terminal of its own.
-      setsid omarchy-ai use "$id" >/dev/null 2>&1 &
+      setsid kaizian-ai use "$id" >/dev/null 2>&1 &
       disown 2>/dev/null || true ;;
-    on|off) omarchy-ai "$action" >/dev/null || die "AI could not be turned $action" ;;
+    on|off) kaizian-ai "$action" >/dev/null || die "AI could not be turned $action" ;;
     *) die "unknown agents action '$action'" ;;
   esac
 }

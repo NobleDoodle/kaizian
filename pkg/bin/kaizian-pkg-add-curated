@@ -1,0 +1,50 @@
+#!/bin/bash
+# Kaizian's package command (see /usr/share/kaizian/pkg/lib.sh).
+source /usr/share/kaizian/pkg/lib.sh
+
+# Kaizian's curated apps install without a password through polkit; agents install for
+# the desktop user. Root mode (pkexec) only installs names the polkit policy lists.
+policy=/usr/share/polkit-1/actions/org.omarchy.pkg-add-curated.policy
+curated() {
+  [[ $1 =~ ^[a-z0-9][a-z0-9+._-]*$ ]] &&
+    /usr/bin/grep -qF "<annotate key=\"org.freedesktop.policykit.exec.argv1\">$1</annotate>" "$policy" 2>/dev/null
+}
+if (( EUID == 0 )); then
+  # An upstream name (a third-party plugin's) is checked by the catalog name it stands for.
+  (( $# == 1 )) && set -- "$(kz_name "$1")"
+  if (( $# != 1 )) || ! curated "$1"; then
+    echo "kaizian-pkg-add-curated: '${1:-}' is not one of Kaizian's curated apps" >&2
+    exit 1
+  fi
+  exec env -u SUDO_USER bash -c 'source /usr/share/kaizian/pkg/lib.sh; kz_add "$1"' _ "$1"
+fi
+if (( $# == 0 )); then
+  echo "Usage: kaizian-pkg-add-curated <packages...>" >&2
+  exit 1
+fi
+others=()
+for package in "$@"; do
+  package=$(kz_name "$package")
+  if kz_present "$package"; then
+    continue
+  elif [[ $KZ_KIND == agent ]]; then
+    kz_add "$package" || exit 1
+  elif [[ $KZ_KIND == later ]]; then
+    kz_add "$package"; exit 1
+  elif curated "$package"; then
+    pkexec /usr/bin/kaizian-pkg-add-curated "$package" || exit
+    kz_present "$package" || exit 1
+  else
+    others+=("$package")
+  fi
+done
+if (( ${#others[@]} )); then
+  if [[ -t 0 ]]; then
+    kaizian-pkg-add "${others[@]}"
+  else
+    for package in "${others[@]}"; do
+      pkexec /usr/bin/kaizian-pkg-add-curated "$package" || exit
+    done
+    for package in "${others[@]}"; do kz_present "$package" || exit 1; done
+  fi
+fi

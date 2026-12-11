@@ -91,8 +91,8 @@ into the plugin with its license if it is small.
 
 | Arch | Kaizian |
 |------|---------|
-| `pacman -S <pkgs>`, `yay -S`, `paru -S` | `omarchy-pkg-add <pkgs>`: Kaizian's catalog names (Arch names still work, translated), or says Kaizian doesn't have one |
-| `pacman -Q <pkg>`, `pacman -Qi` | `omarchy-pkg-present <pkg>` (catalog or Arch name), or `dpkg-query -W -f='${Status}' <deb>` |
+| `pacman -S <pkgs>`, `yay -S`, `paru -S` | `kaizian-pkg-add <pkgs>`: Kaizian's catalog names (Arch names still work, translated), or says Kaizian doesn't have one |
+| `pacman -Q <pkg>`, `pacman -Qi` | `kaizian-pkg-present <pkg>` (catalog or Arch name), or `dpkg-query -W -f='${Status}' <deb>` |
 | a user-facing "sudo pacman -S x" hint | `sudo apt install <debian name>`, or `kaizian pkg add <name>` |
 | `makepkg`, a PKGBUILD | No AUR on Kaizian: build from the release (see kaizian-make-app), or find a Debian package |
 | `mkinitcpio -P`, `limine-mkinitcpio`, `limine-update` | `sudo update-initramfs -u -k all` (Kaizian's hook copies it to the ESP and refreshes Limine) |
@@ -119,7 +119,7 @@ Debian names differ: look an Arch name up in `/usr/share/kaizian/pkg/upstream-na
 (current Kaizian has none, so a hit means an older install). Replace it with the Debian
 equivalent, or drop the feature on Kaizian and say so in the plugin's UI. An `omarchy-*`
 command the system doesn't have at all shows up when the converted plugin runs. `APPS` is an Omarchy app Kaizian doesn't have:
-Folio is not shipped on Kaizian (`omarchy-launch-files` opens the user's chosen file manager), and the other unshipped Omarchy apps (Omaview,
+Folio is not shipped on Kaizian (`kaizian-launch-files` opens the user's chosen file manager), and the other unshipped Omarchy apps (Omaview,
 Omacut, Hype, Monologue, Signed, Fantasi, Flowtunes, Gliff, Owe, cliamp, `playwright-cli`) are not shipped on Kaizian and need a fallback or a
 clear message.
 
@@ -127,18 +127,18 @@ clear message.
 
 - `"clonedFrom": "omarchy.lock"`: Kaizian's lock screen is already a clone of it
   (Lockscreen Settings, `org.kaizian.lockscreen`). Two clones fight over the lock: ask the
-  user which one should own it, and disable the other with `omarchy plugin disable <id>`.
-- `omarchy-shell settings ...`: on Kaizian, Settings is an application. Open a page with
+  user which one should own it, and disable the other with `kaizian plugin disable <id>`.
+- `kaizian-shell settings ...`: on Kaizian, Settings is an application. Open a page with
   `kaizian-settings <page>`.
 - A widget meant for the tray's chevron drawer: Kaizian has none (Pocket is the bar's
   drawer). Put the widget in Pocket's `members` instead.
-- The bar is Buoybar: `omarchy bar put <id> --section right` places a widget as usual.
+- The bar is Buoybar: `kaizian bar put <id> --section right` places a widget as usual.
 
 ## 4. Check it renders
 
 ```bash
-omarchy plugin validate ~/Work/plugin-ports/<id>
-omarchy agent look plugin ~/Work/plugin-ports/<id>            # bar widgets: renders it on Kaizian's Qt, lists QML errors
+kaizian plugin validate ~/Work/plugin-ports/<id>
+kaizian agent look plugin ~/Work/plugin-ports/<id>            # bar widgets: renders it on Kaizian's Qt, lists QML errors
 ```
 
 Open the image it prints. Fix every QML error it lists and run it again until there are
@@ -148,14 +148,14 @@ none. Panels and services don't render this way: their errors show once installe
 
 ```bash
 cp -a ~/Work/plugin-ports/<id> ~/.config/omarchy/plugins/<id>
-omarchy plugin enable <id>
-omarchy restart shell                     # always, for a plugin with an IpcHandler or a service
+kaizian plugin enable <id>
+kaizian restart shell                     # always, for a plugin with an IpcHandler or a service
 journalctl -b --since "-2min" | grep -F "plugins/<id>/"     # what it logged as it loaded
-omarchy bar put <id> --section right      # a bar widget
+kaizian bar put <id> --section right      # a bar widget
 ```
 
 Then exercise what it does: open its panel, run its IPC calls, trigger its hotkey. A
-plugin installed from git with `omarchy plugin add <url>` gets the upstream code, not the
+plugin installed from git with `kaizian plugin add <url>` gets the upstream code, not the
 converted copy: install the copy, or push the conversion to a fork and add that.
 
 ## 6. Say what changed
@@ -171,5 +171,5 @@ the changes that are harmless on Arch.
 For a plugin that ships in the Kaizian image (the Kaizian repository, not a user's
 machine): put the converted copy in `plugins/<id>/`, add the author, license and source to
 `NOTICE`, enable it in `chroot/defaults.sh`, and rename user-visible "Omarchy" to
-"Kaizian" in its text while keeping identifiers (`omarchy-shell`, `~/.config/omarchy`,
+"Kaizian" in its text while keeping identifiers (`kaizian-shell`, `~/.config/omarchy`,
 `omarchy.*` ids) as they are.

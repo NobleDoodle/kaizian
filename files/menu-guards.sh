@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Sourced by the desktop menu's guard batch (shell/plugins/menu/MenuModel.js) before it asks a
-# few hundred questions at once: answers omarchy-pkg-present and -missing for every name in
+# few hundred questions at once: answers kaizian-pkg-present and -missing for every name in
 # Kaizian's catalog (and the upstream names it translates) from one look at dpkg, instead of
 # one process each. Agent CLIs and apps from release files are not in dpkg, so those go to
 # the real commands (pkg/lib.sh decides there).
@@ -33,9 +33,9 @@ unset __kz_name __kz_state
 __kz_has() {
     case ${__kz_pkg[$1]-0} in
         1) return 0 ;;
-        ask) command omarchy-pkg-present "$1" ;;
+        ask) command kaizian-pkg-present "$1" ;;
         *) return 1 ;;
     esac
 }
-omarchy-pkg-present() { local p; for p in "$@"; do __kz_has "$p" || return 1; done; return 0; }
-omarchy-pkg-missing() { local p; for p in "$@"; do __kz_has "$p" || return 0; done; return 1; }
+kaizian-pkg-present() { local p; for p in "$@"; do __kz_has "$p" || return 1; done; return 0; }
+kaizian-pkg-missing() { local p; for p in "$@"; do __kz_has "$p" || return 0; done; return 1; }

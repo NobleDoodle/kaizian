@@ -2,7 +2,7 @@
 -- o.bind or replace defaults with o.rebind.
 
 -- See current bindings and descriptions:
---   omarchy menu keybindings --print
+--   kaizian menu keybindings --print
 
 -- To disable every Kaizian default binding, set this in
 -- ~/.config/hypr/hyprland.lua before require("default.hypr.omarchy"), then add

@@ -47,4 +47,4 @@ if [[ -s $config_file ]] && jq -e 'type == "object"' "$config_file" >/dev/null 2
   fi
 fi
 
-omarchy-shell -q shell rescanPlugins 2>/dev/null || true
+kaizian-shell -q shell rescanPlugins 2>/dev/null || true

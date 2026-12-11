@@ -62,7 +62,7 @@ recipe() {
     case $1 in
     omarchy-screensaver) cat <<'EOS'
 CARGO_BUILD_JOBS=2 cargo build --release --locked
-install -D -m 0755 target/release/omarchy-launch-screensaver "$R/usr/lib/omarchy-screensaver/omarchy-screensaver"
+install -D -m 0755 target/release/kaizian-launch-screensaver "$R/usr/lib/omarchy-screensaver/omarchy-screensaver"
 install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-screensaver/LICENSE"
 echo "libwayland-client0 libfontconfig1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
 EOS
@@ -110,7 +110,7 @@ echo "qt6-wayland" >> /out/DEPENDS.extra
 EOS
     ;;
     omasnap) cat <<'EOS'
-# Omarchy's screenshot and annotation tool (omarchy-capture-screenshot runs it). Upstream
+# Omarchy's screenshot and annotation tool (kaizian-capture-screenshot runs it). Upstream
 # asks for Qt >= 6.8, layer-shell-qt and the staging ext-image-copy-capture protocols:
 # Debian 13 has all three, and Hyprland 0.55 offers the protocols. The tarball unpacks as
 # /src here, not omasnap-<version>, so the version is passed in.
@@ -222,7 +222,7 @@ echo "libgtk4-layer-shell0" >> /out/DEPENDS.extra
 EOS
     ;;
     omazed) cat <<'EOS'
-# Omarchy's Zed theming (omarchy-install-editor-zed runs "omazed setup"): scripts only.
+# Omarchy's Zed theming (kaizian-install-editor-zed runs "omazed setup"): scripts only.
 install -D -m 0755 omazed "$R/usr/bin/omazed"
 install -D -m 0755 omazed-generator.sh "$R/usr/bin/omazed-generator.sh"
 install -D -m 0644 omazed-theme.tpl "$R/usr/bin/omazed-theme.tpl"
@@ -233,7 +233,7 @@ EOS
     ;;
     openclaw) cat <<'EOS'
 # OpenClaw's seed, as Omarchy's openclaw package lays it out: the npm release and the
-# installer that came with it. omarchy-install-openclaw-cli installs the runtime from it.
+# installer that came with it. kaizian-install-openclaw-cli installs the runtime from it.
 install -D -m 0644 /tmp/src.tar.gz "$R/usr/share/openclaw/openclaw.tgz"
 install -D -m 0644 -t "$R/usr/share/openclaw" scripts/install-*.sh
 install -D -m 0644 dist/control-ui/apple-touch-icon.png "$R/usr/share/openclaw/openclaw.png"
@@ -241,7 +241,7 @@ install -D -m 0644 LICENSE "$R/usr/share/doc/openclaw/LICENSE"
 EOS
     ;;
     omarchy-emacs) cat <<'EOS'
-# Omarchy's Emacs setup (omarchy-install-editor-emacs): config, theme hooks and scripts.
+# Omarchy's Emacs setup (kaizian-install-editor-emacs): config, theme hooks and scripts.
 d=$R/usr/share/omarchy-emacs
 install -d -m 0755 "$d/config/themes"
 install -D -m 0644 config/init.el "$d/config/init.el"

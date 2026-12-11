@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# omarchy:summary=Toggle suspend availability in the system menu
+
+if kaizian-sleep-disabled; then
+  kaizian-notification-send -g 󰒲 "$(kaizian-i18n suspend.turnedOffOnMachine)"
+  exit 0
+fi
+
+kaizian-toggle suspend-off
+
+if kaizian-toggle-enabled suspend-off; then
+  kaizian-notification-send -g 󰒲 "$(kaizian-i18n suspend.removedFromMenu)"
+else
+  kaizian-notification-send -g 󰒲 "$(kaizian-i18n suspend.availableInMenu)"
+fi

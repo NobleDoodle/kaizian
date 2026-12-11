@@ -4,12 +4,12 @@ Read this before authoring or modifying laptop speaker tunings under `default/au
 
 ## Author in Kaizian's Native Format
 
-Always build and test tunings directly through `omarchy-audio-tuning` rather than dropping a standalone config into `~/.config/pipewire/filter-chain.conf.d/` or registering a WirePlumber smart filter.
+Always build and test tunings directly through `kaizian-audio-tuning` rather than dropping a standalone config into `~/.config/pipewire/filter-chain.conf.d/` or registering a WirePlumber smart filter.
 
-- Standalone `filter-chain.conf.d/` fragments and WirePlumber smart filters appear as a second output in Quickshell's audio panel alongside the raw hardware sink, and bypass `omarchy-audio-sink-availability` and `omarchy-audio-output-sink`.
+- Standalone `filter-chain.conf.d/` fragments and WirePlumber smart filters appear as a second output in Quickshell's audio panel alongside the raw hardware sink, and bypass `kaizian-audio-sink-availability` and `kaizian-audio-output-sink`.
 - Each laptop tuning lives in `default/audio/tunings/<vendor>-<model>/` with two files: `tuning.conf` (metadata, hardware match, provenance, and electrical metrics) and `filter-chain.conf` (the PipeWire graph with `@SPEAKER_SINK@` as its target placeholder).
-- Install `lsp-plugins-lv2` and `omarchy-audio-tuner` with `omarchy-pkg-add lsp-plugins-lv2 omarchy-audio-tuner` before testing or verifying.
-- Apply and iterate locally with `omarchy-audio-tuning on --force`, then verify `omarchy-audio-tuning status` and confirm `omarchy-audio-sink-availability` reports the physical speaker sink as `0` (hidden) and `omarchy_speaker_tuning` as `1`.
+- Install `lsp-plugins-lv2` and `omarchy-audio-tuner` with `kaizian-pkg-add lsp-plugins-lv2 omarchy-audio-tuner` before testing or verifying.
+- Apply and iterate locally with `kaizian-audio-tuning on --force`, then verify `kaizian-audio-tuning status` and confirm `kaizian-audio-sink-availability` reports the physical speaker sink as `0` (hidden) and `omarchy_speaker_tuning` as `1`.
 
 ## Required Graph Contract
 
@@ -39,5 +39,5 @@ Every `tuning.conf` must record four measured electrical metrics before review: 
 
 ## Shipping and Tests
 
-- Add a SKU-gated migration with `omarchy-dev-add-migration --no-edit` following [`agents/skills/migrations.md`](migrations.md): exit `0` when the hardware does not match, exit `75` if `$OMARCHY_PATH/default/audio/tunings/<slug>/tuning.conf` is not installed yet, run `omarchy-pkg-add lsp-plugins-lv2`, check `pactl info >/dev/null 2>&1` and exit `75` if no audio session is running (so TTY/SSH updates defer cleanly to the next graphical login), skip with exit `0` if EasyEffects is active (preserving the user's existing DSP setup instead of blocking updates), and apply `omarchy-audio-tuning on`.
+- Add a SKU-gated migration with `kaizian-dev-add-migration --no-edit` following [`agents/skills/migrations.md`](migrations.md): exit `0` when the hardware does not match, exit `75` if `$OMARCHY_PATH/default/audio/tunings/<slug>/tuning.conf` is not installed yet, run `kaizian-pkg-add lsp-plugins-lv2`, check `pactl info >/dev/null 2>&1` and exit `75` if no audio session is running (so TTY/SSH updates defer cleanly to the next graphical login), skip with exit `0` if EasyEffects is active (preserving the user's existing DSP setup instead of blocking updates), and apply `kaizian-audio-tuning on`.
 - Run the focused audio and migration tests before opening a PR: `test/shell.d/audio-test.sh`, `test/shell.d/audio-output-sink-test.sh`, `test/shell.d/audio-pactl-test.sh`, `test/shell.d/migrate-notify-test.sh`, and `test/shell.d/migrate-scope-test.sh`.

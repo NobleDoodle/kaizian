@@ -124,8 +124,8 @@ _omarchy_complete() {
   fi
 }
 
-complete -o default -F _omarchy_complete omarchy
+complete -o default -F _omarchy_complete kaizian omarchy
 
-# Hide individual omarchy-* binaries from initial-word command completion;
-# the unified `omarchy` dispatcher is the user-facing entry point.
-complete -I -A command -X 'omarchy-*'
+# Hide the individual kaizian-* commands (and their omarchy-* compatibility names) from
+# initial-word command completion; the unified `kaizian` dispatcher is the entry point.
+complete -I -A command -X '@(kaizian|omarchy)-*'

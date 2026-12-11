@@ -8,11 +8,11 @@
 # counts its own night temperature or warmer.
 nightlight_status() {
   local status
-  status=$(capture omarchy-shell nightlight status)
+  status=$(capture kaizian-shell nightlight status)
   if [[ -n $status ]] && jq -e 'has("enabled")' <<<"$status" >/dev/null 2>&1; then
     printf '%s\n' "$status"; return
   fi
-  capture omarchy-toggle-nightlight --status
+  capture kaizian-toggle-nightlight --status
 }
 
 nightlight_enabled() {
@@ -25,14 +25,14 @@ nightlight_enabled() {
 # The handful of answers that are a pipeline rather than a single call. They
 # are functions so they can be handed to par_run whole, arguments and all.
 #
-# omarchy-theme-list finds every directory under the theme folders, dotted ones
+# kaizian-theme-list finds every directory under the theme folders, dotted ones
 # included, so anything a stray tool left behind there shows up as a theme. A
 # theme is never hidden; drop those.
-state_themes() { capture omarchy-theme-list | grep -v '^\.' | lines_to_array; }
-state_fonts() { capture omarchy font list | lines_to_array; }
-state_theme() { capture omarchy-theme-current | head -n1; }
-state_font() { capture omarchy font current | head -n1; }
-state_textscale() { capture omarchy display text size | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1; }
+state_themes() { capture kaizian-theme-list | grep -v '^\.' | lines_to_array; }
+state_fonts() { capture kaizian font list | lines_to_array; }
+state_theme() { capture kaizian-theme-current | head -n1; }
+state_font() { capture kaizian font current | head -n1; }
+state_textscale() { capture kaizian display text size | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1; }
 state_monitors() { monitor_state 2>/dev/null || echo '[]'; }
 
 # Speed, full opacity and title bars are not keywords, so they ride along with the ones

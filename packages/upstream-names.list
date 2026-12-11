@@ -98,7 +98,7 @@ nvim                           neovim
 omarchy-boot-secure            -                             # Kaizian boots through Limine without Secure Boot
 omarchy-emacs                  emacs-pgtk
 omarchy-keyring                -
-omarchy-pkg-add-curated        -
+kaizian-pkg-add-curated        -
 omarchy-power-profiles-daemon  power-profiles-daemon
 openbsd-netcat                 netcat-openbsd
 pacman                         -

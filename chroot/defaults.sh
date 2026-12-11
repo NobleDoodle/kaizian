@@ -314,7 +314,7 @@ PY_HYPR_LOOK
     # Kaizian's monospace font, set the way Settings and `kaizian font set` set it (fontconfig
     # and every terminal's config), headless: there is no session to restart.
     env -u XDG_CONFIG_HOME HOME="$h" OMARCHY_PATH="$OMARCHY" OMARCHY_FONT_HEADLESS=1 PATH="$OMARCHY/bin:$PATH" \
-        bash "$OMARCHY/bin/omarchy-font-set" "$DEFAULT_MONO_FONT" >/dev/null || warn "default font $DEFAULT_MONO_FONT not set"
+        bash "$OMARCHY/bin/kaizian-font-set" "$DEFAULT_MONO_FONT" >/dev/null || warn "default font $DEFAULT_MONO_FONT not set"
     grep -qF "<string>$DEFAULT_MONO_FONT</string>" "$h/.config/fontconfig/fonts.conf" 2>/dev/null ||
         warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
     defaults_apps_home "$h"
@@ -343,7 +343,7 @@ PY_HYPR_LOOK
       "org.gnome.Nautilus",
       "omarchy-browser",
       "omarchy-terminal",
-      "omarchy-agent",
+      "kaizian-agent",
       "omacalc",
       "omawrite"
     ]
@@ -488,7 +488,7 @@ defaults_apps_home() {
     local h=$1
     install -m 0644 "$OMARCHY/config/chromium-flags.conf" "$h/.config/$DEFAULT_BROWSER-flags.conf"
     env -u XDG_CONFIG_HOME HOME="$h" OMARCHY_PATH="$OMARCHY" PATH="$OMARCHY/bin:$PATH" \
-        bash -c 'omarchy-install-chromium-copy-url && omarchy-install-chromium-ytdlp' >/dev/null ||
+        bash -c 'kaizian-install-chromium-copy-url && kaizian-install-chromium-ytdlp' >/dev/null ||
         warn "the browser helpers were not registered for Brave Origin"
     install -d "$h/.config/BraveSoftware/Brave-Origin/Default"
     # browser.first_run_finished and origin.free_tier_accepted: the first-run page is done, and

@@ -2,7 +2,7 @@
 // code. A plural catalog entry is an object keyed by these categories
 // ({ "one": "%1 file", "other": "%1 files" }); every language needs "other",
 // plus whichever categories its counts can reach. default/i18n/plural.jq
-// holds the same rules for omarchy-i18n, and i18n-test.sh keeps the two
+// holds the same rules for kaizian-i18n, and i18n-test.sh keeps the two
 // in agreement.
 
 function within(value, low, high) {

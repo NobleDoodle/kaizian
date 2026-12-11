@@ -1,0 +1,80 @@
+#!/bin/bash
+
+# omarchy:summary=Set your login shell (fish, zsh or bash), with Kaizian's setup for it
+# omarchy:args=[fish|zsh|bash]
+# omarchy:examples=kaizian default shell | kaizian default shell fish | kaizian default shell zsh
+
+# Kaizian's own command (Omarchy has no shell choice: its setup is bash's). Fish and zsh get
+# Kaizian's setup for them (/usr/share/kaizian/shell): Omarchy's environment, mise, the
+# starship prompt, zoxide, fzf and the same aliases as bash. Changing the login shell and
+# installing a shell need your password, so without a terminal this reopens itself in one.
+
+installing=false
+if [[ ${1:-} == "--install" ]]; then
+  installing=true
+  shift
+fi
+
+if (($# == 0)); then
+  shell=$(getent passwd "$USER" | cut -d: -f7)
+  echo "${shell##*/}"
+  exit 0
+fi
+
+case "$1" in
+fish) name="Fish"; package="fish" ;;
+zsh) name="Zsh"; package="zsh" ;;
+bash) name="Bash"; package="" ;;
+*)
+  echo "Usage: kaizian-default-shell <fish|zsh|bash>"
+  exit 1
+  ;;
+esac
+shell_name=$1
+
+needs_root=false
+[[ -n $package ]] && kaizian-cmd-missing "$shell_name" && needs_root=true
+path=$(command -v "$shell_name" 2>/dev/null || echo "/usr/bin/$shell_name")
+[[ $(getent passwd "$USER" | cut -d: -f7) != "$path" ]] && needs_root=true
+
+if $needs_root && [[ $installing == "false" && ! -t 0 ]]; then
+  exec kaizian-launch-floating-terminal-with-presentation kaizian-default-shell --install "$shell_name"
+fi
+
+if [[ -n $package ]] && kaizian-cmd-missing "$shell_name"; then
+  echo "Installing $name..."
+  kaizian-pkg-add "$package" || exit 1
+fi
+path=$(command -v "$shell_name") || { echo "$name is not installed" >&2; exit 1; }
+
+# Kaizian's setup for the shell, without touching your own lines.
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+case $shell_name in
+fish)
+  mkdir -p "$config_home/fish/conf.d"
+  printf '# Kaizian'"'"'s environment, prompt, tools and aliases for fish.\nsource /usr/share/kaizian/shell/kaizian.fish\n' \
+    >"$config_home/fish/conf.d/kaizian.fish"
+  ;;
+zsh)
+  zshrc=${ZDOTDIR:-$HOME}/.zshrc
+  [[ -e $zshrc ]] || : >"$zshrc"
+  if ! grep -qF '/usr/share/kaizian/shell/kaizian.zsh' "$zshrc"; then
+    printf '# Kaizian'"'"'s environment, prompt, tools and aliases for zsh.\nsource /usr/share/kaizian/shell/kaizian.zsh\n\n# Add your own below.\n' |
+      cat - "$zshrc" >"$zshrc.kaizian-new" && mv "$zshrc.kaizian-new" "$zshrc"
+  fi
+  ;;
+esac
+
+if [[ $(getent passwd "$USER" | cut -d: -f7) != "$path" ]]; then
+  grep -qxF "$path" /etc/shells || { echo "$path is not in /etc/shells" >&2; exit 1; }
+  echo "Making $name your login shell..."
+  sudo chsh -s "$path" "$USER" || exit 1
+fi
+
+# New terminals start $SHELL: point the running session at the new shell too, so the next
+# terminal opens in it without signing out.
+systemctl --user set-environment SHELL="$path" 2>/dev/null || true
+hyprctl eval "hl.env(\"SHELL\", \"$path\")" >/dev/null 2>&1 || true
+
+kaizian-notification-send -g  "$name is your shell" "New terminals open in $name." 2>/dev/null || true
+echo "$name is your shell. New terminals open in it."

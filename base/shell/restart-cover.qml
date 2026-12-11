@@ -5,9 +5,9 @@ import Quickshell.Wayland
 import qs.Commons
 
 // The restart cover: a still of each screen, held over the desktop while
-// omarchy-restart-shell swaps the shell underneath. Without it a restart shows
+// kaizian-restart-shell swaps the shell underneath. Without it a restart shows
 // the bar vanish, the wallpaper cut to black, and every window grow into the
-// bar's space and shrink back. omarchy-restart-shell starts this small
+// bar's space and shrink back. kaizian-restart-shell starts this small
 // instance, waits for the socket below, which is there once every screen has
 // its still, and writes to it once the fresh shell's desktop is up; the still
 // then fades into the new desktop and this quits. The windows take no input,

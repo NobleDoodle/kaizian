@@ -248,7 +248,7 @@ app eats someone's setup. Instead:
 
 Overview, Storage and Processes write nothing at all. They report, and where
 there is something to *do* they hand off to the command that owns it — the same
-`omarchy-toggle-nightlight` the bar uses, `udisksctl` for a mount, `snapper` for
+`kaizian-toggle-nightlight` the bar uses, `udisksctl` for a mount, `snapper` for
 a snapshot. That is why those pages cannot disagree with the bar.
 
 Before the first write to any file you could have written yourself, a copy is

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# No AI and the bar: with AI off (`omarchy-ai off`), applying any System Layout or restoring the
-# default bar leaves the Agents widget off the bar and records where it belongs, so `omarchy-ai on`
+# No AI and the bar: with AI off (`kaizian-ai off`), applying any System Layout or restoring the
+# default bar leaves the Agents widget off the bar and records where it belongs, so `kaizian-ai on`
 # puts it back; with AI on, every layout that has the widget keeps it. Runs in a scratch HOME with
 # the shell and Hyprland stubbed out: touches nothing of the running desktop. Exits 1 on a finding.
 set -uo pipefail
@@ -11,10 +11,10 @@ flunk() { echo "FAIL  $*" >&2; failures=$((failures + 1)); }
 
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 stubs=$work/stubs; mkdir -p "$stubs"
-for s in omarchy-shell hyprctl omarchy-plugin-catalog omarchy-hyprland-workspace-layout-default; do
+for s in kaizian-shell hyprctl kaizian-plugin-catalog kaizian-hyprland-workspace-layout-default; do
     printf '#!/bin/sh\nexit 0\n' >"$stubs/$s"
 done
-for s in omarchy-runs-dropbox omarchy-runs-tailscale; do printf '#!/bin/sh\nexit 1\n' >"$stubs/$s"; done
+for s in kaizian-runs-dropbox kaizian-runs-tailscale; do printf '#!/bin/sh\nexit 1\n' >"$stubs/$s"; done
 chmod +x "$stubs"/*
 
 export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_STATE_HOME=$work/home/.local/state
@@ -24,7 +24,7 @@ shell_json=$XDG_CONFIG_HOME/omarchy/shell.json
 layout=$REPO/bin/kaizian-layout
 mkdir -p "$(dirname "$marker")" "$(dirname "$shell_json")"
 
-# The widget's place, as omarchy-ai records it when AI is turned off.
+# The widget's place, as kaizian-ai records it when AI is turned off.
 widget_place() {
     jq -c '[.bar.layout // {} | to_entries[] | .key as $s | .value | to_entries[]
             | select(.value.id == "omarchy.agents") | {section: $s, index: .key}][0] // {}' "$shell_json"
@@ -60,16 +60,16 @@ for p in $presets; do
     else
         [[ $place == "{}" ]] && pass "AI off: $p has no place for Agents" || flunk "AI off: $p marker $place, want {}"
     fi
-    [[ $("$REPO/base/bin/omarchy-toggle-enabled" ai-off && echo off) == off ]] || flunk "AI off: marker gone after $p"
+    [[ $("$REPO/base/bin/kaizian-toggle-enabled" ai-off && echo off) == off ]] || flunk "AI off: marker gone after $p"
 done
 
-# The default bar (Update > Config > Shell, `omarchy-bar defaults`) honors No AI too.
-omarchy-bar defaults >/dev/null || flunk "omarchy-bar defaults (AI off) failed"
+# The default bar (Update > Config > Shell, `kaizian-bar defaults`) honors No AI too.
+kaizian-bar defaults >/dev/null || flunk "kaizian-bar defaults (AI off) failed"
 agents_on_bar && flunk "AI off: default bar put Agents back" || pass "AI off: default bar leaves Agents off"
 [[ $(jq -r '.section // empty' "$marker") == right ]] && pass "AI off: default bar records Agents' place $(jq -c . "$marker")" \
     || flunk "AI off: default bar marker $(jq -c . "$marker")"
 rm -f "$marker"
-omarchy-bar defaults >/dev/null || flunk "omarchy-bar defaults (AI on) failed"
+kaizian-bar defaults >/dev/null || flunk "kaizian-bar defaults (AI on) failed"
 agents_on_bar && pass "AI on: default bar shows Agents" || flunk "AI on: default bar lost Agents"
 
 ((failures == 0)) && echo "all passed" || { echo "$failures failed" >&2; exit 1; }

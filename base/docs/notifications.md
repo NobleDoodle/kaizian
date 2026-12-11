@@ -32,7 +32,7 @@ The surface is one fixed-width `WlrLayer.Overlay` window per output (namespace `
 
 A card stays at least 5s (low), 8s (normal), or until dismissed (critical), stretched up to 30s by a longer `expire_timeout`. Its time pauses while the deck is open; a content update restarts it. Left-click activates; right-click, middle-click, or the close mark on hover dismisses.
 
-A click tries, in order: the card's `omarchy-exec-argv` command; the sender's `default` action; the sender's window by pid; a window showing the source (exact class, then for a site a browser window whose title names it); the site itself; the first link in the text; `omarchy-hyprland-focus-app` by app name. A sender answers its action by raising a window, which Hyprland only marks urgent, since the click landed on the shell and the sender has no input of its own to show for it; a window of the sender's (by pid, source or app name) that goes urgent within three seconds of an action is focused.
+A click tries, in order: the card's `omarchy-exec-argv` command; the sender's `default` action; the sender's window by pid; a window showing the source (exact class, then for a site a browser window whose title names it); the site itself; the first link in the text; `kaizian-hyprland-focus-app` by app name. A sender answers its action by raising a window, which Hyprland only marks urgent, since the click landed on the shell and the sender has no input of its own to show for it; a window of the sender's (by pid, source or app name) that goes urgent within three seconds of an action is focused.
 
 ## Persistence
 
@@ -42,7 +42,7 @@ The shell keeps its state in `~/.local/state/omarchy/notifications/` (0700), thr
 - `history.json`: closed rows, newest first, each with `closed_ts` and `closed_reason`. Capped at 100 entries and 24 hours. Rows whose reason is `silenced` were held back by Do Not Disturb; `fullscreen` marks rows held back while the target display had a fullscreen window.
 - `quiet.json`: `{ dnd }`.
 
-A card with the `transient` hint is never written to either file, as the hint asks: it is not put back after a restart and leaves no history when it closes. Its sender sends it again when it still applies, as `omarchy-migrate-notify` does at every login.
+A card with the `transient` hint is never written to either file, as the hint asks: it is not put back after a restart and leaves no history when it closes. Its sender sends it again when it still applies, as `kaizian-migrate-notify` does at every login.
 
 `Store.persistable` decides what a row keeps: its scalar fields, never images, detected links, or derived text. Text with a verification code is stored only as the redacted placeholder, the click command and glyph included. A live row is cut to 16K characters and a history row, shown as a one-line preview, to 4K. Rows keep `execArgv` and `glyph`, so a card restored after a shell restart clicks through like the live one. Rows are re-checked the same way when read back; a file that is not an array of keyed objects, or is oversized, reads as empty, and a file that does not read back exactly as it would be written is rewritten.
 
@@ -69,7 +69,7 @@ Images are decoded in the shell process like every other image it draws. A sende
 
 ## Silencing
 
-Do Not Disturb is a boolean in `quiet.json`, toggled via `omarchy-shell notifications toggleDnd` / `setDnd` / `isDnd`; `omarchy-toggle-notification-silencing` wraps the toggle. A true fullscreen window (`fullscreen` mode bit 2, not maximized) on the target display also silences incoming notifications on that display, without changing `doNotDisturb`, keeping gameplay uninterrupted and preserving direct scanout.
+Do Not Disturb is a boolean in `quiet.json`, toggled via `kaizian-shell notifications toggleDnd` / `setDnd` / `isDnd`; `kaizian-toggle-notification-silencing` wraps the toggle. A true fullscreen window (`fullscreen` mode bit 2, not maximized) on the target display also silences incoming notifications on that display, without changing `doNotDisturb`, keeping gameplay uninterrupted and preserving direct scanout.
 
 Three kinds of notification get through Do Not Disturb and fullscreen silencing:
 
@@ -85,7 +85,7 @@ Notifications have no settings of their own. A new deck lands on the focused dis
 
 ## The sender contract
 
-`bin/omarchy-notification-send` is the one way Kaizian code sends
+`bin/kaizian-notification-send` is the one way Kaizian code sends
 notifications — never raw `notify-send`. It calls
 `org.freedesktop.Notifications.Notify` directly over the session bus (via
 `busctl --user`), so each value is one typed D-Bus parameter and there is no
@@ -107,7 +107,7 @@ flags map onto that call:
 
 Unknown flags are a hard error, not a silent pass-through: `--exec` and `--action` are the only doors to a command, and there is no generic option pass-through to smuggle one through.
 
-The defaults are the point: an unadorned `omarchy-notification-send "Done"`
+The defaults are the point: an unadorned `kaizian-notification-send "Done"`
 is a low-urgency user-action toast that pops through DND and is treated as
 ephemeral noise when silenced.
 
@@ -120,7 +120,7 @@ keeps with the popup, which the persistence files preserve: a restored toast
 clicks through exactly like a live one, and oneshot senders can exit
 immediately. For third-party clients the click falls back to the libnotify
 `default` action while the sender is alive, then to focusing the sender's
-window by class via `omarchy-hyprland-focus-app` — chat apps rarely register
+window by class via `kaizian-hyprland-focus-app` — chat apps rarely register
 an action and just expect click-to-jump.
 
 ### Click commands are argv, never shell strings
@@ -128,7 +128,7 @@ an action and just expect click-to-jump.
 `--exec` consumes the rest of the line as the click command:
 
 ```bash
-omarchy-notification-send "Download complete" "$title" --exec omaview open "$file"
+kaizian-notification-send "Download complete" "$title" --exec omaview open "$file"
 ```
 
 The caller's shell has already split those words into discrete arguments, and a
@@ -174,7 +174,7 @@ as a `busctl` option; the summary/body themselves are never parsed as options.)
 `--action` adds a button that runs a command, the way `--exec` makes the card click run one:
 
 ```bash
-omarchy-notification-send "Screen recording saved" "$name" \
+kaizian-notification-send "Screen recording saved" "$name" \
   --action "Play" omaview open \
   --action "Show in folder" nautilus --select \
   --with "$filename"
@@ -186,42 +186,42 @@ The buttons ride as the `omarchy-actions` hint (`[{"label", "argv"}]`, each argv
 
 ## Helper commands
 
-- `omarchy-notification-wait [timeout]` — polls until the shell answers IPC
+- `kaizian-notification-wait [timeout]` — polls until the shell answers IPC
   *and* has claimed the bus name. Anything sending near session start or a
   shell restart uses it, or the toast is sent into the void.
-- `omarchy-notification-dismiss <summary>` — dismiss by summary substring,
+- `kaizian-notification-dismiss <summary>` — dismiss by summary substring,
   used by the first-run toasts once their action has been clicked.
-- `omarchy-notification-time` / `-battery` — the hotkey notices: one-line
-  low-urgency glyph toasts wrapping `date` and `omarchy-battery-status`.
-- `omarchy-notification-weather` — despite the name, not a sender: it toggles
+- `kaizian-notification-time` / `-battery` — the hotkey notices: one-line
+  low-urgency glyph toasts wrapping `date` and `kaizian-battery-status`.
+- `kaizian-notification-weather` — despite the name, not a sender: it toggles
   the `omarchy.weather` shell panel.
 
 Keybindings live in `default/hypr/bindings/utilities.lua`: `Super+comma` variants map to the IPC methods `dismissOne`, `dismissAll`, `invokeLast`, `showHistory` (put the last few back on screen), `keyboard`, and the silencing toggle.
 
 `keyboard` (`Super+Ctrl+comma`) is the only way the notifications take the keyboard: a card that grabbed focus as it arrived would swallow whatever you were typing. It selects the newest card and opens its deck, and the surface on that display takes exclusive keyboard focus. Arrows (or `j`/`k`, `Tab`) move through the cards deck by deck, `1`–`9` press a button in `Delivery.deeds` order (the card numbers them), `Enter` clicks the card, `Delete` dismisses it and selects the next, and `Escape`, any choice, or ten idle seconds end it. While it lasts the deck stays open and new cards wait, as under the pointer. `invokeAction <n>` presses button `n` on the newest card without the mode.
 
-The `notifications` IPC target also answers `ping` (used by `omarchy-notification-wait`), `dismiss <summary>`, `count`, and two for scripts and visual checks: `expand` (open the deck and hover its front card, as the pointer would) and `probe` (what the daemon thinks is true).
+The `notifications` IPC target also answers `ping` (used by `kaizian-notification-wait`), `dismiss <summary>`, `count`, and two for scripts and visual checks: `expand` (open the deck and hover its front card, as the pointer would) and `probe` (what the daemon thinks is true).
 
 ## How subsystems plug in
 
 Everything goes through the same sender contract, so the pieces are small:
 
-- **Low battery** — `omarchy-battery-low` sends a normal toast that expires after 30 seconds (paused, like any card, while the deck is open) and runs the `battery-low` hook. Not critical: a critical toast never expires and comes back on every shell start, so the warning would outlive the charger going in. As an `omarchy-action` toast it still gets through Do Not Disturb.
-- **Crash capture** — `omarchy-crash-watch` follows the systemd-coredump
+- **Low battery** — `kaizian-battery-low` sends a normal toast that expires after 30 seconds (paused, like any card, while the deck is open) and runs the `battery-low` hook. Not critical: a critical toast never expires and comes back on every shell start, so the warning would outlive the charger going in. As an `omarchy-action` toast it still gets through Do Not Disturb.
+- **Crash capture** — `kaizian-crash-watch` follows the systemd-coredump
   journal stream and announces each crashed program (deduped per minute) as a
-  critical toast whose click runs `omarchy-agent-crash` (via `--exec`, so a
+  critical toast whose click runs `kaizian-agent-crash` (via `--exec`, so a
   hostile process name stays a discrete argument). It waits for the
   server first: a shell crash takes the notification server down with it, and
   that crash is the one most worth reporting.
-- **Pending migrations** — `omarchy-migrate-notify` (from its user service
+- **Pending migrations** — `kaizian-migrate-notify` (from its user service
   after `graphical-session.target`) waits for the server, then sends a
-  critical toast whose click opens a terminal running `omarchy-migrate`,
+  critical toast whose click opens a terminal running `kaizian-migrate`,
   falling back to printing in the terminal if the hand-off fails.
 
 ## Reminders
 
 Reminders ride on notifications rather than being their own daemon.
-`bin/omarchy-reminder <minutes> [message]` creates a transient systemd user
+`bin/kaizian-reminder <minutes> [message]` creates a transient systemd user
 timer via `systemd-run --user --collect --on-active=<minutes>m` under the
 unit name `omarchy-reminder-<minutes>m-<epoch>`; the timer's payload sends the
 reminder toast, deletes its message file, and refreshes the bar indicator.
@@ -232,8 +232,8 @@ leave nothing behind.
 The state therefore lives entirely in systemd: `show` and `clear` enumerate
 `systemctl --user list-timers "omarchy-reminder-*.timer"` — `show` as a
 summary toast, `show --json` as the JSON the bar's Reminder indicator polls
-(refreshed by the same `omarchy-shell -q omarchy.indicators refresh` call the
-timers and mutations make). `omarchy-reminder -i` summons the
+(refreshed by the same `kaizian-shell -q omarchy.indicators refresh` call the
+timers and mutations make). `kaizian-reminder -i` summons the
 `omarchy.reminders` overlay (`shell/plugins/reminders/ReminderFlow.qml`), a
-two-step minutes/message prompt that shells back out to `omarchy-reminder` to
+two-step minutes/message prompt that shells back out to `kaizian-reminder` to
 do the setting.

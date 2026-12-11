@@ -5,7 +5,7 @@ import "Plural.js" as Plural
 import "Numbers.js" as Numbers
 
 // Display-language strings for the shell. The selected code lives in
-// ~/.config/omarchy/language (omarchy-language owns it); a missing file
+// ~/.config/omarchy/language (kaizian-language owns it); a missing file
 // means English. Strings come from default/i18n/<code>/shell.json layered
 // over the English catalog, so a missing translation falls back to English
 // per string. Use as I18n.t("common.search"), with .arg(...) for %1 holes,
@@ -83,7 +83,7 @@ QtObject {
   // the first binding to call t() already gets the string rather than the raw key.
   property WatchedFile languageFile: WatchedFile {
     // OMARCHY_LANGUAGE_FILE overrides the location, as it does for
-    // omarchy-i18n, so tests can pin a language whatever the machine uses.
+    // kaizian-i18n, so tests can pin a language whatever the machine uses.
     path: Quickshell.env("OMARCHY_LANGUAGE_FILE") || (root.configHome + "/omarchy/language")
   }
 

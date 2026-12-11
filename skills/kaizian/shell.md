@@ -6,7 +6,7 @@ a cloned one, follows the kaizian-make-plugin skill.
 
 The bar, dock, notification daemon, settings panel, and assorted overlays all
 run inside a single long-running Quickshell process (logged in the journal as
-`omarchy-shell`). The `omarchy-shell` command is its IPC client.
+`kaizian-shell`). The `kaizian-shell` command is its IPC client.
 
 ```
 ~/.config/omarchy/shell.json             # User overrides: bar, plugins, idle
@@ -72,7 +72,7 @@ skill for the QML you write in it.
 
 Saving a file anywhere under `~/.config/omarchy/plugins/` reloads plugin code
 automatically. If a change somehow fails to apply, force a reload with
-`omarchy-shell shell reloadPlugins`.
+`kaizian-shell shell reloadPlugins`.
 
 ## Idle and Lock
 
@@ -93,8 +93,8 @@ setting `idle.lock` to `600`.
 - **Settings** is an application, not a bar widget: `kaizian-settings` opens it,
   `kaizian-settings <page>` opens a page (`displays`, `pointer`, `lockscreen`, `idle`, ...).
 - The **lock screen** is Lockscreen Settings (`org.kaizian.lockscreen`, a clone of
-  `omarchy.lock`, design Poster): `omarchy-shell lock status`, `omarchy-shell lock designs`,
-  `omarchy-shell lock setDesign <id>`, and its page in Settings.
+  `omarchy.lock`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
+  `kaizian-shell lock setDesign <id>`, and its page in Settings.
 - Other Kaizian plugins: `org.kaizian.runner` (Super tap), `org.kaizian.msn-ctrl` (mission
   control), `org.kaizian.chroma` (app theming), `io.github.nobledoodle.localsend`.
 - If a plugin answers "Function not found" after its files changed, `kaizian restart shell`.

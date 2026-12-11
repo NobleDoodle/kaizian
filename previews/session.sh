@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The picture session: runs inside the sandbox bin/omarchy-theme-preview makes of a Kaizian
+# The picture session: runs inside the sandbox bin/kaizian-theme-preview makes of a Kaizian
 # system, on a private D-Bus, as a new account. Opens the same four windows once, then for every
 # theme: sets it the way the theme picker does, lets Theme Sync follow, reopens Files (GTK
 # reads its colors at start) in the same tile, checks that every window is where it was for
@@ -52,23 +52,23 @@ until_ok 10 "the headless output" eval 'hyprctl -j monitors | jq -e "any(.[]; .w
 # A new account's first steps (chroot/desktop.sh desktop_user).
 mkdir -p ~/.local/state/omarchy/migrations
 for f in "$OMARCHY_PATH"/migrations/*.sh; do touch ~/.local/state/omarchy/migrations/"${f##*/}"; done
-omarchy-done mark first-run-user
+kaizian-done mark first-run-user
 mkdir -p ~/.config/omarchy/themes ~/.config/btop/themes
 ln -snf ~/.local/state/omarchy/current/theme/btop.theme ~/.config/btop/themes/current.theme
 # Start on another theme than the first: setting a theme that is set already means its next
 # wallpaper, and the picture shows the first one.
 before=kaizian
 [[ $1 != "$before" ]] || before=$(cd "$OMARCHY_PATH/themes" && printf '%s\n' */ | tr -d / | grep -vxm1 kaizian)
-OMARCHY_THEME_HEADLESS=1 omarchy-theme-set "$before" > $S/log/theme.log 2>&1
+OMARCHY_THEME_HEADLESS=1 kaizian-theme-set "$before" > $S/log/theme.log 2>&1
 hyprctl reload >/dev/null
 
-# The shell as omarchy-launch-shell starts it, with a clock that stands still.
+# The shell as kaizian-launch-shell starts it, with a clock that stands still.
 clock=$(date -d '2026-06-09 10:08' +%s)
 LD_PRELOAD=$S/shim.so PREVIEW_CLOCK=$clock OMARCHY_SESSION_ID=preview \
     OMARCHY_STARTUP_BACKGROUND=$(readlink -f ~/.local/state/omarchy/current/background) \
     QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QS_DISABLE_CRASH_HANDLER=1 \
     quickshell -n -p "$OMARCHY_PATH/shell" > $S/log/shell.log 2>&1 &
-until_ok 30 "the shell's start" omarchy-shell shell ping
+until_ok 30 "the shell's start" kaizian-shell shell ping
 sleep 3
 
 clients() { hyprctl -j clients | jq -c '[.[] | select(.mapped)]'; }
@@ -143,7 +143,7 @@ first_wallpaper() { find -L ~/.local/state/omarchy/current/theme/backgrounds -ma
     grep -iEm1 '\.(jpe?g|png|gif|bmp|webp|mp4|m4v|mov|webm|mkv|avi)$'; }
 for theme in "$@"; do
     began=$SECONDS
-    OMARCHY_THEME_WAIT=1 omarchy-theme-set "$theme" >> $S/log/theme.log 2>&1 || fail "omarchy-theme-set $theme failed"
+    OMARCHY_THEME_WAIT=1 kaizian-theme-set "$theme" >> $S/log/theme.log 2>&1 || fail "kaizian-theme-set $theme failed"
     [[ $(< ~/.local/state/omarchy/current/theme.name) == "$theme" ]] || fail "the theme is not $theme"
     [[ $(readlink ~/.local/state/omarchy/current/background) == "$(first_wallpaper)" ]] || fail "$theme: not its first wallpaper"
     hyprchroma >> $S/log/chroma.log 2>&1 || fail "Theme Sync failed on $theme"

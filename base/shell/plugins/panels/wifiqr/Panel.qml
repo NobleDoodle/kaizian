@@ -11,7 +11,7 @@ import "Model.js" as Model
 // heavy scrim. Esc or the scrim dismiss it.
 //
 // Standalone panel plugin: each summon regenerates the code via
-// omarchy-network-qr, which emits the interface, security, and SSID it
+// kaizian-network-qr, which emits the interface, security, and SSID it
 // shared ahead of the module matrix — so a bare summon self-detects the
 // connection. The payload may pin the interface and pre-title the card:
 // {"iface": "wlan0", "ssid": "MyWifi"}.
@@ -140,8 +140,8 @@ Item {
       return
     }
     qrProc.command = validIface
-      ? ["omarchy-network-qr", "--meta", validIface]
-      : ["omarchy-network-qr", "--meta"]
+      ? ["kaizian-network-qr", "--meta", validIface]
+      : ["kaizian-network-qr", "--meta"]
     qrProc.running = true
   }
 
@@ -166,7 +166,7 @@ Item {
     // Only a deliberate new lookup lowers the canceled-fetch guard, right as
     // it launches -- see the pwProc comment.
     pwExpectedStop = false
-    pwProc.command = ["omarchy-network-password", validIface]
+    pwProc.command = ["kaizian-network-password", validIface]
     pwProc.running = true
   }
 

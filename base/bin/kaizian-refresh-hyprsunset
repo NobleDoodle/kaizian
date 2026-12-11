@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# omarchy:summary=Overwrite the user config for hyprsunset with the Kaizian default and restart the service.
+
+kaizian-refresh-config hypr/hyprsunset.conf
+kaizian-restart-hyprsunset

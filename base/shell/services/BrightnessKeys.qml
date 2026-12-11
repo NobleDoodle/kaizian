@@ -6,7 +6,7 @@ import "BrightnessModel.js" as BrightnessModel
 
 // The display brightness keys, arriving as global shortcuts. On the internal
 // panel they step the backlight here: one brightnessctl write and the OSD in
-// process, instead of omarchy-brightness-display resolving the monitor and
+// process, instead of kaizian-brightness-display resolving the monitor and
 // device, reading, writing and reading back, then an IPC client for the OSD.
 // They step, clamp and read back the way that script does, so either path
 // lands on the same level and OSD. External and Apple displays go through the
@@ -16,8 +16,8 @@ Item {
 
   // The shell host, for summoning the OSD.
   property var host: null
-  // The backlight omarchy-hw-display picks. Devices do not come and go at
-  // runtime, so maxBrightness is cached per device and omarchy-hw-display is
+  // The backlight kaizian-hw-display picks. Devices do not come and go at
+  // runtime, so maxBrightness is cached per device and kaizian-hw-display is
   // only re-probed if reading the sysfs files fails.
   property string device: ""
   property int maxBrightness: 0
@@ -75,7 +75,7 @@ Item {
     return Number(raw)
   }
 
-  // The payload omarchy-osd builds, from the level read back after the write.
+  // The payload kaizian-osd builds, from the level read back after the write.
   function showOsd() {
     var max = ensureMax()
     if (!host || !(max > 0)) return
@@ -117,7 +117,7 @@ Item {
 
   Process {
     id: deviceProc
-    command: ["omarchy-hw-display"]
+    command: ["kaizian-hw-display"]
     running: true
     stdout: StdioCollector {
       waitForEnd: true

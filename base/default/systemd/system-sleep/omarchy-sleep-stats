@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Record battery energy and S0ix hardware sleep residency across suspend and
-# hibernate so the power panel and omarchy-debug can show actual sleep drain.
+# hibernate so the power panel and kaizian-debug can show actual sleep drain.
 
 set -u
 

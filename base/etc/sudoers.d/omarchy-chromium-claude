@@ -3,4 +3,4 @@
 # The helper takes no arguments and writes only the fixed external-extension
 # files for Claude's extension id, so the empty argument list ("") is the whole
 # grant: sudoers refuses the command with any argument added.
-%wheel ALL=(root) NOPASSWD: /usr/bin/omarchy-install-chromium-claude ""
+%wheel ALL=(root) NOPASSWD: /usr/bin/kaizian-install-chromium-claude ""

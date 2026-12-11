@@ -10,8 +10,8 @@
 # initramfs carries crypttab, so a snapshot entry asks for the disk password too.
 # Idempotent, and takes a lock.
 #
-# Also read: /etc/kaizian/cmdline.d/*.conf (kernel parameters added by omarchy-boot-cmdline)
-# and /etc/kaizian/kernel (the kernel to start by default, omarchy-kernel). Every run leaves
+# Also read: /etc/kaizian/cmdline.d/*.conf (kernel parameters added by kaizian-boot-cmdline)
+# and /etc/kaizian/kernel (the kernel to start by default, kaizian-kernel). Every run leaves
 # the bootable snapshots, "<number><TAB><title>", in /var/lib/kaizian/snapshots, which the
 # desktop menu reads: snapper's own list needs root.
 set -uo pipefail

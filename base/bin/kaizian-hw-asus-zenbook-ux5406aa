@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# omarchy:summary=Detect ASUS Zenbook UX5406AA series laptops on Intel Panther Lake.
+
+kaizian-hw-match "ux5406aa" && kaizian-hw-intel-ptl

@@ -129,7 +129,7 @@ wifi_networks() {
 # to fall back on when the lookup fails. What is left of the interval is a
 # debounce — a page rebuilt twice in a few seconds must not ask twice.
 #
-# Cloudflare, because `omarchy-network-status` already pings 1.1.1.1 for the
+# Cloudflare, because `kaizian-network-status` already pings 1.1.1.1 for the
 # latency on this same page: they see this machine either way, where ipify or
 # ipinfo would be a new party learning an address. `cdn-cgi/trace` is plain
 # key=value text and needs no key, and `colo` names the datacentre that
@@ -174,7 +174,7 @@ public_ip_fetch() {
 # wants it polls for it, and nothing else in the window pays for the ping.
 #
 # The counters come from the Wi-Fi device itself rather than from
-# `omarchy-network-status`'s chosen interface. That interface is whatever the
+# `kaizian-network-status`'s chosen interface. That interface is whatever the
 # default route points at, which with a VPN up is the tunnel — the same reason
 # the address below is read from the device.
 wifi_link() {
@@ -200,7 +200,7 @@ wifi_link() {
   fi
   # Kaizian's own command, so the latency here is the number its network panel
   # shows rather than a second opinion about the same round trip.
-  status=$(capture omarchy-network-status --verbose)
+  status=$(capture kaizian-network-status --verbose)
 
   {
     printf 'iface\t%s\n' "$device"
@@ -285,7 +285,7 @@ wifi_connection() {
 # or leave it automatic and let the radio choose.
 wifi_band() {
   local report
-  report=$(capture omarchy-network-band) || { echo '{}'; return; }
+  report=$(capture kaizian-network-band) || { echo '{}'; return; }
   jq -R -s -c 'split("\n")
     | map(select(length > 0) | split("\t"))
     | map({ key: .[0], value: (.[1] // "") })
@@ -353,13 +353,13 @@ wifi_cmd() {
       wifi_state ;;
     publicip) public_ip_fetch ;;
     speedtest)
-      # The bar's network panel does not run `omarchy-network-speedtest`
+      # The bar's network panel does not run `kaizian-network-speedtest`
       # itself: the speed test is its own panel plugin, so a replacement design
       # can take it over and whichever implementation is enabled answers the
       # summon. Same call here, with the network named the way that panel names
       # it, rather than a second copy of the measurement.
       local ssid=${2:-}
-      omarchy-shell -q shell summon omarchy.speedtest \
+      kaizian-shell -q shell summon omarchy.speedtest \
         "$(jq -cn --arg c "${ssid:-Wi-Fi}" '{ connection: $c }')" >/dev/null 2>&1 || true ;;
     link)
       local device
@@ -404,7 +404,7 @@ wifi_cmd() {
       true ;;
     band)
       case $ssid in
-        auto|2.4|5|6) omarchy-network-band "$ssid" >/dev/null 2>&1 || die "could not pin the band to $ssid" ;;
+        auto|2.4|5|6) kaizian-network-band "$ssid" >/dev/null 2>&1 || die "could not pin the band to $ssid" ;;
         *) die "expected auto, 2.4, 5 or 6" ;;
       esac ;;
     disconnect)

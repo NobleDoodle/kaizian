@@ -45,7 +45,7 @@ def uri_to_path(uri):
 
 def launch_yazi(path):
     subprocess.Popen(
-        ["omarchy-launch-tui", "yazi", path],
+        ["kaizian-launch-tui", "yazi", path],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

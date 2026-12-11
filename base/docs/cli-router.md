@@ -1,33 +1,33 @@
 # The Kaizian CLI router
 
-`bin/omarchy` maps spaced commands onto the flat `bin/omarchy-*` namespace:
-`omarchy theme set foo` becomes `exec bin/omarchy-theme-set foo`. There is no
-registry to maintain — every executable `bin/omarchy-*` file is a command, and
+`bin/kaizian` maps spaced commands onto the flat `bin/kaizian-*` namespace:
+`kaizian theme set foo` becomes `exec bin/kaizian-theme-set foo`. There is no
+registry to maintain — every executable `bin/kaizian-*` file is a command, and
 its filename is its default route. Metadata comments in the file header refine
 how it presents and routes; the keys are documented in
 [`agents/skills/command-metadata.md`](../agents/skills/command-metadata.md).
 This document covers what that guide does not: how resolution and dispatch
 actually work.
 
-When `bin/omarchy` runs outside `/usr/bin` (for example, in a dev-linked checkout), it also searches `OMARCHY_SYSTEM_BIN_DIR` (defaulting to `/usr/bin`, or empty to disable the fallback) for separately packaged `omarchy-*` binaries. `OMARCHY_BIN_DIR` always wins on duplicate filenames. The fallback skips executables linked from the installed Kaizian runtime at `/usr/share/omarchy/bin`, so removed commands stay removed and aliases for renamed commands reach the checkout.
+When `bin/kaizian` runs outside `/usr/bin` (for example, in a dev-linked checkout), it also searches `OMARCHY_SYSTEM_BIN_DIR` (defaulting to `/usr/bin`, or empty to disable the fallback) for separately packaged `omarchy-*` binaries. `OMARCHY_BIN_DIR` always wins on duplicate filenames. The fallback skips executables linked from the installed Kaizian runtime at `/usr/share/omarchy/bin`, so removed commands stay removed and aliases for renamed commands reach the checkout.
 
 ## How a binary becomes routes
 
-The stem after `omarchy-` splits at the first hyphen: `omarchy-theme-set` gets
+The stem after `omarchy-` splits at the first hyphen: `kaizian-theme-set` gets
 group `theme` and name `set`, with remaining hyphens becoming spaces
-(`omarchy-hw-asus-rog` → group `hw`, name `asus rog`). A single-segment stem
-(`omarchy-update`) is the root command of its own group, with an empty name.
+(`kaizian-hw-asus-rog` → group `hw`, name `asus rog`). A single-segment stem
+(`kaizian-update`) is the root command of its own group, with an empty name.
 
 Every command registers two routes: the canonical route `omarchy <group>
 <name>` after metadata overrides, and the filename route with *all* hyphens
 turned to spaces. When metadata moves nothing, they are the same route. When it
 does, both keep working — `# omarchy:name=gaming xbox-cloud` on
-`omarchy-install-gaming-xbox-cloud` keeps the hyphen inside the name, so
-`omarchy install gaming xbox-cloud` is canonical while the filename route
-`omarchy install gaming xbox cloud` still resolves. An explicitly *empty* `#
-omarchy:name=` makes a command the root of its group: `omarchy-menu-share` sets
+`kaizian-install-gaming-xbox-cloud` keeps the hyphen inside the name, so
+`kaizian install gaming xbox-cloud` is canonical while the filename route
+`kaizian install gaming xbox cloud` still resolves. An explicitly *empty* `#
+omarchy:name=` makes a command the root of its group: `kaizian-menu-share` sets
 `group=share` and an empty name, so its canonical route is `omarchy share`
-while `omarchy menu share` remains as the filename route. Alias routes register
+while `kaizian menu share` remains as the filename route. Alias routes register
 the same way but are flagged, so listings show them as aliases rather than
 commands.
 
@@ -35,7 +35,7 @@ Two routes claiming different binaries is a collision: the first registration
 wins, dispatch is unaffected, and the conflict is recorded for `omarchy
 commands --check` to report. Hidden commands (`# omarchy:hidden=true`) still
 register and dispatch normally — hiding only removes them from listings, which
-is how install-time plumbing like `omarchy apply hardware` stays callable
+is how install-time plumbing like `kaizian apply hardware` stays callable
 without being browsable.
 
 Metadata is read from the comment header only: the first 80 lines, stopping at
@@ -53,11 +53,11 @@ route, then drops trailing words until something matches. Whatever it drops is
 passed to the binary as arguments. This runs in two passes.
 
 The fast path joins argument prefixes with hyphens and checks for an
-executable file: `omarchy theme set foo` probes `omarchy-theme-set-foo`, then
-`omarchy-theme-set`, which exists — resolved without reading a single metadata
+executable file: `kaizian theme set foo` probes `omarchy-theme-set-foo`, then
+`kaizian-theme-set`, which exists — resolved without reading a single metadata
 header. This exists because plain dispatch is the hot path: parsing the
 headers of several hundred binaries on every invocation is measurable
-latency (`omarchy dev benchmark cli` tracks it), and a filename probe is a few
+latency (`kaizian dev benchmark cli` tracks it), and a filename probe is a few
 stat calls. Metadata loads lazily, only for the resolved command when help is
 needed.
 
@@ -65,7 +65,7 @@ When no filename matches — metadata-moved routes like `omarchy share`, and ali
 
 Both paths intercept `--help`/`-h` *anywhere* in the leftover arguments, not
 just the first one. Resolution can succeed with unresolved words still ahead of
-the flag — `omarchy update bogus --help` resolves `update` with leftovers `bogus
+the flag — `kaizian update bogus --help` resolves `update` with leftovers `bogus
 --help` — and checking only the first leftover once let that invocation start a
 real update. A `--` ends the scan: everything after it belongs to the command,
 so `omarchy foo run -- --help` forwards the flag. `--json` alongside `--help`
@@ -74,23 +74,23 @@ an argument for the command.
 
 Bare invocations are also guarded. If a command declares required arguments
 (its `args` metadata, minus `[bracketed]` optional parts, is non-empty) and
-none were given, the router shows help instead of executing — `omarchy theme
+none were given, the router shows help instead of executing — `kaizian theme
 set` prints usage rather than running an interactive setter. A bare group name
 with child commands shows the group help.
 
 Dispatch is `exec`: the router process is replaced, the binary sees only the leftover arguments, and the exit code is the binary's own. The router itself exits 127 for unknown routes or missing binaries, and 1 for a bare command missing its required arguments, after showing its help. A bare group showing its help, and an explicit `--help`, exit 0.
 
-When nothing resolves, the router tries a prefix listing — `omarchy hw asus`
+When nothing resolves, the router tries a prefix listing — `kaizian hw asus`
 prints every command whose usage starts with that prefix — and otherwise
 errors with a "did you mean" suggestion (a known route extending the first
-word) and a pointer to `omarchy commands --all`.
+word) and a pointer to `kaizian commands --all`.
 
 ## Groups and the top-level listing
 
 Group help is synthesized from metadata, not written anywhere. A command
 belongs to a group when either its metadata group or its filename group
 matches, listed under the route that fits the group being viewed: `omarchy
-menu --help` shows `omarchy-menu-share` as `omarchy menu share`, while its
+menu --help` shows `kaizian-menu-share` as `kaizian menu share`, while its
 canonical `omarchy share` stands alone. On the fast path, group help loads
 only that group's filename-prefixed binaries rather than everything.
 
@@ -105,14 +105,14 @@ means deliberately not doing so.
 
 ## Introspection
 
-`omarchy commands` prints every non-hidden command with its summary, plus an
+`kaizian commands` prints every non-hidden command with its summary, plus an
 alias table. `--all` includes hidden commands, `--markdown` emits a table, and
 `--json` emits full records: route, binary, group, name, summary, flags, args,
 examples, aliases, `filename_route`, and `routes` (the union of everything
 that resolves to the binary). Per-command JSON comes from `omarchy <route>
 --help --json`.
 
-`omarchy commands --check` is the metadata lint, run by `test/cli`. It stays scoped to `OMARCHY_BIN_DIR` rather than the fallback system directory, so compiled binaries packaged into `/usr/bin` do not fail checkout checks and conflicts against packaged-only binaries are outside its scope. It fails on:
+`kaizian commands --check` is the metadata lint, run by `test/cli`. It stays scoped to `OMARCHY_BIN_DIR` rather than the fallback system directory, so compiled binaries packaged into `/usr/bin` do not fail checkout checks and conflicts against packaged-only binaries are outside its scope. It fails on:
 
 - route collisions between binaries
 - a missing explicit `# omarchy:summary=` — a plain-comment fallback renders
@@ -122,5 +122,5 @@ that resolves to the binary). Per-command JSON comes from `omarchy <route>
 - a registered command whose binary is missing or not executable
 
 When debugging a routing surprise, `omarchy <route> --help` shows the resolved
-binary and, when it differs, the filename route; `omarchy commands --all
+binary and, when it differs, the filename route; `kaizian commands --all
 --json` shows every route the router knows.

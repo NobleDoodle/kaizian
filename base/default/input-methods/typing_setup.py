@@ -69,7 +69,7 @@ def picker_rows(catalog, selected):
 def choose(title, catalog, selected, kind, overrides=None):
   catalog = {**catalog, **{key: catalog.get(key, key) for key in selected}}
   rows = picker_rows(catalog, selected)
-  args = ["omarchy-menu-select", title] + list(rows.values())
+  args = ["kaizian-menu-select", title] + list(rows.values())
   on_change = ["/usr/bin/python3", str(setup.ROOT / "default/input-methods/typing_setup.py"), "apply", kind, json.dumps({"catalog": catalog, "overrides": overrides or {}})]
   args += ["--", "--multiple", "--width", "620", "--maxheight", "650", "--on-change", json.dumps(on_change), "--change-key", "typing:" + kind]
   for key in selected:
@@ -124,14 +124,14 @@ def configure_inputs():
 def load_engines(names, catalog):
   packages = sorted({package for name in names for package in setup.PRESETS.get(name, {}).get("packages", [])})
   absent = [package for package in packages
-            if subprocess.run(["omarchy-pkg-present", package], capture_output=True).returncode]
+            if subprocess.run(["kaizian-pkg-present", package], capture_output=True).returncode]
   if absent or any(name not in setup.PRESETS for name in names):
     labels = ", ".join(catalog.get(name, name) for name in names)
     missing = " ".join(absent) or "its engine"
-    raise RuntimeError(localized("omarchy-i18n input.installEngineToUse", missing, labels))
+    raise RuntimeError(localized("kaizian-i18n input.installEngineToUse", missing, labels))
   # Fcitx discovers engines only at startup, so one installed while it was
   # running (by an update, say) needs a restart before it can be selected.
-  setup.run(["omarchy-restart-xcompose"])
+  setup.run(["kaizian-restart-xcompose"])
   for name in names:
     setup.wait_ready(name)
 
@@ -178,7 +178,7 @@ def seed_language(method):
 
 def keyboard_values(selected):
   if not selected:
-    raise ValueError(localized("omarchy-i18n input.keyboardLayoutRequired"))
+    raise ValueError(localized("kaizian-i18n input.keyboardLayoutRequired"))
   parts = [value.split(":", 1) for value in selected]
   # Preserve the installer's Latin-leading rule for desktop keybindings.
   if setup.is_non_latin(parts[0][0], parts[0][1] if len(parts[0]) > 1 else ""):
@@ -205,7 +205,7 @@ def save_keyboard(selected):
     expected = [layout + (":" + variant if variant else "")
                 for layout, variant in zip(layouts.split(","), variants.split(","))]
     if keyboard_selection() != expected:
-      raise RuntimeError(localized("omarchy-i18n input.keyboardLayoutOverride"))
+      raise RuntimeError(localized("kaizian-i18n input.keyboardLayoutOverride"))
     first_layout = layouts.split(",")[0]
     first_variant = variants.split(",")[0]
     group_layout = first_layout + ("-" + first_variant if first_variant else "")
@@ -270,7 +270,7 @@ def main():
   kind = sys.argv[2] if applying else sys.argv[1] if len(sys.argv) == 2 else ""
   if kind not in ("input", "keyboard"):
     raise ValueError("Choose keyboard or input setup")
-  failed = "omarchy-i18n input.inputMethodsFailed" if kind == "input" else "omarchy-i18n input.keyboardLayoutsFailed"
+  failed = "kaizian-i18n input.inputMethodsFailed" if kind == "input" else "kaizian-i18n input.keyboardLayoutsFailed"
   try:
     if applying:
       apply_selection(kind, json.loads(sys.argv[3]), json.loads(sys.argv[4]))
@@ -280,7 +280,7 @@ def main():
       configure_keyboard()
   except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
     title = subprocess.run(failed.split(), text=True, capture_output=True, check=True).stdout.strip()
-    subprocess.run(["omarchy-notification-send", title, str(error)], check=True)
+    subprocess.run(["kaizian-notification-send", title, str(error)], check=True)
     raise SystemExit(1)
 
 

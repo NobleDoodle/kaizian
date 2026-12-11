@@ -33,7 +33,7 @@ Panel {
   property var info: ({})  // { iface, type, ip, prefix, gateway, speed, duplex, ssid, signal, freq, bitrate, rx_bytes, tx_bytes, router_ping_ms, internet_ping_ms }
 
   // Throughput tracking. Rates are computed as deltas between successive
-  // `omarchy-network-status --verbose` samples (~1.5s apart via detailsPoll).
+  // `kaizian-network-status --verbose` samples (~1.5s apart via detailsPoll).
   // We hold "prev" alongside a timestamp so the first sample after open or
   // after an interface switch doesn't manufacture a spike.
   property real prevRxBytes: 0
@@ -79,7 +79,7 @@ Panel {
   property bool wifiStationAvailable: false
   property string dnsProvider: ""
   property string pendingDnsProvider: ""
-  // Wi-Fi band state from `omarchy-network-band`. `bandCurrent` is the band
+  // Wi-Fi band state from `kaizian-network-band`. `bandCurrent` is the band
   // the radio is actually on; `bandSelected` is the pinned choice ("auto" when
   // nothing is pinned), and the two differ whenever Auto is in effect.
   property string bandCurrent: ""
@@ -229,7 +229,7 @@ Panel {
 
   function toggleNetwork() {
     if (!networkManagerAvailable) return
-    Quickshell.execDetached(["omarchy-network-wifi", Networking.wifiEnabled ? "off" : "on"])
+    Quickshell.execDetached(["kaizian-network-wifi", Networking.wifiEnabled ? "off" : "on"])
   }
 
   ShellIpc {
@@ -597,7 +597,7 @@ Panel {
     // URL: let the browser handle the redirect without trusting portal input.
     // The command pauses a Tailscale exit node and re-checks quickly until the
     // sign-in completes.
-    Quickshell.execDetached(["omarchy-network-captive-portal", Model.captivePortalUrl])
+    Quickshell.execDetached(["kaizian-network-captive-portal", Model.captivePortalUrl])
     close()
   }
 
@@ -632,11 +632,11 @@ Panel {
     if (scanWifi === undefined) scanWifi = false
     if (!detailsProc.running) detailsProc.running = true
     if (!dnsProc.running) {
-      dnsProc.command = ["bash", "-c", root.dnsCommand("") + "; omarchy-region"]
+      dnsProc.command = ["bash", "-c", root.dnsCommand("") + "; kaizian-region"]
       dnsProc.running = true
     }
     if (!bandProc.running) {
-      bandProc.command = ["omarchy-network-band"]
+      bandProc.command = ["kaizian-network-band"]
       bandProc.running = true
     }
     // A closed panel has no nearby-network list to fill, and bare refresh()
@@ -813,7 +813,7 @@ Panel {
     if (!band || actionProc.running) return
 
     root.pendingBand = band
-    actionProc.command = ["omarchy-network-wifi", "band", band]
+    actionProc.command = ["kaizian-network-wifi", "band", band]
     actionProc.running = true
   }
 
@@ -831,7 +831,7 @@ Panel {
   }
 
   function dnsCommand(provider) {
-    var command = "omarchy-dns"
+    var command = "kaizian-dns"
     if (provider) command += " " + Util.shellQuote(provider)
     return command
   }
@@ -840,7 +840,7 @@ Panel {
     if (!root.bar || !provider || actionProc.running) return
 
     if (provider === "Custom") {
-      var launcher = "omarchy-launch-floating-terminal-with-presentation"
+      var launcher = "kaizian-launch-floating-terminal-with-presentation"
       root.bar.run(launcher + " " + Util.shellQuote(root.dnsCommand(provider)))
       root.close()
       return
@@ -962,7 +962,7 @@ Panel {
   }
 
   function wifiConnectCommand(ssid, extraArgs) {
-    var cmd = ["omarchy-network-wifi", "connect"]
+    var cmd = ["kaizian-network-wifi", "connect"]
     if (extraArgs) {
       for (var i = 0; i < extraArgs.length; i++) cmd.push(extraArgs[i])
     }
@@ -997,7 +997,7 @@ Panel {
     })
   }
 
-  // Runs Wi-Fi connect/disconnect/forget actions through `omarchy-network-wifi`.
+  // Runs Wi-Fi connect/disconnect/forget actions through `kaizian-network-wifi`.
   // Passphrases travel over stdin, never argv.
   Process {
     id: wifiAction
@@ -1067,8 +1067,8 @@ Panel {
   function disconnect(network) {
     runNetworkAction("disconnect", network || connectedWifiNetwork, function(net) {
       var cmd = wifiDevice && wifiDevice.name
-        ? ["omarchy-network-wifi", "disconnect", "--", wifiDevice.name]
-        : ["omarchy-network-wifi", "disconnect"]
+        ? ["kaizian-network-wifi", "disconnect", "--", wifiDevice.name]
+        : ["kaizian-network-wifi", "disconnect"]
       runWifiCli(net.name || "", cmd)
     })
   }
@@ -1084,7 +1084,7 @@ Panel {
 
   function forget(net) {
     runNetworkAction("forget", net ? networkForSsid(net.ssid) : null, function(network) {
-      runWifiCli(network.name || "", ["omarchy-network-wifi", "forget", "--ssid", "--", network.name])
+      runWifiCli(network.name || "", ["kaizian-network-wifi", "forget", "--ssid", "--", network.name])
     })
   }
 
@@ -1096,7 +1096,7 @@ Panel {
   // Pulls everything we want about the active route's interface in one shot.
   Process {
     id: detailsProc
-    command: ["omarchy-network-status", "--verbose"]
+    command: ["kaizian-network-status", "--verbose"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.updateDetails(text)
@@ -1167,7 +1167,7 @@ Panel {
     running: root.opened
     onTriggered: {
       if (bandProc.running) return
-      bandProc.command = ["omarchy-network-band"]
+      bandProc.command = ["kaizian-network-band"]
       bandProc.running = true
     }
   }
@@ -1254,7 +1254,7 @@ Panel {
   Timer {
     id: actionTimeout
     // Must outlast both NetworkManager's 25s supplicant timeout and
-    // omarchy-network-wifi's 28s nmcli wait + cleanup so the CLI settles and
+    // kaizian-network-wifi's 28s nmcli wait + cleanup so the CLI settles and
     // rolls back on its own; if this fires while wifiAction is still running,
     // signal SIGTERM and wait for cleanup to exit before releasing the action.
     interval: 35000

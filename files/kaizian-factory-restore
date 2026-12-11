@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kaizian-factory-restore: make the next boot exactly the fresh install, system and home.
-# Called by omarchy-system-factory-restore (Kaizian menu > System > Factory Restore), as root,
+# Called by kaizian-system-factory-restore (Kaizian menu > System > Factory Restore), as root,
 # after the owner has confirmed.
 #
 # The installer keeps two read-only copies of the machine as it was installed, outside snapper

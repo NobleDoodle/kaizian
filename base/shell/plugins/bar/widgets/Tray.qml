@@ -150,7 +150,7 @@ BarWidget {
     // no D-Bus menu, and Quickshell can only show D-Bus menus. Ask the app
     // for its menu instead.
     if (!item.hasMenu) {
-      Util.execArgv(["omarchy-tray-context-menu", item.id])
+      Util.execArgv(["kaizian-tray-context-menu", item.id])
       return
     }
 

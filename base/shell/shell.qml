@@ -29,7 +29,7 @@ ShellRoot {
 
   property string home: Quickshell.env("HOME")
 
-  // The omarchy-shell host is the long-running entry point. Plugins live in
+  // The kaizian-shell host is the long-running entry point. Plugins live in
   // sibling directories under plugins/. OMARCHY_PATH is provided by the uwsm
   // session environment and is the single source of truth for this checkout.
   property string omarchyPath: Quickshell.env("OMARCHY_PATH")
@@ -185,7 +185,7 @@ ShellRoot {
   }
 
   Component.onCompleted: {
-    console.log("omarchy-shell paths",
+    console.log("kaizian-shell paths",
       "omarchyPath=" + shell.omarchyPath,
       "shellDir=" + Quickshell.shellDir,
       "firstPartyPluginsDir=" + shell.firstPartyPluginsDir,
@@ -1819,7 +1819,7 @@ ShellRoot {
         return
       }
       if (IpcRegistry.call(target, method, []).ran) return
-      Util.execArgv(["omarchy-shell", target, method])
+      Util.execArgv(["kaizian-shell", target, method])
     } else if (entry.kind === "panelAt") {
       var colon = entry.target.indexOf(":")
       var section = colon >= 0 ? entry.target.slice(0, colon) : "right"
@@ -1830,11 +1830,11 @@ ShellRoot {
       if (id) shell.toggle(id, "{}")
     } else if (entry.kind === "brightness") {
       if (!shell.brightnessKeys.handle(entry.target))
-        Util.execArgv(["omarchy-brightness-display", entry.target === "raise" ? "+5%" : "5%-"])
+        Util.execArgv(["kaizian-brightness-display", entry.target === "raise" ? "+5%" : "5%-"])
     } else if (entry.kind === "audio") {
       var media = shell.serviceFor("omarchy.media")
       if (!media || !media.handleVolumeKey(entry.target))
-        Util.execArgv(["omarchy-audio-output-volume", entry.target])
+        Util.execArgv(["kaizian-audio-output-volume", entry.target])
     } else {
       shell.toggle(entry.target, "{}")
     }
@@ -1864,14 +1864,14 @@ ShellRoot {
 
   // ------------------------------------------------------------ IPC socket
   //
-  // omarchy-shell reaches the shell here first: a qs ipc client costs ~45ms
+  // kaizian-shell reaches the shell here first: a qs ipc client costs ~45ms
   // to start per call, socat ~5ms. A request is target, method and arguments
   // separated by unit separators and ended by a record separator. The reply is
   // "OK" and the output, or "SKIP" when nothing ran (no such target or
-  // function, or the wrong number of arguments), which omarchy-shell hands to
+  // function, or the wrong number of arguments), which kaizian-shell hands to
   // qs ipc for its exact answer. The socket sits in XDG_RUNTIME_DIR, private
   // to the user like qs ipc's own. Like qs ipc, it belongs to one shell: the
-  // one running this config on this display. omarchy-shell derives the same
+  // one running this config on this display. kaizian-shell derives the same
   // name from the same two values.
   readonly property string ipcSocketPath: Quickshell.env("XDG_RUNTIME_DIR") + "/omarchy-shell-"
     + Qt.md5(shell.omarchyPath + "/shell\n" + Quickshell.env("WAYLAND_DISPLAY")).slice(0, 16) + ".sock"
@@ -1968,7 +1968,7 @@ ShellRoot {
       return shell.backgroundSwitch.play(token, stillPath, introPath, prepared)
     }
 
-    // omarchy-theme-bg-set's change, with the intro it found or none.
+    // kaizian-theme-bg-set's change, with the intro it found or none.
     function switchBackground(path: string, introPath: string): string {
       return shell.backgroundSwitch.switchTo(path, introPath)
     }
@@ -2120,7 +2120,7 @@ ShellRoot {
           id: id,
           name: plugins[id].name,
           kinds: kinds,
-          // What `omarchy plugin enable/disable` toggles: for a widget that is
+          // What `kaizian plugin enable/disable` toggles: for a widget that is
           // its place in the bar, not whether its component is loadable.
           enabled: isBarOption ? active
             : (isBarWidget ? shell.pluginRegistry.inBar(id) : shell.pluginRegistry.isEnabled(id)),

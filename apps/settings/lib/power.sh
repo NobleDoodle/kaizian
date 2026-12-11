@@ -2,7 +2,7 @@
 #
 # Power: what the battery is doing, and the profile the machine runs at. The
 # profile is remembered per power source, the
-# way omarchy-powerprofiles-set stores it: a laptop wants performance on the
+# way kaizian-powerprofiles-set stores it: a laptop wants performance on the
 # wall and power-saver on the train, and should not be asked twice a day.
 
 POWERPROFILES_STATE="${OMARCHY_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME_DIR/.local/state}/omarchy/powerprofiles}"
@@ -61,7 +61,7 @@ power_state() {
 
   device=$(power_battery_device)
   reading=$(power_battery_reading "$device")
-  profiles=$(capture omarchy-powerprofiles-list | jq -R -s -c 'split("\n") | map(select(length > 0))')
+  profiles=$(capture kaizian-powerprofiles-list | jq -R -s -c 'split("\n") | map(select(length > 0))')
   current=$(capture powerprofilesctl get)
   onbattery=$(busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery 2>/dev/null)
   saved_ac=$(read_file "$POWERPROFILES_STATE/ac")
@@ -83,7 +83,7 @@ power_state() {
        profiles: $profiles,
        current: $current,
        # What is remembered for each source, falling back to what
-       # omarchy-powerprofiles-set would itself choose.
+       # kaizian-powerprofiles-set would itself choose.
        ac: (if $savedAc != "" then $savedAc
             elif ($profiles | index("performance")) then "performance"
             else "balanced" end),
@@ -93,7 +93,7 @@ power_state() {
 # The profile is not this window's alone: the bar's power plugin, the menu and
 # powerprofilesctl itself all move it, and the battery drains regardless. Three
 # things are worth waking for — the daemon's active profile, UPower's battery
-# and AC readings, and the files omarchy-powerprofiles-set writes to remember a
+# and AC readings, and the files kaizian-powerprofiles-set writes to remember a
 # profile per power source — so all three feed one stream of state lines.
 power_watch() {
   command -v powerprofilesctl >/dev/null 2>&1 || { echo '{"available": false}'; return; }
@@ -131,7 +131,7 @@ power_cmd() {
     profile)
       [[ $source == ac || $source == battery ]] || die "expected ac or battery"
       [[ -n $profile ]] || die "no profile given"
-      omarchy-powerprofiles-set "$source" "$profile" >/dev/null 2>&1 \
+      kaizian-powerprofiles-set "$source" "$profile" >/dev/null 2>&1 \
         || die "could not set the $source profile to $profile" ;;
     *) die "unknown battery action '$action'" ;;
   esac

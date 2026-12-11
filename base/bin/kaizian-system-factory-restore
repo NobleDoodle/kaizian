@@ -1,0 +1,44 @@
+#!/bin/bash
+
+# omarchy:summary=Put this computer back exactly as it was installed: system, settings and files
+# omarchy:requires-sudo=true
+
+# Kaizian menu > System > Factory Restore runs this in a terminal. The installer kept a copy of
+# the system and of /home as they were installed (/var/lib/kaizian/factory-restore marks an
+# install that has one); kaizian-factory-restore puts them back for the next boot.
+
+set -e
+
+if [[ ! -e /var/lib/kaizian/factory-restore ]]; then
+  echo "This installation has no copy of the fresh install to restore."
+  echo "Factory Restore is there on machines installed from a Kaizian ISO that keeps one."
+  read -rsn1 -p "Press any key to close." || true
+  exit 1
+fi
+
+cat <<'TEXT'
+Factory Restore puts this computer back exactly as it was installed.
+
+  Everything in your home folder is deleted: documents, pictures, downloads,
+  settings, everything. Apps installed since, updates, and every snapshot go too.
+  Accounts and passwords go back to the ones set at install. The disk password
+  stays as it is now.
+
+Copy anything you want to keep somewhere else first. This cannot be undone once
+the computer has restarted.
+
+TEXT
+
+gum confirm --default=false "Restore this computer to the fresh install?" || exit 1
+typed=$(gum input --placeholder "Type RESTORE to confirm") || exit 1
+if [[ $typed != RESTORE ]]; then
+  echo "Nothing was changed."
+  sleep 2
+  exit 1
+fi
+
+sudo /usr/local/sbin/kaizian-factory-restore
+echo
+echo "The computer restarts into the fresh install in 10 seconds. Ctrl+C to restart later."
+sleep 10
+kaizian-system reboot

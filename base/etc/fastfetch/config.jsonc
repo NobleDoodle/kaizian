@@ -31,14 +31,14 @@
       "type": "command",
       "key": "│ ├",
       "keyColor": "green",
-      "text": "omarchy-branding-about-cpu name",
+      "text": "kaizian-branding-about-cpu name",
       "format": "{result}"
     },
     {
       "type": "command",
       "key": " ",
       "format": "{#1;32}│ │   {#}{result}",
-      "text": "omarchy-branding-about-cpu details"
+      "text": "kaizian-branding-about-cpu details"
     },
     {
       "type": "gpu",
@@ -82,7 +82,7 @@
       "type": "command",
       "key": "│ ├󰘬",
       "keyColor": "blue",
-      "text": "omarchy-version-branch",
+      "text": "kaizian-version-branch",
       "format": "{result}"
     },
     {
@@ -120,7 +120,7 @@
       "type": "command",
       "key": "│ ├󰸌",
       "keyColor": "blue",
-      "text": "theme=$(omarchy-theme-current); echo \"$theme \u001b[38m●\u001b[37m●\u001b[36m●\u001b[35m●\u001b[34m●\u001b[33m●\u001b[32m●\u001b[31m●\"",
+      "text": "theme=$(kaizian-theme-current); echo \"$theme \u001b[38m●\u001b[37m●\u001b[36m●\u001b[35m●\u001b[34m●\u001b[33m●\u001b[32m●\u001b[31m●\"",
       "format": "{result}"
     },
     {
@@ -141,21 +141,21 @@
       "type": "command",
       "key": "󱦟 OS Age",
       "keyColor": "magenta",
-      "text": "days=$(( ($(date +%s) - $(stat -c %W /var/log)) / 86400 )); omarchy-i18n --count \"$days\" about.days \"$days\"",
+      "text": "days=$(( ($(date +%s) - $(stat -c %W /var/log)) / 86400 )); kaizian-i18n --count \"$days\" about.days \"$days\"",
       "format": "{result}"
     },
     {
       "type": "command",
       "key": "󱫐 Uptime",
       "keyColor": "magenta",
-      "text": "up=$(cut -d. -f1 /proc/uptime); d=$((up / 86400)); h=$((up % 86400 / 3600)); m=$((up % 3600 / 60)); if [ \"$d\" -gt 0 ]; then omarchy-i18n agents.durationDaysHours \"$d\" \"$h\"; elif [ \"$h\" -gt 0 ]; then omarchy-i18n battery.durationHoursMinutes \"$h\" \"$m\"; else omarchy-i18n battery.durationMinutes \"$m\"; fi",
+      "text": "up=$(cut -d. -f1 /proc/uptime); d=$((up / 86400)); h=$((up % 86400 / 3600)); m=$((up % 3600 / 60)); if [ \"$d\" -gt 0 ]; then kaizian-i18n agents.durationDaysHours \"$d\" \"$h\"; elif [ \"$h\" -gt 0 ]; then kaizian-i18n battery.durationHoursMinutes \"$h\" \"$m\"; else kaizian-i18n battery.durationMinutes \"$m\"; fi",
       "format": "{result}"
     },
     {
       "type": "command",
       "key": " Update",
       "keyColor": "magenta",
-      "text": "updated=$(omarchy-version-pkgs); echo \"$updated\"",
+      "text": "updated=$(kaizian-version-pkgs); echo \"$updated\"",
       "format": "{result}"
     },
     {

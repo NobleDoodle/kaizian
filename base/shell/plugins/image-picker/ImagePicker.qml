@@ -11,7 +11,7 @@ import "ImagePickerModel.js" as ImagePickerModel
 Item {
   id: root
 
-  // Injected by omarchy-shell; defaults to the session OMARCHY_PATH.
+  // Injected by kaizian-shell; defaults to the session OMARCHY_PATH.
   property string omarchyPath: Quickshell.env("OMARCHY_PATH")
   property string stateHome: Quickshell.env("HOME") + "/.local/state"
   property string userThemesPath: Quickshell.env("HOME") + "/.config/omarchy/themes"
@@ -261,7 +261,7 @@ Item {
     if (themeMode) {
       themeMode = false
       root.opened = false
-      if (path) Util.execArgv(["omarchy-theme-set", nameForPath(path)])
+      if (path) Util.execArgv(["kaizian-theme-set", nameForPath(path)])
       return
     }
 
@@ -270,7 +270,7 @@ Item {
       root.opened = false
       if (path) {
         root.currentBackgroundPath = path
-        Util.execArgv(["omarchy-theme-bg-set", path])
+        Util.execArgv(["kaizian-theme-bg-set", path])
       }
       return
     }
@@ -412,7 +412,7 @@ Item {
     onTriggered: {
       if (root.opened && root.themeMode && !introPrepare.running) {
         introPrepare.theme = root.nameForPath(root.currentPath())
-        introPrepare.command = ["omarchy-theme-bg-boot-intro", "--prepare-theme", root.nameForPath(root.currentPath())]
+        introPrepare.command = ["kaizian-theme-bg-boot-intro", "--prepare-theme", root.nameForPath(root.currentPath())]
         introPrepare.running = true
       }
     }
@@ -504,7 +504,7 @@ Item {
       if (rows) {
         openBackgroundRows()
       } else {
-        Util.execDetached("omarchy-notification-send \"$(omarchy-i18n theme.noBackground)\" -t 2000")
+        Util.execDetached("kaizian-notification-send \"$(kaizian-i18n theme.noBackground)\" -t 2000")
       }
     } else if (changed && backgroundMode && opened) {
       if (rows) {
@@ -514,7 +514,7 @@ Item {
       } else {
         backgroundMode = false
         root.opened = false
-        Util.execDetached("omarchy-notification-send \"$(omarchy-i18n theme.noBackground)\" -t 2000")
+        Util.execDetached("kaizian-notification-send \"$(kaizian-i18n theme.noBackground)\" -t 2000")
       }
     }
   }
@@ -555,7 +555,7 @@ Item {
     pendingDeleteTheme = ""
   }
 
-  // Removal itself is omarchy-theme-remove's job (including its guards and
+  // Removal itself is kaizian-theme-remove's job (including its guards and
   // notification); the picker only refreshes its rows once it finishes.
   function confirmDeleteTheme() {
     var name = pendingDeleteTheme
@@ -564,7 +564,7 @@ Item {
     if (!name || deleteThemeProc.running) return
     // Keep the user's place in the list once the deleted theme is gone.
     if (name === selectedThemeName()) deleteSelectionPath = ImagePickerModel.replacementSelectionPath(imageArray, selectedIndex, filterText)
-    deleteThemeProc.command = ["omarchy-theme-remove", name]
+    deleteThemeProc.command = ["kaizian-theme-remove", name]
     deleteThemeProc.running = true
   }
 
@@ -608,7 +608,7 @@ Item {
     id: backgroundRowsProc
     property bool queued: false
     property int activeGeneration: 0
-    command: [root.omarchyPath + "/bin/omarchy-theme-bg-switcher", "--print-rows"]
+    command: [root.omarchyPath + "/bin/kaizian-theme-bg-switcher", "--print-rows"]
     stdout: StdioCollector {
       onStreamFinished: {
         if (backgroundRowsProc.activeGeneration !== root.backgroundRowsGeneration) return
@@ -636,7 +636,7 @@ Item {
         var resolved = String(text || "").trim()
         if (!resolved) return
         root.currentBackgroundPath = resolved
-        // If an external command (e.g. omarchy-theme-bg-next) changed the
+        // If an external command (e.g. kaizian-theme-bg-next) changed the
         // wallpaper before this open, move the highlight to the current one as
         // long as the user hasn't navigated away from the initial selection.
         if (root.opened && root.backgroundMode && resolved !== root.selectedImage && root.currentPath() === root.initialBackgroundSelection) {
@@ -658,7 +658,7 @@ Item {
   Process {
     id: themeRowsProc
     property bool queued: false
-    command: [root.omarchyPath + "/bin/omarchy-theme-switcher", "--print-rows"]
+    command: [root.omarchyPath + "/bin/kaizian-theme-switcher", "--print-rows"]
     stdout: StdioCollector {
       onStreamFinished: root.updateThemeRows(String(text || "").trim())
     }
@@ -670,7 +670,7 @@ Item {
     }
   }
 
-  // The same listing omarchy-theme-remove offers interactively: real
+  // The same listing kaizian-theme-remove offers interactively: real
   // directories under the user themes path, never symlinked working copies.
   Process {
     id: extraThemesProc
@@ -753,7 +753,7 @@ Item {
     }
   }
 
-  // Lifecycle hooks invoked by omarchy-shell summon/hide. shell.summon(id,
+  // Lifecycle hooks invoked by kaizian-shell summon/hide. shell.summon(id,
   // payloadJson) hands the JSON to open() here; shell.hide(id) calls close().
   // The shell host owns the stable `image-selector` IPC target and forwards
   // those lower-level positional calls here.

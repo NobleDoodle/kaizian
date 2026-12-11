@@ -2,7 +2,7 @@
 Version=1.0
 Name=Pi
 Comment=Start Pi in a terminal
-Exec=omarchy-agent --agent pi --app-id=org.omarchy.pi
+Exec=kaizian-agent --agent pi --app-id=org.omarchy.pi
 Icon=omarchy-agent-pi
 X-Omarchy-Titlebar-Icon=omarchy-agent-pi-logo
 StartupWMClass=org.omarchy.pi

@@ -2,7 +2,7 @@
 Version=1.0
 Name=Amp
 Comment=Start Amp in a terminal
-Exec=omarchy-agent --agent amp --app-id=org.omarchy.amp
+Exec=kaizian-agent --agent amp --app-id=org.omarchy.amp
 Icon=omarchy-agent-amp
 X-Omarchy-Titlebar-Icon=omarchy-agent-amp-logo
 StartupWMClass=org.omarchy.amp

@@ -37,7 +37,7 @@ BarWidget {
   property real warmthValue: 0.00
   property real tintValue: 0.00
 
-  // Raw values as saved by `omarchy-camera status --json` (unclamped), so CLI
+  // Raw values as saved by `kaizian-camera status --json` (unclamped), so CLI
   // overrides outside slider bounds stay visible to isModified and are never
   // clobbered when the user adjusts a different slider.
   property real savedBrightness: 0.00
@@ -74,7 +74,7 @@ BarWidget {
     || Math.abs(savedTint - defaultTint) > 0.005
 
   // Visible only while the camera is actively streaming (or while the user
-  // still has this popup open), plus in `omarchy agent look plugin` preview.
+  // still has this popup open), plus in `kaizian agent look plugin` preview.
   visible: previewMode || (tuningInstalled && (cameraActive || opened))
   implicitWidth: visible ? button.implicitWidth : 0
   implicitHeight: visible ? button.implicitHeight : 0
@@ -233,7 +233,7 @@ BarWidget {
     statusProc.running = true
   }
 
-  // Send 0ms live updates through `omarchy-camera watch` stdin while dragging.
+  // Send 0ms live updates through `kaizian-camera watch` stdin while dragging.
   function sendLiveKey(key, value, force) {
     if (root.previewMode || !watcherProc.running) return
     var now = Date.now()
@@ -274,12 +274,12 @@ BarWidget {
       root.pendingReset = false
       root.saving = true
       saveProc.outputBuffer = ""
-      saveProc.command = ["omarchy-camera", "--json", "reset"]
+      saveProc.command = ["kaizian-camera", "--json", "reset"]
       saveProc.running = true
       return
     }
 
-    var args = ["omarchy-camera", "--json", "set"]
+    var args = ["kaizian-camera", "--json", "set"]
     if (root.dirtyKeys.brightness) args.push("brightness=" + formatArg(root.savedBrightness))
     if (root.dirtyKeys.gamma) args.push("gamma=" + formatArg(root.savedGamma))
     if (root.dirtyKeys.contrast) args.push("contrast=" + formatArg(root.savedContrast))
@@ -375,7 +375,7 @@ BarWidget {
   Process {
     id: statusProc
     property string outputBuffer: ""
-    command: ["omarchy-camera", "status", "--json"]
+    command: ["kaizian-camera", "status", "--json"]
     stdout: SplitParser {
       onRead: function(line) { statusProc.outputBuffer += line }
     }
@@ -394,7 +394,7 @@ BarWidget {
     id: watcherProc
     running: !root.previewMode && root.tuningInstalled
     stdinEnabled: true
-    command: ["omarchy-camera", "watch"]
+    command: ["kaizian-camera", "watch"]
     stdout: SplitParser {
       onRead: function(line) {
         var status = String(line || "").trim()

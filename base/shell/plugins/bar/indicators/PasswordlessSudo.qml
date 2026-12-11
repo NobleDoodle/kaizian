@@ -31,7 +31,7 @@ BarIndicator {
   Component.onCompleted: refresh()
 
   // No polling: each probe is a hardened script plus sudo calls that can log.
-  // omarchy-sudo-passwordless refreshes omarchy.indicators on enable, disable
+  // kaizian-sudo-passwordless refreshes omarchy.indicators on enable, disable
   // and expiry instead.
   Connections {
     target: root.indicatorHost
@@ -41,7 +41,7 @@ BarIndicator {
 
   Process {
     id: statusProc
-    command: ["omarchy-sudo-passwordless", "--active"]
+    command: ["kaizian-sudo-passwordless", "--active"]
     onExited: function(exitCode, exitStatus) {
       root.granted = exitCode === 0 && exitStatus === 0
       if (root.refreshPending) Qt.callLater(root.refresh)
@@ -50,10 +50,10 @@ BarIndicator {
 
   Process {
     id: disableProc
-    command: ["omarchy-sudo-passwordless", "--disable"]
+    command: ["kaizian-sudo-passwordless", "--disable"]
     onExited: function(exitCode, exitStatus) {
       if ((exitCode !== 0 || exitStatus !== 0) && root.bar)
-        Util.execArgv(["omarchy-notification-send", I18n.t("bar.passwordlessSudoDisableFailed"), I18n.t("bar.passwordlessSudoDisableFailedBody")])
+        Util.execArgv(["kaizian-notification-send", I18n.t("bar.passwordlessSudoDisableFailed"), I18n.t("bar.passwordlessSudoDisableFailedBody")])
       if (root.indicatorHost) root.indicatorHost.refresh()
       else root.refresh()
     }

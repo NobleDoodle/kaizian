@@ -443,12 +443,12 @@ Inline on the widget's `shell.json` entry:
 ## IPC
 
 ```bash
-omarchy-shell omarchy.elsewhen toggle
-omarchy-shell omarchy.elsewhen globe                            # switch between list and globe
-omarchy-shell omarchy.elsewhen times                            # JSON, one entry per row
-omarchy-shell omarchy.elsewhen add America/New_York Miami
-omarchy-shell omarchy.elsewhen remove America/New_York
-omarchy-shell omarchy.elsewhen who Cincinnati "Ann, @octocat"   # the people in a city, by name; "" clears
-omarchy-shell omarchy.elsewhen here "Fort Lauderdale"            # where you are, on this machine's zone
-omarchy-shell omarchy.elsewhen refresh                          # re-probe offsets
+kaizian-shell omarchy.elsewhen toggle
+kaizian-shell omarchy.elsewhen globe                            # switch between list and globe
+kaizian-shell omarchy.elsewhen times                            # JSON, one entry per row
+kaizian-shell omarchy.elsewhen add America/New_York Miami
+kaizian-shell omarchy.elsewhen remove America/New_York
+kaizian-shell omarchy.elsewhen who Cincinnati "Ann, @octocat"   # the people in a city, by name; "" clears
+kaizian-shell omarchy.elsewhen here "Fort Lauderdale"            # where you are, on this machine's zone
+kaizian-shell omarchy.elsewhen refresh                          # re-probe offsets
 ```

@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# omarchy:summary=Overwrite all the user Hyprland Lua configs in ~/.config/hypr with the Kaizian defaults.
+
+kaizian-refresh-config hypr/.luarc.json
+kaizian-refresh-config hypr/autostart.lua
+kaizian-refresh-config hypr/bindings.lua
+kaizian-refresh-config hypr/input.lua
+kaizian-refresh-config hypr/looknfeel.lua
+kaizian-refresh-config hypr/hyprland.lua
+kaizian-refresh-config hypr/monitors.lua
+
+mkdir -p ~/.local/state/omarchy/toggles/hypr
+cp "$OMARCHY_PATH/default/hypr/toggles/flags.lua" ~/.local/state/omarchy/toggles/hypr/

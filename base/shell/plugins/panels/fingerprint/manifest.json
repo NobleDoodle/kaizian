@@ -4,7 +4,7 @@
   "name": "Fingerprint",
   "version": "1.0.0",
   "author": "Kaizian",
-  "description": "Full-screen fingerprint setup. Summon with: omarchy-shell shell summon omarchy.fingerprint",
+  "description": "Full-screen fingerprint setup. Summon with: kaizian-shell shell summon omarchy.fingerprint",
   "kinds": [
     "panel"
   ],

@@ -2,7 +2,7 @@
 Version=1.0
 Name=Muse Code
 Comment=Start Muse Code in a terminal
-Exec=omarchy-agent --agent muse --app-id=org.omarchy.muse
+Exec=kaizian-agent --agent muse --app-id=org.omarchy.muse
 Icon=omarchy-agent-muse
 X-Omarchy-Titlebar-Icon=omarchy-agent-muse-logo
 StartupWMClass=org.omarchy.muse

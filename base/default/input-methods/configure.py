@@ -323,7 +323,7 @@ def configure_inner(args, config_home, running):
             if any(item[0] == method for item in available_methods()):
               new_items.append([method, engine_layout(method, layout)])
             else:
-              print(f"Finish input setup after login: omarchy setup input {method}", file=sys.stderr)
+              print(f"Finish input setup after login: kaizian setup input {method}", file=sys.stderr)
           live_set(group, layout, new_items)
           if live_group()[1:] != (layout, new_items):
             live_set(group, old_layout, items)

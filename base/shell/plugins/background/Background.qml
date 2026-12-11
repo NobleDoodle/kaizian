@@ -309,7 +309,7 @@ Item {
     // A cloned background may not summon the picker in-process, so it takes
     // the IPC route instead.
     if (!root.shell || !root.shell.summon("omarchy.image-picker", payload))
-      Util.execArgv(["omarchy-shell", "shell", "summon", "omarchy.image-picker", payload])
+      Util.execArgv(["kaizian-shell", "shell", "summon", "omarchy.image-picker", payload])
   }
 
   function openThemeSwitcher() {
@@ -318,7 +318,7 @@ Item {
     // A cloned background may not summon the picker in-process, so it takes
     // the IPC route instead.
     if (!root.shell || !root.shell.summon("omarchy.image-picker", payload))
-      Util.execArgv(["omarchy-shell", "shell", "summon", "omarchy.image-picker", payload])
+      Util.execArgv(["kaizian-shell", "shell", "summon", "omarchy.image-picker", payload])
   }
 
   Process {
@@ -468,7 +468,7 @@ Item {
       color: "transparent"
       // Keep render updates enabled. The background layer has been observed to
       // lose its committed buffer while parked with updatesEnabled=false,
-      // leaving a black desktop until omarchy-shell is restarted. A still
+      // leaving a black desktop until kaizian-shell is restarted. A still
       // wallpaper costs nothing to keep enabled. OWE manages video layers.
       updatesEnabled: true
 

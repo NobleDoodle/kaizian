@@ -104,7 +104,7 @@ Panel {
 
   function execCli(args) {
     ctlProc.outputBuffer = ""
-    ctlProc.command = ["omarchy-audio-mv7plus", "--json"].concat(args)
+    ctlProc.command = ["kaizian-audio-mv7plus", "--json"].concat(args)
     ctlProc.running = true
   }
 

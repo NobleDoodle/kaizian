@@ -35,7 +35,7 @@ applies nor validates them:
 Edit `~/.config/hypr/bindings.lua`. The defaults it loads live in `$OMARCHY_PATH/default/hypr/bindings/*.lua` and are the best examples. Format:
 ```lua
 o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh your-server")  -- a plain command; xdg-terminal-exec opens the default terminal
-o.bind("SUPER + SHIFT + B", "Browser", { omarchy = "browser" })     -- runs omarchy-launch-browser (the default browser)
+o.bind("SUPER + SHIFT + B", "Browser", { omarchy = "browser" })     -- runs kaizian-launch-browser (the default browser)
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian" })    -- launch wraps with uwsm-app
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })  -- focus the window if it's already open
 o.bind("SUPER + SHIFT + E", "Email", { webapp = "https://app.hey.com" })  -- open a URL as a web app (add focus = true to reuse its window)
@@ -46,7 +46,7 @@ o.bind("SUPER + N", "Network", { panel = "omarchy.network" })      -- toggle a s
 
 Launch the user's chosen defaults through `{ omarchy = "browser" }`, `{ omarchy = "editor" }` and `o.launch_terminal()` rather than naming an app, so the binding follows `kaizian default ...` (see [`apps.md`](apps.md)). `{ omarchy = "files" }` follows `kaizian default files` too (Omarchy's Folio is not coming to Kaizian).
 
-Prefer `{ menu = ... }` and `{ panel = ... }` over running `omarchy-menu toggle ...` or `omarchy-shell shell toggle ...` as a command. Routes and panels listed in `$OMARCHY_PATH/default/omarchy/shortcuts` go straight to the running shell as Hyprland global shortcuts, with no process started on each press; any other route or panel still works, through the command.
+Prefer `{ menu = ... }` and `{ panel = ... }` over running `kaizian-menu toggle ...` or `kaizian-shell shell toggle ...` as a command. Routes and panels listed in `$OMARCHY_PATH/default/omarchy/shortcuts` go straight to the running shell as Hyprland global shortcuts, with no process started on each press; any other route or panel still works, through the command.
 
 View current bindings: `kaizian menu keybindings --print`
 
@@ -105,7 +105,7 @@ Set a monitor's scale, resolution and position with the commands the monitor pan
 kaizian hyprland monitor scaling --monitor DP-1 1.6
 kaizian hyprland monitor resolution --monitor DP-1 3840x2160@60
 kaizian hyprland monitor rotate --monitor DP-1 90
-omarchy-hyprland-monitor-layout eDP-1=0x0 DP-1=1280x0   # logical pixels, after scale
+kaizian-hyprland-monitor-layout eDP-1=0x0 DP-1=1280x0   # logical pixels, after scale
 kaizian hyprland monitor internal [on|off|toggle]      # The laptop's own display
 kaizian hyprland monitor internal mirror [on|off|toggle]  # Mirror it to every external monitor
 kaizian display text size [9-20|reset]                 # Scale text in the shell, GTK apps and terminals together

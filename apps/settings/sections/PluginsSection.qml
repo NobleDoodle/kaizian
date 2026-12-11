@@ -209,7 +209,7 @@ Ui.SectionBody {
   property string openPlugin: ""
 
   // Asked here rather than in a terminal, the way Apps asks for a new web app
-  // or TUI: `omarchy-plugin-add` takes every answer as an argument when given
+  // or TUI: `kaizian-plugin-add` takes every answer as an argument when given
   // all of them, so the window can ask in its own fields and still leave the
   // clone, the validation and the enabling to it. It shares the drill-in with
   // an open plugin — one page showing one subject.
@@ -368,7 +368,7 @@ Ui.SectionBody {
 
   // Counted over the plugins, not over the sweep's answers. The sweep walks
   // directories, and a directory is not a plugin: a backup left beside one —
-  // `.something.bak.20260910213514`, which `omarchy plugin remove` writes — is
+  // `.something.bak.20260910213514`, which `kaizian plugin remove` writes — is
   // fifty-eight commits behind whatever it was a copy of, and was counted as a
   // plugin needing an update that no row on the page offered.
   readonly property int updatesFound: {
@@ -426,7 +426,7 @@ Ui.SectionBody {
 
   // ============================================================== adding one
   //
-  // A form and not a terminal: `omarchy-plugin-add` prompts only for what it
+  // A form and not a terminal: `kaizian-plugin-add` prompts only for what it
   // was not given, so asked in fields it needs nothing back. What the
   // terminal did carry was the warning, which is the one thing here a reader
   // has to have read — so it is on screen, in the window's own words, above

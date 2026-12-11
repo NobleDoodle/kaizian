@@ -1,6 +1,6 @@
 # Set default XCompose that is triggered with Shift + CapsLock
 tee ~/.XCompose >/dev/null <<EOF
-# Run omarchy-restart-xcompose to apply changes
+# Run kaizian-restart-xcompose to apply changes
 
 # Include fast emoji access
 include "/usr/share/omarchy/default/xcompose"

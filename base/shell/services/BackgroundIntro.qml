@@ -480,7 +480,7 @@ Item {
 
   Process {
     id: introProc
-    command: ["omarchy-theme-bg-boot-intro"]
+    command: ["kaizian-theme-bg-boot-intro"]
     onExited: {
       root.startupSettled = true
       root.finishStartup()

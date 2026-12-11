@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kaizian-snapshot-restore <number>: make a snapper snapshot the system that boots next.
-# Called by omarchy-snapshot restore (kaizian snapshot restore), as root.
+# Called by kaizian-snapshot restore (kaizian snapshot restore), as root.
 #
 # The main root subvolume (@) is renamed to @before-restore-<time> and a writable copy of the
 # snapshot takes its name, so nothing is deleted and the running system goes on until the

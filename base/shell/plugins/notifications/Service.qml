@@ -21,7 +21,7 @@ import "Delivery.js" as Delivery
 Item {
   id: service
 
-  // Injected by omarchy-shell (the first-party service loader).
+  // Injected by kaizian-shell (the first-party service loader).
   property var shell: null
 
   // ------------------------------------------------------------- displays
@@ -1183,7 +1183,7 @@ Item {
       else if (Markup.hostname(row.source))
         Security.openExternalUrl("https://" + Markup.hostname(row.source) + "/")
       else if (String(row.link || "")) Security.openExternalUrl(String(row.link))
-      else if (String(row.app || "")) Util.execArgv(["omarchy-hyprland-focus-app", String(row.app)])
+      else if (String(row.app || "")) Util.execArgv(["kaizian-hyprland-focus-app", String(row.app)])
     }
     closeToast(key, "activated", instant)
   }

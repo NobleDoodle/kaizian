@@ -99,7 +99,7 @@ finish() {
     trap - EXIT
     set +e
     snapshot_after
-    ((awake)) && omarchy-update-stay-awake stop
+    ((awake)) && kaizian-update-stay-awake stop
     [[ -n ${keepalive:-} ]] && kill "$keepalive" 2>/dev/null
     ((rc == 0)) || printf '\n\e[31mThe update stopped before it was done. Read the messages above, then run kaizian-update again.\nThe system as it was is in the boot menu, under Snapshots.\e[0m\n' >&2
     exit "$rc"
@@ -108,7 +108,7 @@ trap finish EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
-if ((EUID != 0)) && have omarchy-update-stay-awake; then omarchy-update-stay-awake start 9>&- && awake=1 || true; fi
+if ((EUID != 0)) && have kaizian-update-stay-awake; then kaizian-update-stay-awake start 9>&- && awake=1 || true; fi
 
 step "Package lists"
 apt update -o APT::Update::Error-Mode=any
@@ -129,20 +129,20 @@ root chmod 0644 "$STAMP"
 
 # The rest belongs to the desktop's owner.
 if ((EUID != 0)); then
-    if have omarchy-migrate; then
-        if omarchy-migrate --pending >/dev/null; then step "Migrations"; fi
-        omarchy-migrate 9>&-
+    if have kaizian-migrate; then
+        if kaizian-migrate --pending >/dev/null; then step "Migrations"; fi
+        kaizian-migrate 9>&-
     fi
-    omarchy-done mark first-update 2>/dev/null || true
-    omarchy-shell -q omarchy.system-update clear >/dev/null 2>&1 || true
-    if have omarchy-hook; then omarchy-hook post-update 9>&- || note "A post-update hook failed."; fi
-    if have omarchy-update-mise; then omarchy-update-mise 9>&- || note "Some mise tools were not updated; try: kaizian update mise"; fi
-    if have omarchy-update-restart && ((count)); then
-        omarchy-update-restart --services-only 9>&- || true
+    kaizian-done mark first-update 2>/dev/null || true
+    kaizian-shell -q omarchy.system-update clear >/dev/null 2>&1 || true
+    if have kaizian-hook; then kaizian-hook post-update 9>&- || note "A post-update hook failed."; fi
+    if have kaizian-update-mise; then kaizian-update-mise 9>&- || note "Some mise tools were not updated; try: kaizian update mise"; fi
+    if have kaizian-update-restart && ((count)); then
+        kaizian-update-restart --services-only 9>&- || true
     fi
 fi
-((awake)) && { omarchy-update-stay-awake stop || true; awake=0; }
+((awake)) && { kaizian-update-stay-awake stop || true; awake=0; }
 step "Kaizian is up to date."
-if ((EUID != 0)) && have omarchy-update-restart; then
-    OMARCHY_UPDATE_UNATTENDED=${OMARCHY_UPDATE_UNATTENDED:-$yes} omarchy-update-restart --reboot-only 9>&- || true
+if ((EUID != 0)) && have kaizian-update-restart; then
+    OMARCHY_UPDATE_UNATTENDED=${OMARCHY_UPDATE_UNATTENDED:-$yes} kaizian-update-restart --reboot-only 9>&- || true
 fi

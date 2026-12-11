@@ -9,10 +9,11 @@ installs and updates with apt.
 
 ## Names
 
-- `kaizian` and `omarchy` are the same command, and every `omarchy-*` command also has
-  a `kaizian-*` name (`kaizian theme set` = `omarchy theme set`). The guides use `kaizian`.
+- Every command is `kaizian-*`, and `kaizian <group> <verb>` routes to them
+  (`kaizian theme set` runs `kaizian-theme-set`). The old `omarchy` and `omarchy-*` names
+  still work, as links kept for plugins written for upstream; use `kaizian` names.
 - Everything underneath keeps Omarchy's names: `~/.config/omarchy/`, `$OMARCHY_PATH`
-  (`/usr/share/omarchy`), `omarchy-shell`, plugin ids such as `omarchy.clock`, the Lua
+  (`/usr/share/omarchy`), `kaizian-shell`, plugin ids such as `omarchy.clock`, the Lua
   globals `omarchy_*`, and `require("default.hypr.omarchy")`. Don't rename them.
 - `kaizian version` prints the installed version (also `/etc/kaizian/version`).
 
@@ -88,13 +89,13 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 | Piece | What it is | Where |
 |-------|------------|-------|
 | Settings | One window for the desktop's settings, an app of its own (`kaizian-settings [page]`, e.g. `kaizian-settings displays`) | `/usr/share/kaizian/settings`; writes `~/.config/omarchy/omacontrol.json`, your hypr files and `~/.config/hypr/omacontrol.lua` |
-| Lockscreen Settings | The lock screen (plugin `org.kaizian.lockscreen`, a clone of `omarchy.lock`), Poster design by default | `omarchy-shell lock <call>`, `omarchy-shell lock status` |
+| Lockscreen Settings | The lock screen (plugin `org.kaizian.lockscreen`, a clone of `omarchy.lock`), Poster design by default | `kaizian-shell lock <call>`, `kaizian-shell lock status` |
 | Buoybar | The bar (`io.github.nobledoodle.buoybar`); `kaizian bar ...` edits its layout as usual | `shell.json` `bar` |
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
 | kaizian-runner | A tap of Super opens it (`org.kaizian.runner`) | `~/.config/hypr/kaizian-runner.lua` |
 | msn-ctrl, Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/omarchy/plugins/` |
 | Welcome | The first-login walk through the default apps (browser, file manager, terminal, shell, editor, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
-| File managers | `kaizian default files [nautilus\|flea\|dolphin\|strata\|yazi]`: Nautilus is default; switches folder handler, `FileManager1`, file-chooser portal, `Super+Shift+F` and dock pin | `/usr/share/omarchy/bin/omarchy-default-files`, `/usr/share/kaizian/yazi-filemanager1` |
+| File managers | `kaizian default files [nautilus\|flea\|dolphin\|strata\|yazi]`: Nautilus is default; switches folder handler, `FileManager1`, file-chooser portal, `Super+Shift+F` and dock pin | `/usr/share/omarchy/bin/kaizian-default-files`, `/usr/share/kaizian/yazi-filemanager1` |
 | AI switch | `kaizian ai off` takes AI off the desktop (Agents widget, shortcuts, launchers, Install > AI); `kaizian ai on` brings it back; `kaizian ai use <agent>` picks the agent. Also in Welcome and Settings > Default Apps. If `kaizian ai` says off, don't turn it on unasked | `~/.local/state/omarchy/toggles/ai-off` |
 | Shells | `kaizian default shell fish\|zsh\|bash`: fish is the default; fish and zsh get Kaizian's environment, prompt, tools and aliases | `/usr/share/kaizian/shell/kaizian.{fish,zsh}`, `~/.config/fish/conf.d/kaizian.fish`, `~/.zshrc` |
 | Look | Kaizian's gaps, borders, corners, cursor (Capitaine, 36 px: `XCURSOR_THEME`/`XCURSOR_SIZE`) and the Settings window rule. Other defaults: Noto Mono as the monospace font (`kaizian font set` changes it), display scale 1 where none was chosen (patched into `default/hypr/monitors.lua`) | `~/.config/hypr/kaizian-look.lua` |

@@ -11,7 +11,7 @@ ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/omarchy-system-sleep-monitor
+ExecStart=/usr/bin/kaizian-system-sleep-monitor
 Restart=always
 RestartSec=2
 

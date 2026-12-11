@@ -322,7 +322,7 @@ libretro-genesisplusgx         apt                 libretro-genesisplusgx
 libretro-mgba                  apt                 libretro-mgba
 libretro-nestopia              apt                 libretro-nestopia
 libretro-snes9x                apt                 libretro-snes9x
-steam                          apt                 steam-installer steam-devices   # after i386 is turned on (omarchy-install-gaming-steam)
+steam                          apt                 steam-installer steam-devices   # after i386 is turned on (kaizian-install-gaming-steam)
 wine-gecko                     later
 wine-mono                      later
 umu-launcher                   later

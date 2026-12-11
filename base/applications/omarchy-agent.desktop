@@ -2,9 +2,9 @@
 Version=1.0
 Name=Agent
 Comment=Start a coding agent in a terminal
-Exec=omarchy-agent --pick
-Icon=omarchy-agent
-X-Omarchy-Titlebar-Icon=omarchy-agent-logo
+Exec=kaizian-agent --pick
+Icon=kaizian-agent
+X-Omarchy-Titlebar-Icon=kaizian-agent-logo
 StartupWMClass=org.omarchy.agent
 Terminal=false
 Type=Application

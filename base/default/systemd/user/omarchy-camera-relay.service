@@ -10,7 +10,7 @@ ConditionPathExists=%E/omarchy/camera-relay.env
 Type=simple
 Slice=session.slice
 # Wait for logind uaccess grants on /dev/video* and /dev/media* before opening.
-ExecStartPre=-/usr/bin/omarchy-hw-wait-camera-access
+ExecStartPre=-/usr/bin/kaizian-hw-wait-camera-access
 ExecStart=@RELAY_BIN@
 ExecStartPost=-@RELAY_BIN@ --wait-ready
 TimeoutStartSec=10

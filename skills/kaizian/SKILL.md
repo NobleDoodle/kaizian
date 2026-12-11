@@ -57,7 +57,7 @@ changes are lost when it is replaced.
 ```
 
 **Reading `/usr/share/omarchy/` is SAFE and useful** - do it freely to:
-- Understand how kaizian commands work: `kaizian theme set --help` or `cat $(which omarchy-theme-set)`
+- Understand how kaizian commands work: `kaizian theme set --help` or `cat $(which kaizian-theme-set)`
 - See default configs before customizing: `cat "$OMARCHY_PATH/config/omarchy/shell.json"`
 - Check stock theme files to copy for customization
 - Reference default hyprland settings: `cat /usr/share/omarchy/default/hypr/*`
@@ -82,7 +82,7 @@ background process. Do not replace `sudo` with `pkexec` merely because a
 command changes system state.
 
 The one exception is installing an app Kaizian curates (a coding agent, an
-_Install > CLI_ tool, `gh`, an AI desktop app): use `omarchy-pkg-add-curated`,
+_Install > CLI_ tool, `gh`, an AI desktop app): use `kaizian-pkg-add-curated`,
 from a terminal or not. Its polkit action is what lets the machine's own
 session install without a password while SSH still asks, which `sudo` can't
 tell apart.
@@ -91,7 +91,7 @@ When you run `pkexec` yourself, give the password dialog a reason. Without one, 
 
 ```bash
 cmd=(install -d -m 0755 /etc/myapp)
-omarchy-shell -q omarchy.polkit expect "${cmd[*]}" "Claude needs a system configuration directory for MyApp"
+kaizian-shell -q omarchy.polkit expect "${cmd[*]}" "Claude needs a system configuration directory for MyApp"
 pkexec "${cmd[@]}"
 ```
 
@@ -115,7 +115,7 @@ The default apps are Ghostty (with fish as the shell), Brave Origin, Plain (edit
 
 ## Command Discovery
 
-Kaizian ships a single `omarchy` CLI that dispatches to all `omarchy-*` binaries via `kaizian <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `omarchy-*` binaries still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `omarchy-debug --no-sudo --print` directly. On a package install it lives outside the directory the `omarchy` router searches, so `kaizian debug` can fail there with "Unknown Kaizian command".
+Kaizian ships a single `kaizian` CLI that dispatches to all `kaizian-*` binaries via `kaizian <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `kaizian-*` binaries (and their old `omarchy-*` names) still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `kaizian-debug --no-sudo --print` directly. On a package install it lives outside the directory the `omarchy` router searches, so `kaizian debug` can fail there with "Unknown Kaizian command".
 
 ```bash
 # List every documented command and its summary (--all includes hidden commands)
@@ -133,7 +133,7 @@ kaizian theme set --help
 kaizian commands --json
 
 # Read a command's source to understand it
-cat $(which omarchy-theme-set)
+cat $(which kaizian-theme-set)
 ```
 
 ### Command Groups
@@ -239,7 +239,7 @@ kaizian refresh hyprland
 ```bash
 kaizian update                             # Full system update (apt, snapshots, migrations)
 grep -E '^(NAME|VERSION)=' /etc/os-release # Kaizian version
-omarchy-debug --no-sudo --print # Debug info (ALWAYS use these flags)
+kaizian-debug --no-sudo --print # Debug info (ALWAYS use these flags)
 kaizian system lock             # Lock screen
 kaizian system shutdown         # Shutdown
 kaizian system reboot           # Reboot
@@ -247,13 +247,13 @@ kaizian system logout           # Log out
 kaizian system firmware         # Reboot into the BIOS/UEFI setup
 ```
 
-**IMPORTANT:** Always run `omarchy-debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
+**IMPORTANT:** Always run `kaizian-debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
 
 ## Troubleshooting
 
 ```bash
 # Get debug information (ALWAYS use these flags to avoid interactive prompts)
-omarchy-debug --no-sudo --print
+kaizian-debug --no-sudo --print
 
 # Reset specific config to defaults
 kaizian refresh <app>
