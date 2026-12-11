@@ -68,7 +68,9 @@ OURS+="|^/usr/share/uwsm/|^/usr/share/fontconfig/|^/usr/share/xdg-terminal-exec/
 OURS+="|^/usr/lib/systemd/user/|^/usr/share/polkit-1/actions/|^/usr/share/doc/|^/usr/share/voxtype/|^/usr/bin/|^/usr/sbin/"
 if [[ $TREE =~ ^/usr/share/[a-z]+$ ]]; then OURS+="|^$TREE/"; fi
 GENERATED='^/usr/lib/modules/|/__pycache__/|^/usr/share/mime/|\.cache$|^/usr/lib/locale/|^/usr/share/info/dir|^/usr/local/share/ca-certificates/'
-USR_LIMIT=200000
+# Icon themes (Theme Sync's WhiteSur and Reversal, with every color variant) are about half a
+# million files on their own; everything else Kaizian puts in /usr is a few thousand.
+USR_LIMIT=20000
 usr_candidates() {
     local owned
     owned=$(mktemp)
@@ -78,6 +80,8 @@ usr_candidates() {
         while IFS= read -r p; do
             # In /usr/bin and /usr/sbin only links and Kaizian's own commands, never another file.
             if [[ $p == /usr/bin/* || $p == /usr/sbin/* ]] && [[ ! -L $p && ${p##*/} != kaizian* ]]; then continue; fi
+            # Never a link update-alternatives manages (dpkg does not list them as owned).
+            if [[ -L $p && $(readlink "$p") == /etc/alternatives/* ]]; then continue; fi
             printf '%s\n' "$p"
         done
     rm -f "$owned"
@@ -85,7 +89,11 @@ usr_candidates() {
 USR_LIST=$(mktemp)
 usr_candidates > "$USR_LIST"
 usr_count=$(wc -l < "$USR_LIST")
-((usr_count <= USR_LIMIT)) || die "$usr_count files in /usr would be removed, more than Kaizian puts there: stopping (list: $USR_LIST)"
+icon_count=$(grep -c '^/usr/share/icons/' "$USR_LIST" || true)
+icon_sets=$(grep '^/usr/share/icons/' "$USR_LIST" | cut -d/ -f5 | sort -u | paste -sd' ' || true)
+other_count=$((usr_count - icon_count))
+((other_count <= USR_LIMIT)) ||
+    die "$other_count files in /usr (outside icon themes) would be removed, more than Kaizian puts there: stopping (list: $USR_LIST)"
 # Groups: only the one Kaizian's desktop creates (wheel), and only when it is new.
 NEW_GROUPS=()
 getent group wheel >/dev/null && ! grep -qx wheel "$STATE/before/groups" && NEW_GROUPS+=(wheel)
@@ -98,7 +106,8 @@ echo "  Packages to put back:   ${#GONE_PKGS[@]}${GONE_PKGS[*]:+ (${GONE_PKGS[*]
 echo "  Stay at a newer version: ${#UPGRADED[@]} (upgraded by kaizian-install's full-upgrade and backports; not downgraded)"
 echo "  System files:           /etc as it was (sign-in, firewall, APT sources, sudo and PAM rules, groups),"
 echo "                          ${#NEW_DIVERSIONS[@]} diversions undone (os-release)"
-echo "  Files in /usr and /opt: $usr_count of Kaizian's removed (by place: $(sed -E 's|^(/[^/]+/[^/]+/[^/]+).*|\1|' "$USR_LIST" | sort | uniq -c | sort -rn | head -6 | awk '{ printf "%s %s, ", $2, $1 }')...)"
+echo "  Files in /usr and /opt: $other_count of Kaizian's removed (by place: $(grep -v '^/usr/share/icons/' "$USR_LIST" | sed -E 's|^(/[^/]+/[^/]+/[^/]+).*|\1|' | sort | uniq -c | sort -rn | head -6 | awk '{ printf "%s %s, ", $2, $1 }')...)"
+echo "                          and the icon themes Kaizian added ($icon_count files): ${icon_sets:-none}"
 echo "  Groups removed:         ${NEW_GROUPS[*]:-none}"
 echo "  Accounts:               $(cut -d' ' -f1 "$STATE/before/users" 2>/dev/null | paste -sd' '): their settings as they were, groups as they were"
 echo "  Kept, never deleted:    anything changed or made since, moved to $LEFT"
