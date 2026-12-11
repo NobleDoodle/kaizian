@@ -3,6 +3,7 @@
 # Loaded from ~/.config/fish/conf.d/kaizian.fish; put your own in ~/.config/fish/config.fish.
 
 set -q KAIZIAN_PATH; or set -gx KAIZIAN_PATH /usr/share/kaizian
+set -q OMARCHY_PATH; or set -gx OMARCHY_PATH $KAIZIAN_PATH   # for plugins written for upstream (compat shim)
 fish_add_path --global --append $HOME/.local/bin
 set -q EDITOR; or set -gx EDITOR "kaizian-launch-editor --inline"
 set -gx SUDO_EDITOR $EDITOR

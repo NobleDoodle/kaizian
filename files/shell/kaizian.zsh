@@ -3,6 +3,7 @@
 # and the same aliases. Sourced from ~/.zshrc; put your own below that line.
 
 : "${KAIZIAN_PATH:=/usr/share/kaizian}"; export KAIZIAN_PATH
+: "${OMARCHY_PATH:=$KAIZIAN_PATH}"; export OMARCHY_PATH   # for plugins written for upstream (compat shim)
 [[ :$PATH: == *":$HOME/.local/bin:"* ]] || export PATH="$PATH:$HOME/.local/bin"
 export EDITOR="${EDITOR:-kaizian-launch-editor --inline}"
 export SUDO_EDITOR="$EDITOR"
