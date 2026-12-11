@@ -2,11 +2,14 @@
 # Builds Kaizian's .deb packages, each in a fresh, memory-capped Debian 13 container with
 # trixie-backports. Pins are in debs/versions.env, packaging in debs/recipes/<name>/debian.
 #
-#   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome]     (podman + sudo)
+#   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome] [system]   (podman + sudo)
 #       default: hyprbars, and keyring once its public key is in the recipe.
-#       quickshell, settings and welcome are built only when named.
+#       quickshell, settings, welcome and system are built only when named.
 #       settings and welcome are Kaizian's own apps (apps/<name>, Phase 3A): they need the
 #       git history, and install where debs/paths.env says.
+#       system is the rest of Kaizian's own files (Phase 3A): kaizian-core, -desktop, -themes,
+#       -plugins, -snapshots, -boot-limine and the kaizian metapackage, filled by running the
+#       image's own steps in the container (debs/harvest.sh, debs/packages.map).
 #
 # Output in out/debs/ (KAIZIAN_DEBS_OUT changes it):
 #   *.deb        channel-neutral packages
@@ -47,8 +50,8 @@ fetch() {   # fetch <repo> <commit>: into /build/src
     SOURCE_DATE_EPOCH=$(git -C /build/src show -s --format=%ct HEAD); export SOURCE_DATE_EPOCH
 }
 
-package() {   # package <source name> <version> <changelog line>: builds /build/src
-    cd /build/src
+package() {   # package <source name> <version> <changelog line>: builds $SRC (default /build/src)
+    cd "${SRC:-/build/src}"
     printf '%s (%s) trixie; urgency=medium\n\n  * %s\n\n -- %s  %s\n' "$1" "$2" "$3" \
         "Kaizian Maintainers <maintainers@kaizian.invalid>" "$(date -u -R -d "@$SOURCE_DATE_EPOCH")" > debian/changelog
     apt-get -o Acquire::Retries=3 build-dep -y -qq --no-install-recommends -t trixie-backports ./ >/dev/null
@@ -102,7 +105,8 @@ check_hyprbars() {   # check_hyprbars <deb>
 }
 
 inside() {
-    local name=$1 ver deb pkg f
+    local name=$1 ver deb pkg f pkgs=() vers=()
+    export KAIZIAN_DEBS=/debs
     mkdir -p /build
     case $name in
     hyprbars)
@@ -136,6 +140,23 @@ inside() {
         export SOURCE_DATE_EPOCH=$KAIZIAN_APP_EPOCH
         package $pkg "$ver" "Kaizian's $name app at ${KAIZIAN_APP_STAMP#*.}."
         ;;
+    system)
+        apt_setup ""
+        bash /debs/harvest.sh /repo /build/harvest
+        export KAIZIAN_HARVEST=/build/harvest KAIZIAN_DEBS=/debs
+        local entry stamp
+        for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDD>.<sha>@<epoch>
+            pkg=${entry%%=*}; stamp=${entry#*=}
+            ver=$KAIZIAN_UPSTREAM+git${stamp%@*}-1kaizian$KAIZIAN_APPS_REV~deb13
+            mkdir -p "/build/$pkg"
+            cp -r "/debs/recipes/$pkg/debian" "/build/$pkg/"
+            [[ ! -d /build/harvest/$pkg ]] || ln -s "/build/harvest/$pkg" "/build/$pkg/stage"
+            SOURCE_DATE_EPOCH=${stamp#*@}; export SOURCE_DATE_EPOCH
+            SRC=/build/$pkg package "$pkg" "$ver" "Kaizian's own files at ${stamp%@*}, as the image installs them."
+            pkgs+=("$pkg"); vers+=("$ver")
+        done
+        cp /build/harvest/*.list /build/harvest/desktop-depends /out/ 2>/dev/null || true
+        ;;
     keyring)
         pkg=kaizian-archive-keyring
         ver=$KEYRING_UPSTREAM-1kaizian$KEYRING_REV~deb13
@@ -158,12 +179,17 @@ inside() {
         package $pkg "$ver" "Kaizian archive public key."
         ;;
     esac
-    deb=$(echo /build/${pkg}_*.deb)
-    [[ $(dpkg-deb -f "$deb" Version) == "$ver" ]] || die "unexpected version in $deb"
-    [[ $(dpkg-deb -f "$deb" Kaizian-Git-Commit) == "$KAIZIAN_GIT_COMMIT" ]] || die "provenance fields are missing from $deb"
-    [[ $name != hyprbars ]] || check_hyprbars "$deb"
-    rm -f /out/${pkg}_*.deb
-    cp "$deb" /out/
+    ((${#pkgs[@]})) || { pkgs=("$pkg"); vers=("$ver"); }
+    local i
+    for i in "${!pkgs[@]}"; do
+        pkg=${pkgs[i]}; ver=${vers[i]}
+        deb=$(echo /build/${pkg}_*.deb)
+        [[ $(dpkg-deb -f "$deb" Version) == "$ver" ]] || die "unexpected version in $deb"
+        [[ $(dpkg-deb -f "$deb" Kaizian-Git-Commit) == "$KAIZIAN_GIT_COMMIT" ]] || die "provenance fields are missing from $deb"
+        [[ $name != hyprbars ]] || check_hyprbars "$deb"
+        rm -f /out/${pkg}_*.deb
+        cp "$deb" /out/
+    done
     (cd /out && manifest)
     chown "$OWNER" /out /out/*
 }
@@ -196,7 +222,8 @@ for name in "${want[@]}"; do
         hyprbars|quickshell) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone" ;;
         keyring) [[ -f $KEY || -n ${KAIZIAN_TEST_KEY:-} ]] || die "no archive key: see ${KEY%/*}/README.md (KAIZIAN_TEST_KEY=1 tests the packaging)" ;;
         settings|welcome) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone"; apps+=("apps/$name") ;;
-        *) die "unknown package $name (hyprbars, keyring, quickshell, settings, welcome)" ;;
+        system) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone"; apps+=(.) ;;
+        *) die "unknown package $name (hyprbars, keyring, quickshell, settings, welcome, system)" ;;
     esac
 done
 [[ -z ${KAIZIAN_TEST_KEY:-} ]] || OUT=$REPO/out/debs-testkey
@@ -213,6 +240,7 @@ cmp -s "$VERSIONS" "$REPO/debs/versions.env" || KAIZIAN_GIT_COMMIT=${KAIZIAN_GIT
 # Kaizian's own apps: where they install (debs/paths.env), and the desktop tree whose shell
 # modules they link to, which is where chroot/desktop.sh puts base/.
 if ((${#apps[@]})); then
+    # (system needs the same: its packages link to the tree and are stamped from git.)
     # shellcheck source=paths.env
     . "$REPO/debs/paths.env"
     [[ -n $KAIZIAN_TREE ]] ||
@@ -224,13 +252,35 @@ if ((${#apps[@]})); then
     done
     git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "settings and welcome need the git history: build from a clone"
 fi
-# app_stamp <name> -> "<YYYYMMDD>.<shortsha> <epoch>" of the last commit touching the app
-app_stamp() {
+# stamp <path...> -> "<YYYYMMDD>.<shortsha> <epoch>" of the last commit touching the paths
+stamp() {
     local h
-    h=$(git -C "$REPO" log -1 --format='%cd %ct %H' --date=format:%Y%m%d -- "apps/$1" "debs/recipes/kaizian-$1")
-    [[ -n $h ]] || die "no commit touches apps/$1"
+    h=$(git -C "$REPO" log -1 --format='%cd %ct %H' --date=format:%Y%m%d -- "$@")
+    [[ -n $h ]] || die "no commit touches $*"
     set -- $h
     echo "$1.${3:0:7} $2"
+}
+app_stamp() { stamp "apps/$1" "debs/recipes/kaizian-$1"; }
+# The packages of "system", each stamped from what its files come from, so a change to the
+# desktop does not make every machine download the themes again.
+HARVEST_SRC="chroot lib debs/harvest.sh debs/harvest.py debs/packages.map debs/relocated.list debs/recipes/harvested.mk"
+declare -A SYSTEM_SRC=(
+    [kaizian-core]="bin files pkg packages branding"
+    [kaizian-desktop]="base bin files pkg packages compat previews skills branding"
+    [kaizian-themes]="themes previews/themes"
+    [kaizian-plugins]="plugins"
+    [kaizian-snapshots]="files base/default/snapper"
+    [kaizian-boot-limine]="files base/default/boot debs/versions.env"
+    [kaizian]=""
+)
+system_stamps() {
+    local p s e out=""
+    for p in kaizian-core kaizian-desktop kaizian-themes kaizian-plugins kaizian-snapshots kaizian-boot-limine kaizian; do
+        # shellcheck disable=SC2086
+        read -r s e < <(stamp ${SYSTEM_SRC[$p]} $HARVEST_SRC "debs/recipes/$p")
+        out+="${out:+ }$p=$s@$e"
+    done
+    echo "$out"
 }
 
 PODMAN=${PODMAN:-sudo podman}
@@ -238,16 +288,20 @@ PODMAN=${PODMAN:-sudo podman}
 owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
 mkdir -p "$OUT"
 for name in "${want[@]}"; do
-    mem=4g; jobs=3 stamp="" epoch=""
+    mem=4g; jobs=3 stamp="" epoch="" stamps=""
     [[ $name != quickshell ]] || { mem=8g; jobs=4; }
-    case $name in settings|welcome) mem=2g; read -r stamp epoch < <(app_stamp "$name") ;; esac
+    case $name in
+        settings|welcome) mem=2g; read -r stamp epoch < <(app_stamp "$name") ;;
+        system) mem=${KAIZIAN_SYSTEM_MEM:-2g}; stamps=$(system_stamps) ;;
+    esac
     echo "== $name"
     # Host networking: Kaizian's firewall denies routed traffic, so a bridged container has none.
     $PODMAN run --rm --network host --memory=$mem --memory-swap=$mem \
-        -v "$REPO/debs":/debs:ro -v "$REPO/apps":/apps:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
+        -v "$REPO/debs":/debs:ro -v "$REPO/apps":/apps:ro -v "$REPO":/repo:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
         -e JOBS=$jobs -e OWNER="$owner" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
         -e KAIZIAN_GIT_COMMIT="$KAIZIAN_GIT_COMMIT" -e KAIZIAN_GIT_BRANCH="$KAIZIAN_GIT_BRANCH" \
-        -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" \
+        -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" -e KAIZIAN_STAMPS="$stamps" \
+        -e KAIZIAN_TREE="${KAIZIAN_TREE:-}" \
         -e KAIZIAN_SHELL_DIR="${KAIZIAN_TREE:+$KAIZIAN_TREE/shell}" \
         -e KAIZIAN_SETTINGS_DIR="${KAIZIAN_SETTINGS_DIR:-}" -e KAIZIAN_WELCOME_DIR="${KAIZIAN_WELCOME_DIR:-}" \
         "$DEBIAN_IMAGE" bash /debs/build.sh --inside "$name"

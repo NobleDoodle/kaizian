@@ -1,0 +1,7 @@
+#!/bin/sh
+# kaizian-boot-limine: nothing to run at install. The kernel and initramfs hooks it ships
+# rebuild the Limine menu at the next kernel or initramfs change; the installer (or
+# limine-snapper-sync, by hand) writes the ESP the first time.
+set -e
+#DEBHELPER#
+exit 0

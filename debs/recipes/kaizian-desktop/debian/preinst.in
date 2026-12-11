@@ -1,0 +1,10 @@
+#!/bin/sh
+# kaizian-desktop: other packages' files the image replaces (debs/packages.map "divert:")
+# are moved aside before ours are unpacked, so their packages' upgrades cannot undo ours.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+#KAIZIAN_DIVERT#
+    :
+fi
+#DEBHELPER#
+exit 0

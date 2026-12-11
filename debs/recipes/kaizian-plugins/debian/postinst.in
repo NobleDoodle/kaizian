@@ -1,0 +1,10 @@
+#!/bin/sh
+# kaizian-plugins: what chroot/defaults.sh (defaults_chroma_deps) does beyond copying files:
+# Theme Sync's service on for every account, on first install.
+set -e
+if [ "$1" = configure ] && [ -z "$2" ]; then
+#KAIZIAN_UNITS#
+    :
+fi
+#DEBHELPER#
+exit 0
