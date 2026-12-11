@@ -10,7 +10,7 @@ the repo (5C) all install the same packages.
 and checked (`debs/check-apps.sh`). Everything else here is the plan.
 
 **Notation.** `<old>` stands for the upstream name that rename step 3 (2F) removes from paths;
-this file avoids the word so the Omarchy ratchet in `tests/menu-settings-audit.sh` stays put.
+this file avoids the word so the upstream-name ratchet in `tests/menu-settings-audit.sh` stays put.
 `$TREE` is the desktop tree: today `/usr/share/<old>` (the first variable in
 `chroot/desktop.sh`), `/usr/share/kaizian` after step 3. Command names are the kaizian-* names
 of rename step 2; the old names stay links in the compatibility shim.
