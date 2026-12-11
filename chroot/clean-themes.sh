@@ -14,27 +14,27 @@ fail() { echo "kaizian themes: $*" >&2; exit 1; }
 # what it adds or changes (names do not tell: the last three here), update the list, then this.
 REVIEWED=2026.12.01
 BRANDED=(
-    catppuccin/kaizian.webp
-    catppuccin-latte/kaizian.webp
-    ethereal/kaizian.webp
-    everforest/kaizian.webp
-    flexoki-light/2-kaizian.webp
-    gruvbox/kaizian.webp
-    hackerman/kaizian.webp
-    jade-horse/kaizian.webp
-    kanagawa/kaizian.webp
-    lumon/kaizian.webp
-    lupine/06-kaizian.webp
-    matte-black/kaizian.webp
-    miasma/kaizian.webp
-    nord/kaizian.webp
-    retro-82/kaizian.webp
-    ristretto/kaizian.webp
-    rose-pine/kaizian.webp
-    rose-pine/3-kaizian-plants.webp
-    tokyo-night/kaizian.webp
-    vantablack/kaizian.webp
-    white/kaizian.webp
+    catppuccin/omarchy.webp
+    catppuccin-latte/omarchy.webp
+    ethereal/omarchy.webp
+    everforest/omarchy.webp
+    flexoki-light/2-omarchy.webp
+    gruvbox/omarchy.webp
+    hackerman/omarchy.webp
+    jade-horse/omarchy.webp
+    kanagawa/omarchy.webp
+    lumon/omarchy.webp
+    lupine/06-omarchy.webp
+    matte-black/omarchy.webp
+    miasma/omarchy.webp
+    nord/omarchy.webp
+    retro-82/omarchy.webp
+    ristretto/omarchy.webp
+    rose-pine/omarchy.webp
+    rose-pine/3-omarchy-plants.webp
+    tokyo-night/omarchy.webp
+    vantablack/omarchy.webp
+    white/omarchy.webp
     lumon/02-opinions-equally.webp      # Omarchy's logo and name
     tokyo-night/6-oma-cityscape.jpg     # the "Oma" mark over a city
     tokyo-night/7-oma.webp              # the "Oma" mark
@@ -51,7 +51,7 @@ fi
 rm -rf "$O/themes/anduril-bluechip"
 for w in "${BRANDED[@]}"; do rm -f "$O/themes/${w%%/*}/backgrounds/${w#*/}"; done
 
-left=$(find "$O/themes" \( -iname '*anduril*' -o -iname '*bluechip*' -o -path '*/backgrounds/*' -iname '*kaizian*' \) -print)
+left=$(find "$O/themes" \( -iname '*anduril*' -o -iname '*bluechip*' -o -path '*/backgrounds/*' -iname '*omarchy*' \) -print)
 [[ -z $left ]] || { printf '%s\n' "$left" >&2; fail "still in the themes"; }
 if [[ -n $RELEASE ]]; then
     for t in "$O"/themes/*/; do
