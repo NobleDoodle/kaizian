@@ -37,15 +37,28 @@ if ! locale -a 2>/dev/null | grep -qix 'en_US\.utf-\?8'; then
 fi
 update-locale LANG=en_US.UTF-8
 echo UTC > /etc/timezone; ln -sf /usr/share/zoneinfo/UTC /etc/localtime
-# The image's machine-id stays empty: systemd makes a new one at every live boot.
+# An empty machine-id: systemd makes a new one in memory at every live boot. (A missing file
+# would make every boot a "first boot", which applies the unit presets.)
+: > /etc/machine-id
+ln -sf /etc/machine-id /var/lib/dbus/machine-id
 install -d /etc/kaizian
 echo "live session: changes are kept in memory and lost at shutdown" > /etc/kaizian/live
 
 # ---- NVIDIA: the image keeps the driver; its options only apply where the module loads ---
+# The image loads nvidia-drm at every boot (modules-load.d), which fails on other GPUs (an
+# install removes the driver there). Live, udev loads nvidia for an NVIDIA card only, and
+# nvidia-drm comes with it; the persistence daemon starts only when the driver is loaded.
+if [[ -e /etc/modules-load.d/nvidia.conf || -L /etc/modules-load.d/nvidia.conf ]]; then
+    rm -f /etc/modules-load.d/nvidia.conf
+    echo "# Kaizian live session: udev loads the NVIDIA modules for an NVIDIA card (modprobe.d softdep)." > /etc/modules-load.d/nvidia.conf
+fi
 cat > /etc/modprobe.d/nvidia-kaizian.conf <<'EOF'
 options nvidia_drm modeset=1 fbdev=1
 options nvidia NVreg_PreserveVideoMemoryAllocations=1
+softdep nvidia post: nvidia-drm
 EOF
+install -d /etc/systemd/system/nvidia-persistenced.service.d
+printf '[Unit]\nConditionPathIsDirectory=/proc/driver/nvidia\n' > /etc/systemd/system/nvidia-persistenced.service.d/kaizian-live.conf
 
 # ---- The live user: no password, sudo without one ----------------------------------------
 log "Live layer: the live user..."
@@ -86,8 +99,10 @@ EOF
 
 # ---- What must not run live ----------------------------------------------------------------
 # The boot artwork is drawn onto the ESP, snapshots need the Btrfs root: neither exists here.
+# Masked by hand: kaizian-art.service is a file in /etc/systemd/system, which systemctl mask
+# refuses to replace (here it is replaced in the layer only).
 for u in kaizian-art.service snapper-cleanup.timer snapper-timeline.timer snapper-boot.timer; do
-    systemctl mask "$u" >/dev/null 2>&1 || true
+    ln -sfn /dev/null "/etc/systemd/system/$u"
 done
 # The installer's own partitions and the disk it opens are never automounted by the session
 # while it works on them.
@@ -108,14 +123,18 @@ install -d /etc/systemd/user/graphical-session.target.wants
 ln -sf ../kaizian-live-hello.service /etc/systemd/user/graphical-session.target.wants/kaizian-live-hello.service
 install -m 0755 "$LIVE/kaizian-live-vm" /usr/local/sbin/kaizian-live-vm
 install -D -m 0644 "$LIVE/kaizian-live-vm.service" /etc/systemd/system/kaizian-live-vm.service
-systemctl enable kaizian-live-vm.service >/dev/null 2>&1
+install -d /etc/systemd/system/multi-user.target.wants
+ln -sfn ../kaizian-live-vm.service /etc/systemd/system/multi-user.target.wants/kaizian-live-vm.service
 
 # ---- The live initramfs: the image's kernel with live-boot ------------------------------------
 log "Live layer: initramfs with live-boot..."
 kver=$(find /lib/modules -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -n1)
 [[ -n $kver && -e /boot/vmlinuz-$kver ]] || die "no kernel in the image (/lib/modules: ${kver:-none})"
-mkinitramfs -o /run/kaizian-live-initrd.img "$kver"
-lsinitramfs /run/kaizian-live-initrd.img | grep -q 'scripts/live$' || die "the live initramfs has no live-boot"
+# (cryptsetup's hook says it cannot resolve the overlay root: true, and nothing to unlock live.)
+out=$(mkinitramfs -o /run/kaizian-live-initrd.img "$kver" 2>&1) || { printf '%s\n' "$out"; die "mkinitramfs failed"; }
+printf '%s\n' "$out" | grep -v '^cryptsetup: ' || true
+# live-boot's hook names what it adds; without that line the initramfs cannot boot the layers.
+[[ $out == *"live-boot: "* ]] || die "the live initramfs has no live-boot"
 echo "$kver" > /run/kaizian-live-kver
 apt-get clean
 log "Live layer done (kernel $kver)."
