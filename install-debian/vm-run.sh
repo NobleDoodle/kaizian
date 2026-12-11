@@ -105,7 +105,6 @@ boot() {
 stop() {
     running || { say "not running"; return 0; }
     vssh sudo systemctl poweroff 2>/dev/null || true
-    local i
     for _ in $(seq 1 30); do running || { say "stopped"; return 0; }; sleep 2; done
     kill "$(cat "$DIR/qemu.pid")" 2>/dev/null || true
     say "stopped (killed)"
