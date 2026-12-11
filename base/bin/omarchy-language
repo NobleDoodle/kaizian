@@ -10,7 +10,7 @@ locales_json=${OMARCHY_LOCALES_JSON:-$OMARCHY_PATH/default/i18n/locales.json}
 language_file=${OMARCHY_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language}
 
 # Root always writes the real file; the override is for unprivileged tests
-# (same convention as install/config/locale.sh).
+# (the convention the upstream installer used for /etc/locale.conf).
 locale_gen=/etc/locale.gen
 if (( EUID != 0 )); then
   locale_gen=${OMARCHY_LOCALE_GEN:-$locale_gen}

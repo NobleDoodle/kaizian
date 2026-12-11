@@ -3,9 +3,7 @@ arch	base/config	1
 arch	base/default	82
 arch	base/docs	123
 arch	base/etc	3
-arch	base/.github	17
-arch	base/.greptile	5
-arch	base/install	81
+arch	base/install	3
 arch	packages	5
 arch	plugins	16
 arch	skills	94
@@ -19,9 +17,7 @@ mentions	base/config	60
 mentions	base/default	2145
 mentions	base/docs	1139
 mentions	base/etc	127
-mentions	base/.github	37
-mentions	base/.greptile	49
-mentions	base/install	1206
+mentions	base/install	305
 mentions	base/migrations	5
 mentions	base/shell	1052
 mentions	base/themes	1
@@ -46,7 +42,7 @@ names	base/default	68
 names	base/docs	1
 names	base/etc	60
 names	base/icons	130
-names	base/install	12
+names	base/install	4
 names	packages	2
 names	pkg	10
 names	plugins	10

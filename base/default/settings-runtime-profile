@@ -14,8 +14,7 @@
 # etc/limine-entry-tool.d/, default/limine/
 #   Read only where Limine and its entry tool are installed.
 # etc/systemd/oomd.conf.d/, default/systemd/user/app.slice.d/10-oomd.conf
-#   Inert unless systemd-oomd runs (install/config/enable-services.sh,
-#   migration 1785424256).
+#   Inert unless systemd-oomd runs (enabled by the image build, chroot/desktop.sh).
 # default/systemd/zram-generator.conf.d/90-omarchy.conf,
 # etc/sysctl.d/99-omarchy-sysctl.conf, etc/tmpfiles.d/omarchy-zswap.conf
 #   Swap on zram everywhere: the installer provides zram-generator on x86_64,
