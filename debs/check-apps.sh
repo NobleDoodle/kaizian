@@ -23,15 +23,23 @@ apt_ready() {
     apt-get -o Acquire::Retries=3 update -qq
 }
 
-# listing: what the app packages and desktop.sh install, one line per path
+# listing: what the app packages and desktop.sh install, one line per path. Links by where
+# they lead (debhelper makes absolute links relative), modes without group and other write:
+# desktop.sh's cp -a keeps the checkout's modes, so a checkout made with umask 002 gives the
+# image group-writable files (the packages never do; listing --raw shows them).
 listing() {
-    local p
+    local p y m o path target
     for p in "$KAIZIAN_SETTINGS_DIR" "$KAIZIAN_WELCOME_DIR" /usr/bin/kaizian-settings /usr/bin/kaizian-welcome \
         /usr/share/applications/kaizian-settings.desktop /usr/share/applications/kaizian-welcome.desktop \
         /usr/share/icons/hicolor/256x256/apps/kaizian-settings.png; do
         [[ -e $p || -L $p ]] || { echo "missing $p"; continue; }
-        find "$p" -printf '%y %m %u:%g %p %l\n'
-    done | sed 's/^\(l\) [0-7]*/\1 -/' | LC_ALL=C sort
+        find "$p" -printf '%y %m %u:%g %p\n'
+    done | while read -r y m o path; do
+        if [[ $y == l ]]; then m=-; target=" -> $(readlink -m "$path")"; else target=""
+            [[ ${1:-} == --raw ]] || m=$(printf '%o' $((8#$m & ~8#022)))
+        fi
+        echo "$y $m $o $path$target"
+    done | LC_ALL=C sort
 }
 
 # The image's way: desktop.sh's two functions, with the desktop tree's shell modules in place.
@@ -59,6 +67,9 @@ inside() {
     image)
         image_way
         listing > /out/image.list
+        listing --raw | while read -r y m o path; do
+            [[ $y == l ]] || (( (8#$m & 8#022) == 0 )) || echo "$path"
+        done > /out/image-writable.list
         ;;
     package)
         apt_ready
@@ -124,4 +135,7 @@ check "every path is owned by a package" \
 check "an alpha install moves onto the packages (stale files gone)" diff "$work/image.list" "$work/alpha.list"
 check "removal leaves nothing" bash -c '! grep -v "^missing " "$1"' _ "$work/purged.list"
 check "removal after an alpha install leaves nothing" bash -c '! grep -v "^missing " "$1"' _ "$work/alpha-purged.list"
+if [[ -s $work/image-writable.list ]]; then
+    echo "note  the image's copy has $(wc -l < "$work/image-writable.list") group/other-writable paths (checkout umask); the packages have none"
+fi
 exit $fail
