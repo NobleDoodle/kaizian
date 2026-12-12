@@ -101,12 +101,18 @@ from packages has not been started in a VM; that needs the image to install the 
    - **chroot/ (the image):** until the image installs kaizian-core, copy that file to
      `/etc/apt/preferences.d/kaizian-backports` in `system_apt`, before the first backports
      install. With it, plain installs get the stack from backports and everything else from
-     trixie; `install_backports` and `APT_TARGET=...-backports` can then become plain installs.
-     That changes the image's mix: today `system_desktop_base` and `look_recommends` take
-     kitty, foot, NetworkManager, PipeWire's tools and others from backports because they are in
-     a `-t` transaction, and with plain installs they would come from trixie, as on a machine
-     installed from packages. Keeping `-t` there instead keeps today's mix, but the image then
-     differs from 5A. Once the image installs the packages, the file comes with kaizian-core.
+     trixie. Measured in the 2026-12-11 image (its dpkg status): 116 packages from backports,
+     34 sources. Outside the pin's stack they are (a) deliberate hardware choices:
+     nvidia-graphics-drivers (NVIDIA 550 exists only in backports), firmware-nonfree, fwupd,
+     alsa-ucm-conf; and (b) incidental: samba's libraries, liblouis, ocl-icd and passt, pulled in
+     only because they install inside a `-t` transaction (`look_recommends`). (Earlier I named
+     kitty, foot, NetworkManager and PipeWire's tools: wrong, backports has no newer version of
+     them.) Recommended: keep `-t` for the hardware steps (`system_nvidia`, `system_firmware`,
+     fwupd and alsa-ucm-conf in `system_desktop_extras`; once installed they keep updating from
+     backports without a pin), and make the desktop steps plain (`system_desktop_base`,
+     `desktop_packages`, `look_recommends`): the pin keeps the stack on backports, and the
+     image's desktop then matches a machine installed from packages. Once the image installs the
+     packages, the file comes with kaizian-core.
    - **5A's installer:** add the Kaizian source and keyring, install `kaizian-core` first (its
      Depends are trixie's; it brings the pin), then `apt-get install kaizian` with plain apt, no
      `-t`. On an existing Debian only the stack's 29 source packages move to backports. That is
