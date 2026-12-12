@@ -140,6 +140,12 @@ ShellRoot {
   }
 
   function persistShellConfig(nextConfig) {
+    // Before shell.json is read, shellConfig holds the defaults: writing them
+    // would replace the user's file.
+    if (!userConfigRead) {
+      console.warn("shell.json is not read yet, not overwriting it")
+      return
+    }
     var payload = JSON.parse(JSON.stringify(nextConfig))
     payload.version = 1
     shellConfig = payload
@@ -179,8 +185,14 @@ ShellRoot {
     watchChanges: true
     atomicWrites: true
     printErrors: false
-    onLoaded: shell.applyShellConfig()
-    onLoadFailed: function(error) { shell.applyShellConfig() }
+    onLoaded: {
+      shell.applyShellConfig()
+      shell.userConfigRead = true
+    }
+    onLoadFailed: function(error) {
+      shell.applyShellConfig()
+      shell.userConfigRead = true
+    }
     onFileChanged: reload()
   }
 
@@ -198,7 +210,7 @@ ShellRoot {
     // chains rescan() once the directory exists. We also kick a scan here in
     // case the user dir already existed at startup.
     pluginRegistry.rescan()
-    shell._syncServices()
+    if (shell.userConfigRead) shell._syncServices()
   }
 
   function mutateShellConfig(mutator) {
@@ -230,6 +242,24 @@ ShellRoot {
   }
   readonly property string activeBarSourceUrl: activeBarId === defaultBarId ? "" : shell.pluginRegistry.entryPointUrl(activeBarManifest, "bar")
   property var bar: null
+  // No bar is built until the bar in use is known: shell.json read and, for a
+  // plugin bar, the plugins scanned. Before that the built-in config and an
+  // unscanned registry both say kaizian.bar, so the stock bar was built, torn
+  // down half-made for the plugin bar, built again and torn down again, and
+  // each teardown logged errors from its widgets and IPC handlers.
+  // Services, panels and plugin widgets wait for it too: built from the
+  // defaults they were torn down again a moment later (the stock lock beside
+  // the lock screen plugin, both claiming the lock IPC target).
+  property bool userConfigRead: false
+  readonly property bool barChoiceSettled: userConfigRead
+    && (selectedBarId === defaultBarId || pluginRegistry.scannedOnce)
+  // The config was applied just before, while the syncs still waited.
+  onUserConfigReadChanged: {
+    if (!userConfigRead || pluginReloading) return
+    _syncServices()
+    syncPanelEntries()
+    syncPluginWidgets()
+  }
 
   onSelectedBarIdChanged: if (failedBarId !== "") failedBarId = ""
 
@@ -268,22 +298,28 @@ ShellRoot {
     shell.bar = target
   }
 
+  // The stock bar has a `shell` property of its own, and Qt 6.8 (Debian 13)
+  // finds that before this root's id inside the bar's bindings: `shell: shell`
+  // was a binding loop and every shell.x read the bar's own null. This name
+  // the bar doesn't have.
+  readonly property var shellRoot: shell
+
   Component {
     id: defaultBarComponent
 
     Bar {
-      kaizianPath: shell.kaizianPath
-      barWidgetRegistry: shell.barWidgetRegistry
-      barConfig: shell.barConfig
-      shell: shell
-      manifest: shell.barManifestFor(shell.defaultBarId)
+      kaizianPath: shellRoot.kaizianPath
+      barWidgetRegistry: shellRoot.barWidgetRegistry
+      barConfig: shellRoot.barConfig
+      shell: shellRoot
+      manifest: shellRoot.barManifestFor(shellRoot.defaultBarId)
     }
   }
 
   Loader {
     id: defaultBarLoader
 
-    active: shell.activeBarId === shell.defaultBarId
+    active: shell.barChoiceSettled && shell.activeBarId === shell.defaultBarId
     sourceComponent: defaultBarComponent
     onLoaded: shell.configureBar(item, shell.barManifestFor(shell.defaultBarId))
     onActiveChanged: if (!active && shell.activeBarId !== shell.defaultBarId) shell.bar = null
@@ -292,7 +328,7 @@ ShellRoot {
   Loader {
     id: pluginBarLoader
 
-    active: !shell.pluginReloading && shell.activeBarId !== shell.defaultBarId && shell.activeBarSourceUrl !== ""
+    active: shell.barChoiceSettled && !shell.pluginReloading && shell.activeBarId !== shell.defaultBarId && shell.activeBarSourceUrl !== ""
     source: shell.activeBarId !== shell.defaultBarId ? shell.activeBarSourceUrl : ""
     asynchronous: true
     onLoaded: shell.configureBar(item, shell.activeBarManifest)
@@ -354,6 +390,48 @@ ShellRoot {
   Component {
     id: pluginFirstPartyServiceApiComponent
     PluginFirstPartyServiceApi { }
+  }
+
+  // The QObject parent of a service kept apart from serviceHost: an empty
+  // object of its own, which leads nowhere. Quickshell finds an IPC handler's
+  // registry through its parents, and before 0.3.1 (Debian's is 0.3.0) a
+  // handler whose service had no parent could not leave the registry when
+  // the service was destroyed: the next instance's handler then went unused
+  // ("Handler was registered but will not be used") and calls to that
+  // target reached nothing.
+  Component {
+    id: serviceAnchorComponent
+    // An Item, so a service whose root is an Item has a visual parent
+    // (else Qt warns it is not in the scene); never in a window.
+    Item {
+      visible: false
+      // Set to null by QML as the service is deleted, while the anchor is
+      // still its parent; the anchor itself goes in a later event.
+      property QtObject service: null
+      signal released()
+      onServiceChanged: if (!service) released()
+    }
+  }
+  // Held here so the garbage collector never takes an anchor, and its
+  // service with it.
+  property var _serviceAnchors: []
+
+  function createAnchoredService(comp) {
+    var anchor = serviceAnchorComponent.createObject(null)
+    var inst = anchor ? comp.createObject(anchor) : null
+    if (!inst) {
+      if (anchor) anchor.destroy()
+      return null
+    }
+    var anchors = shell._serviceAnchors
+    anchors.push(anchor)
+    anchor.released.connect(function() {
+      var at = anchors.indexOf(anchor)
+      if (at !== -1) anchors.splice(at, 1)
+      anchor.destroy()
+    })
+    anchor.service = inst
+    return inst
   }
 
   function publicPluginManifest(manifest) {
@@ -1007,7 +1085,8 @@ ShellRoot {
       // Authentication services and third-party services have no visual
       // parent. Parenting either to serviceHost would let a plugin's object
       // traversal walk between the host and credential-bearing QML.
-      var inst = comp.createObject(manifest.__isFirstParty && !authenticationService ? serviceHost : null)
+      var inst = manifest.__isFirstParty && !authenticationService
+        ? comp.createObject(serviceHost) : shell.createAnchoredService(comp)
       comp.destroy()
       if (!inst) {
         console.warn("service plugin createObject returned null for", key)
@@ -1184,7 +1263,7 @@ ShellRoot {
     target: shell.pluginRegistry
     function onPluginsChanged() {
       shell.syncPluginApis()
-      if (shell.pluginReloading) return
+      if (shell.pluginReloading || !shell.userConfigRead) return
       shell._syncServices()
       shell.syncPanelEntries()
       shell.syncPluginWidgets()

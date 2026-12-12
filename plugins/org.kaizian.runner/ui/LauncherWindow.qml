@@ -582,9 +582,8 @@ PanelWindow {
     title: "noblerunner-glow"
     color: "transparent"
     visible: window.anchorUp
-    // width, not only implicitWidth: the client size is what Hyprland keeps.
-    width: window.glowW
-    height: window.glowH
+    // The client size is what Hyprland keeps: implicitWidth sets it (in
+    // Quickshell, setting width only sets implicitWidth, with a warning).
     implicitWidth: window.glowW
     implicitHeight: window.glowH
     minimumSize: Qt.size(window.glowW, window.glowH)

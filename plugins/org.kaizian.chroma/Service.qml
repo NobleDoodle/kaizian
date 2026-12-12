@@ -15,13 +15,17 @@ Item {
   // absolute path or from the system bin directories only, never from a PATH
   // the shell happened to inherit.
   readonly property string hyprchroma: "/usr/bin/hyprchroma"
-  readonly property var trustedEnv: ({ PATH: "/usr/bin:/usr/share/kaizian/bin" })
+  readonly property string trustedPath: "/usr/bin:/usr/share/kaizian/bin"
+  // Through env, not an execDetached environment: Qt 6.8 (Debian 13) cannot
+  // convert that object ("Could not convert [object Object] to QVariantHash"),
+  // and the command then ran with the shell's own PATH.
+  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
 
   function run(args) {
-    Quickshell.execDetached({ command: [root.hyprchroma].concat(args), environment: root.trustedEnv })
+    Quickshell.execDetached({ command: root.trusted([root.hyprchroma].concat(args)) })
   }
   function openSettings() {
-    Quickshell.execDetached({ command: ["kaizian-settings", "themesync"], environment: root.trustedEnv })
+    Quickshell.execDetached({ command: root.trusted(["kaizian-settings", "themesync"]) })
   }
   function toggleTarget(target) { root.run(["--target=" + target, "--set-enabled=toggle", "--quiet"]) }
 

@@ -195,7 +195,7 @@ test("the service owns the settings file the bar and overview bind to", () => {
 })
 
 test("switching spaces moves the stage with Hyprland's workspace animation", () => {
-  assert.match(qml, /command: \["hyprctl", "-j", "animations"\]/)
+  assert.match(qml, /command: root\.trusted\(\["hyprctl", "-j", "animations"\]\)/)
   assert.match(qml, /j\/getoption general:gaps_workspaces ; j\/getoption animations:workspace_wraparound/)
   assert.match(qml, /root\.switchIn = root\.switchSide\("workspacesIn", true\)\s*root\.switchOut = root\.switchSide\("workspacesOut", false\)/)
   assert.match(qml, /root\.switchLeft = WindowModel\.workspaceSlideLeft\(nextId, root\.selectedWorkspaceId,\s*openIds, root\.hyprDeco\.wraparound\)/)

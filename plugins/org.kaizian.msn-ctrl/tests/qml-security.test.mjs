@@ -84,15 +84,16 @@ test("every launched command resolves through a pinned, root-owned PATH", () => 
   for (const file of ["Service.qml", "AltTabService.qml", "Overview.qml", "WindowSwitcher.qml"]) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
     assert.match(source, /readonly property string trustedPath: "\/usr\/local\/bin:\/usr\/bin:\/bin"/, file)
-    // The object itself, not an expression continued onto the next line.
-    assert.match(source, /readonly property var trustedEnvironment: \(\{ PATH: root\.trustedPath \}\)\n(?!\s*\+)/, file)
-    const processes = source.match(/\n  Process \{[\s\S]*?\n  \}/g) || []
-    for (const block of processes)
-      assert.match(block, /environment: root\.trustedEnvironment/, `${file}: ${block.slice(0, 60)}`)
+    assert.match(source, /function trusted\(command\) \{ return \["\/usr\/bin\/env", "PATH=" \+ root\.trustedPath\]\.concat\(command\) \}/, file)
+    // Process.environment never reaches the command on Qt 6.8 (Debian 13):
+    // the PATH goes through env instead.
+    assert.doesNotMatch(source, /\benvironment:/, `${file} sets an environment Qt 6.8 drops`)
+    for (const assignment of source.match(/\bcommand\s*[:=]\s*(?:\[|root\.)\S*/g) || [])
+      assert.match(assignment, /command\s*[:=]\s*root\.trusted\(/, `${file}: ${assignment}`)
     assert.doesNotMatch(source, /execDetached\(\[/, `${file} launches without a pinned PATH`)
     const detached = source.match(/execDetached\(\{[\s\S]*?\n\s*\}\)/g) || []
     for (const call of detached)
-      assert.match(call, /environment: root\.trustedEnvironment/, file)
+      assert.match(call, /command: root\.trusted\(\[/, file)
   }
 })
 

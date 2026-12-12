@@ -74,7 +74,12 @@ Item {
   // Commands resolve through root-owned directories only, never the PATH the
   // shell inherited, so nothing earlier in that PATH can stand in for them.
   readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  readonly property var trustedEnvironment: ({ PATH: root.trustedPath })
+  // Every command runs through env with this PATH, so the command and all it
+  // starts resolve there. A Process environment never arrives on Qt 6.8
+  // (Debian 13), which cannot convert a JS object to its QVariantHash
+  // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
+  // with the shell's own PATH.
+  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   // Breathing room in the space cards: the mini desktop sits this far inside
   // the card, and neighboring windows get this much extra space between them.
   readonly property real spaceCardPadding: 8
@@ -394,19 +399,17 @@ Item {
 
   Process {
     id: hyprDecoProcess
-    environment: root.trustedEnvironment
-    command: ["hyprctl", "--batch", "j/getoption general:border_size ; "
+    command: root.trusted(["hyprctl", "--batch", "j/getoption general:border_size ; "
       + "j/getoption general:col.active_border ; j/getoption general:col.inactive_border ; "
       + "j/getoption decoration:rounding ; j/getoption decoration:rounding_power ; "
-      + "j/getoption general:gaps_workspaces ; j/getoption animations:workspace_wraparound"]
+      + "j/getoption general:gaps_workspaces ; j/getoption animations:workspace_wraparound"])
     stdout: StdioCollector { id: hyprDecoStdout; waitForEnd: true }
     onExited: function(exitCode) { if (exitCode === 0) root.applyHyprDeco(hyprDecoStdout.text) }
   }
 
   Process {
     id: hyprAnimationsProcess
-    environment: root.trustedEnvironment
-    command: ["hyprctl", "-j", "animations"]
+    command: root.trusted(["hyprctl", "-j", "animations"])
     stdout: StdioCollector { id: hyprAnimationsStdout; waitForEnd: true }
     onExited: function(exitCode) { if (exitCode === 0) root.applyHyprAnimations(hyprAnimationsStdout.text) }
   }
@@ -468,13 +471,12 @@ Item {
     var monitor = Hyprland.focusedMonitor
     if (root.opened || root.backgroundResolved || !root.backgroundResolverPath
         || !monitor || backgroundPrewarmProcess.running) return
-    backgroundPrewarmProcess.command = [root.backgroundResolverPath, String(monitor.name || "")]
+    backgroundPrewarmProcess.command = root.trusted([root.backgroundResolverPath, String(monitor.name || "")])
     backgroundPrewarmProcess.running = true
   }
 
   Process {
     id: backgroundPrewarmProcess
-    environment: root.trustedEnvironment
     stdout: StdioCollector { id: backgroundPrewarmStdout; waitForEnd: true }
     onExited: function(exitCode) {
       if (exitCode !== 0 || root.opened) return
@@ -575,10 +577,10 @@ Item {
         || !root.targetMonitorName || backgroundSourceProcess.running) return
     backgroundSourceProcess.requestGeneration = root.backgroundRequestGeneration
     backgroundSourceProcess.requestedMonitor = root.targetMonitorName
-    backgroundSourceProcess.command = [
+    backgroundSourceProcess.command = root.trusted([
       root.backgroundResolverPath,
       root.targetMonitorName
-    ]
+    ])
     backgroundSourceProcess.running = true
   }
 
@@ -1008,7 +1010,7 @@ Item {
       return false
     }
     workspaceProcess.operation = description
-    workspaceProcess.command = ["hyprctl", "eval", lua]
+    workspaceProcess.command = root.trusted(["hyprctl", "eval", lua])
     workspaceProcess.running = true
     return true
   }
@@ -1438,7 +1440,6 @@ Item {
 
   Process {
     id: workspaceProcess
-    environment: root.trustedEnvironment
     property string operation: ""
     stdout: StdioCollector { id: workspaceStdout; waitForEnd: true }
     stderr: StdioCollector { id: workspaceStderr; waitForEnd: true }
@@ -1459,7 +1460,6 @@ Item {
 
   Process {
     id: backgroundSourceProcess
-    environment: root.trustedEnvironment
     property int requestGeneration: -1
     property string requestedMonitor: ""
     stdout: StdioCollector { id: backgroundSourceStdout; waitForEnd: true }

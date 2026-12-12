@@ -2397,7 +2397,10 @@ Item {
 
     function injectProps() {
       var target = activeItem
-      if (!target) return
+      // Qt.callLater runs this after the slot may have gone with its bar
+      // (a plugin reload, a layout change): its ids no longer resolve then,
+      // and the widget is on its way out too.
+      if (!target || !firstPartyBar) return
       if ("bar" in target) target.bar = firstParty
         ? firstPartyBar : root.pluginBarApiFor(pluginApiId, moduleName, registered)
       if ("moduleName" in target) target.moduleName = moduleName
