@@ -162,6 +162,10 @@ detect_disks() {
     # Encryption: any crypt device under the root filesystem (LUKS, LUKS under LVM, ...).
     ENCRYPTED=no
     if [[ -b $ROOT_DEV ]] && grep -qx crypt <<< "$(lsblk -s -no TYPE "$ROOT_DEV" 2>/dev/null)"; then ENCRYPTED=yes; fi
+    # /boot inside the encrypted disk: GRUB itself asks for the password, in text, before any splash.
+    BOOT_ENCRYPTED=no
+    local boot_dev; boot_dev=$(findmnt -no SOURCE -T /boot 2>/dev/null || true); boot_dev=${boot_dev%%\[*}
+    if [[ -b $boot_dev ]] && grep -qx crypt <<< "$(lsblk -s -no TYPE "$boot_dev" 2>/dev/null)"; then BOOT_ENCRYPTED=yes; fi
     # ESP: wherever Debian mounted the vfat ESP.
     ESP_MNT="" ESP_DEV="" ESP_SIZE=0 ESP_FREE=0
     local m
@@ -323,6 +327,9 @@ decide() {
             note "/boot is a separate filesystem: a snapshot rollback does not roll back kernels"
     fi
 
+    [[ $BOOT_ENCRYPTED == yes && $boot == keep && $splash == on ]] &&
+        note "/boot is inside the encrypted disk: GRUB asks for the disk password in text mode; the splash shows only after it"
+
     # Sign-in: greetd, autologin only behind a disk password.
     AUTOLOGIN=no
     if [[ $ENCRYPTED == yes ]]; then
@@ -401,7 +408,7 @@ make_plan() {
     fi
     [[ $SSHD == yes* ]] && step "ufw: allow 22/tcp (SSH server enabled here)"
     if [[ $boot == keep && $splash == on ]]; then
-        step "Boot: GRUB kept; Kaizian's Plymouth splash (system_plymouth), which asks for the disk password; GRUB's kernel line from the desktop's defaults (quiet splash ...) and its menu hidden (Esc shows it), in /etc/default/grub.d/kaizian.cfg; initramfs rebuilt"
+        step "Boot: GRUB kept; Kaizian's Plymouth splash (system_plymouth)$( [[ $BOOT_ENCRYPTED == yes ]] && echo ", after GRUB's own password prompt" || echo ", which asks for the disk password"); GRUB's kernel line from the desktop's defaults (quiet splash ...) and its menu hidden (Esc shows it), in /etc/default/grub.d/kaizian.cfg; initramfs rebuilt"
     else
         step "Boot: $boot (the boot loader, ${BOOTLOADER:-none}, and the initramfs are left as they are)"
     fi
@@ -436,7 +443,7 @@ report() {
         Root "$ROOT_FS on $ROOT_DEV${ROOT_SUBVOL:+ (subvolume $ROOT_SUBVOL)}, $(gib "$ROOT_FREE") free" \
         "Separate /boot" "$BOOT_SEPARATE" \
         ESP "$( [[ -n $ESP_MNT ]] && echo "$ESP_DEV at $ESP_MNT, $(gib "$ESP_SIZE"), $(gib "$ESP_FREE") free" || echo none)" \
-        Encrypted "$ENCRYPTED" \
+        Encrypted "$ENCRYPTED$( [[ $BOOT_ENCRYPTED == yes ]] && echo " (/boot too: GRUB unlocks it)")" \
         "Sign-in" "display manager: $DM; installed: ${DMS_INSTALLED[*]:-none}" \
         Desktops "sessions: ${SESSIONS[*]:-none}; tasks: ${DESKTOP_TASKS[*]:-none}" \
         Network "${NETWORK[*]}; SSH server: $SSHD" \
@@ -785,6 +792,7 @@ run() {
     source "$HERE/chroot/defaults.sh"
     # shellcheck disable=SC2034  # read by the sourced functions
     KAIZIAN_CHANNEL=$channel
+    # shellcheck disable=SC2034  # read by system_kaizian_repo
     KAIZIAN_APT_URL=${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}
     KAIZIAN_VERSION=${KAIZIAN_VERSION:-$(git -c safe.directory="$HERE" -C "$HERE" describe --tags --always 2>/dev/null || echo debian-install)}
     # shellcheck disable=SC2034
@@ -843,7 +851,7 @@ run() {
 # ---- Main -------------------------------------------------------------------------------
 # Unknown until detected (a refusal at the first check leaves the rest unread).
 FIRMWARE=- SECURE_BOOT=- BOOTLOADER=- ROOT_FS=- ROOT_DEV=- ROOT_SUBVOL="" ROOT_FREE=0 BOOT_SEPARATE=-
-ESP_MNT="" ESP_DEV="" ESP_SIZE=0 ESP_FREE=0 ENCRYPTED=- DM=- NETWORK=(-) SSHD=- NVIDIA=- MEM=0 KERNEL=- KERNEL_CLOUD=no
+ESP_MNT="" ESP_DEV="" ESP_SIZE=0 ESP_FREE=0 ENCRYPTED=- BOOT_ENCRYPTED=no DM=- NETWORK=(-) SSHD=- NVIDIA=- MEM=0 KERNEL=- KERNEL_CLOUD=no
 APT_BACKPORTS=- APT_COMPONENTS_MISSING=() APT_HAVE="" SNAP=- SNAP_WHY="not decided" DEBIAN_VERSION="" VIRT=-
 DMS_INSTALLED=() SESSIONS=() DESKTOP_TASKS=() PEOPLE=()
 detect_os
