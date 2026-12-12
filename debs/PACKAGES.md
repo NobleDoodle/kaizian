@@ -49,6 +49,23 @@ package would keep its version; `debs/promote.sh` then fails (reprepro refuses a
 same name with other checksums), so the list shows its gap at promotion, not on machines. Provenance fields, `SHA256SUMS` and `ABI.env` are
 as for every other package, so `debs/promote.sh` moves one build through the channels.
 
+**Faster rebuilds.** A full `build.sh system` takes about 11 minutes on the build server (the
+image's steps, then packing every package, the 239 MB themes among them). `build.sh system` keeps it in `out/harvest/` (`KAIZIAN_HARVEST_OUT`) with `KEY`, a
+hash of every source it reads (`HARVEST_INPUTS` in build.sh: the tree, `chroot/`, `files/`,
+the harvest scripts, the map, `versions.env`...). For a change to the recipes alone (a control
+field, a maintainer script, kaizian-core's pin):
+
+```
+KAIZIAN_REUSE_HARVEST=1 KAIZIAN_SYSTEM_ONLY="kaizian-core" debs/build.sh system
+```
+
+packs from the kept harvest in seconds (25 s for kaizian-core, byte-identical to the full
+build's), and only the named packages (the others in `out/debs` stay; the
+manifest covers them all). It is refused when `KEY` does not match the sources now or they have
+uncommitted changes, so a package is never packed from a stale harvest; the pin check runs
+either way (`harvest.sh --check-pin`). Kaizian-desktop's generated Depends come from the
+harvest too, so after a change in `packages/` (a harvest input) the full build runs anyway.
+
 What the harvest leaves out stays an image step (section 7).
 
 ## 2. The Split

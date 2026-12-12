@@ -230,9 +230,23 @@ carries on an existing Debian. Now (`3446414`):
   ```
 
   `debs/backports-stack.sh --check`: the pin covers the stack (29 source packages).
-- **A faster loop for small changes** (not built yet): `build.sh system` redoes the whole harvest
-  (about 20 minutes) and repacks the 239 MB themes for any change. An option that reuses the last
-  harvest and rebuilds only the changed package would make a recipe-only change take minutes.
+
+## Round 6: Reusing the Harvest
+
+`e53d899`: `debs/build.sh system` keeps its harvest in `out/harvest/` with `KEY`, a hash of every
+source the harvest reads. `KAIZIAN_REUSE_HARVEST=1` packs from it instead of running the image's
+steps again, and `KAIZIAN_SYSTEM_ONLY="kaizian-core ..."` packs only the named packages. Reuse is
+refused when `KEY` does not match the sources (or they have uncommitted changes), so nothing is
+packed from a stale harvest; recipes are not among the inputs, so a recipe-only change (a pin, a
+maintainer script, a control field) reuses. The pin check runs either way
+(`harvest.sh --check-pin`). PACKAGES.md §1 has the command.
+
+On the server (2 GB, official image): the full build took 646 s (about 11 minutes: my earlier
+"about an hour" was the build plus the checks); the reuse build of kaizian-core took **25 s**
+and gave a byte-identical package (sha256 `c3c7e3fc9b2cc92b...` both times). Refusals tested with
+a stub podman: no kept harvest, a stale key, uncommitted sources, an unknown package name.
+`debs/check-system.sh` on the result passed as before (491,824 paths identical, the pin covers all
+57 packages from backports, backports as a whole at its default priority, scripts, clean purge).
 
 ## What's Left
 
