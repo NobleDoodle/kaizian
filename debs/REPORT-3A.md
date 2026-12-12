@@ -95,11 +95,18 @@ from packages has not been started in a VM; that needs the image to install the 
 
 ## For the Owner (Outside debs/)
 
-1. **Backports and apt (tested in round 3).** Without a pin, plain apt cannot add a package like
-   bluez next to backports' Hyprland, so a future kaizian-desktop Depends would break
-   `kaizian-update`. With trixie-backports pinned at 500 everything installs and updates with
-   plain apt. Decide: ship the pin in kaizian-core (recommended; PACKAGES.md §6 has the cost) or
-   keep installing with `-t trixie-backports` and never add such a Depends.
+1. **Backports: decided, the pin ships in kaizian-core** (round 4). For all three ways in to match:
+   - **chroot/ (the image):** until the image installs kaizian-core, write the same file in
+     `system_apt`, before the first backports install: `/etc/apt/preferences.d/kaizian-backports`
+     with `Package: *`, `Pin: release n=trixie-backports`, `Pin-Priority: 500` (the exact text is
+     `debs/recipes/kaizian-core/debian/kaizian-backports`; installing kaizian-core later replaces
+     it with dpkg's copy). Then `install_backports` and `APT_TARGET=...-backports` can become
+     plain installs, as the packages need. Once the image installs the packages, the file comes
+     with kaizian-core and the `system_apt` lines go.
+   - **5A's installer:** add the Kaizian source and keyring, install `kaizian-core` first (its
+     Depends are trixie's; it brings the pin), then `apt-get install kaizian` with plain apt, no
+     `-t`. That is exactly what `debs/check-system.sh` does.
+   - **5C (ISO from the repo):** the same as 5A.
 2. **`kaizian-art-sync` writes into the tree** (`$TREE/default/plymouth/shutdown.png`, and
    `/var/lib/<old>/login/`). In a package that file is dpkg's: an upgrade puts the static one
    back, and art-sync redraws only when the display size changes. It should write to `/var/lib`
@@ -118,7 +125,11 @@ from packages has not been started in a VM; that needs the image to install the 
    the next step if downloads matter.
 7. **The shim is in kaizian-desktop** (as the image installs it); moving it into `kaizian-compat`
    (4B) is one section of `packages.map` and a recipe.
-8. **System-wide plugin folder** (shell change): until it exists, kaizian-plugins puts the plugins
+8. **Group-writable files in the image:** `desktop_tree` and friends use `cp -a` and keep the
+   checkout's modes; on the server (umask 002) that gives 0775/0664 files under
+   `/usr/share/kaizian`. `chmod -R go-w` after the copies (chroot/) fixes it; the packages are
+   already right.
+9. **System-wide plugin folder** (shell change): until it exists, kaizian-plugins puts the plugins
    into `/etc/skel` only, so existing accounts never get plugin updates from apt.
 
 ## Round 3 (Asked For After the Report)
@@ -139,6 +150,37 @@ works, and every Kaizian package installs with plain apt, no `-t` (80 of 1,090 p
 backports; a later dist-upgrade moves one). Recommendation in PACKAGES.md §6: kaizian-core ships
 the pin and installers drop `-t`. Not shipped: it changes apt policy on every machine and the
 image has no pin today, so it is the owner's decision (item 1 above).
+
+## Round 4: the Backports Pin, the Dev Merge, Modes
+
+- **Pin shipped** (`5e3f495`, owner's decision): kaizian-core installs
+  `/etc/apt/preferences.d/kaizian-backports` (trixie-backports at 500, a conffile), checked with
+  apt itself. `debs/check-system.sh` now installs as an installer will (kaizian-core first, then
+  everything with plain apt, no `-t`), checks the pin and that purge removes it. PACKAGES.md §6
+  records the decision and its cost. What chroot/ and 5A change: item 1 above.
+- **Dev merged** (`0010a2a`): `files/kaizian-speedtest` lands at `/usr/lib/kaizian/speedtest` and
+  `kaizian-geolocate` in the tree with its `/usr/bin` link, both in kaizian-desktop through the
+  existing rules (no map change); build and check passed on the server. Neither file names
+  `/usr/local` or an upstream host. Audit check 9 (2H): debs/ names no upstream host; the harvest
+  still downloads the wallpapers from upstream's repository because `desktop_fetched` does
+  (`chroot/desktop.sh`, already on check 9's 2H list); when 2H changes that, the packages follow
+  at the next build with no change in debs/.
+- **No group-writable files** (`a95c9b7`): the image's `cp -a` keeps the checkout's modes, so the
+  server's checkout (umask 002) made `kaizian-geolocate` 0775 in the image, and the packages
+  depended on the build host's umask. The harvest drops group and other write bits. The image
+  still has the problem (item 8).
+- **Tested on the server** (rootless, 2 GB, official `debian:trixie`, at `a95c9b7`): all ten
+  packages build (0 group- or other-writable paths); `debs/check-system.sh`, installing with
+  plain apt and no `-t`:
+
+  ```
+  ok    the packages install what the image installs (491824 paths: type, mode, content, link)
+  ok    trixie-backports pinned at 500 (kaizian-core)
+  ok    sudo rules parse / wheel group / umask 022 (login.defs)
+  ok    masked NetworkManager-wait-online, hypridle, hyprpaper, hyprpolkitagent, mako, swayosd-server
+  ok    enabled hyprchromad.service
+  ok    purge leaves none of their files or links (the pin included)
+  ```
 
 ## What's Left
 
