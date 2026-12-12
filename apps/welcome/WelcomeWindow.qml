@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Commons
 // Named as well: Qt 6.12 gave QtQuick a `Color` of its own (see Settings' Palette).
 import qs.Commons as Commons
+import qs.Ui
 
 // Kaizian Welcome (alpha): a first-login walk through the default apps — browser,
 // file manager, terminal, shell, editor, AI agent and dictation. Every choice is made with the same
@@ -15,17 +16,24 @@ import qs.Commons as Commons
 Item {
   id: root
 
-  // ---------------- palette (the theme's own colors, as Settings draws them) ----
-  readonly property var theme: Commons.ShellColor || Commons.Color
-  readonly property color foreground: theme.popups.text
-  readonly property color background: Qt.rgba(theme.popups.background.r, theme.popups.background.g, theme.popups.background.b, 1)
-  readonly property color accent: theme.accent
-  function shade(a) { return Qt.rgba(foreground.r, foreground.g, foreground.b, a) }
-  function tint(a) { return Qt.rgba(accent.r, accent.g, accent.b, a) }
-  readonly property color muted: shade(0.62)
-  readonly property color hairline: shade(0.14)
-  readonly property color surface: shade(0.05)
-  readonly property string fontFamily: Style.font.family
+  // ---------------- palette: Kaizian's application palette, the one Settings draws with ----
+  // Shared (shell/Ui/AppPalette.qml), so the two windows are one family and follow the
+  // theme the same way. Type sizes are Style's, so the text size setting reaches here too.
+  AppPalette { id: appPalette }
+  readonly property color foreground: appPalette.foreground
+  readonly property color background: appPalette.background
+  readonly property color accent: appPalette.accent
+  // Text on an accent fill: measured against the accent, never the window's background.
+  readonly property color textOnAccent: appPalette.textOnAccent
+  function shade(a) { return appPalette.shade(a) }
+  function tint(a) { return appPalette.tint(a) }
+  readonly property color muted: appPalette.muted
+  readonly property color hairline: appPalette.hairline
+  readonly property color surface: appPalette.surface
+  readonly property color card: appPalette.card
+  readonly property color hover: appPalette.hover
+  readonly property color chrome: appPalette.chrome
+  readonly property string fontFamily: appPalette.fontFamily
   function px(n) { return Style.space(n) }
 
   readonly property string helper: decodeURIComponent(String(Qt.resolvedUrl("bin/welcome-state")).replace(/^file:\/\//, ""))
@@ -312,13 +320,33 @@ Item {
 
   function show() { window.visible = true }
 
+  // A key, drawn as Settings draws one (its ui/KeyCap.qml).
+  component KeyCap: Rectangle {
+    id: cap
+    property string key: ""
+    implicitWidth: Math.max(Style.space(18), capLabel.implicitWidth + Style.space(10))
+    implicitHeight: Style.space(18)
+    radius: appPalette.chipRadius
+    color: root.shade(0.11)
+    Text {
+      id: capLabel
+      anchors.centerIn: parent
+      text: cap.key
+      color: root.shade(0.8)
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.caption
+      font.bold: true
+    }
+  }
+
   FloatingWindow {
     id: window
     visible: false
     title: "Welcome"
     color: root.background
     implicitWidth: root.px(1040)
-    implicitHeight: root.px(700)
+    // The page, with Settings' title strip above it and the keys below.
+    implicitHeight: root.px(780)
     onVisibleChanged: if (!visible) Qt.quit()
 
     Item {
@@ -331,11 +359,44 @@ Item {
           return
         }
         if (event.key === Qt.Key_Escape) { Qt.quit(); event.accepted = true }
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { root.next(); event.accepted = true }
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+          // The primary button's own action: Close on the last page.
+          if (root.step.id === "done") Qt.quit(); else root.next()
+          event.accepted = true
+        }
       }
 
-      RowLayout {
+      ColumnLayout {
         anchors.fill: parent
+        spacing: 0
+
+      // The strip above the window, as Settings has it: what this window is, and Esc.
+      Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Style.spacing.controlHeight + Style.space(8)
+        color: root.chrome
+        Text {
+          anchors.left: parent.left
+          anchors.leftMargin: Style.spacing.panelPadding
+          anchors.verticalCenter: parent.verticalCenter
+          text: "Welcome"
+          color: root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.title
+          font.bold: true
+        }
+        KeyCap {
+          anchors.right: parent.right
+          anchors.rightMargin: Style.spacing.panelPadding
+          anchors.verticalCenter: parent.verticalCenter
+          key: "esc"
+        }
+      }
+      Rectangle { Layout.fillWidth: true; Layout.preferredHeight: Style.spacing.hairline; color: root.hairline }
+
+      RowLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
         spacing: 0
 
         // ---- the steps -------------------------------------------------------
@@ -361,21 +422,24 @@ Item {
             }
             Repeater {
               model: root.steps
+              // As Settings draws its sidebar: the current one filled with the accent.
               delegate: Rectangle {
                 id: stepRow
                 required property var modelData
                 required property int index
+                readonly property bool current: stepRow.index === root.index
                 width: parent ? parent.width : 0
-                height: root.px(40)
-                radius: root.px(8)
-                color: stepRow.index === root.index ? root.tint(0.18) : "transparent"
+                height: Style.spacing.controlHeight + Style.space(4)
+                radius: Style.cornerRadius
+                color: stepRow.current ? root.accent : (stepMouse.containsMouse ? root.hover : "transparent")
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
-                  x: root.px(12)
+                  x: Style.space(11)
                   text: stepRow.modelData.title
-                  color: stepRow.index === root.index ? root.foreground : (stepRow.index < root.index ? root.muted : root.shade(0.45))
+                  color: stepRow.current ? root.textOnAccent : (stepRow.index < root.index ? root.foreground : root.muted)
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(15)
+                  font.pixelSize: Style.font.subtitle
+                  font.bold: true
                 }
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
@@ -383,11 +447,11 @@ Item {
                   anchors.rightMargin: root.px(12)
                   visible: !!stepRow.modelData.command || stepRow.modelData.id === "layout"
                   text: root.nameFor(stepRow.modelData.id, root.pickedFor(stepRow.modelData.id))
-                  color: root.muted
+                  color: stepRow.current ? appPalette.onAccentWash(0.8) : root.muted
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(12)
+                  font.pixelSize: Style.font.body
                 }
-                MouseArea { anchors.fill: parent; onClicked: root.go(stepRow.index) }
+                MouseArea { id: stepMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.go(stepRow.index) }
               }
             }
           }
@@ -408,7 +472,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: root.px(8)
             Layout.bottomMargin: root.px(14)
-            Layout.preferredHeight: root.px(210)
+            Layout.preferredHeight: root.px(170)
             Layout.preferredWidth: Layout.preferredHeight * implicitWidth / implicitHeight
           }
           Text {
@@ -418,7 +482,7 @@ Item {
                   root.step.id === "done" ? "You're all set" : root.step.title
             color: root.foreground
             font.family: root.fontFamily
-            font.pixelSize: root.px(30)
+            font.pixelSize: Style.font.display
             font.weight: Font.DemiBold
           }
           Text {
@@ -427,7 +491,7 @@ Item {
             horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done") ? Text.AlignHCenter : Text.AlignLeft
             color: root.muted
             font.family: root.fontFamily
-            font.pixelSize: root.px(15)
+            font.pixelSize: Style.font.title
             text: root.step.id === "welcome"
               ? "Let's choose the apps you work with: your browser, file manager, terminal, shell, editor, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
               : root.step.id === "done"
@@ -446,8 +510,8 @@ Item {
               Layout.alignment: Qt.AlignHCenter
               Layout.preferredHeight: root.px(40)
               Layout.preferredWidth: guideLink.implicitWidth + root.px(36)
-              radius: root.px(20)
-              color: guideHover.containsMouse ? root.shade(0.1) : root.surface
+              radius: appPalette.pillRadius
+              color: guideHover.containsMouse ? root.hover : root.card
               border.width: 1
               border.color: root.hairline
               Text {
@@ -456,7 +520,7 @@ Item {
                 text: "New to Kaizian? Read the user guide  \u2192"
                 color: root.accent
                 font.family: root.fontFamily
-                font.pixelSize: root.px(14)
+                font.pixelSize: Style.font.subtitle
                 font.weight: Font.DemiBold
               }
               MouseArea { id: guideHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.launch(["kaizian-launch-manual"]) }
@@ -466,8 +530,8 @@ Item {
               Layout.fillWidth: true
               visible: root.loaded && root.state.online === false
               Layout.preferredHeight: offlineRow.implicitHeight + root.px(24)
-              radius: root.px(10)
-              color: root.surface
+              radius: appPalette.cardRadius
+              color: root.card
               border.width: 1
               border.color: root.accent
               RowLayout {
@@ -481,14 +545,14 @@ Item {
                   text: "You're offline. Connect to a network first, so Kaizian can install the apps you choose."
                   color: root.foreground
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(14)
+                  font.pixelSize: Style.font.subtitle
                 }
                 Rectangle {
                   Layout.preferredHeight: root.px(34)
                   Layout.preferredWidth: connectLabel.implicitWidth + root.px(28)
-                  radius: root.px(8)
+                  radius: appPalette.chipRadius
                   color: connectHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent
-                  Text { id: connectLabel; anchors.centerIn: parent; text: "Connect"; color: root.background; font.family: root.fontFamily; font.pixelSize: root.px(14); font.weight: Font.DemiBold }
+                  Text { id: connectLabel; anchors.centerIn: parent; text: "Connect"; color: root.textOnAccent; font.family: root.fontFamily; font.pixelSize: Style.font.subtitle; font.weight: Font.DemiBold }
                   MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["kaizian-shell", "shell", "toggle", "kaizian.network"]) }
                 }
               }
@@ -511,10 +575,10 @@ Item {
                 Layout.fillWidth: true
                 Layout.columnSpan: tile.index === 0 ? 2 : 1
                 Layout.preferredHeight: tileCol.implicitHeight + root.px(26)
-                radius: root.px(10)
+                radius: appPalette.cardRadius
                 color: tile.index === 0
                   ? (tileHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent)
-                  : (tileHover.containsMouse ? root.shade(0.1) : root.surface)
+                  : (tileHover.containsMouse ? root.hover : root.card)
                 border.width: 1
                 border.color: tile.index === 0 ? root.accent : root.hairline
                 RowLayout {
@@ -523,9 +587,9 @@ Item {
                   spacing: root.px(12)
                   Text {
                     text: tile.modelData.glyph
-                    color: tile.index === 0 ? root.background : root.accent
+                    color: tile.index === 0 ? root.textOnAccent : root.accent
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(22)
+                    font.pixelSize: Style.font.display
                     Layout.preferredWidth: root.px(28)
                     horizontalAlignment: Text.AlignHCenter
                   }
@@ -536,18 +600,18 @@ Item {
                     Text {
                       Layout.fillWidth: true
                       text: tile.modelData.title
-                      color: tile.index === 0 ? root.background : root.foreground
+                      color: tile.index === 0 ? root.textOnAccent : root.foreground
                       font.family: root.fontFamily
-                      font.pixelSize: root.px(15)
+                      font.pixelSize: Style.font.title
                       font.weight: Font.DemiBold
                       elide: Text.ElideRight
                     }
                     Text {
                       Layout.fillWidth: true
                       text: tile.modelData.note
-                      color: tile.index === 0 ? Qt.rgba(root.background.r, root.background.g, root.background.b, 0.8) : root.muted
+                      color: tile.index === 0 ? appPalette.onAccentWash(0.8) : root.muted
                       font.family: root.fontFamily
-                      font.pixelSize: root.px(12)
+                      font.pixelSize: Style.font.body
                       wrapMode: Text.WordWrap
                     }
                   }
@@ -636,7 +700,7 @@ Item {
                     text: optRow.modelData.title
                     color: root.foreground
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(13)
+                    font.pixelSize: Style.font.subtitle
                     font.weight: Font.Medium
                   }
                   Text {
@@ -645,7 +709,7 @@ Item {
                     text: optRow.modelData.desc
                     color: root.muted
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(11)
+                    font.pixelSize: Style.font.bodySmall
                   }
                 }
 
@@ -659,8 +723,8 @@ Item {
                       readonly property bool chosen: root.layoutOptionValue(optRow.modelData.key) === String(pillBtn.modelData.id)
                       height: root.px(30)
                       width: pillLabel.implicitWidth + root.px(22)
-                      radius: root.px(8)
-                      color: pillBtn.chosen ? root.tint(0.18) : (pillHover.containsMouse ? root.shade(0.08) : root.surface)
+                      radius: appPalette.chipRadius
+                      color: pillBtn.chosen ? root.tint(0.18) : (pillHover.containsMouse ? root.hover : root.card)
                       border.width: pillBtn.chosen ? 2 : 1
                       border.color: pillBtn.chosen ? root.accent : root.hairline
                       Text {
@@ -669,7 +733,7 @@ Item {
                         text: pillBtn.modelData.label
                         color: root.foreground
                         font.family: root.fontFamily
-                        font.pixelSize: root.px(12)
+                        font.pixelSize: Style.font.body
                         font.weight: pillBtn.chosen ? Font.DemiBold : Font.Normal
                       }
                       MouseArea {
@@ -703,8 +767,8 @@ Item {
                 readonly property bool have: root.installed(root.step.id, card.modelData.id)
                 Layout.fillWidth: true
                 Layout.preferredHeight: (root.step.options || []).length > 9 ? root.px(58) : root.px(74)
-                radius: root.px(10)
-                color: card.chosen ? root.tint(0.16) : (hover.containsMouse ? root.shade(0.07) : root.surface)
+                radius: appPalette.cardRadius
+                color: card.chosen ? root.tint(0.16) : (hover.containsMouse ? root.hover : root.card)
                 border.width: card.chosen ? 2 : 1
                 border.color: card.chosen ? root.accent : root.hairline
                 Column {
@@ -718,7 +782,7 @@ Item {
                     text: card.modelData.name
                     color: root.foreground
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(16)
+                    font.pixelSize: Style.font.title
                     font.weight: Font.Medium
                   }
                   Text {
@@ -727,7 +791,7 @@ Item {
                     text: card.modelData.note
                     color: root.muted
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(12)
+                    font.pixelSize: Style.font.body
                   }
                 }
                 Text {
@@ -738,7 +802,7 @@ Item {
                   text: card.isDefault ? "Current" : card.modelData.id === "none" ? "" : (card.have ? "Installed" : "Installs")
                   color: card.isDefault ? root.accent : root.muted
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(12)
+                  font.pixelSize: Style.font.body
                 }
                 MouseArea {
                   id: hover
@@ -760,7 +824,7 @@ Item {
             wrapMode: Text.WordWrap
             color: root.accent
             font.family: root.fontFamily
-            font.pixelSize: root.px(14)
+            font.pixelSize: Style.font.subtitle
             text: root.waited < 4 ? "Setting up…"
                 : "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's done."
           }
@@ -780,11 +844,11 @@ Item {
                 visible: btn.modelData.show
                 Layout.preferredHeight: root.px(42)
                 Layout.preferredWidth: label.implicitWidth + root.px(36)
-                radius: root.px(8)
-                color: btnHover.containsMouse ? root.shade(0.1) : "transparent"
+                radius: appPalette.chipRadius
+                color: btnHover.containsMouse ? root.hover : "transparent"
                 border.width: 1
                 border.color: root.hairline
-                Text { id: label; anchors.centerIn: parent; text: btn.modelData.label; color: root.foreground; font.family: root.fontFamily; font.pixelSize: root.px(14) }
+                Text { id: label; anchors.centerIn: parent; text: btn.modelData.label; color: root.foreground; font.family: root.fontFamily; font.pixelSize: Style.font.subtitle }
                 MouseArea { id: btnHover; anchors.fill: parent; hoverEnabled: true; onClicked: btn.modelData.act() }
               }
             }
@@ -792,16 +856,16 @@ Item {
             Rectangle {
               Layout.preferredHeight: root.px(42)
               Layout.preferredWidth: primary.implicitWidth + root.px(44)
-              radius: root.px(8)
+              radius: appPalette.chipRadius
               color: primaryHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent
               opacity: root.applying !== "" ? 0.5 : 1
               Text {
                 id: primary
                 anchors.centerIn: parent
                 text: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue"
-                color: root.background
+                color: root.textOnAccent
                 font.family: root.fontFamily
-                font.pixelSize: root.px(14)
+                font.pixelSize: Style.font.subtitle
                 font.weight: Font.DemiBold
               }
               MouseArea {
@@ -814,6 +878,42 @@ Item {
             }
           }
         }
+      }
+
+      Rectangle { Layout.fillWidth: true; Layout.preferredHeight: Style.spacing.hairline; color: root.hairline }
+
+      // The keys, along the foot as in Settings.
+      Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Style.spacing.controlHeight + Style.space(4)
+        color: root.chrome
+        Row {
+          anchors.left: parent.left
+          anchors.leftMargin: Style.spacing.panelPadding
+          anchors.verticalCenter: parent.verticalCenter
+          spacing: Style.space(18)
+          Repeater {
+            model: [
+              { key: "enter", label: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue" },
+              { key: "esc", label: "Close" }
+            ]
+            delegate: Row {
+              id: hint
+              required property var modelData
+              spacing: Style.space(5)
+              KeyCap { anchors.verticalCenter: parent.verticalCenter; key: hint.modelData.key }
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: hint.modelData.label
+                color: root.muted
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                font.bold: true
+              }
+            }
+          }
+        }
+      }
       }
 
       // ---- confirmation to uninstall Brave Origin when another browser is chosen --
@@ -829,7 +929,7 @@ Item {
           anchors.centerIn: parent
           width: root.px(460)
           height: modalCol.implicitHeight + root.px(48)
-          radius: root.px(12)
+          radius: appPalette.cardRadius
           color: root.background
           border.width: 1
           border.color: root.hairline
@@ -845,7 +945,7 @@ Item {
               text: "Uninstall Brave Origin?"
               color: root.foreground
               font.family: root.fontFamily
-              font.pixelSize: root.px(20)
+              font.pixelSize: Style.font.heading
               font.weight: Font.DemiBold
             }
 
@@ -854,7 +954,7 @@ Item {
               wrapMode: Text.WordWrap
               color: root.muted
               font.family: root.fontFamily
-              font.pixelSize: root.px(14)
+              font.pixelSize: Style.font.subtitle
               text: (root.switchedBrowserName || "Your new browser")
                 + " is now your default browser. Would you like to uninstall Brave Origin?"
             }
@@ -865,7 +965,7 @@ Item {
               wrapMode: Text.WordWrap
               color: root.accent
               font.family: root.fontFamily
-              font.pixelSize: root.px(13)
+              font.pixelSize: Style.font.subtitle
               text: root.waited < 4
                 ? "Removing Brave Origin…"
                 : "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's removed."
@@ -881,8 +981,8 @@ Item {
               Rectangle {
                 Layout.preferredHeight: root.px(40)
                 Layout.preferredWidth: keepLabel.implicitWidth + root.px(32)
-                radius: root.px(8)
-                color: keepHover.containsMouse ? root.shade(0.1) : "transparent"
+                radius: appPalette.chipRadius
+                color: keepHover.containsMouse ? root.hover : "transparent"
                 border.width: 1
                 border.color: root.hairline
                 Text {
@@ -891,7 +991,7 @@ Item {
                   text: root.removingBrave ? "Continue anyway" : "Keep Brave Origin"
                   color: root.foreground
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(14)
+                  font.pixelSize: Style.font.subtitle
                 }
                 MouseArea {
                   id: keepHover
@@ -904,16 +1004,16 @@ Item {
               Rectangle {
                 Layout.preferredHeight: root.px(40)
                 Layout.preferredWidth: removeLabel.implicitWidth + root.px(36)
-                radius: root.px(8)
+                radius: appPalette.chipRadius
                 color: removeHover.containsMouse && !root.removingBrave ? Qt.lighter(root.accent, 1.12) : root.accent
                 opacity: root.removingBrave ? 0.5 : 1
                 Text {
                   id: removeLabel
                   anchors.centerIn: parent
                   text: "Uninstall Brave Origin"
-                  color: root.background
+                  color: root.textOnAccent
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(14)
+                  font.pixelSize: Style.font.subtitle
                   font.weight: Font.DemiBold
                 }
                 MouseArea {

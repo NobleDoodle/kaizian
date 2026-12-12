@@ -490,7 +490,10 @@ desktop_welcome_app() {
     rm -rf "$d"; install -d "$d"
     cp -a --no-preserve=ownership "$HERE/apps/welcome/." "$d/"
     rm -f "$d/kaizian-welcome" "$d/kaizian-welcome.desktop"
+    [[ -d $KAIZIAN/shell/Commons && -d $KAIZIAN/shell/Ui ]] || die "no shell modules in $KAIZIAN/shell"
     ln -sfn "$KAIZIAN/shell/Commons" "$d/Commons"
+    # Ui for the application palette Welcome shares with Settings.
+    ln -sfn "$KAIZIAN/shell/Ui" "$d/Ui"
     chmod -R a+rX,go-w "$d"
     install -m 0755 "$HERE/apps/welcome/kaizian-welcome" /usr/bin/kaizian-welcome
     install -D -m 0644 "$HERE/apps/welcome/kaizian-welcome.desktop" /usr/share/applications/kaizian-welcome.desktop

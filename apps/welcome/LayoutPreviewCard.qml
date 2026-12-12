@@ -17,12 +17,12 @@ Rectangle {
 
   signal picked(string id)
 
-  readonly property color mutedColor: Qt.rgba(foregroundColor.r, foregroundColor.g, foregroundColor.b, 0.62)
+  readonly property color mutedColor: Qt.rgba(foregroundColor.r, foregroundColor.g, foregroundColor.b, 0.6)
   readonly property color frameLine: selected
     ? accentColor
     : Qt.rgba(foregroundColor.r, foregroundColor.g, foregroundColor.b, hover.containsMouse ? 0.34 : 0.16)
 
-  radius: Style.space(10)
+  radius: Math.max(Style.space(8), Style.cornerRadius)
   color: selected
     ? Qt.rgba(accentColor.r, accentColor.g, accentColor.b, 0.16)
     : (hover.containsMouse ? Qt.rgba(foregroundColor.r, foregroundColor.g, foregroundColor.b, 0.07) : surfaceColor)
@@ -286,7 +286,7 @@ Rectangle {
         text: card.title
         color: card.foregroundColor
         font.family: card.fontFamily
-        font.pixelSize: Style.space(13)
+        font.pixelSize: Style.font.subtitle
         font.weight: card.selected ? Font.DemiBold : Font.Medium
         elide: Text.ElideRight
       }
@@ -296,7 +296,7 @@ Rectangle {
         text: card.tagline
         color: card.mutedColor
         font.family: card.fontFamily
-        font.pixelSize: Style.space(11)
+        font.pixelSize: Style.font.bodySmall
         elide: Text.ElideRight
       }
     }

@@ -20,5 +20,5 @@ XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's first-login welcome
  Walks a new account through its default apps (browser, terminal, shell,
  editor, AI agent, dictation), run by kaizian-welcome with Quickshell
- (qs -p). It takes the theme from the desktop shell's Commons module, which
+ (qs -p). It takes the theme from the desktop shell's Commons and Ui modules, which
  it links to, so it needs Kaizian's desktop tree to start.

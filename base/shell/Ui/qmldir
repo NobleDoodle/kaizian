@@ -1,5 +1,6 @@
 module qs.Ui
 
+AppPalette 1.0 AppPalette.qml
 BarIndicator 1.0 BarIndicator.qml
 BarIconButton 1.0 BarIconButton.qml
 BarIconContent 1.0 BarIconContent.qml

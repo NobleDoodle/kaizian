@@ -25,7 +25,7 @@ Rectangle {
     textFormat: Text.PlainText
     anchors.centerIn: parent
     text: chip.text
-    color: chip.on ? Local.Palette.onAccent : Local.Palette.foreground
+    color: chip.on ? Local.Palette.textOnAccent : Local.Palette.foreground
     font.family: Local.Palette.fontFamily
     font.pixelSize: Style.font.caption
     font.bold: true

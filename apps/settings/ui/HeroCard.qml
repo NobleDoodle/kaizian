@@ -55,7 +55,7 @@ Rectangle {
       textFormat: Text.PlainText
       anchors.centerIn: parent
       text: hero.glyph
-      color: Local.Palette.onAccent
+      color: Local.Palette.textOnAccent
       font.family: Local.Palette.fontFamily
       font.pixelSize: Style.font.display
     }

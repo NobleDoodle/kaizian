@@ -1,5 +1,3 @@
-pragma Singleton
-
 import QtQuick
 import qs.Commons
 // Named as well: Qt 6.12 gave QtQuick a `Color` value type of its own, and an
@@ -7,7 +5,9 @@ import qs.Commons
 // back undefined and the window drew black on black.
 import qs.Commons as Commons
 
-// One place for the colours and type the window is drawn in.
+// One place for the colours and type Kaizian's applications are drawn in:
+// Settings (its ui/Palette singleton is one of these) and Welcome. Shared, so
+// the two windows look like one desktop's and follow the theme the same way.
 //
 // Kaizian Settings tracks the foundational palette rather than a themable surface of
 // its own, so it renders consistently under every theme. The design it follows
@@ -77,14 +77,16 @@ QtObject {
   // A selected row fills with the accent, so its label can no longer be the
   // window's foreground. Which of the two reads on a given accent depends on
   // the theme, so it is measured rather than assumed.
-  readonly property color onAccent: accent.hslLightness > 0.55 ? background : Qt.rgba(1, 1, 1, 0.96)
+  // Not "onAccent": QML reads a name of on + a capital letter as a signal
+  // handler, and a property so named came out black whatever the accent.
+  readonly property color textOnAccent: accent.hslLightness > 0.55 ? background : Qt.rgba(1, 1, 1, 0.96)
 
   // A wash *on top of* an accent fill — the badge behind an icon, the track of
   // a switch. It has to be struck from whatever reads on that accent rather
   // than from white: on a light accent a white wash is invisible, which is how
   // a themed window loses half a control without erroring.
   function onAccentWash(alpha) {
-    return Qt.rgba(onAccent.r, onAccent.g, onAccent.b, alpha)
+    return Qt.rgba(textOnAccent.r, textOnAccent.g, textOnAccent.b, alpha)
   }
 
   // ---------------- shape ---------------------------------------------------

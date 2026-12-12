@@ -3,7 +3,7 @@
 # debs/build.sh copies to app/. Paths come from debs/build.sh, so the 2F rename moves them
 # in one place:
 #   KAIZIAN_WELCOME_DIR    where the app lives (/usr/share/kaizian/welcome)
-#   KAIZIAN_SHELL_DIR      the desktop shell's modules; Commons links into it
+#   KAIZIAN_SHELL_DIR      the desktop shell's modules; Commons and Ui link into it
 P := debian/kaizian-welcome
 DIR := $(KAIZIAN_WELCOME_DIR)
 
@@ -19,6 +19,7 @@ override_dh_auto_install:
 	cp -a --no-preserve=ownership app/. $(P)$(DIR)/
 	rm -f $(P)$(DIR)/kaizian-welcome $(P)$(DIR)/kaizian-welcome.desktop
 	ln -sfn $(KAIZIAN_SHELL_DIR)/Commons $(P)$(DIR)/Commons
+	ln -sfn $(KAIZIAN_SHELL_DIR)/Ui $(P)$(DIR)/Ui
 	chmod -R u+rwX,go+rX,go-w $(P)$(DIR)
 	# The commands Kaizian's packages move out of /usr/local (debs/relocated.list).
 	python3 -I $(KAIZIAN_DEBS)/harvest.py rewrite $(P) $(KAIZIAN_DEBS)/relocated.list
