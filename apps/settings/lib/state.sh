@@ -71,7 +71,10 @@ BAR_STATE_JQ='{
   position: (($cfg.bar.position // "top") | tostring),
   floating: ($cfg.bar.floating != false),
   iconSize: (($cfg.bar.iconSize // "compact") | tostring),
-  transparent: (($cfg.bar.transparent // false) == true),
+  # As kaizian-bar reads it: transparent is a background of none. Setting it
+  # writes .bar.background and drops .bar.transparent, so reading that key
+  # alone left the switch off for ever.
+  transparent: (($cfg.bar.background // (if $cfg.bar.transparent == false then "opaque" else "none" end)) == "none"),
   # Effects > Gradient: in shell.json beside the bar, as it styles the dock too.
   # Unset reads as off for both: a new install has them written (gradient on,
   # pinned off, chroot/defaults.sh), so off is what a pinned bar gets there too.

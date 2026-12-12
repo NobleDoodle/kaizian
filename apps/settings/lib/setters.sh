@@ -34,7 +34,9 @@ setting_current() {
     bar-position) jq -r '.bar.position // "top"' <<<"$(read_shell_json)" ;;
     bar-floating) jq -r '(.bar.floating != false) | tostring' <<<"$(read_shell_json)" ;;
     bar-icon-size) jq -r '.bar.iconSize // "compact"' <<<"$(read_shell_json)" ;;
-    bar-transparent) jq -r '((.bar.transparent // false) | tostring)' <<<"$(read_shell_json)" ;;
+    # As kaizian-bar reads it: the background, with the old transparent key as the
+    # fallback (kaizian bar transparent writes background and drops that key).
+    bar-transparent) jq -r '((.bar.background // (if .bar.transparent == false then "opaque" else "none" end)) == "none") | tostring' <<<"$(read_shell_json)" ;;
     bar-gradient) jq -r '((.appearance.gradient // false) | tostring)' <<<"$(read_shell_json)" ;;
     bar-gradient-pinned) jq -r '((.appearance.gradientPinned == true) | tostring)' <<<"$(read_shell_json)" ;;
     bar-center-anchor) jq -r '.bar.centerAnchor // ""' <<<"$(read_shell_json)" ;;
