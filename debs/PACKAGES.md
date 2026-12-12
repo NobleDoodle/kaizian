@@ -60,8 +60,8 @@ Sizes from the first build (`.deb`, xz).
 | `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
 | `kaizian-desktop` | 8.6 MB | the tree (`$TREE`, minus themes), its commands linked into `/usr/bin` with the shim's old names as links (and `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`), fonts, uwsm environment, polkit, sudo rules, user units, PAM lock service, browser policies, SSH settings, Brave's repository and policies, the boot splash theme and art tools, greetd's unit, `/etc/skel` | the desktop package set (generated from `packages/kaizian-desktop.list`), `kaizian-core`, `-settings`, `-welcome`, `-themes`, `xdg-terminal-exec (>= 0.14.4)` |
 | `kaizian-settings`, `kaizian-welcome` | 270 KB, 33 KB | the two apps | `quickshell`, Qt Quick modules |
-| `kaizian-themes` | see 2a | `$TREE/themes` with the pinned wallpapers | none |
-| `kaizian-icon-themes` | see 2a | Theme Sync's GTK 3 theme and icon sets: adw-gtk3, Reversal (every color), WhiteSur | none |
+| `kaizian-themes` | 239 MB | `$TREE/themes` with the pinned wallpapers (most of the size: 314 files) | none |
+| `kaizian-icon-themes` | 71 MB | Theme Sync's GTK 3 theme and icon sets: adw-gtk3, Reversal (every color), WhiteSur | none |
 | `kaizian-plugins` | 13 MB | the default plugins in `/etc/skel`, Theme Sync's engine (`hyprchroma`) and user service, `kaizian-runner` | `kaizian-desktop`, `kaizian-icon-themes`, Theme Sync's Python packages |
 | `kaizian-snapshots` | 6 KB | Snapper's root config, `apt-snapper`, snapshot and factory restore | `snapper`, `btrfs-progs` |
 | `kaizian-boot-limine` | 126 KB | Limine's EFI binary (pinned: `LIMINE_*` in versions.env), the kernel and initramfs hooks, `limine-snapper-sync`, the menu's look, `/etc/default/kaizian-limine` | `kaizian-core` |

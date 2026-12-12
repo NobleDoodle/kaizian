@@ -30,7 +30,7 @@ where it goes.
 - **Depends** of kaizian-desktop are generated from `packages/kaizian-desktop.list`, with
   `>= <backports version>` where the image takes backports.
 - **Versions** are stamped per package from the sources its files come from, so a desktop fix
-  does not re-download the 310 MB themes.
+  does not re-download the themes (239 MB) or icon sets (71 MB).
 - **Settings and Welcome:** the alpha `preinst` is gone (alpha installs are not migrated); both
   get the same `/usr` rewrite (Settings calls `limine-snapper-sync`).
 - **`debs/check-system.sh`** (new) and **`debs/check-apps.sh`** (alpha step removed).
@@ -38,8 +38,8 @@ where it goes.
   is now the decision (no alpha migration), section 8 lists per package what rename step 3 and a
   system-wide plugin folder must give it, section 9 the owner's items.
 
-Sizes: core 90 KB, desktop 8.6 MB, themes 310 MB, plugins 13 MB, snapshots 6 KB, boot-limine
-126 KB, metapackage 2 KB.
+Sizes: core 90 KB, desktop 8.6 MB, themes 239 MB, icon-themes 71 MB, plugins 13 MB, snapshots
+6 KB, boot-limine 126 KB, metapackage 2 KB.
 
 ## Commits
 
@@ -95,12 +95,11 @@ from packages has not been started in a VM; that needs the image to install the 
 
 ## For the Owner (Outside debs/)
 
-1. **Backports and apt.** Installing kaizian-desktop on plain Debian needs `-t trixie-backports`
-   for the whole transaction, not only for the backports names: Hyprland's backports libraries
-   (libelf1t64) clash with trixie's bluez and others otherwise. The image gets away with it
-   because `system_desktop_base` installs its base in Hyprland's backports transaction. For 5A
-   and the image from packages, decide: install with `-t trixie-backports`, or ship an apt pin
-   (kaizian-core could carry one).
+1. **Backports and apt (tested in round 3).** Without a pin, plain apt cannot add a package like
+   bluez next to backports' Hyprland, so a future kaizian-desktop Depends would break
+   `kaizian-update`. With trixie-backports pinned at 500 everything installs and updates with
+   plain apt. Decide: ship the pin in kaizian-core (recommended; PACKAGES.md §6 has the cost) or
+   keep installing with `-t trixie-backports` and never add such a Depends.
 2. **`kaizian-art-sync` writes into the tree** (`$TREE/default/plymouth/shutdown.png`, and
    `/var/lib/<old>/login/`). In a package that file is dpkg's: an upgrade puts the static one
    back, and art-sync redraws only when the display size changes. It should write to `/var/lib`
@@ -114,12 +113,32 @@ from packages has not been started in a VM; that needs the image to install the 
    Limine from `/usr/lib/kaizian/limine`.
 5. **`yaru-theme-icon` 26.10** (Ubuntu's, for Theme Sync's Yaru colors) is a Recommends until
    Kaizian's repository carries it.
-6. **kaizian-themes is 310 MB**, mostly Theme Sync's icon sets; splitting them into their own
-   package would keep theme updates smaller (one map rule and one recipe).
+6. **kaizian-themes is still 239 MB**, almost all of it the wallpapers (314 files). The icon sets
+   are their own package now (71 MB, round 3). Smaller wallpapers or a per-theme split would be
+   the next step if downloads matter.
 7. **The shim is in kaizian-desktop** (as the image installs it); moving it into `kaizian-compat`
    (4B) is one section of `packages.map` and a recipe.
 8. **System-wide plugin folder** (shell change): until it exists, kaizian-plugins puts the plugins
    into `/etc/skel` only, so existing accounts never get plugin updates from apt.
+
+## Round 3 (Asked For After the Report)
+
+**Icon sets split** (`57edb1a`): adw-gtk3, Reversal and WhiteSur moved from kaizian-themes into
+`kaizian-icon-themes` (71 MB), which kaizian-plugins (Theme Sync) depends on. My earlier estimate
+was wrong: the icon sets were not most of the 310 MB; the themes' wallpapers are (239 MB in 314
+files). Each system package is now stamped only from its own sources and the `chroot/` files
+whose steps install it, so a `chroot/` change no longer bumps every package. On the server
+(2 GB, official image): all ten packages build, and `check-system.sh` passes again (491,824
+paths identical, scripts, clean purge).
+
+**Backports answered** (`debs/check-backports.sh`, server, 2 GB): without a pin, plain apt cannot
+add bluez next to backports' Hyprland (it would need trixie's older libelf1t64), so the first
+kaizian-desktop update that adds such a Depends would break `kaizian-update`; `-t
+trixie-backports` at install does not prevent that. With trixie-backports pinned at 500, the same
+works, and every Kaizian package installs with plain apt, no `-t` (80 of 1,090 packages from
+backports; a later dist-upgrade moves one). Recommendation in PACKAGES.md §6: kaizian-core ships
+the pin and installers drop `-t`. Not shipped: it changes apt policy on every machine and the
+image has no pin today, so it is the owner's decision (item 1 above).
 
 ## What's Left
 
