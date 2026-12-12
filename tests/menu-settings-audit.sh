@@ -351,7 +351,6 @@ url_pending=(
     "extras/build.sh|github.com/omacom-io/omacalc"                                # 2H: the app forks
     "chroot/desktop.sh|omarchy-themes-backgrounds"                                # 2H: Kaizian's wallpapers
     "image/cache-prime.sh|omarchy-themes-backgrounds"                             # 2H: Kaizian's wallpapers
-    "base/shell/plugins/panels/speedtest/Panel.qml|speed.omarchy.org"             # 2H: the speed test client
 )
 if [[ $tree == "$REPO/base" ]]; then
     hits=$(git -C "$REPO" grep -nIiE --untracked "$url_pattern" -- ':!*.md' ':!NOTICE' ':!ROADMAP.md' ':!tests/omarchy-baseline.tsv' ':!tests/menu-settings-audit.sh' |

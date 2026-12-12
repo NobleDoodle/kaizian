@@ -153,7 +153,7 @@ Goal: Kaizian builds, installs and runs with nothing fetched from, called on or 
 - [x] **Examples and help text** that suggest `omarchy-*` repository names (`kaizian-plugin-add`, `kaizian-theme-install`, `kaizian-games-vibes-install`): Kaizian names.
 - [x] **Old experiment:** `tests/kaizian-trial*.sh` (and `server-run.sh --trial`) cloned Omarchy 4.6 to stage it on Debian: removed.
 - [ ] **Agent skill prose:** [skills/kaizian/kaizian.md](skills/kaizian/kaizian.md) still says everything underneath keeps Omarchy's names, which the rename made untrue; rewrite with the 2F prose pass.
-- [ ] **Speed test:** the panel runs `/usr/lib/kaizian/speedtest`, which nothing ships (upstream's client measured against `speed.omarchy.org`), so it fails today. Write the client against a neutral service and fix the panel's "measure again via" text.
+- [x] **Speed test:** the panel ran `/usr/lib/kaizian/speedtest`, which nothing shipped (upstream's client measured against `speed.omarchy.org`). Kaizian's own client, [files/kaizian-speedtest](files/kaizian-speedtest), measures against Cloudflare's public speed test with parallel streams (2 s warm-up, 5 s window); the image installs it. Package it with the desktop pieces in 3A.
 - [x] **Time servers:** the unused `timesyncd` drop-in naming `ntp.omarchy.org` is gone; Debian's own pool is the fallback.
 - [x] **Guard:** check 9 of [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh) fails on any Omarchy host or GitHub account (omacom, omacom-io, basecamp) outside Markdown, NOTICE, the roadmap and comment lines. Its `url_pending` list names what 2H still has to replace (app sources, wallpapers, the speed test) and fails on entries that no longer match, so it only shrinks.
 

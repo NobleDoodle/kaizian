@@ -11,7 +11,7 @@ mentions	base/bin	21
 mentions	base/default	12
 mentions	base/docs	17
 mentions	base/etc	1
-mentions	base/shell	19
+mentions	base/shell	18
 mentions	bin	2
 mentions	chroot	58
 mentions	debs	1
@@ -24,6 +24,6 @@ mentions	pkg	13
 mentions	plugins	62
 mentions	previews	1
 mentions	skills	113
-mentions	tests	47
+mentions	tests	46
 mentions	themes	1
 names	base/default	2

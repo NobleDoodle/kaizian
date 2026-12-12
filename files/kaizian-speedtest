@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Kaizian's speed test client: measure one direction of this connection.
+
+    speedtest down|up
+
+Prints the speed in Mbps, one value per line, about four times a second: the
+live rate during a short warm-up, then the average over the measurement
+window. The last line is the result. Exits 0 when it measured, 1 when it could
+not (nothing on stderr then, so the panel shows its own translated message),
+2 on bad usage.
+
+It runs as /usr/lib/kaizian/speedtest, started by kaizian-network-speedtest for
+the speed test panel. It measures against Cloudflare's public speed test
+(speed.cloudflare.com: no account, no key), with several parallel streams so
+one TCP connection's window does not cap a fast line. KAIZIAN_SPEEDTEST_URL
+points it elsewhere (a server with the same __down and __up paths).
+
+KAIZIAN_SPEEDTEST_PARENT_PID is the process that started the test: when it is
+gone, the client stops at once instead of using the line for nothing.
+"""
+
+import http.client
+import os
+import sys
+import threading
+import time
+import urllib.parse
+
+BASE = os.environ.get("KAIZIAN_SPEEDTEST_URL", "https://speed.cloudflare.com").rstrip("/")
+USER_AGENT = "kaizian-speedtest (+https://github.com/NobleDoodle/kaizian)"
+STREAMS = {"down": 6, "up": 4}
+REQUEST_BYTES = {"down": 25_000_000, "up": 10_000_000}
+CHUNK = 64 * 1024
+WARMUP = 2.0          # seconds of ramp-up the result leaves out
+WINDOW = 5.0          # seconds the result averages over
+TICK = 0.25           # seconds between printed values
+FIRST_BYTE = 8.0      # give up when nothing has moved by then
+TIMEOUT = 10.0        # socket timeout per request
+
+total = 0
+lock = threading.Lock()
+stop = threading.Event()
+
+
+def connect():
+    url = urllib.parse.urlsplit(BASE)
+    cls = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
+    return cls(url.netloc, timeout=TIMEOUT), url.path
+
+
+def count(n):
+    global total
+    with lock:
+        total += n
+
+
+def download():
+    while not stop.is_set():
+        try:
+            conn, prefix = connect()
+            conn.request("GET", f"{prefix}/__down?bytes={REQUEST_BYTES['down']}",
+                         headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"})
+            response = conn.getresponse()
+            if response.status != 200:
+                conn.close()
+                time.sleep(0.5)
+                continue
+            while not stop.is_set():
+                data = response.read(CHUNK)
+                if not data:
+                    break
+                count(len(data))
+            conn.close()
+        except (OSError, http.client.HTTPException):
+            time.sleep(0.5)
+
+
+def upload():
+    block = os.urandom(CHUNK)   # random, so nothing on the way can compress it
+    size = REQUEST_BYTES["up"]
+    while not stop.is_set():
+        try:
+            conn, prefix = connect()
+            conn.putrequest("POST", f"{prefix}/__up")
+            conn.putheader("User-Agent", USER_AGENT)
+            conn.putheader("Content-Type", "application/octet-stream")
+            conn.putheader("Content-Length", str(size))
+            conn.endheaders()
+            sent = 0
+            while sent < size and not stop.is_set():
+                piece = block[: min(CHUNK, size - sent)]
+                conn.send(piece)
+                sent += len(piece)
+                count(len(piece))
+            if sent >= size:
+                conn.getresponse().read()
+            conn.close()
+        except (OSError, http.client.HTTPException):
+            time.sleep(0.5)
+
+
+def parent_gone(parent):
+    return parent is not None and os.getppid() != parent
+
+
+def mbps(nbytes, seconds):
+    return nbytes * 8 / seconds / 1_000_000 if seconds > 0 else 0.0
+
+
+def main(argv):
+    if len(argv) != 2 or argv[1] not in STREAMS:
+        print("Usage: speedtest down|up", file=sys.stderr)
+        return 2
+    direction = argv[1]
+    try:
+        parent = int(os.environ["KAIZIAN_SPEEDTEST_PARENT_PID"])
+    except (KeyError, ValueError):
+        parent = None
+
+    worker = download if direction == "down" else upload
+    for _ in range(STREAMS[direction]):
+        threading.Thread(target=worker, daemon=True).start()
+
+    start = time.monotonic()
+    # Wait for the first bytes: connecting and TLS are not part of the speed.
+    while True:
+        time.sleep(0.05)
+        if parent_gone(parent):
+            return 1
+        with lock:
+            moved = total
+        if moved:
+            break
+        if time.monotonic() - start > FIRST_BYTE:
+            return 1
+
+    began = time.monotonic()
+    window_start = None
+    window_bytes = 0
+    last_time, last_bytes = began, moved
+    while True:
+        time.sleep(TICK)
+        if parent_gone(parent):
+            return 1
+        now = time.monotonic()
+        with lock:
+            seen = total
+        if window_start is None:
+            # Warm-up: the live rate over the last tick, so the dial moves.
+            print(f"{mbps(seen - last_bytes, now - last_time):.1f}", flush=True)
+            last_time, last_bytes = now, seen
+            if now - began >= WARMUP:
+                window_start, window_bytes = now, seen
+            continue
+        print(f"{mbps(seen - window_bytes, now - window_start):.1f}", flush=True)
+        if now - window_start >= WINDOW:
+            return 0
+
+
+if __name__ == "__main__":
+    try:
+        code = main(sys.argv)
+    except KeyboardInterrupt:
+        code = 1
+    stop.set()
+    sys.stdout.flush()
+    os._exit(code)   # the streams are daemon threads mid-transfer: do not wait for them
