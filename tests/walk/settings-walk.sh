@@ -14,8 +14,11 @@ vars=()
 while IFS= read -r -d '' kv; do
   case $kv in HOME=*|USER=*|LOGNAME=*|PATH=*|LANG=*|LC_*=*|XDG_*=*|WAYLAND_DISPLAY=*|HYPRLAND_INSTANCE_SIGNATURE=*|DBUS_SESSION_BUS_ADDRESS=*|KAIZIAN_*=*) vars+=("$kv") ;; esac
 done < /proc/$pid/environ
+# ydotool is not in the image (only an optional extra names it): the VM gets it from apt.
+command -v ydotoold >/dev/null || echo kaizian | sudo -S apt-get install -y -q ydotool >/dev/null 2>&1
+command -v ydotoold >/dev/null || { echo "settings-walk: could not install ydotool"; exit 1; }
 echo kaizian | sudo -S -b ydotoold --socket-path=/tmp/.ydotool_socket --socket-own="$(id -u):$(id -g)" >/dev/null 2>&1
-sleep 1; ls -l /tmp/.ydotool_socket || echo "settings-walk: no ydotool socket"
+sleep 1; [[ -S /tmp/.ydotool_socket ]] || { echo "settings-walk: ydotoold did not start"; exit 1; }
 env -i "${vars[@]}" qs -p /usr/share/kaizian/settings ipc call settings close >/dev/null 2>&1
 env -i "${vars[@]}" kaizian-toggle-idle stay-awake >/dev/null 2>&1
 env -i "${vars[@]}" WALK_IN_THROWAWAY_VM=1 KAIZIAN_SETTINGS_DIR="$HOME/kz/apps/settings" \
