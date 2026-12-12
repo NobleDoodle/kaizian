@@ -1,7 +1,7 @@
 #!/bin/bash
 # kaizian-browser-wrap --all | <command> <flags-file>
 #
-# Omarchy keeps each Chromium browser's switches (Wayland, the bundled extensions, video
+# Kaizian keeps each Chromium browser's switches (Wayland, the bundled extensions, video
 # decoding) in ~/.config/<browser>-flags.conf, which Arch's launchers read. Debian's
 # packages ship launchers that don't (chromium reads /etc/chromium.d; Brave Origin reads
 # nothing), so the switches never reached the browser. This puts a small launcher in front
@@ -10,7 +10,7 @@
 # --all after every transaction (/etc/apt/apt.conf.d/80kaizian-browser-wrap).
 set -euo pipefail
 
-# command | flags file Omarchy writes
+# command | flags file Kaizian writes
 BROWSERS=(
   "chromium|chromium-flags.conf"
   "google-chrome-stable|chrome-flags.conf"

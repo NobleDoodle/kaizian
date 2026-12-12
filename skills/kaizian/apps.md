@@ -7,7 +7,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Role | Default | Change it with |
 |------|---------|----------------|
 | Terminal | Ghostty | `kaizian default terminal <alacritty\|foot\|ghostty\|kitty>` |
-| Shell | fish (Kaizian's setup: Omarchy's prompt, tools and aliases) | `kaizian default shell <fish\|zsh\|bash>` |
+| Shell | fish (Kaizian's setup: its prompt, tools and aliases) | `kaizian default shell <fish\|zsh\|bash>` |
 | Browser | Brave Origin | `kaizian default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird\|vivaldi>` |
 | Editor (GUI and `$EDITOR`) | Plain | `kaizian default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
 | Dictation | Superwhisper | `kaizian default dictation <superwhisper\|voxtype\|hex>` |

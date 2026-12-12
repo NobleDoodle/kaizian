@@ -110,7 +110,7 @@ test("OEM input preserves legacy ID filtering and uses own keys even for prototy
 })
 
 test("missing OEM import falls back without retrying each refresh", () => {
-  const h = harness(() => { throw new Error("No MenuModel.js on this Omarchy") })
+  const h = harness(() => { throw new Error("No MenuModel.js on this system") })
   h.start()
   assert.equal(h.source.guardCompiler, null)
   assert.equal(h.guardProc.command[2], KaizianMenu.guardScript(h.source.tree))
@@ -245,7 +245,7 @@ function sandbox(t) {
   return root
 }
 
-// Opt in on Omarchy: NOBLERUNNER_QML_RUNNER=/usr/bin/qs node --test tests/kaizian-native-guards.test.js
+// Opt in on Kaizian: NOBLERUNNER_QML_RUNNER=/usr/bin/qs node --test tests/kaizian-native-guards.test.js
 test("real QML imports present, missing, broken, throwing and quoted-path OEM fixtures", { skip: !process.env.NOBLERUNNER_QML_RUNNER }, t => {
   const root = sandbox(t)
   const paths = {}

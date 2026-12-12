@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hex dictation (Omarchy: hex-bin) from the .deb on its newest GitHub release, checked
+# Hex dictation (upstream package: hex-bin) from the .deb on its newest GitHub release, checked
 # against the digest GitHub publishes.
 #   hex.sh present|install|remove        (install and remove as root)
 set -euo pipefail

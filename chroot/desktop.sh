@@ -19,7 +19,7 @@ MISE_KEY_FPR=24853EC9F655CE80B48E6C3A8B81C9D17413A06D
 MOZ_REPO=https://packages.mozilla.org/apt
 MOZ_KEY_URL=https://packages.mozilla.org/apt/repo-signing-key.gpg
 MOZ_KEY_FPR=35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
-# LocalSend: not in Debian; upstream's release .deb (Omarchy preinstalls it).
+# LocalSend: not in Debian; upstream's release .deb (preinstalled).
 LOCALSEND_VER=1.19.0
 LOCALSEND_SHA=f2cc2d1f8a2542799576e4c1cc61ed1f35c6a7dba2f375870e8500eab6fbfe66
 
@@ -199,7 +199,7 @@ desktop_wire() {
     # desktop entry claiming inode/directory: disktree, which Welcome then showed as the default.
     install -D -m 0644 "$D/applications/mimeapps.list" /usr/share/applications/mimeapps.list
     # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which
-    # Omarchy 4.6 uses: given --print-id it opened a terminal at every sign-in. Upstream's
+    # upstream 4.6 uses: given --print-id it opened a terminal at every sign-in. Upstream's
     # script at a pinned release replaces it (diverted, so Debian updates cannot undo it).
     local xte_tag=v0.14.4 xte_sha=80d6ea72054089b59356919e0391a1395460788d xte xte_deb
     local xte_cache=/var/cache/kaizian-build/downloads/xdg-terminal-exec-$xte_tag
@@ -498,7 +498,7 @@ desktop_welcome_app() {
 
 desktop_settings_app() {
     local d=/usr/share/kaizian/settings
-    [[ -d $KAIZIAN/shell/Commons && -d $KAIZIAN/shell/Ui ]] || die "no Omarchy shell modules in $KAIZIAN/shell"
+    [[ -d $KAIZIAN/shell/Commons && -d $KAIZIAN/shell/Ui ]] || die "no shell modules in $KAIZIAN/shell"
     rm -rf "$d"
     install -d "$d"
     cp -a --no-preserve=ownership "$HERE/apps/settings/." "$d/"
@@ -537,7 +537,7 @@ desktop_user() {
     done
     chown -R "$USERNAME:$USERNAME" "$u_home/.local"
     for step in theme.sh xcompose.sh region.sh input-method.sh default-keyring.sh hardware/vm-no-animations.sh; do
-        [[ -f $KAIZIAN/install/user/$step ]] || { warn "Omarchy has no install/user/$step any more"; continue; }
+        [[ -f $KAIZIAN/install/user/$step ]] || { warn "the tree has no install/user/$step any more"; continue; }
         runuser -u "$USERNAME" -- env -i HOME="$u_home" USER="$USERNAME" LOGNAME="$USERNAME" \
             PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin LANG="${LOCALE:-C.UTF-8}" \
             KAIZIAN_PATH="$KAIZIAN" KAIZIAN_INSTALL="$KAIZIAN/install" KAIZIAN_SETUP_CONTEXT=install \

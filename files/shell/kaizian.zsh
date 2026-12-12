@@ -1,4 +1,4 @@
-# Kaizian's zsh setup: what Omarchy's bash setup ($KAIZIAN_PATH/default/bash) gives bash,
+# Kaizian's zsh setup: what Kaizian's bash setup ($KAIZIAN_PATH/default/bash) gives bash,
 # for zsh: the environment, history and completion, mise, the starship prompt, zoxide, fzf
 # and the same aliases. Sourced from ~/.zshrc; put your own below that line.
 
@@ -27,7 +27,7 @@ bindkey '^[[B' history-beginning-search-forward
 if (( $+commands[mise] )); then
   eval "$(mise activate zsh)"
 fi
-# Omarchy's agent accounts wrap the agent commands: their folder goes first, after mise.
+# Kaizian's agent accounts wrap the agent commands: their folder goes first, after mise.
 _kz_accounts=$HOME/.local/state/kaizian/agent-accounts/bin
 [[ -d $_kz_accounts ]] && path=($_kz_accounts ${path:#$_kz_accounts})
 unset _kz_accounts
@@ -38,7 +38,7 @@ if (( $+commands[fzf] )); then
   source <(fzf --zsh 2>/dev/null)
 fi
 
-# Aliases, as Omarchy's bash has them ($KAIZIAN_PATH/default/bash/aliases).
+# Aliases, as Kaizian's bash has them ($KAIZIAN_PATH/default/bash/aliases).
 if (( $+commands[eza] )); then
   alias ls='eza -lh --group-directories-first --icons=auto'
   alias lsa='ls -a'

@@ -31,7 +31,7 @@ hl.env("XCURSOR_SIZE", "36")
 hl.env("HYPRCURSOR_SIZE", "36")
 
 -- Settings and Welcome (kaizian-settings, kaizian-welcome) are windows of their own: floated
--- and centered like Omarchy's own utility windows. Everything else about them is yours.
+-- and centered like the desktop's own utility windows. Everything else about them is yours.
 o.window({ class = "^(kaizian-settings|org\\.quickshell)$", title = "^Settings$" }, { float = true, center = true, size = { 1200, 820 } })
 o.window({ class = "^(kaizian-welcome|org\\.quickshell)$", title = "^Welcome$" }, { float = true, center = true, size = { 1040, 700 } })
 

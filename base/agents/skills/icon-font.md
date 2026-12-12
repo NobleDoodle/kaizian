@@ -52,7 +52,7 @@ The command prints these, and all of them matter:
 - Check the README line the command added, and give it a proper display name
   with `--label` if the glyph name is not the brand's name.
 
-The font is package-owned: `omarchy-settings` installs it to
+The font is package-owned: Kaizian's system files install it to
 `/usr/share/fonts/kaizian/kaizian.ttf`, so a new glyph reaches the desktop
 through a settings release, not through `kaizian update`. Between the merge and
 that release, a pulled checkout renders the new entry with no icon.

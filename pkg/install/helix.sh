@@ -1,6 +1,6 @@
 #!/bin/bash
 # Helix (not in Debian 13) from the .deb on its newest GitHub release, checked against the
-# digest GitHub publishes. Debian's name for the command is hx; Omarchy runs "helix".
+# digest GitHub publishes. Debian's name for the command is hx; upstream runs "helix".
 #   helix.sh present|install|remove        (install and remove as root)
 set -euo pipefail
 source "${KZ_PKG_DIR:-/usr/share/kaizian/pkg}/lib.sh"

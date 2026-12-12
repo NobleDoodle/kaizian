@@ -13,7 +13,7 @@ DEFAULT_BAR=io.github.nobledoodle.buoybar
 DEFAULT_BROWSER=brave-origin     # Brave Origin, from Brave's apt repository (pkg/repos/brave.repo)
 DEFAULT_TERMINAL=com.mitchellh.ghostty.desktop   # Ghostty, built by extras/build.sh
 DEFAULT_SHELL=fish                # zsh and bash are a choice away: kaizian default shell
-DEFAULT_MONO_FONT="Noto Mono"   # monospace: terminals, the bar, code (Omarchy ships JetBrainsMono Nerd Font)
+DEFAULT_MONO_FONT="Noto Mono"   # monospace: terminals, the bar, code (upstream ships JetBrainsMono Nerd Font)
 # Theme Sync's GTK 3 theme and its default icon set, from upstream (not in Debian).
 ADW_GTK3_VER=v6.5
 ADW_GTK3_SHA=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
@@ -43,7 +43,7 @@ defaults_themes() {
         rm -rf "${KAIZIAN:?}/themes/$t"
         cp -R "$HERE/themes/$t" "$KAIZIAN/themes/$t"
     done
-    # Omarchy's themes get pictures of Kaizian's desktop too, all the same but for the theme
+    # The built-in themes get pictures of Kaizian's desktop too, all the same but for the theme
     # (previews/shoot.sh makes them; Kaizian's own themes carry theirs).
     for t in "$HERE"/previews/themes/*.png; do
         r=$KAIZIAN/themes/$(basename "$t" .png)
@@ -57,7 +57,7 @@ defaults_themes() {
             warn "theme $t has no picture of Kaizian's desktop: run previews/shoot.sh"
     done
     chmod -R a+rX,go-w "$KAIZIAN/themes"
-    # A new install starts on Kaizian, whatever the region (Omarchy picks one per region).
+    # A new install starts on Kaizian, whatever the region (upstream picks one per region).
     for r in "$KAIZIAN"/default/regions/*/theme; do echo kaizian > "$r"; done
 }
 
@@ -304,7 +304,7 @@ PY_HYPR_LOOK
         printf '\n-- Kaizian: title bars, when kaizian-hyprbars is installed.\nrequire("hypr.kaizian-titlebars")\n' >> "$hl"
     grep -q 'require("hypr.kaizian-runner")' "$hl" ||
         printf '\n-- Kaizian: a tap of Super opens kaizian-runner.\nrequire("hypr.kaizian-runner")\n' >> "$hl"
-    # Terminals at size 10 (Omarchy's default is 9).
+    # Terminals at size 10 (upstream's default is 9).
     [[ -f $h/.config/foot/foot.ini ]] && sed -i -E 's/^(font=[^:,]*):size=[0-9.]+/\1:size=10/' "$h/.config/foot/foot.ini"
     [[ -f $h/.config/ghostty/config ]] && sed -i -E 's/^font-size = .*/font-size = 10/' "$h/.config/ghostty/config"
     [[ -f $h/.config/alacritty/alacritty.toml ]] && sed -i -E 's/^size = .*/size = 10/' "$h/.config/alacritty/alacritty.toml"

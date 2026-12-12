@@ -41,7 +41,7 @@ run_case() {   # run_case <group/option> <command...>
 
 browsers() {
     local b cmd desktop out flags
-    # option | command | desktop file | flags file Omarchy writes (- for none)
+    # option | command | desktop file | flags file Kaizian writes (- for none)
     for b in "chromium|chromium|chromium.desktop|chromium-flags.conf" \
              "chrome|google-chrome-stable|google-chrome.desktop|chrome-flags.conf" \
              "brave|brave-browser|brave-browser.desktop|brave-flags.conf" \
@@ -162,7 +162,7 @@ agents() {
     if as_user bash -c 'command -v pi' >/dev/null; then result PASS "agents/pi" "installed"
     else result FAIL "agents/pi" "$(tail -2 /results/agents-pi.log | tr '\n' ' ' | cut -c1-200)"; fi
     fi
-    result SKIP "agents/hermes" "Hermes runs from Omarchy's Hermes desktop app, not on Kaizian yet"
+    result SKIP "agents/hermes" "Hermes runs from upstream's Hermes desktop app, not on Kaizian yet"
     for a in openclaw; do
         want "$a" || continue
         run_case "agents/$a" as_user "kaizian-install-$a-cli" --now

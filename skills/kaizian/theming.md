@@ -25,7 +25,7 @@ A theme installed from a git repo keeps everything but what runs code: its
 
 To change how Kaizian themes an app for every theme, write the template rather
 than the theme: `~/.config/kaizian/themed/<config-name>.tpl` overrides the
-built-in one. See `docs/theming.md` in Omarchy's repository (github.com/omacom/omarchy).
+built-in one. See `/usr/share/kaizian/docs/theming.md`.
 
 ## Customizing a Stock Theme
 
@@ -85,11 +85,11 @@ kaizian branding screensaver <image|text|reset>
 ## On Kaizian
 
 - Kaizian's themes are `kaizian` (the default), `joyful`, `verdant` and `scotch`, beside
-  Omarchy's; `kaizian theme list` shows them all.
+  the built-in ones that came from upstream; `kaizian theme list` shows them all.
 - Theme Sync (`org.kaizian.chroma`, the `hyprchroma` service; no bar icon) carries the theme
-  into apps Omarchy's templates don't reach: browsers, GTK and Qt apps, and more. Its options,
+  into apps the theme templates don't reach: browsers, GTK and Qt apps, and more. Its options,
   and the apps still on the old theme, are in `kaizian-settings themesync`.
-- `kaizian font set <name>` changes the monospace font everywhere: Kaizian patches Omarchy's
+- `kaizian font set <name>` changes the monospace font everywhere: Kaizian patches the desktop's
   fontconfig rule so the chosen font wins on Debian's fontconfig.
 - The boot screen is Kaizian's own Plymouth splash. Lockscreen Settings can switch it to one
   of its designs; any Plymouth change is rebuilt into the initramfs with

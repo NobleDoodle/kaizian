@@ -14,7 +14,7 @@ set -uo pipefail
 
 state=$HOME/.local/state/kaizian/toggles
 marker=$state/ai-off                  # kaizian-toggle-enabled ai-off; holds the widget's place
-binds=$state/hypr/ai-off.lua          # loaded by Omarchy's hypr toggles, after every binding
+binds=$state/hypr/ai-off.lua          # loaded by the hypr toggles, after every binding
 apps=$HOME/.local/share/applications
 shell_json=$HOME/.config/kaizian/shell.json
 hidden_mark="# kaizian-ai-off"          # the line above the NoDisplay this adds (no comments after values)

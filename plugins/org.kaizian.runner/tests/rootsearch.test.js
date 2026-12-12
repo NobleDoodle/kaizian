@@ -68,7 +68,7 @@ test("launching bumps frecency and teaches the query (Phase 1 accept)", () => {
   assert.deepEqual(titles(results("web", c)[0]).slice(0, 2), ["Firefox", "Chromium"])
 })
 
-test("deep Omarchy items only appear while searching, with breadcrumbs", () => {
+test("deep menu items only appear while searching, with breadcrumbs", () => {
   const empty = results("")
   const all = empty.flatMap((s) => s.rows.map((r) => r.candidate.title))
   assert.ok(all.includes("System") && all.includes("Trigger"))

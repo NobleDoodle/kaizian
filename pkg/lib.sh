@@ -140,10 +140,10 @@ kz_deb_from_tree() {
 
 kz_deb_installed() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii* ]]; }
 
-# kz_agent_path <command>: where the agent's command is, outside Omarchy's account shims.
+# kz_agent_path <command>: where the agent's command is, outside Kaizian's account shims.
 kz_agent_path() { type -aP "$1" 2>/dev/null | grep -vFm1 /kaizian/agent-accounts/bin/; }
 
-# kz_present <name>: 0 when Omarchy may consider the package installed.
+# kz_present <name>: 0 when Kaizian may consider the package installed.
 kz_present() {
     local d
     kz_resolve "$1"
@@ -193,7 +193,7 @@ kz_agent_install() {   # kz_agent_install <command> <recipe>
             MISE_MINIMUM_RELEASE_AGE=0 mise use -g --quiet "$tool" || return 1
             mise reshim >/dev/null 2>&1 || true
             # A link to mise's shim puts the command on PATH even where mise is not activated
-            # (launchers, Omarchy's checks), and keeps working across upgrades.
+            # (launchers, Kaizian's checks), and keeps working across upgrades.
             shim=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims/$cmd
             [[ -x $shim ]] || { echo "kaizian-pkg-add: $tool installed no $cmd" >&2; return 1; }
             ln -sfn "$shim" "$HOME/.local/bin/$cmd"

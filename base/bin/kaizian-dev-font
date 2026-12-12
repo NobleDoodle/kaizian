@@ -656,7 +656,7 @@ def main():
         print('  - check the new line in %s' % os.path.relpath(readme))
     print('  - point a menu entry at it: "icon":"%s","iconFont":"kaizian"' % chr(cp))
     print('  - the font is package-owned, so it reaches the desktop through an')
-    print('    omarchy-settings release, not through kaizian update')
+    print('    Kaizian package release (kaizian-desktop), not through a copy')
 
 
 if __name__ == '__main__':

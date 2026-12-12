@@ -1,5 +1,5 @@
 #!/bin/bash
-# Grok CLI (Omarchy: grok-cli) for the desktop user: the stable release xAI names at
+# Grok CLI (upstream package: grok-cli) for the desktop user: the stable release xAI names at
 # x.ai/cli/stable. xAI publishes no checksum for it, so it is fetched over HTTPS from xAI's
 # own bucket only, as its own installer does. Into ~/.local.
 set -euo pipefail

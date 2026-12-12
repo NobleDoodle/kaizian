@@ -1,4 +1,4 @@
-# Kaizian's fish setup: what Omarchy's bash setup ($KAIZIAN_PATH/default/bash) gives bash,
+# Kaizian's fish setup: what Kaizian's bash setup ($KAIZIAN_PATH/default/bash) gives bash,
 # for fish: the environment, mise, the starship prompt, zoxide, fzf and the same aliases.
 # Loaded from ~/.config/fish/conf.d/kaizian.fish; put your own in ~/.config/fish/config.fish.
 
@@ -19,7 +19,7 @@ set -g fish_greeting ""
 if command -q mise
     mise activate fish | source
 end
-# Omarchy's agent accounts wrap the agent commands: their folder goes first, after mise.
+# Kaizian's agent accounts wrap the agent commands: their folder goes first, after mise.
 if test -d $HOME/.local/state/kaizian/agent-accounts/bin
     fish_add_path --global --move --prepend $HOME/.local/state/kaizian/agent-accounts/bin
 end
@@ -30,7 +30,7 @@ if command -q fzf
     fzf --fish 2>/dev/null | source
 end
 
-# Aliases, as Omarchy's bash has them ($KAIZIAN_PATH/default/bash/aliases).
+# Aliases, as Kaizian's bash has them ($KAIZIAN_PATH/default/bash/aliases).
 if command -q eza
     alias ls 'eza -lh --group-directories-first --icons=auto'
     alias lsa 'ls -a'

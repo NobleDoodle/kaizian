@@ -26,7 +26,7 @@ generator=/usr/bin/kaizian-locale-generate
 # -l` alone only says a command is permitted, which the blanket %wheel rule
 # answers yes to; the long listing prints the matched entry's tags, so
 # !authenticate is the grant and nothing else. Under -n it prompts for
-# nothing, so a machine whose omarchy-settings predates the grant falls
+# nothing, so a machine whose system files predate the grant falls
 # through to a prompt instead of failing.
 generator_is_passwordless() {
   sudo -n -l -l "$generator" "$1" 2>/dev/null | grep -q '!authenticate'

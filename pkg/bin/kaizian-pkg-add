@@ -2,7 +2,7 @@
 # Kaizian's package command (see /usr/share/kaizian/pkg/lib.sh).
 source /usr/share/kaizian/pkg/lib.sh
 
-# Install the named packages that are missing. Like Omarchy's, it queues instead while
+# Install the named packages that are missing. Like upstream's, it queues instead while
 # KAIZIAN_PKG_DEFER=1 (updates and migrations), and flushes the queue on the next call.
 if [[ ${KAIZIAN_PKG_DEFER:-} == "1" && -n ${KAIZIAN_PKG_QUEUE_FILE:-} ]]; then
   (( $# == 0 )) && exit 0

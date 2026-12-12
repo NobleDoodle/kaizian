@@ -1,5 +1,5 @@
 #!/bin/bash
-# Muse (Omarchy: muse-code) for the desktop user: the stable channel's release from Meta's
+# Muse (upstream package: muse-code) for the desktop user: the stable channel's release from Meta's
 # manifest, checked against the SHA-256 the manifest gives. Into ~/.local.
 set -euo pipefail
 [[ ${1:-} == install ]] || { echo "usage: $0 install" >&2; exit 2; }

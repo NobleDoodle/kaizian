@@ -5,7 +5,7 @@
 #   previews/shoot.sh [theme...]       default: every theme
 #
 #   themes/<theme>/preview.png         Kaizian's own themes
-#   previews/themes/<theme>.png        Omarchy's; defaults_themes (chroot/defaults.sh) puts
+#   previews/themes/<theme>.png        the built-in themes'; defaults_themes (chroot/defaults.sh) puts
 #                                      them over the previews that come with those
 #
 # The desktop is the system image's: out/rootfs.squashfs, or the one on the newest

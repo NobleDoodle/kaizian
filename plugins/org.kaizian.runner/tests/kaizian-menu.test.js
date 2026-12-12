@@ -76,7 +76,7 @@ test("only a bare summon is run in-process", () => {
 })
 
 const shipped = path.join(process.env.KAIZIAN_PATH || "/usr/share/kaizian", "default/kaizian/kaizian-menu.jsonc")
-test("the installed Omarchy menu parses completely", { skip: !fs.existsSync(shipped) }, () => {
+test("the installed Kaizian menu parses completely", { skip: !fs.existsSync(shipped) }, () => {
   const r = M.parse(fs.readFileSync(shipped, "utf8"))
   assert.equal(r.error, "")
   assert.ok(r.items.length > 300, "expected the full menu, got " + r.items.length)

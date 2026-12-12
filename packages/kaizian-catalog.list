@@ -79,7 +79,7 @@ gum                            apt                 gum
 gvfs-backends                  apt                 gvfs-backends
 herdr                          build                                               # 0.9.5, Rust (backports) + pinned Zig 0.16 as a build tool
 hype                           dropped                                             # not shipped on Kaizian
-hyprland                       bp                  hyprland                        # 0.55.2 (Omarchy pins 0.57.2): see patches/
+hyprland                       bp                  hyprland                        # 0.55.2 (upstream pins 0.57.2): see patches/
 hyprland-guiutils              bp                  hyprland-guiutils
 hyprland-preview-share-picker  later                                               # not in Debian
 hyprpicker                     bp                  hyprpicker
@@ -89,7 +89,7 @@ inetutils                      apt                 inetutils-telnet inetutils-ft
 inotify-tools                  apt                 inotify-tools
 inxi                           apt                 inxi
 jq                             apt                 jq
-kmscon                         later                                               # Debian has 10.0.4 (backports); Omarchy 4.6 console setup still to test
+kmscon                         later                                               # Debian has 10.0.4 (backports); upstream 4.6 console setup still to test
 lazygit                        apt                 lazygit
 less                           apt                 less
 libreoffice-fresh              later                                               # Debian has 26.8 (backports); big
@@ -144,7 +144,7 @@ qml6-module-qtmultimedia       apt                 qml6-module-qtmultimedia
 qt6-svg-plugins                apt                 qt6-svg-plugins
 qt6-wayland                    apt                 qt6-wayland
 qtengine                       build                                               # 0.2.4, CMake against Debian's Qt 6.8 + KDE Frameworks 6
-quickshell                     bp                  quickshell                      # 0.3.0 (Omarchy: patched 0.3.2): see patches/
+quickshell                     bp                  quickshell                      # 0.3.0 (upstream: patched 0.3.2): see patches/
 ripgrep                        apt                 ripgrep
 rtkit                          apt                 rtkit
 ruby                           apt                 ruby
@@ -156,7 +156,7 @@ starship                       apt                 starship
 superwhisper                   none                                                # Kaizian dictates with Voxtype (chroot/defaults.sh)
 sway                           apt                 sway                            # kaizian-splash needs it in the initramfs
 system-config-printer          apt                 system-config-printer
-systemd-coredump               apt                 systemd-coredump                # part of Arch's systemd; Omarchy's crash capture reads its journal entries
+systemd-coredump               apt                 systemd-coredump                # part of Arch's systemd; Kaizian's crash capture reads its journal entries
 fonts-terminus                 apt                 fonts-terminus
 tesseract-ocr                  apt                 tesseract-ocr
 tesseract-ocr-eng              apt                 tesseract-ocr-eng
@@ -190,7 +190,7 @@ x11-xserver-utils              apt                 x11-xserver-utils
 yt-dlp                         apt                 yt-dlp
 zbar-tools                     apt                 zbar-tools
 zoxide                         apt                 zoxide
-gawk                           apt                 gawk                            # Omarchy's awk is gawk (RT); Debian's default is mawk
+gawk                           apt                 gawk                            # The desktop's awk is gawk (RT); Debian's default is mawk
 curl                           apt                 curl
 lua5.4                         apt                 lua5.4
 libnotify-bin                  apt                 libnotify-bin
@@ -259,7 +259,7 @@ dolphin                        apt                 dolphin kio-extras
 nautilus                       apt                 nautilus                        # in the image: the default file manager
 zed                            agent               zed script:https://zed.dev/install.sh # Zed's own installer, into ~/.local
 omazed                         build                                               # 2.3.0, in the image (extras/build.sh)
-emacs-pgtk                     apt                 emacs-pgtk                      # Omarchy's Emacs setup is in the image (extras/build.sh)
+emacs-pgtk                     apt                 emacs-pgtk                      # The omarchy-emacs setup is in the image (extras/build.sh)
 sublime-text-4                 script              sublime-text                    # Sublime's signed index checked with GnuPG (pkg/install/sublime-text.sh)
 visual-studio-code             repo:vscode         code
 cursor                         repo:cursor         cursor

@@ -67,7 +67,7 @@ clones it straight into `~/.config/kaizian/plugins/<id>/`; updating is a
 fast-forward pull:
 
 ```bash
-kaizian plugin add https://github.com/acme/omarchy-weather.git
+kaizian plugin add https://github.com/acme/kaizian-weather.git
 kaizian plugin update                # fetches, shows a diff, fast-forwards
 kaizian plugin remove acme.weather
 ```
@@ -104,7 +104,7 @@ The lower-level IPC methods remain available through `kaizian-shell shell ...`.
 
 ## Keeping the clock current
 
-The clock's `WallClock` moves only on its next whole-minute tick (whole-second with a seconds format), and its Qt timer counts on `CLOCK_MONOTONIC`. So after a resume, a stepped clock or a new timezone the label keeps the old time until that tick, up to a minute later. `kaizian-clock-resync.timer` closes that gap without a process or a poll. `omarchy-settings` ships it and `kaizian-clock-resync.service` in `/usr/lib/systemd/user`; first-run enables the timer on new installs and a migration enables it on existing ones.
+The clock's `WallClock` moves only on its next whole-minute tick (whole-second with a seconds format), and its Qt timer counts on `CLOCK_MONOTONIC`. So after a resume, a stepped clock or a new timezone the label keeps the old time until that tick, up to a minute later. `kaizian-clock-resync.timer` closes that gap without a process or a poll. Kaizian's system files ship it and `kaizian-clock-resync.service` in `/usr/lib/systemd/user`; first-run enables the timer on new installs and a migration enables it on existing ones.
 
 `OnClockChange=yes` makes the user manager wait on a `timerfd` created with `TFD_TIMER_CANCEL_ON_SET`. The kernel cancels that timerfd when `CLOCK_REALTIME` jumps against `CLOCK_MONOTONIC`, which a resume from suspend, an NTP step, `settimeofday` and `timedatectl set-time` all do. `OnTimezoneChange=yes` fires when `/etc/localtime` is replaced or relinked, which `timedatectl set-timezone` and `ln -sf` both do. The timer starts the service, which runs `kaizian-shell -q kaizian.clock resync`.
 

@@ -280,7 +280,7 @@ monitor_state() {
           height: $live.height,
           refreshRate: $live.refreshRate,
           # What the display is running, when it is here: a rule can be
-          # overridden after it is applied (Omarchy re-applies its monitor
+          # overridden after it is applied (the shell re-applies its monitor
           # panel on every config reload), and the page once said 1080p over a
           # panel running 720p. Else what was set here, else their config.
           mode: ($live.mode // $ours.mode // $theirs.mode // "preferred"),
@@ -358,16 +358,16 @@ monitor_settings() {
   jq -c --arg n "$1" '(.monitors // {}) | .[$n] // {}' <<<"$(read_store)"
 }
 
-# ------------------------------------------------ Omarchy's monitor panel store
+# ------------------------------------------------ the shell's monitor panel store
 #
-# Omarchy's monitor panel keeps choices of its own, one line per physical
+# The shell's monitor panel keeps choices of its own, one line per physical
 # monitor in ~/.local/state/kaizian/monitors/settings (mode, position, scale,
 # transform, identity; see default/hypr/monitor-settings.lua), and applies them
 # on every config reload after our rule, by connector name. So whatever it
 # holds wins: a scale saved there once, with no mode, put the Latitude's panel
 # back at 720p a second after this page set 1080p. The line for a display is
 # therefore kept saying what this page set — and taken out when the display is
-# handed back. A display that is off is left alone: Omarchy has no word for off.
+# handed back. A display that is off is left alone: the panel has no word for off.
 monitor_kaizian_sync() {
   local key=$1 entry=${2:-'{}'} output identity file line tmp
   command -v kaizian-hyprland-monitor-identity >/dev/null 2>&1 || return 0
@@ -489,9 +489,9 @@ monitor_set() {
   # 1.0 the moment a resolution was picked. Whatever the user did not set is
   # filled in with what the display is doing now, so the rule says all of it.
   #
-  # Omarchy's own line for the display is written first: storing re-renders our
+  # The panel's own line for the display is written first: storing re-renders our
   # Lua, Hyprland reloads its config the moment that file changes, and the
-  # reload applies Omarchy's saved choice after ours.
+  # reload applies the panel's saved choice after ours.
   local entry
   entry=$(jq -c --arg n "$name" --arg f "$field" --argjson v "$json" \
     --argjson now "$(monitor_in_force "$name")" \

@@ -115,7 +115,7 @@ The default apps are Ghostty (with fish as the shell), Brave Origin, Plain (edit
 
 ## Command Discovery
 
-Kaizian ships a single `kaizian` CLI that dispatches to all `kaizian-*` binaries via `kaizian <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `kaizian-*` binaries (and their old `omarchy-*` names) still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `kaizian-debug --no-sudo --print` directly. On a package install it lives outside the directory the `omarchy` router searches, so `kaizian debug` can fail there with "Unknown Kaizian command".
+Kaizian ships a single `kaizian` CLI that dispatches to all `kaizian-*` binaries via `kaizian <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `kaizian-*` binaries (and their old `omarchy-*` names) still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `kaizian-debug --no-sudo --print` directly. On a package install it lives outside the directory the `kaizian` router searches, so `kaizian debug` can fail there with "Unknown Kaizian command".
 
 ```bash
 # List every documented command and its summary (--all includes hidden commands)

@@ -6,7 +6,7 @@ const { execFileSync } = require("node:child_process")
 
 // The repo root is what `kaizian plugin add` installs. These mirror
 // kaizian-plugin-validate and the marketplace's SUBMISSION.md, so CI catches
-// a broken listing without Omarchy installed.
+// a broken listing without Kaizian installed.
 const root = path.join(__dirname, "..")
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"))
 

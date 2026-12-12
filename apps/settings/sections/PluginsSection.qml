@@ -443,7 +443,7 @@ Ui.SectionBody {
       Ui.FormField {
         id: urlField
         label: "Git URL"
-        placeholder: "https://github.com/acme/omarchy-weather"
+        placeholder: "https://github.com/acme/kaizian-weather"
         error: text.trim() === "" ? "Give it a git URL."
           : /\s/.test(text.trim()) ? "A git URL cannot contain spaces."
           // Refused before it is sent anywhere: the address would travel as

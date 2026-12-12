@@ -645,7 +645,7 @@ async function main() {
   const renameImage = await capture("space-rename", "Rename space")
   record("Inline editor names a space", renamed && missionNamed === "hjkl1",
     `Omission: ${missionNamed}`, renameImage)
-  record("Named space synchronizes to Omarchy bar", barNamed === "hjkl1",
+  record("Named space synchronizes to the bar", barNamed === "hjkl1",
     `bar: ${barNamed}`, renameImage)
   await renameSpace(fixtureA, "")
   // Add and remove controls, including bar state.

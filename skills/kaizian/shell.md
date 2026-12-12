@@ -83,7 +83,7 @@ setting `idle.lock` to `600`.
 ## On Kaizian
 
 - The bar is **Buoybar** (`io.github.nobledoodle.buoybar`), a floating bar; `kaizian bar ...`
-  edits its layout like the stock bar's. `kaizian bar reset` goes back to Omarchy's built-in
+  edits its layout like the stock bar's. `kaizian bar reset` goes back to Kaizian's built-in
   bar, not Kaizian's; Kaizian's layout is in the Kaizian repository's `chroot/defaults.sh`.
 - **Pocket** (`jrmmhm.pocket`) is the bar's one drawer: the widgets in its `members` stay
   hidden until the pointer is on it. Tuck a widget away by dragging it onto Pocket, or with

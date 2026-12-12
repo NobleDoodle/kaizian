@@ -119,9 +119,9 @@ mkdir -p "${config%/*}"
 # text_mode = false: Kaizian's greetd leaves the console in the graphics mode
 # the boot splash left it in, for the greeter and every session ("The handoff
 # to the desktop" in docs/boot-splash.md). A greetd without the key ignores it.
-# The sessions' PAM service ships in omarchy-settings, and greetd won't start
-# if the service it names is missing, so this names it only once
-# omarchy-settings has installed it.
+# The sessions' PAM service ships with Kaizian's system files, and greetd won't
+# start if the service it names is missing, so this names it only once it is
+# installed.
 {
   echo "# The login screen and autologin, written by kaizian-system-login: run it"
   echo "# again to change them rather than editing this file."

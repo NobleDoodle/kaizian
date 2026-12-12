@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds the pieces of Omarchy's package set that Debian does not carry, each in a fresh
+# Builds the pieces of Kaizian's package set that Debian does not carry, each in a fresh
 # Debian 13 container with Debian's own toolchain (trixie, plus trixie-backports where
 # a newer one is needed). Every source is pinned: a release tarball checked by sha256
-# (the same sum omacom/omarchy-pkgs or Arch uses) or a git tag checked against its commit.
+# (the same sum upstream's packaging uses) or a git tag checked against its commit.
 #
 # Output, per piece, in out/extras/<name>/:
 #   root/      the files, laid out from / (the installer copies this tree into place)
@@ -93,7 +93,7 @@ true
 EOS
     ;;
     ttfx) cat <<'EOS'
-# Omarchy's terminal text effects (the lock screen's ttfx designs draw with it).
+# Terminal text effects (Kaizian's ttfx fork; the lock screen's ttfx designs draw with it).
 CARGO_BUILD_JOBS=2 cargo build --release --locked
 install -D -m 0755 target/release/ttfx "$R/usr/bin/ttfx"
 install -D -m 0644 LICENSE "$R/usr/share/doc/ttfx/LICENSE"
@@ -212,7 +212,7 @@ echo "libgtk4-layer-shell0" >> /out/DEPENDS.extra
 EOS
     ;;
     omazed) cat <<'EOS'
-# Omarchy's Zed theming (kaizian-install-editor-zed runs "omazed setup"): scripts only.
+# Zed theming from omazed (kaizian-install-editor-zed runs "omazed setup"): scripts only.
 install -D -m 0755 omazed "$R/usr/bin/omazed"
 install -D -m 0755 omazed-generator.sh "$R/usr/bin/omazed-generator.sh"
 install -D -m 0644 omazed-theme.tpl "$R/usr/bin/omazed-theme.tpl"
@@ -222,7 +222,7 @@ echo "jq perl" >> /out/DEPENDS.extra
 EOS
     ;;
     openclaw) cat <<'EOS'
-# OpenClaw's seed, as Omarchy's openclaw package lays it out: the npm release and the
+# OpenClaw's seed, as upstream's openclaw package lays it out: the npm release and the
 # installer that came with it. kaizian-install-openclaw-cli installs the runtime from it.
 install -D -m 0644 /tmp/src.tar.gz "$R/usr/share/openclaw/openclaw.tgz"
 install -D -m 0644 -t "$R/usr/share/openclaw" scripts/install-*.sh
@@ -231,7 +231,7 @@ install -D -m 0644 LICENSE "$R/usr/share/doc/openclaw/LICENSE"
 EOS
     ;;
     omarchy-emacs) cat <<'EOS'
-# Omarchy's Emacs setup (kaizian-install-editor-emacs): config, theme hooks and scripts.
+# The omarchy-emacs setup (scottjones; kaizian-install-editor-emacs): config, theme hooks and scripts.
 d=$R/usr/share/omarchy-emacs
 install -d -m 0755 "$d/config/themes"
 install -D -m 0644 config/init.el "$d/config/init.el"
@@ -272,7 +272,7 @@ rm -rf frontend/node_modules
 EOS
     ;;
     herdr) cat <<'EOS'
-# Zig is a build tool here only (herdr links a Zig-built library); pinned like Omarchy's PKGBUILD.
+# Zig is a build tool here only (herdr links a Zig-built library); pinned like upstream's PKGBUILD.
 curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz
 echo "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00  /tmp/zig.tar.xz" | sha256sum -c -
 mkdir -p /tmp/zig && tar -xJf /tmp/zig.tar.xz -C /tmp/zig --strip-components=1

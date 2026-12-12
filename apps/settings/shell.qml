@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 
 // Kaizian Settings as an application of its own: `qs -p /usr/share/kaizian/settings`,
-// started by kaizian-settings. Commons and Ui are links to the Omarchy shell's own
+// started by kaizian-settings. Commons and Ui are links to the Kaizian shell's own
 // modules, so the window takes the theme, the fonts and the text size the shell
 // uses without being part of the shell.
 ShellRoot {
