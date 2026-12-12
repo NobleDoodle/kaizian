@@ -1,6 +1,7 @@
 # Lane 3A Report, Round 2: Kaizian's Own Packages
 
-Branch `lane/3a-packages`, on dev at `80fbf40`. Only `debs/` changed. `tests/menu-settings-audit.sh`
+Branch `lane/3a-packages`, started on dev at `80fbf40`; dev with rename steps 3 and 4 (`5dac118`)
+merged in at `76c15cd` (no conflicts). Only `debs/` changed. `tests/menu-settings-audit.sh`
 passes; no file in debs/ adds an upstream-name mention.
 
 ## What Was Built
@@ -46,17 +47,19 @@ Sizes: core 90 KB, desktop 8.6 MB, themes 310 MB, plugins 13 MB, snapshots 6 KB,
 recipes and build target · `90f9510` check-system.sh · `8109cf9` check-apps.sh without alpha ·
 `6e8cc33` moved commands win over tree links · `a9a570f` PACKAGES.md · `417803f` diverted files
 outside /etc, the check installs as the image does · `8b2e190` no SIGPIPE in the Depends step ·
-`7e2946d` faster check, docs installed · and this report.
+`7e2946d` faster check, docs installed · `76c15cd` merge of dev (rename steps 3 and 4) · `846b7cb`
+the shim's old paths through `$OLD` · `1abf1a2` two xz threads (2 GB cap) · and this report.
 
 ## How It Was Tested
 
-Built locally (rootless podman, Debian 13 amd64 `trixie-slim`, 3 GB cap) from a clone of
-`417803f`, then `debs/check-system.sh` in a clean Debian 13 container (3 GB cap), with
-`kaizian-archive-keyring` and 2E's `xdg-terminal-exec` 0.14.4 copied from the server's ISO build
-output:
+Built locally (rootless podman, Debian 13 amd64 `trixie-slim`, 3 GB cap) from a clone, then
+`debs/check-system.sh` in a clean Debian 13 container (3 GB cap), with `kaizian-archive-keyring`
+and 2E's `xdg-terminal-exec` 0.14.4 copied from the server's ISO build output. Twice: before the
+rename merge (`417803f`, 491,829 paths) and after it (`846b7cb`, the renamed tree, 491,827
+paths); both times every check passed:
 
 ```
-ok    the packages install what the image installs (491829 paths: type, mode, content, link)
+ok    the packages install what the image installs (491827 paths: type, mode, content, link)
 ok    sudo rules parse / wheel group / umask 022 (login.defs)
 ok    masked NetworkManager-wait-online, hypridle, hyprpaper, hyprpolkitagent, mako, swayosd-server
 ok    enabled hyprchromad.service
@@ -67,9 +70,16 @@ The whole desktop package set installs through kaizian-desktop's Depends. "Same 
 means byte-identical to what the image's steps wrote, after the `/usr` rewrite; one file is
 excluded because postinst redraws it (below).
 
-**On the server:** a first build at 2 GB stopped with exit 141 (the SIGPIPE fixed in `8b2e190`);
-the rebuild at `7e2946d` is running at the time of writing (`/var/tmp/kz-3a/build3.log`), see the
-addendum. Two other runs were not started or were stopped because an ISO build was running.
+After the merge the packages carry the new names: `/usr/share/kaizian` as the tree with
+Kaizian's own pieces beside it, `KAIZIAN_PATH` in the scripts, the shim's old command names,
+`/usr/share/<old>` and `~/.config/<old>` (in `/etc/skel`) as links in kaizian-desktop, as the
+image installs them. Nothing in debs/ needed a change but one map rule (`$OLD`, read from
+`compat/commands.list`).
+
+**On the server** (rootless, 2 GB, the official `debian:trixie`): the first build stopped with
+exit 141 (SIGPIPE in the Depends step, `8b2e190`), a second packed everything but kaizian-themes
+(xz killed at 2 GB, `1abf1a2`); see the addendum for the last run. Two runs were not started or
+were stopped because an ISO build was running.
 
 Not tested: a boot. The packages install and purge cleanly in a container, but the desktop
 from packages has not been started in a VM; that needs the image to install the packages first.
@@ -97,10 +107,8 @@ from packages has not been started in a VM; that needs the image to install the 
    Kaizian's repository carries it.
 6. **kaizian-themes is 310 MB**, mostly Theme Sync's icon sets; splitting them into their own
    package would keep theme updates smaller (one map rule and one recipe).
-7. **After step 3:** with the tree at `/usr/share/kaizian`, the apps (`settings`, `welcome`), core
-   (`pkg/`, `menu-guards.sh`...) and the tree share one folder. `packages.map` is ordered so the
-   specific rules win, but the base tree must not ship folders with those names; the first build
-   after step 3 shows it (a clash fails the build).
+7. **The shim is in kaizian-desktop** (as the image installs it); moving it into `kaizian-compat`
+   (4B) is one section of `packages.map` and a recipe.
 8. **System-wide plugin folder** (shell change): until it exists, kaizian-plugins puts the plugins
    into `/etc/skel` only, so existing accounts never get plugin updates from apt.
 
@@ -109,7 +117,5 @@ from packages has not been started in a VM; that needs the image to install the 
 - The server build and check (addendum below, or rerun: `PODMAN=podman debs/build.sh system
   settings welcome`, then `PODMAN=podman debs/check-system.sh` with the keyring and
   xdg-terminal-exec packages in `out/debs`).
-- The first build after rename steps 3 and 4 (paths through `chroot/desktop.sh`; nothing in debs/
-  should need to change, `packages.map` excepted if new kinds of files appear).
 - A VM install from packages, once the image installs them (I'd need a throwaway QEMU VM; the
   owner's VirtualBox VMs were not touched).
