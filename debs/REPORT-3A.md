@@ -149,9 +149,10 @@ from packages has not been started in a VM; that needs the image to install the 
    Limine from `/usr/lib/kaizian/limine`.
 5. **`yaru-theme-icon` 26.10** (Ubuntu's, for Theme Sync's Yaru colors) is a Recommends until
    Kaizian's repository carries it.
-6. **kaizian-themes is still 239 MB**, almost all of it the wallpapers (314 files). The icon sets
-   are their own package now (71 MB, round 3). Smaller wallpapers or a per-theme split would be
-   the next step if downloads matter.
+6. **kaizian-themes is still 239 MB**, almost all of it wallpapers: about 146 MB from Kaizian's
+   own verdant, scotch and joyful (`themes/`), about 83 MB from kaizian-wallpapers (round 7).
+   The icon sets are their own package (71 MB, round 3). Resizing or recompressing the three
+   own themes' pictures is the next step if downloads matter.
 7. **The shim is in kaizian-desktop** (as the image installs it); moving it into `kaizian-compat`
    (4B) is one section of `packages.map` and a recipe.
 8. **Group-writable files in the image:** `desktop_tree` and friends use `cp -a` and keep the
@@ -267,6 +268,23 @@ and gave a byte-identical package (sha256 `c3c7e3fc9b2cc92b...` both times). Ref
 a stub podman: no kept harvest, a stale key, uncommitted sources, an unknown package name.
 `debs/check-system.sh` on the result passed as before (491,824 paths identical, the pin covers all
 57 packages from backports, backports as a whole at its default priority, scripts, clean purge).
+
+## Round 7: the Wallpaper and App Forks (dev `09bb3ec`)
+
+Merged dev (fast-forward). The wallpapers now come from `NobleDoodle/kaizian-wallpapers`
+(`BG_VER` 2026.12.11), so the harvest's fetch no longer touches upstream's repository; one map
+change: their license is at `/usr/share/doc/kaizian-wallpapers` (`86bc98b`). On the server
+(2 GB, official image): full build 560 s; check-system and check-apps pass as before (491,824
+paths identical, the pin covers all 57 backports packages, clean purge; Settings and Welcome 159
+paths).
+
+**kaizian-themes did not shrink** (238,955,700 bytes, 314 paths, as before): `clean-themes.sh`
+already removed the branded wallpapers right after the download, so the package never had them;
+the fork removes them at the source, and the same 74 fetched wallpapers remain. The 229 MB of
+themes is 144 wallpapers: 70 from Kaizian's own themes in the repo (`themes/`: verdant 73 MB,
+scotch 43 MB, joyful 28 MB; about 146 MB) and 74 from kaizian-wallpapers (about 83 MB). The
+lever for a smaller package is Kaizian's own three themes (resized or recompressed pictures),
+not the fork.
 
 ## What's Left
 
