@@ -76,10 +76,19 @@ Kaizian's own pieces beside it, `KAIZIAN_PATH` in the scripts, the shim's old co
 image installs them. Nothing in debs/ needed a change but one map rule (`$OLD`, read from
 `compat/commands.list`).
 
-**On the server** (rootless, 2 GB, the official `debian:trixie`): the first build stopped with
-exit 141 (SIGPIPE in the Depends step, `8b2e190`), a second packed everything but kaizian-themes
-(xz killed at 2 GB, `1abf1a2`); see the addendum for the last run. Two runs were not started or
-were stopped because an ISO build was running.
+**On the server** (rootless podman, 2 GB cap, the official `debian:trixie`, in
+`/var/tmp/kz-3a/`), at `1abf1a2` plus `check-system.sh` from the last commit:
+
+- `PODMAN=podman debs/build.sh system settings welcome`: all nine packages built.
+- `PODMAN=podman debs/check-system.sh`: every check passed, 491,824 paths identical to the image
+  (the same lines as above).
+- `PODMAN=podman debs/check-apps.sh`: Settings and Welcome install the 159 paths desktop.sh does,
+  all owned, removal clean.
+
+Getting there took three fixes the 2 GB cap and the full image exposed: SIGPIPE in the Depends
+step (`8b2e190`), xz killed packing kaizian-themes (`1abf1a2`), and the check stopping silently
+on an image without dpkg exclude rules (last commit). Two runs were not started or were stopped
+because an ISO build was running; nothing else of mine ran there.
 
 Not tested: a boot. The packages install and purge cleanly in a container, but the desktop
 from packages has not been started in a VM; that needs the image to install the packages first.
@@ -114,8 +123,7 @@ from packages has not been started in a VM; that needs the image to install the 
 
 ## What's Left
 
-- The server build and check (addendum below, or rerun: `PODMAN=podman debs/build.sh system
-  settings welcome`, then `PODMAN=podman debs/check-system.sh` with the keyring and
-  xdg-terminal-exec packages in `out/debs`).
+- To rerun: `PODMAN=podman debs/build.sh system settings welcome`, put the keyring and 2E's
+  xdg-terminal-exec packages into `out/debs`, then `PODMAN=podman debs/check-system.sh`.
 - A VM install from packages, once the image installs them (I'd need a throwaway QEMU VM; the
   owner's VirtualBox VMs were not touched).
