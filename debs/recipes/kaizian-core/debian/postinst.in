@@ -1,0 +1,14 @@
+#!/bin/sh
+# kaizian-core: what chroot/desktop.sh (desktop_wire) does beyond copying files.
+set -e
+if [ "$1" = configure ]; then
+    # Chromium browsers read ~/.config/<browser>-flags.conf: wrap the ones installed now; the
+    # apt hook (80kaizian-browser-wrap) wraps later ones after every apt run.
+    /usr/sbin/kaizian-browser-wrap --all || echo "kaizian-core: kaizian-browser-wrap failed" >&2
+    if [ -z "$2" ]; then
+#KAIZIAN_UNITS#
+        :
+    fi
+fi
+#DEBHELPER#
+exit 0

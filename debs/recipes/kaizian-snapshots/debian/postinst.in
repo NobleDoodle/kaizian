@@ -1,0 +1,23 @@
+#!/bin/sh
+# kaizian-snapshots: what chroot/system.sh (system_snapper, system_services) does beyond
+# copying files. Idempotent.
+set -e
+if [ "$1" = configure ]; then
+    # Snapper's root config only, and no snapshot from Debian's own apt hook: Kaizian's
+    # (apt-snapper) also refreshes the boot menu, and both would snapshot every apt run twice.
+    if [ -f /etc/default/snapper ]; then
+        sed -i 's/^SNAPPER_CONFIGS=.*/SNAPPER_CONFIGS="root"/' /etc/default/snapper
+    else
+        echo 'SNAPPER_CONFIGS="root"' > /etc/default/snapper
+    fi
+    sed -i '/^DISABLE_APT_SNAPSHOT=/d' /etc/default/snapper
+    echo 'DISABLE_APT_SNAPSHOT="yes"' >> /etc/default/snapper
+    if [ -z "$2" ]; then
+        systemctl enable snapper-cleanup.timer >/dev/null 2>&1 || true
+        systemctl disable snapper-timeline.timer >/dev/null 2>&1 || true
+#KAIZIAN_UNITS#
+        :
+    fi
+fi
+#DEBHELPER#
+exit 0

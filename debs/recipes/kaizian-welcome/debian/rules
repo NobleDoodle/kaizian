@@ -20,6 +20,8 @@ override_dh_auto_install:
 	rm -f $(P)$(DIR)/kaizian-welcome $(P)$(DIR)/kaizian-welcome.desktop
 	ln -sfn $(KAIZIAN_SHELL_DIR)/Commons $(P)$(DIR)/Commons
 	chmod -R u+rwX,go+rX,go-w $(P)$(DIR)
+	# The commands Kaizian's packages move out of /usr/local (debs/relocated.list).
+	python3 -I $(KAIZIAN_DEBS)/harvest.py rewrite $(P) $(KAIZIAN_DEBS)/relocated.list
 	install -D -m 0755 app/kaizian-welcome $(P)/usr/bin/kaizian-welcome
 	install -D -m 0644 app/kaizian-welcome.desktop $(P)/usr/share/applications/kaizian-welcome.desktop
 
@@ -27,11 +29,6 @@ override_dh_auto_install:
 # some modes, and a package must install what the image does.
 override_dh_fixperms:
 	dh_fixperms -X$(DIR)
-
-# preinst: on an alpha install the folder is a copy dpkg does not own.
-override_dh_installdeb:
-	sed 's|@DIR@|$(DIR)|g' debian/preinst.in > debian/kaizian-welcome.preinst
-	dh_installdeb
 
 override_dh_gencontrol:
 	dh_gencontrol -- \

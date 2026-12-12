@@ -1,0 +1,19 @@
+Source: kaizian-boot-limine
+Section: admin
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-boot-limine
+Architecture: amd64
+Depends: ${misc:Depends}, kaizian-core, btrfs-progs, util-linux
+Recommends: kaizian-snapshots, snapper
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: Limine boot for Kaizian
+ Limine's EFI binary (a pinned release), the kernel and initramfs hooks that
+ keep the Limine menu current, limine-snapper-sync (snapshots as boot
+ entries) and the boot menu's look.

@@ -1,0 +1,174 @@
+# Which package each path the image's steps make goes to (debs/harvest.sh, debs/harvest.py).
+#   <package> <glob>        the first rule that matches a new path takes it
+#   -         <glob>        not packaged: another package's, or made on the machine at run time
+#   edit:<package> <glob>   a file of the system the steps change; <package>'s postinst makes
+#                           the same change (debs/recipes/<package>/debian/postinst.in)
+#   divert:<package> <glob> another package's file the steps replace: <package> ships the
+#                           image's version and diverts the other aside (dpkg-divert)
+# Globs: ** spans folders, * and ? stay within one name; $TREE is the desktop tree
+# (chroot/desktop.sh), $OLD the upstream name the compatibility shim keeps (compat/commands.list). Paths are the image's, before debs/relocated.list moves them out of
+# /usr/local. A new path no rule takes, or a change no edit rule allows, fails the build.
+
+# ---- not Kaizian's own --------------------------------------------------------------------------
+# Kaizian's own apps (their recipes build them) and xdg-terminal-exec (2E's package).
+-  /usr/share/kaizian/settings
+-  /usr/share/kaizian/settings/**
+-  /usr/share/kaizian/welcome
+-  /usr/share/kaizian/welcome/**
+-  /usr/bin/kaizian-settings
+-  /usr/bin/kaizian-welcome
+-  /usr/share/applications/kaizian-settings.desktop
+-  /usr/share/applications/kaizian-welcome.desktop
+-  /usr/share/icons/hicolor/256x256/apps/kaizian-settings.png
+-  /usr/bin/xdg-terminal-exec
+-  /usr/bin/xdg-terminal-exec.distrib
+# Caches and state the system makes for itself (dpkg triggers, Python, fontconfig).
+-  /usr/share/icons/**/icon-theme.cache
+-  /usr/share/glib-2.0/schemas/gschemas.compiled
+-  /**/__pycache__
+-  /**/__pycache__/**
+
+# ---- kaizian-core: system commands, package layer, apt settings ---------------------------------
+kaizian-core  /usr/local/bin/kaizian-channel
+kaizian-core  /usr/local/bin/kaizian-update
+kaizian-core  /usr/local/bin/kaizian-version
+kaizian-core  /usr/local/bin/kaizian-last-update
+kaizian-core  /usr/local/bin/kaizian-debug
+kaizian-core  /usr/local/sbin/kaizian-browser-wrap
+kaizian-core  /etc/apt/apt.conf.d/80kaizian-browser-wrap
+kaizian-core  /etc/apt/apt.conf.d/20kaizian-periodic
+kaizian-core  /usr/share/kaizian/pkg
+kaizian-core  /usr/share/kaizian/pkg/**
+kaizian-core  /usr/share/kaizian/menu-guards.sh
+kaizian-core  /usr/share/kaizian/hw-report.sh
+kaizian-core  /usr/share/pixmaps/kaizian.png
+kaizian-core  /etc/profile.d/kaizian-sbin.sh
+kaizian-core  /var/lib/kaizian
+kaizian-core  /usr/share/kaizian
+
+# ---- kaizian-themes: themes and their wallpapers ------------------------------------------------
+kaizian-themes  $TREE/themes
+kaizian-themes  $TREE/themes/**
+kaizian-themes  /usr/share/doc/*-themes-backgrounds
+kaizian-themes  /usr/share/doc/*-themes-backgrounds/**
+
+# ---- kaizian-icon-themes: the GTK 3 theme and icon sets Theme Sync uses (defaults_chroma_deps) --
+kaizian-icon-themes  /usr/share/themes/adw-gtk3*
+kaizian-icon-themes  /usr/share/themes/adw-gtk3*/**
+kaizian-icon-themes  /usr/share/icons/Reversal*
+kaizian-icon-themes  /usr/share/icons/Reversal*/**
+kaizian-icon-themes  /usr/share/icons/WhiteSur*
+kaizian-icon-themes  /usr/share/icons/WhiteSur*/**
+
+# ---- kaizian-plugins: the default plugins (into new accounts) and Theme Sync's engine -----------
+kaizian-plugins  /etc/skel/.config/*/plugins
+kaizian-plugins  /etc/skel/.config/*/plugins/**
+kaizian-plugins  /usr/bin/hyprchroma
+kaizian-plugins  /usr/lib/hyprchroma
+kaizian-plugins  /usr/lib/hyprchroma/**
+kaizian-plugins  /usr/share/hyprchroma
+kaizian-plugins  /usr/share/hyprchroma/**
+kaizian-plugins  /usr/lib/systemd/user/hyprchroma*
+kaizian-plugins  /usr/share/doc/hyprchroma
+kaizian-plugins  /usr/share/doc/hyprchroma/**
+kaizian-plugins  /usr/share/licenses/hyprchroma
+kaizian-plugins  /usr/share/licenses/hyprchroma/**
+kaizian-plugins  /usr/share/licenses
+kaizian-plugins  /usr/local/bin/kaizian-runner
+kaizian-plugins  /etc/systemd/user/**/hyprchroma*
+
+# ---- kaizian-snapshots ----------------------------------------------------------------------------
+kaizian-snapshots  /etc/snapper/configs/root
+kaizian-snapshots  /usr/local/sbin/apt-snapper
+kaizian-snapshots  /usr/local/sbin/kaizian-snapshot-restore
+kaizian-snapshots  /usr/local/sbin/kaizian-factory-restore
+edit:kaizian-snapshots  /etc/default/snapper
+
+# ---- kaizian-boot-limine ----------------------------------------------------------------------------
+kaizian-boot-limine  /usr/local/sbin/limine-snapper-sync
+kaizian-boot-limine  /usr/local/share/limine
+kaizian-boot-limine  /usr/local/share/limine/**
+kaizian-boot-limine  /etc/initramfs
+kaizian-boot-limine  /etc/initramfs/post-update.d
+kaizian-boot-limine  /etc/kernel/postrm.d
+kaizian-boot-limine  /etc/kernel/postinst.d/zz-kaizian-limine
+kaizian-boot-limine  /etc/kernel/postrm.d/zz-kaizian-limine
+kaizian-boot-limine  /etc/initramfs/post-update.d/zz-kaizian-limine
+kaizian-boot-limine  /etc/kaizian/limine-look.conf
+kaizian-boot-limine  /etc/default/kaizian-limine
+
+# ---- kaizian-desktop: everything else the image adds ------------------------------------------------
+kaizian-desktop  $TREE
+kaizian-desktop  $TREE/**
+kaizian-desktop  /usr/bin/*
+kaizian-desktop  /usr/local/bin/fd
+kaizian-desktop  /usr/local/bin/bat
+kaizian-desktop  /usr/local/lib/kaizian
+kaizian-desktop  /usr/local/lib/kaizian/**
+kaizian-desktop  /usr/local/sbin/kaizian-art-sync
+kaizian-desktop  /usr/lib/kaizian
+kaizian-desktop  /usr/lib/kaizian/**
+kaizian-desktop  /usr/share/kaizian/**
+kaizian-desktop  /usr/share/polkit-1/actions/*
+kaizian-desktop  /usr/share/fonts/**
+kaizian-desktop  /usr/share/fontconfig/conf.avail/*
+kaizian-desktop  /etc/fonts/conf.d/*
+kaizian-desktop  /usr/share/uwsm
+kaizian-desktop  /usr/share/uwsm/**
+kaizian-desktop  /usr/share/xdg-terminal-exec
+kaizian-desktop  /usr/share/xdg-terminal-exec/**
+kaizian-desktop  /usr/share/applications/mimeapps.list
+kaizian-desktop  /usr/lib/environment.d/*
+kaizian-desktop  /usr/lib/systemd/user/**
+kaizian-desktop  /usr/share/plymouth
+kaizian-desktop  /usr/share/plymouth/themes
+kaizian-desktop  /usr/share/plymouth/themes/kaizian
+kaizian-desktop  /usr/share/plymouth/themes/kaizian/*
+kaizian-desktop  /usr/share/glib-2.0/schemas/90_kaizian.gschema.override
+kaizian-desktop  /etc/profile.d/*
+kaizian-desktop  /etc/environment.d
+kaizian-desktop  /etc/environment.d/*
+kaizian-desktop  /etc/tmpfiles.d/*
+kaizian-desktop  /etc/xkb/**
+kaizian-desktop  /etc/xkb
+kaizian-desktop  /etc/sudoers.d/*
+kaizian-desktop  /etc/fastfetch
+kaizian-desktop  /etc/fastfetch/*
+kaizian-desktop  /etc/pam.d/*
+kaizian-desktop  /etc/sysctl.d/10-kaizian-console.conf
+kaizian-desktop  /etc/systemd/system/greetd.service
+kaizian-desktop  /etc/systemd/system/kaizian-art.service
+kaizian-desktop  /etc/systemd/**
+# Brave's repository, as defaults_apps adds it through the package layer (the key checked
+# against pkg/repos/brave.repo's fingerprint at build time): the default browser installs
+# from it.
+kaizian-desktop  /etc/apt/sources.list.d/brave*
+kaizian-desktop  /usr/share/keyrings/brave*
+# Chromium-family browsers: the policy folders the theming writes into, dark by default
+# (desktop_system_config: install/config/browser-policy.sh, theme-system.sh).
+kaizian-desktop  /etc/chromium/**
+kaizian-desktop  /etc/chromium
+kaizian-desktop  /etc/opt/chrome/**
+kaizian-desktop  /etc/opt/chrome
+kaizian-desktop  /opt/google/**
+kaizian-desktop  /opt/google
+kaizian-desktop  /usr/lib/chromium/**
+kaizian-desktop  /usr/lib/chromium
+# SSH: keepalive (install/config/ssh-keepalive.sh); its desktop PATH for logins is an edit.
+kaizian-desktop  /etc/ssh/ssh_config.d/*
+edit:kaizian-desktop  /etc/security/pam_env.conf
+kaizian-desktop  /usr/share/pam-configs/kaizian-*
+divert:kaizian-desktop  /etc/skel/.bashrc
+kaizian-desktop  /etc/brave/**
+kaizian-desktop  /etc/brave
+kaizian-desktop  /etc/kaizian
+kaizian-desktop  /etc/skel/**
+# The compatibility shim's paths (ROADMAP 2F): the old tree and config folder names, as links.
+kaizian-desktop  /usr/share/$OLD
+edit:kaizian-desktop  /etc/group
+edit:kaizian-desktop  /etc/group-
+edit:kaizian-desktop  /etc/gshadow
+edit:kaizian-desktop  /etc/gshadow-
+edit:kaizian-desktop  /etc/login.defs
+edit:kaizian-desktop  /etc/pam.d/common-session
+edit:kaizian-desktop  /etc/pam.d/common-session-noninteractive

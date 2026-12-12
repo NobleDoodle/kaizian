@@ -1,0 +1,20 @@
+Source: kaizian-core
+Section: admin
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-core
+Architecture: all
+Depends: ${misc:Depends}, kaizian-archive-keyring, apt, gpg, python3, sed, gawk | mawk
+Recommends: snapper
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: Kaizian's system commands and package layer
+ kaizian-update, kaizian-channel, kaizian-version, kaizian-last-update and
+ kaizian-debug; the package layer the menu and desktop commands install through
+ (catalog, vendor repositories, release installers); the menu guards; the
+ Chromium browser wrapper and its apt hook; Kaizian's apt periodic settings.

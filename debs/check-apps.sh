@@ -5,9 +5,8 @@
 #      every file they put down (type, mode, link target);
 #   2. runs chroot/desktop.sh's desktop_settings_app and desktop_welcome_app instead, in
 #      another container, and lists the same paths: the two lists must be equal;
-#   3. an alpha install: desktop.sh first, a stale file left in each app folder, then the
-#      packages: the stale files must be gone and the list equal again;
-#   4. removes (purge) the packages: nothing of theirs may be left.
+#   3. removes (purge) the packages: nothing of theirs may be left.
+# (Alpha installs are reinstalled, not moved onto packages: no alpha step.)
 #
 #   debs/check-apps.sh [deb folder]     (default out/debs; podman, "sudo podman" unless PODMAN)
 #
@@ -80,15 +79,6 @@ inside() {
         apt-get purge -y -qq kaizian-settings kaizian-welcome >/dev/null
         listing > /out/purged.list
         ;;
-    alpha)
-        apt_ready
-        image_way
-        touch "$KAIZIAN_SETTINGS_DIR/stale-file" "$KAIZIAN_WELCOME_DIR/stale-file"
-        pkgs || die "the packages do not install over an alpha copy"
-        listing > /out/alpha.list
-        apt-get purge -y -qq kaizian-settings kaizian-welcome >/dev/null
-        listing > /out/alpha-purged.list
-        ;;
     esac
     chown -R "$OWNER" /out
 }
@@ -117,7 +107,7 @@ compgen -G "$DEBS/kaizian-settings_*.deb" >/dev/null && compgen -G "$DEBS/kaizia
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for step in image package alpha; do
+for step in image package; do
     echo "== $step"
     $PODMAN run --rm --network host --memory=2g --memory-swap=2g \
         -v "$REPO":/repo:ro -v "$DEBS":/debs:ro -v "$VERSIONS":/versions.env:ro -v "$work":/out:Z \
@@ -133,9 +123,7 @@ check() {   # check <what> <command...>: prints the difference when the command 
 check "the packages install what desktop.sh installs ($(wc -l < "$work/image.list") paths)" diff "$work/image.list" "$work/package.list"
 check "every path is owned by a package" \
     bash -c '! awk "{ print \$4 }" "$1" | LC_ALL=C sort -u | LC_ALL=C comm -23 - "$2" | grep .' _ "$work/package.list" "$work/owned.list"
-check "an alpha install moves onto the packages (stale files gone)" diff "$work/image.list" "$work/alpha.list"
 check "removal leaves nothing" bash -c '! grep -v "^missing " "$1"' _ "$work/purged.list"
-check "removal after an alpha install leaves nothing" bash -c '! grep -v "^missing " "$1"' _ "$work/alpha-purged.list"
 if [[ -s $work/image-writable.list ]]; then
     echo "note  the image's copy has $(wc -l < "$work/image-writable.list") group/other-writable paths (checkout umask); the packages have none"
 fi

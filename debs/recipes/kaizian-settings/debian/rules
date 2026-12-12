@@ -21,6 +21,8 @@ override_dh_auto_install:
 	ln -sfn $(KAIZIAN_SHELL_DIR)/Commons $(P)$(DIR)/Commons
 	ln -sfn $(KAIZIAN_SHELL_DIR)/Ui $(P)$(DIR)/Ui
 	chmod -R u+rwX,go+rX,go-w $(P)$(DIR)
+	# The commands Kaizian's packages move out of /usr/local (debs/relocated.list).
+	python3 -I $(KAIZIAN_DEBS)/harvest.py rewrite $(P) $(KAIZIAN_DEBS)/relocated.list
 	install -D -m 0755 app/kaizian-settings $(P)/usr/bin/kaizian-settings
 	install -D -m 0644 app/kaizian-settings.desktop $(P)/usr/share/applications/kaizian-settings.desktop
 	install -D -m 0644 app/icon.png $(P)/usr/share/icons/hicolor/256x256/apps/kaizian-settings.png
@@ -29,11 +31,6 @@ override_dh_auto_install:
 # some modes, and a package must install what the image does.
 override_dh_fixperms:
 	dh_fixperms -X$(DIR)
-
-# preinst: on an alpha install the folder is a copy dpkg does not own.
-override_dh_installdeb:
-	sed 's|@DIR@|$(DIR)|g' debian/preinst.in > debian/kaizian-settings.preinst
-	dh_installdeb
 
 override_dh_gencontrol:
 	dh_gencontrol -- \

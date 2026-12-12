@@ -1,0 +1,72 @@
+#!/bin/sh
+# kaizian-desktop: what the image's steps do to the system beyond copying files, in their
+# words (chroot/desktop.sh, defaults.sh, look.sh, system.sh). debs/packages.map lists the
+# system files they change ("edit:"); debs/harvest.sh fails the build on any other change.
+# Idempotent: every line can run again. Units, the firewall and the login are set on first
+# install only, so a later upgrade keeps what the owner changed.
+set -e
+TREE=@TREE@
+
+if [ "$1" = configure ]; then
+    # desktop_skel: Kaizian's versions of other packages' files (/etc/skel/.bashrc), diverted
+    # aside by preinst.
+#KAIZIAN_DIVERT_PUT#
+    # desktop_wire: the desktop's sudo rules are for the wheel group, which Debian lacks.
+    getent group wheel >/dev/null || groupadd --system wheel
+    visudo -cq || { echo "kaizian-desktop: the sudo rules do not parse" >&2; exit 1; }
+    # desktop_packages: the desktop's scripts use gawk features (RT); Debian's awk is mawk.
+    update-alternatives --set awk /usr/bin/gawk >/dev/null 2>&1 || true
+    # defaults_system: umask 022 for everyone (Theme Sync refuses state folders others can
+    # write): login.defs and pam_umask, as on Arch.
+    sed -i -E 's/^USERGROUPS_ENAB[[:space:]]+yes/USERGROUPS_ENAB no/; s/^UMASK[[:space:]]+[0-9]+/UMASK\t\t022/' /etc/login.defs
+    grep -qE '^UMASK[[:space:]]+022$' /etc/login.defs || printf '\nUMASK\t\t022\n' >> /etc/login.defs
+    for f in /etc/pam.d/common-session /etc/pam.d/common-session-noninteractive; do
+        [ -f "$f" ] && sed -i -E 's/(pam_umask\.so).*$/\1 nousergroups umask=022/' "$f"
+    done
+    # desktop_system_config: the desktop's PATH for SSH logins (pam_env.conf).
+    @TREEVAR@=$TREE bash "$TREE/install/config/ssh-command-path.sh" || true
+
+    if [ -z "$2" ]; then
+        # desktop_wire: Debian starts foot's server in every session; the desktop never uses it.
+        systemctl --global disable foot-server.service foot-server.socket >/dev/null 2>&1 || true
+        # desktop_system_config: nothing in, everything out, LocalSend's port, Docker's and
+        # Podman's DNS.
+        if command -v ufw >/dev/null; then
+            ufw --force default deny incoming >/dev/null
+            ufw --force default allow outgoing >/dev/null
+            ufw allow 53317/udp >/dev/null
+            ufw allow 53317/tcp >/dev/null
+            ufw allow in proto udp from 172.16.0.0/12 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
+            ufw allow in proto udp from 192.168.0.0/16 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
+            ufw route allow in on podman0 comment 'allow-podman-bridge' >/dev/null
+            ufw allow in on podman0 proto udp from 10.88.0.0/16 to 10.88.0.1 port 53 comment 'allow-podman-dns' >/dev/null
+            sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+            systemctl enable ufw >/dev/null 2>&1 || true
+        fi
+        for s in cups.socket cups.path avahi-daemon.service docker.socket NetworkManager.service \
+                 power-profiles-daemon.service systemd-oomd.service; do
+            systemctl enable "$s" >/dev/null 2>&1 || true
+        done
+        systemctl mask NetworkManager-wait-online.service >/dev/null 2>&1 || true
+        # system_services: the boot artwork follows the display.
+        systemctl enable kaizian-art.service >/dev/null 2>&1 || true
+        # look_greetd, system_greetd: Kaizian's greetd.service on tty1, a graphical boot.
+        if [ -x /usr/sbin/greetd ]; then
+            rm -f /etc/systemd/system/display-manager.service
+            systemctl enable greetd.service >/dev/null 2>&1 || true
+            systemctl set-default graphical.target >/dev/null 2>&1 || true
+        fi
+        # look_plymouth: the Kaizian splash, drawn for the display (1920x1080 until
+        # kaizian-art.service sees the real one), at device scale 1.
+        if command -v plymouth-set-default-theme >/dev/null; then
+            /usr/sbin/kaizian-art-sync --size 1920x1080 >/dev/null 2>&1 || echo "kaizian-desktop: the boot artwork was not drawn" >&2
+            sed -i '/^DeviceScale=/d' /etc/plymouth/plymouthd.conf
+            plymouth-set-default-theme kaizian
+            echo 'DeviceScale=1' >> /etc/plymouth/plymouthd.conf
+        fi
+#KAIZIAN_UNITS#
+        :
+    fi
+fi
+#DEBHELPER#
+exit 0

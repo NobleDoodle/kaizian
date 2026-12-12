@@ -1,227 +1,192 @@
-# Kaizian's Own Packages (Phase 3A): the Plan
+# Kaizian's Own Packages (Phase 3A)
 
 Today the image copies Kaizian's own files into place (`chroot/desktop.sh`, `defaults.sh`,
 `look.sh`, `system.sh`), so an installed machine gets a fix only by reinstalling. Phase 3A
-turns each of those copies into a Debian package in the signed repo, so `kaizian-update`
+turns those copies into Debian packages in the signed repo, so `kaizian-update`
 (`apt dist-upgrade`) delivers them, and the image, the install on Debian (5A) and the ISO from
 the repo (5C) all install the same packages.
 
-**State:** `kaizian-settings` and `kaizian-welcome` are built (`debs/build.sh settings welcome`)
-and checked (`debs/check-apps.sh`). Everything else here is the plan.
+**State:** every package below has a recipe and builds (`debs/build.sh system settings
+welcome`). Nothing is published, and the image still copies; switching the image to the
+packages is a `chroot/` change (section 9).
 
-**Notation.** `<old>` stands for the upstream name that rename step 3 (2F) removes from paths;
-this file avoids the word so the upstream-name ratchet in `tests/menu-settings-audit.sh` stays put.
-`$TREE` is the desktop tree: today `/usr/share/<old>` (the first variable in
-`chroot/desktop.sh`), `/usr/share/kaizian` after step 3. Command names are the kaizian-* names
-of rename step 2; the old names stay links in the compatibility shim.
+**Notation.** `$TREE` is the desktop tree, `/usr/share/kaizian` since rename step 3 (the first
+variable in `chroot/desktop.sh`; the build reads it there). `<old>` and `$OLD` stand for the
+upstream name the compatibility shim keeps (read from `compat/commands.list`); debs/ never
+spells it, so the upstream-name ratchet in `tests/menu-settings-audit.sh` stays put.
 
 ---
 
-## 1. Rules for Every Package
+## 1. How They Are Built: the Image's Own Steps, Harvested
 
-- **Built as `debs/build.sh` builds:** a fresh, memory-capped Debian 13 container (`PODMAN=podman`
-  runs it rootless), `debian/` in `debs/recipes/<package>/`, `XB-Kaizian-Git-Commit` and
-  `XB-Kaizian-Build-Branch` from the commit, `out/debs/` with `SHA256SUMS` and `ABI.env` from
-  `debs/manifest.sh`, so `debs/promote.sh` moves one build `dev` → `test` → `stable` unchanged.
-- **Versions** carry no channel: `KAIZIAN_UPSTREAM+git<YYYYMMDD>.<sha>-1kaizian<rev>~deb13`
-  (`debs/versions.env`), where the commit is the last one that touched the package's source
-  folders or its recipe. A package whose files did not change keeps its version, so apt
-  downloads nothing for it.
-- **Paths are variables until rename step 3:** `debs/paths.env` holds the install paths, and
-  `KAIZIAN_TREE` defaults to whatever `chroot/desktop.sh` sets. Step 3 changes that file once;
-  the recipes never spell a path with `<old>` in it.
-- **Nothing in `/usr/local`** (ROADMAP 3A): `/usr/bin`, `/usr/sbin`, `/usr/lib/kaizian`,
-  `/usr/share/kaizian`. Units go to `/usr/lib/systemd/{system,user}`, not `/etc/systemd`.
-- **dpkg owns links too.** What `desktop_wire` creates with `ln -s` at image time (command
-  links in `/usr/bin`, the fontconfig link) the packages ship as symlinks, so removal and
-  upgrades handle them. Only what depends on the machine stays in maintainer scripts.
-- **Maintainer scripts are idempotent** (`postinst configure` runs again on every upgrade and
-  on `dpkg-reconfigure`), never prompt, and never touch a home folder.
-- **Conffiles:** everything under `/etc` (debhelper compat 13 marks them). `kaizian-update` runs
-  apt with `--force-confdef --force-confold`, so an edited conffile is kept and the new one lands
-  as `.dpkg-dist`. Kaizian keeps `/etc` small: defaults live in `/usr` where the program reads
-  them from there (`/usr/share/uwsm/env.d`, `/usr/lib/environment.d`, `/usr/share/polkit-1`).
+The packages do not copy the image's logic. `debs/build.sh system` runs, in its throwaway,
+memory-capped Debian 13 container:
+
+1. **`debs/harvest.sh`** installs the tools the steps call, records every path of the
+   container, then runs the image's own functions from `chroot/*.sh` in `image.sh`'s order
+   (`system_boot_hooks`, `system_limine`, `desktop_tree`, `desktop_wire`, `desktop_skills`,
+   `desktop_system_config`, `desktop_fetched`, `desktop_skel`, `defaults_system`,
+   `system_snapper`, and a few lines of steps that need a real machine) and records again.
+2. **`debs/harvest.py`** sorts every new path that no Debian package owns into a package by
+   **`debs/packages.map`** (first matching glob wins). It fails the build on a path no rule
+   takes, and on any change to an existing file that the map does not list as an `edit:`
+   (the package's postinst makes it) or a `divert:` (the package ships the image's version and
+   diverts the other aside). Links that `systemctl enable/mask` made become `units.list`,
+   turned into the packages' maintainer scripts.
+3. **Nothing in `/usr/local`:** `debs/relocated.list` moves each `/usr/local` path the image
+   uses to `/usr`, and rewrites every reference to it in the packaged text files (whole paths
+   only). The build fails on an unlisted one. Where a moved command lands on the tree's
+   `/usr/bin` link of the same name (`kaizian-update` and four more), the command wins.
+4. Each recipe (`debs/recipes/kaizian-*/debian`, shared rules in `recipes/harvested.mk`) takes
+   its staging root as is: the image's modes, nothing stripped or compressed, `/etc` files as
+   conffiles.
+
+Versions follow `KAIZIAN_UPSTREAM+git<date>.<sha>-1kaizian<rev>~deb13`, where the commit is the
+last one touching that package's sources: its own folders, the `chroot/` files whose steps
+install it, and the harvest itself (`SYSTEM_SRC` in build.sh). So a desktop fix does not make
+every machine download the themes or icon sets again. Should a list miss a source, a changed
+package would keep its version; `debs/promote.sh` then fails (reprepro refuses a file of the
+same name with other checksums), so the list shows its gap at promotion, not on machines. Provenance fields, `SHA256SUMS` and `ABI.env` are
+as for every other package, so `debs/promote.sh` moves one build through the channels.
+
+What the harvest leaves out stays an image step (section 7).
 
 ## 2. The Split
 
-The ROADMAP 3A table, with Settings and Welcome as packages of their own (they change often,
-are small, and have their own tests); `kaizian-desktop` depends on both.
+Sizes from the first build (`.deb`, xz).
 
-| Package | Arch | Contents (from) | Depends |
+| Package | Size | Holds | Depends |
 |---|---|---|---|
-| `kaizian-core` | all | system commands, package layer, apt hooks (`bin/`, `pkg/`, `files/`, `packages/*.list`) | Debian base tools; `kaizian-archive-keyring` |
-| `kaizian-desktop` | all | the desktop tree (`base/` → `$TREE`), what `desktop_wire` puts into the system, `/etc/skel`, agent skills, presets | `kaizian-core`, `kaizian-settings`, `kaizian-welcome`, the desktop package set |
-| `kaizian-settings` | all | Settings (`apps/settings`) | `quickshell`, Qt Quick modules, `hyprland`, `jq`, `python3` |
-| `kaizian-welcome` | all | Welcome (`apps/welcome`) | `quickshell`, Qt Quick modules, `jq` |
-| `kaizian-plugins` | all | Buoybar, dock, lock screen, msn-ctrl, runner, Pocket, LocalSend, Theme Sync (`plugins/`) | `kaizian-desktop`, Theme Sync's engine dependencies |
-| `kaizian-themes` | all | `themes/`, the theme pictures (`previews/themes`), the pinned wallpaper set | none (`kaizian-desktop` depends on it) |
-| `kaizian-boot-limine` | amd64 | pinned Limine (2E), kernel hooks, `limine-snapper-sync`, the boot look | `kaizian-core` |
-| `kaizian-snapshots` | all | Snapper configuration, the apt snapshot hook, snapshot and factory restore | `snapper`, `btrfs-progs`; `Recommends: kaizian-boot-limine` |
-| `kaizian` | all | metapackage | `kaizian-core`, `-desktop`, `-plugins`, `-themes` |
-| `kaizian-compat` | all | the 2F shim (old command names, paths, QML imports) | 4B |
+| `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, the pin for Hyprland's stack from backports (§6), `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
+| `kaizian-desktop` | 8.6 MB | the tree (`$TREE`, minus themes), its commands linked into `/usr/bin` with the shim's old names as links (and `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`), fonts, uwsm environment, polkit, sudo rules, user units, PAM lock service, browser policies, SSH settings, Brave's repository and policies, the boot splash theme and art tools, greetd's unit, `/etc/skel` | the desktop package set (generated from `packages/kaizian-desktop.list`), `kaizian-core`, `-settings`, `-welcome`, `-themes`, `xdg-terminal-exec (>= 0.14.4)` |
+| `kaizian-settings`, `kaizian-welcome` | 270 KB, 33 KB | the two apps | `quickshell`, Qt Quick modules |
+| `kaizian-themes` | 239 MB | `$TREE/themes` with the pinned wallpapers (most of the size: 314 files) | none |
+| `kaizian-icon-themes` | 71 MB | Theme Sync's GTK 3 theme and icon sets: adw-gtk3, Reversal (every color), WhiteSur | none |
+| `kaizian-plugins` | 13 MB | the default plugins in `/etc/skel`, Theme Sync's engine (`hyprchroma`) and user service, `kaizian-runner` | `kaizian-desktop`, `kaizian-icon-themes`, Theme Sync's Python packages |
+| `kaizian-snapshots` | 6 KB | Snapper's root config, `apt-snapper`, snapshot and factory restore | `snapper`, `btrfs-progs` |
+| `kaizian-boot-limine` | 126 KB | Limine's EFI binary (pinned: `LIMINE_*` in versions.env), the kernel and initramfs hooks, `limine-snapper-sync`, the menu's look, `/etc/default/kaizian-limine` | `kaizian-core` |
+| `kaizian` | 2 KB | metapackage | core, desktop, plugins, themes; recommends snapshots, boot-limine |
 
-`kaizian-defaults` (skel and themes in one package) was considered and dropped: `/etc/skel` is
-built from the tree's `config/` and changes with it, so it belongs to `kaizian-desktop`, and the
-themes are large and rarely change, so they stay apart (ROADMAP).
+`packages.map` is the file-by-file answer to "which file goes where"; `image.list`, written
+next to the `.deb`s by every build, lists each packaged path with its package, mode and checksum.
 
-## 3. Which File Goes Where
+## 3. Maintainer Scripts
 
-From `chroot/*.sh` on this branch. "Today" is where the image puts it; "Package" is the
-package and its path when it differs.
+Each step quotes the image function it mirrors (`recipes/kaizian-*/debian/*.in`). All are
+idempotent. Units, the firewall, the login manager and the splash are set on first install
+only (`$2` empty), so an upgrade keeps what the owner changed since.
 
-### kaizian-core
-| From | Today | Package |
+| Package | Script | Does (image function) |
 |---|---|---|
-| `bin/kaizian-{update,channel,version,last-update,debug}` | `/usr/local/bin/` | `/usr/bin/` |
-| `bin/kaizian-browser-wrap` | `/usr/local/sbin/` | `/usr/sbin/`; its apt hook names the new path |
-| generated `DPkg::Post-Invoke` hook | `/etc/apt/apt.conf.d/80kaizian-browser-wrap` | same (conffile, shipped as a file) |
-| `files/apt-periodic` | `/etc/apt/apt.conf.d/20kaizian-periodic` | same (conffile) |
-| `files/menu-guards.sh` | `/usr/share/kaizian/menu-guards.sh` | same |
-| `pkg/lib.sh`, `packages/{kaizian-catalog,upstream-names,kaizian-desktop}.list` | `/usr/share/kaizian/pkg/` | same |
-| `pkg/repos/*`, `pkg/install/*.sh` | `/usr/share/kaizian/pkg/{repos,install}` | same |
-| `pkg/bin/kaizian-pkg-*` | `$TREE/bin/` (links in `/usr/bin`) | `/usr/bin/` as files; `kaizian-pkg-add-curated` stays a real file (pkexec matches its path) |
-| `files/hw-report.sh` | `/usr/share/kaizian/hw-report.sh` | same |
-| generated `kaizian-sbin.sh` | `/etc/profile.d/` | same (conffile) |
-| `/var/lib/kaizian` | created | `debian/dirs` |
+| core | postinst | `kaizian-browser-wrap --all` (desktop_wire) |
+| desktop | preinst / postrm purge | diverts `/etc/skel/.bashrc` (bash's) for the image's (desktop_skel) |
+| desktop | postinst | `wheel` group and `visudo -cq` (desktop_wire); `awk` → gawk (desktop_packages); umask 022 in `login.defs` and `pam_umask` (defaults_system); the tree's `ssh-command-path.sh` (desktop_system_config) |
+| desktop | postinst, first install | foot-server off (desktop_wire); ufw rules, service list, NetworkManager-wait-online masked (desktop_system_config); `kaizian-art.service` (system_services); greetd enabled, graphical target (look_greetd, system_greetd); splash drawn and set at scale 1 (look_plymouth); the five `--global` masks (desktop_wire, from units.list) |
+| desktop | postrm purge | units back; the artwork `kaizian-art-sync` drew |
+| desktop | triggers | `update-initramfs` (the splash is in the initramfs) |
+| plugins | postinst, first install / postrm purge | `hyprchromad.service` on for every account (defaults_chroma_deps) / off |
+| snapshots | postinst | `SNAPPER_CONFIGS="root"`, Debian's apt snapshot hook off (system_snapper); on first install snapper-cleanup on, timeline off (system_services) |
+| boot-limine | none | the hooks act at the next kernel or initramfs change |
 
-### kaizian-desktop
-| From | Today | Package |
-|---|---|---|
-| `base/` | `$TREE` (rsync) | same; `themes/` and `default/agents/skills` excluded (own packages or below) |
-| `$TREE/bin/*` | links `/usr/bin/<name>` | dpkg-owned links, generated at build time from the tree, never over a Debian file (the build fails if a Debian package in the desktop set ships the same path) |
-| `bin/kaizian-{layout,window}` | `/usr/bin/` | same |
-| `bin/yazi-filemanager1`, `files/defaults/ai-off.lua`, `files/shell/kaizian.{fish,zsh}` | `/usr/share/kaizian/` | same |
-| `previews/{session.sh,hyprland.lua,shim.c,home}` | `/usr/share/kaizian/previews` | same |
-| `skills/kaizian*` | `$TREE/default/agents/skills/` | same |
-| `default/polkit/*.policy` | `/usr/share/polkit-1/actions/` | same |
-| `default/fonts/<old>/<old>.ttf`, `50-<old>.conf` | `/usr/share/fonts/...`, `/usr/share/fontconfig/conf.avail/` | same; the `/etc/fonts/conf.d` link shipped; the glyph font is renamed `kaizian.ttf` in step 3 |
-| `etc/profile.d/<old>.sh`, `90-<old>.conf` (the tree's path variable) | `/etc/profile.d/`, `/etc/environment.d/` | same until step 3 (conffiles) |
-| `default/uwsm/env.d/10-<old>` | `/usr/share/uwsm/env.d/` | same |
-| `default/xdg-terminal-exec/*.list`, `default/applications/mimeapps.list` | `/usr/share/...` | same |
-| `default/environment.d/*.conf`, `default/systemd/user/*` | `/usr/lib/environment.d`, `/usr/lib/systemd/user` | same |
-| `etc/xkb/*` | `/etc/xkb/` | same (conffiles) |
-| `etc/sudoers.d/*` | `/etc/sudoers.d/` (0440) | same, 0440, checked with `visudo -cf` at build time and in `postinst` |
-| `etc/tmpfiles.d/<old>-nopasswd-sudo.conf` | `/etc/tmpfiles.d/` | `/usr/lib/tmpfiles.d/` |
-| `etc/fastfetch/config.jsonc` | `/etc/fastfetch/` | same (conffile) |
-| `files/pam-configs/kaizian-{fingerprint,fido2}` | `/usr/share/pam-configs/` | same; off until set up, as today |
-| `files/passwordless-unlock` | `/usr/local/lib/kaizian/` | `/usr/lib/kaizian/` |
-| `branding/kaizian-art`, `files/kaizian-art-sync`, `kaizian-art.service` | `/usr/lib/kaizian/`, `/usr/local/sbin/`, `/etc/systemd/system/` | `/usr/lib/kaizian/`, `/usr/sbin/`, `/usr/lib/systemd/system/` |
-| `files/plymouth/kaizian/*` | `/usr/share/plymouth/themes/kaizian/` | same |
-| `files/greetd.service` | `/etc/systemd/system/greetd.service` | a drop-in `/usr/lib/systemd/system/greetd.service.d/kaizian.conf` instead of replacing Debian's unit (needs a VM check) |
-| generated `kaizian-runner` | `/usr/local/bin/` | `/usr/bin/` (moves to `kaizian-plugins` once plugins are system-wide) |
-| generated `90_kaizian.gschema.override` | `/usr/share/glib-2.0/schemas/` | same; Debian's trigger recompiles the schemas |
-| `fd`, `bat` links to `fdfind`, `batcat` | `/usr/local/bin/` | `/usr/lib/kaizian/bin/` on the session `PATH` (`/usr/bin/fd` could clash with a future Debian package) |
-| `config/` → `/etc/skel/.config`, `bashrc`, toggles, branding, `defaults_home /etc/skel` | `/etc/skel` | same (conffiles: they only seed new accounts) |
-| Zed and Emacs presets (2E) | scripts | `/usr/share/kaizian/presets/` |
+Edits to other packages' conffiles (`login.defs`, `common-session*`, `pam_env.conf`,
+`/etc/default/snapper`) are what the image does today; Debian prefers drop-ins
+(pam-auth-update profiles and the like), a later cleanup.
 
-### kaizian-settings and kaizian-welcome *(built)*
-| From | Today and package |
-|---|---|
-| `apps/settings/` (minus launcher and desktop entry) | `$KAIZIAN_SETTINGS_DIR` = `/usr/share/kaizian/settings`, with `Commons` and `Ui` linked to `$TREE/shell/` |
-| `apps/settings/kaizian-settings`, `.desktop`, `icon.png` | `/usr/bin/kaizian-settings`, `/usr/share/applications/`, `/usr/share/icons/hicolor/256x256/apps/kaizian-settings.png` |
-| `apps/welcome/` (minus launcher and desktop entry) | `$KAIZIAN_WELCOME_DIR` = `/usr/share/kaizian/welcome`, `Commons` linked to `$TREE/shell/Commons` |
-| `apps/welcome/kaizian-welcome`, `.desktop` | `/usr/bin/kaizian-welcome`, `/usr/share/applications/` |
+## 4. Conffiles
 
-The packages install exactly these paths (`debs/check-apps.sh`), with two deliberate
-differences: modes are always 0755/0644 (the image's `cp -a` keeps a group-writable checkout's
-modes), and the `Commons`/`Ui` links are relative (Debian policy; same target).
+Everything under `/etc` (debhelper compat 13): apt hooks, sudo rules, profile and environment
+files, xkb, fastfetch, PAM lock service, browser policies, SSH, `/etc/skel` (only seeds new
+accounts), the units in `/etc/systemd/system`, Limine's look and defaults, Snapper's config.
+`kaizian-update` runs apt with `--force-confold`, so an owner's edit stays and the new version
+lands as `.dpkg-dist`.
 
-### kaizian-plugins, kaizian-themes
-- `plugins/*` → a system plugin folder (`$TREE/plugins` or `/usr/share/kaizian/plugins`, after
-  the shell loads plugins from a system folder with the user's folder first: the 3A blocker).
-  Until then `defaults_home` keeps copying them into each account.
-- Theme Sync's engine (`make -C plugins/org.kaizian.chroma install PREFIX=/usr`) → files in the
-  package; `systemctl --global enable hyprchromad.service` in `postinst`.
-- `themes/*`, `previews/themes/*.png` → `$TREE/themes/`; the regions' default theme files.
-- The wallpaper set (`BG_VER`, pinned sha256) is fetched in the build container, not at install.
+## 5. Alpha Installs: Not Migrated *(Decided)*
 
-### kaizian-boot-limine, kaizian-snapshots
-- `files/limine-snapper-sync`, `files/limine-kernel-hook` (as `/etc/kernel/postinst.d/zz-kaizian-limine`,
-  `postrm.d`, `/etc/initramfs/post-update.d`), `files/limine/look.conf` (`/etc/kaizian/limine-look.conf`),
-  pinned Limine from 2E: `kaizian-boot-limine`. Its EFI binary leaves `/usr/local` with 2E.
-- `files/apt-snapper`, `files/kaizian-snapshot-restore`, `files/kaizian-factory-restore`, the
-  Snapper configuration from `system_snapper`: `kaizian-snapshots`.
-
-## 4. Maintainer Scripts
-
-What `desktop_wire` and its neighbors do today that cannot be a plain file:
-
-| Step | Package, script | Idempotent how |
-|---|---|---|
-| `wheel` group (Debian has none) | desktop `postinst` | `getent group wheel \|\| addgroup --system wheel`; never removed (users may be in it) |
-| sudoers rules | desktop `postinst` | `visudo -cq` after unpack; on failure the rule files are moved aside and `postinst` fails, so sudo keeps working |
-| `systemctl --global mask` hypridle, hyprpaper, mako, hyprpolkitagent, swayosd-server; `--global disable` foot-server | desktop `postinst`; `postrm purge` unmasks | masking twice is a no-op |
-| `systemctl --global enable hyprchromad.service` | plugins `postinst` (`deb-systemd-helper --user`) | helper tracks state |
-| `kaizian-browser-wrap --all` | core `postinst`, then its own apt hook | already rerun after every apt run |
-| `update-alternatives --set awk /usr/bin/gawk` (`desktop_packages`) | desktop `postinst` | sets the same value again |
-| umask 022 (`/etc/login.defs`, `pam_umask`) | desktop: a `pam-auth-update` profile for `pam_umask`; `login.defs` stays an image step (another package's conffile) | profile is declarative |
-| `kaizian-art-sync`, Plymouth theme selection, `update-initramfs` | boot package `postinst`, through the `initramfs-tools` trigger | trigger runs once per apt run |
-| `glib-compile-schemas`, icon caches, fontconfig cache | none: Debian's dpkg triggers do it | |
-| Leftover links from older trees in `/usr/bin` | desktop `postinst`: remove dangling `kaizian-*` and old-name links dpkg does not own | only dangling, only unowned |
-
-Never in maintainer scripts: anything in a home folder (migrations and `kaizian-update`'s per-user
-step do that), network access, or questions.
-
-## 5. Moving Alpha Installs onto Packages
-
-An alpha install has every file above, copied and owned by no package. Three things go wrong
-if a package just lands on top, and each has a fix:
-
-1. **Stale files in copied folders.** dpkg replaces an unowned file silently, but files the new
-   version no longer has stay. Fix: `preinst install` removes the copied folder when dpkg owns
-   none of it (`kaizian-settings`, `kaizian-welcome` do this now). For `$TREE` the same, keeping
-   `themes/*/backgrounds` until `kaizian-themes` owns them.
-2. **Old copies in `/usr/local` win.** `/usr/local/bin` comes before `/usr/bin` in `PATH`.
-   Fix: `kaizian-core` `postinst` removes the `/usr/local` paths of section 3 when dpkg owns
-   none of them and they are Kaizian's (a regular file whose name is on the list, or a link
-   into `$TREE`). Logged to `/var/log/kaizian-migrate.log`.
-3. **`/etc` files the image wrote become conffiles.** With `--force-confold` dpkg keeps a file
-   that is already there, so the packaged version would never land. Fix: each package lists the
-   sha256 of every alpha version of its `/etc` files (`debian/alpha-etc.sha256`, from the
-   released images); `preinst install` removes an unowned file whose sum is on the list, so the
-   package's version installs. An edited one stays, and the new one lands as `.dpkg-dist`.
-
-**How an alpha install starts (open):** `apt dist-upgrade` installs no new package unless
-something installed depends on it, and alpha installs own no Kaizian package that could. Either
-`kaizian-update` learns to `apt install kaizian` once (it is updated by the image copy, so this
-needs one last copied fix or a reinstall), or the keyring package, if alpha installs carry it,
-gains a `Depends` for one release. The same question holds for 2E's packages; decide once for
-both. The test is a VM installed from `kaizian-0.1.1-alpha`, updated, then
-`debs/check-apps.sh`-style lists compared with a fresh install from packages.
+Alpha (0.1.x) installs are reinstalled from a later ISO; they are not moved onto packages.
+The packages have no migration code: no `preinst` that clears copied folders, no removal of
+`/usr/local` copies, no checksum lists for `/etc` files. Installing a package over an alpha
+copy is unsupported.
 
 ## 6. Depends
 
-- **Between Kaizian's packages:** exact `(= ${binary:Version})` only where files must match
-  (none today); otherwise `>=` the version that introduced what is used. `kaizian-settings`
-  and `kaizian-welcome` will add `Depends: kaizian-desktop (>= <first packaged version>)` once
-  that package exists (they need `$TREE/shell` and its commands). Until then they install,
-  but do not start, without the tree.
-- **On Debian:** `kaizian-desktop`'s `Depends` are generated from `packages/kaizian-desktop.list`
-  at build time (backports ones with a `>=` of the backports version); what the menu installs
-  on demand stays out. Extras from 2E are `Recommends`, so the install on Debian can leave
-  them out.
-- **Replaces/Breaks:** none needed for alpha (no package owned these files). When 2F step 3
-  moves paths, the packages with the new paths `Breaks/Replaces` their own older versions.
+- **The desktop package set:** `harvest.sh` turns `packages/kaizian-desktop.list` into
+  kaizian-desktop's `Depends`, with `>= <backports version>` where the image takes backports
+  (Hyprland, Quickshell, uwsm...), so apt cannot settle for trixie's. A
+  name no archive has is left out and logged, as `install_available` skips it.
+- **Backports: kaizian-core pins Hyprland's stack by source package** *(decided, revised)*, at
+  500 from trixie-backports, in `/etc/apt/preferences.d/kaizian-backports` (a conffile;
+  `debs/recipes/kaizian-core/debian/kaizian-backports`). Every other package stays on trixie,
+  so on an existing Debian (5A) nothing else moves to backports.
+  - *Why a pin* (`debs/check-backports.sh`): with Hyprland's stack from backports, plain apt
+    cannot add a package whose trixie version needs older libraries (bluez needs trixie's
+    libelf1t64; apt will not downgrade backports' 0.196), so the first kaizian-desktop update
+    adding such a Depends would break `kaizian-update`; `-t trixie-backports` at install does not
+    prevent it.
+  - *Why by source*: binaries built from one source go together (bluez needs libdw1t64, which
+    must match backports' libelf1t64: both `src:elfutils`).
+  - *The list is derived, not typed*: `debs/backports-stack.sh` installs the names
+    `packages/kaizian-desktop.list` takes from backports (Hyprland, Quickshell, uwsm, ...;
+    kaizian-hyprbars needs Hyprland and its libraries) with `-t`, as the image does, and writes
+    the source of every package that came from backports: 29 sources today. Rerun it when that
+    list or backports change; `--check` fails if the file differs.
+  - *Two guards*: `debs/harvest.sh` fails the build when kaizian-desktop depends on a backports
+    version whose source the pin lacks; `debs/check-system.sh` fails when anything installed from
+    backports is not covered, or when backports as a whole is raised.
+- **Installing:** kaizian-core first (it brings the pin; its own Depends are trixie's), then
+  `apt-get install kaizian` with plain apt, no `-t`. `debs/check-system.sh` installs this way.
+- **Outside Debian:** `kaizian-archive-keyring` (build.sh keyring), `xdg-terminal-exec` 0.14.4
+  (2E, pack-extras), and `yaru-theme-icon >= 26.10` for Theme Sync (Ubuntu's; Debian's is older).
+  Yaru is a `Recommends` until Kaizian's repository carries it (section 9).
+- **Between Kaizian's packages:** unversioned for now; `>=` the version that introduced what is
+  used, once two releases exist.
 
-## 7. What Waits for 2F
+## 7. Image Steps That Stay in the Image
 
-- **Step 2 (commands, running now):** the `/usr/bin` link list for `kaizian-desktop` is
-  generated from the renamed tree; old names belong to the shim (`kaizian-compat`).
-- **Step 3 (paths):** `debs/paths.env` changes once (`KAIZIAN_TREE=/usr/share/kaizian`); the
-  tree's own `settings` and `welcome` names must not clash with the app folders (check before
-  step 3 picks the layout). Profile and environment files, units, polkit policies and the glyph
-  font get their final names; the alpha migration in section 5 then also removes the old-path
-  copies.
-- **Step 4 (shell identifiers):** affects `kaizian-plugins` only.
-- **System-wide plugin folder:** blocks `kaizian-plugins`.
+Not harvested, because they need a real machine, a vendor's binary, or the network at install:
+the Debian package set itself (kaizian-desktop's Depends), kernel, firmware, NVIDIA, initramfs
+settings, Plymouth's packages, OS identity (`os-release` diversion, `/etc/kaizian/version`,
+`/etc/kaizian/image`), the Kaizian apt source and channel, vendor repositories other than Brave's
+(mise, Mozilla, Flathub), LocalSend's vendor `.deb`, the extras (2E packages), dictation (Voxtype
+and its model), Brave Origin itself and its first-run profile with Dark Reader,
+systemd-resolved, `look_recommends`. Per machine (`chroot/machine.sh`): greetd's `config.toml`,
+the ESP and UEFI entry, the apt snapshot hook (`80-kaizian-snapper`, written last), the first
+snapshot, per-user setup.
 
-## 8. Order of Work
+## 8. What Each Package Needs Before It Can Be Final
 
-1. `kaizian-settings`, `kaizian-welcome`: built and checked. *(done)*
-2. `kaizian-core`: small, no 2F dependency once step 2 has landed; includes the `/usr/local`
-   cleanup.
-3. `kaizian-themes`: no 2F dependency beyond `$TREE`.
-4. `kaizian-desktop` after step 3, then `kaizian-plugins` after the system plugin folder.
-5. `kaizian-boot-limine` with 2E's Limine package; `kaizian-snapshots`.
-6. The image installs the packages instead of copying (`chroot/` change, its owner's lane), and
-   `debs/check-apps.sh` grows into a check per package.
+Rename steps 3 and 4 have landed (dev `126507a`, `f29f66f`, `5dac118`): the packages build from
+the renamed tree with no change in debs/ but one map rule for the shim's old folder name, and
+install identically to the image (section 10). What is left:
+
+| Package | Still needed |
+|---|---|
+| kaizian-core, -settings, -welcome, -themes, -snapshots, -boot-limine | nothing from 2F; the sources should name `/usr` instead of `/usr/local` (section 9) |
+| kaizian-desktop | nothing from 2F. The shim (old command names, `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`, the old path variable) ships in it, as the image installs it; it moves to `kaizian-compat` with 4B (one map section) |
+| kaizian-plugins | **a system-wide plugin folder** (a shell change): until the shell loads plugins from a system folder, with the user's folder first, the plugins reach only new accounts through `/etc/skel`, and `kaizian-update` cannot update them for existing ones. Then the map sends `plugins/` there instead, and the plugins' settings seeds stay in `/etc/skel` |
+
+## 9. For the Owner (Outside debs/)
+
+- **Sources that name `/usr/local`** (`relocated.list` rewrites them at build time; the build
+  lists every rewritten file in `relocated.list` next to the `.deb`s): `bin/kaizian-update`,
+  `files/{apt-snapper,kaizian-art-sync,kaizian-art.service,kaizian-factory-restore,
+  kaizian-snapshot-restore,limine-snapper-sync,limine-kernel-hook}`, the tree's wrappers in
+  `base/bin` (`kaizian-update`, `-version`, `-channel`, `-debug`, `-last-update`,
+  `-update-available`, `-version-pkgs`, `-refresh-limine`, `-snapshot`, `-boot-backend`,
+  `-system-factory-restore`, `-setup-security-passwordless-login`), the skill
+  `kaizian/kaizian.md`, `chroot/desktop.sh`'s apt hook text, `apps/settings/lib/disk.sh`, and
+  `chroot/{system,machine}.sh` (Limine's binary at `/usr/local/share/limine`). Moving them to
+  `/usr` in the sources makes the rewrite a no-op; the five tree wrappers that only
+  `exec` the core command can then go.
+- **The image switching to packages:** `desktop_system`, `defaults_system` and the boot and
+  snapshot steps become `apt-get install kaizian kaizian-snapshots kaizian-boot-limine` plus the
+  steps of section 7; `machine.sh` reads Limine from `/usr/lib/kaizian/limine`.
+- **`yaru-theme-icon` 26.10** in Kaizian's repository (an `all` package from Ubuntu), or Theme
+  Sync without the Yaru colors Debian lacks.
+
+## 10. Checks
+
+- `debs/check-apps.sh`: Settings and Welcome against `desktop_settings_app`/`desktop_welcome_app`.
+- `debs/check-system.sh`: installs every package in a clean Debian 13 container (the whole
+  desktop set comes in through Depends), compares every packaged path with the image's
+  (`image.list`: type, mode, checksum, link target), checks the maintainer scripts' effects,
+  purges and checks nothing is left.
