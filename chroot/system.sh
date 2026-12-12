@@ -93,7 +93,7 @@ system_limine() {
     else
         log "Fetching Limine $LIMINE_TAG..."
         tmp=$(mktemp -d)
-        git clone --quiet --depth 1 --branch "$LIMINE_TAG" https://github.com/limine-bootloader/limine.git "$tmp/limine" ||
+        git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$LIMINE_TAG" https://github.com/limine-bootloader/limine.git "$tmp/limine" ||
             die "could not download Limine $LIMINE_TAG"
         [[ $(git -C "$tmp/limine" rev-parse HEAD) == "$LIMINE_COMMIT" ]] || die "Limine $LIMINE_TAG is not the pinned commit $LIMINE_COMMIT"
         limine_pinned "$tmp/limine/BOOTX64.EFI" || die "Limine's BOOTX64.EFI is not the pinned $LIMINE_SHA256"

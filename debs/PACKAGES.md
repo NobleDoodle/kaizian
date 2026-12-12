@@ -191,7 +191,7 @@ install identically to the image (section 10). What is left:
   `-update-available`, `-version-pkgs`, `-refresh-limine`, `-snapshot`, `-boot-backend`,
   `-system-factory-restore`, `-setup-security-passwordless-login`), the skill
   `kaizian/kaizian.md`, `chroot/desktop.sh`'s apt hook text, `apps/settings/lib/disk.sh`, and
-  `chroot/{system,machine}.sh` (Limine's binary at `/usr/local/share/limine`). Moving them to
+  `chroot/machine.sh`. (Limine's binary is in `/usr/lib/kaizian/limine` in the sources.) Moving them to
   `/usr` in the sources makes the rewrite a no-op; the five tree wrappers that only
   `exec` the core command can then go.
 - **The image switching to packages:** `desktop_system`, `defaults_system` and the boot and
