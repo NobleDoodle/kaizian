@@ -21,6 +21,13 @@
 #   KAIZIAN_GIT_COMMIT, KAIZIAN_GIT_BRANCH   for a tree synced without .git
 #   KAIZIAN_TEST_KEY=1   keyring with a throwaway key, into out/debs-testkey/; never promotable
 #   PODMAN               default "sudo podman"; "podman" runs rootless (cgroup v2 memory caps)
+#   KAIZIAN_HARVEST_OUT  where system keeps its harvest (default out/harvest), with KEY: a hash
+#                        of every source the harvest reads
+#   KAIZIAN_REUSE_HARVEST=1   system packs from the kept harvest instead of running the image's
+#                        steps again (minutes instead of an hour), for changes to the recipes
+#                        alone; refused when KEY does not match the sources now (or they have
+#                        uncommitted changes). The pin check still runs.
+#   KAIZIAN_SYSTEM_ONLY="kaizian-core ..."   system packs only these (the rest of out/debs stays)
 set -Eeuo pipefail
 die() { echo "build.sh: $*" >&2; exit 1; }
 
@@ -142,20 +149,29 @@ inside() {
         ;;
     system)
         apt_setup ""
-        bash /debs/harvest.sh /repo /build/harvest
-        export KAIZIAN_HARVEST=/build/harvest KAIZIAN_DEBS=/debs
+        if [[ -n $KAIZIAN_REUSE_HARVEST ]]; then
+            # The host checked /harvest/KEY against the sources; the pin may have changed since.
+            bash /debs/harvest.sh --check-pin /harvest /repo
+        else
+            rm -f /harvest/KEY
+            bash /debs/harvest.sh /repo /harvest
+            echo "$KAIZIAN_HARVEST_KEY" > /harvest/KEY      # written last: only a whole harvest is reused
+            chown -R "$OWNER" /harvest
+        fi
+        export KAIZIAN_HARVEST=/harvest KAIZIAN_DEBS=/debs
         local entry stamp
         for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDD>.<sha>@<epoch>
             pkg=${entry%%=*}; stamp=${entry#*=}
+            [[ -z $KAIZIAN_SYSTEM_ONLY || " $KAIZIAN_SYSTEM_ONLY " == *" $pkg "* ]] || continue
             ver=$KAIZIAN_UPSTREAM+git${stamp%@*}-1kaizian$KAIZIAN_APPS_REV~deb13
             mkdir -p "/build/$pkg"
             cp -r "/debs/recipes/$pkg/debian" "/build/$pkg/"
-            [[ ! -d /build/harvest/$pkg ]] || ln -s "/build/harvest/$pkg" "/build/$pkg/stage"
+            [[ ! -d /harvest/$pkg ]] || ln -s "/harvest/$pkg" "/build/$pkg/stage"
             SOURCE_DATE_EPOCH=${stamp#*@}; export SOURCE_DATE_EPOCH
             SRC=/build/$pkg package "$pkg" "$ver" "Kaizian's own files at ${stamp%@*}, as the image installs them."
             pkgs+=("$pkg"); vers+=("$ver")
         done
-        cp /build/harvest/*.list /build/harvest/desktop-depends /out/ 2>/dev/null || true
+        cp /harvest/*.list /harvest/desktop-depends /out/ 2>/dev/null || true
         ;;
     keyring)
         pkg=kaizian-archive-keyring
@@ -261,6 +277,16 @@ stamp() {
     echo "$1.${3:0:7} $2"
 }
 app_stamp() { stamp "apps/$1" "debs/recipes/kaizian-$1"; }
+# What the harvest reads (debs/harvest.sh: the image's steps and what they install), so a kept
+# harvest is reused only for the same sources. The recipes are not among them.
+HARVEST_INPUTS="base bin files pkg packages compat previews skills branding themes plugins lib chroot
+    debs/harvest.sh debs/harvest.py debs/packages.map debs/relocated.list debs/versions.env"
+harvest_key() {
+    # shellcheck disable=SC2086
+    [[ -z $(git -C "$REPO" status --porcelain -- $HARVEST_INPUTS) ]] || { echo dirty; return; }
+    # shellcheck disable=SC2086
+    git -C "$REPO" ls-tree -r HEAD -- $HARVEST_INPUTS | sha256sum | cut -c1-16
+}
 # The packages of "system", each stamped from what its files come from (the sources, the
 # image steps that install them, the harvest itself), so a change to the desktop does not
 # make every machine download the themes or icon sets again. A source missing here would let
@@ -290,18 +316,32 @@ system_stamps() {
 PODMAN=${PODMAN:-sudo podman}
 # Rootless podman maps the container's root to the caller.
 owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
-mkdir -p "$OUT"
+HARVEST_DIR=${KAIZIAN_HARVEST_OUT:-$REPO/out/harvest}
+mkdir -p "$OUT" "$HARVEST_DIR"
 for name in "${want[@]}"; do
-    mem=4g; jobs=3 stamp="" epoch="" stamps=""
+    mem=4g; jobs=3 stamp="" epoch="" stamps="" key=""
     [[ $name != quickshell ]] || { mem=8g; jobs=4; }
     case $name in
         settings|welcome) mem=2g; read -r stamp epoch < <(app_stamp "$name") ;;
-        system) mem=${KAIZIAN_SYSTEM_MEM:-2g}; stamps=$(system_stamps) ;;
+        system)
+            mem=${KAIZIAN_SYSTEM_MEM:-2g}; stamps=$(system_stamps); key=$(harvest_key)
+            if [[ -n ${KAIZIAN_REUSE_HARVEST:-} ]]; then
+                [[ $key != dirty ]] || die "the harvest's sources have uncommitted changes: commit, or build without KAIZIAN_REUSE_HARVEST"
+                [[ -s $HARVEST_DIR/KEY && $(<"$HARVEST_DIR/KEY") == "$key" ]] ||
+                    die "$HARVEST_DIR holds no harvest of these sources (KEY $(cat "$HARVEST_DIR/KEY" 2>/dev/null || echo none), now $key): build without KAIZIAN_REUSE_HARVEST"
+                echo "== reusing the harvest in $HARVEST_DIR ($key)"
+            fi
+            for p in ${KAIZIAN_SYSTEM_ONLY:-}; do
+                [[ -v SYSTEM_SRC[$p] ]] || die "KAIZIAN_SYSTEM_ONLY: $p is not a package of system"
+            done
+            ;;
     esac
     echo "== $name"
     # Host networking: Kaizian's firewall denies routed traffic, so a bridged container has none.
     $PODMAN run --rm --network host --memory=$mem --memory-swap=$mem \
         -v "$REPO/debs":/debs:ro -v "$REPO/apps":/apps:ro -v "$REPO":/repo:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
+        -v "$HARVEST_DIR":/harvest:Z -e KAIZIAN_HARVEST_KEY="$key" -e KAIZIAN_REUSE_HARVEST="${KAIZIAN_REUSE_HARVEST:-}" \
+        -e KAIZIAN_SYSTEM_ONLY="${KAIZIAN_SYSTEM_ONLY:-}" \
         -e JOBS=$jobs -e OWNER="$owner" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
         -e KAIZIAN_GIT_COMMIT="$KAIZIAN_GIT_COMMIT" -e KAIZIAN_GIT_BRANCH="$KAIZIAN_GIT_BRANCH" \
         -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" -e KAIZIAN_STAMPS="$stamps" \

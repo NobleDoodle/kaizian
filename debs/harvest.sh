@@ -17,6 +17,29 @@
 # set itself, vendor repositories, dictation, Brave's first-run profile, Plymouth drawing.
 set -Eeuo pipefail
 die() { echo "harvest: $*" >&2; exit 1; }
+
+# Each backports version kaizian-desktop depends on must be in kaizian-core's pin (by source
+# package), or plain apt could not keep it, or what needs its libraries, on backports.
+# check_pin <desktop-depends> <pin file>
+check_pin() {
+    local missing="" p v src
+    while read -r p v; do
+        # awk reads to the end (no exit): SIGPIPE under pipefail, as in the Depends step below.
+        src=$(apt-cache show "$p=$v" 2>/dev/null | awk -F': ' '$1 == "Source" && s == "" { sub(/ .*/, "", $2); s = $2 } END { print s }')
+        src=${src:-$p}
+        grep -qw "src:$src" "$2" || missing+=" $src($p)"
+    done < <(tr ',' '\n' < "$1" | sed -n 's/^ *\([a-z0-9.+-]*\) (>= \([^)]*~bpo[^)]*\))$/\1 \2/p')
+    [[ -z $missing ]] || die "kaizian-core's backports pin lacks:$missing (run debs/backports-stack.sh)"
+}
+
+# harvest.sh --check-pin <harvest> <repo>: only the pin check, for a harvest debs/build.sh reuses
+# (KAIZIAN_REUSE_HARVEST): its Depends against the pin as it is now. Needs apt with backports.
+if [[ ${1:-} == --check-pin ]]; then
+    check_pin "$2/desktop-depends" "$3/debs/recipes/kaizian-core/debian/kaizian-backports"
+    echo "harvest: kaizian-core's pin covers kaizian-desktop's backports Depends"
+    exit
+fi
+
 SRC=$1 OUT=$2
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C
 
@@ -110,7 +133,8 @@ put hw-report.sh /usr/share/kaizian/hw-report.sh
 # ---- 4. the state after, sorted into packages -------------------------------------------------
 snapshot /build/after.snap
 cat /var/lib/dpkg/info/*.list | LC_ALL=C sort -u > /build/dpkg-owned
-rm -rf "$OUT"; mkdir -p "$OUT"
+# Emptied, not removed: debs/build.sh mounts it, so the harvest outlives the container.
+mkdir -p "$OUT"; find "$OUT" -mindepth 1 -delete
 python3 -I "$HERE/debs/harvest.py" sort /build/before.snap /build/after.snap /build/dpkg-owned \
     "$HERE/debs/packages.map" "$HERE/debs/relocated.list" "$OUT" "$KAIZIAN_TREE" "$HERE/compat/commands.list" || die "the image's files do not sort into packages"
 
@@ -131,15 +155,5 @@ while read -r p from; do
 done < <(awk '!/^#/ && NF { print $1, ($2 == "backports" ? "backports" : "apt") }' "$HERE/packages/kaizian-desktop.list" | sort -u) |
     paste -sd, | sed 's/,/, /g' > "$OUT/desktop-depends"
 
-# Each backports version kaizian-desktop depends on must be in kaizian-core's pin (by source
-# package), or plain apt could not keep it, or what needs its libraries, on backports.
-PIN=$HERE/debs/recipes/kaizian-core/debian/kaizian-backports
-missing=""
-while read -r p v; do
-    # awk reads to the end (no exit): SIGPIPE under pipefail, as in the Depends step above.
-    src=$(apt-cache show "$p=$v" 2>/dev/null | awk -F': ' '$1 == "Source" && s == "" { sub(/ .*/, "", $2); s = $2 } END { print s }')
-    src=${src:-$p}
-    grep -qw "src:$src" "$PIN" || missing+=" $src($p)"
-done < <(tr ',' '\n' < "$OUT/desktop-depends" | sed -n 's/^ *\([a-z0-9.+-]*\) (>= \([^)]*~bpo[^)]*\))$/\1 \2/p')
-[[ -z $missing ]] || die "kaizian-core's backports pin lacks:$missing (run debs/backports-stack.sh)"
+check_pin "$OUT/desktop-depends" "$HERE/debs/recipes/kaizian-core/debian/kaizian-backports"
 echo "harvest: done"

@@ -101,12 +101,32 @@ from packages has not been started in a VM; that needs the image to install the 
    - **chroot/ (the image):** until the image installs kaizian-core, copy that file to
      `/etc/apt/preferences.d/kaizian-backports` in `system_apt`, before the first backports
      install. With it, plain installs get the stack from backports and everything else from
-     trixie; `install_backports` and `APT_TARGET=...-backports` can then become plain installs.
-     That changes the image's mix: today `system_desktop_base` and `look_recommends` take
-     kitty, foot, NetworkManager, PipeWire's tools and others from backports because they are in
-     a `-t` transaction, and with plain installs they would come from trixie, as on a machine
-     installed from packages. Keeping `-t` there instead keeps today's mix, but the image then
-     differs from 5A. Once the image installs the packages, the file comes with kaizian-core.
+     trixie. Measured in the 2026-12-11 image (its dpkg status): 116 packages from backports,
+     34 sources. Outside the pin's stack they are (a) deliberate hardware choices:
+     nvidia-graphics-drivers (NVIDIA 550 exists only in backports), firmware-nonfree, fwupd,
+     alsa-ucm-conf; and (b) incidental: samba's libraries, liblouis, ocl-icd and passt, pulled in
+     only because they install inside a `-t` transaction (`look_recommends`). (Earlier I named
+     kitty, foot, NetworkManager and PipeWire's tools: wrong, backports has no newer version of
+     them.) **Decided (2026-12-12): the desktop steps become plain installs, the hardware steps
+     keep `-t`.** The image's desktop then matches a machine installed from packages; hardware
+     packages, once installed from backports, keep updating from there without a pin. The
+     changes, at `a5d0c3e`'s line numbers:
+     - `chroot/system.sh` `system_apt`: install
+       `debs/recipes/kaizian-core/debian/kaizian-backports` as
+       `/etc/apt/preferences.d/kaizian-backports`, before the first install.
+     - Plain from now on (drop `-t` / `APT_TARGET`): `system.sh:188` (`system_desktop_base`),
+       `desktop.sh:54` (`desktop_packages`, its backports set), `look.sh:94,96`
+       (`look_recommends`), `system.sh:255,257` (the desktop extras: the comment above them says
+       they needed backports because Hyprland pulls newer Mesa and xkbcommon; the pin covers both,
+       `src:mesa`, `src:libxkbcommon`).
+     - Keep `-t`: `system.sh:164` (backports kernel, opt-in), `system.sh:174` (NVIDIA 550),
+       `system.sh:241` (fwupd; xdg-desktop-portal-gtk can go plain), `system.sh:246`: split it,
+       `-t` for `alsa-ucm-conf alsa-topology-conf firmware-intel-graphics firmware-intel-misc`,
+       plain for `librsvg2-common adwaita-icon-theme-legacy`.
+     - Then one VM install, comparing the package list with today's (expected: samba's
+       libraries, liblouis, ocl-icd and passt move to trixie, nothing else).
+     Once the image installs the packages, the pin file comes with kaizian-core and the
+     `system_apt` lines go.
    - **5A's installer:** add the Kaizian source and keyring, install `kaizian-core` first (its
      Depends are trixie's; it brings the pin), then `apt-get install kaizian` with plain apt, no
      `-t`. On an existing Debian only the stack's 29 source packages move to backports. That is
@@ -230,9 +250,23 @@ carries on an existing Debian. Now (`3446414`):
   ```
 
   `debs/backports-stack.sh --check`: the pin covers the stack (29 source packages).
-- **A faster loop for small changes** (not built yet): `build.sh system` redoes the whole harvest
-  (about 20 minutes) and repacks the 239 MB themes for any change. An option that reuses the last
-  harvest and rebuilds only the changed package would make a recipe-only change take minutes.
+
+## Round 6: Reusing the Harvest
+
+`e53d899`: `debs/build.sh system` keeps its harvest in `out/harvest/` with `KEY`, a hash of every
+source the harvest reads. `KAIZIAN_REUSE_HARVEST=1` packs from it instead of running the image's
+steps again, and `KAIZIAN_SYSTEM_ONLY="kaizian-core ..."` packs only the named packages. Reuse is
+refused when `KEY` does not match the sources (or they have uncommitted changes), so nothing is
+packed from a stale harvest; recipes are not among the inputs, so a recipe-only change (a pin, a
+maintainer script, a control field) reuses. The pin check runs either way
+(`harvest.sh --check-pin`). PACKAGES.md §1 has the command.
+
+On the server (2 GB, official image): the full build took 646 s (about 11 minutes: my earlier
+"about an hour" was the build plus the checks); the reuse build of kaizian-core took **25 s**
+and gave a byte-identical package (sha256 `c3c7e3fc9b2cc92b...` both times). Refusals tested with
+a stub podman: no kept harvest, a stale key, uncommitted sources, an unknown package name.
+`debs/check-system.sh` on the result passed as before (491,824 paths identical, the pin covers all
+57 packages from backports, backports as a whole at its default priority, scripts, clean purge).
 
 ## What's Left
 
