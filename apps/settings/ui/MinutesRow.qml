@@ -18,17 +18,22 @@ Local.SettingRow {
   // makes its way back through the state.
   property int pending: currentMinutes
   property bool stepping: false
-  // What the state held when the write went out. Writes go out one at a time,
-  // so an answer between that and what was asked for is an earlier step still
-  // landing; only one outside it is the system disagreeing, and the row then
-  // stops guessing rather than showing something that was refused.
-  property int basis: currentMinutes
+  // Every value the row has been between since it started guessing: what the
+  // state held then, and each step asked for since. Writes go out one at a
+  // time, so an answer in that span is an earlier step still landing; only one
+  // outside it is the system disagreeing, and the row then stops guessing
+  // rather than showing something that was refused. (One bound taken from the
+  // state at each step was not enough: a read could still be on its way for the
+  // step before, and its answer then fell outside and put that step back on
+  // screen although the newer one had been written.)
+  property int low: currentMinutes
+  property int high: currentMinutes
   readonly property int effective: stepping ? pending : currentMinutes
 
   onCurrentMinutesChanged: {
     if (!stepping) return
     settle.restart()
-    if (currentMinutes === pending || currentMinutes < Math.min(basis, pending) || currentMinutes > Math.max(basis, pending)) stepping = false
+    if (currentMinutes === pending || currentMinutes < low || currentMinutes > high) stepping = false
   }
 
   // A safety net under the rule above: once nothing has been written or read
@@ -54,7 +59,8 @@ Local.SettingRow {
     var wanted = Math.max(1, Math.min(60, Math.round(next)))
     if (wanted === minutesRow.effective) return
     minutesRow.pending = wanted
-    minutesRow.basis = minutesRow.currentMinutes
+    minutesRow.low = Math.min(minutesRow.stepping ? minutesRow.low : minutesRow.currentMinutes, minutesRow.currentMinutes, wanted)
+    minutesRow.high = Math.max(minutesRow.stepping ? minutesRow.high : minutesRow.currentMinutes, minutesRow.currentMinutes, wanted)
     minutesRow.stepping = true
     settle.restart()
     minutesRow.committed(wanted)

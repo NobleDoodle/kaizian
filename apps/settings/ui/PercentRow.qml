@@ -15,18 +15,23 @@ Local.SettingRow {
   // slider stays where it was put instead of springing back for a moment.
   property real pending: value
   property bool stepping: false
-  // What the state held when the write went out. Writes go out one at a time,
-  // so an answer between that and what was asked for is an earlier step still
-  // landing; only one outside it is the system disagreeing, and the row then
-  // stops guessing rather than showing something that was refused.
-  property real basis: value
+  // Every value the row has been between since it started guessing: what the
+  // state held then, and each step asked for since. Writes go out one at a
+  // time, so an answer in that span is an earlier step still landing; only one
+  // outside it is the system disagreeing, and the row then stops guessing
+  // rather than showing something that was refused. (One bound taken from the
+  // state at each step was not enough: a read could still be on its way for the
+  // step before, and its answer then fell outside and put that step back on
+  // screen although the newer one had been written.)
+  property real low: value
+  property real high: value
   readonly property real effective: stepping ? pending : value
   readonly property real shown: percentSlider.adjusting ? percentSlider.liveValue : effective
 
   onValueChanged: {
     if (!stepping) return
     settle.restart()
-    if (Math.abs(value - pending) < 0.001 || value < Math.min(basis, pending) - 0.001 || value > Math.max(basis, pending) + 0.001) stepping = false
+    if (Math.abs(value - pending) < 0.001 || value < low - 0.001 || value > high + 0.001) stepping = false
   }
 
   // A safety net under the rule above: once nothing has been written or read
@@ -52,7 +57,8 @@ Local.SettingRow {
     var wanted = Math.max(0, Math.min(1, Math.round(next * 100) / 100))
     if (Math.abs(wanted - percentRow.effective) < 0.001) return
     percentRow.pending = wanted
-    percentRow.basis = percentRow.value
+    percentRow.low = Math.min(percentRow.stepping ? percentRow.low : percentRow.value, percentRow.value, wanted)
+    percentRow.high = Math.max(percentRow.stepping ? percentRow.high : percentRow.value, percentRow.value, wanted)
     percentRow.stepping = true
     settle.restart()
     percentRow.committed(wanted)

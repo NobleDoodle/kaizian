@@ -171,7 +171,9 @@ def wheel(notches):
 
 
 def keys(name, times):
-    run("wtype", *sum([["-k", name] for _ in range(times)], []))
+    # 30 ms apart: faster than any key repeat, and every press arrives (all of them in one
+    # instant, a third of them never reached the window).
+    run("wtype", *sum([["-k", name, "-s", "30"] for _ in range(times)], []), timeout=10 + times * 0.1)
 
 
 def at(rect, fx=0.5, fy=0.5):

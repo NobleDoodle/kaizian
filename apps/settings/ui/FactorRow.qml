@@ -17,18 +17,23 @@ Local.SettingRow {
   // sprang back to where it started and then jumped to where it was put.
   property real pending: value
   property bool stepping: false
-  // What the state held when the write went out. Writes go out one at a time,
-  // so an answer between that and what was asked for is an earlier step still
-  // landing; only one outside it is the system disagreeing, and the row then
-  // stops guessing rather than showing something that was refused.
-  property real basis: value
+  // Every value the row has been between since it started guessing: what the
+  // state held then, and each step asked for since. Writes go out one at a
+  // time, so an answer in that span is an earlier step still landing; only one
+  // outside it is the system disagreeing, and the row then stops guessing
+  // rather than showing something that was refused. (One bound taken from the
+  // state at each step was not enough: a read could still be on its way for the
+  // step before, and its answer then fell outside and put that step back on
+  // screen although the newer one had been written.)
+  property real low: value
+  property real high: value
   readonly property real effective: stepping ? pending : value
   readonly property real shown: factorSlider.adjusting ? factorSlider.liveValue : effective
 
   onValueChanged: {
     if (!stepping) return
     settle.restart()
-    if (Math.abs(value - pending) < 0.001 || value < Math.min(basis, pending) - 0.001 || value > Math.max(basis, pending) + 0.001) stepping = false
+    if (Math.abs(value - pending) < 0.001 || value < low - 0.001 || value > high + 0.001) stepping = false
   }
 
   // A safety net under the rule above: once nothing has been written or read
@@ -56,7 +61,8 @@ Local.SettingRow {
     var wanted = Math.max(factorRow.minimum, Math.min(factorRow.maximum, Math.round(next * 20) / 20))
     if (Math.abs(wanted - factorRow.effective) < 0.001) return
     factorRow.pending = wanted
-    factorRow.basis = factorRow.value
+    factorRow.low = Math.min(factorRow.stepping ? factorRow.low : factorRow.value, factorRow.value, wanted)
+    factorRow.high = Math.max(factorRow.stepping ? factorRow.high : factorRow.value, factorRow.value, wanted)
     factorRow.stepping = true
     settle.restart()
     factorRow.committed(wanted.toFixed(2))

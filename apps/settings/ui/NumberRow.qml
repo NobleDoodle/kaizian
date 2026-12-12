@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.Commons
 import qs.Ui
 import "." as Local
@@ -20,28 +19,23 @@ Local.SettingRow {
   // before the write, which springs the handle back for a moment.
   property int pending: value
   property bool stepping: false
-  // What the state held when the write went out. Writes go out one at a time,
-  // so an answer between that and what was asked for is an earlier step still
-  // landing; only one outside it is the system disagreeing, and the row then
-  // stops guessing rather than showing something that was refused.
-  property int basis: value
+  // Every value the row has been between since it started guessing: what the
+  // state held then, and each step asked for since. Writes go out one at a
+  // time, so an answer in that span is an earlier step still landing; only one
+  // outside it is the system disagreeing, and the row then stops guessing
+  // rather than showing something that was refused. (One bound taken from the
+  // state at each step was not enough: a read could still be on its way for the
+  // step before, and its answer then fell outside and put that step back on
+  // screen although the newer one had been written.)
+  property int low: value
+  property int high: value
   readonly property int effective: stepping ? pending : value
   readonly property int shown: numberSlider.adjusting ? Math.round(numberSlider.liveValue) : effective
 
   onValueChanged: {
-    numberRow.trace("value")
     if (!stepping) return
     settle.restart()
-    if (value === pending || value < Math.min(basis, pending) || value > Math.max(basis, pending)) stepping = false
-  }
-  onSteppingChanged: numberRow.trace("stepping")
-
-  // With KAIZIAN_SETTINGS_TRACE set (the Settings walk), every turn of the row goes to the
-  // log, so a slider that ends somewhere odd can be read back step by step.
-  readonly property bool traced: (Quickshell.env("KAIZIAN_SETTINGS_TRACE") || "") !== ""
-  function trace(what) {
-    if (traced) console.info("numberrow", JSON.stringify({ t: Date.now() / 1000, label: String(numberRow.label), what: what,
-      value: numberRow.value, pending: numberRow.pending, basis: numberRow.basis, stepping: numberRow.stepping }))
+    if (value === pending || value < low || value > high) stepping = false
   }
 
   // A safety net under the rule above: once nothing has been written or read
@@ -51,7 +45,7 @@ Local.SettingRow {
   Timer {
     id: settle
     interval: 10000
-    onTriggered: if (numberRow.stepping && numberRow.value !== numberRow.pending) { numberRow.trace("settle"); numberRow.stepping = false }
+    onTriggered: if (numberRow.stepping && numberRow.value !== numberRow.pending) numberRow.stepping = false
   }
 
   // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
@@ -71,15 +65,14 @@ Local.SettingRow {
     var wanted = Math.max(numberRow.from, Math.min(numberRow.to, Math.round(snapped)))
     if (wanted === numberRow.effective) return
     numberRow.pending = wanted
-    numberRow.basis = numberRow.value
+    numberRow.low = Math.min(numberRow.stepping ? numberRow.low : numberRow.value, numberRow.value, wanted)
+    numberRow.high = Math.max(numberRow.stepping ? numberRow.high : numberRow.value, numberRow.value, wanted)
     numberRow.stepping = true
     settle.restart()
-    numberRow.trace("commit")
     numberRow.committed(wanted)
   }
 
   onNavStep: function(delta) {
-    numberRow.trace("key " + delta)
     numberRow.commit(numberRow.effective + delta * numberRow.step)
   }
 
