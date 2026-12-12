@@ -83,18 +83,25 @@ run_row() {
   fi
 }
 
+# A row the menu hides here (its "when" is false: hardware this machine lacks, a state it isn't
+# in) is not walked further: the menu never evaluates its other tests or runs it.
+shown() { [[ -z $1 ]] || timeout 10 bash -c "$1" >/dev/null 2>&1 </dev/null; }
+
 walk_conditions() {
-  local id cls label when action checked disabled field cond rc err
+  local id cls label when action checked disabled field cond rc err hidden
   while IFS=$'\037' read -r id cls label when action checked disabled; do
     [[ $id == id ]] && continue
+    hidden=0
     for field in when checked disabled; do
       cond=${!field}; [[ -n $cond ]] || continue
+      if ((hidden)); then record condition "$id.$field" SKIP 0 0 "row hidden here (when is false)"; continue; fi
       if ends_session "$cond"; then record condition "$id.$field" SKIP 0 0 "ends the session: not run"; continue; fi
       err=$out/logs/$(safe_name "$id").$field.err
       SECONDS=0; timeout 10 bash -c "$cond" >/dev/null 2>"$err" </dev/null; rc=$?
       if ((rc == 124)); then record condition "$id.$field" HANG "$rc" "$SECONDS" "took over 10 s"
       elif broken "$err"; then record condition "$id.$field" FAIL "$rc" "$SECONDS" "$(head -c 200 "$err" | tr '\n\t' '  ')"
       else record condition "$id.$field" ok "$rc" "$SECONDS" ""; rm -f "$err"; fi
+      [[ $field == when ]] && ((rc != 0)) && ! ends_session "$cond" && hidden=1
     done
   done < <(rows)
 }
@@ -106,6 +113,7 @@ walk_actions() {
     case $cls in action|toggle|launch) ;; *) continue ;; esac
     [[ $id == apps ]] && continue                          # the dock's own app grid: launch-only
     if ends_session "$action"; then record action "$id" SKIP 0 0 "ends the session: walk by hand"; continue; fi
+    if ! shown "$when"; then record action "$id" SKIP 0 0 "row hidden here (when is false)"; continue; fi
     err=$out/logs/$(safe_name "$id").err
     before=$(mktemp); clients > "$before"
     cursor=$(timeout 10 journalctl --user -n 0 --show-cursor 2>/dev/null | sed -n 's/^-- cursor: //p')
