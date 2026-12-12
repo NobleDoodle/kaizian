@@ -17,7 +17,7 @@ mkdir -p "$OUT"
 
 # name | version | source (url, or git+url#tag) | sha256 (tarball) or commit (git)
 PIECES=(
-  "omarchy-screensaver|1.3.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1.tar.gz|c3b453149fc2df801b27cea892a3f599ad84549258f56c8dff977914be35b9b6"
+  "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
   "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
   "omacalc|0.4.2|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2.tar.gz|1075d3dcc65c6cb5bfecc439278ec65c45324ef3f1b37069a876fbd4bc87ff99"
@@ -40,7 +40,7 @@ PIECES=(
 # Build dependencies per piece: "trixie packages ; trixie-backports packages"
 builddeps() {
     case $1 in
-        omarchy-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
+        kaizian-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
         tzupdate)            echo "pkg-config ; cargo rustc" ;;
         ttfx)                echo "pkg-config ; cargo rustc" ;;
         omacalc|omawrite)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
@@ -60,9 +60,9 @@ builddeps() {
 # The build itself, run inside the container in the unpacked source (cwd), installing into $R.
 recipe() {
     case $1 in
-    omarchy-screensaver) cat <<'EOS'
+    kaizian-screensaver) cat <<'EOS'
 CARGO_BUILD_JOBS=2 cargo build --release --locked
-install -D -m 0755 target/release/omarchy-launch-screensaver "$R/usr/lib/kaizian-screensaver/kaizian-screensaver"
+install -D -m 0755 target/release/kaizian-screensaver "$R/usr/lib/kaizian-screensaver/kaizian-screensaver"
 install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-screensaver/LICENSE"
 echo "libwayland-client0 libfontconfig1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
 EOS

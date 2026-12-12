@@ -18,4 +18,4 @@ plain                     kaizian-plain         1     editors   Plain text edito
 omacalc                   kaizian-calc          1     math      Calculator
 omawrite                  kaizian-write         1     editors   Distraction-free writing app
 aether                    kaizian-aether        1     graphics  Theme designer for the desktop
-omarchy-screensaver       kaizian-screensaver   1     x11       Terminal screensaver
+kaizian-screensaver       kaizian-screensaver   1     x11       Terminal screensaver
