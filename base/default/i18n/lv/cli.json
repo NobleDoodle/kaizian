@@ -473,6 +473,7 @@
   "timezone.changed": "Laika josla tagad ir iestatīta uz %1",
   "timezone.setTitle": "Iestatīt laika joslu",
   "transcode.done": "Pārkodēts uz %1 %2",
+  "transcode.none": "Nav attēlu vai video, ko pārkodēt",
   "transcode.pickInput": "Pārkodēt attēlu vai video",
   "transcode.qualityHigh": "augsta",
   "transcode.qualityLow": "zema",

@@ -466,6 +466,7 @@
   "timezone.changed": "Eneo la saa sasa limewekwa kuwa %1",
   "timezone.setTitle": "Weka eneo la saa",
   "transcode.done": "Imegeuzwa kuwa %1 %2",
+  "transcode.none": "Hakuna picha au video za kubadilisha",
   "transcode.pickInput": "Geuza picha au video",
   "transcode.qualityHigh": "juu",
   "transcode.qualityLow": "chini",

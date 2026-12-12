@@ -473,6 +473,7 @@
   "timezone.changed": "La zona horària ara és %1",
   "timezone.setTitle": "Estableix la zona horària",
   "transcode.done": "Transcodificat a %1 %2",
+  "transcode.none": "No hi ha imatges ni vídeos per convertir",
   "transcode.pickInput": "Transcodifica una imatge o un vídeo",
   "transcode.qualityHigh": "alta",
   "transcode.qualityLow": "baixa",

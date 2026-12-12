@@ -466,6 +466,7 @@
   "timezone.changed": "Saat dilimi artık %1 olarak ayarlandı",
   "timezone.setTitle": "Saat dilimini ayarla",
   "transcode.done": "%1 %2 biçimine dönüştürüldü",
+  "transcode.none": "Dönüştürülecek resim veya video yok",
   "transcode.pickInput": "Resim veya video dönüştür",
   "transcode.qualityHigh": "yüksek",
   "transcode.qualityLow": "düşük",

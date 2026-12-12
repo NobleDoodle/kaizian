@@ -466,6 +466,7 @@
   "timezone.changed": "Vaqt mintaqasi endi %1 ga oʻrnatildi",
   "timezone.setTitle": "Vaqt mintaqasini oʻrnatish",
   "transcode.done": "%1 %2 ga qayta kodlandi",
+  "transcode.none": "Konvertatsiya qilish uchun rasm yoki video yoʻq",
   "transcode.pickInput": "Rasm yoki videoni qayta kodlash",
   "transcode.qualityHigh": "yuqori",
   "transcode.qualityLow": "past",

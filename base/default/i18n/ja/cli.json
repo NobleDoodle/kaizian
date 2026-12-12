@@ -459,6 +459,7 @@
   "timezone.changed": "タイムゾーンが %1 に設定されました",
   "timezone.setTitle": "タイムゾーンを設定",
   "transcode.done": "%1 %2 に変換しました",
+  "transcode.none": "変換できる画像や動画がありません",
   "transcode.pickInput": "画像または動画を変換",
   "transcode.qualityHigh": "高",
   "transcode.qualityLow": "低",

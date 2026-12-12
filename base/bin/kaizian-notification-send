@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# kaizian:summary=Send an Kaizian desktop notification
+# kaizian:summary=Send a Kaizian desktop notification
 # kaizian:args=[--app-name <app-name>] [-g <glyph>] [-u <low|normal|critical>] [-i <icon>] [-t <ms>] [-r <id>] [-p] [--transient] [--sticky] [--image <path-or-uri>] <headline> [description] [--exec <program> [args...] | --action <label> <program> [words...]... [--with <args...>]]
 # kaizian:examples=kaizian notification send "Reminder" "5 minutes are up" -g 󰢌
 

@@ -466,6 +466,7 @@
   "timezone.changed": "Tidszonen är nu %1",
   "timezone.setTitle": "Ställ in tidszon",
   "transcode.done": "Omkodat till %1 %2",
+  "transcode.none": "Inga bilder eller videor att konvertera",
   "transcode.pickInput": "Omkoda bild eller video",
   "transcode.qualityHigh": "hög",
   "transcode.qualityLow": "låg",

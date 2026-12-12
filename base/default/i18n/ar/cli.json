@@ -494,6 +494,7 @@
   "timezone.changed": "عُيّنت المنطقة الزمنية الآن إلى %1",
   "timezone.setTitle": "تعيين المنطقة الزمنية",
   "transcode.done": "حُوّل إلى %1 %2",
+  "transcode.none": "لا توجد صور أو مقاطع فيديو لتحويلها",
   "transcode.pickInput": "تحويل صورة أو فيديو",
   "transcode.qualityHigh": "عالية",
   "transcode.qualityLow": "منخفضة",

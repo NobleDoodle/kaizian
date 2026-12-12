@@ -466,6 +466,7 @@
   "timezone.changed": "Η ζώνη ώρας ορίστηκε σε %1",
   "timezone.setTitle": "Ορισμός ζώνης ώρας",
   "transcode.done": "Μετακωδικοποιήθηκε σε %1 %2",
+  "transcode.none": "Δεν υπάρχουν εικόνες ή βίντεο για μετατροπή",
   "transcode.pickInput": "Μετακωδικοποίηση εικόνας ή βίντεο",
   "transcode.qualityHigh": "υψηλή",
   "transcode.qualityLow": "χαμηλή",

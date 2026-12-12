@@ -466,6 +466,7 @@
   "timezone.changed": "Tidszonen er nu sat til %1",
   "timezone.setTitle": "Sæt tidszone",
   "transcode.done": "Omkodet til %1 %2",
+  "transcode.none": "Ingen billeder eller videoer at omkode",
   "transcode.pickInput": "Omkod billede eller video",
   "transcode.qualityHigh": "høj",
   "transcode.qualityLow": "lav",

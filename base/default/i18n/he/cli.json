@@ -473,6 +473,7 @@
   "timezone.changed": "אזור הזמן מוגדר כעת ל-%1",
   "timezone.setTitle": "הגדרת אזור זמן",
   "transcode.done": "הומר ל-%1 %2",
+  "transcode.none": "אין תמונות או סרטונים להמרה",
   "transcode.pickInput": "המרת תמונה או סרטון",
   "transcode.qualityHigh": "גבוהה",
   "transcode.qualityLow": "נמוכה",

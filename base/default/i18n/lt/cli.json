@@ -473,6 +473,7 @@
   "timezone.changed": "Laiko juosta dabar nustatyta į %1",
   "timezone.setTitle": "Nustatyti laiko juostą",
   "transcode.done": "Perkoduota į %1 %2",
+  "transcode.none": "Nėra paveikslėlių ar vaizdo įrašų konvertuoti",
   "transcode.pickInput": "Perkoduoti nuotrauką arba vaizdo įrašą",
   "transcode.qualityHigh": "aukšta",
   "transcode.qualityLow": "žema",

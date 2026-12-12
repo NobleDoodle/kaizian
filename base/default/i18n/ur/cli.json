@@ -466,6 +466,7 @@
   "timezone.changed": "ٹائم زون اب %1 مقرر ہے",
   "timezone.setTitle": "ٹائم زون مقرر کریں",
   "transcode.done": "%1 %2 میں ٹرانس کوڈ ہو گیا",
+  "transcode.none": "ٹرانسکوڈ کرنے کے لیے کوئی تصویر یا ویڈیو نہیں",
   "transcode.pickInput": "تصویر یا ویڈیو ٹرانس کوڈ کریں",
   "transcode.qualityHigh": "اعلیٰ",
   "transcode.qualityLow": "کم",

@@ -459,6 +459,7 @@
   "timezone.changed": "Múi giờ giờ được đặt là %1",
   "timezone.setTitle": "Đặt múi giờ",
   "transcode.done": "Đã chuyển mã sang %1 %2",
+  "transcode.none": "Không có ảnh hoặc video nào để chuyển mã",
   "transcode.pickInput": "Chuyển mã ảnh hoặc video",
   "transcode.qualityHigh": "cao",
   "transcode.qualityLow": "thấp",

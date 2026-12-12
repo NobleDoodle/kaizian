@@ -480,6 +480,7 @@
   "timezone.changed": "Časovni pas je zdaj nastavljen na %1",
   "timezone.setTitle": "Nastavite časovni pas",
   "transcode.done": "Prekodirano v %1 %2",
+  "transcode.none": "Ni slik ali videoposnetkov za pretvorbo",
   "transcode.pickInput": "Prekodirajte sliko ali video",
   "transcode.qualityHigh": "visoka",
   "transcode.qualityLow": "nizka",

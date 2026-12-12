@@ -473,6 +473,7 @@
   "timezone.changed": "Временска зона је сада подешена на %1",
   "timezone.setTitle": "Подеси временску зону",
   "transcode.done": "Претворено у %1 %2",
+  "transcode.none": "Нема слика ни видео-снимака за конверзију",
   "transcode.pickInput": "Претвори слику или видео",
   "transcode.qualityHigh": "висок",
   "transcode.qualityLow": "низак",

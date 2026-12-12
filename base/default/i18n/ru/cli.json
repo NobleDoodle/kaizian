@@ -480,6 +480,7 @@
   "timezone.changed": "Часовой пояс теперь: %1",
   "timezone.setTitle": "Установить часовой пояс",
   "transcode.done": "Перекодировано в %1 %2",
+  "transcode.none": "Нет изображений или видео для перекодирования",
   "transcode.pickInput": "Перекодировать изображение или видео",
   "transcode.qualityHigh": "высокое",
   "transcode.qualityLow": "низкое",

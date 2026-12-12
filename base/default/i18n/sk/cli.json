@@ -473,6 +473,7 @@
   "timezone.changed": "Časové pásmo je teraz nastavené na %1",
   "timezone.setTitle": "Nastaviť časové pásmo",
   "transcode.done": "Prekódované na %1 %2",
+  "transcode.none": "Žiadne obrázky ani videá na prevod",
   "transcode.pickInput": "Prekódovať obrázok alebo video",
   "transcode.qualityHigh": "vysoká",
   "transcode.qualityLow": "nízka",

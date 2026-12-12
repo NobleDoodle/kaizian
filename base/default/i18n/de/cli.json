@@ -466,6 +466,7 @@
   "timezone.changed": "Zeitzone ist jetzt auf %1 eingestellt",
   "timezone.setTitle": "Zeitzone einstellen",
   "transcode.done": "Transkodiert zu %1 %2",
+  "transcode.none": "Keine Bilder oder Videos zum Umwandeln",
   "transcode.pickInput": "Bild oder Video transkodieren",
   "transcode.qualityHigh": "hoch",
   "transcode.qualityLow": "niedrig",

@@ -487,6 +487,7 @@
   "timezone.changed": "Tá an crios ama socraithe anois go %1",
   "timezone.setTitle": "Socraigh an crios ama",
   "transcode.done": "Traschódáilte go %1 %2",
+  "transcode.none": "Níl aon phictiúr ná físeán le trascódú",
   "transcode.pickInput": "Traschódáil pictiúr nó físeán",
   "transcode.qualityHigh": "ard",
   "transcode.qualityLow": "íseal",

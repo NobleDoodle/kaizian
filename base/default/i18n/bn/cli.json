@@ -466,6 +466,7 @@
   "timezone.changed": "সময় অঞ্চল এখন %1 সেট করা",
   "timezone.setTitle": "সময় অঞ্চল সেট করুন",
   "transcode.done": "%1 %2-এ ট্রান্সকোড হয়েছে",
+  "transcode.none": "ট্রান্সকোড করার মতো কোনো ছবি বা ভিডিও নেই",
   "transcode.pickInput": "ছবি বা ভিডিও ট্রান্সকোড করুন",
   "transcode.qualityHigh": "উচ্চ",
   "transcode.qualityLow": "নিম্ন",

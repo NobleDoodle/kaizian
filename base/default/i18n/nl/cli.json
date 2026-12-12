@@ -466,6 +466,7 @@
   "timezone.changed": "Tijdzone is nu ingesteld op %1",
   "timezone.setTitle": "Tijdzone instellen",
   "transcode.done": "Omgezet naar %1 %2",
+  "transcode.none": "Geen afbeeldingen of video's om te converteren",
   "transcode.pickInput": "Afbeelding of video omzetten",
   "transcode.qualityHigh": "hoog",
   "transcode.qualityLow": "laag",

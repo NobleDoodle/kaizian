@@ -459,6 +459,7 @@
   "timezone.changed": "시간대가 이제 %1(으)로 설정되었습니다",
   "timezone.setTitle": "시간대 설정",
   "transcode.done": "%1 %2(으)로 변환됨",
+  "transcode.none": "변환할 사진이나 동영상이 없습니다",
   "transcode.pickInput": "사진 또는 동영상 변환",
   "transcode.qualityHigh": "높음",
   "transcode.qualityLow": "낮음",

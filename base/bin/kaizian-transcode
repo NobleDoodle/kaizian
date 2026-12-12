@@ -166,7 +166,10 @@ main() {
   search_path="${search_path:-$HOME/Pictures:$HOME/Videos}"
 
   if [[ -z $input ]]; then
-    input=$(kaizian-menu-file "$(kaizian-i18n transcode.pickInput)" "$search_path" "jpg jpeg png webp gif heic avif mp4 mov m4v mkv webm avi")
+    input=$(kaizian-menu-file "$(kaizian-i18n transcode.pickInput)" "$search_path" "jpg jpeg png webp gif heic avif mp4 mov m4v mkv webm avi") || {
+      (( $? == 3 )) && kaizian-notification-send -g 󰧸 "$(kaizian-i18n transcode.none)"
+      return 1
+    }
   fi
 
   [[ -n $input ]] || return 1

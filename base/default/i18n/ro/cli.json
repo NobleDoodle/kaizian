@@ -473,6 +473,7 @@
   "timezone.changed": "Fusul orar este acum setat la %1",
   "timezone.setTitle": "Setează fusul orar",
   "transcode.done": "Transcodat în %1 %2",
+  "transcode.none": "Nu există imagini sau videoclipuri de convertit",
   "transcode.pickInput": "Transcodează imagine sau video",
   "transcode.qualityHigh": "înaltă",
   "transcode.qualityLow": "scăzută",

@@ -466,6 +466,7 @@
   "timezone.changed": "වේලා කලාපය දැන් %1 වෙත සකසා ඇත",
   "timezone.setTitle": "වේලා කලාපය සකසන්න",
   "transcode.done": "%1 %2 වෙත ට්‍රාන්ස්කෝඩ් කළා",
+  "transcode.none": "පරිවර්තනය කිරීමට පින්තූර හෝ වීඩියෝ නැත",
   "transcode.pickInput": "පින්තූරය හෝ වීඩියෝව ට්‍රාන්ස්කෝඩ් කරන්න",
   "transcode.qualityHigh": "ඉහළ",
   "transcode.qualityLow": "අඩු",

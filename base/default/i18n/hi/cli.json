@@ -466,6 +466,7 @@
   "timezone.changed": "समय क्षेत्र अब %1 पर सेट है",
   "timezone.setTitle": "समय क्षेत्र सेट करें",
   "transcode.done": "%1 %2 में ट्रांसकोड किया गया",
+  "transcode.none": "ट्रांसकोड करने के लिए कोई चित्र या वीडियो नहीं",
   "transcode.pickInput": "तस्वीर या वीडियो ट्रांसकोड करें",
   "transcode.qualityHigh": "उच्च",
   "transcode.qualityLow": "निम्न",

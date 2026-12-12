@@ -466,6 +466,7 @@
   "timezone.changed": "Aikavyöhykkeeksi on nyt asetettu %1",
   "timezone.setTitle": "Aseta aikavyöhyke",
   "transcode.done": "Muunnettu muotoon %1 %2",
+  "transcode.none": "Ei muunnettavia kuvia tai videoita",
   "transcode.pickInput": "Muunna kuva tai video",
   "transcode.qualityHigh": "korkea",
   "transcode.qualityLow": "matala",

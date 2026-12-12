@@ -466,6 +466,7 @@
   "timezone.changed": "Nakatakda na ngayon ang timezone sa %1",
   "timezone.setTitle": "Itakda ang timezone",
   "transcode.done": "Na-transcode sa %1 %2",
+  "transcode.none": "Walang larawan o video na maita-transcode",
   "transcode.pickInput": "I-transcode ang litrato o video",
   "transcode.qualityHigh": "mataas",
   "transcode.qualityLow": "mababa",

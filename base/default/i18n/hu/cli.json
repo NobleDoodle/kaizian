@@ -466,6 +466,7 @@
   "timezone.changed": "Az időzóna most: %1",
   "timezone.setTitle": "Időzóna beállítása",
   "transcode.done": "Átkódolva: %1 %2",
+  "transcode.none": "Nincs átkódolható kép vagy videó",
   "transcode.pickInput": "Kép vagy videó átkódolása",
   "transcode.qualityHigh": "magas",
   "transcode.qualityLow": "alacsony",

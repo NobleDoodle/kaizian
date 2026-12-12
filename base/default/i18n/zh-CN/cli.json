@@ -459,6 +459,7 @@
   "timezone.changed": "时区现已设置为 %1",
   "timezone.setTitle": "设置时区",
   "transcode.done": "已转码为 %1 %2",
+  "transcode.none": "没有可转码的图片或视频",
   "transcode.pickInput": "转码图片或视频",
   "transcode.qualityHigh": "高",
   "transcode.qualityLow": "低",

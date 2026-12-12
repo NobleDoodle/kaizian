@@ -473,6 +473,7 @@
   "timezone.changed": "Il fuso orario è ora impostato su %1",
   "timezone.setTitle": "Imposta fuso orario",
   "transcode.done": "Convertito in %1 %2",
+  "transcode.none": "Nessuna immagine o video da convertire",
   "transcode.pickInput": "Converti immagine o video",
   "transcode.qualityHigh": "alta",
   "transcode.qualityLow": "bassa",

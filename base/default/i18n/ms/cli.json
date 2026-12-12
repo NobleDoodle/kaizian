@@ -459,6 +459,7 @@
   "timezone.changed": "Zon masa kini ditetapkan kepada %1",
   "timezone.setTitle": "Tetapkan zon masa",
   "transcode.done": "Ditranskod kepada %1 %2",
+  "transcode.none": "Tiada gambar atau video untuk ditranskod",
   "transcode.pickInput": "Transkod gambar atau video",
   "transcode.qualityHigh": "tinggi",
   "transcode.qualityLow": "rendah",

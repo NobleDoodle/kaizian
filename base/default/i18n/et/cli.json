@@ -466,6 +466,7 @@
   "timezone.changed": "Ajavööndiks on nüüd %1",
   "timezone.setTitle": "Määra ajavöönd",
   "transcode.done": "Teisendatud: %1 %2",
+  "transcode.none": "Pole pilte ega videoid, mida teisendada",
   "transcode.pickInput": "Teisenda pilt või video",
   "transcode.qualityHigh": "kõrge",
   "transcode.qualityLow": "madal",

@@ -473,6 +473,7 @@
   "timezone.changed": "La zona horaria ahora es %1",
   "timezone.setTitle": "Establecer zona horaria",
   "transcode.done": "Transcodificado a %1 %2",
+  "transcode.none": "No hay imágenes ni videos para convertir",
   "transcode.pickInput": "Transcodificar imagen o video",
   "transcode.qualityHigh": "alta",
   "transcode.qualityLow": "baja",

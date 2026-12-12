@@ -466,6 +466,7 @@
   "timezone.changed": "Часовата зона е зададена на %1",
   "timezone.setTitle": "Задай часова зона",
   "transcode.done": "Транскодирано до %1 %2",
+  "transcode.none": "Няма снимки или видеоклипове за прекодиране",
   "transcode.pickInput": "Транскодирай снимка или видео",
   "transcode.qualityHigh": "високо",
   "transcode.qualityLow": "ниско",

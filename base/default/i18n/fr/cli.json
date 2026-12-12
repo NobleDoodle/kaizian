@@ -473,6 +473,7 @@
   "timezone.changed": "Le fuseau horaire est désormais réglé sur %1",
   "timezone.setTitle": "Définir le fuseau horaire",
   "transcode.done": "Transcodé en %1 %2",
+  "transcode.none": "Aucune image ni vidéo à convertir",
   "transcode.pickInput": "Transcoder une image ou une vidéo",
   "transcode.qualityHigh": "élevée",
   "transcode.qualityLow": "basse",

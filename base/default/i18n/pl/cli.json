@@ -480,6 +480,7 @@
   "timezone.changed": "Strefę czasową ustawiono na %1",
   "timezone.setTitle": "Ustaw strefę czasową",
   "transcode.done": "Transkodowano do %1 %2",
+  "transcode.none": "Brak obrazów lub filmów do konwersji",
   "transcode.pickInput": "Transkoduj obraz lub wideo",
   "transcode.qualityHigh": "wysoka",
   "transcode.qualityLow": "niska",

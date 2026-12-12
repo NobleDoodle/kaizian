@@ -466,6 +466,7 @@
   "timezone.changed": "நேர மண்டலம் இப்போது %1 ஆக அமைக்கப்பட்டது",
   "timezone.setTitle": "நேர மண்டலத்தை அமைக்கவும்",
   "transcode.done": "%1 %2 ஆக மாற்றுக்குறியீடு செய்யப்பட்டது",
+  "transcode.none": "மாற்றுவதற்குப் படங்களோ காணொளிகளோ இல்லை",
   "transcode.pickInput": "படம் அல்லது காணொளியை மாற்றுக்குறியீடு செய்யவும்",
   "transcode.qualityHigh": "உயர்",
   "transcode.qualityLow": "குறை",

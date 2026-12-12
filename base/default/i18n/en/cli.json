@@ -444,6 +444,7 @@
   "timezone.changed": "Timezone is now set to %1",
   "timezone.setTitle": "Set timezone",
   "transcode.done": "Transcoded to %1 %2",
+  "transcode.none": "No pictures or videos to transcode",
   "transcode.pickInput": "Transcode picture or video",
   "transcode.qualityHigh": "high",
   "transcode.qualityLow": "low",

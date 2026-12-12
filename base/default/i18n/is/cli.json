@@ -466,6 +466,7 @@
   "timezone.changed": "Tímabelti er nú stillt á %1",
   "timezone.setTitle": "Stilla tímabelti",
   "transcode.done": "Umkóðað í %1 %2",
+  "transcode.none": "Engar myndir eða myndskeið til að umkóða",
   "transcode.pickInput": "Umkóða mynd eða myndband",
   "transcode.qualityHigh": "há",
   "transcode.qualityLow": "lág",

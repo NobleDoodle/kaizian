@@ -6,6 +6,8 @@
 # kaizian:args=label paths formats [menu args...]
 # kaizian:examples=kaizian menu file "Select image" "$HOME/Pictures" "jpg png webp"|kaizian-menu-file "Select media" "$HOME/Pictures:$HOME/Videos" "jpg png mp4 mov" --width 800
 
+# Prints the chosen path; exits 3 when no file matches.
+
 set -euo pipefail
 
 if (( $# < 3 )); then
@@ -44,5 +46,11 @@ for format in "${formats[@]}"; do
 done
 find_args+=(")" -printf '%T@\t%p\n')
 
-find "${find_args[@]}" 2>/dev/null | sort -rn | cut -f2- |
-  kaizian-menu-select "$label" -- --width 800 --maxheight 500 "$@"
+# No matching file: exit 3, so a caller can say so instead of opening an empty menu.
+files=$(find "${find_args[@]}" 2>/dev/null | sort -rn | cut -f2-)
+if [[ -z $files ]]; then
+  echo "No matching files in $paths_arg" >&2
+  exit 3
+fi
+
+kaizian-menu-select "$label" -- --width 800 --maxheight 500 "$@" <<<"$files"

@@ -466,6 +466,7 @@
   "timezone.changed": "منطقه زمانی اکنون %1 است",
   "timezone.setTitle": "تنظیم منطقه زمانی",
   "transcode.done": "به %1 %2 تبدیل شد",
+  "transcode.none": "هیچ تصویر یا ویدیویی برای تبدیل وجود ندارد",
   "transcode.pickInput": "تبدیل عکس یا ویدیو",
   "transcode.qualityHigh": "بالا",
   "transcode.qualityLow": "پایین",
