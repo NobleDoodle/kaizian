@@ -46,17 +46,19 @@ kaizian-core  /etc/profile.d/kaizian-sbin.sh
 kaizian-core  /var/lib/kaizian
 kaizian-core  /usr/share/kaizian
 
-# ---- kaizian-themes: themes, wallpapers, Theme Sync's icon sets ---------------------------------
+# ---- kaizian-themes: themes and their wallpapers ------------------------------------------------
 kaizian-themes  $TREE/themes
 kaizian-themes  $TREE/themes/**
 kaizian-themes  /usr/share/doc/*-themes-backgrounds
 kaizian-themes  /usr/share/doc/*-themes-backgrounds/**
-kaizian-themes  /usr/share/themes/adw-gtk3*
-kaizian-themes  /usr/share/themes/adw-gtk3*/**
-kaizian-themes  /usr/share/icons/Reversal*
-kaizian-themes  /usr/share/icons/Reversal*/**
-kaizian-themes  /usr/share/icons/WhiteSur*
-kaizian-themes  /usr/share/icons/WhiteSur*/**
+
+# ---- kaizian-icon-themes: the GTK 3 theme and icon sets Theme Sync uses (defaults_chroma_deps) --
+kaizian-icon-themes  /usr/share/themes/adw-gtk3*
+kaizian-icon-themes  /usr/share/themes/adw-gtk3*/**
+kaizian-icon-themes  /usr/share/icons/Reversal*
+kaizian-icon-themes  /usr/share/icons/Reversal*/**
+kaizian-icon-themes  /usr/share/icons/WhiteSur*
+kaizian-icon-themes  /usr/share/icons/WhiteSur*/**
 
 # ---- kaizian-plugins: the default plugins (into new accounts) and Theme Sync's engine -----------
 kaizian-plugins  /etc/skel/.config/*/plugins

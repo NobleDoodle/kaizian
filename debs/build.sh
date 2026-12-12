@@ -8,7 +8,7 @@
 #       settings and welcome are Kaizian's own apps (apps/<name>, Phase 3A): they need the
 #       git history, and install where debs/paths.env says.
 #       system is the rest of Kaizian's own files (Phase 3A): kaizian-core, -desktop, -themes,
-#       -plugins, -snapshots, -boot-limine and the kaizian metapackage, filled by running the
+#       -icon-themes, -plugins, -snapshots, -boot-limine and the kaizian metapackage, filled by running the
 #       image's own steps in the container (debs/harvest.sh, debs/packages.map).
 #
 # Output in out/debs/ (KAIZIAN_DEBS_OUT changes it):
@@ -261,21 +261,25 @@ stamp() {
     echo "$1.${3:0:7} $2"
 }
 app_stamp() { stamp "apps/$1" "debs/recipes/kaizian-$1"; }
-# The packages of "system", each stamped from what its files come from, so a change to the
-# desktop does not make every machine download the themes again.
-HARVEST_SRC="chroot lib debs/harvest.sh debs/harvest.py debs/packages.map debs/relocated.list debs/recipes/harvested.mk"
+# The packages of "system", each stamped from what its files come from (the sources, the
+# image steps that install them, the harvest itself), so a change to the desktop does not
+# make every machine download the themes or icon sets again. A source missing here would let
+# a changed package keep its version; debs/promote.sh then refuses it (same version, other
+# checksum), so a list too short shows at promotion.
+HARVEST_SRC="lib/common.sh debs/harvest.sh debs/harvest.py debs/packages.map debs/relocated.list debs/recipes/harvested.mk"
 declare -A SYSTEM_SRC=(
-    [kaizian-core]="bin files pkg packages branding"
-    [kaizian-desktop]="base bin files pkg packages compat previews skills branding"
-    [kaizian-themes]="themes previews/themes"
-    [kaizian-plugins]="plugins"
-    [kaizian-snapshots]="files base/default/snapper"
-    [kaizian-boot-limine]="files base/default/boot debs/versions.env"
+    [kaizian-core]="bin files pkg packages branding chroot/desktop.sh chroot/system.sh"
+    [kaizian-desktop]="base bin files pkg packages compat previews skills branding chroot lib"
+    [kaizian-themes]="themes previews/themes chroot/desktop.sh chroot/defaults.sh chroot/clean-themes.sh"
+    [kaizian-icon-themes]="chroot/defaults.sh"
+    [kaizian-plugins]="plugins chroot/defaults.sh"
+    [kaizian-snapshots]="files base/default/snapper chroot/system.sh"
+    [kaizian-boot-limine]="files base/default/boot debs/versions.env chroot/system.sh chroot/look.sh"
     [kaizian]=""
 )
 system_stamps() {
     local p s e out=""
-    for p in kaizian-core kaizian-desktop kaizian-themes kaizian-plugins kaizian-snapshots kaizian-boot-limine kaizian; do
+    for p in kaizian-core kaizian-desktop kaizian-themes kaizian-icon-themes kaizian-plugins kaizian-snapshots kaizian-boot-limine kaizian; do
         # shellcheck disable=SC2086
         read -r s e < <(stamp ${SYSTEM_SRC[$p]} $HARVEST_SRC "debs/recipes/$p")
         out+="${out:+ }$p=$s@$e"

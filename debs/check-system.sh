@@ -117,7 +117,7 @@ owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
 # shellcheck source=versions.env
 . "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}"
 for f in image.list units.list; do [[ -s $DEBS/$f || $f == units.list ]] || die "no $f in $DEBS: run debs/build.sh system"; done
-for p in kaizian kaizian-core kaizian-desktop kaizian-themes kaizian-plugins kaizian-settings kaizian-welcome kaizian-archive-keyring xdg-terminal-exec; do
+for p in kaizian kaizian-core kaizian-desktop kaizian-themes kaizian-icon-themes kaizian-plugins kaizian-settings kaizian-welcome kaizian-archive-keyring xdg-terminal-exec; do
     compgen -G "$DEBS/${p}_*.deb" >/dev/null || die "no $p package in $DEBS"
 done
 

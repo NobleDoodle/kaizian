@@ -13,6 +13,6 @@ Depends: ${misc:Depends}
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
 XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's themes and wallpapers
- Kaizian's themes and the other bundled themes with their wallpapers, and the
- GTK 3 theme and icon sets Theme Sync uses (adw-gtk3, Reversal, WhiteSur).
- Large and rarely changed, so desktop updates stay small.
+ Kaizian's themes and the other bundled themes with their wallpapers.
+ Large and rarely changed, so desktop updates stay small. Theme Sync's icon
+ sets are in kaizian-icon-themes.

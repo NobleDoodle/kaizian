@@ -42,8 +42,11 @@ memory-capped Debian 13 container:
    conffiles.
 
 Versions follow `KAIZIAN_UPSTREAM+git<date>.<sha>-1kaizian<rev>~deb13`, where the commit is the
-last one touching that package's sources (`SYSTEM_SRC` in build.sh), so a desktop fix does not
-make every machine download the themes again. Provenance fields, `SHA256SUMS` and `ABI.env` are
+last one touching that package's sources: its own folders, the `chroot/` files whose steps
+install it, and the harvest itself (`SYSTEM_SRC` in build.sh). So a desktop fix does not make
+every machine download the themes or icon sets again. Should a list miss a source, a changed
+package would keep its version; `debs/promote.sh` then fails (reprepro refuses a file of the
+same name with other checksums), so the list shows its gap at promotion, not on machines. Provenance fields, `SHA256SUMS` and `ABI.env` are
 as for every other package, so `debs/promote.sh` moves one build through the channels.
 
 What the harvest leaves out stays an image step (section 7).
@@ -57,8 +60,9 @@ Sizes from the first build (`.deb`, xz).
 | `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
 | `kaizian-desktop` | 8.6 MB | the tree (`$TREE`, minus themes), its commands linked into `/usr/bin` with the shim's old names as links (and `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`), fonts, uwsm environment, polkit, sudo rules, user units, PAM lock service, browser policies, SSH settings, Brave's repository and policies, the boot splash theme and art tools, greetd's unit, `/etc/skel` | the desktop package set (generated from `packages/kaizian-desktop.list`), `kaizian-core`, `-settings`, `-welcome`, `-themes`, `xdg-terminal-exec (>= 0.14.4)` |
 | `kaizian-settings`, `kaizian-welcome` | 270 KB, 33 KB | the two apps | `quickshell`, Qt Quick modules |
-| `kaizian-themes` | 310 MB | `$TREE/themes` with the pinned wallpapers, adw-gtk3, the Reversal and WhiteSur icon sets | none |
-| `kaizian-plugins` | 13 MB | the default plugins in `/etc/skel`, Theme Sync's engine (`hyprchroma`) and user service, `kaizian-runner` | `kaizian-desktop`, Theme Sync's Python and icon packages |
+| `kaizian-themes` | see 2a | `$TREE/themes` with the pinned wallpapers | none |
+| `kaizian-icon-themes` | see 2a | Theme Sync's GTK 3 theme and icon sets: adw-gtk3, Reversal (every color), WhiteSur | none |
+| `kaizian-plugins` | 13 MB | the default plugins in `/etc/skel`, Theme Sync's engine (`hyprchroma`) and user service, `kaizian-runner` | `kaizian-desktop`, `kaizian-icon-themes`, Theme Sync's Python packages |
 | `kaizian-snapshots` | 6 KB | Snapper's root config, `apt-snapper`, snapshot and factory restore | `snapper`, `btrfs-progs` |
 | `kaizian-boot-limine` | 126 KB | Limine's EFI binary (pinned: `LIMINE_*` in versions.env), the kernel and initramfs hooks, `limine-snapper-sync`, the menu's look, `/etc/default/kaizian-limine` | `kaizian-core` |
 | `kaizian` | 2 KB | metapackage | core, desktop, plugins, themes; recommends snapshots, boot-limine |
@@ -109,6 +113,19 @@ copy is unsupported.
   kaizian-desktop's `Depends`, with `>= <backports version>` where the image takes backports
   (Hyprland, Quickshell, uwsm...), so apt takes those from trixie-backports as the image does. A
   name no archive has is left out and logged, as `install_available` skips it.
+- **Backports, after the first install** (`debs/check-backports.sh`, on the server): with
+  Hyprland's stack from trixie-backports, as the image installs it, plain apt cannot add a
+  package whose trixie version needs older libraries (bluez needs trixie's libelf1t64, apt will
+  not downgrade backports' 0.196). The day a kaizian-desktop update adds such a Depends,
+  `kaizian-update` (plain `apt-get dist-upgrade`) fails. Installing with `-t trixie-backports`
+  once does not prevent it. With trixie-backports pinned at 500
+  (`/etc/apt/preferences.d`, `Package: *`, `Pin: release n=trixie-backports`) the same install
+  works, and so does installing every Kaizian package with plain apt, no `-t` at all: 80 of
+  1,090 packages then come from backports, and a later dist-upgrade moves one. **Recommended:**
+  kaizian-core ships that pin, and the image, 5A and 5C install without `-t`. The cost: every
+  installed package with a newer backports version follows backports (Debian supports
+  backports, but through backports updates, not security advisories). Not shipped yet: it
+  changes apt policy on every machine, and the image has no pin today.
 - **Outside Debian:** `kaizian-archive-keyring` (build.sh keyring), `xdg-terminal-exec` 0.14.4
   (2E, pack-extras), and `yaru-theme-icon >= 26.10` for Theme Sync (Ubuntu's; Debian's is older).
   Yaru is a `Recommends` until Kaizian's repository carries it (section 9).
@@ -157,9 +174,6 @@ install identically to the image (section 10). What is left:
   steps of section 7; `machine.sh` reads Limine from `/usr/lib/kaizian/limine`.
 - **`yaru-theme-icon` 26.10** in Kaizian's repository (an `all` package from Ubuntu), or Theme
   Sync without the Yaru colors Debian lacks.
-- **kaizian-themes is 310 MB**, most of it the icon sets (Reversal in every color, WhiteSur).
-  Splitting the icon sets into their own package (with Theme Sync) would keep theme updates
-  smaller; one more map line and recipe.
 
 ## 10. Checks
 
