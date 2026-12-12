@@ -143,6 +143,13 @@ def rewrite(data, pairs):
     return data, count
 
 
+def nowrite(t, mode):
+    """A mode without group and other write. The image's cp -a keeps the checkout's modes, so a
+    checkout made with umask 002 would give group-writable files, and packages that differ by
+    the build host's umask."""
+    return mode if t == "l" else f"{int(mode, 8) & ~0o022:o}"
+
+
 def unit_of(path, target):
     """(scope, verb, unit) for a link systemctl made under /etc/systemd, else None."""
     m = re.match(r"/etc/systemd/(system|user)/(.+)$", path)
@@ -184,7 +191,7 @@ def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree, compat_list):
                     # (postinst) from DIVERTED. Not shipped at the path itself: dpkg asks
                     # about a conffile shipped where another package's was diverted from.
                     diverts.append((pkg, p))
-                    staged.append((pkg, t, mode, data, p, DIVERTED + p))
+                    staged.append((pkg, t, nowrite(t, mode), data, p, DIVERTED + p))
                     used.add(n)
                     continue
                 pkg, n = rule_for(p, "edit")
@@ -207,7 +214,7 @@ def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree, compat_list):
         if u:
             units.add((pkg,) + u)
             continue
-        staged.append((pkg, t, mode, data, p, relocate(p, pairs)))
+        staged.append((pkg, t, nowrite(t, mode), data, p, relocate(p, pairs)))
     for p in sorted(set(before) - set(after)):
         pkg, n = rule_for(p, "edit")
         if pkg is None:
