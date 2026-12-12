@@ -27,7 +27,7 @@ Panel {
   // Open-Meteo's API answers curl's default User-Agent with 403 Forbidden,
   // which leaves the forecast fetch failing and the bar widget hidden.
   // Identify the caller the way the API asks and the same query answers 200.
-  readonly property string openMeteoUserAgent: "kaizian-shell (+https://github.com/omacom/omarchy)"
+  readonly property string openMeteoUserAgent: "kaizian-shell (+https://github.com/NobleDoodle/kaizian)"
 
   function open() {
     openedFromHotkey = false
