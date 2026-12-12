@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# kaizian-install: turn a plain Debian 13 (trixie, amd64) install into Kaizian (ROADMAP 5A).
+# kaizian-install: turn a plain Debian 13 (trixie, amd64) install into Kaizian (ROADMAP 7A).
+# ALPHA: this script and kaizian-uninstall stay alpha whatever Kaizian's own release stage is,
+# until ROADMAP Phase 7 is revisited. Do not drop the label with a release.
 # Detects first, then runs the image's own steps (chroot/system.sh, desktop.sh, defaults.sh,
 # look.sh) on the running system, then sets up each chosen account. install-debian/DESIGN.md
 # has the stages, what is reused and the risks.
@@ -29,6 +31,7 @@ source "$HERE/lib/common.sh"
 
 # ---- Settings ---------------------------------------------------------------------------
 SUITE=trixie
+STAGE=alpha                                  # fixed here, not by Kaizian's release (ROADMAP 7)
 LIMINE_ESP_MIN=$((3 * 1024 * 1024 * 1024))   # the ISO's ESP: Limine reads a kernel copy per snapshot from FAT
 ESP_SNAPSHOT_FLOOR=$((1024 * 1024 * 1024))   # under this, Limine has no room for snapshot entries at all
 ROOT_FREE_MIN=$((12 * 1024 * 1024 * 1024))   # the desktop, its Recommends and the extras
@@ -430,7 +433,10 @@ make_plan() {
 report() {
     local x
     echo
-    echo "Kaizian install on Debian: $( ((dry_run)) && echo "dry run, nothing is changed" || echo "plan")"
+    echo "Kaizian install on Debian ($STAGE): $( ((dry_run)) && echo "dry run, nothing is changed" || echo "plan")"
+    echo
+    echo "  This way in is $STAGE and stays so until it is revisited (ROADMAP Phase 7): the ISO is"
+    echo "  the supported install. kaizian-uninstall takes the system back to how it is now."
     echo
     if ((os_refusals)); then
         printf '  %-16s %s\n' System "${OS_PRETTY:-unknown} (debian_version ${DEBIAN_VERSION:-none}), $ARCH ($MACHINE)"
@@ -801,8 +807,8 @@ run() {
     record_before
     install_uninstall
     mkdir -p "${MARKER%/*}"
-    printf 'started=%s\nboot=%s\nsnapshots=%s\nsource=%s\nchannel=%s\n' \
-        "$(date -u +%Y-%m-%dT%H:%MZ)" "$boot" "$SNAP" "$source" "$channel" > "$MARKER"
+    printf 'stage=%s\nstarted=%s\nboot=%s\nsnapshots=%s\nsource=%s\nchannel=%s\n' \
+        "$STAGE" "$(date -u +%Y-%m-%dT%H:%MZ)" "$boot" "$SNAP" "$source" "$channel" > "$MARKER"
 
     run_apt
     [[ $SNAP == on ]] && run_snapper_before

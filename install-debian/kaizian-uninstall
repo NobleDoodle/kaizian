@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # kaizian-uninstall: undo kaizian-install on a Debian 13 system, back to the Debian it was.
+# ALPHA, like kaizian-install, until ROADMAP Phase 7 is revisited.
 # Works from the record kaizian-install took before it changed anything ($STATE). Installed as
 # /usr/local/sbin/kaizian-uninstall by kaizian-install only (never on an ISO install), and
 # reached from the menu: System > Uninstall Kaizian.
@@ -39,6 +40,7 @@ fi
 [[ -s $STATE/before/packages && -s $STATE/before/etc.tar ]] ||
     die "no record of the system before kaizian-install in $STATE: nothing to undo from"
 
+echo "kaizian-uninstall (alpha, ROADMAP Phase 7)."
 echo "Working out what kaizian-install changed (this reads every file in /usr: a minute or two)..."
 STAMP=$(date +%Y%m%d-%H%M%S)
 LEFT=$STATE/leftovers-$STAMP     # what is moved aside, never deleted

@@ -1,4 +1,9 @@
-# kaizian-install: Kaizian on an Existing Debian 13 (ROADMAP 5A)
+# kaizian-install: Kaizian on an Existing Debian 13 (ROADMAP 7A, Alpha)
+
+> **Alpha, on purpose.** Planned as 5A; moved to ROADMAP Phase 7 on 2026-12-11 with this
+> partial implementation kept as alpha. `kaizian-install` and `kaizian-uninstall` stay alpha
+> (`STAGE=alpha`, shown in every plan and written to the marker) whatever Kaizian's own release
+> stage is, until Phase 7 is revisited. The ISO is the supported install.
 
 `install-debian/kaizian-install` turns a plain Debian 13 (trixie, amd64) install into Kaizian.
 It reads the machine first, prints what it found and what it will do, and only then changes

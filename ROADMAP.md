@@ -35,10 +35,11 @@ It reaches people three ways, all built from the same packages:
 | **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk | No Omarchy outside NOTICE and the shim; every menu and Settings route works on bare metal |
 | **3** | Next | Kaizian's own packages | 3A Kaizian packages (one lane, split by package) | Every Kaizian file installed and updated by `apt` |
 | **4** | Planned | Floating Mode zones, plugin manager, app forks | 4A Floating Mode · 4B plugin manager · 4C forks | Each lane's own definition of done |
-| **5** | Planned | New ways in: install on Debian, live session, ISO from the repo | 5A install on Debian · 5B live session · 5C ISO from the repo | All three ways in install the same packages and pass their tests |
+| **5** | Planned | New ways in: live session, ISO from the repo | 5B live session · 5C ISO from the repo | Both ways in install the same packages and pass their tests |
 | **6** | Release gate | Hardware validation, 1.0, maintenance | Test matrix · NVIDIA · freeze | Kaizian 1.0 tagged and `stable` frozen |
+| **7** | Alpha, to revisit | Install on an existing Debian 13 | 7A install on Debian *(partial, alpha)* | Revisited and redesigned; until then it stays alpha |
 
-Phases overlap. A lane that needs nothing from the phases before it may start early when there is spare capacity (each lane map says when), but never ahead of Phase 2 work, and earlier phases keep first claim on every lane. Phases 4 and 5 do not depend on each other, so they can run side by side once Phase 3 has landed.
+Phases overlap. A lane that needs nothing from the phases before it may start early when there is spare capacity (each lane map says when), but never ahead of Phase 2 work, and earlier phases keep first claim on every lane. Phases 4 and 5 do not depend on each other, so they can run side by side once Phase 3 has landed. Phase 7 is not part of the 1.0 gate: its partial implementation ships as alpha and stays alpha, whatever Kaizian's own release stage, until it is revisited.
 
 ---
 
@@ -56,20 +57,20 @@ Phases overlap. A lane that needs nothing from the phases before it may start ea
 | 2A Guard | `tests/` | Everything; do it first | — |
 | 2B Bugs and polish | Whatever the bug touches | Everything except an open rename window over the same folder | 2G |
 | 2C Cruft | `base/` (by subfolder), `packages/`, `skills/` | Everything; split by subfolder | 2F reaches that subfolder |
-| 2D Installer split | `chroot/`, `image/` | Everything | 2F reaches `chroot/`; 5A |
+| 2D Installer split | `chroot/`, `image/` | Everything | 2F reaches `chroot/`; 7A |
 | 2E Third-party packages | `debs/`, `extras/` | Everything (nothing there carries Omarchy names) | 5C |
 | 2F Rename | One area per window | Lanes outside the frozen area | 2G; 3A |
-| 2G Full walk | The whole desktop, read-mostly | 3A build setup; 5A/5B spikes that need no final names | Phase 2 closes |
+| 2G Full walk | The whole desktop, read-mostly | 3A build setup; 5B spike and 7A work that need no final names | Phase 2 closes |
 
-### Phases 3–5 lane map
+### Phases 3–5 and 7 lane map
 
 | Lane | Can start | Needs before it can finish |
 |---|---|---|
 | 3A Kaizian packages | Build setup and recipes during Phase 2 | 2F (final paths); a system-wide plugin folder |
 | 4A–4C Planned features | After Phase 3 (4A sooner with spare capacity: it touches hypr Lua and Settings › Windows only) | 4B needs 2F's shim |
-| 5A Install on Debian | Detection, stages and test VMs any time, on 2D's functions | 3A |
 | 5B Live session | Spike any time (touches `iso/` only) | 2F, for Welcome and launcher names |
 | 5C ISO from the repo | After 3A's first packages | 2E, 3A |
+| 7A Install on Debian | Paused at alpha (`install-debian/`); revisit when the owner reopens it | A new design; 3A |
 
 ---
 
@@ -111,7 +112,7 @@ Also open: nothing outside `apt` reaches installed machines. `kaizian-update` ru
   - [x] Rewritten as Kaizian's own: no "Omarchy 4.6 on Debian" framing or not-ported lists (every command works with apt), `kaizian update`/`channel`/`reinstall` described as they are, and `kaizian-contribute` reports to Kaizian's repository. Command and path names follow 2F; Floating Mode joins with 4A.
 
 ### 2D Split the Image Build into Reusable Functions
-- [x] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (5A) and [tests/live-target.sh](tests/live-target.sh) call the same code.
+- [x] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (7A) and [tests/live-target.sh](tests/live-target.sh) call the same code.
 - [ ] No change in behavior: the image built before and after must list the same packages and files. *(Checked statically: expanded, the new `image.sh` runs the same commands in the same order; confirm with the next image build.)*
 
 ### 2E Third-Party Packages
@@ -198,18 +199,9 @@ Floating Mode as intentional and polished as tiling, for people coming from Wind
 
 ---
 
-## Phase 5 — New Ways In: Install on Debian, Live Session, ISO from the Repo *(Planned)*
+## Phase 5 — New Ways In: Live Session, ISO from the Repo *(Planned)*
 
-### 5A Install on an Existing Debian 13
-A script (`kaizian-install`) that turns a plain Debian 13 install into Kaizian: add the signed repo and keyring, `apt install kaizian`, then optional boot and snapshot packages and per-user setup.
-- [ ] **Choices:** `--boot limine|keep` (keep GRUB) and `--snapshots auto|off`.
-- [ ] **Detect, don't assume:**
-  - Root not on Btrfs (Debian's default is ext4): no snapshots, and say why.
-  - ESP size: Kaizian's ISO makes a 3 GiB ESP because Limine reads a kernel copy per snapshot from FAT. On a small ESP, offer snapshots without boot entries (roll back with `snapper undochange`) or keep GRUB.
-  - Disk encryption: the automatic first sign-in assumes the disk password identified the owner, so it stays off on an unencrypted disk.
-  - Existing desktops and display managers: hand over to greetd cleanly, or stop and explain.
-- [ ] Reuses 2D's functions and installs 3A's packages; the per-user steps are the ones the image runs.
-- [ ] **Test matrix (throwaway VMs):** ext4 + GRUB; Btrfs + GRUB; Btrfs + Limine; small ESP; encrypted and unencrypted.
+The install on an existing Debian 13, first planned here as 5A, is now [Phase 7](#phase-7--install-on-an-existing-debian-13-alpha-to-revisit).
 
 ### 5B Live Test Session with a Switch to the Installer
 Today the ISO boots straight into the installer (root signs in on tty1), and carries two systems: a minimal live system plus the installed system as an image on the medium.
@@ -222,15 +214,14 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 ### 5C ISO Built from the Signed Repo
 - [ ] The image build installs Kaizian's packages (2E, 3A) from the signed repo instead of copying files, with Debian 13, the repo and the build cache as its only inputs: no live clones or unpinned downloads while the ISO is built.
 
-**Phase 5 is done when** the ISO install, the install on Debian (every row of the 5A matrix) and the live session (including the switch to the installer) all install the same packages and pass their tests.
+**Phase 5 is done when** the ISO install and the live session (including the switch to the installer) install the same packages and pass their tests.
 
 ---
 
 ## Phase 6 — Hardware Validation, 1.0 and Maintenance *(Release Gate)*
 
-### 6.1 Test Matrix for All Three Ways In
+### 6.1 Test Matrix for Both Ways In
 - [ ] [tests/vm-test.sh](tests/vm-test.sh): unattended UEFI + LUKS2 + Btrfs + Limine install from the ISO, unlock and boot.
-- [ ] Every row of the 5A matrix, on throwaway VMs.
 - [ ] The live session: boot, sign in, open the installer, install, boot the result.
 - [ ] [tests/installers-test.sh](tests/installers-test.sh), [tests/pkg-layer.sh](tests/pkg-layer.sh), [tests/check-packages.sh](tests/check-packages.sh), [tests/term-art.sh](tests/term-art.sh), [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh), [apps/settings/tests/run.sh](apps/settings/tests/run.sh).
 - [ ] Theme Sync and Floating Mode (`kaizian-zones` with `kaizian-hyprbars`) end to end.
@@ -248,6 +239,37 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 - [ ] When `trixie-backports` reaches Hyprland 0.57+, retire Kaizian's 0.55 compatibility code (`qconsole.lua`, `monitor-workspaces.lua`, `monitor-settings.lua` fixes) and move the two-modifier Voxtype release chords in [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua) to `hl.on("input.keyboard.key", ...)`; retire the `IpcRegistry.qml` fix once Quickshell 0.3.2+ arrives.
 - [ ] Keep the 18-package Hyprland 0.57.2 + Quickshell 0.3.2 self-hosting plan archived as an escape hatch in case `trixie-backports` stalls.
 - [ ] The daily `kaizian-hyprbars` backports check ([debs/check-hyprland-bp.sh](debs/check-hyprland-bp.sh)) keeps rebuilding it against new backports Hyprland releases.
+
+---
+
+## Phase 7 — Install on an Existing Debian 13 *(Alpha, to Revisit)*
+
+Moved here from 5A on 2026-12-11. A partial implementation is in the tree and ships as **alpha**; the approach is not settled, and this phase reopens only when the owner revisits it. Until then:
+- **It stays alpha, whatever else ships.** `install-debian/kaizian-install` and `kaizian-uninstall` carry `STAGE=alpha` in the script itself, not from Kaizian's release stage: every plan says so, and the marker records it. A Kaizian beta, 1.0 or later release does not promote them.
+- **Fixes only:** bugs and safety fixes in `install-debian/`, no new features. It is not part of the Phase 6 test matrix or the 1.0 gate.
+
+### 7A What the Alpha Does Today
+- [x] `kaizian-install`: detection first, `--dry-run`; refuses anything not Debian 13 amd64; reuses 2D's functions on the running system; `--boot keep` (GRUB, Kaizian's Plymouth splash), `--snapshots auto|off`, `--replace-dm` (greetd), autologin only on an encrypted disk. See [install-debian/DESIGN.md](install-debian/DESIGN.md).
+- [x] `kaizian-uninstall`: from a record taken before the install, back to the Debian system that was there; **Uninstall Kaizian** in the menu and the launcher, on these installs only.
+- [x] Tested: Debian 13 cloud image (ext4, GRUB) in a VM; a laptop with Debian GNOME on LUKS (install, uninstall back to GNOME, reinstall). [install-debian/REPORT-5A.md](install-debian/REPORT-5A.md).
+- [ ] Not done: `--boot limine`, Btrfs and snapshots, the rest of the matrix (Btrfs + GRUB, Btrfs + Limine, small ESP, unencrypted), `--source repo` on 3A's packages.
+
+### 7B To Revisit
+- [ ] Decide the approach again before more work: write down what is wrong with today's flow, then choose between reworking it and the alternatives, such as a package-only install (`apt install kaizian` beside the existing desktop, no takeover) or a guided reinstall from the ISO.
+- [ ] Known limits to weigh: GRUB's text password prompt when `/boot` is inside LUKS (Debian's live installer layout); upgraded packages and the newer kernel stay after an uninstall; the owner findings in the report (`look_recommends`, `desktop_wire`, `kaizian-art-sync`).
+
+The original 5A plan, kept for reference:
+
+#### Original 5A Plan
+A script (`kaizian-install`) that turns a plain Debian 13 install into Kaizian: add the signed repo and keyring, `apt install kaizian`, then optional boot and snapshot packages and per-user setup.
+- [ ] **Choices:** `--boot limine|keep` (keep GRUB) and `--snapshots auto|off`.
+- [ ] **Detect, don't assume:**
+  - Root not on Btrfs (Debian's default is ext4): no snapshots, and say why.
+  - ESP size: Kaizian's ISO makes a 3 GiB ESP because Limine reads a kernel copy per snapshot from FAT. On a small ESP, offer snapshots without boot entries (roll back with `snapper undochange`) or keep GRUB.
+  - Disk encryption: the automatic first sign-in assumes the disk password identified the owner, so it stays off on an unencrypted disk.
+  - Existing desktops and display managers: hand over to greetd cleanly, or stop and explain.
+- [ ] Reuses 2D's functions and installs 3A's packages; the per-user steps are the ones the image runs.
+- [ ] **Test matrix (throwaway VMs):** ext4 + GRUB; Btrfs + GRUB; Btrfs + Limine; small ESP; encrypted and unencrypted.
 
 ---
 
@@ -293,5 +315,5 @@ Earlier versions of this roadmap used different phase numbers; commits and issue
 | 8.1 NVIDIA | 6.2 |
 | 8.2 reproducible ISO | 5C |
 | 8.3, 8.4 release gate and maintenance | 6.1, 6.3 |
-| — (new) install on an existing Debian 13 | 5A |
+| — (new) install on an existing Debian 13, then 5A | 7A (alpha) |
 | — (new) live test session | 5B |

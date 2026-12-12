@@ -1,5 +1,8 @@
 # Lane 5A Report: Install on an Existing Debian 13
 
+> **Moved to ROADMAP Phase 7 (7A) on 2026-12-11**, kept as alpha until it is revisited; see
+> the note at the top of `DESIGN.md`. This report is the record of the 5A lane as it ran.
+
 Branch `lane/5a-install-debian`, based on `80fbf40`, with `dev` merged in twice: `e3f04c9`
 (`cfef7f9` Hyprland start, `2cc19ae` extras from backports) and `8235338` (rename steps 3 and 4:
 `126507a`, `f29f66f`, `5dac118`). Only `install-debian/` changed; no frozen folder was touched.
