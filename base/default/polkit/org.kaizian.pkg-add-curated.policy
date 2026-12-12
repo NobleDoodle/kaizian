@@ -11,7 +11,7 @@
 -->
 <policyconfig>
   <vendor>Kaizian</vendor>
-  <vendor_url>https://omarchy.org</vendor_url>
+  <vendor_url>https://github.com/NobleDoodle/kaizian</vendor_url>
   <action id="org.kaizian.pkg-add-curated.claude_code">
     <description>Install Claude Code</description>
     <message>Authorize to install Claude Code</message>

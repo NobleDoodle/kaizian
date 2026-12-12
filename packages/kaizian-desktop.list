@@ -92,6 +92,7 @@ luarocks
 man-db
 neovim
 network-manager
+network-manager-config-connectivity-debian  # internet and sign-in-page check against Debian's endpoint
 nodejs
 pamixer
 papers

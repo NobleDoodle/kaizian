@@ -51,7 +51,9 @@ function parseActiveApSignal(raw) {
 
 // A known plain-HTTP endpoint lets the network redirect the browser to its
 // login page. Never execute or automatically open an untrusted Location header.
-var captivePortalUrl = "http://ping.omacom.io/nm-check.txt"
+// It is the one NetworkManager checks (network-manager-config-connectivity-debian):
+// debian.org sends no includeSubDomains HSTS, so browsers keep it plain HTTP.
+var captivePortalUrl = "http://network-test.debian.org/nm"
 
 function connectivityState(kind, connectivity, states, checksEnabled, limitedSettled) {
   if (kind === "disconnected") return "none"
