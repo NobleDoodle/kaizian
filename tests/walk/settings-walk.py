@@ -51,7 +51,22 @@ BY_HAND = {"displays": "changes the screen itself (scale, rotation, the display'
 
 # Options that open something of their own rather than set a value: the Boot screen's
 # "other" opens the lockscreen plugin's full-screen settings, which covered every page after.
-OPENS_A_FLOW = {("lockscreen.boot", "other")}
+OPENS_A_FLOW = {("lockscreen.boot", "other"), ("network", "custom")}
+
+# Rows that start a flow (the Defaults page installs the app picked, in a terminal that
+# asks for sudo) or choose what the page shows (a keyboard, a pointer device, a workspace),
+# rather than set a value: recorded, not walked.
+NOT_A_SETTING = {
+    ("apps.defaults", "*"): "picking an app installs it in a terminal (sudo): by hand",
+    ("keyboard", "Settings for one keyboard"): "chooses what the page shows",
+    ("pointer", "Settings for one device"): "chooses what the page shows",
+    ("workspaces", "Set up a workspace"): "chooses what the page shows",
+}
+
+
+def not_a_setting(page, label, kind):
+    if kind not in ("picker", "choice"): return None
+    return NOT_A_SETTING.get((page, label)) or NOT_A_SETTING.get((page, "*"))
 
 
 def run(*cmd, timeout=10):
@@ -316,7 +331,8 @@ def walk_slider(page, r, label):
     moved_by = round((after - before) / step) if isinstance(after, (int, float)) else None
     bad = []
     if early: bad.append(f"{early} write(s) before the 400 ms wait was over")
-    if n != 1: bad.append(f"{n} writes (one expected)")
+    expect_writes = 1 if moved_by else 0       # at the end of its range the wheel has nowhere to go
+    if n != expect_writes: bad.append(f"{n} writes ({expect_writes} expected)")
     room = min(5, round((hi - before) / step)), min(5, round((before - lo) / step))
     if moved_by is None or abs(moved_by) not in room: bad.append(f"moved {moved_by} steps for 5 notches")
     jump = left_range(samples, before, after if isinstance(after, (int, float)) else before, tol)
@@ -364,7 +380,7 @@ def walk_choice(page, r, label):
 
 def walk_picker(page, r, label):
     i = r["index"]
-    s = state(); row = s["rows"][i]; orig = row["value"]; options = row.get("options") or []
+    s = state(); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
     if orig not in options or len(options) < 2:
         record(page, i, label, "picker", "step", "SKIP", "", orig, "", "fewer than two options, or the value is not one of them"); return
     at_i = options.index(orig)
@@ -408,6 +424,9 @@ def main():
             label, kind = r.get("label", ""), r.get("kind", "")
             if (page, str(i)) in done or kind not in ("switch", "slider", "choice", "picker", "text"):
                 i += 1; continue
+            why = not_a_setting(page, label, kind)
+            if why:
+                record(page, i, label, kind, "-", "SKIP", before=r.get("value", ""), note=why); i += 1; continue
             if not r.get("enabled", True):
                 record(page, i, label, kind, "-", "SKIP", note="disabled here"); i += 1; continue
             ipc("focusRow", i); time.sleep(0.5)
