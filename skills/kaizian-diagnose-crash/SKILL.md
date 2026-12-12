@@ -76,7 +76,7 @@ and private documents. Write it to a fresh `mktemp` path rather than a predictab
 shared one, and delete it when you are done — never leave it lying in `/tmp`.
 
 Debian's debuginfod covers packages from Debian's archive. The pieces Kaizian builds itself
-(`/usr/share/kaizian/pkg` maps them as `build`: Omacalc, Omawrite, Aether, Herdr, ttfx...)
+(`/usr/share/kaizian/pkg` maps them as `build`: kaizian-calc, kaizian-write, Aether, Herdr, ttfx...)
 and vendor packages have no symbols there. Many packages publish no debug symbols. When frames stay unresolved, say so —
 never invent function names to fill the gap. An unsymbolized stack still has
 shape: which library each frame belongs to, and whether the crash came from a

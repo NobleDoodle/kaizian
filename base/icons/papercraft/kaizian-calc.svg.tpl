@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>Omacalc</title>
+  <title>Calculator</title>
   <desc>A calculator seen from the front: a dark body with a display, a grid of muted keys and a tall equals key, each piece with a hard shadow.</desc>
   <defs>
     <linearGradient id="display" x1="0" y1="0" x2="1" y2="1">

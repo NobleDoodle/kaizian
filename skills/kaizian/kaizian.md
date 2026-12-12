@@ -81,7 +81,7 @@ Kaizian's tests keeps it that way. Advice that does is for Arch: translate it (a
 | LibreOffice | not preinstalled: `sudo apt install libreoffice` |
 | local AI models (`kaizian models`) | Not shipped on Kaizian (`dropped`) |
 
-Plain (the default editor), Omasnap (screenshots), Omacalc, Omawrite, Aether, disktree,
+Plain (the default editor), Snap (screenshots, `kaizian-snap`), Calculator (`kaizian-calc`), Write (`kaizian-write`), Aether, disktree,
 Herdr, LocalSend, btop, the screensaver and the web apps are here.
 
 ## Kaizian's own pieces

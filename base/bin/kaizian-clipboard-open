@@ -45,7 +45,7 @@ open_image() {
   local path="$1"
 
   [[ -r $path ]] || exit 1
-  exec omasnap --notify "$path"
+  exec kaizian-snap --notify "$path"
 }
 
 open_text() {

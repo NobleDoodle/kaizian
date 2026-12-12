@@ -39,7 +39,7 @@ SLOTS = [
     ("apps", ["utilities-terminal", "org.gnome.Terminal", "com.mitchellh.ghostty", "terminal", "kaizian-terminal"]),
     ("apps", ["org.gnome.Nautilus", "system-file-manager", "file-manager"]),
     ("apps", ["preferences-system", "org.gnome.Settings", "preferences-desktop", "kaizian-settings"]),
-    ("apps", ["accessories-text-editor", "org.gnome.TextEditor", "text-editor", "plain", "omawrite"]),
+    ("apps", ["accessories-text-editor", "org.gnome.TextEditor", "text-editor", "plain", "kaizian-write"]),
     ("apps", ["multimedia-audio-player", "audio-player", "org.gnome.Rhythmbox3", "rhythmbox"]),
 ]
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" shape-rendering="crispEdges">
-  <title>Omasnap</title>
+  <title>Screenshot</title>
   <desc>A screenshot in pixels: a dark screen with a region in the main color lifted out of it between crop corners in the highlight.</desc>
   <!-- A 16 by 16 grid of 28 unit pixels. Each color is one path of rectangles,
        with a hairline stroke of its own so no seam shows between neighbors. -->

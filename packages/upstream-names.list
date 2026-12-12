@@ -48,6 +48,7 @@ hp-omnibook-ultra-14-audio     -
 intel-media-driver             intel-media-va-driver-non-free
 jack                           -                             # pipewire-jack covers it
 jack2                          jackd2
+kaizian-pkg-add-curated        -
 kernel-modules-hook            -                             # Debian keeps old kernels' modules
 ladybird-bin                   ladybird
 libappindicator                libayatana-appindicator3-1
@@ -95,11 +96,13 @@ nss-mdns                       libnss-mdns
 nvidia-580xx-utils             -
 nvidia-utils                   -                             # the installer sets NVIDIA up
 nvim                           neovim
+omacalc                        kaizian-calc                  # Kaizian's fork
 omarchy-boot-secure            -                             # Kaizian boots through Limine without Secure Boot
 omarchy-emacs                  emacs-pgtk
 omarchy-keyring                -
-kaizian-pkg-add-curated        -
 omarchy-power-profiles-daemon  power-profiles-daemon
+omasnap                        kaizian-snap                  # Kaizian's fork
+omawrite                       kaizian-write                 # Kaizian's fork
 openbsd-netcat                 netcat-openbsd
 pacman                         -
 pacman-contrib                 -                             # pacman tooling

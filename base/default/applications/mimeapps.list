@@ -9,8 +9,8 @@ x-scheme-handler/https=google-chrome.desktop
 
 
 
-text/markdown=omawrite.desktop
-text/x-markdown=omawrite.desktop
+text/markdown=kaizian-write.desktop
+text/x-markdown=kaizian-write.desktop
 
 text/plain=kaizian-launch-editor.desktop
 text/english=kaizian-launch-editor.desktop

@@ -17,18 +17,18 @@ mkdir -p "$OUT"
 
 # name | version | source (url, or git+url#tag) | sha256 (tarball) or commit (git)
 PIECES=(
-  "omarchy-screensaver|1.3.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1.tar.gz|c3b453149fc2df801b27cea892a3f599ad84549258f56c8dff977914be35b9b6"
+  "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
   "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
-  "omacalc|0.4.2|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2.tar.gz|1075d3dcc65c6cb5bfecc439278ec65c45324ef3f1b37069a876fbd4bc87ff99"
-  "omasnap|1.27.0|https://github.com/NobleDoodle/kaizian-snap/archive/refs/tags/v1.27.0.tar.gz|5572e8f57290fb1aa12997c59cf68c2091bc26e4938593bde336f75eafd24d9d"
-  "plain|0.4.2|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2.tar.gz|97377ba975c74b9f0fd3f91da3fd9bfcb1dacdcf059bd1b0b503408fb3ec8a2e"
+  "kaizian-calc|0.4.2+kaizian.1|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2-kaizian.1.tar.gz|42eeb1ea70642ff8c9c589aaf075dfcb29e69ca2d2d6b27b8db2717fe1be93ad"
+  "kaizian-snap|1.27.0+kaizian.1|https://github.com/NobleDoodle/kaizian-snap/archive/refs/tags/v1.27.0-kaizian.1.tar.gz|f4cc81911fbad1512d85c00d63466ca8b482407621c89d3d27534d19a98f054c"
+  "plain|0.4.2+kaizian.1|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2-kaizian.1.tar.gz|7cd67963551d9f886b8891ada14359acc831d218e3edc5a7c9cbdbbedd22dda0"
   "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
   "ghostty|1.4.0|https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz|cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005"
   "omazed|2.3.0|https://github.com/aps6/omazed/archive/refs/tags/v2.3.0.tar.gz|1018b89cb5bc0e559dc2a5524ea789c317b51df416a634f2d5d1710b2ea9f659"
   "omarchy-emacs|1.10.1|https://github.com/scottjones/omarchy-emacs/archive/refs/tags/v1.10.1.tar.gz|c3c106ca3fb8a90c2132916f5ddd7e7fb8d8b504025c841f676a9502c31a9a49"
   "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
-  "omawrite|0.7.9|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9.tar.gz|11db271a0e3227bcf9a6d3fef8e79f8bb92af51b512d1c980b10709294e6c63f"
+  "kaizian-write|0.7.9+kaizian.1|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9-kaizian.1.tar.gz|717addf83854922d5591456031f10f5f5240230ff69cf4ebfbebb1c297e32753"
   "aether|4.33.0|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0.tar.gz|437ca89a56cc3e02dcd806eecd202b42e6c50beaff277c95a2724fa3fb29ffa1"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
@@ -40,11 +40,11 @@ PIECES=(
 # Build dependencies per piece: "trixie packages ; trixie-backports packages"
 builddeps() {
     case $1 in
-        omarchy-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
+        kaizian-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
         tzupdate)            echo "pkg-config ; cargo rustc" ;;
         ttfx)                echo "pkg-config ; cargo rustc" ;;
-        omacalc|omawrite)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
-        omasnap)             echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
+        kaizian-calc|kaizian-write)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
+        kaizian-snap)        echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
         ghostty)             echo "pkg-config xz-utils gettext minisign pandoc libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libonig-dev libbz2-dev libx11-dev libwayland-dev wayland-protocols libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev zlib1g-dev libpixman-1-dev libglib2.0-dev ;" ;;
@@ -60,9 +60,9 @@ builddeps() {
 # The build itself, run inside the container in the unpacked source (cwd), installing into $R.
 recipe() {
     case $1 in
-    omarchy-screensaver) cat <<'EOS'
+    kaizian-screensaver) cat <<'EOS'
 CARGO_BUILD_JOBS=2 cargo build --release --locked
-install -D -m 0755 target/release/omarchy-launch-screensaver "$R/usr/lib/kaizian-screensaver/kaizian-screensaver"
+install -D -m 0755 target/release/kaizian-screensaver "$R/usr/lib/kaizian-screensaver/kaizian-screensaver"
 install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-screensaver/LICENSE"
 echo "libwayland-client0 libfontconfig1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
 EOS
@@ -90,15 +90,8 @@ CARGO_BUILD_JOBS=2 cargo install --no-track --locked --root "$R/usr" --path .
 install -D -m 0644 LICENSE "$R/usr/share/doc/tzupdate/LICENSE"
 EOS
     ;;
-    omacalc|omawrite) cat <<'EOS'
-# Qt 6.9 split the private modules into their own CMake packages (GuiPrivate); on Debian's
-# Qt 6.8 the Qt6::GuiPrivate target comes with Qt6Gui (qt6-base-private-dev), so the
-# component name is dropped and the target still links.
-if grep -q "GuiPrivate)" CMakeLists.txt; then
-    sed -i "s/ GuiPrivate)/)/" CMakeLists.txt
-    grep -q "COMPONENTS.*GuiPrivate" CMakeLists.txt && { echo "GuiPrivate patch did not apply"; exit 1; }
-    echo "patched: CMakeLists.txt (Qt 6.8 private module)"
-fi
+    kaizian-calc|kaizian-write) cat <<'EOS'
+# Kaizian's forks build on Debian 13's Qt 6.8 as they are (GuiPrivate is optional there).
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2
 install -D -m 0755 "build/$NAME" "$R/usr/bin/$NAME"
@@ -109,45 +102,28 @@ install -D -m 0644 "pkgbuild/$NAME.desktop" "$R/usr/share/applications/$NAME.des
 echo "qt6-wayland" >> /out/DEPENDS.extra
 EOS
     ;;
-    omasnap) cat <<'EOS'
-# Omarchy's screenshot and annotation tool (kaizian-capture-screenshot runs it). Upstream
-# asks for Qt >= 6.8, layer-shell-qt and the staging ext-image-copy-capture protocols:
-# Debian 13 has all three, and Hyprland 0.55 offers the protocols. The tarball unpacks as
-# /src here, not omasnap-<version>, so the version is passed in.
-# QImage::flipped() is Qt 6.9; Qt 6.8's mirrored(horizontal, vertical) does the same.
-sed -i -e 's/\.flipped(Qt::Vertical)/.mirrored(false, true)/g' -e 's/\.flipped(Qt::Horizontal)/.mirrored(true, false)/g' src/stitch.cpp
-! grep -n 'flipped(Qt::' src/*.cpp || { echo "flipped() patch did not apply"; exit 1; }
-echo "patched: stitch.cpp (QImage::flipped -> mirrored, Qt 6.8)"
-# Debian 13 has layer-shell-qt 6.3.4: no Window::setScreen (6.4) and no setActivateOnShow.
-# The QWindow's own screen with ScreenFromQWindow places the overlay the same way; the
-# overlay already takes exclusive keyboard focus, which Hyprland gives it as it maps.
-sed -i -e 's|^  layerWindow->setScreen(targetScreen);$|  window->setScreen(targetScreen);\n  layerWindow->setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow);|' \
-       -e '/^  layerWindow->setActivateOnShow(true);$/d' src/main.cpp
-grep -q 'setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow)' src/main.cpp && ! grep -n 'setActivateOnShow\|layerWindow->setScreen(' src/main.cpp ||
-    { echo "layer-shell-qt 6.3 patch did not apply"; exit 1; }
-echo "patched: main.cpp (layer-shell-qt 6.3 screen placement)"
-# Qt 6.8's offscreen backing store is Format_RGB32 (no alpha) where Qt 6.9+'s keeps it:
-# the repaint check compares alpha only when the backing store has an alpha channel.
-f=tests/editor-smoke.cpp
-sed -i -e 's|^    if (shown.size() != fresh.size())$|    const bool storeHasAlpha = static_cast<QImage *>(device)->hasAlphaChannel();\n    if (shown.size() != fresh.size())|' \
-       -e 's|^            std::abs(qAlpha(was\[x\]) - qAlpha(want\[x\])) > slop)$|            (storeHasAlpha \&\& std::abs(qAlpha(was[x]) - qAlpha(want[x])) > slop))|' "$f"
-[[ "$(grep -c 'storeHasAlpha' "$f")" == 2 ]] || { echo "offscreen alpha test patch did not apply"; exit 1; }
-echo "patched: tests/editor-smoke.cpp (Qt 6.8 offscreen backing store has no alpha)"
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DOMASNAP_VERSION="$VER"
+    kaizian-snap) cat <<'EOS'
+# Kaizian's screenshot and annotation tool (kaizian-capture-screenshot runs it), from Kaizian's
+# fork, which carries the Debian 13 fixes (Qt 6.8, layer-shell-qt 6.3). It needs Qt >= 6.8,
+# layer-shell-qt and the staging ext-image-copy-capture protocols: Debian 13 has all three,
+# and Hyprland 0.55 offers the protocols. The tarball unpacks as /src here, not
+# kaizian-snap-<version>, so the version is passed in.
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DKAIZIAN_SNAP_VERSION="$VER"
 cmake --build build -j3 -- -k 0      # -k 0: every compile error at once, not the first
 # Upstream's own smoke suite, offscreen, as the Arch package's check() runs it.
 rt=$(mktemp -d); QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 XDG_RUNTIME_DIR=$rt ctest --test-dir build --output-on-failure --no-tests=error
 DESTDIR="$R" cmake --install build
-install -D -m 0644 README.md "$R/usr/share/doc/omasnap/README.md"
-install -D -m 0644 LICENSE "$R/usr/share/doc/omasnap/LICENSE"
+install -D -m 0644 README.md "$R/usr/share/doc/kaizian-snap/README.md"
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-snap/LICENSE"
 # Run, not linked: OCR (tesseract), the clipboard (wl-copy), Open (xdg-open), Wayland Qt.
 echo "qt6-wayland tesseract-ocr tesseract-ocr-eng wl-clipboard xdg-utils" >> /out/DEPENDS.extra
 EOS
     ;;
     plain) cat <<'EOS'
-# Omarchy's default text editor. Its version comes from the source folder's name
-# (plain-<version>), so it builds from a copy named that way.
-cp -a . "/tmp/plain-$VER" && cd "/tmp/plain-$VER"
+# Kaizian's default text editor (Kaizian's fork of Plain). Its version comes from the source folder's name
+# (plain-<version>), so it builds from a copy named that way: the upstream version, without
+# the fork's +kaizian.N (plain's CMake reads digits and dots only).
+cp -a . "/tmp/plain-${VER%%+*}" && cd "/tmp/plain-${VER%%+*}"
 # Its tests sort names naturally (file9 before file10), which Qt's collator does in a real
 # locale but not in the container's C locale, as on any desktop: test in en_US.UTF-8.
 sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen && locale-gen >/dev/null
