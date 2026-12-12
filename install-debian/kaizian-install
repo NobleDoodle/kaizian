@@ -728,11 +728,12 @@ recommends_of_new() {
                 done | sort -u | grep -vxE "$RECS_SKIP" || true)
         ((${#recs[@]})) || break
         log "Recommends of Kaizian's packages, round $round: ${#recs[@]}"
-        # -t backports goes when kaizian-core ships the backports pin (3A); see DESIGN.md §4.
-        if ! APT_TARGET="${SUITE}-backports" install_available "${recs[@]}"; then
+        # Plain apt: kaizian-core's pin (system_desktop_base puts it in place) keeps Hyprland's
+        # stack on backports; see DESIGN.md §4.
+        if ! install_available "${recs[@]}"; then
             local r
             for r in "${recs[@]}"; do
-                APT_TARGET="${SUITE}-backports" install_available "$r" >/dev/null 2>&1 || info "recommended, not installable: $r"
+                install_available "$r" >/dev/null 2>&1 || info "recommended, not installable: $r"
             done
         fi
     done
@@ -814,8 +815,8 @@ run() {
     run_apt
     [[ $SNAP == on ]] && run_snapper_before
     if [[ $KERNEL_CLOUD == yes ]]; then stage "Kernel"; system_kernel; fi
-    # As in chroot/image.sh: Hyprland from backports first, then the repository, whose
-    # kaizian-hyprbars depends on exactly that Hyprland (apt alone would not take backports).
+    # As in chroot/image.sh: Hyprland from backports first (system_desktop_base puts kaizian-core's
+    # pin in place), then the repository, whose kaizian-hyprbars depends on exactly that Hyprland.
     stage "Hyprland, audio, network (backports)"
     look_art_tools
     system_desktop_base

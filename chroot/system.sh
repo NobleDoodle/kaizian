@@ -169,6 +169,9 @@ system_kernel() {
 
 # NVIDIA (proprietary, 550 from trixie-backports), modules compiled for the image's kernel.
 # The installer keeps it on NVIDIA machines and purges it elsewhere. Sets KERNEL_VERSION.
+# -t stays here (and for KERNEL_FROM=backports): these are not Hyprland's stack, so
+# kaizian-core's pin leaves them on trixie unless asked for; once installed, backports'
+# own updates reach them.
 system_nvidia() {
     log "Installing the NVIDIA driver and building its modules..."
     install_backports nvidia-kernel-dkms nvidia-driver nvidia-suspend-common
@@ -180,12 +183,23 @@ system_nvidia() {
     fi
 }
 
-# Desktop base: Hyprland + uwsm from trixie-backports, audio, network.
+# kaizian-core's APT pin (debs/backports-stack.sh writes it): Hyprland's stack from
+# trixie-backports by source package, at trixie's priority, so plain apt (no -t) installs and
+# updates it and everything that links it; every other package stays on trixie. Until the
+# image installs kaizian-core, the image copies the same file to the same place.
+system_backports_pin() {
+    install -D -m 0644 "$HERE/debs/recipes/kaizian-core/debian/kaizian-backports" \
+        /etc/apt/preferences.d/kaizian-backports
+}
+
+# Desktop base: Hyprland + uwsm (trixie-backports, through the pin), audio, network.
 system_desktop_base() {
     log "Installing Hyprland, audio, network and power..."
-    # One backports transaction: Hyprland pulls newer libpipewire from backports, so the
-    # audio stack (and anything else linking it) must come from the same place.
-    install_backports hyprland uwsm xdg-desktop-portal-hyprland \
+    # Plain apt, as a machine installed from Kaizian's packages: the pin brings Hyprland's
+    # stack (newer libpipewire, Mesa, xkbcommon...) from backports, the rest from trixie.
+    system_backports_pin
+    apt-get update
+    install_core hyprland uwsm xdg-desktop-portal-hyprland \
         pipewire-audio pipewire-alsa pipewire-pulse wireplumber \
         greetd kitty foot network-manager bluez power-profiles-daemon upower polkitd pkexec qt6-wayland \
         systemd-zram-generator xdg-user-dirs fonts-noto-core fonts-noto-color-emoji \
@@ -238,23 +252,23 @@ system_kaizian_repo() {
 # Portals, firmware updates, the Recommends a desktop needs, PipeWire's user units, zram.
 system_desktop_extras() {
     local loaders
-    APT_TARGET="${SUITE}-backports" install_available xdg-desktop-portal-gtk fwupd || true
+    install_available xdg-desktop-portal-gtk fwupd || true
     # More Recommends a desktop needs (the ones Debian's own desktop installs pull in):
     # librsvg2-common draws SVG icons in GTK (without it every scalable/symbolic icon is the
     # missing-image placeholder), the full-color Adwaita set, UCM sound profiles for laptop
     # codecs, Intel GPU/media firmware, GTK video playback, Nautilus search and preview.
-    install_backports librsvg2-common adwaita-icon-theme-legacy alsa-ucm-conf alsa-topology-conf \
+    install_core librsvg2-common adwaita-icon-theme-legacy alsa-ucm-conf alsa-topology-conf \
         firmware-intel-graphics firmware-intel-misc
-    # From backports, as the desktop base is: Hyprland there pulls newer Mesa and xkbcommon,
-    # which trixie's builds of these refuse, and apt then skipped the whole set. One by one if
-    # the set as a whole fails, so a single bad package costs only itself, said aloud.
+    # Plain apt: the pin keeps Mesa and xkbcommon on the backports builds Hyprland needs, so
+    # these resolve against them. One by one if the set as a whole fails, so a single bad
+    # package costs only itself, said aloud.
     # localsearch is left out: trixie has no package by that name (Nautilus search comes
     # from tracker-miner-fs, installed with the desktop base).
     local extras=(gstreamer1.0-libav gstreamer1.0-plugins-bad libgtk-4-media-gstreamer
         gnome-sushi lm-sensors libnss-systemd qt6-gtk-platformtheme) p
-    if ! APT_TARGET="${SUITE}-backports" install_available "${extras[@]}"; then
+    if ! install_available "${extras[@]}"; then
         for p in "${extras[@]}"; do
-            APT_TARGET="${SUITE}-backports" install_available "$p" >/dev/null 2>&1 || warn "desktop extra not installed: $p"
+            install_available "$p" >/dev/null 2>&1 || warn "desktop extra not installed: $p"
         done
     fi
     loaders=$(cat /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders.cache 2>/dev/null || true)

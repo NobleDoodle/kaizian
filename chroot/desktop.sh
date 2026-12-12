@@ -50,8 +50,9 @@ desktop_packages() {
     local -a bp apt
     mapfile -t bp < <(desktop_list backports)
     mapfile -t apt < <(desktop_list apt)
-    # Backports first, in one transaction (Hyprland, Quickshell, uwsm, greetd... share libraries).
-    APT_TARGET="${SUITE}-backports" install_available "${bp[@]}" || warn "some backports packages failed"
+    # Hyprland's stack first, in one transaction (Hyprland, Quickshell, uwsm, greetd... share
+    # libraries); plain apt takes them from backports through kaizian-core's pin.
+    install_available "${bp[@]}" || warn "some of Hyprland's stack failed"
     install_available "${apt[@]}" || {
         warn "the package set failed as a whole; installing one by one"
         local p; for p in "${apt[@]}"; do install_available "$p" >/dev/null 2>&1 || warn "could not install $p"; done
@@ -89,7 +90,9 @@ desktop_tree() {
         done
     fi
     chmod 0755 "$KAIZIAN"
-    chmod -R a+rX "$KAIZIAN"
+    # The checkout's modes come along (a umask 002 checkout makes 0775 files): no group or
+    # other write anywhere in the tree.
+    chmod -R a+rX,go-w "$KAIZIAN"
 }
 
 # Kaizian's own system commands (updates, channel, version, bug reports) and what Debian's boot,
@@ -134,7 +137,7 @@ desktop_wire() {
     rm -rf /usr/share/kaizian/previews
     install -D -m 0644 -t /usr/share/kaizian/previews "$HERE"/previews/{session.sh,hyprland.lua,shim.c}
     cp -R --no-preserve=ownership "$HERE/previews/home" /usr/share/kaizian/previews/
-    chmod -R a+rX /usr/share/kaizian/previews
+    chmod -R a+rX,go-w /usr/share/kaizian/previews
     install -m 0755 "$HERE"/bin/kaizian-layout "$HERE"/bin/kaizian-window /usr/bin/
     desktop_system_commands
     rm -f /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock
@@ -358,6 +361,9 @@ desktop_extras() {
         [[ $packed == *" $n "* ]] && continue
         [[ -s $d/DEPENDS ]] && mapfile -t -O "${#deps[@]}" deps < "$d/DEPENDS"
         cp -a --no-preserve=ownership "$d/root/." /
+        # cp -a brings the build host's modes (a umask 002 checkout makes group-writable files
+        # and folders, /usr itself included): no group or other write on any path it copied.
+        (cd "$d/root" && find . -mindepth 1 ! -type l -perm /022 -printf '%P\0') | (cd / && xargs -0r chmod go-w)
         if [[ -s $d/SETCAP ]]; then
             local file caps
             while read -r file caps; do
@@ -467,7 +473,7 @@ desktop_skills() {
     install -d -m 0755 "$d"
     for s in "$HERE"/skills/kaizian*/; do cp -a --no-preserve=ownership "$s" "$d/"; done
     chown -R root:root "$d"
-    chmod -R a+rX "$d"
+    chmod -R a+rX,go-w "$d"
     [[ -f $d/kaizian/SKILL.md && -x $d/kaizian-convert-plugin/scan.sh ]] || die "Kaizian skills did not install"
     # Game Vibes points a game's agent at the game skill by path (already updated in base/).
     local f=$KAIZIAN/default/games/vibes-server.mjs
@@ -485,7 +491,7 @@ desktop_welcome_app() {
     cp -a --no-preserve=ownership "$HERE/apps/welcome/." "$d/"
     rm -f "$d/kaizian-welcome" "$d/kaizian-welcome.desktop"
     ln -sfn "$KAIZIAN/shell/Commons" "$d/Commons"
-    chmod -R a+rX "$d"
+    chmod -R a+rX,go-w "$d"
     install -m 0755 "$HERE/apps/welcome/kaizian-welcome" /usr/bin/kaizian-welcome
     install -D -m 0644 "$HERE/apps/welcome/kaizian-welcome.desktop" /usr/share/applications/kaizian-welcome.desktop
 }
@@ -499,7 +505,7 @@ desktop_settings_app() {
     rm -f "$d/kaizian-settings" "$d/kaizian-settings.desktop"
     ln -sfn "$KAIZIAN/shell/Commons" "$d/Commons"
     ln -sfn "$KAIZIAN/shell/Ui" "$d/Ui"
-    chmod -R a+rX "$d"
+    chmod -R a+rX,go-w "$d"
     install -m 0755 "$HERE/apps/settings/kaizian-settings" /usr/bin/kaizian-settings
     install -D -m 0644 "$HERE/apps/settings/kaizian-settings.desktop" /usr/share/applications/kaizian-settings.desktop
     # By name, not by path: Theme Sync's version of an icon is found under its name.

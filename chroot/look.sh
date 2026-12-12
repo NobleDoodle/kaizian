@@ -91,9 +91,9 @@ look_recommends() {
         mapfile -t recs < <(missing_recommends)
         ((${#recs[@]})) || break
         log "Recommends, round $round: ${#recs[@]} packages..."
-        if ! APT_TARGET="${SUITE}-backports" install_available "${recs[@]}"; then
+        if ! install_available "${recs[@]}"; then
             for r in "${recs[@]}"; do
-                APT_TARGET="${SUITE}-backports" install_available "$r" >/dev/null 2>&1 || info "recommended, not installable: $r"
+                install_available "$r" >/dev/null 2>&1 || info "recommended, not installable: $r"
             done
         fi
     done

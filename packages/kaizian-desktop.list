@@ -1,6 +1,9 @@
-# The desktop's Debian packages: chroot/desktop.sh installs them, backports first.
+# The desktop's Debian packages: chroot/desktop.sh installs them, Hyprland's stack first.
 #
 #   <package>  [backports]  [# why]
+#
+# "backports" marks Hyprland's stack: debs/backports-stack.sh derives kaizian-core's APT pin
+# from these, and plain apt (no -t) then takes them and what they link from trixie-backports.
 #
 # tests/check-packages.sh checks every name exists in Debian 13 (or its backports).
 # The core system (kernel, Hyprland, audio, network, sign-in) is in chroot/image.sh.

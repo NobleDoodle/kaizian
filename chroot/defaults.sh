@@ -56,7 +56,7 @@ defaults_themes() {
         [[ -f $HERE/previews/themes/$t.png || -f $HERE/themes/$t/preview.png ]] ||
             warn "theme $t has no picture of Kaizian's desktop: run previews/shoot.sh"
     done
-    chmod -R a+rX "$KAIZIAN/themes"
+    chmod -R a+rX,go-w "$KAIZIAN/themes"
     # A new install starts on Kaizian, whatever the region (Omarchy picks one per region).
     for r in "$KAIZIAN"/default/regions/*/theme; do echo kaizian > "$r"; done
 }
