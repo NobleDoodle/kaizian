@@ -174,9 +174,20 @@ Item {
       root.dragging = false
       root.liveValue = root.value
     }
+    // One step per notch. A wheel's notch is 120 units of angleDelta, and it
+    // can arrive as several smaller events (high-resolution wheels, touchpads,
+    // Hyprland's own scroll events): counting events as steps moved a slider
+    // six steps for one notch. Partial notches add up; turning back starts over.
+    property real wheelRemainder: 0
     onWheel: function(wheel) {
-      if (wheel.angleDelta.y === 0) return
-      var delta = wheel.angleDelta.y > 0 ? root.step : -root.step
+      var dy = wheel.angleDelta.y
+      if (dy === 0) return
+      if ((dy > 0) !== (wheelRemainder > 0) && wheelRemainder !== 0) wheelRemainder = 0
+      wheelRemainder += dy
+      var notches = wheelRemainder > 0 ? Math.floor(wheelRemainder / 120) : Math.ceil(wheelRemainder / 120)
+      if (notches === 0) return
+      wheelRemainder -= notches * 120
+      var delta = notches * root.step
       var next = Math.max(root.minimum, Math.min(root.maximum, root.liveValue + delta))
       if (root.integer) next = Math.round(next)
       root.liveValue = next

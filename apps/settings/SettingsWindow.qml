@@ -1172,6 +1172,7 @@ Item {
       var entry = { index: i, kind: row.controlKind || "", label: String(row.label || ""),
                     enabled: row.enabled, row: testRect(row) }
       if (typeof row.testValue === "function") entry.value = row.testValue()
+      if (typeof row.testShown === "function") entry.shown = row.testShown()
       if (typeof row.testOptions === "function") entry.options = row.testOptions()
       if (typeof row.testRange === "function") entry.range = row.testRange()
       if (typeof row.testState === "function") entry.state = row.testState()

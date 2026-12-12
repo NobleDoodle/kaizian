@@ -11,6 +11,24 @@ SettingRow {
   property bool searchable: false
   signal picked(string next)
 
+  // What was picked is what the row shows until the state answers: a write and
+  // its re-read take a moment, and a choice that stayed put for that long read
+  // as a click that missed. Any change of `value` is the answer; with none in
+  // 5 s, the state is what it shows.
+  property bool asked: false
+  property string askedValue: ""
+  readonly property string shownValue: asked ? askedValue : String(pickerRow.value)
+  onValueChanged: asked = false
+  function ask(next) {
+    if (String(next) === pickerRow.shownValue) return
+    pickerRow.asked = true
+    pickerRow.askedValue = String(next)
+    askTimer.restart()
+    pickerRow.picked(String(next))
+  }
+  Timer { id: askTimer; interval: 5000; onTriggered: pickerRow.asked = false }
+
+
   // Options arrive either as bare strings or as {value,label} objects.
   readonly property var normalized: {
     var out = []
@@ -29,6 +47,7 @@ SettingRow {
   // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
   readonly property string controlKind: "picker"
   function testValue() { return pickerRow.value }
+  function testShown() { return pickerRow.shownValue }
   function testOptions() { return pickerRow.normalized.map(function(o) { return String(o.value) }) }
 
   navKeys: [{ key: "Space", label: "Open list" }, { key: "\u2190\u2192", label: "Choose" }]
@@ -41,9 +60,9 @@ SettingRow {
     if (list.length === 0) return
     var at = 0
     for (var i = 0; i < list.length; i++)
-      if (String(list[i].value) === String(pickerRow.value)) { at = i; break }
+      if (String(list[i].value) === pickerRow.shownValue) { at = i; break }
     var next = Math.max(0, Math.min(list.length - 1, at + delta))
-    if (next !== at) pickerRow.picked(String(list[next].value))
+    if (next !== at) pickerRow.ask(String(list[next].value))
   }
 
   Loader {
@@ -58,9 +77,9 @@ SettingRow {
       width: parent ? parent.width : 0
       showLabel: false
       fontFamily: Local.Palette.fontFamily
-      value: pickerRow.value
+      value: pickerRow.shownValue
       options: pickerRow.normalized
-      onChanged: function(next) { pickerRow.picked(next) }
+      onChanged: function(next) { pickerRow.ask(next) }
     }
   }
 
@@ -71,9 +90,9 @@ SettingRow {
       showLabel: false
       fontFamily: Local.Palette.fontFamily
       placeholderText: "Search…"
-      value: pickerRow.value
+      value: pickerRow.shownValue
       options: pickerRow.normalized
-      onChanged: function(next) { pickerRow.picked(next) }
+      onChanged: function(next) { pickerRow.ask(next) }
     }
   }
 }

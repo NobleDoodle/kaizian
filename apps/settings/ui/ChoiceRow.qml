@@ -13,6 +13,24 @@ SettingRow {
   property string value: ""
   signal picked(string next)
 
+  // What was picked is what the row shows until the state answers: a write and
+  // its re-read take a moment, and a choice that stayed put for that long read
+  // as a click that missed. Any change of `value` is the answer; with none in
+  // 5 s, the state is what it shows.
+  property bool asked: false
+  property string askedValue: ""
+  readonly property string shownValue: asked ? askedValue : String(choiceRow.value)
+  onValueChanged: asked = false
+  function ask(next) {
+    if (String(next) === choiceRow.shownValue) return
+    choiceRow.asked = true
+    choiceRow.askedValue = String(next)
+    askTimer.restart()
+    choiceRow.picked(String(next))
+  }
+  Timer { id: askTimer; interval: 5000; onTriggered: choiceRow.asked = false }
+
+
   // Options arrive either as bare strings or as {value,label} objects.
   readonly property var normalized: {
     var out = []
@@ -32,15 +50,16 @@ SettingRow {
     if (list.length === 0) return
     var at = 0
     for (var i = 0; i < list.length; i++)
-      if (String(list[i].value) === String(choiceRow.value)) { at = i; break }
+      if (String(list[i].value) === choiceRow.shownValue) { at = i; break }
     var next = Math.max(0, Math.min(list.length - 1, at + delta))
-    if (next !== at) choiceRow.picked(String(list[next].value))
+    if (next !== at) choiceRow.ask(String(list[next].value))
   }
 
   // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
   readonly property string controlKind: "choice"
   function testTarget() { return group }
   function testValue() { return choiceRow.value }
+  function testShown() { return choiceRow.shownValue }
   function testOptions() { return choiceRow.normalized.map(function(o) { return String(o.value) }) }
 
   navKeys: [{ key: "\u2190\u2192", label: "Choose" }]
@@ -52,12 +71,12 @@ SettingRow {
     id: group
     anchors.right: parent.right
     options: choiceRow.normalized
-    value: choiceRow.value
+    value: choiceRow.shownValue
     foreground: Local.Palette.foreground
     background: Local.Palette.background
     accent: Local.Palette.accent
     fontFamily: Local.Palette.fontFamily
     fontSize: Style.font.caption
-    onChanged: function(next) { choiceRow.picked(next) }
+    onChanged: function(next) { choiceRow.ask(next) }
   }
 }
