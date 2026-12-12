@@ -345,8 +345,9 @@ Item {
     title: "Welcome"
     color: root.background
     implicitWidth: root.px(1040)
-    // The page, with Settings' title strip above it and the keys below.
-    implicitHeight: root.px(780)
+    // The page, with Settings' title strip above it and the keys below. Under 725 px, so
+    // it fits a 1366x768 or 1280x800 screen under the bar.
+    implicitHeight: root.px(720)
     onVisibleChanged: if (!visible) Qt.quit()
 
     Item {
@@ -397,6 +398,11 @@ Item {
       RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        // What is left between the two strips, whatever the page holds: on a screen
+        // shorter than the window, the page is cut short rather than the keys pushed off.
+        Layout.minimumHeight: 0
+        Layout.preferredHeight: 0
+        clip: true
         spacing: 0
 
         // ---- the steps -------------------------------------------------------
@@ -461,7 +467,7 @@ Item {
         ColumnLayout {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          Layout.margins: root.px(40)
+          Layout.margins: root.px(32)
           spacing: root.px(18)
 
           // The full logo opens and closes the walk, in the theme's colors.
@@ -472,7 +478,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: root.px(8)
             Layout.bottomMargin: root.px(14)
-            Layout.preferredHeight: root.px(170)
+            Layout.preferredHeight: root.px(150)
             Layout.preferredWidth: Layout.preferredHeight * implicitWidth / implicitHeight
           }
           Text {
@@ -766,7 +772,7 @@ Item {
                 readonly property bool isDefault: root.current(root.step.id) === card.modelData.id
                 readonly property bool have: root.installed(root.step.id, card.modelData.id)
                 Layout.fillWidth: true
-                Layout.preferredHeight: (root.step.options || []).length > 9 ? root.px(58) : root.px(74)
+                Layout.preferredHeight: (root.step.options || []).length > 9 ? root.px(56) : root.px(66)
                 radius: appPalette.cardRadius
                 color: card.chosen ? root.tint(0.16) : (hover.containsMouse ? root.hover : root.card)
                 border.width: card.chosen ? 2 : 1
