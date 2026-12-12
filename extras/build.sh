@@ -20,7 +20,7 @@ PIECES=(
   "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
   "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
-  "omacalc|0.4.2|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2.tar.gz|1075d3dcc65c6cb5bfecc439278ec65c45324ef3f1b37069a876fbd4bc87ff99"
+  "kaizian-calc|0.4.2+kaizian.1|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2-kaizian.1.tar.gz|42eeb1ea70642ff8c9c589aaf075dfcb29e69ca2d2d6b27b8db2717fe1be93ad"
   "omasnap|1.27.0|https://github.com/NobleDoodle/kaizian-snap/archive/refs/tags/v1.27.0.tar.gz|5572e8f57290fb1aa12997c59cf68c2091bc26e4938593bde336f75eafd24d9d"
   "plain|0.4.2|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2.tar.gz|97377ba975c74b9f0fd3f91da3fd9bfcb1dacdcf059bd1b0b503408fb3ec8a2e"
   "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
@@ -28,7 +28,7 @@ PIECES=(
   "omazed|2.3.0|https://github.com/aps6/omazed/archive/refs/tags/v2.3.0.tar.gz|1018b89cb5bc0e559dc2a5524ea789c317b51df416a634f2d5d1710b2ea9f659"
   "omarchy-emacs|1.10.1|https://github.com/scottjones/omarchy-emacs/archive/refs/tags/v1.10.1.tar.gz|c3c106ca3fb8a90c2132916f5ddd7e7fb8d8b504025c841f676a9502c31a9a49"
   "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
-  "omawrite|0.7.9|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9.tar.gz|11db271a0e3227bcf9a6d3fef8e79f8bb92af51b512d1c980b10709294e6c63f"
+  "kaizian-write|0.7.9+kaizian.1|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9-kaizian.1.tar.gz|717addf83854922d5591456031f10f5f5240230ff69cf4ebfbebb1c297e32753"
   "aether|4.33.0|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0.tar.gz|437ca89a56cc3e02dcd806eecd202b42e6c50beaff277c95a2724fa3fb29ffa1"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
@@ -43,7 +43,7 @@ builddeps() {
         kaizian-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
         tzupdate)            echo "pkg-config ; cargo rustc" ;;
         ttfx)                echo "pkg-config ; cargo rustc" ;;
-        omacalc|omawrite)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
+        kaizian-calc|kaizian-write)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
         omasnap)             echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
@@ -90,15 +90,8 @@ CARGO_BUILD_JOBS=2 cargo install --no-track --locked --root "$R/usr" --path .
 install -D -m 0644 LICENSE "$R/usr/share/doc/tzupdate/LICENSE"
 EOS
     ;;
-    omacalc|omawrite) cat <<'EOS'
-# Qt 6.9 split the private modules into their own CMake packages (GuiPrivate); on Debian's
-# Qt 6.8 the Qt6::GuiPrivate target comes with Qt6Gui (qt6-base-private-dev), so the
-# component name is dropped and the target still links.
-if grep -q "GuiPrivate)" CMakeLists.txt; then
-    sed -i "s/ GuiPrivate)/)/" CMakeLists.txt
-    grep -q "COMPONENTS.*GuiPrivate" CMakeLists.txt && { echo "GuiPrivate patch did not apply"; exit 1; }
-    echo "patched: CMakeLists.txt (Qt 6.8 private module)"
-fi
+    kaizian-calc|kaizian-write) cat <<'EOS'
+# Kaizian's forks build on Debian 13's Qt 6.8 as they are (GuiPrivate is optional there).
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2
 install -D -m 0755 "build/$NAME" "$R/usr/bin/$NAME"

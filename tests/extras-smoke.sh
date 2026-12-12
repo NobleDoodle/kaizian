@@ -39,13 +39,13 @@ sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/libr
     check "kaizian-screensaver --help"    "usage|screensaver" /usr/lib/kaizian-screensaver/kaizian-screensaver --help
     check "aether (libraries resolve)"    "" bash -c "ldd /usr/bin/aether | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/aether | grep \"not found\""
     # Qt apps: start offscreen; a clean load runs until the timeout (rc 124) without QML errors.
-    check "omacalc (QML loads offscreen)"  "" omacalc
-    check "omawrite (QML loads offscreen)" "" omawrite
+    check "kaizian-calc (QML loads offscreen)"  "" kaizian-calc
+    check "kaizian-write (QML loads offscreen)" "" kaizian-write
     check "omasnap --version"             "^omasnap [0-9]" omasnap --version
     check "plain --version"               "^plain [0-9]" plain --version
     check "plain (QML loads offscreen)"    "" runuser -u smoke -- env QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp/rt-smoke plain /etc/hostname
     check "omasnap OCR (tesseract eng)"   "eng" tesseract --list-langs
-    check "qtengine platform theme loads" "" env QT_QPA_PLATFORMTHEME=qtengine QT_DEBUG_PLUGINS=0 omacalc
+    check "qtengine platform theme loads" "" env QT_QPA_PLATFORMTHEME=qtengine QT_DEBUG_PLUGINS=0 kaizian-calc
     check "disktree (libraries resolve)" "" bash -c "ldd /usr/bin/disktree | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/disktree | grep \"not found\""
     check "disktree --help"               "usage: disktree|treemap" disktree --help
     echo "smoke: $pass ok, $fail failed"

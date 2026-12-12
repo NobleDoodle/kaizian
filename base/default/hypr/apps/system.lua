@@ -36,7 +36,7 @@ o.window("folio-chooser", { tag = "+floating-window" })
 o.window("com.thisisgm.flea.picker", { tag = "+floating-window" })
 o.window("io.github.lgse.Strata.FileChooser", { tag = "+floating-window" })
 
-o.window("omacalc", { float = true })
+o.window("kaizian-calc", { float = true })
 
 -- Omaview sizes its window to the picture or video it opens, so it floats and
 -- centers without the standard float's fixed size.

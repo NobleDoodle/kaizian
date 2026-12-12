@@ -5,8 +5,8 @@ var DEFAULT_PINNED = [
   "kaizian-browser",
   "kaizian-terminal",
   "kaizian-agent",
-  "omacalc",
-  "omawrite"
+  "kaizian-calc",
+  "kaizian-write"
 ]
 
 var VALID_POSITIONS = ["bottom", "left", "right", "top"]

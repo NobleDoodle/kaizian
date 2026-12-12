@@ -110,7 +110,7 @@ fonts-noto-color-emoji         apt                 fonts-noto-color-emoji
 libnss-mdns                    apt                 libnss-mdns
 neovim                         apt                 neovim
 obsidian                       later
-omacalc                        build                                               # 0.4.2, CMake against Debian's Qt 6.8
+kaizian-calc                   build                                               # 0.4.2, CMake against Debian's Qt 6.8
 omacut                         dropped                                             # not shipped on Kaizian
 kaizian-hyprland-titlebars     repo                kaizian-hyprbars                # Kaizian apt repo (ABI-locked to trixie-backports Hyprland), configured in chroot/image.sh
 kaizian-local-ai               dropped                                             # not shipped on Kaizian
@@ -121,7 +121,7 @@ kaizian-themes-intros          dropped                                          
 kaizian-themes-loops           dropped                                             # not shipped on Kaizian
 omasnap                        build                                               # 1.27.0, CMake against Debian's Qt 6.8 and layer-shell-qt
 omaview                        dropped                                             # not shipped on Kaizian
-omawrite                       build                                               # 0.7.9, CMake against Debian's Qt 6.8
+kaizian-write                  build                                               # 0.7.9, CMake against Debian's Qt 6.8
 owe                            dropped                                             # not shipped on Kaizian
 pamixer                        apt                 pamixer
 papers                         apt                 papers

@@ -344,8 +344,8 @@ PY_HYPR_LOOK
       "kaizian-browser",
       "kaizian-terminal",
       "kaizian-agent",
-      "omacalc",
-      "omawrite"
+      "kaizian-calc",
+      "kaizian-write"
     ]
   },
   "taskbar": {

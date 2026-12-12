@@ -180,9 +180,9 @@ test("dockShown follows floating workspaces, and always shows minimized windows 
 })
 
 test("visiblePins hides the AI launchers with No AI, and keeps them stored", () => {
-  const pins = ["org.gnome.Nautilus", "kaizian-agent", "kaizian-agent-claude.desktop", "ChatGPT", "Claude Chat", "omacalc"]
-  assert.deepEqual(model.visiblePins(pins, true), ["org.gnome.Nautilus", "omacalc"])
-  assert.deepEqual(model.visiblePins(pins, false), ["org.gnome.Nautilus", "kaizian-agent", "kaizian-agent-claude", "ChatGPT", "Claude Chat", "omacalc"])
+  const pins = ["org.gnome.Nautilus", "kaizian-agent", "kaizian-agent-claude.desktop", "ChatGPT", "Claude Chat", "kaizian-calc"]
+  assert.deepEqual(model.visiblePins(pins, true), ["org.gnome.Nautilus", "kaizian-calc"])
+  assert.deepEqual(model.visiblePins(pins, false), ["org.gnome.Nautilus", "kaizian-agent", "kaizian-agent-claude", "ChatGPT", "Claude Chat", "kaizian-calc"])
   assert.equal(model.visiblePins(undefined, true).indexOf("kaizian-agent"), -1)
   assert.notEqual(model.visiblePins(undefined, false).indexOf("kaizian-agent"), -1)
 })

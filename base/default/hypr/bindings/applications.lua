@@ -13,13 +13,13 @@ if o.preinstalled_bindings_enabled() then
   -- Bindings for preinstalled Kaizian applications, TUIs, and web apps.
   o.bind("SUPER + ALT + RETURN", "Tmux", { kaizian = "terminal-tmux" })
   o.bind("SUPER + CTRL + RETURN", "Herdr", { kaizian = "terminal-herdr" })
-  o.bind("SUPER + SHIFT + Q", "Calculator", "omacalc")
-  o.bind("XF86Calculator", "Calculator", "omacalc")
+  o.bind("SUPER + SHIFT + Q", "Calculator", "kaizian-calc")
+  o.bind("XF86Calculator", "Calculator", "kaizian-calc")
   if o.cmd_present("lazydocker") then
     o.bind("SUPER + SHIFT + D", "Docker", { tui = "kaizian-launch-docker-tui" })
   end
   o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
-  o.bind("SUPER + SHIFT + W", "Omawrite", { launch = "omawrite" })
+  o.bind("SUPER + SHIFT + W", "Write", { launch = "kaizian-write" })
   o.bind("SUPER + SHIFT + " .. keyboard.key("SLASH"), "Passwords", { kaizian = "1password" })
 
   -- Hotkeys for apps and web apps whose services depend on the region
