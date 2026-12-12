@@ -1,0 +1,9 @@
+Explanation: Kaizian: trixie-backports at the priority of trixie itself, so apt takes the newer
+Explanation: of the two. Kaizian's desktop runs Hyprland's stack from backports, and a package
+Explanation: added later (a new dependency, or one the menu installs) must be able to use
+Explanation: backports' libraries too: without this pin, plain apt cannot install bluez next
+Explanation: to backports' Hyprland (debs/check-backports.sh in Kaizian's repository).
+Explanation: Every package with a newer backports version follows backports.
+Package: *
+Pin: release n=trixie-backports
+Pin-Priority: 500

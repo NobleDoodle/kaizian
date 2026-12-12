@@ -57,7 +57,7 @@ Sizes from the first build (`.deb`, xz).
 
 | Package | Size | Holds | Depends |
 |---|---|---|---|
-| `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
+| `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, the trixie-backports pin (§6), `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
 | `kaizian-desktop` | 8.6 MB | the tree (`$TREE`, minus themes), its commands linked into `/usr/bin` with the shim's old names as links (and `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`), fonts, uwsm environment, polkit, sudo rules, user units, PAM lock service, browser policies, SSH settings, Brave's repository and policies, the boot splash theme and art tools, greetd's unit, `/etc/skel` | the desktop package set (generated from `packages/kaizian-desktop.list`), `kaizian-core`, `-settings`, `-welcome`, `-themes`, `xdg-terminal-exec (>= 0.14.4)` |
 | `kaizian-settings`, `kaizian-welcome` | 270 KB, 33 KB | the two apps | `quickshell`, Qt Quick modules |
 | `kaizian-themes` | 239 MB | `$TREE/themes` with the pinned wallpapers (most of the size: 314 files) | none |
@@ -111,21 +111,20 @@ copy is unsupported.
 
 - **The desktop package set:** `harvest.sh` turns `packages/kaizian-desktop.list` into
   kaizian-desktop's `Depends`, with `>= <backports version>` where the image takes backports
-  (Hyprland, Quickshell, uwsm...), so apt takes those from trixie-backports as the image does. A
+  (Hyprland, Quickshell, uwsm...), so even without the pin apt could not settle for trixie's. A
   name no archive has is left out and logged, as `install_available` skips it.
-- **Backports, after the first install** (`debs/check-backports.sh`, on the server): with
-  Hyprland's stack from trixie-backports, as the image installs it, plain apt cannot add a
-  package whose trixie version needs older libraries (bluez needs trixie's libelf1t64, apt will
-  not downgrade backports' 0.196). The day a kaizian-desktop update adds such a Depends,
-  `kaizian-update` (plain `apt-get dist-upgrade`) fails. Installing with `-t trixie-backports`
-  once does not prevent it. With trixie-backports pinned at 500
-  (`/etc/apt/preferences.d`, `Package: *`, `Pin: release n=trixie-backports`) the same install
-  works, and so does installing every Kaizian package with plain apt, no `-t` at all: 80 of
-  1,090 packages then come from backports, and a later dist-upgrade moves one. **Recommended:**
-  kaizian-core ships that pin, and the image, 5A and 5C install without `-t`. The cost: every
-  installed package with a newer backports version follows backports (Debian supports
-  backports, but through backports updates, not security advisories). Not shipped yet: it
-  changes apt policy on every machine, and the image has no pin today.
+- **Backports: kaizian-core pins trixie-backports at 500** *(decided)*, in
+  `/etc/apt/preferences.d/kaizian-backports` (a conffile; `debs/recipes/kaizian-core/debian`).
+  Why (`debs/check-backports.sh`, on the server): with Hyprland's stack from backports, plain
+  apt cannot add a package whose trixie version needs older libraries (bluez needs trixie's
+  libelf1t64; apt will not downgrade backports' 0.196), so the first kaizian-desktop update
+  adding such a Depends would break `kaizian-update`, and `-t trixie-backports` at install does
+  not prevent it. With the pin, every Kaizian package installs and updates with plain apt (80 of
+  1,090 packages from backports). The cost: every installed package with a newer backports
+  version follows backports, which Debian maintains through backports updates, not security
+  advisories.
+- **Installing:** kaizian-core first (it brings the pin; its own Depends are trixie's), then
+  `apt-get install kaizian` with plain apt, no `-t`. `debs/check-system.sh` installs this way.
 - **Outside Debian:** `kaizian-archive-keyring` (build.sh keyring), `xdg-terminal-exec` 0.14.4
   (2E, pack-extras), and `yaru-theme-icon >= 26.10` for Theme Sync (Ubuntu's; Debian's is older).
   Yaru is a `Recommends` until Kaizian's repository carries it (section 9).

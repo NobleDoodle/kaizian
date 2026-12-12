@@ -5,7 +5,8 @@
 #   1. every path the image's steps made (image.list, written by debs/harvest.sh while the
 #      packages were built) is there, with the same type, mode, content and link target;
 #   2. what the maintainer scripts do is done (sudo rules parse, the wheel group, umask 022,
-#      the units the image enables or masks);
+#      the units the image enables or masks), and kaizian-core's trixie-backports pin works
+#      (everything installs with plain apt, kaizian-core first, as an installer does);
 #   3. after apt purge of Kaizian's packages, none of their files or links is left.
 #
 #   debs/check-system.sh [deb folder]     (default out/debs; podman, "sudo podman" unless PODMAN)
@@ -64,23 +65,19 @@ inside() {
     # (Not every image has such a rule: grep finding none must not end the check.)
     grep -l '^path-exclude' /etc/dpkg/dpkg.cfg.d/* 2>/dev/null | xargs -r rm -f || true
     apt-get -o Acquire::Retries=3 update -qq
-    # The backports set first, in one transaction with -t trixie-backports, as the image
-    # does (system_desktop_base, desktop_packages): apt does not follow a versioned Depends
-    # into backports for the dependencies' own dependencies. Then the packages, also with
-    # -t trixie-backports: the image installs bluez, PipeWire and the rest of its base in
-    # Hyprland's backports transaction, and trixie's would clash with backports' libraries
-    # (bluez's libdw1t64 against Hyprland's libelf1t64). The set is the Depends of
-    # kaizian-desktop that name a backports version.
-    local debs=(/debs/*.deb) bp
-    mapfile -t bp < <(dpkg-deb -f /debs/kaizian-desktop_*.deb Depends | tr ',' '\n' |
-        sed -n 's/^ *\([a-z0-9.+-]*\) (>= [^)]*~bpo[^)]*)$/\1/p')
-    { apt-get install -y -qq --no-install-recommends -t trixie-backports "${bp[@]}" &&
-        apt-get install -y -qq --no-install-recommends -t trixie-backports "${debs[@]}"; } > /out/install.log 2>&1 ||
+    # As an installer does: kaizian-core first, plain apt (it brings the trixie-backports pin,
+    # /etc/apt/preferences.d/kaizian-backports), then every package, plain apt, no -t: the pin
+    # lets apt take Hyprland's stack and whatever needs its libraries from backports.
+    local debs=(/debs/*.deb)
+    { apt-get install -y -qq --no-install-recommends /debs/kaizian-core_*.deb /debs/kaizian-archive-keyring_*.deb &&
+        apt-get install -y -qq --no-install-recommends "${debs[@]}"; } > /out/install.log 2>&1 ||
         { tail -40 /out/install.log; die "the packages do not install"; }
     listing want /debs/image.list > /out/want.raw
     listing state /debs/image.list > /out/installed.list
     # 2. What the maintainer scripts do.
     {
+        [[ -f /etc/apt/preferences.d/kaizian-backports ]] && apt-cache policy | grep -q '^ *500 .*trixie-backports' &&
+            echo "ok trixie-backports pinned at 500 (kaizian-core)" || echo "FAIL no trixie-backports pin"
         visudo -cq && echo "ok sudo rules parse" || echo "FAIL sudo rules"
         getent group wheel >/dev/null && echo "ok wheel group" || echo "FAIL wheel group"
         grep -qE '^UMASK[[:space:]]+022$' /etc/login.defs && echo "ok umask 022 (login.defs)" || echo "FAIL umask in login.defs"
@@ -100,6 +97,7 @@ inside() {
     mapfile -t ours < <(dpkg-query -W -f '${Package}\n' 'kaizian*' | grep -v '^kaizian-archive-keyring$')
     apt-get purge -y -qq "${ours[@]}" > /out/purge.log 2>&1 || { tail -20 /out/purge.log; die "purge failed"; }
     listing state /debs/image.list | awk '$2 == "f" || $2 == "l"' > /out/left.list
+    [[ -e /etc/apt/preferences.d/kaizian-backports ]] && echo "kaizian-core f - - /etc/apt/preferences.d/kaizian-backports" >> /out/left.list
     chown -R "$OWNER" /out
 }
 
