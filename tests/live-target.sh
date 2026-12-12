@@ -57,6 +57,10 @@ stage_packages() {
 
 stage_desktop() {
     log "Desktop: installing base/ into $KAIZIAN"
+    # Refreshing a tree in place takes rsync: without it desktop_tree replaces each folder
+    # whole, which is right for the image's empty tree and would take the downloaded theme
+    # wallpapers with it here. The image itself has no rsync.
+    command -v rsync >/dev/null || apt-get install -y -qq rsync >/dev/null || die "could not install rsync"
     desktop_tree
     desktop_wire
     desktop_skills
