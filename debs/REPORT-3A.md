@@ -286,6 +286,30 @@ scotch 43 MB, joyful 28 MB; about 146 MB) and 74 from kaizian-wallpapers (about 
 lever for a smaller package is Kaizian's own three themes (resized or recompressed pictures),
 not the fork.
 
+## Round 8: Wallpapers at q80, 5K Cap
+
+Owner's task, then decision: q80 at a 5120 cap. Measured first: the ~42 dB rule saves only about
+5% (the stills are already lossy at 42-47 dB; re-encoding them, or the fork's JPEGs, toward
+42 dB against their own decode comes out as large or larger), while q80 shows no difference at
+100%, or side by side at 2x, on detailed photographs.
+
+- **kaizian-wallpapers** (`~/Work/kaizian-forks/kaizian-wallpapers`, `main`, not pushed or
+  tagged): `deb52cf` makes `prepare` encode at q80 with sharp YUV after a linear-light Lanczos3
+  downscale to 5120, re-encode within the cap on request keeping only smaller results, and skip
+  the protected gradient stills; `check` enforces 5120; AGENTS.md and README describe it.
+  `cf9834c` re-encodes: 63 stills, ten JPEGs now WebP (kanagawa/1 and nord/1 stay JPEG, WebP not
+  being smaller), seven protected stills untouched. 77.6 MB -> 61.3 MB; `check`: 74 pass.
+- **themes/** (`56b3fde`): the 68 wallpapers re-encoded with the same `prepare`, all smaller:
+  joyful 28.2 -> 16.6 MB, scotch 42.2 -> 28.0, verdant 76.0 -> 51.5, kaizian 1.6 -> 0.6;
+  148.0 -> 96.8 MB. The fork's `check` passes on them; scotch's CREDITS named its files `.jpg`.
+- **Nothing in Kaizian names a wallpaper file**; every background lister accepts `.webp`.
+- **kaizian-themes estimate:** about 171 MB, from 239 MB (wallpapers 225.6 -> 158.1 MB). The
+  server build and check were skipped (owner's call); the package is measured at the next build.
+- **chroot/ for the owner:** after tagging the fork, `chroot/desktop.sh:12-13` (`BG_VER`,
+  `BG_SHA`); `image/cache-prime.sh` reads them there. The theme previews (27 PNG, about 12 MB)
+  stay PNG: WebP previews need `chroot/defaults.sh:51-56` (it installs `preview.png` by name) and
+  `kaizian-theme-preview` (it writes `.png`).
+
 ## What's Left
 
 - To rerun: `PODMAN=podman debs/build.sh system settings welcome`, put the keyring and 2E's
