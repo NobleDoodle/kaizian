@@ -386,6 +386,47 @@ ShellRoot {
     PluginFirstPartyServiceApi { }
   }
 
+  // The QObject parent of a service kept apart from serviceHost: an empty
+  // object of its own, which leads nowhere. Quickshell finds an IPC handler's
+  // registry through its parents, and before 0.3.1 (Debian's is 0.3.0) a
+  // handler whose service had no parent could not leave the registry when
+  // the service was destroyed: the next instance's handler then went unused
+  // ("Handler was registered but will not be used") and calls to that
+  // target reached nothing.
+  Component {
+    id: serviceAnchorComponent
+    // An Item, so a service whose root is an Item has a visual parent
+    // (else Qt warns it is not in the scene); never in a window.
+    Item {
+      visible: false
+      // Set to null by QML as the service is deleted, while the anchor is
+      // still its parent; the anchor itself goes in a later event.
+      property QtObject service: null
+      signal released()
+      onServiceChanged: if (!service) released()
+    }
+  }
+  // Held here so the garbage collector never takes an anchor, and its
+  // service with it.
+  property var _serviceAnchors: []
+
+  function createAnchoredService(comp) {
+    var anchor = serviceAnchorComponent.createObject(null)
+    var inst = anchor ? comp.createObject(anchor) : null
+    if (!inst) {
+      if (anchor) anchor.destroy()
+      return null
+    }
+    var anchors = shell._serviceAnchors
+    anchors.push(anchor)
+    anchor.released.connect(function() {
+      var at = anchors.indexOf(anchor)
+      if (at !== -1) anchors.splice(at, 1)
+      anchor.destroy()
+    })
+    anchor.service = inst
+    return inst
+  }
 
   function publicPluginManifest(manifest) {
     if (!manifest) return null
@@ -1038,7 +1079,8 @@ ShellRoot {
       // Authentication services and third-party services have no visual
       // parent. Parenting either to serviceHost would let a plugin's object
       // traversal walk between the host and credential-bearing QML.
-      var inst = comp.createObject(manifest.__isFirstParty && !authenticationService ? serviceHost : null)
+      var inst = manifest.__isFirstParty && !authenticationService
+        ? comp.createObject(serviceHost) : shell.createAnchoredService(comp)
       comp.destroy()
       if (!inst) {
         console.warn("service plugin createObject returned null for", key)
