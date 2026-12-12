@@ -305,10 +305,11 @@ Owner's task, then decision: q80 at a 5120 cap. Measured first: the ~42 dB rule 
 - **Nothing in Kaizian names a wallpaper file**; every background lister accepts `.webp`.
 - **kaizian-themes estimate:** about 171 MB, from 239 MB (wallpapers 225.6 -> 158.1 MB). The
   server build and check were skipped (owner's call); the package is measured at the next build.
-- **chroot/ for the owner:** after tagging the fork, `chroot/desktop.sh:12-13` (`BG_VER`,
-  `BG_SHA`); `image/cache-prime.sh` reads them there. The theme previews (27 PNG, about 12 MB)
-  stay PNG: WebP previews need `chroot/defaults.sh:51-56` (it installs `preview.png` by name) and
-  `kaizian-theme-preview` (it writes `.png`).
+- **Tagged and pinned** (at the user's request): the fork's `main` and tag `v2026.12.12`
+  (`cf9834c`) pushed to GitHub; `chroot/desktop.sh` pins `BG_VER=2026.12.12` and GitHub's
+  tarball checksum (`b2491c72...`, the same on two downloads; 74 stills, 59 MB). `image/cache-prime.sh`
+  reads both from there. The next image or package build fetches the new set.
+- **The theme previews stay PNG** (decided): 27 files, about 12 MB.
 
 ## What's Left
 
