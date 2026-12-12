@@ -10,10 +10,12 @@ source "$(dirname "$(realpath "$0")")/../common.sh"
 staging="${1:?usage: generate.sh <staging-dir>}"
 mkdir -p "$staging"
 
-stock_dir="${KAIZIAN_PATH:-$HOME/.local/share/kaizian}/default/plymouth"
+# The installed splash's pieces are drawn for this display; the packaged copy is the fallback.
+stock_dir=/usr/share/plymouth/themes/kaizian
+[[ -f $stock_dir/kaizian.script ]] || stock_dir="${KAIZIAN_PATH:-$HOME/.local/share/kaizian}/default/plymouth"
 theme_dir="$HOME/.local/state/kaizian/current/theme"
 
-if [[ ! -f $stock_dir/omarchy.script ]]; then
+if [[ ! -f $stock_dir/kaizian.script ]]; then
   echo "Cannot find the stock Kaizian plymouth theme at $stock_dir" >&2
   exit 1
 fi
@@ -24,16 +26,20 @@ bg_f=$(hex_floats "$bg")
 
 # Only the images and the script: root refuses a theme with anything else.
 find "$stock_dir" -maxdepth 1 -type f -name '*.png' -exec cp -t "$staging/" {} +
-cp "$stock_dir/omarchy.script" "$staging/kaizian-boot.script"
+cp "$stock_dir/kaizian.script" "$staging/kaizian-boot.script"
 
-sed -i "s/^Window.SetBackgroundTopColor.*/Window.SetBackgroundTopColor($bg_f);/" "$staging/kaizian-boot.script"         # sec-ok: bg_f is numeric hex_floats output
-sed -i "s/^Window.SetBackgroundBottomColor.*/Window.SetBackgroundBottomColor($bg_f);/" "$staging/kaizian-boot.script"   # sec-ok: bg_f is numeric hex_floats output
+# The script sets its background in one line, background(r, g, b), at the top.
+sed -i "s/^background(.*/background($bg_f);/" "$staging/kaizian-boot.script"   # sec-ok: bg_f is numeric hex_floats output
+grep -qx "background($bg_f);" "$staging/kaizian-boot.script" || { echo "The stock script has no background line" >&2; exit 1; }
 
 for asset in bullet.png entry.png lock.png progress_bar.png; do
   [[ -f $staging/$asset ]] && magick "$staging/$asset" -channel RGB +level-colors "#$fg","#$fg" "$staging/$asset"
 done
 
-if src=$(image_in "$theme_dir/unlock.png"); then magick "${src}[0]" "png:$staging/logo.png"; fi
+# The script sizes every piece from the logo's height, so the theme's picture takes the
+# stock logo's height.
+logo_px=$(magick identify -format '%h' "$stock_dir/logo.png")
+if src=$(image_in "$theme_dir/unlock.png"); then magick "${src}[0]" -resize "x$logo_px" "png:$staging/logo.png"; fi
 
 cat > "$staging/kaizian-boot.plymouth" <<EOF
 [Plymouth Theme]

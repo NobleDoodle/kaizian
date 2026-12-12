@@ -83,7 +83,7 @@ if [[ $target == stock && -f /usr/share/plymouth/themes/kaizian/kaizian.plymouth
 fi
 if [[ $target == stock ]]; then
   stock_dir="${KAIZIAN_PATH:-$HOME/.local/share/kaizian}/default/plymouth"
-  if [[ ! -f $stock_dir/omarchy.plymouth ]]; then
+  if [[ ! -f $stock_dir/kaizian.plymouth ]]; then
     echo "Cannot find the stock Kaizian plymouth theme at $stock_dir" >&2
     exit 1
   fi

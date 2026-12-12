@@ -48,7 +48,7 @@ Item {
     return (dpi / (diagInches < 20.0 ? 135.0 : 110.0)) > 1.625 ? 2 : 1
   }
 
-  // Mirror default/plymouth/omarchy.script: native size unless the window is
+  // Mirror default/plymouth/kaizian.script: native size unless the window is
   // larger than the 4K reference canvas, in which case scale up by the smallest
   // whole factor.
   function imageUnitFor(monitor, screen) {

@@ -220,7 +220,7 @@ case $mode in
       rm -f "$extra_dir/$addon_name" "$extra_dir/lockscreen.addon.efi"
       rmdir "$extra_dir" 2>/dev/null || true
     done < <(stale_extra_dirs)
-    receive_theme omarchy.plymouth || { echo "Refusing the theme: not the stock theme as the plugin packs it" >&2; exit 1; }
+    receive_theme kaizian.plymouth || { echo "Refusing the theme: not the stock theme as the plugin packs it" >&2; exit 1; }
     install_theme "$theme_root/kaizian" merge
     plymouth-set-default-theme kaizian
     # Only rebuild when a theme was actually baked in by the old flow;

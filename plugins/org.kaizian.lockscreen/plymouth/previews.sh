@@ -20,10 +20,11 @@ find "$outdir" -name '*.png' ! -name "*-$theme.png" -delete 2>/dev/null || true
 # The stock splash ships with its own colors, but the thumbnail still gets a
 # per-theme name so pruning and cache busting stay uniform.
 if [[ ! -f $outdir/stock-$theme.png ]]; then
-  stock="${KAIZIAN_PATH:-$HOME/.local/share/kaizian}/default/plymouth"
+  stock=/usr/share/plymouth/themes/kaizian
+  [[ -f $stock/logo.png ]] || stock="${KAIZIAN_PATH:-$HOME/.local/share/kaizian}/default/plymouth"
   if [[ -f $stock/logo.png ]]; then
     staging=$(mktemp -d)
-    if magick -size 720x405 xc:'#1a1b26' \
+    if magick -size 720x405 xc:'#150a1a' \
       \( "$stock/logo.png" -resize x120 \) -gravity center -geometry +0-30 -composite \
       \( "$stock/entry.png" -resize x26 \) -gravity center -geometry +0+60 -composite \
       "$staging/stock.png"; then

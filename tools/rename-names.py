@@ -27,7 +27,6 @@ SKIP_FILES = {
     "tools/rename-commands.py", "tools/rename-names.py",
 }
 SKIP_DIRS = {".git", "out", "compat"}
-KEEP_PATHS = re.compile(r"^base/default/plymouth/omarchy\.")
 BINARY = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".ttf", ".otf", ".woff", ".woff2",
           ".gguf", ".deb", ".gz", ".xz", ".zst", ".iso", ".squashfs", ".mp4", ".webm", ".ogg",
           ".wav", ".pdf", ".mo"}
@@ -90,7 +89,7 @@ def main():
             rel = str(path.relative_to(tree))
             if rel in SKIP_FILES or path.is_symlink():
                 continue
-            if "omarchy" in rel.lower() and not KEEP_PATHS.match(rel):
+            if "omarchy" in rel.lower():
                 renames.append(rel)
             if path.suffix.lower() in BINARY:
                 continue
