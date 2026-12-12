@@ -29,21 +29,35 @@ rows() { cat "$out/inventory.us"; }
 
 record() { printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$@" >> "$results"; }
 safe_name() { tr -c 'A-Za-z0-9._-' '_' <<< "$1"; }
-# What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
 # Never run, as an action or a condition: anything that ends, locks or suspends the session.
 ends_session() { grep -qE 'systemctl +(suspend|hibernate|hybrid-sleep|poweroff|reboot|halt|kexec)|kaizian-system[ -](reboot|shutdown|firmware|logout|restart|lock|suspend|hibernate)|kaizian-launch-screensaver|loginctl +(terminate|kill|lock)|\b(reboot|poweroff|shutdown|halt)\b' <<< "$1"; }
+# What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
 broken() { grep -qE 'command not found|No such file or directory|syntax error|unbound variable|Traceback|cannot execute' "$1"; }
 
-# The account's settings, restored after every action so the rows don't stack up (cp, not
-# rsync: the image has no rsync).
+# The account's settings, restored after every action so the rows don't stack up. Hyprland
+# and the shell watch these folders, so the restore never empties one: it puts back only the
+# files that changed, each with an atomic rename, and removes only the files an action added
+# (the first VM run deleted and recopied whole folders, and Hyprland, reloading in between,
+# found no hyprland.lua and stopped answering).
 snapshot_dirs=(.config/kaizian .config/hypr .config/gtk-3.0 .config/gtk-4.0 .config/fontconfig .local/state/kaizian)
 take_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $HOME/$d ]] && rm -rf "$out/snapshot/$d" && mkdir -p "$out/snapshot/$d" && cp -a "$HOME/$d/." "$out/snapshot/$d/"; done; }
-restore_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $out/snapshot/$d ]] && rm -rf "${HOME:?}/$d" && mkdir -p "$HOME/$d" && cp -a "$out/snapshot/$d/." "$HOME/$d/"; done; }
+restore_snapshot() { timeout 60 python3 -I "$here/restore.py" "$out/snapshot" "$HOME" "${snapshot_dirs[@]}" >> "$out/restore.log" 2>&1; }
 
-clients() { hyprctl clients -j 2>/dev/null | python3 -c 'import json,sys; print("\n".join(c["address"] for c in json.load(sys.stdin)))' | sort; }
+# Hyprland and the shell are asked with a timeout: a compositor that stops answering ends the
+# walk with what it has, instead of waiting forever.
+hypr() { timeout 5 hyprctl "$@"; }
+compositor_alive() { hypr version >/dev/null 2>&1; }
+
+clients() { hypr clients -j 2>/dev/null | python3 -c 'import json,sys; print("\n".join(c["address"] for c in json.load(sys.stdin)))' | sort; }
 close_new_windows() {   # closes the windows an action opened, after the screenshot
   local before=$1 a
-  comm -13 "$before" <(clients) | while read -r a; do hyprctl dispatch "hl.dsp.window.close({ window = \"address:$a\" })" >/dev/null 2>&1 || hyprctl dispatch closewindow "address:$a" >/dev/null 2>&1; done
+  comm -13 "$before" <(clients) | while read -r a; do hypr dispatch "hl.dsp.window.close({ window = \"address:$a\" })" >/dev/null 2>&1 || hypr dispatch closewindow "address:$a" >/dev/null 2>&1; done
+}
+close_panel() {   # a shell panel the row summoned (the image picker, the menu) is no window
+  local id
+  id=$(grep -oE 'shell (summon|toggle) [A-Za-z0-9._-]+' <<< "$1" | awk '{print $3}' | head -1)
+  [[ -n $id ]] && timeout 5 kaizian-shell shell hide "$id" >/dev/null 2>&1
+  return 0
 }
 
 walk_conditions() {
@@ -71,19 +85,23 @@ walk_actions() {
     if ends_session "$action"; then record action "$id" SKIP 0 0 "ends the session: walk by hand"; continue; fi
     err=$out/logs/$(safe_name "$id").err
     before=$(mktemp); clients > "$before"
-    cursor=$(journalctl --user -n 0 --show-cursor 2>/dev/null | sed -n 's/^-- cursor: //p')
+    cursor=$(timeout 10 journalctl --user -n 0 --show-cursor 2>/dev/null | sed -n 's/^-- cursor: //p')
     SECONDS=0; timeout 20 bash -c "$action" >/dev/null 2>"$err" </dev/null; rc=$?
     sleep 2
-    grim "$out/shots/$(safe_name "$id").png" 2>/dev/null
-    jerr=$(journalctl --user ${cursor:+--after-cursor "$cursor"} -p err --no-pager -q 2>/dev/null | grep -v 'walk:' | head -3 | tr '\n\t' '  ')
+    timeout 10 grim "$out/shots/$(safe_name "$id").png" 2>/dev/null
+    jerr=$(timeout 10 journalctl --user ${cursor:+--after-cursor "$cursor"} -p err --no-pager -q 2>/dev/null | grep -v 'walk:' | head -3 | tr '\n\t' '  ')
     if broken "$err"; then verdict=FAIL; note=$(head -c 200 "$err" | tr '\n\t' '  ')
     elif ((rc == 124)); then verdict=HANG; note="still running after 20 s (may be a window that stays: check the shot)"
     elif ((rc != 0)); then verdict=FAIL; note="exit $rc: $(head -c 160 "$err" | tr '\n\t' '  ')"
     elif [[ -n $jerr ]]; then verdict=WARN; note="journal: $jerr"
     else verdict=ok; note=""; rm -f "$err"; fi
     record action "$id" "$verdict" "$rc" "$SECONDS" "$note"
-    close_new_windows "$before"; rm -f "$before"
+    close_new_windows "$before"; rm -f "$before"; close_panel "$action"
     restore_snapshot
+    if ! compositor_alive; then
+      record action "$id" STOP 0 0 "Hyprland stopped answering after this row: walk ended here"
+      return 1
+    fi
   done < <(rows)
 }
 
@@ -95,7 +113,7 @@ walk_settings() {
     err=$out/logs/settings.$(safe_name "$page").err
     kaizian-settings "$page" >"$err" 2>&1 &
     sleep 4
-    grim "$out/shots/settings.$(safe_name "$page").png" 2>/dev/null
+    timeout 10 grim "$out/shots/settings.$(safe_name "$page").png" 2>/dev/null
     if grep -qE 'TypeError|ReferenceError|is not defined|Cannot read property|Unable to assign|QML .*: .*(Error|error)' "$err"; then
       record settings "$page" FAIL 0 4 "$(grep -m1 -E 'TypeError|ReferenceError|is not defined|Cannot read|Unable to assign|Error' "$err" | head -c 200 | tr '\t' ' ')"
     else record settings "$page" ok 0 4 ""; fi
@@ -107,7 +125,7 @@ case $phase in
   conditions) walk_conditions ;;
   actions) walk_actions ;;
   settings) walk_settings ;;
-  all) walk_conditions; walk_actions; walk_settings ;;
+  all) walk_conditions; walk_actions && walk_settings ;;
   *) echo "walk: unknown phase $phase" >&2; exit 2 ;;
 esac
 
