@@ -62,6 +62,9 @@ stage_desktop() {
     # wallpapers with it here. The image itself has no rsync.
     command -v rsync >/dev/null || apt-get install -y -qq rsync >/dev/null || die "could not install rsync"
     desktop_tree
+    # desktop_tree's --delete leaves Kaizian's own themes (themes/) with only their
+    # wallpapers: put them back, as the image does next (defaults_system).
+    defaults_themes
     desktop_wire
     desktop_skills
     desktop_settings_app
