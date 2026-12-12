@@ -371,7 +371,7 @@ decide() {
 # ---- 3. The plan ------------------------------------------------------------------------
 make_plan() {
     local add=()
-    if [[ -s $STATE/before/packages ]]; then
+    if [[ -s $STATE/before/packages ]] && ! uninstalled_since_record; then
         step "Record of the system from before: kept from the first run ($STATE)"
     else
         step "Record the system as it is in $STATE (packages, /etc, files in /usr and /opt, groups, each account's settings), then install $UNINSTALL"
@@ -462,14 +462,18 @@ report() {
 # ---- 4. The run -------------------------------------------------------------------------
 stage() { log "== $*"; }
 
+# kaizian-uninstall ran after the last record (the journal's last word is "uninstalled").
+uninstalled_since_record() {
+    [[ $(grep -E '^(recorded|uninstalled)=' "$STATE/journal" 2>/dev/null | tail -n1) == uninstalled=* ]]
+}
+
 # The system as it is, before anything changes: what kaizian-uninstall goes back to. A rerun
 # keeps the first record (the second would record a half-converted system).
 record_before() {
     local d=$STATE/before u h
     # Uninstalled since that record: the system has moved on (packages kaizian-install upgraded
     # stay upgraded), so the old record is set aside and this one is taken afresh.
-    if [[ -s $d/packages ]] && grep -q '^uninstalled=' "$STATE/journal" 2>/dev/null &&
-        [[ $(grep -E '^(recorded|uninstalled)=' "$STATE/journal" | tail -n1) == uninstalled=* ]]; then
+    if [[ -s $d/packages ]] && uninstalled_since_record; then
         mv "$d" "$STATE/before-$(tr -d ':' < "$d/taken")"
         info "uninstalled since the last record: that record is kept as $STATE/before-*, a new one is taken"
     fi
