@@ -51,7 +51,11 @@ Local.SettingRow {
   navKeys: [{ key: "\u2190\u2192", label: "Adjust" }]
 
   function commit(next) {
-    var wanted = Math.max(numberRow.from, Math.min(numberRow.to, Math.round(next)))
+    // A drag lands between steps (Scrollback at 49943 on a 1000 step); the value
+    // written is the step nearest to where it was let go.
+    var step = Math.max(1, numberRow.step)
+    var snapped = numberRow.from + Math.round((next - numberRow.from) / step) * step
+    var wanted = Math.max(numberRow.from, Math.min(numberRow.to, Math.round(snapped)))
     if (wanted === numberRow.effective) return
     numberRow.pending = wanted
     numberRow.basis = numberRow.value
