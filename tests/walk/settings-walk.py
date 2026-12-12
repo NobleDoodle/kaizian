@@ -87,6 +87,32 @@ def window():
     return None
 
 
+# What a control starts beyond Settings itself (the Defaults page's pickers run an install
+# in a terminal that waits for sudo) is closed after the control: windows that weren't
+# there, and the app scopes they run in. Left open, the terminal took the clicks and keys
+# meant for Settings.
+def scopes():
+    out = run("systemctl", "--user", "list-units", "--type=scope", "--state=running",
+              "--no-legend", "--plain", "app-*")
+    return {l.split()[0] for l in out.splitlines() if l.strip()}
+
+
+def addresses():
+    try:
+        return {c["address"] for c in json.loads(run("hyprctl", "-j", "clients"))}
+    except ValueError:
+        return set()
+
+
+def tidy(windows_before, scopes_before):
+    keep = (window() or {}).get("address")
+    for a in addresses() - windows_before - {keep}:
+        run("hyprctl", "dispatch", f'hl.dsp.window.close({{ window = "address:{a}" }})')
+    new = scopes() - scopes_before
+    if new:
+        run("systemctl", "--user", "stop", *sorted(new), timeout=20)
+
+
 def show(page):
     # Detached: with no copy running, kaizian-settings becomes Settings itself, and a
     # timeout here would end it (the first run lost every page that way).
@@ -342,6 +368,7 @@ def walk_picker(page, r, label):
                               ("back", "Left" if way == "Right" else "Right", orig)):
         ipc("focusRow", i); time.sleep(0.4)
         move(*at(state()["rows"][i]["row"], 0.1, 0.5)); time.sleep(0.2)
+        windows_before, scopes_before = addresses(), scopes()
         before = row_value(state(), i)
         t0 = time.time()
         keys(key, 1)
@@ -349,6 +376,7 @@ def walk_picker(page, r, label):
         n = writes_since(t0)
         verdict, note = judge(n, after, expect, [before] + shown, t_shown, t_state)
         record(page, i, label, "picker", test, verdict, n, before, after, note)
+        tidy(windows_before, scopes_before)
 
 
 def main():
@@ -379,6 +407,7 @@ def main():
                 record(page, i, label, kind, "-", "SKIP", note="disabled here"); i += 1; continue
             ipc("focusRow", i); time.sleep(0.5)
             r = state()["rows"][i]
+            windows_before, scopes_before = addresses(), scopes()
             run("grim", str(SHOTS / f"{page}.{i}.png"), timeout=10)
             try:
                 if kind == "switch": walk_switch(page, r, label)
@@ -388,6 +417,7 @@ def main():
                 else: record(page, i, label, kind, "-", "SKIP", before=r.get("value", ""), note="text: by hand")
             except Exception as e:  # one control's trouble is a result, not the end of the walk
                 record(page, i, label, kind, "-", "ERROR", note=repr(e)[:200])
+            tidy(windows_before, scopes_before)
             if not window():
                 record(page, i, label, kind, "-", "FAIL", note="Settings closed during this control"); show(page)
             i += 1
