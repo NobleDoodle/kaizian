@@ -107,12 +107,26 @@ from packages has not been started in a VM; that needs the image to install the 
      alsa-ucm-conf; and (b) incidental: samba's libraries, liblouis, ocl-icd and passt, pulled in
      only because they install inside a `-t` transaction (`look_recommends`). (Earlier I named
      kitty, foot, NetworkManager and PipeWire's tools: wrong, backports has no newer version of
-     them.) Recommended: keep `-t` for the hardware steps (`system_nvidia`, `system_firmware`,
-     fwupd and alsa-ucm-conf in `system_desktop_extras`; once installed they keep updating from
-     backports without a pin), and make the desktop steps plain (`system_desktop_base`,
-     `desktop_packages`, `look_recommends`): the pin keeps the stack on backports, and the
-     image's desktop then matches a machine installed from packages. Once the image installs the
-     packages, the file comes with kaizian-core.
+     them.) **Decided (2026-12-12): the desktop steps become plain installs, the hardware steps
+     keep `-t`.** The image's desktop then matches a machine installed from packages; hardware
+     packages, once installed from backports, keep updating from there without a pin. The
+     changes, at `a5d0c3e`'s line numbers:
+     - `chroot/system.sh` `system_apt`: install
+       `debs/recipes/kaizian-core/debian/kaizian-backports` as
+       `/etc/apt/preferences.d/kaizian-backports`, before the first install.
+     - Plain from now on (drop `-t` / `APT_TARGET`): `system.sh:188` (`system_desktop_base`),
+       `desktop.sh:54` (`desktop_packages`, its backports set), `look.sh:94,96`
+       (`look_recommends`), `system.sh:255,257` (the desktop extras: the comment above them says
+       they needed backports because Hyprland pulls newer Mesa and xkbcommon; the pin covers both,
+       `src:mesa`, `src:libxkbcommon`).
+     - Keep `-t`: `system.sh:164` (backports kernel, opt-in), `system.sh:174` (NVIDIA 550),
+       `system.sh:241` (fwupd; xdg-desktop-portal-gtk can go plain), `system.sh:246`: split it,
+       `-t` for `alsa-ucm-conf alsa-topology-conf firmware-intel-graphics firmware-intel-misc`,
+       plain for `librsvg2-common adwaita-icon-theme-legacy`.
+     - Then one VM install, comparing the package list with today's (expected: samba's
+       libraries, liblouis, ocl-icd and passt move to trixie, nothing else).
+     Once the image installs the packages, the pin file comes with kaizian-core and the
+     `system_apt` lines go.
    - **5A's installer:** add the Kaizian source and keyring, install `kaizian-core` first (its
      Depends are trixie's; it brings the pin), then `apt-get install kaizian` with plain apt, no
      `-t`. On an existing Debian only the stack's 29 source packages move to backports. That is
