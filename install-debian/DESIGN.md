@@ -122,7 +122,8 @@ system.
 | `desktop_fetched`, `desktop_extras`, `desktop_vendor`, `desktop_skel` | as is | extras only if `extras-bin/`/`extras-debs/` are in the checkout |
 | `desktop_system` | **no** | called step by step to swap two of them for packages (owner item 7) |
 | `defaults_system` | as is | themes, plugins, `/etc/skel` |
-| `look_art_tools`, `look_recommends` | as is | `system_identity` needs `kaizian-art`; Recommends as in the image |
+| `look_art_tools` | as is | `system_identity` needs `kaizian-art` |
+| `look_recommends` | **no** | it installs the Recommends of *everything* installed; on a Debian live install that is every language task's (Thunderbird, input methods, dictionaries). `recommends_of_new` does the same for the packages Kaizian added only (owner item: a parameter for the package set) |
 | `desktop_resolved` | as is | restarts NetworkManager: the network drops for a moment |
 | `system_greetd` (`look_greetd`) | as is | after the old display manager is disabled |
 | `system_snapper` | after `snapper create-config /` | it writes the config by hand for a chroot; a running system needs the `.snapshots` subvolume first (owner item 3) |

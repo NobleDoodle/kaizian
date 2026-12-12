@@ -282,7 +282,7 @@ detect_sources() {
 REUSED=(look_art_tools system_plymouth system_cmdline look_check_initramfs system_kernel system_kaizian_repo system_desktop_base system_desktop_extras
     desktop_packages desktop_tree desktop_wire desktop_skills desktop_settings_app desktop_welcome_app
     desktop_system_config desktop_fetched desktop_extras desktop_vendor desktop_skel
-    defaults_system look_recommends desktop_resolved system_greetd system_snapper
+    defaults_system desktop_resolved system_greetd system_snapper
     system_identity system_services system_check desktop_user)
 
 # ---- 2. Decisions -----------------------------------------------------------------------
@@ -397,7 +397,7 @@ make_plan() {
         fi
         [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-settings_"* ]] || step "Settings copied (desktop_settings_app)"
         [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-welcome_"* ]] || step "Welcome copied (desktop_welcome_app)"
-        step "Defaults: themes, plugins, /etc/skel (defaults_system); every Recommends (look_recommends); systemd-resolved (desktop_resolved)"
+        step "Defaults: themes, plugins, /etc/skel (defaults_system); the Recommends of the packages Kaizian added (not of the system's own); systemd-resolved (desktop_resolved)"
     fi
     [[ $SSHD == yes* ]] && step "ufw: allow 22/tcp (SSH server enabled here)"
     if [[ $boot == keep && $splash == on ]]; then
@@ -466,6 +466,13 @@ stage() { log "== $*"; }
 # keeps the first record (the second would record a half-converted system).
 record_before() {
     local d=$STATE/before u h
+    # Uninstalled since that record: the system has moved on (packages kaizian-install upgraded
+    # stay upgraded), so the old record is set aside and this one is taken afresh.
+    if [[ -s $d/packages ]] && grep -q '^uninstalled=' "$STATE/journal" 2>/dev/null &&
+        [[ $(grep -E '^(recorded|uninstalled)=' "$STATE/journal" | tail -n1) == uninstalled=* ]]; then
+        mv "$d" "$STATE/before-$(tr -d ':' < "$d/taken")"
+        info "uninstalled since the last record: that record is kept as $STATE/before-*, a new one is taken"
+    fi
     if [[ -s $d/packages ]]; then info "the record from before the first run stays ($d)"; return 0; fi
     stage "Recording the system as it is (for kaizian-uninstall)"
     install -d -m 0700 "$STATE" "$d"
@@ -623,7 +630,7 @@ run_desktop_local() {
     desktop_vendor
     desktop_skel
     defaults_system
-    look_recommends
+    recommends_of_new
     desktop_resolved
 }
 
@@ -677,6 +684,43 @@ EOF
     update-initramfs -u -k all
     look_check_initramfs
     update-grub
+}
+
+# The image's look_recommends installs the Recommends of everything installed: right for the
+# image, wrong for someone's system (a Debian live install carries every language's desktop
+# task, and their Recommends are Thunderbird, input methods, dictionaries...). Here only the
+# Recommends of the packages kaizian-install added, in two rounds, with the image's skip list.
+recommends_of_new() {
+    local round inst new recs
+    for round in 1 2; do
+        inst=$(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' | awk '$1 ~ /^ii/ { print $2 }' | sort -u)
+        new=$(comm -13 <(cut -d: -f1 "$STATE/before/packages" | sort -u) <(printf '%s\n' "$inst"))
+        [[ -n $new ]] || return 0
+        mapfile -t recs < <(
+            printf '%s\n' "$new" | xargs -r dpkg-query -W -f '${Recommends}\n' 2>/dev/null | tr ',' '\n' |
+                while IFS= read -r alt; do
+                    local first="" any=0 x
+                    IFS='|' read -ra xs <<< "$alt"
+                    for x in "${xs[@]}"; do
+                        x=$(sed -E 's/\(.*\)//; s/:any//; s/^ +//; s/ +$//' <<< "$x")
+                        [[ -n $x ]] || continue
+                        [[ -z $first ]] && first=$x
+                        grep -qxF "$x" <<< "$inst" && any=1
+                    done
+                    ((any)) || [[ -z $first ]] || echo "$first"
+                done | sort -u | grep -vxE "$RECS_SKIP" || true)
+        ((${#recs[@]})) || break
+        log "Recommends of Kaizian's packages, round $round: ${#recs[@]}"
+        if ! APT_TARGET="${SUITE}-backports" install_available "${recs[@]}"; then
+            local r
+            for r in "${recs[@]}"; do
+                APT_TARGET="${SUITE}-backports" install_available "$r" >/dev/null 2>&1 || info "recommended, not installable: $r"
+            done
+        fi
+    done
+    local loaders
+    loaders=$(cat /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders.cache 2>/dev/null || true)
+    [[ $loaders == *svg* ]] || die "GTK has no SVG loader after the Recommends"
 }
 
 # merge_skel <user> <home>: /etc/skel into an existing home; a file it replaces is kept beside it.
