@@ -27,10 +27,11 @@ safe_name() { tr -c 'A-Za-z0-9._-' '_' <<< "$1"; }
 # What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
 broken() { grep -qE 'command not found|No such file or directory|syntax error|unbound variable|Traceback|cannot execute' "$1"; }
 
-# The account's settings, restored after every action so the rows don't stack up.
+# The account's settings, restored after every action so the rows don't stack up (cp, not
+# rsync: the image has no rsync).
 snapshot_dirs=(.config/kaizian .config/hypr .config/gtk-3.0 .config/gtk-4.0 .config/fontconfig .local/state/kaizian)
-take_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $HOME/$d ]] && mkdir -p "$out/snapshot/$d" && rsync -a --delete "$HOME/$d/" "$out/snapshot/$d/"; done; }
-restore_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $out/snapshot/$d ]] && rsync -a --delete "$out/snapshot/$d/" "$HOME/$d/"; done; }
+take_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $HOME/$d ]] && rm -rf "$out/snapshot/$d" && mkdir -p "$out/snapshot/$d" && cp -a "$HOME/$d/." "$out/snapshot/$d/"; done; }
+restore_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $out/snapshot/$d ]] && rm -rf "${HOME:?}/$d" && mkdir -p "$HOME/$d" && cp -a "$out/snapshot/$d/." "$HOME/$d/"; done; }
 
 clients() { hyprctl clients -j 2>/dev/null | python3 -c 'import json,sys; print("\n".join(c["address"] for c in json.load(sys.stdin)))' | sort; }
 close_new_windows() {   # closes the windows an action opened, after the screenshot
