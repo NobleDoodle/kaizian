@@ -250,6 +250,22 @@ QtObject {
     onLoaded: root.loadShell(text())
     onLoadFailed: root.loadShell("")
   }
+  // Settings and Welcome are applications of their own: the shell IPC above
+  // never reaches them, so they stayed in the theme they were opened in. They
+  // set this, and re-read the theme each time kaizian-theme-set names a new
+  // one, which it does after the new theme is in place. The shell leaves it
+  // off: it is handed the payload and plays its transition.
+  property bool followThemeSwitches: false
+  property FileView themeGenerationFile: FileView {
+    path: root.followThemeSwitches ? root.stateHome + "/kaizian/current/theme.generation" : ""
+    watchChanges: true
+    printErrors: false
+    onFileChanged: {
+      colorsFile.reload()
+      shellFile.reload()
+    }
+  }
+
   // Machine-level override, layered on top of whatever theme is active. This
   // is where `kaizian display text size` writes `[font] base-size`. Watched so the
   // CLI takes effect live without restarting the shell; absent by default.
