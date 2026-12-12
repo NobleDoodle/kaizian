@@ -37,12 +37,19 @@ SettingRow {
     if (next !== at) choiceRow.picked(String(list[next].value))
   }
 
+  // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
+  readonly property string controlKind: "choice"
+  function testTarget() { return group }
+  function testValue() { return choiceRow.value }
+  function testOptions() { return choiceRow.normalized.map(function(o) { return String(o.value) }) }
+
   navKeys: [{ key: "\u2190\u2192", label: "Choose" }]
 
   onNavStep: function(delta) { choiceRow.navPick(delta) }
   onNavActivate: choiceRow.navPick(1)
 
   ButtonGroup {
+    id: group
     anchors.right: parent.right
     options: choiceRow.normalized
     value: choiceRow.value

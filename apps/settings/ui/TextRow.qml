@@ -8,6 +8,9 @@ Local.SettingRow {
   property string value: ""
   property string placeholder: ""
   signal committed(string next)
+  // For the Settings walk (tests/walk/settings-walk.py): recorded, not typed into.
+  readonly property string controlKind: "text"
+  function testValue() { return textRow.value }
 
   // What is in the box right now, committed or not.
   //

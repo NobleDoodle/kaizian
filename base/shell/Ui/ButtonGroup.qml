@@ -101,7 +101,21 @@ Row {
     }
   }
 
+  // Each option's chip in window coordinates, for tests that click them
+  // (tests/walk/settings-walk.py). Read-only.
+  function optionGeometry() {
+    var out = []
+    for (var i = 0; i < optionRepeater.count; i++) {
+      var chip = optionRepeater.itemAt(i)
+      if (!chip) continue
+      var p = chip.mapToItem(null, 0, 0)
+      out.push({ value: root.optionValue(root.options[i]), x: p.x, y: p.y, width: chip.width, height: chip.height })
+    }
+    return out
+  }
+
   Repeater {
+    id: optionRepeater
     model: root.options
 
     delegate: Button {

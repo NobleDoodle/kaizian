@@ -17,18 +17,34 @@ Local.SettingRow {
   // sprang back to where it started and then jumped to where it was put.
   property real pending: value
   property bool stepping: false
-  // The value the state held when the write went out. An answer that is
-  // neither that nor what was asked for is the system disagreeing — Hyprland
-  // snaps a scale it cannot do exactly — and the row stops guessing rather
-  // than showing a number the screen is not using.
+  // What the state held when the write went out. Writes go out one at a time,
+  // so an answer between that and what was asked for is an earlier step still
+  // landing; only one outside it is the system disagreeing, and the row then
+  // stops guessing rather than showing something that was refused.
   property real basis: value
   readonly property real effective: stepping ? pending : value
-  readonly property real shown: factorSlider.dragging ? factorSlider.liveValue : effective
+  readonly property real shown: factorSlider.adjusting ? factorSlider.liveValue : effective
 
   onValueChanged: {
     if (!stepping) return
-    if (Math.abs(value - pending) < 0.001 || Math.abs(value - basis) > 0.001) stepping = false
+    settle.restart()
+    if (Math.abs(value - pending) < 0.001 || value < Math.min(basis, pending) - 0.001 || value > Math.max(basis, pending) + 0.001) stepping = false
   }
+
+  // A safety net under the rule above: once nothing has been written or read
+  // back for a while, what the state says is the answer, whatever it is.
+  Timer {
+    id: settle
+    interval: 3000
+    onTriggered: if (factorRow.stepping && Math.abs(factorRow.value - factorRow.pending) > 0.001) factorRow.stepping = false
+  }
+
+  // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
+  readonly property string controlKind: "slider"
+  function testTarget() { return factorSlider }
+  function testValue() { return factorRow.shown }
+  function testRange() { return { from: factorSlider.minimum, to: factorSlider.maximum, step: factorSlider.step } }
+  function testState() { return { stepping: factorRow.stepping, pending: factorRow.pending, adjusting: factorSlider.adjusting } }
 
   navKeys: [{ key: "\u2190\u2192", label: "Adjust" }]
 
@@ -40,6 +56,7 @@ Local.SettingRow {
     factorRow.pending = wanted
     factorRow.basis = factorRow.value
     factorRow.stepping = true
+    settle.restart()
     factorRow.committed(wanted.toFixed(2))
   }
 
@@ -60,6 +77,7 @@ Local.SettingRow {
       step: 0.05
       value: Math.max(factorRow.minimum, Math.min(factorRow.maximum, factorRow.effective))
       enabled: factorRow.enabled
+      wheelCommitDelay: 400
       onReleased: function(v) { factorRow.commit(v) }
     }
 

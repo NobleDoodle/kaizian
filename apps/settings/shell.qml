@@ -27,5 +27,8 @@ ShellRoot {
       settings.show()
     }
     function close(): void { Qt.quit() }
+    // For the Settings walk (tests/walk/settings-walk.py).
+    function rows(): string { return settings.testRows() }
+    function focusRow(index: int): bool { return settings.testFocusRow(index) }
   }
 }

@@ -39,6 +39,17 @@
 
 set -uo pipefail
 
+# KAIZIAN_SETTINGS_TRACE=<file>: one line per write when it starts and when it
+# ends (epoch seconds, then the arguments or the exit status), for the Settings
+# walk (tests/walk/settings-walk.py) to count the writes a control made. Writes
+# are what the window's apply queue runs, which marks them OMACONTROL_WRITE=1;
+# reads and the pages' pollers are left out.
+if [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${OMACONTROL_WRITE:-} == 1 ]]; then
+  omacontrol_trace_start=$EPOCHREALTIME
+  printf '%s start %s\n' "$omacontrol_trace_start" "$*" >> "$KAIZIAN_SETTINGS_TRACE"
+  trap 'printf "%s end %s %s\n" "$EPOCHREALTIME" "$?" "$*" >> "$KAIZIAN_SETTINGS_TRACE"' EXIT
+fi
+
 OMACONTROL_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
 # A detached update re-enters here, so this script has to be able to name
 # itself: it is started from the window's own copy, which is not on any PATH.

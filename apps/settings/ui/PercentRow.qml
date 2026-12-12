@@ -15,17 +15,34 @@ Local.SettingRow {
   // slider stays where it was put instead of springing back for a moment.
   property real pending: value
   property bool stepping: false
-  // What the state held when the write went out: an answer that is neither
-  // that nor what was asked for is the system disagreeing, and the row stops
-  // guessing.
+  // What the state held when the write went out. Writes go out one at a time,
+  // so an answer between that and what was asked for is an earlier step still
+  // landing; only one outside it is the system disagreeing, and the row then
+  // stops guessing rather than showing something that was refused.
   property real basis: value
   readonly property real effective: stepping ? pending : value
-  readonly property real shown: percentSlider.dragging ? percentSlider.liveValue : effective
+  readonly property real shown: percentSlider.adjusting ? percentSlider.liveValue : effective
 
   onValueChanged: {
     if (!stepping) return
-    if (Math.abs(value - pending) < 0.001 || Math.abs(value - basis) > 0.001) stepping = false
+    settle.restart()
+    if (Math.abs(value - pending) < 0.001 || value < Math.min(basis, pending) - 0.001 || value > Math.max(basis, pending) + 0.001) stepping = false
   }
+
+  // A safety net under the rule above: once nothing has been written or read
+  // back for a while, what the state says is the answer, whatever it is.
+  Timer {
+    id: settle
+    interval: 3000
+    onTriggered: if (percentRow.stepping && Math.abs(percentRow.value - percentRow.pending) > 0.001) percentRow.stepping = false
+  }
+
+  // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
+  readonly property string controlKind: "slider"
+  function testTarget() { return percentSlider }
+  function testValue() { return percentRow.shown }
+  function testRange() { return { from: 0, to: 1, step: 0.05 } }
+  function testState() { return { stepping: percentRow.stepping, pending: percentRow.pending, adjusting: percentSlider.adjusting } }
 
   navKeys: [{ key: "\u2190\u2192", label: "Adjust" }]
 
@@ -35,6 +52,7 @@ Local.SettingRow {
     percentRow.pending = wanted
     percentRow.basis = percentRow.value
     percentRow.stepping = true
+    settle.restart()
     percentRow.committed(wanted)
   }
 
@@ -55,6 +73,7 @@ Local.SettingRow {
       step: 0.05
       value: Math.max(0, Math.min(1, percentRow.effective))
       enabled: percentRow.enabled
+      wheelCommitDelay: 400
       onReleased: function(v) { percentRow.commit(v) }
     }
 

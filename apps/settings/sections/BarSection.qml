@@ -348,6 +348,7 @@ Ui.SectionBody {
               minimum: 0
               maximum: 400
               value: widgetRow.effective
+              wheelCommitDelay: 400
               onReleased: function(next) { widgetRow.setSize(next) }
             }
 
@@ -357,7 +358,7 @@ Ui.SectionBody {
               anchors.verticalCenter: parent.verticalCenter
               width: Style.space(76)
               horizontalAlignment: Text.AlignRight
-              text: (widthSlider.dragging ? Math.round(widthSlider.liveValue) : widgetRow.effective) + " px"
+              text: (widthSlider.adjusting ? Math.round(widthSlider.liveValue) : widgetRow.effective) + " px"
               color: Ui.Palette.muted
               font.family: Ui.Palette.fontFamily
               font.pixelSize: Style.font.caption

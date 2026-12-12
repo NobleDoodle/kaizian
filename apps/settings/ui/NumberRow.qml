@@ -19,17 +19,34 @@ Local.SettingRow {
   // before the write, which springs the handle back for a moment.
   property int pending: value
   property bool stepping: false
-  // What the state held when the write went out: an answer that is neither
-  // that nor what was asked for is the system disagreeing, and the row stops
-  // guessing rather than showing something that was refused.
+  // What the state held when the write went out. Writes go out one at a time,
+  // so an answer between that and what was asked for is an earlier step still
+  // landing; only one outside it is the system disagreeing, and the row then
+  // stops guessing rather than showing something that was refused.
   property int basis: value
   readonly property int effective: stepping ? pending : value
-  readonly property int shown: numberSlider.dragging ? Math.round(numberSlider.liveValue) : effective
+  readonly property int shown: numberSlider.adjusting ? Math.round(numberSlider.liveValue) : effective
 
   onValueChanged: {
     if (!stepping) return
-    if (value === pending || value !== basis) stepping = false
+    settle.restart()
+    if (value === pending || value < Math.min(basis, pending) || value > Math.max(basis, pending)) stepping = false
   }
+
+  // A safety net under the rule above: once nothing has been written or read
+  // back for a while, what the state says is the answer, whatever it is.
+  Timer {
+    id: settle
+    interval: 3000
+    onTriggered: if (numberRow.stepping && numberRow.value !== numberRow.pending) numberRow.stepping = false
+  }
+
+  // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
+  readonly property string controlKind: "slider"
+  function testTarget() { return numberSlider }
+  function testValue() { return numberRow.shown }
+  function testRange() { return { from: numberRow.from, to: numberRow.to, step: numberRow.step } }
+  function testState() { return { stepping: numberRow.stepping, pending: numberRow.pending, adjusting: numberSlider.adjusting } }
 
   navKeys: [{ key: "\u2190\u2192", label: "Adjust" }]
 
@@ -39,6 +56,7 @@ Local.SettingRow {
     numberRow.pending = wanted
     numberRow.basis = numberRow.value
     numberRow.stepping = true
+    settle.restart()
     numberRow.committed(wanted)
   }
 
@@ -60,6 +78,7 @@ Local.SettingRow {
       maximum: numberRow.to
       value: numberRow.effective
       enabled: numberRow.enabled
+      wheelCommitDelay: 400
       onReleased: function(v) { numberRow.commit(v) }
     }
 

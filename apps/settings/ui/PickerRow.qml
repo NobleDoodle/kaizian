@@ -26,6 +26,11 @@ SettingRow {
   // Space opens the list, the way clicking the control would; stepping picks
   // a neighbour without opening anything. While the list is open it owns the
   // keyboard — its own Up/Down and Escape are the ones that should run.
+  // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
+  readonly property string controlKind: "picker"
+  function testValue() { return pickerRow.value }
+  function testOptions() { return pickerRow.normalized.map(function(o) { return String(o.value) }) }
+
   navKeys: [{ key: "Space", label: "Open list" }, { key: "\u2190\u2192", label: "Choose" }]
 
   onNavActivate: if (dropdownLoader.item) dropdownLoader.item.open()

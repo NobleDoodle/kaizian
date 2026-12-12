@@ -10,7 +10,7 @@ Local.SettingRow {
   signal committed(int mins)
 
   readonly property int currentMinutes: Math.max(1, Math.round(seconds / 60))
-  readonly property int shownMinutes: minutesSlider.dragging ? Math.round(minutesSlider.liveValue) : effective
+  readonly property int shownMinutes: minutesSlider.adjusting ? Math.round(minutesSlider.liveValue) : effective
 
   // The slider runs 1..60 whole minutes, so a key press is a minute, and each
   // press builds on the last rather than on the value last read back — as does
@@ -18,16 +18,33 @@ Local.SettingRow {
   // makes its way back through the state.
   property int pending: currentMinutes
   property bool stepping: false
-  // What the state held when the write went out: an answer that is neither
-  // that nor what was asked for is the system disagreeing, and the row stops
-  // guessing.
+  // What the state held when the write went out. Writes go out one at a time,
+  // so an answer between that and what was asked for is an earlier step still
+  // landing; only one outside it is the system disagreeing, and the row then
+  // stops guessing rather than showing something that was refused.
   property int basis: currentMinutes
   readonly property int effective: stepping ? pending : currentMinutes
 
   onCurrentMinutesChanged: {
     if (!stepping) return
-    if (currentMinutes === pending || currentMinutes !== basis) stepping = false
+    settle.restart()
+    if (currentMinutes === pending || currentMinutes < Math.min(basis, pending) || currentMinutes > Math.max(basis, pending)) stepping = false
   }
+
+  // A safety net under the rule above: once nothing has been written or read
+  // back for a while, what the state says is the answer, whatever it is.
+  Timer {
+    id: settle
+    interval: 3000
+    onTriggered: if (minutesRow.stepping && minutesRow.currentMinutes !== minutesRow.pending) minutesRow.stepping = false
+  }
+
+  // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
+  readonly property string controlKind: "slider"
+  function testTarget() { return minutesSlider }
+  function testValue() { return minutesRow.shownMinutes }
+  function testRange() { return { from: 1, to: 60, step: 1 } }
+  function testState() { return { stepping: minutesRow.stepping, pending: minutesRow.pending, adjusting: minutesSlider.adjusting } }
 
   navKeys: [{ key: "\u2190\u2192", label: "Adjust" }]
 
@@ -37,6 +54,7 @@ Local.SettingRow {
     minutesRow.pending = wanted
     minutesRow.basis = minutesRow.currentMinutes
     minutesRow.stepping = true
+    settle.restart()
     minutesRow.committed(wanted)
   }
 
@@ -57,6 +75,7 @@ Local.SettingRow {
       minimum: 1
       maximum: 60
       value: minutesRow.effective
+      wheelCommitDelay: 400
       onReleased: function(v) { minutesRow.commit(v) }
     }
 
