@@ -61,7 +61,8 @@ inside() {
     echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
     # Debian's container images keep dpkg from writing /usr/share/doc and the like; a machine
     # has every file.
-    grep -l '^path-exclude' /etc/dpkg/dpkg.cfg.d/* 2>/dev/null | xargs -r rm -f
+    # (Not every image has such a rule: grep finding none must not end the check.)
+    grep -l '^path-exclude' /etc/dpkg/dpkg.cfg.d/* 2>/dev/null | xargs -r rm -f || true
     apt-get -o Acquire::Retries=3 update -qq
     # The backports set first, in one transaction with -t trixie-backports, as the image
     # does (system_desktop_base, desktop_packages): apt does not follow a versioned Depends
