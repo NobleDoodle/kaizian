@@ -140,6 +140,12 @@ ShellRoot {
   }
 
   function persistShellConfig(nextConfig) {
+    // Before shell.json is read, shellConfig holds the defaults: writing them
+    // would replace the user's file.
+    if (!userConfigRead) {
+      console.warn("shell.json is not read yet, not overwriting it")
+      return
+    }
     var payload = JSON.parse(JSON.stringify(nextConfig))
     payload.version = 1
     shellConfig = payload
@@ -179,8 +185,14 @@ ShellRoot {
     watchChanges: true
     atomicWrites: true
     printErrors: false
-    onLoaded: shell.applyShellConfig()
-    onLoadFailed: function(error) { shell.applyShellConfig() }
+    onLoaded: {
+      shell.applyShellConfig()
+      shell.userConfigRead = true
+    }
+    onLoadFailed: function(error) {
+      shell.applyShellConfig()
+      shell.userConfigRead = true
+    }
     onFileChanged: reload()
   }
 
@@ -198,7 +210,7 @@ ShellRoot {
     // chains rescan() once the directory exists. We also kick a scan here in
     // case the user dir already existed at startup.
     pluginRegistry.rescan()
-    shell._syncServices()
+    if (shell.userConfigRead) shell._syncServices()
   }
 
   function mutateShellConfig(mutator) {
@@ -230,6 +242,24 @@ ShellRoot {
   }
   readonly property string activeBarSourceUrl: activeBarId === defaultBarId ? "" : shell.pluginRegistry.entryPointUrl(activeBarManifest, "bar")
   property var bar: null
+  // No bar is built until the bar in use is known: shell.json read and, for a
+  // plugin bar, the plugins scanned. Before that the built-in config and an
+  // unscanned registry both say kaizian.bar, so the stock bar was built, torn
+  // down half-made for the plugin bar, built again and torn down again, and
+  // each teardown logged errors from its widgets and IPC handlers.
+  // Services, panels and plugin widgets wait for it too: built from the
+  // defaults they were torn down again a moment later (the stock lock beside
+  // the lock screen plugin, both claiming the lock IPC target).
+  property bool userConfigRead: false
+  readonly property bool barChoiceSettled: userConfigRead
+    && (selectedBarId === defaultBarId || pluginRegistry.scannedOnce)
+  // The config was applied just before, while the syncs still waited.
+  onUserConfigReadChanged: {
+    if (!userConfigRead || pluginReloading) return
+    _syncServices()
+    syncPanelEntries()
+    syncPluginWidgets()
+  }
 
   onSelectedBarIdChanged: if (failedBarId !== "") failedBarId = ""
 
@@ -283,7 +313,7 @@ ShellRoot {
   Loader {
     id: defaultBarLoader
 
-    active: shell.activeBarId === shell.defaultBarId
+    active: shell.barChoiceSettled && shell.activeBarId === shell.defaultBarId
     sourceComponent: defaultBarComponent
     onLoaded: shell.configureBar(item, shell.barManifestFor(shell.defaultBarId))
     onActiveChanged: if (!active && shell.activeBarId !== shell.defaultBarId) shell.bar = null
@@ -292,7 +322,7 @@ ShellRoot {
   Loader {
     id: pluginBarLoader
 
-    active: !shell.pluginReloading && shell.activeBarId !== shell.defaultBarId && shell.activeBarSourceUrl !== ""
+    active: shell.barChoiceSettled && !shell.pluginReloading && shell.activeBarId !== shell.defaultBarId && shell.activeBarSourceUrl !== ""
     source: shell.activeBarId !== shell.defaultBarId ? shell.activeBarSourceUrl : ""
     asynchronous: true
     onLoaded: shell.configureBar(item, shell.activeBarManifest)
@@ -355,6 +385,7 @@ ShellRoot {
     id: pluginFirstPartyServiceApiComponent
     PluginFirstPartyServiceApi { }
   }
+
 
   function publicPluginManifest(manifest) {
     if (!manifest) return null
@@ -1184,7 +1215,7 @@ ShellRoot {
     target: shell.pluginRegistry
     function onPluginsChanged() {
       shell.syncPluginApis()
-      if (shell.pluginReloading) return
+      if (shell.pluginReloading || !shell.userConfigRead) return
       shell._syncServices()
       shell.syncPanelEntries()
       shell.syncPluginWidgets()

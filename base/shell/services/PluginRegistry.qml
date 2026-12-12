@@ -24,6 +24,9 @@ QtObject {
   property var installedPlugins: ({})
   property int registryRevision: 0
   property bool scanning: false
+  // Set once the first scan has filled installedPlugins: until then a plugin
+  // looks missing only because it hasn't been read yet.
+  property bool scannedOnce: false
   property bool rescanQueued: false
   property bool destroying: false
   property string lastEnableError: ""
@@ -674,6 +677,7 @@ QtObject {
     }
 
     installedPlugins = merged
+    scannedOnce = true
     registryRevision++
     scanning = false
     pluginsChanged()
