@@ -32,10 +32,12 @@ Local.SettingRow {
   }
 
   // A safety net under the rule above: once nothing has been written or read
-  // back for a while, what the state says is the answer, whatever it is.
+  // back for 10 s, what the state says is the answer, whatever it is. (3 s was
+  // shorter than a Hyprland setting's re-read on a slow machine: the handle
+  // went back to where it started, then jumped to where it had been put.)
   Timer {
     id: settle
-    interval: 3000
+    interval: 10000
     onTriggered: if (minutesRow.stepping && minutesRow.currentMinutes !== minutesRow.pending) minutesRow.stepping = false
   }
 
