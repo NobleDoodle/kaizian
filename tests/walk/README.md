@@ -16,7 +16,7 @@ the account's settings between them.
 
 `inventory.py` sorts the 416 menu rows: `conditions` evaluates every `when`, `checked` and
 `disabled` (a missing command or a syntax error is a bug even when the row looks right);
-`actions` runs the 183 action, toggle and launch rows with a screenshot each; `settings`
+`actions` runs the 181 action, toggle and launch rows (never one that ends, locks or suspends the session) with a screenshot each; `settings`
 opens the 41 Settings pages. Results: `results.tsv`, one line per check, verdict `ok`,
 `WARN` (new journal errors), `HANG` (still running after the timeout; often a window that
 stays, so check the shot) or `FAIL`.
@@ -26,7 +26,7 @@ stays, so check the shot) or `FAIL`.
 What the script cannot judge or must not run:
 
 - the screenshots: does each panel, page and app look right, in the current theme;
-- the 6 power rows (suspend, hibernate, log out, reboot, firmware, shut down);
+- the 8 power rows (lock, screensaver, suspend, hibernate, log out, reboot, firmware, shut down);
 - the 80 install and 69 remove rows: a sample of each kind (apt, backports, vendor repo,
   release file, agent, web app) per run, then remove it again;
 - the 4 provider submenus and the 74 submenus: open each and see it fill;

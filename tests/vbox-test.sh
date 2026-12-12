@@ -17,7 +17,7 @@
 # log and screenshots are kept beside it.
 #
 # The VM is what VirtualBox gives a new "Debian (64-bit)" machine: VMSVGA graphics without
-# 3D acceleration, a SATA disk, NAT networking. EFI, 4 GiB, 4 CPUs (VBOX_MEM, VBOX_CPUS).
+# 3D acceleration, a SATA disk, NAT networking (the host's localhost reachable as 10.0.2.2). EFI, 4 GiB, 4 CPUs (VBOX_MEM, VBOX_CPUS).
 # VBOX_FIRMWARE=bios tries legacy boot instead. Answers are the VM test's: user "tester",
 # password "kaizian".
 set -Eeuo pipefail
@@ -73,7 +73,7 @@ install() {
     mkdir -p "$WORK/shots"
     vbox modifyvm "$VM" --firmware "${VBOX_FIRMWARE:-efi}" --memory "${VBOX_MEM:-4096}" --cpus "${VBOX_CPUS:-4}" \
         --graphicscontroller vmsvga --vram 128 --accelerate-3d off --audio-enabled off \
-        --nic1 nat --uart1 0x3F8 4 --uart-mode1 file "$SERIAL" --boot1 disk --boot2 dvd
+        --nic1 nat --nat-localhostreachable1 on --uart1 0x3F8 4 --uart-mode1 file "$SERIAL" --boot1 disk --boot2 dvd
     vbox storagectl "$VM" --name SATA --add sata --controller IntelAhci --portcount 2
     vbox createmedium disk --filename "$WORK/disk.vdi" --size 40960 >/dev/null
     vbox storageattach "$VM" --storagectl SATA --port 0 --type hdd --medium "$WORK/disk.vdi"

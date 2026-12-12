@@ -6,7 +6,8 @@ walking it means. Reads base/default/kaizian/kaizian-menu.jsonc and the page lis
 
 Classes (first match wins, on the row's id and action):
   submenu     opens rows below it            provider   filled in at runtime by the shell
-  power       ends or suspends the session   remove     uninstalls something
+  power       ends, suspends or locks the    remove     uninstalls something
+              session (walked by hand)
   install     installs software              toggle     flips a setting (kaizian-toggle*, ...)
   launch      opens an app, panel or page    action     anything else that runs a command
   link        opens a URL
@@ -39,7 +40,7 @@ def classify(rid, row, ids):
     if "provider" in row and not action.startswith("kaizian-shell"): return "provider"
     if "target" in row: return "link"
     if not action: return "submenu" if any(i.startswith(rid + ".") for i in ids) else "provider"
-    if re.search(r"systemctl (suspend|hibernate|hybrid-sleep|poweroff|reboot)|kaizian-system[ -](reboot|shutdown|firmware|logout|restart)|\blogout\b", action): return "power"
+    if re.search(r"systemctl (suspend|hibernate|hybrid-sleep|poweroff|reboot)|kaizian-system[ -](reboot|shutdown|firmware|logout|restart|lock|suspend|hibernate)|kaizian-launch-screensaver|\blogout\b", action): return "power"
     if rid.startswith("remove.") or re.search(r"\bkaizian-(pkg-drop|remove|uninstall)", action): return "remove"
     if rid.startswith("install.") or re.search(r"\bkaizian-(pkg-add|install)", action): return "install"
     if re.search(r"kaizian-toggle|\btoggle\b|kaizian-.*-(on|off|enable|disable)\b", action) or rid.startswith("trigger.toggle"): return "toggle"

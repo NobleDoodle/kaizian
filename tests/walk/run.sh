@@ -21,10 +21,17 @@ mkdir -p "$out/shots" "$out/logs" "$out/snapshot"
 results=$out/results.tsv
 [[ -f $results ]] || printf 'phase\tid\tverdict\trc\tseconds\tnote\n' > "$results"
 python3 "$here/inventory.py" --tsv > "$out/inventory.tsv"
+# Read with a separator that isn't whitespace: `IFS=$'\t' read` merges empty fields, which
+# shifted a row's action into its "when" (the first VM run executed power rows that way).
+tr '\t' '\037' < "$out/inventory.tsv" > "$out/inventory.us"
+awk -F'\037' 'NF != 7 { bad = 1 } END { exit bad }' "$out/inventory.us" || { echo "walk: inventory rows don't all have 7 fields" >&2; exit 2; }
+rows() { cat "$out/inventory.us"; }
 
 record() { printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$@" >> "$results"; }
 safe_name() { tr -c 'A-Za-z0-9._-' '_' <<< "$1"; }
 # What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
+# Never run, as an action or a condition: anything that ends, locks or suspends the session.
+ends_session() { grep -qE 'systemctl +(suspend|hibernate|hybrid-sleep|poweroff|reboot|halt|kexec)|kaizian-system[ -](reboot|shutdown|firmware|logout|restart|lock|suspend|hibernate)|kaizian-launch-screensaver|loginctl +(terminate|kill|lock)|\b(reboot|poweroff|shutdown|halt)\b' <<< "$1"; }
 broken() { grep -qE 'command not found|No such file or directory|syntax error|unbound variable|Traceback|cannot execute' "$1"; }
 
 # The account's settings, restored after every action so the rows don't stack up (cp, not
@@ -41,25 +48,27 @@ close_new_windows() {   # closes the windows an action opened, after the screens
 
 walk_conditions() {
   local id cls label when action checked disabled field cond rc err
-  while IFS=$'\t' read -r id cls label when action checked disabled; do
+  while IFS=$'\037' read -r id cls label when action checked disabled; do
     [[ $id == id ]] && continue
     for field in when checked disabled; do
       cond=${!field}; [[ -n $cond ]] || continue
+      if ends_session "$cond"; then record condition "$id.$field" SKIP 0 0 "ends the session: not run"; continue; fi
       err=$out/logs/$(safe_name "$id").$field.err
       SECONDS=0; timeout 10 bash -c "$cond" >/dev/null 2>"$err" </dev/null; rc=$?
       if ((rc == 124)); then record condition "$id.$field" HANG "$rc" "$SECONDS" "took over 10 s"
       elif broken "$err"; then record condition "$id.$field" FAIL "$rc" "$SECONDS" "$(head -c 200 "$err" | tr '\n\t' '  ')"
       else record condition "$id.$field" ok "$rc" "$SECONDS" ""; rm -f "$err"; fi
     done
-  done < "$out/inventory.tsv"
+  done < <(rows)
 }
 
 walk_actions() {
   local id cls label when action checked disabled err before cursor rc note jerr verdict
   take_snapshot
-  while IFS=$'\t' read -r id cls label when action checked disabled; do
+  while IFS=$'\037' read -r id cls label when action checked disabled; do
     case $cls in action|toggle|launch) ;; *) continue ;; esac
     [[ $id == apps ]] && continue                          # the dock's own app grid: launch-only
+    if ends_session "$action"; then record action "$id" SKIP 0 0 "ends the session: walk by hand"; continue; fi
     err=$out/logs/$(safe_name "$id").err
     before=$(mktemp); clients > "$before"
     cursor=$(journalctl --user -n 0 --show-cursor 2>/dev/null | sed -n 's/^-- cursor: //p')
@@ -75,12 +84,12 @@ walk_actions() {
     record action "$id" "$verdict" "$rc" "$SECONDS" "$note"
     close_new_windows "$before"; rm -f "$before"
     restore_snapshot
-  done < "$out/inventory.tsv"
+  done < <(rows)
 }
 
 walk_settings() {
   local id cls label when action checked disabled page err rc
-  while IFS=$'\t' read -r id cls label when action checked disabled; do
+  while IFS=$'\037' read -r id cls label when action checked disabled; do
     [[ $cls == settings-page ]] || continue
     page=${label}
     err=$out/logs/settings.$(safe_name "$page").err
@@ -90,7 +99,7 @@ walk_settings() {
     if grep -qE 'TypeError|ReferenceError|is not defined|Cannot read property|Unable to assign|QML .*: .*(Error|error)' "$err"; then
       record settings "$page" FAIL 0 4 "$(grep -m1 -E 'TypeError|ReferenceError|is not defined|Cannot read|Unable to assign|Error' "$err" | head -c 200 | tr '\t' ' ')"
     else record settings "$page" ok 0 4 ""; fi
-  done < "$out/inventory.tsv"
+  done < <(rows)
   pkill -f 'qs -n -p .*settings' 2>/dev/null
 }
 
