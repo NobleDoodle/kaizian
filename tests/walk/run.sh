@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# The 2G walk, automated part: runs INSIDE a throwaway VM's Kaizian desktop session, as the
+# desktop user, never on a real desktop (it runs every safe menu action and restores the
+# account's settings between them). Started from a VM console with the session's
+# environment; see tests/walk/README.md.
+#
+#   WALK_IN_THROWAWAY_VM=1 tests/walk/run.sh [conditions|actions|settings|all]
+#
+# Writes $WALK_OUT (default ~/walk): results.tsv (one line per check: phase, id, verdict,
+# rc, seconds, note), shots/<id>.png, logs/<id>.err, and summary.txt. With WALK_UPLOAD
+# set (http://10.0.2.2:8766/), PUTs walk-<host>-<time>.tgz there at the end.
+set -uo pipefail
+
+[[ ${WALK_IN_THROWAWAY_VM:-} == 1 ]] || { echo "walk: refusing to run outside a throwaway VM (set WALK_IN_THROWAWAY_VM=1 there)" >&2; exit 2; }
+[[ -n ${WAYLAND_DISPLAY:-} && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || { echo "walk: needs the desktop session's environment" >&2; exit 2; }
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+phase=${1:-all}
+out=${WALK_OUT:-$HOME/walk}
+mkdir -p "$out/shots" "$out/logs" "$out/snapshot"
+results=$out/results.tsv
+[[ -f $results ]] || printf 'phase\tid\tverdict\trc\tseconds\tnote\n' > "$results"
+python3 "$here/inventory.py" --tsv > "$out/inventory.tsv"
+
+record() { printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$@" >> "$results"; }
+safe_name() { tr -c 'A-Za-z0-9._-' '_' <<< "$1"; }
+# What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
+broken() { grep -qE 'command not found|No such file or directory|syntax error|unbound variable|Traceback|cannot execute' "$1"; }
+
+# The account's settings, restored after every action so the rows don't stack up.
+snapshot_dirs=(.config/kaizian .config/hypr .config/gtk-3.0 .config/gtk-4.0 .config/fontconfig .local/state/kaizian)
+take_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $HOME/$d ]] && mkdir -p "$out/snapshot/$d" && rsync -a --delete "$HOME/$d/" "$out/snapshot/$d/"; done; }
+restore_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $out/snapshot/$d ]] && rsync -a --delete "$out/snapshot/$d/" "$HOME/$d/"; done; }
+
+clients() { hyprctl clients -j 2>/dev/null | python3 -c 'import json,sys; print("\n".join(c["address"] for c in json.load(sys.stdin)))' | sort; }
+close_new_windows() {   # closes the windows an action opened, after the screenshot
+  local before=$1 a
+  comm -13 "$before" <(clients) | while read -r a; do hyprctl dispatch "hl.dsp.window.close({ window = \"address:$a\" })" >/dev/null 2>&1 || hyprctl dispatch closewindow "address:$a" >/dev/null 2>&1; done
+}
+
+walk_conditions() {
+  local id cls label when action checked disabled field cond rc err
+  while IFS=$'\t' read -r id cls label when action checked disabled; do
+    [[ $id == id ]] && continue
+    for field in when checked disabled; do
+      cond=${!field}; [[ -n $cond ]] || continue
+      err=$out/logs/$(safe_name "$id").$field.err
+      SECONDS=0; timeout 10 bash -c "$cond" >/dev/null 2>"$err" </dev/null; rc=$?
+      if ((rc == 124)); then record condition "$id.$field" HANG "$rc" "$SECONDS" "took over 10 s"
+      elif broken "$err"; then record condition "$id.$field" FAIL "$rc" "$SECONDS" "$(head -c 200 "$err" | tr '\n\t' '  ')"
+      else record condition "$id.$field" ok "$rc" "$SECONDS" ""; rm -f "$err"; fi
+    done
+  done < "$out/inventory.tsv"
+}
+
+walk_actions() {
+  local id cls label when action checked disabled err before cursor rc note jerr verdict
+  take_snapshot
+  while IFS=$'\t' read -r id cls label when action checked disabled; do
+    case $cls in action|toggle|launch) ;; *) continue ;; esac
+    [[ $id == apps ]] && continue                          # the dock's own app grid: launch-only
+    err=$out/logs/$(safe_name "$id").err
+    before=$(mktemp); clients > "$before"
+    cursor=$(journalctl --user -n 0 --show-cursor 2>/dev/null | sed -n 's/^-- cursor: //p')
+    SECONDS=0; timeout 20 bash -c "$action" >/dev/null 2>"$err" </dev/null; rc=$?
+    sleep 2
+    grim "$out/shots/$(safe_name "$id").png" 2>/dev/null
+    jerr=$(journalctl --user ${cursor:+--after-cursor "$cursor"} -p err --no-pager -q 2>/dev/null | grep -v 'walk:' | head -3 | tr '\n\t' '  ')
+    if broken "$err"; then verdict=FAIL; note=$(head -c 200 "$err" | tr '\n\t' '  ')
+    elif ((rc == 124)); then verdict=HANG; note="still running after 20 s (may be a window that stays: check the shot)"
+    elif ((rc != 0)); then verdict=FAIL; note="exit $rc: $(head -c 160 "$err" | tr '\n\t' '  ')"
+    elif [[ -n $jerr ]]; then verdict=WARN; note="journal: $jerr"
+    else verdict=ok; note=""; rm -f "$err"; fi
+    record action "$id" "$verdict" "$rc" "$SECONDS" "$note"
+    close_new_windows "$before"; rm -f "$before"
+    restore_snapshot
+  done < "$out/inventory.tsv"
+}
+
+walk_settings() {
+  local id cls label when action checked disabled page err rc
+  while IFS=$'\t' read -r id cls label when action checked disabled; do
+    [[ $cls == settings-page ]] || continue
+    page=${label}
+    err=$out/logs/settings.$(safe_name "$page").err
+    kaizian-settings "$page" >"$err" 2>&1 &
+    sleep 4
+    grim "$out/shots/settings.$(safe_name "$page").png" 2>/dev/null
+    if grep -qE 'TypeError|ReferenceError|is not defined|Cannot read property|Unable to assign|QML .*: .*(Error|error)' "$err"; then
+      record settings "$page" FAIL 0 4 "$(grep -m1 -E 'TypeError|ReferenceError|is not defined|Cannot read|Unable to assign|Error' "$err" | head -c 200 | tr '\t' ' ')"
+    else record settings "$page" ok 0 4 ""; fi
+  done < "$out/inventory.tsv"
+  pkill -f 'qs -n -p .*settings' 2>/dev/null
+}
+
+case $phase in
+  conditions) walk_conditions ;;
+  actions) walk_actions ;;
+  settings) walk_settings ;;
+  all) walk_conditions; walk_actions; walk_settings ;;
+  *) echo "walk: unknown phase $phase" >&2; exit 2 ;;
+esac
+
+awk -F'\t' 'NR>1 {n[$1" "$3]++} END {for (k in n) print k": "n[k]}' "$results" | sort > "$out/summary.txt"
+cat "$out/summary.txt"
+if [[ -n ${WALK_UPLOAD:-} ]]; then
+  tgz=walk-$(hostname)-$(date +%H%M%S).tgz
+  tar -czf "/tmp/$tgz" -C "$(dirname "$out")" "$(basename "$out")" --exclude=snapshot &&
+    curl -fsS -T "/tmp/$tgz" "${WALK_UPLOAD%/}/$tgz" && echo "uploaded $tgz"
+fi
