@@ -252,13 +252,16 @@ system_kaizian_repo() {
 # Portals, firmware updates, the Recommends a desktop needs, PipeWire's user units, zram.
 system_desktop_extras() {
     local loaders
-    install_available xdg-desktop-portal-gtk fwupd || true
+    install_available xdg-desktop-portal-gtk || true
+    # Hardware support keeps -t: firmware updates, sound profiles and Intel firmware are worth
+    # backports' newer releases, and none of them is Hyprland's stack (the pin leaves them out).
+    APT_TARGET="${SUITE}-backports" install_available fwupd || true
     # More Recommends a desktop needs (the ones Debian's own desktop installs pull in):
     # librsvg2-common draws SVG icons in GTK (without it every scalable/symbolic icon is the
     # missing-image placeholder), the full-color Adwaita set, UCM sound profiles for laptop
     # codecs, Intel GPU/media firmware, GTK video playback, Nautilus search and preview.
-    install_core librsvg2-common adwaita-icon-theme-legacy alsa-ucm-conf alsa-topology-conf \
-        firmware-intel-graphics firmware-intel-misc
+    install_core librsvg2-common adwaita-icon-theme-legacy
+    install_backports alsa-ucm-conf alsa-topology-conf firmware-intel-graphics firmware-intel-misc
     # Plain apt: the pin keeps Mesa and xkbcommon on the backports builds Hyprland needs, so
     # these resolve against them. One by one if the set as a whole fails, so a single bad
     # package costs only itself, said aloud.
