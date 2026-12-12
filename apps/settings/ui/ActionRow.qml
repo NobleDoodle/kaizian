@@ -19,12 +19,11 @@ Local.SettingRow {
 
   onNavActivate: if (actionRow.actionEnabled) actionRow.triggered()
 
-  Button {
+  Local.PillButton {
     anchors.right: parent.right
     enabled: actionRow.actionEnabled
     opacity: actionRow.actionEnabled ? 1 : 0.4
     text: actionRow.buttonText
-    bordered: true
     foreground: Local.Palette.foreground
     accent: Local.Palette.accent
     fontFamily: Local.Palette.fontFamily

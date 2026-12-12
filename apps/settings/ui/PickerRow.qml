@@ -74,6 +74,10 @@ SettingRow {
   Component {
     id: plainComponent
     Dropdown {
+      // The palette's hairline at rest, as Settings' pills and Welcome's
+      // cards are edged, rather than the theme's form-control border.
+      restBorderSpec: Border.flat(Local.Palette.hairline, Style.spacing.hairline)
+      triggerRadius: Local.Palette.chipRadius
       width: parent ? parent.width : 0
       showLabel: false
       fontFamily: Local.Palette.fontFamily
@@ -86,6 +90,10 @@ SettingRow {
   Component {
     id: searchableComponent
     SearchableDropdown {
+      // The palette's hairline at rest, as Settings' pills and Welcome's
+      // cards are edged, rather than the theme's form-control border.
+      restBorderSpec: Border.flat(Local.Palette.hairline, Style.spacing.hairline)
+      triggerRadius: Local.Palette.chipRadius
       width: parent ? parent.width : 0
       showLabel: false
       fontFamily: Local.Palette.fontFamily

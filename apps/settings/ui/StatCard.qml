@@ -15,9 +15,8 @@ Rectangle {
 
   implicitHeight: column.implicitHeight + Style.space(28)
   radius: Local.Palette.cardRadius
+  // A card is its fill: the step off the page is the edge.
   color: Local.Palette.card
-  border.width: Style.spacing.hairline
-  border.color: Local.Palette.divider
 
   Column {
     id: column

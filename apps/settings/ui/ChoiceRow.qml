@@ -67,16 +67,11 @@ SettingRow {
   onNavStep: function(delta) { choiceRow.navPick(delta) }
   onNavActivate: choiceRow.navPick(1)
 
-  ButtonGroup {
+  Local.PillGroup {
     id: group
     anchors.right: parent.right
     options: choiceRow.normalized
     value: choiceRow.shownValue
-    foreground: Local.Palette.foreground
-    background: Local.Palette.background
-    accent: Local.Palette.accent
-    fontFamily: Local.Palette.fontFamily
-    fontSize: Style.font.caption
     onChanged: function(next) { choiceRow.ask(next) }
   }
 }

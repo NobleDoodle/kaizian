@@ -57,7 +57,7 @@ Item {
   readonly property color background: Ui.Palette.background
   readonly property color accent: Ui.Palette.accent
   readonly property color muted: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.6)
-  readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.16)
+  readonly property color hairline: Ui.Palette.hairline
   // The rail beside the page, and the two strips of chrome that frame both
   // columns. Three steps off the window and no more: anything finer stops
   // being visible once a theme supplies the colours.
@@ -2298,7 +2298,17 @@ Item {
                 id: searchFieldComponent
 
                 TextField {
+                  id: searchInput
                   Component.onCompleted: text = root.searchQuery
+                  // A filled well rather than the kit's outlined form field:
+                  // at rest it is a step off the sidebar's surface, and only
+                  // the keyboard being in it draws an edge, in the accent.
+                  background: Rectangle {
+                    radius: Ui.Palette.chipRadius
+                    color: Ui.Palette.field
+                    border.width: searchInput.activeFocus ? Style.spacing.hairline : 0
+                    border.color: root.accent
+                  }
                   // The kit's own knob, not an override of the `leftPadding` it
                   // derives from it — that binding also carries the border
                   // inset, and replacing it means re-deriving something the kit
@@ -2497,21 +2507,15 @@ Item {
                       }
                     }
 
-                    // The line the design draws under each cluster. Between
-                    // blocks only: a rule under the last one separates the
-                    // list from nothing.
+                    // Air between clusters, not a rule: the cluster's own
+                    // quiet header already says where one starts, as the
+                    // steps in Welcome's rail do with spacing alone. Between
+                    // blocks only: space under the last one parts it from
+                    // nothing.
                     Item {
                       width: parent.width
                       implicitHeight: Style.space(12)
                       visible: block.index < root.sidebarBlocks.length - 1
-
-                      Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        height: Style.spacing.hairline
-                        color: root.hairline
-                      }
                     }
                   }
                 }
@@ -2536,12 +2540,8 @@ Item {
           }
         }
 
-        Rectangle {
-          Layout.fillHeight: true
-          Layout.preferredWidth: Style.spacing.hairline
-          color: root.hairline
-        }
-
+        // No rule down the sidebar's edge: its own surface fill is the edge,
+        // as Welcome's rail has it.
 
         // ---------------- body ---------------------------------------------
         ColumnLayout {
@@ -2648,11 +2648,8 @@ Item {
             }
           }
 
-          Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Style.spacing.hairline
-            color: root.hairline
-          }
+          // No rule under the page name: the name's size and the air under it
+          // part it from the page, as in Welcome.
 
           // The clip runs a gutter outside the page, and the page sits back
           // in by the same gutter, so nothing moves on screen. A row's cursor

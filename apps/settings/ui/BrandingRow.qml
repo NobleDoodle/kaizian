@@ -14,27 +14,24 @@ Local.SettingRow {
     anchors.right: parent.right
     spacing: Style.space(8)
 
-    Button {
+    Local.PillButton {
       text: "Text…"
-      bordered: true
       foreground: Local.Palette.foreground
       accent: Local.Palette.accent
       fontFamily: Local.Palette.fontFamily
       onClicked: brandingRow.chose("text")
     }
 
-    Button {
+    Local.PillButton {
       text: "Image…"
-      bordered: true
       foreground: Local.Palette.foreground
       accent: Local.Palette.accent
       fontFamily: Local.Palette.fontFamily
       onClicked: brandingRow.chose("image")
     }
 
-    Button {
+    Local.PillButton {
       text: "Reset"
-      bordered: true
       foreground: Local.Palette.foreground
       accent: Local.Palette.accent
       fontFamily: Local.Palette.fontFamily

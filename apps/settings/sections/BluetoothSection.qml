@@ -31,6 +31,9 @@ Ui.SectionBody {
   // name and the summary replaces the file path under it.
   property Component headerControl: Component {
     ToggleSwitch {
+      // A pill whatever the theme's corners, as Palette.pillRadius says a
+      // value you can change is drawn; square, it read as a box outline.
+      rounded: true
       checked: page.bluetooth.powered === true
       foreground: Ui.Palette.foreground
       accent: Ui.Palette.accent

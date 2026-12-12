@@ -36,6 +36,9 @@ Local.SettingRow {
   navKeys: [{ key: "Space", label: "Toggle" }]
 
   ToggleSwitch {
+    // A pill whatever the theme's corners, as Palette.pillRadius says a
+    // value you can change is drawn; square, it read as a box outline.
+    rounded: true
     id: toggle
     anchors.right: parent.right
     checked: switchRow.shownChecked

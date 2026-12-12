@@ -115,6 +115,9 @@ Local.NavRow {
   }
 
   ToggleSwitch {
+    // A pill whatever the theme's corners, as Palette.pillRadius says a
+    // value you can change is drawn; square, it read as a box outline.
+    rounded: true
     id: control
     anchors.right: parent.right
     anchors.rightMargin: Style.space(11)
