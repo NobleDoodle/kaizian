@@ -1,5 +1,7 @@
 import QtQuick
 import qs.Commons
+// Named as well: Qt 6.12 gave QtQuick a `Color` of its own, which a bare `Color` reads.
+import qs.Commons as Commons
 
 // Rectangle-compatible surface with Kaizian border specs. Uses native
 // Rectangle.border for cheap flat/uniform borders and BorderOverlay for
@@ -16,7 +18,7 @@ Rectangle {
   readonly property bool fadeOn: fade && Style.surfaceGradient && color.a > 0
   readonly property var effectiveSpec: fadeOn ? Border.verticalFade(borderSpec) : borderSpec
   readonly property color fadeTop: {
-    var base = root.color, accent = Color.accent
+    var base = root.color, accent = Commons.Color.accent
     var t = 0.16
     return Qt.rgba(Math.min(1, base.r * (1 - t) + accent.r * t + 0.03),
                    Math.min(1, base.g * (1 - t) + accent.g * t + 0.03),
