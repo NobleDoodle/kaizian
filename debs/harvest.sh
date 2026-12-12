@@ -130,4 +130,16 @@ while read -r p from; do
     echo "$p"
 done < <(awk '!/^#/ && NF { print $1, ($2 == "backports" ? "backports" : "apt") }' "$HERE/packages/kaizian-desktop.list" | sort -u) |
     paste -sd, | sed 's/,/, /g' > "$OUT/desktop-depends"
+
+# Each backports version kaizian-desktop depends on must be in kaizian-core's pin (by source
+# package), or plain apt could not keep it, or what needs its libraries, on backports.
+PIN=$HERE/debs/recipes/kaizian-core/debian/kaizian-backports
+missing=""
+while read -r p v; do
+    # awk reads to the end (no exit): SIGPIPE under pipefail, as in the Depends step above.
+    src=$(apt-cache show "$p=$v" 2>/dev/null | awk -F': ' '$1 == "Source" && s == "" { sub(/ .*/, "", $2); s = $2 } END { print s }')
+    src=${src:-$p}
+    grep -qw "src:$src" "$PIN" || missing+=" $src($p)"
+done < <(tr ',' '\n' < "$OUT/desktop-depends" | sed -n 's/^ *\([a-z0-9.+-]*\) (>= \([^)]*~bpo[^)]*\))$/\1 \2/p')
+[[ -z $missing ]] || die "kaizian-core's backports pin lacks:$missing (run debs/backports-stack.sh)"
 echo "harvest: done"

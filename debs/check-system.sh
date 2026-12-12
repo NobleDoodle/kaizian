@@ -76,8 +76,21 @@ inside() {
     listing state /debs/image.list > /out/installed.list
     # 2. What the maintainer scripts do.
     {
-        [[ -f /etc/apt/preferences.d/kaizian-backports ]] && apt-cache policy | grep -q '^ *500 .*trixie-backports' &&
-            echo "ok trixie-backports pinned at 500 (kaizian-core)" || echo "FAIL no trixie-backports pin"
+        # kaizian-core pins Hyprland's stack by source package: every package installed from
+        # backports must be one of them (else the pin lacks it: debs/backports-stack.sh), and
+        # backports as a whole stays at its default priority.
+        local pin=/etc/apt/preferences.d/kaizian-backports miss n
+        if [[ -f $pin ]]; then
+            miss=$(dpkg-query -W -f '${source:Package}\t${Version}\n' | awk -F'\t' '$2 ~ /~bpo/ { print $1 }' | sort -u |
+                while read -r src; do grep -qw "src:$src" "$pin" || echo "$src"; done | paste -sd' ')
+            n=$(dpkg-query -W -f '${Version}\n' | grep -c '~bpo' || true)
+            [[ -z $miss ]] && echo "ok the pin covers all $n packages installed from backports (kaizian-core)" ||
+                echo "FAIL installed from backports, missing from kaizian-core's pin: $miss"
+            apt-cache policy | grep -q '^ *500 .*trixie-backports' &&
+                echo "FAIL trixie-backports as a whole is at 500" || echo "ok trixie-backports as a whole keeps its default priority"
+        else
+            echo "FAIL no backports pin (kaizian-core)"
+        fi
         visudo -cq && echo "ok sudo rules parse" || echo "FAIL sudo rules"
         getent group wheel >/dev/null && echo "ok wheel group" || echo "FAIL wheel group"
         grep -qE '^UMASK[[:space:]]+022$' /etc/login.defs && echo "ok umask 022 (login.defs)" || echo "FAIL umask in login.defs"
