@@ -43,17 +43,12 @@ defaults_themes() {
         rm -rf "${KAIZIAN:?}/themes/$t"
         cp -R "$HERE/themes/$t" "$KAIZIAN/themes/$t"
     done
-    # The built-in themes get pictures of Kaizian's desktop too, all the same but for the theme
-    # (previews/shoot.sh makes them; Kaizian's own themes carry theirs).
-    for t in "$HERE"/previews/themes/*.png; do
-        r=$KAIZIAN/themes/$(basename "$t" .png)
-        [[ -f $r/colors.toml ]] || { warn "previews/themes: there is no theme ${r##*/} any more"; continue; }
-        rm -f "$r"/preview.*
-        install -m 0644 "$t" "$r/preview.png"
-    done
+    # Every theme's preview.png is a picture of Kaizian's desktop (previews/shoot.sh makes them):
+    # Kaizian's own themes carry theirs, the built-in ones theirs in base/themes, so desktop_tree
+    # alone installs the right ones.
     for t in "$KAIZIAN"/themes/*/; do
         t=$(basename "$t")
-        [[ -f $HERE/previews/themes/$t.png || -f $HERE/themes/$t/preview.png ]] ||
+        [[ -f $HERE/base/themes/$t/preview.png || -f $HERE/themes/$t/preview.png ]] ||
             warn "theme $t has no picture of Kaizian's desktop: run previews/shoot.sh"
     done
     chmod -R a+rX,go-w "$KAIZIAN/themes"

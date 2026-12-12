@@ -5,8 +5,7 @@
 #   previews/shoot.sh [theme...]       default: every theme
 #
 #   themes/<theme>/preview.png         Kaizian's own themes
-#   previews/themes/<theme>.png        the built-in themes'; defaults_themes (chroot/defaults.sh) puts
-#                                      them over the previews that come with those
+#   base/themes/<theme>/preview.png    the built-in themes'
 #
 # The desktop is the system image's: out/rootfs.squashfs, or the one on the newest
 # out/*.iso (PREVIEW_IMAGE=file for another). It is unpacked once into PREVIEW_WORK
@@ -67,11 +66,11 @@ done
 # ---- the pictures, with the same command people have (kaizian theme preview) --------------
 echo "== ${#themes[@]} pictures"
 out=$WORK/out
-rm -rf "$out"; mkdir -p "$out" "$REPO/previews/themes"
+rm -rf "$out"; mkdir -p "$out"
 KAIZIAN_PREVIEW_ROOT=$ROOT KAIZIAN_PREVIEW_FILES=$REPO/previews XDG_CACHE_HOME=$WORK \
     "$REPO/bin/kaizian-theme-preview" --into "$out" "${themes[@]}"
 for t in "${themes[@]}"; do
-    if [[ -d $REPO/themes/$t ]]; then to=$REPO/themes/$t/preview.png; else to=$REPO/previews/themes/$t.png; fi
+    if [[ -d $REPO/themes/$t ]]; then to=$REPO/themes/$t/preview.png; else to=$REPO/base/themes/$t/preview.png; fi
     install -m 0644 "$out/$t.png" "$to"
 done
-echo "== done: $(du -ch "$REPO"/themes/*/preview.png "$REPO"/previews/themes/*.png 2>/dev/null | tail -1 | cut -f1) of pictures in the repo"
+echo "== done: $(du -ch "$REPO"/themes/*/preview.png "$REPO"/base/themes/*/preview.png 2>/dev/null | tail -1 | cut -f1) of pictures in the repo"
