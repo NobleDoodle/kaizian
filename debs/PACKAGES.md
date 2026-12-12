@@ -10,10 +10,10 @@ the repo (5C) all install the same packages.
 welcome`). Nothing is published, and the image still copies; switching the image to the
 packages is a `chroot/` change (section 9).
 
-**Notation.** `<old>` stands for the upstream name that rename step 3 (2F) removes from paths;
-debs/ avoids the word so the upstream-name ratchet in `tests/menu-settings-audit.sh` stays put.
-`$TREE` is the desktop tree: today `/usr/share/<old>` (the first variable in
-`chroot/desktop.sh`), `/usr/share/kaizian` after step 3.
+**Notation.** `$TREE` is the desktop tree, `/usr/share/kaizian` since rename step 3 (the first
+variable in `chroot/desktop.sh`; the build reads it there). `<old>` and `$OLD` stand for the
+upstream name the compatibility shim keeps (read from `compat/commands.list`); debs/ never
+spells it, so the upstream-name ratchet in `tests/menu-settings-audit.sh` stays put.
 
 ---
 
@@ -55,7 +55,7 @@ Sizes from the first build (`.deb`, xz).
 | Package | Size | Holds | Depends |
 |---|---|---|---|
 | `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
-| `kaizian-desktop` | 8.6 MB | the tree (`$TREE`, minus themes), its commands linked into `/usr/bin` with the old names as compat links, fonts, uwsm environment, polkit, sudo rules, user units, PAM lock service, browser policies, SSH settings, Brave's repository and policies, the boot splash theme and art tools, greetd's unit, `/etc/skel` | the desktop package set (generated from `packages/kaizian-desktop.list`), `kaizian-core`, `-settings`, `-welcome`, `-themes`, `xdg-terminal-exec (>= 0.14.4)` |
+| `kaizian-desktop` | 8.6 MB | the tree (`$TREE`, minus themes), its commands linked into `/usr/bin` with the shim's old names as links (and `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`), fonts, uwsm environment, polkit, sudo rules, user units, PAM lock service, browser policies, SSH settings, Brave's repository and policies, the boot splash theme and art tools, greetd's unit, `/etc/skel` | the desktop package set (generated from `packages/kaizian-desktop.list`), `kaizian-core`, `-settings`, `-welcome`, `-themes`, `xdg-terminal-exec (>= 0.14.4)` |
 | `kaizian-settings`, `kaizian-welcome` | 270 KB, 33 KB | the two apps | `quickshell`, Qt Quick modules |
 | `kaizian-themes` | 310 MB | `$TREE/themes` with the pinned wallpapers, adw-gtk3, the Reversal and WhiteSur icon sets | none |
 | `kaizian-plugins` | 13 MB | the default plugins in `/etc/skel`, Theme Sync's engine (`hyprchroma`) and user service, `kaizian-runner` | `kaizian-desktop`, Theme Sync's Python and icon packages |
@@ -129,17 +129,15 @@ snapshot, per-user setup.
 
 ## 8. What Each Package Needs Before It Can Be Final
 
-| Package | From rename step 3 (final paths) | From a system-wide plugin folder |
-|---|---|---|
-| kaizian-core | none (already `/usr/bin`, `/usr/share/kaizian`) | none |
-| kaizian-desktop | `$TREE`; the profile and environment files and the tree's `<OLD>_PATH` variable; glyph font, fontconfig and uwsm env names; tmpfiles and PAM lock service names; sudo rules and polkit policies; `~/.config/<old>` in `/etc/skel`. The compat links stay with the shim | none, but the plugins' settings seeds in `/etc/skel` move with them |
-| kaizian-settings, kaizian-welcome | the `Commons`/`Ui` link targets (`$TREE/shell`) | none |
-| kaizian-themes | `$TREE/themes`, the wallpaper license folder | none |
-| kaizian-plugins | `~/.config/<old>/plugins` in `/etc/skel` | **needed**: until the shell loads plugins from a system folder (user folder first), the plugins only reach new accounts, and `kaizian-update` cannot update them for existing ones |
-| kaizian-snapshots, kaizian-boot-limine | `limine-snapper-sync`'s state paths, if renamed | none |
+Rename steps 3 and 4 have landed (dev `126507a`, `f29f66f`, `5dac118`): the packages build from
+the renamed tree with no change in debs/ but one map rule for the shim's old folder name, and
+install identically to the image (section 10). What is left:
 
-Step 3 changes `debs/paths.env` (or nothing: the tree path is read from `chroot/desktop.sh`)
-and the globs that name `$TREE` follow by themselves; `packages.map` names no `<old>` path.
+| Package | Still needed |
+|---|---|
+| kaizian-core, -settings, -welcome, -themes, -snapshots, -boot-limine | nothing from 2F; the sources should name `/usr` instead of `/usr/local` (section 9) |
+| kaizian-desktop | nothing from 2F. The shim (old command names, `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`, the old path variable) ships in it, as the image installs it; it moves to `kaizian-compat` with 4B (one map section) |
+| kaizian-plugins | **a system-wide plugin folder** (a shell change): until the shell loads plugins from a system folder, with the user's folder first, the plugins reach only new accounts through `/etc/skel`, and `kaizian-update` cannot update them for existing ones. Then the map sends `plugins/` there instead, and the plugins' settings seeds stay in `/etc/skel` |
 
 ## 9. For the Owner (Outside debs/)
 
@@ -152,7 +150,7 @@ and the globs that name `$TREE` follow by themselves; `packages.map` names no `<
   `-system-factory-restore`, `-setup-security-passwordless-login`), the skill
   `kaizian/kaizian.md`, `chroot/desktop.sh`'s apt hook text, `apps/settings/lib/disk.sh`, and
   `chroot/{system,machine}.sh` (Limine's binary at `/usr/local/share/limine`). Moving them to
-  `/usr` in the sources (with step 3) makes the rewrite a no-op; the five tree wrappers that only
+  `/usr` in the sources makes the rewrite a no-op; the five tree wrappers that only
   `exec` the core command can then go.
 - **The image switching to packages:** `desktop_system`, `defaults_system` and the boot and
   snapshot steps become `apt-get install kaizian kaizian-snapshots kaizian-boot-limine` plus the

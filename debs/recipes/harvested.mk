@@ -49,6 +49,11 @@ override_dh_installdeb:
 	done
 	dh_installdeb
 
+# xz uses a few hundred MB per thread; with every core it outgrows the build's 2 GB cap on
+# kaizian-themes (310 MB) and dies, taking dpkg-deb with it (SIGPIPE).
+override_dh_builddeb:
+	dh_builddeb -- --threads-max=2
+
 override_dh_gencontrol:
 	dh_gencontrol -- \
 		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
