@@ -14,7 +14,12 @@ Item {
   // Commands resolve through root-owned directories only, never the PATH the
   // shell inherited, so nothing earlier in that PATH can stand in for them.
   readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  readonly property var trustedEnvironment: ({ PATH: root.trustedPath })
+  // Every command runs through env with this PATH, so the command and all it
+  // starts resolve there. A Process environment never arrives on Qt 6.8
+  // (Debian 13), which cannot convert a JS object to its QVariantHash
+  // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
+  // with the shell's own PATH.
+  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   property bool applyQueued: false
   property bool shuttingDown: false
 
@@ -79,7 +84,7 @@ Item {
       return
     }
     root.keepQueued = false
-    keepProcess.command = ["hyprctl", "eval", root.keptSpacesLua]
+    keepProcess.command = root.trusted(["hyprctl", "eval", root.keptSpacesLua])
     keepProcess.running = true
   }
 
@@ -94,7 +99,6 @@ Item {
 
   Process {
     id: keepProcess
-    environment: root.trustedEnvironment
     stdout: StdioCollector { id: keepStdout; waitForEnd: true }
     onExited: function(exitCode) {
       if (root.shuttingDown) return
@@ -284,13 +288,13 @@ Item {
     }
 
     root.applyQueued = false
-    removeGestureProcess.command = ["hyprctl", "eval", root.removeGestureLua()]
+    removeGestureProcess.command = root.trusted(["hyprctl", "eval", root.removeGestureLua()])
     removeGestureProcess.running = true
   }
 
   function startApply() {
     if (root.shuttingDown) return
-    applyProcess.command = ["hyprctl", "eval", root.applyLua()]
+    applyProcess.command = root.trusted(["hyprctl", "eval", root.applyLua()])
     applyProcess.running = true
   }
 
@@ -303,13 +307,11 @@ Item {
 
   Process {
     id: removeGestureProcess
-    environment: root.trustedEnvironment
     onExited: root.startApply()
   }
 
   Process {
     id: applyProcess
-    environment: root.trustedEnvironment
     stdout: StdioCollector { id: applyStdout; waitForEnd: true }
     stderr: StdioCollector { id: applyStderr; waitForEnd: true }
     onExited: function(exitCode) {
@@ -471,14 +473,13 @@ Item {
     // never a timed delay — guarantees no Alt-Tab unbind lands after the
     // reload has restored configured bindings.
     Quickshell.execDetached({
-      command: [
+      command: root.trusted([
         "sh", "-c",
         'hyprctl eval "$1" >/dev/null 2>&1; hyprctl eval "$2" >/dev/null 2>&1; hyprctl reload >/dev/null 2>&1',
         "omission-cleanup",
         altTabService.cleanupScript,
         root.cleanupLua()
-      ],
-      environment: root.trustedEnvironment
+      ])
     })
   }
 }

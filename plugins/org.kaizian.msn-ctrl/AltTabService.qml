@@ -31,7 +31,12 @@ Item {
   // Commands resolve through root-owned directories only, never the PATH the
   // shell inherited, so nothing earlier in that PATH can stand in for them.
   readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  readonly property var trustedEnvironment: ({ PATH: root.trustedPath })
+  // Every command runs through env with this PATH, so the command and all it
+  // starts resolve there. A Process environment never arrives on Qt 6.8
+  // (Debian 13), which cannot convert a JS object to its QVariantHash
+  // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
+  // with the shell's own PATH.
+  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   property bool applyQueued: false
   property bool shuttingDown: false
   property int applyAttempts: 0
@@ -51,21 +56,20 @@ Item {
       return
     }
     root.applyQueued = false
-    applyProcess.command = ["hyprctl", "eval",
-      BindingScript.generateApply({ ownerToken: root.ownerToken })]
+    applyProcess.command = root.trusted(["hyprctl", "eval",
+      BindingScript.generateApply({ ownerToken: root.ownerToken })])
     applyProcess.running = true
   }
 
   function notifyRegistrationFailure() {
     Quickshell.execDetached({
-      command: [
+      command: root.trusted([
         "notify-send", "-u", "critical", "-a", "msn-ctrl",
         "msn-ctrl Alt-Tab registration failed",
         "Alt-Tab bindings could not be registered after "
           + BindingScript.REGISTRATION_RETRY.maxAttempts
           + " attempts. Run hyprctl reload to retry."
-      ],
-      environment: root.trustedEnvironment
+      ])
     })
   }
 
@@ -84,7 +88,6 @@ Item {
 
   Process {
     id: applyProcess
-    environment: root.trustedEnvironment
     onExited: function(exitCode) {
       if (root.shuttingDown) return
       if (exitCode === 0) {
@@ -131,13 +134,12 @@ Item {
     // restoring reload; launching anything here would race that reload.
     if (root.integrationMode) return
     Quickshell.execDetached({
-      command: [
+      command: root.trusted([
         "sh", "-c",
         'hyprctl eval "$1" >/dev/null 2>&1; hyprctl reload >/dev/null 2>&1',
         "omission-alt-tab-cleanup",
         root.cleanupScript
-      ],
-      environment: root.trustedEnvironment
+      ])
     })
   }
 }
