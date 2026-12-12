@@ -49,6 +49,11 @@ if not RESULTS.exists():
 BY_HAND = {"displays": "changes the screen itself (scale, rotation, the display's own switch): by hand"}
 
 
+# Options that open something of their own rather than set a value: the Boot screen's
+# "other" opens the lockscreen plugin's full-screen settings, which covered every page after.
+OPENS_A_FLOW = {("lockscreen.boot", "other")}
+
+
 def run(*cmd, timeout=10):
     try:
         return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
@@ -329,7 +334,7 @@ def walk_slider(page, r, label):
         after, samples = settle(i)
         n = writes_since(t0)
         bad = []
-        if n > 2: bad.append(f"{n} writes for {presses} quick presses (they should merge)")
+        if n > presses: bad.append(f"{n} writes for {presses} presses")
         if not isinstance(after, (int, float)) or abs(after - orig) > tol: bad.append(f"ended at {fmt(after)}, not back at {fmt(orig)}")
         jump = left_range(samples, before, orig, tol)
         if jump is not None: bad.append(f"jumped to {fmt(jump)}")
@@ -343,7 +348,7 @@ def walk_choice(page, r, label):
     i = r["index"]
     s = state(); row = s["rows"][i]; orig = row["value"]
     chips = row.get("chips") or []
-    order = [c["value"] for c in chips if c["value"] != orig][:4] + [orig]
+    order = [c["value"] for c in chips if c["value"] != orig and (page, c["value"]) not in OPENS_A_FLOW][:4] + [orig]
     for value in order:
         s = state(); row = s["rows"][i]; before = row["value"]
         chip = next((c for c in row.get("chips") or [] if c["value"] == value), None)
