@@ -298,15 +298,21 @@ ShellRoot {
     shell.bar = target
   }
 
+  // The stock bar has a `shell` property of its own, and Qt 6.8 (Debian 13)
+  // finds that before this root's id inside the bar's bindings: `shell: shell`
+  // was a binding loop and every shell.x read the bar's own null. This name
+  // the bar doesn't have.
+  readonly property var shellRoot: shell
+
   Component {
     id: defaultBarComponent
 
     Bar {
-      kaizianPath: shell.kaizianPath
-      barWidgetRegistry: shell.barWidgetRegistry
-      barConfig: shell.barConfig
-      shell: shell
-      manifest: shell.barManifestFor(shell.defaultBarId)
+      kaizianPath: shellRoot.kaizianPath
+      barWidgetRegistry: shellRoot.barWidgetRegistry
+      barConfig: shellRoot.barConfig
+      shell: shellRoot
+      manifest: shellRoot.barManifestFor(shellRoot.defaultBarId)
     }
   }
 
