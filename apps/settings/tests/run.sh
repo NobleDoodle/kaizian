@@ -167,6 +167,21 @@ mkdir -p "$T/home/.local/state/kaizian/toggles" && touch "$T/home/.local/state/k
 is "animations turned back on lifts it" false "$(sw)"
 rm -rf "$T/run/hypr" "$T/home/.local/state/kaizian/toggles"
 
+echo "== The layout and a saved workspace default"
+# A tiled default (Super + L's, loaded after looknfeel) follows the Layout row; a
+# floating one is left alone.
+follow() {
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" \
+    bash -c 'OMACONTROL_LIB=$1/lib; source "$1/lib/core.sh"; source "$1/lib/hypr.sh"; hypr_layout_default_follow "$2"' _ "$APP" "$1"
+  cat "$T/home/.local/state/kaizian/workspace-layouts/default.lua"
+}
+mkdir -p "$T/home/.local/state/kaizian/workspace-layouts"
+echo 'o.workspace_mode({ default = "dwindle" })' >"$T/home/.local/state/kaizian/workspace-layouts/default.lua"
+is "a tiled default follows" 'o.workspace_mode({ default = "master" })' "$(follow master)"
+echo 'o.workspace_mode({ default = "floating" })' >"$T/home/.local/state/kaizian/workspace-layouts/default.lua"
+is "a floating default stays" 'o.workspace_mode({ default = "floating" })' "$(follow scrolling)"
+rm -rf "$T/home/.local/state/kaizian/workspace-layouts"
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086

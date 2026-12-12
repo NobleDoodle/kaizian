@@ -231,6 +231,9 @@ set_key_apply() {
       [[ -n $output && $output != "$value" ]] || die "expected <output>=<value>"
       monitor_set "$output" "${key#monitor-}" "$setting" ;;
     monitor-forget) monitor_forget "$value" ;;
+    layout)
+      hypr_set "$key" "$value" || die "unknown key '$key'"
+      hypr_layout_default_follow "$value" ;;
     *)
       hypr_set "$key" "$value" || die "unknown key '$key'" ;;
   esac

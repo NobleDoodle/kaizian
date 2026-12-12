@@ -590,12 +590,31 @@ hypr_changed() {
   jq -c '(.hypr // {}) | keys' <<<"$(read_store)"
 }
 
+# The tiling layout has a second home. A workspace default saved with
+# kaizian-hyprland-workspace-layout-default (Super + L's default, under
+# ~/.local/state/kaizian/workspace-layouts/default.lua) loads after the user's
+# looknfeel.lua and wins over it, on purpose; so with a tiled default saved, the
+# Layout row wrote looknfeel and nothing changed. That default follows the row
+# instead. A floating default is a choice of its own and is left as it is.
+hypr_layout_default_follow() {
+  local layout=$1 file current
+  file="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layouts/default.lua"
+  [[ $layout =~ ^[a-z]+$ && -f $file ]] || return 0
+  current=$(sed -n 's/.*default = "\([a-z]*\)".*/\1/p' "$file")
+  [[ -n $current && $current != floating && $current != "$layout" ]] || return 0
+  printf 'o.workspace_mode({ default = "%s" })\n' "$layout" | write_file "$file" || die "could not write $file"
+  hyprctl reload >/dev/null 2>&1 || true
+}
+
 hypr_reset() {
   local key=$1
   [[ -n $key ]] || die "no setting given"
 
   local store k
   store=$(read_store)
+  # What the layout goes back to, for the workspace default that follows it.
+  local layout_before
+  layout_before=$(jq -r '(.hyprOriginal // {}) | .layout // empty' <<<"$store")
   if [[ $key == --all ]]; then
     while read -r k; do
       [[ -n $k ]] || continue
@@ -614,6 +633,8 @@ hypr_reset() {
   # edit_store has already re-rendered the managed file; the reload is what
   # makes Hyprland forget the value it is still holding.
   hyprctl reload >/dev/null 2>&1 || true
+  [[ ($key == layout || $key == --all) && -n $layout_before ]] && hypr_layout_default_follow "$layout_before"
+  return 0
 }
 
 # ------------------------------------------------- the ones that are not keys
