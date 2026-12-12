@@ -149,9 +149,10 @@ from packages has not been started in a VM; that needs the image to install the 
    Limine from `/usr/lib/kaizian/limine`.
 5. **`yaru-theme-icon` 26.10** (Ubuntu's, for Theme Sync's Yaru colors) is a Recommends until
    Kaizian's repository carries it.
-6. **kaizian-themes is still 239 MB**, almost all of it the wallpapers (314 files). The icon sets
-   are their own package now (71 MB, round 3). Smaller wallpapers or a per-theme split would be
-   the next step if downloads matter.
+6. **kaizian-themes is still 239 MB**, almost all of it wallpapers: about 146 MB from Kaizian's
+   own verdant, scotch and joyful (`themes/`), about 83 MB from kaizian-wallpapers (round 7).
+   The icon sets are their own package (71 MB, round 3). Resizing or recompressing the three
+   own themes' pictures is the next step if downloads matter.
 7. **The shim is in kaizian-desktop** (as the image installs it); moving it into `kaizian-compat`
    (4B) is one section of `packages.map` and a recipe.
 8. **Group-writable files in the image:** `desktop_tree` and friends use `cp -a` and keep the
@@ -267,6 +268,48 @@ and gave a byte-identical package (sha256 `c3c7e3fc9b2cc92b...` both times). Ref
 a stub podman: no kept harvest, a stale key, uncommitted sources, an unknown package name.
 `debs/check-system.sh` on the result passed as before (491,824 paths identical, the pin covers all
 57 packages from backports, backports as a whole at its default priority, scripts, clean purge).
+
+## Round 7: the Wallpaper and App Forks (dev `09bb3ec`)
+
+Merged dev (fast-forward). The wallpapers now come from `NobleDoodle/kaizian-wallpapers`
+(`BG_VER` 2026.12.11), so the harvest's fetch no longer touches upstream's repository; one map
+change: their license is at `/usr/share/doc/kaizian-wallpapers` (`86bc98b`). On the server
+(2 GB, official image): full build 560 s; check-system and check-apps pass as before (491,824
+paths identical, the pin covers all 57 backports packages, clean purge; Settings and Welcome 159
+paths).
+
+**kaizian-themes did not shrink** (238,955,700 bytes, 314 paths, as before): `clean-themes.sh`
+already removed the branded wallpapers right after the download, so the package never had them;
+the fork removes them at the source, and the same 74 fetched wallpapers remain. The 229 MB of
+themes is 144 wallpapers: 70 from Kaizian's own themes in the repo (`themes/`: verdant 73 MB,
+scotch 43 MB, joyful 28 MB; about 146 MB) and 74 from kaizian-wallpapers (about 83 MB). The
+lever for a smaller package is Kaizian's own three themes (resized or recompressed pictures),
+not the fork.
+
+## Round 8: Wallpapers at q80, 5K Cap
+
+Owner's task, then decision: q80 at a 5120 cap. Measured first: the ~42 dB rule saves only about
+5% (the stills are already lossy at 42-47 dB; re-encoding them, or the fork's JPEGs, toward
+42 dB against their own decode comes out as large or larger), while q80 shows no difference at
+100%, or side by side at 2x, on detailed photographs.
+
+- **kaizian-wallpapers** (`~/Work/kaizian-forks/kaizian-wallpapers`, `main`, not pushed or
+  tagged): `deb52cf` makes `prepare` encode at q80 with sharp YUV after a linear-light Lanczos3
+  downscale to 5120, re-encode within the cap on request keeping only smaller results, and skip
+  the protected gradient stills; `check` enforces 5120; AGENTS.md and README describe it.
+  `cf9834c` re-encodes: 63 stills, ten JPEGs now WebP (kanagawa/1 and nord/1 stay JPEG, WebP not
+  being smaller), seven protected stills untouched. 77.6 MB -> 61.3 MB; `check`: 74 pass.
+- **themes/** (`56b3fde`): the 68 wallpapers re-encoded with the same `prepare`, all smaller:
+  joyful 28.2 -> 16.6 MB, scotch 42.2 -> 28.0, verdant 76.0 -> 51.5, kaizian 1.6 -> 0.6;
+  148.0 -> 96.8 MB. The fork's `check` passes on them; scotch's CREDITS named its files `.jpg`.
+- **Nothing in Kaizian names a wallpaper file**; every background lister accepts `.webp`.
+- **kaizian-themes estimate:** about 171 MB, from 239 MB (wallpapers 225.6 -> 158.1 MB). The
+  server build and check were skipped (owner's call); the package is measured at the next build.
+- **Tagged and pinned** (at the user's request): the fork's `main` and tag `v2026.12.12`
+  (`cf9834c`) pushed to GitHub; `chroot/desktop.sh` pins `BG_VER=2026.12.12` and GitHub's
+  tarball checksum (`b2491c72...`, the same on two downloads; 74 stills, 59 MB). `image/cache-prime.sh`
+  reads both from there. The next image or package build fetches the new set.
+- **The theme previews stay PNG** (decided): 27 files, about 12 MB.
 
 ## What's Left
 
