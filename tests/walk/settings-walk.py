@@ -79,7 +79,11 @@ def window():
 
 
 def show(page):
-    run("kaizian-settings", page, timeout=15)
+    # Detached: with no copy running, kaizian-settings becomes Settings itself, and a
+    # timeout here would end it (the first run lost every page that way).
+    with open(OUT / "settings.log", "a") as log:
+        subprocess.Popen(["kaizian-settings", page], stdout=log, stderr=log,
+                         stdin=subprocess.DEVNULL, start_new_session=True)
     for _ in range(60):
         s = state()
         if s and s.get("page") == page and window():
