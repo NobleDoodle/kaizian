@@ -95,18 +95,27 @@ from packages has not been started in a VM; that needs the image to install the 
 
 ## For the Owner (Outside debs/)
 
-1. **Backports: decided, the pin ships in kaizian-core** (round 4). For all three ways in to match:
-   - **chroot/ (the image):** until the image installs kaizian-core, write the same file in
-     `system_apt`, before the first backports install: `/etc/apt/preferences.d/kaizian-backports`
-     with `Package: *`, `Pin: release n=trixie-backports`, `Pin-Priority: 500` (the exact text is
-     `debs/recipes/kaizian-core/debian/kaizian-backports`; installing kaizian-core later replaces
-     it with dpkg's copy). Then `install_backports` and `APT_TARGET=...-backports` can become
-     plain installs, as the packages need. Once the image installs the packages, the file comes
-     with kaizian-core and the `system_apt` lines go.
+1. **Backports: decided and revised, kaizian-core pins Hyprland's stack by source package**
+   (round 5; the file is `debs/recipes/kaizian-core/debian/kaizian-backports`, written by
+   `debs/backports-stack.sh`). For all three ways in to match:
+   - **chroot/ (the image):** until the image installs kaizian-core, copy that file to
+     `/etc/apt/preferences.d/kaizian-backports` in `system_apt`, before the first backports
+     install. With it, plain installs get the stack from backports and everything else from
+     trixie; `install_backports` and `APT_TARGET=...-backports` can then become plain installs.
+     That changes the image's mix: today `system_desktop_base` and `look_recommends` take
+     kitty, foot, NetworkManager, PipeWire's tools and others from backports because they are in
+     a `-t` transaction, and with plain installs they would come from trixie, as on a machine
+     installed from packages. Keeping `-t` there instead keeps today's mix, but the image then
+     differs from 5A. Once the image installs the packages, the file comes with kaizian-core.
    - **5A's installer:** add the Kaizian source and keyring, install `kaizian-core` first (its
      Depends are trixie's; it brings the pin), then `apt-get install kaizian` with plain apt, no
-     `-t`. That is exactly what `debs/check-system.sh` does.
+     `-t`. On an existing Debian only the stack's 29 source packages move to backports. That is
+     what `debs/check-system.sh` does.
    - **5C (ISO from the repo):** the same as 5A.
+   - **When the list may need a rerun of `debs/backports-stack.sh`:** a new backports name in
+     `packages/kaizian-desktop.list`, or backports adding a dependency to the stack. The build
+     fails if a backports Depends is not covered, `check-system.sh` if anything installed from
+     backports is not, and `backports-stack.sh --check` if the file is out of date.
 2. **`kaizian-art-sync` writes into the tree** (`$TREE/default/plymouth/shutdown.png`, and
    `/var/lib/<old>/login/`). In a package that file is dpkg's: an upgrade puts the static one
    back, and art-sync redraws only when the display size changes. It should write to `/var/lib`
@@ -181,6 +190,49 @@ image has no pin today, so it is the owner's decision (item 1 above).
   ok    enabled hyprchromad.service
   ok    purge leaves none of their files or links (the pin included)
   ```
+
+## Round 5: the Pin by Name
+
+Owner's revision (from 5A): a blanket 500 pin would move every installed package backports
+carries on an existing Debian. Now (`3446414`):
+
+- **`debs/backports-stack.sh`** derives the stack: it installs the names
+  `packages/kaizian-desktop.list` takes from backports with `-t`, as the image does (Hyprland's
+  libraries cover kaizian-hyprbars), and writes the source package of everything that came from
+  backports into kaizian-core's pin: 29 sources (`src:hyprland`, `src:quickshell`,
+  `src:elfutils`, `src:mesa`, `src:pipewire`...), at 500. By source, because binaries built from
+  one source go together (libdw1t64 and libelf1t64 are both elfutils; that was the bluez clash).
+  The pin file is the one place the list lives.
+- **Guards:** `debs/harvest.sh` fails the build when kaizian-desktop depends on a backports
+  version whose source the pin lacks; `debs/check-system.sh` fails when anything installed from
+  backports is not covered, or when backports as a whole is raised;
+  `debs/backports-stack.sh --check` fails when the file is out of date.
+- **Results on the server** (2 GB, official image, `3446414`): the build passed its new guard;
+  `debs/check-backports.sh`:
+
+  ```
+  nopin:   plain apt installs bluez next to backports' Hyprland: NO (libelf1t64 0.192 vs 0.196)
+  pin:     plain apt installs bluez next to backports' Hyprland: yes (libdw1t64 0.196 from backports)
+  pinfull: plain apt installs every package (no -t): yes
+  pinfull: packages from backports: 57 of 1093 (80 with the blanket pin)
+  pinfull: the pin covers every package installed from backports
+  pinfull: a plain dist-upgrade afterwards would move 1 package
+  ```
+
+  `debs/check-system.sh` (kaizian-core first, then everything with plain apt):
+
+  ```
+  ok    the packages install what the image installs (491824 paths: type, mode, content, link)
+  ok    the pin covers all 57 packages installed from backports (kaizian-core)
+  ok    trixie-backports as a whole keeps its default priority
+  ok    sudo rules parse / wheel group / umask 022 / the 6 masks / hyprchromad.service
+  ok    purge leaves none of their files or links
+  ```
+
+  `debs/backports-stack.sh --check`: the pin covers the stack (29 source packages).
+- **A faster loop for small changes** (not built yet): `build.sh system` redoes the whole harvest
+  (about 20 minutes) and repacks the 239 MB themes for any change. An option that reuses the last
+  harvest and rebuilds only the changed package would make a recipe-only change take minutes.
 
 ## What's Left
 

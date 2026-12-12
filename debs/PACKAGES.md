@@ -57,7 +57,7 @@ Sizes from the first build (`.deb`, xz).
 
 | Package | Size | Holds | Depends |
 |---|---|---|---|
-| `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, the trixie-backports pin (§6), `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
+| `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, the pin for Hyprland's stack from backports (§6), `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
 | `kaizian-desktop` | 8.6 MB | the tree (`$TREE`, minus themes), its commands linked into `/usr/bin` with the shim's old names as links (and `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`), fonts, uwsm environment, polkit, sudo rules, user units, PAM lock service, browser policies, SSH settings, Brave's repository and policies, the boot splash theme and art tools, greetd's unit, `/etc/skel` | the desktop package set (generated from `packages/kaizian-desktop.list`), `kaizian-core`, `-settings`, `-welcome`, `-themes`, `xdg-terminal-exec (>= 0.14.4)` |
 | `kaizian-settings`, `kaizian-welcome` | 270 KB, 33 KB | the two apps | `quickshell`, Qt Quick modules |
 | `kaizian-themes` | 239 MB | `$TREE/themes` with the pinned wallpapers (most of the size: 314 files) | none |
@@ -111,18 +111,27 @@ copy is unsupported.
 
 - **The desktop package set:** `harvest.sh` turns `packages/kaizian-desktop.list` into
   kaizian-desktop's `Depends`, with `>= <backports version>` where the image takes backports
-  (Hyprland, Quickshell, uwsm...), so even without the pin apt could not settle for trixie's. A
+  (Hyprland, Quickshell, uwsm...), so apt cannot settle for trixie's. A
   name no archive has is left out and logged, as `install_available` skips it.
-- **Backports: kaizian-core pins trixie-backports at 500** *(decided)*, in
-  `/etc/apt/preferences.d/kaizian-backports` (a conffile; `debs/recipes/kaizian-core/debian`).
-  Why (`debs/check-backports.sh`, on the server): with Hyprland's stack from backports, plain
-  apt cannot add a package whose trixie version needs older libraries (bluez needs trixie's
-  libelf1t64; apt will not downgrade backports' 0.196), so the first kaizian-desktop update
-  adding such a Depends would break `kaizian-update`, and `-t trixie-backports` at install does
-  not prevent it. With the pin, every Kaizian package installs and updates with plain apt (80 of
-  1,090 packages from backports). The cost: every installed package with a newer backports
-  version follows backports, which Debian maintains through backports updates, not security
-  advisories.
+- **Backports: kaizian-core pins Hyprland's stack by source package** *(decided, revised)*, at
+  500 from trixie-backports, in `/etc/apt/preferences.d/kaizian-backports` (a conffile;
+  `debs/recipes/kaizian-core/debian/kaizian-backports`). Every other package stays on trixie,
+  so on an existing Debian (5A) nothing else moves to backports.
+  - *Why a pin* (`debs/check-backports.sh`): with Hyprland's stack from backports, plain apt
+    cannot add a package whose trixie version needs older libraries (bluez needs trixie's
+    libelf1t64; apt will not downgrade backports' 0.196), so the first kaizian-desktop update
+    adding such a Depends would break `kaizian-update`; `-t trixie-backports` at install does not
+    prevent it.
+  - *Why by source*: binaries built from one source go together (bluez needs libdw1t64, which
+    must match backports' libelf1t64: both `src:elfutils`).
+  - *The list is derived, not typed*: `debs/backports-stack.sh` installs the names
+    `packages/kaizian-desktop.list` takes from backports (Hyprland, Quickshell, uwsm, ...;
+    kaizian-hyprbars needs Hyprland and its libraries) with `-t`, as the image does, and writes
+    the source of every package that came from backports: 29 sources today. Rerun it when that
+    list or backports change; `--check` fails if the file differs.
+  - *Two guards*: `debs/harvest.sh` fails the build when kaizian-desktop depends on a backports
+    version whose source the pin lacks; `debs/check-system.sh` fails when anything installed from
+    backports is not covered, or when backports as a whole is raised.
 - **Installing:** kaizian-core first (it brings the pin; its own Depends are trixie's), then
   `apt-get install kaizian` with plain apt, no `-t`. `debs/check-system.sh` installs this way.
 - **Outside Debian:** `kaizian-archive-keyring` (build.sh keyring), `xdg-terminal-exec` 0.14.4
