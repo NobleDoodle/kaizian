@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Commons
 import qs.Ui
 import "." as Local
@@ -28,9 +29,19 @@ Local.SettingRow {
   readonly property int shown: numberSlider.adjusting ? Math.round(numberSlider.liveValue) : effective
 
   onValueChanged: {
+    numberRow.trace("value")
     if (!stepping) return
     settle.restart()
     if (value === pending || value < Math.min(basis, pending) || value > Math.max(basis, pending)) stepping = false
+  }
+  onSteppingChanged: numberRow.trace("stepping")
+
+  // With KAIZIAN_SETTINGS_TRACE set (the Settings walk), every turn of the row goes to the
+  // log, so a slider that ends somewhere odd can be read back step by step.
+  readonly property bool traced: (Quickshell.env("KAIZIAN_SETTINGS_TRACE") || "") !== ""
+  function trace(what) {
+    if (traced) console.info("numberrow", JSON.stringify({ t: Date.now() / 1000, label: String(numberRow.label), what: what,
+      value: numberRow.value, pending: numberRow.pending, basis: numberRow.basis, stepping: numberRow.stepping }))
   }
 
   // A safety net under the rule above: once nothing has been written or read
@@ -40,7 +51,7 @@ Local.SettingRow {
   Timer {
     id: settle
     interval: 10000
-    onTriggered: if (numberRow.stepping && numberRow.value !== numberRow.pending) numberRow.stepping = false
+    onTriggered: if (numberRow.stepping && numberRow.value !== numberRow.pending) { numberRow.trace("settle"); numberRow.stepping = false }
   }
 
   // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
@@ -63,10 +74,12 @@ Local.SettingRow {
     numberRow.basis = numberRow.value
     numberRow.stepping = true
     settle.restart()
+    numberRow.trace("commit")
     numberRow.committed(wanted)
   }
 
   onNavStep: function(delta) {
+    numberRow.trace("key " + delta)
     numberRow.commit(numberRow.effective + delta * numberRow.step)
   }
 

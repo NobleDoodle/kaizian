@@ -48,6 +48,10 @@ if [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${OMACONTROL_WRITE:-} == 1 ]]; then
   omacontrol_trace_start=$EPOCHREALTIME
   printf '%s start %s\n' "$omacontrol_trace_start" "$*" >> "$KAIZIAN_SETTINGS_TRACE"
   trap 'printf "%s end %s %s\n" "$EPOCHREALTIME" "$?" "$*" >> "$KAIZIAN_SETTINGS_TRACE"' EXIT
+elif [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${1:-} == state ]]; then
+  # State reads, beside the writes rather than among them: when each left and landed.
+  printf '%s start %s\n' "$EPOCHREALTIME" "$*" >> "${KAIZIAN_SETTINGS_TRACE%.log}-reads.log"
+  trap 'printf "%s end %s %s\n" "$EPOCHREALTIME" "$?" "$*" >> "${KAIZIAN_SETTINGS_TRACE%.log}-reads.log"' EXIT
 fi
 
 OMACONTROL_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"

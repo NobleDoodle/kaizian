@@ -77,6 +77,8 @@ def run(*cmd, timeout=10):
 
 
 def record(page, row, label, kind, test, verdict, writes="", before="", after="", note=""):
+    with (OUT / "samples.log").open("a") as f:
+        f.write(json.dumps({"t": round(time.time(), 2), "result": [page, row, label, test, verdict, note]}) + "\n")
     fields = [page, row, label, kind, test, verdict, writes, before, after, note]
     line = "\t".join(str(f).replace("\t", " ").replace("\n", " ") for f in fields)
     with RESULTS.open("a") as f:
@@ -206,6 +208,11 @@ def settle(index, quiet=1.2, limit=15.0):
         if s:
             v = row_value(s, index)
             samples.append(v)
+            row = s["rows"][index] if index < len(s.get("rows", [])) else {}
+            with (OUT / "samples.log").open("a") as f:   # every sample, for reading a FAIL afterwards
+                f.write(json.dumps({"t": round(time.time(), 2), "page": s.get("page"), "row": index,
+                                    "value": v, "state": row.get("state"), "busy": s.get("busy"),
+                                    "queued": s.get("queued")}) + "\n")
             if v != last:
                 last, since = v, time.time()
             idle = not s.get("busy") and s.get("queued", 0) == 0
