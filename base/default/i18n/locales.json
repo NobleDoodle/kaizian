@@ -5,8 +5,7 @@
     "formatLocale": "en-US",
     "locale": "en_US.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://omarchy.org/"
+    "zeroDigit": "0"
   },
   "da": {
     "name": "Dansk",
@@ -14,8 +13,7 @@
     "formatLocale": "da-DK",
     "locale": "da_DK.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.dk/"
+    "zeroDigit": "0"
   },
   "ar": {
     "name": "العربية",
@@ -24,8 +22,7 @@
     "locale": "ar_AE.UTF-8",
     "direction": "rtl",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://omarchy.ae/"
+    "zeroDigit": "0"
   },
   "fi": {
     "name": "Suomi",
@@ -33,8 +30,7 @@
     "formatLocale": "fi-FI",
     "locale": "fi_FI.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.fi/"
+    "zeroDigit": "0"
   },
   "fr": {
     "name": "Français",
@@ -42,8 +38,7 @@
     "formatLocale": "fr-FR",
     "locale": "fr_FR.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.fr/"
+    "zeroDigit": "0"
   },
   "el": {
     "name": "Ελληνικά",
@@ -51,8 +46,7 @@
     "formatLocale": "el-GR",
     "locale": "el_GR.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.gr/"
+    "zeroDigit": "0"
   },
   "hu": {
     "name": "Magyar",
@@ -60,8 +54,7 @@
     "formatLocale": "hu-HU",
     "locale": "hu_HU.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.hu/"
+    "zeroDigit": "0"
   },
   "hi": {
     "name": "हिन्दी",
@@ -69,8 +62,7 @@
     "formatLocale": "hi-IN",
     "locale": "hi_IN.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://omarchy.in/"
+    "zeroDigit": "0"
   },
   "is": {
     "name": "Íslenska",
@@ -78,8 +70,7 @@
     "formatLocale": "is-IS",
     "locale": "is_IS.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.is/"
+    "zeroDigit": "0"
   },
   "ja": {
     "name": "日本語",
@@ -87,8 +78,7 @@
     "formatLocale": "ja-JP",
     "locale": "ja_JP.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://omarchy.jp/"
+    "zeroDigit": "0"
   },
   "ko": {
     "name": "한국어",
@@ -96,8 +86,7 @@
     "formatLocale": "ko-KR",
     "locale": "ko_KR.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://omarchy.kr/"
+    "zeroDigit": "0"
   },
   "es-MX": {
     "name": "Español (México)",
@@ -105,8 +94,7 @@
     "formatLocale": "es-MX",
     "locale": "es_MX.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://omarchy.mx/"
+    "zeroDigit": "0"
   },
   "fil": {
     "name": "Filipino",
@@ -114,8 +102,7 @@
     "formatLocale": "fil-PH",
     "locale": "fil_PH.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://omarchy.ph/"
+    "zeroDigit": "0"
   },
   "pt": {
     "name": "Português (Portugal)",
@@ -123,8 +110,7 @@
     "formatLocale": "pt-PT",
     "locale": "pt_PT.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.pt/"
+    "zeroDigit": "0"
   },
   "sv": {
     "name": "Svenska",
@@ -132,8 +118,7 @@
     "formatLocale": "sv-SE",
     "locale": "sv_SE.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.se/"
+    "zeroDigit": "0"
   },
   "tr": {
     "name": "Türkçe",
@@ -141,8 +126,7 @@
     "formatLocale": "tr-TR",
     "locale": "tr_TR.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.tr/"
+    "zeroDigit": "0"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -150,8 +134,7 @@
     "formatLocale": "vi-VN",
     "locale": "vi_VN.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://vi.omarchy.org/"
+    "zeroDigit": "0"
   },
   "ur": {
     "name": "اردو",
@@ -160,8 +143,7 @@
     "locale": "ur_PK.UTF-8",
     "direction": "rtl",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://ur.omarchy.org/"
+    "zeroDigit": "0"
   },
   "bn": {
     "name": "বাংলা",
@@ -169,8 +151,7 @@
     "formatLocale": "bn-BD",
     "locale": "bn_BD.UTF-8",
     "decimal": ".",
-    "zeroDigit": "০",
-    "site": "https://bn.omarchy.org/"
+    "zeroDigit": "০"
   },
   "ca": {
     "name": "Català",
@@ -178,8 +159,7 @@
     "formatLocale": "ca-AD",
     "locale": "ca_AD.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://ca.omarchy.org/"
+    "zeroDigit": "0"
   },
   "si": {
     "name": "සිංහල",
@@ -187,8 +167,7 @@
     "formatLocale": "si-LK",
     "locale": "si_LK.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://si.omarchy.org/"
+    "zeroDigit": "0"
   },
   "ta": {
     "name": "தமிழ்",
@@ -196,8 +175,7 @@
     "formatLocale": "ta-LK",
     "locale": "ta_LK.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://ta.omarchy.org/"
+    "zeroDigit": "0"
   },
   "th": {
     "name": "ไทย",
@@ -205,8 +183,7 @@
     "formatLocale": "th-TH",
     "locale": "th_TH.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://th.omarchy.org/"
+    "zeroDigit": "0"
   },
   "uz": {
     "name": "Oʻzbekcha",
@@ -214,8 +191,7 @@
     "formatLocale": "uz-UZ",
     "locale": "uz_UZ.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://uz.omarchy.org/"
+    "zeroDigit": "0"
   },
   "it": {
     "name": "Italiano",
@@ -223,8 +199,7 @@
     "formatLocale": "it-IT",
     "locale": "it_IT.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://it.omarchy.org/"
+    "zeroDigit": "0"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -233,7 +208,6 @@
     "locale": "zh_CN.UTF-8",
     "decimal": ".",
     "zeroDigit": "0",
-    "site": "https://zh.omarchy.org/",
     "font": "Maple Mono NF CN"
   },
   "pl": {
@@ -242,8 +216,7 @@
     "formatLocale": "pl-PL",
     "locale": "pl_PL.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://pl.omarchy.org/"
+    "zeroDigit": "0"
   },
   "lt": {
     "name": "Lietuvių",
@@ -251,8 +224,7 @@
     "formatLocale": "lt-LT",
     "locale": "lt_LT.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://lt.omarchy.org/"
+    "zeroDigit": "0"
   },
   "ga": {
     "name": "Gaeilge",
@@ -260,8 +232,7 @@
     "formatLocale": "ga-IE",
     "locale": "ga_IE.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://ga.omarchy.org/"
+    "zeroDigit": "0"
   },
   "nl": {
     "name": "Nederlands",
@@ -269,8 +240,7 @@
     "formatLocale": "nl-NL",
     "locale": "nl_NL.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://nl.omarchy.org/"
+    "zeroDigit": "0"
   },
   "no": {
     "name": "Norsk",
@@ -278,8 +248,7 @@
     "formatLocale": "nb-NO",
     "locale": "nb_NO.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://omarchy.no/"
+    "zeroDigit": "0"
   },
   "ru": {
     "name": "Русский",
@@ -287,8 +256,7 @@
     "formatLocale": "ru-RU",
     "locale": "ru_RU.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://ru.omarchy.org/"
+    "zeroDigit": "0"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -296,8 +264,7 @@
     "formatLocale": "id-ID",
     "locale": "id_ID.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://id.omarchy.org/"
+    "zeroDigit": "0"
   },
   "de": {
     "name": "Deutsch",
@@ -305,8 +272,7 @@
     "formatLocale": "de-DE",
     "locale": "de_DE.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://de.omarchy.org/"
+    "zeroDigit": "0"
   },
   "sw": {
     "name": "Kiswahili",
@@ -314,8 +280,7 @@
     "formatLocale": "sw-TZ",
     "locale": "sw_TZ.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://sw.omarchy.org/"
+    "zeroDigit": "0"
   },
   "fa": {
     "name": "فارسی",
@@ -324,8 +289,7 @@
     "locale": "fa_IR.UTF-8",
     "direction": "rtl",
     "decimal": "٫",
-    "zeroDigit": "۰",
-    "site": "https://fa.omarchy.org/"
+    "zeroDigit": "۰"
   },
   "ms": {
     "name": "Bahasa Melayu",
@@ -333,8 +297,7 @@
     "formatLocale": "ms-MY",
     "locale": "ms_MY.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://ms.omarchy.org/"
+    "zeroDigit": "0"
   },
   "uk": {
     "name": "Українська",
@@ -342,8 +305,7 @@
     "formatLocale": "uk-UA",
     "locale": "uk_UA.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://uk.omarchy.org/"
+    "zeroDigit": "0"
   },
   "ro": {
     "name": "Română",
@@ -351,8 +313,7 @@
     "formatLocale": "ro-RO",
     "locale": "ro_RO.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://ro.omarchy.org/"
+    "zeroDigit": "0"
   },
   "cs": {
     "name": "Čeština",
@@ -360,8 +321,7 @@
     "formatLocale": "cs-CZ",
     "locale": "cs_CZ.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://cs.omarchy.org/"
+    "zeroDigit": "0"
   },
   "sr": {
     "name": "Српски",
@@ -369,8 +329,7 @@
     "formatLocale": "sr-RS",
     "locale": "sr_RS.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://sr.omarchy.org/"
+    "zeroDigit": "0"
   },
   "he": {
     "name": "עברית",
@@ -379,8 +338,7 @@
     "locale": "he_IL.UTF-8",
     "direction": "rtl",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://he.omarchy.org/"
+    "zeroDigit": "0"
   },
   "bg": {
     "name": "Български",
@@ -388,8 +346,7 @@
     "formatLocale": "bg-BG",
     "locale": "bg_BG.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://bg.omarchy.org/"
+    "zeroDigit": "0"
   },
   "sk": {
     "name": "Slovenčina",
@@ -397,8 +354,7 @@
     "formatLocale": "sk-SK",
     "locale": "sk_SK.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://sk.omarchy.org/"
+    "zeroDigit": "0"
   },
   "hr": {
     "name": "Hrvatski",
@@ -406,8 +362,7 @@
     "formatLocale": "hr-HR",
     "locale": "hr_HR.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://hr.omarchy.org/"
+    "zeroDigit": "0"
   },
   "sl": {
     "name": "Slovenščina",
@@ -415,8 +370,7 @@
     "formatLocale": "sl-SI",
     "locale": "sl_SI.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://sl.omarchy.org/"
+    "zeroDigit": "0"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -424,8 +378,7 @@
     "formatLocale": "zh-TW",
     "locale": "zh_TW.UTF-8",
     "decimal": ".",
-    "zeroDigit": "0",
-    "site": "https://zh-tw.omarchy.org/"
+    "zeroDigit": "0"
   },
   "et": {
     "name": "Eesti",
@@ -433,8 +386,7 @@
     "formatLocale": "et-EE",
     "locale": "et_EE.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://et.omarchy.org/"
+    "zeroDigit": "0"
   },
   "lv": {
     "name": "Latviešu",
@@ -442,8 +394,7 @@
     "formatLocale": "lv-LV",
     "locale": "lv_LV.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://lv.omarchy.org/"
+    "zeroDigit": "0"
   },
   "pt-BR": {
     "name": "Português (Brasil)",
@@ -451,7 +402,6 @@
     "formatLocale": "pt-BR",
     "locale": "pt_BR.UTF-8",
     "decimal": ",",
-    "zeroDigit": "0",
-    "site": "https://pt-br.omarchy.org/"
+    "zeroDigit": "0"
   }
 }

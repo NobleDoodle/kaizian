@@ -339,6 +339,38 @@ if [[ $tree == "$REPO/base" ]]; then
     fi
 fi
 
+# ---- 9. No dependency on Omarchy's servers or repositories (roadmap 2H) -----------------------------------
+# Nothing Kaizian runs or builds may fetch from or call an Omarchy host or repository: omarchy.org and its
+# subdomains, any https://...omarchy.<tld>, omacom.io, and GitHub's omacom, omacom-io and basecamp
+# accounts. Credits are fine where nothing runs them: Markdown, NOTICE, the roadmap and comment lines.
+# url_pending lists what 2H still has to replace, as "file|text on the line"; an entry nothing matches
+# any more fails too, so the list only shrinks. Only for this repo, not an installed --tree.
+url_pattern='([a-z0-9-]+\.)*omarchy\.org|https?://([a-z0-9-]+\.)*omarchy\.[a-z]+|omacom\.io|github(usercontent)?\.com/(omacom|omacom-io|basecamp)/'
+url_pending=(
+    "extras/build.sh|github.com/omacom/"                                          # 2H: the app forks
+    "extras/build.sh|github.com/omacom-io/omacalc"                                # 2H: the app forks
+    "chroot/desktop.sh|omarchy-themes-backgrounds"                                # 2H: Kaizian's wallpapers
+    "image/cache-prime.sh|omarchy-themes-backgrounds"                             # 2H: Kaizian's wallpapers
+)
+if [[ $tree == "$REPO/base" ]]; then
+    hits=$(git -C "$REPO" grep -nIiE --untracked "$url_pattern" -- ':!*.md' ':!NOTICE' ':!ROADMAP.md' ':!tests/omarchy-baseline.tsv' ':!tests/menu-settings-audit.sh' |
+        grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//|--|;|\*|/\*|<!--)')
+    findings="" unused=""
+    while IFS= read -r hit; do
+        [[ -n $hit ]] || continue
+        file=${hit%%:*} ok=0
+        for entry in "${url_pending[@]}"; do
+            [[ $file == "${entry%%|*}" && $hit == *"${entry#*|}"* ]] && { ok=1; break; }
+        done
+        ((ok)) || findings+="$hit"$'\n'
+    done <<< "$hits"
+    for entry in "${url_pending[@]}"; do
+        grep -qF -- "${entry%%|*}:" <<< "$hits" && grep -F -- "${entry%%|*}:" <<< "$hits" | grep -qF -- "${entry#*|}" || unused+="$entry"$'\n'
+    done
+    none "no Omarchy hosts or repositories outside the 2H list" "${findings%$'\n'}"
+    none "the 2H list names only what is still there (remove done entries)" "${unused%$'\n'}"
+fi
+
 echo
 ((failures == 0)) && echo "menu-settings-audit: all passed" || echo "menu-settings-audit: $failures failed" >&2
 ((failures == 0))

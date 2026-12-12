@@ -5,7 +5,7 @@
 **Hide the bar widgets you rarely use behind one mark and reveal them on hover — a drawer that declutters a crowded bar.**
 
 [![tests](https://img.shields.io/github/actions/workflow/status/jrmmhm/omarchy-pocket/ci.yml?branch=main&style=flat&label=tests&logo=github&logoColor=white)](https://github.com/jrmmhm/omarchy-pocket/actions/workflows/ci.yml)
-[![Kaizian 4.x](https://img.shields.io/badge/Kaizian-4.x-1f6feb?style=flat)](https://omarchy.org)
+[![Kaizian](https://img.shields.io/badge/Kaizian-1f6feb?style=flat)](https://github.com/NobleDoodle/kaizian)
 [![bar widget](https://img.shields.io/badge/kind-bar--widget-8957e5?style=flat)](https://github.com/basecamp/omarchy)
 [![MIT](https://img.shields.io/badge/license-MIT-3fb950?style=flat)](LICENSE)
 

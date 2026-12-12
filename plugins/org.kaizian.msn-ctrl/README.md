@@ -2,7 +2,7 @@
 
 ![msn-ctrl: your wallpaper, a frosted strip of spaces, and the current space's windows laid out as they are tiled](preview.png)
 
-A macOS-style overview for [Kaizian](https://omarchy.org). Open it and your desktop becomes your own wallpaper, a frosted strip of spaces along the top, and the windows of the current space laid out exactly as they are tiled. Hover a window to see its title; click one to go to it. It runs inside the existing `kaizian-shell` process as a third-party plugin: no separate daemon, privileged installer, or Hyprland plugin to compile.
+A macOS-style overview for [Kaizian](https://github.com/NobleDoodle/kaizian). Open it and your desktop becomes your own wallpaper, a frosted strip of spaces along the top, and the windows of the current space laid out exactly as they are tiled. Hover a window to see its title; click one to go to it. It runs inside the existing `kaizian-shell` process as a third-party plugin: no separate daemon, privileged installer, or Hyprland plugin to compile.
 
 msn-ctrl is a redesigned fork of [Mission Control](https://github.com/rmacy/omarchy-mission-control) by Ryan Macy (MIT), whose window model, space management, bar widget, and Alt-Tab switcher it builds on. See [What is different from Mission Control](#what-is-different-from-mission-control) and [Credits](#credits).
 

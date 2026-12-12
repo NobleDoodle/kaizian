@@ -15,7 +15,7 @@ description: >
 
 # Kaizian Skill
 
-Manage Kaizian systems: [Omarchy](https://omarchy.org/) 4.6, the agentic Hyprland desktop, on Debian 13 (trixie), renamed and restyled as Kaizian. Read [`kaizian.md`](kaizian.md) before running an Omarchy command you haven't seen work here, installing software, or following advice written for Omarchy on Arch.
+Manage Kaizian systems: an agentic Hyprland desktop on Debian 13 (trixie) that grew out of Omarchy. Read [`kaizian.md`](kaizian.md) before running a command you haven't seen work here, installing software, or following advice written for Omarchy on Arch.
 
 This skill is for end-user customization on installed systems.
 It is not for contributing to Kaizian source code.

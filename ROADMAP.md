@@ -32,7 +32,7 @@ It reaches people three ways, all built from the same packages:
 | Phase | Status | Focus | Lanes that run in parallel | Gate to close |
 |---|---|---|---|---|
 | **Done** | Complete | Foundations: Debian port, signed APT repo, `kaizian-hyprbars`, in-tree base, build cache, two alpha releases | — | — |
-| **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk | No Omarchy outside NOTICE and the shim; every menu and Settings route works on bare metal |
+| **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk · 2H cut Omarchy dependencies | No Omarchy outside NOTICE and the shim; no dependency on Omarchy's projects or servers; every menu and Settings route works on bare metal |
 | **3** | Next | Kaizian's own packages | 3A Kaizian packages (one lane, split by package) | Every Kaizian file installed and updated by `apt` |
 | **4** | Planned | Floating Mode zones, plugin manager, app forks | 4A Floating Mode · 4B plugin manager · 4C forks | Each lane's own definition of done |
 | **5** | Planned | New ways in: install on Debian, live session, ISO from the repo | 5A install on Debian · 5B live session · 5C ISO from the repo | All three ways in install the same packages and pass their tests |
@@ -60,6 +60,7 @@ Phases overlap. A lane that needs nothing from the phases before it may start ea
 | 2E Third-party packages | `debs/`, `extras/` | Everything (nothing there carries Omarchy names) | 5C |
 | 2F Rename | One area per window | Lanes outside the frozen area | 2G; 3A |
 | 2G Full walk | The whole desktop, read-mostly | 3A build setup; 5A/5B spikes that need no final names | Phase 2 closes |
+| 2H Cut dependencies | `extras/` sources, wallpapers, runtime URLs; new Kaizian repositories | Everything; app forks one at a time, coordinated with 2E | Phase 2 closes (the walk in 2G covers the DNS check) |
 
 ### Phases 3–5 lane map
 
@@ -119,7 +120,7 @@ Package what [extras/build.sh](extras/build.sh) builds as `.deb`s in the signed 
 - [x] **First:** `ghostty` (default terminal; heavy Zig build; needs security updates), `xdg-terminal-exec` (`0.14.4`, newer than Debian's `0.12.3`, replacing today's `dpkg-divert`), `gpu-screen-recorder` (its `cap_sys_admin` capability set in `postinst`). [debs/pack-extras.sh](debs/pack-extras.sh) packs every built piece by [debs/extras.list](debs/extras.list); the image installs the packages, so dpkg owns their files.
 - [ ] Limine as a package (pinned, replacing the git clone in the image build; its EFI binary moves out of `/usr/local`, so `limine-snapper-sync` and the installer change with it: VM test).
 - [x] **Then:** `qtengine`, `capitaine-cursors`, `herdr`, `tzupdate`, `kaizian-disktree`.
-- [x] **Migrated apps**, from pinned upstream plus Kaizian's patches as `kaizian-hyprbars` is built: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver` (with `ttfx`). Forking stays a separate decision (4C). Packed as named; `ttfx` is its own package.
+- [x] **Migrated apps**, from pinned upstream plus Kaizian's patches as `kaizian-hyprbars` is built (their sources move to Kaizian forks in 2H): `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver` (with `ttfx`). Forking is 2H's job. Packed as named; `ttfx` is its own package.
 - [ ] Publish: `debs/publish.sh build dev` with the packed extras (then test, stable), so `kaizian-update` updates them on installed machines (alpha installs are not migrated: see 3A).
 - [x] **Not packaged:** AI agent installers and `openclaw` (fast-moving; AI is optional), Helix and hex (upstream ships `.deb`s), Zen (fast releases; keep the verified installer), vendor apt repositories (Brave, Chrome, Edge, Vivaldi, Firefox, mise, Sublime Text) kept pinned with verified keyrings. The Zed and Emacs presets are scripts only and fold into `kaizian-desktop` (3A). `kaizian-quickshell` stays on demand only.
 
@@ -139,7 +140,26 @@ Scripted, one commit per area, tests and a VM install after each step:
 - [ ] Expand [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh) and [apps/settings/tests/run.sh](apps/settings/tests/run.sh) to cover what the walk found.
 - [ ] Install from a cache-backed ISO on bare metal and verify cleanly.
 
-**Phase 2 is done when** Omarchy appears only in NOTICE and the shim, no Arch tooling remains, every menu and Settings route works, and a bare-metal install passes.
+### 2H Cut Every Dependency on Omarchy *(Gate)*
+Goal: Kaizian builds, installs and runs with nothing fetched from, called on or named after Omarchy's projects, servers or repositories. Upstream credit stays in [NOTICE](NOTICE) (the MIT license requires it), and the compatibility shim stays for third-party plugins (it is Kaizian's code, not a dependency). Inventory taken on `dev` at `5dac118`:
+- [ ] **Apps built from Omarchy's repositories:** [extras/build.sh](extras/build.sh) fetches pinned tarballs from `omacom/*`: `omarchy-screensaver`, `ttfx`, `omacalc` (`omacom-io`), `omasnap`, `plain`, `omawrite`, `aether` (plus the prebuilt `aether` binary from its releases). For each: fork into a Kaizian repository under its Kaizian name (`kaizian-screensaver`, `kaizian-snap`, `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`; `ttfx` keeps its name), build from the fork, or replace or drop the app. A fork carries Kaizian's names throughout (see 4C) and keeps upstream's license and credit. Third-party sources (`scottjones/omarchy-emacs`) are fine as upstream but get the same review.
+- [ ] **Wallpapers:** [chroot/desktop.sh](chroot/desktop.sh) downloads `omacom/omarchy-themes-backgrounds` and deletes the Omarchy-branded images. Host Kaizian's own wallpaper set (licenses checked per image) and build from it; drop the clean-themes deletion list once nothing Omarchy-branded can arrive.
+- [ ] **Themes in-tree:** review `base/themes` (upstream's themes, MIT): keep, re-credit in NOTICE or replace; no theme names or `authorUrl` pointing at Omarchy (`kaizian-theme-set-obsidian`).
+- [x] **Omarchy's servers, called at runtime:**
+  - [x] Geolocation `geo.omarchy.org`: weather location ([base/bin/kaizian-weather-location](base/bin/kaizian-weather-location), the weather panel) and the timezone guess in [base/install/provisioning/setup-form.sh](base/install/provisioning/setup-form.sh). Move to a neutral provider or Kaizian's own endpoint. *(One helper, `kaizian-geolocate`, asks ipinfo.io's free tier; the provider is chosen there only. Still open: say in Settings › Weather that auto-detect sends the network's public address to it.)*
+  - [x] Connectivity check `ping.omacom.io` in NetworkManager's config and the network panel's captive-portal URL: use Debian's or a Kaizian endpoint. *(Debian's `network-manager-config-connectivity-debian` is now in the desktop list, so NetworkManager checks `network-test.debian.org` (the image installed no check before); the panel's sign-in link uses the same URL; the unused Omarchy config is gone.)*
+- [x] **Links to Omarchy's sites:** `omarchy.org/themes` in `kaizian-theme-install`, about 40 `*.omarchy.org` and country-domain links in `base/default/i18n/locales.json`, polkit `vendor_url`s. Point them at Kaizian's pages or remove them. *(The language list's `site` links were unused and are gone; the theme catalog pointer is dropped; polkit, Obsidian and plugin README links go to Kaizian's repository.)*
+- [ ] **Kaizian's own Omarchy-named repositories:** the LocalSend controller comes from the `omarchy-localsend` repository; rename it (GitHub redirects old URLs) along with its next release (2F item).
+- [x] **Examples and help text** that suggest `omarchy-*` repository names (`kaizian-plugin-add`, `kaizian-theme-install`, `kaizian-games-vibes-install`): Kaizian names.
+- [x] **Old experiment:** `tests/kaizian-trial*.sh` (and `server-run.sh --trial`) cloned Omarchy 4.6 to stage it on Debian: removed.
+- [ ] **Agent skill prose:** [skills/kaizian/kaizian.md](skills/kaizian/kaizian.md) still says everything underneath keeps Omarchy's names, which the rename made untrue; rewrite with the 2F prose pass.
+- [x] **Speed test:** the panel ran `/usr/lib/kaizian/speedtest`, which nothing shipped (upstream's client measured against `speed.omarchy.org`). Kaizian's own client, [files/kaizian-speedtest](files/kaizian-speedtest), measures against Cloudflare's public speed test with parallel streams (2 s warm-up, 5 s window); the image installs it. Package it with the desktop pieces in 3A.
+- [x] **Time servers:** the unused `timesyncd` drop-in naming `ntp.omarchy.org` is gone; Debian's own pool is the fallback.
+- [x] **Guard:** check 9 of [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh) fails on any Omarchy host or GitHub account (omacom, omacom-io, basecamp) outside Markdown, NOTICE, the roadmap and comment lines. Its `url_pending` list names what 2H still has to replace (app sources, wallpapers, the speed test) and fails on entries that no longer match, so it only shrinks.
+
+**2H is done when** a clean ISO build, run with outbound access limited to Debian, Kaizian's repositories and the pinned third-party sources, succeeds, and an installed system makes no request to an Omarchy host (checked with a VM's DNS log over a full menu and Settings walk).
+
+**Phase 2 is done when** Omarchy appears only in NOTICE and the shim, nothing is fetched from or called on Omarchy's projects or servers (2H), no Arch tooling remains, every menu and Settings route works, and a bare-metal install passes.
 
 ---
 
@@ -193,7 +213,7 @@ Floating Mode as intentional and polished as tiling, for people coming from Wind
 - [ ] Package 2F's shim as the optional, removable `kaizian-compat`.
 
 ### 4C App Forks, Only Where Needed
-- [ ] Fork an app into a Kaizian repository only when its Debian or Qt 6.8 patches cannot go upstream, or Kaizian needs features upstream will not take. Until then the 2E packages build pinned upstream releases with Kaizian's patches.
+- [ ] Apps from Omarchy's repositories are forked (or replaced) in 2H. For other upstream apps, fork into a Kaizian repository only when its Debian or Qt 6.8 patches cannot go upstream, or Kaizian needs features upstream will not take; until then the 2E packages build pinned upstream releases with Kaizian's patches.
 - [ ] A fork carries Kaizian's names throughout: binaries, `.desktop` files, window titles, icons, About. Names: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver`, `kaizian-disktree`.
 
 ---

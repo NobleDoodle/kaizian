@@ -2,7 +2,7 @@
 
 # kaizian:summary=Install a game into Game Vibes from a git repository
 # kaizian:args=[git-repo-url]
-# kaizian:examples=kaizian games vibes install https://github.com/example/omarchy-snake-game.git
+# kaizian:examples=kaizian games vibes install https://github.com/example/snake-game.git
 
 # A game someone shares is a git repository with the game's index.html at its
 # root, as the kaizian-make-game skill makes them. It's cloned into ~/Games/vibes, named
