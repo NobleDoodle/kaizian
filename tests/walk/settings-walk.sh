@@ -5,6 +5,9 @@
 # environment, detached; the results go to the walk's receiver at the end.
 set -u
 U=http://10.0.2.2:8765 R=http://10.0.2.2:8766
+# A Settings left open by an earlier walk runs the code it was started with, and
+# kaizian-settings hands every page to a running copy: it goes before its files do.
+pkill -f "qs .*-p $HOME/kz/apps/settings" 2>/dev/null; sleep 1
 rm -rf ~/kz ~/settings-walk && mkdir -p ~/kz ~/settings-walk
 curl -fsS $U/kaizian-walk.tgz | tar -xz -C ~/kz || { echo "settings-walk: fetch failed"; exit 1; }
 ln -sfn ~/kz/base/shell/Commons ~/kz/apps/settings/Commons
@@ -23,7 +26,7 @@ env -i "${vars[@]}" qs -p /usr/share/kaizian/settings ipc call settings close >/
 env -i "${vars[@]}" kaizian-toggle-idle stay-awake >/dev/null 2>&1
 env -i "${vars[@]}" WALK_IN_THROWAWAY_VM=1 KAIZIAN_SETTINGS_DIR="$HOME/kz/apps/settings" \
   KAIZIAN_SETTINGS_TRACE="$HOME/settings-walk/trace.log" YDOTOOL_SOCKET=/tmp/.ydotool_socket \
-  setsid nohup bash -c 'python3 ~/kz/tests/walk/settings-walk.py "$@"; tar -czf /tmp/settings-walk.tgz -C ~ settings-walk &&
+  setsid nohup bash -c 'python3 ~/kz/tests/walk/settings-walk.py "$@"; qs -p ~/kz/apps/settings ipc call settings close >/dev/null 2>&1; tar -czf /tmp/settings-walk.tgz -C ~ settings-walk &&
     curl -fsS --max-time 120 -T /tmp/settings-walk.tgz '"$R"'/walk-settings-$(date +%H%M%S).tgz && echo uploaded' _ "$@" \
   > ~/settings-walk.log 2>&1 < /dev/null &
 sleep 5; echo "settings walk started, log ~/settings-walk.log"; tail -3 ~/settings-walk.log
