@@ -419,7 +419,7 @@ mkdir -p "$NEXT_THEME_PATH" && chmod 0755 "$NEXT_THEME_PATH"
 
 # Copy official theme first, then overlay the user's theme on top
 cp -r "$KAIZIAN_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
-# The stills, intros and loops ship from omarchy-themes-backgrounds,
+# The stills, intros and loops ship from kaizian-wallpapers,
 # kaizian-themes-intros and kaizian-themes-loops into the installed tree, never
 # the git checkout, so a dev-linked $KAIZIAN_PATH takes them from there.
 packaged_backgrounds="$KAIZIAN_PACKAGED_THEMES_PATH/$THEME_NAME/backgrounds"

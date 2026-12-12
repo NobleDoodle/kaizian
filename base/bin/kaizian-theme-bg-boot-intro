@@ -40,7 +40,7 @@ resolve_intro() {
 # Preparation is speculative: the selected staged clip is compared again by OWE.
 prepare_theme_intro() {
   local theme="$1" background remembered name source intro
-  # A dev-linked $KAIZIAN_PATH has no stills; omarchy-themes-backgrounds installs them here.
+  # A dev-linked $KAIZIAN_PATH has no stills; kaizian-wallpapers installs them here.
   local packaged_themes=${KAIZIAN_PACKAGED_THEMES_PATH:-/usr/share/kaizian/themes}
   local -a names=()
   [[ -n $theme && $theme != .* && $theme != */* ]] || return 0

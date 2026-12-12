@@ -4,7 +4,7 @@
 # kaizian:args=<theme-dir>
 # kaizian:hidden=true
 
-# A theme with no backgrounds of its own, because omarchy-themes-backgrounds
+# A theme with no backgrounds of its own, because kaizian-wallpapers
 # isn't installed or the theme ships none, still gets one: the Kaizian mark in
 # the theme's accent, centered on its background color, as backgrounds/kaizian.png.
 

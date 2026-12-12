@@ -17,19 +17,19 @@ mkdir -p "$OUT"
 
 # name | version | source (url, or git+url#tag) | sha256 (tarball) or commit (git)
 PIECES=(
-  "omarchy-screensaver|1.3.1|https://github.com/omacom/omarchy-screensaver/archive/refs/tags/v1.3.1.tar.gz|7bd9b75abc4fea072f63dec3a8fc339eee282bd1aca148a27a979766b657ff61"
-  "ttfx|0.5.1|https://github.com/omacom/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
+  "omarchy-screensaver|1.3.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1.tar.gz|c3b453149fc2df801b27cea892a3f599ad84549258f56c8dff977914be35b9b6"
+  "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
-  "omacalc|0.4.2|https://github.com/omacom-io/omacalc/archive/refs/tags/v0.4.2.tar.gz|0d95efcefd22b44c74f502587dc81f21f6dc0e9f46d84117ca8a060f828eb380"
-  "omasnap|1.27.0|https://github.com/omacom/omasnap/archive/refs/tags/v1.27.0.tar.gz|9e5000be952a8204328c470f20c1309d501eb995ea04c9d1f9508ee978d58540"
-  "plain|0.4.2|https://github.com/omacom/plain/archive/refs/tags/v0.4.2.tar.gz|8984138430ed98ddfb2b5b4237301efc3102890299635107a6842d7a57694658"
+  "omacalc|0.4.2|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2.tar.gz|1075d3dcc65c6cb5bfecc439278ec65c45324ef3f1b37069a876fbd4bc87ff99"
+  "omasnap|1.27.0|https://github.com/NobleDoodle/kaizian-snap/archive/refs/tags/v1.27.0.tar.gz|5572e8f57290fb1aa12997c59cf68c2091bc26e4938593bde336f75eafd24d9d"
+  "plain|0.4.2|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2.tar.gz|97377ba975c74b9f0fd3f91da3fd9bfcb1dacdcf059bd1b0b503408fb3ec8a2e"
   "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
   "ghostty|1.4.0|https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz|cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005"
   "omazed|2.3.0|https://github.com/aps6/omazed/archive/refs/tags/v2.3.0.tar.gz|1018b89cb5bc0e559dc2a5524ea789c317b51df416a634f2d5d1710b2ea9f659"
   "omarchy-emacs|1.10.1|https://github.com/scottjones/omarchy-emacs/archive/refs/tags/v1.10.1.tar.gz|c3c106ca3fb8a90c2132916f5ddd7e7fb8d8b504025c841f676a9502c31a9a49"
   "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
-  "omawrite|0.7.9|https://github.com/omacom/omawrite/archive/refs/tags/v0.7.9.tar.gz|8982f6dde55472aa29168d0b0d66e34229e9ec54ab2ef2e8160a4d70de35ebd7"
-  "aether|4.33.0|https://github.com/omacom/aether/archive/refs/tags/v4.33.0.tar.gz|0063835c6c7b8d5325d2e002c1bbf4bf5c3d5a4a3df93538423f0617c62bb9cf"
+  "omawrite|0.7.9|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9.tar.gz|11db271a0e3227bcf9a6d3fef8e79f8bb92af51b512d1c980b10709294e6c63f"
+  "aether|4.33.0|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0.tar.gz|437ca89a56cc3e02dcd806eecd202b42e6c50beaff277c95a2724fa3fb29ffa1"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
@@ -258,8 +258,9 @@ install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-emacs/LICENSE"
 EOS
     ;;
     aether) cat <<'EOS'
-# Upstream's own release binary (Aether's CI): needs glibc >= 2.34 and WebKitGTK 4.1, both in Debian 13.
-curl -fsSL -o /tmp/aether-bin https://github.com/omacom/aether/releases/download/v4.33.0/aether-linux-amd64
+# Upstream's own release binary (Aether's CI), the same bytes on Kaizian's fork: needs glibc >= 2.34
+# and WebKitGTK 4.1, both in Debian 13.
+curl -fsSL -o /tmp/aether-bin https://github.com/NobleDoodle/kaizian-aether/releases/download/v4.33.0/aether-linux-amd64
 echo "756a1a443a1a2f93ed88af2a0abf2d4bcb1ab560057b6cc1ea53d0900991c641  /tmp/aether-bin" | sha256sum -c -
 install -D -m 0755 /tmp/aether-bin "$R/usr/bin/aether"
 install -D -m 0644 build/linux/aether.desktop "$R/usr/share/applications/aether.desktop"

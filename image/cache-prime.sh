@@ -38,8 +38,8 @@ fetch_if_missing() {
 
 fetch_if_missing "https://github.com/ryanoasis/nerd-fonts/releases/download/$NF_VER/JetBrainsMono.tar.xz" \
     "$NF_SHA" "JetBrainsMono-$NF_VER.tar.xz"
-fetch_if_missing "https://github.com/omacom/omarchy-themes-backgrounds/archive/refs/tags/v$BG_VER.tar.gz" \
-    "$BG_SHA" "omarchy-themes-backgrounds-$BG_VER.tar.gz"
+fetch_if_missing "https://github.com/NobleDoodle/kaizian-wallpapers/archive/refs/tags/v$BG_VER.tar.gz" \
+    "$BG_SHA" "kaizian-wallpapers-$BG_VER.tar.gz"
 fetch_if_missing "https://github.com/localsend/localsend/releases/download/v$LOCALSEND_VER/LocalSend-$LOCALSEND_VER-linux-x86-64.deb" \
     "$LOCALSEND_SHA" "LocalSend-$LOCALSEND_VER-linux-x86-64.deb"
 

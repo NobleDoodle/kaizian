@@ -347,10 +347,6 @@ fi
 # any more fails too, so the list only shrinks. Only for this repo, not an installed --tree.
 url_pattern='([a-z0-9-]+\.)*omarchy\.org|https?://([a-z0-9-]+\.)*omarchy\.[a-z]+|omacom\.io|github(usercontent)?\.com/(omacom|omacom-io|basecamp)/'
 url_pending=(
-    "extras/build.sh|github.com/omacom/"                                          # 2H: the app forks
-    "extras/build.sh|github.com/omacom-io/omacalc"                                # 2H: the app forks
-    "chroot/desktop.sh|omarchy-themes-backgrounds"                                # 2H: Kaizian's wallpapers
-    "image/cache-prime.sh|omarchy-themes-backgrounds"                             # 2H: Kaizian's wallpapers
 )
 if [[ $tree == "$REPO/base" ]]; then
     hits=$(git -C "$REPO" grep -nIiE --untracked "$url_pattern" -- ':!*.md' ':!NOTICE' ':!ROADMAP.md' ':!tests/omarchy-baseline.tsv' ':!tests/menu-settings-audit.sh' |
