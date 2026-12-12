@@ -19,4 +19,3 @@
 /usr/local/sbin/kaizian-snapshot-restore /usr/sbin/kaizian-snapshot-restore
 /usr/local/sbin/kaizian-factory-restore /usr/sbin/kaizian-factory-restore
 /usr/local/lib/kaizian                  /usr/lib/kaizian
-/usr/local/share/limine                 /usr/lib/kaizian/limine

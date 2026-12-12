@@ -86,8 +86,10 @@ edit:kaizian-snapshots  /etc/default/snapper
 
 # ---- kaizian-boot-limine ----------------------------------------------------------------------------
 kaizian-boot-limine  /usr/local/sbin/limine-snapper-sync
-kaizian-boot-limine  /usr/local/share/limine
-kaizian-boot-limine  /usr/local/share/limine/**
+kaizian-boot-limine  /usr/lib/kaizian/limine
+kaizian-boot-limine  /usr/lib/kaizian/limine/**
+kaizian-boot-limine  /usr/share/doc/kaizian-boot-limine
+kaizian-boot-limine  /usr/share/doc/kaizian-boot-limine/**
 kaizian-boot-limine  /etc/initramfs
 kaizian-boot-limine  /etc/initramfs/post-update.d
 kaizian-boot-limine  /etc/kernel/postrm.d

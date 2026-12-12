@@ -40,7 +40,9 @@ exec 9>/run/limine-snapper-sync.lock
 flock 9
 
 # ---- 1. Limine's EFI binary, also as the firmware's fallback loader --------------------
-EFI_SRC=/usr/local/share/limine/BOOTX64.EFI
+# Where kaizian-boot-limine puts it; the alpha images put it in /usr/local.
+EFI_SRC=/usr/lib/kaizian/limine/BOOTX64.EFI
+[[ -f $EFI_SRC ]] || EFI_SRC=/usr/local/share/limine/BOOTX64.EFI
 if [[ -f $EFI_SRC ]]; then
     for d in EFI/limine EFI/BOOT; do
         mkdir -p "$ESP/$d"

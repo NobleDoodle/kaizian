@@ -95,10 +95,7 @@ install_core() {
 KAIZIAN_TREE=$(awk -F= '/^[A-Z]+=\/usr\/share\/[a-z]+$/ { print $2; exit }' "$HERE/chroot/desktop.sh")
 [[ -d $HERE/base/shell && $KAIZIAN_TREE == /usr/share/* ]] || die "no desktop tree path in chroot/desktop.sh"
 
-# Limine as pinned in versions.env: the branch must still be at the pinned commit.
-[[ $(git ls-remote https://github.com/limine-bootloader/limine.git "refs/heads/$LIMINE_BRANCH" | cut -f1) == "$LIMINE_COMMIT" ]] ||
-    die "Limine's $LIMINE_BRANCH has moved past $LIMINE_COMMIT: update versions.env"
-LIMINE_BRANCH=$LIMINE_BRANCH
+# Limine as pinned in versions.env (system_limine fetches and checks the tag itself).
 
 # In image.sh's order (chroot/image.sh), the steps that install Kaizian's own files.
 system_cmdline
@@ -127,7 +124,7 @@ printf '# Kaizian: keep the console clear between the splash and the desktop\nke
 put hw-report.sh /usr/share/kaizian/hw-report.sh
 /usr/lib/kaizian/kaizian-art mark 256 /usr/share/pixmaps/kaizian.png
 
-[[ $(sha256sum /usr/local/share/limine/BOOTX64.EFI | cut -d' ' -f1) == "$LIMINE_SHA256" ]] ||
+[[ $(sha256sum /usr/lib/kaizian/limine/BOOTX64.EFI | cut -d' ' -f1) == "$LIMINE_SHA256" ]] ||
     die "Limine's BOOTX64.EFI is not the pinned $LIMINE_SHA256"
 
 # ---- 4. the state after, sorted into packages -------------------------------------------------

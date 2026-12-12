@@ -76,44 +76,39 @@ CMDLINE="$CMDLINE"
 EOF
 }
 
-# Limine's EFI binary: from the build cache, else the newest vX.x-binary branch (or
-# LIMINE_BRANCH). Sets LIMINE_VERSION.
+# Limine's EFI binary: the release pinned in debs/versions.env (LIMINE_TAG, its commit and the
+# binary's sha256), from the build cache when that holds the same binary. It goes to
+# /usr/lib/kaizian/limine (Debian leaves /usr/local to the administrator), where
+# limine-snapper-sync copies it to the ESP. Sets LIMINE_VERSION.
+LIMINE_DIR=/usr/lib/kaizian/limine
 system_limine() {
-    local tmp br
-    local -a limine_branches
-    LIMINE_VERSION=""
-    if [[ ${REFRESH_CACHE:-0} != 1 && -s $BUILD_CACHE/limine/BOOTX64.EFI && -s $BUILD_CACHE/limine/VERSION ]]; then
-        read -r LIMINE_VERSION < "$BUILD_CACHE/limine/VERSION" || true
-        if [[ -n $LIMINE_VERSION ]]; then
-            info "Limine from cache ($LIMINE_VERSION)"
-            install -D -m 0644 "$BUILD_CACHE/limine/BOOTX64.EFI" /usr/local/share/limine/BOOTX64.EFI
-            echo "$LIMINE_VERSION" > /usr/local/share/limine/VERSION
-        fi
-    fi
-    if [[ ! -s /usr/local/share/limine/BOOTX64.EFI ]]; then
-        log "Fetching Limine..."
-        LIMINE_URL=https://github.com/limine-bootloader/limine.git
-        mapfile -t limine_branches < <(
-            [[ -n ${LIMINE_BRANCH:-} ]] && echo "$LIMINE_BRANCH"
-            git ls-remote --heads "$LIMINE_URL" 'v*.x-binary' 2>/dev/null | sed 's|.*refs/heads/||' | sort -Vr
-        )
-        tmp=$(mktemp -d); LIMINE_VERSION=""
-        for br in "${limine_branches[@]}"; do
-            rm -rf "$tmp/limine"
-            if git clone --quiet --depth 1 --branch "$br" "$LIMINE_URL" "$tmp/limine" 2>/dev/null && [[ -f $tmp/limine/BOOTX64.EFI ]]; then
-                LIMINE_VERSION=$br; break
-            fi
-        done
-        [[ -n $LIMINE_VERSION ]] || die "No Limine binary branch could be downloaded. Set LIMINE_BRANCH and retry."
-        info "Limine from $LIMINE_VERSION"
-        install -D -m 0644 "$tmp/limine/BOOTX64.EFI" /usr/local/share/limine/BOOTX64.EFI
-        echo "$LIMINE_VERSION" > /usr/local/share/limine/VERSION
+    local tmp LIMINE_TAG LIMINE_COMMIT LIMINE_SHA256
+    eval "$(grep -E '^LIMINE_(TAG|COMMIT|SHA256)=[A-Za-z0-9._-]+$' "$HERE/debs/versions.env")"
+    [[ -n ${LIMINE_TAG:-} && -n ${LIMINE_COMMIT:-} && -n ${LIMINE_SHA256:-} ]] || die "no Limine pin in debs/versions.env"
+    LIMINE_VERSION=$LIMINE_TAG
+    limine_pinned() { [[ -s $1 && $(sha256sum "$1" | cut -d' ' -f1) == "$LIMINE_SHA256" ]]; }
+    if [[ ${REFRESH_CACHE:-0} != 1 ]] && limine_pinned "$BUILD_CACHE/limine/BOOTX64.EFI"; then
+        info "Limine $LIMINE_TAG from cache"
+        install -D -m 0644 "$BUILD_CACHE/limine/BOOTX64.EFI" "$LIMINE_DIR/BOOTX64.EFI"
+    else
+        log "Fetching Limine $LIMINE_TAG..."
+        tmp=$(mktemp -d)
+        git clone --quiet --depth 1 --branch "$LIMINE_TAG" https://github.com/limine-bootloader/limine.git "$tmp/limine" ||
+            die "could not download Limine $LIMINE_TAG"
+        [[ $(git -C "$tmp/limine" rev-parse HEAD) == "$LIMINE_COMMIT" ]] || die "Limine $LIMINE_TAG is not the pinned commit $LIMINE_COMMIT"
+        limine_pinned "$tmp/limine/BOOTX64.EFI" || die "Limine's BOOTX64.EFI is not the pinned $LIMINE_SHA256"
+        install -D -m 0644 "$tmp/limine/BOOTX64.EFI" "$LIMINE_DIR/BOOTX64.EFI"
+        install -D -m 0644 "$tmp/limine/LICENSE" /usr/share/doc/kaizian-boot-limine/LIMINE-LICENSE
         if [[ -d $BUILD_CACHE ]]; then
             install -D -m 0644 "$tmp/limine/BOOTX64.EFI" "$BUILD_CACHE/limine/BOOTX64.EFI"
-            echo "$LIMINE_VERSION" > "$BUILD_CACHE/limine/VERSION"
+            install -D -m 0644 "$tmp/limine/LICENSE" "$BUILD_CACHE/limine/LICENSE"
         fi
         rm -rf "$tmp"
     fi
+    [[ -f /usr/share/doc/kaizian-boot-limine/LIMINE-LICENSE || ! -f $BUILD_CACHE/limine/LICENSE ]] ||
+        install -D -m 0644 "$BUILD_CACHE/limine/LICENSE" /usr/share/doc/kaizian-boot-limine/LIMINE-LICENSE
+    echo "$LIMINE_TAG" > "$LIMINE_DIR/VERSION"
+    limine_pinned "$LIMINE_DIR/BOOTX64.EFI" || die "Limine's installed BOOTX64.EFI is not the pinned one"
 }
 
 # Firmware, microcode and video drivers for every machine Kaizian may land on.
