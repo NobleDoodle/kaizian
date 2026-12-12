@@ -10,10 +10,10 @@ curl -fsS $U/kaizian-walk.tgz | tar -xz -C ~/kz || { echo "settings-walk: fetch 
 ln -sfn ~/kz/base/shell/Commons ~/kz/apps/settings/Commons
 ln -sfn ~/kz/base/shell/Ui ~/kz/apps/settings/Ui
 pid=$(pgrep -n -f kaizian/shell) || { echo "settings-walk: no desktop session"; exit 1; }
+# The session's whole environment: a filtered one lost LIBGL_ALWAYS_SOFTWARE, which a VM
+# without 3D needs, and Settings never mapped its window.
 vars=()
-while IFS= read -r -d '' kv; do
-  case $kv in HOME=*|USER=*|LOGNAME=*|PATH=*|LANG=*|LC_*=*|XDG_*=*|WAYLAND_DISPLAY=*|HYPRLAND_INSTANCE_SIGNATURE=*|DBUS_SESSION_BUS_ADDRESS=*|KAIZIAN_*=*) vars+=("$kv") ;; esac
-done < /proc/$pid/environ
+while IFS= read -r -d '' kv; do vars+=("$kv"); done < /proc/$pid/environ
 # ydotool is not in the image (only an optional extra names it): the VM gets it from apt.
 command -v ydotoold >/dev/null || echo kaizian | sudo -S apt-get install -y -q ydotool >/dev/null 2>&1
 command -v ydotoold >/dev/null || { echo "settings-walk: could not install ydotool"; exit 1; }
