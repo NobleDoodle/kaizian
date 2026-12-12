@@ -69,7 +69,7 @@ Switching your **default file manager** updates folder opens (`inode/directory`)
 - **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine; toggle it with `Super+Ctrl` or right `Ctrl+Alt`, or turn it off cleanly.
 - **Optional AI (`kaizian ai`)** — Keep coding agents one key away, or run `kaizian ai off` to remove AI from the bar, launchers, shortcuts, and Install menu without uninstalling anything.
 - **Debian 13 Foundation & Bootable Snapshots** — Installed offline from a self-contained squashfs image onto LUKS2-encrypted Btrfs. Every `apt` run creates pre/post Snapper snapshots synced into the Limine boot menu (`apt-snapper`, `limine-snapper-sync`). Flatpak with Flathub is configured; `snapd` is pinned out.
-- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, `msn-ctrl`, LocalSend panel, Lockscreen Settings (`org.kaizian.lockscreen`), `disktree`, Omasnap (screenshots), Omacalc, Omawrite, and Aether.
+- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, `msn-ctrl`, LocalSend panel, Lockscreen Settings (`org.kaizian.lockscreen`), `disktree`, Snap (screenshots), Calculator, Write, and Aether.
 
 ---
 

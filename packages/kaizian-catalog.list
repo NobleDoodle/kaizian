@@ -119,7 +119,7 @@ power-profiles-daemon          apt                 power-profiles-daemon
 kaizian-screensaver            build                                               # Rust, Debian backports toolchain
 kaizian-themes-intros          dropped                                             # not shipped on Kaizian
 kaizian-themes-loops           dropped                                             # not shipped on Kaizian
-omasnap                        build                                               # 1.27.0, CMake against Debian's Qt 6.8 and layer-shell-qt
+kaizian-snap                   build                                               # 1.27.0, CMake against Debian's Qt 6.8 and layer-shell-qt
 omaview                        dropped                                             # not shipped on Kaizian
 kaizian-write                  build                                               # 0.7.9, CMake against Debian's Qt 6.8
 owe                            dropped                                             # not shipped on Kaizian

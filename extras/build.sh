@@ -21,8 +21,8 @@ PIECES=(
   "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
   "kaizian-calc|0.4.2+kaizian.1|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2-kaizian.1.tar.gz|42eeb1ea70642ff8c9c589aaf075dfcb29e69ca2d2d6b27b8db2717fe1be93ad"
-  "omasnap|1.27.0|https://github.com/NobleDoodle/kaizian-snap/archive/refs/tags/v1.27.0.tar.gz|5572e8f57290fb1aa12997c59cf68c2091bc26e4938593bde336f75eafd24d9d"
-  "plain|0.4.2|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2.tar.gz|97377ba975c74b9f0fd3f91da3fd9bfcb1dacdcf059bd1b0b503408fb3ec8a2e"
+  "kaizian-snap|1.27.0+kaizian.1|https://github.com/NobleDoodle/kaizian-snap/archive/refs/tags/v1.27.0-kaizian.1.tar.gz|f4cc81911fbad1512d85c00d63466ca8b482407621c89d3d27534d19a98f054c"
+  "plain|0.4.2+kaizian.1|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2-kaizian.1.tar.gz|7cd67963551d9f886b8891ada14359acc831d218e3edc5a7c9cbdbbedd22dda0"
   "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
   "ghostty|1.4.0|https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz|cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005"
   "omazed|2.3.0|https://github.com/aps6/omazed/archive/refs/tags/v2.3.0.tar.gz|1018b89cb5bc0e559dc2a5524ea789c317b51df416a634f2d5d1710b2ea9f659"
@@ -44,7 +44,7 @@ builddeps() {
         tzupdate)            echo "pkg-config ; cargo rustc" ;;
         ttfx)                echo "pkg-config ; cargo rustc" ;;
         kaizian-calc|kaizian-write)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
-        omasnap)             echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
+        kaizian-snap)        echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
         ghostty)             echo "pkg-config xz-utils gettext minisign pandoc libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libonig-dev libbz2-dev libx11-dev libwayland-dev wayland-protocols libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev zlib1g-dev libpixman-1-dev libglib2.0-dev ;" ;;
@@ -102,45 +102,28 @@ install -D -m 0644 "pkgbuild/$NAME.desktop" "$R/usr/share/applications/$NAME.des
 echo "qt6-wayland" >> /out/DEPENDS.extra
 EOS
     ;;
-    omasnap) cat <<'EOS'
-# Omarchy's screenshot and annotation tool (kaizian-capture-screenshot runs it). Upstream
-# asks for Qt >= 6.8, layer-shell-qt and the staging ext-image-copy-capture protocols:
-# Debian 13 has all three, and Hyprland 0.55 offers the protocols. The tarball unpacks as
-# /src here, not omasnap-<version>, so the version is passed in.
-# QImage::flipped() is Qt 6.9; Qt 6.8's mirrored(horizontal, vertical) does the same.
-sed -i -e 's/\.flipped(Qt::Vertical)/.mirrored(false, true)/g' -e 's/\.flipped(Qt::Horizontal)/.mirrored(true, false)/g' src/stitch.cpp
-! grep -n 'flipped(Qt::' src/*.cpp || { echo "flipped() patch did not apply"; exit 1; }
-echo "patched: stitch.cpp (QImage::flipped -> mirrored, Qt 6.8)"
-# Debian 13 has layer-shell-qt 6.3.4: no Window::setScreen (6.4) and no setActivateOnShow.
-# The QWindow's own screen with ScreenFromQWindow places the overlay the same way; the
-# overlay already takes exclusive keyboard focus, which Hyprland gives it as it maps.
-sed -i -e 's|^  layerWindow->setScreen(targetScreen);$|  window->setScreen(targetScreen);\n  layerWindow->setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow);|' \
-       -e '/^  layerWindow->setActivateOnShow(true);$/d' src/main.cpp
-grep -q 'setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow)' src/main.cpp && ! grep -n 'setActivateOnShow\|layerWindow->setScreen(' src/main.cpp ||
-    { echo "layer-shell-qt 6.3 patch did not apply"; exit 1; }
-echo "patched: main.cpp (layer-shell-qt 6.3 screen placement)"
-# Qt 6.8's offscreen backing store is Format_RGB32 (no alpha) where Qt 6.9+'s keeps it:
-# the repaint check compares alpha only when the backing store has an alpha channel.
-f=tests/editor-smoke.cpp
-sed -i -e 's|^    if (shown.size() != fresh.size())$|    const bool storeHasAlpha = static_cast<QImage *>(device)->hasAlphaChannel();\n    if (shown.size() != fresh.size())|' \
-       -e 's|^            std::abs(qAlpha(was\[x\]) - qAlpha(want\[x\])) > slop)$|            (storeHasAlpha \&\& std::abs(qAlpha(was[x]) - qAlpha(want[x])) > slop))|' "$f"
-[[ "$(grep -c 'storeHasAlpha' "$f")" == 2 ]] || { echo "offscreen alpha test patch did not apply"; exit 1; }
-echo "patched: tests/editor-smoke.cpp (Qt 6.8 offscreen backing store has no alpha)"
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DOMASNAP_VERSION="$VER"
+    kaizian-snap) cat <<'EOS'
+# Kaizian's screenshot and annotation tool (kaizian-capture-screenshot runs it), from Kaizian's
+# fork, which carries the Debian 13 fixes (Qt 6.8, layer-shell-qt 6.3). It needs Qt >= 6.8,
+# layer-shell-qt and the staging ext-image-copy-capture protocols: Debian 13 has all three,
+# and Hyprland 0.55 offers the protocols. The tarball unpacks as /src here, not
+# kaizian-snap-<version>, so the version is passed in.
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DKAIZIAN_SNAP_VERSION="$VER"
 cmake --build build -j3 -- -k 0      # -k 0: every compile error at once, not the first
 # Upstream's own smoke suite, offscreen, as the Arch package's check() runs it.
 rt=$(mktemp -d); QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 XDG_RUNTIME_DIR=$rt ctest --test-dir build --output-on-failure --no-tests=error
 DESTDIR="$R" cmake --install build
-install -D -m 0644 README.md "$R/usr/share/doc/omasnap/README.md"
-install -D -m 0644 LICENSE "$R/usr/share/doc/omasnap/LICENSE"
+install -D -m 0644 README.md "$R/usr/share/doc/kaizian-snap/README.md"
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-snap/LICENSE"
 # Run, not linked: OCR (tesseract), the clipboard (wl-copy), Open (xdg-open), Wayland Qt.
 echo "qt6-wayland tesseract-ocr tesseract-ocr-eng wl-clipboard xdg-utils" >> /out/DEPENDS.extra
 EOS
     ;;
     plain) cat <<'EOS'
-# Omarchy's default text editor. Its version comes from the source folder's name
-# (plain-<version>), so it builds from a copy named that way.
-cp -a . "/tmp/plain-$VER" && cd "/tmp/plain-$VER"
+# Kaizian's default text editor (Kaizian's fork of Plain). Its version comes from the source folder's name
+# (plain-<version>), so it builds from a copy named that way: the upstream version, without
+# the fork's +kaizian.N (plain's CMake reads digits and dots only).
+cp -a . "/tmp/plain-${VER%%+*}" && cd "/tmp/plain-${VER%%+*}"
 # Its tests sort names naturally (file9 before file10), which Qt's collator does in a real
 # locale but not in the container's C locale, as on any desktop: test in en_US.UTF-8.
 sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen && locale-gen >/dev/null

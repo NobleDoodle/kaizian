@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>Omasnap</title>
+  <title>Screenshot</title>
   <desc>A dark screen seen from the front, with a region selected by crop corners: the region lifts off as a snap with a hard shadow, marked by an annotation arrow.</desc>
   <defs>
     <linearGradient id="snap" x1="0" y1="0" x2="1" y2="1">

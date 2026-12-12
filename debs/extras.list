@@ -13,7 +13,7 @@ qtengine                  qtengine              1     libs      Qt platform them
 capitaine-cursors         capitaine-cursors     1     x11       Capitaine cursor theme (Kaizian's default cursor)
 ttfx                      ttfx                  1     utils     Terminal text effects (lock screen designs)
 disktree-bin              kaizian-disktree      1     utils     Disk usage viewer
-omasnap                   kaizian-snap          1     graphics  Screenshot, annotation and OCR tool
+kaizian-snap              kaizian-snap          1     graphics  Screenshot, annotation and OCR tool
 plain                     kaizian-plain         1     editors   Plain text editor (Kaizian's default editor)
 kaizian-calc              kaizian-calc          1     math      Calculator
 kaizian-write             kaizian-write         1     editors   Distraction-free writing app
