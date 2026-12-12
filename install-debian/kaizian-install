@@ -1,0 +1,889 @@
+#!/usr/bin/env bash
+# kaizian-install: turn a plain Debian 13 (trixie, amd64) install into Kaizian (ROADMAP 7A).
+# ALPHA: this script and kaizian-uninstall stay alpha whatever Kaizian's own release stage is,
+# until ROADMAP Phase 7 is revisited. Do not drop the label with a release.
+# Detects first, then runs the image's own steps (chroot/system.sh, desktop.sh, defaults.sh,
+# look.sh) on the running system, then sets up each chosen account. install-debian/DESIGN.md
+# has the stages, what is reused and the risks.
+#
+#   kaizian-install --dry-run            detect and print the plan; changes nothing, needs no root
+#   kaizian-install [options]            install (root)
+#
+# Options:
+#   --boot keep|limine        keep the boot loader Debian set up (default), or switch to Limine
+#   --splash on|off           with --boot keep: Kaizian's Plymouth splash under GRUB, which also
+#                             asks for the disk password (default on)
+#   --snapshots auto|off      Snapper on a Btrfs root (auto, the default) or never
+#   --source local|repo       local: the image's copy steps plus the .debs in out/debs (default
+#                             until 3A's packages are published); repo: apt install kaizian
+#   --channel stable|test|dev Kaizian's APT channel (default stable)
+#   --user NAME               set up this account (repeatable; default: the account that ran
+#                             sudo, else the only person's account)
+#   --replace-dm              hand sign-in over from the current display manager to greetd
+#   --yes                     do not ask before changing the system
+set -Eeuo pipefail
+export LC_ALL=C
+
+HERE=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)
+export KAIZIAN_PLAIN=1
+# shellcheck source=../lib/common.sh
+source "$HERE/lib/common.sh"
+
+# ---- Settings ---------------------------------------------------------------------------
+SUITE=trixie
+STAGE=alpha                                  # fixed here, not by Kaizian's release (ROADMAP 7)
+LIMINE_ESP_MIN=$((3 * 1024 * 1024 * 1024))   # the ISO's ESP: Limine reads a kernel copy per snapshot from FAT
+ESP_SNAPSHOT_FLOOR=$((1024 * 1024 * 1024))   # under this, Limine has no room for snapshot entries at all
+ROOT_FREE_MIN=$((12 * 1024 * 1024 * 1024))   # the desktop, its Recommends and the extras
+LOG=/var/log/kaizian-install.log
+MARKER=/etc/kaizian/install-debian     # this script ran here (a rerun resumes; an ISO install has none)
+STATE=/var/lib/kaizian-install         # the system as it was, for kaizian-uninstall (root only)
+UNINSTALL=/usr/local/sbin/kaizian-uninstall
+# The desktop tree's path, through debs/paths.env (rename step 3 changes it there once).
+KAIZIAN_TREE=
+# shellcheck source=../debs/paths.env
+[[ -r $HERE/debs/paths.env ]] && source "$HERE/debs/paths.env"
+[[ -n $KAIZIAN_TREE ]] ||
+    KAIZIAN_TREE=$(sed -n 's|^[A-Z_]*=\(/usr/share/[a-z]*\)$|\1|p' "$HERE/chroot/desktop.sh" | head -n1)
+
+dry_run=0 boot=keep splash=on snapshots=auto source=local channel=stable replace_dm=0 assume_yes=0
+users=()
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
+while (($#)); do
+    case $1 in
+        --dry-run) dry_run=1 ;;
+        --boot) boot=${2:-}; shift ;;
+        --snapshots) snapshots=${2:-}; shift ;;
+        --splash) splash=${2:-}; shift ;;
+        --source) source=${2:-}; shift ;;
+        --channel) channel=${2:-}; shift ;;
+        --user) users+=("${2:-}"); shift ;;
+        --replace-dm) replace_dm=1 ;;
+        --yes | -y) assume_yes=1 ;;
+        -h | --help) usage 0 ;;
+        *) echo "kaizian-install: unknown option '$1'" >&2; usage ;;
+    esac
+    shift
+done
+[[ $boot =~ ^(keep|limine)$ ]] || die "--boot is keep or limine (got '$boot')"
+[[ $snapshots =~ ^(auto|off)$ ]] || die "--snapshots is auto or off (got '$snapshots')"
+[[ $splash =~ ^(on|off)$ ]] || die "--splash is on or off (got '$splash')"
+[[ $source =~ ^(local|repo)$ ]] || die "--source is local or repo (got '$source')"
+[[ $channel =~ ^(stable|test|dev)$ ]] || die "--channel is stable, test or dev (got '$channel')"
+
+# ---- Report helpers ---------------------------------------------------------------------
+refusals=() stops=() notes=() plan=()
+refuse() { refusals+=("$*"); }      # not Debian 13 amd64, or no target at all: never runs
+stop() { stops+=("$*"); }           # a choice the owner must make first (an option says how)
+note() { notes+=("$*"); }
+step() { plan+=("$*"); }
+gib() { awk -v b="${1:-0}" 'BEGIN { printf "%.1f GiB", b / 1073741824 }'; }
+has_pkg() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii* ]]; }
+
+# ---- 1. Detection -----------------------------------------------------------------------
+detect_os() {
+    OS_ID="" OS_VERSION_ID="" OS_CODENAME="" OS_PRETTY="" RERUN=no
+    local osr=/etc/os-release
+    # A run of this script that stopped part way: system_identity already moved Debian's
+    # os-release aside (.base-files), and the marker says it was this script, not an ISO.
+    if [[ -f $MARKER && -r /usr/lib/os-release.base-files ]]; then osr=/usr/lib/os-release.base-files; RERUN=yes; fi
+    [[ -f $MARKER ]] && RERUN=yes
+    if [[ -r $osr ]]; then
+        # shellcheck disable=SC1090
+        OS_ID=$(. "$osr" && echo "${ID:-}")
+        # shellcheck disable=SC1090
+        OS_VERSION_ID=$(. "$osr" && echo "${VERSION_ID:-}")
+        # shellcheck disable=SC1090
+        OS_CODENAME=$(. "$osr" && echo "${VERSION_CODENAME:-}")
+        # shellcheck disable=SC1090
+        OS_PRETTY=$(. "$osr" && echo "${PRETTY_NAME:-$ID}")
+    fi
+    DEBIAN_VERSION=$(cat /etc/debian_version 2>/dev/null || true)
+    ARCH=$(dpkg --print-architecture 2>/dev/null || echo "none (no dpkg)")
+    MACHINE=$(uname -m)
+    if [[ -z $OS_ID ]]; then
+        refuse "no /etc/os-release: not a Debian system"
+    elif [[ $RERUN == no && ( $OS_ID == kaizian || -e /etc/kaizian/image ) ]]; then
+        refuse "this is already Kaizian ($OS_PRETTY). Alpha installs are not converted: reinstall from a later ISO"
+    elif [[ $OS_ID != debian ]]; then
+        refuse "$OS_PRETTY is not Debian: kaizian-install runs on Debian 13 (trixie) only"
+    elif [[ $OS_VERSION_ID != 13 || $OS_CODENAME != trixie ]]; then
+        refuse "$OS_PRETTY is not Debian 13 (trixie): VERSION_ID='$OS_VERSION_ID', codename '$OS_CODENAME'"
+    fi
+    [[ $ARCH == amd64 && $MACHINE == x86_64 ]] ||
+        refuse "architecture $ARCH ($MACHINE) is not amd64: Kaizian is built for amd64 only"
+}
+
+# A container is no target (nothing of it boots), but the rest is still read, so a dry run in
+# one shows the whole report.
+detect_virt() {
+    VIRT=$(systemd-detect-virt 2>/dev/null || true); VIRT=${VIRT:-none}
+    [[ $VIRT == none ]] && VIRT="no virtualization"
+    if systemd-detect-virt -cq 2>/dev/null || [[ -f /.dockerenv || -f /run/.containerenv ]]; then
+        [[ $VIRT == "no virtualization" ]] && VIRT=container
+        # Tests only: run the install stages in a throwaway container (nothing there boots).
+        if [[ ${KZ_INSTALL_TEST_CONTAINER:-} == 1 ]]; then
+            note "container ($VIRT), allowed by KZ_INSTALL_TEST_CONTAINER=1: a test of the install stages, not an install"
+            return 0
+        fi
+        refuse "this is a container ($VIRT): Kaizian needs a machine or VM that boots on its own"
+    fi
+}
+
+detect_firmware() {
+    if [[ -d /sys/firmware/efi ]]; then FIRMWARE=UEFI; else FIRMWARE=BIOS; fi
+    SECURE_BOOT=unknown
+    if [[ $FIRMWARE == UEFI ]]; then
+        local sb
+        sb=$(compgen -G '/sys/firmware/efi/efivars/SecureBoot-*' | head -n1 || true)
+        if [[ -n $sb && -r $sb ]]; then
+            [[ $(od -An -tu1 -j4 -N1 "$sb" 2>/dev/null | tr -d ' ') == 1 ]] && SECURE_BOOT=on || SECURE_BOOT=off
+        elif command -v mokutil >/dev/null; then
+            [[ $(mokutil --sb-state 2>/dev/null) == *enabled* ]] && SECURE_BOOT=on || SECURE_BOOT=off
+        fi
+    else
+        SECURE_BOOT=n/a
+    fi
+    BOOTLOADER=none
+    # The metapackage, or only -bin/-signed as Debian's cloud images install it.
+    local g
+    for g in grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed; do has_pkg "$g" && BOOTLOADER=grub-efi; done
+    for g in grub-pc grub-pc-bin; do has_pkg "$g" && [[ $FIRMWARE == BIOS ]] && BOOTLOADER=grub-pc; done
+    has_pkg systemd-boot && BOOTLOADER="${BOOTLOADER/none/}${BOOTLOADER:+ }systemd-boot"
+    BOOTLOADER=${BOOTLOADER# }
+}
+
+detect_disks() {
+    ROOT_SRC=$(findmnt -no SOURCE / 2>/dev/null || true)
+    ROOT_FS=$(findmnt -no FSTYPE / 2>/dev/null || true)
+    ROOT_DEV=${ROOT_SRC%%\[*}
+    ROOT_SUBVOL=""
+    [[ $ROOT_FS == btrfs ]] && ROOT_SUBVOL=$(findmnt -no OPTIONS / | tr ',' '\n' | sed -n 's/^subvol=//p')
+    ROOT_FREE=$(df -B1 --output=avail / 2>/dev/null | tail -n1 | tr -d ' ')
+    BOOT_SEPARATE=no
+    findmnt -no SOURCE /boot >/dev/null 2>&1 && BOOT_SEPARATE="yes ($(findmnt -no FSTYPE /boot))"
+    # Encryption: any crypt device under the root filesystem (LUKS, LUKS under LVM, ...).
+    ENCRYPTED=no
+    if [[ -b $ROOT_DEV ]] && grep -qx crypt <<< "$(lsblk -s -no TYPE "$ROOT_DEV" 2>/dev/null)"; then ENCRYPTED=yes; fi
+    # /boot inside the encrypted disk: GRUB itself asks for the password, in text, before any splash.
+    BOOT_ENCRYPTED=no
+    local boot_dev; boot_dev=$(findmnt -no SOURCE -T /boot 2>/dev/null || true); boot_dev=${boot_dev%%\[*}
+    if [[ -b $boot_dev ]] && grep -qx crypt <<< "$(lsblk -s -no TYPE "$boot_dev" 2>/dev/null)"; then BOOT_ENCRYPTED=yes; fi
+    # ESP: wherever Debian mounted the vfat ESP.
+    ESP_MNT="" ESP_DEV="" ESP_SIZE=0 ESP_FREE=0
+    local m
+    for m in /boot/efi /efi /boot; do
+        if [[ $(findmnt -no FSTYPE "$m" 2>/dev/null) == vfat ]]; then
+            ESP_MNT=$m; ESP_DEV=$(findmnt -no SOURCE "$m"); break
+        fi
+    done
+    if [[ -n $ESP_DEV ]]; then
+        ESP_SIZE=$(lsblk -bdno SIZE "$ESP_DEV" 2>/dev/null || echo 0)
+        ESP_FREE=$(df -B1 --output=avail "$ESP_MNT" | tail -n1 | tr -d ' ')
+    fi
+}
+
+detect_desktop() {
+    DM_UNIT=$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)
+    DM=none
+    [[ -n $DM_UNIT && -e $DM_UNIT ]] && DM=$(basename "$DM_UNIT" .service)
+    DMS_INSTALLED=()
+    local p
+    for p in gdm3 sddm lightdm lxdm slim xdm nodm greetd ly; do has_pkg "$p" && DMS_INSTALLED+=("$p"); done
+    SESSIONS=()
+    local f
+    for f in /usr/share/xsessions/*.desktop /usr/share/wayland-sessions/*.desktop; do
+        [[ -f $f ]] || continue
+        f=$(basename "$f" .desktop)
+        [[ " ${SESSIONS[*]} " == *" $f "* ]] || SESSIONS+=("$f")   # X11 and Wayland often share a name
+    done
+    # Desktop environments, not the language tasks (Debian's live images install all of those).
+    DESKTOP_TASKS=()
+    for p in gnome kde xfce lxde lxqt cinnamon mate gnome-flashback; do
+        if has_pkg "task-$p-desktop"; then DESKTOP_TASKS+=("task-$p-desktop"); fi
+    done
+}
+
+detect_system() {
+    NETWORK=()
+    systemctl is-enabled -q NetworkManager 2>/dev/null && NETWORK+=(NetworkManager)
+    systemctl is-enabled -q systemd-networkd 2>/dev/null && NETWORK+=(systemd-networkd)
+    grep -qsE '^\s*(auto|allow-hotplug)\s+[^l]' /etc/network/interfaces && NETWORK+=(ifupdown)
+    ((${#NETWORK[@]})) || NETWORK=(none)
+    SSHD=no
+    { systemctl is-enabled -q ssh.service || systemctl is-enabled -q ssh.socket; } 2>/dev/null && SSHD=yes
+    [[ -n ${SSH_CONNECTION:-} ]] && SSHD="$SSHD (this session is over SSH)"
+    # NVIDIA: PCI display controllers (class 0x03....) from vendor 0x10de.
+    NVIDIA=no
+    local d
+    for d in /sys/bus/pci/devices/*; do
+        [[ $(cat "$d/vendor" 2>/dev/null) == 0x10de && $(cat "$d/class" 2>/dev/null) == 0x03* ]] && NVIDIA=yes
+    done
+    MEM=$(awk '/^MemTotal:/ { print $2 * 1024 }' /proc/meminfo)
+    # Debian's cloud kernel has no display drivers (no /dev/dri): Hyprland cannot start on it.
+    KERNEL=$(uname -r) KERNEL_CLOUD=no
+    if [[ $KERNEL == *-cloud-amd64 ]] || has_pkg linux-image-cloud-amd64; then KERNEL_CLOUD=yes; fi
+    detect_apt
+    [[ -n $APT_HAVE ]] || note "apt has no index files yet (apt-get update never ran): the sources are checked again after the first update"
+}
+
+# What the image's sources have that this system may lack (from apt's downloaded indexes).
+detect_apt() {
+    local c
+    APT_BACKPORTS=no APT_COMPONENTS_MISSING=() APT_HAVE=""
+    command -v apt-get >/dev/null || return 0
+    APT_HAVE=$(apt-get indextargets --format '$(CODENAME) $(COMPONENT)' 2>/dev/null | sort -u || true)
+    grep -q "^${SUITE}-backports " <<< "$APT_HAVE" && APT_BACKPORTS=yes
+    for c in main contrib non-free non-free-firmware; do
+        grep -qx "$SUITE $c" <<< "$APT_HAVE" || APT_COMPONENTS_MISSING+=("$c")
+    done
+    return 0
+}
+
+detect_users() {
+    PEOPLE=()
+    local name uid home shell
+    while IFS=: read -r name _ uid _ _ home shell; do
+        ((uid >= 1000 && uid < 60000)) || continue
+        [[ $shell == */nologin || $shell == */false || ! -d $home ]] && continue
+        PEOPLE+=("$name")
+    done < <(getent passwd)
+    if ((${#users[@]} == 0)); then
+        if [[ -n ${SUDO_USER:-} && $SUDO_USER != root ]]; then users=("$SUDO_USER")
+        elif ((${#PEOPLE[@]} == 1)); then users=("${PEOPLE[0]}")
+        fi
+    fi
+    local u
+    for u in "${users[@]}"; do
+        getent passwd "$u" >/dev/null || refuse "--user $u: no such account"
+    done
+}
+
+detect_sources() {
+    LOCAL_DEBS=()
+    local deb
+    # Only the apps 3A packages so far; each one found replaces the image's copy of it.
+    for deb in "$HERE"/out/debs/kaizian-{settings,welcome}_*_all.deb; do [[ -f $deb ]] && LOCAL_DEBS+=("$deb"); done
+    EXTRAS=no
+    compgen -G "$HERE/extras-bin/*/root" >/dev/null || compgen -G "$HERE/extras-debs/*.deb" >/dev/null && EXTRAS=yes
+    # The functions this script calls (2D): a rename or split shows here, before anything runs.
+    FUNCS_MISSING=()
+    local f
+    (
+        # shellcheck source=../chroot/look.sh
+        source "$HERE/chroot/look.sh"
+        # shellcheck source=../chroot/system.sh
+        source "$HERE/chroot/system.sh"
+        # shellcheck source=../chroot/desktop.sh
+        source "$HERE/chroot/desktop.sh"
+        # shellcheck source=../chroot/defaults.sh
+        source "$HERE/chroot/defaults.sh"
+        for f in "${REUSED[@]}"; do declare -F "$f" >/dev/null || echo "$f"; done
+    ) > "${TMPDIR:-/tmp}/kz-install-funcs.$$" 2>/dev/null || true
+    mapfile -t FUNCS_MISSING < "${TMPDIR:-/tmp}/kz-install-funcs.$$"
+    rm -f "${TMPDIR:-/tmp}/kz-install-funcs.$$"
+    ((${#FUNCS_MISSING[@]} == 0)) || refuse "the image's functions changed (missing: ${FUNCS_MISSING[*]}): update kaizian-install"
+}
+
+# The image's functions run here, in this order (see DESIGN.md "Reused").
+REUSED=(look_art_tools system_plymouth system_cmdline look_check_initramfs system_kernel system_kaizian_repo system_desktop_base system_desktop_extras
+    desktop_packages desktop_tree desktop_wire desktop_skills desktop_settings_app desktop_welcome_app
+    desktop_system_config desktop_fetched desktop_extras desktop_vendor desktop_skel
+    defaults_system desktop_resolved system_greetd system_snapper
+    system_identity system_services system_check desktop_user)
+
+# ---- 2. Decisions -----------------------------------------------------------------------
+decide() {
+    ((EUID == 0)) || ((dry_run)) || refuse "run as root (sudo kaizian-install), or with --dry-run to only see the plan"
+    ((EUID == 0)) || note "not root: encryption, Secure Boot and some sizes may read as unknown"
+
+    # Snapshots: Btrfs root only.
+    SNAP=off SNAP_WHY="--snapshots off"
+    if [[ $snapshots == auto ]]; then
+        if [[ $ROOT_FS != btrfs ]]; then
+            SNAP_WHY="the root filesystem is $ROOT_FS, not Btrfs: Snapper needs Btrfs (Debian's default is ext4)"
+        elif [[ -z $ROOT_SUBVOL || $ROOT_SUBVOL == / ]]; then
+            SNAP_WHY="root is the top of the Btrfs volume, not a subvolume: a rollback could not swap it"
+        else
+            SNAP=on SNAP_WHY="Btrfs root in subvolume $ROOT_SUBVOL"
+        fi
+    fi
+
+    # Boot.
+    if [[ $boot == limine ]]; then
+        [[ $FIRMWARE == UEFI ]] || stop "--boot limine needs UEFI; this machine boots with BIOS. Use --boot keep"
+        [[ $SECURE_BOOT == on ]] && stop "--boot limine: Secure Boot is on and Limine is not signed. Turn it off in the firmware or use --boot keep"
+        [[ $ROOT_FS == btrfs ]] || stop "--boot limine: Kaizian's Limine menu boots Btrfs snapshots; the root is $ROOT_FS. Use --boot keep"
+        [[ -n $ESP_MNT ]] || stop "--boot limine: no mounted ESP found"
+        if [[ -n $ESP_MNT ]] && ((ESP_SIZE < ESP_SNAPSHOT_FLOOR)); then
+            stop "--boot limine: the ESP is $(gib "$ESP_SIZE"); Limine needs kernels on it and snapshot copies need $(gib "$LIMINE_ESP_MIN"). Use --boot keep (snapshots still work, rolled back with snapper undochange)"
+        elif [[ -n $ESP_MNT ]] && ((ESP_SIZE < LIMINE_ESP_MIN)); then
+            note "the ESP is $(gib "$ESP_SIZE") (the ISO makes $(gib "$LIMINE_ESP_MIN")): Limine would boot, with few or no snapshot entries"
+        fi
+        stop "--boot limine is not implemented in this first version (the ESP moves to /boot, GRUB is removed): use --boot keep for now"
+    fi
+    if [[ $boot == keep ]]; then
+        if [[ $SNAP == on ]]; then
+            note "boot stays with ${BOOTLOADER:-the current boot loader}: snapshots have no boot entries; roll back with snapper undochange (or boot a rescue medium)"
+        fi
+        [[ $BOOT_SEPARATE == yes* && $ROOT_FS == btrfs ]] &&
+            note "/boot is a separate filesystem: a snapshot rollback does not roll back kernels"
+    fi
+
+    [[ $BOOT_ENCRYPTED == yes && $boot == keep && $splash == on ]] &&
+        note "/boot is inside the encrypted disk: GRUB asks for the disk password in text mode; the splash shows only after it"
+
+    # Sign-in: greetd, autologin only behind a disk password.
+    AUTOLOGIN=no
+    if [[ $ENCRYPTED == yes ]]; then
+        ((${#users[@]} == 1)) && AUTOLOGIN=yes ||
+            note "encrypted disk, but not exactly one account to set up: no automatic first sign-in"
+    else
+        note "the disk is not encrypted: no automatic first sign-in (the disk password is what identifies the owner)"
+    fi
+    if [[ $DM != none && $DM != greetd ]]; then
+        if ((replace_dm)); then
+            note "sign-in moves from $DM to greetd at the next boot ($DM stays installed, disabled)"
+        else
+            stop "the display manager is $DM. Kaizian signs in through greetd, which shows only the Kaizian session: rerun with --replace-dm to hand over (undo: systemctl enable -f $DM.service)"
+        fi
+    fi
+    local others=()
+    local s
+    for s in "${SESSIONS[@]}"; do [[ $s == hyprland* ]] || others+=("$s"); done
+    if ((${#others[@]})); then
+        note "other desktops installed (${others[*]}): they stay, but Kaizian's system-wide settings (default apps, environment, masked user units such as mako) reach their sessions too, and greetd starts only Kaizian"
+    fi
+
+    # Room and network.
+    ((ROOT_FREE >= ROOT_FREE_MIN)) ||
+        stop "/ has $(gib "$ROOT_FREE") free; the desktop needs about $(gib "$ROOT_FREE_MIN")"
+    ((MEM >= 2 * 1024 * 1024 * 1024)) || note "$(gib "$MEM") of memory: the desktop wants 4 GiB or more"
+    [[ $KERNEL_CLOUD == yes ]] &&
+        note "the kernel is Debian's cloud kernel ($KERNEL), which has no display drivers: Debian's generic kernel replaces it (a reboot finishes the switch)"
+    [[ $NVIDIA == yes ]] &&
+        note "NVIDIA GPU: this version does not install the proprietary driver (the image's system_nvidia plus machine.sh's module options); Hyprland runs on nouveau until then"
+    [[ $SSHD == yes* ]] &&
+        note "an SSH server is enabled: the firewall Kaizian turns on (ufw, deny incoming) gets an SSH rule so this machine stays reachable"
+    [[ " ${NETWORK[*]} " == *" ifupdown "* ]] &&
+        note "ifupdown manages a network interface: NetworkManager leaves it alone, so the network panel will not show it until it moves to NetworkManager"
+    [[ " ${NETWORK[*]} " == *" systemd-networkd "* ]] &&
+        note "systemd-networkd is enabled: it and NetworkManager would both configure interfaces"
+
+    # Source of Kaizian's packages.
+    if [[ $source == local ]]; then
+        ((${#LOCAL_DEBS[@]})) || note "no packages in out/debs (debs/build.sh settings welcome): Settings and Welcome are copied as the image copies them"
+        [[ $EXTRAS == yes ]] || note "no extras-bin/ or extras-debs/ here (extras/build.sh): Ghostty, the screensaver, the recorder and the migrated apps are left out"
+    fi
+    ((${#users[@]})) || stop "no account to set up: name one with --user (people here: ${PEOPLE[*]:-none})"
+}
+
+# ---- 3. The plan ------------------------------------------------------------------------
+make_plan() {
+    local add=()
+    if [[ -s $STATE/before/packages ]] && ! uninstalled_since_record; then
+        step "Record of the system from before: kept from the first run ($STATE)"
+    else
+        step "Record the system as it is in $STATE (packages, /etc, files in /usr and /opt, groups, each account's settings), then install $UNINSTALL"
+    fi
+    [[ $APT_BACKPORTS == yes ]] || add+=("${SUITE}-backports")
+    ((${#APT_COMPONENTS_MISSING[@]})) && add+=("components ${APT_COMPONENTS_MISSING[*]}")
+    if ((${#add[@]})); then
+        local IFS=,
+        step "APT: ${add[*]} added in their own file beside the existing sources (kept as they are), then update and full-upgrade"
+    else
+        step "APT: sources already complete; update and full-upgrade"
+    fi
+    [[ $SNAP == on ]] && step "Snapper on $ROOT_SUBVOL (system_snapper), then a snapshot \"Before kaizian-install\""
+    [[ $KERNEL_CLOUD == yes ]] && step "Kernel: linux-image-amd64 (system_kernel); the cloud kernel is removed at the end"
+    step "Hyprland, audio and network from backports (system_desktop_base), before the repository: kaizian-hyprbars depends on that Hyprland"
+    step "Kaizian's signed repository, channel $channel (system_kaizian_repo: key fingerprint checked against debs/versions.env)"
+    if [[ $source == repo ]]; then
+        step "apt install kaizian (3A's metapackage; stops if the repository has none yet)"
+    else
+        step "Desktop, as the image builds it: system_desktop_extras, desktop_packages, desktop_tree, desktop_wire, desktop_skills, desktop_system_config, desktop_fetched, desktop_extras, desktop_vendor, desktop_skel"
+        if ((${#LOCAL_DEBS[@]})); then
+            step "Kaizian's packages from out/debs: $(for d in "${LOCAL_DEBS[@]}"; do basename "$d"; done | paste -sd' ')"
+        fi
+        [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-settings_"* ]] || step "Settings copied (desktop_settings_app)"
+        [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-welcome_"* ]] || step "Welcome copied (desktop_welcome_app)"
+        step "Defaults: themes, plugins, /etc/skel (defaults_system); the Recommends of the packages Kaizian added (not of the system's own); systemd-resolved (desktop_resolved)"
+    fi
+    [[ $SSHD == yes* ]] && step "ufw: allow 22/tcp (SSH server enabled here)"
+    if [[ $boot == keep && $splash == on ]]; then
+        step "Boot: GRUB kept; Kaizian's Plymouth splash (system_plymouth)$( [[ $BOOT_ENCRYPTED == yes ]] && echo ", after GRUB's own password prompt" || echo ", which asks for the disk password"); GRUB's kernel line from the desktop's defaults (quiet splash ...) and its menu hidden (Esc shows it), in /etc/default/grub.d/kaizian.cfg; initramfs rebuilt"
+    else
+        step "Boot: $boot (the boot loader, ${BOOTLOADER:-none}, and the initramfs are left as they are)"
+    fi
+    step "OS identity: Kaizian, ID_LIKE=debian (system_identity diverts os-release); services (system_services$( [[ $splash == off ]] && echo "; kaizian-art off: it draws the Plymouth splash, left out"))"
+    local signin="greetd on tty1 (system_greetd)"
+    [[ $DM != none && $DM != greetd ]] && signin+=", $DM disabled"
+    [[ $AUTOLOGIN == yes ]] && signin+=", first sign-in automatic for ${users[0]}" || signin+=", no automatic sign-in"
+    step "Sign-in: $signin"
+    local u
+    for u in "${users[@]}"; do
+        step "Account $u: wheel and desktop groups (wheel only if already in sudo), /etc/skel merged into the home (replaced files kept as *.pre-kaizian), the desktop's per-user steps (desktop_user)"
+    done
+    [[ $SNAP == on ]] && step "Snapshots around every apt run (80-kaizian-snapper), and \"After kaizian-install\""
+    [[ $KERNEL_CLOUD == yes ]] && step "Remove the cloud kernel (linux-image-cloud-amd64 and $KERNEL)"
+    step "Uninstall Kaizian: in the app launcher, and System > Uninstall Kaizian in each set-up account's menu ($UNINSTALL reverts everything above)"
+    step "Check: system_check; then reboot"
+}
+
+report() {
+    local x
+    echo
+    echo "Kaizian install on Debian ($STAGE): $( ((dry_run)) && echo "dry run, nothing is changed" || echo "plan")"
+    echo
+    echo "  This way in is $STAGE and stays so until it is revisited (ROADMAP Phase 7): the ISO is"
+    echo "  the supported install. kaizian-uninstall takes the system back to how it is now."
+    echo
+    if ((os_refusals)); then
+        printf '  %-16s %s\n' System "${OS_PRETTY:-unknown} (debian_version ${DEBIAN_VERSION:-none}), $ARCH ($MACHINE)"
+        echo; echo "Refused:"; for x in "${refusals[@]}"; do echo "  [x] $x"; done; echo
+        return
+    fi
+    printf '  %-16s %s\n' \
+        System "${OS_PRETTY:-unknown} (debian_version ${DEBIAN_VERSION:-none}), $ARCH, $VIRT" \
+        Firmware "$FIRMWARE, Secure Boot $SECURE_BOOT, boot loader ${BOOTLOADER:-none}" \
+        Root "$ROOT_FS on $ROOT_DEV${ROOT_SUBVOL:+ (subvolume $ROOT_SUBVOL)}, $(gib "$ROOT_FREE") free" \
+        "Separate /boot" "$BOOT_SEPARATE" \
+        ESP "$( [[ -n $ESP_MNT ]] && echo "$ESP_DEV at $ESP_MNT, $(gib "$ESP_SIZE"), $(gib "$ESP_FREE") free" || echo none)" \
+        Encrypted "$ENCRYPTED$( [[ $BOOT_ENCRYPTED == yes ]] && echo " (/boot too: GRUB unlocks it)")" \
+        "Sign-in" "display manager: $DM; installed: ${DMS_INSTALLED[*]:-none}" \
+        Desktops "sessions: ${SESSIONS[*]:-none}; tasks: ${DESKTOP_TASKS[*]:-none}" \
+        Network "${NETWORK[*]}; SSH server: $SSHD" \
+        "GPU NVIDIA" "$NVIDIA" \
+        Memory "$(gib "$MEM")" \
+        Kernel "$KERNEL$( [[ $KERNEL_CLOUD == yes ]] && echo " (cloud: no display drivers)")" \
+        APT "$( [[ -n $APT_HAVE ]] && echo "backports: $APT_BACKPORTS; missing components: ${APT_COMPONENTS_MISSING[*]:-none}" || echo "no indexes yet (apt-get update never ran)")" \
+        Accounts "people: ${PEOPLE[*]:-none}; to set up: ${users[*]:-none}" \
+        Choices "--boot $boot, --snapshots $snapshots (-> $SNAP: $SNAP_WHY), --source $source, --channel $channel"
+    if ((${#refusals[@]})); then
+        echo; echo "Refused:"; for x in "${refusals[@]}"; do echo "  [x] $x"; done
+        echo; echo "Would plan (for reference only; refused above):"
+    else
+        echo; echo "Plan:"
+    fi
+    local i=1
+    for x in "${plan[@]}"; do printf '  %2d. %s\n' "$i" "$x"; i=$((i + 1)); done
+    if ((${#notes[@]})); then echo; echo "Notes:"; for x in "${notes[@]}"; do echo "  [i] $x"; done; fi
+    if ((${#stops[@]})); then echo; echo "Stops (nothing runs until these are settled):"; for x in "${stops[@]}"; do echo "  [!] $x"; done; fi
+    echo
+}
+
+# ---- 4. The run -------------------------------------------------------------------------
+stage() { log "== $*"; }
+
+# kaizian-uninstall ran after the last record (the journal's last word is "uninstalled").
+uninstalled_since_record() {
+    [[ $(grep -E '^(recorded|uninstalled)=' "$STATE/journal" 2>/dev/null | tail -n1) == uninstalled=* ]]
+}
+
+# The system as it is, before anything changes: what kaizian-uninstall goes back to. A rerun
+# keeps the first record (the second would record a half-converted system).
+record_before() {
+    local d=$STATE/before u h
+    # Uninstalled since that record: the system has moved on (packages kaizian-install upgraded
+    # stay upgraded), so the old record is set aside and this one is taken afresh.
+    if [[ -s $d/packages ]] && uninstalled_since_record; then
+        mv "$d" "$STATE/before-$(tr -d ':' < "$d/taken")"
+        info "uninstalled since the last record: that record is kept as $STATE/before-*, a new one is taken"
+    fi
+    if [[ -s $d/packages ]]; then info "the record from before the first run stays ($d)"; return 0; fi
+    stage "Recording the system as it is (for kaizian-uninstall)"
+    install -d -m 0700 "$STATE" "$d"
+    date -u +%Y-%m-%dT%H:%MZ > "$d/taken"
+    dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}\n' | awk '$1 ~ /^ii/ { print $2 }' | sort -u > "$d/packages"
+    dpkg-query -W -f '${Package}:${Architecture} ${Version}\n' | sort > "$d/versions"
+    apt-mark showmanual | sort -u > "$d/manual"
+    dpkg-divert --list | sort > "$d/diversions"
+    tar -cpf "$d/etc.tar" --xattrs --acls -C / etc
+    (cd / && find etc -xdev \( -type f -o -type l \) | sort) > "$d/etc-files"
+    (cd / && find etc -xdev -type d | sort) > "$d/etc-dirs"
+    find /usr /opt -xdev \( -type f -o -type l \) 2>/dev/null | sort > "$d/usr-files"
+    find /usr /opt -xdev -type d 2>/dev/null | sort > "$d/usr-dirs"
+    getent group | cut -d: -f1 | sort > "$d/groups"
+    echo "$KAIZIAN_TREE" > "$d/tree"
+    { command -v flatpak >/dev/null && flatpak remotes --system --columns=name; } > "$d/flatpak-remotes" 2>/dev/null || true
+    # Each account's settings: its dot folders and files, without caches and app data (browser
+    # profiles, Steam, Flatpak apps), which kaizian-install never touches.
+    cat > "$STATE/home-list" <<'LIST'
+find . -xdev \( -path ./.cache -o -path ./.var -o -path ./.mozilla -o -path ./.thunderbird -o -path ./.steam \
+    -o -path ./.local/share/Steam -o -path ./.local/share/Trash -o -path ./.local/share/flatpak \
+    -o -path ./.local/share/containers -o -path ./.config/google-chrome -o -path ./.config/chromium/Default \
+    -o -path './.config/BraveSoftware/*/Default' -o -path ./.config/Code \) -prune \
+    -o -path './.*' \( -type f -o -type l \) -print | sed 's|^\./||'
+LIST
+    : > "$d/users"
+    for u in "${users[@]}"; do
+        h=$(getent passwd "$u" | cut -d: -f6)
+        echo "$u $(id -nG "$u")" >> "$d/users"
+        (cd "$h" && bash "$STATE/home-list" | sort > "$d/home-$u.files" && tar -cpf "$d/home-$u.tar" -T "$d/home-$u.files")
+        info "$u: $(wc -l < "$d/home-$u.files") settings files recorded"
+    done
+    echo "recorded=$(cat "$d/taken")" >> "$STATE/journal"
+    info "recorded in $STATE ($(du -sh "$STATE" | cut -f1))"
+}
+
+# kaizian-uninstall, and System > Uninstall Kaizian in each converted account's menu. Only this
+# script adds them: a machine installed from the ISO has neither.
+install_uninstall() {
+    install -D -m 0755 "$HERE/install-debian/kaizian-uninstall" "$UNINSTALL"
+    # The app launcher's row (Kaizian's session only: in another desktop the terminal wrapper
+    # is not there to run it; there, run kaizian-uninstall in a terminal).
+    install -d -m 0755 /usr/local/share/applications
+    cat > /usr/local/share/applications/kaizian-uninstall.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=Uninstall Kaizian
+Comment=Back to the Debian system from before kaizian-install
+Keywords=uninstall;remove;revert;debian;
+Icon=edit-delete
+Exec=kaizian-launch-floating-terminal-with-presentation $UNINSTALL
+Terminal=false
+OnlyShowIn=Hyprland;
+Categories=System;
+EOF
+    chmod 0644 /usr/local/share/applications/kaizian-uninstall.desktop
+}
+
+# menu_entry <user> <home>: the row in the account's own menu extension (the file /etc/skel
+# gives every account), found through /etc/skel so its name follows the rename.
+menu_entry() {
+    local u=$1 h=$2 rel f entry
+    rel=$(cd /etc/skel && find . -path '*/extensions/*menu.jsonc' -print -quit | sed 's|^\./||')
+    [[ -n $rel ]] || { warn "no menu extension in /etc/skel: Uninstall Kaizian is not in the menu (run $UNINSTALL)"; return 0; }
+    f=$h/$rel
+    [[ -f $f ]] || install -D -o "$u" -g "$u" -m 0644 "/etc/skel/$rel" "$f"
+    grep -q '"system.uninstall-kaizian"' "$f" && return 0
+    entry='  "system.uninstall-kaizian": {"icon":"󰚃","label":"Uninstall Kaizian","description":"Back to the Debian system from before kaizian-install","when":"[[ -x '"$UNINSTALL"' ]]","action":"kaizian-launch-floating-terminal-with-presentation '"$UNINSTALL"'"},'
+    if [[ $(tail -n1 "$f") == "}" ]]; then
+        sed -i '$d' "$f"
+        printf '%s\n}\n' "$entry" >> "$f"
+        info "$u: System > Uninstall Kaizian added to the menu"
+    else
+        warn "$f does not end in }: Uninstall Kaizian is not in the menu (run $UNINSTALL)"
+    fi
+}
+
+run_apt() {
+    stage "APT sources"
+    local mirror missing f=/etc/apt/sources.list.d/kaizian-debian.sources
+    apt-get update
+    detect_apt
+    missing=("${APT_COMPONENTS_MISSING[@]}")
+    mirror=$(apt-get indextargets --format '$(CODENAME) $(REPO_URI)' 2>/dev/null | awk -v s="$SUITE" '$1 == s { print $2; exit }')
+    mirror=${mirror%/}
+    # The same Signed-By as the owner's Debian entries: apt refuses two values for one source.
+    # Debian 13's installer writes debian-archive-keyring.pgp; one-line sources.list entries
+    # usually name none, and then the added entries name none either.
+    local kr
+    kr=$(sed -n 's/^Signed-By:[[:space:]]*\(.*debian-archive-keyring[^[:space:]]*\).*/\1/p' /etc/apt/sources.list.d/*.sources 2>/dev/null | head -n1 || true)
+    if [[ -z $kr ]] && ! grep -qsE '^[[:space:]]*deb[[:space:]]' /etc/apt/sources.list; then
+        kr=/usr/share/keyrings/debian-archive-keyring.pgp
+        [[ -r $kr ]] || kr=/usr/share/keyrings/debian-archive-keyring.gpg
+    fi
+    local signed=${kr:+Signed-By: $kr\\n}
+    [[ $mirror == http* ]] || mirror=http://deb.debian.org/debian
+    local security
+    security=$(apt-get indextargets --format '$(CODENAME) $(REPO_URI)' 2>/dev/null | awk -v s="$SUITE-security" '$1 == s { print $2; exit }')
+    security=${security%/}
+    [[ $security == http* ]] || security=http://security.debian.org/debian-security
+    : > "$f.new"
+    if [[ $APT_BACKPORTS != yes ]]; then
+        printf "Types: deb\\nURIs: %s\\nSuites: %s-backports\\nComponents: main contrib non-free non-free-firmware\\n$signed\\n" \
+            "$mirror" "$SUITE" >> "$f.new"
+    fi
+    if ((${#missing[@]})); then
+        printf "Types: deb\\nURIs: %s\\nSuites: %s %s-updates\\nComponents: %s\\n$signed\\n" \
+            "$mirror" "$SUITE" "$SUITE" "${missing[*]}" >> "$f.new"
+        printf "Types: deb\\nURIs: %s\\nSuites: %s-security\\nComponents: %s\\n$signed" \
+            "$security" "$SUITE" "${missing[*]}" >> "$f.new"
+    fi
+    if [[ -s $f.new ]]; then mv -f "$f.new" "$f"; info "added $f"; else rm -f "$f.new"; fi
+    echo 'Acquire::Languages "none";' > /etc/apt/apt.conf.d/90-no-translations
+    apt-get update
+    apt-get -y full-upgrade
+    install_core ca-certificates curl gnupg rsync git python3
+}
+
+run_snapper_before() {
+    stage "Snapper and a snapshot before the install"
+    install_core snapper btrfs-progs inotify-tools
+    if [[ ! -f /etc/snapper/configs/root ]]; then
+        if [[ -e /.snapshots ]]; then
+            mountpoint -q /.snapshots || die "/.snapshots exists but is no subvolume mount: move it aside and rerun"
+        else
+            snapper --no-dbus -c root create-config / || die "snapper could not set up the root configuration"
+        fi
+    fi
+    system_snapper
+    chmod 750 /.snapshots
+    snapper --no-dbus -c root create -c number -d "Before kaizian-install" ||
+        die "the snapshot before the install failed: nothing changed past the repository"
+}
+
+run_desktop_local() {
+    stage "Desktop (the image's steps)"
+    install_core snapper     # system_services enables snapper-cleanup.timer; system_check wants it
+    system_desktop_extras
+    desktop_packages
+    desktop_tree
+    desktop_wire
+    desktop_skills
+    ((${#LOCAL_DEBS[@]})) && apt-get install -y --no-install-recommends "${LOCAL_DEBS[@]}"
+    [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-settings_"* ]] || desktop_settings_app
+    [[ " ${LOCAL_DEBS[*]##*/} " == *" kaizian-welcome_"* ]] || desktop_welcome_app
+    # The SSH rule goes in before desktop_system_config turns ufw on (ENABLED=yes in its
+    # config): after that, ufw applies each new rule to a firewall that is not running yet,
+    # and fails ("problem running").
+    if [[ $SSHD == yes* ]] && command -v ufw >/dev/null; then
+        ufw allow 22/tcp comment 'kaizian-install: SSH server was enabled' >/dev/null
+    fi
+    desktop_system_config
+    desktop_fetched
+    desktop_extras
+    desktop_vendor
+    desktop_skel
+    defaults_system
+    recommends_of_new
+    desktop_resolved
+}
+
+run_desktop_repo() {
+    stage "Kaizian's packages"
+    has_candidate kaizian || die "the $channel channel has no 'kaizian' package yet: use --source local until 3A's packages are published"
+    apt-get install -y kaizian
+}
+
+run_signin() {
+    stage "Sign-in: greetd"
+    if [[ $DM != none && $DM != greetd ]]; then
+        systemctl disable "$DM.service" || warn "could not disable $DM"
+    fi
+    system_greetd
+    local greeter=_greetd
+    getent passwd "$greeter" >/dev/null || greeter=greeter
+    mkdir -p /etc/greetd
+    {
+        echo "# Written by kaizian-install."
+        echo
+        echo "[terminal]"
+        echo "vt = 1"
+        echo
+        echo "[default_session]"
+        echo "command = \"agreety --cmd 'systemd-cat --identifier=kaizian-session uwsm start hyprland.desktop'\""
+        echo "user = \"$greeter\""
+        if [[ $AUTOLOGIN == yes ]]; then
+            echo
+            echo "# Behind the disk password, the owner is signed in once at boot."
+            echo "[initial_session]"
+            echo "command = \"systemd-cat --identifier=kaizian-session uwsm start hyprland.desktop\""
+            echo "user = \"${users[0]}\""
+        fi
+    } > /etc/greetd/config.toml
+}
+
+# Kaizian's splash under GRUB: what the ISO's Limine boot shows, the disk password included.
+run_splash() {
+    stage "Boot splash (Plymouth under GRUB)"
+    system_plymouth
+    system_cmdline      # BASE_CMDLINE: the desktop's kernel line (quiet splash, no console noise)
+    install -d /etc/default/grub.d
+    cat > /etc/default/grub.d/kaizian.cfg <<EOF
+# Written by kaizian-install: Kaizian's splash, as an ISO install boots. Remove this file and
+# run update-grub to go back to Debian's.
+GRUB_CMDLINE_LINUX_DEFAULT="${BASE_CMDLINE% }"
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=1
+EOF
+    update-initramfs -u -k all
+    look_check_initramfs
+    update-grub
+}
+
+# The image's look_recommends installs the Recommends of everything installed: right for the
+# image, wrong for someone's system (a Debian live install carries every language's desktop
+# task, and their Recommends are Thunderbird, input methods, dictionaries...). Here only the
+# Recommends of the packages kaizian-install added, in two rounds, with the image's skip list.
+recommends_of_new() {
+    local round inst new recs
+    for round in 1 2; do
+        inst=$(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' | awk '$1 ~ /^ii/ { print $2 }' | sort -u)
+        new=$(comm -13 <(cut -d: -f1 "$STATE/before/packages" | sort -u) <(printf '%s\n' "$inst"))
+        [[ -n $new ]] || return 0
+        mapfile -t recs < <(
+            printf '%s\n' "$new" | xargs -r dpkg-query -W -f '${Recommends}\n' 2>/dev/null | tr ',' '\n' |
+                while IFS= read -r alt; do
+                    local first="" any=0 x
+                    IFS='|' read -ra xs <<< "$alt"
+                    for x in "${xs[@]}"; do
+                        x=$(sed -E 's/\(.*\)//; s/:any//; s/^ +//; s/ +$//' <<< "$x")
+                        [[ -n $x ]] || continue
+                        [[ -z $first ]] && first=$x
+                        grep -qxF "$x" <<< "$inst" && any=1
+                    done
+                    ((any)) || [[ -z $first ]] || echo "$first"
+                done | sort -u | grep -vxE "$RECS_SKIP" || true)
+        ((${#recs[@]})) || break
+        log "Recommends of Kaizian's packages, round $round: ${#recs[@]}"
+        # -t backports goes when kaizian-core ships the backports pin (3A); see DESIGN.md §4.
+        if ! APT_TARGET="${SUITE}-backports" install_available "${recs[@]}"; then
+            local r
+            for r in "${recs[@]}"; do
+                APT_TARGET="${SUITE}-backports" install_available "$r" >/dev/null 2>&1 || info "recommended, not installable: $r"
+            done
+        fi
+    done
+    local loaders
+    loaders=$(cat /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders.cache 2>/dev/null || true)
+    [[ $loaders == *svg* ]] || die "GTK has no SVG loader after the Recommends"
+}
+
+# merge_skel <user> <home>: /etc/skel into an existing home; a file it replaces is kept beside it.
+merge_skel() {
+    local u=$1 h=$2 rel src dst stamp
+    stamp=$(date +%Y%m%d%H%M%S)
+    while IFS= read -r -d '' src; do
+        rel=${src#/etc/skel/}; dst=$h/$rel
+        if [[ -d $src && ! -L $src ]]; then
+            [[ -d $dst ]] || install -d -o "$u" -g "$u" "$dst"
+            continue
+        fi
+        if [[ -e $dst || -L $dst ]]; then
+            cmp -s "$src" "$dst" 2>/dev/null && continue
+            mv "$dst" "$dst.pre-kaizian-$stamp"
+        fi
+        cp -a --no-preserve=ownership "$src" "$dst"
+        chown -h "$u:$u" "$dst"
+    done < <(find /etc/skel -mindepth 1 -print0)
+}
+
+run_users() {
+    local u h g
+    for u in "${users[@]}"; do
+        stage "Account $u"
+        h=$(getent passwd "$u" | cut -d: -f6)
+        if [[ " $(id -nG "$u") " == *" sudo "* ]]; then usermod -aG wheel "$u"; fi
+        for g in video audio render input netdev plugdev bluetooth lp; do
+            getent group "$g" >/dev/null && usermod -aG "$g" "$u"
+        done
+        merge_skel "$u" "$h"
+        menu_entry "$u" "$h"
+        USERNAME=$u FULL_NAME=$(getent passwd "$u" | cut -d: -f5 | cut -d, -f1) \
+            EMAIL=$(runuser -u "$u" -- git config --global user.email 2>/dev/null || true) \
+            LOCALE=$(. /etc/default/locale 2>/dev/null && echo "${LANG:-C.UTF-8}") desktop_user
+    done
+}
+
+run_snapper_after() {
+    stage "Snapshots around apt runs"
+    cat > /etc/apt/apt.conf.d/80-kaizian-snapper <<'EOF'
+// Snapshot before and after every dpkg run (/usr/local/sbin/apt-snapper)
+DPkg::Pre-Invoke  { "[ -x /usr/local/sbin/apt-snapper ] && /usr/local/sbin/apt-snapper pre  || true"; };
+DPkg::Post-Invoke { "[ -x /usr/local/sbin/apt-snapper ] && /usr/local/sbin/apt-snapper post || true"; };
+EOF
+    snapper --no-dbus -c root create -c number -d "After kaizian-install" || warn "no snapshot after the install"
+}
+
+run() {
+    export DEBIAN_FRONTEND=noninteractive
+    # shellcheck source=../chroot/look.sh
+    source "$HERE/chroot/look.sh"
+    # shellcheck source=../chroot/system.sh
+    source "$HERE/chroot/system.sh"
+    # shellcheck source=../chroot/desktop.sh
+    source "$HERE/chroot/desktop.sh"
+    # shellcheck source=../chroot/defaults.sh
+    source "$HERE/chroot/defaults.sh"
+    # shellcheck disable=SC2034  # read by the sourced functions
+    KAIZIAN_CHANNEL=$channel
+    # shellcheck disable=SC2034  # read by system_kaizian_repo
+    KAIZIAN_APT_URL=${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}
+    KAIZIAN_VERSION=${KAIZIAN_VERSION:-$(git -c safe.directory="$HERE" -C "$HERE" describe --tags --always 2>/dev/null || echo debian-install)}
+    # shellcheck disable=SC2034
+    BUILD_CACHE=/var/cache/kaizian-build
+    trap 'warn "kaizian-install stopped near line $LINENO (log: $LOG)"' ERR
+    record_before
+    install_uninstall
+    mkdir -p "${MARKER%/*}"
+    printf 'stage=%s\nstarted=%s\nboot=%s\nsnapshots=%s\nsource=%s\nchannel=%s\n' \
+        "$STAGE" "$(date -u +%Y-%m-%dT%H:%MZ)" "$boot" "$SNAP" "$source" "$channel" > "$MARKER"
+
+    run_apt
+    [[ $SNAP == on ]] && run_snapper_before
+    if [[ $KERNEL_CLOUD == yes ]]; then stage "Kernel"; system_kernel; fi
+    # As in chroot/image.sh: Hyprland from backports first, then the repository, whose
+    # kaizian-hyprbars depends on exactly that Hyprland (apt alone would not take backports).
+    stage "Hyprland, audio, network (backports)"
+    look_art_tools
+    system_desktop_base
+    stage "Kaizian's repository"
+    system_kaizian_repo
+    if [[ $source == repo ]]; then run_desktop_repo; else run_desktop_local; fi
+    stage "OS identity and services"
+    system_identity
+    system_services
+    # kaizian-art-sync draws the Limine background and the Plymouth splash; without the splash
+    # there is nothing for it to draw, and the unit fails at every boot.
+    if [[ $boot == keep && $splash == off ]]; then systemctl disable kaizian-art.service 2>/dev/null || true; fi
+    if [[ $boot == keep && $splash == on ]]; then run_splash; fi
+    run_signin
+    run_users
+    [[ $SNAP == on ]] && run_snapper_after
+    if [[ $KERNEL_CLOUD == yes ]]; then
+        # Last, so nothing after it loads a module of the running kernel. Debian asks before
+        # removing the running kernel; the answer is given here.
+        stage "Remove the cloud kernel"
+        echo "linux-base linux-base/removing-running-kernel boolean false" | debconf-set-selections
+        apt-get purge -y linux-image-cloud-amd64 "linux-image-$KERNEL" || warn "the cloud kernel stays: choose the generic one in GRUB"
+    fi
+    stage "Check"
+    ( system_check ) || warn "system_check found missing pieces (above): the desktop may lack them"
+    # What system_seal records in the image, for About, kaizian-debug and kaizian-last-update.
+    {
+        echo "version=$KAIZIAN_VERSION"
+        echo "built=$(date -u +%Y-%m-%dT%H:%MZ)"
+        echo "suite=$SUITE"
+        echo "channel=$KAIZIAN_CHANNEL"
+        echo "base=debian-install"
+        echo "kernel=$(uname -r)"
+        echo "limine="
+    } > /etc/kaizian/image
+    echo "finished=$(date -u +%Y-%m-%dT%H:%MZ)" >> "$MARKER"
+    log "Kaizian is installed. Reboot to sign in to it."
+}
+
+# ---- Main -------------------------------------------------------------------------------
+# Unknown until detected (a refusal at the first check leaves the rest unread).
+FIRMWARE=- SECURE_BOOT=- BOOTLOADER=- ROOT_FS=- ROOT_DEV=- ROOT_SUBVOL="" ROOT_FREE=0 BOOT_SEPARATE=-
+ESP_MNT="" ESP_DEV="" ESP_SIZE=0 ESP_FREE=0 ENCRYPTED=- BOOT_ENCRYPTED=no DM=- NETWORK=(-) SSHD=- NVIDIA=- MEM=0 KERNEL=- KERNEL_CLOUD=no
+APT_BACKPORTS=- APT_COMPONENTS_MISSING=() APT_HAVE="" SNAP=- SNAP_WHY="not decided" DEBIAN_VERSION="" VIRT=-
+DMS_INSTALLED=() SESSIONS=() DESKTOP_TASKS=() PEOPLE=()
+detect_os
+os_refusals=${#refusals[@]}
+if ((os_refusals == 0)); then
+    detect_virt
+    detect_firmware
+    detect_disks
+    detect_desktop
+    detect_system
+    detect_users
+    detect_sources
+    decide
+    [[ $RERUN == yes ]] && note "kaizian-install ran here before ($MARKER): it runs again from the start; every step is safe to repeat"
+    make_plan
+fi
+report
+((${#refusals[@]} == 0)) || exit 3
+((dry_run)) && exit 0
+((${#stops[@]} == 0)) || exit 4
+if ((!assume_yes)); then
+    read -r -p "Change this system as planned? [y/N] " a </dev/tty || a=""
+    [[ $a == [yY]* ]] || { echo "Nothing changed."; exit 1; }
+fi
+mkdir -p "${LOG%/*}"
+exec > >(tee -a "$LOG") 2>&1
+echo "kaizian-install $(date -u +%Y-%m-%dT%H:%MZ) from $(git -c safe.directory="$HERE" -C "$HERE" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+run
