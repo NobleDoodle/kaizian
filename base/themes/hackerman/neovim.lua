@@ -1,7 +1,7 @@
 return {
 	{
 		"bjarneo/hackerman.nvim",
-		dependencies = { "bjarneo/aether.nvim" }, -- Ensure aether is loaded first
+		dependencies = { "NobleDoodle/aether.nvim" }, -- Ensure aether is loaded first
 		priority = 1000,
 	},
 	{

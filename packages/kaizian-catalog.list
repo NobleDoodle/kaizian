@@ -21,7 +21,7 @@
 # tests/check-packages.sh checks every apt/bp name exists in Debian.
 # ---- The desktop (the image installs these: packages/kaizian-desktop.list) ---------------
 adwaita-icon-theme             apt                 adwaita-icon-theme
-aether                         build                                               # Omarchy theme designer: upstream release binary (glibc 2.34, WebKitGTK 4.1)
+kaizian-aether                 build                                               # 4.33.0, Kaizian's fork built from source (Go, Node, Wails)
 alsa-utils                     apt                 alsa-utils
 avahi-daemon                   apt                 avahi-daemon
 build-essential                apt                 build-essential

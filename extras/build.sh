@@ -31,7 +31,7 @@ PIECES=(
   "omarchy-emacs|1.10.1|https://github.com/scottjones/omarchy-emacs/archive/refs/tags/v1.10.1.tar.gz|c3c106ca3fb8a90c2132916f5ddd7e7fb8d8b504025c841f676a9502c31a9a49"
   "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
   "kaizian-write|0.7.9+kaizian.1|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9-kaizian.1.tar.gz|717addf83854922d5591456031f10f5f5240230ff69cf4ebfbebb1c297e32753"
-  "aether|4.33.0|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0.tar.gz|437ca89a56cc3e02dcd806eecd202b42e6c50beaff277c95a2724fa3fb29ffa1"
+  "kaizian-aether|4.33.0+kaizian.1|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0-kaizian.1.tar.gz|64f7dd1ffabbca641801712f46f6233bf382d216fc210e331ddea2bcf76734a6"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
@@ -52,7 +52,7 @@ builddeps() {
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
         ghostty)             echo "pkg-config xz-utils gettext minisign pandoc libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libonig-dev libbz2-dev libx11-dev libwayland-dev wayland-protocols libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev zlib1g-dev libpixman-1-dev libglib2.0-dev ;" ;;
         omazed|omarchy-emacs|openclaw|xdg-terminal-exec) echo ";" ;;
-        aether)              echo "file ;" ;;
+        kaizian-aether)      echo "build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
         gpu-screen-recorder) echo "meson ninja-build pkg-config g++ libavcodec-dev libavformat-dev libavutil-dev libavfilter-dev libswresample-dev libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libpulse-dev libva-dev libdrm-dev libcap-dev libwayland-dev wayland-protocols libpipewire-0.3-dev libspa-0.2-dev libdbus-1-dev libjpeg-dev libegl-dev libgl-dev libglvnd-dev libvulkan-dev libsystemd-dev ;" ;;
@@ -70,6 +70,8 @@ cd controller
 CARGO_BUILD_JOBS=2 cargo build --release --locked
 install -D -m 0755 target/release/localsend-controller "$R/usr/lib/kaizian/localsend-controller"
 install -D -m 0644 ../LICENSE "$R/usr/share/doc/kaizian-localsend-controller/LICENSE"
+# The panel's QML is the plugin's, not this package's: keep it out of the QML scan below.
+rm -rf ../widget ../service
 EOS
     ;;
     kaizian-screensaver) cat <<'EOS'
@@ -245,18 +247,28 @@ done
 install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-emacs/LICENSE"
 EOS
     ;;
-    aether) cat <<'EOS'
-# Upstream's own release binary (Aether's CI), the same bytes on Kaizian's fork: needs glibc >= 2.34
-# and WebKitGTK 4.1, both in Debian 13.
-curl -fsSL -o /tmp/aether-bin https://github.com/NobleDoodle/kaizian-aether/releases/download/v4.33.0/aether-linux-amd64
-echo "756a1a443a1a2f93ed88af2a0abf2d4bcb1ab560057b6cc1ea53d0900991c641  /tmp/aether-bin" | sha256sum -c -
-install -D -m 0755 /tmp/aether-bin "$R/usr/bin/aether"
+    kaizian-aether) cat <<'EOS'
+# Kaizian's fork of Aether (the theme designer), built from source with Wails: Go 1.25 and
+# Node 22 as Aether asks (Debian 13 has 1.24 and 20), both pinned by sha256. Updates come
+# with Kaizian's packages (packageUpdateCommand), so Aether never replaces itself.
+curl -fsSL -o /tmp/go.tgz https://go.dev/dl/go1.25.14.linux-amd64.tar.gz
+echo "a21ae5633a269bcd7e90cf767e48225633795e99d831742cbf3397064fee7712  /tmp/go.tgz" | sha256sum -c -
+tar -C /usr/local -xzf /tmp/go.tgz
+curl -fsSL -o /tmp/node.txz https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz
+echo "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2  /tmp/node.txz" | sha256sum -c -
+mkdir -p /opt/node && tar -C /opt/node --strip-components=1 -xJf /tmp/node.txz
+export PATH=/usr/local/go/bin:/opt/node/bin:/root/go/bin:$PATH GOFLAGS=-mod=readonly
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0
+wails build -tags webkit2_41 -ldflags "-X aether/internal/update.packageUpdateCommand=kaizian-update"
+install -D -m 0755 build/bin/aether "$R/usr/bin/aether"
 install -D -m 0644 build/linux/aether.desktop "$R/usr/share/applications/aether.desktop"
 install -D -m 0644 li.oever.aether.url-handler.desktop "$R/usr/share/applications/li.oever.aether.url-handler.desktop"
 install -D -m 0644 icon.png "$R/usr/share/pixmaps/aether.png"
 install -D -m 0644 assets/aether-icon-512.png "$R/usr/share/icons/hicolor/512x512/apps/aether.png"
-install -D -m 0644 LICENSE "$R/usr/share/doc/aether/LICENSE"
-echo "libwebkit2gtk-4.1-0 libgtk-3-0t64" >> /out/DEPENDS.extra
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-aether/LICENSE"
+# The build tree's own node_modules hold QML-free web code; the QML scan below must not
+# read the frontend, and Wails links WebKitGTK and GTK 3, found by ldd.
+rm -rf frontend/node_modules
 EOS
     ;;
     herdr) cat <<'EOS'
@@ -323,6 +335,7 @@ for p in "${PIECES[@]}"; do
     sudo rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"     # a failed build leaves root-owned files
     IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
     mem=3g; [[ $name == ghostty ]] && mem=16g    # Zig compiles Ghostty (and glslang) in one process
+    [[ $name == kaizian-aether ]] && mem=6g       # Go, Vite and the Wails build
     repo_mount=(); [[ $src == repo:* ]] && repo_mount=(-v "$REPO/${src#repo:}":/repo-src:ro)
     sudo podman run --rm --network host --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
         -e NAME="$name" -e VER="$ver" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
