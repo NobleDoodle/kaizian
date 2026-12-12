@@ -42,7 +42,7 @@ set -uo pipefail
 # KAIZIAN_SETTINGS_TRACE=<file>: one line per write when it starts and when it
 # ends (epoch seconds, then the arguments or the exit status), for the Settings
 # walk (tests/walk/settings-walk.py) to count the writes a control made. Writes
-# are what the window's apply queue runs, which marks them OMACONTROL_WRITE=1;
+# are what the window's apply queue and lockscreen calls run, marked OMACONTROL_WRITE=1;
 # reads and the pages' pollers are left out.
 if [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${OMACONTROL_WRITE:-} == 1 ]]; then
   omacontrol_trace_start=$EPOCHREALTIME

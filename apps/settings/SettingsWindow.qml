@@ -98,7 +98,7 @@ Item {
   }
 
   function lockscreenCall(fn, args) {
-    var argv = ["bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
+    var argv = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
     callLockscreenProc.queue = callLockscreenProc.queue.concat([argv])
     callLockscreenProc.next()
   }
@@ -1377,9 +1377,21 @@ Item {
   // is by the time it is asked.
   property bool refreshOwed: false
 
+  // A read that a write finished during may carry what the write replaced:
+  // the whole document takes seconds on a slow machine, and one started after
+  // write A landed after write B's own quick read, putting A's values back on
+  // screen (a switch flipped back, a slider jumped to where it had been two
+  // moves ago). Every read notes how many writes had finished when it left;
+  // one that comes back to a different count is dropped, and is either read
+  // again (the document) or answered by the newer write's own read (slices).
+  property int writesDone: 0
+  property int stateReadAt: 0
+  property int sliceReadAt: 0
+
   function refresh() {
     if (stateProc.running) { refreshOwed = true; return }
     refreshOwed = false
+    stateReadAt = writesDone
     stateProc.command = ["bash", root.helperPath, "state"]
     stateProc.running = true
   }
@@ -1562,6 +1574,7 @@ Item {
     if (!names || names.length === 0) return
     if (sliceProc.running) { sliceOwed = names; return }
     sliceOwed = []
+    sliceReadAt = writesDone
     sliceProc.command = ["bash", root.helperPath, "state"].concat(names)
     sliceProc.running = true
   }
@@ -1579,6 +1592,7 @@ Item {
         try {
           var part = JSON.parse(text)
           if (!part || typeof part !== "object") return
+          if (root.sliceReadAt !== root.writesDone) return
           var next = {}
           for (var k in root.state) next[k] = root.state[k]
           for (var j in part) next[j] = part[j]
@@ -1609,6 +1623,7 @@ Item {
         try {
           var next = JSON.parse(text)
           if (next && typeof next === "object") {
+            if (root.loaded && root.stateReadAt !== root.writesDone) { Qt.callLater(root.refresh); return }
             root.state = next
             root.loaded = true
           }
@@ -1627,6 +1642,7 @@ Item {
       onStreamFinished: root.lastError = text.trim()
     }
     onRunningChanged: if (!running) {
+      root.writesDone++
       var finished = root.lastArgs
       // The next waiting write starts once this handler is done with the
       // process, not from inside its own running change.

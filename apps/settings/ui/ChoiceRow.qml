@@ -15,12 +15,12 @@ SettingRow {
 
   // What was picked is what the row shows until the state answers: a write and
   // its re-read take a moment, and a choice that stayed put for that long read
-  // as a click that missed. Any change of `value` is the answer; with none in
-  // 5 s, the state is what it shows.
+  // as a click that missed. The state reaching what was asked is the
+  // answer; until then, or for 10 s at most, the row keeps showing it.
   property bool asked: false
   property string askedValue: ""
   readonly property string shownValue: asked ? askedValue : String(choiceRow.value)
-  onValueChanged: asked = false
+  onValueChanged: if (choiceRow.asked && String(choiceRow.value) === choiceRow.askedValue) choiceRow.asked = false
   function ask(next) {
     if (String(next) === choiceRow.shownValue) return
     choiceRow.asked = true
@@ -28,7 +28,7 @@ SettingRow {
     askTimer.restart()
     choiceRow.picked(String(next))
   }
-  Timer { id: askTimer; interval: 5000; onTriggered: choiceRow.asked = false }
+  Timer { id: askTimer; interval: 10000; onTriggered: choiceRow.asked = false }
 
 
   // Options arrive either as bare strings or as {value,label} objects.

@@ -10,19 +10,21 @@ Local.SettingRow {
   // What a click asked for is what the switch shows until the state answers.
   // A write and its re-read take a moment (over a second on a slow machine),
   // and a switch that sat still for that long read as one that ignored the
-  // click, inviting a second click that turned it back. Any change of
-  // `checked` is the answer; with none in 5 s, the state is what it shows.
+  // click, inviting a second click that turned it back. The state reaching
+  // what was asked is the answer; until then, or for 10 s at most, the switch
+  // keeps showing it (an older read landing in between no longer flips it
+  // back).
   property bool asked: false
   property bool askedValue: false
   readonly property bool shownChecked: asked ? askedValue : checked
-  onCheckedChanged: asked = false
+  onCheckedChanged: if (switchRow.asked && switchRow.checked === switchRow.askedValue) switchRow.asked = false
   function ask(next) {
     switchRow.asked = true
     switchRow.askedValue = next
     askTimer.restart()
     switchRow.requested(next)
   }
-  Timer { id: askTimer; interval: 5000; onTriggered: switchRow.asked = false }
+  Timer { id: askTimer; interval: 10000; onTriggered: switchRow.asked = false }
   // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
   readonly property string controlKind: "switch"
   function testTarget() { return toggle }
