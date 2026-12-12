@@ -192,7 +192,7 @@ generate_thumbnail() {
     # stalled file must not hold it shut. A failed run drops the row.
     thumbnail_command=(timeout -k 5 10 ffmpegthumbnailer -i "$image" -o "$tmp" -s 1536 -q 8)
   else
-    thumbnail_command=(env VIPS_CONCURRENCY=1 vipsthumbnail "$image" --size 1536x864 --smartcrop=centre --path "$tmp[Q=82,strip]")
+    thumbnail_command=(env VIPS_CONCURRENCY=1 vipsthumbnail "$image" --size 1536x864 --smartcrop=centre "$VIPS_OUTPUT_OPTION" "$tmp[Q=82,strip]")
   fi
 
   # Close the lock fd for the converter: an orphaned or hung child must not
@@ -221,6 +221,13 @@ load_index() {
     [[ -z ${index_hashes["$idx_path"$'\t'"$idx_sig"]:-} ]] && index_hashes["$idx_path"$'\t'"$idx_sig"]="$idx_hash"
   done <"$index_file"
 }
+
+# Debian 13's vipsthumbnail (libvips 8.16) names its output with -o and refuses
+# --path, the newer name: every thumbnail failed, and every picker built on this
+# one (icons, themes, backgrounds) opened empty or not at all. Asked once here,
+# and exported for the generators xargs starts.
+if vipsthumbnail --help 2>&1 | grep -q -- '--path'; then VIPS_OUTPUT_OPTION=--path; else VIPS_OUTPUT_OPTION=-o; fi
+export VIPS_OUTPUT_OPTION
 
 RESOLVED_THUMBNAIL=""
 thumbnail_for() {
