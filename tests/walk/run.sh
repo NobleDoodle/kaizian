@@ -28,7 +28,7 @@ awk -F'\037' 'NF != 7 { bad = 1 } END { exit bad }' "$out/inventory.us" || { ech
 rows() { cat "$out/inventory.us"; }
 
 record() { printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$@" >> "$results"; }
-safe_name() { tr -c 'A-Za-z0-9._-' '_' <<< "$1"; }
+safe_name() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_'; }
 # Never run, as an action or a condition: anything that ends, locks or suspends the session.
 ends_session() { grep -qE 'systemctl +(suspend|hibernate|hybrid-sleep|poweroff|reboot|halt|kexec)|kaizian-system[ -](reboot|shutdown|firmware|logout|restart|lock|suspend|hibernate)|kaizian-launch-screensaver|loginctl +(terminate|kill|lock)|\b(reboot|poweroff|shutdown|halt)\b' <<< "$1"; }
 # What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
@@ -53,11 +53,34 @@ close_new_windows() {   # closes the windows an action opened, after the screens
   local before=$1 a
   comm -13 "$before" <(clients) | while read -r a; do hypr dispatch "hl.dsp.window.close({ window = \"address:$a\" })" >/dev/null 2>&1 || hypr dispatch closewindow "address:$a" >/dev/null 2>&1; done
 }
-close_panel() {   # a shell panel the row summoned (the image picker, the menu) is no window
+# Shell panels are no windows: the menu (kaizian-menu-select and every picker built on it), the
+# emoji and image pickers, reminders... A row leaves one open while it waits for a choice, and
+# the next rows' panels would open behind it, so every known panel is hidden after each row.
+shell_panels=(kaizian.menu kaizian.emojis kaizian.image-picker kaizian.reminders kaizian.clipboard kaizian.dev-gallery kaizian.weather kaizian.fingerprint)
+close_panels() {
   local id
-  id=$(grep -oE 'shell (summon|toggle) [A-Za-z0-9._-]+' <<< "$1" | awk '{print $3}' | head -1)
-  [[ -n $id ]] && timeout 5 kaizian-shell shell hide "$id" >/dev/null 2>&1
+  for id in "${shell_panels[@]}" $(grep -oE 'shell (summon|toggle) [A-Za-z0-9._-]+' <<< "$1" | awk '{print $3}'); do
+    timeout 5 kaizian-shell shell hide "$id" >/dev/null 2>&1
+  done
   return 0
+}
+
+# Runs a row in its own process group; the screenshot is taken while it still runs (a terminal
+# waiting for an answer, a picker waiting for a choice), and only then is the group stopped.
+# Sets rc (124: still running after $1 s) and takes the shot.
+run_row() {
+  local limit=$1 cmd=$2 errf=$3 shot=$4 pid i
+  setsid bash -c "$cmd" >/dev/null 2>"$errf" </dev/null & pid=$!
+  for ((i = 0; i < limit; i++)); do sleep 1; kill -0 "$pid" 2>/dev/null || break; done
+  if kill -0 "$pid" 2>/dev/null; then
+    timeout 10 grim "$shot" 2>/dev/null
+    kill -TERM -- "-$pid" 2>/dev/null; sleep 1; kill -KILL -- "-$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null; rc=124
+  else
+    wait "$pid"; rc=$?
+    sleep $(( i < 3 ? 3 - i : 1 ))                 # give a window it opened time to draw
+    timeout 10 grim "$shot" 2>/dev/null
+  fi
 }
 
 walk_conditions() {
@@ -86,17 +109,15 @@ walk_actions() {
     err=$out/logs/$(safe_name "$id").err
     before=$(mktemp); clients > "$before"
     cursor=$(timeout 10 journalctl --user -n 0 --show-cursor 2>/dev/null | sed -n 's/^-- cursor: //p')
-    SECONDS=0; timeout 20 bash -c "$action" >/dev/null 2>"$err" </dev/null; rc=$?
-    sleep 2
-    timeout 10 grim "$out/shots/$(safe_name "$id").png" 2>/dev/null
+    SECONDS=0; run_row 15 "$action" "$err" "$out/shots/$(safe_name "$id").png"
     jerr=$(timeout 10 journalctl --user ${cursor:+--after-cursor "$cursor"} -p err --no-pager -q 2>/dev/null | grep -v 'walk:' | head -3 | tr '\n\t' '  ')
     if broken "$err"; then verdict=FAIL; note=$(head -c 200 "$err" | tr '\n\t' '  ')
-    elif ((rc == 124)); then verdict=HANG; note="still running after 20 s (may be a window that stays: check the shot)"
+    elif ((rc == 124)); then verdict=HANG; note="still running after 15 s: waiting for input or a window that stays (check the shot)"
     elif ((rc != 0)); then verdict=FAIL; note="exit $rc: $(head -c 160 "$err" | tr '\n\t' '  ')"
     elif [[ -n $jerr ]]; then verdict=WARN; note="journal: $jerr"
     else verdict=ok; note=""; rm -f "$err"; fi
     record action "$id" "$verdict" "$rc" "$SECONDS" "$note"
-    close_new_windows "$before"; rm -f "$before"; close_panel "$action"
+    close_new_windows "$before"; rm -f "$before"; close_panels "$action"
     restore_snapshot
     if ! compositor_alive; then
       record action "$id" STOP 0 0 "Hyprland stopped answering after this row: walk ended here"
