@@ -38,8 +38,22 @@ state_monitors() { monitor_state 2>/dev/null || echo '[]'; }
 # Speed, full opacity and title bars are not keywords, so they ride along with the ones
 # that are: the window asks for them the same way and does not have to know
 # the difference.
+# Whether this session has the lighter look for a screen drawn without a GPU
+# (default/hypr/software-rendering.lua, o.software_rendering_defaults): blur and
+# shadows are kept off there, so their switches cannot turn them on.
+software_rendering_look() {
+  local marker=${XDG_RUNTIME_DIR:-}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}/kaizian-software-rendering
+  if [[ -n ${XDG_RUNTIME_DIR:-} && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -e $marker &&
+    ! -e $HOME/.local/state/kaizian/toggles/animations-without-gpu ]]; then
+    echo true
+  else
+    echo false
+  fi
+}
+
 state_hypr() {
-  jq -c --argjson speed "$(extras_get animation-speed 1)" \
+  jq -c --argjson software "$(software_rendering_look)" \
+    --argjson speed "$(extras_get animation-speed 1)" \
     --argjson opaque "$(extras_get opaque-windows false)" \
     --arg bars "$(extras_get title-bars floating)" \
     --argjson height "$(extras_get title-bar-height 30)" \
@@ -47,7 +61,7 @@ state_hypr() {
     --argjson installed "$(title_bars_installed)" \
     '. + { "animation-speed": $speed, "opaque-windows": $opaque, "title-bars": $bars,
       "title-bar-height": $height, "title-bar-buttons": $buttons,
-      "title-bars-installed": $installed }' <<<"$(hypr_state)"
+      "title-bars-installed": $installed, "software-rendering": $software }' <<<"$(hypr_state)"
 }
 
 # Everything this window has a hand in: the Hyprland keys it overrides, the

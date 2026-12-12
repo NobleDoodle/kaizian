@@ -152,6 +152,21 @@ is "the folder Theme Sync recolored" "$T/drawn/folder.svg" \
   "$(pv "{\"sets\":{\"reversal\":{\"base\":\"Reversal\",\"icons\":{\"places/folder\":\"$T/drawn/folder.svg\"}}}}")"
 is "the set's own without Theme Sync's list" "$ic/places/scalable/folder.svg" "$(pv '{}')"
 
+echo "== Drawn without a GPU"
+# The Effects page grays out Blur and Shadow while the session has the lighter look.
+# The flag itself (state hypr needs a compositor to answer at all).
+sw() {
+  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_RUNTIME_DIR="$T/run" HYPRLAND_INSTANCE_SIGNATURE=test-sig \
+    bash -c 'source "$1/lib/state.sh"; software_rendering_look' _ "$APP"
+}
+is "the flag is in the hypr slice" yes "$(grep -q '"software-rendering": $software' "$APP/lib/state.sh" && echo yes)"
+is "a GPU session" false "$(sw)"
+mkdir -p "$T/run/hypr/test-sig" && touch "$T/run/hypr/test-sig/kaizian-software-rendering"
+is "a session drawn on the CPU" true "$(sw)"
+mkdir -p "$T/home/.local/state/kaizian/toggles" && touch "$T/home/.local/state/kaizian/toggles/animations-without-gpu"
+is "animations turned back on lifts it" false "$(sw)"
+rm -rf "$T/run/hypr" "$T/home/.local/state/kaizian/toggles"
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086

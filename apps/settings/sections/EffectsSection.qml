@@ -14,6 +14,10 @@ Ui.SectionBody {
   readonly property bool blurOn: app.hyprValue("blur", false) === true
   readonly property bool shadowOn: app.hyprValue("shadow", false) === true
   readonly property bool glowOn: app.hyprValue("glow", false) === true
+  // Drawn without a GPU, the session keeps blur and shadows off
+  // (default/hypr/software-rendering.lua): a switch there could not turn them on.
+  readonly property bool softwareLook: app.hyprValue("software-rendering", false) === true
+  readonly property string softwareNote: "Off while this computer draws the screen without a graphics card: it would slow everything down."
 
   Ui.SettingGroup {
     title: "Gradient"
@@ -47,6 +51,9 @@ Ui.SectionBody {
     // different Blur.
     Ui.SwitchRow {
       label: "Enabled"
+      // Still switchable off when the user's own config turned it on.
+      enabled: !page.softwareLook || page.blurOn
+      description: page.softwareLook && !page.blurOn ? page.softwareNote : ""
       checked: page.blurOn
       onRequested: function(next) { page.app.setHypr("blur", next ? "true" : "false") }
       changed: page.app.isChanged("blur")
@@ -171,6 +178,9 @@ Ui.SectionBody {
     // different Blur.
     Ui.SwitchRow {
       label: "Enabled"
+      // Still switchable off when the user's own config turned it on.
+      enabled: !page.softwareLook || page.shadowOn
+      description: page.softwareLook && !page.shadowOn ? page.softwareNote : ""
       checked: page.shadowOn
       onRequested: function(next) { page.app.setHypr("shadow", next ? "true" : "false") }
       changed: page.app.isChanged("shadow")
