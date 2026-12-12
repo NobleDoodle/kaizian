@@ -4,6 +4,10 @@
 > partial implementation kept as alpha. `kaizian-install` and `kaizian-uninstall` stay alpha
 > (`STAGE=alpha`, shown in every plan and written to the marker) whatever Kaizian's own release
 > stage is, until Phase 7 is revisited. The ISO is the supported install.
+>
+> **Phase 7's goals** (ROADMAP): one `apt install kaizian` that adds Kaizian as a desktop
+> session beside the existing ones, and nothing the user configured before is overridden. This
+> script does not meet them: it takes the system over. See ROADMAP 7B.
 
 `install-debian/kaizian-install` turns a plain Debian 13 (trixie, amd64) install into Kaizian.
 It reads the machine first, prints what it found and what it will do, and only then changes

@@ -244,7 +244,13 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 
 ## Phase 7 — Install on an Existing Debian 13 *(Alpha, to Revisit)*
 
-Moved here from 5A on 2026-12-11. A partial implementation is in the tree and ships as **alpha**; the approach is not settled, and this phase reopens only when the owner revisits it. Until then:
+Moved here from 5A on 2026-12-11. A partial implementation is in the tree and ships as **alpha**; it does not yet meet the goals below, and this phase reopens only when the owner revisits it.
+
+**Goals:**
+1. **One `apt install`.** A single `apt install kaizian` (after adding the signed repo) puts Kaizian on a Debian 13 system as a desktop session to choose at sign-in, beside the desktops already there: no install script, no takeover of the boot loader, the display manager or the existing desktop.
+2. **Nothing the user set is overridden.** Everything they configured before the install stays as it is: dot files and settings in their home, `/etc`, the display manager, sign-in, boot, firewall, network, shell, default apps, groups and the other desktops. Kaizian's defaults apply only inside a Kaizian session and only where the user has set nothing.
+
+Until then:
 - **It stays alpha, whatever else ships.** `install-debian/kaizian-install` and `kaizian-uninstall` carry `STAGE=alpha` in the script itself, not from Kaizian's release stage: every plan says so, and the marker records it. A Kaizian beta, 1.0 or later release does not promote them.
 - **Fixes only:** bugs and safety fixes in `install-debian/`, no new features. It is not part of the Phase 6 test matrix or the 1.0 gate.
 
@@ -255,7 +261,8 @@ Moved here from 5A on 2026-12-11. A partial implementation is in the tree and sh
 - [ ] Not done: `--boot limine`, Btrfs and snapshots, the rest of the matrix (Btrfs + GRUB, Btrfs + Limine, small ESP, unencrypted), `--source repo` on 3A's packages.
 
 ### 7B To Revisit
-- [ ] Decide the approach again before more work: write down what is wrong with today's flow, then choose between reworking it and the alternatives, such as a package-only install (`apt install kaizian` beside the existing desktop, no takeover) or a guided reinstall from the ISO.
+- [ ] Rebuild toward the goals: today's alpha is a script that takes the system over (greetd instead of the display manager, `/etc` and dot files rewritten, os-release diverted, a firewall, a splash), which is why it needs a record-based uninstall. The goals make the uninstall `apt purge kaizian`.
+- [ ] What the packages need for that (with 3A): a session entry (`/usr/share/wayland-sessions/`) any display manager shows; per-user setup done on first sign-in to a Kaizian session, writing only files the user does not have; no maintainer script that changes `/etc` outside Kaizian's own files, or the boot, sign-in or firewall setup; system-wide pieces (greetd, Plymouth, ufw, Snapper, os-release) left to the ISO or to separate, opt-in packages.
 - [ ] Known limits to weigh: GRUB's text password prompt when `/boot` is inside LUKS (Debian's live installer layout); upgraded packages and the newer kernel stay after an uninstall; the owner findings in the report (`look_recommends`, `desktop_wire`, `kaizian-art-sync`).
 
 The original 5A plan, kept for reference:
