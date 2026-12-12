@@ -60,10 +60,9 @@ Ui.SectionBody {
         accent: page.app.accent
       }
 
-      Button {
+      Ui.PillButton {
         id: addBindingButton
         text: "Add"
-        bordered: true
         foreground: page.app.foreground
         accent: page.app.accent
         fontFamily: page.app.fontFamily

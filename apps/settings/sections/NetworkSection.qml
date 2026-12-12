@@ -27,12 +27,11 @@ Ui.SectionBody {
       // this, so the two read as one feature rather than two — and the words
       // as well as the icon, since a lone glyph in a header is a guess until
       // you hover it.
-      Button {
+      Ui.PillButton {
         anchors.verticalCenter: parent.verticalCenter
         visible: page.connected
         iconText: "\udb81\udc32"
         text: "Show QR code"
-        bordered: true
         foreground: Ui.Palette.foreground
         accent: Ui.Palette.accent
         fontFamily: Ui.Palette.fontFamily
@@ -47,12 +46,11 @@ Ui.SectionBody {
       // speed-test panel rather than measuring anything here: a second opinion
       // about someone's bandwidth is worse than none, and that panel already
       // draws the result.
-      Button {
+      Ui.PillButton {
         anchors.verticalCenter: parent.verticalCenter
         visible: page.connected
         iconText: "\udb81\udcc5"
         text: "Run speed test"
-        bordered: true
         foreground: Ui.Palette.foreground
         accent: Ui.Palette.accent
         fontFamily: Ui.Palette.fontFamily
@@ -76,6 +74,9 @@ Ui.SectionBody {
       }
 
       ToggleSwitch {
+        // A pill whatever the theme's corners, as Palette.pillRadius says a
+        // value you can change is drawn; square, it read as a box outline.
+        rounded: true
         anchors.verticalCenter: parent.verticalCenter
         visible: page.hasRadio
         checked: page.wifi.enabled === true
@@ -307,12 +308,11 @@ Ui.SectionBody {
         }
       }
 
-      Button {
+      Ui.PillButton {
         id: leave
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         text: "Disconnect"
-        bordered: true
         foreground: Ui.Palette.foreground
         accent: Ui.Palette.accent
         fontFamily: Ui.Palette.fontFamily

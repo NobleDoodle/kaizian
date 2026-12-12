@@ -228,14 +228,12 @@ Ui.SectionBody {
           font.pixelSize: Style.font.bodySmall
         }
 
-        ButtonGroup {
+        Ui.PillGroup {
           options: [
             { value: "float", label: "Floating" },
             { value: "tile", label: "Tiled" }
           ]
           value: root.newStyle
-          foreground: Ui.Palette.foreground
-          accent: Ui.Palette.accent
           onChanged: function(next) { root.newStyle = next }
         }
       }
@@ -251,6 +249,9 @@ Ui.SectionBody {
         visible: root.creating === "webapp"
 
         ToggleSwitch {
+          // A pill whatever the theme's corners, as Palette.pillRadius says a
+          // value you can change is drawn; square, it read as a box outline.
+          rounded: true
           id: siteIconSwitch
           checked: root.newSiteIcon
           foreground: Ui.Palette.foreground
@@ -308,10 +309,9 @@ Ui.SectionBody {
       Row {
         spacing: Style.space(10)
 
-        Button {
+        Ui.PillButton {
           id: createButton
           text: root.creating === "webapp" ? "Create web app" : "Create TUI"
-          bordered: true
           enabled: root.newValid
           opacity: enabled ? 1 : 0.4
           foreground: Ui.Palette.foreground

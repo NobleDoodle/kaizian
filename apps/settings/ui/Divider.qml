@@ -3,9 +3,10 @@ import qs.Commons
 import qs.Ui
 import "." as Local
 
-// A hairline between two rows of a card, running to the card's edges rather
-// than stopping at its padding: rows of facts that read as one ruled list
-// rather than as lines that happen to be near each other.
+// The break between two rows of a card, running to the card's edges rather
+// than stopping at its padding. Drawn as air, not a rule: Welcome parts its
+// rows by spacing alone, and a ruled list read as more lines than facts. The
+// row of space is kept so a page's rhythm does not change.
 //
 // It goes while a search is narrowing the page. The rows it sits between come
 // and go with the search and the rules would not, so a card with two rows left
@@ -42,5 +43,5 @@ Rectangle {
   width: (parent ? parent.width : 0) + inset * 2
   implicitHeight: Style.spacing.hairline
   height: implicitHeight
-  color: Local.Palette.divider
+  color: "transparent"
 }

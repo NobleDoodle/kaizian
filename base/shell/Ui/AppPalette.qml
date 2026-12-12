@@ -73,6 +73,10 @@ QtObject {
   // same surface: they frame the window rather than belonging to either column.
   readonly property color chrome: shade(0.07)
 
+  // A text field's well: a step off whatever surface it sits on, so it reads
+  // as a place to type without an outline round it.
+  readonly property color field: shade(0.07)
+
   // ---------------- text on accent ------------------------------------------
   // A selected row fills with the accent, so its label can no longer be the
   // window's foreground. Which of the two reads on a given accent depends on

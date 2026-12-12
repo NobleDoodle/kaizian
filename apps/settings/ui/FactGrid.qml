@@ -71,13 +71,8 @@ Item {
         Layout.alignment: Qt.AlignTop
         implicitHeight: cell.rule ? Style.space(9) : pair.implicitHeight
 
-        Rectangle {
-          visible: cell.rule
-          width: parent.width
-          height: Style.spacing.hairline
-          anchors.verticalCenter: parent.verticalCenter
-          color: Local.Palette.divider
-        }
+        // A rule cell is a break of air across the grid, not a line: the
+        // facts either side read as two runs by the gap alone.
 
         Column {
           id: pair

@@ -28,6 +28,12 @@ Item {
 
   property color foreground: Commons.Color.popups.text
   property color background: Commons.Color.popups.background
+  // The closed trigger's edge while it is neither focused nor hot. Null is the
+  // theme's form-control border; an application drawing a page of rows (Kaizian
+  // Settings) passes its palette's hairline so the field reads like its other
+  // controls. Focus and the hover cursor keep the kit's own edge either way.
+  property var restBorderSpec: null
+  property real triggerRadius: Style.cornerRadius
   property color popupBorder: Commons.Color.popups.border
   property color accent: Commons.Color.accent
   readonly property var popupBorderSpec: Border.localOrSurfaceSpec("popups", "border", popupBorder, Commons.Color.popups.border, Style.normalBorderWidth)
@@ -112,11 +118,13 @@ Item {
       id: trigger
       width: parent.width
       height: root.rowHeight
-      radius: Style.cornerRadius
+      radius: root.triggerRadius
 
       readonly property bool _focused: trigger.activeFocus
       readonly property bool _hot: triggerHover.hovered || root.hasCursor
-      readonly property var _borderSpec: Border.controlSpec(trigger._focused ? "focus" : (trigger._hot ? "hover-cursor" : "normal"), root.foreground, root.accent)
+      readonly property var _borderSpec: (!trigger._focused && !trigger._hot && root.restBorderSpec)
+        ? root.restBorderSpec
+        : Border.controlSpec(trigger._focused ? "focus" : (trigger._hot ? "hover-cursor" : "normal"), root.foreground, root.accent)
 
       color: Style.controlFill(trigger._focused, trigger._hot, root.foreground, root.accent)
       borderSpec: _borderSpec

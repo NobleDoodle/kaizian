@@ -148,8 +148,10 @@ Column {
     return Math.max(0, available * (column.weight || 1) / table.totalWeight)
   }
 
-  // Header and rows share one rounded outline, so the header reads as the top
-  // of the table rather than as a band floating above it.
+  // Header and rows share one rounded card, so the header reads as the top
+  // of the table rather than as a band floating above it. The card is its
+  // fill, with no outline: the step off the page is the edge, as Welcome
+  // draws its cards.
   //
   // `clip` is not what keeps them inside it. Clipping is to the bounding box
   // and knows nothing about a radius, so a filled header and a hovered last
@@ -161,8 +163,6 @@ Column {
     implicitHeight: header.height + body.implicitHeight
     radius: Local.Palette.cardRadius
     color: Local.Palette.card
-    border.width: Style.spacing.hairline
-    border.color: Local.Palette.divider
     clip: true
 
     Rectangle {
@@ -282,15 +282,8 @@ Column {
             color: parent.color
           }
 
-          // Between rows, not around them: a border on every row would draw
-          // a line above the first one, immediately under the header's own
-          // edge, and the two together read as a double rule.
-          Rectangle {
-            visible: tableRow.index > 0
-            width: parent.width
-            height: Style.spacing.hairline
-            color: Local.Palette.divider
-          }
+          // No rule between rows: the row height and the cursor band carry
+          // the eye across, as rows go unruled everywhere else in the window.
 
           // Above the row's own click area, which is declared last and would
           // otherwise take every press: a cell holding a button has to be
@@ -537,6 +530,9 @@ Column {
                   x: cell.column.align === "right" ? parent.width - width : 0
                   anchors.verticalCenter: parent.verticalCenter
                   sourceComponent: ToggleSwitch {
+                    // A pill whatever the theme's corners, as Palette.pillRadius says a
+                    // value you can change is drawn; square, it read as a box outline.
+                    rounded: true
                     checked: cell.cellData.on === true
                     foreground: Local.Palette.foreground
                     accent: Local.Palette.accent
@@ -556,11 +552,10 @@ Column {
                   active: String(cell.cellData.action || "") !== ""
                   anchors.right: parent.right
                   anchors.verticalCenter: parent.verticalCenter
-                  sourceComponent: Button {
+                  sourceComponent: Local.PillButton {
                     enabled: cell.cellData.actionEnabled !== false
                     opacity: enabled ? 1 : 0.4
                     text: String(cell.cellData.action || "")
-                    bordered: true
                     foreground: Local.Palette.foreground
                     accent: Local.Palette.accent
                     fontFamily: Local.Palette.fontFamily

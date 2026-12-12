@@ -105,12 +105,11 @@ Local.SettingRow {
     }
   }
 
-  Button {
+  Local.PillButton {
     id: addButton
     anchors.right: parent.right
     visible: textRow.buttonText !== ""
     text: textRow.buttonText
-    bordered: true
     foreground: Local.Palette.foreground
     accent: Local.Palette.accent
     fontFamily: Local.Palette.fontFamily

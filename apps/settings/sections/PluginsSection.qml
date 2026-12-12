@@ -462,6 +462,9 @@ Ui.SectionBody {
         spacing: Style.space(10)
 
         ToggleSwitch {
+          // A pill whatever the theme's corners, as Palette.pillRadius says a
+          // value you can change is drawn; square, it read as a box outline.
+          rounded: true
           id: enableSwitch
           checked: page.addEnable
           foreground: Ui.Palette.foreground
@@ -500,10 +503,9 @@ Ui.SectionBody {
       Row {
         spacing: Style.space(10)
 
-        Button {
+        Ui.PillButton {
           id: addButton
           text: "Add plugin"
-          bordered: true
           enabled: urlField.error === "" && !page.working
           opacity: enabled ? 1 : 0.4
           foreground: Ui.Palette.foreground
