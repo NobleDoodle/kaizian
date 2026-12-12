@@ -27,7 +27,7 @@ Panel {
   // Open-Meteo's API answers curl's default User-Agent with 403 Forbidden,
   // which leaves the forecast fetch failing and the bar widget hidden.
   // Identify the caller the way the API asks and the same query answers 200.
-  readonly property string openMeteoUserAgent: "kaizian-shell (+https://github.com/omacom/omarchy)"
+  readonly property string openMeteoUserAgent: "kaizian-shell (+https://github.com/NobleDoodle/kaizian)"
 
   function open() {
     openedFromHotkey = false
@@ -70,7 +70,7 @@ Panel {
   property var configuredLocationState: ({ name: "", latitude: null, longitude: null, country: "" })
   readonly property string configuredLocation: configuredLocationState.name
 
-  // With nothing configured, where geo.omarchy.org places this network, in the
+  // With nothing configured, where kaizian-geolocate places this network, in the
   // same shape. Kept when a later lookup fails.
   property var detectedLocationState: ({ name: "", latitude: null, longitude: null, country: "" })
   property bool detectingLocation: false
@@ -79,7 +79,7 @@ Panel {
 
   // The query is the wttr.in path segment (coordinates when known, else the
   // encoded name); empty means wttr.in's own IP auto-detect, used only when
-  // geo.omarchy.org could not answer.
+  // kaizian-geolocate could not answer.
   readonly property var locationState: Model.effectiveLocation(configuredLocationState, detectedLocationState)
   readonly property string locationQuery: Model.wttrLocationQuery(locationState.name, locationState.latitude, locationState.longitude)
 
@@ -140,7 +140,7 @@ Panel {
   readonly property string reportCountry: areaInfo && areaInfo.country && areaInfo.country[0] ? areaInfo.country[0].value : ""
 
   // The country the units follow: the pinned place's own, which weather.json
-  // and geo.omarchy.org both carry, so a wttr.in failure cannot flip a foreign
+  // and kaizian-geolocate both carry, so a wttr.in failure cannot flip a foreign
   // location to US units. wttr.in's report answers next, then the locale.
   readonly property string unitCountry: String(locationState.country || "") || reportCountry
   readonly property string unitLocale: Model.measurementLocale(Quickshell.env("LC_ALL"), Quickshell.env("LC_MEASUREMENT"), Quickshell.env("LANG") || Qt.locale().name)
@@ -169,7 +169,7 @@ Panel {
     // starve retries for the rest of the session.
     forecastRetries = 0
     dailyForecastRetries = 0
-    // Until geo.omarchy.org answers there is nothing to ask for: wait for it
+    // Until kaizian-geolocate answers there is nothing to ask for: wait for it
     // rather than have wttr.in look this machine up. Its answer, or its
     // failure, refreshes again.
     if (detectingLocation && locationQuery === "") return
@@ -506,11 +506,11 @@ Panel {
     }
   }
 
-  // Kaizian's own lookup: city and coordinates from Cloudflare's view of
-  // this network, in weather.json's shape.
+  // kaizian-geolocate: city and coordinates of this network's public IP
+  // address, in weather.json's shape.
   Process {
     id: locationProc
-    command: ["curl", "-fsS", "--max-time", "4", "https://geo.omarchy.org/"]
+    command: ["kaizian-geolocate"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {

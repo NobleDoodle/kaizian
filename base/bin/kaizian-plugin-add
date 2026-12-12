@@ -3,7 +3,7 @@
 # kaizian:summary=Add a shell plugin from git
 # kaizian:group=plugin
 # kaizian:args=[git-url] [--enable] [--yes]
-# kaizian:examples=kaizian plugin add https://github.com/acme/omarchy-weather.git --enable
+# kaizian:examples=kaizian plugin add https://github.com/acme/kaizian-weather.git --enable
 # kaizian:alias=kaizian plugin install
 
 set -euo pipefail
@@ -89,7 +89,7 @@ done
 
 if [[ -z $url ]]; then
   interactive ||
-    fail "a git URL is required (e.g. kaizian plugin add https://github.com/acme/omarchy-weather.git)"
+    fail "a git URL is required (e.g. kaizian plugin add https://github.com/acme/kaizian-weather.git)"
   url=$(gum input --prompt "$(kaizian-i18n plugin.gitUrlPrompt)") || fail "cancelled"
   [[ -n $url ]] || fail "a git URL is required"
 fi

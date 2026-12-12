@@ -101,6 +101,7 @@ desktop_system_commands() {
     put kaizian-snapshot-restore  /usr/local/sbin/kaizian-snapshot-restore
     put kaizian-factory-restore   /usr/local/sbin/kaizian-factory-restore
     put passwordless-unlock       /usr/local/lib/kaizian/passwordless-unlock
+    put kaizian-speedtest         /usr/lib/kaizian/speedtest
     put apt-periodic              /etc/apt/apt.conf.d/20kaizian-periodic 0644
     # Profiles for pam-auth-update, off until a fingerprint or a security key is set up.
     put pam-configs/kaizian-fingerprint /usr/share/pam-configs/kaizian-fingerprint 0644
