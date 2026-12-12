@@ -1733,9 +1733,13 @@ Item {
 
       Item {
         anchors.fill: parent
-        readonly property real contentWidth: ((leftMods.implicitWidth > 0 || rightMods.implicitWidth > 0)
-          ? Math.max(leftMods.implicitWidth, rightMods.implicitWidth) * 2 + centerMods.contentWidth
-          : centerMods.contentWidth) + Style.space(28)
+        // What the side lists hold now, from their loaded items: a Loader keeps the
+        // implicit width of the item it last had, so an island after a layout with modules
+        // at the sides (Windows 11's) kept room for them on both ends.
+        readonly property real sideWidth: Math.max(leftMods.item ? leftMods.item.implicitWidth : 0,
+                                                   rightMods.item ? rightMods.item.implicitWidth : 0)
+        readonly property real contentWidth: (sideWidth > 0 ? sideWidth * 2 + centerMods.contentWidth
+                                                             : centerMods.contentWidth) + Style.space(28)
 
         CenterModules { id: centerMods; anchors.fill: parent }
 
