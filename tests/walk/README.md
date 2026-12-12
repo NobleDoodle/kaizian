@@ -8,16 +8,23 @@ the account's settings between them.
 
 1. Build the ISO from the commit under test and install it in the throwaway VM
    (`tests/vbox-test.sh install`, then sign in once).
-2. On the server, serve the repo tarball as for the VM checks and start the receiver:
-   `tests/walk/receive.py /var/tmp/kz-walk` (port 8766; the VM reaches it as 10.0.2.2).
-3. In the VM, from a console logged in as the desktop user, with the session's environment
-   (`pid=$(pgrep -n -f kaizian/shell)`, then `env -i $(tr '\0' '\n' < /proc/$pid/environ | grep -E '^(HOME|USER|PATH|XDG_|WAYLAND_|HYPRLAND_|DBUS_|KAIZIAN_)')`):
-   `WALK_IN_THROWAWAY_VM=1 WALK_UPLOAD=http://10.0.2.2:8766/ tests/walk/run.sh all`
+2. On the server, serve the tree and the start scripts (`git archive` as
+   `kaizian-walk.tgz`, with `walk.sh` and `settings-walk.sh`, on 127.0.0.1:8765) and start
+   the receiver: `tests/walk/receive.py /var/tmp/kz-walk` (port 8766). The VM reaches both
+   as 10.0.2.2 (`vbox-test.sh install` turns that on).
+3. In the VM, on a console logged in as the desktop user (Ctrl+Alt+F2), with the desktop
+   session running on the first:
+   - the menu walk: `curl -fsS http://10.0.2.2:8765/walk.sh | bash`
+   - the Settings walk: `curl -fsS http://10.0.2.2:8765/settings-walk.sh | bash`
+
+   Each runs detached in the session's environment and uploads its results when done.
+   Reset the VM to its fresh install between the two (`vbox-test.sh reset`).
 
 `inventory.py` sorts the 416 menu rows: `conditions` evaluates every `when`, `checked` and
 `disabled` (a missing command or a syntax error is a bug even when the row looks right);
 `actions` runs the 181 action, toggle and launch rows (never one that ends, locks or suspends the session) with a screenshot each; `settings`
-opens the 41 Settings pages. Results: `results.tsv`, one line per check, verdict `ok`,
+opens the 41 Settings pages. `settings-walk.py` drives every control on them with a real
+pointer and keyboard (its docstring says what it checks); the Displays page stays by hand. Results: `results.tsv`, one line per check, verdict `ok`,
 `WARN` (new journal errors), `HANG` (still running after the timeout; often a window that
 stays, so check the shot) or `FAIL`.
 

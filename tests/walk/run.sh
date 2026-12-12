@@ -48,6 +48,18 @@ restore_snapshot() { timeout 60 python3 -I "$here/restore.py" "$out/snapshot" "$
 hypr() { timeout 5 hyprctl "$@"; }
 compositor_alive() { hypr version >/dev/null 2>&1; }
 
+# What a row starts through uwsm-app lives in its own systemd scope, outside the row's
+# process group: the fourth run left a terminal behind at every terminal row until the
+# VM's 3 GB ran out, systemd-oomd started killing, and Hyprland stopped answering. Every
+# app scope a row started is stopped after it.
+app_scopes() { timeout 5 systemctl --user list-units --type=scope --state=running --no-legend --plain 'app-*' 2>/dev/null | awk '{print $1}' | sort; }
+stop_new_scopes() {
+  local before=$1 new
+  new=$(comm -13 "$before" <(app_scopes))
+  [[ -n $new ]] && timeout 15 systemctl --user stop $new >/dev/null 2>&1
+  return 0
+}
+
 clients() { hypr clients -j 2>/dev/null | python3 -c 'import json,sys; print("\n".join(c["address"] for c in json.load(sys.stdin)))' | sort; }
 close_new_windows() {   # closes the windows an action opened, after the screenshot
   local before=$1 a
@@ -116,6 +128,7 @@ walk_actions() {
     if ! shown "$when"; then record action "$id" SKIP 0 0 "row hidden here (when is false)"; continue; fi
     err=$out/logs/$(safe_name "$id").err
     before=$(mktemp); clients > "$before"
+    scopes=$(mktemp); app_scopes > "$scopes"
     cursor=$(timeout 10 journalctl --user -n 0 --show-cursor 2>/dev/null | sed -n 's/^-- cursor: //p')
     SECONDS=0; run_row 15 "$action" "$err" "$out/shots/$(safe_name "$id").png"
     jerr=$(timeout 10 journalctl --user ${cursor:+--after-cursor "$cursor"} -p err --no-pager -q 2>/dev/null | grep -v 'walk:' | head -3 | tr '\n\t' '  ')
@@ -126,6 +139,7 @@ walk_actions() {
     else verdict=ok; note=""; rm -f "$err"; fi
     record action "$id" "$verdict" "$rc" "$SECONDS" "$note"
     close_new_windows "$before"; rm -f "$before"; close_panels "$action"
+    stop_new_scopes "$scopes"; rm -f "$scopes"
     restore_snapshot
     if ! compositor_alive; then
       record action "$id" STOP 0 0 "Hyprland stopped answering after this row: walk ended here"

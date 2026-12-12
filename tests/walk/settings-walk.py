@@ -8,15 +8,18 @@ every setting it reaches, and puts each back).
 Settings must have been started with KAIZIAN_SETTINGS_TRACE=<out>/trace.log (settings-walk.sh
 does both), so every write its apply queue runs is logged. For each control:
 
-  switch   click it, then click it back: one write each, the value flips once each time
+  switch   click it, then click it back: one write each, the row shows the change at once
+           (WARN past half a second) and never flickers, and the state confirms it
   slider   a slow drag and a fast one (one write each, on release), five wheel notches
            (nothing written for 400 ms, then one write), five arrow keys back (the writes
            merge: at most two), and it ends where it started; between a change and its
            settle the value shown never leaves the range between where it was and where
            it went (a jump back is the bug this walk was built for)
-  choice   click each chip in turn, then the original: one write each
-  picker   arrow to the next option and back: one write each
+  choice   click each chip in turn, then the original: as a switch
+  picker   arrow to the next option and back: as a switch
   text     recorded, not typed into
+
+The Displays page is left to a person (BY_HAND): it changes the screen being clicked on.
 
 Writes results.tsv (page, row, label, kind, test, verdict, writes, before, after, note),
 shots/<page>.<row>.png, and summary.txt into $WALK_OUT (default ~/settings-walk).
@@ -38,6 +41,12 @@ SHOTS.mkdir(parents=True, exist_ok=True)
 RESULTS = OUT / "results.tsv"
 if not RESULTS.exists():
     RESULTS.write_text("page\trow\tlabel\tkind\ttest\tverdict\twrites\tbefore\tafter\tnote\n")
+
+
+# Pages the walk leaves to a person: driving them with a pointer changes the screen the
+# pointer is aimed at (the first run set a 1.25 scale and a 90° rotation there, and every
+# click after it missed), and one switch there can turn the only display off.
+BY_HAND = {"displays": "changes the screen itself (scale, rotation, the display's own switch): by hand"}
 
 
 def run(*cmd, timeout=10):
@@ -160,6 +169,43 @@ def settle(index, quiet=1.2, limit=15.0):
     return last, samples
 
 
+def watch(index, expected, t_input, limit=12.0, quiet=1.0):
+    """Samples a switch, choice or picker until the state holds `expected` (and nothing is
+    waiting) for `quiet` s. Returns the final value, the shown values in order, and how long
+    after the input the row first showed `expected` and the state first held it."""
+    shown, t_shown, t_state, last, since = [], None, None, object(), time.time()
+    while time.time() - t_input < limit:
+        s = state()
+        if s and index < len(s.get("rows", [])):
+            row = s["rows"][index]
+            v, sh = row.get("value"), row.get("shown", row.get("value"))
+            now = time.time() - t_input
+            if not shown or shown[-1] != sh: shown.append(sh)
+            if t_shown is None and str(sh) == str(expected): t_shown = now
+            if t_state is None and str(v) == str(expected): t_state = now
+            if v != last: last, since = v, time.time()
+            idle = not s.get("busy") and s.get("queued", 0) == 0
+            if idle and str(v) == str(expected) and time.time() - since >= quiet:
+                return v, shown, t_shown, t_state
+        time.sleep(0.1)
+    return last, shown, t_shown, t_state
+
+
+def judge(n, after, expected, shown, t_shown, t_state):
+    """FAIL: not one write, the state never got there, or the row flickered on the way.
+    WARN: the row took over half a second to show the change."""
+    bad, slow = [], []
+    if n != 1: bad.append(f"{n} writes")
+    if str(after) != str(expected): bad.append(f"state shows {after}, expected {expected}")
+    if len(shown) > 2: bad.append("flickered: " + ",".join(map(str, shown)))
+    if t_shown is None: bad.append("never showed the change")
+    elif t_shown > 0.5: slow.append(f"took {t_shown:.1f} s to show")
+    timing = f"shown {t_shown:.2f} s" if t_shown is not None else "never shown"
+    timing += f", state {t_state:.2f} s" if t_state is not None else ", state never"
+    verdict = "FAIL" if bad else ("WARN" if slow else "ok")
+    return verdict, "; ".join(bad + slow + [timing])
+
+
 def left_range(samples, a, b, tol):
     """A sample outside [a, b] (a jump back, or past where it was going)."""
     lo, hi = min(a, b) - tol, max(a, b) + tol
@@ -182,15 +228,12 @@ def walk_switch(page, r, label):
     i = r["index"]
     for test in ("click", "click back"):
         s = state(); row = s["rows"][i]; before = row["value"]
-        t0 = time.time()
-        move(*at(row["target"])); time.sleep(0.2); button("0xC0")
-        after, samples = settle(i)
+        move(*at(row["target"])); time.sleep(0.2)
+        t0 = time.time(); button("0xC0")
+        after, shown, t_shown, t_state = watch(i, not before, t0)
         n = writes_since(t0)
-        bad = []
-        if n != 1: bad.append(f"{n} writes")
-        if after == before: bad.append("did not change")
-        if changes([before] + samples) > 1: bad.append("flickered: " + ",".join(map(fmt, samples)))
-        record(page, i, label, "switch", test, "FAIL" if bad else "ok", n, before, after, "; ".join(bad))
+        verdict, note = judge(n, after, not before, [before] + shown, t_shown, t_state)
+        record(page, i, label, "switch", test, verdict, n, before, after, note)
 
 
 def walk_slider(page, r, label):
@@ -224,8 +267,9 @@ def walk_slider(page, r, label):
 
     s = state(); orig = s["rows"][i]["value"]
     span = hi - lo
-    goal = orig + 0.3 * span if orig + 0.3 * span <= hi else orig - 0.3 * span
-    goal = lo + round((goal - lo) / step) * step
+    move_by = max(step, round(0.3 * span / step) * step)     # at least one step
+    goal = orig + move_by if orig + move_by <= hi else orig - move_by
+    goal = max(lo, min(hi, goal))
     drag("slow drag", goal, 15, 0.1)
     drag("fast drag back", orig, 3, 0.02)
 
@@ -279,15 +323,12 @@ def walk_choice(page, r, label):
         chip = next((c for c in row.get("chips") or [] if c["value"] == value), None)
         if not chip:
             record(page, i, label, "choice", f"pick {value}", "SKIP", "", before, "", "no chip found"); continue
-        t0 = time.time()
-        move(*at(chip)); time.sleep(0.2); button("0xC0")
-        after, samples = settle(i)
+        move(*at(chip)); time.sleep(0.2)
+        t0 = time.time(); button("0xC0")
+        after, shown, t_shown, t_state = watch(i, value, t0)
         n = writes_since(t0)
-        bad = []
-        if n != 1: bad.append(f"{n} writes")
-        if after != value: bad.append(f"shows {after}")
-        if changes([before] + samples) > 1: bad.append("flickered: " + ",".join(map(str, samples)))
-        record(page, i, label, "choice", f"pick {value}", "FAIL" if bad else "ok", n, before, after, "; ".join(bad))
+        verdict, note = judge(n, after, value, [before] + shown, t_shown, t_state)
+        record(page, i, label, "choice", f"pick {value}", verdict, n, before, after, note)
 
 
 def walk_picker(page, r, label):
@@ -304,12 +345,10 @@ def walk_picker(page, r, label):
         before = row_value(state(), i)
         t0 = time.time()
         keys(key, 1)
-        after, samples = settle(i, limit=25.0)
+        after, shown, t_shown, t_state = watch(i, expect, t0, limit=25.0)
         n = writes_since(t0)
-        bad = []
-        if n != 1: bad.append(f"{n} writes")
-        if after != expect: bad.append(f"shows {after}, expected {expect}")
-        record(page, i, label, "picker", test, "FAIL" if bad else "ok", n, before, after, "; ".join(bad))
+        verdict, note = judge(n, after, expect, [before] + shown, t_shown, t_state)
+        record(page, i, label, "picker", test, verdict, n, before, after, note)
 
 
 def main():
@@ -319,6 +358,8 @@ def main():
         pages = [l.split("\t")[2] for l in inv.splitlines() if "\tsettings-page\t" in l]
     done = {(l.split("\t")[0], l.split("\t")[1]) for l in RESULTS.read_text().splitlines()[1:]}
     for page in pages:
+        if page in BY_HAND:
+            record(page, "", "", "", "-", "SKIP", note=BY_HAND[page]); continue
         s = show(page)
         if not s:
             record(page, "", "", "", "open", "FAIL", note="the page did not open"); continue
