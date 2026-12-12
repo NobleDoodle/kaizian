@@ -133,6 +133,6 @@ awk -F'\t' 'NR>1 {n[$1" "$3]++} END {for (k in n) print k": "n[k]}' "$results" |
 cat "$out/summary.txt"
 if [[ -n ${WALK_UPLOAD:-} ]]; then
   tgz=walk-$(hostname)-$(date +%H%M%S).tgz
-  tar -czf "/tmp/$tgz" -C "$(dirname "$out")" "$(basename "$out")" --exclude=snapshot &&
-    curl -fsS -T "/tmp/$tgz" "${WALK_UPLOAD%/}/$tgz" && echo "uploaded $tgz"
+  tar -czf "/tmp/$tgz" --exclude=snapshot -C "$(dirname "$out")" "$(basename "$out")" &&
+    curl -fsS --max-time 120 -T "/tmp/$tgz" "${WALK_UPLOAD%/}/$tgz" && echo "uploaded $tgz"
 fi
