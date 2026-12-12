@@ -283,7 +283,7 @@ Until then:
 ### 7B To Revisit
 - [ ] Rebuild toward the goals: today's alpha is a script that takes the system over (greetd instead of the display manager, `/etc` and dot files rewritten, os-release diverted, a firewall, a splash), which is why it needs a record-based uninstall. The goals make the uninstall `apt purge kaizian`.
 - [ ] What the packages need for that (with 3A): a session entry (`/usr/share/wayland-sessions/`) any display manager shows; per-user setup done on first sign-in to a Kaizian session, writing only files the user does not have; no maintainer script that changes `/etc` outside Kaizian's own files, or the boot, sign-in or firewall setup; system-wide pieces (greetd, Plymouth, ufw, Snapper, os-release) left to the ISO or to separate, opt-in packages.
-- [ ] Known limits to weigh: GRUB's text password prompt when `/boot` is inside LUKS (Debian's live installer layout); upgraded packages and the newer kernel stay after an uninstall; the owner findings in the report (`look_recommends`, `desktop_wire`, `kaizian-art-sync`).
+- [ ] Known limits to weigh: GRUB's text password prompt when `/boot` is inside LUKS (Debian's live installer layout); upgraded packages and the newer kernel stay after an uninstall; the owner findings in the report (`look_recommends`, `desktop_wire`, `kaizian-art-sync`); `kaizian-core`'s `trixie-backports` pin (500) would upgrade every installed package backports carries, not only Kaizian's ([install-debian/DESIGN.md](install-debian/DESIGN.md) §4).
 
 The original 5A plan, kept for reference:
 

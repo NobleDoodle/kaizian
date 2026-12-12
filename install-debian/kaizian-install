@@ -728,6 +728,7 @@ recommends_of_new() {
                 done | sort -u | grep -vxE "$RECS_SKIP" || true)
         ((${#recs[@]})) || break
         log "Recommends of Kaizian's packages, round $round: ${#recs[@]}"
+        # -t backports goes when kaizian-core ships the backports pin (3A); see DESIGN.md §4.
         if ! APT_TARGET="${SUITE}-backports" install_available "${recs[@]}"; then
             local r
             for r in "${recs[@]}"; do

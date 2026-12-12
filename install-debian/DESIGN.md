@@ -183,6 +183,18 @@ then needed only for the script itself, which can ship in `kaizian-core` (or as 
 `kaizian-boot-limine`, `--snapshots auto` installs `kaizian-snapshots` (3A table), so their
 maintainer scripts, not this script, own the hooks.
 
+**The backports pin (3A, owner's note 2026-12-11):** `kaizian-core` will ship an APT pin of
+500 for `trixie-backports`, and the installers drop `-t trixie-backports` once it lands. For
+this script that means: `APT_TARGET="${SUITE}-backports"` in `recommends_of_new` and the
+"Hyprland from backports first" stage go (the reused 2D functions drop theirs with the
+installers). On an existing Debian system the pin has a wider effect than on the ISO: at 500,
+backports ranks with trixie, so the next `apt upgrade` moves *every* installed package that
+backports carries, the user's own desktop and apps included, not only Kaizian's. That runs
+against Phase 7's second goal (nothing the user set is overridden). Options for the revisit:
+pin only Kaizian's dependencies (Hyprland and its stack) by package name, or keep the pin in a
+package the ISO installs and an install on Debian leaves out. Until then the alpha keeps
+`-t`, and a dry run should say what the pin will upgrade once `kaizian-core` carries it.
+
 ## 5. Risks
 
 | Risk | What happens | What the script does |
