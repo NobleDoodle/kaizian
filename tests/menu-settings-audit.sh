@@ -67,6 +67,9 @@ ours = (
     {p.name for p in (tree / "bin").iterdir()}
     | {p.name for p in (repo / "pkg/bin").glob("kaizian-pkg-*")}
     | {p.name for p in (repo / "bin").glob("kaizian-*")}
+    # The Try Kaizian session's own commands (iso/live/layer.sh installs them): its menu
+    # rows show only there.
+    | {p.name for p in (repo / "iso/live").glob("kaizian-live-*") if not p.name.endswith(".service")}
 )
 # kaizian-* names for the tree's commands are links desktop_wire makes.
 # The old omarchy-* names are links the image keeps for each kaizian-* command (compat/).

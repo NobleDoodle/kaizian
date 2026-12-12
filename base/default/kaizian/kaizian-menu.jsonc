@@ -21,6 +21,10 @@
   //                  installed instead of vanishing from the list.
 
   // Root Menu
+  // The Try Kaizian session (/etc/kaizian/live, iso/live/layer.sh): the way into the installer,
+  // first in the menu for as long as the session lasts. Its first notification offers the same,
+  // but a notification goes away and this must not.
+  "install-kaizian": {"icon":"󰋊","label":"Install Kaizian","description":"Put Kaizian on this computer's disk","when":"[[ -e /etc/kaizian/live ]]","action":"kaizian-live-install"},
   "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps","action":"kaizian-shell org.kaizian.dock apps"},
   "appearance": {"icon":"󰏘","label":"Appearance","aliases":["style"]},
   "trigger": {"icon":"󱓞","label":"Trigger"},

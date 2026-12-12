@@ -2,6 +2,10 @@
   "root": {
     "label": "Go"
   },
+  "install-kaizian": {
+    "label": "Install Kaizian",
+    "description": "Put Kaizian on this computer's disk"
+  },
   "apps": {
     "label": "Apps"
   },
