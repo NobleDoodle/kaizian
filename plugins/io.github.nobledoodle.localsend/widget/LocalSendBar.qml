@@ -78,8 +78,8 @@ Panel {
     return null
   }
 
-  readonly property string sourceUrl: "https://github.com/NobleDoodle/omarchy-localsend"
-  readonly property string issuesUrl: "https://github.com/NobleDoodle/omarchy-localsend/issues"
+  readonly property string sourceUrl: "https://github.com/NobleDoodle/kaizian/tree/main/plugins/io.github.nobledoodle.localsend"
+  readonly property string issuesUrl: "https://github.com/NobleDoodle/kaizian/issues"
   readonly property string upstreamUrl: "https://github.com/cryptobredda/omarchy-localsend"
 
   property bool settingsOpen: false

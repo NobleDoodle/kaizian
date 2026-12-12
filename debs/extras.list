@@ -19,3 +19,4 @@ kaizian-calc              kaizian-calc          1     math      Calculator
 kaizian-write             kaizian-write         1     editors   Distraction-free writing app
 aether                    kaizian-aether        1     graphics  Theme designer for the desktop
 kaizian-screensaver       kaizian-screensaver   1     x11       Terminal screensaver
+localsend-controller      kaizian-localsend-controller 1 net   LocalSend receiver for the LocalSend panel

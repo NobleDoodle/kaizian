@@ -2,7 +2,7 @@
 
 ![LocalSend panel with an incoming request, next to its Settings view](preview.png)
 
-This is a fork of [cryptobredda/kaizian-localsend](https://github.com/cryptobredda/omarchy-localsend) with the fixes below. They were found by a full security and reliability review of upstream `52ddbdd`; the review turned up no serious security problems. The fixes are also offered upstream as a pull request. This fork has its own plugin id, `io.github.nobledoodle.localsend` (upstream is `bredda.localsend`). Both would run a receiver on port 53317, so install one, not both: remove upstream first with `kaizian plugin remove bredda.localsend --yes`.
+This is a fork of [cryptobredda/omarchy-localsend](https://github.com/cryptobredda/omarchy-localsend) with the fixes below. They were found by a full security and reliability review of upstream `52ddbdd`; the review turned up no serious security problems. The fixes are also offered upstream as a pull request. This fork has its own plugin id, `io.github.nobledoodle.localsend` (upstream is `bredda.localsend`). Both would run a receiver on port 53317, so install one, not both: remove upstream first with `kaizian plugin remove bredda.localsend --yes`.
 
 ## Fixes in this fork
 
@@ -13,14 +13,7 @@ This is a fork of [cryptobredda/kaizian-localsend](https://github.com/cryptobred
 | **Received text messages no longer look like lost files.** A LocalSend text message is copied to the clipboard on Accept and never saved. The activity list showed it as a `<uuid>.txt` file marked COMPLETE, next to "Incoming files save to ~/Downloads". It now reads **Text message · COPIED**. | [#13](https://github.com/cryptobredda/omarchy-localsend/issues/13) | The text is in your clipboard, as before; the list now says so. |
 | **The receiver starts on Kaizian releases that hide `__sourceDir`.** Some 4.x releases (from 4.0.3) stripped the plugin's own directory from its manifest, so the receiver stayed on STARTING forever. The service now falls back to its own file location. Current Kaizian is not affected. | [#7](https://github.com/cryptobredda/omarchy-localsend/issues/7), [#10](https://github.com/cryptobredda/omarchy-localsend/issues/10) | Works on those older releases too. |
 
-The fork runs its own controller release, [`controller-v2.0.4`](https://github.com/NobleDoodle/omarchy-localsend/releases/tag/controller-v2.0.4). This repository's release workflow built it from the tagged source on GitHub-hosted runners and published a build-provenance attestation. As upstream does, the launcher pins its exact size and SHA-256 in `controller-release.env` and checks both before every run. To check it yourself:
-
-```bash
-gh attestation verify localsend-controller-x86_64-unknown-linux-gnu \
-  --repo NobleDoodle/kaizian-localsend \
-  --signer-workflow NobleDoodle/kaizian-localsend/.github/workflows/release-controller.yml \
-  --source-ref refs/tags/controller-v2.0.4
-```
+On Kaizian the controller is a package, `kaizian-localsend-controller`: Kaizian builds it from `controller/` here with Debian 13's Rust, and apt updates it. Nothing is downloaded at run time.
 
 ## Added in this fork
 
@@ -59,17 +52,15 @@ A native Kaizian Shell integration for [LocalSend](https://localsend.org/) that 
 Quit any running LocalSend GUI first because both receivers use port `53317`, then run:
 
 ```bash
-kaizian plugin add https://github.com/NobleDoodle/omarchy-localsend --enable --yes
+kaizian plugin enable io.github.nobledoodle.localsend
 ```
 
-The plugin appears in the right side of the bar by default. On first use, its reviewed launcher downloads the checksum-pinned x86-64 controller from this fork's attested GitHub release. Rust is not required for installation, and the verified controller is reused while offline.
+Kaizian ships the plugin and its controller. The plugin appears in the right side of the bar by default.
 
 Runtime requirements:
 
 - Kaizian 4.0 or newer, which provides the shell, file picker, and notification helpers
 - x86-64 Linux with glibc 2.39 or newer
-- `curl` for the initial HTTPS artifact download
-- `coreutils` for the bounded download and size/SHA-256 verification
 - `util-linux` for `setpriv`
 - `wl-clipboard` for `wl-copy` and `wl-paste`
 - Local network access to TCP and UDP port `53317`
@@ -120,7 +111,7 @@ The device name is the one set in Settings. Without one, the receiver uses the a
 
 - Management socket: `$XDG_RUNTIME_DIR/kaizian-localsend.sock`
 - Persistent identity: `$XDG_STATE_HOME/kaizian/localsend-controller/identity.pem`
-- Verified controller cache: `$XDG_CACHE_HOME/kaizian-localsend/controllers/`
+- Controller: `/usr/lib/kaizian/localsend-controller` (the `kaizian-localsend-controller` package)
 - Settings: `$XDG_STATE_HOME/kaizian/localsend-settings.json`
 - Incoming files: the folder chosen in Settings, otherwise the XDG Downloads directory, normally `~/Downloads`
 
@@ -148,15 +139,13 @@ Run all local checks:
 
 Cargo output is kept under `$XDG_CACHE_HOME/kaizian-localsend/target` by default, outside the plugin tree. This avoids triggering Kaizian's recursive plugin watcher for every Cargo artifact.
 
-## Release Verification
+## Controller
 
-No compiled executable is committed to this repository. `bin/localsend-controller` is a readable Bash launcher, and `controller-release.env` pins one release tag, asset name, expected byte size, source commit, and SHA-256 digest. The launcher applies that byte ceiling while downloading, then verifies the exact size and digest before every execution and rejects modified or unexpected artifacts.
-
-`.github/workflows/release-controller.yml` builds releases from tagged source using Rust 1.97.1 and actions pinned by full commit SHA. It publishes the checksum and a GitHub artifact provenance attestation. The regular CI workflow independently downloads that exact release, verifies its checksum and attestation against the expected workflow, tag, and source commit, and only then executes it.
+No compiled executable is in this folder. `bin/localsend-controller` is a short launcher that runs `/usr/lib/kaizian/localsend-controller` from the `kaizian-localsend-controller` package (built by Kaizian's `extras/build.sh` from `controller/`); `LOCALSEND_CONTROLLER_BINARY` points it at a local build from `scripts/build-controller` instead.
 
 ## Architecture
 
-`service/Receiver.qml` supervises one foreground controller process for the shell session. The launcher at `bin/localsend-controller` resolves the reviewed release and replaces itself with the verified executable. `widget/LocalSendBar.qml` is a thin per-monitor view that communicates with the service through short JSON RPC commands.
+`service/Receiver.qml` supervises one foreground controller process for the shell session. The launcher at `bin/localsend-controller` replaces itself with the packaged controller. `widget/LocalSendBar.qml` is a thin per-monitor view that communicates with the service through short JSON RPC commands.
 
 The Rust controller uses LocalSend's official core library at pinned commit `af0416be50770a97760f7070684bc667b759a15c`. It provides discovery, HTTPS transport, transfer decisions, progress, and cancellation without wrapping the interactive LocalSend CLI.
 

@@ -4,7 +4,7 @@ Read this before installing software, updating, or following advice written for 
 distribution (Omarchy on Arch in particular, which Kaizian's desktop grew out of).
 
 Kaizian is an independent Hyprland desktop on Debian 13 (trixie). Its desktop tree began as
-a port of Omarchy and still carries many of Omarchy's names underneath (below); everything
+a port of Omarchy; every name, path and identifier is Kaizian's now, and everything
 installs and updates with apt.
 
 ## Names
@@ -12,9 +12,11 @@ installs and updates with apt.
 - Every command is `kaizian-*`, and `kaizian <group> <verb>` routes to them
   (`kaizian theme set` runs `kaizian-theme-set`). The old `omarchy` and `omarchy-*` names
   still work, as links kept for plugins written for upstream; use `kaizian` names.
-- Everything underneath keeps Omarchy's names: `~/.config/kaizian/`, `$KAIZIAN_PATH`
-  (`/usr/share/kaizian`), `kaizian-shell`, plugin ids such as `kaizian.clock`, the Lua
-  globals `kaizian_*`, and `require("default.hypr.kaizian")`. Don't rename them.
+- Paths and identifiers are Kaizian's too: `~/.config/kaizian/`, `~/.local/state/kaizian/`,
+  `$KAIZIAN_PATH` (`/usr/share/kaizian`), `kaizian-shell`, plugin ids such as `kaizian.clock`,
+  the Lua globals `kaizian_*`, and `require("default.hypr.kaizian")`. Plugins written for
+  the upstream desktop still find its old folder and variable names, which point at
+  Kaizian's (the compatibility layer); don't write new code against them.
 - `kaizian version` prints the installed version (also `/etc/kaizian/version`).
 
 ## Versions
@@ -51,7 +53,7 @@ sudo apt install -t trixie-backports <deb>   # A newer Debian build, where backp
   installers, each key checked against a pinned fingerprint (`/usr/share/kaizian/pkg/repos`).
   Zen, Helix and Hex come from their GitHub releases, checked against GitHub's published
   digests (`/usr/share/kaizian/pkg/install`). Zed installs with its own installer into `~/.local`.
-- Chromium browsers read Omarchy's `~/.config/<browser>-flags.conf` through a small launcher
+- Chromium browsers read `~/.config/<browser>-flags.conf` through a small launcher
   `kaizian-browser-wrap` puts in front of Debian's (after every apt run).
 - Every apt run takes a Snapper snapshot before and after (`/usr/local/sbin/apt-snapper`)
   and adds it to the Limine boot menu: a bad install or update boots back from there.
@@ -100,7 +102,7 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 | Shells | `kaizian default shell fish\|zsh\|bash`: fish is the default; fish and zsh get Kaizian's environment, prompt, tools and aliases | `/usr/share/kaizian/shell/kaizian.{fish,zsh}`, `~/.config/fish/conf.d/kaizian.fish`, `~/.zshrc` |
 | Look | Kaizian's gaps, borders, corners, cursor (Capitaine, 36 px: `XCURSOR_THEME`/`XCURSOR_SIZE`) and the Settings window rule. Other defaults: Noto Mono as the monospace font (`kaizian font set` changes it), display scale 1 where none was chosen (patched into `default/hypr/monitors.lua`) | `~/.config/hypr/kaizian-look.lua` |
 | Title bars | Theme-colored bars with close, maximize and (in layouts with a dock or taskbar) minimize on floating windows, from the `kaizian-hyprbars` package (nothing happens without it). Settings > Windows > Title bars: floating, always or never; height; button side | `~/.config/hypr/kaizian-titlebars.lua` |
-| Themes | kaizian (default), joyful, verdant, scotch, plus Omarchy's | `kaizian theme list` |
+| Themes | kaizian (default), joyful, verdant, scotch, plus the ones Kaizian took over from Omarchy (Tokyo Night, Catppuccin, Nord...) | `kaizian theme list` |
 
 ## Boot and system
 

@@ -15,8 +15,10 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 OUT=$REPO/out/extras
 mkdir -p "$OUT"
 
-# name | version | source (url, or git+url#tag) | sha256 (tarball) or commit (git)
+# name | version | source (url, git+url#tag, or repo:<folder> of this checkout) | sha256
+# (tarball), commit (git) or - (repo: Kaizian's own code, versioned by hand)
 PIECES=(
+  "localsend-controller|2.0.4+kaizian.1|repo:plugins/io.github.nobledoodle.localsend|-"
   "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
   "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
@@ -41,6 +43,7 @@ PIECES=(
 builddeps() {
     case $1 in
         kaizian-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
+        localsend-controller) echo " ; cargo rustc" ;;
         tzupdate)            echo "pkg-config ; cargo rustc" ;;
         ttfx)                echo "pkg-config ; cargo rustc" ;;
         kaizian-calc|kaizian-write)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
@@ -60,6 +63,15 @@ builddeps() {
 # The build itself, run inside the container in the unpacked source (cwd), installing into $R.
 recipe() {
     case $1 in
+    localsend-controller) cat <<'EOS'
+# The LocalSend panel's controller, from the plugin's own controller/ in this repository
+# (the plugin's bin/localsend-controller runs it from here; nothing is downloaded).
+cd controller
+CARGO_BUILD_JOBS=2 cargo build --release --locked
+install -D -m 0755 target/release/localsend-controller "$R/usr/lib/kaizian/localsend-controller"
+install -D -m 0644 ../LICENSE "$R/usr/share/doc/kaizian-localsend-controller/LICENSE"
+EOS
+    ;;
     kaizian-screensaver) cat <<'EOS'
 CARGO_BUILD_JOBS=2 cargo build --release --locked
 install -D -m 0755 target/release/kaizian-screensaver "$R/usr/lib/kaizian-screensaver/kaizian-screensaver"
@@ -311,7 +323,8 @@ for p in "${PIECES[@]}"; do
     sudo rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"     # a failed build leaves root-owned files
     IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
     mem=3g; [[ $name == ghostty ]] && mem=16g    # Zig compiles Ghostty (and glslang) in one process
-    sudo podman run --rm --network host --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z \
+    repo_mount=(); [[ $src == repo:* ]] && repo_mount=(-v "$REPO/${src#repo:}":/repo-src:ro)
+    sudo podman run --rm --network host --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
         -e NAME="$name" -e VER="$ver" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
         -e RECIPE="$(recipe "$name")" docker.io/library/debian:trixie bash -c '
         set -euo pipefail
@@ -323,7 +336,9 @@ for p in "${PIECES[@]}"; do
         # shellcheck disable=SC2086
         [[ -z ${BD_BP// } ]] || apt-get install -y -qq --no-install-recommends -t trixie-backports $BD_BP >/dev/null
         mkdir /src && cd /src
-        if [[ $SRC == git+* ]]; then
+        if [[ $SRC == repo:* ]]; then
+            cp -a /repo-src/. .
+        elif [[ $SRC == git+* ]]; then
             url=${SRC#git+}; tag=${url##*#}; url=${url%#*}
             git clone -q --depth 1 --branch "$tag" "$url" . 2>/dev/null
             got=$(git rev-parse HEAD); [[ $got == "$PIN" ]] || { echo "commit $got is not the pinned $PIN"; exit 1; }

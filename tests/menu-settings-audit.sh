@@ -342,10 +342,10 @@ fi
 # ---- 9. No dependency on Omarchy's servers or repositories (roadmap 2H) -----------------------------------
 # Nothing Kaizian runs or builds may fetch from or call an Omarchy host or repository: omarchy.org and its
 # subdomains, any https://...omarchy.<tld>, omacom.io, and GitHub's omacom, omacom-io and basecamp
-# accounts. Credits are fine where nothing runs them: Markdown, NOTICE, the roadmap and comment lines.
+# accounts, also as a quoted "owner/repo" (what plugin managers such as lazy.nvim fetch). Credits are fine where nothing runs them: Markdown, NOTICE, the roadmap and comment lines.
 # url_pending lists what 2H still has to replace, as "file|text on the line"; an entry nothing matches
 # any more fails too, so the list only shrinks. Only for this repo, not an installed --tree.
-url_pattern='([a-z0-9-]+\.)*omarchy\.org|https?://([a-z0-9-]+\.)*omarchy\.[a-z]+|omacom\.io|github(usercontent)?\.com/(omacom|omacom-io|basecamp)/'
+url_pattern='([a-z0-9-]+\.)*omarchy\.org|https?://([a-z0-9-]+\.)*omarchy\.[a-z]+|omacom\.io|github(usercontent)?\.com/(omacom|omacom-io|basecamp)/|["'"'"'](omacom|omacom-io|basecamp)/[A-Za-z0-9_.-]+["'"'"']'
 url_pending=(
 )
 if [[ $tree == "$REPO/base" ]]; then
