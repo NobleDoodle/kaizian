@@ -729,7 +729,8 @@ Panel {
               PanelActionButton {
                 visible: root.configuredLocation !== ""
                 iconText: "󰆤"
-                tooltipText: Commons.I18n.t("weather.useAutoLocation")
+                // Names the service auto-detect asks (kaizian-geolocate): it sees this network's public address.
+                tooltipText: Commons.I18n.t("weather.useAutoLocation") + " (ipinfo.io)"
                 foreground: root.bar.foreground
                 fontFamily: root.bar.fontFamily
                 onClicked: root.clearLocation()
