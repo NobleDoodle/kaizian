@@ -198,13 +198,27 @@ state_slice() {
       --argjson files "$(menu_group_state setup.default.files)" \
       --argjson terminal "$(menu_group_state setup.default.terminal)" \
       --argjson editor "$(menu_group_state setup.default.editor)" \
+      --argjson dictation "$(dictation_state)" \
       --argjson dns "$(menu_group_state setup.network.dns)" \
-      '{ groups: { browser: $browser, files: $files, terminal: $terminal, editor: $editor, dns: $dns } }' ;;
+      '{ groups: { browser: $browser, files: $files, terminal: $terminal, editor: $editor, dictation: $dictation, dns: $dns } }' ;;
 
     # searchIndex is deliberately absent: half of it is the rest of the
     # document, so it is only ever as fresh as a whole read.
     *) die "unknown state slice '$name'" ;;
   esac
+}
+
+# Settings > Defaults > Dictation: the menu's Default Dictation list, and whether Voxtype's
+# files (the package, its Parakeet model, this account's data) are on disk to be deleted.
+dictation_state() {
+  local files=() bytes=0 f
+  for f in /usr/lib/voxtype /usr/share/voxtype "${XDG_DATA_HOME:-$HOME/.local/share}/voxtype"; do
+    [[ -e $f ]] && files+=("$f")
+  done
+  ((${#files[@]})) && bytes=$(du -scb "${files[@]}" 2>/dev/null | tail -n1 | cut -f1)
+  menu_group_state setup.default.dictation | jq -c \
+    --argjson installed "$(command -v voxtype >/dev/null 2>&1 && echo true || echo false)" \
+    --argjson bytes "${bytes:-0}" '. + { voxtype: { installed: $installed, bytes: $bytes } }'
 }
 
 # Asked together, like the whole document is, since two slices are two
@@ -266,6 +280,7 @@ state() {
   par_run files menu_group_state setup.default.files
   par_run terminal menu_group_state setup.default.terminal
   par_run editor menu_group_state setup.default.editor
+  par_run dictation dictation_state
   par_run dns menu_group_state setup.network.dns
   par_run iconfonts icon_font_state
   par_run branding branding_state
@@ -303,8 +318,9 @@ state() {
     --argjson files "$(par_get files '{}')" \
     --argjson terminal "$(par_get terminal '{}')" \
     --argjson editor "$(par_get editor '{}')" \
+    --argjson dictation "$(par_get dictation '{}')" \
     --argjson dns "$(par_get dns '{}')" \
-    '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, dns: $dns }')
+    '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, dictation: $dictation, dns: $dns }')
   iconfonts=$(par_get iconfonts '{}')
   branding=$(par_get branding '{}')
   systemlayout=$(par_get systemlayout '{}')

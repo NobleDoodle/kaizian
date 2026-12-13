@@ -141,7 +141,7 @@
   "default.terminalSet": "%1 je zdaj privzeti terminal",
   "dictation.hexReady": "Narekovanje Hex pripravljeno",
   "dictation.hint": "Držite desni Alt za narekovanje ali preklopite z Alt + Space.",
-  "dictation.installVoxtype": "Namestiti Voxtype + model AI (~150MB) za narekovanje?",
+  "dictation.installVoxtype": "Namestiti Voxtype + model AI (~1 GB) za narekovanje?",
   "dictation.superwhisperReady": "Narekovanje Superwhisper pripravljeno",
   "dictation.voxtypeReady": "Narekovanje Voxtype pripravljeno",
   "display.restartFootForFontSize": "Znova zaženite Foot za novo velikost pisave terminala",

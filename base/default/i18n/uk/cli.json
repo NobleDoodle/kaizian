@@ -141,7 +141,7 @@
   "default.terminalSet": "%1 тепер типовий термінал",
   "dictation.hexReady": "Диктування Hex готове",
   "dictation.hint": "Утримуйте правий Alt, щоб диктувати, або перемикайте за допомогою Alt + Space.",
-  "dictation.installVoxtype": "Встановити Voxtype + модель ШІ (~150MB), щоб увімкнути диктування?",
+  "dictation.installVoxtype": "Встановити Voxtype + модель ШІ (~1 GB), щоб увімкнути диктування?",
   "dictation.superwhisperReady": "Диктування Superwhisper готове",
   "dictation.voxtypeReady": "Диктування Voxtype готове",
   "display.restartFootForFontSize": "Перезапустіть Foot, щоб застосувати новий розмір шрифту термінала",

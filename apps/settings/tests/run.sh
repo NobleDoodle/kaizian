@@ -211,6 +211,15 @@ is "dock off, bar on, the global switch untouched" "false true true" \
 is "accent tint off until set, then on" "false true" \
   "$(printf "%s " "$(jq -r '.appearance.gradientAccent // false' "$sj")"; om set gradient-accent true >/dev/null 2>&1; jq -r '.appearance.gradientAccent' "$sj")"
 
+echo "== Defaults > Dictation: off with no backend file, Voxtype's files reported"
+stub kaizian-default-dictation 'exit 1'
+menu="$T/kaizian/default/kaizian/kaizian-menu.jsonc"; cp "$menu" "$menu.keep"
+{ echo '{'; grep -E '^  "setup\.default\.dictation' "$APP/../../base/default/kaizian/kaizian-menu.jsonc" | sed '$ s/,$//'; echo '}'; } >"$menu"
+mkdir -p "$T/home/.local/share/voxtype"; head -c 4096 /dev/zero >"$T/home/.local/share/voxtype/blob"
+is "the Off entry is current, and Voxtype's data counts as files to delete" "off true" \
+  "$(om state groups 2>/dev/null | jq -r '.groups.dictation | "\(.current) \(.voxtype.bytes >= 4096)"' 2>/dev/null)"
+rm -rf "$T/home/.local/share/voxtype"; rm -f "$T/bin/kaizian-default-dictation"; mv -f "$menu.keep" "$menu"
+
 echo "== Reverse workspace swipe"
 lua="$T/home/.config/hypr/omacontrol.lua"
 mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"

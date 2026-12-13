@@ -37,6 +37,16 @@ for c in "${CATEGORIES[@]}"; do
   printf '}}'
 done
 
+# Voxtype's files on disk (the package, its Parakeet model, this account's data): what
+# choosing No dictation offers to delete.
+vox=()
+for f in /usr/lib/voxtype /usr/share/voxtype "${XDG_DATA_HOME:-$HOME/.local/share}/voxtype"; do
+  [[ -e $f ]] && vox+=("$f")
+done
+voxbytes=0
+((${#vox[@]})) && voxbytes=$(du -scb "${vox[@]}" 2>/dev/null | tail -n1 | cut -f1)
+printf ',"voxtypeBytes":%s' "${voxbytes:-0}"
+
 # Agents: each one's own check, in parallel (some are slow to answer).
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 for a in "${AGENTS[@]}"; do

@@ -25,14 +25,9 @@ REVERSAL_COMMIT=2c8122287e3bad5a6bf860ddd8c7e3b78cf4d451
 # WhiteSur (GPL-3.0), macOS-style icons, Theme Sync's fourth set: a pinned release tarball.
 WHITESUR_VER=2026-09-10
 WHITESUR_SHA=406c9cd59705583f1754b0eaca96cc48bafda042b88ef143f16d8ae1820ecd95
-# Dictation (the desktop's dictation commands drive it): Voxtype, MIT, its release .deb.
-VOXTYPE_VER=1.3.2
-VOXTYPE_SHA=84b7256f9399d68ed51608b241cc5f632725cfcc8049206046f2baa31a7c0b0f
-# Parakeet Ultra (Q8_0), shipped so dictation works offline from the first sign-in; the
-# checksum is the one Voxtype itself pins for this model.
-ULTRA_URL=https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/a1539be1b849ea7463b88343e5277b373d0c4ea9/parakeet-ultra-Q8_0.gguf
-ULTRA_SHA=007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59
-ULTRA_MODEL=/usr/share/voxtype/models/parakeet-ultra-Q8_0.gguf
+# Dictation: Voxtype and its Parakeet Ultra model, pinned in pkg/install/voxtype.sh, the
+# same script that removes them and puts them back later.
+VOXTYPE_PKG=$HERE/pkg/install/voxtype.sh
 
 defaults_themes() {
     log "Themes: Kaizian (the default), joyful, verdant, scotch..."
@@ -113,34 +108,26 @@ defaults_chroma_deps() {
 }
 
 defaults_dictation() {
-    log "Dictation: Voxtype $VOXTYPE_VER..."
-    local tmp; tmp=$(mktemp -d)
-    if fetch_pinned "https://github.com/peteonrails/voxtype/releases/download/v$VOXTYPE_VER/voxtype_$VOXTYPE_VER-1_amd64.deb" \
-        "$VOXTYPE_SHA" "$tmp/voxtype.deb"; then
-        apt-get install -y --no-install-recommends "$tmp/voxtype.deb" >/dev/null || die "Voxtype did not install"
-    else
-        die "Voxtype $VOXTYPE_VER: download failed or checksum mismatch"
-    fi
-    if ! { [[ -f $ULTRA_MODEL ]] && echo "$ULTRA_SHA  $ULTRA_MODEL" | sha256sum -c --quiet - 2>/dev/null; }; then
-        fetch_pinned "$ULTRA_URL" "$ULTRA_SHA" "$tmp/ultra.gguf" || die "Parakeet Ultra: download failed or checksum mismatch"
-        install -D -m 0644 "$tmp/ultra.gguf" "$ULTRA_MODEL"
-    fi
-    rm -rf "$tmp"
-    # On for every account (the package ships the user unit).
-    systemctl --global enable voxtype.service >/dev/null 2>&1 || warn "voxtype.service not enabled"
+    log "Dictation: Voxtype and Parakeet Ultra, installed but off..."
+    KZ_PKG_DIR=$HERE/pkg bash "$VOXTYPE_PKG" install || die "Voxtype or its model did not install"
+    KZ_PKG_DIR=$HERE/pkg bash "$VOXTYPE_PKG" present || die "Voxtype is not complete after installing"
+    # Off until someone picks it (Welcome, Settings > Defaults, or the menu): no service runs
+    # and no dictation keys are bound. kaizian-default-dictation voxtype turns it on.
+    systemctl --global disable voxtype.service >/dev/null 2>&1 || true
 }
 
-# defaults_dictation_home <home>: Voxtype as the dictation backend, on Parakeet Ultra.
+# defaults_dictation_home <home>: Voxtype set up on Parakeet Ultra, ready for the moment it is
+# picked, but not the dictation backend: no defaults/dictation file means dictation is off.
 defaults_dictation_home() {
-    local h=$1
-    install -d "$h/.config/voxtype" "$h/.config/kaizian/defaults"
+    local h=$1 model
+    model=$(KZ_PKG_DIR=$HERE/pkg bash "$VOXTYPE_PKG" model)
+    install -d "$h/.config/voxtype"
     [[ -f $h/.config/voxtype/config.toml ]] || install -m 0644 "$KAIZIAN/default/voxtype/config.toml" "$h/.config/voxtype/config.toml"
-    XDG_CONFIG_HOME=$h/.config voxtype config select-model parakeet "$ULTRA_MODEL" >/dev/null ||
+    XDG_CONFIG_HOME=$h/.config voxtype config select-model parakeet "$model" >/dev/null ||
         die "Voxtype would not select Parakeet Ultra"
     XDG_CONFIG_HOME=$h/.config voxtype config set parakeet.on_demand_loading true >/dev/null ||
         die "Voxtype would not enable on-demand loading for parakeet"
     XDG_CONFIG_HOME=$h/.config voxtype config set whisper.on_demand_loading true >/dev/null || true
-    echo voxtype > "$h/.config/kaizian/defaults/dictation"
 }
 
 defaults_system() {

@@ -5,9 +5,11 @@
 
 set -e
 
-voxtype_lib_path="${KAIZIAN_VOXTYPE_LIB_PATH:-/usr/lib/voxtype}"
+voxtype_pkg="${KZ_PKG_DIR:-/usr/share/kaizian/pkg}/install/voxtype.sh"
 
-if kaizian-cmd-missing voxtype; then
+# Voxtype and its Parakeet Ultra model, downloaded again if they were deleted (Welcome,
+# Settings > Defaults, or Remove > Dictation): the same pinned files a new install has.
+if ! kaizian-pkg-present voxtype; then
   if gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-i18n common.no)" "$(kaizian-i18n dictation.installVoxtype)"; then
     kaizian-pkg-add wtype voxtype
   else
@@ -17,20 +19,20 @@ fi
 
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$config_home/voxtype"
-if [[ ! -e $config_home/voxtype/config.toml ]]; then
-  cp "$KAIZIAN_PATH/default/voxtype/config.toml" "$config_home/voxtype/"
-  # A Vulkan runtime is not enough: aarch64 voxtype-bin ships no Vulkan backend.
-  if kaizian-hw-vulkan && [[ -x $voxtype_lib_path/voxtype-vulkan ]]; then
-    voxtype setup gpu --enable || true
-  fi
-fi
+# Kaizian's config, as a new install has it. (No `voxtype setup gpu`: it swaps /usr/bin/voxtype,
+# which this account cannot write, and a new install runs on the CPU build too.)
+[[ -e $config_home/voxtype/config.toml ]] || cp "$KAIZIAN_PATH/default/voxtype/config.toml" "$config_home/voxtype/"
 
-# Setup reuses the configured model and downloads it only when missing.
-# Retry these steps even when an earlier attempt already installed the binary.
-voxtype setup --download --no-post-install
-voxtype setup systemd
+# On Parakeet Ultra, loaded only while dictating, as a new install sets it up.
+voxtype config select-model parakeet "$(bash "$voxtype_pkg" model)" >/dev/null
+voxtype config set parakeet.on_demand_loading true >/dev/null
+voxtype config set whisper.on_demand_loading true >/dev/null 2>&1 || true
+
+# The package ships the user unit; turning dictation off masks it.
+systemctl --user unmask voxtype.service >/dev/null 2>&1 || true
+systemctl --user daemon-reload
 systemctl --user enable --now voxtype.service
 
 kaizian-dictation-use voxtype
 kaizian-restart-hyprctl
-kaizian-notification-send -g  "$(kaizian-i18n dictation.voxtypeReady)" "$(kaizian-i18n dictation.hint)" -t 10000
+kaizian-notification-send -g  "$(kaizian-i18n dictation.voxtypeReady)" "$(kaizian-i18n dictation.hint)" -t 10000

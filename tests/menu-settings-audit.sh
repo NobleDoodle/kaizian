@@ -404,7 +404,8 @@ if [[ $tree == "$REPO/base" ]]; then
         [pactl]=pulseaudio-utils [powerprofilesctl]=power-profiles-daemon [snapper]=snapper
         [ufw]=ufw [busctl]=systemd
     )
-    settings_tool_optional=" docker herdr nvim tmux luac xkbcli di-edid-decode smartctl "
+    # voxtype: in the image, but deletable from Welcome and Settings > Defaults.
+    settings_tool_optional=" docker herdr nvim tmux luac xkbcli di-edid-decode smartctl voxtype "
     installs=$(sed 's/#.*//' "$REPO"/chroot/*.sh "$REPO/packages/kaizian-desktop.list")
     findings=""
     for tool in $(grep -ohE 'command -v [A-Za-z0-9._-]+' "$REPO"/apps/settings/lib/*.sh | awk '{print $3}' | sort -u); do

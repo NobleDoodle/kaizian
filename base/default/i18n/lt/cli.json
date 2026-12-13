@@ -140,7 +140,7 @@
   "default.terminalSet": "%1 dabar yra numatytasis terminalas",
   "dictation.hexReady": "Hex diktavimas paruoštas",
   "dictation.hint": "Laikykite dešinįjį Alt diktavimui arba perjunkite su Alt + Space.",
-  "dictation.installVoxtype": "Įdiegti Voxtype + AI modelį (~150MB) diktavimui įjungti?",
+  "dictation.installVoxtype": "Įdiegti Voxtype + AI modelį (~1 GB) diktavimui įjungti?",
   "dictation.superwhisperReady": "Superwhisper diktavimas paruoštas",
   "dictation.voxtypeReady": "Voxtype diktavimas paruoštas",
   "display.restartFootForFontSize": "Paleiskite Foot iš naujo, kad pritaikytumėte naują terminalo šrifto dydį",

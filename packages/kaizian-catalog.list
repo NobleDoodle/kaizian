@@ -294,7 +294,7 @@ ollama-vulkan                  later
 hex                            script              hex                             # Hex release .deb, pkg/install/hex.sh
 grok-bot                       later
 symfony-cli                    later
-voxtype                        none                                                # in the image (chroot/defaults.sh)
+voxtype                        script              voxtype                         # release .deb + Parakeet Ultra, pkg/install/voxtype.sh (the image runs it too)
 dingtalk                       later
 wechat                         later
 sunshine                       later

@@ -1,28 +1,36 @@
 #!/bin/bash
 
-# kaizian:summary=Remove Voxtype dictation and its configuration
+# kaizian:summary=Remove Voxtype dictation, its Parakeet model and its configuration
 # kaizian:requires-sudo=true
 
 set -e
 
-# Remove voxtype and its configurations.
+# Everything Voxtype put on this computer: the package, the Parakeet Ultra model (about 1.7 GB
+# together), and this account's Voxtype settings and data. Picking Voxtype again (Welcome,
+# Settings > Defaults, or the menu) downloads them again.
 
-if kaizian-cmd-present voxtype; then
-  echo "Uninstall Voxtype to remove dictation."
+model=$(bash "${KZ_PKG_DIR:-/usr/share/kaizian/pkg}/install/voxtype.sh" model 2>/dev/null) || model=""
+if kaizian-cmd-present voxtype || [[ -n $model && -e $model ]]; then
+  echo "Removing Voxtype and its speech model."
 
-  # Remove services
   systemctl --user disable --now voxtype.service 2>/dev/null || true
-  systemctl --user daemon-reload
 
-  # Remove packages and configs
-  kaizian-pkg-drop voxtype
-  rm -rf ~/.config/voxtype
-  rm -rf ~/.local/share/voxtype
   backend_config="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/defaults/dictation"
   if [[ -f $backend_config && $(< "$backend_config") == "voxtype" ]]; then
     rm "$backend_config"
   fi
+
+  kaizian-pkg-drop voxtype
+  rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/voxtype" "${XDG_DATA_HOME:-$HOME/.local/share}/voxtype"
+  rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/voxtype.service"
+  systemctl --user daemon-reload 2>/dev/null || true
   kaizian-restart-hyprctl
+
+  if kaizian-cmd-present voxtype || [[ -n $model && -e $model ]]; then
+    echo "Voxtype was not completely removed." >&2
+    exit 1
+  fi
+  echo "Voxtype is removed. Pick it again to download it."
 else
   echo "Voxtype was not installed."
 fi

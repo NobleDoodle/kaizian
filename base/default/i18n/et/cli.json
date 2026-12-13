@@ -139,7 +139,7 @@
   "default.terminalSet": "%1 on nüüd vaiketerminal",
   "dictation.hexReady": "Hex dikteerimine valmis",
   "dictation.hint": "Dikteerimiseks hoia all paremat Alt klahvi või lülita Alt + Space abil.",
-  "dictation.installVoxtype": "Paigalda dikteerimiseks Voxtype + AI-mudel (~150MB)?",
+  "dictation.installVoxtype": "Paigalda dikteerimiseks Voxtype + AI-mudel (~1 GB)?",
   "dictation.superwhisperReady": "Superwhisperi dikteerimine valmis",
   "dictation.voxtypeReady": "Voxtype dikteerimine valmis",
   "display.restartFootForFontSize": "Uue terminali kirjasuuruse rakendamiseks taaskäivita Foot",

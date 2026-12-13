@@ -139,7 +139,7 @@
   "default.terminalSet": "%1 endi standart terminal",
   "dictation.hexReady": "Hex ovozli kiritish tayyor",
   "dictation.hint": "Ovozli kiritish uchun Oʻng Alt ni bosib turing yoki Alt + Space bilan almashtiring.",
-  "dictation.installVoxtype": "Ovozli kiritishni yoqish uchun Voxtype + AI modeli (~150MB) oʻrnatilsinmi?",
+  "dictation.installVoxtype": "Ovozli kiritishni yoqish uchun Voxtype + AI modeli (~1 GB) oʻrnatilsinmi?",
   "dictation.superwhisperReady": "Superwhisper ovozli kiritish tayyor",
   "dictation.voxtypeReady": "Voxtype ovozli kiritish tayyor",
   "display.restartFootForFontSize": "Yangi terminal shrift oʻlchamini qoʻllash uchun Foot ni qayta boshlang",

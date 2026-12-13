@@ -41,8 +41,34 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
+    id: dictationGroup
+    readonly property var voxtype: page.app.group("dictation").voxtype || ({})
+    readonly property string voxtypeSize: {
+      var gb = Number(voxtype.bytes || 0) / 1e9
+      return gb >= 1 ? gb.toFixed(1) + " GB" : Math.max(1, Math.round(gb * 1000)) + " MB"
+    }
+    title: "Dictation"
+    note: "Speech to text that runs 100% on this computer. Off runs nothing in the background and binds no dictation keys. Voxtype deleted? Picking it downloads it again, with its speech model (about 1 GB)."
+
+    Ui.PickerRow {
+      label: "Dictation"
+      value: page.app.group("dictation").current || "off"
+      options: page.app.groupOptions("dictation")
+      onPicked: function(next) { page.app.run(["menu", "run", "setup.default.dictation." + next]) }
+    }
+
+    Ui.ActionRow {
+      visible: dictationGroup.voxtype.installed === true && page.app.group("dictation").current !== "voxtype"
+      label: "Delete Voxtype"
+      description: "Voxtype and its Parakeet speech model, " + dictationGroup.voxtypeSize + " on disk. A terminal opens for your password."
+      buttonText: "Delete"
+      onTriggered: page.app.run(["menu", "run", "remove.dictation.voxtype"])
+    }
+  }
+
+  Ui.SettingGroup {
     title: "AI"
-    note: "Off takes AI off the desktop: the Agents widget, the AI shortcuts, the Agent and AI web app launchers, and Install > AI in the menu. Nothing is uninstalled. Dictation is separate and stays."
+    note: "Off takes AI off the desktop: the Agents widget, the AI shortcuts, the Agent and AI web app launchers, and Install > AI in the menu. Nothing is uninstalled. Dictation is separate, set above."
 
     Ui.SwitchRow {
       label: "AI features"

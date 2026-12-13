@@ -43,7 +43,9 @@ else
   if [[ $backend == "voxtype" ]]; then
     systemctl --user unmask voxtype.service >/dev/null 2>&1 || true
     config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-    if kaizian-cmd-present voxtype && [[ -f $config_home/voxtype/config.toml ]]; then
+    # Ready only with its model too: deleted (Welcome, Settings, Remove), the installer below
+    # downloads both again.
+    if kaizian-pkg-present voxtype && [[ -f $config_home/voxtype/config.toml ]]; then
       systemctl --user enable --now voxtype.service >/dev/null 2>&1 || true
       kaizian-dictation-use voxtype
       kaizian-restart-hyprctl >/dev/null 2>&1 || true

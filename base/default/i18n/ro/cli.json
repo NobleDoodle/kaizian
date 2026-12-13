@@ -140,7 +140,7 @@
   "default.terminalSet": "%1 este acum terminalul implicit",
   "dictation.hexReady": "Dictare Hex pregătită",
   "dictation.hint": "Ține apăsat Alt dreapta pentru a dicta sau comută cu Alt + Space.",
-  "dictation.installVoxtype": "Instalezi Voxtype + modelul AI (~150MB) pentru a activa dictarea?",
+  "dictation.installVoxtype": "Instalezi Voxtype + modelul AI (~1 GB) pentru a activa dictarea?",
   "dictation.superwhisperReady": "Dictare Superwhisper pregătită",
   "dictation.voxtypeReady": "Dictare Voxtype pregătită",
   "display.restartFootForFontSize": "Repornește Foot pentru a aplica noua mărime a fontului",

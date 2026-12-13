@@ -126,9 +126,9 @@ Item {
         { id: "openclaw", name: "OpenClaw", note: "A personal assistant." }
       ] },
     { id: "dictation", title: "Dictation", command: "kaizian-default-dictation", optional: true,
-      lead: "Speech to text that runs 100% locally and offline — your voice never leaves this machine. Press Super+Ctrl (or right Ctrl+Alt) to dictate, or disable it below.",
+      lead: "Speech to text that runs 100% locally and offline — your voice never leaves this machine. It stays off until you choose it; then press Super+Ctrl (or right Ctrl+Alt) to dictate.",
       options: [
-        { id: "voxtype", name: "Voxtype", note: "100% local & offline. Included." },
+        { id: "voxtype", name: "Voxtype", note: "100% local & offline, on Parakeet Ultra." },
         { id: "hex", name: "Hex", note: "100% local & offline (Linux beta)." },
         { id: "none", name: "No dictation", note: "Off. No background service or keys." }
       ] },
@@ -144,9 +144,36 @@ Item {
   // A choice being applied: the option, and how long Welcome has waited for it.
   property string applying: ""
   property int waited: 0
-  property bool confirmRemoveBrave: false
-  property bool removingBrave: false
-  property string switchedBrowserName: ""
+  // An offer to delete what a choice left unused: Brave Origin once another browser is the
+  // default, Voxtype and its speech model once dictation is off. { step, opt, title, body(),
+  // keep, remove, busy, done, command }; null while nothing is offered.
+  property var removal: null
+  property bool removing: false
+
+  function voxtypeOnDisk() { return installed("dictation", "voxtype") || Number(state.voxtypeBytes || 0) > 0 }
+  function voxtypeSize() {
+    var gb = Number(state.voxtypeBytes || 0) / 1e9
+    return gb >= 1 ? gb.toFixed(1) + " GB" : Math.max(1, Math.round(gb * 1000)) + " MB"
+  }
+  function offerBraveRemoval(browserName) {
+    removal = { step: "browser", opt: "brave-origin", title: "Uninstall Brave Origin?",
+      body: function() { return (browserName || "Your new browser") + " is now your default browser. Would you like to uninstall Brave Origin?" },
+      keep: "Keep Brave Origin", remove: "Uninstall Brave Origin", busy: "Removing Brave Origin…",
+      done: "Welcome moves on once it's removed.",
+      command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-browser", "brave-origin"] }
+  }
+  function offerVoxtypeRemoval() {
+    removal = { step: "dictation", opt: "voxtype", title: "Delete Voxtype?",
+      body: function() { return "Dictation is off, but Voxtype and its Parakeet speech model still take " + root.voxtypeSize()
+        + " on disk. Delete them? Choosing Voxtype later, here or in Settings > Defaults, downloads them again." },
+      keep: "Keep Voxtype", remove: "Delete Voxtype", busy: "Deleting Voxtype…",
+      done: "Welcome moves on once it's deleted.",
+      command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-dictation-voxtype"] }
+  }
+  function removalDone() {
+    if (!removal) return false
+    return removal.opt === "voxtype" ? !voxtypeOnDisk() : !installed(removal.step, removal.opt)
+  }
 
   function nameFor(stepId, opt) {
     if (stepId === "layout") {
@@ -241,6 +268,10 @@ Item {
   function next() {
     if (!step.command) { go(index + 1); return }
     var choice = pickedFor(step.id)
+    // Dictation already off, with Voxtype still on disk (a new install has it, off).
+    if (step.id === "dictation" && choice === "none" && choice === current(step.id) && voxtypeOnDisk()) {
+      offerVoxtypeRemoval(); return
+    }
     if (choice === "" || choice === current(step.id)) { go(index + 1); return }
     applying = choice; waited = 0
     applyProc.command = step.id === "agent"
@@ -250,19 +281,19 @@ Item {
     watch.start()
   }
   function go(i) {
-    applying = ""; confirmRemoveBrave = false; removingBrave = false; watch.stop()
+    applying = ""; removal = null; removing = false; watch.stop()
     index = Math.max(0, Math.min(steps.length - 1, i))
     if (step.id === "done") markDone.running = true
   }
-  function keepBrave() {
-    confirmRemoveBrave = false; removingBrave = false; watch.stop()
+  function keepInstalled() {
+    removal = null; removing = false; watch.stop()
     go(index + 1)
   }
-  function uninstallBrave() {
-    if (removingBrave) return
-    removingBrave = true; waited = 0
-    removeBraveProc.command = ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-browser", "brave-origin"]
-    removeBraveProc.running = true
+  function removeOffered() {
+    if (removing || !removal) return
+    removing = true; waited = 0
+    removeProc.command = removal.command
+    removeProc.running = true
     watch.start()
   }
 
@@ -280,21 +311,24 @@ Item {
         // when switching away from it, otherwise move on to the next page.
         if (root.applying !== "" && root.current(root.step.id) === root.applying) {
           if (root.step.id === "browser" && root.applying !== "brave-origin" && root.installed("browser", "brave-origin")) {
-            root.switchedBrowserName = root.nameFor("browser", root.applying)
+            const switchedTo = root.nameFor("browser", root.applying)
             root.applying = ""; watch.stop()
-            root.confirmRemoveBrave = true
+            root.offerBraveRemoval(switchedTo)
+          } else if (root.step.id === "dictation" && root.applying === "none" && root.voxtypeOnDisk()) {
+            root.applying = ""; watch.stop()
+            root.offerVoxtypeRemoval()
           } else {
             root.go(root.index + 1)
           }
-        } else if (root.removingBrave && !root.installed("browser", "brave-origin")) {
-          root.removingBrave = false; root.confirmRemoveBrave = false; watch.stop()
+        } else if (root.removing && root.removalDone()) {
+          root.removing = false; root.removal = null; watch.stop()
           root.go(root.index + 1)
         }
       }
     }
   }
   Process { id: applyProc }
-  Process { id: removeBraveProc }
+  Process { id: removeProc }
   Process { id: layoutProc; onExited: root.refresh() }
   Process { id: windowModeProc; onExited: root.refresh() }
   Process { id: barStyleProc; onExited: root.refresh() }
@@ -312,9 +346,9 @@ Item {
     var page = Quickshell.env("KAIZIAN_WELCOME_PAGE") || ""
     for (var i = 0; i < steps.length; i++) if (steps[i].id === page) index = i
     if (Quickshell.env("KAIZIAN_WELCOME_CONFIRM_BRAVE") === "1") {
-      switchedBrowserName = nameFor("browser", Quickshell.env("KAIZIAN_WELCOME_SWITCHED") || "firefox")
-      confirmRemoveBrave = true
+      offerBraveRemoval(nameFor("browser", Quickshell.env("KAIZIAN_WELCOME_SWITCHED") || "firefox"))
     }
+    if (Quickshell.env("KAIZIAN_WELCOME_CONFIRM_VOXTYPE") === "1") offerVoxtypeRemoval()
     refresh()
   }
 
@@ -354,8 +388,8 @@ Item {
       anchors.fill: parent
       focus: true
       Keys.onPressed: function(event) {
-        if (root.confirmRemoveBrave) {
-          if (event.key === Qt.Key_Escape) { root.keepBrave(); event.accepted = true }
+        if (root.removal) {
+          if (event.key === Qt.Key_Escape) { root.keepInstalled(); event.accepted = true }
           else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { event.accepted = true }
           return
         }
@@ -922,10 +956,10 @@ Item {
       }
       }
 
-      // ---- confirmation to uninstall Brave Origin when another browser is chosen --
+      // ---- offer to delete what a choice left unused (Brave Origin, Voxtype) -----
       Rectangle {
         anchors.fill: parent
-        visible: root.confirmRemoveBrave
+        visible: root.removal !== null
         color: Qt.rgba(0, 0, 0, 0.55)
         z: 10
 
@@ -948,7 +982,7 @@ Item {
 
             Text {
               Layout.fillWidth: true
-              text: "Uninstall Brave Origin?"
+              text: root.removal ? root.removal.title : ""
               color: root.foreground
               font.family: root.fontFamily
               font.pixelSize: Style.font.heading
@@ -961,20 +995,19 @@ Item {
               color: root.muted
               font.family: root.fontFamily
               font.pixelSize: Style.font.subtitle
-              text: (root.switchedBrowserName || "Your new browser")
-                + " is now your default browser. Would you like to uninstall Brave Origin?"
+              text: root.removal ? root.removal.body() : ""
             }
 
             Text {
               Layout.fillWidth: true
-              visible: root.removingBrave
+              visible: root.removing
               wrapMode: Text.WordWrap
               color: root.accent
               font.family: root.fontFamily
               font.pixelSize: Style.font.subtitle
-              text: root.waited < 4
-                ? "Removing Brave Origin…"
-                : "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's removed."
+              text: !root.removal ? "" : root.waited < 4
+                ? root.removal.busy
+                : "Finish in the terminal that opened (it may ask for your password). " + root.removal.done
             }
 
             RowLayout {
@@ -994,7 +1027,7 @@ Item {
                 Text {
                   id: keepLabel
                   anchors.centerIn: parent
-                  text: root.removingBrave ? "Continue anyway" : "Keep Brave Origin"
+                  text: root.removing ? "Continue anyway" : (root.removal ? root.removal.keep : "")
                   color: root.foreground
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.subtitle
@@ -1003,7 +1036,7 @@ Item {
                   id: keepHover
                   anchors.fill: parent
                   hoverEnabled: true
-                  onClicked: root.keepBrave()
+                  onClicked: root.keepInstalled()
                 }
               }
 
@@ -1011,12 +1044,12 @@ Item {
                 Layout.preferredHeight: root.px(40)
                 Layout.preferredWidth: removeLabel.implicitWidth + root.px(36)
                 radius: appPalette.chipRadius
-                color: removeHover.containsMouse && !root.removingBrave ? Qt.lighter(root.accent, 1.12) : root.accent
-                opacity: root.removingBrave ? 0.5 : 1
+                color: removeHover.containsMouse && !root.removing ? Qt.lighter(root.accent, 1.12) : root.accent
+                opacity: root.removing ? 0.5 : 1
                 Text {
                   id: removeLabel
                   anchors.centerIn: parent
-                  text: "Uninstall Brave Origin"
+                  text: root.removal ? root.removal.remove : ""
                   color: root.textOnAccent
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.subtitle
@@ -1026,8 +1059,8 @@ Item {
                   id: removeHover
                   anchors.fill: parent
                   hoverEnabled: true
-                  enabled: !root.removingBrave
-                  onClicked: root.uninstallBrave()
+                  enabled: !root.removing
+                  onClicked: root.removeOffered()
                 }
               }
             }
