@@ -78,6 +78,11 @@ Kaizian includes work from these projects. Their notices must stay with it.
      rendered from the r4 release by extras/build.sh (Kaizian's cursor)
    - kaizian-emacs — https://github.com/NobleDoodle/kaizian-emacs (MIT), Kaizian's fork
      of scottjones/omarchy-emacs, with its history and LICENSE (the Emacs preset)
+   - kaizian-flea — https://github.com/NobleDoodle/kaizian-flea (MIT), Kaizian's fork of
+     thisisgm/flea by GM, with its history and LICENSE (Flea, an optional file manager)
+   - kaizian-strata — https://github.com/NobleDoodle/kaizian-strata (MIT), Kaizian's fork of
+     lgse/strata by LGSE Ltd., with its history, LICENSE and third-party notices (Strata, an
+     optional file manager; its UnRAR license ships with the package)
 
 8. Packaged from upstream by debs/build.sh; each package installs its license:
    - hyprbars, from hyprland-plugins — https://github.com/hyprwm/hyprland-plugins (BSD-3-Clause)

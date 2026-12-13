@@ -252,8 +252,8 @@ v4l2loopback-dkms              apt                 v4l2loopback-dkms
 v4l2loopback-utils             apt                 v4l2loopback-utils
 ydotool                        bp                  ydotool
 helix                          script              helix                           # Helix release .deb (not in Debian 13), pkg/install/helix.sh
-flea                           script              flea                            # release tarball as a .deb, pkg/install/flea.sh
-strata                         script              strata                          # release tarball as a .deb, pkg/install/strata.sh
+flea                           script              flea                            # kaizian-flea: Kaizian's fork, pinned release tarball as a .deb, pkg/install/flea.sh
+strata                         script              strata                          # kaizian-strata: Kaizian's fork, pinned release tarball as a .deb, pkg/install/strata.sh
 yazi                           script              yazi                            # release .deb (not in Debian 13), pkg/install/yazi.sh
 dolphin                        apt                 dolphin kio-extras
 nautilus                       apt                 nautilus                        # in the image: the default file manager

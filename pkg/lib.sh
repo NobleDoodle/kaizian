@@ -123,6 +123,13 @@ for d in json.load(sys.stdin):
     echo "$tag"
 }
 
+# kz_fetch <url> <sha256> <dest>: a release file pinned by its SHA-256, as Kaizian's own forks
+# publish them; removed again when the sum does not match.
+kz_fetch() {
+    curl -fsSL --retry 3 -o "$3" "$1" || return 1
+    echo "$2  $3" | sha256sum -c --quiet - || { rm -f "$3"; echo "$1: not the pinned SHA-256" >&2; return 1; }
+}
+
 # kz_deb_from_tree <dir> <name> <version> <depends> <description>: a Debian package of the
 # files in dir, installed with what it needs, so apt knows every file and removes them all.
 # For an app published only as a tarball.
