@@ -28,7 +28,7 @@ PIECES=(
   "plain|0.4.2+kaizian.2|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2-kaizian.2.tar.gz|2d417b9d41a191858a88aede06f6a99002a07a2d9df3e5667a597f7774cac957"
   "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
   "ghostty|1.4.0|https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz|cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005"
-  "omazed|2.3.0|https://github.com/aps6/omazed/archive/refs/tags/v2.3.0.tar.gz|1018b89cb5bc0e559dc2a5524ea789c317b51df416a634f2d5d1710b2ea9f659"
+  "kaizian-zed|2.3.0+kaizian.3|https://github.com/NobleDoodle/kaizian-zed/archive/refs/tags/v2.3.0-kaizian.3.tar.gz|7eb5db8b79de24495df6d28aabb86b75ffc20f2001bf7ec56134fe8851ea05be"
   "kaizian-emacs|1.10.1+kaizian.1|https://github.com/NobleDoodle/kaizian-emacs/archive/refs/tags/v1.10.1-kaizian.1.tar.gz|551566ef6292da783337ff586f9e6cd8b3d802d9193ced579571fa878a2f60b5"
   "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
   "kaizian-write|0.7.9+kaizian.1|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9-kaizian.1.tar.gz|717addf83854922d5591456031f10f5f5240230ff69cf4ebfbebb1c297e32753"
@@ -58,7 +58,7 @@ builddeps() {
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
         ghostty)             echo "pkg-config xz-utils gettext minisign pandoc libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libonig-dev libbz2-dev libx11-dev libwayland-dev wayland-protocols libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev zlib1g-dev libpixman-1-dev libglib2.0-dev ;" ;;
-        omazed|kaizian-emacs|openclaw|xdg-terminal-exec) echo ";" ;;
+        kaizian-zed|kaizian-emacs|openclaw|xdg-terminal-exec) echo ";" ;;
         kaizian-aether)      echo "build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
@@ -218,13 +218,15 @@ install -D -m 0644 LICENSE "$R/usr/share/doc/ghostty/LICENSE"
 echo "libgtk4-layer-shell0" >> /out/DEPENDS.extra
 EOS
     ;;
-    omazed) cat <<'EOS'
-# Zed theming from omazed (kaizian-install-editor-zed runs "omazed setup"): scripts only.
-install -D -m 0755 omazed "$R/usr/bin/omazed"
-install -D -m 0755 omazed-generator.sh "$R/usr/bin/omazed-generator.sh"
-install -D -m 0644 omazed-theme.tpl "$R/usr/bin/omazed-theme.tpl"
-install -D -m 0755 omazed-font.sh "$R/usr/bin/omazed-font.sh"
-install -D -m 0644 LICENSE "$R/usr/share/doc/omazed/LICENSE"
+    kaizian-zed) cat <<'EOS'
+# Zed in Kaizian's theme and font (Kaizian's fork of aps6/omazed; kaizian-install-editor-zed
+# runs "kaizian-zed setup"): scripts only, the helpers where kaizian-zed looks for them.
+install -D -m 0755 kaizian-zed "$R/usr/bin/kaizian-zed"
+d=$R/usr/share/kaizian-zed
+install -D -m 0755 kaizian-zed-generator.sh "$d/kaizian-zed-generator.sh"
+install -D -m 0644 kaizian-zed-theme.tpl "$d/kaizian-zed-theme.tpl"
+install -D -m 0755 kaizian-zed-font.sh "$d/kaizian-zed-font.sh"
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-zed/LICENSE"
 echo "jq perl" >> /out/DEPENDS.extra
 EOS
     ;;

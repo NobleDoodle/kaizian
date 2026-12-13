@@ -3,9 +3,9 @@
 # kaizian:summary=Install Zed Editor and configure it with the current Kaizian theme
 
 echo "Installing Zed Editor..."
-kaizian-pkg-add zed omazed
+kaizian-pkg-add zed kaizian-zed
 
-# Apply Kaizian theme to Zed
-omazed setup
+# Zed follows the theme and font: kaizian-zed's theme-set and font-set hooks, synced once
+kaizian-zed setup
 
 setsid uwsm-app -- gtk-launch dev.zed.Zed >/dev/null 2>&1 &

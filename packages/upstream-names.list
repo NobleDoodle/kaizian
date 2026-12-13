@@ -104,6 +104,7 @@ omarchy-keyring                -
 omarchy-power-profiles-daemon  power-profiles-daemon
 omasnap                        kaizian-snap                  # Kaizian's fork
 omawrite                       kaizian-write                 # Kaizian's fork
+omazed                         kaizian-zed                   # Kaizian's fork
 openbsd-netcat                 netcat-openbsd
 pacman                         -
 pacman-contrib                 -                             # pacman tooling
