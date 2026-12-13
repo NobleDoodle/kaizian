@@ -156,7 +156,10 @@ stage_extras() {
     if (($#)); then
         for n in "$@"; do [[ -d $src/$n/root ]] || die "$n is not built in $src"; ln -s "$src/$n" "$tmp/extras-bin/$n"; done
     else
-        for n in "$src"/*/; do ln -s "${n%/}" "$tmp/extras-bin/$(basename "$n")"; done
+        # Only the pieces extras/build.sh still lists, as the image takes them.
+        while read -r n; do
+            if [[ -d $src/$n/root ]]; then ln -s "$src/$n" "$tmp/extras-bin/$n"; fi
+        done < <(bash "$HERE/extras/build.sh" --names)
     fi
     HERE=$tmp desktop_extras
     rm -rf "$tmp"
