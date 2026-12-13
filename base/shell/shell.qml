@@ -908,11 +908,14 @@ ShellRoot {
     if (!key) return null
     if (_pluginBarWidgetRegistryApis[key]) return _pluginBarWidgetRegistryApis[key]
 
-    var api = pluginBarWidgetRegistryApiComponent.createObject(null, {
-      widgets: shell.publicBarWidgetSnapshot(),
-      revision: shell.barWidgetRegistry.revision
-    })
+    var api = pluginBarWidgetRegistryApiComponent.createObject(null)
     if (!api) return null
+    // Assigned after creation, as syncPluginApis does: passed as createObject's
+    // initial properties, the snapshot's Component references arrive null, so a bar
+    // plugin switched to while the shell runs got no component for any widget
+    // already loaded (the clock, menu, indicators...) until a restart.
+    api.widgets = shell.publicBarWidgetSnapshot()
+    api.revision = shell.barWidgetRegistry.revision
 
     var next = ({})
     for (var id in _pluginBarWidgetRegistryApis) next[id] = _pluginBarWidgetRegistryApis[id]

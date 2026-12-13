@@ -526,7 +526,9 @@ BarWidget {
 
     function injectProps() {
       var target = indicatorSource.item
-      if (!target) return
+      // A deferred call can land after the bar that held this widget is gone
+      // (switching to another bar): its ids no longer resolve then.
+      if (!target || !root) return
       if ("bar" in target) target.bar = root.bar
       if ("moduleName" in target) target.moduleName = indicatorId
       if ("settings" in target) target.settings = indicatorSettings
