@@ -33,8 +33,8 @@ It reaches people three ways, all built from the same packages:
 |---|---|---|---|---|
 | **Done** | Complete | Foundations: Debian port, signed APT repo, `kaizian-hyprbars`, in-tree base, build cache, two alpha releases | — | — |
 | **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk · 2H cut Omarchy dependencies | No Omarchy outside NOTICE and the shim; no dependency on Omarchy's projects or servers; every menu and Settings route works on bare metal |
-| **3** | Next | Kaizian's own packages | 3A Kaizian packages (one lane, split by package) | Every Kaizian file installed and updated by `apt` |
-| **4** | Planned | Floating Mode zones, plugin manager, app forks | 4A Floating Mode · 4B plugin manager · 4C forks | Each lane's own definition of done |
+| **3** | Next | Kaizian's own packages; wallpapers without generative AI art | 3A Kaizian packages (one lane, split by package) · 3B wallpapers | Every Kaizian file installed and updated by `apt`; no generative AI wallpapers |
+| **4** | Planned | Floating Mode zones, plugin manager, app forks, human-written copy | 4A Floating Mode · 4B plugin manager · 4C forks · 4D README and landing copy | Each lane's own definition of done |
 | **5** | Planned | New ways in: live session, ISO from the repo | 5B live session · 5C ISO from the repo | Both ways in install the same packages and pass their tests |
 | **6** | Release gate | Hardware validation, 1.0, maintenance | Test matrix · NVIDIA · freeze | Kaizian 1.0 tagged and `stable` frozen |
 | **7** | Alpha, to revisit | Install on an existing Debian 13 | 7A install on Debian *(partial, alpha)* | Revisited and redesigned; until then it stays alpha |
@@ -68,7 +68,9 @@ Phases overlap. A lane that needs nothing from the phases before it may start ea
 | Lane | Can start | Needs before it can finish |
 |---|---|---|
 | 3A Kaizian packages | Build setup and recipes during Phase 2 | 2F (final paths); a system-wide plugin folder |
+| 3B Wallpapers | Any time (touches `themes/` and NOTICE only) | Replacement art with confirmed licenses |
 | 4A–4C Planned features | After Phase 3 (4A sooner with spare capacity: it touches hypr Lua and Settings › Windows only) | 4B needs 2F's shim |
+| 4D README and landing copy | After Phase 3, or sooner with spare capacity (touches README and `docs/` only) | The owner's sign-off on the copy |
 | 5B Live session | Spike any time (touches `iso/` only) | 2F, for Welcome and launcher names |
 | 5C ISO from the repo | After 3A's first packages | 2E, 3A |
 | 7A Install on Debian | Paused at alpha (`install-debian/`); revisit when the owner reopens it | A new design; 3A |
@@ -193,7 +195,13 @@ Kaizian's own files become packages in the signed repo, so the ISO, the install 
 
 - **Alpha installs are not migrated** (decided 2026-12-11): 0.1.x alpha installs keep their copied files and are reinstalled from a 1.0-era ISO; no migration installs the first packages on them.
 
-**Phase 3 is done when** every Kaizian file is installed by a package and `kaizian-update` updates every Kaizian file.
+### 3B Wallpapers Without Generative AI Art
+Decided by the owner on 2026-12-13: `kaizian-themes` ships no wallpaper made with generative AI.
+- [ ] Review every background in `themes/` and record where each came from: artist or photographer, source and license.
+- [ ] Remove every image that was made with generative AI or whose origin cannot be confirmed. Replace it with human-made art or photography under a license that allows redistribution, or ship the theme with fewer backgrounds.
+- [ ] Credit each remaining image's artist and license in NOTICE.
+
+**Phase 3 is done when** every Kaizian file is installed by a package, `kaizian-update` updates every Kaizian file, and no wallpaper Kaizian ships is generative AI art.
 
 ---
 
@@ -223,6 +231,14 @@ Floating Mode as intentional and polished as tiling, for people coming from Wind
 ### 4C App Forks, Only Where Needed
 - [ ] Apps from Omarchy's repositories are forked (or replaced) in 2H. For other upstream apps, fork into a Kaizian repository only when its Debian or Qt 6.8 patches cannot go upstream, or Kaizian needs features upstream will not take; until then the 2E packages build pinned upstream releases with Kaizian's patches.
 - [ ] A fork carries Kaizian's names throughout: binaries, `.desktop` files, window titles, icons, About. Names: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver`, `kaizian-disktree`.
+
+### 4D Human-Written Copy for the README and Landing Pages
+Decided by the owner on 2026-12-13: significant portions of the copy in the README and on the landing pages (`docs/`, the GitHub Pages site) are reworked with human-written copy.
+- [ ] Rewrite the README's introduction, feature descriptions and project story by hand.
+- [ ] Rewrite the landing pages' headlines, feature sections and calls to action by hand.
+- [ ] Keep the technical reference (install commands, requirements, links) accurate while the prose changes.
+
+**4D is done when** the README and landing pages' main copy is human-written and the owner has signed it off.
 
 ---
 
