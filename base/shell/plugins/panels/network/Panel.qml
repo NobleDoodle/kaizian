@@ -241,6 +241,17 @@ Panel {
     function hide() { root.close() }
     function toggle() { root.toggle() }
     function toggleNetwork() { root.toggleNetwork() }
+    // What the widget sees, for a "connected but the bar says not" report:
+    // kaizian-shell kaizian.network state
+    function state(): string {
+      var devices = root.networkDevices || []
+      var listed = []
+      for (var i = 0; i < devices.length; i++)
+        listed.push(String(devices[i].name) + ":" + devices[i].type + ":" + devices[i].connected)
+      return JSON.stringify({ kind: root.kind, connectivity: root.connectivity, devices: listed,
+        wifi: root.wifiDevice ? String(root.wifiDevice.name) + ":" + root.wifiDevice.connected : null,
+        network: root.connectedWifiNetwork ? String(root.connectedWifiNetwork.name) : null })
+    }
     // Compat routes for configs that summon the centered cards through the
     // network target; both cards are their own plugins now.
     function showQr() { root.summonWifiQr(true) }
