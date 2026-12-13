@@ -212,6 +212,27 @@ test("reports none when no mpvpaper runs and the state link is broken", async ()
   })
 })
 
+test("a dangling state link falls back to the applied theme's copy of the same file", async () => {
+  await withSandbox(async (fx) => {
+    symlinkSync(join(fx.root, "themes", "gone", "backgrounds", "wall.jpg"), fx.env.OMISSION_BACKGROUND_LINK)
+    fx.addFile("state/theme/backgrounds/another.jpg")
+    const copy = fx.addFile("state/theme/backgrounds/wall.jpg")
+    const { stdout } = await fx.source("DP-1")
+    assert.equal(stdout, `{"path":"${copy}","kind":"image","source":"state"}\n`)
+  })
+})
+
+test("a dangling state link with no same-named copy takes the theme's first image", async () => {
+  await withSandbox(async (fx) => {
+    symlinkSync(join(fx.root, "themes", "gone", "backgrounds", "wall.jpg"), fx.env.OMISSION_BACKGROUND_LINK)
+    fx.addFile("state/theme/backgrounds/notes.txt")
+    fx.addFile("state/theme/backgrounds/b.png")
+    const first = fx.addFile("state/theme/backgrounds/a.jpg")
+    const { stdout } = await fx.source("DP-1")
+    assert.equal(stdout, `{"path":"${first}","kind":"image","source":"state"}\n`)
+  })
+})
+
 test("uses the default state link under HOME when OMISSION_BACKGROUND_LINK is unset", async () => {
   await withSandbox(async (fx) => {
     const background = fx.addFile("home-background.png")
