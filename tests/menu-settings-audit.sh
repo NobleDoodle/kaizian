@@ -372,6 +372,28 @@ if [[ $tree == "$REPO/base" ]]; then
     none "the 2H list names only what is still there (remove done entries)" "${unused%$'\n'}"
 fi
 
+# 2G walk findings kept fixed (only for this repo, not an installed --tree):
+# - Reset Shell and `kaizian bar defaults` read the shipped shell.json, so it must be the bar a new
+#   install has (Buoybar, runner, dock, Theme Sync, the lock screen), and the install's
+#   defaults_shell_json, which merges from it, must leave it as it is.
+# - A third-party bar's widget snapshot passed as createObject's initial properties loses its
+#   Component references (a bar switched to while the shell ran had no built-in widgets).
+if [[ $tree == "$REPO/base" ]]; then
+    sj=$REPO/base/config/kaizian/shell.json findings=""
+    [[ $(jq -r '.bar.id' "$sj") == io.github.nobledoodle.buoybar ]] || findings+="bar.id is not the Buoybar"$'\n'
+    for p in org.kaizian.runner org.kaizian.dock org.kaizian.chroma org.kaizian.lockscreen; do
+        jq -e --arg p "$p" 'any(.plugins[]?; .id == $p)' "$sj" >/dev/null || findings+="plugins[] lacks $p"$'\n'
+    done
+    sjtmp=$(mktemp)
+    cp "$sj" "$sjtmp"
+    (KAIZIAN=$REPO/base; source <(sed -n '/^defaults_shell_json() {/,/^}/p' "$REPO/chroot/defaults.sh"); defaults_shell_json "$sjtmp")
+    cmp -s <(jq -S . "$sj") <(jq -S . "$sjtmp") || findings+="chroot/defaults.sh's defaults_shell_json changes the shipped shell.json"$'\n'
+    rm -f "$sjtmp"
+    none "the shipped shell.json is the bar a new install has" "${findings%$'\n'}"
+    none "a bar plugin's widget snapshot is assigned after createObject, not passed to it" \
+        "$(grep -n 'pluginBarWidgetRegistryApiComponent.createObject(null, *{' "$REPO/base/shell/shell.qml")"
+fi
+
 echo
 ((failures == 0)) && echo "menu-settings-audit: all passed" || echo "menu-settings-audit: $failures failed" >&2
 ((failures == 0))
