@@ -9,7 +9,6 @@
 # Needs: HERE (the repo), KAIZIAN, SUITE.
 #   defaults_system     the themes, the plugins' system parts, /etc/skel
 
-DEFAULT_BAR=io.github.nobledoodle.buoybar
 DEFAULT_BROWSER=brave-origin     # Brave Origin, from Brave's apt repository (pkg/repos/brave.repo)
 DEFAULT_TERMINAL=com.mitchellh.ghostty.desktop   # Ghostty, built by extras/build.sh
 DEFAULT_SHELL=fish                # zsh and bash are a choice away: kaizian default shell
@@ -392,57 +391,32 @@ ICON_SETTINGS
     return 0
 }
 
-# defaults_shell_json <shell.json>: Buoybar as the bar with Kaizian's layout, kaizian-runner
-# enabled, Effects > Gradient on but off for a pinned bar; everything else in the file is kept.
+# defaults_shell_json <shell.json>: Kaizian's bar, plugins and look from the shipped shell.json
+# (base/config/kaizian/shell.json, which Reset Shell and `kaizian bar defaults` read too):
+# Buoybar with Kaizian's layout, kaizian-runner, the dock, Theme Sync, the lock screen on
+# Poster, Effects > Gradient. A new account's file is the shipped one already; an existing
+# account's (live tests) gets them merged in, and everything else in it is kept.
 defaults_shell_json() {
-    python3 - "$1" "$DEFAULT_BAR" <<'PY'
+    python3 - "$1" "$KAIZIAN/config/kaizian/shell.json" <<'PY'
 import json, os, sys
-path, bar_id = sys.argv[1], sys.argv[2]
+path, shipped = sys.argv[1], sys.argv[2]
 d = json.load(open(path)) if os.path.exists(path) else {"version": 1}
-bar = d.setdefault("bar", {})
-bar.update({"id": bar_id, "position": "top", "floating": True, "iconSize": "compact", "transparent": False, "compact": False, "centerAnchor": "kaizian.clock"})
+s = json.load(open(shipped))
+d.setdefault("bar", {}).update(s["bar"])
 d.pop("dock", None)
-# Effects > Gradient: on, with a pinned bar kept flat. Seeded only where unset, so a choice
-# already made stands. (Blur is Hyprland's, on in files/defaults/hypr/kaizian-look.lua.)
+# Effects > Gradient: seeded only where unset, so a choice already made stands.
 appearance = d.setdefault("appearance", {})
-appearance.setdefault("gradient", True)
-appearance.setdefault("gradientPinned", False)
-bar["layout"] = {
-    "left": [{"id": "kaizian.menu"}, {"id": "org.kaizian.msn-ctrl"}],
-    "centerBegin": [],
-    "center": [{"id": "kaizian.indicators"},
-               {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy",
-                "verticalFormat": "h\n—\nmm AP"},
-               {"id": "kaizian.elsewhen"}, {"id": "kaizian.weather"}, {"id": "kaizian.system-update"}],
-    "centerEnd": [],
-    # Pocket gathers the tray and Tailscale behind one button. Settings is an app
-    # (kaizian-settings), not a bar widget.
-    "right": [{"id": "kaizian.keyboard-layout"}, {"id": "kaizian.tray"}, {"id": "kaizian.tailscale"},
-              {"id": "jrmmhm.pocket", "members": ["kaizian.tray", "kaizian.tailscale"],
-               "pinned": ""},
-              {"id": "io.github.nobledoodle.localsend"}, {"id": "kaizian.agents"},
-              {"id": "kaizian.bluetooth"}, {"id": "kaizian.network"}, {"id": "kaizian.mv7plus"},
-              {"id": "kaizian.audio"}, {"id": "kaizian.power"}],
-}
+for k, v in s.get("appearance", {}).items():
+    appearance.setdefault(k, v)
 plugins = d.setdefault("plugins", [])
 # Settings was a bar plugin before it was the kaizian-settings app.
 plugins[:] = [p for p in plugins if p.get("id") != "org.kaizian.settings"]
-# Theme Sync has no bar icon (Settings > Appearance > Theme Sync); its service
-# loads from plugins[].
-for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
-    if not any(p.get("id") == pid for p in plugins):
-        plugins.append({"id": pid})
-# The lock screen is Lockscreen Settings (a clone of kaizian.lock), on Poster with a
-# 12-hour clock. The stock lock is switched off the way the shell does it when a clone is
-# enabled, so the shell turns it back on if the clone is ever removed.
-if not any(p.get("id") == "org.kaizian.lockscreen" for p in plugins):
-    plugins.append({"id": "org.kaizian.lockscreen", "design": "poster", "clock12": True})
-disabled = d.setdefault("disabledPlugins", [])
-if "kaizian.lock" not in disabled:
-    disabled.append("kaizian.lock")
-restores = d.setdefault("cloneSourceRestores", [])
-if "org.kaizian.lockscreen" not in restores:
-    restores.append("org.kaizian.lockscreen")
+for p in s.get("plugins", []):
+    if not any(q.get("id") == p["id"] for q in plugins):
+        plugins.append(p)
+for key in ("disabledPlugins", "cloneSourceRestores"):
+    have = d.setdefault(key, [])
+    have.extend(x for x in s.get(key, []) if x not in have)
 json.dump(d, open(path, "w"), indent=2, ensure_ascii=False)
 open(path, "a").write("\n")
 PY
