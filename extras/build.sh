@@ -10,10 +10,11 @@
 #   VERSION    the pinned version
 #
 #   extras/build.sh [name...]     (podman + sudo; memory-capped; default: all pieces)
+#   extras/build.sh --pieces      the current pieces' names, one per line (image/build.sh
+#                                 copies only these: out/extras keeps folders of retired ones)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 OUT=$REPO/out/extras
-mkdir -p "$OUT"
 
 # name | version | source (url, git+url#tag, or repo:<folder> of this checkout) | sha256
 # (tarball), commit (git) or - (repo: Kaizian's own code, versioned by hand)
@@ -38,6 +39,12 @@ PIECES=(
   "xdg-terminal-exec|0.14.4|git+https://github.com/Vladimir-csp/xdg-terminal-exec#v0.14.4|80d6ea72054089b59356919e0391a1395460788d"
   "disktree-bin|0.11.0|https://github.com/tobi/disktree/releases/download/v0.11.0/disktree-0.11.0-x86_64-linux.tar.gz|7e75afa2283c8b4f9290d52eadbfc00d9f14c13aed2d224ccdf0f7826fcc05b2"
 )
+
+if [[ ${1:-} == --pieces ]]; then
+    for p in "${PIECES[@]}"; do echo "${p%%|*}"; done
+    exit 0
+fi
+mkdir -p "$OUT"
 
 # Build dependencies per piece: "trixie packages ; trixie-backports packages"
 builddeps() {

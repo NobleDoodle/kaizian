@@ -77,7 +77,13 @@ debootstrap --arch=amd64 --components=main,contrib,non-free,non-free-firmware \
 mkdir -p "$R/opt/kaizian-installer"
 tar -C /src --exclude=.git --exclude=out --exclude=iso --exclude=tests --exclude='branding/*-source.*' -cf - . |
     tar -C "$R/opt/kaizian-installer" -xf -
-cp -R /out/extras "$R/opt/kaizian-installer/extras-bin"
+# Only the current pieces: out/extras keeps the folders of retired ones (omacalc, omasnap,
+# omawrite, upstream aether...), and every unpackaged piece here is laid over the system,
+# so a stale one shadowed its packaged successor (/usr/bin/aether) and doubled launchers.
+mkdir -p "$R/opt/kaizian-installer/extras-bin"
+while read -r piece; do
+    if [[ -d /out/extras/$piece ]]; then cp -R "/out/extras/$piece" "$R/opt/kaizian-installer/extras-bin/"; fi
+done < <(bash /src/extras/build.sh --pieces)
 # The extras packed as Debian packages (debs/pack-extras.sh): the image installs these, so
 # dpkg owns their files and updates reach them from Kaizian's repository.
 mkdir -p "$R/opt/kaizian-installer/extras-debs"
