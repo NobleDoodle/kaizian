@@ -87,19 +87,24 @@ fi
 
 work_base=/var/tmp; [[ -d /work ]] && work_base=/work
 WORK=$(mktemp -d "$work_base/kaizian-iso.XXXXXX")
-lb_unmount() {
+# live-build's package cache is copied in and back, not bind-mounted: live-build
+# hard-links between the cache and the chroot whenever both report the same device, and a
+# bind mount of a folder on the work directory's own filesystem does, yet cannot be linked
+# across (the first build with a cache under /var/tmp stopped there).
+lb_save_cache() {
     local d
+    [[ -d ${KAIZIAN_CACHE:-}/live-build ]] || return 0
     for d in packages.chroot packages.binary; do
-        mountpoint -q "$WORK/cache/$d" 2>/dev/null && umount -l "$WORK/cache/$d"
+        find "$WORK/cache/$d" -maxdepth 1 -name '*.deb' -exec cp -n -t "$KAIZIAN_CACHE/live-build/$d" {} + 2>/dev/null || true
     done
     return 0
 }
-trap 'lb_unmount; (cd "$WORK" && lb clean --purge >/dev/null 2>&1) || true; rm -rf "$WORK"' EXIT
+trap 'lb_save_cache; (cd "$WORK" && lb clean --purge >/dev/null 2>&1) || true; rm -rf "$WORK"' EXIT
 cd "$WORK"
 if [[ -d ${KAIZIAN_CACHE:-}/live-build ]]; then
     for d in packages.chroot packages.binary; do
         mkdir -p "$KAIZIAN_CACHE/live-build/$d" "$WORK/cache/$d"
-        mount --bind "$KAIZIAN_CACHE/live-build/$d" "$WORK/cache/$d"
+        cp -a "$KAIZIAN_CACHE/live-build/$d/." "$WORK/cache/$d/"
     done
 fi
 
