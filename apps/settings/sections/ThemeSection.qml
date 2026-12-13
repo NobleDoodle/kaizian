@@ -29,6 +29,17 @@ Ui.SectionBody {
     }
   }
 
+  Ui.SettingGroup {
+    title: "Make your own"
+
+    Ui.ActionRow {
+      label: "Theme Maker"
+      description: "Design a theme from a picture or by hand, and apply it to the whole desktop."
+      buttonText: "Open"
+      onTriggered: { page.app.run(["apps", "launch", "aether"]); page.app.hide() }
+    }
+  }
+
   readonly property var themeTiles: {
     var out = []
     var list = app.themeList
