@@ -92,7 +92,10 @@ failed() {
 
 # A new account with the sample project, and the user's copy of the themes in question.
 mkdir -p "$work"/{home,log,out,src}
-cp -R --no-preserve=ownership "${root%/}/etc/skel/." "$work/home/"
+# What only root may read in /etc/skel is no new account's (useradd would hand it over root's
+# way), so it is left out of the picture's account rather than stopping the picture.
+cp -R --no-preserve=ownership "${root%/}/etc/skel/." "$work/home/" 2>/dev/null ||
+  echo "kaizian-theme-preview: left out what only root may read in ${root%/}/etc/skel" >&2
 mkdir -p "$work"/home/{Documents,Downloads,Music,Pictures,Videos} "$work/home/.config/kaizian/themes"
 cp -R "$files/home/." "$work/home/"
 cp "$files"/{session.sh,hyprland.lua} "$work/src/"

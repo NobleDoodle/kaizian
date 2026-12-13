@@ -111,10 +111,12 @@ start plain plain -- "$HOME/Projects/tides/tides.sh"
 hyprctl eval 'hl.dispatch(hl.dsp.layout("preselect d"))' >/dev/null
 # (The listing runs with the stopped clock too: eza writes dates of another year differently.)
 echo "status is-interactive; and ./tides.sh; and LD_PRELOAD=$S/shim.so PREVIEW_CLOCK=$clock ls" > ~/.config/fish/config.fish
-start org.kaizian.terminal bash -c 'term org.kaizian.terminal Terminal fish'
+# Classes of their own: Kaizian floats its org.kaizian.terminal and org.kaizian.btop windows,
+# and these two are tiled.
+start org.kaizian.preview-terminal bash -c 'term org.kaizian.preview-terminal Terminal fish'
 focus plain
-start org.kaizian.btop bash -c 'term org.kaizian.btop btop env LD_PRELOAD=$0/shim.so PREVIEW_HOLD=$0/hold btop' $S
-focus org.kaizian.terminal
+start org.kaizian.preview-btop bash -c 'term org.kaizian.preview-btop btop env LD_PRELOAD=$0/shim.so PREVIEW_HOLD=$0/hold btop' $S
+focus org.kaizian.preview-terminal
 files
 say "windows: $(count)"
 
@@ -156,9 +158,9 @@ for theme in "$@"; do
     n=$(count)
     nautilus -q 2>/dev/null || true
     until_ok 15 "Files' exit" eval "((\$(count) < $n))"
-    focus org.kaizian.terminal
+    focus org.kaizian.preview-terminal
     files
-    focus org.kaizian.terminal      # its cursor does not blink
+    focus org.kaizian.preview-terminal      # its cursor does not blink
     sleep 4                         # the wallpaper's fade, the folder icons
     settled "$theme"
     [[ $(geometry) == "$want" ]] || { geometry; fail "$theme: the windows are not where they were"; }
