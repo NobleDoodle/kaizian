@@ -32,7 +32,7 @@ PIECES=(
   "kaizian-emacs|1.10.1+kaizian.1|https://github.com/NobleDoodle/kaizian-emacs/archive/refs/tags/v1.10.1-kaizian.1.tar.gz|551566ef6292da783337ff586f9e6cd8b3d802d9193ced579571fa878a2f60b5"
   "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
   "kaizian-write|0.7.9+kaizian.1|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9-kaizian.1.tar.gz|717addf83854922d5591456031f10f5f5240230ff69cf4ebfbebb1c297e32753"
-  "kaizian-aether|4.33.0+kaizian.3|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0-kaizian.3.tar.gz|47446ab8c89c413911c0c1c592e502343284a2224c782d0322d750c5a666810a"
+  "kaizian-aether|4.33.0+kaizian.4|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0-kaizian.4.tar.gz|bd1790d4df2b8a615362092ffa4ef1f4e494951ff47c1dd1fe543906f06016f0"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
