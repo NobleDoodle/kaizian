@@ -47,6 +47,7 @@ Ui.SectionBody {
     Ui.SwitchRow {
       label: "AI features"
       checked: page.app.agentsState.ai !== false
+      holdWhile: page.app.busy
       onRequested: function(next) { page.app.run(["agents", next ? "on" : "off"]) }
     }
 

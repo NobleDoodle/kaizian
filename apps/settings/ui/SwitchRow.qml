@@ -24,7 +24,17 @@ Local.SettingRow {
     askTimer.restart()
     switchRow.requested(next)
   }
-  Timer { id: askTimer; interval: 10000; onTriggered: switchRow.asked = false }
+  // A row whose command runs longer than that (`kaizian ai on`, about 11 s on a laptop)
+  // binds holdWhile to the window's busy: the switch keeps what was asked while the
+  // write runs, and the 10 s start once it has finished. Without it, the switch went
+  // back to the old state at 10 s and forward again when the command ended.
+  property bool holdWhile: false
+  onHoldWhileChanged: if (!switchRow.holdWhile && switchRow.asked) askTimer.restart()
+  Timer {
+    id: askTimer
+    interval: 10000
+    onTriggered: if (switchRow.holdWhile) askTimer.restart(); else switchRow.asked = false
+  }
   // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
   readonly property string controlKind: "switch"
   function testTarget() { return toggle }
