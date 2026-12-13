@@ -196,8 +196,14 @@ def main():
     on_stdin,
     loop,
   )
-  GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda: (loop.quit(), GLib.SOURCE_REMOVE)[1])
-  GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda: (loop.quit(), GLib.SOURCE_REMOVE)[1])
+  # GLibUnix.signal_add is GLib 2.86's name; Debian 13's 2.84 has signal_add_full (and the
+  # older GLib.unix_signal_add). Without this the helper died at start, every 5 seconds,
+  # and no app's inhibit (a video playing, a presentation) reached the idle service.
+  unix_signal_add = (getattr(GLibUnix, "signal_add", None)
+                     or getattr(GLibUnix, "signal_add_full", None)
+                     or GLib.unix_signal_add)
+  unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda: (loop.quit(), GLib.SOURCE_REMOVE)[1])
+  unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda: (loop.quit(), GLib.SOURCE_REMOVE)[1])
 
   if not publish():
     return 0
