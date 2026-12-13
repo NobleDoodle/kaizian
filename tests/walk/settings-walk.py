@@ -76,7 +76,35 @@ def run(*cmd, timeout=10):
         return ""
 
 
+# Results are recorded one control test after another, so the writes since the last result
+# are this one's. A test that looks right on screen but whose write failed (exit status
+# not 0 in the trace) is a failure: Audio's volume sliders passed on a laptop with no pactl,
+# showing the value they were dragged to while every write behind them failed.
+LAST_RESULT = [time.time()]
+
+
+def failed_writes_since(t0):
+    if not TRACE.exists():
+        return []
+    bad = []
+    for line in TRACE.read_text().splitlines():
+        parts = line.split(" ", 3)
+        if len(parts) >= 3 and parts[1] == "end" and parts[2] != "0":
+            try:
+                if float(parts[0]) >= t0:
+                    bad.append((parts[3] if len(parts) > 3 else "?") + " (exit " + parts[2] + ")")
+            except ValueError:
+                pass
+    return bad
+
+
 def record(page, row, label, kind, test, verdict, writes="", before="", after="", note=""):
+    if verdict == "ok":
+        bad = failed_writes_since(LAST_RESULT[0])
+        if bad:
+            verdict = "FAIL"
+            note = (note + "; " if note else "") + "write failed: " + ", ".join(sorted(set(bad)))[:160]
+    LAST_RESULT[0] = time.time()
     with (OUT / "samples.log").open("a") as f:
         f.write(json.dumps({"t": round(time.time(), 2), "result": [page, row, label, test, verdict, note]}) + "\n")
     fields = [page, row, label, kind, test, verdict, writes, before, after, note]
