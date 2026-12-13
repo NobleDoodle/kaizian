@@ -2972,8 +2972,10 @@ UNTHEMED_CLASSES = {"steam"}
 
 # Window classes that repaint in place when the theme changes, so restarting
 # them changes nothing either. Lower-case, like UNTHEMED_CLASSES. Nautilus,
-# observed on Kaizian taking the new theme and icons while open.
-LIVE_REPAINT_CLASSES = {"org.gnome.nautilus"}
+# observed on Kaizian taking the new theme and icons while open. Aether (Theme
+# Maker) follows the theme live, and is where a theme is applied from: telling
+# someone to restart it would close the tool they just used.
+LIVE_REPAINT_CLASSES = {"org.gnome.nautilus", "aether"}
 
 
 def stale_open_windows(since=None):
