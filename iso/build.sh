@@ -64,10 +64,12 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
         cache_args+=(-v "$KAIZIAN_CACHE:/cache" -e KAIZIAN_CACHE=/cache)
     fi
     [[ -n $APT_PROXY ]] && cache_args+=(-e APT_PROXY="$APT_PROXY")
+    [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && cache_args+=(-e KAIZIAN_BUILD_PROXY="$KAIZIAN_BUILD_PROXY")
     [[ ${LIVE_SESSION:-} == 1 ]] && cache_args+=(-e LIVE_SESSION=1)
     echo "Building inside debian:$SUITE with $(basename "$engine"), memory cap $ISO_MEM, chroot in $work_host..."
     # Host networking: Kaizian's firewall leaves bridged containers without a network.
-    exec "$engine" run --rm --privileged --network host --memory="$ISO_MEM" \
+    # tests/fenced-build.sh names another network (KAIZIAN_BUILD_NET) and its proxy.
+    exec "$engine" run --rm --privileged --network "${KAIZIAN_BUILD_NET:-host}" --memory="$ISO_MEM" \
         -e KAIZIAN_ISO_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" \
         "${cache_args[@]}" \
         -v "$REPO":/src:ro -v "$OUT":/out -v "$work_host":/work"$devopts" \
@@ -76,6 +78,7 @@ fi
 
 # ---- inside: live-build ------------------------------------------------------------------
 export DEBIAN_FRONTEND=noninteractive
+[[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && export {http,https,HTTP,HTTPS}_proxy="$KAIZIAN_BUILD_PROXY" && APT_PROXY=${APT_PROXY:-$KAIZIAN_BUILD_PROXY}
 [[ -n ${APT_PROXY:-} ]] && export http_proxy="$APT_PROXY"
 command -v lb >/dev/null || { apt-get update -qq && apt-get install -y -qq --no-install-recommends live-build ca-certificates >/dev/null; }
 if [[ ${LIVE_SESSION:-} == 1 ]] && ! command -v mksquashfs >/dev/null; then

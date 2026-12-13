@@ -337,7 +337,8 @@ for p in "${PIECES[@]}"; do
     mem=3g; [[ $name == ghostty ]] && mem=16g    # Zig compiles Ghostty (and glslang) in one process
     [[ $name == kaizian-aether ]] && mem=6g       # Go, Vite and the Wails build
     repo_mount=(); [[ $src == repo:* ]] && repo_mount=(-v "$REPO/${src#repo:}":/repo-src:ro)
-    sudo podman run --rm --network host --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
+    proxy_env=(); [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; do proxy_env+=(-e "$v=$KAIZIAN_BUILD_PROXY"); done
+    sudo podman run --rm --network "${KAIZIAN_BUILD_NET:-host}" "${proxy_env[@]}" --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
         -e NAME="$name" -e VER="$ver" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
         -e RECIPE="$(recipe "$name")" docker.io/library/debian:trixie bash -c '
         set -euo pipefail

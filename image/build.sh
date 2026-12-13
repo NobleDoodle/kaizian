@@ -39,10 +39,12 @@ if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
         echo "Using persistent build cache: $KAIZIAN_CACHE"
     fi
     [[ -n $APT_PROXY ]] && cache_args+=(-e APT_PROXY="$APT_PROXY")
+    [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && cache_args+=(-e KAIZIAN_BUILD_PROXY="$KAIZIAN_BUILD_PROXY")
     [[ -n ${REFRESH_CACHE:-} ]] && cache_args+=(-e REFRESH_CACHE="$REFRESH_CACHE")
     echo "Building the system image in debian:$SUITE ($(basename "$engine"), memory cap $IMAGE_MEM)..."
     # Host networking: Kaizian's firewall leaves bridged containers without a network.
-    exec "$engine" run --rm --privileged --network host --memory="$IMAGE_MEM" \
+    # tests/fenced-build.sh names another network (KAIZIAN_BUILD_NET) and its proxy.
+    exec "$engine" run --rm --privileged --network "${KAIZIAN_BUILD_NET:-host}" --memory="$IMAGE_MEM" \
         -e KAIZIAN_IMAGE_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" -e KERNEL_FROM="${KERNEL_FROM:-stable}" \
         -e KAIZIAN_CHANNEL="${KAIZIAN_CHANNEL:-stable}" \
         -e KAIZIAN_APT_URL="${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}" \
@@ -53,6 +55,7 @@ fi
 
 # ---- inside ----------------------------------------------------------------------------------
 export DEBIAN_FRONTEND=noninteractive
+[[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && export {http,https,HTTP,HTTPS}_proxy="$KAIZIAN_BUILD_PROXY" && APT_PROXY=${APT_PROXY:-$KAIZIAN_BUILD_PROXY}
 [[ -n ${APT_PROXY:-} ]] && export http_proxy="$APT_PROXY"
 apt-get update -qq && apt-get install -y -qq --no-install-recommends debootstrap squashfs-tools ca-certificates rsync >/dev/null
 started=$SECONDS
@@ -95,6 +98,12 @@ fi
 if [[ -n ${APT_PROXY:-} ]]; then
     printf 'Acquire::http::Proxy "%s";\n' "$APT_PROXY" > "$R/etc/apt/apt.conf.d/99-kaizian-proxy"
 fi
+# Fenced: HTTPS goes through the fence's proxy too (apt's sources, curl and git in the stages).
+proxy_env=()
+if [[ -n ${KAIZIAN_BUILD_PROXY:-} ]]; then
+    printf 'Acquire::https::Proxy "%s";\n' "$KAIZIAN_BUILD_PROXY" >> "$R/etc/apt/apt.conf.d/99-kaizian-proxy"
+    proxy_env=({http,https,HTTP,HTTPS}_proxy="$KAIZIAN_BUILD_PROXY" no_proxy=localhost,127.0.0.1)
+fi
 cp -L /etc/resolv.conf "$R/etc/resolv.conf"
 # No daemon may start while packages install into the image.
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod 0755 "$R/usr/sbin/policy-rc.d"
@@ -103,7 +112,7 @@ echo "== image stage (chroot/image.sh)"
 chroot "$R" /usr/bin/env -i HOME=/root TERM=dumb SUITE="$SUITE" DEBIAN_MIRROR="$MIRROR" KERNEL_FROM="${KERNEL_FROM:-stable}" \
     KAIZIAN_CHANNEL="${KAIZIAN_CHANNEL:-stable}" \
     KAIZIAN_APT_URL="${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}" \
-    REFRESH_CACHE="${REFRESH_CACHE:-0}" \
+    REFRESH_CACHE="${REFRESH_CACHE:-0}" "${proxy_env[@]}" \
     PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     /opt/kaizian-installer/chroot/image.sh
 
