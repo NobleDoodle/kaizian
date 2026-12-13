@@ -146,7 +146,8 @@ Item {
   property int waited: 0
   // An offer to delete what a choice left unused: Brave Origin once another browser is the
   // default, Voxtype and its speech model once dictation is off. { step, opt, title, body(),
-  // keep, remove, busy, done, command }; null while nothing is offered.
+  // keep, keepAction() (optional: otherwise keep and move on), remove, busy, done, command };
+  // null while nothing is offered.
   property var removal: null
   property bool removing: false
 
@@ -163,10 +164,12 @@ Item {
       command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-browser", "brave-origin"] }
   }
   function offerVoxtypeRemoval() {
-    removal = { step: "dictation", opt: "voxtype", title: "Delete Voxtype?",
-      body: function() { return "Dictation is off, but Voxtype and its Parakeet speech model still take " + root.voxtypeSize()
-        + " on disk. Delete them? Choosing Voxtype later, here or in Settings > Defaults, downloads them again." },
-      keep: "Keep Voxtype", remove: "Delete Voxtype", busy: "Deleting Voxtype…",
+    // Off with the files on disk is not a state to leave someone in: use them, or free the space.
+    removal = { step: "dictation", opt: "voxtype", title: "Enable or delete Voxtype?",
+      body: function() { return "Dictation is off, but Voxtype and its Parakeet speech model are on this computer, taking "
+        + root.voxtypeSize() + ". Enable dictation with them, or delete them? Deleted, choosing Voxtype later, here or in Settings > Defaults, downloads them again." },
+      keep: "Enable Voxtype", keepAction: function() { root.removal = null; root.pick("voxtype"); root.next() },
+      remove: "Delete Voxtype", busy: "Deleting Voxtype…",
       done: "Welcome moves on once it's deleted.",
       command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-dictation-voxtype"] }
   }
@@ -389,7 +392,12 @@ Item {
       focus: true
       Keys.onPressed: function(event) {
         if (root.removal) {
-          if (event.key === Qt.Key_Escape) { root.keepInstalled(); event.accepted = true }
+          // Escape on Enable-or-delete decides neither: back to the page.
+          if (event.key === Qt.Key_Escape) {
+            if (root.removal.keepAction && !root.removing) root.removal = null
+            else root.keepInstalled()
+            event.accepted = true
+          }
           else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { event.accepted = true }
           return
         }
@@ -1036,7 +1044,7 @@ Item {
                   id: keepHover
                   anchors.fill: parent
                   hoverEnabled: true
-                  onClicked: root.keepInstalled()
+                  onClicked: !root.removing && root.removal && root.removal.keepAction ? root.removal.keepAction() : root.keepInstalled()
                 }
               }
 
