@@ -977,7 +977,7 @@ Item {
 
         Rectangle {
           anchors.centerIn: parent
-          width: root.px(root.removal && root.removal.leave ? 560 : 460)
+          width: root.px(root.removal && root.removal.leave ? 620 : 460)
           height: modalCol.implicitHeight + root.px(48)
           radius: appPalette.cardRadius
           color: root.background
@@ -1097,6 +1097,9 @@ Item {
                   onClicked: root.removeOffered()
                 }
               }
+
+              // With the spacer before the buttons, the row is centered.
+              Item { Layout.fillWidth: true }
             }
           }
         }
