@@ -106,7 +106,7 @@ kbd {
 table.defaults { width: 100%; border-collapse: collapse; color: var(--fg); }
 table.defaults th, table.defaults td { padding: 11px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
 table.defaults thead th { color: var(--fg-muted); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
-table.defaults th.group { padding-top: 18px; color: var(--accent); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; background: var(--bg-elev); }
+table.defaults th.group { padding-top: 18px; color: var(--accent-text); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; background: var(--bg-elev); }
 table.defaults td:first-child { color: var(--fg-bright); font-weight: 500; white-space: nowrap; }
 table.defaults td[rowspan] { color: var(--fg-muted); border-left: 1px solid var(--border); }
 table.defaults tr:last-child td { border-bottom: 0; }

@@ -11,6 +11,10 @@
   --accent-2: #fa49e1;
   --accent-3: #62c5fc;
   --accent-4: #fc9f42;
+  /* The accent where it is text, and text on an accent fill: the accent itself and
+     the dark pill text unless a theme's accent is too dark to read on its background. */
+  --accent-text: var(--accent);
+  --on-accent: #0d0814;
   --border: rgba(217, 206, 232, 0.14);
   --border-strong: rgba(157, 123, 236, 0.42);
   --glow: rgba(157, 123, 236, 0.24);
@@ -70,13 +74,16 @@
   --fg: #ece3cf;
   --fg-bright: #fbf6eb;
   --fg-muted: #a6b7aa;
-  --accent: #d68a54;
+  /* Joyful's own accent, the maroon; as text on the evergreen it reads as its red. */
+  --accent: #842e36;
+  --accent-text: #cb626b;
+  --on-accent: #fbf6eb;
   --accent-2: #cf7f9c;
   --accent-3: #7fbcab;
   --accent-4: #d9a05b;
   --border: rgba(236, 227, 207, 0.15);
-  --border-strong: rgba(214, 138, 84, 0.5);
-  --glow: rgba(214, 138, 84, 0.24);
+  --border-strong: rgba(203, 98, 107, 0.55);
+  --glow: rgba(132, 46, 54, 0.24);
   --glow-pink: rgba(127, 188, 171, 0.15);
   --nav-bg: rgba(18, 40, 29, 0.82);
 }
@@ -284,7 +291,7 @@ h1 {
 }
 
 .gradient-text {
-  background: linear-gradient(110deg, var(--accent-2), var(--accent) 45%, var(--accent-3));
+  background: linear-gradient(110deg, var(--accent-2), var(--accent-text) 45%, var(--accent-3));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -432,7 +439,7 @@ h1 {
 
 .theme-pill.is-active {
   background: var(--accent);
-  color: #0d0814;
+  color: var(--on-accent);
   border-color: var(--accent);
   font-weight: 600;
 }
@@ -488,7 +495,7 @@ h1 {
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--accent);
+  color: var(--accent-text);
   margin-bottom: 0.5rem;
 }
 
@@ -657,7 +664,7 @@ h1 {
 
 .option-card.is-selected .option-badge {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .option-note {
@@ -1040,7 +1047,7 @@ h1 {
 
 .phase-badge.is-next {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .roadmap-actions {
