@@ -39,7 +39,7 @@ cups                           apt                 cups
 cups-filters                   apt                 cups-filters
 cups-pk-helper                 apt                 cups-pk-helper
 ddcutil                        apt                 ddcutil
-disktree                       build                                               # 0.11.0, disk space treemap (extras/build.sh)
+disktree                       build                                               # 0.11.0, Kaizian's fork built from source (Rust); the kaizian-disktree package
 docker.io                      apt                 docker.io
 docker-buildx                  apt                 docker-buildx
 docker-compose                 apt                 docker-compose

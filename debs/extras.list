@@ -12,7 +12,7 @@ tzupdate                  tzupdate              1     admin     Set the time zon
 qtengine                  qtengine              1     libs      Qt platform theme that follows the desktop's colors
 capitaine-cursors         capitaine-cursors     1     x11       Capitaine cursor theme (Kaizian's default cursor)
 ttfx                      ttfx                  1     utils     Terminal text effects (lock screen designs)
-disktree-bin              kaizian-disktree      1     utils     Disk usage viewer
+kaizian-disktree          kaizian-disktree      1     utils     Disk usage viewer (follows the desktop theme)
 kaizian-snap              kaizian-snap          1     graphics  Screenshot, annotation and OCR tool
 plain                     kaizian-plain         1     editors   Plain text editor (Kaizian's default editor)
 kaizian-calc              kaizian-calc          1     math      Calculator
