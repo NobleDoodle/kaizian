@@ -25,7 +25,7 @@ PIECES=(
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
   "kaizian-calc|0.4.2+kaizian.1|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2-kaizian.1.tar.gz|42eeb1ea70642ff8c9c589aaf075dfcb29e69ca2d2d6b27b8db2717fe1be93ad"
   "kaizian-snap|1.27.0+kaizian.1|https://github.com/NobleDoodle/kaizian-snap/archive/refs/tags/v1.27.0-kaizian.1.tar.gz|f4cc81911fbad1512d85c00d63466ca8b482407621c89d3d27534d19a98f054c"
-  "plain|0.4.2+kaizian.1|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2-kaizian.1.tar.gz|7cd67963551d9f886b8891ada14359acc831d218e3edc5a7c9cbdbbedd22dda0"
+  "plain|0.4.2+kaizian.2|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2-kaizian.2.tar.gz|2d417b9d41a191858a88aede06f6a99002a07a2d9df3e5667a597f7774cac957"
   "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
   "ghostty|1.4.0|https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz|cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005"
   "omazed|2.3.0|https://github.com/aps6/omazed/archive/refs/tags/v2.3.0.tar.gz|1018b89cb5bc0e559dc2a5524ea789c317b51df416a634f2d5d1710b2ea9f659"
