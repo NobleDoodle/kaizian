@@ -7,8 +7,8 @@
 #   flea.sh present|install|remove        (install and remove as root)
 set -euo pipefail
 source "${KZ_PKG_DIR:-/usr/share/kaizian/pkg}/lib.sh"
-TAG=v0.4.3-kaizian.1
-SHA256=f8db8b141c493080bada8bfd662f2ea063492ffc6697e3f82ee621e95d2e306c
+TAG=v0.4.3-kaizian.2
+SHA256=6d006848f82bdbd4c4bd18d03bed108918eae48803b19871a0ed99ac4b63c429
 URL=https://github.com/NobleDoodle/kaizian-flea/releases/download/$TAG/kaizian-flea-${TAG#v}-linux-x86_64.tar.gz
 DEPENDS="libc6 (>= 2.39), libgcc-s1, libgdk-pixbuf-2.0-0, libglib2.0-0t64, libfontconfig1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libegl1, libvulkan1, mesa-vulkan-drivers, libwayland-client0, libwayland-egl1, libheif1, libmpv2, libpoppler-glib8t64, bat, bubblewrap, expect, gvfs, gvfs-backends, jq, python3, python3-gi, ripgrep, shared-mime-info, udisks2, util-linux, wl-clipboard, xdg-utils"
 case ${1:-} in
