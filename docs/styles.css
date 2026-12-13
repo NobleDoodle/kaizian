@@ -19,8 +19,9 @@
   --shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
   --radius: 16px;
   --radius-sm: 10px;
-  --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+  /* Noto, as on the desktop (fonts-noto-core, fonts-noto-mono) */
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "Cascadia Code", monospace;
 }
 
 :root[data-theme="verdant"] {
@@ -279,6 +280,7 @@ h1 {
   line-height: 1.08;
   letter-spacing: -0.03em;
   color: var(--fg-bright);
+  text-wrap: balance;
 }
 
 .gradient-text {
@@ -496,6 +498,7 @@ h1 {
   line-height: 1.15;
   letter-spacing: -0.025em;
   color: var(--fg-bright);
+  text-wrap: balance;
 }
 
 .section-header p {
