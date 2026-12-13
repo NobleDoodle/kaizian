@@ -38,9 +38,7 @@ printf 'DPkg::Post-Invoke { "if [ -x /usr/local/sbin/kaizian-browser-wrap ]; the
 for f in "$O"/bin/kaizian-*; do
     n=${f##*/}; [[ -e $ROOT/usr/bin/$n ]] || ln -s "$f" "$ROOT/usr/bin/$n"
 done
-while read -r piece; do   # the pieces extras/build.sh still lists, as the image takes them
-    if [[ -d $REPO/out/extras/$piece/root ]]; then cp -a "$REPO/out/extras/$piece/root/." "$ROOT/"; fi
-done < <(bash "$REPO/extras/build.sh" --names)
+for d in "$REPO"/out/extras/*/root; do cp -a "$d/." "$ROOT/"; done
 # No snapshots from inside the copy (apt-snapper), no boot-menu refresh.
 grep -lrs snapper "$ROOT/etc/apt/apt.conf.d/" | xargs -r rm -f
 install -m 0755 "$REPO/tests/installers-inside.sh" "$ROOT/root/installers-inside.sh"
