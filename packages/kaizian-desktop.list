@@ -81,6 +81,7 @@ lazygit
 less
 libatomic1                                   # mise's prebuilt Node (agent CLIs) links it
 libcap2-bin                                  # file capabilities for extras (gpu-screen-recorder)
+libglib2.0-bin                    # gdbus: Settings watches power profiles and UPower with it
 libmariadb3
 libnotify-bin
 libnss-mdns

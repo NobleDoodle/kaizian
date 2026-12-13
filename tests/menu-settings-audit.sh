@@ -394,6 +394,29 @@ if [[ $tree == "$REPO/base" ]]; then
         "$(grep -n 'pluginBarWidgetRegistryApiComponent.createObject(null, *{' "$REPO/base/shell/shell.qml")"
 fi
 
+# Every outside tool Settings' backend guards with `command -v` is either installed by the image
+# (named in chroot/*.sh or packages/kaizian-desktop.list) or listed here as optional, where the
+# page hides what needs it. The Audio page called pactl, which the image never installed, and
+# every audio write failed on real hardware (a VM without a sound card never showed the page).
+if [[ $tree == "$REPO/base" ]]; then
+    declare -A settings_tool_pkg=(
+        [bluetoothctl]=bluez [gdbus]=libglib2.0-bin [iw]=iw [nmcli]=network-manager
+        [pactl]=pulseaudio-utils [powerprofilesctl]=power-profiles-daemon [snapper]=snapper
+        [ufw]=ufw [busctl]=systemd
+    )
+    settings_tool_optional=" docker herdr nvim tmux luac xkbcli di-edid-decode smartctl "
+    installs=$(sed 's/#.*//' "$REPO"/chroot/*.sh "$REPO/packages/kaizian-desktop.list")
+    findings=""
+    for tool in $(grep -ohE 'command -v [A-Za-z0-9._-]+' "$REPO"/apps/settings/lib/*.sh | awk '{print $3}' | sort -u); do
+        [[ $tool == kaizian-* ]] && { [[ -f $REPO/base/bin/$tool ]] || findings+="$tool: no such command in base/bin"$'\n'; continue; }
+        [[ $settings_tool_optional == *" $tool "* ]] && continue
+        pkg=${settings_tool_pkg[$tool]:-}
+        if [[ -z $pkg ]]; then findings+="$tool: not classified (add it to settings_tool_pkg or settings_tool_optional)"$'\n'
+        elif [[ $pkg != systemd ]] && ! grep -qwE -- "$pkg" <<< "$installs"; then findings+="$tool: its package $pkg is not installed by the image"$'\n'; fi
+    done
+    none "every tool Settings depends on is installed by the image" "${findings%$'\n'}"
+fi
+
 echo
 ((failures == 0)) && echo "menu-settings-audit: all passed" || echo "menu-settings-audit: $failures failed" >&2
 ((failures == 0))
