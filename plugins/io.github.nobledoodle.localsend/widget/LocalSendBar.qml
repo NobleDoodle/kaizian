@@ -318,6 +318,16 @@ Panel {
     function toggle(): void { root.toggle() }
     function refresh(): string { if (root.localsend) root.localsend.refresh(); return "ok" }
     function toggleReceiver(): void { if (root.localsend) root.localsend.toggleReceiver() }
+    // Kaizian's Share menu: "clipboard", or "files"/"folder" with newline-separated paths.
+    // Stages them and opens the panel to pick a device. Anything but "ok" means the
+    // receiver is off here, and the caller falls back to the LocalSend app.
+    function share(kind: string, paths: string): string {
+      if (!root.localsend || !root.receiverOn) return "off"
+      if (kind === "clipboard") root.localsend.chooseClipboard()
+      else if (!root.localsend.stagePaths(String(paths || "").split("\n"), kind === "folder")) return "empty"
+      root.open()
+      return "ok"
+    }
   }
 
   BarIconButton {

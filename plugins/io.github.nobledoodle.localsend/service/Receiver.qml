@@ -584,6 +584,22 @@ Item {
     Quickshell.execDetached(["kaizian-shell", "-q", "shell", "summon", "io.github.nobledoodle.localsend"])
   }
 
+  // What Kaizian's Share menu hands over (kaizian-menu-share): files or a folder by path,
+  // ready to send to whichever nearby device is chosen in the panel.
+  function stagePaths(paths, folder) {
+    var list = []
+    for (var i = 0; i < paths.length; i++) if (String(paths[i]).length > 0) list.push(String(paths[i]))
+    if (list.length === 0) return false
+    payloadKind = "files"
+    selectedPaths = list
+    payloadLabel = folder
+      ? "Folder: " + baseName(list[0])
+      : (list.length === 1 ? baseName(list[0]) : list.length + " files selected")
+    actionStatus = "Choose a nearby device"
+    actionStatusTimer.restart()
+    return true
+  }
+
   function clearPayload() {
     payloadKind = ""
     selectedPaths = []
