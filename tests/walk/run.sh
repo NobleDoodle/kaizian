@@ -118,6 +118,11 @@ walk_conditions() {
   done < <(rows)
 }
 
+# Rows that refuse on a fresh account by design, with what they say: such an exit is ok.
+declare -A refuses_when_empty=(
+  [trigger.transcode]="No matching files in"     # nothing in ~/Pictures or ~/Videos yet
+)
+
 walk_actions() {
   local id cls label when action checked disabled err before cursor rc note jerr verdict
   take_snapshot
@@ -134,6 +139,8 @@ walk_actions() {
     jerr=$(timeout 10 journalctl --user ${cursor:+--after-cursor "$cursor"} -p err --no-pager -q 2>/dev/null | grep -v 'walk:' | head -3 | tr '\n\t' '  ')
     if broken "$err"; then verdict=FAIL; note=$(head -c 200 "$err" | tr '\n\t' '  ')
     elif ((rc == 124)); then verdict=HANG; note="still running after 15 s: waiting for input or a window that stays (check the shot)"
+    elif ((rc != 0)) && [[ -n ${refuses_when_empty[$id]:-} ]] && grep -qF -- "${refuses_when_empty[$id]}" "$err"; then
+      verdict=ok; note="refused as expected on a fresh account: $(head -c 120 "$err" | tr '\n\t' '  ')"
     elif ((rc != 0)); then verdict=FAIL; note="exit $rc: $(head -c 160 "$err" | tr '\n\t' '  ')"
     elif [[ -n $jerr ]]; then verdict=WARN; note="journal: $jerr"
     else verdict=ok; note=""; rm -f "$err"; fi
