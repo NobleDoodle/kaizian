@@ -1643,7 +1643,7 @@ Item {
         borderSpec: Border.withWidth(root.floatBorderSpec, root.effectiveBorderWidth)
         radius: root.effectiveRadius
         // Effects > Gradient; pinned to the edge, only if its Pinned bar option is on.
-        fade: root.floating || Style.surfaceGradientPinned
+        fade: Style.surfaceGradientBar && (root.floating || Style.surfaceGradientPinned)
       }
 
       Loader {

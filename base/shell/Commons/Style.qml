@@ -52,6 +52,10 @@ QtObject {
   // Effects > Gradient > Pinned bar (appearance.gradientPinned, off unless true):
   // off keeps a pinned bar flat (the dock and a floating bar still fade).
   property bool surfaceGradientPinned: false
+  // Effects > Gradient > Bar / Dock (appearance.gradientBar / gradientDock, on unless
+  // false): each surface's own switch, under surfaceGradient.
+  property bool surfaceGradientBar: true
+  property bool surfaceGradientDock: true
 
   function styleRawNum(key) {
     var v = styleOverrides[key]

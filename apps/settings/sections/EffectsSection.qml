@@ -25,6 +25,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Enabled"
+      description: "For everything below: off, nothing fades."
       checked: page.app.barState.gradient === true
       onRequested: function(next) { page.app.set("bar-gradient", next ? "true" : "false") }
       changed: page.app.isChanged("bar-gradient")
@@ -32,9 +33,27 @@ Ui.SectionBody {
     }
 
     Ui.SwitchRow {
+      label: "Bar"
+      enabled: page.app.barState.gradient === true
+      checked: page.app.barState.gradientBar !== false
+      onRequested: function(next) { page.app.set("gradient-bar", next ? "true" : "false") }
+      changed: page.app.isChanged("gradient-bar")
+      onResetRequested: page.app.resetSetting("gradient-bar")
+    }
+
+    Ui.SwitchRow {
+      label: "Dock"
+      enabled: page.app.barState.gradient === true
+      checked: page.app.barState.gradientDock !== false
+      onRequested: function(next) { page.app.set("gradient-dock", next ? "true" : "false") }
+      changed: page.app.isChanged("gradient-dock")
+      onResetRequested: page.app.resetSetting("gradient-dock")
+    }
+
+    Ui.SwitchRow {
       label: "Pinned bar"
       description: "Off keeps the bar flat while it is pinned to the screen edge; floating, it still fades."
-      enabled: page.app.barState.gradient === true
+      enabled: page.app.barState.gradient === true && page.app.barState.gradientBar !== false
       checked: page.app.barState.gradientPinned === true
       onRequested: function(next) { page.app.set("bar-gradient-pinned", next ? "true" : "false") }
       changed: page.app.isChanged("bar-gradient-pinned")

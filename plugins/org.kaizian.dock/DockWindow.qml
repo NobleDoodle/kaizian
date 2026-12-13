@@ -313,7 +313,7 @@ PanelWindow {
       height: !window.vertical || !window.panelMode ? window.shelfH : parent.height - endGap * 2
 
       radius: radiusPx
-      fade: true
+      fade: Style.surfaceGradientDock
       color: Util.alpha(window.dockBaseBg, window.dockOpacity)
       borderSpec: window.usesThemeBorder
         ? Border.withWidth(Border.hyprlandActiveSpec(Commons.Color.accent, window.floatBorderW), window.floatBorderW)

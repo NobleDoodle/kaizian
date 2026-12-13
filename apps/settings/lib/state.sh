@@ -96,6 +96,10 @@ BAR_STATE_JQ='{
   # pinned off, chroot/defaults.sh), so off is what a pinned bar gets there too.
   gradient: (($cfg.appearance.gradient // false) == true),
   gradientPinned: (($cfg.appearance.gradientPinned // false) == true),
+  # The bar and the dock each have a switch under the global one: unset is on, so the global switch
+  # alone still does what it did.
+  gradientBar: ($cfg.appearance.gradientBar != false),
+  gradientDock: ($cfg.appearance.gradientDock != false),
   centerAnchor: (($cfg.bar.centerAnchor // "") | tostring),
   # The gear absent from the bar has no entry, and reads as every default.
   gear: ([ ($cfg.bar.layout // {})[][]? | select(.id == "org.kaizian.settings") ]

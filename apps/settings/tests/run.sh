@@ -202,6 +202,13 @@ is "the networks list, with bands from the frequency" '[["Home",true,"5 GHz"],["
   "$(om wifi poll 2>/dev/null | jq -c '[.networks[] | [.ssid, .active, .band]]' 2>/dev/null)"
 stub nmcli 'exit 1'
 
+echo "== Gradient: the bar and the dock each have their own switch"
+sj="$T/home/.config/kaizian/shell.json"
+mkdir -p "$(dirname "$sj")"; [[ -f $sj ]] || echo '{"appearance":{"gradient":true}}' >"$sj"
+om set gradient-dock false >/dev/null 2>&1; om set gradient-bar true >/dev/null 2>&1
+is "dock off, bar on, the global switch untouched" "false true true" \
+  "$(jq -r '[.appearance.gradientDock, .appearance.gradientBar, .appearance.gradient] | map(tostring) | join(" ")' "$sj")"
+
 echo "== Reverse workspace swipe"
 lua="$T/home/.config/hypr/omacontrol.lua"
 mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"

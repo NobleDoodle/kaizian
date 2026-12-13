@@ -75,6 +75,16 @@ ShellRoot {
     property: "surfaceGradientPinned"
     value: !!(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientPinned === true)
   }
+  Binding {
+    target: Style
+    property: "surfaceGradientBar"
+    value: !(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientBar === false)
+  }
+  Binding {
+    target: Style
+    property: "surfaceGradientDock"
+    value: !(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientDock === false)
+  }
   // shell.json has text the shell could not use; persisting would replace it with defaults.
   property bool userConfigUnreadable: false
   property bool pluginReloading: false
