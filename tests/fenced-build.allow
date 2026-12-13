@@ -20,6 +20,7 @@ packages.mozilla.org
 mise.jdx.dev
 dl.flathub.org
 mirrors.kernel.org
+mirrors.edge.kernel.org
 huggingface.co
 .hf.co
 # Dark Reader, which Brave installs from its policy (chroot/defaults.sh)
