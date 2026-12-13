@@ -100,6 +100,8 @@ BAR_STATE_JQ='{
   # alone still does what it did.
   gradientBar: ($cfg.appearance.gradientBar != false),
   gradientDock: ($cfg.appearance.gradientDock != false),
+  # Off (unset) the top of the fade is a lighter shade of the theme background; on, the accent tint.
+  gradientAccent: ($cfg.appearance.gradientAccent == true),
   centerAnchor: (($cfg.bar.centerAnchor // "") | tostring),
   # The gear absent from the bar has no entry, and reads as every default.
   gear: ([ ($cfg.bar.layout // {})[][]? | select(.id == "org.kaizian.settings") ]

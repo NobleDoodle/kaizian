@@ -11,14 +11,20 @@ Rectangle {
 
   property var borderSpec: Border.none()
   // Opt in to Effects > Gradient (Style.surfaceGradient): the bar and the
-  // dock do. The fill then fades from the top, warmed toward the accent and a
-  // little lighter, to a little darker at the bottom, and the border fades the
-  // same way. Any style: the colors faded are the ones it already has.
+  // dock do. The fill then fades from the top, a lighter shade of the theme background
+  // (or, with Accent tint on, warmed toward the accent and a little lighter),
+  // to a little darker at the bottom, and the border fades the same way. Any
+  // style: the colors faded are the ones it already has.
   property bool fade: false
   readonly property bool fadeOn: fade && Style.surfaceGradient && color.a > 0
   readonly property var effectiveSpec: fadeOn ? Border.verticalFade(borderSpec) : borderSpec
   readonly property color fadeTop: {
-    var base = root.color, accent = Commons.Color.accent
+    var base = root.color
+    if (!Style.surfaceGradientAccent) {
+      var bg = Commons.Color.background, l = 0.1
+      return Qt.rgba(bg.r + (1 - bg.r) * l, bg.g + (1 - bg.g) * l, bg.b + (1 - bg.b) * l, base.a)
+    }
+    var accent = Commons.Color.accent
     var t = 0.16
     return Qt.rgba(Math.min(1, base.r * (1 - t) + accent.r * t + 0.03),
                    Math.min(1, base.g * (1 - t) + accent.g * t + 0.03),

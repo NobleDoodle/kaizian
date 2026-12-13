@@ -41,6 +41,7 @@ setting_current() {
     bar-gradient-pinned) jq -r '((.appearance.gradientPinned == true) | tostring)' <<<"$(read_shell_json)" ;;
     gradient-bar) jq -r '((.appearance.gradientBar != false) | tostring)' <<<"$(read_shell_json)" ;;
     gradient-dock) jq -r '((.appearance.gradientDock != false) | tostring)' <<<"$(read_shell_json)" ;;
+    gradient-accent) jq -r '((.appearance.gradientAccent == true) | tostring)' <<<"$(read_shell_json)" ;;
     bar-center-anchor) jq -r '.bar.centerAnchor // ""' <<<"$(read_shell_json)" ;;
     bar-active-switch-count|bar-network-warning|bar-battery-warnings)
       jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?
@@ -204,9 +205,10 @@ set_key_apply() {
     bar-gradient-pinned)
       [[ $value == true || $value == false ]] || die "bad gradient pinned '$value'"
       edit_shell_json '.appearance = ((.appearance // {}) | .gradientPinned = $enabled)' --argjson enabled "$value" ;;
-    gradient-bar|gradient-dock)
+    gradient-bar|gradient-dock|gradient-accent)
       [[ $value == true || $value == false ]] || die "bad gradient '$value'"
       local gradient_key=gradientBar; [[ $key == gradient-dock ]] && gradient_key=gradientDock
+      [[ $key == gradient-accent ]] && gradient_key=gradientAccent
       edit_shell_json '.appearance = ((.appearance // {}) | .[$k] = $enabled)' --arg k "$gradient_key" --argjson enabled "$value" ;;
     bar-floating)
       [[ $value == true || $value == false ]] || die "bad bar floating '$value'"

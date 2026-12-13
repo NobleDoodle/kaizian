@@ -208,6 +208,8 @@ mkdir -p "$(dirname "$sj")"; [[ -f $sj ]] || echo '{"appearance":{"gradient":tru
 om set gradient-dock false >/dev/null 2>&1; om set gradient-bar true >/dev/null 2>&1
 is "dock off, bar on, the global switch untouched" "false true true" \
   "$(jq -r '[.appearance.gradientDock, .appearance.gradientBar, .appearance.gradient] | map(tostring) | join(" ")' "$sj")"
+is "accent tint off until set, then on" "false true" \
+  "$(printf "%s " "$(jq -r '.appearance.gradientAccent // false' "$sj")"; om set gradient-accent true >/dev/null 2>&1; jq -r '.appearance.gradientAccent' "$sj")"
 
 echo "== Reverse workspace swipe"
 lua="$T/home/.config/hypr/omacontrol.lua"

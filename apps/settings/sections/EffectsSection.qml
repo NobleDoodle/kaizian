@@ -51,6 +51,16 @@ Ui.SectionBody {
     }
 
     Ui.SwitchRow {
+      label: "Accent tint"
+      description: "The top of the fade warmed toward the accent color. Off, it is a lighter shade of the theme background."
+      enabled: page.app.barState.gradient === true
+      checked: page.app.barState.gradientAccent === true
+      onRequested: function(next) { page.app.set("gradient-accent", next ? "true" : "false") }
+      changed: page.app.isChanged("gradient-accent")
+      onResetRequested: page.app.resetSetting("gradient-accent")
+    }
+
+    Ui.SwitchRow {
       label: "Pinned bar"
       description: "Off keeps the bar flat while it is pinned to the screen edge; floating, it still fades."
       enabled: page.app.barState.gradient === true && page.app.barState.gradientBar !== false

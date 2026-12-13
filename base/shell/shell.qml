@@ -85,6 +85,11 @@ ShellRoot {
     property: "surfaceGradientDock"
     value: !(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientDock === false)
   }
+  Binding {
+    target: Style
+    property: "surfaceGradientAccent"
+    value: !!(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientAccent === true)
+  }
   // shell.json has text the shell could not use; persisting would replace it with defaults.
   property bool userConfigUnreadable: false
   property bool pluginReloading: false

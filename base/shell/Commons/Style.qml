@@ -56,6 +56,9 @@ QtObject {
   // false): each surface's own switch, under surfaceGradient.
   property bool surfaceGradientBar: true
   property bool surfaceGradientDock: true
+  // Effects > Gradient > Accent tint (appearance.gradientAccent, off unless true): the top of
+  // the fade warmed toward the accent; off, it is a lighter shade of the theme background.
+  property bool surfaceGradientAccent: false
 
   function styleRawNum(key) {
     var v = styleOverrides[key]
