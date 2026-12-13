@@ -5,7 +5,14 @@ o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.bind("CTRL + ALT + DELETE", "Close all windows", "kaizian-hyprland-window-close-all")
 
 o.bind("SUPER + J", "Toggle window split", hl.dsp.layout("togglesplit"))
-o.bind("SUPER + T", "Toggle window floating/tiling", hl.dsp.window.float({ action = "toggle" }))
+-- Hyprland 0.55 sends no event when a window is floated or tiled, so the dock, which hides
+-- from what covers it, is told here (its kaizian:dock.geometry global).
+local function toggle_floating()
+  hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+  hl.dispatch(hl.dsp.global("kaizian:dock.geometry"))
+end
+o.bind_expressions[toggle_floating] = 'hl.dsp.window.float({ action = "toggle" })'
+o.bind("SUPER + T", "Toggle window floating/tiling", toggle_floating)
 o.bind("SUPER + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.bind("SUPER + CTRL + F", "Tiled full screen", "kaizian-hyprland-window-tiled-fullscreen-toggle")
 o.bind("SUPER + ALT + F", "Full width", hl.dsp.window.fullscreen({ mode = "maximized" }))

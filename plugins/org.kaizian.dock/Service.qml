@@ -538,6 +538,16 @@ Item {
     return Quickshell.iconPath("application-x-executable", true) || ""
   }
 
+  // Hyprland 0.55 sends no event when a window is floated or tiled, and the dock hides from
+  // what covers it: Super+T (default/hypr/bindings/tiling.lua) says so through this global.
+  signal geometryHint()
+  GlobalShortcut {
+    appid: "kaizian"
+    name: "dock.geometry"
+    description: "The dock re-reads where the windows are"
+    onPressed: root.geometryHint()
+  }
+
   Variants {
     model: root.dockNeeded ? Quickshell.screens : []
 
