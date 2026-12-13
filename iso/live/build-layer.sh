@@ -58,10 +58,18 @@ else
 fi
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod 0755 "$R/usr/sbin/policy-rc.d"
 
+# Fenced (tests/fenced-build.sh): apt in the layer goes through the fence's proxy; the
+# line is gone again before the layer is packed.
+proxy_conf=$R/etc/apt/apt.conf.d/99-kaizian-live-proxy
+if [[ -n ${KAIZIAN_BUILD_PROXY:-} ]]; then
+    printf 'Acquire::http::Proxy "%s";\nAcquire::https::Proxy "%s";\n' "$KAIZIAN_BUILD_PROXY" "$KAIZIAN_BUILD_PROXY" > "$proxy_conf"
+fi
+
 echo "== live layer: chroot (iso/live/layer.sh)"
 chroot "$R" /usr/bin/env -i HOME=/root TERM=dumb LC_ALL=C DEBIAN_FRONTEND=noninteractive \
     PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     bash /opt/kaizian-live/layer.sh
+rm -f "$proxy_conf"
 
 kver=$(cat "$R/run/kaizian-live-kver")
 mkdir -p "$DEST/live"
