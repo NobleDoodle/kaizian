@@ -78,6 +78,8 @@ Kaizian includes work from these projects. Their notices must stay with it.
      rendered from the r4 release by extras/build.sh (Kaizian's cursor)
    - kaizian-emacs — https://github.com/NobleDoodle/kaizian-emacs (MIT), Kaizian's fork
      of scottjones/omarchy-emacs, with its history and LICENSE (the Emacs preset)
+   - kaizian-zed — https://github.com/NobleDoodle/kaizian-zed (MIT), Kaizian's fork of
+     aps6/omazed, with its history and LICENSE (the Zed preset's theme and font sync)
 
 8. Packaged from upstream by debs/build.sh; each package installs its license:
    - hyprbars, from hyprland-plugins — https://github.com/hyprwm/hyprland-plugins (BSD-3-Clause)
