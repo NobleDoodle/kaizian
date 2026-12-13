@@ -38,6 +38,13 @@
 #   state.sh         one JSON document assembled from all of the above
 
 set -uo pipefail
+# Debian keeps iw, ufw, smartctl and the like in /usr/sbin, which a user's PATH
+# leaves out unless the session adds it; Settings asks them for readings that
+# need no privileges (the signal in dBm, the firewall's state), so they must be
+# found however Settings was started.
+case ":$PATH:" in *:/usr/sbin:*) ;; *) PATH="$PATH:/usr/sbin" ;; esac
+case ":$PATH:" in *:/sbin:*) ;; *) PATH="$PATH:/sbin" ;; esac
+export PATH
 
 # KAIZIAN_SETTINGS_TRACE=<file>: one line per write when it starts and when it
 # ends (epoch seconds, then the arguments or the exit status), for the Settings

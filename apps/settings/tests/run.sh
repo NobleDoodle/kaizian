@@ -182,6 +182,26 @@ echo 'o.workspace_mode({ default = "floating" })' >"$T/home/.local/state/kaizian
 is "a floating default stays" 'o.workspace_mode({ default = "floating" })' "$(follow scrolling)"
 rm -rf "$T/home/.local/state/kaizian/workspace-layouts"
 
+echo "== Wi-Fi list on Debian 13's NetworkManager"
+# nmcli 1.52 has no BAND field and fails the whole list when it is asked for; the band
+# comes from FREQ. A stand-in that answers as 1.52 does, iw left out.
+cat >"$T/bin/nmcli" <<'NM'
+#!/bin/bash
+args=" $* "
+[[ $args == *",BAND"* ]] && { echo "Error: 'device wifi': invalid field 'BAND'" >&2; exit 2; }
+case $args in
+  *" -f WIFI general status "*) echo enabled ;;
+  *" -f DEVICE,TYPE,STATE dev status "*) printf 'wlo1:wifi:connected\np2p-dev-wlo1:wifi-p2p:disconnected\n' ;;
+  *" -f NAME,TYPE con show "*) echo 'Home:802-11-wireless' ;;
+  *" dev wifi list "*) printf '*:Home:92:WPA2:14\\:59\\:C0\\:A9\\:C9\\:B7:5260 MHz\n :Home:80:WPA2:14\\:59\\:C0\\:A9\\:C9\\:B8:2462 MHz\n :Cafe:40::AA\\:BB\\:CC\\:DD\\:EE\\:FF:6115 MHz\n' ;;
+  *) exit 1 ;;
+esac
+NM
+chmod +x "$T/bin/nmcli"
+is "the networks list, with bands from the frequency" '[["Home",true,"5 GHz"],["Cafe",false,"6 GHz"]]' \
+  "$(om wifi poll 2>/dev/null | jq -c '[.networks[] | [.ssid, .active, .band]]' 2>/dev/null)"
+stub nmcli 'exit 1'
+
 echo "== Reverse workspace swipe"
 lua="$T/home/.config/hypr/omacontrol.lua"
 mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"

@@ -67,10 +67,12 @@ wifi_networks() {
   associated=$(awk '/^Connected to/ { print tolower($3); exit }' <<<"$link")
   live=$(awk '/signal:/ { print $2 + 0; exit }' <<<"$link")
 
-  # BSSID and BAND ride along at the end so the field indices below stay put.
+  # BSSID and FREQ ride along at the end so the field indices below stay put.
   # nmcli escapes the colons inside a BSSID exactly as it does inside an SSID,
-  # which the unescaper above already handles.
-  capture nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY,BSSID,BAND dev wifi list --rescan no \
+  # which the unescaper above already handles. The band is worked out from the
+  # frequency: nmcli's own BAND field is newer than Debian 13's NetworkManager
+  # (1.52 rejects it, and the whole list came back empty).
+  capture nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY,BSSID,FREQ dev wifi list --rescan no \
     | awk '
       {
         # Unescape "\:" so an SSID containing a colon survives the split.
@@ -85,8 +87,10 @@ wifi_networks() {
         }
         fields[++n] = field
         if (fields[2] == "") next
+        mhz = fields[6] + 0
+        band = mhz <= 0 ? "" : mhz < 3000 ? "2.4 GHz" : mhz < 5925 ? "5 GHz" : "6 GHz"
         printf "%s\t%s\t%s\t%s\t%s\t%s\n", (fields[1] == "*" ? "true" : "false"),
-          fields[2], fields[3], fields[4], tolower(fields[5]), fields[6]
+          fields[2], fields[3], fields[4], tolower(fields[5]), band
       }
     ' \
     | jq -R -s -c --argjson saved "${saved:-[]}" --argjson dbm "${dbm:-{\}}" \
