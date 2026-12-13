@@ -85,6 +85,11 @@ Kaizian includes work from these projects. Their notices must stay with it.
      with gpui-kaizian — https://github.com/NobleDoodle/gpui-kaizian (MIT), Kaizian's fork of
      huacnlee/gpui-omarchy (Copyright (c) 2026 Jason Lee), for the theme; both keep their
      history and LICENSE
+   - kaizian-flea — https://github.com/NobleDoodle/kaizian-flea (MIT), Kaizian's fork of
+     thisisgm/flea by GM, with its history and LICENSE (Flea, an optional file manager)
+   - kaizian-strata — https://github.com/NobleDoodle/kaizian-strata (MIT), Kaizian's fork of
+     lgse/strata by LGSE Ltd., with its history, LICENSE and third-party notices (Strata, an
+     optional file manager; its UnRAR license ships with the package)
 
 8. Packaged from upstream by debs/build.sh; each package installs its license:
    - hyprbars, from hyprland-plugins — https://github.com/hyprwm/hyprland-plugins (BSD-3-Clause)

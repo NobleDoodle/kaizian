@@ -26,8 +26,8 @@ done
 # The folder a path counts toward: base/ by its subfolder, the rest by the top folder, files at the top as ".".
 ratchet_folder() { awk -F/ '{ print (NF == 1 ? "." : ($1 == "base" && NF > 2) ? $1 "/" $2 : $1) }'; }
 # Migrations that take an account off an old upstream-named setup must name what they remove;
-# each is listed here by name (0002: the old Emacs preset), so no other one can add names.
-ratchet_exempt() { grep -vE '^(NOTICE|ROADMAP\.md|compat/.*|tools/rename-[a-z-]*\.py|tests/omarchy-baseline\.tsv|base/migrations/0002\.sh)(:|$)'; }
+# each is listed here by name (0002: the old Emacs preset; 0004: the old Flea and Strata paths), so no other one can add names.
+ratchet_exempt() { grep -vE '^(NOTICE|ROADMAP\.md|compat/.*|tools/rename-[a-z-]*\.py|tests/omarchy-baseline\.tsv|base/migrations/000[24]\.sh)(:|$)'; }
 # "metric<TAB>folder<TAB>count" for tracked and new (not ignored) files of the working tree.
 ratchet_counts() {
     {
