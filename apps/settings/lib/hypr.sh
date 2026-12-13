@@ -693,6 +693,7 @@ extras_default() {
     title-bars) echo floating ;;
     title-bar-height) echo 30 ;;
     title-bar-buttons) echo right ;;
+    workspace-swipe-reversed) echo false ;;
     *) return 1 ;;
   esac
 }
@@ -710,8 +711,31 @@ render_title_bars_lua() {
   echo "$lua"
 }
 
+# Kaizian's horizontal swipes (default/hypr/gestures.lua) go the other way: three fingers
+# left for the next workspace and right for the previous one, four fingers taking the window
+# along. Hyprland takes one gesture per fingers and direction, so these are unset first.
+# Left alone when the user turned Kaizian's gestures off (kaizian_default_gestures = false).
+render_swipe_lua() {
+  [[ $(extras_get workspace-swipe-reversed false) == true ]] || return 0
+  cat <<'LUA'
+
+-- Workspace swipes reversed (Settings > Pointer > Touchpad).
+if kaizian_default_gestures ~= false then
+  for _, fingers in ipairs({ 3, 4 }) do
+    hl.gesture({ fingers = fingers, direction = "left", action = "unset" })
+    hl.gesture({ fingers = fingers, direction = "right", action = "unset" })
+  end
+  hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r+1" })) end })
+  hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r-1" })) end })
+  hl.gesture({ fingers = 4, direction = "left", action = function() hl.dispatch(hl.dsp.window.move({ workspace = "r+1" })) end })
+  hl.gesture({ fingers = 4, direction = "right", action = function() hl.dispatch(hl.dsp.window.move({ workspace = "r-1" })) end })
+end
+LUA
+}
+
 render_extras_lua() {
   render_title_bars_lua
+  render_swipe_lua
 
   local speed opaque
   speed=$(extras_get animation-speed 1)

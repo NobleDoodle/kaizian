@@ -182,6 +182,15 @@ echo 'o.workspace_mode({ default = "floating" })' >"$T/home/.local/state/kaizian
 is "a floating default stays" 'o.workspace_mode({ default = "floating" })' "$(follow scrolling)"
 rm -rf "$T/home/.local/state/kaizian/workspace-layouts"
 
+echo "== Reverse workspace swipe"
+lua="$T/home/.config/hypr/omacontrol.lua"
+mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"
+om set workspace-swipe-reversed true >/dev/null 2>&1
+is "on: Kaizian's left/right swipes are unset and go the other way" "2 1 1" \
+  "$(grep -c 'action = "unset"' "$lua" 2>/dev/null) $(grep -cF 'direction = "left", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r+1" }))' "$lua" 2>/dev/null) $(grep -cF 'direction = "right", action = function() hl.dispatch(hl.dsp.window.move({ workspace = "r-1" }))' "$lua" 2>/dev/null)"
+om reset workspace-swipe-reversed >/dev/null 2>&1
+is "reset: Kaizian's own swipes again" "0" "$(grep -c 'Workspace swipes reversed' "$lua" 2>/dev/null || true)"
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086

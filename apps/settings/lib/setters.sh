@@ -156,6 +156,9 @@ set_key_apply() {
     opaque-windows)
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       extras_set opaque-windows "$value" false ;;
+    workspace-swipe-reversed)
+      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      extras_set workspace-swipe-reversed "$value" false ;;
     title-bars)
       [[ $value =~ ^(floating|always|never)$ ]] || die "'$value' is not floating, always or never"
       extras_set title-bars "$value" floating ;;

@@ -55,13 +55,15 @@ state_hypr() {
   jq -c --argjson software "$(software_rendering_look)" \
     --argjson speed "$(extras_get animation-speed 1)" \
     --argjson opaque "$(extras_get opaque-windows false)" \
+    --argjson swipe "$(extras_get workspace-swipe-reversed false)" \
     --arg bars "$(extras_get title-bars floating)" \
     --argjson height "$(extras_get title-bar-height 30)" \
     --arg buttons "$(extras_get title-bar-buttons right)" \
     --argjson installed "$(title_bars_installed)" \
     '. + { "animation-speed": $speed, "opaque-windows": $opaque, "title-bars": $bars,
       "title-bar-height": $height, "title-bar-buttons": $buttons,
-      "title-bars-installed": $installed, "software-rendering": $software }' <<<"$(hypr_state)"
+      "title-bars-installed": $installed, "software-rendering": $software,
+      "workspace-swipe-reversed": $swipe }' <<<"$(hypr_state)"
 }
 
 # Everything this window has a hand in: the Hyprland keys it overrides, the

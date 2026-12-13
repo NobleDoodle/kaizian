@@ -5,9 +5,9 @@
 --   hl.gesture({ fingers = 3, direction = "up", action = "unset" })
 -- Or turn them all off with kaizian_default_gestures = false in hyprland.lua.
 
--- Swipe through workspaces, empty ones included. Workspace switches aren't
--- animated, so the switch lands when the swipe ends rather than dragging the
--- workspace along under the fingers.
+-- Swipe through workspaces, empty ones included: the switch happens when the swipe
+-- ends, and the workspace slides in. Settings > Pointer > Touchpad > Reverse workspace
+-- swipe turns the left/right swipes around (in the managed omacontrol.lua).
 hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r-1" })) end })
 hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r+1" })) end })
 
