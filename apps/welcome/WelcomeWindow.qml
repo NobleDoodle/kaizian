@@ -170,7 +170,7 @@ Item {
       body: function() { return "Dictation is off, but Voxtype and its Parakeet speech model are on this computer, taking "
         + root.voxtypeSize() + ". Enable dictation with them, delete them, or keep them for later? Deleted, choosing Voxtype later, here or in Settings > Defaults, downloads them again." },
       keep: "Enable Voxtype", keepAction: function() { root.removal = null; root.pick("voxtype"); root.next() },
-      leave: "Keep Voxtype Files, Leave Disabled",
+      leave: "Keep Voxtype (Disabled)",
       remove: "Delete Voxtype", busy: "Deleting Voxtype…",
       done: "Welcome moves on once it's deleted.",
       command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-dictation-voxtype"] }
@@ -977,7 +977,7 @@ Item {
 
         Rectangle {
           anchors.centerIn: parent
-          width: root.px(root.removal && root.removal.leave ? 640 : 460)
+          width: root.px(root.removal && root.removal.leave ? 560 : 460)
           height: modalCol.implicitHeight + root.px(48)
           radius: appPalette.cardRadius
           color: root.background
