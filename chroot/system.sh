@@ -167,9 +167,17 @@ system_kernel() {
 # -t stays here (and for KERNEL_FROM=backports): these are not Hyprland's stack, so
 # kaizian-core's pin leaves them on trixie unless asked for; once installed, backports'
 # own updates reach them.
+# The userspace the driver only recommends is named: CUDA, NVENC/NVDEC (the screen
+# recorder), Vulkan, GLES, nvidia-smi and libnvidia-cfg1. Left to apt, the pin made
+# nvidia-persistenced take trixie's Tesla 535 libnvidia-cfg1 and its driver alternative.
 system_nvidia() {
     log "Installing the NVIDIA driver and building its modules..."
-    install_backports nvidia-kernel-dkms nvidia-driver nvidia-suspend-common
+    install_backports nvidia-kernel-dkms nvidia-driver nvidia-suspend-common \
+        libnvidia-cfg1 nvidia-persistenced nvidia-settings nvidia-smi libcuda1 \
+        libnvidia-encode1 libnvcuvid1 nvidia-vulkan-icd libgles-nvidia1 libgles-nvidia2
+    if dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 'nvidia-tesla-*' 'libnvidia-tesla-*' 2>/dev/null | grep -q '^ii'; then
+        die "a Tesla driver package came in beside the NVIDIA 550 driver"
+    fi
     KERNEL_VERSION=$(find /lib/modules -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -n1)
     if [[ -n $(find "/lib/modules/$KERNEL_VERSION" -name 'nvidia*.ko*' -print -quit) ]]; then
         info "nvidia modules built for $KERNEL_VERSION"

@@ -62,7 +62,7 @@ else
     log "No NVIDIA GPU: removing the NVIDIA driver from this install..."
     # It blacklists nouveau and takes over GLX, so it must not stay on other machines.
     mapfile -t nv < <(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 'nvidia-*' 'libnvidia-*' \
-        'glx-alternative-nvidia' 'xserver-xorg-video-nvidia' 'firmware-nvidia-gsp' 2>/dev/null | awk '$1 == "ii" { print $2 }')
+        'libcuda1' 'libnvcuvid1' 'libgles-nvidia*' 'glx-alternative-nvidia' 'xserver-xorg-video-nvidia' 'firmware-nvidia-gsp' 2>/dev/null | awk '$1 == "ii" { print $2 }')
     if ((${#nv[@]})); then
         # Maintainer scripts print D-Bus "Failure" lines in a chroot: show output only on error.
         if ! out=$(apt-get purge -y -qq "${nv[@]}" 2>&1); then
