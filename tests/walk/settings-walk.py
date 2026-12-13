@@ -24,7 +24,7 @@ The Displays page is left to a person (BY_HAND): it changes the screen being cli
 Writes results.tsv (page, row, label, kind, test, verdict, writes, before, after, note),
 shots/<page>.<row>.png, and summary.txt into $WALK_OUT (default ~/settings-walk).
 """
-import json, os, subprocess, sys, time
+import json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
 if os.environ.get("WALK_IN_THROWAWAY_VM") != "1":
@@ -437,8 +437,37 @@ def walk_picker(page, r, label):
         tidy(windows_before, scopes_before)
 
 
+# Live audio levels are PipeWire's, not a file's, so putting the account's files back after a
+# walk leaves whatever the Audio page's sliders and switches last set (a laptop's speaker was
+# left muted at 0%). Kept here and put back at the end, whatever happens in between.
+def audio_levels():
+    if not shutil.which("pactl"):
+        return None
+    levels = {}
+    for kind, dev in (("sink", "@DEFAULT_SINK@"), ("source", "@DEFAULT_SOURCE@")):
+        vol = run("pactl", f"get-{kind}-volume", dev, timeout=5)
+        mute = run("pactl", f"get-{kind}-mute", dev, timeout=5)
+        pct = next((w for w in vol.split() if w.endswith("%")), "")
+        if pct and mute.strip():
+            levels[kind] = (dev, pct, "1" if "yes" in mute else "0")
+    return levels
+
+
+def restore_audio(levels):
+    for kind, (dev, pct, mute) in (levels or {}).items():
+        run("pactl", f"set-{kind}-volume", dev, pct, timeout=5)
+        run("pactl", f"set-{kind}-mute", dev, mute, timeout=5)
+
+
 def main():
-    pages = sys.argv[1:]
+    levels = audio_levels()
+    try:
+        walk(sys.argv[1:])
+    finally:
+        restore_audio(levels)
+
+
+def walk(pages):
     if not pages:
         inv = run("python3", str(Path(__file__).with_name("inventory.py")), "--tsv", timeout=30)
         pages = [l.split("\t")[2] for l in inv.splitlines() if "\tsettings-page\t" in l]
