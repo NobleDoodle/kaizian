@@ -13,6 +13,10 @@ curl -fsS $U/kaizian-walk.tgz | tar -xz -C ~/kz || { echo "settings-walk: fetch 
 ln -sfn ~/kz/base/shell/Commons ~/kz/apps/settings/Commons
 ln -sfn ~/kz/base/shell/Ui ~/kz/apps/settings/Ui
 pid=$(pgrep -n -f kaizian/shell) || { echo "settings-walk: no desktop session"; exit 1; }
+# The walk runs in a scope of the user's service manager, not in this console's (or an SSH)
+# login: polkit allows a power profile switch only to the active session, and a process in
+# an inactive one was refused (every Power choice failed on a laptop). Outside any login it
+# is treated as the user's graphical session, as an app started from the desktop is.
 # The session's whole environment: a filtered one lost LIBGL_ALWAYS_SOFTWARE, which a VM
 # without 3D needs, and Settings never mapped its window.
 vars=()
@@ -26,7 +30,7 @@ env -i "${vars[@]}" qs -p /usr/share/kaizian/settings ipc call settings close >/
 env -i "${vars[@]}" kaizian-toggle-idle stay-awake >/dev/null 2>&1
 env -i "${vars[@]}" WALK_IN_THROWAWAY_VM=1 KAIZIAN_SETTINGS_DIR="$HOME/kz/apps/settings" \
   KAIZIAN_SETTINGS_TRACE="$HOME/settings-walk/trace.log" YDOTOOL_SOCKET=/tmp/.ydotool_socket \
-  setsid nohup bash -c 'python3 ~/kz/tests/walk/settings-walk.py "$@"; qs -p ~/kz/apps/settings ipc call settings close >/dev/null 2>&1; tar -czf /tmp/settings-walk.tgz -C ~ settings-walk &&
+  setsid nohup systemd-run --user --scope --quiet bash -c 'python3 ~/kz/tests/walk/settings-walk.py "$@"; qs -p ~/kz/apps/settings ipc call settings close >/dev/null 2>&1; tar -czf /tmp/settings-walk.tgz -C ~ settings-walk &&
     curl -fsS --max-time 120 -T /tmp/settings-walk.tgz '"$R"'/walk-settings-$(date +%H%M%S).tgz && echo uploaded' _ "$@" \
   > ~/settings-walk.log 2>&1 < /dev/null &
 sleep 5; echo "settings walk started, log ~/settings-walk.log"; tail -3 ~/settings-walk.log

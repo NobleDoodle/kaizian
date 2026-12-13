@@ -203,12 +203,15 @@ system_desktop_base() {
     system_backports_pin
     apt-get update
     install_core hyprland uwsm xdg-desktop-portal-hyprland \
-        pipewire-audio pipewire-alsa pipewire-pulse wireplumber \
+        pipewire-audio pipewire-alsa pipewire-pulse pulseaudio-utils wireplumber \
         greetd kitty foot network-manager bluez power-profiles-daemon upower polkitd pkexec qt6-wayland \
         systemd-zram-generator xdg-user-dirs fonts-noto-core fonts-noto-color-emoji \
         nautilus tracker-miner-fs libgtk-3-bin \
         wpasupplicant wireless-regdb iw rfkill dnsmasq-base xwayland systemd-timesyncd \
         libpam-gnome-keyring ntfs-3g at-spi2-core
+    # pulseaudio-utils is pactl, which Settings' Audio page, the output switch, the volume and
+    # tuning helpers and the screen recorder's audio all call (PipeWire answers it through
+    # pipewire-pulse): without it every audio write in Settings failed on real hardware.
     # Installs skip Recommends, so the ones the desktop needs are named above: wpasupplicant
     # (Wi-Fi), dnsmasq-base (hotspot), xwayland (X11 apps), timesyncd (clock), the keyring's
     # PAM module (unlocked at sign-in), ntfs-3g (USB drives), pkexec (Debian splits it from
