@@ -220,7 +220,7 @@ deepseek-dsh                   agent               dsh mise:npm:@deepseek-ai/dsh
 minimax-code                   agent               mcode mise:npm:@minimax-ai/code
 freebuff                       agent               freebuff gh:CodebuffAI/codebuff-community:freebuff-linux-x64-baseline\.tar\.gz:freebuff-v
 devin-cli                      agent               devin kaizian:agent-devin
-openclaw                       build                                               # 2026.12.3 seed (npm release + its installer), extras/build.sh
+openclaw                       script              openclaw                        # 2026.12.3 seed (npm release + its installer), pkg/install/openclaw.sh; not in the image
 
 # ---- Desktop apps from the Install menu ------------------------------------------------------
 chromium                       apt                 chromium

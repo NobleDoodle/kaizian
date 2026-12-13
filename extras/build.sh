@@ -30,7 +30,6 @@ PIECES=(
   "ghostty|1.4.0|https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz|cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005"
   "kaizian-zed|2.3.0+kaizian.3|https://github.com/NobleDoodle/kaizian-zed/archive/refs/tags/v2.3.0-kaizian.3.tar.gz|7eb5db8b79de24495df6d28aabb86b75ffc20f2001bf7ec56134fe8851ea05be"
   "kaizian-emacs|1.10.1+kaizian.1|https://github.com/NobleDoodle/kaizian-emacs/archive/refs/tags/v1.10.1-kaizian.1.tar.gz|551566ef6292da783337ff586f9e6cd8b3d802d9193ced579571fa878a2f60b5"
-  "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
   "kaizian-write|0.7.9+kaizian.1|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9-kaizian.1.tar.gz|717addf83854922d5591456031f10f5f5240230ff69cf4ebfbebb1c297e32753"
   "kaizian-aether|4.33.0+kaizian.2|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0-kaizian.2.tar.gz|678b12d76496a46aef53fd987d30768d4d4aa7ce438380ae25fca9f8e0b70c47"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
@@ -58,7 +57,7 @@ builddeps() {
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
         ghostty)             echo "pkg-config xz-utils gettext minisign pandoc libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libonig-dev libbz2-dev libx11-dev libwayland-dev wayland-protocols libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev zlib1g-dev libpixman-1-dev libglib2.0-dev ;" ;;
-        kaizian-zed|kaizian-emacs|openclaw|xdg-terminal-exec) echo ";" ;;
+        kaizian-zed|kaizian-emacs|xdg-terminal-exec) echo ";" ;;
         kaizian-aether)      echo "build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
@@ -228,15 +227,6 @@ install -D -m 0644 kaizian-zed-theme.tpl "$d/kaizian-zed-theme.tpl"
 install -D -m 0755 kaizian-zed-font.sh "$d/kaizian-zed-font.sh"
 install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-zed/LICENSE"
 echo "jq perl" >> /out/DEPENDS.extra
-EOS
-    ;;
-    openclaw) cat <<'EOS'
-# OpenClaw's seed, as upstream's openclaw package lays it out: the npm release and the
-# installer that came with it. kaizian-install-openclaw-cli installs the runtime from it.
-install -D -m 0644 /tmp/src.tar.gz "$R/usr/share/openclaw/openclaw.tgz"
-install -D -m 0644 -t "$R/usr/share/openclaw" scripts/install-*.sh
-install -D -m 0644 dist/control-ui/apple-touch-icon.png "$R/usr/share/openclaw/openclaw.png"
-install -D -m 0644 LICENSE "$R/usr/share/doc/openclaw/LICENSE"
 EOS
     ;;
     kaizian-emacs) cat <<'EOS'
