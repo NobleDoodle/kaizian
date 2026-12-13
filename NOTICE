@@ -80,6 +80,11 @@ Kaizian includes work from these projects. Their notices must stay with it.
      of scottjones/omarchy-emacs, with its history and LICENSE (the Emacs preset)
    - kaizian-zed — https://github.com/NobleDoodle/kaizian-zed (MIT), Kaizian's fork of
      aps6/omazed, with its history and LICENSE (the Zed preset's theme and font sync)
+   - kaizian-disktree — https://github.com/NobleDoodle/kaizian-disktree (MIT), Kaizian's fork
+     of tobi/disktree (Copyright (c) 2026 Tobi Lütke), built from source by extras/build.sh,
+     with gpui-kaizian — https://github.com/NobleDoodle/gpui-kaizian (MIT), Kaizian's fork of
+     huacnlee/gpui-omarchy (Copyright (c) 2026 Jason Lee), for the theme; both keep their
+     history and LICENSE
 
 8. Packaged from upstream by debs/build.sh; each package installs its license:
    - hyprbars, from hyprland-plugins — https://github.com/hyprwm/hyprland-plugins (BSD-3-Clause)

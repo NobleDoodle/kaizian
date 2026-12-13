@@ -37,7 +37,7 @@ PIECES=(
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
   "xdg-terminal-exec|0.14.4|git+https://github.com/Vladimir-csp/xdg-terminal-exec#v0.14.4|80d6ea72054089b59356919e0391a1395460788d"
-  "disktree-bin|0.11.0|https://github.com/tobi/disktree/releases/download/v0.11.0/disktree-0.11.0-x86_64-linux.tar.gz|7e75afa2283c8b4f9290d52eadbfc00d9f14c13aed2d224ccdf0f7826fcc05b2"
+  "kaizian-disktree|0.11.0+kaizian.1|https://github.com/NobleDoodle/kaizian-disktree/archive/refs/tags/v0.11.0-kaizian.1.tar.gz|b12bc729c6fffa9fbdabef31b7f59cf5ac5dc7c6cbd2dd3234de1b6fd670ef5a"
 )
 
 if [[ ${1:-} == --pieces ]]; then
@@ -63,7 +63,7 @@ builddeps() {
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
         gpu-screen-recorder) echo "meson ninja-build pkg-config g++ libavcodec-dev libavformat-dev libavutil-dev libavfilter-dev libswresample-dev libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libpulse-dev libva-dev libdrm-dev libcap-dev libwayland-dev wayland-protocols libpipewire-0.3-dev libspa-0.2-dev libdbus-1-dev libjpeg-dev libegl-dev libgl-dev libglvnd-dev libvulkan-dev libsystemd-dev ;" ;;
-        disktree-bin)        echo "file libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libglvnd0 libvulkan1 ;" ;;
+        kaizian-disktree)    echo "pkg-config clang libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan-dev libasound2-dev libssl-dev libzstd-dev rustc-web cargo-web ;" ;;
     esac
 }
 
@@ -318,15 +318,19 @@ install -D -m 0644 LICENSE "$R/usr/share/doc/gpu-screen-recorder/LICENSE" 2>/dev
 echo "usr/bin/gsr-kms-server cap_sys_admin=ep" > /out/SETCAP
 EOS
     ;;
-    disktree-bin) cat <<'EOS'
-install -D -m 0755 disktree "$R/usr/bin/disktree"
-install -D -m 0644 disktree.svg "$R/usr/share/icons/hicolor/scalable/apps/disktree.svg"
+    kaizian-disktree) cat <<'EOS'
+# disktree from Kaizian's fork. Its colors come from gpui-kaizian, Kaizian's fork of the
+# GPUI component crate it is drawn with (a git dependency its Cargo.lock pins by commit),
+# which reads and follows ~/.local/state/kaizian/current. Debian 13's newest Rust is rustc-web.
+CARGO_BUILD_JOBS=2 cargo build --release --locked -p disktree-app
+install -D -m 0755 target/release/disktree "$R/usr/bin/disktree"
+install -D -m 0644 assets/disktree.svg "$R/usr/share/icons/hicolor/scalable/apps/disktree.svg"
 install -d -m 0755 "$R/usr/share/applications"
-sed -e "s|@BINDIR@|/usr/bin|" -e "s|@VERSION@|$VER|" disktree.desktop.in > "$R/usr/share/applications/disktree.desktop"
+sed -e "s|@BINDIR@|/usr/bin|" -e "s|@VERSION@|${VER%%+*}|" packaging/disktree.desktop.in > "$R/usr/share/applications/disktree.desktop"
 chmod 0644 "$R/usr/share/applications/disktree.desktop"
-install -D -m 0644 LICENSE "$R/usr/share/doc/disktree-bin/LICENSE"
-install -D -m 0644 README.md "$R/usr/share/doc/disktree-bin/README.md"
-echo "libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libglvnd0 libvulkan1" >> /out/DEPENDS.extra
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-disktree/LICENSE"
+install -D -m 0644 README.md "$R/usr/share/doc/kaizian-disktree/README.md"
+echo "libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libglvnd0 libvulkan1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
 EOS
     ;;
     esac
@@ -346,6 +350,7 @@ for p in "${PIECES[@]}"; do
     IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
     mem=3g; [[ $name == ghostty ]] && mem=16g    # Zig compiles Ghostty (and glslang) in one process
     [[ $name == kaizian-aether ]] && mem=6g       # Go, Vite and the Wails build
+    [[ $name == kaizian-disktree ]] && mem=6g     # GPUI, linked with thin LTO in one codegen unit
     repo_mount=(); [[ $src == repo:* ]] && repo_mount=(-v "$REPO/${src#repo:}":/repo-src:ro)
     proxy_env=(); [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; do proxy_env+=(-e "$v=$KAIZIAN_BUILD_PROXY"); done
     sudo podman run --rm --network "${KAIZIAN_BUILD_NET:-host}" "${proxy_env[@]}" --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
