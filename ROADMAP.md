@@ -167,7 +167,7 @@ Goal: Kaizian builds, installs and runs with nothing fetched from, called on or 
 
 **2H is done when** a clean ISO build, run with outbound access limited to Debian, Kaizian's repositories and the pinned third-party sources, succeeds, and an installed system makes no request to an Omarchy host (checked with a VM's DNS log over a full menu and Settings walk). *(Met 2026-12-13: `tests/fenced-build.sh` built the ISO with every build container behind an allow-list proxy (the report lists every host reached; nothing outside the list was needed), and the VM's packet trace over the full menu walk showed no lookup of an Omarchy, omacom or Basecamp host.)*
 
-**Phase 2 is done when** Omarchy appears only in NOTICE and the shim, nothing is fetched from or called on Omarchy's projects or servers (2H), no Arch tooling remains, every menu and Settings route works, and a bare-metal install passes.
+**Phase 2 is done when** Omarchy appears only in NOTICE, the shim and the code that keeps Omarchy's plugins, web apps, commands and settings working on Kaizian (compatibility is allowed: owner, 2026-12-13), nothing is fetched from or called on Omarchy's projects or servers (2H), no Arch tooling remains, every menu and Settings route works, and a bare-metal install passes.
 
 ---
 
