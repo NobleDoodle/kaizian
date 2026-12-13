@@ -22,7 +22,7 @@
       name: "Joyful",
       cmd: "Joyful",
       img: "assets/previews/joyful.webp",
-      desc: "Evergreen backdrop paired with warm amber, rose, and seafoam."
+      desc: "Evergreen backdrop paired with maroon, rose, and seafoam."
     },
     "tokyo-night": {
       name: "Tokyo Night",
