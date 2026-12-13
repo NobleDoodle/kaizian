@@ -204,7 +204,7 @@ system_desktop_base() {
     apt-get update
     install_core hyprland uwsm xdg-desktop-portal-hyprland \
         pipewire-audio pipewire-alsa pipewire-pulse pulseaudio-utils wireplumber \
-        greetd kitty foot network-manager bluez power-profiles-daemon upower polkitd pkexec qt6-wayland \
+        greetd network-manager bluez power-profiles-daemon upower polkitd pkexec qt6-wayland \
         systemd-zram-generator xdg-user-dirs fonts-noto-core fonts-noto-color-emoji \
         nautilus tracker-miner-fs libgtk-3-bin \
         wpasupplicant wireless-regdb iw rfkill dnsmasq-base xwayland systemd-timesyncd \
@@ -218,6 +218,10 @@ system_desktop_base() {
     # polkitd; the menu's actions ask through it), libgtk-3-bin (gtk-launch: the
     # launcher and dock start apps with it). Nautilus is the preinstalled default file
     # manager (Folio is not coming to Kaizian; `kaizian default files` switches to others).
+    # Only the default of each kind is installed (Ghostty, from the extras): foot, kitty
+    # and the others install from the repository when someone picks one (Welcome,
+    # Settings > Defaults, `kaizian default terminal`). The live installer's kitty comes
+    # with the live layer (iso/live/layer.sh), so it never reaches an installed system.
 }
 
 # Kaizian's APT repository (key checked against debs/versions.env), the channel, and the

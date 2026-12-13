@@ -54,7 +54,6 @@ fonts-noto-color-emoji
 fonts-noto-core
 fonts-noto-mono
 fonts-terminus
-foot
 fzf
 gawk                                         # the desktop's scripts need gawk (RT); Debian's default is mawk
 ghostscript
@@ -94,7 +93,6 @@ lua5.1
 lua5.4
 luarocks
 man-db
-neovim
 network-manager
 network-manager-config-connectivity-debian  # internet and sign-in-page check against Debian's endpoint
 nodejs

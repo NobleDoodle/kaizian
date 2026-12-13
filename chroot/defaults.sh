@@ -248,7 +248,7 @@ JSON
 }
 JSON
     chmod 0644 /etc/brave/policies/recommended/kaizian.json
-    command -v ghostty >/dev/null || warn "Ghostty is not installed (extras): the terminal falls back to foot"
+    command -v ghostty >/dev/null || warn "Ghostty is not installed (extras): there is no terminal until one is picked"
 }
 
 # defaults_home <home>: Kaizian's plugins and settings into a home (/etc/skel, or an

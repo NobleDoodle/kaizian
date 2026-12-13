@@ -20,7 +20,9 @@ log "Live layer: packages..."
 # The initramfs is built once, below, for the image's own kernel.
 sed -i 's/^update_initramfs=.*/update_initramfs=no/' /etc/initramfs-tools/update-initramfs.conf
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends live-boot gdisk parted squashfs-tools psmisc >/dev/null
+# kitty: the terminal "Install Kaizian" opens full screen (iso/live/kaizian-live-install). The
+# installed system has only the default terminal, Ghostty, so kitty lives here, live only.
+apt-get install -y -qq --no-install-recommends live-boot gdisk parted squashfs-tools psmisc kitty >/dev/null
 sed -i 's/^update_initramfs=.*/update_initramfs=yes/' /etc/initramfs-tools/update-initramfs.conf
 for t in unsquashfs sgdisk partprobe cryptsetup mkfs.btrfs mkfs.vfat efibootmgr lspci openssl fuser; do
     command -v "$t" >/dev/null || die "$t is missing in the live layer"

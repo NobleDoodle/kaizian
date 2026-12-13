@@ -25,7 +25,10 @@ fi
 # sublime-text-4 ships `subl` on PATH, not `sublime_text`.
 [[ $editor == sublime_text ]] && editor=subl
 
-kaizian-cmd-present "$editor" || editor="nvim"
+# Neovim is not in a new install (it installs when picked), but vi always is (vim-tiny).
+if kaizian-cmd-missing "$editor"; then
+  kaizian-cmd-present nvim && editor="nvim" || editor="vi"
+fi
 
 # A window editor can't open in a terminal, nor in a session without a display
 # (SSH, a TTY), so those edit in vi, which works everywhere.
