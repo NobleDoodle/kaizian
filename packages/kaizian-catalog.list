@@ -259,7 +259,7 @@ dolphin                        apt                 dolphin kio-extras
 nautilus                       apt                 nautilus                        # in the image: the default file manager
 zed                            agent               zed script:https://zed.dev/install.sh # Zed's own installer, into ~/.local
 omazed                         build                                               # 2.3.0, in the image (extras/build.sh)
-emacs-pgtk                     apt                 emacs-pgtk                      # The omarchy-emacs setup is in the image (extras/build.sh)
+emacs-pgtk                     apt                 emacs-pgtk                      # kaizian-emacs (theme and font sync) is in the image (extras/build.sh)
 sublime-text-4                 script              sublime-text                    # Sublime's signed index checked with GnuPG (pkg/install/sublime-text.sh)
 visual-studio-code             repo:vscode         code
 cursor                         repo:cursor         cursor

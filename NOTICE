@@ -76,6 +76,8 @@ Kaizian includes work from these projects. Their notices must stay with it.
    - LocalSend — https://github.com/localsend/localsend (Apache-2.0)
    - Capitaine cursors — https://github.com/keeferrourke/capitaine-cursors (LGPL-3.0),
      rendered from the r4 release by extras/build.sh (Kaizian's cursor)
+   - kaizian-emacs — https://github.com/NobleDoodle/kaizian-emacs (MIT), Kaizian's fork
+     of scottjones/omarchy-emacs, with its history and LICENSE (the Emacs preset)
 
 8. Packaged from upstream by debs/build.sh; each package installs its license:
    - hyprbars, from hyprland-plugins — https://github.com/hyprwm/hyprland-plugins (BSD-3-Clause)
