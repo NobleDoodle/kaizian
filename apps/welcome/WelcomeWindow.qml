@@ -146,7 +146,8 @@ Item {
   property int waited: 0
   // An offer to delete what a choice left unused: Brave Origin once another browser is the
   // default, Voxtype and its speech model once dictation is off. { step, opt, title, body(),
-  // keep, keepAction() (optional: otherwise keep and move on), remove, busy, done, command };
+  // keep, keepAction() (optional: otherwise keep and move on), leave (optional: a button that
+  // keeps everything as it is and moves on), remove, busy, done, command };
   // null while nothing is offered.
   property var removal: null
   property bool removing: false
@@ -164,11 +165,12 @@ Item {
       command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-browser", "brave-origin"] }
   }
   function offerVoxtypeRemoval() {
-    // Off with the files on disk is not a state to leave someone in: use them, or free the space.
+    // Off with the files on disk: use them, free the space, or knowingly keep them for later.
     removal = { step: "dictation", opt: "voxtype", title: "Enable or delete Voxtype?",
       body: function() { return "Dictation is off, but Voxtype and its Parakeet speech model are on this computer, taking "
-        + root.voxtypeSize() + ". Enable dictation with them, or delete them? Deleted, choosing Voxtype later, here or in Settings > Defaults, downloads them again." },
+        + root.voxtypeSize() + ". Enable dictation with them, delete them, or keep them for later? Deleted, choosing Voxtype later, here or in Settings > Defaults, downloads them again." },
       keep: "Enable Voxtype", keepAction: function() { root.removal = null; root.pick("voxtype"); root.next() },
+      leave: "Keep Voxtype Files, Leave Disabled",
       remove: "Delete Voxtype", busy: "Deleting Voxtype…",
       done: "Welcome moves on once it's deleted.",
       command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-dictation-voxtype"] }
@@ -975,7 +977,7 @@ Item {
 
         Rectangle {
           anchors.centerIn: parent
-          width: root.px(460)
+          width: root.px(root.removal && root.removal.leave ? 640 : 460)
           height: modalCol.implicitHeight + root.px(48)
           radius: appPalette.cardRadius
           color: root.background
@@ -1024,6 +1026,30 @@ Item {
               spacing: root.px(10)
 
               Item { Layout.fillWidth: true }
+
+              Rectangle {
+                visible: !!(root.removal && root.removal.leave) && !root.removing
+                Layout.preferredHeight: root.px(40)
+                Layout.preferredWidth: leaveLabel.implicitWidth + root.px(32)
+                radius: appPalette.chipRadius
+                color: leaveHover.containsMouse ? root.hover : "transparent"
+                border.width: 1
+                border.color: root.hairline
+                Text {
+                  id: leaveLabel
+                  anchors.centerIn: parent
+                  text: root.removal && root.removal.leave ? root.removal.leave : ""
+                  color: root.foreground
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.subtitle
+                }
+                MouseArea {
+                  id: leaveHover
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  onClicked: root.keepInstalled()
+                }
+              }
 
               Rectangle {
                 Layout.preferredHeight: root.px(40)
