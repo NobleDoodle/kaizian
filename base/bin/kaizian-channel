@@ -1,8 +1,0 @@
-#!/bin/bash
-
-# kaizian:summary=Show or change the package channel this machine follows
-# kaizian:args=[current|list|set <stable|test|dev>]
-# kaizian:examples=kaizian channel | kaizian channel list | kaizian channel set test
-# kaizian:requires-sudo=true
-
-exec /usr/local/bin/kaizian-channel "$@"

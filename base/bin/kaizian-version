@@ -1,5 +1,0 @@
-#!/bin/bash
-
-# kaizian:summary=Print the installed Kaizian version
-
-exec /usr/local/bin/kaizian-version "$@"

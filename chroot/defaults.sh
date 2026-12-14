@@ -144,15 +144,11 @@ defaults_dictation_home() {
     XDG_CONFIG_HOME=$h/.config voxtype config set whisper.on_demand_loading true >/dev/null || true
 }
 
-defaults_system() {
-    defaults_themes
-    defaults_chroma_deps
-    defaults_dictation
-    defaults_plugins
-
-    # kaizian-runner: the user's copy of the plugin if they have one, else Kaizian's.
-    cat > /usr/local/bin/kaizian-runner <<'SH'
+# kaizian-runner: the user's copy of the launcher plugin if they have one, else Kaizian's.
+defaults_runner() {
+    cat > /usr/bin/kaizian-runner <<'SH'
 #!/bin/sh
+# kaizian:summary=Open Kaizian's launcher
 # kaizian-runner: Kaizian's launcher.
 if [ -z "${KAIZIAN_PATH:-}" ]; then
     [ -r /etc/kaizian.conf ] && . /etc/kaizian.conf 2>/dev/null
@@ -162,7 +158,17 @@ user="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.runner/bin/n
 [ -x "$user" ] && exec "$user" "$@"
 exec "$KAIZIAN_PATH/plugins/org.kaizian.runner/bin/noblerunner" "$@"
 SH
-    chmod 0755 /usr/local/bin/kaizian-runner
+    chmod 0755 /usr/bin/kaizian-runner
+    rm -f /usr/local/bin/kaizian-runner   # where a machine installed before had it
+}
+
+defaults_system() {
+    defaults_themes
+    defaults_chroma_deps
+    defaults_dictation
+    defaults_plugins
+
+    defaults_runner
 
     # umask 022 for everyone, as on Arch: Debian's usergroups rule gives people 002, and
     # Theme Sync (rightly) refuses state folders others can write. Accounts still get

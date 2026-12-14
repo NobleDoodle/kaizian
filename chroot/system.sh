@@ -56,8 +56,8 @@ system_cmdline() {
 system_boot_hooks() {
     log "Installing snapper and the Limine hooks..."
     install_core snapper inotify-tools
-    put limine-snapper-sync   /usr/local/sbin/limine-snapper-sync
-    put apt-snapper           /usr/local/sbin/apt-snapper
+    put limine-snapper-sync   /usr/sbin/limine-snapper-sync
+    put apt-snapper           /usr/sbin/apt-snapper
     put limine-kernel-hook    /etc/kernel/postinst.d/zz-kaizian-limine
     put limine-kernel-hook    /etc/kernel/postrm.d/zz-kaizian-limine
     # initramfs-tools runs this after every initramfs rebuild (e.g. a Plymouth theme change)
@@ -67,7 +67,7 @@ system_boot_hooks() {
     install -m 0644 "$HERE/files/limine/look.conf" /etc/kaizian/limine-look.conf
     look_art_tools
     cat > /etc/default/kaizian-limine <<EOF
-# Read by /usr/local/sbin/limine-snapper-sync. Run it after editing.
+# Read by /usr/sbin/limine-snapper-sync. Run it after editing.
 ROOT_DEV=/dev/mapper/$MAPPER
 ROOT_SUBVOL=@
 ESP=/boot

@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# kaizian:summary=Collect a bug report with names and addresses taken out
+# kaizian:args=[--print|--output <file>] [--no-sudo]
+# kaizian:examples=kaizian debug | kaizian debug --print --no-sudo
+# kaizian:requires-sudo=true
+
 # kaizian-debug: collect what a bug report needs, with nothing in it that names you.
 #
 #   kaizian-debug                 save the report in your home folder and print its path

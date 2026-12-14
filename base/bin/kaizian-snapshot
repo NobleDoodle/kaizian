@@ -31,7 +31,7 @@ create)
   echo -e "\e[32m$(kaizian-i18n snapshot.create)\e[0m"
   sudo snapper --no-dbus -c root create -c number -d "${2:-Kaizian $(kaizian-version 2>/dev/null || true)}"
   sudo snapper --no-dbus -c root cleanup number
-  sudo /usr/local/sbin/limine-snapper-sync
+  sudo /usr/sbin/limine-snapper-sync
   echo "$(kaizian-i18n snapshot.bootSelectable)"
   ;;
 list)
@@ -48,7 +48,7 @@ restore)
   echo "Your files in /home stay as they are, and the system as it is now is kept aside."
   echo
   gum confirm "$(kaizian-i18n snapshot.restoreConfirm)" || exit 1
-  sudo /usr/local/sbin/kaizian-snapshot-restore "$target"
+  sudo /usr/sbin/kaizian-snapshot-restore "$target"
   if gum confirm "$(kaizian-i18n snapshot.restoreReboot)"; then
     kaizian-system reboot
   else

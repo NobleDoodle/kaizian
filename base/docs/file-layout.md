@@ -17,7 +17,7 @@ this repository ──(image build: chroot/*.sh)──► the installed system �
   depends on the machine and its owner: disk, boot entry, greetd, the account.
 - **Updates** reach installed machines through apt only: Debian's packages, Kaizian's
   repository (`kaizian-hyprbars`, the keyring) and vendor repositories. Everything the
-  image copies in (the desktop tree, Settings, Welcome, plugins, `/usr/local` tools) changes
+  image copies in (the desktop tree, Settings, Welcome, plugins, system commands) changes
   only with a new image until it is packaged (ROADMAP 3A).
 - **A user's home** starts from `/etc/skel` and is finished at first login
   (`kaizian-provision-first-run`, below).
@@ -29,8 +29,8 @@ this repository ──(image build: chroot/*.sh)──► the installed system �
 | `/usr/share/kaizian/` | the desktop tree: `bin/`, `shell/`, `default/`, `config/`, `themes/`, `install/user/`, `migrations/` | `desktop_tree` (copy of `base/`) |
 | `/usr/bin/kaizian`, `/usr/bin/kaizian-*` | links to the tree's commands | `desktop_wire` |
 | `/usr/bin/omarchy`, `/usr/bin/omarchy-*` | the old names, as links to the `kaizian` ones (compatibility shim, `compat/commands.list`) | `desktop_wire` |
-| `/usr/local/bin/kaizian-{update,channel,version,last-update,debug}` | Kaizian's system commands | `desktop_system_commands` |
-| `/usr/local/sbin/` | `apt-snapper`, `limine-snapper-sync`, `kaizian-snapshot-restore`, `kaizian-factory-restore`, `kaizian-browser-wrap`, `kaizian-art-sync` | `desktop_system_commands`, `look.sh` |
+| `/usr/bin/kaizian-{update,channel,version,last-update,debug}` | Kaizian's system commands (real files, not links into the tree) | `desktop_system_commands` |
+| `/usr/sbin/` | `apt-snapper`, `limine-snapper-sync`, `kaizian-snapshot-restore`, `kaizian-factory-restore`, `kaizian-browser-wrap`, `kaizian-art-sync` | `desktop_system_commands`, `look.sh` |
 | `/usr/share/kaizian/settings`, `/usr/share/kaizian/welcome` | the Settings and Welcome apps (`kaizian-settings`, `kaizian-welcome` in `/usr/bin`) | `desktop_settings_app`, `desktop_welcome_app` |
 | `/usr/share/kaizian/pkg/` | the package layer: `lib.sh`, `kaizian-catalog.list`, `upstream-names.list`, `kaizian-desktop.list`, vendor `repos/`, release `install/` scripts | `desktop_wire` |
 | `/usr/share/kaizian/` (rest) | menu guards, shell profiles (`shell/kaizian.{fish,zsh}`), the AI-off layout, theme previews, the hardware report | `desktop_wire`, `system_identity` |

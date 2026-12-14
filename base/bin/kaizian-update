@@ -1,9 +1,0 @@
-#!/bin/bash
-
-# kaizian:summary=Update Kaizian and system packages
-# kaizian:alias=kaizian up
-# kaizian:args=[--yes|--check]
-# kaizian:examples=kaizian update | kaizian update -y | kaizian update --check
-# kaizian:requires-sudo=true
-
-exec /usr/local/bin/kaizian-update "$@"

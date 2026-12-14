@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# kaizian:summary=Print when system packages were last upgraded, as Unix seconds
+
 # kaizian-last-update: when this machine's packages were last upgraded, as Unix seconds.
 # kaizian-update writes /var/lib/kaizian/last-update. Before the first one: the last upgrade in
 # apt's history, then apt's update stamp, then the day the image was built.

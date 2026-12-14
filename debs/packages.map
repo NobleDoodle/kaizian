@@ -6,8 +6,8 @@
 #   divert:<package> <glob> another package's file the steps replace: <package> ships the
 #                           image's version and diverts the other aside (dpkg-divert)
 # Globs: ** spans folders, * and ? stay within one name; $TREE is the desktop tree
-# (chroot/desktop.sh), $OLD the upstream name the compatibility shim keeps (compat/commands.list). Paths are the image's, before debs/relocated.list moves them out of
-# /usr/local. A new path no rule takes, or a change no edit rule allows, fails the build.
+# (chroot/desktop.sh), $OLD the upstream name the compatibility shim keeps (compat/commands.list).
+# A new path no rule takes, or a change no edit rule allows, fails the build.
 
 # ---- not Kaizian's own --------------------------------------------------------------------------
 # Kaizian's own apps (their recipes build them) and xdg-terminal-exec (2E's package).
@@ -29,12 +29,12 @@
 -  /**/__pycache__/**
 
 # ---- kaizian-core: system commands, package layer, apt settings ---------------------------------
-kaizian-core  /usr/local/bin/kaizian-channel
-kaizian-core  /usr/local/bin/kaizian-update
-kaizian-core  /usr/local/bin/kaizian-version
-kaizian-core  /usr/local/bin/kaizian-last-update
-kaizian-core  /usr/local/bin/kaizian-debug
-kaizian-core  /usr/local/sbin/kaizian-browser-wrap
+kaizian-core  /usr/bin/kaizian-channel
+kaizian-core  /usr/bin/kaizian-update
+kaizian-core  /usr/bin/kaizian-version
+kaizian-core  /usr/bin/kaizian-last-update
+kaizian-core  /usr/bin/kaizian-debug
+kaizian-core  /usr/sbin/kaizian-browser-wrap
 kaizian-core  /etc/apt/apt.conf.d/80kaizian-browser-wrap
 kaizian-core  /etc/apt/apt.conf.d/20kaizian-periodic
 kaizian-core  /usr/share/kaizian/pkg
@@ -77,18 +77,18 @@ kaizian-plugins  /usr/share/doc/hyprchroma/**
 kaizian-plugins  /usr/share/licenses/hyprchroma
 kaizian-plugins  /usr/share/licenses/hyprchroma/**
 kaizian-plugins  /usr/share/licenses
-kaizian-plugins  /usr/local/bin/kaizian-runner
+kaizian-plugins  /usr/bin/kaizian-runner
 kaizian-plugins  /etc/systemd/user/**/hyprchroma*
 
 # ---- kaizian-snapshots ----------------------------------------------------------------------------
 kaizian-snapshots  /etc/snapper/configs/root
-kaizian-snapshots  /usr/local/sbin/apt-snapper
-kaizian-snapshots  /usr/local/sbin/kaizian-snapshot-restore
-kaizian-snapshots  /usr/local/sbin/kaizian-factory-restore
+kaizian-snapshots  /usr/sbin/apt-snapper
+kaizian-snapshots  /usr/sbin/kaizian-snapshot-restore
+kaizian-snapshots  /usr/sbin/kaizian-factory-restore
 edit:kaizian-snapshots  /etc/default/snapper
 
 # ---- kaizian-boot-limine ----------------------------------------------------------------------------
-kaizian-boot-limine  /usr/local/sbin/limine-snapper-sync
+kaizian-boot-limine  /usr/sbin/limine-snapper-sync
 kaizian-boot-limine  /usr/lib/kaizian/limine
 kaizian-boot-limine  /usr/lib/kaizian/limine/**
 kaizian-boot-limine  /usr/share/doc/kaizian-boot-limine
@@ -106,11 +106,9 @@ kaizian-boot-limine  /etc/default/kaizian-limine
 kaizian-desktop  $TREE
 kaizian-desktop  $TREE/**
 kaizian-desktop  /usr/bin/*
-kaizian-desktop  /usr/local/bin/fd
-kaizian-desktop  /usr/local/bin/bat
-kaizian-desktop  /usr/local/lib/kaizian
-kaizian-desktop  /usr/local/lib/kaizian/**
-kaizian-desktop  /usr/local/sbin/kaizian-art-sync
+kaizian-desktop  /usr/bin/fd
+kaizian-desktop  /usr/bin/bat
+kaizian-desktop  /usr/sbin/kaizian-art-sync
 kaizian-desktop  /usr/lib/kaizian
 kaizian-desktop  /usr/lib/kaizian/**
 kaizian-desktop  /usr/share/kaizian/**

@@ -781,9 +781,9 @@ run_users() {
 run_snapper_after() {
     stage "Snapshots around apt runs"
     cat > /etc/apt/apt.conf.d/80-kaizian-snapper <<'EOF'
-// Snapshot before and after every dpkg run (/usr/local/sbin/apt-snapper)
-DPkg::Pre-Invoke  { "[ -x /usr/local/sbin/apt-snapper ] && /usr/local/sbin/apt-snapper pre  || true"; };
-DPkg::Post-Invoke { "[ -x /usr/local/sbin/apt-snapper ] && /usr/local/sbin/apt-snapper post || true"; };
+// Snapshot before and after every dpkg run (/usr/sbin/apt-snapper)
+DPkg::Pre-Invoke  { "[ -x /usr/sbin/apt-snapper ] && /usr/sbin/apt-snapper pre  || true"; };
+DPkg::Post-Invoke { "[ -x /usr/sbin/apt-snapper ] && /usr/sbin/apt-snapper post || true"; };
 EOF
     snapper --no-dbus -c root create -c number -d "After kaizian-install" || warn "no snapshot after the install"
 }

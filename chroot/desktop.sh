@@ -60,8 +60,9 @@ desktop_packages() {
     # The desktop's scripts use gawk features (RT); Debian's default awk is mawk.
     update-alternatives --set awk /usr/bin/gawk >/dev/null
     # Debian renames two commands the desktop calls by their usual names.
-    ln -sf /usr/bin/fdfind /usr/local/bin/fd
-    ln -sf /usr/bin/batcat /usr/local/bin/bat
+    # Never over a Debian file (fdclone ships a /usr/bin/fd of its own).
+    [[ -e /usr/bin/fd && ! -L /usr/bin/fd ]] || ln -sfn /usr/bin/fdfind /usr/bin/fd
+    [[ -e /usr/bin/bat && ! -L /usr/bin/bat ]] || ln -sfn /usr/bin/batcat /usr/bin/bat
 
 }
 
@@ -98,12 +99,21 @@ desktop_tree() {
 # Kaizian's own system commands (updates, channel, version, bug reports) and what Debian's boot,
 # snapshots and sign-in need for the commands in bin/debian. Also on a machine installed before.
 desktop_system_commands() {
-    install -m 0755 "$HERE"/bin/kaizian-{channel,update,version,last-update,debug} /usr/local/bin/
-    put limine-snapper-sync       /usr/local/sbin/limine-snapper-sync
-    put apt-snapper               /usr/local/sbin/apt-snapper
-    put kaizian-snapshot-restore  /usr/local/sbin/kaizian-snapshot-restore
-    put kaizian-factory-restore   /usr/local/sbin/kaizian-factory-restore
-    put passwordless-unlock       /usr/local/lib/kaizian/passwordless-unlock
+    # Real files in /usr/bin, where the tree's links to them were before (rm: install would
+    # write through such a link into the tree).
+    local c
+    for c in channel update version last-update debug; do
+        rm -f "/usr/bin/kaizian-$c"
+        install -m 0755 "$HERE/bin/kaizian-$c" "/usr/bin/kaizian-$c"
+    done
+    # A machine installed before they moved out of /usr/local: the old copies would come first
+    # in PATH. (Its sbin copies stay: its apt and kernel hooks call them by that path.)
+    rm -f /usr/local/bin/kaizian-{channel,update,version,last-update,debug}
+    put limine-snapper-sync       /usr/sbin/limine-snapper-sync
+    put apt-snapper               /usr/sbin/apt-snapper
+    put kaizian-snapshot-restore  /usr/sbin/kaizian-snapshot-restore
+    put kaizian-factory-restore   /usr/sbin/kaizian-factory-restore
+    put passwordless-unlock       /usr/lib/kaizian/passwordless-unlock
     put kaizian-speedtest         /usr/lib/kaizian/speedtest
     put apt-periodic              /etc/apt/apt.conf.d/20kaizian-periodic 0644
     # Profiles for pam-auth-update, off until a fingerprint or a security key is set up.
@@ -144,10 +154,10 @@ desktop_wire() {
     install -D -m 0644 "$HERE/files/defaults/ai-off.lua" /usr/share/kaizian/ai-off.lua
     install -D -m 0644 -t /usr/share/kaizian/profile "$HERE"/files/shell/kaizian.fish "$HERE"/files/shell/kaizian.zsh
     # Chromium browsers read ~/.config/<browser>-flags.conf, after every apt run.
-    install -D -m 0755 "$HERE/bin/kaizian-browser-wrap" /usr/local/sbin/kaizian-browser-wrap
-    printf '// Kaizian: Chromium browsers read ~/.config/<browser>-flags.conf (kaizian-browser-wrap).\nDPkg::Post-Invoke { "if [ -x /usr/local/sbin/kaizian-browser-wrap ]; then /usr/local/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \
+    install -D -m 0755 "$HERE/bin/kaizian-browser-wrap" /usr/sbin/kaizian-browser-wrap
+    printf '// Kaizian: Chromium browsers read ~/.config/<browser>-flags.conf (kaizian-browser-wrap).\nDPkg::Post-Invoke { "if [ -x /usr/sbin/kaizian-browser-wrap ]; then /usr/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \
         > /etc/apt/apt.conf.d/80kaizian-browser-wrap
-    /usr/local/sbin/kaizian-browser-wrap --all || warn "kaizian-browser-wrap failed"
+    /usr/sbin/kaizian-browser-wrap --all || warn "kaizian-browser-wrap failed"
     install -D -m 0644 -t /usr/share/polkit-1/actions "$KAIZIAN"/default/polkit/*.policy
 
     # Commands in /usr/bin (units and sudo rules call /usr/bin/kaizian-*). Never over a Debian file.

@@ -37,7 +37,7 @@ if [[ $typed != RESTORE ]]; then
   exit 1
 fi
 
-sudo /usr/local/sbin/kaizian-factory-restore
+sudo /usr/sbin/kaizian-factory-restore
 echo
 echo "The computer restarts into the fresh install in 10 seconds. Ctrl+C to restart later."
 sleep 10

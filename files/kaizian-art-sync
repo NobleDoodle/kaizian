@@ -41,6 +41,6 @@ echo "kaizian-art-sync: artwork drawn for ${w}x${h}"
 
 if [[ $if_changed == yes ]]; then
     # The ESP copy of the Limine background, then the initramfs that carries the splash.
-    [[ -x /usr/local/sbin/limine-snapper-sync ]] && /usr/local/sbin/limine-snapper-sync || true
+    [[ -x /usr/sbin/limine-snapper-sync ]] && /usr/sbin/limine-snapper-sync || true
     update-initramfs -u -k all >/dev/null
 fi

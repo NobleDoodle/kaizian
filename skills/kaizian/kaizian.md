@@ -55,7 +55,7 @@ sudo apt install -t trixie-backports <deb>   # A newer Debian build, where backp
   digests (`/usr/share/kaizian/pkg/install`). Zed installs with its own installer into `~/.local`.
 - Chromium browsers read `~/.config/<browser>-flags.conf` through a small launcher
   `kaizian-browser-wrap` puts in front of Debian's (after every apt run).
-- Every apt run takes a Snapper snapshot before and after (`/usr/local/sbin/apt-snapper`)
+- Every apt run takes a Snapper snapshot before and after (`/usr/sbin/apt-snapper`)
   and adds it to the Limine boot menu: a bad install or update boots back from there.
 
 ## Updates
@@ -107,13 +107,13 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 ## Boot and system
 
 - Disk: LUKS-encrypted Btrfs, Snapper snapshots, bootable from the Limine menu
-  (`/usr/local/sbin/limine-snapper-sync` refreshes it).
+  (`/usr/sbin/limine-snapper-sync` refreshes it).
 - Initramfs: Debian's `update-initramfs -u -k all` (not mkinitcpio); Kaizian's hook copies
   the result to the ESP. The boot splash lives in it, so a Plymouth change needs a rebuild.
 - Sign-in: greetd starts Hyprland straight after the disk is unlocked.
 - Debian layout: libraries and PAM modules under `/usr/lib/x86_64-linux-gnu/`
   (`.../security/pam_*.so`), PAM files include `common-auth` / `common-account` (not
-  `system-local-login`), `fdfind` and `batcat` are also `fd` and `bat` in `/usr/local/bin`.
+  `system-local-login`), `fdfind` and `batcat` are also `fd` and `bat` in `/usr/bin`.
 
 ## Hyprland 0.55 on a Lua config
 

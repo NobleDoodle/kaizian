@@ -111,8 +111,8 @@ defaults_system
 system_snapper
 # desktop_packages installs the Debian package set (kaizian-desktop's Depends); its own
 # files are the two commands Debian names differently.
-ln -sf /usr/bin/fdfind /usr/local/bin/fd
-ln -sf /usr/bin/batcat /usr/local/bin/bat
+ln -sf /usr/bin/fdfind /usr/bin/fd
+ln -sf /usr/bin/batcat /usr/bin/bat
 # The pieces of steps that otherwise need a real machine: look_plymouth's theme files (the
 # drawing is kaizian-art-sync's, run by kaizian-desktop's postinst), look_greetd's unit,
 # look_plymouth's console setting and system_identity's report script and logo.

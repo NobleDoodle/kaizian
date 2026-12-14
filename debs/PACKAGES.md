@@ -33,10 +33,9 @@ memory-capped Debian 13 container:
    (the package's postinst makes it) or a `divert:` (the package ships the image's version and
    diverts the other aside). Links that `systemctl enable/mask` made become `units.list`,
    turned into the packages' maintainer scripts.
-3. **Nothing in `/usr/local`:** `debs/relocated.list` moves each `/usr/local` path the image
-   uses to `/usr`, and rewrites every reference to it in the packaged text files (whole paths
-   only). The build fails on an unlisted one. Where a moved command lands on the tree's
-   `/usr/bin` link of the same name (`kaizian-update` and four more), the command wins.
+3. **Nothing in `/usr/local`:** the image's steps put Kaizian's commands in `/usr/bin`,
+   `/usr/sbin` and `/usr/lib/kaizian`, and the build fails on any packaged `/usr/local` path.
+   (`debs/relocated.list` could move one and rewrite the references to it; it is empty.)
 4. Each recipe (`debs/recipes/kaizian-*/debian`, shared rules in `recipes/harvested.mk`) takes
    its staging root as is: the image's modes, nothing stripped or compressed, `/etc` files as
    conffiles.
@@ -177,23 +176,12 @@ install identically to the image (section 10). What is left:
 
 | Package | Still needed |
 |---|---|
-| kaizian-core, -settings, -welcome, -themes, -snapshots, -boot-limine | nothing from 2F; the sources should name `/usr` instead of `/usr/local` (section 9) |
+| kaizian-core, -settings, -welcome, -themes, -snapshots, -boot-limine | nothing: the sources name `/usr`, not `/usr/local` (2026-12-14) |
 | kaizian-desktop | nothing from 2F. The shim (old command names, `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`, the old path variable) ships in it, as the image installs it; it moves to `kaizian-compat` with 4B (one map section) |
 | kaizian-plugins | nothing: the plugins install into `$TREE/plugins`, which the shell reads beside `~/.config/kaizian/plugins` (the user's copy wins), so `kaizian-update` updates them for every account (2026-12-13) |
 
 ## 9. For the Owner (Outside debs/)
 
-- **Sources that name `/usr/local`** (`relocated.list` rewrites them at build time; the build
-  lists every rewritten file in `relocated.list` next to the `.deb`s): `bin/kaizian-update`,
-  `files/{apt-snapper,kaizian-art-sync,kaizian-art.service,kaizian-factory-restore,
-  kaizian-snapshot-restore,limine-snapper-sync,limine-kernel-hook}`, the tree's wrappers in
-  `base/bin` (`kaizian-update`, `-version`, `-channel`, `-debug`, `-last-update`,
-  `-update-available`, `-version-pkgs`, `-refresh-limine`, `-snapshot`, `-boot-backend`,
-  `-system-factory-restore`, `-setup-security-passwordless-login`), the skill
-  `kaizian/kaizian.md`, `chroot/desktop.sh`'s apt hook text, `apps/settings/lib/disk.sh`, and
-  `chroot/machine.sh`. (Limine's binary is in `/usr/lib/kaizian/limine` in the sources.) Moving them to
-  `/usr` in the sources makes the rewrite a no-op; the five tree wrappers that only
-  `exec` the core command can then go.
 - **The image switching to packages:** `desktop_system`, `defaults_system` and the boot and
   snapshot steps become `apt-get install kaizian kaizian-snapshots kaizian-boot-limine` plus the
   steps of section 7; `machine.sh` reads Limine from `/usr/lib/kaizian/limine`.

@@ -32,8 +32,8 @@ install -D -m 0644 -t "$ROOT/usr/share/kaizian/pkg/repos" "$REPO"/pkg/repos/*.re
 install -D -m 0755 -t "$ROOT/usr/share/kaizian/pkg/install" "$REPO"/pkg/install/*.sh
 install -D -m 0755 "$REPO/bin/yazi-filemanager1" "$ROOT/usr/share/kaizian/yazi-filemanager1"
 install -D -m 0644 -t "$ROOT/usr/share/kaizian/profile" "$REPO"/files/shell/kaizian.fish "$REPO"/files/shell/kaizian.zsh
-install -D -m 0755 "$REPO/bin/kaizian-browser-wrap" "$ROOT/usr/local/sbin/kaizian-browser-wrap"
-printf 'DPkg::Post-Invoke { "if [ -x /usr/local/sbin/kaizian-browser-wrap ]; then /usr/local/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \
+install -D -m 0755 "$REPO/bin/kaizian-browser-wrap" "$ROOT/usr/sbin/kaizian-browser-wrap"
+printf 'DPkg::Post-Invoke { "if [ -x /usr/sbin/kaizian-browser-wrap ]; then /usr/sbin/kaizian-browser-wrap --all || true; fi"; };\n' \
     > "$ROOT/etc/apt/apt.conf.d/80kaizian-browser-wrap"
 for f in "$O"/bin/kaizian-*; do
     n=${f##*/}; [[ -e $ROOT/usr/bin/$n ]] || ln -s "$f" "$ROOT/usr/bin/$n"

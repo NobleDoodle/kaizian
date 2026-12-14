@@ -222,22 +222,12 @@ def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree, compat_list):
         else:
             edits.append((pkg, p))
             used.add(n)
-    # Two packages cannot ship one path. desktop_wire links the tree's wrappers (which exec
-    # the /usr/local command) into /usr/bin; where the moved command itself lands there, it
-    # wins and the wrapper's link goes (the wrapper stays in the tree). Any other clash fails.
+    # Two packages cannot ship one path.
     by_dest, dropped = {}, []
     for s in staged:
         by_dest.setdefault(s[5], []).append(s)
     for q, group in by_dest.items():
-        if len(group) < 2 or all(s[1] == "d" for s in group):
-            continue
-        moved = [s for s in group if s[4] != s[5]]
-        links = [s for s in group if s[4] == s[5] and s[1] == "l"]
-        if len(moved) == 1 and len(links) == len(group) - 1:
-            for s in links:
-                staged.remove(s)
-                dropped.append(f"-\tdropped\t{q} (link to {s[3]}): the moved command takes its place")
-        else:
+        if len(group) > 1 and not all(s[1] == "d" for s in group):
             errors.append(f"{q}: more than one package ships it ({', '.join(s[0] for s in group)})")
     # Every /usr/local path the image made must be moved by relocated.list.
     for pkg, t, mode, data, p, q in staged:

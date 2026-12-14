@@ -20,7 +20,7 @@ as_user() {   # as_user <command...>: the user's login environment, no display
 }
 mkdir -p -m 0700 /tmp/xdg-$U; chown "$U" /tmp/xdg-$U
 # As the image build does once its apt work is done (chroot/desktop.sh desktop_wire).
-/usr/local/sbin/kaizian-browser-wrap --all
+/usr/sbin/kaizian-browser-wrap --all
 
 # ONLY="opt ..." runs just those options (all groups' options share the one list).
 want() { [[ -z ${ONLY:-} || " $ONLY " == *" $1 "* ]]; }

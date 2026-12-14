@@ -16,14 +16,14 @@ look_art_tools() {
     # display (kaizian-art-sync, at install and when the display changes).
     install_core librsvg2-bin python3
     install -D -m 0755 "$HERE/branding/kaizian-art" /usr/lib/kaizian/kaizian-art
-    put kaizian-art-sync      /usr/local/sbin/kaizian-art-sync
+    put kaizian-art-sync      /usr/sbin/kaizian-art-sync
     put kaizian-art.service   /etc/systemd/system/kaizian-art.service 0644
 }
 
 look_plymouth() {
     install -d /usr/share/plymouth/themes/kaizian
     install -m 0644 "$HERE"/files/plymouth/kaizian/* /usr/share/plymouth/themes/kaizian/
-    /usr/local/sbin/kaizian-art-sync ${1:+--size "$1"}
+    /usr/sbin/kaizian-art-sync ${1:+--size "$1"}
     # Device scale 1: the pictures are drawn for the display's own pixels, so plymouthd must
     # not double them on a HiDPI panel. It goes AFTER Theme=: plymouth-set-default-theme (and
     # so the initramfs hook) reads the theme only from the first line of [Daemon].

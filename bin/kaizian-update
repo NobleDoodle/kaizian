@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+# kaizian:summary=Update Kaizian and system packages
+# kaizian:alias=kaizian up
+# kaizian:args=[--yes|--check]
+# kaizian:examples=kaizian update | kaizian update -y | kaizian update --check
+# kaizian:requires-sudo=true
+
 # kaizian-update: update Kaizian and Debian packages.
 #
 #   kaizian-update              ask, then update (in a terminal)
@@ -7,7 +13,7 @@
 #                               --available is the same. Asks for nothing and changes nothing.
 #
 # One snapper pre/post pair covers the whole run: KAIZIAN_SNAPPER_OUTER=1 tells the apt hook
-# (/usr/local/sbin/apt-snapper) to leave its own out. The Limine menu is refreshed after both.
+# (/usr/sbin/apt-snapper) to leave its own out. The Limine menu is refreshed after both.
 # Configuration files you changed are kept; a package's new version is put beside them as
 # .dpkg-dist. Run as your user: migrations and the desktop's restarts are yours, not root's.
 set -Eeuo pipefail
@@ -72,7 +78,7 @@ apt() {
         -o DPkg::Lock::Timeout=300 \
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@" 9>&-
 }
-boot_menu() { root test -x /usr/local/sbin/limine-snapper-sync && root /usr/local/sbin/limine-snapper-sync 9>&-; }
+boot_menu() { root test -x /usr/sbin/limine-snapper-sync && root /usr/sbin/limine-snapper-sync 9>&-; }
 
 pre="" awake=0
 snapshot_before() {

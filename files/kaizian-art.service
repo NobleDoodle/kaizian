@@ -6,7 +6,7 @@ ConditionPathExists=/usr/lib/kaizian/kaizian-art
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/kaizian-art-sync --if-changed
+ExecStart=/usr/sbin/kaizian-art-sync --if-changed
 Nice=19
 IOSchedulingClass=idle
 

@@ -1,8 +1,0 @@
-#!/bin/bash
-
-# kaizian:summary=Collect a bug report with names and addresses taken out
-# kaizian:args=[--print|--output <file>] [--no-sudo]
-# kaizian:examples=kaizian debug | kaizian debug --print --no-sudo
-# kaizian:requires-sudo=true
-
-exec /usr/local/bin/kaizian-debug "$@"

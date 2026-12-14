@@ -3,4 +3,4 @@
 # kaizian:summary=Write the Limine boot menu again from the installed kernels and snapshots
 # kaizian:requires-sudo=true
 
-exec sudo /usr/local/sbin/limine-snapper-sync
+exec sudo /usr/sbin/limine-snapper-sync

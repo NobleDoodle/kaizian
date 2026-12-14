@@ -132,7 +132,7 @@ stage_boot() {
     log "Boot: artwork for this display, Plymouth, greetd handoff"
     look_art_tools >/dev/null
     install -m 0644 "$HERE/files/limine/look.conf" /etc/kaizian/limine-look.conf
-    put limine-snapper-sync /usr/local/sbin/limine-snapper-sync
+    put limine-snapper-sync /usr/sbin/limine-snapper-sync
     look_plymouth
     look_greetd
     # The session's output to the journal (machine.sh writes these commands at install).
@@ -144,7 +144,7 @@ stage_boot() {
     log "Rebuilding the initramfs (the splash lives there) and the Limine menu..."
     update-initramfs -u -k all >/dev/null
     look_check_initramfs
-    /usr/local/sbin/limine-snapper-sync
+    /usr/sbin/limine-snapper-sync
     info "reboot to see the new unlock screen and the handoff"
 }
 
