@@ -344,12 +344,7 @@ desktop_extras() {
     done < <(awk '!/^#/ && NF' "$HERE/debs/extras.list")
     # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which the
     # desktop uses (given --print-id it opened a terminal at every sign-in); Kaizian's package
-    # has Debian's name at a higher version, so apt keeps it. Earlier images diverted Debian's
-    # aside and copied upstream's script in its place.
-    if dpkg-divert --list /usr/bin/xdg-terminal-exec | grep -q local; then
-        rm -f /usr/bin/xdg-terminal-exec
-        dpkg-divert --quiet --local --rename --remove /usr/bin/xdg-terminal-exec
-    fi
+    # has Debian's name at a higher version, so apt keeps it.
     log "Kaizian's extras from its repository: ${want[*]}"
     apt-get install -y --no-install-recommends "${want[@]}" ||
         die "the extras did not install from Kaizian's repository (published at these versions? debs/publish.sh)"

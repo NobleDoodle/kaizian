@@ -27,6 +27,12 @@ if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
         compgen -G "$OUT/debs/${p}_*.deb" >/dev/null ||
             { echo "No $p package in $OUT/debs: run debs/build.sh settings welcome system first (KAIZIAN_DEBS_OUT=$OUT/debs)." >&2; exit 1; }
     done < <(sed 's/#.*//; /^[[:space:]]*$/d' "$REPO/debs/own.list")
+    # Only the files git tracks go in: build output git ignores in a working tree (a compiled
+    # helper, __pycache__) stays out. Listed here, where git is; the container reads the list.
+    git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1 || { echo "Needs a git checkout of Kaizian (the files git tracks are what goes in)." >&2; exit 1; }
+    mkdir -p "$OUT"
+    git -C "$REPO" ls-files -z -- . ':(exclude)iso' ':(exclude,glob)**/tests/**' ':(exclude,glob)branding/*-source.*' |
+        while IFS= read -r -d '' f; do [[ -e $REPO/$f || -L $REPO/$f ]] && printf '%s\0' "$f"; done > "$OUT/image-src.list"
     engine=${CONTAINER_ENGINE:-}
     if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
         engine=$(command -v docker)
@@ -80,8 +86,9 @@ debootstrap --arch=amd64 --components=main,contrib,non-free,non-free-firmware \
     "$SUITE" "$R" "$MIRROR" >/dev/null
 
 mkdir -p "$R/opt/kaizian-installer"
-tar -C /src --exclude=.git --exclude=out --exclude=iso --exclude=tests --exclude='branding/*-source.*' -cf - . |
-    tar -C "$R/opt/kaizian-installer" -xf -
+# The files git tracks (listed outside, in /out/image-src.list), without iso/, any tests/ and the
+# branding sources.
+tar -C /src --null -T /out/image-src.list -cf - | tar -C "$R/opt/kaizian-installer" -xf -
 # Kaizian's own packages (debs/build.sh settings welcome system, from this tree): the image
 # copies their files and records these as installed (system_own_packages), so updates reach
 # the copied files.

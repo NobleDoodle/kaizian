@@ -31,6 +31,11 @@ APT_PROXY=${APT_PROXY:-}
 # ---- outside: hand over to a container unless this is a Debian 13 host as root -------
 if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     mkdir -p "$OUT"
+    # Only the files git tracks go on the medium: build output git ignores in a working tree
+    # (a compiled helper, __pycache__) stays out. Listed here, where git is.
+    git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1 || { echo "Needs a git checkout of Kaizian (the files git tracks are what goes in)." >&2; exit 1; }
+    git -C "$REPO" ls-files -z -- . ':(exclude)iso' ':(exclude)base' ':(exclude,glob)branding/*-source.*' |
+        while IFS= read -r -d '' f; do [[ -e $REPO/$f || -L $REPO/$f ]] && printf '%s\0' "$f"; done > "$OUT/iso-src.list"
     # (Not on an installed Kaizian, which is trixie too: it builds in the containers.)
     if [[ $EUID -eq 0 && ! -f /etc/kaizian/image ]] && grep -qs 'VERSION_CODENAME=trixie' /etc/os-release; then
         KAIZIAN_ISO_INSIDE=1 exec "$0" "$OUT"
@@ -191,7 +196,8 @@ inc=config/includes.chroot_after_packages
 install -d -m 0755 "$inc/etc/modprobe.d"
 printf 'blacklist pcspkr\nblacklist snd_pcsp\n' > "$inc/etc/modprobe.d/kaizian-nobeep.conf"
 mkdir -p "$inc/opt/kaizian-installer"
-tar -C "$REPO" --exclude=.git --exclude=out --exclude=iso --exclude=base --exclude='branding/*-source.*' -cf - . | tar -C "$inc/opt/kaizian-installer" -xf -
+# The files git tracks (listed outside, in iso-src.list), without iso/, base/ and the branding sources.
+tar -C "$REPO" --null -T "$OUT/iso-src.list" -cf - | tar -C "$inc/opt/kaizian-installer" -xf -
 # The system image goes on the medium itself (/run/live/medium/kaizian/), not into the
 # live system's squashfs.
 [[ -s $OUT/rootfs.squashfs ]] || { echo "No $OUT/rootfs.squashfs (image/build.sh)" >&2; exit 1; }

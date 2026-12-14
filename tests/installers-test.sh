@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Every default-app installer (browsers, terminals, editors, shells, agents, dictation),
 # run for real on a throwaway copy of an installed Kaizian test machine: a writable btrfs
-# snapshot of its root (no /home), with this checkout's package layer, patches, commands
-# and built extras laid over it, in a memory-capped container. Nothing touches the running
+# snapshot of its root (no /home), with this checkout's package layer, patches and commands
+# laid over it, in a memory-capped container. Nothing touches the running
 # system or anyone's home; the snapshot is deleted afterwards (KEEP=1 keeps it).
 #
 #   sudo bash tests/installers-test.sh [group...]      on the test machine, from ~/kaizian
@@ -38,7 +38,6 @@ printf 'DPkg::Post-Invoke { "if [ -x /usr/sbin/kaizian-browser-wrap ]; then /usr
 for f in "$O"/bin/kaizian-*; do
     n=${f##*/}; [[ -e $ROOT/usr/bin/$n ]] || ln -s "$f" "$ROOT/usr/bin/$n"
 done
-for d in "$REPO"/out/extras/*/root; do cp -a "$d/." "$ROOT/"; done
 # No snapshots from inside the copy (apt-snapper), no boot-menu refresh.
 grep -lrs snapper "$ROOT/etc/apt/apt.conf.d/" | xargs -r rm -f
 install -m 0755 "$REPO/tests/installers-inside.sh" "$ROOT/root/installers-inside.sh"
