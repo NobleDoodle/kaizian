@@ -18,5 +18,13 @@ IpcHandler {
 
   onTargetChanged: IpcRegistry.touch()
   Component.onCompleted: IpcRegistry.register(handler)
-  Component.onDestruction: IpcRegistry.unregister(handler)
+  // Quickshell 0.3.0 deregisters a handler in its destructor only if it can still find the
+  // handler's QML context, and a widget that outlives the bar that made it has lost it by
+  // then: the handler stayed registered, freed, and the next qs ipc call to its target
+  // crashed the shell. Disabling it here, while the context is intact, deregisters it.
+  // Fixed upstream in Quickshell 0.3.2 (28771c7c7); see ROADMAP 6.4.
+  Component.onDestruction: {
+    IpcRegistry.unregister(handler)
+    handler.enabled = false
+  }
 }

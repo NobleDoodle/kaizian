@@ -25,6 +25,8 @@ BarWidget {
   implicitHeight: button.implicitHeight
 
   IpcHandler {
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
     target: "kaizian.system-update"
 
     function refresh(): void {

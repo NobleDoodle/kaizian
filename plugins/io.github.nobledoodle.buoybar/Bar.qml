@@ -1515,6 +1515,8 @@ Item {
   // shell restarts. `kaizian-toggle-bar` nudges this after flipping the flag
   // so the probe re-reads it even when the watch has gone quiet.
   IpcHandler {
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
     target: "kaizian.bar"
 
     // Start rather than restart: a probe already in flight was launched by the

@@ -280,7 +280,7 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 - [ ] Remove temporary test accounts, SSH test drop-ins and test firewall rules from every development and test machine before shipping.
 
 ### 6.4 Upstream Watch *(Ongoing)*
-- [ ] When `trixie-backports` reaches Hyprland 0.57+, retire Kaizian's 0.55 compatibility code (`qconsole.lua`, `monitor-workspaces.lua`, `monitor-settings.lua` fixes) and move the two-modifier Voxtype release chords in [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua) to `hl.on("input.keyboard.key", ...)`; retire the `IpcRegistry.qml` fix once Quickshell 0.3.2+ arrives.
+- [ ] When `trixie-backports` reaches Hyprland 0.57+, retire Kaizian's 0.55 compatibility code (`qconsole.lua`, `monitor-workspaces.lua`, `monitor-settings.lua` fixes) and move the two-modifier Voxtype release chords in [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua) to `hl.on("input.keyboard.key", ...)`; retire the `IpcRegistry.qml` fix and the IPC handlers' `Component.onDestruction: enabled = false` ([tests/ipc-handlers.sh](tests/ipc-handlers.sh); Quickshell 0.3.0 can leave a destroyed handler registered, which crashed the shell on the laptop walk, fixed upstream in `28771c7c7`) once Quickshell 0.3.2+ arrives.
 - [ ] Keep the 18-package Hyprland 0.57.2 + Quickshell 0.3.2 self-hosting plan archived as an escape hatch in case `trixie-backports` stalls.
 - [ ] The daily `kaizian-hyprbars` backports check ([debs/check-hyprland-bp.sh](debs/check-hyprland-bp.sh)) keeps rebuilding it against new backports Hyprland releases.
 

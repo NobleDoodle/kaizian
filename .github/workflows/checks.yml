@@ -41,6 +41,8 @@ jobs:
         run: bash tests/term-art.sh
       - name: Layouts with AI off
         run: bash tests/layout-ai-off.sh
+      - name: IPC handlers deregister on destruction
+        run: bash tests/ipc-handlers.sh
 
   plugins:
     name: Plugin tests

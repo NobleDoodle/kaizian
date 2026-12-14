@@ -30,6 +30,8 @@ Item {
   function toggleTarget(target) { root.run(["--target=" + target, "--set-enabled=toggle", "--quiet"]) }
 
   IpcHandler {
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
     target: "org.kaizian.chroma"
     // There is no panel any more: opening Theme Sync opens its Settings page.
     function open(): void { root.openSettings() }

@@ -401,6 +401,8 @@ Item {
   }
 
   IpcHandler {
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
     target: "org.kaizian.msn-ctrl-state"
 
     function get(): string {

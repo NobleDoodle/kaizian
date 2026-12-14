@@ -310,6 +310,8 @@ Panel {
   }
 
   IpcHandler {
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
     target: root.ipcTarget
     function open(): void { root.open() }
     function close(): void { root.close() }
