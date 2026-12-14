@@ -37,7 +37,7 @@ compose_remove() {
   [[ -f $XCOMPOSE ]] || return 0
   local escaped
   escaped=$(sed 's/[][\.*^$/]/\\&/g' <<<"$keys")
-  read_file "$XCOMPOSE" | grep -qE "^[[:space:]]*$escaped[[:space:]]*:" || { [[ -n $quiet ]] && return 0; return 0; }
+  read_file "$XCOMPOSE" | grep -qE "^[[:space:]]*${escaped}[[:space:]]*:" || { [[ -n $quiet ]] && return 0; return 0; }
   backup_once "$XCOMPOSE"
-  read_file "$XCOMPOSE" | grep -vE "^[[:space:]]*$escaped[[:space:]]*:" | write_file "$XCOMPOSE"
+  read_file "$XCOMPOSE" | grep -vE "^[[:space:]]*${escaped}[[:space:]]*:" | write_file "$XCOMPOSE"
 }

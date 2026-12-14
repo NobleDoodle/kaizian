@@ -128,9 +128,9 @@ read_bounded() {
   exec {pipe}> >(exec >/dev/null 2>&1; stdbuf -o0 head -c "$OMACONTROL_READ_MAX" >"$out"; exec cat)
   reader=$!
   if [[ $how == err ]]; then
-    timeout "$seconds" "$@" >&"$pipe" 2>&1
+    timeout "$seconds" "$@" 1>&"$pipe" 2>&1
   else
-    timeout "$seconds" "$@" >&"$pipe" 2>/dev/null
+    timeout "$seconds" "$@" 1>&"$pipe" 2>/dev/null
   fi
   rc=$?
   exec {pipe}>&-

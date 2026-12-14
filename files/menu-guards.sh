@@ -7,8 +7,8 @@
 declare -A __kz_pkg=()
 while read -r __kz_name __kz_state; do __kz_pkg[$__kz_name]=$__kz_state; done < <(
     __kz_dir=${KZ_PKG_DIR:-/usr/share/kaizian/pkg}
-    { dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 2>/dev/null; echo =; cat "$__kz_dir/kaizian-catalog.list" 2>/dev/null
-      echo ==; cat "$__kz_dir/upstream-names.list" 2>/dev/null; } | awk '
+    { dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 2>/dev/null; echo "="; cat "$__kz_dir/kaizian-catalog.list" 2>/dev/null
+      echo "=="; cat "$__kz_dir/upstream-names.list" 2>/dev/null; } | awk '
         $1 == "=" { part = 1; next }
         $1 == "==" { part = 2; next }
         part == 0 { if ($1 ~ /^ii/) deb[$2] = 1; next }
