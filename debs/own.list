@@ -10,3 +10,33 @@ kaizian-snapshots
 kaizian-boot-limine
 kaizian-settings
 kaizian-welcome
+# Each theme's wallpapers, one package per theme (debs/packages.map); debs/build.sh fails
+# when this list and the themes with wallpapers differ. Kaizian's own themes (themes/):
+kaizian-wallpapers-joyful
+kaizian-wallpapers-kaizian
+kaizian-wallpapers-scotch
+kaizian-wallpapers-verdant
+# The others, from the pinned kaizian-wallpapers release (BG_VER in chroot/desktop.sh):
+kaizian-wallpapers-catppuccin
+kaizian-wallpapers-catppuccin-latte
+kaizian-wallpapers-ethereal
+kaizian-wallpapers-everforest
+kaizian-wallpapers-flexoki-light
+kaizian-wallpapers-gruvbox
+kaizian-wallpapers-hackerman
+kaizian-wallpapers-jade-horse
+kaizian-wallpapers-kanagawa
+kaizian-wallpapers-last-horizon
+kaizian-wallpapers-lumon
+kaizian-wallpapers-lupine
+kaizian-wallpapers-matte-black
+kaizian-wallpapers-miasma
+kaizian-wallpapers-nord
+kaizian-wallpapers-retro-82
+kaizian-wallpapers-ristretto
+kaizian-wallpapers-rose-pine
+kaizian-wallpapers-solitude
+kaizian-wallpapers-starship
+kaizian-wallpapers-tokyo-night
+kaizian-wallpapers-vantablack
+kaizian-wallpapers-white

@@ -1,0 +1,5 @@
+#!/usr/bin/make -f
+# kaizian-wallpapers-<theme>: one theme's wallpapers, from what debs/harvest.sh gathered
+# (debs/packages.map). A template: debs/build.sh puts the theme's name in for @THEME@.
+P := kaizian-wallpapers-@THEME@
+include $(KAIZIAN_DEBS)/recipes/harvested.mk

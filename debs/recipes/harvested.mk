@@ -1,7 +1,8 @@
 # Shared rules of the packages debs/harvest.sh fills (kaizian-core, -desktop, -themes, -plugins,
-# -snapshots, -boot-limine). Each recipe's debian/rules sets P (the package) and includes this.
-# debs/build.sh links the package's staging root as stage/ and sets KAIZIAN_HARVEST (the
-# harvest's folder: units.list, desktop-depends) and KAIZIAN_TREE (the desktop tree).
+# -snapshots, -boot-limine, -wallpapers-<theme>). Each recipe's debian/rules sets P (the package)
+# and includes this. debs/build.sh links the package's staging root as stage/ and sets
+# KAIZIAN_HARVEST (the harvest's folder: units.list, desktop-depends, wallpaper-depends) and
+# KAIZIAN_TREE (the desktop tree).
 D := debian/$(P)
 # The tree's environment variable (<NAME>_PATH, after the tree's folder name), for the tree's
 # own scripts that maintainer scripts run.
@@ -50,7 +51,7 @@ override_dh_installdeb:
 	dh_installdeb
 
 # xz uses a few hundred MB per thread; with every core it outgrows the build's 2 GB cap on
-# kaizian-themes (310 MB) and dies, taking dpkg-deb with it (SIGPIPE).
+# kaizian-themes (310 MB, before its wallpapers moved out) and dies, taking dpkg-deb with it (SIGPIPE).
 override_dh_builddeb:
 	dh_builddeb -- --threads-max=2
 
@@ -58,4 +59,5 @@ override_dh_gencontrol:
 	dh_gencontrol -- \
 		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
 		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)" \
-		"-Vkaizian:DesktopDepends=$$(cat $(KAIZIAN_HARVEST)/desktop-depends)"
+		"-Vkaizian:DesktopDepends=$$(cat $(KAIZIAN_HARVEST)/desktop-depends)" \
+		"-Vkaizian:Wallpapers=$$(cat $(KAIZIAN_HARVEST)/wallpaper-depends)"

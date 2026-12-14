@@ -43,13 +43,15 @@ memory-capped Debian 13 container:
 Versions follow `KAIZIAN_UPSTREAM+git<date>.<sha>-1kaizian<rev>~deb13`, where the commit is the
 last one touching that package's sources: its own folders, the `chroot/` files whose steps
 install it, and the harvest itself (`SYSTEM_SRC` in build.sh). So a desktop fix does not make
-every machine download the themes or icon sets again. Should a list miss a source, a changed
+every machine download the themes or icon sets again. A wallpaper package is stamped from its
+wallpapers alone (the theme's `themes/<theme>/backgrounds`, or the release pin `BG_VER`/`BG_SHA`)
+and its recipe, not from the harvest's sources. Should a list miss a source, a changed
 package would keep its version; `debs/promote.sh` then fails (reprepro refuses a file of the
 same name with other checksums), so the list shows its gap at promotion, not on machines. Provenance fields, `SHA256SUMS` and `ABI.env` are
 as for every other package, so `debs/promote.sh` moves one build through the channels.
 
 **Faster rebuilds.** A full `build.sh system` takes about 11 minutes on the build server (the
-image's steps, then packing every package, the 239 MB themes among them). Measured there on
+image's steps, then packing every package). Measured there on
 2026-12-14 (rootless podman): `build.sh settings welcome system` 612 s, `check-apps.sh` 23 s,
 `check-system.sh` 201 s, about 14 minutes in all. `build.sh system` keeps it in `out/harvest/` (`KAIZIAN_HARVEST_OUT`) with `KEY`, a
 hash of every source it reads (`HARVEST_INPUTS` in build.sh: the tree, `chroot/`, `files/`,
@@ -78,7 +80,8 @@ Sizes from the first build (`.deb`, xz).
 | `kaizian-core` | 90 KB | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug` (now `/usr/bin`); the package layer (`/usr/share/kaizian/pkg`), menu guards, browser wrapper and its apt hook, apt periodic settings, the pin for Hyprland's stack from backports (§6), `hw-report.sh`, the logo | `kaizian-archive-keyring`, apt, gpg, python3 |
 | `kaizian-desktop` | 8.6 MB | the tree (`$TREE`, minus themes), its commands linked into `/usr/bin` with the shim's old names as links (and `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`), fonts, uwsm environment, polkit, sudo rules, user units, PAM lock service, browser policies, SSH settings, Brave's repository and policies, the boot splash theme and art tools, greetd's unit, `/etc/skel` | the desktop package set (generated from `packages/kaizian-desktop.list`), `kaizian-core`, `-settings`, `-welcome`, `-themes`, `xdg-terminal-exec (>= 0.14.4)` |
 | `kaizian-settings`, `kaizian-welcome` | 270 KB, 33 KB | the two apps | `quickshell`, Qt Quick modules |
-| `kaizian-themes` | 239 MB | `$TREE/themes` with the pinned wallpapers (144 of its 314 files, 227 MB: Kaizian's own themes' and kaizian-wallpapers') | none |
+| `kaizian-themes` | about 17 MB | `$TREE/themes`, without the wallpapers | every `kaizian-wallpapers-<theme>` |
+| `kaizian-wallpapers-<theme>` | 44 KB to 49 MB | one theme's wallpapers: one package per theme (27, named in `own.list`), since GitHub, which serves the archive, refuses files over 100 MB and a whole-set package was 162 MB (2026-12-14); a changed theme then downloads only its own | none |
 | `kaizian-icon-themes` | 71 MB | Theme Sync's GTK 3 theme and icon sets: adw-gtk3, Reversal (every color), WhiteSur | none |
 | `kaizian-plugins` | 13 MB | the default plugins in `/etc/skel`, Theme Sync's engine (`hyprchroma`) and user service, `kaizian-runner` | `kaizian-desktop`, `kaizian-icon-themes`, Theme Sync's Python packages |
 | `kaizian-snapshots` | 6 KB | Snapper's root config, `apt-snapper`, snapshot and factory restore | `snapper`, `btrfs-progs` |

@@ -9,10 +9,10 @@ Homepage: https://github.com/NobleDoodle/kaizian
 
 Package: kaizian-themes
 Architecture: all
-Depends: ${misc:Depends}
+Depends: ${misc:Depends}, ${kaizian:Wallpapers}
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
 XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
-Description: Kaizian's themes and wallpapers
- Kaizian's themes and the other bundled themes with their wallpapers.
- Large and rarely changed, so desktop updates stay small. Theme Sync's icon
- sets are in kaizian-icon-themes.
+Description: Kaizian's themes
+ Kaizian's themes and the other bundled themes. Each theme's wallpapers are in
+ its own kaizian-wallpapers-<theme> package, which this one depends on. Theme
+ Sync's icon sets are in kaizian-icon-themes.

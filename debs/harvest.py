@@ -61,7 +61,10 @@ def read_snap(path):
 
 
 def glob_re(pattern):
-    """A path glob: ** spans folders, * and ? stay within one name."""
+    """A path glob: ** spans folders, * and ? stay within one name; % is one whole name, which
+    the rule's package name repeats (packages.map: one package per name)."""
+    if pattern.count("%") > 1:
+        sys.exit(f"harvest: more than one % in {pattern}")
     out, i = "", 0
     while i < len(pattern):
         c = pattern[i]
@@ -69,7 +72,10 @@ def glob_re(pattern):
             out += ".*"
             i += 2
             continue
-        out += "[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c)
+        if c == "%":
+            out += "([^/]+)"
+        else:
+            out += "[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c)
         i += 1
     return re.compile(out + "$")
 
@@ -91,6 +97,8 @@ def read_rules(path, tree, old):
             if not line:
                 continue
             action, pattern = line.split(None, 1)
+            if ("%" in action) != ("%" in pattern):
+                sys.exit(f"harvest: packages.map line {n}: % must be in both the package and the path")
             rules.append((action, glob_re(pattern.replace("$TREE", tree).replace("$OLD", old)), n))
     return rules
 
@@ -175,8 +183,9 @@ def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree, compat_list):
         """The package of the first rule of this kind ("", "edit" or "divert") for p."""
         for action, rx, n in rules:
             k, _, pkg = action.rpartition(":")
-            if k == kind and rx.match(p):
-                return pkg, n
+            m = rx.match(p)
+            if k == kind and m:
+                return (pkg.replace("%", m.group(1)) if m.groups() else pkg), n
         return None, None
 
     errors, staged, units, edits, diverts, used = [], [], set(), [], [], set()
@@ -240,7 +249,10 @@ def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree, compat_list):
             print(f"harvest: {e}", file=sys.stderr)
         sys.exit(1)
 
-    packages = sorted({a.rpartition(":")[2] for a, _, _ in rules} - {"-"})
+    named = {a.rpartition(":")[2] for a, _, _ in rules} - {"-"}
+    packages = sorted({p for p in named if "%" not in p} | {s[0] for s in staged})
+    # The packages a % rule made, for kaizian-themes' Depends (kaizian-wallpapers-<theme>).
+    per_name = sorted({s[0] for s in staged} - named)
     for pkg in packages:
         os.makedirs(os.path.join(out, pkg), exist_ok=True)
     rewritten = []
@@ -277,6 +289,8 @@ def sort(before_p, after_p, owned_p, map_p, reloc_p, out, tree, compat_list):
     write("edits.list", [f"{pkg}\t{p}" for pkg, p in sorted(edits)])
     write("diverts.list", [f"{pkg}\t{p}" for pkg, p in sorted(diverts)])
     write("units.list", [f"{pkg}\t{scope}{verb} {unit}" for pkg, scope, verb, unit in sorted(units)])
+    with open(os.path.join(out, "wallpaper-depends"), "w", encoding="utf-8") as fh:
+        fh.write(", ".join(p for p in per_name if p.startswith("kaizian-wallpapers-")) + "\n")
     write("relocated.list", sorted(rewritten) + [f"-\tmoved\t{p} -> {q}" for _, _, _, _, p, q in staged if p != q] + dropped)
     counts = {}
     for line in image:

@@ -7,6 +7,7 @@
 #                           image's version and diverts the other aside (dpkg-divert)
 # Globs: ** spans folders, * and ? stay within one name; $TREE is the desktop tree
 # (chroot/desktop.sh), $OLD the upstream name the compatibility shim keeps (compat/commands.list).
+# % is one whole name, repeated in the package's: one package per name (the wallpapers).
 # A new path no rule takes, or a change no edit rule allows, fails the build.
 
 # ---- not Kaizian's own --------------------------------------------------------------------------
@@ -46,7 +47,13 @@ kaizian-core  /etc/profile.d/kaizian-sbin.sh
 kaizian-core  /var/lib/kaizian
 kaizian-core  /usr/share/kaizian
 
-# ---- kaizian-themes: themes and their wallpapers ------------------------------------------------
+# ---- kaizian-wallpapers-<theme>: each theme's wallpapers -----------------------------------------
+# One package per theme: GitHub, which serves the archive, takes no file over 100 MB, and a
+# changed theme then downloads only its own wallpapers. debs/own.list names every one.
+kaizian-wallpapers-%  $TREE/themes/%/backgrounds
+kaizian-wallpapers-%  $TREE/themes/%/backgrounds/**
+
+# ---- kaizian-themes: the themes, and the wallpaper packages as Depends --------------------------
 kaizian-themes  $TREE/themes
 kaizian-themes  $TREE/themes/**
 kaizian-themes  /usr/share/doc/kaizian-wallpapers

@@ -159,19 +159,28 @@ inside() {
             chown -R "$OWNER" /harvest
         fi
         export KAIZIAN_HARVEST=/harvest KAIZIAN_DEBS=/debs
-        local entry stamp
+        local entry stamp made listed
+        # The wallpaper packages the harvest made (one per theme) must be the ones own.list names.
+        made=$(cd /harvest && find . -mindepth 1 -maxdepth 1 -type d -name 'kaizian-wallpapers-*' -printf '%f\n' | sort)
+        listed=$(for entry in $KAIZIAN_STAMPS; do [[ $entry != kaizian-wallpapers-* ]] || echo "${entry%%=*}"; done | sort)
+        [[ $made == "$listed" ]] || die "debs/own.list names other wallpaper packages than the themes have: $(comm -3 <(echo "$made") <(echo "$listed") | tr -d '\t' | paste -sd' ') (own.list must name kaizian-wallpapers-<theme> for every theme with wallpapers)"
         for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDD>.<sha>@<epoch>
             pkg=${entry%%=*}; stamp=${entry#*=}
             [[ -z $KAIZIAN_SYSTEM_ONLY || " $KAIZIAN_SYSTEM_ONLY " == *" $pkg "* ]] || continue
             ver=$KAIZIAN_UPSTREAM+git${stamp%@*}-1kaizian$KAIZIAN_APPS_REV~deb13
             mkdir -p "/build/$pkg"
-            cp -r "/debs/recipes/$pkg/debian" "/build/$pkg/"
+            if [[ $pkg == kaizian-wallpapers-* ]]; then
+                cp -r /debs/recipes/kaizian-wallpapers/debian "/build/$pkg/"
+                sed -i "s/@THEME@/${pkg#kaizian-wallpapers-}/g" "/build/$pkg"/debian/{control,copyright,rules}
+            else
+                cp -r "/debs/recipes/$pkg/debian" "/build/$pkg/"
+            fi
             [[ ! -d /harvest/$pkg ]] || ln -s "/harvest/$pkg" "/build/$pkg/stage"
             SOURCE_DATE_EPOCH=${stamp#*@}; export SOURCE_DATE_EPOCH
             SRC=/build/$pkg package "$pkg" "$ver" "Kaizian's own files at ${stamp%@*}, as the image installs them."
             pkgs+=("$pkg"); vers+=("$ver")
         done
-        cp /harvest/*.list /harvest/desktop-depends /out/ 2>/dev/null || true
+        cp /harvest/*.list /harvest/desktop-depends /harvest/wallpaper-depends /out/ 2>/dev/null || true
         ;;
     keyring)
         pkg=kaizian-archive-keyring
@@ -269,13 +278,15 @@ if ((${#apps[@]})); then
     git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "settings and welcome need the git history: build from a clone"
 fi
 # stamp <path...> -> "<YYYYMMDD>.<shortsha> <epoch>" of the last commit touching the paths
-stamp() {
+# stamp_of <git log arguments> -> the same, for the last commit git log picks
+stamp_of() {
     local h
-    h=$(git -C "$REPO" log -1 --format='%cd %ct %H' --date=format:%Y%m%d -- "$@")
-    [[ -n $h ]] || die "no commit touches $*"
+    h=$(git -C "$REPO" log -1 --format='%cd %ct %H' --date=format:%Y%m%d "$@")
+    [[ -n $h ]] || die "no commit matches: $*"
     set -- $h
     echo "$1.${3:0:7} $2"
 }
+stamp() { stamp_of -- "$@"; }
 app_stamp() { stamp "apps/$1" "debs/recipes/kaizian-$1"; }
 # What the harvest reads (debs/harvest.sh: the image's steps and what they install), so a kept
 # harvest is reused only for the same sources. The recipes are not among them.
@@ -303,12 +314,31 @@ declare -A SYSTEM_SRC=(
     [kaizian-boot-limine]="files base/default/boot debs/versions.env chroot/system.sh chroot/look.sh"
     [kaizian]=""
 )
+# The wallpaper packages, one per theme (debs/own.list names them; the build checks the list
+# against the themes). Each is stamped from its wallpapers alone: Kaizian's own themes' folder
+# here, or the pinned release (BG_VER and BG_SHA in chroot/desktop.sh) for the others, and the
+# recipe. Not from the harvest's sources, which change often: the whole set is about 150 MB.
+WALLPAPERS=$(sed 's/#.*//' "$REPO/debs/own.list" | grep -o '^ *kaizian-wallpapers-[a-z0-9-]*' | tr -d ' ' || true)
+WALL_SRC="debs/recipes/kaizian-wallpapers debs/recipes/harvested.mk"
+wall_stamp() {   # wall_stamp <theme>
+    local a b
+    # shellcheck disable=SC2086
+    if [[ -d $REPO/themes/$1/backgrounds ]]; then stamp "themes/$1/backgrounds" $WALL_SRC; return; fi
+    # shellcheck disable=SC2086
+    a=$(stamp $WALL_SRC)
+    b=$(stamp_of -G '^BG_(VER|SHA)=' -- chroot/desktop.sh)
+    if ((${a#* } >= ${b#* })); then echo "$a"; else echo "$b"; fi
+}
 system_stamps() {
     local p s e out=""
     for p in kaizian-core kaizian-desktop kaizian-themes kaizian-icon-themes kaizian-plugins kaizian-snapshots kaizian-boot-limine kaizian; do
         # shellcheck disable=SC2086
         read -r s e < <(stamp ${SYSTEM_SRC[$p]} $HARVEST_SRC "debs/recipes/$p")
         out+="${out:+ }$p=$s@$e"
+    done
+    for p in $WALLPAPERS; do
+        read -r s e < <(wall_stamp "${p#kaizian-wallpapers-}")
+        out+=" $p=$s@$e"
     done
     echo "$out"
 }
@@ -332,7 +362,7 @@ for name in "${want[@]}"; do
                 echo "== reusing the harvest in $HARVEST_DIR ($key)"
             fi
             for p in ${KAIZIAN_SYSTEM_ONLY:-}; do
-                [[ -v SYSTEM_SRC[$p] ]] || die "KAIZIAN_SYSTEM_ONLY: $p is not a package of system"
+                [[ -v SYSTEM_SRC[$p] || " $WALLPAPERS " == *" $p "* ]] || die "KAIZIAN_SYSTEM_ONLY: $p is not a package of system"
             done
             ;;
     esac
