@@ -51,5 +51,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # msn-ctrl's suite is left out until its fork-era tests are brought up to date.
-      - run: node --test plugins/org.kaizian.dock/tests/*.test.mjs
+      - run: node --test plugins/*/tests/*.test.mjs

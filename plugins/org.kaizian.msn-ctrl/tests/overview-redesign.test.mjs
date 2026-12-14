@@ -8,8 +8,9 @@ const overlay = readFileSync(new URL("../Overlay.qml", import.meta.url), "utf8")
 const stage = qml.slice(qml.indexOf("id: windowGrid"))
 
 test("the overview stays transparent until it can take the desktop's place", () => {
-  assert.match(qml, /FocusScope \{\s*id: keyScope[\s\S]*?opacity: root\.stageReady \? 1 : 0/)
-  assert.match(qml, /stageCanShow: root\.opened && !root\.closing && !root\.stageReady\s*&& root\.backgroundSettled && root\.stageCaptured/)
+  // Drawn too faint to see (but above Qt's 0.001 cutoff) while it primes.
+  assert.match(qml, /FocusScope \{\s*id: keyScope[\s\S]*?opacity: root\.stageReady \? 1 : root\.priming \? 0\.002 : 0/)
+  assert.match(qml, /stageCanShow: root\.opened && !root\.closing && !root\.stageReady\s*&& root\.backgroundSettled && root\.stageCaptured && root\.stagePrimed/)
   assert.match(qml, /id: stageSettleTimer\s*interval: 24/)
   assert.match(qml, /id: stageGiveUpTimer\s*interval: 250/)
   assert.match(qml, /function revealStage\(\)[\s\S]*?root\.stageReady = true\s*root\.revealProgress = 1/)
@@ -28,7 +29,7 @@ test("the wallpaper is resolved and decoded before the first opening", () => {
 test("the backdrop is the wallpaper, solid where the windows live while cards hand over", () => {
   assert.doesNotMatch(qml, /color: root\.scrimColor\s*opacity: 0\.94/)
   assert.match(qml, /id: wallpaperSource[\s\S]*?visible: false[\s\S]*?sourceSize\.width: panel\.screen/)
-  assert.match(qml, /id: workArea[\s\S]*?opacity: root\.handOver \? 1 : root\.revealProgress/)
+  assert.match(qml, /id: workArea[\s\S]*?opacity: root\.handOver \? 1 : root\.shown/)
 })
 
 test("the space strip spans the screen over a cached blur of the wallpaper", () => {
@@ -104,8 +105,8 @@ test("swipe down goes to the shown space, and only while the overview is open", 
 })
 
 test("the swipe-down gesture calls it, while Ctrl+Down still just closes", () => {
-  assert.match(service, /direction = "down"[\s\S]*?shell call io\.github\.nobledoodle\.omission activateDisplayed ignored/)
-  assert.match(service, /CTRL \+ DOWN[\s\S]{0,160}?shell hide io\.github\.nobledoodle\.omission/)
+  assert.match(service, /direction = "down"[\s\S]*?shell call org\.kaizian\.msn-ctrl activateDisplayed ignored/)
+  assert.match(service, /CTRL \+ DOWN[\s\S]{0,160}?shell hide org\.kaizian\.msn-ctrl/)
 })
 
 test("focus changes wait for the overlay to unmap, then dispatch in-process", () => {
@@ -204,4 +205,17 @@ test("switching spaces moves the stage with Hyprland's workspace animation", () 
   assert.match(qml, /id: stageSnapshot[\s\S]*?\|\| root\.stageSwitching[\s\S]*?x: root\.switchValue\(root\.switchOutMotion, "X", root\.switchOutProgress\)/)
   // Disabled in Hyprland means an instant cut here too.
   assert.match(qml, /duration: animation\.enabled \? animation\.duration : 0/)
+})
+
+test("a cold open primes the stage and moves only once frames keep pace", () => {
+  assert.match(qml, /readonly property bool priming: root\.opened && !root\.closing && !root\.stageReady/)
+  assert.match(qml, /id: stagePrimeFrames\s*running: root\.priming && !root\.stagePrimed/)
+  assert.match(qml, /frameTime > 0 && frameTime < 0\.03[\s\S]*?if \(root\.primeSmoothFrames >= 2\) root\.stagePrimed = true/)
+  // Giving up on captures still waits for priming; the hard cap does not.
+  assert.match(qml, /id: stageGiveUpTimer[\s\S]*?if \(root\.stagePrimed\) root\.revealStage\(\)\s*else root\.stageGiveUpDue = true/)
+  assert.match(qml, /onStagePrimedChanged: if \(root\.stagePrimed && root\.stageGiveUpDue\) root\.revealStage\(\)/)
+  assert.match(qml, /id: stageHardCapTimer\s*interval: 1000\s*repeat: false\s*onTriggered: root\.revealStage\(\)/)
+  assert.match(qml, /if \(!wasVisible\) \{[\s\S]*?root\.stagePrimed = false[\s\S]*?stageHardCapTimer\.restart\(\)/)
+  assert.match(qml, /function finishClose\(\)[\s\S]*?root\.stagePrimed = false/)
+  assert.doesNotMatch(qml, /opacity: root\.revealProgress\n/, "every reveal fade primes through root.shown")
 })
