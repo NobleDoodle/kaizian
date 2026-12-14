@@ -9,7 +9,8 @@
 #   DEPENDS    Debian runtime packages, found from what the binaries link against
 #   VERSION    the pinned version
 #
-#   extras/build.sh [name...]     (podman + sudo; memory-capped; default: all pieces)
+#   extras/build.sh [name...]     (podman + sudo, or PODMAN=podman rootless; memory-capped;
+#                                 default: all pieces)
 #   extras/build.sh --pieces      the current pieces' names, one per line
 #   extras/build.sh --versions    "<piece> <version>" per line
 #
@@ -53,6 +54,7 @@ if [[ ${1:-} == --versions ]]; then
     exit 0
 fi
 mkdir -p "$OUT"
+PODMAN=${PODMAN:-sudo podman}     # "podman" runs rootless, as for debs/build.sh
 
 # Build dependencies per piece: "trixie packages ; trixie-backports packages"
 builddeps() {
@@ -345,14 +347,16 @@ for p in "${PIECES[@]}"; do
         echo "== $name $ver already built"; continue
     fi
     echo "== $name $ver"
-    sudo rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"     # a failed build leaves root-owned files
+    # A failed build leaves root-owned files (a rootless one: files of the container's users).
+    if [[ $PODMAN == sudo* ]]; then sudo rm -rf "${OUT:?}/$name"; else podman unshare rm -rf "${OUT:?}/$name"; fi
+    mkdir -p "$OUT/$name"
     IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
     mem=3g; [[ $name == ghostty ]] && mem=16g    # Zig compiles Ghostty (and glslang) in one process
     [[ $name == kaizian-aether ]] && mem=6g       # Go, Vite and the Wails build
     [[ $name == kaizian-disktree ]] && mem=6g     # GPUI, linked with thin LTO in one codegen unit
     repo_mount=(); [[ $src == repo:* ]] && repo_mount=(-v "$REPO/${src#repo:}":/repo-src:ro)
     proxy_env=(); [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; do proxy_env+=(-e "$v=$KAIZIAN_BUILD_PROXY"); done
-    sudo podman run --rm --network "${KAIZIAN_BUILD_NET:-host}" "${proxy_env[@]}" --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
+    $PODMAN run --rm --network "${KAIZIAN_BUILD_NET:-host}" "${proxy_env[@]}" --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
         -e NAME="$name" -e VER="$ver" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
         -e RECIPE="$(recipe "$name")" docker.io/library/debian:trixie bash -c '
         set -euo pipefail
@@ -397,6 +401,6 @@ for p in "${PIECES[@]}"; do
         sort -u -o /out/DEPENDS /out/DEPENDS
         echo "depends: $(tr "\n" " " < /out/DEPENDS)"'
     echo "$ver" > "$OUT/$name/VERSION"
-    sudo chown -R "$(id -u):$(id -g)" "$OUT/$name"
+    [[ $PODMAN != sudo* ]] || sudo chown -R "$(id -u):$(id -g)" "$OUT/$name"
     (cd "$OUT/$name/root" && find . -type f | sed 's|^\.||' | head -12) || true   # head closes the pipe early
 done
