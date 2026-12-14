@@ -31,6 +31,9 @@ override_dh_auto_install:
 override_dh_fixperms:
 	dh_fixperms -X$(DIR)
 
+# The image's files as they are: dh_strip_nondeterminism rewrites PNGs (the icons).
+override_dh_strip_nondeterminism:
+
 override_dh_gencontrol:
 	dh_gencontrol -- \
 		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \

@@ -350,6 +350,17 @@ PODMAN=${PODMAN:-sudo podman}
 owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
 HARVEST_DIR=${KAIZIAN_HARVEST_OUT:-$REPO/out/harvest}
 mkdir -p "$OUT" "$HARVEST_DIR"
+# Kaizian's own packages are built from the tree's files as the image takes them
+# (lib/tree-files.sh): what git tracks, without any tests/ folder, so ignored build output in a
+# working tree or a test folder never lands in a package the image's copy lacks.
+SRC_TREE=$REPO
+if ((${#apps[@]})); then
+    # shellcheck source=../lib/tree-files.sh
+    . "$REPO/lib/tree-files.sh"
+    SRC_TREE=$(mktemp -d "${TMPDIR:-/var/tmp}/kaizian-tree.XXXXXX")
+    trap 'rm -rf "$SRC_TREE"' EXIT
+    tree_export "$REPO" "$SRC_TREE" || die "could not copy the tree's files"
+fi
 for name in "${want[@]}"; do
     mem=4g; jobs=3 stamp="" epoch="" stamps="" key=""
     [[ $name != quickshell ]] || { mem=8g; jobs=4; }
@@ -371,7 +382,7 @@ for name in "${want[@]}"; do
     echo "== $name"
     # Host networking: Kaizian's firewall denies routed traffic, so a bridged container has none.
     $PODMAN run --rm --network host --memory=$mem --memory-swap=$mem \
-        -v "$REPO/debs":/debs:ro -v "$REPO/apps":/apps:ro -v "$REPO":/repo:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
+        -v "$REPO/debs":/debs:ro -v "$SRC_TREE/apps":/apps:ro -v "$SRC_TREE":/repo:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
         -v "$HARVEST_DIR":/harvest:Z -e KAIZIAN_HARVEST_KEY="$key" -e KAIZIAN_REUSE_HARVEST="${KAIZIAN_REUSE_HARVEST:-}" \
         -e KAIZIAN_SYSTEM_ONLY="${KAIZIAN_SYSTEM_ONLY:-}" \
         -e JOBS=$jobs -e OWNER="$owner" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \

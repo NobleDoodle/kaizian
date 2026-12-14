@@ -2,7 +2,7 @@
 # Checks Kaizian's own app packages (debs/build.sh settings welcome) against the image: in
 # clean, memory-capped Debian 13 containers it
 #   1. installs the .debs with apt (trixie-backports on, so Depends must resolve) and lists
-#      every file they put down (type, mode, link target);
+#      every file they put down (type, mode, link target, content);
 #   2. runs chroot/desktop.sh's desktop_settings_app and desktop_welcome_app instead, in
 #      another container, and lists the same paths: the two lists must be equal;
 #   3. removes (purge) the packages: nothing of theirs may be left.
@@ -37,6 +37,7 @@ listing() {
         if [[ $y == missing ]]; then echo "missing $m"; continue
         elif [[ $y == l ]]; then m=-; target=" -> $(readlink -m "$path")"; else target=""
             [[ ${1:-} == --raw ]] || m=$(printf '%o' $((8#$m & ~8#022)))
+            [[ $y != f ]] || target=" $(sha256sum < "$path" | cut -c1-64)"
         fi
         echo "$y $m $o $path$target"
     done | LC_ALL=C sort
@@ -107,10 +108,14 @@ compgen -G "$DEBS/kaizian-settings_*.deb" >/dev/null && compgen -G "$DEBS/kaizia
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+# The image's way runs on the tree's files as the image takes them (lib/tree-files.sh).
+# shellcheck source=../lib/tree-files.sh
+. "$REPO/lib/tree-files.sh"
+tree_export "$REPO" "$work/tree" || die "could not copy the tree's files"
 for step in image package; do
     echo "== $step"
     $PODMAN run --rm --network host --memory=2g --memory-swap=2g \
-        -v "$REPO":/repo:ro -v "$DEBS":/debs:ro -v "$VERSIONS":/versions.env:ro -v "$work":/out:Z \
+        -v "$work/tree":/repo:ro -v "$DEBS":/debs:ro -v "$VERSIONS":/versions.env:ro -v "$work":/out:Z \
         -e OWNER="$owner" -e KAIZIAN_SHELL_DIR="$KAIZIAN_TREE/shell" \
         -e KAIZIAN_SETTINGS_DIR="$KAIZIAN_SETTINGS_DIR" -e KAIZIAN_WELCOME_DIR="$KAIZIAN_WELCOME_DIR" \
         "$DEBIAN_IMAGE" bash /repo/debs/check-apps.sh --inside "$step"
