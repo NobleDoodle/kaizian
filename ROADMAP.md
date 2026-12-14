@@ -196,6 +196,8 @@ Kaizian's own files become packages in the signed repo, so updates and the insta
 
 - **The ISO copies the files** (decided 2026-12-14): the image build copies Kaizian's own files from the tree (`chroot/`) and does not install Kaizian's packages. The packages carry the same files.
 - [ ] **The image records the packages as installed**, so `kaizian-update` updates the copied files: [debs/register.py](debs/register.py) writes dpkg's records for the packages built from the same tree, after checking every file against them ([debs/PACKAGES.md](debs/PACKAGES.md) section 5b). Checked in a container by `debs/check-system.sh`; still to check: an ISO built this way, installed, then updated.
+- [x] **Kaizian's own packages on the dev channel** (2026-12-14, `kaizian-pkg` `0a5281a`): the 10 packages plus one wallpaper package per theme (`73b5c94`: GitHub refuses files over 100 MB, and `kaizian-themes` with every wallpaper was 162 MB). A clean Debian 13 container installs `kaizian` from the live channel. Test and stable on the owner's go-ahead.
+- [ ] **Republishing a rebuilt package whose version did not change**: every build stamps the commit it was built from, so the bytes differ and `debs/promote.sh` refuses it. To check and settle before the next publish of Kaizian's own packages.
 - **Alpha installs are not migrated** (decided 2026-12-11): 0.1.x alpha installs keep their copied files and are reinstalled from a 1.0-era ISO; no migration installs the first packages on them.
 
 ### 3B Wallpapers Without Generative AI Art

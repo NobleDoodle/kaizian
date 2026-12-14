@@ -8,7 +8,8 @@ keeps copying the files and does not install these packages (decided 2026-12-14)
 checks that the packages install exactly what the image copies.
 
 **State:** every package below has a recipe and builds (`debs/build.sh system settings
-welcome`). Nothing is published.
+welcome`). All 37 (with the 27 `kaizian-wallpapers-<theme>`) are on the dev channel since
+2026-12-14 (`kaizian-pkg` `0a5281a`, built from `73b5c94`); not yet on test or stable.
 
 **Notation.** `$TREE` is the desktop tree, `/usr/share/kaizian` since rename step 3 (the first
 variable in `chroot/desktop.sh`; the build reads it there). `<old>` and `$OLD` stand for the
