@@ -72,7 +72,7 @@ Phases overlap. A lane that needs nothing from the phases before it may start ea
 | 4A–4C Planned features | After Phase 3 (4A sooner with spare capacity: it touches hypr Lua and Settings › Windows only) | 4B needs 2F's shim |
 | 4D README and landing copy | After Phase 3, or sooner with spare capacity (touches README and `docs/` only) | The owner's sign-off on the copy |
 | 5B Live session | Spike any time (touches `iso/` only) | 2F, for Welcome and launcher names |
-| 5C ISO from the repo | After 3A's first packages | 2E, 3A |
+| 5C ISO from the repo | Any time | 2E |
 | 7A Install on Debian | Paused at alpha (`install-debian/`); revisit when the owner reopens it | A new design; 3A |
 
 ---
@@ -177,7 +177,7 @@ Goal: Kaizian builds, installs and runs with nothing fetched from, called on or 
 ## Phase 3 — Kaizian's Own Packages *(Next)*
 
 ### 3A Kaizian's Own Packages
-Kaizian's own files become packages in the signed repo, so the ISO, the install on Debian (Phase 5) and updates all use the same thing:
+Kaizian's own files become packages in the signed repo, so updates and the install on Debian (Phase 7) deliver them. The ISO does not install them: it copies the same files into place, and [debs/check-system.sh](debs/check-system.sh) checks that the packages install exactly what the image copies.
 
 | Package | Contents |
 |---|---|
@@ -194,6 +194,7 @@ Kaizian's own files become packages in the signed repo, so the ISO, the install 
 - [x] **Nothing in `/usr/local`:** packages install to `/usr`. *(2026-12-14: the sources and the image use `/usr` (`/usr/bin`, `/usr/sbin`, `/usr/lib/kaizian`), so `debs/relocated.list` is empty and the build rewrites nothing; the five tree wrappers that only ran the `/usr/local` commands are gone, their help text now in the commands. No migration, as decided on 2026-12-11 (below): `kaizian-core` does not remove the copies alpha installs carry in `/usr/local`; they are reinstalled from a later ISO.)*
 - [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`.
 
+- **The ISO copies the files** (decided 2026-12-14): the image build copies Kaizian's own files from the tree (`chroot/`) and does not install Kaizian's packages. The packages carry the same files.
 - **Alpha installs are not migrated** (decided 2026-12-11): 0.1.x alpha installs keep their copied files and are reinstalled from a 1.0-era ISO; no migration installs the first packages on them.
 
 ### 3B Wallpapers Without Generative AI Art
@@ -256,9 +257,9 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 - [ ] **Live-session rules:** no Factory Restore, snapshots or channel changes; a clear note that changes are lost at shutdown; enough memory checked at boot, with a warning on small VMs.
 
 ### 5C ISO Built from the Signed Repo
-- [ ] The image build installs Kaizian's packages (2E, 3A) from the signed repo instead of copying files, with Debian 13, the repo and the build cache as its only inputs: no live clones or unpinned downloads while the ISO is built.
+- [ ] The image build has Debian 13, the signed repo (2E's extras) and the build cache as its only inputs: no live clones or unpinned downloads while the ISO is built. Kaizian's own files are still copied from the tree, not installed from its packages (decided 2026-12-14, 3A).
 
-**Phase 5 is done when** the ISO install and the live session (including the switch to the installer) install the same packages and pass their tests.
+**Phase 5 is done when** the ISO install and the live session (including the switch to the installer) install the same system and pass their tests.
 
 ---
 

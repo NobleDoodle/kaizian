@@ -2,13 +2,13 @@
 
 Today the image copies Kaizian's own files into place (`chroot/desktop.sh`, `defaults.sh`,
 `look.sh`, `system.sh`), so an installed machine gets a fix only by reinstalling. Phase 3A
-turns those copies into Debian packages in the signed repo, so `kaizian-update`
-(`apt dist-upgrade`) delivers them, and the image, the install on Debian (5A) and the ISO from
-the repo (5C) all install the same packages.
+puts the same files into Debian packages in the signed repo, so `kaizian-update`
+(`apt dist-upgrade`) delivers them and the install on Debian (Phase 7) can use them. The image
+keeps copying the files and does not install these packages (decided 2026-12-14); section 10
+checks that the packages install exactly what the image copies.
 
 **State:** every package below has a recipe and builds (`debs/build.sh system settings
-welcome`). Nothing is published, and the image still copies; switching the image to the
-packages is a `chroot/` change (section 9).
+welcome`). Nothing is published.
 
 **Notation.** `$TREE` is the desktop tree, `/usr/share/kaizian` since rename step 3 (the first
 variable in `chroot/desktop.sh`; the build reads it there). `<old>` and `$OLD` stand for the
@@ -158,7 +158,7 @@ copy is unsupported.
 - **Between Kaizian's packages:** unversioned for now; `>=` the version that introduced what is
   used, once two releases exist.
 
-## 7. Image Steps That Stay in the Image
+## 7. Image Steps the Packages Leave Out
 
 Not harvested, because they need a real machine, a vendor's binary, or the network at install:
 the Debian package set itself (kaizian-desktop's Depends), kernel, firmware, NVIDIA, initramfs
@@ -184,9 +184,6 @@ install identically to the image (section 10). What is left:
 
 ## 9. For the Owner (Outside debs/)
 
-- **The image switching to packages:** `desktop_system`, `defaults_system` and the boot and
-  snapshot steps become `apt-get install kaizian kaizian-snapshots kaizian-boot-limine` plus the
-  steps of section 7; `machine.sh` reads Limine from `/usr/lib/kaizian/limine`.
 - **`yaru-theme-icon` 26.10** in Kaizian's repository (an `all` package from Ubuntu), or Theme
   Sync without the Yaru colors Debian lacks.
 
