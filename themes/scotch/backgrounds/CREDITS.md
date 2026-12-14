@@ -18,3 +18,5 @@ Cropped to 16:9, sized to 3840x2160 and saved as WebP (q80, sharp YUV). Marked �
 - **14-half-moon-pub-herne-hill.webp** — [Inside the Half Moon, Herne Hill.jpg](https://commons.wikimedia.org/wiki/File:Inside_the_Half_Moon,_Herne_Hill.jpg) · Cantabrigian7 · CC BY-SA 4.0
 - **15-wightwick-manor-library.webp** — [Wightwick Manor 2016 014.jpg](https://commons.wikimedia.org/wiki/File:Wightwick_Manor_2016_014.jpg) · Photograph by Mike Peel (www.mikepeel.net). · CC BY-SA 4.0
 - **16-wightwick-manor-stained-glass-window.webp** — [Wightwick Manor 2016 018.jpg](https://commons.wikimedia.org/wiki/File:Wightwick_Manor_2016_018.jpg) · Photograph by Mike Peel (www.mikepeel.net). · CC BY-SA 4.0
+- **17-kilchurn-castle-mist.webp** — [Kilchurn Castle looming out of the mist - geograph.org.uk - 4678243.jpg](https://commons.wikimedia.org/wiki/File:Kilchurn_Castle_looming_out_of_the_mist_-_geograph.org.uk_-_4678243.jpg) · Bill Henderson · CC BY-SA 2.0
+- **18-loch-morlich.webp** — [Loch Morlich in Scotland.jpg](https://commons.wikimedia.org/wiki/File:Loch_Morlich_in_Scotland.jpg) · Caroline Legg · CC BY 2.0

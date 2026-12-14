@@ -205,6 +205,13 @@ Decided by the owner on 2026-12-13: `kaizian-themes` ships no wallpaper made wit
 - [ ] Review every background in `themes/` and record where each came from: artist or photographer, source and license.
 - [ ] Remove every image that was made with generative AI or whose origin cannot be confirmed. Replace it with human-made art or photography under a license that allows redistribution, or ship the theme with fewer backgrounds.
 - [ ] Credit each remaining image's artist and license in NOTICE.
+- *(2026-12-14: removed as AI-generated: kaizian's five (made with an image generator,
+  kaizian_assets/wallpapers/prompt.txt), verdant's and scotch's Gemini images and scotch's
+  "Amber-Green Painting on Woven Linen". Added from Wikimedia Commons, credited in each theme's
+  backgrounds/CREDITS.md: a magenta aurora (kaizian), the Fanal laurel forest (verdant), Kilchurn
+  Castle and Loch Morlich (scotch). Still open: more for kaizian (Unsplash candidates prepared in
+  kaizian_assets/possible-kaizian-theme-opt/prepared), sources for verdant's other 21 and the 74
+  in kaizian-wallpapers, and retaking the kaizian and verdant previews, which show the old images.)*
 
 **Phase 3 is done when** every Kaizian file is installed by a package, `kaizian-update` updates every Kaizian file, and no wallpaper Kaizian ships is generative AI art.
 
