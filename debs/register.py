@@ -6,7 +6,8 @@ packages (decided 2026-12-14). Copied files belong to no package, so apt would n
 them. This writes dpkg's records for the packages built from the same commit, as if dpkg had
 installed them: their status entries, the lists of files they own with checksums, their
 conffiles and maintainer scripts, and their diversions. Nothing in the image is installed or
-changed but the packages' own doc files (/usr/share/doc/<package>), which the image lacks.
+changed but what only the packages have, which the image lacks: their doc files
+(/usr/share/doc/<package>) and their copies of the files they divert (/usr/share/kaizian/diverted).
 From then on, `kaizian-update` (apt dist-upgrade) upgrades them like any package.
 
 It first checks that every path in every package is on the system as the package has it
@@ -100,7 +101,8 @@ class Package:
             die(f"{self.name}: trigger interest would need dpkg's trigger records; not supported")
         self.paths = []          # every path, as dpkg's .list has it
         self.conf_md5 = {}       # conffile -> md5 of the packaged version
-        self.docs = []           # (path, data, mode): the package's doc files the image lacks
+        self.docs = []           # (path, data, mode): files only the package has, which the image
+                                 # lacks: its doc files, and its copies of what it diverts
         self.diverts = []        # paths the package diverts (it ships a copy under DIVERTED)
         self.problems = []       # differences from the system
         self.notes = []
@@ -123,8 +125,11 @@ class Package:
                 st = os.lstat(disk)
             except FileNotFoundError:
                 st = None
+            # Only the package has these: its doc files, and under DIVERTED its copy of each file
+            # it diverts, which the postinst puts in place (checked below against the image's).
+            own_only = p.startswith(f"/usr/share/doc/{self.name}") or p.startswith(DIVERTED + "/") or p == DIVERTED
             if m.isdir():
-                if st is None and p.startswith(f"/usr/share/doc/{self.name}"):
+                if st is None and own_only:
                     self.docs.append((p, None, stat.S_IMODE(m.mode)))
                 elif st is None or not stat.S_ISDIR(st.st_mode):
                     self.problems.append(f"not a folder here: {p}")
@@ -153,7 +158,7 @@ class Package:
             if p in conf:
                 self.conf_md5[p] = md5
             if st is None:
-                if p.startswith(f"/usr/share/doc/{self.name}/") and size == len(content):
+                if own_only and size == len(content):
                     self.docs.append((p, content, stat.S_IMODE(m.mode)))
                 else:
                     self.problems.append(f"missing: {p}")
@@ -161,7 +166,12 @@ class Package:
             if not stat.S_ISREG(st.st_mode):
                 self.problems.append(f"not a file here: {p}")
             elif stat.S_IMODE(st.st_mode) != stat.S_IMODE(m.mode):
-                self.problems.append(f"mode {stat.S_IMODE(st.st_mode):o}, packaged {stat.S_IMODE(m.mode):o}: {p}")
+                # A conffile is the owner's once changed, mode too: dpkg keeps it on upgrade
+                # (the image's Brave profile in /etc/skel, which Brave rewrote as 0600).
+                if p in conf:
+                    self.notes.append(f"conffile changed by the image (dpkg keeps it as changed): {p}")
+                else:
+                    self.problems.append(f"mode {stat.S_IMODE(st.st_mode):o}, packaged {stat.S_IMODE(m.mode):o}: {p}")
             elif (st.st_uid, st.st_gid) != (m.uid, m.gid):
                 self.problems.append(f"owner {st.st_uid}:{st.st_gid}, packaged {m.uid}:{m.gid}: {p}")
             elif st.st_size != size or file_md5(disk) != md5:
@@ -257,7 +267,7 @@ def main(argv):
             print(f"FAIL  {p.name}: ... and {len(p.problems) - 40} more")
         bad += len(p.problems)
         print(f"{'ok  ' if not p.problems else 'FAIL'}  {p.name} {p.version}: {len(p.paths)} paths, "
-              f"{len(p.problems)} differ, {len(p.docs)} doc files to add")
+              f"{len(p.problems)} differ, {len(p.docs)} paths only the package has, to add")
     if bad:
         die(f"{bad} paths differ from the packages: nothing recorded (were they built from this tree?)")
     if check or not todo:

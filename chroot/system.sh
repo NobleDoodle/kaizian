@@ -395,13 +395,15 @@ system_check() {
     [[ -z $rival ]] || die "another notification server is installed: $rival"
     info "all required desktop commands are present"
     # Kaizian's own packages: recorded, and every file still as packaged (but the ones a
-    # machine redraws for its display, debs/redrawn.list).
+    # machine redraws for its display, debs/redrawn.list, and conffiles, which are the
+    # owner's once changed: Brave rewrites its profile in /etc/skel).
     local own changed p
     mapfile -t own < <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/own.list")
     for p in "${own[@]}"; do
         [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$p" 2>/dev/null) == "ii " ]] || die "$p is not recorded as installed"
     done
-    changed=$(dpkg --verify "${own[@]}" 2>&1 | grep -vFf <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/redrawn.list") || true)
+    changed=$(dpkg --verify "${own[@]}" 2>&1 | grep -v '^[^ ]* c /' |
+        grep -vFf <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/redrawn.list") || true)
     [[ -z $changed ]] || die "files of Kaizian's packages changed after they were recorded: $changed"
     info "Kaizian's own packages are recorded, and their files are as packaged"
 }

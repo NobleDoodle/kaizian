@@ -59,8 +59,8 @@ PY_LIST
 
 # 4. The image's way (ROADMAP 3A, decided 2026-12-14): the image copies these files and
 # debs/register.py records the packages as installed. Here: dpkg forgets the installed
-# packages (the files, and what their scripts did, stay; their doc files and diversions go,
-# as the image has none), register.py records them again from the .debs, and dpkg's records
+# packages (the files, and what their scripts did, stay; their doc files, diversions and
+# copies of diverted files go, as the image has none), register.py records them again from the .debs, and dpkg's records
 # must come back as dpkg wrote them. Then an upgrade from those records: a newer build of
 # every package, kaizian-core without one file, must leave what the image has, less that file.
 register_check() {
@@ -82,6 +82,8 @@ register_check() {
         rm -f "$path.distrib"
     done < <(dpkg-divert --list | sed -n 's/^diversion of \(.*\) to .* by \(.*\)$/\1 \2/p')
     for p in "${own[@]}"; do rm -rf "/usr/share/doc/$p" /var/lib/dpkg/info/"$p".*; done
+    # The packages' copies of what they divert: only the packages have them, not the image.
+    rm -rf /usr/share/kaizian/diverted
     python3 -I - "${own[@]}" <<'PY_FORGET'
 import re, sys
 own = set(sys.argv[1:])

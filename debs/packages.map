@@ -151,9 +151,10 @@ kaizian-desktop  /etc/systemd/system/kaizian-art.service
 kaizian-desktop  /etc/systemd/**
 # Brave's repository, as defaults_apps adds it through the package layer (the key checked
 # against pkg/repos/brave.repo's fingerprint at build time): the default browser installs
-# from it.
+# from it. Kaizian's copy of the key has its own name: brave-keyring, which Brave brings,
+# owns /usr/share/keyrings/brave-browser-archive-keyring.gpg.
 kaizian-desktop  /etc/apt/sources.list.d/brave*
-kaizian-desktop  /usr/share/keyrings/brave*
+kaizian-desktop  /usr/share/keyrings/kaizian-brave-archive-keyring.gpg
 # Chromium-family browsers: the policy folders the theming writes into, dark by default
 # (desktop_system_config: install/config/browser-policy.sh, theme-system.sh).
 kaizian-desktop  /etc/chromium/**

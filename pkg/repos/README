@@ -4,7 +4,9 @@ repository, KEY=value lines (never sourced):
   KEY_FPR     its primary key fingerprint: the key is refused unless it matches
   URIS SUITES COMPONENTS ARCH    the deb822 source
   KEYRING     where the key goes (the vendor's own path, so its packages' scripts
-              recognize the source as already there)
+              recognize the source as already there; a Kaizian name where a vendor
+              package owns that path, as brave-keyring does Brave's: kaizian-desktop
+              ships the key the image adds, and two packages cannot own one file)
   SOURCES     the .sources file name (the vendor's own, for the same reason)
   NO_REPO_ADD /etc/default/<file> that stops the package's cron job adding a second,
               conflicting source (Chrome-style packages)
