@@ -258,7 +258,10 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 - [ ] **Live-session rules:** no Factory Restore, snapshots or channel changes; a clear note that changes are lost at shutdown; enough memory checked at boot, with a warning on small VMs.
 
 ### 5C ISO Built from the Signed Repo
-- [ ] The image build has Debian 13, the signed repo (2E's extras) and the build cache as its only inputs: no live clones or unpinned downloads while the ISO is built. Kaizian's own files are still copied from the tree, not installed from its packages (decided 2026-12-14, 3A).
+- [ ] **Sources** (decided 2026-12-14): the image build pulls from Debian and Kaizian's repository; from upstream only what Kaizian does not change, pinned (checksum, commit or key fingerprint): Brave Origin, Mozilla and mise from their repositories, LocalSend's `.deb`, fonts, icon sets, Limine, Voxtype. Kaizian's own files are copied from the tree, not installed from its packages (3A). Installing from the ISO stays offline.
+  - [x] The extras install from Kaizian's repository at the versions the tree pins; the ISO build no longer compiles them (`extras/build.sh`, `pack-extras.sh`) or copies `out/extras`. *(2026-12-14, `09b4eb2`.)*
+  - [ ] Publish `kaizian-zed` and `kaizian-emacs` (the Zed and Emacs presets, until now only copied in): the image build needs them in the repository.
+  - [ ] An image build on the server with both changes (the extras from the repository, the packages recorded).
 
 **Phase 5 is done when** the ISO install and the live session (including the switch to the installer) install the same system and pass their tests.
 
