@@ -10,7 +10,8 @@
 #   live-target.sh user       each owner account: wheel, ~/.config/kaizian, About/screensaver art
 #   live-target.sh defaults   Kaizian's themes, plugins, Buoybar, spacing, font sizes, keybindings
 #   live-target.sh boot       artwork for this display, Plymouth, greetd handoff, initramfs, Limine
-#   live-target.sh extras [name...]   pieces extras/build.sh built on this machine (out/extras), as the image installs them
+#   live-target.sh extras [deb...]    the extras from Kaizian's repository at this tree's versions, as the
+#                             image installs them; or packages built here (debs/pack-extras.sh)
 #   live-target.sh all        all four, in that order
 set -Eeuo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -148,18 +149,13 @@ stage_boot() {
     info "reboot to see the new unlock screen and the handoff"
 }
 
-# Built here with extras/build.sh (out/extras), installed by the image's own function.
+# The image's own function (the extras from Kaizian's repository), or packages built here.
 stage_extras() {
-    local src=$HERE/out/extras tmp n
-    [[ -d $src ]] || die "no $src: run extras/build.sh on this machine first"
-    tmp=$(mktemp -d); mkdir "$tmp/extras-bin"
     if (($#)); then
-        for n in "$@"; do [[ -d $src/$n/root ]] || die "$n is not built in $src"; ln -s "$src/$n" "$tmp/extras-bin/$n"; done
+        apt-get install -y --no-install-recommends "$@" || die "the packages did not install"
     else
-        for n in "$src"/*/; do ln -s "${n%/}" "$tmp/extras-bin/$(basename "$n")"; done
+        desktop_extras
     fi
-    HERE=$tmp desktop_extras
-    rm -rf "$tmp"
     update-desktop-database -q /usr/share/applications 2>/dev/null || true
     gtk-update-icon-cache -q -f /usr/share/icons/hicolor 2>/dev/null || true
 }

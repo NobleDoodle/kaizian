@@ -208,34 +208,6 @@ desktop_wire() {
     # editor). Without it nothing named a folder handler, and xdg-mime fell back to the first
     # desktop entry claiming inode/directory: disktree, which Welcome then showed as the default.
     install -D -m 0644 "$D/applications/mimeapps.list" /usr/share/applications/mimeapps.list
-    # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which
-    # upstream 4.6 uses: given --print-id it opened a terminal at every sign-in. Upstream's
-    # script at a pinned release replaces it (diverted, so Debian updates cannot undo it).
-    local xte_tag=v0.14.4 xte_sha=80d6ea72054089b59356919e0391a1395460788d xte xte_deb
-    local xte_cache=/var/cache/kaizian-build/downloads/xdg-terminal-exec-$xte_tag
-    xte_deb=$(compgen -G "$HERE/extras-debs/xdg-terminal-exec_*.deb" | head -n1 || true)
-    if [[ -n $xte_deb ]]; then
-        # Kaizian's package: Debian's name at a higher version, so apt keeps it in place.
-        if dpkg-divert --list /usr/bin/xdg-terminal-exec | grep -q local; then
-            rm -f /usr/bin/xdg-terminal-exec
-            dpkg-divert --quiet --local --rename --remove /usr/bin/xdg-terminal-exec
-        fi
-        apt-get install -y --no-install-recommends "$xte_deb" >/dev/null || die "xdg-terminal-exec package did not install"
-    elif [[ ${REFRESH_CACHE:-0} != 1 && -s $xte_cache ]]; then
-        info "cache hit: xdg-terminal-exec $xte_tag"
-        dpkg-divert --quiet --local --rename --add /usr/bin/xdg-terminal-exec
-        install -m 0755 "$xte_cache" /usr/bin/xdg-terminal-exec
-    else
-        xte=$(mktemp -d)
-        git clone --quiet --depth 1 --branch "$xte_tag" https://github.com/Vladimir-csp/xdg-terminal-exec "$xte/src"
-        [[ $(git -C "$xte/src" rev-parse HEAD) == "$xte_sha" ]] || die "xdg-terminal-exec $xte_tag is not $xte_sha"
-        dpkg-divert --quiet --local --rename --add /usr/bin/xdg-terminal-exec
-        install -m 0755 "$xte/src/xdg-terminal-exec" /usr/bin/xdg-terminal-exec
-        [[ -d ${xte_cache%/*} ]] && install -m 0755 "$xte/src/xdg-terminal-exec" "$xte_cache"
-        rm -rf "$xte"
-    fi
-    local xte_help; xte_help=$(/usr/bin/xdg-terminal-exec --help 2>&1 || true)
-    [[ $xte_help == *--print-id* ]] || die "xdg-terminal-exec lacks --print-id"
     # Debian starts foot's server in every graphical session; the desktop never uses it.
     systemctl --global disable foot-server.service foot-server.socket 2>/dev/null || true
     install -D -m 0644 -t /usr/lib/environment.d "$D"/environment.d/*.conf
@@ -350,41 +322,39 @@ desktop_fetched() {
 
 }
 
-desktop_extras() {
-    local n
-    # Pieces Debian lacks, built for Debian 13 by extras/build.sh and carried on the ISO.
-    # Packed ones (extras-debs, debs/pack-extras.sh) install as packages, so dpkg owns their
-    # files and Kaizian's repository updates them; the rest bring a staged root/, their Debian
-    # runtime packages (DEPENDS) and file capabilities.
-    local d deps=() debs=() packed=" " deb
-    for deb in "$HERE"/extras-debs/*.deb; do
-        [[ -f $deb ]] || continue
-        debs+=("$deb"); packed+="$(dpkg-deb -f "$deb" Kaizian-Extras-Piece) "
-    done
-    if ((${#debs[@]})); then
-        apt-get install -y --no-install-recommends "${debs[@]}" || die "the extras packages did not install"
-        info "extras as packages: $(for deb in "${debs[@]}"; do dpkg-deb -f "$deb" Package; done | paste -sd' ')"
-    fi
-    for d in "$HERE"/extras-bin/*/; do
-        [[ -d $d/root ]] || continue
-        n=$(basename "$d")
-        [[ $packed == *" $n "* ]] && continue
-        [[ -s $d/DEPENDS ]] && mapfile -t -O "${#deps[@]}" deps < "$d/DEPENDS"
-        cp -a --no-preserve=ownership "$d/root/." /
-        # cp -a brings the build host's modes (a umask 002 checkout makes group-writable files
-        # and folders, /usr itself included): no group or other write on any path it copied.
-        (cd "$d/root" && find . -mindepth 1 ! -type l -perm /022 -printf '%P\0') | (cd / && xargs -0r chmod go-w)
-        if [[ -s $d/SETCAP ]]; then
-            local file caps
-            while read -r file caps; do
-                setcap "$caps" "/$file" || warn "$n: could not set $caps on /$file"
-            done < "$d/SETCAP"
-        fi
-        info "$n $(cat "$d/VERSION" 2>/dev/null)"
-    done
-    ((${#deps[@]})) && { install_available "${deps[@]}" || warn "some runtime packages of the extras failed"; }
-    [[ -d $HERE/extras-bin ]] || warn "no extras-bin on this installer: screensaver, recorder and the migrated apps are missing"
+# The version of an extra in Kaizian's repository, as debs/pack-extras.sh names it: the
+# piece's pinned version (extras/build.sh) and the package revision (debs/extras.list).
+extra_version() {   # extra_version <package>
+    local piece rev v
+    read -r piece _ rev _ < <(awk -v p="$1" '!/^#/ && $2 == p' "$HERE/debs/extras.list")
+    [[ -n $piece ]] || die "$1 is not in debs/extras.list"
+    v=$(bash "$HERE/extras/build.sh" --versions | awk -v n="$piece" '$1 == n { print $2 }')
+    [[ -n $v ]] || die "$piece is not a piece of extras/build.sh"
+    echo "$v-0kaizian$rev"
+}
 
+# Pieces Debian lacks (debs/extras.list), installed from Kaizian's repository at the versions
+# this tree pins, so dpkg owns their files and the repository updates them. The image build
+# compiles nothing: extras/build.sh and debs/pack-extras.sh made them, debs/publish.sh
+# published them (system_kaizian_repo set up the source before this).
+desktop_extras() {
+    local p want=()
+    while read -r _ p _; do
+        want+=("$p=$(extra_version "$p")")
+    done < <(awk '!/^#/ && NF' "$HERE/debs/extras.list")
+    # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which the
+    # desktop uses (given --print-id it opened a terminal at every sign-in); Kaizian's package
+    # has Debian's name at a higher version, so apt keeps it. Earlier images diverted Debian's
+    # aside and copied upstream's script in its place.
+    if dpkg-divert --list /usr/bin/xdg-terminal-exec | grep -q local; then
+        rm -f /usr/bin/xdg-terminal-exec
+        dpkg-divert --quiet --local --rename --remove /usr/bin/xdg-terminal-exec
+    fi
+    log "Kaizian's extras from its repository: ${want[*]}"
+    apt-get install -y --no-install-recommends "${want[@]}" ||
+        die "the extras did not install from Kaizian's repository (published at these versions? debs/publish.sh)"
+    local xte_help; xte_help=$(/usr/bin/xdg-terminal-exec --help 2>&1 || true)
+    [[ $xte_help == *--print-id* ]] || die "xdg-terminal-exec lacks --print-id"
 }
 
 # Vendors' own repositories and releases: mise, Mozilla (firefox), LocalSend.

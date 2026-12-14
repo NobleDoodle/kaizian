@@ -41,22 +41,15 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     fi
     [[ -n $engine ]] || engine=$(command -v podman || command -v docker || true)
     [[ -n $engine ]] || { echo "Needs podman or docker (or run as root on Debian 13)." >&2; exit 1; }
-    # Compiled pieces Debian lacks, built with Debian's toolchain, then the complete system image.
+    # The complete system image (the extras come from Kaizian's repository).
     if [[ ${ROOTFS_REUSE:-} == 1 && -s $OUT/rootfs.squashfs ]]; then
         echo "Reusing $OUT/rootfs.squashfs: $(tr '\n' ' ' < "$OUT/rootfs.info" 2>/dev/null)"
     else
-        "$REPO/extras/build.sh"
         # Kaizian's own packages from this tree: the image copies their files and records
         # them as installed (chroot/system.sh system_own_packages). OWN_DEBS_REUSE=1 keeps the
         # ones in out/debs (the image build checks every file against them).
         if [[ ${OWN_DEBS_REUSE:-} != 1 ]]; then
             KAIZIAN_DEBS_OUT=$OUT/debs PODMAN=${PODMAN:-$engine} "$REPO/debs/build.sh" settings welcome system
-        fi
-        # The extras as Debian packages, which the image installs (needs dpkg-deb on this host).
-        if command -v dpkg-deb >/dev/null; then
-            KAIZIAN_DEBS_OUT=$OUT/debs "$REPO/debs/pack-extras.sh"
-        else
-            echo "no dpkg-deb here: the image copies the extras' files instead of installing packages" >&2
         fi
         "$REPO/image/build.sh" "$OUT"
     fi

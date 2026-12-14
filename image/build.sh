@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Build Kaizian's system image: the complete installed system (packages, kernel, NVIDIA
-# modules, the Kaizian desktop, the extras), packed as one squashfs that
+# modules, the Kaizian desktop, the extras from Kaizian's repository), packed as one squashfs that
 # the ISO carries and install.sh unpacks. Built once per ISO, so installing is a copy.
 #
 #   image/build.sh [outdir]      default ./out -> out/rootfs.squashfs (+ .info)
 #
 # Runs itself in a privileged debian:trixie container (podman, else docker), capped
-# at IMAGE_MEM (default 4g: the NVIDIA modules compile here). Needs out/extras from
-# extras/build.sh. Network is needed here, and only here.
+# at IMAGE_MEM (default 4g: the NVIDIA modules compile here). Needs Kaizian's own packages
+# in out/debs (debs/build.sh settings welcome system). It pulls from Debian and Kaizian's
+# repository, and from upstream only what Kaizian does not change. Network is needed here,
+# and only here: installing from the ISO is offline.
 set -Eeuo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -21,7 +23,6 @@ APT_PROXY=${APT_PROXY:-}
 
 # ---- outside: hand over to a container ---------------------------------------------------
 if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
-    [[ -d $OUT/extras ]] || { echo "No $OUT/extras: run extras/build.sh first." >&2; exit 1; }
     while read -r p; do
         compgen -G "$OUT/debs/${p}_*.deb" >/dev/null ||
             { echo "No $p package in $OUT/debs: run debs/build.sh settings welcome system first (KAIZIAN_DEBS_OUT=$OUT/debs)." >&2; exit 1; }
@@ -81,13 +82,6 @@ debootstrap --arch=amd64 --components=main,contrib,non-free,non-free-firmware \
 mkdir -p "$R/opt/kaizian-installer"
 tar -C /src --exclude=.git --exclude=out --exclude=iso --exclude=tests --exclude='branding/*-source.*' -cf - . |
     tar -C "$R/opt/kaizian-installer" -xf -
-# Only the current pieces: out/extras keeps the folders of retired ones (omacalc, omasnap,
-# omawrite, upstream aether...), and every unpackaged piece here is laid over the system,
-# so a stale one shadowed its packaged successor (/usr/bin/aether) and doubled launchers.
-mkdir -p "$R/opt/kaizian-installer/extras-bin"
-while read -r piece; do
-    if [[ -d /out/extras/$piece ]]; then cp -R "/out/extras/$piece" "$R/opt/kaizian-installer/extras-bin/"; fi
-done < <(bash /src/extras/build.sh --pieces)
 # Kaizian's own packages (debs/build.sh settings welcome system, from this tree): the image
 # copies their files and records these as installed (system_own_packages), so updates reach
 # the copied files.
@@ -97,12 +91,6 @@ while read -r p; do
     [[ ${#f[@]} == 1 && -f ${f[0]} ]] || { echo "No single $p package in out/debs: run debs/build.sh settings welcome system first." >&2; exit 1; }
     cp "${f[0]}" "$R/opt/kaizian-installer/own-debs/"
 done < <(sed 's/#.*//; /^[[:space:]]*$/d' /src/debs/own.list)
-# The extras packed as Debian packages (debs/pack-extras.sh): the image installs these, so
-# dpkg owns their files and updates reach them from Kaizian's repository.
-mkdir -p "$R/opt/kaizian-installer/extras-debs"
-for deb in /out/debs/*.deb; do
-    [[ -f $deb && -n $(dpkg-deb -f "$deb" Kaizian-Extras-Piece 2>/dev/null) ]] && cp "$deb" "$R/opt/kaizian-installer/extras-debs/"
-done
 
 mount --rbind /dev "$R/dev"; mount --make-rslave "$R/dev"
 mount -t proc proc "$R/proc"

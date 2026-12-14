@@ -105,7 +105,7 @@ Only on systems this script converted; an ISO install has neither the command no
 | APT | `apt-get indextargets`: backports, the four components | what `run_apt` adds; read again after the first `apt-get update` |
 | Room | `df /` against 12 GiB; memory against 2 GiB | under 12 GiB **stops** |
 | Accounts | uid 1000–59999 with a home and a login shell; `--user`, else `SUDO_USER`, else the only one | none found **stops** until `--user` |
-| Local pieces | `out/debs/kaizian-*.deb`, `extras-bin/`, `extras-debs/` | which copies are replaced by packages; what is missing |
+| Local pieces | `out/debs/kaizian-*.deb` | which copies are replaced by packages; what is missing |
 | The functions | sources `chroot/*.sh` in a subshell and checks every name in `REUSED` | a missing one **refuses**: the script is out of step with 2D |
 
 ## 3. What Is Reused from 2D (`chroot/system.sh`, `desktop.sh`, `defaults.sh`, `look.sh`)
@@ -128,7 +128,7 @@ system.
 | `desktop_packages`, `desktop_tree`, `desktop_wire`, `desktop_skills` | as is | |
 | `desktop_settings_app`, `desktop_welcome_app` | only without packages | with `out/debs` they are replaced by the 3A packages |
 | `desktop_system_config` | as is | then the SSH rule (owner item 5) |
-| `desktop_fetched`, `desktop_extras`, `desktop_vendor`, `desktop_skel` | as is | extras only if `extras-bin/`/`extras-debs/` are in the checkout |
+| `desktop_fetched`, `desktop_extras`, `desktop_vendor`, `desktop_skel` | as is | the extras from Kaizian's repository (since 2026-12-14) |
 | `desktop_system` | **no** | called step by step to swap two of them for packages (owner item 7) |
 | `defaults_system` | as is | themes, plugins, `/etc/skel` |
 | `look_art_tools` | as is | `system_identity` needs `kaizian-art` |
@@ -174,7 +174,7 @@ Duplicated in the script until `chroot/machine.sh` has functions (owner item 6):
 and installs whatever `debs/build.sh` left in `out/debs` (today `kaizian-settings`,
 `kaizian-welcome`) instead of their copies. Fonts, wallpapers, Brave Origin, LocalSend and the
 vendor repositories are downloaded as the image build downloads them (pinned checksums).
-Ghostty, the screensaver and the other extras come only from `extras-bin/`/`extras-debs/`.
+Ghostty, the screensaver and the other extras come from Kaizian's repository, as in the image.
 
 **After 3A (`--source repo`):** stage 7 is `apt install kaizian` from the channel, and the
 machine-dependent steps stay: APT, repository, snapshots, sign-in, accounts. The checkout is

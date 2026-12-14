@@ -5,13 +5,16 @@
 # (the same sum upstream's packaging uses) or a git tag checked against its commit.
 #
 # Output, per piece, in out/extras/<name>/:
-#   root/      the files, laid out from / (the installer copies this tree into place)
+#   root/      the files, laid out from / (debs/pack-extras.sh packs this tree)
 #   DEPENDS    Debian runtime packages, found from what the binaries link against
 #   VERSION    the pinned version
 #
 #   extras/build.sh [name...]     (podman + sudo; memory-capped; default: all pieces)
-#   extras/build.sh --pieces      the current pieces' names, one per line (image/build.sh
-#                                 copies only these: out/extras keeps folders of retired ones)
+#   extras/build.sh --pieces      the current pieces' names, one per line
+#   extras/build.sh --versions    "<piece> <version>" per line
+#
+# The ISO build does not run this: the image installs the extras from Kaizian's repository
+# (debs/pack-extras.sh packs them, debs/publish.sh publishes them).
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 OUT=$REPO/out/extras
@@ -41,6 +44,12 @@ PIECES=(
 
 if [[ ${1:-} == --pieces ]]; then
     for p in "${PIECES[@]}"; do echo "${p%%|*}"; done
+    exit 0
+fi
+# --versions: "<piece> <version>" per line (the image installs each extra at this version from
+# Kaizian's repository: chroot/desktop.sh extra_version).
+if [[ ${1:-} == --versions ]]; then
+    for p in "${PIECES[@]}"; do IFS='|' read -r n v _ <<<"$p"; echo "$n $v"; done
     exit 0
 fi
 mkdir -p "$OUT"

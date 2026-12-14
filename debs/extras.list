@@ -20,3 +20,5 @@ kaizian-write             kaizian-write         1     editors   Distraction-free
 kaizian-aether            kaizian-aether        1     graphics  Theme designer for the desktop
 kaizian-screensaver       kaizian-screensaver   1     x11       Terminal screensaver
 localsend-controller      kaizian-localsend-controller 1 net   LocalSend receiver for the LocalSend panel
+kaizian-zed               kaizian-zed           1     editors   Zed in the desktop's theme and font (scripts only)
+kaizian-emacs             kaizian-emacs         1     editors   Emacs in the desktop's theme and font (config and scripts)
