@@ -164,7 +164,7 @@ inside() {
         made=$(cd /harvest && find . -mindepth 1 -maxdepth 1 -type d -name 'kaizian-wallpapers-*' -printf '%f\n' | sort)
         listed=$(for entry in $KAIZIAN_STAMPS; do [[ $entry != kaizian-wallpapers-* ]] || echo "${entry%%=*}"; done | sort)
         [[ $made == "$listed" ]] || die "debs/own.list names other wallpaper packages than the themes have: $(comm -3 <(echo "$made") <(echo "$listed") | tr -d '\t' | paste -sd' ') (own.list must name kaizian-wallpapers-<theme> for every theme with wallpapers)"
-        for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDD>.<sha>@<epoch>
+        for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDDhhmmss>.<sha>@<epoch>
             pkg=${entry%%=*}; stamp=${entry#*=}
             [[ -z $KAIZIAN_SYSTEM_ONLY || " $KAIZIAN_SYSTEM_ONLY " == *" $pkg "* ]] || continue
             ver=$KAIZIAN_UPSTREAM+git${stamp%@*}-1kaizian$KAIZIAN_APPS_REV~deb13
@@ -277,11 +277,13 @@ if ((${#apps[@]})); then
     done
     git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "settings and welcome need the git history: build from a clone"
 fi
-# stamp <path...> -> "<YYYYMMDD>.<shortsha> <epoch>" of the last commit touching the paths
+# stamp <path...> -> "<YYYYMMDDhhmmss>.<shortsha> <epoch>" of the last commit touching the paths
+# (UTC). The time keeps two builds of one day in order: by the hash alone a later one could
+# sort lower, and apt would never offer it.
 # stamp_of <git log arguments> -> the same, for the last commit git log picks
 stamp_of() {
     local h
-    h=$(git -C "$REPO" log -1 --format='%cd %ct %H' --date=format:%Y%m%d "$@")
+    h=$(TZ=UTC git -C "$REPO" log -1 --format='%cd %ct %H' --date=format-local:%Y%m%d%H%M%S "$@")
     [[ -n $h ]] || die "no commit matches: $*"
     set -- $h
     echo "$1.${3:0:7} $2"

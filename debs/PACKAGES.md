@@ -40,7 +40,7 @@ memory-capped Debian 13 container:
    its staging root as is: the image's modes, nothing stripped or compressed, `/etc` files as
    conffiles.
 
-Versions follow `KAIZIAN_UPSTREAM+git<date>.<sha>-1kaizian<rev>~deb13`, where the commit is the
+Versions follow `KAIZIAN_UPSTREAM+git<YYYYMMDDhhmmss>.<sha>-1kaizian<rev>~deb13` (the commit's time in UTC, so two builds of one day stay in order), where the commit is the
 last one touching that package's sources: its own folders, the `chroot/` files whose steps
 install it, and the harvest itself (`SYSTEM_SRC` in build.sh). So a desktop fix does not make
 every machine download the themes or icon sets again. A wallpaper package is stamped from its
