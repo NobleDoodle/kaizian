@@ -49,7 +49,9 @@ same name with other checksums), so the list shows its gap at promotion, not on 
 as for every other package, so `debs/promote.sh` moves one build through the channels.
 
 **Faster rebuilds.** A full `build.sh system` takes about 11 minutes on the build server (the
-image's steps, then packing every package, the 239 MB themes among them). `build.sh system` keeps it in `out/harvest/` (`KAIZIAN_HARVEST_OUT`) with `KEY`, a
+image's steps, then packing every package, the 239 MB themes among them). Measured there on
+2026-12-14 (rootless podman): `build.sh settings welcome system` 612 s, `check-apps.sh` 23 s,
+`check-system.sh` 201 s, about 14 minutes in all. `build.sh system` keeps it in `out/harvest/` (`KAIZIAN_HARVEST_OUT`) with `KEY`, a
 hash of every source it reads (`HARVEST_INPUTS` in build.sh: the tree, `chroot/`, `files/`,
 the harvest scripts, the map, `versions.env`...). For a change to the recipes alone (a control
 field, a maintainer script, kaizian-core's pin):
