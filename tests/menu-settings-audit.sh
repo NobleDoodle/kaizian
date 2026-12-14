@@ -418,6 +418,24 @@ if [[ $tree == "$REPO/base" ]]; then
     none "every tool Settings depends on is installed by the image" "${findings%$'\n'}"
 fi
 
+# The same for the menu's own commands: a tool base/bin calls is installed by the image. The webcam
+# recording row showed on a laptop with a camera (udev saw it) and failed, because the webcam list
+# asks v4l2-ctl, which the image never installed (a VM without a camera never showed the row).
+if [[ $tree == "$REPO/base" ]]; then
+    declare -A menu_tool_pkg=(
+        [v4l2-ctl]=v4l-utils [grim]=grim [slurp]=slurp [wl-copy]=wl-clipboard [wl-paste]=wl-clipboard
+        [tesseract]=tesseract-ocr [zbarimg]=zbar-tools [ffmpeg]=ffmpeg [wtype]=wtype [brightnessctl]=brightnessctl
+        [gum]=gum [jq]=jq [socat]=socat [qrencode]=qrencode [notify-send]=libnotify-bin
+    )
+    installs=$(sed 's/#.*//' "$REPO"/chroot/*.sh "$REPO/packages/kaizian-desktop.list")
+    findings=""
+    for tool in "${!menu_tool_pkg[@]}"; do
+        grep -rqlwE -- "$tool" "$REPO/base/bin" || continue
+        grep -qwE -- "${menu_tool_pkg[$tool]}" <<< "$installs" || findings+="$tool (called in base/bin): its package ${menu_tool_pkg[$tool]} is not installed by the image"$'\n'
+    done
+    none "every tool the menu's commands call is installed by the image" "${findings%$'\n'}"
+fi
+
 echo
 ((failures == 0)) && echo "menu-settings-audit: all passed" || echo "menu-settings-audit: $failures failed" >&2
 ((failures == 0))

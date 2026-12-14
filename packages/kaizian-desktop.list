@@ -143,6 +143,7 @@ ufw
 unzip
 upower
 uwsm                              backports
+v4l-utils                                    # v4l2-ctl: the webcam list for recording with a webcam, the camera relay
 vim-tiny
 whois
 wireless-regdb
