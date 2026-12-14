@@ -48,7 +48,11 @@ every machine download the themes or icon sets again. A wallpaper package is sta
 wallpapers alone (the theme's `themes/<theme>/backgrounds`, or the release pin `BG_VER`/`BG_SHA`)
 and its recipe, not from the harvest's sources. Should a list miss a source, a changed
 package would keep its version; `debs/promote.sh` then fails (reprepro refuses a file of the
-same name with other checksums), so the list shows its gap at promotion, not on machines. Provenance fields, `SHA256SUMS` and `ABI.env` are
+same name with other checksums), so the list shows its gap at promotion, not on machines. `Kaizian-Git-Commit` is that same
+commit, not the one the build ran from, so rebuilding an unchanged package gives the same
+file, which the archive already holds (checked 2026-12-14: two builds from different commits
+differed in that field alone). When the packaging changes files without a source change,
+`KAIZIAN_APPS_REV` in `versions.env` goes up. Provenance fields, `SHA256SUMS` and `ABI.env` are
 as for every other package, so `debs/promote.sh` moves one build through the channels.
 
 **Faster rebuilds.** A full `build.sh system` takes about 11 minutes on the build server (the

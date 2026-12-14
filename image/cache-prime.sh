@@ -29,7 +29,7 @@ fetch_if_missing() {
         return 0
     fi
     echo "fetching: $name"
-    curl -fsSL --retry 3 -o "$dst.part" "$url"
+    curl -fsSL --retry 3 --retry-all-errors -o "$dst.part" "$url"
     echo "$sha  $dst.part" | sha256sum -c --quiet -
     chmod 0644 "$dst.part" && mv -f "$dst.part" "$dst"
 }

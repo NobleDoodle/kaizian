@@ -145,6 +145,8 @@ inside() {
         cp -a /apps/$name /build/src/app
         cp -r /debs/recipes/$pkg/debian /build/src/
         export SOURCE_DATE_EPOCH=$KAIZIAN_APP_EPOCH
+        # The commit the version comes from (see the host's stamp), so a rebuild is the same file.
+        export KAIZIAN_GIT_COMMIT=$KAIZIAN_APP_COMMIT
         package $pkg "$ver" "Kaizian's $name app at ${KAIZIAN_APP_STAMP#*.}."
         ;;
     system)
@@ -159,15 +161,17 @@ inside() {
             chown -R "$OWNER" /harvest
         fi
         export KAIZIAN_HARVEST=/harvest KAIZIAN_DEBS=/debs
-        local entry stamp made listed
+        local entry stamp epoch made listed commits=()
         # The wallpaper packages the harvest made (one per theme) must be the ones own.list names.
         made=$(cd /harvest && find . -mindepth 1 -maxdepth 1 -type d -name 'kaizian-wallpapers-*' -printf '%f\n' | sort)
         listed=$(for entry in $KAIZIAN_STAMPS; do [[ $entry != kaizian-wallpapers-* ]] || echo "${entry%%=*}"; done | sort)
         [[ $made == "$listed" ]] || die "debs/own.list names other wallpaper packages than the themes have: $(comm -3 <(echo "$made") <(echo "$listed") | tr -d '\t' | paste -sd' ') (own.list must name kaizian-wallpapers-<theme> for every theme with wallpapers)"
-        for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDDhhmmss>.<sha>@<epoch>
-            pkg=${entry%%=*}; stamp=${entry#*=}
+        for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDDhhmmss>.<sha>@<epoch>@<commit>
+            pkg=${entry%%=*}
+            IFS=@ read -r stamp epoch KAIZIAN_GIT_COMMIT <<<"${entry#*=}"
+            export KAIZIAN_GIT_COMMIT     # the commit the version comes from: a rebuild is the same file
             [[ -z $KAIZIAN_SYSTEM_ONLY || " $KAIZIAN_SYSTEM_ONLY " == *" $pkg "* ]] || continue
-            ver=$KAIZIAN_UPSTREAM+git${stamp%@*}-1kaizian$KAIZIAN_APPS_REV~deb13
+            ver=$KAIZIAN_UPSTREAM+git$stamp-1kaizian$KAIZIAN_APPS_REV~deb13
             mkdir -p "/build/$pkg"
             if [[ $pkg == kaizian-wallpapers-* ]]; then
                 cp -r /debs/recipes/kaizian-wallpapers/debian "/build/$pkg/"
@@ -176,9 +180,9 @@ inside() {
                 cp -r "/debs/recipes/$pkg/debian" "/build/$pkg/"
             fi
             [[ ! -d /harvest/$pkg ]] || ln -s "/harvest/$pkg" "/build/$pkg/stage"
-            SOURCE_DATE_EPOCH=${stamp#*@}; export SOURCE_DATE_EPOCH
-            SRC=/build/$pkg package "$pkg" "$ver" "Kaizian's own files at ${stamp%@*}, as the image installs them."
-            pkgs+=("$pkg"); vers+=("$ver")
+            SOURCE_DATE_EPOCH=$epoch; export SOURCE_DATE_EPOCH
+            SRC=/build/$pkg package "$pkg" "$ver" "Kaizian's own files at $stamp, as the image installs them."
+            pkgs+=("$pkg"); vers+=("$ver"); commits+=("$KAIZIAN_GIT_COMMIT")
         done
         cp /harvest/*.list /harvest/desktop-depends /harvest/wallpaper-depends /out/ 2>/dev/null || true
         ;;
@@ -210,7 +214,7 @@ inside() {
         pkg=${pkgs[i]}; ver=${vers[i]}
         deb=$(echo /build/${pkg}_*.deb)
         [[ $(dpkg-deb -f "$deb" Version) == "$ver" ]] || die "unexpected version in $deb"
-        [[ $(dpkg-deb -f "$deb" Kaizian-Git-Commit) == "$KAIZIAN_GIT_COMMIT" ]] || die "provenance fields are missing from $deb"
+        [[ $(dpkg-deb -f "$deb" Kaizian-Git-Commit) == "${commits[i]:-$KAIZIAN_GIT_COMMIT}" ]] || die "provenance fields are missing from $deb"
         [[ $name != hyprbars ]] || check_hyprbars "$deb"
         rm -f /out/${pkg}_*.deb
         cp "$deb" /out/
@@ -277,18 +281,23 @@ if ((${#apps[@]})); then
     done
     git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "settings and welcome need the git history: build from a clone"
 fi
-# stamp <path...> -> "<YYYYMMDDhhmmss>.<shortsha> <epoch>" of the last commit touching the paths
-# (UTC). The time keeps two builds of one day in order: by the hash alone a later one could
-# sort lower, and apt would never offer it.
+# stamp <path...> -> "<YYYYMMDDhhmmss>.<shortsha> <epoch> <commit>" of the last commit touching
+# the paths (UTC). The time keeps two builds of one day in order: by the hash alone a later one
+# could sort lower, and apt would never offer it. The package records that commit as
+# Kaizian-Git-Commit, not the one the build ran from: a rebuild of an unchanged package is
+# then the same file, which the archive already holds (debs/promote.sh refuses a version
+# whose bytes changed).
 # stamp_of <git log arguments> -> the same, for the last commit git log picks
 stamp_of() {
     local h
     h=$(TZ=UTC git -C "$REPO" log -1 --format='%cd %ct %H' --date=format-local:%Y%m%d%H%M%S "$@")
     [[ -n $h ]] || die "no commit matches: $*"
     set -- $h
-    echo "$1.${3:0:7} $2"
+    echo "$1.${3:0:7} $2 $3"
 }
 stamp() { stamp_of -- "$@"; }
+# own_commit <commit>: with -dirty when the build has uncommitted changes (promote.sh refuses these)
+own_commit() { if [[ $KAIZIAN_GIT_COMMIT == *-dirty ]]; then echo "$1-dirty"; else echo "$1"; fi; }
 app_stamp() { stamp "apps/$1" "debs/recipes/kaizian-$1"; }
 # What the harvest reads (debs/harvest.sh: the image's steps and what they install), so a kept
 # harvest is reused only for the same sources. The recipes are not among them.
@@ -323,24 +332,24 @@ declare -A SYSTEM_SRC=(
 WALLPAPERS=$(sed 's/#.*//' "$REPO/debs/own.list" | grep -o '^ *kaizian-wallpapers-[a-z0-9-]*' | tr -d ' ' || true)
 WALL_SRC="debs/recipes/kaizian-wallpapers debs/recipes/harvested.mk"
 wall_stamp() {   # wall_stamp <theme>
-    local a b
+    local as ae ac bs be bc
     # shellcheck disable=SC2086
     if [[ -d $REPO/themes/$1/backgrounds ]]; then stamp "themes/$1/backgrounds" $WALL_SRC; return; fi
     # shellcheck disable=SC2086
-    a=$(stamp $WALL_SRC)
-    b=$(stamp_of -G '^BG_(VER|SHA)=' -- chroot/desktop.sh)
-    if ((${a#* } >= ${b#* })); then echo "$a"; else echo "$b"; fi
+    read -r as ae ac < <(stamp $WALL_SRC)
+    read -r bs be bc < <(stamp_of -G '^BG_(VER|SHA)=' -- chroot/desktop.sh)
+    if ((ae >= be)); then echo "$as $ae $ac"; else echo "$bs $be $bc"; fi
 }
 system_stamps() {
-    local p s e out=""
+    local p s e c out=""
     for p in kaizian-core kaizian-desktop kaizian-themes kaizian-icon-themes kaizian-plugins kaizian-snapshots kaizian-boot-limine kaizian; do
         # shellcheck disable=SC2086
-        read -r s e < <(stamp ${SYSTEM_SRC[$p]} $HARVEST_SRC "debs/recipes/$p")
-        out+="${out:+ }$p=$s@$e"
+        read -r s e c < <(stamp ${SYSTEM_SRC[$p]} $HARVEST_SRC "debs/recipes/$p")
+        out+="${out:+ }$p=$s@$e@$(own_commit "$c")"
     done
     for p in $WALLPAPERS; do
-        read -r s e < <(wall_stamp "${p#kaizian-wallpapers-}")
-        out+=" $p=$s@$e"
+        read -r s e c < <(wall_stamp "${p#kaizian-wallpapers-}")
+        out+=" $p=$s@$e@$(own_commit "$c")"
     done
     echo "$out"
 }
@@ -362,10 +371,10 @@ if ((${#apps[@]})); then
     tree_export "$REPO" "$SRC_TREE" || die "could not copy the tree's files"
 fi
 for name in "${want[@]}"; do
-    mem=4g; jobs=3 stamp="" epoch="" stamps="" key=""
+    mem=4g; jobs=3 stamp="" epoch="" commit="" stamps="" key=""
     [[ $name != quickshell ]] || { mem=8g; jobs=4; }
     case $name in
-        settings|welcome) mem=2g; read -r stamp epoch < <(app_stamp "$name") ;;
+        settings|welcome) mem=2g; read -r stamp epoch commit < <(app_stamp "$name"); commit=$(own_commit "$commit") ;;
         system)
             mem=${KAIZIAN_SYSTEM_MEM:-2g}; stamps=$(system_stamps); key=$(harvest_key)
             if [[ -n ${KAIZIAN_REUSE_HARVEST:-} ]]; then
@@ -387,7 +396,7 @@ for name in "${want[@]}"; do
         -e KAIZIAN_SYSTEM_ONLY="${KAIZIAN_SYSTEM_ONLY:-}" \
         -e JOBS=$jobs -e OWNER="$owner" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
         -e KAIZIAN_GIT_COMMIT="$KAIZIAN_GIT_COMMIT" -e KAIZIAN_GIT_BRANCH="$KAIZIAN_GIT_BRANCH" \
-        -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" -e KAIZIAN_STAMPS="$stamps" \
+        -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" -e KAIZIAN_APP_COMMIT="$commit" -e KAIZIAN_STAMPS="$stamps" \
         -e KAIZIAN_TREE="${KAIZIAN_TREE:-}" \
         -e KAIZIAN_SHELL_DIR="${KAIZIAN_TREE:+$KAIZIAN_TREE/shell}" \
         -e KAIZIAN_SETTINGS_DIR="${KAIZIAN_SETTINGS_DIR:-}" -e KAIZIAN_WELCOME_DIR="${KAIZIAN_WELCOME_DIR:-}" \

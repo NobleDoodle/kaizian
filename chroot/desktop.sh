@@ -39,7 +39,7 @@ fetch_pinned() {
         cp "$cache_dir/$name" "$dest"
         return 0
     fi
-    curl -fsSL --retry 3 -o "$dest" "$url" && echo "$sha  $dest" | sha256sum -c --quiet - || return 1
+    curl -fsSL --retry 3 --retry-all-errors -o "$dest" "$url" && echo "$sha  $dest" | sha256sum -c --quiet - || return 1
     if [[ -n $name && -d $cache_dir ]]; then
         install -m 0644 "$dest" "$cache_dir/$name.part" && mv -f "$cache_dir/$name.part" "$cache_dir/$name"
     fi
@@ -358,7 +358,7 @@ desktop_vendor() {
     # mise: from its vendor's apt repository, with the desktop's global settings.
     log "mise from $MISE_REPO..."
     tmp=$(mktemp -d)
-    if curl -fsSL --retry 3 -o "$tmp/mise.pub" "$MISE_KEY_URL" &&
+    if curl -fsSL --retry 3 --retry-all-errors -o "$tmp/mise.pub" "$MISE_KEY_URL" &&
         gpg --batch --quiet --homedir "$tmp" --show-keys --with-colons "$tmp/mise.pub" |
             awk -F: '$1 == "fpr" { print $10; exit }' | grep -qx "$MISE_KEY_FPR"; then
         mkdir -p /etc/apt/keyrings
@@ -376,7 +376,7 @@ desktop_vendor() {
     # Nothing from it is installed now; its packages win over Debian's of the same name.
     log "Adding Mozilla's apt repository (firefox)..."
     tmp=$(mktemp -d)
-    if curl -fsSL --retry 3 -o "$tmp/moz.gpg" "$MOZ_KEY_URL" &&
+    if curl -fsSL --retry 3 --retry-all-errors -o "$tmp/moz.gpg" "$MOZ_KEY_URL" &&
         gpg --batch --quiet --homedir "$tmp" --show-keys --with-colons "$tmp/moz.gpg" |
             awk -F: '$1 == "fpr" { print $10; exit }' | grep -qx "$MOZ_KEY_FPR"; then
         mkdir -p /etc/apt/keyrings
