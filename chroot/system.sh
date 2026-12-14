@@ -249,7 +249,7 @@ system_kaizian_repo() {
 kaizian_install() {
     local p v want=()
     for p; do
-        v=$(apt-cache policy "$p" 2>/dev/null | awk '/Candidate:/ { print $2; exit }')
+        v=$(apt-cache policy "$p" 2>/dev/null | awk '/Candidate:/ && v == "" { v = $2 } END { print v }')
         [[ -n $v && $v != "(none)" ]] ||
             die "$p is not in ${SUITE}-kaizian-$KAIZIAN_CHANNEL: publish it to $KAIZIAN_CHANNEL first (debs/publish.sh)"
         want+=("$p=$v")
@@ -279,7 +279,7 @@ system_kaizian_packages() {
     log "Kaizian's packages from $KAIZIAN_CHANNEL: ${#own[@]}, and kaizian-hyprbars..."
     kaizian_install "${own[@]}" kaizian-hyprbars
     for p in "${own[@]}" kaizian-hyprbars; do
-        want=$(apt-cache policy "$p" | awk '/Candidate:/ { print $2; exit }')
+        want=$(apt-cache policy "$p" | awk '/Candidate:/ && v == "" { v = $2 } END { print v }')
         got=$(dpkg-query -W -f '${Version}' "$p" 2>/dev/null || true)
         [[ $got == "$want" ]] || die "$p is $got, the channel holds $want"
     done
