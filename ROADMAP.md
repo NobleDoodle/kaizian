@@ -195,6 +195,7 @@ Kaizian's own files become packages in the signed repo, so updates and the insta
 - [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`.
 
 - **The ISO copies the files** (decided 2026-12-14): the image build copies Kaizian's own files from the tree (`chroot/`) and does not install Kaizian's packages. The packages carry the same files.
+- [ ] **The image records the packages as installed**, so `kaizian-update` updates the copied files: [debs/register.py](debs/register.py) writes dpkg's records for the packages built from the same tree, after checking every file against them ([debs/PACKAGES.md](debs/PACKAGES.md) section 5b). Checked in a container by `debs/check-system.sh`; still to check: an ISO built this way, installed, then updated.
 - **Alpha installs are not migrated** (decided 2026-12-11): 0.1.x alpha installs keep their copied files and are reinstalled from a 1.0-era ISO; no migration installs the first packages on them.
 
 ### 3B Wallpapers Without Generative AI Art

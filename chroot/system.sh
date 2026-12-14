@@ -350,6 +350,23 @@ OSREL
 }
 
 # Services enabled on every machine.
+# Kaizian's own packages, recorded as installed (ROADMAP 3A, decided 2026-12-14). The steps
+# above copied their files; debs/register.py writes dpkg's records for the packages built from
+# the same tree (image/build.sh puts them in own-debs), after checking that every file is as
+# packaged, so kaizian-update upgrades them like any package. Before desktop_resolved: the
+# original of a file a package diverts comes from Debian's archive.
+system_own_packages() {
+    local dir=$HERE/own-debs p f debs=()
+    log "Recording Kaizian's own packages as installed (their files are the image's)..."
+    while read -r p; do
+        f=$(compgen -G "$dir/${p}_*.deb" || true)
+        [[ -n $f && $f != *$'\n'* ]] || die "no single $p package in $dir (image/build.sh copies them from out/debs)"
+        debs+=("$f")
+    done < <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/own.list")
+    python3 -I "$HERE/debs/register.py" "${debs[@]}" || die "Kaizian's packages were not recorded"
+    rm -rf "$dir"
+}
+
 system_services() {
     log "Enabling services..."
     systemctl enable NetworkManager bluetooth power-profiles-daemon fstrim.timer snapper-cleanup.timer kaizian-art.service
@@ -377,6 +394,16 @@ system_check() {
     rival=$(grep -lx 'Name=org.freedesktop.Notifications' /usr/share/dbus-1/services/*.service 2>/dev/null || true)
     [[ -z $rival ]] || die "another notification server is installed: $rival"
     info "all required desktop commands are present"
+    # Kaizian's own packages: recorded, and every file still as packaged (but the ones a
+    # machine redraws for its display, debs/redrawn.list).
+    local own changed p
+    mapfile -t own < <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/own.list")
+    for p in "${own[@]}"; do
+        [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$p" 2>/dev/null) == "ii " ]] || die "$p is not recorded as installed"
+    done
+    changed=$(dpkg --verify "${own[@]}" 2>&1 | grep -vFf <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/redrawn.list") || true)
+    [[ -z $changed ]] || die "files of Kaizian's packages changed after they were recorded: $changed"
+    info "Kaizian's own packages are recorded, and their files are as packaged"
 }
 
 # Seal: the image must not carry anything one machine would share with another, and it

@@ -54,6 +54,7 @@ system_identity
 # Recommends to keep each step's set exact; a desktop missing them shows it (SVG icons,
 # sound profiles, firmware, video playback). Two rounds: Recommends of Recommends.
 look_recommends
+system_own_packages      # Kaizian's own packages, recorded as installed over the copied files
 desktop_resolved         # last thing that needs the network: it takes over resolv.conf
 system_services
 system_check

@@ -13,6 +13,8 @@
 # it carries the whole system prebuilt (image/build.sh -> kaizian/rootfs.squashfs
 # on the medium), so installing is partitioning plus a copy.
 #   ROOTFS_REUSE=1 iso/build.sh   reuse out/rootfs.squashfs instead of rebuilding it
+#   OWN_DEBS_REUSE=1 iso/build.sh keep Kaizian's own packages in out/debs instead of building
+#                                 them from this tree (debs/build.sh settings welcome system)
 #   LIVE_SESSION=1 iso/build.sh   also build the live session ("Try Kaizian" in the boot
 #                                 menu, iso/LIVE-SESSION.md); the install entry stays the default
 set -Eeuo pipefail
@@ -44,6 +46,12 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
         echo "Reusing $OUT/rootfs.squashfs: $(tr '\n' ' ' < "$OUT/rootfs.info" 2>/dev/null)"
     else
         "$REPO/extras/build.sh"
+        # Kaizian's own packages from this tree: the image copies their files and records
+        # them as installed (chroot/system.sh system_own_packages). OWN_DEBS_REUSE=1 keeps the
+        # ones in out/debs (the image build checks every file against them).
+        if [[ ${OWN_DEBS_REUSE:-} != 1 ]]; then
+            KAIZIAN_DEBS_OUT=$OUT/debs PODMAN=${PODMAN:-$engine} "$REPO/debs/build.sh" settings welcome system
+        fi
         # The extras as Debian packages, which the image installs (needs dpkg-deb on this host).
         if command -v dpkg-deb >/dev/null; then
             KAIZIAN_DEBS_OUT=$OUT/debs "$REPO/debs/pack-extras.sh"

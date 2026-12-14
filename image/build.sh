@@ -22,6 +22,10 @@ APT_PROXY=${APT_PROXY:-}
 # ---- outside: hand over to a container ---------------------------------------------------
 if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
     [[ -d $OUT/extras ]] || { echo "No $OUT/extras: run extras/build.sh first." >&2; exit 1; }
+    while read -r p; do
+        compgen -G "$OUT/debs/${p}_*.deb" >/dev/null ||
+            { echo "No $p package in $OUT/debs: run debs/build.sh settings welcome system first (KAIZIAN_DEBS_OUT=$OUT/debs)." >&2; exit 1; }
+    done < <(sed 's/#.*//; /^[[:space:]]*$/d' "$REPO/debs/own.list")
     engine=${CONTAINER_ENGINE:-}
     if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
         engine=$(command -v docker)
@@ -84,6 +88,15 @@ mkdir -p "$R/opt/kaizian-installer/extras-bin"
 while read -r piece; do
     if [[ -d /out/extras/$piece ]]; then cp -R "/out/extras/$piece" "$R/opt/kaizian-installer/extras-bin/"; fi
 done < <(bash /src/extras/build.sh --pieces)
+# Kaizian's own packages (debs/build.sh settings welcome system, from this tree): the image
+# copies their files and records these as installed (system_own_packages), so updates reach
+# the copied files.
+mkdir -p "$R/opt/kaizian-installer/own-debs"
+while read -r p; do
+    f=(/out/debs/"${p}"_*.deb)
+    [[ ${#f[@]} == 1 && -f ${f[0]} ]] || { echo "No single $p package in out/debs: run debs/build.sh settings welcome system first." >&2; exit 1; }
+    cp "${f[0]}" "$R/opt/kaizian-installer/own-debs/"
+done < <(sed 's/#.*//; /^[[:space:]]*$/d' /src/debs/own.list)
 # The extras packed as Debian packages (debs/pack-extras.sh): the image installs these, so
 # dpkg owns their files and updates reach them from Kaizian's repository.
 mkdir -p "$R/opt/kaizian-installer/extras-debs"

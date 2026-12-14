@@ -1,0 +1,12 @@
+# Kaizian's own packages (debs/build.sh settings welcome system): the image copies their
+# files and records them as installed (debs/register.py), so apt updates them.
+kaizian
+kaizian-core
+kaizian-desktop
+kaizian-themes
+kaizian-icon-themes
+kaizian-plugins
+kaizian-snapshots
+kaizian-boot-limine
+kaizian-settings
+kaizian-welcome

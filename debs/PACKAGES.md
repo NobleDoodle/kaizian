@@ -125,6 +125,29 @@ The packages have no migration code: no `preinst` that clears copied folders, no
 `/usr/local` copies, no checksum lists for `/etc` files. Installing a package over an alpha
 copy is unsupported.
 
+## 5b. The Image Records the Packages *(Decided 2026-12-14)*
+
+The image copies Kaizian's files; it does not install these packages. So that apt updates
+those files, the image build then records the packages as installed:
+`chroot/system.sh` `system_own_packages` runs `debs/register.py` on the packages
+`debs/own.list` names, built from the same tree (`iso/build.sh` builds them first;
+`image/build.sh` copies them from `out/debs` into the image). register.py:
+
+1. compares every path of every package with the image (type, mode, owner, checksum, link
+   target) and stops, writing nothing, on any difference. The exceptions: files the machine
+   redraws for its display (`debs/redrawn.list`, as after a real install), and conffiles the
+   image changed (dpkg then keeps the image's version, as for an owner's change);
+2. writes what dpkg would: each package's status entry (with its conffiles' checksums), its
+   file list, checksums, conffiles, maintainer scripts and triggers in `/var/lib/dpkg/info`,
+   its doc files in `/usr/share/doc`, and its diversions (the other package's file aside as
+   `.distrib`, fetched from Debian's archive);
+3. checks `dpkg --audit` and `apt-get check`, and takes everything back out if either fails.
+
+`system_check` then runs `dpkg --verify` on them. From there `kaizian-update` upgrades them
+like any package. `debs/check-system.sh` step 4 proves the records match: it makes dpkg
+forget the installed packages, records them with register.py, compares dpkg's records with
+the ones dpkg wrote, and upgrades to a newer build that drops a file.
+
 ## 6. Depends
 
 - **The desktop package set:** `harvest.sh` turns `packages/kaizian-desktop.list` into
@@ -193,4 +216,5 @@ install identically to the image (section 10). What is left:
 - `debs/check-system.sh`: installs every package in a clean Debian 13 container (the whole
   desktop set comes in through Depends), compares every packaged path with the image's
   (`image.list`: type, mode, checksum, link target), checks the maintainer scripts' effects,
+  records the packages as the image does (section 5b) and upgrades from those records, then
   purges and checks nothing is left.
