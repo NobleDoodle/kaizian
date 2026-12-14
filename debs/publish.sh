@@ -4,6 +4,9 @@
 # that GitHub Pages serves. It never pushes: that last step is yours.
 #
 #   debs/publish.sh build dev | dev test | test stable
+#       --run ID   the packages a CI run built (.github/workflows/packages.yml, its "debs"
+#                  artifact) instead of the build host's out/debs. Give the same run to all three
+#                  steps: each moves exactly the packages that run's manifest names.
 #
 # Where things are comes from ~/.config/kaizian/publish.env (or KAIZIAN_PUBLISH_CONF):
 #   PKG_DIR      the kaizian-pkg checkout here; its apt/ folder is the archive
@@ -11,6 +14,8 @@
 #   BUILD_DIR    its checkout of this repository, with the built packages in out/debs
 #   SIGN_HOST    user@host that keeps the key; SIGN_OPTS   extra ssh options for it
 #   VAULT        the encrypted key file there (a tar with PRIVATE-KEY.asc, locked by gpg)
+#   CI_REPO      owner/name of the GitHub repository whose runs --run reads (default
+#                NobleDoodle/kaizian)
 #
 # The key never leaves SIGN_HOST: the suites' Release files go there and signatures come back.
 set -Eeuo pipefail
@@ -45,7 +50,18 @@ fi
 # ---- here --------------------------------------------------------------------------------
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-(($# == 2)) || die "usage: publish.sh build dev | dev test | test stable"
+run=""
+args=()
+while (($#)); do
+    case $1 in
+        --run) run=${2:?--run needs a CI run id}; shift 2 ;;
+        -*) die "unknown option $1" ;;
+        *) args+=("$1"); shift ;;
+    esac
+done
+set -- "${args[@]}"
+[[ -z $run || $run =~ ^[0-9]+$ ]] || die "--run takes the run's number"
+(($# == 2)) || die "usage: publish.sh [--run ID] build dev | dev test | test stable"
 from=$1 to=${2/#main/stable}
 case "$from $to" in "build dev"|"dev test"|"test stable") ;; *) die "only build -> dev, dev -> test and test -> stable are allowed" ;; esac
 CONF=${KAIZIAN_PUBLISH_CONF:-$HOME/.config/kaizian/publish.env}
@@ -78,12 +94,31 @@ build() { ssh "${bopt[@]}" "$BUILD_HOST" "cd $(printf %q "$BUILD_DIR") && $1"; }
 sync() { rsync -a --delete -e "ssh $BUILD_OPTS" "$1" "$2"; }
 there=$BUILD_HOST:$BUILD_DIR/out/publish/apt/
 
+manifest=""
+if [[ -n $run ]]; then
+    # Only a successful run of the package workflow on dev; its packages carry their commit.
+    CI_REPO=${CI_REPO:-NobleDoodle/kaizian}
+    command -v gh >/dev/null || die "--run needs the GitHub CLI (gh)"
+    info=$(gh run view "$run" -R "$CI_REPO" --json workflowName,headBranch,conclusion,headSha \
+        -q '"\(.workflowName)|\(.headBranch)|\(.conclusion)|\(.headSha)"') || die "no run $run in $CI_REPO"
+    IFS='|' read -r wf branch result sha <<<"$info"
+    [[ $wf == Packages && $branch == dev && $result == success ]] ||
+        die "run $run is $wf on $branch ($result): only a successful Packages run on dev publishes"
+    echo "== packages from CI run $run (dev, ${sha:0:7})"
+    gh run download "$run" -R "$CI_REPO" -n debs -D "$work/ci"
+    [[ -s $work/ci/ABI.env && -s $work/ci/SHA256SUMS ]] || die "run $run's artifact has no ABI.env and SHA256SUMS"
+    (cd "$work/ci" && sha256sum --quiet -c SHA256SUMS) || die "run $run's packages differ from its SHA256SUMS"
+    build "mkdir -p out/ci/$run"
+    sync "$work/ci/" "$BUILD_HOST:$BUILD_DIR/out/ci/$run/"
+    manifest="--manifest out/ci/$run/ABI.env"
+fi
+
 echo "== $from -> $to on the build host"
 mkdir "$work/apt"
 [[ ! -d $PKG_DIR/apt ]] || cp -a "$PKG_DIR/apt/." "$work/apt/"
 build "mkdir -p out/publish/apt"
 sync "$work/apt/" "$there"
-build "KAIZIAN_REPO=\$PWD/out/publish/apt debs/promote.sh $from $to"
+build "KAIZIAN_REPO=\$PWD/out/publish/apt debs/promote.sh $from $to $manifest"
 sync "$there" "$work/apt/"
 
 echo "== signing on the key's host"

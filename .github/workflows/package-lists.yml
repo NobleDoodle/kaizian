@@ -1,0 +1,40 @@
+# When the package lists or the package layer change: every package the image or the install
+# catalog names exists in Debian 13 (or trixie-backports), and kaizian-pkg-* still works.
+name: Package lists
+
+on:
+  push:
+    paths:
+      - packages/**
+      - pkg/**
+      - tests/check-packages.sh
+      - tests/pkg-layer.sh
+      - .github/workflows/package-lists.yml
+  pull_request:
+    paths:
+      - packages/**
+      - pkg/**
+      - tests/check-packages.sh
+      - tests/pkg-layer.sh
+      - .github/workflows/package-lists.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lists:
+    name: Packages exist in Debian 13
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: tests/check-packages.sh
+
+  layer:
+    name: Package layer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: tests/pkg-layer.sh

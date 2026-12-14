@@ -1,0 +1,55 @@
+# Fast checks on every push and pull request. Nothing here builds packages, signs or publishes.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # The same ShellCheck image tests/shellcheck.sh uses locally.
+      - run: SHELLCHECK="docker run --rm -v $PWD:/mnt:ro -w /mnt docker.io/koalaman/shellcheck:stable" tests/shellcheck.sh
+
+  tests:
+    name: Tests (Debian 13)
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 20
+    steps:
+      - name: Tools the tests use
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps >/dev/null
+      - uses: actions/checkout@v4
+      - name: Settings
+        run: bash apps/settings/tests/run.sh
+      - name: Menu and Settings audit
+        run: bash tests/menu-settings-audit.sh
+      - name: Terminal art
+        run: bash tests/term-art.sh
+      - name: Layouts with AI off
+        run: bash tests/layout-ai-off.sh
+
+  plugins:
+    name: Plugin tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # msn-ctrl's suite is left out until its fork-era tests are brought up to date.
+      - run: node --test plugins/org.kaizian.dock/tests/*.test.mjs
