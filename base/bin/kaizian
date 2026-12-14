@@ -2,7 +2,9 @@
 
 set -o pipefail
 
-KAIZIAN_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# The tree's bin folder, also when run as the /usr/bin/kaizian link: /usr/bin is the system
+# folder, where only the real files with a kaizian: header are commands.
+KAIZIAN_BIN_DIR=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
 KAIZIAN_SYSTEM_BIN_DIR="${KAIZIAN_SYSTEM_BIN_DIR-/usr/bin}"
 KAIZIAN_PACKAGED_BIN_DIR="${KAIZIAN_PACKAGED_BIN_DIR:-/usr/share/kaizian/bin}"
 KAIZIAN_BIN_DIRS=("$KAIZIAN_BIN_DIR")
@@ -567,14 +569,33 @@ reset_commands() {
   ROUTE_TO_KEY=() ROUTE_IS_ALIAS=() BINARY_TO_KEY=()
 }
 
+# True when the comment block at the top of a file has a kaizian: line. Builtins only: it
+# runs for each kaizian-* file in the system folder that is not the tree's.
+has_command_metadata() {
+  local line=""
+  local n=0
+
+  while IFS= read -r line && (( n++ < METADATA_SCAN_LIMIT )); do
+    (( n == 1 )) && [[ $line == "#!"* ]] && continue
+    [[ $line =~ ^[[:space:]]*$ ]] && continue
+    [[ $line =~ ^[[:space:]]*# ]] || return 1
+    [[ $line == *"kaizian:"* ]] && return 0
+  done < "$1"
+  return 1
+}
+
 command_file_usable() {
   local dir="$1"
   local file="$2"
 
   [[ -f $file && -x $file ]] || return 1
+  [[ $dir == "$KAIZIAN_BIN_DIR" ]] && return 0
 
   # A dev checkout replaces the runtime commands linked from the packaged tree.
-  [[ $dir == "$KAIZIAN_BIN_DIR" || ! $KAIZIAN_PACKAGED_BIN_DIR/${file##*/} -ef $file ]]
+  [[ $KAIZIAN_PACKAGED_BIN_DIR/${file##*/} -ef $file ]] && return 1
+  # Apps named kaizian-* (Calculator, Snap, Zed, ...) are not commands: in the system
+  # folder, a command says so in its header.
+  has_command_metadata "$file"
 }
 
 resolve_binary_path() {
@@ -1158,9 +1179,6 @@ parse_commands_args() {
     shift
   done
 
-  if [[ $check == "true" ]]; then
-    KAIZIAN_BIN_DIRS=("$KAIZIAN_BIN_DIR")
-  fi
   load_commands
 
   if [[ $check == "true" ]]; then

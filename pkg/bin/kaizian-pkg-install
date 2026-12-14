@@ -1,4 +1,5 @@
 #!/bin/bash
+# kaizian:summary=Pick packages from Debian's archive to install
 # Kaizian's package picker, over Debian's archive.
 fzf_args=(
   --multi

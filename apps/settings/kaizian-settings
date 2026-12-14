@@ -1,4 +1,6 @@
 #!/bin/bash
+# kaizian:summary=Open Settings, optionally at a page
+# kaizian:args=[page]
 # kaizian-settings [page]: opens Settings, or brings the window that is already open
 # to that page (overview, network, lockscreen, displays, ...).
 set -u

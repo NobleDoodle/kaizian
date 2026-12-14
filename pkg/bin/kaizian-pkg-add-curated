@@ -1,4 +1,6 @@
 #!/bin/bash
+# kaizian:summary=Install one of Kaizian's curated apps without a password
+# kaizian:hidden=true
 # Kaizian's package command (see /usr/share/kaizian/pkg/lib.sh).
 source /usr/share/kaizian/pkg/lib.sh
 

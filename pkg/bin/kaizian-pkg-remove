@@ -1,4 +1,5 @@
 #!/bin/bash
+# kaizian:summary=Pick installed packages to remove
 # Kaizian's package remover (packages installed by request).
 fzf_args=(
   --multi

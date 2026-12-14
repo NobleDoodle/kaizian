@@ -1,4 +1,6 @@
 #!/bin/bash
+# kaizian:summary=Minimize a window to the dock or taskbar, and bring it back
+# kaizian:args=<minimize [address]|restore <address>|can-minimize>
 # kaizian-window: minimize a window to the dock or taskbar, and bring it back.
 #
 #   kaizian-window minimize [address]   the active window when given none

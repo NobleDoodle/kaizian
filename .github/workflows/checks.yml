@@ -43,6 +43,8 @@ jobs:
         run: bash tests/layout-ai-off.sh
       - name: IPC handlers deregister on destruction
         run: bash tests/ipc-handlers.sh
+      - name: Every kaizian command has a summary; apps are not commands
+        run: bash tests/commands-metadata.sh
 
   plugins:
     name: Plugin tests

@@ -1,4 +1,6 @@
 #!/bin/bash
+# kaizian:summary=Show or change the layout preset, dock, taskbar and window mode
+# kaizian:args=[state|current|apply <preset>|dock <k> <v>|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>]
 # kaizian-layout — Manage Zorin-style System Layout presets, Kaizian Dock,
 # taskbar bar mode, and default Hyprland window mode.
 set -euo pipefail
