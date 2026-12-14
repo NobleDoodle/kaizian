@@ -65,9 +65,10 @@ look_greetd() {
 }
 
 # Never: the desktop shell does what these do (notifications, OSD, idle, lock, wallpaper,
-# polkit), needrestart would stop apt upgrades with questions, default-mta is a mail server,
-# and Kaizian has no Snap.
-RECS_SKIP='snapd|gnome-software-plugin-snap|default-mta|mail-transport-agent|mako-notifier|dunst|notification-daemon|xfce4-notifyd|swaync|swayosd|hypridle|hyprpaper|hyprlock|hyprpolkitagent|needrestart|x-terminal-emulator|ssh-client'
+# polkit, the launcher: wmenu), needrestart would stop apt upgrades with questions,
+# default-mta is a mail server, and Kaizian has no Snap. foot is a terminal sway recommends;
+# like every app with a choice in Welcome and Settings, it installs only when picked.
+RECS_SKIP='snapd|gnome-software-plugin-snap|default-mta|mail-transport-agent|mako-notifier|dunst|notification-daemon|xfce4-notifyd|swaync|swayosd|hypridle|hyprpaper|hyprlock|hyprpolkitagent|needrestart|x-terminal-emulator|ssh-client|foot|wmenu'
 
 look_recommends() {
     missing_recommends() {
