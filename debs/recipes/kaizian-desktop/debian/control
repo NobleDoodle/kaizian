@@ -9,7 +9,7 @@ Homepage: https://github.com/NobleDoodle/kaizian
 
 Package: kaizian-desktop
 Architecture: all
-Depends: ${misc:Depends}, ${kaizian:DesktopDepends},
+Depends: ${misc:Depends}, ${kaizian:DesktopDepends}, ${kaizian:StepDepends},
  kaizian-core, kaizian-settings, kaizian-welcome, kaizian-themes,
  xdg-terminal-exec (>= 0.14.4), sudo, gawk, passwd, python3, librsvg2-bin
 Recommends: kaizian-plugins, brave-origin, plymouth, plymouth-label, greetd, ufw

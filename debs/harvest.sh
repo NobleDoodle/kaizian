@@ -11,6 +11,8 @@
 #                    edits.list (files of the system the steps changed), units.list (units the
 #                    steps enabled or masked), relocated.list (paths moved out of /usr/local)
 # <out>/desktop-depends   Depends for kaizian-desktop, from packages/kaizian-desktop.list
+# <out>/step-depends      the Debian packages the steps install beyond that set (kaizian-desktop
+#                         depends on them too: the image installs the packages, not the steps)
 #
 # Steps that only make sense on a real machine or need what packages cannot ship stay in the
 # image and are left out here (see PACKAGES.md "Image steps that stay"): the Debian package
@@ -84,12 +86,19 @@ SUITE=trixie MAPPER=root BUILD_CACHE=/nonexistent REFRESH_CACHE=1
 defaults_dictation() { :; }
 defaults_dictation_home() { :; }
 defaults_brave_extensions() { :; }
-# Brave Origin itself comes from Brave's repository at install time, not from Kaizian's.
+# The Debian packages the steps ask for are written down (step-depends, below): the image
+# installs Kaizian's packages instead of running these steps, so kaizian-desktop depends on
+# them. Brave Origin itself comes from Brave's repository, installed by the image (defaults_browser).
+STEP_PKGS=/build/step-packages
+: > "$STEP_PKGS"
+eval "kz_harvest_$(declare -f install_available)"
 install_core() {
     local a=() p
     for p; do [[ $p == brave-origin ]] || a+=("$p"); done
-    ((${#a[@]} == 0)) || apt-get install -y --no-install-recommends "${a[@]}"
+    ((${#a[@]} == 0)) || { printf '%s\n' "${a[@]}" >> "$STEP_PKGS"; apt-get install -y --no-install-recommends "${a[@]}"; }
 }
+install_backports() { printf '%s\n' "$@" >> "$STEP_PKGS"; apt-get install -y --no-install-recommends -t "${SUITE}-backports" "$@"; }
+install_available() { printf '%s\n' "$@" >> "$STEP_PKGS"; kz_harvest_install_available "$@"; }
 
 # The desktop tree, where chroot/desktop.sh puts it (its first /usr/share/<name> variable).
 KAIZIAN_TREE=$(awk -F= '/^[A-Z]+=\/usr\/share\/[a-z]+$/ { print $2; exit }' "$HERE/chroot/desktop.sh")
@@ -153,4 +162,14 @@ done < <(awk '!/^#/ && NF { print $1, ($2 == "backports" ? "backports" : "apt") 
     paste -sd, | sed 's/,/, /g' > "$OUT/desktop-depends"
 
 check_pin "$OUT/desktop-depends" "$HERE/debs/recipes/kaizian-core/debian/kaizian-backports"
+
+# The Debian packages the steps installed themselves (fish, snapper, Theme Sync's Python...),
+# beyond the package set: kaizian-desktop depends on them too, so installing Kaizian's packages
+# brings what running the steps did. Plain names: kaizian-core's pin picks the suite.
+sort -u "$STEP_PKGS" | grep -v '^-' | while read -r p; do
+    pol=$(apt-cache policy "$p" 2>/dev/null)
+    if [[ -n $pol && $pol != *"Candidate: (none)"* ]]; then echo "$p"; fi
+done | grep -vxFf <(tr ',' '\n' < "$OUT/desktop-depends" | sed 's/^ *//; s/ .*//') |
+    paste -sd, | sed 's/,/, /g' > "$OUT/step-depends"
+echo "harvest: step-depends: $(tr ',' '\n' < "$OUT/step-depends" | grep -c .) packages the steps install beyond the package set"
 echo "harvest: done"

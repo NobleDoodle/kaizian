@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Build Kaizian's system image: the complete installed system (packages, kernel, NVIDIA
-# modules, the Kaizian desktop, the extras from Kaizian's repository), packed as one squashfs that
-# the ISO carries and install.sh unpacks. Built once per ISO, so installing is a copy.
+# Build Kaizian's system image: the complete installed system (Debian, kernel, NVIDIA modules,
+# and Kaizian's packages and extras preinstalled from the channel's repository), packed as one
+# squashfs that the ISO carries and install.sh unpacks. Built once per ISO, so installing is a copy.
 #
-#   image/build.sh [outdir]      default ./out -> out/rootfs.squashfs (+ .info)
+#   KAIZIAN_CHANNEL=dev|test|stable image/build.sh [outdir]   default ./out -> out/rootfs.squashfs (+ .info)
 #
 # Runs itself in a privileged debian:trixie container (podman, else docker), capped
-# at IMAGE_MEM (default 4g: the NVIDIA modules compile here). Needs Kaizian's own packages
-# in out/debs (debs/build.sh settings welcome system). It pulls from Debian and Kaizian's
-# repository, and from upstream only what Kaizian does not change. Network is needed here,
-# and only here: installing from the ISO is offline.
+# at IMAGE_MEM (default 4g: the NVIDIA modules compile here). It builds and packs nothing of
+# Kaizian's: the image holds exactly what the channel holds (publish there first,
+# debs/publish.sh). It pulls from Debian and Kaizian's repository, and from upstream only what
+# Kaizian does not change. Network is needed here, and only here: installing from the ISO is
+# offline.
 set -Eeuo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -23,10 +24,6 @@ APT_PROXY=${APT_PROXY:-}
 
 # ---- outside: hand over to a container ---------------------------------------------------
 if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
-    while read -r p; do
-        compgen -G "$OUT/debs/${p}_*.deb" >/dev/null ||
-            { echo "No $p package in $OUT/debs: run debs/build.sh settings welcome system first (KAIZIAN_DEBS_OUT=$OUT/debs)." >&2; exit 1; }
-    done < <(sed 's/#.*//; /^[[:space:]]*$/d' "$REPO/debs/own.list")
     # The tree's files (lib/tree-files.sh), listed here, where git is; the container reads the list.
     # shellcheck source=../lib/tree-files.sh
     . "$REPO/lib/tree-files.sh"
@@ -88,15 +85,6 @@ mkdir -p "$R/opt/kaizian-installer"
 # The tree's files (lib/tree-files.sh: what git tracks, without iso/, any tests/ and the branding
 # sources), listed outside in /out/image-src.list.
 tar -C /src --null -T /out/image-src.list -cf - | tar -C "$R/opt/kaizian-installer" -xf -
-# Kaizian's own packages (debs/build.sh settings welcome system, from this tree): the image
-# copies their files and records these as installed (system_own_packages), so updates reach
-# the copied files.
-mkdir -p "$R/opt/kaizian-installer/own-debs"
-while read -r p; do
-    f=(/out/debs/"${p}"_*.deb)
-    [[ ${#f[@]} == 1 && -f ${f[0]} ]] || { echo "No single $p package in out/debs: run debs/build.sh settings welcome system first." >&2; exit 1; }
-    cp "${f[0]}" "$R/opt/kaizian-installer/own-debs/"
-done < <(sed 's/#.*//; /^[[:space:]]*$/d' /src/debs/own.list)
 
 mount --rbind /dev "$R/dev"; mount --make-rslave "$R/dev"
 mount -t proc proc "$R/proc"

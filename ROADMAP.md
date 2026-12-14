@@ -194,10 +194,10 @@ Kaizian's own files become packages in the signed repo, so updates and the insta
 - [x] **Nothing in `/usr/local`:** packages install to `/usr`. *(2026-12-14: the sources and the image use `/usr` (`/usr/bin`, `/usr/sbin`, `/usr/lib/kaizian`), so `debs/relocated.list` is empty and the build rewrites nothing; the five tree wrappers that only ran the `/usr/local` commands are gone, their help text now in the commands. No migration, as decided on 2026-12-11 (below): `kaizian-core` does not remove the copies alpha installs carry in `/usr/local`; they are reinstalled from a later ISO.)*
 - [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`.
 
-- **The ISO copies the files** (decided 2026-12-14): the image build copies Kaizian's own files from the tree (`chroot/`) and does not install Kaizian's packages. The packages carry the same files.
-- [ ] **The image records the packages as installed**, so `kaizian-update` updates the copied files: [debs/register.py](debs/register.py) writes dpkg's records for the packages built from the same tree, after checking every file against them ([debs/PACKAGES.md](debs/PACKAGES.md) section 5b). Checked in a container by `debs/check-system.sh`; still to check: an ISO built this way, installed, then updated.
+- **The image is built from the channel's repository** (decided 2026-12-14, evening, correcting the morning's reading): the image build installs Kaizian's packages from the channel it is built for (dev, test or stable), exactly as that channel holds them, and builds or copies nothing of Kaizian's. Installing from the ISO copies that finished image to disk, offline. Publishing to the channel comes first, then the ISO.
+- [x] **The image installs Kaizian's packages from the channel** (2026-12-14): `chroot/image.sh` installs every package in `debs/own.list` and `kaizian-hyprbars` at the channel's version (`system_kaizian_boot`, `system_kaizian_packages`); `kaizian-desktop`'s Depends now include every Debian package the image's own steps installed (`step-depends`). `debs/register.py` (recording copied files as installed) is gone, and the ISO build no longer builds packages. Still to check: an image built this way, installed, then updated.
 - [x] **Kaizian's own packages on the dev channel** (2026-12-14, `kaizian-pkg` `0a5281a`): the 10 packages plus one wallpaper package per theme (`73b5c94`: GitHub refuses files over 100 MB, and `kaizian-themes` with every wallpaper was 162 MB). A clean Debian 13 container installs `kaizian` from the live channel. Test and stable on the owner's go-ahead.
-- [ ] **Republishing a rebuilt package whose version did not change**: every build stamps the commit it was built from, so the bytes differ and `debs/promote.sh` refuses it. To check and settle before the next publish of Kaizian's own packages.
+- [x] **Republishing a rebuilt package whose version did not change** (2026-12-14, `0122c00`): each package records the commit its version comes from, so a rebuild is the same file (checked: 37 of 37 identical from a later commit) and the publish keeps the archive's copy.
 - **Alpha installs are not migrated** (decided 2026-12-11): 0.1.x alpha installs keep their copied files and are reinstalled from a 1.0-era ISO; no migration installs the first packages on them.
 
 ### 3B Wallpapers Without Generative AI Art
@@ -269,8 +269,9 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 ### 5C ISO Built from the Signed Repo
 - [ ] **Sources** (decided 2026-12-14): the image build pulls from Debian and Kaizian's repository; from upstream only what Kaizian does not change, pinned (checksum, commit or key fingerprint): Brave Origin, Mozilla and mise from their repositories, LocalSend's `.deb`, fonts, icon sets, Limine, Voxtype. Kaizian's own files are copied from the tree, not installed from its packages (3A). Installing from the ISO stays offline.
   - [x] The extras install from Kaizian's repository at the versions the tree pins; the ISO build no longer compiles them (`extras/build.sh`, `pack-extras.sh`) or copies `out/extras`. *(2026-12-14, `09b4eb2`.)*
-  - [ ] Publish `kaizian-zed` and `kaizian-emacs` (the Zed and Emacs presets, until now only copied in): the image build needs them in the repository.
-  - [ ] An image build on the server with both changes (the extras from the repository, the packages recorded).
+  - [x] Publish `kaizian-zed` and `kaizian-emacs` (the Zed and Emacs presets, until now only copied in). *(2026-12-14, dev: `kaizian-pkg` `bf6159a`.)*
+  - [x] Kaizian's own packages from the repository too: the ISO build builds nothing (decided 2026-12-14; see 3A).
+  - [ ] An image built from the dev channel on the server, then installed and updated.
 
 **Phase 5 is done when** the ISO install and the live session (including the switch to the installer) install the same system and pass their tests.
 

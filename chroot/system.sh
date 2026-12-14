@@ -143,12 +143,12 @@ system_initramfs_config() {
     grep -qs '^CRYPTSETUP=y' /etc/cryptsetup-initramfs/conf-hook || echo 'CRYPTSETUP=y' >> /etc/cryptsetup-initramfs/conf-hook
 }
 
-# Plymouth: the Kaizian splash asks for the disk password.
+# Plymouth (the Kaizian splash asks for the disk password). The theme is kaizian-desktop's: its
+# postinst sets it and draws it (1920x1080; the installer redraws it for the display).
 system_plymouth() {
-    log "Installing Plymouth with the Kaizian theme..."
+    log "Installing Plymouth..."
     install_core plymouth plymouth-themes fonts-cantarell
     install_available plymouth-label || true          # Image.Text in kaizian.script needs the label plugin
-    look_plymouth 1920x1080      # the installer redraws it for the display
 }
 
 # Kernel. Trixie's own (6.12 LTS) by default: NVIDIA 550 in trixie-backports does not
@@ -186,22 +186,12 @@ system_nvidia() {
     fi
 }
 
-# kaizian-core's APT pin (debs/backports-stack.sh writes it): Hyprland's stack from
-# trixie-backports by source package, at trixie's priority, so plain apt (no -t) installs and
-# updates it and everything that links it; every other package stays on trixie. Until the
-# image installs kaizian-core, the image copies the same file to the same place.
-system_backports_pin() {
-    install -D -m 0644 "$HERE/debs/recipes/kaizian-core/debian/kaizian-backports" \
-        /etc/apt/preferences.d/kaizian-backports
-}
-
 # Desktop base: Hyprland + uwsm (trixie-backports, through the pin), audio, network.
 system_desktop_base() {
     log "Installing Hyprland, audio, network and power..."
-    # Plain apt, as a machine installed from Kaizian's packages: the pin brings Hyprland's
-    # stack (newer libpipewire, Mesa, xkbcommon...) from backports, the rest from trixie.
-    system_backports_pin
-    apt-get update
+    # Plain apt, as on every Kaizian machine: kaizian-core's pin (system_kaizian_boot) brings
+    # Hyprland's stack (newer libpipewire, Mesa, xkbcommon...) from backports, the rest from trixie.
+    [[ -f /etc/apt/preferences.d/kaizian-backports ]] || die "no kaizian-core backports pin"
     install_core hyprland uwsm xdg-desktop-portal-hyprland \
         pipewire-audio pipewire-alsa pipewire-pulse pulseaudio-utils wireplumber \
         greetd network-manager bluez power-profiles-daemon upower polkitd pkexec qt6-wayland \
@@ -224,11 +214,11 @@ system_desktop_base() {
     # with the live layer (iso/live/layer.sh), so it never reaches an installed system.
 }
 
-# Kaizian's APT repository (key checked against debs/versions.env), the channel, and the
-# ABI-locked kaizian-hyprbars. Needs KAIZIAN_CHANNEL and KAIZIAN_APT_URL.
+# Kaizian's APT repository (key checked against debs/versions.env) and the channel the image is
+# built from. Needs KAIZIAN_CHANNEL and KAIZIAN_APT_URL.
 system_kaizian_repo() {
-    local key_asc key_tmp got_fpr want_fpr installed_hypr cand_hyprbars
-    log "Configuring Kaizian APT repository ($KAIZIAN_CHANNEL) and installing kaizian-hyprbars..."
+    local key_asc key_tmp got_fpr want_fpr
+    log "Configuring Kaizian's APT repository ($KAIZIAN_CHANNEL)..."
     mkdir -p /etc/kaizian /etc/apt/sources.list.d /etc/apt/preferences.d /usr/share/keyrings
     # shellcheck source=../debs/versions.env
     source "$HERE/debs/versions.env"
@@ -251,12 +241,48 @@ system_kaizian_repo() {
     [[ $(bash "$HERE/bin/kaizian-channel" current) == "$KAIZIAN_CHANNEL" ]] || die "the $KAIZIAN_CHANNEL channel was not set"
 
     apt-get update -o APT::Update::Error-Mode=any
-    if ! apt-get install -y --no-install-recommends kaizian-archive-keyring kaizian-hyprbars; then
-        installed_hypr=$(dpkg-query -W -f='${Version}' hyprland 2>/dev/null || echo none)
-        cand_hyprbars=$(apt-cache policy kaizian-hyprbars 2>/dev/null | awk '/Candidate:/ { print $2; exit }' || echo none)
-        die "failed to install kaizian-archive-keyring / kaizian-hyprbars from ${SUITE}-kaizian-${KAIZIAN_CHANNEL} (hyprland=$installed_hypr, kaizian-hyprbars candidate=$cand_hyprbars). Run debs/check-hyprland-bp.sh --check or promote matching packages to $KAIZIAN_CHANNEL first."
-    fi
+}
+
+# kaizian_install <package...>: Kaizian's packages from the channel, each at the version the
+# channel holds; the build stops if the channel lacks one. The image is exactly what the channel
+# holds: nothing of Kaizian's is built or copied here (decided 2026-12-14).
+kaizian_install() {
+    local p v want=()
+    for p; do
+        v=$(apt-cache policy "$p" 2>/dev/null | awk '/Candidate:/ { print $2; exit }')
+        [[ -n $v && $v != "(none)" ]] ||
+            die "$p is not in ${SUITE}-kaizian-$KAIZIAN_CHANNEL: publish it to $KAIZIAN_CHANNEL first (debs/publish.sh)"
+        want+=("$p=$v")
+    done
+    apt-get install -y --no-install-recommends "${want[@]}" ||
+        die "Kaizian's packages did not install from ${SUITE}-kaizian-$KAIZIAN_CHANNEL: ${want[*]}"
+}
+
+# Limine and its kernel and initramfs hooks (kaizian-boot-limine, with kaizian-core and its
+# backports pin), before the kernel, so the first kernel install already has the hooks (they do
+# nothing in the image: no ESP is mounted while it is built).
+system_kaizian_boot() {
+    log "Kaizian's boot packages from $KAIZIAN_CHANNEL..."
+    kaizian_install kaizian-boot-limine
+    [[ -s /usr/lib/kaizian/limine/BOOTX64.EFI && -f /etc/apt/preferences.d/kaizian-backports ]] ||
+        die "kaizian-boot-limine and kaizian-core did not bring Limine and the backports pin"
     apt-get update -o APT::Update::Error-Mode=any
+}
+
+# Every package of Kaizian's (debs/own.list) and the ABI-locked kaizian-hyprbars, from the
+# channel. kaizian-desktop's Depends bring the desktop's Debian package set and everything the
+# steps that built the packages installed; their maintainer scripts do what those steps did
+# (units, the splash theme, the login manager, alternatives).
+system_kaizian_packages() {
+    local own=() p want got
+    mapfile -t own < <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/own.list")
+    log "Kaizian's packages from $KAIZIAN_CHANNEL: ${#own[@]}, and kaizian-hyprbars..."
+    kaizian_install "${own[@]}" kaizian-hyprbars
+    for p in "${own[@]}" kaizian-hyprbars; do
+        want=$(apt-cache policy "$p" | awk '/Candidate:/ { print $2; exit }')
+        got=$(dpkg-query -W -f '${Version}' "$p" 2>/dev/null || true)
+        [[ $got == "$want" ]] || die "$p is $got, the channel holds $want"
+    done
 }
 
 # Portals, firmware updates, the Recommends a desktop needs, PipeWire's user units, zram.
@@ -345,28 +371,9 @@ OSREL
     echo "$KAIZIAN_VERSION" > /etc/kaizian/version
     printf 'Kaizian \\n \\l\n\n' > /etc/issue
     echo 'Kaizian' > /etc/issue.net
-    /usr/lib/kaizian/kaizian-art mark 256 /usr/share/pixmaps/kaizian.png
-    put hw-report.sh /usr/share/kaizian/hw-report.sh   # hardware-test report (bash /usr/share/kaizian/hw-report.sh)
 }
 
 # Services enabled on every machine.
-# Kaizian's own packages, recorded as installed (ROADMAP 3A, decided 2026-12-14). The steps
-# above copied their files; debs/register.py writes dpkg's records for the packages built from
-# the same tree (image/build.sh puts them in own-debs), after checking that every file is as
-# packaged, so kaizian-update upgrades them like any package. Before desktop_resolved: the
-# original of a file a package diverts comes from Debian's archive.
-system_own_packages() {
-    local dir=$HERE/own-debs p f debs=()
-    log "Recording Kaizian's own packages as installed (their files are the image's)..."
-    while read -r p; do
-        f=$(compgen -G "$dir/${p}_*.deb" || true)
-        [[ -n $f && $f != *$'\n'* ]] || die "no single $p package in $dir (image/build.sh copies them from out/debs)"
-        debs+=("$f")
-    done < <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/own.list")
-    python3 -I "$HERE/debs/register.py" "${debs[@]}" || die "Kaizian's packages were not recorded"
-    rm -rf "$dir"
-}
-
 system_services() {
     log "Enabling services..."
     systemctl enable NetworkManager bluetooth power-profiles-daemon fstrim.timer snapper-cleanup.timer kaizian-art.service
@@ -394,18 +401,18 @@ system_check() {
     rival=$(grep -lx 'Name=org.freedesktop.Notifications' /usr/share/dbus-1/services/*.service 2>/dev/null || true)
     [[ -z $rival ]] || die "another notification server is installed: $rival"
     info "all required desktop commands are present"
-    # Kaizian's own packages: recorded, and every file still as packaged (but the ones a
+    # Kaizian's own packages: installed, and every file still as packaged (but the ones a
     # machine redraws for its display, debs/redrawn.list, and conffiles, which are the
     # owner's once changed: Brave rewrites its profile in /etc/skel).
     local own changed p
     mapfile -t own < <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/own.list")
     for p in "${own[@]}"; do
-        [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$p" 2>/dev/null) == "ii " ]] || die "$p is not recorded as installed"
+        [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$p" 2>/dev/null) == "ii " ]] || die "$p is not installed"
     done
     changed=$(dpkg --verify "${own[@]}" 2>&1 | grep -v '^[^ ]* c /' |
         grep -vFf <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/redrawn.list") || true)
-    [[ -z $changed ]] || die "files of Kaizian's packages changed after they were recorded: $changed"
-    info "Kaizian's own packages are recorded, and their files are as packaged"
+    [[ -z $changed ]] || die "files of Kaizian's packages changed after they were installed: $changed"
+    info "Kaizian's own packages are installed, and their files are as packaged"
 }
 
 # Seal: the image must not carry anything one machine would share with another, and it
@@ -431,7 +438,9 @@ system_seal() {
         echo "channel=$KAIZIAN_CHANNEL"
         echo "base=in-tree"
         echo "kernel=$KERNEL_VERSION"
-        echo "limine=$LIMINE_VERSION"
+        echo "limine=$(cat /usr/lib/kaizian/limine/VERSION 2>/dev/null)"
+        # Kaizian's packages as the channel held them when the image was built.
+        dpkg-query -W -f 'package=${Package} ${Version}\n' $(sed 's/#.*//' "$HERE/debs/own.list") kaizian-hyprbars
     } > /etc/kaizian/image
     log "Image stage done."
 }

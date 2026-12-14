@@ -1,14 +1,14 @@
 # Kaizian's Own Packages (Phase 3A)
 
-Today the image copies Kaizian's own files into place (`chroot/desktop.sh`, `defaults.sh`,
-`look.sh`, `system.sh`), so an installed machine gets a fix only by reinstalling. Phase 3A
-puts the same files into Debian packages in the signed repo, so `kaizian-update`
-(`apt dist-upgrade`) delivers them and the install on Debian (Phase 7) can use them. The image
-keeps copying the files and does not install these packages (decided 2026-12-14); section 10
-checks that the packages install exactly what the image copies.
+Kaizian's own files are Debian packages in the signed repo, built from the image's own steps
+(`chroot/desktop.sh`, `defaults.sh`, `look.sh`, `system.sh`, run by `debs/harvest.sh`), so
+`kaizian-update` (`apt dist-upgrade`) delivers them and the install on Debian (Phase 7) can use
+them. The image build installs them from the channel's repository and builds nothing itself
+(decided 2026-12-14, section 5b); section 10 checks that the packages install exactly what
+those steps make.
 
 **State:** every package below has a recipe and builds (`debs/build.sh system settings
-welcome`). All 37 (with the 27 `kaizian-wallpapers-<theme>`) are on the dev channel since
+welcome`); the image installs them from the channel (section 5b). All 37 (with the 27 `kaizian-wallpapers-<theme>`) are on the dev channel since
 2026-12-14 (`kaizian-pkg` `0a5281a`, built from `73b5c94`); not yet on test or stable.
 
 **Notation.** `$TREE` is the desktop tree, `/usr/share/kaizian` since rename step 3 (the first
@@ -133,28 +133,18 @@ The packages have no migration code: no `preinst` that clears copied folders, no
 `/usr/local` copies, no checksum lists for `/etc` files. Installing a package over an alpha
 copy is unsupported.
 
-## 5b. The Image Records the Packages *(Decided 2026-12-14)*
+## 5b. The Image Installs the Packages From the Channel (Decided 2026-12-14)
 
-The image copies Kaizian's files; it does not install these packages. So that apt updates
-those files, the image build then records the packages as installed:
-`chroot/system.sh` `system_own_packages` runs `debs/register.py` on the packages
-`debs/own.list` names, built from the same tree (`iso/build.sh` builds them first;
-`image/build.sh` copies them from `out/debs` into the image). register.py:
-
-1. compares every path of every package with the image (type, mode, owner, checksum, link
-   target) and stops, writing nothing, on any difference. The exceptions: files the machine
-   redraws for its display (`debs/redrawn.list`, as after a real install), and conffiles the
-   image changed (dpkg then keeps the image's version, as for an owner's change);
-2. writes what dpkg would: each package's status entry (with its conffiles' checksums), its
-   file list, checksums, conffiles, maintainer scripts and triggers in `/var/lib/dpkg/info`,
-   its doc files in `/usr/share/doc`, and its diversions (the other package's file aside as
-   `.distrib`, fetched from Debian's archive);
-3. checks `dpkg --audit` and `apt-get check`, and takes everything back out if either fails.
-
-`system_check` then runs `dpkg --verify` on them. From there `kaizian-update` upgrades them
-like any package. `debs/check-system.sh` step 4 proves the records match: it makes dpkg
-forget the installed packages, records them with register.py, compares dpkg's records with
-the ones dpkg wrote, and upgrades to a newer build that drops a file.
+The image build installs every package in `debs/own.list`, and `kaizian-hyprbars`, from the
+repository of the channel it is built for (`KAIZIAN_CHANNEL`: dev, test or stable), each at the
+version that channel holds (`chroot/system.sh` `system_kaizian_boot` and `system_kaizian_packages`).
+Nothing of Kaizian's is built or copied by the ISO build: publish to the channel first, then
+build the ISO for it. `kaizian-desktop`'s Depends bring the desktop's Debian package set and
+every Debian package the image's own steps installed (`step-depends`, written by the harvest);
+the maintainer scripts do what those steps did. Beside the packages the image adds only what
+vendors provide (`defaults_image`: Yaru's icons, Brave Origin and its first run, dictation;
+`desktop_vendor`: mise, Mozilla, LocalSend). `/etc/kaizian/image` records each installed
+package's version. Installing from the ISO copies that image to disk, offline.
 
 ## 6. Depends
 

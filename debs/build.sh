@@ -184,7 +184,7 @@ inside() {
             SRC=/build/$pkg package "$pkg" "$ver" "Kaizian's own files at $stamp, as the image installs them."
             pkgs+=("$pkg"); vers+=("$ver"); commits+=("$KAIZIAN_GIT_COMMIT")
         done
-        cp /harvest/*.list /harvest/desktop-depends /harvest/wallpaper-depends /out/ 2>/dev/null || true
+        cp /harvest/*.list /harvest/desktop-depends /harvest/step-depends /harvest/wallpaper-depends /out/ 2>/dev/null || true
         ;;
     keyring)
         pkg=kaizian-archive-keyring

@@ -1,5 +1,5 @@
-# Kaizian's own packages (debs/build.sh settings welcome system): the image copies their
-# files and records them as installed (debs/register.py), so apt updates them.
+# Kaizian's own packages (debs/build.sh settings welcome system): the image build installs every
+# one from the channel's repository (chroot/system.sh system_kaizian_packages), so apt updates them.
 kaizian
 kaizian-core
 kaizian-desktop

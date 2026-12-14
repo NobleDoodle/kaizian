@@ -13,8 +13,8 @@
 # it carries the whole system prebuilt (image/build.sh -> kaizian/rootfs.squashfs
 # on the medium), so installing is partitioning plus a copy.
 #   ROOTFS_REUSE=1 iso/build.sh   reuse out/rootfs.squashfs instead of rebuilding it
-#   OWN_DEBS_REUSE=1 iso/build.sh keep Kaizian's own packages in out/debs instead of building
-#                                 them from this tree (debs/build.sh settings welcome system)
+#   KAIZIAN_CHANNEL=dev|test|stable   the channel the image installs Kaizian's packages from
+#                                 (default stable); the ISO build builds no package
 #   LIVE_SESSION=1 iso/build.sh   also build the live session ("Try Kaizian" in the boot
 #                                 menu, iso/LIVE-SESSION.md); the install entry stays the default
 set -Eeuo pipefail
@@ -46,16 +46,11 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     fi
     [[ -n $engine ]] || engine=$(command -v podman || command -v docker || true)
     [[ -n $engine ]] || { echo "Needs podman or docker (or run as root on Debian 13)." >&2; exit 1; }
-    # The complete system image (the extras come from Kaizian's repository).
+    # The complete system image: Kaizian's packages and extras from the channel's repository.
     if [[ ${ROOTFS_REUSE:-} == 1 && -s $OUT/rootfs.squashfs ]]; then
         echo "Reusing $OUT/rootfs.squashfs: $(tr '\n' ' ' < "$OUT/rootfs.info" 2>/dev/null)"
     else
-        # Kaizian's own packages from this tree: the image copies their files and records
-        # them as installed (chroot/system.sh system_own_packages). OWN_DEBS_REUSE=1 keeps the
-        # ones in out/debs (the image build checks every file against them).
-        if [[ ${OWN_DEBS_REUSE:-} != 1 ]]; then
-            KAIZIAN_DEBS_OUT=$OUT/debs PODMAN=${PODMAN:-$engine} "$REPO/debs/build.sh" settings welcome system
-        fi
+        # Kaizian's packages come preinstalled from the channel's repository (chroot/image.sh).
         "$REPO/image/build.sh" "$OUT"
     fi
     # live-build's chroot needs device nodes (/dev/null, /dev/pts). A container's own

@@ -51,16 +51,24 @@ defaults_themes() {
 }
 
 # What Theme Sync's engine uses: Debian's packages, adw-gtk3 and Reversal from upstream.
-defaults_chroma_deps() {
-    log "Theme Sync: its engine and what it uses..."
-    install_available jq python3 python3-pil python3-numpy python3-plyvel \
-        adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of Theme Sync's packages failed"
+# defaults_yaru: Yaru's icons from Ubuntu's pinned .deb (newer than Debian's), which Theme Sync
+# draws on. A vendor package, not Kaizian's: the image installs it beside Kaizian's packages.
+defaults_yaru() {
     local tmp; tmp=$(mktemp -d)
     if fetch_pinned "$YARU_DEB" "$YARU_SHA" "$tmp/yaru.deb"; then
         apt-get install -y --no-install-recommends --allow-downgrades "$tmp/yaru.deb" >/dev/null || die "Yaru icons did not install"
     else
         die "Yaru icons: download failed or checksum mismatch"
     fi
+    rm -rf "$tmp"
+}
+
+defaults_chroma_deps() {
+    log "Theme Sync: its engine and what it uses..."
+    install_available jq python3 python3-pil python3-numpy python3-plyvel \
+        adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of Theme Sync's packages failed"
+    defaults_yaru
+    local tmp; tmp=$(mktemp -d)
     if fetch_pinned "https://github.com/lassekongo83/adw-gtk3/releases/download/$ADW_GTK3_VER/adw-gtk3$ADW_GTK3_VER.tar.xz" \
         "$ADW_GTK3_SHA" "$tmp/adw.tar.xz"; then
         tar --no-same-owner -xJf "$tmp/adw.tar.xz" -C /usr/share/themes
@@ -242,13 +250,29 @@ PY
 
 # defaults_apps: the default browser and shell, installed in the image (the terminal,
 # Ghostty, comes with the extras).
+# defaults_image: what the image adds beside Kaizian's packages, from vendors: Yaru's icons,
+# Brave Origin, dictation (Voxtype, off), and Brave's first run in the new-account profile.
+# The steps that build Kaizian's packages leave these out (debs/harvest.sh).
+defaults_image() {
+    defaults_yaru
+    defaults_browser
+    defaults_dictation
+    defaults_dictation_home /etc/skel
+    defaults_brave_extensions /etc/skel/.config/BraveSoftware/Brave-Origin
+}
+
+# defaults_browser: Brave Origin from Brave's repository (its source and key are kaizian-desktop's).
+defaults_browser() {
+    install_core brave-origin >/dev/null || die "Brave Origin did not install"
+}
+
 defaults_apps() {
     log "Default apps: Brave Origin, fish..."
     install_core fish >/dev/null || die "fish did not install"
     # Brave's repository through the package layer, as "kaizian install browser" adds it.
     KZ_PKG_DIR=/usr/share/kaizian/pkg bash -c 'source /usr/share/kaizian/pkg/lib.sh && kz_repo_ensure brave' ||
         die "Brave's apt repository was not added"
-    install_core brave-origin >/dev/null || die "Brave Origin did not install"
+    defaults_browser
     install -d -m 0755 -o root -g root /etc/brave/policies/managed /etc/brave/policies/recommended
     cat > /etc/brave/policies/managed/kaizian-extensions.json <<'JSON'
 {

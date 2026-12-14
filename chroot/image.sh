@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runs INSIDE the Kaizian system image while the ISO is built (image/build.sh), never on
 # the machine being installed. Everything that is the same on every machine happens
-# here: packages, kernel, firmware, NVIDIA modules, the Kaizian desktop,
-# the extras, Limine, Plymouth, snapper, the OS identity. The installer then only
-# unpacks this image and runs chroot/machine.sh.
+# here: Debian, the kernel, firmware, NVIDIA modules, and Kaizian's packages and extras from
+# the channel's repository, exactly as the channel holds them (nothing of Kaizian's is built
+# or copied: decided 2026-12-14), then what vendors provide. The installer then only unpacks
+# this image and runs chroot/machine.sh.
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C
 
@@ -30,31 +31,28 @@ KAIZIAN_CHANNEL=${KAIZIAN_CHANNEL/#main/stable}
 KAIZIAN_APT_URL=${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}
 BUILD_CACHE=/var/cache/kaizian-build
 
-# The steps, in order (chroot/system.sh, desktop.sh, defaults.sh, look.sh). Boot tooling
-# comes before the kernel, so the first kernel install already has the Limine hooks.
+# The steps, in order (chroot/system.sh, desktop.sh, defaults.sh, look.sh). Kaizian's boot
+# package comes before the kernel, so the first kernel install already has the Limine hooks.
 system_no_initramfs
 system_apt
-system_cmdline
-system_boot_hooks
-system_limine
+system_kaizian_repo      # Kaizian's repository and the channel the image is built from
+system_kaizian_boot      # kaizian-boot-limine (with kaizian-core and its backports pin)
 system_firmware
 system_initramfs_config
 system_plymouth
 system_kernel
 system_nvidia
 system_desktop_base
-system_kaizian_repo
+system_kaizian_packages  # every package of Kaizian's, at the channel's version
 system_desktop_extras
-desktop_system           # the desktop: packages, the desktop tree, system files, /etc/skel
-defaults_system          # Kaizian's themes, plugins and settings
-system_greetd
-system_snapper
+desktop_extras           # the extras, from Kaizian's repository
+desktop_vendor           # mise, Mozilla, LocalSend
+defaults_image           # Yaru's icons, Brave Origin and its first run, dictation
 system_identity
 # Recommends: everything Debian recommends for what is installed. Installs above skip
 # Recommends to keep each step's set exact; a desktop missing them shows it (SVG icons,
 # sound profiles, firmware, video playback). Two rounds: Recommends of Recommends.
 look_recommends
-system_own_packages      # Kaizian's own packages, recorded as installed over the copied files
 desktop_resolved         # last thing that needs the network: it takes over resolv.conf
 system_services
 system_check

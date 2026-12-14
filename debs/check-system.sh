@@ -6,8 +6,9 @@
 #      packages were built) is there, with the same type, mode, content and link target;
 #   2. what the maintainer scripts do is done (sudo rules parse, the wheel group, umask 022,
 #      the units the image enables or masks), and kaizian-core's trixie-backports pin works
-#      (everything installs with plain apt, kaizian-core first, as an installer does);
-#   3. after apt purge of Kaizian's packages, none of their files or links is left.
+#      (everything installs with plain apt, kaizian-core first, as the image build does);
+#   3. an update (a newer build of every package, one file dropped) leaves the same files, less that one;
+#   4. after apt purge of Kaizian's packages, none of their files or links is left.
 #
 #   debs/check-system.sh [deb folder]     (default out/debs; podman, "sudo podman" unless PODMAN)
 #
@@ -57,81 +58,12 @@ for line in open(path, encoding="utf-8", errors="surrogateescape"):
 PY_LIST
 }
 
-# 4. The image's way (ROADMAP 3A, decided 2026-12-14): the image copies these files and
-# debs/register.py records the packages as installed. Here: dpkg forgets the installed
-# packages (the files, and what their scripts did, stay; their doc files, diversions and
-# copies of diverted files go, as the image has none), register.py records them again from the .debs, and dpkg's records
-# must come back as dpkg wrote them. Then an upgrade from those records: a newer build of
-# every package, kaizian-core without one file, must leave what the image has, less that file.
-register_check() {
-    local own=() p f d dropped=/usr/bin/kaizian-last-update
+# 4. An update, as kaizian-update makes one: a newer build of every package, kaizian-core
+# without one file, installed over these with apt, must leave what the image has, less that file.
+upgrade_check() {
+    local own=() p dropped=/usr/bin/kaizian-last-update
     mapfile -t own < <(sed 's/#.*//; /^[[:space:]]*$/d' /own.list)
-    mkdir -p /saved/info /saved/docs; : > /saved/distrib.sha
-    for p in "${own[@]}"; do
-        dpkg-query -s "$p" > "/saved/$p.status"
-        cp -a /var/lib/dpkg/info/"$p".* /saved/info/
-        [[ ! -d /usr/share/doc/$p ]] || cp -a "/usr/share/doc/$p" /saved/docs/
-    done
-    dpkg-divert --list | LC_ALL=C sort > /saved/diversions
-    # Forget them.
-    local pkg path
-    while read -r path pkg; do
-        [[ " ${own[*]} " == *" $pkg "* ]] || continue
-        sha256sum "$path.distrib" >> /saved/distrib.sha
-        dpkg-divert --package "$pkg" --no-rename --quiet --remove "$path"
-        rm -f "$path.distrib"
-    done < <(dpkg-divert --list | sed -n 's/^diversion of \(.*\) to .* by \(.*\)$/\1 \2/p')
-    for p in "${own[@]}"; do rm -rf "/usr/share/doc/$p" /var/lib/dpkg/info/"$p".*; done
-    # The packages' copies of what they divert: only the packages have them, not the image.
-    rm -rf /usr/share/kaizian/diverted
-    python3 -I - "${own[@]}" <<'PY_FORGET'
-import re, sys
-own = set(sys.argv[1:])
-f = "/var/lib/dpkg/status"
-blocks = re.split(r"\n\s*\n", open(f).read().strip("\n"))
-keep = [b for b in blocks if re.search(r"^Package:\s*(\S+)", b, re.M).group(1) not in own]
-open(f, "w").write("\n\n".join(keep) + "\n")
-PY_FORGET
-    [[ -z $(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' "${own[@]}" 2>/dev/null | grep '^ii') ]] &&
-        echo "ok dpkg forgot the packages; their files stay" || echo "FAIL dpkg still lists the packages"
-    # Record them again; first with one file changed, which register.py must refuse,
-    # writing nothing.
-    local debs=() probe=/usr/bin/kaizian-version
-    for p in "${own[@]}"; do debs+=(/debs/"${p}"_*.deb); done
-    cp -p "$probe" /saved/probe; echo "# changed" >> "$probe"
-    if python3 -I /register.py "${debs[@]}" > /out/register-refused.log 2>&1; then
-        echo "FAIL register.py recorded packages over a changed file"
-    elif grep -q "content differs: $probe" /out/register-refused.log && ! compgen -G "/var/lib/dpkg/info/kaizian-core.*" >/dev/null && ! compgen -G "/var/lib/dpkg/info/kaizian.*" >/dev/null &&
-        [[ -z $(dpkg-query -W -f '${db:Status-Abbrev}\n' "${own[@]}" 2>/dev/null | grep '^ii') ]]; then
-        echo "ok register.py refuses a changed file ($probe) and records nothing"
-    else
-        echo "FAIL register.py failed, but not as it should: $(tail -2 /out/register-refused.log | paste -sd' ')"
-    fi
-    cp -p /saved/probe "$probe"
-    if python3 -I /register.py "${debs[@]}" > /out/register.log 2>&1; then
-        echo "ok register.py recorded ${#own[@]} packages"
-    else
-        echo "FAIL register.py: $(tail -3 /out/register.log | paste -sd' ')"; return 0
-    fi
-    local same=1
-    for p in "${own[@]}"; do
-        dpkg-query -s "$p" | diff - "/saved/$p.status" > /out/diff 2>&1 || { same=0; echo "FAIL status of $p: $(head -c 400 /out/diff)"; }
-        for f in /saved/info/"$p".*; do
-            d=/var/lib/dpkg/info/${f##*/}
-            if [[ $f == *.list ]]; then
-                cmp -s <(LC_ALL=C sort "$f") <(LC_ALL=C sort "$d" 2>/dev/null) || { same=0; echo "FAIL ${f##*/} differs"; }
-            else
-                cmp -s "$f" "$d" || { same=0; echo "FAIL ${f##*/} differs"; }
-            fi
-        done
-        for f in /var/lib/dpkg/info/"$p".*; do [[ -e /saved/info/${f##*/} ]] || { same=0; echo "FAIL extra ${f##*/}"; }; done
-        [[ ! -d /saved/docs/$p ]] || diff -r "/saved/docs/$p" "/usr/share/doc/$p" >/dev/null || { same=0; echo "FAIL doc files of $p"; }
-    done
-    ((same)) && echo "ok dpkg's records are as dpkg wrote them (status, file lists, checksums, conffiles, scripts, docs)"
-    cmp -s /saved/diversions <(dpkg-divert --list | LC_ALL=C sort) && { [[ ! -s /saved/distrib.sha ]] || sha256sum -c --quiet /saved/distrib.sha; } &&
-        echo "ok diversions as the packages made them ($(wc -l < /saved/distrib.sha) by Kaizian, the originals aside)" ||
-        echo "FAIL diversions differ"
-    verify && echo "ok dpkg --verify finds every recorded file as packaged" || echo "FAIL dpkg --verify: $(head -5 /out/verify | paste -sd' ')"
+    verify && echo "ok dpkg --verify finds every file as packaged" || echo "FAIL dpkg --verify: $(head -5 /out/verify | paste -sd' ')"
     # Upgrade.
     mkdir -p /up
     for p in "${own[@]}"; do
@@ -145,7 +77,7 @@ PY_FORGET
     done
     rm -rf /up/x
     if apt-get install -y -qq --no-install-recommends /up/*.deb > /out/upgrade.log 2>&1; then
-        echo "ok the packages upgrade from the recorded ones"
+        echo "ok the packages upgrade"
     else
         echo "FAIL upgrade: $(tail -5 /out/upgrade.log | paste -sd' ')"; return 0
     fi
@@ -211,7 +143,7 @@ inside() {
             fi
         done < /debs/units.list
     } > /out/scripts.list
-    register_check > /out/register.list 2>&1
+    upgrade_check > /out/upgrade.list 2>&1
     # 3. Purge.
     mapfile -t ours < <(dpkg-query -W -f '${Package}\n' 'kaizian*' | grep -v '^kaizian-archive-keyring$')
     apt-get purge -y -qq "${ours[@]}" > /out/purge.log 2>&1 || { tail -20 /out/purge.log; die "purge failed"; }
@@ -242,7 +174,7 @@ done
 if [[ -n ${KAIZIAN_CHECK_OUT:-} ]]; then work=$KAIZIAN_CHECK_OUT; mkdir -p "$work"
 else work=$(mktemp -d); trap 'rm -rf "$work"' EXIT; fi
 $PODMAN run --rm --network host --memory="${KAIZIAN_CHECK_MEM:-2g}" --memory-swap="${KAIZIAN_CHECK_MEM:-2g}" \
-    -v "$REPO/debs/check-system.sh":/check.sh:ro -v "$DEBS":/debs:ro -v "$REPO/debs/register.py":/register.py:ro \
+    -v "$REPO/debs/check-system.sh":/check.sh:ro -v "$DEBS":/debs:ro \
     -v "$REPO/debs/redrawn.list":/redrawn.list:ro -v "$REPO/debs/own.list":/own.list:ro -v "$work":/out:Z -e OWNER="$owner" \
     "$DEBIAN_IMAGE" bash /check.sh --inside
 
@@ -261,10 +193,10 @@ check "the packages install what the image installs ($(wc -l < "$work/want.list"
 grep -q . "$work/scripts.list" && while read -r r rest; do
     case $r in ok) echo "ok    $rest" ;; note) echo "note  $rest" ;; *) echo "FAIL  $rest"; fail=1 ;; esac
 done < "$work/scripts.list"
-grep -q . "$work/register.list" || { echo "FAIL  the register check did not run"; fail=1; }
+grep -q . "$work/upgrade.list" || { echo "FAIL  the upgrade check did not run"; fail=1; }
 while read -r r rest; do
     case $r in ok) echo "ok    $rest" ;; *) echo "FAIL  $r $rest"; fail=1 ;; esac
-done < "$work/register.list"
+done < "$work/upgrade.list"
 # After the upgrade, the files are the image's still, less the one the new build dropped.
 touch "$work/upgraded.list"
 redrawn < "$work/upgraded.list" | LC_ALL=C sort | grep -v ' /usr/bin/kaizian-last-update$' > "$work/up.list"
