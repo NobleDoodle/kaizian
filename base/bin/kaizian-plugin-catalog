@@ -4,7 +4,7 @@
 # kaizian:group=plugin
 # kaizian:hidden=true
 
-# Walks $KAIZIAN_PATH/shell/plugins and ~/.config/kaizian/plugins, reads every
+# Walks $KAIZIAN_PATH/shell/plugins, ~/.config/kaizian/plugins and $KAIZIAN_PATH/plugins, reads every
 # manifest.json / *.manifest.json, and emits one JSON object per plugin with
 # computed fields (sourceDir, barWidgetPath, barPath, firstParty). This is the
 # single source of truth used by bar selection and plugin enable/clone, so
@@ -24,6 +24,14 @@ if [[ -d $user_dir ]]; then
     paths+=("$manifest")
   done < <(find -L "$user_dir" -mindepth 2 -maxdepth 2 -type f -name manifest.json \
     ! -path "$user_dir/.*/*" 2>/dev/null | sort)
+fi
+# Kaizian's packaged plugins after the user's: unique_by keeps the first of an id, so a user's
+# copy wins, as in the shell.
+system_dir="${KAIZIAN_PATH:-/usr/share/kaizian}/plugins"
+if [[ -d $system_dir ]]; then
+  while IFS= read -r manifest; do
+    paths+=("$manifest")
+  done < <(find -L "$system_dir" -mindepth 2 -maxdepth 2 -type f -name manifest.json 2>/dev/null | sort)
 fi
 
 if (( ${#paths[@]} == 0 )); then

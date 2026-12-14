@@ -9,6 +9,11 @@ QtObject {
 
   property string home: Quickshell.env("HOME")
   property string pluginsDir: home + "/.config/kaizian/plugins"
+  // Kaizian's packaged plugins ($KAIZIAN_PATH/plugins, from kaizian-plugins), set by shell.qml.
+  // Same layout as pluginsDir; a plugin there that the user also has in pluginsDir loads from
+  // the user's copy, so a development checkout or a local edit wins over the package. Read-only:
+  // apt updates it, and `kaizian plugin remove` only removes user copies.
+  property string systemPluginsDir: ""
 
   // Set by shell.qml at startup so we can also scan bundled first-party plugins.
   property string firstPartyDir: ""
@@ -624,9 +629,10 @@ QtObject {
     var lines = String(text || "").split("\n")
     var firstParty = {}
     var thirdParty = {}
+    var system = {}
 
     for (var i = 0; i < lines.length; i++) {
-      var startMatch = lines[i].match(/^===(firstparty|thirdparty)::(\d+)::(.+)===$/)
+      var startMatch = lines[i].match(/^===(firstparty|thirdparty|system)::(\d+)::(.+)===$/)
       if (!startMatch) continue
       var kind = startMatch[1]
       var lineCount = parseInt(startMatch[2], 10)
@@ -642,6 +648,10 @@ QtObject {
         console.warn("PluginRegistry: rejecting first-party manifest outside firstPartyDir: " + source)
         continue
       }
+      if (kind === "system" && !isWithinDir(source, registry.systemPluginsDir)) {
+        console.warn("PluginRegistry: rejecting system manifest outside systemPluginsDir: " + source)
+        continue
+      }
       try {
         var manifest = JSON.parse(raw)
         if (!Util.isPlainObject(manifest)) {
@@ -650,14 +660,22 @@ QtObject {
         }
         manifest.__sourceDir = source
         manifest.__isFirstParty = (kind === "firstparty")
+        manifest.__isSystem = (kind === "system")
         var validated = validateManifest(manifest, source + "/manifest.json")
         if (validated) {
           if (kind === "firstparty") firstParty[validated.id] = validated
+          else if (kind === "system") system[validated.id] = validated
           else thirdParty[validated.id] = validated
         }
       } catch (e) {
         console.warn("PluginRegistry: bad manifest at " + source + ": " + e)
       }
+    }
+
+    // Kaizian's packaged plugins load like the user's own, unless the user has a copy of the
+    // same id: theirs wins.
+    for (var sk in system) {
+      if (!thirdParty[sk]) thirdParty[sk] = system[sk]
     }
 
     stampHostCapabilities(firstParty, thirdParty)
@@ -739,17 +757,13 @@ QtObject {
     localPluginWatcher.running = false
   }
 
+  // The user's folder and, when it exists, Kaizian's packaged one (an apt upgrade rewrites it).
   property Process localPluginWatcher: Process {
     command: [
-      "inotifywait",
-      "-m",
-      "-r",
-      "-q",
-      "-e",
-      "close_write,create,delete,move",
-      "--format",
-      "%w%f",
-      registry.pluginsDir
+      "bash", "-c",
+      "dirs=(); for d in \"$@\"; do [[ -n $d && -d $d ]] && dirs+=(\"$d\"); done; "
+        + "exec inotifywait -m -r -q -e close_write,create,delete,move --format '%w%f' \"${dirs[@]}\"",
+      "plugin-watcher", registry.pluginsDir, registry.systemPluginsDir
     ]
     stdout: SplitParser {
       onRead: function(path) {
@@ -799,16 +813,17 @@ QtObject {
       + "  [[ -d $dir ]] || return 0; "
       + "  while IFS= read -r -d '' manifest; do emit_manifest firstparty \"$manifest\"; done < <(find \"$dir\" -mindepth 2 -maxdepth 3 -type f \\( -name manifest.json -o -name '*.manifest.json' \\) -print0 | sort -z); "
       + "}; "
-      + "scan_thirdparty() { local dir=\"$1\"; "
+      + "scan_thirdparty() { local dir=\"$1\" kind=\"$2\"; "
       + "  [[ -d $dir ]] || return 0; "
       + "  for sub in \"$dir\"/*/; do "
       + "    [[ -f ${sub}manifest.json ]] || continue; "
-      + "    emit_manifest thirdparty \"${sub}manifest.json\"; "
+      + "    emit_manifest \"$kind\" \"${sub}manifest.json\"; "
       + "  done; "
       + "}; "
       + "scan_firstparty \"$0\"; "
-      + "scan_thirdparty \"$1\""
-    scanProcess.command = ["bash", "-c", script, registry.firstPartyDir, registry.pluginsDir]
+      + "scan_thirdparty \"$1\" thirdparty; "
+      + "[[ -n $2 ]] && scan_thirdparty \"$2\" system"
+    scanProcess.command = ["bash", "-c", script, registry.firstPartyDir, registry.pluginsDir, registry.systemPluginsDir]
     scanProcess.running = true
   }
 
@@ -817,10 +832,17 @@ QtObject {
     initProcess.running = true
   }
 
+  // The folder of the plugin a changed file belongs to (its full path), in the user's
+  // folder or Kaizian's packaged one; "" for anything that is not a plugin.
   function localPluginIdForPath(filePath) {
-    var base = pluginsDir.replace(/\/$/, "") + "/"
     var path = String(filePath || "").trim()
-    if (path.indexOf(base) !== 0) return ""
+    var base = ""
+    var roots = [pluginsDir, systemPluginsDir]
+    for (var r = 0; r < roots.length; r++) {
+      var root = String(roots[r] || "").replace(/\/+$/, "")
+      if (root && path.indexOf(root + "/") === 0) { base = root + "/"; break }
+    }
+    if (!base) return ""
 
     var relative = path.slice(base.length)
     // Hidden entries are not plugins: clone staging dirs, remove backups.
@@ -830,7 +852,7 @@ QtObject {
     if (/\/__pycache__(\/|$)/.test(relative)) return ""
 
     var slash = relative.indexOf("/")
-    return slash === -1 ? relative : relative.slice(0, slash)
+    return base + (slash === -1 ? relative : relative.slice(0, slash))
   }
 
   Component.onCompleted: {

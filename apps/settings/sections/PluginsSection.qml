@@ -158,7 +158,7 @@ Ui.SectionBody {
     // finished.
     var pending = {}
     for (var i = 0; i < items.length; i++)
-      if (items[i].firstParty !== true) pending[items[i].id] = true
+      if (items[i].firstParty !== true && items[i].system !== true) pending[items[i].id] = true
     page.checking = pending
     updateProc.running = true
   }
@@ -834,10 +834,10 @@ Ui.SectionBody {
       onTriggered: { page.app.run(["plugin", "site", String(page.opened.id)]); page.app.hide() }
     }
 
-    // Only a plugin you installed can be removed; the built-in ones come back
-    // with the next Kaizian update anyway.
+    // Only a plugin you installed can be removed; the built-in ones and those that come with
+    // Kaizian (system: kaizian-plugins) come back with the next Kaizian update anyway.
     Ui.ActionRow {
-      visible: !searchHidden && page.opened !== null && page.opened.firstParty !== true
+      visible: !searchHidden && page.opened !== null && page.opened.firstParty !== true && page.opened.system !== true
       label: "Remove"
       description: "Deletes the plugin and its checkout. Kaizian lists what goes and asks in a terminal."
       buttonText: "Remove"

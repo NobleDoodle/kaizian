@@ -107,6 +107,20 @@ defaults_chroma_deps() {
     command -v hyprchroma >/dev/null || die "hyprchroma did not install"
 }
 
+# defaults_plugins: Kaizian's plugins, for every account, in $KAIZIAN/plugins (the shell's
+# system plugin folder; kaizian-plugins installs the same folder). A plugin a user has in
+# ~/.config/kaizian/plugins loads from there instead.
+defaults_plugins() {
+    local p
+    install -d -m 0755 "$KAIZIAN/plugins"
+    for p in "$HERE"/plugins/*/; do
+        rm -rf "${KAIZIAN:?}/plugins/$(basename "$p")"
+        cp -R --no-preserve=ownership "$p" "$KAIZIAN/plugins/"
+    done
+    chmod -R u+rwX,go+rX,go-w "$KAIZIAN/plugins"
+    [[ -f $KAIZIAN/plugins/org.kaizian.dock/manifest.json ]] || die "Kaizian's plugins did not install into $KAIZIAN/plugins"
+}
+
 defaults_dictation() {
     log "Dictation: Voxtype and Parakeet Ultra, installed but off..."
     KZ_PKG_DIR=$HERE/pkg bash "$VOXTYPE_PKG" install || die "Voxtype or its model did not install"
@@ -134,8 +148,9 @@ defaults_system() {
     defaults_themes
     defaults_chroma_deps
     defaults_dictation
+    defaults_plugins
 
-    # kaizian-runner, from wherever the user's copy of the plugin is.
+    # kaizian-runner: the user's copy of the plugin if they have one, else Kaizian's.
     cat > /usr/local/bin/kaizian-runner <<'SH'
 #!/bin/sh
 # kaizian-runner: Kaizian's launcher.
@@ -143,7 +158,9 @@ if [ -z "${KAIZIAN_PATH:-}" ]; then
     [ -r /etc/kaizian.conf ] && . /etc/kaizian.conf 2>/dev/null
     export KAIZIAN_PATH="${KAIZIAN_PATH:-/usr/share/kaizian}"
 fi
-exec "${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.runner/bin/noblerunner" "$@"
+user="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.runner/bin/noblerunner"
+[ -x "$user" ] && exec "$user" "$@"
+exec "$KAIZIAN_PATH/plugins/org.kaizian.runner/bin/noblerunner" "$@"
 SH
     chmod 0755 /usr/local/bin/kaizian-runner
 
@@ -251,14 +268,17 @@ JSON
     command -v ghostty >/dev/null || warn "Ghostty is not installed (extras): there is no terminal until one is picked"
 }
 
-# defaults_home <home>: Kaizian's plugins and settings into a home (/etc/skel, or an
-# existing account's in live tests). Run by root; the caller fixes ownership.
+# defaults_home <home>: Kaizian's settings into a home (/etc/skel, or an existing account's in
+# live tests). Run by root; the caller fixes ownership. The plugins themselves are in
+# $KAIZIAN/plugins (defaults_plugins); a plain copy of one of them in the home (how Kaizian
+# shipped them before) would hide the packaged one, so it goes. A symlink, a development
+# checkout, stays.
 defaults_home() {
     local h=$1 p
     install -d "$h/.config/kaizian/plugins" "$h/.config/hypr"
     for p in "$HERE"/plugins/*/; do
-        rm -rf "${h:?}/.config/kaizian/plugins/$(basename "$p")"
-        cp -R "$p" "$h/.config/kaizian/plugins/"
+        p=$h/.config/kaizian/plugins/$(basename "$p")
+        [[ -d $p && ! -L $p ]] && rm -rf "${p:?}"
     done
     defaults_shell_json "$h/.config/kaizian/shell.json"
     defaults_dictation_home "$h"

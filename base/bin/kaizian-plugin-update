@@ -107,7 +107,11 @@ done
 targets=()
 if [[ -n $id ]]; then
   valid_plugin_id "$id" || fail "invalid plugin id '$id'"
-  [[ -d $PLUGINS_DIR/$id ]] || fail "plugin '$id' is not installed"
+  if [[ ! -d $PLUGINS_DIR/$id ]]; then
+    [[ -f ${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/$id/manifest.json ]] &&
+      fail "'$id' comes with Kaizian and updates with it: kaizian update"
+    fail "plugin '$id' is not installed"
+  fi
   [[ -d $PLUGINS_DIR/$id/.git ]] ||
     fail "plugin '$id' is not a git checkout, so there is nothing to pull from"
   targets=("$id")

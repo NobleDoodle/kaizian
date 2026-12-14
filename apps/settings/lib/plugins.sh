@@ -59,6 +59,8 @@ plugins_state() {
     # no toggle: Kaizian already knows which ones those are.
     canDisable: (.canDisable != false),
     firstParty: (.firstParty // .isFirstParty // false),
+    # Comes with Kaizian (kaizian-plugins): turns off, updates with Kaizian, is not removed.
+    system: (.system == true),
     description: (.description // "")
   }]' 2>/dev/null)" '[]'
 }
@@ -433,11 +435,13 @@ plugin_origin() {
 # page is describing: the entry is marked `contested` and names no repository.
 plugin_local() {
   local dir="$HOME_DIR/.config/kaizian/plugins"
-  [[ -d $dir ]] || { echo '{}'; return; }
+  # Kaizian's packaged plugins, described too; a user's copy of one is the one described.
+  local system_dir="${KAIZIAN_PATH:-/usr/share/kaizian}/plugins"
 
-  local names
-  names=$(capture find -L "$dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort)
-  [[ -n $names ]] || { echo '{}'; return; }
+  local names system_names
+  [[ -d $dir ]] && names=$(capture find -L "$dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort)
+  [[ -d $system_dir ]] && system_names=$(capture find -L "$system_dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort)
+  [[ -n $names || -n $system_names ]] || { echo '{}'; return; }
 
   # The sizes are held to the read timeout and not the walk budget. This runs
   # on the page's poll, and a plugin is a few hundred kilobytes of QML with its
@@ -464,9 +468,29 @@ plugin_local() {
       jq -cn --arg name "$name" --argjson bytes "${bytes:-0}" --argjson history "${history:-0}" \
         --argjson manifest "$manifest" --arg origin "$origin" \
         '$manifest + { id: (if ($manifest.id // "") != "" then $manifest.id else $name end),
-                       bytes: $bytes, gitBytes: $history, origin: $origin }' 2>/dev/null
+                       bytes: $bytes, gitBytes: $history, origin: $origin, system: false }' 2>/dev/null
     done <<<"$names"
   )
+  local system_rows
+  system_rows=$(
+    while IFS= read -r name; do
+      [[ -n $name ]] || continue
+      bytes=$(capture du -sbL -- "$system_dir/$name" | cut -f1 | tr -dc '0-9')
+      manifest=$(capture jq -c '{ id: (.id // ""), version: (.version // ""),
+                                  author: (.author // ""), license: (.license // ""),
+                                  description: (.description // "") }' \
+                   "$system_dir/$name/manifest.json")
+      [[ -n $manifest ]] || manifest='{}'
+      jq -cn --arg name "$name" --argjson bytes "${bytes:-0}" --argjson manifest "$manifest" \
+        '$manifest + { id: (if ($manifest.id // "") != "" then $manifest.id else $name end),
+                       bytes: $bytes, gitBytes: 0, origin: "", system: true }' 2>/dev/null
+    done <<<"$system_names"
+  )
+  # A packaged plugin the user also has is described by the user's copy, which is the one
+  # that loads.
+  rows=$(jq -c -s '(map(select(.system | not)) | map(.id)) as $mine
+                   | .[] | select((.system | not) or (.id as $id | $mine | index($id) | not))' \
+           <<<"$rows"$'\n'"$system_rows" 2>/dev/null)
 
   emit_json "$(jq -c -s '
     group_by(.id)

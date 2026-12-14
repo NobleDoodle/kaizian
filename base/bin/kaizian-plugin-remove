@@ -73,7 +73,12 @@ fi
 valid_plugin_id "$id" || fail "invalid plugin id '$id'"
 
 target="$PLUGINS_DIR/$id"
-[[ -e $target || -L $target ]] || fail "plugin '$id' is not installed"
+if [[ ! -e $target && ! -L $target ]]; then
+  # Kaizian's own plugins are packaged (kaizian-plugins), for every account: they turn off, not out.
+  [[ -f ${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/$id/manifest.json ]] &&
+    fail "'$id' comes with Kaizian; turn it off with: kaizian plugin disable $id"
+  fail "plugin '$id' is not installed"
+fi
 
 was_enabled=""
 shell_plugins=$(kaizian-shell shell listPlugins)

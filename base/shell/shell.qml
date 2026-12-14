@@ -19,7 +19,8 @@ ShellRoot {
   // rather than re-importing them as singletons — relative-path imports do
   // not share singleton state, which silently leaves consumers with their
   // own empty copies.
-  property PluginRegistry pluginRegistry: PluginRegistry { }
+  // Its folders are known at creation, before its watcher starts.
+  property PluginRegistry pluginRegistry: PluginRegistry { systemPluginsDir: shell.systemPluginsDir }
   property BarWidgetRegistry barWidgetRegistry: BarWidgetRegistry { }
   property AppLibrary appLibrary: AppLibrary { shell: shell }
   property BrightnessKeys brightnessKeys: BrightnessKeys { host: shell }
@@ -35,6 +36,8 @@ ShellRoot {
   property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   readonly property string shellPath: kaizianPath + "/shell"
   readonly property string firstPartyPluginsDir: shellPath + "/plugins"
+  // Kaizian's packaged plugins (kaizian-plugins); the user's ~/.config/kaizian/plugins wins.
+  readonly property string systemPluginsDir: kaizianPath + "/plugins"
   readonly property string defaultsPath: kaizianPath + "/config/kaizian/shell.json"
   readonly property string userConfigPath: home + "/.config/kaizian/shell.json"
 
@@ -1752,10 +1755,10 @@ ShellRoot {
   // A rescan asked for while another scan ran; it stays a rescan.
   property bool pluginRescanPending: false
 
-  // The watcher names a plugin by its folder, which need not be its manifest
-  // id (Superwhisper's superwhisper-panel folder holds superwhisper.panel).
-  function localPluginLoaded(dirName) {
-    var dir = String(shell.pluginRegistry.pluginsDir || "").replace(/\/+$/, "") + "/" + dirName
+  // The watcher names a plugin by its folder's full path, which need not end in its
+  // manifest id (Superwhisper's superwhisper-panel folder holds superwhisper.panel).
+  function localPluginLoaded(pluginDir) {
+    var dir = String(pluginDir || "").replace(/\/+$/, "")
     var installed = shell.pluginRegistry.installedPlugins || ({})
     for (var id in installed) {
       var source = String((installed[id] && installed[id].__sourceDir) || "").replace(/\/+$/, "")
@@ -2228,6 +2231,8 @@ ShellRoot {
           // work it out again.
           canDisable: !isBarOption,
           firstParty: !!plugins[id].__isFirstParty,
+          // Kaizian's packaged plugins: off, not out (kaizian plugin remove refuses them).
+          system: !!plugins[id].__isSystem,
           clonedFrom: clonedFrom
         })
       }

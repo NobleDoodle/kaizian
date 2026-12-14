@@ -35,5 +35,6 @@ fc-cache -f
 log "Themes and a new account's settings"
 defaults_themes
 desktop_skel
+defaults_plugins
 defaults_home /etc/skel
 chmod -R a+rX /etc/skel

@@ -60,9 +60,12 @@ kaizian-icon-themes  /usr/share/icons/Reversal*/**
 kaizian-icon-themes  /usr/share/icons/WhiteSur*
 kaizian-icon-themes  /usr/share/icons/WhiteSur*/**
 
-# ---- kaizian-plugins: the default plugins (into new accounts) and Theme Sync's engine -----------
-kaizian-plugins  /etc/skel/.config/*/plugins
-kaizian-plugins  /etc/skel/.config/*/plugins/**
+# ---- kaizian-plugins: Kaizian's plugins, for every account (the shell's system plugin folder,
+# chroot/defaults.sh defaults_plugins), and Theme Sync's engine. New accounts get only an empty
+# ~/.config/kaizian/plugins, for plugins of their own.
+kaizian-plugins  $TREE/plugins
+kaizian-plugins  $TREE/plugins/**
+kaizian-desktop  /etc/skel/.config/*/plugins
 kaizian-plugins  /usr/bin/hyprchroma
 kaizian-plugins  /usr/lib/hyprchroma
 kaizian-plugins  /usr/lib/hyprchroma/**

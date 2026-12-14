@@ -179,7 +179,7 @@ install identically to the image (section 10). What is left:
 |---|---|
 | kaizian-core, -settings, -welcome, -themes, -snapshots, -boot-limine | nothing from 2F; the sources should name `/usr` instead of `/usr/local` (section 9) |
 | kaizian-desktop | nothing from 2F. The shim (old command names, `/usr/share/<old>`, `~/.config/<old>` in `/etc/skel`, the old path variable) ships in it, as the image installs it; it moves to `kaizian-compat` with 4B (one map section) |
-| kaizian-plugins | **a system-wide plugin folder** (a shell change): until the shell loads plugins from a system folder, with the user's folder first, the plugins reach only new accounts through `/etc/skel`, and `kaizian-update` cannot update them for existing ones. Then the map sends `plugins/` there instead, and the plugins' settings seeds stay in `/etc/skel` |
+| kaizian-plugins | nothing: the plugins install into `$TREE/plugins`, which the shell reads beside `~/.config/kaizian/plugins` (the user's copy wins), so `kaizian-update` updates them for every account (2026-12-13) |
 
 ## 9. For the Owner (Outside debs/)
 

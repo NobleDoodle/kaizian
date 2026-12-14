@@ -15,7 +15,11 @@ THEMESYNC_TARGETS=" gtk qt-kde dark-reader pear flatpak browsers thunderbird ves
 
 themesync_state_dir() { printf '%s' "${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma"; }
 
-themesync_plugin_dir() { printf '%s' "$HOME/.config/kaizian/plugins/org.kaizian.chroma"; }
+# The user's copy of the plugin if they have one, else Kaizian's packaged one.
+themesync_plugin_dir() {
+  local user="$HOME/.config/kaizian/plugins/org.kaizian.chroma"
+  if [[ -d $user ]]; then printf '%s' "$user"; else printf '%s' "${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/org.kaizian.chroma"; fi
+}
 
 # A JSON file of the service's, or {} when it is missing, unreadable or not
 # JSON: the page shows what it can rather than nothing.

@@ -190,7 +190,7 @@ Kaizian's own files become packages in the signed repo, so the ISO, the install 
 | `kaizian-snapshots` | Snapper configuration, the apt snapshot hook, snapshot restore; `Recommends: kaizian-boot-limine` |
 | `kaizian` | Metapackage: core, desktop, plugins, themes |
 
-- [ ] **System-wide plugin folder:** the shell loads plugins from a system folder, with a user folder taking precedence. Today `defaults_home` copies plugins into each user's `~/.config`, where no package can update them.
+- [x] **System-wide plugin folder:** the shell loads plugins from a system folder, with a user folder taking precedence. *(2026-12-13: Kaizian's plugins install into `$KAIZIAN_PATH/plugins` (`defaults_plugins`, the `kaizian-plugins` package); the shell, `kaizian plugin` and Settings read both folders and a user's copy wins; `kaizian plugin remove` and `update` leave the packaged ones to Kaizian. New accounts get an empty `~/.config/kaizian/plugins`. Checked on the test laptop with its copies moved aside: all eight load from the system folder, a user copy overrides and stepping back works.)*
 - [ ] **Nothing in `/usr/local`:** packages install to `/usr`. `kaizian-core` removes the raw copies alpha installs carry in `/usr/local` (`/usr/local/bin` comes before `/usr/bin` in `PATH`, so a stale copy would hide the packaged one) and the files left in the old desktop tree.
 - [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`.
 
