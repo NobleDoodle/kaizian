@@ -23,6 +23,9 @@
 # What is in it is checked, and the parts root acts on -- the .plymouth, and
 # the addon -- are root's own: see root-theme.sh.
 set -euo pipefail
+# pkexec hands over a bare PATH, without the sbin directories that hold
+# plymouth-set-default-theme and update-initramfs on Debian.
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 # shellcheck source=plymouth/root-theme.sh
 source "$(dirname "$0")/root-theme.sh"
 

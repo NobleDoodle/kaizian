@@ -2252,6 +2252,20 @@ echo "$out"
     return true
   }
 
+  // Settings' boot choice: record it and apply it at once, behind one password
+  // prompt (the explorer records first and applies on its Apply button). Follow
+  // on a lock design without a Plymouth twin needs a snapshot of the design,
+  // which the explorer takes in the background and then applies.
+  function useBoot(value) {
+    if (bootApplying || !setBoot(value)) return false
+    if (bootSetting === "follow" && bootTarget.length === 0) {
+      bootResnapshotRequested(designId, false)
+      return true
+    }
+    if (bootTarget.length > 0) applyBoot(true, bootTarget)
+    return true
+  }
+
   // force reapplies even when the target already matches, so a changed Kaizian
   // theme gets its colors baked in again.
   function applyBoot(force, explicitTarget) {
@@ -5265,6 +5279,12 @@ echo "$out"
     function setBoot(value: string): string {
       if (root.bootApplying) return "busy"
       return root.setBoot(value) ? "ok" : "unknown-boot"
+    }
+
+    // Record a boot choice and apply it now (Settings' boot screen row).
+    function useBoot(value: string): string {
+      if (root.bootApplying) return "busy"
+      return root.useBoot(value) ? "ok" : "unknown-boot"
     }
 
     function setBootResync(value: string): string {
