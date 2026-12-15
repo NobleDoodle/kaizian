@@ -23,5 +23,3 @@ Cropped to 16:9, sized to 3840x2160 and saved as WebP (q80, sharp YUV). Credit t
 - **verdant-20-el-nido-bay.webp** — [El Nido Bay, Desert tropical island, Coastline, Palawan Island, Philippines.jpg](https://commons.wikimedia.org/wiki/File:El_Nido_Bay,_Desert_tropical_island,_Coastline,_Palawan_Island,_Philippines.jpg) · Vyacheslav Argenberg · CC BY 4.0
 - **verdant-21-singapore-banyan-roots.webp** — [Branches of a Ficus kurzii reflecting in the water at Singapore Botanic Gardens.jpg](https://commons.wikimedia.org/wiki/File:Branches_of_a_Ficus_kurzii_reflecting_in_the_water_at_Singapore_Botanic_Gardens.jpg) · Basile Morin · CC BY-SA 4.0
 - **verdant-22-fanal-laurel-forest.webp** — [Fanal (Madeira, Portugal), Lorbeerwald -- 2025 -- 1546.jpg](https://commons.wikimedia.org/wiki/File:Fanal_(Madeira,_Portugal),_Lorbeerwald_--_2025_--_1546.jpg) · Dietmar Rabich · CC BY-SA 4.0
-
-Not yet traced: **verdant-13-mossy-cascade.webp** (a moss-covered step cascade). No Commons search has found its original.

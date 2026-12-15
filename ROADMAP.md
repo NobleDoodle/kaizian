@@ -212,8 +212,10 @@ Decided by the owner on 2026-12-13: `kaizian-themes` ships no wallpaper made wit
   "Amber-Green Painting on Woven Linen". Added from Wikimedia Commons, credited in each theme's
   backgrounds/CREDITS.md: a magenta aurora (kaizian), the Fanal laurel forest (verdant), Kilchurn
   Castle and Loch Morlich (scotch); eleven night photographs from Unsplash join the aurora in
-  kaizian, chosen and ordered by the owner. Still open: sources for verdant's other 21 and the 74
-  in kaizian-wallpapers, and retaking the kaizian and verdant previews, which show the old images.)*
+  kaizian, chosen and ordered by the owner. Verdant's other 21 traced to Commons by
+  image (2026-12-14): 20 credited, verdant-13-mossy-cascade removed as untraceable. Still open:
+  the 74 in kaizian-wallpapers, and retaking the kaizian and verdant previews, which show the old
+  images.)*
 
 **Phase 3 is done when** every Kaizian file is installed by a package, `kaizian-update` updates every Kaizian file, and no wallpaper Kaizian ships is generative AI art.
 
