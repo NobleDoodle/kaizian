@@ -309,6 +309,8 @@ desktop_fetched() {
         for still in "$tmp"/bg/*/*; do
             [[ -f $still ]] || continue
             still=${still#"$tmp"/bg/}
+            # A release may still carry a theme Kaizian has since removed.
+            [[ -d $KAIZIAN/themes/${still%%/*} ]] || continue
             install -D -m 0644 "$tmp/bg/$still" "$KAIZIAN/themes/${still%%/*}/backgrounds/${still#*/}"
         done
         install -D -m 0644 "$tmp/bg/LICENSE" /usr/share/doc/kaizian-wallpapers/LICENSE

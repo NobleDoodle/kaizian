@@ -102,7 +102,7 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 | Shells | `kaizian default shell fish\|zsh\|bash`: fish is the default; fish and zsh get Kaizian's environment, prompt, tools and aliases | `/usr/share/kaizian/shell/kaizian.{fish,zsh}`, `~/.config/fish/conf.d/kaizian.fish`, `~/.zshrc` |
 | Look | Kaizian's gaps, borders, corners, cursor (Capitaine, 36 px: `XCURSOR_THEME`/`XCURSOR_SIZE`) and the Settings window rule. Other defaults: Noto Mono as the monospace font (`kaizian font set` changes it), display scale 1 where none was chosen (patched into `default/hypr/monitors.lua`) | `~/.config/hypr/kaizian-look.lua` |
 | Title bars | Theme-colored bars with close, maximize and (in layouts with a dock or taskbar) minimize on floating windows, from the `kaizian-hyprbars` package (nothing happens without it). Settings > Windows > Title bars: floating, always or never; height; button side | `~/.config/hypr/kaizian-titlebars.lua` |
-| Themes | kaizian (default), joyful, verdant, scotch, plus the ones Kaizian took over from Omarchy (Tokyo Night, Catppuccin, Nord...) | `kaizian theme list` |
+| Themes | kaizian (default), joyful, verdant, scotch, plus the ones Kaizian took over from Omarchy (Catppuccin, Nord, Gruvbox...) | `kaizian theme list` |
 
 ## Boot and system
 

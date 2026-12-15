@@ -10,6 +10,8 @@ Homepage: https://github.com/NobleDoodle/kaizian
 Package: kaizian-themes
 Architecture: all
 Depends: ${misc:Depends}, ${kaizian:Wallpapers}
+# Tokyo Night and Starship were removed (roadmap 3B): their wallpaper packages go with them.
+Conflicts: kaizian-wallpapers-starship, kaizian-wallpapers-tokyo-night
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
 XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's themes

@@ -2,7 +2,7 @@
 
 # kaizian:summary=Preview an Kaizian theme palette in the terminal
 # kaizian:args=[theme-name|theme-dir|colors.toml] [--no-color] [--no-osc|--osc]
-# kaizian:examples=kaizian dev theme-preview | kaizian dev theme-preview tokyo-night | kaizian dev theme-preview themes/gruvbox/colors.toml --no-color --no-osc
+# kaizian:examples=kaizian dev theme-preview | kaizian dev theme-preview rose-pine | kaizian dev theme-preview themes/gruvbox/colors.toml --no-color --no-osc
 
 set -o pipefail
 

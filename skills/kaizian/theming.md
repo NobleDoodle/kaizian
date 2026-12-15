@@ -8,7 +8,7 @@ Making a new theme follows the kaizian-make-theme skill.
 ```bash
 kaizian theme list              # Show available themes
 kaizian theme current           # Show current theme
-kaizian theme set <name>        # Apply theme ("Tokyo Night" and "tokyo-night" both work)
+kaizian theme set <name>        # Apply theme ("Rose Pine" and "rose-pine" both work)
 kaizian theme bg next           # Cycle background
 kaizian theme bg set <path>     # Use any image or video as the background
 kaizian theme bg intro <enable|disable>  # Background intros

@@ -2,7 +2,7 @@
 
 # kaizian:summary=Print the directory holding a theme, preferring a user-installed copy
 # kaizian:args=<theme-name>
-# kaizian:examples=kaizian theme dir tokyo-night
+# kaizian:examples=kaizian theme dir rose-pine
 
 theme="${1:-}"
 

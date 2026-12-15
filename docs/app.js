@@ -24,12 +24,6 @@
       img: "assets/previews/joyful.webp",
       desc: "Evergreen backdrop paired with maroon, rose, and seafoam."
     },
-    "tokyo-night": {
-      name: "Tokyo Night",
-      cmd: "Tokyo Night",
-      img: "assets/previews/tokyo-night.webp",
-      desc: "Classic cool indigo and electric blue, synced across GTK, terminals, and file manager."
-    },
     "flexoki-light": {
       name: "Flexoki Light",
       cmd: "Flexoki Light",
