@@ -185,14 +185,16 @@ Kaizian's own files become packages in the signed repo, so updates and the insta
 | `kaizian-desktop` | The desktop tree, `kaizian-layout`, `kaizian-window`, fonts, uwsm environment, polkit policies, user units, `/etc/skel` defaults; `Depends:` on the desktop package set, `kaizian-settings` and `kaizian-welcome` |
 | `kaizian-settings`, `kaizian-welcome` | The Settings and Welcome apps, each its own package (recipes in `debs/recipes/`, checked by [debs/check-apps.sh](debs/check-apps.sh); plan in [debs/PACKAGES.md](debs/PACKAGES.md)) |
 | `kaizian-plugins` | Buoybar, dock, lock screen, msn-ctrl, runner, Pocket, LocalSend, Theme Sync |
-| `kaizian-themes` | `themes/` (about 146 MB; rarely changes, so desktop updates stay small) |
+| `kaizian-themes` | `themes/` without the backgrounds; each theme's backgrounds are their own `kaizian-wallpapers-<theme>` package (27), which `kaizian-themes` depends on (GitHub refuses files over 100 MB) |
+| `kaizian-icon-themes` | The GTK 3 theme and icon sets Theme Sync switches between |
 | `kaizian-boot-limine` | Pinned Limine, kernel hooks, `limine-snapper-sync`, the boot look |
 | `kaizian-snapshots` | Snapper configuration, the apt snapshot hook, snapshot restore; `Recommends: kaizian-boot-limine` |
 | `kaizian` | Metapackage: core, desktop, plugins, themes |
 
 - [x] **System-wide plugin folder:** the shell loads plugins from a system folder, with a user folder taking precedence. *(2026-12-13: Kaizian's plugins install into `$KAIZIAN_PATH/plugins` (`defaults_plugins`, the `kaizian-plugins` package); the shell, `kaizian plugin` and Settings read both folders and a user's copy wins; `kaizian plugin remove` and `update` leave the packaged ones to Kaizian. New accounts get an empty `~/.config/kaizian/plugins`. Checked on the test laptop with its copies moved aside: all eight load from the system folder, a user copy overrides and stepping back works.)*
 - [x] **Nothing in `/usr/local`:** packages install to `/usr`. *(2026-12-14: the sources and the image use `/usr` (`/usr/bin`, `/usr/sbin`, `/usr/lib/kaizian`), so `debs/relocated.list` is empty and the build rewrites nothing; the five tree wrappers that only ran the `/usr/local` commands are gone, their help text now in the commands. No migration, as decided on 2026-12-11 (below): `kaizian-core` does not remove the copies alpha installs carry in `/usr/local`; they are reinstalled from a later ISO.)*
-- [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`.
+- [x] **Kaizian's own software as packages** (old 5.3; on dev 2026-12-14): `kaizian-settings` and `kaizian-welcome`; Theme Sync with `hyprchroma` in `kaizian-plugins` (planned as `kaizian-chroma`), beside Buoybar, the dock, the lock screen, msn-ctrl, the runner, Pocket and LocalSend; `kaizian-layout` in `kaizian-desktop`; the planned `kaizian-core` / `kaizian-shell` / `kaizian-defaults` as `kaizian-core` (`kaizian-update`, `-channel`, `-debug`, the package layer) and `kaizian-desktop` (shell, Hyprland defaults, fontconfig, `kaizian-art`, migrations); the Plymouth and Limine look in `kaizian-boot-limine` and the desktop. [debs/check-system.sh](debs/check-system.sh) finds nothing in the image that no package installs. The window-snapping helper in that list is not written yet: it is 4A's `kaizian-zones`.
+- [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`. *(The versions carry no channel and `debs/promote.sh dev test` moves the same files; left: the first promotion to test, signed by the owner.)*
 
 - **The image is built from the channel's repository** (decided 2026-12-14, evening, correcting the morning's reading): the image build installs Kaizian's packages from the channel it is built for (dev, test or stable), exactly as that channel holds them, and builds or copies nothing of Kaizian's. Installing from the ISO copies that finished image to disk, offline. Publishing to the channel comes first, then the ISO.
 - [x] **The image installs Kaizian's packages from the channel** (2026-12-14): `chroot/image.sh` installs every package in `debs/own.list` and `kaizian-hyprbars` at the channel's version (`system_kaizian_boot`, `system_kaizian_packages`); `kaizian-desktop`'s Depends now include every Debian package the image's own steps installed (`step-depends`). `debs/register.py` (recording copied files as installed) is gone, and the ISO build no longer builds packages. Still to check: an image built this way, installed, then updated.
@@ -374,7 +376,7 @@ Earlier versions of this roadmap used different phase numbers; commits and issue
 | 4.1–4.3 Floating Mode (window snapping helper, then called `kaizian-snap`) | 4A (`kaizian-zones`) |
 | 5.1 signed repository | Done |
 | 5.2 third-party packages | 2E |
-| 5.3 Kaizian's own packages | 3A |
+| 5.3 Kaizian's own packages | Done (3A), except the window-snapping helper: 4A (`kaizian-zones`) |
 | 6 app forks | 4C (`kaizian-snap` is now the screenshot app) |
 | 7.1–7.3 plugin manager | 4B |
 | 7.4 compatibility shim | 2F (minimal shim) and 4B (`kaizian-compat` package) |
