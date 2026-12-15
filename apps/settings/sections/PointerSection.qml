@@ -50,6 +50,15 @@ Ui.SectionBody {
     title: "Touchpad"
 
     Ui.SwitchRow {
+      label: "Reverse workspace swipe"
+      description: "Swipe left with three fingers for the next workspace and right for the previous one (four fingers take the window along)."
+      checked: page.app.hyprValue("workspace-swipe-reversed", false) === true
+      onRequested: function(next) { page.app.setHypr("workspace-swipe-reversed", next ? "true" : "false") }
+      changed: page.app.isChanged("workspace-swipe-reversed")
+      onResetRequested: page.app.resetSetting("workspace-swipe-reversed")
+    }
+
+    Ui.SwitchRow {
       label: "Natural scrolling"
       checked: page.app.hyprValue("natural-scroll", false) === true
       onRequested: function(next) { page.app.setHypr("natural-scroll", next ? "true" : "false") }

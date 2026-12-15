@@ -11,12 +11,12 @@ import qs.Ui
 import "ui" as Ui
 
 // Kaizian Settings — one window for the settings that otherwise live scattered
-// across ~/.config/omarchy/shell.json, the Hyprland config in ~/.config/hypr,
+// across ~/.config/kaizian/shell.json, the Hyprland config in ~/.config/hypr,
 // and ~/.XCompose.
 //
 // The window never parses or rewrites those files itself. It reads one JSON
 // document from bin/omacontrol and sends every change back as a `set` call;
-// that script owns hyprctl, the omarchy commands, the generated Lua, and the
+// that script owns hyprctl, the kaizian commands, the generated Lua, and the
 // one-time backup taken before any hand-written file is touched.
 Item {
   id: root
@@ -47,7 +47,7 @@ Item {
     window.visible = false
     Qt.callLater(quitWhenIdle)
   }
-  function quitWhenIdle() { if (leaving && !applyProc.running) Qt.quit() }
+  function quitWhenIdle() { if (leaving && !applyProc.running && applyQueue.length === 0) Qt.quit() }
   function close() { hide() }
 
   // ---------------- palette ------------------------------------------------
@@ -57,7 +57,7 @@ Item {
   readonly property color background: Ui.Palette.background
   readonly property color accent: Ui.Palette.accent
   readonly property color muted: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.6)
-  readonly property color hairline: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.16)
+  readonly property color hairline: Ui.Palette.hairline
   // The rail beside the page, and the two strips of chrome that frame both
   // columns. Three steps off the window and no more: anything finer stops
   // being visible once a theme supplies the colours.
@@ -98,7 +98,7 @@ Item {
   }
 
   function lockscreenCall(fn, args) {
-    var argv = ["bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
+    var argv = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
     callLockscreenProc.queue = callLockscreenProc.queue.concat([argv])
     callLockscreenProc.next()
   }
@@ -661,7 +661,7 @@ Item {
     themeProcess.running = true
   }
 
-  // Asked again while the claim is unconfirmed. `omarchy-theme-set` returns
+  // Asked again while the claim is unconfirmed. `kaizian-theme-set` returns
   // before everything it started has finished, so the first read back can
   // still name the old theme; clearing the mark on any answer at all is what
   // made the ring jump back and forth.
@@ -917,7 +917,7 @@ Item {
   function setNvim(key, value) { run(["nvim", "set", key, String(value)]) }
 
   function editConfig(path) {
-    editProcess.command = ["bash", "-lc", "omarchy-launch-editor \"" + path + "\""]
+    editProcess.command = ["bash", "-lc", "kaizian-launch-editor \"" + path + "\""]
     editProcess.running = true
   }
 
@@ -946,19 +946,19 @@ Item {
   }
 
   // Menu entries can ask for Kaizian's own icon font. Asking Qt for the family
-  // by name is not enough — a stale user-installed omarchy.ttf with a single
+  // by name is not enough — a stale user-installed kaizian.ttf with a single
   // glyph shadows the complete system copy, and the icons come out blank — so
   // the helper resolves which file actually carries the glyphs and this loads
   // that file directly. Falling back to the family name keeps a system without
   // fontconfig from losing the icons entirely.
-  readonly property string omarchyFontPath: state.iconFonts && state.iconFonts.omarchy
-    ? String(state.iconFonts.omarchy) : ""
-  readonly property string omarchyFontFamily: omarchyFontLoader.status === FontLoader.Ready
-    && omarchyFontLoader.font.family !== "" ? omarchyFontLoader.font.family : "omarchy"
+  readonly property string kaizianFontPath: state.iconFonts && state.iconFonts.kaizian
+    ? String(state.iconFonts.kaizian) : ""
+  readonly property string kaizianFontFamily: kaizianFontLoader.status === FontLoader.Ready
+    && kaizianFontLoader.font.family !== "" ? kaizianFontLoader.font.family : "kaizian"
 
   FontLoader {
-    id: omarchyFontLoader
-    source: root.omarchyFontPath !== "" ? "file://" + root.omarchyFontPath : ""
+    id: kaizianFontLoader
+    source: root.kaizianFontPath !== "" ? "file://" + root.kaizianFontPath : ""
   }
 
   // Which Hyprland settings this window has written, and the way to hand one
@@ -1153,6 +1153,52 @@ Item {
     return out
   }
 
+  // ---------------- for the Settings walk (tests/walk/settings-walk.py) ----
+  //
+  // Read-only, apart from moving the keyboard cursor the way arrow keys do.
+  // The walk drives the rows with a real pointer and keyboard; this tells it
+  // where they are and what they show, and how many writes are waiting.
+  function testRect(item) {
+    if (!item) return null
+    var p = item.mapToItem(null, 0, 0)
+    return { x: p.x, y: p.y, width: item.width, height: item.height }
+  }
+
+  function testRows() {
+    var ordered = navOrdered()
+    var out = []
+    for (var i = 0; i < ordered.length; i++) {
+      var row = ordered[i].row
+      var entry = { index: i, kind: row.controlKind || "", label: String(row.label || ""),
+                    enabled: row.enabled, row: testRect(row) }
+      if (typeof row.testValue === "function") entry.value = row.testValue()
+      if (typeof row.testShown === "function") entry.shown = row.testShown()
+      if (typeof row.testOptions === "function") entry.options = row.testOptions()
+      if (typeof row.testRange === "function") entry.range = row.testRange()
+      if (typeof row.testState === "function") entry.state = row.testState()
+      var target = typeof row.testTarget === "function" ? row.testTarget() : null
+      if (target) {
+        entry.target = testRect(target)
+        if (typeof target.trackGeometry === "function") entry.track = target.trackGeometry()
+        if (typeof target.optionGeometry === "function") entry.chips = target.optionGeometry()
+      }
+      out.push(entry)
+    }
+    return JSON.stringify({ page: root.pageId, scroll: bodyScroll.contentY, busy: root.busy,
+                            queued: root.applyQueue.length, rows: out })
+  }
+
+  function testFocusRow(index) {
+    var ordered = navOrdered()
+    if (index < 0 || index >= ordered.length) return false
+    navInSidebar = false
+    navIndex = index
+    navSync()
+    navReveal(ordered[index])
+    navTakeFocus()
+    return true
+  }
+
   function navCurrent() {
     var ordered = navOrdered()
     if (navIndex < 0 || navIndex >= ordered.length) return null
@@ -1331,20 +1377,69 @@ Item {
   // is by the time it is asked.
   property bool refreshOwed: false
 
+  // A read that a write finished during may carry what the write replaced:
+  // the whole document takes seconds on a slow machine, and one started after
+  // write A landed after write B's own quick read, putting A's values back on
+  // screen (a switch flipped back, a slider jumped to where it had been two
+  // moves ago). Every read notes how many writes had finished when it left;
+  // one that comes back to a different count is dropped, and is either read
+  // again (the document) or answered by the newer write's own read (slices).
+  property int writesDone: 0
+  property int stateReadAt: 0
+  property int sliceReadAt: 0
+
   function refresh() {
     if (stateProc.running) { refreshOwed = true; return }
     refreshOwed = false
+    stateReadAt = writesDone
     stateProc.command = ["bash", root.helperPath, "state"]
     stateProc.running = true
   }
 
   // Every mutation is the same shape: hand the helper a command, then re-read
   // the world once it settles rather than guessing what changed.
+  // Writes go out one at a time, in the order they were asked for. A Process
+  // asked to run again while running runs only the latest command once it is
+  // free, so the second of three quick switches, or every key step but the
+  // last, used to be dropped without a word. Now they wait here instead. A
+  // waiting write that sets the same setting as a newer one is replaced by it:
+  // twenty wheel notches or key presses on one slider are one write of where
+  // it ended, and no other setting's write is lost.
+  property var applyQueue: []
+
   function run(args) {
+    if (!applyProc.running && applyQueue.length === 0) { startApply(args); return }
+    var queue = applyQueue.slice()
+    var key = mergeKey(args)
+    var at = key === "" ? -1 : queue.findIndex(function(waiting) { return mergeKey(waiting) === key })
+    if (at >= 0) queue[at] = args
+    else queue.push(args)
+    applyQueue = queue
+    root.busy = true
+  }
+
+  // Commands that set one setting to a value, named by everything but the
+  // value. Anything else (a menu flow, a reset, adding or removing something)
+  // is never merged: each of those is a change of its own.
+  function mergeKey(args) {
+    if (!args || args.length < 3) return ""
+    var head = String(args[0]), second = String(args[1])
+    var setsValue = head === "set" || second === "set" || (head === "audio" && second === "volume")
+    return setsValue ? args.slice(0, -1).map(String).join("\u001f") : ""
+  }
+
+  function startApply(args) {
     root.busy = true
     root.lastArgs = args
-    applyProc.command = ["bash", root.helperPath].concat(args)
+    applyProc.command = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath].concat(args)
     applyProc.running = true
+  }
+
+  function startNextApply() {
+    if (applyProc.running || applyQueue.length === 0) return
+    var next = applyQueue[0]
+    applyQueue = applyQueue.slice(1)
+    startApply(next)
   }
 
   // ---------------- what a change is worth re-reading ----------------------
@@ -1479,6 +1574,7 @@ Item {
     if (!names || names.length === 0) return
     if (sliceProc.running) { sliceOwed = names; return }
     sliceOwed = []
+    sliceReadAt = writesDone
     sliceProc.command = ["bash", root.helperPath, "state"].concat(names)
     sliceProc.running = true
   }
@@ -1496,6 +1592,7 @@ Item {
         try {
           var part = JSON.parse(text)
           if (!part || typeof part !== "object") return
+          if (root.sliceReadAt !== root.writesDone) return
           var next = {}
           for (var k in root.state) next[k] = root.state[k]
           for (var j in part) next[j] = part[j]
@@ -1526,6 +1623,7 @@ Item {
         try {
           var next = JSON.parse(text)
           if (next && typeof next === "object") {
+            if (root.loaded && root.stateReadAt !== root.writesDone) { Qt.callLater(root.refresh); return }
             root.state = next
             root.loaded = true
           }
@@ -1544,20 +1642,25 @@ Item {
       onStreamFinished: root.lastError = text.trim()
     }
     onRunningChanged: if (!running) {
-      root.busy = false
-      if (root.leaving) { root.quitWhenIdle(); return }
+      root.writesDone++
+      var finished = root.lastArgs
+      // The next waiting write starts once this handler is done with the
+      // process, not from inside its own running change.
+      if (root.applyQueue.length > 0) Qt.callLater(root.startNextApply)
+      else root.busy = false
+      if (root.leaving) { if (root.applyQueue.length === 0) root.quitWhenIdle(); return }
       // What the change was about, answered now; everything else a beat
       // later. The wait used to come first, so a click that had already
       // landed sat there for 400ms before the window even asked what it did.
-      root.refreshSlices(root.slicesFor(root.lastArgs))
-      root.pollFor(root.lastArgs)
+      root.refreshSlices(root.slicesFor(finished))
+      root.pollFor(finished)
       // Theme and font switches ripple through other processes; re-reading a
       // beat later picks up settled values rather than mid-switch ones — and
       // catches anything the slices above did not name. A command whose slice
       // is the whole story skips it: the full read costs seconds under load,
       // and landing after a second click it put the older value back on
       // screen until its own settle read corrected it.
-      if (!root.slicesSuffice(root.lastArgs)) settleTimer.restart()
+      if (!root.slicesSuffice(finished)) settleTimer.restart()
     }
   }
 
@@ -2195,7 +2298,17 @@ Item {
                 id: searchFieldComponent
 
                 TextField {
+                  id: searchInput
                   Component.onCompleted: text = root.searchQuery
+                  // A filled well rather than the kit's outlined form field:
+                  // at rest it is a step off the sidebar's surface, and only
+                  // the keyboard being in it draws an edge, in the accent.
+                  background: Rectangle {
+                    radius: Ui.Palette.chipRadius
+                    color: Ui.Palette.field
+                    border.width: searchInput.activeFocus ? Style.spacing.hairline : 0
+                    border.color: root.accent
+                  }
                   // The kit's own knob, not an override of the `leftPadding` it
                   // derives from it — that binding also carries the border
                   // inset, and replacing it means re-deriving something the kit
@@ -2299,9 +2412,9 @@ Item {
                             glyph: entry.modelData.icon
                             size: Style.font.body
                             // On the accent fill the glyph is struck from
-                            // onAccent, never from white: a light accent would
+                            // textOnAccent, never from white: a light accent would
                             // swallow it.
-                            color: entry.current ? Ui.Palette.onAccent : root.muted
+                            color: entry.current ? Ui.Palette.textOnAccent : root.muted
                           }
 
                           Text {
@@ -2313,7 +2426,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: entry.modelData.label
                             elide: Text.ElideRight
-                            color: entry.current ? Ui.Palette.onAccent : root.foreground
+                            color: entry.current ? Ui.Palette.textOnAccent : root.foreground
                             font.family: root.fontFamily
                             font.pixelSize: Style.font.subtitle
                             font.bold: true
@@ -2330,7 +2443,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: root.searching && entry.modelData.matches > 0
                             text: entry.modelData.matches
-                            color: entry.current ? Ui.Palette.onAccent : root.accent
+                            color: entry.current ? Ui.Palette.textOnAccent : root.accent
                             font.family: root.fontFamily
                             font.pixelSize: Style.font.caption
                             font.bold: true
@@ -2394,21 +2507,15 @@ Item {
                       }
                     }
 
-                    // The line the design draws under each cluster. Between
-                    // blocks only: a rule under the last one separates the
-                    // list from nothing.
+                    // Air between clusters, not a rule: the cluster's own
+                    // quiet header already says where one starts, as the
+                    // steps in Welcome's rail do with spacing alone. Between
+                    // blocks only: space under the last one parts it from
+                    // nothing.
                     Item {
                       width: parent.width
                       implicitHeight: Style.space(12)
                       visible: block.index < root.sidebarBlocks.length - 1
-
-                      Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        height: Style.spacing.hairline
-                        color: root.hairline
-                      }
                     }
                   }
                 }
@@ -2433,12 +2540,8 @@ Item {
           }
         }
 
-        Rectangle {
-          Layout.fillHeight: true
-          Layout.preferredWidth: Style.spacing.hairline
-          color: root.hairline
-        }
-
+        // No rule down the sidebar's edge: its own surface fill is the edge,
+        // as Welcome's rail has it.
 
         // ---------------- body ---------------------------------------------
         ColumnLayout {
@@ -2545,11 +2648,8 @@ Item {
             }
           }
 
-          Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Style.spacing.hairline
-            color: root.hairline
-          }
+          // No rule under the page name: the name's size and the air under it
+          // part it from the page, as in Welcome.
 
           // The clip runs a gutter outside the page, and the page sits back
           // in by the same gutter, so nothing moves on screen. A row's cursor

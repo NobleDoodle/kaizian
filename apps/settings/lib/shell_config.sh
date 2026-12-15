@@ -153,7 +153,7 @@ bar_shift_at() {
 # is why it is added and removed here rather than enabled and disabled, and
 # why it is kept out of the Disabled group: nothing is waiting there to come
 # back.
-BAR_SPACER_ID="omarchy.spacer"
+BAR_SPACER_ID="kaizian.spacer"
 BAR_SPACER_DEFAULT=12
 BAR_SPACER_MAX=400
 
@@ -261,7 +261,7 @@ bar_enable() {
   # A widget this window never switched off has no place to go back to, so the
   # question of where it belongs is Kaizian's to answer, not ours to invent.
   if [[ -z $stash ]]; then
-    capture omarchy plugin enable "$id" >/dev/null 2>&1 \
+    capture kaizian plugin enable "$id" >/dev/null 2>&1 \
       || die "could not enable '$id'"
     return 0
   fi

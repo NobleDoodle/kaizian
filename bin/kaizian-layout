@@ -1,11 +1,13 @@
 #!/bin/bash
+# kaizian:summary=Show or change the layout preset, dock, taskbar and window mode
+# kaizian:args=[state|current|apply <preset>|dock <k> <v>|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>]
 # kaizian-layout — Manage Zorin-style System Layout presets, Kaizian Dock,
 # taskbar bar mode, and default Hyprland window mode.
 set -euo pipefail
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian"
 LAYOUT_FILE="$STATE_DIR/layout.json"
-SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
+SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/shell.json"
 
 exec python3 - "$LAYOUT_FILE" "$SHELL_JSON" "$@" <<'PY'
 import copy
@@ -21,11 +23,11 @@ args = sys.argv[3:]
 
 DEFAULT_PINNED = [
     "org.gnome.Nautilus",
-    "omarchy-browser",
-    "omarchy-terminal",
-    "omarchy-agent",
-    "omacalc",
-    "omawrite",
+    "kaizian-browser",
+    "kaizian-terminal",
+    "kaizian-agent",
+    "kaizian-calc",
+    "kaizian-write",
 ]
 
 PRESETS = [
@@ -36,30 +38,30 @@ PRESETS = [
         "bar": {
             "position": "top",
             "compact": False,
-            "centerAnchor": "omarchy.clock",
+            "centerAnchor": "kaizian.clock",
             "layout": {
-                "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
+                "left": [{"id": "kaizian.menu"}, {"id": "org.kaizian.msn-ctrl"}],
                 "centerBegin": [],
                 "center": [
-                    {"id": "omarchy.indicators"},
-                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy", "verticalFormat": "h\n—\nmm AP"},
-                    {"id": "omarchy.elsewhen"},
-                    {"id": "omarchy.weather"},
-                    {"id": "omarchy.system-update"},
+                    {"id": "kaizian.indicators"},
+                    {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy", "verticalFormat": "h\n—\nmm AP"},
+                    {"id": "kaizian.elsewhen"},
+                    {"id": "kaizian.weather"},
+                    {"id": "kaizian.system-update"},
                 ],
                 "centerEnd": [],
                 "right": [
-                    {"id": "omarchy.keyboard-layout"},
-                    {"id": "omarchy.tray"},
-                    {"id": "omarchy.tailscale"},
-                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "kaizian.keyboard-layout"},
+                    {"id": "kaizian.tray"},
+                    {"id": "kaizian.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["kaizian.tray", "kaizian.tailscale"], "pinned": ""},
                     {"id": "io.github.nobledoodle.localsend"},
-                    {"id": "omarchy.agents"},
-                    {"id": "omarchy.bluetooth"},
-                    {"id": "omarchy.network"},
-                    {"id": "omarchy.mv7plus"},
-                    {"id": "omarchy.audio"},
-                    {"id": "omarchy.power"},
+                    {"id": "kaizian.agents"},
+                    {"id": "kaizian.bluetooth"},
+                    {"id": "kaizian.network"},
+                    {"id": "kaizian.mv7plus"},
+                    {"id": "kaizian.audio"},
+                    {"id": "kaizian.power"},
                 ],
             },
         },
@@ -73,28 +75,28 @@ PRESETS = [
         "bar": {
             "position": "top",
             "compact": False,
-            "centerAnchor": "omarchy.clock",
+            "centerAnchor": "kaizian.clock",
             "layout": {
-                "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
+                "left": [{"id": "kaizian.menu"}, {"id": "org.kaizian.msn-ctrl"}],
                 "centerBegin": [],
                 "center": [
-                    {"id": "omarchy.indicators"},
-                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy", "verticalFormat": "h\n—\nmm AP"},
-                    {"id": "omarchy.weather"},
+                    {"id": "kaizian.indicators"},
+                    {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy", "verticalFormat": "h\n—\nmm AP"},
+                    {"id": "kaizian.weather"},
                 ],
                 "centerEnd": [],
                 "right": [
-                    {"id": "omarchy.keyboard-layout"},
-                    {"id": "omarchy.tray"},
-                    {"id": "omarchy.tailscale"},
-                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
+                    {"id": "kaizian.keyboard-layout"},
+                    {"id": "kaizian.tray"},
+                    {"id": "kaizian.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["kaizian.tray", "kaizian.tailscale"], "pinned": ""},
                     {"id": "io.github.nobledoodle.localsend"},
-                    {"id": "omarchy.agents"},
-                    {"id": "omarchy.bluetooth"},
-                    {"id": "omarchy.network"},
-                    {"id": "omarchy.mv7plus"},
-                    {"id": "omarchy.audio"},
-                    {"id": "omarchy.power"},
+                    {"id": "kaizian.agents"},
+                    {"id": "kaizian.bluetooth"},
+                    {"id": "kaizian.network"},
+                    {"id": "kaizian.mv7plus"},
+                    {"id": "kaizian.audio"},
+                    {"id": "kaizian.power"},
                 ],
             },
         },
@@ -113,19 +115,19 @@ PRESETS = [
                 "left": [{"id": "org.kaizian.msn-ctrl"}],
                 "centerBegin": [],
                 "center": [
-                    {"id": "omarchy.menu"},
+                    {"id": "kaizian.menu"},
                     {"id": "org.kaizian.dock"},
                 ],
                 "centerEnd": [],
                 "right": [
-                    {"id": "omarchy.tray"},
-                    {"id": "omarchy.tailscale"},
-                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "omarchy.bluetooth"},
-                    {"id": "omarchy.network"},
-                    {"id": "omarchy.audio"},
-                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMM yyyy", "verticalFormat": "h\n—\nmm"},
-                    {"id": "omarchy.power"},
+                    {"id": "kaizian.tray"},
+                    {"id": "kaizian.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["kaizian.tray", "kaizian.tailscale"], "pinned": ""},
+                    {"id": "kaizian.bluetooth"},
+                    {"id": "kaizian.network"},
+                    {"id": "kaizian.audio"},
+                    {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMM yyyy", "verticalFormat": "h\n—\nmm"},
+                    {"id": "kaizian.power"},
                 ],
             },
         },
@@ -139,24 +141,24 @@ PRESETS = [
         "bar": {
             "position": "top",
             "compact": False,
-            "centerAnchor": "omarchy.clock",
+            "centerAnchor": "kaizian.clock",
             "layout": {
                 "left": [{"id": "org.kaizian.msn-ctrl"}],
                 "centerBegin": [],
                 "center": [
-                    {"id": "omarchy.clock", "format": "MMM d  h:mm AP", "formatAlt": "d MMMM yyyy", "verticalFormat": "h\n—\nmm"},
-                    {"id": "omarchy.weather"},
+                    {"id": "kaizian.clock", "format": "MMM d  h:mm AP", "formatAlt": "d MMMM yyyy", "verticalFormat": "h\n—\nmm"},
+                    {"id": "kaizian.weather"},
                 ],
                 "centerEnd": [],
                 "right": [
-                    {"id": "omarchy.tray"},
-                    {"id": "omarchy.tailscale"},
-                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "omarchy.agents"},
-                    {"id": "omarchy.bluetooth"},
-                    {"id": "omarchy.network"},
-                    {"id": "omarchy.audio"},
-                    {"id": "omarchy.power"},
+                    {"id": "kaizian.tray"},
+                    {"id": "kaizian.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["kaizian.tray", "kaizian.tailscale"], "pinned": ""},
+                    {"id": "kaizian.agents"},
+                    {"id": "kaizian.bluetooth"},
+                    {"id": "kaizian.network"},
+                    {"id": "kaizian.audio"},
+                    {"id": "kaizian.power"},
                 ],
             },
         },
@@ -170,19 +172,19 @@ PRESETS = [
         "bar": {
             "position": "top",
             "compact": False,
-            "centerAnchor": "omarchy.clock",
+            "centerAnchor": "kaizian.clock",
             "layout": {
-                "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
+                "left": [{"id": "kaizian.menu"}, {"id": "org.kaizian.msn-ctrl"}],
                 "centerBegin": [],
                 "center": [
-                    {"id": "omarchy.clock", "format": "ddd, MMM d  h:mm AP", "formatAlt": "d MMMM yyyy", "verticalFormat": "h\n—\nmm"},
+                    {"id": "kaizian.clock", "format": "ddd, MMM d  h:mm AP", "formatAlt": "d MMMM yyyy", "verticalFormat": "h\n—\nmm"},
                 ],
                 "centerEnd": [],
                 "right": [
-                    {"id": "omarchy.tray"},
-                    {"id": "omarchy.network"},
-                    {"id": "omarchy.audio"},
-                    {"id": "omarchy.power"},
+                    {"id": "kaizian.tray"},
+                    {"id": "kaizian.network"},
+                    {"id": "kaizian.audio"},
+                    {"id": "kaizian.power"},
                 ],
             },
         },
@@ -198,19 +200,19 @@ PRESETS = [
             "compact": False,
             "centerAnchor": "org.kaizian.dock",
             "layout": {
-                "left": [{"id": "omarchy.menu"}],
+                "left": [{"id": "kaizian.menu"}],
                 "centerBegin": [],
                 "center": [{"id": "org.kaizian.dock"}],
                 "centerEnd": [],
                 "right": [
                     {"id": "org.kaizian.msn-ctrl"},
-                    {"id": "omarchy.tray"},
-                    {"id": "omarchy.tailscale"},
-                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "omarchy.network"},
-                    {"id": "omarchy.audio"},
-                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
-                    {"id": "omarchy.power"},
+                    {"id": "kaizian.tray"},
+                    {"id": "kaizian.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["kaizian.tray", "kaizian.tailscale"], "pinned": ""},
+                    {"id": "kaizian.network"},
+                    {"id": "kaizian.audio"},
+                    {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
+                    {"id": "kaizian.power"},
                 ],
             },
         },
@@ -229,16 +231,16 @@ PRESETS = [
                 "left": [],
                 "centerBegin": [],
                 "center": [
-                    {"id": "omarchy.menu"},
+                    {"id": "kaizian.menu"},
                     {"id": "org.kaizian.dock"},
                     {"id": "org.kaizian.msn-ctrl"},
-                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
-                    {"id": "omarchy.tray"},
-                    {"id": "omarchy.tailscale"},
-                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "omarchy.audio"},
-                    {"id": "omarchy.network"},
-                    {"id": "omarchy.power"},
+                    {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
+                    {"id": "kaizian.tray"},
+                    {"id": "kaizian.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["kaizian.tray", "kaizian.tailscale"], "pinned": ""},
+                    {"id": "kaizian.audio"},
+                    {"id": "kaizian.network"},
+                    {"id": "kaizian.power"},
                 ],
                 "centerEnd": [],
                 "right": [],
@@ -257,7 +259,7 @@ PRESETS = [
             "centerAnchor": "",
             "layout": {
                 "left": [
-                    {"id": "omarchy.menu"},
+                    {"id": "kaizian.menu"},
                     {"id": "org.kaizian.dock"},
                 ],
                 "centerBegin": [],
@@ -265,14 +267,14 @@ PRESETS = [
                 "centerEnd": [],
                 "right": [
                     {"id": "org.kaizian.msn-ctrl"},
-                    {"id": "omarchy.tray"},
-                    {"id": "omarchy.tailscale"},
-                    {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"], "pinned": ""},
-                    {"id": "omarchy.bluetooth"},
-                    {"id": "omarchy.network"},
-                    {"id": "omarchy.audio"},
-                    {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMM yyyy", "verticalFormat": "h\n—\nmm"},
-                    {"id": "omarchy.power"},
+                    {"id": "kaizian.tray"},
+                    {"id": "kaizian.tailscale"},
+                    {"id": "jrmmhm.pocket", "members": ["kaizian.tray", "kaizian.tailscale"], "pinned": ""},
+                    {"id": "kaizian.bluetooth"},
+                    {"id": "kaizian.network"},
+                    {"id": "kaizian.audio"},
+                    {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMM yyyy", "verticalFormat": "h\n—\nmm"},
+                    {"id": "kaizian.power"},
                 ],
             },
         },
@@ -363,7 +365,7 @@ def normalized_layout(raw):
 def current_window_mode():
     try:
         res = subprocess.run(
-            ["omarchy-hyprland-workspace-layout-default"],
+            ["kaizian-hyprland-workspace-layout-default"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=3
         )
         val = (res.stdout or "").strip().lower()
@@ -374,11 +376,11 @@ def current_window_mode():
     return "dwindle"
 
 
-# No AI (`omarchy-ai off`): its marker is the switch, and holds the Agents widget's place on
-# the bar as {"section", "index"} so that `omarchy-ai on` puts it back. A layout applied while
+# No AI (`kaizian-ai off`): its marker is the switch, and holds the Agents widget's place on
+# the bar as {"section", "index"} so that `kaizian-ai on` puts it back. A layout applied while
 # AI is off leaves the widget out and moves that place to where this layout has it.
-AI_OFF_MARKER = os.path.join(os.path.expanduser("~"), ".local/state/omarchy/toggles/ai-off")
-AGENTS_WIDGET = "omarchy.agents"
+AI_OFF_MARKER = os.path.join(os.path.expanduser("~"), ".local/state/kaizian/toggles/ai-off")
+AGENTS_WIDGET = "kaizian.agents"
 
 
 def ai_off():
@@ -582,7 +584,7 @@ def cmd_window_mode(mode):
     if m not in ("dwindle", "floating", "scrolling"):
         print(f"kaizian-layout: expected dwindle|floating|scrolling, got '{mode}'", file=sys.stderr)
         sys.exit(2)
-    subprocess.run(["omarchy-hyprland-workspace-layout-default", m], check=True)
+    subprocess.run(["kaizian-hyprland-workspace-layout-default", m], check=True)
 
 
 sub = args[0] if args else "state"

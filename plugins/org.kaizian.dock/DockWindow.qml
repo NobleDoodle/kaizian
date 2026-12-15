@@ -101,7 +101,23 @@ PanelWindow {
     return out
   }
 
-  readonly property bool dockObstructed: DockModel.dockObstructedByWindows(dockRect, activeWindows, 4)
+  // What covers the dock right now, then the same held for obstructHold before the dock
+  // hides: a window that has just opened reports no geometry for a moment (and counts as
+  // covering), and the dock tucked and came straight back when a re-read caught it. Clearing
+  // is immediate, so the dock never stays away longer than before.
+  readonly property bool obstructedNow: DockModel.dockObstructedByWindows(dockRect, activeWindows, 4)
+  property bool dockObstructed: false
+  onObstructedNowChanged: {
+    if (obstructedNow) obstructHold.restart()
+    else { obstructHold.stop(); dockObstructed = false }
+  }
+  Component.onCompleted: dockObstructed = obstructedNow
+  Timer {
+    id: obstructHold
+    interval: 200
+    repeat: false
+    onTriggered: window.dockObstructed = window.obstructedNow
+  }
 
   readonly property bool fullscreenCovered: {
     var _rev = geomRev
@@ -178,7 +194,38 @@ PanelWindow {
     onTriggered: {
       Hyprland.refreshToplevels()
       window.geomRev++
+      geomSettle.passes = 0
+      geomSettle.restart()
     }
+  }
+
+  // refreshToplevels asks Hyprland for the windows and the answer comes back later; the
+  // re-read just above still sees the old geometry. A window switched from floating to
+  // tiled (Super+T) then left the dock up over it until some other event came along, so
+  // read again once the answer has landed, and once more after the layout has settled.
+  Timer {
+    id: geomSettle
+    property int passes: 0
+    interval: 250
+    repeat: false
+    onTriggered: {
+      window.geomRev++
+      if (++passes < 2) { interval = 450; restart() } else interval = 250
+    }
+  }
+
+  // A window floated or tiled sends no Hyprland event (0.55): Super+T tells the service,
+  // and anything else that floats a window (a title bar button, a rule) is caught by
+  // reading again every 1.5 s while the dock hides from what covers it.
+  Connections {
+    target: window.service
+    function onGeometryHint() { geomDebounce.restart() }
+  }
+  Timer {
+    interval: 1500
+    repeat: true
+    running: window.visible && window.visibilityMode === "intellihide"
+    onTriggered: if (!geomDebounce.running && !geomSettle.running) geomDebounce.restart()
   }
 
   Connections {
@@ -313,7 +360,7 @@ PanelWindow {
       height: !window.vertical || !window.panelMode ? window.shelfH : parent.height - endGap * 2
 
       radius: radiusPx
-      fade: true
+      fade: Style.surfaceGradientDock
       color: Util.alpha(window.dockBaseBg, window.dockOpacity)
       borderSpec: window.usesThemeBorder
         ? Border.withWidth(Border.hyprlandActiveSpec(Commons.Color.accent, window.floatBorderW), window.floatBorderW)
@@ -355,7 +402,7 @@ PanelWindow {
             anchors.centerIn: parent
             text: "\ue900"
             color: Commons.Color.foreground
-            font.family: "omarchy"
+            font.family: "kaizian"
             font.pixelSize: Math.round(window.iconSize * 0.56)
           }
         }

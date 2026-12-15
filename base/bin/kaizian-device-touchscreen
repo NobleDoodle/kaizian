@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# kaizian:summary=Enable, disable, or toggle the touch functionality of the screen
+# kaizian:args=[on|off|toggle]
+
+exec kaizian-toggle-input-device touchscreen "${1:-toggle}"

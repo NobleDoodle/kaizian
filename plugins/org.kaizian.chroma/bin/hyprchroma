@@ -24,7 +24,7 @@ hyprchroma_trusted_path() {
       (( overflow >= inside && overflow < inside + count )) && unmapped=""
     done < /proc/self/uid_map
   fi
-  for directory in /usr/bin /usr/share/omarchy/bin; do
+  for directory in /usr/bin /usr/share/kaizian/bin; do
     [[ -d $directory ]] || continue
     read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
     # Root, or an owner not mapped into this namespace: under systemd's
@@ -35,7 +35,7 @@ hyprchroma_trusted_path() {
   done
   # With stat itself unavailable there is nothing to validate against, so fall
   # back to the same fixed identities rather than to the inherited PATH.
-  printf '%s' "${trusted:-/usr/bin:/usr/share/omarchy/bin}"
+  printf '%s' "${trusted:-/usr/bin:/usr/share/kaizian/bin}"
 }
 PATH=$(hyprchroma_trusted_path)
 export PATH
@@ -104,11 +104,11 @@ install_hooks() {
   # Only where Kaizian is actually the palette source. These hooks exist to
   # catch an Kaizian theme change; on a system driven by a palette file they
   # would be directories nothing owns holding a hook nothing runs. Asking the
-  # resolver is the precise question -- "is omarchy on PATH" is not, since a
+  # resolver is the precise question -- "is kaizian on PATH" is not, since a
   # machine can have the binary and still be driven by a file.
-  [[ $("$HYPRCHROMA_LIB/hyprchroma-palette" --source 2>/dev/null) == omarchy ]] || return 0
+  [[ $("$HYPRCHROMA_LIB/hyprchroma-palette" --source 2>/dev/null) == kaizian ]] || return 0
   for hook in theme-set font-set; do
-    local destination="$HOME/.config/omarchy/hooks/$hook.d/hyprchroma"
+    local destination="$HOME/.config/kaizian/hooks/$hook.d/hyprchroma"
     if [[ -f $destination && ! -L $destination ]] && timeout 5 cmp -s -- "$source" "$destination" 2>/dev/null; then
       continue  # already this release's
     fi
@@ -596,18 +596,18 @@ read_framework_switches() {
 }
 
 # Kaizian 4.6 themes Qt itself: it makes qtengine the Qt platform theme and
-# writes qtengine's colors from each theme (omarchy-theme-set-qt), which leaves
+# writes qtengine's colors from each theme (kaizian-theme-set-qt), which leaves
 # kdeglobals -- what Qt/KDE here writes -- out of Qt apps' palette. Known by
 # that helper being there rather than by a version number, which reads "dev"
-# or names omarchy-dev on the dev and edge channels. Looked for where
-# Kaizian's own commands are, and under OMARCHY_PATH, as the stale-app check
+# or names kaizian-dev on the dev and edge channels. Looked for where
+# Kaizian's own commands are, and under KAIZIAN_PATH, as the stale-app check
 # does: it only decides a default, never what runs.
 #
 # There, Qt/KDE here is locked off: whatever settings record, it never runs,
 # and it cannot be switched on. Icons still reaches Qt, through qtengine.
-omarchy_themes_qt() {
-  [[ -e /usr/share/omarchy/bin/omarchy-theme-set-qt ]] ||
-    [[ ${OMARCHY_PATH:-} == /* && -e $OMARCHY_PATH/bin/omarchy-theme-set-qt ]]
+kaizian_themes_qt() {
+  [[ -e /usr/share/kaizian/bin/kaizian-theme-set-qt ]] ||
+    [[ ${KAIZIAN_PATH:-} == /* && -e $KAIZIAN_PATH/bin/kaizian-theme-set-qt ]]
 }
 
 # Whether Qt/KDE's own files are still in place from before Kaizian 4.6
@@ -629,8 +629,8 @@ target_enabled() {
   key=$(target_key "$1") || return 1
   # All non-locked frameworks are enabled by default at install so every app
   # framework is themed out of the box unless explicitly switched off.
-  # Locked off where Kaizian themes Qt itself (4.6+): see omarchy_themes_qt.
-  [[ $key == qtKde ]] && omarchy_themes_qt && return 1
+  # Locked off where Kaizian themes Qt itself (4.6+): see kaizian_themes_qt.
+  [[ $key == qtKde ]] && kaizian_themes_qt && return 1
   if (( ${FRAMEWORKS_READ:-0} )); then
     [[ ${FRAMEWORK_SWITCH[$key]:-$default} == "true" ]]
     return
@@ -673,11 +673,11 @@ if [[ -n $set_enabled ]]; then
   if [[ $set_enabled == toggle ]]; then
     if target_enabled "$target"; then set_enabled=false; else set_enabled=true; fi
   fi
-  if [[ $target == qt-kde && $set_enabled == true ]] && omarchy_themes_qt; then
+  if [[ $target == qt-kde && $set_enabled == true ]] && kaizian_themes_qt; then
     fail "Qt and KDE stays off: Kaizian 4.6 themes Qt apps itself (Icons still reaches them)"
   fi
   qt_default=true
-  omarchy_themes_qt && qt_default=false
+  kaizian_themes_qt && qt_default=false
   /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$SETTINGS_FILE" "$settings_key" "$set_enabled" "$qt_default" <<'PY'
 import sys; HELPER = sys.argv.pop(1)  # this installation's own helper, handed over by the shell
 import json
@@ -734,7 +734,7 @@ if not isinstance(frameworks, dict):
     frameworks = settings["frameworks"] = {}
 for name in ("gtk", "darkReader", "pear", "flatpak", "browsers", "thunderbird", "vesktop", "icons"):
     frameworks.setdefault(name, True)
-# Off by default where Kaizian themes Qt itself: see omarchy_themes_qt.
+# Off by default where Kaizian themes Qt itself: see kaizian_themes_qt.
 frameworks.setdefault("qtKde", sys.argv[4] == "true")
 frameworks[key] = enabled
 atomic_write(path, json.dumps(settings, indent=2) + "\n")
@@ -813,7 +813,7 @@ fi
 # Kaizian upgraded to 4.6 under a Qt/KDE that was on: KDE's files are put
 # back once, by the same switch-off the panel used to offer, which records it
 # off so this does not come round again. Not from that switch-off itself.
-if [[ -z $set_enabled ]] && omarchy_themes_qt && qt_kde_left_applied; then
+if [[ -z $set_enabled ]] && kaizian_themes_qt && qt_kde_left_applied; then
   "$HYPRCHROMA_SELF" --target=qt-kde --set-enabled=false --quiet ||
     log "could not put KDE's files back now that Kaizian themes Qt; the next sync tries again"
 fi
@@ -976,7 +976,7 @@ fingerprint=$(
     "$muted" "$red" "$bright_red" "$green" "$bright_green" \
     "$yellow" "$bright_yellow" "$blue" "$magenta" \
     "$dark_reader_signature" "$pear_installed" "$vesktop_present" \
-    "$(omarchy font current 2>/dev/null || true)" \
+    "$(kaizian font current 2>/dev/null || true)" \
     "$(if [[ -f $SETTINGS_FILE && ! -L $SETTINGS_FILE ]] && (( $(stat -c %s -- "$SETTINGS_FILE" 2>/dev/null || echo 65537) <= 65536 )); then timeout 2 head -c 65537 -- "$SETTINGS_FILE" 2>/dev/null | timeout 2 jq -c '.frameworks // {}' 2>/dev/null || echo '{}'; else echo '{}'; fi)" |
     sha256sum | cut -d' ' -f1
 )
@@ -1133,11 +1133,11 @@ if [[ ( $target == "all" || $target == "icons" ) ]] && target_enabled icons; the
   # its set. The theme is named by Kaizian's theme.name, as the generators find
   # it; anything unexpected and the three simply run in order.
   icons_pointer="" icons_slug=""
-  icons_name_file="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name"
+  icons_name_file="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/current/theme.name"
   if [[ -f $icons_name_file && ! -L $icons_name_file ]]; then
     IFS= read -r -n 128 icons_slug <"$icons_name_file" || true
   fi
-  icons_pointer_file="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themes/$icons_slug/icons.theme"
+  icons_pointer_file="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/themes/$icons_slug/icons.theme"
   if [[ $icons_slug =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && -f $icons_pointer_file && ! -L $icons_pointer_file ]]; then
     IFS= read -r -n 64 icons_pointer <"$icons_pointer_file" || true
   fi

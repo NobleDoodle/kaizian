@@ -1,0 +1,25 @@
+#!/bin/bash
+
+# kaizian:summary=Print where this network is, from its public IP address
+#
+# One line of JSON in weather.json's shape plus the timezone:
+#   {"name": "Austin", "latitude": 30.27, "longitude": -97.74,
+#    "country": "US", "timezone": "America/Chicago"}
+# The lookup is ipinfo.io's free tier (no account); it sees this network's
+# public IP address and nothing else. Prints nothing and exits 1 when it cannot
+# answer. The weather panel, kaizian-weather-location and the setup form's
+# timezone guess use it, so the provider is chosen here only.
+
+GEO_URL=${KAIZIAN_GEO_URL:-https://ipinfo.io/json}
+
+curl -fsS --max-time "${KAIZIAN_GEO_TIMEOUT:-4}" "$GEO_URL" 2>/dev/null | jq -ce '
+  (.loc // "" | split(",")) as $loc
+  | {
+      name: (.city // ""),
+      latitude: ($loc[0] // "" | tonumber? // null),
+      longitude: ($loc[1] // "" | tonumber? // null),
+      country: (.country // ""),
+      timezone: (.timezone // "")
+    }
+  | select(.name != "" or .latitude != null or .timezone != "")
+' 2>/dev/null || exit 1

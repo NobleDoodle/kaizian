@@ -11,7 +11,7 @@
   "entryPoints": {
     "bar": "Bar.qml"
   },
-  "omarchy": {
-    "clonedFrom": "omarchy.bar"
+  "kaizian": {
+    "clonedFrom": "kaizian.bar"
   }
 }

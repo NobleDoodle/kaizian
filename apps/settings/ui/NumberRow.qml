@@ -19,26 +19,56 @@ Local.SettingRow {
   // before the write, which springs the handle back for a moment.
   property int pending: value
   property bool stepping: false
-  // What the state held when the write went out: an answer that is neither
-  // that nor what was asked for is the system disagreeing, and the row stops
-  // guessing rather than showing something that was refused.
-  property int basis: value
+  // Every value the row has been between since it started guessing: what the
+  // state held then, and each step asked for since. Writes go out one at a
+  // time, so an answer in that span is an earlier step still landing; only one
+  // outside it is the system disagreeing, and the row then stops guessing
+  // rather than showing something that was refused. (One bound taken from the
+  // state at each step was not enough: a read could still be on its way for the
+  // step before, and its answer then fell outside and put that step back on
+  // screen although the newer one had been written.)
+  property int low: value
+  property int high: value
   readonly property int effective: stepping ? pending : value
-  readonly property int shown: numberSlider.dragging ? Math.round(numberSlider.liveValue) : effective
+  readonly property int shown: numberSlider.adjusting ? Math.round(numberSlider.liveValue) : effective
 
   onValueChanged: {
     if (!stepping) return
-    if (value === pending || value !== basis) stepping = false
+    settle.restart()
+    if (value === pending || value < low || value > high) stepping = false
   }
+
+  // A safety net under the rule above: once nothing has been written or read
+  // back for 10 s, what the state says is the answer, whatever it is. (3 s was
+  // shorter than a Hyprland setting's re-read on a slow machine: the handle
+  // went back to where it started, then jumped to where it had been put.)
+  Timer {
+    id: settle
+    interval: 10000
+    onTriggered: if (numberRow.stepping && numberRow.value !== numberRow.pending) numberRow.stepping = false
+  }
+
+  // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
+  readonly property string controlKind: "slider"
+  function testTarget() { return numberSlider }
+  function testValue() { return numberRow.shown }
+  function testRange() { return { from: numberRow.from, to: numberRow.to, step: numberRow.step } }
+  function testState() { return { stepping: numberRow.stepping, pending: numberRow.pending, adjusting: numberSlider.adjusting } }
 
   navKeys: [{ key: "\u2190\u2192", label: "Adjust" }]
 
   function commit(next) {
-    var wanted = Math.max(numberRow.from, Math.min(numberRow.to, Math.round(next)))
+    // A drag lands between steps (Scrollback at 49943 on a 1000 step); the value
+    // written is the step nearest to where it was let go.
+    var step = Math.max(1, numberRow.step)
+    var snapped = numberRow.from + Math.round((next - numberRow.from) / step) * step
+    var wanted = Math.max(numberRow.from, Math.min(numberRow.to, Math.round(snapped)))
     if (wanted === numberRow.effective) return
     numberRow.pending = wanted
-    numberRow.basis = numberRow.value
+    numberRow.low = Math.min(numberRow.stepping ? numberRow.low : numberRow.value, numberRow.value, wanted)
+    numberRow.high = Math.max(numberRow.stepping ? numberRow.high : numberRow.value, numberRow.value, wanted)
     numberRow.stepping = true
+    settle.restart()
     numberRow.committed(wanted)
   }
 
@@ -60,6 +90,7 @@ Local.SettingRow {
       maximum: numberRow.to
       value: numberRow.effective
       enabled: numberRow.enabled
+      wheelCommitDelay: 400
       onReleased: function(v) { numberRow.commit(v) }
     }
 

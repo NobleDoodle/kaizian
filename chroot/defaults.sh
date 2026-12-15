@@ -4,16 +4,15 @@
 # plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, Theme Sync, LocalSend,
 # Settings with Lockscreen Settings, Pocket), its
 # window spacing, font sizes and keybindings. Everything comes from this repository:
-# themes/, plugins/, files/defaults/. Sourced by chroot/image.sh after desktop_system,
+# themes/, plugins/, files/defaults/. Sourced by chroot/image.sh (run after desktop_system),
 # and by tests/live-target.sh.
-# Needs: HERE (the repo), OMARCHY, SUITE.
+# Needs: HERE (the repo), KAIZIAN, SUITE.
 #   defaults_system     the themes, the plugins' system parts, /etc/skel
 
-DEFAULT_BAR=io.github.nobledoodle.buoybar
 DEFAULT_BROWSER=brave-origin     # Brave Origin, from Brave's apt repository (pkg/repos/brave.repo)
 DEFAULT_TERMINAL=com.mitchellh.ghostty.desktop   # Ghostty, built by extras/build.sh
 DEFAULT_SHELL=fish                # zsh and bash are a choice away: kaizian default shell
-DEFAULT_MONO_FONT="Noto Mono"   # monospace: terminals, the bar, code (Omarchy ships JetBrainsMono Nerd Font)
+DEFAULT_MONO_FONT="Noto Mono"   # monospace: terminals, the bar, code (upstream ships JetBrainsMono Nerd Font)
 # Theme Sync's GTK 3 theme and its default icon set, from upstream (not in Debian).
 ADW_GTK3_VER=v6.5
 ADW_GTK3_SHA=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
@@ -26,52 +25,50 @@ REVERSAL_COMMIT=2c8122287e3bad5a6bf860ddd8c7e3b78cf4d451
 # WhiteSur (GPL-3.0), macOS-style icons, Theme Sync's fourth set: a pinned release tarball.
 WHITESUR_VER=2026-09-10
 WHITESUR_SHA=406c9cd59705583f1754b0eaca96cc48bafda042b88ef143f16d8ae1820ecd95
-# Dictation (Omarchy's dictation commands drive it): Voxtype, MIT, its release .deb.
-VOXTYPE_VER=1.3.2
-VOXTYPE_SHA=84b7256f9399d68ed51608b241cc5f632725cfcc8049206046f2baa31a7c0b0f
-# Parakeet Ultra (Q8_0), shipped so dictation works offline from the first sign-in; the
-# checksum is the one Voxtype itself pins for this model.
-ULTRA_URL=https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/a1539be1b849ea7463b88343e5277b373d0c4ea9/parakeet-ultra-Q8_0.gguf
-ULTRA_SHA=007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59
-ULTRA_MODEL=/usr/share/voxtype/models/parakeet-ultra-Q8_0.gguf
+# Dictation: Voxtype and its Parakeet Ultra model, pinned in pkg/install/voxtype.sh, the
+# same script that removes them and puts them back later.
+VOXTYPE_PKG=$HERE/pkg/install/voxtype.sh
 
 defaults_themes() {
     log "Themes: Kaizian (the default), joyful, verdant, scotch..."
     local t r
     for t in "$HERE"/themes/*/; do
         t=$(basename "$t")
-        rm -rf "${OMARCHY:?}/themes/$t"
-        cp -R "$HERE/themes/$t" "$OMARCHY/themes/$t"
+        rm -rf "${KAIZIAN:?}/themes/$t"
+        cp -R "$HERE/themes/$t" "$KAIZIAN/themes/$t"
     done
-    # Omarchy's themes get pictures of Kaizian's desktop too, all the same but for the theme
-    # (previews/shoot.sh makes them; Kaizian's own themes carry theirs).
-    for t in "$HERE"/previews/themes/*.png; do
-        r=$OMARCHY/themes/$(basename "$t" .png)
-        [[ -f $r/colors.toml ]] || { warn "previews/themes: there is no theme ${r##*/} any more"; continue; }
-        rm -f "$r"/preview.*
-        install -m 0644 "$t" "$r/preview.png"
-    done
-    for t in "$OMARCHY"/themes/*/; do
+    # Every theme's preview.png is a picture of Kaizian's desktop (previews/shoot.sh makes them):
+    # Kaizian's own themes carry theirs, the built-in ones theirs in base/themes, so desktop_tree
+    # alone installs the right ones.
+    for t in "$KAIZIAN"/themes/*/; do
         t=$(basename "$t")
-        [[ -f $HERE/previews/themes/$t.png || -f $HERE/themes/$t/preview.png ]] ||
+        [[ -f $HERE/base/themes/$t/preview.png || -f $HERE/themes/$t/preview.png ]] ||
             warn "theme $t has no picture of Kaizian's desktop: run previews/shoot.sh"
     done
-    chmod -R a+rX "$OMARCHY/themes"
-    # A new install starts on Kaizian, whatever the region (Omarchy picks one per region).
-    for r in "$OMARCHY"/default/regions/*/theme; do echo kaizian > "$r"; done
+    chmod -R a+rX,go-w "$KAIZIAN/themes"
+    # A new install starts on Kaizian, whatever the region (upstream picks one per region).
+    for r in "$KAIZIAN"/default/regions/*/theme; do echo kaizian > "$r"; done
 }
 
 # What Theme Sync's engine uses: Debian's packages, adw-gtk3 and Reversal from upstream.
-defaults_chroma_deps() {
-    log "Theme Sync: its engine and what it uses..."
-    install_available jq python3 python3-pil python3-numpy python3-plyvel \
-        adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of Theme Sync's packages failed"
+# defaults_yaru: Yaru's icons from Ubuntu's pinned .deb (newer than Debian's), which Theme Sync
+# draws on. A vendor package, not Kaizian's: the image installs it beside Kaizian's packages.
+defaults_yaru() {
     local tmp; tmp=$(mktemp -d)
     if fetch_pinned "$YARU_DEB" "$YARU_SHA" "$tmp/yaru.deb"; then
         apt-get install -y --no-install-recommends --allow-downgrades "$tmp/yaru.deb" >/dev/null || die "Yaru icons did not install"
     else
         die "Yaru icons: download failed or checksum mismatch"
     fi
+    rm -rf "$tmp"
+}
+
+defaults_chroma_deps() {
+    log "Theme Sync: its engine and what it uses..."
+    install_available jq python3 python3-pil python3-numpy python3-plyvel \
+        adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of Theme Sync's packages failed"
+    defaults_yaru
+    local tmp; tmp=$(mktemp -d)
     if fetch_pinned "https://github.com/lassekongo83/adw-gtk3/releases/download/$ADW_GTK3_VER/adw-gtk3$ADW_GTK3_VER.tar.xz" \
         "$ADW_GTK3_SHA" "$tmp/adw.tar.xz"; then
         tar --no-same-owner -xJf "$tmp/adw.tar.xz" -C /usr/share/themes
@@ -118,53 +115,68 @@ defaults_chroma_deps() {
     command -v hyprchroma >/dev/null || die "hyprchroma did not install"
 }
 
-defaults_dictation() {
-    log "Dictation: Voxtype $VOXTYPE_VER..."
-    local tmp; tmp=$(mktemp -d)
-    if fetch_pinned "https://github.com/peteonrails/voxtype/releases/download/v$VOXTYPE_VER/voxtype_$VOXTYPE_VER-1_amd64.deb" \
-        "$VOXTYPE_SHA" "$tmp/voxtype.deb"; then
-        apt-get install -y --no-install-recommends "$tmp/voxtype.deb" >/dev/null || die "Voxtype did not install"
-    else
-        die "Voxtype $VOXTYPE_VER: download failed or checksum mismatch"
-    fi
-    if ! { [[ -f $ULTRA_MODEL ]] && echo "$ULTRA_SHA  $ULTRA_MODEL" | sha256sum -c --quiet - 2>/dev/null; }; then
-        fetch_pinned "$ULTRA_URL" "$ULTRA_SHA" "$tmp/ultra.gguf" || die "Parakeet Ultra: download failed or checksum mismatch"
-        install -D -m 0644 "$tmp/ultra.gguf" "$ULTRA_MODEL"
-    fi
-    rm -rf "$tmp"
-    # On for every account (the package ships the user unit).
-    systemctl --global enable voxtype.service >/dev/null 2>&1 || warn "voxtype.service not enabled"
+# defaults_plugins: Kaizian's plugins, for every account, in $KAIZIAN/plugins (the shell's
+# system plugin folder; kaizian-plugins installs the same folder). A plugin a user has in
+# ~/.config/kaizian/plugins loads from there instead.
+defaults_plugins() {
+    local p
+    install -d -m 0755 "$KAIZIAN/plugins"
+    for p in "$HERE"/plugins/*/; do
+        rm -rf "${KAIZIAN:?}/plugins/$(basename "$p")"
+        cp -R --no-preserve=ownership "$p" "$KAIZIAN/plugins/"
+    done
+    chmod -R u+rwX,go+rX,go-w "$KAIZIAN/plugins"
+    [[ -f $KAIZIAN/plugins/org.kaizian.dock/manifest.json ]] || die "Kaizian's plugins did not install into $KAIZIAN/plugins"
 }
 
-# defaults_dictation_home <home>: Voxtype as the dictation backend, on Parakeet Ultra.
+defaults_dictation() {
+    log "Dictation: Voxtype and Parakeet Ultra, installed but off..."
+    KZ_PKG_DIR=$HERE/pkg bash "$VOXTYPE_PKG" install || die "Voxtype or its model did not install"
+    KZ_PKG_DIR=$HERE/pkg bash "$VOXTYPE_PKG" present || die "Voxtype is not complete after installing"
+    # Off until someone picks it (Welcome, Settings > Defaults, or the menu): no service runs
+    # and no dictation keys are bound. kaizian-default-dictation voxtype turns it on.
+    systemctl --global disable voxtype.service >/dev/null 2>&1 || true
+}
+
+# defaults_dictation_home <home>: Voxtype set up on Parakeet Ultra, ready for the moment it is
+# picked, but not the dictation backend: no defaults/dictation file means dictation is off.
 defaults_dictation_home() {
-    local h=$1
-    install -d "$h/.config/voxtype" "$h/.config/omarchy/defaults"
-    [[ -f $h/.config/voxtype/config.toml ]] || install -m 0644 "$OMARCHY/default/voxtype/config.toml" "$h/.config/voxtype/config.toml"
-    XDG_CONFIG_HOME=$h/.config voxtype config select-model parakeet "$ULTRA_MODEL" >/dev/null ||
+    local h=$1 model
+    model=$(KZ_PKG_DIR=$HERE/pkg bash "$VOXTYPE_PKG" model)
+    install -d "$h/.config/voxtype"
+    [[ -f $h/.config/voxtype/config.toml ]] || install -m 0644 "$KAIZIAN/default/voxtype/config.toml" "$h/.config/voxtype/config.toml"
+    XDG_CONFIG_HOME=$h/.config voxtype config select-model parakeet "$model" >/dev/null ||
         die "Voxtype would not select Parakeet Ultra"
     XDG_CONFIG_HOME=$h/.config voxtype config set parakeet.on_demand_loading true >/dev/null ||
         die "Voxtype would not enable on-demand loading for parakeet"
     XDG_CONFIG_HOME=$h/.config voxtype config set whisper.on_demand_loading true >/dev/null || true
-    echo voxtype > "$h/.config/omarchy/defaults/dictation"
+}
+
+# kaizian-runner: the user's copy of the launcher plugin if they have one, else Kaizian's.
+defaults_runner() {
+    cat > /usr/bin/kaizian-runner <<'SH'
+#!/bin/sh
+# kaizian:summary=Open Kaizian's launcher
+# kaizian-runner: Kaizian's launcher.
+if [ -z "${KAIZIAN_PATH:-}" ]; then
+    [ -r /etc/kaizian.conf ] && . /etc/kaizian.conf 2>/dev/null
+    export KAIZIAN_PATH="${KAIZIAN_PATH:-/usr/share/kaizian}"
+fi
+user="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.runner/bin/noblerunner"
+[ -x "$user" ] && exec "$user" "$@"
+exec "$KAIZIAN_PATH/plugins/org.kaizian.runner/bin/noblerunner" "$@"
+SH
+    chmod 0755 /usr/bin/kaizian-runner
+    rm -f /usr/local/bin/kaizian-runner   # where a machine installed before had it
 }
 
 defaults_system() {
     defaults_themes
     defaults_chroma_deps
     defaults_dictation
+    defaults_plugins
 
-    # kaizian-runner, from wherever the user's copy of the plugin is.
-    cat > /usr/local/bin/kaizian-runner <<'SH'
-#!/bin/sh
-# kaizian-runner: Kaizian's launcher.
-if [ -z "${OMARCHY_PATH:-}" ]; then
-    [ -r /etc/omarchy.conf ] && . /etc/omarchy.conf 2>/dev/null
-    export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
-fi
-exec "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/org.kaizian.runner/bin/noblerunner" "$@"
-SH
-    chmod 0755 /usr/local/bin/kaizian-runner
+    defaults_runner
 
     # umask 022 for everyone, as on Arch: Debian's usergroups rule gives people 002, and
     # Theme Sync (rightly) refuses state folders others can write. Accounts still get
@@ -238,13 +250,29 @@ PY
 
 # defaults_apps: the default browser and shell, installed in the image (the terminal,
 # Ghostty, comes with the extras).
+# defaults_image: what the image adds beside Kaizian's packages, from vendors: Yaru's icons,
+# Brave Origin, dictation (Voxtype, off), and Brave's first run in the new-account profile.
+# The steps that build Kaizian's packages leave these out (debs/harvest.sh).
+defaults_image() {
+    defaults_yaru
+    defaults_browser
+    defaults_dictation
+    defaults_dictation_home /etc/skel
+    defaults_brave_extensions /etc/skel/.config/BraveSoftware/Brave-Origin
+}
+
+# defaults_browser: Brave Origin from Brave's repository (its source and key are kaizian-desktop's).
+defaults_browser() {
+    install_core brave-origin >/dev/null || die "Brave Origin did not install"
+}
+
 defaults_apps() {
     log "Default apps: Brave Origin, fish..."
     install_core fish >/dev/null || die "fish did not install"
     # Brave's repository through the package layer, as "kaizian install browser" adds it.
     KZ_PKG_DIR=/usr/share/kaizian/pkg bash -c 'source /usr/share/kaizian/pkg/lib.sh && kz_repo_ensure brave' ||
         die "Brave's apt repository was not added"
-    install_core brave-origin >/dev/null || die "Brave Origin did not install"
+    defaults_browser
     install -d -m 0755 -o root -g root /etc/brave/policies/managed /etc/brave/policies/recommended
     cat > /etc/brave/policies/managed/kaizian-extensions.json <<'JSON'
 {
@@ -267,19 +295,22 @@ JSON
 }
 JSON
     chmod 0644 /etc/brave/policies/recommended/kaizian.json
-    command -v ghostty >/dev/null || warn "Ghostty is not installed (extras): the terminal falls back to foot"
+    command -v ghostty >/dev/null || warn "Ghostty is not installed (extras): there is no terminal until one is picked"
 }
 
-# defaults_home <home>: Kaizian's plugins and settings into a home (/etc/skel, or an
-# existing account's in live tests). Run by root; the caller fixes ownership.
+# defaults_home <home>: Kaizian's settings into a home (/etc/skel, or an existing account's in
+# live tests). Run by root; the caller fixes ownership. The plugins themselves are in
+# $KAIZIAN/plugins (defaults_plugins); a plain copy of one of them in the home (how Kaizian
+# shipped them before) would hide the packaged one, so it goes. A symlink, a development
+# checkout, stays.
 defaults_home() {
     local h=$1 p
-    install -d "$h/.config/omarchy/plugins" "$h/.config/hypr"
+    install -d "$h/.config/kaizian/plugins" "$h/.config/hypr"
     for p in "$HERE"/plugins/*/; do
-        rm -rf "${h:?}/.config/omarchy/plugins/$(basename "$p")"
-        cp -R "$p" "$h/.config/omarchy/plugins/"
+        p=$h/.config/kaizian/plugins/$(basename "$p")
+        [[ -d $p && ! -L $p ]] && rm -rf "${p:?}"
     done
-    defaults_shell_json "$h/.config/omarchy/shell.json"
+    defaults_shell_json "$h/.config/kaizian/shell.json"
     defaults_dictation_home "$h"
     install -m 0644 "$HERE/files/defaults/hypr/bindings.lua" "$h/.config/hypr/bindings.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-runner.lua" "$h/.config/hypr/kaizian-runner.lua"
@@ -304,7 +335,7 @@ PY_HYPR_LOOK
         printf '\n-- Kaizian: title bars, when kaizian-hyprbars is installed.\nrequire("hypr.kaizian-titlebars")\n' >> "$hl"
     grep -q 'require("hypr.kaizian-runner")' "$hl" ||
         printf '\n-- Kaizian: a tap of Super opens kaizian-runner.\nrequire("hypr.kaizian-runner")\n' >> "$hl"
-    # Terminals at size 10 (Omarchy's default is 9).
+    # Terminals at size 10 (upstream's default is 9).
     [[ -f $h/.config/foot/foot.ini ]] && sed -i -E 's/^(font=[^:,]*):size=[0-9.]+/\1:size=10/' "$h/.config/foot/foot.ini"
     [[ -f $h/.config/ghostty/config ]] && sed -i -E 's/^font-size = .*/font-size = 10/' "$h/.config/ghostty/config"
     [[ -f $h/.config/alacritty/alacritty.toml ]] && sed -i -E 's/^size = .*/size = 10/' "$h/.config/alacritty/alacritty.toml"
@@ -313,18 +344,18 @@ PY_HYPR_LOOK
     fi
     # Kaizian's monospace font, set the way Settings and `kaizian font set` set it (fontconfig
     # and every terminal's config), headless: there is no session to restart.
-    env -u XDG_CONFIG_HOME HOME="$h" OMARCHY_PATH="$OMARCHY" OMARCHY_FONT_HEADLESS=1 PATH="$OMARCHY/bin:$PATH" \
-        bash "$OMARCHY/bin/omarchy-font-set" "$DEFAULT_MONO_FONT" >/dev/null || warn "default font $DEFAULT_MONO_FONT not set"
+    env -u XDG_CONFIG_HOME HOME="$h" KAIZIAN_PATH="$KAIZIAN" KAIZIAN_FONT_HEADLESS=1 PATH="$KAIZIAN/bin:$PATH" \
+        bash "$KAIZIAN/bin/kaizian-font-set" "$DEFAULT_MONO_FONT" >/dev/null || warn "default font $DEFAULT_MONO_FONT not set"
     grep -qF "<string>$DEFAULT_MONO_FONT</string>" "$h/.config/fontconfig/fonts.conf" 2>/dev/null ||
         warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
     defaults_apps_home "$h"
     defaults_ai_off_home "$h"
     # msn-ctrl's bar spaces: pills, dynamic (the plugin's own fallback too, WindowModel.js).
-    if [[ ! -f $h/.local/state/omarchy/omission-settings.json ]]; then
-        install -d -m 0755 "$h/.local/state/omarchy"
+    if [[ ! -f $h/.local/state/kaizian/omission-settings.json ]]; then
+        install -d -m 0755 "$h/.local/state/kaizian"
         printf '%s\n' '{"barStyle":"pills","showBarSpaces":true,"barSpacesMode":"dynamic"}' \
-            > "$h/.local/state/omarchy/omission-settings.json"
-        chmod 0644 "$h/.local/state/omarchy/omission-settings.json"
+            > "$h/.local/state/kaizian/omission-settings.json"
+        chmod 0644 "$h/.local/state/kaizian/omission-settings.json"
     fi
     # Default System Layout preset state (Kaizian: top Buoybar, dock off).
     if [[ ! -f $h/.local/state/kaizian/layout.json ]]; then
@@ -341,11 +372,11 @@ PY_HYPR_LOOK
     "showLauncher": true,
     "pinned": [
       "org.gnome.Nautilus",
-      "omarchy-browser",
-      "omarchy-terminal",
-      "omarchy-agent",
-      "omacalc",
-      "omawrite"
+      "kaizian-browser",
+      "kaizian-terminal",
+      "kaizian-agent",
+      "kaizian-calc",
+      "kaizian-write"
     ]
   },
   "taskbar": {
@@ -397,57 +428,32 @@ ICON_SETTINGS
     return 0
 }
 
-# defaults_shell_json <shell.json>: Buoybar as the bar with Kaizian's layout, kaizian-runner
-# enabled, Effects > Gradient on but off for a pinned bar; everything else in the file is kept.
+# defaults_shell_json <shell.json>: Kaizian's bar, plugins and look from the shipped shell.json
+# (base/config/kaizian/shell.json, which Reset Shell and `kaizian bar defaults` read too):
+# Buoybar with Kaizian's layout, kaizian-runner, the dock, Theme Sync, the lock screen on
+# Poster, Effects > Gradient. A new account's file is the shipped one already; an existing
+# account's (live tests) gets them merged in, and everything else in it is kept.
 defaults_shell_json() {
-    python3 - "$1" "$DEFAULT_BAR" <<'PY'
+    python3 - "$1" "$KAIZIAN/config/kaizian/shell.json" <<'PY'
 import json, os, sys
-path, bar_id = sys.argv[1], sys.argv[2]
+path, shipped = sys.argv[1], sys.argv[2]
 d = json.load(open(path)) if os.path.exists(path) else {"version": 1}
-bar = d.setdefault("bar", {})
-bar.update({"id": bar_id, "position": "top", "floating": True, "iconSize": "compact", "transparent": False, "compact": False, "centerAnchor": "omarchy.clock"})
+s = json.load(open(shipped))
+d.setdefault("bar", {}).update(s["bar"])
 d.pop("dock", None)
-# Effects > Gradient: on, with a pinned bar kept flat. Seeded only where unset, so a choice
-# already made stands. (Blur is Hyprland's, on in files/defaults/hypr/kaizian-look.lua.)
+# Effects > Gradient: seeded only where unset, so a choice already made stands.
 appearance = d.setdefault("appearance", {})
-appearance.setdefault("gradient", True)
-appearance.setdefault("gradientPinned", False)
-bar["layout"] = {
-    "left": [{"id": "omarchy.menu"}, {"id": "org.kaizian.msn-ctrl"}],
-    "centerBegin": [],
-    "center": [{"id": "omarchy.indicators"},
-               {"id": "omarchy.clock", "format": "h:mm AP", "formatAlt": "d MMMM 'W'ww yyyy",
-                "verticalFormat": "h\n—\nmm AP"},
-               {"id": "omarchy.elsewhen"}, {"id": "omarchy.weather"}, {"id": "omarchy.system-update"}],
-    "centerEnd": [],
-    # Pocket gathers the tray and Tailscale behind one button. Settings is an app
-    # (kaizian-settings), not a bar widget.
-    "right": [{"id": "omarchy.keyboard-layout"}, {"id": "omarchy.tray"}, {"id": "omarchy.tailscale"},
-              {"id": "jrmmhm.pocket", "members": ["omarchy.tray", "omarchy.tailscale"],
-               "pinned": ""},
-              {"id": "io.github.nobledoodle.localsend"}, {"id": "omarchy.agents"},
-              {"id": "omarchy.bluetooth"}, {"id": "omarchy.network"}, {"id": "omarchy.mv7plus"},
-              {"id": "omarchy.audio"}, {"id": "omarchy.power"}],
-}
+for k, v in s.get("appearance", {}).items():
+    appearance.setdefault(k, v)
 plugins = d.setdefault("plugins", [])
 # Settings was a bar plugin before it was the kaizian-settings app.
 plugins[:] = [p for p in plugins if p.get("id") != "org.kaizian.settings"]
-# Theme Sync has no bar icon (Settings > Appearance > Theme Sync); its service
-# loads from plugins[].
-for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
-    if not any(p.get("id") == pid for p in plugins):
-        plugins.append({"id": pid})
-# The lock screen is Lockscreen Settings (a clone of omarchy.lock), on Poster with a
-# 12-hour clock. The stock lock is switched off the way the shell does it when a clone is
-# enabled, so the shell turns it back on if the clone is ever removed.
-if not any(p.get("id") == "org.kaizian.lockscreen" for p in plugins):
-    plugins.append({"id": "org.kaizian.lockscreen", "design": "poster", "clock12": True})
-disabled = d.setdefault("disabledPlugins", [])
-if "omarchy.lock" not in disabled:
-    disabled.append("omarchy.lock")
-restores = d.setdefault("cloneSourceRestores", [])
-if "org.kaizian.lockscreen" not in restores:
-    restores.append("org.kaizian.lockscreen")
+for p in s.get("plugins", []):
+    if not any(q.get("id") == p["id"] for q in plugins):
+        plugins.append(p)
+for key in ("disabledPlugins", "cloneSourceRestores"):
+    have = d.setdefault(key, [])
+    have.extend(x for x in s.get(key, []) if x not in have)
 json.dump(d, open(path, "w"), indent=2, ensure_ascii=False)
 open(path, "a").write("\n")
 PY
@@ -458,11 +464,11 @@ PY
 # choosing an agent puts it back there), the AI keybindings off, and the widget off the bar.
 # First run runs `kaizian ai off` again for the AI launchers made after this.
 defaults_ai_off_home() {
-    local h=$1 t=$1/.local/state/omarchy/toggles
+    local h=$1 t=$1/.local/state/kaizian/toggles
     [[ -f $t/ai-off ]] && return 0
     install -d -m 0755 "$t/hypr"
     install -m 0644 "$HERE/files/defaults/ai-off.lua" "$t/hypr/ai-off.lua"
-    python3 - "$h/.config/omarchy/shell.json" "$t/ai-off" <<'PY'
+    python3 - "$h/.config/kaizian/shell.json" "$t/ai-off" <<'PY'
 import json, sys
 path, marker = sys.argv[1], sys.argv[2]
 d = json.load(open(path))
@@ -471,9 +477,9 @@ for section, widgets in (d.get("bar", {}).get("layout") or {}).items():
     if not isinstance(widgets, list):
         continue
     for i, w in enumerate(widgets):
-        if not place and isinstance(w, dict) and w.get("id") == "omarchy.agents":
+        if not place and isinstance(w, dict) and w.get("id") == "kaizian.agents":
             place = {"section": section, "index": i}
-    widgets[:] = [w for w in widgets if not (isinstance(w, dict) and w.get("id") == "omarchy.agents")]
+    widgets[:] = [w for w in widgets if not (isinstance(w, dict) and w.get("id") == "kaizian.agents")]
 open(marker, "w").write(json.dumps(place, separators=(",", ":")) + "\n")
 json.dump(d, open(path, "w"), indent=2)
 open(path, "a").write("\n")
@@ -481,15 +487,15 @@ PY
     chmod 0644 "$t/ai-off"
 }
 
-# defaults_apps_home <home>: Brave Origin as the default browser, set up as Omarchy's
-# browser installer sets it up (switches file, Omarchy's helpers for it, system title bar);
+# defaults_apps_home <home>: Brave Origin as the default browser, set up as the desktop's
+# browser installer sets it up (switches file, its browser helpers, system title bar);
 # Ghostty as the terminal; fish with Kaizian's setup.
 defaults_apps_home() {
     local h=$1
-    install -m 0644 "$OMARCHY/config/chromium-flags.conf" "$h/.config/$DEFAULT_BROWSER-flags.conf"
-    env -u XDG_CONFIG_HOME HOME="$h" OMARCHY_PATH="$OMARCHY" PATH="$OMARCHY/bin:$PATH" \
-        bash -c 'omarchy-install-chromium-copy-url && omarchy-install-chromium-ytdlp' >/dev/null ||
-        warn "Omarchy's browser helpers were not registered for Brave Origin"
+    install -m 0644 "$KAIZIAN/config/chromium-flags.conf" "$h/.config/$DEFAULT_BROWSER-flags.conf"
+    env -u XDG_CONFIG_HOME HOME="$h" KAIZIAN_PATH="$KAIZIAN" PATH="$KAIZIAN/bin:$PATH" \
+        bash -c 'kaizian-install-chromium-copy-url && kaizian-install-chromium-ytdlp' >/dev/null ||
+        warn "the browser helpers were not registered for Brave Origin"
     install -d "$h/.config/BraveSoftware/Brave-Origin/Default"
     # browser.first_run_finished and origin.free_tier_accepted: the first-run page is done, and
     # origin.free_tier_accepted is what "Proceed with Origin for free on Linux" records on
@@ -544,6 +550,6 @@ JSON
         text/html x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown
     printf '%s\n' "$DEFAULT_TERMINAL" > "$h/.config/xdg-terminals.list"
     install -d "$h/.config/fish/conf.d"
-    printf '# Kaizian: Omarchy'"'"'s environment, prompt, tools and aliases for fish.\nsource /usr/share/kaizian/shell/kaizian.fish\n' \
+    printf '# Kaizian'"'"'s environment, prompt, tools and aliases for fish.\nsource /usr/share/kaizian/profile/kaizian.fish\n' \
         > "$h/.config/fish/conf.d/kaizian.fish"
 }

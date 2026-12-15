@@ -1,0 +1,42 @@
+# Hosts the fenced ISO build (tests/fenced-build.sh) may reach; every other request is
+# refused and listed in the build's fence report. One host per line; a leading dot
+# also allows its subdomains. Grouped as ROADMAP 2H words it: Debian, Kaizian's
+# repositories, and the pinned third-party sources (each checked by tag, commit or
+# sha256 where the build fetches it).
+
+# Debian (forwarded to the apt cache when the build host has one)
+.debian.org
+
+# Kaizian's repositories and apt repository; pinned GitHub tags and releases
+github.com
+codeload.github.com
+objects.githubusercontent.com
+release-assets.githubusercontent.com
+nobledoodle.github.io
+
+# Pinned third-party sources in the image (chroot/desktop.sh, chroot/defaults.sh)
+brave-browser-apt-release.s3.brave.com
+packages.mozilla.org
+mise.jdx.dev
+dl.flathub.org
+mirrors.kernel.org
+mirrors.edge.kernel.org
+huggingface.co
+.hf.co
+# Dark Reader, which Brave installs from its policy (chroot/defaults.sh)
+clients2.google.com
+clients2.googleusercontent.com
+
+# Toolchains and sources of the extras (extras/build.sh), reached only when a piece
+# is not already built
+ziglang.org
+release.files.ghostty.org
+nodejs.org
+go.dev
+dl.google.com
+proxy.golang.org
+sum.golang.org
+storage.googleapis.com
+registry.npmjs.org
+repo.dec05eba.com
+codeberg.org

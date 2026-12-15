@@ -10,14 +10,14 @@ import "Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "omarchy.bluetooth"
-  ipcTarget: "omarchy.bluetooth"
+  moduleName: "kaizian.bluetooth"
+  ipcTarget: "kaizian.bluetooth"
   // manageIpc: false so this panel can own the single IpcHandler the target
   // permits — needed for the toggleBluetooth method below.
   manageIpc: false
 
   // Address -> "connecting" | "disconnecting" | "forgetting".
-  // The actual Bluetooth sequencing lives in bin/omarchy-bluetooth;
+  // The actual Bluetooth sequencing lives in bin/kaizian-bluetooth;
   // this map only keeps the panel responsive while BlueZ catches up.
   property var pendingActions: ({})
 
@@ -208,7 +208,7 @@ Panel {
     Pipewire.preferredDefaultAudioSink = sink
     if (sink.id !== undefined && sink.name) {
       Quickshell.execDetached([
-        "omarchy-audio-output-set-default",
+        "kaizian-audio-output-set-default",
         String(sink.id),
         String(sink.name)
       ])
@@ -264,7 +264,7 @@ Panel {
   }
 
   function deviceCommand(action, address) {
-    return ["omarchy-bluetooth", action, "--", address]
+    return ["kaizian-bluetooth", action, "--", address]
   }
 
   function runDeviceAction(device, action, pending) {
@@ -399,7 +399,7 @@ Panel {
   }
 
   // 'x' forgets remembered devices. For connected devices this first
-  // disconnects, then removes the BlueZ pairing record via omarchy-bluetooth.
+  // disconnects, then removes the BlueZ pairing record via kaizian-bluetooth.
   function deleteSelected() {
     if (focusSection !== "known" && focusSection !== "connected") return
     var dev = deviceAt(focusSection, selectedIndex)
@@ -627,8 +627,8 @@ Panel {
   }
 
   // Not adapter.enabled: that writes BlueZ's Powered, which nothing persists, so
-  // the adapter came back on at the next boot. omarchy-bluetooth delegates power
-  // changes to omarchy-bluetooth-power, moving the rfkill soft block so
+  // the adapter came back on at the next boot. kaizian-bluetooth delegates power
+  // changes to kaizian-bluetooth-power, moving the rfkill soft block so
   // systemd-rfkill restores it across reboots. Powered still follows the block,
   // so the switch and icon read it as before.
   //
@@ -637,11 +637,11 @@ Panel {
   // would re-read the old state and undo the first.
   function toggleBluetooth() {
     if (!adapter) return
-    Quickshell.execDetached(["omarchy-bluetooth", adapter.enabled ? "off" : "on"])
+    Quickshell.execDetached(["kaizian-bluetooth", adapter.enabled ? "off" : "on"])
   }
 
   ShellIpc {
-    target: "omarchy.bluetooth"
+    target: "kaizian.bluetooth"
 
     function open() { root.open() }
     function close() { root.close() }

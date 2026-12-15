@@ -159,14 +159,35 @@ disk_backing_device() {
 
 # Snapper is how Kaizian takes snapshots when the root is btrfs. A machine
 # without it has no snapshots rather than an error.
+# Counting needs root, so limine-snapper-sync leaves the count for everyone after each
+# snapshot change; only root counts here directly.
 disk_snapshot_bytes() {
-  local used
-  used=$(capture_for "$OMACONTROL_WALK_TIMEOUT" btrfs filesystem du -s --raw /.snapshots \
-    | awk 'NR==2 { print $2 }')
-  printf '%s' "${used:-0}"
+  local used="" file=${KAIZIAN_SNAPSHOT_BYTES:-/var/lib/kaizian/snapshots-bytes}
+  if [[ -r $file ]]; then
+    read -r used < "$file" || true
+  elif ((EUID == 0)); then
+    used=$(capture_for "$OMACONTROL_WALK_TIMEOUT" btrfs filesystem du -s --raw /.snapshots \
+      | awk 'NR==2 { print $2 }')
+  fi
+  [[ $used =~ ^[0-9]+$ ]] || used=0
+  printf '%s' "$used"
 }
 
+# Snapper's own list needs root, so Settings reads the list limine-snapper-sync leaves
+# for everyone: number, title, date, type, description, newest first. An older list has
+# only the first two columns; then the date and description come out of the title.
 disk_snapshots() {
+  local list=${KAIZIAN_SNAPSHOT_LIST:-/var/lib/kaizian/snapshots}
+  if [[ -r $list ]]; then
+    emit_json "$(head -n 12 "$list" | jq -Rc -s '
+      [ split("\n")[] | select(length > 0) | split("\t")
+        | (.[1] // "") as $title
+        | { number: .[0],
+            kind: (.[3] // ""),
+            date: (.[2] // ((try ($title | capture(" · (?<d>[^)]*)\\)$").d) catch "") // "")),
+            description: (.[4] // ((try ($title | capture("^Snapshot [0-9]+ \\((?<d>.*) · ").d) catch $title) // $title)) } ]' 2>/dev/null)" '[]'
+    return
+  fi
   command -v snapper >/dev/null 2>&1 || { echo '[]'; return; }
   emit_json "$(capture snapper --machine-readable csv list --columns number,type,date,description 2>/dev/null \
     | awk -F, 'NR > 1 && $1 != "" && $1 != "0" {
@@ -377,8 +398,8 @@ disk_cmd() {
       capture_err udisksctl unmount -b "$1" ;;
     # Root's to do, so it asks in a terminal; the sync puts the new snapshot in
     # the Limine menu.
-    snapshot) setsid -f omarchy-launch-floating-terminal-with-presentation \
-      "sudo snapper -c root create -c number -d 'Taken from Settings' && sudo /usr/local/sbin/limine-snapper-sync" \
+    snapshot) setsid -f kaizian-launch-floating-terminal-with-presentation \
+      "sudo snapper -c root create -c number -d 'Taken from Settings' && sudo /usr/sbin/limine-snapper-sync" \
       >/dev/null 2>&1 ;;
     open) shift; [[ -n ${1:-} ]] || die "usage: omacontrol disk open <path>"
       setsid -f xdg-open "$1" >/dev/null 2>&1 ;;

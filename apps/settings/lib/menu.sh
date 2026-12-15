@@ -5,8 +5,8 @@
 # The Kaizian menu's own definition is the source of truth for which agents
 # exist and what picking one runs, so the Agents section mirrors it rather
 # than keeping a second list that can drift. Both files are JSONC.
-MENU_DEFAULTS="${OMARCHY_PATH:-/usr/share/omarchy}/default/omarchy/omarchy-menu.jsonc"
-MENU_USER="$HOME_DIR/.config/omarchy/extensions/omarchy-menu.jsonc"
+MENU_DEFAULTS="${KAIZIAN_PATH:-/usr/share/kaizian}/default/kaizian/kaizian-menu.jsonc"
+MENU_USER="$HOME_DIR/.config/kaizian/extensions/kaizian-menu.jsonc"
 
 read -r -d '' JSONC_TO_JSON <<'AWK'
 # Strip JSONC comments and trailing commas without disturbing string content.
@@ -123,8 +123,8 @@ menu_group_state() {
 
 agents_state() {
   local current ai
-  current=$(capture omarchy-default-agent | head -n1)
-  ai=$(capture omarchy-ai status | head -n1)
+  current=$(capture kaizian-default-agent | head -n1)
+  ai=$(capture kaizian-ai status | head -n1)
   # An agent chosen elsewhere that this list doesn't have still shows by its name.
   agent_entries | jq -c --arg current "$current" --argjson ai "$([[ $ai == off ]] && echo false || echo true)" \
     '{ items: (. + (if $current == "" or any(.[]; .id == $current) then [] else [{ id: $current, label: $current }] end)),
@@ -166,15 +166,15 @@ agents_cmd() {
       agent_entries | jq -e --arg id "$id" 'any(.[]; .id == $id)' >/dev/null \
         || die "unknown agent '$id'"
       # Detached: an agent that isn't installed opens a terminal of its own.
-      setsid omarchy-ai use "$id" >/dev/null 2>&1 &
+      setsid kaizian-ai use "$id" >/dev/null 2>&1 &
       disown 2>/dev/null || true ;;
-    on|off) omarchy-ai "$action" >/dev/null || die "AI could not be turned $action" ;;
+    on|off) kaizian-ai "$action" >/dev/null || die "AI could not be turned $action" ;;
     *) die "unknown agents action '$action'" ;;
   esac
 }
 
-# Menu entries can name a custom icon font ("omarchy"), and asking Qt for that
-# family by name is not enough: an old user-installed omarchy.ttf carrying a
+# Menu entries can name a custom icon font ("kaizian"), and asking Qt for that
+# family by name is not enough: an old user-installed kaizian.ttf carrying a
 # single glyph shadows the complete system one, and the icons come out blank —
 # which is exactly what happens in the Kaizian menu itself when that copy is
 # present. Resolve the file instead, picking whichever copy actually carries
@@ -217,15 +217,15 @@ icon_font_file() {
 # the menu rather than a list of glyphs frozen in here.
 icon_font_state() {
   local codepoints path
-  codepoints=$(agent_entries | jq -r '.[] | select(.iconFont == "omarchy") | .icon' \
+  codepoints=$(agent_entries | jq -r '.[] | select(.iconFont == "kaizian") | .icon' \
     | while read -r glyph; do
         [[ -n $glyph ]] && printf '%x\n' "'$glyph"
       done)
   # No custom-font entries means nothing to resolve.
   [[ -n $codepoints ]] || { echo '{}'; return; }
   # shellcheck disable=SC2086
-  path=$(icon_font_file omarchy $codepoints)
-  jq -cn --arg path "${path:-}" '{ omarchy: $path }'
+  path=$(icon_font_file kaizian $codepoints)
+  jq -cn --arg path "${path:-}" '{ kaizian: $path }'
 }
 
 # ------------------------------------------------------------------ search

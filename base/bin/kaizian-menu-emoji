@@ -1,0 +1,6 @@
+#!/bin/bash
+# kaizian:summary=Launch emojis
+# kaizian:group=menu
+# kaizian:examples=kaizian menu emoji
+
+kaizian-shell shell toggle kaizian.emojis

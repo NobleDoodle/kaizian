@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# kaizian:summary=Toggle the current weather panel
+
+kaizian-shell shell toggle kaizian.weather

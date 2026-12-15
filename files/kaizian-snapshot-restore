@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kaizian-snapshot-restore <number>: make a snapper snapshot the system that boots next.
-# Called by omarchy-snapshot restore (kaizian snapshot restore), as root.
+# Called by kaizian-snapshot restore (kaizian snapshot restore), as root.
 #
 # The main root subvolume (@) is renamed to @before-restore-<time> and a writable copy of the
 # snapshot takes its name, so nothing is deleted and the running system goes on until the
@@ -45,7 +45,7 @@ undo() {
         # Back to the root that was there, with its own kernels in the menu.
         [[ -e $top/$ROOT_SUBVOL ]] && mv -T "$top/$ROOT_SUBVOL" "$top/$new"
         mv -T "$top/$old" "$top/$ROOT_SUBVOL" && echo "kaizian-snapshot-restore: undone, nothing changed" >&2
-        KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules /usr/local/sbin/limine-snapper-sync
+        KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules /usr/sbin/limine-snapper-sync
     fi
     ((rc != 0)) && [[ -d $top/$new ]] && btrfs subvolume delete "$top/$new" >/dev/null
     mountpoint -q "$top" && umount "$top"
@@ -72,7 +72,7 @@ swapped=1
 mv -T "$top/$ROOT_SUBVOL" "$top/$old"
 mv -T "$top/$new" "$top/$ROOT_SUBVOL"
 KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules \
-    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/local/sbin/limine-snapper-sync
+    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/sbin/limine-snapper-sync
 grep -q "vmlinuz-$kernel\$" "$ESP/limine.conf" || die "the boot menu does not name kernel $kernel"
 sync
 

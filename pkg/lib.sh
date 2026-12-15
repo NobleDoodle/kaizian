@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# Kaizian's package layer behind Omarchy's omarchy-pkg-* commands: Omarchy asks for Arch
-# package names; this resolves them through the maps in /usr/share/kaizian/pkg and
-# installs the Debian packages (apt), an agent CLI (mise or the vendor's installer), or
-# says plainly that Kaizian does not have it yet. Names in no map are taken as Debian names.
-# Sourced by the commands in pkg/bin (installed over $OMARCHY_PATH/bin/omarchy-pkg-*).
+# Kaizian's package layer behind the kaizian-pkg-* commands: resolves a name through
+# Kaizian's catalog (kaizian-catalog.list in /usr/share/kaizian/pkg) and installs the Debian
+# packages (apt), a vendor repository's, an agent CLI (mise or the vendor's installer), or
+# says plainly that Kaizian does not have it yet. An upstream (Arch) name, as a third-party
+# plugin may ask for, is translated first (upstream-names.list). Names in neither are taken
+# as Debian names.
+# Sourced by the commands in pkg/bin (installed over $KAIZIAN_PATH/bin/kaizian-pkg-*).
 
 KZ_PKG_DIR=${KZ_PKG_DIR:-/usr/share/kaizian/pkg}
 KZ_SUITE=${KZ_SUITE:-trixie}
@@ -12,10 +14,23 @@ KZ_SUITE=${KZ_SUITE:-trixie}
 # kz_resolve <name>: sets KZ_KIND (apt bp build fetch repo agent script later dropped none deb),
 # KZ_DEBS (Debian packages), KZ_REPO (repo:<id>: a vendor repository from repos/),
 # KZ_CMD + KZ_RECIPE for agents, KZ_SCRIPT for script (an installer in install/).
+kz_catalog_line() { awk -v n="$1" '!/^#/ && $1 == n { sub(/[[:space:]]+#.*/, ""); print; exit }' "$KZ_PKG_DIR/kaizian-catalog.list" 2>/dev/null; }
+kz_upstream_name() { awk -v n="$1" '!/^#/ && $1 == n { print $2; exit }' "$KZ_PKG_DIR/upstream-names.list" 2>/dev/null; }
+# kz_name <name>: the catalog's name for an upstream name, otherwise the name as given.
+kz_name() {
+    local name
+    if [[ -z $(kz_catalog_line "$1") ]]; then name=$(kz_upstream_name "$1"); [[ -n $name && $name != - ]] && { echo "$name"; return; }; fi
+    echo "$1"
+}
 kz_resolve() {
-    local line
+    local line name
     KZ_KIND=deb KZ_DEBS=("$1") KZ_CMD="" KZ_RECIPE="" KZ_REPO="" KZ_SCRIPT=""
-    line=$(awk -v n="$1" '!/^#/ && $1 == n { sub(/[[:space:]]+#.*/, ""); print; exit }' "$KZ_PKG_DIR"/*.map 2>/dev/null)
+    line=$(kz_catalog_line "$1")
+    if [[ -z $line ]]; then
+        name=$(kz_upstream_name "$1")
+        if [[ $name == - ]]; then KZ_KIND=none KZ_DEBS=(); return 0; fi
+        [[ -n $name ]] && { KZ_DEBS=("$name"); line=$(kz_catalog_line "$name"); }
+    fi
     [[ -n $line ]] || return 0
     read -r _ KZ_KIND line <<<"$line"
     if [[ $KZ_KIND == repo:* ]]; then KZ_REPO=${KZ_KIND#repo:}; KZ_KIND=repo; fi
@@ -33,7 +48,7 @@ kz_repo_get() { awk -v k="$2" 'index($0, k "=") == 1 { print substr($0, length(k
 # against the pinned fingerprint. A source for the same URI already there is kept.
 kz_repo_ensure() {
     local id=$1 f=$KZ_PKG_DIR/repos/$1.repo uris key_url fpr keyring sources tmp got comps arch v
-    [[ -f $f ]] || { echo "omarchy-pkg-add: no repository definition for $id" >&2; return 1; }
+    [[ -f $f ]] || { echo "kaizian-pkg-add: no repository definition for $id" >&2; return 1; }
     uris=$(kz_repo_get "$id" URIS)
     v=$(kz_repo_get "$id" NO_REPO_ADD)
     [[ -n $v && ! -f $v ]] && printf 'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n' | kz_root tee "$v" >/dev/null
@@ -47,11 +62,11 @@ kz_repo_ensure() {
     comps=$(kz_repo_get "$id" COMPONENTS) arch=$(kz_repo_get "$id" ARCH)
     echo "Adding the $id apt repository ($uris)..."
     tmp=$(mktemp -d)
-    curl -fsSL --retry 3 -o "$tmp/key" "$key_url" || { rm -rf "$tmp"; echo "omarchy-pkg-add: could not fetch $key_url" >&2; return 1; }
+    curl -fsSL --retry 3 -o "$tmp/key" "$key_url" || { rm -rf "$tmp"; echo "kaizian-pkg-add: could not fetch $key_url" >&2; return 1; }
     got=$(gpg --batch --quiet --homedir "$tmp" --show-keys --with-colons "$tmp/key" 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
     if [[ $got != "$fpr" ]]; then
         rm -rf "$tmp"
-        echo "omarchy-pkg-add: $id's signing key is $got, not the pinned $fpr: not added" >&2
+        echo "kaizian-pkg-add: $id's signing key is $got, not the pinned $fpr: not added" >&2
         return 1
     fi
     gpg --batch --quiet --homedir "$tmp" --import "$tmp/key" 2>/dev/null
@@ -72,7 +87,7 @@ kz_repo_ensure() {
 # published only as release files (tarballs, a .deb on GitHub). Installs run as root.
 kz_script() {
     local f=$KZ_PKG_DIR/install/$1.sh
-    [[ -f $f ]] || { echo "omarchy-pkg-add: no installer for $1" >&2; return 1; }
+    [[ -f $f ]] || { echo "kaizian-pkg-add: no installer for $1" >&2; return 1; }
     case $2 in
         present) KZ_PKG_DIR=$KZ_PKG_DIR bash "$f" present ;;
         *)       kz_root env KZ_PKG_DIR="$KZ_PKG_DIR" bash "$f" "$2" ;;
@@ -108,6 +123,13 @@ for d in json.load(sys.stdin):
     echo "$tag"
 }
 
+# kz_fetch <url> <sha256> <dest>: a release file pinned by its SHA-256, as Kaizian's own forks
+# publish them; removed again when the sum does not match.
+kz_fetch() {
+    curl -fsSL --retry 3 -o "$3" "$1" || return 1
+    echo "$2  $3" | sha256sum -c --quiet - || { rm -f "$3"; echo "$1: not the pinned SHA-256" >&2; return 1; }
+}
+
 # kz_deb_from_tree <dir> <name> <version> <depends> <description>: a Debian package of the
 # files in dir, installed with what it needs, so apt knows every file and removes them all.
 # For an app published only as a tarball.
@@ -125,10 +147,10 @@ kz_deb_from_tree() {
 
 kz_deb_installed() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii* ]]; }
 
-# kz_agent_path <command>: where the agent's command is, outside Omarchy's account shims.
-kz_agent_path() { type -aP "$1" 2>/dev/null | grep -vFm1 /omarchy/agent-accounts/bin/; }
+# kz_agent_path <command>: where the agent's command is, outside Kaizian's account shims.
+kz_agent_path() { type -aP "$1" 2>/dev/null | grep -vFm1 /kaizian/agent-accounts/bin/; }
 
-# kz_present <name>: 0 when Omarchy may consider the package installed.
+# kz_present <name>: 0 when Kaizian may consider the package installed.
 kz_present() {
     local d
     kz_resolve "$1"
@@ -163,14 +185,14 @@ kz_apt_install() {   # kz_apt_install <apt|bp> deb...
 kz_agent_install() {   # kz_agent_install <command> <recipe>
     local cmd=$1 recipe=$2 tool shim tmp
     if ((EUID == 0)); then
-        echo "omarchy-pkg-add: agent CLIs install for your desktop user; run this without sudo." >&2
+        echo "kaizian-pkg-add: agent CLIs install for your desktop user; run this without sudo." >&2
         return 1
     fi
     mkdir -p "$HOME/.local/bin"
     case $recipe in
         mise:*)
             tool=${recipe#mise:}
-            command -v mise >/dev/null || { echo "omarchy-pkg-add: mise is missing" >&2; return 1; }
+            command -v mise >/dev/null || { echo "kaizian-pkg-add: mise is missing" >&2; return 1; }
             # npm tools run on mise's Node LTS: Debian's Node is older than some agents need.
             if [[ $tool == npm:* ]] && ! mise which node >/dev/null 2>&1; then
                 MISE_MINIMUM_RELEASE_AGE=0 mise use -g --quiet node@lts || return 1
@@ -178,9 +200,9 @@ kz_agent_install() {   # kz_agent_install <command> <recipe>
             MISE_MINIMUM_RELEASE_AGE=0 mise use -g --quiet "$tool" || return 1
             mise reshim >/dev/null 2>&1 || true
             # A link to mise's shim puts the command on PATH even where mise is not activated
-            # (launchers, Omarchy's checks), and keeps working across upgrades.
+            # (launchers, Kaizian's checks), and keeps working across upgrades.
             shim=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims/$cmd
-            [[ -x $shim ]] || { echo "omarchy-pkg-add: $tool installed no $cmd" >&2; return 1; }
+            [[ -x $shim ]] || { echo "kaizian-pkg-add: $tool installed no $cmd" >&2; return 1; }
             ln -sfn "$shim" "$HOME/.local/bin/$cmd"
             ;;
         gh:*)
@@ -208,7 +230,7 @@ kz_agent_install() {   # kz_agent_install <command> <recipe>
             if [[ -z $bin ]] && [[ $(find "$dir" -type f -perm -u+x | wc -l) == 1 ]]; then
                 bin=$(find "$dir" -type f -perm -u+x)
             fi
-            [[ -n $bin ]] || { echo "omarchy-pkg-add: no $cmd in $repo's release" >&2; return 1; }
+            [[ -n $bin ]] || { echo "kaizian-pkg-add: no $cmd in $repo's release" >&2; return 1; }
             chmod 0755 "$bin"
             ln -sfn "$bin" "$HOME/.local/bin/$cmd"
             ;;
@@ -223,7 +245,7 @@ kz_agent_install() {   # kz_agent_install <command> <recipe>
             rm -f "$tmp"
             ((rc == 0)) || return 1
             ;;
-        *) echo "omarchy-pkg-add: unknown recipe $recipe" >&2; return 1 ;;
+        *) echo "kaizian-pkg-add: unknown recipe $recipe" >&2; return 1 ;;
     esac
     PATH=$HOME/.local/bin:$PATH kz_agent_path "$cmd" >/dev/null
 }

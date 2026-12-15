@@ -20,7 +20,7 @@ Ui.SectionBody {
 
   Ui.SettingGroup {
     title: "Boot screen"
-    note: "The disk unlock screen at startup. Changing it rebuilds the initramfs after a password prompt."
+    note: "The disk unlock screen at startup. Changing it asks for your password, then rebuilds the boot image (about a minute)."
     visible: page.available
 
     Ui.ChoiceRow {
@@ -34,7 +34,7 @@ Ui.SectionBody {
                 { value: "other", label: "Other..." }]
       onPicked: function(v) {
         if (v === "other") page.app.lockscreenCall("exploreTab", ["boot"])
-        else page.app.lockscreenCall("setBoot", [v])
+        else page.app.lockscreenCall("useBoot", [v])
       }
     }
 

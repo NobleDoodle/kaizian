@@ -10,26 +10,26 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, execFile, execFileSync } from 'node:child_process';
 
-const OMARCHY_PATH = process.env.OMARCHY_PATH;
-if (!OMARCHY_PATH) {
-  console.error('OMARCHY_PATH is not set');
+const KAIZIAN_PATH = process.env.KAIZIAN_PATH;
+if (!KAIZIAN_PATH) {
+  console.error('KAIZIAN_PATH is not set');
   process.exit(1);
 }
 
 const HOME = process.env.HOME;
 const VIBES_DIR = path.join(HOME, 'Games', 'vibes');
-const SHIPPED_DIR = path.join(OMARCHY_PATH, 'default', 'games', 'vibes');
-const STUDIO_HTML_PATH = path.join(OMARCHY_PATH, 'default', 'games', 'vibes-studio.html');
-const THEME_CURRENT_DIR = path.join(HOME, '.local', 'state', 'omarchy', 'current');
+const SHIPPED_DIR = path.join(KAIZIAN_PATH, 'default', 'games', 'vibes');
+const STUDIO_HTML_PATH = path.join(KAIZIAN_PATH, 'default', 'games', 'vibes-studio.html');
+const THEME_CURRENT_DIR = path.join(HOME, '.local', 'state', 'kaizian', 'current');
 const STATE_DIR = process.env.XDG_STATE_HOME || path.join(HOME, '.local', 'state');
-const PREFS_FILE = path.join(STATE_DIR, 'omarchy', 'game-vibes.json');
-const LOCAL_MODELS_DIR = path.join(STATE_DIR, 'omarchy', 'agent-local');
+const PREFS_FILE = path.join(STATE_DIR, 'kaizian', 'game-vibes.json');
+const LOCAL_MODELS_DIR = path.join(STATE_DIR, 'kaizian', 'agent-local');
 const LOCAL_STATUS_FILE = path.join(LOCAL_MODELS_DIR, 'status.json');
 const NETWORK_MODELS_FILE = path.join(LOCAL_MODELS_DIR, 'network.json');
 let networkRefreshInFlight = null;
 let lastNetworkModels = null;     // { data, at }
-const RUNTIME_DIR = process.env.XDG_RUNTIME_DIR || path.join(STATE_DIR, 'omarchy', 'run');
-const RUNTIME_FILE = path.join(RUNTIME_DIR, 'omarchy-game-vibes.json');
+const RUNTIME_DIR = process.env.XDG_RUNTIME_DIR || path.join(STATE_DIR, 'kaizian', 'run');
+const RUNTIME_FILE = path.join(RUNTIME_DIR, 'kaizian-game-vibes.json');
 fs.mkdirSync(RUNTIME_DIR, { recursive: true, mode: 0o700 });
 const WINDOW_CLASS = 'chrome-127.0.0.1__game-vibes-Default';
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -149,11 +149,11 @@ function sendJson(res, status, data, extraHeaders = {}) {
   res.end(body);
 }
 
-const OMARCHY_BIN = path.join(OMARCHY_PATH, 'bin');
+const KAIZIAN_BIN = path.join(KAIZIAN_PATH, 'bin');
 
-function runOmarchy(cmd, args = [], timeout = 2000) {
+function runKaizian(cmd, args = [], timeout = 2000) {
   try {
-    return execFileSync(path.join(OMARCHY_BIN, cmd), args, { encoding: 'utf8', timeout }).trim();
+    return execFileSync(path.join(KAIZIAN_BIN, cmd), args, { encoding: 'utf8', timeout }).trim();
   } catch {
     return '';
   }
@@ -164,7 +164,7 @@ function readLocalModelsStatus({ live = false } = {}) {
     try { return JSON.parse(fs.readFileSync(LOCAL_STATUS_FILE, 'utf8')); } catch { return null; }
   };
   const fromCli = () => {
-    const out = runOmarchy('omarchy-models', ['status', '--json']);
+    const out = runKaizian('kaizian-models', ['status', '--json']);
     try { return out ? JSON.parse(out) : null; } catch { return null; }
   };
   return live ? (fromCli() || fromFile()) : (fromFile() || fromCli());
@@ -186,7 +186,7 @@ function readCachedNetworkModels() {
 function fetchNetworkModelsStatus() {
   if (!networkRefreshInFlight) {
     networkRefreshInFlight = new Promise(resolve => {
-      execFile(path.join(OMARCHY_BIN, 'omarchy-models'), ['network', '--json'], { timeout: 6000 }, (err, stdout) => {
+      execFile(path.join(KAIZIAN_BIN, 'kaizian-models'), ['network', '--json'], { timeout: 6000 }, (err, stdout) => {
         if (!err && stdout) {
           try { return resolve(rememberNetworkModels(JSON.parse(stdout))); } catch {}
         }
@@ -199,7 +199,7 @@ function fetchNetworkModelsStatus() {
 
 function readPinnedLocalModel() {
   try {
-    return fs.readFileSync(path.join(HOME, '.config', 'omarchy', 'defaults', 'local-model'), 'utf8').trim();
+    return fs.readFileSync(path.join(HOME, '.config', 'kaizian', 'defaults', 'local-model'), 'utf8').trim();
   } catch {
     return '';
   }
@@ -213,7 +213,7 @@ function readPalette() {
     muted: '#414868', red: '#f7768e', green: '#9ece6a', yellow: '#e0af68',
     blue: '#7aa2f7', magenta: '#bb9af7', cyan: '#0db9d7', orange: '#ff9e64',
   };
-  const out = runOmarchy('omarchy-theme-color', ['--all'], 3000);
+  const out = runKaizian('kaizian-theme-color', ['--all'], 3000);
   if (!out) return fallback;
   const palette = { ...fallback };
   for (const line of out.split('\n')) {
@@ -335,8 +335,8 @@ function listAvailableAgents(includeAgent = '', includeModel = '', network = und
   return list;
 }
 
-const getAccountHome = agent => runOmarchy('omarchy-agent-account-home', [agent]);
-const getDefaultAgent = () => runOmarchy('omarchy-default-agent');
+const getAccountHome = agent => runKaizian('kaizian-agent-account-home', [agent]);
+const getDefaultAgent = () => runKaizian('kaizian-default-agent');
 
 function fetchModelsForAgent(agent) {
   if (agent === 'pi' && !hasPiConfigured()) {
@@ -667,7 +667,7 @@ function duplicateGame(slug, targetSlug) {
   const dest = path.join(VIBES_DIR, targetSlug);
   try { fs.lstatSync(dest); return { error: `A game called ${targetSlug} already exists` }; } catch {}
   try {
-    execFileSync(path.join(OMARCHY_BIN, 'omarchy-games-vibes-copy'), [slug, targetSlug], {
+    execFileSync(path.join(KAIZIAN_BIN, 'kaizian-games-vibes-copy'), [slug, targetSlug], {
       encoding: 'utf8',
       timeout: 10000,
     });
@@ -708,7 +708,7 @@ function ensureEditableCopy(slug) {
   const resolved = resolveGameDir(slug);
   if (!resolved) return { error: `No game called ${slug}` };
   if (!resolved.shipped) return { dir: resolved.dir, copied: false };
-  execFileSync(path.join(OMARCHY_BIN, 'omarchy-games-vibes-copy'), [slug], {
+  execFileSync(path.join(KAIZIAN_BIN, 'kaizian-games-vibes-copy'), [slug], {
     encoding: 'utf8',
     timeout: 10000,
   });
@@ -842,9 +842,9 @@ function watchTheme() {
 function studioChildEnv() {
   return {
     ...process.env,
-    OMARCHY_PATH,
-    OMARCHY_GAME_VIBES_STUDIO: '1',
-    PATH: `${OMARCHY_BIN}${path.delimiter}${process.env.PATH || ''}`,
+    KAIZIAN_PATH,
+    KAIZIAN_GAME_VIBES_STUDIO: '1',
+    PATH: `${KAIZIAN_BIN}${path.delimiter}${process.env.PATH || ''}`,
   };
 }
 
@@ -892,7 +892,7 @@ function buildAgentCommand(agent, prompt, sessionId, model) {
     if (sessionId) args.push('--session', sessionId);
     if (agent === 'local') {
       const target = resolveLocalModelTarget(safeModel);
-      const out = runOmarchy('omarchy-models', target ? ['overlay', 'pi', target] : ['overlay', 'pi'], 6000);
+      const out = runKaizian('kaizian-models', target ? ['overlay', 'pi', target] : ['overlay', 'pi'], 6000);
       const overlay = out ? out.split('\n') : [];
       if (overlay.length !== 3) return null;
       args.push('--extension', overlay[0], '--provider', overlay[1], '--model', overlay[2]);
@@ -906,12 +906,12 @@ function buildAgentCommand(agent, prompt, sessionId, model) {
 }
 
 function buildGamePrompt(slug, userPrompt, isFirstTurn, isNewGame) {
-  const skillPath = path.join(OMARCHY_PATH, 'default', 'agents', 'skills', 'kaizian-make-game', 'SKILL.md');
+  const skillPath = path.join(KAIZIAN_PATH, 'default', 'agents', 'skills', 'kaizian-make-game', 'SKILL.md');
   if (isNewGame) {
     if (!isFirstTurn) return userPrompt;
     return [
       `Create a new Game Vibes game in ~/Games/vibes/<slug>/index.html (and icon.svg) following ${skillPath}.`,
-      `IMPORTANT: You are running inside Game Vibes Studio. It is already open and automatically loads new games from ~/Games/vibes — NEVER run omarchy-games-vibes-launch or open any browser window.`,
+      `IMPORTANT: You are running inside Game Vibes Studio. It is already open and automatically loads new games from ~/Games/vibes — NEVER run kaizian-games-vibes-launch or open any browser window.`,
       `Share brief 1-line progress notes as you work so the player can follow along, and keep your final reply concise (1-3 sentences describing what you built and the controls).`,
       ``,
       `User request: ${userPrompt}`,
@@ -921,7 +921,7 @@ function buildGamePrompt(slug, userPrompt, isFirstTurn, isNewGame) {
   return [
     `You are live-editing the Game Vibes game "${slug}" in ${path.join(VIBES_DIR, slug)} (main file: index.html).`,
     `Follow the kaizian-make-game conventions in ${skillPath}: keep the frame (pause/Esc/Q/theme PALETTE) intact and edit index.html in place.`,
-    `IMPORTANT: You are running inside Game Vibes Studio. The game is already open beside you and hot-reloads automatically as soon as you save — NEVER run omarchy-games-vibes-launch or open any browser window.`,
+    `IMPORTANT: You are running inside Game Vibes Studio. The game is already open beside you and hot-reloads automatically as soon as you save — NEVER run kaizian-games-vibes-launch or open any browser window.`,
     `Share brief 1-line progress notes as you work, and keep your final response short (1-3 sentences summarizing what changed).`,
     ``,
     `Requested change: ${userPrompt}`,
@@ -1175,7 +1175,7 @@ function startVibeTurn(targetKey, promptText, isNewGame, requestedAgent, request
     ? requestedAgent
     : getDefaultAgent();
   if (!agent) {
-    return { error: 'No default agent configured. Pick an agent above or run: omarchy default agent <name>' };
+    return { error: 'No default agent configured. Pick an agent above or run: kaizian default agent <name>' };
   }
 
   let cwd = VIBES_DIR;
@@ -1389,7 +1389,7 @@ function startVibeTurn(targetKey, promptText, isNewGame, requestedAgent, request
   if (warmupRecipe) {
     const warmLabel = `Starting local model ${warmupRecipe}`;
     broadcast({ type: 'agent:activity', game: turn.game, id: 'warmup', label: warmLabel, state: 'running' });
-    const warmup = spawn(path.join(OMARCHY_BIN, 'omarchy-models-warmup'), [warmupRecipe], {
+    const warmup = spawn(path.join(KAIZIAN_BIN, 'kaizian-models-warmup'), [warmupRecipe], {
       cwd,
       env: studioChildEnv(),
       detached: true,
@@ -1649,7 +1649,7 @@ const shellServer = http.createServer(async (req, res) => {
     const hasBoot = bootNonce && safeEqual(givenBoot, bootNonce);
     if (!hasBoot && !hasCookie) {
       res.writeHead(403, { 'Content-Type': 'text/plain' });
-      return res.end('Forbidden: launch Game Vibes through omarchy-games-vibes-launch');
+      return res.end('Forbidden: launch Game Vibes through kaizian-games-vibes-launch');
     }
     const headers = {
       'Content-Type': 'text/html; charset=utf-8',
@@ -1824,7 +1824,7 @@ const shellServer = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && url.pathname === '/api/agents/open') {
-    execFile(path.join(OMARCHY_BIN, 'omarchy-shell'), ['omarchy.agents', 'open'], { timeout: 5000 }, () => {});
+    execFile(path.join(KAIZIAN_BIN, 'kaizian-shell'), ['kaizian.agents', 'open'], { timeout: 5000 }, () => {});
     return sendJson(res, 200, { ok: true });
   }
 

@@ -3,7 +3,7 @@ import QtQuick.Effects
 import qs.Commons
 import qs.Commons as Commons
 
-// The round user picture. Shows the avatar set with `omarchy-shell lock
+// The round user picture. Shows the avatar set with `kaizian-shell lock
 // pickAvatar` (A in the explorer) and falls back to the user's initial when
 // there is none, or when the file cannot be read.
 Item {

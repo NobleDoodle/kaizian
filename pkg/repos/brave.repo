@@ -4,5 +4,5 @@ URIS=https://brave-browser-apt-release.s3.brave.com
 SUITES=stable
 COMPONENTS=main
 ARCH=amd64
-KEYRING=/usr/share/keyrings/brave-browser-archive-keyring.gpg
+KEYRING=/usr/share/keyrings/kaizian-brave-archive-keyring.gpg
 SOURCES=brave-browser-release.sources

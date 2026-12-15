@@ -9,7 +9,7 @@ const root = resolve(new URL("../..", import.meta.url).pathname)
 const requestedOutput = process.env.OMISSION_VISUAL_OUTPUT || process.argv[2] || ""
 let outputDir = ""
 const inputHelper = resolve(process.env.OMISSION_UINPUT || `${root}/.build/omission-uinput`)
-const statePath = `${process.env.HOME}/.local/state/omarchy/omission-spaces.json`
+const statePath = `${process.env.HOME}/.local/state/kaizian/omission-spaces.json`
 const results = []
 const screenshots = []
 const fixtures = []
@@ -48,7 +48,7 @@ async function command(program, args = [], options = {}) {
 async function shellCommand(args, options = {}) {
   let lastResult = null
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    const result = await command("omarchy-shell", args, { ...options, allowFailure: true })
+    const result = await command("kaizian-shell", args, { ...options, allowFailure: true })
     if (!result.error) return result
     lastResult = result
     const detail = String(result.stderr || result.error.message)
@@ -57,7 +57,7 @@ async function shellCommand(args, options = {}) {
     await sleep(250)
   }
   if (options.allowFailure) return lastResult
-  throw new Error(`omarchy-shell ${args.join(" ")} failed: ${String(
+  throw new Error(`kaizian-shell ${args.join(" ")} failed: ${String(
     lastResult?.stderr || lastResult?.error?.message || "unknown error").trim()}`)
 }
 
@@ -68,7 +68,7 @@ async function jsonCommand(program, args) {
 
 async function shellCall(method, argument = "{}") {
   const { stdout } = await shellCommand([
-    "shell", "call", "io.github.nobledoodle.omission", method, String(argument)
+    "shell", "call", "org.kaizian.msn-ctrl", method, String(argument)
   ])
   const value = stdout.trim()
   if (value === "error" || value === "unknown" || value === "unloaded")
@@ -85,7 +85,7 @@ async function geometry() {
 
 async function barGeometry() {
   const { stdout } = await shellCommand([
-    "io.github.nobledoodle.omission-spaces", "geometry"
+    "org.kaizian.msn-ctrl-spaces", "geometry"
   ])
   const value = stdout.trim()
   if (!value || value === "error") throw new Error(`bar geometry returned ${value || "empty output"}`)
@@ -132,7 +132,7 @@ async function ensureOpen(workspaceId = null) {
   const payload = JSON.stringify({ workspace: desired })
   const current = await status().catch(() => ({ open: false }))
   if (!current.open)
-    await shellCommand(["shell", "summon", "io.github.nobledoodle.omission", payload])
+    await shellCommand(["shell", "summon", "org.kaizian.msn-ctrl", payload])
   else
     await shellCall("open", payload)
   return await waitFor(async () => {
@@ -142,7 +142,7 @@ async function ensureOpen(workspaceId = null) {
 }
 
 async function ensureClosed() {
-  await shellCommand(["shell", "hide", "io.github.nobledoodle.omission"], { allowFailure: true })
+  await shellCommand(["shell", "hide", "org.kaizian.msn-ctrl"], { allowFailure: true })
   await waitFor(async () => !(await status()).open)
 }
 
@@ -261,7 +261,7 @@ async function moveWindow(address, workspaceId) {
 
 async function managedIds() {
   const { stdout } = await shellCommand([
-    "io.github.nobledoodle.omission-state", "get"
+    "org.kaizian.msn-ctrl-state", "get"
   ])
   const parsed = JSON.parse(stdout)
   return Array.isArray(parsed) ? parsed.map(Number).filter(Number.isInteger) : []
@@ -271,7 +271,7 @@ async function setManagedIds(ids) {
   const normalized = [...new Set(ids.map(Number).filter(Number.isInteger))]
     .filter(id => id > 0 && id <= 10).sort((a, b) => a - b)
   const { stdout } = await shellCommand([
-    "io.github.nobledoodle.omission-state", "set", normalized.join(":")
+    "org.kaizian.msn-ctrl-state", "set", normalized.join(":")
   ])
   if (stdout.trim() === "invalid") throw new Error("workspace state service rejected IDs")
   await waitFor(async () =>
@@ -280,7 +280,7 @@ async function setManagedIds(ids) {
 
 async function spaceNames() {
   const { stdout } = await shellCommand([
-    "io.github.nobledoodle.omission-state", "names"
+    "org.kaizian.msn-ctrl-state", "names"
   ])
   const parsed = JSON.parse(stdout)
   return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : ({})
@@ -289,11 +289,11 @@ async function spaceNames() {
 async function renameSpace(workspaceId, name) {
   if (name)
     await shellCommand([
-      "io.github.nobledoodle.omission-state", "rename", String(workspaceId), String(name)
+      "org.kaizian.msn-ctrl-state", "rename", String(workspaceId), String(name)
     ])
   else
     await shellCommand([
-      "io.github.nobledoodle.omission-state", "clearName", String(workspaceId)
+      "org.kaizian.msn-ctrl-state", "clearName", String(workspaceId)
     ])
   await waitFor(async () => {
     const names = await spaceNames()
@@ -302,7 +302,7 @@ async function renameSpace(workspaceId, name) {
   })
 }
 async function restoreSpaceNames(names) {
-  await shellCommand(["io.github.nobledoodle.omission-state", "clearNames"])
+  await shellCommand(["org.kaizian.msn-ctrl-state", "clearNames"])
   for (const [workspaceId, name] of Object.entries(names || {}))
     await renameSpace(workspaceId, name)
 }
@@ -331,7 +331,7 @@ async function launchFixtures(count) {
 async function writeReports() {
   const report = {
     generatedAt: new Date().toISOString(),
-    plugin: "io.github.nobledoodle.omission",
+    plugin: "org.kaizian.msn-ctrl",
     display: process.env.HYPRLAND_INSTANCE_SIGNATURE || "",
     summary: {
       pass: results.filter(result => result.status === "pass").length,
@@ -369,7 +369,7 @@ function signalFixture(child, signal) {
 
 async function cleanup() {
   if (!sessionStarted) return
-  await shellCommand(["shell", "hide", "io.github.nobledoodle.omission"], { allowFailure: true })
+  await shellCommand(["shell", "hide", "org.kaizian.msn-ctrl"], { allowFailure: true })
   for (const child of fixtures) signalFixture(child, "SIGTERM")
   await sleep(250)
   for (const child of fixtures) signalFixture(child, "SIGKILL")
@@ -391,7 +391,7 @@ async function cleanup() {
 }
 
 async function main() {
-  const required = ["omarchy-shell", "hyprctl", "grim", "magick", "foot", "jq"]
+  const required = ["kaizian-shell", "hyprctl", "grim", "magick", "foot", "jq"]
   if (!process.env.HYPRLAND_INSTANCE_SIGNATURE) throw new Error("visual tests require an active Hyprland session")
   if (process.env.OMISSION_VISUAL_ALLOW_ACTIVE_SESSION !== "1")
     throw new Error("visual tests control the active desktop; rerun with OMISSION_VISUAL_ALLOW_ACTIVE_SESSION=1")
@@ -479,9 +479,9 @@ async function main() {
   }
 
   await ensureClosed()
-  await shellCommand(["shell", "toggle", "io.github.nobledoodle.omission", "{}"])
+  await shellCommand(["shell", "toggle", "org.kaizian.msn-ctrl", "{}"])
   await waitFor(async () => (await status()).open)
-  await shellCommand(["shell", "toggle", "io.github.nobledoodle.omission", "{}"])
+  await shellCommand(["shell", "toggle", "org.kaizian.msn-ctrl", "{}"])
   record("IPC toggle opens and closes", await waitFor(async () => !(await status()).open),
     "two toggles restore closed state", await capture("ipc-toggle-close", "IPC toggle closes"))
 
@@ -645,7 +645,7 @@ async function main() {
   const renameImage = await capture("space-rename", "Rename space")
   record("Inline editor names a space", renamed && missionNamed === "hjkl1",
     `Omission: ${missionNamed}`, renameImage)
-  record("Named space synchronizes to Omarchy bar", barNamed === "hjkl1",
+  record("Named space synchronizes to the bar", barNamed === "hjkl1",
     `bar: ${barNamed}`, renameImage)
   await renameSpace(fixtureA, "")
   // Add and remove controls, including bar state.
@@ -660,17 +660,17 @@ async function main() {
   const addedId = idsAfterAdd.find(id => !idsBeforeAdd.includes(id))
   const addImage = await capture("space-add", "Add space")
   record("Add button creates managed space", Number.isInteger(addedId), `added ${addedId}`, addImage)
-  const shellLayout = await jsonCommand("jq", ["-c", ".bar.layout.left | map(.id)", `${process.env.HOME}/.config/omarchy/shell.json`])
+  const shellLayout = await jsonCommand("jq", ["-c", ".bar.layout.left | map(.id)", `${process.env.HOME}/.config/kaizian/shell.json`])
     .catch(() => [])
   record("Dynamic bar widget reflects managed spaces",
-    Array.isArray(shellLayout) && shellLayout.includes("io.github.nobledoodle.omission"),
+    Array.isArray(shellLayout) && shellLayout.includes("org.kaizian.msn-ctrl"),
     `${JSON.stringify(shellLayout)}; managed ${JSON.stringify(idsAfterAdd)}`, addImage)
   const addSync = await synchronizedSpaceState()
   record("Created space synchronizes to every switcher",
     addSync.synchronized && addSync.managed.includes(addedId),
     JSON.stringify(addSync), addImage)
 
-  await shellCommand(["shell", "summon", "io.github.nobledoodle.omission", JSON.stringify({ workspace: addedId })])
+  await shellCommand(["shell", "summon", "org.kaizian.msn-ctrl", JSON.stringify({ workspace: addedId })])
   await sleep(250)
   geo = await geometry()
   const addedSpace = geo.spaces.find(space => space.id === addedId)

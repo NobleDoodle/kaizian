@@ -24,7 +24,7 @@ hyprchroma_trusted_path() {
       (( overflow >= inside && overflow < inside + count )) && unmapped=""
     done < /proc/self/uid_map
   fi
-  for directory in /usr/bin /usr/share/omarchy/bin; do
+  for directory in /usr/bin /usr/share/kaizian/bin; do
     [[ -d $directory ]] || continue
     read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
     # Root, or an owner not mapped into this namespace: under systemd's
@@ -35,13 +35,13 @@ hyprchroma_trusted_path() {
   done
   # With stat itself unavailable there is nothing to validate against, so fall
   # back to the same fixed identities rather than to the inherited PATH.
-  printf '%s' "${trusted:-/usr/bin:/usr/share/omarchy/bin}"
+  printf '%s' "${trusted:-/usr/bin:/usr/share/kaizian/bin}"
 }
 PATH=$(hyprchroma_trusted_path)
 export PATH
 # A theme change is synchronized by the running service, inside its unit's
 # sandbox (no new privileges, unix sockets only, its system-call filter),
-# rather than here in omarchy-theme-set's process tree, which has none of
+# rather than here in kaizian-theme-set's process tree, which has none of
 # that. The hook asks with SIGUSR1 --
 # no data, to the unit's main process only -- and returns at once: the
 # theme picker does not wait for the sync, and its result is the service's

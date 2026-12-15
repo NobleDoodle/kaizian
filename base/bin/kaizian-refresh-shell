@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# kaizian:summary=Reset shell.json to Kaizian defaults
+# kaizian:examples=kaizian refresh shell
+
+set -euo pipefail
+
+kaizian-refresh-config kaizian/shell.json
+kaizian-bar defaults
+
+kaizian-restart-shell

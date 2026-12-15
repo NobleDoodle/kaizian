@@ -1,12 +1,13 @@
-# Kaizian's fish setup: what Omarchy's bash setup ($OMARCHY_PATH/default/bash) gives bash,
+# Kaizian's fish setup: what Kaizian's bash setup ($KAIZIAN_PATH/default/bash) gives bash,
 # for fish: the environment, mise, the starship prompt, zoxide, fzf and the same aliases.
 # Loaded from ~/.config/fish/conf.d/kaizian.fish; put your own in ~/.config/fish/config.fish.
 
-set -q OMARCHY_PATH; or set -gx OMARCHY_PATH /usr/share/omarchy
+set -q KAIZIAN_PATH; or set -gx KAIZIAN_PATH /usr/share/kaizian
+set -q OMARCHY_PATH; or set -gx OMARCHY_PATH $KAIZIAN_PATH   # for plugins written for upstream (compat shim)
 fish_add_path --global --append $HOME/.local/bin
-set -q EDITOR; or set -gx EDITOR "omarchy-launch-editor --inline"
+set -q EDITOR; or set -gx EDITOR "kaizian-launch-editor --inline"
 set -gx SUDO_EDITOR $EDITOR
-set -q BROWSER; or set -gx BROWSER omarchy-launch-browser
+set -q BROWSER; or set -gx BROWSER kaizian-launch-browser
 set -gx BAT_THEME ansi
 set -gx MANROFFOPT -c
 set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
@@ -18,9 +19,9 @@ set -g fish_greeting ""
 if command -q mise
     mise activate fish | source
 end
-# Omarchy's agent accounts wrap the agent commands: their folder goes first, after mise.
-if test -d $HOME/.local/state/omarchy/agent-accounts/bin
-    fish_add_path --global --move --prepend $HOME/.local/state/omarchy/agent-accounts/bin
+# Kaizian's agent accounts wrap the agent commands: their folder goes first, after mise.
+if test -d $HOME/.local/state/kaizian/agent-accounts/bin
+    fish_add_path --global --move --prepend $HOME/.local/state/kaizian/agent-accounts/bin
 end
 if test "$TERM" != dumb; and command -q starship
     starship init fish | source
@@ -29,7 +30,7 @@ if command -q fzf
     fzf --fish 2>/dev/null | source
 end
 
-# Aliases, as Omarchy's bash has them ($OMARCHY_PATH/default/bash/aliases).
+# Aliases, as Kaizian's bash has them ($KAIZIAN_PATH/default/bash/aliases).
 if command -q eza
     alias ls 'eza -lh --group-directories-first --icons=auto'
     alias lsa 'ls -a'
@@ -71,7 +72,7 @@ end
 alias .. 'cd ..'
 alias ... 'cd ../..'
 alias .... 'cd ../../..'
-alias a 'omarchy-agent --inline'
+alias a 'kaizian-agent --inline'
 alias c 'opencode --auto'
 alias cx 'printf "\033[2J\033[3J\033[H"; and claude --permission-mode auto'
 alias cy 'codex --approve-for-me'

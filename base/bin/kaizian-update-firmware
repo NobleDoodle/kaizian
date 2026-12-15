@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# kaizian:summary=Update system firmware using fwupd
+# kaizian:requires-sudo=true
+
+set -e
+echo -e "\e[32mUpdate Firmware\e[0m"
+
+if kaizian-cmd-missing fwupdmgr; then
+  kaizian-pkg-add fwupd
+fi
+
+fwupdmgr refresh --force
+sudo fwupdmgr update

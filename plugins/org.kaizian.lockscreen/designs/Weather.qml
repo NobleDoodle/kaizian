@@ -54,7 +54,7 @@ DesignBase {
   readonly property int responseCap: 262144
 
   CappedFile {
-    path: Quickshell.env("HOME") + "/.local/state/omarchy/settings/weather.json"
+    path: Quickshell.env("HOME") + "/.local/state/kaizian/settings/weather.json"
     maxBytes: 65536
     onLoaded: {
       try {

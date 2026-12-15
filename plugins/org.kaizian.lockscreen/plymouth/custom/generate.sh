@@ -73,7 +73,7 @@ canvas_max=3840x2160
 case "$background" in
   theme) : ;;
   wallpaper)
-    link="$HOME/.local/state/omarchy/current/background"
+    link="$HOME/.local/state/kaizian/current/background"
     # Every user image goes in through image_in (common.sh): decoded as what
     # its own signature says it is, and skipped when that is not an image.
     if [[ -e $link ]] && src=$(image_in "$(readlink -f "$link")"); then
@@ -127,7 +127,7 @@ fi
 
 case "$logo" in
   none) : ;;
-  theme) if src=$(image_in "$HOME/.local/state/omarchy/current/theme/unlock.png"); then magick "${src}[0]" "png:$staging/logo.png"; fi ;;
+  theme) if src=$(image_in "$HOME/.local/state/kaizian/current/theme/unlock.png"); then magick "${src}[0]" "png:$staging/logo.png"; fi ;;
   # Re-encoded, never copied: root takes only real PNG files in a theme.
   *) if src=$(image_in "$logo"); then magick "${src}[0]" "png:$staging/logo.png"; fi ;;
 esac
@@ -673,7 +673,7 @@ fun hide_message_callback(text) {
 Plymouth.SetDisplayMessageFunction(display_message_callback);
 Plymouth.SetHideMessageFunction(hide_message_callback);
 EOF
-} > "$staging/omarchy-boot.script"
+} > "$staging/kaizian-boot.script"
 
 # ------------------------------------------------ preview (720x405 mirror)
 pv=( -size 720x405 "xc:#$bg_t" )

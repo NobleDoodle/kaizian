@@ -59,7 +59,7 @@ Item {
   // to the password even when a sensor is enrolled. Refreshed per request.
   property bool laptopClosed: false
   property int shakeOffset: 0
-  // The encrypted drive being asked for (omarchy-drive-unlock), not polkit:
+  // The encrypted drive being asked for (kaizian-drive-unlock), not polkit:
   // the card unlocks it with the password itself, so a wrong one is asked again.
   property string driveDevice: ""
   property string driveLabel: ""
@@ -102,7 +102,7 @@ Item {
   readonly property string labelProgram: PolkitModel.singleLine(PolkitModel.promptProgram(currentMessage))
 
   ShellIpc {
-    target: "omarchy.polkit"
+    target: "kaizian.polkit"
     function expect(program: string, label: string): string {
       root.expected = { program: program, label: label, until: Date.now() + 60000 }
       return "ok"
@@ -189,7 +189,7 @@ Item {
       triggerFailureFeedback()
       return
     }
-    if (exitCode !== 0) console.warn("omarchy drive unlock failed: " + error.trim())
+    if (exitCode !== 0) console.warn("kaizian drive unlock failed: " + error.trim())
     driveDevice = ""
     resetSnapshot()
     nextDrive()
@@ -233,7 +233,7 @@ Item {
   function lookUpRequester() {
     if (requesterProc.running) return
     requesterProc.forSerial = requestSerial
-    requesterProc.command = ["python3", Quickshell.env("OMARCHY_PATH") + "/shell/plugins/polkit/requester.py", PolkitModel.promptProgram(currentMessage)]
+    requesterProc.command = ["python3", Quickshell.env("KAIZIAN_PATH") + "/shell/plugins/polkit/requester.py", PolkitModel.promptProgram(currentMessage)]
     requesterProc.running = true
   }
 
@@ -345,7 +345,7 @@ Item {
 
   Process {
     id: laptopClosedProc
-    command: ["bash", "-c", "omarchy-hw-laptop-closed && echo closed || echo open"]
+    command: ["bash", "-c", "kaizian-hw-laptop-closed && echo closed || echo open"]
     stdout: StdioCollector { id: laptopClosedOut; waitForEnd: true }
     onExited: root.laptopClosed = String(laptopClosedOut.text || "").trim() === "closed"
   }
@@ -366,7 +366,7 @@ Item {
 
   PolkitAgent {
     id: polkitAgent
-    path: "/org/omarchy/PolkitAgent"
+    path: "/org/kaizian/PolkitAgent"
 
     onAuthenticationRequestStarted: root.beginFlow()
     onIsActiveChanged: {
@@ -380,8 +380,8 @@ Item {
       }
     }
     onIsRegisteredChanged: {
-      if (isRegistered) console.log("omarchy polkit agent registered")
-      else console.warn("omarchy polkit agent is not registered; another agent may be running")
+      if (isRegistered) console.log("kaizian polkit agent registered")
+      else console.warn("kaizian polkit agent is not registered; another agent may be running")
     }
   }
 
@@ -422,7 +422,7 @@ Item {
     visible: root.dialogVisible
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    WlrLayershell.namespace: "omarchy-polkit"
+    WlrLayershell.namespace: "kaizian-polkit"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore

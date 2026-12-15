@@ -1,0 +1,17 @@
+Source: kaizian-wallpapers-@THEME@
+Section: x11
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-wallpapers-@THEME@
+Architecture: all
+Depends: ${misc:Depends}
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: Wallpapers of Kaizian's @THEME@ theme
+ The wallpapers of the @THEME@ theme, apart from the theme itself (in
+ kaizian-themes), so a changed theme downloads only its own wallpapers.

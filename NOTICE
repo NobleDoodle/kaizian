@@ -3,11 +3,16 @@ Kaizian includes work from these projects. Their notices must stay with it.
 1. Omarchy — https://github.com/omacom/omarchy (MIT)
    Used: the Plymouth theme script (files/plymouth/kaizian/kaizian.script, adapted),
    the kernel parameters, the Limine layout and the snapper retention settings. The
-   The Kaizian base desktop tree (`base/`, installed to /usr/share/omarchy) is already
-   adapted to Debian 13 and rebranded Kaizian where users see it (its icon font keeps
-   the upstream glyphs alongside Kaizian's mark), with omarchy-screensaver (built by
-   extras/build.sh) and omarchy-themes-backgrounds; each keeps its own LICENSE in
-   /usr/share/doc.
+   Kaizian base desktop tree (`base/`, installed to /usr/share/kaizian) began as Omarchy's,
+   adapted to Debian 13 and renamed for Kaizian (its icon font keeps the upstream glyphs
+   alongside Kaizian's mark), and so did the built-in themes in `base/themes`.
+   Kaizian builds Omarchy's apps and assets from its own forks, each keeping upstream's
+   history and LICENSE (installed in /usr/share/doc): NobleDoodle/kaizian-screensaver
+   (omacom/omarchy-screensaver), kaizian-snap (omacom/omasnap; bundled fonts SIL OFL 1.1,
+   Lucide icons ISC), kaizian-plain (omacom/plain), kaizian-calc (omacom-io/omacalc),
+   kaizian-write (omacom/omawrite), kaizian-aether (omacom/aether), ttfx (omacom/ttfx),
+   aether.nvim (omacom/aether.nvim) and kaizian-wallpapers
+   (omacom/omarchy-themes-backgrounds, without the wallpapers that carry Omarchy's logo).
 
    Copyright (c) David Heinemeier Hansson
    
@@ -69,13 +74,22 @@ Kaizian includes work from these projects. Their notices must stay with it.
    - Parakeet Ultra GGUF — https://huggingface.co/handy-computer/parakeet-ultra-gguf
      (CC BY 4.0; converted from moondream/parakeet-ultra)
    - LocalSend — https://github.com/localsend/localsend (Apache-2.0)
-   - ttfx — https://github.com/omacom/ttfx (MIT), built from the v0.5.1 release by
-     extras/build.sh (the lock screen's ttfx designs draw with it)
-   - Omasnap — https://github.com/omacom/omasnap (MIT; bundled fonts SIL OFL 1.1, Lucide
-     icons ISC), and Plain — https://github.com/omacom/plain (MIT), built from their releases
-     by extras/build.sh (screenshots and the default editor)
    - Capitaine cursors — https://github.com/keeferrourke/capitaine-cursors (LGPL-3.0),
      rendered from the r4 release by extras/build.sh (Kaizian's cursor)
+   - kaizian-emacs — https://github.com/NobleDoodle/kaizian-emacs (MIT), Kaizian's fork
+     of scottjones/omarchy-emacs, with its history and LICENSE (the Emacs preset)
+   - kaizian-zed — https://github.com/NobleDoodle/kaizian-zed (MIT), Kaizian's fork of
+     aps6/omazed, with its history and LICENSE (the Zed preset's theme and font sync)
+   - kaizian-disktree — https://github.com/NobleDoodle/kaizian-disktree (MIT), Kaizian's fork
+     of tobi/disktree (Copyright (c) 2026 Tobi Lütke), built from source by extras/build.sh,
+     with gpui-kaizian — https://github.com/NobleDoodle/gpui-kaizian (MIT), Kaizian's fork of
+     huacnlee/gpui-omarchy (Copyright (c) 2026 Jason Lee), for the theme; both keep their
+     history and LICENSE
+   - kaizian-flea — https://github.com/NobleDoodle/kaizian-flea (MIT), Kaizian's fork of
+     thisisgm/flea by GM, with its history and LICENSE (Flea, an optional file manager)
+   - kaizian-strata — https://github.com/NobleDoodle/kaizian-strata (MIT), Kaizian's fork of
+     lgse/strata by LGSE Ltd., with its history, LICENSE and third-party notices (Strata, an
+     optional file manager; its UnRAR license ships with the package)
 
 8. Packaged from upstream by debs/build.sh; each package installs its license:
    - hyprbars, from hyprland-plugins — https://github.com/hyprwm/hyprland-plugins (BSD-3-Clause)

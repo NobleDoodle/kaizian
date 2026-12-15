@@ -85,13 +85,13 @@ test("setup hyprland keeps a private legacy omacast.lua private", (t) => {
   const bin = home + "/bin"
   fs.mkdirSync(hypr, { recursive: true })
   fs.mkdirSync(bin)
-  fs.mkdirSync(home + "/omarchy")
+  fs.mkdirSync(home + "/kaizian")
   fs.writeFileSync(hypr + "/hyprland.lua", 'require("hypr.omacast")\n')
   fs.writeFileSync(hypr + "/omacast.lua", 'o.bind("ALT + SPACE", "omacast launcher", hl.dsp.global("omacast:toggle"))\n-- token = "private"\n')
   fs.chmodSync(hypr + "/omacast.lua", 0o600)
   fs.writeFileSync(bin + "/hyprctl", "#!/bin/bash\nexit 0\n", { mode: 0o755 })
   const r = spawnSync("bash", ["-c", 'umask 022; exec "$@"', "umask-022", path.join(root, "bin/noblerunner"), "setup", "hyprland", "--yes"], {
-    env: { HOME: home, XDG_CONFIG_HOME: home + "/.config", OMARCHY_PATH: home + "/omarchy", PATH: bin + ":" + process.env.PATH },
+    env: { HOME: home, XDG_CONFIG_HOME: home + "/.config", KAIZIAN_PATH: home + "/kaizian", PATH: bin + ":" + process.env.PATH },
     encoding: "utf8"
   })
   assert.equal(r.status, 0, r.stdout + r.stderr)
@@ -136,6 +136,6 @@ test("no QML hands clipboard text or prompts to a process's argv", () => {
     fs.readdirSync(path.join(root, d)).filter((f) => f.endsWith(".qml")).map((f) => d + "/" + f))]
   for (const file of files) {
     const source = fs.readFileSync(path.join(root, file), "utf8")
-    assert.doesNotMatch(source, /\["wl-copy"|omarchy-clipboard-paste-text"|omarchy-agent/, file)
+    assert.doesNotMatch(source, /\["wl-copy"|kaizian-clipboard-paste-text"|kaizian-agent/, file)
   }
 })

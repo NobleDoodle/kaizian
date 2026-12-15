@@ -1,0 +1,7 @@
+Explanation: Kaizian (kaizian-core): Hyprland's stack from trixie-backports, at the priority of
+Explanation: trixie, by source package, so plain apt keeps it and whatever needs its
+Explanation: libraries on backports; every other package stays on trixie. Written by
+Explanation: debs/backports-stack.sh from packages/kaizian-desktop.list (2026-12-12).
+Package: src:alsa-lib src:aquamarine src:at-spi2-core src:cpptrace src:curl src:elfutils src:greetd src:hyprcursor src:hyprgraphics src:hyprland src:hyprland-guiutils src:hyprlang src:hyprpicker src:hyprsunset src:hyprtoolkit src:hyprutils src:hyprwire src:libxkbcommon src:mesa src:nghttp3 src:ngtcp2 src:pipewire src:quickshell src:udis86 src:uwsm src:wayland src:wireplumber src:wl-clipboard src:xdg-desktop-portal-hyprland
+Pin: release n=trixie-backports
+Pin-Priority: 500

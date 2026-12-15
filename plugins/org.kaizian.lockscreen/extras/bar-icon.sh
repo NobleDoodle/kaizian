@@ -1,9 +1,9 @@
 #!/bin/bash
 # The lock in the bar: a custom QML module in the bar layout of
-# ~/.config/omarchy/shell.json that loads this plugin's BarWidget.qml, edited
-# the way `omarchy bar` edits the layout. A plugin cannot add a widget to the
+# ~/.config/kaizian/shell.json that loads this plugin's BarWidget.qml, edited
+# the way `kaizian bar` edits the layout. A plugin cannot add a widget to the
 # bar when it is installed, so it is opt-in: the Settings tab's "Bar icon" row
-# and `omarchy-shell lock setBarIcon on` both come through here.
+# and `kaizian-shell lock setBarIcon on` both come through here.
 #   bar-icon.sh            put it on the bar, at the end of the right section
 #   bar-icon.sh --remove   take it off again
 #   bar-icon.sh --status   print "installed" or "missing"
@@ -13,9 +13,9 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 plugin=$(cd "$here/.." && pwd)
-config_dir=$HOME/.config/omarchy
+config_dir=$HOME/.config/kaizian
 config=$config_dir/shell.json
-defaults=${OMARCHY_PATH:-/usr/share/omarchy}/config/omarchy/shell.json
+defaults=${KAIZIAN_PATH:-/usr/share/kaizian}/config/kaizian/shell.json
 id=lockscreen
 
 # shellcheck source=extras/safe-paths.sh
@@ -33,7 +33,7 @@ esac
 
 # The user's file when there is one, else the defaults the shell runs on
 # without it: the shell has no deep merge, so the first customization has
-# to carry the whole layout, which is what `omarchy bar position` does too.
+# to carry the whole layout, which is what `kaizian bar position` does too.
 read_config() {
   if [[ -s $config ]]; then
     [[ -f $config && ! -L $config && -O $config ]] || fail "refusing to edit $config: not a plain file we own"
@@ -71,7 +71,7 @@ write_config() {
   safe_dir "$config_dir"
   printf '%s\n' "$next" | put_file "$config_dir" shell.json
   # The shell keeps the config it read in memory; ask it to read again.
-  omarchy-shell shell reloadConfig >/dev/null 2>&1 || omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 || true
+  kaizian-shell shell reloadConfig >/dev/null 2>&1 || kaizian-shell -q shell rescanPlugins >/dev/null 2>&1 || true
 }
 
 case "${1:-}" in

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Extra setup after `omarchy plugin add`. The plugin files themselves come
+# Extra setup after `kaizian plugin add`. The plugin files themselves come
 # from Kaizian. This script checks dependencies, links the CLI, builds the
 # optional search helper, and walks you through choosing the hotkey.
 set -euo pipefail
 
 PLUGIN_ID="org.kaizian.runner"
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TARGET_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/$PLUGIN_ID"
+TARGET_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/$PLUGIN_ID"
 ENABLE=0
 # ask: guided choice when run in a terminal. Or one of the four keys, or skip.
 HOTKEY=ask
@@ -22,8 +22,8 @@ Usage: install.sh [--enable] [--hotkey=KEY | --no-hotkey] [--no-search]
 
 Run this after Kaizian has installed the plugin:
 
-  omarchy plugin add https://github.com/NobleDoodle/noblerunner --enable
-  ~/.config/omarchy/plugins/org.kaizian.runner/install.sh
+  kaizian plugin add https://github.com/NobleDoodle/noblerunner --enable
+  ~/.config/kaizian/plugins/org.kaizian.runner/install.sh
 
   --enable     Enable the plugin if it is not already enabled
   --hotkey=KEY Set the hotkey without asking. KEY is one of:
@@ -64,7 +64,7 @@ require_cmd() {
 }
 
 info "Checking dependencies"
-require_cmd omarchy-shell "the plugin runs inside the Kaizian shell" omarchy
+require_cmd kaizian-shell "the plugin runs inside the Kaizian shell" kaizian
 require_cmd socat "fast calls from the noblerunner command" socat
 require_cmd jq "plugin enable and doctor read the shell's plugin list" jq
 if command -v hyprctl >/dev/null 2>&1; then
@@ -78,7 +78,7 @@ if [[ -x "$SOURCE_DIR/bin/noblerunner" ]]; then
 elif [[ -x "$TARGET_DIR/bin/noblerunner" ]]; then
   ROOT="$TARGET_DIR"
 else
-  die "noblerunner is not installed. Run: omarchy plugin add https://github.com/NobleDoodle/noblerunner --enable"
+  die "noblerunner is not installed. Run: kaizian plugin add https://github.com/NobleDoodle/noblerunner --enable"
 fi
 info "Using $ROOT"
 
@@ -98,7 +98,7 @@ info "Linked $HOME/.local/bin/noblerunner"
 
 if [[ "$ENABLE" -eq 1 ]]; then
   info "Enabling $PLUGIN_ID"
-  omarchy plugin enable "$PLUGIN_ID"
+  kaizian plugin enable "$PLUGIN_ID"
 fi
 
 hotkey_hint() { info "Choose a hotkey any time with: noblerunner setup hyprland"; }
@@ -126,4 +126,4 @@ fi
 
 info "Checking the install"
 "$ROOT/bin/noblerunner" doctor || true
-info "Done. noblerunner stays loaded, so restart the shell once if the launcher does not appear: omarchy-restart-shell"
+info "Done. noblerunner stays loaded, so restart the shell once if the launcher does not appear: kaizian-restart-shell"

@@ -15,7 +15,11 @@ THEMESYNC_TARGETS=" gtk qt-kde dark-reader pear flatpak browsers thunderbird ves
 
 themesync_state_dir() { printf '%s' "${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma"; }
 
-themesync_plugin_dir() { printf '%s' "$HOME/.config/omarchy/plugins/org.kaizian.chroma"; }
+# The user's copy of the plugin if they have one, else Kaizian's packaged one.
+themesync_plugin_dir() {
+  local user="$HOME/.config/kaizian/plugins/org.kaizian.chroma"
+  if [[ -d $user ]]; then printf '%s' "$user"; else printf '%s' "${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/org.kaizian.chroma"; fi
+}
 
 # A JSON file of the service's, or {} when it is missing, unreadable or not
 # JSON: the page shows what it can rather than nothing.
@@ -40,7 +44,7 @@ themesync_poll() {
   systemctl --user is-active --quiet hyprchromad.service && service=true || service=false
   # Kaizian themes Qt itself (qtengine), so Qt/KDE is locked off there.
   qt_locked=false
-  [[ -e ${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-theme-set-qt ]] && qt_locked=true
+  [[ -e ${KAIZIAN_PATH:-/usr/share/kaizian}/bin/kaizian-theme-set-qt ]] && qt_locked=true
   icons=$(timeout 15 "$THEMESYNC_BIN" icons status 2>/dev/null)
   jq -e 'type == "object"' >/dev/null 2>&1 <<<"$icons" || icons='{}'
   jq -nc --arg version "$version" --argjson service "$service" --argjson qtLocked "$qt_locked" \

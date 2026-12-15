@@ -6,7 +6,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "omarchy.indicators"
+  moduleName: "kaizian.indicators"
 
   readonly property var defaultIndicatorEntries: [ "Dictation", "ScreenRecording", "Reminder", "NightLight", "Dnd", "StayAwake" ]
   readonly property var indicatorEntries: indicatorEntriesFromSettings(settings)
@@ -166,7 +166,9 @@ BarWidget {
     : Math.max(activeHorizontalBlock.implicitHeight, inactiveHorizontalArea.implicitHeight)
 
   IpcHandler {
-    target: "omarchy.indicators"
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
+    target: "kaizian.indicators"
 
     function refresh(): void {
       root.broadcast("refresh")

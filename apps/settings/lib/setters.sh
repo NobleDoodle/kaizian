@@ -27,16 +27,21 @@ gear_field() {
 setting_current() {
   local cfg
   case ${1:-} in
-    theme) omarchy-theme-current 2>/dev/null | head -n1 ;;
-    font) omarchy font current 2>/dev/null | head -n1 ;;
-    text-scale) omarchy display text size 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1 ;;
+    theme) kaizian-theme-current 2>/dev/null | head -n1 ;;
+    font) kaizian font current 2>/dev/null | head -n1 ;;
+    text-scale) kaizian display text size 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1 ;;
     nightlight) nightlight_enabled ;;
     bar-position) jq -r '.bar.position // "top"' <<<"$(read_shell_json)" ;;
     bar-floating) jq -r '(.bar.floating != false) | tostring' <<<"$(read_shell_json)" ;;
     bar-icon-size) jq -r '.bar.iconSize // "compact"' <<<"$(read_shell_json)" ;;
-    bar-transparent) jq -r '((.bar.transparent // false) | tostring)' <<<"$(read_shell_json)" ;;
+    # As kaizian-bar reads it: the background, with the old transparent key as the
+    # fallback (kaizian bar transparent writes background and drops that key).
+    bar-transparent) jq -r '((.bar.background // (if .bar.transparent == false then "opaque" else "none" end)) == "none") | tostring' <<<"$(read_shell_json)" ;;
     bar-gradient) jq -r '((.appearance.gradient // false) | tostring)' <<<"$(read_shell_json)" ;;
     bar-gradient-pinned) jq -r '((.appearance.gradientPinned == true) | tostring)' <<<"$(read_shell_json)" ;;
+    gradient-bar) jq -r '((.appearance.gradientBar != false) | tostring)' <<<"$(read_shell_json)" ;;
+    gradient-dock) jq -r '((.appearance.gradientDock != false) | tostring)' <<<"$(read_shell_json)" ;;
+    gradient-accent) jq -r '((.appearance.gradientAccent == true) | tostring)' <<<"$(read_shell_json)" ;;
     bar-center-anchor) jq -r '.bar.centerAnchor // ""' <<<"$(read_shell_json)" ;;
     bar-active-switch-count|bar-network-warning|bar-battery-warnings)
       jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?
@@ -154,6 +159,9 @@ set_key_apply() {
     opaque-windows)
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       extras_set opaque-windows "$value" false ;;
+    workspace-swipe-reversed)
+      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      extras_set workspace-swipe-reversed "$value" false ;;
     title-bars)
       [[ $value =~ ^(floating|always|never)$ ]] || die "'$value' is not floating, always or never"
       extras_set title-bars "$value" floating ;;
@@ -163,32 +171,32 @@ set_key_apply() {
     title-bar-buttons)
       [[ $value == right || $value == left ]] || die "'$value' is not right or left"
       extras_set title-bar-buttons "$value" right ;;
-    theme) [[ -n $value ]] || die "no theme given"; omarchy-theme-set "$value" ;;
-    font) [[ -n $value ]] || die "no font given"; omarchy font set "$value" ;;
-    text-scale) [[ -n $value ]] || die "no text size given"; omarchy display text size "$value" ;;
+    theme) [[ -n $value ]] || die "no theme given"; kaizian-theme-set "$value" ;;
+    font) [[ -n $value ]] || die "no font given"; kaizian font set "$value" ;;
+    text-scale) [[ -n $value ]] || die "no text size given"; kaizian display text size "$value" ;;
     nightlight)
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       [[ $(nightlight_enabled) == "$value" ]] && return 0
       # Kaizian: the shell's nightlight service owns the temperature. Its
       # off restores the hyprsunset.conf profile in force (the warm base),
       # where the toggle's off would clear the screen to neutral.
-      if [[ $(capture omarchy-shell nightlight status) == *enabled* ]]; then
-        if [[ $value == true ]]; then omarchy-shell nightlight enable >/dev/null 2>&1
-        else omarchy-shell nightlight disable >/dev/null 2>&1; fi
+      if [[ $(capture kaizian-shell nightlight status) == *enabled* ]]; then
+        if [[ $value == true ]]; then kaizian-shell nightlight enable >/dev/null 2>&1
+        else kaizian-shell nightlight disable >/dev/null 2>&1; fi
       elif [[ $value == false ]]; then
         # Off is not the toggle's off: 6500 is still a matrix on the screen,
         # and --status reads the last temperature set, so 6500 then identity.
         hyprctl hyprsunset temperature 6500 >/dev/null 2>&1
         hyprctl hyprsunset identity >/dev/null 2>&1
-        omarchy-shell -q nightlight refresh >/dev/null 2>&1
+        kaizian-shell -q nightlight refresh >/dev/null 2>&1
       else
         # The toggle starts hyprsunset without redirecting it, and a daemon
         # left holding our stdout keeps bin/omacontrol's output open for ever.
-        omarchy-toggle-nightlight >/dev/null 2>&1
+        kaizian-toggle-nightlight >/dev/null 2>&1
       fi ;;
     bar-position)
       case $value in
-        top|bottom|left|right) omarchy bar position "$value" ;;
+        top|bottom|left|right) kaizian bar position "$value" ;;
         *) die "bad bar position '$value'" ;;
       esac ;;
     bar-gradient)
@@ -197,6 +205,11 @@ set_key_apply() {
     bar-gradient-pinned)
       [[ $value == true || $value == false ]] || die "bad gradient pinned '$value'"
       edit_shell_json '.appearance = ((.appearance // {}) | .gradientPinned = $enabled)' --argjson enabled "$value" ;;
+    gradient-bar|gradient-dock|gradient-accent)
+      [[ $value == true || $value == false ]] || die "bad gradient '$value'"
+      local gradient_key=gradientBar; [[ $key == gradient-dock ]] && gradient_key=gradientDock
+      [[ $key == gradient-accent ]] && gradient_key=gradientAccent
+      edit_shell_json '.appearance = ((.appearance // {}) | .[$k] = $enabled)' --arg k "$gradient_key" --argjson enabled "$value" ;;
     bar-floating)
       [[ $value == true || $value == false ]] || die "bad bar floating '$value'"
       edit_shell_json '.bar = ((.bar // {}) | .floating = $enabled | if $enabled == false then .compact = false else . end)' --argjson enabled "$value" ;;
@@ -207,7 +220,7 @@ set_key_apply() {
       esac ;;
     bar-transparent)
       case $value in
-        true|false|toggle) omarchy bar transparent "$value" ;;
+        true|false|toggle) kaizian bar transparent "$value" ;;
         *) die "bad bar transparency '$value'" ;;
       esac ;;
     bar-center-anchor)
@@ -229,6 +242,9 @@ set_key_apply() {
       [[ -n $output && $output != "$value" ]] || die "expected <output>=<value>"
       monitor_set "$output" "${key#monitor-}" "$setting" ;;
     monitor-forget) monitor_forget "$value" ;;
+    layout)
+      hypr_set "$key" "$value" || die "unknown key '$key'"
+      hypr_layout_default_follow "$value" ;;
     *)
       hypr_set "$key" "$value" || die "unknown key '$key'" ;;
   esac
@@ -255,12 +271,12 @@ plugin_cmd() {
   [[ $action == add-clear ]] && { plugin_add_clear; return; }
   [[ -n $id ]] || die "no plugin id given"
   case $action in
-    enable) omarchy plugin enable "$id" ;;
-    disable) omarchy plugin disable "$id" ;;
+    enable) kaizian plugin enable "$id" ;;
+    disable) kaizian plugin disable "$id" ;;
     # Removal asks for confirmation and prints what it deleted, so it belongs
     # in a terminal of its own — and one that outlives this window.
     remove)
-      setsid bash -lc "omarchy-launch-floating-terminal-with-presentation $(printf '%q' "omarchy-plugin-remove $(printf '%q' "$id")")" >/dev/null 2>&1 &
+      setsid bash -lc "kaizian-launch-floating-terminal-with-presentation $(printf '%q' "kaizian-plugin-remove $(printf '%q' "$id")")" >/dev/null 2>&1 &
       disown 2>/dev/null || true ;;
     # Updating asks nothing this window has not already asked — the row says
     # how many commits are coming and what they say — so no terminal. It does

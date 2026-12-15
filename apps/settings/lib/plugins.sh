@@ -8,7 +8,7 @@
 # time by checking again, so it lives in the cache rather than next to the
 # settings the user actually chose.
 OMACONTROL_FETCH_TIMEOUT="${OMACONTROL_FETCH_TIMEOUT:-30}"
-UPDATE_CACHE="${OMACONTROL_UPDATE_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/omarchy/omacontrol/plugin-updates.json}"
+UPDATE_CACHE="${OMACONTROL_UPDATE_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/plugin-updates.json}"
 
 # The cache path is as predictable as any other, and it is read straight into
 # the window, so it is read the same bounded, descriptor-checked way as
@@ -50,7 +50,7 @@ write_update_cache() {
 # good JSON and then exited non-zero got `[]` stapled to the end of it — and
 # the result is not JSON at all.
 plugins_state() {
-  emit_json "$(capture omarchy plugin list --json | jq -c '[.[] | {
+  emit_json "$(capture kaizian plugin list --json | jq -c '[.[] | {
     id: .id,
     name: (.name // .id),
     kinds: (.kinds // []),
@@ -59,6 +59,8 @@ plugins_state() {
     # no toggle: Kaizian already knows which ones those are.
     canDisable: (.canDisable != false),
     firstParty: (.firstParty // .isFirstParty // false),
+    # Comes with Kaizian (kaizian-plugins): turns off, updates with Kaizian, is not removed.
+    system: (.system == true),
     description: (.description // "")
   }]' 2>/dev/null)" '[]'
 }
@@ -70,10 +72,10 @@ plugins_state() {
 # failed (no network, private remote, gone), and -3 that it was not tried
 # because the remote's address carries a sign-in.
 plugin_updates() {
-  local dir="$HOME_DIR/.config/omarchy/plugins"
+  local dir="$HOME_DIR/.config/kaizian/plugins"
   [[ -d $dir ]] || return 0
 
-  # The comparison is omarchy-plugin-update's own, on purpose: it fetches
+  # The comparison is kaizian-plugin-update's own, on purpose: it fetches
   # origin HEAD — the remote's default branch, not the local branch's
   # upstream — and fast-forwards onto it. Counting anything else here would
   # promise an update the Update button then refuses to make. A plugin parked
@@ -88,7 +90,7 @@ plugin_updates() {
   # The verdicts stream out as they land and are kept at the same time; the
   # window wants them one by one, the next window wants them all at once.
   # Hidden directories are skipped, and it matters here rather than merely
-  # being tidy: `omarchy plugin remove` leaves the plugin behind as
+  # being tidy: `kaizian plugin remove` leaves the plugin behind as
   # `.<id>.bak.<stamp>`, which is a git checkout with a remote, so every sweep
   # spent a network fetch on it and reported it as something to update.
   { find -L "$dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' 2>/dev/null | sort |
@@ -203,7 +205,7 @@ self_check() {
   local id repo behind
   id=$(self_id)
   [[ -n $id ]] || return 0
-  repo="$HOME_DIR/.config/omarchy/plugins/$id"
+  repo="$HOME_DIR/.config/kaizian/plugins/$id"
   [[ -d $repo/.git ]] || { self_update_state; return 0; }
 
   # Not fetched with a sign-in in the address, for the reason the sweep gives.
@@ -225,7 +227,7 @@ self_check() {
 
 # ---------------------------------------------------------- applying one
 #
-# `omarchy-plugin-update <id> --yes` is entirely non-interactive: the diff and
+# `kaizian-plugin-update <id> --yes` is entirely non-interactive: the diff and
 # the gum confirm it prints are the *unattended* half of the flow, skipped by
 # --yes. Only the asking needed a terminal, and this window has already asked
 # — the row says how many commits are coming and what they say.
@@ -247,12 +249,12 @@ self_check() {
 reopen_window() {
   local page=${1:-plugins} i
   for i in $(seq 1 60); do
-    [[ -n $(omarchy-shell shell ping 2>/dev/null) ]] && break
+    [[ -n $(kaizian-shell shell ping 2>/dev/null) ]] && break
     sleep 0.5
   done
   sleep 0.6
   for i in $(seq 1 20); do
-    omarchy-shell omacontrol showPage "$page" >/dev/null 2>&1
+    kaizian-shell omacontrol showPage "$page" >/dev/null 2>&1
     window_open && return 0
     sleep 0.5
   done
@@ -321,11 +323,11 @@ plugin_add_run() {
   # reader, and the bar section, which is the plugin's own default here.
   args=("$url" --yes)
   [[ $enable == enable ]] && args+=(--enable)
-  out=$(omarchy-plugin-add "${args[@]}" 2>&1 | tail -c 4096)
+  out=$(kaizian-plugin-add "${args[@]}" 2>&1 | tail -c 4096)
   rc=$?
 
   if (( rc == 0 )); then
-    # Upstream's own last line is "Enable it later with: omarchy plugin
+    # Upstream's own last line is "Enable it later with: kaizian plugin
     # enable x", which is a command to type at a reader who has just pressed
     # a button. So the id is taken off the line that has it and the sentence
     # is the window's own.
@@ -341,7 +343,7 @@ plugin_add_run() {
     # a command name is not something the window shows a reader — its own
     # heading already says what could not be done. Shortest match, so it
     # stops at the first colon and leaves a path in the message alone.
-    msg=${msg#omarchy-*: }
+    msg=${msg#kaizian-*: }; msg=${msg#omarchy-*: }
     msg=${msg:-Could not add it.}
   fi
 
@@ -366,7 +368,7 @@ plugin_update_run() {
   # land on a git merge half way through someone's plugin. Reading it all and
   # keeping the end costs nothing here — the last line is the whole point —
   # and cannot kill the thing being measured.
-  out=$(omarchy-plugin-update "$id" --yes 2>&1 | tail -c 4096)
+  out=$(kaizian-plugin-update "$id" --yes 2>&1 | tail -c 4096)
   rc=$?
 
   # Upstream's own last line is the message worth showing: "Updated x.",
@@ -422,7 +424,7 @@ plugin_origin() {
 
 # What each installed plugin declares about itself, and what it occupies.
 #
-# `omarchy plugin list` answers none of this: it knows an id, a name, the kinds
+# `kaizian plugin list` answers none of this: it knows an id, a name, the kinds
 # and whether the plugin is on. The version, the author and the licence are in
 # the manifest beside each plugin — the same file Kaizian reads to build that
 # list, and the one place a plugin's version is written.
@@ -432,12 +434,14 @@ plugin_origin() {
 # it and only one of them runs, so neither can be said to be the copy the
 # page is describing: the entry is marked `contested` and names no repository.
 plugin_local() {
-  local dir="$HOME_DIR/.config/omarchy/plugins"
-  [[ -d $dir ]] || { echo '{}'; return; }
+  local dir="$HOME_DIR/.config/kaizian/plugins"
+  # Kaizian's packaged plugins, described too; a user's copy of one is the one described.
+  local system_dir="${KAIZIAN_PATH:-/usr/share/kaizian}/plugins"
 
-  local names
-  names=$(capture find -L "$dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort)
-  [[ -n $names ]] || { echo '{}'; return; }
+  local names system_names
+  [[ -d $dir ]] && names=$(capture find -L "$dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort)
+  [[ -d $system_dir ]] && system_names=$(capture find -L "$system_dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort)
+  [[ -n $names || -n $system_names ]] || { echo '{}'; return; }
 
   # The sizes are held to the read timeout and not the walk budget. This runs
   # on the page's poll, and a plugin is a few hundred kilobytes of QML with its
@@ -464,9 +468,29 @@ plugin_local() {
       jq -cn --arg name "$name" --argjson bytes "${bytes:-0}" --argjson history "${history:-0}" \
         --argjson manifest "$manifest" --arg origin "$origin" \
         '$manifest + { id: (if ($manifest.id // "") != "" then $manifest.id else $name end),
-                       bytes: $bytes, gitBytes: $history, origin: $origin }' 2>/dev/null
+                       bytes: $bytes, gitBytes: $history, origin: $origin, system: false }' 2>/dev/null
     done <<<"$names"
   )
+  local system_rows
+  system_rows=$(
+    while IFS= read -r name; do
+      [[ -n $name ]] || continue
+      bytes=$(capture du -sbL -- "$system_dir/$name" | cut -f1 | tr -dc '0-9')
+      manifest=$(capture jq -c '{ id: (.id // ""), version: (.version // ""),
+                                  author: (.author // ""), license: (.license // ""),
+                                  description: (.description // "") }' \
+                   "$system_dir/$name/manifest.json")
+      [[ -n $manifest ]] || manifest='{}'
+      jq -cn --arg name "$name" --argjson bytes "${bytes:-0}" --argjson manifest "$manifest" \
+        '$manifest + { id: (if ($manifest.id // "") != "" then $manifest.id else $name end),
+                       bytes: $bytes, gitBytes: 0, origin: "", system: true }' 2>/dev/null
+    done <<<"$system_names"
+  )
+  # A packaged plugin the user also has is described by the user's copy, which is the one
+  # that loads.
+  rows=$(jq -c -s '(map(select(.system | not)) | map(.id)) as $mine
+                   | .[] | select((.system | not) or (.id as $id | $mine | index($id) | not))' \
+           <<<"$rows"$'\n'"$system_rows" 2>/dev/null)
 
   emit_json "$(jq -c -s '
     group_by(.id)

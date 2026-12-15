@@ -1,1 +1,1 @@
-omarchy-input-method configure --seed
+kaizian-input-method configure --seed

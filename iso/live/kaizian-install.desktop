@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Kaizian
+GenericName=Installer
+Comment=Install Kaizian on this computer's disk
+Exec=kaizian-live-install
+Icon=/usr/share/pixmaps/kaizian.png
+Terminal=false
+Categories=System;
+Keywords=install;installer;disk;setup;

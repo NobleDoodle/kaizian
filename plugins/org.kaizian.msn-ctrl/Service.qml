@@ -8,27 +8,32 @@ Item {
   id: root
 
   property var shell: null
-  property string omarchyPath: ""
+  property string kaizianPath: ""
   readonly property string ownerToken: "org.kaizian.msn-ctrl-" + Date.now()
     + "-" + Math.random().toString(36).slice(2)
   // Commands resolve through root-owned directories only, never the PATH the
   // shell inherited, so nothing earlier in that PATH can stand in for them.
   readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  readonly property var trustedEnvironment: ({ PATH: root.trustedPath })
+  // Every command runs through env with this PATH, so the command and all it
+  // starts resolve there. A Process environment never arrives on Qt 6.8
+  // (Debian 13), which cannot convert a JS object to its QVariantHash
+  // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
+  // with the shell's own PATH.
+  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   property bool applyQueued: false
   property bool shuttingDown: false
 
   readonly property string spacesStatePath: Quickshell.env("HOME")
-    + "/.local/state/omarchy/omission-spaces.json"
+    + "/.local/state/kaizian/omission-spaces.json"
   property var managedWorkspaceIds: []
   property bool spacesLoaded: false
   readonly property string spaceNamesPath: Quickshell.env("HOME")
-    + "/.local/state/omarchy/omission-space-names.json"
+    + "/.local/state/kaizian/omission-space-names.json"
   property var spaceNames: ({})
   property bool namesLoaded: false
   // The overview's settings panel writes these; every bar instance binds them.
   readonly property string settingsPath: Quickshell.env("HOME")
-    + "/.local/state/omarchy/omission-settings.json"
+    + "/.local/state/kaizian/omission-settings.json"
   property var settings: WindowModel.normalizedSettings({})
   property bool settingsLoaded: false
 
@@ -79,7 +84,7 @@ Item {
       return
     }
     root.keepQueued = false
-    keepProcess.command = ["hyprctl", "eval", root.keptSpacesLua]
+    keepProcess.command = root.trusted(["hyprctl", "eval", root.keptSpacesLua])
     keepProcess.running = true
   }
 
@@ -94,7 +99,6 @@ Item {
 
   Process {
     id: keepProcess
-    environment: root.trustedEnvironment
     stdout: StdioCollector { id: keepStdout; waitForEnd: true }
     onExited: function(exitCode) {
       if (root.shuttingDown) return
@@ -233,10 +237,10 @@ Item {
       'hl.unbind("CTRL + UP")',
       'hl.unbind("CTRL + DOWN")',
       'hl.bind("CTRL + UP",',
-      '  hl.dsp.exec_cmd("omarchy-shell -q shell summon org.kaizian.msn-ctrl {}"),',
+      '  hl.dsp.exec_cmd("kaizian-shell -q shell summon org.kaizian.msn-ctrl {}"),',
       '  { description = "Open msn-ctrl" })',
       'hl.bind("CTRL + DOWN",',
-      '  hl.dsp.exec_cmd("omarchy-shell -q shell hide org.kaizian.msn-ctrl"),',
+      '  hl.dsp.exec_cmd("kaizian-shell -q shell hide org.kaizian.msn-ctrl"),',
       '  { description = "Close msn-ctrl" })',
       'hl.gesture({',
       '  fingers = 3,',
@@ -244,7 +248,7 @@ Item {
       '  mods = "",',
       '  scale = 1.0,',
       '  action = function()',
-      '    hl.exec_cmd("omarchy-shell -q shell summon org.kaizian.msn-ctrl {}")',
+      '    hl.exec_cmd("kaizian-shell -q shell summon org.kaizian.msn-ctrl {}")',
       '  end',
       '})',
       'hl.gesture({',
@@ -253,7 +257,7 @@ Item {
       '  mods = "",',
       '  scale = 1.0,',
       '  action = function()',
-      '    hl.exec_cmd("omarchy-shell -q shell call org.kaizian.msn-ctrl activateDisplayed ignored")',
+      '    hl.exec_cmd("kaizian-shell -q shell call org.kaizian.msn-ctrl activateDisplayed ignored")',
       '  end',
       '})'
     ].join("\n")
@@ -284,13 +288,13 @@ Item {
     }
 
     root.applyQueued = false
-    removeGestureProcess.command = ["hyprctl", "eval", root.removeGestureLua()]
+    removeGestureProcess.command = root.trusted(["hyprctl", "eval", root.removeGestureLua()])
     removeGestureProcess.running = true
   }
 
   function startApply() {
     if (root.shuttingDown) return
-    applyProcess.command = ["hyprctl", "eval", root.applyLua()]
+    applyProcess.command = root.trusted(["hyprctl", "eval", root.applyLua()])
     applyProcess.running = true
   }
 
@@ -303,13 +307,11 @@ Item {
 
   Process {
     id: removeGestureProcess
-    environment: root.trustedEnvironment
     onExited: root.startApply()
   }
 
   Process {
     id: applyProcess
-    environment: root.trustedEnvironment
     stdout: StdioCollector { id: applyStdout; waitForEnd: true }
     stderr: StdioCollector { id: applyStderr; waitForEnd: true }
     onExited: function(exitCode) {
@@ -399,6 +401,8 @@ Item {
   }
 
   IpcHandler {
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
     target: "org.kaizian.msn-ctrl-state"
 
     function get(): string {
@@ -471,14 +475,13 @@ Item {
     // never a timed delay — guarantees no Alt-Tab unbind lands after the
     // reload has restored configured bindings.
     Quickshell.execDetached({
-      command: [
+      command: root.trusted([
         "sh", "-c",
         'hyprctl eval "$1" >/dev/null 2>&1; hyprctl eval "$2" >/dev/null 2>&1; hyprctl reload >/dev/null 2>&1',
         "omission-cleanup",
         altTabService.cleanupScript,
         root.cleanupLua()
-      ],
-      environment: root.trustedEnvironment
+      ])
     })
   }
 }

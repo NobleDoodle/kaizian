@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# scan.sh <plugin-dir>: what in an Omarchy shell plugin won't work on Kaizian (Omarchy 4.6 on
-# Debian 13: Qt 6.8, Quickshell 0.3.0, Hyprland 0.55, bash 5.2, apt). Read-only.
+# scan.sh <plugin-dir>: what in an Omarchy shell plugin won't work on Kaizian (Debian 13:
+# Qt 6.8, Quickshell 0.3.0, Hyprland 0.55, bash 5.2, apt). Read-only.
 #
 # Prints one line per finding, "[CATEGORY] file:line: text", then a count per category and
 # where in SKILL.md each is fixed. Exit 0 when nothing was found, 1 when something was,
@@ -10,7 +10,7 @@ set -uo pipefail
 dir=${1:-}
 [[ -n $dir && -d $dir ]] || { echo "usage: scan.sh <plugin-dir>" >&2; exit 2; }
 dir=$(cd "$dir" && pwd)
-OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+KAIZIAN_PATH=${KAIZIAN_PATH:-/usr/share/kaizian}
 
 declare -A count=()
 total=0
@@ -62,12 +62,13 @@ hit ARCH '\b(pacman|yay|paru|makepkg|expac|paccache|pactree|checkupdates|archlin
 # Arch paths and PAM names that are different on Debian.
 hit DEBIAN '/usr/lib/(security|qt6?/(qml|plugins)|qt/(qml|plugins)|libpam|udev/rules)|system-local-login|system-auth|system-login|/usr/bin/python([^3]|$)|\bplymouth-set-default-theme[^|]*-R\b' "${code_files[@]}"
 
-# Omarchy commands Kaizian hasn't ported (they call pacman), found from the tree in use.
-if [[ -d $OMARCHY_PATH/bin ]]; then
-    mapfile -t unported < <(grep -lE '\b(pacman|yay|paru|makepkg|expac)\b' "$OMARCHY_PATH"/bin/omarchy-* 2>/dev/null |
-        sed 's|.*/||' | grep -v '^omarchy-pkg-')
+# kaizian-* commands that still call Arch tools on the tree in use (none on current Kaizian).
+if [[ -d $KAIZIAN_PATH/bin ]]; then
+    mapfile -t unported < <(grep -lE '\b(pacman|yay|paru|makepkg|expac)\b' "$KAIZIAN_PATH"/bin/kaizian-* 2>/dev/null |
+        sed 's|.*/||' | grep -v '^kaizian-pkg-')
     if ((${#unported[@]})); then
-        re=$(printf '%s|' "${unported[@]}"); re="\\b(${re%|})\\b"
+        # A plugin may call either name: kaizian-<x>, or the omarchy-<x> compatibility link.
+        re=$(printf '%s|' "${unported[@]#kaizian-}"); re="\\b(kaizian|omarchy)-(${re%|})\\b"
         hit UNPORTED "$re" "${code_files[@]}"
     fi
 fi
@@ -76,7 +77,7 @@ fi
 hit APPS '\b(folio|omaview|omacut|monologue|fantasi|flowtunes|cliamp|playwright-cli)\b' "${code_files[@]}"
 
 # Things Kaizian does its own way.
-hit KAIZIAN '"clonedFrom"[[:space:]]*:[[:space:]]*"omarchy\.lock"|omarchy-shell[^"]*\bsettings\b|"omarchy-shell",[[:space:]]*"settings"' "${code_files[@]}"
+hit KAIZIAN '"clonedFrom"[[:space:]]*:[[:space:]]*"omarchy\.lock"|(kaizian|omarchy)-shell[^"]*\bsettings\b|"(kaizian|omarchy)-shell",[[:space:]]*"settings"' "${code_files[@]}"
 
 # Qt 6.8's own parser, where it is installed (qt6-declarative-dev-tools).
 qmlformat=""

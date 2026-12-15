@@ -14,7 +14,11 @@
 #      canonicalize to the mpvpaper executable resolved from PATH. argv[0]
 #      is chosen by the process itself and proves nothing.
 #   2. state — the Kaizian current-background symlink, OMISSION_BACKGROUND_LINK
-#      (default $HOME/.local/state/omarchy/current/background).
+#      (default $HOME/.local/state/kaizian/current/background). A link left dangling
+#      (a theme applied from a folder that is gone) falls back, as the shell's own
+#      wallpaper does, to the applied theme's copy beside it: the file of the same
+#      name in OMISSION_THEME_BACKGROUNDS (default: theme/backgrounds next to the
+#      link), else that folder's first image. Reported as "state" too.
 #
 # Safety: argv bytes from other processes are only ever compared or passed as
 # quoted arguments to realpath(1) — never evaluated or interpolated into
@@ -207,6 +211,30 @@ find_mpvpaper_candidates() {
   done
 }
 
+# Sets RESOLVED to the applied theme's copy of the background a dangling link names:
+# the same file name in the theme's backgrounds folder, else its first image (sorted,
+# bounded). The link's target is only used for its last path component.
+theme_fallback() {
+  local link=$1 dir target name candidate count=0
+  dir=${OMISSION_THEME_BACKGROUNDS:-${link%/*}/theme/backgrounds}
+  [[ -d $dir ]] || return 1
+  target=$(readlink -- "$link" 2>/dev/null) || target=
+  name=${target##*/}
+  if [[ -n $name && $name != . && $name != .. ]] && resolve_local "$dir/$name"; then
+    return 0
+  fi
+  shopt -s nullglob nocaseglob
+  local images=("$dir"/*.jpg "$dir"/*.jpeg "$dir"/*.png "$dir"/*.webp)
+  shopt -u nullglob nocaseglob
+  ((${#images[@]})) || return 1
+  mapfile -t images < <(printf '%s\n' "${images[@]}" | LC_ALL=C sort | head -n 256)
+  for candidate in "${images[@]}"; do
+    count=$((count + 1)); ((count > 256)) && break
+    resolve_local "$candidate" && return 0
+  done
+  return 1
+}
+
 # Prints the single-line JSON result for one resolved source.
 emit_result() {
   if [[ -n $1 ]]; then
@@ -231,9 +259,13 @@ main() {
 
   link=${OMISSION_BACKGROUND_LINK:-}
   if [[ -z $link && -n ${HOME:-} ]]; then
-    link=$HOME/.local/state/omarchy/current/background
+    link=$HOME/.local/state/kaizian/current/background
   fi
   if [[ -n $link ]] && resolve_local "$link"; then
+    emit_result "$RESOLVED" state
+    return 0
+  fi
+  if [[ -n $link ]] && theme_fallback "$link"; then
     emit_result "$RESOLVED" state
     return 0
   fi

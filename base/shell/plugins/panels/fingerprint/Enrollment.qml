@@ -4,7 +4,7 @@ import Quickshell.Io
 import "EnrollmentModel.js" as Model
 
 // The state of one fingerprint registration, driven by
-// omarchy-setup-security-fingerprint-enroll. The view only reads this: which
+// kaizian-setup-security-fingerprint-enroll. The view only reads this: which
 // step, how many touches are in, and how it ended. Everything privileged
 // happens in the one pkexec'd run of that helper.
 Item {
@@ -20,12 +20,12 @@ Item {
   // command line.
   property string reason: ""
 
-  readonly property string helper: "omarchy-setup-security-fingerprint-enroll"
+  readonly property string helper: "kaizian-setup-security-fingerprint-enroll"
   readonly property string packagedHelper: "/usr/bin/" + helper
-  readonly property string policyPath: "/usr/share/polkit-1/actions/org.omarchy.setup-security-fingerprint-enroll.policy"
+  readonly property string policyPath: "/usr/share/polkit-1/actions/org.kaizian.setup-security-fingerprint-enroll.policy"
   // Everything the last run's commands said, for a failure that takes more
   // than a line to explain.
-  readonly property string logPath: Quickshell.env("HOME") + "/.local/state/omarchy/fingerprint.log"
+  readonly property string logPath: Quickshell.env("HOME") + "/.local/state/kaizian/fingerprint.log"
 
   // What the reader has, read each time a registration begins.
   property string scanType: ""
@@ -104,7 +104,7 @@ Item {
         'if [[ -f $1 && -x $2 ]]; then\n' +
         '  exec pkexec "$2" enroll "$4" 2>"$0"\n' +
         'else\n' +
-        '  omarchy-shell -q omarchy.polkit expect "$3 enroll $4" "$5"\n' +
+        '  kaizian-shell -q kaizian.polkit expect "$3 enroll $4" "$5"\n' +
         '  exec pkexec "$3" enroll "$4" 2>"$0"\n' +
         'fi',
         logPath, policyPath, packagedHelper, helper, finger, reason]

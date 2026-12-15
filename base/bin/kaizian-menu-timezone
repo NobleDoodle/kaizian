@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# kaizian:summary=Select and set the system timezone
+# kaizian:group=menu
+# kaizian:name=timezone
+
+set -e
+
+timezone=$(timedatectl list-timezones | kaizian-menu-select "$(kaizian-i18n timezone.setTitle)" -- --width 520 --maxheight 520) || exit 1
+sudo timedatectl set-timezone "$timezone"
+kaizian-shell -q kaizian.clock refresh
+kaizian-notification-send "$(kaizian-i18n timezone.changed "$timezone")"

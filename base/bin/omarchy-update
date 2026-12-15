@@ -1,9 +1,0 @@
-#!/bin/bash
-
-# omarchy:summary=Update Kaizian and system packages
-# omarchy:alias=omarchy up
-# omarchy:args=[--yes|--check]
-# omarchy:examples=kaizian update | kaizian update -y | kaizian update --check
-# omarchy:requires-sudo=true
-
-exec /usr/local/bin/kaizian-update "$@"

@@ -20,14 +20,14 @@ Type=Application
 Name=Yazi
 GenericName=File Manager
 Comment=File manager in the terminal
-Exec=omarchy-launch-tui yazi %f
+Exec=kaizian-launch-tui yazi %f
 TryExec=yazi
 Icon=system-file-manager
 Terminal=false
 Categories=System;FileTools;FileManager;
 MimeType=inode/directory;
 Keywords=files;folder;manager;terminal;
-StartupWMClass=org.omarchy.yazi
+StartupWMClass=org.kaizian.yazi
 DESKTOP
     chmod 0644 "$ENTRY"
     ;;

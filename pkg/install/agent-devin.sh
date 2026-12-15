@@ -1,5 +1,5 @@
 #!/bin/bash
-# Devin CLI (Omarchy: devin-cli) for the desktop user: the current release from Cognition's
+# Devin CLI (upstream package: devin-cli) for the desktop user: the current release from Cognition's
 # manifest, checked against the SHA-256 the manifest gives. Into ~/.local, like other agents.
 set -euo pipefail
 [[ ${1:-} == install ]] || { echo "usage: $0 install" >&2; exit 2; }

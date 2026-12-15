@@ -25,7 +25,7 @@
 # "slack", and a Hyprland regex is case-sensitive. A running window is the
 # truth, so where one is open under the same name in any case, its class is
 # the one kept.
-APPS_CACHE="${OMACONTROL_APPS_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/omarchy/omacontrol/apps.json}"
+APPS_CACHE="${OMACONTROL_APPS_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/apps.json}"
 
 # The desktop entries, parsed once per change to their directories. A hundred
 # and sixty files are re-read on every state slice otherwise, and a slice is
@@ -69,7 +69,7 @@ workspace_desktop_entries() {
             # both a desktop entry wrapping a launcher, and the wrapper is the
             # only thing that says which.
             kind = ""
-            if (exec ~ /omarchy-launch-webapp/) kind = "web"
+            if (exec ~ /kaizian-launch-webapp/) kind = "web"
             else if (exec ~ /--app-id=TUI\./) kind = "tui"
             print name "\t" class "\t" file "\t" icon "\t" kind
           }

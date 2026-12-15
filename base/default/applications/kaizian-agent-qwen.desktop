@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Qwen Code
+Comment=Start Qwen Code in a terminal
+Exec=kaizian-agent --agent qwen --app-id=org.kaizian.qwen
+Icon=kaizian-agent-qwen
+X-Kaizian-Titlebar-Icon=kaizian-agent-qwen-logo
+StartupWMClass=org.kaizian.qwen
+Terminal=false
+Type=Application
+Categories=Development;
+X-Kaizian-Dock-Click=new

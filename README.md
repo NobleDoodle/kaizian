@@ -66,10 +66,10 @@ Switching your **default file manager** updates folder opens (`inode/directory`)
 - **Built-in Settings (`kaizian-settings`)** — A standalone, theme-aware Quickshell control center covering Network, Bluetooth, Appearance, Effects, Bar, System Layout, Windows, Workspaces, Keybindings, Input, Sound, Displays, Power, Idle & Lockscreen, Security, Storage & Snapshots, Processes, Date & Time, Default Apps, Apps, Packages (`apt`/`dpkg`), Plugins, Usage, and Configs — with live search and undo.
 - **First-Login Welcome (`kaizian-welcome`)** — Walks you through your layout, browser, file manager, terminal, shell, editor, AI, and offline dictation on first sign-in without forcing any single workflow.
 - **System Layout Switcher (`kaizian-layout`)** — Switch instantaneously between 8 bar, dock, and taskbar geometries, toggle tiling vs. floating defaults, and choose floating or pinned bar styles at three icon scales.
-- **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine; toggle it with `Super+Ctrl` or right `Ctrl+Alt`, or turn it off cleanly.
+- **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine. Off until you choose it in Welcome or Settings › Defaults; then toggle it with `Super+Ctrl` or right `Ctrl+Alt`. Not using it? Delete it and its model (about 1.7 GB) from the same places, and pick it again to download it.
 - **Optional AI (`kaizian ai`)** — Keep coding agents one key away, or run `kaizian ai off` to remove AI from the bar, launchers, shortcuts, and Install menu without uninstalling anything.
 - **Debian 13 Foundation & Bootable Snapshots** — Installed offline from a self-contained squashfs image onto LUKS2-encrypted Btrfs. Every `apt` run creates pre/post Snapper snapshots synced into the Limine boot menu (`apt-snapper`, `limine-snapper-sync`). Flatpak with Flathub is configured; `snapd` is pinned out.
-- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, `msn-ctrl`, LocalSend panel, Lockscreen Settings (`org.kaizian.lockscreen`), `disktree`, Omasnap (screenshots), Omacalc, Omawrite, and Aether.
+- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, `msn-ctrl`, LocalSend panel, Lockscreen Settings (`org.kaizian.lockscreen`), `disktree`, Snap (screenshots), Calculator, Write, and Aether.
 
 ---
 
@@ -105,7 +105,8 @@ tests/term-art.sh                                 # the terminal logos fit every
 ```text
 install.sh          live side, offline: questions, LUKS2 + Btrfs, unpack the system image
 image/build.sh      ISO build time: debootstrap + chroot/image.sh -> out/rootfs.squashfs
-chroot/image.sh     the whole system: apt, kernel, firmware, NVIDIA modules, Plymouth, Limine, desktop, snapper, OS identity
+chroot/image.sh     the whole system, in order: the steps in chroot/system.sh (apt, kernel, firmware, NVIDIA modules,
+                    Plymouth, Limine, snapper, OS identity), desktop.sh and defaults.sh
 chroot/desktop.sh   Desktop package assembly, intact base/ installation, and system configuration (packages/*.map)
 chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
 chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
@@ -113,6 +114,7 @@ chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, 
 apps/               standalone Quickshell apps: Settings (kaizian-settings) and Welcome (kaizian-welcome)
 bin/                Kaizian commands (kaizian-layout, default-app/theme/AI wrappers, yazi-filemanager1, ...)
 extras/build.sh     extra tools and desktop apps built in clean Debian 13 containers
+debs/pack-extras.sh those as Debian packages (debs/extras.list), installed by the image and published with debs/
 pkg/                Debian package mapping layer (packages/*.map), vendor repos, release installers, agent CLIs
 lib/                prompts, apt, mimeapps, and hardware helpers
 themes/             Kaizian (the default), joyful, verdant, scotch
@@ -122,7 +124,7 @@ files/              Plymouth script, Limine look, shell setups (fish/zsh), defau
 base/               Intact, Debian-adapted and Kaizian-rebranded base desktop tree (shell, scripts, themes, defaults)
 iso/                live-build config, launcher, tty1 autologin
 branding/           kaizian-art: the mark, wordmark and title card drawn from code at any resolution
-skills/             agent skills generated for Kaizian's Debian paths and commands (skills/import.py)
+skills/             Kaizian's agent skills (installed into every agent's skills folder)
 docs/               GitHub Pages landing site (https://nobledoodle.github.io/kaizian/)
 tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=user@host tests/live-apply.sh)
 ```
@@ -131,7 +133,7 @@ tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=u
 
 ## Community & Roadmap
 
-- **[ROADMAP.md](ROADMAP.md)** — Phased plan covering completed Phase 0–1 foundations and ongoing Phase 2 work (de-Arch/Settings pass, intact in-tree base system and persistent build-server cache landed; the final menu/Settings walk and bare-metal check next), followed by native paths/manifests, Floating Mode snapping, `.deb` packaging, app forks, drop-in plugins, and 1.0 release.
+- **[ROADMAP.md](ROADMAP.md)** — First, fixing bugs and removing every Omarchy name and leftover (Phase 2); then Kaizian's own `.deb` packages (Phase 3); Floating Mode window zones, the plugin manager and app forks (Phase 4); an install script for an existing Debian 13 system, a live test session on the ISO, and the ISO built from the signed repo (Phase 5); and the 1.0 release gate (Phase 6). Each phase lists the work that runs in parallel.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — Packaging conventions, isolated testing instructions, and pull request checklist.
 - **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Ground rules for civil, collaborative, on-topic discussion.
 - **[SECURITY.md](SECURITY.md)** — Private, anonymous vulnerability reporting via GitHub Security Advisories.

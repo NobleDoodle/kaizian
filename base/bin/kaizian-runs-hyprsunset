@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# kaizian:summary=Returns true if hyprsunset is running.
+# kaizian:hidden=true
+
+pgrep -u "$USER" -x hyprsunset >/dev/null

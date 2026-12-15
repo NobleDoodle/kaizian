@@ -5,7 +5,7 @@
 #   hidden<TAB><id>
 #     the entry stays out of the launcher
 #   dock-click<TAB><mode><TAB><id>
-#     its X-Omarchy-Dock-Click: how a dock click on the running app answers,
+#     its X-Kaizian-Dock-Click: how a dock click on the running app answers,
 #     with a new window (new) or one on this workspace if any (workspace)
 
 desktop_names=${1:-}
@@ -87,7 +87,7 @@ awk -v desktop_names="$desktop_names" '
       only_show_in = value
     } else if (key == "NotShowIn") {
       not_show_in = value
-    } else if (key == "X-Omarchy-Dock-Click") {
+    } else if (key == "X-Kaizian-Dock-Click") {
       dock_click = value
     }
   }

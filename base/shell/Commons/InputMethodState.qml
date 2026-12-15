@@ -144,7 +144,7 @@ Singleton {
   // One reader and pending selection for every monitor's keyboard widget.
   Process {
     id: watcher
-    command: ["/usr/bin/python3", Quickshell.env("OMARCHY_PATH") + "/default/input-methods/indicator.py"]
+    command: ["/usr/bin/python3", Quickshell.env("KAIZIAN_PATH") + "/default/input-methods/indicator.py"]
     running: root.shouldRunWatcher && !root.restartPending
     stdinEnabled: true
     onRunningChanged: {

@@ -147,7 +147,7 @@ def main() -> None:
   shown = sys.argv[1] if len(sys.argv) > 1 else ""
   if not shown:
     return
-  proc_root = Path(os.environ.get("OMARCHY_PROC_ROOT") or "/proc")
+  proc_root = Path(os.environ.get("KAIZIAN_PROC_ROOT") or "/proc")
   uid = os.getuid()
   found: set[tuple[str, str] | None] = set()
   try:

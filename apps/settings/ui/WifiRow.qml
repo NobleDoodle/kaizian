@@ -180,11 +180,10 @@ Item {
         font.pixelSize: Style.font.caption
       }
 
-      Button {
+      Local.PillButton {
         anchors.verticalCenter: parent.verticalCenter
         visible: wifiRow.active && !wifiRow.connecting
         text: "Disconnect"
-        bordered: true
         foreground: Local.Palette.foreground
         accent: Local.Palette.accent
         fontFamily: Local.Palette.fontFamily
@@ -192,14 +191,13 @@ Item {
         onClicked: wifiRow.disconnectRequested()
       }
 
-      Button {
+      Local.PillButton {
         anchors.verticalCenter: parent.verticalCenter
         // Under the keyboard cursor as well as under the mouse: the row is
         // reachable both ways, so its actions have to be visible both ways.
         visible: wifiRow.saved && !wifiRow.active && !wifiRow.connecting
           && (wifiMouse.containsMouse || nav.current)
         text: "Forget"
-        bordered: true
         foreground: Local.Palette.foreground
         accent: Local.Palette.accent
         fontFamily: Local.Palette.fontFamily
@@ -305,11 +303,10 @@ Item {
       }
     }
 
-    Button {
+    Local.PillButton {
       id: connectButton
       anchors.verticalCenter: parent.verticalCenter
       text: "Connect"
-      bordered: true
       // Nothing to send yet, and a button that answers a click with silence
       // is worse than one that says it is not ready.
       enabled: passwordField.text !== ""

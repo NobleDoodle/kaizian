@@ -1,7 +1,0 @@
-#!/bin/bash
-
-# omarchy:summary=Enable, disable, or toggle the touchscreen (the old name of kaizian-device-touchscreen).
-# omarchy:hidden=true
-
-# Kept for bindings, menus and scripts that still call it by this name.
-exec omarchy-device-touchscreen "$@"

@@ -53,10 +53,10 @@ hosts_list() {
 # GUI editor that hands off to a running window and returns at once would be
 # saved before anything was typed — and the edit would be lost without a word.
 # Each of Kaizian's GUI choices is told to wait; anything this does not know
-# goes to Neovim, as omarchy-launch-editor does with an editor it cannot find.
+# goes to Neovim, as kaizian-launch-editor does with an editor it cannot find.
 hosts_edit() {
   local editor
-  editor=$(capture omarchy-default-editor | head -n1)
+  editor=$(capture kaizian-default-editor | head -n1)
   [[ -n $editor ]] && command -v "$editor" >/dev/null 2>&1 || editor=nvim
   case ${editor##*/} in
     code | cursor | zeditor | zed | sublime_text | subl) editor="$editor --wait" ;;
@@ -65,7 +65,7 @@ hosts_edit() {
   esac
   # A terminal, whatever the editor: sudo has to ask for the password
   # somewhere the reader can answer it.
-  setsid omarchy-launch-floating-terminal-with-presentation \
+  setsid kaizian-launch-floating-terminal-with-presentation \
     "SUDO_EDITOR=$(printf '%q' "$editor") sudoedit $(printf '%q' "$OMACONTROL_HOSTS")" \
     >/dev/null 2>&1 &
   disown 2>/dev/null || true

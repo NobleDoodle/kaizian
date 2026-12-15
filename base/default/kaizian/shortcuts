@@ -1,0 +1,54 @@
+# Hyprland global shortcuts the Kaizian shell registers, one per line: a menu
+# route to toggle, a panel plugin to toggle, a volume or brightness key, or an
+# argument-free IPC call as target.method. A binding written as o.bind(keys,
+# description, { menu = "theme" }), { panel = "kaizian.emojis" },
+# { audio = "raise" }, { brightness = "raise" } or { ipc = "media.next" }
+# dispatches the matching shortcut straight to the shell, with no process to
+# spawn per keypress. Anything missing here still binds, through the
+# kaizian-menu, kaizian-shell, kaizian-audio-output-volume or
+# kaizian-brightness-display command instead.
+menu root
+menu apps
+menu capture
+menu toggle
+menu hardware
+menu system
+menu background
+menu theme
+menu share
+menu reminder-set
+menu learn.keybindings
+panel kaizian.clipboard
+panel kaizian.emojis
+panel kaizian.audio
+panel kaizian.bluetooth
+panel kaizian.monitor
+panel kaizian.clock
+panel kaizian.elsewhen
+panel kaizian.network
+panel kaizian.power
+panel kaizian.agents
+audio raise
+audio lower
+audio mute-toggle
+brightness raise
+brightness lower
+ipc media.playPause
+ipc media.next
+ipc media.previous
+ipc notifications.act
+ipc notifications.dismissOne
+ipc notifications.dismissAll
+ipc notifications.invokeLast
+ipc notifications.keyboard
+ipc notifications.showHistory
+ipc notifications.toggleDnd
+panelAt right:1
+panelAt right:2
+panelAt right:3
+panelAt right:4
+panelAt right:5
+panelAt right:6
+panelAt right:7
+panelAt right:8
+panelAt right:9

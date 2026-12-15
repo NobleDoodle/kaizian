@@ -1,4 +1,4 @@
-//@ pragma OmarchyLoadPatch
+//@ pragma KaizianLoadPatch
 import QtQuick
 import QtQml.Models
 import Quickshell
@@ -19,7 +19,8 @@ ShellRoot {
   // rather than re-importing them as singletons — relative-path imports do
   // not share singleton state, which silently leaves consumers with their
   // own empty copies.
-  property PluginRegistry pluginRegistry: PluginRegistry { }
+  // Its folders are known at creation, before its watcher starts.
+  property PluginRegistry pluginRegistry: PluginRegistry { systemPluginsDir: shell.systemPluginsDir }
   property BarWidgetRegistry barWidgetRegistry: BarWidgetRegistry { }
   property AppLibrary appLibrary: AppLibrary { shell: shell }
   property BrightnessKeys brightnessKeys: BrightnessKeys { host: shell }
@@ -29,14 +30,16 @@ ShellRoot {
 
   property string home: Quickshell.env("HOME")
 
-  // The omarchy-shell host is the long-running entry point. Plugins live in
-  // sibling directories under plugins/. OMARCHY_PATH is provided by the uwsm
+  // The kaizian-shell host is the long-running entry point. Plugins live in
+  // sibling directories under plugins/. KAIZIAN_PATH is provided by the uwsm
   // session environment and is the single source of truth for this checkout.
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
-  readonly property string shellPath: omarchyPath + "/shell"
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
+  readonly property string shellPath: kaizianPath + "/shell"
   readonly property string firstPartyPluginsDir: shellPath + "/plugins"
-  readonly property string defaultsPath: omarchyPath + "/config/omarchy/shell.json"
-  readonly property string userConfigPath: home + "/.config/omarchy/shell.json"
+  // Kaizian's packaged plugins (kaizian-plugins); the user's ~/.config/kaizian/plugins wins.
+  readonly property string systemPluginsDir: kaizianPath + "/plugins"
+  readonly property string defaultsPath: kaizianPath + "/config/kaizian/shell.json"
+  readonly property string userConfigPath: home + "/.config/kaizian/shell.json"
 
   // Bundled fallback so the shell can start even when the default shell.json is
   // missing or unreadable. The bar config here mirrors the on-disk defaults
@@ -51,11 +54,11 @@ ShellRoot {
       position: "top",
       background: "none",
       layout: {
-        left: [{ id: "omarchy.menu" }, { id: "omarchy.workspaces" }],
+        left: [{ id: "kaizian.menu" }, { id: "kaizian.workspaces" }],
         centerBegin: [],
-        center: [{ id: "omarchy.clock", format: "dddd HH:mm" }],
+        center: [{ id: "kaizian.clock", format: "dddd HH:mm" }],
         centerEnd: [],
-        right: [{ id: "omarchy.audio" }]
+        right: [{ id: "kaizian.audio" }]
       }
     },
     plugins: []
@@ -74,6 +77,21 @@ ShellRoot {
     target: Style
     property: "surfaceGradientPinned"
     value: !!(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientPinned === true)
+  }
+  Binding {
+    target: Style
+    property: "surfaceGradientBar"
+    value: !(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientBar === false)
+  }
+  Binding {
+    target: Style
+    property: "surfaceGradientDock"
+    value: !(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientDock === false)
+  }
+  Binding {
+    target: Style
+    property: "surfaceGradientAccent"
+    value: !!(shell.shellConfig && shell.shellConfig.appearance && shell.shellConfig.appearance.gradientAccent === true)
   }
   // shell.json has text the shell could not use; persisting would replace it with defaults.
   property bool userConfigUnreadable: false
@@ -140,6 +158,12 @@ ShellRoot {
   }
 
   function persistShellConfig(nextConfig) {
+    // Before shell.json is read, shellConfig holds the defaults: writing them
+    // would replace the user's file.
+    if (!userConfigRead) {
+      console.warn("shell.json is not read yet, not overwriting it")
+      return
+    }
     var payload = JSON.parse(JSON.stringify(nextConfig))
     payload.version = 1
     shellConfig = payload
@@ -179,14 +203,20 @@ ShellRoot {
     watchChanges: true
     atomicWrites: true
     printErrors: false
-    onLoaded: shell.applyShellConfig()
-    onLoadFailed: function(error) { shell.applyShellConfig() }
+    onLoaded: {
+      shell.applyShellConfig()
+      shell.userConfigRead = true
+    }
+    onLoadFailed: function(error) {
+      shell.applyShellConfig()
+      shell.userConfigRead = true
+    }
     onFileChanged: reload()
   }
 
   Component.onCompleted: {
-    console.log("omarchy-shell paths",
-      "omarchyPath=" + shell.omarchyPath,
+    console.log("kaizian-shell paths",
+      "kaizianPath=" + shell.kaizianPath,
       "shellDir=" + Quickshell.shellDir,
       "firstPartyPluginsDir=" + shell.firstPartyPluginsDir,
       "defaultsPath=" + shell.defaultsPath,
@@ -198,7 +228,7 @@ ShellRoot {
     // chains rescan() once the directory exists. We also kick a scan here in
     // case the user dir already existed at startup.
     pluginRegistry.rescan()
-    shell._syncServices()
+    if (shell.userConfigRead) shell._syncServices()
   }
 
   function mutateShellConfig(mutator) {
@@ -209,7 +239,7 @@ ShellRoot {
 
   // Exposed as a property so child plugins (notifications, future panels)
   // can read barSize/barHidden/position to anchor relative to the active bar.
-  readonly property string defaultBarId: "omarchy.bar"
+  readonly property string defaultBarId: "kaizian.bar"
   readonly property string selectedBarId: {
     var config = shell.barConfig
     if (Util.isPlainObject(config)) {
@@ -230,6 +260,24 @@ ShellRoot {
   }
   readonly property string activeBarSourceUrl: activeBarId === defaultBarId ? "" : shell.pluginRegistry.entryPointUrl(activeBarManifest, "bar")
   property var bar: null
+  // No bar is built until the bar in use is known: shell.json read and, for a
+  // plugin bar, the plugins scanned. Before that the built-in config and an
+  // unscanned registry both say kaizian.bar, so the stock bar was built, torn
+  // down half-made for the plugin bar, built again and torn down again, and
+  // each teardown logged errors from its widgets and IPC handlers.
+  // Services, panels and plugin widgets wait for it too: built from the
+  // defaults they were torn down again a moment later (the stock lock beside
+  // the lock screen plugin, both claiming the lock IPC target).
+  property bool userConfigRead: false
+  readonly property bool barChoiceSettled: userConfigRead
+    && (selectedBarId === defaultBarId || pluginRegistry.scannedOnce)
+  // The config was applied just before, while the syncs still waited.
+  onUserConfigReadChanged: {
+    if (!userConfigRead || pluginReloading) return
+    _syncServices()
+    syncPanelEntries()
+    syncPluginWidgets()
+  }
 
   onSelectedBarIdChanged: if (failedBarId !== "") failedBarId = ""
 
@@ -259,7 +307,7 @@ ShellRoot {
 
   function configureBar(target, manifest) {
     if (!target) return
-    if ("omarchyPath" in target) target.omarchyPath = shell.omarchyPath
+    if ("kaizianPath" in target) target.kaizianPath = shell.kaizianPath
     if ("shell" in target) target.shell = shell.pluginShellFor(manifest)
     if ("manifest" in target) target.manifest = shell.publicPluginManifest(manifest)
     if ("barWidgetRegistry" in target) target.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
@@ -268,22 +316,28 @@ ShellRoot {
     shell.bar = target
   }
 
+  // The stock bar has a `shell` property of its own, and Qt 6.8 (Debian 13)
+  // finds that before this root's id inside the bar's bindings: `shell: shell`
+  // was a binding loop and every shell.x read the bar's own null. This name
+  // the bar doesn't have.
+  readonly property var shellRoot: shell
+
   Component {
     id: defaultBarComponent
 
     Bar {
-      omarchyPath: shell.omarchyPath
-      barWidgetRegistry: shell.barWidgetRegistry
-      barConfig: shell.barConfig
-      shell: shell
-      manifest: shell.barManifestFor(shell.defaultBarId)
+      kaizianPath: shellRoot.kaizianPath
+      barWidgetRegistry: shellRoot.barWidgetRegistry
+      barConfig: shellRoot.barConfig
+      shell: shellRoot
+      manifest: shellRoot.barManifestFor(shellRoot.defaultBarId)
     }
   }
 
   Loader {
     id: defaultBarLoader
 
-    active: shell.activeBarId === shell.defaultBarId
+    active: shell.barChoiceSettled && shell.activeBarId === shell.defaultBarId
     sourceComponent: defaultBarComponent
     onLoaded: shell.configureBar(item, shell.barManifestFor(shell.defaultBarId))
     onActiveChanged: if (!active && shell.activeBarId !== shell.defaultBarId) shell.bar = null
@@ -292,7 +346,7 @@ ShellRoot {
   Loader {
     id: pluginBarLoader
 
-    active: !shell.pluginReloading && shell.activeBarId !== shell.defaultBarId && shell.activeBarSourceUrl !== ""
+    active: shell.barChoiceSettled && !shell.pluginReloading && shell.activeBarId !== shell.defaultBarId && shell.activeBarSourceUrl !== ""
     source: shell.activeBarId !== shell.defaultBarId ? shell.activeBarSourceUrl : ""
     asynchronous: true
     onLoaded: shell.configureBar(item, shell.activeBarManifest)
@@ -356,6 +410,48 @@ ShellRoot {
     PluginFirstPartyServiceApi { }
   }
 
+  // The QObject parent of a service kept apart from serviceHost: an empty
+  // object of its own, which leads nowhere. Quickshell finds an IPC handler's
+  // registry through its parents, and before 0.3.1 (Debian's is 0.3.0) a
+  // handler whose service had no parent could not leave the registry when
+  // the service was destroyed: the next instance's handler then went unused
+  // ("Handler was registered but will not be used") and calls to that
+  // target reached nothing.
+  Component {
+    id: serviceAnchorComponent
+    // An Item, so a service whose root is an Item has a visual parent
+    // (else Qt warns it is not in the scene); never in a window.
+    Item {
+      visible: false
+      // Set to null by QML as the service is deleted, while the anchor is
+      // still its parent; the anchor itself goes in a later event.
+      property QtObject service: null
+      signal released()
+      onServiceChanged: if (!service) released()
+    }
+  }
+  // Held here so the garbage collector never takes an anchor, and its
+  // service with it.
+  property var _serviceAnchors: []
+
+  function createAnchoredService(comp) {
+    var anchor = serviceAnchorComponent.createObject(null)
+    var inst = anchor ? comp.createObject(anchor) : null
+    if (!inst) {
+      if (anchor) anchor.destroy()
+      return null
+    }
+    var anchors = shell._serviceAnchors
+    anchors.push(anchor)
+    anchor.released.connect(function() {
+      var at = anchors.indexOf(anchor)
+      if (at !== -1) anchors.splice(at, 1)
+      anchor.destroy()
+    })
+    anchor.service = inst
+    return inst
+  }
+
   function publicPluginManifest(manifest) {
     if (!manifest) return null
     if (manifest.__isFirstParty) return manifest
@@ -400,21 +496,21 @@ ShellRoot {
   }
 
   function publicIdleConfigFor(manifest) {
-    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
-    if (!metadata || String(metadata.clonedFrom || "") !== "omarchy.idle") return ({})
+    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    if (!metadata || String(metadata.clonedFrom || "") !== "kaizian.idle") return ({})
     var idle = shell.shellConfig && Util.isPlainObject(shell.shellConfig.idle)
       ? shell.shellConfig.idle : ({})
     return JSON.parse(JSON.stringify(idle))
   }
 
   function pluginCloneMaySummon(manifest, requestedId) {
-    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
+    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
     var sourceId = metadata ? String(metadata.clonedFrom || "") : ""
     var allowed = {
-      "omarchy.audio": ["omarchy.osd"],
-      "omarchy.media": ["omarchy.osd"],
-      "omarchy.monitor": ["omarchy.osd"],
-      "omarchy.network": ["omarchy.speedtest", "omarchy.wifiqr"]
+      "kaizian.audio": ["kaizian.osd"],
+      "kaizian.media": ["kaizian.osd"],
+      "kaizian.monitor": ["kaizian.osd"],
+      "kaizian.network": ["kaizian.speedtest", "kaizian.wifiqr"]
     }
     var targets = allowed[sourceId] || []
     return targets.indexOf(String(requestedId || "")) !== -1
@@ -509,7 +605,7 @@ ShellRoot {
 
   function pluginFirstPartyServiceFor(cacheKey, pluginId, requestedId) {
     var id = String(requestedId || "")
-    var allowed = ["omarchy.idle", "omarchy.media", "omarchy.nightlight", "omarchy.notifications", "omarchy.remote-session"]
+    var allowed = ["kaizian.idle", "kaizian.media", "kaizian.nightlight", "kaizian.notifications", "kaizian.remote-session"]
     if (allowed.indexOf(id) === -1) return null
     var proxyKey = cacheKey + "::" + id
     if (_pluginFirstPartyServiceApis[proxyKey]) return _pluginFirstPartyServiceApis[proxyKey]
@@ -653,7 +749,7 @@ ShellRoot {
     // property, even though the resulting proxy is otherwise acyclic.
     var firstPartyServices = ({})
     if (barCapabilities) {
-      var serviceIds = ["omarchy.idle", "omarchy.media", "omarchy.nightlight", "omarchy.notifications", "omarchy.remote-session"]
+      var serviceIds = ["kaizian.idle", "kaizian.media", "kaizian.nightlight", "kaizian.notifications", "kaizian.remote-session"]
       for (var i = 0; i < serviceIds.length; i++) {
         var serviceId = serviceIds[i]
         firstPartyServices[serviceId] = shell.pluginFirstPartyServiceFor(cacheKey, key, serviceId)
@@ -830,11 +926,14 @@ ShellRoot {
     if (!key) return null
     if (_pluginBarWidgetRegistryApis[key]) return _pluginBarWidgetRegistryApis[key]
 
-    var api = pluginBarWidgetRegistryApiComponent.createObject(null, {
-      widgets: shell.publicBarWidgetSnapshot(),
-      revision: shell.barWidgetRegistry.revision
-    })
+    var api = pluginBarWidgetRegistryApiComponent.createObject(null)
     if (!api) return null
+    // Assigned after creation, as syncPluginApis does: passed as createObject's
+    // initial properties, the snapshot's Component references arrive null, so a bar
+    // plugin switched to while the shell runs got no component for any widget
+    // already loaded (the clock, menu, indicators...) until a restart.
+    api.widgets = shell.publicBarWidgetSnapshot()
+    api.revision = shell.barWidgetRegistry.revision
 
     var next = ({})
     for (var id in _pluginBarWidgetRegistryApis) next[id] = _pluginBarWidgetRegistryApis[id]
@@ -1007,23 +1106,24 @@ ShellRoot {
       // Authentication services and third-party services have no visual
       // parent. Parenting either to serviceHost would let a plugin's object
       // traversal walk between the host and credential-bearing QML.
-      var inst = comp.createObject(manifest.__isFirstParty && !authenticationService ? serviceHost : null)
+      var inst = manifest.__isFirstParty && !authenticationService
+        ? comp.createObject(serviceHost) : shell.createAnchoredService(comp)
       comp.destroy()
       if (!inst) {
         console.warn("service plugin createObject returned null for", key)
         return
       }
-      if ("omarchyPath" in inst) inst.omarchyPath = shell.omarchyPath
+      if ("kaizianPath" in inst) inst.kaizianPath = shell.kaizianPath
       if ("shell" in inst) inst.shell = shell.pluginShellFor(manifest)
       if ("manifest" in inst) inst.manifest = shell.publicPluginManifest(manifest)
       if ("barWidgetRegistry" in inst) inst.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
       if ("pluginRegistry" in inst) inst.pluginRegistry = shell.pluginRegistryFor(manifest)
       if (authenticationService) {
-        var lockMetadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
-        var isLock = key === "omarchy.lock" || (!!lockMetadata && String(lockMetadata.clonedFrom || "") === "omarchy.lock")
+        var lockMetadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+        var isLock = key === "kaizian.lock" || (!!lockMetadata && String(lockMetadata.clonedFrom || "") === "kaizian.lock")
         if (isLock) {
           var publishLock = function(locked) {
-            if (shell.pluginRegistry.resolveEnabledId("omarchy.lock") === key) {
+            if (shell.pluginRegistry.resolveEnabledId("kaizian.lock") === key) {
               shell._sessionLockPublisherId = key
               shell.sessionLocked = !!locked
             }
@@ -1153,7 +1253,7 @@ ShellRoot {
   }
 
   // keepLoaded services (lock, idle, polkit) must survive plugin hot-reload.
-  // Destroying omarchy.lock drops the ext-session-lock client while Hyprland
+  // Destroying kaizian.lock drops the ext-session-lock client while Hyprland
   // still holds the lock, which surfaces the crashed-lockscreen fallback.
   function unloadPluginServices() {
     _pendingServices = ({})
@@ -1184,7 +1284,7 @@ ShellRoot {
     target: shell.pluginRegistry
     function onPluginsChanged() {
       shell.syncPluginApis()
-      if (shell.pluginReloading) return
+      if (shell.pluginReloading || !shell.userConfigRead) return
       shell._syncServices()
       shell.syncPanelEntries()
       shell.syncPluginWidgets()
@@ -1279,7 +1379,7 @@ ShellRoot {
     if (!m || !Array.isArray(m.kinds)) return false
     if (m.kinds.indexOf("bar-widget") === -1) return false
     // Plugins that are also panel/overlay/menu kinds are owned by the
-    // panel loader (e.g. omarchy.menu); let that path handle them.
+    // panel loader (e.g. kaizian.menu); let that path handle them.
     var loaderKinds = ["panel", "overlay", "menu"]
     for (var i = 0; i < loaderKinds.length; i++) {
       if (m.kinds.indexOf(loaderKinds[i]) !== -1) return false
@@ -1513,7 +1613,7 @@ ShellRoot {
         asynchronous: true
         onLoaded: {
           if (!item) return
-          if ("omarchyPath" in item) item.omarchyPath = shell.omarchyPath
+          if ("kaizianPath" in item) item.kaizianPath = shell.kaizianPath
           if ("shell" in item) item.shell = shell.pluginShellFor(panelEntry.manifest)
           if ("manifest" in item) item.manifest = shell.publicPluginManifest(panelEntry.manifest)
           if ("barWidgetRegistry" in item) item.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(panelEntry.manifest)
@@ -1655,10 +1755,10 @@ ShellRoot {
   // A rescan asked for while another scan ran; it stays a rescan.
   property bool pluginRescanPending: false
 
-  // The watcher names a plugin by its folder, which need not be its manifest
-  // id (Superwhisper's superwhisper-panel folder holds superwhisper.panel).
-  function localPluginLoaded(dirName) {
-    var dir = String(shell.pluginRegistry.pluginsDir || "").replace(/\/+$/, "") + "/" + dirName
+  // The watcher names a plugin by its folder's full path, which need not end in its
+  // manifest id (Superwhisper's superwhisper-panel folder holds superwhisper.panel).
+  function localPluginLoaded(pluginDir) {
+    var dir = String(pluginDir || "").replace(/\/+$/, "")
     var installed = shell.pluginRegistry.installedPlugins || ({})
     for (var id in installed) {
       var source = String((installed[id] && installed[id].__sourceDir) || "").replace(/\/+$/, "")
@@ -1800,14 +1900,14 @@ ShellRoot {
   }
 
   // The IPC targets an ipc shortcut may name, and the service that owns each.
-  readonly property var ipcShortcutServices: ({ media: "omarchy.media", notifications: "omarchy.notifications" })
+  readonly property var ipcShortcutServices: ({ media: "kaizian.media", notifications: "kaizian.notifications" })
 
   function runShortcut(entry) {
     if (entry.kind === "menu") {
-      shell.toggle("omarchy.menu", JSON.stringify({ menu: entry.target }))
+      shell.toggle("kaizian.menu", JSON.stringify({ menu: entry.target }))
     } else if (entry.kind === "ipc") {
       // "media.next" runs the media service's own IPC handler for next;
-      // dotted plugin targets like "omarchy.dock.apps" dispatch through
+      // dotted plugin targets like "kaizian.dock.apps" dispatch through
       // IpcRegistry in-process.
       var dot = entry.target.lastIndexOf(".")
       var target = entry.target.slice(0, dot)
@@ -1815,11 +1915,11 @@ ShellRoot {
       var service = shell.serviceFor(shell.ipcShortcutServices[target] || "")
       if (service && service.runShortcut(method)) {
         if (target === "notifications" && method === "toggleDnd")
-          IpcRegistry.call("omarchy.indicators", "refresh", [])
+          IpcRegistry.call("kaizian.indicators", "refresh", [])
         return
       }
       if (IpcRegistry.call(target, method, []).ran) return
-      Util.execArgv(["omarchy-shell", target, method])
+      Util.execArgv(["kaizian-shell", target, method])
     } else if (entry.kind === "panelAt") {
       var colon = entry.target.indexOf(":")
       var section = colon >= 0 ? entry.target.slice(0, colon) : "right"
@@ -1830,11 +1930,11 @@ ShellRoot {
       if (id) shell.toggle(id, "{}")
     } else if (entry.kind === "brightness") {
       if (!shell.brightnessKeys.handle(entry.target))
-        Util.execArgv(["omarchy-brightness-display", entry.target === "raise" ? "+5%" : "5%-"])
+        Util.execArgv(["kaizian-brightness-display", entry.target === "raise" ? "+5%" : "5%-"])
     } else if (entry.kind === "audio") {
-      var media = shell.serviceFor("omarchy.media")
+      var media = shell.serviceFor("kaizian.media")
       if (!media || !media.handleVolumeKey(entry.target))
-        Util.execArgv(["omarchy-audio-output-volume", entry.target])
+        Util.execArgv(["kaizian-audio-output-volume", entry.target])
     } else {
       shell.toggle(entry.target, "{}")
     }
@@ -1842,7 +1942,7 @@ ShellRoot {
 
   FileView {
     id: shortcutsFile
-    path: shell.omarchyPath + "/default/omarchy/shortcuts"
+    path: shell.kaizianPath + "/default/kaizian/shortcuts"
     watchChanges: true
     onFileChanged: reload()
   }
@@ -1854,7 +1954,7 @@ ShellRoot {
     GlobalShortcut {
       required property var modelData
 
-      appid: "omarchy"
+      appid: "kaizian"
       name: modelData.name
       description: modelData.kind === "audio" || modelData.kind === "brightness" ? (modelData.kind === "audio" ? "Volume " : "Brightness ") + modelData.target : (modelData.kind === "ipc" ? "Run " + modelData.target : "Toggle the " + modelData.target + " " + modelData.kind)
       onPressed: shell.runShortcut(modelData)
@@ -1864,20 +1964,20 @@ ShellRoot {
 
   // ------------------------------------------------------------ IPC socket
   //
-  // omarchy-shell reaches the shell here first: a qs ipc client costs ~45ms
+  // kaizian-shell reaches the shell here first: a qs ipc client costs ~45ms
   // to start per call, socat ~5ms. A request is target, method and arguments
   // separated by unit separators and ended by a record separator. The reply is
   // "OK" and the output, or "SKIP" when nothing ran (no such target or
-  // function, or the wrong number of arguments), which omarchy-shell hands to
+  // function, or the wrong number of arguments), which kaizian-shell hands to
   // qs ipc for its exact answer. The socket sits in XDG_RUNTIME_DIR, private
   // to the user like qs ipc's own. Like qs ipc, it belongs to one shell: the
-  // one running this config on this display. omarchy-shell derives the same
+  // one running this config on this display. kaizian-shell derives the same
   // name from the same two values.
-  readonly property string ipcSocketPath: Quickshell.env("XDG_RUNTIME_DIR") + "/omarchy-shell-"
-    + Qt.md5(shell.omarchyPath + "/shell\n" + Quickshell.env("WAYLAND_DISPLAY")).slice(0, 16) + ".sock"
+  readonly property string ipcSocketPath: Quickshell.env("XDG_RUNTIME_DIR") + "/kaizian-shell-"
+    + Qt.md5(shell.kaizianPath + "/shell\n" + Quickshell.env("WAYLAND_DISPLAY")).slice(0, 16) + ".sock"
 
   SocketServer {
-    active: shell.omarchyPath !== ""
+    active: shell.kaizianPath !== ""
     path: shell.ipcSocketPath
 
     handler: Socket {
@@ -1899,7 +1999,7 @@ ShellRoot {
   // --------------------------------------------------- image selector IPC
 
   function imagePickerItem() {
-    var loader = panelLoaders["omarchy.image-picker"]
+    var loader = panelLoaders["kaizian.image-picker"]
     return loader && loader.item ? loader.item : null
   }
 
@@ -1922,7 +2022,7 @@ ShellRoot {
         showLabels: showLabels,
         filterable: filterable
       })
-      return shell.summon("omarchy.image-picker", payload) ? "ok" : "unknown"
+      return shell.summon("kaizian.image-picker", payload) ? "ok" : "unknown"
     }
 
     function preload(imageRowsB64: string,
@@ -1942,7 +2042,7 @@ ShellRoot {
       if (picker && typeof picker.closeSelector === "function") {
         picker.closeSelector(doneFile || "")
       } else {
-        shell.hide("omarchy.image-picker")
+        shell.hide("kaizian.image-picker")
       }
       return "ok"
     }
@@ -1968,7 +2068,7 @@ ShellRoot {
       return shell.backgroundSwitch.play(token, stillPath, introPath, prepared)
     }
 
-    // omarchy-theme-bg-set's change, with the intro it found or none.
+    // kaizian-theme-bg-set's change, with the intro it found or none.
     function switchBackground(path: string, introPath: string): string {
       return shell.backgroundSwitch.switchTo(path, introPath)
     }
@@ -2014,7 +2114,7 @@ ShellRoot {
 
     function applyTheme(colorsB64: string, shellB64: string): string {
       if (shell.bootIntro) shell.bootIntro.cancelTheme()
-      var background = shell.firstPartyServiceFor("omarchy.background")
+      var background = shell.firstPartyServiceFor("kaizian.background")
       if (background && typeof background.setPendingTheme === "function" && typeof background.applyPendingTheme === "function") {
         background.setPendingTheme(colorsB64, shellB64)
         background.applyPendingTheme()
@@ -2114,13 +2214,13 @@ ShellRoot {
         var isBarOption = Array.isArray(kinds) && kinds.indexOf("bar") !== -1
         var isBarWidget = Array.isArray(kinds) && kinds.indexOf("bar-widget") !== -1
         var active = isBarOption && shell.isActiveBarOption(id)
-        var metadata = plugins[id].omarchy
+        var metadata = plugins[id].kaizian
         var clonedFrom = Util.isPlainObject(metadata) ? String(metadata.clonedFrom || "") : ""
         out.push({
           id: id,
           name: plugins[id].name,
           kinds: kinds,
-          // What `omarchy plugin enable/disable` toggles: for a widget that is
+          // What `kaizian plugin enable/disable` toggles: for a widget that is
           // its place in the bar, not whether its component is loadable.
           enabled: isBarOption ? active
             : (isBarWidget ? shell.pluginRegistry.inBar(id) : shell.pluginRegistry.isEnabled(id)),
@@ -2131,6 +2231,8 @@ ShellRoot {
           // work it out again.
           canDisable: !isBarOption,
           firstParty: !!plugins[id].__isFirstParty,
+          // Kaizian's packaged plugins: off, not out (kaizian plugin remove refuses them).
+          system: !!plugins[id].__isSystem,
           clonedFrom: clonedFrom
         })
       }

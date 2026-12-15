@@ -3,4 +3,4 @@
 ! include %S/evdev
 
 ! option = symbols
-  omarchy:shift_caps_compose = +omarchy(shift_caps_compose)
+  kaizian:shift_caps_compose = +kaizian(shift_caps_compose)

@@ -5,7 +5,7 @@ import "Ttfx.js" as Ttfx
 
 // Shared layout for the logo designs: the square Kaizian logo animated by
 // ttfx, a small clock and date under it, and the field. Each design picks the
-// effects. The logo comes from OmarchyLogo, so it follows the branding.
+// effects. The logo comes from KaizianLogo, so it follows the branding.
 DesignBase {
   id: lock
   inputItem: field.input
@@ -34,7 +34,7 @@ DesignBase {
 
   readonly property alias logo: art
 
-  OmarchyLogo { id: logoSource }
+  KaizianLogo { id: logoSource }
 
   Rectangle {
     anchors.fill: parent

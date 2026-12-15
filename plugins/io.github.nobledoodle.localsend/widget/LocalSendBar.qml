@@ -23,7 +23,10 @@ Panel {
   ipcTarget: "io.github.nobledoodle.localsend"
   manageIpc: false
 
-  readonly property var localsend: bar?.shell?.serviceFor("io.github.nobledoodle.localsend")
+  // null, not undefined, while there is no bar or service yet: Connections
+  // below takes it as its target, and an undefined target leaves it on its
+  // default (this widget), which has no autoOpenedAtChanged signal.
+  readonly property var localsend: bar?.shell?.serviceFor("io.github.nobledoodle.localsend") ?? null
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(foreground, 1.55)
@@ -78,8 +81,8 @@ Panel {
     return null
   }
 
-  readonly property string sourceUrl: "https://github.com/NobleDoodle/omarchy-localsend"
-  readonly property string issuesUrl: "https://github.com/NobleDoodle/omarchy-localsend/issues"
+  readonly property string sourceUrl: "https://github.com/NobleDoodle/kaizian/tree/main/plugins/io.github.nobledoodle.localsend"
+  readonly property string issuesUrl: "https://github.com/NobleDoodle/kaizian/issues"
   readonly property string upstreamUrl: "https://github.com/cryptobredda/omarchy-localsend"
 
   property bool settingsOpen: false
@@ -307,6 +310,8 @@ Panel {
   }
 
   IpcHandler {
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
     target: root.ipcTarget
     function open(): void { root.open() }
     function close(): void { root.close() }
@@ -315,6 +320,16 @@ Panel {
     function toggle(): void { root.toggle() }
     function refresh(): string { if (root.localsend) root.localsend.refresh(); return "ok" }
     function toggleReceiver(): void { if (root.localsend) root.localsend.toggleReceiver() }
+    // Kaizian's Share menu: "clipboard", or "files"/"folder" with newline-separated paths.
+    // Stages them and opens the panel to pick a device. Anything but "ok" means the
+    // receiver is off here, and the caller falls back to the LocalSend app.
+    function share(kind: string, paths: string): string {
+      if (!root.localsend || !root.receiverOn) return "off"
+      if (kind === "clipboard") root.localsend.chooseClipboard()
+      else if (!root.localsend.stagePaths(String(paths || "").split("\n"), kind === "folder")) return "empty"
+      root.open()
+      return "ok"
+    }
   }
 
   BarIconButton {

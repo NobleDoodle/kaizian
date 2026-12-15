@@ -1,9 +1,9 @@
 # shellcheck shell=bash
 # Shared helpers for the Plymouth boot screen generators. Sourced, not run.
 # Colors come from the active Kaizian theme so the boot screen matches the
-# shell, the same way omarchy-plymouth-set-by-theme reads them.
+# shell, the same way kaizian-plymouth-set-by-theme reads them.
 
-omarchy_theme_dir="$HOME/.local/state/omarchy/current/theme"
+kaizian_theme_dir="$HOME/.local/state/kaizian/current/theme"
 
 # theme_color <key> [fallback-key] -> hex without '#', empty if neither is set
 # or the value is not a plain hex color. Theme files are third-party input and
@@ -25,11 +25,11 @@ theme_color() {
       if (fallback != "" && field == fallback) fallback_value = clean($2)
     }
     END { if (!found && fallback_value != "") print fallback_value }
-  ' "$omarchy_theme_dir/colors.toml"
+  ' "$kaizian_theme_dir/colors.toml"
 }
 
 # layout_val <conf> <key> <default>: one key of a boot design layout
-# (~/.config/omarchy/boot-designs/*.conf), held to the pattern its key allows.
+# (~/.config/kaizian/boot-designs/*.conf), held to the pattern its key allows.
 # These values end up inside generated Plymouth script and lock design QML,
 # in magick arguments and in shell arithmetic, and a layout is a file anyone
 # can hand over, so anything off the pattern -- or an unknown key -- gives
@@ -163,17 +163,17 @@ EOF
 }
 
 # write_theme_ini <staging> <bg-hex> <family> — the .plymouth for the
-# omarchy-boot slot every generator installs into.
+# kaizian-boot slot every generator installs into.
 write_theme_ini() {
-  cat > "$1/omarchy-boot.plymouth" <<EOF
+  cat > "$1/kaizian-boot.plymouth" <<EOF
 [Plymouth Theme]
 Name=Kaizian Boot (Lockscreen Settings)
 Description=Boot screen twin of a lock screen design from kaizian-lockscreen.
 ModuleName=script
 
 [script]
-ImageDir=/usr/share/plymouth/themes/omarchy-boot
-ScriptFile=/usr/share/plymouth/themes/omarchy-boot/omarchy-boot.script
+ImageDir=/usr/share/plymouth/themes/kaizian-boot
+ScriptFile=/usr/share/plymouth/themes/kaizian-boot/kaizian-boot.script
 ConsoleLogBackgroundColor=0x$2
 Font=$3 15
 MonospaceFont=$3 15

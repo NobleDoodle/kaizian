@@ -4,7 +4,7 @@ import Quickshell.Io
 // Copies (and optionally pastes) text without putting it in any process's
 // argv, where other local users could read it from /proc. The text goes to
 // wl-copy on stdin; the paste is Shift+Insert, the keystroke Kaizian's own
-// omarchy-clipboard-paste-text sends for clipboard-history entries.
+// kaizian-clipboard-paste-text sends for clipboard-history entries.
 Item {
   id: writer
 
@@ -24,7 +24,7 @@ Item {
 
   // Constant scripts: no caller data ever reaches the command line.
   readonly property string copyScript: 'exec wl-copy'
-  // Wait for the launcher to unmap, as omarchy-clipboard-paste-text does.
+  // Wait for the launcher to unmap, as kaizian-clipboard-paste-text does.
   readonly property string pasteScript: 'wl-copy || exit; sleep 0.15; wtype -M shift -k Insert -m shift 2>/dev/null || true'
 
   Process {

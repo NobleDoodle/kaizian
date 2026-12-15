@@ -1,8 +1,8 @@
 -- Require every *.lua file in a directory in sorted order.
 -- Used for Kaizian extension-style folders such as default/hypr/apps,
--- default/hypr/bindings, and ~/.local/state/omarchy/toggles/hypr.
+-- default/hypr/bindings, and ~/.local/state/kaizian/toggles/hypr.
 -- Pass a module prefix for normal package.path modules, e.g.
---   require_all.files(paths.omarchy_path .. "/default/hypr/apps", "default.hypr.apps")
+--   require_all.files(paths.kaizian_path .. "/default/hypr/apps", "default.hypr.apps")
 -- Pass nil as the prefix when the directory itself has been added to package.path.
 -- Pass options.exclude as a set of base names (without ".lua") to skip; a legacy
 -- file that must never be loaded as code stays on disk for a migration to remove.

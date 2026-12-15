@@ -10,7 +10,8 @@
 #   live-target.sh user       each owner account: wheel, ~/.config/kaizian, About/screensaver art
 #   live-target.sh defaults   Kaizian's themes, plugins, Buoybar, spacing, font sizes, keybindings
 #   live-target.sh boot       artwork for this display, Plymouth, greetd handoff, initramfs, Limine
-#   live-target.sh extras [name...]   pieces extras/build.sh built on this machine (out/extras), as the image installs them
+#   live-target.sh extras [deb...]    the extras from Kaizian's repository at this tree's versions, as the
+#                             image installs them; or packages built here (debs/pack-extras.sh)
 #   live-target.sh all        all four, in that order
 set -Eeuo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -56,8 +57,15 @@ stage_packages() {
 }
 
 stage_desktop() {
-    log "Desktop: installing base/ into $OMARCHY"
+    log "Desktop: installing base/ into $KAIZIAN"
+    # Refreshing a tree in place takes rsync: without it desktop_tree replaces each folder
+    # whole, which is right for the image's empty tree and would take the downloaded theme
+    # wallpapers with it here. The image itself has no rsync.
+    command -v rsync >/dev/null || apt-get install -y -qq rsync >/dev/null || die "could not install rsync"
     desktop_tree
+    # desktop_tree's --delete leaves Kaizian's own themes (themes/) with only their
+    # wallpapers: put them back, as the image does next (defaults_system).
+    defaults_themes
     desktop_wire
     desktop_skills
     desktop_settings_app
@@ -80,12 +88,12 @@ stage_user() {
         log "User $u"
         getent group wheel >/dev/null || groupadd --system wheel
         usermod -aG wheel "$u"
-        [[ -e $h/.config/kaizian ]] || runuser -u "$u" -- ln -s omarchy "$h/.config/kaizian"
-        runuser -u "$u" -- mkdir -p "$h/.config/omarchy/branding"
+        [[ -e $h/.config/kaizian ]] || runuser -u "$u" -- ln -s kaizian "$h/.config/kaizian"
+        runuser -u "$u" -- mkdir -p "$h/.config/kaizian/branding"
         local f src
         for f in about:icon screensaver:logo; do
-            src=$OMARCHY/${f#*:}.txt
-            dst=$h/.config/omarchy/branding/${f%%:*}.txt
+            src=$KAIZIAN/${f#*:}.txt
+            dst=$h/.config/kaizian/branding/${f%%:*}.txt
             if [[ -f $dst ]] && ! cmp -s "$src" "$dst"; then cp -p "$dst" "$dst.pre-kaizian"; fi
             install -o "$u" -g "$u" -m 0644 "$src" "$dst"
         done
@@ -101,21 +109,21 @@ stage_defaults() {
     for u in $(owners); do
         h=$(getent passwd "$u" | cut -d: -f6)
         log "Defaults for $u"
-        for f in .config/omarchy/shell.json .config/hypr/bindings.lua .config/hypr/hyprland.lua \
+        for f in .config/kaizian/shell.json .config/hypr/bindings.lua .config/hypr/hyprland.lua \
                  .config/ghostty/config .config/alacritty/alacritty.toml .config/kitty/kitty.conf; do
             [[ -f $h/$f ]] && cp -p "$h/$f" "$h/$f.pre-defaults-$stamp"
         done
         # Earlier live runs: OmaControl, then the Settings bar plugin, now the
         # kaizian-settings app. Their launcher entries would hide the system one.
-        rm -rf "$h/.config/omarchy/plugins/io.github.twiking.omacontrol" "$h/.config/omarchy/plugins/org.kaizian.settings"
+        rm -rf "$h/.config/kaizian/plugins/io.github.twiking.omacontrol" "$h/.config/kaizian/plugins/org.kaizian.settings"
         grep -qs '^X-OmaControl-Managed=true$' "$h/.local/share/applications/omacontrol.desktop" &&
             rm -f "$h/.local/share/applications/omacontrol.desktop"
         grep -qs '^X-Kaizian-Settings-Managed=true$' "$h/.local/share/applications/kaizian-settings.desktop" &&
             rm -f "$h/.local/share/applications/kaizian-settings.desktop"
         defaults_home "$h"
-        # Agent skills: link Kaizian's into every agent's folder (drops the links to Omarchy's).
-        runuser -u "$u" -- env HOME="$h" OMARCHY_PATH="$OMARCHY" "$OMARCHY/bin/omarchy-agent-skills-link" >/dev/null || warn "agent skills not linked for $u"
-        chown -R "$u:$u" "$h/.config/omarchy" "$h/.config/hypr" "$h/.config/voxtype"
+        # Agent skills: link Kaizian's into every agent's folder (drops the links to upstream's).
+        runuser -u "$u" -- env HOME="$h" KAIZIAN_PATH="$KAIZIAN" "$KAIZIAN/bin/kaizian-agent-skills-link" >/dev/null || warn "agent skills not linked for $u"
+        chown -R "$u:$u" "$h/.config/kaizian" "$h/.config/hypr" "$h/.config/voxtype"
         for f in .config/ghostty .config/alacritty .config/kitty .config/foot .config/fontconfig .config/BraveSoftware .local/share/icons .local/state/hyprchroma .local/state/kaizian; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
     done
     return 0
@@ -125,7 +133,7 @@ stage_boot() {
     log "Boot: artwork for this display, Plymouth, greetd handoff"
     look_art_tools >/dev/null
     install -m 0644 "$HERE/files/limine/look.conf" /etc/kaizian/limine-look.conf
-    put limine-snapper-sync /usr/local/sbin/limine-snapper-sync
+    put limine-snapper-sync /usr/sbin/limine-snapper-sync
     look_plymouth
     look_greetd
     # The session's output to the journal (machine.sh writes these commands at install).
@@ -137,22 +145,17 @@ stage_boot() {
     log "Rebuilding the initramfs (the splash lives there) and the Limine menu..."
     update-initramfs -u -k all >/dev/null
     look_check_initramfs
-    /usr/local/sbin/limine-snapper-sync
+    /usr/sbin/limine-snapper-sync
     info "reboot to see the new unlock screen and the handoff"
 }
 
-# Built here with extras/build.sh (out/extras), installed by the image's own function.
+# The image's own function (the extras from Kaizian's repository), or packages built here.
 stage_extras() {
-    local src=$HERE/out/extras tmp n
-    [[ -d $src ]] || die "no $src: run extras/build.sh on this machine first"
-    tmp=$(mktemp -d); mkdir "$tmp/extras-bin"
     if (($#)); then
-        for n in "$@"; do [[ -d $src/$n/root ]] || die "$n is not built in $src"; ln -s "$src/$n" "$tmp/extras-bin/$n"; done
+        apt-get install -y --no-install-recommends "$@" || die "the packages did not install"
     else
-        for n in "$src"/*/; do ln -s "${n%/}" "$tmp/extras-bin/$(basename "$n")"; done
+        desktop_extras
     fi
-    HERE=$tmp desktop_extras
-    rm -rf "$tmp"
     update-desktop-database -q /usr/share/applications 2>/dev/null || true
     gtk-update-icon-cache -q -f /usr/share/icons/hicolor 2>/dev/null || true
 }

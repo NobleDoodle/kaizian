@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Cursor CLI
+Comment=Start Cursor CLI in a terminal
+Exec=kaizian-agent --agent cursor-agent --app-id=org.kaizian.cursor-agent
+Icon=kaizian-agent-cursor-agent
+X-Kaizian-Titlebar-Icon=kaizian-agent-cursor-agent-logo
+StartupWMClass=org.kaizian.cursor-agent
+Terminal=false
+Type=Application
+Categories=Development;
+X-Kaizian-Dock-Click=new

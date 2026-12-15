@@ -10,7 +10,7 @@ import "Model.js" as Model
 // middle click opens the timezone picker.
 BarWidget {
   id: root
-  moduleName: "omarchy.clock"
+  moduleName: "kaizian.clock"
 
   property date displayDate: clock.date
 
@@ -147,7 +147,7 @@ BarWidget {
   }
 
   ShellIpc {
-    target: "omarchy.clock"
+    target: "kaizian.clock"
 
     function refresh(): void { root.broadcast("refresh") }
     function resync(): void { root.broadcast("resync") }
@@ -177,7 +177,7 @@ BarWidget {
 
     onPressed: function(b) {
       if (b === Qt.RightButton) root.cycleFormat()
-      else if (b === Qt.MiddleButton) { if (root.bar) root.bar.run("omarchy-menu-timezone") }
+      else if (b === Qt.MiddleButton) { if (root.bar) root.bar.run("kaizian-menu-timezone") }
       else root.togglePanel()
     }
 

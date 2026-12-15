@@ -1,0 +1,319 @@
+#!/usr/bin/env bash
+# kaizian-uninstall: undo kaizian-install on a Debian 13 system, back to the Debian it was.
+# ALPHA, like kaizian-install, until ROADMAP Phase 7 is revisited.
+# Works from the record kaizian-install took before it changed anything ($STATE). Installed as
+# /usr/local/sbin/kaizian-uninstall by kaizian-install only (never on an ISO install), and
+# reached from the menu: System > Uninstall Kaizian.
+#
+#   kaizian-uninstall              show what it will undo, ask, then undo it
+#   kaizian-uninstall --dry-run    only show it
+#   kaizian-uninstall --yes        do not ask
+#
+# Nothing the owner made is deleted: files that are not the ones from before kaizian-install
+# (in /etc and in each home) are moved to a folder of leftovers, not removed.
+#
+# What it cannot undo (said again when it runs): packages kaizian-install upgraded stay at
+# their newer version (a downgrade could break them), and the running kernel stays installed.
+set -Eeuo pipefail
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive
+STATE=${KZ_INSTALL_STATE:-/var/lib/kaizian-install}
+
+dry_run=0 assume_yes=0
+for a in "$@"; do
+    case $a in
+        --dry-run) dry_run=1 ;;
+        --yes | -y) assume_yes=1 ;;
+        -h | --help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "kaizian-uninstall: unknown option '$a'" >&2; exit 2 ;;
+    esac
+done
+
+say() { printf '\e[32m[+]\e[0m %s\n' "$*"; }
+info() { printf '\e[34m[i]\e[0m %s\n' "$*"; }
+warn() { printf '\e[33m[!]\e[0m %s\n' "$*" >&2; }
+die() { printf '\e[31m[x]\e[0m %s\n' "$*" >&2; exit 1; }
+
+# From the menu it runs as the account: ask for root the way the desktop's commands do.
+if ((EUID != 0)); then
+    exec sudo "$(readlink -f "$0")" "$@"
+fi
+[[ -s $STATE/before/packages && -s $STATE/before/etc.tar ]] ||
+    die "no record of the system before kaizian-install in $STATE: nothing to undo from"
+
+echo "kaizian-uninstall (alpha, ROADMAP Phase 7)."
+echo "Working out what kaizian-install changed (this reads every file in /usr: a minute or two)..."
+STAMP=$(date +%Y%m%d-%H%M%S)
+LEFT=$STATE/leftovers-$STAMP     # what is moved aside, never deleted
+
+# ---- What changed -----------------------------------------------------------------------
+now_packages() { dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}\n' | awk '$1 ~ /^ii/ { print $2 }' | sort -u; }
+running_kernel=$(dpkg-query -S "/boot/vmlinuz-$(uname -r)" 2>/dev/null | cut -d: -f1 | head -n1 || true)
+mapfile -t NEW_PKGS < <(comm -13 "$STATE/before/packages" <(now_packages) |
+    grep -vxF -e "${running_kernel:-none}:amd64" -e "linux-image-amd64:amd64" || true)
+mapfile -t GONE_PKGS < <(comm -23 "$STATE/before/packages" <(now_packages) || true)
+mapfile -t UPGRADED < <(
+    join <(sort "$STATE/before/versions") <(dpkg-query -W -f '${Package}:${Architecture} ${Version}\n' | sort) |
+        awk '$2 != $3 { print $1 " " $2 " -> " $3 }')
+# Only the local diversions kaizian-install made: a package's own go away with the package.
+mapfile -t NEW_DIVERSIONS < <(comm -13 <(sort "$STATE/before/diversions") <(dpkg-divert --list | sort) | grep '^local diversion' || true)
+
+# Files in /usr and /opt to remove: only in the places kaizian-install writes to, only new
+# since the record, and only what no package owns. dpkg lists many files by their /lib, /bin or
+# /sbin path while they live under /usr: both spellings count as owned. Never what the system
+# generates for itself (module indexes, caches, compiled Python, the MIME database).
+TREE=$(cat "$STATE/before/tree" 2>/dev/null || true)
+# A record without it (taken before it was written down): where the kaizian command leads.
+[[ -n $TREE ]] || TREE=$(dirname "$(dirname "$(readlink -f /usr/bin/kaizian 2>/dev/null || echo /x/y/z)")")
+[[ -s $STATE/before/usr-files ]] || die "the record has no file list of /usr: refusing to remove any file there"
+OURS="^/usr/local/|^/opt/|^/usr/share/kaizian/|^/usr/lib/kaizian/|^/usr/share/fonts/|^/usr/share/icons/|^/usr/share/themes/"
+OURS+="|^/usr/share/plymouth/themes/kaizian/|^/usr/share/glib-2\.0/schemas/90_kaizian|^/usr/share/applications/"
+OURS+="|^/usr/share/uwsm/|^/usr/share/fontconfig/|^/usr/share/xdg-terminal-exec/|^/usr/lib/environment\.d/"
+OURS+="|^/usr/lib/systemd/user/|^/usr/share/polkit-1/actions/|^/usr/share/doc/|^/usr/share/voxtype/|^/usr/bin/|^/usr/sbin/"
+if [[ $TREE =~ ^/usr/share/[a-z]+$ ]]; then OURS+="|^$TREE/"; fi
+GENERATED='^/usr/lib/modules/|/__pycache__/|^/usr/share/mime/|\.cache$|^/usr/lib/locale/|^/usr/share/info/dir|^/usr/local/share/ca-certificates/'
+# Icon themes (Theme Sync's WhiteSur and Reversal, with every color variant) are about half a
+# million files on their own; everything else Kaizian puts in /usr is a few thousand.
+USR_LIMIT=20000
+usr_candidates() {
+    local owned
+    owned=$(mktemp)
+    cat /var/lib/dpkg/info/*.list | awk '{ print } /^\/(lib|lib64|bin|sbin)\// { print "/usr" $0 }' | sort -u > "$owned"
+    local found
+    found=$(mktemp)
+    find /usr /opt -xdev \( -type f -o -type l \) 2>/dev/null | sort |
+        comm -13 "$STATE/before/usr-files" - | comm -23 - "$owned" | grep -E "$OURS" | grep -vE "$GENERATED" > "$found" || true
+    grep -vE '^/usr/s?bin/' "$found" || true
+    # In /usr/bin and /usr/sbin only links and Kaizian's own commands, never another file, and
+    # never a link update-alternatives manages (dpkg does not list those as owned).
+    grep -E '^/usr/s?bin/' "$found" | while IFS= read -r p; do
+        if [[ ! -L $p && ${p##*/} != kaizian* ]]; then continue; fi
+        if [[ -L $p && $(readlink "$p") == /etc/alternatives/* ]]; then continue; fi
+        printf '%s\n' "$p"
+    done
+    # Compatibility links beside the tree (an old name for it in /usr/share), new since the record.
+    if [[ $TREE =~ ^/usr/share/[a-z]+$ ]]; then
+        find /usr/share -maxdepth 1 -type l 2>/dev/null | sort | comm -13 "$STATE/before/usr-files" - |
+            while IFS= read -r p; do if [[ $(readlink -f "$p") == "$TREE" ]]; then printf '%s\n' "$p"; fi; done || true
+    fi
+    rm -f "$owned" "$found"
+}
+USR_LIST=$(mktemp)
+usr_candidates > "$USR_LIST"
+usr_count=$(wc -l < "$USR_LIST")
+icon_count=$(grep -c '^/usr/share/icons/' "$USR_LIST" || true)
+icon_sets=$(grep '^/usr/share/icons/' "$USR_LIST" | cut -d/ -f5 | sort -u | paste -sd' ' || true)
+other_count=$((usr_count - icon_count))
+((other_count <= USR_LIMIT)) ||
+    die "$other_count files in /usr (outside icon themes) would be removed, more than Kaizian puts there: stopping (list: $USR_LIST)"
+# Groups: only the one Kaizian's desktop creates (wheel), and only when it is new.
+NEW_GROUPS=()
+getent group wheel >/dev/null && ! grep -qx wheel "$STATE/before/groups" && NEW_GROUPS+=(wheel)
+
+echo
+echo "Uninstall Kaizian: back to the Debian 13 system from before kaizian-install ($(cat "$STATE/before/taken" 2>/dev/null))"
+echo
+echo "  Packages to remove:     ${#NEW_PKGS[@]} (the ones kaizian-install added; apt keeps any the old system now needs)"
+echo "  Packages to put back:   ${#GONE_PKGS[@]}${GONE_PKGS[*]:+ (${GONE_PKGS[*]})}"
+echo "  Stay at a newer version: ${#UPGRADED[@]} (upgraded by kaizian-install's full-upgrade and backports; not downgraded)"
+echo "  System files:           /etc as it was (sign-in, firewall, APT sources, sudo and PAM rules, groups),"
+echo "                          ${#NEW_DIVERSIONS[@]} diversions undone (os-release)"
+echo "  Files in /usr and /opt: $other_count of Kaizian's removed (by place: $(grep -v '^/usr/share/icons/' "$USR_LIST" | sed -E 's|^(/[^/]+/[^/]+/[^/]+).*|\1|' | sort | uniq -c | sort -rn | head -6 | awk '{ printf "%s %s, ", $2, $1 }')...)"
+echo "                          and the icon themes Kaizian added ($icon_count files): ${icon_sets:-none}"
+echo "  Groups removed:         ${NEW_GROUPS[*]:-none}"
+echo "  Accounts:               $(cut -d' ' -f1 "$STATE/before/users" 2>/dev/null | paste -sd' '): their settings as they were, groups as they were"
+echo "  Kept, never deleted:    anything changed or made since, moved to $LEFT"
+[[ -n $running_kernel ]] && echo "  The running kernel stays: $running_kernel"
+echo
+if ((dry_run)); then
+    cp "$USR_LIST" "$STATE/dry-run-usr-files" 2>/dev/null && echo "  (the full list of files in /usr: $STATE/dry-run-usr-files)"
+    exit 0
+fi
+if ((!assume_yes)); then
+    read -r -p "Uninstall Kaizian now? [y/N] " a </dev/tty || a=""
+    [[ $a == [yY]* ]] || { echo "Nothing changed."; exit 1; }
+fi
+mkdir -p "$LEFT"
+exec > >(tee -a "$STATE/uninstall-$STAMP.log") 2>&1
+
+# ---- 1. Packages ------------------------------------------------------------------------
+say "Packages"
+# Kaizian's apt hooks call scripts this run removes: out of the way first.
+rm -f /etc/apt/apt.conf.d/80-kaizian-snapper /etc/apt/apt.conf.d/80kaizian-browser-wrap
+# Everything from before is kept (marked manual for the run), everything new may go: apt
+# removes the new packages nothing from before still needs.
+xargs -r apt-mark manual < <(cut -d: -f1 "$STATE/before/packages") >/dev/null 2>&1 || true
+((${#NEW_PKGS[@]})) && printf '%s\n' "${NEW_PKGS[@]%%:*}" | xargs -r apt-mark auto >/dev/null
+apt-mark manual "${running_kernel:-linux-image-amd64}" linux-image-amd64 >/dev/null 2>&1 || true
+# Recommends and Suggests do not keep a new package: the old system did without them.
+apt-get autoremove --purge -y -o APT::AutoRemove::RecommendsImportant=false -o APT::AutoRemove::SuggestsImportant=false ||
+    warn "apt could not remove every new package"
+# The before system's own marks again.
+comm -23 <(cut -d: -f1 "$STATE/before/packages" | sort -u) <(sort -u "$STATE/before/manual") |
+    xargs -r apt-mark auto >/dev/null 2>&1 || true
+# Second pass: autoremove keeps any package that provides something an installed one asks for
+# (a terminal, a PDF viewer), even when an old package already provides it. Each new package
+# still here is purged on its own if apt's simulation of that removes nothing from before.
+BEFORE_NAMES=$(mktemp)
+cut -d: -f1 "$STATE/before/packages" | sort -u > "$BEFORE_NAMES"
+for pass in 1 2 3; do
+    mapfile -t left < <(comm -12 <(printf '%s\n' "${NEW_PKGS[@]}" | sort) <(now_packages))
+    ((${#left[@]})) || break
+    safe=()
+    for pk in "${left[@]}"; do
+        mapfile -t would < <(apt-get -s purge "${pk%%:*}" 2>/dev/null | awk '/^Purg / { sub(/:.*/, "", $2); print $2 }' | sort -u)
+        ((${#would[@]})) || continue
+        [[ -z $(comm -12 <(printf '%s\n' "${would[@]}") "$BEFORE_NAMES") ]] && safe+=("${pk%%:*}")
+    done
+    ((${#safe[@]})) || break
+    info "pass $pass: purging ${#safe[@]} more: ${safe[*]}"
+    apt-get purge -y "${safe[@]}" >/dev/null 2>&1 || {
+        for pk in "${safe[@]}"; do apt-get purge -y "$pk" >/dev/null 2>&1 || true; done
+    }
+done
+rm -f "$BEFORE_NAMES"
+leftover=$(comm -12 <(printf '%s\n' "${NEW_PKGS[@]}" | sort) <(now_packages) | paste -sd' ')
+[[ -n $leftover ]] && warn "still installed (removing them would take a package from before with them): $leftover"
+
+# ---- 2. Diversions (os-release, issue, xdg-terminal-exec) -------------------------------
+say "Diversions"
+for line in "${NEW_DIVERSIONS[@]}"; do
+    f=$(sed -E 's/^local diversion of (.*) to .*/\1/' <<< "$line")
+    [[ -n $f && $f == /* ]] || continue
+    rm -f "$f"
+    dpkg-divert --local --rename --remove "$f" >/dev/null || warn "could not undo the diversion of $f"
+done
+
+# ---- 3. /usr and /opt: files kaizian-install put there that no package owns -------------
+say "Files in /usr and /opt"
+# Again after the packages left, from the same rules: a package's own files went with it.
+usr_candidates > "$USR_LIST"
+n=0
+while IFS= read -r p; do
+    rm -f "$p" && n=$((n + 1))
+done < "$USR_LIST"
+info "$n files removed"
+# Folders left empty, new since the record and in Kaizian's places; again until none empties.
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    # A folder counts as Kaizian's place with a slash after it (/usr/share/kaizian itself too).
+    mapfile -t empty < <(find /usr /opt -xdev -mindepth 1 -type d -empty 2>/dev/null | sort |
+        comm -13 "$STATE/before/usr-dirs" - | sed 's|$|/|' | grep -E "$OURS" | sed 's|/$||' || true)
+    ((${#empty[@]})) || break
+    rmdir "${empty[@]}" 2>/dev/null || true
+done
+rm -f "$USR_LIST"
+
+# Moving and copying one path (a file or a link) between a tree and the leftovers. The parent
+# folder is dirname's: for a path at the top of the tree (~/.bashrc) it is the tree itself.
+aside() {   # aside <root> <rel> <leftovers-root>: move <root>/<rel> into the leftovers
+    mkdir -p "$(dirname "$3/$2")"
+    mv "$1/$2" "$3/$2"
+}
+put() {     # put <from-root> <rel> <to-root>: copy <from-root>/<rel> to <to-root>/<rel>
+    mkdir -p "$(dirname "$3/$2")"
+    cp -a "$1/$2" "$3/$2"
+}
+same() {    # same <a> <b>: two links to the same place, or two regular files with the same bytes
+    if [[ -L $1 || -L $2 ]]; then [[ -L $1 && -L $2 && $(readlink "$1") == "$(readlink "$2")" ]]
+    else [[ -f $1 && -f $2 ]] && cmp -s "$1" "$2"; fi
+}
+
+# ---- 4. /etc as it was ------------------------------------------------------------------
+say "/etc as it was"
+# Accounts are not rewritten from the copy (a password changed since would be lost): their
+# groups are handled below.
+KEEP='^etc/(passwd|shadow|group|gshadow|subuid|subgid)-?$|^etc/(machine-id|adjtime|ld\.so\.cache|mtab)$'
+old=$(mktemp -d)
+tar -xpf "$STATE/before/etc.tar" -C "$old" --xattrs --acls 2>/dev/null || tar -xpf "$STATE/before/etc.tar" -C "$old"
+restored=0 moved=0
+# New since: moved to the leftovers.
+while IFS= read -r p; do
+    [[ $p =~ $KEEP ]] && continue
+    [[ -e /$p || -L /$p ]] || continue
+    aside / "$p" "$LEFT"; moved=$((moved + 1))
+done < <(comm -13 "$STATE/before/etc-files" <(cd / && find etc -xdev \( -type f -o -type l \) | sort))
+# Changed or gone: the copy from before, the current one kept in the leftovers.
+while IFS= read -r p; do
+    [[ $p =~ $KEEP ]] && continue
+    [[ -f $old/$p || -L $old/$p ]] || continue
+    same "$old/$p" "/$p" && continue
+    if [[ -e /$p || -L /$p ]]; then aside / "$p" "$LEFT"; fi
+    put "$old" "$p" /; restored=$((restored + 1))
+done < "$STATE/before/etc-files"
+rm -rf "$old"
+find /etc -xdev -type d -empty 2>/dev/null | sed 's|^/||' | sort | comm -13 "$STATE/before/etc-dirs" - |
+    sort -r | sed 's|^|/|' | xargs -r rmdir 2>/dev/null || true
+info "$restored files put back, $moved new ones moved aside"
+
+# ---- 4b. Packages kaizian-install removed (the cloud kernel), from the sources as they were
+apt-get update -qq || warn "apt update failed: run it again after the reboot"
+if ((${#GONE_PKGS[@]})); then
+    say "Packages put back"
+    apt-get install -y "${GONE_PKGS[@]%%:*}" || warn "could not put back: ${GONE_PKGS[*]}"
+fi
+
+# ---- 5. Groups and accounts -------------------------------------------------------------
+say "Groups"
+while read -r u groups; do
+    getent passwd "$u" >/dev/null || continue
+    for g in $(id -nG "$u"); do
+        [[ " $groups " == *" $g "* ]] || gpasswd -d "$u" "$g" >/dev/null 2>&1 || true
+    done
+done < "$STATE/before/users"
+for g in "${NEW_GROUPS[@]}"; do
+    if groupdel "$g" 2>/dev/null; then info "group $g removed"; fi
+done
+
+# ---- 6. Each account's settings ---------------------------------------------------------
+while read -r u _; do
+    h=$(getent passwd "$u" | cut -d: -f6)
+    [[ -d $h && -s $STATE/before/home-$u.tar ]] || continue
+    say "Settings of $u"
+    keep=$LEFT/home-$u
+    # What kaizian-install (or the desktop since) made in the saved places: moved aside.
+    while IFS= read -r p; do
+        [[ -e $h/$p || -L $h/$p ]] || continue
+        aside "$h" "$p" "$keep"
+    done < <(comm -13 "$STATE/before/home-$u.files" <(cd "$h" && bash "$STATE/home-list" | sort))
+    # What was there: as it was (the current copy of a changed file goes to the leftovers too).
+    old=$(mktemp -d)
+    tar -xpf "$STATE/before/home-$u.tar" -C "$old"
+    while IFS= read -r p; do
+        [[ -f $old/$p || -L $old/$p ]] || continue
+        same "$old/$p" "$h/$p" && continue
+        if [[ -e $h/$p || -L $h/$p ]]; then aside "$h" "$p" "$keep"; fi
+        put "$old" "$p" "$h"
+    done < "$STATE/before/home-$u.files"
+    rm -rf "$old"
+    # Folders left empty that held none of the files from before; again until none empties.
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        mapfile -t empty < <(cd "$h" && find .config .local -xdev -mindepth 1 -type d -empty 2>/dev/null |
+            while IFS= read -r d; do grep -qF -- "$d/" "$STATE/before/home-$u.files" || printf '%s\n' "$h/$d"; done)
+        ((${#empty[@]})) || break
+        rmdir "${empty[@]}" 2>/dev/null || true
+    done
+    chown -R "$u:" "$keep" 2>/dev/null || true
+    info "$u: settings put back; Kaizian's in $keep"
+done < "$STATE/before/users"
+
+# ---- 7. The rest ------------------------------------------------------------------------
+say "Caches and services"
+rm -rf /var/lib/kaizian /var/cache/kaizian-build
+if command -v flatpak >/dev/null && ! grep -qx flathub "$STATE/before/flatpak-remotes" 2>/dev/null; then
+    flatpak remote-delete --system --force flathub 2>/dev/null || true
+fi
+ldconfig
+command -v glib-compile-schemas >/dev/null && glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+command -v fc-cache >/dev/null && fc-cache -f >/dev/null 2>&1 || true
+command -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications 2>/dev/null || true
+command -v update-mime-database >/dev/null && update-mime-database /usr/share/mime 2>/dev/null || true
+for d in /usr/share/icons/*/; do
+    [[ -f $d/index.theme ]] && command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -f "$d" 2>/dev/null || true
+done
+systemctl daemon-reload
+# The boot as it was: initramfs without Kaizian's splash, GRUB's own settings.
+command -v update-initramfs >/dev/null && { update-initramfs -u -k all || warn "update-initramfs failed: run it again before the next kernel update"; }
+command -v update-grub >/dev/null && update-grub 2>/dev/null || true
+((${#UPGRADED[@]})) && info "${#UPGRADED[@]} packages stay at the version kaizian-install brought (list: $STATE/upgraded-$STAMP)"
+printf '%s\n' "${UPGRADED[@]}" > "$STATE/upgraded-$STAMP"
+echo "uninstalled=$STAMP" >> "$STATE/journal"
+say "Kaizian is uninstalled. Reboot to sign in to Debian as before. Leftovers: $LEFT"

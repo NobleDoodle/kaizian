@@ -1,6 +1,6 @@
 return {
   {
-    "omacom/aether.nvim",
+    "NobleDoodle/aether.nvim",
     branch = "v3",
     name = "aether",
     priority = 1000,

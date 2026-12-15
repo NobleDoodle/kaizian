@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# kaizian:summary=Check if a toggle is enabled (flag file exists)
+# kaizian:args=<flag-name>
+
+[[ -f "$HOME/.local/state/kaizian/toggles/$1" ]]

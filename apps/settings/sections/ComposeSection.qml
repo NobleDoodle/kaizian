@@ -33,10 +33,9 @@ Ui.SectionBody {
         accent: page.app.accent
       }
 
-      Button {
+      Ui.PillButton {
         id: addButton
         text: "Add"
-        bordered: true
         foreground: page.app.foreground
         accent: page.app.accent
         anchors.verticalCenter: parent.verticalCenter

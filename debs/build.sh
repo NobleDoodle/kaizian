@@ -2,9 +2,14 @@
 # Builds Kaizian's .deb packages, each in a fresh, memory-capped Debian 13 container with
 # trixie-backports. Pins are in debs/versions.env, packaging in debs/recipes/<name>/debian.
 #
-#   debs/build.sh [hyprbars] [keyring] [quickshell]     (podman + sudo)
+#   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome] [system]   (podman + sudo)
 #       default: hyprbars, and keyring once its public key is in the recipe.
-#       quickshell is built only when named.
+#       quickshell, settings, welcome and system are built only when named.
+#       settings and welcome are Kaizian's own apps (apps/<name>, Phase 3A): they need the
+#       git history, and install where debs/paths.env says.
+#       system is the rest of Kaizian's own files (Phase 3A): kaizian-core, -desktop, -themes,
+#       -icon-themes, -plugins, -snapshots, -boot-limine and the kaizian metapackage, filled by running the
+#       image's own steps in the container (debs/harvest.sh, debs/packages.map).
 #
 # Output in out/debs/ (KAIZIAN_DEBS_OUT changes it):
 #   *.deb        channel-neutral packages
@@ -15,6 +20,14 @@
 #   KAIZIAN_VERSIONS     another versions.env (debs/check-hyprland-bp.sh uses it)
 #   KAIZIAN_GIT_COMMIT, KAIZIAN_GIT_BRANCH   for a tree synced without .git
 #   KAIZIAN_TEST_KEY=1   keyring with a throwaway key, into out/debs-testkey/; never promotable
+#   PODMAN               default "sudo podman"; "podman" runs rootless (cgroup v2 memory caps)
+#   KAIZIAN_HARVEST_OUT  where system keeps its harvest (default out/harvest), with KEY: a hash
+#                        of every source the harvest reads
+#   KAIZIAN_REUSE_HARVEST=1   system packs from the kept harvest instead of running the image's
+#                        steps again (minutes instead of an hour), for changes to the recipes
+#                        alone; refused when KEY does not match the sources now (or they have
+#                        uncommitted changes). The pin check still runs.
+#   KAIZIAN_SYSTEM_ONLY="kaizian-core ..."   system packs only these (the rest of out/debs stays)
 set -Eeuo pipefail
 die() { echo "build.sh: $*" >&2; exit 1; }
 
@@ -44,8 +57,8 @@ fetch() {   # fetch <repo> <commit>: into /build/src
     SOURCE_DATE_EPOCH=$(git -C /build/src show -s --format=%ct HEAD); export SOURCE_DATE_EPOCH
 }
 
-package() {   # package <source name> <version> <changelog line>: builds /build/src
-    cd /build/src
+package() {   # package <source name> <version> <changelog line>: builds $SRC (default /build/src)
+    cd "${SRC:-/build/src}"
     printf '%s (%s) trixie; urgency=medium\n\n  * %s\n\n -- %s  %s\n' "$1" "$2" "$3" \
         "Kaizian Maintainers <maintainers@kaizian.invalid>" "$(date -u -R -d "@$SOURCE_DATE_EPOCH")" > debian/changelog
     apt-get -o Acquire::Retries=3 build-dep -y -qq --no-install-recommends -t trixie-backports ./ >/dev/null
@@ -99,7 +112,8 @@ check_hyprbars() {   # check_hyprbars <deb>
 }
 
 inside() {
-    local name=$1 ver deb pkg f
+    local name=$1 ver deb pkg f pkgs=() vers=()
+    export KAIZIAN_DEBS=/debs
     mkdir -p /build
     case $name in
     hyprbars)
@@ -123,6 +137,55 @@ inside() {
         cp -r /debs/recipes/quickshell/debian /build/src/
         package $pkg "$ver" "On-demand build on Debian 13's own Qt."
         ;;
+    settings|welcome)
+        pkg=kaizian-$name
+        ver=$KAIZIAN_UPSTREAM+git$KAIZIAN_APP_STAMP-1kaizian$KAIZIAN_APPS_REV~deb13
+        apt_setup ""
+        mkdir -p /build/src
+        cp -a /apps/$name /build/src/app
+        cp -r /debs/recipes/$pkg/debian /build/src/
+        export SOURCE_DATE_EPOCH=$KAIZIAN_APP_EPOCH
+        # The commit the version comes from (see the host's stamp), so a rebuild is the same file.
+        export KAIZIAN_GIT_COMMIT=$KAIZIAN_APP_COMMIT
+        package $pkg "$ver" "Kaizian's $name app at ${KAIZIAN_APP_STAMP#*.}."
+        ;;
+    system)
+        apt_setup ""
+        if [[ -n $KAIZIAN_REUSE_HARVEST ]]; then
+            # The host checked /harvest/KEY against the sources; the pin may have changed since.
+            bash /debs/harvest.sh --check-pin /harvest /repo
+        else
+            rm -f /harvest/KEY
+            bash /debs/harvest.sh /repo /harvest
+            echo "$KAIZIAN_HARVEST_KEY" > /harvest/KEY      # written last: only a whole harvest is reused
+            chown -R "$OWNER" /harvest
+        fi
+        export KAIZIAN_HARVEST=/harvest KAIZIAN_DEBS=/debs
+        local entry stamp epoch made listed commits=()
+        # The wallpaper packages the harvest made (one per theme) must be the ones own.list names.
+        made=$(cd /harvest && find . -mindepth 1 -maxdepth 1 -type d -name 'kaizian-wallpapers-*' -printf '%f\n' | sort)
+        listed=$(for entry in $KAIZIAN_STAMPS; do [[ $entry != kaizian-wallpapers-* ]] || echo "${entry%%=*}"; done | sort)
+        [[ $made == "$listed" ]] || die "debs/own.list names other wallpaper packages than the themes have: $(comm -3 <(echo "$made") <(echo "$listed") | tr -d '\t' | paste -sd' ') (own.list must name kaizian-wallpapers-<theme> for every theme with wallpapers)"
+        for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDDhhmmss>.<sha>@<epoch>@<commit>
+            pkg=${entry%%=*}
+            IFS=@ read -r stamp epoch KAIZIAN_GIT_COMMIT <<<"${entry#*=}"
+            export KAIZIAN_GIT_COMMIT     # the commit the version comes from: a rebuild is the same file
+            [[ -z $KAIZIAN_SYSTEM_ONLY || " $KAIZIAN_SYSTEM_ONLY " == *" $pkg "* ]] || continue
+            ver=$KAIZIAN_UPSTREAM+git$stamp-1kaizian$KAIZIAN_APPS_REV~deb13
+            mkdir -p "/build/$pkg"
+            if [[ $pkg == kaizian-wallpapers-* ]]; then
+                cp -r /debs/recipes/kaizian-wallpapers/debian "/build/$pkg/"
+                sed -i "s/@THEME@/${pkg#kaizian-wallpapers-}/g" "/build/$pkg"/debian/{control,copyright,rules}
+            else
+                cp -r "/debs/recipes/$pkg/debian" "/build/$pkg/"
+            fi
+            [[ ! -d /harvest/$pkg ]] || ln -s "/harvest/$pkg" "/build/$pkg/stage"
+            SOURCE_DATE_EPOCH=$epoch; export SOURCE_DATE_EPOCH
+            SRC=/build/$pkg package "$pkg" "$ver" "Kaizian's own files at $stamp, as the image installs them."
+            pkgs+=("$pkg"); vers+=("$ver"); commits+=("$KAIZIAN_GIT_COMMIT")
+        done
+        cp /harvest/*.list /harvest/desktop-depends /harvest/step-depends /harvest/wallpaper-depends /out/ 2>/dev/null || true
+        ;;
     keyring)
         pkg=kaizian-archive-keyring
         ver=$KEYRING_UPSTREAM-1kaizian$KEYRING_REV~deb13
@@ -145,34 +208,23 @@ inside() {
         package $pkg "$ver" "Kaizian archive public key."
         ;;
     esac
-    deb=$(echo /build/${pkg}_*.deb)
-    [[ $(dpkg-deb -f "$deb" Version) == "$ver" ]] || die "unexpected version in $deb"
-    [[ $(dpkg-deb -f "$deb" Kaizian-Git-Commit) == "$KAIZIAN_GIT_COMMIT" ]] || die "provenance fields are missing from $deb"
-    [[ $name != hyprbars ]] || check_hyprbars "$deb"
-    rm -f /out/${pkg}_*.deb
-    cp "$deb" /out/
-    manifest
+    ((${#pkgs[@]})) || { pkgs=("$pkg"); vers=("$ver"); }
+    local i
+    for i in "${!pkgs[@]}"; do
+        pkg=${pkgs[i]}; ver=${vers[i]}
+        deb=$(echo /build/${pkg}_*.deb)
+        [[ $(dpkg-deb -f "$deb" Version) == "$ver" ]] || die "unexpected version in $deb"
+        [[ $(dpkg-deb -f "$deb" Kaizian-Git-Commit) == "${commits[i]:-$KAIZIAN_GIT_COMMIT}" ]] || die "provenance fields are missing from $deb"
+        [[ $name != hyprbars ]] || check_hyprbars "$deb"
+        rm -f /out/${pkg}_*.deb
+        cp "$deb" /out/
+    done
+    (cd /out && manifest)
     chown "$OWNER" /out /out/*
 }
 
-# ABI.env and SHA256SUMS always describe the .debs that are there, whatever was built when.
-manifest() {
-    local d p list=""
-    cd /out
-    sha256sum -- *.deb > SHA256SUMS
-    for d in *.deb; do list+="${list:+ }$(dpkg-deb -f "$d" Package)=$(dpkg-deb -f "$d" Version)"; done
-    {
-        echo "# Written by debs/build.sh."
-        echo "PACKAGES=\"$list\""
-        for d in kaizian-hyprbars_*.deb; do
-            [[ -f $d ]] || continue
-            p=$(dpkg-deb -f "$d" Depends)
-            echo "HYPRLAND_BP_VERSION=$(sed -n 's/.*\bhyprland (= \([^)]*\)).*/\1/p' <<<"$p")"
-            echo "HYPRLAND_ABI=$(grep -o 'hyprland-abi-[0-9a-f]*' <<<"$p")"
-            echo "HYPRLAND_ABI_HASH=$(dpkg-deb -f "$d" Kaizian-Hyprland-ABI)"
-        done
-    } > ABI.env
-}
+# shellcheck source=manifest.sh
+. "$(dirname "${BASH_SOURCE[0]}")/manifest.sh"
 
 if [[ ${1:-} == --inside ]]; then
     set -a; . /versions.env; set +a
@@ -189,7 +241,7 @@ VERSIONS=$(realpath "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}")
 OUT=${KAIZIAN_DEBS_OUT:-$REPO/out/debs}
 KEY=$REPO/debs/recipes/kaizian-archive-keyring/kaizian-archive-keyring.asc
 
-want=("$@")
+want=("$@") apps=()
 if ((${#want[@]} == 0)); then
     want=(hyprbars)
     if [[ -f $KEY ]]; then want+=(keyring); else echo "== keyring skipped: no archive key yet (see ${KEY%/*}/README.md)"; fi
@@ -198,7 +250,9 @@ for name in "${want[@]}"; do
     case $name in
         hyprbars|quickshell) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone" ;;
         keyring) [[ -f $KEY || -n ${KAIZIAN_TEST_KEY:-} ]] || die "no archive key: see ${KEY%/*}/README.md (KAIZIAN_TEST_KEY=1 tests the packaging)" ;;
-        *) die "unknown package $name (hyprbars, keyring, quickshell)" ;;
+        settings|welcome) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone"; apps+=("apps/$name") ;;
+        system) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone"; apps+=(.) ;;
+        *) die "unknown package $name (hyprbars, keyring, quickshell, settings, welcome, system)" ;;
     esac
 done
 [[ -z ${KAIZIAN_TEST_KEY:-} ]] || OUT=$REPO/out/debs-testkey
@@ -206,22 +260,146 @@ done
 if [[ -z ${KAIZIAN_GIT_COMMIT:-} ]]; then
     KAIZIAN_GIT_COMMIT=$(git -C "$REPO" rev-parse HEAD 2>/dev/null) || die "no git here: set KAIZIAN_GIT_COMMIT and KAIZIAN_GIT_BRANCH"
     KAIZIAN_GIT_BRANCH=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
-    [[ -z $(git -C "$REPO" status --porcelain -- debs) ]] || KAIZIAN_GIT_COMMIT+=-dirty     # promote.sh refuses these
+    [[ -z $(git -C "$REPO" status --porcelain -- debs "${apps[@]}") ]] || KAIZIAN_GIT_COMMIT+=-dirty     # promote.sh refuses these
 fi
 # Pins that are not the checkout's are not in any commit either.
 cmp -s "$VERSIONS" "$REPO/debs/versions.env" || KAIZIAN_GIT_COMMIT=${KAIZIAN_GIT_COMMIT%-dirty}-dirty
 [[ $KAIZIAN_GIT_COMMIT =~ ^[0-9a-f]{40}(-dirty)?$ && -n ${KAIZIAN_GIT_BRANCH:-} ]] || die "KAIZIAN_GIT_COMMIT must be a full commit, with KAIZIAN_GIT_BRANCH"
 
-mkdir -p "$OUT"
+# Kaizian's own apps: where they install (debs/paths.env), and the desktop tree whose shell
+# modules they link to, which is where chroot/desktop.sh puts base/.
+if ((${#apps[@]})); then
+    # (system needs the same: its packages link to the tree and are stamped from git.)
+    # shellcheck source=paths.env
+    . "$REPO/debs/paths.env"
+    [[ -n $KAIZIAN_TREE ]] ||
+        KAIZIAN_TREE=$(awk -F= '/^[A-Z]+=\/usr\/share\/[a-z]+$/ { print $2; exit }' "$REPO/chroot/desktop.sh")
+    [[ $KAIZIAN_TREE == /usr/share/* && -d $REPO/base/shell/Commons && -d $REPO/base/shell/Ui ]] ||
+        die "no desktop tree path (KAIZIAN_TREE in debs/paths.env) or no base/shell/{Commons,Ui}"
+    for d in "$KAIZIAN_SETTINGS_DIR" "$KAIZIAN_WELCOME_DIR"; do
+        [[ $d == /usr/share/?*/?* ]] || die "$d: an app installs under /usr/share"
+    done
+    git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "settings and welcome need the git history: build from a clone"
+fi
+# stamp <path...> -> "<YYYYMMDDhhmmss>.<shortsha> <epoch> <commit>" of the last commit touching
+# the paths (UTC). The time keeps two builds of one day in order: by the hash alone a later one
+# could sort lower, and apt would never offer it. The package records that commit as
+# Kaizian-Git-Commit, not the one the build ran from: a rebuild of an unchanged package is
+# then the same file, which the archive already holds (debs/promote.sh refuses a version
+# whose bytes changed).
+# stamp_of <git log arguments> -> the same, for the last commit git log picks
+stamp_of() {
+    local h
+    h=$(TZ=UTC git -C "$REPO" log -1 --format='%cd %ct %H' --date=format-local:%Y%m%d%H%M%S "$@")
+    [[ -n $h ]] || die "no commit matches: $*"
+    set -- $h
+    echo "$1.${3:0:7} $2 $3"
+}
+stamp() { stamp_of -- "$@"; }
+# own_commit <commit>: with -dirty when the build has uncommitted changes (promote.sh refuses these)
+own_commit() { if [[ $KAIZIAN_GIT_COMMIT == *-dirty ]]; then echo "$1-dirty"; else echo "$1"; fi; }
+app_stamp() { stamp "apps/$1" "debs/recipes/kaizian-$1"; }
+# What the harvest reads (debs/harvest.sh: the image's steps and what they install), so a kept
+# harvest is reused only for the same sources. The recipes are not among them.
+HARVEST_INPUTS="base bin files pkg packages compat previews skills branding themes plugins lib chroot
+    debs/harvest.sh debs/harvest.py debs/packages.map debs/relocated.list debs/versions.env"
+harvest_key() {
+    # shellcheck disable=SC2086
+    [[ -z $(git -C "$REPO" status --porcelain -- $HARVEST_INPUTS) ]] || { echo dirty; return; }
+    # shellcheck disable=SC2086
+    git -C "$REPO" ls-tree -r HEAD -- $HARVEST_INPUTS | sha256sum | cut -c1-16
+}
+# The packages of "system", each stamped from what its files come from (the sources, the
+# image steps that install them, the harvest itself), so a change to the desktop does not
+# make every machine download the themes or icon sets again. A source missing here would let
+# a changed package keep its version; debs/promote.sh then refuses it (same version, other
+# checksum), so a list too short shows at promotion.
+HARVEST_SRC="lib/common.sh debs/harvest.sh debs/harvest.py debs/packages.map debs/relocated.list debs/recipes/harvested.mk"
+declare -A SYSTEM_SRC=(
+    [kaizian-core]="bin files pkg packages branding chroot/desktop.sh chroot/system.sh"
+    [kaizian-desktop]="base bin files pkg packages compat previews skills branding chroot lib"
+    [kaizian-themes]="themes base/themes chroot/desktop.sh chroot/defaults.sh chroot/clean-themes.sh"
+    [kaizian-icon-themes]="chroot/defaults.sh"
+    [kaizian-plugins]="plugins chroot/defaults.sh"
+    [kaizian-snapshots]="files base/default/snapper chroot/system.sh"
+    [kaizian-boot-limine]="files base/default/boot debs/versions.env chroot/system.sh chroot/look.sh"
+    [kaizian]=""
+)
+# The wallpaper packages, one per theme (debs/own.list names them; the build checks the list
+# against the themes). Each is stamped from its wallpapers alone: Kaizian's own themes' folder
+# here, or the pinned release (BG_VER and BG_SHA in chroot/desktop.sh) for the others, and the
+# recipe. Not from the harvest's sources, which change often: the whole set is about 150 MB.
+WALLPAPERS=$(sed 's/#.*//' "$REPO/debs/own.list" | grep -o '^ *kaizian-wallpapers-[a-z0-9-]*' | tr -d ' ' || true)
+WALL_SRC="debs/recipes/kaizian-wallpapers debs/recipes/harvested.mk"
+wall_stamp() {   # wall_stamp <theme>
+    local as ae ac bs be bc
+    # shellcheck disable=SC2086
+    if [[ -d $REPO/themes/$1/backgrounds ]]; then stamp "themes/$1/backgrounds" $WALL_SRC; return; fi
+    # shellcheck disable=SC2086
+    read -r as ae ac < <(stamp $WALL_SRC)
+    read -r bs be bc < <(stamp_of -G '^BG_(VER|SHA)=' -- chroot/desktop.sh)
+    if ((ae >= be)); then echo "$as $ae $ac"; else echo "$bs $be $bc"; fi
+}
+system_stamps() {
+    local p s e c out=""
+    for p in kaizian-core kaizian-desktop kaizian-themes kaizian-icon-themes kaizian-plugins kaizian-snapshots kaizian-boot-limine kaizian; do
+        # shellcheck disable=SC2086
+        read -r s e c < <(stamp ${SYSTEM_SRC[$p]} $HARVEST_SRC "debs/recipes/$p")
+        out+="${out:+ }$p=$s@$e@$(own_commit "$c")"
+    done
+    for p in $WALLPAPERS; do
+        read -r s e c < <(wall_stamp "${p#kaizian-wallpapers-}")
+        out+=" $p=$s@$e@$(own_commit "$c")"
+    done
+    echo "$out"
+}
+
+PODMAN=${PODMAN:-sudo podman}
+# Rootless podman maps the container's root to the caller.
+owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
+HARVEST_DIR=${KAIZIAN_HARVEST_OUT:-$REPO/out/harvest}
+mkdir -p "$OUT" "$HARVEST_DIR"
+# Kaizian's own packages are built from the tree's files as the image takes them
+# (lib/tree-files.sh): what git tracks, without any tests/ folder, so ignored build output in a
+# working tree or a test folder never lands in a package the image's copy lacks.
+SRC_TREE=$REPO
+if ((${#apps[@]})); then
+    # shellcheck source=../lib/tree-files.sh
+    . "$REPO/lib/tree-files.sh"
+    SRC_TREE=$(mktemp -d "${TMPDIR:-/var/tmp}/kaizian-tree.XXXXXX")
+    trap 'rm -rf "$SRC_TREE"' EXIT
+    tree_export "$REPO" "$SRC_TREE" || die "could not copy the tree's files"
+fi
 for name in "${want[@]}"; do
-    mem=4g; jobs=3
+    mem=4g; jobs=3 stamp="" epoch="" commit="" stamps="" key=""
     [[ $name != quickshell ]] || { mem=8g; jobs=4; }
+    case $name in
+        settings|welcome) mem=2g; read -r stamp epoch commit < <(app_stamp "$name"); commit=$(own_commit "$commit") ;;
+        system)
+            mem=${KAIZIAN_SYSTEM_MEM:-2g}; stamps=$(system_stamps); key=$(harvest_key)
+            if [[ -n ${KAIZIAN_REUSE_HARVEST:-} ]]; then
+                [[ $key != dirty ]] || die "the harvest's sources have uncommitted changes: commit, or build without KAIZIAN_REUSE_HARVEST"
+                [[ -s $HARVEST_DIR/KEY && $(<"$HARVEST_DIR/KEY") == "$key" ]] ||
+                    die "$HARVEST_DIR holds no harvest of these sources (KEY $(cat "$HARVEST_DIR/KEY" 2>/dev/null || echo none), now $key): build without KAIZIAN_REUSE_HARVEST"
+                echo "== reusing the harvest in $HARVEST_DIR ($key)"
+            fi
+            for p in ${KAIZIAN_SYSTEM_ONLY:-}; do
+                [[ -v SYSTEM_SRC[$p] || " $WALLPAPERS " == *" $p "* ]] || die "KAIZIAN_SYSTEM_ONLY: $p is not a package of system"
+            done
+            ;;
+    esac
     echo "== $name"
     # Host networking: Kaizian's firewall denies routed traffic, so a bridged container has none.
-    sudo podman run --rm --network host --memory=$mem --memory-swap=$mem \
-        -v "$REPO/debs":/debs:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
-        -e JOBS=$jobs -e OWNER="$(id -u):$(id -g)" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
+    $PODMAN run --rm --network host --memory=$mem --memory-swap=$mem \
+        -v "$REPO/debs":/debs:ro -v "$SRC_TREE/apps":/apps:ro -v "$SRC_TREE":/repo:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
+        -v "$HARVEST_DIR":/harvest:Z -e KAIZIAN_HARVEST_KEY="$key" -e KAIZIAN_REUSE_HARVEST="${KAIZIAN_REUSE_HARVEST:-}" \
+        -e KAIZIAN_SYSTEM_ONLY="${KAIZIAN_SYSTEM_ONLY:-}" \
+        -e JOBS=$jobs -e OWNER="$owner" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
         -e KAIZIAN_GIT_COMMIT="$KAIZIAN_GIT_COMMIT" -e KAIZIAN_GIT_BRANCH="$KAIZIAN_GIT_BRANCH" \
+        -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" -e KAIZIAN_APP_COMMIT="$commit" -e KAIZIAN_STAMPS="$stamps" \
+        -e KAIZIAN_TREE="${KAIZIAN_TREE:-}" \
+        -e KAIZIAN_SHELL_DIR="${KAIZIAN_TREE:+$KAIZIAN_TREE/shell}" \
+        -e KAIZIAN_SETTINGS_DIR="${KAIZIAN_SETTINGS_DIR:-}" -e KAIZIAN_WELCOME_DIR="${KAIZIAN_WELCOME_DIR:-}" \
         "$DEBIAN_IMAGE" bash /debs/build.sh --inside "$name"
 done
 echo "== $OUT"

@@ -4,7 +4,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "omarchy.indicators"
+  moduleName: "kaizian.indicators"
 
   readonly property var defaultIndicatorEntries: [ "PasswordlessSudo", "PasswordlessLogin", "ScreenRecording", "RemoteSession", "Reminder", "NightLight", "Dnd", "StayAwake" ]
   readonly property var indicatorEntries: indicatorEntriesFromSettings(settings)
@@ -210,7 +210,7 @@ BarWidget {
   implicitHeight: orientationLoader.item ? orientationLoader.item.implicitHeight : 0
 
   ShellIpc {
-    target: "omarchy.indicators"
+    target: "kaizian.indicators"
 
     function refresh(): void {
       root.broadcast("refresh")
@@ -526,7 +526,9 @@ BarWidget {
 
     function injectProps() {
       var target = indicatorSource.item
-      if (!target) return
+      // A deferred call can land after the bar that held this widget is gone
+      // (switching to another bar): its ids no longer resolve then.
+      if (!target || !root) return
       if ("bar" in target) target.bar = root.bar
       if ("moduleName" in target) target.moduleName = indicatorId
       if ("settings" in target) target.settings = indicatorSettings

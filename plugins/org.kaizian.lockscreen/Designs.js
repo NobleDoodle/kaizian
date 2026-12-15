@@ -70,8 +70,8 @@ var DESIGNS = [
   { id: "panel", file: "Panel.qml", name: "Panel", description: "The Kaizian logo cut out of an accent panel", tags: ["cards", "type"], anim: true },
   // clip: the design's video is held on its first frame while locked and plays
   // through as the unlock, see UnlockClip.qml. One clip per design.
-  { id: "storm", file: "Storm.qml", name: "Storm", clip: true, description: "Calm ridge, the lightning is your unlock", tags: ["motion", "dark"], boot: true, bootKind: "clip", clipFile: "omarchy-storm.mp4", credit: "@yamzeight", anim: true },
-  { id: "eyes", file: "Eyes.qml", name: "Eyes", clip: true, description: "The eyes open up when you get in", tags: ["motion", "dark"], boot: true, bootKind: "clip", clipFile: "omarchy-eye.mp4", credit: "@yamzeight", anim: true },
+  { id: "storm", file: "Storm.qml", name: "Storm", clip: true, description: "Calm ridge, the lightning is your unlock", tags: ["motion", "dark"], boot: true, bootKind: "clip", clipFile: "kaizian-storm.mp4", credit: "@yamzeight", anim: true },
+  { id: "eyes", file: "Eyes.qml", name: "Eyes", clip: true, description: "The eyes open up when you get in", tags: ["motion", "dark"], boot: true, bootKind: "clip", clipFile: "kaizian-eye.mp4", credit: "@yamzeight", anim: true },
   { id: "river", file: "River.qml", name: "River", clip: true, description: "A painting that comes alive on unlock", tags: ["motion"], boot: true, bootKind: "clip", clipFile: "gruvbox-river.mp4", credit: "@yamzeight", anim: true },
   { id: "ticket", file: "Ticket.qml", name: "Ticket", description: "A boarding pass: the time departs, the password is the gate", tags: ["cards", "fun"] },
   { id: "marquee", file: "Marquee.qml", name: "Marquee", description: "Digits bigger than the screen, cut off at the bottom edge", tags: ["type"] },
@@ -93,7 +93,7 @@ var HIDDEN = [
   { id: "companion", file: "Companion.qml", name: "Companion", description: "Clock only, for secondary monitors", tags: [] }
 ]
 
-// Designs found in ~/.config/omarchy/lock-designs live on Service.userDesigns
+// Designs found in ~/.config/kaizian/lock-designs live on Service.userDesigns
 // and are passed in. Module state here is not shared between importing files
 // once the shell's load patch rewrites them, so it must not hold that list.
 function all(user) { return DESIGNS.concat(user || []) }
@@ -140,5 +140,5 @@ function fromUserFile(path) {
   var name = String(path).split("/").pop().replace(/\.qml$/, "")
   var id = "my-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
   var pretty = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[-_]+/g, " ")
-  return { id: id, name: pretty, description: "Custom design from ~/.config/omarchy/lock-designs", tags: ["custom"], path: "file://" + path }
+  return { id: id, name: pretty, description: "Custom design from ~/.config/kaizian/lock-designs", tags: ["custom"], path: "file://" + path }
 }

@@ -5,9 +5,9 @@ import { test } from "node:test"
 const root = new URL("../", import.meta.url)
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"))
 
-test("manifest publishes the Omission v1.2.1 plugin", () => {
+test("manifest publishes the msn-ctrl v1.2.1 plugin", () => {
   assert.equal(manifest.schemaVersion, 1)
-  assert.equal(manifest.id, "io.github.nobledoodle.omission")
+  assert.equal(manifest.id, "org.kaizian.msn-ctrl")
   assert.equal(manifest.version, "1.2.1")
   assert.deepEqual(manifest.kinds, ["overlay", "service", "bar-widget"])
   assert.equal(manifest.keepLoaded, true)

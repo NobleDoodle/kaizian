@@ -1,0 +1,4 @@
+#!/usr/bin/make -f
+# kaizian-snapshots: what debs/harvest.sh gathered from the image (debs/packages.map).
+P := kaizian-snapshots
+include $(KAIZIAN_DEBS)/recipes/harvested.mk

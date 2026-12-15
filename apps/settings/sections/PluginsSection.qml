@@ -158,7 +158,7 @@ Ui.SectionBody {
     // finished.
     var pending = {}
     for (var i = 0; i < items.length; i++)
-      if (items[i].firstParty !== true) pending[items[i].id] = true
+      if (items[i].firstParty !== true && items[i].system !== true) pending[items[i].id] = true
     page.checking = pending
     updateProc.running = true
   }
@@ -209,7 +209,7 @@ Ui.SectionBody {
   property string openPlugin: ""
 
   // Asked here rather than in a terminal, the way Apps asks for a new web app
-  // or TUI: `omarchy-plugin-add` takes every answer as an argument when given
+  // or TUI: `kaizian-plugin-add` takes every answer as an argument when given
   // all of them, so the window can ask in its own fields and still leave the
   // clone, the validation and the enabling to it. It shares the drill-in with
   // an open plugin — one page showing one subject.
@@ -368,7 +368,7 @@ Ui.SectionBody {
 
   // Counted over the plugins, not over the sweep's answers. The sweep walks
   // directories, and a directory is not a plugin: a backup left beside one —
-  // `.something.bak.20260910213514`, which `omarchy plugin remove` writes — is
+  // `.something.bak.20260910213514`, which `kaizian plugin remove` writes — is
   // fifty-eight commits behind whatever it was a copy of, and was counted as a
   // plugin needing an update that no row on the page offered.
   readonly property int updatesFound: {
@@ -426,7 +426,7 @@ Ui.SectionBody {
 
   // ============================================================== adding one
   //
-  // A form and not a terminal: `omarchy-plugin-add` prompts only for what it
+  // A form and not a terminal: `kaizian-plugin-add` prompts only for what it
   // was not given, so asked in fields it needs nothing back. What the
   // terminal did carry was the warning, which is the one thing here a reader
   // has to have read — so it is on screen, in the window's own words, above
@@ -443,7 +443,7 @@ Ui.SectionBody {
       Ui.FormField {
         id: urlField
         label: "Git URL"
-        placeholder: "https://github.com/acme/omarchy-weather"
+        placeholder: "https://github.com/acme/kaizian-weather"
         error: text.trim() === "" ? "Give it a git URL."
           : /\s/.test(text.trim()) ? "A git URL cannot contain spaces."
           // Refused before it is sent anywhere: the address would travel as
@@ -462,6 +462,9 @@ Ui.SectionBody {
         spacing: Style.space(10)
 
         ToggleSwitch {
+          // A pill whatever the theme's corners, as Palette.pillRadius says a
+          // value you can change is drawn; square, it read as a box outline.
+          rounded: true
           id: enableSwitch
           checked: page.addEnable
           foreground: Ui.Palette.foreground
@@ -500,10 +503,9 @@ Ui.SectionBody {
       Row {
         spacing: Style.space(10)
 
-        Button {
+        Ui.PillButton {
           id: addButton
           text: "Add plugin"
-          bordered: true
           enabled: urlField.error === "" && !page.working
           opacity: enabled ? 1 : 0.4
           foreground: Ui.Palette.foreground
@@ -832,10 +834,10 @@ Ui.SectionBody {
       onTriggered: { page.app.run(["plugin", "site", String(page.opened.id)]); page.app.hide() }
     }
 
-    // Only a plugin you installed can be removed; the built-in ones come back
-    // with the next Kaizian update anyway.
+    // Only a plugin you installed can be removed; the built-in ones and those that come with
+    // Kaizian (system: kaizian-plugins) come back with the next Kaizian update anyway.
     Ui.ActionRow {
-      visible: !searchHidden && page.opened !== null && page.opened.firstParty !== true
+      visible: !searchHidden && page.opened !== null && page.opened.firstParty !== true && page.opened.system !== true
       label: "Remove"
       description: "Deletes the plugin and its checkout. Kaizian lists what goes and asks in a terminal."
       buttonText: "Remove"

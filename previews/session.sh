@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The picture session: runs inside the sandbox bin/omarchy-theme-preview makes of a Kaizian
+# The picture session: runs inside the sandbox bin/kaizian-theme-preview makes of a Kaizian
 # system, on a private D-Bus, as a new account. Opens the same four windows once, then for every
 # theme: sets it the way the theme picker does, lets Theme Sync follow, reopens Files (GTK
 # reads its colors at start) in the same tile, checks that every window is where it was for
@@ -50,25 +50,25 @@ until_ok 10 "the headless output" eval 'hyprctl -j monitors | jq -e "any(.[]; .w
 
 # ---- the desktop -------------------------------------------------------------------------
 # A new account's first steps (chroot/desktop.sh desktop_user).
-mkdir -p ~/.local/state/omarchy/migrations
-for f in "$OMARCHY_PATH"/migrations/*.sh; do touch ~/.local/state/omarchy/migrations/"${f##*/}"; done
-omarchy-done mark first-run-user
-mkdir -p ~/.config/omarchy/themes ~/.config/btop/themes
-ln -snf ~/.local/state/omarchy/current/theme/btop.theme ~/.config/btop/themes/current.theme
+mkdir -p ~/.local/state/kaizian/migrations
+for f in "$KAIZIAN_PATH"/migrations/*.sh; do touch ~/.local/state/kaizian/migrations/"${f##*/}"; done
+kaizian-done mark first-run-user
+mkdir -p ~/.config/kaizian/themes ~/.config/btop/themes
+ln -snf ~/.local/state/kaizian/current/theme/btop.theme ~/.config/btop/themes/current.theme
 # Start on another theme than the first: setting a theme that is set already means its next
 # wallpaper, and the picture shows the first one.
 before=kaizian
-[[ $1 != "$before" ]] || before=$(cd "$OMARCHY_PATH/themes" && printf '%s\n' */ | tr -d / | grep -vxm1 kaizian)
-OMARCHY_THEME_HEADLESS=1 omarchy-theme-set "$before" > $S/log/theme.log 2>&1
+[[ $1 != "$before" ]] || before=$(cd "$KAIZIAN_PATH/themes" && printf '%s\n' */ | tr -d / | grep -vxm1 kaizian)
+KAIZIAN_THEME_HEADLESS=1 kaizian-theme-set "$before" > $S/log/theme.log 2>&1
 hyprctl reload >/dev/null
 
-# The shell as omarchy-launch-shell starts it, with a clock that stands still.
+# The shell as kaizian-launch-shell starts it, with a clock that stands still.
 clock=$(date -d '2026-06-09 10:08' +%s)
-LD_PRELOAD=$S/shim.so PREVIEW_CLOCK=$clock OMARCHY_SESSION_ID=preview \
-    OMARCHY_STARTUP_BACKGROUND=$(readlink -f ~/.local/state/omarchy/current/background) \
+LD_PRELOAD=$S/shim.so PREVIEW_CLOCK=$clock KAIZIAN_SESSION_ID=preview \
+    KAIZIAN_STARTUP_BACKGROUND=$(readlink -f ~/.local/state/kaizian/current/background) \
     QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QS_DISABLE_CRASH_HANDLER=1 \
-    quickshell -n -p "$OMARCHY_PATH/shell" > $S/log/shell.log 2>&1 &
-until_ok 30 "the shell's start" omarchy-shell shell ping
+    quickshell -n -p "$KAIZIAN_PATH/shell" > $S/log/shell.log 2>&1 &
+until_ok 30 "the shell's start" kaizian-shell shell ping
 sleep 3
 
 clients() { hyprctl -j clients | jq -c '[.[] | select(.mapped)]'; }
@@ -111,10 +111,12 @@ start plain plain -- "$HOME/Projects/tides/tides.sh"
 hyprctl eval 'hl.dispatch(hl.dsp.layout("preselect d"))' >/dev/null
 # (The listing runs with the stopped clock too: eza writes dates of another year differently.)
 echo "status is-interactive; and ./tides.sh; and LD_PRELOAD=$S/shim.so PREVIEW_CLOCK=$clock ls" > ~/.config/fish/config.fish
-start org.kaizian.terminal bash -c 'term org.kaizian.terminal Terminal fish'
+# Classes of their own: Kaizian floats its org.kaizian.terminal and org.kaizian.btop windows,
+# and these two are tiled.
+start org.kaizian.preview-terminal bash -c 'term org.kaizian.preview-terminal Terminal fish'
 focus plain
-start org.kaizian.btop bash -c 'term org.kaizian.btop btop env LD_PRELOAD=$0/shim.so PREVIEW_HOLD=$0/hold btop' $S
-focus org.kaizian.terminal
+start org.kaizian.preview-btop bash -c 'term org.kaizian.preview-btop btop env LD_PRELOAD=$0/shim.so PREVIEW_HOLD=$0/hold btop' $S
+focus org.kaizian.preview-terminal
 files
 say "windows: $(count)"
 
@@ -139,13 +141,13 @@ settled() {
     done
 }
 icons_follow() { hyprchroma icons status | jq -e --arg t "$1" '.active and .last_apply.slug == $t and .error == ""' >/dev/null; }
-first_wallpaper() { find -L ~/.local/state/omarchy/current/theme/backgrounds -maxdepth 1 -type f | sort |
+first_wallpaper() { find -L ~/.local/state/kaizian/current/theme/backgrounds -maxdepth 1 -type f | sort |
     grep -iEm1 '\.(jpe?g|png|gif|bmp|webp|mp4|m4v|mov|webm|mkv|avi)$'; }
 for theme in "$@"; do
     began=$SECONDS
-    OMARCHY_THEME_WAIT=1 omarchy-theme-set "$theme" >> $S/log/theme.log 2>&1 || fail "omarchy-theme-set $theme failed"
-    [[ $(< ~/.local/state/omarchy/current/theme.name) == "$theme" ]] || fail "the theme is not $theme"
-    [[ $(readlink ~/.local/state/omarchy/current/background) == "$(first_wallpaper)" ]] || fail "$theme: not its first wallpaper"
+    KAIZIAN_THEME_WAIT=1 kaizian-theme-set "$theme" >> $S/log/theme.log 2>&1 || fail "kaizian-theme-set $theme failed"
+    [[ $(< ~/.local/state/kaizian/current/theme.name) == "$theme" ]] || fail "the theme is not $theme"
+    [[ $(readlink ~/.local/state/kaizian/current/background) == "$(first_wallpaper)" ]] || fail "$theme: not its first wallpaper"
     hyprchroma >> $S/log/chroma.log 2>&1 || fail "Theme Sync failed on $theme"
     # On a busy machine its icon step can give up; the folders belong in the theme's color.
     for _ in 1 2 3; do
@@ -156,9 +158,9 @@ for theme in "$@"; do
     n=$(count)
     nautilus -q 2>/dev/null || true
     until_ok 15 "Files' exit" eval "((\$(count) < $n))"
-    focus org.kaizian.terminal
+    focus org.kaizian.preview-terminal
     files
-    focus org.kaizian.terminal      # its cursor does not blink
+    focus org.kaizian.preview-terminal      # its cursor does not blink
     sleep 4                         # the wallpaper's fade, the folder icons
     settled "$theme"
     [[ $(geometry) == "$want" ]] || { geometry; fail "$theme: the windows are not where they were"; }

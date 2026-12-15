@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Kaizian live session: the first notification after sign-in. Says that changes are lost
+# at shutdown, warns when memory is short, and offers the installer.
+set -uo pipefail
+
+logger -t kaizian-live "KAIZIAN-LIVE-SESSION-UP"
+mem_mib=$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)
+body="This is a live session: everything you change is kept in memory and lost at shutdown."
+urgency=normal
+if ((mem_mib < 3500)); then
+    body="$body This computer has $((mem_mib / 1024 + 1)) GiB of memory: the live session may run short. The \"Install Kaizian\" boot entry needs less."
+    urgency=critical
+    logger -t kaizian-live "low memory for a live session: ${mem_mib} MiB"
+fi
+# Wait for the desktop's notification service (up to 30 s).
+for _ in $(seq 60); do
+    busctl --user status org.freedesktop.Notifications >/dev/null 2>&1 && break
+    sleep 0.5
+done
+action=$(notify-send --app-name=Kaizian --urgency="$urgency" --icon=/usr/share/pixmaps/kaizian.png \
+    --action=install="Install Kaizian" --wait "Try Kaizian" "$body" 2>/dev/null)
+[[ $action == install ]] && exec kaizian-live-install
+exit 0

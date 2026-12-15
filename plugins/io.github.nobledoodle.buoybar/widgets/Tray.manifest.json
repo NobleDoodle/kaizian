@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.tray",
+  "id": "kaizian.tray",
   "name": "System tray",
   "version": "1.0.0",
   "author": "Kaizian",
@@ -17,7 +17,7 @@
     "category": "Status",
     "allowMultiple": false
   },
-  "omarchy": {
+  "kaizian": {
     "clonePaths": [
       {
         "source": "TrayModel.js",

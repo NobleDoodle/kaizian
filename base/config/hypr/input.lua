@@ -7,7 +7,7 @@
 --   input = {
 --     -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt.
 --     kb_layout = "us,dk,eu",
---     kb_options = "omarchy:shift_caps_compose,grp:alts_toggle",
+--     kb_options = "kaizian:shift_caps_compose,grp:alts_toggle",
 --
 --     -- Use a specific keyboard variant if needed (e.g. intl for international keyboards).
 --     kb_variant = "intl",
@@ -39,7 +39,7 @@
 --       disable_while_typing = false,
 --
 --       -- Left-click-and-drag with three fingers. Turn off Kaizian's
---       -- three-finger gestures with omarchy_default_gestures = false first.
+--       -- three-finger gestures with kaizian_default_gestures = false first.
 --       drag_3fg = 1,
 --
 --       -- Make taps only click: a tap followed by a touch-and-move no longer

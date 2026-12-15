@@ -1,6 +1,6 @@
 # Buoybar
 
-A floating Kaizian bar. It is a clone of the built-in `omarchy.bar` that sits
+A floating Kaizian bar. It is a clone of the built-in `kaizian.bar` that sits
 off every screen edge like a window does:
 
 - **Gap**: Hyprland's `general:gaps_out` on every anchored edge. The exclusive
@@ -26,7 +26,7 @@ power, plugin panels) and popup cards (so.den, tray menus) sit exactly where
 windows do: `general:gaps_out` below the bar, and toasts `gaps_out` from the
 right edge, flush with the bar and window borders. Two things make that work:
 
-- The bar window is flush with its screen edges, like `omarchy.bar`'s, and the
+- The bar window is flush with its screen edges, like `kaizian.bar`'s, and the
   card sits `gaps_out` inside it (the gap stays click-through). Shell panels
   drop from the bar window's far edge, so they now clear the card.
 - Buoybar sets the shell's `Style.gapsOut`, which Kaizian keeps at half of
@@ -42,7 +42,7 @@ Buoybar runs with the same host access as the built-in bar: it does not
 declare a `shell` property, so the host skips the sandboxed facade it gives
 replacement bars and `shell` resolves to the real shell root. Widgets that
 need the full host (so.den's tucked widgets, first-party panels) behave as
-they do under `omarchy.bar`. First-party widgets get a `bar` facade that
+they do under `kaizian.bar`. First-party widgets get a `bar` facade that
 forwards every host member (aliases and calls) except `barSize`.
 
 Shell-level readers of `shell.bar.barSize` (notification toasts, keyboard
@@ -53,21 +53,21 @@ Blur stays inside the rounded card with this layer rule in
 `~/.config/hypr/looknfeel.lua`:
 
 ```lua
-hl.layer_rule({ match = { namespace = "omarchy-bar" }, ignore_alpha = 0 })
+hl.layer_rule({ match = { namespace = "kaizian-bar" }, ignore_alpha = 0 })
 ```
 
 ## Install
 
 ```
-cp -a ~/Work/buoybar ~/.config/omarchy/plugins/io.github.nobledoodle.buoybar
-omarchy-shell shell rescanPlugins
-omarchy plugin enable io.github.nobledoodle.buoybar
-omarchy-restart-shell
+cp -a ~/Work/buoybar ~/.config/kaizian/plugins/io.github.nobledoodle.buoybar
+kaizian-shell shell rescanPlugins
+kaizian plugin enable io.github.nobledoodle.buoybar
+kaizian-restart-shell
 ```
 
 Restart the shell after switching bars: a hot swap to a replacement bar can
 leave it empty until the next shell start.
 
 The diff against the stock bar lives in
-`~/Work/buoybar_assets/buoybar-vs-omarchy-bar.patch`; re-apply it after Kaizian
+`~/Work/buoybar_assets/buoybar-vs-kaizian-bar.patch`; re-apply it after Kaizian
 updates `shell/plugins/bar/Bar.qml`.

@@ -1,0 +1,6 @@
+# Paths the image would put in /usr/local, and where Kaizian's packages put them instead
+# (Debian leaves /usr/local to the administrator): <image path> <packaged path>.
+# debs/harvest.py moves each one, with what is inside it, and rewrites every reference to it
+# in the packaged text files (whole paths only); the recipes of kaizian-settings and
+# kaizian-welcome rewrite the same. The build fails on a packaged /usr/local path this list
+# does not move. Empty since the sources name /usr themselves (ROADMAP 3A): keep it that way.

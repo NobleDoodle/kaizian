@@ -17,8 +17,8 @@ SUPPORTED_EXTENSIONS = {
 
 class TranscodeAction(GObject.GObject, Nautilus.MenuProvider):
     def _launch_transcode(self, paths):
-        wrapper = shutil.which("omarchy-launch-floating-terminal-with-presentation")
-        binary = shutil.which("omarchy-transcode")
+        wrapper = shutil.which("kaizian-launch-floating-terminal-with-presentation")
+        binary = shutil.which("kaizian-transcode")
         if not wrapper or not binary:
             return
 
@@ -78,8 +78,8 @@ class TranscodeAction(GObject.GObject, Nautilus.MenuProvider):
 
     def _tools_available(self):
         return bool(
-            shutil.which("omarchy-launch-floating-terminal-with-presentation")
-            and shutil.which("omarchy-transcode")
+            shutil.which("kaizian-launch-floating-terminal-with-presentation")
+            and shutil.which("kaizian-transcode")
         )
 
     def get_file_items(self, *args):

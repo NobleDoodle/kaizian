@@ -1,5 +1,5 @@
 # CLDR cardinal plural categories for whole counts, per Kaizian language
-# code, for omarchy-i18n. shell/Commons/Plural.js holds the same rules for
+# code, for kaizian-i18n. shell/Commons/Plural.js holds the same rules for
 # the shell, and i18n-test.sh keeps the two in agreement.
 
 def plural_category($code; $count):

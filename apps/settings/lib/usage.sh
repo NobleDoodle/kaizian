@@ -2,7 +2,7 @@
 #
 # What the coding agent on this machine has been spending.
 #
-# None of it is computed here. `omarchy-agent-usage-<provider>` already
+# None of it is computed here. `kaizian-agent-usage-<provider>` already
 # collects the whole picture — local transcript stats, the provider's own
 # authoritative rate limits, the fallbacks for machines with no transcripts —
 # and prints it as one display-ready record. Kaizian's agents panel reads
@@ -29,7 +29,7 @@ usage_provider() {
 usage_first_ready() {
   local provider
   for provider in "${USAGE_PROVIDERS[@]}"; do
-    command -v "omarchy-agent-usage-$provider" >/dev/null 2>&1 || continue
+    command -v "kaizian-agent-usage-$provider" >/dev/null 2>&1 || continue
     printf '%s' "$provider"
     return
   done
@@ -41,10 +41,10 @@ usage_first_ready() {
 usage_record() {
   local provider=${1:-}
   [[ -n $provider ]] || { echo '{}'; return; }
-  command -v "omarchy-agent-usage-$provider" >/dev/null 2>&1 || { echo '{}'; return; }
+  command -v "kaizian-agent-usage-$provider" >/dev/null 2>&1 || { echo '{}'; return; }
   # A longer bound than the other readers: this one can be reading a year of
   # transcripts on a first run.
-  emit_json "$(timeout 30 "omarchy-agent-usage-$provider" 2>/dev/null \
+  emit_json "$(timeout 30 "kaizian-agent-usage-$provider" 2>/dev/null \
     | head -c "$OMACONTROL_READ_MAX")" '{}'
 }
 
@@ -56,7 +56,7 @@ usage_state() {
   # Which providers this machine could show at all, for the picker.
   available=$(printf '%s\n' "${USAGE_PROVIDERS[@]}" \
     | while read -r name; do
-        command -v "omarchy-agent-usage-$name" >/dev/null 2>&1 && printf '%s\n' "$name"
+        command -v "kaizian-agent-usage-$name" >/dev/null 2>&1 && printf '%s\n' "$name"
       done | jq -Rc -s '[ split("\n")[] | select(length > 0) ]')
 
   jq -cn --arg provider "$provider" \
@@ -100,7 +100,7 @@ usage_cmd() {
       local provider=${1:-}
       [[ -n $provider ]] || provider=$(usage_provider)
       [[ -n $provider ]] || die "no agent usage provider on this machine"
-      timeout 60 "omarchy-agent-usage-$provider" --force >/dev/null 2>&1 ;;
+      timeout 60 "kaizian-agent-usage-$provider" --force >/dev/null 2>&1 ;;
     *) die "usage: omacontrol usage poll|refresh [provider]" ;;
   esac
 }

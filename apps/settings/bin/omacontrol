@@ -11,7 +11,7 @@
 #   devices.sh       per-device input settings (Hyprland's hl.device)
 #   monitors.sh      displays: resolution and scale, per screen (keyed by the
 #                    display's own description, not the connector it is in)
-#   shell_config.sh  ~/.config/omarchy/shell.json
+#   shell_config.sh  ~/.config/kaizian/shell.json
 #   compose.sh       ~/.XCompose
 #   plugins.sh       installed shell plugins
 #   menu.sh          the Kaizian menu definition: groups, actions, icon fonts
@@ -38,6 +38,28 @@
 #   state.sh         one JSON document assembled from all of the above
 
 set -uo pipefail
+# Debian keeps iw, ufw, smartctl and the like in /usr/sbin, which a user's PATH
+# leaves out unless the session adds it; Settings asks them for readings that
+# need no privileges (the signal in dBm, the firewall's state), so they must be
+# found however Settings was started.
+case ":$PATH:" in *:/usr/sbin:*) ;; *) PATH="$PATH:/usr/sbin" ;; esac
+case ":$PATH:" in *:/sbin:*) ;; *) PATH="$PATH:/sbin" ;; esac
+export PATH
+
+# KAIZIAN_SETTINGS_TRACE=<file>: one line per write when it starts and when it
+# ends (epoch seconds, then the arguments or the exit status), for the Settings
+# walk (tests/walk/settings-walk.py) to count the writes a control made. Writes
+# are what the window's apply queue and lockscreen calls run, marked OMACONTROL_WRITE=1;
+# reads and the pages' pollers are left out.
+if [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${OMACONTROL_WRITE:-} == 1 ]]; then
+  omacontrol_trace_start=$EPOCHREALTIME
+  printf '%s start %s\n' "$omacontrol_trace_start" "$*" >> "$KAIZIAN_SETTINGS_TRACE"
+  trap 'printf "%s end %s %s\n" "$EPOCHREALTIME" "$?" "$*" >> "$KAIZIAN_SETTINGS_TRACE"' EXIT
+elif [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${1:-} == state ]]; then
+  # State reads, beside the writes rather than among them: when each left and landed.
+  printf '%s start %s\n' "$EPOCHREALTIME" "$*" >> "${KAIZIAN_SETTINGS_TRACE%.log}-reads.log"
+  trap 'printf "%s end %s %s\n" "$EPOCHREALTIME" "$?" "$*" >> "${KAIZIAN_SETTINGS_TRACE%.log}-reads.log"' EXIT
+fi
 
 OMACONTROL_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
 # A detached update re-enters here, so this script has to be able to name

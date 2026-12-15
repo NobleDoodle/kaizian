@@ -4,8 +4,8 @@
 # older NVIDIA GPUs, leaving the mouse pointer invisible under Hyprland.
 # Skip the fix when the proprietary driver was configured: supported GPUs can
 # still use nouveau during installation before switching drivers on reboot.
-nvidia_config="${OMARCHY_NVIDIA_MODPROBE_CONFIG:-/etc/modprobe.d/nvidia.conf}"
-nouveau_driver="${OMARCHY_NOUVEAU_DRIVER_PATH:-/sys/bus/pci/drivers/nouveau}"
+nvidia_config="${KAIZIAN_NVIDIA_MODPROBE_CONFIG:-/etc/modprobe.d/nvidia.conf}"
+nouveau_driver="${KAIZIAN_NOUVEAU_DRIVER_PATH:-/sys/bus/pci/drivers/nouveau}"
 
 has_nouveau=0
 shopt -s nullglob

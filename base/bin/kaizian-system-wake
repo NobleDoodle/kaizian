@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# kaizian:summary=Wake displays and restore brightness after idle
+# kaizian:group=system
+# kaizian:name=wake
+# kaizian:examples=kaizian system wake
+
+kaizian-brightness-display on
+kaizian-brightness-keyboard restore
+kaizian-hyprland-monitor-clamshell >/dev/null 2>&1 || true

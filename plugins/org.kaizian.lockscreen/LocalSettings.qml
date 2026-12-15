@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// This plugin's own entry in ~/.config/omarchy/shell.json, read straight off
+// This plugin's own entry in ~/.config/kaizian/shell.json, read straight off
 // disk. Kaizian 4.0.3 stopped handing third-party plugins `shell.shellConfig`,
 // so without this every setting fell back to its default, and worse, every
 // write went out with an empty entry and replaced whatever else was saved
@@ -17,7 +17,7 @@ import Quickshell.Io
 Item {
   id: root
   property string pluginId: "org.kaizian.lockscreen"
-  property string path: Quickshell.env("HOME") + "/.config/omarchy/shell.json"
+  property string path: Quickshell.env("HOME") + "/.config/kaizian/shell.json"
   property var entry: ({})
   property bool loaded: false
   // Whether the bar layout in the file carries the plugin's lock icon, the
@@ -78,7 +78,7 @@ Item {
 
   // The one user file read through a FileView, on purpose: the first read has
   // to block (see above), and shell.json is the host's own settings file,
-  // which omarchy-shell reads the same way at every start -- a FIFO or a huge
+  // which kaizian-shell reads the same way at every start -- a FIFO or a huge
   // file there stops the host whether this plugin is installed or not.
   FileView {
     id: settingsFile

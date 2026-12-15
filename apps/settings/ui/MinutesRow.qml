@@ -10,7 +10,7 @@ Local.SettingRow {
   signal committed(int mins)
 
   readonly property int currentMinutes: Math.max(1, Math.round(seconds / 60))
-  readonly property int shownMinutes: minutesSlider.dragging ? Math.round(minutesSlider.liveValue) : effective
+  readonly property int shownMinutes: minutesSlider.adjusting ? Math.round(minutesSlider.liveValue) : effective
 
   // The slider runs 1..60 whole minutes, so a key press is a minute, and each
   // press builds on the last rather than on the value last read back — as does
@@ -18,16 +18,40 @@ Local.SettingRow {
   // makes its way back through the state.
   property int pending: currentMinutes
   property bool stepping: false
-  // What the state held when the write went out: an answer that is neither
-  // that nor what was asked for is the system disagreeing, and the row stops
-  // guessing.
-  property int basis: currentMinutes
+  // Every value the row has been between since it started guessing: what the
+  // state held then, and each step asked for since. Writes go out one at a
+  // time, so an answer in that span is an earlier step still landing; only one
+  // outside it is the system disagreeing, and the row then stops guessing
+  // rather than showing something that was refused. (One bound taken from the
+  // state at each step was not enough: a read could still be on its way for the
+  // step before, and its answer then fell outside and put that step back on
+  // screen although the newer one had been written.)
+  property int low: currentMinutes
+  property int high: currentMinutes
   readonly property int effective: stepping ? pending : currentMinutes
 
   onCurrentMinutesChanged: {
     if (!stepping) return
-    if (currentMinutes === pending || currentMinutes !== basis) stepping = false
+    settle.restart()
+    if (currentMinutes === pending || currentMinutes < low || currentMinutes > high) stepping = false
   }
+
+  // A safety net under the rule above: once nothing has been written or read
+  // back for 10 s, what the state says is the answer, whatever it is. (3 s was
+  // shorter than a Hyprland setting's re-read on a slow machine: the handle
+  // went back to where it started, then jumped to where it had been put.)
+  Timer {
+    id: settle
+    interval: 10000
+    onTriggered: if (minutesRow.stepping && minutesRow.currentMinutes !== minutesRow.pending) minutesRow.stepping = false
+  }
+
+  // For the Settings walk (tests/walk/settings-walk.py): what to drive and how.
+  readonly property string controlKind: "slider"
+  function testTarget() { return minutesSlider }
+  function testValue() { return minutesRow.shownMinutes }
+  function testRange() { return { from: 1, to: 60, step: 1 } }
+  function testState() { return { stepping: minutesRow.stepping, pending: minutesRow.pending, adjusting: minutesSlider.adjusting } }
 
   navKeys: [{ key: "\u2190\u2192", label: "Adjust" }]
 
@@ -35,8 +59,10 @@ Local.SettingRow {
     var wanted = Math.max(1, Math.min(60, Math.round(next)))
     if (wanted === minutesRow.effective) return
     minutesRow.pending = wanted
-    minutesRow.basis = minutesRow.currentMinutes
+    minutesRow.low = Math.min(minutesRow.stepping ? minutesRow.low : minutesRow.currentMinutes, minutesRow.currentMinutes, wanted)
+    minutesRow.high = Math.max(minutesRow.stepping ? minutesRow.high : minutesRow.currentMinutes, minutesRow.currentMinutes, wanted)
     minutesRow.stepping = true
+    settle.restart()
     minutesRow.committed(wanted)
   }
 
@@ -57,6 +83,7 @@ Local.SettingRow {
       minimum: 1
       maximum: 60
       value: minutesRow.effective
+      wheelCommitDelay: 400
       onReleased: function(v) { minutesRow.commit(v) }
     }
 

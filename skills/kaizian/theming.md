@@ -17,19 +17,19 @@ kaizian theme preview <name>    # Take the preview.png of a theme of your own (i
 ```
 
 Additional user backgrounds for any theme (stock or custom) go in
-`~/.config/omarchy/backgrounds/<theme-slug>/`.
+`~/.config/kaizian/backgrounds/<theme-slug>/`.
 
 A theme installed from a git repo keeps everything but what runs code: its
 `*.lua`, terminal configs, and `vscode.json` are regenerated from its
 `colors.toml` instead, and named on stderr.
 
 To change how Kaizian themes an app for every theme, write the template rather
-than the theme: `~/.config/omarchy/themed/<config-name>.tpl` overrides the
-built-in one. See `docs/theming.md` in Omarchy's repository (github.com/omacom/omarchy).
+than the theme: `~/.config/kaizian/themed/<config-name>.tpl` overrides the
+built-in one. See `/usr/share/kaizian/docs/theming.md`.
 
 ## Customizing a Stock Theme
 
-Never edit stock themes under `/usr/share/omarchy/themes/` — changes are lost
+Never edit stock themes under `/usr/share/kaizian/themes/` — changes are lost
 on update. Two safe options:
 
 **Overlay (preferred for small tweaks):** create a user theme directory with
@@ -37,8 +37,8 @@ the SAME slug containing only the files you want to change. When the theme is
 applied, the stock theme is copied first and your files win on top:
 
 ```bash
-mkdir -p ~/.config/omarchy/themes/catppuccin
-cp /usr/share/omarchy/themes/catppuccin/colors.toml ~/.config/omarchy/themes/catppuccin/
+mkdir -p ~/.config/kaizian/themes/catppuccin
+cp /usr/share/kaizian/themes/catppuccin/colors.toml ~/.config/kaizian/themes/catppuccin/
 # Edit the copied colors.toml, then re-apply:
 kaizian theme set catppuccin
 ```
@@ -47,8 +47,8 @@ kaizian theme set catppuccin
 variant:
 
 ```bash
-cp -r /usr/share/omarchy/themes/catppuccin ~/.config/omarchy/themes/catppuccin-custom
-# Edit ~/.config/omarchy/themes/catppuccin-custom/, then:
+cp -r /usr/share/kaizian/themes/catppuccin ~/.config/kaizian/themes/catppuccin-custom
+# Edit ~/.config/kaizian/themes/catppuccin-custom/, then:
 kaizian theme set catppuccin-custom
 ```
 
@@ -85,11 +85,11 @@ kaizian branding screensaver <image|text|reset>
 ## On Kaizian
 
 - Kaizian's themes are `kaizian` (the default), `joyful`, `verdant` and `scotch`, beside
-  Omarchy's; `kaizian theme list` shows them all.
+  the built-in ones that came from upstream; `kaizian theme list` shows them all.
 - Theme Sync (`org.kaizian.chroma`, the `hyprchroma` service; no bar icon) carries the theme
-  into apps Omarchy's templates don't reach: browsers, GTK and Qt apps, and more. Its options,
+  into apps the theme templates don't reach: browsers, GTK and Qt apps, and more. Its options,
   and the apps still on the old theme, are in `kaizian-settings themesync`.
-- `kaizian font set <name>` changes the monospace font everywhere: Kaizian patches Omarchy's
+- `kaizian font set <name>` changes the monospace font everywhere: Kaizian patches the desktop's
   fontconfig rule so the chosen font wins on Debian's fontconfig.
 - The boot screen is Kaizian's own Plymouth splash. Lockscreen Settings can switch it to one
   of its designs; any Plymouth change is rebuilt into the initramfs with

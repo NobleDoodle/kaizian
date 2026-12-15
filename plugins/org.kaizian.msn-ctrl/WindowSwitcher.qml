@@ -11,7 +11,7 @@ import "SwitcherModel.js" as SwitcherModel
 Item {
   id: root
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
 
@@ -30,7 +30,12 @@ Item {
   // Commands resolve through root-owned directories only, never the PATH the
   // shell inherited, so nothing earlier in that PATH can stand in for them.
   readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  readonly property var trustedEnvironment: ({ PATH: root.trustedPath })
+  // Every command runs through env with this PATH, so the command and all it
+  // starts resolve there. A Process environment never arrives on Qt 6.8
+  // (Debian 13), which cannot convert a JS object to its QVariantHash
+  // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
+  // with the shell's own PATH.
+  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   property string modelError: ""
 
   readonly property color transparentColor: Util.alpha(Commons.Color.background, 0)
@@ -284,12 +289,11 @@ Item {
     root.cancel()
     if (!live || !/^[0-9A-Fa-f]+$/.test(selectedStableId)) return
     Quickshell.execDetached({
-      command: [
+      command: root.trusted([
         "hyprctl", "eval",
         'hl.dispatch(hl.dsp.focus({ window = "stableid:' + selectedStableId + '" }))\n'
           + 'hl.dispatch(hl.dsp.window.bring_to_top())'
-      ],
-      environment: root.trustedEnvironment
+      ])
     })
   }
 

@@ -23,6 +23,9 @@
 # What is in it is checked, and the parts root acts on -- the .plymouth, and
 # the addon -- are root's own: see root-theme.sh.
 set -euo pipefail
+# pkexec hands over a bare PATH, without the sbin directories that hold
+# plymouth-set-default-theme and update-initramfs on Debian.
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 # shellcheck source=plymouth/root-theme.sh
 source "$(dirname "$0")/root-theme.sh"
 
@@ -48,13 +51,13 @@ limine_conf=/boot/limine.conf
 addon_name=kaizian-lockscreen.addon.efi
 need_rebuild=0
 
-# Each kernel's UKI is named after its package (omarchy_linux.efi for `linux`,
-# omarchy_linux-omarchy.efi for the Kaizian kernel that 4.0.4 migrated to,
-# omarchy_linux-t2.efi on T2 Macs), and 4.0.4 leaves the replaced kernel
+# Each kernel's UKI is named after its package (kaizian_linux.efi for `linux`,
+# kaizian_linux-kaizian.efi for the Kaizian kernel that 4.0.4 migrated to,
+# kaizian_linux-t2.efi on T2 Macs), and 4.0.4 leaves the replaced kernel
 # installed as a fallback. Pinning the old name attached the addon to a UKI
 # the machine no longer boots (issue #33), so every Kaizian UKI is covered.
 uki_dir=/boot/EFI/Linux
-uki_glob='omarchy_linux*.efi'
+uki_glob='kaizian_linux*.efi'
 
 # The addon directory beside every UKI that is currently installed.
 extra_dirs() {
@@ -67,41 +70,41 @@ stale_extra_dirs() {
   find "$uki_dir" -maxdepth 1 -name "$uki_glob.extra.d" -type d 2>/dev/null
 }
 
-# Paint the Limine screen the same color as the splash so the bootloader ->
-# plymouth handoff has no dark flash. Only the two color values are saved and
-# restored -- never a whole copy of limine.conf: the rest of the file (hash
-# pins, entries) moves on with every kernel update and rebuild, and restoring
-# a stale copy brings back a wrong UKI hash.
-limine_colors_save=$limine_conf.kaizian-lockscreen.colors
+# Paint the Limine menu the same color as the splash so the bootloader ->
+# plymouth handoff has no dark flash. Kaizian's limine-snapper-sync writes
+# limine.conf afresh after every kernel or initramfs change, from
+# /etc/kaizian/limine-look.conf, so an edit to limine.conf would not last:
+# the color goes into the override file it lays over the look instead. An
+# initramfs rebuild rewrites limine.conf through its post-update hook; without
+# one, the end of this script does.
+limine_colors=/etc/kaizian/limine-colors.conf
+limine_sync=/usr/sbin/limine-snapper-sync
+limine_changed=0
+
+# Files the Omarchy-era version left beside limine.conf.
+drop_legacy_limine_saves() {
+  rm -f "$limine_conf.kaizian-lockscreen.bak" "$limine_conf.kaizian-lockscreen.colors"
+}
+
+refresh_limine() {
+  [[ -x $limine_sync ]] || return 0
+  "$limine_sync" >/dev/null 2>&1 || echo "limine-snapper-sync failed; the boot menu keeps its old colors until the next kernel update" >&2
+}
 
 sync_limine_backdrop() {
-  local hex="$1"
-  [[ -f $limine_conf ]] || return 0
-  # Legacy full-file backup from older versions: keep only its color values.
-  if [[ -f $limine_conf.kaizian-lockscreen.bak && ! -f $limine_colors_save ]]; then
-    grep -E "^[[:space:]]*(backdrop|term_background):" "$limine_conf.kaizian-lockscreen.bak" > "$limine_colors_save" || true
-  fi
-  rm -f "$limine_conf.kaizian-lockscreen.bak"
-  [[ -f $limine_colors_save ]] || \
-    grep -E "^[[:space:]]*(backdrop|term_background):" "$limine_conf" > "$limine_colors_save" || true
-  sed -i -E "s/^([[:space:]]*backdrop:[[:space:]]*).*/\\1$hex/" "$limine_conf"          # sec-ok: hex validated on entry
-  sed -i -E "s/^([[:space:]]*term_background:[[:space:]]*).*/\\1$hex/" "$limine_conf"   # sec-ok: hex validated on entry
+  local hex="${1:0:6}"
+  drop_legacy_limine_saves
+  mkdir -p "$(dirname "$limine_colors")"
+  printf '# Written by the lock screen'"'"'s boot screen step; removed with Kaizian'"'"'s own boot screen.\nbackdrop: %s\nterm_background: %s\n' \
+    "$hex" "$hex" > "$limine_colors"   # sec-ok: hex validated on entry
+  chmod 0644 "$limine_colors"
+  limine_changed=1
 }
 restore_limine_backdrop() {
-  if [[ -f $limine_conf.kaizian-lockscreen.bak && ! -f $limine_colors_save ]]; then
-    grep -E "^[[:space:]]*(backdrop|term_background):" "$limine_conf.kaizian-lockscreen.bak" > "$limine_colors_save" || true
-  fi
-  rm -f "$limine_conf.kaizian-lockscreen.bak"
-  [[ -f $limine_colors_save && -f $limine_conf ]] || { rm -f "$limine_colors_save"; return 0; }
-  local backdrop term_bg
-  backdrop=$(awk -F: '/^[[:space:]]*backdrop:/ {gsub(/[[:space:]]/,"",$2); print $2; exit}' "$limine_colors_save")
-  term_bg=$(awk -F: '/^[[:space:]]*term_background:/ {gsub(/[[:space:]]/,"",$2); print $2; exit}' "$limine_colors_save")
-  # Same rule as on install: only plain hex colors go into the sed below.
-  [[ $backdrop =~ ^#?[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$ ]] || backdrop=""
-  [[ $term_bg =~ ^#?[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$ ]] || term_bg=""
-  [[ -n $backdrop ]] && sed -i -E "s/^([[:space:]]*backdrop:[[:space:]]*).*/\\1$backdrop/" "$limine_conf"   # sec-ok: hex validated above
-  [[ -n $term_bg ]] && sed -i -E "s/^([[:space:]]*term_background:[[:space:]]*).*/\\1$term_bg/" "$limine_conf"   # sec-ok: hex validated above
-  rm -f "$limine_colors_save"
+  drop_legacy_limine_saves
+  [[ -e $limine_colors ]] || return 0
+  rm -f "$limine_colors"
+  limine_changed=1
 }
 
 # A theme never arrives as a path or a directory for root to open: a path is
@@ -182,7 +185,7 @@ install_quit_dropin() {
 
 case $mode in
   addon)
-    receive_theme omarchy-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
+    receive_theme kaizian-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
     installed=0
     if [[ -n $(extra_dirs) ]]; then
       build_addon "$work/theme" "$work/$addon_name" || { echo "Could not build the boot screen addon" >&2; exit 1; }
@@ -203,13 +206,13 @@ case $mode in
     # The shutdown half: plymouth-reboot/poweroff run plymouthd from the root
     # fs, which never sees the addon, so a live copy of the theme goes there
     # too and becomes the default. plymouthd reads it directly -- no rebuild.
-    install_theme "$theme_root/omarchy-boot" replace
-    plymouth-set-default-theme omarchy-boot
+    install_theme "$theme_root/kaizian-boot" replace
+    plymouth-set-default-theme kaizian-boot
     ;;
   theme)
-    receive_theme omarchy-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
-    install_theme "$theme_root/omarchy-boot" replace
-    plymouth-set-default-theme omarchy-boot
+    receive_theme kaizian-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
+    install_theme "$theme_root/kaizian-boot" replace
+    plymouth-set-default-theme kaizian-boot
     install_quit_dropin
     [[ -n $bg_hex ]] && sync_limine_backdrop "${bg_hex#\#}"
     need_rebuild=1
@@ -220,13 +223,13 @@ case $mode in
       rm -f "$extra_dir/$addon_name" "$extra_dir/lockscreen.addon.efi"
       rmdir "$extra_dir" 2>/dev/null || true
     done < <(stale_extra_dirs)
-    receive_theme omarchy.plymouth || { echo "Refusing the theme: not the stock theme as the plugin packs it" >&2; exit 1; }
-    install_theme "$theme_root/omarchy" merge
-    plymouth-set-default-theme omarchy
+    receive_theme kaizian.plymouth || { echo "Refusing the theme: not the stock theme as the plugin packs it" >&2; exit 1; }
+    install_theme "$theme_root/kaizian" merge
+    plymouth-set-default-theme kaizian
     # Only rebuild when a theme was actually baked in by the old flow;
     # removing the addon alone restores stock instantly.
-    if [[ -d $theme_root/omarchy-boot ]]; then
-      rm -rf "$theme_root/omarchy-boot"
+    if [[ -d $theme_root/kaizian-boot ]]; then
+      rm -rf "$theme_root/kaizian-boot"
       need_rebuild=1
     fi
     rm -f "$quit_dropin"
@@ -242,8 +245,8 @@ case $mode in
       rmdir "$extra_dir" 2>/dev/null || true
     done < <(stale_extra_dirs)
     plymouth-set-default-theme kaizian
-    if [[ -d $theme_root/omarchy-boot ]]; then
-      rm -rf "$theme_root/omarchy-boot"
+    if [[ -d $theme_root/kaizian-boot ]]; then
+      rm -rf "$theme_root/kaizian-boot"
       need_rebuild=1
     fi
     rm -f "$quit_dropin"
@@ -259,9 +262,10 @@ esac
 if [[ $need_rebuild == 1 ]]; then
   if command -v update-initramfs >/dev/null 2>&1; then
     update-initramfs -u -k all
-  elif command -v limine-mkinitcpio >/dev/null 2>&1; then
-    limine-mkinitcpio
   else
-    mkinitcpio -P
+    echo "update-initramfs is missing: the boot splash changes at the next kernel update" >&2
+    if [[ $limine_changed == 1 ]]; then refresh_limine; fi
   fi
+elif [[ $limine_changed == 1 ]]; then
+  refresh_limine
 fi

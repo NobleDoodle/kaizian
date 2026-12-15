@@ -5,10 +5,10 @@ and dictation. A standalone Quickshell app like Settings (`qs -p /usr/share/kaiz
 started by `kaizian-welcome`), with a launcher entry and no bar widget.
 
 - `bin/welcome-state` reads the current defaults and what is installed (read-only JSON).
-- Every choice runs the same command the Setup menu uses (`omarchy-default-browser`,
+- Every choice runs the same command the Setup menu uses (`kaizian-default-browser`,
   `-files`, `-terminal`, `-shell`, `-editor`, `-agent`, `-dictation`); one that needs installing
   opens a terminal for the password, and Welcome waits until the choice has taken.
-- First login opens it once (Omarchy's first-run welcome step, patch 18); finishing writes
+- First login opens it once (the first-run welcome step, `install/user/first-run/welcome.sh`); finishing writes
   `~/.local/state/kaizian/welcome-done`. `kaizian-welcome` opens it any time.
 - `LockupStacked.qml` and `LockupRow.qml` are the Kaizian mark with the full wordmark, in the
   active theme's accent and text colors. They are generated: after changing the artwork, run

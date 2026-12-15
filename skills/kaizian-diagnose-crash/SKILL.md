@@ -76,7 +76,7 @@ and private documents. Write it to a fresh `mktemp` path rather than a predictab
 shared one, and delete it when you are done — never leave it lying in `/tmp`.
 
 Debian's debuginfod covers packages from Debian's archive. The pieces Kaizian builds itself
-(`/usr/share/kaizian/pkg` maps them as `build`: Omacalc, Omawrite, Aether, Herdr, ttfx...)
+(`/usr/share/kaizian/pkg` maps them as `build`: kaizian-calc, kaizian-write, Aether, Herdr, ttfx...)
 and vendor packages have no symbols there. Many packages publish no debug symbols. When frames stay unresolved, say so —
 never invent function names to fill the gap. An unsymbolized stack still has
 shape: which library each frame belongs to, and whether the crash came from a
@@ -106,9 +106,9 @@ silence notifications for **that one program**, and never run it unprompted. Say
 how to lift it in the same breath, so it is not a one-way door.
 
 ```bash
-omarchy-crash-mute '<program>'        # silence it
-omarchy-crash-mute '<program>' off    # let it speak again
-omarchy-crash-mute                    # list what is muted
+kaizian-crash-mute '<program>'        # silence it
+kaizian-crash-mute '<program>' off    # let it speak again
+kaizian-crash-mute                    # list what is muted
 ```
 
 Pass the `binary:` path from the crash facts, or the `process:` name where no
@@ -134,5 +134,5 @@ _Trigger > Toggle > Crash Capture_.
 Most application crashes are upstream bugs in those applications, not Kaizian's
 doing. In the minority of cases where the cause really does sit within Kaizian's
 or Omarchy's sphere of control (a Debian version Kaizian picked, one of its patches, the shell), follow the kaizian-contribute skill
-(`$OMARCHY_PATH/default/agents/skills/kaizian-contribute/SKILL.md`) before
+(`$KAIZIAN_PATH/default/agents/skills/kaizian-contribute/SKILL.md`) before
 offering to file anything.

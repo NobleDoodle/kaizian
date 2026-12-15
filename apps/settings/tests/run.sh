@@ -6,15 +6,15 @@ set -u
 APP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 T=$(mktemp -d) || exit 1
 trap 'rm -rf "$T"' EXIT
-mkdir -p "$T"/{bin,home,run,tmp,pam.d,omarchy/default/omarchy}
+mkdir -p "$T"/{bin,home,run,tmp,pam.d,kaizian/default/kaizian}
 chmod 700 "$T/run"
 fails=0 count=0
 
 stub() { printf '#!/bin/bash\n%s\n' "$2" >"$T/bin/$1"; chmod +x "$T/bin/$1"; }
 om() {
   env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
-    LANG=C.UTF-8 TZ=UTC USER=tester OMARCHY_PATH="$T/omarchy" OMACONTROL_PAM_DIR="$T/pam.d" \
-    OMACONTROL_READ_DRAIN=0.2 bash "$APP/bin/omacontrol" "$@"
+    LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" OMACONTROL_PAM_DIR="$T/pam.d" \
+    KAIZIAN_SNAPSHOT_LIST="$T/snapshots" KAIZIAN_SNAPSHOT_BYTES="$T/snapshots-bytes" OMACONTROL_READ_DRAIN=0.2 bash "$APP/bin/omacontrol" "$@"
 }
 is() { # <what> <expected> <actual>
   count=$((count + 1))
@@ -28,11 +28,11 @@ launched() {
   cat "$T/launched" 2>/dev/null; rm -f "$T/launched"
 }
 
-for c in omarchy-launch-floating-terminal-with-presentation xdg-open; do
+for c in kaizian-launch-floating-terminal-with-presentation xdg-open; do
   stub "$c" "printf '%s' \"\$*\" >'$T/launched'"
 done
-for c in omarchy omarchy-shell omarchy-default-browser hyprctl upower nmcli voxtype omarchy-toggle-idle \
-         omarchy-cmd-present omarchy-toggle-nightlight ss ufw docker lsblk findmnt sudo curl; do
+for c in kaizian kaizian kaizian-shell kaizian-default-browser hyprctl upower nmcli voxtype kaizian-toggle-idle \
+         kaizian-cmd-present kaizian-toggle-nightlight ss ufw docker lsblk findmnt sudo curl; do
   stub "$c" 'exit 1'
 done
 stub fastfetch "echo '[]'"
@@ -52,7 +52,7 @@ stub apt 'case "$*" in *--upgradable*)
   echo "bash/stable-updates 6 amd64 [upgradable from: 5]" ;;
 esac'
 stub systemctl '[[ $* == "is-active ssh.service" && -e '"$T"'/ssh-on ]] && echo active || echo inactive'
-cat >"$T/omarchy/default/omarchy/omarchy-menu.jsonc" <<'MENU'
+cat >"$T/kaizian/default/kaizian/kaizian-menu.jsonc" <<'MENU'
 { "setup.security.fingerprint": {"label":"Fingerprint","when":"true","action":"true"},
   "setup.security.fido2": {"label":"Fido2","action":"true"},
   "setup.security.sshd": {"label":"SSHD","action":"true"},
@@ -85,7 +85,14 @@ is "Overview's updates" '["0.1.0-alpha","test",3,["hyprland","kaizian-hyprbars"]
 om packages update; is "update runs kaizian-update" "kaizian-update" "$(launched)"
 om packages conffiles; is "conffiles looks for dpkg's copies" yes "$([[ $(launched) == *dpkg-dist*ucf-dist* ]] && echo yes)"
 om disk snapshot; is "snapshot goes through snapper and Limine" yes \
-  "$([[ $(launched) == *"snapper -c root create"*"/usr/local/sbin/limine-snapper-sync" ]] && echo yes)"
+  "$([[ $(launched) == *"snapper -c root create"*"/usr/sbin/limine-snapper-sync" ]] && echo yes)"
+# Snapper's own list needs root: Settings reads limine-snapper-sync's list, old or new form.
+printf '12\tSnapshot 12 (apt transaction \xc2\xb7 2026-12-08 10:11)\t2026-12-08 10:11:12\tpre\tapt transaction\n1\tSnapshot 1 (Fresh install \xc2\xb7 2026-12-07 09:00)\n' >"$T/snapshots"
+is "snapshots from limine-snapper-sync's list" '[["12","pre","2026-12-08 10:11:12","apt transaction"],["1","","2026-12-07 09:00","Fresh install"]]' \
+  "$(om disk poll | jq -c '[.snapshots[] | [.number, .kind, .date, .description]]')"
+echo 3221225472 >"$T/snapshots-bytes"
+is "snapshot size from limine-snapper-sync's count, without root" 3221225472 \
+  "$(om disk breakdown | jq -r '.[] | select(.label == "Snapshots") | .bytes')"
 
 echo "== Security"
 signin() { om security poll | jq -c '.signIn | [.fingerprint.active, .fido2.active, .sshd.active]'; }
@@ -116,8 +123,8 @@ om nvim set number true 2>/dev/null
 is "and no init.lua is put beside it" init.vim "$(ls "$nv")"
 
 echo "== Plugins"
-stub omarchy 'echo "[{\"id\":\"a.one\",\"name\":\"One\",\"enabled\":true},{\"id\":\"b.two\",\"name\":\"Two\"}]"'
-p="$T/home/.config/omarchy/plugins"
+stub kaizian 'echo "[{\"id\":\"a.one\",\"name\":\"One\",\"enabled\":true},{\"id\":\"b.two\",\"name\":\"Two\"}]"'
+p="$T/home/.config/kaizian/plugins"
 for pair in "a.one git@github.com:acme/one.git" "b.two https://user:secret@example.com/acme/two.git"; do
   d=$p/${pair%% *}; mkdir -p "$d"
   echo "{\"id\":\"${pair%% *}\",\"version\":\"1.2\",\"author\":\"Acme\"}" >"$d/manifest.json"
@@ -144,6 +151,83 @@ pv() { # <Theme Sync's preview JSON>: the Reversal card's folder
 is "the folder Theme Sync recolored" "$T/drawn/folder.svg" \
   "$(pv "{\"sets\":{\"reversal\":{\"base\":\"Reversal\",\"icons\":{\"places/folder\":\"$T/drawn/folder.svg\"}}}}")"
 is "the set's own without Theme Sync's list" "$ic/places/scalable/folder.svg" "$(pv '{}')"
+
+echo "== Drawn without a GPU"
+# The Effects page grays out Blur and Shadow while the session has the lighter look.
+# The flag itself (state hypr needs a compositor to answer at all).
+sw() {
+  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_RUNTIME_DIR="$T/run" HYPRLAND_INSTANCE_SIGNATURE=test-sig \
+    bash -c 'source "$1/lib/state.sh"; software_rendering_look' _ "$APP"
+}
+is "the flag is in the hypr slice" yes "$(grep -q '"software-rendering": $software' "$APP/lib/state.sh" && echo yes)"
+is "a GPU session" false "$(sw)"
+mkdir -p "$T/run/hypr/test-sig" && touch "$T/run/hypr/test-sig/kaizian-software-rendering"
+is "a session drawn on the CPU" true "$(sw)"
+mkdir -p "$T/home/.local/state/kaizian/toggles" && touch "$T/home/.local/state/kaizian/toggles/animations-without-gpu"
+is "animations turned back on lifts it" false "$(sw)"
+rm -rf "$T/run/hypr" "$T/home/.local/state/kaizian/toggles"
+
+echo "== The layout and a saved workspace default"
+# A tiled default (Super + L's, loaded after looknfeel) follows the Layout row; a
+# floating one is left alone.
+follow() {
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" \
+    bash -c 'OMACONTROL_LIB=$1/lib; source "$1/lib/core.sh"; source "$1/lib/hypr.sh"; hypr_layout_default_follow "$2"' _ "$APP" "$1"
+  cat "$T/home/.local/state/kaizian/workspace-layouts/default.lua"
+}
+mkdir -p "$T/home/.local/state/kaizian/workspace-layouts"
+echo 'o.workspace_mode({ default = "dwindle" })' >"$T/home/.local/state/kaizian/workspace-layouts/default.lua"
+is "a tiled default follows" 'o.workspace_mode({ default = "master" })' "$(follow master)"
+echo 'o.workspace_mode({ default = "floating" })' >"$T/home/.local/state/kaizian/workspace-layouts/default.lua"
+is "a floating default stays" 'o.workspace_mode({ default = "floating" })' "$(follow scrolling)"
+rm -rf "$T/home/.local/state/kaizian/workspace-layouts"
+
+echo "== Wi-Fi list on Debian 13's NetworkManager"
+# nmcli 1.52 has no BAND field and fails the whole list when it is asked for; the band
+# comes from FREQ. A stand-in that answers as 1.52 does, iw left out.
+cat >"$T/bin/nmcli" <<'NM'
+#!/bin/bash
+args=" $* "
+[[ $args == *",BAND"* ]] && { echo "Error: 'device wifi': invalid field 'BAND'" >&2; exit 2; }
+case $args in
+  *" -f WIFI general status "*) echo enabled ;;
+  *" -f DEVICE,TYPE,STATE dev status "*) printf 'wlo1:wifi:connected\np2p-dev-wlo1:wifi-p2p:disconnected\n' ;;
+  *" -f NAME,TYPE con show "*) echo 'Home:802-11-wireless' ;;
+  *" dev wifi list "*) printf '*:Home:92:WPA2:14\\:59\\:C0\\:A9\\:C9\\:B7:5260 MHz\n :Home:80:WPA2:14\\:59\\:C0\\:A9\\:C9\\:B8:2462 MHz\n :Cafe:40::AA\\:BB\\:CC\\:DD\\:EE\\:FF:6115 MHz\n' ;;
+  *) exit 1 ;;
+esac
+NM
+chmod +x "$T/bin/nmcli"
+is "the networks list, with bands from the frequency" '[["Home",true,"5 GHz"],["Cafe",false,"6 GHz"]]' \
+  "$(om wifi poll 2>/dev/null | jq -c '[.networks[] | [.ssid, .active, .band]]' 2>/dev/null)"
+stub nmcli 'exit 1'
+
+echo "== Gradient: the bar and the dock each have their own switch"
+sj="$T/home/.config/kaizian/shell.json"
+mkdir -p "$(dirname "$sj")"; [[ -f $sj ]] || echo '{"appearance":{"gradient":true}}' >"$sj"
+om set gradient-dock false >/dev/null 2>&1; om set gradient-bar true >/dev/null 2>&1
+is "dock off, bar on, the global switch untouched" "false true true" \
+  "$(jq -r '[.appearance.gradientDock, .appearance.gradientBar, .appearance.gradient] | map(tostring) | join(" ")' "$sj")"
+is "accent tint off until set, then on" "false true" \
+  "$(printf "%s " "$(jq -r '.appearance.gradientAccent // false' "$sj")"; om set gradient-accent true >/dev/null 2>&1; jq -r '.appearance.gradientAccent' "$sj")"
+
+echo "== Defaults > Dictation: off with no backend file, Voxtype's files reported"
+stub kaizian-default-dictation 'exit 1'
+menu="$T/kaizian/default/kaizian/kaizian-menu.jsonc"; cp "$menu" "$menu.keep"
+{ echo '{'; grep -E '^  "setup\.default\.dictation' "$APP/../../base/default/kaizian/kaizian-menu.jsonc" | sed '$ s/,$//'; echo '}'; } >"$menu"
+mkdir -p "$T/home/.local/share/voxtype"; head -c 4096 /dev/zero >"$T/home/.local/share/voxtype/blob"
+is "the Off entry is current, and Voxtype's data counts as files to delete" "off true" \
+  "$(om state groups 2>/dev/null | jq -r '.groups.dictation | "\(.current) \(.voxtype.bytes >= 4096)"' 2>/dev/null)"
+rm -rf "$T/home/.local/share/voxtype"; rm -f "$T/bin/kaizian-default-dictation"; mv -f "$menu.keep" "$menu"
+
+echo "== Reverse workspace swipe"
+lua="$T/home/.config/hypr/omacontrol.lua"
+mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"
+om set workspace-swipe-reversed true >/dev/null 2>&1
+is "on: Kaizian's left/right swipes are unset and go the other way" "2 1 1" \
+  "$(grep -c 'action = "unset"' "$lua" 2>/dev/null) $(grep -cF 'direction = "left", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r+1" }))' "$lua" 2>/dev/null) $(grep -cF 'direction = "right", action = function() hl.dispatch(hl.dsp.window.move({ workspace = "r-1" }))' "$lua" 2>/dev/null)"
+om reset workspace-swipe-reversed >/dev/null 2>&1
+is "reset: Kaizian's own swipes again" "0" "$(grep -c 'Workspace swipes reversed' "$lua" 2>/dev/null || true)"
 
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do

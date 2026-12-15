@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kaizian installer, started by the Kaizian ISO. Like Omarchy's ISO it installs
+# Kaizian installer, started by the Kaizian ISO. It installs
 # offline: the whole system was built when the ISO was (image/build.sh) and is
 # unpacked onto the disk; only per-machine steps run here (chroot/machine.sh).
 # From another live system: ROOTFS_IMAGE=/path/rootfs.squashfs sudo ./install.sh
@@ -318,7 +318,7 @@ EOF
 # --------------------------------------------------------------------------------------
 log "Preparing the chroot..."
 mkdir -p "$TARGET/opt/kaizian-installer"
-tar -C "$SCRIPT_DIR" --exclude=.git --exclude=tests --exclude=extras-bin -cf - . | tar -C "$TARGET/opt/kaizian-installer" -xf -
+tar -C "$SCRIPT_DIR" --exclude=.git --exclude=tests -cf - . | tar -C "$TARGET/opt/kaizian-installer" -xf -
 
 USER_HASH=$(printf '%s' "$USERPASS" | openssl passwd -6 -stdin)
 unset USERPASS

@@ -1,0 +1,5 @@
+# Packaged files a machine redraws for its display after install (kaizian-art-sync, run by
+# kaizian-desktop's postinst and kaizian-art.service), so they differ from the package as
+# shipped. One path per line. debs/check-system.sh leaves them out of its comparison;
+# chroot/system.sh system_check leaves them out of dpkg --verify.
+/usr/share/kaizian/default/plymouth/shutdown.png

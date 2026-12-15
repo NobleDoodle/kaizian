@@ -19,6 +19,15 @@ Item {
   property real knobSize: Math.max(14, Math.round(Style.spacing.controlHeight * 0.38))
   property real liveValue: value
 
+  // How long the wheel waits after its last notch before it reports a release.
+  // 0 (the panels' volume and brightness) reports every notch at once; a
+  // settings window whose every release is a write sets a delay, so a burst of
+  // notches is one write of where the wheel stopped.
+  property int wheelCommitDelay: 0
+  // A drag in progress, or wheel notches not reported yet: the handle shows
+  // liveValue, not value, until it is over.
+  readonly property bool adjusting: dragging || wheelTimer.running
+
   // macOS-style notches. When > 1, that many evenly-spaced tick marks are cut
   // into the track (drawn in the panel background color, so only the part
   // crossing the track shows). Purely visual — snapping is the caller's job via
@@ -26,7 +35,20 @@ Item {
   property int tickCount: 0
   property color tickColor: bar ? bar.background : Commons.Color.background
 
-  onValueChanged: if (!dragging) liveValue = value
+  onValueChanged: if (!adjusting) liveValue = value
+
+  // The track in window coordinates, for tests that drive the slider with a
+  // real pointer (tests/walk/settings-walk.py). Read-only.
+  function trackGeometry() {
+    var p = track.mapToItem(null, 0, 0)
+    return { x: p.x, y: p.y, width: track.width, height: track.height, mirrored: root.mirrored }
+  }
+
+  Timer {
+    id: wheelTimer
+    interval: Math.max(1, root.wheelCommitDelay)
+    onTriggered: root.released(root.liveValue)
+  }
 
   signal moved(real value)
   signal released(real value)
@@ -152,14 +174,26 @@ Item {
       root.dragging = false
       root.liveValue = root.value
     }
+    // One step per notch. A wheel's notch is 120 units of angleDelta, and it
+    // can arrive as several smaller events (high-resolution wheels, touchpads,
+    // Hyprland's own scroll events): counting events as steps moved a slider
+    // six steps for one notch. Partial notches add up; turning back starts over.
+    property real wheelRemainder: 0
     onWheel: function(wheel) {
-      if (wheel.angleDelta.y === 0) return
-      var delta = wheel.angleDelta.y > 0 ? root.step : -root.step
+      var dy = wheel.angleDelta.y
+      if (dy === 0) return
+      if ((dy > 0) !== (wheelRemainder > 0) && wheelRemainder !== 0) wheelRemainder = 0
+      wheelRemainder += dy
+      var notches = wheelRemainder > 0 ? Math.floor(wheelRemainder / 120) : Math.ceil(wheelRemainder / 120)
+      if (notches === 0) return
+      wheelRemainder -= notches * 120
+      var delta = notches * root.step
       var next = Math.max(root.minimum, Math.min(root.maximum, root.liveValue + delta))
       if (root.integer) next = Math.round(next)
       root.liveValue = next
       root.moved(next)
-      root.released(next)
+      if (root.wheelCommitDelay > 0) wheelTimer.restart()
+      else root.released(next)
     }
   }
 }

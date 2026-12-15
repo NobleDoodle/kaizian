@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sublime Text (Omarchy: sublime-text-4) from Sublime's own apt repository, without adding
+# Sublime Text (upstream package: sublime-text-4) from Sublime's own apt repository, without adding
 # it to apt: Debian 13's sqv rejects Sublime's key (its subkey binding is SHA-1), so apt
 # can't use the repository at all. GnuPG still checks it: the signed InRelease is verified
 # against the pinned key, the package index against the InRelease's SHA-256, and the .deb

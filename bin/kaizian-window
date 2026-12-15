@@ -1,4 +1,6 @@
 #!/bin/bash
+# kaizian:summary=Minimize a window to the dock or taskbar, and bring it back
+# kaizian:args=<minimize [address]|restore <address>|can-minimize>
 # kaizian-window: minimize a window to the dock or taskbar, and bring it back.
 #
 #   kaizian-window minimize [address]   the active window when given none
@@ -9,8 +11,8 @@
 # with the workspace it left. The dock and taskbar (org.kaizian.dock) list it there.
 set -u
 state=${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/layout.json
-shell=${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json
-TAG=omarchy-minimized-from-
+shell=${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/shell.json
+TAG=kaizian-minimized-from-
 
 dispatch() { hyprctl dispatch "$1" >/dev/null; }
 
@@ -30,7 +32,7 @@ untag() {   # untag <address>: forget every workspace it was minimized from
 minimize() {
     local address=${1:-} workspace next
     if ! can_minimize; then
-        omarchy-notification-send -g 󱂬 "Nowhere to minimize to" "This layout has no dock or taskbar. Settings > System Layout can show a dock on floating workspaces." >/dev/null 2>&1
+        kaizian-notification-send -g 󱂬 "Nowhere to minimize to" "This layout has no dock or taskbar. Settings > System Layout can show a dock on floating workspaces." >/dev/null 2>&1
         exit 1
     fi
     [[ -n $address ]] || address=$(hyprctl activewindow -j | jq -r '.address // empty')

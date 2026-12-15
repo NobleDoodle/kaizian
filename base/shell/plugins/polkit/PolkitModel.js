@@ -52,7 +52,7 @@ function matchesProgram(shown, want) {
   return lastSlash !== -1 && wantExe.indexOf(head.slice(lastSlash)) === 0
 }
 
-// A label a command asked for its next prompt (omarchy.polkit expect), when
+// A label a command asked for its next prompt (kaizian.polkit expect), when
 // this prompt is that one: pkexec running the program it named, before the
 // label went stale. Empty otherwise.
 function expectedLabel(message, expected, nowMs) {

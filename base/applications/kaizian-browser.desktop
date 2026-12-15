@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Browser
+Comment=Open the default browser
+Exec=kaizian-launch-browser %U
+Icon=kaizian-browser
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;

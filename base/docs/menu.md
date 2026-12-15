@@ -1,9 +1,9 @@
 # The Kaizian menu
 
-The menu is the `omarchy.menu` plugin of the Quickshell desktop, with its
-content defined as data in `default/omarchy/omarchy-menu.jsonc` (read at
-runtime from `$OMARCHY_PATH`) and overlaid by the user's
-`~/.config/omarchy/extensions/omarchy-menu.jsonc`. The shell parses both files
+The menu is the `kaizian.menu` plugin of the Quickshell desktop, with its
+content defined as data in `default/kaizian/kaizian-menu.jsonc` (read at
+runtime from `$KAIZIAN_PATH`) and overlaid by the user's
+`~/.config/kaizian/extensions/kaizian-menu.jsonc`. The shell parses both files
 at startup and watches them for changes, so the keybind → IPC → visible path
 never shells out to parse anything, and edits to either file take effect
 without restarting the shell. Rendering and behavior live in
@@ -33,13 +33,13 @@ submenu. The fields:
 | Field | Meaning |
 |---|---|
 | `icon` | Glyph in the icon column (usually Nerd Font) |
-| `iconFont` | Font family for the glyph when it differs from the menu font — how the private `omarchy` font's brand glyphs render |
+| `iconFont` | Font family for the glyph when it differs from the menu font — how the private `kaizian` font's brand glyphs render |
 | `label` | Visible row title; defaults to the id |
 | `title` | Header text when the submenu is open; defaults to `label`. Lets a row read "Browser" under Defaults while the open menu says "Default Browser" |
 | `action` | Shell command to run, detached, when selected |
 | `target` | Existing submenu id to open; makes the row a link |
 | `provider` | Runtime row source for this submenu (see Providers) |
-| `aliases` | Alternate `omarchy menu summon <name>` routes; also searchable |
+| `aliases` | Alternate `kaizian menu summon <name>` routes; also searchable |
 | `description` | Subtitle shown while searching, and extra search text matched by whole word |
 | `when` / `checked` / `disabled` | Shell conditions (see Guards) |
 | `alt` | Id of another action entry that stands in for this row while Alt is held |
@@ -51,7 +51,7 @@ id segment, and descriptions are all searchable.
 
 ## Alt variants
 
-An action row can name another entry with `alt:` to stand in for it while Alt is held: System > Reboot carries `"alt":"system.firmware"`, so holding Alt turns it into Reboot to BIOS, and Enter or an Alt-click runs that instead. The stand-in is an ordinary entry with its own label, icon, guards, and translation, so it stays searchable and routable (`omarchy menu summon system.firmware`); it is only left out of its submenu's list, where it would duplicate the row it replaces. When its `when:` fails or its `disabled:` succeeds, the row stays as it is, and an `alt:` that names a submenu or a missing id is ignored rather than hiding anything. `altVariant` and `altVariantIds` in `MenuModel.js` hold the logic; `Menu.qml` tracks Alt from the key events it already receives, so an Alt held down before the menu opened only counts once another key or a click reports it.
+An action row can name another entry with `alt:` to stand in for it while Alt is held: System > Reboot carries `"alt":"system.firmware"`, so holding Alt turns it into Reboot to BIOS, and Enter or an Alt-click runs that instead. The stand-in is an ordinary entry with its own label, icon, guards, and translation, so it stays searchable and routable (`kaizian menu summon system.firmware`); it is only left out of its submenu's list, where it would duplicate the row it replaces. When its `when:` fails or its `disabled:` succeeds, the row stays as it is, and an `alt:` that names a submenu or a missing id is ignored rather than hiding anything. `altVariant` and `altVariantIds` in `MenuModel.js` hold the logic; `Menu.qml` tracks Alt from the key events it already receives, so an Alt held down before the menu opened only counts once another key or a click reports it.
 
 ## Load and merge
 
@@ -61,7 +61,7 @@ or re-icon a row without re-declaring its action, and an overridden entry
 keeps its original position in the list. New ids append. A `root` entry is
 injected if neither file declares one.
 
-The sample extension at `config/omarchy/extensions/omarchy-menu.jsonc`
+The sample extension at `config/kaizian/extensions/kaizian-menu.jsonc`
 (refreshed into `~/.config/`) documents the format in its header and ships
 only comments, so the default state adds nothing.
 
@@ -74,18 +74,17 @@ lines. The menu opens immediately on the previous evaluation's answers, so
 the batch's runtime is exactly how long a row can contradict the state it
 describes — which is why the batch works hard to be fast:
 
-- Package and command presence (`omarchy-pkg-present` and friends) are
-  answered in-process from one `pacman -Q` snapshot instead of a fork per
-  row. The snapshot resolves provides too, so gvim answers for vim. It is
-  stored in `$XDG_RUNTIME_DIR/omarchy-menu-packages`, stamped with the
-  pacman local database directory (under `pacman-conf DBPath`), and rebuilt by the first batch after any
-  install, removal, or upgrade moves that stamp; a build that overlapped a
-  transaction (`db.lck`) or whose queries failed is used once and never
-  stored.
+- Package presence (`kaizian-pkg-present` and `kaizian-pkg-missing`) is
+  answered in-process instead of a fork per row: the guard batch first sources
+  `/usr/share/kaizian/menu-guards.sh`, which reads `dpkg-query` once and the
+  package catalog (`/usr/share/kaizian/pkg/kaizian-catalog.list`, and the upstream
+  names it translates), and defines both as shell functions. Agent CLIs and apps
+  installed from release files are not in dpkg, so those still ask the real
+  commands. Without the file the real commands answer every row.
 - Commands that several rows read a value from — every Defaults > Browser row
-  compares against `$(omarchy-default-browser)` — run once, with the captured
+  compares against `$(kaizian-default-browser)` — run once, with the captured
   answer substituted into each expression. The reader list is
-  `GUARD_READERS` in `MenuModel.js`; a new `$(omarchy-...)` reader used by
+  `GUARD_READERS` in `MenuModel.js`; a new `$(kaizian-...)` reader used by
   more than one row must be added there, and `menu-guards-test.sh` fails the
   build if it is not. The readers all start at once, before the package
   snapshot is built.
@@ -149,15 +148,15 @@ it with `provider:`.
 
 ## Driving the menu from the CLI
 
-`bin/omarchy-menu` is a thin wrapper over the standard plugin IPC surface:
+`bin/kaizian-menu` is a thin wrapper over the standard plugin IPC surface:
 
 ```bash
-omarchy menu                    # toggle the root menu
-omarchy menu toggle system      # open at a route, or close if already open
-omarchy menu summon appearance.theme # always open (no close-if-visible)
-omarchy menu close
-omarchy menu refresh            # re-parse the JSONC files
-omarchy menu ping
+kaizian menu                    # toggle the root menu
+kaizian menu toggle system      # open at a route, or close if already open
+kaizian menu summon appearance.theme # always open (no close-if-visible)
+kaizian menu close
+kaizian menu refresh            # re-parse the JSONC files
+kaizian menu ping
 ```
 
 A route is an item id or a declared alias, case-insensitive, with
@@ -172,19 +171,19 @@ link is followed to its target. The default Hyprland bindings in
 
 ## Select and input modes
 
-The same plugin doubles as the system's dmenu. `omarchy-menu-select` and
-`omarchy-menu-input` summon it with a `mode: select` or `mode: input`
+The same plugin doubles as the system's dmenu. `kaizian-menu-select` and
+`kaizian-menu-input` summon it with a `mode: select` or `mode: input`
 payload, then block on a tempfile handshake: the shell writes the selection
 to `selectionFile` and touches `doneFile`, and cancellation (empty
 selection) exits 1. A select option is `label`, `glyph\tlabel`, or
 `glyph\tlabel\tsubtext` — the glyph shows but never returns, the subtext
 renders under the label, filters with it, and comes back as
 `label\tsubtext` so callers with same-named rows get a stable key. This is
-how the pickers behind menu actions (`omarchy-menu-plugin`,
-`omarchy-menu-timezone`, ...) present lists without owning any UI.
+how the pickers behind menu actions (`kaizian-menu-plugin`,
+`kaizian-menu-timezone`, ...) present lists without owning any UI.
 
 
-Pass `-- --multiple` to `omarchy-menu-select` for a multi-select request. Repeat `--selected <value>` to preselect returned values (labels plus any subtext, without icons). Clicking or pressing Enter toggles an option without closing the menu; Apply returns a JSON array in option order, including `[]` when all choices are deselected. Cancellation still exits 1. Selections survive filtering.
+Pass `-- --multiple` to `kaizian-menu-select` for a multi-select request. Repeat `--selected <value>` to preselect returned values (labels plus any subtext, without icons). Clicking or pressing Enter toggles an option without closing the menu; Apply returns a JSON array in option order, including `[]` when all choices are deselected. Cancellation still exits 1. Selections survive filtering.
 
 With `--on-change <JSON command array>`, each toggle runs that command with the proposed selection JSON appended as its final argument, and no Apply row is shown. The checkbox changes only after the command succeeds; a failed command retains the previous selection. Changes persist when the menu closes. The typing selectors use this mode.
 

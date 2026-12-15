@@ -77,7 +77,7 @@ local shell_shortcuts = nil
 local function shell_shortcut_registered(name)
   if not shell_shortcuts then
     shell_shortcuts = {}
-    local file = io.open(paths.omarchy_path .. "/default/omarchy/shortcuts", "r")
+    local file = io.open(paths.kaizian_path .. "/default/kaizian/shortcuts", "r")
     if file then
       for line in file:lines() do
         local kind, target = line:match("^(%a+)%s+(%S+)%s*$")
@@ -97,7 +97,7 @@ end
 local function shell_dispatcher(kind, target, command)
   local name = kind .. "." .. target
   if shell_shortcut_registered(name) then
-    return hl.dsp.global("omarchy:" .. name)
+    return hl.dsp.global("kaizian:" .. name)
   end
 
   return command
@@ -108,23 +108,23 @@ local function command_from(value, description)
     return value
   end
 
-  if value.omarchy then
-    return "omarchy-launch-" .. value.omarchy
+  if value.kaizian then
+    return "kaizian-launch-" .. value.kaizian
   elseif value.menu then
-    return shell_dispatcher("menu", value.menu, "omarchy-menu toggle " .. shell_quote(value.menu))
+    return shell_dispatcher("menu", value.menu, "kaizian-menu toggle " .. shell_quote(value.menu))
   elseif value.panel then
-    return shell_dispatcher("panel", value.panel, "omarchy-shell shell toggle " .. shell_quote(value.panel))
+    return shell_dispatcher("panel", value.panel, "kaizian-shell shell toggle " .. shell_quote(value.panel))
   elseif value.audio then
-    return shell_dispatcher("audio", value.audio, "omarchy-audio-output-volume " .. shell_quote(value.audio))
+    return shell_dispatcher("audio", value.audio, "kaizian-audio-output-volume " .. shell_quote(value.audio))
   elseif value.brightness then
     local step = value.brightness == "raise" and "+5%" or "5%-"
-    return shell_dispatcher("brightness", value.brightness, "omarchy-brightness-display " .. step)
+    return shell_dispatcher("brightness", value.brightness, "kaizian-brightness-display " .. step)
   elseif value.ipc then
     local target, method = value.ipc:match("^(.+)%.([^.]+)$")
-    return shell_dispatcher("ipc", value.ipc, "omarchy-shell " .. shell_quote(target) .. " " .. shell_quote(method))
+    return shell_dispatcher("ipc", value.ipc, "kaizian-shell " .. shell_quote(target) .. " " .. shell_quote(method))
   elseif value.panel_at then
     local section, index = value.panel_at:match("^([^:]+):(.+)$")
-    return shell_dispatcher("panelAt", value.panel_at, "omarchy-shell -q shell togglePanelAt " .. shell_quote(section or "right") .. " " .. shell_quote(index or value.panel_at))
+    return shell_dispatcher("panelAt", value.panel_at, "kaizian-shell -q shell togglePanelAt " .. shell_quote(section or "right") .. " " .. shell_quote(index or value.panel_at))
   elseif value.focus and value.launch then
     return o.launch_sole(value.focus, value.launch)
   elseif value.launch then
@@ -137,9 +137,9 @@ local function command_from(value, description)
     end
   elseif value.tui then
     if value.focus then
-      return "omarchy-launch-or-focus-tui " .. shell_quote(value.tui)
+      return "kaizian-launch-or-focus-tui " .. shell_quote(value.tui)
     else
-      return "omarchy-launch-tui " .. shell_quote(value.tui)
+      return "kaizian-launch-tui " .. shell_quote(value.tui)
     end
   end
 
@@ -147,18 +147,18 @@ local function command_from(value, description)
 end
 
 function o.preinstalled_bindings_enabled()
-  if _G.omarchy_preinstalled_bindings ~= nil then
-    return _G.omarchy_preinstalled_bindings == true
+  if _G.kaizian_preinstalled_bindings ~= nil then
+    return _G.kaizian_preinstalled_bindings == true
   end
 
-  return not file_exists((os.getenv("HOME") or "") .. "/.local/state/omarchy/preinstalls-removed")
+  return not file_exists((os.getenv("HOME") or "") .. "/.local/state/kaizian/preinstalls-removed")
 end
 
 -- The region this machine was installed for (docs/regions.md).
 function o.region()
-  local path = os.getenv("OMARCHY_REGION_FILE")
+  local path = os.getenv("KAIZIAN_REGION_FILE")
   if not path or path == "" then
-    path = "/etc/omarchy/region"
+    path = "/etc/kaizian/region"
   end
 
   local file = io.open(path, "r")
@@ -215,13 +215,13 @@ function o.launch_terminal()
   local function launch()
     local window = hl.get_active_window()
     if window and window.pid then
-      hl.exec_cmd("omarchy-launch-terminal --pid=" .. window.pid)
+      hl.exec_cmd("kaizian-launch-terminal --pid=" .. window.pid)
     else
-      hl.exec_cmd("omarchy-launch-terminal")
+      hl.exec_cmd("kaizian-launch-terminal")
     end
   end
 
-  o.bind_commands[launch] = "omarchy-launch-terminal"
+  o.bind_commands[launch] = "kaizian-launch-terminal"
   return launch
 end
 
@@ -236,19 +236,19 @@ function o.launch_on_start(command)
 end
 
 function o.launch_webapp(url)
-  return "omarchy-launch-webapp " .. shell_quote(url)
+  return "kaizian-launch-webapp " .. shell_quote(url)
 end
 
 function o.launch_webapp_sole(name, url)
-  return "omarchy-launch-or-focus-webapp " .. shell_quote(name) .. " " .. shell_quote(url)
+  return "kaizian-launch-or-focus-webapp " .. shell_quote(name) .. " " .. shell_quote(url)
 end
 
 function o.launch_sole(match, command)
-  return "omarchy-launch-or-focus " .. shell_quote(match) .. " " .. shell_quote(o.launch(command))
+  return "kaizian-launch-or-focus " .. shell_quote(match) .. " " .. shell_quote(o.launch(command))
 end
 
 function o.bind_toggle(keys, description, toggle, options)
-  o.bind(keys, description, "omarchy-toggle-" .. toggle, options)
+  o.bind(keys, description, "kaizian-toggle-" .. toggle, options)
 end
 
 -- Hyprland starts a fresh Lua state on every reload, so a hold binding would
@@ -263,7 +263,7 @@ local function hold_marker(keys)
     return nil
   end
 
-  return runtime .. "/hypr/" .. signature .. "/omarchy-held-" .. keys:gsub("[^%w]", "_")
+  return runtime .. "/hypr/" .. signature .. "/kaizian-held-" .. keys:gsub("[^%w]", "_")
 end
 
 -- Bind one action to a key's press and another to its release, as for
@@ -338,13 +338,13 @@ function o.bind_hold(keys, press_description, press, release_description, releas
 end
 
 function o.notify(message)
-  return "omarchy-notification-send -u low " .. shell_quote(message)
+  return "kaizian-notification-send -u low " .. shell_quote(message)
 end
 
 -- Whether this session gets default/hypr/software-rendering.lua's lighter look:
 -- it renders on the CPU (llvmpipe or softpipe), as
--- omarchy-hyprland-software-rendering marks it once Hyprland is up, and the user
--- hasn't turned animations back on there with omarchy-toggle-animations.
+-- kaizian-hyprland-software-rendering marks it once Hyprland is up, and the user
+-- hasn't turned animations back on there with kaizian-toggle-animations.
 function o.software_rendering_defaults()
   local runtime = os.getenv("XDG_RUNTIME_DIR")
   local signature = os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
@@ -352,8 +352,8 @@ function o.software_rendering_defaults()
     return false
   end
 
-  return file_exists(runtime .. "/hypr/" .. signature .. "/omarchy-software-rendering")
-    and not file_exists(paths.home .. "/.local/state/omarchy/toggles/animations-without-gpu")
+  return file_exists(runtime .. "/hypr/" .. signature .. "/kaizian-software-rendering")
+    and not file_exists(paths.home .. "/.local/state/kaizian/toggles/animations-without-gpu")
 end
 
 -- What makes apps float on their own account, so a floating workspace can

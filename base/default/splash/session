@@ -1,9 +1,9 @@
 #!/usr/bin/ash
 # Starts the splash: sway on the displays, running the splash's Quickshell
-# config and nothing else. The omarchy-splash hook runs this in the background
+# config and nothing else. The kaizian-splash hook runs this in the background
 # and records its pid; it ends when sway does.
 
-run=/run/omarchy-splash
+run=/run/kaizian-splash
 
 # The GPU's own KMS driver, given up to 8 seconds like plymouthd's
 # DeviceTimeout, before settling for the firmware framebuffer (simpledrm,
@@ -77,7 +77,7 @@ wait_native() {
   done
 }
 
-if [ -e /usr/lib/omarchy-splash/no-kms ]; then
+if [ -e /usr/lib/kaizian-splash/no-kms ]; then
   wait_native 80 any
 else
   wait_native 80
@@ -86,10 +86,10 @@ fi
 selected=${native_connected:+$native}
 devices=${selected:-${firmware:-$native}}
 if [ -z "$devices" ]; then
-  echo "omarchy-splash: no display to draw on"
+  echo "kaizian-splash: no display to draw on"
   exit 1
 fi
-echo "omarchy-splash: drawing on $devices"
+echo "kaizian-splash: drawing on $devices"
 touch "$run/starting"
 
 # amdgpu powers a GPU down once no display is connected to it, and a GPU that
@@ -113,7 +113,7 @@ keep_awake
 # vconsole.conf, all of them left to libxkbcommon's defaults when it names no
 # XKBLAYOUT.
 setting() {
-  sed -n "s/^$1=//p" /usr/lib/omarchy-splash/vconsole.conf 2>/dev/null
+  sed -n "s/^$1=//p" /usr/lib/kaizian-splash/vconsole.conf 2>/dev/null
 }
 
 # Plymouth starts with the console's Num Lock and Caps Lock.
@@ -132,12 +132,12 @@ if [ -z "$layout" ] && [ -n "$keymap" ] && [ "$keymap" != us ] && [ "$keymap" !=
   # console, where the keymap hook loaded it. Setup writes an XKB layout for
   # every keymap it offers, and the splash's migration for the ones older
   # installs lack, so this is a keymap set some other way.
-  echo "omarchy-splash: vconsole.conf sets KEYMAP=$keymap but no XKBLAYOUT; the password is asked on the console"
+  echo "kaizian-splash: vconsole.conf sets KEYMAP=$keymap but no XKBLAYOUT; the password is asked on the console"
   touch "$run/console-keys"
 fi
 
 # The layouts, for the prompt's keyboard to switch between (ui/shell.qml).
-export OMARCHY_SPLASH_XKBLAYOUT="$layout" OMARCHY_SPLASH_XKBVARIANT="$(setting XKBVARIANT)"
+export KAIZIAN_SPLASH_XKBLAYOUT="$layout" KAIZIAN_SPLASH_XKBVARIANT="$(setting XKBVARIANT)"
 
 {
   echo "input type:keyboard {"
@@ -175,11 +175,11 @@ export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 # Plymouth composed dead keys with the C locale's table.
 unset LANG LC_ALL LC_CTYPE
 
-# omarchy.splash.debug on the kernel command line puts sway's debug log in
+# kaizian.splash.debug on the kernel command line puts sway's debug log in
 # session.log.
 debug=""
 case " $(cat /proc/cmdline) " in
-  *" omarchy.splash.debug "*) debug=--debug ;;
+  *" kaizian.splash.debug "*) debug=--debug ;;
 esac
 
 # simpledrm reports no EDID, so sway defaults to scale 1 even on HiDPI panels.
@@ -189,7 +189,7 @@ esac
 write_output_conf() {
   local card=${devices%%:*} modes mode="" w="" h="" short=0 chassis="" scale=1
   >"$run/output.conf"
-  rm -f /run/omarchy-splash-scale
+  rm -f /run/kaizian-splash-scale
   [ "$devices" = "$firmware" ] || return 0
   for modes in /sys/class/drm/"${card##*/}"-*/modes; do
     read -r mode 2>/dev/null <"$modes" && [ -n "$mode" ] && break
@@ -230,8 +230,8 @@ write_output_conf() {
     esac
   fi
   [ "$scale" = 2 ] && echo "output * scale 2" >"$run/output.conf"
-  echo "$w $h $scale" >/run/omarchy-splash-scale
-  chmod 0644 /run/omarchy-splash-scale
+  echo "$w $h $scale" >/run/kaizian-splash-scale
+  chmod 0644 /run/kaizian-splash-scale
 }
 
 # seatd puts the console into graphics mode and turns its keyboard off, so
@@ -245,11 +245,11 @@ write_output_conf() {
 # ($run/stopping) end it for good.
 while :; do
   write_output_conf
-  seatd-launch -- sway $debug --config /usr/lib/omarchy-splash/sway.conf
+  seatd-launch -- sway $debug --config /usr/lib/kaizian-splash/sway.conf
   status=$?
   rm -f "$run/ready"
   if [ -e "$run/stopping" ] || [ -e "$run/dismissed" ] || [ "$devices" != "$firmware" ]; then
-    [ -e "$run/dismissed" ] && rm -f /run/omarchy-splash-scale
+    [ -e "$run/dismissed" ] && rm -f /run/kaizian-splash-scale
     exit "$status"
   fi
   wait_native 30
@@ -269,6 +269,6 @@ while :; do
   fi
   devices=$native
   export WLR_DRM_DEVICES="$devices"
-  echo "omarchy-splash: the GPU's own driver took the display; drawing on $devices"
+  echo "kaizian-splash: the GPU's own driver took the display; drawing on $devices"
   keep_awake
 done

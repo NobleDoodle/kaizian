@@ -1,8 +1,8 @@
 ---
 name: kaizian
 description: >
-  REQUIRED for end-user customization of a Kaizian desktop (Omarchy 4.6 on Debian 13), and when editing ANY file in ~/.config/
-  (hypr, omarchy, alacritty, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
+  REQUIRED for end-user customization of a Kaizian desktop (Hyprland on Debian 13), and when editing ANY file in ~/.config/
+  (hypr, kaizian, alacritty, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
   rules, gaps, borders, blur, opacity, animations, workspaces, the bar, dock and widgets, themes, fonts,
   backgrounds, terminal config, default apps (browser, terminal, editor), web apps, installing software,
   environment variables, keyboard layouts, language, power profiles, night light, idle, lock screen,
@@ -15,7 +15,7 @@ description: >
 
 # Kaizian Skill
 
-Manage Kaizian systems: [Omarchy](https://omarchy.org/) 4.6, the agentic Hyprland desktop, on Debian 13 (trixie), renamed and restyled as Kaizian. Read [`kaizian.md`](kaizian.md) before running an Omarchy command you haven't seen work here, installing software, or following advice written for Omarchy on Arch.
+Manage Kaizian systems: an agentic Hyprland desktop on Debian 13 (trixie) that grew out of Omarchy. Read [`kaizian.md`](kaizian.md) before running a command you haven't seen work here, installing software, or following advice written for Omarchy on Arch.
 
 This skill is for end-user customization on installed systems.
 It is not for contributing to Kaizian source code.
@@ -32,7 +32,7 @@ matching guide before starting:
 - [`system.md`](system.md) - environment variables, toggles, language, power, network, audio, security, updates
 - [`hooks.md`](hooks.md) - automation hooks that run on system events
 - [`capture.md`](capture.md) - screenshots, screen recordings, OCR and QR capture, and file sharing
-- [`kaizian.md`](kaizian.md) - what differs from Omarchy on Arch: apt, versions, commands not ported yet, Kaizian's own pieces
+- [`kaizian.md`](kaizian.md) - apt and the package catalog, versions, updates, Kaizian's own pieces, advice written for Arch
 
 Making something new has a skill of its own: `kaizian-make-theme`, `kaizian-make-plugin`, `kaizian-make-app`, and `kaizian-make-game`. Reporting a bug or contributing a fix upstream follows `kaizian-contribute`, and making an Omarchy plugin work here follows `kaizian-convert-plugin`.
 
@@ -40,13 +40,13 @@ Making something new has a skill of its own: `kaizian-make-theme`, `kaizian-make
 
 For privileged commands, follow the Privilege Escalation rules below: `sudo` when a terminal is available for the password prompt, `pkexec` with a reason for its dialog when it is not. Do not wrap commands that already manage privilege elevation themselves.
 
-**For end-user customization tasks, NEVER modify anything in `/usr/share/omarchy/`** - but READING is safe and encouraged.
+**For end-user customization tasks, NEVER modify anything in `/usr/share/kaizian/`** - but READING is safe and encouraged.
 
-This directory is Kaizian's patched copy of Omarchy 4.6, installed with the system
-image. Local changes are lost when it is replaced, and break what the patches fixed.
+This directory is Kaizian's desktop tree, installed with the system image. Local
+changes are lost when it is replaced.
 
 ```
-/usr/share/omarchy/     # READ-ONLY - NEVER EDIT (reading is OK)
+/usr/share/kaizian/     # READ-ONLY - NEVER EDIT (reading is OK)
 ├── bin/                    # Command source (packaged binaries are on PATH)
 ├── config/                 # Default config templates
 ├── themes/                 # Stock themes
@@ -56,16 +56,16 @@ image. Local changes are lost when it is replaced, and break what the patches fi
 └── install/                # Installation scripts
 ```
 
-**Reading `/usr/share/omarchy/` is SAFE and useful** - do it freely to:
-- Understand how kaizian commands work: `kaizian theme set --help` or `cat $(which omarchy-theme-set)`
-- See default configs before customizing: `cat "$OMARCHY_PATH/config/omarchy/shell.json"`
+**Reading `/usr/share/kaizian/` is SAFE and useful** - do it freely to:
+- Understand how kaizian commands work: `kaizian theme set --help` or `cat $(which kaizian-theme-set)`
+- See default configs before customizing: `cat "$KAIZIAN_PATH/config/kaizian/shell.json"`
 - Check stock theme files to copy for customization
-- Reference default hyprland settings: `cat /usr/share/omarchy/default/hypr/*`
+- Reference default hyprland settings: `cat /usr/share/kaizian/default/hypr/*`
 
 **Always use these safe locations instead:**
 - `~/.config/` - User configuration (safe to edit)
-- `~/.config/omarchy/themes/<custom-name>/` - Custom themes
-- `~/.config/omarchy/hooks/` - Custom automation hooks
+- `~/.config/kaizian/themes/<custom-name>/` - Custom themes
+- `~/.config/kaizian/hooks/` - Custom automation hooks
 
 If the request is to develop Kaizian itself, this skill is out of scope. Follow repository development instructions instead of this skill.
 
@@ -82,7 +82,7 @@ background process. Do not replace `sudo` with `pkexec` merely because a
 command changes system state.
 
 The one exception is installing an app Kaizian curates (a coding agent, an
-_Install > CLI_ tool, `gh`, an AI desktop app): use `omarchy-pkg-add-curated`,
+_Install > CLI_ tool, `gh`, an AI desktop app): use `kaizian-pkg-add-curated`,
 from a terminal or not. Its polkit action is what lets the machine's own
 session install without a password while SSH still asks, which `sudo` can't
 tell apart.
@@ -91,7 +91,7 @@ When you run `pkexec` yourself, give the password dialog a reason. Without one, 
 
 ```bash
 cmd=(install -d -m 0755 /etc/myapp)
-omarchy-shell -q omarchy.polkit expect "${cmd[*]}" "Claude needs a system configuration directory for MyApp"
+kaizian-shell -q kaizian.polkit expect "${cmd[*]}" "Claude needs a system configuration directory for MyApp"
 pkexec "${cmd[@]}"
 ```
 
@@ -105,17 +105,17 @@ Kaizian is built on:
 |-----------|---------|-----------------|
 | **Debian 13 (trixie)** | Base OS, apt packages | `/etc/`, `~/.config/` |
 | **Hyprland** | Wayland compositor/WM | `~/.config/hypr/` |
-| **Kaizian shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/omarchy/shell.json` |
-| **Launcher/menus** | Quickshell menu | `~/.config/omarchy/extensions/omarchy-menu.jsonc` |
+| **Kaizian shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/kaizian/shell.json` |
+| **Launcher/menus** | Quickshell menu | `~/.config/kaizian/extensions/kaizian-menu.jsonc` |
 | **foot** (default), Alacritty, Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 | **Settings** (`kaizian-settings [page]`) | One window for the desktop's settings | the same files these guides name |
 
-The default apps are Ghostty (with fish as the shell), Brave Origin, Plain (editor), Nautilus (files), Papers (PDF) and Omawrite (Markdown); [`apps.md`](apps.md) has the full list and how to change each, and [`kaizian.md`](kaizian.md) the Omarchy apps Kaizian doesn't have yet.
+The default apps are Ghostty (with fish as the shell), Brave Origin, Plain (editor), Nautilus (files), Papers (PDF) and Write (Markdown, `kaizian-write`); [`apps.md`](apps.md) has the full list and how to change each, and [`kaizian.md`](kaizian.md) the Omarchy apps Kaizian doesn't have yet.
 
 ## Command Discovery
 
-Kaizian ships a single `omarchy` CLI that dispatches to all `omarchy-*` binaries via `kaizian <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `omarchy-*` binaries still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `omarchy-debug --no-sudo --print` directly. On a package install it lives outside the directory the `omarchy` router searches, so `kaizian debug` can fail there with "Unknown Kaizian command".
+Kaizian ships a single `kaizian` CLI that dispatches to all `kaizian-*` binaries via `kaizian <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `kaizian-*` binaries (and their old `omarchy-*` names) still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `kaizian-debug --no-sudo --print` directly. On a package install it lives outside the directory the `kaizian` router searches, so `kaizian debug` can fail there with "Unknown Kaizian command".
 
 ```bash
 # List every documented command and its summary (--all includes hidden commands)
@@ -133,12 +133,12 @@ kaizian theme set --help
 kaizian commands --json
 
 # Read a command's source to understand it
-cat $(which omarchy-theme-set)
+cat $(which kaizian-theme-set)
 ```
 
 ### Command Groups
 
-Run `omarchy --help` for the full list. The most common groups:
+Run `kaizian --help` for the full list. The most common groups:
 
 | Group | Purpose | Example |
 |-------|---------|---------|
@@ -152,7 +152,7 @@ Run `omarchy --help` for the full list. The most common groups:
 | `kaizian hyprland` | Windows, monitors, layouts | `kaizian hyprland monitor scaling --monitor DP-1 1.5` |
 | `kaizian display` | Text scaling everywhere | `kaizian display text size 14` |
 | `kaizian device` | Touchpad, touchscreen, keyboard top row | `kaizian device touchpad off` |
-| `kaizian plugin` | Manage/clone shell plugins | `kaizian plugin clone omarchy.clock` |
+| `kaizian plugin` | Manage/clone shell plugins | `kaizian plugin clone kaizian.clock` |
 | `kaizian hook` | Install automation hooks | `kaizian hook install theme-set <script>` |
 | `kaizian install` / `remove` | Curated software installers | `kaizian install browser firefox` |
 | `kaizian pkg` | Package management | `kaizian pkg add <pkg>` |
@@ -170,7 +170,7 @@ Run `omarchy --help` for the full list. The most common groups:
 
 Hyprland config lives in `~/.config/hypr/` — see [`hyprland.md`](hyprland.md).
 The Kaizian shell (bar, notifications, plugins, idle) is configured in
-`~/.config/omarchy/shell.json` — see [`shell.md`](shell.md).
+`~/.config/kaizian/shell.json` — see [`shell.md`](shell.md).
 
 ### Terminals
 
@@ -214,8 +214,8 @@ cp ~/.config/hypr/bindings.lua ~/.config/hypr/bindings.lua.bak.$(date +%s)
 
 # 4. Apply changes
 # - Hyprland: auto-reloads on save, but MUST validate with `hyprctl reload` and `hyprctl configerrors`
-# - Kaizian shell: shell.json and user plugin code under ~/.config/omarchy/plugins/ hot-reload on save
-# - Menus/launcher: ~/.config/omarchy/extensions/omarchy-menu.jsonc hot-reloads on save
+# - Kaizian shell: shell.json and user plugin code under ~/.config/kaizian/plugins/ hot-reload on save
+# - Menus/launcher: ~/.config/kaizian/extensions/kaizian-menu.jsonc hot-reloads on save
 # - Terminals: apply with `kaizian restart terminal` (reloads running terminals; foot picks changes up in new windows)
 ```
 
@@ -230,16 +230,16 @@ kaizian refresh hyprland
 
 # The refresh command:
 # 1. Backs up current config with timestamp
-# 2. Copies default from $OMARCHY_PATH/config/
+# 2. Copies default from $KAIZIAN_PATH/config/
 # 3. Restarts the component where the refresh needs it (e.g. `refresh shell`)
 ```
 
 ## System Commands
 
 ```bash
-sudo apt update && sudo apt full-upgrade   # Full system update (`omarchy update` is not ported)
+kaizian update                             # Full system update (apt, snapshots, migrations)
 grep -E '^(NAME|VERSION)=' /etc/os-release # Kaizian version
-omarchy-debug --no-sudo --print # Debug info (ALWAYS use these flags)
+kaizian-debug --no-sudo --print # Debug info (ALWAYS use these flags)
 kaizian system lock             # Lock screen
 kaizian system shutdown         # Shutdown
 kaizian system reboot           # Reboot
@@ -247,13 +247,13 @@ kaizian system logout           # Log out
 kaizian system firmware         # Reboot into the BIOS/UEFI setup
 ```
 
-**IMPORTANT:** Always run `omarchy-debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
+**IMPORTANT:** Always run `kaizian-debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
 
 ## Troubleshooting
 
 ```bash
 # Get debug information (ALWAYS use these flags to avoid interactive prompts)
-omarchy-debug --no-sudo --print
+kaizian-debug --no-sudo --print
 
 # Reset specific config to defaults
 kaizian refresh <app>
@@ -267,22 +267,22 @@ kaizian refresh config <config-file>
 kaizian reinstall configs
 ```
 
-It wipes customizations: confirm with the user before running it. `omarchy reinstall`
-(packages) uses pacman and is not ported.
+It wipes customizations: confirm with the user before running it. `kaizian reinstall`
+reinstalls the desktop's Debian packages.
 
 ## Decision Framework
 
 When user requests system changes:
 
 1. **Is it a stock kaizian command?** Use it directly
-2. **Is it a config edit?** Edit in `~/.config/`, never `/usr/share/omarchy/`
-3. **Is it a theme customization?** Follow [`theming.md`](theming.md); overlay or fork into `~/.config/omarchy/themes/`, never edit a stock theme
+2. **Is it a config edit?** Edit in `~/.config/`, never `/usr/share/kaizian/`
+3. **Is it a theme customization?** Follow [`theming.md`](theming.md); overlay or fork into `~/.config/kaizian/themes/`, never edit a stock theme
 4. **Is it automation?** Follow [`hooks.md`](hooks.md); use `kaizian hook install` and the hook `.d` directories
-5. **Is it a package install?** Prefer a curated `kaizian install ...` when one exists, else `kaizian pkg add <pkgs...>` (Arch or Debian names, installed with apt; there is no AUR) or `sudo apt install`; see [`apps.md`](apps.md) and [`kaizian.md`](kaizian.md)
+5. **Is it a package install?** Prefer a curated `kaizian install ...` when one exists, else `kaizian pkg add <pkgs...>` (catalog names, installed with apt; there is no AUR) or `sudo apt install`; see [`apps.md`](apps.md) and [`kaizian.md`](kaizian.md)
 6. **Is it which app opens something?** Use `kaizian default ...` or `xdg-mime`; see [`apps.md`](apps.md)
 7. **Is it an environment variable?** `~/.bashrc` for terminals, `~/.config/uwsm/env.d/` for the desktop; see [`system.md`](system.md)
 8. **Is it built-in shell/plugin code?** Follow [`shell.md`](shell.md); clone it with `kaizian plugin clone`, never edit the packaged copy
-9. **Unsure if command exists?** Run `kaizian commands` (or `kaizian <group> --help` for one group), and check it isn't one that calls pacman ([`kaizian.md`](kaizian.md))
+9. **Unsure if command exists?** Run `kaizian commands` (or `kaizian <group> --help` for one group), and translate advice written for Arch ([`kaizian.md`](kaizian.md))
 10. **Is it a setting the Settings window has?** Either is fine: Settings (`kaizian-settings`) writes the same files
 
 ### Reminder Requests
@@ -299,7 +299,7 @@ kaizian reminder clear
 ## Out of Scope
 
 This skill intentionally does not cover Kaizian source development. Do not use this skill for:
-- Editing files in `/usr/share/omarchy/` (`bin/`, `config/`, `default/`, `shell/`, `themes/`, `migrations/`, etc.)
+- Editing files in `/usr/share/kaizian/` (`bin/`, `config/`, `default/`, `shell/`, `themes/`, `migrations/`, etc.)
 - Creating or editing migrations
 - Running `kaizian dev ...` commands
 
@@ -315,7 +315,7 @@ This skill intentionally does not cover Kaizian source development. Do not use t
 - "Use Ghostty instead of foot" -> `kaizian install terminal ghostty` (installs it and makes it the default)
 - "Open PDFs in another app" -> `xdg-mime default <app>.desktop application/pdf`
 - "Add YouTube as an app" -> `kaizian webapp install "YouTube" https://youtube.com <icon-url>`
-- "Show a 12-hour clock" -> `kaizian bar set omarchy.clock format "h:mm AP"`
+- "Show a 12-hour clock" -> `kaizian bar set kaizian.clock format "h:mm AP"`
 - "Move the bar to the bottom" -> `kaizian bar position bottom`
 - "Keep my laptop awake" -> `kaizian toggle idle stay-awake`
 - "Add a Danish keyboard layout" -> `kb_layout = "us,dk"` in `~/.config/hypr/input.lua` (or `kaizian setup keyboard`)
@@ -324,10 +324,10 @@ This skill intentionally does not cover Kaizian source development. Do not use t
 - "Set a reminder to pickup jack in 15 minutes" -> `kaizian reminder 15 "Pickup Jack"`
 - "Show my reminders" -> `kaizian reminder show`
 - "Clear all reminders" -> `kaizian reminder clear`
-- "Customize the catppuccin theme colors" -> Overlay: put an edited `colors.toml` in `~/.config/omarchy/themes/catppuccin/`, then re-apply the theme (see `theming.md`)
+- "Customize the catppuccin theme colors" -> Overlay: put an edited `colors.toml` in `~/.config/kaizian/themes/catppuccin/`, then re-apply the theme (see `theming.md`)
 - "Run a script every time I change themes" -> Install it with `kaizian hook install theme-set <script>`
-- "Change how workspace labels are rendered" -> Clone `omarchy.workspaces`, which switches the bar to `<username>.workspaces`, then edit the clone
-- "Lock after ten minutes" -> Set `idle.lock` to `600` in `~/.config/omarchy/shell.json`
+- "Change how workspace labels are rendered" -> Clone `kaizian.workspaces`, which switches the bar to `<username>.workspaces`, then edit the clone
+- "Lock after ten minutes" -> Set `idle.lock` to `600` in `~/.config/kaizian/shell.json`
 - "Reset shell/bar to defaults" -> `kaizian refresh shell`
 - "Record my screen" -> `kaizian screenrecord --fullscreen`, then `kaizian screenrecord --stop-recording` (see `capture.md`)
 - "Report this bug" -> Follow the kaizian-contribute skill (it sorts Kaizian's bugs from Omarchy's)

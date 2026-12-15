@@ -1,8 +1,8 @@
-# Omarchy App Templates
+# Kaizian App Templates
 
 Read this when starting an app from the kaizian-make-app skill. Replace `<name>` with the app's name and `<Name>` with its display name. These come from Omacut, Monologue, and the other Omarchy apps (MIT, David Heinemeier Hansson); keep that attribution in the LICENSE of any app that copies them.
 
-The files marked **shared** are identical in every Omarchy app, byte for byte: copy them as they are, with nothing to replace, and put what is particular to the app in `CMakeLists.txt` and its recipe in omarchy-pkgs instead. A fix to one goes here first, then to every app.
+The files marked **shared** are identical in every app built from these templates, byte for byte: copy them as they are, with nothing to replace, and put what is particular to the app in `CMakeLists.txt` and its recipe in Kaizian's `extras/build.sh` instead. A fix to one goes here first, then to every app.
 
 ## `CMakeLists.txt`
 
@@ -80,7 +80,7 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir "$root/build" --output-on-failure --n
 
 ## `.github/workflows/test.yml`
 
-It builds and tests on Debian 13 with trixie-backports, Kaizian's base, as an ordinary user with a desktop's locale. The apt list is the app's dependencies: add to it what the app or its tests need. (Omarchy's shared version tests on Arch from an omarchy-pkgs recipe; Kaizian has neither.)
+It builds and tests on Debian 13 with trixie-backports, Kaizian's base, as an ordinary user with a desktop's locale. The apt list is the app's dependencies: add to it what the app or its tests need. (Upstream's version of this file tests on Arch from a PKGBUILD; Kaizian's tests on Debian 13.)
 
 ```yaml
 name: Test
@@ -168,7 +168,7 @@ int main(int argc, char *argv[]) {
     QQuickStyle::setStyle("Material");
 
     // Installed before anything is translated, and every qsTr() binding is
-    // re-evaluated when the Omarchy language changes.
+    // re-evaluated when the Kaizian language changes.
     Translator translator;
     app.installTranslator(&translator);
 
@@ -185,14 +185,14 @@ int main(int argc, char *argv[]) {
         return 1;
 
     // `kaizian agent look app` runs the app offscreen with these set, to see
-    // the window without a display: size it to OMARCHY_LOOK_SIZE when given,
-    // press the keys in OMARCHY_LOOK_KEYS through the window's Shortcuts,
+    // the window without a display: size it to KAIZIAN_LOOK_SIZE when given,
+    // press the keys in KAIZIAN_LOOK_KEYS through the window's Shortcuts,
     // save it once it has settled, and quit.
-    if (const QString shot = qEnvironmentVariable("OMARCHY_LOOK_SCREENSHOT"); !shot.isEmpty()) {
-        const QStringList size = qEnvironmentVariable("OMARCHY_LOOK_SIZE").split('x');
+    if (const QString shot = qEnvironmentVariable("KAIZIAN_LOOK_SCREENSHOT"); !shot.isEmpty()) {
+        const QStringList size = qEnvironmentVariable("KAIZIAN_LOOK_SIZE").split('x');
         if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()); window && size.size() == 2)
             window->resize(size[0].toInt(), size[1].toInt());
-        const QStringList keys = qEnvironmentVariable("OMARCHY_LOOK_KEYS").split(' ', Qt::SkipEmptyParts);
+        const QStringList keys = qEnvironmentVariable("KAIZIAN_LOOK_KEYS").split(' ', Qt::SkipEmptyParts);
         for (int i = 0; i < keys.size(); ++i) {
             QTimer::singleShot(800 + i * 300, &app, [&engine, key = QKeySequence(keys[i])] {
                 for (QObject *shortcut : engine.rootObjects().constFirst()->findChildren<QObject *>()) {
@@ -205,7 +205,7 @@ int main(int argc, char *argv[]) {
                 }
             });
         }
-        const int delay = qEnvironmentVariableIsSet("OMARCHY_LOOK_DELAY_MS") ? qEnvironmentVariableIntValue("OMARCHY_LOOK_DELAY_MS") : 1500;
+        const int delay = qEnvironmentVariableIsSet("KAIZIAN_LOOK_DELAY_MS") ? qEnvironmentVariableIntValue("KAIZIAN_LOOK_DELAY_MS") : 1500;
         QTimer::singleShot(800 + keys.size() * 300 + delay, &app, [&engine, shot] {
             if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
                 window->grabWindow().save(shot);
@@ -219,7 +219,7 @@ int main(int argc, char *argv[]) {
 
 ## `src/theme.h` and `src/theme.cpp`
 
-Follows the Omarchy theme live: the whole palette, light or dark, a readable color to put on the accent, and Hyprland's window rounding as `radius`, asked for on start and again only when Hyprland's event socket says its config reloaded, with no timer polling it. Tests construct it with a temp directory, a fake `hyprctl`, and their own event socket.
+Follows the Kaizian theme live: the whole palette, light or dark, a readable color to put on the accent, and Hyprland's window rounding as `radius`, asked for on start and again only when Hyprland's event socket says its config reloaded, with no timer polling it. Tests construct it with a temp directory, a fake `hyprctl`, and their own event socket.
 
 ```cpp
 #pragma once
@@ -233,7 +233,7 @@ Follows the Omarchy theme live: the whole palette, light or dark, a readable col
 #include <QTimer>
 #include <QVariantMap>
 
-// Follows the Omarchy theme live: its whole palette, whether it is light or
+// Follows the Kaizian theme live: its whole palette, whether it is light or
 // dark, and Hyprland's window rounding as radius.
 class Theme : public QObject {
     Q_OBJECT
@@ -303,7 +303,7 @@ private:
 
 namespace {
 
-// Without Omarchy: a dark surface and Omarchy's fallback yellow.
+// Without Kaizian: a dark surface and Kaizian's fallback yellow.
 const QHash<QString, QColor> &fallbackColors() {
     static const QHash<QString, QColor> colors{
         {"accent", QColor("#FFD60A")},  {"background", QColor("#0e0e10")}, {"foreground", QColor("#e6e6e9")},
@@ -315,8 +315,8 @@ const QHash<QString, QColor> &fallbackColors() {
 }
 
 // Older and hand-made themes name some colors differently. Each key takes the
-// first of its other names the theme has, in the order omarchy-theme-color
-// (Omarchy's full resolver) tries them.
+// first of its other names the theme has, in the order kaizian-theme-color
+// (Kaizian's full resolver) tries them.
 const QList<QStringList> &aliases() {
     static const QList<QStringList> aliases{
         {"background", "bg", "color0"}, {"foreground", "fg", "color7"}, {"red", "color1"},
@@ -336,7 +336,7 @@ double luminance(const QColor &c) {
 
 Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, const QString &hyprlandEvents)
     : QObject(parent),
-      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/omarchy/current" : directory) {
+      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/kaizian/current" : directory) {
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(80);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_debounce.start(); });
@@ -345,7 +345,7 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, 
 
     // Corners follow Hyprland's effective rounding, which themes and personal
     // overrides can both set, so ask hyprctl rather than reading its config.
-    // Without Hyprland the corners stay sharp, like Omarchy's default.
+    // Without Hyprland the corners stay sharp, like Kaizian's default.
     const bool hyprland = directory.isEmpty() && !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE");
     m_hyprctl = !hyprctl.isEmpty() ? hyprctl : hyprland ? QStandardPaths::findExecutable("hyprctl") : QString();
     m_roundingTimeout.setSingleShot(true);
@@ -423,7 +423,7 @@ void Theme::refreshRounding() {
 
 // Every `key = "#rrggbb"` in a colors.toml, quoted or bare, with or without a
 // trailing comment, and whether the theme is light: its `mode`, a light.mode
-// file beside it, or failing both a light background, as Omarchy decides it.
+// file beside it, or failing both a light background, as Kaizian decides it.
 Theme::Palette Theme::readThemeColors(const QString &path) {
     Palette palette;
     QFile file(path);
@@ -484,7 +484,7 @@ void Theme::reload() {
 
     // A theme switch replaces symlinks and files, so watch the parents too and
     // re-arm after every change. Watching the nearest existing ancestor means
-    // installing Omarchy later works without restarting the app.
+    // installing Kaizian later works without restarting the app.
     QString ancestor = m_directory;
     while (!QFileInfo::exists(ancestor) && ancestor != "/")
         ancestor = QFileInfo(ancestor).absolutePath();
@@ -507,7 +507,7 @@ void Theme::reload() {
 
 ## `src/translator.h` and `src/translator.cpp`
 
-Shared. Follows the language picked under Omarchy's Setup > Region > Language, live. QML writes `qsTr("Save")` and C++ writes `tr("Save")`; the English text is the key, so an untranslated string simply shows in English. A counted string is `qsTr("%Ln clips", "", count)`, its forms picked by the plural rules of the catalog that supplied it, so an English fallback in Russian takes English's forms. It also sets the default locale and layout direction, so numbers, dates, and right-to-left mirroring follow the language. Apps translate on worker threads too, so a lock guards the catalog; it unregisters itself before it goes, since a worker can still be translating while the app shuts down; and it watches the nearest directory that exists, so a first pick that creates `~/.config/omarchy` is still seen. Tests construct it with a temp language file and catalog directory.
+Shared. Follows the language picked under Kaizian's Setup > Region > Language, live. QML writes `qsTr("Save")` and C++ writes `tr("Save")`; the English text is the key, so an untranslated string simply shows in English. A counted string is `qsTr("%Ln clips", "", count)`, its forms picked by the plural rules of the catalog that supplied it, so an English fallback in Russian takes English's forms. It also sets the default locale and layout direction, so numbers, dates, and right-to-left mirroring follow the language. Apps translate on worker threads too, so a lock guards the catalog; it unregisters itself before it goes, since a worker can still be translating while the app shuts down; and it watches the nearest directory that exists, so a first pick that creates `~/.config/kaizian` is still seen. Tests construct it with a temp language file and catalog directory.
 
 ```cpp
 #pragma once
@@ -520,8 +520,8 @@ Shared. Follows the language picked under Omarchy's Setup > Region > Language, l
 #include <QTimer>
 #include <QTranslator>
 
-// Follows the language picked under Omarchy's Setup > Region > Language. Catalogs are
-// flat JSON objects from English source text to translation, one per Omarchy
+// Follows the language picked under Kaizian's Setup > Region > Language. Catalogs are
+// flat JSON objects from English source text to translation, one per Kaizian
 // language code (i18n/da.json, i18n/pt-BR.json), so QML keeps plain
 // qsTr("Save") and C++ keeps tr("Save"). A counted string,
 // qsTr("%n clips", "", count), maps to an object of plural forms keyed by
@@ -584,7 +584,7 @@ private:
 
 Translator::Translator(const QString &languageFile, const QString &catalogDirectory, QObject *parent)
     : QTranslator(parent),
-      m_languageFile(languageFile.isEmpty() ? QDir::homePath() + "/.config/omarchy/language" : languageFile),
+      m_languageFile(languageFile.isEmpty() ? QDir::homePath() + "/.config/kaizian/language" : languageFile),
       m_catalogDirectory(catalogDirectory) {
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(80);
@@ -622,8 +622,8 @@ QString Translator::readLanguage(const QString &path) {
     return valid.match(code).hasMatch() ? code : "en";
 }
 
-// CLDR cardinal plural categories for whole counts, for Omarchy's languages
-// (the same rules as Omarchy's shell/Commons/Plural.js).
+// CLDR cardinal plural categories for whole counts, for Kaizian's languages
+// (the same rules as Kaizian's shell/Commons/Plural.js).
 QString Translator::pluralCategory(const QString &language, long long count) {
     const long long n = count < 0 ? -count : count, n10 = n % 10, n100 = n % 100;
     const bool millions = n != 0 && n % 1000000 == 0;
@@ -656,11 +656,11 @@ QString Translator::pluralCategory(const QString &language, long long count) {
     return n == 1 ? "one" : "other";
 }
 
-// The locale Omarchy formats this language with, from its registry, so the
+// The locale Kaizian formats this language with, from its registry, so the
 // app's numbers and dates match the desktop's (Arabic there uses Western
-// digits); without Omarchy, Qt's own locale for the code.
+// digits); without Kaizian, Qt's own locale for the code.
 QLocale Translator::formatLocale(const QString &language) {
-    QFile registry(qEnvironmentVariable("OMARCHY_PATH") + "/default/i18n/locales.json");
+    QFile registry(qEnvironmentVariable("KAIZIAN_PATH") + "/default/i18n/locales.json");
     if (registry.open(QIODevice::ReadOnly)) {
         const QString name = QJsonDocument::fromJson(registry.readAll()).object()
                                  .value(language).toObject().value("formatLocale").toString();
@@ -690,7 +690,7 @@ void Translator::reload() {
     if (!paths.isEmpty())
         m_watcher.removePaths(paths);
 
-    // omarchy-language replaces the file, which drops it from the watch, and a
+    // kaizian-language replaces the file, which drops it from the watch, and a
     // first pick creates it, and maybe its directory; watch the nearest
     // existing directory too and re-arm every time.
     QString directory = QFileInfo(m_languageFile).absolutePath();
@@ -906,7 +906,7 @@ List one `<file>` line per catalog in `src/i18n/`.
 
 ## `src/i18n/en.json` and `src/i18n/<code>.json`
 
-One flat JSON object per language, keyed by the English exactly as it appears in `qsTr()`, with Omarchy's language codes as file names (`$OMARCHY_PATH/default/i18n/locales.json` lists all 50: `da`, `de`, `pt-BR`, `zh-CN`, ...). `en.json` lists every string the app translates, each as itself, which is what translators and the tests work from. Keep `%1` placeholders, which `.arg()` fills, so a translation can reorder them. A counted string's value is an object of plural forms keyed by CLDR category: English gives `one` and `other`, and each language the categories it uses (Russian `one`, `few`, `many`, `other`; Arabic six; Japanese only `other`; `Translator::pluralCategory` lists them).
+One flat JSON object per language, keyed by the English exactly as it appears in `qsTr()`, with Kaizian's language codes as file names (`$KAIZIAN_PATH/default/i18n/locales.json` lists all 50: `da`, `de`, `pt-BR`, `zh-CN`, ...). `en.json` lists every string the app translates, each as itself, which is what translators and the tests work from. Keep `%1` placeholders, which `.arg()` fills, so a translation can reorder them. A counted string's value is an object of plural forms keyed by CLDR category: English gives `one` and `other`, and each language the categories it uses (Russian `one`, `few`, `many`, `other`; Arabic six; Japanese only `other`; `Translator::pluralCategory` lists them).
 
 ```json
 {
@@ -1202,12 +1202,12 @@ private slots:
     }
 
     void translatorSeesAFirstPick() {
-        // Before the first pick there is no ~/.config/omarchy to watch.
+        // Before the first pick there is no ~/.config/kaizian to watch.
         QTemporaryDir dir;
         QVERIFY(write(dir.path() + "/da.json", R"({"Save": "Gem"})"));
-        Translator translator(dir.path() + "/omarchy/language", dir.path());
-        QVERIFY(QDir(dir.path()).mkpath("omarchy"));
-        QVERIFY(write(dir.path() + "/omarchy/language", "da\n"));
+        Translator translator(dir.path() + "/kaizian/language", dir.path());
+        QVERIFY(QDir(dir.path()).mkpath("kaizian"));
+        QVERIFY(write(dir.path() + "/kaizian/language", "da\n"));
         QTRY_COMPARE(translator.translate("Main", "Save"), QString("Gem"));
     }
 
@@ -1368,7 +1368,7 @@ StartupWMClass=<name>
 
 Add `Name[<code>]=` and `Comment[<code>]=` lines for each language the app ships, so the launcher shows the translated name (`Name[da]=…`, `Comment[pt_BR]=…`; desktop files spell regions with an underscore).
 
-A click on a running app in Omarchy's dock brings its window forward. An app whose windows are each wanted fresh says so with `X-Omarchy-Dock-Click=new`, and the dock opens a new window on every click (Terminal, Agent). `X-Omarchy-Dock-Click=workspace` brings back a window only from the workspace in front of the user and opens a new one otherwise (Files). With either, a minimized window comes back first. Leave it out for the usual behavior.
+A click on a running app in Kaizian's dock brings its window forward. An app whose windows are each wanted fresh says so with `X-Kaizian-Dock-Click=new`, and the dock opens a new window on every click (Terminal, Agent). `X-Kaizian-Dock-Click=workspace` brings back a window only from the workspace in front of the user and opens a new one otherwise (Files). With either, a minimized window comes back first. Leave it out for the usual behavior.
 
 ## `share/<name>.svg`
 
@@ -1412,6 +1412,6 @@ DESTDIR="$R" cmake --install build --prefix /usr
 EOS
 ```
 
-and a line in `packages/omarchy-4.6-extra.map` (or the base map, to preinstall it):
+and a line in `packages/kaizian-catalog.list` (and `packages/kaizian-desktop.list`, to preinstall it):
 `<name>  build  # what it is`. Kaizian's installer copies the built tree into place and
 installs the Debian runtime packages the build found it links against.

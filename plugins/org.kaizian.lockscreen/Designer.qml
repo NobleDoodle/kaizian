@@ -520,7 +520,7 @@ Item {
 
   // ------------------------------------------------------------------- art
 
-  OmarchyLogo { id: artLogo }
+  KaizianLogo { id: artLogo }
 
   function artRow(cols, fill) {
     var row = []
@@ -606,7 +606,7 @@ Item {
   }
 
   // The branding logo as a starting point: about.txt, the stock icon, or the
-  // copy in Ttfx.js, whichever OmarchyLogo found.
+  // copy in Ttfx.js, whichever KaizianLogo found.
   function artLoadLogo() {
     designer.artGrid = designer.artGridOf(artLogo.text, 0, 0)
   }
@@ -1185,7 +1185,7 @@ Item {
         language: designer.service && designer.service.language !== undefined ? designer.service.language : "en"
         fullName: designer.service && designer.service.accountName !== undefined ? designer.service.accountName : ""
         // Something in the box, so the input pieces are visible while arranging.
-        passwordText: "omarchy"
+        passwordText: "kaizian"
         onNodePressed: function(id, additive) {
           designer.nodePressed(id, additive)
           designer.focusCanvas()

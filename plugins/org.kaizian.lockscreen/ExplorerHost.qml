@@ -12,7 +12,7 @@ import "Bridge.js" as Bridge
 Item {
   id: host
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
   property var service: null
@@ -70,7 +70,7 @@ Item {
     asynchronous: true
     source: "Explorer.qml"
     onLoaded: {
-      item.omarchyPath = Qt.binding(function() { return host.omarchyPath })
+      item.kaizianPath = Qt.binding(function() { return host.kaizianPath })
       item.shell = Qt.binding(function() { return host.shell })
       item.manifest = Qt.binding(function() { return host.manifest })
       if (host.service) item.service = host.service

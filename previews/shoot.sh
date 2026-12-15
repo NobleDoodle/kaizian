@@ -5,14 +5,13 @@
 #   previews/shoot.sh [theme...]       default: every theme
 #
 #   themes/<theme>/preview.png         Kaizian's own themes
-#   previews/themes/<theme>.png        Omarchy's; defaults_themes (chroot/defaults.sh) puts
-#                                      them over the previews that come with those
+#   base/themes/<theme>/preview.png    the built-in themes'
 #
 # The desktop is the system image's: out/rootfs.squashfs, or the one on the newest
 # out/*.iso (PREVIEW_IMAGE=file for another). It is unpacked once into PREVIEW_WORK
 # (/var/tmp/kaizian-previews, 11 GB; delete it with `podman unshare rm -rf`), then patched
 # from this repo as it is now (refresh.sh). The pictures are taken in a sandbox by
-# bin/omarchy-theme-preview, which is also `kaizian theme preview` on an installed Kaizian.
+# bin/kaizian-theme-preview, which is also `kaizian theme preview` on an installed Kaizian.
 #
 # btop shows the processor it really runs on. Its numbers are the same for every theme of
 # one run, not from one run to the next: for pictures that match to the digit, make all.
@@ -59,19 +58,19 @@ podman run --rm --network none --memory=2g --security-opt label=disable \
     { tail -20 "$WORK/refresh.log"; die "refresh.sh failed"; }
 
 themes=("$@")
-((${#themes[@]})) || mapfile -t themes < <(cd "$ROOT/usr/share/omarchy/themes" && ls -d -- */ | tr -d /)
+((${#themes[@]})) || mapfile -t themes < <(cd "$ROOT/usr/share/kaizian/themes" && ls -d -- */ | tr -d /)
 for t in "${themes[@]}"; do
-    [[ -f $ROOT/usr/share/omarchy/themes/$t/colors.toml ]] || die "no theme $t in the image or the repo"
+    [[ -f $ROOT/usr/share/kaizian/themes/$t/colors.toml ]] || die "no theme $t in the image or the repo"
 done
 
 # ---- the pictures, with the same command people have (kaizian theme preview) --------------
 echo "== ${#themes[@]} pictures"
 out=$WORK/out
-rm -rf "$out"; mkdir -p "$out" "$REPO/previews/themes"
+rm -rf "$out"; mkdir -p "$out"
 KAIZIAN_PREVIEW_ROOT=$ROOT KAIZIAN_PREVIEW_FILES=$REPO/previews XDG_CACHE_HOME=$WORK \
-    "$REPO/bin/omarchy-theme-preview" --into "$out" "${themes[@]}"
+    "$REPO/bin/kaizian-theme-preview" --into "$out" "${themes[@]}"
 for t in "${themes[@]}"; do
-    if [[ -d $REPO/themes/$t ]]; then to=$REPO/themes/$t/preview.png; else to=$REPO/previews/themes/$t.png; fi
+    if [[ -d $REPO/themes/$t ]]; then to=$REPO/themes/$t/preview.png; else to=$REPO/base/themes/$t/preview.png; fi
     install -m 0644 "$out/$t.png" "$to"
 done
-echo "== done: $(du -ch "$REPO"/themes/*/preview.png "$REPO"/previews/themes/*.png 2>/dev/null | tail -1 | cut -f1) of pictures in the repo"
+echo "== done: $(du -ch "$REPO"/themes/*/preview.png "$REPO"/base/themes/*/preview.png 2>/dev/null | tail -1 | cut -f1) of pictures in the repo"

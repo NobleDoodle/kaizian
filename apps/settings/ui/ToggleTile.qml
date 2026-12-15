@@ -56,7 +56,7 @@ Local.NavRow {
       radius: parent.radius
       color: "transparent"
       border.width: Style.normalBorderWidth
-      border.color: tile.checked ? Local.Palette.onAccent : Local.Palette.accent
+      border.color: tile.checked ? Local.Palette.textOnAccent : Local.Palette.accent
       visible: tile.current
     }
   }
@@ -75,7 +75,7 @@ Local.NavRow {
       textFormat: Text.PlainText
       anchors.centerIn: parent
       text: tile.glyph
-      color: tile.checked ? Local.Palette.onAccent : Local.Palette.foreground
+      color: tile.checked ? Local.Palette.textOnAccent : Local.Palette.foreground
       font.family: Local.Palette.fontFamily
       font.pixelSize: Style.font.iconSmall
     }
@@ -94,7 +94,7 @@ Local.NavRow {
       width: parent.width
       text: tile.label
       elide: Text.ElideRight
-      color: tile.checked ? Local.Palette.onAccent : Local.Palette.foreground
+      color: tile.checked ? Local.Palette.textOnAccent : Local.Palette.foreground
       font.family: Local.Palette.fontFamily
       font.pixelSize: Style.font.body
       font.bold: true
@@ -106,7 +106,7 @@ Local.NavRow {
       width: parent.width
       text: tile.note
       elide: Text.ElideRight
-      color: tile.checked ? Local.Palette.onAccent : Local.Palette.muted
+      color: tile.checked ? Local.Palette.textOnAccent : Local.Palette.muted
       opacity: tile.checked ? 0.9 : 1
       font.family: Local.Palette.fontFamily
       font.pixelSize: Style.font.caption
@@ -115,6 +115,9 @@ Local.NavRow {
   }
 
   ToggleSwitch {
+    // A pill whatever the theme's corners, as Palette.pillRadius says a
+    // value you can change is drawn; square, it read as a box outline.
+    rounded: true
     id: control
     anchors.right: parent.right
     anchors.rightMargin: Style.space(11)
@@ -122,7 +125,7 @@ Local.NavRow {
     checked: tile.checked
     // The tile owns the click, so the switch does not take the cursor.
     interactive: false
-    foreground: tile.checked ? Local.Palette.onAccent : Local.Palette.foreground
+    foreground: tile.checked ? Local.Palette.textOnAccent : Local.Palette.foreground
     // On a filled tile the accent track would vanish into the fill.
     accent: tile.checked ? Local.Palette.onAccentWash(0.35) : Local.Palette.accent
   }

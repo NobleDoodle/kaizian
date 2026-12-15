@@ -19,7 +19,7 @@ run = "tests/run-runtime-smoke"
 
 [tasks.validate]
 description = "Validate the Kaizian plugin manifest"
-run = "omarchy plugin validate ."
+run = "kaizian plugin validate ."
 
 [tasks.check]
 description = "Run every CI-safe repository check"

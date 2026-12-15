@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Commons
 // Named as well: Qt 6.12 gave QtQuick a `Color` of its own (see Settings' Palette).
 import qs.Commons as Commons
+import qs.Ui
 
 // Kaizian Welcome (alpha): a first-login walk through the default apps — browser,
 // file manager, terminal, shell, editor, AI agent and dictation. Every choice is made with the same
@@ -15,17 +16,24 @@ import qs.Commons as Commons
 Item {
   id: root
 
-  // ---------------- palette (the theme's own colors, as Settings draws them) ----
-  readonly property var theme: Commons.ShellColor || Commons.Color
-  readonly property color foreground: theme.popups.text
-  readonly property color background: Qt.rgba(theme.popups.background.r, theme.popups.background.g, theme.popups.background.b, 1)
-  readonly property color accent: theme.accent
-  function shade(a) { return Qt.rgba(foreground.r, foreground.g, foreground.b, a) }
-  function tint(a) { return Qt.rgba(accent.r, accent.g, accent.b, a) }
-  readonly property color muted: shade(0.62)
-  readonly property color hairline: shade(0.14)
-  readonly property color surface: shade(0.05)
-  readonly property string fontFamily: Style.font.family
+  // ---------------- palette: Kaizian's application palette, the one Settings draws with ----
+  // Shared (shell/Ui/AppPalette.qml), so the two windows are one family and follow the
+  // theme the same way. Type sizes are Style's, so the text size setting reaches here too.
+  AppPalette { id: appPalette }
+  readonly property color foreground: appPalette.foreground
+  readonly property color background: appPalette.background
+  readonly property color accent: appPalette.accent
+  // Text on an accent fill: measured against the accent, never the window's background.
+  readonly property color textOnAccent: appPalette.textOnAccent
+  function shade(a) { return appPalette.shade(a) }
+  function tint(a) { return appPalette.tint(a) }
+  readonly property color muted: appPalette.muted
+  readonly property color hairline: appPalette.hairline
+  readonly property color surface: appPalette.surface
+  readonly property color card: appPalette.card
+  readonly property color hover: appPalette.hover
+  readonly property color chrome: appPalette.chrome
+  readonly property string fontFamily: appPalette.fontFamily
   function px(n) { return Style.space(n) }
 
   readonly property string helper: decodeURIComponent(String(Qt.resolvedUrl("bin/welcome-state")).replace(/^file:\/\//, ""))
@@ -47,7 +55,7 @@ Item {
     { id: "welcome", title: "Welcome" },
     { id: "layout", title: "Layout",
       lead: "Pick your desktop layout. Your bar, dock, and taskbar update immediately — customize details later in Settings > System Layout." },
-    { id: "browser", title: "Browser", command: "omarchy-default-browser",
+    { id: "browser", title: "Browser", command: "kaizian-default-browser",
       lead: "The browser links open in. Brave Origin comes with Kaizian; the others install when you choose them.",
       options: [
         { id: "brave-origin", name: "Brave Origin", note: "Brave, without the extras. Included." },
@@ -60,7 +68,7 @@ Item {
         { id: "edge", name: "Edge", note: "Microsoft's browser." },
         { id: "ladybird", name: "Ladybird", note: "A new, independent engine. Alpha." }
       ] },
-    { id: "files", title: "File manager", command: "omarchy-default-files",
+    { id: "files", title: "File manager", command: "kaizian-default-files",
       lead: "The file manager Super+Shift+F and folders open in. Nautilus comes with Kaizian; the others install when you choose them.",
       options: [
         { id: "nautilus", name: "Nautilus", note: "GNOME Files. Included." },
@@ -69,7 +77,7 @@ Item {
         { id: "strata", name: "Strata", note: "Columns, previews and its own file dialog." },
         { id: "yazi", name: "Yazi", note: "Fast file manager in the terminal." }
       ] },
-    { id: "terminal", title: "Terminal", command: "omarchy-default-terminal",
+    { id: "terminal", title: "Terminal", command: "kaizian-default-terminal",
       lead: "The terminal Super+Return opens.",
       options: [
         { id: "ghostty", name: "Ghostty", note: "Fast and native. The default." },
@@ -77,14 +85,14 @@ Item {
         { id: "alacritty", name: "Alacritty", note: "GPU-drawn and minimal." },
         { id: "kitty", name: "Kitty", note: "GPU-drawn, with images and tabs." }
       ] },
-    { id: "shell", title: "Shell", command: "omarchy-default-shell",
+    { id: "shell", title: "Shell", command: "kaizian-default-shell",
       lead: "The shell your terminals start. Each comes with Kaizian's prompt, tools and shortcuts.",
       options: [
         { id: "fish", name: "Fish", note: "Suggests as you type. The default." },
         { id: "zsh", name: "Zsh", note: "Bash-like, with better completion." },
         { id: "bash", name: "Bash", note: "The classic most guides assume." }
       ] },
-    { id: "editor", title: "Editor", command: "omarchy-default-editor",
+    { id: "editor", title: "Editor", command: "kaizian-default-editor",
       lead: "The editor that opens text and config files, and the one git and sudoedit use.",
       options: [
         { id: "plain", name: "Plain", note: "A simple editor for config files. The default." },
@@ -97,7 +105,7 @@ Item {
         { id: "zed", name: "Zed", note: "Fast and collaborative." },
         { id: "sublime_text", name: "Sublime Text", note: "Quick, and paid after the trial." }
       ] },
-    { id: "agent", title: "AI agent", command: "omarchy-ai", optional: true,
+    { id: "agent", title: "AI agent", command: "kaizian-ai", optional: true,
       lead: "The coding agent the Agent launcher opens. Or no AI at all: it disappears from the bar, the menus and the shortcuts. You can change this later in Settings.",
       options: [
         { id: "none", name: "No AI", note: "Off everywhere." },
@@ -117,10 +125,10 @@ Item {
         { id: "pi", name: "Pi", note: "A small, open agent." },
         { id: "openclaw", name: "OpenClaw", note: "A personal assistant." }
       ] },
-    { id: "dictation", title: "Dictation", command: "omarchy-default-dictation", optional: true,
-      lead: "Speech to text that runs 100% locally and offline — your voice never leaves this machine. Press Super+Ctrl (or right Ctrl+Alt) to dictate, or disable it below.",
+    { id: "dictation", title: "Dictation", command: "kaizian-default-dictation", optional: true,
+      lead: "Speech to text that runs 100% locally and offline — your voice never leaves this machine. It stays off until you choose it; then press Super+Ctrl (or right Ctrl+Alt) to dictate.",
       options: [
-        { id: "voxtype", name: "Voxtype", note: "100% local & offline. Included." },
+        { id: "voxtype", name: "Voxtype", note: "100% local & offline, on Parakeet Ultra." },
         { id: "hex", name: "Hex", note: "100% local & offline (Linux beta)." },
         { id: "none", name: "No dictation", note: "Off. No background service or keys." }
       ] },
@@ -136,9 +144,41 @@ Item {
   // A choice being applied: the option, and how long Welcome has waited for it.
   property string applying: ""
   property int waited: 0
-  property bool confirmRemoveBrave: false
-  property bool removingBrave: false
-  property string switchedBrowserName: ""
+  // An offer to delete what a choice left unused: Brave Origin once another browser is the
+  // default, Voxtype and its speech model once dictation is off. { step, opt, title, body(),
+  // keep, keepAction() (optional: otherwise keep and move on), leave (optional: a button that
+  // keeps everything as it is and moves on), remove, busy, done, command };
+  // null while nothing is offered.
+  property var removal: null
+  property bool removing: false
+
+  function voxtypeOnDisk() { return installed("dictation", "voxtype") || Number(state.voxtypeBytes || 0) > 0 }
+  function voxtypeSize() {
+    var gb = Number(state.voxtypeBytes || 0) / 1e9
+    return gb >= 1 ? gb.toFixed(1) + " GB" : Math.max(1, Math.round(gb * 1000)) + " MB"
+  }
+  function offerBraveRemoval(browserName) {
+    removal = { step: "browser", opt: "brave-origin", title: "Uninstall Brave Origin?",
+      body: function() { return (browserName || "Your new browser") + " is now your default browser. Would you like to uninstall Brave Origin?" },
+      keep: "Keep Brave Origin", remove: "Uninstall Brave Origin", busy: "Removing Brave Origin…",
+      done: "Welcome moves on once it's removed.",
+      command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-browser", "brave-origin"] }
+  }
+  function offerVoxtypeRemoval() {
+    // Off with the files on disk: use them, free the space, or knowingly keep them for later.
+    removal = { step: "dictation", opt: "voxtype", title: "Enable or delete Voxtype?",
+      body: function() { return "Dictation is off, but Voxtype and its Parakeet speech model are on this computer, taking "
+        + root.voxtypeSize() + ". Enable dictation with them, delete them, or keep them for later? Deleted, choosing Voxtype later, here or in Settings > Defaults, downloads them again." },
+      keep: "Enable Voxtype", keepAction: function() { root.removal = null; root.pick("voxtype"); root.next() },
+      leave: "Keep Voxtype (Disabled)",
+      remove: "Delete Voxtype", busy: "Deleting Voxtype…",
+      done: "Welcome moves on once it's deleted.",
+      command: ["kaizian-launch-floating-terminal-with-presentation", "kaizian-remove-dictation-voxtype"] }
+  }
+  function removalDone() {
+    if (!removal) return false
+    return removal.opt === "voxtype" ? !voxtypeOnDisk() : !installed(removal.step, removal.opt)
+  }
 
   function nameFor(stepId, opt) {
     if (stepId === "layout") {
@@ -216,14 +256,14 @@ Item {
   // The last page's next steps: the guide first, then what still applies here.
   readonly property var nextSteps: {
     var list = [
-      { glyph: "\uf02d", title: "Read the user guide", note: "Keybindings, defaults, and where every setting lives.", command: ["omarchy-launch-manual"] },
-      { glyph: "\uf11c", title: "Learn the keybindings", note: "Super + K lists them all.", command: ["omarchy-menu-keybindings"] },
-      { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["omarchy-shell", "shell", "summon", "omarchy.image-picker", "{\"source\":\"themes\"}"] }
+      { glyph: "\uf02d", title: "Read the user guide", note: "Keybindings, defaults, and where every setting lives.", command: ["kaizian-launch-manual"] },
+      { glyph: "\uf11c", title: "Learn the keybindings", note: "Super + K lists them all.", command: ["kaizian-menu-keybindings"] },
+      { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["kaizian-shell", "shell", "summon", "kaizian.image-picker", "{\"source\":\"themes\"}"] }
     ]
     if (state.online === false)
-      list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["omarchy-shell", "shell", "toggle", "omarchy.network"] })
+      list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["kaizian-shell", "shell", "toggle", "kaizian.network"] })
     if (state.fingerprint === true)
-      list.push({ glyph: "\uf577", title: "Set up fingerprint", note: "Unlock and sudo with a touch.", command: ["omarchy-setup-security-fingerprint"] })
+      list.push({ glyph: "\uf577", title: "Set up fingerprint", note: "Unlock and sudo with a touch.", command: ["kaizian-setup-security-fingerprint"] })
     list.push({ glyph: "\uf013", title: "Open Settings", note: "Everything else, in one place.", command: ["kaizian-settings"] })
     return list
   }
@@ -233,6 +273,10 @@ Item {
   function next() {
     if (!step.command) { go(index + 1); return }
     var choice = pickedFor(step.id)
+    // Dictation already off, with Voxtype still on disk (a new install has it, off).
+    if (step.id === "dictation" && choice === "none" && choice === current(step.id) && voxtypeOnDisk()) {
+      offerVoxtypeRemoval(); return
+    }
     if (choice === "" || choice === current(step.id)) { go(index + 1); return }
     applying = choice; waited = 0
     applyProc.command = step.id === "agent"
@@ -242,19 +286,19 @@ Item {
     watch.start()
   }
   function go(i) {
-    applying = ""; confirmRemoveBrave = false; removingBrave = false; watch.stop()
+    applying = ""; removal = null; removing = false; watch.stop()
     index = Math.max(0, Math.min(steps.length - 1, i))
     if (step.id === "done") markDone.running = true
   }
-  function keepBrave() {
-    confirmRemoveBrave = false; removingBrave = false; watch.stop()
+  function keepInstalled() {
+    removal = null; removing = false; watch.stop()
     go(index + 1)
   }
-  function uninstallBrave() {
-    if (removingBrave) return
-    removingBrave = true; waited = 0
-    removeBraveProc.command = ["omarchy-launch-floating-terminal-with-presentation", "omarchy-remove-browser", "brave-origin"]
-    removeBraveProc.running = true
+  function removeOffered() {
+    if (removing || !removal) return
+    removing = true; waited = 0
+    removeProc.command = removal.command
+    removeProc.running = true
     watch.start()
   }
 
@@ -272,21 +316,24 @@ Item {
         // when switching away from it, otherwise move on to the next page.
         if (root.applying !== "" && root.current(root.step.id) === root.applying) {
           if (root.step.id === "browser" && root.applying !== "brave-origin" && root.installed("browser", "brave-origin")) {
-            root.switchedBrowserName = root.nameFor("browser", root.applying)
+            const switchedTo = root.nameFor("browser", root.applying)
             root.applying = ""; watch.stop()
-            root.confirmRemoveBrave = true
+            root.offerBraveRemoval(switchedTo)
+          } else if (root.step.id === "dictation" && root.applying === "none" && root.voxtypeOnDisk()) {
+            root.applying = ""; watch.stop()
+            root.offerVoxtypeRemoval()
           } else {
             root.go(root.index + 1)
           }
-        } else if (root.removingBrave && !root.installed("browser", "brave-origin")) {
-          root.removingBrave = false; root.confirmRemoveBrave = false; watch.stop()
+        } else if (root.removing && root.removalDone()) {
+          root.removing = false; root.removal = null; watch.stop()
           root.go(root.index + 1)
         }
       }
     }
   }
   Process { id: applyProc }
-  Process { id: removeBraveProc }
+  Process { id: removeProc }
   Process { id: layoutProc; onExited: root.refresh() }
   Process { id: windowModeProc; onExited: root.refresh() }
   Process { id: barStyleProc; onExited: root.refresh() }
@@ -304,13 +351,32 @@ Item {
     var page = Quickshell.env("KAIZIAN_WELCOME_PAGE") || ""
     for (var i = 0; i < steps.length; i++) if (steps[i].id === page) index = i
     if (Quickshell.env("KAIZIAN_WELCOME_CONFIRM_BRAVE") === "1") {
-      switchedBrowserName = nameFor("browser", Quickshell.env("KAIZIAN_WELCOME_SWITCHED") || "firefox")
-      confirmRemoveBrave = true
+      offerBraveRemoval(nameFor("browser", Quickshell.env("KAIZIAN_WELCOME_SWITCHED") || "firefox"))
     }
+    if (Quickshell.env("KAIZIAN_WELCOME_CONFIRM_VOXTYPE") === "1") offerVoxtypeRemoval()
     refresh()
   }
 
   function show() { window.visible = true }
+
+  // A key, drawn as Settings draws one (its ui/KeyCap.qml).
+  component KeyCap: Rectangle {
+    id: cap
+    property string key: ""
+    implicitWidth: Math.max(Style.space(18), capLabel.implicitWidth + Style.space(10))
+    implicitHeight: Style.space(18)
+    radius: appPalette.chipRadius
+    color: root.shade(0.11)
+    Text {
+      id: capLabel
+      anchors.centerIn: parent
+      text: cap.key
+      color: root.shade(0.8)
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.caption
+      font.bold: true
+    }
+  }
 
   FloatingWindow {
     id: window
@@ -318,24 +384,69 @@ Item {
     title: "Welcome"
     color: root.background
     implicitWidth: root.px(1040)
-    implicitHeight: root.px(700)
+    // The page, with Settings' title strip above it and the keys below. Under 725 px, so
+    // it fits a 1366x768 or 1280x800 screen under the bar.
+    implicitHeight: root.px(720)
     onVisibleChanged: if (!visible) Qt.quit()
 
     Item {
       anchors.fill: parent
       focus: true
       Keys.onPressed: function(event) {
-        if (root.confirmRemoveBrave) {
-          if (event.key === Qt.Key_Escape) { root.keepBrave(); event.accepted = true }
+        if (root.removal) {
+          // Escape on Enable-or-delete decides neither: back to the page.
+          if (event.key === Qt.Key_Escape) {
+            if (root.removal.keepAction && !root.removing) root.removal = null
+            else root.keepInstalled()
+            event.accepted = true
+          }
           else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { event.accepted = true }
           return
         }
         if (event.key === Qt.Key_Escape) { Qt.quit(); event.accepted = true }
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { root.next(); event.accepted = true }
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+          // The primary button's own action: Close on the last page.
+          if (root.step.id === "done") Qt.quit(); else root.next()
+          event.accepted = true
+        }
       }
 
-      RowLayout {
+      ColumnLayout {
         anchors.fill: parent
+        spacing: 0
+
+      // The strip above the window, as Settings has it: what this window is, and Esc.
+      Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Style.spacing.controlHeight + Style.space(8)
+        color: root.chrome
+        Text {
+          anchors.left: parent.left
+          anchors.leftMargin: Style.spacing.panelPadding
+          anchors.verticalCenter: parent.verticalCenter
+          text: "Welcome"
+          color: root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.title
+          font.bold: true
+        }
+        KeyCap {
+          anchors.right: parent.right
+          anchors.rightMargin: Style.spacing.panelPadding
+          anchors.verticalCenter: parent.verticalCenter
+          key: "esc"
+        }
+      }
+      Rectangle { Layout.fillWidth: true; Layout.preferredHeight: Style.spacing.hairline; color: root.hairline }
+
+      RowLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        // What is left between the two strips, whatever the page holds: on a screen
+        // shorter than the window, the page is cut short rather than the keys pushed off.
+        Layout.minimumHeight: 0
+        Layout.preferredHeight: 0
+        clip: true
         spacing: 0
 
         // ---- the steps -------------------------------------------------------
@@ -361,21 +472,24 @@ Item {
             }
             Repeater {
               model: root.steps
+              // As Settings draws its sidebar: the current one filled with the accent.
               delegate: Rectangle {
                 id: stepRow
                 required property var modelData
                 required property int index
+                readonly property bool current: stepRow.index === root.index
                 width: parent ? parent.width : 0
-                height: root.px(40)
-                radius: root.px(8)
-                color: stepRow.index === root.index ? root.tint(0.18) : "transparent"
+                height: Style.spacing.controlHeight + Style.space(4)
+                radius: Style.cornerRadius
+                color: stepRow.current ? root.accent : (stepMouse.containsMouse ? root.hover : "transparent")
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
-                  x: root.px(12)
+                  x: Style.space(11)
                   text: stepRow.modelData.title
-                  color: stepRow.index === root.index ? root.foreground : (stepRow.index < root.index ? root.muted : root.shade(0.45))
+                  color: stepRow.current ? root.textOnAccent : (stepRow.index < root.index ? root.foreground : root.muted)
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(15)
+                  font.pixelSize: Style.font.subtitle
+                  font.bold: true
                 }
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
@@ -383,11 +497,11 @@ Item {
                   anchors.rightMargin: root.px(12)
                   visible: !!stepRow.modelData.command || stepRow.modelData.id === "layout"
                   text: root.nameFor(stepRow.modelData.id, root.pickedFor(stepRow.modelData.id))
-                  color: root.muted
+                  color: stepRow.current ? appPalette.onAccentWash(0.8) : root.muted
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(12)
+                  font.pixelSize: Style.font.body
                 }
-                MouseArea { anchors.fill: parent; onClicked: root.go(stepRow.index) }
+                MouseArea { id: stepMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.go(stepRow.index) }
               }
             }
           }
@@ -397,7 +511,7 @@ Item {
         ColumnLayout {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          Layout.margins: root.px(40)
+          Layout.margins: root.px(32)
           spacing: root.px(18)
 
           // The full logo opens and closes the walk, in the theme's colors.
@@ -408,7 +522,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: root.px(8)
             Layout.bottomMargin: root.px(14)
-            Layout.preferredHeight: root.px(210)
+            Layout.preferredHeight: root.px(150)
             Layout.preferredWidth: Layout.preferredHeight * implicitWidth / implicitHeight
           }
           Text {
@@ -418,7 +532,7 @@ Item {
                   root.step.id === "done" ? "You're all set" : root.step.title
             color: root.foreground
             font.family: root.fontFamily
-            font.pixelSize: root.px(30)
+            font.pixelSize: Style.font.display
             font.weight: Font.DemiBold
           }
           Text {
@@ -427,7 +541,7 @@ Item {
             horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done") ? Text.AlignHCenter : Text.AlignLeft
             color: root.muted
             font.family: root.fontFamily
-            font.pixelSize: root.px(15)
+            font.pixelSize: Style.font.title
             text: root.step.id === "welcome"
               ? "Let's choose the apps you work with: your browser, file manager, terminal, shell, editor, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
               : root.step.id === "done"
@@ -446,8 +560,8 @@ Item {
               Layout.alignment: Qt.AlignHCenter
               Layout.preferredHeight: root.px(40)
               Layout.preferredWidth: guideLink.implicitWidth + root.px(36)
-              radius: root.px(20)
-              color: guideHover.containsMouse ? root.shade(0.1) : root.surface
+              radius: appPalette.pillRadius
+              color: guideHover.containsMouse ? root.hover : root.card
               border.width: 1
               border.color: root.hairline
               Text {
@@ -456,18 +570,18 @@ Item {
                 text: "New to Kaizian? Read the user guide  \u2192"
                 color: root.accent
                 font.family: root.fontFamily
-                font.pixelSize: root.px(14)
+                font.pixelSize: Style.font.subtitle
                 font.weight: Font.DemiBold
               }
-              MouseArea { id: guideHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.launch(["omarchy-launch-manual"]) }
+              MouseArea { id: guideHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.launch(["kaizian-launch-manual"]) }
             }
 
             Rectangle {
               Layout.fillWidth: true
               visible: root.loaded && root.state.online === false
               Layout.preferredHeight: offlineRow.implicitHeight + root.px(24)
-              radius: root.px(10)
-              color: root.surface
+              radius: appPalette.cardRadius
+              color: root.card
               border.width: 1
               border.color: root.accent
               RowLayout {
@@ -481,15 +595,15 @@ Item {
                   text: "You're offline. Connect to a network first, so Kaizian can install the apps you choose."
                   color: root.foreground
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(14)
+                  font.pixelSize: Style.font.subtitle
                 }
                 Rectangle {
                   Layout.preferredHeight: root.px(34)
                   Layout.preferredWidth: connectLabel.implicitWidth + root.px(28)
-                  radius: root.px(8)
+                  radius: appPalette.chipRadius
                   color: connectHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent
-                  Text { id: connectLabel; anchors.centerIn: parent; text: "Connect"; color: root.background; font.family: root.fontFamily; font.pixelSize: root.px(14); font.weight: Font.DemiBold }
-                  MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["omarchy-shell", "shell", "toggle", "omarchy.network"]) }
+                  Text { id: connectLabel; anchors.centerIn: parent; text: "Connect"; color: root.textOnAccent; font.family: root.fontFamily; font.pixelSize: Style.font.subtitle; font.weight: Font.DemiBold }
+                  MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["kaizian-shell", "shell", "toggle", "kaizian.network"]) }
                 }
               }
             }
@@ -511,10 +625,10 @@ Item {
                 Layout.fillWidth: true
                 Layout.columnSpan: tile.index === 0 ? 2 : 1
                 Layout.preferredHeight: tileCol.implicitHeight + root.px(26)
-                radius: root.px(10)
+                radius: appPalette.cardRadius
                 color: tile.index === 0
                   ? (tileHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent)
-                  : (tileHover.containsMouse ? root.shade(0.1) : root.surface)
+                  : (tileHover.containsMouse ? root.hover : root.card)
                 border.width: 1
                 border.color: tile.index === 0 ? root.accent : root.hairline
                 RowLayout {
@@ -523,9 +637,9 @@ Item {
                   spacing: root.px(12)
                   Text {
                     text: tile.modelData.glyph
-                    color: tile.index === 0 ? root.background : root.accent
+                    color: tile.index === 0 ? root.textOnAccent : root.accent
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(22)
+                    font.pixelSize: Style.font.display
                     Layout.preferredWidth: root.px(28)
                     horizontalAlignment: Text.AlignHCenter
                   }
@@ -536,18 +650,18 @@ Item {
                     Text {
                       Layout.fillWidth: true
                       text: tile.modelData.title
-                      color: tile.index === 0 ? root.background : root.foreground
+                      color: tile.index === 0 ? root.textOnAccent : root.foreground
                       font.family: root.fontFamily
-                      font.pixelSize: root.px(15)
+                      font.pixelSize: Style.font.title
                       font.weight: Font.DemiBold
                       elide: Text.ElideRight
                     }
                     Text {
                       Layout.fillWidth: true
                       text: tile.modelData.note
-                      color: tile.index === 0 ? Qt.rgba(root.background.r, root.background.g, root.background.b, 0.8) : root.muted
+                      color: tile.index === 0 ? appPalette.onAccentWash(0.8) : root.muted
                       font.family: root.fontFamily
-                      font.pixelSize: root.px(12)
+                      font.pixelSize: Style.font.body
                       wrapMode: Text.WordWrap
                     }
                   }
@@ -636,7 +750,7 @@ Item {
                     text: optRow.modelData.title
                     color: root.foreground
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(13)
+                    font.pixelSize: Style.font.subtitle
                     font.weight: Font.Medium
                   }
                   Text {
@@ -645,7 +759,7 @@ Item {
                     text: optRow.modelData.desc
                     color: root.muted
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(11)
+                    font.pixelSize: Style.font.bodySmall
                   }
                 }
 
@@ -659,8 +773,8 @@ Item {
                       readonly property bool chosen: root.layoutOptionValue(optRow.modelData.key) === String(pillBtn.modelData.id)
                       height: root.px(30)
                       width: pillLabel.implicitWidth + root.px(22)
-                      radius: root.px(8)
-                      color: pillBtn.chosen ? root.tint(0.18) : (pillHover.containsMouse ? root.shade(0.08) : root.surface)
+                      radius: appPalette.chipRadius
+                      color: pillBtn.chosen ? root.tint(0.18) : (pillHover.containsMouse ? root.hover : root.card)
                       border.width: pillBtn.chosen ? 2 : 1
                       border.color: pillBtn.chosen ? root.accent : root.hairline
                       Text {
@@ -669,7 +783,7 @@ Item {
                         text: pillBtn.modelData.label
                         color: root.foreground
                         font.family: root.fontFamily
-                        font.pixelSize: root.px(12)
+                        font.pixelSize: Style.font.body
                         font.weight: pillBtn.chosen ? Font.DemiBold : Font.Normal
                       }
                       MouseArea {
@@ -702,9 +816,9 @@ Item {
                 readonly property bool isDefault: root.current(root.step.id) === card.modelData.id
                 readonly property bool have: root.installed(root.step.id, card.modelData.id)
                 Layout.fillWidth: true
-                Layout.preferredHeight: (root.step.options || []).length > 9 ? root.px(58) : root.px(74)
-                radius: root.px(10)
-                color: card.chosen ? root.tint(0.16) : (hover.containsMouse ? root.shade(0.07) : root.surface)
+                Layout.preferredHeight: (root.step.options || []).length > 9 ? root.px(56) : root.px(66)
+                radius: appPalette.cardRadius
+                color: card.chosen ? root.tint(0.16) : (hover.containsMouse ? root.hover : root.card)
                 border.width: card.chosen ? 2 : 1
                 border.color: card.chosen ? root.accent : root.hairline
                 Column {
@@ -718,7 +832,7 @@ Item {
                     text: card.modelData.name
                     color: root.foreground
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(16)
+                    font.pixelSize: Style.font.title
                     font.weight: Font.Medium
                   }
                   Text {
@@ -727,7 +841,7 @@ Item {
                     text: card.modelData.note
                     color: root.muted
                     font.family: root.fontFamily
-                    font.pixelSize: root.px(12)
+                    font.pixelSize: Style.font.body
                   }
                 }
                 Text {
@@ -738,7 +852,7 @@ Item {
                   text: card.isDefault ? "Current" : card.modelData.id === "none" ? "" : (card.have ? "Installed" : "Installs")
                   color: card.isDefault ? root.accent : root.muted
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(12)
+                  font.pixelSize: Style.font.body
                 }
                 MouseArea {
                   id: hover
@@ -760,7 +874,7 @@ Item {
             wrapMode: Text.WordWrap
             color: root.accent
             font.family: root.fontFamily
-            font.pixelSize: root.px(14)
+            font.pixelSize: Style.font.subtitle
             text: root.waited < 4 ? "Setting up…"
                 : "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's done."
           }
@@ -780,11 +894,11 @@ Item {
                 visible: btn.modelData.show
                 Layout.preferredHeight: root.px(42)
                 Layout.preferredWidth: label.implicitWidth + root.px(36)
-                radius: root.px(8)
-                color: btnHover.containsMouse ? root.shade(0.1) : "transparent"
+                radius: appPalette.chipRadius
+                color: btnHover.containsMouse ? root.hover : "transparent"
                 border.width: 1
                 border.color: root.hairline
-                Text { id: label; anchors.centerIn: parent; text: btn.modelData.label; color: root.foreground; font.family: root.fontFamily; font.pixelSize: root.px(14) }
+                Text { id: label; anchors.centerIn: parent; text: btn.modelData.label; color: root.foreground; font.family: root.fontFamily; font.pixelSize: Style.font.subtitle }
                 MouseArea { id: btnHover; anchors.fill: parent; hoverEnabled: true; onClicked: btn.modelData.act() }
               }
             }
@@ -792,16 +906,16 @@ Item {
             Rectangle {
               Layout.preferredHeight: root.px(42)
               Layout.preferredWidth: primary.implicitWidth + root.px(44)
-              radius: root.px(8)
+              radius: appPalette.chipRadius
               color: primaryHover.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent
               opacity: root.applying !== "" ? 0.5 : 1
               Text {
                 id: primary
                 anchors.centerIn: parent
                 text: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue"
-                color: root.background
+                color: root.textOnAccent
                 font.family: root.fontFamily
-                font.pixelSize: root.px(14)
+                font.pixelSize: Style.font.subtitle
                 font.weight: Font.DemiBold
               }
               MouseArea {
@@ -816,10 +930,46 @@ Item {
         }
       }
 
-      // ---- confirmation to uninstall Brave Origin when another browser is chosen --
+      Rectangle { Layout.fillWidth: true; Layout.preferredHeight: Style.spacing.hairline; color: root.hairline }
+
+      // The keys, along the foot as in Settings.
+      Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Style.spacing.controlHeight + Style.space(4)
+        color: root.chrome
+        Row {
+          anchors.left: parent.left
+          anchors.leftMargin: Style.spacing.panelPadding
+          anchors.verticalCenter: parent.verticalCenter
+          spacing: Style.space(18)
+          Repeater {
+            model: [
+              { key: "enter", label: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue" },
+              { key: "esc", label: "Close" }
+            ]
+            delegate: Row {
+              id: hint
+              required property var modelData
+              spacing: Style.space(5)
+              KeyCap { anchors.verticalCenter: parent.verticalCenter; key: hint.modelData.key }
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: hint.modelData.label
+                color: root.muted
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                font.bold: true
+              }
+            }
+          }
+        }
+      }
+      }
+
+      // ---- offer to delete what a choice left unused (Brave Origin, Voxtype) -----
       Rectangle {
         anchors.fill: parent
-        visible: root.confirmRemoveBrave
+        visible: root.removal !== null
         color: Qt.rgba(0, 0, 0, 0.55)
         z: 10
 
@@ -827,9 +977,9 @@ Item {
 
         Rectangle {
           anchors.centerIn: parent
-          width: root.px(460)
+          width: root.px(root.removal && root.removal.leave ? 620 : 460)
           height: modalCol.implicitHeight + root.px(48)
-          radius: root.px(12)
+          radius: appPalette.cardRadius
           color: root.background
           border.width: 1
           border.color: root.hairline
@@ -842,10 +992,10 @@ Item {
 
             Text {
               Layout.fillWidth: true
-              text: "Uninstall Brave Origin?"
+              text: root.removal ? root.removal.title : ""
               color: root.foreground
               font.family: root.fontFamily
-              font.pixelSize: root.px(20)
+              font.pixelSize: Style.font.heading
               font.weight: Font.DemiBold
             }
 
@@ -854,21 +1004,20 @@ Item {
               wrapMode: Text.WordWrap
               color: root.muted
               font.family: root.fontFamily
-              font.pixelSize: root.px(14)
-              text: (root.switchedBrowserName || "Your new browser")
-                + " is now your default browser. Would you like to uninstall Brave Origin?"
+              font.pixelSize: Style.font.subtitle
+              text: root.removal ? root.removal.body() : ""
             }
 
             Text {
               Layout.fillWidth: true
-              visible: root.removingBrave
+              visible: root.removing
               wrapMode: Text.WordWrap
               color: root.accent
               font.family: root.fontFamily
-              font.pixelSize: root.px(13)
-              text: root.waited < 4
-                ? "Removing Brave Origin…"
-                : "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's removed."
+              font.pixelSize: Style.font.subtitle
+              text: !root.removal ? "" : root.waited < 4
+                ? root.removal.busy
+                : "Finish in the terminal that opened (it may ask for your password). " + root.removal.done
             }
 
             RowLayout {
@@ -879,51 +1028,78 @@ Item {
               Item { Layout.fillWidth: true }
 
               Rectangle {
+                visible: !!(root.removal && root.removal.leave) && !root.removing
+                Layout.preferredHeight: root.px(40)
+                Layout.preferredWidth: leaveLabel.implicitWidth + root.px(32)
+                radius: appPalette.chipRadius
+                color: leaveHover.containsMouse ? root.hover : "transparent"
+                border.width: 1
+                border.color: root.hairline
+                Text {
+                  id: leaveLabel
+                  anchors.centerIn: parent
+                  text: root.removal && root.removal.leave ? root.removal.leave : ""
+                  color: root.foreground
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.subtitle
+                }
+                MouseArea {
+                  id: leaveHover
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  onClicked: root.keepInstalled()
+                }
+              }
+
+              Rectangle {
                 Layout.preferredHeight: root.px(40)
                 Layout.preferredWidth: keepLabel.implicitWidth + root.px(32)
-                radius: root.px(8)
-                color: keepHover.containsMouse ? root.shade(0.1) : "transparent"
+                radius: appPalette.chipRadius
+                color: keepHover.containsMouse ? root.hover : "transparent"
                 border.width: 1
                 border.color: root.hairline
                 Text {
                   id: keepLabel
                   anchors.centerIn: parent
-                  text: root.removingBrave ? "Continue anyway" : "Keep Brave Origin"
+                  text: root.removing ? "Continue anyway" : (root.removal ? root.removal.keep : "")
                   color: root.foreground
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(14)
+                  font.pixelSize: Style.font.subtitle
                 }
                 MouseArea {
                   id: keepHover
                   anchors.fill: parent
                   hoverEnabled: true
-                  onClicked: root.keepBrave()
+                  onClicked: !root.removing && root.removal && root.removal.keepAction ? root.removal.keepAction() : root.keepInstalled()
                 }
               }
 
               Rectangle {
                 Layout.preferredHeight: root.px(40)
                 Layout.preferredWidth: removeLabel.implicitWidth + root.px(36)
-                radius: root.px(8)
-                color: removeHover.containsMouse && !root.removingBrave ? Qt.lighter(root.accent, 1.12) : root.accent
-                opacity: root.removingBrave ? 0.5 : 1
+                radius: appPalette.chipRadius
+                color: removeHover.containsMouse && !root.removing ? Qt.lighter(root.accent, 1.12) : root.accent
+                opacity: root.removing ? 0.5 : 1
                 Text {
                   id: removeLabel
                   anchors.centerIn: parent
-                  text: "Uninstall Brave Origin"
-                  color: root.background
+                  text: root.removal ? root.removal.remove : ""
+                  color: root.textOnAccent
                   font.family: root.fontFamily
-                  font.pixelSize: root.px(14)
+                  font.pixelSize: Style.font.subtitle
                   font.weight: Font.DemiBold
                 }
                 MouseArea {
                   id: removeHover
                   anchors.fill: parent
                   hoverEnabled: true
-                  enabled: !root.removingBrave
-                  onClicked: root.uninstallBrave()
+                  enabled: !root.removing
+                  onClicked: root.removeOffered()
                 }
               }
+
+              // With the spacer before the buttons, the row is centered.
+              Item { Layout.fillWidth: true }
             }
           }
         }

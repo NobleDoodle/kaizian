@@ -62,7 +62,7 @@ else
     log "No NVIDIA GPU: removing the NVIDIA driver from this install..."
     # It blacklists nouveau and takes over GLX, so it must not stay on other machines.
     mapfile -t nv < <(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 'nvidia-*' 'libnvidia-*' \
-        'glx-alternative-nvidia' 'xserver-xorg-video-nvidia' 'firmware-nvidia-gsp' 2>/dev/null | awk '$1 == "ii" { print $2 }')
+        'libcuda1' 'libnvcuvid1' 'libgles-nvidia*' 'glx-alternative-nvidia' 'xserver-xorg-video-nvidia' 'firmware-nvidia-gsp' 2>/dev/null | awk '$1 == "ii" { print $2 }')
     if ((${#nv[@]})); then
         # Maintainer scripts print D-Bus "Failure" lines in a chroot: show output only on error.
         if ! out=$(apt-get purge -y -qq "${nv[@]}" 2>&1); then
@@ -89,7 +89,7 @@ login_shell=/usr/bin/fish
 [[ -x $login_shell ]] && grep -qxF "$login_shell" /etc/shells || login_shell=/bin/bash
 useradd -m -U -s "$login_shell" -c "$FULL_NAME" "$USERNAME"
 usermod -p "$USER_HASH" "$USERNAME"
-# wheel as well as Debian's sudo: Omarchy's sudo rules and scripts name wheel.
+# wheel as well as Debian's sudo: the desktop's sudo rules and scripts name wheel.
 for g in sudo wheel video audio render input netdev plugdev bluetooth lp; do
     getent group "$g" >/dev/null && usermod -aG "$g" "$USERNAME"
 done
@@ -146,18 +146,18 @@ efibootmgr --create --disk "$DISK" --part "$ESP_PARTNUM" --label "Kaizian" \
     || warn "efibootmgr failed; the firmware still finds the fallback EFI/BOOT/BOOTX64.EFI"
 
 log "Drawing the boot artwork for this display..."
-/usr/local/sbin/kaizian-art-sync || warn "could not draw the boot artwork; the image's 1920x1080 set stays"
+/usr/sbin/kaizian-art-sync || warn "could not draw the boot artwork; the image's 1920x1080 set stays"
 
 log "Building the initramfs and the Limine menu..."
 update-initramfs -c -k all
 look_check_initramfs
-/usr/local/sbin/limine-snapper-sync
+/usr/sbin/limine-snapper-sync
 chmod 750 /.snapshots
 snapper --no-dbus -c root create -c number -d "Fresh install" || warn "could not take the baseline snapshot"
-/usr/local/sbin/limine-snapper-sync
+/usr/sbin/limine-snapper-sync
 cat > /etc/apt/apt.conf.d/80-kaizian-snapper <<'EOF'
-// Snapshot before and after every dpkg run and refresh the Limine menu (/usr/local/sbin/apt-snapper)
-DPkg::Pre-Invoke  { "[ -x /usr/local/sbin/apt-snapper ] && /usr/local/sbin/apt-snapper pre  || true"; };
-DPkg::Post-Invoke { "[ -x /usr/local/sbin/apt-snapper ] && /usr/local/sbin/apt-snapper post || true"; };
+// Snapshot before and after every dpkg run and refresh the Limine menu (/usr/sbin/apt-snapper)
+DPkg::Pre-Invoke  { "[ -x /usr/sbin/apt-snapper ] && /usr/sbin/apt-snapper pre  || true"; };
+DPkg::Post-Invoke { "[ -x /usr/sbin/apt-snapper ] && /usr/sbin/apt-snapper post || true"; };
 EOF
 log "Machine stage done."

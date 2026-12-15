@@ -8,6 +8,9 @@ Local.SettingRow {
   property string value: ""
   property string placeholder: ""
   signal committed(string next)
+  // For the Settings walk (tests/walk/settings-walk.py): recorded, not typed into.
+  readonly property string controlKind: "text"
+  function testValue() { return textRow.value }
 
   // What is in the box right now, committed or not.
   //
@@ -102,12 +105,11 @@ Local.SettingRow {
     }
   }
 
-  Button {
+  Local.PillButton {
     id: addButton
     anchors.right: parent.right
     visible: textRow.buttonText !== ""
     text: textRow.buttonText
-    bordered: true
     foreground: Local.Palette.foreground
     accent: Local.Palette.accent
     fontFamily: Local.Palette.fontFamily

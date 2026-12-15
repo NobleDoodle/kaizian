@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# kaizian:summary=Compatibility wrapper for kaizian-migrate-notify.
+# kaizian:hidden=true
+
+exec kaizian-migrate-notify "$@"

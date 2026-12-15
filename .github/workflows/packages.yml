@@ -1,0 +1,85 @@
+# Builds the extras packages whose pins changed on dev, smoke-tests them and keeps them as the
+# "debs" artifact. Publishing stays on the owner's machines, where the archive key is:
+#   debs/publish.sh --run <this run's id> build dev    (then dev test, test stable)
+# Nothing here signs, promotes or pushes to the archive.
+name: Packages
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - extras/build.sh
+      - debs/extras.list
+      - debs/pack-extras.sh
+      - debs/manifest.sh
+  workflow_dispatch:
+    inputs:
+      pieces:
+        description: "Pieces to build, space separated (as in debs/extras.list). Only pieces whose version changed can be published."
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build changed pieces
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pieces to build
+        id: pieces
+        env:
+          INPUT: ${{ github.event.inputs.pieces }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            pieces=$INPUT
+          else
+            pieces=$(debs/ci-pieces.sh "$BEFORE" "$GITHUB_SHA" | tr '\n' ' ')
+          fi
+          for p in $pieces; do
+            [[ $p =~ ^[a-z0-9][a-z0-9-]*$ ]] && grep -q "^$p " debs/extras.list || { echo "::error::$p is not in debs/extras.list"; exit 1; }
+          done
+          echo "pieces=$pieces" >> "$GITHUB_OUTPUT"
+          echo "Pieces: ${pieces:-none}"
+
+      - name: Room on the runner
+        if: steps.pieces.outputs.pieces != ''
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+
+      - name: Build
+        if: steps.pieces.outputs.pieces != ''
+        run: extras/build.sh ${{ steps.pieces.outputs.pieces }}
+
+      - name: Smoke test
+        if: steps.pieces.outputs.pieces != ''
+        run: tests/extras-smoke.sh
+
+      - name: Pack
+        if: steps.pieces.outputs.pieces != ''
+        env:
+          KAIZIAN_GIT_COMMIT: ${{ github.sha }}
+          KAIZIAN_GIT_BRANCH: ${{ github.ref_name }}
+        run: debs/pack-extras.sh ${{ steps.pieces.outputs.pieces }}
+
+      - uses: actions/upload-artifact@v4
+        if: steps.pieces.outputs.pieces != ''
+        with:
+          name: debs
+          path: |
+            out/debs/*.deb
+            out/debs/ABI.env
+            out/debs/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 90

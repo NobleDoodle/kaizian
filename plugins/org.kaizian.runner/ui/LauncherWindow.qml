@@ -582,9 +582,8 @@ PanelWindow {
     title: "noblerunner-glow"
     color: "transparent"
     visible: window.anchorUp
-    // width, not only implicitWidth: the client size is what Hyprland keeps.
-    width: window.glowW
-    height: window.glowH
+    // The client size is what Hyprland keeps: implicitWidth sets it (in
+    // Quickshell, setting width only sets implicitWidth, with a warning).
     implicitWidth: window.glowW
     implicitHeight: window.glowH
     minimumSize: Qt.size(window.glowW, window.glowH)
@@ -906,7 +905,7 @@ PanelWindow {
   }
 
   function hud(text) {
-    Quickshell.execDetached(["omarchy-shell", "osd", "show", JSON.stringify({ icon: "", message: String(text), duration: 1500 })])
+    Quickshell.execDetached(["kaizian-shell", "osd", "show", JSON.stringify({ icon: "", message: String(text), duration: 1500 })])
   }
 
 
@@ -1412,7 +1411,7 @@ PanelWindow {
           textFormat: Text.PlainText
           text: window.view.kind === "alias" ? "" : ""
           color: window.look.accent
-          font.family: window.view.kind === "alias" ? window.look.fontFamily : "omarchy"
+          font.family: window.view.kind === "alias" ? window.look.fontFamily : "kaizian"
           font.pixelSize: FontScale.px(window.px(28))
         }
         Text {

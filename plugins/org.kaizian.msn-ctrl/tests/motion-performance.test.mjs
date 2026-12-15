@@ -9,7 +9,8 @@ test("overview reveal uses one bounded cubic motion timeline", () => {
   assert.match(qml, /easing\.type:\s*root\.closing \? Easing\.InOutCubic : Easing\.OutCubic/)
   assert.doesNotMatch(qml, /Easing\.OutBack/)
   assert.doesNotMatch(qml, /gridOrigin\.mapToItem|sourceCenter|stagger/)
-  assert.match(qml, /opacity:\s*root\.revealProgress/)
+  assert.match(qml, /readonly property real shown: root\.priming \? 1 : root\.revealProgress/)
+  assert.match(qml, /opacity:\s*root\.shown/)
 })
 
 test("window thumbnails start at open in bounded batches; live preview waits for motion", () => {

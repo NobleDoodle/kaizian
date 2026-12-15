@@ -125,11 +125,11 @@ Singleton {
 
   // The volume keys, the mute key and other apps change the node too. pactl
   // translates its events, so they are read in the C locale. setpriv ends it
-  // if the shell crashes or is killed.
+  // if the shell crashes or is killed. The locale goes through env (which
+  // execs in place): Qt 6.8 (Debian 13) drops a Process environment.
   Process {
     id: events
-    command: ["setpriv", "--pdeathsig", "TERM", "pactl", "subscribe"]
-    environment: ({ LC_ALL: "C" })
+    command: ["env", "LC_ALL=C", "setpriv", "--pdeathsig", "TERM", "pactl", "subscribe"]
     onRunningChanged: if (running) root.subscribedAt = Date.now()
     onExited: {
       root.quickExits = Date.now() - root.subscribedAt < 1000 ? root.quickExits + 1 : 0

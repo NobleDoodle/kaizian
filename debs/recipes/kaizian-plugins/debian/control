@@ -1,0 +1,21 @@
+Source: kaizian-plugins
+Section: x11
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-plugins
+Architecture: all
+Depends: ${misc:Depends}, kaizian-desktop, kaizian-icon-themes, python3, python3-pil, python3-numpy,
+ python3-plyvel, jq, adwaita-icon-theme, gnome-themes-extra, dconf-cli, git
+Recommends: yaru-theme-icon (>= 26.10)
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: Kaizian's default desktop plugins and Theme Sync
+ Buoybar, the dock, the lock screen, msn-ctrl, kaizian-runner, Pocket,
+ LocalSend and Theme Sync, put into new accounts (/etc/skel) until the shell
+ loads plugins from a system folder; Theme Sync's engine (hyprchroma) and its
+ user service.

@@ -21,22 +21,22 @@ Item {
 
   // The receiver switch. Off stops the daemon entirely: nothing listens on
   // the LocalSend port and nothing is announced. Remembered across restarts
-  // in $XDG_STATE_HOME/omarchy/localsend-receiver.
+  // in $XDG_STATE_HOME/kaizian/localsend-receiver.
   readonly property string receiverStatePath: {
     var stateHome = Quickshell.env("XDG_STATE_HOME")
     if (!stateHome) stateHome = Quickshell.env("HOME") + "/.local/state"
-    return stateHome + "/omarchy/localsend-receiver"
+    return stateHome + "/kaizian/localsend-receiver"
   }
   property bool receiverEnabled: true
 
   // Settings from the panel's Settings view, in
-  // $XDG_STATE_HOME/omarchy/localsend-settings.json. An empty name or folder
+  // $XDG_STATE_HOME/kaizian/localsend-settings.json. An empty name or folder
   // means the default: the LocalSend app's name or the host name, and the
   // XDG Downloads folder. Both reach the daemon as argv, never a shell string.
   readonly property string settingsPath: {
     var stateHome = Quickshell.env("XDG_STATE_HOME")
     if (!stateHome) stateHome = Quickshell.env("HOME") + "/.local/state"
-    return stateHome + "/omarchy/localsend-settings.json"
+    return stateHome + "/kaizian/localsend-settings.json"
   }
   readonly property int maxAliasLength: 64
   property string customAlias: ""
@@ -515,11 +515,11 @@ Item {
       ? "Clipboard text from " + sender
       : formatBytes(request.totalBytes) + " in " + count + (count === 1 ? " file" : " files") + " from " + sender
     Quickshell.execDetached([
-      "omarchy-notification-send",
+      "kaizian-notification-send",
       "--app-name", "LocalSend",
       "--urgency", "normal",
       "--glyph", "󰒊",
-      "--exec", "omarchy-shell -q shell summon io.github.nobledoodle.localsend",
+      "--exec", "kaizian-shell -q shell summon io.github.nobledoodle.localsend",
       "Incoming LocalSend request",
       body
     ])
@@ -543,10 +543,10 @@ Item {
     _chooserOutput = ""
     _chooserError = ""
     chooserProcess.command = mode === "destination"
-      ? ["omarchy-file-select", "--title", "Save LocalSend files to", "--directory"]
+      ? ["kaizian-file-select", "--title", "Save LocalSend files to", "--directory"]
       : mode === "folder"
-      ? ["omarchy-file-select", "--title", "Share a folder with LocalSend", "--directory"]
-      : ["omarchy-file-select", "--title", "Share files with LocalSend", "--multiple"]
+      ? ["kaizian-file-select", "--title", "Share a folder with LocalSend", "--directory"]
+      : ["kaizian-file-select", "--title", "Share files with LocalSend", "--multiple"]
     chooserProcess.running = true
   }
 
@@ -571,7 +571,7 @@ Item {
     if (paths.length === 0) return
     if (_chooserMode === "destination") {
       setDestination(paths[0])
-      Quickshell.execDetached(["omarchy-shell", "-q", "shell", "summon", "io.github.nobledoodle.localsend"])
+      Quickshell.execDetached(["kaizian-shell", "-q", "shell", "summon", "io.github.nobledoodle.localsend"])
       return
     }
     payloadKind = "files"
@@ -581,7 +581,23 @@ Item {
       : (paths.length === 1 ? baseName(paths[0]) : paths.length + " files selected")
     actionStatus = "Choose a nearby device"
     actionStatusTimer.restart()
-    Quickshell.execDetached(["omarchy-shell", "-q", "shell", "summon", "io.github.nobledoodle.localsend"])
+    Quickshell.execDetached(["kaizian-shell", "-q", "shell", "summon", "io.github.nobledoodle.localsend"])
+  }
+
+  // What Kaizian's Share menu hands over (kaizian-menu-share): files or a folder by path,
+  // ready to send to whichever nearby device is chosen in the panel.
+  function stagePaths(paths, folder) {
+    var list = []
+    for (var i = 0; i < paths.length; i++) if (String(paths[i]).length > 0) list.push(String(paths[i]))
+    if (list.length === 0) return false
+    payloadKind = "files"
+    selectedPaths = list
+    payloadLabel = folder
+      ? "Folder: " + baseName(list[0])
+      : (list.length === 1 ? baseName(list[0]) : list.length + " files selected")
+    actionStatus = "Choose a nearby device"
+    actionStatusTimer.restart()
+    return true
   }
 
   function clearPayload() {

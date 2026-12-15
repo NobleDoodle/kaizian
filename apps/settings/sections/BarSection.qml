@@ -30,7 +30,7 @@ Ui.SectionBody {
   // Blank space is the one bar widget you add rather than own — its manifest
   // allows more than one — so it is added to a section here and removed from
   // it, and never sits in the Disabled group waiting to come back.
-  readonly property string spacerId: "omarchy.spacer"
+  readonly property string spacerId: "kaizian.spacer"
 
   // One width for every row's controls, so the names after them line up down
   // the whole page. Wide enough for the longest set — two arrows, Move and
@@ -214,13 +214,12 @@ Ui.SectionBody {
             spacing: Style.space(6)
 
             // Its place within the section is a straight nudge.
-            Button {
+            Ui.PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: !widgetRow.choosing
               enabled: widgetRow.index > 0
               opacity: enabled ? 1 : 0.35
               text: "\uf062"
-              bordered: true
               foreground: Ui.Palette.foreground
               accent: Ui.Palette.accent
               fontFamily: Ui.Palette.fontFamily
@@ -229,13 +228,12 @@ Ui.SectionBody {
                                        "up", String(widgetRow.modelData)])
             }
 
-            Button {
+            Ui.PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: !widgetRow.choosing
               enabled: widgetRow.index < widgetRow.total - 1
               opacity: enabled ? 1 : 0.35
               text: "\uf063"
-              bordered: true
               foreground: Ui.Palette.foreground
               accent: Ui.Palette.accent
               fontFamily: Ui.Palette.fontFamily
@@ -244,11 +242,10 @@ Ui.SectionBody {
                                        "down", String(widgetRow.modelData)])
             }
 
-            Button {
+            Ui.PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: !widgetRow.choosing
               text: "Move"
-              bordered: true
               foreground: Ui.Palette.foreground
               accent: Ui.Palette.accent
               fontFamily: Ui.Palette.fontFamily
@@ -260,11 +257,10 @@ Ui.SectionBody {
             // button: Move asks, and the two sections it is not in answer.
             Repeater {
               model: widgetRow.choosing ? widgetRow.elsewhere : []
-              delegate: Button {
+              delegate: Ui.PillButton {
                 required property var modelData
                 anchors.verticalCenter: parent.verticalCenter
                 text: widgetRow.sectionTitle(modelData)
-                bordered: true
                 foreground: Ui.Palette.foreground
                 accent: Ui.Palette.accent
                 fontFamily: Ui.Palette.fontFamily
@@ -288,11 +284,10 @@ Ui.SectionBody {
             }
 
             // Asking and then thinking better of it has to be possible.
-            Button {
+            Ui.PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: widgetRow.choosing
               text: "\uf00d"
-              bordered: true
               foreground: Ui.Palette.foreground
               accent: Ui.Palette.accent
               fontFamily: Ui.Palette.fontFamily
@@ -302,11 +297,10 @@ Ui.SectionBody {
 
             // A spacer is removed rather than disabled: there is nothing of it
             // to keep, and nothing waiting in the Disabled group to come back.
-            Button {
+            Ui.PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: widgetRow.isSpacer && !widgetRow.choosing
               text: "Remove"
-              bordered: true
               foreground: Ui.Palette.foreground
               accent: Ui.Palette.accent
               fontFamily: Ui.Palette.fontFamily
@@ -314,11 +308,10 @@ Ui.SectionBody {
               onClicked: page.app.run(["bar", "spacer", "remove", widgetRow.section, String(widgetRow.index)])
             }
 
-            Button {
+            Ui.PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: !widgetRow.isSpacer && !widgetRow.choosing
               text: "Disable"
-              bordered: true
               foreground: Ui.Palette.foreground
               accent: Ui.Palette.accent
               fontFamily: Ui.Palette.fontFamily
@@ -348,6 +341,7 @@ Ui.SectionBody {
               minimum: 0
               maximum: 400
               value: widgetRow.effective
+              wheelCommitDelay: 400
               onReleased: function(next) { widgetRow.setSize(next) }
             }
 
@@ -357,7 +351,7 @@ Ui.SectionBody {
               anchors.verticalCenter: parent.verticalCenter
               width: Style.space(76)
               horizontalAlignment: Text.AlignRight
-              text: (widthSlider.dragging ? Math.round(widthSlider.liveValue) : widgetRow.effective) + " px"
+              text: (widthSlider.adjusting ? Math.round(widthSlider.liveValue) : widgetRow.effective) + " px"
               color: Ui.Palette.muted
               font.family: Ui.Palette.fontFamily
               font.pixelSize: Style.font.caption
@@ -390,11 +384,10 @@ Ui.SectionBody {
       leading: Row {
         spacing: Style.space(6)
 
-        Button {
+        Ui.PillButton {
           anchors.verticalCenter: parent.verticalCenter
           visible: !addSpacer.choosing
           text: "Add"
-          bordered: true
           foreground: Ui.Palette.foreground
           accent: Ui.Palette.accent
           fontFamily: Ui.Palette.fontFamily
@@ -404,11 +397,10 @@ Ui.SectionBody {
 
         Repeater {
           model: addSpacer.choosing ? ["left", "center", "right"] : []
-          delegate: Button {
+          delegate: Ui.PillButton {
             required property var modelData
             anchors.verticalCenter: parent.verticalCenter
             text: modelData === "left" ? "Left" : modelData === "center" ? "Center" : "Right"
-            bordered: true
             foreground: Ui.Palette.foreground
             accent: Ui.Palette.accent
             fontFamily: Ui.Palette.fontFamily
@@ -422,11 +414,10 @@ Ui.SectionBody {
           }
         }
 
-        Button {
+        Ui.PillButton {
           anchors.verticalCenter: parent.verticalCenter
           visible: addSpacer.choosing
           text: "\uf00d"
-          bordered: true
           foreground: Ui.Palette.foreground
           accent: Ui.Palette.accent
           fontFamily: Ui.Palette.fontFamily

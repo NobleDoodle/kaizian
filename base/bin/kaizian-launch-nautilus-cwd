@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# kaizian:summary=Launch Files in the terminal's directory (the old name, kept for personal bindings)
+# kaizian:hidden=true
+
+exec kaizian-launch-files-cwd "$@"

@@ -25,7 +25,7 @@ hyprchroma_trusted_path() {
       (( overflow >= inside && overflow < inside + count )) && unmapped=""
     done < /proc/self/uid_map
   fi
-  for directory in /usr/bin /usr/share/omarchy/bin; do
+  for directory in /usr/bin /usr/share/kaizian/bin; do
     [[ -d $directory ]] || continue
     read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
     # Root, or an owner not mapped into this namespace: under systemd's
@@ -36,7 +36,7 @@ hyprchroma_trusted_path() {
   done
   # With stat itself unavailable there is nothing to validate against, so fall
   # back to the same fixed identities rather than to the inherited PATH.
-  printf '%s' "${trusted:-/usr/bin:/usr/share/omarchy/bin}"
+  printf '%s' "${trusted:-/usr/bin:/usr/share/kaizian/bin}"
 }
 PATH=$(hyprchroma_trusted_path)
 export PATH
@@ -104,13 +104,13 @@ rgb() {
 
 # Kaizian themes each name an icon theme in icons.theme, but nothing in Kaizian
 # applies it, so KDE and GTK drift apart or fall back to whatever was set last.
-omarchy_icon_theme() {
-  local name_file="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name"
+kaizian_icon_theme() {
+  local name_file="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/current/theme.name"
   [[ -f $name_file ]] || return 0
   local slug directory value
   slug=$(tr -d "\\n" <"$name_file")
   [[ -n $slug ]] || return 0
-  directory=$(omarchy theme dir "$slug" 2>/dev/null) || return 0
+  directory=$(kaizian theme dir "$slug" 2>/dev/null) || return 0
   [[ -f "$directory/icons.theme" ]] || return 0
   value=$(tr -d "\\n" <"$directory/icons.theme")
   [[ $value =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || return 0
@@ -129,7 +129,7 @@ omarchy_icon_theme() {
   # theme, the set's own dark variant is used where one is installed. Light
   # themes, and a theme already naming a dark set, keep exactly what they ask for.
   local dark=$value-dark
-  if [[ $value != *-dark && $(omarchy-theme-color mode 2>/dev/null) == dark ]] &&
+  if [[ $value != *-dark && $(kaizian-theme-color mode 2>/dev/null) == dark ]] &&
      [[ -d "/usr/share/icons/$dark" || \
         -d "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$dark" ]]; then
     value=$dark
@@ -158,9 +158,9 @@ changed_files=()
 kde_icon_name=""
 kde_icon_theme() {
   local breeze=breeze own inherits=() data dir content
-  [[ $(omarchy-theme-color mode 2>/dev/null) == dark ]] && breeze=breeze-dark
+  [[ $(kaizian-theme-color mode 2>/dev/null) == dark ]] && breeze=breeze-dark
   data=${XDG_DATA_HOME:-$HOME/.local/share}
-  own=$(omarchy_icon_theme "$1")
+  own=$(kaizian_icon_theme "$1")
   [[ -n $own ]] && inherits+=("$own")
   [[ -d "/usr/share/icons/$breeze" || -d "$data/icons/$breeze" ]] && inherits+=("$breeze")
   (( ${#inherits[@]} )) || return 0

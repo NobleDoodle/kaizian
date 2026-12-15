@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# kaizian:summary=Print the boot loader Kaizian manages: limine or none
+# kaizian:args=[--managed]
+# kaizian:hidden=true
+
+if [[ -x /usr/sbin/limine-snapper-sync && -f /etc/default/kaizian-limine ]]; then
+  echo limine
+else
+  echo none
+fi

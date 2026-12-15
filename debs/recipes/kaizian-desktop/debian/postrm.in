@@ -1,0 +1,19 @@
+#!/bin/sh
+# kaizian-desktop: on purge (when dpkg has removed our conffiles), other packages' files
+# come back from dpkg-divert, the units the package set go back, and the boot artwork
+# kaizian-art-sync drew goes.
+set -e
+TREE=@TREE@
+if [ "$1" = purge ] || [ "$1" = abort-install ]; then
+#KAIZIAN_DIVERT_UNDO#
+    :
+fi
+if [ "$1" = purge ]; then
+#KAIZIAN_UNITS_UNDO#
+    systemctl disable kaizian-art.service >/dev/null 2>&1 || true
+    rm -f /usr/share/plymouth/themes/kaizian/*.png /usr/share/kaizian/limine/wallpaper.png /var/lib/kaizian/art-size
+    rmdir --ignore-fail-on-non-empty /usr/share/plymouth/themes/kaizian /usr/share/kaizian/limine 2>/dev/null || true
+    rm -f "/var/lib/${TREE##*/}/login/shutdown.png"
+fi
+#DEBHELPER#
+exit 0

@@ -464,31 +464,31 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
 
 // Commands a `checked:` expression reads a value out of. Every sibling row
 // asks the same one -- Defaults > Browser has seven rows all comparing
-// against `omarchy-default-browser` -- so the batch runs it once and the rows
+// against `kaizian-default-browser` -- so the batch runs it once and the rows
 // read the captured answer.
 //
 // The capture has to be eager. These are read inside `$(...)`, and a value
 // cached while one expression runs lives in that subshell only, so a lazy
 // memo never survives to the expression after it.
 var GUARD_READERS = [
-  "omarchy-bar background",
-  "omarchy-bar get omarchy.power showPercentage",
-  "omarchy-bar get omarchy.clock format",
-  "omarchy-bar get omarchy.clock verticalFormat",
-  "omarchy-bar position",
+  "kaizian-bar background",
+  "kaizian-bar get kaizian.power showPercentage",
+  "kaizian-bar get kaizian.clock format",
+  "kaizian-bar get kaizian.clock verticalFormat",
+  "kaizian-bar position",
   "kaizian-channel current",
-  "omarchy-default-agent",
-  "omarchy-default-browser",
-  "omarchy-default-editor",
-  "omarchy-default-terminal",
-  "omarchy-default-dictation",
-  "omarchy-dns",
-  "omarchy-hyprland-corners",
-  "omarchy-hyprland-window-transparency",
-  "omarchy-hyprland-workspace-layout-default",
-  "omarchy-region",
-  "omarchy-shell notifications isDnd",
-  "omarchy-toggle-nightlight --status"
+  "kaizian-default-agent",
+  "kaizian-default-browser",
+  "kaizian-default-editor",
+  "kaizian-default-terminal",
+  "kaizian-default-dictation",
+  "kaizian-dns",
+  "kaizian-hyprland-corners",
+  "kaizian-hyprland-window-transparency",
+  "kaizian-hyprland-workspace-layout-default",
+  "kaizian-region",
+  "kaizian-shell notifications isDnd",
+  "kaizian-toggle-nightlight --status"
 ]
 
 // Package and command presence account for most of what the guards ask, and
@@ -498,12 +498,12 @@ var GUARD_READERS = [
 // them everywhere, including for no arguments at all (present is true of
 // nothing, missing is not).
 //
-// Kaizian's menu-guards.sh does that from dpkg and the package maps. Without it the real commands
+// Kaizian's menu-guards.sh does that from dpkg and the package catalog. Without it the real commands
 // answer, one process each.
 function guardHelpers() {
   return '[[ ! -r /usr/share/kaizian/menu-guards.sh ]] || source /usr/share/kaizian/menu-guards.sh\n'
-    + 'omarchy-cmd-present() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 1; done; return 0; }\n'
-    + 'omarchy-cmd-missing() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 0; done; return 1; }\n'
+    + 'kaizian-cmd-present() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 1; done; return 0; }\n'
+    + 'kaizian-cmd-missing() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 0; done; return 1; }\n'
 }
 
 // Substitute the captured answer into the expression rather than shadowing
@@ -526,8 +526,8 @@ function guardPrelude(guards) {
     // The guards arrive already substituted, so what marks a reader as wanted
     // is the slot standing in for it, not the call it replaced.
     if (guards.indexOf(guardReaderSlot(i)) < 0) continue
-    var value = "__omarchy_read_" + i
-    var fd = "__omarchy_read_fd_" + i
+    var value = "__kaizian_read_" + i
+    var fd = "__kaizian_read_fd_" + i
     start += "exec {" + fd + "}< <(" + GUARD_READERS[i] + " 2>/dev/null)\n"
     // `|| :` because read reports the EOF it stops at, and a login shell may
     // have turned on errexit.
@@ -540,7 +540,7 @@ function guardPrelude(guards) {
 }
 
 function guardReaderSlot(index) {
-  return "${__omarchy_read_" + index + "}"
+  return "${__kaizian_read_" + index + "}"
 }
 
 function substituteGuardReaders(expression) {
@@ -597,11 +597,11 @@ function guardScript(items) {
     groups[group] = (groups[group] || "") + lines[j]
   }
 
-  var script = guardPrelude(lines.join("")) + "__omarchy_groups=()\n"
-  for (var k = 0; k < groups.length; k++) script += "{\n" + groups[k] + "} &\n__omarchy_groups+=($!)\n"
-  return script + "__omarchy_failed=0\n"
-    + 'for __omarchy_group in "${__omarchy_groups[@]}"; do wait "$__omarchy_group" || __omarchy_failed=1; done\n'
-    + "((__omarchy_failed == 0))\n"
+  var script = guardPrelude(lines.join("")) + "__kaizian_groups=()\n"
+  for (var k = 0; k < groups.length; k++) script += "{\n" + groups[k] + "} &\n__kaizian_groups+=($!)\n"
+  return script + "__kaizian_failed=0\n"
+    + 'for __kaizian_group in "${__kaizian_groups[@]}"; do wait "$__kaizian_group" || __kaizian_failed=1; done\n'
+    + "((__kaizian_failed == 0))\n"
 }
 
 // An action that only asks this shell to summon one of its own plugins can be
@@ -609,7 +609,7 @@ function guardScript(items) {
 // bare call, such as a second command or a shell-expanded payload, is left to
 // bash.
 function summonAction(action) {
-  var match = /^omarchy-shell shell summon ([A-Za-z0-9._-]+)(?: '([^']*)')?$/.exec(String(action || ""))
+  var match = /^(?:kaizian|omarchy)-shell shell summon ([A-Za-z0-9._-]+)(?: '([^']*)')?$/.exec(String(action || ""))
   if (!match) return null
   return { id: match[1], payload: match[2] || "{}" }
 }
@@ -634,7 +634,7 @@ function toggleDmenuSelection(selected, value) {
     : selected.filter(function(item) { return item !== value })
 }
 
-// Parses tab-separated records from `omarchy-menu-keybindings --records`:
+// Parses tab-separated records from `kaizian-menu-keybindings --records`:
 // "<display>\t<dispatcher>\t<arg>". Keeps any literal tabs inside <arg>.
 function parseKeybindingsRecords(raw) {
   var lines = String(raw || "").split("\n")

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Kaizian live session, in a VM only: copy the journal to the serial port (as installed VMs
+# do, chroot/machine.sh), so test runs can follow the boot and the session from outside.
+set -u
+systemd-detect-virt -q --vm || exit 0
+mkdir -p /run/systemd/journald.conf.d
+printf '[Journal]\nForwardToConsole=yes\nTTYPath=/dev/ttyS0\nMaxLevelConsole=info\n' > /run/systemd/journald.conf.d/50-vm-serial.conf
+systemctl restart systemd-journald
+[[ -w /dev/ttyS0 ]] && echo "KAIZIAN-LIVE-BOOTED" > /dev/ttyS0
+exit 0

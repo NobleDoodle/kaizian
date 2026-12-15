@@ -2,7 +2,7 @@
 #
 # The Lockscreen page. Kaizian's lock screen is its own plugin (Lockscreen Settings,
 # org.kaizian.lockscreen), and everything it can be asked lives behind its IPC
-# target, `omarchy-shell lock`: this reads that into one document for the page and
+# target, `kaizian-shell lock`: this reads that into one document for the page and
 # passes the page's changes back. Nothing here writes a file of its own; the lock
 # screen keeps its settings on its shell.json entry, as it does when they are
 # changed in its own explorer, so the two always agree.
@@ -16,12 +16,12 @@ LOCKSCREEN_CALLS=" lock explore explorePanel exploreFull exploreTab openDesigner
   setReduceMotion setSize setLanguage setFieldItem setInputMonitor
   setKeepDisplayOn setBlankDelay setWakeGrace setPowerActions setMediaControls setAwayReport
   setFaceStart setFingerprintInDark setLockOnKeyRemoval setWakeOnKeyInsert
-  setBoot setBootShutdown setBootClock
+  setBoot useBoot setBootShutdown setBootClock
   pickAvatar clearAvatar resetAvatar pickVideo clearVideo pickSting clearSting newClipDesign "
 
 # Replies are a line or a small JSON document from the shell; read directly (capture's
 # drain wait costs a second a call, and the page asks for sixteen), capped all the same.
-lockscreen_get() { timeout 5 omarchy-shell lock "$@" 2>/dev/null | head -c 262144; }
+lockscreen_get() { timeout 5 kaizian-shell lock "$@" 2>/dev/null | head -c 262144; }
 
 lockscreen_state() {
   local dir k
@@ -43,7 +43,7 @@ lockscreen_state() {
   jq -e 'type == "array"' "$dir/designs" >/dev/null 2>&1 || echo '[]' > "$dir/designs"
   jq -e 'type == "array"' "$dir/monitors" >/dev/null 2>&1 || echo '[]' > "$dir/monitors"
   local bg
-  bg=$(readlink -f "$HOME_DIR/.local/state/omarchy/current/background" 2>/dev/null || true)
+  bg=$(readlink -f "$HOME_DIR/.local/state/kaizian/current/background" 2>/dev/null || true)
   [[ -f $bg ]] || bg=""
   jq -n -c \
     --slurpfile status "$dir/status" --slurpfile designs "$dir/designs" --slurpfile monitors "$dir/monitors" \
@@ -78,7 +78,7 @@ lockscreen_call() {
   for w in $LOCKSCREEN_CALLS; do [[ $w == "$fn" ]] && known=1; done
   ((known)) || die "not a lock screen call: $fn"
   shift
-  timeout 10 omarchy-shell lock "$fn" "$@"
+  timeout 10 kaizian-shell lock "$fn" "$@"
 }
 
 lockscreen_cmd() {

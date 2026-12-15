@@ -11,7 +11,7 @@ Dark mode, warm and soft, no neon.
 ## Install
 
 ```bash
-kaizian theme install https://github.com/NobleDoodle/omarchy-joyful-theme
+kaizian theme set joyful     # ships with Kaizian
 ```
 
 ## Contents

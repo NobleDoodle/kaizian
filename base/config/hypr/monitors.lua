@@ -1,6 +1,6 @@
 -- Scale, resolution and arrangement are set from the monitor panel in the top
 -- bar, as are refresh rate and rotation, and saved for each monitor in
--- ~/.local/state/omarchy/monitors/settings. This file is for what the panel
+-- ~/.local/state/kaizian/monitors/settings. This file is for what the panel
 -- doesn't cover, and it loads after Kaizian's defaults. A choice made in the
 -- panel still wins for that monitor, unless the panel's choices are switched
 -- off below.
@@ -13,7 +13,7 @@
 -- The panel's changes then last only until Hyprland reloads. With the panel
 -- off, match a monitor by its description rather than the port it's in:
 -- hl.monitor({ output = "desc:Dell Inc. DELL U2723QE", mode = "preferred", position = "auto", scale = 1.5 })
--- omarchy_monitor_panel_settings = false
+-- kaizian_monitor_panel_settings = false
 
 -- Scale every monitor without a choice of its own (Kaizian picks "auto").
 -- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.6 })

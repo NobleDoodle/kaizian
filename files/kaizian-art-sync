@@ -33,14 +33,14 @@ trap 'rm -rf "$tmp"' EXIT
 install -m 0644 "$tmp"/{logo,entry,lock,bullet,progress_box,progress_bar,shutdown}.png "$PLY/"
 install -D -m 0644 "$tmp/shutdown.png" /usr/share/kaizian/limine/wallpaper.png
 # The desktop's shutdown cover shows this file and fades straight into Plymouth's.
-install -D -m 0644 "$tmp/shutdown.png" /var/lib/omarchy/login/shutdown.png
-[[ -d /usr/share/omarchy/default/plymouth ]] && install -m 0644 "$tmp/shutdown.png" /usr/share/omarchy/default/plymouth/shutdown.png
+install -D -m 0644 "$tmp/shutdown.png" /var/lib/kaizian/login/shutdown.png
+[[ -d /usr/share/kaizian/default/plymouth ]] && install -m 0644 "$tmp/shutdown.png" /usr/share/kaizian/default/plymouth/shutdown.png
 mkdir -p "${STAMP%/*}"
 echo "$want" > "$STAMP"
 echo "kaizian-art-sync: artwork drawn for ${w}x${h}"
 
 if [[ $if_changed == yes ]]; then
     # The ESP copy of the Limine background, then the initramfs that carries the splash.
-    [[ -x /usr/local/sbin/limine-snapper-sync ]] && /usr/local/sbin/limine-snapper-sync || true
+    [[ -x /usr/sbin/limine-snapper-sync ]] && /usr/sbin/limine-snapper-sync || true
     update-initramfs -u -k all >/dev/null
 fi

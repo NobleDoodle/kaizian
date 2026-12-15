@@ -1,73 +1,116 @@
 #!/usr/bin/env bash
-# Builds the pieces of Omarchy's package set that Debian does not carry, each in a fresh
+# Builds the pieces of Kaizian's package set that Debian does not carry, each in a fresh
 # Debian 13 container with Debian's own toolchain (trixie, plus trixie-backports where
 # a newer one is needed). Every source is pinned: a release tarball checked by sha256
-# (the same sum omacom/omarchy-pkgs or Arch uses) or a git tag checked against its commit.
+# (the same sum upstream's packaging uses) or a git tag checked against its commit.
 #
 # Output, per piece, in out/extras/<name>/:
-#   root/      the files, laid out from / (the installer copies this tree into place)
+#   root/      the files, laid out from / (debs/pack-extras.sh packs this tree)
 #   DEPENDS    Debian runtime packages, found from what the binaries link against
 #   VERSION    the pinned version
 #
-#   extras/build.sh [name...]     (podman + sudo; memory-capped; default: all pieces)
+#   extras/build.sh [name...]     (podman + sudo, or PODMAN=podman rootless; memory-capped;
+#                                 default: all pieces)
+#   extras/build.sh --pieces      the current pieces' names, one per line
+#   extras/build.sh --versions    "<piece> <version>" per line
+#
+# The ISO build does not run this: the image installs the extras from Kaizian's repository
+# (debs/pack-extras.sh packs them, debs/publish.sh publishes them).
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 OUT=$REPO/out/extras
-mkdir -p "$OUT"
 
-# name | version | source (url, or git+url#tag) | sha256 (tarball) or commit (git)
+# name | version | source (url, git+url#tag, or repo:<folder> of this checkout) | sha256
+# (tarball), commit (git) or - (repo: Kaizian's own code, versioned by hand)
 PIECES=(
-  "omarchy-screensaver|1.3.1|https://github.com/omacom/omarchy-screensaver/archive/refs/tags/v1.3.1.tar.gz|7bd9b75abc4fea072f63dec3a8fc339eee282bd1aca148a27a979766b657ff61"
-  "ttfx|0.5.1|https://github.com/omacom/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
+  "localsend-controller|2.0.4+kaizian.1|repo:plugins/io.github.nobledoodle.localsend|-"
+  "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
+  "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
-  "omacalc|0.4.2|https://github.com/omacom-io/omacalc/archive/refs/tags/v0.4.2.tar.gz|0d95efcefd22b44c74f502587dc81f21f6dc0e9f46d84117ca8a060f828eb380"
-  "omasnap|1.27.0|https://github.com/omacom/omasnap/archive/refs/tags/v1.27.0.tar.gz|9e5000be952a8204328c470f20c1309d501eb995ea04c9d1f9508ee978d58540"
-  "plain|0.4.2|https://github.com/omacom/plain/archive/refs/tags/v0.4.2.tar.gz|8984138430ed98ddfb2b5b4237301efc3102890299635107a6842d7a57694658"
+  "kaizian-calc|0.4.2+kaizian.1|https://github.com/NobleDoodle/kaizian-calc/archive/refs/tags/v0.4.2-kaizian.1.tar.gz|42eeb1ea70642ff8c9c589aaf075dfcb29e69ca2d2d6b27b8db2717fe1be93ad"
+  "kaizian-snap|1.27.0+kaizian.1|https://github.com/NobleDoodle/kaizian-snap/archive/refs/tags/v1.27.0-kaizian.1.tar.gz|f4cc81911fbad1512d85c00d63466ca8b482407621c89d3d27534d19a98f054c"
+  "plain|0.4.2+kaizian.2|https://github.com/NobleDoodle/kaizian-plain/archive/refs/tags/v0.4.2-kaizian.2.tar.gz|2d417b9d41a191858a88aede06f6a99002a07a2d9df3e5667a597f7774cac957"
   "capitaine-cursors|4|https://github.com/keeferrourke/capitaine-cursors/archive/r4/capitaine-cursors-4.tar.gz|41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2"
   "ghostty|1.4.0|https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz|cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005"
-  "omazed|2.3.0|https://github.com/aps6/omazed/archive/refs/tags/v2.3.0.tar.gz|1018b89cb5bc0e559dc2a5524ea789c317b51df416a634f2d5d1710b2ea9f659"
-  "omarchy-emacs|1.10.1|https://github.com/scottjones/omarchy-emacs/archive/refs/tags/v1.10.1.tar.gz|c3c106ca3fb8a90c2132916f5ddd7e7fb8d8b504025c841f676a9502c31a9a49"
-  "openclaw|2026.12.3|https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz|3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9"
-  "omawrite|0.7.9|https://github.com/omacom/omawrite/archive/refs/tags/v0.7.9.tar.gz|8982f6dde55472aa29168d0b0d66e34229e9ec54ab2ef2e8160a4d70de35ebd7"
-  "aether|4.33.0|https://github.com/omacom/aether/archive/refs/tags/v4.33.0.tar.gz|0063835c6c7b8d5325d2e002c1bbf4bf5c3d5a4a3df93538423f0617c62bb9cf"
+  "kaizian-zed|2.3.0+kaizian.3|https://github.com/NobleDoodle/kaizian-zed/archive/refs/tags/v2.3.0-kaizian.3.tar.gz|7eb5db8b79de24495df6d28aabb86b75ffc20f2001bf7ec56134fe8851ea05be"
+  "kaizian-emacs|1.10.1+kaizian.1|https://github.com/NobleDoodle/kaizian-emacs/archive/refs/tags/v1.10.1-kaizian.1.tar.gz|551566ef6292da783337ff586f9e6cd8b3d802d9193ced579571fa878a2f60b5"
+  "kaizian-write|0.7.9+kaizian.1|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9-kaizian.1.tar.gz|717addf83854922d5591456031f10f5f5240230ff69cf4ebfbebb1c297e32753"
+  "kaizian-aether|4.33.0+kaizian.7|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0-kaizian.7.tar.gz|e8982c0fc7bc03b763e022b1e0b742dfdc21c3c1c6c8e9db8c5b936626915f60"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
-  "disktree-bin|0.11.0|https://github.com/tobi/disktree/releases/download/v0.11.0/disktree-0.11.0-x86_64-linux.tar.gz|7e75afa2283c8b4f9290d52eadbfc00d9f14c13aed2d224ccdf0f7826fcc05b2"
+  "xdg-terminal-exec|0.14.4|git+https://github.com/Vladimir-csp/xdg-terminal-exec#v0.14.4|80d6ea72054089b59356919e0391a1395460788d"
+  "kaizian-disktree|0.11.0+kaizian.1|https://github.com/NobleDoodle/kaizian-disktree/archive/refs/tags/v0.11.0-kaizian.1.tar.gz|b12bc729c6fffa9fbdabef31b7f59cf5ac5dc7c6cbd2dd3234de1b6fd670ef5a"
 )
+
+if [[ ${1:-} == --pieces ]]; then
+    for p in "${PIECES[@]}"; do echo "${p%%|*}"; done
+    exit 0
+fi
+# --versions: "<piece> <version>" per line (the image installs each extra at this version from
+# Kaizian's repository: chroot/desktop.sh extra_version).
+if [[ ${1:-} == --versions ]]; then
+    for p in "${PIECES[@]}"; do IFS='|' read -r n v _ <<<"$p"; echo "$n $v"; done
+    exit 0
+fi
+mkdir -p "$OUT"
+PODMAN=${PODMAN:-sudo podman}     # "podman" runs rootless, as for debs/build.sh
 
 # Build dependencies per piece: "trixie packages ; trixie-backports packages"
 builddeps() {
     case $1 in
-        omarchy-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
+        kaizian-screensaver) echo "pkg-config libxkbcommon-dev libfontconfig-dev libwayland-dev ; cargo rustc" ;;
+        localsend-controller) echo " ; cargo rustc" ;;
         tzupdate)            echo "pkg-config ; cargo rustc" ;;
         ttfx)                echo "pkg-config ; cargo rustc" ;;
-        omacalc|omawrite)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
-        omasnap)             echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
+        kaizian-calc|kaizian-write)    echo "cmake g++ make qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev libgl-dev ;" ;;
+        kaizian-snap)        echo "cmake ninja-build g++ pkg-config qt6-base-dev liblayershellqtinterface-dev libdeflate-dev libwayland-dev wayland-protocols libgl-dev tesseract-ocr tesseract-ocr-eng fonts-dejavu-core ;" ;;
         plain)               echo "locales cmake g++ make qt6-base-dev qt6-declarative-dev libgl-dev qml6-module-qtcore qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript fonts-dejavu-core ;" ;;
         capitaine-cursors)   echo "inkscape x11-apps bc xvfb xauth ;" ;;
         ghostty)             echo "pkg-config xz-utils gettext minisign pandoc libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libonig-dev libbz2-dev libx11-dev libwayland-dev wayland-protocols libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev zlib1g-dev libpixman-1-dev libglib2.0-dev ;" ;;
-        omazed|omarchy-emacs|openclaw) echo ";" ;;
-        aether)              echo "file ;" ;;
+        kaizian-zed|kaizian-emacs|xdg-terminal-exec) echo ";" ;;
+        kaizian-aether)      echo "build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev ;" ;;
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
         gpu-screen-recorder) echo "meson ninja-build pkg-config g++ libavcodec-dev libavformat-dev libavutil-dev libavfilter-dev libswresample-dev libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libpulse-dev libva-dev libdrm-dev libcap-dev libwayland-dev wayland-protocols libpipewire-0.3-dev libspa-0.2-dev libdbus-1-dev libjpeg-dev libegl-dev libgl-dev libglvnd-dev libvulkan-dev libsystemd-dev ;" ;;
-        disktree-bin)        echo "file libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libglvnd0 libvulkan1 ;" ;;
+        kaizian-disktree)    echo "pkg-config clang libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan-dev libasound2-dev libssl-dev libzstd-dev rustc-web cargo-web ;" ;;
     esac
 }
 
 # The build itself, run inside the container in the unpacked source (cwd), installing into $R.
 recipe() {
     case $1 in
-    omarchy-screensaver) cat <<'EOS'
+    localsend-controller) cat <<'EOS'
+# The LocalSend panel's controller, from the plugin's own controller/ in this repository
+# (the plugin's bin/localsend-controller runs it from here; nothing is downloaded).
+cd controller
 CARGO_BUILD_JOBS=2 cargo build --release --locked
-install -D -m 0755 target/release/omarchy-launch-screensaver "$R/usr/lib/omarchy-screensaver/omarchy-screensaver"
-install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-screensaver/LICENSE"
+install -D -m 0755 target/release/localsend-controller "$R/usr/lib/kaizian/localsend-controller"
+install -D -m 0644 ../LICENSE "$R/usr/share/doc/kaizian-localsend-controller/LICENSE"
+# The panel's QML is the plugin's, not this package's: keep it out of the QML scan below.
+rm -rf ../widget ../service
+EOS
+    ;;
+    kaizian-screensaver) cat <<'EOS'
+CARGO_BUILD_JOBS=2 cargo build --release --locked
+install -D -m 0755 target/release/kaizian-screensaver "$R/usr/lib/kaizian-screensaver/kaizian-screensaver"
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-screensaver/LICENSE"
 echo "libwayland-client0 libfontconfig1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
 EOS
     ;;
+    xdg-terminal-exec) cat <<'EOS'
+# The desktop's terminal launcher at a release newer than Debian 13's 0.12.3, which lacks
+# --print-id, --app-id and --dir. Packaged under Debian's own name at a higher version, so
+# apt replaces Debian's copy and keeps it replaced.
+install -D -m 0755 xdg-terminal-exec "$R/usr/bin/xdg-terminal-exec"
+help=$("$R/usr/bin/xdg-terminal-exec" --help 2>&1 || true)
+[[ $help == *--print-id* ]] || { echo "xdg-terminal-exec lacks --print-id"; exit 1; }
+for f in LICENSE COPYING README.md; do [[ -f $f ]] && install -D -m 0644 "$f" "$R/usr/share/doc/xdg-terminal-exec/$f"; done
+true
+EOS
+    ;;
     ttfx) cat <<'EOS'
-# Omarchy's terminal text effects (the lock screen's ttfx designs draw with it).
+# Terminal text effects (Kaizian's ttfx fork; the lock screen's ttfx designs draw with it).
 CARGO_BUILD_JOBS=2 cargo build --release --locked
 install -D -m 0755 target/release/ttfx "$R/usr/bin/ttfx"
 install -D -m 0644 LICENSE "$R/usr/share/doc/ttfx/LICENSE"
@@ -78,15 +121,8 @@ CARGO_BUILD_JOBS=2 cargo install --no-track --locked --root "$R/usr" --path .
 install -D -m 0644 LICENSE "$R/usr/share/doc/tzupdate/LICENSE"
 EOS
     ;;
-    omacalc|omawrite) cat <<'EOS'
-# Qt 6.9 split the private modules into their own CMake packages (GuiPrivate); on Debian's
-# Qt 6.8 the Qt6::GuiPrivate target comes with Qt6Gui (qt6-base-private-dev), so the
-# component name is dropped and the target still links.
-if grep -q "GuiPrivate)" CMakeLists.txt; then
-    sed -i "s/ GuiPrivate)/)/" CMakeLists.txt
-    grep -q "COMPONENTS.*GuiPrivate" CMakeLists.txt && { echo "GuiPrivate patch did not apply"; exit 1; }
-    echo "patched: CMakeLists.txt (Qt 6.8 private module)"
-fi
+    kaizian-calc|kaizian-write) cat <<'EOS'
+# Kaizian's forks build on Debian 13's Qt 6.8 as they are (GuiPrivate is optional there).
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2
 install -D -m 0755 "build/$NAME" "$R/usr/bin/$NAME"
@@ -97,45 +133,28 @@ install -D -m 0644 "pkgbuild/$NAME.desktop" "$R/usr/share/applications/$NAME.des
 echo "qt6-wayland" >> /out/DEPENDS.extra
 EOS
     ;;
-    omasnap) cat <<'EOS'
-# Omarchy's screenshot and annotation tool (omarchy-capture-screenshot runs it). Upstream
-# asks for Qt >= 6.8, layer-shell-qt and the staging ext-image-copy-capture protocols:
-# Debian 13 has all three, and Hyprland 0.55 offers the protocols. The tarball unpacks as
-# /src here, not omasnap-<version>, so the version is passed in.
-# QImage::flipped() is Qt 6.9; Qt 6.8's mirrored(horizontal, vertical) does the same.
-sed -i -e 's/\.flipped(Qt::Vertical)/.mirrored(false, true)/g' -e 's/\.flipped(Qt::Horizontal)/.mirrored(true, false)/g' src/stitch.cpp
-! grep -n 'flipped(Qt::' src/*.cpp || { echo "flipped() patch did not apply"; exit 1; }
-echo "patched: stitch.cpp (QImage::flipped -> mirrored, Qt 6.8)"
-# Debian 13 has layer-shell-qt 6.3.4: no Window::setScreen (6.4) and no setActivateOnShow.
-# The QWindow's own screen with ScreenFromQWindow places the overlay the same way; the
-# overlay already takes exclusive keyboard focus, which Hyprland gives it as it maps.
-sed -i -e 's|^  layerWindow->setScreen(targetScreen);$|  window->setScreen(targetScreen);\n  layerWindow->setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow);|' \
-       -e '/^  layerWindow->setActivateOnShow(true);$/d' src/main.cpp
-grep -q 'setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow)' src/main.cpp && ! grep -n 'setActivateOnShow\|layerWindow->setScreen(' src/main.cpp ||
-    { echo "layer-shell-qt 6.3 patch did not apply"; exit 1; }
-echo "patched: main.cpp (layer-shell-qt 6.3 screen placement)"
-# Qt 6.8's offscreen backing store is Format_RGB32 (no alpha) where Qt 6.9+'s keeps it:
-# the repaint check compares alpha only when the backing store has an alpha channel.
-f=tests/editor-smoke.cpp
-sed -i -e 's|^    if (shown.size() != fresh.size())$|    const bool storeHasAlpha = static_cast<QImage *>(device)->hasAlphaChannel();\n    if (shown.size() != fresh.size())|' \
-       -e 's|^            std::abs(qAlpha(was\[x\]) - qAlpha(want\[x\])) > slop)$|            (storeHasAlpha \&\& std::abs(qAlpha(was[x]) - qAlpha(want[x])) > slop))|' "$f"
-[[ "$(grep -c 'storeHasAlpha' "$f")" == 2 ]] || { echo "offscreen alpha test patch did not apply"; exit 1; }
-echo "patched: tests/editor-smoke.cpp (Qt 6.8 offscreen backing store has no alpha)"
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DOMASNAP_VERSION="$VER"
+    kaizian-snap) cat <<'EOS'
+# Kaizian's screenshot and annotation tool (kaizian-capture-screenshot runs it), from Kaizian's
+# fork, which carries the Debian 13 fixes (Qt 6.8, layer-shell-qt 6.3). It needs Qt >= 6.8,
+# layer-shell-qt and the staging ext-image-copy-capture protocols: Debian 13 has all three,
+# and Hyprland 0.55 offers the protocols. The tarball unpacks as /src here, not
+# kaizian-snap-<version>, so the version is passed in.
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DKAIZIAN_SNAP_VERSION="$VER"
 cmake --build build -j3 -- -k 0      # -k 0: every compile error at once, not the first
 # Upstream's own smoke suite, offscreen, as the Arch package's check() runs it.
 rt=$(mktemp -d); QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 XDG_RUNTIME_DIR=$rt ctest --test-dir build --output-on-failure --no-tests=error
 DESTDIR="$R" cmake --install build
-install -D -m 0644 README.md "$R/usr/share/doc/omasnap/README.md"
-install -D -m 0644 LICENSE "$R/usr/share/doc/omasnap/LICENSE"
+install -D -m 0644 README.md "$R/usr/share/doc/kaizian-snap/README.md"
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-snap/LICENSE"
 # Run, not linked: OCR (tesseract), the clipboard (wl-copy), Open (xdg-open), Wayland Qt.
 echo "qt6-wayland tesseract-ocr tesseract-ocr-eng wl-clipboard xdg-utils" >> /out/DEPENDS.extra
 EOS
     ;;
     plain) cat <<'EOS'
-# Omarchy's default text editor. Its version comes from the source folder's name
-# (plain-<version>), so it builds from a copy named that way.
-cp -a . "/tmp/plain-$VER" && cd "/tmp/plain-$VER"
+# Kaizian's default text editor (Kaizian's fork of Plain). Its version comes from the source folder's name
+# (plain-<version>), so it builds from a copy named that way: the upstream version, without
+# the fork's +kaizian.N (plain's CMake reads digits and dots only).
+cp -a . "/tmp/plain-${VER%%+*}" && cd "/tmp/plain-${VER%%+*}"
 # Its tests sort names naturally (file9 before file10), which Qt's collator does in a real
 # locale but not in the container's C locale, as on any desktop: test in en_US.UTF-8.
 sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen && locale-gen >/dev/null
@@ -209,57 +228,62 @@ install -D -m 0644 LICENSE "$R/usr/share/doc/ghostty/LICENSE"
 echo "libgtk4-layer-shell0" >> /out/DEPENDS.extra
 EOS
     ;;
-    omazed) cat <<'EOS'
-# Omarchy's Zed theming (omarchy-install-editor-zed runs "omazed setup"): scripts only.
-install -D -m 0755 omazed "$R/usr/bin/omazed"
-install -D -m 0755 omazed-generator.sh "$R/usr/bin/omazed-generator.sh"
-install -D -m 0644 omazed-theme.tpl "$R/usr/bin/omazed-theme.tpl"
-install -D -m 0755 omazed-font.sh "$R/usr/bin/omazed-font.sh"
-install -D -m 0644 LICENSE "$R/usr/share/doc/omazed/LICENSE"
+    kaizian-zed) cat <<'EOS'
+# Zed in Kaizian's theme and font (Kaizian's fork of aps6/omazed; kaizian-install-editor-zed
+# runs "kaizian-zed setup"): scripts only, the helpers where kaizian-zed looks for them.
+install -D -m 0755 kaizian-zed "$R/usr/bin/kaizian-zed"
+d=$R/usr/share/kaizian-zed
+install -D -m 0755 kaizian-zed-generator.sh "$d/kaizian-zed-generator.sh"
+install -D -m 0644 kaizian-zed-theme.tpl "$d/kaizian-zed-theme.tpl"
+install -D -m 0755 kaizian-zed-font.sh "$d/kaizian-zed-font.sh"
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-zed/LICENSE"
 echo "jq perl" >> /out/DEPENDS.extra
 EOS
     ;;
-    openclaw) cat <<'EOS'
-# OpenClaw's seed, as Omarchy's openclaw package lays it out: the npm release and the
-# installer that came with it. omarchy-install-openclaw-cli installs the runtime from it.
-install -D -m 0644 /tmp/src.tar.gz "$R/usr/share/openclaw/openclaw.tgz"
-install -D -m 0644 -t "$R/usr/share/openclaw" scripts/install-*.sh
-install -D -m 0644 dist/control-ui/apple-touch-icon.png "$R/usr/share/openclaw/openclaw.png"
-install -D -m 0644 LICENSE "$R/usr/share/doc/openclaw/LICENSE"
-EOS
-    ;;
-    omarchy-emacs) cat <<'EOS'
-# Omarchy's Emacs setup (omarchy-install-editor-emacs): config, theme hooks and scripts.
-d=$R/usr/share/omarchy-emacs
+    kaizian-emacs) cat <<'EOS'
+# Emacs in Kaizian's theme and font (Kaizian's fork of scottjones/omarchy-emacs;
+# kaizian-install-editor-emacs): config, theme hooks and scripts.
+d=$R/usr/share/kaizian-emacs
 install -d -m 0755 "$d/config/themes"
 install -D -m 0644 config/init.el "$d/config/init.el"
-install -D -m 0644 config/omarchy.el "$d/config/omarchy.el"
+install -D -m 0644 config/kaizian.el "$d/config/kaizian.el"
 install -D -m 0644 config/shell-bashrc "$d/config/shell-bashrc"
-install -D -m 0644 config/themes/omarchy-theme.el "$d/config/themes/omarchy-theme.el"
-install -D -m 0644 omarchy-colors.el.tpl "$d/omarchy-colors.el.tpl"
+install -D -m 0644 config/themes/kaizian-theme.el "$d/config/themes/kaizian-theme.el"
+install -D -m 0644 kaizian-colors.el.tpl "$d/kaizian-colors.el.tpl"
 install -D -m 0755 hooks/font-set "$d/hooks/font-set"
 install -D -m 0755 hooks/theme-set "$d/hooks/theme-set"
-for b in omarchy-emacs-setup omarchy-emacs-sync-hooks omarchy-restart-emacs omarchy-install-emacs; do
+for b in kaizian-emacs-setup kaizian-emacs-sync-hooks kaizian-restart-emacs kaizian-install-emacs; do
     install -D -m 0755 "bin/$b" "$R/usr/bin/$b"
 done
-install -D -m 0644 LICENSE "$R/usr/share/doc/omarchy-emacs/LICENSE"
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-emacs/LICENSE"
 EOS
     ;;
-    aether) cat <<'EOS'
-# Upstream's own release binary (Aether's CI): needs glibc >= 2.34 and WebKitGTK 4.1, both in Debian 13.
-curl -fsSL -o /tmp/aether-bin https://github.com/omacom/aether/releases/download/v4.33.0/aether-linux-amd64
-echo "756a1a443a1a2f93ed88af2a0abf2d4bcb1ab560057b6cc1ea53d0900991c641  /tmp/aether-bin" | sha256sum -c -
-install -D -m 0755 /tmp/aether-bin "$R/usr/bin/aether"
+    kaizian-aether) cat <<'EOS'
+# Kaizian's fork of Aether (the theme designer), built from source with Wails: Go 1.25 and
+# Node 22 as Aether asks (Debian 13 has 1.24 and 20), both pinned by sha256. Updates come
+# with Kaizian's packages (packageUpdateCommand), so Aether never replaces itself.
+curl -fsSL -o /tmp/go.tgz https://go.dev/dl/go1.25.14.linux-amd64.tar.gz
+echo "a21ae5633a269bcd7e90cf767e48225633795e99d831742cbf3397064fee7712  /tmp/go.tgz" | sha256sum -c -
+tar -C /usr/local -xzf /tmp/go.tgz
+curl -fsSL -o /tmp/node.txz https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz
+echo "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2  /tmp/node.txz" | sha256sum -c -
+mkdir -p /opt/node && tar -C /opt/node --strip-components=1 -xJf /tmp/node.txz
+export PATH=/usr/local/go/bin:/opt/node/bin:/root/go/bin:$PATH GOFLAGS=-mod=readonly
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0
+wails build -tags webkit2_41 -ldflags "-X aether/internal/update.packageUpdateCommand=kaizian-update -X aether/cli.Version=${VER/+/-}"
+install -D -m 0755 build/bin/aether "$R/usr/bin/aether"
 install -D -m 0644 build/linux/aether.desktop "$R/usr/share/applications/aether.desktop"
 install -D -m 0644 li.oever.aether.url-handler.desktop "$R/usr/share/applications/li.oever.aether.url-handler.desktop"
 install -D -m 0644 icon.png "$R/usr/share/pixmaps/aether.png"
 install -D -m 0644 assets/aether-icon-512.png "$R/usr/share/icons/hicolor/512x512/apps/aether.png"
-install -D -m 0644 LICENSE "$R/usr/share/doc/aether/LICENSE"
-echo "libwebkit2gtk-4.1-0 libgtk-3-0t64" >> /out/DEPENDS.extra
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-aether/LICENSE"
+# The build tree's own node_modules hold QML-free web code; the QML scan below must not
+# read the frontend, and Wails links WebKitGTK and GTK 3, found by ldd.
+rm -rf frontend/node_modules
 EOS
     ;;
     herdr) cat <<'EOS'
-# Zig is a build tool here only (herdr links a Zig-built library); pinned like Omarchy's PKGBUILD.
+# Zig is a build tool here only (herdr links a Zig-built library); pinned like upstream's PKGBUILD.
 curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz
 echo "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00  /tmp/zig.tar.xz" | sha256sum -c -
 mkdir -p /tmp/zig && tar -xJf /tmp/zig.tar.xz -C /tmp/zig --strip-components=1
@@ -295,15 +319,19 @@ install -D -m 0644 LICENSE "$R/usr/share/doc/gpu-screen-recorder/LICENSE" 2>/dev
 echo "usr/bin/gsr-kms-server cap_sys_admin=ep" > /out/SETCAP
 EOS
     ;;
-    disktree-bin) cat <<'EOS'
-install -D -m 0755 disktree "$R/usr/bin/disktree"
-install -D -m 0644 disktree.svg "$R/usr/share/icons/hicolor/scalable/apps/disktree.svg"
+    kaizian-disktree) cat <<'EOS'
+# disktree from Kaizian's fork. Its colors come from gpui-kaizian, Kaizian's fork of the
+# GPUI component crate it is drawn with (a git dependency its Cargo.lock pins by commit),
+# which reads and follows ~/.local/state/kaizian/current. Debian 13's newest Rust is rustc-web.
+CARGO_BUILD_JOBS=2 cargo build --release --locked -p disktree-app
+install -D -m 0755 target/release/disktree "$R/usr/bin/disktree"
+install -D -m 0644 assets/disktree.svg "$R/usr/share/icons/hicolor/scalable/apps/disktree.svg"
 install -d -m 0755 "$R/usr/share/applications"
-sed -e "s|@BINDIR@|/usr/bin|" -e "s|@VERSION@|$VER|" disktree.desktop.in > "$R/usr/share/applications/disktree.desktop"
+sed -e "s|@BINDIR@|/usr/bin|" -e "s|@VERSION@|${VER%%+*}|" packaging/disktree.desktop.in > "$R/usr/share/applications/disktree.desktop"
 chmod 0644 "$R/usr/share/applications/disktree.desktop"
-install -D -m 0644 LICENSE "$R/usr/share/doc/disktree-bin/LICENSE"
-install -D -m 0644 README.md "$R/usr/share/doc/disktree-bin/README.md"
-echo "libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libglvnd0 libvulkan1" >> /out/DEPENDS.extra
+install -D -m 0644 LICENSE "$R/usr/share/doc/kaizian-disktree/LICENSE"
+install -D -m 0644 README.md "$R/usr/share/doc/kaizian-disktree/README.md"
+echo "libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libglvnd0 libvulkan1" >> /out/DEPENDS.extra   # loaded at runtime, not linked
 EOS
     ;;
     esac
@@ -319,10 +347,16 @@ for p in "${PIECES[@]}"; do
         echo "== $name $ver already built"; continue
     fi
     echo "== $name $ver"
-    sudo rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"     # a failed build leaves root-owned files
+    # A failed build leaves root-owned files (a rootless one: files of the container's users).
+    if [[ $PODMAN == sudo* ]]; then sudo rm -rf "${OUT:?}/$name"; else podman unshare rm -rf "${OUT:?}/$name"; fi
+    mkdir -p "$OUT/$name"
     IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
     mem=3g; [[ $name == ghostty ]] && mem=16g    # Zig compiles Ghostty (and glslang) in one process
-    sudo podman run --rm --network host --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z \
+    [[ $name == kaizian-aether ]] && mem=6g       # Go, Vite and the Wails build
+    [[ $name == kaizian-disktree ]] && mem=6g     # GPUI, linked with thin LTO in one codegen unit
+    repo_mount=(); [[ $src == repo:* ]] && repo_mount=(-v "$REPO/${src#repo:}":/repo-src:ro)
+    proxy_env=(); [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; do proxy_env+=(-e "$v=$KAIZIAN_BUILD_PROXY"); done
+    $PODMAN run --rm --network "${KAIZIAN_BUILD_NET:-host}" "${proxy_env[@]}" --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
         -e NAME="$name" -e VER="$ver" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
         -e RECIPE="$(recipe "$name")" docker.io/library/debian:trixie bash -c '
         set -euo pipefail
@@ -334,7 +368,9 @@ for p in "${PIECES[@]}"; do
         # shellcheck disable=SC2086
         [[ -z ${BD_BP// } ]] || apt-get install -y -qq --no-install-recommends -t trixie-backports $BD_BP >/dev/null
         mkdir /src && cd /src
-        if [[ $SRC == git+* ]]; then
+        if [[ $SRC == repo:* ]]; then
+            cp -a /repo-src/. .
+        elif [[ $SRC == git+* ]]; then
             url=${SRC#git+}; tag=${url##*#}; url=${url%#*}
             git clone -q --depth 1 --branch "$tag" "$url" . 2>/dev/null
             got=$(git rev-parse HEAD); [[ $got == "$PIN" ]] || { echo "commit $got is not the pinned $PIN"; exit 1; }
@@ -365,6 +401,6 @@ for p in "${PIECES[@]}"; do
         sort -u -o /out/DEPENDS /out/DEPENDS
         echo "depends: $(tr "\n" " " < /out/DEPENDS)"'
     echo "$ver" > "$OUT/$name/VERSION"
-    sudo chown -R "$(id -u):$(id -g)" "$OUT/$name"
+    [[ $PODMAN != sudo* ]] || sudo chown -R "$(id -u):$(id -g)" "$OUT/$name"
     (cd "$OUT/$name/root" && find . -type f | sed 's|^\.||' | head -12) || true   # head closes the pipe early
 done

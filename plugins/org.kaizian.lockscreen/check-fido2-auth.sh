@@ -1,12 +1,12 @@
 #!/bin/bash
 # Check whether security-key unlock (pam_u2f) is configured, and whether a key
 # is attached right now. Prints "<yes|no> <present|absent>".
-# Configured means the omarchy-lock-fido2 PAM service exists and loads
+# Configured means the kaizian-lock-fido2 PAM service exists and loads
 # pam_u2f.so, the module is installed, and the authfile it names has a line for
 # this user. The authfile is root-owned and normally world-readable; when it is
 # not, a non-empty file has to do.
 
-FIDO2_PAM="/etc/pam.d/omarchy-lock-fido2"
+FIDO2_PAM="/etc/pam.d/kaizian-lock-fido2"
 PAM_MODULE=""
 for d in /usr/lib/x86_64-linux-gnu/security /usr/lib/aarch64-linux-gnu/security /lib/x86_64-linux-gnu/security /usr/lib/security; do
   [[ -f $d/pam_u2f.so ]] && { PAM_MODULE="$d/pam_u2f.so"; break; }

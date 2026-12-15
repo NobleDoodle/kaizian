@@ -1,0 +1,19 @@
+Source: kaizian-icon-themes
+Section: x11
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-icon-themes
+Architecture: all
+Depends: ${misc:Depends}
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: GTK 3 theme and icon sets for Kaizian's Theme Sync
+ adw-gtk3 (GTK 3 apps in the libadwaita look) and the Reversal and WhiteSur
+ icon sets in every color Theme Sync maps a theme's accent to, at pinned
+ upstream releases. Large and rarely changed, so they are kept apart from
+ the themes and the desktop.

@@ -79,11 +79,10 @@ Local.NavRow {
     anchors.verticalCenter: parent.verticalCenter
     spacing: Style.space(4)
 
-    Button {
+    Local.PillButton {
       anchors.verticalCenter: parent.verticalCenter
       visible: notice.actionText !== ""
       text: notice.actionText
-      bordered: true
       foreground: Local.Palette.foreground
       accent: Local.Palette.accent
       fontFamily: Local.Palette.fontFamily

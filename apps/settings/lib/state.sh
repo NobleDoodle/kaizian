@@ -8,11 +8,11 @@
 # counts its own night temperature or warmer.
 nightlight_status() {
   local status
-  status=$(capture omarchy-shell nightlight status)
+  status=$(capture kaizian-shell nightlight status)
   if [[ -n $status ]] && jq -e 'has("enabled")' <<<"$status" >/dev/null 2>&1; then
     printf '%s\n' "$status"; return
   fi
-  capture omarchy-toggle-nightlight --status
+  capture kaizian-toggle-nightlight --status
 }
 
 nightlight_enabled() {
@@ -25,29 +25,45 @@ nightlight_enabled() {
 # The handful of answers that are a pipeline rather than a single call. They
 # are functions so they can be handed to par_run whole, arguments and all.
 #
-# omarchy-theme-list finds every directory under the theme folders, dotted ones
+# kaizian-theme-list finds every directory under the theme folders, dotted ones
 # included, so anything a stray tool left behind there shows up as a theme. A
 # theme is never hidden; drop those.
-state_themes() { capture omarchy-theme-list | grep -v '^\.' | lines_to_array; }
-state_fonts() { capture omarchy font list | lines_to_array; }
-state_theme() { capture omarchy-theme-current | head -n1; }
-state_font() { capture omarchy font current | head -n1; }
-state_textscale() { capture omarchy display text size | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1; }
+state_themes() { capture kaizian-theme-list | grep -v '^\.' | lines_to_array; }
+state_fonts() { capture kaizian font list | lines_to_array; }
+state_theme() { capture kaizian-theme-current | head -n1; }
+state_font() { capture kaizian font current | head -n1; }
+state_textscale() { capture kaizian display text size | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1; }
 state_monitors() { monitor_state 2>/dev/null || echo '[]'; }
 
 # Speed, full opacity and title bars are not keywords, so they ride along with the ones
 # that are: the window asks for them the same way and does not have to know
 # the difference.
+# Whether this session has the lighter look for a screen drawn without a GPU
+# (default/hypr/software-rendering.lua, o.software_rendering_defaults): blur and
+# shadows are kept off there, so their switches cannot turn them on.
+software_rendering_look() {
+  local marker=${XDG_RUNTIME_DIR:-}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}/kaizian-software-rendering
+  if [[ -n ${XDG_RUNTIME_DIR:-} && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -e $marker &&
+    ! -e $HOME/.local/state/kaizian/toggles/animations-without-gpu ]]; then
+    echo true
+  else
+    echo false
+  fi
+}
+
 state_hypr() {
-  jq -c --argjson speed "$(extras_get animation-speed 1)" \
+  jq -c --argjson software "$(software_rendering_look)" \
+    --argjson speed "$(extras_get animation-speed 1)" \
     --argjson opaque "$(extras_get opaque-windows false)" \
+    --argjson swipe "$(extras_get workspace-swipe-reversed false)" \
     --arg bars "$(extras_get title-bars floating)" \
     --argjson height "$(extras_get title-bar-height 30)" \
     --arg buttons "$(extras_get title-bar-buttons right)" \
     --argjson installed "$(title_bars_installed)" \
     '. + { "animation-speed": $speed, "opaque-windows": $opaque, "title-bars": $bars,
       "title-bar-height": $height, "title-bar-buttons": $buttons,
-      "title-bars-installed": $installed }' <<<"$(hypr_state)"
+      "title-bars-installed": $installed, "software-rendering": $software,
+      "workspace-swipe-reversed": $swipe }' <<<"$(hypr_state)"
 }
 
 # Everything this window has a hand in: the Hyprland keys it overrides, the
@@ -71,12 +87,21 @@ BAR_STATE_JQ='{
   position: (($cfg.bar.position // "top") | tostring),
   floating: ($cfg.bar.floating != false),
   iconSize: (($cfg.bar.iconSize // "compact") | tostring),
-  transparent: (($cfg.bar.transparent // false) == true),
+  # As kaizian-bar reads it: transparent is a background of none. Setting it
+  # writes .bar.background and drops .bar.transparent, so reading that key
+  # alone left the switch off for ever.
+  transparent: (($cfg.bar.background // (if $cfg.bar.transparent == false then "opaque" else "none" end)) == "none"),
   # Effects > Gradient: in shell.json beside the bar, as it styles the dock too.
   # Unset reads as off for both: a new install has them written (gradient on,
   # pinned off, chroot/defaults.sh), so off is what a pinned bar gets there too.
   gradient: (($cfg.appearance.gradient // false) == true),
   gradientPinned: (($cfg.appearance.gradientPinned // false) == true),
+  # The bar and the dock each have a switch under the global one: unset is on, so the global switch
+  # alone still does what it did.
+  gradientBar: ($cfg.appearance.gradientBar != false),
+  gradientDock: ($cfg.appearance.gradientDock != false),
+  # Off (unset) the top of the fade is a lighter shade of the theme background; on, the accent tint.
+  gradientAccent: ($cfg.appearance.gradientAccent == true),
   centerAnchor: (($cfg.bar.centerAnchor // "") | tostring),
   # The gear absent from the bar has no entry, and reads as every default.
   gear: ([ ($cfg.bar.layout // {})[][]? | select(.id == "org.kaizian.settings") ]
@@ -101,9 +126,9 @@ BAR_STATE_JQ='{
   # (No apostrophes in here: this whole filter is one single-quoted
   # string, and one would end it.)
   sizes: {
-    left: [($cfg.bar.layout.left // [])[] | if .id == "omarchy.spacer" then ((.size // 12) | tonumber? // 12) else null end],
-    center: [($cfg.bar.layout.center // [])[] | if .id == "omarchy.spacer" then ((.size // 12) | tonumber? // 12) else null end],
-    right: [($cfg.bar.layout.right // [])[] | if .id == "omarchy.spacer" then ((.size // 12) | tonumber? // 12) else null end]
+    left: [($cfg.bar.layout.left // [])[] | if .id == "kaizian.spacer" then ((.size // 12) | tonumber? // 12) else null end],
+    center: [($cfg.bar.layout.center // [])[] | if .id == "kaizian.spacer" then ((.size // 12) | tonumber? // 12) else null end],
+    right: [($cfg.bar.layout.right // [])[] | if .id == "kaizian.spacer" then ((.size // 12) | tonumber? // 12) else null end]
   }
 }'
 
@@ -173,13 +198,27 @@ state_slice() {
       --argjson files "$(menu_group_state setup.default.files)" \
       --argjson terminal "$(menu_group_state setup.default.terminal)" \
       --argjson editor "$(menu_group_state setup.default.editor)" \
+      --argjson dictation "$(dictation_state)" \
       --argjson dns "$(menu_group_state setup.network.dns)" \
-      '{ groups: { browser: $browser, files: $files, terminal: $terminal, editor: $editor, dns: $dns } }' ;;
+      '{ groups: { browser: $browser, files: $files, terminal: $terminal, editor: $editor, dictation: $dictation, dns: $dns } }' ;;
 
     # searchIndex is deliberately absent: half of it is the rest of the
     # document, so it is only ever as fresh as a whole read.
     *) die "unknown state slice '$name'" ;;
   esac
+}
+
+# Settings > Defaults > Dictation: the menu's Default Dictation list, and whether Voxtype's
+# files (the package, its Parakeet model, this account's data) are on disk to be deleted.
+dictation_state() {
+  local files=() bytes=0 f
+  for f in /usr/lib/voxtype /usr/share/voxtype "${XDG_DATA_HOME:-$HOME/.local/share}/voxtype"; do
+    [[ -e $f ]] && files+=("$f")
+  done
+  ((${#files[@]})) && bytes=$(du -scb "${files[@]}" 2>/dev/null | tail -n1 | cut -f1)
+  menu_group_state setup.default.dictation | jq -c \
+    --argjson installed "$(command -v voxtype >/dev/null 2>&1 && echo true || echo false)" \
+    --argjson bytes "${bytes:-0}" '. + { voxtype: { installed: $installed, bytes: $bytes } }'
 }
 
 # Asked together, like the whole document is, since two slices are two
@@ -241,6 +280,7 @@ state() {
   par_run files menu_group_state setup.default.files
   par_run terminal menu_group_state setup.default.terminal
   par_run editor menu_group_state setup.default.editor
+  par_run dictation dictation_state
   par_run dns menu_group_state setup.network.dns
   par_run iconfonts icon_font_state
   par_run branding branding_state
@@ -278,8 +318,9 @@ state() {
     --argjson files "$(par_get files '{}')" \
     --argjson terminal "$(par_get terminal '{}')" \
     --argjson editor "$(par_get editor '{}')" \
+    --argjson dictation "$(par_get dictation '{}')" \
     --argjson dns "$(par_get dns '{}')" \
-    '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, dns: $dns }')
+    '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, dictation: $dictation, dns: $dns }')
   iconfonts=$(par_get iconfonts '{}')
   branding=$(par_get branding '{}')
   systemlayout=$(par_get systemlayout '{}')

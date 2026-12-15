@@ -11,7 +11,7 @@ Item {
   property string keys: ""
   property string description: ""
   property string command: ""
-  property string source: "omarchy"
+  property string source: "kaizian"
 
   signal removeRequested()
   signal disableRequested()
@@ -94,13 +94,12 @@ Item {
     font.pixelSize: Style.font.caption
   }
 
-  Button {
+  Local.PillButton {
     anchors.right: parent.right
     anchors.rightMargin: Style.space(4)
     anchors.verticalCenter: parent.verticalCenter
     visible: bindingMouse.containsMouse || bindingRow.off
     text: bindingRow.mine ? "Remove" : (bindingRow.off ? "Restore" : "Turn off")
-    bordered: true
     foreground: Local.Palette.foreground
     accent: Local.Palette.accent
     fontFamily: Local.Palette.fontFamily

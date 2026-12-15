@@ -1,0 +1,61 @@
+#!/bin/bash
+
+# kaizian:summary=Share clipboard, files, or folders with LocalSend
+# kaizian:group=share
+# kaizian:name=
+# kaizian:args=<clipboard|file|folder> [path...]
+# kaizian:examples=kaizian share clipboard | kaizian share file ~/Downloads/example.txt
+
+if (($# == 0)); then
+  echo "Usage: kaizian-menu-share [clipboard|file|folder]"
+  exit 1
+fi
+
+MODE="$1"
+shift
+
+if [[ $MODE == "clipboard" ]]; then
+  TEMP_FILE=$(mktemp --suffix=.txt)
+  wl-paste >"$TEMP_FILE"
+  FILE_ARRAY=("$TEMP_FILE")
+elif (($# > 0)); then
+  FILE_ARRAY=("$@")
+else
+  if [[ $MODE == "folder" ]]; then
+    select_args=(--title "$(kaizian-i18n share.folderTitle)" --directory)
+  else
+    select_args=(--title "$(kaizian-i18n share.filesTitle)" --multiple)
+  fi
+
+  # Command substitution so the chooser's exit status survives: reading it
+  # through a process substitution reports success for a chooser that never
+  # opened, which is indistinguishable here from someone deciding not to share.
+  picked=$(kaizian-file-select "${select_args[@]}") || status=$?
+
+  if ((${status:-0} > 1)); then
+    kaizian-notification-send -g "" -u critical "$(kaizian-i18n share.couldNot)" "$(kaizian-i18n share.chooserClosed)"
+    exit 1
+  fi
+
+  [[ -n $picked ]] || exit 0
+  readarray -t FILE_ARRAY <<<"$picked"
+fi
+
+# Kaizian's LocalSend receiver (the bar's LocalSend panel) holds LocalSend's port, so a second
+# LocalSend started next to it fails with "Address already in use": hand the selection to the
+# panel, which sends it to the device chosen there. The LocalSend app is the fallback for when
+# the receiver is off or not on the bar.
+if [[ $MODE == "clipboard" ]]; then
+  answer=$(kaizian-shell io.github.nobledoodle.localsend share clipboard "" 2>/dev/null)
+else
+  answer=$(kaizian-shell io.github.nobledoodle.localsend share "$MODE" "$(printf '%s\n' "${FILE_ARRAY[@]}")" 2>/dev/null)
+fi
+if [[ $answer == ok ]]; then
+  [[ $MODE == "clipboard" ]] && rm -f "$TEMP_FILE"
+  exit 0
+fi
+
+# Run LocalSend in its own systemd service (detached from terminal). For the clipboard, the
+# temporary file stays until system cleanup, so the LocalSend window can still read it.
+systemd-run --user --quiet --collect localsend --headless send "${FILE_ARRAY[@]}"
+exit 0

@@ -10,7 +10,7 @@
 #     KD_GRAPHICS mode and wait until logind has dropped the compositor's DRM
 #     master while the compositor is still alive (keeping the CRTCs lit on the
 #     shutdown cover frame).
-#   - omarchy-shutdown-splash.service runs `shutdown-handoff wait` in ExecStop,
+#   - kaizian-shutdown-splash.service runs `shutdown-handoff wait` in ExecStop,
 #     holding graphical sessions and the display manager open until Plymouth
 #     has finished showing the splash and answered `--ping`.
 

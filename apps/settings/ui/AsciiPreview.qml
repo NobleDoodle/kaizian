@@ -15,8 +15,6 @@ Rectangle {
   height: Style.space(150)
   radius: Local.Palette.cardRadius
   color: Local.Palette.card
-  border.width: Style.spacing.hairline
-  border.color: Local.Palette.divider
 
   Text {
     textFormat: Text.PlainText

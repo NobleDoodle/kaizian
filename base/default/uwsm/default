@@ -8,7 +8,7 @@ export TERMINAL=xdg-terminal-exec
 # default" buttons. Interactive shells get BROWSER from default/bash/envs instead.
 
 # Used by terminal programs to open files with the selected Kaizian default editor
-export EDITOR="omarchy-launch-editor --inline"
+export EDITOR="kaizian-launch-editor --inline"
 
 # Hyprland 0.57 asks rtkit for realtime scheduling, which caps its main thread
 # at 200 ms of CPU without a break. A single slow kernel call (a monitor probe,
@@ -19,12 +19,12 @@ export HYPRLAND_NO_RT=1
 
 # Bitwarden keeps its key in memfd_secret memory, which turns hibernation off while it runs.
 # When every swap a hibernation image can go to is encrypted, let it use locked memory instead.
-if omarchy-hibernation-encrypted; then
+if kaizian-hibernation-encrypted; then
   export SECURE_KEY_CONTAINER_BACKEND=${SECURE_KEY_CONTAINER_BACKEND:-mlock}
 fi
 
 # Use a custom directory for screenshots
-# export OMASNAP_SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
+# export KAIZIAN_SNAP_SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
 
 # Use a custom directory for screenrecordings (remember to make the directory!)
-# export OMARCHY_SCREENRECORD_DIR="$HOME/Videos/Screencasts"
+# export KAIZIAN_SCREENRECORD_DIR="$HOME/Videos/Screencasts"

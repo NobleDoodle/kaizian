@@ -1,6 +1,6 @@
 #!/bin/bash
-# Zen browser (Omarchy: zen-browser-bin) from its newest GitHub release, checked against the
-# digest GitHub publishes, into /opt/zen-browser (where Omarchy's Firefox policy goes).
+# Zen browser (upstream package: zen-browser-bin) from its newest GitHub release, checked against the
+# digest GitHub publishes, into /opt/zen-browser (where Kaizian's Firefox policy goes).
 #   zen-browser.sh present|install|remove        (install and remove as root)
 set -euo pipefail
 source "${KZ_PKG_DIR:-/usr/share/kaizian/pkg}/lib.sh"
@@ -15,7 +15,7 @@ install)
     rm -rf "$dir.new"; mkdir -p "$dir.new"
     tar -xJf "$tmp/zen.tar.xz" -C "$dir.new" --strip-components=1
     [[ -x $dir.new/zen ]] || { echo "the Zen archive has no zen binary" >&2; exit 1; }
-    # Keep Omarchy's policies (distribution/) across an update.
+    # Keep Kaizian's policies (distribution/) across an update.
     [[ -d $dir/distribution ]] && cp -a "$dir/distribution" "$dir.new/"
     rm -rf "$dir"; mv "$dir.new" "$dir"
     ln -sfn "$dir/zen" /usr/bin/zen-browser

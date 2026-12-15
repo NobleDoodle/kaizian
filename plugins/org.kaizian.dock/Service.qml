@@ -9,7 +9,7 @@ Item {
   id: root
 
   property var shell: null
-  property string omarchyPath: ""
+  property string kaizianPath: ""
   property var manifest: null
   readonly property var appLibrary: root.shell && root.shell.appLibrary ? root.shell.appLibrary : null
 
@@ -17,9 +17,9 @@ Item {
   readonly property string xdgConfigHome: Quickshell.env("XDG_CONFIG_HOME") || (homeDir + "/.config")
   readonly property string xdgDataHome: Quickshell.env("XDG_DATA_HOME") || (homeDir + "/.local/share")
   readonly property string xdgStateHome: Quickshell.env("XDG_STATE_HOME") || (homeDir + "/.local/state")
-  readonly property string shellJsonPath: xdgConfigHome + "/omarchy/shell.json"
+  readonly property string shellJsonPath: xdgConfigHome + "/kaizian/shell.json"
   readonly property string layoutStatePath: xdgStateHome + "/kaizian/layout.json"
-  readonly property string iconsRevisionPath: xdgStateHome + "/omarchy/current/icons.revision"
+  readonly property string iconsRevisionPath: xdgStateHome + "/kaizian/current/icons.revision"
   property bool shellBarFloating: true
   property bool shellBarFloatingLoaded: false
   readonly property bool barFloating: shellBarFloatingLoaded
@@ -80,7 +80,7 @@ Item {
   }
 
   // A workspace's mode changes without any Hyprland event, so its files are watched.
-  readonly property string workspaceModesDir: xdgStateHome + "/omarchy/workspace-layouts"
+  readonly property string workspaceModesDir: xdgStateHome + "/kaizian/workspace-layouts"
   Process {
     id: modesScan
     running: true
@@ -128,9 +128,9 @@ Item {
     onFileChanged: reload()
   }
 
-  // No AI (`omarchy-ai off`, the marker omarchy-toggle-enabled reads): the agent pins are
+  // No AI (`kaizian-ai off`, the marker kaizian-toggle-enabled reads): the agent pins are
   // hidden, not forgotten. The toggles folder is watched, since the marker comes and goes.
-  readonly property string aiTogglesDir: homeDir + "/.local/state/omarchy/toggles"
+  readonly property string aiTogglesDir: homeDir + "/.local/state/kaizian/toggles"
   property bool aiOff: false
   Process {
     id: aiScan
@@ -326,7 +326,7 @@ Item {
     if (root.shell && typeof root.shell.toggle === "function"
         && root.shell.toggle("org.kaizian.runner", "{}"))
       return
-    Quickshell.execDetached(["sh", "-c", "kaizian-runner toggle >/dev/null 2>&1 || omarchy-menu toggle root"])
+    Quickshell.execDetached(["sh", "-c", "kaizian-runner toggle >/dev/null 2>&1 || kaizian-menu toggle root"])
   }
 
   function openSettings() {
@@ -493,7 +493,7 @@ Item {
       "_",
       root.xdgDataHome + "/icons",
       root.homeDir + "/.icons",
-      (root.omarchyPath || "/usr/share/omarchy") + "/applications/icons"
+      (root.kaizianPath || "/usr/share/kaizian") + "/applications/icons"
     ]
     stdout: SplitParser {
       onRead: function(line) {
@@ -538,6 +538,16 @@ Item {
     return Quickshell.iconPath("application-x-executable", true) || ""
   }
 
+  // Hyprland 0.55 sends no event when a window is floated or tiled, and the dock hides from
+  // what covers it: Super+T (default/hypr/bindings/tiling.lua) says so through this global.
+  signal geometryHint()
+  GlobalShortcut {
+    appid: "kaizian"
+    name: "dock.geometry"
+    description: "The dock re-reads where the windows are"
+    onPressed: root.geometryHint()
+  }
+
   Variants {
     model: root.dockNeeded ? Quickshell.screens : []
 
@@ -555,6 +565,8 @@ Item {
   }
 
   IpcHandler {
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
     target: "org.kaizian.dock"
 
     function status(): string {

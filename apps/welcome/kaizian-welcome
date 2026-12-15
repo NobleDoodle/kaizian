@@ -1,4 +1,6 @@
 #!/bin/bash
+# kaizian:summary=Open the first-login walk through the default apps
+# kaizian:args=[--first-run]
 # kaizian-welcome [--first-run]: the first-login walk through the default apps (browser,
 # terminal, shell, editor, AI agent, dictation). --first-run (Kaizian's first-login step)
 # opens it only if it hasn't been finished yet.

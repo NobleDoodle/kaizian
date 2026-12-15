@@ -28,7 +28,7 @@ end
 
 -- The colors of the shell's bar and dock: [bar] in the theme's shell.toml, or else the palette.
 -- A theme change reloads this file.
-local theme = os.getenv("HOME") .. "/.local/state/omarchy/current/theme/"
+local theme = os.getenv("HOME") .. "/.local/state/kaizian/current/theme/"
 local function read_colors(name, section)
   local colors, current = {}, nil
   local file = io.open(theme .. name, "r")

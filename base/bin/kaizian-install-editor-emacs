@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# kaizian:summary=Install Emacs with Kaizian theme and font integration
+
+echo "Installing Emacs..."
+kaizian-install-emacs   # Debian's emacs-pgtk, kaizian-emacs-setup, the emacs.service daemon
+
+# emacsclient opens a frame on the running daemon, not a second Emacs
+setsid uwsm-app -- gtk-launch emacsclient >/dev/null 2>&1 &

@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "idle": {
+    "screensaver": 150,
+    "lock": 300
+  },
+  "bar": {
+    "position": "top",
+    "background": "none",
+    "layout": {
+      "left": [
+        {
+          "id": "kaizian.menu"
+        },
+        {
+          "id": "org.kaizian.msn-ctrl"
+        }
+      ],
+      "centerBegin": [],
+      "center": [
+        {
+          "id": "kaizian.indicators"
+        },
+        {
+          "id": "kaizian.clock",
+          "format": "h:mm AP",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "verticalFormat": "h\n—\nmm AP"
+        },
+        {
+          "id": "kaizian.elsewhen"
+        },
+        {
+          "id": "kaizian.weather"
+        },
+        {
+          "id": "kaizian.system-update"
+        }
+      ],
+      "centerEnd": [],
+      "right": [
+        {
+          "id": "kaizian.keyboard-layout"
+        },
+        {
+          "id": "kaizian.tray"
+        },
+        {
+          "id": "kaizian.tailscale"
+        },
+        {
+          "id": "jrmmhm.pocket",
+          "members": [
+            "kaizian.tray",
+            "kaizian.tailscale"
+          ],
+          "pinned": ""
+        },
+        {
+          "id": "io.github.nobledoodle.localsend"
+        },
+        {
+          "id": "kaizian.agents"
+        },
+        {
+          "id": "kaizian.bluetooth"
+        },
+        {
+          "id": "kaizian.network"
+        },
+        {
+          "id": "kaizian.mv7plus"
+        },
+        {
+          "id": "kaizian.audio"
+        },
+        {
+          "id": "kaizian.power"
+        }
+      ]
+    },
+    "id": "io.github.nobledoodle.buoybar",
+    "floating": true,
+    "iconSize": "compact",
+    "transparent": false,
+    "compact": false,
+    "centerAnchor": "kaizian.clock"
+  },
+  "appearance": {
+    "gradient": true,
+    "gradientPinned": false,
+    "gradientAccent": false
+  },
+  "plugins": [
+    {
+      "id": "org.kaizian.runner"
+    },
+    {
+      "id": "org.kaizian.dock"
+    },
+    {
+      "id": "org.kaizian.chroma"
+    },
+    {
+      "id": "org.kaizian.lockscreen",
+      "design": "poster",
+      "clock12": true
+    }
+  ],
+  "disabledPlugins": [
+    "kaizian.lock"
+  ],
+  "cloneSourceRestores": [
+    "org.kaizian.lockscreen"
+  ]
+}

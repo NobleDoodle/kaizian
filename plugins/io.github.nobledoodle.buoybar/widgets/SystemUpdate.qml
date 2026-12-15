@@ -6,7 +6,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "omarchy.system-update"
+  moduleName: "kaizian.system-update"
 
   property bool updateAvailable: false
 
@@ -17,7 +17,7 @@ BarWidget {
   function clear() { updateAvailable = false }
 
   function runUpdate() {
-    if (root.bar) root.bar.run("omarchy-launch-floating-terminal-with-presentation omarchy-update")
+    if (root.bar) root.bar.run("kaizian-launch-floating-terminal-with-presentation kaizian-update")
   }
 
   visible: updateAvailable
@@ -25,7 +25,9 @@ BarWidget {
   implicitHeight: button.implicitHeight
 
   IpcHandler {
-    target: "omarchy.system-update"
+    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
+    Component.onDestruction: enabled = false
+    target: "kaizian.system-update"
 
     function refresh(): void {
       root.broadcast("refresh")
@@ -38,7 +40,7 @@ BarWidget {
 
   Process {
     id: updateProc
-    command: ["omarchy-update-available"]
+    command: ["kaizian-update-available"]
     onExited: function(exitCode) {
       root.updateAvailable = exitCode === 0
     }

@@ -30,12 +30,11 @@ Item {
   width: parent ? parent.width : 0
   implicitHeight: Style.spacing.controlHeight + Style.space(4)
 
-  Button {
+  Local.PillButton {
     id: actionButton
     anchors.left: parent.left
     anchors.verticalCenter: parent.verticalCenter
     text: widgetRow.buttonText
-    bordered: true
     foreground: Local.Palette.foreground
     accent: Local.Palette.accent
     fontFamily: Local.Palette.fontFamily

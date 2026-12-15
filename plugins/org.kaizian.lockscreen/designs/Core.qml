@@ -20,7 +20,7 @@ DesignBase {
     onPositionChanged: lock.wakeRequested()
   }
 
-  OmarchyLogo { id: logoSource }
+  KaizianLogo { id: logoSource }
 
   LockInput { id: input; lock: lock; width: 1; height: 1; opacity: 0 }
 

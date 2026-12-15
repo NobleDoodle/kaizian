@@ -228,7 +228,7 @@ Item {
               fingerprintConfigured: editor.service ? editor.service.fingerprintConfigured : false
               inputEnabled: false
               loadBackground: true
-              passwordText: "omarchy"
+              passwordText: "kaizian"
             }
           }
         }

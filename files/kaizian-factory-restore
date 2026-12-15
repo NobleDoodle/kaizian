@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kaizian-factory-restore: make the next boot exactly the fresh install, system and home.
-# Called by omarchy-system-factory-restore (Kaizian menu > System > Factory Restore), as root,
+# Called by kaizian-system-factory-restore (Kaizian menu > System > Factory Restore), as root,
 # after the owner has confirmed.
 #
 # The installer keeps two read-only copies of the machine as it was installed, outside snapper
@@ -45,7 +45,7 @@ undo() {
             mv -T "$top/$old" "$top/$live"
         done
         echo "kaizian-factory-restore: undone, nothing changed" >&2
-        KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules /usr/local/sbin/limine-snapper-sync
+        KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules /usr/sbin/limine-snapper-sync
     fi
     if ((rc != 0)); then
         for new in "$new_root" "$new_home"; do
@@ -127,7 +127,7 @@ mv -T "$top/$HOME_SUBVOL" "$top/$old_home"
 mv -T "$top/$new_home" "$top/$HOME_SUBVOL"
 
 KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules \
-    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/local/sbin/limine-snapper-sync
+    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/sbin/limine-snapper-sync
 grep -q "vmlinuz-$kernel\$" "$ESP/limine.conf" || die "the boot menu does not name kernel $kernel"
 sync
 # From here the restore stands: nothing below is undone.
@@ -144,7 +144,7 @@ for n in "${numbers[@]}"; do
 done
 
 KAIZIAN_MODULES_DIR=$top/$ROOT_SUBVOL/usr/lib/modules \
-    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/local/sbin/limine-snapper-sync || true
+    KAIZIAN_STATE_DIR=$top/$ROOT_SUBVOL/var/lib/kaizian /usr/sbin/limine-snapper-sync || true
 sync
 
 echo "The fresh install starts at the next boot (kernel $kernel)."

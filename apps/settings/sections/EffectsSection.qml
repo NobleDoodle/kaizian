@@ -14,6 +14,10 @@ Ui.SectionBody {
   readonly property bool blurOn: app.hyprValue("blur", false) === true
   readonly property bool shadowOn: app.hyprValue("shadow", false) === true
   readonly property bool glowOn: app.hyprValue("glow", false) === true
+  // Drawn without a GPU, the session keeps blur and shadows off
+  // (default/hypr/software-rendering.lua): a switch there could not turn them on.
+  readonly property bool softwareLook: app.hyprValue("software-rendering", false) === true
+  readonly property string softwareNote: "Off while this computer draws the screen without a graphics card: it would slow everything down."
 
   Ui.SettingGroup {
     title: "Gradient"
@@ -21,6 +25,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Enabled"
+      description: "For everything below: off, nothing fades."
       checked: page.app.barState.gradient === true
       onRequested: function(next) { page.app.set("bar-gradient", next ? "true" : "false") }
       changed: page.app.isChanged("bar-gradient")
@@ -28,9 +33,37 @@ Ui.SectionBody {
     }
 
     Ui.SwitchRow {
+      label: "Bar"
+      enabled: page.app.barState.gradient === true
+      checked: page.app.barState.gradientBar !== false
+      onRequested: function(next) { page.app.set("gradient-bar", next ? "true" : "false") }
+      changed: page.app.isChanged("gradient-bar")
+      onResetRequested: page.app.resetSetting("gradient-bar")
+    }
+
+    Ui.SwitchRow {
+      label: "Dock"
+      enabled: page.app.barState.gradient === true
+      checked: page.app.barState.gradientDock !== false
+      onRequested: function(next) { page.app.set("gradient-dock", next ? "true" : "false") }
+      changed: page.app.isChanged("gradient-dock")
+      onResetRequested: page.app.resetSetting("gradient-dock")
+    }
+
+    Ui.SwitchRow {
+      label: "Accent tint"
+      description: "The top of the fade warmed toward the accent color. Off, it is a lighter shade of the theme background."
+      enabled: page.app.barState.gradient === true
+      checked: page.app.barState.gradientAccent === true
+      onRequested: function(next) { page.app.set("gradient-accent", next ? "true" : "false") }
+      changed: page.app.isChanged("gradient-accent")
+      onResetRequested: page.app.resetSetting("gradient-accent")
+    }
+
+    Ui.SwitchRow {
       label: "Pinned bar"
       description: "Off keeps the bar flat while it is pinned to the screen edge; floating, it still fades."
-      enabled: page.app.barState.gradient === true
+      enabled: page.app.barState.gradient === true && page.app.barState.gradientBar !== false
       checked: page.app.barState.gradientPinned === true
       onRequested: function(next) { page.app.set("bar-gradient-pinned", next ? "true" : "false") }
       changed: page.app.isChanged("bar-gradient-pinned")
@@ -47,6 +80,9 @@ Ui.SectionBody {
     // different Blur.
     Ui.SwitchRow {
       label: "Enabled"
+      // Still switchable off when the user's own config turned it on.
+      enabled: !page.softwareLook || page.blurOn
+      description: page.softwareLook && !page.blurOn ? page.softwareNote : ""
       checked: page.blurOn
       onRequested: function(next) { page.app.setHypr("blur", next ? "true" : "false") }
       changed: page.app.isChanged("blur")
@@ -171,6 +207,9 @@ Ui.SectionBody {
     // different Blur.
     Ui.SwitchRow {
       label: "Enabled"
+      // Still switchable off when the user's own config turned it on.
+      enabled: !page.softwareLook || page.shadowOn
+      description: page.softwareLook && !page.shadowOn ? page.softwareNote : ""
       checked: page.shadowOn
       onRequested: function(next) { page.app.setHypr("shadow", next ? "true" : "false") }
       changed: page.app.isChanged("shadow")

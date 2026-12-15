@@ -1,0 +1,4 @@
+#!/usr/bin/make -f
+# kaizian-icon-themes: what debs/harvest.sh gathered from the image (debs/packages.map).
+P := kaizian-icon-themes
+include $(KAIZIAN_DEBS)/recipes/harvested.mk

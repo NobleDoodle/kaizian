@@ -42,7 +42,7 @@ function harness(text) {
   }
 }
 
-test("both Omarchy paste shortcuts insert text once without activating a result", () => {
+test("both paste shortcuts insert text once without activating a result", () => {
   for (const [key, modifier] of [["V", "ControlModifier"], ["Insert", "ShiftModifier"]]) {
     const h = harness("12+34")
     assert.equal(h.press(key, h.Qt[modifier]), true)

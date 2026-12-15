@@ -8,7 +8,12 @@ QtObject {
   id: registry
 
   property string home: Quickshell.env("HOME")
-  property string pluginsDir: home + "/.config/omarchy/plugins"
+  property string pluginsDir: home + "/.config/kaizian/plugins"
+  // Kaizian's packaged plugins ($KAIZIAN_PATH/plugins, from kaizian-plugins), set by shell.qml.
+  // Same layout as pluginsDir; a plugin there that the user also has in pluginsDir loads from
+  // the user's copy, so a development checkout or a local edit wins over the package. Read-only:
+  // apt updates it, and `kaizian plugin remove` only removes user copies.
+  property string systemPluginsDir: ""
 
   // Set by shell.qml at startup so we can also scan bundled first-party plugins.
   property string firstPartyDir: ""
@@ -24,6 +29,9 @@ QtObject {
   property var installedPlugins: ({})
   property int registryRevision: 0
   property bool scanning: false
+  // Set once the first scan has filled installedPlugins: until then a plugin
+  // looks missing only because it hasn't been read yet.
+  property bool scannedOnce: false
   property bool rescanQueued: false
   property bool destroying: false
   property string lastEnableError: ""
@@ -95,7 +103,7 @@ QtObject {
 
   function trustedCapabilities(manifest) {
     if (!manifest || !manifest.__isFirstParty) return []
-    var metadata = Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
+    var metadata = Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
     var declared = metadata && Array.isArray(metadata.capabilities) ? metadata.capabilities : []
     var out = []
     for (var i = 0; i < declared.length; i++) {
@@ -111,7 +119,7 @@ QtObject {
 
     for (var thirdPartyId in thirdParty) {
       var manifest = thirdParty[thirdPartyId]
-      var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
+      var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
       var clonedFrom = metadata ? String(metadata.clonedFrom || "") : ""
       var source = clonedFrom ? firstParty[clonedFrom] : null
       manifest.__hostCapabilities = source && Array.isArray(source.__hostCapabilities)
@@ -142,12 +150,12 @@ QtObject {
   // overlays, services).
   //
   // Special cases (implicitly always enabled, no shell.json entry needed):
-  //   - the built-in bar option (`omarchy.bar`) is active when `bar.id` is
-  //     missing or set to `omarchy.bar`.
+  //   - the built-in bar option (`kaizian.bar`) is active when `bar.id` is
+  //     missing or set to `kaizian.bar`.
   //   - first-party non-bar plugins are shell infrastructure (settings,
   //     image-picker, ...). Requiring users to add them to plugins[] just to
   //     summon them was a footgun: a stock shell.json with `plugins: []` would
-  //     silently make `omarchy launch bar-settings` a no-op. Turning one off
+  //     silently make `kaizian launch bar-settings` a no-op. Turning one off
   //     is therefore recorded the other way round, in `disabledPlugins[]`.
   function isEnabled(id) {
     var key = String(id)
@@ -158,7 +166,7 @@ QtObject {
         var selectedBar = ""
         if (Util.isPlainObject(config) && Util.isPlainObject(config.bar))
           selectedBar = Util.canonicalWidgetId(String(config.bar.id || ""))
-        if (!selectedBar) selectedBar = "omarchy.bar"
+        if (!selectedBar) selectedBar = "kaizian.bar"
         return selectedBar === key
       }
       if (isDisabled(config, key)) return false
@@ -178,7 +186,7 @@ QtObject {
     // manifest is the implementation that should receive the call.
     for (var candidate in installedPlugins) {
       var manifest = installedPlugins[candidate]
-      var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
+      var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
       if (metadata && String(metadata.clonedFrom || "") === key && isEnabled(candidate))
         return candidate
     }
@@ -188,7 +196,7 @@ QtObject {
   // A bar widget is on when it sits in the bar, whoever shipped it. That is a
   // different question from isEnabled(), which decides whether the widget's
   // component is loaded at all — a built-in stays loadable so it can be put
-  // back, and so a plugin that is both a widget and a menu (omarchy.menu)
+  // back, and so a plugin that is both a widget and a menu (kaizian.menu)
   // cannot be locked out of the shell by taking its button off the bar.
   function inBar(id) {
     var config = shellConfigProvider ? shellConfigProvider() : null
@@ -257,8 +265,8 @@ QtObject {
   // The tray, or a clone standing in for it.
   function isTray(id) {
     var manifest = installedPlugins[id]
-    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
-    return id === "omarchy.tray" || (!!metadata && Util.canonicalWidgetId(String(metadata.clonedFrom || "")) === "omarchy.tray")
+    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    return id === "kaizian.tray" || (!!metadata && Util.canonicalWidgetId(String(metadata.clonedFrom || "")) === "kaizian.tray")
   }
 
   // The tray section is drawn inside the tray, so the tray cannot go there.
@@ -288,7 +296,7 @@ QtObject {
 
     // A section without an anchor (the tray's drawer, for one) takes a widget
     // put there at its end.
-    var anchors = { left: "omarchy.workspaces", centerEnd: "omarchy.weather", right: "omarchy.tray" }
+    var anchors = { left: "kaizian.workspaces", centerEnd: "kaizian.weather", right: "kaizian.tray" }
     if (!anchors[section]) return { section: section, index: config.bar.layout[section].length }
     var anchor = findRelativeBarLocation(config, anchors[section], section)
     return {
@@ -449,8 +457,8 @@ QtObject {
   function activeCloneFor(config, sourceId) {
     for (var candidate in installedPlugins) {
       var candidateManifest = installedPlugins[candidate]
-      var candidateMetadata = candidateManifest && Util.isPlainObject(candidateManifest.omarchy)
-        ? candidateManifest.omarchy : null
+      var candidateMetadata = candidateManifest && Util.isPlainObject(candidateManifest.kaizian)
+        ? candidateManifest.kaizian : null
       if (!candidateMetadata || String(candidateMetadata.clonedFrom || "") !== sourceId) continue
       if (Array.isArray(candidateManifest.kinds) && candidateManifest.kinds.indexOf("bar") !== -1) {
         if (Util.canonicalWidgetId(String(config.bar.id || "")) === candidate) return candidate
@@ -466,7 +474,7 @@ QtObject {
     var isBarOption = cloneManifest && Array.isArray(cloneManifest.kinds)
       && cloneManifest.kinds.indexOf("bar") !== -1
     if (isBarOption) {
-      if (sourceId === "omarchy.bar") delete config.bar.id
+      if (sourceId === "kaizian.bar") delete config.bar.id
       else config.bar.id = sourceId
     } else {
       var cloneLocation = findEntryLocation(config, cloneId)
@@ -514,7 +522,7 @@ QtObject {
     var isBarWidget = manifest && Array.isArray(manifest.kinds) && manifest.kinds.indexOf("bar-widget") !== -1
     var hasNonWidgetKind = manifest && Array.isArray(manifest.kinds)
       && manifest.kinds.some(function(kind) { return kind !== "bar-widget" })
-    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
+    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
     var clonedFrom = metadata ? Util.canonicalWidgetId(String(metadata.clonedFrom || "")) : ""
     shellConfigMutator(function(config) {
       ensureConfigShape(config)
@@ -541,7 +549,7 @@ QtObject {
         if (value) {
           config.bar.id = key
         } else if (Util.canonicalWidgetId(String(config.bar.id || "")) === key) {
-          if (clonedFrom && clonedFrom !== "omarchy.bar") config.bar.id = clonedFrom
+          if (clonedFrom && clonedFrom !== "kaizian.bar") config.bar.id = clonedFrom
           else delete config.bar.id
         }
         return
@@ -621,9 +629,10 @@ QtObject {
     var lines = String(text || "").split("\n")
     var firstParty = {}
     var thirdParty = {}
+    var system = {}
 
     for (var i = 0; i < lines.length; i++) {
-      var startMatch = lines[i].match(/^===(firstparty|thirdparty)::(\d+)::(.+)===$/)
+      var startMatch = lines[i].match(/^===(firstparty|thirdparty|system)::(\d+)::(.+)===$/)
       if (!startMatch) continue
       var kind = startMatch[1]
       var lineCount = parseInt(startMatch[2], 10)
@@ -639,6 +648,10 @@ QtObject {
         console.warn("PluginRegistry: rejecting first-party manifest outside firstPartyDir: " + source)
         continue
       }
+      if (kind === "system" && !isWithinDir(source, registry.systemPluginsDir)) {
+        console.warn("PluginRegistry: rejecting system manifest outside systemPluginsDir: " + source)
+        continue
+      }
       try {
         var manifest = JSON.parse(raw)
         if (!Util.isPlainObject(manifest)) {
@@ -647,9 +660,11 @@ QtObject {
         }
         manifest.__sourceDir = source
         manifest.__isFirstParty = (kind === "firstparty")
+        manifest.__isSystem = (kind === "system")
         var validated = validateManifest(manifest, source + "/manifest.json")
         if (validated) {
           if (kind === "firstparty") firstParty[validated.id] = validated
+          else if (kind === "system") system[validated.id] = validated
           else thirdParty[validated.id] = validated
         }
       } catch (e) {
@@ -657,15 +672,21 @@ QtObject {
       }
     }
 
+    // Kaizian's packaged plugins load like the user's own, unless the user has a copy of the
+    // same id: theirs wins.
+    for (var sk in system) {
+      if (!thirdParty[sk]) thirdParty[sk] = system[sk]
+    }
+
     stampHostCapabilities(firstParty, thirdParty)
 
     var merged = {}
     for (var fk in firstParty) merged[fk] = firstParty[fk]
     // Third-party plugins never shadow first-party ids. The whole
-    // `omarchy.*` namespace is reserved for built-ins, including bar widgets
+    // `kaizian.*` namespace is reserved for built-ins, including bar widgets
     // registered outside the manifest-based plugin registry.
     for (var tk in thirdParty) {
-      if (firstParty[tk] || String(tk).indexOf("omarchy.") === 0) {
+      if (firstParty[tk] || String(tk).indexOf("kaizian.") === 0) {
         console.warn("PluginRegistry: plugin " + tk
           + " rejected: id is reserved for first-party Kaizian plugins")
         continue
@@ -674,6 +695,7 @@ QtObject {
     }
 
     installedPlugins = merged
+    scannedOnce = true
     registryRevision++
     scanning = false
     pluginsChanged()
@@ -735,17 +757,13 @@ QtObject {
     localPluginWatcher.running = false
   }
 
+  // The user's folder and, when it exists, Kaizian's packaged one (an apt upgrade rewrites it).
   property Process localPluginWatcher: Process {
     command: [
-      "inotifywait",
-      "-m",
-      "-r",
-      "-q",
-      "-e",
-      "close_write,create,delete,move",
-      "--format",
-      "%w%f",
-      registry.pluginsDir
+      "bash", "-c",
+      "dirs=(); for d in \"$@\"; do [[ -n $d && -d $d ]] && dirs+=(\"$d\"); done; "
+        + "exec inotifywait -m -r -q -e close_write,create,delete,move --format '%w%f' \"${dirs[@]}\"",
+      "plugin-watcher", registry.pluginsDir, registry.systemPluginsDir
     ]
     stdout: SplitParser {
       onRead: function(path) {
@@ -776,7 +794,7 @@ QtObject {
     // First-party bar widgets can also carry sibling manifests such as
     // widgets/Clock.manifest.json so multiple widgets can live in one source
     // directory without wrapper folders.
-    // Third-party plugins stay at the top level of ~/.config/omarchy/plugins.
+    // Third-party plugins stay at the top level of ~/.config/kaizian/plugins.
     // Each manifest is framed by its exact line count so untrusted third-party
     // manifest contents can never inject a synthetic header (such as
     // `===firstparty::...===`) or truncate parsing early.
@@ -795,16 +813,17 @@ QtObject {
       + "  [[ -d $dir ]] || return 0; "
       + "  while IFS= read -r -d '' manifest; do emit_manifest firstparty \"$manifest\"; done < <(find \"$dir\" -mindepth 2 -maxdepth 3 -type f \\( -name manifest.json -o -name '*.manifest.json' \\) -print0 | sort -z); "
       + "}; "
-      + "scan_thirdparty() { local dir=\"$1\"; "
+      + "scan_thirdparty() { local dir=\"$1\" kind=\"$2\"; "
       + "  [[ -d $dir ]] || return 0; "
       + "  for sub in \"$dir\"/*/; do "
       + "    [[ -f ${sub}manifest.json ]] || continue; "
-      + "    emit_manifest thirdparty \"${sub}manifest.json\"; "
+      + "    emit_manifest \"$kind\" \"${sub}manifest.json\"; "
       + "  done; "
       + "}; "
       + "scan_firstparty \"$0\"; "
-      + "scan_thirdparty \"$1\""
-    scanProcess.command = ["bash", "-c", script, registry.firstPartyDir, registry.pluginsDir]
+      + "scan_thirdparty \"$1\" thirdparty; "
+      + "[[ -n $2 ]] && scan_thirdparty \"$2\" system"
+    scanProcess.command = ["bash", "-c", script, registry.firstPartyDir, registry.pluginsDir, registry.systemPluginsDir]
     scanProcess.running = true
   }
 
@@ -813,10 +832,17 @@ QtObject {
     initProcess.running = true
   }
 
+  // The folder of the plugin a changed file belongs to (its full path), in the user's
+  // folder or Kaizian's packaged one; "" for anything that is not a plugin.
   function localPluginIdForPath(filePath) {
-    var base = pluginsDir.replace(/\/$/, "") + "/"
     var path = String(filePath || "").trim()
-    if (path.indexOf(base) !== 0) return ""
+    var base = ""
+    var roots = [pluginsDir, systemPluginsDir]
+    for (var r = 0; r < roots.length; r++) {
+      var root = String(roots[r] || "").replace(/\/+$/, "")
+      if (root && path.indexOf(root + "/") === 0) { base = root + "/"; break }
+    }
+    if (!base) return ""
 
     var relative = path.slice(base.length)
     // Hidden entries are not plugins: clone staging dirs, remove backups.
@@ -826,7 +852,7 @@ QtObject {
     if (/\/__pycache__(\/|$)/.test(relative)) return ""
 
     var slash = relative.indexOf("/")
-    return slash === -1 ? relative : relative.slice(0, slash)
+    return base + (slash === -1 ? relative : relative.slice(0, slash))
   }
 
   Component.onCompleted: {

@@ -4,20 +4,43 @@
 # Exits 1 on any finding. Changes nothing outside a temporary folder; needs no root.
 #
 #   tests/menu-settings-audit.sh                  audit base/ in this repo
-#   tests/menu-settings-audit.sh --tree DIR       audit a tree already installed (/usr/share/omarchy)
+#   tests/menu-settings-audit.sh --tree DIR       audit a tree already installed (/usr/share/kaizian)
 #   tests/menu-settings-audit.sh --with-settings  also every command the Settings app calls
+#   tests/menu-settings-audit.sh --rebaseline     lock in lower Omarchy/Arch counts (--force to raise)
 set -uo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$REPO" || exit 1
-tree="" settings=0 failures=0
+BASELINE=$REPO/tests/omarchy-baseline.tsv
+tree="" settings=0 failures=0 rebaseline=0 force=0
 while (($#)); do
     case $1 in
         --tree) tree=${2:?--tree needs a folder}; shift ;;
         --with-settings) settings=1 ;;
-        *) sed -n '2,13p' "$0"; exit 2 ;;
+        --rebaseline) rebaseline=1 ;;
+        --force) force=1 ;;
+        *) sed -n '2,14p' "$0"; exit 2 ;;
     esac
     shift
 done
+
+# The folder a path counts toward: base/ by its subfolder, the rest by the top folder, files at the top as ".".
+ratchet_folder() { awk -F/ '{ print (NF == 1 ? "." : ($1 == "base" && NF > 2) ? $1 "/" $2 : $1) }'; }
+# Migrations that take an account off an old upstream-named setup must name what they remove;
+# each is listed here by name (0002: the old Emacs preset; 0004: the old Flea and Strata paths), so no other one can add names.
+ratchet_exempt() { grep -vE '^(NOTICE|ROADMAP\.md|compat/.*|tools/rename-[a-z-]*\.py|tests/omarchy-baseline\.tsv|base/migrations/000[24]\.sh)(:|$)'; }
+# "metric<TAB>folder<TAB>count" for tracked and new (not ignored) files of the working tree.
+ratchet_counts() {
+    {
+        git grep -Iio --untracked omarchy | ratchet_exempt | cut -d: -f1 | ratchet_folder | sed 's/^/mentions\t/'
+        git ls-files -co --exclude-standard | grep -i omarchy | ratchet_exempt | ratchet_folder | sed 's/^/names\t/'
+        git grep -Iow --untracked -E 'pacman|yay|makepkg|mkinitcpio' | ratchet_exempt | cut -d: -f1 | ratchet_folder | sed 's/^/arch\t/'
+    } | sort | uniq -c | awk '{ printf "%s\t%s\t%d\n", $2, $3, $1 }'
+}
+# Lines of $1 whose count is above $2's (a folder missing from $2 counts as 0).
+ratchet_compare() {
+    awk -F'\t' 'NR == FNR { base[$1 FS $2] = $3; next }
+        $3 > base[$1 FS $2] + 0 { printf "%s in %s: %d, was %d\n", $1, $2, $3, base[$1 FS $2] + 0 }' "$2" "$1"
+}
 pass() { echo "ok    $*"; }
 flunk() { echo "FAIL  $*" >&2; failures=$((failures + 1)); }
 # none <what> <findings>: passes when there are none
@@ -29,7 +52,7 @@ if [[ -z $tree ]]; then
     [[ -d $tree/bin && -d $tree/shell ]] || { echo "no base tree in $tree" >&2; exit 1; }
     pass "auditing intact in-tree base/"
 fi
-menu=$tree/default/omarchy/omarchy-menu.jsonc
+menu=$tree/default/kaizian/kaizian-menu.jsonc
 [[ -f $menu ]] || { echo "no menu in $tree" >&2; exit 1; }
 
 # ---- 1. The menu: every command in it is there, every package in it can be installed ----------------
@@ -38,17 +61,21 @@ import json, re, shlex, sys
 from pathlib import Path
 
 tree, repo = Path(sys.argv[1]), Path(sys.argv[2])
-raw = (tree / "default/omarchy/omarchy-menu.jsonc").read_text()
+raw = (tree / "default/kaizian/kaizian-menu.jsonc").read_text()
 clean = "\n".join(l for l in raw.splitlines() if not re.match(r"^\s*//", l))
 menu = json.loads(re.sub(r",(\s*[}\]])", r"\1", clean))
 
 ours = (
     {p.name for p in (tree / "bin").iterdir()}
-    | {p.name for p in (repo / "pkg/bin").glob("omarchy-pkg-*")}
+    | {p.name for p in (repo / "pkg/bin").glob("kaizian-pkg-*")}
     | {p.name for p in (repo / "bin").glob("kaizian-*")}
+    # The Try Kaizian session's own commands (iso/live/layer.sh installs them): its menu
+    # rows show only there.
+    | {p.name for p in (repo / "iso/live").glob("kaizian-live-*") if not p.name.endswith(".service")}
 )
 # kaizian-* names for the tree's commands are links desktop_wire makes.
-ours |= {"kaizian" + n[len("omarchy"):] for n in ours if n.startswith("omarchy")}
+# The old omarchy-* names are links the image keeps for each kaizian-* command (compat/).
+ours |= {"omarchy" + n[len("kaizian"):] for n in ours if n.startswith("kaizian")}
 
 # Commands from packages of the image: command -> Debian package.
 DEBIAN = {
@@ -61,7 +88,7 @@ DEBIAN = {
 GUARDED = {"dell-xps-touchpad-haptics"}
 BUILTIN = {"[[", "]]", "echo", "command", "compgen", "test", "true", "false", "cd", "exec", "source", "printf", "read", ":"}
 KEYWORD = {"if", "then", "elif", "else", "fi", "while", "do", "done", "for", "!", "{", "}"}
-RUNS_REST = {"omarchy-launch-floating-terminal-with-presentation", "uwsm-app", "xdg-terminal-exec", "exec", "command"}
+RUNS_REST = {"kaizian-launch-floating-terminal-with-presentation", "uwsm-app", "xdg-terminal-exec", "exec", "command"}
 
 
 def commands(text):
@@ -94,12 +121,16 @@ def commands(text):
     return out
 
 
-kinds = {}
-for path in sorted((repo / "packages").glob("omarchy-4.6*.map")):
-    for line in path.read_text().splitlines():
-        f = line.split()
-        if len(f) > 1 and not line.startswith("#"):
-            kinds.setdefault(f[0], f[1])
+kinds, upstream, catalog = {}, {}, set()
+for line in (repo / "packages/kaizian-catalog.list").read_text().splitlines():
+    f = line.split()
+    if len(f) > 1 and not line.startswith("#"):
+        kinds.setdefault(f[0], f[1]); catalog.add(f[0])
+for line in (repo / "packages/upstream-names.list").read_text().splitlines():
+    f = line.split()
+    if len(f) > 1 and not line.startswith("#"):
+        upstream[f[0]] = f[1]
+        kinds.setdefault(f[0], "none" if f[1] == "-" else kinds.get(f[1], "unknown"))
 
 checked, bad = set(), []
 providers = (tree / "shell/plugins/menu/Menu.qml").read_text()
@@ -134,11 +165,19 @@ for key, row in menu.items():
         bad.append(f"{key}: an empty submenu")
     if key.startswith("install."):
         text = row.get("disabled", "") + " ; " + row.get("action", "")
-        names = [n for g in re.findall(r"omarchy-pkg-(?:present|add|add-curated) ([\w+. -]+)", text) for n in g.split()]
-        names += [n for q, b in re.findall(r"omarchy-install-(?:and-launch|app|font) (?:'[^']*'|\S+) (?:'([^']*)'|([\w+.-]+))", text) for n in (q or b).split()]
+        names = [n for g in re.findall(r"kaizian-pkg-(?:present|add|add-curated) ([\w+. -]+)", text) for n in g.split()]
+        names += [n for q, b in re.findall(r"kaizian-install-(?:and-launch|app|font) (?:'[^']*'|\S+) (?:'([^']*)'|([\w+.-]+))", text) for n in (q or b).split()]
         for name in names:
             if kinds.get(name, "unknown") in ("later", "dropped", "unknown"):
                 bad.append(f"{key}: package {name} is {kinds.get(name, 'in no map')}")
+
+# Kaizian's own rows ask by catalog name; upstream names are for third-party plugins only.
+for key, row in menu.items():
+    for field in ("when", "disabled", "action"):
+        for g in re.findall(r"kaizian-pkg-(?:present|missing|add|add-curated|drop) ([\w+. -]+)", row.get(field, "")):
+            for name in g.split():
+                if name in upstream and name not in catalog:
+                    bad.append(f"{key}: asks for {name} by its upstream name ({upstream[name]} in the catalog)")
 
 ids = [k for k in menu if k.startswith("update.channel.")]
 if ids != ["update.channel.stable", "update.channel.test", "update.channel.dev"]:
@@ -155,9 +194,9 @@ none "menu: every command and package exists ($(tail -n1 "$work/count"))" "$find
 # The runner reads the same menu: what it runs by name must be there as well.
 findings=$(grep -rhoE '(omarchy|kaizian)-[a-z]+(-[a-z0-9]+)*' plugins/org.kaizian.runner/{core,services,ui,bin,*.qml} 2>/dev/null | sort -u |
     while read -r c; do
-        [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+        [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/kaizian${c#omarchy} || -e pkg/bin/kaizian${c#omarchy} ]] && continue
         # Names that are not commands: list ids, layer names, its own launcher.
-        case $c in omarchy-action | omarchy-link | omarchy-menu | kaizian-runner) continue ;; esac
+        case $c in kaizian-action | kaizian-link | kaizian-menu | kaizian-runner) continue ;; esac
         echo "$c"
     done)
 none "runner: every command it names exists" "$findings"
@@ -168,7 +207,7 @@ code=("$tree/bin" "$menu" "$tree/applications" "$tree/shell/plugins/menu" "$tree
 look() { grep -rnI --exclude='*.md' "$@" 2>/dev/null | sed "s|^$tree/||"; }
 
 none "no Arch tools in any command" \
-    "$(look -wE 'pacman|pacman-(key|conf)|checkupdates|makepkg|yay|paru|aur|AUR|mkinitcpio|limine-mkinitcpio|limine-entry-tool|sbctl|bootctl|arch-chroot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files | grep -v 'bin/omarchy-\(hw-platform\|security-functions\|theme-set-gnome\):.*arch-chroot')"
+    "$(look -wE 'pacman|pacman-(key|conf)|checkupdates|makepkg|yay|paru|aur|AUR|mkinitcpio|limine-mkinitcpio|limine-entry-tool|sbctl|bootctl|arch-chroot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files | grep -v 'bin/\(kaizian\|omarchy\)-\(hw-platform\|security-functions\|theme-set-gnome\):.*arch-chroot')"
 none "no systemd-boot guards" "$(look -F 'systemd-boot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files)"
 none "no rc or edge channel" \
     "$(look -E 'channel[ ._-](set[ ._-])?(rc|edge)\b|(stable|test|dev)\|(rc|edge)\b|\b(rc|edge)\|(stable|dev)\b|kaizian-(rc|edge)\b' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files chroot)"
@@ -179,6 +218,49 @@ none "no dropped apps in the menu, launchers, defaults or bindings" \
     "$(look -wE 'folio|omaview|omacut|hype|monologue|signed|fantasi|flowtunes|gliff|owe|cliamp|omarchy-nvim|omarchy-local-ai' "$menu" "$tree/applications" "$tree/default/applications" "$tree/default/hypr/bindings" "$tree/default/regions" | grep -v 'folio-chooser')"
 none "no removed files" "$(cd "$tree" && find . \( -iname '*basecamp*' -o -name 'HEY.*' -o -name 'hey.svg*' -o -name 'omarchy-secure-boot-ca*' -o -path './default/pacman' \
     -o -path './default/libalpm' -o -path './default/initcpio' -o -name 'snapdragon-power-tuning.md' -o -path '*/tunings/*n1x' -o -path '*/tunings/*ux3607oa' \) -not -path './test/*' 2>/dev/null)"
+# Kaizian's own commands ask the package layer by catalog name (upstream names are for
+# third-party plugins, through packages/upstream-names.list).
+none "package commands use catalog names" "$(python3 -I - "$REPO" "$tree" <<'PY'
+import re, sys
+from pathlib import Path
+repo, tree = Path(sys.argv[1]), Path(sys.argv[2])
+def names(f):
+    return {l.split()[0]: l.split()[1] for l in (repo / "packages" / f).read_text().splitlines() if l.strip() and not l.startswith("#")}
+catalog, upstream = names("kaizian-catalog.list"), names("upstream-names.list")
+cmd = re.compile(r"kaizian-pkg-(?:add-curated|add|present|missing|drop)\b((?:\s+[a-z0-9][a-z0-9+._-]*)+)")
+roots = [tree / "bin", tree / "install", repo / "bin", repo / "files", repo / "apps", repo / "pkg/install"]
+for root in roots:
+    for f in sorted(p for p in root.rglob("*") if p.is_file()):
+        try: lines = f.read_text().splitlines()
+        except Exception: continue
+        for i, line in enumerate(lines, 1):
+            if "Usage:" in line: continue
+            for m in cmd.finditer(line):
+                for n in m.group(1).split():
+                    if n in upstream and n not in catalog:
+                        print(f"{f}:{i}: {n} (catalog: {upstream[n]})")
+PY
+)"
+# On-screen text says Kaizian (ROADMAP 2F step 1): no translation string, menu label or alias
+# names Omarchy, in any language.
+none "on-screen text never says Omarchy" "$(python3 -I - "$tree" <<'PY'
+import json, re, sys
+from pathlib import Path
+tree = Path(sys.argv[1])
+def walk(v, where):
+    if isinstance(v, str):
+        if re.search(r"omarchy", v, re.I): print(f"{where}: {v[:100]}")
+    elif isinstance(v, dict):
+        for k, x in v.items(): walk(x, f"{where}:{k}")
+    elif isinstance(v, list):
+        for x in v: walk(x, where)
+for f in sorted((tree / "default/i18n").glob("*/*.json")):
+    walk(json.loads(f.read_text()), f"{f.parent.name}/{f.name}")
+raw = (tree / "default/kaizian/kaizian-menu.jsonc").read_text()
+for m in re.finditer(r'"(label|aliases|description)":\s*("[^"]*"|\[[^\]]*\])', raw):
+    if re.search(r"omarchy", m.group(2), re.I): print(f"menu {m.group(1)}: {m.group(2)[:100]}")
+PY
+)"
 none "sign-in goes through common-auth, SSH is ssh.service" \
     "$(look -E 'sshd\.service|is-(active|enabled)[^|;]* sshd\b|system-auth|system-local-login|(sed|tee)[^|]*/etc/pam\.d/(sudo|polkit-1)' "$tree/bin" "$menu" bin files)"
 
@@ -224,19 +306,134 @@ if ((EUID)); then
 fi
 unset KAIZIAN_ROOT
 want "the outer snapshot guard" "$(KAIZIAN_SNAPPER_OUTER=1 bash -x files/apt-snapper pre 2>&1 | grep -c snapper)" 0
-grep -q '/etc/kaizian/image' chroot/image.sh || findings+="image.sh writes no /etc/kaizian/image"$'\n'
+grep -q '/etc/kaizian/image' chroot/system.sh || findings+="system_seal writes no /etc/kaizian/image"$'\n'
 none "kaizian-channel and the snapshot guard keep the contract" "${findings%$'\n'}"
 
 # ---- 7. The Settings app (after both Phase 2 branches are merged) -----------------------------------------
 if ((settings)); then
-    findings=$(grep -rnoP '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
+    # icon_previews.py runs nothing: its omarchy-*/kaizian-* words are icon names.
+    findings=$(grep -rnoP --exclude=icon_previews.py '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
         while IFS=: read -r f n c; do
-            [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e $tree/bin/omarchy${c#kaizian} ]] && continue
+            [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e apps/settings/$c || -e $tree/bin/kaizian${c#omarchy} ]] && continue
             # Only where a command stands; the rest are ids, files, layer namespaces and package names.
             sed -n "${n}p" "$f" | grep -qv 'WlrLayershell\.namespace' &&
                 sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
         done)
     none "Settings: every command it calls exists" "$findings"
+fi
+
+# ---- 8. The Omarchy and Arch ratchet (roadmap 2A) ---------------------------------------------------------
+# Per folder, counts may only go down: Omarchy mentions, paths named omarchy, and pacman/yay/makepkg/
+# mkinitcpio words, against tests/omarchy-baseline.tsv. NOTICE, the roadmap and the compatibility
+# shim (compat/) are exempt. Only for this repo, not an installed --tree.
+if [[ $tree == "$REPO/base" ]]; then
+    ratchet_counts > "$work/counts"
+    if ((rebaseline)); then
+        raised=""; [[ -f $BASELINE ]] && raised=$(ratchet_compare "$work/counts" "$BASELINE")
+        if [[ -n $raised && $force -eq 0 ]]; then
+            flunk "rebaseline would raise counts (add --force and say why in the commit):"; sed 's/^/        /' <<< "$raised" >&2
+        else
+            cp "$work/counts" "$BASELINE"; pass "baseline written: $(wc -l < "$BASELINE") folder counts"
+        fi
+    elif [[ ! -f $BASELINE ]]; then
+        flunk "no $BASELINE: run tests/menu-settings-audit.sh --rebaseline"
+    else
+        none "Omarchy and Arch counts only go down (vs ${BASELINE#"$REPO"/})" "$(ratchet_compare "$work/counts" "$BASELINE")"
+        lower=$(ratchet_compare "$BASELINE" "$work/counts" | wc -l)
+        ((lower)) && echo "      $lower folder counts went down: run --rebaseline to lock them in"
+    fi
+fi
+
+# ---- 9. No dependency on Omarchy's servers or repositories (roadmap 2H) -----------------------------------
+# Nothing Kaizian runs or builds may fetch from or call an Omarchy host or repository: omarchy.org and its
+# subdomains, any https://...omarchy.<tld>, omacom.io, and GitHub's omacom, omacom-io and basecamp
+# accounts, also as a quoted "owner/repo" (what plugin managers such as lazy.nvim fetch). Credits are fine where nothing runs them: Markdown, NOTICE, the roadmap and comment lines.
+# url_pending lists what 2H still has to replace, as "file|text on the line"; an entry nothing matches
+# any more fails too, so the list only shrinks. Only for this repo, not an installed --tree.
+url_pattern='([a-z0-9-]+\.)*omarchy\.org|https?://([a-z0-9-]+\.)*omarchy\.[a-z]+|omacom\.io|github(usercontent)?\.com/(omacom|omacom-io|basecamp)/|["'"'"'](omacom|omacom-io|basecamp)/[A-Za-z0-9_.-]+["'"'"']'
+url_pending=(
+)
+if [[ $tree == "$REPO/base" ]]; then
+    hits=$(git -C "$REPO" grep -nIiE --untracked "$url_pattern" -- ':!*.md' ':!NOTICE' ':!ROADMAP.md' ':!tests/omarchy-baseline.tsv' ':!tests/menu-settings-audit.sh' |
+        grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//|--|;|\*|/\*|<!--)')
+    findings="" unused=""
+    while IFS= read -r hit; do
+        [[ -n $hit ]] || continue
+        file=${hit%%:*} ok=0
+        for entry in "${url_pending[@]}"; do
+            [[ $file == "${entry%%|*}" && $hit == *"${entry#*|}"* ]] && { ok=1; break; }
+        done
+        ((ok)) || findings+="$hit"$'\n'
+    done <<< "$hits"
+    for entry in "${url_pending[@]}"; do
+        grep -qF -- "${entry%%|*}:" <<< "$hits" && grep -F -- "${entry%%|*}:" <<< "$hits" | grep -qF -- "${entry#*|}" || unused+="$entry"$'\n'
+    done
+    none "no Omarchy hosts or repositories outside the 2H list" "${findings%$'\n'}"
+    none "the 2H list names only what is still there (remove done entries)" "${unused%$'\n'}"
+fi
+
+# 2G walk findings kept fixed (only for this repo, not an installed --tree):
+# - Reset Shell and `kaizian bar defaults` read the shipped shell.json, so it must be the bar a new
+#   install has (Buoybar, runner, dock, Theme Sync, the lock screen), and the install's
+#   defaults_shell_json, which merges from it, must leave it as it is.
+# - A third-party bar's widget snapshot passed as createObject's initial properties loses its
+#   Component references (a bar switched to while the shell ran had no built-in widgets).
+if [[ $tree == "$REPO/base" ]]; then
+    sj=$REPO/base/config/kaizian/shell.json findings=""
+    [[ $(jq -r '.bar.id' "$sj") == io.github.nobledoodle.buoybar ]] || findings+="bar.id is not the Buoybar"$'\n'
+    for p in org.kaizian.runner org.kaizian.dock org.kaizian.chroma org.kaizian.lockscreen; do
+        jq -e --arg p "$p" 'any(.plugins[]?; .id == $p)' "$sj" >/dev/null || findings+="plugins[] lacks $p"$'\n'
+    done
+    sjtmp=$(mktemp)
+    cp "$sj" "$sjtmp"
+    (KAIZIAN=$REPO/base; source <(sed -n '/^defaults_shell_json() {/,/^}/p' "$REPO/chroot/defaults.sh"); defaults_shell_json "$sjtmp")
+    cmp -s <(jq -S . "$sj") <(jq -S . "$sjtmp") || findings+="chroot/defaults.sh's defaults_shell_json changes the shipped shell.json"$'\n'
+    rm -f "$sjtmp"
+    none "the shipped shell.json is the bar a new install has" "${findings%$'\n'}"
+    none "a bar plugin's widget snapshot is assigned after createObject, not passed to it" \
+        "$(grep -n 'pluginBarWidgetRegistryApiComponent.createObject(null, *{' "$REPO/base/shell/shell.qml")"
+fi
+
+# Every outside tool Settings' backend guards with `command -v` is either installed by the image
+# (named in chroot/*.sh or packages/kaizian-desktop.list) or listed here as optional, where the
+# page hides what needs it. The Audio page called pactl, which the image never installed, and
+# every audio write failed on real hardware (a VM without a sound card never showed the page).
+if [[ $tree == "$REPO/base" ]]; then
+    declare -A settings_tool_pkg=(
+        [bluetoothctl]=bluez [gdbus]=libglib2.0-bin [iw]=iw [nmcli]=network-manager
+        [pactl]=pulseaudio-utils [powerprofilesctl]=power-profiles-daemon [snapper]=snapper
+        [ufw]=ufw [busctl]=systemd
+    )
+    # voxtype: in the image, but deletable from Welcome and Settings > Defaults.
+    settings_tool_optional=" docker herdr nvim tmux luac xkbcli di-edid-decode smartctl voxtype "
+    installs=$(sed 's/#.*//' "$REPO"/chroot/*.sh "$REPO/packages/kaizian-desktop.list")
+    findings=""
+    for tool in $(grep -ohE 'command -v [A-Za-z0-9._-]+' "$REPO"/apps/settings/lib/*.sh | awk '{print $3}' | sort -u); do
+        [[ $tool == kaizian-* ]] && { [[ -f $REPO/base/bin/$tool ]] || findings+="$tool: no such command in base/bin"$'\n'; continue; }
+        [[ $settings_tool_optional == *" $tool "* ]] && continue
+        pkg=${settings_tool_pkg[$tool]:-}
+        if [[ -z $pkg ]]; then findings+="$tool: not classified (add it to settings_tool_pkg or settings_tool_optional)"$'\n'
+        elif [[ $pkg != systemd ]] && ! grep -qwE -- "$pkg" <<< "$installs"; then findings+="$tool: its package $pkg is not installed by the image"$'\n'; fi
+    done
+    none "every tool Settings depends on is installed by the image" "${findings%$'\n'}"
+fi
+
+# The same for the menu's own commands: a tool base/bin calls is installed by the image. The webcam
+# recording row showed on a laptop with a camera (udev saw it) and failed, because the webcam list
+# asks v4l2-ctl, which the image never installed (a VM without a camera never showed the row).
+if [[ $tree == "$REPO/base" ]]; then
+    declare -A menu_tool_pkg=(
+        [v4l2-ctl]=v4l-utils [grim]=grim [slurp]=slurp [wl-copy]=wl-clipboard [wl-paste]=wl-clipboard
+        [tesseract]=tesseract-ocr [zbarimg]=zbar-tools [ffmpeg]=ffmpeg [wtype]=wtype [brightnessctl]=brightnessctl
+        [gum]=gum [jq]=jq [socat]=socat [qrencode]=qrencode [notify-send]=libnotify-bin
+    )
+    installs=$(sed 's/#.*//' "$REPO"/chroot/*.sh "$REPO/packages/kaizian-desktop.list")
+    findings=""
+    for tool in "${!menu_tool_pkg[@]}"; do
+        grep -rqlwE -- "$tool" "$REPO/base/bin" || continue
+        grep -qwE -- "${menu_tool_pkg[$tool]}" <<< "$installs" || findings+="$tool (called in base/bin): its package ${menu_tool_pkg[$tool]} is not installed by the image"$'\n'
+    done
+    none "every tool the menu's commands call is installed by the image" "${findings%$'\n'}"
 fi
 
 echo

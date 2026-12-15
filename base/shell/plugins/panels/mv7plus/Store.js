@@ -1,6 +1,6 @@
 .pragma library
 
-// Shared state and command queue across every mounted omarchy.mv7plus bar
+// Shared state and command queue across every mounted kaizian.mv7plus bar
 // widget (one per monitor), so mute icons, panel controls, and hotplug state
 // never diverge between displays and rapid writes never duplicate HID traffic.
 

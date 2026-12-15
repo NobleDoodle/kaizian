@@ -1,4 +1,4 @@
-// What omarchy-setup-security-fingerprint-enroll says, as the panel reads it.
+// What kaizian-setup-security-fingerprint-enroll says, as the panel reads it.
 // The helper runs as root and its lines cross a pipe, so every value is
 // checked against what the panel knows how to draw before it is used.
 

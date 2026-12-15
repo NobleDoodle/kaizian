@@ -1,23 +1,23 @@
 # Setup user theme folder and seed the default only when no theme exists yet.
-mkdir -p ~/.config/omarchy/themes
+mkdir -p ~/.config/kaizian/themes
 
 # A theme made for this computer comes first, then the one the region names (docs/regions.md).
-default_theme=$(omarchy-theme-default)
+default_theme=$(kaizian-theme-default)
 
-if [[ ! -s $HOME/.local/state/omarchy/current/theme.name ]]; then
+if [[ ! -s $HOME/.local/state/kaizian/current/theme.name ]]; then
   # iso-chroot and provision-owner both run without a live session to notify.
-  if [[ ${OMARCHY_SETUP_CONTEXT:-runtime} != "runtime" ]]; then
-    OMARCHY_THEME_HEADLESS=1 omarchy-theme-set "$default_theme"
+  if [[ ${KAIZIAN_SETUP_CONTEXT:-runtime} != "runtime" ]]; then
+    KAIZIAN_THEME_HEADLESS=1 kaizian-theme-set "$default_theme"
     rm -f ~/.config/google-chrome/SingletonLock ~/.config/chromium/SingletonLock # otherwise archiso owns the browser singleton
   else
-    omarchy-theme-set "$default_theme"
+    kaizian-theme-set "$default_theme"
   fi
 fi
-omarchy-theme-set-pi --activate
-omarchy-theme-set-fcitx5 --activate
+kaizian-theme-set-pi --activate
+kaizian-theme-set-fcitx5 --activate
 # A headless theme set skips the retints, so the seeded config would keep its
 # default icon theme until the first switch.
-omarchy-theme-set-qt
+kaizian-theme-set-qt
 
 mkdir -p ~/.config/btop/themes
-ln -snf "$HOME/.local/state/omarchy/current/theme/btop.theme" ~/.config/btop/themes/current.theme
+ln -snf "$HOME/.local/state/kaizian/current/theme/btop.theme" ~/.config/btop/themes/current.theme

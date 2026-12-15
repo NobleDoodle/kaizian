@@ -1,318 +1,387 @@
-# Kaizian Roadmap — Toward an Independent, Refined Hyprland Desktop on Debian 13
+# Kaizian Roadmap — An Independent, Refined Hyprland Desktop on Debian 13
 
-## North Star Vision
+## North Star
 
-**Kaizian** is evolving into a completely independent, self-hosted, fully Kaizian-branded Hyprland desktop distribution on Debian 13 (trixie) — welcoming for Linux newcomers and deeply configurable for power users (**"your choice, not chef's choice"**). Phase 2 is **In Progress**: the de-Arch cleanup, vendor/feed removal, native `kaizian-update`/`kaizian-channel`/`kaizian-debug` tools, Settings fixes, the **intact in-tree base system (`2.4`)** and the **persistent build-server cache (`2.5`)** have all landed, and `kaizian-0.1.1-alpha` is out. The final Phase 2 gate, menu/migration bug-squashing and bare-metal verification (`2.6`), comes before Phases 3–8.
+**Kaizian** is an independent, self-hosted, fully Kaizian-branded Hyprland desktop on Debian 13 (trixie): welcoming for Linux newcomers and deeply configurable for power users (**"your choice, not chef's choice"**).
 
-Six core pillars guide this roadmap:
+It reaches people three ways, all built from the same packages:
 
-1. **Intact In-Tree Base System & Local Build-Server Cache (Zero Runtime or Build-Time Patch-on-Clone)** — Hold the complete, already-patched, cleaned base desktop files directly inside the Kaizian repository (`/usr/share/kaizian/`, `~/.config/kaizian/`) so every change builds directly on intact first-party files instead of cloning an upstream tarball and patching it every build — backed by a persistent cache on the build server of all required packages, container bases, and third-party build inputs.
-2. **Signed Kaizian APT Repository & Proper `.deb` Packages** — Rely on Debian `trixie` and `trixie-backports` for Hyprland, Quickshell, and system Qt 6.8.2 (inheriting Debian's CVE and security maintenance), while replacing raw binary drops (`extras/build.sh`) and curl-to-root scripts with signed `.deb` packages (`kaizian-hyprbars`, Kaizian-native components, migrated apps, and extras) hosted in Kaizian's own APT repository (`trixie-kaizian-{dev,test,stable,security}`). Once the Kaizian 1.0 baseline freezes, `stable` updates shift strictly to **security patches and critical bugfixes**; new features can still be requested after 1.0 for `dev`/future releases, under heavy scrutiny for real UX value, maturity, and system stability.
-3. **Focused First-Party App Suite** — Keep unmigrated upstream apps off Kaizian permanently, and convert the migrated apps (`omasnap`, `plain`, `omacalc`, `omawrite`, `aether`, Wayland screensaver, `disktree`) into independent, Kaizian-branded forks so Debian/Qt fixes become clean upstream commits and features can be refined directly.
-4. **Drop-In Plugin Compatibility (`kaizian plugin`)** — Provide a single, safe CLI tool that imports, scans, converts, validates offscreen, and installs third-party Quickshell/Hyprland plugins with an isolated legacy compatibility shim (`kaizian-compat`) and automatic crash-quarantine protection.
-5. **First-Class Floating Mode** — Bring back dynamic window headers (`hyprbars` synced to the active theme) and deliver Windows 11-style window snapping, pre-snap geometry restore, mouse edge-drag zone previews, and Snap Layouts hotkeys alongside tiling mode.
-6. **Independent Public Positioning** — Present Kaizian on its own merits in `README.md` and `docs/` as a refined, approachable Hyprland experience on Debian 13, while keeping full upstream attributions cleanly documented in [NOTICE](NOTICE).
+1. **A bootable ISO with a quick install**: offline, LUKS2 + Btrfs, bootable Snapper snapshots on Limine. *(Working today; `kaizian-0.1.1-alpha`.)*
+2. **An install script for an existing Debian 13 system**: turns a plain Debian install into Kaizian, with or without Limine and with or without snapshots.
+3. **A live test session**: boots the real system from the ISO to try it, with a way to switch to the installer at any time.
 
----
+### Priorities, in order
 
-## At-a-Glance Phase Matrix
+1. **Fix bugs and remove Omarchy.** Kaizian began as a Debian port of Omarchy. Every Omarchy name, path, script and leftover goes, except the attributions in [NOTICE](NOTICE) and a small, removable compatibility shim for third-party plugins. This comes first and is never paused for feature work.
+2. **Kaizian's own packages**, so every fix and feature reaches installed machines through `kaizian-update`.
+3. **Planned features:** Floating Mode window zones, the plugin manager, and app forks where needed.
+4. **New ways in:** the install script for an existing Debian system, the live test session, and the ISO built from the signed repo.
+5. **The 1.0 release gate.**
 
-| Phase | Status | Focus | Complexity | Easy Wins / Quick Targets | Key Dependencies | Definition of Done |
-|---|---|---|---|---|---|---|
-| **0** | **Mostly Done** | Immediate Stabilizers & Public Repositioning | **Low** | `README.md` + `docs/` rewrite; `CONTRIBUTING.md` + `CODE_OF_CONDUCT.md` + `SECURITY.md` + GitHub forms + public roadmap; prune unmigrated upstream apps; migrate `disktree-bin`; `gir1.2-atk-1.0` backports fix; UFW/Podman policy; silent installer boot; `0.1.0-alpha` and `0.1.1-alpha` prereleases | None | Clean public messaging & contributor templates, public roadmap live, clean package maps, `disktree` built & tested, zero-error image `apt` pass *(remaining: interactive hardware QA + 3 Welcome/Settings polish items)* |
-| **1** | **Complete** | ABI-Locked `hyprbars` & Channel Packaging Baseline | **Low–Medium** | Built `kaizian-hyprbars` (`1kaizian3`) against `trixie-backports` `hyprland-dev` + daily backports check timer; live on `stable` + wired into installer on `dev` | Phase 0 | `kaizian-hyprbars` `.deb` ABI-locked to `trixie-backports` Hyprland (+ optional on-demand `kaizian-quickshell` recipe on Qt 6.8.2); channel-neutral `dev`/`test`/`stable` packaging & 1.0 freeze policy defined |
-| **2** | **In Progress *(Active Gate)*** | Strip Clutter, De-Arch, In-Tree Base, Build Cache & Fix Menus/Settings | **High** | **2.1–2.5 landed:** initial vendor/feed strip, Arch replacement CLIs, Settings audit, `2.4` intact `base/`, and `2.5` persistent `KAIZIAN_CACHE` + `APT_PROXY`; **`2.6` started** (first-run, Theme Sync, Brave and VirtualBox fixes in `0.1.1-alpha`); **Next:** full menu/Settings walk + bare-metal check | Phases 0, 1 | Zero unnecessary upstream/37signals/vendor clutter, zero `pacman`/`yay`/`paru`/`mkinitcpio`/`.pacnew` or `UPSTREAM_SRC`/`patches/` patching, persistent build-server cache active, every remaining broken menu & migration fixed and verified on bare metal |
-| **3** | **Planned** | Native Kaizian Paths, Manifests & Standalone Skills | **Medium–High** | Replace `skills/import.py` generator with standalone Kaizian skills | Phases 0, 1, 2 | Runtime paths native under `/usr/share/kaizian/` & `~/.config/kaizian/`, pure Debian base manifests, standalone first-party skills, and idempotent user migrations |
-| **4** | **In Progress** | First-Class Floating Mode & Snap Management | **Medium–High** | **Milestone B largely complete** (`kaizian-hyprbars`, Settings > Windows, Theme Sync/blur corners, minimize to dock/taskbar); **Next (after Phase 2):** Milestone A keyboard snapping + `kaizian-snap` | Phases 1, 2 | Dynamic theme-aware `kaizian-hyprbars` titlebars, keyboard & mouse edge snapping, ghost previews, Snap Layouts overlay built on `trixie-backports` Hyprland + `kaizian-hyprbars` |
-| **5** | **In Progress** | Signed APT Repository & `.deb` Packaging | **Medium** | **5.1 complete** (`https://nobledoodle.github.io/kaizian-pkg/apt` live across `dev`/`test`/`stable`/`security` + `kaizian-archive-keyring`); **Next (after Phase 4):** convert `extras/build.sh` & first-party tools to `.deb`s | Phases 1, 2, 3 | Signed `dev`/`test`/`stable`/`security` APT repo live hosting `kaizian-hyprbars`, every `extras/build.sh`, `pkg/install/*.sh`, and Kaizian-native component as a `.deb` |
-| **6** | **Planned** | Kaizian App Forks | **Medium** *(parallelizable)* | Fork small Qt apps (`omacalc`, `plain`) | Phases 2, 5 | All 7 migrated apps live in Kaizian forks with `.deb` packages and clean upstream Debian fixes; helper tools audited |
-| **7** | **Planned** | Drop-In Plugin CLI & Compat Shim | **Medium–High** | Wrap existing `skills/kaizian-convert-plugin/scan.sh` in `kaizian plugin scan` | Phases 1, 2, 3, 5 | `kaizian plugin install <url\|path>` safely stages, converts (Qt 6.8.2 + Hyprland 0.55 guards), smoke-tests, and crash-guards plugins |
-| **8** | **Planned *(Release Gate)*** | Hardware Validation, 1.0 Release & Maintenance | **Release Gate** | Automated KVM & installer smoke gates (`tests/vm-test.sh`, `tests/installers-test.sh`) | Phases 0–7 | NVIDIA 550 verified; reproducible cache-backed ISO; 1.0 baseline frozen for security-only maintenance (`trixie-kaizian-security` + Debian security/backports) |
+### Guiding principles
+
+- **Debian first.** Hyprland, Quickshell and Qt come from Debian `trixie` and `trixie-backports`, so Debian's security maintenance covers them. Kaizian keeps Debian 13's system **Qt 6.8.2** rather than bundling a newer Qt, for binary compatibility with Debian's KDE Frameworks and Qt apps and for Debian's Qt security updates.
+- **Everything on disk belongs to a package.** `apt` installs, updates and removes every Kaizian file, so every change is reversible through Snapper and reaches installed machines through `kaizian-update`.
+- **Lean by default.** Unmigrated upstream apps stay out. After 1.0, `stable` takes security patches and critical bug fixes only; new features go to `dev` under heavy scrutiny for real UX value, maturity and stability.
+- **Credit kept, names dropped.** Upstream attributions and licenses live in [NOTICE](NOTICE); the product itself carries Kaizian's names only.
 
 ---
 
-## Phase 0 — Immediate Stabilizers & Easy Wins *(Low Complexity)*
+## At a Glance
 
-Low-risk cleanups that remove upstream clutter, fix known image-build rough edges, and complete pending interactive verification.
+| Phase | Status | Focus | Lanes that run in parallel | Gate to close |
+|---|---|---|---|---|
+| **Done** | Complete | Foundations: Debian port, signed APT repo, `kaizian-hyprbars`, in-tree base, build cache, two alpha releases | — | — |
+| **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk · 2H cut Omarchy dependencies | No Omarchy outside NOTICE and the shim; no dependency on Omarchy's projects or servers; every menu and Settings route works on bare metal |
+| **3** | Next | Kaizian's own packages; wallpapers without generative AI art | 3A Kaizian packages (one lane, split by package) · 3B wallpapers | Every Kaizian file installed and updated by `apt`; no generative AI wallpapers |
+| **4** | Planned | Floating Mode zones, plugin manager, app forks, human-written copy | 4A Floating Mode · 4B plugin manager · 4C forks · 4D README and landing copy | Each lane's own definition of done |
+| **5** | Planned | New ways in: live session, ISO from the repo | 5B live session · 5C ISO from the repo | Both ways in install the same packages and pass their tests |
+| **6** | Release gate | Hardware validation, 1.0, maintenance | Test matrix · NVIDIA · freeze | Kaizian 1.0 tagged and `stable` frozen |
+| **7** | Alpha, to revisit | Install on an existing Debian 13 | 7A install on Debian *(partial, alpha)* | Revisited and redesigned; until then it stays alpha |
 
-### 0.1 Public Repositioning *(Easy Win)*
-- [x] Rewrite [README.md](README.md) and the GitHub Pages site ([docs/index.html](docs/index.html), [docs/app.js](docs/app.js)) to lead with Kaizian as an independent, refined Hyprland desktop on Debian 13 built for both technical users and Linux newcomers.
-- [x] Remove upstream comparisons from headlines and feature copy, keeping upstream attributions and licenses consolidated in [NOTICE](NOTICE).
-
-### 0.2 Community & Contributor Foundations *(Easy Win)*
-- [x] Write `CONTRIBUTING.md` covering code style, Debian-first packaging rules, running `tests/` safely (isolated/containerized), commit guidelines, and project scope boundaries (keeping unmigrated upstream apps out and adhering to the post-1.0 security-only baseline).
-- [x] Write `CODE_OF_CONDUCT.md` focused on civil, collaborative, on-topic technical conversation — no insults, no politics, no grandstanding, and zero tolerance for harassment, sexism, racism, or discrimination of any kind.
-- [x] Add GitHub issue and PR forms under `.github/` (`.github/ISSUE_TEMPLATE/bug_report.yml`, `feature_request.yml`, `config.yml`, and `.github/PULL_REQUEST_TEMPLATE.md`) so bug reports capture environment/`kaizian-debug` details and PRs carry a clear testing checklist.
-- [x] Publish the public roadmap (`ROADMAP.md`), and link it prominently alongside `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` from [README.md](README.md) and the GitHub Pages site ([docs/index.html](docs/index.html)).
-- [x] Establish `dev`, `test`, and `main` branches in the repository (active development on `dev`, staging/verification on `test`, frozen stable release baselines on `main`).
-- [x] Enable GitHub Private Vulnerability Reporting and add `SECURITY.md` for anonymous/private security disclosure.
-
-### 0.3 Prune Non-Migrated Upstream Apps *(Easy Win)*
-- [x] Formally drop unmigrated upstream apps from `packages/` manifests, Setup menus, and agent skills — keeping Kaizian lean rather than carrying dead `later` stubs:
-  - `folio` *(already dropped in favor of user-selectable file managers)*
-  - `omaview`, `omacut`, `hype`, `monologue`, `signed`, `fantasi`, `flowtunes`, `gliff`, `owe`, `cliamp`
-  - legacy Neovim preset, local AI model preset, theme intros/loops, `hermes-desktop`
-- [x] Remove any stale references in `apps/settings/` (e.g., simplified [NvimSection.qml](apps/settings/sections/NvimSection.qml) / `neovim.sh` to handle standalone `init.lua`, removed external news/plugin catalog feeds, removed dead Plymouth unlock switcher and local-model toggles).
-
-### 0.4 Migrate `disktree-bin` *(Easy Win)*
-- [x] Build `disktree` (`disktree-bin`, terminal disk usage TUI) in [extras/build.sh](extras/build.sh) inside a clean Debian 13 container from its pinned upstream release.
-- [x] Promote `disktree-bin` from `later` to `build` in the package map, add a binary/smoke verification check in [tests/extras-smoke.sh](tests/extras-smoke.sh), and remove it from "not on Kaizian" lists in `skills/`.
-
-### 0.5 Fix `gir1.2-atk-1.0` Backports Dependency Mismatch *(Easy Win)*
-- [x] Resolve the image-build skew where `trixie-backports` brings `libatk1.0-0t64` (`2.62.2-1~bpo13+1`) while `gir1.2-atk-1.0` pulls from `trixie` (`2.56.2`), which currently breaks `system-config-printer` and causes errors in the group (`gstreamer1.0-libav`, `gstreamer1.0-plugins-bad`, `libgtk-4-media-gstreamer`, `gnome-sushi`, `lm-sensors`, `libnss-systemd`, `qt6-gtk-platformtheme`).
-- [x] Install `gir1.2-atk-1.0` from `trixie-backports` before the desktop package transaction in [chroot/desktop.sh](chroot/desktop.sh) and audit every package in that group with `dpkg -l` inside the built VM image.
-
-### 0.6 Resolve UFW + Podman Bridge Policy *(Easy Win)*
-- [x] Because Kaizian's `ufw` defaults deny routed traffic, bridged Podman containers lack outbound network access unless run with `--network host`.
-- [x] Decide between adding a narrowly scoped `ufw route allow` rule for Podman's bridge interface (matching how Docker DNS rules are handled in [chroot/desktop.sh](chroot/desktop.sh)) or documenting `--network host` cleanly in Kaizian's docs and developer skills.
-- [x] Silence GRUB boot beep and live console PC speaker in [iso/build.sh](iso/build.sh) (`fa6c199`) and publish the `kaizian-0.1.0-alpha` prerelease on `main`.
-- [x] Keep `fcitx5-mozc` Setup hidden from the application launcher (`3597b0a`) and refresh Theme Sync app icons when Kaizian's drawn icon set updates (`73f1143`).
-
-### 0.7 Finish Interactive Verification & Small UX Polish
-- [ ] Complete hands-on hardware checks for Omasnap (`Print` / region drag, window pick, editor, OCR, pin, scroll capture), Plain (`kaizian-launch-editor`), Voxtype dictation, lock-before-suspend, and the Welcome AI switch + floating rule.
-- [ ] Finish polish items in `apps/welcome/` and `apps/settings/`:
-  - [ ] Keyboard arrow/tab navigation between choice cards in `kaizian-welcome`.
-  - [ ] Install progress feedback beyond simple polling in `kaizian-welcome`.
-  - [ ] Tray-icon list/visibility management page in `kaizian-settings`.
-  - [x] Raise and focus an already-open `kaizian-settings` window when invoked from another workspace.
-
-### 0.8 `kaizian-0.1.1-alpha`: First Login, Defaults & Look *(Complete)*
-- [x] Publish the [`kaizian-0.1.1-alpha`](https://github.com/NobleDoodle/kaizian/releases/tag/kaizian-0.1.1-alpha) prerelease (`8519a57`), built from the cache-backed pipeline.
-- [x] **User guide** at [nobledoodle.github.io/kaizian/guide](https://nobledoodle.github.io/kaizian/guide/) (keybindings, defaults, Settings map, themes, snapshots), opened full screen from **Learn › Kaizian User Guide** with a "Press Super + Q to close" hint.
-- [x] **Welcome replaces the first-login toasts:** a guide link, an offline notice with Connect, and next steps (keybindings, theme, Wi-Fi, fingerprint, Settings) on its last page.
-- [x] **New-install defaults:** No AI (kept off across System Layout changes), msn-ctrl Pill style with Dynamic spaces, Effects › Gradient on with a flat pinned bar.
-- [x] **Look:** Effects › Gradient (the bar and dock fade top to bottom), a separate **Icons** page previewing each set in the theme's colors (WhiteSur added as a fourth set), and a coverflow theme and background picker over the dimmed desktop, rounded like Hyprland's windows.
+Phases overlap. A lane that needs nothing from the phases before it may start early when there is spare capacity (each lane map says when), but never ahead of Phase 2 work, and earlier phases keep first claim on every lane. Phases 4 and 5 do not depend on each other, so they can run side by side once Phase 3 has landed. Phase 7 is not part of the 1.0 gate: its partial implementation ships as alpha and stays alpha, whatever Kaizian's own release stage, until it is revisited.
 
 ---
 
-## Phase 1 — Streamlined Wayland Plugin & Channel Packaging Baseline *(Complete)*
+## Working in Parallel
 
-Stay on Debian `trixie` + `trixie-backports` for Hyprland (`0.55.2`), its ecosystem libraries, Quickshell (`0.3.0`), and system **Qt 6.8.2** so Debian's maintainers carry upstream CVE and security tracking, while packaging only what Debian lacks or ships out-of-ABI (`kaizian-hyprbars`, plus optional on-demand `kaizian-quickshell`). The resulting `.deb` packages use channel-neutral versions in `out/debs/` for immediate local/image testing and zero-rebuild promotion across `dev`, `test`, and `stable`.
+- **One worktree and branch per lane**, each owning named folders; a coordinating session merges into `dev`. Two lanes never edit the same folder at the same time.
+- **The rename (2F) has one owner and works in freeze windows.** Before each step it names the folders it will touch; every open branch touching them is merged first; the rename runs as a script in one commit per area, with the tests; then the folders reopen. Other lanes keep working everywhere else.
+- **Never touch a tester's live desktop from automated tests**: scratch `HOME`/`XDG` folders, offscreen QML, throwaway VMs and snapshots.
+- **About four lanes at once** fits the current setup. In Phase 2 that is typically 2B, 2E, one of 2C/2D/the 5B spike, and 2F whenever a rename window is open.
 
-### 1.1 ABI-Locked `kaizian-hyprbars` `.deb` Against `trixie-backports`
-- [x] Build `kaizian-hyprbars` (`0.55.2+git20260512.3aa21f2-1kaizian3~deb13`) in a clean Debian 13 container directly against `trixie-backports`'s `hyprland-dev` (`0.55.2+ds-1~bpo13+1`), fixing Debian's ABI-mismatched `hyprland-plugin-hyprbars 0.53.0` package and unblocking Floating Mode dynamic headers:
-  - Pinned matching upstream `hyprwm/hyprland-plugins` commit (`3aa21f2e0ca72412f1b434c3126f8f1fec3c716c` for `0.55.2`) with backports/fixes (`stencil-mask.patch`, `fg-color-lua.patch`, and `zz-round-blur.patch` for clean blurred rounded corners), declaring `Depends: hyprland (= <exact-bp-version>), ${hyprland:ABI}`.
-  - Built on the `trixie-backports` snapshot (`20260604T204126Z`) that Hyprland was built on so `hyprutils`, `aquamarine`, and `hyprgraphics` headers match exactly.
-  - Added automated daily backports check/rebuild tooling (`debs/check-hyprland-bp.sh` + `debs/systemd/kaizian-hyprbars-check@.{service,timer}`), nested-Hyprland container smoke test (`tests/debs-smoke.sh`, 20/20 passing), and hardware verification.
-  - Wired `kaizian-archive-keyring` + `kaizian-hyprbars` installation into [chroot/image.sh](chroot/image.sh), [image/build.sh](image/build.sh), and the package map (`147333a` on `dev`), and published `1kaizian3` live to `trixie-kaizian-{dev,test,stable}` (pending ISO rebuild & VM verification).
+### Phase 2 lane map
 
-### 1.2 Optional On-Demand `kaizian-quickshell` `.deb` (System Qt 6.8.2)
-- [x] Keep `trixie-backports`'s `quickshell` (`0.3.0`) as the default and stage the ready-to-build on-demand `kaizian-quickshell` `.deb` recipe (`debs/recipes/quickshell/`, `0.3.2+git20261017.9b0f339`) compiled against Debian 13's system **Qt 6.8.2** — built and shipped **only if** a Quickshell `0.3.0` bug blocks Kaizian before `trixie-backports` picks up `0.3.2`.
-- [x] **Architectural rule**: Keep Debian 13's system Qt 6.8.2 rather than bundling or replacing Qt 6.9/6.10 system-wide — preserving binary compatibility with Debian's KDE Frameworks (`libkf6*`), `qtengine`, `qt6-gtk-platformtheme`, `Plain`, `Omasnap`, and automatic Debian Qt security updates.
+| Lane | Owns | Runs alongside | Must finish before |
+|---|---|---|---|
+| 2A Guard | `tests/` | Everything; do it first | — |
+| 2B Bugs and polish | Whatever the bug touches | Everything except an open rename window over the same folder | 2G |
+| 2C Cruft | `base/` (by subfolder), `packages/`, `skills/` | Everything; split by subfolder | 2F reaches that subfolder |
+| 2D Installer split | `chroot/`, `image/` | Everything | 2F reaches `chroot/`; 7A |
+| 2E Third-party packages | `debs/`, `extras/` | Everything (nothing there carries Omarchy names) | 5C |
+| 2F Rename | One area per window | Lanes outside the frozen area | 2G; 3A |
+| 2G Full walk | The whole desktop, read-mostly | 3A build setup; 5B spike and 7A work that need no final names | Phase 2 closes |
+| 2H Cut dependencies | `extras/` sources, wallpapers, runtime URLs; new Kaizian repositories | Everything; app forks one at a time, coordinated with 2E | Phase 2 closes (the walk in 2G covers the DNS check) |
 
-### 1.3 Hyprland 0.55 Compatibility Patches & Backports Upgrade Path
-- [x] Keep the existing Hyprland `0.55` compatibility patches in [patches/apply.sh](patches/apply.sh) (#3 `qconsole.lua`, #8 `monitor-workspaces.lua` / `qconsole.lua`, #10 `monitor-settings.lua`), the `IpcRegistry.qml` Quickshell `0.3.0` patch, and [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua)'s two-modifier Voxtype release chords while `trixie-backports` remains on `0.55.2` / `0.3.0`.
-- [ ] Retire #3, #8, #10 (and migrate `bindings.lua` two-modifier release chords to `hl.on("input.keyboard.key", ...)`) cleanly once `trixie-backports` advances to Hyprland `0.57+` (and retire `IpcRegistry.qml` once `0.3.2+` lands). Keep the verified 18-package Hyprland `0.57.2` + Quickshell `0.3.2` self-hosting plan archived as a deferred escape hatch if `trixie-backports` ever stalls permanently.
+### Phases 3–5 and 7 lane map
 
-### 1.4 Channel-Neutral Packaging & 1.0 Security-Only Maintenance Policy
-- [x] Defined channel-neutral `.deb` versioning (`<upstream>-1kaizian<rev>~deb13`), `XB-Kaizian-*` provenance metadata, and zero-rebuild `dev` &rarr; `test` &rarr; `stable` promotion (`debs/promote.sh`, including the `conf/stable.frozen` 1.0 freeze lock).
-- [x] Defined the post-1.0 **Baseline Freeze Protocol** and feature-request gate: pin `trixie-kaizian-stable` read-only at 1.0, rely on Debian `trixie-security`/`trixie-backports` for OS/Qt/Hyprland/Quickshell CVEs, route Kaizian security/ABI fixes through `trixie-kaizian-security`, and scrutinize post-1.0 feature requests heavily for UX value, configurable/straightforward operations, zero bloat, and software maturity (closely scrutinizing AI-coded apps).
-
----
-
-## Phase 2 — Strip Vendor/Upstream Clutter, Remove All Arch Specifics, In-Tree Base & Fix Settings/Menus *(In Progress — Active Gate)*
-
-**Active blocking gate before Phases 3–8:** The initial pass (`2.1`–`2.3`) stripped 37signals / vendor feeds, replaced Arch tooling with native `kaizian-*` CLIs, and updated `apps/settings/`. Before final Phase 2 bug-squashing, `2.4` moves the **intact, already-patched base desktop files directly into the repository** (retiring clone-and-patch scripts) and `2.5` sets up a **persistent build-server cache**, so remaining broken System Menu entries and unmigrated helpers (`2.6`) are fixed directly in intact first-party files.
-
-### 2.1 Strip Unnecessary Vendor & Upstream-Specific Clutter *(Initial Pass Done)*
-- [x] **Remove 37signals / Omacom Webapps & Installers:** Dropped `Basecamp.desktop`, `HEY.desktop`, the HEY webapp handler, `once-bin`, the Basecamp/HEY CLI installers, mislabeled `Grok Build`/`cursor-bin` entries, and stale references from installed desktop applications, menus, and setup scripts (`patches/debian.sh`, `patches/debian.py`, `patches/menu.py`).
-- [x] **Remove Hardware/Distro-Specific Upstream Scripts Not Applicable to Kaizian:** Stripped unrelated hardware/migration scripts (`upgrade-to-quattro`, Apple/legacy-Mac graphics & hardware checks, Qualcomm/Snapdragon device-tree/ARM speaker/power tunings, upstream dev notification demos, and unused dropbox service removal stubs) plus upstream `boot` Secure Boot CA files where Kaizian boots via Limine without Secure Boot.
-- [x] **Remove External Upstream Feeds & Stale Links in `apps/settings/`:**
-  - Removed the external news fetcher (`apps/settings/lib/news.sh`) and the external news block in [OverviewSection.qml](apps/settings/sections/OverviewSection.qml).
-  - Removed hardcoded third-party plugin catalog network calls and labels from [apps/settings/lib/plugins.sh](apps/settings/lib/plugins.sh), [PluginsSection.qml](apps/settings/sections/PluginsSection.qml), [SettingsWindow.qml](apps/settings/SettingsWindow.qml), and [apps/settings/README.md](apps/settings/README.md).
-  - Cleaned stale references to dropped upstream presets (reworked [NvimSection.qml](apps/settings/sections/NvimSection.qml) / [neovim.sh](apps/settings/lib/neovim.sh) for standalone `init.lua`, wired `editConfig` to `omarchy-launch-editor`, removed the dead `omarchy-plymouth-*` unlock switcher, and removed dead local-model plugin toggles in [bin/omarchy-ai](bin/omarchy-ai)).
-
-### 2.2 Remove All Arch Linux Specifics & Port Needed Helpers to Debian 13
-- [x] **Retire All Arch-Only Tooling (62-script audit):** Stripped from the installed image every upstream script invoking `pacman`, `yay`, `paru`, `makepkg`, `expac`, `mkinitcpio`, `pacman-mirrors`, `reflector`, `paccache`, or `arch-chroot` (retiring Arch updaters/AUR/mirror/Secure Boot/factory-reset scripts and shipping Debian replacements under `bin/debian/`).
-- [x] **Ship Native Debian Replacements:**
-  - **`kaizian-update`, `kaizian-channel`, and `kaizian-debug`:** Replaced Arch `pacman`-blocked updater/channel/debug scripts with native Debian tools (`kaizian-channel [current|list|set <stable|test|dev>]` managing `/etc/kaizian/channel`, `/etc/apt/sources.list.d/kaizian.sources`, and APT pins; `kaizian-update` wrapping `apt-get dist-upgrade` with outer Snapper pre/post snapshots via `KAIZIAN_SNAPPER_OUTER=1` + [files/apt-snapper](files/apt-snapper) and `limine-snapper-sync`; `kaizian-debug` collecting scrubbed `dpkg`, channel, `journalctl`, and `hyprctl` diagnostics).
-  - **Debian Package Maintenance Helpers:** Shipped `kaizian-version`, `kaizian-last-update`, [bin/debian/omarchy-reinstall-pkgs](bin/debian/omarchy-reinstall-pkgs), [bin/debian/omarchy-launch-versions](bin/debian/omarchy-launch-versions), [bin/debian/omarchy-update-available](bin/debian/omarchy-update-available), [bin/debian/omarchy-update-restart](bin/debian/omarchy-update-restart), and Debian `conffiles` (`.dpkg-dist` / `.ucf-dist`) inspection.
-  - **Native Debian Security & PAM:** Ported `fprintd` and `libpam-u2f` enrollment/removal scripts and `pam-auth-update` profiles ([files/pam-configs/kaizian-fingerprint](files/pam-configs/kaizian-fingerprint), [files/pam-configs/kaizian-fido2](files/pam-configs/kaizian-fido2)) to Debian `/etc/pam.d/common-auth`, fixed `ssh.service`, and ported passwordless sudo and `crypttab`+keyscript passwordless unlock ([files/passwordless-unlock](files/passwordless-unlock)).
-  - **Native Debian Boot, Hibernation & Gaming Helpers:** Ported boot/cmdline/kernel/snapshot/hibernation scripts (`initramfs-tools`, `/etc/kaizian/cmdline.d/`, `/etc/kaizian/kernel`, [files/kaizian-snapshot-restore](files/kaizian-snapshot-restore), [files/limine-snapper-sync](files/limine-snapper-sync)) and Debian multiarch `i386` Steam / GPU lib32 / RetroArch installers.
-
-### 2.3 Full End-to-End Audit & Fix of Kaizian Settings & System Menus
-- [x] **Fix Every Broken Settings Backend & Section (`apps/settings/`):**
-  - Updated [apps/settings/lib/about.sh](apps/settings/lib/about.sh) and [AboutSection.qml](apps/settings/sections/AboutSection.qml) (`channel` wired to `kaizian-channel` with `stable`/`test`/`dev` only, `dpkg-query` package counts, `kaizian-version` / `kaizian-last-update` / `/etc/kaizian/image`).
-  - Updated [apps/settings/lib/packages.sh](apps/settings/lib/packages.sh) and [PackagesSection.qml](apps/settings/sections/PackagesSection.qml) (wired `Update all` to `kaizian-update`, replaced `.pacnew` with Debian `conffiles`, fixed multi-select removal).
-  - Updated [apps/settings/lib/security.sh](apps/settings/lib/security.sh), [disk.sh](apps/settings/lib/disk.sh) (`Snapshot now` via `snapper` + `limine-snapper-sync`), [SettingsWindow.qml](apps/settings/SettingsWindow.qml) (prevented window close from killing launched commands, fixed `editConfig`), and added [apps/settings/tests/run.sh](apps/settings/tests/run.sh) (34/34 passing + 38 QML pages verified offscreen).
-- [x] **Audit Every Route in the System Menu & Runner:** Filtered `omarchy-menu.jsonc` via [patches/menu.py](patches/menu.py) and fast dpkg guard helper [files/menu-guards.sh](files/menu-guards.sh) (`415` menu rows, `183` commands verified), updated `learn.kaizian` / `update.kaizian` / `update.channel.{stable,test,dev}` / Limine `system.snapshots`, and audited `plugins/org.kaizian.runner/`.
-- [x] **Automated De-Arch & Settings/Menu Gate ([tests/menu-settings-audit.sh](tests/menu-settings-audit.sh)):** Initial static gate verifying Menu/Runner/Settings commands and `pacman`/`systemd-boot`/`rc`/`edge`/37signals removals *(remaining live menu & migration bugs tracked in `2.6`)*.
-
-### 2.4 Commit the Intact, Already-Patched Base System In-Tree *(Complete)*
-- [x] Materialized the cleaned, Debian-adapted, patched desktop system tree directly into [base/](base/) so the repository holds the complete, buildable base system (everything except Debian packages) rather than a sparse overlay on top of an external clone.
-- [x] Retired `UPSTREAM_REPO` / `UPSTREAM_REF` shallow cloning, `desktop_tree()` tarball fetching, `patches/apply.sh`, `patches/debian.sh`, `patches/debian.py`, `patches/menu.py`, and `patches/rebrand.sh` from [chroot/image.sh](chroot/image.sh), [chroot/desktop.sh](chroot/desktop.sh), [tests/live-target.sh](tests/live-target.sh), [tests/installers-test.sh](tests/installers-test.sh), [previews/refresh.sh](previews/refresh.sh), and [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh).
-- [x] All subsequent fixes and improvements (`2.6` onward) edit the committed first-party files in [base/](base/) directly instead of adding patch-on-patch layers.
-
-### 2.5 Persistent Build-Server Component & Package Cache *(Complete)*
-- [x] Wired `KAIZIAN_CACHE` and optional `APT_PROXY` persistent caching into [image/build.sh](image/build.sh), [iso/build.sh](iso/build.sh), [chroot/image.sh](chroot/image.sh), and [chroot/desktop.sh](chroot/desktop.sh), plus [image/cache-prime.sh](image/cache-prime.sh) to pre-populate external pinned downloads, Limine, `xdg-terminal-exec`, `debootstrap`, `apt`, `live-build`, and container base images.
-- [x] Verified persistent local cache and APT proxy end-to-end across a full image and ISO build on the build server (all pinned downloads & Limine served from cache, `2.4G` build cache + `1.9G` APT proxy cache populated cleanly for subsequent runs).
-
-### 2.6 Remaining Menu/Settings Bug-Squashing & Bare-Metal Verification *(Final Phase 2 Gate — Started)*
-- [x] **Fixed in `0.1.1-alpha`:**
-  - VirtualBox login loop: software rendering when the VM has no usable GPU (`553510f`).
-  - Kaizian's default apps registered by file type (`2813f08`), so Welcome no longer shows `disktree` as the file manager.
-  - **Factory Restore** (System menu): back to the fresh install, system and home, after two confirmations.
-  - **Theme Sync is native:** no setup, uninstall or bar icon; every option lives in Settings › Appearance › Theme Sync, with a restart notification after theme changes.
-  - **Brave Origin opens ready:** themed from the first start (the color policy a headless theme set skipped), Dark Reader preinstalled, no Origin, first-run or welcome pages, and Dark Reader kept off Kaizian's own site.
-- [ ] Walk every live System Menu route, submenu, toggle, installer, and remaining helper script against the intact in-tree files from `2.4` and fix everything still broken or unmigrated on Debian 13.
-- [ ] Fix any remaining edge cases uncovered in `apps/settings/` during live desktop testing and expand `tests/menu-settings-audit.sh` + `apps/settings/tests/run.sh` to cover them.
-- [ ] Verify cleanly on bare metal from a cache-backed ISO before closing Phase 2.
+| Lane | Can start | Needs before it can finish |
+|---|---|---|
+| 3A Kaizian packages | Build setup and recipes during Phase 2 | 2F (final paths); a system-wide plugin folder |
+| 3B Wallpapers | Any time (touches `themes/` and NOTICE only) | Replacement art with confirmed licenses |
+| 4A–4C Planned features | After Phase 3 (4A sooner with spare capacity: it touches hypr Lua and Settings › Windows only) | 4B needs 2F's shim |
+| 4D README and landing copy | After Phase 3, or sooner with spare capacity (touches README and `docs/` only) | The owner's sign-off on the copy |
+| 5B Live session | Spike any time (touches `iso/` only) | 2F, for Welcome and launcher names |
+| 5C ISO from the repo | Any time | 2E |
+| 7A Install on Debian | Paused at alpha (`install-debian/`); revisit when the owner reopens it | A new design; 3A |
 
 ---
 
-## Phase 3 — Native Kaizian Paths, Manifests, Standalone Skills & User Migrations *(Planned)*
+## Phase 2 — Fix Bugs and Remove Omarchy *(Active, Primary)*
 
-Decouple legacy runtime directory names, base OS manifests, and skill generators once the intact base system (`2.4`) and remaining menu/migration fixes (`2.6`) are settled.
+Kaizian still carries much of the Omarchy tree it was ported from. Measured on `dev` at `b04779f` (2026-12-11):
 
-### 3.1 Native Paths & Core Shell Identifiers
-- [ ] Own the Quickshell desktop shell (`shell/`) cleanly in-tree with native `org.kaizian.*` identifiers across bar, Pocket, dock, runner, lockscreen, notifications, OSD, polkit prompt, wallpaper/idle services, and Theme Sync.
-- [ ] Move all runtime paths natively to `/usr/share/kaizian/`, `~/.config/kaizian/`, and `~/.local/state/kaizian/` (replacing legacy systemd units, polkit policies, glyph font naming &rarr; `kaizian.ttf`, and Hyprland `kaizian-hypr` Lua framework), leaving compatibility links only where `kaizian-compat` (Phase 7) needs them.
+- **1,941 files** mention Omarchy (**16,539** times); **946** files or folders carry it in their name.
+- `base/` holds **13,384** of those mentions, **618** `omarchy-*` commands, and **426** upstream migrations that a fresh install marks as done without running.
+- **132** files in `base/` still call `pacman`, `yay` or `makepkg` (49 of them migrations).
+- User-facing names: `~/.config/omarchy` (384 uses), `~/.local/state/omarchy` (359), `~/.local/share/omarchy` (48), `~/.cache/omarchy` (6); `omarchy-shell` in QML (84); 43 `omarchy.*` widget IDs in `shell.json` layouts.
+- Leftovers for hardware Kaizian does not support (Apple, Qualcomm and arm64 package lists in `base/install`), and upstream's `.github` and `.greptile` folders inside `base/`.
 
-### 3.2 Native Debian Manifests & Standalone Skills
-- [ ] Replace legacy Arch-mapped package lists in the base OS build with native Debian package manifests (`packages/kaizian-base.list`, `packages/kaizian-desktop.list`), keeping legacy mappings only inside `kaizian-compat`.
-- [ ] Replace [skills/import.py](skills/import.py) (which depends on reading an external tree) with standalone first-party Kaizian skills documenting native `kaizian-*` commands, Debian paths, `kaizian plugin`, and Floating Mode workflows.
+Also open: nothing outside `apt` reaches installed machines. `kaizian-update` runs `apt dist-upgrade` only, so fixes to the files the image copies in (`base/`, Settings, Welcome, plugins, `/usr/local` tools, extras) reach existing installs only by reinstalling. Lanes 2E and 3A close that gap.
 
-### 3.3 Seamless In-Place User Migrations
-- [ ] Ship idempotent `files/migrations/` scripts that migrate existing user config/state directories into `~/.config/kaizian/` and `~/.local/state/kaizian/` while preserving compatibility links when `kaizian-compat` is installed.
+### 2A Guard Against New Omarchy Names *(Done)*
+- [x] Add an Omarchy count check to [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh): it records the current count per folder in [tests/omarchy-baseline.tsv](tests/omarchy-baseline.tsv) and fails when any count goes up, so every merge can only lower it; `--rebaseline` locks in lower counts. [NOTICE](NOTICE), this roadmap and the compatibility shim (`compat/`) are exempt.
+- [x] Extend the existing Arch check to fail on any new `pacman`/`yay`/`makepkg`/`mkinitcpio` call, in every folder (baseline: 733 uses).
 
----
+### 2B Bugs and Polish *(Continuous)*
+- [ ] Fix bugs reported by testers and found in VM runs as they come, in small per-area branches.
+- [ ] Hands-on hardware checks: screenshot tool (`Print`, region drag, window pick, editor, OCR, pin, scroll capture), Plain as the editor, Voxtype dictation, lock before suspend, the Welcome AI switch and its floating rule.
+- [ ] Welcome: keyboard arrow/Tab navigation between choice cards; install progress beyond simple polling.
+- [ ] Settings: a tray-icon list and visibility page.
+- [ ] Port or drop the system tuning in `base/etc` that the image never installs (it ships only to `/usr/share/omarchy/etc`): logind (power key, lid on external power, inhibit delay), faster shutdown and `NOFILE` limits, the session/user slice memory protection, the sleep login-recover and shutdown-splash drop-ins, resolved (no LLMNR/mDNS, Docker DNS), Docker's `daemon.json`, PipeWire's rtkit, cups-browsed hardening, thermald on DYTC ThinkPads, plocate on AC only, dirmngr keyservers. Each needs a VM check before it goes in.
+- [ ] Cover every fixed bug in [apps/settings/tests/run.sh](apps/settings/tests/run.sh) or the menu audit where it can be tested.
 
-## Phase 4 — First-Class Floating Mode: Dynamic Window Headers & Windows 11-Style Window Management *(In Progress — Resumes After Phase 2)*
+### 2C Delete Cruft *(Done)*
+- [x] Remove every script and migration that only makes sense on Arch (the 132 files above), keeping Debian replacements in `bin/debian/` where a feature is still wanted. Arch calls are gone from everything Kaizian runs; what remains is in `base/docs`, `skills/` and the package maps (items below), plus the tests that check for them.
+- [x] Retire the 426 upstream migrations and start a Kaizian migrations folder (numbered from `0001.sh`; Kaizian's one migration, Theme Sync off the bar, is `0001`), so `kaizian-update` runs only Kaizian's own migrations.
+- [x] Remove package lists and helpers for hardware Kaizian does not support (Apple, Qualcomm, Snapdragon, arm64), upstream's `.github`/`.greptile` folders inside `base/`, and `base/install` steps the image no longer runs (112 files nothing reached; the hardware quirk fixes stay in git history for any Debian port under 2B).
+- [x] `base/docs`: the docs for what Kaizian does not have are gone (systemd-boot, the pacman update process, local models, upstream's test suites and installer skills).
+  - [x] What stays is rewritten for Kaizian: `file-layout.md` (where the image puts things), `regions.md`, the menu guards, passwordless sudo; the unused lifecycle dispatcher's doc and step are gone, and the upstream boot splash is marked as not used yet.
+- [x] Replace the Arch-mapped package lists (`packages/omarchy-4.6*.map`) with native Debian manifests; keep the mapping only for third-party plugin dependencies (2F shim).
+  - [x] The image installs [packages/kaizian-desktop.list](packages/kaizian-desktop.list) (149 Debian names); the core list moves out of `chroot/image.sh` with 2D.
+  - [x] On demand, everything resolves through [packages/kaizian-catalog.list](packages/kaizian-catalog.list) (344 names, Debian's where one package does it); [packages/upstream-names.list](packages/upstream-names.list) translates 135 upstream names for third-party plugins. Kaizian's menu and commands use catalog names only (the audit checks).
+- [x] Replace skills/import.py, which generates skills from the upstream tree, with standalone Kaizian skills for `kaizian-*` commands, Debian paths, plugins and Floating Mode.
+  - [x] The generator and its overlay are gone; `skills/kaizian-*` is edited directly.
+  - [x] Rewritten as Kaizian's own: no "Omarchy 4.6 on Debian" framing or not-ported lists (every command works with apt), `kaizian update`/`channel`/`reinstall` described as they are, and `kaizian-contribute` reports to Kaizian's repository. Command and path names follow 2F; Floating Mode joins with 4A.
 
-Built on Debian `trixie-backports` Hyprland + Phase 1's ABI-locked `kaizian-hyprbars`, making Floating Mode feel as intentional, fast, and polished as Tiling Mode — welcoming Windows/macOS switchers while keeping Hyprland's speed and keyboard muscle memory. *(Milestone B is largely complete; Milestones A & C resume after Phase 2.)*
+### 2D Split the Image Build into Reusable Functions
+- [x] Turn [chroot/image.sh](chroot/image.sh) into sourceable functions (APT sources, kernel, NVIDIA, Limine, Snapper, desktop, defaults, sealing), the way [chroot/desktop.sh](chroot/desktop.sh) and [chroot/defaults.sh](chroot/defaults.sh) already work, so the image build, the install on Debian (7A) and [tests/live-target.sh](tests/live-target.sh) call the same code.
+- [x] No change in behavior: the image built before and after must list the same packages and files. *(Checked statically: expanded, the new `image.sh` runs the same commands in the same order; confirm with the next image build.)* *(Confirmed 2026-12-13 against the last image from before the split (12-10): nothing lost once `system_nvidia` names the NVIDIA userspace again (the backports pin had let apt drop CUDA, NVENC, Vulkan and the 550 `libnvidia-cfg1`), and only intended additions: the 16 extras as packages and Debian's connectivity check.)*
 
-### 4.1 Milestone A — Keyboard Snapping & Pre-Snap Geometry Memory *(Easy–Medium Win — Next After Phase 2)*
-- [ ] Build a lightweight window-management helper (`kaizian-snap`, Lua + `hyprctl` IPC daemon/script reading usable monitor workareas via `hyprctl monitors -j` reserved insets on `0.55.2`, seamlessly adopting native Lua `monitor.reserved` when `0.57+` lands) that records each floating window's **pre-snap geometry** (`x, y, w, h`) before snapping or maximizing so restoring returns the window to its exact previous size and position.
-- [ ] Implement Windows 11-style floating hotkeys (active when a window is floating or workspace default is `floating`, without breaking tiling bindings):
-  - `Super+Left` / `Super+Right` — snap to left/right 50% workarea (accounting for Buoybar/Dock reserved area and `gaps_in`/`gaps_out`).
-  - Chained `Super+Left/Right` then `Super+Up/Down` — snap to top-left, top-right, bottom-left, or bottom-right quarter (quadrants).
-  - `Super+Up` — maximize within usable workarea (from unsnapped, or promote bottom half to full); `Super+Down` — restore from maximized/snapped to pre-snap geometry, and on a second press minimize/hide to the taskbar or dock.
-  - `Super+Shift+Left` / `Super+Shift+Right` — move floating/snapped window across monitors while preserving snap proportions or relative position.
-- [ ] Expose mode switching (`Tiling` / `Floating` / `Scrolling`) cleanly in `kaizian-layout` and [WindowsSection.qml](apps/settings/sections/WindowsSection.qml).
+### 2E Third-Party Packages
+Package what [extras/build.sh](extras/build.sh) builds as `.deb`s in the signed repo (`debian/control`, real `Depends:`, maintainer scripts), so installed machines receive updates. Package names are Kaizian's from the first build, so no rename follows later:
+- [x] **First:** `ghostty` (default terminal; heavy Zig build; needs security updates), `xdg-terminal-exec` (`0.14.4`, newer than Debian's `0.12.3`, replacing today's `dpkg-divert`), `gpu-screen-recorder` (its `cap_sys_admin` capability set in `postinst`). [debs/pack-extras.sh](debs/pack-extras.sh) packs every built piece by [debs/extras.list](debs/extras.list); the image installs the packages, so dpkg owns their files.
+- [x] **The image uses kaizian-core's pin** (Hyprland's stack by source package) and plain apt, no `-t`, as a machine installed from packages does: kitty, foot, NetworkManager and PipeWire's tools now come from trixie. NVIDIA and an opt-in backports kernel keep `-t`. Files copied from the checkout lose group and other write. *(Resolved in a Debian 13 container; the next ISO build confirms.)*
+- [x] Limine as a package (pinned, replacing the git clone in the image build; its EFI binary moves out of `/usr/local`, so `limine-snapper-sync` and the installer change with it: VM test). *(Pinned to `v11.4.1-binary` in `debs/versions.env` (commit and binary sha256); `system_limine` installs it to `/usr/lib/kaizian/limine`, which `kaizian-boot-limine` ships; `limine-snapper-sync` reads it there, and from `/usr/local` on alpha installs. VM: installed, the ESP's loaders recopied from the new path, rebooted and unlocked.)*
+- [x] **Then:** `qtengine`, `capitaine-cursors`, `herdr`, `tzupdate`, `kaizian-disktree`.
+- [x] **Migrated apps**, from pinned upstream plus Kaizian's patches as `kaizian-hyprbars` is built (their sources move to Kaizian forks in 2H): `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver` (with `ttfx`). Forking is 2H's job. Packed as named; `ttfx` is its own package.
+- [x] Publish: `debs/publish.sh build dev` with the packed extras (then test, stable), so `kaizian-update` updates them on installed machines (alpha installs are not migrated: see 3A). *(dev published 2026-12-12 (`kaizian-pkg` `2f67494`), test the same day; on 2026-12-13 Aether 4.33.0+kaizian.7, Plain 0.4.2+kaizian.2 and Disktree 0.11.0+kaizian.1 were rebuilt and all 18 packages went dev → test → stable (`kaizian-pkg` `f906765`), on the owner's go-ahead.)*
+- [x] **CI builds the packages** (2026-12-13): `.github/workflows/packages.yml` builds, smoke-tests and packs the extras pieces whose pin changed on dev (`debs/ci-pieces.sh`), as the run's `debs` artifact; `debs/publish.sh --run <id>` promotes that artifact. Signing stays on the key's host. `checks.yml` (ShellCheck, Settings, menu audit, dock tests) runs on every push, `package-lists.yml` when the package lists change. The ISO is not built in CI.
+- [x] **Not packaged:** AI agent installers and `openclaw` (fast-moving; AI is optional), Helix and hex (upstream ships `.deb`s), Zen (fast releases; keep the verified installer), vendor apt repositories (Brave, Chrome, Edge, Vivaldi, Firefox, mise, Sublime Text) kept pinned with verified keyrings. The Zed and Emacs presets are scripts only and fold into `kaizian-desktop` (3A). `kaizian-quickshell` stays on demand only.
 
-### 4.2 Milestone B — Dynamic Window Headers (`kaizian-hyprbars` + Theme Sync)
-- [x] Enable `kaizian-hyprbars` with dynamic per-window titlebar visibility ([files/defaults/hypr/kaizian-titlebars.lua](files/defaults/hypr/kaizian-titlebars.lua), `dc3b7a4`–`cb8031d`):
-  - Shows headers on floating windows by default across all windows including browsers (`76643bc`), wired into **Settings > Windows** ([WindowsSection.qml](apps/settings/sections/WindowsSection.qml)): `Floating windows only` / `Always` / `Never`, header height (`28` default), and button side (Right/Left).
-- [x] Integrate `kaizian-hyprbars` styling into **Theme Sync**:
-  - Syncs bar background, title text color, Nerd Font button icons, light/dark icon contrast (`9104919`, `3cd9461`), blurred translucent bar rendering (`96ed70a`), clean rounded blurred corners (`cb8031d` / `zz-round-blur.patch`), and floating-workspace inactive opacity floor (`18a56b0`).
-- [x] Ship Close, Maximize/Restore, and Minimize header buttons + `Super+M` (`bin/kaizian-window`, `74a6e89`), minimizing cleanly to `org.kaizian.dock` and Buoybar taskbar (with auto-show while any window is minimized and Settings option for floating workspaces).
-- [ ] Remaining Milestone B ergonomics: double-click titlebar to maximize/restore, and dragging a maximized or snapped window by its header to restore its pre-snap size centered proportionally under the cursor (paired with Milestone A pre-snap memory).
+### 2F Rename Omarchy to Kaizian *(One Owner, Freeze Windows)*
+Scripted, one commit per area, tests and a VM install after each step:
+- [x] **Step 1, on-screen text:** menus, notifications, Settings and Welcome text, translations, About. The audit fails on Omarchy in any translation, menu label or alias. Paths shown on screen (`~/.config/omarchy/...`) change with step 3.
+- [x] **Step 2, commands:** `omarchy-*` becomes `kaizian-*`; the old names stay as links in the compatibility shim. 625 commands and the router ([tools/rename-commands.py](tools/rename-commands.py)); [compat/commands.list](compat/commands.list) names the old ones, which the image links. Wayland layer names, window classes and unit names that look like commands wait for steps 3 and 4; plugins keep working through the links.
+- [x ] **Step 3, paths:** `/usr/share/omarchy` → `/usr/share/kaizian`, `~/.config/omarchy` → `~/.config/kaizian`, `~/.local/state/omarchy` → `~/.local/state/kaizian` (and the share and cache folders), with an idempotent migration for alpha installs and links in the shim. Also systemd units, polkit policies, the glyph font (`kaizian.ttf`) and the Hyprland Lua framework. *(Done 2026-12-11 with step 4: [tools/rename-names.py](tools/rename-names.py); booted and checked in a VM.)*
+- [x ] **Step 4, shell identifiers:** `omarchy.*` widget and plugin IDs become `org.kaizian.*` (bar, Pocket, dock, runner, lock screen, notifications, OSD, polkit prompt, wallpaper and idle services, Theme Sync), rewritten in existing `shell.json` layouts by the migration.
+- [x ] **Compatibility shim, minimal:** old command names, paths and the `qs.Commons`/`qs.Ui` QML imports that unchanged third-party plugins expect. One removable folder; packaged as `kaizian-compat` in 4B. *(Old command names, `/usr/share/omarchy` and `~/.config/omarchy` links, `OMARCHY_PATH`, manifests' `"omarchy"` metadata; `compat/commands.list`. Packaging as `kaizian-compat` waits for 4B.)*
+- [x] **Prose pass:** "Omarchy" stays only where it must: credits and fork notes, upstream issue references, the compatibility code and its tests, the upstream-name map, upstream-version test fixtures and the plugin-conversion skill (391 mentions to 256, most in the audit's own checks, the compatibility code and the convert-plugin skill). Comments that meant the project Kaizian came from say "upstream"; ones that described Kaizian say Kaizian. Stale facts fixed on the way: the nonexistent `omarchy-settings` package (one message users see, in `kaizian-sudo-passwordless`), the manual's per-language sites, the themes' intro and loop packages, and the app skill's "no package repository".
+- [x] **Names left after the prose pass** (2G checks them): ~~the lockscreen plugin's boot-splash feature builds on upstream's stock Plymouth theme, still named `omarchy.plymouth` in `base/default/plymouth`~~ *(done: `base/default/plymouth` is Kaizian's own splash, `kaizian.plymouth`, with its pieces drawn by `kaizian-art`; the plugin reads the installed one first)*; ~~the Emacs preset installs scottjones's `omarchy-emacs` under its own `omarchy-*` command names~~ *(done: forked as `NobleDoodle/kaizian-emacs` `v1.10.1-kaizian.1` with Kaizian's commands and paths; its colors now follow the theme, since upstream looked for the current theme under `omarchy/` and never found it on Kaizian)*
+- [x] **LocalSend controller:** *(Kaizian builds its own; see 2H.)* its released binary (`controller-v2.0.4`) still keeps its identity in `~/.local/state/omarchy/localsend-controller`; the next controller release moves it to `kaizian/` (the source stays matched to the pinned release until then).
+- [x] The final paths are settled here, before Kaizian's own packages (3A), so installed machines switch paths once. *(Settled by steps 3 and 4: `/usr/share/kaizian`, `~/.config/kaizian`, `~/.local/state/kaizian`, `~/.local/share/kaizian`, `~/.cache/kaizian`, `org.kaizian.*`.)*
 
-### 4.3 Milestone C — Mouse Edge-Drag Snapping, Ghost Previews & Snap Layouts Overlay
-- [ ] **Edge & Corner Drag Snapping**: Monitor pointer + window drag state (`hyprctl` cursor/window events) so dragging a floating window to the top edge (maximize), left/right edges (50% halves), or screen corners (25% quadrants) renders a translucent **Quickshell layer-shell ghost zone preview** and snaps on mouse release.
-- [ ] **Snap Layouts Picker (`Super+Z` or hover over maximize button)**:
-  - Pop up a theme-styled layout grid (50/50 split, 60/40 asymmetric, 3-column ultrawide, 2x2 quadrants, 1+2 priority split) for picking a target slot in one click or arrow-key press.
-  - Optional **Snap Assist**: after snapping the primary window into a layout zone, offer thumbnails/list of other open windows on that workspace to fill the remaining zone.
-- [ ] Tune the `win11`, `macos`, and `cinnamon` presets in [bin/kaizian-layout](bin/kaizian-layout) so new users choosing a desktop-familiar preset get a complete, cohesive floating desktop immediately.
+### 2G Full Menu and Settings Walk, Then Bare Metal *(Gate)*
+- [ ] Walk every System Menu route, submenu, toggle, installer and helper on the renamed tree and fix everything still broken on Debian 13. *(2026-12-13: the menu walk ran in the test VM (274 conditions, 41 Settings pages and 114 actions ok; the HANGs were pickers and prompts) and the Settings walk on a laptop (every control on 41 pages). Fixed from them: Reset Shell gave upstream's bar; a bar plugin switched to live lost its built-in widgets; Share collided with Kaizian's LocalSend receiver; pactl was never installed; the AI switch flickered; stale extras doubled launchers and replaced Aether; Welcome drew Omarchy's logo. Left: the menu walk on the laptop, where Wi-Fi, Bluetooth, brightness and power rows do real work.)*
+- [ ] Expand [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh) and [apps/settings/tests/run.sh](apps/settings/tests/run.sh) to cover what the walk found. *(Added 2026-12-13: the shipped shell.json is the bar a new install has; a bar plugin's widget snapshot is assigned, not passed to createObject; every tool Settings depends on is installed by the image; the Settings walk fails a control whose write failed and runs where polkit treats it as the desktop session.)*
+- [ ] Install from a cache-backed ISO on bare metal and verify cleanly.
 
----
+### 2H Cut Every Dependency on Omarchy *(Gate)*
+Goal: Kaizian builds, installs and runs with nothing fetched from, called on or named after Omarchy's projects, servers or repositories. Upstream credit stays in [NOTICE](NOTICE) (the MIT license requires it), and the compatibility shim stays for third-party plugins (it is Kaizian's code, not a dependency). Inventory taken on `dev` at `5dac118`:
+- [x] **Apps built from Omarchy's repositories:** [extras/build.sh](extras/build.sh) fetches pinned tarballs from `omacom/*`: `omarchy-screensaver`, `ttfx`, `omacalc` (`omacom-io`), `omasnap`, `plain`, `omawrite`, `aether` (plus the prebuilt `aether` binary from its releases). For each: fork into a Kaizian repository under its Kaizian name (`kaizian-screensaver`, `kaizian-snap`, `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`; `ttfx` keeps its name), build from the fork, or replace or drop the app. A fork carries Kaizian's names throughout (see 4C) and keeps upstream's license and credit. Third-party sources (`scottjones/omarchy-emacs`) are fine as upstream but get the same review. *(2026-12-11: forked with full history at the pinned tags to `NobleDoodle/kaizian-screensaver`, `ttfx`, `kaizian-calc`, `kaizian-snap`, `kaizian-plain`, `kaizian-write`, `kaizian-aether` (with upstream's v4.33.0 binary as a release asset); [extras/build.sh](extras/build.sh) builds from them, sources checked identical to upstream's tarballs.)*
+- [x] **Kaizian names inside the forks** (binaries, desktop entries, window and layer names, icons, theme, language and settings paths; each fork's `v<upstream>-kaizian.1` tag pinned in `extras/build.sh`, build pieces named after their packages): `kaizian-screensaver`, `kaizian-calc`, `kaizian-write`, `kaizian-snap` (with its Debian 13 fixes), `plain` (paths only; the program keeps its name). Since the 2F rename, Calculator, Write, Plain and Snap read Omarchy's theme path and the screensaver mapped `org.omarchy.screensaver`: the forks fix both. `ttfx` needs no change (no Omarchy at runtime).
+- [x] **Aether:** `NobleDoodle/kaizian-aether` `v4.33.0-kaizian.1` themes Kaizian (`internal/kaizian`: Kaizian's theme folders, `kaizian-theme-set`, `kaizian-shell`; updates through `kaizian-update`) and is built from source by `extras/build.sh` (Go 1.25.14, Node 22.24.0, Wails 2.16.0, pinned): its Go, update and frontend tests pass on Debian 13. *(2026-12-12, `v4.33.0-kaizian.2`: an install still ran upstream's Aether because a stale `out/extras/aether` piece was laid over the package (the image side is fixed separately). The fork follows a theme switch made elsewhere by `theme.name` (its Kaizian tab's Current badge too), `aether --current-theme` reads Kaizian's theme, and it reports its own version. Checked in Debian 13 with headless sway: Aether shows the current theme, and switches from Aether reach `kaizian-theme-set`. `v4.33.0-kaizian.3`: users see it as **Theme Maker** (launcher entry, window title, header, About, dialogs, notices) with Kaizian's katakana-ka mark in the theme's accent; the `aether` command, `kaizian-aether` package, `aether.desktop` and `Icon=aether` keep their names, and About credits Aether. `v4.33.0-kaizian.4`: a theme it saves gets Kaizian's modes (0755 folders, 0644 files), not a downloaded wallpaper's 0600. `v4.33.0-kaizian.5`: a **Remake preview** button on the user's themes takes the theme's preview.png with `kaizian theme preview`, the same photographed desktop as every built-in preview; `v4.33.0-kaizian.6` says why one failed. `v4.33.0-kaizian.7` offers the preview after a new theme is saved and applied, saying it takes about three minutes. `kaizian theme preview` itself had been broken since the rename (its tiled windows' classes became floated ones) and stopped on root-only files in `/etc/skel`.)*
+- [x] **Zed preset:** `kaizian-install-editor-zed` ran aps's `omazed`, which wrote its hook through the compatibility shim and looked for the theme under `omarchy/`, so Zed never followed Kaizian's theme. Forked as `NobleDoodle/kaizian-zed` `v2.3.0-kaizian.3` (MIT, full history): command `kaizian-zed`, hooks in `~/.config/kaizian/hooks/<name>.d/`, the theme read from `~/.local/state/kaizian/current`; built by [extras/build.sh](extras/build.sh). Migration 0003 moves accounts set up with `omazed`. The fork also fixes what kept Zed untouched on Debian whatever the paths: the generator needed gawk's `strtonum` and Debian's `awk` is mawk. *(Checked in a Debian 13 container: the piece built by the recipe, real `kaizian-theme-set` switches move Zed's colors, and 0003 moves an `omazed` account; a VM check with Zed open is left for 2G.)*
+- [x] **disktree** (not an Omarchy app, but it themed itself through `gpui-omarchy`, which reads only Omarchy's theme folders, so it ignored Kaizian's theme): [NobleDoodle/kaizian-disktree](https://github.com/NobleDoodle/kaizian-disktree) `v0.11.0-kaizian.1` (fork of `tobi/disktree`, MIT) builds with [NobleDoodle/gpui-kaizian](https://github.com/NobleDoodle/gpui-kaizian) `v0.1.3-kaizian.1` (fork of `huacnlee/gpui-omarchy`, MIT) through `[patch.crates-io]`; it reads and follows `~/.local/state/kaizian/current`, with no Omarchy in its messages. [extras/build.sh](extras/build.sh) builds it from source with Debian 13's `rustc-web` (1.96) instead of upstream's release binary; still the `kaizian-disktree` package, program `disktree`. Both forks' tests pass on Debian 13; under headless sway it took a theme's colors and followed a switch.
+- [x] **Optional file managers, Flea and Strata:** both read the theme under `omarchy/` and called `omarchy-*` commands, so on Kaizian neither took the theme nor followed a switch, and both showed Omarchy in their text. Forked with full history as `NobleDoodle/kaizian-flea` `v0.4.3-kaizian.2` (of `thisisgm/flea`) and `NobleDoodle/kaizian-strata` `v1.3.1-kaizian.1` (of `lgse/strata`, built without its in-app updater): Kaizian's theme, toggle, language, plugin and catalog paths and commands, Kaizian in every catalog, Arch packaging and release workflows gone. They stay optional, so they are not `extras/build.sh` pieces (every extra goes into the image): each fork's `packaging/kaizian-release` builds a release tarball in a Debian 13 container, and `pkg/install/flea.sh` / `strata.sh` install it pinned by tag and SHA-256 (packages still `kaizian-flea`, `kaizian-strata`). Migration 0004 moves Flea's shelf pile, Flea's own key block and Strata's saved "Follow" mode. Installed from the pinned releases on test hardware, both repaint live on every `kaizian-theme-set` switch. *(Left as upstream drew it: Flea's activity and empty-folder mark is a square spiral redrawn from Omarchy's logo; the `omarchyPlugin` key of Flea plugin manifests stays so third-party Flea plugins load.)*
+- [x] **Wallpapers:** [chroot/desktop.sh](chroot/desktop.sh) downloads `omacom/omarchy-themes-backgrounds` and deletes the Omarchy-branded images. Host Kaizian's own wallpaper set (licenses checked per image) and build from it; drop the clean-themes deletion list once nothing Omarchy-branded can arrive. *([NobleDoodle/kaizian-wallpapers](https://github.com/NobleDoodle/kaizian-wallpapers) `v2026.12.11`: upstream's `v2026.12.01` without the 24 branded wallpapers and Anduril Bluechip, 74 wallpapers; `clean-themes.sh` now only checks.)*
+- [x] **Themes in-tree:** review `base/themes` (upstream's themes, MIT): keep, re-credit in NOTICE or replace; no theme names or `authorUrl` pointing at Omarchy (`kaizian-theme-set-obsidian`). *(Credited in NOTICE with every fork; Lumon's Neovim colors no longer load the unlicensed `omacom-io/lumon.nvim`, generated themes load `NobleDoodle/aether.nvim`.)*
+- [x] **Omarchy's servers, called at runtime:**
+  - [x] Geolocation `geo.omarchy.org`: weather location ([base/bin/kaizian-weather-location](base/bin/kaizian-weather-location), the weather panel) and the timezone guess in [base/install/provisioning/setup-form.sh](base/install/provisioning/setup-form.sh). Move to a neutral provider or Kaizian's own endpoint. *(One helper, `kaizian-geolocate`, asks ipinfo.io's free tier; the provider is chosen there only. The weather panel's "Use automatic location" names ipinfo.io.)*
+  - [x] Connectivity check `ping.omacom.io` in NetworkManager's config and the network panel's captive-portal URL: use Debian's or a Kaizian endpoint. *(Debian's `network-manager-config-connectivity-debian` is now in the desktop list, so NetworkManager checks `network-test.debian.org` (the image installed no check before); the panel's sign-in link uses the same URL; the unused Omarchy config is gone.)*
+- [x] **Links to Omarchy's sites:** `omarchy.org/themes` in `kaizian-theme-install`, about 40 `*.omarchy.org` and country-domain links in `base/default/i18n/locales.json`, polkit `vendor_url`s. Point them at Kaizian's pages or remove them. *(The language list's `site` links were unused and are gone; the theme catalog pointer is dropped; polkit, Obsidian and plugin README links go to Kaizian's repository.)*
+- [x] **Kaizian's own Omarchy-named repositories:** the LocalSend controller comes from the `omarchy-localsend` repository; rename it (GitHub redirects old URLs) along with its next release (2F item). *(Resolved without touching that repository, which stays the Omarchy plugin: Kaizian builds the controller from the plugin's own `controller/` as `kaizian-localsend-controller` (`extras/build.sh`, `repo:` source), with Kaizian's state and socket paths; the plugin downloads nothing.)*
+- [x] **Examples and help text** that suggest `omarchy-*` repository names (`kaizian-plugin-add`, `kaizian-theme-install`, `kaizian-games-vibes-install`): Kaizian names.
+- [x] **Old experiment:** `tests/kaizian-trial*.sh` (and `server-run.sh --trial`) cloned Omarchy 4.6 to stage it on Debian: removed.
+- [x] **Agent skill prose:** [skills/kaizian/kaizian.md](skills/kaizian/kaizian.md) still says everything underneath keeps Omarchy's names, which the rename made untrue; rewrite with the 2F prose pass.
+- [x] **Speed test:** the panel ran `/usr/lib/kaizian/speedtest`, which nothing shipped (upstream's client measured against `speed.omarchy.org`). Kaizian's own client, [files/kaizian-speedtest](files/kaizian-speedtest), measures against Cloudflare's public speed test with parallel streams (2 s warm-up, 5 s window); the image installs it. Package it with the desktop pieces in 3A.
+- [x] **Time servers:** the unused `timesyncd` drop-in naming `ntp.omarchy.org` is gone; Debian's own pool is the fallback.
+- [x] **Guard:** check 9 of [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh) fails on any Omarchy host or GitHub account (omacom, omacom-io, basecamp) outside Markdown, NOTICE, the roadmap and comment lines. Its `url_pending` list named what 2H still had to replace and failed on stale entries; it is empty now.
 
-## Phase 5 — Signed Kaizian APT Repository & `.deb` Packaging Foundation *(In Progress — 5.1 Live, Resumes After Phase 4)*
+**2H is done when** a clean ISO build, run with outbound access limited to Debian, Kaizian's repositories and the pinned third-party sources, succeeds, and an installed system makes no request to an Omarchy host (checked with a VM's DNS log over a full menu and Settings walk). *(Met 2026-12-13: `tests/fenced-build.sh` built the ISO with every build container behind an allow-list proxy (the report lists every host reached; nothing outside the list was needed), and the VM's packet trace over the full menu walk showed no lookup of an Omarchy, omacom or Basecamp host.)*
 
-Eliminate raw root-tree copies (`extras/build.sh` writing straight into `/usr`) and unmanaged install scripts so `dpkg`/`apt` owns every file on disk and every upgrade/rollback is atomic and reversible via Snapper. *(5.1 signed APT repo is live, and `kaizian-update`/`channel`/`debug` landed in Phase 2; remaining `.deb` migrations in 5.2–5.3 resume after Phase 4.)*
-
-### 5.1 Signed APT Repository Infrastructure
-- [x] Stood up the live static signed APT repository at `https://nobledoodle.github.io/kaizian-pkg/apt` (`reprepro`, shared `pool/`, `Acquire-By-Hash: yes`, zero-rebuild promotion via [debs/promote.sh](debs/promote.sh)) publishing `kaizian-archive-keyring` (`2026.12-1kaizian1~deb13`) and `kaizian-hyprbars` (`0.55.2+git20260512.3aa21f2-1kaizian3~deb13`):
-  - `trixie-kaizian-dev` — active development builds from `dev` *(populated)*.
-  - `trixie-kaizian-test` — staging/release-candidate packages promoted from `dev` *(populated)*.
-  - `trixie-kaizian-stable` — pinned release baseline packages promoted from `test` *(populated)*.
-  - `trixie-kaizian-security` — post-1.0 security-only and critical-bugfix updates *(ready & signed)*.
-- [x] Created [debs/recipes/kaizian-archive-keyring/](debs/recipes/kaizian-archive-keyring/) (`/usr/share/keyrings/kaizian-archive-keyring.gpg`) and wired DEB822 `/etc/apt/sources.list.d/kaizian.sources`, `/etc/kaizian/channel`, and `/etc/apt/preferences.d/kaizian-channel` (pinning Kaizian at `990` and `hyprland-plugin-hyprbars` at `-10`) into [chroot/image.sh](chroot/image.sh) (`147333a` on `dev`).
-- [x] Automated offline-key GPG signing, signature verification, and `tests/archive-test.sh` tamper/HTTP tests in [debs/publish.sh](debs/publish.sh).
-
-### 5.2 Convert All `extras/build.sh` Binaries & Scripted Installs to `.deb` Packages
-- [ ] Package every binary currently built into `out/extras/<name>/root/` in [extras/build.sh](extras/build.sh) as a proper `.deb` (with `debian/control`, accurate `Depends:`, `Provides:`, `Replaces:`, and maintainer scripts):
-  - **Core desktop & Wayland tooling**: `ghostty` (`1.4.0`), `qtengine` (`0.2.4`), `gpu-screen-recorder` (`6.2.1`, with `postinst` setting `cap_sys_admin` on `gsr-kms-server`), `capitaine-cursors` (`4`), `xdg-terminal-exec` (`0.14.4`, packaged cleanly to supersede Debian's `0.12.3` without fragile `dpkg-divert` hacks).
-  - **Utilities & CLI tools**: `herdr` (`0.9.5`), `tzupdate` (`3.1.0`), `ttfx` (`0.5.1`).
-  - **Migrated apps (bridged to Phase 6 forks)**: Wayland screensaver (`1.3.1`), `omacalc` (`0.4.2`), `omasnap` (`1.27.0`), `omawrite` (`0.7.9`), `plain` (`0.4.2`), `aether` (`4.33.0`), `disktree` (added in Phase 0).
-  - **Optional curated tools**: Zed & Emacs presets (`2.3.0` / `1.10.1`), `openclaw` (`2026.12.3`).
-- [ ] Convert [pkg/install/](pkg/install/) release packagers (`flea.sh`, `strata.sh`, `yazi.sh`, `helix.sh`, `hex.sh`, plus `kaizian-zen-browser` wrapper/package where redistribution allows) into repo-hosted `.deb` packages updated via CI/check scripts rather than ad-hoc tarball fetches at install time. Keep vendor apt repos (`brave-origin`, `brave-browser`, `google-chrome`, `microsoft-edge`, `vivaldi`, `firefox`, `mise`, `sublime-text`) pinned with verified keyrings.
-
-### 5.3 Package Kaizian's First-Party Components as `.deb`s
-- [ ] Package Kaizian's own software cleanly into the APT repo:
-  - `kaizian-settings` (`apps/settings/`)
-  - `kaizian-welcome` (`apps/welcome/`)
-  - `kaizian-chroma` (`plugins/org.kaizian.chroma/` — Theme Sync + `hyprchromad`)
-  - `kaizian-layout` (`bin/kaizian-layout` + layout state)
-  - `kaizian-themes` (`themes/` + curated theme assets)
-  - `kaizian-plugins` (Buoybar, `org.kaizian.dock`, `org.kaizian.lockscreen`, `org.kaizian.msn-ctrl`, `org.kaizian.runner`, `jrmmhm.pocket`, `io.github.nobledoodle.localsend`)
-  - `kaizian-core` / `kaizian-shell` / `kaizian-defaults` (Phase 2.4's intact in-tree base system, Phase 3's native paths, shell configs, Hyprland defaults, Plymouth/Limine look, fontconfig, `kaizian-art`, migrations)
-  - `kaizian-snap` (Phase 4's window-snapping helper)
-  - `kaizian-update`, `kaizian-channel`, and `kaizian-debug` (Phase 2's native Debian CLI tools)
-
----
-
-## Phase 6 — Kaizian-Specific App Forks *(Medium Complexity, Parallelizable)*
-
-Replace patch-on-tarball builds with first-party Kaizian forks for every migrated app *(Arch script cleanup and Debian PAM ports now complete earlier in Phase 2)*.
-
-### 6.1 Fork & Rebrand Migrated Apps
-- [ ] Create Kaizian-owned repositories and `.deb` packages for all seven migrated apps, folding all Qt 6.8 / `layer-shell-qt` / Debian patches cleanly into source and updating icons, `.desktop` metadata, window titles, and About dialogs to Kaizian branding:
-  - `omasnap` &rarr; **`kaizian-snap`** *(screenshot, annotation, OCR, pin, scroll capture)*
-  - `plain` &rarr; **`kaizian-plain`** *(default lightweight text editor)*
-  - `omacalc` &rarr; **`kaizian-calc`** *(desktop calculator)*
-  - `omawrite` &rarr; **`kaizian-write`** *(distraction-free markdown/prose editor)*
-  - `aether` &rarr; **`kaizian-aether`** *(theme generator & live preview)*
-  - Wayland screensaver (`1.3.1`) &rarr; **`kaizian-screensaver`** *(Wayland screensaver)*
-  - `disktree` &rarr; **`kaizian-disktree`** *(terminal disk usage analyzer)*
-- [ ] Audit neutral/helper tools in `extras/build.sh` (`ttfx`, `herdr`, `tzupdate`, `openclaw`, and optional Zed/Emacs presets): keep neutral upstream packages (`tzupdate`, `herdr`) clean in the APT repo, and fork or drop the remaining named extras (`ttfx` &rarr; `kaizian-ttfx` or bundled in `kaizian-screensaver`; evaluate bundled editor presets vs. standard Debian configs).
+**Phase 2 is done when** Omarchy appears only in NOTICE, the shim and the code that keeps Omarchy's plugins, web apps, commands and settings working on Kaizian (compatibility is allowed: owner, 2026-12-13), nothing is fetched from or called on Omarchy's projects or servers (2H), no Arch tooling remains, every menu and Settings route works, and a bare-metal install passes.
 
 ---
 
-## Phase 7 — Drop-In Plugin Compatibility CLI (`kaizian-plugin`) *(Medium–High Complexity)*
+## Phase 3 — Kaizian's Own Packages *(Next)*
 
-Allow users to install third-party Quickshell/Hyprland plugins with a single command while automatically adapting Arch/Qt 6.9+ assumptions and protecting desktop stability.
+### 3A Kaizian's Own Packages
+Kaizian's own files become packages in the signed repo, so updates and the install on Debian (Phase 7) deliver them. The image installs them from the channel's repository (below), and [debs/check-system.sh](debs/check-system.sh) checks that the packages install exactly what the image's own steps produce.
 
-### 7.1 Single-Command Plugin Manager (`kaizian plugin`)
-- [ ] Replace ad-hoc manual conversion steps with a first-class CLI (`kaizian plugin` / `kaizian-plugin`):
-  - `kaizian plugin install <git-url | local-dir>` — fetch, scan, convert, validate offscreen, and install atomically.
-  - `kaizian plugin scan <path>` — run static compatibility report without modifying anything.
-  - `kaizian plugin test <id|path>` — render widget/panel offscreen on Kaizian's Qt 6.8 + Quickshell and print QML warnings/errors.
-  - `kaizian plugin enable|disable|remove|list|update|rollback <id>` — manage plugin state cleanly with pre/post snapshots of `~/.config/kaizian/plugins/`.
-  - `kaizian plugin safe-mode` — temporarily disable all third-party plugins for recovery.
+| Package | Contents |
+|---|---|
+| `kaizian-core` | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug`; the package layer, menu guards, browser wrapper, apt periodic settings |
+| `kaizian-desktop` | The desktop tree, `kaizian-layout`, `kaizian-window`, fonts, uwsm environment, polkit policies, user units, `/etc/skel` defaults; `Depends:` on the desktop package set, `kaizian-settings` and `kaizian-welcome` |
+| `kaizian-settings`, `kaizian-welcome` | The Settings and Welcome apps, each its own package (recipes in `debs/recipes/`, checked by [debs/check-apps.sh](debs/check-apps.sh); plan in [debs/PACKAGES.md](debs/PACKAGES.md)) |
+| `kaizian-plugins` | Buoybar, dock, lock screen, msn-ctrl, runner, Pocket, LocalSend, Theme Sync |
+| `kaizian-themes` | `themes/` without the backgrounds; each theme's backgrounds are their own `kaizian-wallpapers-<theme>` package (27), which `kaizian-themes` depends on (GitHub refuses files over 100 MB) |
+| `kaizian-icon-themes` | The GTK 3 theme and icon sets Theme Sync switches between |
+| `kaizian-boot-limine` | Pinned Limine, kernel hooks, `limine-snapper-sync`, the boot look |
+| `kaizian-snapshots` | Snapper configuration, the apt snapshot hook, snapshot restore; `Recommends: kaizian-boot-limine` |
+| `kaizian` | Metapackage: core, desktop, plugins, themes |
 
-### 7.2 Automated Conversion & Staging Pipeline
-- [ ] Always clone or copy into an isolated staging directory (`~/.cache/kaizian/plugin-staging/<id>`), never straight into the live plugin directory (preventing partial hot-reloads and stale `IpcHandler` failures).
-- [ ] Upgrade [skills/kaizian-convert-plugin/](skills/kaizian-convert-plugin/) (`scan.sh` + conversion rules) into an automated transformer that:
-  - Rewrites Qt 6.9+ QML incompatibilities (`native` identifier collisions, missing `import Qt.labs.qmlmodels` for `DelegateChooser`, `RectangularShadow` &rarr; `RectangularGlow`/`MultiEffect` runtime shim, `SearchField` compatibility, bash 5.3 `${ ...; }` syntax &rarr; `$(...)`) — addressing the primary plugin friction on Qt `6.8.2`.
-  - Automatically guards newer Hyprland 0.57+ Lua calls (`workspace.change_id`, `monitor.reserved`, `workspace.special_active`) alongside the Qt 6.8.2 transforms while `trixie-backports` sits at `0.55.2`, and maps `hyprctl keyword` cleanly.
-  - Translates Debian multiarch PAM/Qt paths and common `pacman -S` / `pacman -Q` calls to `kaizian pkg` / `dpkg-query` where unambiguous, and **halts with a clear security prompt** if a plugin ships `sudo`/root helper scripts or unrecognized network/binary installers.
-  - Records a conversion manifest (`.kaizian-compat.json`) inside the plugin directory so future updates re-apply cleanly.
+- [x] **System-wide plugin folder:** the shell loads plugins from a system folder, with a user folder taking precedence. *(2026-12-13: Kaizian's plugins install into `$KAIZIAN_PATH/plugins` (`defaults_plugins`, the `kaizian-plugins` package); the shell, `kaizian plugin` and Settings read both folders and a user's copy wins; `kaizian plugin remove` and `update` leave the packaged ones to Kaizian. New accounts get an empty `~/.config/kaizian/plugins`. Checked on the test laptop with its copies moved aside: all eight load from the system folder, a user copy overrides and stepping back works.)*
+- [x] **Nothing in `/usr/local`:** packages install to `/usr`. *(2026-12-14: the sources and the image use `/usr` (`/usr/bin`, `/usr/sbin`, `/usr/lib/kaizian`), so `debs/relocated.list` is empty and the build rewrites nothing; the five tree wrappers that only ran the `/usr/local` commands are gone, their help text now in the commands. No migration, as decided on 2026-12-11 (below): `kaizian-core` does not remove the copies alpha installs carry in `/usr/local`; they are reinstalled from a later ISO.)*
+- [x] **Kaizian's own software as packages** (old 5.3; on dev 2026-12-14): `kaizian-settings` and `kaizian-welcome`; Theme Sync with `hyprchroma` in `kaizian-plugins` (planned as `kaizian-chroma`), beside Buoybar, the dock, the lock screen, msn-ctrl, the runner, Pocket and LocalSend; `kaizian-layout` in `kaizian-desktop`; the planned `kaizian-core` / `kaizian-shell` / `kaizian-defaults` as `kaizian-core` (`kaizian-update`, `-channel`, `-debug`, the package layer) and `kaizian-desktop` (shell, Hyprland defaults, fontconfig, `kaizian-art`, migrations); the Plymouth and Limine look in `kaizian-boot-limine` and the desktop. [debs/check-system.sh](debs/check-system.sh) finds nothing in the image that no package installs. The window-snapping helper in that list is not written yet: it is 4A's `kaizian-zones`.
+- [ ] Channel-neutral versions and zero-rebuild `dev` → `test` → `stable` promotion, as for `kaizian-hyprbars`. *(The versions carry no channel and `debs/promote.sh dev test` moves the same files; left: the first promotion to test, signed by the owner.)*
 
-### 7.3 Preflight Offscreen Validation & Runtime Stability Guard
-- [ ] Run Qt 6.8 `qmlformat` syntax checks and headless Quickshell component loading before activating any plugin; refuse activation on QML parse/type errors and show exact line numbers.
-- [ ] Add a **watch/quarantine guard** in the shell launcher: if enabling a third-party plugin causes repeated Quickshell restarts within 15 seconds, automatically disable that plugin, preserve its files for inspection, notify the user on desktop recovery, and keep the bar running.
+- **The image is built from the channel's repository** (decided 2026-12-14, evening, correcting the morning's reading): the image build installs Kaizian's packages from the channel it is built for (dev, test or stable), exactly as that channel holds them, and builds or copies nothing of Kaizian's. Installing from the ISO copies that finished image to disk, offline. Publishing to the channel comes first, then the ISO.
+- [x] **The image installs Kaizian's packages from the channel** (2026-12-14): `chroot/image.sh` installs every package in `debs/own.list` and `kaizian-hyprbars` at the channel's version (`system_kaizian_boot`, `system_kaizian_packages`); `kaizian-desktop`'s Depends now include every Debian package the image's own steps installed (`step-depends`). `debs/register.py` (recording copied files as installed) is gone, and the ISO build no longer builds packages. Still to check: an image built this way, installed, then updated.
+- [x] **Kaizian's own packages on the dev channel** (2026-12-14, `kaizian-pkg` `0a5281a`): the 10 packages plus one wallpaper package per theme (`73b5c94`: GitHub refuses files over 100 MB, and `kaizian-themes` with every wallpaper was 162 MB). A clean Debian 13 container installs `kaizian` from the live channel. Test and stable on the owner's go-ahead.
+- [x] **Republishing a rebuilt package whose version did not change** (2026-12-14, `0122c00`): each package records the commit its version comes from, so a rebuild is the same file (checked: 37 of 37 identical from a later commit) and the publish keeps the archive's copy.
+- **Alpha installs are not migrated** (decided 2026-12-11): 0.1.x alpha installs keep their copied files and are reinstalled from a 1.0-era ISO; no migration installs the first packages on them.
 
-### 7.4 Isolated Compatibility Shim (`kaizian-compat`)
-- [ ] Isolate all backwards compatibility into one optional, cleanly removable `.deb` package (`kaizian-compat`):
-  - Provides legacy environment paths and CLI wrapper symlinks forwarding to `kaizian-*`.
-  - Bridges legacy user config and state directories for unmodified third-party plugins.
-  - Exposes `qs.Commons` / `qs.Ui` QML compatibility shims matching upstream plugin contracts.
-  - Retains the legacy Arch-to-Debian package mapper strictly for plugin dependency resolution.
+### 3B Wallpapers Without Generative AI Art
+Decided by the owner on 2026-12-13: `kaizian-themes` ships no wallpaper made with generative AI.
+- [ ] Review every background in `themes/` and record where each came from: artist or photographer, source and license.
+- [ ] Remove every image that was made with generative AI or whose origin cannot be confirmed. Replace it with human-made art or photography under a license that allows redistribution, or ship the theme with fewer backgrounds.
+- [ ] Credit each remaining image's artist and license in NOTICE.
+- *(2026-12-14: removed as AI-generated: kaizian's five (made with an image generator,
+  kaizian_assets/wallpapers/prompt.txt), verdant's and scotch's Gemini images and scotch's
+  "Amber-Green Painting on Woven Linen". Added from Wikimedia Commons, credited in each theme's
+  backgrounds/CREDITS.md: a magenta aurora (kaizian), the Fanal laurel forest (verdant), Kilchurn
+  Castle and Loch Morlich (scotch); eleven night photographs from Unsplash join the aurora in
+  kaizian, chosen and ordered by the owner. Still open: sources for verdant's other 21 and the 74
+  in kaizian-wallpapers, and retaking the kaizian and verdant previews, which show the old images.)*
+
+**Phase 3 is done when** every Kaizian file is installed by a package, `kaizian-update` updates every Kaizian file, and no wallpaper Kaizian ships is generative AI art.
 
 ---
 
-## Phase 8 — Hardware Validation, Kaizian 1.0 Release & Long-Term Maintenance *(Release Gate)*
+## Phase 4 — Planned Features *(After Phase 3)*
 
-Final verification gate before tagging **Kaizian 1.0** and locking the baseline to security-only maintenance.
+### 4A First-Class Floating Mode
+Floating Mode as intentional and polished as tiling, for people coming from Windows and macOS, without losing Hyprland's keyboard speed. Already done: theme-aware `kaizian-hyprbars` window headers, Settings › Windows, blurred rounded corners, Close/Maximize/Minimize buttons, and minimize to the dock and taskbar.
+- [ ] **`kaizian-zones`**, the window-zones helper: records each floating window's size and position before it snaps or maximizes, so restoring returns it exactly; reads usable monitor areas from `hyprctl monitors -j` reserved insets on Hyprland 0.55, and from Lua `monitor.reserved` once 0.57+ is in `trixie-backports`.
+- [ ] **Keyboard zones** (floating windows only; tiling bindings unchanged):
+  - `Super+Left` / `Super+Right`: left or right half of the usable area (bar, dock and gaps accounted for).
+  - `Super+Left/Right` then `Super+Up/Down`: quarters.
+  - `Super+Up`: maximize; `Super+Down`: restore, then minimize on a second press.
+  - `Super+Shift+Left` / `Super+Shift+Right`: move to the next monitor, keeping the zone.
+- [ ] **Header gestures:** double-click to maximize or restore; dragging a maximized or zoned window by its header restores its size under the cursor.
+- [ ] **Edge and corner dragging** with a translucent zone preview, snapping on release.
+- [ ] **Zone layouts picker** (`Super+Z`, or hovering the maximize button): 50/50, 60/40, three columns, quarters, one-plus-two; optionally offer the other open windows for the remaining zones.
+- [ ] Mode switching (Tiling, Floating, Scrolling) in `kaizian-layout` and Settings › Windows; tune the `win11`, `macos` and `cinnamon` presets so they arrive complete.
 
-### 8.1 NVIDIA 550 Validation *(Final Hardware Milestone)*
-- [ ] Validate `nvidia-driver` 550 (`trixie-backports`) on kernel `6.12` end-to-end on real NVIDIA hardware:
-  - Live ISO hardware detection and `chroot/machine.sh` driver keep/purge logic.
-  - Hyprland (`trixie-backports` + `kaizian-hyprbars`) + Quickshell rendering, external monitors, suspend/resume, lock-before-suspend, and `gpu-screen-recorder` hardware encoding.
+### 4B Plugin Manager (`kaizian plugin`)
+- [ ] `kaizian plugin install <git-url | folder>`: fetch into a staging folder (never straight into the live plugin folder), scan, convert, check offscreen, install.
+- [ ] `scan`, `test`, `enable`, `disable`, `remove`, `list`, `update`, `rollback`, and `safe-mode` (turn off every third-party plugin for recovery).
+- [ ] **Conversion:** Qt 6.9+ QML that Qt 6.8.2 lacks (`native` identifier clashes, `Qt.labs.qmlmodels` for `DelegateChooser`, `RectangularShadow`, `SearchField`), bash 5.3 syntax, Hyprland 0.57+ Lua calls guarded while backports is on 0.55, `pacman` calls mapped to `apt`/`dpkg-query` where unambiguous; a conversion record (`.kaizian-compat.json`) so updates convert again cleanly.
+- [ ] **Stops and asks** when a plugin ships `sudo` or root helpers, or unknown network or binary installers.
+- [ ] **Crash guard:** a plugin that makes the shell restart repeatedly within 15 seconds is turned off, kept for inspection, and reported once the desktop is back.
+- [ ] Package 2F's shim as the optional, removable `kaizian-compat`.
 
-### 8.2 Reproducible Repo-Backed ISO Build
-- [ ] Build `out/rootfs.squashfs` ([image/build.sh](image/build.sh)) and `out/kaizian-YYYYMMDD.iso` ([iso/build.sh](iso/build.sh)) purely from the intact in-tree base system, Debian 13 (`trixie` + `trixie-backports`), Kaizian's signed APT repository, and the persistent local build-server cache — zero live external GitHub clones or unpinned curl downloads during ISO generation.
+### 4C App Forks, Only Where Needed
+- [ ] Apps from Omarchy's repositories are forked (or replaced) in 2H. For other upstream apps, fork into a Kaizian repository only when its Debian or Qt 6.8 patches cannot go upstream, or Kaizian needs features upstream will not take; until then the 2E packages build pinned upstream releases with Kaizian's patches.
+- [ ] A fork carries Kaizian's names throughout: binaries, `.desktop` files, window titles, icons, About. Names: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver`, `kaizian-disktree`.
 
-### 8.3 Automated Release Gate
-- [ ] Pass the full automated test suite against the 1.0 candidate ISO:
-  - [tests/vm-test.sh](tests/vm-test.sh) — unattended UEFI + LUKS2 + Btrfs + Limine offline VM install, unlock, and boot verification.
-  - [tests/installers-test.sh](tests/installers-test.sh) — all selectable browsers, file managers, terminals, shells, editors, agents, and dictation installers.
-  - [tests/pkg-layer.sh](tests/pkg-layer.sh), [tests/check-packages.sh](tests/check-packages.sh), [tests/term-art.sh](tests/term-art.sh), `tests/menu-settings-audit.sh`.
-  - Theme Sync (`org.kaizian.chroma`) + Floating Mode (`kaizian-snap` + `hyprbars`) end-to-end smoke test.
-  - Snapper pre/post `apt` snapshot and Limine bootable rollback verification.
+### 4D Human-Written Copy for the README and Landing Pages
+Decided by the owner on 2026-12-13: significant portions of the copy in the README and on the landing pages (`docs/`, the GitHub Pages site) are reworked with human-written copy.
+- [ ] Rewrite the README's introduction, feature descriptions and project story by hand.
+- [ ] Rewrite the landing pages' headlines, feature sections and calls to action by hand.
+- [ ] Keep the technical reference (install commands, requirements, links) accurate while the prose changes.
 
-### 8.4 Kaizian 1.0 Freeze & Maintenance Cadence
-- [ ] Tag `kaizian-1.0`, freeze `trixie-kaizian-stable` package versions (read-only), and switch ongoing `stable` operations exclusively to `trixie-kaizian-security` (CVE patches, critical bugfixes, and automated `kaizian-hyprbars` ABI rebuilds) plus Debian 13 `trixie-security` and `trixie-backports` updates.
-- [ ] Keep post-1.0 feature proposals open on `dev` under heavy scrutiny: accept only changes that improve overall UX without breaking Kaizian's foundations, keep system operations configurable and straightforward, avoid unnecessary bloat or stability risks, and exclude immature projects or poorly supported AI-coded applications (AI-coded apps are scrutinized rather than blanket-denied).
-- [ ] Remove temporary test accounts, SSH test drop-ins, and test firewall rules from all development/test machines before shipping.
+**4D is done when** the README and landing pages' main copy is human-written and the owner has signed it off.
+
+---
+
+## Phase 5 — New Ways In: Live Session, ISO from the Repo *(Planned)*
+
+The install on an existing Debian 13, first planned here as 5A, is now [Phase 7](#phase-7--install-on-an-existing-debian-13-alpha-to-revisit).
+
+### 5B Live Test Session with a Switch to the Installer
+Today the ISO boots straight into the installer (root signs in on tty1), and carries two systems: a minimal live system plus the installed system as an image on the medium.
+- [x] **Spike first:** boot the same system image as the live system, with a small second squashfs stacked on top for the live-only parts (live-boot, a live user, greetd autologin, the install launcher). The installer keeps unpacking only the untouched image, so nothing live-only gets installed, and the ISO carries one system instead of two. *(Done: built into every ISO since 2026-12-14 (`LIVE_SESSION=0` leaves it out), [iso/LIVE-SESSION.md](iso/LIVE-SESSION.md); boots from the ISO to the live desktop, 2026-12-11.)*
+- [ ] **Boot menu:** "Try Kaizian" (default), "Install Kaizian" (today's direct path), and a safe-graphics entry for NVIDIA machines. *(All three entries are in; "Install Kaizian" is still the default until the switch below is solid.)*
+- [ ] **Switch to the installer** from the session: an "Install Kaizian" launcher and a Welcome page that open the installer full screen.
+  - [x] **UX issue (reported 2026-12-11):** the only visible way to start the install is the "Try Kaizian" notification's button; once that toast is gone, the live session offers no obvious way back to the installer. Give it a lasting entry point: a launcher entry users can find, a System Menu row (System > Install Kaizian), a Welcome page, and/or a bar or desktop button, all opening the same full-screen installer. *(Fixed 2026-12-12: Install Kaizian is the first row of the menu for the whole live session (`when` the live marker `/etc/kaizian/live`), beside the launcher entry the live layer already had; both run `kaizian-live-install`. Checked on the test VM with the marker set; a live boot from the next ISO confirms it.)*
+- [ ] **Live-session rules:** no Factory Restore, snapshots or channel changes; a clear note that changes are lost at shutdown; enough memory checked at boot, with a warning on small VMs.
+
+### 5C ISO Built from the Signed Repo
+- [ ] **Sources** (decided 2026-12-14): the image build pulls from Debian and Kaizian's repository; from upstream only what Kaizian does not change, pinned (checksum, commit or key fingerprint): Brave Origin, Mozilla and mise from their repositories, LocalSend's `.deb`, fonts, icon sets, Limine, Voxtype. Kaizian's own packages are installed from the channel's repository (3A). Installing from the ISO stays offline.
+  - [x] The extras install from Kaizian's repository at the versions the tree pins; the ISO build no longer compiles them (`extras/build.sh`, `pack-extras.sh`) or copies `out/extras`. *(2026-12-14, `09b4eb2`.)*
+  - [x] Publish `kaizian-zed` and `kaizian-emacs` (the Zed and Emacs presets, until now only copied in). *(2026-12-14, dev: `kaizian-pkg` `bf6159a`.)*
+  - [x] Kaizian's own packages from the repository too: the ISO build builds nothing (decided 2026-12-14; see 3A).
+  - [ ] An image built from the dev channel on the server, then installed and updated. *(Built 2026-12-14: `kaizian-20261214.1.iso`, from `d37fecf`, every Kaizian package at dev's version; left: install it, then update it from a later publish.)*
+
+**Phase 5 is done when** the ISO install and the live session (including the switch to the installer) install the same system and pass their tests.
+
+---
+
+## Phase 6 — Hardware Validation, 1.0 and Maintenance *(Release Gate)*
+
+### 6.1 Test Matrix for Both Ways In
+- [ ] [tests/vm-test.sh](tests/vm-test.sh): unattended UEFI + LUKS2 + Btrfs + Limine install from the ISO, unlock and boot.
+- [ ] The live session: boot, sign in, open the installer, install, boot the result.
+- [ ] [tests/installers-test.sh](tests/installers-test.sh), [tests/pkg-layer.sh](tests/pkg-layer.sh), [tests/check-packages.sh](tests/check-packages.sh), [tests/term-art.sh](tests/term-art.sh), [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh), [apps/settings/tests/run.sh](apps/settings/tests/run.sh).
+- [ ] Theme Sync and Floating Mode (`kaizian-zones` with `kaizian-hyprbars`) end to end.
+- [ ] Snapshot before and after an `apt` run, and booting a snapshot from Limine.
+
+### 6.2 NVIDIA 550
+- [ ] `nvidia-driver` 550 (`trixie-backports`) on kernel 6.12 on real hardware: detection and the keep/remove decision at install, the live session's safe-graphics entry, Hyprland and Quickshell rendering, external monitors, suspend and resume, lock before suspend, and hardware encoding in `gpu-screen-recorder`.
+
+### 6.3 Kaizian 1.0 Freeze and Maintenance
+- [ ] Tag `kaizian-1.0` and freeze `trixie-kaizian-stable` (read-only); from then on `stable` takes only `trixie-kaizian-security` (CVE fixes, critical bug fixes, `kaizian-hyprbars` ABI rebuilds) plus Debian's `trixie-security` and `trixie-backports`.
+- [ ] Keep post-1.0 feature proposals open on `dev` under heavy scrutiny: real UX value, configurable and straightforward operation, no bloat or stability risk, mature software only (AI-coded apps are scrutinized, not refused outright).
+- [ ] Remove temporary test accounts, SSH test drop-ins and test firewall rules from every development and test machine before shipping.
+
+### 6.4 Upstream Watch *(Ongoing)*
+- [ ] When `trixie-backports` reaches Hyprland 0.57+, retire Kaizian's 0.55 compatibility code (`qconsole.lua`, `monitor-workspaces.lua`, `monitor-settings.lua` fixes) and move the two-modifier Voxtype release chords in [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua) to `hl.on("input.keyboard.key", ...)`; retire the `IpcRegistry.qml` fix and the IPC handlers' `Component.onDestruction: enabled = false` ([tests/ipc-handlers.sh](tests/ipc-handlers.sh); Quickshell 0.3.0 can leave a destroyed handler registered, which crashed the shell on the laptop walk, fixed upstream in `28771c7c7`) once Quickshell 0.3.2+ arrives.
+- [ ] Keep the 18-package Hyprland 0.57.2 + Quickshell 0.3.2 self-hosting plan archived as an escape hatch in case `trixie-backports` stalls.
+- [ ] The daily `kaizian-hyprbars` backports check ([debs/check-hyprland-bp.sh](debs/check-hyprland-bp.sh)) keeps rebuilding it against new backports Hyprland releases.
+
+---
+
+## Phase 7 — Install on an Existing Debian 13 *(Alpha, to Revisit)*
+
+Moved here from 5A on 2026-12-11. A partial implementation is in the tree and ships as **alpha**; it does not yet meet the goals below, and this phase reopens only when the owner revisits it.
+
+**Goals:**
+1. **One `apt install`.** A single `apt install kaizian` (after adding the signed repo) puts Kaizian on a Debian 13 system as a desktop session to choose at sign-in, beside the desktops already there: no install script, no takeover of the boot loader, the display manager or the existing desktop.
+2. **Nothing the user set is overridden.** Everything they configured before the install stays as it is: dot files and settings in their home, `/etc`, the display manager, sign-in, boot, firewall, network, shell, default apps, groups and the other desktops. Kaizian's defaults apply only inside a Kaizian session and only where the user has set nothing.
+
+Until then:
+- **It stays alpha, whatever else ships.** `install-debian/kaizian-install` and `kaizian-uninstall` carry `STAGE=alpha` in the script itself, not from Kaizian's release stage: every plan says so, and the marker records it. A Kaizian beta, 1.0 or later release does not promote them.
+- **Fixes only:** bugs and safety fixes in `install-debian/`, no new features. It is not part of the Phase 6 test matrix or the 1.0 gate.
+
+### 7A What the Alpha Does Today
+- [x] `kaizian-install`: detection first, `--dry-run`; refuses anything not Debian 13 amd64; reuses 2D's functions on the running system; `--boot keep` (GRUB, Kaizian's Plymouth splash), `--snapshots auto|off`, `--replace-dm` (greetd), autologin only on an encrypted disk. See [install-debian/DESIGN.md](install-debian/DESIGN.md).
+- [x] `kaizian-uninstall`: from a record taken before the install, back to the Debian system that was there; **Uninstall Kaizian** in the menu and the launcher, on these installs only.
+- [x] Tested: Debian 13 cloud image (ext4, GRUB) in a VM; a laptop with Debian GNOME on LUKS (install, uninstall back to GNOME, reinstall). [install-debian/REPORT-5A.md](install-debian/REPORT-5A.md).
+- [ ] Not done: `--boot limine`, Btrfs and snapshots, the rest of the matrix (Btrfs + GRUB, Btrfs + Limine, small ESP, unencrypted), `--source repo` on 3A's packages.
+
+### 7B To Revisit
+- [ ] Rebuild toward the goals: today's alpha is a script that takes the system over (greetd instead of the display manager, `/etc` and dot files rewritten, os-release diverted, a firewall, a splash), which is why it needs a record-based uninstall. The goals make the uninstall `apt purge kaizian`.
+- [ ] What the packages need for that (with 3A): a session entry (`/usr/share/wayland-sessions/`) any display manager shows; per-user setup done on first sign-in to a Kaizian session, writing only files the user does not have; no maintainer script that changes `/etc` outside Kaizian's own files, or the boot, sign-in or firewall setup; system-wide pieces (greetd, Plymouth, ufw, Snapper, os-release) left to the ISO or to separate, opt-in packages.
+- [ ] Known limits to weigh: GRUB's text password prompt when `/boot` is inside LUKS (Debian's live installer layout); upgraded packages and the newer kernel stay after an uninstall; the owner findings in the report (`look_recommends`, `desktop_wire`, `kaizian-art-sync`). *(The backports pin: decided 2026-12-11, kaizian-core pins only Hyprland and its stack by name, so an existing system's other packages stay on trixie; 3A implements.)*
+
+The original 5A plan, kept for reference:
+
+#### Original 5A Plan
+A script (`kaizian-install`) that turns a plain Debian 13 install into Kaizian: add the signed repo and keyring, `apt install kaizian`, then optional boot and snapshot packages and per-user setup.
+- [ ] **Choices:** `--boot limine|keep` (keep GRUB) and `--snapshots auto|off`.
+- [ ] **Detect, don't assume:**
+  - Root not on Btrfs (Debian's default is ext4): no snapshots, and say why.
+  - ESP size: Kaizian's ISO makes a 3 GiB ESP because Limine reads a kernel copy per snapshot from FAT. On a small ESP, offer snapshots without boot entries (roll back with `snapper undochange`) or keep GRUB.
+  - Disk encryption: the automatic first sign-in assumes the disk password identified the owner, so it stays off on an unencrypted disk.
+  - Existing desktops and display managers: hand over to greetd cleanly, or stop and explain.
+- [ ] Reuses 2D's functions and installs 3A's packages; the per-user steps are the ones the image runs.
+- [ ] **Test matrix (throwaway VMs):** ext4 + GRUB; Btrfs + GRUB; Btrfs + Limine; small ESP; encrypted and unencrypted.
+
+---
+
+## Done
+
+Release notes for each prerelease are on the [releases page](https://github.com/NobleDoodle/kaizian/releases).
+
+- **Community and positioning:** README and site rewritten for Kaizian on its own merits; `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` with private vulnerability reporting; issue and PR forms; `dev`/`test`/`main` branches; a public [user guide](https://nobledoodle.github.io/kaizian/guide/).
+- **Lean app set:** unmigrated upstream apps, webapps and vendor installers dropped; `disktree` built and tested.
+- **Debian port:** Arch updaters, AUR, mirror, Secure Boot and factory-reset scripts replaced by `kaizian-update`, `kaizian-channel`, `kaizian-debug`, `kaizian-version` and `kaizian-last-update`; Debian PAM for fingerprint and FIDO2; `initramfs-tools`, Limine and Snapper boot, snapshot and hibernation helpers; Steam and GPU multiarch installers.
+- **Settings and menus, first pass:** every Settings backend ported to Debian (channel, packages, security, storage and snapshots), external news and plugin-catalog feeds removed, menu rows guarded by package checks, and a static audit gate.
+- **In-tree base system:** the patched desktop tree lives in [base/](base/); the clone-and-patch scripts are gone.
+- **Build cache:** `KAIZIAN_CACHE` and `APT_PROXY` serve every pinned download, Limine and packages for image and ISO builds.
+- **Signed APT repository:** `https://nobledoodle.github.io/kaizian-pkg/apt` with `trixie-kaizian-{dev,test,stable,security}`, `kaizian-archive-keyring`, offline-key signing, tamper tests, and zero-rebuild promotion ([debs/promote.sh](debs/promote.sh)).
+- **`kaizian-hyprbars`:** ABI-locked to `trixie-backports` Hyprland 0.55.2, with blurred rounded corners, a nested-Hyprland smoke test and a daily rebuild check; an on-demand `kaizian-quickshell` recipe on Qt 6.8.2.
+- **Image fixes:** `gir1.2-atk-1.0` from backports; Podman's bridge allowed through UFW; silent installer boot.
+- **`kaizian-0.1.0-alpha` and `kaizian-0.1.1-alpha`:** Welcome as the first-login greeting, No AI by default, msn-ctrl Pills with Dynamic spaces, Effects › Gradient with a flat pinned bar, the Icons page, the coverflow theme picker, native Theme Sync, Factory Restore, Brave Origin ready on first start, VirtualBox software rendering.
+
+---
+
+## Old Numbering
+
+Earlier versions of this roadmap used different phase numbers; commits and issues may refer to them.
+
+| Old | Now |
+|---|---|
+| 0.1–0.6, 0.8 | Done |
+| 0.7 hardware checks and polish | 2B |
+| 1.1, 1.2, 1.4 | Done |
+| 1.3 retire Hyprland 0.55 compatibility code | 6.4 |
+| 2.1–2.5 | Done |
+| 2.6 menu and Settings bugs, bare metal | 2B and 2G |
+| 3.1 native paths and identifiers | 2F |
+| 3.2 Debian manifests and standalone skills | 2C |
+| 3.3 user migrations | 2F |
+| 4.1–4.3 Floating Mode (window snapping helper, then called `kaizian-snap`) | 4A (`kaizian-zones`) |
+| 5.1 signed repository | Done |
+| 5.2 third-party packages | 2E |
+| 5.3 Kaizian's own packages | Done (3A), except the window-snapping helper: 4A (`kaizian-zones`) |
+| 6 app forks | 4C (`kaizian-snap` is now the screenshot app) |
+| 7.1–7.3 plugin manager | 4B |
+| 7.4 compatibility shim | 2F (minimal shim) and 4B (`kaizian-compat` package) |
+| 8.1 NVIDIA | 6.2 |
+| 8.2 reproducible ISO | 5C |
+| 8.3, 8.4 release gate and maintenance | 6.1, 6.3 |
+| — (new) install on an existing Debian 13, then 5A | 7A (alpha) |
+| — (new) live test session | 5B |

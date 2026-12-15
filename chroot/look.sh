@@ -16,14 +16,14 @@ look_art_tools() {
     # display (kaizian-art-sync, at install and when the display changes).
     install_core librsvg2-bin python3
     install -D -m 0755 "$HERE/branding/kaizian-art" /usr/lib/kaizian/kaizian-art
-    put kaizian-art-sync      /usr/local/sbin/kaizian-art-sync
+    put kaizian-art-sync      /usr/sbin/kaizian-art-sync
     put kaizian-art.service   /etc/systemd/system/kaizian-art.service 0644
 }
 
 look_plymouth() {
     install -d /usr/share/plymouth/themes/kaizian
     install -m 0644 "$HERE"/files/plymouth/kaizian/* /usr/share/plymouth/themes/kaizian/
-    /usr/local/sbin/kaizian-art-sync ${1:+--size "$1"}
+    /usr/sbin/kaizian-art-sync ${1:+--size "$1"}
     # Device scale 1: the pictures are drawn for the display's own pixels, so plymouthd must
     # not double them on a HiDPI panel. It goes AFTER Theme=: plymouth-set-default-theme (and
     # so the initramfs hook) reads the theme only from the first line of [Daemon].
@@ -64,10 +64,11 @@ look_greetd() {
         die "display-manager.service does not point at Kaizian's greetd.service"
 }
 
-# Never: Omarchy 4 retired these (its shell does notifications, OSD, idle, lock, wallpaper,
-# polkit), needrestart would stop apt upgrades with questions, default-mta is a mail server,
-# and Omarchy has no Snap.
-RECS_SKIP='snapd|gnome-software-plugin-snap|default-mta|mail-transport-agent|mako-notifier|dunst|notification-daemon|xfce4-notifyd|swaync|swayosd|hypridle|hyprpaper|hyprlock|hyprpolkitagent|needrestart|x-terminal-emulator|ssh-client'
+# Never: the desktop shell does what these do (notifications, OSD, idle, lock, wallpaper,
+# polkit, the launcher: wmenu), needrestart would stop apt upgrades with questions,
+# default-mta is a mail server, and Kaizian has no Snap. foot is a terminal sway recommends;
+# like every app with a choice in Welcome and Settings, it installs only when picked.
+RECS_SKIP='snapd|gnome-software-plugin-snap|default-mta|mail-transport-agent|mako-notifier|dunst|notification-daemon|xfce4-notifyd|swaync|swayosd|hypridle|hyprpaper|hyprlock|hyprpolkitagent|needrestart|x-terminal-emulator|ssh-client|foot|wmenu'
 
 look_recommends() {
     missing_recommends() {
@@ -91,9 +92,9 @@ look_recommends() {
         mapfile -t recs < <(missing_recommends)
         ((${#recs[@]})) || break
         log "Recommends, round $round: ${#recs[@]} packages..."
-        if ! APT_TARGET="${SUITE}-backports" install_available "${recs[@]}"; then
+        if ! install_available "${recs[@]}"; then
             for r in "${recs[@]}"; do
-                APT_TARGET="${SUITE}-backports" install_available "$r" >/dev/null 2>&1 || info "recommended, not installable: $r"
+                install_available "$r" >/dev/null 2>&1 || info "recommended, not installable: $r"
             done
         fi
     done

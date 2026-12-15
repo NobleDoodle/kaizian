@@ -86,15 +86,6 @@ Column {
     font.bold: true
   }
 
-  // A rule under the heading, so a group reads as a band of the page rather
-  // than as a heading that happens to have rows after it.
-  Rectangle {
-    visible: group.title !== ""
-    width: group.width
-    height: Style.spacing.hairline
-    color: Local.Palette.divider
-  }
-
   Text {
     textFormat: Text.PlainText
     visible: group.note !== ""
@@ -107,9 +98,11 @@ Column {
     bottomPadding: Style.space(4)
   }
 
-  // The air a note leaves under the rule is what the band wants; a group
-  // without one had its first row up against the line and read as tighter
-  // than its neighbour for no reason the page could show.
+  // No rule under the heading: the heading's size and the air above it part
+  // one group from the last, as Welcome parts its sections. The air a note
+  // leaves under the heading is what the band wants; a group without one had
+  // its first row up against the heading and read as tighter than its
+  // neighbour for no reason the page could show.
   Item {
     visible: group.title !== "" && group.note === ""
     width: group.width
@@ -120,9 +113,8 @@ Column {
     width: group.width
     implicitHeight: groupContent.implicitHeight + group.pad * 2
     radius: group.framed ? Local.Palette.cardRadius : 0
+    // A card is its fill: the step off the page is the edge.
     color: group.framed ? Local.Palette.card : "transparent"
-    border.width: group.framed ? Style.spacing.hairline : 0
-    border.color: Local.Palette.divider
 
     Column {
       id: groupContent

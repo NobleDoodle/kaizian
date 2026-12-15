@@ -11,31 +11,31 @@ Every setting is also on the **Lockscreen** page of Kaizian's Settings window.
 
 It is Lock Screen Explorer by SirJul1337
 (<https://github.com/SirJul1337/omarchy-lock-explorer>, MIT), renamed for Kaizian and
-adapted to Debian. It replaces the stock lock screen (`clonedFrom: omarchy.lock`), so
+adapted to Debian. It replaces the stock lock screen (`clonedFrom: kaizian.lock`), so
 everything that locks the screen keeps working.
 
 ## Commands
 
 ```sh
-omarchy-shell lock explore          # the side panel or the full explorer (Opens as)
-omarchy-shell lock exploreFull      # the full explorer
-omarchy-shell lock openDesigner     # the visual designer, on the design in use
-omarchy-shell lock designs          # every design, as JSON
-omarchy-shell lock setDesign poster
-omarchy-shell lock previewDesign split
-omarchy-shell lock status           # everything the lock screen knows, as JSON
+kaizian-shell lock explore          # the side panel or the full explorer (Opens as)
+kaizian-shell lock exploreFull      # the full explorer
+kaizian-shell lock openDesigner     # the visual designer, on the design in use
+kaizian-shell lock designs          # every design, as JSON
+kaizian-shell lock setDesign poster
+kaizian-shell lock previewDesign split
+kaizian-shell lock status           # everything the lock screen knows, as JSON
 ```
 
 In the explorer, `?` lists every key it takes. The settings are saved on this plugin's entry
-in `~/.config/omarchy/shell.json`, with a copy in `~/.config/omarchy/lockscreen.json`.
+in `~/.config/kaizian/shell.json`, with a copy in `~/.config/kaizian/lockscreen.json`.
 
 ## Sign-in methods
 
 - **Fingerprint**: enroll with `fprintd-enroll`; the lock screen listens as soon as it comes up.
 - **Security key**: install `libpam-u2f`, enroll a key, then run `bash extras/setup-fido2.sh`
-  from this folder. It writes `/etc/pam.d/omarchy-lock-fido2`, the only part that needs root;
+  from this folder. It writes `/etc/pam.d/kaizian-lock-fido2`, the only part that needs root;
   `--remove` takes it out again.
-- **Face**: with `pam_facelock` set up (`/etc/pam.d/omarchy-lock-face`), Enter on an empty
+- **Face**: with `pam_facelock` set up (`/etc/pam.d/kaizian-lock-face`), Enter on an empty
   password field starts a face check.
 
 ## Boot screen
@@ -47,8 +47,8 @@ prompt; picking Kaizian again restores Kaizian's splash.
 ## Something wrong?
 
 ```sh
-bash ~/.config/omarchy/plugins/org.kaizian.lockscreen/extras/doctor.sh
+bash ~/.config/kaizian/plugins/org.kaizian.lockscreen/extras/doctor.sh
 ```
 
-checks the install: that this plugin answers `omarchy-shell lock`, that the stock lock is
+checks the install: that this plugin answers `kaizian-shell lock`, that the stock lock is
 off, the packages the designs use, and the sign-in PAM files.

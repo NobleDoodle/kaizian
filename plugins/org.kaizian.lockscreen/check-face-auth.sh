@@ -3,7 +3,7 @@
 # The CLI "facelock list" requires root, but face auth via PAM
 # uses the daemon directly — so we check the prerequisites instead.
 
-FACE_PAM="/etc/pam.d/omarchy-lock-face"
+FACE_PAM="/etc/pam.d/kaizian-lock-face"
 PAM_MODULE=""
 for d in /usr/lib/x86_64-linux-gnu/security /usr/lib/aarch64-linux-gnu/security /lib/x86_64-linux-gnu/security /usr/lib/security; do
   [[ -f $d/pam_facelock.so ]] && { PAM_MODULE="$d/pam_facelock.so"; break; }

@@ -2,6 +2,8 @@
 # Smoke test for out/extras: a clean Debian 13 container gets each piece's root/ and only
 # the runtime packages its DEPENDS lists, then every program is started headless. Catches
 # missing libraries, missing QML modules and Qt 6.8 incompatibilities before an install.
+# Only the pieces out/extras holds are checked (CI builds just the changed ones); a program
+# that is missing from a piece that was built fails.
 #   tests/extras-smoke.sh      (podman + sudo)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -17,10 +19,13 @@ sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/libr
     for d in /ex/*/; do cp -a --no-preserve=ownership "$d/root/." /; done
     ldconfig
     pass=0 fail=0
-    check() {   # check <label> <expect-regex> <command...>
-        local label=$1 want=$2; shift 2
+    check() {   # check <piece[+piece]> <label> <expect-regex> <command...>
+        local pieces=$1 label=$2 want=$3 p; shift 3
+        for p in ${pieces//+/ }; do [[ -d /ex/$p/root ]] || return 0; done
         local out; out=$(timeout 8 "$@" 2>&1); local rc=$?
-        if grep -qiE "error while loading shared|not found|module \"[^\"]+\" is not installed|is not a type|Cannot assign|failed to load component" <<<"$out"; then
+        if ((rc == 127)) || grep -q "No such file or directory" <<<"$out"; then
+            echo "FAIL $label (not installed by $pieces)"; echo "$out" | head -2 | sed "s/^/     /"; fail=$((fail + 1))
+        elif grep -qiE "error while loading shared|not found|module \"[^\"]+\" is not installed|is not a type|Cannot assign|failed to load component" <<<"$out"; then
             echo "FAIL $label"; echo "$out" | grep -iE "error|not found|not installed|is not a type|Cannot assign|failed" | head -5 | sed "s/^/     /"; fail=$((fail + 1))
         elif [[ -n $want ]] && ! grep -qiE "$want" <<<"$out"; then
             echo "FAIL $label (rc $rc, expected /$want/)"; echo "$out" | head -4 | sed "s/^/     /"; fail=$((fail + 1))
@@ -29,24 +34,25 @@ sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/libr
         fi
     }
     export QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp/rt; mkdir -p -m 0700 /tmp/rt
-    check "tzupdate --help"               "usage|tzupdate"  tzupdate --help
-    check "herdr --version"               "herdr|[0-9]+\.[0-9]+" herdr --version
+    check tzupdate "tzupdate --help"               "usage|tzupdate"  tzupdate --help
+    check herdr "herdr --version"               "herdr|[0-9]+\.[0-9]+" herdr --version
     # gpu-screen-recorder refuses to run as root: check it as an ordinary user.
     useradd -m smoke
     mkdir -p -m 0700 /tmp/rt-smoke && chown smoke /tmp/rt-smoke
-    check "gpu-screen-recorder --help"    "^usage|options:" runuser -u smoke -- gpu-screen-recorder --help
-    check "gsr-kms-server (libraries)"    "" bash -c "ldd /usr/bin/gsr-kms-server | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/gsr-kms-server | grep \"not found\""
-    check "omarchy-screensaver --help"    "usage|screensaver" /usr/lib/omarchy-screensaver/omarchy-screensaver --help
-    check "aether (libraries resolve)"    "" bash -c "ldd /usr/bin/aether | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/aether | grep \"not found\""
+    check gpu-screen-recorder "gpu-screen-recorder --help"    "^usage|options:" runuser -u smoke -- gpu-screen-recorder --help
+    check gpu-screen-recorder "gsr-kms-server (libraries)"    "" bash -c "ldd /usr/bin/gsr-kms-server | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/gsr-kms-server | grep \"not found\""
+    check kaizian-screensaver "kaizian-screensaver --help"    "usage|screensaver" /usr/lib/kaizian-screensaver/kaizian-screensaver --help
+    check kaizian-aether "aether (libraries resolve)"    "" bash -c "ldd /usr/bin/aether | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/aether | grep \"not found\""
     # Qt apps: start offscreen; a clean load runs until the timeout (rc 124) without QML errors.
-    check "omacalc (QML loads offscreen)"  "" omacalc
-    check "omawrite (QML loads offscreen)" "" omawrite
-    check "omasnap --version"             "^omasnap [0-9]" omasnap --version
-    check "plain --version"               "^plain [0-9]" plain --version
-    check "plain (QML loads offscreen)"    "" runuser -u smoke -- env QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp/rt-smoke plain /etc/hostname
-    check "omasnap OCR (tesseract eng)"   "eng" tesseract --list-langs
-    check "qtengine platform theme loads" "" env QT_QPA_PLATFORMTHEME=qtengine QT_DEBUG_PLUGINS=0 omacalc
-    check "disktree (libraries resolve)" "" bash -c "ldd /usr/bin/disktree | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/disktree | grep \"not found\""
-    check "disktree --help"               "usage: disktree|treemap" disktree --help
+    check kaizian-calc "kaizian-calc (QML loads offscreen)"  "" kaizian-calc
+    check kaizian-write "kaizian-write (QML loads offscreen)" "" kaizian-write
+    check kaizian-snap "kaizian-snap --version"        "^kaizian-snap [0-9]" kaizian-snap --version
+    check plain "plain --version"               "^plain [0-9]" plain --version
+    check plain "plain (QML loads offscreen)"    "" runuser -u smoke -- env QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp/rt-smoke plain /etc/hostname
+    check kaizian-snap "kaizian-snap OCR (tesseract eng)"   "eng" tesseract --list-langs
+    check qtengine+kaizian-calc "qtengine platform theme loads" "" env QT_QPA_PLATFORMTHEME=qtengine QT_DEBUG_PLUGINS=0 kaizian-calc
+    check kaizian-disktree "disktree (libraries resolve)" "" bash -c "ldd /usr/bin/disktree | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/disktree | grep \"not found\""
+    check kaizian-disktree "disktree --help"               "usage: disktree|treemap" disktree --help
     echo "smoke: $pass ok, $fail failed"
+    ((pass + fail > 0)) || echo "smoke: the pieces built have no checks here"
     ((fail == 0))'

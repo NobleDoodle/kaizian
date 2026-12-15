@@ -25,7 +25,12 @@ Item {
 
   Shape {
     anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer
+    // The geometry renderer, antialiased by 4x multisampling. The curve renderer kept an
+    // outline made while its surface was still being sized at that first size: after a
+    // layout switch the island's border stopped short of its fill, and so did the dock's.
+    preferredRendererType: Shape.GeometryRenderer
+    layer.enabled: true
+    layer.samples: 4
 
     ShapePath {
       fillRule: ShapePath.WindingFill

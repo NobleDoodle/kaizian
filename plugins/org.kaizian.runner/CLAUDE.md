@@ -35,27 +35,27 @@ Spec legend: **[O]** observed in Raycast, **[I]** inferred, **[D]** design decis
 
 ## Architecture: an Kaizian shell plugin (SPEC §2.0)
 
-noblerunner runs **inside `omarchy-shell`**, Kaizian's long-lived Quickshell process, as the plugin `org.kaizian.runner`. That is how Kaizian builds its own menu, emoji picker and clipboard overlays. **Keep external dependencies near zero:** QML and plain JS only, using what Kaizian already ships (Quickshell, Qt, bash, socat, Hyprland). No Tauri, Node runtime, npm packages or native modules without asking first. The Tauri/Node design in SPEC §2 is kept for reference only.
+noblerunner runs **inside `kaizian-shell`**, Kaizian's long-lived Quickshell process, as the plugin `org.kaizian.runner`. That is how Kaizian builds its own menu, emoji picker and clipboard overlays. **Keep external dependencies near zero:** QML and plain JS only, using what Kaizian already ships (Quickshell, Qt, bash, socat, Hyprland). No Tauri, Node runtime, npm packages or native modules without asking first. The Tauri/Node design in SPEC §2 is kept for reference only.
 
-To learn the host, read the shell's own code in `$OMARCHY_PATH/shell/` (`/usr/share/omarchy/shell`):
+To learn the host, read the shell's own code in `$KAIZIAN_PATH/shell/` (`/usr/share/kaizian/shell`):
 - `shell.qml`: plugin loading, `summon`/`hide`/`toggle`, and the scoped `shell` API
 - `plugins/menu/Menu.qml`: the Kaizian launcher/menu
 - `plugins/emojis/Emojis.qml`: a small overlay plugin
 - `services/AppLibrary.qml` + `AppSearch.js`: desktop entries, icons, `uwsm-app -- gtk-launch` launching
 - `Commons/{Style,Color,Util}.qml` (Kaizian 4.0.x has no `Ui/OverlayWindow`; overlays are a `PanelWindow` on `WlrLayer.Overlay`)
-- `default/agents/skills/omarchy/plugins.md`: plugin safety rules. Use `textFormat: Text.PlainText` for any dynamic text.
+- `default/agents/skills/kaizian/plugins.md`: plugin safety rules. Use `textFormat: Text.PlainText` for any dynamic text.
 
 ## Repo layout
 
 ```
-# The repo root is the plugin: `omarchy plugin add` clones it into ~/.config/omarchy/plugins/org.kaizian.runner/
+# The repo root is the plugin: `kaizian plugin add` clones it into ~/.config/kaizian/plugins/org.kaizian.runner/
 manifest.json            # id org.kaizian.runner, kind "menu" (so the shell passes shell.appLibrary), keepLoaded
 Launcher.qml             # entry point: open()/close() from the shell, IpcHandler "noblerunner", GlobalShortcut noblerunner:toggle
 Backend.qml              # in-process backend: paths, config.json, stores, method registry, notifications
 ui/                      # launcher surface and (later) views
-services/                # QML services that do I/O (JsonStore, OmarchyMenuSource; later clipboard, …)
+services/                # QML services that do I/O (JsonStore, KaizianMenuSource; later clipboard, …)
 core/*.js                # pure logic, no Qt imports: shared by QML and node tests (module.exports guard)
-                         #   Ranker, Frecency (ref 02 §4, port exactly), OmarchyMenu, RootSearch, Schema, Migrate, Rpc, Paths, Log
+                         #   Ranker, Frecency (ref 02 §4, port exactly), KaizianMenu, RootSearch, Schema, Migrate, Rpc, Paths, Log
 bin/noblerunner              # bash CLI (works from a dev checkout or a marketplace install)
 bin/noblerunner-search       # built flea-search helper (gitignored; bin/build-search builds it from search/)
 search/                  # Rust source of the optional helper; builds into ~/.cache/noblerunner/search-target
@@ -65,7 +65,7 @@ tests/smoke.sh           # live acceptance check against the running shell
 LICENSE, README.md       # marketplace requirements: root license, install/removal instructions
 ```
 
-The shell loads only the manifest's entry points, so the spec, tests and Rust source ride along harmlessly. Every push to the default branch reaches marketplace users on their next `omarchy plugin update`. `omarchy plugin validate .` must pass and the tree may hold no symlinks.
+The shell loads only the manifest's entry points, so the spec, tests and Rust source ride along harmlessly. Every push to the default branch reaches marketplace users on their next `kaizian plugin update`. `kaizian plugin validate .` must pass and the tree may hold no symlinks.
 
 Rules for `core/*.js`: one self-contained file per module (QML `import "x.js"` and node `require` must both work, so a module never imports another one). Expose functions through the `if (typeof module !== "undefined") module.exports = …` guard. QML wires the modules together.
 
@@ -75,9 +75,9 @@ Rules for `core/*.js`: one self-contained file per module (QML `import "x.js"` a
 node --test tests/*.test.js   # unit tests (node's built-in runner; no npm install)
 mise x act@latest -- act push   # run .github/workflows/ci.yml locally in Docker
 tests/smoke.sh               # live checks: doctor, IPC, toggle latency (<100 ms). Shows/hides the launcher, never types.
-omarchy plugin validate .
+kaizian plugin validate .
 
-bin/noblerunner install         # link this checkout into ~/.config/omarchy/plugins, enable it, link CLI into ~/.local/bin
+bin/noblerunner install         # link this checkout into ~/.config/kaizian/plugins, enable it, link CLI into ~/.local/bin
 bin/noblerunner reload          # pick up QML/JS edits (see "Reloading" below)
 bin/noblerunner dev             # reload on every save (needs inotifywait)
 bin/noblerunner uninstall
@@ -89,7 +89,7 @@ noblerunner doctor
 noblerunner setup hyprland              # asks for the key (Alt+Space, Super, Super+Space, Off), writes ~/.config/hypr/noblerunner.lua and requires it from hyprland.lua
 noblerunner setup hyprland --key=super --yes   # the same without questions (alt-space | super | super-space | off)
 
-qs log -n -p "$OMARCHY_PATH/shell" -t 50    # shell log; our lines start with [noblerunner]
+qs log -n -p "$KAIZIAN_PATH/shell" -t 50    # shell log; our lines start with [noblerunner]
 ```
 
 **Reloading.** Quickshell keeps every QML/JS file it has read, keyed by path, for the life of the process, and the shell's inotify watch doesn't follow the symlink into this repo. So editing files in a checkout changes nothing until `noblerunner reload` re-links the plugin under a fresh `org.kaizian.runner.dev-<ns>` path. Always reload, then check `qs log` for QML errors, before concluding a change works. A QML error shows up as "Type X unavailable" plus the real cause on the next line. Names that clash with JS globals (such as `escape`) are "Illegal method name".
@@ -98,11 +98,11 @@ qs log -n -p "$OMARCHY_PATH/shell" -t 50    # shell log; our lines start with [n
 
 Check each of these on the machine instead of assuming it; Kaizian changes often.
 
-- **Hyprland config is Lua** (Hyprland 0.56). `~/.config/hypr/hyprland.lua` `require`s `default.hypr.omarchy` and the user's `hypr.bindings` etc. Bindings use `o.bind("ALT + SPACE", "desc", dispatcher)`. `noblerunner setup hyprland` writes only `~/.config/hypr/noblerunner.lua` and appends one `require("hypr.noblerunner")`. Never edit Kaizian's files.
+- **Hyprland config is Lua** (Hyprland 0.56). `~/.config/hypr/hyprland.lua` `require`s `default.hypr.kaizian` and the user's `hypr.bindings` etc. Bindings use `o.bind("ALT + SPACE", "desc", dispatcher)`. `noblerunner setup hyprland` writes only `~/.config/hypr/noblerunner.lua` and appends one `require("hypr.noblerunner")`. Never edit Kaizian's files.
 - **Hotkey.** Super+Space is the Kaizian menu and Super+Alt+Space is the dock's app grid. `setup hyprland` offers **Alt+Space** (the default), a **Super** tap, **Super+Space** and **Off**. Alt+Space and Super+Space go through `hl.dsp.global("noblerunner:toggle")`, so the plugin's GlobalShortcut fires with no process spawn; the Super tap (`SUPER + SUPER_L`, on release) runs the CLI, because the global dispatch does nothing from inside that bind. The file unbinds the chord it takes, and setup asks before taking a key that something else holds. Never take a key the user did not pick.
-- **IPC.** `omarchy-shell <target> <fn> args…` answers over the shell's socket (needs `socat`), falling back to `qs ipc`. Our target is `noblerunner`. `IpcHandler` (Quickshell.Io; 4.0.x dropped `ShellIpc`) functions must have typed params and return a string.
-- **Theme.** Bind colours to `Commons.Color.menu.*` and sizes to `Style.*`. They follow `omarchy theme set` live; no theme parsing.
-- **App launching.** Use `shell.appLibrary.launch(id, name)`. It goes through `uwsm-app -- gtk-launch`, sends terminal apps to `omarchy-launch-tui`, and shows Kaizian's launch OSD. The shell only provides `appLibrary` to `menu`-kind plugins.
+- **IPC.** `kaizian-shell <target> <fn> args…` answers over the shell's socket (needs `socat`), falling back to `qs ipc`. Our target is `noblerunner`. `IpcHandler` (Quickshell.Io; 4.0.x dropped `ShellIpc`) functions must have typed params and return a string.
+- **Theme.** Bind colours to `Commons.Color.menu.*` and sizes to `Style.*`. They follow `kaizian theme set` live; no theme parsing.
+- **App launching.** Use `shell.appLibrary.launch(id, name)`. It goes through `uwsm-app -- gtk-launch`, sends terminal apps to `kaizian-launch-tui`, and shows Kaizian's launch OSD. The shell only provides `appLibrary` to `menu`-kind plugins.
 - **Terminals and paste.** Alacritty/Ghostty/Kitty need Ctrl+Shift+V (SPEC §5.3). Read the class from `hyprctl activewindow -j`.
 - **Notifications** go to the Kaizian shell's notification service (`org.freedesktop.Notifications`). The bar has a tray widget (SNI).
 - **Snippet expansion** needs the `input` group or a uinput udev rule. Keep it opt-in; `noblerunner doctor` explains it.
@@ -110,7 +110,7 @@ Check each of these on the machine instead of assuming it; Kaizian changes often
 
 ## Status
 
-Renamed **raylinux → oma-launcher → omacast** on 2026-10-19, then **omacast → noblerunner** on 2026-11-01 for the Kaizian plugin marketplace (plugin `org.kaizian.runner`, display name `noblerunner`, CLI `noblerunner`, IPC target `noblerunner`, global shortcut `noblerunner:toggle`, XDG dirs `noblerunner`). Another marketplace submission is called "Oma Cast" and uses IPC target `omacast`. The GitHub repo is still `typecraft-dev/oma-cast`. `core/Paths.js` `legacyMoves` moves the old XDG dirs on first start. `bin/noblerunner install` removes the old plugin links and CLI link, and `setup hyprland` migrates `omacast.lua`. The app icon is Kaizian's logo: glyph `\ue900` in the `omarchy` font, the same one the bar's menu button uses.
+Renamed **raylinux → oma-launcher → omacast** on 2026-10-19, then **omacast → noblerunner** on 2026-11-01 for the Kaizian plugin marketplace (plugin `org.kaizian.runner`, display name `noblerunner`, CLI `noblerunner`, IPC target `noblerunner`, global shortcut `noblerunner:toggle`, XDG dirs `noblerunner`). Another marketplace submission is called "Oma Cast" and uses IPC target `omacast`. The GitHub repo is still `typecraft-dev/oma-cast`. `core/Paths.js` `legacyMoves` moves the old XDG dirs on first start. `bin/noblerunner install` removes the old plugin links and CLI link, and `setup hyprland` migrates `omacast.lua`. The app icon is Kaizian's logo: glyph `\ue900` in the `kaizian` font, the same one the bar's menu button uses.
 
 **Phase 1 (Quickshell build): done**, with the gaps listed below. **Phase 0: done.** Kaizian 4.0.0.alpha, Quickshell 0.3.2, Hyprland 0.56.2.
 

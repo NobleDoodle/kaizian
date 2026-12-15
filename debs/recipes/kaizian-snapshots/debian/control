@@ -1,0 +1,18 @@
+Source: kaizian-snapshots
+Section: admin
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-snapshots
+Architecture: all
+Depends: ${misc:Depends}, kaizian-core, snapper, btrfs-progs, gawk | mawk
+Recommends: kaizian-boot-limine
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
+Description: Kaizian's Btrfs snapshots
+ Snapper's configuration for the root subvolume, the apt snapshot hook's
+ command, and snapshot and factory restore.

@@ -5,9 +5,9 @@ import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
 
-// Visual reference + live playground for omarchy-shell's common UI
-// components. Summon with `omarchy dev ui-preview`, or directly via:
-//   omarchy-shell shell summon omarchy.dev-gallery "{}"
+// Visual reference + live playground for kaizian-shell's common UI
+// components. Summon with `kaizian dev ui-preview`, or directly via:
+//   kaizian-shell shell summon kaizian.dev-gallery "{}"
 //
 // Every section here renders the REAL component (not a copy) so the
 // gallery doubles as a smoke test. When you add a new common component,
@@ -23,7 +23,7 @@ Item {
     closingFromHost = false
     window.visible = true
 
-    // Optional { section: "button" } in the payload lets `omarchy dev
+    // Optional { section: "button" } in the payload lets `kaizian dev
     // ui-preview <section>` open the gallery with the cursor already on
     // a specific component, so iterating on one widget doesn't require
     // scrolling from the top each time. Unknown section names are
@@ -59,7 +59,7 @@ Item {
   // User-initiated close (Esc, window close button). Tell the shell so its
   // openPanelIds map stays consistent and `toggle` works on the next call.
   function requestClose() {
-    if (shell && typeof shell.hide === "function") shell.hide("omarchy.dev-gallery")
+    if (shell && typeof shell.hide === "function") shell.hide("kaizian.dev-gallery")
     else window.visible = false
   }
 
@@ -285,7 +285,7 @@ Item {
 
     onVisibleChanged: {
       if (!visible && !root.closingFromHost && root.shell && typeof root.shell.hide === "function")
-        root.shell.hide("omarchy.dev-gallery")
+        root.shell.hide("kaizian.dev-gallery")
     }
 
     FocusScope {
@@ -459,7 +459,7 @@ Item {
                 + "proportionally. There is no upper clamp. Themes can also pin "
                 + "individual tokens (caption, heading, display, etc.) for stylistic "
                 + "emphasis. The family follows the fontconfig monospace alias \u2014 "
-                + "set it with `omarchy font set <name>`."
+                + "set it with `kaizian font set <name>`."
               color: Qt.darker(root.foreground, 1.5)
               font.family: root.fontFamily
               font.pixelSize: Style.font.bodySmall
@@ -1597,7 +1597,7 @@ Item {
                   width: Style.spacing.dropdownWidth
                   label: "Center anchor"
                   fontFamily: root.fontFamily
-                  options: ["omarchy.clock", "omarchy.weather", "omarchy.power"]
+                  options: ["kaizian.clock", "kaizian.weather", "kaizian.power"]
                   value: root.dropdownDemoValue
                   hasCursor: root.focusSection === "dropdown" && root.selectedIndex === 0
                   onHovered: function(h) {
@@ -1661,7 +1661,7 @@ Item {
                   options: [
                     { value: "Clock", label: "Clock", description: "Time + date display" },
                     { value: "Weather", label: "Weather", description: "Local conditions and forecast" },
-                    { value: "omarchy.power", label: "Power", description: "Charge level + power profile" },
+                    { value: "kaizian.power", label: "Power", description: "Charge level + power profile" },
                     { value: "audio", label: "Audio", description: "Output sink + volume" },
                     { value: "network", label: "Network", description: "Wi-Fi + ethernet status" },
                     { value: "bluetooth", label: "Bluetooth", description: "Paired and nearby devices" },
@@ -1669,7 +1669,7 @@ Item {
                     { value: "Media", label: "Media", description: "Now-playing + transport" },
                     { value: "Workspaces", label: "Workspaces", description: "Hyprland workspace pills" },
                     { value: "system-tray", label: "System tray", description: "StatusNotifierItem icons" },
-                    { value: "omarchy-menu", label: "Kaizian menu", description: "Launcher / system menu" },
+                    { value: "kaizian-menu", label: "Kaizian menu", description: "Launcher / system menu" },
                     { value: "power-profiles", label: "Power profiles", description: "Performance / balanced / saver" },
                     { value: "hardware", label: "Hardware", description: "CPU, GPU, mem utilization" },
                     { value: "notifications", label: "Notifications", description: "Recent notification history" }

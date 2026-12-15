@@ -7,7 +7,7 @@ import "Designs.js" as Designs
 import "designs"
 
 // The side panel: the selected design drawn live on top, then search and the
-// designs as a list. It is what `omarchy-shell lock explore` opens first
+// designs as a list. It is what `kaizian-shell lock explore` opens first
 // (Settings > System > Opens as), and everything else -- settings, the boot
 // screen, the designer -- is one button away in the full explorer.
 //
@@ -223,7 +223,7 @@ BorderSurface {
             avatarVersion: side.service ? side.service.avatarVersion : 0
             inputEnabled: false
             loadBackground: side.shown
-            passwordText: "omarchy"
+            passwordText: "kaizian"
             videoPath: side.service ? side.service.videoPath : ""
             videoPlaying: side.shown
           }
@@ -521,7 +521,7 @@ BorderSurface {
                 avatarVersion: side.service ? side.service.avatarVersion : 0
                 inputEnabled: false
                 loadBackground: side.shown
-                passwordText: "omarchy"
+                passwordText: "kaizian"
                 videoPath: side.service ? side.service.videoPath : ""
                 videoPlaying: false
               }

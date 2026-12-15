@@ -120,7 +120,7 @@ edit_bindings() {
 # where it came from so the window can offer the right action.
 bindings_state() {
   local listed store
-  listed=$(capture omarchy-menu-keybindings --print \
+  listed=$(capture kaizian-menu-keybindings --print \
     | sed -E 's/[[:space:]]+→[[:space:]]+/\t/' \
     | jq -R -s -c 'split("\n")
       | map(select(length > 0) | split("\t")
@@ -143,7 +143,7 @@ bindings_state() {
             canonical: $key,
             description: (if $mine[$key] then $mine[$key].description else .description end),
             command: (if $mine[$key] then $mine[$key].command else "" end),
-            source: (if $mine[$key] then "yours" else "omarchy" end) }] as $live
+            source: (if $mine[$key] then "yours" else "kaizian" end) }] as $live
     | ($live | map(.canonical)) as $liveKeys
     | { added: $added,
         disabled: $disabled,

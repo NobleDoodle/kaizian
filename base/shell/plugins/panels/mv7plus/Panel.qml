@@ -9,8 +9,8 @@ import "Store.js" as Store
 
 Panel {
   id: root
-  moduleName: "omarchy.mv7plus"
-  ipcTarget: "omarchy.mv7plus"
+  moduleName: "kaizian.mv7plus"
+  ipcTarget: "kaizian.mv7plus"
 
   // Items inside the panel's lazily built content, null until it first opens.
   readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
@@ -104,7 +104,7 @@ Panel {
 
   function execCli(args) {
     ctlProc.outputBuffer = ""
-    ctlProc.command = ["omarchy-audio-mv7plus", "--json"].concat(args)
+    ctlProc.command = ["kaizian-audio-mv7plus", "--json"].concat(args)
     ctlProc.running = true
   }
 

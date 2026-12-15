@@ -36,9 +36,8 @@ Rectangle {
   width: parent ? parent.width : 0
   implicitHeight: Math.max(badge.height, texts.implicitHeight, trailingHolder.implicitHeight) + pad * 2
   radius: Local.Palette.cardRadius
+  // A card is its fill: the step off the page is the edge.
   color: Local.Palette.card
-  border.width: Style.spacing.hairline
-  border.color: Local.Palette.divider
 
   // Placed rather than anchored, like every box here whose height is measured
   // from what is inside it.
@@ -55,7 +54,7 @@ Rectangle {
       textFormat: Text.PlainText
       anchors.centerIn: parent
       text: hero.glyph
-      color: Local.Palette.onAccent
+      color: Local.Palette.textOnAccent
       font.family: Local.Palette.fontFamily
       font.pixelSize: Style.font.display
     }

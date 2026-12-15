@@ -590,12 +590,31 @@ hypr_changed() {
   jq -c '(.hypr // {}) | keys' <<<"$(read_store)"
 }
 
+# The tiling layout has a second home. A workspace default saved with
+# kaizian-hyprland-workspace-layout-default (Super + L's default, under
+# ~/.local/state/kaizian/workspace-layouts/default.lua) loads after the user's
+# looknfeel.lua and wins over it, on purpose; so with a tiled default saved, the
+# Layout row wrote looknfeel and nothing changed. That default follows the row
+# instead. A floating default is a choice of its own and is left as it is.
+hypr_layout_default_follow() {
+  local layout=$1 file current
+  file="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layouts/default.lua"
+  [[ $layout =~ ^[a-z]+$ && -f $file ]] || return 0
+  current=$(sed -n 's/.*default = "\([a-z]*\)".*/\1/p' "$file")
+  [[ -n $current && $current != floating && $current != "$layout" ]] || return 0
+  printf 'o.workspace_mode({ default = "%s" })\n' "$layout" | write_file "$file" || die "could not write $file"
+  hyprctl reload >/dev/null 2>&1 || true
+}
+
 hypr_reset() {
   local key=$1
   [[ -n $key ]] || die "no setting given"
 
   local store k
   store=$(read_store)
+  # What the layout goes back to, for the workspace default that follows it.
+  local layout_before
+  layout_before=$(jq -r '(.hyprOriginal // {}) | .layout // empty' <<<"$store")
   if [[ $key == --all ]]; then
     while read -r k; do
       [[ -n $k ]] || continue
@@ -614,6 +633,8 @@ hypr_reset() {
   # edit_store has already re-rendered the managed file; the reload is what
   # makes Hyprland forget the value it is still holding.
   hyprctl reload >/dev/null 2>&1 || true
+  [[ ($key == layout || $key == --all) && -n $layout_before ]] && hypr_layout_default_follow "$layout_before"
+  return 0
 }
 
 # ------------------------------------------------- the ones that are not keys
@@ -654,8 +675,8 @@ extras_set() {
 # by leaf, so Speed scales what is on screen instead of putting Kaizian's
 # stock set back. Still read from files rather than the running config, for
 # the reason above; the managed file is not one of them.
-omarchy_animations() {
-  local source="${OMARCHY_PATH:-/usr/share/omarchy}/default/hypr/looknfeel.lua"
+kaizian_animations() {
+  local source="${KAIZIAN_PATH:-/usr/share/kaizian}/default/hypr/looknfeel.lua"
   python3 -I "$OMACONTROL_LIB/hypr_user.py" animations "$HYPR_DIR" "$source" 2>/dev/null
 }
 
@@ -672,6 +693,7 @@ extras_default() {
     title-bars) echo floating ;;
     title-bar-height) echo 30 ;;
     title-bar-buttons) echo right ;;
+    workspace-swipe-reversed) echo false ;;
     *) return 1 ;;
   esac
 }
@@ -689,8 +711,31 @@ render_title_bars_lua() {
   echo "$lua"
 }
 
+# Kaizian's horizontal swipes (default/hypr/gestures.lua) go the other way: three fingers
+# left for the next workspace and right for the previous one, four fingers taking the window
+# along. Hyprland takes one gesture per fingers and direction, so these are unset first.
+# Left alone when the user turned Kaizian's gestures off (kaizian_default_gestures = false).
+render_swipe_lua() {
+  [[ $(extras_get workspace-swipe-reversed false) == true ]] || return 0
+  cat <<'LUA'
+
+-- Workspace swipes reversed (Settings > Pointer > Touchpad).
+if kaizian_default_gestures ~= false then
+  for _, fingers in ipairs({ 3, 4 }) do
+    hl.gesture({ fingers = fingers, direction = "left", action = "unset" })
+    hl.gesture({ fingers = fingers, direction = "right", action = "unset" })
+  end
+  hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r+1" })) end })
+  hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r-1" })) end })
+  hl.gesture({ fingers = 4, direction = "left", action = function() hl.dispatch(hl.dsp.window.move({ workspace = "r+1" })) end })
+  hl.gesture({ fingers = 4, direction = "right", action = function() hl.dispatch(hl.dsp.window.move({ workspace = "r-1" })) end })
+end
+LUA
+}
+
 render_extras_lua() {
   render_title_bars_lua
+  render_swipe_lua
 
   local speed opaque
   speed=$(extras_get animation-speed 1)
@@ -707,7 +752,7 @@ render_extras_lua() {
   [[ $speed == 1 || -z $speed ]] && return 0
   echo ""
   echo "-- Animation speed: the animations in force, every speed multiplied by $speed."
-  omarchy_animations | while read -r line; do
+  kaizian_animations | while read -r line; do
     awk -v factor="$speed" '
       {
         line = $0

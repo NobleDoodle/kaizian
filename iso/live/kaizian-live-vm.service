@@ -1,0 +1,12 @@
+# Kaizian live session: journal to the serial port in a VM (iso/live/kaizian-live-vm).
+[Unit]
+Description=Kaizian live session: journal to the serial port in a VM
+After=systemd-journald.service
+Before=greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kaizian-live-vm
+
+[Install]
+WantedBy=multi-user.target

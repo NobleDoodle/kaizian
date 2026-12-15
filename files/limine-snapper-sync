@@ -10,14 +10,17 @@
 # initramfs carries crypttab, so a snapshot entry asks for the disk password too.
 # Idempotent, and takes a lock.
 #
-# Also read: /etc/kaizian/cmdline.d/*.conf (kernel parameters added by omarchy-boot-cmdline)
-# and /etc/kaizian/kernel (the kernel to start by default, omarchy-kernel). Every run leaves
+# Also read: /etc/kaizian/cmdline.d/*.conf (kernel parameters added by kaizian-boot-cmdline)
+# and /etc/kaizian/kernel (the kernel to start by default, kaizian-kernel). Every run leaves
 # the bootable snapshots, "<number><TAB><title>", in /var/lib/kaizian/snapshots, which the
 # desktop menu reads: snapper's own list needs root.
 set -uo pipefail
 
 CONF_FILE=/etc/default/kaizian-limine
 LOOK_FILE=/etc/kaizian/limine-look.conf
+# Written by the lock screen's boot screen step (no package owns it): the menu's backdrop and
+# text background in the boot screen's color, laid over the look on every run.
+COLORS_FILE=/etc/kaizian/limine-colors.conf
 # shellcheck disable=SC1090
 [[ -r $CONF_FILE ]] && . "$CONF_FILE"
 : "${ESP:=/boot}" "${TIMEOUT:=1}" "${CMDLINE:=quiet splash}"
@@ -40,7 +43,9 @@ exec 9>/run/limine-snapper-sync.lock
 flock 9
 
 # ---- 1. Limine's EFI binary, also as the firmware's fallback loader --------------------
-EFI_SRC=/usr/local/share/limine/BOOTX64.EFI
+# Where kaizian-boot-limine puts it; the alpha images put it in /usr/local.
+EFI_SRC=/usr/lib/kaizian/limine/BOOTX64.EFI
+[[ -f $EFI_SRC ]] || EFI_SRC=/usr/local/share/limine/BOOTX64.EFI
 if [[ -f $EFI_SRC ]]; then
     for d in EFI/limine EFI/BOOT; do
         mkdir -p "$ESP/$d"
@@ -144,11 +149,28 @@ snapshot_entries() {
 SNAP_OUT=$(snapshot_entries)
 
 # ---- 4. write limine.conf ----------------------------------------------------------------
+# The look, with COLORS_FILE's backdrop and term_background in place of its own (plain
+# RRGGBB values only).
+look() {
+    local backdrop="" term_bg=""
+    if [[ -r $COLORS_FILE ]]; then
+        backdrop=$(sed -nE 's/^backdrop:[[:space:]]*([0-9a-fA-F]{6})[[:space:]]*$/\1/p' "$COLORS_FILE" | head -n 1)
+        term_bg=$(sed -nE 's/^term_background:[[:space:]]*([0-9a-fA-F]{6})[[:space:]]*$/\1/p' "$COLORS_FILE" | head -n 1)
+    fi
+    if [[ -r $LOOK_FILE ]]; then
+        awk -v b="$backdrop" -v t="$term_bg" '
+            /^[[:space:]]*backdrop:/ && b != "" { print "backdrop: " b; next }
+            /^[[:space:]]*term_background:/ && t != "" { print "term_background: " t; next }
+            { print }' "$LOOK_FILE"
+    else
+        echo "interface_branding: Kaizian"
+    fi
+}
 tmp=$ESP/limine.conf.new
 {
     echo "timeout: $TIMEOUT"
     echo "default_entry: 1"
-    if [[ -r $LOOK_FILE ]]; then cat "$LOOK_FILE"; else echo "interface_branding: Kaizian"; fi
+    look
     echo
     echo "/Kaizian"
     emit_boot "${vers[0]}" "$ROOT_SUBVOL" ""
@@ -168,10 +190,34 @@ tmp=$ESP/limine.conf.new
     fi
 } > "$tmp" && mv -f "$tmp" "$ESP/limine.conf"
 
-# //12  2026-12-08 10:11:12  apt transaction  (6.12...) -> 12<TAB>Snapshot 12 (apt transaction · 2026-12-08 10:11)
+# //12  2026-12-08 10:11:12  apt transaction  (6.12...) ->
+# 12<TAB>Snapshot 12 (apt transaction · 2026-12-08 10:11)<TAB>2026-12-08 10:11:12<TAB>single<TAB>apt transaction
+# The menu reads the first two columns; Settings > Storage reads them all (snapper's own
+# list needs root).
 if mkdir -p "$STATE_DIR" && tmp=$(mktemp "$STATE_DIR/.snapshots.XXXXXX"); then
-    sed -nE 's|^//([0-9]+)  ([0-9-]+ [0-9]+:[0-9]+)(:[0-9]+)?  (.*)  \([^()]*\)$|\1\tSnapshot \1 (\4 · \2)|p' <<< "$SNAP_OUT" > "$tmp"
+    line_re='^//([0-9]+)  ([0-9-]+ [0-9]+:[0-9]+)(:[0-9]+)?  (.*)  \([^()]*\)$'
+    while IFS= read -r line; do
+        [[ $line =~ $line_re ]] || continue
+        id=${BASH_REMATCH[1]} short=${BASH_REMATCH[2]} full=${BASH_REMATCH[2]}${BASH_REMATCH[3]} label=${BASH_REMATCH[4]}
+        type=$(xml_field type "$SNAP_DIR/$id/info.xml" | tr -d '\t')
+        desc=$(xml_field description "$SNAP_DIR/$id/info.xml" | tr -d '\t'); desc=${desc:-$label}
+        printf '%s\tSnapshot %s (%s · %s)\t%s\t%s\t%s\n' "$id" "$id" "$label" "$short" "$full" "$type" "$desc"
+    done <<< "$SNAP_OUT" > "$tmp"
     chmod 0644 "$tmp" && mv -f "$tmp" "$STATE_DIR/snapshots"
+fi
+
+# What the snapshots hold on their own, for Settings > Storage (btrfs filesystem du needs
+# root). Counting can take a while on a big disk, so it runs in the background at idle
+# priority, one count at a time; the last answer stays in place until a new one is ready.
+if [[ -d $SNAP_DIR ]] && command -v btrfs >/dev/null && mkdir -p "$STATE_DIR"; then
+    (
+        exec 9>"$STATE_DIR/.snapshots-bytes.lock"
+        flock -n 9 || exit 0
+        bytes=$(timeout 600 nice -n 19 ionice -c 3 btrfs filesystem du -s --raw "$SNAP_DIR" 2>/dev/null | awk 'NR == 2 { print $2 }')
+        [[ $bytes =~ ^[0-9]+$ ]] || exit 0
+        out=$(mktemp "$STATE_DIR/.snapshots-bytes.XXXXXX") || exit 0
+        echo "$bytes" > "$out" && chmod 0644 "$out" && mv -f "$out" "$STATE_DIR/snapshots-bytes"
+    ) </dev/null >/dev/null 2>&1 &
 fi
 
 say "limine.conf updated: kernels=${#vers[@]} snapshots=$(grep -c '^//[0-9]' "$ESP/limine.conf")"

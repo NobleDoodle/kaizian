@@ -5,8 +5,8 @@
 # first touched.
 
 HOME_DIR=${HOME:?}
-SHELL_JSON="${OMARCHY_SHELL_JSON:-$HOME_DIR/.config/omarchy/shell.json}"
-STORE="${OMACONTROL_STORE:-$HOME_DIR/.config/omarchy/omacontrol.json}"
+SHELL_JSON="${KAIZIAN_SHELL_JSON:-$HOME_DIR/.config/kaizian/shell.json}"
+STORE="${OMACONTROL_STORE:-$HOME_DIR/.config/kaizian/omacontrol.json}"
 HYPR_DIR="${OMACONTROL_HYPR_DIR:-$HOME_DIR/.config/hypr}"
 MANAGED_LUA="$HYPR_DIR/omacontrol.lua"
 MANAGED_CONF="$HYPR_DIR/omacontrol.conf"
@@ -128,9 +128,9 @@ read_bounded() {
   exec {pipe}> >(exec >/dev/null 2>&1; stdbuf -o0 head -c "$OMACONTROL_READ_MAX" >"$out"; exec cat)
   reader=$!
   if [[ $how == err ]]; then
-    timeout "$seconds" "$@" >&"$pipe" 2>&1
+    timeout "$seconds" "$@" 1>&"$pipe" 2>&1
   else
-    timeout "$seconds" "$@" >&"$pipe" 2>/dev/null
+    timeout "$seconds" "$@" 1>&"$pipe" 2>/dev/null
   fi
   rc=$?
   exec {pipe}>&-

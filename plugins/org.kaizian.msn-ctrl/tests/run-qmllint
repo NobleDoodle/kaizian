@@ -2,7 +2,7 @@
 set -euo pipefail
 
 plugin_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-shell_root=${OMARCHY_SHELL_ROOT:-/usr/share/omarchy/shell}
+shell_root=${KAIZIAN_SHELL_ROOT:-/usr/share/kaizian/shell}
 qmllint=/usr/lib/qt6/bin/qmllint
 
 [[ -x $qmllint ]] || { echo "qmllint not found: $qmllint" >&2; exit 1; }

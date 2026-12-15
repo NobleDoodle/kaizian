@@ -8,7 +8,7 @@ function countryCode(value) {
 
 // weather.json holds
 // {"name": ..., "latitude": ..., "longitude": ..., "country": ...} (see
-// omarchy-weather-location, which owns the format). Missing, blank, or
+// kaizian-weather-location, which owns the format). Missing, blank, or
 // unparseable means the location is auto-detected (see isAutoLocation).
 function parseLocationFile(raw) {
   var unset = { name: "", latitude: null, longitude: null, country: "" }
@@ -31,14 +31,14 @@ function parseLocationFile(raw) {
 }
 
 // True when weather.json names no place: the panel then reports for wherever
-// geo.omarchy.org places this network.
+// kaizian-geolocate places this network.
 function isAutoLocation(state) {
   var s = state || {}
   return String(s.name || "") === "" && (s.latitude === null || s.latitude === undefined)
 }
 
 // The location to report for: the stored one, or with none stored, the one
-// geo.omarchy.org detected. geo.omarchy.org answers in weather.json's shape, so
+// kaizian-geolocate detected. kaizian-geolocate answers in weather.json's shape, so
 // both come from parseLocationFile.
 function effectiveLocation(configured, detected) {
   return isAutoLocation(configured) && detected ? detected : configured

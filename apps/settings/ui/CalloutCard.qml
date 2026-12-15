@@ -24,9 +24,9 @@ Rectangle {
 
   implicitHeight: Math.max(body.implicitHeight, mark.implicitHeight) + Style.space(28)
   radius: Local.Palette.cardRadius
-  color: Local.Palette.washOf(card.tone, 0.10)
-  border.width: Style.spacing.hairline
-  border.color: Local.Palette.washOf(card.tone, 0.38)
+  // The wash alone says where it stops: an edge in the tone as well drew a
+  // second, louder box round it.
+  color: Local.Palette.washOf(card.tone, 0.12)
 
   // The search takes what does not match off the page rather than dimming it,
   // so a box that sat through every search would read as the filter being

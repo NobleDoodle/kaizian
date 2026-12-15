@@ -1,5 +1,5 @@
 {
-  "name": "omarchy",
+  "name": "kaizian",
   "private": true,
   "type": "module",
   "description": "Kaizian's defaults for pi: web_fetch, web_search, the Kaizian mark behind a new session, the folder in the editor border and a one-line footer",

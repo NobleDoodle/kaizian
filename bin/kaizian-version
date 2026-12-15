@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# kaizian:summary=Print the installed Kaizian version
+
 # kaizian-version: print the Kaizian release this machine runs (0.1.1-alpha).
 # From /etc/kaizian/version, or for images older than that file, os-release.
 v=""

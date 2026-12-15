@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# kaizian:summary=Show or change the package channel this machine follows
+# kaizian:args=[current|list|set <stable|test|dev>]
+# kaizian:examples=kaizian channel | kaizian channel list | kaizian channel set test
+# kaizian:requires-sudo=true
+
 # kaizian-channel: which Kaizian package channel this machine follows.
 #
 #   kaizian-channel [current]              print the channel: stable, test or dev
