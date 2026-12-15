@@ -15,14 +15,16 @@
 #   ROOTFS_REUSE=1 iso/build.sh   reuse out/rootfs.squashfs instead of rebuilding it
 #   KAIZIAN_CHANNEL=dev|test|stable   the channel the image installs Kaizian's packages from
 #                                 (default stable); the ISO build builds no package
-#   LIVE_SESSION=1 iso/build.sh   also build the live session ("Try Kaizian" in the boot
-#                                 menu, iso/LIVE-SESSION.md); the install entry stays the default
+#   LIVE_SESSION=0 iso/build.sh   leave out the live session ("Try Kaizian" in the boot menu,
+#                                 iso/LIVE-SESSION.md), built by default; the install entry
+#                                 stays the default entry
 set -Eeuo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 OUT=${1:-$REPO/out}
 ISO_MEM=${ISO_MEM:-3g}
 SUITE=${SUITE:-trixie}
+LIVE_SESSION=${LIVE_SESSION:-1}
 MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
 KAIZIAN_CACHE=${KAIZIAN_CACHE:-}
 [[ -n $KAIZIAN_CACHE || ! -d $REPO/out/cache ]] || KAIZIAN_CACHE=$REPO/out/cache
@@ -66,7 +68,7 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     fi
     [[ -n $APT_PROXY ]] && cache_args+=(-e APT_PROXY="$APT_PROXY")
     [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && cache_args+=(-e KAIZIAN_BUILD_PROXY="$KAIZIAN_BUILD_PROXY")
-    [[ ${LIVE_SESSION:-} == 1 ]] && cache_args+=(-e LIVE_SESSION=1)
+    cache_args+=(-e LIVE_SESSION="$LIVE_SESSION")
     echo "Building inside debian:$SUITE with $(basename "$engine"), memory cap $ISO_MEM, chroot in $work_host..."
     # Host networking: Kaizian's firewall leaves bridged containers without a network.
     # tests/fenced-build.sh names another network (KAIZIAN_BUILD_NET) and its proxy.
@@ -82,7 +84,7 @@ export DEBIAN_FRONTEND=noninteractive
 [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && export {http,https,HTTP,HTTPS}_proxy="$KAIZIAN_BUILD_PROXY" && APT_PROXY=${APT_PROXY:-$KAIZIAN_BUILD_PROXY}
 [[ -n ${APT_PROXY:-} ]] && export http_proxy="$APT_PROXY"
 command -v lb >/dev/null || { apt-get update -qq && apt-get install -y -qq --no-install-recommends live-build ca-certificates >/dev/null; }
-if [[ ${LIVE_SESSION:-} == 1 ]] && ! command -v mksquashfs >/dev/null; then
+if [[ $LIVE_SESSION == 1 ]] && ! command -v mksquashfs >/dev/null; then
     apt-get update -qq && apt-get install -y -qq --no-install-recommends squashfs-tools >/dev/null
 fi
 
@@ -199,7 +201,7 @@ tar -C "$REPO" --null -T "$OUT/iso-src.list" -cf - | tar -C "$inc/opt/kaizian-in
 mkdir -p config/includes.binary/kaizian
 cp "$OUT/rootfs.squashfs" "$OUT/rootfs.info" config/includes.binary/kaizian/
 # The live session (opt-in): a small layer stacked on the same image, its kernel and initramfs.
-if [[ ${LIVE_SESSION:-} == 1 ]]; then
+if [[ $LIVE_SESSION == 1 ]]; then
     "$REPO/iso/live/build-layer.sh" "$OUT/rootfs.squashfs" config/includes.binary/kaizian
 fi
 install -D -m 0755 "$REPO/iso/kaizian-launch" "$inc/usr/local/bin/kaizian-launch"

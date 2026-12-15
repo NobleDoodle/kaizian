@@ -1,9 +1,9 @@
 # Live session (ROADMAP 5B spike)
 
 A "Try Kaizian" boot entry starts the real desktop from the ISO, without touching a disk,
-with "Install Kaizian" one click away. It is opt-in for now: build with
-`LIVE_SESSION=1 iso/build.sh`. An ISO built without it is the same as before, and the boot
-menu hides the Try entries when their files are not on the medium.
+with "Install Kaizian" one click away. Every ISO carries it; `LIVE_SESSION=0 iso/build.sh`
+leaves it out, and the boot menu hides the Try entries when their files are not on the
+medium.
 
 ## How it boots
 
@@ -107,7 +107,7 @@ prints `KAIZIAN-LIVE-BOOTED`; the session logs `KAIZIAN-LIVE-SESSION-UP`.
 On the server, in a checkout of this branch (or after the merge into dev):
 
 ```
-LIVE_SESSION=1 ROOTFS_REUSE=1 iso/build.sh      # reuses out/rootfs.squashfs; look for "live layer:" in the output
+ROOTFS_REUSE=1 iso/build.sh                     # reuses out/rootfs.squashfs; look for "live layer:" in the output
 xorriso -indev out/kaizian-$(date +%Y%m%d).iso -find /kaizian -exec lsdl
 ```
 
