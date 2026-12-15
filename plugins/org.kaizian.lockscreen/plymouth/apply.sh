@@ -70,11 +70,17 @@ case $target in
   *) [[ $target =~ ^[a-z0-9-]{1,32}$ ]] ;;
 esac || { echo "Refusing boot screen target: $target" >&2; exit 1; }
 
+# Where the apply is, for the shell (Settings shows it): one line on stdout
+# just before the password dialog; install-root.sh prints the next once it
+# runs, which is once the password has been accepted.
+phase() { echo "kaizian-boot-phase $1"; }
+
 state_dir="$HOME/.local/state/kaizian"
 state_file="$state_dir/lockscreen-boot"
 mkdir -p "$state_dir"
 
 if [[ $target == stock && -f /usr/share/plymouth/themes/kaizian/kaizian.plymouth ]]; then
+  phase password
   pkexec bash "$here/install-root.sh" kaizian-stock < /dev/null
   echo stock > "$state_file"
   rm -f "$state_dir/lockscreen-boot-preview.png"
@@ -89,6 +95,7 @@ if [[ $target == stock ]]; then
   fi
   stock_tar=$(pack_theme "$stock_dir")
   trap 'rm -f "$stock_tar"' EXIT
+  phase password
   pkexec bash "$here/install-root.sh" stock < "$stock_tar"
   echo stock > "$state_file"
   rm -f "$state_dir/lockscreen-boot-preview.png"
@@ -182,6 +189,7 @@ theme_bg=$(awk -F= '/^[[:space:]]*background[[:space:]]*=/ {v=$2; gsub(/[[:space
 
 theme_tar=$(pack_theme "$staging")
 trap 'rm -rf "$staging" "$theme_tar"' EXIT
+phase password
 if addon_capable; then
   pkexec bash "$here/install-root.sh" addon "$theme_bg" < "$theme_tar"
 else

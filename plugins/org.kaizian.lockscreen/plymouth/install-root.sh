@@ -44,6 +44,8 @@ fi
 caller_uid=${PKEXEC_UID:-${SUDO_UID:-}}
 [[ $caller_uid =~ ^[0-9]+$ && $caller_uid != 0 ]] ||
   { echo "Cannot tell which account asked for this (no PKEXEC_UID)" >&2; exit 1; }
+# Past the password dialog: the shell shows the rest as being applied.
+echo "kaizian-boot-phase applying"
 
 theme_root=/usr/share/plymouth/themes
 quit_dropin=/etc/systemd/system/plymouth-quit.service.d/kaizian-lockscreen.conf

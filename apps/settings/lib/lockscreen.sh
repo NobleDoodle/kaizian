@@ -73,6 +73,14 @@ lockscreen_state() {
   rm -rf "$dir"
 }
 
+# Only the plugin's status, for the page to follow a boot screen apply (about a
+# minute) once a second without asking the other sixteen each time.
+lockscreen_status() {
+  local st
+  st=$(lockscreen_get status)
+  jq -c -e 'select(type == "object" and has("design"))' <<<"$st" 2>/dev/null || echo '{"available":false}'
+}
+
 lockscreen_call() {
   local fn=${1:-} w known=0
   for w in $LOCKSCREEN_CALLS; do [[ $w == "$fn" ]] && known=1; done
@@ -84,7 +92,8 @@ lockscreen_call() {
 lockscreen_cmd() {
   case ${1:-} in
     state) lockscreen_state ;;
+    status) lockscreen_status ;;
     call) shift; lockscreen_call "$@" ;;
-    *) die "usage: omacontrol lockscreen state | call <function> [args...]" ;;
+    *) die "usage: omacontrol lockscreen state | status | call <function> [args...]" ;;
   esac
 }

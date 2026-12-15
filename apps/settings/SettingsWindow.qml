@@ -146,6 +146,36 @@ Item {
     onTriggered: root.reloadLockscreen()
   }
 
+  // A boot screen change runs in the lock screen's shell for about a minute
+  // (snapshot, password, rebuild): while it does, the page follows its status
+  // once a second, and reads everything again when it has ended. The state is
+  // the shell's, so a window opened mid-change picks it up from there.
+  readonly property bool lockscreenBootBusy: {
+    var s = root.lockscreenState && root.lockscreenState.status ? root.lockscreenState.status : {}
+    return s.bootApplying === true || ["snapshot", "preparing", "password", "applying"].indexOf(String(s.bootPhase || "")) !== -1
+  }
+  Timer {
+    interval: 1000
+    repeat: true
+    running: root.shown && root.lockscreenBootBusy && String(root.pageId).indexOf("lockscreen") === 0
+    onTriggered: if (!lockscreenStatusProc.running && !readLockscreenProc.running) lockscreenStatusProc.running = true
+  }
+  Process {
+    id: lockscreenStatusProc
+    command: ["bash", root.helperPath, "lockscreen", "status"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var s
+        try { s = JSON.parse(text) } catch (_e) { return }
+        if (!s || s.available === false) { root.reloadLockscreen(); return }
+        var next = Object.assign({}, root.lockscreenState)
+        next.status = s
+        root.lockscreenState = next
+        if (!root.lockscreenBootBusy) root.reloadLockscreen()
+      }
+    }
+  }
+
   // Mute and volume are the server's, not this window's: the media keys, the
   // bar widget and any other panel move them too. While the Audio page is up,
   // PulseAudio's event stream is followed directly so the switches and sliders

@@ -229,6 +229,39 @@ is "on: Kaizian's left/right swipes are unset and go the other way" "2 1 1" \
 om reset workspace-swipe-reversed >/dev/null 2>&1
 is "reset: Kaizian's own swipes again" "0" "$(grep -c 'Workspace swipes reversed' "$lua" 2>/dev/null || true)"
 
+echo "== Lock screen: a boot screen change, as the lock screen reports it"
+# The page follows a change through the plugin's own status (bootPhase and the rest),
+# reading only that once a second while one runs; nothing is read from a file.
+cat >"$T/bin/kaizian-shell" <<SH
+#!/bin/bash
+[[ \$1 == lock ]] || exit 1
+shift
+echo "\$*" >>"$T/lock-calls"
+case \$1 in
+  status) cat "$T/lock-status" ;;
+  designs) echo '[{"id":"aurora","name":"Aurora"}]' ;;
+  useBoot) echo ok ;;
+  *) echo "" ;;
+esac
+SH
+chmod +x "$T/bin/kaizian-shell"
+echo '{"design":"aurora","boot":"follow","bootApplying":true,"bootPhase":"password","bootPhaseTarget":"snapshot:aurora","bootPhaseError":"","bootPhaseAt":1790000000000}' >"$T/lock-status"
+is "status alone, with the phase" '["password","snapshot:aurora",true]' \
+  "$(om lockscreen status | jq -c '[.bootPhase, .bootPhaseTarget, .bootApplying]')"
+is "the whole page carries it too" '["password","Aurora"]' \
+  "$(om lockscreen state | jq -c '[.status.bootPhase, .designs[0].name]')"
+echo '{"design":"aurora","boot":"follow","bootApplying":false,"bootPhase":"failed","bootPhaseTarget":"snapshot:aurora","bootPhaseError":"The password dialog was dismissed.","bootPhaseAt":1790000000000}' >"$T/lock-status"
+is "a failure and its reason" '["failed","The password dialog was dismissed."]' \
+  "$(om lockscreen status | jq -c '[.bootPhase, .bootPhaseError]')"
+echo 'locked' >"$T/lock-status"
+is "the stock lock's status is no status" '{"available":false}' "$(om lockscreen status)"
+rm -f "$T/lock-calls"
+OMACONTROL_WRITE=1 om lockscreen call useBoot follow >/dev/null
+OMACONTROL_WRITE=1 om lockscreen call noteBootSnapshotFailed x >/dev/null 2>&1
+OMACONTROL_WRITE=1 om lockscreen call status >/dev/null 2>&1
+is "useBoot goes through, the service's own calls do not" "useBoot follow" "$(cat "$T/lock-calls")"
+stub kaizian-shell 'exit 1'
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086

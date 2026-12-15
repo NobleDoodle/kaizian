@@ -2218,6 +2218,63 @@ echo "$out"
   property string bootApplyTarget: ""
   property string bootApplied: ""  // last installed twin, "" = stock/untouched
   property int bootAppliedVersion: 0
+
+  // Where a boot screen change is, start to end, for Settings (it reads this
+  // through the IPC status, so it is right however often the window is closed
+  // and opened again): "snapshot" while the explorer grabs the lock design,
+  // "preparing" while apply.sh builds the theme, "password" while pkexec asks,
+  // "applying" once root is installing it; "done" or "failed" when it ends,
+  // failed with bootPhaseError, a short reason. bootPhaseTarget is what is
+  // being applied, bootPhaseAt when the phase began (ms since the epoch).
+  property string bootPhase: ""
+  property string bootPhaseTarget: ""
+  property string bootPhaseError: ""
+  property double bootPhaseAt: 0
+  // A snapshot being taken is a change under way as much as a rebuild is.
+  readonly property bool bootBusy: bootApplying || bootPhase === "snapshot"
+
+  function setBootPhase(phase, target, error) {
+    bootPhase = phase
+    if (target !== undefined) bootPhaseTarget = String(target)
+    bootPhaseError = String(error || "")
+    bootPhaseAt = Date.now()
+    if (phase === "snapshot") bootSnapshotWatch.restart()
+    else bootSnapshotWatch.stop()
+  }
+
+  // The explorer's snapshot flow, as it goes (see Explorer.qml snapshotAndApply).
+  function noteBootSnapshot(id) {
+    if (!bootApplying) setBootPhase("snapshot", "snapshot:" + id)
+  }
+  function noteBootSnapshotFailed(reason) {
+    if (bootPhase !== "snapshot") return
+    setBootPhase("failed", undefined, reason)
+    logEvent("boot-snapshot-failed " + reason)
+  }
+
+  // A snapshot that never ends (the explorer could not be built, say) must
+  // not leave Settings saying it is being taken.
+  Timer {
+    id: bootSnapshotWatch
+    interval: 60000
+    onTriggered: root.noteBootSnapshotFailed("The snapshot of the lock screen design was not taken.")
+  }
+
+  // The reason Settings shows for a failed apply: what pkexec's exit says when
+  // the password was what stopped it, else the first line of the error.
+  function bootFailureReason(exitCode, stderrText) {
+    if (bootPhase === "password" && exitCode === 126) return "The password dialog was dismissed."
+    if (bootPhase === "password" && exitCode === 127) return "The password was not accepted."
+    if (exitCode === 124 || exitCode === 137) return "It took longer than 20 minutes and was stopped."
+    var lines = String(stderrText || "").split("\n").map(function(l) { return l.trim() })
+      .filter(function(l) { return l.length > 0 })
+    // update-initramfs' warnings and notes come ahead of the error itself.
+    var real = lines.filter(function(l) { return !/^[WI]: /.test(l) })
+    var first = real.length > 0 ? real[0] : (lines.length > 0 ? lines[0] : "")
+    if (first.length > 160) first = first.substring(0, 157) + "..."
+    return first.length > 0 ? first : "It stopped with exit code " + exitCode + "."
+  }
+
   readonly property string bootTarget: {
     if (bootSetting === "stock") return "stock"
     if (bootSetting === "theme") return "theme"
@@ -2257,7 +2314,7 @@ echo "$out"
   // on a lock design without a Plymouth twin needs a snapshot of the design,
   // which the explorer takes in the background and then applies.
   function useBoot(value) {
-    if (bootApplying || !setBoot(value)) return false
+    if (bootBusy || !setBoot(value)) return false
     if (bootSetting === "follow" && bootTarget.length === 0) {
       bootResnapshotRequested(designId, false)
       return true
@@ -2276,13 +2333,23 @@ echo "$out"
     if (!force && target === bootApplied) return
     bootApplying = true
     bootApplyTarget = target
-    bootApplyProc.command = Bounded.run(["env", "BOOT_CLIP_SECONDS=" + bootClipSeconds, "BOOT_SHUTDOWN=" + bootShutdown, "bash", pluginDir + "/plymouth/apply.sh", target], { deadline: 1200, cap: 1048576 })
+    setBootPhase("preparing", target)
+    bootApplyProc.command = Bounded.run(["env", "BOOT_CLIP_SECONDS=" + bootClipSeconds, "BOOT_SHUTDOWN=" + bootShutdown, "bash", pluginDir + "/plymouth/apply.sh", target], { deadline: 1200, line: 4096 })
     bootApplyProc.running = true
   }
 
   Process {
     id: bootApplyProc
-    stdout: StdioCollector { }
+    // apply.sh says when it hands over to pkexec, and install-root.sh when
+    // it has been let in: the rest of what they print is not for the shell.
+    // Read line by line (Bounded's line mode): a total cap goes through
+    // head -c, which holds every line back until the apply has ended.
+    stdout: SplitParser {
+      onRead: function(line) {
+        var m = /^kaizian-boot-phase (password|applying)$/.exec(String(line).trim())
+        if (m && root.bootApplying) root.setBootPhase(m[1])
+      }
+    }
     stderr: StdioCollector {
       id: bootApplyErr
       waitForEnd: true
@@ -2291,10 +2358,13 @@ echo "$out"
       root.bootApplying = false
       if (exitCode === 0) {
         root.bootApplied = root.bootApplyTarget === "stock" ? "" : root.bootApplyTarget
+        root.setBootPhase("done", root.bootApplyTarget)
         root.logEvent("boot-applied=" + (root.bootApplied.length > 0 ? root.bootApplied : "stock"))
       } else {
-        root.logEvent("boot-apply-failed=" + exitCode)
-        console.warn("lockscreen: plymouth apply failed:", String(bootApplyErr.text || "").trim())
+        var err = String(bootApplyErr.text || "").trim()
+        root.setBootPhase("failed", root.bootApplyTarget, root.bootFailureReason(exitCode, err))
+        root.logEvent("boot-apply-failed=" + exitCode + " " + root.bootPhaseError)
+        console.warn("lockscreen: plymouth apply failed:", err)
       }
     }
   }
@@ -2362,6 +2432,8 @@ echo "$out"
   // change moved the wallpaper and colors, so the explorer has to take a
   // fresh snapshot (which also carries the entry geometry).
   signal bootResnapshotRequested(string designId, bool persist)
+  // However it was asked for, a snapshot is the first step of a change.
+  onBootResnapshotRequested: function(designId) { noteBootSnapshot(designId) }
   signal exploreTabRequested(string tab)
   signal exploreViewRequested(string view)
 
@@ -2719,10 +2791,11 @@ echo "$out"
     }
     bootApplying = true
     bootApplyTarget = "snapshot:" + id
+    setBootPhase("preparing", bootApplyTarget)
     bootApplyProc.command = Bounded.run(["env", "BOOT_CLIP_SECONDS=0", "BOOT_SHUTDOWN=" + bootShutdown,
       "SNAPSHOT_ENTRY=" + String(entryRect || ""),
       "SNAPSHOT_ENTRY_EXTRA=" + String(extraRects || ""),
-      "bash", pluginDir + "/plymouth/apply.sh", "snapshot:" + id], { deadline: 1200, cap: 1048576 })
+      "bash", pluginDir + "/plymouth/apply.sh", "snapshot:" + id], { deadline: 1200, line: 4096 })
     bootApplyProc.running = true
     logEvent("boot-snapshot=" + id + (persist ? "" : " (follow)"))
   }
@@ -4860,6 +4933,8 @@ echo "$out"
       function setBoot(value) { return root.setBoot(value) }
       function applyBoot(force, explicitTarget) { return root.applyBoot(force, explicitTarget) }
       function applyBootSnapshot(id, persist, entryRect, extraRects) { return root.applyBootSnapshot(id, persist, entryRect, extraRects) }
+      function noteBootSnapshot(id) { return root.noteBootSnapshot(id) }
+      function noteBootSnapshotFailed(reason) { return root.noteBootSnapshotFailed(reason) }
       function setBootResync(on) { return root.setBootResync(on) }
       function refreshBootPreviews() { return root.refreshBootPreviews() }
       function setBootClipSeconds(n) { return root.setBootClipSeconds(n) }
@@ -5014,6 +5089,10 @@ echo "$out"
         boot: root.bootSetting,
         bootApplied: root.bootApplied,
         bootApplying: root.bootApplying,
+        bootPhase: root.bootPhase,
+        bootPhaseTarget: root.bootPhaseTarget,
+        bootPhaseError: root.bootPhaseError,
+        bootPhaseAt: root.bootPhaseAt,
         unlock: root.unlockAnimation,
         unlockMs: root.unlockDuration,
         unlockAnimated: root.unlockAnimated,
@@ -5277,13 +5356,13 @@ echo "$out"
     }
 
     function setBoot(value: string): string {
-      if (root.bootApplying) return "busy"
+      if (root.bootBusy) return "busy"
       return root.setBoot(value) ? "ok" : "unknown-boot"
     }
 
     // Record a boot choice and apply it now (Settings' boot screen row).
     function useBoot(value: string): string {
-      if (root.bootApplying) return "busy"
+      if (root.bootBusy) return "busy"
       return root.useBoot(value) ? "ok" : "unknown-boot"
     }
 

@@ -773,6 +773,7 @@ Item {
     }
     root.snapshotBusy = true
     snapshotHost.designId = sid
+    if (typeof root.service.noteBootSnapshot === "function") root.service.noteBootSnapshot(sid)
     // One pass per distinct monitor size, the snapshot screen's first: its
     // capture is the main one, the fallback for a head no capture matches.
     root.snapshotPass = 0
@@ -812,7 +813,7 @@ Item {
     // The folder through safe-paths, and no link left where a grab is saved
     // (saveToFile writes through one).
     onExited: function(code) {
-      if (code !== 0) { root.snapshotAbort(); return }
+      if (code !== 0) { root.snapshotAbort("The folder for the snapshot could not be prepared."); return }
       snapshotRenderTimer.restart()
     }
   }
@@ -851,7 +852,7 @@ Item {
         var saved = result && result.saveToFile(path)
         if (root.service) root.service.logEvent("snapshot-grab " + id + root.snapshotSuffix + (saved ? " ok rect=" + rect : " save-failed"))
         // A failed extra pass just leaves that monitor on the primary capture.
-        if (!saved) { if (pass > 0) root.snapshotApply(); else root.snapshotAbort(); return }
+        if (!saved) { if (pass > 0) root.snapshotApply(); else root.snapshotAbort("The snapshot could not be saved."); return }
         if (pass === 0) root.snapshotRect = rect
         else if (rect !== "")
           root.snapshotExtraRects += (root.snapshotExtraRects === "" ? "" : ";") + root.snapshotPassSize.key + "=" + rect
@@ -868,7 +869,7 @@ Item {
       if (!grabOk && pass > 0) { root.snapshotApply(); return }
       if (!grabOk) {
         var deferredPersist = root.snapshotPersist
-        root.snapshotAbort()
+        root.snapshotAbort("The snapshot is taken the next time the explorer opens: open Boot screen designs once and it is applied then.")
         if (root.service) root.service.logEvent("snapshot-grab-deferred " + id)
         // Never-shown window: park the request for the next open and say so.
         if (!root.pendingResnapshot) {
@@ -897,13 +898,16 @@ Item {
   }
 
   // Ends a flow without applying; a request that came in meanwhile runs now.
-  function snapshotAbort() {
+  // A reason, when the flow failed rather than gave way, goes to Settings.
+  function snapshotAbort(reason) {
     root.snapshotBusy = false
     root.snapshotPass = 0
     root.snapshotPasses = []
     var q = root.snapshotQueued
     root.snapshotQueued = null
     if (q) root.snapshotAndApply(q.id, q.persist)
+    else if (reason && root.service && typeof root.service.noteBootSnapshotFailed === "function")
+      root.service.noteBootSnapshotFailed(String(reason))
   }
 
   function snapshotApply() {
