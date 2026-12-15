@@ -106,6 +106,17 @@ Ui.SectionBody {
       onPicked: function(v) { page.app.lockscreenCall("setBootClock", [v]) }
     }
 
+    // The shell keeps the boot screen in step with the desktop on its own,
+    // each time behind a password prompt and a rebuild (Service.qml
+    // maybeResyncBoot): this is the one switch for both triggers.
+    Ui.SwitchRow {
+      label: "Rebuild when the theme or wallpaper changes"
+      description: "Redraws the boot screen in the new colors, and retakes a snapshot boot screen. Each time asks for your password."
+      enabled: !page.busy
+      checked: page.status.bootResync !== false
+      onRequested: function(next) { page.app.lockscreenCall("setBootResync", [next ? "on" : "off"]) }
+    }
+
     Ui.ActionRow {
       label: "Boot screen designs"
       description: "Snapshots, video boot screens and boot layouts of your own."

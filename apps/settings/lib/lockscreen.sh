@@ -16,7 +16,7 @@ LOCKSCREEN_CALLS=" lock explore explorePanel exploreFull exploreTab openDesigner
   setReduceMotion setSize setLanguage setFieldItem setInputMonitor
   setKeepDisplayOn setBlankDelay setWakeGrace setPowerActions setMediaControls setAwayReport
   setFaceStart setFingerprintInDark setLockOnKeyRemoval setWakeOnKeyInsert
-  setBoot useBoot setBootShutdown setBootClock
+  setBoot useBoot setBootShutdown setBootClock setBootResync
   pickAvatar clearAvatar resetAvatar pickVideo clearVideo pickSting clearSting newClipDesign "
 
 # Replies are a line or a small JSON document from the shell; read directly (capture's

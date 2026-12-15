@@ -3000,7 +3000,7 @@ Item {
 
                     Text {
                       anchors.verticalCenter: parent.verticalCenter
-                      text: root.tr("Re-apply when the Kaizian theme changes")
+                      text: root.tr("Re-apply when the theme or wallpaper changes")
                       color: root.foreground
                       font.family: root.fontFamily
                       font.pixelSize: Style.font.caption

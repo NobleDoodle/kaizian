@@ -240,14 +240,14 @@ echo "\$*" >>"$T/lock-calls"
 case \$1 in
   status) cat "$T/lock-status" ;;
   designs) echo '[{"id":"aurora","name":"Aurora"}]' ;;
-  useBoot) echo ok ;;
+  useBoot|setBootResync) echo ok ;;
   *) echo "" ;;
 esac
 SH
 chmod +x "$T/bin/kaizian-shell"
-echo '{"design":"aurora","boot":"follow","bootApplying":true,"bootPhase":"password","bootPhaseTarget":"snapshot:aurora","bootPhaseError":"","bootPhaseAt":1790000000000}' >"$T/lock-status"
-is "status alone, with the phase" '["password","snapshot:aurora",true]' \
-  "$(om lockscreen status | jq -c '[.bootPhase, .bootPhaseTarget, .bootApplying]')"
+echo '{"design":"aurora","boot":"follow","bootApplying":true,"bootPhase":"password","bootPhaseTarget":"snapshot:aurora","bootPhaseError":"","bootPhaseAt":1790000000000,"bootResync":false}' >"$T/lock-status"
+is "status alone, with the phase and the rebuild switch" '["password","snapshot:aurora",true,false]' \
+  "$(om lockscreen status | jq -c '[.bootPhase, .bootPhaseTarget, .bootApplying, .bootResync]')"
 is "the whole page carries it too" '["password","Aurora"]' \
   "$(om lockscreen state | jq -c '[.status.bootPhase, .designs[0].name]')"
 echo '{"design":"aurora","boot":"follow","bootApplying":false,"bootPhase":"failed","bootPhaseTarget":"snapshot:aurora","bootPhaseError":"The password dialog was dismissed.","bootPhaseAt":1790000000000}' >"$T/lock-status"
@@ -257,9 +257,11 @@ echo 'locked' >"$T/lock-status"
 is "the stock lock's status is no status" '{"available":false}' "$(om lockscreen status)"
 rm -f "$T/lock-calls"
 OMACONTROL_WRITE=1 om lockscreen call useBoot follow >/dev/null
+OMACONTROL_WRITE=1 om lockscreen call setBootResync off >/dev/null
 OMACONTROL_WRITE=1 om lockscreen call noteBootSnapshotFailed x >/dev/null 2>&1
 OMACONTROL_WRITE=1 om lockscreen call status >/dev/null 2>&1
-is "useBoot goes through, the service's own calls do not" "useBoot follow" "$(cat "$T/lock-calls")"
+is "useBoot and setBootResync go through, the service's own calls do not" "useBoot follow|setBootResync off" \
+  "$(paste -sd'|' "$T/lock-calls")"
 stub kaizian-shell 'exit 1'
 
 echo "== Removed, and not coming back"

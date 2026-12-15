@@ -5093,6 +5093,7 @@ echo "$out"
         bootPhaseTarget: root.bootPhaseTarget,
         bootPhaseError: root.bootPhaseError,
         bootPhaseAt: root.bootPhaseAt,
+        bootResync: root.bootResync,
         unlock: root.unlockAnimation,
         unlockMs: root.unlockDuration,
         unlockAnimated: root.unlockAnimated,
