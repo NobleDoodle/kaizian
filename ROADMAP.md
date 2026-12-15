@@ -177,7 +177,7 @@ Goal: Kaizian builds, installs and runs with nothing fetched from, called on or 
 ## Phase 3 — Kaizian's Own Packages *(Next)*
 
 ### 3A Kaizian's Own Packages
-Kaizian's own files become packages in the signed repo, so updates and the install on Debian (Phase 7) deliver them. The ISO does not install them: it copies the same files into place, and [debs/check-system.sh](debs/check-system.sh) checks that the packages install exactly what the image copies.
+Kaizian's own files become packages in the signed repo, so updates and the install on Debian (Phase 7) deliver them. The image installs them from the channel's repository (below), and [debs/check-system.sh](debs/check-system.sh) checks that the packages install exactly what the image's own steps produce.
 
 | Package | Contents |
 |---|---|
@@ -267,11 +267,11 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 - [ ] **Live-session rules:** no Factory Restore, snapshots or channel changes; a clear note that changes are lost at shutdown; enough memory checked at boot, with a warning on small VMs.
 
 ### 5C ISO Built from the Signed Repo
-- [ ] **Sources** (decided 2026-12-14): the image build pulls from Debian and Kaizian's repository; from upstream only what Kaizian does not change, pinned (checksum, commit or key fingerprint): Brave Origin, Mozilla and mise from their repositories, LocalSend's `.deb`, fonts, icon sets, Limine, Voxtype. Kaizian's own files are copied from the tree, not installed from its packages (3A). Installing from the ISO stays offline.
+- [ ] **Sources** (decided 2026-12-14): the image build pulls from Debian and Kaizian's repository; from upstream only what Kaizian does not change, pinned (checksum, commit or key fingerprint): Brave Origin, Mozilla and mise from their repositories, LocalSend's `.deb`, fonts, icon sets, Limine, Voxtype. Kaizian's own packages are installed from the channel's repository (3A). Installing from the ISO stays offline.
   - [x] The extras install from Kaizian's repository at the versions the tree pins; the ISO build no longer compiles them (`extras/build.sh`, `pack-extras.sh`) or copies `out/extras`. *(2026-12-14, `09b4eb2`.)*
   - [x] Publish `kaizian-zed` and `kaizian-emacs` (the Zed and Emacs presets, until now only copied in). *(2026-12-14, dev: `kaizian-pkg` `bf6159a`.)*
   - [x] Kaizian's own packages from the repository too: the ISO build builds nothing (decided 2026-12-14; see 3A).
-  - [ ] An image built from the dev channel on the server, then installed and updated.
+  - [ ] An image built from the dev channel on the server, then installed and updated. *(Built 2026-12-14: `kaizian-20261214.1.iso`, from `d37fecf`, every Kaizian package at dev's version; left: install it, then update it from a later publish.)*
 
 **Phase 5 is done when** the ISO install and the live session (including the switch to the installer) install the same system and pass their tests.
 
