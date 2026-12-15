@@ -70,41 +70,41 @@ stale_extra_dirs() {
   find "$uki_dir" -maxdepth 1 -name "$uki_glob.extra.d" -type d 2>/dev/null
 }
 
-# Paint the Limine screen the same color as the splash so the bootloader ->
-# plymouth handoff has no dark flash. Only the two color values are saved and
-# restored -- never a whole copy of limine.conf: the rest of the file (hash
-# pins, entries) moves on with every kernel update and rebuild, and restoring
-# a stale copy brings back a wrong UKI hash.
-limine_colors_save=$limine_conf.kaizian-lockscreen.colors
+# Paint the Limine menu the same color as the splash so the bootloader ->
+# plymouth handoff has no dark flash. Kaizian's limine-snapper-sync writes
+# limine.conf afresh after every kernel or initramfs change, from
+# /etc/kaizian/limine-look.conf, so an edit to limine.conf would not last:
+# the color goes into the override file it lays over the look instead. An
+# initramfs rebuild rewrites limine.conf through its post-update hook; without
+# one, the end of this script does.
+limine_colors=/etc/kaizian/limine-colors.conf
+limine_sync=/usr/sbin/limine-snapper-sync
+limine_changed=0
+
+# Files the Omarchy-era version left beside limine.conf.
+drop_legacy_limine_saves() {
+  rm -f "$limine_conf.kaizian-lockscreen.bak" "$limine_conf.kaizian-lockscreen.colors"
+}
+
+refresh_limine() {
+  [[ -x $limine_sync ]] || return 0
+  "$limine_sync" >/dev/null 2>&1 || echo "limine-snapper-sync failed; the boot menu keeps its old colors until the next kernel update" >&2
+}
 
 sync_limine_backdrop() {
-  local hex="$1"
-  [[ -f $limine_conf ]] || return 0
-  # Legacy full-file backup from older versions: keep only its color values.
-  if [[ -f $limine_conf.kaizian-lockscreen.bak && ! -f $limine_colors_save ]]; then
-    grep -E "^[[:space:]]*(backdrop|term_background):" "$limine_conf.kaizian-lockscreen.bak" > "$limine_colors_save" || true
-  fi
-  rm -f "$limine_conf.kaizian-lockscreen.bak"
-  [[ -f $limine_colors_save ]] || \
-    grep -E "^[[:space:]]*(backdrop|term_background):" "$limine_conf" > "$limine_colors_save" || true
-  sed -i -E "s/^([[:space:]]*backdrop:[[:space:]]*).*/\\1$hex/" "$limine_conf"          # sec-ok: hex validated on entry
-  sed -i -E "s/^([[:space:]]*term_background:[[:space:]]*).*/\\1$hex/" "$limine_conf"   # sec-ok: hex validated on entry
+  local hex="${1:0:6}"
+  drop_legacy_limine_saves
+  mkdir -p "$(dirname "$limine_colors")"
+  printf '# Written by the lock screen'"'"'s boot screen step; removed with Kaizian'"'"'s own boot screen.\nbackdrop: %s\nterm_background: %s\n' \
+    "$hex" "$hex" > "$limine_colors"   # sec-ok: hex validated on entry
+  chmod 0644 "$limine_colors"
+  limine_changed=1
 }
 restore_limine_backdrop() {
-  if [[ -f $limine_conf.kaizian-lockscreen.bak && ! -f $limine_colors_save ]]; then
-    grep -E "^[[:space:]]*(backdrop|term_background):" "$limine_conf.kaizian-lockscreen.bak" > "$limine_colors_save" || true
-  fi
-  rm -f "$limine_conf.kaizian-lockscreen.bak"
-  [[ -f $limine_colors_save && -f $limine_conf ]] || { rm -f "$limine_colors_save"; return 0; }
-  local backdrop term_bg
-  backdrop=$(awk -F: '/^[[:space:]]*backdrop:/ {gsub(/[[:space:]]/,"",$2); print $2; exit}' "$limine_colors_save")
-  term_bg=$(awk -F: '/^[[:space:]]*term_background:/ {gsub(/[[:space:]]/,"",$2); print $2; exit}' "$limine_colors_save")
-  # Same rule as on install: only plain hex colors go into the sed below.
-  [[ $backdrop =~ ^#?[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$ ]] || backdrop=""
-  [[ $term_bg =~ ^#?[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$ ]] || term_bg=""
-  [[ -n $backdrop ]] && sed -i -E "s/^([[:space:]]*backdrop:[[:space:]]*).*/\\1$backdrop/" "$limine_conf"   # sec-ok: hex validated above
-  [[ -n $term_bg ]] && sed -i -E "s/^([[:space:]]*term_background:[[:space:]]*).*/\\1$term_bg/" "$limine_conf"   # sec-ok: hex validated above
-  rm -f "$limine_colors_save"
+  drop_legacy_limine_saves
+  [[ -e $limine_colors ]] || return 0
+  rm -f "$limine_colors"
+  limine_changed=1
 }
 
 # A theme never arrives as a path or a directory for root to open: a path is
@@ -264,5 +264,8 @@ if [[ $need_rebuild == 1 ]]; then
     update-initramfs -u -k all
   else
     echo "update-initramfs is missing: the boot splash changes at the next kernel update" >&2
+    if [[ $limine_changed == 1 ]]; then refresh_limine; fi
   fi
+elif [[ $limine_changed == 1 ]]; then
+  refresh_limine
 fi

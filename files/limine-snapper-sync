@@ -18,6 +18,9 @@ set -uo pipefail
 
 CONF_FILE=/etc/default/kaizian-limine
 LOOK_FILE=/etc/kaizian/limine-look.conf
+# Written by the lock screen's boot screen step (no package owns it): the menu's backdrop and
+# text background in the boot screen's color, laid over the look on every run.
+COLORS_FILE=/etc/kaizian/limine-colors.conf
 # shellcheck disable=SC1090
 [[ -r $CONF_FILE ]] && . "$CONF_FILE"
 : "${ESP:=/boot}" "${TIMEOUT:=1}" "${CMDLINE:=quiet splash}"
@@ -146,11 +149,28 @@ snapshot_entries() {
 SNAP_OUT=$(snapshot_entries)
 
 # ---- 4. write limine.conf ----------------------------------------------------------------
+# The look, with COLORS_FILE's backdrop and term_background in place of its own (plain
+# RRGGBB values only).
+look() {
+    local backdrop="" term_bg=""
+    if [[ -r $COLORS_FILE ]]; then
+        backdrop=$(sed -nE 's/^backdrop:[[:space:]]*([0-9a-fA-F]{6})[[:space:]]*$/\1/p' "$COLORS_FILE" | head -n 1)
+        term_bg=$(sed -nE 's/^term_background:[[:space:]]*([0-9a-fA-F]{6})[[:space:]]*$/\1/p' "$COLORS_FILE" | head -n 1)
+    fi
+    if [[ -r $LOOK_FILE ]]; then
+        awk -v b="$backdrop" -v t="$term_bg" '
+            /^[[:space:]]*backdrop:/ && b != "" { print "backdrop: " b; next }
+            /^[[:space:]]*term_background:/ && t != "" { print "term_background: " t; next }
+            { print }' "$LOOK_FILE"
+    else
+        echo "interface_branding: Kaizian"
+    fi
+}
 tmp=$ESP/limine.conf.new
 {
     echo "timeout: $TIMEOUT"
     echo "default_entry: 1"
-    if [[ -r $LOOK_FILE ]]; then cat "$LOOK_FILE"; else echo "interface_branding: Kaizian"; fi
+    look
     echo
     echo "/Kaizian"
     emit_boot "${vers[0]}" "$ROOT_SUBVOL" ""
