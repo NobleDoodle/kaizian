@@ -1,4 +1,4 @@
--- Lumon's palette (colors.toml) over tokyonight, as Kaizian's own theme does: no plugin
+-- B-Suite's palette (colors.toml) over tokyonight, as Kaizian's own theme does: no plugin
 -- from outside the theme's own colors, so applying it fetches nothing new.
 return {
   {

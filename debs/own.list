@@ -17,6 +17,7 @@ kaizian-wallpapers-kaizian
 kaizian-wallpapers-scotch
 kaizian-wallpapers-verdant
 # The others, from the pinned kaizian-wallpapers release (BG_VER in chroot/desktop.sh):
+kaizian-wallpapers-b-suite
 kaizian-wallpapers-catppuccin
 kaizian-wallpapers-catppuccin-latte
 kaizian-wallpapers-ethereal
@@ -27,7 +28,6 @@ kaizian-wallpapers-hackerman
 kaizian-wallpapers-jade-horse
 kaizian-wallpapers-kanagawa
 kaizian-wallpapers-last-horizon
-kaizian-wallpapers-lumon
 kaizian-wallpapers-lupine
 kaizian-wallpapers-matte-black
 kaizian-wallpapers-miasma
