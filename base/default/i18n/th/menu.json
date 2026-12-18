@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "จีน"
+  },
+  "appearance.lockscreen": {
+    "label": "หน้าจอล็อก"
+  },
+  "appearance.top-bar.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "appearance.dock.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "appearance.windows.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "appearance.system-layout.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "appearance.display.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "appearance.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "trigger.toggle.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "trigger.hardware.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.default.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.plugin.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.security.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.keyboard.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.region.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.network.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.bluetooth.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.sound.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "setup.idle.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "update.more": {
+    "label": "เพิ่มเติม…"
+  },
+  "appearance.dock": {
+    "label": "ด็อก"
+  },
+  "appearance.dock.show": {
+    "label": "แสดงด็อก"
+  },
+  "appearance.dock.hide": {
+    "label": "ซ่อนด็อก"
+  },
+  "appearance.dock.position": {
+    "label": "ตำแหน่งด็อก"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "ด็อกล่าง"
+  },
+  "appearance.dock.position.left": {
+    "label": "ด็อกซ้าย"
+  },
+  "appearance.dock.position.right": {
+    "label": "ด็อกขวา"
+  },
+  "appearance.dock.position.top": {
+    "label": "ด็อกบน"
+  },
+  "appearance.dock.visibility": {
+    "label": "การแสดงด็อก"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "แสดงเสมอ"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "ซ่อนหลังหน้าต่าง"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "ซ่อนจนกว่าจะชี้"
+  },
+  "appearance.system-layout": {
+    "label": "เค้าโครงระบบ",
+    "title": "ค่าสำเร็จรูปเค้าโครงระบบ"
+  },
+  "appearance.system-layout.compact": {
+    "label": "เกาะกะทัดรัด"
+  },
+  "appearance.display": {
+    "label": "จอแสดงผล"
+  },
+  "appearance.display.scale": {
+    "label": "สเกล",
+    "title": "สเกลจอแสดงผล"
+  },
+  "appearance.display.text-size": {
+    "label": "ขนาดข้อความ"
+  },
+  "appearance.display.text-size.small": {
+    "label": "ข้อความเล็ก"
+  },
+  "appearance.display.text-size.default": {
+    "label": "ข้อความเริ่มต้น"
+  },
+  "appearance.display.text-size.large": {
+    "label": "ข้อความใหญ่"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "ข้อความใหญ่ขึ้น"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "เปิด Wi-Fi"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "ปิด Wi-Fi"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "เปิด Bluetooth"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "ปิด Bluetooth"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "โปรไฟล์พลังงาน"
+  },
+  "setup.settings": {
+    "label": "การตั้งค่า"
+  },
+  "setup.network.wifi": {
+    "label": "เครือข่าย Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "อุปกรณ์"
+  },
+  "setup.sound": {
+    "label": "เสียง"
+  },
+  "setup.sound.outputs": {
+    "label": "เอาต์พุตและระดับเสียง"
+  },
+  "setup.sound.next-output": {
+    "label": "เอาต์พุตถัดไป"
+  },
+  "setup.idle": {
+    "label": "ไม่ได้ใช้งาน",
+    "title": "ไม่ได้ใช้งานและล็อก"
+  },
+  "setup.idle.lock": {
+    "label": "ล็อกหลังจาก"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 นาที"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 นาที"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 นาที"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 นาที"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 ชั่วโมง"
+  },
+  "setup.idle.screensaver": {
+    "label": "พักหน้าจอหลังจาก"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 นาที"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

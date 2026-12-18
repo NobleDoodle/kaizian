@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "中国"
+  },
+  "appearance.lockscreen": {
+    "label": "ロック画面"
+  },
+  "appearance.top-bar.more": {
+    "label": "その他…"
+  },
+  "appearance.dock.more": {
+    "label": "その他…"
+  },
+  "appearance.windows.more": {
+    "label": "その他…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "その他…"
+  },
+  "appearance.system-layout.more": {
+    "label": "その他…"
+  },
+  "appearance.display.more": {
+    "label": "その他…"
+  },
+  "appearance.more": {
+    "label": "その他…"
+  },
+  "trigger.toggle.more": {
+    "label": "その他…"
+  },
+  "trigger.hardware.more": {
+    "label": "その他…"
+  },
+  "setup.default.more": {
+    "label": "その他…"
+  },
+  "setup.plugin.more": {
+    "label": "その他…"
+  },
+  "setup.security.more": {
+    "label": "その他…"
+  },
+  "setup.keyboard.more": {
+    "label": "その他…"
+  },
+  "setup.region.more": {
+    "label": "その他…"
+  },
+  "setup.network.more": {
+    "label": "その他…"
+  },
+  "setup.bluetooth.more": {
+    "label": "その他…"
+  },
+  "setup.sound.more": {
+    "label": "その他…"
+  },
+  "setup.idle.more": {
+    "label": "その他…"
+  },
+  "update.more": {
+    "label": "その他…"
+  },
+  "appearance.dock": {
+    "label": "ドック"
+  },
+  "appearance.dock.show": {
+    "label": "ドックを表示"
+  },
+  "appearance.dock.hide": {
+    "label": "ドックを隠す"
+  },
+  "appearance.dock.position": {
+    "label": "ドックの位置"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "下部ドック"
+  },
+  "appearance.dock.position.left": {
+    "label": "左ドック"
+  },
+  "appearance.dock.position.right": {
+    "label": "右ドック"
+  },
+  "appearance.dock.position.top": {
+    "label": "上部ドック"
+  },
+  "appearance.dock.visibility": {
+    "label": "ドックの表示"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "常に表示"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "ウィンドウの背後に隠す"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "ホバーまで隠す"
+  },
+  "appearance.system-layout": {
+    "label": "システムレイアウト",
+    "title": "システムレイアウトのプリセット"
+  },
+  "appearance.system-layout.compact": {
+    "label": "コンパクトアイランド"
+  },
+  "appearance.display": {
+    "label": "ディスプレイ"
+  },
+  "appearance.display.scale": {
+    "label": "スケール",
+    "title": "ディスプレイのスケール"
+  },
+  "appearance.display.text-size": {
+    "label": "文字サイズ"
+  },
+  "appearance.display.text-size.small": {
+    "label": "小さい文字"
+  },
+  "appearance.display.text-size.default": {
+    "label": "既定の文字"
+  },
+  "appearance.display.text-size.large": {
+    "label": "大きい文字"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "より大きい文字"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi オン"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi オフ"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth オン"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth オフ"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "電源プロファイル"
+  },
+  "setup.settings": {
+    "label": "設定"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi ネットワーク"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "デバイス"
+  },
+  "setup.sound": {
+    "label": "サウンド"
+  },
+  "setup.sound.outputs": {
+    "label": "出力と音量"
+  },
+  "setup.sound.next-output": {
+    "label": "次の出力"
+  },
+  "setup.idle": {
+    "label": "アイドル",
+    "title": "アイドルとロック"
+  },
+  "setup.idle.lock": {
+    "label": "ロックまでの時間"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 分"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 分"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 分"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 分"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 時間"
+  },
+  "setup.idle.screensaver": {
+    "label": "スクリーンセーバーまでの時間"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 分"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

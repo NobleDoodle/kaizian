@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # kaizian:summary=Scale text everywhere — kaizian shell, GTK apps, and terminals
-# kaizian:args=[size|reset]
+# kaizian:args=[size|reset|current]
 # kaizian:examples=kaizian display text size | kaizian display text size 16 | kaizian display text size reset
 
 # One knob for apparent text size across the desktop. It drives three settings
@@ -26,8 +26,9 @@ SHELL_DEFAULT_PX=12
 shell_config="$HOME/.config/kaizian/shell.toml"
 
 usage() {
-  echo "Usage: kaizian-display-text-size [size|reset]"
+  echo "Usage: kaizian-display-text-size [size|reset|current]"
   echo "  (no args)   print the current text size, GTK factor, and terminal size"
+  echo "  current     print the current text size in px alone (the menu's Text Size rows read it)"
   echo "  <size>      set text size in px ($MIN–$MAX); shell + GTK + terminals together"
   echo "  reset       return all three to their defaults (12px / 1.0 / 9pt)"
 }
@@ -209,6 +210,11 @@ case "${1:-}" in
     term="$(term_current_pt)"
     printf 'text size: %s px\ngtk text-scaling-factor: %s\nterminal font: %s pt\n' \
       "$size" "$factor" "${term:-n/a}"
+    exit 0
+    ;;
+  current)
+    cur="$(current_base_size)"
+    echo "${cur:-12}"
     exit 0
     ;;
   reset | default)

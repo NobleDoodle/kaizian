@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "الصين"
+  },
+  "appearance.lockscreen": {
+    "label": "شاشة القفل"
+  },
+  "appearance.top-bar.more": {
+    "label": "المزيد…"
+  },
+  "appearance.dock.more": {
+    "label": "المزيد…"
+  },
+  "appearance.windows.more": {
+    "label": "المزيد…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "المزيد…"
+  },
+  "appearance.system-layout.more": {
+    "label": "المزيد…"
+  },
+  "appearance.display.more": {
+    "label": "المزيد…"
+  },
+  "appearance.more": {
+    "label": "المزيد…"
+  },
+  "trigger.toggle.more": {
+    "label": "المزيد…"
+  },
+  "trigger.hardware.more": {
+    "label": "المزيد…"
+  },
+  "setup.default.more": {
+    "label": "المزيد…"
+  },
+  "setup.plugin.more": {
+    "label": "المزيد…"
+  },
+  "setup.security.more": {
+    "label": "المزيد…"
+  },
+  "setup.keyboard.more": {
+    "label": "المزيد…"
+  },
+  "setup.region.more": {
+    "label": "المزيد…"
+  },
+  "setup.network.more": {
+    "label": "المزيد…"
+  },
+  "setup.bluetooth.more": {
+    "label": "المزيد…"
+  },
+  "setup.sound.more": {
+    "label": "المزيد…"
+  },
+  "setup.idle.more": {
+    "label": "المزيد…"
+  },
+  "update.more": {
+    "label": "المزيد…"
+  },
+  "appearance.dock": {
+    "label": "الرصيف"
+  },
+  "appearance.dock.show": {
+    "label": "إظهار الرصيف"
+  },
+  "appearance.dock.hide": {
+    "label": "إخفاء الرصيف"
+  },
+  "appearance.dock.position": {
+    "label": "موضع الرصيف"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "رصيف سفلي"
+  },
+  "appearance.dock.position.left": {
+    "label": "رصيف أيسر"
+  },
+  "appearance.dock.position.right": {
+    "label": "رصيف أيمن"
+  },
+  "appearance.dock.position.top": {
+    "label": "رصيف علوي"
+  },
+  "appearance.dock.visibility": {
+    "label": "ظهور الرصيف"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "ظاهر دائمًا"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "مخفي خلف النوافذ"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "مخفي حتى التمرير"
+  },
+  "appearance.system-layout": {
+    "label": "تخطيط النظام",
+    "title": "تخطيط النظام المسبق"
+  },
+  "appearance.system-layout.compact": {
+    "label": "جزيرة مدمجة"
+  },
+  "appearance.display": {
+    "label": "الشاشة"
+  },
+  "appearance.display.scale": {
+    "label": "المقياس",
+    "title": "مقياس الشاشة"
+  },
+  "appearance.display.text-size": {
+    "label": "حجم النص"
+  },
+  "appearance.display.text-size.small": {
+    "label": "نص صغير"
+  },
+  "appearance.display.text-size.default": {
+    "label": "نص افتراضي"
+  },
+  "appearance.display.text-size.large": {
+    "label": "نص كبير"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "نص أكبر"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "تشغيل Wi-Fi"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "إيقاف Wi-Fi"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "تشغيل Bluetooth"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "إيقاف Bluetooth"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "وضع الطاقة"
+  },
+  "setup.settings": {
+    "label": "الإعدادات"
+  },
+  "setup.network.wifi": {
+    "label": "شبكات Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "الأجهزة"
+  },
+  "setup.sound": {
+    "label": "الصوت"
+  },
+  "setup.sound.outputs": {
+    "label": "المخرجات ومستوى الصوت"
+  },
+  "setup.sound.next-output": {
+    "label": "المخرج التالي"
+  },
+  "setup.idle": {
+    "label": "الخمول",
+    "title": "الخمول والقفل"
+  },
+  "setup.idle.lock": {
+    "label": "القفل بعد"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 دقائق"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 دقائق"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 دقيقة"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 دقيقة"
+  },
+  "setup.idle.lock.60": {
+    "label": "ساعة واحدة"
+  },
+  "setup.idle.screensaver": {
+    "label": "شاشة التوقف بعد"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "دقيقتان"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

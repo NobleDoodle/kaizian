@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Tiongkok"
+  },
+  "appearance.lockscreen": {
+    "label": "Layar Kunci"
+  },
+  "appearance.top-bar.more": {
+    "label": "Lainnya…"
+  },
+  "appearance.dock.more": {
+    "label": "Lainnya…"
+  },
+  "appearance.windows.more": {
+    "label": "Lainnya…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Lainnya…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Lainnya…"
+  },
+  "appearance.display.more": {
+    "label": "Lainnya…"
+  },
+  "appearance.more": {
+    "label": "Lainnya…"
+  },
+  "trigger.toggle.more": {
+    "label": "Lainnya…"
+  },
+  "trigger.hardware.more": {
+    "label": "Lainnya…"
+  },
+  "setup.default.more": {
+    "label": "Lainnya…"
+  },
+  "setup.plugin.more": {
+    "label": "Lainnya…"
+  },
+  "setup.security.more": {
+    "label": "Lainnya…"
+  },
+  "setup.keyboard.more": {
+    "label": "Lainnya…"
+  },
+  "setup.region.more": {
+    "label": "Lainnya…"
+  },
+  "setup.network.more": {
+    "label": "Lainnya…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Lainnya…"
+  },
+  "setup.sound.more": {
+    "label": "Lainnya…"
+  },
+  "setup.idle.more": {
+    "label": "Lainnya…"
+  },
+  "update.more": {
+    "label": "Lainnya…"
+  },
+  "appearance.dock": {
+    "label": "Dok"
+  },
+  "appearance.dock.show": {
+    "label": "Tampilkan Dok"
+  },
+  "appearance.dock.hide": {
+    "label": "Sembunyikan Dok"
+  },
+  "appearance.dock.position": {
+    "label": "Posisi Dok"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dok Bawah"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dok Kiri"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dok Kanan"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dok Atas"
+  },
+  "appearance.dock.visibility": {
+    "label": "Visibilitas Dok"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Selalu Tampil"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Tersembunyi di Balik Jendela"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Tersembunyi Sampai Disorot"
+  },
+  "appearance.system-layout": {
+    "label": "Tata Letak Sistem",
+    "title": "Prasetel Tata Letak Sistem"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Pulau Ringkas"
+  },
+  "appearance.display": {
+    "label": "Layar"
+  },
+  "appearance.display.scale": {
+    "label": "Skala",
+    "title": "Skala Layar"
+  },
+  "appearance.display.text-size": {
+    "label": "Ukuran Teks"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Teks Kecil"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Teks Bawaan"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Teks Besar"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Teks Lebih Besar"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi Aktif"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi Nonaktif"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth Aktif"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth Nonaktif"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Profil Daya"
+  },
+  "setup.settings": {
+    "label": "Pengaturan"
+  },
+  "setup.network.wifi": {
+    "label": "Jaringan Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Perangkat"
+  },
+  "setup.sound": {
+    "label": "Suara"
+  },
+  "setup.sound.outputs": {
+    "label": "Keluaran dan Volume"
+  },
+  "setup.sound.next-output": {
+    "label": "Keluaran Berikutnya"
+  },
+  "setup.idle": {
+    "label": "Diam",
+    "title": "Diam dan Kunci"
+  },
+  "setup.idle.lock": {
+    "label": "Kunci Setelah"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 menit"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 menit"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 menit"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 menit"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 jam"
+  },
+  "setup.idle.screensaver": {
+    "label": "Penghemat Layar Setelah"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 menit"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

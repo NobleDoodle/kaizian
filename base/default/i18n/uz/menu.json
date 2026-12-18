@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Xitoy"
+  },
+  "appearance.lockscreen": {
+    "label": "Qulf ekrani"
+  },
+  "appearance.top-bar.more": {
+    "label": "Yana…"
+  },
+  "appearance.dock.more": {
+    "label": "Yana…"
+  },
+  "appearance.windows.more": {
+    "label": "Yana…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Yana…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Yana…"
+  },
+  "appearance.display.more": {
+    "label": "Yana…"
+  },
+  "appearance.more": {
+    "label": "Yana…"
+  },
+  "trigger.toggle.more": {
+    "label": "Yana…"
+  },
+  "trigger.hardware.more": {
+    "label": "Yana…"
+  },
+  "setup.default.more": {
+    "label": "Yana…"
+  },
+  "setup.plugin.more": {
+    "label": "Yana…"
+  },
+  "setup.security.more": {
+    "label": "Yana…"
+  },
+  "setup.keyboard.more": {
+    "label": "Yana…"
+  },
+  "setup.region.more": {
+    "label": "Yana…"
+  },
+  "setup.network.more": {
+    "label": "Yana…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Yana…"
+  },
+  "setup.sound.more": {
+    "label": "Yana…"
+  },
+  "setup.idle.more": {
+    "label": "Yana…"
+  },
+  "update.more": {
+    "label": "Yana…"
+  },
+  "appearance.dock": {
+    "label": "Dok"
+  },
+  "appearance.dock.show": {
+    "label": "Dokni koʻrsatish"
+  },
+  "appearance.dock.hide": {
+    "label": "Dokni yashirish"
+  },
+  "appearance.dock.position": {
+    "label": "Dok joyi"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Quyi dok"
+  },
+  "appearance.dock.position.left": {
+    "label": "Chap dok"
+  },
+  "appearance.dock.position.right": {
+    "label": "Oʻng dok"
+  },
+  "appearance.dock.position.top": {
+    "label": "Yuqori dok"
+  },
+  "appearance.dock.visibility": {
+    "label": "Dok koʻrinishi"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Doim koʻrinadi"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Oynalar ortida yashirin"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Koʻrsatilguncha yashirin"
+  },
+  "appearance.system-layout": {
+    "label": "Tizim tartibi",
+    "title": "Tizim tartibi andozasi"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Ixcham orol"
+  },
+  "appearance.display": {
+    "label": "Displey"
+  },
+  "appearance.display.scale": {
+    "label": "Masshtab",
+    "title": "Displey masshtabi"
+  },
+  "appearance.display.text-size": {
+    "label": "Matn oʻlchami"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Kichik matn"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Standart matn"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Katta matn"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Yanada katta matn"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi yoniq"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi oʻchiq"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth yoniq"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth oʻchiq"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Quvvat profili"
+  },
+  "setup.settings": {
+    "label": "Sozlamalar"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi tarmoqlari"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Qurilmalar"
+  },
+  "setup.sound": {
+    "label": "Ovoz"
+  },
+  "setup.sound.outputs": {
+    "label": "Chiqishlar va ovoz balandligi"
+  },
+  "setup.sound.next-output": {
+    "label": "Keyingi chiqish"
+  },
+  "setup.idle": {
+    "label": "Harakatsizlik",
+    "title": "Harakatsizlik va qulf"
+  },
+  "setup.idle.lock": {
+    "label": "Shundan keyin qulflash"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 daqiqa"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 daqiqa"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 daqiqa"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 daqiqa"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 soat"
+  },
+  "setup.idle.screensaver": {
+    "label": "Shundan keyin ekran saqlagich"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 daqiqa"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

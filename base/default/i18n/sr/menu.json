@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Кина"
+  },
+  "appearance.lockscreen": {
+    "label": "Закључани екран"
+  },
+  "appearance.top-bar.more": {
+    "label": "Више…"
+  },
+  "appearance.dock.more": {
+    "label": "Више…"
+  },
+  "appearance.windows.more": {
+    "label": "Више…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Више…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Више…"
+  },
+  "appearance.display.more": {
+    "label": "Више…"
+  },
+  "appearance.more": {
+    "label": "Више…"
+  },
+  "trigger.toggle.more": {
+    "label": "Више…"
+  },
+  "trigger.hardware.more": {
+    "label": "Више…"
+  },
+  "setup.default.more": {
+    "label": "Више…"
+  },
+  "setup.plugin.more": {
+    "label": "Више…"
+  },
+  "setup.security.more": {
+    "label": "Више…"
+  },
+  "setup.keyboard.more": {
+    "label": "Више…"
+  },
+  "setup.region.more": {
+    "label": "Више…"
+  },
+  "setup.network.more": {
+    "label": "Више…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Више…"
+  },
+  "setup.sound.more": {
+    "label": "Више…"
+  },
+  "setup.idle.more": {
+    "label": "Више…"
+  },
+  "update.more": {
+    "label": "Више…"
+  },
+  "appearance.dock": {
+    "label": "Док"
+  },
+  "appearance.dock.show": {
+    "label": "Прикажи док"
+  },
+  "appearance.dock.hide": {
+    "label": "Сакриј док"
+  },
+  "appearance.dock.position": {
+    "label": "Положај дока"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Доњи док"
+  },
+  "appearance.dock.position.left": {
+    "label": "Леви док"
+  },
+  "appearance.dock.position.right": {
+    "label": "Десни док"
+  },
+  "appearance.dock.position.top": {
+    "label": "Горњи док"
+  },
+  "appearance.dock.visibility": {
+    "label": "Видљивост дока"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Увек приказан"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Скривен иза прозора"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Скривен до показивања"
+  },
+  "appearance.system-layout": {
+    "label": "Распоред система",
+    "title": "Шаблон распореда система"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Компактно острво"
+  },
+  "appearance.display": {
+    "label": "Екран"
+  },
+  "appearance.display.scale": {
+    "label": "Размера",
+    "title": "Размера екрана"
+  },
+  "appearance.display.text-size": {
+    "label": "Величина текста"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Мали текст"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Подразумевани текст"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Велики текст"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Већи текст"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi укључен"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi искључен"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth укључен"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth искључен"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Профил напајања"
+  },
+  "setup.settings": {
+    "label": "Подешавања"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi мреже"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Уређаји"
+  },
+  "setup.sound": {
+    "label": "Звук"
+  },
+  "setup.sound.outputs": {
+    "label": "Излази и јачина звука"
+  },
+  "setup.sound.next-output": {
+    "label": "Следећи излаз"
+  },
+  "setup.idle": {
+    "label": "Мировање",
+    "title": "Мировање и закључавање"
+  },
+  "setup.idle.lock": {
+    "label": "Закључај после"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 минута"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 минута"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 минута"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 минута"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 сат"
+  },
+  "setup.idle.screensaver": {
+    "label": "Чувар екрана после"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 минута"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

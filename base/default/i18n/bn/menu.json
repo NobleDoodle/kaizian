@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "চীন"
+  },
+  "appearance.lockscreen": {
+    "label": "লক স্ক্রিন"
+  },
+  "appearance.top-bar.more": {
+    "label": "আরও…"
+  },
+  "appearance.dock.more": {
+    "label": "আরও…"
+  },
+  "appearance.windows.more": {
+    "label": "আরও…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "আরও…"
+  },
+  "appearance.system-layout.more": {
+    "label": "আরও…"
+  },
+  "appearance.display.more": {
+    "label": "আরও…"
+  },
+  "appearance.more": {
+    "label": "আরও…"
+  },
+  "trigger.toggle.more": {
+    "label": "আরও…"
+  },
+  "trigger.hardware.more": {
+    "label": "আরও…"
+  },
+  "setup.default.more": {
+    "label": "আরও…"
+  },
+  "setup.plugin.more": {
+    "label": "আরও…"
+  },
+  "setup.security.more": {
+    "label": "আরও…"
+  },
+  "setup.keyboard.more": {
+    "label": "আরও…"
+  },
+  "setup.region.more": {
+    "label": "আরও…"
+  },
+  "setup.network.more": {
+    "label": "আরও…"
+  },
+  "setup.bluetooth.more": {
+    "label": "আরও…"
+  },
+  "setup.sound.more": {
+    "label": "আরও…"
+  },
+  "setup.idle.more": {
+    "label": "আরও…"
+  },
+  "update.more": {
+    "label": "আরও…"
+  },
+  "appearance.dock": {
+    "label": "ডক"
+  },
+  "appearance.dock.show": {
+    "label": "ডক দেখান"
+  },
+  "appearance.dock.hide": {
+    "label": "ডক লুকান"
+  },
+  "appearance.dock.position": {
+    "label": "ডকের অবস্থান"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "নিচের ডক"
+  },
+  "appearance.dock.position.left": {
+    "label": "বাম ডক"
+  },
+  "appearance.dock.position.right": {
+    "label": "ডান ডক"
+  },
+  "appearance.dock.position.top": {
+    "label": "উপরের ডক"
+  },
+  "appearance.dock.visibility": {
+    "label": "ডকের দৃশ্যমানতা"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "সবসময় দেখানো"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "উইন্ডোর পেছনে লুকানো"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "হোভার না করা পর্যন্ত লুকানো"
+  },
+  "appearance.system-layout": {
+    "label": "সিস্টেম লেআউট",
+    "title": "সিস্টেম লেআউট প্রিসেট"
+  },
+  "appearance.system-layout.compact": {
+    "label": "কমপ্যাক্ট আইল্যান্ড"
+  },
+  "appearance.display": {
+    "label": "ডিসপ্লে"
+  },
+  "appearance.display.scale": {
+    "label": "স্কেল",
+    "title": "ডিসপ্লে স্কেল"
+  },
+  "appearance.display.text-size": {
+    "label": "টেক্সটের আকার"
+  },
+  "appearance.display.text-size.small": {
+    "label": "ছোট টেক্সট"
+  },
+  "appearance.display.text-size.default": {
+    "label": "ডিফল্ট টেক্সট"
+  },
+  "appearance.display.text-size.large": {
+    "label": "বড় টেক্সট"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "আরও বড় টেক্সট"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi চালু"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi বন্ধ"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth চালু"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth বন্ধ"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "পাওয়ার প্রোফাইল"
+  },
+  "setup.settings": {
+    "label": "সেটিংস"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi নেটওয়ার্ক"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "ডিভাইস"
+  },
+  "setup.sound": {
+    "label": "শব্দ"
+  },
+  "setup.sound.outputs": {
+    "label": "আউটপুট ও ভলিউম"
+  },
+  "setup.sound.next-output": {
+    "label": "পরবর্তী আউটপুট"
+  },
+  "setup.idle": {
+    "label": "নিষ্ক্রিয়তা",
+    "title": "নিষ্ক্রিয়তা ও লক"
+  },
+  "setup.idle.lock": {
+    "label": "লক হবে"
+  },
+  "setup.idle.lock.5": {
+    "label": "৫ মিনিট"
+  },
+  "setup.idle.lock.10": {
+    "label": "১০ মিনিট"
+  },
+  "setup.idle.lock.15": {
+    "label": "১৫ মিনিট"
+  },
+  "setup.idle.lock.30": {
+    "label": "৩০ মিনিট"
+  },
+  "setup.idle.lock.60": {
+    "label": "১ ঘণ্টা"
+  },
+  "setup.idle.screensaver": {
+    "label": "স্ক্রিনসেভার চালু হবে"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "২ মিনিট"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

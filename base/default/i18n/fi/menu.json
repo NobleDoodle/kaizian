@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Kiina"
+  },
+  "appearance.lockscreen": {
+    "label": "Lukitusnäyttö"
+  },
+  "appearance.top-bar.more": {
+    "label": "Lisää…"
+  },
+  "appearance.dock.more": {
+    "label": "Lisää…"
+  },
+  "appearance.windows.more": {
+    "label": "Lisää…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Lisää…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Lisää…"
+  },
+  "appearance.display.more": {
+    "label": "Lisää…"
+  },
+  "appearance.more": {
+    "label": "Lisää…"
+  },
+  "trigger.toggle.more": {
+    "label": "Lisää…"
+  },
+  "trigger.hardware.more": {
+    "label": "Lisää…"
+  },
+  "setup.default.more": {
+    "label": "Lisää…"
+  },
+  "setup.plugin.more": {
+    "label": "Lisää…"
+  },
+  "setup.security.more": {
+    "label": "Lisää…"
+  },
+  "setup.keyboard.more": {
+    "label": "Lisää…"
+  },
+  "setup.region.more": {
+    "label": "Lisää…"
+  },
+  "setup.network.more": {
+    "label": "Lisää…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Lisää…"
+  },
+  "setup.sound.more": {
+    "label": "Lisää…"
+  },
+  "setup.idle.more": {
+    "label": "Lisää…"
+  },
+  "update.more": {
+    "label": "Lisää…"
+  },
+  "appearance.dock": {
+    "label": "Telakka"
+  },
+  "appearance.dock.show": {
+    "label": "Näytä telakka"
+  },
+  "appearance.dock.hide": {
+    "label": "Piilota telakka"
+  },
+  "appearance.dock.position": {
+    "label": "Telakan sijainti"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Alatelakka"
+  },
+  "appearance.dock.position.left": {
+    "label": "Vasen telakka"
+  },
+  "appearance.dock.position.right": {
+    "label": "Oikea telakka"
+  },
+  "appearance.dock.position.top": {
+    "label": "Ylätelakka"
+  },
+  "appearance.dock.visibility": {
+    "label": "Telakan näkyvyys"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Aina näkyvissä"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Piilossa ikkunoiden takana"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Piilossa osoittamiseen asti"
+  },
+  "appearance.system-layout": {
+    "label": "Järjestelmän asettelu",
+    "title": "Järjestelmän asettelun esiasetus"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Tiivis saareke"
+  },
+  "appearance.display": {
+    "label": "Näyttö"
+  },
+  "appearance.display.scale": {
+    "label": "Skaalaus",
+    "title": "Näytön skaalaus"
+  },
+  "appearance.display.text-size": {
+    "label": "Tekstin koko"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Pieni teksti"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Oletusteksti"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Suuri teksti"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Suurempi teksti"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi päällä"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi pois"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth päällä"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth pois"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Virtaprofiili"
+  },
+  "setup.settings": {
+    "label": "Asetukset"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi-verkot"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Laitteet"
+  },
+  "setup.sound": {
+    "label": "Ääni"
+  },
+  "setup.sound.outputs": {
+    "label": "Ulostulot ja äänenvoimakkuus"
+  },
+  "setup.sound.next-output": {
+    "label": "Seuraava ulostulo"
+  },
+  "setup.idle": {
+    "label": "Jouten",
+    "title": "Jouten ja lukitus"
+  },
+  "setup.idle.lock": {
+    "label": "Lukitse viiveellä"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minuuttia"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minuuttia"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minuuttia"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minuuttia"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 tunti"
+  },
+  "setup.idle.screensaver": {
+    "label": "Näytönsäästäjä viiveellä"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minuuttia"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

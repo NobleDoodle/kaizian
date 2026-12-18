@@ -482,13 +482,22 @@ var GUARD_READERS = [
   "kaizian-default-editor",
   "kaizian-default-terminal",
   "kaizian-default-dictation",
+  "kaizian-display-text-size current",
   "kaizian-dns",
   "kaizian-hyprland-corners",
+  "kaizian-hyprland-monitor-scaling",
   "kaizian-hyprland-window-transparency",
   "kaizian-hyprland-workspace-layout-default",
+  "kaizian-idle lock",
+  "kaizian-idle screensaver",
+  "kaizian-layout current",
+  "kaizian-layout dock enabled",
+  "kaizian-layout dock position",
+  "kaizian-layout dock visibility",
   "kaizian-region",
   "kaizian-shell notifications isDnd",
-  "kaizian-toggle-nightlight --status"
+  "kaizian-toggle-nightlight --status",
+  "nmcli radio wifi"
 ]
 
 // Package and command presence account for most of what the guards ask, and

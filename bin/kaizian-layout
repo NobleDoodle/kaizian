@@ -1,6 +1,6 @@
 #!/bin/bash
 # kaizian:summary=Show or change the layout preset, dock, taskbar and window mode
-# kaizian:args=[state|current|apply <preset>|dock <k> <v>|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>]
+# kaizian:args=[state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>]
 # kaizian-layout — Manage Zorin-style System Layout presets, Kaizian Dock,
 # taskbar bar mode, and default Hyprland window mode.
 set -euo pipefail
@@ -594,6 +594,12 @@ elif sub == "current":
     print(normalized_layout(read_json(layout_path, {}))["preset"])
 elif sub == "apply" and len(args) == 2:
     cmd_apply(args[1])
+elif sub == "dock" and len(args) == 2:
+    # The menu's Dock rows read these (enabled, position, visibility, mode) to mark the current one.
+    d = normalized_layout(read_json(layout_path, {}))["dock"]
+    if args[1] not in d:
+        sys.exit(2)
+    print(str(d[args[1]]).lower() if isinstance(d[args[1]], bool) else d[args[1]])
 elif sub == "dock" and len(args) == 3:
     cmd_dock(args[1], args[2])
 elif sub == "taskbar" and len(args) == 3:
@@ -607,6 +613,6 @@ elif sub == "unpin" and len(args) == 2:
 elif sub == "window-mode" and len(args) == 2:
     cmd_window_mode(args[1])
 else:
-    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> <v>|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>>", file=sys.stderr)
+    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>>", file=sys.stderr)
     sys.exit(2)
 PY

@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Kitajska"
+  },
+  "appearance.lockscreen": {
+    "label": "Zaklenjen zaslon"
+  },
+  "appearance.top-bar.more": {
+    "label": "Več…"
+  },
+  "appearance.dock.more": {
+    "label": "Več…"
+  },
+  "appearance.windows.more": {
+    "label": "Več…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Več…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Več…"
+  },
+  "appearance.display.more": {
+    "label": "Več…"
+  },
+  "appearance.more": {
+    "label": "Več…"
+  },
+  "trigger.toggle.more": {
+    "label": "Več…"
+  },
+  "trigger.hardware.more": {
+    "label": "Več…"
+  },
+  "setup.default.more": {
+    "label": "Več…"
+  },
+  "setup.plugin.more": {
+    "label": "Več…"
+  },
+  "setup.security.more": {
+    "label": "Več…"
+  },
+  "setup.keyboard.more": {
+    "label": "Več…"
+  },
+  "setup.region.more": {
+    "label": "Več…"
+  },
+  "setup.network.more": {
+    "label": "Več…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Več…"
+  },
+  "setup.sound.more": {
+    "label": "Več…"
+  },
+  "setup.idle.more": {
+    "label": "Več…"
+  },
+  "update.more": {
+    "label": "Več…"
+  },
+  "appearance.dock": {
+    "label": "Dok"
+  },
+  "appearance.dock.show": {
+    "label": "Pokaži dok"
+  },
+  "appearance.dock.hide": {
+    "label": "Skrij dok"
+  },
+  "appearance.dock.position": {
+    "label": "Položaj doka"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Spodnji dok"
+  },
+  "appearance.dock.position.left": {
+    "label": "Levi dok"
+  },
+  "appearance.dock.position.right": {
+    "label": "Desni dok"
+  },
+  "appearance.dock.position.top": {
+    "label": "Zgornji dok"
+  },
+  "appearance.dock.visibility": {
+    "label": "Vidnost doka"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Vedno prikazan"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Skrit za okni"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Skrit do prehoda miške"
+  },
+  "appearance.system-layout": {
+    "label": "Postavitev sistema",
+    "title": "Prednastavitev postavitve sistema"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompaktni otok"
+  },
+  "appearance.display": {
+    "label": "Zaslon"
+  },
+  "appearance.display.scale": {
+    "label": "Merilo",
+    "title": "Merilo zaslona"
+  },
+  "appearance.display.text-size": {
+    "label": "Velikost besedila"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Majhno besedilo"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Privzeto besedilo"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Veliko besedilo"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Večje besedilo"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi vklopljen"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi izklopljen"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth vklopljen"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth izklopljen"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Profil napajanja"
+  },
+  "setup.settings": {
+    "label": "Nastavitve"
+  },
+  "setup.network.wifi": {
+    "label": "Omrežja Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Naprave"
+  },
+  "setup.sound": {
+    "label": "Zvok"
+  },
+  "setup.sound.outputs": {
+    "label": "Izhodi in glasnost"
+  },
+  "setup.sound.next-output": {
+    "label": "Naslednji izhod"
+  },
+  "setup.idle": {
+    "label": "Nedejavnost",
+    "title": "Nedejavnost in zaklepanje"
+  },
+  "setup.idle.lock": {
+    "label": "Zakleni po"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minutah"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minutah"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minutah"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minutah"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 uri"
+  },
+  "setup.idle.screensaver": {
+    "label": "Ohranjevalnik po"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minutah"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

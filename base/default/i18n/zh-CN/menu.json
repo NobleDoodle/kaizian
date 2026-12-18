@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "中国版"
+  },
+  "appearance.lockscreen": {
+    "label": "锁屏"
+  },
+  "appearance.top-bar.more": {
+    "label": "更多…"
+  },
+  "appearance.dock.more": {
+    "label": "更多…"
+  },
+  "appearance.windows.more": {
+    "label": "更多…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "更多…"
+  },
+  "appearance.system-layout.more": {
+    "label": "更多…"
+  },
+  "appearance.display.more": {
+    "label": "更多…"
+  },
+  "appearance.more": {
+    "label": "更多…"
+  },
+  "trigger.toggle.more": {
+    "label": "更多…"
+  },
+  "trigger.hardware.more": {
+    "label": "更多…"
+  },
+  "setup.default.more": {
+    "label": "更多…"
+  },
+  "setup.plugin.more": {
+    "label": "更多…"
+  },
+  "setup.security.more": {
+    "label": "更多…"
+  },
+  "setup.keyboard.more": {
+    "label": "更多…"
+  },
+  "setup.region.more": {
+    "label": "更多…"
+  },
+  "setup.network.more": {
+    "label": "更多…"
+  },
+  "setup.bluetooth.more": {
+    "label": "更多…"
+  },
+  "setup.sound.more": {
+    "label": "更多…"
+  },
+  "setup.idle.more": {
+    "label": "更多…"
+  },
+  "update.more": {
+    "label": "更多…"
+  },
+  "appearance.dock": {
+    "label": "程序坞"
+  },
+  "appearance.dock.show": {
+    "label": "显示程序坞"
+  },
+  "appearance.dock.hide": {
+    "label": "隐藏程序坞"
+  },
+  "appearance.dock.position": {
+    "label": "程序坞位置"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "底部程序坞"
+  },
+  "appearance.dock.position.left": {
+    "label": "左侧程序坞"
+  },
+  "appearance.dock.position.right": {
+    "label": "右侧程序坞"
+  },
+  "appearance.dock.position.top": {
+    "label": "顶部程序坞"
+  },
+  "appearance.dock.visibility": {
+    "label": "程序坞显示方式"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "始终显示"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "窗口遮挡时隐藏"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "悬停前隐藏"
+  },
+  "appearance.system-layout": {
+    "label": "系统布局",
+    "title": "系统布局预设"
+  },
+  "appearance.system-layout.compact": {
+    "label": "紧凑岛"
+  },
+  "appearance.display": {
+    "label": "显示"
+  },
+  "appearance.display.scale": {
+    "label": "缩放",
+    "title": "显示缩放"
+  },
+  "appearance.display.text-size": {
+    "label": "文字大小"
+  },
+  "appearance.display.text-size.small": {
+    "label": "小号文字"
+  },
+  "appearance.display.text-size.default": {
+    "label": "默认文字"
+  },
+  "appearance.display.text-size.large": {
+    "label": "大号文字"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "更大文字"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi 开"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi 关"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "蓝牙开"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "蓝牙关"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "电源模式"
+  },
+  "setup.settings": {
+    "label": "设置"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi 网络"
+  },
+  "setup.bluetooth": {
+    "label": "蓝牙"
+  },
+  "setup.bluetooth.devices": {
+    "label": "设备"
+  },
+  "setup.sound": {
+    "label": "声音"
+  },
+  "setup.sound.outputs": {
+    "label": "输出与音量"
+  },
+  "setup.sound.next-output": {
+    "label": "下一个输出"
+  },
+  "setup.idle": {
+    "label": "空闲",
+    "title": "空闲与锁定"
+  },
+  "setup.idle.lock": {
+    "label": "锁定等待"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 分钟"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 分钟"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 分钟"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 分钟"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 小时"
+  },
+  "setup.idle.screensaver": {
+    "label": "屏保等待"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 分钟"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

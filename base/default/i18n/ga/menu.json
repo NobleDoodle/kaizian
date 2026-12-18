@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "An tSín"
+  },
+  "appearance.lockscreen": {
+    "label": "Scáileán Glasála"
+  },
+  "appearance.top-bar.more": {
+    "label": "Tuilleadh…"
+  },
+  "appearance.dock.more": {
+    "label": "Tuilleadh…"
+  },
+  "appearance.windows.more": {
+    "label": "Tuilleadh…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Tuilleadh…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Tuilleadh…"
+  },
+  "appearance.display.more": {
+    "label": "Tuilleadh…"
+  },
+  "appearance.more": {
+    "label": "Tuilleadh…"
+  },
+  "trigger.toggle.more": {
+    "label": "Tuilleadh…"
+  },
+  "trigger.hardware.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.default.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.plugin.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.security.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.keyboard.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.region.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.network.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.sound.more": {
+    "label": "Tuilleadh…"
+  },
+  "setup.idle.more": {
+    "label": "Tuilleadh…"
+  },
+  "update.more": {
+    "label": "Tuilleadh…"
+  },
+  "appearance.dock": {
+    "label": "Duga"
+  },
+  "appearance.dock.show": {
+    "label": "Taispeáin duga"
+  },
+  "appearance.dock.hide": {
+    "label": "Folaigh duga"
+  },
+  "appearance.dock.position": {
+    "label": "Suigh duga"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Duga bun"
+  },
+  "appearance.dock.position.left": {
+    "label": "Duga ar chlé"
+  },
+  "appearance.dock.position.right": {
+    "label": "Duga ar dheis"
+  },
+  "appearance.dock.position.top": {
+    "label": "Duga barr"
+  },
+  "appearance.dock.visibility": {
+    "label": "Infheictheacht an duga"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Le feiceáil i gcónaí"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "I bhfolach taobh thiar d'fhuinneoga"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "I bhfolach go dtí ainliú"
+  },
+  "appearance.system-layout": {
+    "label": "Leagan amach an chórais",
+    "title": "Réamhshocrú leagan amach an chórais"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Oileán dlúth"
+  },
+  "appearance.display": {
+    "label": "Taispeáint"
+  },
+  "appearance.display.scale": {
+    "label": "Scála",
+    "title": "Scála taispeána"
+  },
+  "appearance.display.text-size": {
+    "label": "Méid téacs"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Téacs beag"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Téacs réamhshocraithe"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Téacs mór"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Téacs níos mó"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi Ar"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi As"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth Ar"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth As"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Próifíl cumhachta"
+  },
+  "setup.settings": {
+    "label": "Socruithe"
+  },
+  "setup.network.wifi": {
+    "label": "Líonraí Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Gléasanna"
+  },
+  "setup.sound": {
+    "label": "Fuaim"
+  },
+  "setup.sound.outputs": {
+    "label": "Aschuir agus airde"
+  },
+  "setup.sound.next-output": {
+    "label": "An chéad aschur eile"
+  },
+  "setup.idle": {
+    "label": "Díomhaoin",
+    "title": "Díomhaoin agus glasáil"
+  },
+  "setup.idle.lock": {
+    "label": "Glasáil tar éis"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 nóiméad"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 nóiméad"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 nóiméad"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 nóiméad"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 uair"
+  },
+  "setup.idle.screensaver": {
+    "label": "Coigilteoir scáileáin tar éis"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 nóiméad"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

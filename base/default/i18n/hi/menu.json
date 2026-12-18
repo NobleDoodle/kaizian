@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "चीन"
+  },
+  "appearance.lockscreen": {
+    "label": "लॉक स्क्रीन"
+  },
+  "appearance.top-bar.more": {
+    "label": "और…"
+  },
+  "appearance.dock.more": {
+    "label": "और…"
+  },
+  "appearance.windows.more": {
+    "label": "और…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "और…"
+  },
+  "appearance.system-layout.more": {
+    "label": "और…"
+  },
+  "appearance.display.more": {
+    "label": "और…"
+  },
+  "appearance.more": {
+    "label": "और…"
+  },
+  "trigger.toggle.more": {
+    "label": "और…"
+  },
+  "trigger.hardware.more": {
+    "label": "और…"
+  },
+  "setup.default.more": {
+    "label": "और…"
+  },
+  "setup.plugin.more": {
+    "label": "और…"
+  },
+  "setup.security.more": {
+    "label": "और…"
+  },
+  "setup.keyboard.more": {
+    "label": "और…"
+  },
+  "setup.region.more": {
+    "label": "और…"
+  },
+  "setup.network.more": {
+    "label": "और…"
+  },
+  "setup.bluetooth.more": {
+    "label": "और…"
+  },
+  "setup.sound.more": {
+    "label": "और…"
+  },
+  "setup.idle.more": {
+    "label": "और…"
+  },
+  "update.more": {
+    "label": "और…"
+  },
+  "appearance.dock": {
+    "label": "डॉक"
+  },
+  "appearance.dock.show": {
+    "label": "डॉक दिखाएं"
+  },
+  "appearance.dock.hide": {
+    "label": "डॉक छिपाएं"
+  },
+  "appearance.dock.position": {
+    "label": "डॉक की स्थिति"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "निचला डॉक"
+  },
+  "appearance.dock.position.left": {
+    "label": "बायां डॉक"
+  },
+  "appearance.dock.position.right": {
+    "label": "दायां डॉक"
+  },
+  "appearance.dock.position.top": {
+    "label": "ऊपरी डॉक"
+  },
+  "appearance.dock.visibility": {
+    "label": "डॉक की दृश्यता"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "हमेशा दिखे"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "विंडो के पीछे छिपा"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "होवर तक छिपा"
+  },
+  "appearance.system-layout": {
+    "label": "सिस्टम लेआउट",
+    "title": "सिस्टम लेआउट प्रीसेट"
+  },
+  "appearance.system-layout.compact": {
+    "label": "कॉम्पैक्ट आइलैंड"
+  },
+  "appearance.display": {
+    "label": "डिस्प्ले"
+  },
+  "appearance.display.scale": {
+    "label": "स्केल",
+    "title": "डिस्प्ले स्केल"
+  },
+  "appearance.display.text-size": {
+    "label": "टेक्स्ट का आकार"
+  },
+  "appearance.display.text-size.small": {
+    "label": "छोटा टेक्स्ट"
+  },
+  "appearance.display.text-size.default": {
+    "label": "डिफ़ॉल्ट टेक्स्ट"
+  },
+  "appearance.display.text-size.large": {
+    "label": "बड़ा टेक्स्ट"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "और बड़ा टेक्स्ट"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi चालू"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi बंद"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth चालू"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth बंद"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "पावर प्रोफ़ाइल"
+  },
+  "setup.settings": {
+    "label": "सेटिंग्स"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi नेटवर्क"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "डिवाइस"
+  },
+  "setup.sound": {
+    "label": "ध्वनि"
+  },
+  "setup.sound.outputs": {
+    "label": "आउटपुट और वॉल्यूम"
+  },
+  "setup.sound.next-output": {
+    "label": "अगला आउटपुट"
+  },
+  "setup.idle": {
+    "label": "निष्क्रियता",
+    "title": "निष्क्रियता और लॉक"
+  },
+  "setup.idle.lock": {
+    "label": "इसके बाद लॉक करें"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 मिनट"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 मिनट"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 मिनट"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 मिनट"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 घंटा"
+  },
+  "setup.idle.screensaver": {
+    "label": "इसके बाद स्क्रीनसेवर"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 मिनट"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

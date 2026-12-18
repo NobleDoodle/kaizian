@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Китайское"
+  },
+  "appearance.lockscreen": {
+    "label": "Экран блокировки"
+  },
+  "appearance.top-bar.more": {
+    "label": "Ещё…"
+  },
+  "appearance.dock.more": {
+    "label": "Ещё…"
+  },
+  "appearance.windows.more": {
+    "label": "Ещё…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Ещё…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Ещё…"
+  },
+  "appearance.display.more": {
+    "label": "Ещё…"
+  },
+  "appearance.more": {
+    "label": "Ещё…"
+  },
+  "trigger.toggle.more": {
+    "label": "Ещё…"
+  },
+  "trigger.hardware.more": {
+    "label": "Ещё…"
+  },
+  "setup.default.more": {
+    "label": "Ещё…"
+  },
+  "setup.plugin.more": {
+    "label": "Ещё…"
+  },
+  "setup.security.more": {
+    "label": "Ещё…"
+  },
+  "setup.keyboard.more": {
+    "label": "Ещё…"
+  },
+  "setup.region.more": {
+    "label": "Ещё…"
+  },
+  "setup.network.more": {
+    "label": "Ещё…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Ещё…"
+  },
+  "setup.sound.more": {
+    "label": "Ещё…"
+  },
+  "setup.idle.more": {
+    "label": "Ещё…"
+  },
+  "update.more": {
+    "label": "Ещё…"
+  },
+  "appearance.dock": {
+    "label": "Док"
+  },
+  "appearance.dock.show": {
+    "label": "Показать док"
+  },
+  "appearance.dock.hide": {
+    "label": "Скрыть док"
+  },
+  "appearance.dock.position": {
+    "label": "Положение дока"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Док снизу"
+  },
+  "appearance.dock.position.left": {
+    "label": "Док слева"
+  },
+  "appearance.dock.position.right": {
+    "label": "Док справа"
+  },
+  "appearance.dock.position.top": {
+    "label": "Док сверху"
+  },
+  "appearance.dock.visibility": {
+    "label": "Видимость дока"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Всегда виден"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Скрыт за окнами"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Скрыт до наведения"
+  },
+  "appearance.system-layout": {
+    "label": "Макет системы",
+    "title": "Шаблон макета системы"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Компактный остров"
+  },
+  "appearance.display": {
+    "label": "Экран"
+  },
+  "appearance.display.scale": {
+    "label": "Масштаб",
+    "title": "Масштаб экрана"
+  },
+  "appearance.display.text-size": {
+    "label": "Размер текста"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Мелкий текст"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Текст по умолчанию"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Крупный текст"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Ещё крупнее"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi: вкл."
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi: выкл."
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth: вкл."
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth: выкл."
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Профиль питания"
+  },
+  "setup.settings": {
+    "label": "Настройки"
+  },
+  "setup.network.wifi": {
+    "label": "Сети Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Устройства"
+  },
+  "setup.sound": {
+    "label": "Звук"
+  },
+  "setup.sound.outputs": {
+    "label": "Выходы и громкость"
+  },
+  "setup.sound.next-output": {
+    "label": "Следующий выход"
+  },
+  "setup.idle": {
+    "label": "Бездействие",
+    "title": "Бездействие и блокировка"
+  },
+  "setup.idle.lock": {
+    "label": "Блокировать через"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 минут"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 минут"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 минут"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 минут"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 час"
+  },
+  "setup.idle.screensaver": {
+    "label": "Заставка через"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 минуты"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

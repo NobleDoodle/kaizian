@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Tsina"
+  },
+  "appearance.lockscreen": {
+    "label": "Lock Screen"
+  },
+  "appearance.top-bar.more": {
+    "label": "Higit pa…"
+  },
+  "appearance.dock.more": {
+    "label": "Higit pa…"
+  },
+  "appearance.windows.more": {
+    "label": "Higit pa…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Higit pa…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Higit pa…"
+  },
+  "appearance.display.more": {
+    "label": "Higit pa…"
+  },
+  "appearance.more": {
+    "label": "Higit pa…"
+  },
+  "trigger.toggle.more": {
+    "label": "Higit pa…"
+  },
+  "trigger.hardware.more": {
+    "label": "Higit pa…"
+  },
+  "setup.default.more": {
+    "label": "Higit pa…"
+  },
+  "setup.plugin.more": {
+    "label": "Higit pa…"
+  },
+  "setup.security.more": {
+    "label": "Higit pa…"
+  },
+  "setup.keyboard.more": {
+    "label": "Higit pa…"
+  },
+  "setup.region.more": {
+    "label": "Higit pa…"
+  },
+  "setup.network.more": {
+    "label": "Higit pa…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Higit pa…"
+  },
+  "setup.sound.more": {
+    "label": "Higit pa…"
+  },
+  "setup.idle.more": {
+    "label": "Higit pa…"
+  },
+  "update.more": {
+    "label": "Higit pa…"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Ipakita ang Dock"
+  },
+  "appearance.dock.hide": {
+    "label": "Itago ang Dock"
+  },
+  "appearance.dock.position": {
+    "label": "Iposisyon ang Dock"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dock sa Ibaba"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dock sa Kaliwa"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dock sa Kanan"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dock sa Itaas"
+  },
+  "appearance.dock.visibility": {
+    "label": "Pagpapakita ng Dock"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Laging Nakikita"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Nakatago sa Likod ng mga Bintana"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Nakatago Hanggang Ituro"
+  },
+  "appearance.system-layout": {
+    "label": "Layout ng System",
+    "title": "Preset ng Layout ng System"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Compact Island"
+  },
+  "appearance.display": {
+    "label": "Display"
+  },
+  "appearance.display.scale": {
+    "label": "Scale",
+    "title": "Scale ng Display"
+  },
+  "appearance.display.text-size": {
+    "label": "Laki ng Teksto"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Maliit na Teksto"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Default na Teksto"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Malaking Teksto"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Mas Malaking Teksto"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi Naka-on"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi Naka-off"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth Naka-on"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth Naka-off"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Power Profile"
+  },
+  "setup.settings": {
+    "label": "Mga Setting"
+  },
+  "setup.network.wifi": {
+    "label": "Mga Wi-Fi Network"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Mga Device"
+  },
+  "setup.sound": {
+    "label": "Tunog"
+  },
+  "setup.sound.outputs": {
+    "label": "Mga Output at Volume"
+  },
+  "setup.sound.next-output": {
+    "label": "Susunod na Output"
+  },
+  "setup.idle": {
+    "label": "Idle",
+    "title": "Idle at Lock"
+  },
+  "setup.idle.lock": {
+    "label": "I-lock Pagkatapos ng"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minuto"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minuto"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minuto"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minuto"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 oras"
+  },
+  "setup.idle.screensaver": {
+    "label": "Screensaver Pagkatapos ng"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minuto"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

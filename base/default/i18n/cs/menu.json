@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Čína"
+  },
+  "appearance.lockscreen": {
+    "label": "Zamykací obrazovka"
+  },
+  "appearance.top-bar.more": {
+    "label": "Více…"
+  },
+  "appearance.dock.more": {
+    "label": "Více…"
+  },
+  "appearance.windows.more": {
+    "label": "Více…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Více…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Více…"
+  },
+  "appearance.display.more": {
+    "label": "Více…"
+  },
+  "appearance.more": {
+    "label": "Více…"
+  },
+  "trigger.toggle.more": {
+    "label": "Více…"
+  },
+  "trigger.hardware.more": {
+    "label": "Více…"
+  },
+  "setup.default.more": {
+    "label": "Více…"
+  },
+  "setup.plugin.more": {
+    "label": "Více…"
+  },
+  "setup.security.more": {
+    "label": "Více…"
+  },
+  "setup.keyboard.more": {
+    "label": "Více…"
+  },
+  "setup.region.more": {
+    "label": "Více…"
+  },
+  "setup.network.more": {
+    "label": "Více…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Více…"
+  },
+  "setup.sound.more": {
+    "label": "Více…"
+  },
+  "setup.idle.more": {
+    "label": "Více…"
+  },
+  "update.more": {
+    "label": "Více…"
+  },
+  "appearance.dock": {
+    "label": "Dok"
+  },
+  "appearance.dock.show": {
+    "label": "Zobrazit dok"
+  },
+  "appearance.dock.hide": {
+    "label": "Skrýt dok"
+  },
+  "appearance.dock.position": {
+    "label": "Poloha doku"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dok dole"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dok vlevo"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dok vpravo"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dok nahoře"
+  },
+  "appearance.dock.visibility": {
+    "label": "Viditelnost doku"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Vždy zobrazen"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Skrytý za okny"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Skrytý do najetí myší"
+  },
+  "appearance.system-layout": {
+    "label": "Rozložení systému",
+    "title": "Předvolba rozložení systému"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompaktní ostrov"
+  },
+  "appearance.display": {
+    "label": "Displej"
+  },
+  "appearance.display.scale": {
+    "label": "Měřítko",
+    "title": "Měřítko displeje"
+  },
+  "appearance.display.text-size": {
+    "label": "Velikost textu"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Malý text"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Výchozí text"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Velký text"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Větší text"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi zapnuto"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi vypnuto"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth zapnuto"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth vypnuto"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Profil napájení"
+  },
+  "setup.settings": {
+    "label": "Nastavení"
+  },
+  "setup.network.wifi": {
+    "label": "Sítě Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Zařízení"
+  },
+  "setup.sound": {
+    "label": "Zvuk"
+  },
+  "setup.sound.outputs": {
+    "label": "Výstupy a hlasitost"
+  },
+  "setup.sound.next-output": {
+    "label": "Další výstup"
+  },
+  "setup.idle": {
+    "label": "Nečinnost",
+    "title": "Nečinnost a zamykání"
+  },
+  "setup.idle.lock": {
+    "label": "Zamknout po"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minutách"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minutách"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minutách"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minutách"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 hodině"
+  },
+  "setup.idle.screensaver": {
+    "label": "Spořič po"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minutách"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

@@ -69,6 +69,8 @@ ours = (
     {p.name for p in (tree / "bin").iterdir()}
     | {p.name for p in (repo / "pkg/bin").glob("kaizian-pkg-*")}
     | {p.name for p in (repo / "bin").glob("kaizian-*")}
+    # The apps' launchers (kaizian-settings, kaizian-welcome), installed to /usr/bin with the app.
+    | {p.name for p in (repo / "apps").glob("*/kaizian-*") if p.is_file()}
     # The Try Kaizian session's own commands (iso/live/layer.sh installs them): its menu
     # rows show only there.
     | {p.name for p in (repo / "iso/live").glob("kaizian-live-*") if not p.name.endswith(".service")}
@@ -82,7 +84,7 @@ DEBIAN = {
     "awk": "gawk", "cat": "coreutils", "find": "findutils", "findmnt": "util-linux", "flatpak": "flatpak",
     "getconf": "libc-bin", "grep": "grep", "hyprpicker": "hyprpicker", "pkill": "procps", "snapper": "snapper",
     "systemctl": "systemd", "uwsm-app": "uwsm", "wc": "coreutils", "xdg-terminal-exec": "xdg-terminal-exec",
-    "localsend": "localsend",
+    "localsend": "localsend", "nmcli": "network-manager", "powerprofilesctl": "power-profiles-daemon",
 }
 # From an optional package: the row's own "when" asks for it first.
 GUARDED = {"dell-xps-touchpad-haptics"}

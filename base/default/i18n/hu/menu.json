@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Kína"
+  },
+  "appearance.lockscreen": {
+    "label": "Zárolási képernyő"
+  },
+  "appearance.top-bar.more": {
+    "label": "Továbbiak…"
+  },
+  "appearance.dock.more": {
+    "label": "Továbbiak…"
+  },
+  "appearance.windows.more": {
+    "label": "Továbbiak…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Továbbiak…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Továbbiak…"
+  },
+  "appearance.display.more": {
+    "label": "Továbbiak…"
+  },
+  "appearance.more": {
+    "label": "Továbbiak…"
+  },
+  "trigger.toggle.more": {
+    "label": "Továbbiak…"
+  },
+  "trigger.hardware.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.default.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.plugin.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.security.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.keyboard.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.region.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.network.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.sound.more": {
+    "label": "Továbbiak…"
+  },
+  "setup.idle.more": {
+    "label": "Továbbiak…"
+  },
+  "update.more": {
+    "label": "Továbbiak…"
+  },
+  "appearance.dock": {
+    "label": "Dokk"
+  },
+  "appearance.dock.show": {
+    "label": "Dokk mutatása"
+  },
+  "appearance.dock.hide": {
+    "label": "Dokk elrejtése"
+  },
+  "appearance.dock.position": {
+    "label": "Dokk helye"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Alsó dokk"
+  },
+  "appearance.dock.position.left": {
+    "label": "Bal dokk"
+  },
+  "appearance.dock.position.right": {
+    "label": "Jobb dokk"
+  },
+  "appearance.dock.position.top": {
+    "label": "Felső dokk"
+  },
+  "appearance.dock.visibility": {
+    "label": "Dokk láthatósága"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Mindig látható"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Ablakok mögött rejtve"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Rámutatásig rejtve"
+  },
+  "appearance.system-layout": {
+    "label": "Rendszerelrendezés",
+    "title": "Rendszerelrendezés-előbeállítás"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompakt sziget"
+  },
+  "appearance.display": {
+    "label": "Kijelző"
+  },
+  "appearance.display.scale": {
+    "label": "Méretezés",
+    "title": "Kijelző méretezése"
+  },
+  "appearance.display.text-size": {
+    "label": "Szövegméret"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Kis szöveg"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Alapértelmezett szöveg"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Nagy szöveg"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Nagyobb szöveg"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi be"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi ki"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth be"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth ki"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Energiaprofil"
+  },
+  "setup.settings": {
+    "label": "Beállítások"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi-hálózatok"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Eszközök"
+  },
+  "setup.sound": {
+    "label": "Hang"
+  },
+  "setup.sound.outputs": {
+    "label": "Kimenetek és hangerő"
+  },
+  "setup.sound.next-output": {
+    "label": "Következő kimenet"
+  },
+  "setup.idle": {
+    "label": "Tétlenség",
+    "title": "Tétlenség és zárolás"
+  },
+  "setup.idle.lock": {
+    "label": "Zárolás ennyi után"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 perc"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 perc"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 perc"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 perc"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 óra"
+  },
+  "setup.idle.screensaver": {
+    "label": "Képernyővédő ennyi után"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 perc"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

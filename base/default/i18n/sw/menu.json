@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "China"
+  },
+  "appearance.lockscreen": {
+    "label": "Skrini ya kufunga"
+  },
+  "appearance.top-bar.more": {
+    "label": "Zaidi…"
+  },
+  "appearance.dock.more": {
+    "label": "Zaidi…"
+  },
+  "appearance.windows.more": {
+    "label": "Zaidi…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Zaidi…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Zaidi…"
+  },
+  "appearance.display.more": {
+    "label": "Zaidi…"
+  },
+  "appearance.more": {
+    "label": "Zaidi…"
+  },
+  "trigger.toggle.more": {
+    "label": "Zaidi…"
+  },
+  "trigger.hardware.more": {
+    "label": "Zaidi…"
+  },
+  "setup.default.more": {
+    "label": "Zaidi…"
+  },
+  "setup.plugin.more": {
+    "label": "Zaidi…"
+  },
+  "setup.security.more": {
+    "label": "Zaidi…"
+  },
+  "setup.keyboard.more": {
+    "label": "Zaidi…"
+  },
+  "setup.region.more": {
+    "label": "Zaidi…"
+  },
+  "setup.network.more": {
+    "label": "Zaidi…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Zaidi…"
+  },
+  "setup.sound.more": {
+    "label": "Zaidi…"
+  },
+  "setup.idle.more": {
+    "label": "Zaidi…"
+  },
+  "update.more": {
+    "label": "Zaidi…"
+  },
+  "appearance.dock": {
+    "label": "Doki"
+  },
+  "appearance.dock.show": {
+    "label": "Onyesha doki"
+  },
+  "appearance.dock.hide": {
+    "label": "Ficha doki"
+  },
+  "appearance.dock.position": {
+    "label": "Nafasi ya doki"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Doki ya chini"
+  },
+  "appearance.dock.position.left": {
+    "label": "Doki ya kushoto"
+  },
+  "appearance.dock.position.right": {
+    "label": "Doki ya kulia"
+  },
+  "appearance.dock.position.top": {
+    "label": "Doki ya juu"
+  },
+  "appearance.dock.visibility": {
+    "label": "Mwonekano wa doki"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Inaonekana kila wakati"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Imefichwa nyuma ya madirisha"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Imefichwa hadi kuelekezwa"
+  },
+  "appearance.system-layout": {
+    "label": "Mpangilio wa mfumo",
+    "title": "Mpangilio wa mfumo uliowekwa awali"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kisiwa kidogo"
+  },
+  "appearance.display": {
+    "label": "Skrini"
+  },
+  "appearance.display.scale": {
+    "label": "Kipimo",
+    "title": "Kipimo cha skrini"
+  },
+  "appearance.display.text-size": {
+    "label": "Ukubwa wa maandishi"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Maandishi madogo"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Maandishi chaguomsingi"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Maandishi makubwa"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Maandishi makubwa zaidi"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Washa Wi-Fi"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Zima Wi-Fi"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Washa Bluetooth"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Zima Bluetooth"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Wasifu wa nishati"
+  },
+  "setup.settings": {
+    "label": "Mipangilio"
+  },
+  "setup.network.wifi": {
+    "label": "Mitandao ya Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Vifaa"
+  },
+  "setup.sound": {
+    "label": "Sauti"
+  },
+  "setup.sound.outputs": {
+    "label": "Matokeo na sauti"
+  },
+  "setup.sound.next-output": {
+    "label": "Tokeo linalofuata"
+  },
+  "setup.idle": {
+    "label": "Kutotumika",
+    "title": "Kutotumika na kufunga"
+  },
+  "setup.idle.lock": {
+    "label": "Funga baada ya"
+  },
+  "setup.idle.lock.5": {
+    "label": "Dakika 5"
+  },
+  "setup.idle.lock.10": {
+    "label": "Dakika 10"
+  },
+  "setup.idle.lock.15": {
+    "label": "Dakika 15"
+  },
+  "setup.idle.lock.30": {
+    "label": "Dakika 30"
+  },
+  "setup.idle.lock.60": {
+    "label": "Saa 1"
+  },
+  "setup.idle.screensaver": {
+    "label": "Kiokozi cha skrini baada ya"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "Dakika 2"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Cina"
+  },
+  "appearance.lockscreen": {
+    "label": "Schermata di blocco"
+  },
+  "appearance.top-bar.more": {
+    "label": "Altro…"
+  },
+  "appearance.dock.more": {
+    "label": "Altro…"
+  },
+  "appearance.windows.more": {
+    "label": "Altro…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Altro…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Altro…"
+  },
+  "appearance.display.more": {
+    "label": "Altro…"
+  },
+  "appearance.more": {
+    "label": "Altro…"
+  },
+  "trigger.toggle.more": {
+    "label": "Altro…"
+  },
+  "trigger.hardware.more": {
+    "label": "Altro…"
+  },
+  "setup.default.more": {
+    "label": "Altro…"
+  },
+  "setup.plugin.more": {
+    "label": "Altro…"
+  },
+  "setup.security.more": {
+    "label": "Altro…"
+  },
+  "setup.keyboard.more": {
+    "label": "Altro…"
+  },
+  "setup.region.more": {
+    "label": "Altro…"
+  },
+  "setup.network.more": {
+    "label": "Altro…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Altro…"
+  },
+  "setup.sound.more": {
+    "label": "Altro…"
+  },
+  "setup.idle.more": {
+    "label": "Altro…"
+  },
+  "update.more": {
+    "label": "Altro…"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Mostra dock"
+  },
+  "appearance.dock.hide": {
+    "label": "Nascondi dock"
+  },
+  "appearance.dock.position": {
+    "label": "Posizione dock"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dock in basso"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dock a sinistra"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dock a destra"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dock in alto"
+  },
+  "appearance.dock.visibility": {
+    "label": "Visibilità dock"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Sempre visibile"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Nascosto dietro le finestre"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Nascosto fino al passaggio"
+  },
+  "appearance.system-layout": {
+    "label": "Layout di sistema",
+    "title": "Preset layout di sistema"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Isola compatta"
+  },
+  "appearance.display": {
+    "label": "Schermo"
+  },
+  "appearance.display.scale": {
+    "label": "Scala",
+    "title": "Scala dello schermo"
+  },
+  "appearance.display.text-size": {
+    "label": "Dimensione testo"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Testo piccolo"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Testo predefinito"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Testo grande"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Testo più grande"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Attiva Wi-Fi"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Disattiva Wi-Fi"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Attiva Bluetooth"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Disattiva Bluetooth"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Profilo energetico"
+  },
+  "setup.settings": {
+    "label": "Impostazioni"
+  },
+  "setup.network.wifi": {
+    "label": "Reti Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Dispositivi"
+  },
+  "setup.sound": {
+    "label": "Audio"
+  },
+  "setup.sound.outputs": {
+    "label": "Uscite e volume"
+  },
+  "setup.sound.next-output": {
+    "label": "Uscita successiva"
+  },
+  "setup.idle": {
+    "label": "Inattività",
+    "title": "Inattività e blocco"
+  },
+  "setup.idle.lock": {
+    "label": "Blocca dopo"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minuti"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minuti"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minuti"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minuti"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 ora"
+  },
+  "setup.idle.screensaver": {
+    "label": "Salvaschermo dopo"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minuti"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

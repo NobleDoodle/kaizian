@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Kina"
+  },
+  "appearance.lockscreen": {
+    "label": "Låseskærm"
+  },
+  "appearance.top-bar.more": {
+    "label": "Mere…"
+  },
+  "appearance.dock.more": {
+    "label": "Mere…"
+  },
+  "appearance.windows.more": {
+    "label": "Mere…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Mere…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Mere…"
+  },
+  "appearance.display.more": {
+    "label": "Mere…"
+  },
+  "appearance.more": {
+    "label": "Mere…"
+  },
+  "trigger.toggle.more": {
+    "label": "Mere…"
+  },
+  "trigger.hardware.more": {
+    "label": "Mere…"
+  },
+  "setup.default.more": {
+    "label": "Mere…"
+  },
+  "setup.plugin.more": {
+    "label": "Mere…"
+  },
+  "setup.security.more": {
+    "label": "Mere…"
+  },
+  "setup.keyboard.more": {
+    "label": "Mere…"
+  },
+  "setup.region.more": {
+    "label": "Mere…"
+  },
+  "setup.network.more": {
+    "label": "Mere…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Mere…"
+  },
+  "setup.sound.more": {
+    "label": "Mere…"
+  },
+  "setup.idle.more": {
+    "label": "Mere…"
+  },
+  "update.more": {
+    "label": "Mere…"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Vis dock"
+  },
+  "appearance.dock.hide": {
+    "label": "Skjul dock"
+  },
+  "appearance.dock.position": {
+    "label": "Placer dock"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Nederste dock"
+  },
+  "appearance.dock.position.left": {
+    "label": "Venstre dock"
+  },
+  "appearance.dock.position.right": {
+    "label": "Højre dock"
+  },
+  "appearance.dock.position.top": {
+    "label": "Øverste dock"
+  },
+  "appearance.dock.visibility": {
+    "label": "Dockens synlighed"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Altid vist"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Skjult bag vinduer"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Skjult indtil musen er over"
+  },
+  "appearance.system-layout": {
+    "label": "Systemlayout",
+    "title": "Forudindstillet systemlayout"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompakt ø"
+  },
+  "appearance.display": {
+    "label": "Skærm"
+  },
+  "appearance.display.scale": {
+    "label": "Skalering",
+    "title": "Skærmskalering"
+  },
+  "appearance.display.text-size": {
+    "label": "Tekststørrelse"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Lille tekst"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Standardtekst"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Stor tekst"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Større tekst"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi til"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi fra"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth til"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth fra"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Strømprofil"
+  },
+  "setup.settings": {
+    "label": "Indstillinger"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi-netværk"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Enheder"
+  },
+  "setup.sound": {
+    "label": "Lyd"
+  },
+  "setup.sound.outputs": {
+    "label": "Udgange og lydstyrke"
+  },
+  "setup.sound.next-output": {
+    "label": "Næste udgang"
+  },
+  "setup.idle": {
+    "label": "Inaktivitet",
+    "title": "Inaktivitet og lås"
+  },
+  "setup.idle.lock": {
+    "label": "Lås efter"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minutter"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minutter"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minutter"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minutter"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 time"
+  },
+  "setup.idle.screensaver": {
+    "label": "Pauseskærm efter"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minutter"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }

@@ -44,6 +44,12 @@ submenu. The fields:
 | `when` / `checked` / `disabled` | Shell conditions (see Guards) |
 | `alt` | Id of another action entry that stands in for this row while Alt is held |
 
+A submenu whose settings the Settings window also covers ends in a `More…` row
+(`<submenu>.more`, icon ``) whose action is `kaizian-settings <page>`, so the
+menu offers the settings people reach for most and hands the rest to the page
+that has them all. The readers those rows' `checked` guards share
+(`kaizian-layout current`, `kaizian-idle lock`, ...) are in `GUARD_READERS`.
+
 Do not add `aliases` to new entries. They are reserved for established
 alternate names users already type (`power-menu`, `settings`), kept for
 compatibility — see `AGENTS.md`. Search does not need them: labels, the last

@@ -1229,5 +1229,227 @@
   },
   "setup.region.edition.cn": {
     "label": "Trung Quốc"
+  },
+  "appearance.lockscreen": {
+    "label": "Màn hình khóa"
+  },
+  "appearance.top-bar.more": {
+    "label": "Thêm…"
+  },
+  "appearance.dock.more": {
+    "label": "Thêm…"
+  },
+  "appearance.windows.more": {
+    "label": "Thêm…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Thêm…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Thêm…"
+  },
+  "appearance.display.more": {
+    "label": "Thêm…"
+  },
+  "appearance.more": {
+    "label": "Thêm…"
+  },
+  "trigger.toggle.more": {
+    "label": "Thêm…"
+  },
+  "trigger.hardware.more": {
+    "label": "Thêm…"
+  },
+  "setup.default.more": {
+    "label": "Thêm…"
+  },
+  "setup.plugin.more": {
+    "label": "Thêm…"
+  },
+  "setup.security.more": {
+    "label": "Thêm…"
+  },
+  "setup.keyboard.more": {
+    "label": "Thêm…"
+  },
+  "setup.region.more": {
+    "label": "Thêm…"
+  },
+  "setup.network.more": {
+    "label": "Thêm…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Thêm…"
+  },
+  "setup.sound.more": {
+    "label": "Thêm…"
+  },
+  "setup.idle.more": {
+    "label": "Thêm…"
+  },
+  "update.more": {
+    "label": "Thêm…"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Hiện dock"
+  },
+  "appearance.dock.hide": {
+    "label": "Ẩn dock"
+  },
+  "appearance.dock.position": {
+    "label": "Vị trí dock"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dock dưới"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dock trái"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dock phải"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dock trên"
+  },
+  "appearance.dock.visibility": {
+    "label": "Hiển thị dock"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Luôn hiện"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Ẩn sau cửa sổ"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Ẩn cho đến khi trỏ vào"
+  },
+  "appearance.system-layout": {
+    "label": "Bố cục hệ thống",
+    "title": "Bố cục hệ thống có sẵn"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Đảo gọn"
+  },
+  "appearance.display": {
+    "label": "Màn hình"
+  },
+  "appearance.display.scale": {
+    "label": "Tỷ lệ",
+    "title": "Tỷ lệ màn hình"
+  },
+  "appearance.display.text-size": {
+    "label": "Cỡ chữ"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Chữ nhỏ"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Chữ mặc định"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Chữ lớn"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Chữ lớn hơn"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Bật Wi-Fi"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Tắt Wi-Fi"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bật Bluetooth"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Tắt Bluetooth"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Chế độ nguồn"
+  },
+  "setup.settings": {
+    "label": "Cài đặt"
+  },
+  "setup.network.wifi": {
+    "label": "Mạng Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Thiết bị"
+  },
+  "setup.sound": {
+    "label": "Âm thanh"
+  },
+  "setup.sound.outputs": {
+    "label": "Đầu ra và âm lượng"
+  },
+  "setup.sound.next-output": {
+    "label": "Đầu ra tiếp theo"
+  },
+  "setup.idle": {
+    "label": "Nhàn rỗi",
+    "title": "Nhàn rỗi và khóa"
+  },
+  "setup.idle.lock": {
+    "label": "Khóa sau"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 phút"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 phút"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 phút"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 phút"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 giờ"
+  },
+  "setup.idle.screensaver": {
+    "label": "Bảo vệ màn hình sau"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 phút"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
   }
 }
