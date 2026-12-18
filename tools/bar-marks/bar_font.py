@@ -53,6 +53,22 @@ def mat(name):
     return p
 
 
+def charging_full():
+    """A full battery with a bolt cut out of its middle, as the Nerd Font's battery-charging-100
+    read: Material's battery_charging_full keeps its bolt at the lower right, which at bar size
+    looked like a notch (owner, 2026-12-18). Material's own battery_full and bolt, composed."""
+    battery, bolt = mat("battery_full"), mat("bolt")
+    bx0, by0, bx1, by1 = battery.bounds
+    ox0, oy0, ox1, oy1 = bolt.bounds
+    # The bolt stands 0.58 of the battery's body (below the cap), centered on it.
+    body_top = by1 - (by1 - by0) * 0.10
+    k = (body_top - by0) * 0.58 / (oy1 - oy0)
+    moved = pathops.Path()
+    bolt.draw(TransformPen(moved.getPen(), (k, 0, 0, k,
+        (bx0 + bx1) / 2 - k * (ox0 + ox1) / 2, (by0 + body_top) / 2 - k * (oy0 + oy1) / 2)))
+    return pathops.op(battery, moved, pathops.PathOp.DIFFERENCE)
+
+
 # (name, code point, shape, current font, current code point, size group)
 # A size group shares the first member's size; None fits the glyph alone.
 GLYPHS = [
@@ -85,7 +101,7 @@ GLYPHS = [
     ("battery-7", 0x1001B7, lambda: mat("battery_5_bar"), NERD, 0xF0081, "battery"),
     ("battery-8", 0x1001B8, lambda: mat("battery_5_bar"), NERD, 0xF0082, "battery"),
     ("battery-full", 0x100130, lambda: mat("battery_full"), NERD, 0xF0079, "battery"),
-    ("battery-charging", 0x100134, lambda: mat("battery_charging_full"), NERD, 0xF0085, "battery"),
+    ("battery-charging", 0x100134, charging_full, NERD, 0xF0085, "battery"),
     ("sun", 0x1001A0, lambda: mat("clear_day"), NERD, 0xE30D, None),
     ("moon", 0x100180, lambda: mat("bedtime"), NERD, 0xE32B, None),
     ("partly-cloudy", 0x100181, lambda: mat("partly_cloudy_day"), NERD, 0xE302, None),
