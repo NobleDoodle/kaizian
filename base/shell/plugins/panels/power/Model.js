@@ -72,13 +72,13 @@ function batteryIcon(device, onBattery, states, rateFresh, limitState) {
   var d = device || {}
   if (!d.isPresent) return ""
 
-  var chargingIcons = ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
-  var defaultIcons = ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+  var chargingIcons = ["􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄰"]
+  var defaultIcons = ["􀆰", "􀆱", "􀆲", "􀆳", "􀆴", "􀆵", "􀆶", "􀆷", "􀆸", "􀄰"]
   var index = Math.max(0, Math.min(9, Math.floor(d.percentage * 10)))
   var threshold = chargeThresholdActive(d, onBattery, states, rateFresh, limitState)
 
   if (threshold) return defaultIcons[index]
-  if (d.state === states.FullyCharged) return "󰂅"
+  if (d.state === states.FullyCharged) return "􀄰"
   if (!onBattery) return chargingIcons[index]
   return defaultIcons[index]
 }

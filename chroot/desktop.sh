@@ -202,6 +202,10 @@ desktop_wire() {
     install -D -m 0644 "$D/fonts/kaizian/kaizian.ttf" /usr/share/fonts/kaizian/kaizian.ttf
     install -D -m 0644 "$D/fontconfig/conf.avail/50-kaizian.conf" /usr/share/fontconfig/conf.avail/50-kaizian.conf
     ln -sf /usr/share/fontconfig/conf.avail/50-kaizian.conf /etc/fonts/conf.d/50-kaizian.conf
+    # Bar Marks: the bar's icons as Material Symbols Rounded (default/fonts/bar-marks/README.md).
+    install -D -m 0644 "$D/fonts/bar-marks/bar-marks.ttf" /usr/share/fonts/kaizian/bar-marks.ttf
+    install -D -m 0644 "$D/fontconfig/conf.avail/51-bar-marks.conf" /usr/share/fontconfig/conf.avail/51-bar-marks.conf
+    ln -sf /usr/share/fontconfig/conf.avail/51-bar-marks.conf /etc/fonts/conf.d/51-bar-marks.conf
     install -D -m 0644 "$D/uwsm/env.d/10-kaizian" /usr/share/uwsm/env.d/10-kaizian
     install -D -m 0644 -t /usr/share/xdg-terminal-exec "$D"/xdg-terminal-exec/*.list
     # Kaizian's default apps by file type (folders in Nautilus, PDFs in Papers, text in the

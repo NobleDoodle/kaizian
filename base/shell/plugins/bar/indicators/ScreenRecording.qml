@@ -63,8 +63,8 @@ BarIndicator {
   onRecordedMicrophoneChanged: if (!recordedMicrophone) microphoneLevel = 0
 
   active: recording
-  activeText: "󰻂"
-  inactiveText: "󰻂"
+  activeText: "􀆦"
+  inactiveText: "􀆦"
   activeTooltipText: I18n.t("bar.stopRecording")
   inactiveTooltipText: I18n.t("bar.screenRecording")
 

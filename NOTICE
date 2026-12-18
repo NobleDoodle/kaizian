@@ -41,6 +41,9 @@ Kaizian includes work from these projects. Their notices must stay with it.
    therefore GPL-3.0 as well; see LICENSE.
 
 3. Nerd Fonts — https://github.com/ryanoasis/nerd-fonts (fonts: SIL OFL 1.1)
+   Material Symbols Rounded — https://github.com/google/material-design-icons (Apache License 2.0)
+   The bar's icons (default/fonts/bar-marks/bar-marks.ttf) are instanced from it; see
+   default/fonts/bar-marks/README.md.
    JetBrainsMono Nerd Font, fetched from the pinned release when the system image is built.
 
 4. mise — https://github.com/jdx/mise (MIT)

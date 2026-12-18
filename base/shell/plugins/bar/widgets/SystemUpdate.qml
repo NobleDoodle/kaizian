@@ -69,7 +69,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\uf021"
+    text: "􀆥"
     slotSize: Style.bar.statusSlot
     tooltipText: I18n.t("bar.pendingUpdates")
     onPressed: root.runUpdate()

@@ -24,15 +24,17 @@ Item {
   // Native rendering of the Tailscale mark from the SVG: a 3×3 dot grid
   // with the inactive dots faded. This avoids Qt SVG/effect rendering quirks
   // in tiny bar slots while keeping the official silhouette.
-  Dot { x: 0; y: 0; opacity: 0.24 }
-  Dot { x: root.mid; y: 0; opacity: 0.24 }
-  Dot { x: root.end; y: 0; opacity: 0.24 }
-  Dot { x: 0; y: root.mid; opacity: 1.0 }
-  Dot { x: root.mid; y: root.mid; opacity: 1.0 }
-  Dot { x: root.end; y: root.mid; opacity: 1.0 }
-  Dot { x: 0; y: root.end; opacity: 0.24 }
-  Dot { x: root.mid; y: root.end; opacity: 1.0 }
-  Dot { x: root.end; y: root.end; opacity: 0.24 }
+  // Bar Marks: the mesh symbol in place of the 3x3 dot mark.
+  OpticalGlyph {
+    anchors.centerIn: parent
+    width: root.iconSize * 1.3
+    height: width
+    text: "􀅠"
+    fontFamily: "Bar Marks"
+    fontSize: root.iconSize
+    paintedSize: root.iconSize
+    color: root.color
+  }
 
   Rectangle {
     visible: root.crossed

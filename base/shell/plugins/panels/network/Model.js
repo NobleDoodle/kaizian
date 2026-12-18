@@ -22,7 +22,7 @@ function parseNetworkStatus(raw) {
 // those bands to about 4 dB: full from -60 dBm (-64 for scan results), three
 // from -70, two from -80 (-76), one down to about -90.
 function wifiIconFor(strength) {
-  var icons = ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
+  var icons = ["􀄓", "􀄒", "􀄑", "􀄕", "􀄐"]
   var index = strength >= 60 ? 4 : strength >= 50 ? 3 : strength >= 40 ? 2 : strength >= 15 ? 1 : 0
   return icons[index]
 }
@@ -70,9 +70,9 @@ function connectivityState(kind, connectivity, states, checksEnabled, limitedSet
 
 function connectionIcon(kind, signalStrength, connectivity) {
   var restricted = connectivity === "portal" || connectivity === "limited"
-  if (kind === "wifi") return restricted ? "󰤩" : wifiIconFor(signalStrength)
-  if (kind === "ethernet") return restricted ? "󰈂" : "󰈀"
-  return "󰤮"
+  if (kind === "wifi") return restricted ? "􀄐" : wifiIconFor(signalStrength)
+  if (kind === "ethernet") return restricted ? "􀆅" : "􀆅"
+  return "􀄔"
 }
 
 function formatHeaderSpeed(mbps, fmt) {
