@@ -24,6 +24,11 @@
 #   area [monitor]      the usable area of a monitor (the focused one when given none), as JSON
 #   zones               the zone names and their rectangles on the focused monitor, as JSON
 #
+# The keys (left, right, up, down, monitor) act only where the workspace layout is Floating,
+# read from the saved layouts under ~/.local/state/kaizian/workspace-layouts; toggle-maximize
+# falls back to Hyprland's own maximize elsewhere, for the title bar. zone, maximize and
+# restore act on any floating window.
+#
 # The usable area is the monitor less what the bar and dock reserve (hyprctl monitors), with
 # the outer gap tiling keeps (general:gaps_out) around it and the inner gap between zones.
 # A zoned window is tagged kaizian-zone-<name>, and the size and position it had before its
@@ -33,6 +38,7 @@
 set -euo pipefail
 exec python3 - "$@" <<'PY'
 import json
+import os
 import re
 import subprocess
 import sys
@@ -61,6 +67,35 @@ ZONES = {
 }
 LEFT_SIDE = {"left": "right", "top-left": "top-right", "bottom-left": "bottom-right"}
 RIGHT_SIDE = {v: k for k, v in LEFT_SIDE.items()}
+
+
+def workspace_floats(workspace_id):
+    """Whether a workspace is in Floating mode: its saved layout, else the saved default.
+
+    The same files default/hypr/workspace-layouts.lua loads; a special or named workspace
+    (negative id) keeps whatever its windows arrived with, so it never counts."""
+    try:
+        wid = int(workspace_id)
+    except (TypeError, ValueError):
+        return False
+    if wid < 1:
+        return False
+    state = os.environ.get("XDG_STATE_HOME") or os.path.join(os.path.expanduser("~"), ".local", "state")
+    layouts = os.path.join(state, "kaizian", "workspace-layouts")
+    own = os.path.join(layouts, f"{wid}.lua")
+    try:
+        with open(own, encoding="utf-8") as f:
+            m = re.search(r'mode\s*=\s*"([a-z]+)"', f.read())
+            if m:
+                return m.group(1) == "floating"
+    except OSError:
+        pass
+    try:
+        with open(os.path.join(layouts, "default.lua"), encoding="utf-8") as f:
+            m = re.search(r'default\s*=\s*"([a-z]+)"', f.read())
+            return bool(m and m.group(1) == "floating")
+    except OSError:
+        return False
 
 
 class Hypr:
@@ -459,6 +494,7 @@ class Zones:
             "fullscreen": int(win.get("fullscreen") or 0),
             "zone": self.current_zone(win),
             "taggedZone": self.zone_of(win),
+            "workspaceFloats": workspace_floats((win.get("workspace") or {}).get("id")),
             "saved": self.saved_of(win),
             "box": self.outer_box(win),
             "monitor": mon.get("name") if mon else None,
@@ -518,6 +554,13 @@ if not win.get("floating"):
 if int(win.get("fullscreen") or 0) != 0:
     sys.exit(0)
 
+floats = workspace_floats((win.get("workspace") or {}).get("id"))
+
+if command in ("left", "right", "up", "down", "monitor") and not floats:
+    # Zones belong to floating workspaces; everywhere else these keys are Hyprland's.
+    print("kaizian-zones: the workspace layout is not floating", file=sys.stderr)
+    sys.exit(1)
+
 if command in ("left", "right", "up", "down"):
     ok = zones.run(win, zones.step(win, command))
 elif command == "maximize":
@@ -525,7 +568,12 @@ elif command == "maximize":
 elif command == "restore":
     ok = zones.run(win, ("restore",))
 elif command == "toggle-maximize":
-    ok = zones.run(win, ("restore",) if zones.current_zone(win) == "max" else ("zone", "max"))
+    if floats:
+        ok = zones.run(win, ("restore",) if zones.current_zone(win) == "max" else ("zone", "max"))
+    else:
+        # The title bar's maximize on a tiled workspace: Hyprland's own, as before zones.
+        hypr.dispatch(f'hl.dsp.window.fullscreen({{ mode = "maximized", action = "toggle", {window_ref(win["address"])} }})')
+        ok = hypr.commit()
 elif command == "minimize":
     ok = zones.run(win, ("minimize",))
 elif command == "zone":

@@ -38,7 +38,10 @@ chmod +x "$T/bin/hyprctl"
 printf '#!/bin/bash\nprintf "%%s\\n" "kaizian-window $*" >>"%s/dispatch.log"\n' "$T" >"$T/bin/kaizian-window"
 chmod +x "$T/bin/kaizian-window"
 
-zones() { PATH="$T/bin:/usr/bin:/bin" "$REPO/bin/kaizian-zones" "$@"; }
+zones() { PATH="$T/bin:/usr/bin:/bin" XDG_STATE_HOME="$T/state" "$REPO/bin/kaizian-zones" "$@"; }
+# Workspace 1 is in Floating mode, as Super + L leaves it; 3 is not.
+mkdir -p "$T/state/kaizian/workspace-layouts"
+echo 'o.workspace_mode({ workspace = "1", mode = "floating" })' >"$T/state/kaizian/workspace-layouts/1.lua"
 dispatched() { cat "$T/dispatch.log" 2>/dev/null; : >"$T/dispatch.log"; }
 
 # One 1920x1080 monitor with a 36 px bar on top; tiling's gaps and border; a 30 px title bar.
@@ -61,8 +64,8 @@ JSON
 window() {
   local x=$1 y=$2 w=$3 h=$4; shift 4
   local tags; tags=$(printf '%s\n' "$@" | jq -R . | jq -sc .)
-  jq -nc --argjson x "$x" --argjson y "$y" --argjson w "$w" --argjson h "$h" --argjson tags "$tags" --argjson fl "${FLOATING:-true}" --argjson mon "${MONITOR:-0}" \
-    '{address:"0xabc",at:[$x,$y],size:[$w,$h],floating:$fl,fullscreen:0,monitor:$mon,workspace:{id:1,name:"1"},tags:$tags,pinned:false}' >"$T/active.json"
+  jq -nc --argjson x "$x" --argjson y "$y" --argjson w "$w" --argjson h "$h" --argjson tags "$tags" --argjson fl "${FLOATING:-true}" --argjson mon "${MONITOR:-0}" --argjson ws "${WORKSPACE:-1}" \
+    '{address:"0xabc",at:[$x,$y],size:[$w,$h],floating:$fl,fullscreen:0,monitor:$mon,workspace:{id:$ws,name:($ws|tostring)},tags:$tags,pinned:false}' >"$T/active.json"
   jq -c '[.]' "$T/active.json" >"$T/clients.json"
 }
 monitors_single
@@ -210,6 +213,22 @@ is "zones lists every zone on the focused monitor" "14 left max" "$(zones zones 
 window 400 300 800 500
 zones zone sideways >/dev/null 2>&1; rc=$?
 is "an unknown zone is refused" 2 "$rc"
+
+echo "== A workspace that is not floating"
+WORKSPACE=3 window 400 300 800 500
+is "state says so" "false" "$(zones state | jq .workspaceFloats)"
+zones left >/dev/null 2>&1; rc=$?
+is "the keys do nothing there (exit 1, nothing dispatched)" "1 " "$rc $(dispatched)"
+zones monitor l >/dev/null 2>&1; rc=$?
+is "nor the monitor move" "1 " "$rc $(dispatched)"
+zones toggle-maximize
+is "toggle-maximize is Hyprland's own maximize there, for the title bar" \
+   'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = "address:0xabc" })' "$(dispatched)"
+zones zone right
+is "an explicit zone still works on any floating window" "+kaizian-zone-right" "$(dispatched | grep -o '+kaizian-zone-right')"
+echo 'o.workspace_mode({ default = "floating" })' >"$T/state/kaizian/workspace-layouts/default.lua"
+is "a floating default covers a workspace with no layout of its own" "true" "$(zones state | jq .workspaceFloats)"
+rm "$T/state/kaizian/workspace-layouts/default.lua"
 
 echo "== default/hypr/zones.lua"
 if command -v lua >/dev/null; then

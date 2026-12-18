@@ -68,7 +68,10 @@ local red, green, blue = background:match("(%x%x)(%x%x)(%x%x)")
 local light = tonumber(red, 16) * 0.299 + tonumber(green, 16) * 0.587 + tonumber(blue, 16) * 0.114 > 140
 local button_color = light and "rgba(ffffff00)" or "rgba(00000000)"
 
-local maximize = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
+-- Maximize is a window zone (kaizian-zones): the window fills the usable screen and comes back to
+-- its own size, and can be dragged out of it by its bar. On a workspace that is not floating,
+-- kaizian-zones hands it to Hyprland's own maximize.
+local maximize = "kaizian-zones toggle-maximize"
 
 hl.config({
   plugin = {

@@ -1,0 +1,147 @@
+Description: window zones: a drag by the bar leaves the zone, and hooks for the drag
+ A floating window in a zone (kaizian-zones, tagged kaizian-zone-<name> with its earlier
+ geometry in kaizian-zone-saved-WxH+X+Y) dragged by its bar comes back to that size under
+ the cursor before the drag starts, as a maximized window does on other desktops; the tags
+ go with the zone. Two new options run a command when a drag by the bar begins and ends
+ (plugin:hyprbars:on_drag_start, on_drag_end), for the edge snapping and its preview.
+Origin: Kaizian
+---
+diff --git i/hyprbars/barDeco.cpp w/hyprbars/barDeco.cpp
+index 23e3ab6..ddfc14f 100644
+--- i/hyprbars/barDeco.cpp
++++ w/hyprbars/barDeco.cpp
+@@ -21,7 +21,10 @@
+ #include "globals.hpp"
+ #include "BarPassElement.hpp"
+ 
++#include <algorithm>
+ #include <climits>
++#include <cmath>
++#include <cstdio>
+ 
+ using namespace Render::GL;
+ 
+@@ -204,6 +207,7 @@ void CHyprBar::handleDownEvent(Event::SCallbackInfo& info, std::optional<ITouch:
+                 g_pKeybindManager->m_dispatchers["settiled"]("activewindow");
+             g_pKeybindManager->m_dispatchers["mouse"]("0movewindow");
+             Log::logger->log(Log::DEBUG, "[hyprbars] Dragging ended on {:x}", (uintptr_t)PWINDOW.get());
++            onDragEnded();
+         }
+ 
+         m_bDraggingThis = false;
+@@ -250,6 +254,7 @@ void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
+             Config::Actions::floatWindow(Config::Actions::eTogglableAction::TOGGLE_ACTION_DISABLE);
+ 
+         Log::logger->log(Log::DEBUG, "[hyprbars] Dragging ended on {:x}", (uintptr_t)m_pWindow.lock().get());
++        onDragEnded();
+     }
+ 
+     m_bDragPending = false;
+@@ -258,12 +263,59 @@ void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
+ }
+ 
+ void CHyprBar::handleMovement() {
++    leaveZoneForDrag();
+     g_pKeybindManager->changeMouseBindMode(MBIND_MOVE);
+     m_bDraggingThis = true;
+     Log::logger->log(Log::DEBUG, "[hyprbars] Dragging initiated on {:x}", (uintptr_t)m_pWindow.lock().get());
++
++    const auto ON_DRAG_START = g_pGlobalState->config.onDragStart->value();
++    if (!ON_DRAG_START.empty())
++        Config::Supplementary::executor()->spawn(ON_DRAG_START);
+     return;
+ }
+ 
++// Kaizian: a window in a zone (kaizian-zones) dragged by its bar comes back to the size it had
++// before the zone, under the cursor, the way a maximized window does on other desktops. The
++// zone and the saved geometry are the window's kaizian-zone-* tags, and go with the zone.
++void CHyprBar::leaveZoneForDrag() {
++    const auto PWINDOW = m_pWindow.lock();
++    if (!PWINDOW || !PWINDOW->m_isFloating || m_bTouchEv)
++        return;
++
++    static const std::string ZONE = "kaizian-zone-", SAVED = "kaizian-zone-saved-";
++    std::string              zone, saved;
++    for (const auto& tag : PWINDOW->m_ruleApplicator->m_tagKeeper.getTags()) {
++        if (tag.starts_with(SAVED))
++            saved = tag;
++        else if (tag.starts_with(ZONE))
++            zone = tag;
++    }
++    if (zone.empty())
++        return;
++
++    int w = 0, h = 0, x = 0, y = 0;
++    if (!saved.empty() && std::sscanf(saved.c_str() + SAVED.size(), "%dx%d+%d+%d", &w, &h, &x, &y) == 4 && w > 0 && h > 0) {
++        const auto POS    = PWINDOW->m_realPosition->goal();
++        const auto SIZE   = PWINDOW->m_realSize->goal();
++        const auto CURSOR = g_pInputManager->getMouseCoordsInternal();
++        // The cursor keeps its place along the bar, and the bar stays where it is.
++        const double FX   = SIZE.x > 0 ? std::clamp((CURSOR.x - POS.x) / SIZE.x, 0.0, 1.0) : 0.5;
++        const auto   ADDR = std::format("address:0x{:x}", (uintptr_t)PWINDOW.get());
++        g_pKeybindManager->m_dispatchers["resizewindowpixel"](std::format("exact {} {},{}", w, h, ADDR));
++        g_pKeybindManager->m_dispatchers["movewindowpixel"](std::format("exact {} {},{}", (int)std::lround(CURSOR.x - FX * w), (int)std::lround(POS.y), ADDR));
++    }
++
++    Config::Actions::tag("-" + zone, PWINDOW);
++    if (!saved.empty())
++        Config::Actions::tag("-" + saved, PWINDOW);
++}
++
++void CHyprBar::onDragEnded() {
++    const auto ON_DRAG_END = g_pGlobalState->config.onDragEnd->value();
++    if (!ON_DRAG_END.empty())
++        Config::Supplementary::executor()->spawn(ON_DRAG_END);
++}
++
+ bool CHyprBar::doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS, const bool BUTTONSRIGHT) {
+     //check if on a button
+     float offset = barPadding;
+diff --git i/hyprbars/barDeco.hpp w/hyprbars/barDeco.hpp
+index a3b4e2d..38e4335 100644
+--- i/hyprbars/barDeco.hpp
++++ w/hyprbars/barDeco.hpp
+@@ -93,6 +93,8 @@ class CHyprBar : public IHyprWindowDecoration {
+     void handleDownEvent(Event::SCallbackInfo& info, std::optional<ITouch::SDownEvent> touchEvent);
+     void handleUpEvent(Event::SCallbackInfo& info);
+     void handleMovement();
++    void leaveZoneForDrag();
++    void onDragEnded();
+     bool doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS, bool BUTTONSRIGHT);
+ 
+     CBox assignedBoxGlobal();
+diff --git i/hyprbars/globals.hpp w/hyprbars/globals.hpp
+index 9a44e9f..375bc2e 100644
+--- i/hyprbars/globals.hpp
++++ w/hyprbars/globals.hpp
+@@ -35,7 +35,7 @@ struct SGlobalState {
+         SP<Config::Values::CIntValue>    barPadding;
+         SP<Config::Values::CIntValue>    barButtonPadding;
+         SP<Config::Values::CBoolValue>   barBlur, barTitleEnabled, barPartOfWindow, barPrecedenceOverBorder, enabled, iconOnHover;
+-        SP<Config::Values::CStringValue> barTextFont, barTextAlign, barButtonsAlignment, onDoubleClick;
++        SP<Config::Values::CStringValue> barTextFont, barTextAlign, barButtonsAlignment, onDoubleClick, onDragStart, onDragEnd;
+     } config;
+ };
+ 
+diff --git i/hyprbars/main.cpp w/hyprbars/main.cpp
+index a49de79..1c19ad0 100644
+--- i/hyprbars/main.cpp
++++ w/hyprbars/main.cpp
+@@ -229,6 +229,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
+     g_pGlobalState->config.enabled             = makeShared<Config::Values::CBoolValue>("plugin:hyprbars:enabled", "Whether bars are enabled", true);
+     g_pGlobalState->config.iconOnHover         = makeShared<Config::Values::CBoolValue>("plugin:hyprbars:icon_on_hover", "Whether to use an icon on hover of the buttons", false);
+     g_pGlobalState->config.onDoubleClick       = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_double_click", "Action to execute on double click of the bar", "");
++    g_pGlobalState->config.onDragStart         = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_drag_start", "Command to run when a drag by the bar begins", "");
++    g_pGlobalState->config.onDragEnd           = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_drag_end", "Command to run when a drag by the bar ends", "");
+ 
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.barColor);
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.textColor);
+@@ -247,6 +249,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.enabled);
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.iconOnHover);
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.onDoubleClick);
++    HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.onDragStart);
++    HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.onDragEnd);
+ 
+     if (Config::mgr()->type() == Config::CONFIG_LEGACY)
+         HyprlandAPI::addConfigKeyword(PHANDLE, "plugin:hyprbars:hyprbars-button", onNewButton, Hyprlang::SHandlerOptions{});
