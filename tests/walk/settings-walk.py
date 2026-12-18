@@ -305,6 +305,21 @@ def at(rect, fx=0.5, fy=0.5):
     return ox + rect["x"] + rect["width"] * fx, oy + rect["y"] + rect["height"] * fy
 
 
+def on_screen(rect):
+    """Whether a rect (window coordinates) is inside the window: a row below the fold was
+    clicked at the screen's bottom edge, where nothing is, and the test said 0 writes."""
+    w = window()
+    if not w or not rect: return True
+    return 0 <= rect["y"] and rect["y"] + rect["height"] <= w["size"][1] and 0 <= rect["x"] and rect["x"] + rect["width"] <= w["size"][0]
+
+
+def reveal(i):
+    """Scrolls row i into view (the window's own keyboard cursor does it) and reads the state again.
+    A live page re-laid out since the row was focused can have moved it off screen."""
+    ipc("focusRow", i); time.sleep(0.4)
+    return state()
+
+
 # ---- what happened --------------------------------------------------------------------
 def writes_since(t0):
     if not TRACE.exists():
@@ -426,6 +441,9 @@ def walk_switch(page, r, label):
             ipc("focusRow", i); time.sleep(0.4)
             t0 = time.time(); keys("space", 1)
         else:
+            s = reveal(i); i = at_row(s, i, label); row = s["rows"][i]
+            if not on_screen(row["target"]):
+                record(page, i, label, "switch", test, "FAIL", 0, before, before, "target off screen after focusing the row"); continue
             move(*at(row["target"])); time.sleep(0.2)
             t0 = time.time(); button("0xC0")
         after, shown, t_shown, t_state = watch(i, not before, t0, label=label)
@@ -446,7 +464,10 @@ def walk_slider(page, r, label):
         return ox + tr["x"] + tr["width"] * max(0, min(1, f)), oy + tr["y"] + tr["height"] / 2
 
     def drag(test, goal, steps, pause):
-        s = state(); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
+        nonlocal i
+        s = reveal(i); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
+        if not on_screen(row["track"]):
+            record(page, i, label, "slider", test, "FAIL", 0, fmt(before), fmt(before), "track off screen after focusing the row"); return before
         t0 = time.time()
         sx, sy = x_for(row, before); gx, _ = x_for(row, goal)
         move(sx, sy); time.sleep(0.2); button("0x40")
@@ -578,10 +599,12 @@ def walk_choice(page, r, label):
     chips = row.get("chips") or []
     order = [c["value"] for c in chips if c["value"] != orig and (page, c["value"]) not in OPENS_A_FLOW][:4] + [orig]
     for value in order:
-        s = state(); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
+        s = reveal(i); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
         chip = next((c for c in row.get("chips") or [] if c["value"] == value), None)
         if not chip:
             record(page, i, label, "choice", f"pick {value}", "SKIP", "", before, "", "no chip found"); continue
+        if not on_screen(chip):
+            record(page, i, label, "choice", f"pick {value}", "FAIL", 0, before, before, "chip off screen after focusing the row"); continue
         move(*at(chip)); time.sleep(0.2)
         t0 = time.time(); button("0xC0")
         after, shown, t_shown, t_state = watch(i, value, t0, label=label)
