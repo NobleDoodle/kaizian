@@ -219,6 +219,19 @@ is "dock off, bar on, the global switch untouched" "false true true" \
 is "accent tint off until set, then on" "false true" \
   "$(printf "%s " "$(jq -r '.appearance.gradientAccent // false' "$sj")"; om set gradient-accent true >/dev/null 2>&1; jq -r '.appearance.gradientAccent' "$sj")"
 
+echo "== Tray: the tray widget's hidden list in shell.json"
+sj="$T/home/.config/kaizian/shell.json"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tray","hidden":["old"]},{"id":"kaizian.clock"}]}}}' >"$sj"
+is "on the bar, with what it hides" '[true,["old"],[]]' "$(om state tray | jq -c '.tray | [.onBar, .hidden, .pinned]')"
+om tray hide voxtype >/dev/null; om tray hide voxtype >/dev/null
+is "hide adds the id once, beside the others" '["old","voxtype"]' "$(jq -c '.bar.layout.right[0].hidden' "$sj")"
+om tray show old >/dev/null
+is "show takes it out, and the clock entry is untouched" '[["voxtype"],{"id":"kaizian.clock"}]' "$(jq -c '[.bar.layout.right[0].hidden, .bar.layout.right[1]]' "$sj")"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.clock"}]}}}' >"$sj"
+om tray hide x 2>"$T/err"; is "no tray on the bar: refused, nothing written" "yes [{\"id\":\"kaizian.clock\"}]" \
+  "$(grep -q 'not on the bar' "$T/err" && echo yes) $(jq -c '.bar.layout.right' "$sj")"
+rm -f "$sj"
+
 echo "== Defaults > Dictation: off with no backend file, Voxtype's files reported"
 stub kaizian-default-dictation 'exit 1'
 menu="$T/kaizian/default/kaizian/kaizian-menu.jsonc"; cp "$menu" "$menu.keep"

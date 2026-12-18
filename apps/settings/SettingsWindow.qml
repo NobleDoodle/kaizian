@@ -77,6 +77,7 @@ Item {
   readonly property var hypr: state.hypr !== undefined ? state.hypr : ({})
   readonly property var barState: state.bar !== undefined ? state.bar : ({})
   readonly property var idleState: state.idle !== undefined ? state.idle : ({})
+  readonly property var trayState: state.tray !== undefined ? state.tray : ({})
   readonly property var monitors: state.monitors !== undefined ? state.monitors : []
   readonly property var composeEntries: state.compose !== undefined ? state.compose : []
   readonly property var plugins: state.plugins !== undefined ? state.plugins : []
@@ -1455,6 +1456,10 @@ Item {
     if (!args || args.length < 3) return ""
     var head = String(args[0]), second = String(args[1])
     var setsValue = head === "set" || second === "set" || (head === "audio" && second === "volume")
+      // A lock screen setter with one value (setWakeGrace 1250, setBlankDelay 60000): six
+      // arrow presses on its row queued six calls, each a round trip to the lock screen,
+      // where the same presses on a Hyprland setting merge into the last value.
+      || (head === "lockscreen" && second === "call" && args.length === 4 && /^set/.test(String(args[2])))
     return setsValue ? args.slice(0, -1).map(String).join("\u001f") : ""
   }
 
@@ -1525,6 +1530,7 @@ Item {
     if (!args || args.length === 0) return []
     switch (String(args[0])) {
       case "bar": return ["bar"]
+      case "tray": return ["tray"]
       case "layout": return ["systemLayout", "bar", "hypr"]
       case "plugin": return ["plugins", "pluginUpdates", "selfUpdate"]
       case "keys": return ["bindings"]
@@ -1772,7 +1778,7 @@ Item {
       { id: "lockscreen", label: "Lockscreen", icon: "\uf023",
         pages: ["lockscreen", "lockscreen.look", "lockscreen.security", "lockscreen.boot"] },
       { id: "fx", label: "Effects", icon: "\uf0d0", pages: ["effects"] },
-      { id: "bar", label: "Bar", icon: "\uf0c9", pages: ["bar"] },
+      { id: "bar", label: "Bar", icon: "\uf0c9", pages: ["bar", "tray"] },
       { id: "wm", label: "Windows", icon: "\uf2d0", pages: ["windows", "layout", "groups"] },
       { id: "ws", label: "Workspaces", icon: "\uf00a", pages: ["workspaces"] },
       { id: "kb", label: "Keyboard", icon: "\uf11c", pages: ["keyboard", "bindings", "compose"] },
@@ -1836,6 +1842,7 @@ Item {
     "audio": "Audio",
     "displays": "Displays",
     "bar": "Bar",
+    "tray": "Tray",
     "effects": "Effects",
     // "General", not "Windows": the rail is already called Windows, and a page
     // that repeats its rail's name tells the reader nothing — the crumb read
@@ -1959,6 +1966,7 @@ Item {
     case "processes": return "sections/ProcessesSection.qml"
     case "security": return "sections/SecuritySection.qml"
     case "bar": return "sections/BarSection.qml"
+    case "tray": return "sections/TraySection.qml"
     case "workspaces": return "sections/WorkspacesSection.qml"
     case "windows": return "sections/WindowsSection.qml"
     case "keyboard": return "sections/KeyboardSection.qml"
@@ -2764,7 +2772,9 @@ Item {
 
                 delegate: Ui.KeyCap {
                   required property var modelData
-                  anchors.verticalCenter: parent.verticalCenter
+                  // A delegate is made before it is parented: null for a moment, and the
+                  // legend rebuilt on every row change logged that moment thousands of times.
+                  anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                   key: modelData
                 }
               }

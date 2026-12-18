@@ -20,13 +20,23 @@ the account's settings between them.
    Each runs detached in the session's environment and uploads its results when done.
    Reset the VM to its fresh install between the two (`vbox-test.sh reset`).
 
-`inventory.py` sorts the 416 menu rows: `conditions` evaluates every `when`, `checked` and
+`inventory.py` sorts the 494 menu rows: `conditions` evaluates every `when`, `checked` and
 `disabled` (a missing command or a syntax error is a bug even when the row looks right);
-`actions` runs the 181 action, toggle and launch rows (never one that ends, locks or suspends the session) with a screenshot each; `settings`
-opens the 41 Settings pages. `settings-walk.py` drives every control on them with a real
+`actions` runs the 246 action, toggle and launch rows (never one that ends, locks or suspends the session) with a screenshot each; `settings`
+opens the 42 Settings pages. `settings-walk.py` drives every control on them with a real
 pointer and keyboard (its docstring says what it checks); the Displays page stays by hand. Results: `results.tsv`, one line per check, verdict `ok`,
 `WARN` (new journal errors), `HANG` (still running after the timeout; often a window that
 stays, so check the shot) or `FAIL`.
+
+## On a desktop whose session is locked or in use
+
+`sway-walk.sh [page...]` runs the Settings walk on the machine it is on, in a headless sway
+that hosts Settings (from the tree the script sits in), with a virtual keyboard held open
+and the controls driven from the keyboard (`WALK_INPUT=keys`: Space, Left and Right on the
+focused row; drags and the wheel are skipped). Settings still writes to the account and its
+live Hyprland changes still reach the running session, so back up `~/.config` and
+`~/.local/state/kaizian` first and put them back after. `WALK_LEAVE_ALONE="overview:Stay awake"`
+names controls the walk must not touch. Results land in `~/settings-walk` as above.
 
 ## By hand
 
@@ -36,6 +46,6 @@ What the script cannot judge or must not run:
 - the 8 power rows (lock, screensaver, suspend, hibernate, log out, reboot, firmware, shut down);
 - the 80 install and 69 remove rows: a sample of each kind (apt, backports, vendor repo,
   release file, agent, web app) per run, then remove it again;
-- the 4 provider submenus and the 74 submenus: open each and see it fill;
+- the 5 provider submenus and the 86 submenus: open each and see it fill;
 - anything that needs hardware the VM lacks (Wi-Fi, Bluetooth, fingerprint, brightness,
   battery, a second display), which moves to the bare-metal install.

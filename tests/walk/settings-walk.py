@@ -61,6 +61,12 @@ OPENS_A_FLOW = {("lockscreen.boot", "other"), ("network", "custom")}
 # rather than set a value: recorded, not walked.
 NOT_A_SETTING = {
     ("apps.defaults", "*"): "picking an app installs it in a terminal (sudo): by hand",
+    # Picking any boot screen snapshots the lock screen, asks for the password (pkexec) and
+    # rebuilds the boot image: on a locked session the prompt waits for ever. By hand.
+    ("lockscreen.boot", "Boot screen"): "rebuilds the boot image after a password prompt: by hand",
+    # The channel switch runs in a terminal that asks for sudo, and Settings hides itself to
+    # hand over to it; a walk that stepped it lost the window and the keyboard.
+    ("about", "Release channel"): "switches the update channel in a terminal (sudo), hiding Settings: by hand",
     ("keyboard", "Settings for one keyboard"): "chooses what the page shows",
     ("pointer", "Settings for one device"): "chooses what the page shows",
     ("workspaces", "Set up a workspace"): "chooses what the page shows",
@@ -268,7 +274,24 @@ def wheel(notches):
         time.sleep(0.05)
 
 
+# Under sway the seat has a keyboard only while a virtual one is held open (wtype's sleep,
+# started by sway-walk.sh). It went away once when Settings hid itself for a channel switch,
+# and every key after that fell on nothing: so it is checked, and held again, before a press.
+HOLDER = ["wtype", "-s", "36000000"]
+
+
+def ensure_keyboard():
+    if not SWAY:
+        return
+    if subprocess.run(["pgrep", "-f", " ".join(HOLDER)], capture_output=True).returncode == 0:
+        return
+    subprocess.Popen(HOLDER, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+    time.sleep(1.0)
+
+
 def keys(name, times):
+    ensure_keyboard()
     # 30 ms apart: faster than any key repeat, and every press arrives (all of them in one
     # instant, a third of them never reached the window).
     run("wtype", *sum([["-k", name, "-s", "30"] for _ in range(times)], []), timeout=10 + times * 0.1)
