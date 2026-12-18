@@ -9,8 +9,8 @@
 KAIZIAN=/usr/share/kaizian
 NF_VER=v3.5.1
 NF_SHA=04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf
-BG_VER=2026.12.12
-BG_SHA=b2491c7231a1adb4943c28ef8b2c2b556b03010a80f093284d277fbc813419fb
+BG_VER=2026.12.17
+BG_SHA=b37a72d57f6c24b146de1ef46f694fe059cc31f3a812411836b7518e286c7869
 # mise (not in Debian): jdx's apt repository. The key expires 2028-01-02.
 MISE_REPO=https://mise.jdx.dev/deb
 MISE_KEY_URL=https://mise.jdx.dev/gpg-key.pub
