@@ -215,6 +215,9 @@ none "no Arch tools in any command" \
 none "no systemd-boot guards" "$(look -F 'systemd-boot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files)"
 # Arch's logo glyphs (Nerd Font linux-archlinux U+F303 and Material arch U+F08C7): the Package rows
 # wore one until 2026-12-18. Anything branded after Arch takes Debian's (U+F306, U+F08DA).
+# A row with no glyph is a gap in the menu's icon column: on 2026-12-18 an editor stripped the
+# private-use glyphs from 38 new rows and the runner drew them blank.
+none "every menu row has an icon" "$(grep -nE '^  "[^"]+": \{"icon":""' "$menu" | cut -d: -f1-2)"
 none "no Arch logo glyphs" "$(look -P '\x{F303}|\x{F08C7}' "$menu" "$tree/default/i18n" "$tree/shell" "$tree/bin" apps plugins files 2>/dev/null)"
 none "no rc or edge channel" \
     "$(look -E 'channel[ ._-](set[ ._-])?(rc|edge)\b|(stable|test|dev)\|(rc|edge)\b|\b(rc|edge)\|(stable|dev)\b|kaizian-(rc|edge)\b' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files chroot)"
