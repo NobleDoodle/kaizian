@@ -35,7 +35,7 @@ It reaches people three ways, all built from the same packages:
 | **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk · 2H cut Omarchy dependencies | No Omarchy outside NOTICE and the shim; no dependency on Omarchy's projects or servers; every menu and Settings route works on bare metal |
 | **3** | Next | Kaizian's own packages; wallpapers without generative AI art | 3A Kaizian packages (one lane, split by package) · 3B wallpapers | Every Kaizian file installed and updated by `apt`; no generative AI wallpapers |
 | **4** | Planned | Floating Mode zones, plugin manager, app forks, human-written copy | 4A Floating Mode · 4B plugin manager · 4C forks · 4D README and landing copy | Each lane's own definition of done |
-| **5** | Planned | New ways in: live session, ISO from the repo | 5B live session · 5C ISO from the repo | Both ways in install the same packages and pass their tests |
+| **5** | Planned | New ways in: live session, ISO from the repo | 5B live session · 5C ISO from the repo (done) | Both ways in install the same packages and pass their tests |
 | **6** | Release gate | Hardware validation, 1.0, maintenance | Test matrix · NVIDIA · freeze | Kaizian 1.0 tagged and `stable` frozen |
 | **7** | Alpha, to revisit | Install on an existing Debian 13 | 7A install on Debian *(partial, alpha)* | Revisited and redesigned; until then it stays alpha |
 
@@ -270,12 +270,12 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
   - [x] **UX issue (reported 2026-12-11):** the only visible way to start the install is the "Try Kaizian" notification's button; once that toast is gone, the live session offers no obvious way back to the installer. Give it a lasting entry point: a launcher entry users can find, a System Menu row (System > Install Kaizian), a Welcome page, and/or a bar or desktop button, all opening the same full-screen installer. *(Fixed 2026-12-12: Install Kaizian is the first row of the menu for the whole live session (`when` the live marker `/etc/kaizian/live`), beside the launcher entry the live layer already had; both run `kaizian-live-install`. Checked on the test VM with the marker set; a live boot from the next ISO confirms it.)*
 - [ ] **Live-session rules:** no Factory Restore, snapshots or channel changes; a clear note that changes are lost at shutdown; enough memory checked at boot, with a warning on small VMs.
 
-### 5C ISO Built from the Signed Repo
-- [ ] **Sources** (decided 2026-12-14): the image build pulls from Debian and Kaizian's repository; from upstream only what Kaizian does not change, pinned (checksum, commit or key fingerprint): Brave Origin, Mozilla and mise from their repositories, LocalSend's `.deb`, fonts, icon sets, Limine, Voxtype. Kaizian's own packages are installed from the channel's repository (3A). Installing from the ISO stays offline.
+### 5C ISO Built from the Signed Repo *(Done)*
+- [x] **Sources** (decided 2026-12-14): the image build pulls from Debian and Kaizian's repository; from upstream only what Kaizian does not change, pinned (checksum, commit or key fingerprint): Brave Origin, Mozilla and mise from their repositories, LocalSend's `.deb`, fonts, icon sets, Limine, Voxtype. Kaizian's own packages are installed from the channel's repository (3A). Installing from the ISO stays offline.
   - [x] The extras install from Kaizian's repository at the versions the tree pins; the ISO build no longer compiles them (`extras/build.sh`, `pack-extras.sh`) or copies `out/extras`. *(2026-12-14, `09b4eb2`.)*
   - [x] Publish `kaizian-zed` and `kaizian-emacs` (the Zed and Emacs presets, until now only copied in). *(2026-12-14, dev: `kaizian-pkg` `bf6159a`.)*
   - [x] Kaizian's own packages from the repository too: the ISO build builds nothing (decided 2026-12-14; see 3A).
-  - [ ] An image built from the dev channel on the server, then installed and updated. *(Built 2026-12-14: `kaizian-20261214.1.iso`, from `d37fecf`, every Kaizian package at dev's version; left: install it, then update it from a later publish.)*
+  - [x] An image built from the dev channel on the server, then installed and updated. *(Built 2026-12-14: `kaizian-20261214.1.iso`, from `d37fecf`, every Kaizian package at dev's version; installed on a laptop and updated by `kaizian-update` from the next dev publish (`kaizian-pkg` `ed9f804`).)*
 
 **Phase 5 is done when** the ISO install and the live session (including the switch to the installer) install the same system and pass their tests.
 
