@@ -85,7 +85,7 @@ themes_list() {
 # The theme's slug (gruvbox), as kaizian-theme-bg-next and kaizian-theme-bg-install name its
 # folder; kaizian-theme-current prints the name for people (Gruvbox), and the folders read
 # by it were never the ones those commands use.
-theme_slug() {
+current_theme_slug() {
   local name
   name=$(cat "$HOME_DIR/.local/state/kaizian/current/theme.name" 2>/dev/null)
   [[ $name =~ ^[a-z0-9][a-z0-9._-]*$ ]] && printf '%s\n' "$name"
@@ -93,7 +93,7 @@ theme_slug() {
 
 themes_backgrounds() {
   local theme mine theirs current files
-  theme=$(theme_slug)
+  theme=$(current_theme_slug)
   mine="$HOME_DIR/.config/kaizian/backgrounds/$theme"
   theirs="$HOME_DIR/.local/state/kaizian/current/theme/backgrounds"
   current=$(readlink -f "$HOME_DIR/.local/state/kaizian/current/background" 2>/dev/null)
@@ -131,7 +131,7 @@ themes_cmd() {
     bg-add)
       [[ -n ${2:-} && -f $2 ]] || die "no such image"
       local theme dir name dest n=1
-      theme=$(theme_slug)
+      theme=$(current_theme_slug)
       [[ -n $theme ]] || die "no theme in force"
       dir="$HOME_DIR/.config/kaizian/backgrounds/$theme"
       mkdir -p "$dir" || die "could not make $dir"

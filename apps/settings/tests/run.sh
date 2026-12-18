@@ -246,6 +246,16 @@ is "another image of that name gets its own" "sunset-1.png sunset.png" "$(ls "$b
 is "and the page lists it, from the theme's slug folder" "sunset-1.png sunset.png" "$(om theme backgrounds | jq -r '.[].path | split("/") | last' | sort | paste -sd' ')"
 rm -rf "$T/home/.config/kaizian/backgrounds" "$T/bg-set" "$T/home/.local/state/kaizian/current"; rm -f "$T/bin/kaizian-theme-bg-set"
 
+echo "== Theme previews: each theme its own picture"
+# A second function named theme_slug once replaced the name-to-folder one, and every theme
+# took the current theme's preview.
+for t in nord gruvbox; do mkdir -p "$T/kaizian/themes/$t"; : > "$T/kaizian/themes/$t/colors.toml"; : > "$T/kaizian/themes/$t/preview.png"; done
+stub kaizian-theme-list 'printf "Gruvbox\nNord\n"'
+mkdir -p "$T/home/.local/state/kaizian/current"; echo gruvbox > "$T/home/.local/state/kaizian/current/theme.name"
+is "Gruvbox and Nord show their own previews" "gruvbox nord" \
+  "$(om theme list | jq -r '.[].preview | split("/") | .[-2]' | paste -sd' ')"
+rm -rf "$T/kaizian/themes" "$T/home/.local/state/kaizian/current"; rm -f "$T/bin/kaizian-theme-list"
+
 echo "== A menu group leaves out the rows the menu would hide"
 menu="$T/kaizian/default/kaizian/kaizian-menu.jsonc"; cp "$menu" "$menu.keep"
 cat >"$menu" <<'MENU'
