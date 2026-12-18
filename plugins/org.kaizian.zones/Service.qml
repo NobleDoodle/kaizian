@@ -78,8 +78,8 @@ Item {
         width: root.previewRect.width
         height: root.previewRect.height
         radius: Style.space(10)
-        color: Util.alpha(Commons.Color.accent, 0.16)
-        border.color: Util.alpha(Commons.Color.accent, 0.85)
+        color: Util.alpha(Commons.Color.accent, 0.22)
+        border.color: Util.alpha(Commons.Color.accent, 0.9)
         border.width: Math.max(1, Style.space(2))
         opacity: layer.mine ? 1 : 0
 
