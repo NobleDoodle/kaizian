@@ -37,10 +37,15 @@ safe_name() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_'; }
 ends_session() { grep -qE 'systemctl +(suspend|hibernate|hybrid-sleep|poweroff|reboot|halt|kexec)|kaizian-system[ -](reboot|shutdown|firmware|logout|restart|lock|suspend|hibernate)|kaizian-launch-screensaver|loginctl +(terminate|kill|lock)|\b(reboot|poweroff|shutdown|halt)\b' <<< "$1"; }
 # On hardware (WALK_ON_HARDWARE=1), also not run: updates and channel switches (an apt or
 # firmware run stopped halfway at 15 s), snapshot and factory restores, system DNS (outside
-# the account, so the restore would not put it back), stay-awake, and turning the built-in
-# or mirrored display off. Walked by hand instead.
+# the account, so the restore would not put it back), stay-awake, turning the built-in or
+# mirrored display off, the Wi-Fi and Bluetooth radios (the walk may be watched over Wi-Fi,
+# and rfkill outlives the restore), the sound output switch (PipeWire's, not a file's), the
+# text size (it writes the terminals' configs, outside the restore) and the display scale
+# (a reload at 200% garbles the screenshots that follow); on a laptop someone uses, also the
+# touchpad, touchscreen and GPU switches (their live effect outlives the restore), the Wi-Fi
+# and Bluetooth restarts, and the shell's own restart and reset. Walked by hand instead.
 hardware_skip() {
-  [[ ${WALK_ON_HARDWARE:-} == 1 ]] && grep -qE '^(update\.(kaizian|firmware|channel\..+)|system\.(factory-restore|snapshots\.restore)|setup\.network\.dns\..+|trigger\.toggle\.idle-lock-.+|trigger\.hardware\.(laptop|mirror)-display-.+)$' <<< "$1"
+  [[ ${WALK_ON_HARDWARE:-} == 1 ]] && grep -qE '^(update\.(kaizian|firmware|channel\..+|hardware\.(wifi|bluetooth)|process\.shell|config\.shell)|system\.(factory-restore|snapshots\.restore)|setup\.network\.dns\..+|trigger\.toggle\.(idle-lock|wifi|bluetooth)-.+|trigger\.hardware\.(laptop|mirror)-display-.+|trigger\.hardware\.(touchpad|touchscreen|hybrid-gpu)-.+|setup\.sound\.next-output|appearance\.display\.(text-size|scale)\..+)$' <<< "$1"
 }
 # What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
 broken() { grep -qE 'command not found|No such file or directory|syntax error|unbound variable|Traceback|cannot execute' "$1"; }

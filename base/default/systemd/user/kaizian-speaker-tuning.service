@@ -9,6 +9,11 @@ Wants=wireplumber.service
 # Restart with the audio daemon, since the filter-chain loses its connection when
 # PipeWire goes away.
 PartOf=pipewire.service
+# The image enables this unit for every account, but only `kaizian audio tuning apply`
+# writes the config it hosts. Without one, pipewire exits at once and Restart=on-failure
+# started it again every two seconds, all session long (14,886 times on one laptop in a
+# day, each logged as an error): with no tuning there is nothing to host.
+ConditionPathExists=%h/.config/pipewire/kaizian-speaker-tuning.conf
 
 [Service]
 Type=simple
