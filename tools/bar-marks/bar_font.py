@@ -90,6 +90,69 @@ def charging_full():
     return pathops.op(battery, moved, pathops.PathOp.DIFFERENCE)
 
 
+# Workspace layouts (owner, 2026-12-18): pictures of the layout rather than Material's shapes,
+# drawn in a screen-shaped box on Material's grid (grid_view's 136..824 wide), with its
+# corner radius. Font coordinates: y up, the em 0..960.
+LX0, LX1, LY0, LY1 = 136, 824, 208, 752
+LGAP, LR = 56, 64
+
+
+def rrect(x0, y0, x1, y1, r=LR):
+    """A rounded rectangle, counter-clockwise as Material's outer contours run."""
+    r = min(r, (x1 - x0) / 2, (y1 - y0) / 2)
+    k = 0.5523 * r
+    p = pathops.Path()
+    pen = p.getPen()
+    pen.moveTo((x0 + r, y0))
+    pen.lineTo((x1 - r, y0))
+    pen.curveTo((x1 - r + k, y0), (x1, y0 + r - k), (x1, y0 + r))
+    pen.lineTo((x1, y1 - r))
+    pen.curveTo((x1, y1 - r + k), (x1 - r + k, y1), (x1 - r, y1))
+    pen.lineTo((x0 + r, y1))
+    pen.curveTo((x0 + r - k, y1), (x0, y1 - r + k), (x0, y1 - r))
+    pen.lineTo((x0, y0 + r))
+    pen.curveTo((x0, y0 + r - k), (x0 + r - k, y0), (x0 + r, y0))
+    pen.closePath()
+    return p
+
+
+def union(*paths):
+    out = pathops.Path()
+    for q in paths:
+        out = pathops.op(out, q, pathops.PathOp.UNION)
+    return out
+
+
+def layout_tiling():
+    """The screen in tiles: one tall on the left, two stacked on the right."""
+    split = LX0 + (LX1 - LX0) * 0.48
+    mid = (LY0 + LY1) / 2
+    return union(rrect(LX0, LY0, split - LGAP / 2, LY1),
+                 rrect(split + LGAP / 2, mid + LGAP / 2, LX1, LY1),
+                 rrect(split + LGAP / 2, LY0, LX1, mid - LGAP / 2))
+
+
+def layout_scrolling():
+    """A strip of columns: the one in view whole, its neighbours thin slivers at the edges,
+    shorter, as the rest of them lies off the screen."""
+    side = 72
+    inset = 56
+    return union(rrect(LX0, LY0 + inset, LX0 + side, LY1 - inset, side / 2),
+                 rrect(LX0 + side + LGAP, LY0, LX1 - side - LGAP, LY1),
+                 rrect(LX1 - side, LY0 + inset, LX1, LY1 - inset, side / 2))
+
+
+def layout_floating():
+    """A window over the outline of another, a gap around the one in front."""
+    stroke = 64
+    back = (LX0, LY0 + 176, LX0 + 448, LY1)
+    front = (LX0 + 240, LY0, LX1, LY1 - 232)
+    ring = pathops.op(rrect(*back), rrect(back[0] + stroke, back[1] + stroke, back[2] - stroke, back[3] - stroke, LR - stroke / 2),
+                      pathops.PathOp.DIFFERENCE)
+    hole = rrect(front[0] - LGAP, front[1] - LGAP, front[2] + LGAP, front[3] + LGAP, LR + LGAP)
+    return union(pathops.op(ring, hole, pathops.PathOp.DIFFERENCE), rrect(*front))
+
+
 # (name, code point, shape, current font, current code point, size group)
 # A size group shares the first member's size; None fits the glyph alone.
 GLYPHS = [
@@ -141,6 +204,9 @@ GLYPHS = [
     ("night-light", 0x100189, lambda: mat("nightlight"), NERD, 0xF050E, None),
     ("stopwatch", 0x100187, lambda: mat("alarm"), NERD, 0xF088C, None),
     ("mesh", 0x100160, b.mesh, None, None, None),
+    ("layout-tiling", 0x1001C0, layout_tiling, NERD, 0xF14FB, "layout"),
+    ("layout-scrolling", 0x1001C1, layout_scrolling, NERD, 0xF0765, "layout"),
+    ("layout-floating", 0x1001C2, layout_floating, NERD, 0xF0536, "layout"),
 ]
 
 

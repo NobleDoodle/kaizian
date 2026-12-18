@@ -1740,10 +1740,15 @@ Item {
                 textFormat: Text.PlainText
                 visible: row.hasIcon && !row.isApp
                 readonly property string glyphFont: row.altVariant ? row.altVariant.iconFont : row.iconFont
+                // A Bar Marks glyph (U+100100..1001FF) sits small in a large em, framed for the
+                // bar's OpticalGlyph. Drawn in its own font, 1.4 times the size, its frame reads
+                // 1.3 times a Nerd Font icon's ink, as on the bar, and moving it down by its
+                // frame's offset from the line's middle centres it on the label.
+                readonly property bool mark: text.length === 2 && text.codePointAt(0) >= 0x100100 && text.codePointAt(0) <= 0x1001FF
                 text: row.altVariant ? row.altVariant.icon : row.icon
                 color: row.hasCursor ? root.selectedText : root.foreground
-                font.family: glyphFont.length > 0 ? glyphFont : root.fontFamily
-                font.pixelSize: Style.font.iconLarge
+                font.family: mark ? "Bar Marks" : (glyphFont.length > 0 ? glyphFont : root.fontFamily)
+                font.pixelSize: Math.round(Style.font.iconLarge * (mark ? 1.4 : 1))
                 width: Style.space(36)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -1761,6 +1766,7 @@ Item {
                 }
                 transform: Translate {
                   x: Math.round((iconMetrics.advanceWidth / 2 - (iconMetrics.tightBoundingRect.x + iconMetrics.tightBoundingRect.width / 2)) / 100)
+                  y: iconText.mark ? Math.round(0.1425 * iconText.font.pixelSize) : 0
                 }
               }
 

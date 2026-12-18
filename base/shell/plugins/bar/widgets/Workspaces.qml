@@ -129,16 +129,16 @@ BarWidget {
     if (target !== ids[index]) root.focusWorkspace(target)
   }
 
-  // The workspace each monitor shows carries its layout: a square tiles, a
-  // circle scrolls, and a triangle floats. Clicking it cycles to the next one,
-  // as Super + L does.
+  // The workspace each monitor shows carries its layout, as a picture of it from
+  // Bar Marks: tiles, a column between slivers (scrolling), overlapping windows.
+  // Clicking it cycles to the next one, as Super + L does.
   property string activeMode: "dwindle"
   property bool modeStale: false
 
   function modeGlyph(mode) {
-    if (mode === "scrolling") return "󰝥"
-    if (mode === "floating") return "󰔶"
-    return "󱓻"
+    if (mode === "scrolling") return "􀇁"
+    if (mode === "floating") return "􀇂"
+    return "􀇀"
   }
 
   // A layout only changes through the layout commands, which ask for a refresh,

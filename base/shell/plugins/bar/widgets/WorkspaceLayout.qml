@@ -5,7 +5,7 @@ import Quickshell.Io
 import qs.Commons
 import qs.Ui
 
-// The layout of the workspace this bar's monitor shows, as a picture of it (LayoutGlyph):
+// The layout of the workspace this bar's monitor shows, as a picture of it from Bar Marks:
 // tiles, a strip of columns, or overlapping windows. A click cycles it, as Super + L does; a right click opens the System Menu at the
 // default layout, the one every workspace without a layout of its own follows.
 BarWidget {
@@ -23,6 +23,12 @@ BarWidget {
   property string mode: "dwindle"
   property bool stale: false
 
+  // Bar Marks' layout pictures (tools/bar-marks/bar_font.py), as the menu and Workspaces use.
+  function glyph(name) {
+    if (name === "scrolling") return "􀇁"
+    if (name === "floating") return "􀇂"
+    return "􀇀"
+  }
   function label(name) {
     if (name === "scrolling") return I18n.t("bar.workspaceLayoutScrolling")
     if (name === "floating") return I18n.t("bar.workspaceLayoutFloating")
@@ -78,9 +84,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    iconComponent: Component {
-      LayoutGlyph { mode: root.mode; color: button.foreground }
-    }
+    text: root.glyph(root.mode)
     slotSize: Style.bar.statusSlot
     tooltipText: I18n.t("bar.workspaceLayoutTooltip").arg(root.label(root.mode))
     onPressed: function(b) {
