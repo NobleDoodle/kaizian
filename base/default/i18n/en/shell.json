@@ -406,7 +406,7 @@
   "emojis.search": "Search emojis…",
   "imagePicker.deleteTheme": "Do you want to delete %1?",
   "imagePicker.hintApply": "enter  apply",
-  "imagePicker.hintBrowse": "\u2190 \u2192  browse",
+  "imagePicker.hintBrowse": "← →  browse",
   "imagePicker.hintClose": "esc  close",
   "imagePicker.hintDelete": "del  delete",
   "imagePicker.hintFilter": "type  filter",
@@ -734,5 +734,9 @@
   "dock.background": "Background",
   "dock.backgroundAuto": "Auto",
   "dock.backgroundClear": "Clear",
-  "dock.backgroundGlassy": "Glassy"
+  "dock.backgroundGlassy": "Glassy",
+  "bar.workspaceLayoutTiling": "Tiling",
+  "bar.workspaceLayoutScrolling": "Scrolling",
+  "bar.workspaceLayoutFloating": "Floating",
+  "bar.workspaceLayoutTooltip": "%1 · click to change, right-click for the default"
 }

@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR කේතය ජනනය කරමින්…",
   "wifiqr.passwordFailed": "Wi-Fi මුරපදය කියවිය නොහැකි විය",
   "wifiqr.scanToJoin": "මෙම ජාලයට එක්වීමට ස්කෑන් කරන්න",
-  "wifiqr.showPassword": "මුරපදය පෙන්වන්න"
+  "wifiqr.showPassword": "මුරපදය පෙන්වන්න",
+  "bar.workspaceLayoutTiling": "ටයිල් කිරීම",
+  "bar.workspaceLayoutScrolling": "අනුචලනය",
+  "bar.workspaceLayoutFloating": "පාවෙන",
+  "bar.workspaceLayoutTooltip": "%1 · වෙනස් කිරීමට ක්ලික් කරන්න, පෙරනිමිය සඳහා දකුණු-ක්ලික් කරන්න"
 }

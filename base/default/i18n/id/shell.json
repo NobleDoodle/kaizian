@@ -715,5 +715,9 @@
   "wifiqr.generating": "Membuat kode QR…",
   "wifiqr.passwordFailed": "Tidak dapat membaca kata sandi Wi-Fi",
   "wifiqr.scanToJoin": "Pindai untuk bergabung ke jaringan ini",
-  "wifiqr.showPassword": "Tampilkan kata sandi"
+  "wifiqr.showPassword": "Tampilkan kata sandi",
+  "bar.workspaceLayoutTiling": "Ubin",
+  "bar.workspaceLayoutScrolling": "Gulir",
+  "bar.workspaceLayoutFloating": "Melayang",
+  "bar.workspaceLayoutTooltip": "%1 · klik untuk mengganti, klik kanan untuk bawaan"
 }

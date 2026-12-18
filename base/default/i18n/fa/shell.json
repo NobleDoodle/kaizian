@@ -729,5 +729,9 @@
   "wifiqr.generating": "ساخت کد QR…",
   "wifiqr.passwordFailed": "خواندن گذرواژهٔ Wi-Fi ممکن نشد",
   "wifiqr.scanToJoin": "برای پیوستن به این شبکه اسکن کنید",
-  "wifiqr.showPassword": "نمایش گذرواژه"
+  "wifiqr.showPassword": "نمایش گذرواژه",
+  "bar.workspaceLayoutTiling": "کاشی‌کاری",
+  "bar.workspaceLayoutScrolling": "پیمایش",
+  "bar.workspaceLayoutFloating": "شناور",
+  "bar.workspaceLayoutTooltip": "%1 · برای تغییر کلیک کنید، برای پیش‌فرض راست‌کلیک کنید"
 }

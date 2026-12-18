@@ -729,5 +729,9 @@
   "wifiqr.generating": "Genererar QR-kod…",
   "wifiqr.passwordFailed": "Kunde inte läsa lösenordet för Wi-Fi",
   "wifiqr.scanToJoin": "Skanna för att ansluta till nätverket",
-  "wifiqr.showPassword": "Visa lösenord"
+  "wifiqr.showPassword": "Visa lösenord",
+  "bar.workspaceLayoutTiling": "Kakling",
+  "bar.workspaceLayoutScrolling": "Rullning",
+  "bar.workspaceLayoutFloating": "Flytande",
+  "bar.workspaceLayoutTooltip": "%1 · klicka för att byta, högerklicka för standard"
 }

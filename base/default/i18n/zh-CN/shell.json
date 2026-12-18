@@ -715,5 +715,9 @@
   "wifiqr.generating": "正在生成 QR 码…",
   "wifiqr.passwordFailed": "无法读取 Wi-Fi 密码",
   "wifiqr.scanToJoin": "扫描以加入此网络",
-  "wifiqr.showPassword": "显示密码"
+  "wifiqr.showPassword": "显示密码",
+  "bar.workspaceLayoutTiling": "平铺",
+  "bar.workspaceLayoutScrolling": "滚动",
+  "bar.workspaceLayoutFloating": "浮动",
+  "bar.workspaceLayoutTooltip": "%1 · 单击切换，右键单击设置默认"
 }

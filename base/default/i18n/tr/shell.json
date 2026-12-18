@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR kodu oluşturuluyor…",
   "wifiqr.passwordFailed": "Wi-Fi şifresi okunamadı",
   "wifiqr.scanToJoin": "Bu ağa katılmak için tarayın",
-  "wifiqr.showPassword": "Parolayı göster"
+  "wifiqr.showPassword": "Parolayı göster",
+  "bar.workspaceLayoutTiling": "Döşeme",
+  "bar.workspaceLayoutScrolling": "Kaydırma",
+  "bar.workspaceLayoutFloating": "Yüzen",
+  "bar.workspaceLayoutTooltip": "%1 · değiştirmek için tıklayın, varsayılan için sağ tıklayın"
 }

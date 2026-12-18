@@ -743,5 +743,9 @@
   "wifiqr.generating": "S'està generant el codi QR…",
   "wifiqr.passwordFailed": "No s'ha pogut llegir la contrasenya del Wi-Fi",
   "wifiqr.scanToJoin": "Escaneja per unir-te a aquesta xarxa",
-  "wifiqr.showPassword": "Mostra la contrasenya"
+  "wifiqr.showPassword": "Mostra la contrasenya",
+  "bar.workspaceLayoutTiling": "Mosaic",
+  "bar.workspaceLayoutScrolling": "Desplaçament",
+  "bar.workspaceLayoutFloating": "Flotant",
+  "bar.workspaceLayoutTooltip": "%1 · feu clic per canviar, clic dret per al predeterminat"
 }

@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR-code genereren…",
   "wifiqr.passwordFailed": "Kon het Wi-Fi-wachtwoord niet lezen",
   "wifiqr.scanToJoin": "Scan om met dit netwerk te verbinden",
-  "wifiqr.showPassword": "Wachtwoord tonen"
+  "wifiqr.showPassword": "Wachtwoord tonen",
+  "bar.workspaceLayoutTiling": "Tegelen",
+  "bar.workspaceLayoutScrolling": "Scrollen",
+  "bar.workspaceLayoutFloating": "Zwevend",
+  "bar.workspaceLayoutTooltip": "%1 · klik om te wisselen, rechtsklik voor de standaard"
 }

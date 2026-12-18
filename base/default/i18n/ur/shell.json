@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR کوڈ بن رہا ہے…",
   "wifiqr.passwordFailed": "Wi-Fi کا پاس ورڈ نہیں پڑھا جا سکا",
   "wifiqr.scanToJoin": "اس نیٹ ورک سے جڑنے کے لیے اسکین کریں",
-  "wifiqr.showPassword": "پاس ورڈ دکھائیں"
+  "wifiqr.showPassword": "پاس ورڈ دکھائیں",
+  "bar.workspaceLayoutTiling": "ٹائلنگ",
+  "bar.workspaceLayoutScrolling": "اسکرولنگ",
+  "bar.workspaceLayoutFloating": "تیرتا",
+  "bar.workspaceLayoutTooltip": "%1 · تبدیل کرنے کے لیے کلک کریں، ڈیفالٹ کے لیے دائیں کلک کریں"
 }

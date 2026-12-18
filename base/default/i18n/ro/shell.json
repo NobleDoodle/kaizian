@@ -743,5 +743,9 @@
   "wifiqr.generating": "Se generează codul QR…",
   "wifiqr.passwordFailed": "Nu s-a putut citi parola Wi-Fi",
   "wifiqr.scanToJoin": "Scanează pentru a te conecta la această rețea",
-  "wifiqr.showPassword": "Afișează parola"
+  "wifiqr.showPassword": "Afișează parola",
+  "bar.workspaceLayoutTiling": "Mozaic",
+  "bar.workspaceLayoutScrolling": "Defilant",
+  "bar.workspaceLayoutFloating": "Plutitor",
+  "bar.workspaceLayoutTooltip": "%1 · clic pentru a schimba, clic dreapta pentru implicit"
 }

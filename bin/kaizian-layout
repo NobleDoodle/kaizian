@@ -43,6 +43,7 @@ PRESETS = [
                 "left": [
                     {"id": "kaizian.menu"},
                     {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
                 "center": [
@@ -83,6 +84,7 @@ PRESETS = [
                 "left": [
                     {"id": "kaizian.menu"},
                     {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
                 "center": [
@@ -123,6 +125,7 @@ PRESETS = [
                 "left": [
                     {"id": "kaizian.weather"},
                     {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
                 "center": [
@@ -164,6 +167,7 @@ PRESETS = [
                 "left": [
                     {"id": "kaizian.menu"},
                     {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
                 "center": [
@@ -204,6 +208,7 @@ PRESETS = [
                 "left": [
                     {"id": "kaizian.menu"},
                     {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
                 "center": [
@@ -251,6 +256,7 @@ PRESETS = [
                 "centerEnd": [],
                 "right": [
                     {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.system-update"},
                     {"id": "kaizian.keyboard-layout"},
@@ -288,6 +294,7 @@ PRESETS = [
                     {"id": "kaizian.menu"},
                     {"id": "org.kaizian.dock"},
                     {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
                     {"id": "kaizian.weather"},
@@ -330,6 +337,7 @@ PRESETS = [
                 "centerEnd": [],
                 "right": [
                     {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.system-update"},
                     {"id": "kaizian.keyboard-layout"},

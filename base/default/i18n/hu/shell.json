@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR-kód készítése…",
   "wifiqr.passwordFailed": "Nem sikerült beolvasni a Wi-Fi-jelszót",
   "wifiqr.scanToJoin": "Olvasd be a csatlakozáshoz",
-  "wifiqr.showPassword": "Jelszó megjelenítése"
+  "wifiqr.showPassword": "Jelszó megjelenítése",
+  "bar.workspaceLayoutTiling": "Mozaik",
+  "bar.workspaceLayoutScrolling": "Görgetés",
+  "bar.workspaceLayoutFloating": "Lebegő",
+  "bar.workspaceLayoutTooltip": "%1 · kattintson a váltáshoz, jobb kattintás az alapértelmezetthez"
 }

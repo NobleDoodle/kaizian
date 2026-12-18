@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR কোড তৈরি হচ্ছে…",
   "wifiqr.passwordFailed": "Wi-Fi পাসওয়ার্ড পড়া যায়নি",
   "wifiqr.scanToJoin": "নেটওয়ার্কে যোগ দিতে স্ক্যান করুন",
-  "wifiqr.showPassword": "পাসওয়ার্ড দেখান"
+  "wifiqr.showPassword": "পাসওয়ার্ড দেখান",
+  "bar.workspaceLayoutTiling": "টাইলিং",
+  "bar.workspaceLayoutScrolling": "স্ক্রলিং",
+  "bar.workspaceLayoutFloating": "ভাসমান",
+  "bar.workspaceLayoutTooltip": "%1 · বদলাতে ক্লিক করুন, ডিফল্টের জন্য রাইট-ক্লিক করুন"
 }

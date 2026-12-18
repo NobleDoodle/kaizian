@@ -743,5 +743,9 @@
   "wifiqr.generating": "Generuji QR kód…",
   "wifiqr.passwordFailed": "Nepodařilo se přečíst heslo k Wi-Fi",
   "wifiqr.scanToJoin": "Naskenujte pro připojení k síti",
-  "wifiqr.showPassword": "Zobrazit heslo"
+  "wifiqr.showPassword": "Zobrazit heslo",
+  "bar.workspaceLayoutTiling": "Dlaždice",
+  "bar.workspaceLayoutScrolling": "Posouvání",
+  "bar.workspaceLayoutFloating": "Plovoucí",
+  "bar.workspaceLayoutTooltip": "%1 · kliknutím změníte, pravým tlačítkem výchozí"
 }

@@ -743,5 +743,9 @@
   "wifiqr.generating": "Génération du code QR…",
   "wifiqr.passwordFailed": "Impossible de lire le mot de passe Wi-Fi",
   "wifiqr.scanToJoin": "Scannez pour rejoindre ce réseau",
-  "wifiqr.showPassword": "Afficher le mot de passe"
+  "wifiqr.showPassword": "Afficher le mot de passe",
+  "bar.workspaceLayoutTiling": "Mosaïque",
+  "bar.workspaceLayoutScrolling": "Défilement",
+  "bar.workspaceLayoutFloating": "Flottant",
+  "bar.workspaceLayoutTooltip": "%1 · cliquez pour changer, clic droit pour le défaut"
 }

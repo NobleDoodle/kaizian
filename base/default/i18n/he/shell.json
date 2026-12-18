@@ -743,5 +743,9 @@
   "wifiqr.generating": "יוצר קוד QR…",
   "wifiqr.passwordFailed": "לא ניתן לקרוא את סיסמת Wi-Fi",
   "wifiqr.scanToJoin": "סרקו כדי להתחבר לרשת זו",
-  "wifiqr.showPassword": "הצג סיסמה"
+  "wifiqr.showPassword": "הצג סיסמה",
+  "bar.workspaceLayoutTiling": "ריצוף",
+  "bar.workspaceLayoutScrolling": "גלילה",
+  "bar.workspaceLayoutFloating": "צף",
+  "bar.workspaceLayoutTooltip": "%1 · לחצו כדי לשנות, לחיצה ימנית לברירת המחדל"
 }

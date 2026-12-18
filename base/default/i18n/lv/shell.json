@@ -743,5 +743,9 @@
   "wifiqr.generating": "Ģenerē QR kodu…",
   "wifiqr.passwordFailed": "Neizdevās nolasīt Wi-Fi paroli",
   "wifiqr.scanToJoin": "Skenē, lai pievienotos šim tīklam",
-  "wifiqr.showPassword": "Rādīt paroli"
+  "wifiqr.showPassword": "Rādīt paroli",
+  "bar.workspaceLayoutTiling": "Mozaīka",
+  "bar.workspaceLayoutScrolling": "Ritināšana",
+  "bar.workspaceLayoutFloating": "Peldošs",
+  "bar.workspaceLayoutTooltip": "%1 · noklikšķiniet, lai mainītu, ar labo – noklusējums"
 }

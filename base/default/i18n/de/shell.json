@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR-Code wird erstellt…",
   "wifiqr.passwordFailed": "Wi-Fi-Passwort konnte nicht gelesen werden",
   "wifiqr.scanToJoin": "Scanne, um dich mit diesem Netzwerk zu verbinden",
-  "wifiqr.showPassword": "Passwort anzeigen"
+  "wifiqr.showPassword": "Passwort anzeigen",
+  "bar.workspaceLayoutTiling": "Kacheln",
+  "bar.workspaceLayoutScrolling": "Scrollen",
+  "bar.workspaceLayoutFloating": "Schwebend",
+  "bar.workspaceLayoutTooltip": "%1 · Klicken zum Wechseln, Rechtsklick für den Standard"
 }

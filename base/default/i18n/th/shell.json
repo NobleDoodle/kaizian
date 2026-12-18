@@ -715,5 +715,9 @@
   "wifiqr.generating": "กำลังสร้าง QR code…",
   "wifiqr.passwordFailed": "อ่านรหัสผ่าน Wi-Fi ไม่ได้",
   "wifiqr.scanToJoin": "สแกนเพื่อเข้าร่วมเครือข่ายนี้",
-  "wifiqr.showPassword": "แสดงรหัสผ่าน"
+  "wifiqr.showPassword": "แสดงรหัสผ่าน",
+  "bar.workspaceLayoutTiling": "เรียงหน้าต่าง",
+  "bar.workspaceLayoutScrolling": "เลื่อน",
+  "bar.workspaceLayoutFloating": "ลอย",
+  "bar.workspaceLayoutTooltip": "%1 · คลิกเพื่อเปลี่ยน คลิกขวาเพื่อตั้งค่าเริ่มต้น"
 }

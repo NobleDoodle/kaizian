@@ -729,5 +729,9 @@
   "wifiqr.generating": "Býr til QR-kóða…",
   "wifiqr.passwordFailed": "Ekki tókst að lesa Wi-Fi lykilorðið",
   "wifiqr.scanToJoin": "Skannaðu til að tengjast þessu neti",
-  "wifiqr.showPassword": "Sýna lykilorð"
+  "wifiqr.showPassword": "Sýna lykilorð",
+  "bar.workspaceLayoutTiling": "Flísalögn",
+  "bar.workspaceLayoutScrolling": "Skrunun",
+  "bar.workspaceLayoutFloating": "Fljótandi",
+  "bar.workspaceLayoutTooltip": "%1 · smelltu til að breyta, hægrismelltu fyrir sjálfgefið"
 }

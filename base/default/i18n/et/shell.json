@@ -729,5 +729,9 @@
   "wifiqr.generating": "Genereerib QR-koodi…",
   "wifiqr.passwordFailed": "Wi-Fi parooli ei saanud lugeda",
   "wifiqr.scanToJoin": "Võrguga ühendamiseks skanni",
-  "wifiqr.showPassword": "Näita parooli"
+  "wifiqr.showPassword": "Näita parooli",
+  "bar.workspaceLayoutTiling": "Plaaditud",
+  "bar.workspaceLayoutScrolling": "Kerimine",
+  "bar.workspaceLayoutFloating": "Ujuv",
+  "bar.workspaceLayoutTooltip": "%1 · klõpsa muutmiseks, paremklõps vaikimisi jaoks"
 }

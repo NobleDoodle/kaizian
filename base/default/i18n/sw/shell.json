@@ -729,5 +729,9 @@
   "wifiqr.generating": "Inazalisha msimbo wa QR…",
   "wifiqr.passwordFailed": "Imeshindwa kusoma nenosiri la Wi-Fi",
   "wifiqr.scanToJoin": "Changanua ili kujiunga na mtandao huu",
-  "wifiqr.showPassword": "Onyesha nenosiri"
+  "wifiqr.showPassword": "Onyesha nenosiri",
+  "bar.workspaceLayoutTiling": "Vigae",
+  "bar.workspaceLayoutScrolling": "Kusogeza",
+  "bar.workspaceLayoutFloating": "Kuelea",
+  "bar.workspaceLayoutTooltip": "%1 · bofya kubadilisha, bofya kulia kwa chaguo-msingi"
 }
