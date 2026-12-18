@@ -237,8 +237,11 @@ def show(page):
         if s and s.get("page") == page and window():
             # A page whose rows come from a poll (Overview's switches) has none for a moment
             # after it opens; the first run saw an empty Overview and walked nothing there.
-            for _ in range(20):
-                if (state() or {}).get("rows"): break
+            # And until the first state document has landed (seconds, on a laptop) a row's
+            # value and options are blanks: the DNS row read then had no options to step.
+            for _ in range(80):
+                now = state() or {}
+                if now.get("rows") and now.get("loaded", True): break
                 time.sleep(0.25)
             time.sleep(1.0)
             return state()
@@ -323,12 +326,26 @@ def row_value(s, index):
     return rows[index].get("value") if index < len(rows) else None
 
 
-def settle(index, quiet=1.2, limit=15.0):
+def at_row(s, index, label, kind=None):
+    """The index of the row called `label` (and of `kind`), `index` if it still is. A live
+    page's rows move as it fills in: the Network page's Band row appears once the Wi-Fi
+    reading lands, and the DNS row walked by index then stepped the band instead."""
+    rows = (s or {}).get("rows", [])
+    if index < len(rows) and rows[index].get("label") == label and (kind is None or rows[index].get("kind") == kind):
+        return index
+    for j, r in enumerate(rows):
+        if r.get("label") == label and (kind is None or r.get("kind") == kind):
+            return j
+    return index
+
+
+def settle(index, quiet=1.2, limit=15.0, label=None):
     """Samples the row until nothing is waiting and its value has held for `quiet` s."""
     samples, last, since, t0 = [], object(), time.time(), time.time()
     while time.time() - t0 < limit:
         s = state()
         if s:
+            if label is not None: index = at_row(s, index, label)
             v = row_value(s, index)
             samples.append(v)
             row = s["rows"][index] if index < len(s.get("rows", [])) else {}
@@ -345,13 +362,14 @@ def settle(index, quiet=1.2, limit=15.0):
     return last, samples
 
 
-def watch(index, expected, t_input, limit=12.0, quiet=1.0):
+def watch(index, expected, t_input, limit=12.0, quiet=1.0, label=None):
     """Samples a switch, choice or picker until the state holds `expected` (and nothing is
     waiting) for `quiet` s. Returns the final value, the shown values in order, and how long
     after the input the row first showed `expected` and the state first held it."""
     shown, t_shown, t_state, last, since = [], None, None, object(), time.time()
     while time.time() - t_input < limit:
         s = state()
+        if s and label is not None: index = at_row(s, index, label)
         if s and index < len(s.get("rows", [])):
             row = s["rows"][index]
             v, sh = row.get("value"), row.get("shown", row.get("value"))
@@ -403,14 +421,14 @@ def fmt(v):
 def walk_switch(page, r, label):
     i = r["index"]
     for test in (("space", "space back") if KEYS else ("click", "click back")):
-        s = state(); row = s["rows"][i]; before = row["value"]
+        s = state(); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
         if KEYS:
             ipc("focusRow", i); time.sleep(0.4)
             t0 = time.time(); keys("space", 1)
         else:
             move(*at(row["target"])); time.sleep(0.2)
             t0 = time.time(); button("0xC0")
-        after, shown, t_shown, t_state = watch(i, not before, t0)
+        after, shown, t_shown, t_state = watch(i, not before, t0, label=label)
         n = writes_since(t0)
         verdict, note = judge(n, after, not before, [before] + shown, t_shown, t_state)
         record(page, i, label, "switch", test, verdict, n, before, after, note)
@@ -428,14 +446,14 @@ def walk_slider(page, r, label):
         return ox + tr["x"] + tr["width"] * max(0, min(1, f)), oy + tr["y"] + tr["height"] / 2
 
     def drag(test, goal, steps, pause):
-        s = state(); row = s["rows"][i]; before = row["value"]
+        s = state(); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
         t0 = time.time()
         sx, sy = x_for(row, before); gx, _ = x_for(row, goal)
         move(sx, sy); time.sleep(0.2); button("0x40")
         for k in range(1, steps + 1):
             move(sx + (gx - sx) * k / steps, sy); time.sleep(pause)
         button("0x80")
-        after, samples = settle(i)
+        after, samples = settle(i, label=label)
         n = writes_since(t0)
         bad = []
         if n != 1: bad.append(f"{n} writes (one on release expected)")
@@ -445,7 +463,7 @@ def walk_slider(page, r, label):
         record(page, i, label, "slider", test, "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
         return after
 
-    s = state(); orig = s["rows"][i]["value"]
+    s = state(); i = at_row(s, i, label); orig = s["rows"][i]["value"]
     span = hi - lo
     move_by = max(step, round(0.3 * span / step) * step)     # at least one step
     goal = orig + move_by if orig + move_by <= hi else orig - move_by
@@ -459,10 +477,10 @@ def walk_slider(page, r, label):
         for test, key, target in (("keys forward", "Right" if goal > orig else "Left", goal),
                                   ("keys back", "Left" if goal > orig else "Right", orig)):
             ipc("focusRow", i); time.sleep(0.4)
-            s = state(); before = s["rows"][i]["value"]
+            s = state(); i = at_row(s, i, label); before = s["rows"][i]["value"]
             t0 = time.time()
             keys(key, presses)
-            after, samples = settle(i)
+            after, samples = settle(i, label=label)
             n = writes_since(t0)
             bad = []
             if n > presses: bad.append(f"{n} writes for {presses} presses")
@@ -471,7 +489,7 @@ def walk_slider(page, r, label):
             jump = left_range(samples, before, target, tol)
             if jump is not None: bad.append(f"jumped to {fmt(jump)}")
             record(page, i, label, "slider", f"{test} x{presses}", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
-        final = row_value(state(), i)
+        final = row_value(state(), at_row(state(), i, label))
         if not isinstance(final, (int, float)) or abs(final - orig) > tol:
             record(page, i, label, "slider", "restored", "FAIL", "", fmt(orig), fmt(final), "not back where it started")
         return
@@ -482,13 +500,13 @@ def walk_slider(page, r, label):
         record(page, i, label, "slider", "wheel x5", "SKIP", note="sway's seat has no wheel to turn")
     else:
         # Wheel: five notches, nothing written for 400 ms after the last, then one write.
-        s = state(); row = s["rows"][i]; before = row["value"]
+        s = state(); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
         t0 = time.time()
         move(*x_for(row, before)); time.sleep(0.2)
         wheel(5)
         time.sleep(0.15)
         early = writes_since(t0)
-        after, samples = settle(i)
+        after, samples = settle(i, label=label)
         n = writes_since(t0)
         moved_by = round((after - before) / step) if isinstance(after, (int, float)) else None
         bad = []
@@ -502,14 +520,14 @@ def walk_slider(page, r, label):
         record(page, i, label, "slider", "wheel x5", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
 
     # Keys back to where it started: five quick presses, the writes merge.
-    s = state(); before = s["rows"][i]["value"]
+    s = state(); i = at_row(s, i, label); before = s["rows"][i]["value"]
     presses = round(abs(before - orig) / step)
     if presses:
         ipc("focusRow", i); time.sleep(0.4)
         move(*at(s["rows"][i]["row"], 0.1, 0.5)); time.sleep(0.2)
         t0 = time.time()
         keys("Left" if before > orig else "Right", presses)
-        after, samples = settle(i)
+        after, samples = settle(i, label=label)
         n = writes_since(t0)
         bad = []
         if n > presses: bad.append(f"{n} writes for {presses} presses")
@@ -517,7 +535,7 @@ def walk_slider(page, r, label):
         jump = left_range(samples, before, orig, tol)
         if jump is not None: bad.append(f"jumped to {fmt(jump)}")
         record(page, i, label, "slider", f"keys x{presses}", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
-    final = row_value(state(), i)
+    final = row_value(state(), at_row(state(), i, label))
     if not isinstance(final, (int, float)) or abs(final - orig) > tol:
         record(page, i, label, "slider", "restored", "FAIL", "", fmt(orig), fmt(final), "not back where it started")
 
@@ -527,7 +545,7 @@ def walk_choice_keys(page, r, label):
     the first ones, Right back to it: one step, one write, one pick each, as the pointer
     walk's clicks. A chip that opens a flow of its own is not stepped onto."""
     i = r["index"]
-    s = state(); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
+    s = state(); i = at_row(s, i, label); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
     if orig not in options or len(options) < 2:
         record(page, i, label, "choice", "step", "SKIP", "", orig, "", "fewer than two options, or the value is not one of them"); return
     at_i = j = options.index(orig)
@@ -541,11 +559,11 @@ def walk_choice_keys(page, r, label):
         j += 1; seq.append(("Right", options[j]))
     for key, expect in seq:
         ipc("focusRow", i); time.sleep(0.4)
-        before = row_value(state(), i)
+        before = row_value(state(), at_row(state(), i, label))
         windows_before, scopes_before = addresses(), scopes()
         t0 = time.time()
         keys(key, 1)
-        after, shown, t_shown, t_state = watch(i, expect, t0)
+        after, shown, t_shown, t_state = watch(i, expect, t0, label=label)
         n = writes_since(t0)
         verdict, note = judge(n, after, expect, [before] + shown, t_shown, t_state)
         record(page, i, label, "choice", f"pick {expect}", verdict, n, before, after, note)
@@ -556,17 +574,17 @@ def walk_choice(page, r, label):
     if KEYS:
         walk_choice_keys(page, r, label); return
     i = r["index"]
-    s = state(); row = s["rows"][i]; orig = row["value"]
+    s = state(); i = at_row(s, i, label); row = s["rows"][i]; orig = row["value"]
     chips = row.get("chips") or []
     order = [c["value"] for c in chips if c["value"] != orig and (page, c["value"]) not in OPENS_A_FLOW][:4] + [orig]
     for value in order:
-        s = state(); row = s["rows"][i]; before = row["value"]
+        s = state(); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
         chip = next((c for c in row.get("chips") or [] if c["value"] == value), None)
         if not chip:
             record(page, i, label, "choice", f"pick {value}", "SKIP", "", before, "", "no chip found"); continue
         move(*at(chip)); time.sleep(0.2)
         t0 = time.time(); button("0xC0")
-        after, shown, t_shown, t_state = watch(i, value, t0)
+        after, shown, t_shown, t_state = watch(i, value, t0, label=label)
         n = writes_since(t0)
         verdict, note = judge(n, after, value, [before] + shown, t_shown, t_state)
         record(page, i, label, "choice", f"pick {value}", verdict, n, before, after, note)
@@ -574,7 +592,7 @@ def walk_choice(page, r, label):
 
 def walk_picker(page, r, label):
     i = r["index"]
-    s = state(); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
+    s = state(); i = at_row(s, i, label); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
     if orig not in options or len(options) < 2:
         record(page, i, label, "picker", "step", "SKIP", "", orig, "", "fewer than two options, or the value is not one of them"); return
     at_i = options.index(orig)
@@ -582,12 +600,12 @@ def walk_picker(page, r, label):
     for test, key, expect in (("next", way, options[at_i + (1 if way == "Right" else -1)]),
                               ("back", "Left" if way == "Right" else "Right", orig)):
         ipc("focusRow", i); time.sleep(0.4)
-        move(*at(state()["rows"][i]["row"], 0.1, 0.5)); time.sleep(0.2)
+        move(*at(state()["rows"][at_row(state(), i, label)]["row"], 0.1, 0.5)); time.sleep(0.2)
         windows_before, scopes_before = addresses(), scopes()
-        before = row_value(state(), i)
+        before = row_value(state(), at_row(state(), i, label))
         t0 = time.time()
         keys(key, 1)
-        after, shown, t_shown, t_state = watch(i, expect, t0, limit=25.0)
+        after, shown, t_shown, t_state = watch(i, expect, t0, limit=25.0, label=label)
         n = writes_since(t0)
         verdict, note = judge(n, after, expect, [before] + shown, t_shown, t_state)
         record(page, i, label, "picker", test, verdict, n, before, after, note)
@@ -634,6 +652,11 @@ def walk(pages):
             record(page, "", "", "", "-", "SKIP", note=BY_HAND[page]); continue
         s = show(page)
         if not s:
+            # A page for an app that is not installed (Neovim, tmux, Herdr) is turned to the
+            # Overview by Settings itself: not a page to walk here.
+            now = state()
+            if now and now.get("page") == "overview" and page != "overview" and window():
+                record(page, "", "", "", "open", "SKIP", note="not available on this machine (Settings showed the Overview instead)"); continue
             record(page, "", "", "", "open", "FAIL", note="the page did not open"); continue
         i = 0
         while True:
@@ -653,7 +676,7 @@ def walk(pages):
             if not r.get("enabled", True):
                 record(page, i, label, kind, "-", "SKIP", note="disabled here"); i += 1; continue
             ipc("focusRow", i); time.sleep(0.5)
-            r = state()["rows"][i]
+            r = state()["rows"][at_row(state(), i, label)]
             windows_before, scopes_before = addresses(), scopes()
             run("grim", str(SHOTS / f"{page}.{i}.png"), timeout=10)
             try:

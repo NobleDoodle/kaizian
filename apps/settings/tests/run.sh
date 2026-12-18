@@ -232,6 +232,17 @@ om tray hide x 2>"$T/err"; is "no tray on the bar: refused, nothing written" "ye
   "$(grep -q 'not on the bar' "$T/err" && echo yes) $(jq -c '.bar.layout.right' "$sj")"
 rm -f "$sj"
 
+echo "== A menu group leaves out the rows the menu would hide"
+menu="$T/kaizian/default/kaizian/kaizian-menu.jsonc"; cp "$menu" "$menu.keep"
+cat >"$menu" <<'MENU'
+{ "setup.network.dns.dhcp": {"label":"DHCP","checked":"false","action":"true"},
+  "setup.network.dns.cloudflare": {"label":"Cloudflare","when":"true","checked":"true","action":"true"},
+  "setup.network.dns.alidns": {"label":"AliDNS","when":"false","checked":"false","action":"true"} }
+MENU
+is "AliDNS, hidden by its when, is no choice; Cloudflare is current" '[["dhcp","cloudflare"],"cloudflare"]' \
+  "$(om state groups 2>/dev/null | jq -c '.groups.dns | [[.items[].id], .current]')"
+mv -f "$menu.keep" "$menu"
+
 echo "== Defaults > Dictation: off with no backend file, Voxtype's files reported"
 stub kaizian-default-dictation 'exit 1'
 menu="$T/kaizian/default/kaizian/kaizian-menu.jsonc"; cp "$menu" "$menu.keep"

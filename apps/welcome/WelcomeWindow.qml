@@ -985,10 +985,10 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           spacing: Style.space(18)
           Repeater {
-            model: [
+            model: (root.step.id === "layout" || !!root.step.options ? [{ key: "\u2190\u2192", label: "Pick" }] : []).concat([
               { key: "enter", label: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue" },
               { key: "esc", label: "Close" }
-            ]
+            ])
             delegate: Row {
               id: hint
               required property var modelData

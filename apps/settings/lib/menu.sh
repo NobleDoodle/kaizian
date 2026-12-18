@@ -87,7 +87,8 @@ menu_group() {
         icon: (.value.icon // ""),
         iconFont: (.value.iconFont // ""),
         action: (.value.action // ""),
-        check: (.value.checked // "") }]'
+        check: (.value.checked // ""),
+        when: (.value.when // "") }]'
 }
 
 # Omarchy 4.6 took the agents out of its menu (they live in the Agents panel), so this page
@@ -102,9 +103,11 @@ agent_entries() {
 # Each entry carries a bash expression saying whether it is the current choice.
 # They all run in one shell rather than one process per entry: a settings
 # window that takes a second to open is a settings window nobody opens.
+# $2 names the field (check, or when): a row the menu would hide (AliDNS outside China) is
+# no choice here either.
 evaluate_checks() {
-  local entries=$1 script
-  script=$(jq -r '.[] | select(.check != "") | "if " + .check + "; then echo \"" + .id + "\ttrue\"; else echo \"" + .id + "\tfalse\"; fi"' <<<"$entries")
+  local entries=$1 field=${2:-check} script
+  script=$(jq -r --arg f "$field" '.[] | select(.[$f] != "") | "if " + .[$f] + "; then echo \"" + .id + "\ttrue\"; else echo \"" + .id + "\tfalse\"; fi"' <<<"$entries")
   [[ -n $script ]] || { echo '{}'; return; }
   bash -c "$script" 2>/dev/null | jq -R -s -c 'split("\n")
     | map(select(length > 0) | split("\t") | { key: .[0], value: (.[1] == "true") })
@@ -113,11 +116,12 @@ evaluate_checks() {
 
 # A group as the window wants it: the entries plus which one is current.
 menu_group_state() {
-  local entries checked
+  local entries checked shown
   entries=$(menu_group "$1")
   checked=$(evaluate_checks "$entries")
-  jq -cn --argjson entries "$entries" --argjson checked "${checked:-{\}}" \
-    '{ items: [$entries[] | . + { checked: (($checked[.id]) // false) }] }
+  shown=$(evaluate_checks "$entries" when)
+  jq -cn --argjson entries "$entries" --argjson checked "${checked:-{\}}" --argjson shown "${shown:-{\}}" \
+    '{ items: [$entries[] | select(($shown[.id]) != false) | del(.when) | . + { checked: (($checked[.id]) // false) }] }
      | . + { current: ((.items[] | select(.checked) | .id) // "") }'
 }
 

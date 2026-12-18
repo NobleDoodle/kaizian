@@ -100,7 +100,17 @@ Item {
 
   function lockscreenCall(fn, args) {
     var argv = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
-    callLockscreenProc.queue = callLockscreenProc.queue.concat([argv])
+    var queue = callLockscreenProc.queue.slice()
+    // A setter with one value (setWakeGrace 1250, setBlankDelay 60000) still waiting is
+    // replaced by the newer value, as the apply queue merges a setting: six arrow presses
+    // on a slider queued six round trips to the lock screen, each 150 ms, and the row
+    // showed the last value long before the lock screen held it.
+    var at = -1
+    if (/^set/.test(String(fn)) && (args || []).length === 1)
+      at = queue.findIndex(function(waiting) { return waiting.length === argv.length && waiting[6] === argv[6] })
+    if (at >= 0) queue[at] = argv
+    else queue.push(argv)
+    callLockscreenProc.queue = queue
     callLockscreenProc.next()
   }
 
@@ -1215,8 +1225,8 @@ Item {
       }
       out.push(entry)
     }
-    return JSON.stringify({ page: root.pageId, scroll: bodyScroll.contentY, busy: root.busy,
-                            queued: root.applyQueue.length, rows: out })
+    return JSON.stringify({ page: root.pageId, loaded: root.loaded, scroll: bodyScroll.contentY, busy: root.busy || callLockscreenProc.running,
+                            queued: root.applyQueue.length + callLockscreenProc.queue.length, rows: out })
   }
 
   function testFocusRow(index) {
@@ -1456,10 +1466,6 @@ Item {
     if (!args || args.length < 3) return ""
     var head = String(args[0]), second = String(args[1])
     var setsValue = head === "set" || second === "set" || (head === "audio" && second === "volume")
-      // A lock screen setter with one value (setWakeGrace 1250, setBlankDelay 60000): six
-      // arrow presses on its row queued six calls, each a round trip to the lock screen,
-      // where the same presses on a Hyprland setting merge into the last value.
-      || (head === "lockscreen" && second === "call" && args.length === 4 && /^set/.test(String(args[2])))
     return setsValue ? args.slice(0, -1).map(String).join("\u001f") : ""
   }
 
