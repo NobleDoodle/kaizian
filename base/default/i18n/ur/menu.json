@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "شیشہ نما ونڈوز"
   },
-  "appearance.branding.screensaver": {
-    "label": "اسکرین سیور"
-  },
-  "appearance.branding.about": {
-    "label": "بارے میں"
-  },
-  "appearance.branding.about.text": {
-    "label": "متن بدلیں"
-  },
-  "appearance.branding.about.image": {
-    "label": "تصویر سے لگائیں"
-  },
-  "appearance.branding.about.default": {
-    "label": "طے شدہ بحال کریں"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "متن بدلیں"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "تصویر سے لگائیں"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "طے شدہ بحال کریں"
-  },
   "appearance.workspace-layout": {
     "label": "ورک اسپیس لے آؤٹ",
     "title": "طے شدہ ورک اسپیس لے آؤٹ"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "پیکیج"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -925,9 +889,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-ونڈو تناسب آف"
-  },
-  "appearance.branding": {
-    "label": "برانڈنگ"
   },
   "appearance.animations-on": {
     "label": "اینیمیشنز آن"

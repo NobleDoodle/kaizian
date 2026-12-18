@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Sklenené okná"
   },
-  "appearance.branding.screensaver": {
-    "label": "Šetrič obrazovky"
-  },
-  "appearance.branding.about": {
-    "label": "Informácie"
-  },
-  "appearance.branding.about.text": {
-    "label": "Upraviť text"
-  },
-  "appearance.branding.about.image": {
-    "label": "Nastaviť z obrázka"
-  },
-  "appearance.branding.about.default": {
-    "label": "Obnoviť predvolené"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Upraviť text"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Nastaviť z obrázka"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Obnoviť predvolené"
-  },
   "appearance.workspace-layout": {
     "label": "Rozloženie plôch",
     "title": "Predvolené rozloženie plôch"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Balíček"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +860,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "Vypnúť pomer pre 1 okno"
-  },
-  "appearance.branding": {
-    "label": "Branding"
   },
   "appearance.animations-on": {
     "label": "Zapnúť animácie"

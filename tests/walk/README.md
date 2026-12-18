@@ -20,9 +20,9 @@ the account's settings between them.
    Each runs detached in the session's environment and uploads its results when done.
    Reset the VM to its fresh install between the two (`vbox-test.sh reset`).
 
-`inventory.py` sorts the 494 menu rows: `conditions` evaluates every `when`, `checked` and
+`inventory.py` sorts the 481 menu rows: `conditions` evaluates every `when`, `checked` and
 `disabled` (a missing command or a syntax error is a bug even when the row looks right);
-`actions` runs the 246 action, toggle and launch rows (never one that ends, locks or suspends the session) with a screenshot each; `settings`
+`actions` runs the 236 action, toggle and launch rows (never one that ends, locks or suspends the session) with a screenshot each; `settings`
 opens the 42 Settings pages. `settings-walk.py` drives every control on them with a real
 pointer and keyboard (its docstring says what it checks); the Displays page stays by hand. Results: `results.tsv`, one line per check, verdict `ok`,
 `WARN` (new journal errors), `HANG` (still running after the timeout; often a window that
@@ -46,6 +46,6 @@ What the script cannot judge or must not run:
 - the 8 power rows (lock, screensaver, suspend, hibernate, log out, reboot, firmware, shut down);
 - the 80 install and 69 remove rows: a sample of each kind (apt, backports, vendor repo,
   release file, agent, web app) per run, then remove it again;
-- the 5 provider submenus and the 86 submenus: open each and see it fill;
+- the 5 provider submenus and the 83 submenus: open each and see it fill;
 - anything that needs hardware the VM lacks (Wi-Fi, Bluetooth, fingerprint, brightness,
   battery, a second display), which moves to the bare-metal install.

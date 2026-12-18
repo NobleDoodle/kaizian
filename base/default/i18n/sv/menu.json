@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Glasfönster"
   },
-  "appearance.branding.screensaver": {
-    "label": "Skärmsläckare"
-  },
-  "appearance.branding.about": {
-    "label": "Om"
-  },
-  "appearance.branding.about.text": {
-    "label": "Redigera text"
-  },
-  "appearance.branding.about.image": {
-    "label": "Från bild"
-  },
-  "appearance.branding.about.default": {
-    "label": "Återställ standard"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Redigera text"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Från bild"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Återställ standard"
-  },
   "appearance.workspace-layout": {
     "label": "Arbetsytelayout",
     "title": "Standardlayout för arbetsyta"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Paket"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Skal"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -937,9 +901,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-fönsterformat av"
-  },
-  "appearance.branding": {
-    "label": "Varumärke"
   },
   "appearance.animations-on": {
     "label": "Animationer på"

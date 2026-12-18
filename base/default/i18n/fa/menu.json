@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "پنجره‌های شیشه‌ای"
   },
-  "appearance.branding.screensaver": {
-    "label": "محافظ صفحه"
-  },
-  "appearance.branding.about": {
-    "label": "درباره"
-  },
-  "appearance.branding.about.text": {
-    "label": "ویرایش متن"
-  },
-  "appearance.branding.about.image": {
-    "label": "تنظیم از تصویر"
-  },
-  "appearance.branding.about.default": {
-    "label": "بازیابی پیش‌فرض"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "ویرایش متن"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "تنظیم از تصویر"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "بازیابی پیش‌فرض"
-  },
   "appearance.workspace-layout": {
     "label": "چیدمان فضای کاری",
     "title": "چیدمان پیش‌فرض فضای کاری"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "بسته"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -887,9 +851,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "نسبت تک‌پنجره خاموش"
-  },
-  "appearance.branding": {
-    "label": "برندینگ"
   },
   "appearance.animations-on": {
     "label": "انیمیشن روشن"

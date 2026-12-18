@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Γυάλινα παράθυρα"
   },
-  "appearance.branding.screensaver": {
-    "label": "Προφύλαξη οθόνης"
-  },
-  "appearance.branding.about": {
-    "label": "Σχετικά"
-  },
-  "appearance.branding.about.text": {
-    "label": "Επεξεργασία κειμένου"
-  },
-  "appearance.branding.about.image": {
-    "label": "Ορισμός από εικόνα"
-  },
-  "appearance.branding.about.default": {
-    "label": "Επαναφορά προεπιλογής"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Επεξεργασία κειμένου"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Ορισμός από εικόνα"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Επαναφορά προεπιλογής"
-  },
   "appearance.workspace-layout": {
     "label": "Διάταξη χώρου",
     "title": "Προεπιλεγμένη διάταξη χώρου"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Πακέτο"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -937,9 +901,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "Αναλογία 1 παραθύρου ανενεργή"
-  },
-  "appearance.branding": {
-    "label": "Επωνυμία"
   },
   "appearance.animations-on": {
     "label": "Κινήσεις ενεργές"

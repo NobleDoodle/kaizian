@@ -221,33 +221,6 @@
   "appearance.windows.one-window-ratio-off": {
     "label": "1-Window Ratio Off"
   },
-  "appearance.branding": {
-    "label": "Branding"
-  },
-  "appearance.branding.screensaver": {
-    "label": "Screensaver"
-  },
-  "appearance.branding.about": {
-    "label": "About"
-  },
-  "appearance.branding.about.text": {
-    "label": "Edit Text"
-  },
-  "appearance.branding.about.image": {
-    "label": "Set From Image"
-  },
-  "appearance.branding.about.default": {
-    "label": "Restore Default"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Edit Text"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Set From Image"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Restore Default"
-  },
   "appearance.workspace-layout": {
     "label": "Workspace Layout",
     "title": "Default Workspace Layout"
@@ -625,12 +598,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Package"
@@ -1213,17 +1180,11 @@
   "update.process.browser": {
     "label": "Browser"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"

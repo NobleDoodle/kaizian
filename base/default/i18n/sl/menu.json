@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Steklena okna"
   },
-  "appearance.branding.screensaver": {
-    "label": "Ohranjevalnik"
-  },
-  "appearance.branding.about": {
-    "label": "Vizitka"
-  },
-  "appearance.branding.about.text": {
-    "label": "Uredi besedilo"
-  },
-  "appearance.branding.about.image": {
-    "label": "Nastavi iz slike"
-  },
-  "appearance.branding.about.default": {
-    "label": "Obnovi privzeto"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Uredi besedilo"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Nastavi iz slike"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Obnovi privzeto"
-  },
   "appearance.workspace-layout": {
     "label": "Postavitev delovnega prostora",
     "title": "Privzeta postavitev delovnega prostora"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Paket"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Lupina"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -931,9 +895,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "Razmerje enega okna izklopljeno"
-  },
-  "appearance.branding": {
-    "label": "Blagovna znamka"
   },
   "appearance.animations-on": {
     "label": "Animacije vklopljene"

@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Üveges ablakok"
   },
-  "appearance.branding.screensaver": {
-    "label": "Képernyővédő"
-  },
-  "appearance.branding.about": {
-    "label": "Névjegy"
-  },
-  "appearance.branding.about.text": {
-    "label": "Szöveg szerkesztése"
-  },
-  "appearance.branding.about.image": {
-    "label": "Képből beállítás"
-  },
-  "appearance.branding.about.default": {
-    "label": "Alap visszaállítása"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Szöveg szerkesztése"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Képből beállítás"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Alap visszaállítása"
-  },
   "appearance.workspace-layout": {
     "label": "Munkaterület-kiosztás",
     "title": "Alapértelmezett munkaterület-kiosztás"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Csomag"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -931,9 +895,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-ablakos arány ki"
-  },
-  "appearance.branding": {
-    "label": "Arculat"
   },
   "appearance.animations-on": {
     "label": "Animációk be"

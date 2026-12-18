@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Mala-salaming Bintana"
   },
-  "appearance.branding.screensaver": {
-    "label": "Screensaver"
-  },
-  "appearance.branding.about": {
-    "label": "Tungkol"
-  },
-  "appearance.branding.about.text": {
-    "label": "I-edit ang Teksto"
-  },
-  "appearance.branding.about.image": {
-    "label": "Itakda mula sa Larawan"
-  },
-  "appearance.branding.about.default": {
-    "label": "Ibalik ang Default"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "I-edit ang Teksto"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Itakda mula sa Larawan"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Ibalik ang Default"
-  },
   "appearance.workspace-layout": {
     "label": "Layout ng Workspace",
     "title": "Default na Layout ng Workspace"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Pakete"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +860,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "Ratio ng 1 Bintana Naka-off"
-  },
-  "appearance.branding": {
-    "label": "Tatak"
   },
   "appearance.animations-on": {
     "label": "Mga Animasyon Naka-on"

@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Glasfenster"
   },
-  "appearance.branding.screensaver": {
-    "label": "Bildschirmschoner"
-  },
-  "appearance.branding.about": {
-    "label": "Über"
-  },
-  "appearance.branding.about.text": {
-    "label": "Text bearbeiten"
-  },
-  "appearance.branding.about.image": {
-    "label": "Aus Bild setzen"
-  },
-  "appearance.branding.about.default": {
-    "label": "Standard wiederherstellen"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Text bearbeiten"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Aus Bild setzen"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Standard wiederherstellen"
-  },
   "appearance.workspace-layout": {
     "label": "Arbeitsflächenlayout",
     "title": "Standard-Arbeitsflächenlayout"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Paket"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -937,9 +901,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-Fenster-Verhältnis aus"
-  },
-  "appearance.branding": {
-    "label": "Branding"
   },
   "appearance.animations-on": {
     "label": "Animationen an"

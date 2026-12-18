@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "ガラス質ウィンドウ"
   },
-  "appearance.branding.screensaver": {
-    "label": "スクリーンセーバー"
-  },
-  "appearance.branding.about": {
-    "label": "情報"
-  },
-  "appearance.branding.about.text": {
-    "label": "テキストを編集"
-  },
-  "appearance.branding.about.image": {
-    "label": "画像から設定"
-  },
-  "appearance.branding.about.default": {
-    "label": "デフォルトに戻す"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "テキストを編集"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "画像から設定"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "デフォルトに戻す"
-  },
   "appearance.workspace-layout": {
     "label": "ワークスペース配置",
     "title": "既定のワークスペース配置"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "パッケージ"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "シェル"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -887,9 +851,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1ウィンドウ比率 オフ"
-  },
-  "appearance.branding": {
-    "label": "ブランディング"
   },
   "appearance.animations-on": {
     "label": "アニメーション オン"

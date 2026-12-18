@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Klaasaknad"
   },
-  "appearance.branding.screensaver": {
-    "label": "Ekraanisäästja"
-  },
-  "appearance.branding.about": {
-    "label": "Teave"
-  },
-  "appearance.branding.about.text": {
-    "label": "Muuda teksti"
-  },
-  "appearance.branding.about.image": {
-    "label": "Sea pildist"
-  },
-  "appearance.branding.about.default": {
-    "label": "Taasta vaikimisi"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Muuda teksti"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Sea pildist"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Taasta vaikimisi"
-  },
   "appearance.workspace-layout": {
     "label": "Tööala paigutus",
     "title": "Vaikimisi tööala paigutus"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Pakett"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +860,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-akna suhe väljas"
-  },
-  "appearance.branding": {
-    "label": "Bränding"
   },
   "appearance.animations-on": {
     "label": "Animatsioonid sees"

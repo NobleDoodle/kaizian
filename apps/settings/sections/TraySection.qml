@@ -49,9 +49,10 @@ Ui.SectionBody {
     detail: "Put the tray widget back on the Bar page and the icons will be listed here."
   }
 
+  // "Tray icons", not "Icons": the Icons page beside this one is the icon theme.
   Ui.SettingGroup {
-    title: "Icons"
-    note: page.onBar ? "Every status icon an application has put up. Off hides it from the tray; the application keeps running."
+    title: "Tray icons"
+    note: page.onBar ? "Every status icon an application has put in the tray. Off hides it from the tray; the application keeps running."
                      : ""
     visible: page.onBar
 
@@ -87,7 +88,7 @@ Ui.SectionBody {
 
   Ui.SettingGroup {
     title: "Hidden, not running"
-    note: "Hidden icons whose application is not up now. On shows the icon again when it is."
+    note: "Hidden tray icons whose application is not up now. On shows the icon again when it is."
     visible: page.onBar && page.away.length > 0
 
     Repeater {

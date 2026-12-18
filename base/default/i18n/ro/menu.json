@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Ferestre sticloase"
   },
-  "appearance.branding.screensaver": {
-    "label": "Economizor ecran"
-  },
-  "appearance.branding.about": {
-    "label": "Despre"
-  },
-  "appearance.branding.about.text": {
-    "label": "Editează textul"
-  },
-  "appearance.branding.about.image": {
-    "label": "Setează din imagine"
-  },
-  "appearance.branding.about.default": {
-    "label": "Restabilește implicit"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Editează textul"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Setează din imagine"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Restabilește implicit"
-  },
   "appearance.workspace-layout": {
     "label": "Aranjare spații",
     "title": "Aranjare implicită spații"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "Pachet"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -931,9 +895,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "Raport 1 fereastră oprit"
-  },
-  "appearance.branding": {
-    "label": "Branding"
   },
   "appearance.animations-on": {
     "label": "Animații pornite"

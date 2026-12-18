@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "වීදුරු කවුළු"
   },
-  "appearance.branding.screensaver": {
-    "label": "තිර ආරක්ෂකය"
-  },
-  "appearance.branding.about": {
-    "label": "ගැන"
-  },
-  "appearance.branding.about.text": {
-    "label": "පෙළ සංස්කරණය"
-  },
-  "appearance.branding.about.image": {
-    "label": "රූපයෙන් සකසන්න"
-  },
-  "appearance.branding.about.default": {
-    "label": "පෙරනිමිය යළි පිහිටුවන්න"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "පෙළ සංස්කරණය"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "රූපයෙන් සකසන්න"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "පෙරනිමිය යළි පිහිටුවන්න"
-  },
   "appearance.workspace-layout": {
     "label": "වැඩබිම් සැකැස්ම",
     "title": "පෙරනිමි වැඩබිම් සැකැස්ම"
@@ -465,12 +441,6 @@
   },
   "setup.config.hyprland": {
     "label": "Hyprland"
-  },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
   },
   "install.package": {
     "label": "පැකේජය"
@@ -846,17 +816,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -887,9 +851,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-ජනෙල අනුපාතය අක්‍රිය"
-  },
-  "appearance.branding": {
-    "label": "සන්නාමකරණය"
   },
   "appearance.animations-on": {
     "label": "සජීවිකරණ සක්‍රිය"
