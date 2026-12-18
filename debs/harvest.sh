@@ -114,6 +114,7 @@ desktop_tree
 desktop_wire
 desktop_skills
 desktop_system_config
+desktop_system_tuning
 desktop_fetched
 desktop_skel             # the last of desktop_system: before defaults_system fills /etc/skel
 defaults_system

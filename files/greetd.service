@@ -11,6 +11,9 @@ Type=simple
 # splash with the frame retained once the compositor has it, so the desktop's first frame is
 # the next thing on the screen (docs/boot-splash.md). After a logout kaizian-greeter, the login
 # screen, starts the same handoff.
+# Without early KMS the first session would start on simpledrm's card, which the real driver
+# then takes away from under it: wait for the real driver (bounded).
+ExecStartPre=-/usr/bin/kaizian-system-wait-drm
 ExecStart=/usr/sbin/greetd
 ExecStartPost=-/usr/bin/systemd-run --quiet --collect --unit=kaizian-splash-handoff-boot --description="Hand the display from the boot splash to the compositor" /usr/bin/kaizian-splash-handoff release
 IgnoreSIGPIPE=no

@@ -283,6 +283,97 @@ desktop_system_config() {
 # DNS through systemd-resolved (the network panel's DNS switch talks to
 # it). Installed last in the image build: it takes over /etc/resolv.conf, and the build
 # needs the network until then.
+# The system tuning the desktop tree carries in etc/ (ROADMAP 2B): what the image installs
+# of it, each with its reason here; the rest of etc/ is named at the end. Drop-ins for units
+# of packages the image does not have (thermald) are left out rather than installed for a
+# package that may never come.
+desktop_system_tuning() {
+    log "System tuning from the desktop tree's etc/ (logind, shutdown, memory, DNS, printing)..."
+    local e=$KAIZIAN/etc f
+    tune() { install -D -m 0644 "$e/$1" "/etc/$1"; }           # tune <path under etc/>
+    # logind: the shell's system menu takes the power key (XF86PowerOff); a closed lid on
+    # external power is a docked laptop, which kaizian-system-lid-close locks; the sleep lock
+    # (kaizian-system-sleep-lock) needs more than logind's five seconds of inhibit delay
+    # while a lid close also reconfigures the displays.
+    for f in 10-ignore-power-button 20-inhibit-delay 30-lid-external-power; do
+        tune "systemd/logind.conf.d/$f.conf"
+    done
+    # A shutdown or logout waits five seconds on a service, two on a user's, not ninety (the
+    # owner's logout of 2026-12-17 hung on one); the file-descriptor limit for desktop apps;
+    # mount events at thirty a second so local filesystems are not deferred at boot.
+    for f in 10-faster-shutdown 20-kaizian-nofile 20-mount-events; do
+        tune "systemd/system.conf.d/$f.conf"
+    done
+    tune systemd/user.conf.d/10-faster-shutdown.conf
+    tune systemd/user.conf.d/20-kaizian-nofile.conf
+    tune systemd/system/user@.service.d/10-faster-shutdown.conf
+    # The session (compositor, shell, audio) keeps its memory and CPU share under app load:
+    # memory.low delegated from user.slice down to session.slice, which is a user unit.
+    tune systemd/system/user@.service.d/20-kaizian-memory.conf
+    tune systemd/system/user-.slice.d/10-kaizian-memory.conf
+    tune systemd/system/user.slice.d/10-kaizian-memory.conf
+    install -D -m 0644 "$e/systemd/user/session.slice.d/10-kaizian.conf" /usr/lib/systemd/user/session.slice.d/10-kaizian.conf
+    # Local AI model containers in a slice of their own, behind the interactive apps.
+    install -D -m 0644 "$e/systemd/user/app-models.slice" /usr/lib/systemd/user/app-models.slice
+    install -D -m 0644 "$e/systemd/user/kaizian-agent-local-model-.service.d/10-kaizian.conf" \
+        /usr/lib/systemd/user/kaizian-agent-local-model-.service.d/10-kaizian.conf
+    # The compositor's unit: start-hyprland stops Hyprland before its shell clients are killed,
+    # so the wallpaper does not go first.
+    install -D -m 0644 "$e/systemd/user/wayland-wm@hyprland.desktop.service.d/10-keep-shell.conf" \
+        /usr/lib/systemd/user/wayland-wm@hyprland.desktop.service.d/10-keep-shell.conf
+    # After sleep, a login screen or autologin that could not start while user.slice was frozen
+    # is started again (kaizian-system-login-recover).
+    for f in systemd-suspend systemd-hibernate systemd-hybrid-sleep systemd-suspend-then-hibernate; do
+        tune "systemd/system/$f.service.d/10-kaizian-login-recover.conf"
+    done
+    # systemd-oomd acts on memory pressure before the kernel's killer has to; the journal is
+    # bounded so its watchers (kaizian-crash-watch) map little of it.
+    tune systemd/oomd.conf.d/10-kaizian.conf
+    tune systemd/journald.conf.d/10-kaizian.conf
+    # resolved: no LLMNR or mDNS (the shell's own discovery does not use them, and they leak
+    # names on untrusted networks); a stub listener on the Docker bridge for containers.
+    tune systemd/resolved.conf.d/10-disable-multicast.conf
+    tune systemd/resolved.conf.d/20-docker-dns.conf
+    tune docker/daemon.json
+    # PipeWire clients ask rtkit for realtime directly: a portal started before rtkit was
+    # there answered a budget of zero, which the kernel enforces with SIGKILL.
+    tune pipewire/client.conf.d/50-kaizian-rtkit.conf
+    tune pipewire/jack.conf.d/50-kaizian-rtkit.conf
+    # cups-browsed as its own account, with a cache of its own, making queues only for
+    # driverless IPP printers (the conffile is diverted: debs/packages.map).
+    tune cups/cups-browsed.conf
+    tune systemd/system/cups-browsed.service.d/10-kaizian.conf
+    tune sysusers.d/kaizian-cups-browsed.conf
+    # snapper's cleanup gets the minute its Limine sync can take; binfmt registration mounts
+    # its filesystem instead of waiting on the automount.
+    tune systemd/system/snapper-cleanup.service.d/10-kaizian.conf
+    tune systemd/system/systemd-binfmt.service.d/10-eager-mount.conf
+    tune systemd/system/proc-sys-fs-binfmt_misc.mount.d/10-kaizian-conditions.conf
+    # gpg's key servers, with a short connect timeout.
+    tune gnupg/dirmngr.conf
+    # Login sessions need not wait for the network (systemd-user-sessions), and the firewall
+    # loads before any interface comes up without holding sysinit (ufw): both full units,
+    # since a drop-in cannot clear After= or Before=.
+    tune systemd/system/systemd-user-sessions.service
+    tune systemd/system/ufw.service
+    # The sessions greetd starts run under the kaizian-login PAM service, which records them
+    # with logind as Wayland sessions of Hyprland (greetd sets neither, and logind would
+    # record a tty session); the installer names it in greetd's config.
+    tune pam.d/kaizian-login
+    # Not installed, with the reason: plocate-updatedb.service.d/ac-only.conf (ConditionACPower
+    # fails where there is no power supply information at all, a desktop or a VM, and plocate
+    # would never index: seen in the QEMU check); thermald/10-kaizian.conf (no thermald in the image);
+    # docker.service.d/no-block-boot.conf (DefaultDependencies=no on Docker starts it before
+    # the filesystems and the network it needs); the shutdown-splash set (kaizian-shutdown-splash,
+    # the plymouth-*.service overrides, greetd.service.d/20, session-.scope.d, user@.service.d/30)
+    # and kaizian-splash-hold.service and greetd.service.d/10 (upstream's Quickshell splash and
+    # its handoff: Kaizian's is kaizian-splash-handoff and the measured shutdown shows one frame
+    # between the desktop's cover and Plymouth's card); pam.d/greetd-greeter (upstream's greeter);
+    # plymouth/plymouthd.conf (look_plymouth writes it); limine-entry-tool.d and intel_lpmd (no
+    # such packages). The sysctl, udev, tmpfiles, modprobe and NetworkManager files in etc/ are
+    # hardware and kernel tuning outside this step; ROADMAP 2B lists them for their own check.
+}
+
 desktop_resolved() {
     log "DNS: systemd-resolved..."
     install_core systemd-resolved >/dev/null
@@ -500,6 +591,7 @@ desktop_system() {
     desktop_settings_app
     desktop_welcome_app
     desktop_system_config
+    desktop_system_tuning
     desktop_fetched
     desktop_extras
     desktop_vendor

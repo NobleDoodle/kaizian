@@ -146,6 +146,15 @@ kaizian-desktop  /etc/fastfetch
 kaizian-desktop  /etc/fastfetch/*
 kaizian-desktop  /etc/pam.d/*
 kaizian-desktop  /etc/sysctl.d/10-kaizian-console.conf
+# desktop_system_tuning: the system tuning from the desktop tree's etc/ (ROADMAP 2B).
+kaizian-desktop  /etc/docker
+kaizian-desktop  /etc/docker/daemon.json
+kaizian-desktop  /etc/gnupg
+kaizian-desktop  /etc/gnupg/dirmngr.conf
+kaizian-desktop  /etc/pipewire
+kaizian-desktop  /etc/pipewire/**
+kaizian-desktop  /etc/sysusers.d/kaizian-*
+divert:kaizian-desktop  /etc/cups/cups-browsed.conf
 kaizian-desktop  /etc/systemd/system/greetd.service
 kaizian-desktop  /etc/systemd/system/kaizian-art.service
 kaizian-desktop  /etc/systemd/**

@@ -71,6 +71,7 @@ stage_desktop() {
     desktop_settings_app
     desktop_welcome_app
     desktop_system_config
+    desktop_system_tuning
     desktop_resolved
     # Test machines only: the firewall shuts out SSH as on any Kaizian install, so the
     # machine running these tests may still reach it.

@@ -124,6 +124,10 @@ cat > /etc/greetd/config.toml <<EOF
 [terminal]
 vt = 1
 
+# The sessions' PAM service: logind records them as Wayland sessions (/etc/pam.d/kaizian-login).
+[general]
+service = "kaizian-login"
+
 # Root: plymouthd, which draws the login screen, answers root alone.
 [default_session]
 command = "kaizian-greeter"

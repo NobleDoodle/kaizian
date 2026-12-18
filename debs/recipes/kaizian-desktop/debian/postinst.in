@@ -31,6 +31,13 @@ if [ "$1" = configure ]; then
         sed -i -e 's|^command = "agreety .*|command = "kaizian-greeter"|' \
                -e '/^command = "kaizian-greeter"$/{n;s|^user = ".*"$|user = "root"|}' /etc/greetd/config.toml
     fi
+    # desktop_system_tuning: the sessions' PAM service (kaizian-login) on an installed machine.
+    if [ -f /etc/greetd/config.toml ] && [ -f /etc/pam.d/kaizian-login ] && ! grep -q '^service = ' /etc/greetd/config.toml; then
+        printf '\n# The sessions'"'"' PAM service: logind records them as Wayland sessions (/etc/pam.d/kaizian-login).\n[general]\nservice = "kaizian-login"\n' >> /etc/greetd/config.toml
+    fi
+    # desktop_system_tuning: the drop-ins under /etc/systemd and the printing account.
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    systemd-sysusers kaizian-cups-browsed.conf >/dev/null 2>&1 || true
 
     if [ -z "$2" ]; then
         # desktop_wire: Debian starts foot's server in every session; the desktop never uses it.
