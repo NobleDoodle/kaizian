@@ -45,6 +45,8 @@ install -D -m 0644 "$tmp/shutdown.png" /var/lib/kaizian/login/shutdown.png
 if [[ $(plymouth-set-default-theme 2>/dev/null) != kaizian-boot || ! -f /usr/share/plymouth/themes/kaizian-boot/hold.png ]]; then
     install -D -m 0644 "$tmp/startup.png" /var/lib/kaizian/login/startup.png
     install -D -m 0644 "$tmp/startup.png" /usr/share/hypr/wall0.png
+    # Its background color, for Hyprland to show behind it while it decodes (looknfeel.lua).
+    printf '%s\n' 150a1a > /var/lib/kaizian/login/hold-color
 fi
 mkdir -p "${STAMP%/*}"
 echo "$want" > "$STAMP"

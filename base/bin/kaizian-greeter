@@ -63,7 +63,12 @@ def start_plymouth():
         log(f"plymouth-start.service did not start plymouthd: {e}")
         return False
     plymouth("show-splash")
-    return plymouth_running()
+    if not plymouth_running():
+        return False
+    # The console must not draw while the splash is up (greetd's terminal setup for the
+    # session would put it on the display for a frame): fbcon off until a getty wants it.
+    subprocess.run(["kaizian-splash-handoff", "console", "off"], check=False, timeout=5)
+    return True
 
 
 def configured_user():
@@ -188,6 +193,7 @@ def main():
 
     if not plymouth_running() and not start_plymouth():
         # No splash: the text greeter is better than nothing.
+        subprocess.run(["kaizian-splash-handoff", "console", "on"], check=False, timeout=5)
         os.execvp("agreety", ["agreety", "--cmd", " ".join(SESSION)])
 
     def ask_password():

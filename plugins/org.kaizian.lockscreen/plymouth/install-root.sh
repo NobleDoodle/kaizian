@@ -182,15 +182,20 @@ install_theme() {
 # holds until the desktop fades in (docs/boot-splash.md). Kaizian's own frame comes
 # back with the stock theme (kaizian-art-sync draws it as startup.png).
 hold_targets=(/usr/share/hypr/wall0.png /var/lib/kaizian/login/startup.png)
+hold_color_file=/var/lib/kaizian/login/hold-color
 install_hold() {
-  local t
+  local t color
   [[ -f $theme_root/kaizian-boot/hold.png ]] || return 0
   for t in "${hold_targets[@]}"; do install -D -m 0644 "$theme_root/kaizian-boot/hold.png" "$t"; done
+  # Its average color: what Hyprland shows behind the frame while it decodes (looknfeel.lua).
+  color=$(magick "$theme_root/kaizian-boot/hold.png" -resize '1x1!' -format '%[hex:u.p{0,0}]' info: 2>/dev/null | cut -c1-6)
+  [[ $color =~ ^[0-9A-Fa-f]{6}$ ]] && printf '%s\n' "$color" > "$hold_color_file"
 }
 restore_hold() {
   local t
   if [[ -f $theme_root/kaizian/startup.png ]]; then
     for t in "${hold_targets[@]}"; do install -D -m 0644 "$theme_root/kaizian/startup.png" "$t"; done
+    printf '%s\n' 150a1a > "$hold_color_file"
   elif [[ -x /usr/sbin/kaizian-art-sync ]]; then
     /usr/sbin/kaizian-art-sync >/dev/null 2>&1 || true
   fi

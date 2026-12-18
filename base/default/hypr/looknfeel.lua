@@ -3,6 +3,19 @@
 local active_border_color = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 }
 local inactive_border_color = "rgba(595959aa)"
 
+-- The color behind the splash's last frame while Hyprland decodes it: whoever installs the
+-- frame (kaizian-art-sync, the lock screen's boot theme) writes its average color here, so a
+-- light boot screen is not followed by a dark frame. Kaizian's own frame is #150a1a.
+local hold_color = "150a1a"
+do
+  local file = io.open("/var/lib/kaizian/login/hold-color", "r")
+  if file then
+    local line = file:read("*l")
+    file:close()
+    if line and line:match("^%x%x%x%x%x%x$") then hold_color = line end
+  end
+end
+
 hl.config({
   general = {
     gaps_in = 5,
@@ -140,7 +153,7 @@ hl.config({
     disable_hyprland_logo = false,
     force_default_wallpaper = 0,
     disable_splash_rendering = true,
-    background_color = "rgb(150a1a)",
+    background_color = "rgb(" .. hold_color .. ")",
     disable_scale_notification = true,
     focus_on_activate = true,
     anr_missed_pings = 3,

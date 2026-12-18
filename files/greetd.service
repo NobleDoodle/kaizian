@@ -14,6 +14,9 @@ Type=simple
 # Without early KMS the first session would start on simpledrm's card, which the real driver
 # then takes away from under it: wait for the real driver (bounded).
 ExecStartPre=-/usr/bin/kaizian-system-wait-drm
+# While the splash is up the console must not be able to draw: greetd's terminal setup for the
+# session would otherwise put it on the display for a frame. A getty binds it again.
+ExecStartPre=-/usr/bin/kaizian-splash-handoff console off
 ExecStart=/usr/sbin/greetd
 ExecStartPost=-/usr/bin/systemd-run --quiet --collect --unit=kaizian-splash-handoff-boot --description="Hand the display from the boot splash to the compositor" /usr/bin/kaizian-splash-handoff release
 IgnoreSIGPIPE=no

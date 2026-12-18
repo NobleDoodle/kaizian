@@ -24,31 +24,49 @@ and the desktop's first: not the text console, not a black frame, not a second p
   `quit_callback` leaves the mark and the bar full; `kaizian-art plymouth` renders that frame as
   `startup.png`, and `kaizian-art-sync` installs it as Hyprland's default wallpaper
   (`/usr/share/hypr/wall0.png`: `looknfeel.lua` sets `disable_hyprland_logo = false`,
-  `force_default_wallpaper = 0`, and the splash background as `background_color` for the frame or
-  two before the texture is decoded) and as `/var/lib/kaizian/login/startup.png`, which the shell's
-  startup cover (`shell/startup-cover.qml`) shows until the shell is ready and then fades into the
-  desktop. A lock screen boot theme makes its own `hold.png` (every generator), its script leaves
-  that at quit, and `install-root.sh` puts it in the same two places; `stock` puts Kaizian's back.
-- The handoff itself is **`kaizian-splash-handoff`**. A deactivated plymouthd keeps the DRM device
-  open, so the kernel does not hand the display back to the console; but the console also takes it
-  whenever it is drawn to or blanked while no one holds the device's master, and the compositor
-  cannot take the master while plymouthd holds it. So `release` (root; a transient unit from
-  greetd's unit at boot and from the greeter after a logout) keeps plymouthd master through
-  greetd's console setup, nudging it to redraw when that setup made it reopen its terminal, until
-  the session's compositor announces itself; `wait` (the session, `ExecStartPre` of
-  `wayland-wm@hyprland.desktop.service`) puts the console in graphics mode, writes the starting
-  marker and waits for the released one. `release` then has plymouthd drop the master
-  (`plymouth deactivate`), answers, waits for the compositor's Wayland socket (Hyprland starts its
-  backend before it listens) and ends the splash with `--retain-splash`. What remains is the
-  compositor's own modeset: a fraction of a second where the CRTC is off before Hyprland's first
-  frame (0.3 to 0.8 s in the QEMU test VM with software rendering).
+  `force_default_wallpaper = 0`, and as `background_color` the frame's average color from
+  `/var/lib/kaizian/login/hold-color`, for the frame or two before the texture is decoded) and as
+  `/var/lib/kaizian/login/startup.png`, which the shell's startup cover (`shell/startup-cover.qml`)
+  shows until the shell is ready and then fades into the desktop. A lock screen boot theme makes
+  its own `hold.png` (every generator), its script leaves that at quit, and `install-root.sh` puts
+  it in the same two places with its color; `stock` puts Kaizian's back.
+- The handoff itself is **`kaizian-splash-handoff`**. Three things would show between the splash
+  and the desktop, and each has its answer:
+  - *The text console.* fbcon puts it on the display whenever the console is drawn to, blanked or
+    set to text mode while no one holds the DRM device's master, and greetd does all of that to the
+    session's terminal as it starts a session, which also makes plymouthd reopen its own terminal
+    and let go of the master for a frame. So `console off` (greetd's `ExecStartPre`, and the
+    greeter once its splash is up) unbinds fbcon from the console while a splash is up: unbound,
+    it draws nothing, whoever holds the master. A text login (`getty@.service`, `rescue.service`
+    and `emergency.service` drop-ins) binds it again with `console on`. `wait` (the session,
+    `ExecStartPre` of `wayland-wm@hyprland.desktop.service`) also puts its console in graphics
+    mode, writes the starting marker and waits for the released one.
+  - *The master.* The compositor cannot take the device while plymouthd holds the master, and
+    plymouthd must hold it until then. `release` (root; a transient unit from greetd's unit at
+    boot and from the greeter after a logout) waits for the starting marker, has plymouthd drop
+    the master (`plymouth deactivate`) and answers with the released marker.
+  - *The splash's frame going with plymouthd.* That frame is plymouthd's framebuffer: when a
+    program ends, the kernel takes its framebuffers off the planes they are on, and a plane with
+    none shows black. `--retain-splash` cannot keep it. So `release` ends the splash only once
+    the display shows a frame of someone else's: after the compositor's Wayland socket (Hyprland
+    starts its backend before it listens) it reads the DRM state debugfs publishes
+    (`/sys/kernel/debug/dri/*/state`, who allocated the framebuffer on each plane of a CRTC) until
+    no plane shows plymouthd's and one shows another's, then `plymouth quit --retain-splash`.
+    Without debugfs it waits two seconds after the socket.
+  - And for the way back: when the compositor closes the device at a logout, the kernel puts the
+    fbdev framebuffer on the display, where it stays until plymouthd draws the splash again (a
+    second on a laptop). With fbcon unbound that buffer keeps what is written to it, so `release`
+    ends by painting the splash's frame into `/dev/fb0`: a logout shows the frame, then the
+    splash with its password field.
+  Hyprland's own first frame shows `background_color` for a frame or two, then the picture.
 - The desktop's shutdown cover fades into Plymouth's title card the other way round
   (`shell/services/ShutdownCover.qml`, `shutdown.png`).
 
-Measured in the test VM (frames at about 14 a second, `tests/vbox-test.sh` and QEMU): before, a
-logout dropped to agreety's text login and the password led to 2 to 5 s of black, then a cover with
-an empty bar; after, the splash with its password field, the password, the compositor's modeset,
-the desktop. See `kaizian_assets/phase2-reports/boot-flow.md` for the frame lists.
+Measured in the test VM (frames at about 14 a second, `tests/vbox-test.sh` and QEMU) and on a
+laptop with i915 (what each plane shows, from i915's debugfs, at 10 ms): before, a logout dropped to
+agreety's text login and the password led to 2 to 5 s of black, then a cover with an empty bar;
+after, the splash with its password field, the password, the frame held until the compositor's
+first, the desktop. See `kaizian_assets/phase2-reports/boot-flow.md` for the frame lists.
 
 Kaizian draws the drive-unlock prompt at boot, and the login screen after it, with the same Quickshell window: the logo, the password field and a progress bar, in the theme's colors. The boot splash replaces Plymouth in a busybox initramfs; the login screen replaces SDDM and runs under greetd.
 

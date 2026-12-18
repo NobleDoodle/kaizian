@@ -357,6 +357,11 @@ desktop_system_tuning() {
     # since a drop-in cannot clear After= or Before=.
     tune systemd/system/systemd-user-sessions.service
     tune systemd/system/ufw.service
+    # The console draws again for a text login or a rescue shell (kaizian-splash-handoff
+    # unbinds fbcon while the boot splash is up).
+    tune systemd/system/getty@.service.d/10-kaizian-console.conf
+    tune systemd/system/rescue.service.d/10-kaizian-console.conf
+    tune systemd/system/emergency.service.d/10-kaizian-console.conf
     # The sessions greetd starts run under the kaizian-login PAM service, which records them
     # with logind as Wayland sessions of Hyprland (greetd sets neither, and logind would
     # record a tty session); the installer names it in greetd's config.
