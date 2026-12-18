@@ -553,6 +553,8 @@ local function titlebars()
   -- The screenshot tool's preview and pinned shots: small floating thumbnails with their own
   -- pin and edit buttons, which a title bar with minimize and maximize only crowded.
   hl.window_rule({ match = { class = "^kaizian-snap$" }, ["hyprbars:no_bar"] = true })
+  -- The desktop portal's file chooser and other dialogs draw their own GTK header.
+  hl.window_rule({ match = { class = "^xdg-desktop-portal-gtk$" }, ["hyprbars:no_bar"] = true })
   hl.window_rule({ match = { class = "^Hermes$", title = "^Hermes HUD$" }, ["hyprbars:no_bar"] = true })
 
   -- The titlebars draw each shape themselves, in one frame with one stroke. The

@@ -1,4 +1,4 @@
-echo "Title bars: none on the screenshot tool's previews"
+echo "Title bars: none on the screenshot tool's previews or the file chooser"
 # The snap tool's capture preview and pinned shots are small floating thumbnails with pin and
 # edit buttons of their own; with the title bars every one came up under minimize, maximize
 # and close. ~/.config/hypr/kaizian-titlebars.lua gains a no_bar rule for them: a copy that is

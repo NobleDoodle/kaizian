@@ -120,13 +120,12 @@ themes_cmd() {
       [[ -n ${2:-} ]] || die "no background given"
       [[ -f $2 ]] || die "no such image"
       kaizian-theme-bg-set "$2" >/dev/null 2>&1 || die "could not set the background" ;;
-    # Picks an image (Kaizian's file menu, over Pictures and Downloads) and prints its path;
-    # prints nothing when the pick is cancelled or there is nothing to pick.
+    # Picks an image in the desktop's file chooser (the portal's, the GTK dialog), starting in
+    # Pictures, and prints its path; prints nothing when it is cancelled.
     bg-pick)
-      local where=() d
-      for d in "$HOME_DIR/Pictures" "$HOME_DIR/Downloads"; do [[ -d $d ]] && where+=("$d"); done
-      ((${#where[@]})) || exit 0
-      kaizian-menu-file "Add a wallpaper to this theme" "$(IFS=:; echo "${where[*]}")" "jpg jpeg png webp gif bmp" 2>/dev/null || true ;;
+      local start="$HOME_DIR/Pictures"
+      [[ -d $start ]] || start=$HOME_DIR
+      /usr/bin/python3 -I "$OMACONTROL_LIB/pick_image.py" "Add a wallpaper to this theme" "$start" 2>/dev/null || true ;;
     # Copies an image into this theme's own wallpaper folder (~/.config/kaizian/backgrounds/
     # <theme>, which the theme's wallpaper list and "next background" read) and sets it.
     bg-add)
