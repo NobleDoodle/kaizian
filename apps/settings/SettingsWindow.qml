@@ -1279,10 +1279,10 @@ Item {
     var margin = Style.space(24)
     var top = entry.y - margin
     var bottom = entry.y + entry.row.height + margin
-    if (top < bodyScroll.contentY) bodyScroll.contentY = Math.max(0, top)
+    if (top < bodyScroll.contentY) bodyScroll.contentY = Math.round(Math.max(0, top))
     else if (bottom > bodyScroll.contentY + bodyScroll.height)
-      bodyScroll.contentY = Math.min(Math.max(0, bodyScroll.contentHeight - bodyScroll.height),
-                                     bottom - bodyScroll.height)
+      bodyScroll.contentY = Math.round(Math.min(Math.max(0, bodyScroll.contentHeight - bodyScroll.height),
+                                                bottom - bodyScroll.height))
   }
 
   // The list column holds one rail's pages — six at most, and Apps' seven
@@ -2710,6 +2710,24 @@ Item {
             contentHeight: bodyLoader.implicitHeight + gutter * 2
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.VerticalFlick
+
+            // The wheel and the touchpad move the page by their own delta, clamped to its ends and
+            // kept on whole pixels. Left to Flickable, each event started a small flick that
+            // StopAtBounds then clamped, so at the top and bottom of a page a touchpad's stream
+            // of pixel deltas shook it back and forth, and fractional positions made text shimmer
+            // as it scrolled (owner, 2026-12-18). Rows under the pointer that take the wheel
+            // themselves (sliders) still get it first.
+            WheelHandler {
+              acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+              onWheel: function(event) {
+                var dy = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 120 * Style.space(60)
+                var max = Math.max(0, bodyScroll.contentHeight - bodyScroll.height)
+                var next = Math.round(Math.max(0, Math.min(max, bodyScroll.contentY - dy)))
+                bodyScroll.cancelFlick()
+                if (next !== bodyScroll.contentY) bodyScroll.contentY = next
+                event.accepted = true
+              }
+            }
 
             Loader {
               id: bodyLoader

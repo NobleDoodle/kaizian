@@ -45,6 +45,9 @@ Row {
   function optionIcon(o) {
     return (o && typeof o === "object" && o.icon) ? String(o.icon) : ""
   }
+  function optionSwatch(o) {
+    return (o && typeof o === "object" && o.swatch) ? String(o.swatch) : ""
+  }
   function optionTooltip(o) {
     return (o && typeof o === "object" && o.tooltip) ? String(o.tooltip) : ""
   }
@@ -110,6 +113,7 @@ Row {
       text: root.optionLabel(modelData)
       iconText: root.optionIcon(modelData)
       tooltipText: root.optionTooltip(modelData)
+      swatch: root.optionSwatch(modelData)
       selected: root.optionValue(modelData) === root.value
       // Chip lights up when either the external panel cursor lands here
       // or the group has Tab focus and h/l has walked to this index.

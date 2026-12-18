@@ -53,6 +53,27 @@ def mat(name):
     return p
 
 
+def mat_parts(name, keep):
+    """Some contours of a Material glyph, by their order in it (volume_up: 0 outer arc,
+    1 speaker, 2 inner arc, 3 and 4 the speaker's cutout)."""
+    mat(name)
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    rec = DecomposingRecordingPen(_material["glyphs"])
+    _material["glyphs"][name].draw(rec)
+    contours, cur = [], []
+    for op, args in rec.value:
+        cur.append((op, args))
+        if op in ("closePath", "endPath"):
+            contours.append(cur)
+            cur = []
+    p = pathops.Path()
+    pen = p.getPen()
+    for i in keep:
+        for op, args in contours[i]:
+            getattr(pen, op)(*args)
+    return p
+
+
 def charging_full():
     """A full battery with a bolt cut out of its middle, as the Nerd Font's battery-charging-100
     read: Material's battery_charging_full keeps its bolt at the lower right, which at bar size
@@ -82,8 +103,11 @@ GLYPHS = [
     ("wifi-off", 0x100114, lambda: mat("signal_wifi_off"), NERD, 0xF092E, "wifi"),
     ("ethernet", 0x100185, lambda: mat("lan"), NERD, 0xF0200, None),
     ("volume-high", 0x1001A1, lambda: mat("volume_up"), NERD, 0xF028, "volume"),
-    ("volume-mid", 0x1001A9, lambda: mat("volume_down"), NERD, 0xF027, "volume"),
-    ("volume-low", 0x1001A2, lambda: mat("volume_mute"), NERD, 0xF026, "volume"),
+    # The lower levels keep volume_up's speaker where it is and lose its arcs: Material's own
+    # volume_down and volume_mute move the speaker to the middle, and at bar size volume_down
+    # read as a big cone with a speck beside it (owner, 2026-12-18).
+    ("volume-mid", 0x1001A9, lambda: mat_parts("volume_up", (1, 2, 3, 4)), NERD, 0xF027, "volume"),
+    ("volume-low", 0x1001A2, lambda: mat_parts("volume_up", (1, 3, 4)), NERD, 0xF026, "volume"),
     ("volume-muted", 0x100141, lambda: mat("volume_off"), NERD, 0xEEE8, "volume"),
     ("headphones", 0x1001A7, lambda: mat("headphones"), NERD, 0xF02CB, None),
     ("mic", 0x1001A3, lambda: mat("mic"), NERD, 0xED03, "mic"),
