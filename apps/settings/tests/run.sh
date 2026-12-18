@@ -232,6 +232,20 @@ om tray hide x 2>"$T/err"; is "no tray on the bar: refused, nothing written" "ye
   "$(grep -q 'not on the bar' "$T/err" && echo yes) $(jq -c '.bar.layout.right' "$sj")"
 rm -f "$sj"
 
+echo "== Wallpaper: an image added to the theme is copied into its folder and set"
+mkdir -p "$T/home/.local/state/kaizian/current"; echo nord > "$T/home/.local/state/kaizian/current/theme.name"
+stub kaizian-theme-bg-set "printf '%s' \"\$1\" > '$T/bg-set'"
+printf 'a' > "$T/tmp/sunset.png"; printf 'b' > "$T/tmp/other/sunset.png" 2>/dev/null || { mkdir -p "$T/tmp/other"; printf 'b' > "$T/tmp/other/sunset.png"; }
+bgdir="$T/home/.config/kaizian/backgrounds/nord"
+om theme bg-add "$T/tmp/sunset.png" >/dev/null 2>&1
+is "copied into the theme's folder and set" "$bgdir/sunset.png a" "$(cat "$T/bg-set") $(cat "$bgdir/sunset.png")"
+om theme bg-add "$T/tmp/sunset.png" >/dev/null 2>&1
+is "the same image again is not copied twice" "1" "$(ls "$bgdir" | wc -l)"
+om theme bg-add "$T/tmp/other/sunset.png" >/dev/null 2>&1
+is "another image of that name gets its own" "sunset-1.png sunset.png" "$(ls "$bgdir" | sort | paste -sd' ')"
+is "and the page lists it, from the theme's slug folder" "sunset-1.png sunset.png" "$(om theme backgrounds | jq -r '.[].path | split("/") | last' | sort | paste -sd' ')"
+rm -rf "$T/home/.config/kaizian/backgrounds" "$T/bg-set" "$T/home/.local/state/kaizian/current"; rm -f "$T/bin/kaizian-theme-bg-set"
+
 echo "== A menu group leaves out the rows the menu would hide"
 menu="$T/kaizian/default/kaizian/kaizian-menu.jsonc"; cp "$menu" "$menu.keep"
 cat >"$menu" <<'MENU'
