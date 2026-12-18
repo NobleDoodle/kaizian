@@ -15,6 +15,7 @@ CATEGORIES=(
   "shell|kaizian-default-shell|fish:fish zsh:zsh bash:bash"
   "editor|kaizian-default-editor|plain:plain nvim:nvim vim:vim helix:helix emacs:emacs code:code cursor:cursor zed:zed sublime_text:subl"
   "dictation|kaizian-default-dictation|voxtype:voxtype hex:hex"
+  "tailscale|kaizian-setup-tailscale|tailscale:tailscale"
 )
 AGENTS=(claude codex opencode pi grok copilot crush cursor-agent amp kimi qwen kilo devin agy omp ori muse dsh mcode freebuff openclaw)
 

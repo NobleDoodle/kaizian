@@ -510,6 +510,9 @@
   "install.service.microsoft": {
     "label": "Microsoft"
   },
+  "install.service.tailscale": {
+    "label": "Tailscale"
+  },
   "install.editor.vscode": {
     "label": "VSCode"
   },
@@ -698,6 +701,9 @@
   },
   "remove.service.ssh-agent": {
     "label": "Agent SSH"
+  },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
   },
   "remove.dictation.voxtype": {
     "label": "Voxtype"

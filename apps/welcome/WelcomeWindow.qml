@@ -132,6 +132,12 @@ Item {
         { id: "hex", name: "Hex", note: "100% local & offline (Linux beta)." },
         { id: "none", name: "No dictation", note: "Off. No background service or keys." }
       ] },
+    { id: "tailscale", title: "Tailscale", command: "kaizian-setup-tailscale", optional: true,
+      lead: "Tailscale joins your computers and phone in one private network, so you can reach this one from anywhere, and send files to it. Setting it up installs Tailscale and signs you in in your browser. Already set up, choose No Tailscale to remove it. Later, it's in the menu under Install › Service and Remove › Services.",
+      options: [
+        { id: "none", name: "No Tailscale", note: "Nothing installed. The default." },
+        { id: "tailscale", name: "Tailscale", note: "Install it and sign in. Free for personal use." }
+      ] },
     { id: "done", title: "Done" }
   ]
 

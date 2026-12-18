@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# kaizian:summary=Show whether Tailscale is set up, or set it up or remove it in a terminal
+# kaizian:args=[tailscale|none]
+# kaizian:examples=kaizian setup tailscale | kaizian setup tailscale tailscale | kaizian setup tailscale none
+
+# Welcome's Tailscale page calls this as it calls kaizian-default-* for the default apps: with
+# no argument it prints the current choice (tailscale once the package is installed, otherwise
+# none); with one it starts the installer or the remover in a terminal, which asks for the
+# password, and returns. Welcome waits for the printed choice to change.
+
+if (($# > 1)); then
+  echo "Usage: kaizian setup tailscale [tailscale|none]" >&2
+  exit 1
+fi
+
+installed() { kaizian-pkg-present tailscale; }
+
+case ${1:-} in
+  "")
+    installed && echo tailscale || echo none
+    ;;
+  tailscale)
+    installed && exit 0
+    kaizian-launch-floating-terminal-with-presentation kaizian-install-service-tailscale
+    ;;
+  none)
+    installed || exit 0
+    kaizian-launch-floating-terminal-with-presentation kaizian-remove-service-tailscale
+    ;;
+  *)
+    echo "Usage: kaizian setup tailscale [tailscale|none]" >&2
+    exit 1
+    ;;
+esac

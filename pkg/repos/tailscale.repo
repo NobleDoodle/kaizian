@@ -1,0 +1,7 @@
+KEY_URL=https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg
+KEY_FPR=2596A99EAAB33821893C0A79458CA832957F5868
+URIS=https://pkgs.tailscale.com/stable/debian
+SUITES=trixie
+COMPONENTS=main
+KEYRING=/usr/share/keyrings/tailscale-archive-keyring.gpg
+SOURCES=tailscale.sources
