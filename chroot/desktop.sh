@@ -211,7 +211,15 @@ desktop_wire() {
     # Debian starts foot's server in every graphical session; the desktop never uses it.
     systemctl --global disable foot-server.service foot-server.socket 2>/dev/null || true
     install -D -m 0644 -t /usr/lib/environment.d "$D"/environment.d/*.conf
-    cp -R "$D"/systemd/user/. /usr/lib/systemd/user/
+    # The camera relay and guard units are templates (@RELAY_BIN@, @GUARD_BIN@) that
+    # kaizian-camera-tuning renders into the account from $KAIZIAN_PATH; installed here as
+    # they are, systemd logged "Empty executable name" for each at every daemon-reload.
+    local su
+    for su in "$D"/systemd/user/* "$D"/systemd/user/.[!.]*; do
+        [[ -e $su ]] || continue
+        [[ -f $su ]] && grep -qE '@[A-Z_]+@' "$su" && continue
+        cp -R "$su" /usr/lib/systemd/user/
+    done
     mkdir -p /etc/xkb && cp -R "$KAIZIAN/etc/xkb/." /etc/xkb/
     # The desktop's sudo rules: menu actions with no terminal to ask in (DNS, timezone, language,
     # theme colors for the browser) run without a password, for the wheel group, as on Arch.
