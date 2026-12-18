@@ -231,9 +231,9 @@ Floating Mode as intentional and polished as tiling, for people coming from Wind
   - `Super+Left/Right` then `Super+Up/Down`: quarters.
   - `Super+Up`: maximize; `Super+Down`: restore, then minimize on a second press.
   - `Super+Shift+Left` / `Super+Shift+Right`: move to the next monitor, keeping the zone.
-- [ ] **Header gestures:** double-click to maximize or restore; dragging a maximized or zoned window by its header restores its size under the cursor.
-- [ ] **Edge and corner dragging** with a translucent zone preview, snapping on release.
-- [ ] **Zone layouts picker** (`Super+Z`, or hovering the maximize button): 50/50, 60/40, three columns, quarters, one-plus-two; optionally offer the other open windows for the remaining zones.
+- [x] **Header gestures:** double-click to maximize or restore; dragging a maximized or zoned window by its header restores its size under the cursor. *(2026-12-17: the title bar's maximize and double-click run `kaizian-zones toggle-maximize` (migration 0005 refreshes existing homes); the drag out of a zone is kaizian-hyprbars `1kaizian4` (`kaizian-zones-drag.patch`), which a running session takes on its next sign-in.)*
+- [x] **Edge and corner dragging** with a translucent zone preview, snapping on release. *(2026-12-17: a drag by the title bar; kaizian-hyprbars runs `kaizian-zones drag-watch` and `drop`, the outline is [plugins/org.kaizian.zones](plugins/org.kaizian.zones) (migration 0006 adds it to existing accounts). The left and right edges are the halves, their top and bottom ends the quarters, the top edge maximize; Super + drag is Hyprland's own and does not snap.)*
+- [ ] **Zone layouts picker** (`Super+Z`, or hovering the maximize button): 50/50, 60/40, three columns, quarters, one-plus-two; optionally offer the other open windows for the remaining zones. *(2026-12-17: `Super+Z` opens it (org.kaizian.zones), with halves, 60/40, thirds, two thirds, quarters, one-and-two and maximized; keyboard and mouse. Left: the other open windows for the remaining zones; the maximize button has no hover hook in kaizian-hyprbars.)*
 - [ ] Mode switching (Tiling, Floating, Scrolling) in `kaizian-layout` and Settings › Windows; tune the `win11`, `macos` and `cinnamon` presets so they arrive complete.
 
 ### 4B Plugin Manager (`kaizian plugin`)

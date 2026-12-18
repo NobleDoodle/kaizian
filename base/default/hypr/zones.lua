@@ -1,6 +1,7 @@
 -- Window zones on floating workspaces (kaizian-zones): Super + the arrow keys snap the active
 -- window into the halves and quarters of the usable screen, maximize it and bring it back to
--- its own size; Super + Shift + Left / Right carry it to the next monitor in its zone.
+-- its own size; Super + Shift + Left / Right carry it to the next monitor in its zone; Super + Z
+-- opens the zone layouts picker (plugins/org.kaizian.zones).
 --
 -- Only where the workspace layout is Floating (Super + L, or Settings > System Layout). The
 -- same keys are Hyprland's focus and swap dispatchers everywhere else, bound in
@@ -52,6 +53,8 @@ function M.bind()
   bind_zone("SUPER + DOWN", "Focus down; on a floating workspace, restore the window, then minimize it", "kaizian-zones down", hl.dsp.focus({ direction = "d" }))
   bind_zone("SUPER + SHIFT + LEFT", "Swap window left; on a floating workspace, move it to the left monitor", "kaizian-zones monitor l", hl.dsp.window.swap({ direction = "l" }))
   bind_zone("SUPER + SHIFT + RIGHT", "Swap window right; on a floating workspace, move it to the right monitor", "kaizian-zones monitor r", hl.dsp.window.swap({ direction = "r" }))
+  -- The picker says so itself on a workspace that is not floating.
+  o.bind("SUPER + Z", "Zone layouts for the window", "kaizian-zones pick")
 end
 
 M.bind()

@@ -1,6 +1,6 @@
 #!/bin/bash
 # kaizian:summary=Snap a floating window into a zone (halves, quarters, maximized) or back to its own size
-# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|monitor <l|r|u|d>|state|area|zones> [address]
+# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|monitor <l|r|u|d>|pick|state|area|zones|drag-watch|drop> [address]
 # kaizian:examples=kaizian zones left | kaizian zones zone top-right 0x55d0c0ffee00 | kaizian zones state
 #
 # kaizian-zones: window zones for floating windows (roadmap 4A). Super + the arrow keys reach
@@ -23,6 +23,9 @@
 #   state [address]     the window's zone, saved size and usable area, as JSON
 #   area [monitor]      the usable area of a monitor (the focused one when given none), as JSON
 #   zones               the zone names and their rectangles on the focused monitor, as JSON
+#   pick [address]      the zone layouts picker (org.kaizian.zones), for the active window
+#   drag-watch | drop   what kaizian-hyprbars runs when a drag by the title bar begins and
+#                       ends: the preview of the edge zone under the cursor, then the snap
 #
 # The keys (left, right, up, down, monitor) act only where the workspace layout is Floating,
 # read from the saved layouts under ~/.local/state/kaizian/workspace-layouts; toggle-maximize
@@ -58,6 +61,8 @@ ZONES = {
     "top-right": (0.5, 0, 0.5, 0.5),
     "bottom-left": (0, 0.5, 0.5, 0.5),
     "bottom-right": (0.5, 0.5, 0.5, 0.5),
+    "left-sixty": (0, 0, 0.6, 1),
+    "right-forty": (0.6, 0, 0.4, 1),
     "left-third": (0, 0, 1 / 3, 1),
     "center-third": (1 / 3, 0, 1 / 3, 1),
     "right-third": (2 / 3, 0, 1 / 3, 1),
@@ -504,8 +509,152 @@ class Zones:
         }
 
 
+# ---- the drag by the title bar: a preview at the edges, and the snap on release ------------
+#
+# kaizian-hyprbars runs `kaizian-zones drag-watch` when a drag by the bar begins and
+# `kaizian-zones drop` when it ends (plugin:hyprbars:on_drag_start / on_drag_end). The watcher
+# follows the cursor and has the shell draw the zone it is over (org.kaizian.zones); drop ends
+# the watcher and snaps the window there. Only the cursor's own monitor counts, and only its
+# edges: within EDGE px of the left or right edge is that half, with the top or bottom CORNER
+# px that quarter; the top edge is maximize; the bottom edge is nothing, as the dock lives there.
+
+EDGE = 10
+CORNER = 180
+
+
+def runtime_dir():
+    return os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+
+
+def drag_marker():
+    return os.path.join(runtime_dir(), "kaizian-zones-drag")
+
+
+def shell(*args):
+    subprocess.run(["kaizian-shell", "-q", "org.kaizian.zones", *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+
+
+def edge_zone(mon, cursor):
+    """The zone the cursor's place on a monitor stands for, or None."""
+    scale = float(mon.get("scale") or 1) or 1
+    width = int(round(mon["width"] / scale))
+    height = int(round(mon["height"] / scale))
+    if int(mon.get("transform") or 0) % 2 == 1:
+        width, height = height, width
+    x0, y0 = int(mon["x"]), int(mon["y"])
+    cx, cy = cursor["x"] - x0, cursor["y"] - y0
+    if cx < 0 or cy < 0 or cx >= width or cy >= height:
+        return None
+    side = "left" if cx < EDGE else "right" if cx >= width - EDGE else None
+    if side:
+        if cy < CORNER:
+            return "top-" + side
+        if cy >= height - CORNER:
+            return "bottom-" + side
+        return side
+    if cy < EDGE:
+        return "max"
+    return None
+
+
+def monitor_at(monitors, cursor):
+    for mon in monitors:
+        scale = float(mon.get("scale") or 1) or 1
+        width = int(round(mon["width"] / scale))
+        height = int(round(mon["height"] / scale))
+        if int(mon.get("transform") or 0) % 2 == 1:
+            width, height = height, width
+        if int(mon["x"]) <= cursor["x"] < int(mon["x"]) + width and int(mon["y"]) <= cursor["y"] < int(mon["y"]) + height:
+            return mon
+    return None
+
+
+def cursor_pos(hypr):
+    pos = hypr.read("cursorpos")
+    return {"x": int(pos["x"]), "y": int(pos["y"])}
+
+
+def drag_watch(zones):
+    """Until drop removes the marker: the preview of the edge zone under the cursor."""
+    import time
+    win = zones.active()
+    if win is None or not win.get("floating") or not workspace_floats((win.get("workspace") or {}).get("id")):
+        return 0
+    marker = drag_marker()
+    try:
+        with open(marker, "w", encoding="utf-8") as f:
+            f.write(f"{os.getpid()} {win['address']}\n")
+    except OSError:
+        return 1
+    shown = None
+    started = time.monotonic()
+    try:
+        while os.path.exists(marker) and time.monotonic() - started < 120:
+            try:
+                cursor = cursor_pos(zones.hypr)
+            except SystemExit:
+                break
+            mon = monitor_at(zones.monitors, cursor)
+            zone = edge_zone(mon, cursor) if mon else None
+            key = (mon["name"], zone) if mon and zone else None
+            if key != shown:
+                if key:
+                    rect = zones.zone_rect(zone, mon)
+                    shell("preview", json.dumps(dict(monitor=mon["name"], **rect)))
+                else:
+                    shell("hide")
+                shown = key
+            time.sleep(0.04)
+    finally:
+        if shown:
+            shell("hide")
+        try:
+            os.remove(marker)
+        except OSError:
+            pass
+    return 0
+
+
+def drop(zones):
+    """The drag ended: snap the window into the edge zone under the cursor, if any."""
+    marker = drag_marker()
+    address = None
+    try:
+        with open(marker, encoding="utf-8") as f:
+            parts = f.read().split()
+            address = parts[1] if len(parts) > 1 else None
+        os.remove(marker)
+    except OSError:
+        pass
+    shell("hide")
+    win = zones.window(address) if address else zones.active()
+    if win is None or not win.get("floating") or int(win.get("fullscreen") or 0) != 0:
+        return 0
+    if not workspace_floats((win.get("workspace") or {}).get("id")):
+        return 0
+    cursor = cursor_pos(zones.hypr)
+    mon = monitor_at(zones.monitors, cursor)
+    zone = edge_zone(mon, cursor) if mon else None
+    if zone is None:
+        return 0
+    zones._clients = None
+    win = zones.window(win["address"]) or win
+    return 0 if zones.run(win, ("zone", zone)) else 1
+
+
+def pick(zones, win):
+    """The zone layouts picker, for this window."""
+    if not workspace_floats((win.get("workspace") or {}).get("id")):
+        subprocess.run(["kaizian-notification-send", "-g", "󰕰", "Zones are for floating workspaces",
+                        "Super + L makes this one floating; then Super + Z picks a layout, and Super + the arrows snap windows."],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return 0
+    shell("pick", json.dumps({"address": win["address"]}))
+    return 0
+
+
 def usage(code=2):
-    print("Usage: kaizian-zones <left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|monitor <l|r|u|d>|state|area [monitor]|zones> [address]", file=sys.stderr)
+    print("Usage: kaizian-zones <left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|monitor <l|r|u|d>|pick|state|area [monitor]|zones|drag-watch|drop> [address]", file=sys.stderr)
     sys.exit(code)
 
 
@@ -522,6 +671,12 @@ if command == "zones":
         sys.exit("kaizian-zones: no monitor")
     print(json.dumps({"monitor": mon["name"], "area": monitor_area(mon), "zones": {name: zones.zone_rect(name, mon) for name in ZONES}}))
     sys.exit(0)
+
+if command == "drag-watch":
+    sys.exit(drag_watch(zones))
+
+if command == "drop":
+    sys.exit(drop(zones))
 
 if command == "area":
     mon = zones.monitor_named(args[1]) if len(args) > 1 else zones.focused_monitor()
@@ -547,6 +702,11 @@ if win is None:
 if command == "state":
     print(json.dumps(zones.state(win)))
     sys.exit(0)
+
+if command == "pick":
+    if not win.get("floating"):
+        sys.exit(0)
+    sys.exit(pick(zones, win))
 
 if not win.get("floating"):
     print("kaizian-zones: the window is tiled; zones are for floating windows", file=sys.stderr)

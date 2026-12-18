@@ -72,6 +72,9 @@ local button_color = light and "rgba(ffffff00)" or "rgba(00000000)"
 -- its own size, and can be dragged out of it by its bar. On a workspace that is not floating,
 -- kaizian-zones hands it to Hyprland's own maximize.
 local maximize = "kaizian-zones toggle-maximize"
+-- A drag by the bar snaps the window into a zone at the screen's edges, with a preview while it
+-- is there; kaizian-hyprbars from 1kaizian4 runs these at the start and the end of a drag.
+local drag_hooks = hl.get_config("plugin.hyprbars.on_drag_end") ~= nil
 
 hl.config({
   plugin = {
@@ -89,6 +92,8 @@ hl.config({
       bar_padding = 4,
       bar_button_padding = 0,
       on_double_click = maximize,
+      on_drag_start = drag_hooks and "kaizian-zones drag-watch" or nil,
+      on_drag_end = drag_hooks and "kaizian-zones drop" or nil,
     },
   },
 })

@@ -30,15 +30,22 @@ case $1 in
   monitors) cat "$T/monitors.json" ;;
   clients) cat "$T/clients.json" ;;
   activewindow) cat "$T/active.json" ;;
+  cursorpos) cat "$T/cursor.json" ;;
   getoption) jq -ce --arg k "$2" '.[$k] // error' "$T/options.json" 2>/dev/null || { echo "no such option"; exit 1; } ;;
   *) exit 1 ;;
 esac
 STUB
 chmod +x "$T/bin/hyprctl"
 printf '#!/bin/bash\nprintf "%%s\\n" "kaizian-window $*" >>"%s/dispatch.log"\n' "$T" >"$T/bin/kaizian-window"
-chmod +x "$T/bin/kaizian-window"
+printf '#!/bin/bash\n[[ $1 == -q ]] && shift\nprintf "%%s\\n" "kaizian-shell $*" >>"%s/shell.log"\n' "$T" >"$T/bin/kaizian-shell"
+printf '#!/bin/bash\nprintf "%%s\\n" "notify $*" >>"%s/shell.log"\n' "$T" >"$T/bin/kaizian-notification-send"
+chmod +x "$T/bin/kaizian-window" "$T/bin/kaizian-shell" "$T/bin/kaizian-notification-send"
+echo '{"x":960,"y":540}' >"$T/cursor.json"
 
-zones() { PATH="$T/bin:/usr/bin:/bin" XDG_STATE_HOME="$T/state" "$REPO/bin/kaizian-zones" "$@"; }
+zones() { PATH="$T/bin:/usr/bin:/bin" XDG_STATE_HOME="$T/state" XDG_RUNTIME_DIR="$T/run" "$REPO/bin/kaizian-zones" "$@"; }
+mkdir -p "$T/run"
+shown() { cat "$T/shell.log" 2>/dev/null; : >"$T/shell.log"; }
+cursor() { echo "{\"x\":$1,\"y\":$2}" >"$T/cursor.json"; }
 # Workspace 1 is in Floating mode, as Super + L leaves it; 3 is not.
 mkdir -p "$T/state/kaizian/workspace-layouts"
 echo 'o.workspace_mode({ workspace = "1", mode = "floating" })' >"$T/state/kaizian/workspace-layouts/1.lua"
@@ -209,7 +216,7 @@ is "without kaizian-hyprbars no room is left for a title bar" \
 FLOATING=false window 0 36 960 1044
 zones left >/dev/null 2>&1; rc=$?
 is "a tiled window is left to Hyprland (exit 1, nothing dispatched)" "1 " "$rc $(dispatched)"
-is "zones lists every zone on the focused monitor" "14 left max" "$(zones zones | jq -r '[(.zones | length), (.zones | keys_unsorted | first), (.zones | keys_unsorted | last)] | join(" ")')"
+is "zones lists every zone on the focused monitor" "16 left max" "$(zones zones | jq -r '[(.zones | length), (.zones | keys_unsorted | first), (.zones | keys_unsorted | last)] | join(" ")')"
 window 400 300 800 500
 zones zone sideways >/dev/null 2>&1; rc=$?
 is "an unknown zone is refused" 2 "$rc"
@@ -230,13 +237,80 @@ echo 'o.workspace_mode({ default = "floating" })' >"$T/state/kaizian/workspace-l
 is "a floating default covers a workspace with no layout of its own" "true" "$(zones state | jq .workspaceFloats)"
 rm "$T/state/kaizian/workspace-layouts/default.lua"
 
+echo "== The drag by the title bar: drop at an edge"
+window 400 300 800 500
+cursor 3 500; zones drop
+is "dropped at the left edge: the left half" "+kaizian-zone-left" "$(dispatched | grep -o '+kaizian-zone-left')"
+is "and the preview is taken away" "kaizian-shell org.kaizian.zones hide" "$(shown)"
+window 400 300 800 500
+cursor 1916 60; zones drop
+is "dropped at a top corner: that quarter" "+kaizian-zone-top-right" "$(dispatched | grep -o '+kaizian-zone-top-right')"
+window 400 300 800 500
+cursor 900 2; zones drop
+is "dropped at the top edge: maximized" "+kaizian-zone-max" "$(dispatched | grep -o '+kaizian-zone-max')"
+window 400 300 800 500
+cursor 900 1078; zones drop
+is "dropped at the bottom edge: nothing (the dock lives there)" "" "$(dispatched)"
+window 400 300 800 500
+cursor 900 540; zones drop
+is "dropped in the middle: nothing" "" "$(dispatched)"
+WORKSPACE=3 window 400 300 800 500
+cursor 3 500; zones drop
+is "no snapping on a workspace that is not floating" "" "$(dispatched)"
+: >"$T/shell.log"
+
+echo "== The drag by the title bar: the watcher"
+window 400 300 800 500
+cursor 900 540
+zones drag-watch & watcher=$!
+sleep 0.3; cursor 3 500; sleep 0.3; cursor 1916 900; sleep 0.3; cursor 900 540; sleep 0.3
+is "the watcher left its marker" "yes" "$([[ -f $T/run/kaizian-zones-drag ]] && echo yes)"
+zones drop; wait "$watcher"
+is "the preview followed the cursor: left half, bottom-right quarter, away, and off at the drop" \
+   'kaizian-shell org.kaizian.zones preview {"monitor": "eDP-1", "x": 10, "y": 46, "width": 945, "height": 1024}
+kaizian-shell org.kaizian.zones preview {"monitor": "eDP-1", "x": 965, "y": 563, "width": 945, "height": 507}
+kaizian-shell org.kaizian.zones hide
+kaizian-shell org.kaizian.zones hide' "$(shown)"
+is "the marker is gone" "gone" "$([[ -f $T/run/kaizian-zones-drag ]] || echo gone)"
+WORKSPACE=3 window 400 300 800 500
+zones drag-watch; rc=$?
+is "no watcher on a workspace that is not floating" "0 gone" "$rc $([[ -f $T/run/kaizian-zones-drag ]] || echo gone)"
+
+echo "== The picker"
+window 400 300 800 500
+zones pick
+is "pick opens the picker for the window" 'kaizian-shell org.kaizian.zones pick {"address": "0xabc"}' "$(shown)"
+WORKSPACE=3 window 400 300 800 500
+zones pick
+is "on a workspace that is not floating it says so instead" "notify" "$(shown | cut -d' ' -f1)"
+if command -v node >/dev/null; then
+  js=$(node -e 'import("'"$REPO"'/plugins/org.kaizian.zones/ZonesModel.js").catch(()=>null); const fs=require("fs"); const src=fs.readFileSync("'"$REPO"'/plugins/org.kaizian.zones/ZonesModel.js","utf8").replace(".pragma library",""); const m={}; new Function("exports", src+"; exports.ZONES=ZONES; exports.LAYOUTS=LAYOUTS;")(m); console.log(Object.keys(m.ZONES).sort().join(" ")); console.log([...new Set(m.LAYOUTS.flatMap(l=>l.slots))].every(z=>m.ZONES[z]) ? "slots ok" : "slot missing")')
+  is "the picker's zones are the CLI's zones" "$(zones zones | jq -r '.zones | keys | sort | join(" ")')
+slots ok" "$js"
+else
+  echo "skip  ZonesModel.js (no node)"
+fi
+
+echo "== Migration 0005: the title bar file in existing homes"
+m=$T/m; mkdir -p "$m/skel/.config/hypr" "$m/home/.config/hypr"
+cp "$REPO/files/defaults/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/"
+migrate() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE= bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0005.sh | bash' 2>&1); }
+git -C "$REPO" show dc3b7a4:files/defaults/hypr/kaizian-titlebars.lua >"$m/home/.config/hypr/kaizian-titlebars.lua"
+migrate >/dev/null
+is "a copy Kaizian shipped is replaced" "same" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same)"
+echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
+out=$(migrate)
+is "a copy the account changed is left, with a note" "left: kaizian-zones toggle-maximize" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" || printf 'left: %s' "$(grep -o 'kaizian-zones toggle-maximize' <<<"$out")")"
+rm "$m/home/.config/hypr/kaizian-titlebars.lua"; migrate >/dev/null
+is "a missing copy is installed" "same" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same)"
+
 echo "== default/hypr/zones.lua"
 if command -v lua >/dev/null; then
   out=$(cd "$REPO/base" && lua -E - <<'LUA'
 package.path = "./?.lua;" .. package.path
 local binds, unbinds = {}, {}
 hl = setmetatable({
-  bind = function(keys, fn, opts) binds[#binds + 1] = keys .. " = " .. (opts and opts.description or "?") .. " -> " .. tostring(o.bind_commands[fn]) end,
+  bind = function(keys, fn, opts) binds[#binds + 1] = keys .. " = " .. (opts and opts.description or "?") .. " -> " .. (type(fn) == "string" and fn or tostring(o.bind_commands[fn])) end,
   unbind = function(keys) unbinds[#unbinds + 1] = keys end,
   exec_cmd = function() end,
   dispatch = function() end,
@@ -256,14 +330,15 @@ print(#unbinds .. " unbound; " .. #binds .. " bound")
 for _, b in ipairs(binds) do print(b) end
 LUA
 )
-  is "zones.lua rebinds the six keys to the kaizian-zones commands" \
-     '6 unbound; 6 bound
+  is "zones.lua rebinds the six keys to the kaizian-zones commands, and binds Super + Z" \
+     '6 unbound; 7 bound
 SUPER + LEFT = Focus left; on a floating workspace, snap the window left -> kaizian-zones left
 SUPER + RIGHT = Focus right; on a floating workspace, snap the window right -> kaizian-zones right
 SUPER + UP = Focus up; on a floating workspace, maximize the window -> kaizian-zones up
 SUPER + DOWN = Focus down; on a floating workspace, restore the window, then minimize it -> kaizian-zones down
 SUPER + SHIFT + LEFT = Swap window left; on a floating workspace, move it to the left monitor -> kaizian-zones monitor l
-SUPER + SHIFT + RIGHT = Swap window right; on a floating workspace, move it to the right monitor -> kaizian-zones monitor r' "$out"
+SUPER + SHIFT + RIGHT = Swap window right; on a floating workspace, move it to the right monitor -> kaizian-zones monitor r
+SUPER + Z = Zone layouts for the window -> kaizian-zones pick' "$out"
 else
   echo "skip  zones.lua (no lua)"
 fi
