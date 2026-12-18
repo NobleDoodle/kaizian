@@ -72,13 +72,16 @@ function batteryIcon(device, onBattery, states, rateFresh, limitState) {
   var d = device || {}
   if (!d.isPresent) return ""
 
-  var chargingIcons = ["􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄰"]
+  // Plugged in, the battery keeps its bolt at 100% too (Material's battery_charging_full):
+  // the Bar Marks map first put the plain full battery there, and a laptop on power looked
+  // as if it were not (owner, 2026-12-18).
+  var chargingIcons = ["􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴", "􀄴"]
   var defaultIcons = ["􀆰", "􀆱", "􀆲", "􀆳", "􀆴", "􀆵", "􀆶", "􀆷", "􀆸", "􀄰"]
   var index = Math.max(0, Math.min(9, Math.floor(d.percentage * 10)))
   var threshold = chargeThresholdActive(d, onBattery, states, rateFresh, limitState)
 
   if (threshold) return defaultIcons[index]
-  if (d.state === states.FullyCharged) return "􀄰"
+  if (d.state === states.FullyCharged) return onBattery ? "􀄰" : "􀄴"
   if (!onBattery) return chargingIcons[index]
   return defaultIcons[index]
 }
