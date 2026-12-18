@@ -550,6 +550,9 @@ local function titlebars()
   hl.window_rule({ match = { class = o.chromium_browsers }, ["hyprbars:no_bar"] = "csd" })
   hl.window_rule({ match = { tag = "pip" }, ["hyprbars:no_bar"] = true })
   hl.window_rule({ match = { class = "^WebcamOverlay-(small|medium|large)$" }, ["hyprbars:no_bar"] = true })
+  -- The screenshot tool's preview and pinned shots: small floating thumbnails with their own
+  -- pin and edit buttons, which a title bar with minimize and maximize only crowded.
+  hl.window_rule({ match = { class = "^kaizian-snap$" }, ["hyprbars:no_bar"] = true })
   hl.window_rule({ match = { class = "^Hermes$", title = "^Hermes HUD$" }, ["hyprbars:no_bar"] = true })
 
   -- The titlebars draw each shape themselves, in one frame with one stroke. The
