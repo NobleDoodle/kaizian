@@ -148,7 +148,7 @@ desktop_wire() {
     install -D -m 0644 -t /usr/share/kaizian/previews "$HERE"/previews/{session.sh,hyprland.lua,shim.c}
     cp -R --no-preserve=ownership "$HERE/previews/home" /usr/share/kaizian/previews/
     chmod -R a+rX,go-w /usr/share/kaizian/previews
-    install -m 0755 "$HERE"/bin/kaizian-layout "$HERE"/bin/kaizian-window /usr/bin/
+    install -m 0755 "$HERE"/bin/kaizian-layout "$HERE"/bin/kaizian-window "$HERE"/bin/kaizian-zones /usr/bin/
     desktop_system_commands
     rm -f /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock /usr/bin/kaizian-dock /usr/bin/kaizian-refresh-dock
     install -D -m 0644 "$HERE/files/defaults/ai-off.lua" /usr/share/kaizian/ai-off.lua

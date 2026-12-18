@@ -1,0 +1,254 @@
+#!/usr/bin/env bash
+# tests/zones.sh: kaizian-zones against a stand-in hyprctl, so nothing on this machine moves.
+# The stand-in serves the monitors, clients and options the test writes, and records every
+# dispatch; each check reads the geometry back from that record. Also loads default/hypr/zones.lua
+# under a stub hl to check what it binds.
+set -u
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+T=$(mktemp -d) || exit 1
+trap 'rm -rf "$T"' EXIT
+mkdir -p "$T/bin"
+fails=0 count=0
+
+is() { # <what> <expected> <actual>
+  count=$((count + 1))
+  if [[ $2 == "$3" ]]; then echo "ok    $1"
+  else echo "FAIL  $1"; echo "      expected: $2"; echo "      got:      $3"; fails=$((fails + 1)); fi
+}
+
+cat >"$T/bin/hyprctl" <<'STUB'
+#!/bin/bash
+# The hyprctl kaizian-zones talks to: JSON from files, dispatches to a log.
+T=$(dirname "$(dirname "$(readlink -f "$0")")")
+if [[ $1 == --batch ]]; then
+  printf '%s\n' "$2" | tr ';' '\n' | sed 's/^ *dispatch //; s/ *$//' | grep -v '^$' >>"$T/dispatch.log"
+  grep -o 'dispatch' <<<"$2" | sed 's/.*/ok/'
+  exit 0
+fi
+[[ $1 == -j ]] && shift
+case $1 in
+  monitors) cat "$T/monitors.json" ;;
+  clients) cat "$T/clients.json" ;;
+  activewindow) cat "$T/active.json" ;;
+  getoption) jq -ce --arg k "$2" '.[$k] // error' "$T/options.json" 2>/dev/null || { echo "no such option"; exit 1; } ;;
+  *) exit 1 ;;
+esac
+STUB
+chmod +x "$T/bin/hyprctl"
+printf '#!/bin/bash\nprintf "%%s\\n" "kaizian-window $*" >>"%s/dispatch.log"\n' "$T" >"$T/bin/kaizian-window"
+chmod +x "$T/bin/kaizian-window"
+
+zones() { PATH="$T/bin:/usr/bin:/bin" "$REPO/bin/kaizian-zones" "$@"; }
+dispatched() { cat "$T/dispatch.log" 2>/dev/null; : >"$T/dispatch.log"; }
+
+# One 1920x1080 monitor with a 36 px bar on top; tiling's gaps and border; a 30 px title bar.
+monitors_single() {
+  echo '[{"id":0,"name":"eDP-1","x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"transform":0,"reserved":[0,36,0,0],"focused":true}]' >"$T/monitors.json"
+}
+monitors_two() {
+  echo '[{"id":0,"name":"eDP-1","x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"transform":0,"reserved":[0,36,0,0],"focused":true},
+         {"id":1,"name":"DP-1","x":-2560,"y":0,"width":2560,"height":1440,"scale":1.0,"transform":0,"reserved":[0,36,0,0],"focused":false}]' >"$T/monitors.json"
+}
+cat >"$T/options.json" <<'JSON'
+{ "general:gaps_out": {"option":"general:gaps_out","css":"10 10 10 10","set":false},
+  "general:gaps_in": {"option":"general:gaps_in","css":"5 5 5 5","set":false},
+  "general:border_size": {"option":"general:border_size","int":2,"set":false},
+  "plugin:hyprbars:enabled": {"option":"plugin:hyprbars:enabled","int":1,"set":true},
+  "plugin:hyprbars:bar_height": {"option":"plugin:hyprbars:bar_height","int":30,"set":true},
+  "plugin:hyprbars:bar_part_of_window": {"option":"plugin:hyprbars:bar_part_of_window","int":1,"set":true} }
+JSON
+# window <x> <y> <w> <h> [tag ...]: the one floating window, active, on monitor 0.
+window() {
+  local x=$1 y=$2 w=$3 h=$4; shift 4
+  local tags; tags=$(printf '%s\n' "$@" | jq -R . | jq -sc .)
+  jq -nc --argjson x "$x" --argjson y "$y" --argjson w "$w" --argjson h "$h" --argjson tags "$tags" --argjson fl "${FLOATING:-true}" --argjson mon "${MONITOR:-0}" \
+    '{address:"0xabc",at:[$x,$y],size:[$w,$h],floating:$fl,fullscreen:0,monitor:$mon,workspace:{id:1,name:"1"},tags:$tags,pinned:false}' >"$T/active.json"
+  jq -c '[.]' "$T/active.json" >"$T/clients.json"
+}
+monitors_single
+
+# Usable area: 0,36 1920x1044. Left half, border 2, bar 30: outer 10..955 x 46..1070.
+echo "== Halves and quarters"
+window 400 300 800 500
+zones left
+is "left saves the size and place, then fills the left half" \
+   'hl.dsp.window.tag({ tag = "+kaizian-zone-saved-800x500+400+300", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 941, y = 990, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 12, y = 78, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-left", window = "address:0xabc" })
+hl.dsp.global("kaizian:dock.geometry")' "$(dispatched)"
+
+window 12 78 941 990 kaizian-zone-left kaizian-zone-saved-800x500+400+300
+zones up
+is "up from the left half is the top-left quarter, keeping what was saved" \
+   'hl.dsp.window.tag({ tag = "-kaizian-zone-left", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 941, y = 473, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 12, y = 78, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-top-left", window = "address:0xabc" })
+hl.dsp.global("kaizian:dock.geometry")' "$(dispatched)"
+
+window 12 78 941 473 kaizian-zone-top-left kaizian-zone-saved-800x500+400+300
+zones down
+is "down from the top-left quarter is the left half again" "+kaizian-zone-left" "$(dispatched | grep -o '+kaizian-zone-[a-z-]*')"
+
+# The bottom half of the area starts at 36 + 522 = 558, plus the inner gap: 563.
+window 12 78 941 990 kaizian-zone-left kaizian-zone-saved-800x500+400+300
+zones down
+is "down from the left half is the bottom-left quarter" \
+   'hl.dsp.window.resize({ x = 941, y = 473, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 12, y = 595, relative = false, window = "address:0xabc" })' "$(dispatched | grep -E 'resize|move')"
+
+window 12 595 941 473 kaizian-zone-bottom-left kaizian-zone-saved-800x500+400+300
+zones down
+is "down from a bottom quarter restores the saved size and place, and clears the tags" \
+   'hl.dsp.window.tag({ tag = "-kaizian-zone-bottom-left", window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-saved-800x500+400+300", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 800, y = 500, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 400, y = 300, relative = false, window = "address:0xabc" })
+hl.dsp.global("kaizian:dock.geometry")' "$(dispatched)"
+
+window 12 78 941 990 kaizian-zone-left kaizian-zone-saved-800x500+400+300
+zones right
+is "right from the left half is the right half" \
+   'hl.dsp.window.move({ x = 967, y = 78, relative = false, window = "address:0xabc" })' "$(dispatched | grep move)"
+
+window 12 78 941 990 kaizian-zone-left kaizian-zone-saved-800x500+400+300
+zones left
+is "left from the left half, with no monitor there, goes round to the right half" "+kaizian-zone-right" "$(dispatched | grep -o '+kaizian-zone-[a-z-]*')"
+
+echo "== Maximize, restore, minimize"
+window 400 300 800 500
+zones up
+is "up from a window at its own size maximizes it" \
+   'hl.dsp.window.resize({ x = 1896, y = 990, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 12, y = 78, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-max", window = "address:0xabc" })' "$(dispatched | grep -E 'resize|move|\+kaizian-zone-max')"
+
+window 12 78 1896 990 kaizian-zone-max kaizian-zone-saved-800x500+400+300
+zones up
+is "up from maximized does nothing" "" "$(dispatched | grep -vE 'dock.geometry')"
+zones toggle-maximize
+is "toggle-maximize from maximized restores" 'hl.dsp.window.move({ x = 400, y = 300, relative = false, window = "address:0xabc" })' "$(dispatched | grep move)"
+
+window 400 300 800 500
+zones down
+is "down at its own size minimizes through kaizian-window" "kaizian-window minimize 0xabc" "$(dispatched)"
+
+# A saved place under the bar comes down to the area's top: 36, the border and the title bar.
+window 400 300 800 500 kaizian-zone-saved-1000x700+50+50
+zones restore
+is "restore with no zone still puts the saved size back, in view, and drops the tag" \
+   'hl.dsp.window.tag({ tag = "-kaizian-zone-saved-1000x700+50+50", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 1000, y = 700, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 50, y = 68, relative = false, window = "address:0xabc" })
+hl.dsp.global("kaizian:dock.geometry")' "$(dispatched)"
+
+echo "== A window dragged out of its zone"
+window 500 400 941 990 kaizian-zone-left kaizian-zone-saved-800x500+400+300
+is "state sees the tag but not the zone" '[null,"left"]' "$(zones state | jq -c '[.zone, .taggedZone]')"
+zones right
+is "the next zone forgets the old saved place and saves where it was dragged to" \
+   'hl.dsp.window.tag({ tag = "-kaizian-zone-left", window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-saved-800x500+400+300", window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-saved-941x990+500+400", window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-right", window = "address:0xabc" })' "$(dispatched | grep tag)"
+
+echo "== Monitors"
+monitors_two
+window 12 78 941 990 kaizian-zone-left kaizian-zone-saved-800x500+400+300
+zones left
+is "left from the left half goes to the right half of the monitor on the left" \
+   'hl.dsp.window.move({ monitor = "DP-1", window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-left", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 1261, y = 1350, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = -1273, y = 78, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-right", window = "address:0xabc" })
+hl.dsp.global("kaizian:dock.geometry")' "$(dispatched)"
+
+window 12 78 941 990 kaizian-zone-left kaizian-zone-saved-800x500+400+300
+zones monitor l
+is "monitor l keeps the zone on the other monitor" '+kaizian-zone-left' "$(dispatched | grep -o '+kaizian-zone-[a-z-]*')"
+
+window 400 300 800 500
+zones monitor l
+# 400/1120 of the way across and 264/544 of the way down, on a 2560x1404 area at -2560,36.
+is "monitor l with no zone keeps the window's place in proportion" \
+   'hl.dsp.window.move({ monitor = "DP-1", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 800, y = 500, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = -1931, y = 475, relative = false, window = "address:0xabc" })
+hl.dsp.global("kaizian:dock.geometry")' "$(dispatched)"
+
+window 400 300 800 500
+zones monitor r
+is "monitor r with nothing there does nothing" "" "$(dispatched)"
+
+window 12 78 941 990 kaizian-zone-left kaizian-zone-saved-3000x2000+0+0
+zones restore
+is "a saved size wider than the monitor is drawn in to fit" \
+   'hl.dsp.window.resize({ x = 1916, y = 1010, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 2, y = 68, relative = false, window = "address:0xabc" })' "$(dispatched | grep -E 'resize|move')"
+monitors_single
+
+echo "== Scale, no title bar, tiled"
+echo '[{"id":0,"name":"eDP-1","x":0,"y":0,"width":3840,"height":2160,"scale":2.0,"transform":0,"reserved":[0,36,0,0],"focused":true}]' >"$T/monitors.json"
+is "the usable area is in layout pixels, less what the bar reserves" '{"monitor":"eDP-1","x":0,"y":36,"width":1920,"height":1044}' "$(zones area | jq -c .)"
+monitors_single
+window 400 300 800 500 pip
+zones left
+is "picture-in-picture has no title bar to leave room for" \
+   'hl.dsp.window.resize({ x = 941, y = 1020, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 12, y = 48, relative = false, window = "address:0xabc" })' "$(dispatched | grep -E 'resize|move')"
+jq 'del(."plugin:hyprbars:enabled")' "$T/options.json" >"$T/o.json" && mv "$T/o.json" "$T/options.json"
+window 400 300 800 500
+zones left
+is "without kaizian-hyprbars no room is left for a title bar" \
+   'hl.dsp.window.move({ x = 12, y = 48, relative = false, window = "address:0xabc" })' "$(dispatched | grep move)"
+FLOATING=false window 0 36 960 1044
+zones left >/dev/null 2>&1; rc=$?
+is "a tiled window is left to Hyprland (exit 1, nothing dispatched)" "1 " "$rc $(dispatched)"
+is "zones lists every zone on the focused monitor" "14 left max" "$(zones zones | jq -r '[(.zones | length), (.zones | keys_unsorted | first), (.zones | keys_unsorted | last)] | join(" ")')"
+window 400 300 800 500
+zones zone sideways >/dev/null 2>&1; rc=$?
+is "an unknown zone is refused" 2 "$rc"
+
+echo "== default/hypr/zones.lua"
+if command -v lua >/dev/null; then
+  out=$(cd "$REPO/base" && lua -E - <<'LUA'
+package.path = "./?.lua;" .. package.path
+local binds, unbinds = {}, {}
+hl = setmetatable({
+  bind = function(keys, fn, opts) binds[#binds + 1] = keys .. " = " .. (opts and opts.description or "?") .. " -> " .. tostring(o.bind_commands[fn]) end,
+  unbind = function(keys) unbinds[#unbinds + 1] = keys end,
+  exec_cmd = function() end,
+  dispatch = function() end,
+  get_active_window = function() return nil end,
+}, { __index = function() return setmetatable({}, { __index = function() return function() return {} end end }) end })
+hl.dsp = setmetatable({}, { __index = function(_, k) return setmetatable({}, { __call = function() return k end, __index = function(_, k2) return function() return k .. "." .. k2 end end }) end })
+package.loaded["default.hypr.helpers"] = true
+o = { bind_commands = {}, bind_expressions = {} }
+function o.bind(keys, description, dispatcher, options)
+  local opts = options or {}
+  opts.description = description
+  hl.bind(keys, dispatcher, opts)
+end
+function o.rebind(keys, description, dispatcher, options) hl.unbind(keys); o.bind(keys, description, dispatcher, options) end
+dofile("default/hypr/zones.lua")
+print(#unbinds .. " unbound; " .. #binds .. " bound")
+for _, b in ipairs(binds) do print(b) end
+LUA
+)
+  is "zones.lua rebinds the six keys to the kaizian-zones commands" \
+     '6 unbound; 6 bound
+SUPER + LEFT = Focus left, or snap a floating window left -> kaizian-zones left
+SUPER + RIGHT = Focus right, or snap a floating window right -> kaizian-zones right
+SUPER + UP = Focus up, or maximize a floating window -> kaizian-zones up
+SUPER + DOWN = Focus down, or restore then minimize a floating window -> kaizian-zones down
+SUPER + SHIFT + LEFT = Swap window left, or move a floating window to the left monitor -> kaizian-zones monitor l
+SUPER + SHIFT + RIGHT = Swap window right, or move a floating window to the right monitor -> kaizian-zones monitor r' "$out"
+else
+  echo "skip  zones.lua (no lua)"
+fi
+
+echo
+echo "zones: $((count - fails))/$count passed"
+exit $((fails > 0))

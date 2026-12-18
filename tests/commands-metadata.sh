@@ -12,7 +12,7 @@ mkdir -p "$tmp/tree" "$tmp/usr-bin"
 cp -p "$REPO"/base/bin/* "$REPO"/pkg/bin/kaizian-pkg-* "$tmp/tree/"
 # What the image installs into /usr/bin as real files (desktop_system_commands, desktop_wire,
 # the apps' recipes).
-cp -p "$REPO"/bin/kaizian-{channel,update,version,last-update,debug,layout,window} \
+cp -p "$REPO"/bin/kaizian-{channel,update,version,last-update,debug,layout,window,zones} \
     "$REPO"/apps/settings/kaizian-settings "$REPO"/apps/welcome/kaizian-welcome "$tmp/usr-bin/"
 # The wrapper chroot/defaults.sh writes (defaults_runner).
 sed -n "/cat > \/usr\/bin\/kaizian-runner <<'SH'/,/^SH\$/p" "$REPO/chroot/defaults.sh" | sed '1d;$d' > "$tmp/usr-bin/kaizian-runner"

@@ -15,6 +15,8 @@ if _G.kaizian_default_bindings ~= false then
   require("default.hypr.bindings.input-method")
   require("default.hypr.bindings.jis")
   require("default.hypr.bindings.tiling")
+  -- After tiling: Super + the arrows keep their tiling meaning and gain the floating one.
+  require("default.hypr.zones")
   require("default.hypr.bindings.utilities")
   require("default.hypr.bindings.dictation")
   require_optional.module("default.hypr.bindings.applications")

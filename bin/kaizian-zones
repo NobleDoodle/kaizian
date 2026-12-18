@@ -1,0 +1,544 @@
+#!/bin/bash
+# kaizian:summary=Snap a floating window into a zone (halves, quarters, maximized) or back to its own size
+# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|monitor <l|r|u|d>|state|area|zones> [address]
+# kaizian:examples=kaizian zones left | kaizian zones zone top-right 0x55d0c0ffee00 | kaizian zones state
+#
+# kaizian-zones: window zones for floating windows (roadmap 4A). Super + the arrow keys reach
+# it from default/hypr/zones.lua, which leaves the keys to Hyprland's focus and swap dispatchers
+# while the active window is tiled. The title bar's maximize button and double-click reach it
+# through kaizian-titlebars.lua.
+#
+#   left | right        the left or right half of the usable area; from a half, the quarters
+#                       keep their side; from the far side, the monitor in that direction, or
+#                       the other side when there is none
+#   up                  a half becomes its top quarter, a bottom quarter its half, anything
+#                       else maximized
+#   down                a top quarter becomes its half, a half its bottom quarter, a bottom
+#                       quarter or a maximized window its own size again, and a window at its
+#                       own size is minimized (kaizian-window)
+#   maximize | restore | toggle-maximize
+#   zone <name>         left, right, top, bottom, top-left, top-right, bottom-left, bottom-right,
+#                       left-third, center-third, right-third, left-two-thirds, right-two-thirds, max
+#   monitor <l|r|u|d>   the monitor in that direction, keeping the zone
+#   state [address]     the window's zone, saved size and usable area, as JSON
+#   area [monitor]      the usable area of a monitor (the focused one when given none), as JSON
+#   zones               the zone names and their rectangles on the focused monitor, as JSON
+#
+# The usable area is the monitor less what the bar and dock reserve (hyprctl monitors), with
+# the outer gap tiling keeps (general:gaps_out) around it and the inner gap between zones.
+# A zoned window is tagged kaizian-zone-<name>, and the size and position it had before its
+# first zone kaizian-zone-saved-<w>x<h>+<x>+<y>, so that restore puts it back exactly, through
+# any number of zones and monitors. A window dragged or resized out of its zone counts as
+# unzoned, and the next zone saves where it was dragged to.
+set -euo pipefail
+exec python3 - "$@" <<'PY'
+import json
+import re
+import subprocess
+import sys
+
+ZONE_TAG = "kaizian-zone-"
+SAVED_TAG = "kaizian-zone-saved-"
+SAVED_RE = re.compile(r"^kaizian-zone-saved-(\d+)x(\d+)\+(-?\d+)\+(-?\d+)$")
+TOLERANCE = 3
+
+# Each zone as fractions of the usable area: x, y, width, height.
+ZONES = {
+    "left": (0, 0, 0.5, 1),
+    "right": (0.5, 0, 0.5, 1),
+    "top": (0, 0, 1, 0.5),
+    "bottom": (0, 0.5, 1, 0.5),
+    "top-left": (0, 0, 0.5, 0.5),
+    "top-right": (0.5, 0, 0.5, 0.5),
+    "bottom-left": (0, 0.5, 0.5, 0.5),
+    "bottom-right": (0.5, 0.5, 0.5, 0.5),
+    "left-third": (0, 0, 1 / 3, 1),
+    "center-third": (1 / 3, 0, 1 / 3, 1),
+    "right-third": (2 / 3, 0, 1 / 3, 1),
+    "left-two-thirds": (0, 0, 2 / 3, 1),
+    "right-two-thirds": (1 / 3, 0, 2 / 3, 1),
+    "max": (0, 0, 1, 1),
+}
+LEFT_SIDE = {"left": "right", "top-left": "top-right", "bottom-left": "bottom-right"}
+RIGHT_SIDE = {v: k for k, v in LEFT_SIDE.items()}
+
+
+class Hypr:
+    """hyprctl, read as JSON and written in one batch."""
+
+    def __init__(self):
+        self.batch = []
+
+    def read(self, *args):
+        res = subprocess.run(["hyprctl", "-j", *args], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=5)
+        if res.returncode != 0 or not res.stdout.strip():
+            raise SystemExit(f"kaizian-zones: hyprctl {' '.join(args)} failed")
+        try:
+            return json.loads(res.stdout)
+        except json.JSONDecodeError:
+            raise SystemExit(f"kaizian-zones: hyprctl {' '.join(args)} gave no JSON")
+
+    def option(self, name, default=None):
+        try:
+            data = self.read("getoption", name)
+        except SystemExit:
+            return default
+        if not isinstance(data, dict) or "option" not in data:
+            return default
+        for key in ("bool", "int", "float", "str", "css", "custom"):
+            if key in data:
+                return data[key]
+        return default
+
+    def dispatch(self, lua):
+        self.batch.append(lua)
+
+    def commit(self):
+        if not self.batch:
+            return True
+        joined = " ; ".join("dispatch " + cmd for cmd in self.batch)
+        self.batch = []
+        res = subprocess.run(["hyprctl", "--batch", joined], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=5)
+        lines = [line for line in res.stdout.splitlines() if line.strip()]
+        return res.returncode == 0 and all(line == "ok" for line in lines)
+
+
+def window_ref(address):
+    return f'window = "address:{address}"'
+
+
+def css_gaps(value, fallback=0):
+    """A CSS-style gap (top right bottom left) as four ints."""
+    parts = []
+    for part in str(value if value is not None else "").split():
+        try:
+            parts.append(int(float(part)))
+        except ValueError:
+            return (fallback,) * 4
+    if not parts:
+        return (fallback,) * 4
+    if len(parts) == 1:
+        return (parts[0],) * 4
+    if len(parts) == 2:
+        return (parts[0], parts[1], parts[0], parts[1])
+    if len(parts) == 3:
+        return (parts[0], parts[1], parts[2], parts[1])
+    return tuple(parts[:4])
+
+
+def monitor_area(mon):
+    """The part of a monitor windows have to themselves, in layout coordinates."""
+    scale = float(mon.get("scale") or 1) or 1
+    width = int(round(mon["width"] / scale))
+    height = int(round(mon["height"] / scale))
+    if int(mon.get("transform") or 0) % 2 == 1:
+        width, height = height, width
+    reserved = mon.get("reserved") or [0, 0, 0, 0]
+    left, top, right, bottom = (int(v) for v in (list(reserved) + [0, 0, 0, 0])[:4])
+    return {
+        "x": int(mon["x"]) + left,
+        "y": int(mon["y"]) + top,
+        "width": width - left - right,
+        "height": height - top - bottom,
+    }
+
+
+class Zones:
+    def __init__(self, hypr):
+        self.hypr = hypr
+        self.monitors = [m for m in hypr.read("monitors") if not m.get("disabled")]
+        self._clients = None
+        self._gaps = None
+        self.border = None
+        self.bar = None
+
+    # ---- reading ------------------------------------------------------------------------
+
+    @property
+    def clients(self):
+        if self._clients is None:
+            self._clients = self.hypr.read("clients")
+        return self._clients
+
+    def active(self):
+        win = self.hypr.read("activewindow")
+        return win if isinstance(win, dict) and win.get("address") else None
+
+    def window(self, address):
+        if address is None:
+            return self.active()
+        for win in self.clients:
+            if win.get("address") == address:
+                return win
+        return None
+
+    def monitor_of(self, win):
+        mid = win.get("monitor")
+        for mon in self.monitors:
+            if mon.get("id") == mid:
+                return mon
+        return self.focused_monitor()
+
+    def focused_monitor(self):
+        for mon in self.monitors:
+            if mon.get("focused"):
+                return mon
+        return self.monitors[0] if self.monitors else None
+
+    def monitor_named(self, name):
+        for mon in self.monitors:
+            if mon.get("name") == name:
+                return mon
+        return None
+
+    def monitor_toward(self, mon, direction):
+        """The nearest monitor in a direction, by the distance between centers."""
+        area = monitor_area(mon)
+        cx, cy = area["x"] + area["width"] / 2, area["y"] + area["height"] / 2
+        best, best_distance = None, None
+        for other in self.monitors:
+            if other is mon or other.get("id") == mon.get("id"):
+                continue
+            oa = monitor_area(other)
+            ox, oy = oa["x"] + oa["width"] / 2, oa["y"] + oa["height"] / 2
+            dx, dy = ox - cx, oy - cy
+            if direction == "l" and dx >= -1:
+                continue
+            if direction == "r" and dx <= 1:
+                continue
+            if direction == "u" and dy >= -1:
+                continue
+            if direction == "d" and dy <= 1:
+                continue
+            distance = dx * dx + dy * dy
+            if best_distance is None or distance < best_distance:
+                best, best_distance = other, distance
+        return best
+
+    def gaps(self):
+        if self._gaps is None:
+            outer = css_gaps(self.hypr.option("general:gaps_out", "0"))
+            inner = css_gaps(self.hypr.option("general:gaps_in", "0"))
+            self._gaps = {"out": outer, "in": inner}
+        return self._gaps
+
+    def border_size(self):
+        if self.border is None:
+            try:
+                self.border = int(self.hypr.option("general:border_size", 0) or 0)
+            except (TypeError, ValueError):
+                self.border = 0
+        return self.border
+
+    def bar_height(self, win):
+        """The title bar above a floating window, from kaizian-hyprbars, or 0."""
+        if "pip" in (win.get("tags") or []):
+            return 0
+        if self.bar is None:
+            enabled = self.hypr.option("plugin:hyprbars:enabled")
+            height = self.hypr.option("plugin:hyprbars:bar_height")
+            part = self.hypr.option("plugin:hyprbars:bar_part_of_window", 1)
+            if enabled in (None, 0, False, "false") or not part or part in (0, "false"):
+                self.bar = 0
+            else:
+                try:
+                    self.bar = max(0, int(height or 0))
+                except (TypeError, ValueError):
+                    self.bar = 0
+        return self.bar
+
+    # ---- geometry -----------------------------------------------------------------------
+
+    def zone_rect(self, name, mon):
+        """A zone's outer rectangle (border and title bar included) on a monitor."""
+        fx, fy, fw, fh = ZONES[name]
+        area = monitor_area(mon)
+        top, right, bottom, left = self.gaps()["out"]
+        itop, iright, ibottom, ileft = self.gaps()["in"]
+        x0 = area["x"] + round(area["width"] * fx)
+        y0 = area["y"] + round(area["height"] * fy)
+        x1 = area["x"] + round(area["width"] * (fx + fw))
+        y1 = area["y"] + round(area["height"] * (fy + fh))
+        # The outer gap along a monitor edge, the inner gap toward a neighboring zone: the
+        # same as two tiled windows side by side.
+        x0 += left if fx <= 0 else ileft
+        y0 += top if fy <= 0 else itop
+        x1 -= right if fx + fw >= 1 else iright
+        y1 -= bottom if fy + fh >= 1 else ibottom
+        return {"x": x0, "y": y0, "width": max(1, x1 - x0), "height": max(1, y1 - y0)}
+
+    def content_box(self, rect, win):
+        """Where the window's own surface goes to fill a rectangle: inside its border and bar."""
+        border = self.border_size()
+        bar = self.bar_height(win)
+        return {
+            "x": rect["x"] + border,
+            "y": rect["y"] + border + bar,
+            "width": max(50, rect["width"] - 2 * border),
+            "height": max(50, rect["height"] - 2 * border - bar),
+        }
+
+    def outer_box(self, win):
+        """The window's surface box as hyprctl reports it, as a dict."""
+        at, size = win.get("at") or [0, 0], win.get("size") or [0, 0]
+        return {"x": int(at[0]), "y": int(at[1]), "width": int(size[0]), "height": int(size[1])}
+
+    @staticmethod
+    def same_box(a, b):
+        return all(abs(a[k] - b[k]) <= TOLERANCE for k in ("x", "y", "width", "height"))
+
+    # ---- tags ---------------------------------------------------------------------------
+
+    @staticmethod
+    def zone_of(win):
+        for tag in win.get("tags") or []:
+            if tag.startswith(ZONE_TAG) and not tag.startswith(SAVED_TAG):
+                name = tag[len(ZONE_TAG):].rstrip("*")
+                if name in ZONES:
+                    return name
+        return None
+
+    @staticmethod
+    def saved_of(win):
+        for tag in win.get("tags") or []:
+            m = SAVED_RE.match(tag.rstrip("*"))
+            if m:
+                w, h, x, y = (int(v) for v in m.groups())
+                return {"x": x, "y": y, "width": w, "height": h}
+        return None
+
+    def current_zone(self, win):
+        """The zone the window is really in: its tag, unless it was moved out of it."""
+        name = self.zone_of(win)
+        if name is None:
+            return None
+        mon = self.monitor_of(win)
+        expected = self.content_box(self.zone_rect(name, mon), win)
+        if self.same_box(expected, self.outer_box(win)):
+            return name
+        return None
+
+    def clear_tags(self, win, saved_too):
+        ref = window_ref(win["address"])
+        for tag in win.get("tags") or []:
+            plain = tag.rstrip("*")
+            if plain.startswith(SAVED_TAG):
+                if saved_too:
+                    self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "-{plain}", {ref} }})')
+            elif plain.startswith(ZONE_TAG):
+                self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "-{plain}", {ref} }})')
+
+    def save_geometry(self, win):
+        box = self.outer_box(win)
+        ref = window_ref(win["address"])
+        self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "+{SAVED_TAG}{box["width"]}x{box["height"]}+{box["x"]}+{box["y"]}", {ref} }})')
+
+    # ---- actions ------------------------------------------------------------------------
+
+    def place(self, win, box):
+        ref = window_ref(win["address"])
+        self.hypr.dispatch(f'hl.dsp.window.resize({{ x = {box["width"]}, y = {box["height"]}, relative = false, {ref} }})')
+        self.hypr.dispatch(f'hl.dsp.window.move({{ x = {box["x"]}, y = {box["y"]}, relative = false, {ref} }})')
+
+    def apply_zone(self, win, name, mon=None):
+        mon = mon or self.monitor_of(win)
+        ref = window_ref(win["address"])
+        if self.zone_of(win) is None or self.current_zone(win) is None:
+            # Leaving its own size, or a zone it was dragged out of: this is the place to return to.
+            self.clear_tags(win, saved_too=True)
+            self.save_geometry(win)
+        else:
+            self.clear_tags(win, saved_too=False)
+        self.place(win, self.content_box(self.zone_rect(name, mon), win))
+        self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "+{ZONE_TAG}{name}", {ref} }})')
+
+    def restore(self, win, mon=None):
+        saved = self.saved_of(win)
+        self.clear_tags(win, saved_too=True)
+        if saved is None:
+            return False
+        mon = mon or self.monitor_of(win)
+        area = monitor_area(mon)
+        bar = self.bar_height(win)
+        border = self.border_size()
+        # A saved size that no longer fits (another monitor, a bar that grew) is drawn in.
+        width = min(saved["width"], area["width"] - 2 * border)
+        height = min(saved["height"], area["height"] - 2 * border - bar)
+        x = min(max(saved["x"], area["x"] + border), area["x"] + area["width"] - width - border)
+        y = min(max(saved["y"], area["y"] + border + bar), area["y"] + area["height"] - height - border)
+        self.place(win, {"x": x, "y": y, "width": width, "height": height})
+        return True
+
+    def move_to_monitor(self, win, direction, zone=None):
+        """To the monitor in a direction, into a zone there (the window's own by default)."""
+        mon = self.monitor_of(win)
+        target = self.monitor_toward(mon, direction)
+        if target is None:
+            return False
+        ref = window_ref(win["address"])
+        zone = zone or self.current_zone(win)
+        self.hypr.dispatch(f'hl.dsp.window.move({{ monitor = "{target["name"]}", {ref} }})')
+        if zone is not None:
+            if self.zone_of(win) is None or self.current_zone(win) is None:
+                self.clear_tags(win, saved_too=True)
+                self.save_geometry(win)
+            else:
+                self.clear_tags(win, saved_too=False)
+            self.place(win, self.content_box(self.zone_rect(zone, target), win))
+            self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "+{ZONE_TAG}{zone}", {ref} }})')
+        else:
+            # Keep the window's place on the screen, proportionally, and in view.
+            source, dest = monitor_area(mon), monitor_area(target)
+            box = self.outer_box(win)
+            fx = (box["x"] - source["x"]) / max(1, source["width"] - box["width"]) if source["width"] > box["width"] else 0
+            fy = (box["y"] - source["y"]) / max(1, source["height"] - box["height"]) if source["height"] > box["height"] else 0
+            width = min(box["width"], dest["width"])
+            height = min(box["height"], dest["height"])
+            x = dest["x"] + round(max(0.0, min(1.0, fx)) * (dest["width"] - width))
+            y = dest["y"] + round(max(0.0, min(1.0, fy)) * (dest["height"] - height))
+            self.place(win, {"x": x, "y": y, "width": width, "height": height})
+        return True
+
+    def step(self, win, key):
+        """What an arrow does from the window's current zone."""
+        zone = self.current_zone(win)
+        mon = self.monitor_of(win)
+        if key == "left":
+            if zone in RIGHT_SIDE:
+                return ("zone", RIGHT_SIDE[zone])
+            if zone in LEFT_SIDE:
+                if self.monitor_toward(mon, "l") is not None:
+                    return ("monitor", "l", LEFT_SIDE[zone])
+                return ("zone", LEFT_SIDE[zone])
+            return ("zone", "left")
+        if key == "right":
+            if zone in LEFT_SIDE:
+                return ("zone", LEFT_SIDE[zone])
+            if zone in RIGHT_SIDE:
+                if self.monitor_toward(mon, "r") is not None:
+                    return ("monitor", "r", RIGHT_SIDE[zone])
+                return ("zone", RIGHT_SIDE[zone])
+            return ("zone", "right")
+        if key == "up":
+            if zone == "max":
+                return None
+            table = {"left": "top-left", "right": "top-right", "bottom-left": "left", "bottom-right": "right", "bottom": "top"}
+            return ("zone", table.get(zone, "max"))
+        if key == "down":
+            if zone is None:
+                return ("minimize",)
+            table = {"top-left": "left", "top-right": "right", "left": "bottom-left", "right": "bottom-right", "top": "bottom"}
+            if zone in table:
+                return ("zone", table[zone])
+            return ("restore",)
+        return None
+
+    def run(self, win, action):
+        if action is None:
+            return True
+        kind = action[0]
+        if kind == "zone":
+            self.apply_zone(win, action[1])
+        elif kind == "restore":
+            self.restore(win)
+        elif kind == "monitor":
+            if not self.move_to_monitor(win, action[1], action[2] if len(action) > 2 else None):
+                return True
+        elif kind == "minimize":
+            res = subprocess.run(["kaizian-window", "minimize", win["address"]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return res.returncode == 0
+        # The dock hides from what covers it, and Hyprland 0.55 has no event for a move.
+        self.hypr.dispatch('hl.dsp.global("kaizian:dock.geometry")')
+        return self.hypr.commit()
+
+    def state(self, win):
+        mon = self.monitor_of(win)
+        return {
+            "address": win["address"],
+            "floating": bool(win.get("floating")),
+            "fullscreen": int(win.get("fullscreen") or 0),
+            "zone": self.current_zone(win),
+            "taggedZone": self.zone_of(win),
+            "saved": self.saved_of(win),
+            "box": self.outer_box(win),
+            "monitor": mon.get("name") if mon else None,
+            "area": monitor_area(mon) if mon else None,
+            "bar": self.bar_height(win),
+            "border": self.border_size(),
+        }
+
+
+def usage(code=2):
+    print("Usage: kaizian-zones <left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|monitor <l|r|u|d>|state|area [monitor]|zones> [address]", file=sys.stderr)
+    sys.exit(code)
+
+
+args = sys.argv[1:]
+if not args:
+    usage()
+command = args[0]
+hypr = Hypr()
+zones = Zones(hypr)
+
+if command == "zones":
+    mon = zones.monitor_named(args[1]) if len(args) > 1 else zones.focused_monitor()
+    if mon is None:
+        sys.exit("kaizian-zones: no monitor")
+    print(json.dumps({"monitor": mon["name"], "area": monitor_area(mon), "zones": {name: zones.zone_rect(name, mon) for name in ZONES}}))
+    sys.exit(0)
+
+if command == "area":
+    mon = zones.monitor_named(args[1]) if len(args) > 1 else zones.focused_monitor()
+    if mon is None:
+        sys.exit("kaizian-zones: no monitor")
+    print(json.dumps(dict(monitor=mon["name"], **monitor_area(mon))))
+    sys.exit(0)
+
+if command in ("zone", "monitor"):
+    if len(args) < 2:
+        usage()
+    argument, address = args[1], (args[2] if len(args) > 2 else None)
+else:
+    argument, address = None, (args[1] if len(args) > 1 else None)
+
+if address is not None and not re.match(r"^0x[0-9a-f]+$", address):
+    sys.exit("kaizian-zones: a window address looks like 0x55d0c0ffee00")
+
+win = zones.window(address)
+if win is None:
+    sys.exit(1)
+
+if command == "state":
+    print(json.dumps(zones.state(win)))
+    sys.exit(0)
+
+if not win.get("floating"):
+    print("kaizian-zones: the window is tiled; zones are for floating windows", file=sys.stderr)
+    sys.exit(1)
+if int(win.get("fullscreen") or 0) != 0:
+    sys.exit(0)
+
+if command in ("left", "right", "up", "down"):
+    ok = zones.run(win, zones.step(win, command))
+elif command == "maximize":
+    ok = zones.run(win, ("zone", "max"))
+elif command == "restore":
+    ok = zones.run(win, ("restore",))
+elif command == "toggle-maximize":
+    ok = zones.run(win, ("restore",) if zones.current_zone(win) == "max" else ("zone", "max"))
+elif command == "minimize":
+    ok = zones.run(win, ("minimize",))
+elif command == "zone":
+    if argument not in ZONES:
+        print(f"kaizian-zones: unknown zone '{argument}'; one of {', '.join(ZONES)}", file=sys.stderr)
+        sys.exit(2)
+    ok = zones.run(win, ("zone", argument))
+elif command == "monitor":
+    if argument not in ("l", "r", "u", "d"):
+        usage()
+    ok = zones.run(win, ("monitor", argument))
+else:
+    usage()
+
+sys.exit(0 if ok else 1)
+PY
