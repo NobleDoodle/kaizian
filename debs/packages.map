@@ -153,8 +153,10 @@ kaizian-desktop  /etc/gnupg
 kaizian-desktop  /etc/gnupg/dirmngr.conf
 kaizian-desktop  /etc/pipewire
 kaizian-desktop  /etc/pipewire/**
+kaizian-desktop  /etc/sysusers.d
 kaizian-desktop  /etc/sysusers.d/kaizian-*
-divert:kaizian-desktop  /etc/cups/cups-browsed.conf
+kaizian-desktop  /etc/cups
+kaizian-desktop  /etc/cups/kaizian-cups-browsed.conf
 kaizian-desktop  /etc/systemd/system/greetd.service
 kaizian-desktop  /etc/systemd/system/kaizian-art.service
 kaizian-desktop  /etc/systemd/**

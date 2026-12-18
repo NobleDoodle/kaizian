@@ -340,8 +340,9 @@ desktop_system_tuning() {
     tune pipewire/client.conf.d/50-kaizian-rtkit.conf
     tune pipewire/jack.conf.d/50-kaizian-rtkit.conf
     # cups-browsed as its own account, with a cache of its own, making queues only for
-    # driverless IPP printers (the conffile is diverted: debs/packages.map).
-    tune cups/cups-browsed.conf
+    # driverless IPP printers; its settings in a file of Kaizian's (the unit's drop-in names it),
+    # so the package's conffile stays the package's.
+    install -D -m 0644 "$e/cups/cups-browsed.conf" /etc/cups/kaizian-cups-browsed.conf
     tune systemd/system/cups-browsed.service.d/10-kaizian.conf
     tune sysusers.d/kaizian-cups-browsed.conf
     # snapper's cleanup gets the minute its Limine sync can take; binfmt registration mounts
