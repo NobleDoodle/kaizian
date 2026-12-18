@@ -84,8 +84,11 @@ overview_dictation() {
   status=$(capture voxtype status --extended --format json)
   [[ -n $status ]] || { echo '{"available":false}'; return; }
 
+  # A stopped daemon (class "stopped": no backend chosen in Defaults > Dictation, or the
+  # service down) has nothing to toggle: `voxtype record toggle` returns 0 and does nothing,
+  # and the tile said Ready. Then there is no tile, as when voxtype is not installed.
   emit_json "$(jq -c '''
-    if ((.model // "") == "") then { available: false }
+    if ((.model // "") == "" or (.class // "") == "stopped") then { available: false }
     else { on: ((.class // "idle") == "recording"),
            note: (if (.class // "") == "recording" then "Recording"
                   else ("Ready · " + .model) end) }

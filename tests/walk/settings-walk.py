@@ -27,8 +27,11 @@ shots/<page>.<row>.png, and summary.txt into $WALK_OUT (default ~/settings-walk)
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
-if os.environ.get("WALK_IN_THROWAWAY_VM") != "1":
-    sys.exit("settings-walk: refusing to run outside a throwaway VM (set WALK_IN_THROWAWAY_VM=1 there)")
+# Or the owner's own desktop, with ~/.config and ~/.local/state/kaizian backed up first and
+# put back after (WALK_ON_BACKED_UP_DESKTOP=1): the hands-on checks of 2B and 2G run there.
+if os.environ.get("WALK_IN_THROWAWAY_VM") != "1" and os.environ.get("WALK_ON_BACKED_UP_DESKTOP") != "1":
+    sys.exit("settings-walk: refusing to run outside a throwaway VM (set WALK_IN_THROWAWAY_VM=1 there, "
+             "or WALK_ON_BACKED_UP_DESKTOP=1 on a desktop whose account files are backed up)")
 for var in ("WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "KAIZIAN_SETTINGS_DIR"):
     if not os.environ.get(var):
         sys.exit(f"settings-walk: needs {var}")
@@ -64,7 +67,14 @@ NOT_A_SETTING = {
 }
 
 
+# Controls the machine's owner wants left exactly as they are, "page:label" entries of
+# WALK_LEAVE_ALONE separated by commas: on a real desktop (never the default) the Overview's
+# Stay awake switch, which the owner set on purpose and which a walk must not toggle.
+LEAVE_ALONE = {tuple(e.split(":", 1)) for e in os.environ.get("WALK_LEAVE_ALONE", "").split(",") if ":" in e}
+
+
 def not_a_setting(page, label, kind):
+    if (page, label) in LEAVE_ALONE: return "left alone (WALK_LEAVE_ALONE)"
     if kind not in ("picker", "choice"): return None
     return NOT_A_SETTING.get((page, label)) or NOT_A_SETTING.get((page, "*"))
 
@@ -126,7 +136,49 @@ def state():
         return None
 
 
+# ---- the compositor -------------------------------------------------------------------
+# Hyprland's session by default. WALK_COMPOSITOR=sway drives Settings in a headless sway
+# (tests/walk/sway-walk.sh): the account's own session may be locked or in use, and a locked
+# session takes no pointer. swaymsg moves and presses sway's pointer, so no ydotool is needed
+# there; sway has no wheel to turn, so the wheel test is skipped. Settings still writes to the
+# real account, and its live Hyprland changes still go to HYPRLAND_INSTANCE_SIGNATURE.
+SWAY = os.environ.get("WALK_COMPOSITOR") == "sway"
+# How a control is driven. With a pointer, every control is clicked or dragged as a person
+# would. WALK_INPUT=keys drives them from the keyboard instead, by the window's own
+# keyboard-first paths (Space, Left and Right on the focused row): the way under sway, whose
+# seat has a virtual keyboard (wtype -s, held by sway-walk.sh) but no pointer to hold.
+KEYS = os.environ.get("WALK_INPUT", "keys" if SWAY else "pointer") == "keys"
+
+
+def sway_windows():
+    try:
+        tree = json.loads(run("swaymsg", "-t", "get_tree"))
+    except ValueError:
+        return []
+    out = []
+
+    def visit(n):
+        if n.get("app_id") or n.get("window_properties"):
+            out.append(n)
+        for c in n.get("nodes", []) + n.get("floating_nodes", []):
+            visit(c)
+    visit(tree)
+    return out
+
+
+def sway_as_client(n):
+    """A sway node in the shape of a hyprctl client: address, at and size of the content."""
+    r, w = n["rect"], n.get("window_rect") or {}
+    return {"address": str(n["id"]), "at": [r["x"] + w.get("x", 0), r["y"] + w.get("y", 0)],
+            "size": [w.get("width", r["width"]), w.get("height", r["height"])]}
+
+
 def window():
+    if SWAY:
+        for n in sway_windows():
+            if n.get("app_id") == "kaizian-settings" or n.get("name") == "Settings":
+                return sway_as_client(n)
+        return None
     try:
         clients = json.loads(run("hyprctl", "-j", "clients"))
     except ValueError:
@@ -148,6 +200,8 @@ def scopes():
 
 
 def addresses():
+    if SWAY:
+        return {str(n["id"]) for n in sway_windows()}
     try:
         return {c["address"] for c in json.loads(run("hyprctl", "-j", "clients"))}
     except ValueError:
@@ -157,7 +211,10 @@ def addresses():
 def tidy(windows_before, scopes_before):
     keep = (window() or {}).get("address")
     for a in addresses() - windows_before - {keep}:
-        run("hyprctl", "dispatch", f'hl.dsp.window.close({{ window = "address:{a}" }})')
+        if SWAY:
+            run("swaymsg", f"[con_id={a}]", "kill")
+        else:
+            run("hyprctl", "dispatch", f'hl.dsp.window.close({{ window = "address:{a}" }})')
     new = scopes() - scopes_before
     if new:
         run("systemctl", "--user", "stop", *sorted(new), timeout=20)
@@ -172,6 +229,11 @@ def show(page):
     for _ in range(60):
         s = state()
         if s and s.get("page") == page and window():
+            # A page whose rows come from a poll (Overview's switches) has none for a moment
+            # after it opens; the first run saw an empty Overview and walked nothing there.
+            for _ in range(20):
+                if (state() or {}).get("rows"): break
+                time.sleep(0.25)
             time.sleep(1.0)
             return state()
         time.sleep(0.25)
@@ -185,10 +247,18 @@ def origin():
 
 
 def move(x, y):
+    if SWAY:
+        run("swaymsg", "seat", "-", "cursor", "set", str(int(x)), str(int(y)))
+        return
     run("hyprctl", "eval", f"hl.dispatch(hl.dsp.cursor.move({{ x = {int(x)}, y = {int(y)} }}))")
 
 
 def button(code):   # ydotool: 0x40 left down, 0x80 left up, 0xC0 a click
+    if SWAY:
+        if code in ("0x40", "0xC0"): run("swaymsg", "seat", "-", "cursor", "press", "button1")
+        if code == "0xC0": time.sleep(0.05)
+        if code in ("0x80", "0xC0"): run("swaymsg", "seat", "-", "cursor", "release", "button1")
+        return
     run("ydotool", "click", code)
 
 
@@ -309,10 +379,14 @@ def fmt(v):
 # ---- the controls ---------------------------------------------------------------------
 def walk_switch(page, r, label):
     i = r["index"]
-    for test in ("click", "click back"):
+    for test in (("space", "space back") if KEYS else ("click", "click back")):
         s = state(); row = s["rows"][i]; before = row["value"]
-        move(*at(row["target"])); time.sleep(0.2)
-        t0 = time.time(); button("0xC0")
+        if KEYS:
+            ipc("focusRow", i); time.sleep(0.4)
+            t0 = time.time(); keys("space", 1)
+        else:
+            move(*at(row["target"])); time.sleep(0.2)
+            t0 = time.time(); button("0xC0")
         after, shown, t_shown, t_state = watch(i, not before, t0)
         n = writes_since(t0)
         verdict, note = judge(n, after, not before, [before] + shown, t_shown, t_state)
@@ -353,28 +427,56 @@ def walk_slider(page, r, label):
     move_by = max(step, round(0.3 * span / step) * step)     # at least one step
     goal = orig + move_by if orig + move_by <= hi else orig - move_by
     goal = max(lo, min(hi, goal))
+    if KEYS:
+        # Right (or Left) as many times as the drag would have moved, and back: the writes
+        # merge, it ends where it was sent, and nothing shown leaves the range on the way.
+        presses = max(1, round(abs(goal - orig) / step))
+        for test in ("slow drag", "fast drag back", "wheel x5"):
+            record(page, i, label, "slider", test, "SKIP", note="keys only: no pointer")
+        for test, key, target in (("keys forward", "Right" if goal > orig else "Left", goal),
+                                  ("keys back", "Left" if goal > orig else "Right", orig)):
+            ipc("focusRow", i); time.sleep(0.4)
+            s = state(); before = s["rows"][i]["value"]
+            t0 = time.time()
+            keys(key, presses)
+            after, samples = settle(i)
+            n = writes_since(t0)
+            bad = []
+            if n > presses: bad.append(f"{n} writes for {presses} presses")
+            if n == 0: bad.append("no write")
+            if not isinstance(after, (int, float)) or abs(after - target) > tol: bad.append(f"ended at {fmt(after)}, not at {fmt(target)}")
+            jump = left_range(samples, before, target, tol)
+            if jump is not None: bad.append(f"jumped to {fmt(jump)}")
+            record(page, i, label, "slider", f"{test} x{presses}", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
+        final = row_value(state(), i)
+        if not isinstance(final, (int, float)) or abs(final - orig) > tol:
+            record(page, i, label, "slider", "restored", "FAIL", "", fmt(orig), fmt(final), "not back where it started")
+        return
     drag("slow drag", goal, 15, 0.1)
     drag("fast drag back", orig, 3, 0.02)
 
-    # Wheel: five notches, nothing written for 400 ms after the last, then one write.
-    s = state(); row = s["rows"][i]; before = row["value"]
-    t0 = time.time()
-    move(*x_for(row, before)); time.sleep(0.2)
-    wheel(5)
-    time.sleep(0.15)
-    early = writes_since(t0)
-    after, samples = settle(i)
-    n = writes_since(t0)
-    moved_by = round((after - before) / step) if isinstance(after, (int, float)) else None
-    bad = []
-    if early: bad.append(f"{early} write(s) before the 400 ms wait was over")
-    expect_writes = 1 if moved_by else 0       # at the end of its range the wheel has nowhere to go
-    if n != expect_writes: bad.append(f"{n} writes ({expect_writes} expected)")
-    room = min(5, round((hi - before) / step)), min(5, round((before - lo) / step))
-    if moved_by is None or abs(moved_by) not in room: bad.append(f"moved {moved_by} steps for 5 notches")
-    jump = left_range(samples, before, after if isinstance(after, (int, float)) else before, tol)
-    if jump is not None: bad.append(f"jumped to {fmt(jump)}")
-    record(page, i, label, "slider", "wheel x5", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
+    if SWAY:
+        record(page, i, label, "slider", "wheel x5", "SKIP", note="sway's seat has no wheel to turn")
+    else:
+        # Wheel: five notches, nothing written for 400 ms after the last, then one write.
+        s = state(); row = s["rows"][i]; before = row["value"]
+        t0 = time.time()
+        move(*x_for(row, before)); time.sleep(0.2)
+        wheel(5)
+        time.sleep(0.15)
+        early = writes_since(t0)
+        after, samples = settle(i)
+        n = writes_since(t0)
+        moved_by = round((after - before) / step) if isinstance(after, (int, float)) else None
+        bad = []
+        if early: bad.append(f"{early} write(s) before the 400 ms wait was over")
+        expect_writes = 1 if moved_by else 0       # at the end of its range the wheel has nowhere to go
+        if n != expect_writes: bad.append(f"{n} writes ({expect_writes} expected)")
+        room = min(5, round((hi - before) / step)), min(5, round((before - lo) / step))
+        if moved_by is None or abs(moved_by) not in room: bad.append(f"moved {moved_by} steps for 5 notches")
+        jump = left_range(samples, before, after if isinstance(after, (int, float)) else before, tol)
+        if jump is not None: bad.append(f"jumped to {fmt(jump)}")
+        record(page, i, label, "slider", "wheel x5", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
 
     # Keys back to where it started: five quick presses, the writes merge.
     s = state(); before = s["rows"][i]["value"]
@@ -397,7 +499,39 @@ def walk_slider(page, r, label):
         record(page, i, label, "slider", "restored", "FAIL", "", fmt(orig), fmt(final), "not back where it started")
 
 
+def walk_choice_keys(page, r, label):
+    """Right through the chips after the current one (four at most), Left back past it to
+    the first ones, Right back to it: one step, one write, one pick each, as the pointer
+    walk's clicks. A chip that opens a flow of its own is not stepped onto."""
+    i = r["index"]
+    s = state(); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
+    if orig not in options or len(options) < 2:
+        record(page, i, label, "choice", "step", "SKIP", "", orig, "", "fewer than two options, or the value is not one of them"); return
+    at_i = j = options.index(orig)
+    seq = []
+    while j + 1 < len(options) and len(seq) < 4 and (page, options[j + 1]) not in OPENS_A_FLOW:
+        j += 1; seq.append(("Right", options[j]))
+    far = j
+    while j - 1 >= 0 and far - j < 4 + (far - at_i) and (page, options[j - 1]) not in OPENS_A_FLOW:
+        j -= 1; seq.append(("Left", options[j]))
+    while j < at_i:
+        j += 1; seq.append(("Right", options[j]))
+    for key, expect in seq:
+        ipc("focusRow", i); time.sleep(0.4)
+        before = row_value(state(), i)
+        windows_before, scopes_before = addresses(), scopes()
+        t0 = time.time()
+        keys(key, 1)
+        after, shown, t_shown, t_state = watch(i, expect, t0)
+        n = writes_since(t0)
+        verdict, note = judge(n, after, expect, [before] + shown, t_shown, t_state)
+        record(page, i, label, "choice", f"pick {expect}", verdict, n, before, after, note)
+        tidy(windows_before, scopes_before)
+
+
 def walk_choice(page, r, label):
+    if KEYS:
+        walk_choice_keys(page, r, label); return
     i = r["index"]
     s = state(); row = s["rows"][i]; orig = row["value"]
     chips = row.get("chips") or []
@@ -478,13 +612,13 @@ def walk(pages):
         s = show(page)
         if not s:
             record(page, "", "", "", "open", "FAIL", note="the page did not open"); continue
-        total = len(s["rows"])
         i = 0
-        while i < total:
+        while True:
             s = state()
             if not s or s.get("page") != page:
                 s = show(page)
                 if not s: break
+            if i >= len(s["rows"]): break
             r = s["rows"][i] if i < len(s["rows"]) else None
             if r is None: break
             label, kind = r.get("label", ""), r.get("kind", "")

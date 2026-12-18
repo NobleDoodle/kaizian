@@ -28,13 +28,41 @@ Local.NavRow {
   property bool checked: false
   signal requested(bool next)
 
+  // What a press asked for is what the tile shows until the state answers, as
+  // SwitchRow does: the command behind a tile can take seconds (night light
+  // starts hyprsunset and waits for it), and a tile that sat unfilled that long
+  // read as one that ignored the press. The state reaching what was asked ends
+  // it; so does 10 s, for a command that failed.
+  property bool asked: false
+  property bool askedValue: false
+  readonly property bool shownChecked: asked ? askedValue : checked
+  onCheckedChanged: if (tile.asked && tile.checked === tile.askedValue) tile.asked = false
+  function ask(next) {
+    tile.asked = true
+    tile.askedValue = next
+    askTimer.restart()
+    tile.requested(next)
+  }
+  Timer {
+    id: askTimer
+    interval: 10000
+    onTriggered: tile.asked = false
+  }
+
   // The grid sets the width, so the row's own full-width binding has to go.
   width: undefined
   // And the cursor is a ring around the tile rather than a band across it.
   showBand: false
 
-  onNavActivate: tile.requested(!tile.checked)
+  onNavActivate: tile.ask(!tile.shownChecked)
   navKeys: [{ key: "Space", label: "Toggle" }]
+
+  // For the Settings walk (tests/walk/settings-walk.py): a switch whose whole
+  // face is the thing to click.
+  readonly property string controlKind: "switch"
+  function testTarget() { return tile }
+  function testValue() { return tile.checked }
+  function testShown() { return tile.shownChecked }
 
   implicitHeight: Math.max(badge.height, control.height) + Style.space(18)
 
@@ -42,10 +70,10 @@ Local.NavRow {
     id: surface
     anchors.fill: parent
     radius: Local.Palette.cardRadius
-    color: tile.checked ? Local.Palette.accent
+    color: tile.shownChecked ? Local.Palette.accent
                         : (mouse.containsMouse ? Local.Palette.hover : Local.Palette.card)
     // An accent-filled tile needs no outline; an empty one is only a card.
-    border.width: tile.checked ? 0 : Style.spacing.hairline
+    border.width: tile.shownChecked ? 0 : Style.spacing.hairline
     border.color: Local.Palette.divider
 
     // The keyboard cursor, drawn just inside the edge so a tile under the
@@ -56,7 +84,7 @@ Local.NavRow {
       radius: parent.radius
       color: "transparent"
       border.width: Style.normalBorderWidth
-      border.color: tile.checked ? Local.Palette.textOnAccent : Local.Palette.accent
+      border.color: tile.shownChecked ? Local.Palette.textOnAccent : Local.Palette.accent
       visible: tile.current
     }
   }
@@ -69,13 +97,13 @@ Local.NavRow {
     width: Style.space(28)
     height: Style.space(28)
     radius: width / 2
-    color: tile.checked ? Local.Palette.onAccentWash(0.20) : Local.Palette.shade(0.12)
+    color: tile.shownChecked ? Local.Palette.onAccentWash(0.20) : Local.Palette.shade(0.12)
 
     Text {
       textFormat: Text.PlainText
       anchors.centerIn: parent
       text: tile.glyph
-      color: tile.checked ? Local.Palette.textOnAccent : Local.Palette.foreground
+      color: tile.shownChecked ? Local.Palette.textOnAccent : Local.Palette.foreground
       font.family: Local.Palette.fontFamily
       font.pixelSize: Style.font.iconSmall
     }
@@ -94,7 +122,7 @@ Local.NavRow {
       width: parent.width
       text: tile.label
       elide: Text.ElideRight
-      color: tile.checked ? Local.Palette.textOnAccent : Local.Palette.foreground
+      color: tile.shownChecked ? Local.Palette.textOnAccent : Local.Palette.foreground
       font.family: Local.Palette.fontFamily
       font.pixelSize: Style.font.body
       font.bold: true
@@ -106,8 +134,8 @@ Local.NavRow {
       width: parent.width
       text: tile.note
       elide: Text.ElideRight
-      color: tile.checked ? Local.Palette.textOnAccent : Local.Palette.muted
-      opacity: tile.checked ? 0.9 : 1
+      color: tile.shownChecked ? Local.Palette.textOnAccent : Local.Palette.muted
+      opacity: tile.shownChecked ? 0.9 : 1
       font.family: Local.Palette.fontFamily
       font.pixelSize: Style.font.caption
       font.bold: true
@@ -122,12 +150,12 @@ Local.NavRow {
     anchors.right: parent.right
     anchors.rightMargin: Style.space(11)
     anchors.verticalCenter: parent.verticalCenter
-    checked: tile.checked
+    checked: tile.shownChecked
     // The tile owns the click, so the switch does not take the cursor.
     interactive: false
-    foreground: tile.checked ? Local.Palette.textOnAccent : Local.Palette.foreground
+    foreground: tile.shownChecked ? Local.Palette.textOnAccent : Local.Palette.foreground
     // On a filled tile the accent track would vanish into the fill.
-    accent: tile.checked ? Local.Palette.onAccentWash(0.35) : Local.Palette.accent
+    accent: tile.shownChecked ? Local.Palette.onAccentWash(0.35) : Local.Palette.accent
   }
 
   MouseArea {
@@ -135,6 +163,6 @@ Local.NavRow {
     anchors.fill: parent
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    onClicked: tile.requested(!tile.checked)
+    onClicked: tile.ask(!tile.shownChecked)
   }
 }

@@ -83,6 +83,14 @@ is "one last update for both pages" 1790000000 "$(jq .updatedAt <<<"$pk")"
 is "Overview's updates" '["0.1.0-alpha","test",3,["hyprland","kaizian-hyprbars"]]' \
   "$(om overview poll | jq -c '.updates | [.version, .channel, .packages, .kaizian]')"
 om packages update; is "update runs kaizian-update" "kaizian-update" "$(launched)"
+# Overview's Dictation tile: voxtype installed but its daemon stopped (no backend chosen, or
+# the service down) is no tile, since `voxtype record toggle` would do nothing; running, it is.
+stub kaizian-cmd-present '[[ $1 == voxtype ]]'
+stub voxtype 'echo "{\"class\":\"stopped\",\"model\":\"/usr/share/voxtype/models/m.gguf\"}"'
+is "a stopped voxtype offers no Dictation tile" 0 "$(om overview poll | jq '[.toggles[] | select(.id == "dictation")] | length')"
+stub voxtype 'echo "{\"class\":\"idle\",\"model\":\"/usr/share/voxtype/models/m.gguf\"}"'
+is "a running one, off and Ready" '[false,"Ready · /usr/share/voxtype/models/m.gguf"]' "$(om overview poll | jq -c '[.toggles[] | select(.id == "dictation")][0] | [.on, .note]')"
+stub kaizian-cmd-present 'exit 1'; stub voxtype 'exit 1'
 om packages conffiles; is "conffiles looks for dpkg's copies" yes "$([[ $(launched) == *dpkg-dist*ucf-dist* ]] && echo yes)"
 om disk snapshot; is "snapshot goes through snapper and Limine" yes \
   "$([[ $(launched) == *"snapper -c root create"*"/usr/sbin/limine-snapper-sync" ]] && echo yes)"
