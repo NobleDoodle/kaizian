@@ -90,7 +90,8 @@
     "label": "Font"
   },
   "appearance.icons": {
-    "label": "Icons"
+    "label": "Icons",
+    "title": "Icon Theme"
   },
   "appearance.top-bar": {
     "label": "Menu Bar"
@@ -1513,5 +1514,25 @@
   },
   "update.channel.test": {
     "label": "Test"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "App Icon Set",
+    "description": "Papercraft, Arcade or each app's own icon, drawn in the theme's colors"
+  },
+  "appearance.icons.more": {
+    "label": "More…",
+    "description": "Icon theme, folder color and covers, in Settings"
   }
 }

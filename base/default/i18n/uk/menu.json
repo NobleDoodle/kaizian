@@ -963,7 +963,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Іконки"
+    "label": "Іконки",
+    "title": "Тема значків"
   },
   "install.style.icons": {
     "label": "Іконки"
@@ -1412,5 +1413,23 @@
   },
   "appearance.display.scale.200": {
     "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Набір значків програм"
+  },
+  "appearance.icons.more": {
+    "label": "Більше…"
   }
 }

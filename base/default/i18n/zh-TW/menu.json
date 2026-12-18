@@ -963,7 +963,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "圖示"
+    "label": "圖示",
+    "title": "圖示主題"
   },
   "install.style.icons": {
     "label": "圖示"
@@ -1412,5 +1413,23 @@
   },
   "appearance.display.scale.200": {
     "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "應用程式圖示集"
+  },
+  "appearance.icons.more": {
+    "label": "更多…"
   }
 }

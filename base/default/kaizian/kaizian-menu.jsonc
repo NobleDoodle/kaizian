@@ -62,7 +62,16 @@
   "appearance.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"action":"kaizian-shell shell summon kaizian.image-picker '{\"source\":\"themes\"}'"},
   "appearance.background": {"icon":"","label":"Background","aliases":["background","wallpaper"],"action":"kaizian-shell shell summon kaizian.image-picker '{\"source\":\"backgrounds\"}'"},
   "appearance.font": {"icon":"","label":"Font","provider":"fonts"},
-  "appearance.icons": {"icon":"󰠱","label":"Icons","action":"icons=$(kaizian-icons-switcher); [[ -n $icons ]] && kaizian-icons-set \"$icons\""},
+  // Two things are called icons: the icon theme every icon on screen comes from (Theme Sync's,
+  // what Settings > Icons sets) and Kaizian's app icon sets, a few app icons redrawn in the
+  // theme's colors. The submenu names both, the theme first.
+  "appearance.icons": {"icon":"󰠱","label":"Icons","title":"Icon Theme"},
+  "appearance.icons.reversal": {"icon":"󰠱","label":"Reversal","when":"kaizian-cmd-present hyprchroma","checked":"[[ $(hyprchroma icons status) == *'\"icon_set\": \"reversal\"'* ]]","action":"hyprchroma icons set reversal && hyprchroma icons apply"},
+  "appearance.icons.yaru": {"icon":"󰠱","label":"Yaru","when":"kaizian-cmd-present hyprchroma","checked":"[[ $(hyprchroma icons status) == *'\"icon_set\": \"yaru\"'* ]]","action":"hyprchroma icons set yaru && hyprchroma icons apply"},
+  "appearance.icons.adwaita": {"icon":"󰠱","label":"Adwaita","when":"kaizian-cmd-present hyprchroma","checked":"[[ $(hyprchroma icons status) == *'\"icon_set\": \"adwaita\"'* ]]","action":"hyprchroma icons set adwaita && hyprchroma icons apply"},
+  "appearance.icons.whitesur": {"icon":"󰠱","label":"WhiteSur","when":"kaizian-cmd-present hyprchroma","checked":"[[ $(hyprchroma icons status) == *'\"icon_set\": \"whitesur\"'* ]]","action":"hyprchroma icons set whitesur && hyprchroma icons apply"},
+  "appearance.icons.app-set": {"icon":"󰀻","label":"App Icon Set","description":"Papercraft, Arcade or each app's own icon, drawn in the theme's colors","action":"icons=$(kaizian-icons-switcher); [[ -n $icons ]] && kaizian-icons-set \"$icons\""},
+  "appearance.icons.more": {"icon":"","label":"More…","description":"Icon theme, folder color and covers, in Settings","action":"kaizian-settings icons"},
   "appearance.lockscreen": {"icon":"","label":"Lock Screen","description":"Design, clock, blur and security of the lock screen","action":"kaizian-settings lockscreen"},
   "appearance.top-bar": {"icon":"󰍜","label":"Menu Bar"},
   "appearance.top-bar.hide": {"icon":"󰈉","label":"Hide Bar","when":"! kaizian-toggle-enabled bar-off","action":"kaizian-toggle-bar"},

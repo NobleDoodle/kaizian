@@ -963,7 +963,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Значки"
+    "label": "Значки",
+    "title": "Тема значков"
   },
   "install.style.icons": {
     "label": "Значки"
@@ -1412,5 +1413,23 @@
   },
   "appearance.display.scale.200": {
     "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Набор значков приложений"
+  },
+  "appearance.icons.more": {
+    "label": "Ещё…"
   }
 }

@@ -963,7 +963,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "ஐகான்கள்"
+    "label": "ஐகான்கள்",
+    "title": "சின்ன கருப்பொருள்"
   },
   "install.style.icons": {
     "label": "ஐகான்கள்"
@@ -1412,5 +1413,23 @@
   },
   "appearance.display.scale.200": {
     "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "பயன்பாட்டு சின்னத் தொகுப்பு"
+  },
+  "appearance.icons.more": {
+    "label": "மேலும்…"
   }
 }

@@ -963,7 +963,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Εικονίδια"
+    "label": "Εικονίδια",
+    "title": "Θέμα εικονιδίων"
   },
   "install.style.icons": {
     "label": "Εικονίδια"
@@ -1412,5 +1413,23 @@
   },
   "appearance.display.scale.200": {
     "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Σετ εικονιδίων εφαρμογών"
+  },
+  "appearance.icons.more": {
+    "label": "Περισσότερα…"
   }
 }

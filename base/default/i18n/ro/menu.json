@@ -963,7 +963,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Pictograme"
+    "label": "Pictograme",
+    "title": "Temă de pictograme"
   },
   "install.style.icons": {
     "label": "Pictograme"
@@ -1412,5 +1413,23 @@
   },
   "appearance.display.scale.200": {
     "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Set de pictograme pentru aplicații"
+  },
+  "appearance.icons.more": {
+    "label": "Mai mult…"
   }
 }
