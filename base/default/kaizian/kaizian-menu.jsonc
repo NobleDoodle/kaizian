@@ -327,7 +327,7 @@
   "setup.idle.more": {"icon":"","label":"More…","description":"Timing to the minute, in Settings","action":"kaizian-settings idle"},
 
   // Install
-  "install.package": {"icon":"󰣇","label":"Package","action":"xdg-terminal-exec --app-id=org.kaizian.terminal kaizian-pkg-install"},
+  "install.package": {"icon":"󰣚","label":"Package","action":"xdg-terminal-exec --app-id=org.kaizian.terminal kaizian-pkg-install"},
   "install.ai": {"icon":"󱚤","label":"AI","when":"! kaizian-toggle-enabled ai-off"},
   "install.cli": {"icon":"","label":"CLI"},
   "install.ai.desktop": {"icon":"󰍹","label":"Desktop"},
@@ -424,7 +424,7 @@
   "install.development.elixir.phoenix": {"icon":"","label":"Phoenix","disabled":"compgen -G \"$HOME/.mix/archives/phx_new*\"","action":"kaizian-launch-floating-terminal-with-presentation 'kaizian-install-dev-env phoenix'"},
 
   // Remove
-  "remove.package": {"icon":"󰣇","label":"Package","action":"xdg-terminal-exec --app-id=org.kaizian.terminal kaizian-pkg-remove"},
+  "remove.package": {"icon":"󰣚","label":"Package","action":"xdg-terminal-exec --app-id=org.kaizian.terminal kaizian-pkg-remove"},
   "remove.ai": {"icon":"󱚤","label":"AI","title":"Remove"},
   "remove.cli": {"icon":"","label":"CLI","title":"Remove"},
   "remove.ai.desktop": {"icon":"󰍹","label":"Desktop","title":"Remove"},
