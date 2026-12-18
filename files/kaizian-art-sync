@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # kaizian-art-sync — draws Kaizian's boot artwork for this machine's display, at its own
-# resolution: the Limine background, the Plymouth unlock screen and shutdown card, and the
-# card the desktop's shutdown cover fades into. kaizian-art draws them from code.
+# resolution: the Limine background, the Plymouth unlock screen and shutdown card, the card
+# the desktop's shutdown cover fades into, and the splash's last frame that Hyprland and the
+# shell's startup cover hold until the desktop is up. kaizian-art draws them from code.
 #
 #   kaizian-art-sync                 render for the main display (the installer runs this)
 #   kaizian-art-sync --size WxH      render for a given size
@@ -30,11 +31,19 @@ fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 "$ART" plymouth "$tmp" "$w" "$h"
-install -m 0644 "$tmp"/{logo,entry,lock,bullet,progress_box,progress_bar,shutdown}.png "$PLY/"
+install -m 0644 "$tmp"/{logo,entry,lock,bullet,progress_box,progress_bar,shutdown,startup}.png "$PLY/"
 install -D -m 0644 "$tmp/shutdown.png" /usr/share/kaizian/limine/wallpaper.png
 # The desktop's shutdown cover shows this file and fades straight into Plymouth's.
 install -D -m 0644 "$tmp/shutdown.png" /var/lib/kaizian/login/shutdown.png
-[[ -d /usr/share/kaizian/default/plymouth ]] && install -m 0644 "$tmp/shutdown.png" /usr/share/kaizian/default/plymouth/shutdown.png
+[[ -d /usr/share/kaizian/default/plymouth ]] && install -m 0644 "$tmp"/{shutdown,startup}.png /usr/share/kaizian/default/plymouth/
+# The splash's last frame (startup.png): Hyprland's default wallpaper, which its first frames
+# show, and the shell's startup cover, so the splash holds until the desktop fades in. Only
+# while the splash is Kaizian's own: the lock screen's boot theme (kaizian-boot) puts its own
+# last frame there (plugins/org.kaizian.lockscreen/plymouth/install-root.sh).
+if [[ $(plymouth-set-default-theme 2>/dev/null) != kaizian-boot ]]; then
+    install -D -m 0644 "$tmp/startup.png" /var/lib/kaizian/login/startup.png
+    install -D -m 0644 "$tmp/startup.png" /usr/share/hypr/wall0.png
+fi
 mkdir -p "${STAMP%/*}"
 echo "$want" > "$STAMP"
 echo "kaizian-art-sync: artwork drawn for ${w}x${h}"

@@ -1,13 +1,18 @@
 [Unit]
 Description=Greeter daemon
 After=systemd-user-sessions.service plymouth-start.service getty@tty1.service
-Conflicts=getty@tty1.service plymouth-quit.service
+Conflicts=getty@tty1.service plymouth-quit.service plymouth-quit-wait.service
 OnFailure=plymouth-quit.service
 
 [Service]
 Type=simple
-ExecStartPre=-/usr/bin/plymouth quit --retain-splash
+# The boot splash keeps the display, with its last frame on it, until the session's
+# compositor is about to take the device; kaizian-splash-handoff lets it go then and ends the
+# splash with the frame retained once the compositor has it, so the desktop's first frame is
+# the next thing on the screen (docs/boot-splash.md). After a logout kaizian-greeter, the login
+# screen, starts the same handoff.
 ExecStart=/usr/sbin/greetd
+ExecStartPost=-/usr/bin/systemd-run --quiet --collect --unit=kaizian-splash-handoff-boot --description="Hand the display from the boot splash to the compositor" /usr/bin/kaizian-splash-handoff release
 IgnoreSIGPIPE=no
 SendSIGHUP=yes
 TimeoutStopSec=30s

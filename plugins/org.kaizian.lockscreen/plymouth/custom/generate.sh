@@ -672,8 +672,32 @@ fun hide_message_callback(text) {
 
 Plymouth.SetDisplayMessageFunction(display_message_callback);
 Plymouth.SetHideMessageFunction(hide_message_callback);
+
+# The splash ends with "plymouth quit --retain-splash" once the desktop's compositor has the
+# display (kaizian-splash-handoff): the frame that stays is the background alone, which is also
+# hold.png, the picture Hyprland's first frame and the shell's startup cover show, so nothing
+# moves until the desktop fades in (docs/boot-splash.md).
+fun quit_callback() {
+  message_sprite.SetOpacity(0);
+EOF
+[[ $entry != none ]] && echo '  hide_bullets(); show_entries(0); show_booting(0);'
+[[ -n $hint ]] && echo '  hint.sprite.SetOpacity(0);'
+[[ -f $staging/scanline.png ]] && echo '  scan.sprite.SetOpacity(0);'
+[[ -f $staging/logo.png ]] && echo '  logo.sprite.SetOpacity(0);'
+[[ -n $title ]] && echo '  title.sprite.SetOpacity(0);'
+[[ -n $subtitle ]] && echo '  subtitle.sprite.SetOpacity(0);'
+if [[ -n $bg_has_box && -f $staging/bg-plain.png ]]; then echo '  bg_idle();'
+elif [[ -n $bg_has_box ]]; then echo '  bg_prompt();'; fi
+cat <<'EOF'
+}
+Plymouth.SetQuitFunction(quit_callback);
 EOF
 } > "$staging/kaizian-boot.script"
+
+# hold.png: what quit_callback leaves on the screen.
+if [[ -f $staging/bg-plain.png ]]; then cp "$staging/bg-plain.png" "$staging/hold.png"
+elif [[ -f $staging/bg.png ]]; then cp "$staging/bg.png" "$staging/hold.png"
+else magick -size 64x64 "xc:#$bg_t" "$staging/hold.png"; fi
 
 # ------------------------------------------------ preview (720x405 mirror)
 pv=( -size 720x405 "xc:#$bg_t" )

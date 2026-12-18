@@ -3,3 +3,4 @@
 # shipped. One path per line. debs/check-system.sh leaves them out of its comparison;
 # chroot/system.sh system_check leaves them out of dpkg --verify.
 /usr/share/kaizian/default/plymouth/shutdown.png
+/usr/share/kaizian/default/plymouth/startup.png

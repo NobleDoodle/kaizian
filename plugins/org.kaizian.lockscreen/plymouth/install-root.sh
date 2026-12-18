@@ -177,6 +177,25 @@ install_theme() {
   find "$dest" -type d -exec chmod 0755 {} + -o -type f -exec chmod 0644 {} +
 }
 
+# The theme's quit frame (hold.png, every generator makes one): Hyprland's default
+# wallpaper, which its first frames show, and the shell's startup cover, so the splash
+# holds until the desktop fades in (docs/boot-splash.md). Kaizian's own frame comes
+# back with the stock theme (kaizian-art-sync draws it as startup.png).
+hold_targets=(/usr/share/hypr/wall0.png /var/lib/kaizian/login/startup.png)
+install_hold() {
+  local t
+  [[ -f $theme_root/kaizian-boot/hold.png ]] || return 0
+  for t in "${hold_targets[@]}"; do install -D -m 0644 "$theme_root/kaizian-boot/hold.png" "$t"; done
+}
+restore_hold() {
+  local t
+  if [[ -f $theme_root/kaizian/startup.png ]]; then
+    for t in "${hold_targets[@]}"; do install -D -m 0644 "$theme_root/kaizian/startup.png" "$t"; done
+  elif [[ -x /usr/sbin/kaizian-art-sync ]]; then
+    /usr/sbin/kaizian-art-sync >/dev/null 2>&1 || true
+  fi
+}
+
 # Keep the last frame on screen until the compositor's first frame takes
 # over, instead of dropping to black between plymouth and the session.
 install_quit_dropin() {
@@ -210,11 +229,13 @@ case $mode in
     # too and becomes the default. plymouthd reads it directly -- no rebuild.
     install_theme "$theme_root/kaizian-boot" replace
     plymouth-set-default-theme kaizian-boot
+    install_hold
     ;;
   theme)
     receive_theme kaizian-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
     install_theme "$theme_root/kaizian-boot" replace
     plymouth-set-default-theme kaizian-boot
+    install_hold
     install_quit_dropin
     [[ -n $bg_hex ]] && sync_limine_backdrop "${bg_hex#\#}"
     need_rebuild=1
@@ -228,6 +249,7 @@ case $mode in
     receive_theme kaizian.plymouth || { echo "Refusing the theme: not the stock theme as the plugin packs it" >&2; exit 1; }
     install_theme "$theme_root/kaizian" merge
     plymouth-set-default-theme kaizian
+    restore_hold
     # Only rebuild when a theme was actually baked in by the old flow;
     # removing the addon alone restores stock instantly.
     if [[ -d $theme_root/kaizian-boot ]]; then
@@ -247,6 +269,7 @@ case $mode in
       rmdir "$extra_dir" 2>/dev/null || true
     done < <(stale_extra_dirs)
     plymouth-set-default-theme kaizian
+    restore_hold
     if [[ -d $theme_root/kaizian-boot ]]; then
       rm -rf "$theme_root/kaizian-boot"
       need_rebuild=1

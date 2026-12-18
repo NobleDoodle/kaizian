@@ -133,9 +133,14 @@ hl.config({
   },
 
   misc = {
-    disable_hyprland_logo = true,
+    -- Hyprland's default wallpaper is the boot splash's last frame, drawn for this display
+    -- (/usr/share/hypr/wall0.png, from kaizian-art-sync or the lock screen's boot theme), so
+    -- the first frames after the splash show the same picture until the shell's startup
+    -- cover and then the desktop fade in; the color is behind it while it decodes.
+    disable_hyprland_logo = false,
+    force_default_wallpaper = 0,
     disable_splash_rendering = true,
-    background_color = "rgb(000000)",
+    background_color = "rgb(150a1a)",
     disable_scale_notification = true,
     focus_on_activate = true,
     anr_missed_pings = 3,

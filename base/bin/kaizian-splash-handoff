@@ -1,0 +1,99 @@
+#!/bin/bash
+
+# kaizian:summary=Hand the display from the boot splash to the desktop's compositor without a frame between
+# kaizian:args=release [seconds] | wait [seconds]
+# kaizian:hidden=true
+
+# The boot splash's last frame has to stay on the screen until the compositor's first, and
+# nothing may show between (docs/boot-splash.md). Two things would: the text console, which
+# the kernel puts back on the display when greetd sets the console to text mode or when the
+# splash's DRM device is closed, as long as no one holds the device's master; and the
+# compositor failing to take the device while plymouthd still holds that master. So the
+# two sides hand it over:
+#
+#   release [seconds]   root; a transient unit greetd's unit starts at boot and kaizian-greeter
+#                       after a logout. Waits for a session's compositor to announce itself
+#                       (wait, below), then has plymouthd drop the master but keep the device
+#                       open ("plymouth deactivate"), answers with the released marker, waits
+#                       for the compositor's Wayland socket (it has the device by then:
+#                       Hyprland starts its backend before it listens) and ends the splash
+#                       with its frame retained. Without a compositor within the limit the
+#                       splash ends anyway rather than hide a failed login.
+#   wait [seconds]      the user; ExecStartPre of the compositor's unit
+#                       (wayland-wm@hyprland.desktop.service). While a splash is up: puts the
+#                       session's console in graphics mode, so that it cannot take the display
+#                       once the master is free, puts the starting marker in the runtime
+#                       directory and waits for the released marker, or for plymouthd to be
+#                       gone, up to the limit.
+set -uo pipefail
+mode=${1:-}
+limit=${2:-30}
+[[ $limit =~ ^[0-9]+$ ]] || limit=30
+released=/run/kaizian-splash/released
+starting_name=kaizian-compositor-starting
+
+splash_up() { plymouth --ping 2>/dev/null; }
+
+case $mode in
+release)
+    splash_up || exit 0
+    mkdir -p /run/kaizian-splash
+    rm -f "$released"
+    stamp=$(mktemp)
+    trap 'rm -f "$stamp" "$released"; find /run/user -mindepth 2 -maxdepth 2 -name "$starting_name" -delete 2>/dev/null' EXIT
+    starting() {
+        [[ -n $(find /run/user -mindepth 2 -maxdepth 2 -name "$starting_name" -newer "$stamp" 2>/dev/null) ]]
+    }
+    compositor_up() {
+        [[ -n $(find /run/user -mindepth 2 -maxdepth 2 -name 'wayland-[0-9]*' ! -name '*.lock' -newer "$stamp" 2>/dev/null) ]]
+    }
+    end_splash() { plymouth quit --retain-splash; exit 0; }
+    # greetd's terminal setup for the session (it takes the console over as its own) makes
+    # plymouthd reopen its terminal, and the console gets the display for a moment in between;
+    # plymouthd puts its frame back only when it next draws. A blank message twenty times
+    # a second, hidden again at once, is that draw, until the compositor announces itself.
+    nudge() { plymouth display-message --text=" " 2>/dev/null; plymouth hide-message --text=" " 2>/dev/null; }
+    for ((i = 0; i < limit * 100; i++)); do
+        if starting || compositor_up; then
+            plymouth deactivate
+            : > "$released"
+            break
+        fi
+        splash_up || exit 0
+        (( i % 5 == 0 )) && nudge
+        sleep 0.01
+    done
+    [[ -e $released ]] || { echo "kaizian-splash-handoff: no compositor within ${limit}s; ending the splash" >&2; end_splash; }
+    for ((i = 0; i < limit * 10; i++)); do
+        compositor_up && end_splash
+        splash_up || exit 0
+        sleep 0.1
+    done
+    echo "kaizian-splash-handoff: the compositor did not come up within ${limit}s; ending the splash" >&2
+    end_splash
+    ;;
+wait)
+    pgrep -x plymouthd >/dev/null || exit 0
+    # greetd put the session's console in text mode. Once plymouthd drops the master, the
+    # kernel would give the console the display at its next word or blank (fbcon), and
+    # that is black until the compositor's first frame. In graphics mode the console draws
+    # nothing (logind sets the same mode when the compositor takes the seat, and restores
+    # text mode when it leaves), so set it before asking the splash to let go. The session
+    # owns its console; KDSETMODE is 0x4B3A, KD_GRAPHICS 1.
+    python3 -c 'import fcntl, os, sys
+fd = os.open(sys.argv[1], os.O_RDWR | os.O_NOCTTY)
+fcntl.ioctl(fd, 0x4B3A, 1)' "/dev/tty${XDG_VTNR:-1}" 2>/dev/null
+    marker=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$starting_name
+    : > "$marker" 2>/dev/null || exit 0
+    for ((i = 0; i < limit * 100; i++)); do
+        [[ -e $released ]] && exit 0
+        pgrep -x plymouthd >/dev/null || exit 0
+        sleep 0.01
+    done
+    echo "kaizian-splash-handoff: the splash was not released within ${limit}s; starting anyway" >&2
+    ;;
+*)
+    echo "Usage: kaizian-splash-handoff release [seconds] | wait [seconds]" >&2
+    exit 2
+    ;;
+esac

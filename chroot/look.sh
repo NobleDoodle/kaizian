@@ -53,8 +53,9 @@ look_greetd() {
     # Kaizian's own greetd.service replaces the packaged one, which is written for VT 7 and
     # waits for Plymouth to quit (plymouth-quit-wait): a plain quit hands the screen back to
     # the text console, which then shows until Hyprland draws. This one takes tty1 from the
-    # text login and ends the splash itself with --retain-splash, as GDM does, so the splash's
-    # last frame (black, see kaizian.script) stays until the desktop's first.
+    # text login, deactivates the splash as GDM does, and ends it (kaizian-splash-handoff) once
+    # the compositor has the display, so the splash's last frame (the mark and the full bar,
+    # see kaizian.script) stays until the desktop's first, which is the same picture.
     put greetd.service /etc/systemd/system/greetd.service 0644
     [[ -x /usr/sbin/greetd ]] || die "greetd is not at /usr/sbin/greetd"
     # The package's postinst already pointed display-manager.service at its own unit.

@@ -229,16 +229,22 @@ Plymouth.SetRefreshFunction(refresh_callback);
 
 #----------------------------------------- Quit --------------------------------
 
-# greetd ends the splash with "plymouth quit --retain-splash", so the console never shows
-# between the splash and the desktop; this makes the frame that stays a black one.
+# The splash ends with "plymouth quit --retain-splash" (greetd's unit at boot, the login
+# screen kaizian-greeter after it), so the console never shows between the splash and the
+# desktop: the frame that stays is the mark with the bar full, which is also the picture
+# Hyprland's first frame and the shell's startup cover show (startup.png, drawn by
+# kaizian-art), so nothing moves until the desktop fades in. On the way down the title
+# card stays as it is.
 fun quit_callback() {
-  logo.sprite.SetOpacity(0);
   entry.sprite.SetOpacity(0);
   lock.sprite.SetOpacity(0);
-  hide_progress_bar();
   show_bullets(0);
   message_sprite.SetOpacity(0);
-  background(0, 0, 0);
+  if (global.shutting_down) return;
+  logo.sprite.SetOpacity(1);
+  global.max_progress = 1.0;
+  draw_progress(1.0);
+  show_progress_bar();
 }
 Plymouth.SetQuitFunction(quit_callback);
 

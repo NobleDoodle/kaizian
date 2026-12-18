@@ -68,6 +68,9 @@ fps=$(awk -v d="$duration" 'BEGIN { f = 72 / d; if (f > 12) f = 12; printf "%.3f
 ffmpeg -v error -y -t "$duration" "${clip_in[@]}" -i "$clip" -vf "fps=$fps,scale=$w:$h:force_original_aspect_ratio=increase,crop=$w:$h" \
   -start_number 0 "$staging/fr%02d.png"
 num_frames=$(ls "$staging"/fr*.png | wc -l)
+# The quit frame (see quit_callback in the script): the clip's last frame.
+printf -v last_frame 'fr%02d.png' $((num_frames - 1))
+cp "$staging/$last_frame" "$staging/hold.png"
 
 # The still: first frame with the ClipDesign scrims baked in.
 magick "$staging/fr00.png" \
@@ -327,4 +330,14 @@ Plymouth.SetDisplayNormalFunction(display_normal_callback);
 Plymouth.SetRefreshFunction(refresh_callback);
 Plymouth.SetDisplayMessageFunction(display_message_callback);
 Plymouth.SetHideMessageFunction(hide_message_callback);
+
+# The frame that stays when the splash ends (kaizian-splash-handoff, "plymouth quit
+# --retain-splash"): the clip's last frame, which is hold.png, the picture Hyprland's first
+# frame and the shell's startup cover show until the desktop fades in (docs/boot-splash.md).
+fun quit_callback() {
+  set_chrome_opacity(0);
+  message_sprite.SetOpacity(0);
+  if (global.boot_like == 1 && num_frames > 0) show_frame(frames[num_frames - 1]);
+}
+Plymouth.SetQuitFunction(quit_callback);
 EOF

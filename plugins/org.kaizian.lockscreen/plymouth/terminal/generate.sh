@@ -22,6 +22,8 @@ magick -size 16x32 "xc:#$fg" "$staging/cursor.png"
 
 write_theme_ini "$staging" "$bg" "$family"
 echo terminal > "$staging/design"
+# The quit frame: the background alone (see quit_callback in the script).
+magick -size 64x64 "xc:#$bg" "$staging/hold.png"
 
 # Thumbnail for the explorer's boot panel.
 font_file=$(fc-match -f '%{file}' "$family")
@@ -243,4 +245,25 @@ Plymouth.SetDisplayNormalFunction(display_normal_callback);
 Plymouth.SetRefreshFunction(refresh_callback);
 Plymouth.SetDisplayMessageFunction(display_message_callback);
 Plymouth.SetHideMessageFunction(hide_message_callback);
+
+# The frame that stays when the splash ends (kaizian-splash-handoff, "plymouth quit
+# --retain-splash") is the plain background: hold.png, which Hyprland's first frame and the
+# shell's startup cover show until the desktop fades in (docs/boot-splash.md).
+fun quit_callback() {
+  line1.sprite.SetOpacity(0);
+  login.sprite.SetOpacity(0);
+  prompt.sprite.SetOpacity(0);
+  masked.sprite.SetOpacity(0);
+  status.sprite.SetOpacity(0);
+  caps.sprite.SetOpacity(0);
+  cursor.sprite.SetOpacity(0);
+  hint.sprite.SetOpacity(0);
+  message_sprite.SetOpacity(0);
+  i = 0;
+  while (i < display_count) {
+    scan_sprites[i].SetOpacity(0);
+    i++;
+  }
+}
+Plymouth.SetQuitFunction(quit_callback);
 EOF

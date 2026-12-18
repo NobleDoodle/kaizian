@@ -7,7 +7,7 @@ instead of scaled from a fixed image. Standard library only; PNGs come from
 rsvg-convert (librsvg2-bin).
 
   kaizian-art card W H OUT.png        title card (boot menu, shutdown, ISO)
-  kaizian-art plymouth DIR W H        the unlock screen's pieces + shutdown card
+  kaizian-art plymouth DIR W H        the unlock screen's pieces, its last frame, the shutdown card
   kaizian-art mark SIZE OUT.png       the カ mark alone, transparent
   kaizian-art svg card|mark W H       the SVG itself, on stdout
   kaizian-art qml-path wordmark|mark  fill path data for QtQuick.Shapes (WindingFill)
@@ -426,8 +426,8 @@ def render(svg, out):
 
 # ---- the unlock screen's pieces --------------------------------------------------------
 def plymouth(dest, W, H):
-    """logo.png, entry.png, bullet.png, lock.png, progress_*.png and shutdown.png, sized
-    for W x H (the script lays them out from their own sizes)."""
+    """logo.png, entry.png, bullet.png, lock.png, progress_*.png, shutdown.png and
+    startup.png, sized for W x H (the script lays them out from their own sizes)."""
     u = min(W / 1920, H / 1080)
     os.makedirs(dest, exist_ok=True)
     logo = max(64, round(190 * u))
@@ -465,6 +465,27 @@ def plymouth(dest, W, H):
            f'<rect width="{pw}" height="{ph}" rx="{ph / 2}" fill="url(#p)"/></svg>',
            os.path.join(dest, "progress_bar.png"))
     render(card_svg(W, H), os.path.join(dest, "shutdown.png"))
+    render(startup_svg(W, H), os.path.join(dest, "startup.png"))
+
+
+def startup_svg(W, H):
+    """The splash's last frame, as kaizian.script leaves it on the way into the desktop
+    (quit_callback): the mark where the script puts it and the progress bar full, on the
+    flat background. Hyprland's first frame and the shell's startup cover show this
+    picture, so the splash holds until the desktop fades in (docs/boot-splash.md)."""
+    u = min(W / 1920, H / 1080)
+    logo = max(64, round(190 * u))
+    pad = logo * 0.05                      # mark_svg's own margin inside logo.png
+    eh = max(24, round(46 * u))
+    pw, ph = round(300 * u), max(3, round(4 * u))
+    logo_x, logo_y = W / 2 - logo / 2, H * 0.44 - logo / 2
+    entry_y = logo_y + logo + 28 * u
+    bar_x, bar_y = W / 2 - pw / 2, entry_y + eh / 2 - ph / 2
+    mdefs, mbody = neon_mark("nm", logo - 2 * pad, logo_x + pad, logo_y + pad)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+            f'<defs>{mdefs}{_gradient("p", bar_x, 0, bar_x + pw, 0, NEON)}</defs>'
+            f'<rect width="{W}" height="{H}" fill="{BG}"/>{mbody}'
+            f'<rect x="{bar_x:.2f}" y="{bar_y:.2f}" width="{pw}" height="{ph}" rx="{ph / 2}" fill="url(#p)"/></svg>')
 
 
 # ---- outputs for the shell and the terminal ---------------------------------------------

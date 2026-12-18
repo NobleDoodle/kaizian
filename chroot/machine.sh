@@ -116,18 +116,18 @@ desktop_user
 #    initial_session signs the owner in once, later logins ask.
 # =====================================================================================
 log "Configuring greetd autologin..."
-greeter_user=_greetd; getent passwd "$greeter_user" >/dev/null || greeter_user=greeter
 mkdir -p /etc/greetd
 cat > /etc/greetd/config.toml <<EOF
-# Written by the Kaizian installer (milestone 1). kaizian-system-login
-# takes this file over in a later milestone.
+# Written by the Kaizian installer. kaizian-greeter is the login screen: the boot splash
+# asks for the password (after a logout, and at a boot that does not sign in by itself).
 
 [terminal]
 vt = 1
 
+# Root: plymouthd, which draws the login screen, answers root alone.
 [default_session]
-command = "agreety --cmd 'systemd-cat --identifier=kaizian-session uwsm start hyprland.desktop'"
-user = "$greeter_user"
+command = "kaizian-greeter"
+user = "root"
 
 # The session's output goes to the journal, not onto the console under the desktop.
 [initial_session]

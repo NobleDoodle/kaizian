@@ -24,8 +24,9 @@ bg=$(theme_color background)
 fg=$(theme_color foreground)
 bg_f=$(hex_floats "$bg")
 
-# Only the images and the script: root refuses a theme with anything else.
-find "$stock_dir" -maxdepth 1 -type f -name '*.png' -exec cp -t "$staging/" {} +
+# Only the images and the script: root refuses a theme with anything else. The stock quit
+# frame (startup.png) is in the stock colors; this theme's is drawn below as hold.png.
+find "$stock_dir" -maxdepth 1 -type f -name '*.png' ! -name startup.png -exec cp -t "$staging/" {} +
 cp "$stock_dir/kaizian.script" "$staging/kaizian-boot.script"
 
 # The script sets its background in one line, background(r, g, b), at the top.
@@ -40,6 +41,23 @@ done
 # stock logo's height.
 logo_px=$(magick identify -format '%h' "$stock_dir/logo.png")
 if src=$(image_in "$theme_dir/unlock.png"); then magick "${src}[0]" -resize "x$logo_px" "png:$staging/logo.png"; fi
+
+# The frame the script leaves when the splash ends (quit_callback: the logo and the full
+# progress bar on the background), as kaizian-art draws it for the stock theme: Hyprland's first
+# frame and the shell's startup cover show it until the desktop fades in. The stock frame's size
+# is the display's; its layout is kaizian.script's (logo at 44%, the bar 28 units under it).
+hold_size=$(magick identify -format '%w %h' "$stock_dir/startup.png[0]" 2>/dev/null || echo "1920 1080")
+# identify prints no trailing newline, so `read` would report EOF and trip set -e.
+logo_size=$(magick identify -format '%w %h' "$staging/logo.png[0]"); lw=${logo_size% *}; lh=${logo_size#* }
+bar_size=$(magick identify -format '%w %h' "$staging/progress_bar.png[0]"); pw=${bar_size% *}; ph=${bar_size#* }
+eh=$(magick identify -format '%h' "$staging/entry.png[0]")
+read -r logo_x logo_y bar_x bar_y < <(awk -v W="${hold_size% *}" -v H="${hold_size#* }" -v lw="$lw" -v lh="$lh" -v pw="$pw" -v ph="$ph" -v eh="$eh" 'BEGIN {
+  u = W / 1920; if (H / 1080 < u) u = H / 1080
+  ly = H * 0.44 - lh / 2; ey = ly + lh + 28 * u
+  printf "%d %d %d %d\n", W / 2 - lw / 2, ly, W / 2 - pw / 2, ey + eh / 2 - ph / 2 }')
+magick -size "${hold_size% *}x${hold_size#* }" "xc:#$bg" \
+  "$staging/logo.png" -geometry "+$logo_x+$logo_y" -composite \
+  "$staging/progress_bar.png" -geometry "+$bar_x+$bar_y" -composite "$staging/hold.png"
 
 cat > "$staging/kaizian-boot.plymouth" <<EOF
 [Plymouth Theme]

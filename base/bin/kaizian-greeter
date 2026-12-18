@@ -1,0 +1,235 @@
+#!/usr/bin/python3
+
+# kaizian:summary=The login screen: the boot splash asks for the password, greetd checks it
+# kaizian:hidden=true
+
+# greetd runs this as root on the login console when no session is running: after a
+# logout, and at a boot that does not sign the owner in by itself. There is no login
+# screen of its own: the machine's boot splash is the login screen. Plymouth draws the
+# theme the machine boots with (Kaizian's, or the lock screen's kaizian-boot), asks for
+# the password in it, as the disk unlock does, and this checks the answer with greetd.
+# Once greetd accepts it, greetd starts the session and kaizian-splash-handoff hands the
+# display from the splash to the compositor, so the splash's last frame stays on the screen
+# until the desktop's first (Hyprland's first frame and the shell's startup cover show the
+# same picture, see base/docs/boot-splash.md).
+#
+# Root, because plymouthd answers root alone (ply-boot-server.c), as GDM's daemon drives
+# Plymouth as root. Nothing else runs here: Plymouth's client and greetd's socket.
+#
+# Who is signed in: the account greetd's initial_session names (kaizian-system-login and
+# the installer write it), else the first person's account. One account per machine is
+# Kaizian's shape; another account signs in from a text console (Ctrl+Alt+F2).
+
+import json
+import os
+import pwd
+import re
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import time
+
+CONFIG = "/etc/greetd/config.toml"
+SESSION = ["systemd-cat", "--identifier=kaizian-session", "uwsm", "start", "hyprland.desktop"]
+WRONG = "Incorrect password, try again"
+
+
+def log(text):
+    print(f"kaizian-greeter: {text}", file=sys.stderr, flush=True)
+
+
+def plymouth(*args, capture=False, timeout=None):
+    """One Plymouth client call. Returns (ok, stdout)."""
+    try:
+        r = subprocess.run(["plymouth", *args], capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        return False, ""
+    return r.returncode == 0, r.stdout if capture else ""
+
+
+def plymouth_running():
+    return plymouth("--ping")[0]
+
+
+def start_plymouth():
+    """plymouthd again under plymouth-start.service, the unit that ran it at boot: a system
+    unit, outside this greeter's login session, which greetd closes once the password is
+    accepted (that would take plymouthd with it, and the display with plymouthd)."""
+    try:
+        subprocess.run(["systemctl", "restart", "plymouth-start.service"], check=True, timeout=15)
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        log(f"plymouth-start.service did not start plymouthd: {e}")
+        return False
+    plymouth("show-splash")
+    return plymouth_running()
+
+
+def configured_user():
+    """The account greetd signs in by itself, if its configuration names one."""
+    try:
+        text = open(CONFIG, encoding="utf-8").read()
+    except OSError:
+        return ""
+    section = ""
+    for line in text.splitlines():
+        line = line.split("#", 1)[0].strip()
+        m = re.match(r"^\[(.+)\]$", line)
+        if m:
+            section = m.group(1).strip()
+            continue
+        m = re.match(r'^user\s*=\s*"([^"]+)"$', line)
+        if m and section == "initial_session":
+            return m.group(1)
+    return ""
+
+
+def first_person():
+    for p in sorted(pwd.getpwall(), key=lambda p: p.pw_uid):
+        if 1000 <= p.pw_uid < 60000 and not p.pw_shell.endswith(("nologin", "/false")):
+            return p.pw_name
+    return ""
+
+
+def login_user():
+    user = configured_user()
+    try:
+        if user:
+            pwd.getpwnam(user)
+            return user
+    except KeyError:
+        log(f"the configured account {user} does not exist")
+    return first_person()
+
+
+class Greetd:
+    """greetd's IPC: a length-prefixed JSON request, one JSON reply."""
+
+    def __init__(self, path):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.connect(path)
+
+    def ask(self, **msg):
+        data = json.dumps(msg).encode()
+        self.sock.sendall(struct.pack("=I", len(data)) + data)
+        head = self._recv(4)
+        (n,) = struct.unpack("=I", head)
+        return json.loads(self._recv(n))
+
+    def _recv(self, n):
+        buf = b""
+        while len(buf) < n:
+            part = self.sock.recv(n - len(buf))
+            if not part:
+                raise ConnectionError("greetd closed the connection")
+            buf += part
+        return buf
+
+
+def authenticate(greetd, user, ask_password):
+    """One attempt: create the session, answer its prompts. True once greetd accepts."""
+    reply = greetd.ask(type="create_session", username=user)
+    while True:
+        kind = reply.get("type")
+        if kind == "success":
+            return True
+        if kind == "error":
+            log(f"greetd: {reply.get('error_type')}: {reply.get('description')}")
+            greetd.ask(type="cancel_session")
+            return False
+        if kind != "auth_message":
+            log(f"greetd: unexpected reply {reply}")
+            greetd.ask(type="cancel_session")
+            return False
+        mtype = reply.get("auth_message_type")
+        if mtype == "secret":
+            answer = ask_password()
+            if answer is None:
+                greetd.ask(type="cancel_session")
+                return False
+            reply = greetd.ask(type="post_auth_message_response", response=answer)
+        elif mtype == "visible":
+            # A visible question (a second factor's code): Kaizian's splash themes draw
+            # only the password field, so it is asked there too.
+            answer = ask_password()
+            if answer is None:
+                greetd.ask(type="cancel_session")
+                return False
+            reply = greetd.ask(type="post_auth_message_response", response=answer)
+        else:
+            # info and error messages need no answer; show them a moment.
+            text = str(reply.get("auth_message", "")).strip()
+            if text:
+                plymouth("display-message", f"--text={text}")
+                time.sleep(2)
+                plymouth("hide-message", f"--text={text}")
+            reply = greetd.ask(type="post_auth_message_response")
+
+
+def main():
+    sock_path = os.environ.get("GREETD_SOCK")
+    if not sock_path:
+        log("GREETD_SOCK is not set: greetd runs this")
+        return 2
+    user = login_user()
+    if not user:
+        log("no account to sign in")
+        time.sleep(5)
+        return 1
+
+    def leave(*_):
+        # greetd is stopping (a shutdown, a restart): hand the console back.
+        plymouth("quit")
+        sys.exit(0)
+
+    signal.signal(signal.SIGTERM, leave)
+    signal.signal(signal.SIGHUP, leave)
+
+    if not plymouth_running() and not start_plymouth():
+        # No splash: the text greeter is better than nothing.
+        os.execvp("agreety", ["agreety", "--cmd", " ".join(SESSION)])
+
+    def ask_password():
+        ok, out = plymouth("ask-for-password", f"--prompt=Password for {user}", capture=True)
+        if not ok:
+            return None
+        return out
+
+    try:
+        greetd = Greetd(sock_path)
+    except OSError as e:
+        log(f"cannot reach greetd: {e}")
+        plymouth("quit")
+        return 1
+
+    while True:
+        if authenticate(greetd, user, ask_password):
+            break
+        if not plymouth_running():
+            log("the splash went away while asking")
+            return 1
+        # Shown beside the next prompt until the splash ends (its quit frame hides it).
+        plymouth("display-message", f"--text={WRONG}")
+
+    reply = greetd.ask(type="start_session", cmd=SESSION, env=[])
+    if reply.get("type") != "success":
+        log(f"greetd did not start the session: {reply}")
+        plymouth("quit")
+        return 1
+    # The splash keeps the display until the session's compositor is about to take it;
+    # kaizian-splash-handoff lets it go then and ends it, with its last frame retained, once
+    # the compositor has the device (as greetd's unit does at boot), so the desktop's first
+    # frame is the next thing on the screen.
+    try:
+        subprocess.run(["systemd-run", "--quiet", "--collect", f"--unit=kaizian-splash-handoff-{os.getpid()}",
+                        "--description=Hand the display from the boot splash to the compositor",
+                        "/usr/bin/kaizian-splash-handoff", "release"], check=True, timeout=10)
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        log(f"kaizian-splash-handoff did not start ({e}); ending the splash now")
+        plymouth("quit", "--retain-splash")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
