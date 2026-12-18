@@ -132,6 +132,7 @@ kaizian-agent-account-dispatch "$agent"
 
 # The harness reads the shared ~/.agents/AGENTS.md from its first session.
 kaizian-agent-instructions "$agent" >/dev/null || true
+kaizian-icons-follow-defaults
 
 [[ $selecting == "true" ]] && exit 0
 

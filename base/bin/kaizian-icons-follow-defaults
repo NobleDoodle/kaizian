@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# kaizian:summary=Redraw Theme Sync's app icons after a default app changed
+# kaizian:hidden=true
+
+# The dock's Browser, Terminal and Agent launchers take the icon of the app chosen for their
+# role, and an app a default just installed gets its themed icon, only when Theme Sync draws
+# the icons again (hyprchroma's link_roles). kaizian-default-* call this after a change: the
+# redraw runs in the background, one at a time, and only where Theme Sync draws icons.
+command -v hyprchroma >/dev/null 2>&1 || exit 0
+settings=${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma/settings.json
+[[ $(jq -r '.frameworks.icons // true' "$settings" 2>/dev/null) == false ]] && exit 0
+
+lock=${XDG_RUNTIME_DIR:-/tmp}/kaizian-icons-follow-defaults.lock
+setsid -f flock "$lock" hyprchroma icons apply >/dev/null 2>&1 </dev/null
+exit 0

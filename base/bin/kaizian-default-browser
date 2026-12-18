@@ -65,5 +65,6 @@ fi
 # desktop-specific list would answer with kaizian-browser.desktop, so it must
 # only see mimeapps.list, where the browser itself is kept.
 env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser "$desktop_id" || exit 1
+kaizian-icons-follow-defaults
 
 kaizian-notification-send -g $glyph "$(kaizian-i18n default.browserSet "$name")"

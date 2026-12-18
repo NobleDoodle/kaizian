@@ -66,5 +66,6 @@ printf '%s\n' "$editor" >"$editor_file"
 # handler, which opens the editor recorded above, so the choice made here is
 # the one every app follows.
 kaizian-cmd-editor-mimetypes
+kaizian-icons-follow-defaults
 
 kaizian-notification-send -g $glyph "$(kaizian-i18n default.editorSet "$name")"
