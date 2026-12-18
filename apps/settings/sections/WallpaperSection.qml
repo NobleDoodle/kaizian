@@ -31,26 +31,14 @@ Ui.SectionBody {
     }
   }
 
-  // Your own wallpapers for this theme: one picked from Pictures or Downloads is copied into
-  // the theme's folder in ~/.config/kaizian/backgrounds and set at once.
-  Ui.SettingGroup {
-    title: "Your wallpapers"
-    note: "Added to this theme only. Every theme has its own folder."
-
-    Ui.ActionRow {
-      label: "Add a wallpaper"
-      description: pickProcess.running ? "Pick an image in the menu…"
-        : "From Pictures or Downloads, copied into this theme and set as the background."
-      buttonText: "Add…"
-      actionEnabled: !pickProcess.running
-      onTriggered: pickProcess.running = true
-    }
-
-    Ui.ActionRow {
-      label: "This theme's wallpaper folder"
-      description: "Drop images here, or remove the ones you added."
-      buttonText: "Open folder"
-      onTriggered: page.app.run(["theme", "bg-folder"])
+  // Add a wallpaper to this theme: one button beside the page name. The image is picked from
+  // Pictures or Downloads in Kaizian's file menu, copied into the theme's own folder in
+  // ~/.config/kaizian/backgrounds and set at once (owner, 2026-12-18).
+  property Component headerControl: Component {
+    Ui.PillButton {
+      text: pickProcess.running ? "Pick an image…" : "Add wallpaper…"
+      enabled: !pickProcess.running
+      onClicked: pickProcess.running = true
     }
   }
 
