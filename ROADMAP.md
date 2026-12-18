@@ -225,8 +225,8 @@ Decided by the owner on 2026-12-13: `kaizian-themes` ships no wallpaper made wit
 
 ### 4A First-Class Floating Mode
 Floating Mode as intentional and polished as tiling, for people coming from Windows and macOS, without losing Hyprland's keyboard speed. Already done: theme-aware `kaizian-hyprbars` window headers, Settings › Windows, blurred rounded corners, Close/Maximize/Minimize buttons, and minimize to the dock and taskbar.
-- [ ] **`kaizian-zones`**, the window-zones helper: records each floating window's size and position before it snaps or maximizes, so restoring returns it exactly; reads usable monitor areas from `hyprctl monitors -j` reserved insets on Hyprland 0.55, and from Lua `monitor.reserved` once 0.57+ is in `trixie-backports`.
-- [ ] **Keyboard zones** (floating windows only; tiling bindings unchanged):
+- [x] **`kaizian-zones`**, the window-zones helper: records each floating window's size and position before it snaps or maximizes, so restoring returns it exactly; reads usable monitor areas from `hyprctl monitors -j` reserved insets on Hyprland 0.55, and from Lua `monitor.reserved` once 0.57+ is in `trixie-backports`. *(2026-12-17: [bin/kaizian-zones](bin/kaizian-zones); the zone and the saved geometry are window tags, so a reload keeps them and a window dragged out of its zone counts as unzoned; tiling's gaps and the title bar are accounted for; [tests/zones.sh](tests/zones.sh).)*
+- [x] **Keyboard zones** (floating windows only; tiling bindings unchanged): *(2026-12-17: [base/default/hypr/zones.lua](base/default/hypr/zones.lua); only where the workspace layout is Floating, as decided by the owner; checked on the laptop, the monitor move against the stand-in only.)*
   - `Super+Left` / `Super+Right`: left or right half of the usable area (bar, dock and gaps accounted for).
   - `Super+Left/Right` then `Super+Up/Down`: quarters.
   - `Super+Up`: maximize; `Super+Down`: restore, then minimize on a second press.

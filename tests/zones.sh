@@ -239,12 +239,12 @@ LUA
 )
   is "zones.lua rebinds the six keys to the kaizian-zones commands" \
      '6 unbound; 6 bound
-SUPER + LEFT = Focus left, or snap a floating window left -> kaizian-zones left
-SUPER + RIGHT = Focus right, or snap a floating window right -> kaizian-zones right
-SUPER + UP = Focus up, or maximize a floating window -> kaizian-zones up
-SUPER + DOWN = Focus down, or restore then minimize a floating window -> kaizian-zones down
-SUPER + SHIFT + LEFT = Swap window left, or move a floating window to the left monitor -> kaizian-zones monitor l
-SUPER + SHIFT + RIGHT = Swap window right, or move a floating window to the right monitor -> kaizian-zones monitor r' "$out"
+SUPER + LEFT = Focus left; on a floating workspace, snap the window left -> kaizian-zones left
+SUPER + RIGHT = Focus right; on a floating workspace, snap the window right -> kaizian-zones right
+SUPER + UP = Focus up; on a floating workspace, maximize the window -> kaizian-zones up
+SUPER + DOWN = Focus down; on a floating workspace, restore the window, then minimize it -> kaizian-zones down
+SUPER + SHIFT + LEFT = Swap window left; on a floating workspace, move it to the left monitor -> kaizian-zones monitor l
+SUPER + SHIFT + RIGHT = Swap window right; on a floating workspace, move it to the right monitor -> kaizian-zones monitor r' "$out"
 else
   echo "skip  zones.lua (no lua)"
 fi

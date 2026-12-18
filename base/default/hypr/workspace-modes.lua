@@ -84,6 +84,12 @@ local function floating_workspace(id)
   return default_mode == "floating"
 end
 
+-- Whether a workspace is in Floating mode, for the pieces that act only there: window zones
+-- (default/hypr/zones.lua) leave Super + the arrows to tiling on every other workspace.
+function o.workspace_floats(id)
+  return floating_workspace(id)
+end
+
 local function anything_floats()
   if default_mode == "floating" then
     return true
