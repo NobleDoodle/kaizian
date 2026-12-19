@@ -159,7 +159,7 @@ The switcher is bound to the two chords it intentionally replaces:
 | `Up` / `Down` | The nearest window in the row above or below |
 | `Enter` | Go to the selection |
 | `Escape` | Cancel |
-| Release `Alt` | Go to the selection |
+| Release `Alt` | Go to the selection (the panel is gone about 50 ms later) |
 | Move the pointer over a card | Select it (a pointer that only rests there does not) |
 | Click a card | Go to that window |
 | Click outside the panel | Cancel |
@@ -176,6 +176,8 @@ The switcher is bound to the two chords it intentionally replaces:
 
 The selected client is found again by its stable ID before it is focused, so a window that dies mid-switch is skipped. Client-controlled titles are rendered as plain text, and class-based fallback icons accept theme-icon identifiers only. Client shortcut inhibitors are respected, so Alt-Tab stays inside a VM, remote desktop, or game while it owns shortcuts.
 
+**It goes as soon as Alt does.** Releasing Alt picks the selection and closes the switcher, about 50 ms later on the laptop: release binds on `Alt_L` and `Alt_R` in the switcher's submap see it. They are `transparent`, which in Hyprland 0.55 is what lets a release bind fire after another key (Tab) was pressed while Alt was held; Hyprland 0.55 also has no `hl.is_key_down` to poll, which is all the upstream switcher relied on, so there it stayed open. A quick tap of Alt+Tab switches to the previous window and leaves nothing open, also when the release reaches the shell before the opening does. Inside the submap Esc, Enter and the arrow keys ignore modifiers, since Alt is down the whole time.
+
 **It is up at once.** The switcher's layer surface is kept between uses rather than made for each one: parked on the background layer, under every window, empty and taking no input, it moves to the overlay layer when Alt-Tab opens. (It is first made a moment after the shell starts, and again when the switcher opens on another monitor.) Measured on a 1920x1080 laptop (Hyprland 0.55.2, Quickshell 0.3.0), from the IPC call that opens it: the first frame after 23 to 31 ms and every preview in after 45 to 75 ms, where making the surface each time took 35 to 50 ms and 40 to 95 ms. `kaizian-shell shell call kaizian.msn-ctrl switcherStatus x` reports the last opening's figures under `timing`.
 
 ## Capability disclosure
@@ -190,7 +192,7 @@ The service:
 - Reads `decoration:active_opacity`, `decoration:inactive_opacity`, and `decoration:blur:enabled` with one read-only `hyprctl -j --batch` at start, after a config reload, and when the switcher opens.
 - Reads `~/.config/kaizian/shell.json` (and watches it) for two keys on its own bar entry, `altTabOnlyThisWorkspace` and `altTabScratchpads`. It never writes the file.
 - Keeps saved spaces, and the spare ones that make two on every monitor, alive while they are empty, with persistent `hl.workspace_rule` entries set at runtime through `hyprctl eval`. They are built only from workspace numbers and validated connector names, withdrawn when a space is no longer kept, and cleared by the reload when the plugin is disabled.
-- Intentionally replaces the configured `Alt+Tab` and `Alt+Shift+Tab` chords while enabled, with owner-guarded Hyprland Lua callbacks and a temporary switcher submap, bounded Alt-state polling, and coalesced navigation.
+- Intentionally replaces the configured `Alt+Tab` and `Alt+Shift+Tab` chords while enabled, with owner-guarded Hyprland Lua callbacks and a temporary switcher submap, release binds on `Alt_L` and `Alt_R` inside that submap only (plus bounded Alt-state polling where Hyprland offers `hl.is_key_down`, from 0.56), and coalesced navigation.
 - Invokes fixed `kaizian-shell` IPC methods on `kaizian.msn-ctrl`: `advance`, `move`, `commit`, and `cancel` (Alt-Tab), and `activateDisplayed` (the swipe-down gesture).
 - Tears down through one serialized `sh -c` chain (Alt-Tab cleanup, then host cleanup, then exactly one final `hyprctl reload` that restores configured bindings), with no fixed sleep and no independent second cleanup process.
 - Uses `notify-send` only if binding registration fails after bounded retries.
