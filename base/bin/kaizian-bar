@@ -28,10 +28,11 @@ Usage: kaizian bar <command> [args...]
   position [top|bottom|left|right]     Bar position; prints the current one
                                        when given none
   background [opaque|glassy|none|cycle]
-                                       Bar background: glassy shows what is
-                                       behind the bar blurred, cycle steps
-                                       none, glassy, opaque; prints the
-                                       current one when given none
+                                       Bar background: Hyprland blurs behind
+                                       any bar that has one, glassy draws it
+                                       see-through, cycle steps none, glassy,
+                                       opaque; prints the current one when
+                                       given none
   look [transparent|gradient|solid]    How the bar is drawn: transparent has
                                        no background, gradient fades its
                                        background, solid is one color; prints
@@ -306,10 +307,13 @@ cmd_look() {
     gradient)
       commit "$NORMALIZE | .appearance = ((.appearance // {}) | .gradient = true | .gradientBar = true)"
       [[ $(current_background) == "opaque" ]] || cmd_background opaque
+      # The background may already have been opaque with the blur toggle behind.
+      sync_glass || fail "could not change the blur behind the bar"
       echo "Bar look set to gradient" ;;
     solid)
       commit "$NORMALIZE | .appearance = ((.appearance // {}) | .gradientBar = false)"
       [[ $(current_background) == "opaque" ]] || cmd_background opaque
+      sync_glass || fail "could not change the blur behind the bar"
       echo "Bar look set to solid" ;;
   esac
 }
@@ -333,12 +337,18 @@ cmd_transparent() {
 
 # Hyprland blurs behind the bar only while the bar-glassy toggle is on, so it
 # follows the bar background, reloading Hyprland only when it changes. The
-# toggle sits where Hyprland reads it, under XDG_STATE_HOME.
+# toggle sits where Hyprland reads it, under XDG_STATE_HOME. On for every bar
+# that has a background (glassy, and the solid and gradient looks too, as the
+# owner asked on 2026-12-18), and the rule covers the dock with the bar: a
+# floating bar's alpha follows the inactive window opacity, so where it or the
+# dock is translucent what shows through is frosted, as behind Glassy windows.
+# A transparent bar has nothing to blur: the rule skips pixels under 0.3
+# alpha, so the toggle comes off with it.
 sync_glass() {
   local dir="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/toggles/hypr"
   local flag="$dir/bar-glassy.lua"
 
-  if [[ $(current_background) == "glassy" ]]; then
+  if [[ $(current_background) != "none" ]]; then
     [[ ! -f $flag ]] || return 0
     mkdir -p "$dir" && cp "$KAIZIAN_PATH/default/hypr/toggles/bar-glassy.lua" "$flag" || return 1
   else
