@@ -33,7 +33,7 @@ It reaches people three ways, all built from the same packages:
 |---|---|---|---|---|
 | **Done** | Complete | Foundations: Debian port, signed APT repo, `kaizian-hyprbars`, in-tree base, build cache, two alpha releases | — | — |
 | **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk · 2H cut Omarchy dependencies | No Omarchy outside NOTICE and the shim; no dependency on Omarchy's projects or servers; every menu and Settings route works on bare metal |
-| **3** | Next | Kaizian's own packages; wallpapers without generative AI art | 3A Kaizian packages (one lane, split by package) · 3B wallpapers | Every Kaizian file installed and updated by `apt`; no generative AI wallpapers |
+| **3** | Next | Kaizian's own packages; wallpapers without generative AI art | 3A Kaizian packages (one lane, split by package) · 3B wallpapers (done) | Every Kaizian file installed and updated by `apt`; no generative AI wallpapers |
 | **4** | Planned | Floating Mode zones, plugin manager, app forks, human-written copy | 4A Floating Mode · 4B plugin manager · 4C forks · 4D README and landing copy | Each lane's own definition of done |
 | **5** | Planned | New ways in: live session, ISO from the repo | 5B live session · 5C ISO from the repo (done) | Both ways in install the same packages and pass their tests |
 | **6** | Release gate | Hardware validation, 1.0, maintenance | Test matrix · NVIDIA · freeze | Kaizian 1.0 tagged and `stable` frozen |
@@ -204,11 +204,11 @@ Kaizian's own files become packages in the signed repo, so updates and the insta
 - [x] **Republishing a rebuilt package whose version did not change** (2026-12-14, `0122c00`): each package records the commit its version comes from, so a rebuild is the same file (checked: 37 of 37 identical from a later commit) and the publish keeps the archive's copy.
 - **Alpha installs are not migrated** (decided 2026-12-11): 0.1.x alpha installs keep their copied files and are reinstalled from a 1.0-era ISO; no migration installs the first packages on them.
 
-### 3B Wallpapers Without Generative AI Art
+### 3B Wallpapers Without Generative AI Art *(Done)*
 Decided by the owner on 2026-12-13: `kaizian-themes` ships no wallpaper made with generative AI.
-- [ ] Review every background in `themes/` and record where each came from: artist or photographer, source and license.
-- [ ] Remove every image that was made with generative AI or whose origin cannot be confirmed. Replace it with human-made art or photography under a license that allows redistribution, or ship the theme with fewer backgrounds.
-- [ ] Credit each remaining image's artist and license in NOTICE.
+- [x] Review every background in `themes/` and record where each came from: artist or photographer, source and license.
+- [x] Remove every image that was made with generative AI or whose origin cannot be confirmed. Replace it with human-made art or photography under a license that allows redistribution, or ship the theme with fewer backgrounds.
+- [x] Credit each remaining image's artist and license. *(In each theme's `backgrounds/CREDITS.md` and in kaizian-wallpapers' `CREDITS.md`, not in NOTICE.)*
 - *(2026-12-14: removed as AI-generated: kaizian's five (made with an image generator,
   kaizian_assets/wallpapers/prompt.txt), verdant's and scotch's Gemini images and scotch's
   "Amber-Green Painting on Woven Linen". Added from Wikimedia Commons, credited in each theme's
@@ -218,6 +218,12 @@ Decided by the owner on 2026-12-13: `kaizian-themes` ships no wallpaper made wit
   image (2026-12-14): 20 credited, verdant-13-mossy-cascade removed as untraceable. Still open:
   the 74 in kaizian-wallpapers, and retaking the kaizian and verdant previews, which show the old
   images.)*
+- *(2026-12-18: kaizian-wallpapers `v2026.12.17`: every one of Omarchy's uncredited or AI-generated
+  wallpapers replaced with credited photographs, paintings and prints, each credited in its
+  `CREDITS.md` (`408ae55`…`97d2bf8`); tokyo-night's and starship's removed with those themes
+  (`b6b045f`); lumon became b-suite and jade-horse became jade. Kaizian pins the release in
+  `chroot/desktop.sh` (`4814ed9`).)*
+- Follow-up: retake the kaizian and verdant previews, which still show the old images.
 
 **Phase 3 is done when** every Kaizian file is installed by a package, `kaizian-update` updates every Kaizian file, and no wallpaper Kaizian ships is generative AI art.
 
