@@ -25,6 +25,11 @@ Item {
   property bool opened: false
   property bool loading: false
   property bool commitWhenReady: false
+  // A quick tap sends `advance` and, on Alt's release, `commit` as two separate
+  // calls. Should the commit arrive first, it is held this long and applied as
+  // soon as the switcher opens, so a tap never leaves it standing open.
+  readonly property int earlyCommitWindowMs: 400
+  property real earlyCommitAt: 0
   property int pendingDirection: 1
   property int queuedDelta: 0
   property int selectedIndex: -1
@@ -295,7 +300,9 @@ Item {
     root.pointerArmed = false
     root.pendingDirection = Number(direction) < 0 ? -1 : 1
     root.queuedDelta = 0
-    root.commitWhenReady = false
+    root.commitWhenReady = root.earlyCommitAt > 0
+      && Date.now() - root.earlyCommitAt < root.earlyCommitWindowMs
+    root.earlyCommitAt = 0
     root.targetMonitorId = Number(monitor.id)
     root.targetMonitorName = String(monitor.name || "")
     root.targetWorkspaceId = Number(workspace.id)
@@ -394,7 +401,10 @@ Item {
   }
 
   function commit(argument) {
-    if (!root.opened) return
+    if (!root.opened) {
+      root.earlyCommitAt = Date.now()
+      return
+    }
     var numeric = Number(argument)
     var finalDelta = isFinite(numeric) ? Math.trunc(numeric) : 0
     if (root.loading) {

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "kaizian.msn-ctrl",
   "name": "Workspaces",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "author": "NobleDoodle",
   "license": "MIT",
   "description": "A macOS-style overview for Kaizian: your own wallpaper, a frosted strip of spaces, and the active workspace's windows laid out exactly as they are tiled, handed over from and back to the desktop without a flash. Includes the dynamic bar spaces widget and an Alt-Tab switcher with live previews of every window, or of the active workspace alone. Derived from Mission Control by Ryan Macy.",

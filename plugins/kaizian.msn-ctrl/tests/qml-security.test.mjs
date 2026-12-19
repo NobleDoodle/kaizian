@@ -116,3 +116,11 @@ test("the bar focuses spaces in process, from a bounded workspace number", () =>
 test("only a hex window address is spliced into workspace Lua", () => {
   assert.match(overviewQml, /if \(!\/\^\[0-9A-Fa-f\]\{1,16\}\$\/\.test\(address\)\) address = ""/)
 })
+
+test("a commit that arrives before the switcher opens is applied when it does", () => {
+  // `advance` and `commit` are separate IPC calls; on a quick tap the commit can win.
+  assert.match(qml, /function commit\(argument\) \{\s*if \(!root\.opened\) \{\s*root\.earlyCommitAt = Date\.now\(\)\s*return\s*\}/)
+  assert.match(qml,
+    /root\.commitWhenReady = root\.earlyCommitAt > 0\s*&& Date\.now\(\) - root\.earlyCommitAt < root\.earlyCommitWindowMs\s*root\.earlyCommitAt = 0/)
+  assert.match(qml, /readonly property int earlyCommitWindowMs: 400/)
+})

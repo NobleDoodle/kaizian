@@ -79,6 +79,8 @@ test("interpolates only a fixed inventory of validated Lua string literals", () 
     "Alt-Tab: row above",
     "Alt-Tab: row below",
     "Alt-Tab: cancel",
+    "Alt-Tab: release Alt",
+    "function",
     "Alt-Tab: select"
   ])
   for (const script of [apply, cleanup]) {
@@ -106,19 +108,28 @@ test("clamps timing options to bounded values", () => {
 })
 
 test("bind inventory: submap chords plus navigation keys, all handle-tracked", () => {
-  assert.equal((apply.match(/hl\.bind\(/g) || []).length, 10)
-  assert.equal((apply.match(/track\(hl\.bind\(/g) || []).length, 10)
+  assert.equal((apply.match(/hl\.bind\(/g) || []).length, 12)
+  assert.equal((apply.match(/track\(hl\.bind\(/g) || []).length, 12)
   const [insideSubmap, globalPart = ""] = apply.split("\nend)\n")
   const submapBinds = Array.from(
     insideSubmap.matchAll(/track\(hl\.bind\("([^"]+)", function\(\)/g), m => m[1])
   assert.deepEqual(submapBinds,
-    ["ALT + TAB", "ALT + SHIFT + TAB", "LEFT", "RIGHT", "UP", "DOWN", "ESCAPE", "RETURN"])
+    ["ALT + TAB", "ALT + SHIFT + TAB", "LEFT", "RIGHT", "UP", "DOWN", "Alt_L", "Alt_R", "ESCAPE", "RETURN"])
   const globalBinds = Array.from(
     globalPart.matchAll(/track\(hl\.bind\("([^"]+)", function\(\)/g), m => m[1])
   assert.deepEqual(globalBinds, STOCK_CHORDS)
   assert.ok(apply.indexOf("hl.define_submap(submap, function()") > -1)
-  // No modifier release binds and no inhibitor bypass anywhere.
-  assert.doesNotMatch(apply, /release\s*=\s*true/)
+  // Alt is held throughout a switch: the bare navigation keys must ignore modifiers or
+  // they never match (Esc, Enter and the arrows did nothing on Hyprland 0.55).
+  for (const key of ["LEFT", "RIGHT", "UP", "DOWN", "ESCAPE", "RETURN"]) {
+    const bind = insideSubmap.match(new RegExp('track\\(hl\\.bind\\("' + key + '", function\\(\\)[\\s\\S]*?end, \\{([^}]*)\\}'))
+    assert.ok(bind, key)
+    assert.match(bind[1], /ignore_mods = true/, key)
+  }
+  // Release binds only on Alt, only inside the plugin submap; no inhibitor bypass anywhere.
+  assert.equal((insideSubmap.match(/release = true, ignore_mods = true, transparent = true/g) || []).length, 2)
+  assert.equal((apply.match(/release\s*=\s*true/g) || []).length, 2)
+  assert.doesNotMatch(globalPart, /release/)
   assert.doesNotMatch(apply, /dont_inhibit/)
   assert.doesNotMatch(cleanup, /dont_inhibit/)
 })
@@ -126,7 +137,7 @@ test("bind inventory: submap chords plus navigation keys, all handle-tracked", (
 test("every keybind callback is owner-guarded before acting", () => {
   const guardedCallbacks = apply.match(
     /hl\.bind\("[^"]+", function\(\)\s+if not owned\(\) then return end\s+(?:push_advance|move_row|settle|begin)\(/g) || []
-  assert.equal(guardedCallbacks.length, 10)
+  assert.equal(guardedCallbacks.length, 12)
   assert.match(apply, /local function move_row\(direction\)\s+if not live\(\) then return end\s+flush_delta\(\)/)
   assert.match(apply,
     /local function settle\(method, apply_pending\)\s+if not owned\(\) then return end/)
@@ -169,13 +180,28 @@ test("submap reset only ever targets the plugin submap, never foreign ones", () 
     const unbound = Array.from(script.matchAll(/hl\.unbind\("([^"]+)"\)/g), m => m[1])
     assert.deepEqual(unbound, STOCK_CHORDS)
   }
+  // Alt itself is named only by the polling and by the two submap release binds.
   const altLines = apply.split("\n").filter(line => line.includes('"Alt_L"') || line.includes('"Alt_R"'))
-  assert.ok(altLines.length > 0)
-  for (const line of altLines) assert.match(line, /is_key_down/)
+  assert.equal(altLines.length, 3)
+  assert.equal(altLines.filter(line => /is_key_down/.test(line)).length, 1)
+  assert.equal(altLines.filter(line => /^\s+track\(hl\.bind\("Alt_[LR]", function\(\)$/.test(line)).length, 2)
 })
 
-test("polling is the sole Alt-release path and has a maximum lifetime", () => {
+test("Alt's release is seen by submap release binds, and by polling where Hyprland can poll", () => {
   assert.doesNotMatch(apply, /while true|repeat\s/)
+  // Hyprland 0.55 has no hl.is_key_down: calling it killed the watch, and the
+  // switcher stayed open after Alt was released.
+  assert.match(apply, /local can_poll = type\(hl\.is_key_down\) == "function"/)
+  assert.match(apply,
+    /track\(hl\.bind\("Alt_L", function\(\)\s+if not owned\(\) then return end\s+settle\("commit", true\)\s+end, \{ release = true, ignore_mods = true, transparent = true/)
+  assert.match(apply,
+    /track\(hl\.bind\("Alt_R", function\(\)\s+if not owned\(\) then return end\s+settle\("commit", true\)\s+end, \{ release = true, ignore_mods = true, transparent = true/)
+  // Without polling, one timer keeps the same maximum lifetime, for this switch only.
+  assert.match(apply,
+    /if can_poll then\s+hl\.timer\(watch_alt, \{ timeout = poll_ms, type = "oneshot" \}\)\s+else\s+--[^\n]*\n\s+local mine = generation\s+hl\.timer\(function\(\)\s+if live\(\) and generation == mine then settle\("commit", true\) end\s+end, \{ timeout = poll_ms \* max_poll_ticks, type = "oneshot" \}\)\s+end/)
+  assert.match(apply, /generation = generation \+ 1\s+_G\.omission_alt_tab_active = true/)
+  // settle is idempotent: the second path to see the release finds nothing live.
+  assert.match(apply, /local was_active = _G\.omission_alt_tab_active == true[\s\S]*?stop\(\)\s+if was_active and method then/)
   assert.match(apply, /poll_ticks = poll_ticks \+ 1/)
   assert.match(apply, /if poll_ticks >= max_poll_ticks then\s+settle\("commit", true\)/)
   assert.match(apply,
