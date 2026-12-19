@@ -28,6 +28,7 @@ Item {
     // showing keeps its place while it moves to another route.
     if (!(root.opened && panel.shown)) {
       root.anchorRect = root.pickAnchor(payload)
+      root.originRect = root.pickOrigin(payload)
       root.prepareSlide()
     }
 
@@ -71,6 +72,11 @@ Item {
   readonly property bool hotkeyCentered: root.menuConfig.hotkeyCentered !== false
   // { screen, x, y, w, h, edge } in screen pixels, or null for a centered card.
   property var anchorRect: null
+  // The button the card slides out of, as anchorRect: the one it sits by, or
+  // for a centered card the one it was opened from, else the menu button on
+  // the focused screen, which it then travels from to the middle. Null: the
+  // card just appears, as it always did.
+  property var originRect: null
 
   function validAnchor(anchor) {
     return !!anchor && typeof anchor === "object" && typeof anchor.screen === "string"
@@ -87,9 +93,20 @@ Item {
     return root.validAnchor(found) ? found : null
   }
 
+  function pickOrigin(payload) {
+    if (root.anchorRect) return root.anchorRect
+    if (payload.mode === "select" || payload.mode === "input" || payload.mode === "keybindings") return null
+    if (root.validAnchor(payload.anchor)) return payload.anchor
+    var monitor = Hyprland.focusedMonitor
+    var found = monitor ? MenuAnchors.on(monitor.name) : null
+    return root.validAnchor(found) ? found : null
+  }
+
   function prepareSlide() {
     slideAnimation.stop()
-    slideFrame.slide = root.anchorRect && Style.duration(1) > 0 ? 0 : 1
+    // Out to the middle is a longer way than out beside the button.
+    slideAnimation.duration = Style.duration(root.anchorRect ? 220 : 300)
+    slideFrame.slide = root.originRect && Style.duration(1) > 0 ? 0 : 1
   }
 
   property string fontFamily: Style.font.menuFamily
@@ -1564,9 +1581,12 @@ Item {
     onShownChanged: if (!shown) { cardTop = -1; maxRowsHeight = -1 }
     onTargetScreenChanged: { cardTop = -1; maxRowsHeight = -1 }
 
+    // The screen dims behind a centered card only, as the card comes in; a
+    // card beside its button leaves the screen as it is.
     Rectangle {
       anchors.fill: parent
       color: root.scrim
+      opacity: panel.anchor ? 0 : slideFrame.slide
     }
 
     MouseArea {
@@ -1590,18 +1610,30 @@ Item {
       property: "slide"
       from: 0
       to: 1
-      duration: Style.duration(220)
       easing.type: Easing.OutCubic
     }
 
     Item {
       id: slideFrame
       property real slide: 1
-      readonly property string edge: panel.anchorEdge
-      readonly property int line: edge === "top" ? panel.anchor.y + panel.anchor.h
-        : edge === "bottom" ? panel.anchor.y
-        : edge === "left" ? panel.anchor.x + panel.anchor.w
-        : edge === "right" ? panel.anchor.x : 0
+      // The button the card comes from, on this screen.
+      readonly property var origin: root.originRect
+        && (!panel.targetScreen || String(panel.targetScreen.name) === root.originRect.screen) ? root.originRect : null
+      readonly property string edge: origin ? origin.edge : ""
+      readonly property int line: edge === "top" ? origin.y + origin.h
+        : edge === "bottom" ? origin.y
+        : edge === "left" ? origin.x + origin.w
+        : edge === "right" ? origin.x : 0
+      // Where the card starts, in the panel: just behind the line, across
+      // from the button.
+      readonly property real startX: edge === "left" ? line - card.width
+        : edge === "right" ? line
+        : edge !== "" ? panel.clampAlong(origin.x + origin.w / 2 - card.width / 2, card.width, panel.width)
+        : panel.cardX
+      readonly property real startY: edge === "top" ? line - card.height
+        : edge === "bottom" ? line
+        : edge !== "" ? panel.clampAlong(origin.y + origin.h / 2 - card.height / 2, card.height, panel.height)
+        : panel.effectiveCardTop
       x: edge === "left" ? line : 0
       y: edge === "top" ? line : 0
       width: edge === "left" ? panel.width - line : edge === "right" ? line : panel.width
@@ -1610,18 +1642,13 @@ Item {
 
       BorderSurface {
         id: card
-        readonly property int restX: panel.cardX - slideFrame.x
-        readonly property int restY: panel.effectiveCardTop - slideFrame.y
         readonly property real away: 1 - slideFrame.slide
         width: root.cardWidth
         height: Math.min(root.cardHeight, panel.bottomLimit - panel.effectiveCardTop)
         radius: root.cornerRadius
-        x: slideFrame.edge === "left" ? restX - away * (restX + width)
-          : slideFrame.edge === "right" ? restX + away * (slideFrame.width - restX)
-          : restX
-        y: slideFrame.edge === "top" ? restY - away * (restY + height)
-          : slideFrame.edge === "bottom" ? restY + away * (slideFrame.height - restY)
-          : restY
+        // From the start to where it rests: beside the button, or the middle.
+        x: Math.round(panel.cardX + away * (slideFrame.startX - panel.cardX)) - slideFrame.x
+        y: Math.round(panel.effectiveCardTop + away * (slideFrame.startY - panel.effectiveCardTop)) - slideFrame.y
         color: root.background
         borderSpec: root.borderSpec
         padding: root.contentMargin
