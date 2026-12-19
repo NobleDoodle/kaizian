@@ -195,7 +195,7 @@ PRESETS = [
                 ],
             },
         },
-        "dock": {"enabled": True, "position": "left", "mode": "panel", "visibility": "always", "iconSize": 42, "showLauncher": True},
+        "dock": {"enabled": True, "position": "left", "mode": "panel", "visibility": "always", "iconSize": 42, "showLauncher": True, "launcherAtEnd": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
     },
     {
@@ -433,6 +433,7 @@ def normalized_layout(raw):
             "visibility": vis if vis in ("always", "intellihide", "autohide") else "intellihide",
             "iconSize": icon_size,
             "showLauncher": dock.get("showLauncher", True) is not False,
+            "launcherAtEnd": dock.get("launcherAtEnd") is True,
             "onFloating": dock.get("onFloating") is True,
             "pinned": normalized_pinned(dock.get("pinned")),
         },
@@ -602,6 +603,10 @@ def cmd_dock(field, value):
         if val not in ("true", "false"):
             sys.exit(2)
         d["showLauncher"] = (val == "true")
+    elif field == "launcher-at-end":
+        if val not in ("true", "false"):
+            sys.exit(2)
+        d["launcherAtEnd"] = (val == "true")
     else:
         print(f"kaizian-layout: unknown dock option '{field}'", file=sys.stderr)
         sys.exit(2)

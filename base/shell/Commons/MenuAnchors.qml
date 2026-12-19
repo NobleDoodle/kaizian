@@ -13,10 +13,12 @@ Singleton {
   property var entries: []
 
   // rank orders the buttons for a hotkey: the bar's (0) before the dock's (1).
-  function add(item, edge, rank) {
+  // surface: the bar or dock the button sits on (default: the button's whole
+  // window); the menu keeps its gap from that surface's edge.
+  function add(item, edge, rank, surface) {
     if (!item) return
     var next = entries.filter(function(entry) { return entry.item !== item })
-    next.push({ item: item, edge: edge, rank: Number(rank) || 0 })
+    next.push({ item: item, edge: edge, rank: Number(rank) || 0, surface: surface || null })
     next.sort(function(a, b) { return a.rank - b.rank })
     entries = next
   }
@@ -28,7 +30,7 @@ Singleton {
   // The item's rectangle on its screen, in the screen's logical pixels, and
   // the edge it sits against: what the menu's open payload carries as anchor.
   // Null when the item has no window on a screen, or is not showing.
-  function rect(item, edge) {
+  function rect(item, edge, surface) {
     root.refreshReserved()
     if (!item || !item.visible || item.width <= 0 || item.height <= 0) return null
     var win = item.QsWindow ? item.QsWindow.window : null
@@ -56,11 +58,19 @@ Singleton {
     var wy = start(a.top, a.bottom, win.height, screen.height, m.top || 0, m.bottom || 0, reserved[1])
     var side = String(typeof edge === "function" ? edge() : (edge || "top"))
     if (["top", "bottom", "left", "right"].indexOf(side) < 0) side = "top"
+    // line: the inner edge of the bar or dock (its surface, or else the whole
+    // window), facing away from the screen edge, where the menu's gap starts.
+    var sx = wx, sy = wy, sw = win.width, sh = win.height
+    if (surface && surface.mapToItem && surface.visible !== false) {
+      var sp = surface.mapToItem(win.contentItem, 0, 0)
+      sx = wx + sp.x; sy = wy + sp.y; sw = surface.width; sh = surface.height
+    }
+    var line = side === "top" ? sy + sh : side === "bottom" ? sy : side === "left" ? sx + sw : sx
     return {
       screen: String(screen.name),
       x: Math.round(wx + point.x), y: Math.round(wy + point.y),
       w: Math.round(item.width), h: Math.round(item.height),
-      edge: side
+      edge: side, line: Math.round(line)
     }
   }
 
@@ -105,7 +115,7 @@ Singleton {
   // The first button showing on the named screen, by rank.
   function on(screenName) {
     for (var i = 0; i < entries.length; i++) {
-      var r = rect(entries[i].item, entries[i].edge)
+      var r = rect(entries[i].item, entries[i].edge, entries[i].surface)
       if (r && r.screen === String(screenName)) return r
     }
     return null

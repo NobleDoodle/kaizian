@@ -177,6 +177,14 @@ Ui.SectionBody {
       checked: page.dockCfg.showLauncher !== false
       onRequested: function(next) { page.app.run(["layout", "dock", "show-launcher", next ? "true" : "false"]) }
     }
+
+    Ui.SwitchRow {
+      visible: !dockGroup.searchEmpty && page.dockUsed && page.dockCfg.showLauncher !== false
+      label: "Launcher at the end"
+      description: "Put the launcher button after the apps (at the far end of a panel), as in Ubuntu."
+      checked: page.dockCfg.launcherAtEnd === true
+      onRequested: function(next) { page.app.run(["layout", "dock", "launcher-at-end", next ? "true" : "false"]) }
+    }
   }
 
   Ui.SettingGroup {

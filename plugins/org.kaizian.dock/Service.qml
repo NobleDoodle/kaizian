@@ -54,6 +54,7 @@ Item {
   readonly property string dockVisibility: dockConfig.visibility
   readonly property int dockIconSize: dockConfig.iconSize
   readonly property bool showLauncher: dockConfig.showLauncher
+  readonly property bool launcherAtEnd: dockConfig.launcherAtEnd === true
   readonly property bool taskbarShowLabels: taskbarConfig.showLabels === true
   readonly property int taskbarIconSize: taskbarConfig.iconSize
 

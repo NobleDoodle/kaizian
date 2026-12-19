@@ -308,10 +308,12 @@ Item {
       readonly property var origin: root.originRect
         && (!panel.targetScreen || String(panel.targetScreen.name) === root.originRect.screen) ? root.originRect : null
       readonly property string edge: origin ? origin.edge : ""
-      readonly property int line: edge === "top" ? origin.y + origin.h
+      readonly property int line: !origin ? 0
+        : isFinite(origin.line) ? origin.line
+        : edge === "top" ? origin.y + origin.h
         : edge === "bottom" ? origin.y
         : edge === "left" ? origin.x + origin.w
-        : edge === "right" ? origin.x : 0
+        : origin.x
       function along(start, size, length) {
         return Math.max(Style.gapsOut, Math.min(Math.round(start), length - Style.gapsOut - size))
       }

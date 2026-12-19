@@ -278,7 +278,7 @@ Item {
     // Read from the anchor itself, not anchoredTop, whose other cases follow
     // the card's height, which this feeds.
     var top = panel.cardTop >= 0 ? panel.cardTop
-      : panel.anchorEdge === "top" ? panel.anchor.y + panel.anchor.h + panel.anchorGap : Style.gapsOut
+      : panel.anchorEdge === "top" ? panel.anchorLine + panel.anchorGap : Style.gapsOut
     var available = panel.bottomLimit - top - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
     // The starting menu sets the ceiling along with the offset: drilling into
     // a longer submenu scrolls behind the fold instead of growing the card.
@@ -1567,10 +1567,18 @@ Item {
       var high = length - Style.gapsOut - (vertical ? reserved[3] : reserved[2]) - size
       return Math.max(low, Math.min(Math.round(start), high))
     }
+    // The inner edge of the button's bar or dock, where the gap starts: the
+    // anchor's line, or the button's own edge from a sender that has none.
+    readonly property int anchorLine: !anchor ? 0
+      : isFinite(anchor.line) ? anchor.line
+      : anchorEdge === "top" ? anchor.y + anchor.h
+      : anchorEdge === "bottom" ? anchor.y
+      : anchorEdge === "left" ? anchor.x + anchor.w
+      : anchor.x
     readonly property int bottomLimit: anchorEdge === "bottom"
-      ? anchor.y - anchorGap : height - Style.gapsOut
+      ? anchorLine - anchorGap : height - Style.gapsOut
     readonly property int anchoredTop: {
-      if (anchorEdge === "top") return anchor.y + anchor.h + anchorGap
+      if (anchorEdge === "top") return anchorLine + anchorGap
       if (anchorEdge === "bottom") return Math.max(Style.gapsOut, bottomLimit - root.cardHeight)
       if (anchorEdge === "left" || anchorEdge === "right")
         return root.alignToBar ? Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
@@ -1579,8 +1587,8 @@ Item {
     }
     readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : anchoredTop
     readonly property int cardX: {
-      if (anchorEdge === "left") return anchor.x + anchor.w + anchorGap
-      if (anchorEdge === "right") return anchor.x - anchorGap - root.cardWidth
+      if (anchorEdge === "left") return anchorLine + anchorGap
+      if (anchorEdge === "right") return anchorLine - anchorGap - root.cardWidth
       if (anchorEdge === "top" || anchorEdge === "bottom")
         return root.alignToBar ? Math.round((width - root.cardWidth) / 2)
           : clampAlong(anchor.x + anchor.w / 2 - root.cardWidth / 2, root.cardWidth, width)
@@ -1636,10 +1644,12 @@ Item {
       readonly property var origin: root.originRect
         && (!panel.targetScreen || String(panel.targetScreen.name) === root.originRect.screen) ? root.originRect : null
       readonly property string edge: origin ? origin.edge : ""
-      readonly property int line: edge === "top" ? origin.y + origin.h
+      readonly property int line: !origin ? 0
+        : isFinite(origin.line) ? origin.line
+        : edge === "top" ? origin.y + origin.h
         : edge === "bottom" ? origin.y
         : edge === "left" ? origin.x + origin.w
-        : edge === "right" ? origin.x : 0
+        : origin.x
       // Where the card starts, in the panel: just behind the line, across
       // from the button.
       readonly property real startX: edge === "left" ? line - card.width
