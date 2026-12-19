@@ -13,8 +13,8 @@ hl.layer_rule({ match = { namespace = "^(kaizian-menu|kaizian-image-selector|kai
 
 -- The menu card is as see-through as the windows (Style.surfaceOpacity), so
 -- what shows through it is blurred like what shows through a window, whenever
--- blur is on. ignore_alpha keeps the dimmed backdrop of a centered menu
--- (half see-through) clear; Glassy windows lowers it to frost that too.
+-- blur is on (Settings > Effects > Blur). ignore_alpha keeps the dimmed
+-- backdrop of a centered menu (half see-through) clear.
 hl.layer_rule({ match = { namespace = "kaizian-menu" }, blur = true, ignore_alpha = 0.6 })
 
 -- A boot intro hands the desktop between OWE's video layer and the shell's

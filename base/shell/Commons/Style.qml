@@ -388,12 +388,11 @@ QtObject {
   property bool reduceMotion: false
 
   // How see-through windows are, for shell surfaces that sit among them like
-  // the Kaizian menu: Hyprland's active window opacity (Settings > Windows),
-  // or Glassy windows' 0.75 (default/hypr/toggles/window-glassy.lua), whose
-  // blur rule covers those surfaces too. 1 is opaque.
+  // the Kaizian menu: Hyprland's active window opacity (Settings > Windows).
+  // 1 is opaque. Whether what shows through is blurred is Hyprland's blur
+  // switch (Settings > Effects > Blur).
   property real windowOpacity: 1
-  property bool windowGlassy: false
-  readonly property real surfaceOpacity: windowGlassy ? Math.min(windowOpacity, 0.75) : windowOpacity
+  readonly property real surfaceOpacity: windowOpacity
 
   function duration(ms) {
     return reduceMotion ? 0 : ms
@@ -407,9 +406,6 @@ QtObject {
   property bool fontResolvePending: false
 
   function refresh() {
-    // A watch on a file that is not there yet may miss its creation; every
-    // reload, which the toggle causes, looks again.
-    if (windowGlassyToggle) windowGlassyToggle.reload()
     if (hyprctlProc.running) {
       refreshPending = true
       return
@@ -617,17 +613,6 @@ QtObject {
       reload()
       refreshTimer.restart()
     }
-  }
-
-  // `kaizian toggle window-glassy` creates/removes this flag file, then
-  // Hyprland reloads (configreloaded refreshes the opacity above).
-  property FileView windowGlassyToggle: FileView {
-    path: Quickshell.env("HOME") + "/.local/state/kaizian/toggles/hypr/window-glassy.lua"
-    watchChanges: true
-    printErrors: false
-    onLoaded: root.windowGlassy = true
-    onLoadFailed: root.windowGlassy = false
-    onFileChanged: reload()
   }
 
   Component.onCompleted: {
