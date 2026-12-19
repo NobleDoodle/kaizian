@@ -41,10 +41,31 @@ test("the space strip spans the screen over a cached blur of the wallpaper", () 
 })
 
 test("windows move from their real place to the tiled stage, bare and rounded", () => {
-  assert.match(stage, /windowCell\.realRect\.x\s*\+ \(windowCell\.targetRect\.x - windowCell\.realRect\.x\) \* root\.revealProgress/)
+  assert.match(stage, /windowCell\.realRect\.x\s*\+ \(windowCell\.targetRect\.x \+ windowCell\.carryX - windowCell\.realRect\.x\)\s*\* root\.revealProgress/)
   assert.match(stage, /ClippingRectangle \{[\s\S]*?color: "transparent"/)
   assert.match(stage, /colors: windowCell\.focusedWindow \? root\.activeBorderColors : root\.inactiveBorderColors/)
   assert.doesNotMatch(stage, /id: previewFrame|chromeHeight|root\.cellWidth/)
+})
+
+test("a floating space fans its overlapping windows out, and cards glide to new places", () => {
+  // Only on a space in Floating mode; laid out by the tested model.
+  assert.match(qml, /readonly property var fanLayout: \{[\s\S]*?var floating = WindowModel\.isFloatingSpace\(toplevels\)[\s\S]*?WindowModel\.fanOutRects\(rects, \{[\s\S]*?enabled: floating/)
+  // Keyed by address from the list the layout was made from: a card rebuilt
+  // before the layout is redone never takes another window's place.
+  assert.match(qml, /var key = String\(windows\[j\]\.address \|\| ""\)\s*if \(key && layout\.rects\[j\]\) byAddress\[key\] = layout\.rects\[j\]/)
+  assert.match(qml, /function targetRectFor\(window\) \{[\s\S]*?root\.fanLayout\.byAddress\[key\][\s\S]*?root\.cardPlaces\[key\][\s\S]*?root\.stageRect\(root\.realRect\(window\.toplevel\)\)/)
+  // Re-laid rows keep the order the cards stand in, once the overview is up.
+  assert.match(qml, /standing\.push\(root\.stageReady && standingKey \? \(root\.cardPlaces\[standingKey\] \|\| null\) : null\)/)
+  assert.match(qml, /orderRects: standing/)
+  assert.match(stage, /readonly property var targetRect: windowCell\.realRect\s*\? root\.targetRectFor\(windowCell\.modelData\) : null/)
+  assert.doesNotMatch(stage, /fanLayout\.rects\[index\]/)
+  // The arrow keys move over the cards as they stand.
+  assert.match(qml, /WindowModel\.spatialNeighborIndex\(\s*root\.targetRects\(\)/)
+  // After the reveal, a new target is reached by a glide, not a jump; during it, never.
+  assert.match(stage, /onTargetRectChanged: \{\s*if \(root\.stageReady && !root\.closing && windowCell\.shownTarget\) \{/)
+  assert.match(stage, /var earlier = windowCell\.placeKey \? root\.cardPlaces\[windowCell\.placeKey\] : null\s*if \(earlier && root\.stageReady && !root\.closing\) windowCell\.glideFrom\(earlier\)/)
+  assert.match(stage, /id: carryMotion[\s\S]*?property: "carryHeight"; to: 0/)
+  assert.match(qml, /root\.windows = \[\]\s*root\.cardPlaces = \(\{\}\)/)
 })
 
 test("previews refresh off the 30 fps beat, live only at the hand-over ends", () => {

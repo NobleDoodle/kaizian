@@ -5,10 +5,10 @@ import { test } from "node:test"
 const root = new URL("../", import.meta.url)
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"))
 
-test("manifest publishes the Workspaces v1.4.1 plugin", () => {
+test("manifest publishes the Workspaces v1.5.0 plugin", () => {
   assert.equal(manifest.schemaVersion, 1)
   assert.equal(manifest.id, "kaizian.msn-ctrl")
-  assert.equal(manifest.version, "1.4.1")
+  assert.equal(manifest.version, "1.5.0")
   assert.deepEqual(manifest.kinds, ["overlay", "service", "bar-widget"])
   assert.equal(manifest.keepLoaded, true)
   assert.equal(manifest.barWidget.defaultSection, "left")

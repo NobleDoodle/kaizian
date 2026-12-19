@@ -20,7 +20,9 @@ const exported = [
   "nextGridIndex", "nextFreeWorkspaceId", "moveArrayValue", "reassignPlan",
   "removalNeighbor", "remapWorkspaceIds", "normalizedSpaceName",
   "remapSpaceNames", "spaceCardIndexAt", "shortenedTitle",
-  "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "DEFAULT_BAR_STYLE", "DEFAULT_BAR_SPACES_MODE", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "MIN_SPACES", "isSpaceId", "spaceBlock", "spaceSlot", "normalizedSpaceIds", "keptSpaces", "keptSpacesLua", "hyprBorderGradient", "hyprGradientLine", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion"
+  "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "DEFAULT_BAR_STYLE", "DEFAULT_BAR_SPACES_MODE", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "MIN_SPACES", "isSpaceId", "spaceBlock", "spaceSlot", "normalizedSpaceIds", "keptSpaces", "keptSpacesLua", "hyprBorderGradient", "hyprGradientLine", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion",
+  "FLOATING_WORKSPACE_TAG", "hasTag", "isFloatingSpace", "copyRect", "overlapAmount",
+  "rectsOverlap", "spreadRects", "rectsBounds", "clamp", "fitRects", "rowRects", "fanOutRects"
 ]
 
 const source = readFileSync(modelUrl, "utf8")
@@ -616,4 +618,165 @@ test("each style moves its side of the switch as Hyprland's controller does", ()
   assert.deepEqual(m("slidevert left", true, true, 1920, 1080, 0), { fromX: -1920, fromY: 0, toX: 0, toY: 0, fromAlpha: 1, toAlpha: 1 })
   assert.deepEqual(m("slide right", false, false, 1920, 1080, 0), { fromX: 0, fromY: 0, toX: -1920, toY: 0, fromAlpha: 1, toAlpha: 1 })
   assert.deepEqual(m("slide x%", true, true, 100, 100, "g"), { fromX: 100, fromY: 0, toX: 0, toY: 0, fromAlpha: 1, toAlpha: 1 })
+})
+
+
+// ------------------------------------------- floating spaces fan out
+
+const stage = { x: 0, y: 0, width: 1500, height: 800 }
+const rect = (x, y, width, height) => ({ x, y, width, height })
+const cascade = n => Array.from({ length: n }, (_, i) => rect(300 + 30 * i, 100 + 30 * i, 600, 400))
+const inside = (r, area) => r.x >= area.x - 1e-6 && r.y >= area.y - 1e-6
+  && r.x + r.width <= area.x + area.width + 1e-6 && r.y + r.height <= area.y + area.height + 1e-6
+
+test("a floating space is known by the tag every window on it carries", () => {
+  const tagged = tags => ({ lastIpcObject: { tags } })
+  assert.equal(model.FLOATING_WORKSPACE_TAG, "kaizian-floating-workspace")
+  assert.equal(model.hasTag(tagged(["kaizian-floating-workspace"]), model.FLOATING_WORKSPACE_TAG), true)
+  // A dynamic tag comes with a trailing star.
+  assert.equal(model.hasTag(tagged(["terminal*", "kaizian-floating-workspace*"]), model.FLOATING_WORKSPACE_TAG), true)
+  assert.equal(model.hasTag(tagged(["kaizian-floating-workspace-not"]), model.FLOATING_WORKSPACE_TAG), false)
+  assert.equal(model.hasTag(null, model.FLOATING_WORKSPACE_TAG), false)
+  // One tagged window is enough: one snapped into a zone loses the tag.
+  assert.equal(model.isFloatingSpace([tagged(["terminal*"]), tagged(["kaizian-floating-workspace"])]), true)
+  assert.equal(model.isFloatingSpace([tagged([]), tagged(["terminal*"])]), false)
+  assert.equal(model.isFloatingSpace(null), false)
+})
+
+test("overlap needs more than the tolerance on both axes", () => {
+  assert.deepEqual(model.overlapAmount(rect(0, 0, 100, 100), rect(50, 80, 100, 100)), { x: 50, y: 20 })
+  assert.equal(model.rectsOverlap([rect(0, 0, 100, 100), rect(50, 50, 100, 100)]), true)
+  // Tiled windows touch, or sit a gap apart: not an overlap.
+  assert.equal(model.rectsOverlap([rect(0, 0, 100, 100), rect(100, 0, 100, 100)]), false)
+  assert.equal(model.rectsOverlap([rect(0, 0, 100, 100), rect(99.5, 0, 100, 100)]), false)
+  assert.equal(model.rectsOverlap([rect(0, 0, 100, 100), rect(90, 0, 100, 100)], 20), false)
+  assert.equal(model.rectsOverlap([rect(0, 0, 100, 100), null, rect(50, 50, 10, 10)]), true)
+  assert.equal(model.rectsOverlap([]), false)
+})
+
+test("nothing moves where nothing overlaps, or on a space that is not floating", () => {
+  const apart = [rect(0, 0, 600, 400), rect(700, 0, 600, 400)]
+  const none = model.fanOutRects(apart, stage, { gap: 16 })
+  assert.equal(none.fanned, false)
+  assert.equal(none.mode, "none")
+  assert.deepEqual(none.rects, apart)
+  assert.notEqual(none.rects[0], apart[0], "a copy, never the caller's objects")
+  const tiled = model.fanOutRects(cascade(3), stage, { enabled: false, gap: 16 })
+  assert.equal(tiled.fanned, false)
+  assert.deepEqual(tiled.rects, cascade(3))
+  assert.equal(model.fanOutRects(cascade(3), null).fanned, false)
+  assert.equal(model.fanOutRects(cascade(3), { x: 0, y: 0, width: 0, height: 10 }).fanned, false)
+})
+
+test("two overlapping windows spread apart from where they are", () => {
+  const pair = [rect(200, 100, 600, 400), rect(500, 250, 600, 400), rect(1250, 600, 200, 150)]
+  const out = model.fanOutRects(pair, stage, { gap: 16 })
+  assert.equal(out.fanned, true)
+  assert.equal(out.mode, "spread")
+  assert.equal(model.rectsOverlap(out.rects, 0), false)
+  for (const r of out.rects) assert.ok(inside(r, stage), JSON.stringify(r))
+  // They overlapped least top to bottom, so they part that way, the first above.
+  assert.ok(out.rects[0].y + out.rects[0].height <= out.rects[1].y)
+  // Shrunk only as much as the stage needs, all by one scale.
+  assert.ok(out.scale < 1 && out.scale > 0.9, String(out.scale))
+  for (let i = 0; i < pair.length; i++)
+    assert.ok(Math.abs(out.rects[i].width / pair[i].width - out.scale) < 1e-9)
+})
+
+test("a pile goes into centred rows, in the order the windows stand", () => {
+  const out = model.fanOutRects(cascade(5), stage, { gap: 16 })
+  assert.equal(out.mode, "rows")
+  assert.equal(model.rectsOverlap(out.rects, 0), false)
+  for (const r of out.rects) assert.ok(inside(r, stage), JSON.stringify(r))
+  // Three on top, two below, each row left to right as they were.
+  const rowOf = r => (r.y < 300 ? 0 : 1)
+  assert.deepEqual(out.rects.map(rowOf), [0, 0, 0, 1, 1])
+  assert.ok(out.rects[0].x < out.rects[1].x && out.rects[1].x < out.rects[2].x)
+  assert.ok(out.rects[3].x < out.rects[4].x)
+  // The shorter row is centred under the longer one.
+  const rowMiddle = (a, b) => (a.x + b.x + b.width) / 2
+  assert.ok(Math.abs(rowMiddle(out.rects[3], out.rects[4]) - rowMiddle(out.rects[0], out.rects[2])) < 1e-6)
+  assert.ok(out.scale > 0.8 && out.scale < 0.85, String(out.scale))
+})
+
+test("windows are never enlarged: a small pile keeps its size", () => {
+  const small = [rect(600, 300, 200, 150), rect(620, 320, 200, 150)]
+  const out = model.fanOutRects(small, stage, { gap: 10 })
+  assert.equal(out.fanned, true)
+  assert.equal(out.scale, 1)
+  assert.equal(out.rects[0].width, 200)
+  assert.equal(model.rectsOverlap(out.rects, 0), false)
+})
+
+test("the spread gives way to rows when it would shrink windows too far", () => {
+  const out = model.fanOutRects(cascade(4), stage, { gap: 16, preferSpread: 0.85 })
+  assert.equal(out.mode, "rows")
+  // Asked to keep windows in place at any size, the spread is used.
+  const kept = model.fanOutRects(cascade(4), stage, { gap: 16, preferSpread: 0 })
+  assert.equal(kept.mode, "spread")
+  assert.equal(model.rectsOverlap(kept.rects, 0), false)
+  // A spread that does not settle in its rounds is never used.
+  const hurried = model.fanOutRects(cascade(6), stage, { gap: 16, rounds: 1, preferSpread: 0 })
+  assert.equal(hurried.mode, "rows")
+})
+
+test("windows with one centre part deterministically, and nulls stay null", () => {
+  const same = [rect(100, 100, 300, 200), null, rect(100, 100, 300, 200)]
+  const once = model.fanOutRects(same, stage, { gap: 8, preferSpread: 0 })
+  const again = model.fanOutRects(same, stage, { gap: 8, preferSpread: 0 })
+  assert.deepEqual(once, again)
+  assert.equal(once.rects[1], null)
+  assert.equal(model.rectsOverlap(once.rects, 0), false)
+  // 300 by 200 on one spot: they overlap least top to bottom, so they part that
+  // way, the later one below; a square pair parts sideways, the later one right.
+  assert.ok(once.rects[0].y + once.rects[0].height <= once.rects[2].y)
+  const square = model.spreadRects([rect(100, 100, 200, 200), rect(100, 100, 200, 200)], 0)
+  assert.ok(square.rects[0].x < square.rects[1].x)
+  assert.equal(square.rects[0].y, square.rects[1].y)
+  const rows = model.rowRects(same, stage, 8)
+  assert.equal(rows.rects[1], null)
+})
+
+test("the pieces: spreading, bounds, clamping, fitting and rows", () => {
+  const spread = model.spreadRects([rect(0, 0, 100, 100), rect(10, 50, 100, 100)], 0)
+  assert.equal(spread.settled, true)
+  assert.equal(model.rectsOverlap(spread.rects, 0), false)
+  assert.equal(model.spreadRects([rect(0, 0, 10, 10), rect(20, 0, 10, 10)], 0).settled, true)
+  // Asked for more room than a round gives, it reports what it reached.
+  const short = model.spreadRects(cascade(6), 16, 1)
+  assert.equal(typeof short.settled, "boolean")
+  assert.equal(model.rectsBounds([]), null)
+  assert.deepEqual(model.rectsBounds([null, rect(10, 20, 30, 40), rect(0, 50, 5, 5)]),
+    { x: 0, y: 20, width: 40, height: 40 })
+  assert.equal(model.clamp(5, 0, 10), 5)
+  assert.equal(model.clamp(-5, 0, 10), 0)
+  assert.equal(model.clamp(50, 0, 10), 10)
+  assert.equal(model.clamp(3, 10, 0), 5, "an empty range keeps the middle")
+  assert.deepEqual(model.fitRects([], stage), { rects: [], scale: 1 })
+  // A box that fits is only moved back inside, never scaled.
+  const moved = model.fitRects([rect(-100, 0, 200, 100)], stage)
+  assert.equal(moved.scale, 1)
+  assert.deepEqual(moved.rects[0], rect(0, 0, 200, 100))
+  // One too wide is shrunk to the stage and centred where it was.
+  const shrunk = model.fitRects([rect(0, 300, 3000, 200), null], stage)
+  assert.equal(shrunk.scale, 0.5)
+  assert.deepEqual(shrunk.rects[0], rect(0, 350, 1500, 100))
+  assert.equal(shrunk.rects[1], null)
+  assert.deepEqual(model.rowRects([], stage, 10), { rects: [], scale: 1 })
+  assert.equal(model.copyRect(null), null)
+})
+
+test("rows laid out again follow where the cards stand, so none swaps sides", () => {
+  // Three cascaded windows, then the one between the other two goes.
+  const real = [rect(410, 173, 1100, 734), rect(446, 209, 1100, 734)]
+  const byReal = model.fanOutRects(real, stage, { gap: 16 })
+  assert.equal(byReal.mode, "rows")
+  assert.ok(byReal.rects[0].x < byReal.rects[1].x, "by the real places the first is on the left")
+  // On screen the second card stood on the left: it stays there.
+  const standing = [rect(900, 300, 400, 260), rect(100, 300, 400, 260)]
+  const kept = model.fanOutRects(real, stage, { gap: 16, orderRects: standing })
+  assert.ok(kept.rects[1].x < kept.rects[0].x)
+  // A window with no place yet (a null) is ordered by its own rect.
+  const mixed = model.rowRects(real, stage, 16, [null, rect(-500, 0, 10, 10)])
+  assert.ok(mixed.rects[1].x < mixed.rects[0].x)
 })
