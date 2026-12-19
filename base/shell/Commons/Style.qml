@@ -393,6 +393,11 @@ QtObject {
   // switch (Settings > Effects > Blur).
   property real windowOpacity: 1
   readonly property real surfaceOpacity: windowOpacity
+  // Hyprland's blur switch (Settings > Effects > Blur). The bar and the dock
+  // draw see-through enough for it to show (blurredSurfaceOpacity) while it is
+  // on: behind a nearly solid surface the frost cannot be seen.
+  property bool blurEnabled: false
+  readonly property real blurredSurfaceOpacity: 0.72
 
   function duration(ms) {
     return reduceMotion ? 0 : ms
@@ -455,6 +460,8 @@ QtObject {
         if (json.option === "decoration:rounding") applyRoundingOption(json)
         else if (json.option === "general:gaps_out") applyGapsOutOption(json)
         else if (json.option === "animations:enabled") root.reduceMotion = json.bool === false
+        else if (json.option === "decoration:blur:enabled")
+          root.blurEnabled = json.bool === true || Number(json.int) === 1
         else if (json.option === "decoration:active_opacity" && isFinite(json.float))
           root.windowOpacity = Math.max(0.3, Math.min(1, Number(json.float)))
       } catch (e) {
@@ -528,7 +535,7 @@ QtObject {
 
   property Process hyprctlProc: Process {
     id: hyprctlProc
-    command: ["hyprctl", "-j", "--batch", "getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled ; getoption decoration:active_opacity"]
+    command: ["hyprctl", "-j", "--batch", "getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled ; getoption decoration:active_opacity ; getoption decoration:blur:enabled"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyBatchOptionsJson(text)
