@@ -1,22 +1,11 @@
 # The launchers a fresh install gets, by file name in applications/ without
-# .desktop.
+# .desktop. No web apps: the web app launchers in applications/ ship for
+# anyone who wants them, and a fresh install starts without them.
 Activity Monitor
-ChatGPT
-Discord
 foot
 Game Vibes
-Google Contacts
-Google Maps
-Google Messages
-Google Photos
 Herdr
-Netflix
 kaizian-agent
 kaizian-browser
 kaizian-launch-editor
 kaizian-terminal
-Spotify
-WhatsApp
-X
-YouTube
-Zoom
