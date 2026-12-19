@@ -127,6 +127,12 @@ Before writing ANY window rules, you MUST fetch the current documentation from t
 
 DO NOT rely on cached or memorized window rule syntax. The format has changed multiple times and using outdated syntax will cause errors or unexpected behavior.
 
+A binding that acts when a key is released, a submap, or a test that presses keys from a
+script runs into Hyprland 0.55's quirks: no `hl.is_key_down`, release binds that need
+`transparent = true` to fire after another key, bare keys that never match in a submap
+entered with a modifier held, and `wtype` presses that never reach a binding (`ydotool`
+does). [`kaizian.md`](kaizian.md), *Keybindings in Lua*, has each with its fix.
+
 Window rules go in `~/.config/hypr/hyprland.lua` or a required Lua module. Prefer Kaizian's `o.window(match, rules)` helper — see examples in `$KAIZIAN_PATH/default/hypr/windows.lua`.
 
 ## On Kaizian
