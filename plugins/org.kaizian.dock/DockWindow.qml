@@ -73,7 +73,8 @@ PanelWindow {
   readonly property bool usesThemeBorder: !panelMode || barFloating
   readonly property int borderPad: usesThemeBorder ? floatBorderW : 0
   readonly property color dockBaseBg: Commons.Color.bar ? Commons.Color.bar.background : Commons.Color.background
-  readonly property real dockOpacity: blurEnabled ? Style.blurredSurfaceOpacity : 0.94
+  // Like an inactive window (Settings > Windows' inactive opacity), as the bar is.
+  readonly property real dockOpacity: Style.surfaceOpacity
   readonly property int gap: (panelMode && !barFloating) ? 0 : edgeGap
   readonly property int pad: Style.space(8)
   readonly property int btnSize: iconSize + Style.space(12)

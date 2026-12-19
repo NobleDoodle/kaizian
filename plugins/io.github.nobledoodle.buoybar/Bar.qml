@@ -639,11 +639,7 @@ Item {
   property real floatInactiveOpacity: 0.99
   property real floatRuleInactiveOpacity: 0.96
   property bool floatRuleResolved: false
-  // With blur on (Settings > Effects) the bar draws as see-through as the dock,
-  // so the blur shows; behind a ~0.9 fill it could not be seen.
-  readonly property real floatOpacity: Style.blurEnabled
-    ? Math.min(Style.blurredSurfaceOpacity, floatInactiveOpacity * floatRuleInactiveOpacity)
-    : floatInactiveOpacity * floatRuleInactiveOpacity
+  readonly property real floatOpacity: floatInactiveOpacity * floatRuleInactiveOpacity
   readonly property color floatBackground: Qt.rgba(background.r, background.g, background.b, floatOpacity)
 
   function applyFloatOption(raw, apply) {
@@ -1654,9 +1650,9 @@ Item {
 
       BorderSurface {
         anchors.fill: parent
-        color: root.transparent ? "transparent"
-          : (root.floating ? root.floatBackground
-            : (Style.blurEnabled ? Qt.rgba(root.background.r, root.background.g, root.background.b, Style.blurredSurfaceOpacity) : root.background))
+        // Floating or pinned, filled like an inactive window (floatOpacity), so
+        // Settings > Windows' inactive opacity decides how much blur shows.
+        color: root.transparent ? "transparent" : root.floatBackground
         borderSpec: Border.withWidth(root.floatBorderSpec, root.effectiveBorderWidth)
         radius: root.effectiveRadius
         // Effects > Gradient; pinned to the edge, only if its Pinned bar option is on.

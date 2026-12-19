@@ -184,8 +184,8 @@ Item {
   // Bound to the central [menu] section in shell.toml via Commons.Color.qml.
   // Each color already includes its alpha companion (composed in the
   // singleton), so consumers can drop them straight into a Rectangle.
-  // As see-through as the windows (Style.surfaceOpacity: Settings > Windows
-  // opacity), over the theme's own menu alpha. Hyprland blurs what shows
+  // As see-through as an unfocused window (Style.surfaceOpacity: Settings > Windows
+  // inactive opacity), over the theme's own menu alpha. Hyprland blurs what shows
   // through while blur is on (default/hypr/apps/kaizian-shell.lua).
   property color background: Util.alpha(Commons.Color.menu.background, Commons.Color.menu.background.a * Style.surfaceOpacity)
   property color foreground: Commons.Color.menu.text

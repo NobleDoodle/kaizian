@@ -340,7 +340,7 @@ Item {
         x: Math.round(slideFrame.restX + away * (slideFrame.startX - slideFrame.restX)) - slideFrame.x
         y: Math.round(slideFrame.restY + away * (slideFrame.startY - slideFrame.restY)) - slideFrame.y
         radius: Style.cornerRadius
-        // As see-through as the windows (Settings > Windows opacity); Hyprland
+        // As see-through as an unfocused window (Settings > Windows inactive opacity); Hyprland
         // blurs behind it while blur is on (default/hypr/apps/kaizian-shell.lua).
         color: Util.alpha(Commons.Color.menu.background, Commons.Color.menu.background.a * Style.surfaceOpacity)
         borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, root.borderWidth)
