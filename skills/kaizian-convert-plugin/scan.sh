@@ -48,7 +48,7 @@ done
 hit QT68 '\b(var|let|const)[[:space:]]+native\b|\bnative\.(width|height|x|y)\b' "${qml_files[@]}" $(printf '%s\n' "${code_files[@]}" | grep '\.js$')
 
 # Hyprland newer than 0.55, and legacy hyprctl forms on a Lua config.
-hit HYPR 'hl\.dsp\.workspace\.change_id|workspace\.special_active|monitor\.reserved|disable_when_only' "${code_files[@]}"
+hit HYPR 'hl\.dsp\.workspace\.change_id|workspace\.special_active|monitor\.reserved|disable_when_only|hl\.is_key_down|stableid:' "${code_files[@]}"
 hit HYPR 'hyprctl[^|;&]*[[:space:]]keyword[[:space:]]|hyprctl[^|;&]*[[:space:]]dispatch[[:space:]]+[a-z]' "${code_files[@]}"
 hit HYPR '"keyword"[[:space:]]*,|"dispatch"[[:space:]]*,[[:space:]]*"[a-z]' "${qml_files[@]}"
 hit HYPR 'hl\.monitor\(' "${code_files[@]}"

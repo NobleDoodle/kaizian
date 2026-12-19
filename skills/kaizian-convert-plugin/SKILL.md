@@ -80,6 +80,9 @@ into the plugin with its license if it is small.
 | `hl.dsp.workspace.change_id`, `workspace.special_active` event | Not in 0.55: guard with `if hl.dsp.workspace.change_id then ... end`, skip the event |
 | `monitor.reserved` | Not in 0.55: `monitor.reserved or { top = 0, bottom = 0, left = 0, right = 0 }` |
 | `hl.monitor({...})` | Give the whole rule (mode, position, scale, transform): a partial table resets the rest, and the mode falls to 1280x720 |
+| `hl.is_key_down(...)` (watching a held key, such as Alt in an Alt-Tab) | Not in 0.55: a release bind on the key with `{ release = true, ignore_mods = true, transparent = true }`; guard any polling with `type(hl.is_key_down) == "function"` (see *Keybindings in Lua* in `../kaizian/kaizian.md`) |
+| A bare key (`"ESCAPE"`, `"LEFT"`) bound in a submap entered with a modifier held | Never matches with the modifier down: add `ignore_mods = true` |
+| `window = "stableid:..."` | Not a 0.55 selector ("window not found"): `window = "address:0x..."` |
 | `disable_when_only` and other newer options | Check with `hyprctl getoption <section:option>`: "no such option" means leave it out |
 
 ### bash 5.2 (`BASH53`)

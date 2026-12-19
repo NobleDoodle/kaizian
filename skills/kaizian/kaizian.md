@@ -122,11 +122,36 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 - Dispatch with a Lua dispatcher: `hyprctl dispatch 'hl.dsp.focus({ direction = "l" })'`
   (shorthand for `hyprctl eval 'hl.dispatch(...)'`). The legacy form,
   `hyprctl dispatch focuswindow address:0x...`, fails. `hyprctl eval` prints no return
-  value: write to a file from Lua if you need one.
+  value, and `print()` output does not come back either: to read a value, raise it,
+  `hyprctl eval 'error("submap=" .. hl.get_current_submap())'`, and the message comes back.
 - `hl.monitor({...})` does not merge a partial table into the monitor's rule: a field left out
   takes Hyprland's default (mode 1280x720@60). Give the whole rule.
 - Options added after 0.55 don't exist: `hyprctl getoption <option>` answers
   "no such option". Check before writing one into a config, where it is an error on every reload.
+- There is no `stableid:` window selector: `hl.dsp.focus({ window = "stableid:..." })`
+  answers "window not found". Name a window by `address:0x...` (`hyprctl clients -j`).
+
+### Keybindings in Lua
+
+Found building Workspaces' Alt-Tab (`kaizian.msn-ctrl`), each checked with real keys on 0.55.2:
+
+- `hl.is_key_down` does not exist (it came with 0.56), so a key's state cannot be polled.
+  To act when a held key goes up, use a release bind.
+- A release bind (`{ release = true }`) fires only if no other key went down while its key
+  was held: it is for a key tapped alone, as the Super tap is. To catch Alt going up after
+  Alt+Tab, add `transparent = true`:
+  `hl.bind("Alt_L", fn, { release = true, ignore_mods = true, transparent = true })`.
+  It fires even when the key went down before the submap holding the bind was entered.
+- In a submap entered while a modifier is held, a bare key never matches: `"ESCAPE"` or
+  `"LEFT"` bound inside it does nothing while Alt is down, since the modifier is in the mask.
+  Give those binds `ignore_mods = true`, or name the modifier (`"ALT + ESCAPE"`).
+- `handle:set_enabled(false)` leaves a bind in `hyprctl binds`, listed but inert;
+  `handle:remove()` takes it out. A handle kept across a config reload is expired
+  (`tostring(handle) == "HL.Keybind(expired)"`): check that before calling a method on it.
+- To try a binding from a script, `wtype` and other virtual-keyboard tools never trigger
+  Hyprland's binds; `ydotool` does, as a real input device: `ydotool key 56:1 15:1 15:0 56:0`
+  is Alt+Tab (Linux key codes: Alt 56, Tab 15, Shift 42, Esc 1, Enter 28). It needs the
+  ydotool user service (`systemctl --user status ydotool`). The keys reach the live session.
 
 ## The shell
 
