@@ -1626,7 +1626,6 @@ def _mtime(path) -> str:
 
 def apps_stamp(chosen_set: str, covers: bool, store: Path) -> str:
     parts = [f"v{VERSION}", chosen_set, str(bool(covers)), f"store {_mtime(store)}"]
-    parts += [f"role {role} {choice}" for role, choice in sorted(role_choices().items())]
     for root in application_dirs():
         listed = 0
         for directory, dirs, _files in os.walk(root):
@@ -1684,69 +1683,6 @@ def reusable_counts(stamp: str, store: Path) -> dict[str, int] | None:
             type(counts[key]) is int and 0 <= counts[key] < 1 << 20 for key in _COUNT_KEYS):
         return None
     return {key: counts[key] for key in _COUNT_KEYS}
-
-
-# Kaizian's role launchers -- the dock's Browser, Terminal and Agent -- name icons of their own
-# (Icon=kaizian-browser ...), a generic picture each. With icons drawn, each takes the icon of
-# the app chosen for its role, so the dock shows Firefox's when Firefox is the browser. The
-# choices are read from where Kaizian's default-app commands keep them; a role whose app has
-# no drawn icon keeps its own. kaizian-default-* runs `icons apply` after a change.
-ROLE_ICONS = ("kaizian-browser", "kaizian-terminal", "kaizian-agent")
-
-
-def _mimeapps_default(mime: str) -> str:
-    """The desktop file mimeapps.list names first for mime: the user's own, then the
-    system's. Not the desktop-specific hyprland-mimeapps.list, which names the role
-    launcher itself (kaizian-browser.desktop) for the browser."""
-    paths = [_xdg("XDG_CONFIG_HOME", ".config") / "mimeapps.list"]
-    paths += [Path(d) / "applications" / "mimeapps.list"
-              for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
-    for path in paths:
-        section = ""
-        for line in _read(path, 1 << 18).splitlines():
-            line = line.strip()
-            if line.startswith("["):
-                section = line
-            elif section == "[Default Applications]" and line.startswith(mime + "="):
-                first = line.split("=", 1)[1].split(";")[0].strip()
-                if first:
-                    return first
-    return ""
-
-
-def role_choices() -> dict[str, str]:
-    """Role icon name -> the desktop file of the app chosen for it ('' when none)."""
-    terminal = ""
-    for line in _read(_xdg("XDG_CONFIG_HOME", ".config") / "xdg-terminals.list", 1 << 16).splitlines():
-        line = line.strip().lstrip("+")
-        if line and not line.startswith(("#", "-")):
-            terminal = line
-            break
-    agent = _read(_xdg("XDG_STATE_HOME", ".local/state") / "kaizian" / "defaults" / "agent", 256).strip()
-    return {
-        "kaizian-browser": _mimeapps_default("x-scheme-handler/https") or _mimeapps_default("x-scheme-handler/http"),
-        "kaizian-terminal": terminal,
-        "kaizian-agent": f"kaizian-agent-{agent}.desktop" if re.fullmatch(r"[a-z0-9][a-z0-9._-]*", agent or "") else "",
-    }
-
-
-def link_roles(store: Path, wanted: set[str]) -> None:
-    """Point each role's icon at the drawn icon of the app chosen for it."""
-    icons = {path.name: icon for icon, path in desktop_entries()}
-    for role, desktop in role_choices().items():
-        icon = icons.get(desktop, "") if desktop and desktop != f"{role}.desktop" else ""
-        if not icon or icon.startswith("/") or icon == role or not _ICON_NAME.fullmatch(icon):
-            continue
-        drawn = store / f"{icon}.svg"
-        if not (drawn.is_file() or drawn.is_symlink()) or f"{icon}.svg" not in wanted:
-            continue
-        target = drawn.resolve() if drawn.is_symlink() else drawn
-        link = store / f"{role}.svg"
-        if link.exists() and not link.is_symlink():
-            remove_entry(link)
-        remove_entry(store / f".{role}.mode") if (store / f".{role}.mode").exists() else None
-        _link_into(store, role, target)
-        wanted.add(f"{role}.svg")
 
 
 def generate(store: Path, covers: bool, chosen_set: str) -> dict[str, int]:
@@ -1884,11 +1820,6 @@ def generate(store: Path, covers: bool, chosen_set: str) -> dict[str, int]:
         except Exception as error:  # noqa: BLE001 -- counted and reported, as a skipped entry
             counts["skipped"] += 1
             print(f"hyprchroma-icons: skipped {desktop.name!r}: {error}", file=sys.stderr)
-
-    try:
-        link_roles(store, wanted)
-    except Exception as error:  # noqa: BLE001 -- the roles keep their own icons
-        print(f"hyprchroma-icons: role icons not linked: {error}", file=sys.stderr)
 
     for existing in list(store.iterdir()):
         if existing.name.startswith("."):
