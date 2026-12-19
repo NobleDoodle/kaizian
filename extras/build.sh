@@ -23,7 +23,7 @@ OUT=$REPO/out/extras
 # name | version | source (url, git+url#tag, or repo:<folder> of this checkout) | sha256
 # (tarball), commit (git) or - (repo: Kaizian's own code, versioned by hand)
 PIECES=(
-  "localsend-controller|2.0.4+kaizian.1|repo:plugins/io.github.nobledoodle.localsend|-"
+  "localsend-controller|2.0.4+kaizian.1|repo:plugins/kaizian.localsend|-"
   "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
   "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"

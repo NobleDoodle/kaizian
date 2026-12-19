@@ -19,14 +19,14 @@ import qs.Ui
 Panel {
   id: root
 
-  moduleName: "io.github.nobledoodle.localsend"
-  ipcTarget: "io.github.nobledoodle.localsend"
+  moduleName: "kaizian.localsend"
+  ipcTarget: "kaizian.localsend"
   manageIpc: false
 
   // null, not undefined, while there is no bar or service yet: Connections
   // below takes it as its target, and an undefined target leaves it on its
   // default (this widget), which has no autoOpenedAtChanged signal.
-  readonly property var localsend: bar?.shell?.serviceFor("io.github.nobledoodle.localsend") ?? null
+  readonly property var localsend: bar?.shell?.serviceFor("kaizian.localsend") ?? null
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(foreground, 1.55)
@@ -81,7 +81,7 @@ Panel {
     return null
   }
 
-  readonly property string sourceUrl: "https://github.com/NobleDoodle/kaizian/tree/main/plugins/io.github.nobledoodle.localsend"
+  readonly property string sourceUrl: "https://github.com/NobleDoodle/kaizian/tree/main/plugins/kaizian.localsend"
   readonly property string issuesUrl: "https://github.com/NobleDoodle/kaizian/issues"
   readonly property string upstreamUrl: "https://github.com/cryptobredda/omarchy-localsend"
 

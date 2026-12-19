@@ -2,7 +2,7 @@
 
 ![LocalSend panel with an incoming request, next to its Settings view](preview.png)
 
-This is a fork of [cryptobredda/omarchy-localsend](https://github.com/cryptobredda/omarchy-localsend) with the fixes below. They were found by a full security and reliability review of upstream `52ddbdd`; the review turned up no serious security problems. The fixes are also offered upstream as a pull request. This fork has its own plugin id, `io.github.nobledoodle.localsend` (upstream is `bredda.localsend`). Both would run a receiver on port 53317, so install one, not both: remove upstream first with `kaizian plugin remove bredda.localsend --yes`.
+This is a fork of [cryptobredda/omarchy-localsend](https://github.com/cryptobredda/omarchy-localsend) with the fixes below. They were found by a full security and reliability review of upstream `52ddbdd`; the review turned up no serious security problems. The fixes are also offered upstream as a pull request. This fork has its own plugin id, `kaizian.localsend` (upstream is `bredda.localsend`). Both would run a receiver on port 53317, so install one, not both: remove upstream first with `kaizian plugin remove bredda.localsend --yes`.
 
 ## Fixes in this fork
 
@@ -52,7 +52,7 @@ A native Kaizian Shell integration for [LocalSend](https://localsend.org/) that 
 Quit any running LocalSend GUI first because both receivers use port `53317`, then run:
 
 ```bash
-kaizian plugin enable io.github.nobledoodle.localsend
+kaizian plugin enable kaizian.localsend
 ```
 
 Kaizian ships the plugin and its controller. The plugin appears in the right side of the bar by default.
@@ -70,13 +70,13 @@ The LocalSend application is not required. This plugin does not modify user conf
 To update later:
 
 ```bash
-kaizian plugin update io.github.nobledoodle.localsend --yes
+kaizian plugin update kaizian.localsend --yes
 ```
 
 ## Remove
 
 ```bash
-kaizian plugin remove io.github.nobledoodle.localsend --yes
+kaizian plugin remove kaizian.localsend --yes
 ```
 
 Removal stops the receiver and removes the plugin code. The persistent identity is intentionally retained so reinstalling does not change the device fingerprint. To reset that identity too, remove `$XDG_STATE_HOME/kaizian/localsend-controller`, or `~/.local/state/kaizian/localsend-controller` when `XDG_STATE_HOME` is unset.

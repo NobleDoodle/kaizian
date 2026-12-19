@@ -46,9 +46,9 @@ fi
 # panel, which sends it to the device chosen there. The LocalSend app is the fallback for when
 # the receiver is off or not on the bar.
 if [[ $MODE == "clipboard" ]]; then
-  answer=$(kaizian-shell io.github.nobledoodle.localsend share clipboard "" 2>/dev/null)
+  answer=$(kaizian-shell kaizian.localsend share clipboard "" 2>/dev/null)
 else
-  answer=$(kaizian-shell io.github.nobledoodle.localsend share "$MODE" "$(printf '%s\n' "${FILE_ARRAY[@]}")" 2>/dev/null)
+  answer=$(kaizian-shell kaizian.localsend share "$MODE" "$(printf '%s\n' "${FILE_ARRAY[@]}")" 2>/dev/null)
 fi
 if [[ $answer == ok ]]; then
   [[ $MODE == "clipboard" ]] && rm -f "$TEMP_FILE"

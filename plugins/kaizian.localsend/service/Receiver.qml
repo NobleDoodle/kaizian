@@ -499,7 +499,7 @@ Item {
     if (!openOnRequest || !shell || typeof shell.summon !== "function") return
     if (shell.sessionLocked === true) return
     autoOpenedAt = Date.now()
-    shell.summon("io.github.nobledoodle.localsend")
+    shell.summon("kaizian.localsend")
   }
 
   function notifyIncoming(request) {
@@ -519,7 +519,7 @@ Item {
       "--app-name", "LocalSend",
       "--urgency", "normal",
       "--glyph", "󰒊",
-      "--exec", "kaizian-shell -q shell summon io.github.nobledoodle.localsend",
+      "--exec", "kaizian-shell -q shell summon kaizian.localsend",
       "Incoming LocalSend request",
       body
     ])
@@ -571,7 +571,7 @@ Item {
     if (paths.length === 0) return
     if (_chooserMode === "destination") {
       setDestination(paths[0])
-      Quickshell.execDetached(["kaizian-shell", "-q", "shell", "summon", "io.github.nobledoodle.localsend"])
+      Quickshell.execDetached(["kaizian-shell", "-q", "shell", "summon", "kaizian.localsend"])
       return
     }
     payloadKind = "files"
@@ -581,7 +581,7 @@ Item {
       : (paths.length === 1 ? baseName(paths[0]) : paths.length + " files selected")
     actionStatus = "Choose a nearby device"
     actionStatusTimer.restart()
-    Quickshell.execDetached(["kaizian-shell", "-q", "shell", "summon", "io.github.nobledoodle.localsend"])
+    Quickshell.execDetached(["kaizian-shell", "-q", "shell", "summon", "kaizian.localsend"])
   }
 
   // What Kaizian's Share menu hands over (kaizian-menu-share): files or a folder by path,
