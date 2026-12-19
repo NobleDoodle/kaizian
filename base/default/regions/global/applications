@@ -1,10 +1,9 @@
 # The launchers a fresh install gets, by file name in applications/ without
 # .desktop. No web apps: the web app launchers in applications/ ship for
-# anyone who wants them, and a fresh install starts without them.
+# anyone who wants them, and a fresh install starts without them. foot's comes
+# when foot is picked as the terminal (kaizian-install-terminal); Game Vibes
+# and Herdr come with AI (kaizian-ai on).
 Activity Monitor
-foot
-Game Vibes
-Herdr
 kaizian-agent
 kaizian-browser
 kaizian-launch-editor

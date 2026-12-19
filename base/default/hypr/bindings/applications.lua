@@ -12,7 +12,10 @@ o.bind("SUPER + SHIFT + N", "Editor", { kaizian = "editor" })
 if o.preinstalled_bindings_enabled() then
   -- Bindings for preinstalled Kaizian applications, TUIs, and web apps.
   o.bind("SUPER + ALT + RETURN", "Tmux", { kaizian = "terminal-tmux" })
-  o.bind("SUPER + CTRL + RETURN", "Herdr", { kaizian = "terminal-herdr" })
+  -- Herdr comes with AI (kaizian ai on), not with every install.
+  if o.cmd_present("herdr") then
+    o.bind("SUPER + CTRL + RETURN", "Herdr", { kaizian = "terminal-herdr" })
+  end
   o.bind("SUPER + SHIFT + Q", "Calculator", "kaizian-calc")
   o.bind("XF86Calculator", "Calculator", "kaizian-calc")
   if o.cmd_present("lazydocker") then

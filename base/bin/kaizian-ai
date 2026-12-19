@@ -9,6 +9,10 @@
 # console, Install > AI in the menu, the Agent and AI web app launchers, and the offers to set
 # up an agent or have one look at a crash. Nothing is uninstalled and no choice is forgotten,
 # so on brings it all back. Dictation is separate: it is speech to text, on this machine.
+#
+# The AI apps come with turning AI on, and not with a new install: Herdr (a terminal workspace
+# for coding agents, from Kaizian's repository) and the Game Vibes launcher (games made by an
+# agent). On and use add them when they are missing; off hides their launchers with the rest.
 
 set -uo pipefail
 
@@ -21,7 +25,7 @@ hidden_mark="# kaizian-ai-off"          # the line above the NoDisplay this adds
 
 ai_launchers() {
   local f
-  for f in "$apps"/kaizian-agent.desktop "$apps"/kaizian-agent-*.desktop "$apps"/{ChatGPT,DeepSeek,Grok,Qwen}.desktop "$apps/Claude Chat.desktop"; do
+  for f in "$apps"/kaizian-agent.desktop "$apps"/kaizian-agent-*.desktop "$apps"/{ChatGPT,DeepSeek,Grok,Qwen}.desktop "$apps/Claude Chat.desktop" "$apps/Game Vibes.desktop" "$apps/Herdr.desktop"; do
     [[ -f $f ]] && printf '%s\0' "$f"
   done
 }
@@ -66,15 +70,33 @@ turn_on() {
   hyprctl reload >/dev/null 2>&1 || true
 }
 
+# The AI apps: their launchers now, and Herdr's package in a terminal of its own when it is
+# missing (it asks for the password). A terminal session installs it right there.
+ai_apps() {
+  local name
+  mkdir -p "$apps"
+  for name in "Game Vibes" "Herdr"; do
+    [[ -f "$apps/$name.desktop" ]] || cp "${KAIZIAN_PATH:-/usr/share/kaizian}/applications/$name.desktop" "$apps/" 2>/dev/null || true
+  done
+  update-desktop-database "$apps" 2>/dev/null || true
+  kaizian-pkg-present herdr >/dev/null 2>&1 && return 0
+  if [[ -t 0 && -t 1 ]]; then
+    kaizian-pkg-add herdr || echo "Herdr did not install. Try again with: kaizian-pkg-add herdr" >&2
+  else
+    setsid -f kaizian-launch-floating-terminal-with-presentation kaizian-pkg-add herdr >/dev/null 2>&1 </dev/null || true
+  fi
+}
+
 case ${1:-status} in
 status) [[ -f $marker ]] && echo off || echo on ;;
 off) turn_off && echo "AI is off. Turn it back on with: kaizian ai on" ;;
-on) turn_on && echo "AI is on." ;;
+on) turn_on && ai_apps && echo "AI is on." ;;
 use)
   # Choosing an agent is choosing to have AI. An installed one only becomes the default; one
   # that isn't installs in a terminal first, as from the menu.
   [[ -n ${2:-} ]] || { echo "Usage: kaizian ai use <agent>" >&2; exit 1; }
   turn_on
+  ai_apps
   if kaizian-default-agent --installed "$2" >/dev/null 2>&1; then
     exec kaizian-default-agent --select "$2"
   fi

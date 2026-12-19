@@ -1,10 +1,7 @@
 # The launchers a fresh install in China gets: the same as everywhere else, with
 # no web apps (China's own web app launchers ship in applications/ for anyone
-# who wants them).
+# who wants them). foot, Game Vibes and Herdr come later, as in global.
 Activity Monitor
-foot
-Game Vibes
-Herdr
 kaizian-agent
 kaizian-browser
 kaizian-launch-editor

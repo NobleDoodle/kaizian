@@ -56,7 +56,7 @@
   "learn.kaizian": {"icon":"","label":"Kaizian User Guide","aliases":["guide","manual","help"],"description":"Keybindings, defaults and where every setting lives","action":"kaizian-launch-manual"},
   "learn.keybindings": {"icon":"","label":"Keybindings","action":"kaizian-shell shell summon kaizian.menu '{\"mode\":\"keybindings\"}'"},
   "learn.hyprland": {"icon":"","label":"Hyprland","action":"kaizian-launch-webapp 'https://wiki.hypr.land/'"},
-  "learn.herdr-keybindings": {"icon":"","label":"Herdr","action":"kaizian-menu-herdr-keybindings"},
+  "learn.herdr-keybindings": {"icon":"","label":"Herdr","when":"command -v herdr >/dev/null","action":"kaizian-menu-herdr-keybindings"},
 
   // Appearance
   "appearance.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"action":"kaizian-shell shell summon kaizian.image-picker '{\"source\":\"themes\"}'"},
