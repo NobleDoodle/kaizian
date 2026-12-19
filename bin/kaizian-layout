@@ -42,7 +42,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.menu"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -83,7 +83,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.menu"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -124,7 +124,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.weather"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -166,7 +166,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.menu"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -207,7 +207,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.menu"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -255,7 +255,7 @@ PRESETS = [
                 ],
                 "centerEnd": [],
                 "right": [
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.system-update"},
@@ -293,7 +293,7 @@ PRESETS = [
                 "center": [
                     {"id": "kaizian.menu"},
                     {"id": "org.kaizian.dock"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
@@ -336,7 +336,7 @@ PRESETS = [
                 "center": [],
                 "centerEnd": [],
                 "right": [
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.system-update"},

@@ -95,7 +95,7 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 | Buoybar | The bar (`io.github.nobledoodle.buoybar`); `kaizian bar ...` edits its layout as usual | `shell.json` `bar` |
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
 | kaizian-runner | A tap of Super opens it (`org.kaizian.runner`) | `~/.config/hypr/kaizian-runner.lua` |
-| msn-ctrl, Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/kaizian/plugins/` |
+| Workspaces (`kaizian.msn-ctrl`), Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/kaizian/plugins/` |
 | Welcome | The first-login walk through the default apps (browser, file manager, terminal, shell, editor, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
 | File managers | `kaizian default files [nautilus\|flea\|dolphin\|strata\|yazi]`: Nautilus is default; switches folder handler, `FileManager1`, file-chooser portal, `Super+Shift+F` and dock pin | `/usr/share/kaizian/bin/kaizian-default-files`, `/usr/share/kaizian/yazi-filemanager1` |
 | AI switch | `kaizian ai off` takes AI off the desktop (Agents widget, shortcuts, launchers, Install > AI); `kaizian ai on` brings it back; `kaizian ai use <agent>` picks the agent. Also in Welcome and Settings > Default Apps. If `kaizian ai` says off, don't turn it on unasked | `~/.local/state/kaizian/toggles/ai-off` |

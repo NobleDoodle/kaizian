@@ -9,7 +9,7 @@ const bindingScript = {}
 vm.createContext(bindingScript)
 vm.runInContext(source, bindingScript, { filename: "AltTabBindingScript.js" })
 
-const OWNER = "org.kaizian.msn-ctrl-alt-tab-1756213000000-a1b2c3"
+const OWNER = "kaizian.msn-ctrl-alt-tab-1756213000000-a1b2c3"
 const STOCK_CHORDS = ["ALT + TAB", "ALT + SHIFT + TAB"]
 const apply = bindingScript.generateApply({ ownerToken: OWNER })
 const cleanup = bindingScript.generateCleanup({ ownerToken: OWNER })
@@ -49,7 +49,7 @@ test("interpolates only a fixed inventory of validated Lua string literals", () 
     "omission_alt_tab_owner",
     "omission_alt_tab_active",
     "omission_alt_tab_binds",
-    "kaizian-shell -q shell call org.kaizian.msn-ctrl ",
+    "kaizian-shell -q shell call kaizian.msn-ctrl ",
     "reset",
     "table",
     "userdata",
@@ -191,7 +191,7 @@ test("rapid advances coalesce into one signed delta IPC call", () => {
 
 test("emitted shell methods are exactly advance, commit and cancel", () => {
   assert.equal((apply.match(/hl\.exec_cmd/g) || []).length, 1, "single pcall-wrapped exec site")
-  assert.match(apply, /pcall\(hl\.exec_cmd, "kaizian-shell -q shell call org\.kaizian\.msn-ctrl "/)
+  assert.match(apply, /pcall\(hl\.exec_cmd, "kaizian-shell -q shell call kaizian\.msn-ctrl "/)
   const shellMethods = Array.from(apply.matchAll(/shell_call\("([a-z]+)"/g), m => m[1])
   const settleMethods = Array.from(apply.matchAll(/settle\("([a-z]+)", (?:true|false)\)/g), m => m[1])
   for (const method of [...shellMethods, ...settleMethods]) {

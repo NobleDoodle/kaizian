@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "org.kaizian.msn-ctrl",
-  "name": "msn-ctrl",
+  "id": "kaizian.msn-ctrl",
+  "name": "Workspaces",
   "version": "1.2.1",
   "author": "NobleDoodle",
   "license": "MIT",
@@ -18,8 +18,8 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "msn-ctrl Spaces",
-    "description": "Workspace buttons that follow msn-ctrl's dynamic spaces",
+    "displayName": "Workspaces",
+    "description": "Workspace buttons that follow the overview's dynamic spaces",
     "category": "Compositor",
     "allowMultiple": false,
     "defaultSection": "left"

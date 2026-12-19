@@ -9,7 +9,7 @@ Item {
 
   property var shell: null
   property string kaizianPath: ""
-  readonly property string ownerToken: "org.kaizian.msn-ctrl-" + Date.now()
+  readonly property string ownerToken: "kaizian.msn-ctrl-" + Date.now()
     + "-" + Math.random().toString(36).slice(2)
   // Commands resolve through root-owned directories only, never the PATH the
   // shell inherited, so nothing earlier in that PATH can stand in for them.
@@ -103,7 +103,7 @@ Item {
     onExited: function(exitCode) {
       if (root.shuttingDown) return
       if (exitCode !== 0)
-        console.warn("org.kaizian.msn-ctrl: failed to keep the minimum spaces (exit "
+        console.warn("kaizian.msn-ctrl: failed to keep the minimum spaces (exit "
           + exitCode + "): " + String(keepStdout.text || "").trim())
       if (root.keepQueued) root.queueKeep()
     }
@@ -237,18 +237,18 @@ Item {
       'hl.unbind("CTRL + UP")',
       'hl.unbind("CTRL + DOWN")',
       'hl.bind("CTRL + UP",',
-      '  hl.dsp.exec_cmd("kaizian-shell -q shell summon org.kaizian.msn-ctrl {}"),',
-      '  { description = "Open msn-ctrl" })',
+      '  hl.dsp.exec_cmd("kaizian-shell -q shell summon kaizian.msn-ctrl {}"),',
+      '  { description = "Open Workspaces" })',
       'hl.bind("CTRL + DOWN",',
-      '  hl.dsp.exec_cmd("kaizian-shell -q shell hide org.kaizian.msn-ctrl"),',
-      '  { description = "Close msn-ctrl" })',
+      '  hl.dsp.exec_cmd("kaizian-shell -q shell hide kaizian.msn-ctrl"),',
+      '  { description = "Close Workspaces" })',
       'hl.gesture({',
       '  fingers = 3,',
       '  direction = "up",',
       '  mods = "",',
       '  scale = 1.0,',
       '  action = function()',
-      '    hl.exec_cmd("kaizian-shell -q shell summon org.kaizian.msn-ctrl {}")',
+      '    hl.exec_cmd("kaizian-shell -q shell summon kaizian.msn-ctrl {}")',
       '  end',
       '})',
       'hl.gesture({',
@@ -257,7 +257,7 @@ Item {
       '  mods = "",',
       '  scale = 1.0,',
       '  action = function()',
-      '    hl.exec_cmd("kaizian-shell -q shell call org.kaizian.msn-ctrl activateDisplayed ignored")',
+      '    hl.exec_cmd("kaizian-shell -q shell call kaizian.msn-ctrl activateDisplayed ignored")',
       '  end',
       '})'
     ].join("\n")
@@ -318,7 +318,7 @@ Item {
       if (root.shuttingDown) return
       if (exitCode !== 0) {
         var detail = String(applyStdout.text || applyStderr.text || "").trim()
-        console.warn("org.kaizian.msn-ctrl: failed to register shortcut and gesture (exit "
+        console.warn("kaizian.msn-ctrl: failed to register shortcut and gesture (exit "
           + exitCode + ")" + (detail ? ": " + detail : ""))
       }
       if (root.applyQueued) root.queueApply()
@@ -403,7 +403,7 @@ Item {
   IpcHandler {
     // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
     Component.onDestruction: enabled = false
-    target: "org.kaizian.msn-ctrl-state"
+    target: "kaizian.msn-ctrl-state"
 
     function get(): string {
       return JSON.stringify(root.managedWorkspaceIds)

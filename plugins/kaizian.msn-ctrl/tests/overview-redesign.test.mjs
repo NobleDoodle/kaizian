@@ -105,8 +105,8 @@ test("swipe down goes to the shown space, and only while the overview is open", 
 })
 
 test("the swipe-down gesture calls it, while Ctrl+Down still just closes", () => {
-  assert.match(service, /direction = "down"[\s\S]*?shell call org\.kaizian\.msn-ctrl activateDisplayed ignored/)
-  assert.match(service, /CTRL \+ DOWN[\s\S]{0,160}?shell hide org\.kaizian\.msn-ctrl/)
+  assert.match(service, /direction = "down"[\s\S]*?shell call kaizian\.msn-ctrl activateDisplayed ignored/)
+  assert.match(service, /CTRL \+ DOWN[\s\S]{0,160}?shell hide kaizian\.msn-ctrl/)
 })
 
 test("focus changes wait for the overlay to unmap, then dispatch in-process", () => {

@@ -30,7 +30,7 @@ description = "Build the Wayland input helper for live interaction tests"
 run = "mkdir -p .build && cc -O2 -Wall -Wextra -Werror -o .build/omission-uinput tests/live/omission-uinput.c"
 
 [tasks.visual-test]
-description = "Exercise msn-ctrl interactions and generate visual evidence"
+description = "Exercise Workspaces interactions and generate visual evidence"
 depends = ["visual-build"]
 run = "OMISSION_UINPUT=.build/omission-uinput node tests/live/run.mjs"
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # Kaizian's defaults: its themes (Kaizian, the default, plus joyful, verdant, scotch), its
-# plugins (Buoybar as the bar, msn-ctrl, kaizian-runner, Theme Sync, LocalSend,
+# plugins (Buoybar as the bar, Workspaces, kaizian-runner, Theme Sync, LocalSend,
 # Settings with Lockscreen Settings, Pocket), its
 # window spacing, font sizes and keybindings. Everything comes from this repository:
 # themes/, plugins/, files/defaults/. Sourced by chroot/image.sh (run after desktop_system),
@@ -350,7 +350,7 @@ PY_HYPR_LOOK
         warn "fontconfig in $h does not name $DEFAULT_MONO_FONT"
     defaults_apps_home "$h"
     defaults_ai_off_home "$h"
-    # msn-ctrl's bar spaces: pills, dynamic (the plugin's own fallback too, WindowModel.js).
+    # Workspaces' bar spaces (kaizian.msn-ctrl): pills, dynamic (the plugin's own fallback too, WindowModel.js).
     if [[ ! -f $h/.local/state/kaizian/omission-settings.json ]]; then
         install -d -m 0755 "$h/.local/state/kaizian"
         printf '%s\n' '{"barStyle":"pills","showBarSpaces":true,"barSpacesMode":"dynamic"}' \

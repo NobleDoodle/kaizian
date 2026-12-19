@@ -7,7 +7,7 @@
 // an identical script.
 
 var SUBMAP = "omission-alt-tab"
-var SHELL_TARGET = "org.kaizian.msn-ctrl"
+var SHELL_TARGET = "kaizian.msn-ctrl"
 var IPC_COMMAND = "kaizian-shell -q shell call " + SHELL_TARGET + " "
 
 // Bounded registration retry policy consumed by AltTabService.qml.

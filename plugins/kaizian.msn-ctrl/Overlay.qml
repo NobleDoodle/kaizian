@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
 
-// Composite overlay entry for org.kaizian.msn-ctrl. The shell host loads
+// Composite overlay entry for kaizian.msn-ctrl. The shell host loads
 // exactly one overlay per plugin and injects `shell` and `manifest`, so both
-// surfaces live here as children of a single loader item. msn-ctrl
+// surfaces live here as children of a single loader item. Workspaces
 // keeps its long-standing IPC surface (`open`, `toggle`, `close`, `status`,
 // `interactionGeometry`); the Alt-Tab switcher answers through `advance`,
 // `commit`, `cancel`, and `switcherStatus`. Only one surface is ever open:

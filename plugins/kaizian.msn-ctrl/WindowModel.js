@@ -555,7 +555,7 @@ var BAR_SPACES_MODES = ["five", "ten", "dynamic"]
 var DEFAULT_BAR_STYLE = "pills"
 var DEFAULT_BAR_SPACES_MODE = "dynamic"
 
-// msn-ctrl's own settings (omission-settings.json), chosen in the overview:
+// The plugin's own settings (omission-settings.json), chosen in the overview:
 // the bar indicator's style, workspace range mode, and whether it shows at all.
 // Anything missing or unknown falls back to the defaults above, shown.
 function normalizedSettings(values) {

@@ -29,7 +29,7 @@ Item {
   property int pendingWindowWorkspaceId: -1
   readonly property var spaceService: root.shell
     && typeof root.shell.serviceFor === "function"
-    ? root.shell.serviceFor("org.kaizian.msn-ctrl") : null
+    ? root.shell.serviceFor("kaizian.msn-ctrl") : null
   readonly property var managedWorkspaceIds: spaceService && spaceService.spacesLoaded
     ? spaceService.managedWorkspaceIds : []
   // This monitor's saved spaces and the spare ones that make at least two.
@@ -974,7 +974,7 @@ Item {
   function saveManagedSpaces(values) {
     if (!root.spaceService
         || typeof root.spaceService.setManagedSpaces !== "function") {
-      console.warn("org.kaizian.msn-ctrl: workspace state service is unavailable")
+      console.warn("kaizian.msn-ctrl: workspace state service is unavailable")
       return []
     }
     var next = root.spaceService.setManagedSpaces(values)
@@ -1006,7 +1006,7 @@ Item {
 
   function runWorkspaceLua(lua, description) {
     if (workspaceProcess.running) {
-      console.warn("org.kaizian.msn-ctrl: workspace op still running, skipped " + description)
+      console.warn("kaizian.msn-ctrl: workspace op still running, skipped " + description)
       return false
     }
     workspaceProcess.operation = description
@@ -1446,7 +1446,7 @@ Item {
     onExited: function(exitCode) {
       if (exitCode !== 0) {
         var detail = String(workspaceStdout.text || workspaceStderr.text || "").trim()
-        console.warn("org.kaizian.msn-ctrl: failed to " + operation
+        console.warn("kaizian.msn-ctrl: failed to " + operation
           + " (exit " + exitCode + ")" + (detail ? ": " + detail : ""))
       }
       if (root.opened && !root.closing) {
@@ -1474,14 +1474,14 @@ Item {
       if (exitCode !== 0) {
         var detail = String(
           backgroundSourceStderr.text || backgroundSourceStdout.text || "").trim()
-        console.warn("org.kaizian.msn-ctrl: background resolver failed (exit "
+        console.warn("kaizian.msn-ctrl: background resolver failed (exit "
           + exitCode + ")" + (detail ? ": " + detail : ""))
         return
       }
 
       var record = root.parseBackgroundRecord(backgroundSourceStdout.text)
       if (!record) {
-        console.warn("org.kaizian.msn-ctrl: background resolver returned invalid JSON")
+        console.warn("kaizian.msn-ctrl: background resolver returned invalid JSON")
         return
       }
       root.applyBackgroundRecord(record)
@@ -1503,7 +1503,7 @@ Item {
     autoPlay: root.thumbnailCapturesEnabled
     onErrorOccurred: function(error, errorString) {
       if (error !== MediaPlayer.NoError)
-        console.warn("org.kaizian.msn-ctrl: video wallpaper failed: " + errorString)
+        console.warn("kaizian.msn-ctrl: video wallpaper failed: " + errorString)
     }
   }
 

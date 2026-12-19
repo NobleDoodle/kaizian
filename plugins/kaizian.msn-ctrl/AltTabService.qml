@@ -26,7 +26,7 @@ Item {
     ownerToken: root.ownerToken
   })
 
-  readonly property string ownerToken: "org.kaizian.msn-ctrl-alt-tab-" + Date.now()
+  readonly property string ownerToken: "kaizian.msn-ctrl-alt-tab-" + Date.now()
     + "-" + Math.random().toString(36).slice(2)
   // Commands resolve through root-owned directories only, never the PATH the
   // shell inherited, so nothing earlier in that PATH can stand in for them.
@@ -64,8 +64,8 @@ Item {
   function notifyRegistrationFailure() {
     Quickshell.execDetached({
       command: root.trusted([
-        "notify-send", "-u", "critical", "-a", "msn-ctrl",
-        "msn-ctrl Alt-Tab registration failed",
+        "notify-send", "-u", "critical", "-a", "Workspaces",
+        "Alt-Tab registration failed",
         "Alt-Tab bindings could not be registered after "
           + BindingScript.REGISTRATION_RETRY.maxAttempts
           + " attempts. Run hyprctl reload to retry."
@@ -103,7 +103,7 @@ Item {
         }
         if (!root.registrationFailed) {
           root.registrationFailed = true
-          console.warn("org.kaizian.msn-ctrl: Alt-Tab registration failed after "
+          console.warn("kaizian.msn-ctrl: Alt-Tab registration failed after "
             + root.applyAttempts + " attempts")
           root.notifyRegistrationFailure()
         }

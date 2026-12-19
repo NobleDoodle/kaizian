@@ -180,7 +180,7 @@ Item {
       root.clients = []
       root.selectedIndex = -1
       root.modelError = "Could not read Hyprland windows"
-      console.warn("org.kaizian.msn-ctrl: native toplevel refresh failed:", error)
+      console.warn("kaizian.msn-ctrl: native toplevel refresh failed:", error)
     }
     root.loading = false
     Qt.callLater(function() {

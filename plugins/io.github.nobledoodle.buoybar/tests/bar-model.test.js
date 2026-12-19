@@ -13,14 +13,14 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "BarModel.js"), "utf8
 const ids = (entries) => Array.from(entries, (e) => (typeof e === "string" ? e : e.id))
 
 test("the tray goes to the right section's inner edge", () => {
-  const right = [{ id: "org.kaizian.msn-ctrl" }, { id: "kaizian.tailscale" }, { id: "kaizian.tray" }, { id: "kaizian.clock" }]
-  assert.deepEqual(ids(model.pinTrayToInner(right, "right")), ["kaizian.tray", "org.kaizian.msn-ctrl", "kaizian.tailscale", "kaizian.clock"])
+  const right = [{ id: "kaizian.msn-ctrl" }, { id: "kaizian.tailscale" }, { id: "kaizian.tray" }, { id: "kaizian.clock" }]
+  assert.deepEqual(ids(model.pinTrayToInner(right, "right")), ["kaizian.tray", "kaizian.msn-ctrl", "kaizian.tailscale", "kaizian.clock"])
   assert.deepEqual(ids(model.pinTrayToInner([{ id: "kaizian.tray" }, { id: "a" }], "left")), ["a", "kaizian.tray"])
 })
 
 test("a tray a Pocket holds stays in the Pocket's group (the Cinnamon layout, 2026-12-18)", () => {
   const right = [
-    { id: "org.kaizian.msn-ctrl" }, { id: "kaizian.tailscale" }, { id: "kaizian.tray" },
+    { id: "kaizian.msn-ctrl" }, { id: "kaizian.tailscale" }, { id: "kaizian.tray" },
     { id: "jrmmhm.pocket", members: ["kaizian.tailscale", "kaizian.tray"] }, { id: "kaizian.clock" },
   ]
   assert.deepEqual(ids(model.pinTrayToInner(right, "right")), ids(right))

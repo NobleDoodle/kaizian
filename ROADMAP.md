@@ -186,7 +186,7 @@ Kaizian's own files become packages in the signed repo, so updates and the insta
 | `kaizian-core` | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug`; the package layer, menu guards, browser wrapper, apt periodic settings |
 | `kaizian-desktop` | The desktop tree, `kaizian-layout`, `kaizian-window`, fonts, uwsm environment, polkit policies, user units, `/etc/skel` defaults; `Depends:` on the desktop package set, `kaizian-settings` and `kaizian-welcome` |
 | `kaizian-settings`, `kaizian-welcome` | The Settings and Welcome apps, each its own package (recipes in `debs/recipes/`, checked by [debs/check-apps.sh](debs/check-apps.sh); plan in [debs/PACKAGES.md](debs/PACKAGES.md)) |
-| `kaizian-plugins` | Buoybar, dock, lock screen, msn-ctrl, runner, Pocket, LocalSend, Theme Sync |
+| `kaizian-plugins` | Buoybar, dock, lock screen, Workspaces, runner, Pocket, LocalSend, Theme Sync |
 | `kaizian-themes` | `themes/` without the backgrounds; each theme's backgrounds are their own `kaizian-wallpapers-<theme>` package (25), which `kaizian-themes` depends on (GitHub refuses files over 100 MB) |
 | `kaizian-icon-themes` | The GTK 3 theme and icon sets Theme Sync switches between |
 | `kaizian-boot-limine` | Pinned Limine, kernel hooks, `limine-snapper-sync`, the boot look |

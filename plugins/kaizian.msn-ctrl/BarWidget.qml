@@ -8,19 +8,19 @@ import qs.Commons as Commons
 import qs.Ui
 import "WindowModel.js" as WindowModel
 
-// Bar counterpart of the msn-ctrl overview. The stock Workspaces
+// Bar counterpart of the Workspaces overview. The stock Workspaces
 // widget always paints slots 1-5; this one shows exactly the spaces that
 // exist: the managed spaces recorded by the overview (which persist across
 // Hyprland restarts even while empty) plus every live workspace, and never
-// fewer than two, so adding or removing a space in msn-ctrl reshapes the bar
+// fewer than two, so adding or removing a space in Workspaces reshapes the bar
 // immediately. Each bar shows its own monitor's spaces, numbered from 1.
 BarWidget {
   id: root
-  moduleName: "org.kaizian.msn-ctrl"
+  moduleName: "kaizian.msn-ctrl"
 
   readonly property var spaceService: root.bar && root.bar.shell
     && typeof root.bar.shell.serviceFor === "function"
-    ? root.bar.shell.serviceFor("org.kaizian.msn-ctrl") : null
+    ? root.bar.shell.serviceFor("kaizian.msn-ctrl") : null
   readonly property var monitor: {
     var window = root.QsWindow.window
     var screen = window ? window.screen : null
@@ -183,7 +183,7 @@ BarWidget {
   IpcHandler {
     // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
     Component.onDestruction: enabled = false
-    target: "org.kaizian.msn-ctrl-spaces"
+    target: "kaizian.msn-ctrl-spaces"
     function geometry(): string { return root.interactionGeometry() }
   }
 }
