@@ -387,6 +387,14 @@ QtObject {
   // for Style.duration(ms), which is then 0, so nothing is drawn in between.
   property bool reduceMotion: false
 
+  // How see-through windows are, for shell surfaces that sit among them like
+  // the Kaizian menu: Hyprland's active window opacity (Settings > Windows),
+  // or Glassy windows' 0.75 (default/hypr/toggles/window-glassy.lua), whose
+  // blur rule covers those surfaces too. 1 is opaque.
+  property real windowOpacity: 1
+  property bool windowGlassy: false
+  readonly property real surfaceOpacity: windowGlassy ? Math.min(windowOpacity, 0.75) : windowOpacity
+
   function duration(ms) {
     return reduceMotion ? 0 : ms
   }
@@ -399,6 +407,9 @@ QtObject {
   property bool fontResolvePending: false
 
   function refresh() {
+    // A watch on a file that is not there yet may miss its creation; every
+    // reload, which the toggle causes, looks again.
+    if (windowGlassyToggle) windowGlassyToggle.reload()
     if (hyprctlProc.running) {
       refreshPending = true
       return
@@ -448,6 +459,8 @@ QtObject {
         if (json.option === "decoration:rounding") applyRoundingOption(json)
         else if (json.option === "general:gaps_out") applyGapsOutOption(json)
         else if (json.option === "animations:enabled") root.reduceMotion = json.bool === false
+        else if (json.option === "decoration:active_opacity" && isFinite(json.float))
+          root.windowOpacity = Math.max(0.3, Math.min(1, Number(json.float)))
       } catch (e) {
         // hyprctl missing / Hyprland not running — leave the previous value.
       }
@@ -519,7 +532,7 @@ QtObject {
 
   property Process hyprctlProc: Process {
     id: hyprctlProc
-    command: ["hyprctl", "-j", "--batch", "getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled"]
+    command: ["hyprctl", "-j", "--batch", "getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled ; getoption decoration:active_opacity"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyBatchOptionsJson(text)
@@ -604,6 +617,17 @@ QtObject {
       reload()
       refreshTimer.restart()
     }
+  }
+
+  // `kaizian toggle window-glassy` creates/removes this flag file, then
+  // Hyprland reloads (configreloaded refreshes the opacity above).
+  property FileView windowGlassyToggle: FileView {
+    path: Quickshell.env("HOME") + "/.local/state/kaizian/toggles/hypr/window-glassy.lua"
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.windowGlassy = true
+    onLoadFailed: root.windowGlassy = false
+    onFileChanged: reload()
   }
 
   Component.onCompleted: {
