@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Çubuk Arka Planı"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Opak Çubuk"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Şeffaf Çubuk"
-  },
   "appearance.top-bar.indicators": {
     "label": "Çubuk Göstergeleri"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Yuvarlak Köşeler"
-  },
-  "appearance.windows.transparency": {
-    "label": "Pencere Opaklığı"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Opak Pencereler"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Şeffaf Pencereler"
   },
   "appearance.workspace-layout": {
     "label": "Çalışma Alanı Düzeni",

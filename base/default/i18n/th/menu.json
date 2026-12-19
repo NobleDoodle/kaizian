@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "พื้นหลังแถบ"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "แถบทึบ"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "แถบใส"
-  },
   "appearance.top-bar.indicators": {
     "label": "ตัวชี้วัดแถบ"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "มุมโค้ง"
-  },
-  "appearance.windows.transparency": {
-    "label": "ความทึบหน้าต่าง"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "หน้าต่างทึบ"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "หน้าต่างใส"
   },
   "appearance.workspace-layout": {
     "label": "เค้าโครงพื้นที่งาน",

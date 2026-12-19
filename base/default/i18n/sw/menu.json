@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Mandhari ya upau"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Upau usioangavu"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Upau wazi"
-  },
   "appearance.top-bar.indicators": {
     "label": "Viashiria vya upau"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Pembeni za mviringo"
-  },
-  "appearance.windows.transparency": {
-    "label": "Uangavu wa madirisha"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Madirisha yasioangavu"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Madirisha angavu"
   },
   "appearance.workspace-layout": {
     "label": "Mpangilio wa nafasi ya kazi",

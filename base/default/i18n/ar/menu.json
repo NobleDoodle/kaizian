@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "خلفية الشريط"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "شريط معتم"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "شريط شفاف"
-  },
   "appearance.top-bar.indicators": {
     "label": "مؤشرات الشريط"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "زوايا مستديرة"
-  },
-  "appearance.windows.transparency": {
-    "label": "عتامة النوافذ"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "نوافذ معتمة"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "نوافذ شفافة"
   },
   "appearance.workspace-layout": {
     "label": "تخطيط مساحة العمل",

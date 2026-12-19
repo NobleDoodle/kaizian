@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Nền thanh"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Thanh đặc"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Thanh trong"
-  },
   "appearance.top-bar.indicators": {
     "label": "Chỉ báo thanh"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Góc bo tròn"
-  },
-  "appearance.windows.transparency": {
-    "label": "Độ mờ cửa sổ"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Cửa sổ đặc"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Cửa sổ trong suốt"
   },
   "appearance.workspace-layout": {
     "label": "Bố cục không gian làm việc",

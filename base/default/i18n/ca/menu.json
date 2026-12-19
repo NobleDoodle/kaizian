@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Fons de la barra"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Barra opaca"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Barra transparent"
-  },
   "appearance.top-bar.indicators": {
     "label": "Indicadors de barra"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Cantons arrodonits"
-  },
-  "appearance.windows.transparency": {
-    "label": "Opacitat de finestres"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Finestres opaques"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Finestres transparents"
   },
   "appearance.workspace-layout": {
     "label": "Disposició dels espais",

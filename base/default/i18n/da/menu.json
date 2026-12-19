@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Linjebaggrund"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Uigennemsigtig linje"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Klar linje"
-  },
   "appearance.top-bar.indicators": {
     "label": "Linjeindikatorer"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Rundede hjørner"
-  },
-  "appearance.windows.transparency": {
-    "label": "Vinduesdækning"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Uigennemsigtige vinduer"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Gennemsigtige vinduer"
   },
   "appearance.workspace-layout": {
     "label": "Arbejdsområdelayout",

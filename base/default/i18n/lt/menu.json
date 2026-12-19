@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Juostos fonas"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Nepermatoma juosta"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Skaidri juosta"
-  },
   "appearance.top-bar.indicators": {
     "label": "Juostos indikatoriai"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Apvalūs kampai"
-  },
-  "appearance.windows.transparency": {
-    "label": "Langų nepermatomumas"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Nepermatomi langai"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Permatomi langai"
   },
   "appearance.workspace-layout": {
     "label": "Darbo srities išdėstymas",

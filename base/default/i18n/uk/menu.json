@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Фон панелі"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Непрозора панель"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Прозора панель"
-  },
   "appearance.top-bar.indicators": {
     "label": "Індикатори панелі"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Заокруглені кути"
-  },
-  "appearance.windows.transparency": {
-    "label": "Непрозорість вікон"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Непрозорі вікна"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Прозорі вікна"
   },
   "appearance.workspace-layout": {
     "label": "Схема робочого простору",

@@ -42,7 +42,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.menu"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -59,7 +59,7 @@ PRESETS = [
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
                     {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
-                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
                     {"id": "kaizian.network"},
@@ -83,7 +83,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.menu"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -100,7 +100,7 @@ PRESETS = [
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
                     {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
-                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
                     {"id": "kaizian.network"},
@@ -124,7 +124,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.weather"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -140,7 +140,7 @@ PRESETS = [
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
                     {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
-                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
                     {"id": "kaizian.network"},
@@ -168,7 +168,7 @@ PRESETS = [
             # The menu button is the dock's launcher alone, as Ubuntu's app grid button is.
             "layout": {
                 "left": [
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -185,7 +185,7 @@ PRESETS = [
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
                     {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
-                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
                     {"id": "kaizian.network"},
@@ -209,7 +209,7 @@ PRESETS = [
             "layout": {
                 "left": [
                     {"id": "kaizian.menu"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
                 "centerBegin": [],
@@ -226,7 +226,7 @@ PRESETS = [
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
                     {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
-                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
                     {"id": "kaizian.network"},
@@ -257,7 +257,7 @@ PRESETS = [
                 ],
                 "centerEnd": [],
                 "right": [
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.system-update"},
@@ -265,7 +265,7 @@ PRESETS = [
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
                     {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
-                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
                     {"id": "kaizian.network"},
@@ -295,7 +295,7 @@ PRESETS = [
                 "center": [
                     {"id": "kaizian.menu"},
                     {"id": "org.kaizian.dock"},
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.clock", "format": "h:mm AP", "formatAlt": "d MMM", "verticalFormat": "h\n—\nmm"},
@@ -305,7 +305,7 @@ PRESETS = [
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
                     {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
-                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
                     {"id": "kaizian.network"},
@@ -338,7 +338,7 @@ PRESETS = [
                 "center": [],
                 "centerEnd": [],
                 "right": [
-                    {"id": "org.kaizian.msn-ctrl"},
+                    {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                     {"id": "kaizian.indicators"},
                     {"id": "kaizian.system-update"},
@@ -346,7 +346,7 @@ PRESETS = [
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
                     {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
-                    {"id": "io.github.nobledoodle.localsend"},
+                    {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
                     {"id": "kaizian.network"},

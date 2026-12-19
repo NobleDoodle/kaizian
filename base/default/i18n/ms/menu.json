@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Latar Bar"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Bar Legap"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Bar Jernih"
-  },
   "appearance.top-bar.indicators": {
     "label": "Penunjuk Bar"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Sudut Bulat"
-  },
-  "appearance.windows.transparency": {
-    "label": "Kelegapan Tetingkap"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Tetingkap Legap"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Tetingkap Lutsinar"
   },
   "appearance.workspace-layout": {
     "label": "Susun Atur Ruang Kerja",

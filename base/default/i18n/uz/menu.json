@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Panel foni"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Shaffofmas panel"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Shaffof panel"
-  },
   "appearance.top-bar.indicators": {
     "label": "Panel koʻrsatkichlari"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Yumaloq burchaklar"
-  },
-  "appearance.windows.transparency": {
-    "label": "Oyna shaffofligi"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Shaffofmas oynalar"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Shaffof oynalar"
   },
   "appearance.workspace-layout": {
     "label": "Ish maydoni tartibi",

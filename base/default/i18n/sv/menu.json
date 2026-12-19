@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Fältbakgrund"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Ogenomskinligt fält"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Klart fält"
-  },
   "appearance.top-bar.indicators": {
     "label": "Fältindikatorer"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Rundade hörn"
-  },
-  "appearance.windows.transparency": {
-    "label": "Fönsteropacitet"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Ogenomskinliga fönster"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Genomskinliga fönster"
   },
   "appearance.workspace-layout": {
     "label": "Arbetsytelayout",

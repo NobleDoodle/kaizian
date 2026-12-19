@@ -23,7 +23,7 @@ OUT=$REPO/out/extras
 # name | version | source (url, git+url#tag, or repo:<folder> of this checkout) | sha256
 # (tarball), commit (git) or - (repo: Kaizian's own code, versioned by hand)
 PIECES=(
-  "localsend-controller|2.0.4+kaizian.1|repo:plugins/io.github.nobledoodle.localsend|-"
+  "localsend-controller|2.0.4+kaizian.1|repo:plugins/kaizian.localsend|-"
   "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
   "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
@@ -35,7 +35,7 @@ PIECES=(
   "kaizian-zed|2.3.0+kaizian.3|https://github.com/NobleDoodle/kaizian-zed/archive/refs/tags/v2.3.0-kaizian.3.tar.gz|7eb5db8b79de24495df6d28aabb86b75ffc20f2001bf7ec56134fe8851ea05be"
   "kaizian-emacs|1.10.1+kaizian.1|https://github.com/NobleDoodle/kaizian-emacs/archive/refs/tags/v1.10.1-kaizian.1.tar.gz|551566ef6292da783337ff586f9e6cd8b3d802d9193ced579571fa878a2f60b5"
   "kaizian-write|0.7.9+kaizian.1|https://github.com/NobleDoodle/kaizian-write/archive/refs/tags/v0.7.9-kaizian.1.tar.gz|717addf83854922d5591456031f10f5f5240230ff69cf4ebfbebb1c297e32753"
-  "kaizian-aether|4.33.0+kaizian.7|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0-kaizian.7.tar.gz|e8982c0fc7bc03b763e022b1e0b742dfdc21c3c1c6c8e9db8c5b936626915f60"
+  "kaizian-aether|4.33.0+kaizian.9|https://github.com/NobleDoodle/kaizian-aether/archive/refs/tags/v4.33.0-kaizian.9.tar.gz|3cae9ad0e37a01218fe9937e38ce08b997d88f1aac76774190533921991e02e8"
   "herdr|0.9.5|https://github.com/herdrdev/herdr/archive/refs/tags/v0.9.5.tar.gz|a2486b09a8153630f6a19e72606ba1c961a6194bce13c09cba67ccce5e4252de"
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"

@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Latar Bilah"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Bilah Pekat"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Bilah Bening"
-  },
   "appearance.top-bar.indicators": {
     "label": "Indikator Bilah"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Sudut Melengkung"
-  },
-  "appearance.windows.transparency": {
-    "label": "Opasitas Jendela"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Jendela Pekat"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Jendela Transparan"
   },
   "appearance.workspace-layout": {
     "label": "Tata Letak Ruang Kerja",

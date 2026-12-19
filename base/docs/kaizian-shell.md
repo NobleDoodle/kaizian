@@ -191,6 +191,12 @@ Rules:
 3. Settings are inline on the entry. No `config:` sub-object, no
    merge layers.
 4. Built-in bar widget ids are namespaced (`kaizian.clock`, `kaizian.audio`, …).
+   The whole `kaizian.*` namespace is reserved for Kaizian's own: the built-ins
+   and the plugins its packages install under `$KAIZIAN_PATH/plugins`
+   (`kaizian.msn-ctrl`). The shell rejects any other plugin with such an id, and
+   `kaizian plugin add` and `kaizian plugin validate` refuse it; a copy of a
+   packaged plugin in `~/.config/kaizian/plugins/<id>/` still takes the packaged
+   one's place. A plugin of your own takes an id of your own (`alice.counter`).
 5. Third-party enabled ⇔ present; for full bar options that means `bar.id`.
    First-party non-bar plugins are enabled unless listed in `disabledPlugins[]`.
 6. `barWidget.allowMultiple: true` in the manifest permits multiple instances.

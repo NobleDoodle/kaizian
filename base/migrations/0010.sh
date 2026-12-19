@@ -1,34 +1,77 @@
-echo "Glassy is gone: see-through windows, the bar and the menu follow Settings > Effects > Blur"
-# Glassy Windows and the Glassy Bar were toggle files that turned Hyprland's blur on with
-# them. They are gone: how see-through windows are is Window Opacity, and whether what shows
-# through is blurred is the Blur switch (Settings > Effects, or Blur On / Off in the menu).
-# An account that had them loses the toggle files; a glassy bar becomes a clear one; the blur
-# requests Glassy wrote into the current theme's terminal files and gtk.css come out.
-state_home=${XDG_STATE_HOME:-$HOME/.local/state}
+echo "Bar: the built-in workspace numbers give way to Workspaces"
+
+# The shell's built-in kaizian.workspaces bar widget is gone (the owner, 2026-12-18): Workspaces
+# (kaizian.msn-ctrl) is Kaizian's workspace indicator, and the bar editor listed both under one
+# name. A bar that still names the old widget gets Workspaces in its place, or just loses the
+# entry where Workspaces is already on the bar; the lists a Pocket keeps follow, as do the bar's
+# center anchor and disabledPlugins. A clone of the old widget is the account's own plugin and
+# stays.
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
-toggles=$state_home/kaizian/toggles/hypr
 shell_json=$config_home/kaizian/shell.json
-reload=false
+[[ -f $shell_json && ! -L $shell_json ]] || exit 0
+python3 - "$shell_json" <<'PY'
+import json, os, sys, tempfile
+OLD, NEW = "kaizian.workspaces", "kaizian.msn-ctrl"
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as f:
+        d = json.load(f)
+except (OSError, ValueError):
+    sys.exit(0)
+if not isinstance(d, dict):
+    sys.exit(0)
+before = json.dumps(d, sort_keys=True)
 
-if [[ -f $shell_json && ! -L $shell_json ]] && jq -e '.bar.background == "glassy"' "$shell_json" >/dev/null 2>&1; then
-  tmp=$(mktemp "$shell_json.XXXXXX") &&
-    jq '.bar.background = "none"' "$shell_json" >"$tmp" && mv -f "$tmp" "$shell_json" || rm -f "$tmp"
-fi
+def entry_id(entry):
+    if isinstance(entry, str):
+        return entry
+    return entry.get("id") if isinstance(entry, dict) else None
 
-if [[ -f $toggles/bar-glassy.lua ]]; then
-  rm -f "$toggles/bar-glassy.lua"
-  reload=true
-fi
+def ids(tokens):
+    # A list of ids where NEW takes OLD's place, once.
+    out = []
+    for token in tokens:
+        name = NEW if token.strip() == OLD else token
+        if name.strip() == NEW and any(t.strip() == NEW for t in out):
+            continue
+        out.append(name)
+    return out
 
-if [[ -f $toggles/window-glassy.lua ]]; then
-  rm -f "$toggles/window-glassy.lua"
-  reload=true
-  # With the toggle gone this only takes blocks out, then terminals pick that up.
-  kaizian-theme-set-glass >/dev/null 2>&1 || true
-  kaizian-theme-set-foot >/dev/null 2>&1 || true
-fi
+bar = d.get("bar")
+layout = bar.get("layout") if isinstance(bar, dict) else None
+if isinstance(layout, dict):
+    sections = [v for v in layout.values() if isinstance(v, list)]
+    placed = any(entry_id(e) == NEW for entries in sections for e in entries)
+    for section, entries in layout.items():
+        if not isinstance(entries, list):
+            continue
+        out = []
+        for entry in entries:
+            if entry_id(entry) == OLD:
+                # The old widget's own settings mean nothing to the new one.
+                if placed:
+                    continue
+                placed = True
+                entry = {"id": NEW}
+            elif isinstance(entry, dict):
+                members = entry.get("members")
+                if isinstance(members, list):
+                    entry["members"] = ids([m for m in members if isinstance(m, str)])
+                elif isinstance(members, str) and members:
+                    entry["members"] = ",".join(ids(members.split(",")))
+            out.append(entry)
+        layout[section] = out
+if isinstance(bar, dict) and bar.get("centerAnchor") == OLD:
+    bar["centerAnchor"] = NEW
+if isinstance(d.get("disabledPlugins"), list):
+    d["disabledPlugins"] = [p for p in d["disabledPlugins"] if p != OLD]
 
-if [[ $reload == true && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
-  hyprctl reload >/dev/null 2>&1
-fi
-exit 0
+if json.dumps(d, sort_keys=True) == before:
+    sys.exit(0)
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".shell.json.")
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+    json.dump(d, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+os.chmod(tmp, os.stat(path).st_mode & 0o777)
+os.replace(tmp, path)
+PY

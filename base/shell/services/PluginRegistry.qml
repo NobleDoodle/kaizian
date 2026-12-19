@@ -296,7 +296,7 @@ QtObject {
 
     // A section without an anchor (the tray's drawer, for one) takes a widget
     // put there at its end.
-    var anchors = { left: "kaizian.workspaces", centerEnd: "kaizian.weather", right: "kaizian.tray" }
+    var anchors = { left: "kaizian.msn-ctrl", centerEnd: "kaizian.weather", right: "kaizian.tray" }
     if (!anchors[section]) return { section: section, index: config.bar.layout[section].length }
     var anchor = findRelativeBarLocation(config, anchors[section], section)
     return {
@@ -683,10 +683,16 @@ QtObject {
     var merged = {}
     for (var fk in firstParty) merged[fk] = firstParty[fk]
     // Third-party plugins never shadow first-party ids. The whole
-    // `kaizian.*` namespace is reserved for built-ins, including bar widgets
-    // registered outside the manifest-based plugin registry.
+    // `kaizian.*` namespace is reserved for Kaizian's own: the built-ins,
+    // including bar widgets registered outside the manifest-based plugin
+    // registry, and the plugins Kaizian's packages put in systemPluginsDir
+    // (kaizian.msn-ctrl). A `kaizian.*` id therefore passes only when a
+    // packaged plugin carries it; a copy of that same id in the user's folder
+    // takes the packaged one's place like any other, and every other
+    // third-party `kaizian.*` id is rejected.
     for (var tk in thirdParty) {
-      if (firstParty[tk] || String(tk).indexOf("kaizian.") === 0) {
+      var reserved = String(tk).indexOf("kaizian.") === 0 && !system[tk]
+      if (firstParty[tk] || reserved) {
         console.warn("PluginRegistry: plugin " + tk
           + " rejected: id is reserved for first-party Kaizian plugins")
         continue

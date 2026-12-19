@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "பட்டை பின்னணி"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "ஒளிபுகா பட்டை"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "தெளிவான பட்டை"
-  },
   "appearance.top-bar.indicators": {
     "label": "பட்டை குறிகாட்டிகள்"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "வட்டமான மூலைகள்"
-  },
-  "appearance.windows.transparency": {
-    "label": "சாளர ஒளிபுகாமை"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "ஒளிபுகா சாளரங்கள்"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "ஒளிபுகும் சாளரங்கள்"
   },
   "appearance.workspace-layout": {
     "label": "பணியிட அமைப்பு",

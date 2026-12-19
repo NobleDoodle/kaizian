@@ -215,6 +215,12 @@ Write for those versions:
   everything Kaizian lacks.
 - Hyprland calls from a plugin: `hyprctl eval 'hl.config({...})'` and
   `hyprctl dispatch 'hl.dsp.<name>({...})'`, never `hyprctl keyword` or the legacy dispatch form.
+- A plugin that registers bindings at runtime (`hyprctl eval 'hl.bind(...)'`, a submap, a
+  release bind) or focuses a window: read *Keybindings in Lua* in `../kaizian/kaizian.md`
+  first. On 0.55 there is no `hl.is_key_down`; a release bind fires after another key only
+  with `transparent = true`; a bare key bound in a submap entered with a modifier held
+  needs `ignore_mods = true`; and windows are named by `address:`, not `stableid:`.
+  Try the bindings with `ydotool`, not `wtype`.
 - Commands a plugin runs must work on Debian: no pacman (`kaizian-pkg-add <name>` installs
   through apt, by Kaizian's catalog name), and Debian paths (`/usr/lib/x86_64-linux-gnu/...`)
   (`../kaizian/kaizian.md`).

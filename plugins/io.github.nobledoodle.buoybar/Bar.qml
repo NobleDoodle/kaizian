@@ -850,7 +850,12 @@ Item {
     var config = Util.isPlainObject(barConfig) ? barConfig : fallbackBarConfig
 
     position = normalizePosition(config.position)
-    setRequestedTransparency(config.transparent === true)
+    // The background as kaizian-bar writes it: opaque, glassy or none. A
+    // shell.json from before it had one says transparent instead, which is
+    // none when true and opaque when false. Glassy is see-through here too;
+    // Hyprland blurs behind it (kaizian-bar keeps that toggle in step).
+    var look = config.background || (config.transparent === false ? "opaque" : "none")
+    setRequestedTransparency(look !== "opaque")
     centerAnchor = Util.canonicalWidgetId(config.centerAnchor || "")
     compact = config.compact === true
     floating = config.floating !== false
@@ -1182,7 +1187,10 @@ Item {
     if (root.hostShell && typeof root.hostShell.mutateShellConfig === "function") {
       root.hostShell.mutateShellConfig(function(config) {
         if (!Util.isPlainObject(config.bar)) config.bar = {}
-        config.bar.transparent = nextTransparent
+        // Written as kaizian-bar writes it, so the menu, Settings and this
+        // toggle all read one key.
+        config.bar.background = nextTransparent ? "none" : "opaque"
+        delete config.bar.transparent
       })
     } else {
       root.setRequestedTransparency(nextTransparent)

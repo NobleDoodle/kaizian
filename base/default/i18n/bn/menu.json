@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "বারের পটভূমি"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "অস্বচ্ছ বার"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "স্বচ্ছ বার"
-  },
   "appearance.top-bar.indicators": {
     "label": "বারের সূচক"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "গোলাকার কোণ"
-  },
-  "appearance.windows.transparency": {
-    "label": "উইন্ডোর অস্বচ্ছতা"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "অস্বচ্ছ উইন্ডো"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "স্বচ্ছ উইন্ডো"
   },
   "appearance.workspace-layout": {
     "label": "ওয়ার্কস্পেস লেআউট",

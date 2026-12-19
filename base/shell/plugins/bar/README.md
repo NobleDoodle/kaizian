@@ -30,7 +30,7 @@ Example `shell.json` (bar subtree only shown):
       "left": [
         { "id": "kaizian.menu" },
         { "id": "kaizian.spacer", "size": 12 },
-        { "id": "kaizian.workspaces" }
+        { "id": "kaizian.msn-ctrl" }
       ],
       "centerBegin": [
         { "id": "kaizian.media" }
@@ -57,7 +57,7 @@ Example `shell.json` (bar subtree only shown):
 | Name | What it does | Interactions |
 |---|---|---|
 | `kaizian.menu` | Kaizian menu launcher | left = menu · right = terminal |
-| `kaizian.workspaces` | Hyprland workspace switcher; the focused workspace shows its layout | left = focus workspace, or cycle the focused one's layout |
+| `kaizian.msn-ctrl` | Workspaces: the spaces that exist on this monitor, as pills, dots, lines or numbers (a packaged plugin, `$KAIZIAN_PATH/plugins/kaizian.msn-ctrl`; it took the place of the built-in `kaizian.workspaces`) | left = focus workspace |
 | `kaizian.clock` | Date/time label + popup with a month grid, ISO week numbers, and month stepping | left = popup · right = cycle label format · middle = timezone selector |
 | `kaizian.media` | MPRIS now-playing — scrolling track + artist, cover-art popup | left = play/pause · middle = next · scroll = prev/next · right = popup |
 | `kaizian.indicators` | Manual state indicators | left = indicator action |
@@ -180,7 +180,7 @@ Widgets receive `bar` (the shell root), `moduleName` (string), and `settings` (o
 - `bar.requestPopout(owner)` / `bar.releasePopout(owner)` — one-popup-at-a-time coordinator
 
 First-party bar widgets are manifest-backed just like third-party widgets.
-Simple widgets carry sibling manifests such as `widgets/Workspaces.manifest.json`;
+Simple widgets carry sibling manifests such as `widgets/WorkspaceLayout.manifest.json`;
 richer popup plugins live in feature directories such as `../panels/audio/`,
 `../panels/network/`, and `../agents/`; and feature plugins such as
 `kaizian.menu` and `kaizian.media` declare their bar-widget entry points in their own

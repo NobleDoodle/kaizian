@@ -95,7 +95,7 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 | Buoybar | The bar (`io.github.nobledoodle.buoybar`); `kaizian bar ...` edits its layout as usual | `shell.json` `bar` |
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
 | kaizian-runner | Super+Space opens it, a tap of Super the Kaizian menu; `kaizian menu keys swap` switches them (`org.kaizian.runner`) | `~/.config/kaizian/defaults/super-key`; keys of your own in `~/.config/hypr/kaizian-runner.lua` |
-| msn-ctrl, Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/kaizian/plugins/` |
+| Workspaces (`kaizian.msn-ctrl`), Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/kaizian/plugins/` |
 | Welcome | The first-login walk through the default apps (browser, file manager, terminal, shell, editor, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
 | File managers | `kaizian default files [nautilus\|flea\|dolphin\|strata\|yazi]`: Nautilus is default; switches folder handler, `FileManager1`, file-chooser portal, `Super+Shift+F` and dock pin | `/usr/share/kaizian/bin/kaizian-default-files`, `/usr/share/kaizian/yazi-filemanager1` |
 | AI switch | `kaizian ai off` takes AI off the desktop (Agents widget, shortcuts, launchers, Install > AI); `kaizian ai on` brings it back; `kaizian ai use <agent>` picks the agent. Also in Welcome and Settings > Default Apps. If `kaizian ai` says off, don't turn it on unasked | `~/.local/state/kaizian/toggles/ai-off` |
@@ -122,11 +122,36 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 - Dispatch with a Lua dispatcher: `hyprctl dispatch 'hl.dsp.focus({ direction = "l" })'`
   (shorthand for `hyprctl eval 'hl.dispatch(...)'`). The legacy form,
   `hyprctl dispatch focuswindow address:0x...`, fails. `hyprctl eval` prints no return
-  value: write to a file from Lua if you need one.
+  value, and `print()` output does not come back either: to read a value, raise it,
+  `hyprctl eval 'error("submap=" .. hl.get_current_submap())'`, and the message comes back.
 - `hl.monitor({...})` does not merge a partial table into the monitor's rule: a field left out
   takes Hyprland's default (mode 1280x720@60). Give the whole rule.
 - Options added after 0.55 don't exist: `hyprctl getoption <option>` answers
   "no such option". Check before writing one into a config, where it is an error on every reload.
+- There is no `stableid:` window selector: `hl.dsp.focus({ window = "stableid:..." })`
+  answers "window not found". Name a window by `address:0x...` (`hyprctl clients -j`).
+
+### Keybindings in Lua
+
+Found building Workspaces' Alt-Tab (`kaizian.msn-ctrl`), each checked with real keys on 0.55.2:
+
+- `hl.is_key_down` does not exist (it came with 0.56), so a key's state cannot be polled.
+  To act when a held key goes up, use a release bind.
+- A release bind (`{ release = true }`) fires only if no other key went down while its key
+  was held: it is for a key tapped alone, as the Super tap is. To catch Alt going up after
+  Alt+Tab, add `transparent = true`:
+  `hl.bind("Alt_L", fn, { release = true, ignore_mods = true, transparent = true })`.
+  It fires even when the key went down before the submap holding the bind was entered.
+- In a submap entered while a modifier is held, a bare key never matches: `"ESCAPE"` or
+  `"LEFT"` bound inside it does nothing while Alt is down, since the modifier is in the mask.
+  Give those binds `ignore_mods = true`, or name the modifier (`"ALT + ESCAPE"`).
+- `handle:set_enabled(false)` leaves a bind in `hyprctl binds`, listed but inert;
+  `handle:remove()` takes it out. A handle kept across a config reload is expired
+  (`tostring(handle) == "HL.Keybind(expired)"`): check that before calling a method on it.
+- To try a binding from a script, `wtype` and other virtual-keyboard tools never trigger
+  Hyprland's binds; `ydotool` does, as a real input device: `ydotool key 56:1 15:1 15:0 56:0`
+  is Alt+Tab (Linux key codes: Alt 56, Tab 15, Shift 42, Esc 1, Enter 28). It needs the
+  ydotool user service (`systemctl --user status ydotool`). The keys reach the live session.
 
 ## The shell
 

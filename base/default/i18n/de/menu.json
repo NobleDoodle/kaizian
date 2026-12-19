@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Leistenhintergrund"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Deckende Leiste"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Klare Leiste"
-  },
   "appearance.top-bar.indicators": {
     "label": "Leistenanzeigen"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Runde Ecken"
-  },
-  "appearance.windows.transparency": {
-    "label": "Fensterdeckkraft"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Deckende Fenster"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Transparente Fenster"
   },
   "appearance.workspace-layout": {
     "label": "Arbeitsflächenlayout",

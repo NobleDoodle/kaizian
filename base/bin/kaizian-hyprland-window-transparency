@@ -10,7 +10,7 @@ TOGGLES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/toggles/hypr"
 # Kaizian makes transparent solid. Transparent, the default, removes it. Whether
 # what shows through is blurred is Settings > Effects > Blur. (Glassy, a third
 # choice that made every window see-through and blurred, is gone: a glassy
-# toggle left behind is removed with the next choice, or by migration 0010.)
+# toggle left behind is removed with the next choice, or by migration 0013.)
 current_mode() {
   if [[ -f $TOGGLES_DIR/window-opaque.lua ]]; then
     echo "opaque"

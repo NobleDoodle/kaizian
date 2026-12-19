@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "רקע שורה"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "שורה אטומה"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "שורה שקופה"
-  },
   "appearance.top-bar.indicators": {
     "label": "מחווני שורה"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "פינות מעוגלות"
-  },
-  "appearance.windows.transparency": {
-    "label": "אטימות חלון"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "חלונות אטומים"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "חלונות שקופים"
   },
   "appearance.workspace-layout": {
     "label": "פריסת סביבת עבודה",

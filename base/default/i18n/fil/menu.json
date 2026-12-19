@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Background ng Bar"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Opaque na Bar"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Malinaw na Bar"
-  },
   "appearance.top-bar.indicators": {
     "label": "Mga Indikator ng Bar"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Bilugang Sulok"
-  },
-  "appearance.windows.transparency": {
-    "label": "Opacity ng Bintana"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Opaque na Bintana"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Transparent na Bintana"
   },
   "appearance.workspace-layout": {
     "label": "Layout ng Workspace",

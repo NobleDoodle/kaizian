@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Sáv háttere"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Átlátszatlan sáv"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Átlátszó sáv"
-  },
   "appearance.top-bar.indicators": {
     "label": "Sávjelzők"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Lekerekített sarkok"
-  },
-  "appearance.windows.transparency": {
-    "label": "Ablak átlátszósága"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Átlátszatlan ablakok"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Átlátszó ablakok"
   },
   "appearance.workspace-layout": {
     "label": "Munkaterület-kiosztás",

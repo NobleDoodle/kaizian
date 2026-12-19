@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "बार पृष्ठभूमि"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "अपारदर्शी बार"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "साफ़ बार"
-  },
   "appearance.top-bar.indicators": {
     "label": "बार संकेतक"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "गोल कोने"
-  },
-  "appearance.windows.transparency": {
-    "label": "विंडो अपारदर्शिता"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "अपारदर्शी विंडो"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "पारदर्शी विंडो"
   },
   "appearance.workspace-layout": {
     "label": "वर्कस्पेस लेआउट",

@@ -17,6 +17,11 @@ hl.layer_rule({ match = { namespace = "^(kaizian-menu|kaizian-image-selector|kai
 -- ignore_alpha keeps the dimmed backdrop behind them (half see-through) clear.
 hl.layer_rule({ match = { namespace = "^(kaizian-menu|kaizian-dock-apps)$" }, blur = true, ignore_alpha = 0.6 })
 
+-- Blur behind the bar and the dock whenever blur is on: a gradient or solid bar,
+-- or the dock, that is translucent frosts what shows through it. A transparent
+-- bar has nothing under 0.3 alpha to blur.
+hl.layer_rule({ match = { namespace = "^(kaizian-bar|kaizian-dock)$" }, blur = true, ignore_alpha = 0.3 })
+
 -- A boot intro hands the desktop between OWE's video layer and the shell's
 -- background layer. The media fades itself, so a compositor fade on either
 -- layer only dips the screen toward the empty desktop during the handoff.

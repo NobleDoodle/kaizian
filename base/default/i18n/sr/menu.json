@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Позадина траке"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Непрозирна трака"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Прозирна трака"
-  },
   "appearance.top-bar.indicators": {
     "label": "Индикатори траке"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Заобљени углови"
-  },
-  "appearance.windows.transparency": {
-    "label": "Непрозирност прозора"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Непрозирни прозори"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Прозирни прозори"
   },
   "appearance.workspace-layout": {
     "label": "Распоред радног простора",

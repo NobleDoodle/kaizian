@@ -126,6 +126,12 @@ BAR_STATE_JQ='{
       networkWarning: (.showNetworkWarning != false),
       batteryWarnings: (.showBatteryWarnings != false)
     }),
+  # Workspaces (kaizian.msn-ctrl): the switches of Alt-Tab are keys of its layout entry. Off the
+  # bar it has no entry, so they have nowhere to be kept.
+  workspaces: ([ ($cfg.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl") ]
+    | { onBar: (length > 0),
+        altTabOnlyThisWorkspace: ((first // {}).altTabOnlyThisWorkspace == true),
+        altTabScratchpads: ((first // {}).altTabScratchpads != false) }),
   # Just the ids, in bar order: the window pairs them with the plugin
   # list for names. Settings needed by this page are read separately;
   # the rest stay in shell.json for the widget to read.
@@ -177,7 +183,7 @@ state_slice() {
     idle) jq -cn --argjson cfg "$(read_shell_json)" \
       '{ idle: { screensaver: (($cfg.idle.screensaver // 150) | tonumber? // 150),
                  lock: (($cfg.idle.lock // 300) | tonumber? // 300) } }' ;;
-    tray) jq -cn --argjson cfg "$(read_shell_json)" "{ tray: $TRAY_STATE_JQ }" ;;
+    pocket) jq -cn --argjson cfg "$(read_shell_json)" "{ pocket: ($POCKET_STATE_JQ) }" ;;
 
     # Words rather than documents, so they are quoted as words.
     theme) jq -cn --arg v "$(state_theme)" '{ theme: $v }' ;;
@@ -421,7 +427,7 @@ state() {
       nightlight: $nightlight,
       textScale: (($textScale | tonumber?) // 1),
       bar: '"$BAR_STATE_JQ"',
-      tray: '"$TRAY_STATE_JQ"',
+      pocket: ('"$POCKET_STATE_JQ"'),
       idle: {
         screensaver: (($cfg.idle.screensaver // 150) | tonumber? // 150),
         lock: (($cfg.idle.lock // 300) | tonumber? // 300)

@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Cúlra barra"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Barra teimhneach"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Barra glan"
-  },
   "appearance.top-bar.indicators": {
     "label": "Táscairí barra"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Cúinní cruinne"
-  },
-  "appearance.windows.transparency": {
-    "label": "Teimhneacht fuinneog"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Fuinneoga teimhneacha"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Fuinneoga trédhearcacha"
   },
   "appearance.workspace-layout": {
     "label": "Leagan amach oibre",

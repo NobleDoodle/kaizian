@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "තීරු පසුබිම"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "අපාරදෘශ්‍ය තීරුව"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "පැහැදිලි තීරුව"
-  },
   "appearance.top-bar.indicators": {
     "label": "තීරු දර්ශක"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "වටකුරු කොන්"
-  },
-  "appearance.windows.transparency": {
-    "label": "කවුළු අපාරදෘශ්‍යතාව"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "අපාරදෘශ්‍ය කවුළු"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "පාරදෘශ්‍ය කවුළු"
   },
   "appearance.workspace-layout": {
     "label": "වැඩබිම් සැකැස්ම",

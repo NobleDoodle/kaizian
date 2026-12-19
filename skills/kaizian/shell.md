@@ -62,8 +62,8 @@ To customize a built-in bar widget, never edit `$KAIZIAN_PATH/shell/plugins/`.
 Clone it into the user plugin directory instead:
 
 ```bash
-kaizian plugin clone kaizian.workspaces
-# Edit ~/.config/kaizian/plugins/<username>.workspaces/; saved changes reload automatically.
+kaizian plugin clone kaizian.clock
+# Edit ~/.config/kaizian/plugins/<username>.clock/; saved changes reload automatically.
 ```
 
 Cloning switches the bar to the cloned copy (e.g. `<username>.workspaces`),
@@ -95,6 +95,8 @@ setting `idle.lock` to `600`.
 - The **lock screen** is Lockscreen Settings (`org.kaizian.lockscreen`, a clone of
   `kaizian.lock`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
   `kaizian-shell lock setDesign <id>`, and its page in Settings.
-- Other Kaizian plugins: `org.kaizian.runner` (Super+Space, or a Super tap after `kaizian menu keys swap`), `org.kaizian.msn-ctrl` (mission
-  control), `org.kaizian.chroma` (app theming), `io.github.nobledoodle.localsend`.
+- Other Kaizian plugins: `org.kaizian.runner` (Super+Space, or a Super tap after `kaizian menu keys swap`), `kaizian.msn-ctrl` (mission
+  control), `org.kaizian.chroma` (app theming), `kaizian.localsend`.
+- Ids beginning `kaizian.` are reserved for Kaizian's own plugins (the built-ins and the
+  packaged ones under `$KAIZIAN_PATH/plugins`); the shell rejects any other plugin that uses one.
 - If a plugin answers "Function not found" after its files changed, `kaizian restart shell`.

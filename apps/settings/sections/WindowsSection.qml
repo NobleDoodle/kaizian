@@ -187,6 +187,37 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
+    id: altTab
+    title: "Alt-Tab"
+    // Both switches are kept on the Workspaces widget's entry on the bar.
+    readonly property var workspaces: page.app.barState.workspaces !== undefined
+      ? page.app.barState.workspaces : ({})
+    readonly property bool onBar: workspaces.onBar !== false
+
+    Ui.SwitchRow {
+      label: "Only this workspace"
+      description: !altTab.onBar
+        ? "Add Workspaces to the bar to change this: the setting is kept with its widget."
+        : "Alt-Tab shows the windows of the workspace you are on, and the minimized ones. Off, it shows every window on every workspace and monitor."
+      enabled: altTab.onBar
+      checked: altTab.workspaces.altTabOnlyThisWorkspace === true
+      onRequested: function(next) { page.app.set("alttab-this-workspace", next ? "true" : "false") }
+      changed: page.app.isChanged("alttab-this-workspace")
+      onResetRequested: page.app.resetSetting("alttab-this-workspace")
+    }
+
+    Ui.SwitchRow {
+      label: "Scratchpad windows"
+      description: "Alt-Tab includes windows kept on scratchpads. Minimized windows are always included."
+      enabled: altTab.onBar && altTab.workspaces.altTabOnlyThisWorkspace !== true
+      checked: altTab.workspaces.altTabScratchpads !== false
+      onRequested: function(next) { page.app.set("alttab-scratchpads", next ? "true" : "false") }
+      changed: page.app.isChanged("alttab-scratchpads")
+      onResetRequested: page.app.resetSetting("alttab-scratchpads")
+    }
+  }
+
+  Ui.SettingGroup {
     title: "Focus and depth"
 
     Ui.SwitchRow {

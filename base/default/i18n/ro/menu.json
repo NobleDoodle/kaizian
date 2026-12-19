@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Fundal bară"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Bară opacă"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Bară transparentă"
-  },
   "appearance.top-bar.indicators": {
     "label": "Indicatori bară"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Colțuri rotunjite"
-  },
-  "appearance.windows.transparency": {
-    "label": "Opacitate fereastră"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Ferestre opace"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Ferestre transparente"
   },
   "appearance.workspace-layout": {
     "label": "Aranjare spații",

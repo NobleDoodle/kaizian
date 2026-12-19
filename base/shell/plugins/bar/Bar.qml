@@ -838,7 +838,7 @@ Item {
     position = normalizePosition(config.position)
     // opaque or none; a config from before background says transparent
     // instead. Glassy is gone (blur follows Settings > Effects) and reads as
-    // none until migration 0010 rewrites it.
+    // none until migration 0013 rewrites it.
     var look = config.background || (config.transparent === false ? "opaque" : "none")
     if (look === "glassy") look = "none"
     setRequestedTransparency(look === "none")

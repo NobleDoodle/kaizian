@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Φόντο γραμμής"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Αδιαφανής γραμμή"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Διάφανη γραμμή"
-  },
   "appearance.top-bar.indicators": {
     "label": "Ενδείξεις γραμμής"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Στρογγυλές γωνίες"
-  },
-  "appearance.windows.transparency": {
-    "label": "Αδιαφάνεια παραθύρων"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Αδιαφανή παράθυρα"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Διάφανα παράθυρα"
   },
   "appearance.workspace-layout": {
     "label": "Διάταξη χώρου",

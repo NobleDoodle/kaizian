@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "栏背景"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "不透明栏"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "透明栏"
-  },
   "appearance.top-bar.indicators": {
     "label": "栏指示器"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "圆角"
-  },
-  "appearance.windows.transparency": {
-    "label": "窗口不透明度"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "不透明窗口"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "透明窗口"
   },
   "appearance.workspace-layout": {
     "label": "工作区布局",

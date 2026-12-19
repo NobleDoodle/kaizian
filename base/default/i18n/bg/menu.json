@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Фон на лентата"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Непрозрачна лента"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Прозрачна лента"
-  },
   "appearance.top-bar.indicators": {
     "label": "Индикатори"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Заоблени ъгли"
-  },
-  "appearance.windows.transparency": {
-    "label": "Непрозрачност прозорци"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Непрозрачни прозорци"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Прозрачни прозорци"
   },
   "appearance.workspace-layout": {
     "label": "Оформление",

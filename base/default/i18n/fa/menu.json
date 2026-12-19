@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "پس‌زمینه نوار"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "نوار مات"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "نوار شفاف"
-  },
   "appearance.top-bar.indicators": {
     "label": "نشانگرهای نوار"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "گوشه‌های گرد"
-  },
-  "appearance.windows.transparency": {
-    "label": "کدری پنجره"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "پنجره‌های مات"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "پنجره‌های شفاف"
   },
   "appearance.workspace-layout": {
     "label": "چیدمان فضای کاری",

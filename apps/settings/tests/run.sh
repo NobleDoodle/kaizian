@@ -219,16 +219,62 @@ is "dock off, bar on, the global switch untouched" "false true true" \
 is "accent tint off until set, then on" "false true" \
   "$(printf "%s " "$(jq -r '.appearance.gradientAccent // false' "$sj")"; om set gradient-accent true >/dev/null 2>&1; jq -r '.appearance.gradientAccent' "$sj")"
 
-echo "== Tray: the tray widget's hidden list in shell.json"
+echo "== Alt-Tab: only this workspace is a key of the Workspaces entry on the bar"
 sj="$T/home/.config/kaizian/shell.json"
-echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tray","hidden":["old"]},{"id":"kaizian.clock"}]}}}' >"$sj"
-is "on the bar, with what it hides" '[true,["old"],[]]' "$(om state tray | jq -c '.tray | [.onBar, .hidden, .pinned]')"
-om tray hide voxtype >/dev/null; om tray hide voxtype >/dev/null
-is "hide adds the id once, beside the others" '["old","voxtype"]' "$(jq -c '.bar.layout.right[0].hidden' "$sj")"
-om tray show old >/dev/null
-is "show takes it out, and the clock entry is untouched" '[["voxtype"],{"id":"kaizian.clock"}]' "$(jq -c '[.bar.layout.right[0].hidden, .bar.layout.right[1]]' "$sj")"
+echo '{"bar":{"layout":{"left":[{"id":"kaizian.menu"},{"id":"kaizian.msn-ctrl"}],"right":[{"id":"jrmmhm.pocket","members":["kaizian.msn-ctrl"]}]}}}' >"$sj"
+is "off until set, and the page knows the widget is there" "true false" \
+  "$(om state bar | jq -r '.bar.workspaces | [.onBar, .altTabOnlyThisWorkspace] | map(tostring) | join(" ")')"
+om set alttab-this-workspace true >/dev/null 2>&1
+is "on: written to its entry and nowhere else" '[{"id":"kaizian.menu"},{"id":"kaizian.msn-ctrl","altTabOnlyThisWorkspace":true}] [{"id":"jrmmhm.pocket","members":["kaizian.msn-ctrl"]}]' \
+  "$(jq -c '.bar.layout.left, .bar.layout.right' "$sj" | paste -sd' ')"
+is "the page reads it back" "true" "$(om state bar | jq -r '.bar.workspaces.altTabOnlyThisWorkspace')"
+om reset alttab-this-workspace >/dev/null 2>&1
+is "reset puts it back to off" "false" "$(jq -r '.bar.layout.left[1].altTabOnlyThisWorkspace' "$sj")"
+om set alttab-this-workspace maybe >/dev/null 2>&1
+is "anything but true or false is refused" "false" "$(jq -r '.bar.layout.left[1].altTabOnlyThisWorkspace' "$sj")"
+om set alttab-scratchpads false >/dev/null 2>&1
+is "scratchpad windows: on until set off, beside the other switch" 'true {"id":"kaizian.msn-ctrl","altTabOnlyThisWorkspace":false,"altTabScratchpads":false} false' \
+  "$(om reset alttab-scratchpads >/dev/null 2>&1; printf '%s ' "$(om state bar | jq -r '.bar.workspaces.altTabScratchpads')"; om set alttab-scratchpads false >/dev/null 2>&1; jq -c '.bar.layout.left[1]' "$sj" | tr -d '\n'; printf ' %s' "$(om state bar | jq -r '.bar.workspaces.altTabScratchpads')")"
+echo '{"bar":{"layout":{"left":[{"id":"kaizian.menu"}]}}}' >"$sj"
+is "off the bar: scratchpad windows read as on" "true" "$(om state bar | jq -r '.bar.workspaces.altTabScratchpads')"
+is "off the bar: refused, the file untouched, and the page told" '1 {"bar":{"layout":{"left":[{"id":"kaizian.menu"}]}}} false' \
+  "$(om set alttab-this-workspace true >/dev/null 2>&1; printf '%s ' "$?"; jq -c . "$sj" | tr -d '\n'; printf ' %s' "$(om state bar | jq -r '.bar.workspaces.onBar')")"
+
+echo "== Bar look: transparent, gradient or solid, read from shell.json and set through kaizian bar"
+sj="$T/home/.config/kaizian/shell.json"
+echo '{"bar":{"background":"none"},"appearance":{"gradient":true}}' >"$sj"
+is "no background reads transparent" "transparent" "$(om state bar | jq -r 'if .bar.transparent then "transparent" elif .bar.gradient and .bar.gradientBar then "gradient" else "solid" end')"
+echo '{"bar":{"background":"opaque"},"appearance":{"gradient":true}}' >"$sj"
+is "opaque with the fade on reads gradient" "gradient" "$(om state bar | jq -r 'if .bar.transparent then "transparent" elif .bar.gradient and .bar.gradientBar then "gradient" else "solid" end')"
+echo '{"bar":{"background":"opaque"},"appearance":{"gradient":true,"gradientBar":false}}' >"$sj"
+is "opaque with the bar's fade off reads solid" "solid" "$(om state bar | jq -r 'if .bar.transparent then "transparent" elif .bar.gradient and .bar.gradientBar then "gradient" else "solid" end')"
+stub kaizian "printf '%s\n' \"\$*\" >>'$T/kaizian.calls'"
+om set bar-look gradient >/dev/null 2>&1; om set bar-look transparent >/dev/null 2>&1; om set bar-look bogus >/dev/null 2>&1
+is "set bar-look goes through kaizian bar look, and a bad value does not" "bar look gradient|bar look transparent" "$(paste -sd'|' "$T/kaizian.calls")"
+rm -f "$T/kaizian.calls"; stub kaizian 'exit 1'
+
+echo "== Pocket: the pocket's members and the icon strip's hidden list in shell.json"
+sj="$T/home/.config/kaizian/shell.json"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tailscale"},{"id":"kaizian.tray","hidden":["old"]},{"id":"jrmmhm.pocket","members":["kaizian.tailscale","kaizian.tray"]},{"id":"kaizian.clock"}]}}}' >"$sj"
+is "on the bar, with what it holds and hides" '[true,["kaizian.tailscale","kaizian.tray"],true,["old"]]' \
+  "$(om state pocket | jq -c '.pocket | [.onBar, .members, .icons.onBar, .icons.hidden]')"
+om pocket tuck kaizian.clock >/dev/null; om pocket tuck kaizian.clock >/dev/null
+is "tuck adds the widget once, beside the others" '["kaizian.clock","kaizian.tailscale","kaizian.tray"]' "$(jq -c '.bar.layout.right[2].members' "$sj")"
+om pocket free kaizian.tailscale >/dev/null
+is "free takes it out, and the clock entry is untouched" '[["kaizian.clock","kaizian.tray"],{"id":"kaizian.clock"}]' "$(jq -c '[.bar.layout.right[2].members, .bar.layout.right[3]]' "$sj")"
+om pocket tuck jrmmhm.pocket 2>"$T/err"; is "the pocket cannot hold itself" "yes" "$(grep -q 'cannot hold itself' "$T/err" && echo yes)"
+om pocket icon hide voxtype >/dev/null; om pocket icon hide voxtype >/dev/null
+is "icon hide adds the id once to the strip's list" '["old","voxtype"]' "$(jq -c '.bar.layout.right[1].hidden' "$sj")"
+om pocket icon show old >/dev/null
+is "icon show takes it out" '["voxtype"]' "$(jq -c '.bar.layout.right[1].hidden' "$sj")"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":["kaizian.tailscale","jrmmhm.pocket",{"id":"kaizian.clock"}]}}}' >"$sj"
+is "a comma list and bare ids read as the pocket reads them" '[true,[]]' "$(om state pocket | jq -c '.pocket | [.onBar, .members]')"
+om pocket tuck kaizian.tailscale >/dev/null
+is "a bare pocket id becomes an entry with members" '{"id":"jrmmhm.pocket","members":["kaizian.tailscale"]}' "$(jq -c '.bar.layout.right[1]' "$sj")"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"jrmmhm.pocket","members":"kaizian.tray, kaizian.tailscale"}]}}}' >"$sj"
+is "a comma separated members string" '["kaizian.tailscale","kaizian.tray"]' "$(om state pocket | jq -c '.pocket.members')"
 echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.clock"}]}}}' >"$sj"
-om tray hide x 2>"$T/err"; is "no tray on the bar: refused, nothing written" "yes [{\"id\":\"kaizian.clock\"}]" \
+om pocket tuck x 2>"$T/err"; is "no pocket on the bar: refused, nothing written" "yes [{\"id\":\"kaizian.clock\"}]" \
   "$(grep -q 'not on the bar' "$T/err" && echo yes) $(jq -c '.bar.layout.right' "$sj")"
 rm -f "$sj"
 

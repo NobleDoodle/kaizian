@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Joslas fons"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Necaurspīdīga josla"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Caurspīdīga josla"
-  },
   "appearance.top-bar.indicators": {
     "label": "Joslas rādītāji"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Noapaļoti stūri"
-  },
-  "appearance.windows.transparency": {
-    "label": "Logu necaurspīdīgums"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Necaurspīdīgi logi"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Caurspīdīgi logi"
   },
   "appearance.workspace-layout": {
     "label": "Darbvietas izkārtojums",

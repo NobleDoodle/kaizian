@@ -37,6 +37,11 @@ setting_current() {
     # As kaizian-bar reads it: the background, with the old transparent key as the
     # fallback (kaizian bar transparent writes background and drops that key).
     bar-transparent) jq -r '((.bar.background // (if .bar.transparent == false then "opaque" else "none" end)) == "none") | tostring' <<<"$(read_shell_json)" ;;
+    # As kaizian-bar look reads it: transparent, or an opaque background with
+    # the bar's fade on (gradient) or off (solid).
+    bar-look) jq -r 'if (.bar.background // (if .bar.transparent == false then "opaque" else "none" end)) != "opaque" then "transparent"
+                     elif (.appearance.gradient == true) and (.appearance.gradientBar != false) then "gradient"
+                     else "solid" end' <<<"$(read_shell_json)" ;;
     bar-gradient) jq -r '((.appearance.gradient // false) | tostring)' <<<"$(read_shell_json)" ;;
     bar-gradient-pinned) jq -r '((.appearance.gradientPinned == true) | tostring)' <<<"$(read_shell_json)" ;;
     gradient-bar) jq -r '((.appearance.gradientBar != false) | tostring)' <<<"$(read_shell_json)" ;;
@@ -53,6 +58,14 @@ setting_current() {
       jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?
         | select(.id == "org.kaizian.settings") | .[$field] ] | first | . != false' \
         <<<"$(read_shell_json)" ;;
+    # Alt-Tab's switches: keys of the Workspaces plugin's layout entry (its manifest schema).
+    # Only this workspace is off unless set; scratchpad windows are on unless set off.
+    alttab-this-workspace)
+      jq -r '[ (.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl")
+        | .altTabOnlyThisWorkspace ] | first | . == true' <<<"$(read_shell_json)" ;;
+    alttab-scratchpads)
+      jq -r '[ (.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl")
+        | .altTabScratchpads ] | first | . != false' <<<"$(read_shell_json)" ;;
     idle-screensaver) jq -r '.idle.screensaver // empty' <<<"$(read_shell_json)" ;;
     idle-lock) jq -r '.idle.lock // empty' <<<"$(read_shell_json)" ;;
     *) return 1 ;;
@@ -229,6 +242,13 @@ set_key_apply() {
         true|false|toggle) kaizian bar transparent "$value" ;;
         *) die "bad bar transparency '$value'" ;;
       esac ;;
+    # Through kaizian-bar, which keeps Hyprland's blur behind a glassy bar in
+    # step when the background changes.
+    bar-look)
+      case $value in
+        transparent|gradient|solid) kaizian bar look "$value" ;;
+        *) die "bad bar look '$value'" ;;
+      esac ;;
     bar-center-anchor)
       [[ -n $value ]] || die "no widget id given"
       edit_shell_json '.bar = ((.bar // {}) | .centerAnchor = $id)' --arg id "$value" ;;
@@ -258,6 +278,13 @@ set_key_apply() {
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       edit_shell_json '(.bar.layout[]?[]? | select(.id == "org.kaizian.settings"))
         |= (.[$field] = $enabled)' --arg field "$(gear_field "$key")" --argjson enabled "$value" ;;
+    alttab-this-workspace|alttab-scratchpads)
+      local alttab_field=altTabOnlyThisWorkspace; [[ $key == alttab-scratchpads ]] && alttab_field=altTabScratchpads
+      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      jq -e '[ (.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl") ] | length > 0' \
+        <<<"$(read_shell_json)" >/dev/null || die "Workspaces is not on the bar, so there is nowhere to keep this"
+      edit_shell_json '(.bar.layout[]?[]? | objects | select(.id == "kaizian.msn-ctrl"))
+        |= (.[$field] = $enabled)' --arg field "$alttab_field" --argjson enabled "$value" ;;
     idle-screensaver|idle-lock)
       local field=${key#idle-}
       [[ $value =~ ^[0-9]+$ ]] || die "'$value' is not a number of seconds"

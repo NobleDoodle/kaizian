@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Palkin tausta"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Peittävä palkki"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Läpinäkyvä palkki"
-  },
   "appearance.top-bar.indicators": {
     "label": "Palkin ilmaisimet"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Pyöristetyt kulmat"
-  },
-  "appearance.windows.transparency": {
-    "label": "Ikkunan peittävyys"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Peittävät ikkunat"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Läpinäkyvät ikkunat"
   },
   "appearance.workspace-layout": {
     "label": "Työtilan asettelu",

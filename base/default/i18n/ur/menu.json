@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "بار کا پس منظر"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "غیر شفاف بار"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "شفاف بار"
-  },
   "appearance.top-bar.indicators": {
     "label": "بار اشارے"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "گول کونے"
-  },
-  "appearance.windows.transparency": {
-    "label": "ونڈو دھندلاہٹ"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "غیر شفاف ونڈوز"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "شفاف ونڈوز"
   },
   "appearance.workspace-layout": {
     "label": "ورک اسپیس لے آؤٹ",

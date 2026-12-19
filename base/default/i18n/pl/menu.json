@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Tło paska"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Kryjący pasek"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Przezroczysty pasek"
-  },
   "appearance.top-bar.indicators": {
     "label": "Wskaźniki paska"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Zaokrąglone narożniki"
-  },
-  "appearance.windows.transparency": {
-    "label": "Krycie okien"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Okna kryjące"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Okna przezroczyste"
   },
   "appearance.workspace-layout": {
     "label": "Układ obszarów",

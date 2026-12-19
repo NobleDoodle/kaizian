@@ -93,7 +93,6 @@ fi
 
 # The bar shows the focused workspace's layout, and the dock follows it.
 if (( APPLIED )); then
-  kaizian-shell -q kaizian.workspaces refresh
   kaizian-shell -q kaizian.workspace-layout refresh
 fi
 

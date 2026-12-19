@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "バーの背景"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "不透明バー"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "透明バー"
-  },
   "appearance.top-bar.indicators": {
     "label": "バー表示"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "丸い角"
-  },
-  "appearance.windows.transparency": {
-    "label": "ウィンドウ不透明度"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "不透明ウィンドウ"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "透明ウィンドウ"
   },
   "appearance.workspace-layout": {
     "label": "ワークスペース配置",

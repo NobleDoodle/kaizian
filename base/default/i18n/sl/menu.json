@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Ozadje vrstice"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Neprosojna vrstica"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Prosojna vrstica"
-  },
   "appearance.top-bar.indicators": {
     "label": "Kazalniki vrstice"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Zaobljeni vogali"
-  },
-  "appearance.windows.transparency": {
-    "label": "Motnost oken"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Neprosojna okna"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Prosojna okna"
   },
   "appearance.workspace-layout": {
     "label": "Postavitev delovnega prostora",

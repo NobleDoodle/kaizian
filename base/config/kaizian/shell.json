@@ -13,7 +13,7 @@
           "id": "kaizian.menu"
         },
         {
-          "id": "org.kaizian.msn-ctrl"
+          "id": "kaizian.msn-ctrl"
         },
         {
           "id": "kaizian.workspace-layout"
@@ -60,7 +60,7 @@
           "pinned": ""
         },
         {
-          "id": "io.github.nobledoodle.localsend"
+          "id": "kaizian.localsend"
         },
         {
           "id": "kaizian.agents"

@@ -89,12 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Фон панели"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Непрозрачная панель"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Прозрачная панель"
-  },
   "appearance.top-bar.indicators": {
     "label": "Индикаторы панели"
   },
@@ -166,15 +160,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Скруглённые углы"
-  },
-  "appearance.windows.transparency": {
-    "label": "Прозрачность окон"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Непрозрачные окна"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Прозрачные окна"
   },
   "appearance.workspace-layout": {
     "label": "Раскладка рабочих пространств",
