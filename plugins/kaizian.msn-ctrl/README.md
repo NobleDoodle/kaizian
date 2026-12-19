@@ -110,7 +110,7 @@ The plugin service is the single owner of `~/.local/state/kaizian/omission-space
 The plugin never edits `~/.config/kaizian/shell.json` or `bar.layout` itself. Bar-widget placement is explicit and user-controlled, and it is performed by Kaizian's own plugin commands:
 
 ```bash
-kaizian plugin enable kaizian.msn-ctrl --section left --after kaizian.workspaces
+kaizian plugin enable kaizian.msn-ctrl --section left --after kaizian.menu
 ```
 
 `--section` accepts `left`, `center`, or `right`, and the position can be pinned with `--index N`, `--before <widget-id>`, or `--after <widget-id>`. Equivalent shell IPC calls also exist:
@@ -120,7 +120,7 @@ kaizian-shell shell putBarWidget kaizian.msn-ctrl '{"section":"left"}'
 kaizian-shell shell moveBarWidget kaizian.msn-ctrl '{"section":"right"}'
 ```
 
-This widget and the stock workspace indicator (`kaizian.workspaces`, which the bar editor also lists as Workspaces) can coexist. To let this widget take the stock slot, run `kaizian plugin disable kaizian.workspaces`; to restore the stock one, `kaizian plugin enable kaizian.workspaces --section left`. Removing the plugin only drops its own widget.
+This is Kaizian's workspace indicator. The built-in `kaizian.workspaces` widget it once sat beside is gone; a bar that still named it is given this one in its place (migration 0010).
 
 ### Styles and hiding
 
@@ -168,13 +168,15 @@ The switcher is bound to the two chords it intentionally replaces:
 
 **Only this workspace.** The setting `altTabOnlyThisWorkspace` (off by default) narrows the switcher to the windows of the workspace you are on plus the minimized ones. It is a key of the plugin's entry on the bar in `~/.config/kaizian/shell.json`, declared in the manifest's schema, so the bar's widget settings show it; Settings > Windows > Alt-Tab has the same switch (`kaizian-settings` setting `alttab-this-workspace`). With the widget off the bar there is no entry to keep it in, and it reads as off.
 
+**Scratchpad windows.** The setting `altTabScratchpads` (on by default), kept and declared the same way, with its switch beside the other in Settings (`alttab-scratchpads`): off, windows on special workspaces are left out, the minimized ones apart. Opened from a scratchpad, the switcher still shows that scratchpad's own windows.
+
 **Previews.** Each card is a capture of its window through Hyprland's toplevel export, refreshed 15 times a second while the switcher is up, over the window's title, its application's name and icon. Cards wrap into centered rows, each preview as wide as its window is; with many windows the previews shrink, and past that the grid scrolls. Windows on other workspaces and minimized windows capture like visible ones (checked on Hyprland 0.55.2). A window Hyprland cannot export shows its application icon instead, after 150 ms without a frame. The selected card is framed in the theme's accent color.
 
 **It looks as your windows do.** The panel's and the cards' corners are Hyprland's `decoration:rounding`. The panel's background is the theme's menu background at Hyprland's `decoration:active_opacity`, times 0.72 when `decoration:blur:enabled` is on (Hyprland then blurs behind the panel, through a layer rule the plugin registers) and 0.96 when it is off. The selected card is drawn at the active window opacity and the others at `decoration:inactive_opacity`. All four are read again after every config reload and each time the switcher opens, so a change made with `hyprctl` or in Settings shows the next time it comes up.
 
 The selected client is found again by its stable ID before it is focused, so a window that dies mid-switch is skipped. Client-controlled titles are rendered as plain text, and class-based fallback icons accept theme-icon identifiers only. Client shortcut inhibitors are respected, so Alt-Tab stays inside a VM, remote desktop, or game while it owns shortcuts.
 
-Measured on a 1920x1080 laptop (Hyprland 0.55.2, Quickshell 0.3.0), from the IPC call that opens it: the panel's first frame after 35 to 50 ms, and every preview in after 40 to 95 ms, with 4 and with 12 windows. `kaizian-shell shell call kaizian.msn-ctrl switcherStatus x` reports the last opening's figures under `timing`.
+**It is up at once.** The switcher's layer surface is kept between uses rather than made for each one: parked on the background layer, under every window, empty and taking no input, it moves to the overlay layer when Alt-Tab opens. (It is first made a moment after the shell starts, and again when the switcher opens on another monitor.) Measured on a 1920x1080 laptop (Hyprland 0.55.2, Quickshell 0.3.0), from the IPC call that opens it: the first frame after 23 to 31 ms and every preview in after 45 to 75 ms, where making the surface each time took 35 to 50 ms and 40 to 95 ms. `kaizian-shell shell call kaizian.msn-ctrl switcherStatus x` reports the last opening's figures under `timing`.
 
 ## Capability disclosure
 
@@ -186,7 +188,7 @@ The service:
 - Registers the `Control+Up` and `Control+Down` shortcuts and the three-finger swipe-up and swipe-down gestures at runtime through `hyprctl eval`. The bindings run fixed `kaizian-shell -q shell …` command lines through Hyprland's `exec_cmd`. This replaces any three-finger vertical gestures you configured, until the plugin is disabled.
 - Registers one Hyprland layer rule (`hl.layer_rule`) that turns off Hyprland's fade for the overview's own layer namespace, `omission`, so the hand-over is not washed out by a second animation, and one for the Alt-Tab switcher's namespace, `omission-switcher`, that turns the fade off and asks for blur behind what it paints above 0.3 alpha.
 - Reads `decoration:active_opacity`, `decoration:inactive_opacity`, and `decoration:blur:enabled` with one read-only `hyprctl -j --batch` at start, after a config reload, and when the switcher opens.
-- Reads `~/.config/kaizian/shell.json` (and watches it) for one key, `altTabOnlyThisWorkspace` on its own bar entry. It never writes the file.
+- Reads `~/.config/kaizian/shell.json` (and watches it) for two keys on its own bar entry, `altTabOnlyThisWorkspace` and `altTabScratchpads`. It never writes the file.
 - Keeps saved spaces, and the spare ones that make two on every monitor, alive while they are empty, with persistent `hl.workspace_rule` entries set at runtime through `hyprctl eval`. They are built only from workspace numbers and validated connector names, withdrawn when a space is no longer kept, and cleared by the reload when the plugin is disabled.
 - Intentionally replaces the configured `Alt+Tab` and `Alt+Shift+Tab` chords while enabled, with owner-guarded Hyprland Lua callbacks and a temporary switcher submap, bounded Alt-state polling, and coalesced navigation.
 - Invokes fixed `kaizian-shell` IPC methods on `kaizian.msn-ctrl`: `advance`, `move`, `commit`, and `cancel` (Alt-Tab), and `activateDisplayed` (the swipe-down gesture).

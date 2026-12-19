@@ -296,7 +296,7 @@ QtObject {
 
     // A section without an anchor (the tray's drawer, for one) takes a widget
     // put there at its end.
-    var anchors = { left: "kaizian.workspaces", centerEnd: "kaizian.weather", right: "kaizian.tray" }
+    var anchors = { left: "kaizian.msn-ctrl", centerEnd: "kaizian.weather", right: "kaizian.tray" }
     if (!anchors[section]) return { section: section, index: config.bar.layout[section].length }
     var anchor = findRelativeBarLocation(config, anchors[section], section)
     return {

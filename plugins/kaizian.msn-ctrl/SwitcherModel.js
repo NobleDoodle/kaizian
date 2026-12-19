@@ -65,14 +65,21 @@ function hexAddress(client) {
   return /^[0-9a-f]{1,16}$/.test(raw) ? "0x" + raw : ""
 }
 
+function isScratchpad(client) {
+  return workspaceName(client).indexOf("special:") === 0 && !isMinimized(client)
+}
+
 // The scope Alt-Tab cycles. By default every window the user has: all
 // workspaces on all monitors, special workspaces and the minimized ones.
 // With onlyWorkspace, the windows of `workspace` plus the minimized ones.
+// With scratchpads off, windows on special workspaces (the minimized ones
+// apart) are left out, unless that special workspace is `workspace` itself.
 function switcherScope(raw) {
   var options = raw || {}
   var workspace = Number(options.workspace)
   return {
     onlyWorkspace: options.onlyWorkspace === true,
+    scratchpads: options.scratchpads !== false,
     workspace: isFinite(workspace) ? workspace : null
   }
 }
@@ -82,8 +89,10 @@ function isSwitchable(client, scope) {
   if (!client || !address(client)) return false
   if (data.mapped === false || data.hidden === true || data.acceptsInput === false) return false
   var wanted = switcherScope(scope)
-  if (!wanted.onlyWorkspace || isMinimized(client)) return true
-  return wanted.workspace !== null && workspaceId(client) === wanted.workspace
+  if (isMinimized(client)) return true
+  var here = wanted.workspace !== null && workspaceId(client) === wanted.workspace
+  if (wanted.onlyWorkspace) return here
+  return wanted.scratchpads || here || !isScratchpad(client)
 }
 
 // Most recently used first, so the current window leads and one Tab reaches
@@ -117,21 +126,27 @@ function findSwitchableByStableId(clients, id, scope) {
   return null
 }
 
-// The switcher's own setting sits on the plugin's bar layout entry in
-// shell.json, where the shell keeps a widget's settings (manifest schema).
-function onlyWorkspaceSetting(barConfig, pluginId) {
+// The switcher's own settings sit on the plugin's bar layout entry in
+// shell.json, where the shell keeps a widget's settings (manifest schema):
+// altTabOnlyThisWorkspace (off unless true) and altTabScratchpads (on unless
+// false). Off the bar there is no entry, and both read as their defaults.
+function switcherSettings(barConfig, pluginId) {
+  var settings = { onlyWorkspace: false, scratchpads: true }
   var layout = barConfig && barConfig.layout
-  if (!layout || typeof layout !== "object") return false
+  if (!layout || typeof layout !== "object") return settings
   for (var section in layout) {
     var entries = layout[section]
     if (!Array.isArray(entries)) continue
     for (var i = 0; i < entries.length; i++) {
       var entry = entries[i]
-      if (entry && typeof entry === "object" && entry.id === pluginId)
-        return entry.altTabOnlyThisWorkspace === true
+      if (entry && typeof entry === "object" && entry.id === pluginId) {
+        settings.onlyWorkspace = entry.altTabOnlyThisWorkspace === true
+        settings.scratchpads = entry.altTabScratchpads !== false
+        return settings
+      }
     }
   }
-  return false
+  return settings
 }
 
 // ---------------------------------------------------------------- the look

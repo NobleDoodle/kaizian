@@ -44,7 +44,7 @@ User-installed plugins live alongside these conceptually but on disk under
 | Dock          | `kaizian.dock`            | `service`               | `dock/Dock.qml`                       |
 
 First-party bar-only widgets also carry manifests next to their QML files,
-e.g. `bar/widgets/Workspaces.manifest.json`. Rich popup widgets live in their
+e.g. `bar/widgets/WorkspaceLayout.manifest.json`. Rich popup widgets live in their
 own plugin directories, each with its own `manifest.json`.
 
 ## Bar

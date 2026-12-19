@@ -206,7 +206,7 @@ cmd_defaults() {
   commit "$NORMALIZE
     | .bar = \$defaults[0].bar
     | def entry_id: if type == \"object\" then (.id // \"\" | tostring) else tostring end;
-      def anchor_for(\$section): { left: \"kaizian.workspaces\", centerEnd: \"kaizian.weather\", right: \"kaizian.tray\" }[\$section];
+      def anchor_for(\$section): { left: \"kaizian.msn-ctrl\", centerEnd: \"kaizian.weather\", right: \"kaizian.tray\" }[\$section];
       reduce \$widgets[] as \$widget (.;
         .bar.layout |= map_values(if type == \"array\" then map(select(entry_id != \$widget.id)) end)
         | (.bar.layout[\$widget.section] | map(entry_id) | index(anchor_for(\$widget.section))) as \$anchor

@@ -261,19 +261,23 @@ Item {
     onTriggered: root.refreshLook()
   }
 
-  // "Only this workspace" for Alt-Tab is a key of the plugin's entry on the
+  // Alt-Tab's two switches ("Only this workspace", "Scratchpad windows") are
+  // keys of the plugin's entry on the
   // bar (its manifest schema), where the shell's widget settings and Settings
   // write it. Read from the file, as the dock reads its own keys: what the
   // shell hands a plugin of the bar's settings can be one change behind.
   readonly property string shellJsonPath: (Quickshell.env("XDG_CONFIG_HOME")
     || (Quickshell.env("HOME") + "/.config")) + "/kaizian/shell.json"
   property bool altTabOnlyThisWorkspace: false
+  property bool altTabScratchpads: true
 
   function applyRawShellJson(raw) {
     try {
       var parsed = JSON.parse(String(raw || "{}"))
-      root.altTabOnlyThisWorkspace = SwitcherModel.onlyWorkspaceSetting(
+      var settings = SwitcherModel.switcherSettings(
         parsed ? parsed.bar : null, "kaizian.msn-ctrl")
+      root.altTabOnlyThisWorkspace = settings.onlyWorkspace
+      root.altTabScratchpads = settings.scratchpads
     } catch (_error) { }
   }
 

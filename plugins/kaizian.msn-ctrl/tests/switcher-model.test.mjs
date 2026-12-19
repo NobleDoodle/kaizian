@@ -123,18 +123,48 @@ test("recognizes a minimized window by its special workspace, native or IPC", ()
   assert.equal(model.isMinimized({ address: "1", lastIpcObject: { workspace: 3 } }), false)
 })
 
-test("reads the only-this-workspace switch from the plugin's bar entry", () => {
-  const bar = on => ({ layout: {
-    left: [{ id: "kaizian.menu" }, { id: "kaizian.msn-ctrl", altTabOnlyThisWorkspace: on }],
+test("scratchpad windows can be left out; minimized ones never are", () => {
+  const scratch = { id: -99, name: "special:scratchpad" }
+  const clients = [
+    win("0x1", 3, 0),
+    win("0x2", scratch, 1),
+    win("0x3", minimized, 2),
+    win("0x4", { id: -97, name: "special:qconsole" }, 3),
+    win("0x5", 5, 4)
+  ]
+  assert.equal(model.isScratchpad(clients[1]), true)
+  assert.equal(model.isScratchpad(clients[2]), false)
+  assert.equal(model.isScratchpad(clients[0]), false)
+  assert.deepEqual(addresses(model.switchableClients(clients, { scratchpads: true, workspace: 3 })),
+    ["0x1", "0x2", "0x3", "0x4", "0x5"])
+  assert.deepEqual(addresses(model.switchableClients(clients, { scratchpads: false, workspace: 3 })),
+    ["0x1", "0x3", "0x5"])
+  // Opened from a scratchpad, its own windows stay.
+  assert.deepEqual(addresses(model.switchableClients(clients, { scratchpads: false, workspace: -99 })),
+    ["0x1", "0x2", "0x3", "0x5"])
+  // Only this workspace already leaves them out, whatever the switch says.
+  assert.deepEqual(addresses(model.switchableClients(clients,
+    { onlyWorkspace: true, scratchpads: true, workspace: 3 })), ["0x1", "0x3"])
+  assert.equal(model.findSwitchableByStableId(
+    [win("0x2", scratch, 1, { stableId: "2a" })], "2a", { scratchpads: false, workspace: 3 }), null)
+})
+
+test("reads Alt-Tab's switches from the plugin's bar entry", () => {
+  const bar = entry => ({ layout: {
+    left: [{ id: "kaizian.menu" }, { id: "kaizian.msn-ctrl", ...entry }],
     right: [{ id: "jrmmhm.pocket", members: ["kaizian.msn-ctrl"] }, "kaizian.clock"]
   } })
-  assert.equal(model.onlyWorkspaceSetting(bar(true), "kaizian.msn-ctrl"), true)
-  assert.equal(model.onlyWorkspaceSetting(bar(false), "kaizian.msn-ctrl"), false)
-  assert.equal(model.onlyWorkspaceSetting(bar("true"), "kaizian.msn-ctrl"), false)
-  assert.equal(model.onlyWorkspaceSetting(bar(undefined), "kaizian.msn-ctrl"), false)
-  assert.equal(model.onlyWorkspaceSetting({ layout: { left: [] } }, "kaizian.msn-ctrl"), false)
-  assert.equal(model.onlyWorkspaceSetting(null, "kaizian.msn-ctrl"), false)
-  assert.equal(model.onlyWorkspaceSetting({ layout: "x" }, "kaizian.msn-ctrl"), false)
+  const read = config => {
+    const settings = model.switcherSettings(config, "kaizian.msn-ctrl")
+    return [settings.onlyWorkspace, settings.scratchpads]
+  }
+  assert.deepEqual(read(bar({})), [false, true])
+  assert.deepEqual(read(bar({ altTabOnlyThisWorkspace: true })), [true, true])
+  assert.deepEqual(read(bar({ altTabScratchpads: false })), [false, false])
+  assert.deepEqual(read(bar({ altTabOnlyThisWorkspace: "true", altTabScratchpads: "false" })), [false, true])
+  assert.deepEqual(read({ layout: { left: [] } }), [false, true])
+  assert.deepEqual(read(null), [false, true])
+  assert.deepEqual(read({ layout: "x" }), [false, true])
 })
 
 const batch = (active, inactive, blur) => [

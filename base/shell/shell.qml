@@ -54,7 +54,7 @@ ShellRoot {
       position: "top",
       background: "none",
       layout: {
-        left: [{ id: "kaizian.menu" }, { id: "kaizian.workspaces" }],
+        left: [{ id: "kaizian.menu" }, { id: "kaizian.msn-ctrl" }],
         centerBegin: [],
         center: [{ id: "kaizian.clock", format: "dddd HH:mm" }],
         centerEnd: [],
