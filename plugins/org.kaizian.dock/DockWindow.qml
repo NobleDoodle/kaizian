@@ -390,6 +390,8 @@ PanelWindow {
       Item {
         id: launcherBtn
         visible: window.showLauncher
+        Component.onCompleted: MenuAnchors.add(launcherBtn, function() { return window.position }, 1)
+        Component.onDestruction: MenuAnchors.remove(launcherBtn)
         width: visible ? window.btnSize : 0
         height: visible ? window.btnSize : 0
 
@@ -412,7 +414,7 @@ PanelWindow {
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onClicked: if (window.service) window.service.openLauncher()
+          onClicked: if (window.service) window.service.openLauncher(MenuAnchors.rect(launcherBtn, window.position))
         }
       }
 

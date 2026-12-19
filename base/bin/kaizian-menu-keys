@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# kaizian:summary=Show or choose what a tap of Super opens, the Kaizian menu or the runner; Super+Space opens the other
+# kaizian:args=[menu|runner|swap]
+# kaizian:examples=kaizian menu keys | kaizian menu keys swap | kaizian menu keys runner
+
+# The choice is one word in ~/.config/kaizian/defaults/super-key, which
+# Kaizian's default bindings read (default/hypr/bindings/utilities.lua);
+# without the file the tap opens the menu.
+set -euo pipefail
+
+file=${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/defaults/super-key
+
+current() {
+  local value=""
+  [[ -r $file ]] && read -r value <"$file" || true
+  [[ $value == runner ]] && echo runner || echo menu
+}
+
+case ${1-} in
+  "")
+    current
+    exit 0
+    ;;
+  menu | runner) want=$1 ;;
+  swap) [[ $(current) == menu ]] && want=runner || want=menu ;;
+  -h | --help | help)
+    cat <<USAGE
+Usage: kaizian menu keys [menu|runner|swap]
+
+With no argument, prints what a tap of Super opens: menu or runner.
+  menu     A tap of Super opens the Kaizian menu, Super+Space the runner (the default).
+  runner   A tap of Super opens the runner, Super+Space the Kaizian menu.
+  swap     Switch the two.
+USAGE
+    exit 0
+    ;;
+  *)
+    echo "kaizian-menu-keys: unknown choice '$1'; use menu, runner or swap" >&2
+    exit 2
+    ;;
+esac
+
+mkdir -p "${file%/*}"
+printf '%s\n' "$want" >"$file.tmp"
+mv -f "$file.tmp" "$file"
+# Hyprland reads the bindings on its next reload; the running session gets them now.
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  hyprctl reload >/dev/null 2>&1 || true
+fi
+echo "$want"

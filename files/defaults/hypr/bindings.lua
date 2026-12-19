@@ -53,7 +53,7 @@ hl.unbind("ALT + Alt_R")
 -- Kaizian runs Debian's Hyprland 0.55, whose release binds still match a two-modifier
 -- chord (0.57 broke that, which is why setups on 0.57 listen to
 -- input.keyboard.key instead; 0.55 has no such event). Holding SUPER + CTRL also
--- shadows kaizian-runner's tap-of-Super bind, so the chord never opens the launcher.
+-- shadows the tap-of-Super bind, so the chord never opens the menu or the runner.
 if o.dictation_installed and o.dictation_installed() then
   local function dictation_toggle() hl.exec_cmd("kaizian-dictation toggle") end
   o.bind_commands[dictation_toggle] = "kaizian-dictation toggle"

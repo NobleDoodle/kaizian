@@ -1,6 +1,31 @@
 local keyboard = require("default.hypr.keyboard")
+local paths = require("default.hypr.paths")
 
-o.bind("SUPER + SPACE", "Kaizian menu", { menu = "root" })
+-- A tap of Super by itself and Super+Space: one opens the Kaizian menu, the
+-- other the runner. ~/.config/kaizian/defaults/super-key says what the tap
+-- opens, menu (the default) or runner, and Super+Space opens the other;
+-- `kaizian-menu-keys swap` and Settings > Keyboard switch them. The tap is
+-- the chord SUPER + SUPER_L on release: Super is still down when Super_L
+-- comes up, and holding Super for another shortcut opens nothing. It runs a
+-- command, since a global shortcut dispatched from a release bind opens
+-- nothing.
+local function super_key()
+  local file = io.open(paths.config_home .. "/kaizian/defaults/super-key", "r")
+  if not file then
+    return "menu"
+  end
+  local value = file:read("*l")
+  file:close()
+  return value == "runner" and "runner" or "menu"
+end
+
+if super_key() == "runner" then
+  o.bind("SUPER + SUPER_L", "Runner", "kaizian-runner toggle", { release = true })
+  o.bind("SUPER + SPACE", "Kaizian menu", { menu = "root" })
+else
+  o.bind("SUPER + SUPER_L", "Kaizian menu", "kaizian-menu toggle root", { release = true })
+  o.bind("SUPER + SPACE", "Runner", "kaizian-runner toggle")
+end
 o.bind("SUPER + ALT + SPACE", "Apps", "kaizian-shell org.kaizian.dock apps")
 o.bind("SUPER + CTRL + E", "Emojis", { panel = "kaizian.emojis" })
 o.bind("SUPER + CTRL + C", "Capture menu", { menu = "capture" })

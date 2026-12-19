@@ -1599,6 +1599,7 @@ Item {
     var name = String(key || "")
     if (name.indexOf("bar-") === 0) return ["bar", "systemLayout", "hyprChanged"]
     if (name.indexOf("idle-") === 0) return ["idle", "hyprChanged"]
+    if (name.indexOf("menu-") === 0) return ["bar", "hyprChanged"]
     if (name.indexOf("monitor") === 0) return ["monitors", "hyprChanged"]
     if (name.indexOf("herdr:") === 0) return ["herdr", "hyprChanged"]
     if (name.indexOf("tmux:") === 0) return ["tmux", "hyprChanged"]

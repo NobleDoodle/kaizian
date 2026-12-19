@@ -1,3 +1,4 @@
--- kaizian-runner: a tap of Super by itself opens the launcher.
-hl.unbind("SUPER + SUPER_L")
-o.bind("SUPER + SUPER_L", "kaizian-runner launcher", "kaizian-runner toggle", { release = true })
+-- The runner's own keys. Kaizian opens the Kaizian menu with a tap of Super and
+-- the runner with Super+Space, or the other way round: Settings > Keyboard, or
+-- `kaizian menu keys swap`. Bind the runner to a key of your own here, e.g.:
+-- o.bind("ALT + SPACE", "Runner", "kaizian-runner toggle")

@@ -95,6 +95,6 @@ setting `idle.lock` to `600`.
 - The **lock screen** is Lockscreen Settings (`org.kaizian.lockscreen`, a clone of
   `kaizian.lock`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
   `kaizian-shell lock setDesign <id>`, and its page in Settings.
-- Other Kaizian plugins: `org.kaizian.runner` (Super tap), `org.kaizian.msn-ctrl` (mission
+- Other Kaizian plugins: `org.kaizian.runner` (Super+Space, or a Super tap after `kaizian menu keys swap`), `org.kaizian.msn-ctrl` (mission
   control), `org.kaizian.chroma` (app theming), `io.github.nobledoodle.localsend`.
 - If a plugin answers "Function not found" after its files changed, `kaizian restart shell`.

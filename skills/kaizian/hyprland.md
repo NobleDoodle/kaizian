@@ -140,7 +140,7 @@ exist (`hyprctl getoption` says "no such option").
 
 - Kaizian's own look (gaps, border, corners) and the Settings window's float rule are in
   `~/.config/hypr/kaizian-look.lua`, required from `hyprland.lua` after Kaizian's defaults;
-  the Super tap for kaizian-runner is `~/.config/hypr/kaizian-runner.lua`.
+  the Super tap and Super+Space (menu and runner) follow `~/.config/kaizian/defaults/super-key` (`kaizian menu keys`); keys of your own for the runner go in `~/.config/hypr/kaizian-runner.lua`.
 - The Settings window (`kaizian-settings`) changes Hyprland settings in your own
   `input.lua` and `looknfeel.lua` (inside a marked block when the key wasn't set yet), and
   writes window rules, devices and displays to `~/.config/hypr/omacontrol.lua`. Edits by

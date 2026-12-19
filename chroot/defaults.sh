@@ -334,7 +334,7 @@ PY_HYPR_LOOK
     grep -q 'require("hypr.kaizian-titlebars")' "$hl" ||
         printf '\n-- Kaizian: title bars, when kaizian-hyprbars is installed.\nrequire("hypr.kaizian-titlebars")\n' >> "$hl"
     grep -q 'require("hypr.kaizian-runner")' "$hl" ||
-        printf '\n-- Kaizian: a tap of Super opens kaizian-runner.\nrequire("hypr.kaizian-runner")\n' >> "$hl"
+        printf '\n-- Kaizian: keys of your own for the runner.\nrequire("hypr.kaizian-runner")\n' >> "$hl"
     # Terminals at size 10 (upstream's default is 9).
     [[ -f $h/.config/foot/foot.ini ]] && sed -i -E 's/^(font=[^:,]*):size=[0-9.]+/\1:size=10/' "$h/.config/foot/foot.ini"
     [[ -f $h/.config/ghostty/config ]] && sed -i -E 's/^font-size = .*/font-size = 10/' "$h/.config/ghostty/config"

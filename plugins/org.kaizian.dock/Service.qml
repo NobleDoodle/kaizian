@@ -322,11 +322,14 @@ Item {
     appGrid.close()
   }
 
-  function openLauncher() {
+  // The launcher button opens the Kaizian menu, out of the button when it
+  // is given (anchor: MenuAnchors.rect of it), else as the menu's hotkey does.
+  function openLauncher(anchor) {
+    var payload = JSON.stringify(anchor ? { menu: "root", anchor: anchor } : { menu: "root" })
     if (root.shell && typeof root.shell.toggle === "function"
-        && root.shell.toggle("org.kaizian.runner", "{}"))
+        && root.shell.toggle("kaizian.menu", payload))
       return
-    Quickshell.execDetached(["sh", "-c", "kaizian-runner toggle >/dev/null 2>&1 || kaizian-menu toggle root"])
+    Quickshell.execDetached(["sh", "-c", "kaizian-menu toggle root >/dev/null 2>&1"])
   }
 
   function openSettings() {
