@@ -14,6 +14,8 @@
 #   later   not on Kaizian yet: the package commands say so instead of failing obscurely
 #   dropped intentionally not shipped on Kaizian
 #   none    nothing to install on Kaizian (in the image another way): counts as present
+#   deb     a package in Kaizian's own repository that the image leaves out: installed on
+#           demand from there (extras/build.sh builds it, debs/extras.list names it)
 #
 # Names are Debian package names where one package does it, otherwise Kaizian's own.
 # Upstream (Arch) names that third-party plugins may still ask for are translated by
@@ -223,6 +225,7 @@ devin-cli                      agent               devin kaizian:agent-devin
 openclaw                       script              openclaw                        # 2026.12.3 seed (npm release + its installer), pkg/install/openclaw.sh; not in the image
 
 # ---- Desktop apps from the Install menu ------------------------------------------------------
+ferricone                      deb                 ferricone                       # Ferricone Player, the release .deb for Debian 13 (extras/build.sh); not in the image
 chromium                       apt                 chromium
 firefox                        apt                 firefox                         # from Mozilla's apt repo (chroot/desktop.sh)
 flatpak                        apt                 flatpak

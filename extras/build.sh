@@ -20,8 +20,9 @@ set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 OUT=$REPO/out/extras
 
-# name | version | source (url, git+url#tag, or repo:<folder> of this checkout) | sha256
-# (tarball), commit (git) or - (repo: Kaizian's own code, versioned by hand)
+# name | version | source (url, git+url#tag, deb+url of a release's own .deb, or repo:<folder>
+# of this checkout) | sha256 (tarball or .deb), commit (git) or - (repo: Kaizian's own code,
+# versioned by hand)
 PIECES=(
   "localsend-controller|2.0.4+kaizian.1|repo:plugins/kaizian.localsend|-"
   "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
@@ -40,6 +41,7 @@ PIECES=(
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
   "xdg-terminal-exec|0.14.4|git+https://github.com/Vladimir-csp/xdg-terminal-exec#v0.14.4|80d6ea72054089b59356919e0391a1395460788d"
+  "ferricone|1.3.0|deb+https://github.com/NobleDoodle/ferricone/releases/download/v1.3.0/ferricone_1.3.0_amd64.deb|e545ecdc6d642b14b9cc841edb6f4300b47f33148e0926e04c0fb4dc42173c1e"
   "kaizian-disktree|0.11.0+kaizian.1|https://github.com/NobleDoodle/kaizian-disktree/archive/refs/tags/v0.11.0-kaizian.1.tar.gz|b12bc729c6fffa9fbdabef31b7f59cf5ac5dc7c6cbd2dd3234de1b6fd670ef5a"
 )
 
@@ -73,6 +75,7 @@ builddeps() {
         herdr)               echo "pkg-config xz-utils ; cargo rustc" ;;
         qtengine)            echo "cmake g++ make extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev libkf6colorscheme-dev libkf6config-dev libkf6iconthemes-dev ;" ;;
         gpu-screen-recorder) echo "meson ninja-build pkg-config g++ libavcodec-dev libavformat-dev libavutil-dev libavfilter-dev libswresample-dev libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libpulse-dev libva-dev libdrm-dev libcap-dev libwayland-dev wayland-protocols libpipewire-0.3-dev libspa-0.2-dev libdbus-1-dev libjpeg-dev libegl-dev libgl-dev libglvnd-dev libvulkan-dev libsystemd-dev ;" ;;
+        ferricone)           echo ";" ;;
         kaizian-disktree)    echo "pkg-config clang libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan-dev libasound2-dev libssl-dev libzstd-dev rustc-web cargo-web ;" ;;
     esac
 }
@@ -319,6 +322,30 @@ install -D -m 0644 LICENSE "$R/usr/share/doc/gpu-screen-recorder/LICENSE" 2>/dev
 echo "usr/bin/gsr-kms-server cap_sys_admin=ep" > /out/SETCAP
 EOS
     ;;
+    ferricone) cat <<'EOS'
+# Ferricone Player (NobleDoodle/ferricone, GPL-3.0-or-later), a media player on libVLC 4, which
+# it bundles under /opt/ferricone (Debian 13 has VLC 3, and building libVLC 4 here would take an
+# hour). Its own release workflow builds it on Ubuntu 22.04 and signs its checksums; this takes
+# that release's .deb as it is, files and all, and only the dependencies become Debian 13's.
+# The release names 22.04's packages, which Debian 13's t64 libraries provide: installing it
+# here proves it installs, and each name becomes the package that provides it on Debian 13.
+# Recommends count too (the player dlopens ALSA, GBM, libsecret and the XCB extras), and
+# xdg-desktop-portal is the desktop's own. Ferricone knows a copy from Kaizian's archive by its
+# -0kaizian revision and leaves its updates to kaizian-update.
+recommends=$(dpkg-deb -f /tmp/src.deb Recommends | tr ',' '\n' | sed 's/(.*//; s/|.*//; s/[[:space:]]//g' | sed '/^$/d')
+# shellcheck disable=SC2086
+apt-get install -y -qq --no-install-recommends /tmp/src.deb $recommends >/dev/null
+cp -a /src/deb/. "$R/"
+dpkg-query -W -f='${Package}\t${Provides}\n' > /tmp/provides
+for dep in $(dpkg-deb -f /tmp/src.deb Depends Recommends | sed 's/^[A-Za-z]*: //' | tr ',' '\n' | sed 's/(.*//; s/|.*//; s/[[:space:]]//g' | sed '/^$/d'); do
+    real=$(awk -F'\t' -v d="$dep" '$1 == d { print $1; exit }' /tmp/provides)
+    [[ -n $real ]] || real=$(awk -F'\t' -v d="$dep" '{ n = split($2, a, /, */); for (i = 1; i <= n; i++) { sub(/ .*/, "", a[i]); if (a[i] == d) { print $1; exit } } }' /tmp/provides)
+    [[ -n $real ]] || { echo "ferricone: nothing provides $dep on Debian 13"; exit 1; }
+    echo "$real" >> /out/DEPENDS.extra
+done
+[[ -x $R/opt/ferricone/bin/ferricone ]] || { echo "ferricone: the release has no /opt/ferricone/bin/ferricone"; exit 1; }
+EOS
+    ;;
     kaizian-disktree) cat <<'EOS'
 # disktree from Kaizian's fork. Its colors come from gpui-kaizian, Kaizian's fork of the
 # GPUI component crate it is drawn with (a git dependency its Cargo.lock pins by commit),
@@ -370,6 +397,10 @@ for p in "${PIECES[@]}"; do
         mkdir /src && cd /src
         if [[ $SRC == repo:* ]]; then
             cp -a /repo-src/. .
+        elif [[ $SRC == deb+* ]]; then
+            # A release .deb, laid out under /src/deb for the recipe; the file stays at /tmp/src.deb.
+            curl -fsSL -o /tmp/src.deb "${SRC#deb+}"; echo "$PIN  /tmp/src.deb" | sha256sum -c -
+            dpkg-deb -x /tmp/src.deb /src/deb
         elif [[ $SRC == git+* ]]; then
             url=${SRC#git+}; tag=${url##*#}; url=${url%#*}
             git clone -q --depth 1 --branch "$tag" "$url" . 2>/dev/null

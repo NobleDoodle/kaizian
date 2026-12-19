@@ -451,6 +451,10 @@ extra_version() {   # extra_version <package>
 desktop_extras() {
     local p want=()
     while read -r _ p _; do
+        # A package the catalog lists as `deb` is in Kaizian's repository for installing on
+        # demand (Ferricone), not part of the image.
+        awk -v p="$p" '!/^#/ && $1 == p && $2 == "deb" { f = 1 } END { exit !f }' \
+            "$HERE/packages/kaizian-catalog.list" && continue
         want+=("$p=$(extra_version "$p")")
     done < <(awk '!/^#/ && NF' "$HERE/debs/extras.list")
     # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which the

@@ -4,12 +4,12 @@
 # missing libraries, missing QML modules and Qt 6.8 incompatibilities before an install.
 # Only the pieces out/extras holds are checked (CI builds just the changed ones); a program
 # that is missing from a piece that was built fails.
-#   tests/extras-smoke.sh      (podman + sudo)
+#   tests/extras-smoke.sh      (podman + sudo, or PODMAN=podman rootless)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 EX=$REPO/out/extras
 [[ -d $EX ]] || { echo "no $EX: run extras/build.sh" >&2; exit 1; }
-sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/library/debian:trixie bash -c '
+${PODMAN:-sudo podman} run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/library/debian:trixie bash -c '
     export DEBIAN_FRONTEND=noninteractive
     echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
     apt-get update -qq >/dev/null
@@ -53,6 +53,8 @@ sudo podman run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/libr
     check qtengine+kaizian-calc "qtengine platform theme loads" "" env QT_QPA_PLATFORMTHEME=qtengine QT_DEBUG_PLUGINS=0 kaizian-calc
     check kaizian-disktree "disktree (libraries resolve)" "" bash -c "ldd /usr/bin/disktree | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /usr/bin/disktree | grep \"not found\""
     check kaizian-disktree "disktree --help"               "usage: disktree|treemap" disktree --help
+    check ferricone "ferricone (libraries resolve)"      "" bash -c "ldd /opt/ferricone/bin/ferricone | grep -c \"not found\" | grep -qx 0 && echo resolved || ldd /opt/ferricone/bin/ferricone | grep \"not found\""
+    check ferricone "ferricone --version"                "^Ferricone Player [0-9].*libVLC 4" /opt/ferricone/bin/ferricone --version
     echo "smoke: $pass ok, $fail failed"
     ((pass + fail > 0)) || echo "smoke: the pieces built have no checks here"
     ((fail == 0))'
