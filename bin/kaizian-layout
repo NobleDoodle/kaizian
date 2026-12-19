@@ -165,9 +165,9 @@ PRESETS = [
             "position": "top",
             "compact": False,
             "centerAnchor": "kaizian.clock",
+            # The menu button is the dock's launcher alone, as Ubuntu's app grid button is.
             "layout": {
                 "left": [
-                    {"id": "kaizian.menu"},
                     {"id": "org.kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],

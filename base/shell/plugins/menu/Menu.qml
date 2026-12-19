@@ -27,6 +27,7 @@ Item {
     // Where the card comes from, chosen once per opening: a menu already
     // showing keeps its place while it moves to another route.
     if (!(root.opened && panel.shown)) {
+      MenuAnchors.refreshReserved()
       root.anchorRect = root.pickAnchor(payload)
       root.originRect = root.pickOrigin(payload)
       root.prepareSlide()
@@ -1557,8 +1558,14 @@ Item {
       && (!targetScreen || String(targetScreen.name) === root.anchorRect.screen) ? root.anchorRect : null
     readonly property string anchorEdge: anchor ? anchor.edge : ""
     readonly property int anchorGap: Style.gapsOut
-    function clampAlong(start, size, length) {
-      return Math.max(Style.gapsOut, Math.min(Math.round(start), length - Style.gapsOut - size))
+    // Kept on the screen, and off the bars and docks along the other edges
+    // (Hyprland's reserved area): a menu beside a left dock stays under the
+    // top bar. vertical: the axis is the screen's height.
+    readonly property var reserved: targetScreen ? MenuAnchors.reservedFor(targetScreen) : [0, 0, 0, 0]
+    function clampAlong(start, size, length, vertical) {
+      var low = Style.gapsOut + (vertical ? reserved[1] : reserved[0])
+      var high = length - Style.gapsOut - (vertical ? reserved[3] : reserved[2]) - size
+      return Math.max(low, Math.min(Math.round(start), high))
     }
     readonly property int bottomLimit: anchorEdge === "bottom"
       ? anchor.y - anchorGap : height - Style.gapsOut
@@ -1567,7 +1574,7 @@ Item {
       if (anchorEdge === "bottom") return Math.max(Style.gapsOut, bottomLimit - root.cardHeight)
       if (anchorEdge === "left" || anchorEdge === "right")
         return root.alignToBar ? Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
-          : clampAlong(anchor.y + anchor.h / 2 - root.cardHeight / 2, root.cardHeight, height)
+          : clampAlong(anchor.y + anchor.h / 2 - root.cardHeight / 2, root.cardHeight, height, true)
       return centeredTop
     }
     readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : anchoredTop
@@ -1643,7 +1650,7 @@ Item {
       readonly property real startY: edge === "top" ? line - card.height
         : edge === "bottom" ? line
         : edge !== "" ? (root.alignToBar ? Math.round((panel.height - card.height) / 2)
-          : panel.clampAlong(origin.y + origin.h / 2 - card.height / 2, card.height, panel.height))
+          : panel.clampAlong(origin.y + origin.h / 2 - card.height / 2, card.height, panel.height, true))
         : panel.effectiveCardTop
       x: edge === "left" ? line : 0
       y: edge === "top" ? line : 0
