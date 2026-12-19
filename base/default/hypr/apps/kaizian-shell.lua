@@ -11,11 +11,11 @@ hl.layer_rule({ match = { namespace = "kaizian-bar" }, no_anim = true, animation
 -- for normal open/close, and skip it for panel handoff.
 hl.layer_rule({ match = { namespace = "^(kaizian-menu|kaizian-image-selector|kaizian-emojis|kaizian-clipboard|kaizian-keyboard-panel|kaizian-osd|kaizian-reminders|kaizian-network-qr|kaizian-dock|kaizian-dock-apps)$" }, no_anim = true, animation = "none" })
 
--- The menu card is as see-through as the windows (Style.surfaceOpacity), so
--- what shows through it is blurred like what shows through a window, whenever
--- blur is on (Settings > Effects > Blur). ignore_alpha keeps the dimmed
--- backdrop of a centered menu (half see-through) clear.
-hl.layer_rule({ match = { namespace = "kaizian-menu" }, blur = true, ignore_alpha = 0.6 })
+-- The menu's and the Apps grid's cards are as see-through as the windows
+-- (Style.surfaceOpacity), so what shows through them is blurred like what
+-- shows through a window, whenever blur is on (Settings > Effects > Blur).
+-- ignore_alpha keeps the dimmed backdrop behind them (half see-through) clear.
+hl.layer_rule({ match = { namespace = "^(kaizian-menu|kaizian-dock-apps)$" }, blur = true, ignore_alpha = 0.6 })
 
 -- A boot intro hands the desktop between OWE's video layer and the shell's
 -- background layer. The media fades itself, so a compositor fade on either
