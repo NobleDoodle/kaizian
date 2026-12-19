@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "רקע שורה"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "שורה אטומה"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "שורה זכוכיתית"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "שורה שקופה"
-  },
   "appearance.top-bar.indicators": {
     "label": "מחווני שורה"
   },

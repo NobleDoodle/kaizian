@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Leistenhintergrund"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Deckende Leiste"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glasleiste"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Klare Leiste"
-  },
   "appearance.top-bar.indicators": {
     "label": "Leistenanzeigen"
   },

@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Bakgrunnur stiku"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Ógegnsæ stika"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glerstika"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Tær stika"
-  },
   "appearance.top-bar.indicators": {
     "label": "Vísar stiku"
   },

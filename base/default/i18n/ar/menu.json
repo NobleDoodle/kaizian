@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "خلفية الشريط"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "شريط معتم"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "شريط زجاجي"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "شريط شفاف"
-  },
   "appearance.top-bar.indicators": {
     "label": "مؤشرات الشريط"
   },

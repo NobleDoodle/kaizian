@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Juostos fonas"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Nepermatoma juosta"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Stiklinė juosta"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Skaidri juosta"
-  },
   "appearance.top-bar.indicators": {
     "label": "Juostos indikatoriai"
   },

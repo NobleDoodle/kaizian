@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Mandhari ya upau"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Upau usioangavu"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Upau wa kioo"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Upau wazi"
-  },
   "appearance.top-bar.indicators": {
     "label": "Viashiria vya upau"
   },

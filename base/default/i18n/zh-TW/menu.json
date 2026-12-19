@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "列背景"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "不透明列"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "玻璃列"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "透明列"
-  },
   "appearance.top-bar.indicators": {
     "label": "列指示"
   },

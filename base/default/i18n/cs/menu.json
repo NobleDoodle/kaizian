@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Pozadí panelu"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Neprůhledný panel"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Skleněný panel"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Průhledný panel"
-  },
   "appearance.top-bar.indicators": {
     "label": "Ukazatele panelu"
   },

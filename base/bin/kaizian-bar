@@ -7,6 +7,7 @@
 # kaizian:subcommand=defaults — Restore the default bar and service widgets
 # kaizian:subcommand=position [top|bottom|left|right] — Set the bar position, or print it when given none
 # kaizian:subcommand=background [opaque|glassy|none|cycle] — Set the bar background, or print it when given none
+# kaizian:subcommand=look [transparent|gradient|solid] — Set how the bar is drawn, or print it when given none
 # kaizian:subcommand=put <id> [placement] — Put a widget on the bar, leaving one already there where it is
 # kaizian:subcommand=move <id> [placement] — Move a widget within or between sections
 # kaizian:subcommand=set <id> <key> <value> [--json] [placement] — Set a per-widget option
@@ -31,6 +32,10 @@ Usage: kaizian bar <command> [args...]
                                        behind the bar blurred, cycle steps
                                        none, glassy, opaque; prints the
                                        current one when given none
+  look [transparent|gradient|solid]    How the bar is drawn: transparent has
+                                       no background, gradient fades its
+                                       background, solid is one color; prints
+                                       the current one when given none
   put <id> [placement]                 Put a widget on the bar, leaving one
                                        that is already there where it is
   move <id> [placement]                Move a widget within or between sections
@@ -275,6 +280,40 @@ cmd_background() {
   echo "Bar background set to $background"
 }
 
+# How the bar is drawn, the way the menu and Settings > Effects offer it:
+# transparent is a background of none; gradient and solid are an opaque
+# background with the bar's fade on or off (appearance.gradient, the fade's
+# master switch, and appearance.gradientBar, the bar's own; the dock's is left
+# alone). Glassy reads as transparent here: it has no background of its own.
+current_look() {
+  jq -r 'if (.bar.background // (if .bar.transparent == false then "opaque" else "none" end)) != "opaque" then "transparent"
+         elif (.appearance.gradient == true) and (.appearance.gradientBar != false) then "gradient"
+         else "solid" end' "$(source_file)"
+}
+
+cmd_look() {
+  if (( $# == 0 )); then
+    current_look
+    return
+  fi
+
+  local look="$1"
+  (( $# == 1 )) || fail "look takes a single value"
+  [[ $look =~ ^(transparent|gradient|solid)$ ]] || fail "look must be transparent, gradient, or solid"
+  case $look in
+    transparent)
+      cmd_background none ;;
+    gradient)
+      commit "$NORMALIZE | .appearance = ((.appearance // {}) | .gradient = true | .gradientBar = true)"
+      [[ $(current_background) == "opaque" ]] || cmd_background opaque
+      echo "Bar look set to gradient" ;;
+    solid)
+      commit "$NORMALIZE | .appearance = ((.appearance // {}) | .gradientBar = false)"
+      [[ $(current_background) == "opaque" ]] || cmd_background opaque
+      echo "Bar look set to solid" ;;
+  esac
+}
+
 # The older on/off form of the background, kept for scripts and dotfiles:
 # transparent is none, and not transparent is opaque.
 cmd_transparent() {
@@ -514,6 +553,9 @@ case "$command" in
     ;;
   background)
     cmd_background "$@"
+    ;;
+  look)
+    cmd_look "$@"
     ;;
   # Internal: the shell runs this when it loads a bar background, so one set
   # by editing shell.json gets its blur too.

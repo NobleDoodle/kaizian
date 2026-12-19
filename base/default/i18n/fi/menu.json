@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Palkin tausta"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Peittävä palkki"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Lasinen palkki"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Läpinäkyvä palkki"
-  },
   "appearance.top-bar.indicators": {
     "label": "Palkin ilmaisimet"
   },

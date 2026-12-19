@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Joslas fons"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Necaurspīdīga josla"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Stikla josla"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Caurspīdīga josla"
-  },
   "appearance.top-bar.indicators": {
     "label": "Joslas rādītāji"
   },

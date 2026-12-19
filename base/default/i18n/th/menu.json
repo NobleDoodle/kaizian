@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "พื้นหลังแถบ"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "แถบทึบ"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "แถบกระจก"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "แถบใส"
-  },
   "appearance.top-bar.indicators": {
     "label": "ตัวชี้วัดแถบ"
   },

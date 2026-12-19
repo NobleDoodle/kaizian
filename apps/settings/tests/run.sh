@@ -219,6 +219,19 @@ is "dock off, bar on, the global switch untouched" "false true true" \
 is "accent tint off until set, then on" "false true" \
   "$(printf "%s " "$(jq -r '.appearance.gradientAccent // false' "$sj")"; om set gradient-accent true >/dev/null 2>&1; jq -r '.appearance.gradientAccent' "$sj")"
 
+echo "== Bar look: transparent, gradient or solid, read from shell.json and set through kaizian bar"
+sj="$T/home/.config/kaizian/shell.json"
+echo '{"bar":{"background":"none"},"appearance":{"gradient":true}}' >"$sj"
+is "no background reads transparent" "transparent" "$(om state bar | jq -r 'if .bar.transparent then "transparent" elif .bar.gradient and .bar.gradientBar then "gradient" else "solid" end')"
+echo '{"bar":{"background":"opaque"},"appearance":{"gradient":true}}' >"$sj"
+is "opaque with the fade on reads gradient" "gradient" "$(om state bar | jq -r 'if .bar.transparent then "transparent" elif .bar.gradient and .bar.gradientBar then "gradient" else "solid" end')"
+echo '{"bar":{"background":"opaque"},"appearance":{"gradient":true,"gradientBar":false}}' >"$sj"
+is "opaque with the bar's fade off reads solid" "solid" "$(om state bar | jq -r 'if .bar.transparent then "transparent" elif .bar.gradient and .bar.gradientBar then "gradient" else "solid" end')"
+stub kaizian "printf '%s\n' \"\$*\" >>'$T/kaizian.calls'"
+om set bar-look gradient >/dev/null 2>&1; om set bar-look transparent >/dev/null 2>&1; om set bar-look bogus >/dev/null 2>&1
+is "set bar-look goes through kaizian bar look, and a bad value does not" "bar look gradient|bar look transparent" "$(paste -sd'|' "$T/kaizian.calls")"
+rm -f "$T/kaizian.calls"; stub kaizian 'exit 1'
+
 echo "== Pocket: the pocket's members and the icon strip's hidden list in shell.json"
 sj="$T/home/.config/kaizian/shell.json"
 echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tailscale"},{"id":"kaizian.tray","hidden":["old"]},{"id":"jrmmhm.pocket","members":["kaizian.tailscale","kaizian.tray"]},{"id":"kaizian.clock"}]}}}' >"$sj"

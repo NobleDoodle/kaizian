@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Cúlra barra"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Barra teimhneach"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Barra gloineach"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Barra glan"
-  },
   "appearance.top-bar.indicators": {
     "label": "Táscairí barra"
   },

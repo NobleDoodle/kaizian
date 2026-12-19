@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "막대 배경"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "불투명 막대"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "유리 막대"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "투명 막대"
-  },
   "appearance.top-bar.indicators": {
     "label": "막대 표시기"
   },

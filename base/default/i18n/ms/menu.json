@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Latar Bar"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Bar Legap"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Bar Kaca"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Bar Jernih"
-  },
   "appearance.top-bar.indicators": {
     "label": "Penunjuk Bar"
   },

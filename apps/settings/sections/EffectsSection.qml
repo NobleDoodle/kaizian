@@ -19,6 +19,27 @@ Ui.SectionBody {
   readonly property bool softwareLook: app.hyprValue("software-rendering", false) === true
   readonly property string softwareNote: "Off while this computer draws the screen without a graphics card: it would slow everything down."
 
+  // The same three choices as the menu's Bar Background: one row for the
+  // whole look, before the switches that tune the fade itself.
+  Ui.SettingGroup {
+    title: "Bar background"
+
+    Ui.ChoiceRow {
+      label: "Look"
+      description: "Transparent drops the bar's background so the wallpaper shows through. Gradient fades it from top to bottom. Solid is one color."
+      value: page.app.barState.transparent === true ? "transparent"
+           : (page.app.barState.gradient === true && page.app.barState.gradientBar !== false) ? "gradient" : "solid"
+      options: [
+        { value: "transparent", label: "Transparent" },
+        { value: "gradient", label: "Gradient" },
+        { value: "solid", label: "Solid" }
+      ]
+      onPicked: function(next) { page.app.set("bar-look", next) }
+      changed: page.app.isChanged("bar-look")
+      onResetRequested: page.app.resetSetting("bar-look")
+    }
+  }
+
   Ui.SettingGroup {
     title: "Gradient"
     note: "The bar and the dock fade from top to bottom: their background, and their accent border with it. In every style."

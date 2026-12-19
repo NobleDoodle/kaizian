@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Sáv háttere"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Átlátszatlan sáv"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Üveges sáv"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Átlátszó sáv"
-  },
   "appearance.top-bar.indicators": {
     "label": "Sávjelzők"
   },

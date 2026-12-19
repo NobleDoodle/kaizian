@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Background ng Bar"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Opaque na Bar"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Mala-salaming Bar"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Malinaw na Bar"
-  },
   "appearance.top-bar.indicators": {
     "label": "Mga Indikator ng Bar"
   },

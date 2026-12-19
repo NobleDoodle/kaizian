@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Balkachtergrond"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Ondoorzichtige balk"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glazen balk"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Doorzichtige balk"
-  },
   "appearance.top-bar.indicators": {
     "label": "Balkindicatoren"
   },

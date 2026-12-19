@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Fundo da barra"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Barra opaca"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Barra vidro"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Barra sem fundo"
-  },
   "appearance.top-bar.indicators": {
     "label": "Indicadores da barra"
   },

@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Latar Bilah"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Bilah Pekat"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Bilah Kaca"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Bilah Bening"
-  },
   "appearance.top-bar.indicators": {
     "label": "Indikator Bilah"
   },

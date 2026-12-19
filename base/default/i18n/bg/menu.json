@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Фон на лентата"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Непрозрачна лента"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Стъклена лента"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Прозрачна лента"
-  },
   "appearance.top-bar.indicators": {
     "label": "Индикатори"
   },

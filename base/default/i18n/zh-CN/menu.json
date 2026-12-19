@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "栏背景"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "不透明栏"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "玻璃栏"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "透明栏"
-  },
   "appearance.top-bar.indicators": {
     "label": "栏指示器"
   },

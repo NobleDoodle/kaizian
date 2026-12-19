@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Panel foni"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Shaffofmas panel"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Shishasimon panel"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Shaffof panel"
-  },
   "appearance.top-bar.indicators": {
     "label": "Panel koʻrsatkichlari"
   },

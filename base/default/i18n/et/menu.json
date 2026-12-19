@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Riba taust"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Läbipaistmatu riba"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Klaasriba"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Läbipaistev riba"
-  },
   "appearance.top-bar.indicators": {
     "label": "Riba näidikud"
   },

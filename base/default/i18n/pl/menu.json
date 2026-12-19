@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Tło paska"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Kryjący pasek"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Szklany pasek"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Przezroczysty pasek"
-  },
   "appearance.top-bar.indicators": {
     "label": "Wskaźniki paska"
   },

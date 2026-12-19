@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "バーの背景"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "不透明バー"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "ガラス質バー"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "透明バー"
-  },
   "appearance.top-bar.indicators": {
     "label": "バー表示"
   },

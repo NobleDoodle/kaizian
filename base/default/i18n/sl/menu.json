@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Ozadje vrstice"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Neprosojna vrstica"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Steklena vrstica"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Prosojna vrstica"
-  },
   "appearance.top-bar.indicators": {
     "label": "Kazalniki vrstice"
   },

@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Linjebakgrunn"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Ugjennomsiktig linje"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glasslinje"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Klar linje"
-  },
   "appearance.top-bar.indicators": {
     "label": "Linjeindikatorer"
   },

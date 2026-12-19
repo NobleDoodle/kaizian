@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Fundal bară"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Bară opacă"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Bară sticloasă"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Bară transparentă"
-  },
   "appearance.top-bar.indicators": {
     "label": "Indicatori bară"
   },

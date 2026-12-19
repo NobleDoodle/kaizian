@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "பட்டை பின்னணி"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "ஒளிபுகா பட்டை"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "கண்ணாடி பட்டை"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "தெளிவான பட்டை"
-  },
   "appearance.top-bar.indicators": {
     "label": "பட்டை குறிகாட்டிகள்"
   },

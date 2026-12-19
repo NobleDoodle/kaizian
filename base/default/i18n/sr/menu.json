@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Позадина траке"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Непрозирна трака"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Стаклена трака"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Прозирна трака"
-  },
   "appearance.top-bar.indicators": {
     "label": "Индикатори траке"
   },

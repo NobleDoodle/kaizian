@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "बार पृष्ठभूमि"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "अपारदर्शी बार"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "ग्लासी बार"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "साफ़ बार"
-  },
   "appearance.top-bar.indicators": {
     "label": "बार संकेतक"
   },

@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Фон панелі"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Непрозора панель"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Скляна панель"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Прозора панель"
-  },
   "appearance.top-bar.indicators": {
     "label": "Індикатори панелі"
   },

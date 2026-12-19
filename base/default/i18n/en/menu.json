@@ -108,14 +108,17 @@
   "appearance.top-bar.background": {
     "label": "Bar Background"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Opaque Bar"
+  "appearance.top-bar.background.transparent": {
+    "label": "Transparent",
+    "description": "No background: the wallpaper shows through"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glassy Bar"
+  "appearance.top-bar.background.gradient": {
+    "label": "Gradient",
+    "description": "The background fades from top to bottom"
   },
-  "appearance.top-bar.background.clear": {
-    "label": "Clear Bar"
+  "appearance.top-bar.background.solid": {
+    "label": "Solid",
+    "description": "One color, no fade"
   },
   "appearance.top-bar.indicators": {
     "label": "Bar Indicators"
@@ -1218,6 +1221,10 @@
   "appearance.lockscreen": {
     "label": "Lock Screen",
     "description": "Design, clock, blur and security of the lock screen"
+  },
+  "appearance.top-bar.pocket": {
+    "label": "Pocket",
+    "description": "Which widgets sit behind the pocket's mark, in Settings"
   },
   "appearance.top-bar.more": {
     "label": "More…",

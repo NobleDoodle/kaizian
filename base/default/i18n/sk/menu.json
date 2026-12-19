@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Pozadie lišty"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Neprehľadná lišta"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Sklenená lišta"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Priehľadná lišta"
-  },
   "appearance.top-bar.indicators": {
     "label": "Ukazovatele lišty"
   },

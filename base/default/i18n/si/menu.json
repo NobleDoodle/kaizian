@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "තීරු පසුබිම"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "අපාරදෘශ්‍ය තීරුව"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "වීදුරු තීරුව"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "පැහැදිලි තීරුව"
-  },
   "appearance.top-bar.indicators": {
     "label": "තීරු දර්ශක"
   },

@@ -89,15 +89,6 @@
   "appearance.top-bar.background": {
     "label": "Φόντο γραμμής"
   },
-  "appearance.top-bar.background.opaque": {
-    "label": "Αδιαφανής γραμμή"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Γυάλινη γραμμή"
-  },
-  "appearance.top-bar.background.clear": {
-    "label": "Διάφανη γραμμή"
-  },
   "appearance.top-bar.indicators": {
     "label": "Ενδείξεις γραμμής"
   },
