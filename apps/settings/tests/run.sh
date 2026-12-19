@@ -219,16 +219,28 @@ is "dock off, bar on, the global switch untouched" "false true true" \
 is "accent tint off until set, then on" "false true" \
   "$(printf "%s " "$(jq -r '.appearance.gradientAccent // false' "$sj")"; om set gradient-accent true >/dev/null 2>&1; jq -r '.appearance.gradientAccent' "$sj")"
 
-echo "== Tray: the tray widget's hidden list in shell.json"
+echo "== Pocket: the pocket's members and the icon strip's hidden list in shell.json"
 sj="$T/home/.config/kaizian/shell.json"
-echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tray","hidden":["old"]},{"id":"kaizian.clock"}]}}}' >"$sj"
-is "on the bar, with what it hides" '[true,["old"],[]]' "$(om state tray | jq -c '.tray | [.onBar, .hidden, .pinned]')"
-om tray hide voxtype >/dev/null; om tray hide voxtype >/dev/null
-is "hide adds the id once, beside the others" '["old","voxtype"]' "$(jq -c '.bar.layout.right[0].hidden' "$sj")"
-om tray show old >/dev/null
-is "show takes it out, and the clock entry is untouched" '[["voxtype"],{"id":"kaizian.clock"}]' "$(jq -c '[.bar.layout.right[0].hidden, .bar.layout.right[1]]' "$sj")"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tailscale"},{"id":"kaizian.tray","hidden":["old"]},{"id":"jrmmhm.pocket","members":["kaizian.tailscale","kaizian.tray"]},{"id":"kaizian.clock"}]}}}' >"$sj"
+is "on the bar, with what it holds and hides" '[true,["kaizian.tailscale","kaizian.tray"],true,["old"]]' \
+  "$(om state pocket | jq -c '.pocket | [.onBar, .members, .icons.onBar, .icons.hidden]')"
+om pocket tuck kaizian.clock >/dev/null; om pocket tuck kaizian.clock >/dev/null
+is "tuck adds the widget once, beside the others" '["kaizian.clock","kaizian.tailscale","kaizian.tray"]' "$(jq -c '.bar.layout.right[2].members' "$sj")"
+om pocket free kaizian.tailscale >/dev/null
+is "free takes it out, and the clock entry is untouched" '[["kaizian.clock","kaizian.tray"],{"id":"kaizian.clock"}]' "$(jq -c '[.bar.layout.right[2].members, .bar.layout.right[3]]' "$sj")"
+om pocket tuck jrmmhm.pocket 2>"$T/err"; is "the pocket cannot hold itself" "yes" "$(grep -q 'cannot hold itself' "$T/err" && echo yes)"
+om pocket icon hide voxtype >/dev/null; om pocket icon hide voxtype >/dev/null
+is "icon hide adds the id once to the strip's list" '["old","voxtype"]' "$(jq -c '.bar.layout.right[1].hidden' "$sj")"
+om pocket icon show old >/dev/null
+is "icon show takes it out" '["voxtype"]' "$(jq -c '.bar.layout.right[1].hidden' "$sj")"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":["kaizian.tailscale","jrmmhm.pocket",{"id":"kaizian.clock"}]}}}' >"$sj"
+is "a comma list and bare ids read as the pocket reads them" '[true,[]]' "$(om state pocket | jq -c '.pocket | [.onBar, .members]')"
+om pocket tuck kaizian.tailscale >/dev/null
+is "a bare pocket id becomes an entry with members" '{"id":"jrmmhm.pocket","members":["kaizian.tailscale"]}' "$(jq -c '.bar.layout.right[1]' "$sj")"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"jrmmhm.pocket","members":"kaizian.tray, kaizian.tailscale"}]}}}' >"$sj"
+is "a comma separated members string" '["kaizian.tailscale","kaizian.tray"]' "$(om state pocket | jq -c '.pocket.members')"
 echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.clock"}]}}}' >"$sj"
-om tray hide x 2>"$T/err"; is "no tray on the bar: refused, nothing written" "yes [{\"id\":\"kaizian.clock\"}]" \
+om pocket tuck x 2>"$T/err"; is "no pocket on the bar: refused, nothing written" "yes [{\"id\":\"kaizian.clock\"}]" \
   "$(grep -q 'not on the bar' "$T/err" && echo yes) $(jq -c '.bar.layout.right' "$sj")"
 rm -f "$sj"
 

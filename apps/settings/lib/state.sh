@@ -161,7 +161,7 @@ state_slice() {
     idle) jq -cn --argjson cfg "$(read_shell_json)" \
       '{ idle: { screensaver: (($cfg.idle.screensaver // 150) | tonumber? // 150),
                  lock: (($cfg.idle.lock // 300) | tonumber? // 300) } }' ;;
-    tray) jq -cn --argjson cfg "$(read_shell_json)" "{ tray: $TRAY_STATE_JQ }" ;;
+    pocket) jq -cn --argjson cfg "$(read_shell_json)" "{ pocket: ($POCKET_STATE_JQ) }" ;;
 
     # Words rather than documents, so they are quoted as words.
     theme) jq -cn --arg v "$(state_theme)" '{ theme: $v }' ;;
@@ -404,7 +404,7 @@ state() {
       nightlight: $nightlight,
       textScale: (($textScale | tonumber?) // 1),
       bar: '"$BAR_STATE_JQ"',
-      tray: '"$TRAY_STATE_JQ"',
+      pocket: ('"$POCKET_STATE_JQ"'),
       idle: {
         screensaver: (($cfg.idle.screensaver // 150) | tonumber? // 150),
         lock: (($cfg.idle.lock // 300) | tonumber? // 300)

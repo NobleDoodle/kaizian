@@ -77,7 +77,7 @@ Item {
   readonly property var hypr: state.hypr !== undefined ? state.hypr : ({})
   readonly property var barState: state.bar !== undefined ? state.bar : ({})
   readonly property var idleState: state.idle !== undefined ? state.idle : ({})
-  readonly property var trayState: state.tray !== undefined ? state.tray : ({})
+  readonly property var pocketState: state.pocket !== undefined ? state.pocket : ({})
   readonly property var monitors: state.monitors !== undefined ? state.monitors : []
   readonly property var composeEntries: state.compose !== undefined ? state.compose : []
   readonly property var plugins: state.plugins !== undefined ? state.plugins : []
@@ -1536,7 +1536,7 @@ Item {
     if (!args || args.length === 0) return []
     switch (String(args[0])) {
       case "bar": return ["bar"]
-      case "tray": return ["tray"]
+      case "pocket": return ["pocket"]
       case "layout": return ["systemLayout", "bar", "hypr"]
       case "plugin": return ["plugins", "pluginUpdates", "selfUpdate"]
       case "keys": return ["bindings"]
@@ -1784,7 +1784,7 @@ Item {
       { id: "lockscreen", label: "Lockscreen", icon: "\uf023",
         pages: ["lockscreen", "lockscreen.look", "lockscreen.security", "lockscreen.boot"] },
       { id: "fx", label: "Effects", icon: "\uf0d0", pages: ["effects"] },
-      { id: "bar", label: "Bar", icon: "\uf0c9", pages: ["bar", "tray"] },
+      { id: "bar", label: "Bar", icon: "\uf0c9", pages: ["bar", "pocket"] },
       { id: "wm", label: "Windows", icon: "\uf2d0", pages: ["windows", "layout", "groups"] },
       { id: "ws", label: "Workspaces", icon: "\uf00a", pages: ["workspaces"] },
       { id: "kb", label: "Keyboard", icon: "\uf11c", pages: ["keyboard", "bindings", "compose"] },
@@ -1848,7 +1848,7 @@ Item {
     "audio": "Audio",
     "displays": "Displays",
     "bar": "Bar",
-    "tray": "Tray",
+    "pocket": "Pocket",
     "effects": "Effects",
     // "General", not "Windows": the rail is already called Windows, and a page
     // that repeats its rail's name tells the reader nothing — the crumb read
@@ -1972,7 +1972,7 @@ Item {
     case "processes": return "sections/ProcessesSection.qml"
     case "security": return "sections/SecuritySection.qml"
     case "bar": return "sections/BarSection.qml"
-    case "tray": return "sections/TraySection.qml"
+    case "pocket": return "sections/PocketSection.qml"
     case "workspaces": return "sections/WorkspacesSection.qml"
     case "windows": return "sections/WindowsSection.qml"
     case "keyboard": return "sections/KeyboardSection.qml"
