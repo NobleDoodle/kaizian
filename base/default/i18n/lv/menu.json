@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Stikla logi"
   },
-  "appearance.branding.screensaver": {
-    "label": "Ekrānsaudzētājs"
-  },
-  "appearance.branding.about": {
-    "label": "Par"
-  },
-  "appearance.branding.about.text": {
-    "label": "Rediģēt tekstu"
-  },
-  "appearance.branding.about.image": {
-    "label": "Uzlikt no attēla"
-  },
-  "appearance.branding.about.default": {
-    "label": "Atjaunot noklusējumu"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Rediģēt tekstu"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Uzlikt no attēla"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Atjaunot noklusējumu"
-  },
   "appearance.workspace-layout": {
     "label": "Darbvietas izkārtojums",
     "title": "Noklusējuma darbvietas izkārtojums"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Pakotne"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +866,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1 loga proporcija izslēgta"
-  },
-  "appearance.branding": {
-    "label": "Zīmols"
   },
   "appearance.animations-on": {
     "label": "Animācijas ieslēgtas"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Ikonas"
+    "label": "Ikonas",
+    "title": "Ikonu motīvs"
   },
   "install.style.icons": {
     "label": "Ikonas"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Ķīna"
+  },
+  "appearance.lockscreen": {
+    "label": "Bloķēšanas ekrāns"
+  },
+  "appearance.top-bar.more": {
+    "label": "Vairāk…"
+  },
+  "appearance.dock.more": {
+    "label": "Vairāk…"
+  },
+  "appearance.windows.more": {
+    "label": "Vairāk…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Vairāk…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Vairāk…"
+  },
+  "appearance.display.more": {
+    "label": "Vairāk…"
+  },
+  "appearance.more": {
+    "label": "Vairāk…"
+  },
+  "trigger.toggle.more": {
+    "label": "Vairāk…"
+  },
+  "trigger.hardware.more": {
+    "label": "Vairāk…"
+  },
+  "setup.default.more": {
+    "label": "Vairāk…"
+  },
+  "setup.plugin.more": {
+    "label": "Vairāk…"
+  },
+  "setup.security.more": {
+    "label": "Vairāk…"
+  },
+  "setup.keyboard.more": {
+    "label": "Vairāk…"
+  },
+  "setup.region.more": {
+    "label": "Vairāk…"
+  },
+  "setup.network.more": {
+    "label": "Vairāk…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Vairāk…"
+  },
+  "setup.sound.more": {
+    "label": "Vairāk…"
+  },
+  "setup.idle.more": {
+    "label": "Vairāk…"
+  },
+  "update.more": {
+    "label": "Vairāk…"
+  },
+  "appearance.dock": {
+    "label": "Doks"
+  },
+  "appearance.dock.show": {
+    "label": "Rādīt doku"
+  },
+  "appearance.dock.hide": {
+    "label": "Paslēpt doku"
+  },
+  "appearance.dock.position": {
+    "label": "Doka vieta"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Apakšējais doks"
+  },
+  "appearance.dock.position.left": {
+    "label": "Kreisais doks"
+  },
+  "appearance.dock.position.right": {
+    "label": "Labais doks"
+  },
+  "appearance.dock.position.top": {
+    "label": "Augšējais doks"
+  },
+  "appearance.dock.visibility": {
+    "label": "Doka redzamība"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Vienmēr redzams"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Paslēpts aiz logiem"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Paslēpts līdz uzvirzīšanai"
+  },
+  "appearance.system-layout": {
+    "label": "Sistēmas izkārtojums",
+    "title": "Sistēmas izkārtojuma iepriekšiestatījums"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompakta sala"
+  },
+  "appearance.display": {
+    "label": "Displejs"
+  },
+  "appearance.display.scale": {
+    "label": "Mērogs",
+    "title": "Displeja mērogs"
+  },
+  "appearance.display.text-size": {
+    "label": "Teksta izmērs"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Mazs teksts"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Noklusējuma teksts"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Liels teksts"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Lielāks teksts"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi ieslēgts"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi izslēgts"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth ieslēgts"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth izslēgts"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Barošanas profils"
+  },
+  "setup.settings": {
+    "label": "Iestatījumi"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi tīkli"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Ierīces"
+  },
+  "setup.sound": {
+    "label": "Skaņa"
+  },
+  "setup.sound.outputs": {
+    "label": "Izvades un skaļums"
+  },
+  "setup.sound.next-output": {
+    "label": "Nākamā izvade"
+  },
+  "setup.idle": {
+    "label": "Dīkstāve",
+    "title": "Dīkstāve un bloķēšana"
+  },
+  "setup.idle.lock": {
+    "label": "Bloķēt pēc"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minūtēm"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minūtēm"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minūtēm"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minūtēm"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 stundas"
+  },
+  "setup.idle.screensaver": {
+    "label": "Ekrānsaudzētājs pēc"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minūtēm"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Lietotņu ikonu komplekts"
+  },
+  "appearance.icons.more": {
+    "label": "Vairāk…"
   }
 }

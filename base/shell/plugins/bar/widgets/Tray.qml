@@ -195,6 +195,12 @@ BarWidget {
     return tt.indexOf("recording") === -1 && tt.indexOf("transcribing") === -1
   }
 
+  // Kaizian: idle, Voxtype's icon is the bar's own microphone (Bar Marks, U+1001A3), so it
+  // matches the other icons; recording or transcribing, its own colored icon says so.
+  function itemMark(item) {
+    return root.itemIsMonochrome(item) ? String.fromCodePoint(0x1001A3) : ""
+  }
+
   function trayTooltip(item) {
     return item.tooltipTitle || item.title || item.id || ""
   }
@@ -593,6 +599,7 @@ BarWidget {
                 height: 16
                 icon: rowRoot.modelData.icon
                 monochrome: root.itemIsMonochrome(rowRoot.modelData)
+                mark: root.itemMark(rowRoot.modelData)
               }
 
               Text {
@@ -910,7 +917,21 @@ BarWidget {
     id: trayIconRoot
     required property var icon
     property bool monochrome: false
-    readonly property bool symbolic: monochrome || root.iconIsSymbolic(icon)
+    // A Bar Marks glyph drawn in place of the item's own icon (itemMark).
+    property string mark: ""
+    readonly property bool symbolic: mark === "" && (monochrome || root.iconIsSymbolic(icon))
+
+    OpticalGlyph {
+      visible: trayIconRoot.mark !== ""
+      anchors.centerIn: parent
+      // Room for the 1.3x a mark is drawn at (OpticalGlyph's markScale).
+      width: parent.width * 1.3
+      height: parent.height * 1.3
+      text: trayIconRoot.mark
+      fontSize: Math.min(parent.width, parent.height)
+      paintedSize: Math.min(parent.width, parent.height)
+      color: root.foreground
+    }
 
     Image {
       id: trayIconImage
@@ -920,9 +941,9 @@ BarWidget {
       // which leaves PNG icons upscaled and blurry on HiDPI displays.
       sourceSize.width: Math.round(Math.min(width, height) * Screen.devicePixelRatio)
       sourceSize.height: Math.round(Math.min(width, height) * Screen.devicePixelRatio)
-      source: root.trayIconSource(trayIconRoot.icon)
+      source: trayIconRoot.mark !== "" ? "" : root.trayIconSource(trayIconRoot.icon)
       // Kept as a hidden layer so the effect can sample it as a texture.
-      visible: !trayIconRoot.symbolic
+      visible: !trayIconRoot.symbolic && trayIconRoot.mark === ""
       layer.enabled: trayIconRoot.symbolic
     }
 
@@ -976,6 +997,7 @@ BarWidget {
       height: Style.bar.iconSize
       icon: trayItemRoot.modelData.icon
       monochrome: root.itemIsMonochrome(trayItemRoot.modelData)
+      mark: root.itemMark(trayItemRoot.modelData)
     }
 
     MouseArea {

@@ -83,7 +83,7 @@ limine_colors=/etc/kaizian/limine-colors.conf
 limine_sync=/usr/sbin/limine-snapper-sync
 limine_changed=0
 
-# Files the Omarchy-era version left beside limine.conf.
+# Files older versions of this plugin left beside limine.conf.
 drop_legacy_limine_saves() {
   rm -f "$limine_conf.kaizian-lockscreen.bak" "$limine_conf.kaizian-lockscreen.colors"
 }

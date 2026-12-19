@@ -170,13 +170,19 @@ Item {
       }
 
       Text {
+        id: glyphText
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: glyphText.mark ? Math.round(0.1425 * glyphText.font.pixelSize) : 0
         visible: row.glyph.length > 0
         textFormat: Text.PlainText
+        // A Bar Marks glyph (U+100100..1001FF) sits small in a large em: drawn in its own
+        // font 1.4 times the size and moved down by its frame's offset from the line's
+        // middle, it matches the Nerd Font icons beside it, as in the Kaizian menu.
+        readonly property bool mark: text.length === 2 && text.codePointAt(0) >= 0x100100 && text.codePointAt(0) <= 0x1001FF
         text: row.glyph
         color: row.selected ? row.look.accent : row.look.foreground
-        font.family: row.glyphFont || row.look.fontFamily
-        font.pixelSize: FontScale.px(row.glyphFont === "kaizian" ? row.px(14) : row.px(17))
+        font.family: mark ? "Bar Marks" : (row.glyphFont || row.look.fontFamily)
+        font.pixelSize: FontScale.px(row.glyphFont === "kaizian" ? row.px(14) : Math.round(row.px(17) * (mark ? 1.4 : 1)))
       }
     }
 

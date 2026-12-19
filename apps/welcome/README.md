@@ -1,7 +1,7 @@
 # Kaizian Welcome (alpha)
 
 The first-login walk through the default apps: browser, file manager, terminal, shell, editor, AI agent
-and dictation. A standalone Quickshell app like Settings (`qs -p /usr/share/kaizian/welcome`,
+and dictation, then Tailscale (set up or removed with `kaizian-setup-tailscale`). A standalone Quickshell app like Settings (`qs -p /usr/share/kaizian/welcome`,
 started by `kaizian-welcome`), with a launcher entry and no bar widget.
 
 - `bin/welcome-state` reads the current defaults and what is installed (read-only JSON).

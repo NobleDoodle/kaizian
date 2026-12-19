@@ -757,5 +757,9 @@
   "wifiqr.generating": "Створення QR-коду…",
   "wifiqr.passwordFailed": "Не вдалося прочитати пароль Wi-Fi",
   "wifiqr.scanToJoin": "Скануйте, щоб приєднатися до мережі",
-  "wifiqr.showPassword": "Показати пароль"
+  "wifiqr.showPassword": "Показати пароль",
+  "bar.workspaceLayoutTiling": "Мозаїка",
+  "bar.workspaceLayoutScrolling": "Прокручування",
+  "bar.workspaceLayoutFloating": "Плаваючі",
+  "bar.workspaceLayoutTooltip": "%1 · натисніть, щоб змінити, правий клік — за замовчуванням"
 }

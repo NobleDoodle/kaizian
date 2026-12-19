@@ -715,5 +715,9 @@
   "wifiqr.generating": "Menjana kod QR…",
   "wifiqr.passwordFailed": "Tidak dapat membaca kata laluan Wi-Fi",
   "wifiqr.scanToJoin": "Imbas untuk menyertai rangkaian ini",
-  "wifiqr.showPassword": "Tunjukkan kata laluan"
+  "wifiqr.showPassword": "Tunjukkan kata laluan",
+  "bar.workspaceLayoutTiling": "Jubinan",
+  "bar.workspaceLayoutScrolling": "Penatalan",
+  "bar.workspaceLayoutFloating": "Terapung",
+  "bar.workspaceLayoutTooltip": "%1 · klik untuk menukar, klik kanan untuk lalai"
 }

@@ -272,7 +272,7 @@ ladybird                       repo:ladybird       ladybird                     
 1password-cli                  later                                               # vendor apt repo
 signal-desktop                 later                                               # vendor apt repo
 slack-desktop                  later                                               # vendor apt repo
-tailscale                      later                                               # vendor apt repo
+tailscale                      repo:tailscale      tailscale                       # Tailscale's own apt repository (no ARCH: it builds for every one)
 nordvpn                        later                                               # vendor apt repo
 dropbox                        later
 dropbox-cli                    later

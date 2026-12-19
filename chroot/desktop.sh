@@ -202,6 +202,10 @@ desktop_wire() {
     install -D -m 0644 "$D/fonts/kaizian/kaizian.ttf" /usr/share/fonts/kaizian/kaizian.ttf
     install -D -m 0644 "$D/fontconfig/conf.avail/50-kaizian.conf" /usr/share/fontconfig/conf.avail/50-kaizian.conf
     ln -sf /usr/share/fontconfig/conf.avail/50-kaizian.conf /etc/fonts/conf.d/50-kaizian.conf
+    # Bar Marks: the bar's icons as Material Symbols Rounded (default/fonts/bar-marks/README.md).
+    install -D -m 0644 "$D/fonts/bar-marks/bar-marks.ttf" /usr/share/fonts/kaizian/bar-marks.ttf
+    install -D -m 0644 "$D/fontconfig/conf.avail/51-bar-marks.conf" /usr/share/fontconfig/conf.avail/51-bar-marks.conf
+    ln -sf /usr/share/fontconfig/conf.avail/51-bar-marks.conf /etc/fonts/conf.d/51-bar-marks.conf
     install -D -m 0644 "$D/uwsm/env.d/10-kaizian" /usr/share/uwsm/env.d/10-kaizian
     install -D -m 0644 -t /usr/share/xdg-terminal-exec "$D"/xdg-terminal-exec/*.list
     # Kaizian's default apps by file type (folders in Nautilus, PDFs in Papers, text in the
@@ -211,7 +215,15 @@ desktop_wire() {
     # Debian starts foot's server in every graphical session; the desktop never uses it.
     systemctl --global disable foot-server.service foot-server.socket 2>/dev/null || true
     install -D -m 0644 -t /usr/lib/environment.d "$D"/environment.d/*.conf
-    cp -R "$D"/systemd/user/. /usr/lib/systemd/user/
+    # The camera relay and guard units are templates (@RELAY_BIN@, @GUARD_BIN@) that
+    # kaizian-camera-tuning renders into the account from $KAIZIAN_PATH; installed here as
+    # they are, systemd logged "Empty executable name" for each at every daemon-reload.
+    local su
+    for su in "$D"/systemd/user/* "$D"/systemd/user/.[!.]*; do
+        [[ -e $su ]] || continue
+        [[ -f $su ]] && grep -qE '@[A-Z_]+@' "$su" && continue
+        cp -R "$su" /usr/lib/systemd/user/
+    done
     mkdir -p /etc/xkb && cp -R "$KAIZIAN/etc/xkb/." /etc/xkb/
     # The desktop's sudo rules: menu actions with no terminal to ask in (DNS, timezone, language,
     # theme colors for the browser) run without a password, for the wheel group, as on Arch.

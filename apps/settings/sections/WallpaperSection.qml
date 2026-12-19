@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Io
 import qs.Commons
 import qs.Ui
 import "../ui" as Ui
@@ -27,6 +28,29 @@ Ui.SectionBody {
       columns: Math.max(2, Math.floor((width + spacing) / (tileWidth + spacing)))
       aspect: 16 / 9
       onChose: function(path) { page.app.run(["theme", "bg", path]) }
+    }
+  }
+
+  // Add a wallpaper to this theme: one button beside the page name. The image is picked from
+  // Pictures or Downloads in Kaizian's file menu, copied into the theme's own folder in
+  // ~/.config/kaizian/backgrounds and set at once (owner, 2026-12-18).
+  property Component headerControl: Component {
+    Ui.PillButton {
+      text: pickProcess.running ? "Pick an image…" : "Add wallpaper…"
+      enabled: !pickProcess.running
+      onClicked: pickProcess.running = true
+    }
+  }
+
+  Process {
+    id: pickProcess
+    command: ["bash", page.app.helperPath, "theme", "bg-pick"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        var path = String(text || "").trim()
+        if (path !== "") page.app.run(["theme", "bg-add", path])
+      }
     }
   }
 

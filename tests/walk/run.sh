@@ -37,10 +37,15 @@ safe_name() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_'; }
 ends_session() { grep -qE 'systemctl +(suspend|hibernate|hybrid-sleep|poweroff|reboot|halt|kexec)|kaizian-system[ -](reboot|shutdown|firmware|logout|restart|lock|suspend|hibernate)|kaizian-launch-screensaver|loginctl +(terminate|kill|lock)|\b(reboot|poweroff|shutdown|halt)\b' <<< "$1"; }
 # On hardware (WALK_ON_HARDWARE=1), also not run: updates and channel switches (an apt or
 # firmware run stopped halfway at 15 s), snapshot and factory restores, system DNS (outside
-# the account, so the restore would not put it back), stay-awake, and turning the built-in
-# or mirrored display off. Walked by hand instead.
+# the account, so the restore would not put it back), stay-awake, turning the built-in or
+# mirrored display off, the Wi-Fi and Bluetooth radios (the walk may be watched over Wi-Fi,
+# and rfkill outlives the restore), the sound output switch (PipeWire's, not a file's), the
+# text size (it writes the terminals' configs, outside the restore) and the display scale
+# (a reload at 200% garbles the screenshots that follow); on a laptop someone uses, also the
+# touchpad, touchscreen and GPU switches (their live effect outlives the restore), the Wi-Fi
+# and Bluetooth restarts, and the shell's own restart and reset. Walked by hand instead.
 hardware_skip() {
-  [[ ${WALK_ON_HARDWARE:-} == 1 ]] && grep -qE '^(update\.(kaizian|firmware|channel\..+)|system\.(factory-restore|snapshots\.restore)|setup\.network\.dns\..+|trigger\.toggle\.idle-lock-.+|trigger\.hardware\.(laptop|mirror)-display-.+)$' <<< "$1"
+  [[ ${WALK_ON_HARDWARE:-} == 1 ]] && grep -qE '^(update\.(kaizian|firmware|channel\..+|hardware\.(wifi|bluetooth)|process\.shell|config\.shell)|system\.(factory-restore|snapshots\.restore)|setup\.network\.dns\..+|trigger\.toggle\.(idle-lock|wifi|bluetooth)-.+|trigger\.hardware\.(laptop|mirror)-display-.+|trigger\.hardware\.(touchpad|touchscreen|hybrid-gpu)-.+|setup\.sound\.next-output|appearance\.display\.(text-size|scale)\..+)$' <<< "$1"
 }
 # What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
 broken() { grep -qE 'command not found|No such file or directory|syntax error|unbound variable|Traceback|cannot execute' "$1"; }
@@ -79,7 +84,7 @@ close_new_windows() {   # closes the windows an action opened, after the screens
 # Shell panels are no windows: the menu (kaizian-menu-select and every picker built on it), the
 # emoji and image pickers, reminders... A row leaves one open while it waits for a choice, and
 # the next rows' panels would open behind it, so every known panel is hidden after each row.
-shell_panels=(kaizian.menu kaizian.emojis kaizian.image-picker kaizian.reminders kaizian.clipboard kaizian.dev-gallery kaizian.weather kaizian.fingerprint)
+shell_panels=(kaizian.menu kaizian.emojis kaizian.image-picker kaizian.reminders kaizian.clipboard kaizian.dev-gallery kaizian.weather kaizian.fingerprint kaizian.network kaizian.bluetooth kaizian.audio kaizian.power kaizian.wifiqr kaizian.speedtest kaizian.disk-speedtest io.github.nobledoodle.localsend)
 close_panels() {
   local id
   for id in "${shell_panels[@]}" $(grep -oE 'shell (summon|toggle) [A-Za-z0-9._-]+' <<< "$1" | awk '{print $3}'); do
@@ -134,8 +139,22 @@ declare -A refuses_when_empty=(
   [trigger.transcode]="No matching files in"     # nothing in ~/Pictures or ~/Videos yet
 )
 
+# Toggles whose state lives in the shell rather than in a file the restore puts back: each is
+# read before the walk and set back after it (the first laptop run left Do not disturb on).
+shell_toggles_before=""
+note_shell_toggles() { shell_toggles_before=$(timeout 5 kaizian-shell notifications isDnd 2>/dev/null); }
+restore_shell_toggles() {
+  [[ -n $shell_toggles_before && $(timeout 5 kaizian-shell notifications isDnd 2>/dev/null) != "$shell_toggles_before" ]] &&
+    timeout 10 kaizian-toggle-notification-silencing >/dev/null 2>&1
+  return 0
+}
+
 walk_actions() {
   local id cls label when action checked disabled err before cursor rc note jerr verdict
+  # A screensaver up when the walk starts stays over every window it opens, and the shots
+  # show the screensaver: it is dismissed first, as a key would.
+  pkill -x kaizian-screensaver 2>/dev/null || true
+  note_shell_toggles
   take_snapshot
   while IFS=$'\037' read -r id cls label when action checked disabled; do
     case $cls in action|toggle|launch) ;; *) continue ;; esac
@@ -165,6 +184,7 @@ walk_actions() {
       return 1
     fi
   done < <(rows)
+  restore_shell_toggles
 }
 
 walk_settings() {

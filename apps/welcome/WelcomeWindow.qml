@@ -132,6 +132,12 @@ Item {
         { id: "hex", name: "Hex", note: "100% local & offline (Linux beta)." },
         { id: "none", name: "No dictation", note: "Off. No background service or keys." }
       ] },
+    { id: "tailscale", title: "Tailscale", command: "kaizian-setup-tailscale", optional: true,
+      lead: "Tailscale joins your computers and phone in one private network, so you can reach this one from anywhere, and send files to it. Setting it up installs Tailscale and signs you in in your browser. Already set up, choose No Tailscale to remove it. Later, it's in the menu under Install › Service and Remove › Services.",
+      options: [
+        { id: "none", name: "No Tailscale", note: "Nothing installed. The default." },
+        { id: "tailscale", name: "Tailscale", note: "Install it and sign in. Free for personal use." }
+      ] },
     { id: "done", title: "Done" }
   ]
 
@@ -144,6 +150,9 @@ Item {
   // A choice being applied: the option, and how long Welcome has waited for it.
   property string applying: ""
   property int waited: 0
+  // The command behind the choice returned a failure (its installer was refused,
+  // or the terminal was closed on it): said so, rather than waited for.
+  property bool applyFailed: false
   // An offer to delete what a choice left unused: Brave Origin once another browser is the
   // default, Voxtype and its speech model once dictation is off. { step, opt, title, body(),
   // keep, keepAction() (optional: otherwise keep and move on), leave (optional: a button that
@@ -217,6 +226,22 @@ Item {
   function pick(opt) {
     var p = Object.assign({}, picked); p[step.id] = opt; picked = p
   }
+  // The cards a key can move the pick along on this page: a choice page's
+  // options, or the layout page's presets, which take effect as they are
+  // picked, as clicking one does. Pages with no cards answer false, so the
+  // key goes on to whatever else wants it.
+  function moveChoice(delta) {
+    if (applying !== "" || removal) return false
+    var ids = []
+    if (step.id === "layout") for (var k = 0; k < layoutPresets.length; k++) ids.push(String(layoutPresets[k].id))
+    else if (step.options) for (var i = 0; i < step.options.length; i++) ids.push(String(step.options[i].id))
+    if (ids.length < 2) return false
+    var now = step.id === "layout" ? String(pickedFor("layout") || "kaizian") : String(pickedFor(step.id))
+    var at = ids.indexOf(now)
+    var to = at < 0 ? (delta > 0 ? 0 : ids.length - 1) : (at + delta + ids.length) % ids.length
+    if (step.id === "layout") applyLayoutLive(ids[to]); else pick(ids[to])
+    return true
+  }
   function applyLayoutLive(presetId) {
     pick(presetId)
     var p = Object.assign({}, picked)
@@ -278,7 +303,7 @@ Item {
       offerVoxtypeRemoval(); return
     }
     if (choice === "" || choice === current(step.id)) { go(index + 1); return }
-    applying = choice; waited = 0
+    applying = choice; waited = 0; applyFailed = false
     applyProc.command = step.id === "agent"
       ? (choice === "none" ? [step.command, "off"] : [step.command, "use", choice])
       : [step.command, choice]
@@ -332,7 +357,16 @@ Item {
       }
     }
   }
-  Process { id: applyProc }
+  // The choice's command has returned: read the state at once rather than at the
+  // next tick, and a failure is reported instead of polled for ever.
+  Process {
+    id: applyProc
+    onExited: function(code) {
+      if (root.applying === "") return
+      if (code !== 0) root.applyFailed = true
+      if (!stateProc.running) root.refresh()
+    }
+  }
   Process { id: removeProc }
   Process { id: layoutProc; onExited: root.refresh() }
   Process { id: windowModeProc; onExited: root.refresh() }
@@ -408,6 +442,18 @@ Item {
           // The primary button's own action: Close on the last page.
           if (root.step.id === "done") Qt.quit(); else root.next()
           event.accepted = true
+        }
+        // The arrows and Tab move the pick along the page's cards, as a click
+        // would: Right, Down and Tab to the next card, Left, Up and Shift+Tab
+        // to the one before, around the ends. Enter then takes it.
+        else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down || event.key === Qt.Key_Tab) {
+          if (root.moveChoice(1)) event.accepted = true
+        }
+        else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up || event.key === Qt.Key_Backtab) {
+          if (root.moveChoice(-1)) event.accepted = true
+        }
+        else if (event.key === Qt.Key_Backspace && root.index > 0 && root.step.id !== "done") {
+          root.go(root.index - 1); event.accepted = true
         }
       }
 
@@ -875,8 +921,10 @@ Item {
             color: root.accent
             font.family: root.fontFamily
             font.pixelSize: Style.font.subtitle
-            text: root.waited < 4 ? "Setting up…"
-                : "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's done."
+            text: root.applyFailed ? "That did not take: " + root.nameFor(root.step.id, root.applying) + " could not be set up. Pick again, or skip."
+                : root.waited < 4 ? "Setting up " + root.nameFor(root.step.id, root.applying) + "…"
+                : root.waited < 90 ? "Finish in the terminal that opened (it may ask for your password). Welcome moves on once it's done. " + root.waited + " s so far."
+                : "Still waiting after " + root.waited + " s. If that terminal is closed, nothing more will happen: pick again, or skip."
           }
 
           // ---- buttons ---------------------------------------------------------
@@ -943,10 +991,10 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           spacing: Style.space(18)
           Repeater {
-            model: [
+            model: (root.step.id === "layout" || !!root.step.options ? [{ key: "\u2190\u2192", label: "Pick" }] : []).concat([
               { key: "enter", label: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue" },
               { key: "esc", label: "Close" }
-            ]
+            ])
             delegate: Row {
               id: hint
               required property var modelData

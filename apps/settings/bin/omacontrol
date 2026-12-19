@@ -34,6 +34,7 @@
 #   about.sh         what this machine is
 #   branding.sh      the ASCII the screensaver and About screen draw
 #   audio.sh         outputs, inputs, volume and mute
+#   tray.sh          the bar tray's hidden icons
 #   setters.sh       the `set` subcommand's routing
 #   state.sh         one JSON document assembled from all of the above
 
@@ -66,7 +67,7 @@ OMACONTROL_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
 # itself: it is started from the window's own copy, which is not on any PATH.
 OMACONTROL_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
-for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux neovim bindings themes wifi bluetooth power audio disk processes packages security hosts apps usage about branding overview migrate lockscreen system_layout themesync icons setters state; do
+for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux neovim bindings themes wifi bluetooth power audio tray disk processes packages security hosts apps usage about branding overview migrate lockscreen system_layout themesync icons setters state; do
   # shellcheck source=/dev/null
   source "$OMACONTROL_LIB/$module.sh"
 done
@@ -96,6 +97,7 @@ case ${1:-state} in
   bluetooth) shift; bluetooth_cmd "$@" ;;
   power) shift; power_cmd "$@" ;;
   audio) shift; audio_cmd "$@" ;;
+  tray) shift; tray_cmd "$@" ;;
   disk) shift; disk_cmd "$@" ;;
   processes) shift; processes_cmd "$@" ;;
   overview) shift; overview_cmd "$@" ;;

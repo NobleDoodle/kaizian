@@ -785,5 +785,9 @@
   "wifiqr.generating": "جارٍ إنشاء رمز QR…",
   "wifiqr.passwordFailed": "تعذر قراءة كلمة مرور Wi-Fi",
   "wifiqr.scanToJoin": "امسح للانضمام إلى هذه الشبكة",
-  "wifiqr.showPassword": "إظهار كلمة المرور"
+  "wifiqr.showPassword": "إظهار كلمة المرور",
+  "bar.workspaceLayoutTiling": "تبليط",
+  "bar.workspaceLayoutScrolling": "تمرير",
+  "bar.workspaceLayoutFloating": "عائم",
+  "bar.workspaceLayoutTooltip": "%1 · انقر للتغيير، وانقر بالزر الأيمن للافتراضي"
 }

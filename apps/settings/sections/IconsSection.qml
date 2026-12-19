@@ -145,6 +145,7 @@ Ui.SectionBody {
       label: "Folder color"
       description: "Where folders take their color from in each theme: now " + String(page.status.face || "unknown") + "."
       value: String(page.status.mode || "accent")
+      // Each mode's dot is the color it gives folders in this theme (Theme Sync's status).
       options: [
         { value: "background", label: "Sidebar highlight" },
         { value: "accent", label: "Accent" },
@@ -153,6 +154,9 @@ Ui.SectionBody {
       ].filter(function(option) {
         var modes = page.status.modes || {}
         return option.value !== "yaru" || (modes.yaru && modes.yaru.available === true)
+      }).map(function(option) {
+        var mode = (page.status.modes || {})[option.value] || {}
+        return mode.face ? Object.assign({ swatch: String(mode.face) }, option) : option
       })
       onPicked: function(next) { page.app.run(["icons", "folders", next]) }
     }

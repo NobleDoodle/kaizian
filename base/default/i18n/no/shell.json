@@ -729,5 +729,9 @@
   "wifiqr.generating": "Genererer QR-kode…",
   "wifiqr.passwordFailed": "Kunne ikke lese Wi-Fi-passordet",
   "wifiqr.scanToJoin": "Skann for å koble til dette nettverket",
-  "wifiqr.showPassword": "Vis passord"
+  "wifiqr.showPassword": "Vis passord",
+  "bar.workspaceLayoutTiling": "Flislegging",
+  "bar.workspaceLayoutScrolling": "Rulling",
+  "bar.workspaceLayoutFloating": "Flytende",
+  "bar.workspaceLayoutTooltip": "%1 · klikk for å bytte, høyreklikk for standard"
 }

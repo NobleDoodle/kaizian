@@ -17,14 +17,26 @@ Item {
   // pixel of ink that isn't there and shifts the glyph's center. Measuring a
   // hundred times larger keeps them to the outline.
   readonly property int metricsScale: 100
-  readonly property rect ink: Qt.rect(glyphMetrics.tightBoundingRect.x / metricsScale,
-    glyphMetrics.tightBoundingRect.y / metricsScale,
-    glyphMetrics.tightBoundingRect.width / metricsScale,
-    glyphMetrics.tightBoundingRect.height / metricsScale)
+  // Bar Marks (default/fonts/bar-marks): the bar's icons at U+100100..1001FF. A mark is
+  // framed by the box its glyphs are drawn in (51..843 across, -34..758 up, of a 1000-unit
+  // em: Material's own 24-unit grid), not by its ink, so every symbol keeps the size and
+  // place Material drew it at and the set stays balanced; and it is drawn 1.3x the icon
+  // size, which reads as large as the solid Nerd Font icons the bar had before.
+  readonly property bool mark: {
+    var c = root.text.length > 0 ? root.text.codePointAt(0) : 0
+    return c >= 0x100100 && c <= 0x1001FF
+  }
+  readonly property real markScale: mark ? 1.3 : 1
+  readonly property rect ink: mark
+    ? Qt.rect(0.051 * renderedFontSize, -0.758 * renderedFontSize, 0.792 * renderedFontSize, 0.792 * renderedFontSize)
+    : Qt.rect(glyphMetrics.tightBoundingRect.x / metricsScale,
+        glyphMetrics.tightBoundingRect.y / metricsScale,
+        glyphMetrics.tightBoundingRect.width / metricsScale,
+        glyphMetrics.tightBoundingRect.height / metricsScale)
   readonly property real tightWidth: Math.max(1, root.ink.width)
   readonly property real tightHeight: Math.max(1, root.ink.height)
   readonly property real paintedScale: paintedSize > 0
-    ? Math.min(paintedSize, width, height) / Math.max(tightWidth, tightHeight)
+    ? Math.min(paintedSize * markScale, width, height) / Math.max(tightWidth, tightHeight)
     : 1
   readonly property real paintedWidth: tightWidth * paintedScale
   readonly property real paintedHeight: tightHeight * paintedScale

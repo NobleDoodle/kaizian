@@ -729,5 +729,9 @@
   "wifiqr.generating": "Bumubuo ng QR code…",
   "wifiqr.passwordFailed": "Hindi mabasa ang password ng Wi-Fi",
   "wifiqr.scanToJoin": "I-scan para sumali sa network na ito",
-  "wifiqr.showPassword": "Ipakita ang password"
+  "wifiqr.showPassword": "Ipakita ang password",
+  "bar.workspaceLayoutTiling": "Pag-tile",
+  "bar.workspaceLayoutScrolling": "Pag-scroll",
+  "bar.workspaceLayoutFloating": "Lumulutang",
+  "bar.workspaceLayoutTooltip": "%1 · i-click para palitan, right-click para sa default"
 }

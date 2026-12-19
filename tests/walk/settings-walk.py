@@ -27,8 +27,11 @@ shots/<page>.<row>.png, and summary.txt into $WALK_OUT (default ~/settings-walk)
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
-if os.environ.get("WALK_IN_THROWAWAY_VM") != "1":
-    sys.exit("settings-walk: refusing to run outside a throwaway VM (set WALK_IN_THROWAWAY_VM=1 there)")
+# Or the owner's own desktop, with ~/.config and ~/.local/state/kaizian backed up first and
+# put back after (WALK_ON_BACKED_UP_DESKTOP=1): the hands-on checks of 2B and 2G run there.
+if os.environ.get("WALK_IN_THROWAWAY_VM") != "1" and os.environ.get("WALK_ON_BACKED_UP_DESKTOP") != "1":
+    sys.exit("settings-walk: refusing to run outside a throwaway VM (set WALK_IN_THROWAWAY_VM=1 there, "
+             "or WALK_ON_BACKED_UP_DESKTOP=1 on a desktop whose account files are backed up)")
 for var in ("WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "KAIZIAN_SETTINGS_DIR"):
     if not os.environ.get(var):
         sys.exit(f"settings-walk: needs {var}")
@@ -58,13 +61,26 @@ OPENS_A_FLOW = {("lockscreen.boot", "other"), ("network", "custom")}
 # rather than set a value: recorded, not walked.
 NOT_A_SETTING = {
     ("apps.defaults", "*"): "picking an app installs it in a terminal (sudo): by hand",
+    # Picking any boot screen snapshots the lock screen, asks for the password (pkexec) and
+    # rebuilds the boot image: on a locked session the prompt waits for ever. By hand.
+    ("lockscreen.boot", "Boot screen"): "rebuilds the boot image after a password prompt: by hand",
+    # The channel switch runs in a terminal that asks for sudo, and Settings hides itself to
+    # hand over to it; a walk that stepped it lost the window and the keyboard.
+    ("about", "Release channel"): "switches the update channel in a terminal (sudo), hiding Settings: by hand",
     ("keyboard", "Settings for one keyboard"): "chooses what the page shows",
     ("pointer", "Settings for one device"): "chooses what the page shows",
     ("workspaces", "Set up a workspace"): "chooses what the page shows",
 }
 
 
+# Controls the machine's owner wants left exactly as they are, "page:label" entries of
+# WALK_LEAVE_ALONE separated by commas: on a real desktop (never the default) the Overview's
+# Stay awake switch, which the owner set on purpose and which a walk must not toggle.
+LEAVE_ALONE = {tuple(e.split(":", 1)) for e in os.environ.get("WALK_LEAVE_ALONE", "").split(",") if ":" in e}
+
+
 def not_a_setting(page, label, kind):
+    if (page, label) in LEAVE_ALONE: return "left alone (WALK_LEAVE_ALONE)"
     if kind not in ("picker", "choice"): return None
     return NOT_A_SETTING.get((page, label)) or NOT_A_SETTING.get((page, "*"))
 
@@ -126,7 +142,49 @@ def state():
         return None
 
 
+# ---- the compositor -------------------------------------------------------------------
+# Hyprland's session by default. WALK_COMPOSITOR=sway drives Settings in a headless sway
+# (tests/walk/sway-walk.sh): the account's own session may be locked or in use, and a locked
+# session takes no pointer. swaymsg moves and presses sway's pointer, so no ydotool is needed
+# there; sway has no wheel to turn, so the wheel test is skipped. Settings still writes to the
+# real account, and its live Hyprland changes still go to HYPRLAND_INSTANCE_SIGNATURE.
+SWAY = os.environ.get("WALK_COMPOSITOR") == "sway"
+# How a control is driven. With a pointer, every control is clicked or dragged as a person
+# would. WALK_INPUT=keys drives them from the keyboard instead, by the window's own
+# keyboard-first paths (Space, Left and Right on the focused row): the way under sway, whose
+# seat has a virtual keyboard (wtype -s, held by sway-walk.sh) but no pointer to hold.
+KEYS = os.environ.get("WALK_INPUT", "keys" if SWAY else "pointer") == "keys"
+
+
+def sway_windows():
+    try:
+        tree = json.loads(run("swaymsg", "-t", "get_tree"))
+    except ValueError:
+        return []
+    out = []
+
+    def visit(n):
+        if n.get("app_id") or n.get("window_properties"):
+            out.append(n)
+        for c in n.get("nodes", []) + n.get("floating_nodes", []):
+            visit(c)
+    visit(tree)
+    return out
+
+
+def sway_as_client(n):
+    """A sway node in the shape of a hyprctl client: address, at and size of the content."""
+    r, w = n["rect"], n.get("window_rect") or {}
+    return {"address": str(n["id"]), "at": [r["x"] + w.get("x", 0), r["y"] + w.get("y", 0)],
+            "size": [w.get("width", r["width"]), w.get("height", r["height"])]}
+
+
 def window():
+    if SWAY:
+        for n in sway_windows():
+            if n.get("app_id") == "kaizian-settings" or n.get("name") == "Settings":
+                return sway_as_client(n)
+        return None
     try:
         clients = json.loads(run("hyprctl", "-j", "clients"))
     except ValueError:
@@ -148,6 +206,8 @@ def scopes():
 
 
 def addresses():
+    if SWAY:
+        return {str(n["id"]) for n in sway_windows()}
     try:
         return {c["address"] for c in json.loads(run("hyprctl", "-j", "clients"))}
     except ValueError:
@@ -157,7 +217,10 @@ def addresses():
 def tidy(windows_before, scopes_before):
     keep = (window() or {}).get("address")
     for a in addresses() - windows_before - {keep}:
-        run("hyprctl", "dispatch", f'hl.dsp.window.close({{ window = "address:{a}" }})')
+        if SWAY:
+            run("swaymsg", f"[con_id={a}]", "kill")
+        else:
+            run("hyprctl", "dispatch", f'hl.dsp.window.close({{ window = "address:{a}" }})')
     new = scopes() - scopes_before
     if new:
         run("systemctl", "--user", "stop", *sorted(new), timeout=20)
@@ -172,6 +235,14 @@ def show(page):
     for _ in range(60):
         s = state()
         if s and s.get("page") == page and window():
+            # A page whose rows come from a poll (Overview's switches) has none for a moment
+            # after it opens; the first run saw an empty Overview and walked nothing there.
+            # And until the first state document has landed (seconds, on a laptop) a row's
+            # value and options are blanks: the DNS row read then had no options to step.
+            for _ in range(80):
+                now = state() or {}
+                if now.get("rows") and now.get("loaded", True): break
+                time.sleep(0.25)
             time.sleep(1.0)
             return state()
         time.sleep(0.25)
@@ -185,10 +256,18 @@ def origin():
 
 
 def move(x, y):
+    if SWAY:
+        run("swaymsg", "seat", "-", "cursor", "set", str(int(x)), str(int(y)))
+        return
     run("hyprctl", "eval", f"hl.dispatch(hl.dsp.cursor.move({{ x = {int(x)}, y = {int(y)} }}))")
 
 
 def button(code):   # ydotool: 0x40 left down, 0x80 left up, 0xC0 a click
+    if SWAY:
+        if code in ("0x40", "0xC0"): run("swaymsg", "seat", "-", "cursor", "press", "button1")
+        if code == "0xC0": time.sleep(0.05)
+        if code in ("0x80", "0xC0"): run("swaymsg", "seat", "-", "cursor", "release", "button1")
+        return
     run("ydotool", "click", code)
 
 
@@ -198,7 +277,24 @@ def wheel(notches):
         time.sleep(0.05)
 
 
+# Under sway the seat has a keyboard only while a virtual one is held open (wtype's sleep,
+# started by sway-walk.sh). It went away once when Settings hid itself for a channel switch,
+# and every key after that fell on nothing: so it is checked, and held again, before a press.
+HOLDER = ["wtype", "-s", "36000000"]
+
+
+def ensure_keyboard():
+    if not SWAY:
+        return
+    if subprocess.run(["pgrep", "-f", " ".join(HOLDER)], capture_output=True).returncode == 0:
+        return
+    subprocess.Popen(HOLDER, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+    time.sleep(1.0)
+
+
 def keys(name, times):
+    ensure_keyboard()
     # 30 ms apart: faster than any key repeat, and every press arrives (all of them in one
     # instant, a third of them never reached the window).
     run("wtype", *sum([["-k", name, "-s", "30"] for _ in range(times)], []), timeout=10 + times * 0.1)
@@ -207,6 +303,21 @@ def keys(name, times):
 def at(rect, fx=0.5, fy=0.5):
     ox, oy = origin()
     return ox + rect["x"] + rect["width"] * fx, oy + rect["y"] + rect["height"] * fy
+
+
+def on_screen(rect):
+    """Whether a rect (window coordinates) is inside the window: a row below the fold was
+    clicked at the screen's bottom edge, where nothing is, and the test said 0 writes."""
+    w = window()
+    if not w or not rect: return True
+    return 0 <= rect["y"] and rect["y"] + rect["height"] <= w["size"][1] and 0 <= rect["x"] and rect["x"] + rect["width"] <= w["size"][0]
+
+
+def reveal(i):
+    """Scrolls row i into view (the window's own keyboard cursor does it) and reads the state again.
+    A live page re-laid out since the row was focused can have moved it off screen."""
+    ipc("focusRow", i); time.sleep(0.4)
+    return state()
 
 
 # ---- what happened --------------------------------------------------------------------
@@ -230,12 +341,26 @@ def row_value(s, index):
     return rows[index].get("value") if index < len(rows) else None
 
 
-def settle(index, quiet=1.2, limit=15.0):
+def at_row(s, index, label, kind=None):
+    """The index of the row called `label` (and of `kind`), `index` if it still is. A live
+    page's rows move as it fills in: the Network page's Band row appears once the Wi-Fi
+    reading lands, and the DNS row walked by index then stepped the band instead."""
+    rows = (s or {}).get("rows", [])
+    if index < len(rows) and rows[index].get("label") == label and (kind is None or rows[index].get("kind") == kind):
+        return index
+    for j, r in enumerate(rows):
+        if r.get("label") == label and (kind is None or r.get("kind") == kind):
+            return j
+    return index
+
+
+def settle(index, quiet=1.2, limit=15.0, label=None):
     """Samples the row until nothing is waiting and its value has held for `quiet` s."""
     samples, last, since, t0 = [], object(), time.time(), time.time()
     while time.time() - t0 < limit:
         s = state()
         if s:
+            if label is not None: index = at_row(s, index, label)
             v = row_value(s, index)
             samples.append(v)
             row = s["rows"][index] if index < len(s.get("rows", [])) else {}
@@ -252,13 +377,14 @@ def settle(index, quiet=1.2, limit=15.0):
     return last, samples
 
 
-def watch(index, expected, t_input, limit=12.0, quiet=1.0):
+def watch(index, expected, t_input, limit=12.0, quiet=1.0, label=None):
     """Samples a switch, choice or picker until the state holds `expected` (and nothing is
     waiting) for `quiet` s. Returns the final value, the shown values in order, and how long
     after the input the row first showed `expected` and the state first held it."""
     shown, t_shown, t_state, last, since = [], None, None, object(), time.time()
     while time.time() - t_input < limit:
         s = state()
+        if s and label is not None: index = at_row(s, index, label)
         if s and index < len(s.get("rows", [])):
             row = s["rows"][index]
             v, sh = row.get("value"), row.get("shown", row.get("value"))
@@ -309,11 +435,18 @@ def fmt(v):
 # ---- the controls ---------------------------------------------------------------------
 def walk_switch(page, r, label):
     i = r["index"]
-    for test in ("click", "click back"):
-        s = state(); row = s["rows"][i]; before = row["value"]
-        move(*at(row["target"])); time.sleep(0.2)
-        t0 = time.time(); button("0xC0")
-        after, shown, t_shown, t_state = watch(i, not before, t0)
+    for test in (("space", "space back") if KEYS else ("click", "click back")):
+        s = state(); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
+        if KEYS:
+            ipc("focusRow", i); time.sleep(0.4)
+            t0 = time.time(); keys("space", 1)
+        else:
+            s = reveal(i); i = at_row(s, i, label); row = s["rows"][i]
+            if not on_screen(row["target"]):
+                record(page, i, label, "switch", test, "FAIL", 0, before, before, "target off screen after focusing the row"); continue
+            move(*at(row["target"])); time.sleep(0.2)
+            t0 = time.time(); button("0xC0")
+        after, shown, t_shown, t_state = watch(i, not before, t0, label=label)
         n = writes_since(t0)
         verdict, note = judge(n, after, not before, [before] + shown, t_shown, t_state)
         record(page, i, label, "switch", test, verdict, n, before, after, note)
@@ -331,14 +464,17 @@ def walk_slider(page, r, label):
         return ox + tr["x"] + tr["width"] * max(0, min(1, f)), oy + tr["y"] + tr["height"] / 2
 
     def drag(test, goal, steps, pause):
-        s = state(); row = s["rows"][i]; before = row["value"]
+        nonlocal i
+        s = reveal(i); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
+        if not on_screen(row["track"]):
+            record(page, i, label, "slider", test, "FAIL", 0, fmt(before), fmt(before), "track off screen after focusing the row"); return before
         t0 = time.time()
         sx, sy = x_for(row, before); gx, _ = x_for(row, goal)
         move(sx, sy); time.sleep(0.2); button("0x40")
         for k in range(1, steps + 1):
             move(sx + (gx - sx) * k / steps, sy); time.sleep(pause)
         button("0x80")
-        after, samples = settle(i)
+        after, samples = settle(i, label=label)
         n = writes_since(t0)
         bad = []
         if n != 1: bad.append(f"{n} writes (one on release expected)")
@@ -348,43 +484,71 @@ def walk_slider(page, r, label):
         record(page, i, label, "slider", test, "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
         return after
 
-    s = state(); orig = s["rows"][i]["value"]
+    s = state(); i = at_row(s, i, label); orig = s["rows"][i]["value"]
     span = hi - lo
     move_by = max(step, round(0.3 * span / step) * step)     # at least one step
     goal = orig + move_by if orig + move_by <= hi else orig - move_by
     goal = max(lo, min(hi, goal))
+    if KEYS:
+        # Right (or Left) as many times as the drag would have moved, and back: the writes
+        # merge, it ends where it was sent, and nothing shown leaves the range on the way.
+        presses = max(1, round(abs(goal - orig) / step))
+        for test in ("slow drag", "fast drag back", "wheel x5"):
+            record(page, i, label, "slider", test, "SKIP", note="keys only: no pointer")
+        for test, key, target in (("keys forward", "Right" if goal > orig else "Left", goal),
+                                  ("keys back", "Left" if goal > orig else "Right", orig)):
+            ipc("focusRow", i); time.sleep(0.4)
+            s = state(); i = at_row(s, i, label); before = s["rows"][i]["value"]
+            t0 = time.time()
+            keys(key, presses)
+            after, samples = settle(i, label=label)
+            n = writes_since(t0)
+            bad = []
+            if n > presses: bad.append(f"{n} writes for {presses} presses")
+            if n == 0: bad.append("no write")
+            if not isinstance(after, (int, float)) or abs(after - target) > tol: bad.append(f"ended at {fmt(after)}, not at {fmt(target)}")
+            jump = left_range(samples, before, target, tol)
+            if jump is not None: bad.append(f"jumped to {fmt(jump)}")
+            record(page, i, label, "slider", f"{test} x{presses}", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
+        final = row_value(state(), at_row(state(), i, label))
+        if not isinstance(final, (int, float)) or abs(final - orig) > tol:
+            record(page, i, label, "slider", "restored", "FAIL", "", fmt(orig), fmt(final), "not back where it started")
+        return
     drag("slow drag", goal, 15, 0.1)
     drag("fast drag back", orig, 3, 0.02)
 
-    # Wheel: five notches, nothing written for 400 ms after the last, then one write.
-    s = state(); row = s["rows"][i]; before = row["value"]
-    t0 = time.time()
-    move(*x_for(row, before)); time.sleep(0.2)
-    wheel(5)
-    time.sleep(0.15)
-    early = writes_since(t0)
-    after, samples = settle(i)
-    n = writes_since(t0)
-    moved_by = round((after - before) / step) if isinstance(after, (int, float)) else None
-    bad = []
-    if early: bad.append(f"{early} write(s) before the 400 ms wait was over")
-    expect_writes = 1 if moved_by else 0       # at the end of its range the wheel has nowhere to go
-    if n != expect_writes: bad.append(f"{n} writes ({expect_writes} expected)")
-    room = min(5, round((hi - before) / step)), min(5, round((before - lo) / step))
-    if moved_by is None or abs(moved_by) not in room: bad.append(f"moved {moved_by} steps for 5 notches")
-    jump = left_range(samples, before, after if isinstance(after, (int, float)) else before, tol)
-    if jump is not None: bad.append(f"jumped to {fmt(jump)}")
-    record(page, i, label, "slider", "wheel x5", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
+    if SWAY:
+        record(page, i, label, "slider", "wheel x5", "SKIP", note="sway's seat has no wheel to turn")
+    else:
+        # Wheel: five notches, nothing written for 400 ms after the last, then one write.
+        s = state(); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
+        t0 = time.time()
+        move(*x_for(row, before)); time.sleep(0.2)
+        wheel(5)
+        time.sleep(0.15)
+        early = writes_since(t0)
+        after, samples = settle(i, label=label)
+        n = writes_since(t0)
+        moved_by = round((after - before) / step) if isinstance(after, (int, float)) else None
+        bad = []
+        if early: bad.append(f"{early} write(s) before the 400 ms wait was over")
+        expect_writes = 1 if moved_by else 0       # at the end of its range the wheel has nowhere to go
+        if n != expect_writes: bad.append(f"{n} writes ({expect_writes} expected)")
+        room = min(5, round((hi - before) / step)), min(5, round((before - lo) / step))
+        if moved_by is None or abs(moved_by) not in room: bad.append(f"moved {moved_by} steps for 5 notches")
+        jump = left_range(samples, before, after if isinstance(after, (int, float)) else before, tol)
+        if jump is not None: bad.append(f"jumped to {fmt(jump)}")
+        record(page, i, label, "slider", "wheel x5", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
 
     # Keys back to where it started: five quick presses, the writes merge.
-    s = state(); before = s["rows"][i]["value"]
+    s = state(); i = at_row(s, i, label); before = s["rows"][i]["value"]
     presses = round(abs(before - orig) / step)
     if presses:
         ipc("focusRow", i); time.sleep(0.4)
         move(*at(s["rows"][i]["row"], 0.1, 0.5)); time.sleep(0.2)
         t0 = time.time()
         keys("Left" if before > orig else "Right", presses)
-        after, samples = settle(i)
+        after, samples = settle(i, label=label)
         n = writes_since(t0)
         bad = []
         if n > presses: bad.append(f"{n} writes for {presses} presses")
@@ -392,24 +556,58 @@ def walk_slider(page, r, label):
         jump = left_range(samples, before, orig, tol)
         if jump is not None: bad.append(f"jumped to {fmt(jump)}")
         record(page, i, label, "slider", f"keys x{presses}", "FAIL" if bad else "ok", n, fmt(before), fmt(after), "; ".join(bad))
-    final = row_value(state(), i)
+    final = row_value(state(), at_row(state(), i, label))
     if not isinstance(final, (int, float)) or abs(final - orig) > tol:
         record(page, i, label, "slider", "restored", "FAIL", "", fmt(orig), fmt(final), "not back where it started")
 
 
-def walk_choice(page, r, label):
+def walk_choice_keys(page, r, label):
+    """Right through the chips after the current one (four at most), Left back past it to
+    the first ones, Right back to it: one step, one write, one pick each, as the pointer
+    walk's clicks. A chip that opens a flow of its own is not stepped onto."""
     i = r["index"]
-    s = state(); row = s["rows"][i]; orig = row["value"]
+    s = state(); i = at_row(s, i, label); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
+    if orig not in options or len(options) < 2:
+        record(page, i, label, "choice", "step", "SKIP", "", orig, "", "fewer than two options, or the value is not one of them"); return
+    at_i = j = options.index(orig)
+    seq = []
+    while j + 1 < len(options) and len(seq) < 4 and (page, options[j + 1]) not in OPENS_A_FLOW:
+        j += 1; seq.append(("Right", options[j]))
+    far = j
+    while j - 1 >= 0 and far - j < 4 + (far - at_i) and (page, options[j - 1]) not in OPENS_A_FLOW:
+        j -= 1; seq.append(("Left", options[j]))
+    while j < at_i:
+        j += 1; seq.append(("Right", options[j]))
+    for key, expect in seq:
+        ipc("focusRow", i); time.sleep(0.4)
+        before = row_value(state(), at_row(state(), i, label))
+        windows_before, scopes_before = addresses(), scopes()
+        t0 = time.time()
+        keys(key, 1)
+        after, shown, t_shown, t_state = watch(i, expect, t0, label=label)
+        n = writes_since(t0)
+        verdict, note = judge(n, after, expect, [before] + shown, t_shown, t_state)
+        record(page, i, label, "choice", f"pick {expect}", verdict, n, before, after, note)
+        tidy(windows_before, scopes_before)
+
+
+def walk_choice(page, r, label):
+    if KEYS:
+        walk_choice_keys(page, r, label); return
+    i = r["index"]
+    s = state(); i = at_row(s, i, label); row = s["rows"][i]; orig = row["value"]
     chips = row.get("chips") or []
     order = [c["value"] for c in chips if c["value"] != orig and (page, c["value"]) not in OPENS_A_FLOW][:4] + [orig]
     for value in order:
-        s = state(); row = s["rows"][i]; before = row["value"]
+        s = reveal(i); i = at_row(s, i, label); row = s["rows"][i]; before = row["value"]
         chip = next((c for c in row.get("chips") or [] if c["value"] == value), None)
         if not chip:
             record(page, i, label, "choice", f"pick {value}", "SKIP", "", before, "", "no chip found"); continue
+        if not on_screen(chip):
+            record(page, i, label, "choice", f"pick {value}", "FAIL", 0, before, before, "chip off screen after focusing the row"); continue
         move(*at(chip)); time.sleep(0.2)
         t0 = time.time(); button("0xC0")
-        after, shown, t_shown, t_state = watch(i, value, t0)
+        after, shown, t_shown, t_state = watch(i, value, t0, label=label)
         n = writes_since(t0)
         verdict, note = judge(n, after, value, [before] + shown, t_shown, t_state)
         record(page, i, label, "choice", f"pick {value}", verdict, n, before, after, note)
@@ -417,7 +615,7 @@ def walk_choice(page, r, label):
 
 def walk_picker(page, r, label):
     i = r["index"]
-    s = state(); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
+    s = state(); i = at_row(s, i, label); row = s["rows"][i]; orig = row.get("value"); options = row.get("options") or []
     if orig not in options or len(options) < 2:
         record(page, i, label, "picker", "step", "SKIP", "", orig, "", "fewer than two options, or the value is not one of them"); return
     at_i = options.index(orig)
@@ -425,12 +623,12 @@ def walk_picker(page, r, label):
     for test, key, expect in (("next", way, options[at_i + (1 if way == "Right" else -1)]),
                               ("back", "Left" if way == "Right" else "Right", orig)):
         ipc("focusRow", i); time.sleep(0.4)
-        move(*at(state()["rows"][i]["row"], 0.1, 0.5)); time.sleep(0.2)
+        move(*at(state()["rows"][at_row(state(), i, label)]["row"], 0.1, 0.5)); time.sleep(0.2)
         windows_before, scopes_before = addresses(), scopes()
-        before = row_value(state(), i)
+        before = row_value(state(), at_row(state(), i, label))
         t0 = time.time()
         keys(key, 1)
-        after, shown, t_shown, t_state = watch(i, expect, t0, limit=25.0)
+        after, shown, t_shown, t_state = watch(i, expect, t0, limit=25.0, label=label)
         n = writes_since(t0)
         verdict, note = judge(n, after, expect, [before] + shown, t_shown, t_state)
         record(page, i, label, "picker", test, verdict, n, before, after, note)
@@ -477,14 +675,19 @@ def walk(pages):
             record(page, "", "", "", "-", "SKIP", note=BY_HAND[page]); continue
         s = show(page)
         if not s:
+            # A page for an app that is not installed (Neovim, tmux, Herdr) is turned to the
+            # Overview by Settings itself: not a page to walk here.
+            now = state()
+            if now and now.get("page") == "overview" and page != "overview" and window():
+                record(page, "", "", "", "open", "SKIP", note="not available on this machine (Settings showed the Overview instead)"); continue
             record(page, "", "", "", "open", "FAIL", note="the page did not open"); continue
-        total = len(s["rows"])
         i = 0
-        while i < total:
+        while True:
             s = state()
             if not s or s.get("page") != page:
                 s = show(page)
                 if not s: break
+            if i >= len(s["rows"]): break
             r = s["rows"][i] if i < len(s["rows"]) else None
             if r is None: break
             label, kind = r.get("label", ""), r.get("kind", "")
@@ -496,7 +699,7 @@ def walk(pages):
             if not r.get("enabled", True):
                 record(page, i, label, kind, "-", "SKIP", note="disabled here"); i += 1; continue
             ipc("focusRow", i); time.sleep(0.5)
-            r = state()["rows"][i]
+            r = state()["rows"][at_row(state(), i, label)]
             windows_before, scopes_before = addresses(), scopes()
             run("grim", str(SHOTS / f"{page}.{i}.png"), timeout=10)
             try:

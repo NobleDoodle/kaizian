@@ -69,6 +69,10 @@ ours = (
     {p.name for p in (tree / "bin").iterdir()}
     | {p.name for p in (repo / "pkg/bin").glob("kaizian-pkg-*")}
     | {p.name for p in (repo / "bin").glob("kaizian-*")}
+    # The apps' launchers (kaizian-settings, kaizian-welcome), installed to /usr/bin with the app.
+    | {p.name for p in (repo / "apps").glob("*/kaizian-*") if p.is_file()}
+    # The shell plugins' own commands (hyprchroma from Theme Sync), installed to /usr/bin with kaizian-plugins.
+    | {p.name for p in (repo / "plugins").glob("*/bin/*") if p.is_file()}
     # The Try Kaizian session's own commands (iso/live/layer.sh installs them): its menu
     # rows show only there.
     | {p.name for p in (repo / "iso/live").glob("kaizian-live-*") if not p.name.endswith(".service")}
@@ -82,7 +86,7 @@ DEBIAN = {
     "awk": "gawk", "cat": "coreutils", "find": "findutils", "findmnt": "util-linux", "flatpak": "flatpak",
     "getconf": "libc-bin", "grep": "grep", "hyprpicker": "hyprpicker", "pkill": "procps", "snapper": "snapper",
     "systemctl": "systemd", "uwsm-app": "uwsm", "wc": "coreutils", "xdg-terminal-exec": "xdg-terminal-exec",
-    "localsend": "localsend",
+    "localsend": "localsend", "nmcli": "network-manager", "powerprofilesctl": "power-profiles-daemon",
 }
 # From an optional package: the row's own "when" asks for it first.
 GUARDED = {"dell-xps-touchpad-haptics"}
@@ -209,6 +213,12 @@ look() { grep -rnI --exclude='*.md' "$@" 2>/dev/null | sed "s|^$tree/||"; }
 none "no Arch tools in any command" \
     "$(look -wE 'pacman|pacman-(key|conf)|checkupdates|makepkg|yay|paru|aur|AUR|mkinitcpio|limine-mkinitcpio|limine-entry-tool|sbctl|bootctl|arch-chroot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files | grep -v 'bin/\(kaizian\|omarchy\)-\(hw-platform\|security-functions\|theme-set-gnome\):.*arch-chroot')"
 none "no systemd-boot guards" "$(look -F 'systemd-boot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files)"
+# Arch's logo glyphs (Nerd Font linux-archlinux U+F303 and Material arch U+F08C7): the Package rows
+# wore one until 2026-12-18. Anything branded after Arch takes Debian's (U+F306, U+F08DA).
+# A row with no glyph is a gap in the menu's icon column: on 2026-12-18 an editor stripped the
+# private-use glyphs from 38 new rows and the runner drew them blank.
+none "every menu row has an icon" "$(grep -nE '^  "[^"]+": \{"icon":""' "$menu" | cut -d: -f1-2)"
+none "no Arch logo glyphs" "$(look -P '\x{F303}|\x{F08C7}' "$menu" "$tree/default/i18n" "$tree/shell" "$tree/bin" apps plugins files 2>/dev/null)"
 none "no rc or edge channel" \
     "$(look -E 'channel[ ._-](set[ ._-])?(rc|edge)\b|(stable|test|dev)\|(rc|edge)\b|\b(rc|edge)\|(stable|dev)\b|kaizian-(rc|edge)\b' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files chroot)"
 none "no 37signals, no mislabeled editor" \

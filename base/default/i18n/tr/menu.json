@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Cam Pencereler"
   },
-  "appearance.branding.screensaver": {
-    "label": "Ekran Koruyucu"
-  },
-  "appearance.branding.about": {
-    "label": "Hakkında"
-  },
-  "appearance.branding.about.text": {
-    "label": "Metni Düzenle"
-  },
-  "appearance.branding.about.image": {
-    "label": "Görüntüden Ayarla"
-  },
-  "appearance.branding.about.default": {
-    "label": "Varsayılanı Geri Yükle"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Metni Düzenle"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Görüntüden Ayarla"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Varsayılanı Geri Yükle"
-  },
   "appearance.workspace-layout": {
     "label": "Çalışma Alanı Düzeni",
     "title": "Varsayılan Çalışma Alanı Düzeni"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Paket"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Kabuk"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +866,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "Tek Pencere Oranı Kapalı"
-  },
-  "appearance.branding": {
-    "label": "Markalama"
   },
   "appearance.animations-on": {
     "label": "Animasyonlar Açık"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Simgeler"
+    "label": "Simgeler",
+    "title": "Simge Teması"
   },
   "install.style.icons": {
     "label": "Simgeler"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Çin"
+  },
+  "appearance.lockscreen": {
+    "label": "Kilit Ekranı"
+  },
+  "appearance.top-bar.more": {
+    "label": "Daha Fazla…"
+  },
+  "appearance.dock.more": {
+    "label": "Daha Fazla…"
+  },
+  "appearance.windows.more": {
+    "label": "Daha Fazla…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Daha Fazla…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Daha Fazla…"
+  },
+  "appearance.display.more": {
+    "label": "Daha Fazla…"
+  },
+  "appearance.more": {
+    "label": "Daha Fazla…"
+  },
+  "trigger.toggle.more": {
+    "label": "Daha Fazla…"
+  },
+  "trigger.hardware.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.default.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.plugin.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.security.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.keyboard.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.region.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.network.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.sound.more": {
+    "label": "Daha Fazla…"
+  },
+  "setup.idle.more": {
+    "label": "Daha Fazla…"
+  },
+  "update.more": {
+    "label": "Daha Fazla…"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Dock'u Göster"
+  },
+  "appearance.dock.hide": {
+    "label": "Dock'u Gizle"
+  },
+  "appearance.dock.position": {
+    "label": "Dock Konumu"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Alt Dock"
+  },
+  "appearance.dock.position.left": {
+    "label": "Sol Dock"
+  },
+  "appearance.dock.position.right": {
+    "label": "Sağ Dock"
+  },
+  "appearance.dock.position.top": {
+    "label": "Üst Dock"
+  },
+  "appearance.dock.visibility": {
+    "label": "Dock Görünürlüğü"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Her Zaman Görünür"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Pencerelerin Arkasında Gizli"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Üzerine Gelene Kadar Gizli"
+  },
+  "appearance.system-layout": {
+    "label": "Sistem Düzeni",
+    "title": "Sistem Düzeni Ön Ayarı"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompakt Ada"
+  },
+  "appearance.display": {
+    "label": "Ekran"
+  },
+  "appearance.display.scale": {
+    "label": "Ölçek",
+    "title": "Ekran Ölçeği"
+  },
+  "appearance.display.text-size": {
+    "label": "Metin Boyutu"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Küçük Metin"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Varsayılan Metin"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Büyük Metin"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Daha Büyük Metin"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi Açık"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi Kapalı"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth Açık"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth Kapalı"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Güç Profili"
+  },
+  "setup.settings": {
+    "label": "Ayarlar"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi Ağları"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Cihazlar"
+  },
+  "setup.sound": {
+    "label": "Ses"
+  },
+  "setup.sound.outputs": {
+    "label": "Çıkışlar ve Ses Düzeyi"
+  },
+  "setup.sound.next-output": {
+    "label": "Sonraki Çıkış"
+  },
+  "setup.idle": {
+    "label": "Boşta",
+    "title": "Boşta ve Kilit"
+  },
+  "setup.idle.lock": {
+    "label": "Şu Süre Sonra Kilitle"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 dakika"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 dakika"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 dakika"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 dakika"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 saat"
+  },
+  "setup.idle.screensaver": {
+    "label": "Şu Süre Sonra Ekran Koruyucu"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 dakika"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Uygulama Simge Seti"
+  },
+  "appearance.icons.more": {
+    "label": "Daha Fazla…"
   }
 }

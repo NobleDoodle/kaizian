@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR kod yaratilmoqda…",
   "wifiqr.passwordFailed": "Wi-Fi parolini oʻqib boʻlmadi",
   "wifiqr.scanToJoin": "Ushbu tarmoqqa ulanish uchun skanerlang",
-  "wifiqr.showPassword": "Parolni koʻrsatish"
+  "wifiqr.showPassword": "Parolni koʻrsatish",
+  "bar.workspaceLayoutTiling": "Mozaika",
+  "bar.workspaceLayoutScrolling": "Siljitish",
+  "bar.workspaceLayoutFloating": "Suzuvchi",
+  "bar.workspaceLayoutTooltip": "%1 · oʻzgartirish uchun bosing, standart uchun oʻng tugma"
 }

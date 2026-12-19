@@ -757,5 +757,9 @@
   "wifiqr.generating": "Ustvarjanje kode QR…",
   "wifiqr.passwordFailed": "Gesla za Wi-Fi ni bilo mogoče prebrati",
   "wifiqr.scanToJoin": "Skenirajte za vstop v to omrežje",
-  "wifiqr.showPassword": "Pokaži geslo"
+  "wifiqr.showPassword": "Pokaži geslo",
+  "bar.workspaceLayoutTiling": "Ploščice",
+  "bar.workspaceLayoutScrolling": "Drsenje",
+  "bar.workspaceLayoutFloating": "Lebdeče",
+  "bar.workspaceLayoutTooltip": "%1 · kliknite za spremembo, desni klik za privzeto"
 }

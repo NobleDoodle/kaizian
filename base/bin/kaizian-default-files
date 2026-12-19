@@ -225,5 +225,6 @@ except Exception:
 PY
 fi
 
+kaizian-icons-follow-defaults
 kaizian-notification-send -g 󰉋 "$name is your file manager" 2>/dev/null || true
 echo "$name is your file manager."

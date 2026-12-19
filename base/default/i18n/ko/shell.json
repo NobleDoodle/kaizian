@@ -715,5 +715,9 @@
   "wifiqr.generating": "QR 코드를 생성하는 중…",
   "wifiqr.passwordFailed": "Wi-Fi 비밀번호를 읽을 수 없습니다",
   "wifiqr.scanToJoin": "스캔하여 이 네트워크에 연결",
-  "wifiqr.showPassword": "비밀번호 표시"
+  "wifiqr.showPassword": "비밀번호 표시",
+  "bar.workspaceLayoutTiling": "타일링",
+  "bar.workspaceLayoutScrolling": "스크롤",
+  "bar.workspaceLayoutFloating": "플로팅",
+  "bar.workspaceLayoutTooltip": "%1 · 클릭하여 변경, 오른쪽 클릭으로 기본값"
 }

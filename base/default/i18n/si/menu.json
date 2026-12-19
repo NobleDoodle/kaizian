@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "වීදුරු කවුළු"
   },
-  "appearance.branding.screensaver": {
-    "label": "තිර ආරක්ෂකය"
-  },
-  "appearance.branding.about": {
-    "label": "ගැන"
-  },
-  "appearance.branding.about.text": {
-    "label": "පෙළ සංස්කරණය"
-  },
-  "appearance.branding.about.image": {
-    "label": "රූපයෙන් සකසන්න"
-  },
-  "appearance.branding.about.default": {
-    "label": "පෙරනිමිය යළි පිහිටුවන්න"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "පෙළ සංස්කරණය"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "රූපයෙන් සකසන්න"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "පෙරනිමිය යළි පිහිටුවන්න"
-  },
   "appearance.workspace-layout": {
     "label": "වැඩබිම් සැකැස්ම",
     "title": "පෙරනිමි වැඩබිම් සැකැස්ම"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "පැකේජය"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -887,9 +857,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-ජනෙල අනුපාතය අක්‍රිය"
-  },
-  "appearance.branding": {
-    "label": "සන්නාමකරණය"
   },
   "appearance.animations-on": {
     "label": "සජීවිකරණ සක්‍රිය"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "අයිකන"
+    "label": "අයිකන",
+    "title": "නිරූපක තේමාව"
   },
   "install.style.icons": {
     "label": "අයිකන"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "චීනය"
+  },
+  "appearance.lockscreen": {
+    "label": "අගුලු තිරය"
+  },
+  "appearance.top-bar.more": {
+    "label": "තවත්…"
+  },
+  "appearance.dock.more": {
+    "label": "තවත්…"
+  },
+  "appearance.windows.more": {
+    "label": "තවත්…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "තවත්…"
+  },
+  "appearance.system-layout.more": {
+    "label": "තවත්…"
+  },
+  "appearance.display.more": {
+    "label": "තවත්…"
+  },
+  "appearance.more": {
+    "label": "තවත්…"
+  },
+  "trigger.toggle.more": {
+    "label": "තවත්…"
+  },
+  "trigger.hardware.more": {
+    "label": "තවත්…"
+  },
+  "setup.default.more": {
+    "label": "තවත්…"
+  },
+  "setup.plugin.more": {
+    "label": "තවත්…"
+  },
+  "setup.security.more": {
+    "label": "තවත්…"
+  },
+  "setup.keyboard.more": {
+    "label": "තවත්…"
+  },
+  "setup.region.more": {
+    "label": "තවත්…"
+  },
+  "setup.network.more": {
+    "label": "තවත්…"
+  },
+  "setup.bluetooth.more": {
+    "label": "තවත්…"
+  },
+  "setup.sound.more": {
+    "label": "තවත්…"
+  },
+  "setup.idle.more": {
+    "label": "තවත්…"
+  },
+  "update.more": {
+    "label": "තවත්…"
+  },
+  "appearance.dock": {
+    "label": "ඩොක්"
+  },
+  "appearance.dock.show": {
+    "label": "ඩොක් පෙන්වන්න"
+  },
+  "appearance.dock.hide": {
+    "label": "ඩොක් සඟවන්න"
+  },
+  "appearance.dock.position": {
+    "label": "ඩොක් පිහිටුම"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "පහළ ඩොක්"
+  },
+  "appearance.dock.position.left": {
+    "label": "වම් ඩොක්"
+  },
+  "appearance.dock.position.right": {
+    "label": "දකුණු ඩොක්"
+  },
+  "appearance.dock.position.top": {
+    "label": "ඉහළ ඩොක්"
+  },
+  "appearance.dock.visibility": {
+    "label": "ඩොක් දෘශ්‍යතාව"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "සැමවිටම පෙනේ"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "කවුළු පිටුපස සැඟවී"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "යොමු කරන තුරු සැඟවී"
+  },
+  "appearance.system-layout": {
+    "label": "පද්ධති සැකැස්ම",
+    "title": "පද්ධති සැකැස්ම පෙරසැකසුම"
+  },
+  "appearance.system-layout.compact": {
+    "label": "සංයුක්ත දූපත"
+  },
+  "appearance.display": {
+    "label": "සංදර්ශකය"
+  },
+  "appearance.display.scale": {
+    "label": "පරිමාණය",
+    "title": "සංදර්ශක පරිමාණය"
+  },
+  "appearance.display.text-size": {
+    "label": "පෙළ ප්‍රමාණය"
+  },
+  "appearance.display.text-size.small": {
+    "label": "කුඩා පෙළ"
+  },
+  "appearance.display.text-size.default": {
+    "label": "පෙරනිමි පෙළ"
+  },
+  "appearance.display.text-size.large": {
+    "label": "විශාල පෙළ"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "තව විශාල පෙළ"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi සක්‍රිය"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi අක්‍රිය"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth සක්‍රිය"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth අක්‍රිය"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "බල පැතිකඩ"
+  },
+  "setup.settings": {
+    "label": "සැකසුම්"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi ජාල"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "උපාංග"
+  },
+  "setup.sound": {
+    "label": "ශබ්දය"
+  },
+  "setup.sound.outputs": {
+    "label": "ප්‍රතිදාන සහ ශබ්ද මට්ටම"
+  },
+  "setup.sound.next-output": {
+    "label": "ඊළඟ ප්‍රතිදානය"
+  },
+  "setup.idle": {
+    "label": "නිෂ්ක්‍රීය",
+    "title": "නිෂ්ක්‍රීය සහ අගුල"
+  },
+  "setup.idle.lock": {
+    "label": "අගුලු දැමීමට පෙර"
+  },
+  "setup.idle.lock.5": {
+    "label": "මිනිත්තු 5"
+  },
+  "setup.idle.lock.10": {
+    "label": "මිනිත්තු 10"
+  },
+  "setup.idle.lock.15": {
+    "label": "මිනිත්තු 15"
+  },
+  "setup.idle.lock.30": {
+    "label": "මිනිත්තු 30"
+  },
+  "setup.idle.lock.60": {
+    "label": "පැය 1"
+  },
+  "setup.idle.screensaver": {
+    "label": "තිර ආරක්ෂකයට පෙර"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "මිනිත්තු 2"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "යෙදුම් නිරූපක කට්ටලය"
+  },
+  "appearance.icons.more": {
+    "label": "තවත්…"
   }
 }

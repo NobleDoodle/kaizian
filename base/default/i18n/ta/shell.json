@@ -729,5 +729,9 @@
   "wifiqr.generating": "QR குறியீட்டை உருவாக்குகிறது…",
   "wifiqr.passwordFailed": "Wi-Fi கடவுச்சொல்லைப் படிக்க முடியவில்லை",
   "wifiqr.scanToJoin": "இந்த வலையமைப்பில் சேர ஸ்கேன் செய்யவும்",
-  "wifiqr.showPassword": "கடவுச்சொல்லைக் காட்டு"
+  "wifiqr.showPassword": "கடவுச்சொல்லைக் காட்டு",
+  "bar.workspaceLayoutTiling": "அடுக்குதல்",
+  "bar.workspaceLayoutScrolling": "உருட்டுதல்",
+  "bar.workspaceLayoutFloating": "மிதக்கும்",
+  "bar.workspaceLayoutTooltip": "%1 · மாற்ற கிளிக் செய்க, இயல்புநிலைக்கு வலது கிளிக்"
 }

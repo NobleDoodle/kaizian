@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# kaizian:summary=Show or set how many minutes of idling start the screensaver or lock the screen
+# kaizian:args=<screensaver|lock> [minutes|off]
+# kaizian:examples=kaizian idle lock | kaizian idle lock 10 | kaizian idle screensaver off
+
+# The shell's idle service reads idle.screensaver and idle.lock from
+# ~/.config/kaizian/shell.json, in seconds (0: never); Settings' Idle page
+# writes the same keys. The menu's Idle rows read and set them in whole minutes.
+
+set -euo pipefail
+source kaizian-shell-config
+
+what=${1:-}
+value=${2:-}
+case $what in
+  screensaver | lock) ;;
+  *)
+    echo "Usage: kaizian-idle <screensaver|lock> [minutes|off]" >&2
+    exit 2
+    ;;
+esac
+
+if [[ -z $value ]]; then
+  seconds=$(jq -r --arg k "$what" '.idle[$k] // empty' "$(source_file)" 2>/dev/null || true)
+  [[ -n $seconds ]] || seconds=$(jq -r --arg k "$what" '.idle[$k] // 0' "$DEFAULTS_FILE" 2>/dev/null || echo 0)
+  [[ $seconds =~ ^[0-9]+$ ]] || seconds=0
+  if ((seconds <= 0)); then echo off; else echo $(((seconds + 59) / 60)); fi
+  exit 0
+fi
+
+case $value in
+  off | never | 0) seconds=0 ;;
+  *)
+    if [[ ! $value =~ ^[0-9]+$ ]] || ((value < 1 || value > 1440)); then
+      echo "kaizian-idle: '$value' is not a number of minutes (1-1440) or off" >&2
+      exit 2
+    fi
+    seconds=$((value * 60))
+    ;;
+esac
+commit "$NORMALIZE | .idle = ((.idle // {}) | .[\$k] = \$s)" --arg k "$what" --argjson s "$seconds"

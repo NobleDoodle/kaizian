@@ -715,5 +715,9 @@
   "wifiqr.generating": "Đang tạo mã QR…",
   "wifiqr.passwordFailed": "Không thể đọc mật khẩu Wi-Fi",
   "wifiqr.scanToJoin": "Quét để vào mạng này",
-  "wifiqr.showPassword": "Hiện mật khẩu"
+  "wifiqr.showPassword": "Hiện mật khẩu",
+  "bar.workspaceLayoutTiling": "Xếp ô",
+  "bar.workspaceLayoutScrolling": "Cuộn",
+  "bar.workspaceLayoutFloating": "Nổi",
+  "bar.workspaceLayoutTooltip": "%1 · nhấp để đổi, nhấp chuột phải để chọn mặc định"
 }

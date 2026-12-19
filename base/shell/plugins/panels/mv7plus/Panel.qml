@@ -312,7 +312,7 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.micMuted ? "" : ""
+    text: root.micMuted ? "􀅀" : "􀆣"
     tooltipText: root.micMuted
       ? Commons.I18n.t("mv7plus.tooltipMuted")
       : Commons.I18n.t("mv7plus.tooltipLive").arg(
@@ -731,7 +731,7 @@ Panel {
             iconComponent: Component {
               Text {
                 textFormat: Text.PlainText
-                text: root.micMuted ? "" : ""
+                text: root.micMuted ? "􀅀" : "􀆣"
                 color: root.micMuted ? root.urgent : root.foreground
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.display

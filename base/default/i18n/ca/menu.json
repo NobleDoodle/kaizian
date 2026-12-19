@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Finestres de vidre"
   },
-  "appearance.branding.screensaver": {
-    "label": "Salvapantalles"
-  },
-  "appearance.branding.about": {
-    "label": "Quant a"
-  },
-  "appearance.branding.about.text": {
-    "label": "Edita el text"
-  },
-  "appearance.branding.about.image": {
-    "label": "Des d'una imatge"
-  },
-  "appearance.branding.about.default": {
-    "label": "Restableix el defecte"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Edita el text"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Des d'una imatge"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Restableix el defecte"
-  },
   "appearance.workspace-layout": {
     "label": "Disposició dels espais",
     "title": "Disposició per defecte dels espais"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Paquet"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "Agent SSH"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -932,9 +902,6 @@
   "appearance.windows.one-window-ratio-off": {
     "label": "Proporció d'1 finestra desactivada"
   },
-  "appearance.branding": {
-    "label": "Marca"
-  },
   "appearance.animations-on": {
     "label": "Animacions activades"
   },
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Icones"
+    "label": "Icones",
+    "title": "Tema d'icones"
   },
   "install.style.icons": {
     "label": "Icones"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Xina"
+  },
+  "appearance.lockscreen": {
+    "label": "Pantalla de bloqueig"
+  },
+  "appearance.top-bar.more": {
+    "label": "Més…"
+  },
+  "appearance.dock.more": {
+    "label": "Més…"
+  },
+  "appearance.windows.more": {
+    "label": "Més…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Més…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Més…"
+  },
+  "appearance.display.more": {
+    "label": "Més…"
+  },
+  "appearance.more": {
+    "label": "Més…"
+  },
+  "trigger.toggle.more": {
+    "label": "Més…"
+  },
+  "trigger.hardware.more": {
+    "label": "Més…"
+  },
+  "setup.default.more": {
+    "label": "Més…"
+  },
+  "setup.plugin.more": {
+    "label": "Més…"
+  },
+  "setup.security.more": {
+    "label": "Més…"
+  },
+  "setup.keyboard.more": {
+    "label": "Més…"
+  },
+  "setup.region.more": {
+    "label": "Més…"
+  },
+  "setup.network.more": {
+    "label": "Més…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Més…"
+  },
+  "setup.sound.more": {
+    "label": "Més…"
+  },
+  "setup.idle.more": {
+    "label": "Més…"
+  },
+  "update.more": {
+    "label": "Més…"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Mostra el dock"
+  },
+  "appearance.dock.hide": {
+    "label": "Amaga el dock"
+  },
+  "appearance.dock.position": {
+    "label": "Situa el dock"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dock inferior"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dock esquerre"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dock dret"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dock superior"
+  },
+  "appearance.dock.visibility": {
+    "label": "Visibilitat del dock"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Sempre visible"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Amagat darrere les finestres"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Amagat fins passar-hi"
+  },
+  "appearance.system-layout": {
+    "label": "Disposició del sistema",
+    "title": "Predefinit de disposició del sistema"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Illa compacta"
+  },
+  "appearance.display": {
+    "label": "Pantalla"
+  },
+  "appearance.display.scale": {
+    "label": "Escala",
+    "title": "Escala de la pantalla"
+  },
+  "appearance.display.text-size": {
+    "label": "Mida del text"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Text petit"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Text per defecte"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Text gran"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Text més gran"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi activada"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi desactivada"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth activat"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth desactivat"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Perfil d'energia"
+  },
+  "setup.settings": {
+    "label": "Configuració"
+  },
+  "setup.network.wifi": {
+    "label": "Xarxes Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Dispositius"
+  },
+  "setup.sound": {
+    "label": "So"
+  },
+  "setup.sound.outputs": {
+    "label": "Sortides i volum"
+  },
+  "setup.sound.next-output": {
+    "label": "Sortida següent"
+  },
+  "setup.idle": {
+    "label": "Inactivitat",
+    "title": "Inactivitat i bloqueig"
+  },
+  "setup.idle.lock": {
+    "label": "Bloqueja després de"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minuts"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minuts"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minuts"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minuts"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 hora"
+  },
+  "setup.idle.screensaver": {
+    "label": "Salvapantalles després de"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minuts"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Joc d'icones d'apps"
+  },
+  "appearance.icons.more": {
+    "label": "Més…"
   }
 }

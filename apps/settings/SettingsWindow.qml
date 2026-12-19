@@ -77,6 +77,7 @@ Item {
   readonly property var hypr: state.hypr !== undefined ? state.hypr : ({})
   readonly property var barState: state.bar !== undefined ? state.bar : ({})
   readonly property var idleState: state.idle !== undefined ? state.idle : ({})
+  readonly property var trayState: state.tray !== undefined ? state.tray : ({})
   readonly property var monitors: state.monitors !== undefined ? state.monitors : []
   readonly property var composeEntries: state.compose !== undefined ? state.compose : []
   readonly property var plugins: state.plugins !== undefined ? state.plugins : []
@@ -99,7 +100,17 @@ Item {
 
   function lockscreenCall(fn, args) {
     var argv = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
-    callLockscreenProc.queue = callLockscreenProc.queue.concat([argv])
+    var queue = callLockscreenProc.queue.slice()
+    // A setter with one value (setWakeGrace 1250, setBlankDelay 60000) still waiting is
+    // replaced by the newer value, as the apply queue merges a setting: six arrow presses
+    // on a slider queued six round trips to the lock screen, each 150 ms, and the row
+    // showed the last value long before the lock screen held it.
+    var at = -1
+    if (/^set/.test(String(fn)) && (args || []).length === 1)
+      at = queue.findIndex(function(waiting) { return waiting.length === argv.length && waiting[6] === argv[6] })
+    if (at >= 0) queue[at] = argv
+    else queue.push(argv)
+    callLockscreenProc.queue = queue
     callLockscreenProc.next()
   }
 
@@ -1214,8 +1225,8 @@ Item {
       }
       out.push(entry)
     }
-    return JSON.stringify({ page: root.pageId, scroll: bodyScroll.contentY, busy: root.busy,
-                            queued: root.applyQueue.length, rows: out })
+    return JSON.stringify({ page: root.pageId, loaded: root.loaded, scroll: bodyScroll.contentY, busy: root.busy || callLockscreenProc.running,
+                            queued: root.applyQueue.length + callLockscreenProc.queue.length, rows: out })
   }
 
   function testFocusRow(index) {
@@ -1268,10 +1279,10 @@ Item {
     var margin = Style.space(24)
     var top = entry.y - margin
     var bottom = entry.y + entry.row.height + margin
-    if (top < bodyScroll.contentY) bodyScroll.contentY = Math.max(0, top)
+    if (top < bodyScroll.contentY) bodyScroll.contentY = Math.round(Math.max(0, top))
     else if (bottom > bodyScroll.contentY + bodyScroll.height)
-      bodyScroll.contentY = Math.min(Math.max(0, bodyScroll.contentHeight - bodyScroll.height),
-                                     bottom - bodyScroll.height)
+      bodyScroll.contentY = Math.round(Math.min(Math.max(0, bodyScroll.contentHeight - bodyScroll.height),
+                                                bottom - bodyScroll.height))
   }
 
   // The list column holds one rail's pages — six at most, and Apps' seven
@@ -1525,6 +1536,7 @@ Item {
     if (!args || args.length === 0) return []
     switch (String(args[0])) {
       case "bar": return ["bar"]
+      case "tray": return ["tray"]
       case "layout": return ["systemLayout", "bar", "hypr"]
       case "plugin": return ["plugins", "pluginUpdates", "selfUpdate"]
       case "keys": return ["bindings"]
@@ -1772,7 +1784,7 @@ Item {
       { id: "lockscreen", label: "Lockscreen", icon: "\uf023",
         pages: ["lockscreen", "lockscreen.look", "lockscreen.security", "lockscreen.boot"] },
       { id: "fx", label: "Effects", icon: "\uf0d0", pages: ["effects"] },
-      { id: "bar", label: "Bar", icon: "\uf0c9", pages: ["bar"] },
+      { id: "bar", label: "Bar", icon: "\uf0c9", pages: ["bar", "tray"] },
       { id: "wm", label: "Windows", icon: "\uf2d0", pages: ["windows", "layout", "groups"] },
       { id: "ws", label: "Workspaces", icon: "\uf00a", pages: ["workspaces"] },
       { id: "kb", label: "Keyboard", icon: "\uf11c", pages: ["keyboard", "bindings", "compose"] },
@@ -1836,6 +1848,7 @@ Item {
     "audio": "Audio",
     "displays": "Displays",
     "bar": "Bar",
+    "tray": "Tray",
     "effects": "Effects",
     // "General", not "Windows": the rail is already called Windows, and a page
     // that repeats its rail's name tells the reader nothing — the crumb read
@@ -1959,6 +1972,7 @@ Item {
     case "processes": return "sections/ProcessesSection.qml"
     case "security": return "sections/SecuritySection.qml"
     case "bar": return "sections/BarSection.qml"
+    case "tray": return "sections/TraySection.qml"
     case "workspaces": return "sections/WorkspacesSection.qml"
     case "windows": return "sections/WindowsSection.qml"
     case "keyboard": return "sections/KeyboardSection.qml"
@@ -2697,6 +2711,24 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.VerticalFlick
 
+            // The wheel and the touchpad move the page by their own delta, clamped to its ends and
+            // kept on whole pixels. Left to Flickable, each event started a small flick that
+            // StopAtBounds then clamped, so at the top and bottom of a page a touchpad's stream
+            // of pixel deltas shook it back and forth, and fractional positions made text shimmer
+            // as it scrolled (owner, 2026-12-18). Rows under the pointer that take the wheel
+            // themselves (sliders) still get it first.
+            WheelHandler {
+              acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+              onWheel: function(event) {
+                var dy = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 120 * Style.space(60)
+                var max = Math.max(0, bodyScroll.contentHeight - bodyScroll.height)
+                var next = Math.round(Math.max(0, Math.min(max, bodyScroll.contentY - dy)))
+                bodyScroll.cancelFlick()
+                if (next !== bodyScroll.contentY) bodyScroll.contentY = next
+                event.accepted = true
+              }
+            }
+
             Loader {
               id: bodyLoader
               x: bodyScroll.gutter
@@ -2764,7 +2796,9 @@ Item {
 
                 delegate: Ui.KeyCap {
                   required property var modelData
-                  anchors.verticalCenter: parent.verticalCenter
+                  // A delegate is made before it is parented: null for a moment, and the
+                  // legend rebuilt on every row change logged that moment thousands of times.
+                  anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                   key: modelData
                 }
               }

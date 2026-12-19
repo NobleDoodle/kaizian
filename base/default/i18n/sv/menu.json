@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Glasfönster"
   },
-  "appearance.branding.screensaver": {
-    "label": "Skärmsläckare"
-  },
-  "appearance.branding.about": {
-    "label": "Om"
-  },
-  "appearance.branding.about.text": {
-    "label": "Redigera text"
-  },
-  "appearance.branding.about.image": {
-    "label": "Från bild"
-  },
-  "appearance.branding.about.default": {
-    "label": "Återställ standard"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Redigera text"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Från bild"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Återställ standard"
-  },
   "appearance.workspace-layout": {
     "label": "Arbetsytelayout",
     "title": "Standardlayout för arbetsyta"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Paket"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Skal"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -938,9 +908,6 @@
   "appearance.windows.one-window-ratio-off": {
     "label": "1-fönsterformat av"
   },
-  "appearance.branding": {
-    "label": "Varumärke"
-  },
   "appearance.animations-on": {
     "label": "Animationer på"
   },
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Ikoner"
+    "label": "Ikoner",
+    "title": "Ikontema"
   },
   "install.style.icons": {
     "label": "Ikoner"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Kina"
+  },
+  "appearance.lockscreen": {
+    "label": "Låsskärm"
+  },
+  "appearance.top-bar.more": {
+    "label": "Mer…"
+  },
+  "appearance.dock.more": {
+    "label": "Mer…"
+  },
+  "appearance.windows.more": {
+    "label": "Mer…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Mer…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Mer…"
+  },
+  "appearance.display.more": {
+    "label": "Mer…"
+  },
+  "appearance.more": {
+    "label": "Mer…"
+  },
+  "trigger.toggle.more": {
+    "label": "Mer…"
+  },
+  "trigger.hardware.more": {
+    "label": "Mer…"
+  },
+  "setup.default.more": {
+    "label": "Mer…"
+  },
+  "setup.plugin.more": {
+    "label": "Mer…"
+  },
+  "setup.security.more": {
+    "label": "Mer…"
+  },
+  "setup.keyboard.more": {
+    "label": "Mer…"
+  },
+  "setup.region.more": {
+    "label": "Mer…"
+  },
+  "setup.network.more": {
+    "label": "Mer…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Mer…"
+  },
+  "setup.sound.more": {
+    "label": "Mer…"
+  },
+  "setup.idle.more": {
+    "label": "Mer…"
+  },
+  "update.more": {
+    "label": "Mer…"
+  },
+  "appearance.dock": {
+    "label": "Docka"
+  },
+  "appearance.dock.show": {
+    "label": "Visa docka"
+  },
+  "appearance.dock.hide": {
+    "label": "Dölj docka"
+  },
+  "appearance.dock.position": {
+    "label": "Placera docka"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Nedre docka"
+  },
+  "appearance.dock.position.left": {
+    "label": "Vänster docka"
+  },
+  "appearance.dock.position.right": {
+    "label": "Höger docka"
+  },
+  "appearance.dock.position.top": {
+    "label": "Övre docka"
+  },
+  "appearance.dock.visibility": {
+    "label": "Dockans synlighet"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Alltid synlig"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Dold bakom fönster"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Dold tills muspekaren förs över"
+  },
+  "appearance.system-layout": {
+    "label": "Systemlayout",
+    "title": "Förinställd systemlayout"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompakt ö"
+  },
+  "appearance.display": {
+    "label": "Skärm"
+  },
+  "appearance.display.scale": {
+    "label": "Skalning",
+    "title": "Skärmskalning"
+  },
+  "appearance.display.text-size": {
+    "label": "Textstorlek"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Liten text"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Standardtext"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Stor text"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Större text"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi på"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi av"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth på"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth av"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Energiprofil"
+  },
+  "setup.settings": {
+    "label": "Inställningar"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi-nätverk"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Enheter"
+  },
+  "setup.sound": {
+    "label": "Ljud"
+  },
+  "setup.sound.outputs": {
+    "label": "Utgångar och volym"
+  },
+  "setup.sound.next-output": {
+    "label": "Nästa utgång"
+  },
+  "setup.idle": {
+    "label": "Inaktivitet",
+    "title": "Inaktivitet och lås"
+  },
+  "setup.idle.lock": {
+    "label": "Lås efter"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minuter"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minuter"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minuter"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minuter"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 timme"
+  },
+  "setup.idle.screensaver": {
+    "label": "Skärmsläckare efter"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minuter"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Appikonuppsättning"
+  },
+  "appearance.icons.more": {
+    "label": "Mer…"
   }
 }

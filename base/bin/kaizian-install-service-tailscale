@@ -8,7 +8,10 @@ kaizian-pkg-add tailscale
 
 echo -e "\nStarting Tailscale..."
 sudo systemctl enable --now tailscaled.service
-sudo tailscale up --accept-routes
+# No --accept-routes, as Tailscale's own Linux default: a machine on a LAN another device of
+# the tailnet advertises as a subnet route would send its own LAN through the tunnel and lose
+# it. Turn them on with: tailscale set --accept-routes
+sudo tailscale up
 
 echo -e "\nAllowing $USER to manage Tailscale..."
 sudo tailscale set --operator="$USER"

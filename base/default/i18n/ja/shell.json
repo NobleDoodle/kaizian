@@ -715,5 +715,9 @@
   "wifiqr.generating": "QRコードを生成中…",
   "wifiqr.passwordFailed": "Wi-Fiパスワードを読み取れませんでした",
   "wifiqr.scanToJoin": "スキャンしてこのネットワークに参加",
-  "wifiqr.showPassword": "パスワードを表示"
+  "wifiqr.showPassword": "パスワードを表示",
+  "bar.workspaceLayoutTiling": "タイル型",
+  "bar.workspaceLayoutScrolling": "スクロール型",
+  "bar.workspaceLayoutFloating": "フロート型",
+  "bar.workspaceLayoutTooltip": "%1 · クリックで切り替え、右クリックで既定"
 }

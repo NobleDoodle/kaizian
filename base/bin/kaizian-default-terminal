@@ -91,5 +91,6 @@ cat >~/.config/xdg-terminals.list <<EOF
 # The first found and valid terminal will be used
 $desktop_id
 EOF
+kaizian-icons-follow-defaults
 
 kaizian-notification-send -g $glyph "$(kaizian-i18n default.terminalSet "$name")"

@@ -15,8 +15,8 @@ test("manifest has every field the marketplace lists", () => {
   for (const field of ["id", "name", "version", "author", "description", "kinds", "entryPoints"]) {
     assert.ok(manifest[field], `missing ${field}`)
   }
-  assert.equal(manifest.id, "nobledoodle.noblerunner")
-  assert.equal(manifest.name, "noblerunner")
+  assert.equal(manifest.id, "org.kaizian.runner")
+  assert.equal(manifest.name, "kaizian-runner")
   assert.match(manifest.id, /^[A-Za-z0-9][A-Za-z0-9._-]*$/)
   assert.ok(!manifest.id.startsWith("kaizian."))
   assert.ok(manifest.version.length <= 64)

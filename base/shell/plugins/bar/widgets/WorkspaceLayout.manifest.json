@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "kaizian.workspace-layout",
+  "name": "Workspace layout",
+  "version": "1.0.0",
+  "author": "Kaizian",
+  "description": "The current workspace's layout: click to cycle it, right-click for the default",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "WorkspaceLayout.qml"
+  },
+  "barWidget": {
+    "displayName": "Workspace layout",
+    "description": "Tiling, scrolling or floating, for the workspace in front: click to cycle it, right-click to choose the default",
+    "category": "Compositor",
+    "allowMultiple": false
+  }
+}

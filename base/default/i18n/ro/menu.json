@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Ferestre sticloase"
   },
-  "appearance.branding.screensaver": {
-    "label": "Economizor ecran"
-  },
-  "appearance.branding.about": {
-    "label": "Despre"
-  },
-  "appearance.branding.about.text": {
-    "label": "Editează textul"
-  },
-  "appearance.branding.about.image": {
-    "label": "Setează din imagine"
-  },
-  "appearance.branding.about.default": {
-    "label": "Restabilește implicit"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Editează textul"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Setează din imagine"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Restabilește implicit"
-  },
   "appearance.workspace-layout": {
     "label": "Aranjare spații",
     "title": "Aranjare implicită spații"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Pachet"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -932,9 +902,6 @@
   "appearance.windows.one-window-ratio-off": {
     "label": "Raport 1 fereastră oprit"
   },
-  "appearance.branding": {
-    "label": "Branding"
-  },
   "appearance.animations-on": {
     "label": "Animații pornite"
   },
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Pictograme"
+    "label": "Pictograme",
+    "title": "Temă de pictograme"
   },
   "install.style.icons": {
     "label": "Pictograme"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "China"
+  },
+  "appearance.lockscreen": {
+    "label": "Ecran de blocare"
+  },
+  "appearance.top-bar.more": {
+    "label": "Mai mult…"
+  },
+  "appearance.dock.more": {
+    "label": "Mai mult…"
+  },
+  "appearance.windows.more": {
+    "label": "Mai mult…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Mai mult…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Mai mult…"
+  },
+  "appearance.display.more": {
+    "label": "Mai mult…"
+  },
+  "appearance.more": {
+    "label": "Mai mult…"
+  },
+  "trigger.toggle.more": {
+    "label": "Mai mult…"
+  },
+  "trigger.hardware.more": {
+    "label": "Mai mult…"
+  },
+  "setup.default.more": {
+    "label": "Mai mult…"
+  },
+  "setup.plugin.more": {
+    "label": "Mai mult…"
+  },
+  "setup.security.more": {
+    "label": "Mai mult…"
+  },
+  "setup.keyboard.more": {
+    "label": "Mai mult…"
+  },
+  "setup.region.more": {
+    "label": "Mai mult…"
+  },
+  "setup.network.more": {
+    "label": "Mai mult…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Mai mult…"
+  },
+  "setup.sound.more": {
+    "label": "Mai mult…"
+  },
+  "setup.idle.more": {
+    "label": "Mai mult…"
+  },
+  "update.more": {
+    "label": "Mai mult…"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Afișează dock-ul"
+  },
+  "appearance.dock.hide": {
+    "label": "Ascunde dock-ul"
+  },
+  "appearance.dock.position": {
+    "label": "Poziție dock"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dock jos"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dock stânga"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dock dreapta"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dock sus"
+  },
+  "appearance.dock.visibility": {
+    "label": "Vizibilitate dock"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Mereu vizibil"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Ascuns în spatele ferestrelor"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Ascuns până la indicare"
+  },
+  "appearance.system-layout": {
+    "label": "Aranjare sistem",
+    "title": "Presetare aranjare sistem"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Insulă compactă"
+  },
+  "appearance.display": {
+    "label": "Ecran"
+  },
+  "appearance.display.scale": {
+    "label": "Scară",
+    "title": "Scară ecran"
+  },
+  "appearance.display.text-size": {
+    "label": "Mărime text"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Text mic"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Text implicit"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Text mare"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Text mai mare"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi pornit"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi oprit"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth pornit"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth oprit"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Profil de alimentare"
+  },
+  "setup.settings": {
+    "label": "Setări"
+  },
+  "setup.network.wifi": {
+    "label": "Rețele Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Dispozitive"
+  },
+  "setup.sound": {
+    "label": "Sunet"
+  },
+  "setup.sound.outputs": {
+    "label": "Ieșiri și volum"
+  },
+  "setup.sound.next-output": {
+    "label": "Ieșirea următoare"
+  },
+  "setup.idle": {
+    "label": "Inactivitate",
+    "title": "Inactivitate și blocare"
+  },
+  "setup.idle.lock": {
+    "label": "Blochează după"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minute"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minute"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minute"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 de minute"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 oră"
+  },
+  "setup.idle.screensaver": {
+    "label": "Economizor ecran după"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minute"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Set de pictograme pentru aplicații"
+  },
+  "appearance.icons.more": {
+    "label": "Mai mult…"
   }
 }

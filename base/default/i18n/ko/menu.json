@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "유리 창"
   },
-  "appearance.branding.screensaver": {
-    "label": "화면 보호기"
-  },
-  "appearance.branding.about": {
-    "label": "정보"
-  },
-  "appearance.branding.about.text": {
-    "label": "텍스트 편집"
-  },
-  "appearance.branding.about.image": {
-    "label": "이미지에서 설정"
-  },
-  "appearance.branding.about.default": {
-    "label": "기본값 복원"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "텍스트 편집"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "이미지에서 설정"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "기본값 복원"
-  },
   "appearance.workspace-layout": {
     "label": "워크스페이스 레이아웃",
     "title": "기본 워크스페이스 레이아웃"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "패키지"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +866,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1개 창 비율 끔"
-  },
-  "appearance.branding": {
-    "label": "브랜딩"
   },
   "appearance.animations-on": {
     "label": "애니메이션 켬"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "아이콘"
+    "label": "아이콘",
+    "title": "아이콘 테마"
   },
   "install.style.icons": {
     "label": "아이콘"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "중국"
+  },
+  "appearance.lockscreen": {
+    "label": "잠금 화면"
+  },
+  "appearance.top-bar.more": {
+    "label": "더 보기…"
+  },
+  "appearance.dock.more": {
+    "label": "더 보기…"
+  },
+  "appearance.windows.more": {
+    "label": "더 보기…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "더 보기…"
+  },
+  "appearance.system-layout.more": {
+    "label": "더 보기…"
+  },
+  "appearance.display.more": {
+    "label": "더 보기…"
+  },
+  "appearance.more": {
+    "label": "더 보기…"
+  },
+  "trigger.toggle.more": {
+    "label": "더 보기…"
+  },
+  "trigger.hardware.more": {
+    "label": "더 보기…"
+  },
+  "setup.default.more": {
+    "label": "더 보기…"
+  },
+  "setup.plugin.more": {
+    "label": "더 보기…"
+  },
+  "setup.security.more": {
+    "label": "더 보기…"
+  },
+  "setup.keyboard.more": {
+    "label": "더 보기…"
+  },
+  "setup.region.more": {
+    "label": "더 보기…"
+  },
+  "setup.network.more": {
+    "label": "더 보기…"
+  },
+  "setup.bluetooth.more": {
+    "label": "더 보기…"
+  },
+  "setup.sound.more": {
+    "label": "더 보기…"
+  },
+  "setup.idle.more": {
+    "label": "더 보기…"
+  },
+  "update.more": {
+    "label": "더 보기…"
+  },
+  "appearance.dock": {
+    "label": "독"
+  },
+  "appearance.dock.show": {
+    "label": "독 표시"
+  },
+  "appearance.dock.hide": {
+    "label": "독 숨기기"
+  },
+  "appearance.dock.position": {
+    "label": "독 위치"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "하단 독"
+  },
+  "appearance.dock.position.left": {
+    "label": "왼쪽 독"
+  },
+  "appearance.dock.position.right": {
+    "label": "오른쪽 독"
+  },
+  "appearance.dock.position.top": {
+    "label": "상단 독"
+  },
+  "appearance.dock.visibility": {
+    "label": "독 표시 방식"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "항상 표시"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "창 뒤에 숨김"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "가리키기 전까지 숨김"
+  },
+  "appearance.system-layout": {
+    "label": "시스템 레이아웃",
+    "title": "시스템 레이아웃 사전 설정"
+  },
+  "appearance.system-layout.compact": {
+    "label": "컴팩트 아일랜드"
+  },
+  "appearance.display": {
+    "label": "디스플레이"
+  },
+  "appearance.display.scale": {
+    "label": "배율",
+    "title": "디스플레이 배율"
+  },
+  "appearance.display.text-size": {
+    "label": "글자 크기"
+  },
+  "appearance.display.text-size.small": {
+    "label": "작은 글자"
+  },
+  "appearance.display.text-size.default": {
+    "label": "기본 글자"
+  },
+  "appearance.display.text-size.large": {
+    "label": "큰 글자"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "더 큰 글자"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi 켬"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi 끔"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth 켬"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth 끔"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "전원 프로필"
+  },
+  "setup.settings": {
+    "label": "설정"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi 네트워크"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "장치"
+  },
+  "setup.sound": {
+    "label": "소리"
+  },
+  "setup.sound.outputs": {
+    "label": "출력 및 음량"
+  },
+  "setup.sound.next-output": {
+    "label": "다음 출력"
+  },
+  "setup.idle": {
+    "label": "유휴",
+    "title": "유휴 및 잠금"
+  },
+  "setup.idle.lock": {
+    "label": "잠금까지"
+  },
+  "setup.idle.lock.5": {
+    "label": "5분"
+  },
+  "setup.idle.lock.10": {
+    "label": "10분"
+  },
+  "setup.idle.lock.15": {
+    "label": "15분"
+  },
+  "setup.idle.lock.30": {
+    "label": "30분"
+  },
+  "setup.idle.lock.60": {
+    "label": "1시간"
+  },
+  "setup.idle.screensaver": {
+    "label": "화면 보호기까지"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2분"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "앱 아이콘 세트"
+  },
+  "appearance.icons.more": {
+    "label": "더 보기…"
   }
 }

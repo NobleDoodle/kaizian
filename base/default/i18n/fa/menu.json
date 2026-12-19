@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "پنجره‌های شیشه‌ای"
   },
-  "appearance.branding.screensaver": {
-    "label": "محافظ صفحه"
-  },
-  "appearance.branding.about": {
-    "label": "درباره"
-  },
-  "appearance.branding.about.text": {
-    "label": "ویرایش متن"
-  },
-  "appearance.branding.about.image": {
-    "label": "تنظیم از تصویر"
-  },
-  "appearance.branding.about.default": {
-    "label": "بازیابی پیش‌فرض"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "ویرایش متن"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "تنظیم از تصویر"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "بازیابی پیش‌فرض"
-  },
   "appearance.workspace-layout": {
     "label": "چیدمان فضای کاری",
     "title": "چیدمان پیش‌فرض فضای کاری"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "بسته"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -887,9 +857,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "نسبت تک‌پنجره خاموش"
-  },
-  "appearance.branding": {
-    "label": "برندینگ"
   },
   "appearance.animations-on": {
     "label": "انیمیشن روشن"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "آیکون‌ها"
+    "label": "آیکون‌ها",
+    "title": "پوسته نمادها"
   },
   "install.style.icons": {
     "label": "آیکون‌ها"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "چین"
+  },
+  "appearance.lockscreen": {
+    "label": "صفحه قفل"
+  },
+  "appearance.top-bar.more": {
+    "label": "بیشتر…"
+  },
+  "appearance.dock.more": {
+    "label": "بیشتر…"
+  },
+  "appearance.windows.more": {
+    "label": "بیشتر…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "بیشتر…"
+  },
+  "appearance.system-layout.more": {
+    "label": "بیشتر…"
+  },
+  "appearance.display.more": {
+    "label": "بیشتر…"
+  },
+  "appearance.more": {
+    "label": "بیشتر…"
+  },
+  "trigger.toggle.more": {
+    "label": "بیشتر…"
+  },
+  "trigger.hardware.more": {
+    "label": "بیشتر…"
+  },
+  "setup.default.more": {
+    "label": "بیشتر…"
+  },
+  "setup.plugin.more": {
+    "label": "بیشتر…"
+  },
+  "setup.security.more": {
+    "label": "بیشتر…"
+  },
+  "setup.keyboard.more": {
+    "label": "بیشتر…"
+  },
+  "setup.region.more": {
+    "label": "بیشتر…"
+  },
+  "setup.network.more": {
+    "label": "بیشتر…"
+  },
+  "setup.bluetooth.more": {
+    "label": "بیشتر…"
+  },
+  "setup.sound.more": {
+    "label": "بیشتر…"
+  },
+  "setup.idle.more": {
+    "label": "بیشتر…"
+  },
+  "update.more": {
+    "label": "بیشتر…"
+  },
+  "appearance.dock": {
+    "label": "داک"
+  },
+  "appearance.dock.show": {
+    "label": "نمایش داک"
+  },
+  "appearance.dock.hide": {
+    "label": "پنهان کردن داک"
+  },
+  "appearance.dock.position": {
+    "label": "موقعیت داک"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "داک پایین"
+  },
+  "appearance.dock.position.left": {
+    "label": "داک چپ"
+  },
+  "appearance.dock.position.right": {
+    "label": "داک راست"
+  },
+  "appearance.dock.position.top": {
+    "label": "داک بالا"
+  },
+  "appearance.dock.visibility": {
+    "label": "نمایانی داک"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "همیشه نمایان"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "پنهان پشت پنجره‌ها"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "پنهان تا اشاره"
+  },
+  "appearance.system-layout": {
+    "label": "چیدمان سیستم",
+    "title": "پیش‌تنظیم چیدمان سیستم"
+  },
+  "appearance.system-layout.compact": {
+    "label": "جزیره فشرده"
+  },
+  "appearance.display": {
+    "label": "نمایشگر"
+  },
+  "appearance.display.scale": {
+    "label": "مقیاس",
+    "title": "مقیاس نمایشگر"
+  },
+  "appearance.display.text-size": {
+    "label": "اندازه متن"
+  },
+  "appearance.display.text-size.small": {
+    "label": "متن کوچک"
+  },
+  "appearance.display.text-size.default": {
+    "label": "متن پیش‌فرض"
+  },
+  "appearance.display.text-size.large": {
+    "label": "متن بزرگ"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "متن بزرگ‌تر"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi روشن"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi خاموش"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth روشن"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth خاموش"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "نمایه توان"
+  },
+  "setup.settings": {
+    "label": "تنظیمات"
+  },
+  "setup.network.wifi": {
+    "label": "شبکه‌های Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "دستگاه‌ها"
+  },
+  "setup.sound": {
+    "label": "صدا"
+  },
+  "setup.sound.outputs": {
+    "label": "خروجی‌ها و بلندی صدا"
+  },
+  "setup.sound.next-output": {
+    "label": "خروجی بعدی"
+  },
+  "setup.idle": {
+    "label": "بیکاری",
+    "title": "بیکاری و قفل"
+  },
+  "setup.idle.lock": {
+    "label": "قفل پس از"
+  },
+  "setup.idle.lock.5": {
+    "label": "۵ دقیقه"
+  },
+  "setup.idle.lock.10": {
+    "label": "۱۰ دقیقه"
+  },
+  "setup.idle.lock.15": {
+    "label": "۱۵ دقیقه"
+  },
+  "setup.idle.lock.30": {
+    "label": "۳۰ دقیقه"
+  },
+  "setup.idle.lock.60": {
+    "label": "۱ ساعت"
+  },
+  "setup.idle.screensaver": {
+    "label": "محافظ صفحه پس از"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "۲ دقیقه"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "مجموعه نماد برنامه‌ها"
+  },
+  "appearance.icons.more": {
+    "label": "بیشتر…"
   }
 }

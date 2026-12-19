@@ -26,10 +26,27 @@ function entryId(entry) {
   return ""
 }
 
+// Whether a Pocket in the section holds the tray: Pocket shows and hides its members where
+// the layout puts them, beside its own dots, so a tray pinned to the section's edge was torn
+// out of the group (in the Cinnamon layout it landed left of the workspace pills, away from
+// Tailscale and the dots it opens with).
+function pocketHoldsTray(values) {
+  for (var i = 0; i < values.length; i++) {
+    var members = isPlainObject(values[i]) ? values[i].members : null
+    var list = Array.isArray(members) ? members : (typeof members === "string" ? members.split(",") : [])
+    for (var j = 0; j < list.length; j++) {
+      var id = isPlainObject(list[j]) ? entryId(list[j]) : String(list[j]).trim()
+      if (id === "kaizian.tray") return true
+    }
+  }
+  return false
+}
+
 function pinTrayToInner(entries, section) {
   var trayEntry = null
   var result = []
   var values = Array.isArray(entries) ? entries : []
+  if (pocketHoldsTray(values)) return values.slice()
   for (var i = 0; i < values.length; i++) {
     if (entryId(values[i]) === "kaizian.tray") trayEntry = values[i]
     else result.push(values[i])

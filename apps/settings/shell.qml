@@ -26,7 +26,10 @@ ShellRoot {
     target: "settings"
     function show(): void { settings.show() }
     function showPage(page: string): void {
-      if (page !== "") settings.pageId = page
+      // A page for an app that is not here (Neovim's, with no nvim installed) is not
+      // opened: asked for by name it came up anyway, took writes, and vanished to the
+      // Overview at the next state read.
+      if (page !== "" && settings.pageAvailable(page)) settings.pageId = page
       settings.show()
     }
     function close(): void { Qt.quit() }

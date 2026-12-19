@@ -343,6 +343,48 @@ else
   echo "skip  zones.lua (no lua)"
 fi
 
+echo "== default/hypr/workspace-modes.lua: leaving Floating"
+if command -v lua >/dev/null; then
+  out=$(cd "$REPO/base" && lua -E - <<'LUA'
+package.path = "./?.lua;" .. package.path
+local log = {}
+local function rec(name) return function(args) return { name = name, args = args } end end
+hl = setmetatable({
+  dispatch = function(d) log[#log + 1] = d end,
+  on = function() end, timer = function() end, config = function() end,
+  workspace_rule = function() end, window_rule = function() end, layer_rule = function() end,
+}, { __index = function() return function() return {} end end })
+hl.dsp = { window = { tag = rec("tag"), float = rec("float"), move = rec("move"), resize = rec("resize"), fullscreen = rec("fullscreen") } }
+package.loaded["default.hypr.helpers"] = true
+o = {}
+function o.has_tag(window, name) for _, t in ipairs(window.tags or {}) do if t == name or t == name .. "*" then return true end end return false end
+local function W(addr, tags) return { address = addr, floating = true, pinned = false, fullscreen = 0, tags = tags, workspace = { id = 8 }, at = { x = 0, y = 0 }, size = { x = 100, y = 100 } } end
+local wins = {
+  W("mode-floated", { "kaizian-floating-workspace", "kaizian-mode-floated" }),
+  W("snapped-own-float", { "kaizian-floating-workspace", "kaizian-zone-left", "kaizian-zone-saved-875x600+5+5" }),
+  W("own-float", { "kaizian-floating-workspace" }),
+  W("snapped-on-tiled", { "kaizian-zone-right" }),
+}
+hl.get_windows = function(q) local out = {} for _, w in ipairs(wins) do if not (q and q.tag) or o.has_tag(w, q.tag) then out[#out + 1] = w end end return out end
+hl.get_workspace_windows = function() return wins end
+dofile("default/hypr/workspace-modes.lua")
+o.workspace_mode({ workspace = "8", mode = "dwindle" })
+local tiled, untagged = {}, {}
+for _, d in ipairs(log) do
+  if d.name == "float" and d.args.action == "off" then tiled[#tiled + 1] = d.args.window.address end
+  if d.name == "tag" and d.args.tag:find("^%-kaizian%-zone%-") then untagged[#untagged + 1] = d.args.window.address .. " " .. d.args.tag end
+end
+print("tiled: " .. table.concat(tiled, " "))
+print("zone dropped: " .. table.concat(untagged, " "))
+LUA
+)
+  is "leaving Floating tiles the mode's windows and snapped ones, not others; a snap's zone goes, its saved size stays" \
+     'tiled: mode-floated snapped-own-float
+zone dropped: snapped-own-float -kaizian-zone-left' "$out"
+else
+  echo "skip  workspace-modes.lua (no lua)"
+fi
+
 echo
 echo "zones: $((count - fails))/$count passed"
 exit $((fails > 0))

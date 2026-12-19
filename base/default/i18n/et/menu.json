@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Klaasaknad"
   },
-  "appearance.branding.screensaver": {
-    "label": "Ekraanisäästja"
-  },
-  "appearance.branding.about": {
-    "label": "Teave"
-  },
-  "appearance.branding.about.text": {
-    "label": "Muuda teksti"
-  },
-  "appearance.branding.about.image": {
-    "label": "Sea pildist"
-  },
-  "appearance.branding.about.default": {
-    "label": "Taasta vaikimisi"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Muuda teksti"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Sea pildist"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Taasta vaikimisi"
-  },
   "appearance.workspace-layout": {
     "label": "Tööala paigutus",
     "title": "Vaikimisi tööala paigutus"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Pakett"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +866,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-akna suhe väljas"
-  },
-  "appearance.branding": {
-    "label": "Bränding"
   },
   "appearance.animations-on": {
     "label": "Animatsioonid sees"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Ikoonid"
+    "label": "Ikoonid",
+    "title": "Ikooniteema"
   },
   "install.style.icons": {
     "label": "Ikoonid"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Hiina"
+  },
+  "appearance.lockscreen": {
+    "label": "Lukustuskuva"
+  },
+  "appearance.top-bar.more": {
+    "label": "Rohkem…"
+  },
+  "appearance.dock.more": {
+    "label": "Rohkem…"
+  },
+  "appearance.windows.more": {
+    "label": "Rohkem…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Rohkem…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Rohkem…"
+  },
+  "appearance.display.more": {
+    "label": "Rohkem…"
+  },
+  "appearance.more": {
+    "label": "Rohkem…"
+  },
+  "trigger.toggle.more": {
+    "label": "Rohkem…"
+  },
+  "trigger.hardware.more": {
+    "label": "Rohkem…"
+  },
+  "setup.default.more": {
+    "label": "Rohkem…"
+  },
+  "setup.plugin.more": {
+    "label": "Rohkem…"
+  },
+  "setup.security.more": {
+    "label": "Rohkem…"
+  },
+  "setup.keyboard.more": {
+    "label": "Rohkem…"
+  },
+  "setup.region.more": {
+    "label": "Rohkem…"
+  },
+  "setup.network.more": {
+    "label": "Rohkem…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Rohkem…"
+  },
+  "setup.sound.more": {
+    "label": "Rohkem…"
+  },
+  "setup.idle.more": {
+    "label": "Rohkem…"
+  },
+  "update.more": {
+    "label": "Rohkem…"
+  },
+  "appearance.dock": {
+    "label": "Dokk"
+  },
+  "appearance.dock.show": {
+    "label": "Näita dokki"
+  },
+  "appearance.dock.hide": {
+    "label": "Peida dokk"
+  },
+  "appearance.dock.position": {
+    "label": "Doki asukoht"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Alumine dokk"
+  },
+  "appearance.dock.position.left": {
+    "label": "Vasak dokk"
+  },
+  "appearance.dock.position.right": {
+    "label": "Parem dokk"
+  },
+  "appearance.dock.position.top": {
+    "label": "Ülemine dokk"
+  },
+  "appearance.dock.visibility": {
+    "label": "Doki nähtavus"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Alati nähtav"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Peidetud akende taha"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Peidetud kuni hõljumiseni"
+  },
+  "appearance.system-layout": {
+    "label": "Süsteemi paigutus",
+    "title": "Süsteemi paigutuse eelseadistus"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompaktne saar"
+  },
+  "appearance.display": {
+    "label": "Ekraan"
+  },
+  "appearance.display.scale": {
+    "label": "Skaala",
+    "title": "Ekraani skaala"
+  },
+  "appearance.display.text-size": {
+    "label": "Teksti suurus"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Väike tekst"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Vaikimisi tekst"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Suur tekst"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Suurem tekst"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi sees"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi väljas"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth sees"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth väljas"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Toiteprofiil"
+  },
+  "setup.settings": {
+    "label": "Seaded"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi võrgud"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Seadmed"
+  },
+  "setup.sound": {
+    "label": "Heli"
+  },
+  "setup.sound.outputs": {
+    "label": "Väljundid ja helitugevus"
+  },
+  "setup.sound.next-output": {
+    "label": "Järgmine väljund"
+  },
+  "setup.idle": {
+    "label": "Jõudeolek",
+    "title": "Jõudeolek ja lukustus"
+  },
+  "setup.idle.lock": {
+    "label": "Lukusta pärast"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minutit"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minutit"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minutit"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minutit"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 tund"
+  },
+  "setup.idle.screensaver": {
+    "label": "Ekraanisäästja pärast"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minutit"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Rakenduste ikoonikomplekt"
+  },
+  "appearance.icons.more": {
+    "label": "Rohkem…"
   }
 }

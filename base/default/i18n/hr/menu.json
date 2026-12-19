@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Stakleni prozori"
   },
-  "appearance.branding.screensaver": {
-    "label": "Čuvar zaslona"
-  },
-  "appearance.branding.about": {
-    "label": "O programu"
-  },
-  "appearance.branding.about.text": {
-    "label": "Uredi tekst"
-  },
-  "appearance.branding.about.image": {
-    "label": "Postavi sa slike"
-  },
-  "appearance.branding.about.default": {
-    "label": "Vrati zadano"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Uredi tekst"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Postavi sa slike"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Vrati zadano"
-  },
   "appearance.workspace-layout": {
     "label": "Raspored radnog prostora",
     "title": "Zadani raspored radnog prostora"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Paket"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Ljuska"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +866,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "Omjer jednog prozora isključen"
-  },
-  "appearance.branding": {
-    "label": "Brendiranje"
   },
   "appearance.animations-on": {
     "label": "Animacije uključene"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Ikone"
+    "label": "Ikone",
+    "title": "Tema ikona"
   },
   "install.style.icons": {
     "label": "Ikone"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Kina"
+  },
+  "appearance.lockscreen": {
+    "label": "Zaključani zaslon"
+  },
+  "appearance.top-bar.more": {
+    "label": "Više…"
+  },
+  "appearance.dock.more": {
+    "label": "Više…"
+  },
+  "appearance.windows.more": {
+    "label": "Više…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Više…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Više…"
+  },
+  "appearance.display.more": {
+    "label": "Više…"
+  },
+  "appearance.more": {
+    "label": "Više…"
+  },
+  "trigger.toggle.more": {
+    "label": "Više…"
+  },
+  "trigger.hardware.more": {
+    "label": "Više…"
+  },
+  "setup.default.more": {
+    "label": "Više…"
+  },
+  "setup.plugin.more": {
+    "label": "Više…"
+  },
+  "setup.security.more": {
+    "label": "Više…"
+  },
+  "setup.keyboard.more": {
+    "label": "Više…"
+  },
+  "setup.region.more": {
+    "label": "Više…"
+  },
+  "setup.network.more": {
+    "label": "Više…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Više…"
+  },
+  "setup.sound.more": {
+    "label": "Više…"
+  },
+  "setup.idle.more": {
+    "label": "Više…"
+  },
+  "update.more": {
+    "label": "Više…"
+  },
+  "appearance.dock": {
+    "label": "Dok"
+  },
+  "appearance.dock.show": {
+    "label": "Prikaži dok"
+  },
+  "appearance.dock.hide": {
+    "label": "Sakrij dok"
+  },
+  "appearance.dock.position": {
+    "label": "Položaj doka"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Donji dok"
+  },
+  "appearance.dock.position.left": {
+    "label": "Lijevi dok"
+  },
+  "appearance.dock.position.right": {
+    "label": "Desni dok"
+  },
+  "appearance.dock.position.top": {
+    "label": "Gornji dok"
+  },
+  "appearance.dock.visibility": {
+    "label": "Vidljivost doka"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Uvijek prikazan"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Skriven iza prozora"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Skriven do prelaska mišem"
+  },
+  "appearance.system-layout": {
+    "label": "Raspored sustava",
+    "title": "Predložak rasporeda sustava"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompaktni otok"
+  },
+  "appearance.display": {
+    "label": "Zaslon"
+  },
+  "appearance.display.scale": {
+    "label": "Mjerilo",
+    "title": "Mjerilo zaslona"
+  },
+  "appearance.display.text-size": {
+    "label": "Veličina teksta"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Mali tekst"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Zadani tekst"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Veliki tekst"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Veći tekst"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi uključen"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi isključen"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth uključen"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth isključen"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Profil napajanja"
+  },
+  "setup.settings": {
+    "label": "Postavke"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi mreže"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Uređaji"
+  },
+  "setup.sound": {
+    "label": "Zvuk"
+  },
+  "setup.sound.outputs": {
+    "label": "Izlazi i glasnoća"
+  },
+  "setup.sound.next-output": {
+    "label": "Sljedeći izlaz"
+  },
+  "setup.idle": {
+    "label": "Mirovanje",
+    "title": "Mirovanje i zaključavanje"
+  },
+  "setup.idle.lock": {
+    "label": "Zaključaj nakon"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minuta"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minuta"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minuta"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minuta"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 sat"
+  },
+  "setup.idle.screensaver": {
+    "label": "Čuvar zaslona nakon"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minute"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Skup ikona aplikacija"
+  },
+  "appearance.icons.more": {
+    "label": "Više…"
   }
 }

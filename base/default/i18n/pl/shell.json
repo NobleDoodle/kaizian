@@ -757,5 +757,9 @@
   "wifiqr.generating": "Generowanie kodu QR…",
   "wifiqr.passwordFailed": "Nie udało się odczytać hasła Wi-Fi",
   "wifiqr.scanToJoin": "Zeskanuj, aby dołączyć do tej sieci",
-  "wifiqr.showPassword": "Pokaż hasło"
+  "wifiqr.showPassword": "Pokaż hasło",
+  "bar.workspaceLayoutTiling": "Kafelki",
+  "bar.workspaceLayoutScrolling": "Przewijanie",
+  "bar.workspaceLayoutFloating": "Pływające",
+  "bar.workspaceLayoutTooltip": "%1 · kliknij, aby zmienić, prawym – domyślny"
 }

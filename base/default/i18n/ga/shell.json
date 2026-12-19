@@ -771,5 +771,9 @@
   "wifiqr.generating": "Ag giniúint cód QR…",
   "wifiqr.passwordFailed": "Níorbh fhéidir pasfhocal Wi-Fi a léamh",
   "wifiqr.scanToJoin": "Scan chun dul isteach sa líonra seo",
-  "wifiqr.showPassword": "Taispeáin pasfhocal"
+  "wifiqr.showPassword": "Taispeáin pasfhocal",
+  "bar.workspaceLayoutTiling": "Tíliú",
+  "bar.workspaceLayoutScrolling": "Scrollú",
+  "bar.workspaceLayoutFloating": "Foluaineach",
+  "bar.workspaceLayoutTooltip": "%1 · cliceáil chun athrú, deaschliceáil don réamhshocrú"
 }

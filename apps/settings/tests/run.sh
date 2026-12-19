@@ -83,6 +83,14 @@ is "one last update for both pages" 1790000000 "$(jq .updatedAt <<<"$pk")"
 is "Overview's updates" '["0.1.0-alpha","test",3,["hyprland","kaizian-hyprbars"]]' \
   "$(om overview poll | jq -c '.updates | [.version, .channel, .packages, .kaizian]')"
 om packages update; is "update runs kaizian-update" "kaizian-update" "$(launched)"
+# Overview's Dictation tile: voxtype installed but its daemon stopped (no backend chosen, or
+# the service down) is no tile, since `voxtype record toggle` would do nothing; running, it is.
+stub kaizian-cmd-present '[[ $1 == voxtype ]]'
+stub voxtype 'echo "{\"class\":\"stopped\",\"model\":\"/usr/share/voxtype/models/m.gguf\"}"'
+is "a stopped voxtype offers no Dictation tile" 0 "$(om overview poll | jq '[.toggles[] | select(.id == "dictation")] | length')"
+stub voxtype 'echo "{\"class\":\"idle\",\"model\":\"/usr/share/voxtype/models/m.gguf\"}"'
+is "a running one, off and Ready" '[false,"Ready · /usr/share/voxtype/models/m.gguf"]' "$(om overview poll | jq -c '[.toggles[] | select(.id == "dictation")][0] | [.on, .note]')"
+stub kaizian-cmd-present 'exit 1'; stub voxtype 'exit 1'
 om packages conffiles; is "conffiles looks for dpkg's copies" yes "$([[ $(launched) == *dpkg-dist*ucf-dist* ]] && echo yes)"
 om disk snapshot; is "snapshot goes through snapper and Limine" yes \
   "$([[ $(launched) == *"snapper -c root create"*"/usr/sbin/limine-snapper-sync" ]] && echo yes)"
@@ -210,6 +218,54 @@ is "dock off, bar on, the global switch untouched" "false true true" \
   "$(jq -r '[.appearance.gradientDock, .appearance.gradientBar, .appearance.gradient] | map(tostring) | join(" ")' "$sj")"
 is "accent tint off until set, then on" "false true" \
   "$(printf "%s " "$(jq -r '.appearance.gradientAccent // false' "$sj")"; om set gradient-accent true >/dev/null 2>&1; jq -r '.appearance.gradientAccent' "$sj")"
+
+echo "== Tray: the tray widget's hidden list in shell.json"
+sj="$T/home/.config/kaizian/shell.json"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tray","hidden":["old"]},{"id":"kaizian.clock"}]}}}' >"$sj"
+is "on the bar, with what it hides" '[true,["old"],[]]' "$(om state tray | jq -c '.tray | [.onBar, .hidden, .pinned]')"
+om tray hide voxtype >/dev/null; om tray hide voxtype >/dev/null
+is "hide adds the id once, beside the others" '["old","voxtype"]' "$(jq -c '.bar.layout.right[0].hidden' "$sj")"
+om tray show old >/dev/null
+is "show takes it out, and the clock entry is untouched" '[["voxtype"],{"id":"kaizian.clock"}]' "$(jq -c '[.bar.layout.right[0].hidden, .bar.layout.right[1]]' "$sj")"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.clock"}]}}}' >"$sj"
+om tray hide x 2>"$T/err"; is "no tray on the bar: refused, nothing written" "yes [{\"id\":\"kaizian.clock\"}]" \
+  "$(grep -q 'not on the bar' "$T/err" && echo yes) $(jq -c '.bar.layout.right' "$sj")"
+rm -f "$sj"
+
+echo "== Wallpaper: an image added to the theme is copied into its folder and set"
+mkdir -p "$T/home/.local/state/kaizian/current"; echo nord > "$T/home/.local/state/kaizian/current/theme.name"
+stub kaizian-theme-bg-set "printf '%s' \"\$1\" > '$T/bg-set'"
+printf 'a' > "$T/tmp/sunset.png"; printf 'b' > "$T/tmp/other/sunset.png" 2>/dev/null || { mkdir -p "$T/tmp/other"; printf 'b' > "$T/tmp/other/sunset.png"; }
+bgdir="$T/home/.config/kaizian/backgrounds/nord"
+om theme bg-add "$T/tmp/sunset.png" >/dev/null 2>&1
+is "copied into the theme's folder and set" "$bgdir/sunset.png a" "$(cat "$T/bg-set") $(cat "$bgdir/sunset.png")"
+om theme bg-add "$T/tmp/sunset.png" >/dev/null 2>&1
+is "the same image again is not copied twice" "1" "$(ls "$bgdir" | wc -l)"
+om theme bg-add "$T/tmp/other/sunset.png" >/dev/null 2>&1
+is "another image of that name gets its own" "sunset-1.png sunset.png" "$(ls "$bgdir" | sort | paste -sd' ')"
+is "and the page lists it, from the theme's slug folder" "sunset-1.png sunset.png" "$(om theme backgrounds | jq -r '.[].path | split("/") | last' | sort | paste -sd' ')"
+rm -rf "$T/home/.config/kaizian/backgrounds" "$T/bg-set" "$T/home/.local/state/kaizian/current"; rm -f "$T/bin/kaizian-theme-bg-set"
+
+echo "== Theme previews: each theme its own picture"
+# A second function named theme_slug once replaced the name-to-folder one, and every theme
+# took the current theme's preview.
+for t in nord gruvbox; do mkdir -p "$T/kaizian/themes/$t"; : > "$T/kaizian/themes/$t/colors.toml"; : > "$T/kaizian/themes/$t/preview.png"; done
+stub kaizian-theme-list 'printf "Gruvbox\nNord\n"'
+mkdir -p "$T/home/.local/state/kaizian/current"; echo gruvbox > "$T/home/.local/state/kaizian/current/theme.name"
+is "Gruvbox and Nord show their own previews" "gruvbox nord" \
+  "$(om theme list | jq -r '.[].preview | split("/") | .[-2]' | paste -sd' ')"
+rm -rf "$T/kaizian/themes" "$T/home/.local/state/kaizian/current"; rm -f "$T/bin/kaizian-theme-list"
+
+echo "== A menu group leaves out the rows the menu would hide"
+menu="$T/kaizian/default/kaizian/kaizian-menu.jsonc"; cp "$menu" "$menu.keep"
+cat >"$menu" <<'MENU'
+{ "setup.network.dns.dhcp": {"label":"DHCP","checked":"false","action":"true"},
+  "setup.network.dns.cloudflare": {"label":"Cloudflare","when":"true","checked":"true","action":"true"},
+  "setup.network.dns.alidns": {"label":"AliDNS","when":"false","checked":"false","action":"true"} }
+MENU
+is "AliDNS, hidden by its when, is no choice; Cloudflare is current" '[["dhcp","cloudflare"],"cloudflare"]' \
+  "$(om state groups 2>/dev/null | jq -c '.groups.dns | [[.items[].id], .current]')"
+mv -f "$menu.keep" "$menu"
 
 echo "== Defaults > Dictation: off with no backend file, Voxtype's files reported"
 stub kaizian-default-dictation 'exit 1'

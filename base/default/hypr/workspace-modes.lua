@@ -211,15 +211,43 @@ local function float_for_mode(windows)
   end
 end
 
+-- The zone kaizian-zones snapped a window into: its kaizian-zone-<name> tag (the
+-- kaizian-zone-saved-... tag beside it is the size it had before, not a zone).
+local ZONE_TAG = "kaizian-zone-"
+local SAVED_ZONE_TAG = "kaizian-zone-saved-"
+local function zone_tag(window)
+  for _, tag in ipairs(window.tags or {}) do
+    local plain = tag:gsub("%*$", "")
+    if plain:sub(1, #ZONE_TAG) == ZONE_TAG and plain:sub(1, #SAVED_ZONE_TAG) ~= SAVED_ZONE_TAG then
+      return plain
+    end
+  end
+  return nil
+end
+
 -- A pinned window is one the user asked to keep above everything, and tiling it
 -- would unpin it as well, so the mode leaves it be.
+--
+-- A window snapped into a zone on a floating workspace tiles too, even one that
+-- was floating before the mode (an app that floats by its own rule, or one
+-- floated with Super + T): the snap made it part of the layout, so a workspace
+-- switched to tiling or scrolling takes it in (owner, 2026-12-18). It loses the
+-- zone and keeps the size it had before it, for kaizian-zones restore. A floating
+-- window snapped on a tiled workspace never carried the floating workspace's tag,
+-- so it is left floating.
 local function tile_for_mode(window, mine)
+  local was_on_floating = o.has_tag(window, WORKSPACE_TAG)
+  local zone = was_on_floating and window.floating and zone_tag(window)
+
   set_on_floating_workspace(window, false)
 
-  if not mine[window.address] or window.pinned then
+  if window.pinned or not (mine[window.address] or zone) then
     return
   end
 
+  if zone then
+    hl.dispatch(hl.dsp.window.tag({ tag = "-" .. zone, window = window }))
+  end
   set_claimed(window, false)
   set_floating(window, false)
 end
@@ -550,6 +578,11 @@ local function titlebars()
   hl.window_rule({ match = { class = o.chromium_browsers }, ["hyprbars:no_bar"] = "csd" })
   hl.window_rule({ match = { tag = "pip" }, ["hyprbars:no_bar"] = true })
   hl.window_rule({ match = { class = "^WebcamOverlay-(small|medium|large)$" }, ["hyprbars:no_bar"] = true })
+  -- The screenshot tool's preview and pinned shots: small floating thumbnails with their own
+  -- pin and edit buttons, which a title bar with minimize and maximize only crowded.
+  hl.window_rule({ match = { class = "^kaizian-snap$" }, ["hyprbars:no_bar"] = true })
+  -- The desktop portal's file chooser and other dialogs draw their own GTK header.
+  hl.window_rule({ match = { class = "^xdg-desktop-portal-gtk$" }, ["hyprbars:no_bar"] = true })
   hl.window_rule({ match = { class = "^Hermes$", title = "^Hermes HUD$" }, ["hyprbars:no_bar"] = true })
 
   -- The titlebars draw each shape themselves, in one frame with one stroke. The

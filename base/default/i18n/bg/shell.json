@@ -729,5 +729,9 @@
   "wifiqr.generating": "Генериране на QR код…",
   "wifiqr.passwordFailed": "Не можа да се прочете Wi-Fi паролата",
   "wifiqr.scanToJoin": "Сканирай, за да се включиш в мрежата",
-  "wifiqr.showPassword": "Покажи паролата"
+  "wifiqr.showPassword": "Покажи паролата",
+  "bar.workspaceLayoutTiling": "Плочки",
+  "bar.workspaceLayoutScrolling": "Превъртане",
+  "bar.workspaceLayoutFloating": "Плаващо",
+  "bar.workspaceLayoutTooltip": "%1 · щракнете за смяна, десен бутон за подразбиране"
 }

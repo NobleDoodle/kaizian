@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Glergluggar"
   },
-  "appearance.branding.screensaver": {
-    "label": "Skjáverji"
-  },
-  "appearance.branding.about": {
-    "label": "Um"
-  },
-  "appearance.branding.about.text": {
-    "label": "Breyta texta"
-  },
-  "appearance.branding.about.image": {
-    "label": "Stilla frá mynd"
-  },
-  "appearance.branding.about.default": {
-    "label": "Endurheimta sjálfgildi"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Breyta texta"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Stilla frá mynd"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Endurheimta sjálfgildi"
-  },
   "appearance.workspace-layout": {
     "label": "Vinnusvæðaskipun",
     "title": "Sjálfgefin vinnusvæðaskipun"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Pakki"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +866,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-glugga hlutfall af"
-  },
-  "appearance.branding": {
-    "label": "Vörumerking"
   },
   "appearance.animations-on": {
     "label": "Hreyfimyndir á"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Tákn"
+    "label": "Tákn",
+    "title": "Táknmyndaþema"
   },
   "install.style.icons": {
     "label": "Tákn"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Kína"
+  },
+  "appearance.lockscreen": {
+    "label": "Læsiskjár"
+  },
+  "appearance.top-bar.more": {
+    "label": "Meira…"
+  },
+  "appearance.dock.more": {
+    "label": "Meira…"
+  },
+  "appearance.windows.more": {
+    "label": "Meira…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Meira…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Meira…"
+  },
+  "appearance.display.more": {
+    "label": "Meira…"
+  },
+  "appearance.more": {
+    "label": "Meira…"
+  },
+  "trigger.toggle.more": {
+    "label": "Meira…"
+  },
+  "trigger.hardware.more": {
+    "label": "Meira…"
+  },
+  "setup.default.more": {
+    "label": "Meira…"
+  },
+  "setup.plugin.more": {
+    "label": "Meira…"
+  },
+  "setup.security.more": {
+    "label": "Meira…"
+  },
+  "setup.keyboard.more": {
+    "label": "Meira…"
+  },
+  "setup.region.more": {
+    "label": "Meira…"
+  },
+  "setup.network.more": {
+    "label": "Meira…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Meira…"
+  },
+  "setup.sound.more": {
+    "label": "Meira…"
+  },
+  "setup.idle.more": {
+    "label": "Meira…"
+  },
+  "update.more": {
+    "label": "Meira…"
+  },
+  "appearance.dock": {
+    "label": "Bryggja"
+  },
+  "appearance.dock.show": {
+    "label": "Sýna bryggju"
+  },
+  "appearance.dock.hide": {
+    "label": "Fela bryggju"
+  },
+  "appearance.dock.position": {
+    "label": "Staðsetja bryggju"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Neðsta bryggja"
+  },
+  "appearance.dock.position.left": {
+    "label": "Vinstri bryggja"
+  },
+  "appearance.dock.position.right": {
+    "label": "Hægri bryggja"
+  },
+  "appearance.dock.position.top": {
+    "label": "Efsta bryggja"
+  },
+  "appearance.dock.visibility": {
+    "label": "Sýnileiki bryggju"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Alltaf sýnileg"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Falin bak við glugga"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Falin þar til bent er"
+  },
+  "appearance.system-layout": {
+    "label": "Kerfisskipan",
+    "title": "Forstilling kerfisskipanar"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Þétt eyja"
+  },
+  "appearance.display": {
+    "label": "Skjár"
+  },
+  "appearance.display.scale": {
+    "label": "Kvarði",
+    "title": "Skjákvarði"
+  },
+  "appearance.display.text-size": {
+    "label": "Textastærð"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Lítill texti"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Sjálfgefinn texti"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Stór texti"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Stærri texti"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi á"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi af"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth á"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth af"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Orkusnið"
+  },
+  "setup.settings": {
+    "label": "Stillingar"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi-net"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Tæki"
+  },
+  "setup.sound": {
+    "label": "Hljóð"
+  },
+  "setup.sound.outputs": {
+    "label": "Úttök og hljóðstyrkur"
+  },
+  "setup.sound.next-output": {
+    "label": "Næsta úttak"
+  },
+  "setup.idle": {
+    "label": "Aðgerðaleysi",
+    "title": "Aðgerðaleysi og læsing"
+  },
+  "setup.idle.lock": {
+    "label": "Læsa eftir"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 mínútur"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 mínútur"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 mínútur"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 mínútur"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 klukkustund"
+  },
+  "setup.idle.screensaver": {
+    "label": "Skjáverji eftir"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 mínútur"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Táknmyndasett forrita"
+  },
+  "appearance.icons.more": {
+    "label": "Meira…"
   }
 }

@@ -82,9 +82,18 @@ themes_list() {
 # in force is read off the symlink rather than matched by name —
 # `kaizian-theme-bg-current` prints a prettified title, which is a string to
 # show a person, not a key to compare paths against.
+# The theme's slug (gruvbox), as kaizian-theme-bg-next and kaizian-theme-bg-install name its
+# folder; kaizian-theme-current prints the name for people (Gruvbox), and the folders read
+# by it were never the ones those commands use.
+current_theme_slug() {
+  local name
+  name=$(cat "$HOME_DIR/.local/state/kaizian/current/theme.name" 2>/dev/null)
+  [[ $name =~ ^[a-z0-9][a-z0-9._-]*$ ]] && printf '%s\n' "$name"
+}
+
 themes_backgrounds() {
   local theme mine theirs current files
-  theme=$(capture kaizian-theme-current)
+  theme=$(current_theme_slug)
   mine="$HOME_DIR/.config/kaizian/backgrounds/$theme"
   theirs="$HOME_DIR/.local/state/kaizian/current/theme/backgrounds"
   current=$(readlink -f "$HOME_DIR/.local/state/kaizian/current/background" 2>/dev/null)
@@ -111,6 +120,31 @@ themes_cmd() {
       [[ -n ${2:-} ]] || die "no background given"
       [[ -f $2 ]] || die "no such image"
       kaizian-theme-bg-set "$2" >/dev/null 2>&1 || die "could not set the background" ;;
+    # Picks an image in the desktop's file chooser (the portal's, the GTK dialog), starting in
+    # Pictures, and prints its path; prints nothing when it is cancelled.
+    bg-pick)
+      local start="$HOME_DIR/Pictures"
+      [[ -d $start ]] || start=$HOME_DIR
+      /usr/bin/python3 -I "$OMACONTROL_LIB/pick_image.py" "Add a wallpaper to this theme" "$start" 2>/dev/null || true ;;
+    # Copies an image into this theme's own wallpaper folder (~/.config/kaizian/backgrounds/
+    # <theme>, which the theme's wallpaper list and "next background" read) and sets it.
+    bg-add)
+      [[ -n ${2:-} && -f $2 ]] || die "no such image"
+      local theme dir name dest n=1
+      theme=$(current_theme_slug)
+      [[ -n $theme ]] || die "no theme in force"
+      dir="$HOME_DIR/.config/kaizian/backgrounds/$theme"
+      mkdir -p "$dir" || die "could not make $dir"
+      name=$(basename -- "$2")
+      dest="$dir/$name"
+      if [[ -e $dest ]] && ! cmp -s "$2" "$dest"; then
+        while [[ -e $dir/${name%.*}-$n.${name##*.} ]]; do n=$((n + 1)); done
+        dest="$dir/${name%.*}-$n.${name##*.}"
+      fi
+      [[ -e $dest ]] || cp -- "$2" "$dest" || die "could not copy the image"
+      kaizian-theme-bg-set "$dest" >/dev/null 2>&1 || die "could not set the background" ;;
+    # Opens this theme's own wallpaper folder in the file manager.
+    bg-folder) setsid -f kaizian-theme-bg-install >/dev/null 2>&1 ;;
     *) die "unknown theme action '$action'" ;;
   esac
 }

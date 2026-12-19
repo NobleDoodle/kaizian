@@ -93,4 +93,5 @@ printf 'o.workspace_mode({ default = "%s" })\n' "$1" >"$DEFAULT_FILE"
 
 kaizian-restart-hyprctl
 kaizian-shell -q kaizian.workspaces refresh
+kaizian-shell -q kaizian.workspace-layout refresh
 notify_layout "$MESSAGE"

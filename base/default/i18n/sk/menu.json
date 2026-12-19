@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Sklenené okná"
   },
-  "appearance.branding.screensaver": {
-    "label": "Šetrič obrazovky"
-  },
-  "appearance.branding.about": {
-    "label": "Informácie"
-  },
-  "appearance.branding.about.text": {
-    "label": "Upraviť text"
-  },
-  "appearance.branding.about.image": {
-    "label": "Nastaviť z obrázka"
-  },
-  "appearance.branding.about.default": {
-    "label": "Obnoviť predvolené"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Upraviť text"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Nastaviť z obrázka"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Obnoviť predvolené"
-  },
   "appearance.workspace-layout": {
     "label": "Rozloženie plôch",
     "title": "Predvolené rozloženie plôch"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Balíček"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +866,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "Vypnúť pomer pre 1 okno"
-  },
-  "appearance.branding": {
-    "label": "Branding"
   },
   "appearance.animations-on": {
     "label": "Zapnúť animácie"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Ikony"
+    "label": "Ikony",
+    "title": "Motív ikon"
   },
   "install.style.icons": {
     "label": "Ikony"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Čína"
+  },
+  "appearance.lockscreen": {
+    "label": "Uzamknutá obrazovka"
+  },
+  "appearance.top-bar.more": {
+    "label": "Viac…"
+  },
+  "appearance.dock.more": {
+    "label": "Viac…"
+  },
+  "appearance.windows.more": {
+    "label": "Viac…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Viac…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Viac…"
+  },
+  "appearance.display.more": {
+    "label": "Viac…"
+  },
+  "appearance.more": {
+    "label": "Viac…"
+  },
+  "trigger.toggle.more": {
+    "label": "Viac…"
+  },
+  "trigger.hardware.more": {
+    "label": "Viac…"
+  },
+  "setup.default.more": {
+    "label": "Viac…"
+  },
+  "setup.plugin.more": {
+    "label": "Viac…"
+  },
+  "setup.security.more": {
+    "label": "Viac…"
+  },
+  "setup.keyboard.more": {
+    "label": "Viac…"
+  },
+  "setup.region.more": {
+    "label": "Viac…"
+  },
+  "setup.network.more": {
+    "label": "Viac…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Viac…"
+  },
+  "setup.sound.more": {
+    "label": "Viac…"
+  },
+  "setup.idle.more": {
+    "label": "Viac…"
+  },
+  "update.more": {
+    "label": "Viac…"
+  },
+  "appearance.dock": {
+    "label": "Dok"
+  },
+  "appearance.dock.show": {
+    "label": "Zobraziť dok"
+  },
+  "appearance.dock.hide": {
+    "label": "Skryť dok"
+  },
+  "appearance.dock.position": {
+    "label": "Poloha doku"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dok dole"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dok vľavo"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dok vpravo"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dok hore"
+  },
+  "appearance.dock.visibility": {
+    "label": "Viditeľnosť doku"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Vždy zobrazený"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Skrytý za oknami"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Skrytý do prejdenia myšou"
+  },
+  "appearance.system-layout": {
+    "label": "Rozloženie systému",
+    "title": "Predvoľba rozloženia systému"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompaktný ostrov"
+  },
+  "appearance.display": {
+    "label": "Displej"
+  },
+  "appearance.display.scale": {
+    "label": "Mierka",
+    "title": "Mierka displeja"
+  },
+  "appearance.display.text-size": {
+    "label": "Veľkosť textu"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Malý text"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Predvolený text"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Veľký text"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Väčší text"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Zapnúť Wi-Fi"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Vypnúť Wi-Fi"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Zapnúť Bluetooth"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Vypnúť Bluetooth"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Profil napájania"
+  },
+  "setup.settings": {
+    "label": "Nastavenia"
+  },
+  "setup.network.wifi": {
+    "label": "Siete Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Zariadenia"
+  },
+  "setup.sound": {
+    "label": "Zvuk"
+  },
+  "setup.sound.outputs": {
+    "label": "Výstupy a hlasitosť"
+  },
+  "setup.sound.next-output": {
+    "label": "Ďalší výstup"
+  },
+  "setup.idle": {
+    "label": "Nečinnosť",
+    "title": "Nečinnosť a zamykanie"
+  },
+  "setup.idle.lock": {
+    "label": "Zamknúť po"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minútach"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minútach"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minútach"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minútach"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 hodine"
+  },
+  "setup.idle.screensaver": {
+    "label": "Šetrič po"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minútach"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Sada ikon aplikácií"
+  },
+  "appearance.icons.more": {
+    "label": "Viac…"
   }
 }

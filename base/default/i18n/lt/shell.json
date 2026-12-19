@@ -743,5 +743,9 @@
   "wifiqr.generating": "Kuriamas QR kodas…",
   "wifiqr.passwordFailed": "Nepavyko nuskaityti Wi-Fi slaptažodžio",
   "wifiqr.scanToJoin": "Nuskaitykite, kad prisijungtumėte prie tinklo",
-  "wifiqr.showPassword": "Rodyti slaptažodį"
+  "wifiqr.showPassword": "Rodyti slaptažodį",
+  "bar.workspaceLayoutTiling": "Plytelės",
+  "bar.workspaceLayoutScrolling": "Slinkimas",
+  "bar.workspaceLayoutFloating": "Plūduriuojantys",
+  "bar.workspaceLayoutTooltip": "%1 · spustelėkite, kad pakeistumėte, dešiniuoju – numatytasis"
 }

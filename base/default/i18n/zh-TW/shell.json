@@ -715,5 +715,9 @@
   "wifiqr.generating": "產生 QR 碼中…",
   "wifiqr.passwordFailed": "無法讀取 Wi-Fi 密碼",
   "wifiqr.scanToJoin": "掃描加入此網路",
-  "wifiqr.showPassword": "顯示密碼"
+  "wifiqr.showPassword": "顯示密碼",
+  "bar.workspaceLayoutTiling": "平鋪",
+  "bar.workspaceLayoutScrolling": "捲動",
+  "bar.workspaceLayoutFloating": "浮動",
+  "bar.workspaceLayoutTooltip": "%1 · 按一下切換，按右鍵設定預設"
 }

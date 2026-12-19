@@ -743,5 +743,9 @@
   "wifiqr.generating": "Генерисање QR кода…",
   "wifiqr.passwordFailed": "Није могуће прочитати Wi-Fi лозинку",
   "wifiqr.scanToJoin": "Скенирајте за придруживање овој мрежи",
-  "wifiqr.showPassword": "Прикажи лозинку"
+  "wifiqr.showPassword": "Прикажи лозинку",
+  "bar.workspaceLayoutTiling": "Плочице",
+  "bar.workspaceLayoutScrolling": "Померање",
+  "bar.workspaceLayoutFloating": "Плутајући",
+  "bar.workspaceLayoutTooltip": "%1 · кликните за промену, десни клик за подразумевано"
 }

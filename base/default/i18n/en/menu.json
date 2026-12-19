@@ -71,7 +71,8 @@
     "label": "Keybindings"
   },
   "learn.kaizian": {
-    "label": "Kaizian"
+    "label": "Kaizian User Guide",
+    "description": "Keybindings, defaults and where every setting lives"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -89,7 +90,8 @@
     "label": "Font"
   },
   "appearance.icons": {
-    "label": "Icons"
+    "label": "Icons",
+    "title": "Icon Theme"
   },
   "appearance.top-bar": {
     "label": "Menu Bar"
@@ -219,33 +221,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-Window Ratio Off"
-  },
-  "appearance.branding": {
-    "label": "Branding"
-  },
-  "appearance.branding.screensaver": {
-    "label": "Screensaver"
-  },
-  "appearance.branding.about": {
-    "label": "About"
-  },
-  "appearance.branding.about.text": {
-    "label": "Edit Text"
-  },
-  "appearance.branding.about.image": {
-    "label": "Set From Image"
-  },
-  "appearance.branding.about.default": {
-    "label": "Restore Default"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Edit Text"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Set From Image"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Restore Default"
   },
   "appearance.workspace-layout": {
     "label": "Workspace Layout",
@@ -625,12 +600,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Package"
   },
@@ -670,8 +639,12 @@
   "install.style.font": {
     "label": "Font"
   },
-  "install.style.font.cascadia": {},
-  "install.style.font.fira": {},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
   "install.gaming": {
     "label": "Gaming"
   },
@@ -716,6 +689,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -786,7 +762,9 @@
   "install.ai.cli.freebuff": {
     "label": "Freebuff"
   },
-  "install.ai.cli.grok": {},
+  "install.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
   "install.ai.cli.kilo": {
     "label": "Kilo"
   },
@@ -1001,6 +979,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.hex": {
     "label": "Hex"
   },
@@ -1043,7 +1024,9 @@
   "remove.ai.cli.freebuff": {
     "label": "Freebuff"
   },
-  "remove.ai.cli.grok": {},
+  "remove.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
   "remove.ai.cli.kilo": {
     "label": "Kilo"
   },
@@ -1204,17 +1187,11 @@
   "update.process.browser": {
     "label": "Browser"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -1233,5 +1210,335 @@
   },
   "update.hardware.trackpad": {
     "label": "Trackpad"
+  },
+  "system.factory-restore": {
+    "label": "Factory Restore",
+    "description": "Back to the fresh install: deletes everything since"
+  },
+  "appearance.lockscreen": {
+    "label": "Lock Screen",
+    "description": "Design, clock, blur and security of the lock screen"
+  },
+  "appearance.top-bar.more": {
+    "label": "More…",
+    "description": "Every bar setting, in Settings"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Show Dock"
+  },
+  "appearance.dock.hide": {
+    "label": "Hide Dock"
+  },
+  "appearance.dock.position": {
+    "label": "Position Dock"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Bottom Dock"
+  },
+  "appearance.dock.position.left": {
+    "label": "Left Dock"
+  },
+  "appearance.dock.position.right": {
+    "label": "Right Dock"
+  },
+  "appearance.dock.position.top": {
+    "label": "Top Dock"
+  },
+  "appearance.dock.visibility": {
+    "label": "Dock Visibility"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Always Shown"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Hidden Behind Windows"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Hidden Until Hovered"
+  },
+  "appearance.dock.more": {
+    "label": "More…",
+    "description": "Dock icons, size and pinned apps, in Settings"
+  },
+  "appearance.windows.more": {
+    "label": "More…",
+    "description": "Borders, gaps, opacity and title bars, in Settings"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "More…",
+    "description": "Per-workspace layouts and their keys, in Settings"
+  },
+  "appearance.system-layout": {
+    "label": "System Layout",
+    "title": "System Layout Preset"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian",
+    "description": "Floating top bar, no dock"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS",
+    "description": "Top bar, bottom floating dock"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11",
+    "description": "Bottom bar, centered apps"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu",
+    "description": "Top bar, left vertical dock"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary",
+    "description": "Minimal top bar, centered dock"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS",
+    "description": "Bottom shelf, centered apps"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Compact Island",
+    "description": "Centered floating bottom island"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon",
+    "description": "Bottom panel with window labels"
+  },
+  "appearance.system-layout.more": {
+    "label": "More…",
+    "description": "Presets, the dock and the taskbar, in Settings"
+  },
+  "appearance.display": {
+    "label": "Display"
+  },
+  "appearance.display.scale": {
+    "label": "Scale",
+    "title": "Display Scale"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.display.text-size": {
+    "label": "Text Size"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Small Text",
+    "description": "10 px"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Default Text",
+    "description": "12 px"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Large Text",
+    "description": "14 px"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Larger Text",
+    "description": "16 px"
+  },
+  "appearance.display.more": {
+    "label": "More…",
+    "description": "Resolution, arrangement, rotation and brightness, in Settings"
+  },
+  "appearance.more": {
+    "label": "More…",
+    "description": "Theme, icons, font and wallpaper, in Settings"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi On"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi Off"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth On"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth Off"
+  },
+  "trigger.toggle.more": {
+    "label": "More…",
+    "description": "The daily switches, on Settings' Overview"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Power Profile"
+  },
+  "trigger.hardware.more": {
+    "label": "More…",
+    "description": "Battery, power profiles and health, in Settings"
+  },
+  "setup.settings": {
+    "label": "Settings",
+    "description": "Every setting, in one window"
+  },
+  "setup.default.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "setup.default.dictation.off": {
+    "label": "Off"
+  },
+  "setup.default.files": {
+    "label": "File manager",
+    "title": "Default File Manager"
+  },
+  "setup.default.more": {
+    "label": "More…",
+    "description": "Default apps and what opens each file, in Settings"
+  },
+  "setup.default.files.nautilus": {
+    "label": "Nautilus"
+  },
+  "setup.default.files.flea": {
+    "label": "Flea"
+  },
+  "setup.default.files.dolphin": {
+    "label": "Dolphin"
+  },
+  "setup.default.files.strata": {
+    "label": "Strata"
+  },
+  "setup.default.files.yazi": {
+    "label": "Yazi"
+  },
+  "setup.plugin.more": {
+    "label": "More…",
+    "description": "Installed plugins and their updates, in Settings"
+  },
+  "setup.security.more": {
+    "label": "More…",
+    "description": "Sign-in, firewall and open ports, in Settings"
+  },
+  "setup.keyboard.more": {
+    "label": "More…",
+    "description": "Layouts, repeat rate and keybindings, in Settings"
+  },
+  "setup.region.more": {
+    "label": "More…",
+    "description": "Date, time and time zone, in Settings"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi Networks",
+    "description": "Join a network, see the connection"
+  },
+  "setup.network.more": {
+    "label": "More…",
+    "description": "Connection, signal, band, DNS and hosts, in Settings"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Devices",
+    "description": "Connect, pair and forget"
+  },
+  "setup.bluetooth.more": {
+    "label": "More…",
+    "description": "Paired and nearby devices, in Settings"
+  },
+  "setup.sound": {
+    "label": "Sound"
+  },
+  "setup.sound.outputs": {
+    "label": "Outputs and Volume"
+  },
+  "setup.sound.next-output": {
+    "label": "Next Output"
+  },
+  "setup.sound.more": {
+    "label": "More…",
+    "description": "Outputs, inputs, volume and mute, in Settings"
+  },
+  "setup.idle": {
+    "label": "Idle",
+    "title": "Idle and Lock"
+  },
+  "setup.idle.lock": {
+    "label": "Lock After"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minutes"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minutes"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minutes"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minutes"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 hour"
+  },
+  "setup.idle.screensaver": {
+    "label": "Screensaver After"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minutes"
+  },
+  "setup.idle.screensaver.5": {
+    "label": "5 minutes"
+  },
+  "setup.idle.screensaver.10": {
+    "label": "10 minutes"
+  },
+  "setup.idle.screensaver.30": {
+    "label": "30 minutes"
+  },
+  "setup.idle.more": {
+    "label": "More…",
+    "description": "Timing to the minute, in Settings"
+  },
+  "install.style.font.hack": {
+    "label": "Hack"
+  },
+  "install.style.font.plex": {
+    "label": "IBM Plex Mono"
+  },
+  "install.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "remove.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "update.more": {
+    "label": "More…",
+    "description": "What is installed and what is waiting, in Settings"
+  },
+  "update.channel.test": {
+    "label": "Test"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "App Icon Set",
+    "description": "Papercraft, Arcade or each app's own icon, drawn in the theme's colors"
+  },
+  "appearance.icons.more": {
+    "label": "More…",
+    "description": "Icon theme, folder color and covers, in Settings"
   }
 }

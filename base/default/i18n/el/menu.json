@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Γυάλινα παράθυρα"
   },
-  "appearance.branding.screensaver": {
-    "label": "Προφύλαξη οθόνης"
-  },
-  "appearance.branding.about": {
-    "label": "Σχετικά"
-  },
-  "appearance.branding.about.text": {
-    "label": "Επεξεργασία κειμένου"
-  },
-  "appearance.branding.about.image": {
-    "label": "Ορισμός από εικόνα"
-  },
-  "appearance.branding.about.default": {
-    "label": "Επαναφορά προεπιλογής"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Επεξεργασία κειμένου"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Ορισμός από εικόνα"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Επαναφορά προεπιλογής"
-  },
   "appearance.workspace-layout": {
     "label": "Διάταξη χώρου",
     "title": "Προεπιλεγμένη διάταξη χώρου"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Πακέτο"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -938,9 +908,6 @@
   "appearance.windows.one-window-ratio-off": {
     "label": "Αναλογία 1 παραθύρου ανενεργή"
   },
-  "appearance.branding": {
-    "label": "Επωνυμία"
-  },
   "appearance.animations-on": {
     "label": "Κινήσεις ενεργές"
   },
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Εικονίδια"
+    "label": "Εικονίδια",
+    "title": "Θέμα εικονιδίων"
   },
   "install.style.icons": {
     "label": "Εικονίδια"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Κίνα"
+  },
+  "appearance.lockscreen": {
+    "label": "Οθόνη κλειδώματος"
+  },
+  "appearance.top-bar.more": {
+    "label": "Περισσότερα…"
+  },
+  "appearance.dock.more": {
+    "label": "Περισσότερα…"
+  },
+  "appearance.windows.more": {
+    "label": "Περισσότερα…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Περισσότερα…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Περισσότερα…"
+  },
+  "appearance.display.more": {
+    "label": "Περισσότερα…"
+  },
+  "appearance.more": {
+    "label": "Περισσότερα…"
+  },
+  "trigger.toggle.more": {
+    "label": "Περισσότερα…"
+  },
+  "trigger.hardware.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.default.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.plugin.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.security.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.keyboard.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.region.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.network.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.sound.more": {
+    "label": "Περισσότερα…"
+  },
+  "setup.idle.more": {
+    "label": "Περισσότερα…"
+  },
+  "update.more": {
+    "label": "Περισσότερα…"
+  },
+  "appearance.dock": {
+    "label": "Dock"
+  },
+  "appearance.dock.show": {
+    "label": "Εμφάνιση dock"
+  },
+  "appearance.dock.hide": {
+    "label": "Απόκρυψη dock"
+  },
+  "appearance.dock.position": {
+    "label": "Θέση dock"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Κάτω dock"
+  },
+  "appearance.dock.position.left": {
+    "label": "Αριστερό dock"
+  },
+  "appearance.dock.position.right": {
+    "label": "Δεξί dock"
+  },
+  "appearance.dock.position.top": {
+    "label": "Πάνω dock"
+  },
+  "appearance.dock.visibility": {
+    "label": "Ορατότητα dock"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Πάντα ορατό"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Κρυμμένο πίσω από παράθυρα"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Κρυμμένο μέχρι να το δείξετε"
+  },
+  "appearance.system-layout": {
+    "label": "Διάταξη συστήματος",
+    "title": "Προρύθμιση διάταξης συστήματος"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Συμπαγής νησίδα"
+  },
+  "appearance.display": {
+    "label": "Οθόνη"
+  },
+  "appearance.display.scale": {
+    "label": "Κλίμακα",
+    "title": "Κλίμακα οθόνης"
+  },
+  "appearance.display.text-size": {
+    "label": "Μέγεθος κειμένου"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Μικρό κείμενο"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Προεπιλεγμένο κείμενο"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Μεγάλο κείμενο"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Μεγαλύτερο κείμενο"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi ενεργό"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi ανενεργό"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth ενεργό"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth ανενεργό"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Προφίλ ενέργειας"
+  },
+  "setup.settings": {
+    "label": "Ρυθμίσεις"
+  },
+  "setup.network.wifi": {
+    "label": "Δίκτυα Wi-Fi"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Συσκευές"
+  },
+  "setup.sound": {
+    "label": "Ήχος"
+  },
+  "setup.sound.outputs": {
+    "label": "Έξοδοι και ένταση"
+  },
+  "setup.sound.next-output": {
+    "label": "Επόμενη έξοδος"
+  },
+  "setup.idle": {
+    "label": "Αδράνεια",
+    "title": "Αδράνεια και κλείδωμα"
+  },
+  "setup.idle.lock": {
+    "label": "Κλείδωμα μετά από"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 λεπτά"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 λεπτά"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 λεπτά"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 λεπτά"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 ώρα"
+  },
+  "setup.idle.screensaver": {
+    "label": "Προφύλαξη οθόνης μετά από"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 λεπτά"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Σετ εικονιδίων εφαρμογών"
+  },
+  "appearance.icons.more": {
+    "label": "Περισσότερα…"
   }
 }

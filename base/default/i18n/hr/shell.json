@@ -743,5 +743,9 @@
   "wifiqr.generating": "Izrada QR koda…",
   "wifiqr.passwordFailed": "Nije bilo moguće pročitati Wi-Fi lozinku",
   "wifiqr.scanToJoin": "Skenirajte za pridruživanje ovoj mreži",
-  "wifiqr.showPassword": "Prikaži lozinku"
+  "wifiqr.showPassword": "Prikaži lozinku",
+  "bar.workspaceLayoutTiling": "Popločavanje",
+  "bar.workspaceLayoutScrolling": "Pomicanje",
+  "bar.workspaceLayoutFloating": "Plutanje",
+  "bar.workspaceLayoutTooltip": "%1 · kliknite za promjenu, desni klik za zadano"
 }

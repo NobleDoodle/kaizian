@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "கண்ணாடி சாளரங்கள்"
   },
-  "appearance.branding.screensaver": {
-    "label": "திரைசேமிப்பு"
-  },
-  "appearance.branding.about": {
-    "label": "பற்றி"
-  },
-  "appearance.branding.about.text": {
-    "label": "உரையைத் திருத்து"
-  },
-  "appearance.branding.about.image": {
-    "label": "படத்திலிருந்து அமை"
-  },
-  "appearance.branding.about.default": {
-    "label": "இயல்புநிலையை மீட்டமை"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "உரையைத் திருத்து"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "படத்திலிருந்து அமை"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "இயல்புநிலையை மீட்டமை"
-  },
   "appearance.workspace-layout": {
     "label": "பணியிட அமைப்பு",
     "title": "இயல்புநிலை பணியிட அமைப்பு"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "தொகுப்பு"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Shell"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -887,9 +857,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-சாளர விகிதம் முடக்கு"
-  },
-  "appearance.branding": {
-    "label": "பிராண்டிங்"
   },
   "appearance.animations-on": {
     "label": "அனிமேஷன்கள் இயக்கு"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "ஐகான்கள்"
+    "label": "ஐகான்கள்",
+    "title": "சின்ன கருப்பொருள்"
   },
   "install.style.icons": {
     "label": "ஐகான்கள்"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "சீனா"
+  },
+  "appearance.lockscreen": {
+    "label": "பூட்டுத் திரை"
+  },
+  "appearance.top-bar.more": {
+    "label": "மேலும்…"
+  },
+  "appearance.dock.more": {
+    "label": "மேலும்…"
+  },
+  "appearance.windows.more": {
+    "label": "மேலும்…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "மேலும்…"
+  },
+  "appearance.system-layout.more": {
+    "label": "மேலும்…"
+  },
+  "appearance.display.more": {
+    "label": "மேலும்…"
+  },
+  "appearance.more": {
+    "label": "மேலும்…"
+  },
+  "trigger.toggle.more": {
+    "label": "மேலும்…"
+  },
+  "trigger.hardware.more": {
+    "label": "மேலும்…"
+  },
+  "setup.default.more": {
+    "label": "மேலும்…"
+  },
+  "setup.plugin.more": {
+    "label": "மேலும்…"
+  },
+  "setup.security.more": {
+    "label": "மேலும்…"
+  },
+  "setup.keyboard.more": {
+    "label": "மேலும்…"
+  },
+  "setup.region.more": {
+    "label": "மேலும்…"
+  },
+  "setup.network.more": {
+    "label": "மேலும்…"
+  },
+  "setup.bluetooth.more": {
+    "label": "மேலும்…"
+  },
+  "setup.sound.more": {
+    "label": "மேலும்…"
+  },
+  "setup.idle.more": {
+    "label": "மேலும்…"
+  },
+  "update.more": {
+    "label": "மேலும்…"
+  },
+  "appearance.dock": {
+    "label": "டாக்"
+  },
+  "appearance.dock.show": {
+    "label": "டாக்கைக் காட்டு"
+  },
+  "appearance.dock.hide": {
+    "label": "டாக்கை மறை"
+  },
+  "appearance.dock.position": {
+    "label": "டாக் நிலை"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "கீழ் டாக்"
+  },
+  "appearance.dock.position.left": {
+    "label": "இடது டாக்"
+  },
+  "appearance.dock.position.right": {
+    "label": "வலது டாக்"
+  },
+  "appearance.dock.position.top": {
+    "label": "மேல் டாக்"
+  },
+  "appearance.dock.visibility": {
+    "label": "டாக் தெரிவுநிலை"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "எப்போதும் காட்டு"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "சாளரங்களுக்குப் பின் மறை"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "சுட்டும் வரை மறை"
+  },
+  "appearance.system-layout": {
+    "label": "கணினி அமைப்பு",
+    "title": "கணினி அமைப்பு முன்னமைவு"
+  },
+  "appearance.system-layout.compact": {
+    "label": "சுருக்கத் தீவு"
+  },
+  "appearance.display": {
+    "label": "காட்சி"
+  },
+  "appearance.display.scale": {
+    "label": "அளவுமாற்றம்",
+    "title": "காட்சி அளவுமாற்றம்"
+  },
+  "appearance.display.text-size": {
+    "label": "உரை அளவு"
+  },
+  "appearance.display.text-size.small": {
+    "label": "சிறிய உரை"
+  },
+  "appearance.display.text-size.default": {
+    "label": "இயல்புநிலை உரை"
+  },
+  "appearance.display.text-size.large": {
+    "label": "பெரிய உரை"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "இன்னும் பெரிய உரை"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi இயக்கு"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi முடக்கு"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth இயக்கு"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth முடக்கு"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "மின்சக்தி சுயவிவரம்"
+  },
+  "setup.settings": {
+    "label": "அமைப்புகள்"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi பிணையங்கள்"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "சாதனங்கள்"
+  },
+  "setup.sound": {
+    "label": "ஒலி"
+  },
+  "setup.sound.outputs": {
+    "label": "வெளியீடுகளும் ஒலியளவும்"
+  },
+  "setup.sound.next-output": {
+    "label": "அடுத்த வெளியீடு"
+  },
+  "setup.idle": {
+    "label": "செயலற்ற நிலை",
+    "title": "செயலற்ற நிலையும் பூட்டும்"
+  },
+  "setup.idle.lock": {
+    "label": "இதற்குப் பிறகு பூட்டு"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 நிமிடங்கள்"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 நிமிடங்கள்"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 நிமிடங்கள்"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 நிமிடங்கள்"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 மணிநேரம்"
+  },
+  "setup.idle.screensaver": {
+    "label": "இதற்குப் பிறகு திரைசேமிப்பு"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 நிமிடங்கள்"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "பயன்பாட்டு சின்னத் தொகுப்பு"
+  },
+  "appearance.icons.more": {
+    "label": "மேலும்…"
   }
 }

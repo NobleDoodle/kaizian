@@ -729,5 +729,9 @@
   "wifiqr.generating": "Luodaan QR-koodia…",
   "wifiqr.passwordFailed": "Wi-Fi-salasanaa ei voitu lukea",
   "wifiqr.scanToJoin": "Liity verkkoon skannaamalla",
-  "wifiqr.showPassword": "Näytä salasana"
+  "wifiqr.showPassword": "Näytä salasana",
+  "bar.workspaceLayoutTiling": "Laatoitus",
+  "bar.workspaceLayoutScrolling": "Vieritys",
+  "bar.workspaceLayoutFloating": "Kelluva",
+  "bar.workspaceLayoutTooltip": "%1 · vaihda napsauttamalla, oletus hiiren oikealla"
 }

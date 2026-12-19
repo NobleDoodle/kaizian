@@ -729,5 +729,9 @@
   "wifiqr.generating": "Δημιουργία κωδικού QR…",
   "wifiqr.passwordFailed": "Δεν ήταν δυνατή η ανάγνωση του κωδικού Wi-Fi",
   "wifiqr.scanToJoin": "Σάρωσε για σύνδεση σε αυτό το δίκτυο",
-  "wifiqr.showPassword": "Εμφάνιση κωδικού"
+  "wifiqr.showPassword": "Εμφάνιση κωδικού",
+  "bar.workspaceLayoutTiling": "Πλακιδωτή",
+  "bar.workspaceLayoutScrolling": "Κύλιση",
+  "bar.workspaceLayoutFloating": "Αιωρούμενα",
+  "bar.workspaceLayoutTooltip": "%1 · κλικ για αλλαγή, δεξί κλικ για την προεπιλογή"
 }

@@ -125,3 +125,8 @@ end
 -- Every other window has one, browsers too, so that all can be moved and closed the same way.
 -- Picture-in-picture stays bare.
 hl.window_rule({ match = { tag = "pip" }, ["hyprbars:no_bar"] = true })
+-- The screenshot tool's preview and pinned shots: small floating thumbnails with pin and edit
+-- buttons of their own, which a bar with minimize and maximize only crowded.
+hl.window_rule({ match = { class = "^kaizian-snap$" }, ["hyprbars:no_bar"] = true })
+-- The desktop portal's file chooser and other dialogs draw their own GTK header.
+hl.window_rule({ match = { class = "^xdg-desktop-portal-gtk$" }, ["hyprbars:no_bar"] = true })

@@ -182,30 +182,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Stikliniai langai"
   },
-  "appearance.branding.screensaver": {
-    "label": "Ekrano užsklanda"
-  },
-  "appearance.branding.about": {
-    "label": "Apie"
-  },
-  "appearance.branding.about.text": {
-    "label": "Redaguoti tekstą"
-  },
-  "appearance.branding.about.image": {
-    "label": "Nustatyti iš paveikslėlio"
-  },
-  "appearance.branding.about.default": {
-    "label": "Atkurti numatytąjį"
-  },
-  "appearance.branding.screensaver.text": {
-    "label": "Redaguoti tekstą"
-  },
-  "appearance.branding.screensaver.image": {
-    "label": "Nustatyti iš paveikslėlio"
-  },
-  "appearance.branding.screensaver.default": {
-    "label": "Atkurti numatytąjį"
-  },
   "appearance.workspace-layout": {
     "label": "Darbo srities išdėstymas",
     "title": "Numatytasis darbo srities išdėstymas"
@@ -466,12 +442,6 @@
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
-  "setup.config.hyprsunset": {
-    "label": "Hyprsunset"
-  },
-  "setup.config.xcompose": {
-    "label": "XCompose"
-  },
   "install.package": {
     "label": "Paketas"
   },
@@ -539,6 +509,9 @@
   },
   "install.service.microsoft": {
     "label": "Microsoft"
+  },
+  "install.service.tailscale": {
+    "label": "Tailscale"
   },
   "install.editor.vscode": {
     "label": "VSCode"
@@ -729,6 +702,9 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
+  "remove.service.tailscale": {
+    "label": "Tailscale"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -846,17 +822,11 @@
   "update.channel.dev": {
     "label": "Dev"
   },
-  "update.process.hyprsunset": {
-    "label": "Hyprsunset"
-  },
   "update.process.shell": {
     "label": "Apvalkalas"
   },
   "update.config.hyprland": {
     "label": "Hyprland"
-  },
-  "update.config.hyprsunset": {
-    "label": "Hyprsunset"
   },
   "update.config.tmux": {
     "label": "Tmux"
@@ -896,9 +866,6 @@
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1 lango santykis išjungtas"
-  },
-  "appearance.branding": {
-    "label": "Prekės ženklas"
   },
   "appearance.animations-on": {
     "label": "Animacijos įjungtos"
@@ -1002,7 +969,8 @@
     "label": "Chromium"
   },
   "appearance.icons": {
-    "label": "Piktogramos"
+    "label": "Piktogramos",
+    "title": "Piktogramų tema"
   },
   "install.style.icons": {
     "label": "Piktogramos"
@@ -1229,5 +1197,245 @@
   },
   "setup.region.edition.cn": {
     "label": "Kinija"
+  },
+  "appearance.lockscreen": {
+    "label": "Užrakto ekranas"
+  },
+  "appearance.top-bar.more": {
+    "label": "Daugiau…"
+  },
+  "appearance.dock.more": {
+    "label": "Daugiau…"
+  },
+  "appearance.windows.more": {
+    "label": "Daugiau…"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Daugiau…"
+  },
+  "appearance.system-layout.more": {
+    "label": "Daugiau…"
+  },
+  "appearance.display.more": {
+    "label": "Daugiau…"
+  },
+  "appearance.more": {
+    "label": "Daugiau…"
+  },
+  "trigger.toggle.more": {
+    "label": "Daugiau…"
+  },
+  "trigger.hardware.more": {
+    "label": "Daugiau…"
+  },
+  "setup.default.more": {
+    "label": "Daugiau…"
+  },
+  "setup.plugin.more": {
+    "label": "Daugiau…"
+  },
+  "setup.security.more": {
+    "label": "Daugiau…"
+  },
+  "setup.keyboard.more": {
+    "label": "Daugiau…"
+  },
+  "setup.region.more": {
+    "label": "Daugiau…"
+  },
+  "setup.network.more": {
+    "label": "Daugiau…"
+  },
+  "setup.bluetooth.more": {
+    "label": "Daugiau…"
+  },
+  "setup.sound.more": {
+    "label": "Daugiau…"
+  },
+  "setup.idle.more": {
+    "label": "Daugiau…"
+  },
+  "update.more": {
+    "label": "Daugiau…"
+  },
+  "appearance.dock": {
+    "label": "Dokas"
+  },
+  "appearance.dock.show": {
+    "label": "Rodyti doką"
+  },
+  "appearance.dock.hide": {
+    "label": "Slėpti doką"
+  },
+  "appearance.dock.position": {
+    "label": "Doko padėtis"
+  },
+  "appearance.dock.position.bottom": {
+    "label": "Dokas apačioje"
+  },
+  "appearance.dock.position.left": {
+    "label": "Dokas kairėje"
+  },
+  "appearance.dock.position.right": {
+    "label": "Dokas dešinėje"
+  },
+  "appearance.dock.position.top": {
+    "label": "Dokas viršuje"
+  },
+  "appearance.dock.visibility": {
+    "label": "Doko matomumas"
+  },
+  "appearance.dock.visibility.always": {
+    "label": "Visada rodomas"
+  },
+  "appearance.dock.visibility.intellihide": {
+    "label": "Paslėptas už langų"
+  },
+  "appearance.dock.visibility.autohide": {
+    "label": "Paslėptas iki užvedimo"
+  },
+  "appearance.system-layout": {
+    "label": "Sistemos išdėstymas",
+    "title": "Sistemos išdėstymo šablonas"
+  },
+  "appearance.system-layout.compact": {
+    "label": "Kompaktiška sala"
+  },
+  "appearance.display": {
+    "label": "Ekranas"
+  },
+  "appearance.display.scale": {
+    "label": "Mastelis",
+    "title": "Ekrano mastelis"
+  },
+  "appearance.display.text-size": {
+    "label": "Teksto dydis"
+  },
+  "appearance.display.text-size.small": {
+    "label": "Mažas tekstas"
+  },
+  "appearance.display.text-size.default": {
+    "label": "Numatytasis tekstas"
+  },
+  "appearance.display.text-size.large": {
+    "label": "Didelis tekstas"
+  },
+  "appearance.display.text-size.larger": {
+    "label": "Didesnis tekstas"
+  },
+  "trigger.toggle.wifi-on": {
+    "label": "Wi-Fi įjungtas"
+  },
+  "trigger.toggle.wifi-off": {
+    "label": "Wi-Fi išjungtas"
+  },
+  "trigger.toggle.bluetooth-on": {
+    "label": "Bluetooth įjungtas"
+  },
+  "trigger.toggle.bluetooth-off": {
+    "label": "Bluetooth išjungtas"
+  },
+  "trigger.hardware.power-profile": {
+    "label": "Maitinimo profilis"
+  },
+  "setup.settings": {
+    "label": "Nustatymai"
+  },
+  "setup.network.wifi": {
+    "label": "Wi-Fi tinklai"
+  },
+  "setup.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "setup.bluetooth.devices": {
+    "label": "Įrenginiai"
+  },
+  "setup.sound": {
+    "label": "Garsas"
+  },
+  "setup.sound.outputs": {
+    "label": "Išvestys ir garsumas"
+  },
+  "setup.sound.next-output": {
+    "label": "Kita išvestis"
+  },
+  "setup.idle": {
+    "label": "Neveika",
+    "title": "Neveika ir užraktas"
+  },
+  "setup.idle.lock": {
+    "label": "Užrakinti po"
+  },
+  "setup.idle.lock.5": {
+    "label": "5 minučių"
+  },
+  "setup.idle.lock.10": {
+    "label": "10 minučių"
+  },
+  "setup.idle.lock.15": {
+    "label": "15 minučių"
+  },
+  "setup.idle.lock.30": {
+    "label": "30 minučių"
+  },
+  "setup.idle.lock.60": {
+    "label": "1 valandos"
+  },
+  "setup.idle.screensaver": {
+    "label": "Užsklanda po"
+  },
+  "setup.idle.screensaver.2": {
+    "label": "2 minučių"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon"
+  },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
+  "appearance.icons.reversal": {
+    "label": "Reversal"
+  },
+  "appearance.icons.yaru": {
+    "label": "Yaru"
+  },
+  "appearance.icons.adwaita": {
+    "label": "Adwaita"
+  },
+  "appearance.icons.whitesur": {
+    "label": "WhiteSur"
+  },
+  "appearance.icons.app-set": {
+    "label": "Programų piktogramų rinkinys"
+  },
+  "appearance.icons.more": {
+    "label": "Daugiau…"
   }
 }
