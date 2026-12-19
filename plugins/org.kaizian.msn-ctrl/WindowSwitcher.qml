@@ -78,9 +78,11 @@ Item {
   readonly property int screenMargin: Math.max(
     Style.space(40), Math.round(panel.width * 0.04))
   readonly property int maxVisibleCards: 9
-  readonly property int quickMotionDuration: 130
-  readonly property int selectionMotionDuration: 170
-  readonly property int entranceMotionDuration: 200
+  // Style.duration: 0 with animations off (Settings > Effects, or the menu's
+  // Animations Off), so the switcher jumps instead of moving.
+  readonly property int quickMotionDuration: Style.duration(130)
+  readonly property int selectionMotionDuration: Style.duration(170)
+  readonly property int entranceMotionDuration: Style.duration(200)
   readonly property bool errorState: root.opened && !root.loading && root.modelError.length > 0
   readonly property bool emptyState: root.opened && !root.loading
     && !root.errorState && root.clients.length === 0
@@ -554,8 +556,9 @@ Item {
             radius: width / 2
             color: root.selectedTextColor
 
+            // A pulse that cannot move would spin in place: it stays lit.
             SequentialAnimation on opacity {
-              running: root.loading
+              running: root.loading && root.quickMotionDuration > 0
               loops: Animation.Infinite
               NumberAnimation {
                 from: 0.38

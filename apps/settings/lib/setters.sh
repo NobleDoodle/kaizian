@@ -43,6 +43,8 @@ setting_current() {
     gradient-dock) jq -r '((.appearance.gradientDock != false) | tostring)' <<<"$(read_shell_json)" ;;
     gradient-accent) jq -r '((.appearance.gradientAccent == true) | tostring)' <<<"$(read_shell_json)" ;;
     bar-center-anchor) jq -r '.bar.centerAnchor // ""' <<<"$(read_shell_json)" ;;
+    # The same switch as the menu's Animations On / Off (kaizian-toggle-animations).
+    animations) kaizian-hyprland-animations-off >/dev/null 2>&1 && echo false || echo true ;;
     menu-follow-button) jq -r '(.menu.followButton != false) | tostring' <<<"$(read_shell_json)" ;;
     menu-hotkey-centered) jq -r '(.menu.hotkeyCentered != false) | tostring' <<<"$(read_shell_json)" ;;
     menu-super-key) super_key_choice ;;
@@ -229,6 +231,15 @@ set_key_apply() {
     bar-center-anchor)
       [[ -n $value ]] || die "no widget id given"
       edit_shell_json '.bar = ((.bar // {}) | .centerAnchor = $id)' --arg id "$value" ;;
+    animations)
+      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      # Earlier versions of this window set animations:enabled itself, which then
+      # outranked the toggle: that override goes first.
+      if jq -e '(.hyprOriginal // {}) | has("animations")' <<<"$(read_store)" >/dev/null 2>&1; then
+        hypr_reset animations
+      fi
+      if [[ $value == true ]]; then kaizian-toggle-animations on >/dev/null 2>&1
+      else kaizian-toggle-animations off >/dev/null 2>&1; fi ;;
     menu-follow-button|menu-hotkey-centered)
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       local menu_key=followButton; [[ $key == menu-hotkey-centered ]] && menu_key=hotkeyCentered

@@ -41,11 +41,11 @@ Item {
 
   Behavior on implicitWidth {
     enabled: !root.textual
-    NumberAnimation { duration: 90; easing.type: Easing.InOutSine }
+    NumberAnimation { duration: Style.duration(90); easing.type: Easing.InOutSine }
   }
   Behavior on implicitHeight {
     enabled: !root.textual
-    NumberAnimation { duration: 90; easing.type: Easing.InOutSine }
+    NumberAnimation { duration: Style.duration(90); easing.type: Easing.InOutSine }
   }
 
   Rectangle {
@@ -62,8 +62,8 @@ Item {
     border.width: root.style === "pills" && !root.focused && !root.occupied ? 1 : 0
     border.color: Util.alpha(root.foreground, 0.35)
 
-    Behavior on color { ColorAnimation { duration: 90 } }
-    Behavior on opacity { NumberAnimation { duration: 90 } }
+    Behavior on color { ColorAnimation { duration: Style.duration(90) } }
+    Behavior on opacity { NumberAnimation { duration: Style.duration(90) } }
   }
 
   Text {

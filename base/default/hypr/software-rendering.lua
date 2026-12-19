@@ -1,5 +1,5 @@
--- A session that renders on the CPU (llvmpipe or softpipe) gets the same
--- lighter look as Appearance > Animations Off: no animations, blur or shadows.
+-- A session that renders on the CPU (llvmpipe or softpipe) gets a lighter look:
+-- no animations, blur or shadows, which are slow without a GPU.
 -- kaizian-hyprland-software-rendering marks the session once Hyprland is up
 -- and has picked its renderer, then reloads. This loads after the theme and
 -- before ~/.config/hypr, so the user's own looknfeel.lua still has the last
@@ -10,4 +10,15 @@
 
 if o.software_rendering_defaults() then
   require("default.hypr.toggles.no-animations")
+  hl.config({
+    decoration = {
+      blur = {
+        enabled = false,
+      },
+
+      shadow = {
+        enabled = false,
+      },
+    },
+  })
 end

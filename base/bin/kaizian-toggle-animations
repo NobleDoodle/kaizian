@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# kaizian:summary=Toggle animations, blur and shadows, which are slow without a GPU
+# kaizian:summary=Toggle animations (blur and shadows have their own switches in Settings > Effects)
 # kaizian:args=[toggle|on|off]
 # kaizian:examples=kaizian toggle animations | kaizian toggle animations off | kaizian toggle animations on
 

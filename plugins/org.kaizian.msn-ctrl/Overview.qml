@@ -158,8 +158,10 @@ Item {
   readonly property real hyprRounding: Math.max(0, Number(root.hyprDeco.rounding) || 0)
     * root.hyprDeco.power / 2
   // The open/close motion, 20% faster than upstream's 240 ms in / 160 ms out.
-  readonly property int openDuration: 192
-  readonly property int closeDuration: 128
+  // Style.duration: 0 with animations off (Settings > Effects, or the menu's
+  // Animations Off), so the overview opens and closes at once.
+  readonly property int openDuration: Style.duration(192)
+  readonly property int closeDuration: Style.duration(128)
   // How far a card has traded Hyprland's dress for the overview's.
   readonly property real dress: Math.min(1, Math.max(0, root.revealProgress / 0.6))
   readonly property bool stageInteractive: root.stageReady && !root.closing
@@ -876,7 +878,9 @@ Item {
   function switchSide(name, entering) {
     var animation = WindowModel.hyprAnimation(root.hyprAnimations, name)
     return {
-      duration: animation.enabled ? animation.duration : 0,
+      // Hyprland's per-animation switches stay on when animations are off
+      // as a whole; Style.duration is 0 then.
+      duration: animation.enabled && Style.duration(1) > 0 ? animation.duration : 0,
       curve: animation.bezier.concat([1, 1]),
       motion: WindowModel.workspaceSwitchMotion(animation.style, entering, root.switchLeft,
         windowGrid.width, windowGrid.height, root.hyprDeco.workspaceGap)
@@ -1776,7 +1780,7 @@ Item {
                   : (root.dragActive && root.dragFromIndex === index ? 1.02 : 1)
                 transform: Translate { x: workspaceChip.dragOffset }
 
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
 
                 ClippingRectangle {
                   id: desktopSurface
@@ -1941,7 +1945,7 @@ Item {
 
                   Behavior on opacity {
                     enabled: root.stageInteractive
-                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
                   }
                 }
 
@@ -2130,7 +2134,7 @@ Item {
               font.pixelSize: Math.max(Style.font.display, 26)
               font.weight: Font.Light
 
-              Behavior on opacity { NumberAnimation { duration: 120 } }
+              Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
             }
 
             MouseArea {
@@ -2159,7 +2163,7 @@ Item {
               font.family: Style.font.family
               font.pixelSize: Math.max(Style.font.subtitle, 16)
 
-              Behavior on opacity { NumberAnimation { duration: 120 } }
+              Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
             }
 
             MouseArea {
@@ -2487,11 +2491,11 @@ Item {
               }
               Behavior on dragOffsetX {
                 enabled: root.windowDropAnimating
-                NumberAnimation { duration: 170; easing.type: Easing.InOutCubic }
+                NumberAnimation { duration: Style.duration(170); easing.type: Easing.InOutCubic }
               }
               Behavior on dragOffsetY {
                 enabled: root.windowDropAnimating
-                NumberAnimation { duration: 170; easing.type: Easing.InOutCubic }
+                NumberAnimation { duration: Style.duration(170); easing.type: Easing.InOutCubic }
               }
               onBeingDraggedChanged: if (!beingDragged) {
                 dragOffsetX = 0
@@ -2511,7 +2515,7 @@ Item {
                   ? 0.28 : (root.handOver ? 1 : root.shown)
 
                 Behavior on scale {
-                  NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                  NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
                 }
 
                 // Hyprland's own border, worn while the card stands in for the
@@ -2587,7 +2591,7 @@ Item {
                     visible: opacity > 0.01
 
                     Behavior on opacity {
-                      NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                      NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
                     }
 
                     Rectangle {
@@ -2660,7 +2664,7 @@ Item {
 
                   Behavior on opacity {
                     enabled: root.stageInteractive
-                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
                   }
                 }
 
