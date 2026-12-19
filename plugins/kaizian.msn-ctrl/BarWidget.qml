@@ -8,9 +8,8 @@ import qs.Commons as Commons
 import qs.Ui
 import "WindowModel.js" as WindowModel
 
-// Bar counterpart of the Workspaces overview. The stock Workspaces
-// widget always paints slots 1-5; this one shows exactly the spaces that
-// exist: the managed spaces recorded by the overview (which persist across
+// Bar counterpart of the Workspaces overview, and Kaizian's workspace
+// indicator. It shows exactly the spaces that exist: the managed spaces recorded by the overview (which persist across
 // Hyprland restarts even while empty) plus every live workspace, and never
 // fewer than two, so adding or removing a space in Workspaces reshapes the bar
 // immediately. Each bar shows its own monitor's spaces, numbered from 1.

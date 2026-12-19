@@ -62,8 +62,8 @@ To customize a built-in bar widget, never edit `$KAIZIAN_PATH/shell/plugins/`.
 Clone it into the user plugin directory instead:
 
 ```bash
-kaizian plugin clone kaizian.workspaces
-# Edit ~/.config/kaizian/plugins/<username>.workspaces/; saved changes reload automatically.
+kaizian plugin clone kaizian.clock
+# Edit ~/.config/kaizian/plugins/<username>.clock/; saved changes reload automatically.
 ```
 
 Cloning switches the bar to the cloned copy (e.g. `<username>.workspaces`),

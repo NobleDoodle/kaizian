@@ -326,7 +326,7 @@ This skill intentionally does not cover Kaizian source development. Do not use t
 - "Clear all reminders" -> `kaizian reminder clear`
 - "Customize the catppuccin theme colors" -> Overlay: put an edited `colors.toml` in `~/.config/kaizian/themes/catppuccin/`, then re-apply the theme (see `theming.md`)
 - "Run a script every time I change themes" -> Install it with `kaizian hook install theme-set <script>`
-- "Change how workspace labels are rendered" -> Clone `kaizian.workspaces`, which switches the bar to `<username>.workspaces`, then edit the clone
+- "Change how workspaces look on the bar" -> Open the overview (Ctrl + Up) and press `S`: numbers, dots, pills or lines, and how many are shown (`kaizian-shell kaizian.msn-ctrl-state barStyle dots`)
 - "Lock after ten minutes" -> Set `idle.lock` to `600` in `~/.config/kaizian/shell.json`
 - "Reset shell/bar to defaults" -> `kaizian refresh shell`
 - "Record my screen" -> `kaizian screenrecord --fullscreen`, then `kaizian screenrecord --stop-recording` (see `capture.md`)
