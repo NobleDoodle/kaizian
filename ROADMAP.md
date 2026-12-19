@@ -34,7 +34,7 @@ It reaches people three ways, all built from the same packages:
 | **Done** | Complete | Foundations: Debian port, signed APT repo, `kaizian-hyprbars`, in-tree base, build cache, two alpha releases | — | — |
 | **2** | **Active (primary)** | Fix bugs and remove Omarchy | 2A guard · 2B bugs · 2C cruft · 2D installer split · 2E third-party packages · 2F rename *(one owner)* · 2G full walk · 2H cut Omarchy dependencies | No Omarchy outside NOTICE and the shim; no dependency on Omarchy's projects or servers; every menu and Settings route works on bare metal |
 | **3** | Next | Kaizian's own packages; wallpapers without generative AI art | 3A Kaizian packages (one lane, split by package) · 3B wallpapers (done) | Every Kaizian file installed and updated by `apt`; no generative AI wallpapers |
-| **4** | Planned | Floating Mode zones, plugin manager, app forks, human-written copy | 4A Floating Mode · 4B plugin manager · 4C forks · 4D README and landing copy | Each lane's own definition of done |
+| **4** | Planned | Floating Mode zones, app forks, human-written copy (the plugin manager moved after 1.0) | 4A Floating Mode · 4C forks · 4D README and landing copy · 4B plugin manager after 1.0 | Each lane's own definition of done |
 | **5** | Planned | New ways in: live session, ISO from the repo | 5B live session · 5C ISO from the repo (done) | Both ways in install the same packages and pass their tests |
 | **6** | Release gate | Hardware validation, 1.0, maintenance | Test matrix · NVIDIA · freeze | Kaizian 1.0 tagged and `stable` frozen |
 | **7** | Alpha, to revisit | Install on an existing Debian 13 | 7A install on Debian *(partial, alpha)* | Revisited and redesigned; until then it stays alpha |
@@ -69,7 +69,7 @@ Phases overlap. A lane that needs nothing from the phases before it may start ea
 |---|---|---|
 | 3A Kaizian packages | Build setup and recipes during Phase 2 | 2F (final paths); a system-wide plugin folder |
 | 3B Wallpapers | Any time (touches `themes/` and NOTICE only) | Replacement art with confirmed licenses |
-| 4A–4C Planned features | After Phase 3 (4A sooner with spare capacity: it touches hypr Lua and Settings › Windows only) | 4B needs 2F's shim |
+| 4A–4C Planned features | After Phase 3 (4A sooner with spare capacity: it touches hypr Lua and Settings › Windows only) | 4B is after 1.0 (decided 2026-12-18); it needs 2F's shim |
 | 4D README and landing copy | After Phase 3, or sooner with spare capacity (touches README and `docs/` only) | The owner's sign-off on the copy |
 | 5B Live session | Spike any time (touches `iso/` only) | 2F, for Welcome and launcher names |
 | 5C ISO from the repo | Any time | 2E |
@@ -244,17 +244,13 @@ Floating Mode as intentional and polished as tiling, for people coming from Wind
 - [ ] **Zone layouts picker** (`Super+Z`, or hovering the maximize button): 50/50, 60/40, three columns, quarters, one-plus-two; optionally offer the other open windows for the remaining zones. *(2026-12-17: `Super+Z` opens it (org.kaizian.zones), with halves, 60/40, thirds, two thirds, quarters, one-and-two and maximized; keyboard and mouse. Left: the other open windows for the remaining zones; the maximize button has no hover hook in kaizian-hyprbars.)*
 - [x] Mode switching (Tiling, Floating, Scrolling) in `kaizian-layout` and Settings › Windows; tune the `win11`, `macos` and `cinnamon` presets so they arrive complete. *(`kaizian-layout window-mode` and Settings › Windows switch the mode. Decided by the owner on 2026-12-18: the presets stay as they are and do not change the window mode; the mode is a separate choice in Settings › Windows.)*
 
-### 4B Plugin Manager (`kaizian plugin`)
-- [ ] `kaizian plugin install <git-url | folder>`: fetch into a staging folder (never straight into the live plugin folder), scan, convert, check offscreen, install.
-- [ ] `scan`, `test`, `enable`, `disable`, `remove`, `list`, `update`, `rollback`, and `safe-mode` (turn off every third-party plugin for recovery).
-- [ ] **Conversion:** Qt 6.9+ QML that Qt 6.8.2 lacks (`native` identifier clashes, `Qt.labs.qmlmodels` for `DelegateChooser`, `RectangularShadow`, `SearchField`), bash 5.3 syntax, Hyprland 0.57+ Lua calls guarded while backports is on 0.55, `pacman` calls mapped to `apt`/`dpkg-query` where unambiguous; a conversion record (`.kaizian-compat.json`) so updates convert again cleanly.
-- [ ] **Stops and asks** when a plugin ships `sudo` or root helpers, or unknown network or binary installers.
-- [ ] **Crash guard:** a plugin that makes the shell restart repeatedly within 15 seconds is turned off, kept for inspection, and reported once the desktop is back.
-- [ ] Package 2F's shim as the optional, removable `kaizian-compat`.
+### 4B Plugin Manager (`kaizian plugin`) *(After 1.0)*
+Decided by the owner on 2026-12-18: the plugin manager ships after Kaizian 1.0, not before it. Its items are under [After 1.0](#after-10--plugin-manager-post-release); the system-wide plugin folder (3A) and the compatibility shim (2F) it builds on are done.
 
 ### 4C App Forks, Only Where Needed
-- [ ] Apps from Omarchy's repositories are forked (or replaced) in 2H. For other upstream apps, fork into a Kaizian repository only when its Debian or Qt 6.8 patches cannot go upstream, or Kaizian needs features upstream will not take; until then the 2E packages build pinned upstream releases with Kaizian's patches.
-- [ ] A fork carries Kaizian's names throughout: binaries, `.desktop` files, window titles, icons, About. Names: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver`, `kaizian-disktree`.
+- [x] Apps from Omarchy's repositories are forked (or replaced) in 2H. For other upstream apps, fork into a Kaizian repository only when its Debian or Qt 6.8 patches cannot go upstream, or Kaizian needs features upstream will not take; until then the 2E packages build pinned upstream releases with Kaizian's patches. *(Evaluated 2026-12-18: every Omarchy app the image ships is a Kaizian fork built from a pinned tag in [extras/build.sh](extras/build.sh): screensaver `1.3.1-kaizian.1`, Snap `1.27.0-kaizian.1`, Plain `0.4.2-kaizian.2`, Calculator `0.4.2-kaizian.1`, Write `0.7.9-kaizian.1`, Aether `4.33.0-kaizian.7`, disktree `0.11.0-kaizian.1` with `gpui-kaizian`; Flea and Strata as optional installs. The other extras (ttfx, herdr, qtengine, tzupdate, capitaine-cursors, xdg-terminal-exec, ghostty, gpu-screen-recorder) build upstream releases, qtengine and capitaine with build-time patches only: no fork needed.)*
+- [x] A fork carries Kaizian's names throughout: binaries, `.desktop` files, window titles, icons, About. Names: `kaizian-snap` (screenshot and annotation), `kaizian-plain`, `kaizian-calc`, `kaizian-write`, `kaizian-aether`, `kaizian-screensaver`, `kaizian-disktree`. *(Evaluated 2026-12-18: packages all carry the `kaizian-` names. Programs: `kaizian-snap`, `kaizian-calc`, `kaizian-write`, `kaizian-screensaver`; `plain`, `aether` and `disktree` keep their program names by the 2H decisions, shown in the launcher as Screenshot, Calculator, Write, Text Editor and Theme Maker; disktree alone still appears under its program name (`Name=disktree`, generic name "Disk space treemap"), the one naming gap left. A code search of each fork finds no Omarchy left in its sources; window titles and About were checked per fork in 2H, not re-walked here.)*
+- [ ] **Upstream drift to take in** (2026-12-18): Plain `0.4.3` (2026-12-17), Aether `5.1.0` (2026-12-15, two major versions past the fork's `4.33.0`), disktree `1.5.0` (the fork sits on `0.11.0`, upstream's last GitHub release; `1.0.0` and `1.5.0` are tags only). Snap, Write, Calculator, the screensaver and ttfx are at upstream's latest. Rebase each fork on its upstream tag, rerun its tests on Debian 13, tag `-kaizian.1` and bump the pin; 6.4 keeps watching after that.
 
 ### 4D Human-Written Copy for the README and Landing Pages
 Decided by the owner on 2026-12-13: significant portions of the copy in the README and on the landing pages (`docs/`, the GitHub Pages site) are reworked with human-written copy.
@@ -310,6 +306,18 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 - [ ] When `trixie-backports` reaches Hyprland 0.57+, retire Kaizian's 0.55 compatibility code (`qconsole.lua`, `monitor-workspaces.lua`, `monitor-settings.lua` fixes) and move the two-modifier Voxtype release chords in [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua) to `hl.on("input.keyboard.key", ...)`; retire the `IpcRegistry.qml` fix and the IPC handlers' `Component.onDestruction: enabled = false` ([tests/ipc-handlers.sh](tests/ipc-handlers.sh); Quickshell 0.3.0 can leave a destroyed handler registered, which crashed the shell on the laptop walk, fixed upstream in `28771c7c7`) once Quickshell 0.3.2+ arrives.
 - [ ] Keep the 18-package Hyprland 0.57.2 + Quickshell 0.3.2 self-hosting plan archived as an escape hatch in case `trixie-backports` stalls.
 - [ ] The daily `kaizian-hyprbars` backports check ([debs/check-hyprland-bp.sh](debs/check-hyprland-bp.sh)) keeps rebuilding it against new backports Hyprland releases.
+
+## After 1.0 — Plugin Manager *(Post-Release)*
+
+Moved out of Phase 4 on 2026-12-18 at the owner's word: third-party plugins install by hand until 1.0 is out; the manager, its conversion and its crash guard follow.
+
+### 4B Plugin Manager (`kaizian plugin`)
+- [ ] `kaizian plugin install <git-url | folder>`: fetch into a staging folder (never straight into the live plugin folder), scan, convert, check offscreen, install.
+- [ ] `scan`, `test`, `enable`, `disable`, `remove`, `list`, `update`, `rollback`, and `safe-mode` (turn off every third-party plugin for recovery).
+- [ ] **Conversion:** Qt 6.9+ QML that Qt 6.8.2 lacks (`native` identifier clashes, `Qt.labs.qmlmodels` for `DelegateChooser`, `RectangularShadow`, `SearchField`), bash 5.3 syntax, Hyprland 0.57+ Lua calls guarded while backports is on 0.55, `pacman` calls mapped to `apt`/`dpkg-query` where unambiguous; a conversion record (`.kaizian-compat.json`) so updates convert again cleanly.
+- [ ] **Stops and asks** when a plugin ships `sudo` or root helpers, or unknown network or binary installers.
+- [ ] **Crash guard:** a plugin that makes the shell restart repeatedly within 15 seconds is turned off, kept for inspection, and reported once the desktop is back.
+- [ ] Package 2F's shim as the optional, removable `kaizian-compat`.
 
 ---
 
