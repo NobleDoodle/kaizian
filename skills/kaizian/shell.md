@@ -25,7 +25,7 @@ Use the `kaizian bar` group to move and manage widgets:
 
 ```bash
 kaizian bar position [top|bottom|left|right]
-kaizian bar background [opaque|glassy|none|cycle]
+kaizian bar background [opaque|none|cycle]
 kaizian bar move kaizian.clock --section right
 kaizian bar put kaizian.keyboard-layout --after kaizian.clock   # Add a widget
 kaizian bar set kaizian.clock format "dddd h:mm AP"             # A widget's own option (here a 12-hour clock)

@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Kryjący pasek"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Szklany pasek"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Przezroczysty pasek"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Okna przezroczyste"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Okna szklane"
   },
   "appearance.workspace-layout": {
     "label": "Układ obszarów",
@@ -907,6 +901,12 @@
   },
   "appearance.animations-off": {
     "label": "Wyłącz animacje"
+  },
+  "appearance.blur-on": {
+    "label": "Włącz rozmycie"
+  },
+  "appearance.blur-off": {
+    "label": "Wyłącz rozmycie"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Nie usypiaj"

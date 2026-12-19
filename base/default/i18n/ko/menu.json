@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "불투명 막대"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "유리 막대"
-  },
   "appearance.top-bar.background.clear": {
     "label": "투명 막대"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "투명 창"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "유리 창"
   },
   "appearance.workspace-layout": {
     "label": "워크스페이스 레이아웃",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "애니메이션 끔"
+  },
+  "appearance.blur-on": {
+    "label": "흐림 효과 켬"
+  },
+  "appearance.blur-off": {
+    "label": "흐림 효과 끔"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "깨어 있기"

@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Ondoorzichtige balk"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glazen balk"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Doorzichtige balk"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Doorzichtige vensters"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glazen vensters"
   },
   "appearance.workspace-layout": {
     "label": "Werkbladindeling",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animaties uit"
+  },
+  "appearance.blur-on": {
+    "label": "Vervaging aan"
+  },
+  "appearance.blur-off": {
+    "label": "Vervaging uit"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Wakker blijven"

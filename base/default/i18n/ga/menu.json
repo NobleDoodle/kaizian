@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Barra teimhneach"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Barra gloineach"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Barra glan"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Fuinneoga trédhearcacha"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Fuinneoga gloineacha"
   },
   "appearance.workspace-layout": {
     "label": "Leagan amach oibre",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Beochan As"
+  },
+  "appearance.blur-on": {
+    "label": "Doiléiriú Ar"
+  },
+  "appearance.blur-off": {
+    "label": "Doiléiriú As"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Fan Dúisithe"

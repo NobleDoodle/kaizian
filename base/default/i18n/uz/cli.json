@@ -80,6 +80,8 @@
   "battlenet.removeProton": "umu yuklab olgan GE-Proton runtime'larini ham olib tashlash kerakmi?",
   "battlenet.removeUmu": "umu-launcher ham olib tashlansinmi? Undan faqat shu buyruq foydalanadi.",
   "battlenet.wipePartial": "Qisman prefix tozalanib, boshidan boshlansinmi?",
+  "blur.disabled": "Xiralashtirish oʻchirildi",
+  "blur.enabled": "Xiralashtirish yoqildi",
   "boot.notice.restoreFailed.body": "Hech narsa o'zgarmadi: %1",
   "boot.notice.restoreFailed.title": "Nusxani tiklash bajarilmadi",
   "boot.notice.restored.body": "Eski tizim \"Tiklashdan oldin\" nomi ostida mavjud",

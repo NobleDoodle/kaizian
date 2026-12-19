@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Läbipaistmatu riba"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Klaasriba"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Läbipaistev riba"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Läbipaistvad aknad"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Klaasaknad"
   },
   "appearance.workspace-layout": {
     "label": "Tööala paigutus",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animatsioonid väljas"
+  },
+  "appearance.blur-on": {
+    "label": "Hägustus sees"
+  },
+  "appearance.blur-off": {
+    "label": "Hägustus väljas"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Püsi ärkvel"

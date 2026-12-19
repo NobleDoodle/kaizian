@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Αδιαφανής γραμμή"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Γυάλινη γραμμή"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Διάφανη γραμμή"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Διάφανα παράθυρα"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Γυάλινα παράθυρα"
   },
   "appearance.workspace-layout": {
     "label": "Διάταξη χώρου",
@@ -913,6 +907,12 @@
   },
   "appearance.animations-off": {
     "label": "Κινήσεις ανενεργές"
+  },
+  "appearance.blur-on": {
+    "label": "Θόλωμα ενεργό"
+  },
+  "appearance.blur-off": {
+    "label": "Θόλωμα ανενεργό"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Μείνε ξύπνιος"

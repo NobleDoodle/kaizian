@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Ondoa pia runtimes za GE-Proton zilizopakuliwa na umu?",
   "battlenet.removeUmu": "Ondoa pia umu-launcher? Inatumiwa tu na amri hii.",
   "battlenet.wipePartial": "Futa prefix isiyokamilika na uanze upya?",
+  "blur.disabled": "Ukungu umezimwa",
+  "blur.enabled": "Ukungu umewashwa",
   "boot.notice.restoreFailed.body": "Hakuna kilichobadilika: %1",
   "boot.notice.restoreFailed.title": "Kurejesha snapshot kumeshindwa",
   "boot.notice.restored.body": "Mfumo wa zamani upo chini ya \"Before restore\"",

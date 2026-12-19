@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Thanh đặc"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Thanh kính"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Thanh trong"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Cửa sổ trong suốt"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Cửa sổ kính"
   },
   "appearance.workspace-layout": {
     "label": "Bố cục không gian làm việc",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Tắt hoạt ảnh"
+  },
+  "appearance.blur-on": {
+    "label": "Bật làm mờ"
+  },
+  "appearance.blur-off": {
+    "label": "Tắt làm mờ"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Giữ máy thức"

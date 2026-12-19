@@ -80,6 +80,8 @@
   "battlenet.removeProton": "umu tarafından indirilen GE-Proton çalışma zamanları da kaldırılsın mı?",
   "battlenet.removeUmu": "umu-launcher da kaldırılsın mı? Yalnızca bu komut tarafından kullanılıyor.",
   "battlenet.wipePartial": "Yarım kalan prefix silinip baştan başlansın mı?",
+  "blur.disabled": "Bulanıklık devre dışı",
+  "blur.enabled": "Bulanıklık etkin",
   "boot.notice.restoreFailed.body": "Hiçbir şey değişmedi: %1",
   "boot.notice.restoreFailed.title": "Anlık görüntü geri yüklenemedi",
   "boot.notice.restored.body": "Eski sistem \"Geri yükleme öncesi\" altında kullanılabilir",

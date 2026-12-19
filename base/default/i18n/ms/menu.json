@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Bar Legap"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Bar Kaca"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Bar Jernih"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Tetingkap Lutsinar"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Tetingkap Kaca"
   },
   "appearance.workspace-layout": {
     "label": "Susun Atur Ruang Kerja",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animasi Mati"
+  },
+  "appearance.blur-on": {
+    "label": "Kabur Hidup"
+  },
+  "appearance.blur-off": {
+    "label": "Kabur Mati"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Kekal Berjaga"

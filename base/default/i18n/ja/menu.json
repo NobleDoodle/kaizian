@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "不透明バー"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "ガラス質バー"
-  },
   "appearance.top-bar.background.clear": {
     "label": "透明バー"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "透明ウィンドウ"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "ガラス質ウィンドウ"
   },
   "appearance.workspace-layout": {
     "label": "ワークスペース配置",
@@ -863,6 +857,12 @@
   },
   "appearance.animations-off": {
     "label": "アニメーション オフ"
+  },
+  "appearance.blur-on": {
+    "label": "ぼかし オン"
+  },
+  "appearance.blur-off": {
+    "label": "ぼかし オフ"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "スリープ防止"

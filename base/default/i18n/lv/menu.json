@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Necaurspīdīga josla"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Stikla josla"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Caurspīdīga josla"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Caurspīdīgi logi"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Stikla logi"
   },
   "appearance.workspace-layout": {
     "label": "Darbvietas izkārtojums",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animācijas izslēgtas"
+  },
+  "appearance.blur-on": {
+    "label": "Izplūdums ieslēgts"
+  },
+  "appearance.blur-off": {
+    "label": "Izplūdums izslēgts"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Palikt nomodā"

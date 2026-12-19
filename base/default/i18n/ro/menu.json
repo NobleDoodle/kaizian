@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Bară opacă"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Bară sticloasă"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Bară transparentă"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Ferestre transparente"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Ferestre sticloase"
   },
   "appearance.workspace-layout": {
     "label": "Aranjare spații",
@@ -907,6 +901,12 @@
   },
   "appearance.animations-off": {
     "label": "Animații oprite"
+  },
+  "appearance.blur-on": {
+    "label": "Estompare pornită"
+  },
+  "appearance.blur-off": {
+    "label": "Estompare oprită"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Menține treaz"

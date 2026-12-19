@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Odstrániť aj GE-Proton runtimy stiahnuté cez umu?",
   "battlenet.removeUmu": "Odstrániť aj umu-launcher? Používa ho iba tento príkaz.",
   "battlenet.wipePartial": "Vymazať čiastočný prefix a začať odznova?",
+  "blur.disabled": "Rozmazanie vypnuté",
+  "blur.enabled": "Rozmazanie zapnuté",
   "boot.notice.restoreFailed.body": "Nič sa nezmenilo: %1",
   "boot.notice.restoreFailed.title": "Obnovenie snímky zlyhalo",
   "boot.notice.restored.body": "Starý systém je dostupný pod názvom „Pred obnovou“",

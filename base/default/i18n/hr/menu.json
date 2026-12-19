@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Neprozirna traka"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Staklena traka"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Prozirna traka"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Prozirni prozori"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Stakleni prozori"
   },
   "appearance.workspace-layout": {
     "label": "Raspored radnog prostora",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animacije isključene"
+  },
+  "appearance.blur-on": {
+    "label": "Zamućenje uključeno"
+  },
+  "appearance.blur-off": {
+    "label": "Zamućenje isključeno"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Ostani budan"

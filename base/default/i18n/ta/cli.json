@@ -80,6 +80,8 @@
   "battlenet.removeProton": "umu பதிவிறக்கிய GE-Proton ரன்டைம்களையும் அகற்றவா?",
   "battlenet.removeUmu": "umu-launcher ஐயும் அகற்றவா? இது இந்தக் கட்டளையால் மட்டுமே பயன்படுத்தப்படுகிறது.",
   "battlenet.wipePartial": "பகுதி prefix ஐ அழித்துப் புதிதாகத் தொடங்கவா?",
+  "blur.disabled": "மங்கலாக்கல் முடக்கப்பட்டது",
+  "blur.enabled": "மங்கலாக்கல் இயக்கப்பட்டது",
   "boot.notice.restoreFailed.body": "எதுவும் மாறவில்லை: %1",
   "boot.notice.restoreFailed.title": "ஸ்னாப்ஷாட் மீட்டமைப்பு தோல்வியடைந்தது",
   "boot.notice.restored.body": "பழைய கணினி \"மீட்டமைப்புக்கு முன்\" என்பதின் கீழ் கிடைக்கிறது",

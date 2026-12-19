@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Nepermatoma juosta"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Stiklinė juosta"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Skaidri juosta"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Permatomi langai"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Stikliniai langai"
   },
   "appearance.workspace-layout": {
     "label": "Darbo srities išdėstymas",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animacijos išjungtos"
+  },
+  "appearance.blur-on": {
+    "label": "Suliejimas įjungtas"
+  },
+  "appearance.blur-off": {
+    "label": "Suliejimas išjungtas"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Nemiegoti"

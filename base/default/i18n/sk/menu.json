@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Neprehľadná lišta"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Sklenená lišta"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Priehľadná lišta"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Priehľadné okná"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Sklenené okná"
   },
   "appearance.workspace-layout": {
     "label": "Rozloženie plôch",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Vypnúť animácie"
+  },
+  "appearance.blur-on": {
+    "label": "Zapnúť rozmazanie"
+  },
+  "appearance.blur-off": {
+    "label": "Vypnúť rozmazanie"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Zabrániť uspaniu"

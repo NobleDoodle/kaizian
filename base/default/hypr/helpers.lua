@@ -408,7 +408,7 @@ function o.window(match, rules)
 end
 
 -- Opt a window in to Kaizian's standard active/inactive transparency. The tag
--- lets Appearance > Windows > Window Opacity turn these windows opaque or glassy.
+-- lets Appearance > Windows > Window Opacity turn these windows opaque.
 function o.transparent_window(match, opacity)
   o.window(match, { opacity = opacity or "0.985 0.96", tag = "+transparent-window" })
 end

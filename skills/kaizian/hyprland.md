@@ -70,7 +70,7 @@ Common appearance changes have commands, which save the choice so `looknfeel.lua
 
 ```bash
 kaizian hyprland corners [theme|sharp|rounded]                 # Window corners
-kaizian hyprland window transparency [opaque|transparent|glassy]
+kaizian hyprland window transparency [opaque|transparent]
 kaizian hyprland window gaps toggle                            # No gaps <-> default gaps
 kaizian hyprland workspace layout default [dwindle|floating|scrolling]
 kaizian toggle fullscreen-desktop                              # Hide the bar and remove gaps together

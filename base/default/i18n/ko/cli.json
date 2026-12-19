@@ -79,6 +79,8 @@
   "battlenet.removeProton": "umu가 다운로드한 GE-Proton 런타임도 제거할까요?",
   "battlenet.removeUmu": "umu-launcher도 제거할까요? 이 명령에서만 사용됩니다.",
   "battlenet.wipePartial": "불완전한 prefix를 지우고 새로 시작할까요?",
+  "blur.disabled": "흐림 효과 비활성화됨",
+  "blur.enabled": "흐림 효과 활성화됨",
   "boot.notice.restoreFailed.body": "변경된 사항 없음: %1",
   "boot.notice.restoreFailed.title": "스냅샷 복원 실패",
   "boot.notice.restored.body": "이전 시스템은 \"Before restore\" 아래에서 사용할 수 있습니다",

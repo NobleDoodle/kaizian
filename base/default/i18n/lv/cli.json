@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Noņemt arī umu lejupielādētās GE-Proton izpildvides?",
   "battlenet.removeUmu": "Noņemt arī umu-launcher? To izmanto tikai šī komanda.",
   "battlenet.wipePartial": "Dzēst nepabeigto prefiksu un sākt no jauna?",
+  "blur.disabled": "Izplūdums izslēgts",
+  "blur.enabled": "Izplūdums ieslēgts",
   "boot.notice.restoreFailed.body": "Nekas nemainījās: %1",
   "boot.notice.restoreFailed.title": "Momentuzņēmuma atjaunošana neizdevās",
   "boot.notice.restored.body": "Vecā sistēma pieejama sadaļā \"Before restore\"",

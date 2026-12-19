@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Tanggalin din ang mga GE-Proton runtime na na-download ng umu?",
   "battlenet.removeUmu": "Tanggalin din ang umu-launcher? Ang command lang na ito ang gumagamit nito.",
   "battlenet.wipePartial": "Burahin ang partial prefix at magsimula nang bago?",
+  "blur.disabled": "Naka-disable ang blur",
+  "blur.enabled": "Naka-enable ang blur",
   "boot.notice.restoreFailed.body": "Walang nagbago: %1",
   "boot.notice.restoreFailed.title": "Nabigo ang pagbalik ng snapshot",
   "boot.notice.restored.body": "Nasa \"Before restore\" ang lumang sistema",

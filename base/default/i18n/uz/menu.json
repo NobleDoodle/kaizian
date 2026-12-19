@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Shaffofmas panel"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Shishasimon panel"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Shaffof panel"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Shaffof oynalar"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Shishasimon oynalar"
   },
   "appearance.workspace-layout": {
     "label": "Ish maydoni tartibi",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animatsiyalar oʻchiq"
+  },
+  "appearance.blur-on": {
+    "label": "Xiralashtirish yoniq"
+  },
+  "appearance.blur-off": {
+    "label": "Xiralashtirish oʻchiq"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Uygʻoq turish"

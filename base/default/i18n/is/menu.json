@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Ógegnsæ stika"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glerstika"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Tær stika"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Gegnsæir gluggar"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glergluggar"
   },
   "appearance.workspace-layout": {
     "label": "Vinnusvæðaskipun",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Hreyfimyndir af"
+  },
+  "appearance.blur-on": {
+    "label": "Móða á"
+  },
+  "appearance.blur-off": {
+    "label": "Móða af"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Halda vakandi"

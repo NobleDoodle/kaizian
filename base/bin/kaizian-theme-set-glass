@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# kaizian:summary=Ask terminals and GTK apps for blur behind them while windows are glassy
+# kaizian:summary=Take out the blur requests Glassy windows (now gone) left in terminal and GTK theme files
 # kaizian:args=[theme-dir]
 # kaizian:hidden=true
 

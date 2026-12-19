@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Peittävä palkki"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Lasinen palkki"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Läpinäkyvä palkki"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Läpinäkyvät ikkunat"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Lasiset ikkunat"
   },
   "appearance.workspace-layout": {
     "label": "Työtilan asettelu",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animaatiot pois"
+  },
+  "appearance.blur-on": {
+    "label": "Sumennus päällä"
+  },
+  "appearance.blur-off": {
+    "label": "Sumennus pois"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Pysy hereillä"

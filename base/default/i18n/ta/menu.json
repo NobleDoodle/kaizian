@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "ஒளிபுகா பட்டை"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "கண்ணாடி பட்டை"
-  },
   "appearance.top-bar.background.clear": {
     "label": "தெளிவான பட்டை"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "ஒளிபுகும் சாளரங்கள்"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "கண்ணாடி சாளரங்கள்"
   },
   "appearance.workspace-layout": {
     "label": "பணியிட அமைப்பு",
@@ -863,6 +857,12 @@
   },
   "appearance.animations-off": {
     "label": "அனிமேஷன்கள் முடக்கு"
+  },
+  "appearance.blur-on": {
+    "label": "மங்கலாக்கல் இயக்கு"
+  },
+  "appearance.blur-off": {
+    "label": "மங்கலாக்கல் முடக்கு"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "விழித்திரு"

@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Ugjennomsiktig linje"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glasslinje"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Klar linje"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Gjennomsiktige vinduer"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glassvinduer"
   },
   "appearance.workspace-layout": {
     "label": "Arbeidsområdeoppsett",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animasjoner av"
+  },
+  "appearance.blur-on": {
+    "label": "Uskarphet på"
+  },
+  "appearance.blur-off": {
+    "label": "Uskarphet av"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Hold våken"

@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "แถบทึบ"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "แถบกระจก"
-  },
   "appearance.top-bar.background.clear": {
     "label": "แถบใส"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "หน้าต่างใส"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "หน้าต่างกระจก"
   },
   "appearance.workspace-layout": {
     "label": "เค้าโครงพื้นที่งาน",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "ปิดแอนิเมชัน"
+  },
+  "appearance.blur-on": {
+    "label": "เปิดการเบลอ"
+  },
+  "appearance.blur-off": {
+    "label": "ปิดการเบลอ"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "ห้ามพักเครื่อง"

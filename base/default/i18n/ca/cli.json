@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Vols eliminar també els entorns d'execució GE-Proton baixats per umu?",
   "battlenet.removeUmu": "Vols eliminar també umu-launcher? Només el fa servir aquesta ordre.",
   "battlenet.wipePartial": "Vols esborrar el prefix parcial i començar de zero?",
+  "blur.disabled": "Desenfocament desactivat",
+  "blur.enabled": "Desenfocament activat",
   "boot.notice.restoreFailed.body": "No ha canviat res: %1",
   "boot.notice.restoreFailed.title": "La restauració de la instantània ha fallat",
   "boot.notice.restored.body": "Sistema antic disponible a \"Before restore\"",

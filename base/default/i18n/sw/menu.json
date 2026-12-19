@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Upau usioangavu"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Upau wa kioo"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Upau wazi"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Madirisha angavu"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Madirisha ya kioo"
   },
   "appearance.workspace-layout": {
     "label": "Mpangilio wa nafasi ya kazi",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Zima uhuishaji"
+  },
+  "appearance.blur-on": {
+    "label": "Washa ukungu"
+  },
+  "appearance.blur-off": {
+    "label": "Zima ukungu"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Baki macho"

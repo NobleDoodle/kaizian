@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "شريط معتم"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "شريط زجاجي"
-  },
   "appearance.top-bar.background.clear": {
     "label": "شريط شفاف"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "نوافذ شفافة"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "نوافذ زجاجية"
   },
   "appearance.workspace-layout": {
     "label": "تخطيط مساحة العمل",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "إيقاف الحركات"
+  },
+  "appearance.blur-on": {
+    "label": "تشغيل التمويه"
+  },
+  "appearance.blur-off": {
+    "label": "إيقاف التمويه"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "البقاء مستيقظًا"

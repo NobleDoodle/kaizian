@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Ook GE-Proton-runtimes verwijderen die door umu zijn gedownload?",
   "battlenet.removeUmu": "Ook umu-launcher verwijderen? Die wordt alleen door dit commando gebruikt.",
   "battlenet.wipePartial": "Gedeeltelijke prefix wissen en opnieuw beginnen?",
+  "blur.disabled": "Vervaging uitgeschakeld",
+  "blur.enabled": "Vervaging ingeschakeld",
   "boot.notice.restoreFailed.body": "Niets gewijzigd: %1",
   "boot.notice.restoreFailed.title": "Herstel van momentopname mislukt",
   "boot.notice.restored.body": "Oud systeem beschikbaar onder \"Voor herstel\"",

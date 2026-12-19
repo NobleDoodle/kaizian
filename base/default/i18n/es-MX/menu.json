@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Barra opaca"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Barra cristalina"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Barra transparente"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Ventanas transparentes"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Ventanas cristalinas"
   },
   "appearance.workspace-layout": {
     "label": "Distribución de espacios",
@@ -907,6 +901,12 @@
   },
   "appearance.animations-off": {
     "label": "Desactivar animaciones"
+  },
+  "appearance.blur-on": {
+    "label": "Activar desenfoque"
+  },
+  "appearance.blur-off": {
+    "label": "Desactivar desenfoque"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Mantener despierto"

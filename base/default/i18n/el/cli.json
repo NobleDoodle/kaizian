@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Να αφαιρεθούν επίσης τα GE-Proton runtimes που κατέβασε το umu;",
   "battlenet.removeUmu": "Να αφαιρεθεί επίσης το umu-launcher; Χρησιμοποιείται μόνο από αυτήν την εντολή.",
   "battlenet.wipePartial": "Διαγραφή του ημιτελούς prefix και επανεκκίνηση από την αρχή;",
+  "blur.disabled": "Το θόλωμα απενεργοποιήθηκε",
+  "blur.enabled": "Το θόλωμα ενεργοποιήθηκε",
   "boot.notice.restoreFailed.body": "Δεν άλλαξε τίποτα: %1",
   "boot.notice.restoreFailed.title": "Η αποκατάσταση του στιγμιότυπου απέτυχε",
   "boot.notice.restored.body": "Το παλιό σύστημα είναι διαθέσιμο στο «Πριν την αποκατάσταση»",

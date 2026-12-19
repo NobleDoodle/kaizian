@@ -82,6 +82,8 @@
   "battlenet.removeProton": "Odstranim tudi izvajalna okolja GE-Proton, ki jih je prenesel umu?",
   "battlenet.removeUmu": "Odstranim tudi umu-launcher? Uporablja ga samo ta ukaz.",
   "battlenet.wipePartial": "Zbrisati delni prefix in začeti znova?",
+  "blur.disabled": "Zameglitev onemogočena",
+  "blur.enabled": "Zameglitev omogočena",
   "boot.notice.restoreFailed.body": "Nič se ni spremenilo: %1",
   "boot.notice.restoreFailed.title": "Obnovitev posnetka ni uspela",
   "boot.notice.restored.body": "Stari sistem je na voljo pod \"Before restore\"",

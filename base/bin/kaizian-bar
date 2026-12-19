@@ -6,7 +6,7 @@
 # kaizian:subcommand=reset — Return to the built-in Kaizian bar
 # kaizian:subcommand=defaults — Restore the default bar and service widgets
 # kaizian:subcommand=position [top|bottom|left|right] — Set the bar position, or print it when given none
-# kaizian:subcommand=background [opaque|glassy|none|cycle] — Set the bar background, or print it when given none
+# kaizian:subcommand=background [opaque|none|cycle] — Set the bar background, or print it when given none
 # kaizian:subcommand=put <id> [placement] — Put a widget on the bar, leaving one already there where it is
 # kaizian:subcommand=move <id> [placement] — Move a widget within or between sections
 # kaizian:subcommand=set <id> <key> <value> [--json] [placement] — Set a per-widget option
@@ -26,10 +26,9 @@ Usage: kaizian bar <command> [args...]
   defaults                             Restore the default bar and service widgets
   position [top|bottom|left|right]     Bar position; prints the current one
                                        when given none
-  background [opaque|glassy|none|cycle]
-                                       Bar background: glassy shows what is
-                                       behind the bar blurred, cycle steps
-                                       none, glassy, opaque; prints the
+  background [opaque|none|cycle]
+                                       Bar background: opaque or none (clear);
+                                       cycle switches between them; prints the
                                        current one when given none
   put <id> [placement]                 Put a widget on the bar, leaving one
                                        that is already there where it is
@@ -239,11 +238,13 @@ cmd_position() {
   echo "Bar position set to $position"
 }
 
-# The bar background is opaque, glassy, or none. A shell.json from before it
-# had one says transparent instead, which is none when true and opaque when
-# false, and setting a background drops it.
+# The bar background is opaque or none. A shell.json from before it had one
+# says transparent instead, which is none when true and opaque when false, and
+# setting a background drops it. Glassy, which is gone (blur follows Settings >
+# Effects now), reads as none (migration 0010 rewrites it).
 current_background() {
-  jq -r '.bar.background // (if .bar.transparent == false then "opaque" else "none" end)' "$(source_file)"
+  jq -r '(.bar.background // (if .bar.transparent == false then "opaque" else "none" end))
+    | if . == "glassy" then "none" else . end' "$(source_file)"
 }
 
 cmd_background() {
@@ -254,15 +255,10 @@ cmd_background() {
 
   local background="$1"
   (( $# == 1 )) || fail "background takes a single value"
-  [[ $background =~ ^(opaque|glassy|none|cycle)$ ]] || fail "background must be opaque, glassy, none, or cycle"
+  [[ $background =~ ^(opaque|none|cycle)$ ]] || fail "background must be opaque, none, or cycle"
 
   if [[ $background == "cycle" ]]; then
-    # Each step changes the bar by one degree: clear, then glassy, then opaque.
-    case $(current_background) in
-      none) background="glassy" ;;
-      glassy) background="opaque" ;;
-      *) background="none" ;;
-    esac
+    [[ $(current_background) == "none" ]] && background="opaque" || background="none"
   fi
 
   local previous
@@ -292,21 +288,13 @@ cmd_transparent() {
   fi
 }
 
-# Hyprland blurs behind the bar only while the bar-glassy toggle is on, so it
-# follows the bar background, reloading Hyprland only when it changes. The
-# toggle sits where Hyprland reads it, under XDG_STATE_HOME.
+# The glassy bar had Hyprland blur behind it through a bar-glassy toggle file.
+# Glassy is gone, so a toggle left behind is taken away, reloading Hyprland only
+# when there was one. The shell still calls this when it loads a background.
 sync_glass() {
-  local dir="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/toggles/hypr"
-  local flag="$dir/bar-glassy.lua"
-
-  if [[ $(current_background) == "glassy" ]]; then
-    [[ ! -f $flag ]] || return 0
-    mkdir -p "$dir" && cp "$KAIZIAN_PATH/default/hypr/toggles/bar-glassy.lua" "$flag" || return 1
-  else
-    [[ -f $flag ]] || return 0
-    rm -f "$flag" || return 1
-  fi
-
+  local flag="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/toggles/hypr/bar-glassy.lua"
+  [[ -f $flag ]] || return 0
+  rm -f "$flag" || return 1
   kaizian-restart-hyprctl
 }
 

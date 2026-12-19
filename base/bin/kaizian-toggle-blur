@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# kaizian:summary=Toggle blur behind see-through windows, the menu and the bar (Settings > Effects > Blur)
+# kaizian:args=[toggle|on|off|status]
+# kaizian:examples=kaizian toggle blur | kaizian toggle blur off | kaizian toggle blur status
+
+# The same switch as Settings > Effects > Blur > Enabled, set through Settings'
+# own backend so the window shows it as changed and can put it back.
+set -euo pipefail
+
+status() {
+  [[ $(hyprctl -j getoption decoration:blur:enabled 2>/dev/null | jq -r '.bool // .int // empty' 2>/dev/null) =~ ^(true|1)$ ]] && echo on || echo off
+}
+
+case ${1:-toggle} in
+  status)
+    status
+    exit 0
+    ;;
+  toggle) [[ $(status) == on ]] && want=off || want=on ;;
+  on | off) want=$1 ;;
+  *)
+    echo "Usage: kaizian-toggle-blur [toggle|on|off|status]" >&2
+    exit 2
+    ;;
+esac
+
+settings=${KAIZIAN_SETTINGS_DIR:-/usr/share/kaizian/settings}
+value=false
+[[ $want == on ]] && value=true
+OMACONTROL_WRITE=1 bash "$settings/bin/omacontrol" set blur "$value" >/dev/null
+
+if [[ $want == on ]]; then
+  kaizian-notification-send -g 󰂵 "$(kaizian-i18n blur.enabled)"
+else
+  kaizian-notification-send -g 󰂵 "$(kaizian-i18n blur.disabled)"
+fi

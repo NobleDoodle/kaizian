@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "অস্বচ্ছ বার"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "কাচের মতো বার"
-  },
   "appearance.top-bar.background.clear": {
     "label": "স্বচ্ছ বার"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "স্বচ্ছ উইন্ডো"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "কাচের মতো উইন্ডো"
   },
   "appearance.workspace-layout": {
     "label": "ওয়ার্কস্পেস লেআউট",
@@ -863,6 +857,12 @@
   },
   "appearance.animations-off": {
     "label": "অ্যানিমেশন বন্ধ"
+  },
+  "appearance.blur-on": {
+    "label": "ব্লার চালু"
+  },
+  "appearance.blur-off": {
+    "label": "ব্লার বন্ধ"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "জেগে থাকুন"

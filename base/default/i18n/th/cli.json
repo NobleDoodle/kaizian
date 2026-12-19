@@ -79,6 +79,8 @@
   "battlenet.removeProton": "ลบรันไทม์ GE-Proton ที่ umu ดาวน์โหลดไว้ด้วยไหม?",
   "battlenet.removeUmu": "ลบ umu-launcher ด้วยไหม? ใช้กับคำสั่งนี้เท่านั้น",
   "battlenet.wipePartial": "ล้าง prefix ที่ไม่สมบูรณ์แล้วเริ่มใหม่ไหม?",
+  "blur.disabled": "ปิดการเบลอแล้ว",
+  "blur.enabled": "เปิดการเบลอแล้ว",
   "boot.notice.restoreFailed.body": "ไม่มีอะไรเปลี่ยนแปลง: %1",
   "boot.notice.restoreFailed.title": "กู้คืนสแนปชอตไม่สำเร็จ",
   "boot.notice.restored.body": "ระบบเดิมอยู่ภายใต้ \"Before restore\"",

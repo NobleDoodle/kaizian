@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Непрозора панель"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Скляна панель"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Прозора панель"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Прозорі вікна"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Скляні вікна"
   },
   "appearance.workspace-layout": {
     "label": "Схема робочого простору",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Анімації: вимк."
+  },
+  "appearance.blur-on": {
+    "label": "Розмиття: увімк."
+  },
+  "appearance.blur-off": {
+    "label": "Розмиття: вимк."
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Не спати"

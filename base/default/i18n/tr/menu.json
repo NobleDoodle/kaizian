@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Opak Çubuk"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Cam Çubuk"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Şeffaf Çubuk"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Şeffaf Pencereler"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Cam Pencereler"
   },
   "appearance.workspace-layout": {
     "label": "Çalışma Alanı Düzeni",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Animasyonlar Kapalı"
+  },
+  "appearance.blur-on": {
+    "label": "Bulanıklık Açık"
+  },
+  "appearance.blur-off": {
+    "label": "Bulanıklık Kapalı"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Uyanık Kal"

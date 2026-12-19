@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Opaque na Bar"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Mala-salaming Bar"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Malinaw na Bar"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Transparent na Bintana"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Mala-salaming Bintana"
   },
   "appearance.workspace-layout": {
     "label": "Layout ng Workspace",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Mga Animasyon Naka-off"
+  },
+  "appearance.blur-on": {
+    "label": "Blur Naka-on"
+  },
+  "appearance.blur-off": {
+    "label": "Blur Naka-off"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Manatiling Gising"

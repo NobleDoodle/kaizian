@@ -82,6 +82,8 @@
   "battlenet.removeProton": "Також видалити середовища виконання GE-Proton, завантажені umu?",
   "battlenet.removeUmu": "Також видалити umu-launcher? Він використовується лише цією командою.",
   "battlenet.wipePartial": "Стерти частковий префікс і почати заново?",
+  "blur.disabled": "Розмиття вимкнено",
+  "blur.enabled": "Розмиття ввімкнено",
   "boot.notice.restoreFailed.body": "Нічого не змінилося: %1",
   "boot.notice.restoreFailed.title": "Не вдалося відновити знімок",
   "boot.notice.restored.body": "Стара система доступна як «До відновлення»",

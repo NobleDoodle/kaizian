@@ -80,6 +80,8 @@
   "battlenet.removeProton": "umu کے ڈاؤن لوڈ کردہ GE-Proton رن ٹائمز بھی ہٹا دیں؟",
   "battlenet.removeUmu": "umu-launcher بھی ہٹا دیں؟ یہ صرف اسی کمانڈ کے لیے استعمال ہوتا ہے۔",
   "battlenet.wipePartial": "جزوی prefix صاف کر کے نئے سرے سے شروع کریں؟",
+  "blur.disabled": "دھندلاہٹ بند",
+  "blur.enabled": "دھندلاہٹ آن",
   "boot.notice.restoreFailed.body": "کچھ نہیں بدلا: %1",
   "boot.notice.restoreFailed.title": "اسنیپ شاٹ بحالی ناکام ہو گئی",
   "boot.notice.restored.body": "پرانا سسٹم \"بحالی سے پہلے\" میں دستیاب ہے",

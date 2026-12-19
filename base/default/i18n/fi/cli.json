@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Poistetaanko myös umun lataamat GE-Proton-ajonaikaiset ympäristöt?",
   "battlenet.removeUmu": "Poistetaanko myös umu-launcher? Sitä käyttää vain tämä komento.",
   "battlenet.wipePartial": "Tyhjennetäänkö keskeneräinen prefix ja aloitetaan alusta?",
+  "blur.disabled": "Sumennus pois käytöstä",
+  "blur.enabled": "Sumennus käytössä",
   "boot.notice.restoreFailed.body": "Mikään ei muuttunut: %1",
   "boot.notice.restoreFailed.title": "Tilannekuvan palautus epäonnistui",
   "boot.notice.restored.body": "Vanha järjestelmä kohdassa \"Ennen palautusta\"",

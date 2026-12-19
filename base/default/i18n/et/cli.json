@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Kas eemaldada ka umu alla laaditud GE-Proton käituskeskkonnad?",
   "battlenet.removeUmu": "Kas eemaldada ka umu-launcher? Seda kasutab ainult see käsk.",
   "battlenet.wipePartial": "Kas kustutada poolik prefiks ja alustada puhtalt lehelt?",
+  "blur.disabled": "Hägustus keelatud",
+  "blur.enabled": "Hägustus lubatud",
   "boot.notice.restoreFailed.body": "Midagi ei muutunud: %1",
   "boot.notice.restoreFailed.title": "Hetktõmmise taastamine ebaõnnestus",
   "boot.notice.restored.body": "Vana süsteem on saadaval jaotises \"Enne taastamist\"",

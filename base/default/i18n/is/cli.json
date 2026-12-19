@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Fjarlægja líka GE-Proton keyrsluumhverfi sem umu hefur sótt?",
   "battlenet.removeUmu": "Fjarlægja líka umu-launcher? Aðeins þessi skipun notar hann.",
   "battlenet.wipePartial": "Eyða ófullgerða prefixinu og byrja upp á nýtt?",
+  "blur.disabled": "Móða slökkt",
+  "blur.enabled": "Móða virkjuð",
   "boot.notice.restoreFailed.body": "Ekkert breyttist: %1",
   "boot.notice.restoreFailed.title": "Endurheimt skyndimyndar mistókst",
   "boot.notice.restored.body": "Gamla kerfið er undir \"Before restore\"",

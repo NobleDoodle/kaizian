@@ -79,6 +79,8 @@
   "battlenet.removeProton": "umu がダウンロードした GE-Proton ランタイムも削除しますか？",
   "battlenet.removeUmu": "umu-launcher も削除しますか？このコマンドでのみ使用されます。",
   "battlenet.wipePartial": "不完全なプレフィックスを削除して最初からやり直しますか？",
+  "blur.disabled": "ぼかしを無効にしました",
+  "blur.enabled": "ぼかしを有効にしました",
   "boot.notice.restoreFailed.body": "変更はありません：%1",
   "boot.notice.restoreFailed.title": "スナップショットの復元に失敗しました",
   "boot.notice.restored.body": "旧システムは「Before restore」から利用できます",

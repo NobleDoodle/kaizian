@@ -82,6 +82,8 @@
   "battlenet.removeProton": "Usunąć także środowiska GE-Proton pobrane przez umu?",
   "battlenet.removeUmu": "Usunąć także umu-launcher? Jest używany tylko przez to polecenie.",
   "battlenet.wipePartial": "Wyczyścić niepełny prefiks i zacząć od nowa?",
+  "blur.disabled": "Rozmycie wyłączone",
+  "blur.enabled": "Rozmycie włączone",
   "boot.notice.restoreFailed.body": "Nic się nie zmieniło: %1",
   "boot.notice.restoreFailed.title": "Przywracanie migawki nie powiodło się",
   "boot.notice.restored.body": "Stary system dostępny jako \"Przed przywróceniem\"",

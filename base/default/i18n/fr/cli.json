@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Supprimer aussi les runtimes GE-Proton téléchargés par umu ?",
   "battlenet.removeUmu": "Supprimer aussi umu-launcher ? Il n'est utilisé que par cette commande.",
   "battlenet.wipePartial": "Effacer le préfixe partiel et recommencer à zéro ?",
+  "blur.disabled": "Flou désactivé",
+  "blur.enabled": "Flou activé",
   "boot.notice.restoreFailed.body": "Rien n'a changé : %1",
   "boot.notice.restoreFailed.title": "Échec de la restauration de l'instantané",
   "boot.notice.restored.body": "Ancien système disponible sous « Avant la restauration »",

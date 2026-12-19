@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Fjern også GE-Proton-runtimes hentet af umu?",
   "battlenet.removeUmu": "Fjern også umu-launcher? Den bruges kun af denne kommando.",
   "battlenet.wipePartial": "Slet det delvise prefix og start forfra?",
+  "blur.disabled": "Sløring deaktiveret",
+  "blur.enabled": "Sløring aktiveret",
   "boot.notice.restoreFailed.body": "Intet er ændret: %1",
   "boot.notice.restoreFailed.title": "Gendannelse af snapshot mislykkedes",
   "boot.notice.restored.body": "Gammelt system tilgængeligt under \"Før gendannelse\"",

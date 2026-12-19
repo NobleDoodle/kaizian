@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Уклонити и GE-Proton извршна окружења која је преузео umu?",
   "battlenet.removeUmu": "Уклонити и umu-launcher? Користи га само ова команда.",
   "battlenet.wipePartial": "Обрисати делимични префикс и почети испочетка?",
+  "blur.disabled": "Замућење онемогућено",
+  "blur.enabled": "Замућење омогућено",
   "boot.notice.restoreFailed.body": "Ништа није промењено: %1",
   "boot.notice.restoreFailed.title": "Враћање снимка није успело",
   "boot.notice.restored.body": "Стари систем је доступан под „Пре враћања”",

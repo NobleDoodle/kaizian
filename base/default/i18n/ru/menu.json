@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Непрозрачная панель"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Стеклянная панель"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Прозрачная панель"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "Прозрачные окна"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Стеклянные окна"
   },
   "appearance.workspace-layout": {
     "label": "Раскладка рабочих пространств",
@@ -872,6 +866,12 @@
   },
   "appearance.animations-off": {
     "label": "Анимации: выкл."
+  },
+  "appearance.blur-on": {
+    "label": "Размытие: вкл."
+  },
+  "appearance.blur-off": {
+    "label": "Размытие: выкл."
   },
   "trigger.toggle.idle-lock-on": {
     "label": "Не спать"

@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "අපාරදෘශ්‍ය තීරුව"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "වීදුරු තීරුව"
-  },
   "appearance.top-bar.background.clear": {
     "label": "පැහැදිලි තීරුව"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "පාරදෘශ්‍ය කවුළු"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "වීදුරු කවුළු"
   },
   "appearance.workspace-layout": {
     "label": "වැඩබිම් සැකැස්ම",
@@ -863,6 +857,12 @@
   },
   "appearance.animations-off": {
     "label": "සජීවිකරණ අක්‍රිය"
+  },
+  "appearance.blur-on": {
+    "label": "බොඳ කිරීම සක්‍රිය"
+  },
+  "appearance.blur-off": {
+    "label": "බොඳ කිරීම අක්‍රිය"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "අවදියෙන් සිටින්න"

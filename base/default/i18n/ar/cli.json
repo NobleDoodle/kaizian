@@ -84,6 +84,8 @@
   "battlenet.removeProton": "إزالة بيئات تشغيل GE-Proton التي نزّلها umu أيضًا؟",
   "battlenet.removeUmu": "إزالة umu-launcher أيضًا؟ لا يستخدمه إلا هذا الأمر.",
   "battlenet.wipePartial": "مسح الـ prefix الجزئي والبدء من جديد؟",
+  "blur.disabled": "عُطّل التمويه",
+  "blur.enabled": "فُعّل التمويه",
   "boot.notice.restoreFailed.body": "لم يتغير شيء: %1",
   "boot.notice.restoreFailed.title": "فشلت استعادة اللقطة",
   "boot.notice.restored.body": "النظام القديم متاح ضمن \"Before restore\"",

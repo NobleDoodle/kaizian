@@ -79,7 +79,6 @@
   "appearance.top-bar.position": {"icon":"","label":"Position Bar"},
   "appearance.top-bar.background": {"icon":"󰂵","label":"Bar Background"},
   "appearance.top-bar.background.opaque": {"icon":"󰝤","label":"Opaque Bar","checked":"[[ $(kaizian-bar background) == \"opaque\" ]]","action":"kaizian-bar background opaque"},
-  "appearance.top-bar.background.glassy": {"icon":"󰂵","label":"Glassy Bar","checked":"[[ $(kaizian-bar background) == \"glassy\" ]]","action":"kaizian-bar background glassy"},
   "appearance.top-bar.background.clear": {"icon":"󰝣","label":"Clear Bar","checked":"[[ $(kaizian-bar background) == \"none\" ]]","action":"kaizian-bar background none"},
   "appearance.top-bar.indicators": {"icon":"󰋽","label":"Bar Indicators"},
   "appearance.top-bar.indicators.battery-percentage-on": {"icon":"󰁹","label":"Show Battery %","when":"kaizian-hw-laptop && [[ $(kaizian-bar get kaizian.power showPercentage) != true ]]","action":"kaizian-shell kaizian.power togglePercentage"},
@@ -127,7 +126,6 @@
   "appearance.windows.transparency": {"icon":"󰂵","label":"Window Opacity"},
   "appearance.windows.transparency.opaque": {"icon":"󰝤","label":"Opaque Windows","checked":"[[ $(kaizian-hyprland-window-transparency) == \"opaque\" ]]","action":"kaizian-hyprland-window-transparency opaque"},
   "appearance.windows.transparency.transparent": {"icon":"󰝣","label":"Transparent Windows","checked":"[[ $(kaizian-hyprland-window-transparency) == \"transparent\" ]]","action":"kaizian-hyprland-window-transparency transparent"},
-  "appearance.windows.transparency.glassy": {"icon":"󰂵","label":"Glassy Windows","checked":"[[ $(kaizian-hyprland-window-transparency) == \"glassy\" ]]","action":"kaizian-hyprland-window-transparency glassy"},
   "appearance.windows.one-window-ratio-on": {"icon":"","label":"1-Window Ratio On","when":"! kaizian-hyprland-toggle-enabled single-window-aspect-ratio","action":"kaizian-hyprland-window-single-square-aspect-toggle"},
   "appearance.windows.one-window-ratio-off": {"icon":"","label":"1-Window Ratio Off","when":"kaizian-hyprland-toggle-enabled single-window-aspect-ratio","action":"kaizian-hyprland-window-single-square-aspect-toggle"},
   "appearance.windows.more": {"icon":"","label":"More…","description":"Borders, gaps, opacity and title bars, in Settings","action":"kaizian-settings windows"},
@@ -161,6 +159,8 @@
   "appearance.more": {"icon":"","label":"More…","description":"Theme, icons, font and wallpaper, in Settings","action":"kaizian-settings theme"},
   "appearance.animations-on": {"icon":"󰗘","label":"Animations On","when":"kaizian-hyprland-animations-off","action":"kaizian-toggle-animations"},
   "appearance.animations-off": {"icon":"󰗘","label":"Animations Off","when":"! kaizian-hyprland-animations-off","action":"kaizian-toggle-animations"},
+  "appearance.blur-on": {"icon":"󰂵","label":"Blur On","when":"[[ $(kaizian-toggle-blur status) == off ]]","action":"kaizian-toggle-blur on"},
+  "appearance.blur-off": {"icon":"󰂵","label":"Blur Off","when":"[[ $(kaizian-toggle-blur status) == on ]]","action":"kaizian-toggle-blur off"},
 
   // Trigger
   "trigger.toggle": {"icon":"󰔎","label":"Toggle","aliases":["toggle","toggles"]},

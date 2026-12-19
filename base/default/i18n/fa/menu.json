@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "نوار مات"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "نوار شیشه‌ای"
-  },
   "appearance.top-bar.background.clear": {
     "label": "نوار شفاف"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "پنجره‌های شفاف"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "پنجره‌های شیشه‌ای"
   },
   "appearance.workspace-layout": {
     "label": "چیدمان فضای کاری",
@@ -863,6 +857,12 @@
   },
   "appearance.animations-off": {
     "label": "انیمیشن خاموش"
+  },
+  "appearance.blur-on": {
+    "label": "محوسازی روشن"
+  },
+  "appearance.blur-off": {
+    "label": "محوسازی خاموش"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "بیدار بمان"

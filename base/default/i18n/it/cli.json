@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Rimuovere anche i runtime GE-Proton scaricati da umu?",
   "battlenet.removeUmu": "Rimuovere anche umu-launcher? È usato solo da questo comando.",
   "battlenet.wipePartial": "Eliminare il prefisso parziale e ricominciare da capo?",
+  "blur.disabled": "Sfocatura disattivata",
+  "blur.enabled": "Sfocatura attivata",
   "boot.notice.restoreFailed.body": "Nessuna modifica: %1",
   "boot.notice.restoreFailed.title": "Ripristino istantanea non riuscito",
   "boot.notice.restored.body": "Vecchio sistema disponibile in \"Prima del ripristino\"",

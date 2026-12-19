@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "अपारदर्शी बार"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "ग्लासी बार"
-  },
   "appearance.top-bar.background.clear": {
     "label": "साफ़ बार"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "पारदर्शी विंडो"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "ग्लासी विंडो"
   },
   "appearance.workspace-layout": {
     "label": "वर्कस्पेस लेआउट",
@@ -863,6 +857,12 @@
   },
   "appearance.animations-off": {
     "label": "एनिमेशन बंद"
+  },
+  "appearance.blur-on": {
+    "label": "ब्लर चालू"
+  },
+  "appearance.blur-off": {
+    "label": "ब्लर बंद"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "जागते रहें"

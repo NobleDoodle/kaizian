@@ -81,6 +81,8 @@
   "battlenet.removeProton": "להסיר גם את סביבות הריצה של GE-Proton שהורדו על ידי umu?",
   "battlenet.removeUmu": "להסיר גם את umu-launcher? נעשה בו שימוש רק בפקודה זו.",
   "battlenet.wipePartial": "למחוק את ה-prefix החלקי ולהתחיל מחדש?",
+  "blur.disabled": "הטשטוש כבוי",
+  "blur.enabled": "הטשטוש פעיל",
   "boot.notice.restoreFailed.body": "דבר לא השתנה: %1",
   "boot.notice.restoreFailed.title": "שחזור תמונת המצב נכשל",
   "boot.notice.restored.body": "המערכת הישנה זמינה תחת \"לפני השחזור\"",

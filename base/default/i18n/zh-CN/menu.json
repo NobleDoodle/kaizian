@@ -92,9 +92,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "不透明栏"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "玻璃栏"
-  },
   "appearance.top-bar.background.clear": {
     "label": "透明栏"
   },
@@ -178,9 +175,6 @@
   },
   "appearance.windows.transparency.transparent": {
     "label": "透明窗口"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "玻璃窗口"
   },
   "appearance.workspace-layout": {
     "label": "工作区布局",
@@ -863,6 +857,12 @@
   },
   "appearance.animations-off": {
     "label": "动画关"
+  },
+  "appearance.blur-on": {
+    "label": "模糊开"
+  },
+  "appearance.blur-off": {
+    "label": "模糊关"
   },
   "trigger.toggle.idle-lock-on": {
     "label": "保持唤醒"

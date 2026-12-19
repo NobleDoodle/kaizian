@@ -111,9 +111,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Opaque Bar"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glassy Bar"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Clear Bar"
   },
@@ -213,9 +210,6 @@
   "appearance.windows.transparency.transparent": {
     "label": "Transparent Windows"
   },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glassy Windows"
-  },
   "appearance.windows.one-window-ratio-on": {
     "label": "1-Window Ratio On"
   },
@@ -240,6 +234,12 @@
   },
   "appearance.animations-off": {
     "label": "Animations Off"
+  },
+  "appearance.blur-on": {
+    "label": "Blur On"
+  },
+  "appearance.blur-off": {
+    "label": "Blur Off"
   },
   "trigger.toggle": {
     "label": "Toggle"
