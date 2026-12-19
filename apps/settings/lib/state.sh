@@ -110,10 +110,12 @@ BAR_STATE_JQ='{
       networkWarning: (.showNetworkWarning != false),
       batteryWarnings: (.showBatteryWarnings != false)
     }),
-  # Workspaces (kaizian.msn-ctrl): the scope of Alt-Tab is a key of its layout entry. Off the bar it
-  # has no entry, so the switch has nowhere to be kept.
+  # Workspaces (kaizian.msn-ctrl): the switches of Alt-Tab are keys of its layout entry. Off the
+  # bar it has no entry, so they have nowhere to be kept.
   workspaces: ([ ($cfg.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl") ]
-    | { onBar: (length > 0), altTabOnlyThisWorkspace: ((first // {}).altTabOnlyThisWorkspace == true) }),
+    | { onBar: (length > 0),
+        altTabOnlyThisWorkspace: ((first // {}).altTabOnlyThisWorkspace == true),
+        altTabScratchpads: ((first // {}).altTabScratchpads != false) }),
   # Just the ids, in bar order: the window pairs them with the plugin
   # list for names. Settings needed by this page are read separately;
   # the rest stay in shell.json for the widget to read.

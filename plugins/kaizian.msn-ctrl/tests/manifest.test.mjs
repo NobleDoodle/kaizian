@@ -5,10 +5,10 @@ import { test } from "node:test"
 const root = new URL("../", import.meta.url)
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"))
 
-test("manifest publishes the Workspaces v1.3.0 plugin", () => {
+test("manifest publishes the Workspaces v1.4.0 plugin", () => {
   assert.equal(manifest.schemaVersion, 1)
   assert.equal(manifest.id, "kaizian.msn-ctrl")
-  assert.equal(manifest.version, "1.3.0")
+  assert.equal(manifest.version, "1.4.0")
   assert.deepEqual(manifest.kinds, ["overlay", "service", "bar-widget"])
   assert.equal(manifest.keepLoaded, true)
   assert.equal(manifest.barWidget.defaultSection, "left")
@@ -32,13 +32,18 @@ test("marketplace review artifacts are committed at root", () => {
   assert.match(readFileSync(new URL("README.md", root), "utf8"), /Capability disclosure/)
 })
 
-test("the Alt-Tab scope is a bar-entry setting, off by default", () => {
+test("Alt-Tab's two switches are bar-entry settings", () => {
   assert.equal(manifest.barWidget.displayName, "Workspaces")
-  assert.deepEqual(manifest.barWidget.defaults, { altTabOnlyThisWorkspace: false })
-  const [setting] = manifest.barWidget.schema
-  assert.equal(manifest.barWidget.schema.length, 1)
-  assert.equal(setting.key, "altTabOnlyThisWorkspace")
-  assert.equal(setting.type, "boolean")
-  assert.equal(setting.defaultValue, false)
-  assert.match(setting.label, /only this workspace/i)
+  assert.deepEqual(manifest.barWidget.defaults,
+    { altTabOnlyThisWorkspace: false, altTabScratchpads: true })
+  const [only, scratchpads] = manifest.barWidget.schema
+  assert.equal(manifest.barWidget.schema.length, 2)
+  assert.equal(only.key, "altTabOnlyThisWorkspace")
+  assert.equal(only.type, "boolean")
+  assert.equal(only.defaultValue, false)
+  assert.match(only.label, /only this workspace/i)
+  assert.equal(scratchpads.key, "altTabScratchpads")
+  assert.equal(scratchpads.type, "boolean")
+  assert.equal(scratchpads.defaultValue, true)
+  assert.match(scratchpads.label, /scratchpad/i)
 })

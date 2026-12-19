@@ -232,7 +232,11 @@ om reset alttab-this-workspace >/dev/null 2>&1
 is "reset puts it back to off" "false" "$(jq -r '.bar.layout.left[1].altTabOnlyThisWorkspace' "$sj")"
 om set alttab-this-workspace maybe >/dev/null 2>&1
 is "anything but true or false is refused" "false" "$(jq -r '.bar.layout.left[1].altTabOnlyThisWorkspace' "$sj")"
+om set alttab-scratchpads false >/dev/null 2>&1
+is "scratchpad windows: on until set off, beside the other switch" 'true {"id":"kaizian.msn-ctrl","altTabOnlyThisWorkspace":false,"altTabScratchpads":false} false' \
+  "$(om reset alttab-scratchpads >/dev/null 2>&1; printf '%s ' "$(om state bar | jq -r '.bar.workspaces.altTabScratchpads')"; om set alttab-scratchpads false >/dev/null 2>&1; jq -c '.bar.layout.left[1]' "$sj" | tr -d '\n'; printf ' %s' "$(om state bar | jq -r '.bar.workspaces.altTabScratchpads')")"
 echo '{"bar":{"layout":{"left":[{"id":"kaizian.menu"}]}}}' >"$sj"
+is "off the bar: scratchpad windows read as on" "true" "$(om state bar | jq -r '.bar.workspaces.altTabScratchpads')"
 is "off the bar: refused, the file untouched, and the page told" '1 {"bar":{"layout":{"left":[{"id":"kaizian.menu"}]}}} false' \
   "$(om set alttab-this-workspace true >/dev/null 2>&1; printf '%s ' "$?"; jq -c . "$sj" | tr -d '\n'; printf ' %s' "$(om state bar | jq -r '.bar.workspaces.onBar')")"
 

@@ -34,8 +34,12 @@ Item {
   // "Only this workspace" (the bar entry's altTabOnlyThisWorkspace, which the
   // plugin service reads from shell.json), taken when the switcher opens: the active workspace's windows plus the minimized ones.
   property bool onlyWorkspace: false
+  // "Scratchpad windows" (altTabScratchpads, on by default): off, windows on
+  // special workspaces other than the minimized one are left out.
+  property bool scratchpads: true
   readonly property var scope: ({
     onlyWorkspace: root.onlyWorkspace,
+    scratchpads: root.scratchpads,
     workspace: root.targetWorkspaceId
   })
   property var clients: []
@@ -94,7 +98,6 @@ Item {
   readonly property int quietBorderWidth: Math.max(Style.spacing.hairline, Style.normalBorderWidth)
   readonly property int screenMargin: Math.max(
     Style.space(40), Math.round(panel.width * 0.04))
-  readonly property int entranceMotionDuration: 80
   readonly property int quickMotionDuration: 110
   readonly property bool errorState: root.opened && !root.loading && root.modelError.length > 0
   readonly property bool emptyState: root.opened && !root.loading
@@ -298,6 +301,8 @@ Item {
     root.targetWorkspaceId = Number(workspace.id)
     root.onlyWorkspace = !!root.lookService
       && root.lookService.altTabOnlyThisWorkspace === true
+    root.scratchpads = !root.lookService
+      || root.lookService.altTabScratchpads !== false
     root.clients = []
     root.selectedIndex = -1
     root.modelError = ""
@@ -440,6 +445,7 @@ Item {
       monitor: root.targetMonitorName,
       workspace: root.targetWorkspaceId,
       onlyWorkspace: root.onlyWorkspace,
+      scratchpads: root.scratchpads,
       count: root.clients.length,
       capped: root.clients.length >= SwitcherModel.MAX_CLIENTS,
       state: root.modelError ? "error"
@@ -454,6 +460,7 @@ Item {
       cardPanelWidth: switcherPanel.width,
       cardPanelHeight: switcherPanel.height,
       cardPanelOpacity: switcherPanel.opacity,
+      surfaceKept: root.surfaceKept,
       rows: root.grid.rows,
       previewHeight: root.grid.previewHeight,
       scrolls: root.grid.scrolls,
@@ -566,9 +573,26 @@ Item {
     }
   }
 
+  // The layer surface is kept, not made anew for each Alt-Tab: creating one
+  // (a window, its surface, the compositor's configure and a first render)
+  // took 35 to 50 ms on the laptop. Between uses it is parked: empty, taking
+  // no input, on the background layer under every window, where it costs
+  // Hyprland one transparent quad and never stands over a fullscreen window.
+  // Opening moves it to the overlay layer and shows its content, in one
+  // commit. It is first made a moment after the shell starts, and made again
+  // if the switcher opens on another monitor.
+  property bool surfaceKept: false
+
+  Timer {
+    interval: 1500
+    running: true
+    repeat: false
+    onTriggered: root.surfaceKept = true
+  }
+
   PanelWindow {
     id: panel
-    visible: root.opened
+    visible: root.opened || root.surfaceKept
     screen: root.monitorScreen(root.targetMonitorName)
     anchors { top: true; right: true; bottom: true; left: true }
     color: "transparent"
@@ -577,8 +601,10 @@ Item {
     // off and asks for blur behind every pixel above 0.3 alpha: the panel,
     // never the scrim.
     WlrLayershell.namespace: "omission-switcher"
-    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.layer: root.opened ? WlrLayer.Overlay : WlrLayer.Background
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // Parked, it takes no pointer input: an empty region.
+    mask: Region { item: root.opened ? keyScope : null }
 
     FrameAnimation {
       running: root.opened && root.firstFrameMs < 0
@@ -592,6 +618,7 @@ Item {
       id: keyScope
       anchors.fill: parent
       focus: root.opened
+      visible: root.opened
 
       Keys.priority: Keys.BeforeItem
       Keys.onPressed: function(event) {
@@ -647,16 +674,8 @@ Item {
           : root.grid.width + root.panelPadding * 2
         height: root.compactState ? root.compactPanelHeight
           : Math.min(root.grid.height, viewport.maxHeight) + root.panelPadding * 2
+        // No entrance motion: the panel is whole in its first frame.
         opacity: root.opened ? 1 : 0
-
-        // Short enough to be up within a few frames; the layer itself maps
-        // without Hyprland's fade.
-        Behavior on opacity {
-          NumberAnimation {
-            duration: root.entranceMotionDuration
-            easing.type: Easing.OutCubic
-          }
-        }
 
         Rectangle {
           id: panelSurface
