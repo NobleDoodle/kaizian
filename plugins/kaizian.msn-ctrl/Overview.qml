@@ -313,12 +313,73 @@ Item {
     }
   }
 
-  function stageRects() {
+  // A space in Floating mode fans its windows out where they overlap, shrunk
+  // only as much as the stage needs; anywhere else, and wherever nothing
+  // overlaps, each window keeps its real place (WindowModel.fanOutRects).
+  // The places are keyed by window address, from the same list of windows the
+  // layout was made from: when that list changes, the cards are rebuilt and
+  // can read this before it is redone, and a stale layout keyed by address
+  // still gives each window its own last place, never another window's.
+  readonly property var fanLayout: {
+    var windows = root.windows
     var rects = []
-    for (var i = 0; i < root.windows.length; i++)
-      rects.push(root.stageRect(root.realRect(root.windows[i].toplevel)))
+    var toplevels = []
+    // Where the cards stand now, once the overview is up: rows laid out again
+    // keep their order, so no two cards cross over to swap sides.
+    var standing = []
+    for (var i = 0; i < windows.length; i++) {
+      toplevels.push(windows[i].toplevel)
+      rects.push(root.stageRect(root.realRect(windows[i].toplevel)))
+      var standingKey = String(windows[i].address || "")
+      standing.push(root.stageReady && standingKey ? (root.cardPlaces[standingKey] || null) : null)
+    }
+    var floating = WindowModel.isFloatingSpace(toplevels)
+    var layout = WindowModel.fanOutRects(rects, {
+      x: root.stageX,
+      y: root.stageY,
+      width: root.stageWidth,
+      height: root.stageHeight
+    }, {
+      enabled: floating,
+      gap: Math.max(Style.space(16), Math.round(root.stageWidth * 0.015)),
+      orderRects: standing
+    })
+    var byAddress = ({})
+    for (var j = 0; j < windows.length; j++) {
+      var key = String(windows[j].address || "")
+      if (key && layout.rects[j]) byAddress[key] = layout.rects[j]
+    }
+    return {
+      floating: floating,
+      fanned: layout.fanned,
+      mode: layout.mode,
+      scale: layout.scale,
+      byAddress: byAddress
+    }
+  }
+  readonly property bool floatingSpace: root.fanLayout.floating
+
+  // Where a window's card stands once the overview is up.
+  function targetRectFor(window) {
+    var key = window ? String(window.address || "") : ""
+    var placed = key ? root.fanLayout.byAddress[key] : null
+    if (placed) return placed
+    // Not in the layout yet (the list just changed): where it last stood.
+    if (key && root.cardPlaces[key]) return root.cardPlaces[key]
+    return window ? root.stageRect(root.realRect(window.toplevel)) : null
+  }
+
+  function targetRects() {
+    var rects = []
+    for (var i = 0; i < root.windows.length; i++) rects.push(root.targetRectFor(root.windows[i]))
     return rects
   }
+
+  // Each card's last place in the stage, by window address, so a card made
+  // anew (a window opened or closed and the cards were rebuilt) starts where
+  // that window was and glides to its new place. Cleared when the overview closes.
+  property var cardPlaces: ({})
+  readonly property int fanMotionDuration: 240
 
   function cycleSelection(step) {
     var count = root.windows.length
@@ -772,6 +833,7 @@ Item {
     root.opened = false
     root.closing = false
     root.windows = []
+    root.cardPlaces = ({})
     root.totalWindowCount = 0
     root.workspaceIds = []
     root.desktopCache = ({})
@@ -1180,7 +1242,7 @@ Item {
   function moveSelection(horizontal, vertical) {
     root.keyboardSelecting = true
     root.selectedIndex = WindowModel.spatialNeighborIndex(
-      root.stageRects(), root.selectedIndex, horizontal, vertical)
+      root.targetRects(), root.selectedIndex, horizontal, vertical)
   }
 
   function toggleSettings() {
@@ -2424,7 +2486,86 @@ Item {
               readonly property bool focusedWindow: !!(modelData.toplevel
                 && modelData.toplevel.activated)
               readonly property var realRect: root.realRect(modelData.toplevel)
-              readonly property var targetRect: root.stageRect(windowCell.realRect)
+              readonly property var targetRect: windowCell.realRect
+                ? root.targetRectFor(windowCell.modelData) : null
+              // Once the overview is up, a card whose place changes (the space
+              // fans out anew as windows come, go or move) glides there: the
+              // carry is how far it still stands from its target, run down to 0.
+              property real carryX: 0
+              property real carryY: 0
+              property real carryWidth: 0
+              property real carryHeight: 0
+              property var shownTarget: null
+              readonly property string placeKey: String(modelData.address || "")
+
+              function glideFrom(from) {
+                var to = windowCell.targetRect
+                if (!from || !to) return
+                var dx = from.x - to.x
+                var dy = from.y - to.y
+                var dw = from.width - to.width
+                var dh = from.height - to.height
+                if (Math.abs(dx) + Math.abs(dy) + Math.abs(dw) + Math.abs(dh) < 0.5) return
+                carryMotion.stop()
+                windowCell.carryX = dx
+                windowCell.carryY = dy
+                windowCell.carryWidth = dw
+                windowCell.carryHeight = dh
+                carryMotion.start()
+              }
+
+              function shownRect() {
+                var t = windowCell.shownTarget
+                return t ? {
+                  x: t.x + windowCell.carryX,
+                  y: t.y + windowCell.carryY,
+                  width: t.width + windowCell.carryWidth,
+                  height: t.height + windowCell.carryHeight
+                } : null
+              }
+
+              function rememberPlace() {
+                if (windowCell.placeKey && windowCell.targetRect)
+                  root.cardPlaces[windowCell.placeKey] = windowCell.targetRect
+              }
+
+              onTargetRectChanged: {
+                if (root.stageReady && !root.closing && windowCell.shownTarget) {
+                  var from = windowCell.shownRect()
+                  windowCell.shownTarget = windowCell.targetRect
+                  windowCell.glideFrom(from)
+                } else {
+                  windowCell.shownTarget = windowCell.targetRect
+                }
+                windowCell.rememberPlace()
+              }
+
+              Component.onCompleted: {
+                windowCell.shownTarget = windowCell.targetRect
+                var earlier = windowCell.placeKey ? root.cardPlaces[windowCell.placeKey] : null
+                if (earlier && root.stageReady && !root.closing) windowCell.glideFrom(earlier)
+                windowCell.rememberPlace()
+              }
+
+              ParallelAnimation {
+                id: carryMotion
+                NumberAnimation {
+                  target: windowCell; property: "carryX"; to: 0
+                  duration: root.fanMotionDuration; easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                  target: windowCell; property: "carryY"; to: 0
+                  duration: root.fanMotionDuration; easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                  target: windowCell; property: "carryWidth"; to: 0
+                  duration: root.fanMotionDuration; easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                  target: windowCell; property: "carryHeight"; to: 0
+                  duration: root.fanMotionDuration; easing.type: Easing.OutCubic
+                }
+              }
               readonly property bool onScreen: !!windowCell.realRect
                 && windowCell.realRect.x < keyScope.width
                 && windowCell.realRect.x + windowCell.realRect.width > 0
@@ -2441,22 +2582,27 @@ Item {
               z: windowCell.beingDragged ? 1000 : (windowCell.floating ? 500 : 100) - index
               visible: !!windowCell.realRect
 
-              // From where the window really is to where it sits in the stage.
+              // From where the window really is to where it sits in the stage
+              // (fanned out, on a floating space with overlapping windows).
               x: windowCell.realRect && windowCell.targetRect
                 ? windowCell.realRect.x
-                  + (windowCell.targetRect.x - windowCell.realRect.x) * root.revealProgress
+                  + (windowCell.targetRect.x + windowCell.carryX - windowCell.realRect.x)
+                    * root.revealProgress
                 : 0
               y: windowCell.realRect && windowCell.targetRect
                 ? windowCell.realRect.y
-                  + (windowCell.targetRect.y - windowCell.realRect.y) * root.revealProgress
+                  + (windowCell.targetRect.y + windowCell.carryY - windowCell.realRect.y)
+                    * root.revealProgress
                 : 0
               width: windowCell.realRect && windowCell.targetRect
                 ? windowCell.realRect.width
-                  + (windowCell.targetRect.width - windowCell.realRect.width) * root.revealProgress
+                  + (windowCell.targetRect.width + windowCell.carryWidth - windowCell.realRect.width)
+                    * root.revealProgress
                 : 0
               height: windowCell.realRect && windowCell.targetRect
                 ? windowCell.realRect.height
-                  + (windowCell.targetRect.height - windowCell.realRect.height) * root.revealProgress
+                  + (windowCell.targetRect.height + windowCell.carryHeight - windowCell.realRect.height)
+                    * root.revealProgress
                 : 0
 
               function animateToWorkspace(workspaceId) {

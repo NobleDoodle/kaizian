@@ -24,7 +24,7 @@ const upstreamLuaNamespace = /bitr0t_[a-z]+_mission_control/
 test("package uses one public plugin identity", () => {
   assert.equal(manifest.id, "kaizian.msn-ctrl")
   assert.equal(manifest.name, "Workspaces")
-  assert.equal(manifest.version, "1.4.1")
+  assert.equal(manifest.version, "1.5.0")
   assert.equal(manifest.author, "NobleDoodle")
   assert.equal(manifest.license, "MIT")
   for (const file of shippedFiles) {

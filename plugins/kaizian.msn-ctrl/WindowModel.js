@@ -808,3 +808,235 @@ function spatialNeighborIndex(rects, index, horizontal, vertical) {
   }
   return best
 }
+
+// ------------------------------------------- floating spaces fan out
+
+// Every window on a workspace in Floating mode carries this tag
+// (default/hypr/workspace-modes.lua), one snapped into a zone apart.
+var FLOATING_WORKSPACE_TAG = "kaizian-floating-workspace"
+
+function hasTag(toplevel, tag) {
+  var tags = valuesOf(metadata(toplevel).tags)
+  for (var i = 0; i < tags.length; i++) {
+    // A dynamic tag is reported with a trailing "*".
+    if (String(tags[i]).replace(/\*$/, "") === tag) return true
+  }
+  return false
+}
+
+// Whether the space these windows are on is in Floating mode.
+function isFloatingSpace(toplevels) {
+  var list = valuesOf(toplevels)
+  for (var i = 0; i < list.length; i++) {
+    if (hasTag(list[i], FLOATING_WORKSPACE_TAG)) return true
+  }
+  return false
+}
+
+function copyRect(rect) {
+  return rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null
+}
+
+// How far two rectangles cut into each other on each axis (negative: apart).
+function overlapAmount(a, b) {
+  return {
+    x: Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x),
+    y: Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+  }
+}
+
+// Whether any two of the rectangles overlap by more than `tolerance` on both
+// axes. Windows that only touch, as tiled ones do, do not.
+function rectsOverlap(rects, tolerance) {
+  var list = valuesOf(rects)
+  var slack = Math.max(0, numberOr(tolerance, 1))
+  for (var i = 0; i < list.length; i++) {
+    for (var j = i + 1; j < list.length; j++) {
+      if (!list[i] || !list[j]) continue
+      var cut = overlapAmount(list[i], list[j])
+      if (cut.x > slack && cut.y > slack) return true
+    }
+  }
+  return false
+}
+
+// Pushes overlapping windows apart, each pair along the axis they overlap
+// least on, half each way, until none overlaps (with `gap` between them).
+// Windows clear of the rest stay where they are.
+function spreadRects(rects, gap, rounds) {
+  var out = valuesOf(rects).map(copyRect)
+  var space = Math.max(0, numberOr(gap, 0))
+  var limit = Math.max(1, Math.round(numberOr(rounds, 60)))
+  for (var round = 0; round < limit; round++) {
+    var moved = false
+    for (var i = 0; i < out.length; i++) {
+      for (var j = i + 1; j < out.length; j++) {
+        var a = out[i]
+        var b = out[j]
+        if (!a || !b) continue
+        var cut = overlapAmount(a, b)
+        var needX = cut.x + space
+        var needY = cut.y + space
+        if (needX <= 0.01 || needY <= 0.01) continue
+        // The later window goes right (or down) of the earlier one when their
+        // centres line up, so the result never depends on rounding.
+        if (needX <= needY) {
+          var towardX = (b.x + b.width / 2) - (a.x + a.width / 2) < 0 ? -1 : 1
+          a.x -= towardX * needX / 2
+          b.x += towardX * needX / 2
+        } else {
+          var towardY = (b.y + b.height / 2) - (a.y + a.height / 2) < 0 ? -1 : 1
+          a.y -= towardY * needY / 2
+          b.y += towardY * needY / 2
+        }
+        moved = true
+      }
+    }
+    if (!moved) return { rects: out, settled: true }
+  }
+  return { rects: out, settled: !rectsOverlap(out, 0.5) }
+}
+
+function rectsBounds(rects) {
+  var box = null
+  var list = valuesOf(rects)
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i]
+    if (!r) continue
+    if (!box) {
+      box = { left: r.x, top: r.y, right: r.x + r.width, bottom: r.y + r.height }
+      continue
+    }
+    box.left = Math.min(box.left, r.x)
+    box.top = Math.min(box.top, r.y)
+    box.right = Math.max(box.right, r.x + r.width)
+    box.bottom = Math.max(box.bottom, r.y + r.height)
+  }
+  return box ? { x: box.left, y: box.top, width: box.right - box.left, height: box.bottom - box.top } : null
+}
+
+function clamp(value, low, high) {
+  return high < low ? (low + high) / 2 : Math.max(low, Math.min(high, value))
+}
+
+// Fits rectangles into `area`, all by one scale and never enlarged: shrunk only
+// when they do not fit, then moved as little as keeps them inside.
+function fitRects(rects, area) {
+  var list = valuesOf(rects)
+  var box = rectsBounds(list)
+  if (!box) return { rects: list.map(copyRect), scale: 1 }
+  var scale = Math.min(1, area.width / Math.max(1, box.width), area.height / Math.max(1, box.height))
+  var width = box.width * scale
+  var height = box.height * scale
+  var left = clamp(box.x + (box.width - width) / 2, area.x, area.x + area.width - width)
+  var top = clamp(box.y + (box.height - height) / 2, area.y, area.y + area.height - height)
+  return {
+    rects: list.map(function(r) {
+      return r ? {
+        x: left + (r.x - box.x) * scale,
+        y: top + (r.y - box.y) * scale,
+        width: r.width * scale,
+        height: r.height * scale
+      } : null
+    }),
+    scale: scale
+  }
+}
+
+// Every window in centred rows, top to bottom and left to right in the order
+// they stand on screen, all at one scale (never above 1). The number of rows
+// is the one that leaves the windows largest; ties go to fewer rows.
+// `orderRects`, when given, is where each window stands now (index for index,
+// a null to use its rect): the rows follow it instead, so laying them out
+// again keeps a card that was on the left on the left.
+function rowRects(rects, area, gap, orderRects) {
+  var list = valuesOf(rects)
+  var hints = valuesOf(orderRects)
+  var space = Math.max(0, numberOr(gap, 0))
+  var order = []
+  for (var i = 0; i < list.length; i++) if (list[i]) order.push(i)
+  var centre = function(index, axis) {
+    var r = hints[index] || list[index]
+    return axis === "x" ? r.x + r.width / 2 : r.y + r.height / 2
+  }
+  order.sort(function(a, b) {
+    return centre(a, "y") - centre(b, "y") || centre(a, "x") - centre(b, "x") || a - b
+  })
+  var count = order.length
+  var best = null
+  for (var rowCount = 1; rowCount <= count; rowCount++) {
+    var rows = []
+    var start = 0
+    for (var k = 0; k < rowCount; k++) {
+      var size = Math.floor(count / rowCount) + (k < count % rowCount ? 1 : 0)
+      rows.push(order.slice(start, start + size).sort(function(a, b) {
+        return centre(a, "x") - centre(b, "x") || a - b
+      }))
+      start += size
+    }
+    var widest = 0
+    var tall = space * (rowCount - 1)
+    var rowWidths = []
+    var rowHeights = []
+    for (var r = 0; r < rows.length; r++) {
+      var rowWidth = space * (rows[r].length - 1)
+      var rowHeight = 0
+      for (var c = 0; c < rows[r].length; c++) {
+        rowWidth += list[rows[r][c]].width
+        rowHeight = Math.max(rowHeight, list[rows[r][c]].height)
+      }
+      rowWidths.push(rowWidth)
+      rowHeights.push(rowHeight)
+      widest = Math.max(widest, rowWidth)
+      tall += rowHeight
+    }
+    var scale = Math.min(1, area.width / Math.max(1, widest), area.height / Math.max(1, tall))
+    if (!best || scale > best.scale + 1e-9)
+      best = { scale: scale, rows: rows, widths: rowWidths, heights: rowHeights, tall: tall }
+  }
+  var out = list.map(function() { return null })
+  if (!best) return { rects: out, scale: 1 }
+  var y = area.y + (area.height - best.tall * best.scale) / 2
+  for (var row = 0; row < best.rows.length; row++) {
+    var x = area.x + (area.width - best.widths[row] * best.scale) / 2
+    for (var col = 0; col < best.rows[row].length; col++) {
+      var index = best.rows[row][col]
+      var source = list[index]
+      out[index] = {
+        x: x,
+        y: y + (best.heights[row] - source.height) * best.scale / 2,
+        width: source.width * best.scale,
+        height: source.height * best.scale
+      }
+      x += (source.width + space) * best.scale
+    }
+    y += (best.heights[row] + space) * best.scale
+  }
+  return { rects: out, scale: best.scale }
+}
+
+// The overview's floating spaces: where windows overlap, they fan out so each
+// can be seen whole, shrunk only as much as the stage needs. Windows that do
+// not overlap are left exactly as they are. Two ways are tried: pushing the
+// overlapping ones apart from where they are ("spread"), which keeps the
+// layout recognizable, and centred rows ("rows"), which suits a pile; the
+// spread wins unless it leaves the windows much smaller (`preferSpread`, a
+// share of the rows' scale). `orderRects` (where the cards stand now) orders
+// the rows, as in rowRects. Gives the rects in the order given, a null for a
+// null, and how they were laid out.
+function fanOutRects(rects, area, options) {
+  var opts = options || {}
+  var list = valuesOf(rects)
+  var unchanged = { rects: list.map(copyRect), fanned: false, mode: "none", scale: 1 }
+  var stage = area && area.width > 0 && area.height > 0 ? area : null
+  if (opts.enabled === false || !stage) return unchanged
+  if (!rectsOverlap(list, opts.tolerance)) return unchanged
+  var gap = Math.max(0, numberOr(opts.gap, 0))
+  var spread = spreadRects(list, gap, opts.rounds)
+  var natural = spread.settled ? fitRects(spread.rects, stage) : null
+  var rows = rowRects(list, stage, gap, opts.orderRects)
+  var share = numberOr(opts.preferSpread, 0.85)
+  if (natural && natural.scale >= rows.scale * share)
+    return { rects: natural.rects, fanned: true, mode: "spread", scale: natural.scale }
+  return { rects: rows.rects, fanned: true, mode: "rows", scale: rows.scale }
+}
