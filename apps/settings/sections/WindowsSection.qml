@@ -187,6 +187,24 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
+    title: "Alt-Tab"
+
+    Ui.SwitchRow {
+      readonly property var workspaces: page.app.barState.workspaces !== undefined
+        ? page.app.barState.workspaces : ({})
+      label: "Only this workspace"
+      description: workspaces.onBar === false
+        ? "Add Workspaces to the bar to change this: the setting is kept with its widget."
+        : "Alt-Tab shows the windows of the workspace you are on, and the minimized ones. Off, it shows every window on every workspace and monitor."
+      enabled: workspaces.onBar !== false
+      checked: workspaces.altTabOnlyThisWorkspace === true
+      onRequested: function(next) { page.app.set("alttab-this-workspace", next ? "true" : "false") }
+      changed: page.app.isChanged("alttab-this-workspace")
+      onResetRequested: page.app.resetSetting("alttab-this-workspace")
+    }
+  }
+
+  Ui.SettingGroup {
     title: "Focus and depth"
 
     Ui.SwitchRow {
