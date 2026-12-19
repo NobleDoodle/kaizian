@@ -64,7 +64,7 @@ Kaizian includes work from these projects. Their notices must stay with it.
    - Pocket — https://github.com/jrmmhm/omarchy-pocket (MIT), Copyright (c) 2026 jrmmhm.
    - LocalSend panel — https://github.com/cryptobredda/omarchy-localsend (MIT), with the
      NobleDoodle fork's changes.
-   - Theme Sync (Omarchroma), msn-ctrl (Omission) and kaizian-runner (noblerunner) —
+   - Theme Sync (Omarchroma), Workspaces (`kaizian.msn-ctrl`, from Omission) and kaizian-runner (noblerunner) —
      NobleDoodle (MIT), renamed for Kaizian; Theme Sync adapted to Debian.
    - Buoybar — NobleDoodle, part of Kaizian.
 

@@ -52,6 +52,10 @@ setting_current() {
       jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?
         | select(.id == "org.kaizian.settings") | .[$field] ] | first | . != false' \
         <<<"$(read_shell_json)" ;;
+    # Alt-Tab's scope: a key of the Workspaces plugin's layout entry (its manifest schema).
+    alttab-this-workspace)
+      jq -r '[ (.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl")
+        | .altTabOnlyThisWorkspace ] | first | . == true' <<<"$(read_shell_json)" ;;
     idle-screensaver) jq -r '.idle.screensaver // empty' <<<"$(read_shell_json)" ;;
     idle-lock) jq -r '.idle.lock // empty' <<<"$(read_shell_json)" ;;
     *) return 1 ;;
@@ -242,6 +246,12 @@ set_key_apply() {
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       edit_shell_json '(.bar.layout[]?[]? | select(.id == "org.kaizian.settings"))
         |= (.[$field] = $enabled)' --arg field "$(gear_field "$key")" --argjson enabled "$value" ;;
+    alttab-this-workspace)
+      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      jq -e '[ (.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl") ] | length > 0' \
+        <<<"$(read_shell_json)" >/dev/null || die "Workspaces is not on the bar, so there is nowhere to keep this"
+      edit_shell_json '(.bar.layout[]?[]? | objects | select(.id == "kaizian.msn-ctrl"))
+        |= (.altTabOnlyThisWorkspace = $enabled)' --argjson enabled "$value" ;;
     idle-screensaver|idle-lock)
       local field=${key#idle-}
       [[ $value =~ ^[0-9]+$ ]] || die "'$value' is not a number of seconds"

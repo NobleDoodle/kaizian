@@ -16,7 +16,10 @@ test("window activation revalidates identity and uses the Alt-Tab focus path", (
   assert.match(qml, /stableId:\s*String\(toplevel\.stableId \|\| metadata\.stableId \|\| ""\)/)
   assert.match(activateWindow, /SwitcherModel\.findSwitchableByStableId\(\s*Hyprland\.toplevels\.values, selectedStableId/)
   assert.match(activateWindow, /root\.close\(\)/)
-  assert.match(activateWindow, /hl\.dsp\.focus\(\{ window = "stableid:/)
-  assert.match(activateWindow, /hl\.dsp\.window\.bring_to_top\(\)/)
+  // Hyprland 0.55 has no stable-id selector: the validated hex address names the window.
+  assert.match(activateWindow, /var selectedAddress = live \? SwitcherModel\.hexAddress\(live\) : ""/)
+  assert.match(activateWindow, /hl\.dsp\.focus\(\{ window = "address:' \+ selectedAddress/)
+  assert.match(activateWindow, /hl\.dsp\.window\.alter_zorder\(\{ mode = "top", window = "address:' \+ selectedAddress/)
+  assert.doesNotMatch(activateWindow, /stableid:/)
   assert.doesNotMatch(activateWindow, /captureSource|\.activate\(\)/)
 })

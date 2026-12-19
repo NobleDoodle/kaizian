@@ -7,7 +7,7 @@ if [[ ${WINDOW_SWITCHER_LIVE_TEST:-} != 1 ]]; then
   exit 64
 fi
 
-plugin_id=org.kaizian.msn-ctrl
+plugin_id=kaizian.msn-ctrl
 for command in cc jq hyprctl kaizian-shell; do
   command -v "$command" >/dev/null 2>&1 || { echo "live smoke: missing $command" >&2; exit 1; }
 done

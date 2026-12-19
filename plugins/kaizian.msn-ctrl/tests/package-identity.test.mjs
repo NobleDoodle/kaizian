@@ -13,7 +13,7 @@ const shippedFiles = readdirSync(rootPath, { withFileTypes: true })
     source: readFileSync(new URL(entry.name, root), "utf8"),
   }))
 
-// Mission Control's identifiers, which msn-ctrl was derived from: its plugin id
+// Mission Control's identifiers, which Workspaces was derived from: its plugin id
 // (bitr0t.<desktop>-mission-control), IPC namespace (with dashes) and Lua namespace
 // (with underscores). Only the README may name them; nothing that runs may. Matched
 // by pattern, whatever the desktop's name, so this file does not spell them out.
@@ -22,9 +22,9 @@ const upstreamDashNamespace = /bitr0t-[a-z]+-mission-control/
 const upstreamLuaNamespace = /bitr0t_[a-z]+_mission_control/
 
 test("package uses one public plugin identity", () => {
-  assert.equal(manifest.id, "org.kaizian.msn-ctrl")
-  assert.equal(manifest.name, "msn-ctrl")
-  assert.equal(manifest.version, "1.2.1")
+  assert.equal(manifest.id, "kaizian.msn-ctrl")
+  assert.equal(manifest.name, "Workspaces")
+  assert.equal(manifest.version, "1.3.0")
   assert.equal(manifest.author, "NobleDoodle")
   assert.equal(manifest.license, "MIT")
   for (const file of shippedFiles) {
@@ -39,11 +39,12 @@ test("plugin service never rewrites shell configuration", () => {
   assert.doesNotMatch(service, /mutateShellConfig|barMigration|shellConfig|bar\.layout/)
 })
 
-test("the package documents explicit install, update, and removal", () => {
+test("the package documents how it ships, updates, and is removed", () => {
   const readme = readFileSync(new URL("README.md", root), "utf8")
-  assert.match(readme, /kaizian plugin add https:\/\/github\.com\/NobleDoodle\/omission --enable/)
-  assert.match(readme, /kaizian plugin update org\.kaizian\.msn-ctrl/)
-  assert.match(readme, /kaizian plugin remove org\.kaizian\.msn-ctrl/)
+  assert.match(readme, /ships with Kaizian, in the `kaizian-plugins` package/)
+  assert.match(readme, /`kaizian plugin add` refuses the namespace/)
+  assert.match(readme, /kaizian plugin update kaizian\.msn-ctrl/)
+  assert.match(readme, /kaizian plugin remove kaizian\.msn-ctrl/)
   assert.match(readme, /never edits `~\/\.config\/kaizian\/shell\.json` or `bar\.layout` itself/)
   assert.match(readme, /\[MIT\]\(LICENSE\)/)
 })

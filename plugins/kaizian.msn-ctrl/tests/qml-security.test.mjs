@@ -13,15 +13,12 @@ vm.runInContext(switcherSource, switcherModel, { filename: "SwitcherModel.js" })
 
 test("client-derived labels are always rendered as plain text", () => {
   const plainTextBindings = qml.match(/textFormat:\s*Text\.PlainText/g) || []
-  assert.ok(plainTextBindings.length >= 5, "expected every dynamic label and error label to be PlainText")
-  assert.match(qml,
-    /text:\s*root\.clients\.length === 1[\s\S]{0,120}?appName[\s\S]{0,120}?textFormat:\s*Text\.PlainText/)
-  assert.match(qml,
-    /text:\s*root\.clients\.length === 1[\s\S]{0,120}?displayTitle[\s\S]{0,120}?textFormat:\s*Text\.PlainText/)
-  assert.match(qml,
-    /text:\s*String\(windowCard\.modelData\.appName[\s\S]{0,120}?textFormat:\s*Text\.PlainText/)
+  assert.ok(plainTextBindings.length >= 3, "expected every dynamic label and error label to be PlainText")
   assert.match(qml,
     /text:\s*String\(windowCard\.modelData\.displayTitle[\s\S]{0,120}?textFormat:\s*Text\.PlainText/)
+  assert.match(qml,
+    /text:\s*String\(windowCard\.modelData\.appName[\s\S]{0,200}?textFormat:\s*Text\.PlainText/)
+  assert.match(qml, /text:\s*root\.modelError\s*\n\s*textFormat:\s*Text\.PlainText/)
   assert.doesNotMatch(qml, /textFormat:\s*Text\.(?:AutoText|RichText|StyledText|MarkdownText)/)
 })
 
@@ -43,17 +40,30 @@ test("window discovery uses the bounded native Hyprland model", () => {
 
 test("commit revalidates and focuses stable identity", () => {
   assert.match(qml, /findSwitchableByStableId\(Hyprland\.toplevels/)
-  assert.match(qml, /window = "stableid:/)
-  assert.doesNotMatch(qml, /window = "address:/)
+  // The stable id finds the window again; its address, checked to be hex, names it to
+  // Hyprland (0.55 has no stable-id selector). Nothing else is spliced into the Lua.
+  assert.match(qml, /var selectedAddress = SwitcherModel\.hexAddress\(live\)\s*if \(!selectedAddress\) return/)
+  assert.equal((qml.match(/window = "address:' \+ selectedAddress/g) || []).length, 1)
+  assert.equal((qml.match(/window = "address:'\s*\+ selectedAddress/g) || []).length, 2)
+  assert.doesNotMatch(qml, /stableid:/)
+})
+
+test("a minimized window is restored by kaizian-window, from a validated address", () => {
+  assert.match(qml,
+    /if \(SwitcherModel\.isMinimized\(live\)\) \{\s*var minimizedAddress = SwitcherModel\.hexAddress\(live\)\s*if \(!minimizedAddress\) return\s*Quickshell\.execDetached\(\{\s*command: root\.trusted\(\["kaizian-window", "restore", minimizedAddress\]\)/)
+  assert.equal(switcherModel.hexAddress({ address: "561e3ABFF1a0" }), "0x561e3abff1a0")
+  assert.equal(switcherModel.hexAddress({ address: "0x1f" }), "0x1f")
+  assert.equal(switcherModel.hexAddress({ address: "1f; rm -rf" }), "")
+  assert.equal(switcherModel.hexAddress({}), "")
 })
 
 test("class fallback icons pass through the strict model sanitizer", () => {
   assert.match(qml, /SwitcherModel\.safeIconName\(fallbackClass\)/)
 })
 
-test("single and multi cards expose accessible button actions", () => {
-  assert.equal((qml.match(/Accessible\.role:\s*Accessible\.Button/g) || []).length, 2)
-  assert.equal((qml.match(/Accessible\.onPressAction/g) || []).length, 2)
+test("every card exposes an accessible button action", () => {
+  assert.equal((qml.match(/Accessible\.role:\s*Accessible\.Button/g) || []).length, 1)
+  assert.equal((qml.match(/Accessible\.onPressAction/g) || []).length, 1)
 })
 
 test("Omission client-metadata fallback icons are sanitized before resolution", () => {

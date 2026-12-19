@@ -23,7 +23,7 @@ Kaizian's sphere of control:
 
 - the `kaizian` / `kaizian` commands and everything in `/usr/share/kaizian` and `/usr/share/kaizian`
 - the shell, its plugins (Buoybar, Pocket, kaizian-runner, Lockscreen Settings, Theme Sync,
-  msn-ctrl), Settings and Welcome
+  Workspaces), Settings and Welcome
 - the Hyprland, terminal and application configuration it ships, and its themes
 - the installer, the boot (Limine, Plymouth, greetd), snapshots (apt-snapper,
   limine-snapper-sync, Factory Restore), updates (`kaizian update`) and the package catalog

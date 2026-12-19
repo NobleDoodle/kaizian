@@ -14,7 +14,7 @@ ShellRoot {
     appLibrary: null,
     serviceFor: function () { return null }
   })
-  property var manifestStub: ({ id: "org.kaizian.msn-ctrl", version: "4.0.0" })
+  property var manifestStub: ({ id: "kaizian.msn-ctrl", version: "4.0.0" })
   property var originalShellValues: null
   property var originalThemeShellValues: null
   property var originalUserShellValues: null
@@ -63,7 +63,7 @@ ShellRoot {
     root.check(overview.shell && overview.shell.marker === "runtime-shell-stub"
       && switcher.shell && switcher.shell.marker === "runtime-shell-stub",
       "shell was not forwarded to both surfaces")
-    root.check(overview.manifest && overview.manifest.id === "org.kaizian.msn-ctrl"
+    root.check(overview.manifest && overview.manifest.id === "kaizian.msn-ctrl"
       && switcher.manifest && switcher.manifest.version === "4.0.0",
       "manifest was not forwarded to both surfaces")
     root.check(switcher.kaizianPath === root.overlay.kaizianPath,
