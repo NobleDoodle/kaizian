@@ -48,6 +48,7 @@ setting_current() {
     menu-follow-button) jq -r '(.menu.followButton != false) | tostring' <<<"$(read_shell_json)" ;;
     menu-hotkey-centered) jq -r '(.menu.hotkeyCentered != false) | tostring' <<<"$(read_shell_json)" ;;
     menu-super-key) super_key_choice ;;
+    menu-align) jq -r 'if .menu.align == "bar" then "bar" else "button" end' <<<"$(read_shell_json)" ;;
     bar-active-switch-count|bar-network-warning|bar-battery-warnings)
       jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?
         | select(.id == "org.kaizian.settings") | .[$field] ] | first | . != false' \
@@ -244,6 +245,12 @@ set_key_apply() {
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       local menu_key=followButton; [[ $key == menu-hotkey-centered ]] && menu_key=hotkeyCentered
       edit_shell_json '.menu = ((.menu // {}) | .[$k] = $enabled)' --arg k "$menu_key" --argjson enabled "$value" ;;
+    menu-align)
+      case $value in
+        bar) edit_shell_json '.menu = ((.menu // {}) | .align = "bar")' ;;
+        button) edit_shell_json 'if (.menu | type) == "object" then .menu |= del(.align) else . end' ;;
+        *) die "'$value' is not button or bar" ;;
+      esac ;;
     menu-super-key)
       [[ $value == menu || $value == runner ]] || die "'$value' is not menu or runner"
       kaizian-menu-keys "$value" >/dev/null ;;

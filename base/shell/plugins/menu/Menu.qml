@@ -70,6 +70,10 @@ Item {
     ? root.shell.shellConfig.menu : ({})
   readonly property bool followButton: root.menuConfig.followButton !== false
   readonly property bool hotkeyCentered: root.menuConfig.hotkeyCentered !== false
+  // menu.align "bar" (the Windows 11 system layout sets it): beside a bar, the
+  // card is centered on the bar's length rather than on the button, and comes
+  // out of the bar's middle; "button" (unset) keeps it at the button.
+  readonly property bool alignToBar: root.menuConfig.align === "bar"
   // { screen, x, y, w, h, edge } in screen pixels, or null for a centered card.
   property var anchorRect: null
   // The button the card slides out of, as anchorRect: the one it sits by, or
@@ -1562,7 +1566,8 @@ Item {
       if (anchorEdge === "top") return anchor.y + anchor.h + anchorGap
       if (anchorEdge === "bottom") return Math.max(Style.gapsOut, bottomLimit - root.cardHeight)
       if (anchorEdge === "left" || anchorEdge === "right")
-        return clampAlong(anchor.y + anchor.h / 2 - root.cardHeight / 2, root.cardHeight, height)
+        return root.alignToBar ? Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
+          : clampAlong(anchor.y + anchor.h / 2 - root.cardHeight / 2, root.cardHeight, height)
       return centeredTop
     }
     readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : anchoredTop
@@ -1570,7 +1575,8 @@ Item {
       if (anchorEdge === "left") return anchor.x + anchor.w + anchorGap
       if (anchorEdge === "right") return anchor.x - anchorGap - root.cardWidth
       if (anchorEdge === "top" || anchorEdge === "bottom")
-        return clampAlong(anchor.x + anchor.w / 2 - root.cardWidth / 2, root.cardWidth, width)
+        return root.alignToBar ? Math.round((width - root.cardWidth) / 2)
+          : clampAlong(anchor.x + anchor.w / 2 - root.cardWidth / 2, root.cardWidth, width)
       return Math.round((width - root.cardWidth) / 2)
     }
     function freezeCardTop() {
@@ -1631,11 +1637,13 @@ Item {
       // from the button.
       readonly property real startX: edge === "left" ? line - card.width
         : edge === "right" ? line
-        : edge !== "" ? panel.clampAlong(origin.x + origin.w / 2 - card.width / 2, card.width, panel.width)
+        : edge !== "" ? (root.alignToBar ? Math.round((panel.width - card.width) / 2)
+          : panel.clampAlong(origin.x + origin.w / 2 - card.width / 2, card.width, panel.width))
         : panel.cardX
       readonly property real startY: edge === "top" ? line - card.height
         : edge === "bottom" ? line
-        : edge !== "" ? panel.clampAlong(origin.y + origin.h / 2 - card.height / 2, card.height, panel.height)
+        : edge !== "" ? (root.alignToBar ? Math.round((panel.height - card.height) / 2)
+          : panel.clampAlong(origin.y + origin.h / 2 - card.height / 2, card.height, panel.height))
         : panel.effectiveCardTop
       x: edge === "left" ? line : 0
       y: edge === "top" ? line : 0

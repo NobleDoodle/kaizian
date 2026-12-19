@@ -128,6 +128,19 @@ Ui.SectionBody {
       onResetRequested: page.app.resetSetting("menu-follow-button")
     }
 
+    Ui.PickerRow {
+      label: "Beside the bar"
+      description: "Where a menu opened from the bar sits along it. The Windows 11 system layout centers it."
+      value: page.menuState.align === "bar" ? "bar" : "button"
+      options: [
+        { value: "button", label: "At the menu button" },
+        { value: "bar", label: "Centered on the bar" }
+      ]
+      onPicked: function(next) { page.app.set("menu-align", next) }
+      changed: page.app.isChanged("menu-align")
+      onResetRequested: page.app.resetSetting("menu-align")
+    }
+
     Ui.SwitchRow {
       label: "Hotkey opens it centered"
       description: page.menuState.followButton !== false

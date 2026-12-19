@@ -116,6 +116,7 @@ BAR_STATE_JQ='{
   menu: {
     followButton: ($cfg.menu.followButton != false),
     hotkeyCentered: ($cfg.menu.hotkeyCentered != false),
+    align: (if $cfg.menu.align == "bar" then "bar" else "button" end),
     superKey: $superKey
   },
   # The gear absent from the bar has no entry, and reads as every default.
