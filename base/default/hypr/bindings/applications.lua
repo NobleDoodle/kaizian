@@ -25,7 +25,7 @@ if o.preinstalled_bindings_enabled() then
   o.bind("SUPER + SHIFT + W", "Write", { launch = "kaizian-write" })
   o.bind("SUPER + SHIFT + " .. keyboard.key("SLASH"), "Passwords", { kaizian = "1password" })
 
-  -- Hotkeys for apps and web apps whose services depend on the region
+  -- Hotkeys for apps whose services depend on the region
   -- (docs/regions.md).
   require("default.hypr.require_optional").module("default.hypr.bindings.regions." .. o.region())
 end
