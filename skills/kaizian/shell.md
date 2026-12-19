@@ -96,7 +96,7 @@ setting `idle.lock` to `600`.
   `kaizian.lock`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
   `kaizian-shell lock setDesign <id>`, and its page in Settings.
 - Other Kaizian plugins: `org.kaizian.runner` (Super tap), `kaizian.msn-ctrl` (mission
-  control), `org.kaizian.chroma` (app theming), `io.github.nobledoodle.localsend`.
+  control), `org.kaizian.chroma` (app theming), `kaizian.localsend`.
 - Ids beginning `kaizian.` are reserved for Kaizian's own plugins (the built-ins and the
   packaged ones under `$KAIZIAN_PATH/plugins`); the shell rejects any other plugin that uses one.
 - If a plugin answers "Function not found" after its files changed, `kaizian restart shell`.

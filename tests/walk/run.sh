@@ -84,7 +84,7 @@ close_new_windows() {   # closes the windows an action opened, after the screens
 # Shell panels are no windows: the menu (kaizian-menu-select and every picker built on it), the
 # emoji and image pickers, reminders... A row leaves one open while it waits for a choice, and
 # the next rows' panels would open behind it, so every known panel is hidden after each row.
-shell_panels=(kaizian.menu kaizian.emojis kaizian.image-picker kaizian.reminders kaizian.clipboard kaizian.dev-gallery kaizian.weather kaizian.fingerprint kaizian.network kaizian.bluetooth kaizian.audio kaizian.power kaizian.wifiqr kaizian.speedtest kaizian.disk-speedtest io.github.nobledoodle.localsend)
+shell_panels=(kaizian.menu kaizian.emojis kaizian.image-picker kaizian.reminders kaizian.clipboard kaizian.dev-gallery kaizian.weather kaizian.fingerprint kaizian.network kaizian.bluetooth kaizian.audio kaizian.power kaizian.wifiqr kaizian.speedtest kaizian.disk-speedtest kaizian.localsend)
 close_panels() {
   local id
   for id in "${shell_panels[@]}" $(grep -oE 'shell (summon|toggle) [A-Za-z0-9._-]+' <<< "$1" | awk '{print $3}'); do
