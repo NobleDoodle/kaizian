@@ -41,7 +41,7 @@ PIECES=(
   "qtengine|0.2.4|https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz|8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87"
   "gpu-screen-recorder|6.2.1|git+https://repo.dec05eba.com/gpu-screen-recorder#6.2.1|663efa8d52ec9c4914d521be82f67769a456fdc7"
   "xdg-terminal-exec|0.14.4|git+https://github.com/Vladimir-csp/xdg-terminal-exec#v0.14.4|80d6ea72054089b59356919e0391a1395460788d"
-  "ferricone|1.3.0|deb+https://github.com/NobleDoodle/ferricone/releases/download/v1.3.0/ferricone_1.3.0_amd64.deb|e545ecdc6d642b14b9cc841edb6f4300b47f33148e0926e04c0fb4dc42173c1e"
+  "ferricone|1.4.0|deb+https://github.com/NobleDoodle/ferricone/releases/download/v1.4.0/ferricone_1.4.0_amd64.deb|2be3731e023e8f231bb19b4359f959ba43d9f266fa8cce19055bafad9c10e216"
   "kaizian-disktree|0.11.0+kaizian.1|https://github.com/NobleDoodle/kaizian-disktree/archive/refs/tags/v0.11.0-kaizian.1.tar.gz|b12bc729c6fffa9fbdabef31b7f59cf5ac5dc7c6cbd2dd3234de1b6fd670ef5a"
 )
 
