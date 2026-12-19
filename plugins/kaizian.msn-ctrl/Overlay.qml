@@ -6,7 +6,7 @@ import Quickshell
 // surfaces live here as children of a single loader item. Workspaces
 // keeps its long-standing IPC surface (`open`, `toggle`, `close`, `status`,
 // `interactionGeometry`); the Alt-Tab switcher answers through `advance`,
-// `commit`, `cancel`, and `switcherStatus`. Only one surface is ever open:
+// `move`, `commit`, `cancel`, `switcherStatus`, and `switcherGeometry`. Only one surface is ever open:
 // every opening path closes the other first, and `close` (also used by the
 // host's hide) dismisses both.
 Item {
@@ -76,6 +76,11 @@ Item {
     return switcherSurface.advance(delta)
   }
 
+  // Up and Down in the switcher's grid: "-1" for the row above, "1" below.
+  function move(direction) {
+    return switcherSurface.moveRow(direction)
+  }
+
   function commit(argument) {
     switcherSurface.commit(argument)
   }
@@ -86,5 +91,9 @@ Item {
 
   function switcherStatus(argument) {
     return switcherSurface.status(argument)
+  }
+
+  function switcherGeometry(argument) {
+    return switcherSurface.geometry(argument)
   }
 }

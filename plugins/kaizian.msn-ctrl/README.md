@@ -17,7 +17,7 @@ Workspaces is a redesigned fork of [Mission Control](https://github.com/rmacy/om
 - **Space switches animate like your desktop.** Changing the shown space in the overview moves the stage with Hyprland's own `workspacesIn` / `workspacesOut` animation: the same style (slide, slidevert, fade, slidefade, with any direction or percentage), speed, bezier curve, `gaps_workspaces`, and `workspace_wraparound` direction rule, re-read on every config reload. A disabled animation is an instant switch here too.
 - **Previews on a 30 fps beat** instead of running live, which keeps the overlay from redrawing the whole screen every frame.
 - **Space management.** Drag to reorder, create, remove, and rename spaces; drag a window onto a space card to send it there.
-- **A bar spaces widget** that shows exactly the spaces that exist, in one of four styles (numbers, dots, pills, or lines) or hidden, chosen from a settings panel in the overview, plus a **themed Alt-Tab switcher** for the active workspace, ordered by Hyprland focus history.
+- **A bar spaces widget** that shows exactly the spaces that exist, in one of four styles (numbers, dots, pills, or lines) or hidden, chosen from a settings panel in the overview, plus an **Alt-Tab switcher** with a live preview of every window you have (all workspaces, all monitors, the minimized ones), ordered by Hyprland focus history.
 - Uses Kaizian's active colors, typography, and application icons, and restores your normal Hyprland configuration when disabled or removed.
 
 ## What is different from Mission Control
@@ -33,7 +33,7 @@ Workspaces is a redesigned fork of [Mission Control](https://github.com/rmacy/om
 ## Requirements
 
 - Kaizian 4.0 or newer (developed and tested on 4.0.4)
-- Hyprland 0.56 or newer with Lua configuration (tested with 0.56.2), including the `hyprctl` client that ships with Hyprland
+- Hyprland 0.55 or newer with Lua configuration (tested with 0.55.2 and 0.56.2), including the `hyprctl` client that ships with Hyprland
 - Quickshell 0.3 or newer (Kaizian's `kaizian-shell` host process; tested with 0.3.1)
 - Hyprland support for `hyprland-toplevel-export-v1` and foreign-toplevel management; both are present in stock Kaizian
 - Qt Multimedia (`qt6-multimedia`) for shared video wallpaper frames, and Qt Quick Effects (part of `qt6-declarative`) for the blurred strip; both ship with Kaizian
@@ -156,14 +156,25 @@ The switcher is bound to the two chords it intentionally replaces:
 | --- | --- |
 | `Tab` / `Right` | Advance to the next window |
 | `Shift + Tab` / `Left` | Move backward |
-| `Enter` | Focus and raise the selection |
+| `Up` / `Down` | The nearest window in the row above or below |
+| `Enter` | Go to the selection |
 | `Escape` | Cancel |
-| Release `Alt` | Focus and raise the selection |
-| Click a card | Focus and raise that window |
+| Release `Alt` | Go to the selection |
+| Move the pointer over a card | Select it (a pointer that only rests there does not) |
+| Click a card | Go to that window |
+| Click outside the panel | Cancel |
 
-With many windows it shows the full themed, translucent card panel with live window previews; with one, a compact card; with none, a compact zero state (releasing `Alt` then changes nothing).
+**What it shows.** Every window you have, most recently used first, so the current window leads and one `Alt+Tab` reaches the one before it: windows on every workspace of every monitor, on special workspaces (labeled Scratchpad), and the minimized ones (labeled Minimized). Picking a window on another workspace or monitor takes you there; picking a minimized one restores it to the workspace it left, focused and on top, through `kaizian-window restore`. Hidden (grouped behind another), unmapped, and non-input clients are left out. At most 256 are presented.
 
-Only the **active workspace on the focused monitor** is included; hidden, unmapped, non-input, other-workspace, and other-monitor clients are excluded. At most 256 candidates are presented, ordered by Hyprland focus history, and the selected client is revalidated by its stable ID before focus, so a window that dies mid-switch is skipped. Client-controlled titles are rendered as plain text, and class-based fallback icons accept theme-icon identifiers only. Client shortcut inhibitors are respected, so Alt-Tab stays inside a VM, remote desktop, or game while it owns shortcuts.
+**Only this workspace.** The setting `altTabOnlyThisWorkspace` (off by default) narrows the switcher to the windows of the workspace you are on plus the minimized ones. It is a key of the plugin's entry on the bar in `~/.config/kaizian/shell.json`, declared in the manifest's schema, so the bar's widget settings show it; Settings > Windows > Alt-Tab has the same switch (`kaizian-settings` setting `alttab-this-workspace`). With the widget off the bar there is no entry to keep it in, and it reads as off.
+
+**Previews.** Each card is a capture of its window through Hyprland's toplevel export, refreshed 15 times a second while the switcher is up, over the window's title, its application's name and icon. Cards wrap into centered rows, each preview as wide as its window is; with many windows the previews shrink, and past that the grid scrolls. Windows on other workspaces and minimized windows capture like visible ones (checked on Hyprland 0.55.2). A window Hyprland cannot export shows its application icon instead, after 150 ms without a frame. The selected card is framed in the theme's accent color.
+
+**It looks as your windows do.** The panel's and the cards' corners are Hyprland's `decoration:rounding`. The panel's background is the theme's menu background at Hyprland's `decoration:active_opacity`, times 0.72 when `decoration:blur:enabled` is on (Hyprland then blurs behind the panel, through a layer rule the plugin registers) and 0.96 when it is off. The selected card is drawn at the active window opacity and the others at `decoration:inactive_opacity`. All four are read again after every config reload and each time the switcher opens, so a change made with `hyprctl` or in Settings shows the next time it comes up.
+
+The selected client is found again by its stable ID before it is focused, so a window that dies mid-switch is skipped. Client-controlled titles are rendered as plain text, and class-based fallback icons accept theme-icon identifiers only. Client shortcut inhibitors are respected, so Alt-Tab stays inside a VM, remote desktop, or game while it owns shortcuts.
+
+Measured on a 1920x1080 laptop (Hyprland 0.55.2, Quickshell 0.3.0), from the IPC call that opens it: the panel's first frame after 35 to 50 ms, and every preview in after 40 to 95 ms, with 4 and with 12 windows. `kaizian-shell shell call kaizian.msn-ctrl switcherStatus x` reports the last opening's figures under `timing`.
 
 ## Capability disclosure
 
@@ -173,18 +184,20 @@ The service:
 
 - Owns `~/.local/state/kaizian/omission-spaces.json`, `~/.local/state/kaizian/omission-space-names.json`, and `~/.local/state/kaizian/omission-settings.json`, and renumbers Hyprland workspace IDs to match managed spaces. It never writes to `~/.config/kaizian/shell.json` or `bar.layout`; bar-widget placement happens only through Kaizian's own plugin commands when you run them.
 - Registers the `Control+Up` and `Control+Down` shortcuts and the three-finger swipe-up and swipe-down gestures at runtime through `hyprctl eval`. The bindings run fixed `kaizian-shell -q shell …` command lines through Hyprland's `exec_cmd`. This replaces any three-finger vertical gestures you configured, until the plugin is disabled.
-- Registers one Hyprland layer rule (`hl.layer_rule`) that turns off Hyprland's fade for the overview's own layer namespace, `omission`, so the hand-over is not washed out by a second animation.
+- Registers one Hyprland layer rule (`hl.layer_rule`) that turns off Hyprland's fade for the overview's own layer namespace, `omission`, so the hand-over is not washed out by a second animation, and one for the Alt-Tab switcher's namespace, `omission-switcher`, that turns the fade off and asks for blur behind what it paints above 0.3 alpha.
+- Reads `decoration:active_opacity`, `decoration:inactive_opacity`, and `decoration:blur:enabled` with one read-only `hyprctl -j --batch` at start, after a config reload, and when the switcher opens.
+- Reads `~/.config/kaizian/shell.json` (and watches it) for one key, `altTabOnlyThisWorkspace` on its own bar entry. It never writes the file.
 - Keeps saved spaces, and the spare ones that make two on every monitor, alive while they are empty, with persistent `hl.workspace_rule` entries set at runtime through `hyprctl eval`. They are built only from workspace numbers and validated connector names, withdrawn when a space is no longer kept, and cleared by the reload when the plugin is disabled.
 - Intentionally replaces the configured `Alt+Tab` and `Alt+Shift+Tab` chords while enabled, with owner-guarded Hyprland Lua callbacks and a temporary switcher submap, bounded Alt-state polling, and coalesced navigation.
-- Invokes fixed `kaizian-shell` IPC methods on `kaizian.msn-ctrl`: `advance`, `commit`, and `cancel` (Alt-Tab), and `activateDisplayed` (the swipe-down gesture).
+- Invokes fixed `kaizian-shell` IPC methods on `kaizian.msn-ctrl`: `advance`, `move`, `commit`, and `cancel` (Alt-Tab), and `activateDisplayed` (the swipe-down gesture).
 - Tears down through one serialized `sh -c` chain (Alt-Tab cleanup, then host cleanup, then exactly one final `hyprctl reload` that restores configured bindings), with no fixed sleep and no independent second cleanup process.
 - Uses `notify-send` only if binding registration fails after bounded retries.
 
-The overlay reads Quickshell's native Hyprland toplevel model and drives workspace renumbering and window moves with `hyprctl eval`. After you activate a window or space it sends a fixed `hl.dsp.focus(...)` expression, built only from a validated hexadecimal stable ID or a workspace number, over Hyprland's IPC socket through Quickshell's own `Hyprland.dispatch`, once Hyprland reports the overlay's layer closed. On startup and after a config reload it runs one read-only `hyprctl --batch` to read `general:border_size`, `general:col.active_border`, `general:col.inactive_border`, `decoration:rounding`, `decoration:rounding_power`, `general:gaps_workspaces`, and `animations:workspace_wraparound` for the outlines, corners, and space-switch motion, and one read-only `hyprctl -j animations` for the workspace animation's style, speed, and curve. For desktop thumbnails it executes the bundled `bin/background-source` helper, a read-only Bash script that inspects local process metadata under `/proc` and the Kaizian current-background state link and canonicalizes wallpaper candidates with coreutils `realpath`. It also loads the current wallpaper image file. Neither the overlay nor the helper performs network requests, privileged commands, package installation, or filesystem writes.
+The overlay reads Quickshell's native Hyprland toplevel model and drives workspace renumbering and window moves with `hyprctl eval`. After you activate a window or space it sends a fixed `hl.dsp.focus(...)` expression, built only from a validated hexadecimal window address or a workspace number, over Hyprland's IPC socket through Quickshell's own `Hyprland.dispatch`, once Hyprland reports the overlay's layer closed. On startup and after a config reload it runs one read-only `hyprctl --batch` to read `general:border_size`, `general:col.active_border`, `general:col.inactive_border`, `decoration:rounding`, `decoration:rounding_power`, `general:gaps_workspaces`, and `animations:workspace_wraparound` for the outlines, corners, and space-switch motion, and one read-only `hyprctl -j animations` for the workspace animation's style, speed, and curve. For desktop thumbnails it executes the bundled `bin/background-source` helper, a read-only Bash script that inspects local process metadata under `/proc` and the Kaizian current-background state link and canonicalizes wallpaper candidates with coreutils `realpath`. It also loads the current wallpaper image file. Neither the overlay nor the helper performs network requests, privileged commands, package installation, or filesystem writes.
 
 The bar widget renders from the same in-process service and writes nothing. Clicking a space sends one `hl.dsp.focus(...)` expression (two when the bar is on a monitor without focus), built only from a workspace number and the monitor's validated connector name, through Quickshell's `Hyprland.dispatch`; no shell is involved.
 
-Runtime commands, exactly as shipped: `hyprctl` (`eval`, `reload`, one read-only `--batch` of `getoption` calls, and read-only `-j animations`); `kaizian-shell` (invoked by the registered Hyprland bindings and by the generated Alt-Tab Lua); the bundled `bin/background-source` script (Bash through `/usr/bin/env`, using coreutils `realpath`); `sh -c` (the serialized teardown chain only); and optional failure-path `notify-send`. All of them ship with a stock Kaizian installation, and none requires root privileges, downloads, or network access. Every one is launched with `PATH` pinned to the root-owned `/usr/local/bin:/usr/bin:/bin`, so a directory earlier in the `PATH` the shell inherited cannot stand in for any of them.
+Runtime commands, exactly as shipped: `hyprctl` (`eval`, `reload`, read-only `--batch`es of `getoption` calls, and read-only `-j animations`); `kaizian-window restore <address>` (a minimized window picked in Alt-Tab, its address checked to be hexadecimal); `kaizian-shell` (invoked by the registered Hyprland bindings and by the generated Alt-Tab Lua); the bundled `bin/background-source` script (Bash through `/usr/bin/env`, using coreutils `realpath`); `sh -c` (the serialized teardown chain only); and optional failure-path `notify-send`. All of them ship with a stock Kaizian installation, and none requires root privileges, downloads, or network access. Every one is launched with `PATH` pinned to the root-owned `/usr/local/bin:/usr/bin:/bin`, so a directory earlier in the `PATH` the shell inherited cannot stand in for any of them.
 
 ## Limits
 

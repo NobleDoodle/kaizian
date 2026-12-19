@@ -116,7 +116,7 @@ test("focus changes wait for the overlay to unmap, then dispatch in-process", ()
     assert.match(fn, /root\.focusAfterClose\(/)
     assert.doesNotMatch(fn, /execDetached/, "a dispatch during the fade is undone when the overlay unmaps")
   }
-  assert.match(activateWindow, /hl\.dsp\.focus\(\{ window = "stableid:[\s\S]*?hl\.dsp\.window\.bring_to_top\(\)/)
+  assert.match(activateWindow, /hl\.dsp\.focus\(\{ window = "address:[\s\S]*?hl\.dsp\.window\.alter_zorder\(/)
   assert.match(activateWorkspace, /hl\.dsp\.focus\(\{ workspace = /)
   assert.match(qml, /function finishClose\(\)[\s\S]*?if \(root\.pendingFocus\.length > 0\) pendingFocusTimer\.restart\(\)/)
   assert.match(qml, /id: pendingFocusTimer\s*interval: \d+/)

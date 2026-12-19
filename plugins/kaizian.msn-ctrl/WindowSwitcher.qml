@@ -4,16 +4,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
 import "SwitcherModel.js" as SwitcherModel
 
+// Alt-Tab: a grid of live window previews for every window the user has (all
+// workspaces, all monitors, the minimized ones), most recently used first.
+// The panel looks as Hyprland makes windows look: its corners follow
+// decoration:rounding, its background the active window opacity, and it is
+// see-through with Hyprland's blur behind it when blur is on.
 Item {
   id: root
 
   property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
+  readonly property string pluginId: "kaizian.msn-ctrl"
 
   property bool opened: false
   property bool loading: false
@@ -24,6 +31,13 @@ Item {
   property int targetMonitorId: -1
   property string targetMonitorName: ""
   property int targetWorkspaceId: -1
+  // "Only this workspace" (the bar entry's altTabOnlyThisWorkspace, which the
+  // plugin service reads from shell.json), taken when the switcher opens: the active workspace's windows plus the minimized ones.
+  property bool onlyWorkspace: false
+  readonly property var scope: ({
+    onlyWorkspace: root.onlyWorkspace,
+    workspace: root.targetWorkspaceId
+  })
   property var clients: []
   property var desktopRows: []
   property var desktopCache: ({})
@@ -38,58 +52,89 @@ Item {
   function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   property string modelError: ""
 
+  // Hyprland's own look, read by the plugin service (at start, after every
+  // config reload, and again each time the switcher opens).
+  readonly property var lookService: root.shell && typeof root.shell.serviceFor === "function"
+    ? root.shell.serviceFor(root.pluginId) : null
+  readonly property var look: root.lookService && root.lookService.hyprLook
+    ? root.lookService.hyprLook : SwitcherModel.DEFAULT_LOOK
+  readonly property real panelAlpha: SwitcherModel.panelAlpha(root.look)
+
   readonly property color transparentColor: Util.alpha(Commons.Color.background, 0)
   readonly property color backgroundColor: Commons.Color.menu.background
   readonly property color foregroundColor: Commons.Color.menu.text
   readonly property color borderColor: Commons.Color.menu.border
   readonly property color scrimColor: Commons.Color.menu.scrim
-  readonly property color surfaceTopColor: Util.alpha(
-    backgroundColor, Math.min(0.82, Math.max(backgroundColor.a, 0.74)))
+  readonly property color accentColor: Commons.Color.accent
+  // Effects > Gradient fades a surface toward its lower edge; flat otherwise.
+  readonly property bool fade: Style.surfaceGradient === true
+  readonly property color surfaceTopColor: Util.alpha(backgroundColor, panelAlpha)
   readonly property color surfaceBottomColor: Util.alpha(
-    backgroundColor, Math.min(0.72, Math.max(backgroundColor.a, 0.64)))
-  readonly property color surfaceBorderColor: Util.alpha(
-    borderColor, Math.max(borderColor.a, 0.55))
-  readonly property color surfaceInnerBorderColor: Util.alpha(foregroundColor, 0.10)
-  readonly property color panelShadowColor: Util.alpha(Commons.Color.background, 0.52)
-  readonly property color selectedColor: Util.alpha(Commons.Color.menu.selectedBackground, 0.20)
-  readonly property color selectedTextColor: foregroundColor
-  readonly property color selectedSecondaryTextColor: Util.alpha(foregroundColor, 0.68)
-  readonly property color selectedBorderColor: Util.alpha(
-    Commons.Color.menu.selectedBorder.a > 0 ? Commons.Color.menu.selectedBorder : foregroundColor, 0.85)
+    backgroundColor, fade ? panelAlpha * 0.86 : panelAlpha)
+  readonly property color surfaceBorderColor: Util.alpha(foregroundColor, 0.22)
+  readonly property color selectedColor: Util.alpha(accentColor, 0.16)
   readonly property color secondaryTextColor: Util.alpha(foregroundColor, 0.62)
-  readonly property color idleCardColor: Style.normalFillFor(foregroundColor, selectedTextColor)
-  readonly property color hoverCardColor: Style.hoverFillFor(foregroundColor, selectedTextColor)
-  readonly property color idleCardBorderColor: Style.normalBorderFor(foregroundColor, selectedTextColor)
-  readonly property color hoverCardBorderColor: Style.hoverBorderFor(foregroundColor, selectedTextColor)
-  readonly property color iconShadowColor: Util.alpha(Commons.Color.background, 0.48)
-  // The whole switcher is drawn at 80% of its natural size.
-  readonly property real uiScale: 0.8
-  readonly property real displayScale: root.uiScale * Math.max(1, Math.min(1.6,
+  readonly property color idleCardColor: Style.normalFillFor(foregroundColor, foregroundColor)
+  readonly property color hoverCardColor: Style.hoverFillFor(foregroundColor, foregroundColor)
+  readonly property color quietBorderColor: Util.alpha(foregroundColor, 0.14)
+  readonly property color previewGroundColor: Util.alpha(foregroundColor, 0.06)
+
+  readonly property real displayScale: Math.max(1, Math.min(1.6,
     panel.height / Math.max(1, Style.space(1080))))
-  readonly property int cardWidth: Math.round(Style.space(150) * displayScale)
-  readonly property int cardHeight: Math.round(Style.space(188) * displayScale)
+  // Hyprland's decoration:rounding, as windows wear it (Style tracks it).
+  readonly property int panelRadius: Math.max(0, Style.cornerRadius)
+  readonly property int cardRadius: Math.max(0, Style.cornerRadius)
   readonly property int cardSpacing: Math.round(Style.space(10) * displayScale)
   readonly property int panelPadding: Math.round(Style.space(16) * displayScale)
-  readonly property int cardPadding: Math.round(Style.space(12) * displayScale)
-  readonly property int iconSize: Math.round(Style.space(84) * displayScale)
-  readonly property int iconAreaHeight: Math.round(Style.space(108) * displayScale)
-  readonly property int panelRadius: Math.max(Style.cornerRadius, Style.space(18))
-  readonly property int cardRadius: Math.max(Style.cornerRadius, Style.space(13))
+  readonly property int cardPadding: Math.round(Style.space(8) * displayScale)
+  readonly property int labelHeight: Math.round(Style.space(40) * displayScale)
+  readonly property int labelIconSize: Math.round(Style.space(22) * displayScale)
+  readonly property int fallbackIconSize: Math.round(Style.space(56) * displayScale)
+  readonly property int selectedBorderWidth: Math.max(Style.space(2), Style.selectedBorderWidth)
+  readonly property int quietBorderWidth: Math.max(Style.spacing.hairline, Style.normalBorderWidth)
   readonly property int screenMargin: Math.max(
     Style.space(40), Math.round(panel.width * 0.04))
-  readonly property int maxVisibleCards: 9
-  readonly property int quickMotionDuration: 130
-  readonly property int selectionMotionDuration: 170
-  readonly property int entranceMotionDuration: 200
+  readonly property int entranceMotionDuration: 80
+  readonly property int quickMotionDuration: 110
   readonly property bool errorState: root.opened && !root.loading && root.modelError.length > 0
   readonly property bool emptyState: root.opened && !root.loading
     && !root.errorState && root.clients.length === 0
   readonly property bool compactState: root.loading || root.emptyState || root.errorState
-  readonly property int compactPanelWidth: Math.round(Style.space(270) * displayScale)
+  readonly property int compactPanelWidth: Math.round(Style.space(300) * displayScale)
   readonly property int compactPanelHeight: Math.round(Style.space(84) * displayScale)
-  readonly property int singlePanelWidth: Math.round(Style.space(320) * displayScale)
-  readonly property int singlePanelHeight: Math.round(Style.space(112) * displayScale)
-  readonly property int singleIconSize: Math.round(Style.space(64) * displayScale)
+
+  // Rows of cards that wrap; every preview at one height, as wide as its
+  // window is. Laid out by the model so the arithmetic is tested.
+  readonly property var grid: SwitcherModel.gridLayout(root.clients, {
+    maxWidth: Math.max(1, panel.width - root.screenMargin * 2 - root.panelPadding * 2),
+    maxHeight: Math.max(1, panel.height - root.screenMargin * 2 - root.panelPadding * 2),
+    previewHeight: Math.round(panel.height * 0.17),
+    minPreviewHeight: Math.round(panel.height * 0.09),
+    labelHeight: root.labelHeight,
+    cardPadding: root.cardPadding,
+    spacing: root.cardSpacing
+  })
+
+  // Previews refresh off one beat instead of running live: a live capture
+  // makes the whole layer redraw on every frame of every window.
+  property int captureBeat: 0
+  // The app icon stands in for a window that has no capture, but only once
+  // the capture has had a few frames to arrive, so no icon flashes first.
+  property bool fallbackDue: false
+  // A pointer that happens to rest where the switcher opens must not pick a
+  // card: hover selects only once the pointer has moved.
+  property var pointerOrigin: null
+  property bool pointerArmed: false
+  // How fast it came up, for `switcherStatus`: milliseconds from the call
+  // that opened it to the window list being built, to the panel's first
+  // frame, and to the first and the last window capture.
+  property real openedAt: 0
+  property int frameCount: 0
+  property real modelMs: -1
+  property real firstFrameMs: -1
+  property real firstPreviewMs: -1
+  property real allPreviewsMs: -1
+  property int previewCount: 0
 
   function monitorScreen(name) {
     var screens = Quickshell.screens || []
@@ -123,12 +168,22 @@ Item {
     return themed || Quickshell.iconPath("application-x-executable", true)
   }
 
+  function placeLabel(toplevel) {
+    if (SwitcherModel.isMinimized(toplevel)) return "Minimized"
+    var workspace = SwitcherModel.workspaceId(toplevel)
+    if (workspace === root.targetWorkspaceId) return ""
+    var name = SwitcherModel.workspaceName(toplevel)
+    if (name.indexOf("special:") === 0) return "Scratchpad"
+    return workspace > 0 ? "Workspace " + workspace : ""
+  }
+
   function decorate(toplevel) {
     var data = SwitcherModel.metadata(toplevel)
     var entry = root.desktopEntry(data)
     var fallbackClass = String(data.initialClass || data.class || "")
     var appName = entry ? String(entry.name || "") : ""
     var iconName = entry ? String(entry.icon || "") : SwitcherModel.safeIconName(fallbackClass)
+    var size = data.size && data.size.length === 2 ? data.size : [0, 0]
     return {
       toplevel: toplevel,
       stableId: SwitcherModel.stableId(toplevel),
@@ -136,7 +191,11 @@ Item {
       appName: appName || SwitcherModel.classLabel(data.class || data.initialClass),
       displayTitle: SwitcherModel.shortenedTitle(
         String(toplevel.title || data.title || appName || ""), 96),
-      iconSource: root.resolveIcon(iconName)
+      iconSource: root.resolveIcon(iconName),
+      placeLabel: root.placeLabel(toplevel),
+      minimized: SwitcherModel.isMinimized(toplevel),
+      width: Number(size[0]) || 0,
+      height: Number(size[1]) || 0
     }
   }
 
@@ -160,7 +219,7 @@ Item {
     var previousIndex = root.selectedIndex
     try {
       var filtered = SwitcherModel.switchableClients(Hyprland.toplevels.values,
-        root.targetMonitorId, root.targetWorkspaceId, SwitcherModel.MAX_CLIENTS)
+        root.scope, SwitcherModel.MAX_CLIENTS)
       var decorated = []
       for (var i = 0; i < filtered.length; i++) decorated.push(root.decorate(filtered[i]))
       root.clients = decorated
@@ -184,10 +243,19 @@ Item {
     }
     root.loading = false
     Qt.callLater(function() {
-      if (root.selectedIndex >= 0)
-        strip.positionViewAtIndex(root.selectedIndex, ListView.Contain)
+      root.revealSelection()
       if (root.commitWhenReady) root.commit()
     })
+  }
+
+  // Keep the selected card inside the viewport when the grid scrolls.
+  function revealSelection() {
+    var cells = root.grid.cells
+    if (root.selectedIndex < 0 || root.selectedIndex >= cells.length) return
+    var cell = cells[root.selectedIndex]
+    if (cell.y < viewport.contentY) viewport.contentY = cell.y
+    else if (cell.y + cell.height > viewport.contentY + viewport.height)
+      viewport.contentY = cell.y + cell.height - viewport.height
   }
 
   function focusedScopeStillMatches() {
@@ -212,21 +280,42 @@ Item {
     var workspace = Hyprland.focusedWorkspace
     if (!monitor || !workspace) return false
 
+    root.openedAt = Date.now()
+    root.frameCount = 0
+    root.modelMs = -1
+    root.firstFrameMs = -1
+    root.firstPreviewMs = -1
+    root.allPreviewsMs = -1
+    root.previewCount = 0
+    root.fallbackDue = false
+    root.pointerOrigin = null
+    root.pointerArmed = false
     root.pendingDirection = Number(direction) < 0 ? -1 : 1
     root.queuedDelta = 0
     root.commitWhenReady = false
     root.targetMonitorId = Number(monitor.id)
     root.targetMonitorName = String(monitor.name || "")
     root.targetWorkspaceId = Number(workspace.id)
+    root.onlyWorkspace = !!root.lookService
+      && root.lookService.altTabOnlyThisWorkspace === true
     root.clients = []
     root.selectedIndex = -1
     root.modelError = ""
     root.loading = true
     root.opened = true
+    viewport.contentY = 0
+    // Ask Hyprland again, so a value changed without a config reload
+    // (hyprctl, Settings) is followed too: the shell's Style for the rounding,
+    // the plugin service for opacity and blur.
+    if (typeof Style.refresh === "function") Style.refresh()
+    if (root.lookService && typeof root.lookService.refreshLook === "function")
+      root.lookService.refreshLook()
     root.rebuildDesktopCatalog()
     root.refreshClients(true)
+    root.modelMs = Date.now() - root.openedAt
     Hyprland.refreshToplevels()
     ipcSettleTimer.restart()
+    fallbackTimer.restart()
     return true
   }
 
@@ -237,6 +326,16 @@ Item {
       ? "ok" : "unavailable"
     if (root.loading) root.queuedDelta += delta
     else root.select(delta)
+    return "ok"
+  }
+
+  // Up and Down: to the nearest card in the row above or below.
+  function moveRow(direction) {
+    if (!root.opened || root.loading) return "ignored"
+    var next = SwitcherModel.rowNeighbor(root.grid, root.selectedIndex,
+      Number(direction) < 0 ? -1 : 1)
+    if (next >= 0) root.selectedIndex = next
+    root.revealSelection()
     return "ok"
   }
 
@@ -261,11 +360,32 @@ Item {
     root.clients = []
     root.selectedIndex = -1
     refreshTimer.stop()
+    fallbackTimer.stop()
   }
 
   function select(delta) {
     root.selectedIndex = SwitcherModel.nextIndex(root.selectedIndex, delta, root.clients.length)
-    if (root.selectedIndex >= 0) strip.positionViewAtIndex(root.selectedIndex, ListView.Contain)
+    root.revealSelection()
+  }
+
+  // Whether the pointer has moved since the switcher opened. Cards and the
+  // scrim report every position they see, in panel coordinates.
+  function pointerMoved(x, y) {
+    if (root.pointerArmed) return true
+    if (!root.pointerOrigin) {
+      root.pointerOrigin = { x: x, y: y }
+      return false
+    }
+    if (Math.abs(x - root.pointerOrigin.x) + Math.abs(y - root.pointerOrigin.y) > 3)
+      root.pointerArmed = true
+    return root.pointerArmed
+  }
+
+  function previewArrived() {
+    root.previewCount += 1
+    var elapsed = Date.now() - root.openedAt
+    if (root.firstPreviewMs < 0) root.firstPreviewMs = elapsed
+    if (root.previewCount >= root.clients.length) root.allPreviewsMs = elapsed
   }
 
   function commit(argument) {
@@ -285,14 +405,30 @@ Item {
 
     var selectedStableId = String(root.clients[root.selectedIndex].stableId || "")
     var live = SwitcherModel.findSwitchableByStableId(Hyprland.toplevels.values,
-      selectedStableId, root.targetMonitorId, root.targetWorkspaceId)
+      selectedStableId, root.scope)
     root.cancel()
     if (!live || !/^[0-9A-Fa-f]+$/.test(selectedStableId)) return
+    // A minimized window goes back to the workspace it left, focused and on
+    // top: kaizian-window owns that, as the dock's restore does.
+    if (SwitcherModel.isMinimized(live)) {
+      var minimizedAddress = SwitcherModel.hexAddress(live)
+      if (!minimizedAddress) return
+      Quickshell.execDetached({
+        command: root.trusted(["kaizian-window", "restore", minimizedAddress])
+      })
+      return
+    }
+    // Focusing a window on another workspace or monitor takes Hyprland there.
+    // The window is named by its address, a validated hex number: Hyprland
+    // 0.55 has no stable-id selector ("window not found").
+    var selectedAddress = SwitcherModel.hexAddress(live)
+    if (!selectedAddress) return
     Quickshell.execDetached({
       command: root.trusted([
         "hyprctl", "eval",
-        'hl.dispatch(hl.dsp.focus({ window = "stableid:' + selectedStableId + '" }))\n'
-          + 'hl.dispatch(hl.dsp.window.bring_to_top())'
+        'hl.dispatch(hl.dsp.focus({ window = "address:' + selectedAddress + '" }))\n'
+          + 'hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:'
+          + selectedAddress + '" }))'
       ])
     })
   }
@@ -303,6 +439,7 @@ Item {
       loading: root.loading,
       monitor: root.targetMonitorName,
       workspace: root.targetWorkspaceId,
+      onlyWorkspace: root.onlyWorkspace,
       count: root.clients.length,
       capped: root.clients.length >= SwitcherModel.MAX_CLIENTS,
       state: root.modelError ? "error"
@@ -314,12 +451,43 @@ Item {
       selectedStableId: root.currentStableId(),
       panelWidth: panel.width,
       panelHeight: panel.height,
-      stripWidth: strip.width,
-      stripHeight: strip.height,
       cardPanelWidth: switcherPanel.width,
       cardPanelHeight: switcherPanel.height,
-      cardPanelOpacity: switcherPanel.opacity
+      cardPanelOpacity: switcherPanel.opacity,
+      rows: root.grid.rows,
+      previewHeight: root.grid.previewHeight,
+      scrolls: root.grid.scrolls,
+      look: {
+        rounding: root.panelRadius,
+        activeOpacity: root.look.activeOpacity,
+        inactiveOpacity: root.look.inactiveOpacity,
+        blur: root.look.blur,
+        panelAlpha: root.panelAlpha
+      },
+      pointer: { seen: root.pointerOrigin !== null, moved: root.pointerArmed },
+      timing: {
+        modelMs: root.modelMs,
+        firstFrameMs: root.firstFrameMs,
+        firstPreviewMs: root.firstPreviewMs,
+        allPreviewsMs: root.allPreviewsMs,
+        previews: root.previewCount
+      }
     })
+  }
+
+  // Card rectangles in screen coordinates, for scripts that drive the pointer.
+  function geometry(_argument) {
+    var cards = []
+    var cells = root.grid.cells
+    for (var i = 0; i < cells.length && i < root.clients.length; i++) {
+      var point = cardLayer.mapToItem(keyScope, cells[i].x, cells[i].y)
+      cards.push({
+        index: i,
+        stableId: String(root.clients[i].stableId || ""),
+        x: point.x, y: point.y, width: cells[i].width, height: cells[i].height
+      })
+    }
+    return JSON.stringify({ cards: cards })
   }
 
   Timer {
@@ -347,6 +515,21 @@ Item {
     interval: 120
     repeat: false
     onTriggered: root.refreshClients(false)
+  }
+
+  Timer {
+    id: fallbackTimer
+    interval: 150
+    repeat: false
+    onTriggered: root.fallbackDue = true
+  }
+
+  // 15 captures a second: enough for a preview to read as live.
+  Timer {
+    interval: 66
+    repeat: true
+    running: root.opened && !root.compactState
+    onTriggered: root.captureBeat += 1
   }
 
   Connections {
@@ -390,9 +573,20 @@ Item {
     anchors { top: true; right: true; bottom: true; left: true }
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
+    // The service's layer rule for this namespace turns Hyprland's own fade
+    // off and asks for blur behind every pixel above 0.3 alpha: the panel,
+    // never the scrim.
     WlrLayershell.namespace: "omission-switcher"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    FrameAnimation {
+      running: root.opened && root.firstFrameMs < 0
+      onTriggered: {
+        root.frameCount += 1
+        if (root.frameCount === 1) root.firstFrameMs = Date.now() - root.openedAt
+      }
+    }
 
     FocusScope {
       id: keyScope
@@ -411,6 +605,12 @@ Item {
         } else if (event.key === Qt.Key_Right) {
           root.select(1)
           event.accepted = true
+        } else if (event.key === Qt.Key_Up) {
+          root.moveRow(-1)
+          event.accepted = true
+        } else if (event.key === Qt.Key_Down) {
+          root.moveRow(1)
+          event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
           root.commit()
           event.accepted = true
@@ -426,20 +626,16 @@ Item {
         }
       }
 
+      // A light scrim, kept under the layer rule's 0.3 alpha so Hyprland
+      // blurs behind the panel only.
       Rectangle {
         anchors.fill: parent
-        color: root.scrimColor
-        opacity: root.opened ? 0.45 : 0
-
-        Behavior on opacity {
-          NumberAnimation {
-            duration: root.entranceMotionDuration
-            easing.type: Easing.OutQuart
-          }
-        }
+        color: Util.alpha(root.scrimColor, Math.min(0.22, root.scrimColor.a * 0.45))
 
         MouseArea {
           anchors.fill: parent
+          hoverEnabled: true
+          onPositionChanged: function(mouse) { root.pointerMoved(mouse.x, mouse.y) }
           onClicked: root.cancel()
         }
       }
@@ -447,54 +643,19 @@ Item {
       Item {
         id: switcherPanel
         anchors.centerIn: parent
-        width: Math.min(
-          Math.max(Style.space(1), panel.width - root.screenMargin * 2),
-          root.compactState ? root.compactPanelWidth
-            : root.clients.length === 1 ? root.singlePanelWidth
-            : Math.max(
-                Math.round(Style.space(300) * root.displayScale),
-                Math.min(root.clients.length, root.maxVisibleCards) * root.cardWidth
-                  + Math.max(0, Math.min(root.clients.length, root.maxVisibleCards) - 1)
-                    * root.cardSpacing
-                  + root.panelPadding * 2))
+        width: root.compactState ? root.compactPanelWidth
+          : root.grid.width + root.panelPadding * 2
         height: root.compactState ? root.compactPanelHeight
-          : root.clients.length === 1 ? root.singlePanelHeight
-          : root.cardHeight + root.panelPadding * 2
+          : Math.min(root.grid.height, viewport.maxHeight) + root.panelPadding * 2
         opacity: root.opened ? 1 : 0
-        scale: root.opened ? 1 : 0.94
-        transformOrigin: Item.Center
 
-        transform: Translate {
-          y: root.opened ? 0 : Style.space(10)
-
-          Behavior on y {
-            NumberAnimation {
-              duration: root.entranceMotionDuration
-              easing.type: Easing.OutQuart
-            }
-          }
-        }
-
+        // Short enough to be up within a few frames; the layer itself maps
+        // without Hyprland's fade.
         Behavior on opacity {
           NumberAnimation {
             duration: root.entranceMotionDuration
-            easing.type: Easing.OutQuart
+            easing.type: Easing.OutCubic
           }
-        }
-        Behavior on scale {
-          NumberAnimation {
-            duration: root.entranceMotionDuration
-            easing.type: Easing.OutQuart
-          }
-        }
-
-        Rectangle {
-          anchors.fill: parent
-          radius: root.panelRadius
-          color: root.panelShadowColor
-          opacity: 0.66
-          scale: 1.015
-          transform: Translate { y: Math.round(Style.space(8) * root.displayScale) }
         }
 
         Rectangle {
@@ -502,43 +663,20 @@ Item {
           anchors.fill: parent
           radius: root.panelRadius
           border.color: root.surfaceBorderColor
-          border.width: Math.max(Style.spacing.hairline, Style.normalBorderWidth)
+          border.width: root.quietBorderWidth
           gradient: Gradient {
             GradientStop { position: 0; color: root.surfaceTopColor }
             GradientStop { position: 1; color: root.surfaceBottomColor }
-          }
-
-          Rectangle {
-            anchors.fill: parent
-            anchors.margins: Math.max(Style.spacing.hairline, Style.normalBorderWidth)
-            radius: Math.max(0, parent.radius - anchors.margins)
-            color: root.transparentColor
-            border.color: root.surfaceInnerBorderColor
-            border.width: Style.spacing.hairline
-          }
-
-          Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: Math.max(Style.spacing.hairline, Style.normalBorderWidth)
-            height: Math.round(parent.height * 0.48)
-            radius: Math.max(0, parent.radius - anchors.margins)
-            gradient: Gradient {
-              GradientStop {
-                position: 0
-                color: Util.alpha(root.foregroundColor, 0.06)
-              }
-              GradientStop {
-                position: 1
-                color: root.transparentColor
-              }
-            }
           }
         }
 
         MouseArea {
           anchors.fill: parent
+          hoverEnabled: true
+          onPositionChanged: function(mouse) {
+            var point = mapToItem(keyScope, mouse.x, mouse.y)
+            root.pointerMoved(point.x, point.y)
+          }
           onClicked: function(mouse) { mouse.accepted = true }
         }
 
@@ -552,7 +690,7 @@ Item {
             width: Math.round(Style.space(7) * root.displayScale)
             height: width
             radius: width / 2
-            color: root.selectedTextColor
+            color: root.foregroundColor
 
             SequentialAnimation on opacity {
               running: root.loading
@@ -608,8 +746,9 @@ Item {
             }
 
             Text {
-              text: root.targetWorkspaceId > 0
-                ? "Workspace " + root.targetWorkspaceId : "Current workspace"
+              text: !root.onlyWorkspace ? "Nothing is open"
+                : root.targetWorkspaceId > 0
+                  ? "Workspace " + root.targetWorkspaceId : "Current workspace"
               color: root.secondaryTextColor
               font.family: Style.font.menuFamily
               font.pixelSize: Math.round(Style.font.bodySmall * root.displayScale)
@@ -652,376 +791,206 @@ Item {
           }
         }
 
-        Rectangle {
-          id: singleWindowCard
-          visible: !root.loading && root.clients.length === 1
+        Flickable {
+          id: viewport
+          readonly property int maxHeight: Math.max(1,
+            panel.height - root.screenMargin * 2 - root.panelPadding * 2)
+
+          visible: !root.compactState
           anchors.fill: parent
           anchors.margins: root.panelPadding
-          radius: root.cardRadius
-          color: root.selectedColor
-          border.color: root.selectedBorderColor
-          border.width: Math.max(Style.spacing.hairline, Style.selectedBorderWidth)
-          Accessible.role: Accessible.Button
-          Accessible.name: root.clients.length === 1
-            ? String(root.clients[0].appName || "Application") : "Application"
-          Accessible.description: root.clients.length === 1
-            ? String(root.clients[0].displayTitle || "") : ""
-          Accessible.onPressAction: root.commit()
-
-          Row {
-            id: singleWindowContent
-            anchors.fill: parent
-            anchors.margins: root.cardPadding
-            spacing: Math.round(Style.space(14) * root.displayScale)
-
-            Item {
-              width: root.singleIconSize
-              height: parent.height
-
-              Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Math.round(Style.space(8) * root.displayScale)
-                width: Math.round(root.singleIconSize * 0.7)
-                height: Math.round(Style.space(10) * root.displayScale)
-                radius: height / 2
-                color: root.iconShadowColor
-                opacity: 0.55
-              }
-
-              Image {
-                id: singleAppIcon
-                anchors.centerIn: parent
-                width: root.singleIconSize
-                height: width
-                source: root.clients.length === 1
-                  ? String(root.clients[0].iconSource || "") : ""
-                fillMode: Image.PreserveAspectFit
-                sourceSize.width: Math.round(width * Screen.devicePixelRatio)
-                sourceSize.height: Math.round(height * Screen.devicePixelRatio)
-                asynchronous: true
-                smooth: true
-              }
-
-              Text {
-                anchors.centerIn: parent
-                visible: singleAppIcon.status !== Image.Ready
-                text: "󰍲"
-                color: root.selectedTextColor
-                font.family: Style.font.menuFamily
-                font.pixelSize: Math.round(root.singleIconSize * 0.54)
-              }
-            }
-
-            Column {
-              width: singleWindowContent.width - root.singleIconSize
-                - singleWindowContent.spacing
-              anchors.verticalCenter: parent.verticalCenter
-              spacing: Math.round(Style.space(3) * root.displayScale)
-
-              Text {
-                width: parent.width
-                text: root.clients.length === 1
-                  ? String(root.clients[0].appName || "Application") : ""
-                textFormat: Text.PlainText
-                color: root.selectedTextColor
-                elide: Text.ElideRight
-                maximumLineCount: 1
-                font.family: Style.font.menuFamily
-                font.pixelSize: Math.round(Style.font.title * root.displayScale)
-                font.weight: Font.DemiBold
-              }
-
-              Text {
-                width: parent.width
-                text: root.clients.length === 1
-                  ? String(root.clients[0].displayTitle || "") : ""
-                textFormat: Text.PlainText
-                color: root.selectedSecondaryTextColor
-                elide: Text.ElideRight
-                maximumLineCount: 1
-                font.family: Style.font.menuFamily
-                font.pixelSize: Math.round(Style.font.bodySmall * root.displayScale)
-              }
-            }
-          }
-
-          MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.commit()
-          }
-        }
-
-        ListView {
-          id: strip
-          visible: !root.loading && root.clients.length > 1
-          anchors.fill: parent
-          anchors.margins: root.panelPadding
-          orientation: ListView.Horizontal
-          spacing: root.cardSpacing
-          clip: true
-          model: root.clients
-          currentIndex: root.selectedIndex
+          contentWidth: width
+          contentHeight: root.grid.height
+          clip: root.grid.scrolls
+          interactive: root.grid.scrolls
           boundsBehavior: Flickable.StopAtBounds
-          highlightMoveDuration: root.selectionMotionDuration
-          highlightMoveVelocity: -1
 
-          add: Transition {
+          Behavior on contentY {
             NumberAnimation {
-              property: "opacity"
-              from: 0
-              duration: root.entranceMotionDuration
+              duration: root.quickMotionDuration
               easing.type: Easing.OutCubic
             }
-            NumberAnimation {
-              property: "scale"
-              from: 0.88
-              duration: root.entranceMotionDuration
-              easing.type: Easing.OutQuart
-            }
           }
 
-          highlight: Rectangle {
-            radius: root.cardRadius
-            color: root.selectedColor
-            border.color: root.selectedBorderColor
-            border.width: Math.max(Style.spacing.hairline, Style.selectedBorderWidth)
-          }
+          Item {
+            id: cardLayer
+            width: root.grid.width
+            height: root.grid.height
 
-          delegate: Rectangle {
-            id: windowCard
-            required property var modelData
-            required property int index
-            readonly property bool selected: index === root.selectedIndex
-            readonly property bool hot: cardPointer.containsMouse
+            Repeater {
+              model: root.clients
 
-            width: root.cardWidth
-            height: root.cardHeight
-            radius: root.cardRadius
-            color: selected ? root.transparentColor
-              : hot ? root.hoverCardColor : root.idleCardColor
-            border.color: selected ? root.transparentColor
-              : hot ? root.hoverCardBorderColor : root.idleCardBorderColor
-            border.width: Math.max(Style.spacing.hairline,
-              hot ? Style.hoverBorderWidth : Style.normalBorderWidth)
-            scale: selected ? 1 : hot ? 0.965 : 0.935
-            y: selected ? 0 : Math.round(
-              Style.space(hot ? 4 : 7) * root.displayScale)
-            opacity: selected ? 1 : hot ? 0.86 : 0.72
-            z: selected ? 2 : hot ? 1 : 0
-            transformOrigin: Item.Center
-            Accessible.role: Accessible.Button
-            Accessible.name: String(windowCard.modelData.appName || "Application")
-            Accessible.description: String(windowCard.modelData.displayTitle || "")
-            Accessible.onPressAction: {
-              root.selectedIndex = windowCard.index
-              root.commit()
-            }
+              Rectangle {
+                id: windowCard
+                required property var modelData
+                required property int index
+                readonly property var cell: index < root.grid.cells.length
+                  ? root.grid.cells[index] : ({ x: 0, y: 0, width: 0, height: 0 })
+                readonly property bool selected: index === root.selectedIndex
+                readonly property bool hot: cardPointer.containsMouse && root.pointerArmed
+                // The window's own proportions, fitted into the preview box.
+                readonly property real sourceAspect: modelData.width > 0 && modelData.height > 0
+                  ? modelData.width / modelData.height : 16 / 9
+                readonly property bool captured: preview.hasContent
 
-            Behavior on scale {
-              NumberAnimation {
-                duration: root.selectionMotionDuration
-                easing.type: Easing.OutQuart
-              }
-            }
-            Behavior on y {
-              NumberAnimation {
-                duration: root.selectionMotionDuration
-                easing.type: Easing.OutQuart
-              }
-            }
-            Behavior on opacity {
-              NumberAnimation {
-                duration: root.quickMotionDuration
-                easing.type: Easing.OutCubic
-              }
-            }
-            Behavior on color {
-              ColorAnimation { duration: root.quickMotionDuration }
-            }
-            Behavior on border.color {
-              ColorAnimation { duration: root.quickMotionDuration }
-            }
-
-            Column {
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.verticalCenter: parent.verticalCenter
-              anchors.leftMargin: root.cardPadding
-              anchors.rightMargin: root.cardPadding
-              spacing: Math.round(Style.space(4) * root.displayScale)
-
-              Item {
-                width: parent.width
-                height: root.iconAreaHeight
-
-                Rectangle {
-                  anchors.horizontalCenter: parent.horizontalCenter
-                  anchors.bottom: parent.bottom
-                  anchors.bottomMargin: Math.round(Style.space(10) * root.displayScale)
-                  width: Math.round(root.iconSize * 0.72)
-                  height: Math.round(Style.space(13) * root.displayScale)
-                  radius: height / 2
-                  color: root.iconShadowColor
-                  opacity: windowCard.selected ? 0.72 : 0.42
-                  scale: windowCard.selected ? 1 : 0.82
-
-                  Behavior on opacity {
-                    NumberAnimation { duration: root.selectionMotionDuration }
-                  }
-                  Behavior on scale {
-                    NumberAnimation {
-                      duration: root.selectionMotionDuration
-                      easing.type: Easing.OutQuart
-                    }
-                  }
+                x: cell.x
+                y: cell.y
+                width: cell.width
+                height: cell.height
+                radius: root.cardRadius
+                color: selected ? root.selectedColor
+                  : hot ? root.hoverCardColor : root.idleCardColor
+                // The selected card wears the theme's accent; the others a
+                // quiet line.
+                border.color: selected ? root.accentColor : root.quietBorderColor
+                border.width: selected ? root.selectedBorderWidth : root.quietBorderWidth
+                // Drawn as the window is: active opacity for the selected
+                // card, inactive opacity for the rest.
+                opacity: SwitcherModel.cardOpacity(root.look, selected)
+                Accessible.role: Accessible.Button
+                Accessible.name: String(windowCard.modelData.appName || "Application")
+                Accessible.description: String(windowCard.modelData.displayTitle || "")
+                Accessible.onPressAction: {
+                  root.selectedIndex = windowCard.index
+                  root.commit()
                 }
-
-                Image {
-                  id: appIcon
-                  anchors.horizontalCenter: parent.horizontalCenter
-                  y: Math.round((parent.height - height) / 2
-                    - (windowCard.selected ? Style.space(4) * root.displayScale : 0))
-                  width: root.iconSize
-                  height: width
-                  source: String(windowCard.modelData.iconSource || "")
-                  fillMode: Image.PreserveAspectFit
-                  sourceSize.width: Math.round(width * Screen.devicePixelRatio)
-                  sourceSize.height: Math.round(height * Screen.devicePixelRatio)
-                  asynchronous: true
-                  smooth: true
-                  opacity: windowCard.selected ? 1 : 0.84
-                  scale: windowCard.selected ? 1.045 : 0.96
-
-                  Behavior on y {
-                    NumberAnimation {
-                      duration: root.selectionMotionDuration
-                      easing.type: Easing.OutQuart
-                    }
-                  }
-                  Behavior on scale {
-                    NumberAnimation {
-                      duration: root.selectionMotionDuration
-                      easing.type: Easing.OutQuart
-                    }
-                  }
-                  Behavior on opacity {
-                    NumberAnimation { duration: root.quickMotionDuration }
-                  }
-                }
-
-                Text {
-                  anchors.centerIn: parent
-                  width: root.iconSize
-                  height: root.iconSize
-                  visible: appIcon.status !== Image.Ready
-                  text: "󰍲"
-                  color: windowCard.selected
-                    ? root.selectedTextColor : root.foregroundColor
-                  opacity: windowCard.selected ? 1 : 0.78
-                  horizontalAlignment: Text.AlignHCenter
-                  verticalAlignment: Text.AlignVCenter
-                  font.family: Style.font.menuFamily
-                  font.pixelSize: Math.max(
-                    Style.font.displayLarge, Math.round(root.iconSize * 0.56))
-                  scale: windowCard.selected ? 1.045 : 0.96
-
-                  Behavior on scale {
-                    NumberAnimation {
-                      duration: root.selectionMotionDuration
-                      easing.type: Easing.OutQuart
-                    }
-                  }
-                  Behavior on opacity {
-                    NumberAnimation { duration: root.quickMotionDuration }
-                  }
-                }
-              }
-
-              Text {
-                width: parent.width
-                text: String(windowCard.modelData.appName || "Application")
-                textFormat: Text.PlainText
-                color: windowCard.selected
-                  ? root.selectedTextColor : root.foregroundColor
-                horizontalAlignment: Text.AlignLeft
-                elide: Text.ElideRight
-                maximumLineCount: 1
-                font.family: Style.font.menuFamily
-                font.pixelSize: Math.round(Style.font.title * root.displayScale)
-                font.weight: windowCard.selected ? Font.DemiBold : Font.Medium
 
                 Behavior on color {
                   ColorAnimation { duration: root.quickMotionDuration }
                 }
-              }
-
-              Text {
-                width: parent.width
-                visible: text.length > 0
-                text: String(windowCard.modelData.displayTitle || "")
-                textFormat: Text.PlainText
-                color: windowCard.selected
-                  ? root.selectedSecondaryTextColor : root.secondaryTextColor
-                horizontalAlignment: Text.AlignLeft
-                elide: Text.ElideRight
-                maximumLineCount: 1
-                font.family: Style.font.menuFamily
-                font.pixelSize: Math.round(Style.font.bodySmall * root.displayScale)
-
-                Behavior on color {
+                Behavior on border.color {
                   ColorAnimation { duration: root.quickMotionDuration }
+                }
+
+                onCapturedChanged: if (captured) root.previewArrived()
+
+                Item {
+                  id: previewBox
+                  x: root.cardPadding
+                  y: root.cardPadding
+                  width: parent.width - root.cardPadding * 2
+                  height: root.grid.previewHeight
+
+                  ClippingRectangle {
+                    id: previewFrame
+                    anchors.centerIn: parent
+                    width: Math.round(Math.min(previewBox.width,
+                      previewBox.height * windowCard.sourceAspect))
+                    height: Math.round(Math.min(previewBox.height,
+                      previewBox.width / windowCard.sourceAspect))
+                    radius: Math.max(0, root.cardRadius - root.cardPadding)
+                    // ClippingRectangle paints white under its content by default.
+                    color: windowCard.captured ? "transparent" : root.previewGroundColor
+
+                    ScreencopyView {
+                      id: preview
+                      anchors.fill: parent
+                      captureSource: windowCard.modelData.toplevel
+                        ? windowCard.modelData.toplevel.wayland : null
+                      paintCursor: false
+                      // Live only until the first frame is in; the shared
+                      // beat refreshes it from then on.
+                      live: root.opened && !hasContent
+
+                      Connections {
+                        target: root
+                        function onCaptureBeatChanged() {
+                          if (!preview.live && preview.captureSource) preview.captureFrame()
+                        }
+                      }
+                    }
+
+                    // No capture (Hyprland could not export this window):
+                    // the app icon on the card.
+                    Image {
+                      anchors.centerIn: parent
+                      visible: !windowCard.captured && root.fallbackDue
+                      width: Math.min(root.fallbackIconSize, parent.height * 0.6)
+                      height: width
+                      source: visible ? String(windowCard.modelData.iconSource || "") : ""
+                      fillMode: Image.PreserveAspectFit
+                      sourceSize.width: Math.round(width * Screen.devicePixelRatio)
+                      sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+                      asynchronous: true
+                      smooth: true
+                    }
+                  }
+                }
+
+                Item {
+                  id: label
+                  x: root.cardPadding
+                  y: root.cardPadding + root.grid.previewHeight
+                  width: parent.width - root.cardPadding * 2
+                  height: root.labelHeight
+
+                  Image {
+                    id: labelIcon
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: Math.round(Style.space(2) * root.displayScale)
+                    width: root.labelIconSize
+                    height: width
+                    source: String(windowCard.modelData.iconSource || "")
+                    fillMode: Image.PreserveAspectFit
+                    sourceSize.width: Math.round(width * Screen.devicePixelRatio)
+                    sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+                    asynchronous: true
+                    smooth: true
+                  }
+
+                  Column {
+                    anchors.left: labelIcon.right
+                    anchors.leftMargin: Math.round(Style.space(8) * root.displayScale)
+                    anchors.right: parent.right
+                    anchors.verticalCenter: labelIcon.verticalCenter
+
+                    Text {
+                      width: parent.width
+                      text: String(windowCard.modelData.displayTitle
+                        || windowCard.modelData.appName || "Application")
+                      textFormat: Text.PlainText
+                      color: root.foregroundColor
+                      elide: Text.ElideRight
+                      maximumLineCount: 1
+                      font.family: Style.font.menuFamily
+                      font.pixelSize: Math.round(Style.font.bodySmall * root.displayScale)
+                      font.weight: windowCard.selected ? Font.DemiBold : Font.Medium
+                    }
+
+                    Text {
+                      width: parent.width
+                      text: String(windowCard.modelData.appName || "Application")
+                        + (windowCard.modelData.placeLabel
+                          ? "  ·  " + windowCard.modelData.placeLabel : "")
+                      textFormat: Text.PlainText
+                      color: root.secondaryTextColor
+                      elide: Text.ElideRight
+                      maximumLineCount: 1
+                      font.family: Style.font.menuFamily
+                      font.pixelSize: Math.round(Style.font.caption * root.displayScale)
+                    }
+                  }
+                }
+
+                MouseArea {
+                  id: cardPointer
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  // Hover selects, once the pointer has really moved.
+                  onPositionChanged: function(mouse) {
+                    var point = mapToItem(keyScope, mouse.x, mouse.y)
+                    if (root.pointerMoved(point.x, point.y))
+                      root.selectedIndex = windowCard.index
+                  }
+                  onClicked: {
+                    root.selectedIndex = windowCard.index
+                    root.commit()
+                  }
                 }
               }
             }
-
-            MouseArea {
-              id: cardPointer
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: {
-                root.selectedIndex = windowCard.index
-                root.commit()
-              }
-            }
-          }
-        }
-
-        Rectangle {
-          x: root.panelPadding
-          y: root.panelPadding
-          width: Math.round(Style.space(30) * root.displayScale)
-          height: root.cardHeight
-          z: 4
-          opacity: !root.loading && !strip.atXBeginning ? 1 : 0
-          gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: root.surfaceBottomColor }
-            GradientStop { position: 1; color: root.transparentColor }
-          }
-
-          Behavior on opacity {
-            NumberAnimation { duration: root.quickMotionDuration }
-          }
-        }
-
-        Rectangle {
-          x: switcherPanel.width - root.panelPadding - width
-          y: root.panelPadding
-          width: Math.round(Style.space(30) * root.displayScale)
-          height: root.cardHeight
-          z: 4
-          opacity: !root.loading && !strip.atXEnd ? 1 : 0
-          gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: root.transparentColor }
-            GradientStop { position: 1; color: root.surfaceBottomColor }
-          }
-
-          Behavior on opacity {
-            NumberAnimation { duration: root.quickMotionDuration }
           }
         }
       }

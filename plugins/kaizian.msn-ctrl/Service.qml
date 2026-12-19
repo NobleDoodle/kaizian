@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import "WindowModel.js" as WindowModel
+import "SwitcherModel.js" as SwitcherModel
 
 Item {
   id: root
@@ -219,6 +220,71 @@ Item {
     return root.setSettings({ barSpacesMode: String(mode || "") })
   }
 
+  // Hyprland's own window look, for the Alt-Tab switcher: the active and
+  // inactive window opacity and whether blur is on. Read at start, after every
+  // config reload, and whenever the switcher opens, so a value changed with
+  // `hyprctl keyword` or from Settings is followed without a reload. (The
+  // corner radius comes from the shell's Style, which tracks
+  // decoration:rounding the same way.)
+  property var hyprLook: SwitcherModel.DEFAULT_LOOK
+  property bool lookQueued: false
+
+  function refreshLook() {
+    if (root.shuttingDown) return
+    if (lookProcess.running) {
+      root.lookQueued = true
+      return
+    }
+    root.lookQueued = false
+    lookProcess.running = true
+  }
+
+  Process {
+    id: lookProcess
+    command: root.trusted(["hyprctl", "-j", "--batch",
+      "getoption decoration:active_opacity ; getoption decoration:inactive_opacity ; getoption decoration:blur:enabled"])
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        var next = SwitcherModel.parseHyprLook(text, root.hyprLook)
+        if (JSON.stringify(next) !== JSON.stringify(root.hyprLook)) root.hyprLook = next
+      }
+    }
+    onExited: if (root.lookQueued) root.refreshLook()
+  }
+
+  // Hyprland announces a reload before every option has settled.
+  Timer {
+    id: lookTimer
+    interval: 200
+    repeat: false
+    onTriggered: root.refreshLook()
+  }
+
+  // "Only this workspace" for Alt-Tab is a key of the plugin's entry on the
+  // bar (its manifest schema), where the shell's widget settings and Settings
+  // write it. Read from the file, as the dock reads its own keys: what the
+  // shell hands a plugin of the bar's settings can be one change behind.
+  readonly property string shellJsonPath: (Quickshell.env("XDG_CONFIG_HOME")
+    || (Quickshell.env("HOME") + "/.config")) + "/kaizian/shell.json"
+  property bool altTabOnlyThisWorkspace: false
+
+  function applyRawShellJson(raw) {
+    try {
+      var parsed = JSON.parse(String(raw || "{}"))
+      root.altTabOnlyThisWorkspace = SwitcherModel.onlyWorkspaceSetting(
+        parsed ? parsed.bar : null, "kaizian.msn-ctrl")
+    } catch (_error) { }
+  }
+
+  FileView {
+    path: root.shellJsonPath
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.applyRawShellJson(text())
+    onFileChanged: reload()
+  }
+
   function removeGestureLua() {
     return [
       'hl.gesture({ fingers = 3, direction = "up", mods = "", scale = 1.0, action = "unset" })',
@@ -233,6 +299,13 @@ Item {
       'if not _G.omission_layer_rule then',
       '  hl.layer_rule({ match = { namespace = "^omission$" }, no_anim = true, animation = "none" })',
       '  _G.omission_layer_rule = true',
+      'end',
+      // The Alt-Tab switcher's layer: no fade of Hyprland's own, so it is up
+      // at once, and blur behind what it paints above 0.3 alpha (the panel,
+      // not its scrim). The rule does nothing while decoration:blur is off.
+      'if not _G.omission_switcher_layer_rule then',
+      '  hl.layer_rule({ match = { namespace = "^omission-switcher$" }, no_anim = true, animation = "none", blur = true, ignore_alpha = 0.3 })',
+      '  _G.omission_switcher_layer_rule = true',
       'end',
       'hl.unbind("CTRL + UP")',
       'hl.unbind("CTRL + DOWN")',
@@ -342,6 +415,7 @@ Item {
       if (name === "configreloaded") {
         root.queueApply()
         root.queueKeep()
+        lookTimer.restart()
       }
       // Quickshell credits a workspace switch to the focused monitor and does
       // not follow a workspace that changes monitor or number: ask Hyprland.
@@ -356,6 +430,7 @@ Item {
 
   Component.onCompleted: {
     root.queueApply()
+    root.refreshLook()
   }
 
   FileView {
@@ -467,6 +542,8 @@ Item {
     root.shuttingDown = true
     applyTimer.stop()
     keepTimer.stop()
+    lookTimer.stop()
+    if (lookProcess.running) lookProcess.running = false
     if (keepProcess.running) keepProcess.running = false
     if (removeGestureProcess.running) removeGestureProcess.running = false
     if (applyProcess.running) applyProcess.running = false

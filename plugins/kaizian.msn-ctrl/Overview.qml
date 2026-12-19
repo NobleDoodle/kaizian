@@ -1135,11 +1135,14 @@ Item {
     var selectedStableId = String(root.windows[index].stableId || "")
     var live = SwitcherModel.findSwitchableByStableId(
       Hyprland.toplevels.values, selectedStableId,
-      root.targetMonitorId, root.selectedWorkspaceId)
-    if (live && /^[0-9A-Fa-f]+$/.test(selectedStableId))
+      { onlyWorkspace: true, workspace: root.selectedWorkspaceId })
+    // Named by its address, a validated hex number: Hyprland 0.55 has no
+    // stable-id selector ("window not found").
+    var selectedAddress = live ? SwitcherModel.hexAddress(live) : ""
+    if (selectedAddress && /^[0-9A-Fa-f]+$/.test(selectedStableId))
       root.focusAfterClose([
-        'hl.dsp.focus({ window = "stableid:' + selectedStableId + '" })',
-        'hl.dsp.window.bring_to_top()'
+        'hl.dsp.focus({ window = "address:' + selectedAddress + '" })',
+        'hl.dsp.window.alter_zorder({ mode = "top", window = "address:' + selectedAddress + '" })'
       ])
     root.close()
   }

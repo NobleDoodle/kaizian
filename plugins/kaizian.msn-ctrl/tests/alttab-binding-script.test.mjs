@@ -58,6 +58,7 @@ test("interpolates only a fixed inventory of validated Lua string literals", () 
     " ",
     "",
     "advance",
+    "move",
     "commit",
     "cancel",
     "ignored",
@@ -67,12 +68,16 @@ test("interpolates only a fixed inventory of validated Lua string literals", () 
     "ALT + SHIFT + TAB",
     "LEFT",
     "RIGHT",
+    "UP",
+    "DOWN",
     "ESCAPE",
     "RETURN",
     "Alt-Tab",
     "Alt-Tab (reverse)",
     "Alt-Tab: next",
     "Alt-Tab: previous",
+    "Alt-Tab: row above",
+    "Alt-Tab: row below",
     "Alt-Tab: cancel",
     "Alt-Tab: select"
   ])
@@ -101,13 +106,13 @@ test("clamps timing options to bounded values", () => {
 })
 
 test("bind inventory: submap chords plus navigation keys, all handle-tracked", () => {
-  assert.equal((apply.match(/hl\.bind\(/g) || []).length, 8)
-  assert.equal((apply.match(/track\(hl\.bind\(/g) || []).length, 8)
+  assert.equal((apply.match(/hl\.bind\(/g) || []).length, 10)
+  assert.equal((apply.match(/track\(hl\.bind\(/g) || []).length, 10)
   const [insideSubmap, globalPart = ""] = apply.split("\nend)\n")
   const submapBinds = Array.from(
     insideSubmap.matchAll(/track\(hl\.bind\("([^"]+)", function\(\)/g), m => m[1])
   assert.deepEqual(submapBinds,
-    ["ALT + TAB", "ALT + SHIFT + TAB", "LEFT", "RIGHT", "ESCAPE", "RETURN"])
+    ["ALT + TAB", "ALT + SHIFT + TAB", "LEFT", "RIGHT", "UP", "DOWN", "ESCAPE", "RETURN"])
   const globalBinds = Array.from(
     globalPart.matchAll(/track\(hl\.bind\("([^"]+)", function\(\)/g), m => m[1])
   assert.deepEqual(globalBinds, STOCK_CHORDS)
@@ -120,8 +125,9 @@ test("bind inventory: submap chords plus navigation keys, all handle-tracked", (
 
 test("every keybind callback is owner-guarded before acting", () => {
   const guardedCallbacks = apply.match(
-    /hl\.bind\("[^"]+", function\(\)\s+if not owned\(\) then return end\s+(?:push_advance|settle|begin)\(/g) || []
-  assert.equal(guardedCallbacks.length, 8)
+    /hl\.bind\("[^"]+", function\(\)\s+if not owned\(\) then return end\s+(?:push_advance|move_row|settle|begin)\(/g) || []
+  assert.equal(guardedCallbacks.length, 10)
+  assert.match(apply, /local function move_row\(direction\)\s+if not live\(\) then return end\s+flush_delta\(\)/)
   assert.match(apply,
     /local function settle\(method, apply_pending\)\s+if not owned\(\) then return end/)
   assert.match(apply, /local function begin\(direction\)\s+if not owned\(\) then return end\s+if live\(\) then return end/)
@@ -189,13 +195,13 @@ test("rapid advances coalesce into one signed delta IPC call", () => {
   assert.deepEqual(beginArgs, ["1", "-1"], "session opens with sign-only direction")
 })
 
-test("emitted shell methods are exactly advance, commit and cancel", () => {
+test("emitted shell methods are exactly advance, move, commit and cancel", () => {
   assert.equal((apply.match(/hl\.exec_cmd/g) || []).length, 1, "single pcall-wrapped exec site")
   assert.match(apply, /pcall\(hl\.exec_cmd, "kaizian-shell -q shell call kaizian\.msn-ctrl "/)
   const shellMethods = Array.from(apply.matchAll(/shell_call\("([a-z]+)"/g), m => m[1])
   const settleMethods = Array.from(apply.matchAll(/settle\("([a-z]+)", (?:true|false)\)/g), m => m[1])
   for (const method of [...shellMethods, ...settleMethods]) {
-    assert.ok(["advance", "commit", "cancel"].includes(method), `unexpected method ${method}`)
+    assert.ok(["advance", "move", "commit", "cancel"].includes(method), `unexpected method ${method}`)
   }
   assert.ok(settleMethods.includes("commit") && settleMethods.includes("cancel"))
 })

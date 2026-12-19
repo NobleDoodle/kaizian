@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "kaizian.msn-ctrl",
   "name": "Workspaces",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "author": "NobleDoodle",
   "license": "MIT",
-  "description": "A macOS-style overview for Kaizian: your own wallpaper, a frosted strip of spaces, and the active workspace's windows laid out exactly as they are tiled, handed over from and back to the desktop without a flash. Includes the dynamic bar spaces widget and a themed Alt-Tab switcher for the active workspace. Derived from Mission Control by Ryan Macy.",
+  "description": "A macOS-style overview for Kaizian: your own wallpaper, a frosted strip of spaces, and the active workspace's windows laid out exactly as they are tiled, handed over from and back to the desktop without a flash. Includes the dynamic bar spaces widget and an Alt-Tab switcher with live previews of every window, or of the active workspace alone. Derived from Mission Control by Ryan Macy.",
   "kinds": [
     "overlay",
     "service",
@@ -22,6 +22,18 @@
     "description": "Workspace buttons that follow the overview's dynamic spaces",
     "category": "Compositor",
     "allowMultiple": false,
-    "defaultSection": "left"
+    "defaultSection": "left",
+    "defaults": {
+      "altTabOnlyThisWorkspace": false
+    },
+    "schema": [
+      {
+        "key": "altTabOnlyThisWorkspace",
+        "type": "boolean",
+        "label": "Alt-Tab: only this workspace",
+        "description": "Alt-Tab cycles the active workspace's windows and the minimized ones, instead of every window on every workspace and monitor.",
+        "defaultValue": false
+      }
+    ]
   }
 }
