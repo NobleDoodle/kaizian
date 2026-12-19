@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "زوايا مستديرة"
   },
-  "appearance.windows.transparency": {
-    "label": "عتامة النوافذ"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "نوافذ معتمة"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "نوافذ شفافة"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "نوافذ زجاجية"
-  },
   "appearance.workspace-layout": {
     "label": "تخطيط مساحة العمل",
     "title": "تخطيط مساحة العمل الافتراضي"

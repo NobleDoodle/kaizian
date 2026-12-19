@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Zaokrąglone narożniki"
   },
-  "appearance.windows.transparency": {
-    "label": "Krycie okien"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Okna kryjące"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Okna przezroczyste"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Okna szklane"
-  },
   "appearance.workspace-layout": {
     "label": "Układ obszarów",
     "title": "Domyślny układ obszarów"

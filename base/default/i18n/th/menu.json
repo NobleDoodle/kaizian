@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "มุมโค้ง"
   },
-  "appearance.windows.transparency": {
-    "label": "ความทึบหน้าต่าง"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "หน้าต่างทึบ"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "หน้าต่างใส"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "หน้าต่างกระจก"
-  },
   "appearance.workspace-layout": {
     "label": "เค้าโครงพื้นที่งาน",
     "title": "เค้าโครงพื้นที่งานเริ่มต้น"

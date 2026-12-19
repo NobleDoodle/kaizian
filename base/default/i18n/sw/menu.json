@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Pembeni za mviringo"
   },
-  "appearance.windows.transparency": {
-    "label": "Uangavu wa madirisha"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Madirisha yasioangavu"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Madirisha angavu"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Madirisha ya kioo"
-  },
   "appearance.workspace-layout": {
     "label": "Mpangilio wa nafasi ya kazi",
     "title": "Mpangilio chaguomsingi wa nafasi ya kazi"

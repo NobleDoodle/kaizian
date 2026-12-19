@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Apvalūs kampai"
   },
-  "appearance.windows.transparency": {
-    "label": "Langų nepermatomumas"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Nepermatomi langai"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Permatomi langai"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Stikliniai langai"
-  },
   "appearance.workspace-layout": {
     "label": "Darbo srities išdėstymas",
     "title": "Numatytasis darbo srities išdėstymas"

@@ -207,18 +207,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Rounded Corners"
   },
-  "appearance.windows.transparency": {
-    "label": "Window Opacity"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Opaque Windows"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Transparent Windows"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glassy Windows"
-  },
   "appearance.windows.one-window-ratio-on": {
     "label": "1-Window Ratio On"
   },

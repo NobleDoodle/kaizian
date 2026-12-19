@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Pyöristetyt kulmat"
   },
-  "appearance.windows.transparency": {
-    "label": "Ikkunan peittävyys"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Peittävät ikkunat"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Läpinäkyvät ikkunat"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Lasiset ikkunat"
-  },
   "appearance.workspace-layout": {
     "label": "Työtilan asettelu",
     "title": "Oletustyötilan asettelu"

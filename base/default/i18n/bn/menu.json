@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "গোলাকার কোণ"
   },
-  "appearance.windows.transparency": {
-    "label": "উইন্ডোর অস্বচ্ছতা"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "অস্বচ্ছ উইন্ডো"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "স্বচ্ছ উইন্ডো"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "কাচের মতো উইন্ডো"
-  },
   "appearance.workspace-layout": {
     "label": "ওয়ার্কস্পেস লেআউট",
     "title": "ডিফল্ট ওয়ার্কস্পেস লেআউট"

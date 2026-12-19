@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Скруглённые углы"
   },
-  "appearance.windows.transparency": {
-    "label": "Прозрачность окон"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Непрозрачные окна"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Прозрачные окна"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Стеклянные окна"
-  },
   "appearance.workspace-layout": {
     "label": "Раскладка рабочих пространств",
     "title": "Раскладка рабочих пространств по умолчанию"

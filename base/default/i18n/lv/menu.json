@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Noapaļoti stūri"
   },
-  "appearance.windows.transparency": {
-    "label": "Logu necaurspīdīgums"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Necaurspīdīgi logi"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Caurspīdīgi logi"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Stikla logi"
-  },
   "appearance.workspace-layout": {
     "label": "Darbvietas izkārtojums",
     "title": "Noklusējuma darbvietas izkārtojums"

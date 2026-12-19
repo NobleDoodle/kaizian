@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Ronde hoeken"
   },
-  "appearance.windows.transparency": {
-    "label": "Vensterdekking"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Ondoorzichtige vensters"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Doorzichtige vensters"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glazen vensters"
-  },
   "appearance.workspace-layout": {
     "label": "Werkbladindeling",
     "title": "Standaard werkbladindeling"

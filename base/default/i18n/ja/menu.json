@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "丸い角"
   },
-  "appearance.windows.transparency": {
-    "label": "ウィンドウ不透明度"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "不透明ウィンドウ"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "透明ウィンドウ"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "ガラス質ウィンドウ"
-  },
   "appearance.workspace-layout": {
     "label": "ワークスペース配置",
     "title": "既定のワークスペース配置"

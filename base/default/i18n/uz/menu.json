@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Yumaloq burchaklar"
   },
-  "appearance.windows.transparency": {
-    "label": "Oyna shaffofligi"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Shaffofmas oynalar"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Shaffof oynalar"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Shishasimon oynalar"
-  },
   "appearance.workspace-layout": {
     "label": "Ish maydoni tartibi",
     "title": "Standart ish maydoni tartibi"

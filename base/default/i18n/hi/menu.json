@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "गोल कोने"
   },
-  "appearance.windows.transparency": {
-    "label": "विंडो अपारदर्शिता"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "अपारदर्शी विंडो"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "पारदर्शी विंडो"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "ग्लासी विंडो"
-  },
   "appearance.workspace-layout": {
     "label": "वर्कस्पेस लेआउट",
     "title": "डिफ़ॉल्ट वर्कस्पेस लेआउट"

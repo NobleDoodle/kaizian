@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Cúinní cruinne"
   },
-  "appearance.windows.transparency": {
-    "label": "Teimhneacht fuinneog"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Fuinneoga teimhneacha"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Fuinneoga trédhearcacha"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Fuinneoga gloineacha"
-  },
   "appearance.workspace-layout": {
     "label": "Leagan amach oibre",
     "title": "Leagan amach réamhshocraithe"

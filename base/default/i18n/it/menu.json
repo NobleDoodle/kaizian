@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Angoli arrotondati"
   },
-  "appearance.windows.transparency": {
-    "label": "Opacità finestre"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Finestre opache"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Finestre trasparenti"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Finestre vetro"
-  },
   "appearance.workspace-layout": {
     "label": "Layout workspace",
     "title": "Layout workspace predefinito"

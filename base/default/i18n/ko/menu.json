@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "둥근 모서리"
   },
-  "appearance.windows.transparency": {
-    "label": "창 불투명도"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "불투명 창"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "투명 창"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "유리 창"
-  },
   "appearance.workspace-layout": {
     "label": "워크스페이스 레이아웃",
     "title": "기본 워크스페이스 레이아웃"

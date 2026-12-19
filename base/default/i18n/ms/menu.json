@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Sudut Bulat"
   },
-  "appearance.windows.transparency": {
-    "label": "Kelegapan Tetingkap"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Tetingkap Legap"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Tetingkap Lutsinar"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Tetingkap Kaca"
-  },
   "appearance.workspace-layout": {
     "label": "Susun Atur Ruang Kerja",
     "title": "Susun Atur Ruang Kerja Lalai"

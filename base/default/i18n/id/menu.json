@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Sudut Melengkung"
   },
-  "appearance.windows.transparency": {
-    "label": "Opasitas Jendela"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Jendela Pekat"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Jendela Transparan"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Jendela Kaca"
-  },
   "appearance.workspace-layout": {
     "label": "Tata Letak Ruang Kerja",
     "title": "Tata Letak Ruang Kerja Bawaan"

@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "פינות מעוגלות"
   },
-  "appearance.windows.transparency": {
-    "label": "אטימות חלון"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "חלונות אטומים"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "חלונות שקופים"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "חלונות זכוכיתיים"
-  },
   "appearance.workspace-layout": {
     "label": "פריסת סביבת עבודה",
     "title": "פריסת סביבת עבודה כברירת מחדל"

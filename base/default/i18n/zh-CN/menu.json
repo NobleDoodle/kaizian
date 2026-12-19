@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "圆角"
   },
-  "appearance.windows.transparency": {
-    "label": "窗口不透明度"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "不透明窗口"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "透明窗口"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "玻璃窗口"
-  },
   "appearance.workspace-layout": {
     "label": "工作区布局",
     "title": "默认工作区布局"

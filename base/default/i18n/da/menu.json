@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Rundede hjørner"
   },
-  "appearance.windows.transparency": {
-    "label": "Vinduesdækning"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Uigennemsigtige vinduer"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Gennemsigtige vinduer"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glasvinduer"
-  },
   "appearance.workspace-layout": {
     "label": "Arbejdsområdelayout",
     "title": "Standard arbejdsområdelayout"

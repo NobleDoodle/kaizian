@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "گول کونے"
   },
-  "appearance.windows.transparency": {
-    "label": "ونڈو دھندلاہٹ"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "غیر شفاف ونڈوز"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "شفاف ونڈوز"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "شیشہ نما ونڈوز"
-  },
   "appearance.workspace-layout": {
     "label": "ورک اسپیس لے آؤٹ",
     "title": "طے شدہ ورک اسپیس لے آؤٹ"

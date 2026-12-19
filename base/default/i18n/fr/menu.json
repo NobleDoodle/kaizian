@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Coins arrondis"
   },
-  "appearance.windows.transparency": {
-    "label": "Opacité des fenêtres"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Fenêtres opaques"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Fenêtres transparentes"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Fenêtres vitrées"
-  },
   "appearance.workspace-layout": {
     "label": "Disposition des espaces",
     "title": "Disposition d'espace par défaut"

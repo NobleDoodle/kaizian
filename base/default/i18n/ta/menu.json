@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "வட்டமான மூலைகள்"
   },
-  "appearance.windows.transparency": {
-    "label": "சாளர ஒளிபுகாமை"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "ஒளிபுகா சாளரங்கள்"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "ஒளிபுகும் சாளரங்கள்"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "கண்ணாடி சாளரங்கள்"
-  },
   "appearance.workspace-layout": {
     "label": "பணியிட அமைப்பு",
     "title": "இயல்புநிலை பணியிட அமைப்பு"

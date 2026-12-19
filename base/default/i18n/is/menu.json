@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Rúnnuð horn"
   },
-  "appearance.windows.transparency": {
-    "label": "Ógegnsæi glugga"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Ógegnsæir gluggar"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Gegnsæir gluggar"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glergluggar"
-  },
   "appearance.workspace-layout": {
     "label": "Vinnusvæðaskipun",
     "title": "Sjálfgefin vinnusvæðaskipun"

@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Lekerekített sarkok"
   },
-  "appearance.windows.transparency": {
-    "label": "Ablak átlátszósága"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Átlátszatlan ablakok"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Átlátszó ablakok"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Üveges ablakok"
-  },
   "appearance.workspace-layout": {
     "label": "Munkaterület-kiosztás",
     "title": "Alapértelmezett munkaterület-kiosztás"

@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Cantons arrodonits"
   },
-  "appearance.windows.transparency": {
-    "label": "Opacitat de finestres"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Finestres opaques"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Finestres transparents"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Finestres de vidre"
-  },
   "appearance.workspace-layout": {
     "label": "Disposició dels espais",
     "title": "Disposició per defecte dels espais"

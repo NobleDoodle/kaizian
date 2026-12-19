@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Ümarad nurgad"
   },
-  "appearance.windows.transparency": {
-    "label": "Akna katvus"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Läbipaistmatud aknad"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Läbipaistvad aknad"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Klaasaknad"
-  },
   "appearance.workspace-layout": {
     "label": "Tööala paigutus",
     "title": "Vaikimisi tööala paigutus"

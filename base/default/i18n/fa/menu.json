@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "گوشه‌های گرد"
   },
-  "appearance.windows.transparency": {
-    "label": "کدری پنجره"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "پنجره‌های مات"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "پنجره‌های شفاف"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "پنجره‌های شیشه‌ای"
-  },
   "appearance.workspace-layout": {
     "label": "چیدمان فضای کاری",
     "title": "چیدمان پیش‌فرض فضای کاری"

@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Zaoblené rohy"
   },
-  "appearance.windows.transparency": {
-    "label": "Krytie okien"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Neprehľadné okná"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Priehľadné okná"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Sklenené okná"
-  },
   "appearance.workspace-layout": {
     "label": "Rozloženie plôch",
     "title": "Predvolené rozloženie plôch"

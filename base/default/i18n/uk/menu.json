@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Заокруглені кути"
   },
-  "appearance.windows.transparency": {
-    "label": "Непрозорість вікон"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Непрозорі вікна"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Прозорі вікна"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Скляні вікна"
-  },
   "appearance.workspace-layout": {
     "label": "Схема робочого простору",
     "title": "Типова схема робочого простору"

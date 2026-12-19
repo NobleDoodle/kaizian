@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Заобљени углови"
   },
-  "appearance.windows.transparency": {
-    "label": "Непрозирност прозора"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Непрозирни прозори"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Прозирни прозори"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Стаклени прозори"
-  },
   "appearance.workspace-layout": {
     "label": "Распоред радног простора",
     "title": "Подразумевани распоред радног простора"

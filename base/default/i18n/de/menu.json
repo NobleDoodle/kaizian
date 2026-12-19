@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Runde Ecken"
   },
-  "appearance.windows.transparency": {
-    "label": "Fensterdeckkraft"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Deckende Fenster"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Transparente Fenster"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glasfenster"
-  },
   "appearance.workspace-layout": {
     "label": "Arbeitsflächenlayout",
     "title": "Standard-Arbeitsflächenlayout"

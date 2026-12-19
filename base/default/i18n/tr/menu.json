@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Yuvarlak Köşeler"
   },
-  "appearance.windows.transparency": {
-    "label": "Pencere Opaklığı"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Opak Pencereler"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Şeffaf Pencereler"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Cam Pencereler"
-  },
   "appearance.workspace-layout": {
     "label": "Çalışma Alanı Düzeni",
     "title": "Varsayılan Çalışma Alanı Düzeni"

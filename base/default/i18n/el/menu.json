@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Στρογγυλές γωνίες"
   },
-  "appearance.windows.transparency": {
-    "label": "Αδιαφάνεια παραθύρων"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Αδιαφανή παράθυρα"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Διάφανα παράθυρα"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Γυάλινα παράθυρα"
-  },
   "appearance.workspace-layout": {
     "label": "Διάταξη χώρου",
     "title": "Προεπιλεγμένη διάταξη χώρου"

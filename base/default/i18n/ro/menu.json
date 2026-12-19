@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Colțuri rotunjite"
   },
-  "appearance.windows.transparency": {
-    "label": "Opacitate fereastră"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Ferestre opace"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Ferestre transparente"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Ferestre sticloase"
-  },
   "appearance.workspace-layout": {
     "label": "Aranjare spații",
     "title": "Aranjare implicită spații"

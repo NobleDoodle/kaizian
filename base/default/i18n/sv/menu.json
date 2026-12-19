@@ -161,18 +161,6 @@
   "appearance.windows.corners.rounded": {
     "label": "Rundade hörn"
   },
-  "appearance.windows.transparency": {
-    "label": "Fönsteropacitet"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Ogenomskinliga fönster"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Genomskinliga fönster"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glasfönster"
-  },
   "appearance.workspace-layout": {
     "label": "Arbetsytelayout",
     "title": "Standardlayout för arbetsyta"
