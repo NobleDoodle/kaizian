@@ -35,7 +35,10 @@ for _ in $(seq 60); do
     busctl --user status org.freedesktop.Notifications >/dev/null 2>&1 && break
     sleep 0.5
 done
-action=$(notify-send --app-name=Kaizian --urgency="$urgency" --icon=/usr/share/pixmaps/kaizian.png \
+# The mark goes as the notification's image too: a card draws the image it is sent before any
+# icon named "kaizian", and an account's icon set may hold an older drawing under that name.
+mark=/usr/share/pixmaps/kaizian.png
+action=$(notify-send --app-name=Kaizian --urgency="$urgency" --icon="$mark" --hint=string:image-path:"$mark" \
     --action=install="$(say "Install Kaizian" live.install)" --wait "$(say "Try Kaizian" live.noticeTitle)" "$body" 2>/dev/null)
 [[ $action == install ]] && exec kaizian-live-install
 exit 0

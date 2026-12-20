@@ -152,6 +152,12 @@ live_off
 is "installed: the install rows hidden, the others asked as before" \
     "update.kaizian update.channel update.kernel system.snapshots system.factory-restore " "$(rows)"
 
+echo "== The sign-in notice wears Kaizian's mark"
+# Sent as the image, which a notification card draws before any icon named "kaizian": an
+# account's icon set from before 2026-12-12 holds Omarchy's maze under that name.
+is "the notice sends /usr/share/pixmaps/kaizian.png as its image-path hint" yes \
+    "$(grep -q -- '--hint=string:image-path:"$mark"' "$REPO/iso/live/kaizian-live-hello" && grep -q '^mark=/usr/share/pixmaps/kaizian.png$' "$REPO/iso/live/kaizian-live-hello" && echo yes)"
+
 echo "== Every string is in every catalog"
 keys=$(grep -ohE "live\.[a-zA-Z]+" "$REPO/base/bin/kaizian-live-session" "$REPO/iso/live/kaizian-live-hello" | sort -u)
 missing=$(for f in "$REPO"/base/default/i18n/*/cli.json; do
