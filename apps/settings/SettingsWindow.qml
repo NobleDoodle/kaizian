@@ -348,13 +348,44 @@ Item {
   // The callback is held in a plain var, never a property named `onSomething`
   // — that name is the signal-handler syntax, and the assignment is quietly
   // kept as null.
+  //
+  // A question with two ways forward passes `other`: { text, action } for the second
+  // button, which also answers Escape and a click beside the dialog; neither is drawn as
+  // a warning.
   property var pendingConfirm: null
-  function askConfirm(message, confirmText, action) {
+  property var pendingOther: null
+  function askConfirm(message, confirmText, action, other) {
     root.pendingConfirm = action
+    root.pendingOther = other && other.action ? other.action : null
     askDialog.message = message
     askDialog.confirmText = confirmText
-    askDialog.selectedIndex = 0
+    askDialog.cancelText = other && other.text ? other.text : "Cancel"
+    askDialog.confirmDestructive = !other
+    askDialog.selectedIndex = other ? 1 : 0
     askDialog.opened = true
+  }
+
+  // System Layout > Window mode. Every workspace takes the mode at once, as in Welcome
+  // (owner, 2026-12-20); when workspaces with windows have another layout, which is read
+  // fresh as the mode is picked, the window asks first, and dismissed they keep theirs.
+  Poller {
+    id: windowModeOthers
+    property string mode: ""
+    onParsed: function(ids) { root.askWindowMode(windowModeOthers.mode, Array.isArray(ids) ? ids : []) }
+  }
+  function pickWindowMode(mode) {
+    windowModeOthers.mode = mode
+    pollInto(windowModeOthers, ["layout", "window-mode-others", mode])
+  }
+  function askWindowMode(mode, ids) {
+    var all = function() { root.run(["layout", "window-mode", mode, "--all"]) }
+    if (ids.length === 0) { all(); return }
+    var name = ({ dwindle: "Tiling", floating: "Floating", scrolling: "Scrolling" })[mode] || mode
+    var which = ids.length === 1 ? "Workspace " + ids[0] + " has"
+      : "Workspaces " + ids.slice(0, -1).join(", ") + " and " + ids[ids.length - 1] + " have"
+    askConfirm(name + " on every workspace? " + which + " another layout.",
+      "Every workspace", all,
+      { text: "Keep as they are", action: function() { root.run(["layout", "window-mode", mode]) } })
   }
 
   property var packagesLive: null
@@ -2118,9 +2149,16 @@ Item {
         opened = false
         var action = root.pendingConfirm
         root.pendingConfirm = null
+        root.pendingOther = null
         if (action) action()
       }
-      onCanceled: { opened = false; root.pendingConfirm = null }
+      onCanceled: {
+        opened = false
+        var other = root.pendingOther
+        root.pendingConfirm = null
+        root.pendingOther = null
+        if (other) other()
+      }
     }
 
     FocusScope {

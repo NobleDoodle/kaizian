@@ -34,6 +34,14 @@ printf '#!/bin/sh\necho reload >>"%s/reloads"\n' "$T" >"$T/bin/kaizian-restart-h
 printf '#!/bin/sh\necho "$*" >>"%s/shell"\n' "$T" >"$T/bin/kaizian-shell"
 printf '#!/bin/sh\necho 7\n' >"$T/bin/kaizian-notification-send"
 printf '#!/bin/sh\necho "$1"\n' >"$T/bin/kaizian-i18n"
+# The menu's question: what it was asked goes to $T/asked, one argument a line; it answers
+# with $T/answer, or is dismissed (exit 1) when there is none.
+cat >"$T/bin/kaizian-menu-select" <<STUB
+#!/bin/bash
+printf '%s\n' "\$@" >"$T/asked"
+[[ -f "$T/answer" ]] || exit 1
+cat "$T/answer"
+STUB
 ln -s "$REPO/base/bin/kaizian-hyprland-workspace-layout-current" "$REPO/base/bin/kaizian-hyprland-workspace-layout-default" "$T/bin/"
 chmod +x "$T/bin"/*
 export PATH=$T/bin:/usr/bin:/bin XDG_STATE_HOME=$T/state HOME=$T/home
@@ -41,7 +49,7 @@ modes=$T/state/kaizian/workspace-layouts
 cmd=$REPO/base/bin/kaizian-hyprland-workspace-layout-default
 # A desktop in mixed modes: a tiled default, 2 floating, 3 scrolling, 5 (closed) tiled.
 mixed() {
-  rm -rf "$modes" "$T/evals" "$T/reloads" "$T/shell" "$T/eval-says" "$T/no-hyprbars"
+  rm -rf "$modes" "$T/evals" "$T/reloads" "$T/shell" "$T/eval-says" "$T/no-hyprbars" "$T/asked" "$T/answer"
   mkdir -p "$modes"
   echo 'o.workspace_mode({ default = "dwindle" })' >"$modes/default.lua"
   echo 'o.workspace_mode({ workspace = "2", mode = "floating" })' >"$modes/2.lua"
@@ -79,7 +87,7 @@ touch "$T/no-hyprbars"
 bash "$cmd" --all floating
 is "floating without the titlebar plugin loaded reloads, as Super + L does" reload "$(cat "$T/reloads" 2>/dev/null)"
 
-for bad in "--all" "--all sideways" "--all --all" "sideways --all"; do
+for bad in "--all" "--all sideways" "--all --all" "sideways --all" "--ask --all floating" "--others" "floating dwindle"; do
   mixed
   # shellcheck disable=SC2086 # the words are the arguments
   bash "$cmd" $bad 2>/dev/null; rc=$?
@@ -90,6 +98,36 @@ mixed
 bash "$cmd" floating
 is "without --all, busy workspaces keep their modes" "2.lua 3.lua default.lua" "$(files)"
 is "and nothing is evaluated" "" "$(cat "$T/evals" 2>/dev/null)"
+
+echo "== Asking first (the System Menu, Settings)"
+mixed
+is "--others: the busy workspaces with another layout" "3" "$(bash "$cmd" --others floating)"
+is "for tiling, both" "2 3" "$(bash "$cmd" dwindle --others | paste -sd' ')"
+is "and nothing changed" "2.lua 3.lua 5.lua default.lua|" "$(files)|$(cat "$T/evals" "$T/reloads" 2>/dev/null)"
+
+mixed
+printf 'Every workspace\tWorkspaces with another layout switch now\n' >"$T/answer"
+bash "$cmd" --ask floating
+is "--ask, the question" "Floating on every workspace?" "$(head -n1 "$T/asked")"
+is "its two answers, every workspace first" "Every workspace|Keep workspaces as they are" \
+  "$(sed -n '2,3p' "$T/asked" | cut -f2 | paste -sd'|')"
+is "answered every workspace: all of them, live" "default.lua o.workspace_mode_all(\"floating\")" "$(files) $(cat "$T/evals")"
+
+mixed
+printf 'Keep workspaces as they are\tOnly empty and new workspaces follow it\n' >"$T/answer"
+bash "$cmd" --ask floating
+is "answered keep: the default alone, busy workspaces keep theirs" \
+  "2.lua 3.lua default.lua floating reload|" "$(files) $(bash "$cmd") $(cat "$T/reloads")|$(cat "$T/evals" 2>/dev/null)"
+
+mixed
+bash "$cmd" --ask dwindle
+is "dismissed: the same as keep" "2.lua 3.lua default.lua dwindle|" "$(files) $(bash "$cmd")|$(cat "$T/evals" 2>/dev/null)"
+
+mixed
+rm "$modes/2.lua" "$modes/3.lua"
+bash "$cmd" --ask dwindle
+is "nothing to keep: no question, every workspace" "no question default.lua o.workspace_mode_all(\"dwindle\")" \
+  "$([[ -e $T/asked ]] && echo asked || echo no question) $(files) $(cat "$T/evals")"
 
 echo "== The Lua"
 LUA=$(command -v lua lua5.4 lua5.5 luajit | head -n1)

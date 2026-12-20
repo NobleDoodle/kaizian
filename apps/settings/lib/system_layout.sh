@@ -24,6 +24,14 @@ system_layout_cmd() {
       [[ -n ${1:-} && ( -z ${2:-} || ${2:-} == --all ) ]] || die "usage: omacontrol layout window-mode <mode> [--all]"
       kaizian-layout window-mode "$1" ${2:+"$2"} || die "failed to run kaizian-layout window-mode $1${2:+ $2}"
       ;;
+    # The workspaces with windows whose layout is not <mode>, as a JSON list of ids, read
+    # when Window mode is picked: with none, the page sets every workspace without asking.
+    window-mode-others)
+      [[ ${1:-} =~ ^(dwindle|floating|scrolling)$ ]] || die "usage: omacontrol layout window-mode-others <mode>"
+      local ids
+      ids=$(kaizian-hyprland-workspace-layout-default --others "$1") || die "could not read the workspaces"
+      jq -cn --arg ids "$ids" '$ids | split("\n") | map(select(test("^[0-9]+$")) | tonumber)'
+      ;;
     # Saved layouts (System Layout > Custom). kaizian-layout checks the names; a name
     # already saved is only replaced with --force, which the page adds once it has asked.
     save)

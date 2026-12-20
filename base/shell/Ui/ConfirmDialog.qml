@@ -10,6 +10,9 @@ Item {
   property string cancelText: Commons.I18n.t("common.cancel")
   property string confirmText: Commons.I18n.t("common.confirm")
   property int selectedIndex: 1
+  // The confirm button is drawn as a warning, for what cannot be taken back. A choice between
+  // two ways forward (Settings' window mode: every workspace, or keep them) turns it off.
+  property bool confirmDestructive: true
   property color background: Commons.Color.background
   property color foreground: Commons.Color.foreground
   property color scrim: Util.alpha(Commons.Color.background, 0.7)
@@ -94,9 +97,10 @@ Item {
               required property string modelData
 
               readonly property bool selected: root.selectedIndex === index
-              readonly property bool destructive: index === 1
+              readonly property bool destructive: index === 1 && root.confirmDestructive
 
-              width: Style.space(88)
+              // As wide as its words, for a longer answer than Cancel or Delete.
+              width: Math.max(Style.space(88), label.implicitWidth + Style.space(24))
               height: Style.space(34)
               color: selected
                 ? (destructive ? Util.alpha(Commons.Color.urgent, 0.22) : root.selectedBackground)
@@ -107,6 +111,7 @@ Item {
               radius: 0
 
               Text {
+                id: label
                 textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: modelData

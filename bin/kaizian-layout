@@ -775,9 +775,9 @@ def apply_title_bar(cfg):
     return None
 
 
-# The default window mode. With every_workspace (--all: Welcome's window behavior) every
-# workspace takes it at once, its windows rearranged; without, workspaces with windows keep
-# the mode they have and only the others follow (Settings > System Layout, for now).
+# The default window mode. With every_workspace (--all: Welcome's window behavior, Settings >
+# System Layout) every workspace takes it at once, its windows rearranged; without, workspaces
+# with windows keep the mode they have and only the others follow (Settings' "Keep as they are").
 def cmd_window_mode(mode, every_workspace=False):
     m = str(mode or "").strip().lower()
     if m not in ("dwindle", "floating", "scrolling"):
