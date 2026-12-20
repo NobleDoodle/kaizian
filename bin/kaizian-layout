@@ -1,6 +1,6 @@
 #!/bin/bash
-# kaizian:summary=Show or change the layout preset, dock, taskbar and window mode
-# kaizian:args=[state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>]
+# kaizian:summary=Show or change the layout preset, dock, taskbar, window mode and title bar buttons
+# kaizian:args=[state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>|titlebar <k> <v>]
 # kaizian-layout — Manage Zorin-style System Layout presets, Kaizian Dock,
 # taskbar bar mode, and default Hyprland window mode.
 set -euo pipefail
@@ -71,6 +71,7 @@ PRESETS = [
         },
         "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
+        "titleBar": {"corner": "right", "style": "kaizian"},
     },
     {
         "id": "macos",
@@ -112,6 +113,7 @@ PRESETS = [
         },
         "dock": {"enabled": True, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 48, "showLauncher": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
+        "titleBar": {"corner": "left", "style": "circles"},
     },
     {
         "id": "win11",
@@ -154,6 +156,7 @@ PRESETS = [
         },
         "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
+        "titleBar": {"corner": "right", "style": "kaizian"},
         # The menu opens centered on the bar, like Windows 11's Start.
         "menuAlign": "bar",
     },
@@ -197,6 +200,7 @@ PRESETS = [
         },
         "dock": {"enabled": True, "position": "left", "mode": "panel", "visibility": "always", "iconSize": 42, "showLauncher": True, "launcherAtEnd": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
+        "titleBar": {"corner": "right", "style": "gnome"},
     },
     {
         "id": "elementary",
@@ -238,6 +242,7 @@ PRESETS = [
         },
         "dock": {"enabled": True, "position": "bottom", "mode": "floating", "visibility": "always", "iconSize": 46, "showLauncher": False},
         "taskbar": {"showLabels": False, "iconSize": 22},
+        "titleBar": {"corner": "left", "style": "gnome"},
     },
     {
         "id": "chromeos",
@@ -280,6 +285,7 @@ PRESETS = [
         },
         "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
+        "titleBar": {"corner": "right", "style": "kaizian"},
     },
     {
         "id": "compact",
@@ -320,6 +326,7 @@ PRESETS = [
         },
         "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
+        "titleBar": {"corner": "right", "style": "kaizian"},
     },
     {
         "id": "cinnamon",
@@ -361,6 +368,7 @@ PRESETS = [
         },
         "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
         "taskbar": {"showLabels": True, "iconSize": 20},
+        "titleBar": {"corner": "right", "style": "kaizian"},
     },
 ]
 
@@ -572,6 +580,7 @@ def cmd_apply(preset_id):
     }
     atomic_write_json(layout_path, nxt)
     write_shell_for_preset(spec)
+    apply_title_bar(spec.get("titleBar", {}))
 
 
 def cmd_dock(field, value):
@@ -681,11 +690,75 @@ def cmd_bar(field, value):
 # look and which are shown. `state` reports them, a saved layout keeps them and loading one puts
 # them back. Both take and give {"corner", "style", "buttons"}; missing or unknown keys are
 # ignored, and an empty dict changes nothing.
+# Each preset's "titleBar" sets the corner and the style, never which buttons show: macOS puts
+# them in the left corner as circles; elementary keeps close at the left and Ubuntu has round
+# buttons, both as GNOME draws them; the rest keep Kaizian's own on the right.
+TITLE_BAR_BUTTONS = ("close", "minimize", "maximize", "tile")
+TITLE_BAR_DEFAULTS = {"close": True, "minimize": True, "maximize": True, "tile": False}
+TITLE_BAR_VALUES = {"corner": ("right", "left"), "style": ("kaizian", "circles", "gnome")}
+
+
 def title_bar_state():
-    return {}
+    # Settings keeps them in its own store; a key it holds no value for is at its default.
+    store = read_json(os.path.expanduser("~/.config/kaizian/omacontrol.json"), {})
+    extras = store.get("extras") if isinstance(store.get("extras"), dict) else {}
+
+    def pick(key, allowed):
+        val = str(extras.get(key, allowed[0])).strip().lower()
+        return val if val in allowed else allowed[0]
+
+    buttons = [b for b in TITLE_BAR_BUTTONS
+               if str(extras.get("title-bar-" + b, TITLE_BAR_DEFAULTS[b])).strip().lower() == "true"]
+    return {
+        "corner": pick("title-bar-buttons", TITLE_BAR_VALUES["corner"]),
+        "style": pick("title-bar-style", TITLE_BAR_VALUES["style"]),
+        "buttons": buttons,
+    }
+
+
+def settings_set(key, value):
+    # Through Settings' own backend, as kaizian-toggle-blur does: it checks the value, writes
+    # omacontrol.lua, reloads Hyprland, and the Windows page shows the setting as changed.
+    settings = os.environ.get("KAIZIAN_SETTINGS_DIR", "/usr/share/kaizian/settings")
+    omacontrol = os.path.join(settings, "bin", "omacontrol")
+    if not os.path.isfile(omacontrol):
+        return False
+    res = subprocess.run(["bash", omacontrol, "set", key, value], env=dict(os.environ, OMACONTROL_WRITE="1"),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return res.returncode == 0
+
+
+def set_title_bar(field, value):
+    # corner right|left, style kaizian|circles|gnome, or buttons: the shown ones, comma-separated.
+    if field in TITLE_BAR_VALUES:
+        val = str(value or "").strip().lower()
+        if val not in TITLE_BAR_VALUES[field]:
+            raise ValueError(f"expected {'|'.join(TITLE_BAR_VALUES[field])}, got '{value}'")
+        if title_bar_state()[field] != val:
+            settings_set("title-bar-buttons" if field == "corner" else "title-bar-style", val)
+    elif field == "buttons":
+        names = value if isinstance(value, list) else str(value or "").split(",")
+        shown = {str(n).strip().lower() for n in names if str(n).strip()}
+        unknown = shown - set(TITLE_BAR_BUTTONS)
+        if unknown:
+            raise ValueError(f"unknown button '{sorted(unknown)[0]}' (close, minimize, maximize, tile)")
+        current = set(title_bar_state()["buttons"])
+        for b in TITLE_BAR_BUTTONS:
+            if (b in shown) != (b in current):
+                settings_set("title-bar-" + b, "true" if b in shown else "false")
+    else:
+        raise ValueError(f"unknown title bar option '{field}' (corner, style, buttons)")
 
 
 def apply_title_bar(cfg):
+    if not isinstance(cfg, dict):
+        return None
+    for field in ("corner", "style", "buttons"):
+        if field in cfg:
+            try:
+                set_title_bar(field, cfg[field])
+            except ValueError:
+                pass
     return None
 
 
@@ -722,7 +795,13 @@ elif sub == "unpin" and len(args) == 2:
     cmd_pin(args[1], add=False)
 elif sub == "window-mode" and len(args) == 2:
     cmd_window_mode(args[1])
+elif sub == "titlebar" and len(args) == 3:
+    try:
+        set_title_bar(args[1], args[2])
+    except ValueError as e:
+        print(f"kaizian-layout: {e}", file=sys.stderr)
+        sys.exit(2)
 else:
-    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>>", file=sys.stderr)
+    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>|titlebar <corner|style|buttons> <v>>", file=sys.stderr)
     sys.exit(2)
 PY
