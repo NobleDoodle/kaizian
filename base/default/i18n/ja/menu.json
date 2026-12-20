@@ -2,6 +2,10 @@
   "root": {
     "label": "移動"
   },
+  "install-kaizian": {
+    "label": "Kaizian をインストール",
+    "description": "このコンピューターのディスクに Kaizian を入れる"
+  },
   "apps": {
     "label": "アプリ"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "更新するには Kaizian をインストール",
+    "description": "更新とチャネルにはディスク上の Kaizian が必要です"
   },
   "update.kaizian": {
     "label": "Kaizian"

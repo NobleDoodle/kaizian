@@ -2,6 +2,10 @@
   "root": {
     "label": "Kreni"
   },
+  "install-kaizian": {
+    "label": "Instaliraj Kaizian",
+    "description": "Stavite Kaizian na disk ovog računala"
+  },
   "apps": {
     "label": "Aplikacije"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Instalirajte Kaizian za ažuriranja",
+    "description": "Ažuriranja i kanali trebaju Kaizian na disku"
   },
   "update.kaizian": {
     "label": "Kaizian"

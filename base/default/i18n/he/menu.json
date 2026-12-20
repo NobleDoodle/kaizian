@@ -2,6 +2,10 @@
   "root": {
     "label": "מעבר"
   },
+  "install-kaizian": {
+    "label": "התקנת Kaizian",
+    "description": "שימו את Kaizian על הדיסק של המחשב הזה"
+  },
   "apps": {
     "label": "אפליקציות"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "התקינו את Kaizian כדי לעדכן",
+    "description": "עדכונים וערוצים דורשים את Kaizian על דיסק"
   },
   "update.kaizian": {
     "label": "Kaizian"

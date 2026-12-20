@@ -2,6 +2,10 @@
   "root": {
     "label": "Prejsť"
   },
+  "install-kaizian": {
+    "label": "Nainštalovať Kaizian",
+    "description": "Umiestniť Kaizian na disk tohto počítača"
+  },
   "apps": {
     "label": "Aplikácie"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Pre aktualizácie nainštalujte Kaizian",
+    "description": "Aktualizácie a kanály potrebujú Kaizian na disku"
   },
   "update.kaizian": {
     "label": "Kaizian"

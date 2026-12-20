@@ -2,6 +2,10 @@
   "root": {
     "label": "செல்"
   },
+  "install-kaizian": {
+    "label": "Kaizian-ஐ நிறுவு",
+    "description": "இந்தக் கணினியின் வட்டில் Kaizian-ஐ வைக்கவும்"
+  },
   "apps": {
     "label": "செயலிகள்"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "புதுப்பிக்க Kaizian-ஐ நிறுவு",
+    "description": "புதுப்பிப்புகளுக்கும் சேனல்களுக்கும் வட்டில் Kaizian தேவை"
   },
   "update.kaizian": {
     "label": "Kaizian"

@@ -16,6 +16,16 @@ MANAGED_MARKER="omacontrol:managed"
 
 die() { echo "omacontrol: $*" >&2; exit 1; }
 
+# The Try Kaizian live session (kaizian-live-session): the pages show no snapshot, update or
+# channel controls there, and their setters refuse, in the command's own (translated) words.
+live_session() { kaizian-live-session check >/dev/null 2>&1 && echo true || echo false; }
+live_refuse() { # <factory-restore|snapshots|channel|update>
+  local why
+  why=$(kaizian-live-session refuse "$1" 2>&1) || return 0
+  echo "omacontrol: ${why%%$'\n'*}" >&2
+  exit 1
+}
+
 # A program's command line is readable by every user on the machine, through
 # /proc/<pid>/cmdline, for as long as it runs. jq takes its variables there, and
 # what this window hands it is often a document read from a private file:

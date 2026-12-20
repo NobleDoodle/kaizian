@@ -2,6 +2,10 @@
   "root": {
     "label": "برو"
   },
+  "install-kaizian": {
+    "label": "نصب Kaizian",
+    "description": "Kaizian را روی دیسک این رایانه بگذارید"
+  },
   "apps": {
     "label": "برنامه‌ها"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "برای به‌روزرسانی Kaizian را نصب کنید",
+    "description": "به‌روزرسانی‌ها و کانال‌ها به Kaizian روی دیسک نیاز دارند"
   },
   "update.kaizian": {
     "label": "Kaizian"

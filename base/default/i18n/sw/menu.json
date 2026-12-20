@@ -2,6 +2,10 @@
   "root": {
     "label": "Nenda"
   },
+  "install-kaizian": {
+    "label": "Sakinisha Kaizian",
+    "description": "Weka Kaizian kwenye diski ya kompyuta hii"
+  },
   "apps": {
     "label": "Programu"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Sakinisha Kaizian ili Kusasisha",
+    "description": "Masasisho na vituo vinahitaji Kaizian kwenye diski"
   },
   "update.kaizian": {
     "label": "Kaizian"

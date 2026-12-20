@@ -2,6 +2,10 @@
   "root": {
     "label": "Ga"
   },
+  "install-kaizian": {
+    "label": "Kaizian installeren",
+    "description": "Zet Kaizian op de schijf van deze computer"
+  },
   "apps": {
     "label": "Apps"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Installeer Kaizian om bij te werken",
+    "description": "Updates en kanalen vragen Kaizian op een schijf"
   },
   "update.kaizian": {
     "label": "Kaizian"

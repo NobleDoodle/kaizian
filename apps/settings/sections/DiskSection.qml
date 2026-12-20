@@ -601,9 +601,17 @@ Ui.SectionBody {
     }
   }
 
+  // The Try Kaizian live session runs from memory: nothing to snapshot, and
+  // kaizian-snapshot refuses there. Said once, in place of the table.
   Ui.SettingGroup {
     title: "Snapshots"
-    visible: !searchEmpty && page.snapshots.length > 0
+    visible: !searchEmpty && page.app.disk.live === true
+    note: "None in the live session: it runs from memory and keeps nothing. Install Kaizian to have them."
+  }
+
+  Ui.SettingGroup {
+    title: "Snapshots"
+    visible: !searchEmpty && page.app.disk.live !== true && page.snapshots.length > 0
     note: "Taken by snapper, and by Kaizian before it updates packages."
 
     Ui.DataTable {

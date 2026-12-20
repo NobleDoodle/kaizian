@@ -186,6 +186,13 @@ for key, row in menu.items():
 ids = [k for k in menu if k.startswith("update.channel.")]
 if ids != ["update.channel.stable", "update.channel.test", "update.channel.dev"]:
     bad.append(f"the channels are {ids}, not stable, test, dev")
+# Every label, description and title is mirrored in the English catalog the other languages
+# translate from (base/docs/i18n.md), so no row is left untranslatable.
+english = json.loads((tree / "default/i18n/en/menu.json").read_text())
+for key, row in menu.items():
+    for field in ("label", "description", "title"):
+        if field in row and english.get(key, {}).get(field) != row[field]:
+            bad.append(f"{key}: its {field} is not mirrored in default/i18n/en/menu.json")
 for need in ("update.kaizian", "update.kernel", "learn.kaizian", "system.snapshots", "system.snapshots.restore"):
     if need not in menu:
         bad.append(f"{need} is missing")

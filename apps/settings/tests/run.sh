@@ -74,6 +74,23 @@ for ch in rc edge "" "dev; id"; do
   is "channel '$ch' is refused" "" "$(sleep 0.2; cat "$T/launched" 2>/dev/null)"
 done
 
+echo "== The Try Kaizian live session: no channel, snapshot or update from here"
+is "installed: About, Storage and Packages say so" "false false false" \
+  "$(om about poll | jq .live) $(om disk poll | jq .live) $(om packages poll | jq .live)"
+stub kaizian-live-session 'case $1 in
+  check) exit 0 ;;
+  refuse) echo "No $2 in the live session." >&2; echo "Install Kaizian first." >&2; exit 0 ;;
+esac; exit 1'
+is "live: About, Storage and Packages say so" "true true true" \
+  "$(om about poll | jq .live) $(om disk poll | jq .live) $(om packages poll | jq .live)"
+for args in "about channel test:channel" "disk snapshot:snapshots" "packages update:update"; do
+  err=$(om ${args%%:*} 2>&1 >/dev/null); code=$?
+  is "live: ${args%%:*} refuses in the command's words" "1 omacontrol: No ${args##*:} in the live session. " \
+    "$code $err $(sleep 0.2; cat "$T/launched" 2>/dev/null; rm -f "$T/launched")"
+done
+rm -f "$T/bin/kaizian-live-session"
+om packages update; is "installed: Update all opens kaizian-update" "kaizian-update" "$(launched)"
+
 echo "== Packages and Overview"
 om packages refresh >/dev/null
 pk=$(om packages poll)

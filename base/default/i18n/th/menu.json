@@ -2,6 +2,10 @@
   "root": {
     "label": "ไป"
   },
+  "install-kaizian": {
+    "label": "ติดตั้ง Kaizian",
+    "description": "ติดตั้ง Kaizian ลงดิสก์ของคอมพิวเตอร์นี้"
+  },
   "apps": {
     "label": "แอป"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "ติดตั้ง Kaizian เพื่ออัปเดต",
+    "description": "การอัปเดตและช่องทางต้องมี Kaizian บนดิสก์"
   },
   "update.kaizian": {
     "label": "Kaizian"

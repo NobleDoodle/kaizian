@@ -2,6 +2,10 @@
   "root": {
     "label": "Los"
   },
+  "install-kaizian": {
+    "label": "Kaizian installieren",
+    "description": "Kaizian auf die Festplatte dieses Computers bringen"
+  },
   "apps": {
     "label": "Apps"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Kaizian installieren, um zu aktualisieren",
+    "description": "Aktualisierungen und Kanäle brauchen Kaizian auf einer Festplatte"
   },
   "update.kaizian": {
     "label": "Kaizian"

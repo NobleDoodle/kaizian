@@ -2,6 +2,10 @@
   "root": {
     "label": "Fara"
   },
+  "install-kaizian": {
+    "label": "Setja upp Kaizian",
+    "description": "Setja Kaizian á disk þessarar tölvu"
+  },
   "apps": {
     "label": "Forrit"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Settu upp Kaizian til að uppfæra",
+    "description": "Uppfærslur og rásir þurfa Kaizian á diski"
   },
   "update.kaizian": {
     "label": "Kaizian"

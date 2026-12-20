@@ -2,6 +2,10 @@
   "root": {
     "label": "Ir"
   },
+  "install-kaizian": {
+    "label": "Instalar Kaizian",
+    "description": "Pon Kaizian en el disco de esta computadora"
+  },
   "apps": {
     "label": "Aplicaciones"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Instala Kaizian para actualizar",
+    "description": "Las actualizaciones y los canales necesitan Kaizian en un disco"
   },
   "update.kaizian": {
     "label": "Kaizian"

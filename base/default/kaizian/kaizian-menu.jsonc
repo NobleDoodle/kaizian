@@ -21,10 +21,12 @@
   //                  installed instead of vanishing from the list.
 
   // Root Menu
-  // The Try Kaizian session (/etc/kaizian/live, iso/live/layer.sh): the way into the installer,
-  // first in the menu for as long as the session lasts. Its first notification offers the same,
-  // but a notification goes away and this must not.
-  "install-kaizian": {"icon":"󰋊","label":"Install Kaizian","description":"Put Kaizian on this computer's disk","when":"[[ -e /etc/kaizian/live ]]","action":"kaizian-live-install"},
+  // The Try Kaizian session (kaizian-live-session: /etc/kaizian/live or /run/live/medium,
+  // iso/live/layer.sh): the way into the installer, first in the menu for as long as the session
+  // lasts. Its first notification offers the same, but a notification goes away and this must not.
+  // In the session, snapshots, Factory Restore, updates, the kernel and the channel are hidden
+  // (their commands refuse there too), and Shutdown and Reboot ask first (kaizian-system).
+  "install-kaizian": {"icon":"󰋊","label":"Install Kaizian","description":"Put Kaizian on this computer's disk","when":"kaizian-live-session","action":"kaizian-live-install"},
   "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps","action":"kaizian-shell org.kaizian.dock apps"},
   "appearance": {"icon":"󰏘","label":"Appearance","aliases":["style"]},
   "trigger": {"icon":"󱓞","label":"Trigger"},
@@ -44,9 +46,9 @@
   "system.suspend": {"icon":"󰒲","label":"Suspend","when":"! kaizian-toggle-enabled suspend-off && ! kaizian-sleep-disabled","action":"systemctl suspend"},
   "system.hibernate": {"icon":"󰤁","label":"Hibernate","when":"kaizian-hibernation-available && ! kaizian-sleep-disabled","action":"systemctl hibernate"},
   "system.logout": {"icon":"󰍃","label":"Logout","action":"kaizian-system logout"},
-  "system.snapshots": {"icon":"󰁯","label":"Snapshots","when":"command -v snapper && [[ -n $(kaizian-snapshot list) ]]","provider":"snapshots"},
+  "system.snapshots": {"icon":"󰁯","label":"Snapshots","when":"! kaizian-live-session && command -v snapper && [[ -n $(kaizian-snapshot list) ]]","provider":"snapshots"},
   "system.snapshots.restore": {"icon":"󰦛","label":"Restore This Snapshot","when":"grep -q 'subvol=@rescue/[0-9]' /proc/cmdline","action":"kaizian-launch-floating-terminal-with-presentation kaizian-snapshot restore"},
-  "system.factory-restore": {"icon":"󰦛","label":"Factory Restore","description":"Back to the fresh install: deletes everything since","when":"[[ -e /var/lib/kaizian/factory-restore ]]","action":"kaizian-launch-floating-terminal-with-presentation kaizian-system-factory-restore"},
+  "system.factory-restore": {"icon":"󰦛","label":"Factory Restore","description":"Back to the fresh install: deletes everything since","when":"! kaizian-live-session && [[ -e /var/lib/kaizian/factory-restore ]]","action":"kaizian-launch-floating-terminal-with-presentation kaizian-system-factory-restore"},
   "system.reboot": {"icon":"󰜉","label":"Reboot","alt":"system.firmware","action":"kaizian-system reboot"},
   // Stands in for Reboot while Alt is held.
   "system.firmware": {"icon":"󰘚","label":"Reboot to BIOS","description":"Restart into the UEFI firmware setup","when":"[[ -d /sys/firmware/efi ]]","action":"kaizian-system firmware"},
@@ -516,9 +518,10 @@
   "remove.development.elixir.phoenix": {"icon":"","label":"Phoenix","when":"[[ -d $HOME/.local/share/mise/installs/elixir ]]","action":"kaizian-launch-floating-terminal-with-presentation 'kaizian-remove-dev-env phoenix'"},
 
   // Update
-  "update.kaizian": {"icon":"","iconFont":"kaizian","label":"Kaizian","action":"kaizian-launch-floating-terminal-with-presentation kaizian-update"},
-  "update.channel": {"icon":"󰔫","label":"Channel"},
-  "update.kernel": {"icon":"","label":"Kernel","when":"(( $(kaizian-kernel list | wc -l) > 1 ))","provider":"kernels"},
+  "update.install-kaizian": {"icon":"󰋊","label":"Install Kaizian to Update","description":"Updates and channels need Kaizian on a disk","when":"kaizian-live-session","action":"kaizian-live-install"},
+  "update.kaizian": {"icon":"","iconFont":"kaizian","label":"Kaizian","when":"! kaizian-live-session","action":"kaizian-launch-floating-terminal-with-presentation kaizian-update"},
+  "update.channel": {"icon":"󰔫","label":"Channel","when":"! kaizian-live-session"},
+  "update.kernel": {"icon":"","label":"Kernel","when":"! kaizian-live-session && (( $(kaizian-kernel list | wc -l) > 1 ))","provider":"kernels"},
   "update.config": {"icon":"","label":"Config","title":"Reset to default"},
   "update.themes": {"icon":"󰸌","label":"Extra Themes","when":"kaizian-theme-extras","action":"kaizian-launch-floating-terminal-with-presentation kaizian-theme-update"},
   "update.icons": {"icon":"󰠱","label":"Extra Icons","when":"kaizian-icons-extras","action":"kaizian-launch-floating-terminal-with-presentation kaizian-icons-update"},

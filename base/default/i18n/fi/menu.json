@@ -2,6 +2,10 @@
   "root": {
     "label": "Siirry"
   },
+  "install-kaizian": {
+    "label": "Asenna Kaizian",
+    "description": "Asenna Kaizian tämän tietokoneen levylle"
+  },
   "apps": {
     "label": "Sovellukset"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Asenna Kaizian päivittääksesi",
+    "description": "Päivitykset ja kanavat vaativat Kaizianin levyllä"
   },
   "update.kaizian": {
     "label": "Kaizian"

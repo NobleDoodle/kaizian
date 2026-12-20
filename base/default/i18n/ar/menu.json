@@ -2,6 +2,10 @@
   "root": {
     "label": "اذهب"
   },
+  "install-kaizian": {
+    "label": "تثبيت Kaizian",
+    "description": "ضع Kaizian على قرص هذا الحاسوب"
+  },
   "apps": {
     "label": "التطبيقات"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "ثبّت Kaizian للتحديث",
+    "description": "التحديثات والقنوات تحتاج إلى Kaizian على قرص"
   },
   "update.kaizian": {
     "label": "Kaizian"

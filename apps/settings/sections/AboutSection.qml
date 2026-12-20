@@ -213,8 +213,17 @@ Ui.SectionBody {
 
     // Changing it changes what every future update pulls, so it goes to
     // Kaizian's own command and its confirmation rather than being applied
-    // from here.
+    // from here. Not in the Try Kaizian live session: it keeps nothing, and
+    // kaizian-channel refuses there; the row says so instead.
+    Ui.ReadingRow {
+      visible: !searchHidden && root.about.live === true
+      label: "Release channel"
+      description: "Install Kaizian to choose one: the live session keeps nothing"
+      value: root.about.channel !== undefined ? root.about.channel : ""
+    }
+
     Ui.PickerRow {
+      visible: root.about.live !== true
       label: "Release channel"
       description: root.known(root.about.channel) && root.about.channel !== "stable"
         ? root.about.channel + " takes updates before they reach stable" : ""

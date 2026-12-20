@@ -2,6 +2,10 @@
   "root": {
     "label": "Mine"
   },
+  "install-kaizian": {
+    "label": "Paigalda Kaizian",
+    "description": "Pane Kaizian selle arvuti kettale"
+  },
   "apps": {
     "label": "Rakendused"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Uuendamiseks paigalda Kaizian",
+    "description": "Uuendused ja kanalid vajavad Kaiziani kettal"
   },
   "update.kaizian": {
     "label": "Kaizian"

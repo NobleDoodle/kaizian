@@ -2,6 +2,10 @@
   "root": {
     "label": "جائیں"
   },
+  "install-kaizian": {
+    "label": "Kaizian انسٹال کریں",
+    "description": "Kaizian کو اس کمپیوٹر کی ڈسک پر رکھیں"
+  },
   "apps": {
     "label": "ایپس"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "اپ ڈیٹ کے لیے Kaizian انسٹال کریں",
+    "description": "اپ ڈیٹس اور چینلز کے لیے ڈسک پر Kaizian چاہیے"
   },
   "update.kaizian": {
     "label": "Kaizian"

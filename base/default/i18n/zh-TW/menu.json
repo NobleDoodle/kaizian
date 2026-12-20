@@ -2,6 +2,10 @@
   "root": {
     "label": "前往"
   },
+  "install-kaizian": {
+    "label": "安裝 Kaizian",
+    "description": "將 Kaizian 安裝到這台電腦的磁碟上"
+  },
   "apps": {
     "label": "應用程式"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "安裝 Kaizian 以更新",
+    "description": "更新和頻道需要安裝在磁碟上的 Kaizian"
   },
   "update.kaizian": {
     "label": "Kaizian"

@@ -2,6 +2,10 @@
   "root": {
     "label": "Gå"
   },
+  "install-kaizian": {
+    "label": "Installera Kaizian",
+    "description": "Lägg Kaizian på den här datorns disk"
+  },
   "apps": {
     "label": "Appar"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Installera Kaizian för att uppdatera",
+    "description": "Uppdateringar och kanaler kräver Kaizian på en disk"
   },
   "update.kaizian": {
     "label": "Kaizian"
