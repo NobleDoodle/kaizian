@@ -102,18 +102,28 @@ Item {
     id: pushTimer
     interval: 30
     repeat: false
-    onTriggered: {
-      var names = Object.keys(link.dirty)
-      link.dirty = ({})
-      if (!link.api || names.length === 0) return
-      link.broadcast(Protocol.stateMessage(link.api, names))
-    }
+    onTriggered: link.flushState()
   }
 
+  function flushState() {
+    pushTimer.stop()
+    var names = Object.keys(link.dirty)
+    link.dirty = ({})
+    if (!link.api || names.length === 0 || link.peers.length === 0) return
+    link.broadcast(Protocol.stateMessage(link.api, names))
+  }
+
+  // A signal is about state the service has just changed (a new design is
+  // in userDesigns before designerDesignCreated names it): that state goes
+  // first, or the application looks for the design before it has it.
   function forwardSignal(name, args) {
     var message = Protocol.signalMessage(name, args)
-    if (link.peers.length > 0) link.broadcast(message)
-    else if (link.launching()) link.queue(message)
+    if (link.peers.length > 0) {
+      link.flushState()
+      link.broadcast(message)
+    } else if (link.launching()) {
+      link.queue(message)
+    }
   }
 
   // --------------------------------------------------------- the application
