@@ -267,9 +267,9 @@ PRESETS = [
                 ],
                 "centerEnd": [],
                 "right": [
+                    {"id": "kaizian.indicators"},
                     {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
-                    {"id": "kaizian.indicators"},
                     {"id": "kaizian.system-update"},
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
@@ -350,9 +350,9 @@ PRESETS = [
                 "center": [],
                 "centerEnd": [],
                 "right": [
+                    {"id": "kaizian.indicators"},
                     {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
-                    {"id": "kaizian.indicators"},
                     {"id": "kaizian.system-update"},
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
