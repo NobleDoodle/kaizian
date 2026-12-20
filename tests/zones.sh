@@ -466,6 +466,20 @@ is "the copy migration 0016 left is replaced" "icon_maximized" "$(grep -o 'icon_
 is "and is now the one new accounts get" "same" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same)"
 echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
 is "a copy the account changed is left, with a note" "left as it is" "$(migrate19 | grep -o 'left as it is')"
+# Every version of the file Kaizian shipped (from git history), as an account's copy, through
+# 0015, 0016 and 0019 in order: each ends as the new file, with circles in the theme's tones, the
+# hover on maximize and the restore icon. Skipped in a clone without the history.
+if [[ $(git -C "$REPO" rev-parse --is-shallow-repository 2>/dev/null) == false ]]; then
+  chain() { local n; for n in 0015 0016 0019; do (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/'"$n"'.sh | bash' >/dev/null 2>&1); done; }
+  versions=0 ended=0
+  for c in $(git -C "$REPO" log --format=%h -- files/defaults/hypr/kaizian-titlebars.lua); do
+    git -C "$REPO" show "$c:files/defaults/hypr/kaizian-titlebars.lua" >"$m/home/.config/hypr/kaizian-titlebars.lua" 2>/dev/null || continue
+    versions=$((versions + 1)); chain
+    f=$m/home/.config/hypr/kaizian-titlebars.lua
+    cmp -s "$f" "$m/skel/.config/hypr/kaizian-titlebars.lua" && grep -q 'options.circles ~= "classic"' "$f" && grep -q '"kaizian-zones hover"' "$f" && grep -q 'icon_maximized' "$f" && ended=$((ended + 1))
+  done
+  is "0015, 0016 then 0019 bring every shipped copy to the new file, with all three changes" "$versions" "$ended"
+fi
 
 echo "== default/hypr/zones.lua"
 if command -v lua >/dev/null; then
