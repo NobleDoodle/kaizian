@@ -1,6 +1,6 @@
 #!/bin/bash
 # kaizian:summary=Snap a floating window into a zone (halves, quarters, maximized) or back to its own size
-# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|monitor <l|r|u|d>|pick|state|area|zones|drag-watch|drop> [address]
+# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|pick|state|area|zones|drag-watch|drop|settings [get <key>|set <key> <value>|reset [key]]> [address]
 # kaizian:examples=kaizian zones left | kaizian zones zone top-right 0x55d0c0ffee00 | kaizian zones state
 #
 # kaizian-zones: window zones for floating windows (roadmap 4A). Super + the arrow keys reach
@@ -23,9 +23,14 @@
 #   state [address]     the window's zone, saved size and usable area, as JSON
 #   area [monitor]      the usable area of a monitor (the focused one when given none), as JSON
 #   zones               the zone names and their rectangles on the focused monitor, as JSON
+#   place <name> <address>
+#                       a window the picker offered for a zone: brought back from minimized,
+#                       snapped into the zone and raised
 #   pick [address]      the zone layouts picker (org.kaizian.zones), for the active window
 #   drag-watch | drop   what kaizian-hyprbars runs when a drag by the title bar begins and
 #                       ends: the preview of the edge zone under the cursor, then the snap
+#   settings            the zone settings as JSON, defaults filled in; get <key>, set <key>
+#                       <value> and reset [key] change ~/.config/kaizian/zones.json (below)
 #
 # The keys (left, right, up, down, monitor) act only where the workspace layout is Floating,
 # read from the saved layouts under ~/.local/state/kaizian/workspace-layouts; toggle-maximize
@@ -38,6 +43,16 @@
 # first zone kaizian-zone-saved-<w>x<h>+<x>+<y>, so that restore puts it back exactly, through
 # any number of zones and monitors. A window dragged or resized out of its zone counts as
 # unzoned, and the next zone saves where it was dragged to.
+#
+# Settings (Settings > Windows > Zones) live in ~/.config/kaizian/zones.json, written only by
+# `kaizian-zones settings set|reset`, which leaves defaults out:
+#   keys        Super + the arrows snap (default/hypr/zones.lua reads it at load; set reloads)
+#   edges       a drag by the title bar snaps at the screen's edges (drag-watch, drop)
+#   preview     the outline of the zone while dragging (drag-watch)
+#   edgeWidth   how close to an edge, in px, the cursor counts as at it (drag-watch, drop)
+#   layouts     the layouts the picker shows, by id (org.kaizian.zones)
+#   offer       after a layout pick, offer the workspace's other windows for the remaining
+#               zones (org.kaizian.zones)
 set -euo pipefail
 exec python3 - "$@" <<'PY'
 import json
@@ -72,6 +87,134 @@ ZONES = {
 }
 LEFT_SIDE = {"left": "right", "top-left": "top-right", "bottom-left": "bottom-right"}
 RIGHT_SIDE = {v: k for k, v in LEFT_SIDE.items()}
+
+# The picker's layouts, by id, in its order: the same ids as LAYOUTS in the plugin's
+# ZonesModel.js (tests/zones.sh checks the two agree).
+LAYOUT_IDS = ["halves", "sixty-forty", "thirds", "two-thirds", "quarters", "one-and-two", "maximized"]
+SETTINGS = {
+    "keys": True,
+    "edges": True,
+    "preview": True,
+    "edgeWidth": 10,
+    "layouts": LAYOUT_IDS,
+    "offer": True,
+}
+EDGE_WIDTH_RANGE = (2, 60)
+
+
+def settings_path():
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+    return os.path.join(config, "kaizian", "zones.json")
+
+
+def stored_settings():
+    """What zones.json holds, keys this version does not know and bad values left out."""
+    try:
+        with open(settings_path(), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    out = {}
+    for key, value in data.items():
+        try:
+            out[key] = parse_setting(key, value)
+        except ValueError:
+            continue
+    return out
+
+
+def settings():
+    """Every setting, the stored value or its default."""
+    out = dict(SETTINGS)
+    out.update(stored_settings())
+    return out
+
+
+def parse_setting(key, value):
+    """A setting's value from JSON or the command line, checked; ValueError when it is not one."""
+    if key not in SETTINGS:
+        raise ValueError(f"unknown setting '{key}'; one of {', '.join(SETTINGS)}")
+    if isinstance(SETTINGS[key], bool):
+        if isinstance(value, bool):
+            return value
+        text = str(value).strip().lower()
+        if text in ("true", "on", "yes", "1"):
+            return True
+        if text in ("false", "off", "no", "0"):
+            return False
+        raise ValueError(f"{key} is true or false")
+    if key == "edgeWidth":
+        try:
+            number = int(str(value).strip())
+        except ValueError:
+            raise ValueError("edgeWidth is a whole number of pixels")
+        low, high = EDGE_WIDTH_RANGE
+        if not low <= number <= high:
+            raise ValueError(f"edgeWidth is from {low} to {high}")
+        return number
+    if key == "layouts":
+        items = value if isinstance(value, list) else [v for v in re.split(r"[\s,]+", str(value)) if v]
+        unknown = [v for v in items if v not in LAYOUT_IDS]
+        if unknown:
+            raise ValueError(f"unknown layout '{unknown[0]}'; one of {', '.join(LAYOUT_IDS)}")
+        chosen = [v for v in LAYOUT_IDS if v in items]
+        if not chosen:
+            raise ValueError("the picker needs at least one layout")
+        return chosen
+    raise ValueError(f"unknown setting '{key}'")
+
+
+def write_settings(data):
+    path = settings_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def settings_command(args):
+    """kaizian-zones settings [get <key> | set <key> <value> | reset [key]]"""
+    if not args:
+        print(json.dumps(settings()))
+        return 0
+    verb = args[0]
+    if verb == "get" and len(args) == 2:
+        if args[1] not in SETTINGS:
+            print(f"kaizian-zones: unknown setting '{args[1]}'; one of {', '.join(SETTINGS)}", file=sys.stderr)
+            return 2
+        print(json.dumps(settings()[args[1]]))
+        return 0
+    if verb not in ("set", "reset") or (verb == "set" and len(args) != 3) or (verb == "reset" and len(args) > 2):
+        print("Usage: kaizian-zones settings [get <key> | set <key> <value> | reset [key]]", file=sys.stderr)
+        return 2
+    stored = stored_settings()
+    before = settings()
+    if verb == "set":
+        try:
+            value = parse_setting(args[1], args[2])
+        except ValueError as error:
+            print(f"kaizian-zones: {error}", file=sys.stderr)
+            return 2
+        if value == SETTINGS[args[1]]:
+            stored.pop(args[1], None)
+        else:
+            stored[args[1]] = value
+    elif len(args) == 2:
+        if args[1] not in SETTINGS:
+            print(f"kaizian-zones: unknown setting '{args[1]}'; one of {', '.join(SETTINGS)}", file=sys.stderr)
+            return 2
+        stored.pop(args[1], None)
+    else:
+        stored = {}
+    write_settings(stored)
+    # The keys are bound when Hyprland loads its config: a reload binds or unbinds them now.
+    if settings()["keys"] != before["keys"] and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+    return 0
 
 
 def workspace_floats(workspace_id):
@@ -515,10 +658,11 @@ class Zones:
 # `kaizian-zones drop` when it ends (plugin:hyprbars:on_drag_start / on_drag_end). The watcher
 # follows the cursor and has the shell draw the zone it is over (org.kaizian.zones); drop ends
 # the watcher and snaps the window there. Only the cursor's own monitor counts, and only its
-# edges: within EDGE px of the left or right edge is that half, with the top or bottom CORNER
-# px that quarter; the top edge is maximize; the bottom edge is nothing, as the dock lives there.
+# edges: within edgeWidth px (the settings, 10 by default) of the left or right edge is that
+# half, with the top or bottom CORNER px that quarter; the top edge is maximize; the bottom edge
+# is nothing, as the dock lives there. With edges off in the settings neither does anything, and
+# with preview off the watcher draws nothing.
 
-EDGE = 10
 CORNER = 180
 
 
@@ -534,7 +678,7 @@ def shell(*args):
     subprocess.run(["kaizian-shell", "-q", "org.kaizian.zones", *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
 
 
-def edge_zone(mon, cursor):
+def edge_zone(mon, cursor, edge=SETTINGS["edgeWidth"]):
     """The zone the cursor's place on a monitor stands for, or None."""
     scale = float(mon.get("scale") or 1) or 1
     width = int(round(mon["width"] / scale))
@@ -545,14 +689,14 @@ def edge_zone(mon, cursor):
     cx, cy = cursor["x"] - x0, cursor["y"] - y0
     if cx < 0 or cy < 0 or cx >= width or cy >= height:
         return None
-    side = "left" if cx < EDGE else "right" if cx >= width - EDGE else None
+    side = "left" if cx < edge else "right" if cx >= width - edge else None
     if side:
         if cy < CORNER:
             return "top-" + side
         if cy >= height - CORNER:
             return "bottom-" + side
         return side
-    if cy < EDGE:
+    if cy < edge:
         return "max"
     return None
 
@@ -577,6 +721,10 @@ def cursor_pos(hypr):
 def drag_watch(zones):
     """Until drop removes the marker: the preview of the edge zone under the cursor."""
     import time
+    conf = settings()
+    if not conf["edges"] or not conf["preview"]:
+        # drop reads the cursor itself: without a preview there is nothing to watch for.
+        return 0
     win = zones.active()
     if win is None or not win.get("floating") or not workspace_floats((win.get("workspace") or {}).get("id")):
         return 0
@@ -595,7 +743,7 @@ def drag_watch(zones):
             except SystemExit:
                 break
             mon = monitor_at(zones.monitors, cursor)
-            zone = edge_zone(mon, cursor) if mon else None
+            zone = edge_zone(mon, cursor, conf["edgeWidth"]) if mon else None
             key = (mon["name"], zone) if mon and zone else None
             if key != shown:
                 if key:
@@ -627,6 +775,9 @@ def drop(zones):
     except OSError:
         pass
     shell("hide")
+    conf = settings()
+    if not conf["edges"]:
+        return 0
     win = zones.window(address) if address else zones.active()
     if win is None or not win.get("floating") or int(win.get("fullscreen") or 0) != 0:
         return 0
@@ -634,7 +785,7 @@ def drop(zones):
         return 0
     cursor = cursor_pos(zones.hypr)
     mon = monitor_at(zones.monitors, cursor)
-    zone = edge_zone(mon, cursor) if mon else None
+    zone = edge_zone(mon, cursor, conf["edgeWidth"]) if mon else None
     if zone is None:
         return 0
     zones._clients = None
@@ -649,12 +800,53 @@ def pick(zones, win):
                         "Super + L makes this one floating; then Super + Z picks a layout, and Super + the arrows snap windows."],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return 0
-    shell("pick", json.dumps({"address": win["address"]}))
+    # The zones' rectangles on the window's monitor go along, for the offer of the workspace's
+    # other windows that follows a pick (layout coordinates, as hyprctl reports windows).
+    mon = zones.monitor_of(win)
+    spec = {"address": win["address"]}
+    if mon is not None:
+        spec.update(monitor=mon["name"], workspace=(win.get("workspace") or {}).get("id"),
+                    zones={name: zones.zone_rect(name, mon) for name in ZONES})
+    shell("pick", json.dumps(spec))
     return 0
 
 
+MINIMIZED_FROM = "kaizian-minimized-from-"
+
+
+def place(zones, name, address):
+    """A window the picker offered for a zone: back from minimized, snapped, raised.
+
+    The focus is left alone: the offer holds the keyboard until it ends, and a focus change
+    would end it; the shell focuses the last window picked then."""
+    win = zones.window(address)
+    if win is None:
+        return 1
+    if not win.get("floating") or int(win.get("fullscreen") or 0) != 0:
+        return 1
+    ref = window_ref(address)
+    workspace = (win.get("workspace") or {}).get("id")
+    if ((win.get("workspace") or {}).get("name") or "") == "special:minimized":
+        # As kaizian-window restore, without its focus: back to the workspace it left.
+        tags = [t.rstrip("*") for t in win.get("tags") or [] if t.startswith(MINIMIZED_FROM)]
+        workspace = tags[0][len(MINIMIZED_FROM):] if tags else None
+        if not workspace_floats(workspace):
+            return 1
+        zones.hypr.dispatch(f'hl.dsp.window.move({{ workspace = "{int(workspace)}", follow = false, {ref} }})')
+        for tag in tags:
+            zones.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "-{tag}", {ref} }})')
+    elif not workspace_floats(workspace):
+        return 1
+    # The zone on the monitor showing that workspace (a minimized window's own is stale).
+    mon = next((m for m in zones.monitors if (m.get("activeWorkspace") or {}).get("id") == int(workspace)), None)
+    zones.hypr.dispatch(f'hl.dsp.window.alter_zorder({{ mode = "top", {ref} }})')
+    zones.apply_zone(win, name, mon or zones.monitor_of(win))
+    zones.hypr.dispatch('hl.dsp.global("kaizian:dock.geometry")')
+    return 0 if zones.hypr.commit() else 1
+
+
 def usage(code=2):
-    print("Usage: kaizian-zones <left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|monitor <l|r|u|d>|pick|state|area [monitor]|zones|drag-watch|drop> [address]", file=sys.stderr)
+    print("Usage: kaizian-zones <left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|pick|state|area [monitor]|zones|drag-watch|drop|settings ...> [address]", file=sys.stderr)
     sys.exit(code)
 
 
@@ -662,6 +854,9 @@ args = sys.argv[1:]
 if not args:
     usage()
 command = args[0]
+if command == "settings":
+    # Before anything reads Hyprland: Settings changes these without a session too.
+    sys.exit(settings_command(args[1:]))
 hypr = Hypr()
 zones = Zones(hypr)
 
@@ -684,6 +879,11 @@ if command == "area":
         sys.exit("kaizian-zones: no monitor")
     print(json.dumps(dict(monitor=mon["name"], **monitor_area(mon))))
     sys.exit(0)
+
+if command == "place":
+    if len(args) != 3 or args[1] not in ZONES or not re.match(r"^0x[0-9a-f]+$", args[2]):
+        usage()
+    sys.exit(place(zones, args[1], args[2]))
 
 if command in ("zone", "monitor"):
     if len(args) < 2:

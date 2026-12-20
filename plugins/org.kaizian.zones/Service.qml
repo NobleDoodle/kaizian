@@ -14,8 +14,15 @@ import "ZonesModel.js" as Zones
 //       The translucent outline of the zone a window dragged by its title bar will snap into,
 //       in Hyprland's layout coordinates as hyprctl reports them (kaizian-zones drag-watch
 //       sends it while the cursor is at an edge, and drop or hide takes it away).
-//   kaizian-shell org.kaizian.zones pick '{"address":"0x..."}'
-//       The zone layouts picker (Super + Z): a click on a slot puts that window there.
+//   kaizian-shell org.kaizian.zones pick '{"address":"0x...","monitor":"eDP-1","workspace":1,"zones":{...}}'
+//       The zone layouts picker (Super + Z): a click on a slot puts that window there, and the
+//       zones left empty are offered the workspace's other windows (kaizian-zones pick sends the
+//       monitor, the workspace and the zones' rectangles for that).
+//   kaizian-shell org.kaizian.zones status
+//       What is on screen, as JSON, for tests.
+//
+// Its settings are kaizian-zones settings (~/.config/kaizian/zones.json), watched: the
+// layouts the picker shows and whether the offer follows a pick.
 //
 // The preview takes no input and sits above the windows, so the drag goes on underneath it.
 Item {
@@ -23,6 +30,10 @@ Item {
 
   property var shell: null
   property string kaizianPath: ""
+
+  readonly property string homeDir: Quickshell.env("HOME")
+  readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (homeDir + "/.config")
+  property var settings: Zones.parseSettings("")
 
   property bool previewShown: false
   property string previewMonitor: ""
@@ -92,8 +103,25 @@ Item {
     }
   }
 
+  FileView {
+    id: settingsFile
+    path: root.configHome + "/kaizian/zones.json"
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.settings = Zones.parseSettings(text())
+    onLoadFailed: root.settings = Zones.parseSettings("")
+    onFileChanged: reload()
+  }
+
   ZonePicker {
     id: picker
+    layoutIds: root.settings.layouts
+    offerOthers: root.settings.offer
+    offer: zoneOffer
+  }
+
+  ZoneOffer {
+    id: zoneOffer
   }
 
   IpcHandler {
@@ -110,14 +138,15 @@ Item {
     }
 
     function pick(spec: string): string {
-      var address = ""
-      try { address = String(JSON.parse(String(spec || "{}")).address || "") } catch (e) { address = "" }
-      picker.toggle(address)
+      var target = {}
+      try { target = JSON.parse(String(spec || "{}")) || {} } catch (e) { target = {} }
+      picker.toggle(target)
       return picker.opened ? "shown" : "hidden"
     }
 
     function close(): string {
       picker.close()
+      zoneOffer.stop()
       return "hidden"
     }
 
@@ -128,7 +157,12 @@ Item {
         previewRect: [root.previewRect.x, root.previewRect.y, root.previewRect.width, root.previewRect.height],
         picker: picker.opened,
         pickerWindow: picker.address,
-        layouts: Zones.LAYOUTS.length
+        layouts: picker.layouts.map(function(l) { return l.id }),
+        offerOn: root.settings.offer,
+        offer: zoneOffer.active,
+        offerZone: zoneOffer.zone,
+        offerRemaining: zoneOffer.remaining,
+        offerWindows: zoneOffer.candidates.map(function(c) { return c.address })
       })
     }
   }

@@ -11,13 +11,22 @@ import "ZonesModel.js" as Zones
 // slots puts the window in that zone (kaizian-zones zone <name> <address>). Left and Right walk
 // the slots, Return takes the one under the mark, Escape closes. The picker is a layer, so the
 // window stays Hyprland's active window while it is open.
+//
+// It shows the layouts the settings name (kaizian-zones settings, layouts), and when the offer
+// is on there, the zones the pick left empty are offered the workspace's other windows
+// (ZoneOffer.qml).
 PanelWindow {
   id: picker
 
   property bool opened: false
   property string address: ""
+  property var spec: ({})
   property int current: 0
-  readonly property var slots: Zones.flatSlots()
+  property var layoutIds: []
+  property bool offerOthers: true
+  property var offer: null
+  readonly property var layouts: Zones.shownLayouts(layoutIds)
+  readonly property var slots: Zones.flatSlots(layouts)
   readonly property int cardWidth: Style.space(128)
   readonly property int cardHeight: Style.space(72)
   readonly property int pad: Style.space(12)
@@ -27,9 +36,12 @@ PanelWindow {
     else open(target)
   }
 
+  // target: { address, monitor, workspace, zones } as kaizian-zones pick sends it.
   function open(target) {
-    address = String(target || "")
+    spec = target || {}
+    address = String(spec.address || "")
     current = 0
+    if (offer && offer.active) offer.stop()
     opened = true
   }
 
@@ -37,11 +49,22 @@ PanelWindow {
     opened = false
   }
 
-  function place(zone) {
+  function place(layoutIndex, slotIndex) {
+    var layout = layouts[layoutIndex]
+    if (!layout) return
+    var zone = layout.slots[slotIndex]
     var args = ["kaizian-zones", "zone", String(zone)]
     if (address.length > 0) args.push(address)
     Quickshell.execDetached(args)
     close()
+    if (offerOthers && offer && address.length > 0 && spec.zones)
+      offer.start({
+        monitor: spec.monitor,
+        workspace: spec.workspace,
+        zones: spec.zones,
+        remaining: Zones.remainingZones(layout, slotIndex),
+        placed: [address]
+      })
   }
 
   function step(delta) {
@@ -92,7 +115,7 @@ PanelWindow {
       else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up || (event.key === Qt.Key_Tab && (event.modifiers & Qt.ShiftModifier))) { picker.step(-1); event.accepted = true }
       else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down || event.key === Qt.Key_Tab) { picker.step(1); event.accepted = true }
       else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-        if (picker.slots.length > 0) picker.place(picker.slots[picker.current].zone)
+        if (picker.slots.length > 0) picker.place(picker.slots[picker.current].layout, picker.slots[picker.current].slot)
         event.accepted = true
       }
     }
@@ -115,7 +138,7 @@ PanelWindow {
         spacing: Style.space(10)
 
         Repeater {
-          model: Zones.LAYOUTS
+          model: picker.layouts
 
           delegate: ColumnLayout {
             id: layoutCard
@@ -156,7 +179,7 @@ PanelWindow {
                   Behavior on color { ColorAnimation { duration: Style.duration(100) } }
 
                   HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                  TapHandler { onTapped: picker.place(slot.modelData) }
+                  TapHandler { onTapped: picker.place(layoutCard.index, slot.index) }
                 }
               }
             }
