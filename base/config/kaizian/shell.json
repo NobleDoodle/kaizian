@@ -28,7 +28,7 @@
           "id": "kaizian.clock",
           "format": "h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
-          "verticalFormat": "h\n—\nmm AP"
+          "verticalFormat": "h\nmm\nAP"
         },
         {
           "id": "kaizian.elsewhen"

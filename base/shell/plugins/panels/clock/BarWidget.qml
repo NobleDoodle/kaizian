@@ -15,7 +15,7 @@ BarWidget {
   property date displayDate: clock.date
 
   readonly property string configuredFormat: vertical
-    ? setting("verticalFormat", "HH\n—\nmm")
+    ? Model.modernVerticalFormat(setting("verticalFormat", "HH\nmm"))
     : setting("format", "dddd HH:mm")
   readonly property string configuredAltFormat: vertical
     ? setting("verticalFormatAlt", "dd\nMMM\n'W'ww\n''yy")
@@ -32,6 +32,19 @@ BarWidget {
   readonly property bool showsSeconds: Model.clockNeedsSeconds(activeFormat)
   readonly property string displayText: formatted(displayDate)
   readonly property var verticalLines: displayText.split("\n")
+  // Which lines are AM/PM alone, from the format (the text is localized).
+  readonly property var verticalMeridiem: activeFormat.split("\n").map(function(line) { return Model.isMeridiemLine(line) })
+
+  // A vertical clock is one block to read, not a column of icons: hour and minutes
+  // on lines as tall as their digits, AM/PM smaller under them.
+  readonly property real verticalLineHeight: Math.round(Style.bar.iconSlot * 0.62)
+  readonly property real verticalMeridiemHeight: Math.round(Style.bar.iconSlot * 0.5)
+  readonly property real verticalStackHeight: {
+    var total = 0
+    for (var i = 0; i < verticalLines.length; i++)
+      total += verticalMeridiem[i] ? verticalMeridiemHeight : verticalLineHeight
+    return total
+  }
 
   function refresh() {
     displayDate = new Date()
@@ -99,9 +112,9 @@ BarWidget {
 
   // The clock fills more slot than it paints a mark for, at both
   // orientations: horizontally it is a text label in a padded slot, so the
-  // dot takes the label width; vertically it is a stack of icon-sized lines,
-  // so the dot takes one line — the same mark every icon widget gets, rather
-  // than a rule running the height of the whole stack.
+  // dot takes the label width; vertically it is a stack of short lines, and
+  // the dot is the mark every icon widget gets, rather than a rule running the
+  // height of the whole stack.
   readonly property real openPanelIndicatorWidth: button.labelWidth
   readonly property real openPanelIndicatorHeight: Math.max(Style.space(10), Math.round(Style.bar.iconSlot * 0.55))
 
@@ -167,7 +180,7 @@ BarWidget {
     text: root.vertical ? "" : root.displayText
     labelVisible: !root.vertical
     hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== ""
-    fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1
+    fixedHeight: root.vertical ? root.verticalStackHeight + Style.space(10) : -1
     horizontalMargin: 8.75
     verticalPadding: 8.75
     tooltipText: I18n.t("clock.toggleFormat")
@@ -183,21 +196,23 @@ BarWidget {
 
     Column {
       visible: root.vertical
-      anchors.fill: parent
+      anchors.centerIn: parent
 
       Repeater {
         model: root.verticalLines
 
         OpticalGlyph {
           required property string modelData
+          required property int index
+          readonly property bool meridiem: root.verticalMeridiem[index] === true
           width: button.width
-          height: Style.bar.iconSlot
+          height: meridiem ? root.verticalMeridiemHeight : root.verticalLineHeight
           text: modelData
           fontFamily: button.fontFamily
-          fontSize: modelData.length > 3
-            ? button.fontSize * 0.9
-            : button.fontSize
+          fontSize: meridiem ? button.fontSize * 0.72
+            : (modelData.length > 3 ? button.fontSize * 0.9 : button.fontSize)
           color: button.foreground
+          opacity: meridiem ? 0.8 : 1
         }
       }
     }

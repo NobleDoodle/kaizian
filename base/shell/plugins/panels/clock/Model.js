@@ -32,14 +32,27 @@ var CLOCK_FORMATS = [
 ]
 
 // Vertical bars have room for a few stacked lines and nothing else, so the
-// ring stays short. AM/PM costs a fourth line, which is why only the plain
-// time carries it here.
+// ring stays short: hour over minutes, the same with a small AM/PM under them,
+// and the date.
 var VERTICAL_CLOCK_FORMATS = [
-  "HH\n—\nmm",
-  "h\n—\nmm\nAP",
-  "dd\nMMM\n'W'ww\n''yy",
-  "HH\nmm"
+  "HH\nmm",
+  "h\nmm\nAP",
+  "dd\nMMM\n'W'ww\n''yy"
 ]
+
+// The formats before the stacks were tight (an em dash between hour and minutes, or AM/PM
+// on the minutes' line), and what each became: migration 0017 moves an account's clock to
+// these, and the widget shows them this way meanwhile.
+function modernVerticalFormat(format) {
+  var f = String(format || "")
+  if (f.indexOf("—") < 0 && !/mm AP/.test(f)) return f
+  return /^h|AP|ap/.test(f) ? "h\nmm\nAP" : "HH\nmm"
+}
+
+// A line of a vertical format that is AM/PM alone, which the bar draws small.
+function isMeridiemLine(line) {
+  return /^\s*(AP|ap|A|a)\s*$/.test(String(line || ""))
+}
 
 // Whether a format prints seconds, so the widget can tick once a second only
 // for the formats that show them. Quoted literals go first: the s in a 'Sat'

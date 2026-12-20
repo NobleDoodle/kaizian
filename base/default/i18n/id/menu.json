@@ -126,16 +126,13 @@
     "label": "2026-05-03 14:30"
   },
   "appearance.top-bar.indicators.clock.stacked-24h": {
-    "label": "14 — 30"
+    "label": "14 30"
   },
   "appearance.top-bar.indicators.clock.stacked-12h": {
-    "label": "2 — 30 PM"
+    "label": "2 30 PM"
   },
   "appearance.top-bar.indicators.clock.stacked-date": {
     "label": "03 Mei W18 '26"
-  },
-  "appearance.top-bar.indicators.clock.stacked-time": {
-    "label": "14 30"
   },
   "appearance.top-bar.position.top": {
     "label": "Bilah Atas"
