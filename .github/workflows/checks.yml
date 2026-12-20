@@ -31,7 +31,7 @@ jobs:
       - name: Tools the tests use
         run: |
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps lua5.4 >/dev/null
+          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps lua5.4 inotify-tools >/dev/null
       - uses: actions/checkout@v4
       - name: Settings
         run: bash apps/settings/tests/run.sh

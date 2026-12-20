@@ -217,6 +217,59 @@ om layout rename den >/dev/null 2>&1; is "rename needs two names" 1 "$?"
 om layout delete den >/dev/null 2>&1; is "delete" "0 []" "$? $(om state systemLayout | jq -c '.systemLayout.saved')"
 om layout delete den >/dev/null 2>&1; is "deleting it again fails" 1 "$?"
 om layout load den >/dev/null 2>&1; is "so does loading it" 1 "$?"
+
+echo "== Settings follows layout changes made elsewhere"
+# `omacontrol state watch` is what the window runs while it is open: a line of slice names
+# for each burst of changes to the files the layout lives in. Each check makes a change the
+# way the System Menu or a terminal would, then reads what the window would read next.
+if command -v inotifywait >/dev/null 2>&1; then
+  modes="$T/home/.local/state/kaizian/workspace-layouts"
+  mkdir -p "$modes" "$T/home/.config/kaizian"
+  : >"$T/watch"
+  om state watch >>"$T/watch" 2>/dev/null &
+  sleep 0.2
+  # om's own subshell; omacontrol itself is its child, and is what the window would stop.
+  watcher=$(pgrep -P $! -f 'omacontrol state watch')
+  sleep 0.3
+  # The slice names the last change was worth, one each, in order.
+  heard() { sleep 0.6; tr ' ' '\n' <"$T/watch" | sed '/^$/d' | sort -u | paste -sd' '; : >"$T/watch"; }
+  om layout save 'Elsewhere' >/dev/null 2>&1
+  is "a layout saved elsewhere: the System Layout page reads again" "systemLayout" "$(heard)"
+  is "and finds it" '["Elsewhere"]' "$(om state systemLayout | jq -c '[.systemLayout.saved[].name]')"
+  om layout apply macos >/dev/null 2>&1; heard >/dev/null
+  om layout load elsewhere >/dev/null 2>&1
+  is "a layout loaded from the menu: the bar and the layout read again" "bar idle pocket systemLayout" "$(heard)"
+  is "and it reads as the one in use" '["saved","elsewhere"]' "$(om state systemLayout | jq -c '.systemLayout.active | [.kind, .id]')"
+  om layout rename elsewhere 'Away' >/dev/null 2>&1
+  is "renamed elsewhere" "systemLayout Away" "$(printf '%s ' "$(heard)"; om state systemLayout | jq -r '.systemLayout.saved[0].name')"
+  echo 'o.workspace_defaults({ default = "scrolling" })' >"$modes/default.lua"
+  is "the window mode set elsewhere" "systemLayout" "$(heard)"
+  echo '{"extras":{"title-bar-buttons":"left"}}' >"$T/home/.config/kaizian/omacontrol.json"
+  is "the title bar set elsewhere: the Windows page reads again" "hypr hyprChanged systemLayout" "$(heard)"
+  # The Windows page's own values need a compositor to read; what has been set does not.
+  is "and finds it set" '["title-bar-buttons"]' "$(om state hyprChanged | jq -c '.hyprChanged')"
+  om layout delete away >/dev/null 2>&1
+  is "deleted elsewhere" "systemLayout []" "$(printf '%s ' "$(heard)"; om state systemLayout | jq -c '.systemLayout.saved')"
+  echo x >"$T/home/.local/state/kaizian/clipboard"
+  is "any other file in those folders is not worth a read" "" "$(heard)"
+  kill "$watcher" 2>/dev/null
+  sleep 2.5
+  is "the watch ends with the window" "" "$(pgrep -f "inotifywait.*$T/home" || true)"
+  # Out of inotify watchers: the first try fails, and once a later one starts everything is
+  # read, since whatever changed in between went unheard.
+  printf '#!/bin/bash\n[[ -e %q ]] && exec %q "$@"\ntouch %q; exit 1\n' "$T/inotify-ok" "$(command -v inotifywait)" "$T/inotify-ok" >"$T/bin/inotifywait"
+  chmod +x "$T/bin/inotifywait"
+  : >"$T/watch"
+  om state watch >>"$T/watch" 2>/dev/null &
+  sleep 0.2
+  watcher=$(pgrep -P $! -f 'omacontrol state watch')
+  sleep 4.5
+  is "a watch that starts late reads everything once" "bar hypr hyprChanged idle pocket systemLayout" "$(heard)"
+  kill "$watcher" 2>/dev/null
+  rm -f "$T/bin/inotifywait" "$T/inotify-ok"
+else
+  echo "skip  inotifywait is not installed"
+fi
 rm -rf "$T/home/.config/kaizian" "$T/home/.local/state/kaizian" "$T/wsmode" "$T/bin/kaizian-layout" "$T/bin/kaizian-hyprland-workspace-layout-default"
 
 echo "== Wi-Fi list on Debian 13's NetworkManager"

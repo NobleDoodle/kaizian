@@ -412,7 +412,7 @@ if [[ $tree == "$REPO/base" ]]; then
     declare -A settings_tool_pkg=(
         [bluetoothctl]=bluez [gdbus]=libglib2.0-bin [iw]=iw [nmcli]=network-manager
         [pactl]=pulseaudio-utils [powerprofilesctl]=power-profiles-daemon [snapper]=snapper
-        [ufw]=ufw [busctl]=systemd
+        [ufw]=ufw [busctl]=systemd [inotifywait]=inotify-tools
     )
     # voxtype: in the image, but deletable from Welcome and Settings > Defaults.
     settings_tool_optional=" docker herdr nvim tmux luac xkbcli di-edid-decode smartctl voxtype "

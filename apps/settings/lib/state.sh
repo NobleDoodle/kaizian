@@ -286,7 +286,75 @@ state_slices() {
   printf '%s\n' "$out"
 }
 
+# The layout is not this window's alone: the System Menu loads presets and saved layouts,
+# kaizian-layout and kaizian bar change it from a terminal, and the window-buttons settings
+# are written by whoever sets them. While the window is open this follows the files they
+# write and prints, for each burst of changes, the slices worth reading again, as one line of
+# names. Directories are watched rather than the files, since a file replaced whole (written
+# beside and renamed over) is a new file that a watch on the old one never hears about.
+# This window's own writes come through too; the window knows them and leaves them be.
+state_watch() {
+  command -v inotifywait >/dev/null 2>&1 || return 0
+  local saved="${XDG_CONFIG_HOME:-$HOME_DIR/.config}/kaizian/layouts"
+  local layout_state="${XDG_STATE_HOME:-$HOME_DIR/.local/state}/kaizian"
+  local modes=$layout_state/workspace-layouts
+  local dirs=() dir reader=$$
+  for dir in "${SHELL_JSON%/*}" "${STORE%/*}" "$layout_state" "$saved" "$modes"; do
+    [[ " ${dirs[*]} " == *" $dir "* ]] || dirs+=("$dir")
+  done
+
+  {
+    local pid="" watching present missed=0
+    trap 'kill $pid 2>/dev/null' EXIT
+    while kill -0 "$reader" 2>/dev/null; do
+      # The ones there now. Saved layouts and the window mode have no folder until the
+      # first is written, so the list is made again when one appears.
+      watching=()
+      for dir in "${dirs[@]}"; do [[ -d $dir ]] && watching+=("$dir"); done
+      inotifywait -q -m -e close_write,moved_to,moved_from,create,delete --format '%w%f' \
+        "${watching[@]}" 2>/dev/null &
+      pid=$!
+      # Nothing here notices the window going until the next event, which may be hours
+      # off, so the reader is watched instead. A watch that could not start is tried again
+      # on the same beat, not at once: inotify allows each user 128 watchers, and a desktop
+      # that leaves some behind runs out. Whatever changed while none was up is read once
+      # one is.
+      while sleep 2; kill -0 "$reader" 2>/dev/null && kill -0 "$pid" 2>/dev/null; do
+        (( missed )) && { missed=0; echo '*'; }
+        present=0
+        for dir in "${dirs[@]}"; do [[ -d $dir ]] && present=$((present + 1)); done
+        (( present == ${#watching[@]} )) || break
+      done
+      kill "$pid" 2>/dev/null
+      wait "$pid" 2>/dev/null
+      pid="" missed=1
+    done
+  } | {
+    local path want
+    state_watch_wants() {
+      local name names=()
+      case ${1//\/\//\/} in
+        "*") names=(bar pocket idle systemLayout hypr hyprChanged) ;;
+        "$SHELL_JSON") names=(bar pocket idle systemLayout) ;;
+        "$STORE") names=(hypr hyprChanged systemLayout) ;;
+        "$layout_state/layout.json" | "$saved" | "$saved"/*.json | "$modes" | "$modes/default.lua")
+          names=(systemLayout) ;;
+      esac
+      for name in "${names[@]}"; do [[ " $want " == *" $name "* ]] || want+=" $name"; done
+    }
+    while IFS= read -r path; do
+      want=""
+      state_watch_wants "$path"
+      # A load writes two files and a save one, each written beside and renamed over:
+      # the burst is drained so it costs one read.
+      while IFS= read -r -t 0.2 path; do state_watch_wants "$path"; done
+      [[ -n $want ]] && printf '%s\n' "${want# }"
+    done
+  }
+}
+
 state() {
+  [[ ${1:-} == watch ]] && { state_watch; return; }
   # Named slices answer on their own; with nothing named, the whole document.
   if (( $# > 0 )); then state_slices "$@"; return; fi
 
