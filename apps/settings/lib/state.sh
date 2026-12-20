@@ -355,7 +355,7 @@ state_watch() {
 }
 
 state() {
-  [[ ${1:-} == watch ]] && { state_watch; return; }
+  [[ ${1:-} == watch ]] && { watch_run state_watch; return; }
   # Named slices answer on their own; with nothing named, the whole document.
   if (( $# > 0 )); then state_slices "$@"; return; fi
 

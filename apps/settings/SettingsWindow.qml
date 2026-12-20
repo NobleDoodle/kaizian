@@ -197,7 +197,7 @@ Item {
 
   Process {
     id: audioWatchProcess
-    command: ["bash", root.helperPath, "audio", "watch"]
+    command: root.watchCommand("audio")
     running: root.shown && root.pageId === "audio"
     stdout: SplitParser {
       splitMarker: "\n"
@@ -239,7 +239,7 @@ Item {
 
   Process {
     id: powerWatchProcess
-    command: ["bash", root.helperPath, "power", "watch"]
+    command: root.watchCommand("power")
     running: root.shown && root.pageId === "power"
     stdout: SplitParser {
       splitMarker: "\n"
@@ -352,6 +352,14 @@ Item {
   // A question with two ways forward passes `other`: { text, action } for the second
   // button, which also answers Escape and a click beside the dialog; neither is drawn as
   // a warning.
+  // The helpers that run as long as a page is shown (`omacontrol state|audio|power watch`)
+  // hear TERM when this window goes, however it goes, killed with SIGKILL too
+  // (setpriv: the parent-death signal), and take everything they started with them
+  // (watch_run in lib/core.sh).
+  function watchCommand(name) {
+    return ["setpriv", "--pdeathsig", "TERM", "bash", root.helperPath, name, "watch"]
+  }
+
   property var pendingConfirm: null
   property var pendingOther: null
   function askConfirm(message, confirmText, action, other) {
@@ -1771,7 +1779,7 @@ Item {
 
   Process {
     id: outsideWatch
-    command: ["bash", root.helperPath, "state", "watch"]
+    command: root.watchCommand("state")
     running: root.shown
     stdout: SplitParser {
       splitMarker: "\n"

@@ -217,6 +217,36 @@ par_end() {
   PAR_DIR=""
 }
 
+# ------------------------------------------------------------------ watches
+#
+# A watch (state, audio, power) runs as long as the window shows its page, and
+# starts a pipeline of its own: subshells, inotifywait, pactl subscribe, gdbus
+# monitor, sleep loops. All of it has to end when the window goes, however it
+# goes: closed, crashed or killed outright. The window starts this helper under
+# `setpriv --pdeathsig TERM`, so the helper hears TERM even when the window was
+# killed with SIGKILL; that signal reaches the helper alone, so here the watch
+# runs as a job in a process group of its own, which everything it starts
+# inherits, and TERM, HUP or INT ends the whole group at once. A trap set while
+# bash waits on a foreground pipeline would wait for the pipeline to end; `wait`
+# on a background job is interrupted at once.
+#
+# Each watch also follows its reader ($$, this helper), so a helper killed with
+# SIGKILL, which no trap hears, still leaves nothing behind for long.
+watch_run() {
+  set -m
+  "$@" &
+  WATCH_JOB=$!
+  set +m
+  trap 'watch_stop' TERM HUP INT
+  wait "$WATCH_JOB"
+}
+
+watch_stop() {
+  trap - TERM HUP INT
+  kill -TERM -- -"$WATCH_JOB" 2>/dev/null
+  exit 143
+}
+
 # Same bounds, but the tool's own complaint is what the caller is after: a
 # validator that rejects a write has to be able to say why.
 capture_err() { read_bounded err "$OMACONTROL_READ_TIMEOUT" "$@"; }

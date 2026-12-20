@@ -127,7 +127,7 @@ power_cmd() {
   local action=${1:-} source=${2:-} profile=${3:-}
   case $action in
     state) power_state ;;
-    watch) power_watch ;;
+    watch) watch_run power_watch ;;
     profile)
       [[ $source == ac || $source == battery ]] || die "expected ac or battery"
       [[ -n $profile ]] || die "no profile given"
