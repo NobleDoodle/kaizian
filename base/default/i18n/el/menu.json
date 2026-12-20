@@ -893,6 +893,12 @@
   "appearance.animations-off": {
     "label": "Κινήσεις ανενεργές"
   },
+  "appearance.blur-on": {
+    "label": "Θόλωμα ενεργό"
+  },
+  "appearance.blur-off": {
+    "label": "Θόλωμα ανενεργό"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Μείνε ξύπνιος"
   },

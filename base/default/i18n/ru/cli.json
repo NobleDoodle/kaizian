@@ -82,6 +82,8 @@
   "battlenet.removeProton": "Также удалить рантаймы GE-Proton, загруженные umu?",
   "battlenet.removeUmu": "Также удалить umu-launcher? Он используется только этой командой.",
   "battlenet.wipePartial": "Удалить неполный префикс и начать заново?",
+  "blur.disabled": "Размытие выключено",
+  "blur.enabled": "Размытие включено",
   "boot.notice.restoreFailed.body": "Ничего не изменилось: %1",
   "boot.notice.restoreFailed.title": "Не удалось восстановить снимок",
   "boot.notice.restored.body": "Старая система доступна под именем \"Before restore\"",

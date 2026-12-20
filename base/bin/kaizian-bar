@@ -6,7 +6,7 @@
 # kaizian:subcommand=reset — Return to the built-in Kaizian bar
 # kaizian:subcommand=defaults — Restore the default bar and service widgets
 # kaizian:subcommand=position [top|bottom|left|right] — Set the bar position, or print it when given none
-# kaizian:subcommand=background [opaque|glassy|none|cycle] — Set the bar background, or print it when given none
+# kaizian:subcommand=background [opaque|none|cycle] — Set the bar background, or print it when given none
 # kaizian:subcommand=look [transparent|gradient|solid] — Set how the bar is drawn, or print it when given none
 # kaizian:subcommand=put <id> [placement] — Put a widget on the bar, leaving one already there where it is
 # kaizian:subcommand=move <id> [placement] — Move a widget within or between sections
@@ -27,12 +27,10 @@ Usage: kaizian bar <command> [args...]
   defaults                             Restore the default bar and service widgets
   position [top|bottom|left|right]     Bar position; prints the current one
                                        when given none
-  background [opaque|glassy|none|cycle]
-                                       Bar background: Hyprland blurs behind
-                                       any bar that has one, glassy draws it
-                                       see-through, cycle steps none, glassy,
-                                       opaque; prints the current one when
-                                       given none
+  background [opaque|none|cycle]
+                                       Bar background: opaque or none (clear);
+                                       cycle switches between them; prints the
+                                       current one when given none
   look [transparent|gradient|solid]    How the bar is drawn: transparent has
                                        no background, gradient fades its
                                        background, solid is one color; prints
@@ -245,11 +243,13 @@ cmd_position() {
   echo "Bar position set to $position"
 }
 
-# The bar background is opaque, glassy, or none. A shell.json from before it
-# had one says transparent instead, which is none when true and opaque when
-# false, and setting a background drops it.
+# The bar background is opaque or none. A shell.json from before it had one
+# says transparent instead, which is none when true and opaque when false, and
+# setting a background drops it. Glassy, which is gone (blur follows Settings >
+# Effects now), reads as none (migration 0013 rewrites it).
 current_background() {
-  jq -r '.bar.background // (if .bar.transparent == false then "opaque" else "none" end)' "$(source_file)"
+  jq -r '(.bar.background // (if .bar.transparent == false then "opaque" else "none" end))
+    | if . == "glassy" then "none" else . end' "$(source_file)"
 }
 
 cmd_background() {
@@ -260,15 +260,10 @@ cmd_background() {
 
   local background="$1"
   (( $# == 1 )) || fail "background takes a single value"
-  [[ $background =~ ^(opaque|glassy|none|cycle)$ ]] || fail "background must be opaque, glassy, none, or cycle"
+  [[ $background =~ ^(opaque|none|cycle)$ ]] || fail "background must be opaque, none, or cycle"
 
   if [[ $background == "cycle" ]]; then
-    # Each step changes the bar by one degree: clear, then glassy, then opaque.
-    case $(current_background) in
-      none) background="glassy" ;;
-      glassy) background="opaque" ;;
-      *) background="none" ;;
-    esac
+    [[ $(current_background) == "none" ]] && background="opaque" || background="none"
   fi
 
   local previous
@@ -335,27 +330,15 @@ cmd_transparent() {
   fi
 }
 
-# Hyprland blurs behind the bar only while the bar-glassy toggle is on, so it
-# follows the bar background, reloading Hyprland only when it changes. The
-# toggle sits where Hyprland reads it, under XDG_STATE_HOME. On for every bar
-# that has a background (glassy, and the solid and gradient looks too, as the
-# owner asked on 2026-12-18), and the rule covers the dock with the bar: a
-# floating bar's alpha follows the inactive window opacity, so where it or the
-# dock is translucent what shows through is frosted, as behind Glassy windows.
-# A transparent bar has nothing to blur: the rule skips pixels under 0.3
-# alpha, so the toggle comes off with it.
+# Hyprland blurs behind the bar and the dock whenever blur is on (Settings >
+# Effects; default/hypr/apps/kaizian-shell.lua), so nothing here follows the
+# background any more. The bar-glassy toggle file that used to switch that blur
+# on with the background is taken away when one is left, reloading Hyprland
+# only then. The shell and the looks still call this.
 sync_glass() {
-  local dir="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/toggles/hypr"
-  local flag="$dir/bar-glassy.lua"
-
-  if [[ $(current_background) != "none" ]]; then
-    [[ ! -f $flag ]] || return 0
-    mkdir -p "$dir" && cp "$KAIZIAN_PATH/default/hypr/toggles/bar-glassy.lua" "$flag" || return 1
-  else
-    [[ -f $flag ]] || return 0
-    rm -f "$flag" || return 1
-  fi
-
+  local flag="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/toggles/hypr/bar-glassy.lua"
+  [[ -f $flag ]] || return 0
+  rm -f "$flag" || return 1
   kaizian-restart-hyprctl
 }
 

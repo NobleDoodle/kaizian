@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animaties uit"
   },
+  "appearance.blur-on": {
+    "label": "Vervaging aan"
+  },
+  "appearance.blur-off": {
+    "label": "Vervaging uit"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Wakker blijven"
   },

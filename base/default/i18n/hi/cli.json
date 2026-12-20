@@ -80,6 +80,8 @@
   "battlenet.removeProton": "umu द्वारा डाउनलोड किए गए GE-Proton रनटाइम भी हटाएँ?",
   "battlenet.removeUmu": "umu-launcher भी हटाएँ? यह केवल इस कमांड द्वारा उपयोग होता है।",
   "battlenet.wipePartial": "आंशिक प्रिफिक्स मिटाकर नए सिरे से शुरू करें?",
+  "blur.disabled": "ब्लर अक्षम किया गया",
+  "blur.enabled": "ब्लर सक्षम किया गया",
   "boot.notice.restoreFailed.body": "कुछ नहीं बदला: %1",
   "boot.notice.restoreFailed.title": "स्नैपशॉट पुनर्स्थापित करना विफल रहा",
   "boot.notice.restored.body": "पुराना सिस्टम \"Before restore\" में उपलब्ध है",

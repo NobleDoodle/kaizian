@@ -645,9 +645,7 @@ local function kaizian_floating_opacity()
   end
 
   local fade = 0.96
-  if toggled("window-glassy") then
-    fade = 0.75
-  elseif kaizian_full_opacity or toggled("window-opaque") then
+  if kaizian_full_opacity or toggled("window-opaque") then
     fade = 1
   end
 

@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Анимације искључене"
   },
+  "appearance.blur-on": {
+    "label": "Замућење укључено"
+  },
+  "appearance.blur-off": {
+    "label": "Замућење искључено"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Остани будан"
   },

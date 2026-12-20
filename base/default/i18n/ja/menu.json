@@ -843,6 +843,12 @@
   "appearance.animations-off": {
     "label": "アニメーション オフ"
   },
+  "appearance.blur-on": {
+    "label": "ぼかし オン"
+  },
+  "appearance.blur-off": {
+    "label": "ぼかし オフ"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "スリープ防止"
   },

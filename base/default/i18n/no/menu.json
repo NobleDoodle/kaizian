@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animasjoner av"
   },
+  "appearance.blur-on": {
+    "label": "Uskarphet på"
+  },
+  "appearance.blur-off": {
+    "label": "Uskarphet av"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Hold våken"
   },

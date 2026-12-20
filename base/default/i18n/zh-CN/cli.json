@@ -79,6 +79,8 @@
   "battlenet.removeProton": "同时删除 umu 下载的 GE-Proton 运行时？",
   "battlenet.removeUmu": "同时删除 umu-launcher？它仅供此命令使用。",
   "battlenet.wipePartial": "清除不完整的 prefix 并重新开始？",
+  "blur.disabled": "模糊已禁用",
+  "blur.enabled": "模糊已启用",
   "boot.notice.restoreFailed.body": "未做任何更改：%1",
   "boot.notice.restoreFailed.title": "快照恢复失败",
   "boot.notice.restored.body": "旧系统位于 “Before restore” 下",

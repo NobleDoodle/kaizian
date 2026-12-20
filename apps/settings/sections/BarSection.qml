@@ -107,6 +107,62 @@ Ui.SectionBody {
     }
   }
 
+  // The Kaizian menu's button and keys. Its placement lives in shell.json
+  // beside the bar (menu.followButton, menu.hotkeyCentered); the keys in
+  // ~/.config/kaizian/defaults/super-key, through kaizian-menu-keys.
+  readonly property var menuState: app.barState.menu !== undefined ? app.barState.menu : ({})
+  readonly property var superKeyOptions: [
+    { value: "menu", label: "Kaizian menu (Super+Space: runner)" },
+    { value: "runner", label: "Runner (Super+Space: Kaizian menu)" }
+  ]
+
+  Ui.SettingGroup {
+    title: "Kaizian menu"
+
+    Ui.SwitchRow {
+      label: "Open from the button"
+      description: "A menu button on the bar or the dock opens the menu sliding out of it, instead of in the middle of the screen."
+      checked: page.menuState.followButton !== false
+      onRequested: function(next) { page.app.set("menu-follow-button", next ? "true" : "false") }
+      changed: page.app.isChanged("menu-follow-button")
+      onResetRequested: page.app.resetSetting("menu-follow-button")
+    }
+
+    Ui.PickerRow {
+      label: "Beside the bar"
+      description: "Where a menu opened from the bar sits along it. The Windows 11 system layout centers it."
+      value: page.menuState.align === "bar" ? "bar" : "button"
+      options: [
+        { value: "button", label: "At the menu button" },
+        { value: "bar", label: "Centered on the bar" }
+      ]
+      onPicked: function(next) { page.app.set("menu-align", next) }
+      changed: page.app.isChanged("menu-align")
+      onResetRequested: page.app.resetSetting("menu-align")
+    }
+
+    Ui.SwitchRow {
+      label: "Hotkey opens it centered"
+      description: page.menuState.followButton !== false
+        ? "Off, the hotkey opens the menu out of the menu button on the focused screen."
+        : "Turn on Open from the button for the hotkey to use the button too."
+      checked: page.menuState.hotkeyCentered !== false
+      onRequested: function(next) { page.app.set("menu-hotkey-centered", next ? "true" : "false") }
+      changed: page.app.isChanged("menu-hotkey-centered")
+      onResetRequested: page.app.resetSetting("menu-hotkey-centered")
+    }
+
+    Ui.PickerRow {
+      label: "Tap of Super opens"
+      description: "Super+Space opens the other one."
+      value: page.menuState.superKey === "runner" ? "runner" : "menu"
+      options: page.superKeyOptions
+      onPicked: function(next) { page.app.set("menu-super-key", next) }
+      changed: page.app.isChanged("menu-super-key")
+      onResetRequested: page.app.resetSetting("menu-super-key")
+    }
+  }
+
   // Every bar widget appears once on this page: under the section it sits in,
   // or — if it is disabled — in the group at the foot. A list of switches
   // beside the three section lists would have named each widget twice and left

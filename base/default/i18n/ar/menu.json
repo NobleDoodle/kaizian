@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "إيقاف الحركات"
   },
+  "appearance.blur-on": {
+    "label": "تشغيل التمويه"
+  },
+  "appearance.blur-off": {
+    "label": "إيقاف التمويه"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "البقاء مستيقظًا"
   },

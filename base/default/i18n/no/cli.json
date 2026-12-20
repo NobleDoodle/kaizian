@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Fjern også GE-Proton-kjøremiljøene som umu har lastet ned?",
   "battlenet.removeUmu": "Fjern også umu-launcher? Den brukes bare av denne kommandoen.",
   "battlenet.wipePartial": "Slett det ufullstendige prefikset og start på nytt?",
+  "blur.disabled": "Uskarphet deaktivert",
+  "blur.enabled": "Uskarphet aktivert",
   "boot.notice.restoreFailed.body": "Ingenting ble endret: %1",
   "boot.notice.restoreFailed.title": "Gjenoppretting av øyeblikksbilde mislyktes",
   "boot.notice.restored.body": "Gamle systemet er tilgjengelig under \"Før gjenoppretting\"",

@@ -843,6 +843,12 @@
   "appearance.animations-off": {
     "label": "एनिमेशन बंद"
   },
+  "appearance.blur-on": {
+    "label": "ब्लर चालू"
+  },
+  "appearance.blur-off": {
+    "label": "ब्लर बंद"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "जागते रहें"
   },

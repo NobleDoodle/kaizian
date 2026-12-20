@@ -843,6 +843,12 @@
   "appearance.animations-off": {
     "label": "אנימציות כבויות"
   },
+  "appearance.blur-on": {
+    "label": "טשטוש פעיל"
+  },
+  "appearance.blur-off": {
+    "label": "טשטוש כבוי"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "הישאר ער"
   },

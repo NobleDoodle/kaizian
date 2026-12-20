@@ -56,7 +56,7 @@
   "learn.kaizian": {"icon":"","label":"Kaizian User Guide","aliases":["guide","manual","help"],"description":"Keybindings, defaults and where every setting lives","action":"kaizian-launch-manual"},
   "learn.keybindings": {"icon":"","label":"Keybindings","action":"kaizian-shell shell summon kaizian.menu '{\"mode\":\"keybindings\"}'"},
   "learn.hyprland": {"icon":"","label":"Hyprland","action":"kaizian-launch-webapp 'https://wiki.hypr.land/'"},
-  "learn.herdr-keybindings": {"icon":"","label":"Herdr","action":"kaizian-menu-herdr-keybindings"},
+  "learn.herdr-keybindings": {"icon":"","label":"Herdr","when":"command -v herdr >/dev/null","action":"kaizian-menu-herdr-keybindings"},
 
   // Appearance
   "appearance.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"action":"kaizian-shell shell summon kaizian.image-picker '{\"source\":\"themes\"}'"},
@@ -158,6 +158,8 @@
   "appearance.more": {"icon":"","label":"More…","description":"Theme, icons, font and wallpaper, in Settings","action":"kaizian-settings theme"},
   "appearance.animations-on": {"icon":"󰗘","label":"Animations On","when":"kaizian-hyprland-animations-off","action":"kaizian-toggle-animations"},
   "appearance.animations-off": {"icon":"󰗘","label":"Animations Off","when":"! kaizian-hyprland-animations-off","action":"kaizian-toggle-animations"},
+  "appearance.blur-on": {"icon":"󰂵","label":"Blur On","when":"[[ $(kaizian-toggle-blur status) == off ]]","action":"kaizian-toggle-blur on"},
+  "appearance.blur-off": {"icon":"󰂵","label":"Blur Off","when":"[[ $(kaizian-toggle-blur status) == on ]]","action":"kaizian-toggle-blur off"},
 
   // Trigger
   "trigger.toggle": {"icon":"󰔎","label":"Toggle","aliases":["toggle","toggles"]},

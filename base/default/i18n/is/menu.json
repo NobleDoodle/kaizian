@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Hreyfimyndir af"
   },
+  "appearance.blur-on": {
+    "label": "Móða á"
+  },
+  "appearance.blur-off": {
+    "label": "Móða af"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Halda vakandi"
   },

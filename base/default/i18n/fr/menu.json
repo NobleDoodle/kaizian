@@ -893,6 +893,12 @@
   "appearance.animations-off": {
     "label": "Animations désactivées"
   },
+  "appearance.blur-on": {
+    "label": "Flou activé"
+  },
+  "appearance.blur-off": {
+    "label": "Flou désactivé"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Rester éveillé"
   },

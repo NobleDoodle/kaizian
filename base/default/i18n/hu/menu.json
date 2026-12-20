@@ -887,6 +887,12 @@
   "appearance.animations-off": {
     "label": "Animációk ki"
   },
+  "appearance.blur-on": {
+    "label": "Elmosás be"
+  },
+  "appearance.blur-off": {
+    "label": "Elmosás ki"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Ébren tartás"
   },

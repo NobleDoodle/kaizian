@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Анимации Изкл."
   },
+  "appearance.blur-on": {
+    "label": "Размазване Вкл."
+  },
+  "appearance.blur-off": {
+    "label": "Размазване Изкл."
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Остани буден"
   },

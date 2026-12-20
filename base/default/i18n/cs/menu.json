@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animace vypnuté"
   },
+  "appearance.blur-on": {
+    "label": "Rozostření zapnuté"
+  },
+  "appearance.blur-off": {
+    "label": "Rozostření vypnuté"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Zůstat vzhůru"
   },

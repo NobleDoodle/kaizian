@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Tắt hoạt ảnh"
   },
+  "appearance.blur-on": {
+    "label": "Bật làm mờ"
+  },
+  "appearance.blur-off": {
+    "label": "Tắt làm mờ"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Giữ máy thức"
   },

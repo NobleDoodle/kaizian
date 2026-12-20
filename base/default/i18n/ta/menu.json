@@ -843,6 +843,12 @@
   "appearance.animations-off": {
     "label": "அனிமேஷன்கள் முடக்கு"
   },
+  "appearance.blur-on": {
+    "label": "மங்கலாக்கல் இயக்கு"
+  },
+  "appearance.blur-off": {
+    "label": "மங்கலாக்கல் முடக்கு"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "விழித்திரு"
   },

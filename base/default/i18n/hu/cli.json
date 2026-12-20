@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Eltávolítod az umu által letöltött GE-Proton futtatókörnyezeteket is?",
   "battlenet.removeUmu": "Eltávolítod az umu-launcher programot is? Csak ez a parancs használja.",
   "battlenet.wipePartial": "Eltávolítod a félkész prefixet, és elölről kezded?",
+  "blur.disabled": "Elmosás kikapcsolva",
+  "blur.enabled": "Elmosás bekapcsolva",
   "boot.notice.restoreFailed.body": "Semmi sem változott: %1",
   "boot.notice.restoreFailed.title": "A pillanatkép visszaállítása sikertelen",
   "boot.notice.restored.body": "A régi rendszer a \"Before restore\" alatt érhető el",

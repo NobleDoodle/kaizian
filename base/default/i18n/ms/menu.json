@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animasi Mati"
   },
+  "appearance.blur-on": {
+    "label": "Kabur Hidup"
+  },
+  "appearance.blur-off": {
+    "label": "Kabur Mati"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Kekal Berjaga"
   },

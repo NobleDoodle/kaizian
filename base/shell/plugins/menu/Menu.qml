@@ -24,6 +24,15 @@ Item {
     var payload = ({})
     try { payload = JSON.parse(payloadJson || "{}") } catch (e) { payload = ({}) }
 
+    // Where the card comes from, chosen once per opening: a menu already
+    // showing keeps its place while it moves to another route.
+    if (!(root.opened && panel.shown)) {
+      MenuAnchors.refreshReserved()
+      root.anchorRect = root.pickAnchor(payload)
+      root.originRect = root.pickOrigin(payload)
+      root.prepareSlide()
+    }
+
     if (payload.fontFamily) root.fontFamily = payload.fontFamily
     // A shell that started mid-update may never have read the shipped menu
     // whole; reading it again here keeps the menu from opening empty.
@@ -52,6 +61,58 @@ Item {
   }
 
   function ping() { return "ok" }
+
+  // Settings > Bar > Kaizian menu (shell.json menu.followButton, menu.hotkeyCentered; both
+  // on unless set false). Following the button, a menu opened from one comes
+  // out of it; the hotkey opens it in the middle of the screen, or, with
+  // hotkeyCentered off, out of the menu button on the focused screen.
+  readonly property var menuConfig: root.shell && root.shell.shellConfig
+    && root.shell.shellConfig.menu && typeof root.shell.shellConfig.menu === "object"
+    ? root.shell.shellConfig.menu : ({})
+  readonly property bool followButton: root.menuConfig.followButton !== false
+  readonly property bool hotkeyCentered: root.menuConfig.hotkeyCentered !== false
+  // menu.align "bar" (the Windows 11 system layout sets it): beside a bar, the
+  // card is centered on the bar's length rather than on the button, and comes
+  // out of the bar's middle; "button" (unset) keeps it at the button.
+  readonly property bool alignToBar: root.menuConfig.align === "bar"
+  // { screen, x, y, w, h, edge } in screen pixels, or null for a centered card.
+  property var anchorRect: null
+  // The button the card slides out of, as anchorRect: the one it sits by, or
+  // for a centered card the one it was opened from, else the menu button on
+  // the focused screen, which it then travels from to the middle. Null: the
+  // card just appears, as it always did.
+  property var originRect: null
+
+  function validAnchor(anchor) {
+    return !!anchor && typeof anchor === "object" && typeof anchor.screen === "string"
+      && ["top", "bottom", "left", "right"].indexOf(anchor.edge) >= 0
+      && isFinite(anchor.x) && isFinite(anchor.y) && isFinite(anchor.w) && isFinite(anchor.h)
+  }
+
+  function pickAnchor(payload) {
+    if (!root.followButton) return null
+    if (root.validAnchor(payload.anchor)) return payload.anchor
+    if (root.hotkeyCentered || payload.mode === "select" || payload.mode === "input") return null
+    var monitor = Hyprland.focusedMonitor
+    var found = monitor ? MenuAnchors.on(monitor.name) : null
+    return root.validAnchor(found) ? found : null
+  }
+
+  function pickOrigin(payload) {
+    if (root.anchorRect) return root.anchorRect
+    if (payload.mode === "select" || payload.mode === "input" || payload.mode === "keybindings") return null
+    if (root.validAnchor(payload.anchor)) return payload.anchor
+    var monitor = Hyprland.focusedMonitor
+    var found = monitor ? MenuAnchors.on(monitor.name) : null
+    return root.validAnchor(found) ? found : null
+  }
+
+  function prepareSlide() {
+    slideAnimation.stop()
+    // Out to the middle is a longer way than out beside the button.
+    slideAnimation.duration = Style.duration(root.anchorRect ? 220 : 300)
+    slideFrame.slide = root.originRect && Style.duration(1) > 0 ? 0 : 1
+  }
 
   property string fontFamily: Style.font.menuFamily
   // JSONC menu definitions. The shell parses both at startup and merges
@@ -123,7 +184,10 @@ Item {
   // Bound to the central [menu] section in shell.toml via Commons.Color.qml.
   // Each color already includes its alpha companion (composed in the
   // singleton), so consumers can drop them straight into a Rectangle.
-  property color background: Commons.Color.menu.background
+  // As see-through as an unfocused window (Style.surfaceOpacity: Settings > Windows
+  // inactive opacity), over the theme's own menu alpha. Hyprland blurs what shows
+  // through while blur is on (default/hypr/apps/kaizian-shell.lua).
+  property color background: Util.alpha(Commons.Color.menu.background, Commons.Color.menu.background.a * Style.surfaceOpacity)
   property color foreground: Commons.Color.menu.text
   property color border: Commons.Color.menu.border
   property var borderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
@@ -209,8 +273,13 @@ Item {
   // Uses panel.cardTop rather than effectiveCardTop: the centered top is
   // derived from the card height, which this value feeds.
   function availableRowsHeight() {
-    var top = panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut
-    var available = panel.height - top - Style.gapsOut - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
+    // Out of a top button the card starts under it; over a bottom one it
+    // ends above it.
+    // Read from the anchor itself, not anchoredTop, whose other cases follow
+    // the card's height, which this feeds.
+    var top = panel.cardTop >= 0 ? panel.cardTop
+      : panel.anchorEdge === "top" ? panel.anchorLine + panel.anchorGap : Style.gapsOut
+    var available = panel.bottomLimit - top - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
     // The starting menu sets the ceiling along with the offset: drilling into
     // a longer submenu scrolls behind the fold instead of growing the card.
     if (panel.maxRowsHeight >= 0) available = Math.min(available, panel.maxRowsHeight)
@@ -1478,20 +1547,70 @@ Item {
     property int cardTop: -1
     property int maxRowsHeight: -1
     readonly property int centeredTop: Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
-    readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : centeredTop
+
+    // Out of a button (Settings > Bar > Kaizian menu): the card sits a gap away from the
+    // button, on the side away from the screen edge the button is against,
+    // centered on it along that edge and kept on the screen. A card under a
+    // top button grows down, one over a bottom button grows up, so the edge
+    // facing the button stays put. On another screen than the button's, the
+    // card is centered as usual.
+    readonly property var anchor: root.anchorRect
+      && (!targetScreen || String(targetScreen.name) === root.anchorRect.screen) ? root.anchorRect : null
+    readonly property string anchorEdge: anchor ? anchor.edge : ""
+    readonly property int anchorGap: Style.gapsOut
+    // Kept on the screen, and off the bars and docks along the other edges
+    // (Hyprland's reserved area): a menu beside a left dock stays under the
+    // top bar. vertical: the axis is the screen's height.
+    readonly property var reserved: targetScreen ? MenuAnchors.reservedFor(targetScreen) : [0, 0, 0, 0]
+    function clampAlong(start, size, length, vertical) {
+      var low = Style.gapsOut + (vertical ? reserved[1] : reserved[0])
+      var high = length - Style.gapsOut - (vertical ? reserved[3] : reserved[2]) - size
+      return Math.max(low, Math.min(Math.round(start), high))
+    }
+    // The inner edge of the button's bar or dock, where the gap starts: the
+    // anchor's line, or the button's own edge from a sender that has none.
+    readonly property int anchorLine: !anchor ? 0
+      : isFinite(anchor.line) ? anchor.line
+      : anchorEdge === "top" ? anchor.y + anchor.h
+      : anchorEdge === "bottom" ? anchor.y
+      : anchorEdge === "left" ? anchor.x + anchor.w
+      : anchor.x
+    readonly property int bottomLimit: anchorEdge === "bottom"
+      ? anchorLine - anchorGap : height - Style.gapsOut
+    readonly property int anchoredTop: {
+      if (anchorEdge === "top") return anchorLine + anchorGap
+      if (anchorEdge === "bottom") return Math.max(Style.gapsOut, bottomLimit - root.cardHeight)
+      if (anchorEdge === "left" || anchorEdge === "right")
+        return root.alignToBar ? Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
+          : clampAlong(anchor.y + anchor.h / 2 - root.cardHeight / 2, root.cardHeight, height, true)
+      return centeredTop
+    }
+    readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : anchoredTop
+    readonly property int cardX: {
+      if (anchorEdge === "left") return anchorLine + anchorGap
+      if (anchorEdge === "right") return anchorLine - anchorGap - root.cardWidth
+      if (anchorEdge === "top" || anchorEdge === "bottom")
+        return root.alignToBar ? Math.round((width - root.cardWidth) / 2)
+          : clampAlong(anchor.x + anchor.w / 2 - root.cardWidth / 2, root.cardWidth, width)
+      return Math.round((width - root.cardWidth) / 2)
+    }
     function freezeCardTop() {
       if (root.mode === "keybindings" && !root.keybindingsLoaded) return
-      if (shown && cardTop < 0) {
-        cardTop = effectiveCardTop
+      if (shown && cardTop < 0 && maxRowsHeight < 0) {
+        // Over a bottom button the card's bottom is what stays put.
+        if (anchorEdge !== "bottom") cardTop = effectiveCardTop
         maxRowsHeight = root.visibleRowsHeight
       }
     }
     onShownChanged: if (!shown) { cardTop = -1; maxRowsHeight = -1 }
     onTargetScreenChanged: { cardTop = -1; maxRowsHeight = -1 }
 
+    // The screen dims behind a centered card only, as the card comes in; a
+    // card beside its button leaves the screen as it is.
     Rectangle {
       anchors.fill: parent
       color: root.scrim
+      opacity: panel.anchor ? 0 : slideFrame.slide
     }
 
     MouseArea {
@@ -1499,466 +1618,519 @@ Item {
       onClicked: root.cancel()
     }
 
-    BorderSurface {
-      id: card
-      width: root.cardWidth
-      height: Math.min(root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
-      radius: root.cornerRadius
-      anchors.horizontalCenter: parent.horizontalCenter
-      y: panel.effectiveCardTop
-      color: root.background
-      borderSpec: root.borderSpec
-      padding: root.contentMargin
-
-      MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.BackButton
-        onClicked: function(mouse) {
-          if (!root.deleteConfirmOpen && (mouse.button === Qt.RightButton || mouse.button === Qt.BackButton)) {
-            root.goBack()
-          }
-        }
+    // The card slides out from behind the line of the button's bar or dock:
+    // this frame is the screen on the card's side of that line, and clips
+    // while the card is on its way.
+    Connections {
+      target: panel
+      function onContentRevealedChanged() {
+        if (panel.contentRevealed && slideFrame.slide < 1) slideAnimation.restart()
       }
+    }
 
-      Item {
-        id: keyCatcher
-        anchors.fill: parent
-        z: root.deleteConfirmOpen ? 20 : 0
+    NumberAnimation {
+      id: slideAnimation
+      target: slideFrame
+      property: "slide"
+      from: 0
+      to: 1
+      easing.type: Easing.OutCubic
+    }
 
-        // Focus is on filterInput, which forwards every key here first.
-        Keys.onReleased: function(event) {
-          if (event.key === Qt.Key_Alt) root.altHeld = false
-        }
+    Item {
+      id: slideFrame
+      property real slide: 1
+      // The button the card comes from, on this screen.
+      readonly property var origin: root.originRect
+        && (!panel.targetScreen || String(panel.targetScreen.name) === root.originRect.screen) ? root.originRect : null
+      readonly property string edge: origin ? origin.edge : ""
+      readonly property int line: !origin ? 0
+        : isFinite(origin.line) ? origin.line
+        : edge === "top" ? origin.y + origin.h
+        : edge === "bottom" ? origin.y
+        : edge === "left" ? origin.x + origin.w
+        : origin.x
+      // Where the card starts, in the panel: just behind the line, across
+      // from the button.
+      readonly property real startX: edge === "left" ? line - card.width
+        : edge === "right" ? line
+        : edge !== "" ? (root.alignToBar ? Math.round((panel.width - card.width) / 2)
+          : panel.clampAlong(origin.x + origin.w / 2 - card.width / 2, card.width, panel.width))
+        : panel.cardX
+      readonly property real startY: edge === "top" ? line - card.height
+        : edge === "bottom" ? line
+        : edge !== "" ? (root.alignToBar ? Math.round((panel.height - card.height) / 2)
+          : panel.clampAlong(origin.y + origin.h / 2 - card.height / 2, card.height, panel.height, true))
+        : panel.effectiveCardTop
+      x: edge === "left" ? line : 0
+      y: edge === "top" ? line : 0
+      width: edge === "left" ? panel.width - line : edge === "right" ? line : panel.width
+      height: edge === "top" ? panel.height - line : edge === "bottom" ? line : panel.height
+      clip: edge !== "" && slide < 1
 
-        Keys.onPressed: function(event) {
-          root.altHeld = event.key === Qt.Key_Alt || (event.modifiers & Qt.AltModifier) !== 0
+      BorderSurface {
+        id: card
+        readonly property real away: 1 - slideFrame.slide
+        width: root.cardWidth
+        height: Math.min(root.cardHeight, panel.bottomLimit - panel.effectiveCardTop)
+        radius: root.cornerRadius
+        // From the start to where it rests: beside the button, or the middle.
+        x: Math.round(panel.cardX + away * (slideFrame.startX - panel.cardX)) - slideFrame.x
+        y: Math.round(panel.effectiveCardTop + away * (slideFrame.startY - panel.effectiveCardTop)) - slideFrame.y
+        color: root.background
+        borderSpec: root.borderSpec
+        padding: root.contentMargin
 
-          if (root.deleteConfirmOpen) {
-            // Swallow the rest too, or it would type into the search line behind the dialog.
-            deleteConfirm.handleKey(event)
-            event.accepted = true
-            return
-          }
-
-          if (event.key === Qt.Key_Delete) {
-            root.requestDeleteSelected()
-            event.accepted = true
-          } else if (event.key === Qt.Key_Escape) {
-            if (root.filterText) root.setFilter("")
-            else root.cancel()
-            event.accepted = true
-          } else if (Util.editsFilter(event, root.filterText)) {
-            root.setFilter(Util.editedFilter(event, root.filterText))
-            event.accepted = true
-          } else if ((event.key === Qt.Key_Backspace || Util.readingKey(event) === Qt.Key_Left) && !root.filterText) {
-            root.goBack()
-            event.accepted = true
-          } else if (event.key === Qt.Key_Up) {
-            root.select(-1)
-            event.accepted = true
-          } else if (event.key === Qt.Key_Down) {
-            root.select(1)
-            event.accepted = true
-          } else if (event.key === Qt.Key_PageUp) {
-            root.select(-6)
-            event.accepted = true
-          } else if (event.key === Qt.Key_PageDown) {
-            root.select(6)
-            event.accepted = true
-          } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || Util.readingKey(event) === Qt.Key_Right) {
-            if (root.dmenuActive) {
-              if (root.mode === "input") root.applyDmenuSelection(root.filterText)
-              else if (displayModel.count > 0) root.activateIndex(root.cursorActive ? root.selectedIndex : 0)
-            } else if (root.cursorActive) root.activateIndex(root.selectedIndex)
-            else root.settleCursor()
-            event.accepted = true
-          }
-        }
-
-        ConfirmDialog {
-          id: deleteConfirm
-
+        MouseArea {
           anchors.fill: parent
-          opened: root.deleteConfirmOpen
-          z: 10
-          message: Commons.I18n.t("common.uninstallConfirm").arg((root.deleteTarget && root.deleteTarget.label) || "")
-          confirmText: Commons.I18n.t("common.uninstall")
-          background: root.background
-          foreground: root.foreground
-          scrim: root.scrim
-          selectedBackground: root.selectedBackground
-          selectedText: root.selectedText
-          fontFamily: root.fontFamily
-          cornerRadius: root.cornerRadius
-          onCanceled: root.cancelDelete()
-          onConfirmed: root.confirmDelete()
-        }
-      }
-
-      Column {
-        anchors.fill: parent
-        anchors.topMargin: card.contentTopInset
-        anchors.rightMargin: card.contentRightInset
-        anchors.bottomMargin: card.contentBottomInset
-        anchors.leftMargin: card.contentLeftInset
-        spacing: root.contentSpacing
-
-        Rectangle {
-          width: parent.width
-          height: root.headerHeight
-          radius: root.cornerRadius
-          color: "transparent"
-
-          PanelActionButton {
-            id: backButton
-            visible: root.activeMenu !== "root"
-            enabled: !root.deleteConfirmOpen
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            iconText: Commons.I18n.rightToLeft ? "→" : "←"
-            tooltipText: Commons.I18n.t("common.back")
-            foreground: Util.alpha(root.foreground, 0.55)
-            hoverColor: root.selectedText
-            fontFamily: root.fontFamily
-            fontSize: Style.font.heading
-            onClicked: root.goBack()
+          acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.BackButton
+          onClicked: function(mouse) {
+            if (!root.deleteConfirmOpen && (mouse.button === Qt.RightButton || mouse.button === Qt.BackButton)) {
+              root.goBack()
+            }
           }
-
-          FilterInput {
-            id: filterInput
-            anchors.left: backButton.visible ? backButton.right : parent.left
-            anchors.leftMargin: backButton.visible ? Style.spacing.sm : 0
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            keyHandler: keyCatcher
-            // Input-method commits bypass key handling, so the dialog has to refuse them here.
-            readOnly: root.deleteConfirmOpen
-            color: root.foreground
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.heading
-            onTextChanged: if (text !== root.filterText) root.setFilter(text)
-          }
-
-          Text {
-            textFormat: Text.PlainText
-            anchors.fill: filterInput
-            verticalAlignment: Text.AlignVCenter
-            visible: !root.filterText && !filterInput.preeditText
-            text: root.dmenuActive ? (root.dmenuPrompt + "…") : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…")
-            color: root.foreground
-            opacity: 0.58
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.heading
-            elide: Text.ElideRight
-          }
-
         }
 
         Item {
-          width: parent.width
-          height: root.visibleRowsHeight
+          id: keyCatcher
+          anchors.fill: parent
+          z: root.deleteConfirmOpen ? 20 : 0
 
-          ListView {
-            id: resultList
+          // Focus is on filterInput, which forwards every key here first.
+          Keys.onReleased: function(event) {
+            if (event.key === Qt.Key_Alt) root.altHeld = false
+          }
+
+          Keys.onPressed: function(event) {
+            root.altHeld = event.key === Qt.Key_Alt || (event.modifiers & Qt.AltModifier) !== 0
+
+            if (root.deleteConfirmOpen) {
+              // Swallow the rest too, or it would type into the search line behind the dialog.
+              deleteConfirm.handleKey(event)
+              event.accepted = true
+              return
+            }
+
+            if (event.key === Qt.Key_Delete) {
+              root.requestDeleteSelected()
+              event.accepted = true
+            } else if (event.key === Qt.Key_Escape) {
+              if (root.filterText) root.setFilter("")
+              else root.cancel()
+              event.accepted = true
+            } else if (Util.editsFilter(event, root.filterText)) {
+              root.setFilter(Util.editedFilter(event, root.filterText))
+              event.accepted = true
+            } else if ((event.key === Qt.Key_Backspace || Util.readingKey(event) === Qt.Key_Left) && !root.filterText) {
+              root.goBack()
+              event.accepted = true
+            } else if (event.key === Qt.Key_Up) {
+              root.select(-1)
+              event.accepted = true
+            } else if (event.key === Qt.Key_Down) {
+              root.select(1)
+              event.accepted = true
+            } else if (event.key === Qt.Key_PageUp) {
+              root.select(-6)
+              event.accepted = true
+            } else if (event.key === Qt.Key_PageDown) {
+              root.select(6)
+              event.accepted = true
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || Util.readingKey(event) === Qt.Key_Right) {
+              if (root.dmenuActive) {
+                if (root.mode === "input") root.applyDmenuSelection(root.filterText)
+                else if (displayModel.count > 0) root.activateIndex(root.cursorActive ? root.selectedIndex : 0)
+              } else if (root.cursorActive) root.activateIndex(root.selectedIndex)
+              else root.settleCursor()
+              event.accepted = true
+            }
+          }
+
+          ConfirmDialog {
+            id: deleteConfirm
+
             anchors.fill: parent
-            model: displayModel
-            clip: true
-            spacing: root.rowSpacing
-            boundsBehavior: Flickable.StopAtBounds
-
-            WheelHandler {
-              acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-              target: null
-              onWheel: function(event) { Util.wheelScroll(resultList, event, root.rowHeightForDetail("") * 3) }
-            }
-
-            section.property: "section"
-            section.criteria: ViewSection.FullString
-            section.delegate: Item {
-              required property string section
-
-              width: ListView.view.width
-              height: section === "drilldown" ? root.dividerHeight : 0
-              visible: section === "drilldown"
-
-              Rectangle {
-                anchors.left: parent.left
-                anchors.leftMargin: Style.space(4)
-                anchors.right: parent.right
-                anchors.rightMargin: Style.space(4)
-                anchors.verticalCenter: parent.verticalCenter
-                height: Style.spacing.hairline
-                color: Util.alpha(root.foreground, 0.2)
-              }
-            }
-
-            delegate: BorderSurface {
-              id: row
-              required property int index
-              required property string itemId
-              required property string kind
-              required property string icon
-              required property string iconFont
-              required property string appIcon
-              required property string appId
-              required property string label
-              required property string target
-              required property string detail
-              required property string path
-              required property string action
-              required property int childCount
-              required property bool disabled
-
-              readonly property bool hasCursor: root.cursorActive && row.index === root.selectedIndex
-              readonly property bool isApp: row.kind === "app"
-              readonly property bool hasIcon: row.icon.length > 0 || row.isApp
-
-              width: ListView.view.width
-              height: root.rowHeightForDetail(row.itemId, row.detail)
-              // Faded: the row is here to say the software is already
-              // installed, not to be picked.
-              opacity: row.disabled ? 0.4 : 1
-              // The entry standing in for this row while Alt is held.
-              readonly property var altVariant: root.altHeld && row.kind === "action" ? root.altVariantFor(row.itemId) : null
-              radius: root.cornerRadius
-              color: row.hasCursor ? root.selectedBackground : "transparent"
-              borderSpec: row.hasCursor ? root.selectedBorderSpec : Border.none()
-
-              Rectangle {
-                visible: false
-                width: Style.space(4)
-                height: parent.height - Style.space(18)
-                radius: Math.min(root.cornerRadius, Style.space(4))
-                color: root.selectedBackground
-                anchors.left: parent.left
-                anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8)
-                anchors.verticalCenter: parent.verticalCenter
-              }
-
-              Text {
-                id: iconText
-                textFormat: Text.PlainText
-                visible: row.hasIcon && !row.isApp
-                readonly property string glyphFont: row.altVariant ? row.altVariant.iconFont : row.iconFont
-                // A Bar Marks glyph (U+100100..1001FF) sits small in a large em, framed for the
-                // bar's OpticalGlyph. Drawn in its own font, 1.4 times the size, its frame reads
-                // 1.3 times a Nerd Font icon's ink, as on the bar, and moving it down by its
-                // frame's offset from the line's middle centres it on the label.
-                readonly property bool mark: text.length === 2 && text.codePointAt(0) >= 0x100100 && text.codePointAt(0) <= 0x1001FF
-                text: row.altVariant ? row.altVariant.icon : row.icon
-                color: row.hasCursor ? root.selectedText : root.foreground
-                font.family: mark ? "Bar Marks" : (glyphFont.length > 0 ? glyphFont : root.fontFamily)
-                font.pixelSize: Math.round(Style.font.iconLarge * (mark ? 1.4 : 1))
-                width: Style.space(36)
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                anchors.left: parent.left
-                anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8)
-                y: contentColumn.y + labelText.y + (labelText.height - height) / 2
-
-                // Nerd Font icons overhang their advance to the right, so centre
-                // the ink instead, measured large as OpticalGlyph does.
-                TextMetrics {
-                  id: iconMetrics
-                  font.family: iconText.font.family
-                  font.pixelSize: iconText.font.pixelSize * 100
-                  text: iconText.text
-                }
-                transform: Translate {
-                  x: Math.round((iconMetrics.advanceWidth / 2 - (iconMetrics.tightBoundingRect.x + iconMetrics.tightBoundingRect.width / 2)) / 100)
-                  y: iconText.mark ? Math.round(0.1425 * iconText.font.pixelSize) : 0
-                }
-              }
-
-              Image {
-                id: appIconImage
-                visible: row.isApp
-                width: Style.font.iconLarge
-                height: Style.font.iconLarge
-                fillMode: Image.PreserveAspectFit
-                // Decode at physical pixels — a logical-size decode leaves
-                // PNG icons upscaled and blurry on HiDPI displays.
-                sourceSize.width: width * Screen.devicePixelRatio
-                sourceSize.height: height * Screen.devicePixelRatio
-                source: row.isApp && root.appLibrary ? root.appLibrary.iconSource(row.appIcon) : ""
-                asynchronous: true
-                anchors.left: parent.left
-                anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8) + (Style.space(36) - width) / 2
-                y: contentColumn.y + labelText.y + (labelText.height - height) / 2
-              }
-
-              HoverHandler { id: rowHover }
-
-              Column {
-                id: contentColumn
-                anchors.left: row.hasIcon ? iconText.right : parent.left
-                anchors.leftMargin: row.hasIcon ? Style.space(6) : root.rowReservedBorderLeft + Style.space(18)
-                anchors.right: row.isApp ? uninstallButton.left : (root.isSnapshotRow(row.itemId) ? parent.right : trail.left)
-                anchors.rightMargin: root.isSnapshotRow(row.itemId) ? root.rowReservedBorderRight + Style.space(8) : Style.space(6)
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Style.space(3)
-
-                Text {
-                  id: labelText
-                  textFormat: Text.PlainText
-                  width: parent.width
-                  text: row.altVariant ? root.labelFor(row.altVariant) : row.label
-                  color: row.hasCursor ? root.selectedText : root.foreground
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.heading
-                  font.weight: Font.Medium
-                  elide: Text.ElideRight
-                }
-
-                Text {
-                  textFormat: Text.PlainText
-                  width: parent.width
-                  // A parent path's separator points along the reading direction.
-                  text: Commons.I18n.rightToLeft && row.kind !== "dmenu" ? row.detail.replace(/ › /g, " ‹ ") : row.detail
-                  visible: root.showsDetail(row.itemId, row.detail)
-                  color: root.foreground
-                  opacity: root.isSnapshotRow(row.itemId) ? 0.85 : 0.52
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.bodySmall
-                  elide: Text.ElideRight
-                }
-              }
-
-              Row {
-                id: trail
-                width: Style.space(14)
-                anchors.right: parent.right
-                anchors.rightMargin: root.rowReservedBorderRight + Style.space(8)
-                y: contentColumn.y + labelText.y + (labelText.height - height) / 2
-                spacing: 0
-
-                Text {
-                  textFormat: Text.PlainText
-                  visible: false
-                  text: row.childCount
-                  color: root.foreground
-                  opacity: 0.45
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.body
-                  anchors.verticalCenter: parent.verticalCenter
-                }
-
-                Text {
-                  textFormat: Text.PlainText
-                  text: row.kind === "menu" || row.kind === "link" ? (Commons.I18n.rightToLeft ? "‹" : "›") : ""
-                  color: row.hasCursor ? root.selectedText : root.foreground
-                  opacity: row.kind === "menu" || row.kind === "link" ? 0.36 : 0
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.heading
-                  font.weight: Font.Normal
-                  anchors.verticalCenter: parent.verticalCenter
-                }
-              }
-
-              MouseArea {
-                id: mouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: row.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
-                onEntered: root.selectFromPointer(row.index, row, {
-                  x: mouseArea.mouseX,
-                  y: mouseArea.mouseY
-                })
-                onPositionChanged: function(mouse) {
-                  root.selectFromPointer(row.index, row, mouse)
-                }
-                onClicked: function(mouse) {
-                  if (row.disabled) return
-                  root.altHeld = (mouse.modifiers & Qt.AltModifier) !== 0
-                  root.cursorActive = true
-                  root.selectedIndex = row.index
-                  root.activateIndex(row.index, mouseArea.mapToItem(null, mouse.x, mouse.y))
-                }
-              }
-
-              PanelActionButton {
-                id: uninstallButton
-                visible: row.isApp && !row.disabled && row.hasCursor && rowHover.hovered && !root.deleteConfirmOpen
-                anchors.right: parent.right
-                anchors.rightMargin: root.rowReservedBorderRight + Style.space(8)
-                anchors.verticalCenter: parent.verticalCenter
-                iconText: "󰆴"
-                tooltipText: Commons.I18n.t("common.uninstall")
-                foreground: Util.alpha(root.selectedText, 0.55)
-                hoverColor: Commons.Color.urgent
-                fontFamily: root.fontFamily
-                onClicked: root.requestDeleteSelected()
-              }
-            }
+            opened: root.deleteConfirmOpen
+            z: 10
+            message: Commons.I18n.t("common.uninstallConfirm").arg((root.deleteTarget && root.deleteTarget.label) || "")
+            confirmText: Commons.I18n.t("common.uninstall")
+            background: root.background
+            foreground: root.foreground
+            scrim: root.scrim
+            selectedBackground: root.selectedBackground
+            selectedText: root.selectedText
+            fontFamily: root.fontFamily
+            cornerRadius: root.cornerRadius
+            onCanceled: root.cancelDelete()
+            onConfirmed: root.confirmDelete()
           }
+        }
 
-          // Scroll scrims. The clipped row already marks the fold at rest;
-          // these keep both edges honest once the list has been scrolled,
-          // when content hides above the card top as well as below. Strength
-          // tracks the distance still hidden past each edge rather than
-          // animating on a clock, so a programmatic jump — wrapping from the
-          // last row back to the first — lands with the fade already applied.
-          Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            height: Math.min(Style.space(28), parent.height / 2)
-            visible: opacity > 0
-            opacity: resultList.contentHeight > resultList.height
-              ? Math.max(0, Math.min(1, (resultList.contentY - resultList.originY) / height))
-              : 0
-            gradient: Gradient {
-              GradientStop { position: 0; color: root.background }
-              GradientStop { position: 1; color: Util.alpha(root.background, 0) }
-            }
-          }
+        Column {
+          anchors.fill: parent
+          anchors.topMargin: card.contentTopInset
+          anchors.rightMargin: card.contentRightInset
+          anchors.bottomMargin: card.contentBottomInset
+          anchors.leftMargin: card.contentLeftInset
+          spacing: root.contentSpacing
 
           Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: Math.min(Style.space(28), parent.height / 2)
-            visible: opacity > 0
-            opacity: resultList.contentHeight > resultList.height
-              ? Math.max(0, Math.min(1, (resultList.originY + resultList.contentHeight - resultList.height - resultList.contentY) / height))
-              : 0
-            gradient: Gradient {
-              GradientStop { position: 0; color: Util.alpha(root.background, 0) }
-              GradientStop { position: 1; color: root.background }
+            width: parent.width
+            height: root.headerHeight
+            radius: root.cornerRadius
+            color: "transparent"
+
+            PanelActionButton {
+              id: backButton
+              visible: root.activeMenu !== "root"
+              enabled: !root.deleteConfirmOpen
+              anchors.left: parent.left
+              anchors.verticalCenter: parent.verticalCenter
+              iconText: Commons.I18n.rightToLeft ? "→" : "←"
+              tooltipText: Commons.I18n.t("common.back")
+              foreground: Util.alpha(root.foreground, 0.55)
+              hoverColor: root.selectedText
+              fontFamily: root.fontFamily
+              fontSize: Style.font.heading
+              onClicked: root.goBack()
             }
-          }
 
-          Column {
-            anchors.centerIn: parent
-            spacing: Style.space(8)
-            visible: displayModel.count === 0 && root.mode !== "input" && !(root.mode === "keybindings" && keybindingsProc.running && !root.keybindingsLoaded)
-
-            Text {
-              text: "󰈉"
-              color: root.selectedText
-              opacity: 0.8
+            FilterInput {
+              id: filterInput
+              anchors.left: backButton.visible ? backButton.right : parent.left
+              anchors.leftMargin: backButton.visible ? Style.spacing.sm : 0
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              keyHandler: keyCatcher
+              // Input-method commits bypass key handling, so the dialog has to refuse them here.
+              readOnly: root.deleteConfirmOpen
+              color: root.foreground
               font.family: root.fontFamily
-              font.pixelSize: Style.font.displayLarge
-              horizontalAlignment: Text.AlignHCenter
-              width: Style.space(320)
+              font.pixelSize: Style.font.heading
+              onTextChanged: if (text !== root.filterText) root.setFilter(text)
             }
 
             Text {
               textFormat: Text.PlainText
-              text: root.filterText ? Commons.I18n.t("common.noMatchesFor").arg(root.filterText) : Commons.I18n.t("menu.nothingHere")
+              anchors.fill: filterInput
+              verticalAlignment: Text.AlignVCenter
+              visible: !root.filterText && !filterInput.preeditText
+              text: root.dmenuActive ? (root.dmenuPrompt + "…") : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…")
               color: root.foreground
-              opacity: 0.7
+              opacity: 0.58
               font.family: root.fontFamily
-              font.pixelSize: Style.font.title
-              horizontalAlignment: Text.AlignHCenter
-              width: Style.space(320)
+              font.pixelSize: Style.font.heading
+              elide: Text.ElideRight
+            }
+
+          }
+
+          Item {
+            width: parent.width
+            height: root.visibleRowsHeight
+
+            ListView {
+              id: resultList
+              anchors.fill: parent
+              model: displayModel
+              clip: true
+              spacing: root.rowSpacing
+              boundsBehavior: Flickable.StopAtBounds
+
+              WheelHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                target: null
+                onWheel: function(event) { Util.wheelScroll(resultList, event, root.rowHeightForDetail("") * 3) }
+              }
+
+              section.property: "section"
+              section.criteria: ViewSection.FullString
+              section.delegate: Item {
+                required property string section
+
+                width: ListView.view.width
+                height: section === "drilldown" ? root.dividerHeight : 0
+                visible: section === "drilldown"
+
+                Rectangle {
+                  anchors.left: parent.left
+                  anchors.leftMargin: Style.space(4)
+                  anchors.right: parent.right
+                  anchors.rightMargin: Style.space(4)
+                  anchors.verticalCenter: parent.verticalCenter
+                  height: Style.spacing.hairline
+                  color: Util.alpha(root.foreground, 0.2)
+                }
+              }
+
+              delegate: BorderSurface {
+                id: row
+                required property int index
+                required property string itemId
+                required property string kind
+                required property string icon
+                required property string iconFont
+                required property string appIcon
+                required property string appId
+                required property string label
+                required property string target
+                required property string detail
+                required property string path
+                required property string action
+                required property int childCount
+                required property bool disabled
+
+                readonly property bool hasCursor: root.cursorActive && row.index === root.selectedIndex
+                readonly property bool isApp: row.kind === "app"
+                readonly property bool hasIcon: row.icon.length > 0 || row.isApp
+
+                width: ListView.view.width
+                height: root.rowHeightForDetail(row.itemId, row.detail)
+                // Faded: the row is here to say the software is already
+                // installed, not to be picked.
+                opacity: row.disabled ? 0.4 : 1
+                // The entry standing in for this row while Alt is held.
+                readonly property var altVariant: root.altHeld && row.kind === "action" ? root.altVariantFor(row.itemId) : null
+                radius: root.cornerRadius
+                color: row.hasCursor ? root.selectedBackground : "transparent"
+                borderSpec: row.hasCursor ? root.selectedBorderSpec : Border.none()
+
+                Rectangle {
+                  visible: false
+                  width: Style.space(4)
+                  height: parent.height - Style.space(18)
+                  radius: Math.min(root.cornerRadius, Style.space(4))
+                  color: root.selectedBackground
+                  anchors.left: parent.left
+                  anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8)
+                  anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Text {
+                  id: iconText
+                  textFormat: Text.PlainText
+                  visible: row.hasIcon && !row.isApp
+                  readonly property string glyphFont: row.altVariant ? row.altVariant.iconFont : row.iconFont
+                  // A Bar Marks glyph (U+100100..1001FF) sits small in a large em, framed for the
+                  // bar's OpticalGlyph. Drawn in its own font, 1.4 times the size, its frame reads
+                  // 1.3 times a Nerd Font icon's ink, as on the bar, and moving it down by its
+                  // frame's offset from the line's middle centres it on the label.
+                  readonly property bool mark: text.length === 2 && text.codePointAt(0) >= 0x100100 && text.codePointAt(0) <= 0x1001FF
+                  text: row.altVariant ? row.altVariant.icon : row.icon
+                  color: row.hasCursor ? root.selectedText : root.foreground
+                  font.family: mark ? "Bar Marks" : (glyphFont.length > 0 ? glyphFont : root.fontFamily)
+                  font.pixelSize: Math.round(Style.font.iconLarge * (mark ? 1.4 : 1))
+                  width: Style.space(36)
+                  horizontalAlignment: Text.AlignHCenter
+                  verticalAlignment: Text.AlignVCenter
+                  anchors.left: parent.left
+                  anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8)
+                  y: contentColumn.y + labelText.y + (labelText.height - height) / 2
+
+                  // Nerd Font icons overhang their advance to the right, so centre
+                  // the ink instead, measured large as OpticalGlyph does.
+                  TextMetrics {
+                    id: iconMetrics
+                    font.family: iconText.font.family
+                    font.pixelSize: iconText.font.pixelSize * 100
+                    text: iconText.text
+                  }
+                  transform: Translate {
+                    x: Math.round((iconMetrics.advanceWidth / 2 - (iconMetrics.tightBoundingRect.x + iconMetrics.tightBoundingRect.width / 2)) / 100)
+                    y: iconText.mark ? Math.round(0.1425 * iconText.font.pixelSize) : 0
+                  }
+                }
+
+                Image {
+                  id: appIconImage
+                  visible: row.isApp
+                  width: Style.font.iconLarge
+                  height: Style.font.iconLarge
+                  fillMode: Image.PreserveAspectFit
+                  // Decode at physical pixels — a logical-size decode leaves
+                  // PNG icons upscaled and blurry on HiDPI displays.
+                  sourceSize.width: width * Screen.devicePixelRatio
+                  sourceSize.height: height * Screen.devicePixelRatio
+                  source: row.isApp && root.appLibrary ? root.appLibrary.iconSource(row.appIcon) : ""
+                  asynchronous: true
+                  anchors.left: parent.left
+                  anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8) + (Style.space(36) - width) / 2
+                  y: contentColumn.y + labelText.y + (labelText.height - height) / 2
+                }
+
+                HoverHandler { id: rowHover }
+
+                Column {
+                  id: contentColumn
+                  anchors.left: row.hasIcon ? iconText.right : parent.left
+                  anchors.leftMargin: row.hasIcon ? Style.space(6) : root.rowReservedBorderLeft + Style.space(18)
+                  anchors.right: row.isApp ? uninstallButton.left : (root.isSnapshotRow(row.itemId) ? parent.right : trail.left)
+                  anchors.rightMargin: root.isSnapshotRow(row.itemId) ? root.rowReservedBorderRight + Style.space(8) : Style.space(6)
+                  anchors.verticalCenter: parent.verticalCenter
+                  spacing: Style.space(3)
+
+                  Text {
+                    id: labelText
+                    textFormat: Text.PlainText
+                    width: parent.width
+                    text: row.altVariant ? root.labelFor(row.altVariant) : row.label
+                    color: row.hasCursor ? root.selectedText : root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.heading
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                  }
+
+                  Text {
+                    textFormat: Text.PlainText
+                    width: parent.width
+                    // A parent path's separator points along the reading direction.
+                    text: Commons.I18n.rightToLeft && row.kind !== "dmenu" ? row.detail.replace(/ › /g, " ‹ ") : row.detail
+                    visible: root.showsDetail(row.itemId, row.detail)
+                    color: root.foreground
+                    opacity: root.isSnapshotRow(row.itemId) ? 0.85 : 0.52
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                    elide: Text.ElideRight
+                  }
+                }
+
+                Row {
+                  id: trail
+                  width: Style.space(14)
+                  anchors.right: parent.right
+                  anchors.rightMargin: root.rowReservedBorderRight + Style.space(8)
+                  y: contentColumn.y + labelText.y + (labelText.height - height) / 2
+                  spacing: 0
+
+                  Text {
+                    textFormat: Text.PlainText
+                    visible: false
+                    text: row.childCount
+                    color: root.foreground
+                    opacity: 0.45
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.body
+                    anchors.verticalCenter: parent.verticalCenter
+                  }
+
+                  Text {
+                    textFormat: Text.PlainText
+                    text: row.kind === "menu" || row.kind === "link" ? (Commons.I18n.rightToLeft ? "‹" : "›") : ""
+                    color: row.hasCursor ? root.selectedText : root.foreground
+                    opacity: row.kind === "menu" || row.kind === "link" ? 0.36 : 0
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.heading
+                    font.weight: Font.Normal
+                    anchors.verticalCenter: parent.verticalCenter
+                  }
+                }
+
+                MouseArea {
+                  id: mouseArea
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: row.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
+                  onEntered: root.selectFromPointer(row.index, row, {
+                    x: mouseArea.mouseX,
+                    y: mouseArea.mouseY
+                  })
+                  onPositionChanged: function(mouse) {
+                    root.selectFromPointer(row.index, row, mouse)
+                  }
+                  onClicked: function(mouse) {
+                    if (row.disabled) return
+                    root.altHeld = (mouse.modifiers & Qt.AltModifier) !== 0
+                    root.cursorActive = true
+                    root.selectedIndex = row.index
+                    root.activateIndex(row.index, mouseArea.mapToItem(null, mouse.x, mouse.y))
+                  }
+                }
+
+                PanelActionButton {
+                  id: uninstallButton
+                  visible: row.isApp && !row.disabled && row.hasCursor && rowHover.hovered && !root.deleteConfirmOpen
+                  anchors.right: parent.right
+                  anchors.rightMargin: root.rowReservedBorderRight + Style.space(8)
+                  anchors.verticalCenter: parent.verticalCenter
+                  iconText: "󰆴"
+                  tooltipText: Commons.I18n.t("common.uninstall")
+                  foreground: Util.alpha(root.selectedText, 0.55)
+                  hoverColor: Commons.Color.urgent
+                  fontFamily: root.fontFamily
+                  onClicked: root.requestDeleteSelected()
+                }
+              }
+            }
+
+            // Scroll scrims. The clipped row already marks the fold at rest;
+            // these keep both edges honest once the list has been scrolled,
+            // when content hides above the card top as well as below. Strength
+            // tracks the distance still hidden past each edge rather than
+            // animating on a clock, so a programmatic jump — wrapping from the
+            // last row back to the first — lands with the fade already applied.
+            Rectangle {
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.top: parent.top
+              height: Math.min(Style.space(28), parent.height / 2)
+              visible: opacity > 0
+              opacity: resultList.contentHeight > resultList.height
+                ? Math.max(0, Math.min(1, (resultList.contentY - resultList.originY) / height))
+                : 0
+              gradient: Gradient {
+                GradientStop { position: 0; color: root.background }
+                GradientStop { position: 1; color: Util.alpha(root.background, 0) }
+              }
+            }
+
+            Rectangle {
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.bottom: parent.bottom
+              height: Math.min(Style.space(28), parent.height / 2)
+              visible: opacity > 0
+              opacity: resultList.contentHeight > resultList.height
+                ? Math.max(0, Math.min(1, (resultList.originY + resultList.contentHeight - resultList.height - resultList.contentY) / height))
+                : 0
+              gradient: Gradient {
+                GradientStop { position: 0; color: Util.alpha(root.background, 0) }
+                GradientStop { position: 1; color: root.background }
+              }
+            }
+
+            Column {
+              anchors.centerIn: parent
+              spacing: Style.space(8)
+              visible: displayModel.count === 0 && root.mode !== "input" && !(root.mode === "keybindings" && keybindingsProc.running && !root.keybindingsLoaded)
+
+              Text {
+                text: "󰈉"
+                color: root.selectedText
+                opacity: 0.8
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.displayLarge
+                horizontalAlignment: Text.AlignHCenter
+                width: Style.space(320)
+              }
+
+              Text {
+                textFormat: Text.PlainText
+                text: root.filterText ? Commons.I18n.t("common.noMatchesFor").arg(root.filterText) : Commons.I18n.t("menu.nothingHere")
+                color: root.foreground
+                opacity: 0.7
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.title
+                horizontalAlignment: Text.AlignHCenter
+                width: Style.space(320)
+              }
             }
           }
-        }
 
-        Item {
-          width: parent.width
-          height: 0
+          Item {
+            width: parent.width
+            height: 0
+          }
         }
       }
     }

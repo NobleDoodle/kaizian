@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Ta även bort GE-Proton-runtimes som laddats ner av umu?",
   "battlenet.removeUmu": "Ta även bort umu-launcher? Den används bara av det här kommandot.",
   "battlenet.wipePartial": "Rensa det ofullständiga prefixet och börja om?",
+  "blur.disabled": "Oskärpa inaktiverad",
+  "blur.enabled": "Oskärpa aktiverad",
   "boot.notice.restoreFailed.body": "Inget ändrades: %1",
   "boot.notice.restoreFailed.title": "Återställning av ögonblicksbilden misslyckades",
   "boot.notice.restored.body": "Gamla systemet finns under \"Before restore\"",

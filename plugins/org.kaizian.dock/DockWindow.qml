@@ -23,6 +23,42 @@ PanelWindow {
   readonly property string visibilityMode: service ? service.dockVisibility : "intellihide"
   readonly property int iconSize: service ? service.dockIconSize : 44
   readonly property bool showLauncher: !!service && service.showLauncher
+  readonly property bool launcherAtEnd: !!service && service.launcherAtEnd
+
+  // The dock's Kaizian menu button. It joins Commons/MenuAnchors with the shelf as its
+  // surface, so the menu keeps the gap from the dock's edge, not from the button.
+  component DockLauncher: Item {
+    id: launcher
+    property var dock: null
+    property Item surface: null
+    width: visible ? dock.btnSize : 0
+    height: visible ? dock.btnSize : 0
+    Component.onCompleted: MenuAnchors.add(launcher, function() { return launcher.dock ? launcher.dock.position : "bottom" }, 1, launcher.surface)
+    Component.onDestruction: MenuAnchors.remove(launcher)
+
+    Rectangle {
+      anchors.fill: parent
+      radius: Math.max(Style.cornerRadius, 10)
+      color: launcherMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.14) : "transparent"
+
+      Text {
+        anchors.centerIn: parent
+        text: "\ue900"
+        color: Commons.Color.foreground
+        font.family: "kaizian"
+        font.pixelSize: Math.round(launcher.dock.iconSize * 0.56)
+      }
+    }
+
+    MouseArea {
+      id: launcherMouse
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: if (launcher.dock && launcher.dock.service)
+        launcher.dock.service.openLauncher(MenuAnchors.rect(launcher, launcher.dock.position, launcher.surface))
+    }
+  }
 
   readonly property var monitor: Hyprland.monitorFor(screen)
   readonly property var activeWs: monitor ? monitor.activeWorkspace : null
@@ -37,7 +73,8 @@ PanelWindow {
   readonly property bool usesThemeBorder: !panelMode || barFloating
   readonly property int borderPad: usesThemeBorder ? floatBorderW : 0
   readonly property color dockBaseBg: Commons.Color.bar ? Commons.Color.bar.background : Commons.Color.background
-  readonly property real dockOpacity: blurEnabled ? 0.72 : 0.94
+  // Like an inactive window (Settings > Windows' inactive opacity), as the bar is.
+  readonly property real dockOpacity: Style.surfaceOpacity
   readonly property int gap: (panelMode && !barFloating) ? 0 : edgeGap
   readonly property int pad: Style.space(8)
   readonly property int btnSize: iconSize + Style.space(12)
@@ -386,38 +423,17 @@ PanelWindow {
       columns: window.vertical ? 1 : 99
       spacing: Style.space(4)
 
-      // Launcher button (Ubuntu / macOS style).
-      Item {
+      // The menu button, at the start of the dock; at its end with launcherAtEnd
+      // (the Ubuntu layout), after the apps or, on a panel, at the panel's far end.
+      DockLauncher {
         id: launcherBtn
-        visible: window.showLauncher
-        width: visible ? window.btnSize : 0
-        height: visible ? window.btnSize : 0
-
-        Rectangle {
-          anchors.fill: parent
-          radius: Math.max(Style.cornerRadius, 10)
-          color: launcherMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.14) : "transparent"
-
-          Text {
-            anchors.centerIn: parent
-            text: "\ue900"
-            color: Commons.Color.foreground
-            font.family: "kaizian"
-            font.pixelSize: Math.round(window.iconSize * 0.56)
-          }
-        }
-
-        MouseArea {
-          id: launcherMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: if (window.service) window.service.openLauncher()
-        }
+        dock: window
+        surface: shelf
+        visible: window.showLauncher && !window.launcherAtEnd
       }
 
       Item {
-        visible: window.showLauncher
+        visible: window.showLauncher && !window.launcherAtEnd
         width: window.vertical ? window.btnSize : Style.space(9)
         height: window.vertical ? Style.space(9) : window.btnSize
 
@@ -520,6 +536,36 @@ PanelWindow {
           }
         }
       }
+
+      // After the apps, on a dock that is not a panel.
+      Item {
+        visible: window.showLauncher && window.launcherAtEnd && !window.panelMode
+        width: window.vertical ? window.btnSize : Style.space(9)
+        height: window.vertical ? Style.space(9) : window.btnSize
+
+        Rectangle {
+          anchors.centerIn: parent
+          width: window.vertical ? window.iconSize * 0.65 : 1
+          height: window.vertical ? 1 : window.iconSize * 0.65
+          color: Util.alpha(Commons.Color.foreground, 0.18)
+        }
+      }
+
+      DockLauncher {
+        dock: window
+        surface: shelf
+        visible: window.showLauncher && window.launcherAtEnd && !window.panelMode
+      }
+    }
+
+    // At the far end of a panel, as Ubuntu's Show Apps sits at the bottom of its dock.
+    DockLauncher {
+      dock: window
+      surface: shelf
+      visible: window.showLauncher && window.launcherAtEnd && window.panelMode
+      readonly property int endPad: window.pad + (window.floatingPanel ? window.floatBorderW : 0)
+      x: window.vertical ? Math.round((parent.width - width) / 2) : parent.width - endPad - width
+      y: window.vertical ? parent.height - endPad - height : Math.round((parent.height - height) / 2)
     }
   }
   }

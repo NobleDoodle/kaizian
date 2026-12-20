@@ -893,6 +893,12 @@
   "appearance.animations-off": {
     "label": "Disattiva animazioni"
   },
+  "appearance.blur-on": {
+    "label": "Attiva sfocatura"
+  },
+  "appearance.blur-off": {
+    "label": "Disattiva sfocatura"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Resta attivo"
   },

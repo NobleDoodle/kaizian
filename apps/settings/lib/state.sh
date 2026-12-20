@@ -83,6 +83,13 @@ state_changed() {
 # part of the whole document, and alone when a bar edit needs nothing else
 # re-read. Written out twice it would drift, and the page would show one shape
 # or the other depending on which read answered last.
+# What a tap of Super opens: menu or runner, as kaizian-menu-keys reads it.
+super_key_choice() {
+  local value=""
+  [[ -r $HOME_DIR/.config/kaizian/defaults/super-key ]] && read -r value <"$HOME_DIR/.config/kaizian/defaults/super-key"
+  [[ $value == runner ]] && echo runner || echo menu
+}
+
 BAR_STATE_JQ='{
   position: (($cfg.bar.position // "top") | tostring),
   floating: ($cfg.bar.floating != false),
@@ -103,6 +110,15 @@ BAR_STATE_JQ='{
   # Off (unset) the top of the fade is a lighter shade of the theme background; on, the accent tint.
   gradientAccent: ($cfg.appearance.gradientAccent == true),
   centerAnchor: (($cfg.bar.centerAnchor // "") | tostring),
+  # The Kaizian menu (shell.json menu): out of the button it was opened from,
+  # and in the middle of the screen from the hotkey; both on unless set false.
+  # superKey is what a tap of Super opens (kaizian-menu-keys), passed in.
+  menu: {
+    followButton: ($cfg.menu.followButton != false),
+    hotkeyCentered: ($cfg.menu.hotkeyCentered != false),
+    align: (if $cfg.menu.align == "bar" then "bar" else "button" end),
+    superKey: $superKey
+  },
   # The gear absent from the bar has no entry, and reads as every default.
   gear: ([ ($cfg.bar.layout // {})[][]? | select(.id == "org.kaizian.settings") ]
     | (first // {}) | {
@@ -163,7 +179,7 @@ state_slice() {
   local name=${1:-}
   case $name in
     # Straight from shell.json, and the only two that need no producer at all.
-    bar) jq -cn --argjson cfg "$(read_shell_json)" "{ bar: $BAR_STATE_JQ }" ;;
+    bar) jq -cn --argjson cfg "$(read_shell_json)" --arg superKey "$(super_key_choice)" "{ bar: $BAR_STATE_JQ }" ;;
     idle) jq -cn --argjson cfg "$(read_shell_json)" \
       '{ idle: { screensaver: (($cfg.idle.screensaver // 150) | tonumber? // 150),
                  lock: (($cfg.idle.lock // 300) | tonumber? // 300) } }' ;;
@@ -380,6 +396,7 @@ state() {
 
   jq -cn \
     --argjson cfg "$cfg" \
+    --arg superKey "$(super_key_choice)" \
     --argjson themes "${themes:-[]}" \
     --argjson fonts "${fonts:-[]}" \
     --arg theme "$theme" \

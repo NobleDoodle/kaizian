@@ -887,6 +887,12 @@
   "appearance.animations-off": {
     "label": "Animacije izklopljene"
   },
+  "appearance.blur-on": {
+    "label": "Zameglitev vklopljena"
+  },
+  "appearance.blur-off": {
+    "label": "Zameglitev izklopljena"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Prepreči spanje"
   },

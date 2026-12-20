@@ -76,6 +76,7 @@ function normalizeLayout(raw) {
       visibility: VALID_VISIBILITIES.indexOf(visibility) >= 0 ? visibility : "intellihide",
       iconSize: clampInt(dock.iconSize, 28, 64, 44),
       showLauncher: dock.showLauncher !== false,
+      launcherAtEnd: dock.launcherAtEnd === true,
       onFloating: dock.onFloating === true,
       pinned: normalizePinnedList(dock.pinned)
     },

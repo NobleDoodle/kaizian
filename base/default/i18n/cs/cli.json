@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Odstranit také běhová prostředí GE-Proton stažená přes umu?",
   "battlenet.removeUmu": "Odstranit také umu-launcher? Používá ho pouze tento příkaz.",
   "battlenet.wipePartial": "Smazat neúplný prefix a začít znovu?",
+  "blur.disabled": "Rozostření vypnuto",
+  "blur.enabled": "Rozostření zapnuto",
   "boot.notice.restoreFailed.body": "Nic se nezměnilo: %1",
   "boot.notice.restoreFailed.title": "Obnovení snímku se nezdařilo",
   "boot.notice.restored.body": "Starý systém je k dispozici pod položkou \"Before restore\"",

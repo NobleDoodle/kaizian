@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animações desativadas"
   },
+  "appearance.blur-on": {
+    "label": "Desfoque ativado"
+  },
+  "appearance.blur-off": {
+    "label": "Desfoque desativado"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Manter acordado"
   },

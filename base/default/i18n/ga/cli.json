@@ -83,6 +83,8 @@
   "battlenet.removeProton": "Bain na hamanna rite GE-Proton a d'íoslódáil umu freisin?",
   "battlenet.removeUmu": "Bain umu-launcher freisin? Ní úsáidtear é ach leis an ordú seo.",
   "battlenet.wipePartial": "Glan amach an prefix páirteach agus tosaigh as an nua?",
+  "blur.disabled": "Doiléiriú díchumasaithe",
+  "blur.enabled": "Doiléiriú cumasaithe",
   "boot.notice.restoreFailed.body": "Níor athraíodh dada: %1",
   "boot.notice.restoreFailed.title": "Theip ar athchur an tseatradáin",
   "boot.notice.restored.body": "An seanchóras ar fáil faoi \"Before restore\"",

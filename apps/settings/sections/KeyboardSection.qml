@@ -39,6 +39,25 @@ Ui.SectionBody {
     }
   }
 
+  // The same choice as on the Bar page, where the menu's other settings are.
+  Ui.SettingGroup {
+    title: "Menu and runner keys"
+    note: "One opens the Kaizian menu, the other the runner."
+
+    Ui.PickerRow {
+      label: "Tap of Super opens"
+      description: "Super+Space opens the other one."
+      value: page.app.barState.menu !== undefined && page.app.barState.menu.superKey === "runner" ? "runner" : "menu"
+      options: [
+        { value: "menu", label: "Kaizian menu (Super+Space: runner)" },
+        { value: "runner", label: "Runner (Super+Space: Kaizian menu)" }
+      ]
+      onPicked: function(next) { page.app.set("menu-super-key", next) }
+      changed: page.app.isChanged("menu-super-key")
+      onResetRequested: page.app.resetSetting("menu-super-key")
+    }
+  }
+
   Ui.SettingGroup {
     title: "Repeat"
 

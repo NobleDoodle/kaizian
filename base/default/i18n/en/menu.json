@@ -232,6 +232,12 @@
   "appearance.animations-off": {
     "label": "Animations Off"
   },
+  "appearance.blur-on": {
+    "label": "Blur On"
+  },
+  "appearance.blur-off": {
+    "label": "Blur Off"
+  },
   "trigger.toggle": {
     "label": "Toggle"
   },

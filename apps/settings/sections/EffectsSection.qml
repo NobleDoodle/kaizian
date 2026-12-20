@@ -19,6 +19,22 @@ Ui.SectionBody {
   readonly property bool softwareLook: app.hyprValue("software-rendering", false) === true
   readonly property string softwareNote: "Off while this computer draws the screen without a graphics card: it would slow everything down."
 
+  // The menu's Animations On / Off, also under Windows > Animations: it stops
+  // Hyprland's motion and the shell's (the menu, msn-ctrl), and leaves blur and
+  // shadows to their own switches below.
+  Ui.SettingGroup {
+    title: "Motion"
+
+    Ui.SwitchRow {
+      label: "Animations"
+      description: "Windows, workspaces, the menu and the overview move instead of jumping."
+      checked: page.app.hyprValue("animations", true) === true
+      onRequested: function(next) { page.app.setHypr("animations", next ? "true" : "false") }
+      changed: page.app.isChanged("animations")
+      onResetRequested: page.app.resetSetting("animations")
+    }
+  }
+
   // The same three choices as the menu's Bar Background: one row for the
   // whole look, before the switches that tune the fade itself.
   Ui.SettingGroup {

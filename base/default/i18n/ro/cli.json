@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Elimini și runtime-urile GE-Proton descărcate de umu?",
   "battlenet.removeUmu": "Elimini și umu-launcher? Este folosit doar de această comandă.",
   "battlenet.wipePartial": "Ștergi prefixul parțial și o iei de la capăt?",
+  "blur.disabled": "Estompare dezactivată",
+  "blur.enabled": "Estompare activată",
   "boot.notice.restoreFailed.body": "Nimic nu s-a modificat: %1",
   "boot.notice.restoreFailed.title": "Restaurarea instantaneului a eșuat",
   "boot.notice.restored.body": "Sistemul vechi este disponibil sub „Înainte de restaurare”",

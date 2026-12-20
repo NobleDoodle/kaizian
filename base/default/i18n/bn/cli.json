@@ -80,6 +80,8 @@
   "battlenet.removeProton": "umu দিয়ে ডাউনলোড করা GE-Proton রানটাইমও সরাবেন?",
   "battlenet.removeUmu": "umu-launcher-ও সরাবেন? এটি শুধু এই কমান্ডেই ব্যবহৃত হয়।",
   "battlenet.wipePartial": "আংশিক prefix মুছে আবার নতুন করে শুরু করবেন?",
+  "blur.disabled": "ব্লার বন্ধ",
+  "blur.enabled": "ব্লার চালু",
   "boot.notice.restoreFailed.body": "কিছুই পরিবর্তন হয়নি: %1",
   "boot.notice.restoreFailed.title": "স্ন্যাপশট পুনরুদ্ধার ব্যর্থ হয়েছে",
   "boot.notice.restored.body": "আগের সিস্টেম \"Before restore\"-এর অধীনে উপলব্ধ",

@@ -162,8 +162,8 @@ test("space card contents are clipped to the card's rounded outline", () => {
 })
 
 test("the open/close motion runs 20% faster than upstream's 240/160 ms", () => {
-  assert.match(qml, /readonly property int openDuration: 192/)
-  assert.match(qml, /readonly property int closeDuration: 128/)
+  assert.match(qml, /readonly property int openDuration: Style\.duration\(192\)/)
+  assert.match(qml, /readonly property int closeDuration: Style\.duration\(128\)/)
   assert.match(qml, /duration: root\.closing \? root\.closeDuration : root\.openDuration/)
   assert.match(qml, /id: closeAnimationTimer\s*interval: root\.closeDuration \+ 24/)
 })
@@ -224,8 +224,8 @@ test("switching spaces moves the stage with Hyprland's workspace animation", () 
   assert.match(qml, /easing\.type: Easing\.BezierSpline/)
   assert.match(stage, /id: windowGrid[\s\S]*?transform: Translate \{\s*x: root\.switchValue\(root\.switchInMotion, "X", root\.switchInProgress\)/)
   assert.match(qml, /id: stageSnapshot[\s\S]*?\|\| root\.stageSwitching[\s\S]*?x: root\.switchValue\(root\.switchOutMotion, "X", root\.switchOutProgress\)/)
-  // Disabled in Hyprland means an instant cut here too.
-  assert.match(qml, /duration: animation\.enabled \? animation\.duration : 0/)
+  // Disabled in Hyprland, or animations off as a whole, means an instant cut here too.
+  assert.match(qml, /duration: animation\.enabled && Style\.duration\(1\) > 0 \? animation\.duration : 0/)
 })
 
 test("a cold open primes the stage and moves only once frames keep pace", () => {

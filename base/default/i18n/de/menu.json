@@ -893,6 +893,12 @@
   "appearance.animations-off": {
     "label": "Animationen aus"
   },
+  "appearance.blur-on": {
+    "label": "Unschärfe an"
+  },
+  "appearance.blur-off": {
+    "label": "Unschärfe aus"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Wach bleiben"
   },

@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Mga Animasyon Naka-off"
   },
+  "appearance.blur-on": {
+    "label": "Blur Naka-on"
+  },
+  "appearance.blur-off": {
+    "label": "Blur Naka-off"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Manatiling Gising"
   },

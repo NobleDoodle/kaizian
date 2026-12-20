@@ -79,6 +79,8 @@
   "battlenet.removeProton": "Xóa luôn các GE-Proton runtime do umu tải xuống?",
   "battlenet.removeUmu": "Xóa luôn umu-launcher? Chỉ lệnh này mới dùng nó.",
   "battlenet.wipePartial": "Xóa prefix chưa hoàn chỉnh và bắt đầu lại?",
+  "blur.disabled": "Đã tắt làm mờ",
+  "blur.enabled": "Đã bật làm mờ",
   "boot.notice.restoreFailed.body": "Không có gì thay đổi: %1",
   "boot.notice.restoreFailed.title": "Khôi phục bản chụp thất bại",
   "boot.notice.restored.body": "Hệ thống cũ có tại \"Trước khi khôi phục\"",

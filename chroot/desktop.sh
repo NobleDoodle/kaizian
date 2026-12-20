@@ -452,7 +452,7 @@ desktop_extras() {
     local p want=()
     while read -r _ p _; do
         # A package the catalog lists as `deb` is in Kaizian's repository for installing on
-        # demand (Ferricone), not part of the image.
+        # demand (Ferricone; Herdr, which comes with AI through kaizian-ai), not part of the image.
         awk -v p="$p" '!/^#/ && $1 == p && $2 == "deb" { f = 1 } END { exit !f }' \
             "$HERE/packages/kaizian-catalog.list" && continue
         want+=("$p=$(extra_version "$p")")

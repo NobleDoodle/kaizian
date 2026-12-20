@@ -836,9 +836,11 @@ Item {
     var config = Util.isPlainObject(barConfig) ? barConfig : fallbackBarConfig
 
     position = normalizePosition(config.position)
-    // opaque, glassy or none; a config from before background says
-    // transparent instead.
+    // opaque or none; a config from before background says transparent
+    // instead. Glassy is gone (blur follows Settings > Effects) and reads as
+    // none until migration 0013 rewrites it.
     var look = config.background || (config.transparent === false ? "opaque" : "none")
+    if (look === "glassy") look = "none"
     setRequestedTransparency(look === "none")
     // A bar going clear waits for its text color before dropping its
     // background, so a glassy one stays glassy until then rather than
@@ -1055,8 +1057,7 @@ Item {
     Util.execDetached(command)
   }
 
-  // Steps the bar background from clear to glassy to opaque and around. Through
-  // kaizian-bar, which keeps Hyprland's blur behind a glassy bar in step.
+  // Switches the bar background between clear and opaque, through kaizian-bar.
   function cycleBackground() {
     Util.execDetached("kaizian-bar background cycle")
   }

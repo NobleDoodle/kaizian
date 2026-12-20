@@ -387,6 +387,16 @@ QtObject {
   // for Style.duration(ms), which is then 0, so nothing is drawn in between.
   property bool reduceMotion: false
 
+  // How see-through the shell's surfaces are (the menu, the Apps grid, the bar
+  // and the dock): Hyprland's inactive window opacity (Settings > Windows), as
+  // an unfocused window is. 1 is opaque. Whether what shows through is blurred
+  // is Hyprland's blur switch (Settings > Effects > Blur); a lower opacity shows
+  // more of it.
+  property real windowOpacity: 1
+  readonly property real surfaceOpacity: windowOpacity
+  // Hyprland's blur switch, for surfaces that want to know.
+  property bool blurEnabled: false
+
   function duration(ms) {
     return reduceMotion ? 0 : ms
   }
@@ -448,6 +458,10 @@ QtObject {
         if (json.option === "decoration:rounding") applyRoundingOption(json)
         else if (json.option === "general:gaps_out") applyGapsOutOption(json)
         else if (json.option === "animations:enabled") root.reduceMotion = json.bool === false
+        else if (json.option === "decoration:blur:enabled")
+          root.blurEnabled = json.bool === true || Number(json.int) === 1
+        else if (json.option === "decoration:inactive_opacity" && isFinite(json.float))
+          root.windowOpacity = Math.max(0.3, Math.min(1, Number(json.float)))
       } catch (e) {
         // hyprctl missing / Hyprland not running — leave the previous value.
       }
@@ -519,7 +533,7 @@ QtObject {
 
   property Process hyprctlProc: Process {
     id: hyprctlProc
-    command: ["hyprctl", "-j", "--batch", "getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled"]
+    command: ["hyprctl", "-j", "--batch", "getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled ; getoption decoration:inactive_opacity ; getoption decoration:blur:enabled"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyBatchOptionsJson(text)

@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animatsioonid väljas"
   },
+  "appearance.blur-on": {
+    "label": "Hägustus sees"
+  },
+  "appearance.blur-off": {
+    "label": "Hägustus väljas"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Püsi ärkvel"
   },

@@ -173,7 +173,7 @@ resolves to an action — an alias for a leaf, like `screenrecord-stop` — runs
 the action directly instead of opening an action with no children, and a
 link is followed to its target. The default Hyprland bindings in
 `default/hypr/bindings/utilities.lua` all go through this surface
-(SUPER+SPACE toggles root, SUPER+ESCAPE the system menu, and so on).
+(a tap of SUPER toggles root, or SUPER+SPACE after `kaizian menu keys swap`; SUPER+ESCAPE the system menu, and so on).
 
 ## Select and input modes
 

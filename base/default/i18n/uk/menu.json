@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Анімації: вимк."
   },
+  "appearance.blur-on": {
+    "label": "Розмиття: увімк."
+  },
+  "appearance.blur-off": {
+    "label": "Розмиття: вимк."
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Не спати"
   },

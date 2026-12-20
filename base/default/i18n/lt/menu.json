@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animacijos išjungtos"
   },
+  "appearance.blur-on": {
+    "label": "Suliejimas įjungtas"
+  },
+  "appearance.blur-off": {
+    "label": "Suliejimas išjungtas"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Nemiegoti"
   },

@@ -304,8 +304,11 @@ Ui.SectionBody {
   Ui.SettingGroup {
     title: "Animations"
 
+    // The menu's Animations On / Off: Hyprland's and the shell's own motion
+    // (the menu, msn-ctrl). Blur and shadows are on the Effects page.
     Ui.SwitchRow {
       label: "Enabled"
+      description: "Windows, workspaces, the menu and the overview move instead of jumping. The same switch as Animations On / Off in the menu."
       checked: page.app.hyprValue("animations", true) === true
       onRequested: function(next) { page.app.setHypr("animations", next ? "true" : "false") }
       changed: page.app.isChanged("animations")

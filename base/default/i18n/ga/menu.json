@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Beochan As"
   },
+  "appearance.blur-on": {
+    "label": "Doiléiriú Ar"
+  },
+  "appearance.blur-off": {
+    "label": "Doiléiriú As"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Fan Dúisithe"
   },

@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animācijas izslēgtas"
   },
+  "appearance.blur-on": {
+    "label": "Izplūdums ieslēgts"
+  },
+  "appearance.blur-off": {
+    "label": "Izplūdums izslēgts"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Palikt nomodā"
   },

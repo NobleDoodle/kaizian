@@ -1650,7 +1650,9 @@ Item {
 
       BorderSurface {
         anchors.fill: parent
-        color: root.transparent ? "transparent" : (root.floating ? root.floatBackground : root.background)
+        // Floating or pinned, filled like an inactive window (floatOpacity), so
+        // Settings > Windows' inactive opacity decides how much blur shows.
+        color: root.transparent ? "transparent" : root.floatBackground
         borderSpec: Border.withWidth(root.floatBorderSpec, root.effectiveBorderWidth)
         radius: root.effectiveRadius
         // Effects > Gradient; pinned to the edge, only if its Pinned bar option is on.

@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Von umu heruntergeladene GE-Proton-Laufzeitumgebungen ebenfalls entfernen?",
   "battlenet.removeUmu": "umu-launcher ebenfalls entfernen? Wird nur von diesem Befehl verwendet.",
   "battlenet.wipePartial": "Unvollständigen Prefix löschen und neu beginnen?",
+  "blur.disabled": "Unschärfe deaktiviert",
+  "blur.enabled": "Unschärfe aktiviert",
   "boot.notice.restoreFailed.body": "Nichts geändert: %1",
   "boot.notice.restoreFailed.title": "Snapshot-Wiederherstellung fehlgeschlagen",
   "boot.notice.restored.body": "Altes System unter \"Vor der Wiederherstellung\" verfügbar",

@@ -27,7 +27,9 @@ Item {
     : !(root.shell && root.shell.barConfig && root.shell.barConfig.floating === false)
   property int floatGap: 7
   property int floatBorderWidth: 2
-  property bool blurEnabled: false
+  // Hyprland's blur switch, as the shell reads it (it is a bool, which the int
+  // parser below never matched, so the dock never saw blur on).
+  readonly property bool blurEnabled: Style.blurEnabled
   property var iconIndex: ({})
   property var pendingIconIndex: ({})
   property int iconIndexVersion: 0
@@ -54,6 +56,7 @@ Item {
   readonly property string dockVisibility: dockConfig.visibility
   readonly property int dockIconSize: dockConfig.iconSize
   readonly property bool showLauncher: dockConfig.showLauncher
+  readonly property bool launcherAtEnd: dockConfig.launcherAtEnd === true
   readonly property bool taskbarShowLabels: taskbarConfig.showLabels === true
   readonly property int taskbarIconSize: taskbarConfig.iconSize
 
@@ -322,11 +325,14 @@ Item {
     appGrid.close()
   }
 
-  function openLauncher() {
+  // The launcher button opens the Kaizian menu, out of the button when it
+  // is given (anchor: MenuAnchors.rect of it), else as the menu's hotkey does.
+  function openLauncher(anchor) {
+    var payload = JSON.stringify(anchor ? { menu: "root", anchor: anchor } : { menu: "root" })
     if (root.shell && typeof root.shell.toggle === "function"
-        && root.shell.toggle("org.kaizian.runner", "{}"))
+        && root.shell.toggle("kaizian.menu", payload))
       return
-    Quickshell.execDetached(["sh", "-c", "kaizian-runner toggle >/dev/null 2>&1 || kaizian-menu toggle root"])
+    Quickshell.execDetached(["sh", "-c", "kaizian-menu toggle root >/dev/null 2>&1"])
   }
 
   function openSettings() {
@@ -374,7 +380,6 @@ Item {
   function refreshFloatGeometry() {
     if (!floatGapProc.running) floatGapProc.running = true
     if (!floatBorderProc.running) floatBorderProc.running = true
-    if (!blurEnabledProc.running) blurEnabledProc.running = true
   }
 
   Process {
@@ -392,15 +397,6 @@ Item {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyHyprOption(text, function(n) { root.floatBorderWidth = n })
-    }
-  }
-
-  Process {
-    id: blurEnabledProc
-    command: ["hyprctl", "-j", "getoption", "decoration:blur:enabled"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.applyHyprOption(text, function(n) { root.blurEnabled = (n !== 0) })
     }
   }
 

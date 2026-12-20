@@ -3,6 +3,8 @@
 hl.unbind("SUPER + SHIFT + A")          -- Claude or ChatGPT
 hl.unbind("SUPER + SHIFT + ALT + A")    -- Grok
 hl.unbind("SUPER + SHIFT + CTRL + A")   -- Agent
+hl.unbind("SUPER + CTRL + RETURN")      -- Herdr
+hl.unbind("SUPER + CTRL + K")           -- Herdr keybindings
 -- The Agents panel, unless dictation has taken the key over (Kaizian's bindings.lua).
 if not (o.dictation_installed and o.dictation_installed()) then
   hl.unbind("SUPER + CTRL + X")

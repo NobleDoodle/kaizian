@@ -887,6 +887,12 @@
   "appearance.animations-off": {
     "label": "Wyłącz animacje"
   },
+  "appearance.blur-on": {
+    "label": "Włącz rozmycie"
+  },
+  "appearance.blur-off": {
+    "label": "Wyłącz rozmycie"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Nie usypiaj"
   },

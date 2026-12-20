@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Vypnúť animácie"
   },
+  "appearance.blur-on": {
+    "label": "Zapnúť rozmazanie"
+  },
+  "appearance.blur-off": {
+    "label": "Vypnúť rozmazanie"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Zabrániť uspaniu"
   },

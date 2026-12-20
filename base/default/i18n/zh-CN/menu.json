@@ -843,6 +843,12 @@
   "appearance.animations-off": {
     "label": "动画关"
   },
+  "appearance.blur-on": {
+    "label": "模糊开"
+  },
+  "appearance.blur-off": {
+    "label": "模糊关"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "保持唤醒"
   },

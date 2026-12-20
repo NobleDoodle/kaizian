@@ -80,6 +80,8 @@
   "battlenet.removeProton": "Да се премахнат и GE-Proton runtimes, изтеглени от umu?",
   "battlenet.removeUmu": "Да се премахне и umu-launcher? Използва се само от тази команда.",
   "battlenet.wipePartial": "Да се изтрие частичният prefix и да се започне наново?",
+  "blur.disabled": "Размазването е изключено",
+  "blur.enabled": "Размазването е включено",
   "boot.notice.restoreFailed.body": "Нищо не е променено: %1",
   "boot.notice.restoreFailed.title": "Неуспешно възстановяване на снимката",
   "boot.notice.restored.body": "Старата система е налична под „Преди възстановяване“",

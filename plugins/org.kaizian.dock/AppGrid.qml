@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
@@ -71,7 +72,19 @@ Item {
       : ""
   }
 
+  // The menu button on the focused screen (Commons/MenuAnchors), which the grid
+  // travels from to the middle as the Kaizian menu does from its hotkey; null
+  // when there is none, and the grid appears in place.
+  property var originRect: null
+
   function open() {
+    if (!root.opened) {
+      var monitor = Hyprland.focusedMonitor
+      var found = monitor ? MenuAnchors.on(monitor.name) : null
+      root.originRect = found && ["top", "bottom", "left", "right"].indexOf(found.edge) >= 0 ? found : null
+      slideAnimation.stop()
+      slideFrame.slide = root.originRect && Style.duration(1) > 0 ? 0 : 1
+    }
     root.selectedIndex = 0
     if (root.appLibrary) {
       if (typeof root.appLibrary.refreshIcons === "function") root.appLibrary.refreshIcons()
@@ -248,10 +261,11 @@ Item {
     id: panel
     shown: root.opened
     WlrLayershell.namespace: "kaizian-dock-apps"
+    // The dimming fades in as the card comes in.
     Rectangle {
       anchors.fill: parent
       color: Commons.Color.menu.scrim
-      opacity: root.dragging ? 0 : 1
+      opacity: (root.dragging ? 0 : 1) * slideFrame.slide
 
       Behavior on opacity {
         id: scrimFade
@@ -268,262 +282,317 @@ Item {
       }
     }
 
-    BorderSurface {
-      id: card
-      width: root.cardWidth
-      height: root.cardHeight
-      anchors.centerIn: parent
-      radius: Style.cornerRadius
-      color: Commons.Color.menu.background
-      borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, root.borderWidth)
-      padding: root.contentMargin
-      opacity: root.dragging ? 0 : 1
-
-      Behavior on opacity {
-        id: cardFade
-        NumberAnimation { duration: Style.duration(cardFade.targetValue > 0 ? 150 : 100); easing.type: Easing.OutCubic }
+    // The card comes out from behind the line of the bar or dock the menu
+    // button sits in, and travels to the middle; the frame is the screen on
+    // its side of that line, and clips while it is on its way.
+    Connections {
+      target: panel
+      function onContentRevealedChanged() {
+        if (panel.contentRevealed && slideFrame.slide < 1) slideAnimation.restart()
       }
+    }
 
-      MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: root.menuEntry = null
+    NumberAnimation {
+      id: slideAnimation
+      target: slideFrame
+      property: "slide"
+      from: 0
+      to: 1
+      duration: Style.duration(300)
+      easing.type: Easing.OutCubic
+    }
+
+    Item {
+      id: slideFrame
+      property real slide: 1
+      readonly property var origin: root.originRect
+        && (!panel.targetScreen || String(panel.targetScreen.name) === root.originRect.screen) ? root.originRect : null
+      readonly property string edge: origin ? origin.edge : ""
+      readonly property int line: !origin ? 0
+        : isFinite(origin.line) ? origin.line
+        : edge === "top" ? origin.y + origin.h
+        : edge === "bottom" ? origin.y
+        : edge === "left" ? origin.x + origin.w
+        : origin.x
+      function along(start, size, length) {
+        return Math.max(Style.gapsOut, Math.min(Math.round(start), length - Style.gapsOut - size))
       }
+      readonly property real restX: Math.round((panel.width - card.width) / 2)
+      readonly property real restY: Math.round((panel.height - card.height) / 2)
+      readonly property real startX: edge === "left" ? line - card.width
+        : edge === "right" ? line
+        : edge !== "" ? along(origin.x + origin.w / 2 - card.width / 2, card.width, panel.width)
+        : restX
+      readonly property real startY: edge === "top" ? line - card.height
+        : edge === "bottom" ? line
+        : edge !== "" ? along(origin.y + origin.h / 2 - card.height / 2, card.height, panel.height)
+        : restY
+      x: edge === "left" ? line : 0
+      y: edge === "top" ? line : 0
+      width: edge === "left" ? panel.width - line : edge === "right" ? line : panel.width
+      height: edge === "top" ? panel.height - line : edge === "bottom" ? line : panel.height
+      clip: edge !== "" && slide < 1
+      BorderSurface {
+        id: card
+        width: root.cardWidth
+        height: root.cardHeight
+        readonly property real away: 1 - slideFrame.slide
+        x: Math.round(slideFrame.restX + away * (slideFrame.startX - slideFrame.restX)) - slideFrame.x
+        y: Math.round(slideFrame.restY + away * (slideFrame.startY - slideFrame.restY)) - slideFrame.y
+        radius: Style.cornerRadius
+        // As see-through as an unfocused window (Settings > Windows inactive opacity); Hyprland
+        // blurs behind it while blur is on (default/hypr/apps/kaizian-shell.lua).
+        color: Util.alpha(Commons.Color.menu.background, Commons.Color.menu.background.a * Style.surfaceOpacity)
+        borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, root.borderWidth)
+        padding: root.contentMargin
+        opacity: root.dragging ? 0 : 1
 
-      ConfirmDialog {
-        id: uninstallConfirm
-
-        anchors.fill: parent
-        opened: !!root.uninstallEntry
-        z: 10
-        message: Commons.I18n.t("common.uninstallConfirm").arg(root.uninstallEntry ? root.entryName(root.uninstallEntry) : "")
-        confirmText: Commons.I18n.t("common.uninstall")
-        background: Commons.Color.menu.background
-        foreground: Commons.Color.menu.text
-        scrim: Commons.Color.menu.scrim
-        selectedBackground: Commons.Color.menu.selectedBackground
-        selectedText: Commons.Color.menu.selectedText
-        fontFamily: Style.font.menuFamily
-        cornerRadius: Style.cornerRadius
-        onCanceled: root.cancelUninstall()
-        onConfirmed: root.confirmUninstall()
-      }
-
-      Item {
-        id: keyCatcher
-        anchors.fill: parent
-        focus: true
-
-        Keys.priority: Keys.BeforeItem
-        Keys.onPressed: function(event) {
-          if (root.uninstallEntry) {
-            if (uninstallConfirm.handleKey(event)) event.accepted = true
-            return
-          }
-          if (event.key === Qt.Key_Delete) {
-            if (root.hasRemove) root.requestUninstall(root.apps[root.selectedIndex])
-          } else if (event.key === Qt.Key_Escape) {
-            if (root.menuEntry) root.menuEntry = null
-            else if (root.filterText) root.setFilter("")
-            else root.close()
-          } else if (Util.editsFilter(event, root.filterText)) {
-            root.setFilter(Util.editedFilter(event, root.filterText))
-          } else if (Util.readingKey(event) === Qt.Key_Left) {
-            root.select(-1)
-          } else if (Util.readingKey(event) === Qt.Key_Right) {
-            root.select(1)
-          } else if (event.key === Qt.Key_Up) {
-            root.select(-root.columns)
-          } else if (event.key === Qt.Key_Down) {
-            root.select(root.columns)
-          } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            root.launch(root.selectedIndex)
-          } else if (event.text && event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127) {
-            root.setFilter(root.filterText + event.text)
-          } else {
-            return
-          }
-          event.accepted = true
+        Behavior on opacity {
+          id: cardFade
+          NumberAnimation { duration: Style.duration(cardFade.targetValue > 0 ? 150 : 100); easing.type: Easing.OutCubic }
         }
-      }
 
-      Column {
-        width: root.gridWidth
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.topMargin: card.contentTopInset
-        anchors.bottomMargin: card.contentBottomInset
-        spacing: root.headerSpacing
+        MouseArea {
+          anchors.fill: parent
+          acceptedButtons: Qt.LeftButton | Qt.RightButton
+          onClicked: root.menuEntry = null
+        }
 
-        Rectangle {
-          x: root.cellGutter
-          width: parent.width - root.cellGutter * 2
-          height: root.headerHeight
-          radius: Style.cornerRadius
-          color: Util.alpha(Commons.Color.menu.text, 0.06)
+        ConfirmDialog {
+          id: uninstallConfirm
 
-          Text {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: Style.spacing.controlPaddingX
-            anchors.rightMargin: Style.spacing.controlPaddingX
-            anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
-            text: root.filterText || Commons.I18n.t("dock.searchApps")
-            color: Commons.Color.menu.text
-            opacity: root.filterText ? 1 : 0.58
-            font.family: Style.font.menuFamily
-            font.pixelSize: Style.font.heading
-            elide: Text.ElideRight
-          }
+          anchors.fill: parent
+          opened: !!root.uninstallEntry
+          z: 10
+          message: Commons.I18n.t("common.uninstallConfirm").arg(root.uninstallEntry ? root.entryName(root.uninstallEntry) : "")
+          confirmText: Commons.I18n.t("common.uninstall")
+          background: Commons.Color.menu.background
+          foreground: Commons.Color.menu.text
+          scrim: Commons.Color.menu.scrim
+          selectedBackground: Commons.Color.menu.selectedBackground
+          selectedText: Commons.Color.menu.selectedText
+          fontFamily: Style.font.menuFamily
+          cornerRadius: Style.cornerRadius
+          onCanceled: root.cancelUninstall()
+          onConfirmed: root.confirmUninstall()
         }
 
         Item {
-          width: parent.width
-          height: parent.height - root.headerHeight - parent.spacing
+          id: keyCatcher
+          anchors.fill: parent
+          focus: true
 
-          GridView {
-            id: grid
-            objectName: "appGrid"
-            anchors.fill: parent
-            model: root.apps
-            clip: true
-            cellWidth: root.cellWidth
-            cellHeight: root.cellHeight
-            boundsBehavior: Flickable.StopAtBounds
-
-            // Mouse wheels keep the grid's own scrolling.
-            WheelHandler {
-              acceptedDevices: PointerDevice.TouchPad
-              target: null
-              onWheel: function(event) {
-                var bottom = grid.originY + Math.max(0, grid.contentHeight - grid.height)
-                grid.contentY = Math.max(grid.originY, Math.min(bottom, grid.contentY - event.pixelDelta.y * Style.touchpadScrollFactor))
-              }
+          Keys.priority: Keys.BeforeItem
+          Keys.onPressed: function(event) {
+            if (root.uninstallEntry) {
+              if (uninstallConfirm.handleKey(event)) event.accepted = true
+              return
             }
+            if (event.key === Qt.Key_Delete) {
+              if (root.hasRemove) root.requestUninstall(root.apps[root.selectedIndex])
+            } else if (event.key === Qt.Key_Escape) {
+              if (root.menuEntry) root.menuEntry = null
+              else if (root.filterText) root.setFilter("")
+              else root.close()
+            } else if (Util.editsFilter(event, root.filterText)) {
+              root.setFilter(Util.editedFilter(event, root.filterText))
+            } else if (Util.readingKey(event) === Qt.Key_Left) {
+              root.select(-1)
+            } else if (Util.readingKey(event) === Qt.Key_Right) {
+              root.select(1)
+            } else if (event.key === Qt.Key_Up) {
+              root.select(-root.columns)
+            } else if (event.key === Qt.Key_Down) {
+              root.select(root.columns)
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+              root.launch(root.selectedIndex)
+            } else if (event.text && event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127) {
+              root.setFilter(root.filterText + event.text)
+            } else {
+              return
+            }
+            event.accepted = true
+          }
+        }
 
-            delegate: Item {
-              id: cell
+        Column {
+          width: root.gridWidth
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.topMargin: card.contentTopInset
+          anchors.bottomMargin: card.contentBottomInset
+          spacing: root.headerSpacing
 
-              required property int index
-              required property var modelData
-              readonly property bool selected: index === root.selectedIndex
-              property point pressPoint
-              // A press that wanders is a drag in the making, not a click.
-              property bool moved: false
+          Rectangle {
+            x: root.cellGutter
+            width: parent.width - root.cellGutter * 2
+            height: root.headerHeight
+            radius: Style.cornerRadius
+            color: Util.alpha(Commons.Color.menu.text, 0.06)
 
-              width: root.cellWidth
-              height: root.cellHeight
-
-              Image {
-                id: icon
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: root.cellPadding
-                width: root.iconSize
-                height: root.iconSize
-                sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
-                source: root.iconSource(cell.modelData)
-                fillMode: Image.PreserveAspectFit
-                // Loaded with the cell, from Qt's image cache after the first
-                // open, so icons do not pop in after the grid has appeared.
-                asynchronous: false
-                smooth: true
-                mipmap: true
-              }
-
-              // The selection marks the app's name, not the whole cell.
-              Rectangle {
-                anchors.centerIn: label
-                width: Math.min(cell.width - root.cellGutter * 2, label.contentWidth + Style.spacing.md * 2)
-                height: label.contentHeight + Style.spacing.xs * 2
-                radius: Style.cornerRadius
-                color: cell.selected ? Commons.Color.menu.selectedBackground : "transparent"
-              }
-
-              Text {
-                id: label
-                anchors.top: icon.bottom
-                anchors.topMargin: Style.spacing.md
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width - (root.cellGutter + Style.spacing.md) * 2
-                textFormat: Text.PlainText
-                text: root.entryName(cell.modelData)
-                color: cell.selected ? Commons.Color.menu.selectedText : Commons.Color.menu.text
-                font.family: Style.font.menuFamily
-                font.pixelSize: Style.font.body
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignTop
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-              }
-
-              // The focused app reveals its version beneath its name when available.
-              Text {
-                anchors.top: label.bottom
-                anchors.topMargin: Style.spacing.xs * 2
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: label.width
-                visible: cell.selected && root.hasVersions
-                textFormat: Text.PlainText
-                text: root.hasVersions ? root.appLibrary.version(cell.modelData) : ""
-                color: Commons.Color.menu.text
-                opacity: 0.58
-                font.family: Style.font.menuFamily
-                font.pixelSize: Style.font.caption
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-              }
-
-              MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                // The grid would otherwise take a dragging press for a scroll.
-                preventStealing: root.supportsExternalDrag
-                onContainsMouseChanged: if (containsMouse && !root.dragging && !root.menuEntry) root.selectedIndex = cell.index
-                onPressed: function(event) {
-                  cell.moved = false
-                  cell.pressPoint = Qt.point(event.x, event.y)
-                }
-                onPositionChanged: function(event) {
-                  if (!root.supportsExternalDrag) return
-                  if (!(pressedButtons & Qt.LeftButton)) return
-                  if (!cell.moved && Math.hypot(event.x - cell.pressPoint.x, event.y - cell.pressPoint.y) > Style.space(4)) cell.moved = true
-                  if (cell.moved) root.dragTo(cell.modelData, cell.mapToItem(panel.contentItem, event.x, event.y))
-                }
-                onReleased: function(event) {
-                  if (root.dragging && event.button === Qt.LeftButton) root.dropDrag()
-                }
-                onCanceled: if (root.dragging) root.close()
-                onClicked: function(event) {
-                  if (cell.moved) return
-                  root.selectedIndex = cell.index
-                  if (event.button === Qt.RightButton) {
-                    root.openMenu(cell.modelData, cell.mapToItem(panel.contentItem, event.x, event.y))
-                    return
-                  }
-                  if (root.menuEntry) {
-                    root.menuEntry = null
-                    return
-                  }
-                  root.launch(cell.index)
-                }
-              }
+            Text {
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.leftMargin: Style.spacing.controlPaddingX
+              anchors.rightMargin: Style.spacing.controlPaddingX
+              anchors.verticalCenter: parent.verticalCenter
+              textFormat: Text.PlainText
+              text: root.filterText || Commons.I18n.t("dock.searchApps")
+              color: Commons.Color.menu.text
+              opacity: root.filterText ? 1 : 0.58
+              font.family: Style.font.menuFamily
+              font.pixelSize: Style.font.heading
+              elide: Text.ElideRight
             }
           }
 
-          Text {
-            anchors.centerIn: parent
-            visible: root.apps.length === 0
-            textFormat: Text.PlainText
-            text: Commons.I18n.t("dock.noAppsMatch").arg(root.filterText)
-            color: Commons.Color.menu.text
-            opacity: 0.7
-            font.family: Style.font.menuFamily
-            font.pixelSize: Style.font.title
+          Item {
+            width: parent.width
+            height: parent.height - root.headerHeight - parent.spacing
+
+            GridView {
+              id: grid
+              objectName: "appGrid"
+              anchors.fill: parent
+              model: root.apps
+              clip: true
+              cellWidth: root.cellWidth
+              cellHeight: root.cellHeight
+              boundsBehavior: Flickable.StopAtBounds
+
+              // Mouse wheels keep the grid's own scrolling.
+              WheelHandler {
+                acceptedDevices: PointerDevice.TouchPad
+                target: null
+                onWheel: function(event) {
+                  var bottom = grid.originY + Math.max(0, grid.contentHeight - grid.height)
+                  grid.contentY = Math.max(grid.originY, Math.min(bottom, grid.contentY - event.pixelDelta.y * Style.touchpadScrollFactor))
+                }
+              }
+
+              delegate: Item {
+                id: cell
+
+                required property int index
+                required property var modelData
+                readonly property bool selected: index === root.selectedIndex
+                property point pressPoint
+                // A press that wanders is a drag in the making, not a click.
+                property bool moved: false
+
+                width: root.cellWidth
+                height: root.cellHeight
+
+                Image {
+                  id: icon
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  y: root.cellPadding
+                  width: root.iconSize
+                  height: root.iconSize
+                  sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
+                  source: root.iconSource(cell.modelData)
+                  fillMode: Image.PreserveAspectFit
+                  // Loaded with the cell, from Qt's image cache after the first
+                  // open, so icons do not pop in after the grid has appeared.
+                  asynchronous: false
+                  smooth: true
+                  mipmap: true
+                }
+
+                // The selection marks the app's name, not the whole cell.
+                Rectangle {
+                  anchors.centerIn: label
+                  width: Math.min(cell.width - root.cellGutter * 2, label.contentWidth + Style.spacing.md * 2)
+                  height: label.contentHeight + Style.spacing.xs * 2
+                  radius: Style.cornerRadius
+                  color: cell.selected ? Commons.Color.menu.selectedBackground : "transparent"
+                }
+
+                Text {
+                  id: label
+                  anchors.top: icon.bottom
+                  anchors.topMargin: Style.spacing.md
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  width: parent.width - (root.cellGutter + Style.spacing.md) * 2
+                  textFormat: Text.PlainText
+                  text: root.entryName(cell.modelData)
+                  color: cell.selected ? Commons.Color.menu.selectedText : Commons.Color.menu.text
+                  font.family: Style.font.menuFamily
+                  font.pixelSize: Style.font.body
+                  horizontalAlignment: Text.AlignHCenter
+                  verticalAlignment: Text.AlignTop
+                  wrapMode: Text.Wrap
+                  maximumLineCount: 2
+                  elide: Text.ElideRight
+                }
+
+                // The focused app reveals its version beneath its name when available.
+                Text {
+                  anchors.top: label.bottom
+                  anchors.topMargin: Style.spacing.xs * 2
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  width: label.width
+                  visible: cell.selected && root.hasVersions
+                  textFormat: Text.PlainText
+                  text: root.hasVersions ? root.appLibrary.version(cell.modelData) : ""
+                  color: Commons.Color.menu.text
+                  opacity: 0.58
+                  font.family: Style.font.menuFamily
+                  font.pixelSize: Style.font.caption
+                  horizontalAlignment: Text.AlignHCenter
+                  elide: Text.ElideRight
+                }
+
+                MouseArea {
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  acceptedButtons: Qt.LeftButton | Qt.RightButton
+                  // The grid would otherwise take a dragging press for a scroll.
+                  preventStealing: root.supportsExternalDrag
+                  onContainsMouseChanged: if (containsMouse && !root.dragging && !root.menuEntry) root.selectedIndex = cell.index
+                  onPressed: function(event) {
+                    cell.moved = false
+                    cell.pressPoint = Qt.point(event.x, event.y)
+                  }
+                  onPositionChanged: function(event) {
+                    if (!root.supportsExternalDrag) return
+                    if (!(pressedButtons & Qt.LeftButton)) return
+                    if (!cell.moved && Math.hypot(event.x - cell.pressPoint.x, event.y - cell.pressPoint.y) > Style.space(4)) cell.moved = true
+                    if (cell.moved) root.dragTo(cell.modelData, cell.mapToItem(panel.contentItem, event.x, event.y))
+                  }
+                  onReleased: function(event) {
+                    if (root.dragging && event.button === Qt.LeftButton) root.dropDrag()
+                  }
+                  onCanceled: if (root.dragging) root.close()
+                  onClicked: function(event) {
+                    if (cell.moved) return
+                    root.selectedIndex = cell.index
+                    if (event.button === Qt.RightButton) {
+                      root.openMenu(cell.modelData, cell.mapToItem(panel.contentItem, event.x, event.y))
+                      return
+                    }
+                    if (root.menuEntry) {
+                      root.menuEntry = null
+                      return
+                    }
+                    root.launch(cell.index)
+                  }
+                }
+              }
+            }
+
+            Text {
+              anchors.centerIn: parent
+              visible: root.apps.length === 0
+              textFormat: Text.PlainText
+              text: Commons.I18n.t("dock.noAppsMatch").arg(root.filterText)
+              color: Commons.Color.menu.text
+              opacity: 0.7
+              font.family: Style.font.menuFamily
+              font.pixelSize: Style.font.title
+            }
           }
         }
       }

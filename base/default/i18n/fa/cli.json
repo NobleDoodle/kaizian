@@ -80,6 +80,8 @@
   "battlenet.removeProton": "ران‌تایم‌های GE-Proton دانلودشده توسط umu هم حذف شود؟",
   "battlenet.removeUmu": "umu-launcher هم حذف شود؟ فقط این فرمان از آن استفاده می‌کند.",
   "battlenet.wipePartial": "prefix ناقص پاک شود و از نو شروع شود؟",
+  "blur.disabled": "محوسازی غیرفعال شد",
+  "blur.enabled": "محوسازی فعال شد",
   "boot.notice.restoreFailed.body": "چیزی تغییر نکرد: %1",
   "boot.notice.restoreFailed.title": "بازیابی اسنپ‌شات ناموفق بود",
   "boot.notice.restored.body": "سیستم قبلی در \"Before restore\" در دسترس است",

@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animasyonlar Kapalı"
   },
+  "appearance.blur-on": {
+    "label": "Bulanıklık Açık"
+  },
+  "appearance.blur-off": {
+    "label": "Bulanıklık Kapalı"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Uyanık Kal"
   },

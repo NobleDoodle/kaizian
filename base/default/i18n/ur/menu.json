@@ -881,6 +881,12 @@
   "appearance.animations-off": {
     "label": "اینیمیشنز آف"
   },
+  "appearance.blur-on": {
+    "label": "دھندلاہٹ آن"
+  },
+  "appearance.blur-off": {
+    "label": "دھندلاہٹ آف"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "بیدار رہیں"
   },

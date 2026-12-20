@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animaatiot pois"
   },
+  "appearance.blur-on": {
+    "label": "Sumennus päällä"
+  },
+  "appearance.blur-off": {
+    "label": "Sumennus pois"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Pysy hereillä"
   },

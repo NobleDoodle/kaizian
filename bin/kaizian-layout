@@ -154,6 +154,8 @@ PRESETS = [
         },
         "dock": {"enabled": False, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 44, "showLauncher": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
+        # The menu opens centered on the bar, like Windows 11's Start.
+        "menuAlign": "bar",
     },
     {
         "id": "ubuntu",
@@ -163,9 +165,9 @@ PRESETS = [
             "position": "top",
             "compact": False,
             "centerAnchor": "kaizian.clock",
+            # The menu button is the dock's launcher alone, as Ubuntu's app grid button is.
             "layout": {
                 "left": [
-                    {"id": "kaizian.menu"},
                     {"id": "kaizian.msn-ctrl"},
                     {"id": "kaizian.workspace-layout"},
                 ],
@@ -193,7 +195,7 @@ PRESETS = [
                 ],
             },
         },
-        "dock": {"enabled": True, "position": "left", "mode": "panel", "visibility": "always", "iconSize": 42, "showLauncher": True},
+        "dock": {"enabled": True, "position": "left", "mode": "panel", "visibility": "always", "iconSize": 42, "showLauncher": True, "launcherAtEnd": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
     },
     {
@@ -431,6 +433,7 @@ def normalized_layout(raw):
             "visibility": vis if vis in ("always", "intellihide", "autohide") else "intellihide",
             "iconSize": icon_size,
             "showLauncher": dock.get("showLauncher", True) is not False,
+            "launcherAtEnd": dock.get("launcherAtEnd") is True,
             "onFloating": dock.get("onFloating") is True,
             "pinned": normalized_pinned(dock.get("pinned")),
         },
@@ -504,6 +507,17 @@ def write_shell_for_preset(spec):
     cur_icon_size = str(bar.get("iconSize", "compact")).strip().lower()
     bar["iconSize"] = cur_icon_size if cur_icon_size in ("compact", "medium", "large") else "compact"
     bar["centerAnchor"] = spec["bar"]["centerAnchor"]
+    # Where the Kaizian menu opens beside the bar (Settings > Bar > Kaizian menu):
+    # centered on the bar for a preset that says so, at the button for the rest.
+    menu = shell.get("menu") if isinstance(shell.get("menu"), dict) else {}
+    if spec.get("menuAlign") == "bar":
+        menu["align"] = "bar"
+    else:
+        menu.pop("align", None)
+    if menu:
+        shell["menu"] = menu
+    else:
+        shell.pop("menu", None)
     off = ai_off()
     bar["layout"], agents_place = bar_layout_for_ai(spec["bar"]["layout"], off)
     plugins = shell.setdefault("plugins", [])
@@ -589,6 +603,10 @@ def cmd_dock(field, value):
         if val not in ("true", "false"):
             sys.exit(2)
         d["showLauncher"] = (val == "true")
+    elif field == "launcher-at-end":
+        if val not in ("true", "false"):
+            sys.exit(2)
+        d["launcherAtEnd"] = (val == "true")
     else:
         print(f"kaizian-layout: unknown dock option '{field}'", file=sys.stderr)
         sys.exit(2)

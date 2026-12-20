@@ -15,7 +15,8 @@
 #   dropped intentionally not shipped on Kaizian
 #   none    nothing to install on Kaizian (in the image another way): counts as present
 #   deb     a package in Kaizian's own repository that the image leaves out: installed on
-#           demand from there (extras/build.sh builds it, debs/extras.list names it)
+#           demand from there (extras/build.sh builds it, debs/extras.list names it;
+#           Herdr comes with AI, kaizian-ai)
 #
 # Names are Debian package names where one package does it, otherwise Kaizian's own.
 # Upstream (Arch) names that third-party plugins may still ask for are translated by
@@ -79,7 +80,7 @@ greetd                         bp                  greetd
 grim                           apt                 grim
 gum                            apt                 gum
 gvfs-backends                  apt                 gvfs-backends
-herdr                          build                                               # 0.9.5, Rust (backports) + pinned Zig 0.16 as a build tool
+herdr                          deb                 herdr                           # 0.9.5, Rust (backports) + pinned Zig 0.16 as a build tool
 hype                           dropped                                             # not shipped on Kaizian
 hyprland                       bp                  hyprland                        # 0.55.2 (upstream pins 0.57.2): see patches/
 hyprland-guiutils              bp                  hyprland-guiutils

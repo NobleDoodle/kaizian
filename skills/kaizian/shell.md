@@ -25,7 +25,7 @@ Use the `kaizian bar` group to move and manage widgets:
 
 ```bash
 kaizian bar position [top|bottom|left|right]
-kaizian bar background [opaque|glassy|none|cycle]
+kaizian bar background [opaque|none|cycle]
 kaizian bar move kaizian.clock --section right
 kaizian bar put kaizian.keyboard-layout --after kaizian.clock   # Add a widget
 kaizian bar set kaizian.clock format "dddd h:mm AP"             # A widget's own option (here a 12-hour clock)
@@ -95,7 +95,7 @@ setting `idle.lock` to `600`.
 - The **lock screen** is Lockscreen Settings (`org.kaizian.lockscreen`, a clone of
   `kaizian.lock`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
   `kaizian-shell lock setDesign <id>`, and its page in Settings.
-- Other Kaizian plugins: `org.kaizian.runner` (Super tap), `kaizian.msn-ctrl` (mission
+- Other Kaizian plugins: `org.kaizian.runner` (Super+Space, or a Super tap after `kaizian menu keys swap`), `kaizian.msn-ctrl` (mission
   control), `org.kaizian.chroma` (app theming), `kaizian.localsend`.
 - Ids beginning `kaizian.` are reserved for Kaizian's own plugins (the built-ins and the
   packaged ones under `$KAIZIAN_PATH/plugins`); the shell rejects any other plugin that uses one.

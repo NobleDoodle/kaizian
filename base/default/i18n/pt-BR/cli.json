@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Remover também os runtimes GE-Proton baixados pelo umu?",
   "battlenet.removeUmu": "Remover também o umu-launcher? Ele só é usado por este comando.",
   "battlenet.wipePartial": "Limpar o prefixo parcial e começar do zero?",
+  "blur.disabled": "Desfoque desativado",
+  "blur.enabled": "Desfoque ativado",
   "boot.notice.restoreFailed.body": "Nada mudou: %1",
   "boot.notice.restoreFailed.title": "A restauração do instantâneo falhou",
   "boot.notice.restored.body": "Sistema antigo disponível em \"Antes da restauração\"",

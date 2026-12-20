@@ -843,6 +843,12 @@
   "appearance.animations-off": {
     "label": "অ্যানিমেশন বন্ধ"
   },
+  "appearance.blur-on": {
+    "label": "ব্লার চালু"
+  },
+  "appearance.blur-off": {
+    "label": "ব্লার বন্ধ"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "জেগে থাকুন"
   },

@@ -79,6 +79,8 @@
   "battlenet.removeProton": "Alih keluar juga runtimes GE-Proton yang dimuat turun oleh umu?",
   "battlenet.removeUmu": "Alih keluar juga umu-launcher? Ia hanya digunakan oleh perintah ini.",
   "battlenet.wipePartial": "Padam prefix separa dan mula dari awal?",
+  "blur.disabled": "Kabur dilumpuhkan",
+  "blur.enabled": "Kabur didayakan",
   "boot.notice.restoreFailed.body": "Tiada perubahan: %1",
   "boot.notice.restoreFailed.title": "Pemulihan syot kilat gagal",
   "boot.notice.restored.body": "Sistem lama tersedia di bawah \"Sebelum pemulihan\"",

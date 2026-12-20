@@ -843,6 +843,12 @@
   "appearance.animations-off": {
     "label": "انیمیشن خاموش"
   },
+  "appearance.blur-on": {
+    "label": "محوسازی روشن"
+  },
+  "appearance.blur-off": {
+    "label": "محوسازی خاموش"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "بیدار بمان"
   },

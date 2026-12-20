@@ -893,6 +893,12 @@
   "appearance.animations-off": {
     "label": "Animasi Nonaktif"
   },
+  "appearance.blur-on": {
+    "label": "Blur Aktif"
+  },
+  "appearance.blur-off": {
+    "label": "Blur Nonaktif"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Tetap Terjaga"
   },

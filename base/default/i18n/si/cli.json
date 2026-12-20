@@ -80,6 +80,8 @@
   "battlenet.removeProton": "umu විසින් බාගත කළ GE-Proton runtimes ද ඉවත් කරන්නද?",
   "battlenet.removeUmu": "umu-launcher ද ඉවත් කරන්නද? එය භාවිතා වන්නේ මෙම විධානයට පමණි.",
   "battlenet.wipePartial": "අර්ධ prefix එක මකා අලුතින් පටන් ගන්නද?",
+  "blur.disabled": "බොඳ කිරීම අක්‍රිය කළා",
+  "blur.enabled": "බොඳ කිරීම සක්‍රිය කළා",
   "boot.notice.restoreFailed.body": "කිසිවක් වෙනස් වුණේ නැත: %1",
   "boot.notice.restoreFailed.title": "ස්නැප්ෂොට් ප්‍රතිස්ථාපනය අසාර්ථකයි",
   "boot.notice.restored.body": "පැරණි පද්ධතිය \"Before restore\" යටතේ ලබා ගත හැක",

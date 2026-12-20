@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "애니메이션 끔"
   },
+  "appearance.blur-on": {
+    "label": "흐림 효과 켬"
+  },
+  "appearance.blur-off": {
+    "label": "흐림 효과 끔"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "깨어 있기"
   },

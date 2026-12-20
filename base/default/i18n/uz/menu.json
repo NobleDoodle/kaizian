@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Animatsiyalar oʻchiq"
   },
+  "appearance.blur-on": {
+    "label": "Xiralashtirish yoniq"
+  },
+  "appearance.blur-off": {
+    "label": "Xiralashtirish oʻchiq"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Uygʻoq turish"
   },

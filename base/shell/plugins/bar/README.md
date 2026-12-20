@@ -16,7 +16,7 @@ the shell for its whole session.
 
 The bar config lives under the `bar:` key of [`~/.config/kaizian/shell.json`](../../../docs/kaizian-shell.md#shelljson). Out of the box the shell uses [`config/kaizian/shell.json`](../../../config/kaizian/shell.json). Once you customize anything via the bar gestures, `kaizian bar ...`, or by editing shell.json directly, your file is canonical — there is no deep-merge.
 
-The bar is configured directly on the bar itself: drag empty bar space (or click-and-hold) to move the bar to another screen edge, double-left-click empty center-bar space to cycle the bar background from clear to glassy to opaque, and drag widgets to reorder them. The `kaizian bar position`, `kaizian bar background`, `kaizian bar move`, and `kaizian bar set` commands do the same from scripts. Enable or disable widgets with `kaizian plugin enable` and `kaizian plugin disable` (widget ids come from `kaizian plugin list`).
+The bar is configured directly on the bar itself: drag empty bar space (or click-and-hold) to move the bar to another screen edge, double-left-click empty center-bar space to switch the bar background between clear and opaque, and drag widgets to reorder them. The `kaizian bar position`, `kaizian bar background`, `kaizian bar move`, and `kaizian bar set` commands do the same from scripts. Enable or disable widgets with `kaizian plugin enable` and `kaizian plugin disable` (widget ids come from `kaizian plugin list`).
 
 Example `shell.json` (bar subtree only shown):
 

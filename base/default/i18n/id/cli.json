@@ -79,6 +79,8 @@
   "battlenet.removeProton": "Hapus juga runtime GE-Proton yang diunduh oleh umu?",
   "battlenet.removeUmu": "Hapus juga umu-launcher? Ini hanya digunakan oleh perintah ini.",
   "battlenet.wipePartial": "Hapus prefix parsial dan mulai dari awal?",
+  "blur.disabled": "Blur dinonaktifkan",
+  "blur.enabled": "Blur diaktifkan",
   "boot.notice.restoreFailed.body": "Tidak ada perubahan: %1",
   "boot.notice.restoreFailed.title": "Pemulihan snapshot gagal",
   "boot.notice.restored.body": "Sistem lama tersedia di \"Before restore\"",

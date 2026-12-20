@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "ปิดแอนิเมชัน"
   },
+  "appearance.blur-on": {
+    "label": "เปิดการเบลอ"
+  },
+  "appearance.blur-off": {
+    "label": "ปิดการเบลอ"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "ห้ามพักเครื่อง"
   },

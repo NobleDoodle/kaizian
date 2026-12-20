@@ -81,6 +81,8 @@
   "battlenet.removeProton": "Taip pat pašalinti umu atsisiųstas GE-Proton vykdymo aplinkas?",
   "battlenet.removeUmu": "Taip pat pašalinti umu-launcher? Jį naudoja tik ši komanda.",
   "battlenet.wipePartial": "Išvalyti dalinį prefiksą ir pradėti iš naujo?",
+  "blur.disabled": "Suliejimas išjungtas",
+  "blur.enabled": "Suliejimas įjungtas",
   "boot.notice.restoreFailed.body": "Niekas nepakeista: %1",
   "boot.notice.restoreFailed.title": "Nepavyko atkurti momentinės kopijos",
   "boot.notice.restored.body": "Senoji sistema pasiekiama skiltyje \"Before restore\"",

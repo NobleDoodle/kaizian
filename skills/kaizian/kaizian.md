@@ -94,7 +94,7 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 | Lockscreen Settings | The lock screen (plugin `org.kaizian.lockscreen`, a clone of `kaizian.lock`), Poster design by default | `kaizian-shell lock <call>`, `kaizian-shell lock status` |
 | Buoybar | The bar (`io.github.nobledoodle.buoybar`); `kaizian bar ...` edits its layout as usual | `shell.json` `bar` |
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
-| kaizian-runner | A tap of Super opens it (`org.kaizian.runner`) | `~/.config/hypr/kaizian-runner.lua` |
+| kaizian-runner | Super+Space opens it, a tap of Super the Kaizian menu; `kaizian menu keys swap` switches them (`org.kaizian.runner`) | `~/.config/kaizian/defaults/super-key`; keys of your own in `~/.config/hypr/kaizian-runner.lua` |
 | Workspaces (`kaizian.msn-ctrl`), Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/kaizian/plugins/` |
 | Welcome | The first-login walk through the default apps (browser, file manager, terminal, shell, editor, media player, image viewer, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
 | File managers | `kaizian default files [nautilus\|flea\|dolphin\|strata\|yazi]`: Nautilus is default; switches folder handler, `FileManager1`, file-chooser portal, `Super+Shift+F` and dock pin | `/usr/share/kaizian/bin/kaizian-default-files`, `/usr/share/kaizian/yazi-filemanager1` |

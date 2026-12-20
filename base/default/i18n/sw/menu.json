@@ -852,6 +852,12 @@
   "appearance.animations-off": {
     "label": "Zima uhuishaji"
   },
+  "appearance.blur-on": {
+    "label": "Washa ukungu"
+  },
+  "appearance.blur-off": {
+    "label": "Zima ukungu"
+  },
   "trigger.toggle.idle-lock-on": {
     "label": "Baki macho"
   },
