@@ -25,8 +25,12 @@ Item {
   readonly property bool barFloating: shellBarFloatingLoaded
     ? shellBarFloating
     : !(root.shell && root.shell.barConfig && root.shell.barConfig.floating === false)
-  property int floatGap: 7
-  property int floatBorderWidth: 2
+  // Hyprland's general:gaps_out and border_size, as the shell's Style reads
+  // them (base/shell/Commons/HyprLook.js, at start and after every config
+  // reload): the floating dock sits as far from the edge as a window does and
+  // wears a window's border width.
+  readonly property int floatGap: Style.hyprGapsOut
+  readonly property int floatBorderWidth: Style.borderSize
   // Hyprland's blur switch, as the shell reads it (it is a bool, which the int
   // parser below never matched, so the dock never saw blur on).
   readonly property bool blurEnabled: Style.blurEnabled
@@ -367,54 +371,6 @@ Item {
     }
   }
 
-  function applyHyprOption(raw, apply) {
-    try {
-      var json = JSON.parse(String(raw || "{}"))
-      var parts = String(json.css || "").match(/-?\d+(?:\.\d+)?/g) || []
-      var n = parts.length > 0 ? Number(parts[0]) : Number(json.int)
-      if (isFinite(n) && n >= 0) apply(Math.round(n))
-    } catch (_e) {
-    }
-  }
-
-  function refreshFloatGeometry() {
-    if (!floatGapProc.running) floatGapProc.running = true
-    if (!floatBorderProc.running) floatBorderProc.running = true
-  }
-
-  Process {
-    id: floatGapProc
-    command: ["hyprctl", "-j", "getoption", "general:gaps_out"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.applyHyprOption(text, function(n) { root.floatGap = n })
-    }
-  }
-
-  Process {
-    id: floatBorderProc
-    command: ["hyprctl", "-j", "getoption", "general:border_size"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.applyHyprOption(text, function(n) { root.floatBorderWidth = n })
-    }
-  }
-
-  Timer {
-    id: floatRefreshTimer
-    interval: 200
-    repeat: false
-    onTriggered: root.refreshFloatGeometry()
-  }
-
-  Connections {
-    target: Hyprland
-    function onRawEvent(event) {
-      if (event && String(event.name || "") === "configreloaded")
-        floatRefreshTimer.restart()
-    }
-  }
-
   function refreshIconIndex() {
     if (iconScan.running) return
     root.pendingIconIndex = ({})
@@ -458,7 +414,6 @@ Item {
 
   Component.onCompleted: {
     root.refreshIconIndex()
-    root.refreshFloatGeometry()
   }
 
   Process {

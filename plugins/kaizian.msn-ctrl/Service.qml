@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.Commons
 import "WindowModel.js" as WindowModel
 import "SwitcherModel.js" as SwitcherModel
 
@@ -221,44 +222,19 @@ Item {
   }
 
   // Hyprland's own window look, for the Alt-Tab switcher: the active and
-  // inactive window opacity and whether blur is on. Read at start, after every
-  // config reload, and whenever the switcher opens, so a value changed with
-  // `hyprctl keyword` or from Settings is followed without a reload. (The
-  // corner radius comes from the shell's Style, which tracks
-  // decoration:rounding the same way.)
-  property var hyprLook: SwitcherModel.DEFAULT_LOOK
-  property bool lookQueued: false
+  // inactive window opacity and whether blur is on. The shell's Style reads
+  // them (base/shell/Commons/HyprLook.js) at start and after every config
+  // reload; the switcher asks it again whenever it opens, so a value changed
+  // with `hyprctl eval` or from Settings is followed without a reload. (The
+  // corner radius is Style's too.)
+  readonly property var hyprLook: ({
+    activeOpacity: Style.activeOpacity,
+    inactiveOpacity: Style.inactiveOpacity,
+    blur: Style.blurEnabled
+  })
 
   function refreshLook() {
-    if (root.shuttingDown) return
-    if (lookProcess.running) {
-      root.lookQueued = true
-      return
-    }
-    root.lookQueued = false
-    lookProcess.running = true
-  }
-
-  Process {
-    id: lookProcess
-    command: root.trusted(["hyprctl", "-j", "--batch",
-      "getoption decoration:active_opacity ; getoption decoration:inactive_opacity ; getoption decoration:blur:enabled"])
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: {
-        var next = SwitcherModel.parseHyprLook(text, root.hyprLook)
-        if (JSON.stringify(next) !== JSON.stringify(root.hyprLook)) root.hyprLook = next
-      }
-    }
-    onExited: if (root.lookQueued) root.refreshLook()
-  }
-
-  // Hyprland announces a reload before every option has settled.
-  Timer {
-    id: lookTimer
-    interval: 200
-    repeat: false
-    onTriggered: root.refreshLook()
+    if (!root.shuttingDown) Style.refresh()
   }
 
   // Alt-Tab's two switches ("Only this workspace", "Scratchpad windows") are
@@ -419,7 +395,6 @@ Item {
       if (name === "configreloaded") {
         root.queueApply()
         root.queueKeep()
-        lookTimer.restart()
       }
       // Quickshell credits a workspace switch to the focused monitor and does
       // not follow a workspace that changes monitor or number: ask Hyprland.
@@ -434,7 +409,6 @@ Item {
 
   Component.onCompleted: {
     root.queueApply()
-    root.refreshLook()
   }
 
   FileView {
@@ -546,8 +520,6 @@ Item {
     root.shuttingDown = true
     applyTimer.stop()
     keepTimer.stop()
-    lookTimer.stop()
-    if (lookProcess.running) lookProcess.running = false
     if (keepProcess.running) keepProcess.running = false
     if (removeGestureProcess.running) removeGestureProcess.running = false
     if (applyProcess.running) applyProcess.running = false
