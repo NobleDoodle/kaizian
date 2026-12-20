@@ -190,6 +190,35 @@ echo 'o.workspace_mode({ default = "floating" })' >"$T/home/.local/state/kaizian
 is "a floating default stays" 'o.workspace_mode({ default = "floating" })' "$(follow scrolling)"
 rm -rf "$T/home/.local/state/kaizian/workspace-layouts"
 
+echo "== System Layout: saved layouts"
+# The real kaizian-layout in the scratch HOME; the window mode in a file instead of Hyprland.
+ln -s "$APP/../../bin/kaizian-layout" "$T/bin/kaizian-layout"
+stub kaizian-hyprland-workspace-layout-default "if ((\$#)); then echo \"\$1\" >'$T/wsmode'; else cat '$T/wsmode' 2>/dev/null || echo dwindle; fi"
+saved_dir="$T/home/.config/kaizian/layouts"
+om layout apply macos
+om layout save 'Desk' >/dev/null 2>&1
+is "save writes the layout" '["Desk","macos"]' "$(jq -c '[.name, .preset]' "$saved_dir/desk.json")"
+is "and it is the active one" '["saved","desk"]' "$(om state systemLayout | jq -c '.systemLayout.active | [.kind, .id]')"
+is "the cards' list" '[["desk","Desk","macOS"]]' "$(om state systemLayout | jq -c '[.systemLayout.saved[] | [.id, .name, .presetName]]')"
+om layout save 'desk' >/dev/null 2>"$T/err"; rc=$?
+is "an existing name is refused without --force" "1 yes" "$rc $(grep -q -- '--force' "$T/err" && echo yes)"
+om layout save 'desk' --force >/dev/null 2>&1; is "--force replaces it" "0 desk" "$? $(jq -r .name "$saved_dir/desk.json")"
+om layout save 'desk' --bogus >/dev/null 2>&1; is "anything else after the name is refused" 1 "$?"
+for bad in "" "macOS" "!!!"; do
+  om layout save "$bad" >/dev/null 2>&1; is "the name '$bad' is refused" 1 "$?"
+done
+om layout window-mode scrolling >/dev/null 2>&1
+om layout apply win11
+is "a preset replaces it" '["preset","win11"]' "$(om state systemLayout | jq -c '.systemLayout.active | [.kind, .id]')"
+om layout load desk >/dev/null 2>&1; is "load puts it back" "0 top" "$? $(jq -r .bar.position "$T/home/.config/kaizian/shell.json")"
+is "the window mode with it" dwindle "$(cat "$T/wsmode")"
+om layout rename desk 'Den' >/dev/null 2>&1; is "rename" "0 den" "$? $(om state systemLayout | jq -r '.systemLayout.active.id')"
+om layout rename den >/dev/null 2>&1; is "rename needs two names" 1 "$?"
+om layout delete den >/dev/null 2>&1; is "delete" "0 []" "$? $(om state systemLayout | jq -c '.systemLayout.saved')"
+om layout delete den >/dev/null 2>&1; is "deleting it again fails" 1 "$?"
+om layout load den >/dev/null 2>&1; is "so does loading it" 1 "$?"
+rm -rf "$T/home/.config/kaizian" "$T/home/.local/state/kaizian" "$T/wsmode" "$T/bin/kaizian-layout" "$T/bin/kaizian-hyprland-workspace-layout-default"
+
 echo "== Wi-Fi list on Debian 13's NetworkManager"
 # nmcli 1.52 has no BAND field and fails the whole list when it is asked for; the band
 # comes from FREQ. A stand-in that answers as 1.52 does, iw left out.

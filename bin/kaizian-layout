@@ -1,8 +1,8 @@
 #!/bin/bash
-# kaizian:summary=Show or change the layout preset, dock, taskbar and window mode
-# kaizian:args=[state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>]
-# kaizian-layout — Manage Zorin-style System Layout presets, Kaizian Dock,
-# taskbar bar mode, and default Hyprland window mode.
+# kaizian:summary=Show or change the layout preset, saved layouts, dock, taskbar and window mode
+# kaizian:args=[state|current|apply <preset>|save <name> [--force]|load <name>|saved|delete <name>|rename <old> <new>|dock <k> [<v>]|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>]
+# kaizian-layout — Manage Zorin-style System Layout presets, the user's saved layouts
+# (~/.config/kaizian/layouts), Kaizian Dock, taskbar bar mode, and default Hyprland window mode.
 set -euo pipefail
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian"
@@ -11,11 +11,15 @@ SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/shell.json"
 
 exec python3 - "$LAYOUT_FILE" "$SHELL_JSON" "$@" <<'PY'
 import copy
+import datetime
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 layout_path = sys.argv[1]
 shell_path = sys.argv[2]
@@ -536,9 +540,10 @@ def cmd_state():
     lay = normalized_layout(read_json(layout_path, {}))
     shell = read_json(shell_path, {})
     bar = shell.get("bar") if isinstance(shell.get("bar"), dict) else {}
+    live = live_config()
     doc = {
         "preset": lay["preset"],
-        "windowMode": current_window_mode(),
+        "windowMode": live["windowMode"],
         "dock": lay["dock"],
         "taskbar": lay["taskbar"],
         "bar": {
@@ -552,6 +557,11 @@ def cmd_state():
             "iconSize": str(bar.get("iconSize", "compact")).strip().lower() if str(bar.get("iconSize", "compact")).strip().lower() in ("compact", "medium", "large") else "compact",
         },
         "presets": [{"id": p["id"], "name": p["name"], "tagline": p["tagline"]} for p in PRESETS],
+        "titleBar": title_bar_state(),
+        # What is on screen: a preset, the saved layout last loaded or saved (until something
+        # changes), or "custom"; and the saved layouts, for Settings' cards.
+        "active": active_layout(live),
+        "saved": saved_list(),
     }
     print(json.dumps(doc))
 
@@ -676,6 +686,18 @@ def cmd_bar(field, value):
     atomic_write_json(shell_path, shell)
 
 
+# Title bar buttons (Settings > Windows), owned by the title bar work: where they sit, how they
+# look and which are shown. `state` reports them, a saved layout keeps them and loading one puts
+# them back. Both take and give {"corner", "style", "buttons"}; missing or unknown keys are
+# ignored, and an empty dict changes nothing.
+def title_bar_state():
+    return {}
+
+
+def apply_title_bar(cfg):
+    return None
+
+
 def cmd_window_mode(mode):
     m = str(mode or "").strip().lower()
     if m not in ("dwindle", "floating", "scrolling"):
@@ -684,11 +706,482 @@ def cmd_window_mode(mode):
     subprocess.run(["kaizian-hyprland-workspace-layout-default", m], check=True)
 
 
+# ---------------------------------------------------------------- saved layouts
+#
+# A saved layout is the user's own configuration under a name: one file each in
+# ~/.config/kaizian/layouts/<slug>.json, with a `version` so later fields can be added. It holds
+# the preset it started from, the bar (position, style, icon size and every widget entry in
+# order, Pockets and widget options included), where the menu opens, the dock with its pins, the
+# taskbar, the default window mode and the title bar buttons. Not the theme, wallpaper or fonts.
+LAYOUTS_DIR = os.path.join(os.path.dirname(shell_path), "layouts")
+SAVED_VERSION = 1
+NAME_MAX = 48
+BAR_SECTIONS = ("left", "centerBegin", "center", "centerEnd", "right")
+BAR_POSITIONS = ("top", "bottom", "left", "right")
+BAR_ICON_SIZES = ("compact", "medium", "large")
+WINDOW_MODES = ("dwindle", "floating", "scrolling")
+
+
+def fail(message, code=1):
+    print(f"kaizian-layout: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def widget_id(entry):
+    if isinstance(entry, str):
+        return entry.strip()
+    if isinstance(entry, dict):
+        return str(entry.get("id") or "").strip()
+    return ""
+
+
+def pocket_members(entry):
+    members = entry.get("members") if isinstance(entry, dict) else None
+    if isinstance(members, str):
+        members = members.split(",")
+    if not isinstance(members, list):
+        return []
+    return [str(m).strip() for m in members if str(m).strip()]
+
+
+def bar_icon_size(bar):
+    size = str(bar.get("iconSize", "compact")).strip().lower()
+    return size if size in BAR_ICON_SIZES else "compact"
+
+
+def bar_sections(layout):
+    layout = layout if isinstance(layout, dict) else {}
+    return {sec: copy.deepcopy([w for w in layout.get(sec, []) if widget_id(w)])
+            if isinstance(layout.get(sec), list) else [] for sec in BAR_SECTIONS}
+
+
+def live_config():
+    """The configuration on screen, in the shape a saved layout keeps."""
+    lay = normalized_layout(read_json(layout_path, {}))
+    shell = read_json(shell_path, {})
+    bar = shell.get("bar") if isinstance(shell.get("bar"), dict) else {}
+    menu = shell.get("menu") if isinstance(shell.get("menu"), dict) else {}
+    tb = title_bar_state()
+    return {
+        "preset": lay["preset"],
+        "bar": {
+            "position": str(bar.get("position", "top")).strip().lower(),
+            "compact": bar.get("compact") is True,
+            "floating": bar.get("floating", True) is not False,
+            "iconSize": bar_icon_size(bar),
+            "centerAnchor": str(bar.get("centerAnchor", "")),
+            "layout": bar_sections(bar.get("layout")),
+        },
+        "menu": {"align": "bar" if menu.get("align") == "bar" else "button"},
+        "dock": lay["dock"],
+        "taskbar": lay["taskbar"],
+        "windowMode": current_window_mode(),
+        "titleBar": tb if isinstance(tb, dict) else {},
+    }
+
+
+def fingerprint(cfg):
+    keep = {k: cfg.get(k) for k in ("bar", "menu", "dock", "taskbar", "windowMode", "titleBar")}
+    return hashlib.sha256(json.dumps(keep, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def structure(layout):
+    """A bar's arrangement: widget ids in order and what each Pocket holds, not widget options."""
+    return {sec: [(widget_id(w), tuple(pocket_members(w))) for w in (layout.get(sec) or [])]
+            for sec in BAR_SECTIONS}
+
+
+def matches_preset(live, spec, off):
+    bar, sbar = live["bar"], spec["bar"]
+    if (bar["position"], bar["compact"], bar["centerAnchor"]) != (sbar["position"], sbar["compact"], sbar["centerAnchor"]):
+        return False
+    expected, _ = bar_layout_for_ai(sbar["layout"], off)
+    if structure(bar["layout"]) != structure(bar_sections(expected)):
+        return False
+    if live["menu"]["align"] != ("bar" if spec.get("menuAlign") == "bar" else "button"):
+        return False
+    dock, sdock = live["dock"], spec["dock"]
+    for key in ("enabled", "position", "mode", "visibility", "iconSize", "showLauncher"):
+        if dock[key] != sdock[key]:
+            return False
+    if dock["launcherAtEnd"] != (sdock.get("launcherAtEnd") is True):
+        return False
+    if (live["taskbar"]["showLabels"], live["taskbar"]["iconSize"]) != (spec["taskbar"]["showLabels"], spec["taskbar"]["iconSize"]):
+        return False
+    # A preset that places the title bar buttons: their corner and style, never which are shown.
+    stb, tb = spec.get("titleBar"), live["titleBar"]
+    if isinstance(stb, dict) and tb:
+        for key in ("corner", "style"):
+            if key in stb and key in tb and stb[key] != tb[key]:
+                return False
+    return True
+
+
+def saved_path(slug):
+    return os.path.join(LAYOUTS_DIR, slug + ".json")
+
+
+def slug_for(name):
+    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")[:64].strip("-")
+
+
+def checked_name(raw):
+    """(name, slug) for a new name, or exit 2 saying what is wrong with it."""
+    name = " ".join(str(raw or "").split())
+    if not name:
+        fail("a layout needs a name", 2)
+    if len(name) > NAME_MAX:
+        fail(f"'{name}' is longer than {NAME_MAX} characters", 2)
+    if any(unicodedata.category(c).startswith("C") for c in name):
+        fail("a layout's name cannot hold control characters", 2)
+    slug = slug_for(name)
+    if not slug:
+        fail(f"'{name}' needs at least one letter or digit", 2)
+    if slug in PRESET_MAP or name.casefold() in (p["name"].casefold() for p in PRESETS):
+        fail(f"'{name}' is the name of a preset; choose another", 2)
+    return name, slug
+
+
+def find_saved(raw):
+    """(slug, path) of an existing saved layout, by its name or its slug."""
+    slug = slug_for(" ".join(str(raw or "").split()))
+    path = saved_path(slug) if slug else ""
+    if not slug or not os.path.isfile(path):
+        fail(f"no saved layout named '{raw}'")
+    return slug, path
+
+
+def read_saved(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("bar"), dict):
+        return None
+    return data
+
+
+def installed_widget_ids():
+    """Every plugin and bar widget id with a manifest on disk, or None when none can be found
+    (then nothing is taken for missing)."""
+    kaizian_path = os.environ.get("KAIZIAN_PATH") or "/usr/share/kaizian"
+    config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+    roots = [os.path.join(kaizian_path, "shell", "plugins"), os.path.join(kaizian_path, "plugins"),
+             os.path.join(config_home, "kaizian", "plugins")]
+    ids = set()
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        base = root.rstrip(os.sep).count(os.sep)
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=True):
+            if dirpath.count(os.sep) - base >= 3:
+                dirnames[:] = []
+            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+            for fn in filenames:
+                if fn != "manifest.json" and not fn.endswith(".manifest.json"):
+                    continue
+                data = read_json(os.path.join(dirpath, fn), {})
+                if isinstance(data.get("id"), str) and data["id"].strip():
+                    ids.add(data["id"].strip())
+    return ids or None
+
+
+def missing_widgets(layout, installed):
+    if installed is None:
+        return []
+    out = []
+    for sec in BAR_SECTIONS:
+        for w in (layout.get(sec) or []) if isinstance(layout, dict) else []:
+            wid = widget_id(w)
+            if wid and wid not in installed and wid not in out:
+                out.append(wid)
+    return out
+
+
+def with_agents_back(layout):
+    """With AI off the Agents widget is off the bar and its place is in the marker: a layout
+    saved then keeps it there, so loading it with AI on shows it again."""
+    if not ai_off() or any(widget_id(w) == AGENTS_WIDGET for sec in BAR_SECTIONS for w in layout[sec]):
+        return layout
+    try:
+        with open(AI_OFF_MARKER, "r", encoding="utf-8") as f:
+            place = json.loads(f.read() or "{}")
+    except (OSError, ValueError):
+        return layout
+    sec = place.get("section") if isinstance(place, dict) else None
+    if sec not in BAR_SECTIONS:
+        return layout
+    try:
+        index = max(0, min(len(layout[sec]), int(place.get("index", len(layout[sec])))))
+    except (TypeError, ValueError):
+        index = len(layout[sec])
+    layout[sec].insert(index, {"id": AGENTS_WIDGET})
+    return layout
+
+
+def mark_loaded(slug):
+    """Remember which saved layout is on screen, and what it looked like, so it reads as the
+    current one until something changes. Any other write to layout.json drops it."""
+    raw = read_json(layout_path, {})
+    raw = dict(normalized_layout(raw))
+    if slug:
+        raw["loaded"] = {"slug": slug, "fingerprint": fingerprint(live_config())}
+    atomic_write_json(layout_path, raw)
+
+
+def active_layout(live=None):
+    live = live or live_config()
+    raw = read_json(layout_path, {})
+    loaded = raw.get("loaded") if isinstance(raw.get("loaded"), dict) else {}
+    slug = str(loaded.get("slug") or "")
+    if slug and os.path.isfile(saved_path(slug)) and loaded.get("fingerprint") == fingerprint(live):
+        return {"kind": "saved", "id": slug}
+    off = ai_off()
+    order = [live["preset"]] + [p["id"] for p in PRESETS if p["id"] != live["preset"]]
+    for pid in order:
+        if matches_preset(live, PRESET_MAP[pid], off):
+            return {"kind": "preset", "id": pid}
+    return {"kind": "custom", "id": ""}
+
+
+def saved_list():
+    try:
+        names = sorted(n for n in os.listdir(LAYOUTS_DIR) if n.endswith(".json") and not n.startswith("."))
+    except OSError:
+        return []
+    installed = installed_widget_ids()
+    out = []
+    for fn in names:
+        slug = fn[:-5]
+        if slug_for(slug) != slug:
+            continue
+        data = read_saved(os.path.join(LAYOUTS_DIR, fn))
+        if data is None:
+            out.append({"id": slug, "name": slug, "broken": True})
+            continue
+        bar = data["bar"]
+        layout = bar_sections(bar.get("layout"))
+        dock = normalized_layout({"dock": data.get("dock")})["dock"]
+        taskbar = normalized_layout({"taskbar": data.get("taskbar")})["taskbar"]
+        preset = str(data.get("preset") or "")
+        out.append({
+            "id": slug,
+            "name": " ".join(str(data.get("name") or slug).split())[:NAME_MAX] or slug,
+            "savedAt": str(data.get("savedAt") or ""),
+            "preset": preset if preset in PRESET_MAP else "",
+            "presetName": PRESET_MAP[preset]["name"] if preset in PRESET_MAP else "",
+            "bar": {
+                "position": str(bar.get("position", "top")),
+                "compact": bar.get("compact") is True,
+                "floating": bar.get("floating", True) is not False,
+                "taskbar": any(widget_id(w) == "org.kaizian.dock" for sec in BAR_SECTIONS for w in layout[sec]),
+            },
+            "dock": {k: dock[k] for k in ("enabled", "position", "mode", "onFloating")},
+            "taskbar": {"showLabels": taskbar["showLabels"]},
+            "windowMode": str(data.get("windowMode") or ""),
+            "missing": missing_widgets(layout, installed),
+            "broken": False,
+        })
+    out.sort(key=lambda s: (s["name"].casefold(), s["id"]))
+    return out
+
+
+def ask_replace(name):
+    """Asks on the terminal, when there is one; anything else has to say --force."""
+    if not (os.isatty(1) and os.isatty(2)):
+        return False
+    try:
+        with open("/dev/tty", "r+", encoding="utf-8") as tty:
+            tty.write(f"A layout named '{name}' is saved already. Replace it? [y/N] ")
+            tty.flush()
+            return tty.readline().strip().lower() in ("y", "yes")
+    except OSError:
+        return False
+
+
+def now_iso():
+    return datetime.datetime.now().astimezone().replace(microsecond=0).isoformat()
+
+
+def cmd_save(raw_name, force):
+    name, slug = checked_name(raw_name)
+    path = saved_path(slug)
+    if os.path.exists(path) and not force:
+        old = read_saved(path)
+        shown = str((old or {}).get("name") or name)
+        if not ask_replace(shown):
+            fail(f"a layout named '{shown}' is saved already; add --force to replace it", 3)
+    live = live_config()
+    live["bar"]["layout"] = with_agents_back(live["bar"]["layout"])
+    doc = {"version": SAVED_VERSION, "name": name, "savedAt": now_iso()}
+    doc.update(live)
+    atomic_write_json(path, doc)
+    mark_loaded(slug)
+    print(slug)
+
+
+def cmd_load(raw):
+    slug, path = find_saved(raw)
+    data = read_saved(path)
+    if data is None:
+        fail(f"the saved layout '{raw}' cannot be read ({path})")
+    try:
+        version = int(data.get("version", 1))
+    except (TypeError, ValueError):
+        version = 1
+    if version > SAVED_VERSION:
+        print(f"kaizian-layout: '{raw}' was saved by a newer Kaizian; what this one knows of it is loaded",
+              file=sys.stderr)
+
+    # Everything is worked out before anything is written.
+    sbar = data["bar"]
+    installed = installed_widget_ids()
+    layout = bar_sections(sbar.get("layout"))
+    skipped = missing_widgets(layout, installed)
+    if skipped:
+        for sec in BAR_SECTIONS:
+            kept = []
+            for w in layout[sec]:
+                if widget_id(w) in skipped:
+                    continue
+                if isinstance(w, dict) and "members" in w:
+                    w["members"] = [m for m in pocket_members(w) if m not in skipped]
+                kept.append(w)
+            layout[sec] = kept
+    off = ai_off()
+    layout, agents_place = bar_layout_for_ai(layout, off)
+    on_bar = {widget_id(w) for sec in BAR_SECTIONS for w in layout[sec]}
+
+    cur = normalized_layout(read_json(layout_path, {}))
+    preset = str(data.get("preset") or "").strip().lower()
+    saved = normalized_layout({
+        "preset": preset if preset in PRESET_MAP else cur["preset"],
+        "dock": data.get("dock") if isinstance(data.get("dock"), dict) else cur["dock"],
+        "taskbar": data.get("taskbar") if isinstance(data.get("taskbar"), dict) else cur["taskbar"],
+    })
+
+    shell = read_json(shell_path, {"version": 1})
+    shell.pop("dock", None)
+    bar = shell.get("bar") if isinstance(shell.get("bar"), dict) else {}
+    shell["bar"] = bar
+    if not bar.get("id"):
+        bar["id"] = "io.github.nobledoodle.buoybar"
+    pos = str(sbar.get("position", "")).strip().lower()
+    if pos in BAR_POSITIONS:
+        bar["position"] = pos
+    bar["compact"] = sbar.get("compact") is True
+    bar["floating"] = True if bar["compact"] else sbar.get("floating", True) is not False
+    bar["iconSize"] = bar_icon_size(sbar)
+    anchor = str(sbar.get("centerAnchor", ""))
+    bar["centerAnchor"] = anchor if anchor in on_bar else ""
+    bar["layout"] = layout
+    menu = shell.get("menu") if isinstance(shell.get("menu"), dict) else {}
+    smenu = data.get("menu") if isinstance(data.get("menu"), dict) else {}
+    if smenu.get("align") == "bar":
+        menu["align"] = "bar"
+    else:
+        menu.pop("align", None)
+    if menu:
+        shell["menu"] = menu
+    else:
+        shell.pop("menu", None)
+    plugins = shell.get("plugins") if isinstance(shell.get("plugins"), list) else []
+    shell["plugins"] = plugins
+    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
+        if not any(isinstance(p, dict) and p.get("id") == pid for p in plugins):
+            plugins.append({"id": pid})
+
+    atomic_write_json(layout_path, saved)
+    atomic_write_json(shell_path, shell)
+    if off:
+        remember_agents_place(agents_place)
+
+    mode = str(data.get("windowMode") or "").strip().lower()
+    if mode in WINDOW_MODES and mode != current_window_mode():
+        try:
+            subprocess.run(["kaizian-hyprland-workspace-layout-default", mode], check=True,
+                           stdout=subprocess.DEVNULL, timeout=10)
+        except Exception:
+            print(f"kaizian-layout: the window mode stays as it is ({mode} could not be set)", file=sys.stderr)
+    tb = data.get("titleBar")
+    if isinstance(tb, dict) and tb:
+        try:
+            apply_title_bar(tb)
+        except Exception as err:
+            print(f"kaizian-layout: the title bar buttons stay as they are ({err})", file=sys.stderr)
+
+    mark_loaded(slug)
+    if skipped:
+        print("kaizian-layout: not installed, left off the bar: " + ", ".join(skipped), file=sys.stderr)
+
+
+def cmd_delete(raw):
+    slug, path = find_saved(raw)
+    os.unlink(path)
+    raw_layout = read_json(layout_path, {})
+    loaded = raw_layout.get("loaded") if isinstance(raw_layout.get("loaded"), dict) else {}
+    if loaded.get("slug") == slug:
+        mark_loaded("")
+
+
+def cmd_rename(old_raw, new_raw):
+    slug, path = find_saved(old_raw)
+    name, new_slug = checked_name(new_raw)
+    new_path = saved_path(new_slug)
+    if new_slug != slug and os.path.exists(new_path):
+        fail(f"a layout named '{name}' is saved already", 3)
+    data = read_saved(path)
+    if data is None:
+        fail(f"the saved layout '{old_raw}' cannot be read ({path})")
+    data["name"] = name
+    atomic_write_json(new_path, data)
+    if new_slug != slug:
+        os.unlink(path)
+        raw_layout = read_json(layout_path, {})
+        loaded = raw_layout.get("loaded") if isinstance(raw_layout.get("loaded"), dict) else {}
+        if loaded.get("slug") == slug:
+            raw_layout["loaded"] = dict(loaded, slug=new_slug)
+            atomic_write_json(layout_path, raw_layout)
+    print(new_slug)
+
+
+def cmd_saved(menu_rows):
+    items = saved_list()
+    if not menu_rows:
+        print(json.dumps(items, ensure_ascii=False))
+        return
+    # The System Menu's provider rows: label, value, and the value that is current.
+    active = active_layout()
+    current = active["id"] if active["kind"] == "saved" else ""
+    for item in items:
+        if not item["broken"]:
+            print(f"{item['name']}\t{item['id']}\t{current}")
+
+
 sub = args[0] if args else "state"
 if sub == "state":
     cmd_state()
 elif sub == "current":
-    print(normalized_layout(read_json(layout_path, {}))["preset"])
+    # The System Menu checks the preset rows against this: a preset's id, saved:<slug>, or custom.
+    active = active_layout()
+    print(active["id"] if active["kind"] == "preset" else ("saved:" + active["id"]) if active["kind"] == "saved" else "custom")
+elif sub == "save" and len(args) in (2, 3) and (len(args) == 2 or "--force" in args[1:]):
+    rest = [a for a in args[1:] if a != "--force"]
+    if len(rest) != 1:
+        fail("usage: kaizian-layout save <name> [--force]", 2)
+    cmd_save(rest[0], force=len(rest) != len(args) - 1)
+elif sub == "load" and len(args) == 2:
+    cmd_load(args[1])
+elif sub == "saved" and len(args) == 1:
+    cmd_saved(False)
+elif sub == "saved" and len(args) == 2 and args[1] == "--menu":
+    cmd_saved(True)
+elif sub == "delete" and len(args) == 2:
+    cmd_delete(args[1])
+elif sub == "rename" and len(args) == 3:
+    cmd_rename(args[1], args[2])
 elif sub == "apply" and len(args) == 2:
     cmd_apply(args[1])
 elif sub == "dock" and len(args) == 2:
@@ -710,6 +1203,6 @@ elif sub == "unpin" and len(args) == 2:
 elif sub == "window-mode" and len(args) == 2:
     cmd_window_mode(args[1])
 else:
-    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>>", file=sys.stderr)
+    print("Usage: kaizian-layout <state|current|apply <preset>|save <name> [--force]|load <name>|saved [--menu]|delete <name>|rename <old> <new>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>>", file=sys.stderr)
     sys.exit(2)
 PY
