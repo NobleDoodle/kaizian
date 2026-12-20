@@ -1,6 +1,6 @@
 #!/bin/bash
 # kaizian:summary=Show or change the layout preset, saved layouts, dock, taskbar, window mode and title bar buttons
-# kaizian:args=[state|current|apply <preset>|save <name> [--force]|load <name>|saved|delete <name>|rename <old> <new>|dock <k> [<v>]|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode>|titlebar <k> <v>]
+# kaizian:args=[state|current|apply <preset>|save <name> [--force]|load <name>|saved|delete <name>|rename <old> <new>|dock <k> [<v>]|taskbar <k> <v>|bar <k> <v>|pin <id>|unpin <id>|window-mode <mode> [--all]|titlebar <k> <v>]
 # kaizian-layout — Manage Zorin-style System Layout presets, the user's saved layouts
 # (~/.config/kaizian/layouts), Kaizian Dock, taskbar bar mode, default Hyprland window mode,
 # and the title bar buttons' corner, style and colors (kept in Settings' store).
@@ -775,12 +775,16 @@ def apply_title_bar(cfg):
     return None
 
 
-def cmd_window_mode(mode):
+# The default window mode. With every_workspace (--all: Welcome's window behavior) every
+# workspace takes it at once, its windows rearranged; without, workspaces with windows keep
+# the mode they have and only the others follow (Settings > System Layout, for now).
+def cmd_window_mode(mode, every_workspace=False):
     m = str(mode or "").strip().lower()
     if m not in ("dwindle", "floating", "scrolling"):
         print(f"kaizian-layout: expected dwindle|floating|scrolling, got '{mode}'", file=sys.stderr)
         sys.exit(2)
-    subprocess.run(["kaizian-hyprland-workspace-layout-default", m], check=True)
+    cmd = ["kaizian-hyprland-workspace-layout-default"] + (["--all"] if every_workspace else []) + [m]
+    subprocess.run(cmd, check=True)
 
 
 # ---------------------------------------------------------------- saved layouts
@@ -1176,10 +1180,13 @@ def cmd_load(raw):
     if off:
         remember_agents_place(agents_place)
 
+    # The layout's window mode is every workspace's, as Welcome's window behavior is: one
+    # saved with Floating floats them all, even when Floating is the default already and only
+    # some workspaces have a mode of their own.
     mode = str(data.get("windowMode") or "").strip().lower()
-    if mode in WINDOW_MODES and mode != current_window_mode():
+    if mode in WINDOW_MODES:
         try:
-            subprocess.run(["kaizian-hyprland-workspace-layout-default", mode], check=True,
+            subprocess.run(["kaizian-hyprland-workspace-layout-default", "--all", mode], check=True,
                            stdout=subprocess.DEVNULL, timeout=10)
         except Exception:
             print(f"kaizian-layout: the window mode stays as it is ({mode} could not be set)", file=sys.stderr)
@@ -1280,6 +1287,8 @@ elif sub == "unpin" and len(args) == 2:
     cmd_pin(args[1], add=False)
 elif sub == "window-mode" and len(args) == 2:
     cmd_window_mode(args[1])
+elif sub == "window-mode" and len(args) == 3 and "--all" in args[1:]:
+    cmd_window_mode(args[2] if args[1] == "--all" else args[1], every_workspace=True)
 elif sub == "titlebar" and len(args) == 3:
     try:
         set_title_bar(args[1], args[2])
@@ -1287,6 +1296,6 @@ elif sub == "titlebar" and len(args) == 3:
         print(f"kaizian-layout: {e}", file=sys.stderr)
         sys.exit(2)
 else:
-    print("Usage: kaizian-layout <state|current|apply <preset>|save <name> [--force]|load <name>|saved [--menu]|delete <name>|rename <old> <new>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>|titlebar <corner|style|colors|buttons> <v>>", file=sys.stderr)
+    print("Usage: kaizian-layout <state|current|apply <preset>|save <name> [--force]|load <name>|saved [--menu]|delete <name>|rename <old> <new>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling> [--all]|titlebar <corner|style|colors|buttons> <v>>", file=sys.stderr)
     sys.exit(2)
 PY

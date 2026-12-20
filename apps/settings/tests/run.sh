@@ -210,7 +210,7 @@ rm -rf "$T/home/.local/state/kaizian/workspace-layouts"
 echo "== System Layout: saved layouts"
 # The real kaizian-layout in the scratch HOME; the window mode in a file instead of Hyprland.
 ln -s "$APP/../../bin/kaizian-layout" "$T/bin/kaizian-layout"
-stub kaizian-hyprland-workspace-layout-default "if ((\$#)); then echo \"\$1\" >'$T/wsmode'; else cat '$T/wsmode' 2>/dev/null || echo dwindle; fi"
+stub kaizian-hyprland-workspace-layout-default "if ((\$#)); then echo \"\${@: -1}\" >'$T/wsmode'; echo \"\$*\" >'$T/wsmode-call'; else cat '$T/wsmode' 2>/dev/null || echo dwindle; fi"
 saved_dir="$T/home/.config/kaizian/layouts"
 om layout apply macos
 om layout save 'Desk' >/dev/null 2>&1
@@ -229,6 +229,16 @@ om layout apply win11
 is "a preset replaces it" '["preset","win11"]' "$(om state systemLayout | jq -c '.systemLayout.active | [.kind, .id]')"
 om layout load desk >/dev/null 2>&1; is "load puts it back" "0 top" "$? $(jq -r .bar.position "$T/home/.config/kaizian/shell.json")"
 is "the window mode with it" dwindle "$(cat "$T/wsmode")"
+is "to every workspace" "--all dwindle" "$(cat "$T/wsmode-call")"
+om layout window-mode floating >/dev/null 2>&1
+is "Window mode sets the default alone" floating "$(cat "$T/wsmode-call")"
+om layout window-mode scrolling --all >/dev/null 2>&1
+is "and with --all every workspace, as Welcome does" "--all scrolling" "$(cat "$T/wsmode-call")"
+om layout window-mode dwindle --every >/dev/null 2>&1
+is "another flag is refused" "1 scrolling" "$? $(cat "$T/wsmode")"
+om layout window-mode >/dev/null 2>&1
+is "so is no mode" 1 "$?"
+om layout load desk >/dev/null 2>&1
 om layout rename desk 'Den' >/dev/null 2>&1; is "rename" "0 den" "$? $(om state systemLayout | jq -r '.systemLayout.active.id')"
 om layout rename den >/dev/null 2>&1; is "rename needs two names" 1 "$?"
 om layout delete den >/dev/null 2>&1; is "delete" "0 []" "$? $(om state systemLayout | jq -c '.systemLayout.saved')"
@@ -287,7 +297,7 @@ if command -v inotifywait >/dev/null 2>&1; then
 else
   echo "skip  inotifywait is not installed"
 fi
-rm -rf "$T/home/.config/kaizian" "$T/home/.local/state/kaizian" "$T/wsmode" "$T/bin/kaizian-layout" "$T/bin/kaizian-hyprland-workspace-layout-default"
+rm -rf "$T/home/.config/kaizian" "$T/home/.local/state/kaizian" "$T/wsmode" "$T/wsmode-call" "$T/bin/kaizian-layout" "$T/bin/kaizian-hyprland-workspace-layout-default"
 
 echo "== Wi-Fi list on Debian 13's NetworkManager"
 # nmcli 1.52 has no BAND field and fails the whole list when it is asked for; the band

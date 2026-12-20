@@ -300,9 +300,11 @@ Item {
     layoutProc.command = ["kaizian-layout", "apply", presetId]
     layoutProc.running = true
   }
+  // Every workspace on every monitor takes the window behavior at once, not only the ones
+  // without a mode of their own (owner, 2026-12-20).
   function applyWindowModeLive(mode) {
     var p = Object.assign({}, picked); p._windowMode = mode; picked = p
-    windowModeProc.command = ["kaizian-layout", "window-mode", mode]
+    windowModeProc.command = ["kaizian-layout", "window-mode", mode, "--all"]
     windowModeProc.running = true
   }
   function applyBarStyleLive(style) {
