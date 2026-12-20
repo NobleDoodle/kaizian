@@ -1,0 +1,64 @@
+#!/bin/bash
+# kaizian:summary=Open Lock Screen: the lock screen's designs, designer and settings in a window
+# kaizian:args=[styling|animation|seasonal|favorites|boot|settings|designer]
+# kaizian-lockscreen [page]: opens Lock Screen, or brings the window that is already open
+# forward, on that page. The window is the lock screen plugin's explorer and works on the
+# lock screen in the desktop shell, so the shell starts it (kaizian-shell lock exploreTab):
+# it then opens on the plugin the shell runs, and a second launch finds the first.
+#   --start <plugin-dir>   how the shell starts the window
+#   --focus                bring the open window forward, back from the dock if minimized
+set -u
+dir=${KAIZIAN_LOCKSCREEN_DIR:-/usr/share/kaizian/lockscreen}
+
+usage() {
+    cat <<'USAGE'
+Usage: kaizian-lockscreen [page]
+
+Opens Lock Screen, the lock screen's designs, designer and settings, or brings the
+window that is open forward. page: styling, animation, seasonal, favorites, boot,
+settings or designer.
+USAGE
+}
+
+focus_window() {
+    local found addr
+    found=$(hyprctl -j clients 2>/dev/null | jq -r '
+        [.[] | select(.class == "kaizian-lockscreen")] | first
+        | select(. != null) | "\(.address) \(.workspace.name // "")"' 2>/dev/null) || return 0
+    addr=${found%% *}
+    [[ $addr =~ ^0x[0-9a-fA-F]+$ ]] || return 0
+    # A minimized window goes back to its workspace first, as the dock brings it back.
+    if [[ ${found#* } == special:minimized ]] && kaizian-window restore "$addr" >/dev/null 2>&1; then
+        return 0
+    fi
+    hyprctl --batch "dispatch hl.dsp.focus({ window = \"address:$addr\" }); dispatch hl.dsp.window.alter_zorder({ mode = \"top\", window = \"address:$addr\" })" >/dev/null 2>&1 || true
+}
+
+start_window() {
+    local plugin=$1
+    [[ -n $plugin && -f $plugin/ExplorerApp.qml ]] || {
+        echo "kaizian-lockscreen: no lock screen plugin at '$plugin'" >&2
+        exit 2
+    }
+    # -n: a second copy exits at once; the shell hands the first its request.
+    KAIZIAN_LOCKSCREEN_PLUGIN=$plugin exec qs -n -p "$dir"
+}
+
+case ${1:-} in
+    -h|--help) usage; exit 0 ;;
+    --focus) focus_window; exit 0 ;;
+    --start) start_window "${2:-}" ;;
+    "") call=(exploreFull) ;;
+    designer) call=(openDesigner) ;;
+    styling|animation|seasonal|favorites|boot|settings) call=(exploreTab "$1") ;;
+    *) echo "kaizian-lockscreen: no page '$1'" >&2; usage >&2; exit 2 ;;
+esac
+
+[[ $(kaizian-shell lock "${call[@]}" 2>/dev/null) == ok ]] && exit 0
+
+# The shell's lock screen did not answer: the window says so itself.
+user_copy=${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.lockscreen
+if [[ -f $user_copy/ExplorerApp.qml ]]; then
+    start_window "$user_copy"
+fi
+start_window "${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/org.kaizian.lockscreen"

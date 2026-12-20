@@ -41,3 +41,8 @@ hl.layer_rule({ match = { namespace = "kaizian-restart-cover" }, no_anim = true,
 -- Dev gallery is the main shell workbench; open it maximized like
 -- SUPER+ALT+F so component previews have the whole workspace.
 o.window({ class = "^org.quickshell$", title = "^Kaizian shell – dev gallery$" }, { maximize = true })
+
+-- Lock Screen (kaizian-lockscreen), the lock screen's explorer as an application: an
+-- ordinary window that tiles where windows tile and floats where they float. Floating,
+-- it opens centered, at a size that shows three columns of designs.
+o.window({ class = "^kaizian-lockscreen$", title = "^Lock Screen$" }, { center = true, size = { 1360, 880 } })

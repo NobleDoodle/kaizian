@@ -53,15 +53,19 @@ Item {
   }
 
   // Only the requests that do something while the explorer is closed: the
-  // rest are about a window that is open, so it already exists.
+  // rest are about a window that is open, so it already exists. With the Lock
+  // Screen application installed the full explorer's own (a tab, a boot
+  // layout, a new clip) are the application's, and the side panel has no use
+  // for them: no explorer is built here for those.
+  readonly property bool fullElsewhere: !!host.serviceApi && host.serviceApi.appAvailable === true
   Connections {
     target: explorer.item ? null : host.serviceApi
     ignoreUnknownSignals: true
-    function onExploreTabRequested(tab) { host.deliver({ event: "onExploreTabRequested", args: [tab] }) }
+    function onExploreTabRequested(tab) { if (!host.fullElsewhere) host.deliver({ event: "onExploreTabRequested", args: [tab] }) }
     function onExploreViewRequested(view) { host.deliver({ event: "onExploreViewRequested", args: [view] }) }
-    function onBootDesignLoaded(name, content) { host.deliver({ event: "onBootDesignLoaded", args: [name, content] }) }
+    function onBootDesignLoaded(name, content) { if (!host.fullElsewhere) host.deliver({ event: "onBootDesignLoaded", args: [name, content] }) }
     function onBootResnapshotRequested(designId, persist) { host.deliver({ event: "onBootResnapshotRequested", args: [designId, persist] }) }
-    function onClipDesignAdded(id) { host.deliver({ event: "onClipDesignAdded", args: [id] }) }
+    function onClipDesignAdded(id) { if (!host.fullElsewhere) host.deliver({ event: "onClipDesignAdded", args: [id] }) }
   }
 
   Loader {

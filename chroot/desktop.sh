@@ -605,6 +605,27 @@ desktop_settings_app() {
     install -D -m 0644 "$HERE/apps/settings/icon.png" /usr/share/icons/hicolor/256x256/apps/kaizian-settings.png
 }
 
+# Lock Screen (apps/lockscreen): the lock screen plugin's explorer, designer and settings as an
+# application of its own, run with `qs -p` by kaizian-lockscreen. Its QML is the plugin's
+# (ExplorerApp.qml, from the plugin folder the shell runs); this folder is the window's entry
+# and, as for Settings, Commons and Ui linked to the desktop shell's modules.
+desktop_lockscreen_app() {
+    local d=$KAIZIAN/lockscreen
+    [[ -d $KAIZIAN/shell/Commons && -d $KAIZIAN/shell/Ui ]] || die "no shell modules in $KAIZIAN/shell"
+    rm -rf "$d"
+    install -d "$d"
+    cp -a --no-preserve=ownership "$HERE/apps/lockscreen/." "$d/"
+    rm -f "$d/kaizian-lockscreen" "$d/kaizian-lockscreen.desktop"
+    ln -sfn "$KAIZIAN/shell/Commons" "$d/Commons"
+    ln -sfn "$KAIZIAN/shell/Ui" "$d/Ui"
+    chmod -R a+rX,go-w "$d"
+    install -m 0755 "$HERE/apps/lockscreen/kaizian-lockscreen" /usr/bin/kaizian-lockscreen
+    install -D -m 0644 "$HERE/apps/lockscreen/kaizian-lockscreen.desktop" /usr/share/applications/kaizian-lockscreen.desktop
+    # By name, as Settings' icon: the plugin's own picture of a lock screen.
+    install -D -m 0644 "$HERE/plugins/org.kaizian.lockscreen/extras/lock-screen-explorer.svg" \
+        /usr/share/icons/hicolor/scalable/apps/kaizian-lockscreen.svg
+}
+
 desktop_system() {
     desktop_packages
     desktop_tree
@@ -612,6 +633,7 @@ desktop_system() {
     desktop_skills
     desktop_settings_app
     desktop_welcome_app
+    desktop_lockscreen_app
     desktop_system_config
     desktop_system_tuning
     desktop_fetched

@@ -45,6 +45,14 @@ Item {
   property string selectionError: ""
 
   property bool opened: false
+  // Whether the full explorer is the Lock Screen application (a window of its
+  // own, apps/lockscreen) rather than this overlay: the service says so when
+  // kaizian-lockscreen is installed. The side panel stays here either way.
+  readonly property bool appRoutes: !root.appMode && !!service && service.appAvailable === true
+  readonly property bool fullHere: root.appMode || !root.appRoutes
+  // A design to land on, asked for with the open: the application's open
+  // request, or the side panel's payload ({"select": id}).
+  property string requestedSelect: ""
   // A resync that arrived while this window was never yet shown cannot grab a
   // frame (no scene graph); it parks here and runs on the next open.
   property var pendingResnapshot: null
@@ -124,6 +132,12 @@ Item {
   }
   function replayTour() {
     root.tourDone = false
+    if (root.appMode) {
+      // The tour is the side panel's, which is the shell's.
+      if (root.service && typeof root.service.setTourSeen === "function") root.service.setTourSeen(false)
+      if (root.service && typeof root.service.showSidePanel === "function") root.service.showSidePanel("")
+      return
+    }
     root.showPanel()
     root.tourStep = 0
   }
@@ -140,6 +154,13 @@ Item {
   // selected there, and back.
   function openFull(tab) {
     if (root.tourStep >= 0) root.endTour()
+    if (root.appRoutes && typeof root.service.openFullExplorer === "function") {
+      // The full explorer is the application's window, on this design.
+      root.service.openFullExplorer(tab || (root.gridTab ? root.mainTab : ""),
+        root.selectedDesign ? String(root.selectedDesign.id) : "")
+      root.dismiss()
+      return
+    }
     root.view = "full"
     if (tab && tab.length > 0) root.mainTab = tab
     root.thumbSlots = 0
@@ -147,6 +168,14 @@ Item {
     revealTimer.restart()
   }
   function showPanel() {
+    if (root.appMode) {
+      // The side panel is the shell's: it opens on this design and the
+      // window goes, as the full explorer turned into the panel before.
+      if (root.service && typeof root.service.showSidePanel === "function")
+        root.service.showSidePanel(root.selectedDesign ? String(root.selectedDesign.id) : "")
+      root.dismiss()
+      return
+    }
     if (!root.gridTab) root.mainTab = "styling"
     root.fullPreview = false
     root.view = "panel"
@@ -311,7 +340,7 @@ Item {
 
   function installPackages(names) {
     if (!root.service || typeof root.service.installPackages !== "function") return
-    root.dismiss()
+    if (!root.appMode) root.dismiss()
     root.service.installPackages(names)
   }
 
@@ -323,7 +352,7 @@ Item {
 
   function runDoctor() {
     if (!root.service || typeof root.service.runDoctor !== "function") return
-    root.dismiss()
+    if (!root.appMode) root.dismiss()
     root.service.runDoctor()
   }
 
@@ -730,7 +759,7 @@ Item {
   // The window that renders the snapshot decides its geometry. A headless
   // snapshot can run before the explorer has ever been mapped, when
   // panel.screen may still be empty and the grab would fall to 1920x1080.
-  readonly property var snapshotScreen: snapshotWindow.screen || panel.screen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
+  readonly property var snapshotScreen: snapshotWindow.screen || root.hostScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
   // A design is laid out for the size it is rendered at, so one capture only
   // fits monitors of that shape: with a 3440x1440 and a 2560x1440 display the
   // second showed the ultrawide layout shrunk to fit, banded top and bottom
@@ -1142,8 +1171,11 @@ Item {
   readonly property int headerHeight: Style.space(96)
   readonly property int footerHeight: Style.space(40)
   readonly property int borderWidth: Math.max(1, Style.space(2))
-  readonly property int cardWidth: Math.min(Style.space(1560), panel.width - root.edgeGap * 4)
-  readonly property int cardHeight: panel.height - root.edgeGap * 2
+  // Over the desktop the card is set in from the screen's edges; in the
+  // application it is the window.
+  readonly property int cardWidth: root.appMode ? surface.width
+    : Math.min(Style.space(1560), surface.width - root.edgeGap * 4)
+  readonly property int cardHeight: root.appMode ? surface.height : surface.height - root.edgeGap * 2
   readonly property int cellWidth: Math.floor(grid.width / columns)
   readonly property int thumbWidth: cellWidth - gap
   readonly property int thumbHeight: Math.round(thumbWidth * 9 / 16)
@@ -1176,10 +1208,19 @@ Item {
       Qt.callLater(function() { designerView.focusCanvas() })
       return
     }
+    var select = root.requestedSelect
+    root.requestedSelect = ""
+    try {
+      var payload = JSON.parse(String(payloadJson || "{}"))
+      if (payload && typeof payload.select === "string" && payload.select.length > 0) select = payload.select
+    } catch (_error) { }
     var asked = root.requestedView === "panel" || root.requestedView === "full" ? root.requestedView
       : (root.everOpened ? root.view : root.openAs)
     // A tab asked for by name is a page of the full explorer.
     if (root.requestedTab.length > 0) asked = "full"
+    // The application is the full explorer; this overlay is then the panel.
+    if (root.appMode) asked = "full"
+    else if (root.appRoutes) asked = "panel"
     root.requestedView = ""
     root.everOpened = true
     root.view = asked
@@ -1187,16 +1228,18 @@ Item {
     if (root.sideView) {
       // On the design in use, under Favorites when it is starred: those are
       // the ones switched between.
-      var active = Designs.byId(root.activeDesignId, root.userDesigns)
-      root.mainTab = root.isFavorite(root.activeDesignId) ? "favorites"
+      var focusId = select.length > 0 && Designs.byId(select, root.userDesigns) ? select : root.activeDesignId
+      var active = Designs.byId(focusId, root.userDesigns)
+      root.mainTab = root.isFavorite(focusId) ? "favorites"
         : (active && Designs.isAnimated(active) ? "animation" : "styling")
-      if (!root.selectById(root.activeDesignId)) root.selectedIndex = 0
+      if (!root.selectById(focusId)) root.selectedIndex = 0
       root.tourStep = root.tourSeen ? -1 : 0
     } else {
       root.tourStep = -1
       root.mainTab = root.requestedTab.length > 0 ? root.requestedTab : "styling"
       var idx = Designs.indexOf(root.activeDesignId, root.userDesigns)
       root.selectedIndex = idx >= 0 ? idx : 0
+      if (select.length > 0) Qt.callLater(function() { root.selectById(select) })
     }
     root.requestedTab = ""
     if (root.requestedDesigner) Qt.callLater(root.startRequestedDesigner)
@@ -1290,11 +1333,12 @@ Item {
   }
 
   // The overlay owns the keyboard, so the file dialog needs it out of the way.
-  // The service brings the explorer back when the dialog is answered.
+  // The service brings the explorer back when the dialog is answered. A window
+  // has no keyboard grab: it stays, and the dialog opens over it.
   function pickAvatar() {
     if (!root.service) return
-    root.dismiss()
-    root.service.pickAvatar(true)
+    if (!root.appMode) root.dismiss()
+    root.service.pickAvatar(!root.appMode)
   }
 
   function clearAvatar() {
@@ -1304,8 +1348,8 @@ Item {
   // Same story as the avatar: the dialog needs the keyboard, so step aside.
   function pickVideo(target) {
     if (!root.service) return
-    root.dismiss()
-    root.service.pickVideo(true, target || "video")
+    if (!root.appMode) root.dismiss()
+    root.service.pickVideo(!root.appMode, target || "video")
   }
 
   // Your own video as an unlock clip: pick a file, the service writes the
@@ -1324,7 +1368,8 @@ Item {
 
   function previewSting() {
     if (!root.service || !root.service.stingPath) return
-    root.dismiss()
+    // The clip plays over everything; only the overlay has to make way.
+    if (!root.appMode) root.dismiss()
     root.service.playSting()
   }
 
@@ -1512,6 +1557,12 @@ Item {
   function pickDesignerImage() {
     if (!root.service) return
     designerView.save()
+    if (root.appMode) {
+      // The window stays, with the designer in it; the picked file comes
+      // back as imagePicked.
+      root.service.pickImage(false)
+      return
+    }
     root.designerPaused = true
     root.dismiss()
     root.service.pickImage(true)
@@ -1533,7 +1584,7 @@ Item {
 
   function openExternal(path) {
     Quickshell.execDetached(["kaizian-launch-editor", path])
-    root.dismiss()
+    if (!root.appMode) root.dismiss()
   }
 
   // ExplorerHost.qml hands over the requests that came before this explorer
@@ -1547,13 +1598,16 @@ Item {
     id: serviceEvents
     target: root.service
     ignoreUnknownSignals: true
+    // The full explorer's own events go to wherever the full explorer is: the
+    // application when it is installed, else this overlay.
     function onBootDesignLoaded(name, content) {
+      if (!root.fullHere) return
       root.bootFormParse(content)
       root.bootEditing = name
       root.mainTab = "editor"
     }
     function onDesignCustomized(id, path) {
-      if (!root.opened) return
+      if (!root.opened || !root.fullHere) return
       root.setCategory("custom")
       Qt.callLater(function() {
         root.selectById(id)
@@ -1562,7 +1616,7 @@ Item {
       })
     }
     function onDesignerDesignCreated(id, path) {
-      if (!root.opened) return
+      if (!root.opened || !root.fullHere) return
       Qt.callLater(function() {
         root.selectById(id)
         var d = Designs.byId(id, root.userDesigns)
@@ -1570,9 +1624,11 @@ Item {
       })
     }
     function onImagePicked(path) {
+      if (!root.fullHere) return
       designerView.fileFieldPicked(path)
     }
     function onClipDesignAdded(id) {
+      if (!root.fullHere) return
       root.mainTab = "animation"
       Qt.callLater(function() { root.selectById(id) })
     }
@@ -1581,6 +1637,7 @@ Item {
         root.bootEditBusy = false
     }
     function onExploreTabRequested(tab) {
+      if (!root.fullHere) return
       if (tab === "designer") {
         root.requestedDesigner = true
         root.requestedTab = "styling"
@@ -1595,10 +1652,13 @@ Item {
     }
     // Which of the two `kaizian-shell lock explore` wants; open() runs next.
     function onExploreViewRequested(view) {
+      if (!root.fullHere && view === "full") return
       root.requestedView = view
     }
     // Theme changed under an applied snapshot: retake it under the new theme.
     function onBootResnapshotRequested(designId, persist) {
+      // The shell's explorer takes these, open or not.
+      if (root.appMode) return
       if (root.service) root.service.logEvent("resnapshot-request " + designId)
       root.snapshotAndApply(designId, persist)
     }
@@ -1610,7 +1670,7 @@ Item {
     var how = everywhere && root.followTheme ? "all" : undefined
     if (root.service && typeof root.service.setDesign === "function") {
       if (root.service.setDesign(id, how)) {
-        if (dismissAfter) root.dismiss()
+        if (dismissAfter && !root.appMode) root.dismiss()
       } else root.selectionError = "Could not select this lock design"
       return
     }
@@ -1628,13 +1688,128 @@ Item {
     onExited: function(code) {
       if (code === 0 && String(selectDesignOut.text || "").trim() === "ok") {
         localSettings.reload()
-        if (dismissAfter) root.dismiss()
+        if (dismissAfter && !root.appMode) root.dismiss()
       } else root.selectionError = "Could not select this lock design; please try again"
     }
   }
 
   function apply(everywhere) {
     if (selectedDesign) root.useDesign(selectedDesign.id, true, everywhere)
+  }
+
+  // Every key the explorer takes, from its window or from the preview over it.
+  function handleKey(event) {
+    if (event.key === Qt.Key_Escape) { root.handleEscape(); event.accepted = true; return }
+    if (root.designing) return
+    if (root.editing) return
+    if (root.bootEditing.length > 0) return
+    if (root.customDelayEditing) return
+    if (root.sideView) { root.sideKey(event); return }
+    // event.text as well, since ? sits on a different key per layout.
+    var question = event.key === Qt.Key_Question || event.text === "?"
+    if (root.showingKeys) {
+      if (question) root.showingKeys = false
+      event.accepted = true
+      return
+    }
+    if (question) { root.showingKeys = true; event.accepted = true; return }
+    if (root.gridTab && (event.text === "/" || (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)))) {
+      root.fullPreview = false
+      root.focusSearch()
+      event.accepted = true
+      return
+    }
+    // The settings pages scroll from the keyboard as well as the wheel.
+    if (!root.gridTab && root.mainTab === "settings") {
+      var page = settingsFlick.height * 0.85
+      var bottom = Math.max(0, settingsFlick.contentHeight - settingsFlick.height)
+      var y = settingsFlick.contentY
+      if (event.key === Qt.Key_Down || event.key === Qt.Key_J) y += Style.space(60)
+      else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) y -= Style.space(60)
+      else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Space) y += page
+      else if (event.key === Qt.Key_PageUp) y -= page
+      else if (event.key === Qt.Key_Home) y = 0
+      else if (event.key === Qt.Key_End) y = bottom
+      else y = -1
+      if (y !== -1) {
+        settingsFlick.contentY = Math.max(0, Math.min(bottom, y))
+        event.accepted = true
+        return
+      }
+    }
+    if (!root.gridTab) {
+      if (event.key === Qt.Key_U) { root.toggleSettings("settings"); event.accepted = true }
+      else if (event.key === Qt.Key_B) { root.toggleSettings("boot"); event.accepted = true }
+      return
+    }
+    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+      root.apply(root.followTheme && (event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true
+    } else if (event.key === Qt.Key_Space || event.key === Qt.Key_P) {
+      root.fullPreview = !root.fullPreview; event.accepted = true
+    } else if (event.key === Qt.Key_C) {
+      root.customizeSelected((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true
+    } else if (event.key === Qt.Key_E) {
+      if (root.selectedDesign && root.selectedDesign.path) root.editSelected()
+      else root.customizeSelected()
+      event.accepted = true
+    } else if (event.key === Qt.Key_D) {
+      if (root.selectedDesign && root.selectedDesign.designer) root.openDesigner(root.selectedDesign)
+      else root.newDesignerDesign()
+      event.accepted = true
+    } else if (event.key === Qt.Key_N) {
+      root.newDesign(); event.accepted = true
+    } else if (event.key === Qt.Key_X || event.key === Qt.Key_Delete) {
+      root.deleteSelected(); event.accepted = true
+    } else if (event.key === Qt.Key_A) {
+      if (event.modifiers & Qt.ShiftModifier) root.clearAvatar()
+      else root.pickAvatar()
+      event.accepted = true
+    } else if (event.key === Qt.Key_V) {
+      if (event.modifiers & Qt.ShiftModifier) root.clearVideo()
+      else root.pickVideo("video")
+      event.accepted = true
+    } else if (event.key === Qt.Key_S) {
+      if (event.modifiers & Qt.ShiftModifier) root.clearSting()
+      else root.pickVideo("sting")
+      event.accepted = true
+    } else if (event.key === Qt.Key_U) {
+      root.toggleSettings("settings")
+      event.accepted = true
+    } else if (event.key === Qt.Key_B) {
+      root.toggleSettings("boot")
+      event.accepted = true
+    } else if (event.key === Qt.Key_O) {
+      root.showPanel()
+      event.accepted = true
+    } else if (event.key === Qt.Key_F) {
+      if (root.selectedDesign && root.service && typeof root.service.toggleFavorite === "function")
+        root.service.toggleFavorite(root.selectedDesign.id)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+      // Through the grid entries in the sidebar, as if clicking the next.
+      var tabs = ["styling", "animation", "seasonal", "favorites"]
+      var step = event.key === Qt.Key_Backtab ? tabs.length - 1 : 1
+      root.mainTab = tabs[(Math.max(0, tabs.indexOf(root.mainTab)) + step) % tabs.length]
+      event.accepted = true
+    } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
+      root.move(-1); event.accepted = true
+    } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
+      root.move(1); event.accepted = true
+    } else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) {
+      if (root.fullPreview) root.move(-1); else root.moveRow(-1)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Down || event.key === Qt.Key_J) {
+      if (root.fullPreview) root.move(1); else root.moveRow(1)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Home) {
+      root.selectedIndex = 0; root.reveal(GridView.Beginning); event.accepted = true
+    } else if (event.key === Qt.Key_End) {
+      root.selectedIndex = Math.max(0, root.designs.length - 1); root.reveal(GridView.End); event.accepted = true
+    } else if (event.key === Qt.Key_PageDown) {
+      grid.contentY = Math.min(grid.contentHeight - grid.height, grid.contentY + grid.height); event.accepted = true
+    } else if (event.key === Qt.Key_PageUp) {
+      grid.contentY = Math.max(0, grid.contentY - grid.height); event.accepted = true
+    }
   }
 
   // Dedicated render surface for background snapshots. grabToImage needs a
@@ -1694,19 +1869,81 @@ Item {
     }
   }
 
+  // In the shell: a full-screen layer over the desktop with the keyboard, for
+  // the side panel (and the full explorer where the Lock Screen application
+  // is not installed).
   PanelWindow {
     id: panel
-    visible: root.opened
+    visible: root.opened && !root.appMode
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     WlrLayershell.namespace: "kaizian-lockscreen"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
+  }
+
+  // In the Lock Screen application: an ordinary window. Hyprland places,
+  // tiles, frames, rounds and blurs it like any other, it has a title bar
+  // when floating, minimizes to the dock and is in Alt-Tab; closing it ends
+  // the application (ExplorerApp.qml).
+  FloatingWindow {
+    id: appWindow
+    visible: root.opened && root.appMode
+    title: "Lock Screen"
+    color: root.background
+    implicitWidth: Style.space(1360)
+    implicitHeight: Style.space(880)
+    minimumSize: Qt.size(Style.space(960), Style.space(620))
+    // Closed by Hyprland (its close, killactive, the title bar's button).
+    onVisibleChanged: if (!visible && root.opened && root.appMode) root.dismiss()
+  }
+
+  // The lock screen preview (Space) covers the whole screen in the
+  // application too, as the lock screen will.
+  Loader {
+    id: previewWindowLoader
+    active: root.appMode
+    sourceComponent: PanelWindow {
+      visible: root.opened && root.fullPreview
+      screen: root.hostScreen
+      anchors { top: true; bottom: true; left: true; right: true }
+      color: root.background
+      WlrLayershell.namespace: "kaizian-lockscreen-preview"
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+      exclusionMode: ExclusionMode.Ignore
+      onVisibleChanged: if (visible) Qt.callLater(function() { previewKeys.forceActiveFocus() })
+      Item {
+        id: previewKeys
+        anchors.fill: parent
+        focus: true
+        z: -1
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: function(event) { root.handleKey(event) }
+      }
+    }
+  }
+  readonly property Item previewHost: root.appMode && previewWindowLoader.item
+    ? previewWindowLoader.item.contentItem : surface
+
+  // The screen the explorer is on, and so the screen a lock design is laid
+  // out for: previews scale down from it.
+  readonly property var hostScreen: root.appMode ? appWindow.screen : panel.screen
+  readonly property real screenW: hostScreen && hostScreen.width > 0 ? hostScreen.width
+    : (root.appMode ? 1920 : panel.width)
+  readonly property real screenH: hostScreen && hostScreen.height > 0 ? hostScreen.height
+    : (root.appMode ? 1080 : panel.height)
+
+  // Everything the explorer shows, in whichever of the two windows it is in.
+  Item {
+    id: surface
+    parent: root.appMode ? appWindow.contentItem : panel.contentItem
+    anchors.fill: parent
 
     // The side panel leaves the desktop as it is; the full explorer dims it.
-    Rectangle { anchors.fill: parent; color: root.scrim; visible: !root.sideView || root.fullPreview }
-    MouseArea { anchors.fill: parent; onClicked: root.dismiss() }
+    Rectangle { anchors.fill: parent; color: root.scrim; visible: !root.appMode && (!root.sideView || root.fullPreview) }
+    MouseArea { anchors.fill: parent; enabled: !root.appMode; onClicked: root.dismiss() }
 
     Item {
       id: keyCatcher
@@ -1727,119 +1964,7 @@ Item {
             if (!keyCatcher.activeFocus && keyCatcher.mayReclaim()) keyCatcher.forceActiveFocus()
           })
       }
-      Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_Escape) { root.handleEscape(); event.accepted = true; return }
-        if (root.designing) return
-        if (root.editing) return
-        if (root.bootEditing.length > 0) return
-        if (root.customDelayEditing) return
-        if (root.sideView) { root.sideKey(event); return }
-        // event.text as well, since ? sits on a different key per layout.
-        var question = event.key === Qt.Key_Question || event.text === "?"
-        if (root.showingKeys) {
-          if (question) root.showingKeys = false
-          event.accepted = true
-          return
-        }
-        if (question) { root.showingKeys = true; event.accepted = true; return }
-        if (root.gridTab && (event.text === "/" || (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)))) {
-          root.fullPreview = false
-          root.focusSearch()
-          event.accepted = true
-          return
-        }
-        // The settings pages scroll from the keyboard as well as the wheel.
-        if (!root.gridTab && root.mainTab === "settings") {
-          var page = settingsFlick.height * 0.85
-          var bottom = Math.max(0, settingsFlick.contentHeight - settingsFlick.height)
-          var y = settingsFlick.contentY
-          if (event.key === Qt.Key_Down || event.key === Qt.Key_J) y += Style.space(60)
-          else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) y -= Style.space(60)
-          else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Space) y += page
-          else if (event.key === Qt.Key_PageUp) y -= page
-          else if (event.key === Qt.Key_Home) y = 0
-          else if (event.key === Qt.Key_End) y = bottom
-          else y = -1
-          if (y !== -1) {
-            settingsFlick.contentY = Math.max(0, Math.min(bottom, y))
-            event.accepted = true
-            return
-          }
-        }
-        if (!root.gridTab) {
-          if (event.key === Qt.Key_U) { root.toggleSettings("settings"); event.accepted = true }
-          else if (event.key === Qt.Key_B) { root.toggleSettings("boot"); event.accepted = true }
-          return
-        }
-        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-          root.apply(root.followTheme && (event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true
-        } else if (event.key === Qt.Key_Space || event.key === Qt.Key_P) {
-          root.fullPreview = !root.fullPreview; event.accepted = true
-        } else if (event.key === Qt.Key_C) {
-          root.customizeSelected((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true
-        } else if (event.key === Qt.Key_E) {
-          if (root.selectedDesign && root.selectedDesign.path) root.editSelected()
-          else root.customizeSelected()
-          event.accepted = true
-        } else if (event.key === Qt.Key_D) {
-          if (root.selectedDesign && root.selectedDesign.designer) root.openDesigner(root.selectedDesign)
-          else root.newDesignerDesign()
-          event.accepted = true
-        } else if (event.key === Qt.Key_N) {
-          root.newDesign(); event.accepted = true
-        } else if (event.key === Qt.Key_X || event.key === Qt.Key_Delete) {
-          root.deleteSelected(); event.accepted = true
-        } else if (event.key === Qt.Key_A) {
-          if (event.modifiers & Qt.ShiftModifier) root.clearAvatar()
-          else root.pickAvatar()
-          event.accepted = true
-        } else if (event.key === Qt.Key_V) {
-          if (event.modifiers & Qt.ShiftModifier) root.clearVideo()
-          else root.pickVideo("video")
-          event.accepted = true
-        } else if (event.key === Qt.Key_S) {
-          if (event.modifiers & Qt.ShiftModifier) root.clearSting()
-          else root.pickVideo("sting")
-          event.accepted = true
-        } else if (event.key === Qt.Key_U) {
-          root.toggleSettings("settings")
-          event.accepted = true
-        } else if (event.key === Qt.Key_B) {
-          root.toggleSettings("boot")
-          event.accepted = true
-        } else if (event.key === Qt.Key_O) {
-          root.showPanel()
-          event.accepted = true
-        } else if (event.key === Qt.Key_F) {
-          if (root.selectedDesign && root.service && typeof root.service.toggleFavorite === "function")
-            root.service.toggleFavorite(root.selectedDesign.id)
-          event.accepted = true
-        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-          // Through the grid entries in the sidebar, as if clicking the next.
-          var tabs = ["styling", "animation", "seasonal", "favorites"]
-          var step = event.key === Qt.Key_Backtab ? tabs.length - 1 : 1
-          root.mainTab = tabs[(Math.max(0, tabs.indexOf(root.mainTab)) + step) % tabs.length]
-          event.accepted = true
-        } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
-          root.move(-1); event.accepted = true
-        } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
-          root.move(1); event.accepted = true
-        } else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) {
-          if (root.fullPreview) root.move(-1); else root.moveRow(-1)
-          event.accepted = true
-        } else if (event.key === Qt.Key_Down || event.key === Qt.Key_J) {
-          if (root.fullPreview) root.move(1); else root.moveRow(1)
-          event.accepted = true
-        } else if (event.key === Qt.Key_Home) {
-          root.selectedIndex = 0; root.reveal(GridView.Beginning); event.accepted = true
-        } else if (event.key === Qt.Key_End) {
-          root.selectedIndex = Math.max(0, root.designs.length - 1); root.reveal(GridView.End); event.accepted = true
-        } else if (event.key === Qt.Key_PageDown) {
-          grid.contentY = Math.min(grid.contentHeight - grid.height, grid.contentY + grid.height); event.accepted = true
-        } else if (event.key === Qt.Key_PageUp) {
-          grid.contentY = Math.max(0, grid.contentY - grid.height); event.accepted = true
-        }
-      }
+      Keys.onPressed: function(event) { root.handleKey(event) }
     }
 
     BorderSurface {
@@ -4079,9 +4204,9 @@ Item {
           clip: true
 
           Item {
-            width: panel.width
-            height: panel.height
-            scale: (parent.width - 2) / panel.width
+            width: root.screenW
+            height: root.screenH
+            scale: (parent.width - 2) / root.screenW
             transformOrigin: Item.TopLeft
             enabled: false   // never let the preview's input steal keyboard focus
             LockHost {
@@ -4323,9 +4448,9 @@ Item {
                 smooth: true
               }
               Item {
-                width: panel.width
-                height: panel.height
-                scale: (frame.width - frame.border.width * 2) / panel.width
+                width: root.screenW
+                height: root.screenH
+                scale: (frame.width - frame.border.width * 2) / root.screenW
                 transformOrigin: Item.TopLeft
                 visible: cell.inView
                 opacity: cell.liveShown ? 1 : 0
@@ -4733,8 +4858,8 @@ Item {
           foreground: root.foreground
           accent: root.accent
           fontFamily: root.fontFamily
-          screenWidth: panel.width
-          screenHeight: panel.height
+          screenWidth: root.screenW
+          screenHeight: root.screenH
           onCloseRequested: root.closeEditor()
           onOpenExternalRequested: function(path) { root.openExternal(path) }
         }
@@ -4767,8 +4892,8 @@ Item {
         foreground: root.foreground
         accent: root.accent
         fontFamily: root.fontFamily
-        screenWidth: panel.width
-        screenHeight: panel.height
+        screenWidth: root.screenW
+        screenHeight: root.screenH
         onCloseRequested: root.closeDesigner()
         onUseRequested: if (root.designingDesign) root.useDesign(root.designingDesign.id, false)
         onPickFileRequested: root.pickDesignerImage()
@@ -4785,8 +4910,8 @@ Item {
     SidePanel {
       id: sidePanel
       explorer: root
-      screenWidth: panel.width
-      screenHeight: panel.height
+      screenWidth: root.screenW
+      screenHeight: root.screenH
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.right: parent.right
@@ -4795,7 +4920,10 @@ Item {
       anchors.bottomMargin: root.screenReserved[3] + root.edgeGap
     }
 
+    // Over the explorer's own layer in the shell; in a full-screen overlay of
+    // its own in the application (previewWindowLoader).
     Item {
+      parent: root.previewHost
       anchors.fill: parent
       visible: root.fullPreview
 

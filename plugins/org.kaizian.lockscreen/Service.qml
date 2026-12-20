@@ -4855,6 +4855,9 @@ echo "$out"
       readonly property string bootShutdown: root.bootShutdown
       readonly property string bootClock: root.bootClock
       readonly property var bootRotation: root.bootRotation
+      // The full explorer is the Lock Screen application when it is installed
+      // (ExplorerLink.qml); the side panel stays the shell's.
+      readonly property bool appAvailable: explorerLink.active
 
       signal designCustomized(string id, string path)
       signal designerDesignCreated(string id, string path)
@@ -4947,7 +4950,46 @@ echo "$out"
       function toggleBootRotation(id) { return root.toggleBootRotation(id) }
       function enableBootRotation() { return root.enableBootRotation() }
       function removeBootRotationHelper() { return root.removeBootRotationHelper() }
+      function openFullExplorer(tab, select) { return root.openExplorerApp({ tab: String(tab || ""), select: String(select || "") }) }
+      function showSidePanel(select) { return root.showSidePanel(select) }
     }
+  }
+
+  ExplorerLink {
+    id: explorerLink
+    api: root.explorerApi
+    pluginDir: root.pluginDir
+    onLogEvent: function(text) { root.logEvent(text) }
+    onGaveUp: function(request) { root.openExplorerOverlay(request) }
+  }
+
+  // The full explorer: the Lock Screen application's window (a new one, or
+  // the one that is open, brought forward), on the tab, designer or design
+  // `request` names; the overlay where the application is not installed.
+  function openExplorerApp(request) {
+    var r = request || {}
+    root.watchLaunchOsd()
+    if (explorerLink.openApp(r)) return "ok"
+    return root.openExplorerOverlay(r)
+  }
+
+  function openExplorerOverlay(request) {
+    var r = request || {}
+    if (r.designer === true || r.tab === "designer") root.exploreTabRequested("designer")
+    else if (r.tab) root.exploreTabRequested(String(r.tab))
+    root.exploreViewRequested("full")
+    if (root.shell && typeof root.shell.summon === "function")
+      return root.shell.summon(root.pluginId, JSON.stringify(r.select ? { select: String(r.select) } : {})) ? "ok" : "failed"
+    return "no-shell"
+  }
+
+  // The side panel, on `select` when it names a design.
+  function showSidePanel(select) {
+    root.exploreViewRequested("panel")
+    var payload = String(select || "").length > 0 ? { select: String(select) } : {}
+    if (root.shell && typeof root.shell.summon === "function")
+      return root.shell.summon(root.pluginId, JSON.stringify(payload)) ? "ok" : "failed"
+    return "no-shell"
   }
 
   function publishExplorerApi() {
@@ -5036,6 +5078,7 @@ echo "$out"
 
   function summonExplorer(view) {
     root.rescanUserDesigns()
+    if (view === "full") return root.openExplorerApp({})
     root.watchLaunchOsd()
     root.exploreViewRequested(view)
     if (root.shell && typeof root.shell.summon === "function")
@@ -5644,30 +5687,21 @@ echo "$out"
     // Open the built-in editor on a custom boot layout.
     function editBootLayout(name: string): string {
       if (!root.loadBootDesign(String(name || ""))) return "invalid-name"
-      root.exploreViewRequested("full")
-      if (root.shell && typeof root.shell.summon === "function")
-        return root.shell.summon(root.pluginId, "{}") ? "ok" : "failed"
-      return "no-shell"
+      // The layout arrives (bootDesignLoaded) once the file is read: after
+      // the window's open, in order.
+      return root.openExplorerApp({})
     }
 
     function openDesigner(): string {
       root.rescanUserDesigns()
-      root.exploreTabRequested("designer")
-      root.exploreViewRequested("full")
-      if (root.shell && typeof root.shell.summon === "function")
-        return root.shell.summon(root.pluginId, "{}") ? "ok" : "failed"
-      return "no-shell"
+      return root.openExplorerApp({ designer: true })
     }
 
     // Open the explorer on a specific tab: styling, animation, boot or
     // settings. Also handy for scripting and screenshots.
     function exploreTab(tab: string): string {
       root.rescanUserDesigns()
-      root.exploreTabRequested(String(tab || "styling"))
-      root.exploreViewRequested("full")
-      if (root.shell && typeof root.shell.summon === "function")
-        return root.shell.summon(root.pluginId, "{}") ? "ok" : "failed"
-      return "no-shell"
+      return root.openExplorerApp({ tab: String(tab || "styling") })
     }
   }
 }

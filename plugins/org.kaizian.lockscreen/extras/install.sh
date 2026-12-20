@@ -18,12 +18,17 @@ icons=$HOME/.local/share/icons/hicolor/scalable/apps
 extensions=$HOME/.config/kaizian/extensions
 menu_name=kaizian-menu.jsonc
 key='"style.lockscreen"'
+# Kaizian's own launcher entry for the Lock Screen application (apps/lockscreen):
+# where it is installed, this one would be a second entry for the same window.
+system_entry=${KAIZIAN_LOCKSCREEN_ENTRY:-/usr/share/applications/kaizian-lockscreen.desktop}
 
 # shellcheck source=extras/safe-paths.sh
 source "$here/safe-paths.sh"
 
 present() {
-  [[ -f $apps/lock-screen-explorer.desktop && ! -L $apps/lock-screen-explorer.desktop ]] || return 1
+  if [[ ! -f $system_entry ]]; then
+    [[ -f $apps/lock-screen-explorer.desktop && ! -L $apps/lock-screen-explorer.desktop ]] || return 1
+  fi
   [[ -f $extensions/$menu_name && ! -L $extensions/$menu_name ]] || return 1
   grep -q "$key" "$extensions/$menu_name"
 }
@@ -72,8 +77,13 @@ case "${1:-}" in
   *) echo "usage: install.sh [--remove|--status]" >&2; exit 2 ;;
 esac
 
-put_file "$apps" lock-screen-explorer.desktop < "$here/lock-screen-explorer.desktop"
-put_file "$icons" lock-screen-explorer.svg < "$here/lock-screen-explorer.svg"
+if [[ -f $system_entry ]]; then
+  drop_file "$apps" lock-screen-explorer.desktop
+  drop_file "$icons" lock-screen-explorer.svg
+else
+  put_file "$apps" lock-screen-explorer.desktop < "$here/lock-screen-explorer.desktop"
+  put_file "$icons" lock-screen-explorer.svg < "$here/lock-screen-explorer.svg"
+fi
 
 if [[ -e $extensions/$menu_name ]] && read_menu | grep -q "$key"; then
   echo "menu entry already present"
