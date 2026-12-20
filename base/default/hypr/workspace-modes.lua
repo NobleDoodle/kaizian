@@ -220,18 +220,20 @@ local function float_for_mode(windows)
   end
 end
 
--- The zone kaizian-zones snapped a window into: its kaizian-zone-<name> tag (the
--- kaizian-zone-saved-... tag beside it is the size it had before, not a zone).
+-- The zone kaizian-zones snapped a window into: its kaizian-zone-<name> tag, with its snap
+-- group's and the box a moved shared edge left it (the kaizian-zone-saved-... tag beside them
+-- is the size it had before, not a zone). nil when it has none.
 local ZONE_TAG = "kaizian-zone-"
 local SAVED_ZONE_TAG = "kaizian-zone-saved-"
-local function zone_tag(window)
+local function zone_tags(window)
+  local out = {}
   for _, tag in ipairs(window.tags or {}) do
     local plain = tag:gsub("%*$", "")
     if plain:sub(1, #ZONE_TAG) == ZONE_TAG and plain:sub(1, #SAVED_ZONE_TAG) ~= SAVED_ZONE_TAG then
-      return plain
+      out[#out + 1] = plain
     end
   end
-  return nil
+  return #out > 0 and out or nil
 end
 
 -- A pinned window is one the user asked to keep above everything, and tiling it
@@ -246,7 +248,7 @@ end
 -- so it is left floating.
 local function tile_for_mode(window, mine)
   local was_on_floating = o.has_tag(window, WORKSPACE_TAG)
-  local zone = was_on_floating and window.floating and zone_tag(window)
+  local zone = was_on_floating and window.floating and zone_tags(window)
 
   set_on_floating_workspace(window, false)
 
@@ -254,8 +256,8 @@ local function tile_for_mode(window, mine)
     return
   end
 
-  if zone then
-    hl.dispatch(hl.dsp.window.tag({ tag = "-" .. zone, window = window }))
+  for _, tag in ipairs(zone or {}) do
+    hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = window }))
   end
   set_claimed(window, false)
   set_floating(window, false)

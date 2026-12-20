@@ -1,0 +1,451 @@
+Description: window zones: snap groups' shared edges follow the pointer
+ Windows snapped side by side on a floating workspace (kaizian-zones) share the tag
+ kaizian-zone-group-<id>. A press with the left button on the edge between two of them, where
+ Hyprland would start a corner resize of one, is taken by the plugin instead: the edge follows
+ the pointer live and every window of the group on it grows or shrinks with it, none smaller
+ than its app's minimum or 200 x 150 px. On release each moved window's place is written as
+ kaizian-zone-box-<w>x<h>+<x>+<y>, which kaizian-zones reads as its zone's place, and the dock
+ is asked to look again (global kaizian:dock.geometry). The geometry is snapGroupGeometry.hpp,
+ standard C++ alone, which tests/snap-groups.sh builds and runs against kaizian-zones' own.
+ A drag by the bar out of a zone also takes the group and box tags away.
+Origin: Kaizian
+---
+diff --git i/hyprbars/barDeco.cpp w/hyprbars/barDeco.cpp
+index 6a31dc2..60a8425 100644
+--- i/hyprbars/barDeco.cpp
++++ w/hyprbars/barDeco.cpp
+@@ -285,10 +285,16 @@ void CHyprBar::leaveZoneForDrag() {
+         return;
+ 
+     static const std::string ZONE = "kaizian-zone-", SAVED = "kaizian-zone-saved-";
++    // Kaizian: a window in a snap group carries its group and its moved place as well
++    // (kaizian-zone-group-*, kaizian-zone-box-*); they go with the zone.
++    static const std::string GROUP = "kaizian-zone-group-", BOX = "kaizian-zone-box-";
+     std::string              zone, saved;
++    std::vector<std::string> more;
+     for (const auto& tag : PWINDOW->m_ruleApplicator->m_tagKeeper.getTags()) {
+         if (tag.starts_with(SAVED))
+             saved = tag;
++        else if (tag.starts_with(GROUP) || tag.starts_with(BOX))
++            more.push_back(tag);
+         else if (tag.starts_with(ZONE))
+             zone = tag;
+     }
+@@ -310,6 +316,8 @@ void CHyprBar::leaveZoneForDrag() {
+     Config::Actions::tag("-" + zone, PWINDOW);
+     if (!saved.empty())
+         Config::Actions::tag("-" + saved, PWINDOW);
++    for (const auto& tag : more)
++        Config::Actions::tag("-" + (tag.ends_with('*') ? tag.substr(0, tag.size() - 1) : tag), PWINDOW);
+ }
+ 
+ // Kaizian: a command when the pointer comes onto the button whose action is
+diff --git i/hyprbars/main.cpp w/hyprbars/main.cpp
+index 82a8a72..6f6e621 100644
+--- i/hyprbars/main.cpp
++++ w/hyprbars/main.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "barDeco.hpp"
+ #include "globals.hpp"
++#include "snapGroups.hpp"
+ 
+ extern "C" {
+ #include <lua.h>
+@@ -290,12 +291,17 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
+         onNewWindow(w);
+     }
+ 
++    // Kaizian: snap groups' shared edges (snapGroups.cpp).
++    SnapGroups::init();
++
+     HyprlandAPI::reloadConfig();
+ 
+     return {"hyprbars", "A plugin to add title bars to windows.", "Vaxry", "1.0"};
+ }
+ 
+ APICALL EXPORT void PLUGIN_EXIT() {
++    SnapGroups::exit();
++
+     for (auto& m : g_pCompositor->m_monitors)
+         m->m_scheduledRecalc = true;
+ 
+diff --git i/hyprbars/snapGroupGeometry.hpp w/hyprbars/snapGroupGeometry.hpp
+new file mode 100644
+index 0000000..4078f6d
+--- /dev/null
++++ w/hyprbars/snapGroupGeometry.hpp
+@@ -0,0 +1,139 @@
++#pragma once
++
++// Kaizian: the geometry of snap groups' shared edges, with nothing of Hyprland in it, so that
++// tests/snap-groups.sh can build it alone. The same rules as bin/kaizian-zones (flush,
++// shared_line, clamp_shift, apply_shift), which moves an edge with the keys; the tests run both
++// on the same cases.
++//
++// Boxes are window boxes (Hyprland's logical box of a floating window, as hyprctl reports it).
++// An edge between windows side by side runs up and down (vertical); one between windows one
++// above the other runs across.
++
++#include <algorithm>
++#include <cmath>
++#include <cstddef>
++#include <optional>
++#include <vector>
++
++namespace SnapGroups {
++
++    inline constexpr double TOLERANCE = 3;
++    // The smallest a shared edge leaves a window, the app's own minimum on top (MIN_SIZE in
++    // kaizian-zones).
++    inline constexpr double MIN_WIDTH  = 200;
++    inline constexpr double MIN_HEIGHT = 150;
++    // A press this close to the middle of a narrow gap still takes the edge.
++    inline constexpr double GRAB = 4;
++
++    struct SBox {
++        double x = 0, y = 0, w = 0, h = 0;
++    };
++
++    struct SLine {
++        bool                vertical = true;
++        std::vector<size_t> before, after;
++    };
++
++    inline double pos(const SBox& b, bool vertical) {
++        return vertical ? b.x : b.y;
++    }
++    inline double size(const SBox& b, bool vertical) {
++        return vertical ? b.w : b.h;
++    }
++    inline double otherPos(const SBox& b, bool vertical) {
++        return vertical ? b.y : b.x;
++    }
++    inline double otherSize(const SBox& b, bool vertical) {
++        return vertical ? b.h : b.w;
++    }
++
++    // Whether b sits just after a (to its right, or below it), at most the gap between them, and
++    // the two overlap the other way: neighbors on a shared edge.
++    inline bool flush(const SBox& a, const SBox& b, bool vertical, double gap) {
++        const double BETWEEN = pos(b, vertical) - (pos(a, vertical) + size(a, vertical));
++        if (BETWEEN < -TOLERANCE || BETWEEN > gap + TOLERANCE)
++            return false;
++        const double OVERLAP = std::min(otherPos(a, vertical) + otherSize(a, vertical), otherPos(b, vertical) + otherSize(b, vertical)) -
++            std::max(otherPos(a, vertical), otherPos(b, vertical));
++        return OVERLAP > TOLERANCE;
++    }
++
++    // The windows on the edge between two neighbors (first before second): those that end on it
++    // and those that start after it, as far as the edge runs on unbroken.
++    inline SLine sharedLine(const std::vector<SBox>& boxes, size_t first, size_t second, bool vertical, double gapX, double gapY) {
++        SLine        line{.vertical = vertical, .before = {first}, .after = {second}};
++        const double END   = pos(boxes[first], vertical) + size(boxes[first], vertical);
++        const double START = pos(boxes[second], vertical);
++        double       low   = std::min(otherPos(boxes[first], vertical), otherPos(boxes[second], vertical));
++        double       high  = std::max(otherPos(boxes[first], vertical) + otherSize(boxes[first], vertical), otherPos(boxes[second], vertical) + otherSize(boxes[second], vertical));
++        const double REACH = (vertical ? gapY : gapX) + TOLERANCE;
++        const auto   on    = [&](size_t i) { return std::ranges::find(line.before, i) != line.before.end() || std::ranges::find(line.after, i) != line.after.end(); };
++
++        for (bool changed = true; changed;) {
++            changed = false;
++            for (size_t i = 0; i < boxes.size(); ++i) {
++                const auto& b = boxes[i];
++                if (on(i) || otherPos(b, vertical) > high + REACH || otherPos(b, vertical) + otherSize(b, vertical) < low - REACH)
++                    continue;
++                if (std::abs(pos(b, vertical) + size(b, vertical) - END) <= TOLERANCE)
++                    line.before.push_back(i);
++                else if (std::abs(pos(b, vertical) - START) <= TOLERANCE)
++                    line.after.push_back(i);
++                else
++                    continue;
++                low     = std::min(low, otherPos(b, vertical));
++                high    = std::max(high, otherPos(b, vertical) + otherSize(b, vertical));
++                changed = true;
++            }
++        }
++        std::ranges::sort(line.before);
++        std::ranges::sort(line.after);
++        return line;
++    }
++
++    // The shared edge a press lands on: in the gap between two neighbors (or within GRAB of its
++    // middle, where the gap is narrower), along the stretch where both are. Edges up and down
++    // first.
++    inline std::optional<SLine> lineAt(const std::vector<SBox>& boxes, double px, double py, double gapX, double gapY) {
++        for (const bool VERTICAL : {true, false}) {
++            const double GAP = VERTICAL ? gapX : gapY;
++            const double P = VERTICAL ? px : py, O = VERTICAL ? py : px;
++            for (size_t a = 0; a < boxes.size(); ++a) {
++                for (size_t b = 0; b < boxes.size(); ++b) {
++                    if (a == b || !flush(boxes[a], boxes[b], VERTICAL, GAP))
++                        continue;
++                    const double END = pos(boxes[a], VERTICAL) + size(boxes[a], VERTICAL), START = pos(boxes[b], VERTICAL);
++                    const double MID = (END + START) / 2;
++                    const double LO = std::min(END, MID - GRAB), HI = std::max(START, MID + GRAB);
++                    const double FROM = std::max(otherPos(boxes[a], VERTICAL), otherPos(boxes[b], VERTICAL));
++                    const double TO   = std::min(otherPos(boxes[a], VERTICAL) + otherSize(boxes[a], VERTICAL), otherPos(boxes[b], VERTICAL) + otherSize(boxes[b], VERTICAL));
++                    if (P >= LO && P <= HI && O >= FROM && O <= TO)
++                        return sharedLine(boxes, a, b, VERTICAL, gapX, gapY);
++                }
++            }
++        }
++        return std::nullopt;
++    }
++
++    // How far the edge really moves: never so far that a window on it gets smaller than its
++    // minimum (mins[i] along the edge's axis), and never the other way.
++    inline double clampShift(const std::vector<SBox>& boxes, const SLine& line, double shift, const std::vector<double>& mins) {
++        double low = -1e9, high = 1e9;
++        for (size_t i : line.before)
++            low = std::max(low, mins[i] - size(boxes[i], line.vertical));
++        for (size_t i : line.after)
++            high = std::min(high, size(boxes[i], line.vertical) - mins[i]);
++        if (shift < 0)
++            return std::max(shift, std::min(0.0, low));
++        return std::min(shift, std::max(0.0, high));
++    }
++
++    inline void applyShift(std::vector<SBox>& boxes, const SLine& line, double shift) {
++        for (size_t i : line.before)
++            (line.vertical ? boxes[i].w : boxes[i].h) += shift;
++        for (size_t i : line.after) {
++            (line.vertical ? boxes[i].x : boxes[i].y) += shift;
++            (line.vertical ? boxes[i].w : boxes[i].h) -= shift;
++        }
++    }
++}
+diff --git i/hyprbars/snapGroups.cpp w/hyprbars/snapGroups.cpp
+new file mode 100644
+index 0000000..8bdacdd
+--- /dev/null
++++ w/hyprbars/snapGroups.cpp
+@@ -0,0 +1,215 @@
++// Kaizian: snap groups (kaizian-zones). Windows snapped side by side on a floating workspace
++// share kaizian-zone-group-<id>; a press with the left button on the edge between two of them
++// (the gap, where Hyprland would start a corner resize of one) is taken here instead, and the
++// edge follows the pointer live: every window of the group on that edge grows or shrinks with
++// it, as tiling does, none smaller than its app's minimum or SnapGroups::MIN_WIDTH x MIN_HEIGHT.
++// On release each moved window's place is written as kaizian-zone-box-<w>x<h>+<x>+<y>, which
++// kaizian-zones reads as its zone's place, and the dock is told to look again at what covers it.
++//
++// Hyprland 0.55 reports no resize of a floating window, so this has to live in the compositor.
++
++#include "snapGroups.hpp"
++#include "snapGroupGeometry.hpp"
++#include "globals.hpp"
++
++#include <hyprland/src/Compositor.hpp>
++#include <hyprland/src/config/ConfigValue.hpp>
++#include <hyprland/src/config/shared/actions/ConfigActions.hpp>
++#include <hyprland/src/config/shared/complex/ComplexDataTypes.hpp>
++#include <hyprland/src/desktop/view/Window.hpp>
++#include <hyprland/src/event/EventBus.hpp>
++#include <hyprland/src/layout/LayoutManager.hpp>
++#include <hyprland/src/layout/supplementary/DragController.hpp>
++#include <hyprland/src/layout/target/Target.hpp>
++#include <hyprland/src/managers/KeybindManager.hpp>
++#include <hyprland/src/managers/SessionLockManager.hpp>
++#include <hyprland/src/managers/cursor/CursorShapeOverrideController.hpp>
++#include <hyprland/src/managers/input/InputManager.hpp>
++
++#include <linux/input-event-codes.h>
++
++#include <cmath>
++#include <format>
++#include <string>
++#include <vector>
++
++namespace {
++    const std::string GROUP_TAG = "kaizian-zone-group-";
++    const std::string BOX_TAG   = "kaizian-zone-box-";
++
++    struct SDrag {
++        bool                     active = false;
++        SnapGroups::SLine        line;
++        std::vector<PHLWINDOWREF> windows;
++        std::vector<SnapGroups::SBox> start;
++        std::vector<double>      mins;
++        double                   begin = 0;
++        double                   shift = 0;
++    };
++
++    SDrag               g_drag;
++    CHyprSignalListener g_buttonListener;
++    CHyprSignalListener g_moveListener;
++
++    std::string plainTag(const std::string& tag) {
++        return tag.ends_with('*') ? tag.substr(0, tag.size() - 1) : tag;
++    }
++
++    std::string groupOf(const PHLWINDOW& w) {
++        for (const auto& tag : w->m_ruleApplicator->m_tagKeeper.getTags()) {
++            const auto PLAIN = plainTag(tag);
++            if (PLAIN.starts_with(GROUP_TAG) && PLAIN.size() > GROUP_TAG.size())
++                return PLAIN;
++        }
++        return "";
++    }
++
++    SnapGroups::SBox boxOf(const PHLWINDOW& w) {
++        const auto BOX = w->layoutTarget()->position();
++        return {BOX.x, BOX.y, BOX.w, BOX.h};
++    }
++
++    // The room between two neighbors' window boxes, as kaizian-zones leaves it: the inner gaps and
++    // both borders, and below, the title bar.
++    std::pair<double, double> gaps() {
++        static auto PGAPSINDATA = CConfigValue<Config::IComplexConfigValue>("general:gaps_in");
++        static auto PBORDER     = CConfigValue<Config::INTEGER>("general:border_size");
++        const auto* GAPS        = sc<Config::CCssGapData*>(PGAPSINDATA.ptr());
++        const bool  BAR         = g_pGlobalState->config.enabled->value() && g_pGlobalState->config.barPartOfWindow->value();
++        const double BORDER     = 2.0 * *PBORDER;
++        return {GAPS->m_left + GAPS->m_right + BORDER, GAPS->m_top + GAPS->m_bottom + BORDER + (BAR ? g_pGlobalState->config.barHeight->value() : 0)};
++    }
++
++    // A press on a shared edge of a snap group starts the drag; anything else is left alone.
++    bool begin() {
++        if (g_pSessionLockManager->isSessionLocked() || g_pInputManager->m_lastFocusOnLS || g_pInputManager->getModsFromAllKBs() != 0)
++            return false;
++        if (g_layoutManager->dragController()->target())
++            return false;
++
++        const auto MOUSE = g_pInputManager->getMouseCoordsInternal();
++        // A window over the edge (a dialog, say) keeps its click.
++        const auto UNDER = g_pCompositor->vectorToWindowUnified(MOUSE, Desktop::View::RESERVED_EXTENTS | Desktop::View::INPUT_EXTENTS | Desktop::View::ALLOW_FLOATING);
++
++        std::unordered_map<std::string, std::vector<PHLWINDOW>> groups;
++        for (const auto& w : g_pCompositor->m_windows) {
++            if (!w->m_isMapped || w->isHidden() || !w->m_isFloating || w->isFullscreen() || !w->m_workspace || !w->m_workspace->isVisible())
++                continue;
++            const auto GROUP = groupOf(w);
++            if (!GROUP.empty())
++                groups[GROUP].push_back(w);
++        }
++
++        const auto [GAPX, GAPY] = gaps();
++        for (auto& [group, windows] : groups) {
++            if (windows.size() < 2)
++                continue;
++            if (UNDER && std::ranges::find(windows, UNDER) == windows.end())
++                continue;
++            std::vector<SnapGroups::SBox> boxes;
++            for (const auto& w : windows)
++                boxes.push_back(boxOf(w));
++            const auto LINE = SnapGroups::lineAt(boxes, MOUSE.x, MOUSE.y, GAPX, GAPY);
++            if (!LINE)
++                continue;
++
++            g_drag = SDrag{.active = true, .line = *LINE, .start = boxes, .begin = LINE->vertical ? MOUSE.x : MOUSE.y};
++            for (const auto& w : windows) {
++                g_drag.windows.emplace_back(w);
++                const auto APPMIN = w->minSize().value_or(Vector2D{0, 0});
++                g_drag.mins.push_back(LINE->vertical ? std::max(SnapGroups::MIN_WIDTH, APPMIN.x) : std::max(SnapGroups::MIN_HEIGHT, APPMIN.y));
++            }
++            Cursor::overrideController->setOverride(LINE->vertical ? "ew-resize" : "ns-resize", Cursor::CURSOR_OVERRIDE_SPECIAL_ACTION);
++            return true;
++        }
++        return false;
++    }
++
++    void place(const std::vector<SnapGroups::SBox>& boxes) {
++        for (size_t i = 0; i < g_drag.windows.size(); ++i) {
++            const auto W = g_drag.windows[i].lock();
++            if (!W || !W->m_isMapped)
++                continue;
++            const auto& b = boxes[i];
++            W->layoutTarget()->setPositionGlobal(CBox{b.x, b.y, b.w, b.h});
++            W->layoutTarget()->warpPositionSize();
++        }
++    }
++
++    void follow(const Vector2D& mouse) {
++        const double SHIFT = std::round(SnapGroups::clampShift(g_drag.start, g_drag.line, (g_drag.line.vertical ? mouse.x : mouse.y) - g_drag.begin, g_drag.mins));
++        if (SHIFT == g_drag.shift)
++            return;
++        g_drag.shift = SHIFT;
++        auto boxes   = g_drag.start;
++        SnapGroups::applyShift(boxes, g_drag.line, SHIFT);
++        place(boxes);
++    }
++
++    void end() {
++        Cursor::overrideController->unsetOverride(Cursor::CURSOR_OVERRIDE_SPECIAL_ACTION);
++        g_drag.active = false;
++        if (g_drag.shift == 0) {
++            if (g_layoutManager->dragController()->target())
++                g_pKeybindManager->changeMouseBindMode(MBIND_INVALID);
++            return;
++        }
++
++        auto boxes = g_drag.start;
++        SnapGroups::applyShift(boxes, g_drag.line, g_drag.shift);
++        // Whatever drag Hyprland may have begun meanwhile ends here, and the windows are where
++        // the edge left them.
++        if (g_layoutManager->dragController()->target())
++            g_pKeybindManager->changeMouseBindMode(MBIND_INVALID);
++        place(boxes);
++        std::vector<size_t> moved = g_drag.line.before;
++        moved.insert(moved.end(), g_drag.line.after.begin(), g_drag.line.after.end());
++        for (size_t i : moved) {
++            const auto W = g_drag.windows[i].lock();
++            if (!W || !W->m_isMapped)
++                continue;
++            std::vector<std::string> old;
++            for (const auto& tag : W->m_ruleApplicator->m_tagKeeper.getTags())
++                if (plainTag(tag).starts_with(BOX_TAG))
++                    old.push_back(plainTag(tag));
++            for (const auto& tag : old)
++                Config::Actions::tag("-" + tag, W);
++            const auto& b = boxes[i];
++            Config::Actions::tag(std::format("+{}{}x{}+{}+{}", BOX_TAG, (int)std::lround(b.w), (int)std::lround(b.h), (int)std::lround(b.x), (int)std::lround(b.y)), W);
++        }
++        // The dock hides from what covers it, and Hyprland 0.55 has no event for a resize.
++        if (g_pKeybindManager->m_dispatchers.contains("global"))
++            g_pKeybindManager->m_dispatchers["global"]("kaizian:dock.geometry");
++        g_pInputManager->simulateMouseMovement();
++    }
++}
++
++void SnapGroups::init() {
++    g_buttonListener = Event::bus()->m_events.input.mouse.button.listen([](IPointer::SButtonEvent e, Event::SCallbackInfo& info) {
++        if (g_drag.active) {
++            // Every button is the drag's while it runs: a press Hyprland saw now would start its
++            // own border resize of the window under the pointer, applied at the next motion.
++            info.cancelled = true;
++            if (e.button == BTN_LEFT && e.state == WL_POINTER_BUTTON_STATE_RELEASED)
++                end();
++            return;
++        }
++        if (e.button == BTN_LEFT && e.state == WL_POINTER_BUTTON_STATE_PRESSED && begin())
++            info.cancelled = true;
++    });
++    g_moveListener = Event::bus()->m_events.input.mouse.move.listen([](Vector2D, Event::SCallbackInfo& info) {
++        if (!g_drag.active)
++            return;
++        // The pointer itself has moved already; nothing under it takes the focus meanwhile.
++        follow(g_pInputManager->getMouseCoordsInternal());
++        info.cancelled = true;
++    });
++}
++
++void SnapGroups::exit() {
++    if (g_drag.active)
++        Cursor::overrideController->unsetOverride(Cursor::CURSOR_OVERRIDE_SPECIAL_ACTION);
++    g_drag = {};
++    g_buttonListener.reset();
++    g_moveListener.reset();
++}
+diff --git i/hyprbars/snapGroups.hpp w/hyprbars/snapGroups.hpp
+new file mode 100644
+index 0000000..f96e707
+--- /dev/null
++++ w/hyprbars/snapGroups.hpp
+@@ -0,0 +1,7 @@
++#pragma once
++
++// Kaizian: snap groups' shared edges dragged with the mouse (snapGroups.cpp).
++namespace SnapGroups {
++    void init();
++    void exit();
++}

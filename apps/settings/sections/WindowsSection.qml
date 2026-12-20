@@ -439,11 +439,20 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Offer other windows"
-      description: "After you pick a layout, each zone it leaves empty offers this workspace's other windows, the minimized ones too, as Snap Assist does on Windows."
+      description: "After you snap a window with Super and the arrows, by dragging it to a screen edge or from a layout, each zone left empty offers this workspace's other windows, the minimized ones too, as Snap Assist does on Windows."
       checked: zonesGroup.values.offer !== false
       onRequested: function(next) { page.app.setZones("offer", next ? "true" : "false") }
       changed: page.app.isChanged("zones:offer")
       onResetRequested: page.app.resetSetting("zones:offer")
+    }
+
+    Ui.SwitchRow {
+      label: "Resize snapped windows together"
+      description: "Windows snapped side by side share their edges: drag the edge between them, or press Super and minus or equal, and the neighbors stay flush. Taking one out of its zone leaves the others where they are."
+      checked: zonesGroup.values.groups !== false
+      onRequested: function(next) { page.app.setZones("groups", next ? "true" : "false") }
+      changed: page.app.isChanged("zones:groups")
+      onResetRequested: page.app.resetSetting("zones:groups")
     }
 
     Ui.SwitchRow {
