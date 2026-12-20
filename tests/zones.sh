@@ -280,7 +280,7 @@ is "no watcher on a workspace that is not floating" "0 gone" "$rc $([[ -f $T/run
 echo "== Settings"
 cfg=$T/config/kaizian/zones.json
 is "the defaults, without a settings file" \
-   '{"keys":true,"edges":true,"preview":true,"edgeWidth":10,"layouts":["halves","sixty-forty","thirds","two-thirds","quarters","one-and-two","maximized"],"offer":true}' \
+   '{"keys":true,"edges":true,"preview":true,"edgeWidth":10,"layouts":["halves","sixty-forty","thirds","two-thirds","quarters","one-and-two","maximized"],"offer":true,"hover":true,"hoverDelay":500}' \
    "$(zones settings | jq -c .)"
 zones settings set offer off; zones settings set layouts "quarters, halves"; zones settings set edgeWidth 24
 is "set writes only what differs from the default, layouts in the picker's order" \
@@ -288,7 +288,7 @@ is "set writes only what differs from the default, layouts in the picker's order
 is "get reads one" "24 false" "$(zones settings get edgeWidth) $(zones settings get offer)"
 zones settings set offer true
 is "setting a default takes it out of the file" '["layouts","edgeWidth"]' "$(jq -c keys_unsorted "$cfg")"
-for bad in "edgeWidth 1" "edgeWidth 61" "edgeWidth wide" "offer maybe" "layouts nonsense" "layouts ," "colour red"; do
+for bad in "edgeWidth 1" "edgeWidth 61" "edgeWidth wide" "hoverDelay 100" "hoverDelay 2001" "offer maybe" "layouts nonsense" "layouts ," "colour red"; do
   # shellcheck disable=SC2086
   zones settings set $bad 2>/dev/null; rc=$?
   is "set refuses '$bad'" "2 unchanged" "$rc $([[ $(jq -c . "$cfg") == '{"layouts":["halves","quarters"],"edgeWidth":24}' ]] && echo unchanged)"
@@ -338,6 +338,26 @@ is "and sends the monitor, the workspace and every zone's rectangle there, for t
 WORKSPACE=3 window 400 300 800 500
 zones pick
 is "on a workspace that is not floating it says so instead" "notify" "$(shown | cut -d' ' -f1)"
+echo "== The maximize button's hover"
+zones settings set hoverDelay 150
+window 400 300 800 500; : >"$T/shell.log"
+zones hover 0xabc
+is "resting on the button opens the picker for that window, without toggling it" "0xabc false" "$(shown | cut -d' ' -f4- | jq -r '"\(.address) \(.toggle)"')"
+is "and its marker is gone" "gone" "$([[ -f $T/run/kaizian-zones-hover ]] || echo gone)"
+zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xabc; wait "$h"
+is "leaving before the wait is over: no picker" "" "$(shown)"
+zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xdef; wait "$h"
+is "another window's leave does not cancel it" "pick" "$(shown | cut -d' ' -f3)"
+zones hover 0xabc & h=$!; sleep 0.05; zones toggle-maximize >/dev/null; wait "$h"; dispatched >/dev/null
+is "a click on the button cancels it" "" "$(shown)"
+WORKSPACE=3 window 400 300 800 500
+zones hover 0xabc
+is "on a workspace that is not floating: nothing, and no notification" "" "$(shown)"
+window 400 300 800 500; zones settings set hover off
+zones hover 0xabc
+is "hover off: nothing" "gone " "$([[ -f $T/run/kaizian-zones-hover ]] || echo gone) $(shown)"
+zones settings reset
+
 echo "== Place: a window offered for a zone"
 # 0xabc was placed by the picker; 0xb is another window here, 0xc one minimized from here.
 # (No title bar from the section above on: the zone's window box is its outer box less the border.)
@@ -393,6 +413,15 @@ out=$(migrate)
 is "a copy the account changed is left, with a note" "left: kaizian-zones toggle-maximize" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" || printf 'left: %s' "$(grep -o 'kaizian-zones toggle-maximize' <<<"$out")")"
 rm "$m/home/.config/hypr/kaizian-titlebars.lua"; migrate >/dev/null
 is "a missing copy is installed" "same" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same)"
+
+echo "== Migration 0015: the title bar file with the maximize button's hover"
+migrate15() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0015.sh | bash' 2>&1); }
+cp "$REPO/files/defaults/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/"
+git -C "$REPO" show 4214b16:files/defaults/hypr/kaizian-titlebars.lua >"$m/home/.config/hypr/kaizian-titlebars.lua"
+migrate15 >/dev/null
+is "the copy migration 0014 left is replaced" "kaizian-zones hover" "$(grep -o '"kaizian-zones hover"' "$m/home/.config/hypr/kaizian-titlebars.lua" | tr -d '"')"
+echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
+is "a copy the account changed is left, with a note" "left as it is" "$(migrate15 | grep -o 'left as it is')"
 
 echo "== default/hypr/zones.lua"
 if command -v lua >/dev/null; then

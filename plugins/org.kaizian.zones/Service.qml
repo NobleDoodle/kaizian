@@ -140,7 +140,9 @@ Item {
     function pick(spec: string): string {
       var target = {}
       try { target = JSON.parse(String(spec || "{}")) || {} } catch (e) { target = {} }
-      picker.toggle(target)
+      // The maximize button's hover opens it; Super + Z opens and closes it.
+      if (target.toggle === false) picker.open(target)
+      else picker.toggle(target)
       return picker.opened ? "shown" : "hidden"
     }
 

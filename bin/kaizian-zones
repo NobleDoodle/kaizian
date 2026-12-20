@@ -1,6 +1,6 @@
 #!/bin/bash
 # kaizian:summary=Snap a floating window into a zone (halves, quarters, maximized) or back to its own size
-# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|pick|state|area|zones|drag-watch|drop|settings [get <key>|set <key> <value>|reset [key]]> [address]
+# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|pick|state|area|zones|drag-watch|drop|hover <address>|hover-end|settings [get <key>|set <key> <value>|reset [key]]> [address]
 # kaizian:examples=kaizian zones left | kaizian zones zone top-right 0x55d0c0ffee00 | kaizian zones state
 #
 # kaizian-zones: window zones for floating windows (roadmap 4A). Super + the arrow keys reach
@@ -29,6 +29,10 @@
 #   pick [address]      the zone layouts picker (org.kaizian.zones), for the active window
 #   drag-watch | drop   what kaizian-hyprbars runs when a drag by the title bar begins and
 #                       ends: the preview of the edge zone under the cursor, then the snap
+#   hover <address> | hover-end
+#                       what kaizian-hyprbars runs when the pointer comes onto a window's
+#                       maximize button and leaves it: after hoverDelay ms still there, the
+#                       picker opens for that window
 #   settings            the zone settings as JSON, defaults filled in; get <key>, set <key>
 #                       <value> and reset [key] change ~/.config/kaizian/zones.json (below)
 #
@@ -53,6 +57,8 @@
 #   layouts     the layouts the picker shows, by id (org.kaizian.zones)
 #   offer       after a layout pick, offer the workspace's other windows for the remaining
 #               zones (org.kaizian.zones)
+#   hover       resting the pointer on the maximize button opens the picker (hover)
+#   hoverDelay  how long it rests there first, in ms (hover)
 set -euo pipefail
 exec python3 - "$@" <<'PY'
 import json
@@ -98,8 +104,10 @@ SETTINGS = {
     "edgeWidth": 10,
     "layouts": LAYOUT_IDS,
     "offer": True,
+    "hover": True,
+    "hoverDelay": 500,
 }
-EDGE_WIDTH_RANGE = (2, 60)
+NUMBERS = {"edgeWidth": (2, 60, "pixels"), "hoverDelay": (150, 2000, "milliseconds")}
 
 
 def settings_path():
@@ -145,14 +153,14 @@ def parse_setting(key, value):
         if text in ("false", "off", "no", "0"):
             return False
         raise ValueError(f"{key} is true or false")
-    if key == "edgeWidth":
+    if key in NUMBERS:
+        low, high, unit = NUMBERS[key]
         try:
             number = int(str(value).strip())
         except ValueError:
-            raise ValueError("edgeWidth is a whole number of pixels")
-        low, high = EDGE_WIDTH_RANGE
+            raise ValueError(f"{key} is a whole number of {unit}")
         if not low <= number <= high:
-            raise ValueError(f"edgeWidth is from {low} to {high}")
+            raise ValueError(f"{key} is from {low} to {high}")
         return number
     if key == "layouts":
         items = value if isinstance(value, list) else [v for v in re.split(r"[\s,]+", str(value)) if v]
@@ -793,8 +801,8 @@ def drop(zones):
     return 0 if zones.run(win, ("zone", zone)) else 1
 
 
-def pick(zones, win):
-    """The zone layouts picker, for this window."""
+def pick(zones, win, toggle=True):
+    """The zone layouts picker, for this window (closed again by a second Super + Z)."""
     if not workspace_floats((win.get("workspace") or {}).get("id")):
         subprocess.run(["kaizian-notification-send", "-g", "󰕰", "Zones are for floating workspaces",
                         "Super + L makes this one floating; then Super + Z picks a layout, and Super + the arrows snap windows."],
@@ -803,7 +811,7 @@ def pick(zones, win):
     # The zones' rectangles on the window's monitor go along, for the offer of the workspace's
     # other windows that follows a pick (layout coordinates, as hyprctl reports windows).
     mon = zones.monitor_of(win)
-    spec = {"address": win["address"]}
+    spec = {"address": win["address"], "toggle": toggle}
     if mon is not None:
         spec.update(monitor=mon["name"], workspace=(win.get("workspace") or {}).get("id"),
                     zones={name: zones.zone_rect(name, mon) for name in ZONES})
@@ -845,6 +853,63 @@ def place(zones, name, address):
     return 0 if zones.hypr.commit() else 1
 
 
+# ---- the maximize button: resting the pointer on it opens the picker ----------------------
+#
+# kaizian-hyprbars runs `kaizian-zones hover <address>` when the pointer comes onto a window's
+# maximize button and `kaizian-zones hover-end <address>` when it leaves (plugin:hyprbars:
+# hover_button, on_button_hover, on_button_leave, from 1kaizian5). The wait is here, not in the
+# compositor: hover leaves a marker, sleeps, and opens the picker only if the marker is still its
+# own; hover-end, a click on the button (toggle-maximize) or the next hover takes it away.
+
+
+def hover_marker():
+    return os.path.join(runtime_dir(), "kaizian-zones-hover")
+
+
+def hover_clear(address=None):
+    """Take the marker away: any, or only the one this window's hover left."""
+    try:
+        if address is not None:
+            with open(hover_marker(), encoding="utf-8") as f:
+                parts = f.read().split()
+            if len(parts) < 2 or parts[1] != address:
+                return
+        os.remove(hover_marker())
+    except OSError:
+        pass
+
+
+def hover(zones, address):
+    import time
+    conf = settings()
+    if not conf["hover"]:
+        return 0
+    marker = hover_marker()
+    token = f"{os.getpid()} {address}"
+    try:
+        with open(marker, "w", encoding="utf-8") as f:
+            f.write(token + "\n")
+    except OSError:
+        return 1
+    deadline = time.monotonic() + conf["hoverDelay"] / 1000
+    while time.monotonic() < deadline:
+        time.sleep(0.03)
+        try:
+            with open(marker, encoding="utf-8") as f:
+                if f.read().strip() != token:
+                    return 0
+        except OSError:
+            return 0
+    hover_clear()
+    win = zones.window(address)
+    # Silent where zones do not apply: title bars are on floating windows everywhere.
+    if win is None or not win.get("floating") or int(win.get("fullscreen") or 0) != 0:
+        return 0
+    if not workspace_floats((win.get("workspace") or {}).get("id")):
+        return 0
+    return pick(zones, win, toggle=False)
+
+
 def usage(code=2):
     print("Usage: kaizian-zones <left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|pick|state|area [monitor]|zones|drag-watch|drop|settings ...> [address]", file=sys.stderr)
     sys.exit(code)
@@ -857,6 +922,11 @@ command = args[0]
 if command == "settings":
     # Before anything reads Hyprland: Settings changes these without a session too.
     sys.exit(settings_command(args[1:]))
+if command == "hover-end":
+    # The pointer left the button; a leave from another window's (a quick move across) keeps
+    # that window's own wait.
+    hover_clear(args[1] if len(args) > 1 else None)
+    sys.exit(0)
 hypr = Hypr()
 zones = Zones(hypr)
 
@@ -872,6 +942,11 @@ if command == "drag-watch":
 
 if command == "drop":
     sys.exit(drop(zones))
+
+if command == "hover":
+    if len(args) != 2 or not re.match(r"^0x[0-9a-f]+$", args[1]):
+        usage()
+    sys.exit(hover(zones, args[1]))
 
 if command == "area":
     mon = zones.monitor_named(args[1]) if len(args) > 1 else zones.focused_monitor()
@@ -928,6 +1003,8 @@ elif command == "maximize":
 elif command == "restore":
     ok = zones.run(win, ("restore",))
 elif command == "toggle-maximize":
+    # A click on the button the pointer rests on: no picker after it.
+    hover_clear()
     if floats:
         ok = zones.run(win, ("restore",) if zones.current_zone(win) == "max" else ("zone", "max"))
     else:

@@ -1,0 +1,132 @@
+Description: window zones: commands when the pointer comes onto a button and leaves it
+ Three new options: hover_button names a button by its action, and on_button_hover and
+ on_button_leave run when the pointer comes onto that button and leaves it, with the window's
+ address appended. Kaizian watches the maximize button and opens the zone layouts picker
+ (kaizian-zones hover, which waits before opening it, and hover-end); there is no timer here.
+ Only the bar of the window under the pointer counts, and not while it is dragged.
+Origin: Kaizian
+---
+diff --git i/hyprbars/barDeco.cpp w/hyprbars/barDeco.cpp
+index 728b423..4566fcc 100644
+--- i/hyprbars/barDeco.cpp
++++ w/hyprbars/barDeco.cpp
+@@ -151,6 +151,8 @@ void CHyprBar::onMouseMove(Vector2D coords) {
+     if (g_pGlobalState->config.iconOnHover->value())
+         damageOnButtonHover();
+ 
++    updateHoverButton();
++
+     if (!m_bDragPending || m_bTouchEv || !validMapped(m_pWindow) || m_touchId != 0)
+         return;
+ 
+@@ -310,6 +312,52 @@ void CHyprBar::leaveZoneForDrag() {
+         Config::Actions::tag("-" + saved, PWINDOW);
+ }
+ 
++// Kaizian: a command when the pointer comes onto the button whose action is
++// plugin:hyprbars:hover_button (on_button_hover) and another when it leaves it (on_button_leave),
++// each with the window's address appended: the zone layouts picker on the maximize button, with
++// the wait before it opens kept in kaizian-zones rather than a timer here. Only the bar of the
++// window actually under the pointer counts, and not while it is dragged.
++void CHyprBar::updateHoverButton() {
++    const auto ON_HOVER = g_pGlobalState->config.onButtonHover->value();
++    const auto WATCHED  = g_pGlobalState->config.hoverButton->value();
++    if (ON_HOVER.empty() || WATCHED.empty()) {
++        m_bHoverButtonOn = false;
++        return;
++    }
++
++    const auto PWINDOW = m_pWindow.lock();
++    bool       over    = false;
++    if (PWINDOW && validMapped(m_pWindow) && !m_hidden && !m_bDraggingThis && g_pGlobalState->config.enabled->value() && PWINDOW->m_workspace &&
++        PWINDOW->m_workspace->isVisible()) {
++        const auto BARPADDING       = g_pGlobalState->config.barPadding->value();
++        const auto BARBUTTONPADDING = g_pGlobalState->config.barButtonPadding->value();
++        const auto HEIGHT           = g_pGlobalState->config.barHeight->value();
++        const bool BUTTONSRIGHT     = g_pGlobalState->config.barButtonsAlignment->value() != "left";
++        const auto COORDS           = cursorRelativeToBar();
++        const auto BARBUF           = Vector2D{(int)assignedBoxGlobal().w, HEIGHT};
++        float      offset           = BARPADDING;
++        for (const auto& b : g_pGlobalState->buttons) {
++            const Vector2D POS = Vector2D{(BUTTONSRIGHT ? BARBUF.x - BARBUTTONPADDING - b.size - offset : offset), (BARBUF.y - b.size) / 2.0}.floor();
++            if (b.cmd == WATCHED) {
++                over = VECINRECT(COORDS, POS.x, POS.y, POS.x + b.size + BARBUTTONPADDING, POS.y + b.size);
++                break;
++            }
++            offset += BARBUTTONPADDING + b.size;
++        }
++        if (over)
++            over = g_pCompositor->vectorToWindowUnified(g_pInputManager->getMouseCoordsInternal(),
++                                                        Desktop::View::RESERVED_EXTENTS | Desktop::View::INPUT_EXTENTS | Desktop::View::ALLOW_FLOATING) == PWINDOW;
++    }
++
++    if (over == m_bHoverButtonOn)
++        return;
++    m_bHoverButtonOn = over;
++
++    const auto CMD = over ? ON_HOVER : g_pGlobalState->config.onButtonLeave->value();
++    if (!CMD.empty() && PWINDOW)
++        Config::Supplementary::executor()->spawn(std::format("{} 0x{:x}", CMD, (uintptr_t)PWINDOW.get()));
++}
++
+ void CHyprBar::onDragEnded() {
+     const auto ON_DRAG_END = g_pGlobalState->config.onDragEnd->value();
+     if (!ON_DRAG_END.empty())
+diff --git i/hyprbars/barDeco.hpp w/hyprbars/barDeco.hpp
+index 38e4335..227661e 100644
+--- i/hyprbars/barDeco.hpp
++++ w/hyprbars/barDeco.hpp
+@@ -95,6 +95,7 @@ class CHyprBar : public IHyprWindowDecoration {
+     void handleMovement();
+     void leaveZoneForDrag();
+     void onDragEnded();
++    void updateHoverButton();
+     bool doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS, bool BUTTONSRIGHT);
+ 
+     CBox assignedBoxGlobal();
+@@ -113,6 +114,7 @@ class CHyprBar : public IHyprWindowDecoration {
+     bool                m_bDragPending   = false;
+     bool                m_bCancelledDown = false;
+     int                 m_touchId        = 0;
++    bool                m_bHoverButtonOn = false;
+ 
+     // store hover state for buttons as a bitfield
+     unsigned int m_iButtonHoverState = 0;
+diff --git i/hyprbars/globals.hpp w/hyprbars/globals.hpp
+index 375bc2e..6d89cbc 100644
+--- i/hyprbars/globals.hpp
++++ w/hyprbars/globals.hpp
+@@ -35,7 +35,8 @@ struct SGlobalState {
+         SP<Config::Values::CIntValue>    barPadding;
+         SP<Config::Values::CIntValue>    barButtonPadding;
+         SP<Config::Values::CBoolValue>   barBlur, barTitleEnabled, barPartOfWindow, barPrecedenceOverBorder, enabled, iconOnHover;
+-        SP<Config::Values::CStringValue> barTextFont, barTextAlign, barButtonsAlignment, onDoubleClick, onDragStart, onDragEnd;
++        SP<Config::Values::CStringValue> barTextFont, barTextAlign, barButtonsAlignment, onDoubleClick, onDragStart, onDragEnd, hoverButton,
++            onButtonHover, onButtonLeave;
+     } config;
+ };
+ 
+diff --git i/hyprbars/main.cpp w/hyprbars/main.cpp
+index 1c19ad0..9b2b451 100644
+--- i/hyprbars/main.cpp
++++ w/hyprbars/main.cpp
+@@ -231,6 +231,9 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
+     g_pGlobalState->config.onDoubleClick       = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_double_click", "Action to execute on double click of the bar", "");
+     g_pGlobalState->config.onDragStart         = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_drag_start", "Command to run when a drag by the bar begins", "");
+     g_pGlobalState->config.onDragEnd           = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_drag_end", "Command to run when a drag by the bar ends", "");
++    g_pGlobalState->config.hoverButton         = makeShared<Config::Values::CStringValue>("plugin:hyprbars:hover_button", "The action of the button on_button_hover watches", "");
++    g_pGlobalState->config.onButtonHover       = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_button_hover", "Command to run, with the window's address, when the pointer comes onto that button", "");
++    g_pGlobalState->config.onButtonLeave       = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_button_leave", "Command to run, with the window's address, when the pointer leaves it", "");
+ 
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.barColor);
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.textColor);
+@@ -251,6 +254,9 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.onDoubleClick);
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.onDragStart);
+     HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.onDragEnd);
++    HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.hoverButton);
++    HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.onButtonHover);
++    HyprlandAPI::addConfigValueV2(PHANDLE, g_pGlobalState->config.onButtonLeave);
+ 
+     if (Config::mgr()->type() == Config::CONFIG_LEGACY)
+         HyprlandAPI::addConfigKeyword(PHANDLE, "plugin:hyprbars:hyprbars-button", onNewButton, Hyprlang::SHandlerOptions{});
