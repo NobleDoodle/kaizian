@@ -694,7 +694,7 @@ extras_default() {
     title-bar-height) echo 30 ;;
     title-bar-buttons) echo right ;;
     title-bar-style) echo kaizian ;;
-    title-bar-circle-colors) echo classic ;;
+    title-bar-circle-colors) echo theme ;;
     title-bar-close | title-bar-minimize | title-bar-maximize) echo true ;;
     title-bar-tile) echo false ;;
     title-bar-title-align) echo center ;;

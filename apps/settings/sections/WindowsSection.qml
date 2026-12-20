@@ -129,7 +129,7 @@ Ui.SectionBody {
       visible: titleBarGroup.on
       corner: String(page.app.hyprValue("title-bar-buttons", "right"))
       buttonStyle: String(page.app.hyprValue("title-bar-style", "kaizian"))
-      circleColors: String(page.app.hyprValue("title-bar-circle-colors", "classic"))
+      circleColors: String(page.app.hyprValue("title-bar-circle-colors", "theme"))
       titleAlign: String(page.app.hyprValue("title-bar-title-align", "center"))
       barHeight: Number(page.app.hyprValue("title-bar-height", 30))
       showClose: page.app.hyprValue("title-bar-close", true) === true
@@ -161,15 +161,15 @@ Ui.SectionBody {
 
     Ui.ChoiceRow {
       label: "Circle colors"
-      description: String(page.app.hyprValue("title-bar-circle-colors", "classic")) === "theme"
-        ? "Three tones of the theme's accent, such as Kaizian's purples. They change with the theme."
-        : "The theme's own red, yellow and green, as on macOS. They change with the theme."
+      description: String(page.app.hyprValue("title-bar-circle-colors", "theme")) === "classic"
+        ? "The theme's own red, yellow and green, as on macOS. They change with the theme."
+        : "Three tones of the theme's accent, such as Kaizian's purples. They change with the theme."
       visible: String(page.app.hyprValue("title-bar-style", "kaizian")) === "circles"
       enabled: titleBarGroup.on
-      value: String(page.app.hyprValue("title-bar-circle-colors", "classic"))
+      value: String(page.app.hyprValue("title-bar-circle-colors", "theme"))
       options: [
-        { value: "classic", label: "Red, yellow, green" },
-        { value: "theme", label: "Theme" }
+        { value: "theme", label: "Theme" },
+        { value: "classic", label: "Red, yellow, green" }
       ]
       onPicked: function(next) { page.app.setHypr("title-bar-circle-colors", next) }
       changed: page.app.isChanged("title-bar-circle-colors")

@@ -60,7 +60,7 @@ state_hypr() {
     --argjson height "$(extras_get title-bar-height 30)" \
     --arg buttons "$(extras_get title-bar-buttons right)" \
     --arg style "$(extras_get title-bar-style kaizian)" \
-    --arg circles "$(extras_get title-bar-circle-colors classic)" \
+    --arg circles "$(extras_get title-bar-circle-colors theme)" \
     --argjson close "$(extras_get title-bar-close true)" \
     --argjson minimize "$(extras_get title-bar-minimize true)" \
     --argjson maximize "$(extras_get title-bar-maximize true)" \
