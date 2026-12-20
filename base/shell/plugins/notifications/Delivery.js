@@ -84,12 +84,13 @@ function barThickness(bar, screenName, defaultBarSize) {
   return Math.max(0, size)
 }
 
-// Notifications come from where the bar is: a bottom bar's deck stands in the
-// bottom-right corner and grows upward, a left bar's hangs from the top-left, and a
-// top or right bar's from the top-right.
+// Notifications come from where the bar is: a top bar's deck hangs from the
+// top-right corner; a bottom bar's stands in the bottom-right and grows upward; a
+// side bar's stands at the bottom of its side (bottom-left or bottom-right), by the
+// bar's end.
 function deckCorner(barPosition) {
   var position = String(barPosition || "top")
-  return { bottom: position === "bottom", left: position === "left" }
+  return { bottom: position !== "top", left: position === "left" }
 }
 
 // The deck clears the bar on whichever edge the bar is on, and the screen's gap on

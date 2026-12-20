@@ -17,8 +17,8 @@ const plain = (value) => JSON.parse(JSON.stringify(value))
 test("the deck stands in the corner by the bar", () => {
   assert.deepEqual(plain(delivery.deckCorner("top")), { bottom: false, left: false })
   assert.deepEqual(plain(delivery.deckCorner("bottom")), { bottom: true, left: false })
-  assert.deepEqual(plain(delivery.deckCorner("left")), { bottom: false, left: true })
-  assert.deepEqual(plain(delivery.deckCorner("right")), { bottom: false, left: false })
+  assert.deepEqual(plain(delivery.deckCorner("left")), { bottom: true, left: true })
+  assert.deepEqual(plain(delivery.deckCorner("right")), { bottom: true, left: false })
   assert.deepEqual(plain(delivery.deckCorner(undefined)), { bottom: false, left: false })
 })
 
