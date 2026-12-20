@@ -36,9 +36,10 @@ BarWidget {
   readonly property var verticalMeridiem: activeFormat.split("\n").map(function(line) { return Model.isMeridiemLine(line) })
 
   // A vertical clock is one block to read, not a column of icons: hour and minutes
-  // on lines as tall as their digits, AM/PM smaller under them.
+  // on lines as tall as their digits, AM/PM a little smaller under them (85%, at full
+  // brightness, so it stays readable on a narrow bar).
   readonly property real verticalLineHeight: Math.round(Style.bar.iconSlot * 0.62)
-  readonly property real verticalMeridiemHeight: Math.round(Style.bar.iconSlot * 0.5)
+  readonly property real verticalMeridiemHeight: Math.round(Style.bar.iconSlot * 0.56)
   readonly property real verticalStackHeight: {
     var total = 0
     for (var i = 0; i < verticalLines.length; i++)
@@ -209,10 +210,9 @@ BarWidget {
           height: meridiem ? root.verticalMeridiemHeight : root.verticalLineHeight
           text: modelData
           fontFamily: button.fontFamily
-          fontSize: meridiem ? button.fontSize * 0.72
+          fontSize: meridiem ? button.fontSize * 0.85
             : (modelData.length > 3 ? button.fontSize * 0.9 : button.fontSize)
           color: button.foreground
-          opacity: meridiem ? 0.8 : 1
         }
       }
     }
