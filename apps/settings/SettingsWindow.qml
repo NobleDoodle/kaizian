@@ -1713,6 +1713,52 @@ Item {
     onTriggered: root.refresh()
   }
 
+  // ---------------- changes made elsewhere ----------------------------------
+  // The System Menu, kaizian-layout and kaizian bar change the layout without this window:
+  // a preset or saved layout loaded, a saved layout added, renamed or deleted, the bar, the
+  // dock, the window mode or the title bar set. One watcher in omacontrol follows the files
+  // they write and names the slices to read again, for every page at once.
+  //
+  // This window's own writes come through it too, and are left to the reads that follow
+  // them: a write still going or waiting, or a settle read still owed, means those reads
+  // are about to happen anyway, and a second one landing between them is what would make
+  // a switch flicker.
+  property var outsideSlices: []
+
+  Process {
+    id: outsideWatch
+    command: ["bash", root.helperPath, "state", "watch"]
+    running: root.shown
+    stdout: SplitParser {
+      splitMarker: "\n"
+      onRead: function(line) {
+        var names = root.outsideSlices.slice()
+        String(line).split(" ").forEach(function(name) {
+          if (name !== "" && names.indexOf(name) < 0) names.push(name)
+        })
+        root.outsideSlices = names
+        outsideTimer.restart()
+      }
+    }
+  }
+
+  // A short wait more, so a menu load and the widgets reloading behind it are one read.
+  Timer {
+    id: outsideTimer
+    interval: 150
+    onTriggered: root.readOutside()
+  }
+
+  function readOutside() {
+    if (outsideSlices.length === 0) return
+    if (applyProc.running || applyQueue.length > 0 || settleTimer.running) { outsideSlices = []; return }
+    // A slice read still out would take these as owed in place of its own; wait for it.
+    if (sliceProc.running) { outsideTimer.restart(); return }
+    var names = outsideSlices
+    outsideSlices = []
+    refreshSlices(names)
+  }
+
   // ---------------- sections ----------------------------------------------
   // A section is either a page of its own or a parent holding pages; the
   // sidebar renders parents as headings and only pages are selectable.
