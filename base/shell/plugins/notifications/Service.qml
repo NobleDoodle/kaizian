@@ -69,6 +69,14 @@ Item {
   readonly property string barPosition: barRef ? String(barRef.position || "top") : "top"
   readonly property bool barVertical: barPosition === "left" || barPosition === "right"
   readonly property int defaultBarSize: barVertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
+  // The corner the deck stands in, after the bar (Delivery.deckCorner).
+  readonly property var deckCorner: Delivery.deckCorner(barPosition)
+  readonly property bool deckFromBottom: deckCorner.bottom
+  readonly property bool deckOnLeft: deckCorner.left
+  // A card's y in the deck from its place in the layout (Delivery.deckY).
+  function viewY(key, cardHeight) {
+    return Delivery.deckY(at(key, "y"), cardHeight, deckHeight, deckFromBottom)
+  }
   function marginsFor(screenName) {
     return Delivery.deckMargins(barPosition, Delivery.barThickness(barRef, screenName, defaultBarSize), Style.gapsOut)
   }
@@ -365,7 +373,8 @@ Item {
     for (var s = 0; s < Quickshell.screens.length; s++)
       if (String(Quickshell.screens[s].name) === targetDisplayName) screen = Quickshell.screens[s]
     if (!screen) return true
-    var room = screen.height - marginsFor(targetDisplayName).top - gap
+    var margins = marginsFor(targetDisplayName)
+    var room = screen.height - (deckFromBottom ? margins.bottom : margins.top) - gap
     return place.y + (place.height || Style.space(58)) <= room
   }
 
@@ -1618,7 +1627,7 @@ Item {
       exclusionMode: ExclusionMode.Ignore
 
       // Constant width and full height, so the buffer is allocated once.
-      anchors { top: true; bottom: true; right: true }
+      anchors { top: true; bottom: true; right: !service.deckOnLeft; left: service.deckOnLeft }
       implicitWidth: clipper.width + Style.space(10)
 
       mask: Region { item: surface.showingNotifications ? deck : null }
@@ -1633,19 +1642,27 @@ Item {
       Item {
         id: clipper
         visible: surface.showingNotifications
-        anchors.right: parent.right
-        anchors.top: parent.top
+        // In the corner by the bar (Delivery.deckCorner).
+        anchors.right: service.deckOnLeft ? undefined : parent.right
+        anchors.left: service.deckOnLeft ? parent.left : undefined
+        anchors.top: service.deckFromBottom ? undefined : parent.top
         anchors.topMargin: surface.margins.top
-        // Room for the arrival's scale animation, and the gap from the edge.
+        anchors.bottom: service.deckFromBottom ? parent.bottom : undefined
+        anchors.bottomMargin: surface.margins.bottom
+        // Room for the arrival's scale animation, on the side away from the corner,
+        // and the gap from the edge.
         readonly property int motionInset: Style.spacing.sm
-        width: surface.maxCardWidth + motionInset + surface.margins.right
-        height: deck.y + deck.height + motionInset
+        width: surface.maxCardWidth + motionInset + (service.deckOnLeft ? surface.margins.left : surface.margins.right)
+        height: deck.height + motionInset
         clip: true
 
         Item {
           id: deck
-          anchors.right: parent.right
+          y: service.deckFromBottom ? clipper.motionInset : 0
+          anchors.right: service.deckOnLeft ? undefined : parent.right
           anchors.rightMargin: surface.margins.right
+          anchors.left: service.deckOnLeft ? parent.left : undefined
+          anchors.leftMargin: surface.margins.left
           width: service.layout.width
           height: service.deckHeight
 
@@ -1672,8 +1689,9 @@ Item {
                 if (pl.hidden || pl.leaving) continue
                 var h = pl.height || Style.space(58)
                 var w = pl.width || service.notificationWidth
-                var left = deck.width - w
-                if (x >= left && x <= deck.width && y >= pl.y && y <= pl.y + h) { found = key; break }
+                var left = service.deckOnLeft ? 0 : deck.width - w
+                var top = Delivery.deckY(pl.y, h, deck.height, service.deckFromBottom)
+                if (x >= left && x <= left + w && y >= top && y <= top + h) { found = key; break }
               }
               service.hoverKey = found
             }
@@ -1709,10 +1727,14 @@ Item {
                 var first = decks[i].rows[0]
                 var place = service.layout.placements[first.key]
                 if (!place) continue
-                var top = place.y
-                var bottom = top + (service.heights[first.key] || Style.space(58))
-                var left = deck.width - (place.width || service.notificationWidth)
-                if (mouse.x >= left - Style.space(6) && mouse.y >= top - Style.space(6) && mouse.y <= bottom + Style.space(6)) {
+                var h = service.heights[first.key] || Style.space(58)
+                var w = place.width || service.notificationWidth
+                var top = Delivery.deckY(place.y, h, deck.height, service.deckFromBottom)
+                var bottom = top + h
+                var left = service.deckOnLeft ? 0 : deck.width - w
+                var right = left + w
+                if (mouse.x >= left - Style.space(6) && mouse.x <= right + Style.space(6)
+                    && mouse.y >= top - Style.space(6) && mouse.y <= bottom + Style.space(6)) {
                   // Opening another deck would hide the keyboard's card.
                   if (service.keyboardMode && decks[i].key !== service.openDeck) service.stopKeyboard()
                   service.pointerEntered(decks[i].key)
@@ -1730,9 +1752,9 @@ Item {
               required property var model
               row: model
               scene: service
-              // Positioned explicitly rather than anchored right: Toast mirrors
-              // its own subtree in RTL locales, which would flip anchors.right.
-              x: deck.width - width
+              // Positioned explicitly rather than anchored: Toast mirrors its own
+              // subtree in RTL locales, which would flip anchors.right.
+              x: service.deckOnLeft ? 0 : deck.width - width
               baseWidth: service.notificationWidth
               maxWidth: surface.maxCardWidth
               place: service.placements[model.key]

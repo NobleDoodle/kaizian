@@ -84,8 +84,16 @@ function barThickness(bar, screenName, defaultBarSize) {
   return Math.max(0, size)
 }
 
-// The deck hangs from the top-right corner, so it clears the bar only on the
-// two edges it touches.
+// Notifications come from where the bar is: a bottom bar's deck stands in the
+// bottom-right corner and grows upward, a left bar's hangs from the top-left, and a
+// top or right bar's from the top-right.
+function deckCorner(barPosition) {
+  var position = String(barPosition || "top")
+  return { bottom: position === "bottom", left: position === "left" }
+}
+
+// The deck clears the bar on whichever edge the bar is on, and the screen's gap on
+// every edge.
 function deckMargins(barPosition, thickness, gap) {
   var position = String(barPosition || "top")
   var edge = Number(gap)
@@ -94,6 +102,18 @@ function deckMargins(barPosition, thickness, gap) {
   if (!isFinite(bar)) bar = 0
   return {
     top: (position === "top" ? bar : 0) + edge,
-    right: (position === "right" ? bar : 0) + edge
+    right: (position === "right" ? bar : 0) + edge,
+    bottom: (position === "bottom" ? bar : 0) + edge,
+    left: (position === "left" ? bar : 0) + edge
   }
+}
+
+// Layout.js places cards top-down from the deck's first edge. Standing on the bottom,
+// the deck is mirrored: a card's distance from the bottom edge is what it would have
+// been from the top, so the newest card sits by the bar, older ones peek above it,
+// and arrivals rise from the bar. `deckHeight` is the deck's drawn height.
+function deckY(layoutY, cardHeight, deckHeight, fromBottom) {
+  var y = Number(layoutY) || 0
+  if (!fromBottom) return y
+  return (Number(deckHeight) || 0) - y - (Number(cardHeight) || 0)
 }

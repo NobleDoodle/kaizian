@@ -228,11 +228,13 @@ Item {
   property real drawnHeight: targetHeight
 
 
-  y: scene ? scene.at(row.key, "y") : 0
+  // From the deck's edge by the bar: mirrored when the deck stands on the bottom.
+  y: scene ? (scene.viewY ? scene.viewY(row.key, height) : scene.at(row.key, "y")) : 0
   z: place.z
   scale: scene ? scene.at(row.key, "scale") : 1
   opacity: place.hidden ? 0 : (scene ? scene.at(row.key, "opacity") : 1)
-  transformOrigin: Item.Top
+  // The cards behind shrink toward the edge away from the bar, so they peek out there.
+  transformOrigin: scene && scene.deckFromBottom ? Item.Bottom : Item.Top
 
   // `visible` is deliberately unbound: anything derived from layout output
   // (opacity, place.hidden) closes a binding loop through `heights`. A hidden
