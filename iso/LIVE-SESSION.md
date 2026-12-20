@@ -49,10 +49,10 @@ helpers; masked units; the installer at `/opt/kaizian-installer` (without themes
   row of Update (`when` `kaizian-live-session`).
 - **Welcome:** its first page in the session is "You're trying Kaizian": nothing is saved,
   install to keep it, with Install Kaizian (the same command; Welcome closes for it) and
-  Keep trying. The live walk is that page, the layout and the last page, whose first tile
-  is Install Kaizian again. Left out live: the default apps, the AI agent, dictation and
-  Tailscale (they install packages into memory, and the installed system's Welcome asks
-  them again) and the fingerprint offer. `apps/welcome/bin/welcome-state` names the walk.
+  Keep trying. After it comes the whole walk an install has (the owner's choice,
+  2026-12-20): every default app can be tried, installed into memory and lost at shutdown,
+  as that page says; the last page's first tile is Install Kaizian again.
+  `apps/welcome/bin/welcome-state steps` says whether the session is live.
 - **Notification:** the sign-in notice carries the same "Install Kaizian" action.
 - The installer unpacks `rootfs.squashfs` alone, so nothing from the live layer or the
   session (the live user, its files, packages installed live) reaches the installed system.
@@ -149,7 +149,7 @@ In the VM (EFI, 4 GiB), booting that ISO:
    Screen: Plymouth splash, then the desktop with no password prompt, the live notice.
 3. In the session: `findmnt /` (overlay), `cat /etc/kaizian/live`, `systemctl --failed`,
    `journalctl -b -p warning`; the bar, launcher, a terminal and Firefox open.
-   Welcome opens on "You're trying Kaizian" (then Layout, Done); the menu's first row is
+   Welcome opens on "You're trying Kaizian" (then the usual walk); the menu's first row is
    Install Kaizian; Update shows no Kaizian, Channel or Kernel; `kaizian update` and
    `kaizian channel set test` refuse; System > Shutdown asks (Keep Trying).
 4. Launcher > "Install Kaizian": kitty full screen, the installer's screens (keyboard

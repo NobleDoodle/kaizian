@@ -54,8 +54,8 @@ Item {
 
   // ---------------- the steps --------------------------------------------------
   // Every page there is. The walk shown is `steps`: all of them but the live page on an
-  // installed system; in the Try Kaizian live session, the ones welcome-state names (the live
-  // page, the layout and the last page; it says why the others are left out).
+  // installed system; in the Try Kaizian live session (welcome-state's "live"), the live page
+  // first and then the same walk.
   readonly property var allSteps: [
     { id: "live", title: "Try Kaizian", liveOnly: true },
     { id: "welcome", title: "Welcome" },
@@ -159,20 +159,14 @@ Item {
       ] },
     { id: "done", title: "Done" }
   ]
-  // The live walk from welcome-state ("steps"), or null on an installed system; known once
-  // stepsProc has answered, before the window shows.
-  property var liveSteps: null
+  // Whether this is the live session, from welcome-state; known once stepsProc has answered,
+  // before the window shows.
+  property bool live: false
   property bool stepsKnown: false
   property bool showAsked: false
-  readonly property bool live: liveSteps !== null
   readonly property var steps: {
-    var out = [], i, j
-    if (liveSteps) {
-      for (i = 0; i < liveSteps.length; i++)
-        for (j = 0; j < allSteps.length; j++) if (allSteps[j].id === liveSteps[i]) out.push(allSteps[j])
-      if (out.length > 0) return out
-    }
-    for (i = 0; i < allSteps.length; i++) if (!allSteps[i].liveOnly) out.push(allSteps[i])
+    var out = []
+    for (var i = 0; i < allSteps.length; i++) if (live || !allSteps[i].liveOnly) out.push(allSteps[i])
     return out
   }
 
@@ -424,13 +418,13 @@ Item {
       onStreamFinished: {
         try {
           var answer = JSON.parse(text)
-          if (answer && Array.isArray(answer.steps)) root.liveSteps = answer.steps
+          if (answer && answer.live === true) root.live = true
         } catch (e) {}
         root.stepsReady()
       }
     }
   }
-  // Should it not answer, the full walk after a second rather than no window.
+  // Should it not answer, the installed walk after a second and a half rather than no window.
   Timer { id: stepsLate; interval: 1500; running: true; onTriggered: root.stepsReady() }
   function stepsReady() {
     if (stepsKnown) return
@@ -704,9 +698,9 @@ Item {
             font.family: root.fontFamily
             font.pixelSize: Style.font.title
             text: root.step.id === "live"
-              ? "Nothing is saved: everything you change is kept in memory and lost at shutdown. Install Kaizian to keep it, or carry on trying: the layout is next, and the menu's first row installs at any time."
+              ? "Nothing is saved: everything you change, the apps you choose next included, is kept in memory and lost at shutdown. Install Kaizian to keep it, or carry on trying; the menu's first row installs at any time."
               : root.step.id === "done" && root.live
-              ? "That's the tour. Everything here is lost at shutdown: install Kaizian to keep it. The installed system's Welcome then asks for your browser, editor and other apps."
+              ? "That's the tour. Everything here is lost at shutdown: install Kaizian to keep it. The installed system's Welcome asks for your apps again."
               : root.step.id === "welcome"
               ? "Let's choose the apps you work with: your browser, file manager, terminal, shell, editor, media player, image viewer, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
               : root.step.id === "done"

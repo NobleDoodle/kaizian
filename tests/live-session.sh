@@ -111,19 +111,19 @@ is "installed: not asked, the session exits" "systemd-run" "$(calls | cut -d' ' 
 
 echo "== Welcome's walk"
 ws() { run "$@" bash "$REPO/apps/welcome/bin/welcome-state" ${WS_ARG:-}; }
-is "installed: the full walk (steps null)" '{"live":false,"steps":null}' "$(WS_ARG=steps ws)"
+is "installed: not live (the walk without the live page)" '{"live":false}' "$(WS_ARG=steps ws)"
 live_on
-is "live: the live page, the layout, the last page" '{"live":true,"steps":["live","layout","done"]}' "$(WS_ARG=steps ws)"
-is "live: the full state says the same, with the notice, and asks no agent" 'true ["live","layout","done"] true {} false' \
-    "$(ws | jq -c '[.live, .steps, (.notice | test("lost at shutdown")), .agent.installed, .fingerprint] | map(tostring) | join(" ")' -r)"
+is "live: said at once, before the window shows" '{"live":true}' "$(WS_ARG=steps ws)"
+is "live: the full state says the same, with the notice, and still reads every page's state" 'true true true' \
+    "$(ws | jq -r '[.live, (.notice | test("lost at shutdown")), (.agent.installed | has("claude"))] | map(tostring) | join(" ")')"
 mem 2000000
 is "live with 1.9 GiB: the memory warning is on the page" true "$(ws | jq '.memory | test("GiB of memory")')"
 mem 16000000
 # The pages: the entries of allSteps, not the layout presets above them.
 pages=$(awk '/readonly property var allSteps:/ { on = 1; next } on && /^  \]/ { exit } on && /^    \{ id: "/' "$REPO/apps/welcome/WelcomeWindow.qml")
 qml_ids=$(grep -oE 'id: "[a-z]+"' <<<"$pages" | cut -d'"' -f2 | paste -sd' ')
-missing=$(for id in $(WS_ARG=steps ws | jq -r '.steps[]'); do [[ " $qml_ids " == *" $id "* ]] || echo "$id"; done)
-is "every live step is a page of WelcomeWindow.qml" "" "$missing"
+is "the live walk is the live page, then every page an install has (owner, 2026-12-20)" \
+    "live welcome layout browser files terminal shell editor media image agent dictation tailscale done" "$qml_ids"
 is "the live page is first among the pages, and only shown live" yes \
     "$([[ ${pages%%$'\n'*} == *'id: "live"'*'liveOnly: true'* ]] && echo yes)"
 live_off
