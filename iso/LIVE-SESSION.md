@@ -25,7 +25,8 @@ ISO medium
 3. systemd starts the image as installed, plus the layer: greetd's `initial_session` signs
    the user `live` in and starts Hyprland through uwsm, the same command an install writes.
 4. A user unit (`kaizian-live-hello`) shows a notification: changes are lost at shutdown,
-   a warning under ~3.5 GiB of RAM, and an "Install Kaizian" action.
+   a warning under 3.5 GiB of RAM, and an "Install Kaizian" action. Welcome opens on its
+   live page (below).
 
 The layer is built at ISO build time: `rootfs.squashfs` is loop-mounted with an overlay on
 top, `iso/live/layer.sh` runs in a chroot of it, and only the overlay's upper folder is packed.
@@ -41,26 +42,48 @@ helpers; masked units; the installer at `/opt/kaizian-installer` (without themes
 - **Desktop launcher:** "Install Kaizian" in the app launcher (`kaizian-install.desktop`)
   runs `kaizian-live-install`: kitty full screen (foot, then xdg-terminal-exec as fallbacks)
   runs the ISO's own `install.sh` as root, with the same screens as on tty1 (`KAIZIAN_QUIET=1`).
+  A Hyprland window rule (`default/hypr/apps/system.lua`, class `kaizian-installer`) makes
+  that window full screen whatever the terminal does with its own request, and keeps idle
+  off while it runs.
+- **Menu:** Install Kaizian is the menu's first row for the whole session, and the first
+  row of Update (`when` `kaizian-live-session`).
+- **Welcome:** its first page in the session is "You're trying Kaizian": nothing is saved,
+  install to keep it, with Install Kaizian (the same command; Welcome closes for it) and
+  Keep trying. The live walk is that page, the layout and the last page, whose first tile
+  is Install Kaizian again. Left out live: the default apps, the AI agent, dictation and
+  Tailscale (they install packages into memory, and the installed system's Welcome asks
+  them again) and the fingerprint offer. `apps/welcome/bin/welcome-state` names the walk.
 - **Notification:** the sign-in notice carries the same "Install Kaizian" action.
 - The installer unpacks `rootfs.squashfs` alone, so nothing from the live layer or the
   session (the live user, its files, packages installed live) reaches the installed system.
 - The session's keyboard layout is passed to the installer (`KB_LAYOUT`), which then skips
   its keyboard question: the disk password is typed in the layout the disk will ask for.
 
-### Waits for the rename (2F), outside iso/
+## Live-session rules
+
+`kaizian-live-session` (base/bin) is the one place that knows a live session
+(`/etc/kaizian/live`, which this layer writes, or live-boot's `/run/live/medium`), the
+memory it wants (`MIN_MIB`, 3.5 GiB) and what it says (`live.*` in every
+`default/i18n/<code>/cli.json`). The installer's chroot is never live: it has a `/run` of
+its own and the untouched image.
+
+| In the session | How |
+|---|---|
+| Updates refuse; `kaizian-update --check` says 0, so no update notice shows | `bin/kaizian-update` |
+| Channel changes refuse (`current`, `list` and the image build's `write` stay) | `bin/kaizian-channel` |
+| Snapshots (`create`, `restore`) and Factory Restore refuse, the root helpers too | `base/bin/kaizian-snapshot`, `-system-factory-restore`, `files/kaizian-*-restore` |
+| Update > Kaizian, Channel, Kernel and System > Snapshots, Factory Restore are hidden | the menu's `when` |
+| Settings: the channel is a reading with a note, Storage says there are no snapshots, Packages has no Update all, About no waiting updates; the setters refuse | `apps/settings` (`live` in the about, disk and packages readers) |
+| Shutdown and Reboot ask once: the loss under the choice, Install Kaizian, Keep Trying | `kaizian-system` → `kaizian-live-session confirm` |
+| Under 3.5 GiB of RAM: "may be slow, install for full speed", in the notice and on Welcome | `kaizian-live-session memory` |
+
+`tests/live-session.sh` checks all of it with the marker in a scratch root.
+
+### Still open
 
 | What | Where | Why it waits |
 |---|---|---|
-| A Welcome page "You are in a live session: Install Kaizian" as its first page in live | `apps/welcome` | Welcome's commands and texts are being renamed |
-| An "Install Kaizian" row in the system menu when `/etc/kaizian/live` exists | `base/` menu | menu rows name renamed commands |
-| Live guards: Factory Restore, snapshots, channel change and updates refuse in live (`/etc/kaizian/live` or `/run/live/medium`) | `base/bin`, `files/` | the commands are being renamed |
-| Skip Welcome's first-run steps that make no sense live (default apps, AI agent, fingerprint) | `base/` first-run | same |
-| Hide Settings > Storage snapshot size and update notices in live | `apps/settings`, `base/` | same |
-| A test that boots "Try Kaizian" in QEMU and waits for `KAIZIAN-LIVE-SESSION-UP` | `tests/vm-test.sh` | `tests/` is frozen |
-
-Until then the session shows Welcome on first sign-in as an install does, and these
-commands fail on their own (no `@factory-root`, no Btrfs root for snapper) instead of
-refusing with a clear message.
+| A test that boots "Try Kaizian" in QEMU and waits for `KAIZIAN-LIVE-SESSION-UP` | `tests/vm-test.sh` | needs an ISO built from a channel with these packages |
 
 ## What differs from an installed system
 
@@ -89,11 +112,16 @@ prints `KAIZIAN-LIVE-BOOTED`; the session logs `KAIZIAN-LIVE-SESSION-UP`.
   get no driver: "safe graphics" boots with `nomodeset` and the NVIDIA modules blacklisted,
   on the firmware framebuffer with software rendering. Untested.
 - **First-run steps:** the desktop's first sign-in runs live (user units, GTK settings,
-  Welcome). Coloring the boot splash and login screen needs the ESP and fails, logged only.
-  Nothing writes to a disk. Updates, channel changes and Factory Restore have no live guard
-  yet (table above).
+  Welcome's live walk). Coloring the boot splash and login screen needs the ESP and fails,
+  logged only. Nothing writes to a disk; updates, channel changes, snapshots and Factory
+  Restore refuse (above).
 - **The installer in a terminal:** install.sh was written for tty1; in kitty it runs under
-  sudo's pty. Window size and the final "press Enter to restart" need checking in the VM.
+  sudo's pty. Checked 2026-12-20 in the test VM (an installed system with the live marker,
+  restored from a snapshot afterwards), started from Welcome's Install Kaizian: the window
+  is full screen (Hyprland fullscreen 2, 1280x800, no bar, 89x49 cells), and install.sh's
+  own UI and last screen, run by a stand-in that partitions nothing, draw on `/dev/tty`
+  and restart the machine on Enter. A real install from a live boot is still unchecked
+  (below).
 - **Two Kaizian media plugged in:** the live initramfs has no medium UUID, so live-boot takes
   the first medium with `kaizian/*.squashfs`.
 - **Size and build time:** the layer adds the kernel, an initramfs (~100 MB) and a layer of
@@ -121,9 +149,12 @@ In the VM (EFI, 4 GiB), booting that ISO:
    Screen: Plymouth splash, then the desktop with no password prompt, the live notice.
 3. In the session: `findmnt /` (overlay), `cat /etc/kaizian/live`, `systemctl --failed`,
    `journalctl -b -p warning`; the bar, launcher, a terminal and Firefox open.
+   Welcome opens on "You're trying Kaizian" (then Layout, Done); the menu's first row is
+   Install Kaizian; Update shows no Kaizian, Channel or Kernel; `kaizian update` and
+   `kaizian channel set test` refuse; System > Shutdown asks (Keep Trying).
 4. Launcher > "Install Kaizian": kitty full screen, the installer's screens (keyboard
    question skipped), install to the VM disk. Serial: `KAIZIAN-INSTALL-DONE`.
-   While it runs, no new drive appears in the session.
+   While it runs, no new drive appears in the session. On the last screen, Enter restarts.
 5. Reboot without the ISO: the installed system has no `live` user, no `/etc/kaizian/live`,
    no `/etc/sudoers.d/kaizian-live`, no live-boot (`dpkg -l live-boot`), and boots as usual.
 6. Optional: "Try Kaizian (safe graphics)" reaches a (slow) desktop; with 2 GiB RAM the
