@@ -309,7 +309,7 @@ is "no watcher on a workspace that is not floating" "0 gone" "$rc $([[ -f $T/run
 echo "== Settings"
 cfg=$T/config/kaizian/zones.json
 is "the defaults, without a settings file" \
-   '{"keys":true,"edges":true,"preview":true,"edgeWidth":10,"layouts":["halves","sixty-forty","thirds","two-thirds","quarters","one-and-two","maximized"],"offer":true,"hover":true,"hoverDelay":500}' \
+   '{"keys":true,"edges":true,"preview":true,"edgeWidth":10,"layouts":["halves","sixty-forty","thirds","two-thirds","quarters","one-and-two","maximized"],"offer":true,"groups":true,"hover":true,"hoverDelay":500}' \
    "$(zones settings | jq -c .)"
 zones settings set offer off; zones settings set layouts "quarters, halves"; zones settings set edgeWidth 24
 is "set writes only what differs from the default, layouts in the picker's order" \
@@ -436,6 +436,173 @@ else
   echo "skip  ZonesModel.js (no node)"
 fi
 
+echo "== Snap groups"
+# Back to the 30 px title bar. Content boxes: the left half 12,78 941x990, the right 967,78
+# 941x990 (14 px between: two inner gaps and two borders); quarters 941x473, the bottom row at
+# y 595 (44 px below the top row: the gaps, the borders and the lower one's title bar).
+cat >"$T/options.json" <<'JSON'
+{ "general:gaps_out": {"option":"general:gaps_out","css":"10 10 10 10","set":false},
+  "general:gaps_in": {"option":"general:gaps_in","css":"5 5 5 5","set":false},
+  "general:border_size": {"option":"general:border_size","int":2,"set":false},
+  "plugin:hyprbars:enabled": {"option":"plugin:hyprbars:enabled","int":1,"set":true},
+  "plugin:hyprbars:bar_height": {"option":"plugin:hyprbars:bar_height","int":30,"set":true},
+  "plugin:hyprbars:bar_part_of_window": {"option":"plugin:hyprbars:bar_part_of_window","int":1,"set":true} }
+JSON
+rm -f "$T/config/kaizian/zones.json"
+# clients <active> <address x y w h tags-csv> ...: floating windows on workspace 1, monitor 0.
+clients() {
+  local active=$1; shift
+  printf '%s\n' "$@" | jq -Rnc '[inputs | split(" ") | {address:.[0], at:[(.[1]|tonumber),(.[2]|tonumber)], size:[(.[3]|tonumber),(.[4]|tonumber)],
+     floating:true, fullscreen:0, monitor:0, workspace:{id:1,name:"1"}, pinned:false, mapped:true, hidden:false,
+     tags:((.[5] // "") | split(",") | map(select(. != "")))}]' >"$T/clients.json"
+  jq -c --arg a "$active" '.[] | select(.address == $a)' "$T/clients.json" >"$T/active.json"
+  : >"$T/dispatch.log"; : >"$T/shell.log"
+}
+L="kaizian-zone-left,kaizian-zone-saved-800x500+400+300"
+R="kaizian-zone-right,kaizian-zone-saved-700x400+300+200"
+clients 0xabc "0xabc 400 300 800 500" "0xb 967 78 941 990 $R"
+zones left
+is "snapped beside a window in its zone: both join one group, named after the new one" \
+   'hl.dsp.window.tag({ tag = "+kaizian-zone-group-abc", window = "address:0xb" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-group-abc", window = "address:0xabc" })' "$(dispatched | grep group)"
+is "and nothing is offered: the right half is taken" "" "$(shown)"
+
+clients 0xabc "0xabc 400 300 800 500" "0xb 1200 300 600 400 kaizian-zone-right"
+zones left
+is "beside a window moved out of its zone: no group" "" "$(dispatched | grep group)"
+
+clients 0xabc "0xabc 400 300 800 500" "0xb 967 78 941 990 $R,kaizian-zone-group-b" "0xc 12 595 941 473 kaizian-zone-bottom-left,kaizian-zone-group-c" "0xd 967 595 941 473 kaizian-zone-bottom-right,kaizian-zone-group-c"
+zones up
+is "maximized over a workspace of snapped windows: no group" "" "$(dispatched | grep group)"
+clients 0xabc "0xabc 12 78 941 473 kaizian-zone-top-left,kaizian-zone-saved-800x500+400+300" "0xb 967 78 941 990 $R,kaizian-zone-group-b" "0xc 12 595 941 473 kaizian-zone-bottom-left,kaizian-zone-group-c" "0xd 967 595 941 473 kaizian-zone-bottom-right,kaizian-zone-group-c"
+zones zone top-left
+is "snapped between two groups: they merge into the first by name" \
+   'hl.dsp.window.tag({ tag = "+kaizian-zone-group-b", window = "address:0xc" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-group-c", window = "address:0xd" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-group-b", window = "address:0xd" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-group-b", window = "address:0xabc" })' \
+   "$(dispatched | grep group | grep -v -- '-kaizian-zone-group-c", window = "address:0xc"')"
+
+echo "== Snap groups: the keys move a shared edge"
+G=kaizian-zone-group-abc
+clients 0xabc "0xabc 12 78 941 990 $L,$G" "0xb 967 78 941 990 $R,$G"
+zones resize -100 0
+is "Super + minus on the left half: the shared edge goes 100 px left, the right half follows, both keep their place as a box" \
+   'hl.dsp.window.resize({ x = 841, y = 990, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 12, y = 78, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-box-841x990+12+78", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 1041, y = 990, relative = false, window = "address:0xb" })
+hl.dsp.window.move({ x = 867, y = 78, relative = false, window = "address:0xb" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-box-1041x990+867+78", window = "address:0xb" })
+hl.dsp.global("kaizian:dock.geometry")' "$(dispatched)"
+clients 0xb "0xabc 12 78 841 990 $L,$G,kaizian-zone-box-841x990+12+78" "0xb 867 78 1041 990 $R,$G,kaizian-zone-box-1041x990+867+78"
+is "a window at its box counts as in its zone" "right abc" "$(zones state | jq -r '"\(.zone) \(.group)"')"
+zones resize -100 0
+is "Super + minus on the right half: it has no neighbor after it, so its left edge moves right; back on their zones, the boxes go" \
+   'hl.dsp.window.resize({ x = 941, y = 990, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-box-841x990+12+78", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 941, y = 990, relative = false, window = "address:0xb" })
+hl.dsp.window.move({ x = 967, y = 78, relative = false, window = "address:0xb" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-box-1041x990+867+78", window = "address:0xb" })' "$(dispatched | grep -vF -e 'move({ x = 12,' -e global)"
+clients 0xabc "0xabc 12 78 941 990 $L,$G" "0xb 967 78 941 990 $R,$G"
+zones resize -900 0
+is "no further than leaves the left half 200 px wide" "200 1682" \
+   "$(dispatched | sed -n 's/.*resize({ x = \([0-9]*\),.*/\1/p' | tr '\n' ' ' | sed 's/ $//')"
+clients 0xabc "0xabc 12 78 941 990 $L,$G" "0xb 967 78 941 990 $R,$G"
+zones resize 0 -100
+is "up and down with no neighbor above or below: Hyprland's own resize" \
+   'hl.dsp.window.resize({ x = 0, y = -100, relative = true, window = "address:0xabc" })' "$(dispatched | grep -v global)"
+clients 0xabc "0xabc 300 200 800 500"
+zones resize 25 0
+is "a window in no group: Hyprland's own resize" 'hl.dsp.window.resize({ x = 25, y = 0, relative = true, window = "address:0xabc" })' "$(dispatched)"
+Q="kaizian-zone-group-q"
+clients 0xa "0xa 12 78 941 473 kaizian-zone-top-left,$Q" "0xb 967 78 941 473 kaizian-zone-top-right,$Q" "0xc 12 595 941 473 kaizian-zone-bottom-left,$Q" "0xd 967 595 941 473 kaizian-zone-bottom-right,$Q"
+zones resize 100 0
+is "quarters: the edge between the columns runs down the screen, so all four follow" \
+   "0xa 1041x473+12+78 0xb 841x473+1067+78 0xc 1041x473+12+595 0xd 841x473+1067+595" \
+   "$(dispatched | sed -n 's/.*tag = "+kaizian-zone-box-\([^"]*\)", window = "address:\(0x[0-9a-f]*\)".*/\2 \1/p' | tr '\n' ' ' | sed 's/ $//')"
+clients 0xa "0xa 12 78 941 473 kaizian-zone-top-left,$Q" "0xb 967 78 941 473 kaizian-zone-top-right,$Q" "0xc 12 595 941 473 kaizian-zone-bottom-left,$Q" "0xd 967 595 941 473 kaizian-zone-bottom-right"
+zones resize 0 400
+is "a window that left the group stays put; down, no lower than leaves 150 px" \
+   "0xa 941x796+12+78 0xb 941x796+967+78 0xc 941x150+12+918" \
+   "$(dispatched | sed -n 's/.*tag = "+kaizian-zone-box-\([^"]*\)", window = "address:\(0x[0-9a-f]*\)".*/\2 \1/p' | tr '\n' ' ' | sed 's/ $//')"
+
+echo "== Snap groups: leaving"
+clients 0xabc "0xabc 12 78 941 990 $L,$G" "0xb 967 78 941 990 $R,$G"
+zones restore
+is "restored: the other is a group of one, so its tag goes too" \
+   'hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xb" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xabc" })' "$(dispatched | grep group | sort -u | sort -r)"
+clients 0xabc "0xabc 12 78 941 990 $L,$G" "0xb 967 78 941 990 $R,$G" "0xc 12 595 941 473 kaizian-zone-bottom-left,$G"
+zones restore
+is "restored from a group of three: the other two stay a group" \
+   'hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xabc" })' "$(dispatched | grep group)"
+clients 0xabc "0xabc 12 78 941 990 $L,$G" "0xb 967 78 941 990 $R,$G"
+zones maximize
+is "maximized: out of the group, and the other with it" \
+   'hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xb" })' "$(dispatched | grep group)"
+
+echo "== Snap groups: a window snapped beside a moved edge fills up to it"
+clients 0xabc "0xabc 400 300 800 500" "0xb 1067 78 841 990 $R,kaizian-zone-box-841x990+1067+78"
+zones left
+is "the left half reaches the right one's edge, 14 px before it" \
+   'hl.dsp.window.resize({ x = 1041, y = 990, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-box-1041x990+12+78", window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-group-abc", window = "address:0xb" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-group-abc", window = "address:0xabc" })' "$(dispatched | grep 'resize\|box\|group')"
+
+echo "== Snap groups: the setting"
+zones settings set groups false
+clients 0xabc "0xabc 400 300 800 500" "0xb 967 78 941 990 $R"
+zones left
+is "groups off: no group on a snap" "" "$(dispatched | grep group)"
+zones settings reset groups
+clients 0xabc "0xabc 12 78 941 990 $L,$G" "0xb 967 78 941 990 $R,$G"
+ZONES_HIS=test zones settings set groups false
+is "turned off in a session: every group tag goes" \
+   'hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xb" })' "$(dispatched)"
+zones settings reset groups
+
+echo "== Snap Assist after the keys and a drag"
+clients 0xabc "0xabc 400 300 800 500" "0xc 300 200 700 400"
+zones left; dispatched >/dev/null
+is "Super + Left: the right half is offered the workspace's other windows" \
+   '{"address":"0xabc","monitor":"eDP-1","workspace":1,"zones":{"right":{"x":965,"y":46,"width":945,"height":1024}},"remaining":["right"],"placed":["0xabc"]}' \
+   "$(shown | sed -n 's/^kaizian-shell org.kaizian.zones assist //p' | jq -c .)"
+clients 0xabc "0xabc 12 78 941 990 $L" "0xb 967 595 941 473 kaizian-zone-bottom-right" "0xc 300 200 700 400"
+zones up; dispatched >/dev/null
+is "then Super + Up, the top-left quarter: the quarters left empty, in order, the bottom-right taken" \
+   'top-right bottom-left ["0xabc","0xb"]' "$(shown | sed -n 's/^kaizian-shell org.kaizian.zones assist //p' | jq -r '"\(.remaining | join(" ")) \(.placed | tojson)"')"
+clients 0xabc "0xabc 12 78 941 990 $L"
+zones right; dispatched >/dev/null
+is "no other window here: nothing offered" "" "$(shown)"
+clients 0xabc "0xabc 12 78 941 990 $L" "0xc 300 200 700 400 kaizian-minimized-from-1*"
+jq -c '.[1].workspace = {id:-98,name:"special:minimized"}' "$T/clients.json" >"$T/c.json" && mv "$T/c.json" "$T/clients.json"
+zones right; dispatched >/dev/null
+is "a window minimized from here is offered too" "left" "$(shown | sed -n 's/^kaizian-shell org.kaizian.zones assist //p' | jq -r '.remaining | join(" ")')"
+clients 0xabc "0xabc 400 300 800 500" "0xc 300 200 700 400"
+zones up; dispatched >/dev/null
+is "maximized: nothing offered" "" "$(shown)"
+zones settings set offer false
+clients 0xabc "0xabc 400 300 800 500" "0xc 300 200 700 400"
+zones left; dispatched >/dev/null
+is "the offer off in the settings: nothing offered" "" "$(shown)"
+zones settings reset offer
+clients 0xabc "0xabc 400 300 800 500" "0xc 300 200 700 400"
+echo "$$ 0xabc" >"$T/run/kaizian-zones-drag"; cursor 1915 600
+zones drop; dispatched >/dev/null
+is "dropped at the right edge: the left half is offered" "left" "$(shown | sed -n 's/^kaizian-shell org.kaizian.zones assist //p' | jq -r '.remaining | join(" ")')"
+cursor 960 540
+clients 0xabc "0xabc 400 300 800 500" "0xc 300 200 700 400"
+zones zone left; dispatched >/dev/null
+is "the picker's zone command offers nothing itself (the picker starts its own)" "" "$(shown)"
+if command -v node >/dev/null; then
+  is "the layouts' zones are the picker's" "$(python3 -c 'import re,sys,ast; s=open(sys.argv[1]).read(); m=re.search(r"^LAYOUT_SLOTS = (\{.*?^\})", s, re.S|re.M); d=ast.literal_eval(m.group(1)); print(";".join(k+":"+",".join(v) for k,v in d.items()))' "$REPO/bin/kaizian-zones")" \
+     "$(node -e 'const fs=require("fs"); const src=fs.readFileSync(process.argv[1],"utf8").replace(".pragma library",""); const m={}; new Function("exports", src+"; exports.LAYOUTS=LAYOUTS;")(m); console.log(m.LAYOUTS.map(l=>l.id+":"+l.slots.join(",")).join(";"))' "$REPO/plugins/org.kaizian.zones/ZonesModel.js")"
+fi
+echo
 echo "== Migration 0005: the title bar file in existing homes"
 m=$T/m; mkdir -p "$m/skel/.config/hypr" "$m/home/.config/hypr"
 cp "$REPO/files/defaults/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/"

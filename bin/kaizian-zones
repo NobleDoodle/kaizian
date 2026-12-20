@@ -1,6 +1,6 @@
 #!/bin/bash
 # kaizian:summary=Snap a floating window into a zone (halves, quarters, maximized) or back to its own size
-# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|pick|state|area|zones|drag-watch|drop|hover <address>|hover-end|settings [get <key>|set <key> <value>|reset [key]]> [address]
+# kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|resize <dx> <dy>|pick|state|area|zones|drag-watch|drop|hover <address>|hover-end|settings [get <key>|set <key> <value>|reset [key]]> [address]
 # kaizian:examples=kaizian zones left | kaizian zones zone top-right 0x55d0c0ffee00 | kaizian zones state
 #
 # kaizian-zones: window zones for floating windows (roadmap 4A). Super + the arrow keys reach
@@ -36,6 +36,9 @@
 #                       what kaizian-hyprbars runs when the pointer comes onto a window's
 #                       maximize button and leaves it: after hoverDelay ms still there, the
 #                       picker opens for that window
+#   resize <dx> <dy>    the keys that resize (Super + minus and equal): a window in a snap group
+#                       grows or shrinks by moving its shared edge, and the neighbors on that
+#                       edge follow; any other floating window is resized as Hyprland would
 #   settings            the zone settings as JSON, defaults filled in; get <key>, set <key>
 #                       <value> and reset [key] change ~/.config/kaizian/zones.json (below)
 #
@@ -51,6 +54,17 @@
 # any number of zones and monitors. A window dragged or resized out of its zone counts as
 # unzoned, and the next zone saves where it was dragged to.
 #
+# Snap groups (roadmap 4A): windows snapped side by side on a workspace, flush across the inner
+# gap, share kaizian-zone-group-<id>; a shared edge dragged with the mouse (kaizian-hyprbars,
+# kaizian-zones-snap-groups.patch) or moved with the keys (resize) carries the neighbors on it,
+# none narrower than MIN_SIZE. A window whose zone an edge moved keeps its zone's name and its
+# place as kaizian-zone-box-<w>x<h>+<x>+<y>. A window leaves its group when it leaves its zone
+# (dragged out, restored, minimized, maximized, snapped elsewhere) or closes; the others stay.
+# A window snapped beside a group whose edge moved fills up to that edge.
+#
+# After a snap by the keys or by a drag to an edge, the zones its layout leaves empty are
+# offered the workspace's other windows, as the picker's are (org.kaizian.zones assist).
+#
 # Settings (Settings > Windows > Zones) live in ~/.config/kaizian/zones.json, written only by
 # `kaizian-zones settings set|reset`, which leaves defaults out:
 #   keys        Super + the arrows snap (default/hypr/zones.lua reads it at load; set reloads)
@@ -58,8 +72,10 @@
 #   preview     the outline of the zone while dragging (drag-watch)
 #   edgeWidth   how close to an edge, in px, the cursor counts as at it (drag-watch, drop)
 #   layouts     the layouts the picker shows, by id (org.kaizian.zones)
-#   offer       after a layout pick, offer the workspace's other windows for the remaining
-#               zones (org.kaizian.zones)
+#   offer       after a snap (the keys, a drag to an edge, a layout pick), offer the
+#               workspace's other windows for the zones left empty (org.kaizian.zones)
+#   groups      snapped windows side by side resize together (snap groups); off, no window
+#               joins a group and the groups there are ended
 #   hover       resting the pointer on the maximize button opens the picker (hover)
 #   hoverDelay  how long it rests there first, in ms (hover)
 set -euo pipefail
@@ -73,7 +89,15 @@ import sys
 ZONE_TAG = "kaizian-zone-"
 SAVED_TAG = "kaizian-zone-saved-"
 SAVED_RE = re.compile(r"^kaizian-zone-saved-(\d+)x(\d+)\+(-?\d+)\+(-?\d+)$")
+GROUP_TAG = "kaizian-zone-group-"
+BOX_TAG = "kaizian-zone-box-"
+BOX_RE = re.compile(r"^kaizian-zone-box-(\d+)x(\d+)\+(-?\d+)\+(-?\d+)$")
+# Not zone names: the other kaizian-zone-* tags.
+OTHER_TAGS = (SAVED_TAG, GROUP_TAG, BOX_TAG)
 TOLERANCE = 3
+# The smallest a shared edge leaves a window in a snap group, in px (its window box); the same
+# in kaizian-hyprbars' snapGroupGeometry.hpp, with the app's own minimum on top there.
+MIN_SIZE = {"x": 200, "y": 150}
 
 # Each zone as fractions of the usable area: x, y, width, height.
 ZONES = {
@@ -100,6 +124,17 @@ RIGHT_SIDE = {v: k for k, v in LEFT_SIDE.items()}
 # The picker's layouts, by id, in its order: the same ids as LAYOUTS in the plugin's
 # ZonesModel.js (tests/zones.sh checks the two agree).
 LAYOUT_IDS = ["halves", "sixty-forty", "thirds", "two-thirds", "quarters", "one-and-two", "maximized"]
+# Their zones, for the zones a snap by the keys or a drag leaves empty: the first layout that
+# has the zone (tests/zones.sh checks these against ZonesModel.js too).
+LAYOUT_SLOTS = {
+    "halves": ["left", "right"],
+    "sixty-forty": ["left-sixty", "right-forty"],
+    "thirds": ["left-third", "center-third", "right-third"],
+    "two-thirds": ["left-two-thirds", "right-third"],
+    "quarters": ["top-left", "top-right", "bottom-left", "bottom-right"],
+    "one-and-two": ["left", "top-right", "bottom-right"],
+    "maximized": ["max"],
+}
 SETTINGS = {
     "keys": True,
     "edges": True,
@@ -107,6 +142,7 @@ SETTINGS = {
     "edgeWidth": 10,
     "layouts": LAYOUT_IDS,
     "offer": True,
+    "groups": True,
     "hover": True,
     "hoverDelay": 500,
 }
@@ -222,6 +258,8 @@ def settings_command(args):
     else:
         stored = {}
     write_settings(stored)
+    if before["groups"] and not settings()["groups"] and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        end_all_groups()
     # The keys are bound when Hyprland loads its config: a reload binds or unbinds them now.
     if settings()["keys"] != before["keys"] and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
@@ -255,6 +293,97 @@ def workspace_floats(workspace_id):
             return bool(m and m.group(1) == "floating")
     except OSError:
         return False
+
+
+# ---- snap groups: the geometry of a shared edge -------------------------------------------
+#
+# The same rules as kaizian-hyprbars' snapGroupGeometry.hpp, which moves an edge dragged with
+# the mouse (tests/snap-groups.sh runs both on the same cases). Boxes are window boxes as
+# hyprctl reports them ({"x", "y", "width", "height"}); the axis is "x" for an edge between
+# windows side by side and "y" for one between windows one above the other.
+
+def _axis(axis):
+    return ("x", "width", "y", "height") if axis == "x" else ("y", "height", "x", "width")
+
+
+def flush(a, b, axis, gap):
+    """Whether b sits just after a along the axis (to its right, or below it), at most the gap
+    between them, and the two overlap the other way: neighbors on a shared edge."""
+    pos, size, opos, osize = _axis(axis)
+    between = b[pos] - (a[pos] + a[size])
+    if between < -TOLERANCE or between > gap + TOLERANCE:
+        return False
+    return min(a[opos] + a[osize], b[opos] + b[osize]) - max(a[opos], b[opos]) > TOLERANCE
+
+
+def shared_line(boxes, first, second, axis, gaps):
+    """The windows on the edge between two neighbors (first before second): those that end on
+    it and those that start after it, as far as the edge runs on unbroken (a window joins when
+    it is within the gap of the ones already on it). Two sorted lists of keys of boxes."""
+    pos, size, opos, osize = _axis(axis)
+    end = boxes[first][pos] + boxes[first][size]
+    start = boxes[second][pos]
+    before, after = {first}, {second}
+    low = min(boxes[first][opos], boxes[second][opos])
+    high = max(boxes[first][opos] + boxes[first][osize], boxes[second][opos] + boxes[second][osize])
+    reach = gaps["y" if axis == "x" else "x"] + TOLERANCE
+    changed = True
+    while changed:
+        changed = False
+        for key in sorted(boxes):
+            box = boxes[key]
+            if key in before or key in after:
+                continue
+            if box[opos] > high + reach or box[opos] + box[osize] < low - reach:
+                continue
+            if abs(box[pos] + box[size] - end) <= TOLERANCE:
+                before.add(key)
+            elif abs(box[pos] - start) <= TOLERANCE:
+                after.add(key)
+            else:
+                continue
+            low, high = min(low, box[opos]), max(high, box[opos] + box[osize])
+            changed = True
+    return sorted(before), sorted(after)
+
+
+def clamp_shift(boxes, before, after, axis, shift, minimum):
+    """How far the edge really moves: never so far that a window on it gets smaller than its
+    minimum (minimum: key -> px), and never the other way."""
+    _, size, _, _ = _axis(axis)
+    low = max(minimum[k] - boxes[k][size] for k in before)
+    high = min(boxes[k][size] - minimum[k] for k in after)
+    if shift < 0:
+        return max(shift, min(0, low))
+    return min(shift, max(0, high))
+
+
+def apply_shift(boxes, before, after, axis, shift):
+    pos, size, _, _ = _axis(axis)
+    for k in before:
+        boxes[k] = dict(boxes[k], **{size: boxes[k][size] + shift})
+    for k in after:
+        boxes[k] = dict(boxes[k], **{pos: boxes[k][pos] + shift, size: boxes[k][size] - shift})
+
+
+def overlaps(a, b):
+    return (min(a["x"] + a["width"], b["x"] + b["width"]) - max(a["x"], b["x"]) > TOLERANCE
+            and min(a["y"] + a["height"], b["y"] + b["height"]) - max(a["y"], b["y"]) > TOLERANCE)
+
+
+def end_all_groups():
+    """Every window's group tag taken away (groups turned off in the settings)."""
+    hypr = Hypr()
+    try:
+        clients = hypr.read("clients")
+    except SystemExit:
+        return
+    for win in clients:
+        for tag in win.get("tags") or []:
+            plain = tag.rstrip("*")
+            if plain.startswith(GROUP_TAG):
+                hypr.dispatch(f'hl.dsp.window.tag({{ tag = "-{plain}", {window_ref(win["address"])} }})')
+    hypr.commit()
 
 
 class Hypr:
@@ -486,7 +615,7 @@ class Zones:
     @staticmethod
     def zone_of(win):
         for tag in win.get("tags") or []:
-            if tag.startswith(ZONE_TAG) and not tag.startswith(SAVED_TAG):
+            if tag.startswith(ZONE_TAG) and not tag.startswith(OTHER_TAGS):
                 name = tag[len(ZONE_TAG):].rstrip("*")
                 if name in ZONES:
                     return name
@@ -501,13 +630,32 @@ class Zones:
                 return {"x": x, "y": y, "width": w, "height": h}
         return None
 
+    @staticmethod
+    def box_of(win):
+        """Where a shared edge left a window in a snap group (kaizian-zone-box-...), or None."""
+        for tag in win.get("tags") or []:
+            m = BOX_RE.match(tag.rstrip("*"))
+            if m:
+                w, h, x, y = (int(v) for v in m.groups())
+                return {"x": x, "y": y, "width": w, "height": h}
+        return None
+
+    @staticmethod
+    def group_of(win):
+        for tag in win.get("tags") or []:
+            plain = tag.rstrip("*")
+            if plain.startswith(GROUP_TAG) and len(plain) > len(GROUP_TAG):
+                return plain[len(GROUP_TAG):]
+        return None
+
     def current_zone(self, win):
-        """The zone the window is really in: its tag, unless it was moved out of it."""
+        """The zone the window is really in: its tag, unless it was moved out of it. In a snap
+        group whose edge moved, its place is the box tag's."""
         name = self.zone_of(win)
         if name is None:
             return None
         mon = self.monitor_of(win)
-        expected = self.content_box(self.zone_rect(name, mon), win)
+        expected = self.box_of(win) or self.content_box(self.zone_rect(name, mon), win)
         if self.same_box(expected, self.outer_box(win)):
             return name
         return None
@@ -522,6 +670,9 @@ class Zones:
             elif plain.startswith(ZONE_TAG):
                 self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "-{plain}", {ref} }})')
 
+    def tag(self, win, tag):
+        self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "{tag}", {window_ref(win["address"])} }})')
+
     def save_geometry(self, win):
         box = self.outer_box(win)
         ref = window_ref(win["address"])
@@ -534,20 +685,182 @@ class Zones:
         self.hypr.dispatch(f'hl.dsp.window.resize({{ x = {box["width"]}, y = {box["height"]}, relative = false, {ref} }})')
         self.hypr.dispatch(f'hl.dsp.window.move({{ x = {box["x"]}, y = {box["y"]}, relative = false, {ref} }})')
 
-    def apply_zone(self, win, name, mon=None):
+    def apply_zone(self, win, name, mon=None, workspace=None):
         mon = mon or self.monitor_of(win)
+        if workspace is None:
+            workspace = (win.get("workspace") or {}).get("id")
         ref = window_ref(win["address"])
+        group = self.group_of(win)
         if self.zone_of(win) is None or self.current_zone(win) is None:
             # Leaving its own size, or a zone it was dragged out of: this is the place to return to.
             self.clear_tags(win, saved_too=True)
             self.save_geometry(win)
         else:
             self.clear_tags(win, saved_too=False)
-        self.place(win, self.content_box(self.zone_rect(name, mon), win))
+        box = self.content_box(self.fitted_rect(name, mon, win, workspace), win)
+        self.place(win, box)
         self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "+{ZONE_TAG}{name}", {ref} }})')
+        if not self.same_box(box, self.content_box(self.zone_rect(name, mon), win)):
+            self.tag(win, f'+{BOX_TAG}{box["width"]}x{box["height"]}+{box["x"]}+{box["y"]}')
+        joined, retagged = self.join_group(win, box, mon, workspace)
+        if group is not None and group != joined:
+            self.leave_group(win, group, retagged)
+
+    # ---- snap groups --------------------------------------------------------------------
+
+    def gap(self, axis):
+        """The room between two snapped neighbors' window boxes: the inner gaps and both
+        borders, and between one above the other the lower one's title bar too."""
+        itop, iright, ibottom, ileft = self.gaps()["in"]
+        if axis == "x":
+            return ileft + iright + 2 * self.border_size()
+        return itop + ibottom + 2 * self.border_size() + self.bar_height({})
+
+    def outer_of(self, win, box=None):
+        """A window box's outer rectangle, as zone_rect gives zones: border and title bar in."""
+        box = box or self.outer_box(win)
+        border, bar = self.border_size(), self.bar_height(win)
+        return {"x": box["x"] - border, "y": box["y"] - border - bar,
+                "width": box["width"] + 2 * border, "height": box["height"] + 2 * border + bar}
+
+    def placed_peers(self, win, workspace=None, mon=None):
+        """The other windows on the workspace and monitor that sit in their zones."""
+        if workspace is None:
+            workspace = (win.get("workspace") or {}).get("id")
+        mid = mon.get("id") if mon is not None else win.get("monitor")
+        out = []
+        for c in self.clients:
+            if c.get("address") == win.get("address") or not c.get("floating"):
+                continue
+            if int(c.get("fullscreen") or 0) != 0 or c.get("hidden") is True or c.get("mapped") is False:
+                continue
+            if (c.get("workspace") or {}).get("id") != workspace or c.get("monitor") != mid:
+                continue
+            if self.current_zone(c) is not None:
+                out.append(c)
+        return out
+
+    def fitted_rect(self, name, mon, win, workspace):
+        """A zone's outer rectangle, its inner edges brought up to the windows snapped beside it
+        whose shared edge moved, so that a window snapped into a group's free side fills it."""
+        rect = self.zone_rect(name, mon)
+        fx, fy, fw, fh = ZONES[name]
+        itop, iright, ibottom, ileft = self.gaps()["in"]
+        x0, y0 = rect["x"], rect["y"]
+        x1, y1 = x0 + rect["width"], y0 + rect["height"]
+        near = lambda a, b: abs(a - b) < 1e-6
+        for peer in self.placed_peers(win, workspace, mon):
+            if self.box_of(peer) is None:
+                continue
+            px, py, pw, ph = ZONES[self.zone_of(peer)]
+            o = self.outer_of(peer)
+            beside_y = min(fy + fh, py + ph) - max(fy, py) > 1e-6
+            beside_x = min(fx + fw, px + pw) - max(fx, px) > 1e-6
+            if beside_y and fx > 0 and near(px + pw, fx):
+                x0 = o["x"] + o["width"] + iright + ileft
+            if beside_y and fx + fw < 1 and near(px, fx + fw):
+                x1 = o["x"] - iright - ileft
+            if beside_x and fy > 0 and near(py + ph, fy):
+                y0 = o["y"] + o["height"] + ibottom + itop
+            if beside_x and fy + fh < 1 and near(py, fy + fh):
+                y1 = o["y"] - ibottom - itop
+        if x1 - x0 < MIN_SIZE["x"]:
+            x0, x1 = rect["x"], rect["x"] + rect["width"]
+        if y1 - y0 < MIN_SIZE["y"]:
+            y0, y1 = rect["y"], rect["y"] + rect["height"]
+        return {"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}
+
+    def join_group(self, win, box, mon, workspace):
+        """After a snap: the window joins the snap group of the windows it now sits flush with,
+        merging theirs into one, or starts one with them. The group and the windows retagged."""
+        if not settings()["groups"]:
+            return None, set()
+        peers = self.placed_peers(win, workspace, mon)
+        gaps = {"x": self.gap("x"), "y": self.gap("y")}
+        neighbors = {p["address"] for p in peers
+                     if any(flush(a, b, axis, gaps[axis]) for axis in ("x", "y")
+                            for a, b in ((box, self.outer_box(p)), (self.outer_box(p), box)))}
+        if not neighbors:
+            return None, set()
+        groups = sorted({g for g in (self.group_of(p) for p in peers if p["address"] in neighbors) if g})
+        gid = groups[0] if groups else win["address"].removeprefix("0x")
+        retagged = set()
+        for peer in peers:
+            old = self.group_of(peer)
+            if (peer["address"] in neighbors or old in groups) and old != gid:
+                if old:
+                    self.tag(peer, f"-{GROUP_TAG}{old}")
+                self.tag(peer, f"+{GROUP_TAG}{gid}")
+                retagged.add(peer["address"])
+        self.tag(win, f"+{GROUP_TAG}{gid}")
+        return gid, retagged
+
+    def leave_group(self, win, group=None, retagged=()):
+        """The window has left its group (its own tags are gone): a group of one is no group."""
+        group = group or self.group_of(win)
+        if group is None:
+            return
+        others = [c for c in self.clients if c.get("address") != win["address"] and self.group_of(c) == group]
+        if len(others) == 1 and others[0]["address"] not in retagged:
+            self.tag(others[0], f"-{GROUP_TAG}{group}")
+
+    def group_members(self, win):
+        """The window's snap group, itself included, as far as each sits in its zone."""
+        group = self.group_of(win)
+        if group is None or self.current_zone(win) is None:
+            return []
+        members = [win] + [p for p in self.placed_peers(win) if self.group_of(p) == group]
+        return sorted(members, key=lambda m: m["address"])
+
+    def resize(self, win, dx, dy):
+        """Super + minus and equal: in a snap group, the window's shared edge moves (the one after
+        it, else the one before), the neighbors on it with it; elsewhere Hyprland's resize."""
+        ref = window_ref(win["address"])
+        members = self.group_members(win)
+        if len(members) < 2:
+            self.hypr.dispatch(f'hl.dsp.window.resize({{ x = {dx}, y = {dy}, relative = true, {ref} }})')
+            return self.hypr.commit()
+        me = win["address"]
+        boxes = {m["address"]: self.outer_box(m) for m in members}
+        gaps = {"x": self.gap("x"), "y": self.gap("y")}
+        for axis, delta in (("x", dx), ("y", dy)):
+            if delta == 0:
+                continue
+            after = [k for k in sorted(boxes) if k != me and flush(boxes[me], boxes[k], axis, gaps[axis])]
+            before = [k for k in sorted(boxes) if k != me and flush(boxes[k], boxes[me], axis, gaps[axis])]
+            if after:
+                line, shift = shared_line(boxes, me, after[0], axis, gaps), delta
+            elif before:
+                line, shift = shared_line(boxes, before[0], me, axis, gaps), -delta
+            else:
+                # No neighbor that way: the window alone, as Hyprland resizes it.
+                size = {"x": delta, "y": 0} if axis == "x" else {"x": 0, "y": delta}
+                self.hypr.dispatch(f'hl.dsp.window.resize({{ x = {size["x"]}, y = {size["y"]}, relative = true, {ref} }})')
+                continue
+            minimum = {k: MIN_SIZE[axis] for k in boxes}
+            apply_shift(boxes, *line, axis, clamp_shift(boxes, *line, axis, shift, minimum))
+        for m in members:
+            box = boxes[m["address"]]
+            if box == self.outer_box(m):
+                continue
+            self.place(m, box)
+            self.set_box(m, box)
+        self.hypr.dispatch('hl.dsp.global("kaizian:dock.geometry")')
+        return self.hypr.commit()
+
+    def set_box(self, win, box):
+        """The box tag after a shared edge moved: none when the window is back on its zone."""
+        for tag in win.get("tags") or []:
+            plain = tag.rstrip("*")
+            if plain.startswith(BOX_TAG):
+                self.tag(win, f"-{plain}")
+        nominal = self.content_box(self.zone_rect(self.zone_of(win), self.monitor_of(win)), win)
+        if not self.same_box(box, nominal):
+            self.tag(win, f'+{BOX_TAG}{box["width"]}x{box["height"]}+{box["x"]}+{box["y"]}')
 
     def restore(self, win, mon=None):
         saved = self.saved_of(win)
+        self.leave_group(win)
         self.clear_tags(win, saved_too=True)
         if saved is None:
             return False
@@ -573,14 +886,12 @@ class Zones:
         zone = zone or self.current_zone(win)
         self.hypr.dispatch(f'hl.dsp.window.move({{ monitor = "{target["name"]}", {ref} }})')
         if zone is not None:
-            if self.zone_of(win) is None or self.current_zone(win) is None:
-                self.clear_tags(win, saved_too=True)
-                self.save_geometry(win)
-            else:
-                self.clear_tags(win, saved_too=False)
-            self.place(win, self.content_box(self.zone_rect(zone, target), win))
-            self.hypr.dispatch(f'hl.dsp.window.tag({{ tag = "+{ZONE_TAG}{zone}", {ref} }})')
+            self.apply_zone(win, zone, target, (target.get("activeWorkspace") or {}).get("id"))
         else:
+            group = self.group_of(win)
+            if group is not None:
+                self.leave_group(win, group)
+                self.tag(win, f"-{GROUP_TAG}{group}")
             # Keep the window's place on the screen, proportionally, and in view.
             source, dest = monitor_area(mon), monitor_area(target)
             box = self.outer_box(win)
@@ -639,6 +950,10 @@ class Zones:
             if not self.move_to_monitor(win, action[1], action[2] if len(action) > 2 else None):
                 return True
         elif kind == "minimize":
+            if self.group_of(win) is not None:
+                self.leave_group(win)
+                self.clear_tags(win, saved_too=False)
+                self.hypr.commit()
             res = subprocess.run(["kaizian-window", "minimize", win["address"]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return res.returncode == 0
         # The dock hides from what covers it, and Hyprland 0.55 has no event for a move.
@@ -655,6 +970,8 @@ class Zones:
             "taggedZone": self.zone_of(win),
             "workspaceFloats": workspace_floats((win.get("workspace") or {}).get("id")),
             "saved": self.saved_of(win),
+            "group": self.group_of(win),
+            "groupBox": self.box_of(win),
             "box": self.outer_box(win),
             "monitor": mon.get("name") if mon else None,
             "area": monitor_area(mon) if mon else None,
@@ -801,7 +1118,58 @@ def drop(zones):
         return 0
     zones._clients = None
     win = zones.window(win["address"]) or win
-    return 0 if zones.run(win, ("zone", zone)) else 1
+    if not zones.run(win, ("zone", zone)):
+        return 1
+    assist(zones, win, zone)
+    return 0
+
+
+def assist(zones, win, zone):
+    """After a snap by the keys or a drag to an edge, as Snap Assist does on Windows 11: the
+    zones the snapped window's layout leaves empty are offered the workspace's other windows
+    (org.kaizian.zones assist, the offer a layout pick starts). The layout is the first in the
+    picker's list that has the zone; a zone a window already sits in is not offered, and one
+    beside a group whose edge moved reaches that edge. Nothing when the offer is off in the
+    settings, after maximize, or when there is no other window to offer."""
+    if zone is None or zone == "max" or not settings()["offer"]:
+        return False
+    slots = next((LAYOUT_SLOTS[lid] for lid in LAYOUT_IDS if zone in LAYOUT_SLOTS[lid]),
+                 ["top", "bottom"] if zone in ("top", "bottom") else [])
+    mon = zones.monitor_of(win)
+    workspace = (win.get("workspace") or {}).get("id")
+    if mon is None or not isinstance(workspace, int) or workspace < 1:
+        return False
+    peers = zones.placed_peers(win, workspace, mon)
+    taken = [zones.outer_of(p) for p in peers] + [zones.zone_rect(zone, mon)]
+    rects = {}
+    for name in slots:
+        if name == zone:
+            continue
+        rect = zones.fitted_rect(name, mon, win, workspace)
+        if not any(overlaps(rect, t) for t in taken):
+            rects[name] = rect
+    if not rects:
+        return False
+    # The windows already snapped stay where they are; the rest of the workspace is offered.
+    placed = [win["address"]] + [p["address"] for p in peers]
+    offered = False
+    for c in zones.clients:
+        if c.get("address") in placed or c.get("pinned") or int(c.get("fullscreen") or 0) != 0:
+            continue
+        if c.get("hidden") is True or c.get("mapped") is False:
+            continue
+        ws = c.get("workspace") or {}
+        if ws.get("name") == "special:minimized":
+            offered = any(t.rstrip("*") == f"{MINIMIZED_FROM}{workspace}" for t in c.get("tags") or [])
+        else:
+            offered = ws.get("id") == workspace and bool(c.get("floating"))
+        if offered:
+            break
+    if not offered:
+        return False
+    shell("assist", json.dumps({"address": win["address"], "monitor": mon["name"], "workspace": workspace,
+                                "zones": rects, "remaining": [n for n in slots if n in rects], "placed": placed}))
+    return True
 
 
 def pick(zones, win, toggle=True, button=None):
@@ -870,7 +1238,7 @@ def place(zones, name, address):
     # The zone on the monitor showing that workspace (a minimized window's own is stale).
     mon = next((m for m in zones.monitors if (m.get("activeWorkspace") or {}).get("id") == int(workspace)), None)
     zones.hypr.dispatch(f'hl.dsp.window.alter_zorder({{ mode = "top", {ref} }})')
-    zones.apply_zone(win, name, mon or zones.monitor_of(win))
+    zones.apply_zone(win, name, mon or zones.monitor_of(win), int(workspace))
     zones.hypr.dispatch('hl.dsp.global("kaizian:dock.geometry")')
     return 0 if zones.hypr.commit() else 1
 
@@ -983,7 +1351,7 @@ def toggle_maximize(zones, win):
 
 
 def usage(code=2):
-    print("Usage: kaizian-zones <left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|pick|state|area [monitor]|zones|drag-watch|drop|settings ...> [address]", file=sys.stderr)
+    print("Usage: kaizian-zones <left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|resize <dx> <dy>|pick|state|area [monitor]|zones|drag-watch|drop|settings ...> [address]", file=sys.stderr)
     sys.exit(code)
 
 
@@ -1036,6 +1404,10 @@ if command in ("zone", "monitor"):
     if len(args) < 2:
         usage()
     argument, address = args[1], (args[2] if len(args) > 2 else None)
+elif command == "resize":
+    if len(args) < 3 or not all(re.match(r"^-?\d+$", a) for a in args[1:3]):
+        usage()
+    argument, address = (int(args[1]), int(args[2])), (args[3] if len(args) > 3 else None)
 else:
     argument, address = None, (args[1] if len(args) > 1 else None)
 
@@ -1073,7 +1445,12 @@ if command in ("left", "right", "up", "down", "monitor") and not floats:
     sys.exit(1)
 
 if command in ("left", "right", "up", "down"):
-    ok = zones.run(win, zones.step(win, command))
+    action = zones.step(win, command)
+    ok = zones.run(win, action)
+    if ok and action and action[0] == "zone":
+        assist(zones, win, action[1])
+elif command == "resize":
+    ok = zones.resize(win, *argument)
 elif command == "maximize":
     ok = zones.run(win, ("zone", "max"))
 elif command == "restore":
