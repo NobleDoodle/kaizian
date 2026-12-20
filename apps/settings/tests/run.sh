@@ -360,6 +360,51 @@ is "on: Kaizian's left/right swipes are unset and go the other way" "2 1 1" \
 om reset workspace-swipe-reversed >/dev/null 2>&1
 is "reset: Kaizian's own swipes again" "0" "$(grep -c 'Workspace swipes reversed' "$lua" 2>/dev/null || true)"
 
+echo "== Title bars: corner, buttons, style and title"
+# Settings > Windows > Title bars writes kaizian_titlebars into omacontrol.lua, which
+# ~/.config/hypr/kaizian-titlebars.lua reads; a default is left out.
+tb() { grep -o 'kaizian_titlebars = {.*}' "$lua" 2>/dev/null; }
+om set title-bar-buttons left >/dev/null 2>&1
+om set title-bar-style circles >/dev/null 2>&1
+om set title-bar-circle-colors theme >/dev/null 2>&1
+om set title-bar-close false >/dev/null 2>&1
+om set title-bar-tile true >/dev/null 2>&1
+om set title-bar-title-align left >/dev/null 2>&1
+is "each setting is one field of the table" 'kaizian_titlebars = { buttons = "left", style = "circles", circles = "theme", close = false, tile = true, title = "left" }' "$(tb)"
+om set title-bar-circle-colors classic >/dev/null 2>&1
+om set title-bar-minimize false >/dev/null 2>&1; om set title-bar-minimize true >/dev/null 2>&1
+om set title-bar-style kaizian >/dev/null 2>&1
+is "a default goes back out of it" 'kaizian_titlebars = { buttons = "left", close = false, tile = true, title = "left" }' "$(tb)"
+bad=""
+for kv in "title-bar-style windows" "title-bar-style Circles" "title-bar-circle-colors purple" "title-bar-close no" "title-bar-tile 1" "title-bar-maximize" "title-bar-title-align right" "title-bar-buttons top"; do
+  # shellcheck disable=SC2086
+  om set $kv >/dev/null 2>&1 && bad+=" [$kv]"
+done
+is "bad values are refused" "" "$bad"
+is "and leave the table as it was" 'kaizian_titlebars = { buttons = "left", close = false, tile = true, title = "left" }' "$(tb)"
+is "they show as changed" '["title-bar-buttons","title-bar-close","title-bar-tile","title-bar-title-align"]' \
+  "$(om state hyprChanged 2>/dev/null | jq -c '[.hyprChanged[] | select(startswith("title-bar"))] | sort')"
+for k in title-bar-buttons title-bar-close title-bar-tile title-bar-title-align; do om reset "$k" >/dev/null 2>&1; done
+is "reset, one by one: no table at all" "" "$(tb)"
+# The Windows page reads them from the hypr slice (state_hypr), which needs a compositor to
+# answer; here the compositor's part is empty.
+hs() {
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TITLE_BAR_THEME_DIR="${1:-$T/none}" \
+    bash -c 'for m in core store hypr state; do source "$0/lib/$m.sh"; done; hypr_state() { echo "{}"; }; state_hypr' "$APP"
+}
+om set title-bar-style gnome >/dev/null 2>&1
+is "the page reads every one, defaults included" '["right","gnome","classic",true,true,true,false,"center",false]' \
+  "$(hs | jq -c '[."title-bar-buttons", ."title-bar-style", ."title-bar-circle-colors", ."title-bar-close", ."title-bar-minimize", ."title-bar-maximize", ."title-bar-tile", ."title-bar-title-align", ."title-bar-can-minimize"]')"
+om reset title-bar-style >/dev/null 2>&1
+is "colors of the theme: background, title, red, yellow, green, accent" '["#150a1a","#d9cee8","#ff5c7a","#ffd479","#7ee0a0","#9d7bec"]' \
+  "$(hs "$APP/../../themes/kaizian" | jq -c '."title-bar-colors" | [.background, .foreground, .red, .yellow, .green, .accent]')"
+mkdir -p "$T/theme2"
+printf 'background = "#FAFAFA"\nforeground = "#222222"\ncolor1 = "#aa0000"\ncolor2 = "#00aa00"\n' >"$T/theme2/colors.toml"
+printf '[bar]\nbackground = "#eeeeee"\ntext = "#111111"\n[menu]\nbackground = "#000000"\n' >"$T/theme2/shell.toml"
+is "the bar's own colors first, Base16 slots and stock ones after" '{"background":"#eeeeee","foreground":"#111111","red":"#aa0000","yellow":"#e2b04a","green":"#00aa00","blue":"#539bf5","accent":"#9d7bec"}' \
+  "$(hs "$T/theme2" | jq -c '."title-bar-colors"')"
+is "no theme: the stock colors" '"#150a1a #e5534b"' "$(hs | jq -c '."title-bar-colors" | "\(.background) \(.red)"')"
+
 echo "== Lock screen: a boot screen change, as the lock screen reports it"
 # The page follows a change through the plugin's own status (bootPhase and the rest),
 # reading only that once a second while one runs; nothing is read from a file.

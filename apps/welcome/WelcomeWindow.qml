@@ -39,15 +39,17 @@ Item {
   readonly property string helper: decodeURIComponent(String(Qt.resolvedUrl("bin/welcome-state")).replace(/^file:\/\//, ""))
   readonly property string doneFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/kaizian/welcome-done"
 
+  // corner and buttonStyle: the title bar buttons each preset sets, as in bin/kaizian-layout's
+  // PRESETS, so the page shows them the moment a preset is picked.
   readonly property var layoutPresets: [
-    { id: "kaizian", name: "Kaizian", tagline: "Top bar, no dock" },
-    { id: "macos", name: "macOS", tagline: "Top bar + dock" },
-    { id: "win11", name: "Windows 11", tagline: "Centered taskbar" },
-    { id: "ubuntu", name: "Ubuntu", tagline: "Top bar + left dock" },
-    { id: "elementary", name: "elementary", tagline: "Minimal bar + dock" },
-    { id: "chromeos", name: "ChromeOS", tagline: "Bottom shelf" },
-    { id: "compact", name: "Compact Island", tagline: "Floating island" },
-    { id: "cinnamon", name: "Cinnamon", tagline: "Classic bottom bar" }
+    { id: "kaizian", name: "Kaizian", tagline: "Top bar, no dock", corner: "right", buttonStyle: "kaizian" },
+    { id: "macos", name: "macOS", tagline: "Top bar + dock", corner: "left", buttonStyle: "circles" },
+    { id: "win11", name: "Windows 11", tagline: "Centered taskbar", corner: "right", buttonStyle: "kaizian" },
+    { id: "ubuntu", name: "Ubuntu", tagline: "Top bar + left dock", corner: "right", buttonStyle: "gnome" },
+    { id: "elementary", name: "elementary", tagline: "Minimal bar + dock", corner: "left", buttonStyle: "gnome" },
+    { id: "chromeos", name: "ChromeOS", tagline: "Bottom shelf", corner: "right", buttonStyle: "kaizian" },
+    { id: "compact", name: "Compact Island", tagline: "Floating island", corner: "right", buttonStyle: "kaizian" },
+    { id: "cinnamon", name: "Cinnamon", tagline: "Classic bottom bar", corner: "right", buttonStyle: "kaizian" }
   ]
 
   // ---------------- the steps --------------------------------------------------
@@ -219,6 +221,12 @@ Item {
   function currentWindowMode() { return String(state.windowMode || "dwindle") }
   function currentBarStyle() { return state.barFloating === false ? "pinned" : "floating" }
   function currentBarIconSize() { return String(state.barIconSize || "compact") }
+  // Circles in the theme's tones show as a style of their own here: "circles-theme".
+  function currentButtonStyle() {
+    var style = String(state.titleBarStyle || "kaizian")
+    return style === "circles" && state.titleBarColors === "theme" ? "circles-theme" : style
+  }
+  function currentButtonCorner() { return String(state.titleBarCorner || "right") }
   function installed(stepId, opt) { return !!(((state[stepId] || {}).installed || {})[opt]) }
   function pickedFor(stepId) {
     if (picked[stepId] !== undefined) return picked[stepId]
@@ -235,6 +243,14 @@ Item {
   function pickedBarIconSize() {
     if (picked._barIconSize !== undefined) return picked._barIconSize
     return currentBarIconSize()
+  }
+  function pickedButtonStyle() {
+    if (picked._buttonStyle !== undefined) return picked._buttonStyle
+    return currentButtonStyle()
+  }
+  function pickedButtonCorner() {
+    if (picked._buttonCorner !== undefined) return picked._buttonCorner
+    return currentButtonCorner()
   }
   function pick(opt) {
     var p = Object.assign({}, picked); p[step.id] = opt; picked = p
@@ -259,6 +275,14 @@ Item {
     pick(presetId)
     var p = Object.assign({}, picked)
     if (presetId === "compact") p._barStyle = "floating"
+    // A preset sets the title bar buttons' corner and style too (kaizian-layout apply).
+    for (var k = 0; k < layoutPresets.length; k++) {
+      if (layoutPresets[k].id !== presetId) continue
+      p._buttonCorner = layoutPresets[k].corner
+      // Circles keep the colors chosen for them.
+      p._buttonStyle = layoutPresets[k].buttonStyle === "circles" && pickedButtonStyle() === "circles-theme"
+        ? "circles-theme" : layoutPresets[k].buttonStyle
+    }
     picked = p
     layoutProc.command = ["kaizian-layout", "apply", presetId]
     layoutProc.running = true
@@ -278,16 +302,33 @@ Item {
     barIconSizeProc.command = ["kaizian-layout", "bar", "icon-size", size]
     barIconSizeProc.running = true
   }
+  function applyButtonStyleLive(style) {
+    var p = Object.assign({}, picked); p._buttonStyle = style; picked = p
+    // Circles also set their colors: the theme's red, yellow and green, or tones of its accent.
+    var circles = style === "circles-theme" ? "theme" : style === "circles" ? "classic" : ""
+    buttonStyleProc.command = ["bash", "-c", "kaizian-layout titlebar style \"$1\" && { [ -z \"$2\" ] || kaizian-layout titlebar colors \"$2\"; }",
+      "welcome", circles !== "" ? "circles" : style, circles]
+    buttonStyleProc.running = true
+  }
+  function applyButtonCornerLive(corner) {
+    var p = Object.assign({}, picked); p._buttonCorner = corner; picked = p
+    buttonCornerProc.command = ["kaizian-layout", "titlebar", "corner", corner]
+    buttonCornerProc.running = true
+  }
   function layoutOptionValue(key) {
     if (key === "windowMode") return pickedWindowMode()
     if (key === "barStyle") return pickedBarStyle()
     if (key === "barIconSize") return pickedBarIconSize()
+    if (key === "buttonStyle") return pickedButtonStyle()
+    if (key === "buttonCorner") return pickedButtonCorner()
     return ""
   }
   function applyLayoutOption(key, value) {
     if (key === "windowMode") applyWindowModeLive(value)
     else if (key === "barStyle") applyBarStyleLive(value)
     else if (key === "barIconSize") applyBarIconSizeLive(value)
+    else if (key === "buttonStyle") applyButtonStyleLive(value)
+    else if (key === "buttonCorner") applyButtonCornerLive(value)
   }
   function refresh() { stateProc.running = true }
 
@@ -385,6 +426,8 @@ Item {
   Process { id: windowModeProc; onExited: root.refresh() }
   Process { id: barStyleProc; onExited: root.refresh() }
   Process { id: barIconSizeProc; onExited: root.refresh() }
+  Process { id: buttonStyleProc; onExited: root.refresh() }
+  Process { id: buttonCornerProc; onExited: root.refresh() }
   Process { id: markDone; command: ["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && touch \"$1\"", "welcome", root.doneFile] }
   // While a choice installs in its terminal, ask again every two seconds.
   Timer {
@@ -730,11 +773,13 @@ Item {
             }
           }
 
-          // Zorin-style System Layout picker (4x2 preset grid + Window, Bar style & icon size).
+          // Zorin-style System Layout picker (4x2 preset grid + Window, Bar style & icon size,
+          // the title bar buttons' style and corner).
+          // Five rows of choices under the cards: kept tight so the page fits the window.
           ColumnLayout {
             Layout.fillWidth: true
             visible: root.step.id === "layout"
-            spacing: root.px(10)
+            spacing: root.px(6)
 
             GridLayout {
               Layout.fillWidth: true
@@ -747,7 +792,7 @@ Item {
                 delegate: LayoutPreviewCard {
                   required property var modelData
                   Layout.fillWidth: true
-                  Layout.preferredHeight: root.px(112)
+                  Layout.preferredHeight: root.px(106)
                   layoutId: String(modelData.id)
                   title: String(modelData.name)
                   tagline: String(modelData.tagline)
@@ -789,6 +834,26 @@ Item {
                     { id: "compact", label: "Compact (Default)" },
                     { id: "medium", label: "Medium" },
                     { id: "large", label: "Large" }
+                  ]
+                },
+                {
+                  key: "buttonStyle",
+                  title: "Window buttons",
+                  desc: "Circles are macOS's, in red, yellow and green or in the theme's own tones.",
+                  opts: [
+                    { id: "kaizian", label: "Kaizian (Default)" },
+                    { id: "circles", label: "Circles" },
+                    { id: "circles-theme", label: "Theme circles" },
+                    { id: "gnome", label: "GNOME" }
+                  ]
+                },
+                {
+                  key: "buttonCorner",
+                  title: "Buttons corner",
+                  desc: "Which end of the title bar they sit at. On the left they run as on macOS.",
+                  opts: [
+                    { id: "right", label: "Right (Default)" },
+                    { id: "left", label: "Left" }
                   ]
                 }
               ]

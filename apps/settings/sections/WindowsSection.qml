@@ -100,12 +100,18 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
+    id: titleBarGroup
     title: "Title bars"
+    readonly property bool on: page.titleBars && page.app.hyprValue("title-bars", "floating") !== "never"
+    readonly property bool canMinimize: page.app.hyprValue("title-bar-can-minimize", false) === true
+    // Turning Close off asks first: without it a window closes only with Super + W or its
+    // own menu. The switch stays on until the notice below is answered.
+    property bool askCloseOff: false
 
     Ui.ChoiceRow {
       label: "Show title bars"
       description: page.titleBars
-        ? "A bar with the window's name, to drag it by, with close and maximize buttons, and minimize where the layout has a dock or taskbar."
+        ? "A bar with the window's name to drag it by, and buttons to close, maximize and minimize it."
         : "Install the kaizian-hyprbars package to use title bars."
       enabled: page.titleBars
       value: String(page.app.hyprValue("title-bars", "floating"))
@@ -119,30 +125,166 @@ Ui.SectionBody {
       onResetRequested: page.app.resetSetting("title-bars")
     }
 
+    Ui.TitleBarPreview {
+      visible: titleBarGroup.on
+      corner: String(page.app.hyprValue("title-bar-buttons", "right"))
+      buttonStyle: String(page.app.hyprValue("title-bar-style", "kaizian"))
+      circleColors: String(page.app.hyprValue("title-bar-circle-colors", "classic"))
+      titleAlign: String(page.app.hyprValue("title-bar-title-align", "center"))
+      barHeight: Number(page.app.hyprValue("title-bar-height", 30))
+      showClose: page.app.hyprValue("title-bar-close", true) === true
+      showMinimize: page.app.hyprValue("title-bar-minimize", true) === true && titleBarGroup.canMinimize
+      showMaximize: page.app.hyprValue("title-bar-maximize", true) === true
+      showTile: page.app.hyprValue("title-bar-tile", false) === true
+      colors: page.app.hyprValue("title-bar-colors", ({}))
+    }
+
+    Ui.ChoiceRow {
+      label: "Button style"
+      description: {
+        var style = String(page.app.hyprValue("title-bar-style", "kaizian"))
+        if (style === "circles") return "Small circles, as on macOS. Their symbols show when you point at them."
+        if (style === "gnome") return "Round buttons with a light fill and their symbols always shown, as on GNOME."
+        return "Kaizian's own: the symbols alone, sized to the bar."
+      }
+      enabled: titleBarGroup.on
+      value: String(page.app.hyprValue("title-bar-style", "kaizian"))
+      options: [
+        { value: "kaizian", label: "Kaizian" },
+        { value: "circles", label: "Circles" },
+        { value: "gnome", label: "GNOME" }
+      ]
+      onPicked: function(next) { page.app.setHypr("title-bar-style", next) }
+      changed: page.app.isChanged("title-bar-style")
+      onResetRequested: page.app.resetSetting("title-bar-style")
+    }
+
+    Ui.ChoiceRow {
+      label: "Circle colors"
+      description: String(page.app.hyprValue("title-bar-circle-colors", "classic")) === "theme"
+        ? "Three tones of the theme's accent, such as Kaizian's purples. They change with the theme."
+        : "The theme's own red, yellow and green, as on macOS. They change with the theme."
+      visible: String(page.app.hyprValue("title-bar-style", "kaizian")) === "circles"
+      enabled: titleBarGroup.on
+      value: String(page.app.hyprValue("title-bar-circle-colors", "classic"))
+      options: [
+        { value: "classic", label: "Red, yellow, green" },
+        { value: "theme", label: "Theme" }
+      ]
+      onPicked: function(next) { page.app.setHypr("title-bar-circle-colors", next) }
+      changed: page.app.isChanged("title-bar-circle-colors")
+      onResetRequested: page.app.resetSetting("title-bar-circle-colors")
+    }
+
+    Ui.ChoiceRow {
+      label: "Buttons corner"
+      description: String(page.app.hyprValue("title-bar-buttons", "right")) === "left"
+        ? "Close, minimize and maximize from the corner inward, as on macOS. A layout preset sets this too."
+        : "Close, maximize and minimize from the corner inward, as on Windows. A layout preset sets this too."
+      enabled: titleBarGroup.on
+      value: String(page.app.hyprValue("title-bar-buttons", "right"))
+      options: [
+        { value: "right", label: "Right" },
+        { value: "left", label: "Left" }
+      ]
+      onPicked: function(next) { page.app.setHypr("title-bar-buttons", next) }
+      changed: page.app.isChanged("title-bar-buttons")
+      onResetRequested: page.app.resetSetting("title-bar-buttons")
+    }
+
+    Ui.SwitchRow {
+      id: closeRow
+      label: "Close button"
+      description: page.app.hyprValue("title-bar-close", true) === true
+        ? "Closes the window."
+        : "Hidden: windows close with Super + W, or from the app's own menu."
+      enabled: titleBarGroup.on
+      checked: page.app.hyprValue("title-bar-close", true) === true
+      onRequested: function(next) {
+        if (next) {
+          titleBarGroup.askCloseOff = false
+          page.app.setHypr("title-bar-close", "true")
+        } else {
+          // Not yet: the switch stays on until the warning is answered.
+          closeRow.asked = false
+          titleBarGroup.askCloseOff = true
+        }
+      }
+      changed: page.app.isChanged("title-bar-close")
+      onResetRequested: page.app.resetSetting("title-bar-close")
+    }
+
+    Ui.NoticeRow {
+      visible: titleBarGroup.askCloseOff
+      urgent: true
+      glyph: "󰀦"
+      label: "Hide the close button?"
+      description: "Without it, a window closes only with Super + W or from the app's own menu. Apps that draw no menu of their own can then only be closed from the keyboard."
+      actionText: "Hide close"
+      dismissable: true
+      onTriggered: {
+        titleBarGroup.askCloseOff = false
+        page.app.setHypr("title-bar-close", "false")
+      }
+      onDismissed: titleBarGroup.askCloseOff = false
+    }
+
+    Ui.SwitchRow {
+      label: "Minimize button"
+      description: titleBarGroup.canMinimize
+        ? "Sends the window to the dock or taskbar."
+        : "Shown only in a layout with a dock or taskbar to minimize to; this one has neither."
+      enabled: titleBarGroup.on
+      checked: page.app.hyprValue("title-bar-minimize", true) === true
+      onRequested: function(next) { page.app.setHypr("title-bar-minimize", next ? "true" : "false") }
+      changed: page.app.isChanged("title-bar-minimize")
+      onResetRequested: page.app.resetSetting("title-bar-minimize")
+    }
+
+    Ui.SwitchRow {
+      label: "Maximize button"
+      description: "Fills the screen and back. Double-clicking the bar does the same."
+      enabled: titleBarGroup.on
+      checked: page.app.hyprValue("title-bar-maximize", true) === true
+      onRequested: function(next) { page.app.setHypr("title-bar-maximize", next ? "true" : "false") }
+      changed: page.app.isChanged("title-bar-maximize")
+      onResetRequested: page.app.resetSetting("title-bar-maximize")
+    }
+
+    Ui.SwitchRow {
+      label: "Tile button"
+      description: "Puts a floating window back into the tiling. Super + T floats it again."
+      enabled: titleBarGroup.on
+      checked: page.app.hyprValue("title-bar-tile", false) === true
+      onRequested: function(next) { page.app.setHypr("title-bar-tile", next ? "true" : "false") }
+      changed: page.app.isChanged("title-bar-tile")
+      onResetRequested: page.app.resetSetting("title-bar-tile")
+    }
+
+    Ui.ChoiceRow {
+      label: "Title"
+      description: "Where the window's name sits on the bar."
+      enabled: titleBarGroup.on
+      value: String(page.app.hyprValue("title-bar-title-align", "center"))
+      options: [
+        { value: "center", label: "Centered" },
+        { value: "left", label: "Left" }
+      ]
+      onPicked: function(next) { page.app.setHypr("title-bar-title-align", next) }
+      changed: page.app.isChanged("title-bar-title-align")
+      onResetRequested: page.app.resetSetting("title-bar-title-align")
+    }
+
     Ui.NumberRow {
       label: "Title bar height"
       suffix: "px"
-      enabled: page.titleBars && page.app.hyprValue("title-bars", "floating") !== "never"
+      enabled: titleBarGroup.on
       value: page.app.hyprValue("title-bar-height", 30)
       from: 20
       to: 48
       onCommitted: function(next) { page.app.setHypr("title-bar-height", next) }
       changed: page.app.isChanged("title-bar-height")
       onResetRequested: page.app.resetSetting("title-bar-height")
-    }
-
-    Ui.ChoiceRow {
-      label: "Title bar buttons"
-      description: "Which end the buttons sit at."
-      enabled: page.titleBars && page.app.hyprValue("title-bars", "floating") !== "never"
-      value: String(page.app.hyprValue("title-bar-buttons", "right"))
-      options: [
-        { value: "left", label: "Left" },
-        { value: "right", label: "Right" }
-      ]
-      onPicked: function(next) { page.app.setHypr("title-bar-buttons", next) }
-      changed: page.app.isChanged("title-bar-buttons")
-      onResetRequested: page.app.resetSetting("title-bar-buttons")
     }
   }
 
