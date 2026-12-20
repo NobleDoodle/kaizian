@@ -16,10 +16,11 @@ is() { # <what> <expected> <actual>
 T=$(mktemp -d) || exit 1
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/kaizian"
-# The window mode, kept in a file instead of Hyprland.
+# The window mode, kept in a file instead of Hyprland; each call's arguments in another, to
+# tell the default alone from every workspace (--all).
 cat >"$T/bin/kaizian-hyprland-workspace-layout-default" <<STUB
 #!/bin/bash
-if ((\$#)); then echo "\$1" >"$T/mode"; else cat "$T/mode" 2>/dev/null || echo dwindle; fi
+if ((\$#)); then echo "\${@: -1}" >"$T/mode"; echo "\$*" >"$T/mode-call"; else cat "$T/mode" 2>/dev/null || echo dwindle; fi
 STUB
 # Hyprland itself, for Settings' writes (title bar buttons a preset or a layout sets).
 printf '#!/bin/sh\nexit 0\n' >"$T/bin/hyprctl"
@@ -76,6 +77,7 @@ is "load by name exits 0" 0 "$rc"
 is "the bar and menu come back identical" "$bar_before" "$(jq -cS '{bar, menu}' "$sj")"
 is "the dock and taskbar come back identical" "$lay_before" "$(jq -cS 'del(.loaded)' "$lj")"
 is "the window mode comes back" floating "$(cat "$T/mode")"
+is "to every workspace" "--all floating" "$(cat "$T/mode-call")"
 is "what else shell.json holds is kept" '[600,true]' "$(jq -c '[.idle.lock, .appearance.gradient]' "$sj")"
 is "the loaded layout is current" saved:my-desk "$(kl current)"
 is "and active in the state" '{"kind":"saved","id":"my-desk"}' "$(kl state | jq -c .active)"
@@ -87,6 +89,17 @@ kl load my-desk
 is "loading again" saved:my-desk "$(kl current)"
 kl window-mode dwindle
 is "a window mode change too" custom "$(kl current)"
+is "window-mode alone sets the default" dwindle "$(cat "$T/mode-call")"
+kl load my-desk; kl window-mode scrolling --all
+is "window-mode --all, every workspace" "--all scrolling" "$(cat "$T/mode-call")"
+kl window-mode --all floating
+is "the flag first" "--all floating" "$(cat "$T/mode-call")"
+kl load my-desk
+is "loading with the mode already the default still sets every workspace" "--all floating" "$(cat "$T/mode-call")"
+kl window-mode dwindle --every >/dev/null 2>&1; rc=$?
+is "another flag is refused" "2 floating" "$rc $(cat "$T/mode")"
+kl window-mode sideways --all >/dev/null 2>&1; rc=$?
+is "so is another mode" "2 floating" "$rc $(cat "$T/mode")"
 is "no temporary file left" "" "$(find "$dir" "$(dirname "$sj")" "$(dirname "$lj")" -name '.tmp-*')"
 
 echo "== A widget no longer installed"

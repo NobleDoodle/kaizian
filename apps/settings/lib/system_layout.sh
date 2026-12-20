@@ -14,9 +14,15 @@ system_layout_cmd() {
   shift || true
   case $sub in
     state) system_layout_state ;;
-    apply|window-mode|pin|unpin)
+    apply|pin|unpin)
       [[ -n ${1:-} ]] || die "usage: omacontrol layout $sub <value>"
       kaizian-layout "$sub" "$1" || die "failed to run kaizian-layout $sub $1"
+      ;;
+    # --all gives every workspace the mode at once, as Welcome does; without it the
+    # workspaces with windows keep theirs.
+    window-mode)
+      [[ -n ${1:-} && ( -z ${2:-} || ${2:-} == --all ) ]] || die "usage: omacontrol layout window-mode <mode> [--all]"
+      kaizian-layout window-mode "$1" ${2:+"$2"} || die "failed to run kaizian-layout window-mode $1${2:+ $2}"
       ;;
     # Saved layouts (System Layout > Custom). kaizian-layout checks the names; a name
     # already saved is only replaced with --force, which the page adds once it has asked.
