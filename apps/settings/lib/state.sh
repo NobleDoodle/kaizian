@@ -304,7 +304,7 @@ state_watch() {
   done
 
   {
-    local pid="" watching present
+    local pid="" watching present missed=0
     trap 'kill $pid 2>/dev/null' EXIT
     while kill -0 "$reader" 2>/dev/null; do
       # The ones there now. Saved layouts and the window mode have no folder until the
@@ -315,22 +315,26 @@ state_watch() {
         "${watching[@]}" 2>/dev/null &
       pid=$!
       # Nothing here notices the window going until the next event, which may be hours
-      # off, so the reader is watched instead.
-      # A watch that could not start is tried again on the same beat, not at once.
+      # off, so the reader is watched instead. A watch that could not start is tried again
+      # on the same beat, not at once: inotify allows each user 128 watchers, and a desktop
+      # that leaves some behind runs out. Whatever changed while none was up is read once
+      # one is.
       while sleep 2; kill -0 "$reader" 2>/dev/null && kill -0 "$pid" 2>/dev/null; do
+        (( missed )) && { missed=0; echo '*'; }
         present=0
         for dir in "${dirs[@]}"; do [[ -d $dir ]] && present=$((present + 1)); done
         (( present == ${#watching[@]} )) || break
       done
       kill "$pid" 2>/dev/null
       wait "$pid" 2>/dev/null
-      pid=""
+      pid="" missed=1
     done
   } | {
     local path want
     state_watch_wants() {
       local name names=()
       case ${1//\/\//\/} in
+        "*") names=(bar pocket idle systemLayout hypr hyprChanged) ;;
         "$SHELL_JSON") names=(bar pocket idle systemLayout) ;;
         "$STORE") names=(hypr hyprChanged systemLayout) ;;
         "$layout_state/layout.json" | "$saved" | "$saved"/*.json | "$modes" | "$modes/default.lua")
