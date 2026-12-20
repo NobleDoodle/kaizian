@@ -136,6 +136,21 @@ function resolve(id, user) {
   return byId(id, user) || byId(DEFAULT_ID) || DESIGNS[0]
 }
 
+// A design of the user's imports the plugin's shared parts (DesignBase,
+// PasswordField, Wallpaper...) as "../plugins/<id>/designs": a path from
+// ~/.config/kaizian/lock-designs that only reaches a copy of the plugin in
+// ~/.config/kaizian/plugins. Kaizian's plugins live in its system folder, so
+// that import found nothing and every customized, designed or clip design
+// failed to load, on the lock screen as in the previews. The line is pointed
+// at the plugin that is loading the design (`partsUrl`, its designs folder),
+// whichever folder that is; the file itself is left as it is.
+function withPartsImport(text, partsUrl) {
+  var url = String(partsUrl || "")
+  if (!/^file:\/\/\/[^"\n]*$/.test(url)) return String(text || "")
+  return String(text || "").replace(/^([ \t]*import[ \t]+)"\.\.\/plugins\/[A-Za-z0-9._-]+\/designs"/mg,
+    function(_line, head) { return head + '"' + url + '"' })
+}
+
 function fromUserFile(path) {
   var name = String(path).split("/").pop().replace(/\.qml$/, "")
   var id = "my-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-")

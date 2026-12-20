@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -25,7 +26,8 @@ BorderSurface {
   readonly property var service: explorer ? explorer.service : null
   readonly property color fg: explorer.foreground
   readonly property bool shown: explorer.opened && explorer.sideView
-  readonly property real offDistance: width + Style.gapsOut * 2
+  // Far enough right to be off the screen, frame and gap included.
+  readonly property real offDistance: width + explorer.edgeGap * 2 + explorer.screenReserved[2] + Style.space(8)
   property real slide: shown ? 0 : offDistance
   Behavior on slide {
     NumberAnimation { duration: side.explorer.motionReduced ? 0 : 220; easing.type: Easing.OutCubic }
@@ -38,8 +40,11 @@ BorderSurface {
            && (explorer.sideView || slide < offDistance - 1)
 
   width: Style.space(380) + contentLeftInset + contentRightInset
-  radius: explorer.cornerRadius
-  color: explorer.background
+  // A focused window's look (Explorer.qml: Hyprland's rounding, border and
+  // opacity; blur behind it comes from the layer rule for kaizian-lockscreen
+  // in default/hypr/apps/kaizian-shell.lua).
+  radius: explorer.surfaceRadius
+  color: explorer.panelBackground
   borderSpec: explorer.borderSpec
   padding: Style.space(16)
 
@@ -184,7 +189,10 @@ BorderSurface {
       }
 
       // The selected design, drawn live and scaled down from the full screen.
-      Rectangle {
+      ClippingRectangle {
+        // Clips what it shows to the inside of its rounded border, so a design's
+        // corners never stick out past the frame (Quickshell.Widgets).
+        contentInsideBorder: false
         id: previewFrame
         width: parent.width
         height: Math.round(width * 9 / 16)
@@ -192,7 +200,6 @@ BorderSurface {
         color: Commons.Color.background
         border.width: 1
         border.color: Qt.rgba(side.fg.r, side.fg.g, side.fg.b, 0.2)
-        clip: true
 
         Item {
           x: 1
@@ -463,7 +470,10 @@ BorderSurface {
           onDoubleClicked: { side.explorer.selectedIndex = row.index; side.explorer.useSelected() }
         }
 
-        Rectangle {
+        ClippingRectangle {
+          // Clips what it shows to the inside of its rounded border, so a design's
+          // corners never stick out past the frame (Quickshell.Widgets).
+          contentInsideBorder: false
           id: thumbFrame
           anchors.left: parent.left
           anchors.leftMargin: Style.space(8)
@@ -474,7 +484,6 @@ BorderSurface {
           color: Commons.Color.background
           border.width: 1
           border.color: row.active ? side.explorer.accent : Qt.rgba(side.fg.r, side.fg.g, side.fg.b, 0.18)
-          clip: true
 
           Image {
             anchors.fill: parent

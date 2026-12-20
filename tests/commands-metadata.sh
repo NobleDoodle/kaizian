@@ -13,7 +13,8 @@ cp -p "$REPO"/base/bin/* "$REPO"/pkg/bin/kaizian-pkg-* "$tmp/tree/"
 # What the image installs into /usr/bin as real files (desktop_system_commands, desktop_wire,
 # the apps' recipes).
 cp -p "$REPO"/bin/kaizian-{channel,update,version,last-update,debug,layout,window,zones} \
-    "$REPO"/apps/settings/kaizian-settings "$REPO"/apps/welcome/kaizian-welcome "$tmp/usr-bin/"
+    "$REPO"/apps/settings/kaizian-settings "$REPO"/apps/welcome/kaizian-welcome \
+    "$REPO"/apps/lockscreen/kaizian-lockscreen "$tmp/usr-bin/"
 # The wrapper chroot/defaults.sh writes (defaults_runner).
 sed -n "/cat > \/usr\/bin\/kaizian-runner <<'SH'/,/^SH\$/p" "$REPO/chroot/defaults.sh" | sed '1d;$d' > "$tmp/usr-bin/kaizian-runner"
 grep -q 'kaizian:summary=' "$tmp/usr-bin/kaizian-runner" || { echo "commands-metadata: kaizian-runner's wrapper not found in chroot/defaults.sh"; exit 1; }
@@ -29,7 +30,7 @@ run() { KAIZIAN_SYSTEM_BIN_DIR=$tmp/usr-bin KAIZIAN_PACKAGED_BIN_DIR=$tmp/tree "
 fail=0
 out=$(run commands --check 2>&1) || { echo "$out"; fail=1; }
 echo "${out##*$'\n'}"
-for c in "update --help" "channel --help" "version --help" "runner --help" "settings --help"; do
+for c in "update --help" "channel --help" "version --help" "runner --help" "settings --help" "lockscreen --help"; do
     # shellcheck disable=SC2086
     run $c >/dev/null 2>&1 || { echo "commands-metadata: 'kaizian $c' does not resolve"; fail=1; }
 done

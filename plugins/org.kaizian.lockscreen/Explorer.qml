@@ -1,7 +1,9 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -41,9 +43,109 @@ Item {
   Component.onDestruction: if (root.bridgeUnsubscribe) root.bridgeUnsubscribe()
 
   LocalSettings { id: localSettings; pluginId: root.pluginId }
+
+  // A key, drawn as the key, as in Settings' keyhint bar.
+  component KeyCap: Rectangle {
+    id: keyCap
+    property string key: ""
+    implicitWidth: Math.max(Style.space(18), keyCapLabel.implicitWidth + Style.space(10))
+    implicitHeight: Style.space(18)
+    radius: root.chipRadius
+    color: appPalette.shade(0.11)
+    Text {
+      id: keyCapLabel
+      anchors.centerIn: parent
+      text: keyCap.key
+      textFormat: Text.PlainText
+      color: appPalette.shade(0.8)
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.caption
+      font.bold: true
+    }
+  }
+
+  // What can be made, at the foot of the rail: a design in the visual
+  // designer, your own video as an unlock clip, a boot screen styling.
+  component RailButton: Rectangle {
+    id: railButton
+    property string label: ""
+    property bool primary: false
+    signal clicked()
+    width: parent ? parent.width : 0
+    height: Style.spacing.controlHeight + Style.space(4)
+    radius: root.chipRadius
+    color: railButton.primary ? (railButtonArea.containsMouse ? Qt.lighter(root.accent, 1.12) : root.accent)
+      : (railButtonArea.containsMouse ? root.hoverColor : root.fieldColor)
+    Text {
+      anchors.centerIn: parent
+      text: "+  " + railButton.label
+      textFormat: Text.PlainText
+      color: railButton.primary ? root.textOnAccent : root.foreground
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.bodySmall
+      font.bold: true
+    }
+    MouseArea {
+      id: railButtonArea
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: railButton.clicked()
+    }
+  }
+
+  // The tabs a folded rail or preview column leaves at the window's edges.
+  component EdgeTab: Rectangle {
+    id: edgeTab
+    property string glyph: ""
+    property bool open: false
+    property bool leftSide: true
+    signal clicked()
+    z: 22
+    width: root.handleW
+    height: Style.space(72)
+    y: header.y + header.height + (footer.y - header.y - header.height - height) / 2
+    radius: root.chipRadius
+    color: edgeTabArea.containsMouse || edgeTab.open ? root.hoverColor : root.fieldColor
+    Column {
+      anchors.centerIn: parent
+      spacing: Style.space(6)
+      Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: edgeTab.glyph
+        color: edgeTab.open ? root.accent : root.muted
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.bodySmall
+      }
+      Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: (edgeTab.leftSide !== edgeTab.open) ? "›" : "‹"
+        color: root.foreground
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.title
+        font.bold: true
+      }
+    }
+    MouseArea {
+      id: edgeTabArea
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: edgeTab.clicked()
+    }
+  }
+
   property string selectionError: ""
 
   property bool opened: false
+  // Whether the full explorer is the Lockscreen Settings application (a window of its
+  // own, apps/lockscreen) rather than this overlay: the service says so when
+  // kaizian-lockscreen is installed. The side panel stays here either way.
+  readonly property bool appRoutes: !root.appMode && !!service && service.appAvailable === true
+  readonly property bool fullHere: root.appMode || !root.appRoutes
+  // A design to land on, asked for with the open: the application's open
+  // request, or the side panel's payload ({"select": id}).
+  property string requestedSelect: ""
   // A resync that arrived while this window was never yet shown cannot grab a
   // frame (no scene graph); it parks here and runs on the next open.
   property var pendingResnapshot: null
@@ -123,6 +225,12 @@ Item {
   }
   function replayTour() {
     root.tourDone = false
+    if (root.appMode) {
+      // The tour is the side panel's, which is the shell's.
+      if (root.service && typeof root.service.setTourSeen === "function") root.service.setTourSeen(false)
+      if (root.service && typeof root.service.showSidePanel === "function") root.service.showSidePanel("")
+      return
+    }
     root.showPanel()
     root.tourStep = 0
   }
@@ -139,6 +247,13 @@ Item {
   // selected there, and back.
   function openFull(tab) {
     if (root.tourStep >= 0) root.endTour()
+    if (root.appRoutes && typeof root.service.openFullExplorer === "function") {
+      // The full explorer is the application's window, on this design.
+      root.service.openFullExplorer(tab || (root.gridTab ? root.mainTab : ""),
+        root.selectedDesign ? String(root.selectedDesign.id) : "")
+      root.dismiss()
+      return
+    }
     root.view = "full"
     if (tab && tab.length > 0) root.mainTab = tab
     root.thumbSlots = 0
@@ -146,6 +261,14 @@ Item {
     revealTimer.restart()
   }
   function showPanel() {
+    if (root.appMode) {
+      // The side panel is the shell's: it opens on this design and the
+      // window goes, as the full explorer turned into the panel before.
+      if (root.service && typeof root.service.showSidePanel === "function")
+        root.service.showSidePanel(root.selectedDesign ? String(root.selectedDesign.id) : "")
+      root.dismiss()
+      return
+    }
     if (!root.gridTab) root.mainTab = "styling"
     root.fullPreview = false
     root.view = "panel"
@@ -257,6 +380,8 @@ Item {
       { keys: ["U"], text: "Settings" },
       { keys: ["B"], text: "Boot screen" },
       { keys: ["O"], text: "Side panel" },
+      { keys: ["[", "]"], text: "Sidebar and preview, where the window folds them" },
+      { keys: ["Ctrl+=", "Ctrl+-"], text: "Bigger or smaller designs (also Ctrl with the wheel)" },
       { keys: ["?"], text: "This list" },
       { keys: ["Esc"], text: "Back, or close the explorer" }
     ] }
@@ -310,7 +435,7 @@ Item {
 
   function installPackages(names) {
     if (!root.service || typeof root.service.installPackages !== "function") return
-    root.dismiss()
+    if (!root.appMode) root.dismiss()
     root.service.installPackages(names)
   }
 
@@ -322,7 +447,7 @@ Item {
 
   function runDoctor() {
     if (!root.service || typeof root.service.runDoctor !== "function") return
-    root.dismiss()
+    if (!root.appMode) root.dismiss()
     root.service.runDoctor()
   }
 
@@ -460,6 +585,9 @@ Item {
   onMainTabChanged: {
     if ((mainTab === "boot" || mainTab === "editor") && service && typeof service.refreshBootPreviews === "function") service.refreshBootPreviews()
     if (mainTab !== "editor") bootEditing = ""
+    // A page picked from the folded sidebar: the sidebar goes again.
+    if (!sidebarDocked) sidebarOpen = false
+    if (mainTab === "editor") previewOpen = false
     refocus()
   }
 
@@ -469,6 +597,7 @@ Item {
 
   function handleEscape() {
     if (showingKeys) { showingKeys = false; return }
+    if (closeDrawers()) return
     if (searchText.length > 0 && gridTab) { searchText = ""; return }
     if (confirmingDelete.length > 0) { confirmingDelete = ""; return }
     if (designing) { designerView.requestClose(); return }
@@ -729,7 +858,7 @@ Item {
   // The window that renders the snapshot decides its geometry. A headless
   // snapshot can run before the explorer has ever been mapped, when
   // panel.screen may still be empty and the grab would fall to 1920x1080.
-  readonly property var snapshotScreen: snapshotWindow.screen || panel.screen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
+  readonly property var snapshotScreen: snapshotWindow.screen || root.hostScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
   // A design is laid out for the size it is rendered at, so one capture only
   // fits monitors of that shape: with a 3440x1440 and a 2560x1440 display the
   // second showed the ultrawide layout shrunk to fit, banded top and bottom
@@ -1047,8 +1176,18 @@ Item {
     return name.length > 0 ? name.charAt(0).toUpperCase() : "?"
   }
 
-  readonly property color background: Commons.Color.menu.background
-  readonly property color foreground: Commons.Color.menu.text
+  // In the window, the colours and type of Kaizian's applications (Settings
+  // and Welcome, shell/Ui/AppPalette.qml); over the desktop, the menu's.
+  AppPalette { id: appPalette }
+  readonly property color background: appMode ? appPalette.background : Commons.Color.menu.background
+  readonly property color foreground: appMode ? appPalette.foreground : Commons.Color.menu.text
+  readonly property color chromeColor: appPalette.chrome
+  readonly property color railColor: appPalette.surface
+  readonly property color hairlineColor: appPalette.hairline
+  readonly property color fieldColor: appPalette.field
+  readonly property color hoverColor: appPalette.hover
+  readonly property color textOnAccent: appPalette.textOnAccent
+  readonly property int chipRadius: appPalette.chipRadius
   readonly property color muted: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.6)
   readonly property color accent: Commons.Color.accent
   readonly property color scrim: Commons.Color.menu.scrim
@@ -1057,12 +1196,41 @@ Item {
   // foreground text stays readable on light themes too.
   readonly property color danger: Commons.Color.urgent
   function shade(alpha) { return Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, alpha) }
-  readonly property var borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, Math.max(1, Style.space(2)))
-  // Redesign visual language: sharp corners, everforest-style typography.
-  // Colors still follow the Kaizian theme.
-  readonly property int cornerRadius: 0
-  readonly property string fontFamily: Style.font.menuFamily
-  readonly property int sidebarW: Style.space(172)
+  // The surfaces the shell draws (the side panel, and the explorer's cards
+  // when they are shown over the desktop) look as Hyprland makes a focused
+  // window look: its corner rounding, its border width and active border
+  // colors, see-through by the active window opacity with blur behind when
+  // blur is on and nearly opaque when it is off, and set in from the screen
+  // edge by the outer gap. Style reads all of it (base/shell/Commons/HyprLook.js)
+  // and follows a config reload; open() asks again for a value set without one.
+  // Colors and the font are the theme's.
+  readonly property var borderSpec: Style.windowBorderSpec(true)
+  readonly property color panelBackground: Qt.rgba(background.r, background.g, background.b,
+    background.a * Style.panelAlpha(true))
+  readonly property int surfaceRadius: Math.max(0, Style.cornerRadius)
+  // Controls inside take the same rounding, as Settings' do.
+  readonly property int cornerRadius: Math.max(0, Style.cornerRadius)
+  readonly property int edgeGap: Math.max(0, Style.hyprGapsOut)
+  // In its own window (apps/lockscreen, the Lockscreen Settings application) Hyprland
+  // draws the frame, rounds the corners and applies the opacity and blur, as
+  // for any window: the explorer's card fills the window, opaque and frameless.
+  property bool appMode: false
+  readonly property color surfaceColor: appMode ? background : panelBackground
+  readonly property var surfaceBorder: appMode ? Border.none() : borderSpec
+  readonly property int outerRadius: appMode ? 0 : surfaceRadius
+  // What the bar and the dock reserve on the explorer's screen (Hyprland's
+  // monitor `reserved`: left, top, right, bottom), so the side panel sits
+  // where a window would.
+  readonly property var screenReserved: {
+    var monitor = panel.screen ? Hyprland.monitorFor(panel.screen) : null
+    var reserved = monitor && monitor.lastIpcObject ? monitor.lastIpcObject.reserved : null
+    if (!Array.isArray(reserved) || reserved.length !== 4) return [0, 0, 0, 0]
+    return reserved.map(function(v) { return Math.max(0, Number(v) || 0) })
+  }
+  readonly property string fontFamily: appMode ? appPalette.fontFamily : Style.font.menuFamily
+  readonly property int sidebarW: Style.space(212)
+  readonly property int pagePad: Style.space(16)
+  readonly property int pageHeadingH: Style.space(44)
   readonly property int rightPanelW: Style.space(348)
   readonly property string bootAppliedId: bootApplied.length > 0 ? bootApplied : "stock"
 
@@ -1107,15 +1275,166 @@ Item {
   }
   readonly property string currentThemeName: service && service.bootCurrentTheme !== undefined && service.bootCurrentTheme.length > 0 ? service.bootCurrentTheme : "your theme"
 
-  readonly property int columns: 3
+  // Two columns of designs where two fit, else one: a card is never so narrow
+  // that the buttons on the selected one are cut off or a design is hard to
+  // make out. The narrowest card holds its widest row of buttons (Use, All
+  // themes while the design follows the theme, Customize or Edit and Delete).
+  readonly property int cardButtonsWidth: {
+    var pad = Style.space(16), sp = Style.space(6)
+    function w(m) { return Math.ceil(m.advanceWidth) + pad }
+    var middle = Math.max(w(customizeMetrics), w(editMetrics) + sp + w(deleteMetrics))
+    return w(useMetrics) + (root.followTheme ? sp + w(allThemesMetrics) : 0) + sp + middle
+  }
+  readonly property int minThumbWidth: Math.max(Style.space(320), root.cardButtonsWidth + Style.space(20) + 6 + Style.space(8))
+
+  // The zoom slider (and Ctrl with the wheel, + or -) sets the width a card
+  // aims for: from the narrowest card to one card across the grid. The grid
+  // fits as many such cards as its width takes, up to three, and stretches
+  // them to fill the row, so the columns follow the window as it is resized
+  // or tiled. Saved on the plugin entry (explorerZoom); 0 is the narrowest.
+  property real zoomLocal: -1
+  readonly property real zoomWanted: zoomLocal >= 0 ? zoomLocal
+    : (service && Number(service.explorerZoom) > 0 ? Number(service.explorerZoom) : 0)
+  readonly property real zoomMin: root.minThumbWidth
+  readonly property real zoomMax: Math.max(root.zoomMin, grid.width - root.gap)
+  readonly property real zoomCard: Math.max(root.zoomMin, Math.min(root.zoomMax, root.zoomWanted))
+  readonly property int columns: Math.max(1, Math.min(3, Math.floor(grid.width / (root.zoomCard + root.gap))))
+  function setZoom(width, commit) {
+    root.zoomLocal = Math.max(root.zoomMin, Math.min(root.zoomMax, Number(width) || 0))
+    if (commit) zoomCommit.restart()
+  }
+  function zoomBy(steps) {
+    // A step is one column fewer or more, where there is that size to go to.
+    var cols = Math.max(1, Math.min(3, root.columns - steps))
+    var target = cols === root.columns ? root.zoomCard * Math.pow(1.2, steps)
+      : Math.floor(grid.width / cols) - root.gap
+    root.setZoom(target, true)
+  }
+  Timer {
+    id: zoomCommit
+    interval: 600
+    onTriggered: if (root.service && typeof root.service.setExplorerZoom === "function")
+      root.service.setExplorerZoom(Math.round(root.zoomLocal <= root.zoomMin + 1 ? 0 : root.zoomLocal))
+  }
+
+  // The window can be any size, tiled or not. What does not fit folds away:
+  // first the preview column on the right, then the sidebar on the left.
+  // Each leaves a tab at its edge that brings it in over the designs, and
+  // away again (Esc, a click beside it, or the tab). [ and ] do the same.
+  readonly property int handleW: Style.space(22)
+  readonly property int oneCard: root.minThumbWidth + root.gap
+  readonly property real cardInner: card.width - card.contentLeftInset - card.contentRightInset
+  readonly property bool sidebarDocked: root.cardInner >= root.sidebarW + root.pagePad * 2 + root.handleW + Style.space(14) + root.oneCard
+  readonly property bool previewDocked: root.cardInner >= root.sidebarW + root.rightPanelW + root.pagePad * 2 + 2 * root.oneCard
+  property bool sidebarOpen: false
+  property bool previewOpen: false
+  onSidebarDockedChanged: sidebarOpen = false
+  onPreviewDockedChanged: previewOpen = false
+  readonly property bool previewAvailable: root.mainTab !== "editor"
+  readonly property real leftReveal: root.sidebarDocked || root.sidebarOpen ? 1 : 0
+  readonly property real rightReveal: root.previewDocked || root.previewOpen ? 1 : 0
+  property real leftSlide: leftReveal
+  property real rightSlide: rightReveal
+  Behavior on leftSlide { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+  Behavior on rightSlide { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+  // How far in from the card's content edge each side's panel is: in place,
+  // beside its tab, or slid out of sight.
+  readonly property real leftPaneX: root.sidebarDocked ? 0
+    : root.handleW + Style.space(8) - (1 - root.leftSlide) * (root.sidebarW + root.handleW + Style.space(40))
+  readonly property real rightPaneX: root.previewDocked ? 0
+    : root.handleW + Style.space(8) - (1 - root.rightSlide) * (root.rightPanelW + root.handleW + Style.space(40))
+  readonly property int leftInset: root.sidebarDocked ? root.sidebarW + root.pagePad : root.handleW + Style.space(14)
+  readonly property int rightInset: !root.previewAvailable ? root.pagePad
+    : root.previewDocked ? root.rightPanelW + root.pagePad : root.handleW + Style.space(14)
+  function toggleSidebar() { if (!root.sidebarDocked) { root.sidebarOpen = !root.sidebarOpen; root.previewOpen = false } }
+  function togglePreview() { if (!root.previewDocked && root.previewAvailable) { root.previewOpen = !root.previewOpen; root.sidebarOpen = false } }
+  function closeDrawers() {
+    var was = root.sidebarOpen || root.previewOpen
+    root.sidebarOpen = false
+    root.previewOpen = false
+    return was
+  }
+
+  // The strip at the top holds the window's name and its buttons in one row.
+  // Where they would meet, the avatar and the design in use go first (the
+  // card says Active, and Settings has the avatar), then the Side panel
+  // button (O still opens it) and the name.
+  readonly property bool headerNarrow: root.cardInner < Style.space(820)
+  readonly property bool headerTight: root.cardInner < Style.space(600)
+
+  // Small enough to tile beside another window: one card, the two tabs and
+  // the header's title.
+  readonly property int minWindowWidth: (root.handleW + Style.space(14)) * 2 + root.oneCard + Style.space(8)
+  readonly property int minWindowHeight: root.headerHeight + root.footerHeight + root.pageHeadingH
+    + Math.round(root.minThumbWidth * 9 / 16) + root.captionHeight + root.gap + Style.space(24)
+
+  // The page's name and what it holds, in one line above it.
+  readonly property string pageTitle: {
+    switch (root.mainTab) {
+    case "styling": return root.tr("Styling")
+    case "animation": return root.tr("Animation")
+    case "seasonal": return root.tr("Seasonal")
+    case "favorites": return root.tr("Favorites")
+    case "boot": return root.tr("Boot screen")
+    case "settings": return root.tr("Settings")
+    case "editor": return root.tr("Boot screen editor")
+    }
+    return ""
+  }
+  readonly property string pageSubtitle: {
+    if (root.wallpaperBroken) return root.tr("Wallpaper failed to load")
+      + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("sudo apt install qt6-image-formats-plugins").arg("kaizian restart shell") : "")
+    if (root.mainTab === "settings") return root.tr("How the lock screen looks, unlocks and looks after itself")
+    if (root.mainTab === "boot") return root.tr("The disk-passphrase screen at first boot") + " · " + root.tr("A broken theme falls back to a plain text prompt")
+    if (root.mainTab === "animation" && root.multimediaMissing)
+      return root.tr("Video designs need qml6-module-qtmultimedia") + " · " + root.tr("Settings (U) installs it")
+    if (root.gridTab && root.searchText.trim().length > 0)
+      return (root.designs.length === 1 ? root.tr("1 design matches “%1”").arg(root.searchText.trim())
+                                        : root.tr("%1 designs match “%2”").arg(root.designs.length).arg(root.searchText.trim()))
+        + " · " + root.tr("Esc clears")
+    if (root.mainTab === "favorites") return root.tr("%1 starred with F").arg(root.designs.length)
+    if (root.mainTab === "animation") return root.tr("%1 animated lock screens").arg(Designs.animations(root.userDesigns).length)
+    if (root.mainTab === "seasonal") return root.tr("%1 seasonal lock screens").arg(Designs.seasonal(root.userDesigns).length) + " · " + root.tr("In their own colors")
+    if (root.mainTab === "editor") return root.bootEditing.length > 0 ? root.tr("Editing %1").arg(root.bootEditing) : root.tr("Make a matching lock screen and boot screen")
+    return (root.mainTab === "styling" ? root.tr("%1 lock screen stylings").arg(Designs.stylings(root.userDesigns).length) + " · " : "") + root.currentThemeName + " · " + root.tr("Follows your theme")
+  }
+
+  // The keyhint bar: the keys this page answers to, each drawn as its key.
+  readonly property var hintModel: {
+    if (root.mainTab === "editor") return [{ keys: ["esc"], label: root.tr("Back") }]
+    if (root.mainTab === "boot") return [{ keys: ["B", "esc"], label: root.tr("Back") }, { keys: ["?"], label: root.tr("All keys") }]
+    if (root.mainTab === "settings") return [{ keys: ["↑", "↓"], label: root.tr("Scroll") }, { keys: ["PgUp", "PgDn"], label: root.tr("Page") },
+      { keys: ["U", "esc"], label: root.tr("Back") }, { keys: ["?"], label: root.tr("All keys") }]
+    return [{ keys: ["←", "→"], label: root.tr("Browse") }, { keys: ["space"], label: root.tr("Preview") },
+      { keys: ["↵"], label: root.tr("Use") }, { keys: ["/"], label: root.tr("Search") }, { keys: ["F"], label: root.tr("Favorite") },
+      { keys: ["D"], label: root.tr("Designer") }, { keys: ["?"], label: root.tr("All keys") }]
+  }
+  readonly property string hintNote: root.mainTab === "editor" ? root.tr("Changes save automatically")
+    : root.mainTab === "boot" ? root.tr("Click a card to pick it · Apply writes it to the boot image") : ""
+  TextMetrics { id: useMetrics; font.family: root.fontFamily; font.pixelSize: Style.font.caption; font.bold: true; text: root.tr("Use") + "  ⏎" }
+  TextMetrics { id: allThemesMetrics; font: useMetrics.font; text: root.tr("All themes") + "  ⇧⏎" }
+  TextMetrics { id: customizeMetrics; font: useMetrics.font; text: root.tr("Customize") + "  C" }
+  TextMetrics {
+    id: editMetrics; font: useMetrics.font
+    text: root.tr("Design").length >= root.tr("Edit").length ? root.tr("Design") + "  E" : root.tr("Edit") + "  E"
+  }
+  TextMetrics {
+    id: deleteMetrics; font: useMetrics.font
+    text: root.tr("Delete").length >= root.tr("Sure?").length ? root.tr("Delete") + "  X" : root.tr("Sure?") + "  X"
+  }
   readonly property int contentMargin: Style.spacing.panelPadding + Style.space(8)
   readonly property int gap: Style.space(20)
   readonly property int captionHeight: Style.space(58)
-  readonly property int headerHeight: Style.space(96)
-  readonly property int footerHeight: Style.space(40)
+  // The strip of chrome at the top and the keyhint bar at the foot, the
+  // heights Settings gives them.
+  readonly property int headerHeight: Style.spacing.controlHeight + Style.space(8)
+  readonly property int footerHeight: Style.spacing.controlHeight + Style.space(4)
   readonly property int borderWidth: Math.max(1, Style.space(2))
-  readonly property int cardWidth: Math.min(Style.space(1560), panel.width - Style.gapsOut * 4)
-  readonly property int cardHeight: panel.height - Style.gapsOut * 2
+  // Over the desktop the card is set in from the screen's edges; in the
+  // application it is the window.
+  readonly property int cardWidth: root.appMode ? surface.width
+    : Math.min(Style.space(1560), surface.width - root.edgeGap * 4)
+  readonly property int cardHeight: root.appMode ? surface.height : surface.height - root.edgeGap * 2
   readonly property int cellWidth: Math.floor(grid.width / columns)
   readonly property int thumbWidth: cellWidth - gap
   readonly property int thumbHeight: Math.round(thumbWidth * 9 / 16)
@@ -1134,6 +1453,10 @@ Item {
   }
 
   function open(payloadJson) {
+    // A rounding, opacity or blur set without a config reload (Settings'
+    // live apply), and the bar's reserved space, as they are now.
+    if (typeof Style.refresh === "function") Style.refresh()
+    Hyprland.refreshMonitors()
     root.opened = true
     root.fullPreview = false
     // Back from the file dialog: drop straight into the design that was open.
@@ -1144,10 +1467,19 @@ Item {
       Qt.callLater(function() { designerView.focusCanvas() })
       return
     }
+    var select = root.requestedSelect
+    root.requestedSelect = ""
+    try {
+      var payload = JSON.parse(String(payloadJson || "{}"))
+      if (payload && typeof payload.select === "string" && payload.select.length > 0) select = payload.select
+    } catch (_error) { }
     var asked = root.requestedView === "panel" || root.requestedView === "full" ? root.requestedView
       : (root.everOpened ? root.view : root.openAs)
     // A tab asked for by name is a page of the full explorer.
     if (root.requestedTab.length > 0) asked = "full"
+    // The application is the full explorer; this overlay is then the panel.
+    if (root.appMode) asked = "full"
+    else if (root.appRoutes) asked = "panel"
     root.requestedView = ""
     root.everOpened = true
     root.view = asked
@@ -1155,16 +1487,18 @@ Item {
     if (root.sideView) {
       // On the design in use, under Favorites when it is starred: those are
       // the ones switched between.
-      var active = Designs.byId(root.activeDesignId, root.userDesigns)
-      root.mainTab = root.isFavorite(root.activeDesignId) ? "favorites"
+      var focusId = select.length > 0 && Designs.byId(select, root.userDesigns) ? select : root.activeDesignId
+      var active = Designs.byId(focusId, root.userDesigns)
+      root.mainTab = root.isFavorite(focusId) ? "favorites"
         : (active && Designs.isAnimated(active) ? "animation" : "styling")
-      if (!root.selectById(root.activeDesignId)) root.selectedIndex = 0
+      if (!root.selectById(focusId)) root.selectedIndex = 0
       root.tourStep = root.tourSeen ? -1 : 0
     } else {
       root.tourStep = -1
       root.mainTab = root.requestedTab.length > 0 ? root.requestedTab : "styling"
       var idx = Designs.indexOf(root.activeDesignId, root.userDesigns)
       root.selectedIndex = idx >= 0 ? idx : 0
+      if (select.length > 0) Qt.callLater(function() { root.selectById(select) })
     }
     root.requestedTab = ""
     if (root.requestedDesigner) Qt.callLater(root.startRequestedDesigner)
@@ -1258,11 +1592,12 @@ Item {
   }
 
   // The overlay owns the keyboard, so the file dialog needs it out of the way.
-  // The service brings the explorer back when the dialog is answered.
+  // The service brings the explorer back when the dialog is answered. A window
+  // has no keyboard grab: it stays, and the dialog opens over it.
   function pickAvatar() {
     if (!root.service) return
-    root.dismiss()
-    root.service.pickAvatar(true)
+    if (!root.appMode) root.dismiss()
+    root.service.pickAvatar(!root.appMode)
   }
 
   function clearAvatar() {
@@ -1272,8 +1607,8 @@ Item {
   // Same story as the avatar: the dialog needs the keyboard, so step aside.
   function pickVideo(target) {
     if (!root.service) return
-    root.dismiss()
-    root.service.pickVideo(true, target || "video")
+    if (!root.appMode) root.dismiss()
+    root.service.pickVideo(!root.appMode, target || "video")
   }
 
   // Your own video as an unlock clip: pick a file, the service writes the
@@ -1292,7 +1627,8 @@ Item {
 
   function previewSting() {
     if (!root.service || !root.service.stingPath) return
-    root.dismiss()
+    // The clip plays over everything; only the overlay has to make way.
+    if (!root.appMode) root.dismiss()
     root.service.playSting()
   }
 
@@ -1480,6 +1816,12 @@ Item {
   function pickDesignerImage() {
     if (!root.service) return
     designerView.save()
+    if (root.appMode) {
+      // The window stays, with the designer in it; the picked file comes
+      // back as imagePicked.
+      root.service.pickImage(false)
+      return
+    }
     root.designerPaused = true
     root.dismiss()
     root.service.pickImage(true)
@@ -1501,7 +1843,7 @@ Item {
 
   function openExternal(path) {
     Quickshell.execDetached(["kaizian-launch-editor", path])
-    root.dismiss()
+    if (!root.appMode) root.dismiss()
   }
 
   // ExplorerHost.qml hands over the requests that came before this explorer
@@ -1515,13 +1857,16 @@ Item {
     id: serviceEvents
     target: root.service
     ignoreUnknownSignals: true
+    // The full explorer's own events go to wherever the full explorer is: the
+    // application when it is installed, else this overlay.
     function onBootDesignLoaded(name, content) {
+      if (!root.fullHere) return
       root.bootFormParse(content)
       root.bootEditing = name
       root.mainTab = "editor"
     }
     function onDesignCustomized(id, path) {
-      if (!root.opened) return
+      if (!root.opened || !root.fullHere) return
       root.setCategory("custom")
       Qt.callLater(function() {
         root.selectById(id)
@@ -1530,7 +1875,7 @@ Item {
       })
     }
     function onDesignerDesignCreated(id, path) {
-      if (!root.opened) return
+      if (!root.opened || !root.fullHere) return
       Qt.callLater(function() {
         root.selectById(id)
         var d = Designs.byId(id, root.userDesigns)
@@ -1538,9 +1883,11 @@ Item {
       })
     }
     function onImagePicked(path) {
+      if (!root.fullHere) return
       designerView.fileFieldPicked(path)
     }
     function onClipDesignAdded(id) {
+      if (!root.fullHere) return
       root.mainTab = "animation"
       Qt.callLater(function() { root.selectById(id) })
     }
@@ -1549,6 +1896,7 @@ Item {
         root.bootEditBusy = false
     }
     function onExploreTabRequested(tab) {
+      if (!root.fullHere) return
       if (tab === "designer") {
         root.requestedDesigner = true
         root.requestedTab = "styling"
@@ -1563,10 +1911,13 @@ Item {
     }
     // Which of the two `kaizian-shell lock explore` wants; open() runs next.
     function onExploreViewRequested(view) {
+      if (!root.fullHere && view === "full") return
       root.requestedView = view
     }
     // Theme changed under an applied snapshot: retake it under the new theme.
     function onBootResnapshotRequested(designId, persist) {
+      // The shell's explorer takes these, open or not.
+      if (root.appMode) return
       if (root.service) root.service.logEvent("resnapshot-request " + designId)
       root.snapshotAndApply(designId, persist)
     }
@@ -1578,7 +1929,7 @@ Item {
     var how = everywhere && root.followTheme ? "all" : undefined
     if (root.service && typeof root.service.setDesign === "function") {
       if (root.service.setDesign(id, how)) {
-        if (dismissAfter) root.dismiss()
+        if (dismissAfter && !root.appMode) root.dismiss()
       } else root.selectionError = "Could not select this lock design"
       return
     }
@@ -1596,13 +1947,137 @@ Item {
     onExited: function(code) {
       if (code === 0 && String(selectDesignOut.text || "").trim() === "ok") {
         localSettings.reload()
-        if (dismissAfter) root.dismiss()
+        if (dismissAfter && !root.appMode) root.dismiss()
       } else root.selectionError = "Could not select this lock design; please try again"
     }
   }
 
   function apply(everywhere) {
     if (selectedDesign) root.useDesign(selectedDesign.id, true, everywhere)
+  }
+
+  // Every key the explorer takes, from its window or from the preview over it.
+  function handleKey(event) {
+    if (event.key === Qt.Key_Escape) { root.handleEscape(); event.accepted = true; return }
+    if (!root.designing && !root.editing && root.bootEditing.length === 0 && !root.customDelayEditing && !root.sideView) {
+      if (event.text === "[") { root.toggleSidebar(); event.accepted = true; return }
+      if (event.text === "]") { root.togglePreview(); event.accepted = true; return }
+      if ((event.modifiers & Qt.ControlModifier) && root.gridTab) {
+        if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) { root.zoomBy(1); event.accepted = true; return }
+        if (event.key === Qt.Key_Minus) { root.zoomBy(-1); event.accepted = true; return }
+        if (event.key === Qt.Key_0) { root.setZoom(0, true); event.accepted = true; return }
+      }
+    }
+    if (root.designing) return
+    if (root.editing) return
+    if (root.bootEditing.length > 0) return
+    if (root.customDelayEditing) return
+    if (root.sideView) { root.sideKey(event); return }
+    // event.text as well, since ? sits on a different key per layout.
+    var question = event.key === Qt.Key_Question || event.text === "?"
+    if (root.showingKeys) {
+      if (question) root.showingKeys = false
+      event.accepted = true
+      return
+    }
+    if (question) { root.showingKeys = true; event.accepted = true; return }
+    if (root.gridTab && (event.text === "/" || (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)))) {
+      root.fullPreview = false
+      root.focusSearch()
+      event.accepted = true
+      return
+    }
+    // The settings pages scroll from the keyboard as well as the wheel.
+    if (!root.gridTab && root.mainTab === "settings") {
+      var page = settingsFlick.height * 0.85
+      var bottom = Math.max(0, settingsFlick.contentHeight - settingsFlick.height)
+      var y = settingsFlick.contentY
+      if (event.key === Qt.Key_Down || event.key === Qt.Key_J) y += Style.space(60)
+      else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) y -= Style.space(60)
+      else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Space) y += page
+      else if (event.key === Qt.Key_PageUp) y -= page
+      else if (event.key === Qt.Key_Home) y = 0
+      else if (event.key === Qt.Key_End) y = bottom
+      else y = -1
+      if (y !== -1) {
+        settingsFlick.contentY = Math.max(0, Math.min(bottom, y))
+        event.accepted = true
+        return
+      }
+    }
+    if (!root.gridTab) {
+      if (event.key === Qt.Key_U) { root.toggleSettings("settings"); event.accepted = true }
+      else if (event.key === Qt.Key_B) { root.toggleSettings("boot"); event.accepted = true }
+      return
+    }
+    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+      root.apply(root.followTheme && (event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true
+    } else if (event.key === Qt.Key_Space || event.key === Qt.Key_P) {
+      root.fullPreview = !root.fullPreview; event.accepted = true
+    } else if (event.key === Qt.Key_C) {
+      root.customizeSelected((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true
+    } else if (event.key === Qt.Key_E) {
+      if (root.selectedDesign && root.selectedDesign.path) root.editSelected()
+      else root.customizeSelected()
+      event.accepted = true
+    } else if (event.key === Qt.Key_D) {
+      if (root.selectedDesign && root.selectedDesign.designer) root.openDesigner(root.selectedDesign)
+      else root.newDesignerDesign()
+      event.accepted = true
+    } else if (event.key === Qt.Key_N) {
+      root.newDesign(); event.accepted = true
+    } else if (event.key === Qt.Key_X || event.key === Qt.Key_Delete) {
+      root.deleteSelected(); event.accepted = true
+    } else if (event.key === Qt.Key_A) {
+      if (event.modifiers & Qt.ShiftModifier) root.clearAvatar()
+      else root.pickAvatar()
+      event.accepted = true
+    } else if (event.key === Qt.Key_V) {
+      if (event.modifiers & Qt.ShiftModifier) root.clearVideo()
+      else root.pickVideo("video")
+      event.accepted = true
+    } else if (event.key === Qt.Key_S) {
+      if (event.modifiers & Qt.ShiftModifier) root.clearSting()
+      else root.pickVideo("sting")
+      event.accepted = true
+    } else if (event.key === Qt.Key_U) {
+      root.toggleSettings("settings")
+      event.accepted = true
+    } else if (event.key === Qt.Key_B) {
+      root.toggleSettings("boot")
+      event.accepted = true
+    } else if (event.key === Qt.Key_O) {
+      root.showPanel()
+      event.accepted = true
+    } else if (event.key === Qt.Key_F) {
+      if (root.selectedDesign && root.service && typeof root.service.toggleFavorite === "function")
+        root.service.toggleFavorite(root.selectedDesign.id)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+      // Through the grid entries in the sidebar, as if clicking the next.
+      var tabs = ["styling", "animation", "seasonal", "favorites"]
+      var step = event.key === Qt.Key_Backtab ? tabs.length - 1 : 1
+      root.mainTab = tabs[(Math.max(0, tabs.indexOf(root.mainTab)) + step) % tabs.length]
+      event.accepted = true
+    } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
+      root.move(-1); event.accepted = true
+    } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
+      root.move(1); event.accepted = true
+    } else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) {
+      if (root.fullPreview) root.move(-1); else root.moveRow(-1)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Down || event.key === Qt.Key_J) {
+      if (root.fullPreview) root.move(1); else root.moveRow(1)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Home) {
+      root.selectedIndex = 0; root.reveal(GridView.Beginning); event.accepted = true
+    } else if (event.key === Qt.Key_End) {
+      root.selectedIndex = Math.max(0, root.designs.length - 1); root.reveal(GridView.End); event.accepted = true
+    } else if (event.key === Qt.Key_PageDown) {
+      grid.contentY = Math.min(grid.contentHeight - grid.height, grid.contentY + grid.height); event.accepted = true
+    } else if (event.key === Qt.Key_PageUp) {
+      grid.contentY = Math.max(0, grid.contentY - grid.height); event.accepted = true
+    }
   }
 
   // Dedicated render surface for background snapshots. grabToImage needs a
@@ -1662,19 +2137,81 @@ Item {
     }
   }
 
+  // In the shell: a full-screen layer over the desktop with the keyboard, for
+  // the side panel (and the full explorer where the Lockscreen Settings application
+  // is not installed).
   PanelWindow {
     id: panel
-    visible: root.opened
+    visible: root.opened && !root.appMode
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     WlrLayershell.namespace: "kaizian-lockscreen"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
+  }
+
+  // In the Lockscreen Settings application: an ordinary window. Hyprland places,
+  // tiles, frames, rounds and blurs it like any other, it has a title bar
+  // when floating, minimizes to the dock and is in Alt-Tab; closing it ends
+  // the application (ExplorerApp.qml).
+  FloatingWindow {
+    id: appWindow
+    visible: root.opened && root.appMode
+    title: "Lockscreen Settings"
+    color: root.background
+    implicitWidth: Math.max(Style.space(1360), root.minWindowWidth)
+    implicitHeight: Math.max(Style.space(880), root.minWindowHeight)
+    minimumSize: Qt.size(root.minWindowWidth, root.minWindowHeight)
+    // Closed by Hyprland (its close, killactive, the title bar's button).
+    onVisibleChanged: if (!visible && root.opened && root.appMode) root.dismiss()
+  }
+
+  // The lock screen preview (Space) covers the whole screen in the
+  // application too, as the lock screen will.
+  Loader {
+    id: previewWindowLoader
+    active: root.appMode
+    sourceComponent: PanelWindow {
+      visible: root.opened && root.fullPreview
+      screen: root.hostScreen
+      anchors { top: true; bottom: true; left: true; right: true }
+      color: root.background
+      WlrLayershell.namespace: "kaizian-lockscreen-preview"
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+      exclusionMode: ExclusionMode.Ignore
+      onVisibleChanged: if (visible) Qt.callLater(function() { previewKeys.forceActiveFocus() })
+      Item {
+        id: previewKeys
+        anchors.fill: parent
+        focus: true
+        z: -1
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: function(event) { root.handleKey(event) }
+      }
+    }
+  }
+  readonly property Item previewHost: root.appMode && previewWindowLoader.item
+    ? previewWindowLoader.item.contentItem : surface
+
+  // The screen the explorer is on, and so the screen a lock design is laid
+  // out for: previews scale down from it.
+  readonly property var hostScreen: root.appMode ? appWindow.screen : panel.screen
+  readonly property real screenW: hostScreen && hostScreen.width > 0 ? hostScreen.width
+    : (root.appMode ? 1920 : panel.width)
+  readonly property real screenH: hostScreen && hostScreen.height > 0 ? hostScreen.height
+    : (root.appMode ? 1080 : panel.height)
+
+  // Everything the explorer shows, in whichever of the two windows it is in.
+  Item {
+    id: surface
+    parent: root.appMode ? appWindow.contentItem : panel.contentItem
+    anchors.fill: parent
 
     // The side panel leaves the desktop as it is; the full explorer dims it.
-    Rectangle { anchors.fill: parent; color: root.scrim; visible: !root.sideView || root.fullPreview }
-    MouseArea { anchors.fill: parent; onClicked: root.dismiss() }
+    Rectangle { anchors.fill: parent; color: root.scrim; visible: !root.appMode && (!root.sideView || root.fullPreview) }
+    MouseArea { anchors.fill: parent; enabled: !root.appMode; onClicked: root.dismiss() }
 
     Item {
       id: keyCatcher
@@ -1695,119 +2232,7 @@ Item {
             if (!keyCatcher.activeFocus && keyCatcher.mayReclaim()) keyCatcher.forceActiveFocus()
           })
       }
-      Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_Escape) { root.handleEscape(); event.accepted = true; return }
-        if (root.designing) return
-        if (root.editing) return
-        if (root.bootEditing.length > 0) return
-        if (root.customDelayEditing) return
-        if (root.sideView) { root.sideKey(event); return }
-        // event.text as well, since ? sits on a different key per layout.
-        var question = event.key === Qt.Key_Question || event.text === "?"
-        if (root.showingKeys) {
-          if (question) root.showingKeys = false
-          event.accepted = true
-          return
-        }
-        if (question) { root.showingKeys = true; event.accepted = true; return }
-        if (root.gridTab && (event.text === "/" || (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)))) {
-          root.fullPreview = false
-          root.focusSearch()
-          event.accepted = true
-          return
-        }
-        // The settings pages scroll from the keyboard as well as the wheel.
-        if (!root.gridTab && root.mainTab === "settings") {
-          var page = settingsFlick.height * 0.85
-          var bottom = Math.max(0, settingsFlick.contentHeight - settingsFlick.height)
-          var y = settingsFlick.contentY
-          if (event.key === Qt.Key_Down || event.key === Qt.Key_J) y += Style.space(60)
-          else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) y -= Style.space(60)
-          else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Space) y += page
-          else if (event.key === Qt.Key_PageUp) y -= page
-          else if (event.key === Qt.Key_Home) y = 0
-          else if (event.key === Qt.Key_End) y = bottom
-          else y = -1
-          if (y !== -1) {
-            settingsFlick.contentY = Math.max(0, Math.min(bottom, y))
-            event.accepted = true
-            return
-          }
-        }
-        if (!root.gridTab) {
-          if (event.key === Qt.Key_U) { root.toggleSettings("settings"); event.accepted = true }
-          else if (event.key === Qt.Key_B) { root.toggleSettings("boot"); event.accepted = true }
-          return
-        }
-        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-          root.apply(root.followTheme && (event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true
-        } else if (event.key === Qt.Key_Space || event.key === Qt.Key_P) {
-          root.fullPreview = !root.fullPreview; event.accepted = true
-        } else if (event.key === Qt.Key_C) {
-          root.customizeSelected((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true
-        } else if (event.key === Qt.Key_E) {
-          if (root.selectedDesign && root.selectedDesign.path) root.editSelected()
-          else root.customizeSelected()
-          event.accepted = true
-        } else if (event.key === Qt.Key_D) {
-          if (root.selectedDesign && root.selectedDesign.designer) root.openDesigner(root.selectedDesign)
-          else root.newDesignerDesign()
-          event.accepted = true
-        } else if (event.key === Qt.Key_N) {
-          root.newDesign(); event.accepted = true
-        } else if (event.key === Qt.Key_X || event.key === Qt.Key_Delete) {
-          root.deleteSelected(); event.accepted = true
-        } else if (event.key === Qt.Key_A) {
-          if (event.modifiers & Qt.ShiftModifier) root.clearAvatar()
-          else root.pickAvatar()
-          event.accepted = true
-        } else if (event.key === Qt.Key_V) {
-          if (event.modifiers & Qt.ShiftModifier) root.clearVideo()
-          else root.pickVideo("video")
-          event.accepted = true
-        } else if (event.key === Qt.Key_S) {
-          if (event.modifiers & Qt.ShiftModifier) root.clearSting()
-          else root.pickVideo("sting")
-          event.accepted = true
-        } else if (event.key === Qt.Key_U) {
-          root.toggleSettings("settings")
-          event.accepted = true
-        } else if (event.key === Qt.Key_B) {
-          root.toggleSettings("boot")
-          event.accepted = true
-        } else if (event.key === Qt.Key_O) {
-          root.showPanel()
-          event.accepted = true
-        } else if (event.key === Qt.Key_F) {
-          if (root.selectedDesign && root.service && typeof root.service.toggleFavorite === "function")
-            root.service.toggleFavorite(root.selectedDesign.id)
-          event.accepted = true
-        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-          // Through the grid entries in the sidebar, as if clicking the next.
-          var tabs = ["styling", "animation", "seasonal", "favorites"]
-          var step = event.key === Qt.Key_Backtab ? tabs.length - 1 : 1
-          root.mainTab = tabs[(Math.max(0, tabs.indexOf(root.mainTab)) + step) % tabs.length]
-          event.accepted = true
-        } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
-          root.move(-1); event.accepted = true
-        } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
-          root.move(1); event.accepted = true
-        } else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) {
-          if (root.fullPreview) root.move(-1); else root.moveRow(-1)
-          event.accepted = true
-        } else if (event.key === Qt.Key_Down || event.key === Qt.Key_J) {
-          if (root.fullPreview) root.move(1); else root.moveRow(1)
-          event.accepted = true
-        } else if (event.key === Qt.Key_Home) {
-          root.selectedIndex = 0; root.reveal(GridView.Beginning); event.accepted = true
-        } else if (event.key === Qt.Key_End) {
-          root.selectedIndex = Math.max(0, root.designs.length - 1); root.reveal(GridView.End); event.accepted = true
-        } else if (event.key === Qt.Key_PageDown) {
-          grid.contentY = Math.min(grid.contentHeight - grid.height, grid.contentY + grid.height); event.accepted = true
-        } else if (event.key === Qt.Key_PageUp) {
-          grid.contentY = Math.max(0, grid.contentY - grid.height); event.accepted = true
-        }
-      }
+      Keys.onPressed: function(event) { root.handleKey(event) }
     }
 
     BorderSurface {
@@ -1815,11 +2240,11 @@ Item {
       visible: !root.fullPreview && !root.editing && !root.sideView
       width: root.cardWidth
       height: root.cardHeight
-      radius: root.cornerRadius
+      radius: root.outerRadius
       anchors.centerIn: parent
-      color: root.background
-      borderSpec: root.borderSpec
-      padding: root.contentMargin
+      color: root.surfaceColor
+      borderSpec: root.surfaceBorder
+      padding: 0
 
       MouseArea { anchors.fill: parent; onClicked: {} }
 
@@ -1834,57 +2259,30 @@ Item {
         anchors.rightMargin: card.contentRightInset
         height: root.headerHeight
 
-        Column {
+        // The strip of chrome over the window, as in Settings and Welcome: the
+        // window's name, and its buttons at the other end.
+        Rectangle { anchors.fill: parent; color: root.chromeColor }
+        Row {
+          id: headerTitle
           anchors.left: parent.left
-          anchors.top: parent.top
-          spacing: 3
-          Row {
-            spacing: Style.space(8)
-            Text {
-              text: "::"
-              color: root.accent
-              font.family: root.fontFamily
-              font.pixelSize: Style.font.display
-              font.weight: Font.Bold
-            }
-            Text {
-              text: root.tr("LOCKSCREEN SETTINGS")
-              color: root.foreground
-              font.family: root.fontFamily
-              font.pixelSize: Style.font.display
-              font.weight: Font.Bold
-              font.letterSpacing: 2
-            }
-          }
+          anchors.leftMargin: root.pagePad
+          anchors.verticalCenter: parent.verticalCenter
+          visible: !root.headerTight
           Text {
-            text: {
-              if (root.wallpaperBroken) return root.tr("Wallpaper failed to load")
-                + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("sudo apt install qt6-image-formats-plugins").arg("kaizian restart shell") : "")
-              if (root.mainTab === "settings") return root.tr("How the lock screen looks, unlocks and looks after itself")
-              if (root.mainTab === "boot") return root.tr("The disk-passphrase screen at first boot") + " · " + root.tr("A broken theme falls back to a plain text prompt")
-              if (root.mainTab === "animation" && root.multimediaMissing)
-                return root.tr("Video designs need qml6-module-qtmultimedia") + " · " + root.tr("Settings (U) installs it")
-              if (root.gridTab && root.searchText.trim().length > 0)
-                return (root.designs.length === 1 ? root.tr("1 design matches “%1”").arg(root.searchText.trim())
-                                                  : root.tr("%1 designs match “%2”").arg(root.designs.length).arg(root.searchText.trim()))
-                  + " · " + root.tr("Esc clears")
-              if (root.mainTab === "favorites") return root.tr("%1 starred with F").arg(root.designs.length)
-              if (root.mainTab === "animation") return root.tr("%1 animated lock screens").arg(Designs.animations(root.userDesigns).length)
-              if (root.mainTab === "seasonal") return root.tr("%1 seasonal lock screens").arg(Designs.seasonal(root.userDesigns).length) + " · " + root.tr("In their own colors")
-              if (root.mainTab === "editor") return root.bootEditing.length > 0 ? root.tr("Editing %1").arg(root.bootEditing) : root.tr("Make a matching lock screen and boot screen")
-              return (root.mainTab === "styling" ? root.tr("%1 lock screen stylings").arg(Designs.stylings(root.userDesigns).length) + " · " : "") + root.currentThemeName + " · " + root.tr("Follows your theme")
-            }
+            text: root.tr("Lockscreen Settings")
             textFormat: Text.PlainText
-            color: root.wallpaperBroken ? root.danger : root.muted
+            color: root.foreground
             font.family: root.fontFamily
-            font.pixelSize: Style.font.bodySmall
+            font.pixelSize: Style.font.title
+            font.bold: true
           }
         }
 
         Row {
           id: headerButtons
           anchors.right: parent.right
-          anchors.top: parent.top
+          anchors.rightMargin: root.pagePad
+          anchors.verticalCenter: parent.verticalCenter
           spacing: Style.space(8)
 
           // Search over every design. The grid keys stay the grid's: the
@@ -1894,11 +2292,11 @@ Item {
             id: searchBox
             visible: root.gridTab
             height: Style.space(28)
-            width: Style.space(220)
-            radius: root.cornerRadius
-            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, root.searching ? 0.12 : 0.07)
-            border.width: 1
-            border.color: root.searching ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.15)
+            width: root.headerNarrow ? Style.space(170) : Style.space(240)
+            radius: root.chipRadius
+            color: root.fieldColor
+            border.width: root.searching ? Style.spacing.hairline : 0
+            border.color: root.accent
 
             TypedInput {
               id: searchInput
@@ -1965,18 +2363,16 @@ Item {
 
           // Back to the side panel, on the design selected here.
           Rectangle {
-            visible: root.gridTab
+            visible: root.gridTab && !root.headerTight
             height: Style.space(28)
             width: sidePanelLabel.implicitWidth + Style.space(20)
-            radius: root.cornerRadius
-            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, sidePanelArea.containsMouse ? 0.14 : 0.07)
-            border.width: 1
-            border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.15)
+            radius: root.chipRadius
+            color: sidePanelArea.containsMouse ? root.hoverColor : root.fieldColor
             Behavior on color { ColorAnimation { duration: 100 } }
             Text {
               id: sidePanelLabel
               anchors.centerIn: parent
-              text: root.tr("Side panel") + " · O"
+              text: root.tr("Side panel")
               textFormat: Text.PlainText
               color: root.foreground
               font.family: root.fontFamily
@@ -1995,12 +2391,11 @@ Item {
           // dialog, the x clears it back to the user's initial.
           Rectangle {
             id: avatarButton
+            visible: !root.headerNarrow
             height: Style.space(28)
             width: avatarRow.implicitWidth + Style.space(16)
-            radius: root.cornerRadius
-            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, avatarArea.containsMouse ? 0.14 : 0.07)
-            border.width: 1
-            border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.15)
+            radius: root.chipRadius
+            color: avatarArea.containsMouse ? root.hoverColor : root.fieldColor
             Behavior on color { ColorAnimation { duration: 100 } }
 
             Row {
@@ -2054,10 +2449,9 @@ Item {
           }
 
           Rectangle {
-            anchors.verticalCenter: avatarButton.verticalCenter
-            width: activeLabel.implicitWidth + Style.space(20); height: Style.space(28); radius: root.cornerRadius
+            visible: !root.headerNarrow || root.selectionError.length > 0
+            width: activeLabel.implicitWidth + Style.space(20); height: Style.space(28); radius: root.chipRadius
             color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.18)
-            border.width: 1; border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.5)
             Text {
               id: activeLabel
               anchors.centerIn: parent
@@ -2068,6 +2462,8 @@ Item {
               font.pixelSize: Style.font.bodySmall
             }
           }
+
+          KeyCap { anchors.verticalCenter: parent.verticalCenter; key: "esc" }
         }
 
         // (tabs moved to the left sidebar)
@@ -2118,14 +2514,15 @@ Item {
           id: settingsPane
           visible: !root.gridTab
           anchors.top: parent.bottom
-          anchors.topMargin: Style.space(6)
+          anchors.topMargin: root.pageHeadingH
           anchors.left: parent.left
-          anchors.leftMargin: root.sidebarW + Style.space(20)
+          anchors.leftMargin: root.leftInset
           anchors.right: parent.right
-          anchors.rightMargin: root.mainTab === "editor" ? Style.space(40) : root.rightPanelW + Style.space(40)
+          anchors.rightMargin: root.rightInset
           // Sized against the card (footer is not a sibling, so no anchor),
           // clipped and scrollable so tall content never draws over the nav.
-          height: card.height - root.headerHeight - root.footerHeight - Style.space(80)
+          height: card.height - card.contentTopInset - card.contentBottomInset - root.headerHeight - root.footerHeight
+            - root.pageHeadingH - Style.space(12)
 
           Flickable {
             id: settingsFlick
@@ -2877,7 +3274,7 @@ Item {
                       ? root.tr("Applying the boot theme\u2026")
                       : root.tr("Set to %1. Applying writes the boot theme to the EFI partition and asks for your password.").arg(root.bootDesiredName)
                     textFormat: Text.PlainText
-                    color: Commons.Color.menu.text
+                    color: root.foreground
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.caption
                   }
@@ -3212,7 +3609,7 @@ Item {
 
               Flow {
                 visible: root.mainTab === "boot"
-                width: card.width - root.sidebarW - root.rightPanelW - Style.space(120)
+                width: settingsPane.width - Style.space(20)
                 spacing: Style.space(14)
 
                 Repeater {
@@ -3226,7 +3623,10 @@ Item {
                     spacing: Style.space(6)
                     opacity: root.bootApplying ? 0.55 : 1
 
-                    Rectangle {
+                    ClippingRectangle {
+                      // Clips what it shows to the inside of its rounded border, so a design's
+                      // corners never stick out past the frame (Quickshell.Widgets).
+                      contentInsideBorder: false
                       width: Style.space(252)
                       height: Style.space(142)
                       radius: root.cornerRadius
@@ -3234,8 +3634,6 @@ Item {
                       border.width: bootCard.picked ? Math.max(2, Style.space(3)) : 1
                       border.color: bootCard.picked ? root.accent
                                   : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, bootCardArea.containsMouse ? 0.4 : 0.15)
-                      clip: true
-                      Behavior on border.color { ColorAnimation { duration: 100 } }
 
                       Text {
                         anchors.centerIn: parent
@@ -3450,7 +3848,7 @@ Item {
               // plus a card to start a new one.
               Flow {
                 visible: root.mainTab === "editor" && root.bootEditing.length === 0
-                width: card.width - root.sidebarW - root.rightPanelW - Style.space(120)
+                width: settingsPane.width - Style.space(20)
                 spacing: Style.space(14)
 
                 Repeater {
@@ -3460,15 +3858,16 @@ Item {
                     required property var modelData
                     spacing: Style.space(6)
 
-                    Rectangle {
+                    ClippingRectangle {
+                      // Clips what it shows to the inside of its rounded border, so a design's
+                      // corners never stick out past the frame (Quickshell.Widgets).
+                      contentInsideBorder: false
                       width: Style.space(252)
                       height: Style.space(142)
                       radius: root.cornerRadius
                       color: root.shade(0.3)
                       border.width: 1
                       border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, editorCardArea.containsMouse ? 0.4 : 0.15)
-                      clip: true
-                      Behavior on border.color { ColorAnimation { duration: 100 } }
 
                       Image {
                         anchors.fill: parent
@@ -3688,7 +4087,10 @@ Item {
                         font.pixelSize: Style.font.bodySmall
                         font.weight: Font.DemiBold
                       }
-                      Rectangle {
+                      ClippingRectangle {
+                        // Clips what it shows to the inside of its rounded border, so a design's
+                        // corners never stick out past the frame (Quickshell.Widgets).
+                        contentInsideBorder: false
                         id: edLockRect
                         width: Math.floor((settingsColumn.width - Style.space(360) - Style.space(24) - Style.space(14)) / 2)
                         height: Math.round(width * 9 / 16)
@@ -3696,7 +4098,6 @@ Item {
                         color: root.shade(0.3)
                         border.width: 1
                         border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-                        clip: true
                         Text {
                           anchors.centerIn: parent
                           visible: editorLockPreview.status !== Image.Ready
@@ -3750,14 +4151,16 @@ Item {
                         font.pixelSize: Style.font.bodySmall
                         font.weight: Font.DemiBold
                       }
-                      Rectangle {
+                      ClippingRectangle {
+                        // Clips what it shows to the inside of its rounded border, so a design's
+                        // corners never stick out past the frame (Quickshell.Widgets).
+                        contentInsideBorder: false
                         width: edLockRect.width
                         height: edLockRect.height
                         radius: root.cornerRadius
                         color: root.shade(0.3)
                         border.width: 1
                         border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-                        clip: true
                         Text {
                           anchors.centerIn: parent
                           visible: editorBootPreview.status !== Image.Ready
@@ -3820,182 +4223,283 @@ Item {
         }
       }
 
-      // Left nav sidebar (redesign): sections as a vertical list with a
-      // border-left accent, counts on the right.
-      Column {
-        id: sidebar
+      // A hairline under the chrome strip, as in Settings.
+      Rectangle {
+        z: 10
+        anchors.top: header.bottom
+        anchors.left: header.left
+        anchors.right: header.right
+        height: Style.spacing.hairline
+        color: root.hairlineColor
+      }
+
+      // The page's name and what it holds, in one line over the page.
+      Item {
+        id: pageHeading
+        anchors.top: header.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: card.contentLeftInset + root.leftInset
+        anchors.rightMargin: card.contentRightInset + root.rightInset
+        height: root.pageHeadingH
+        Text {
+          id: pageTitleText
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: root.pageTitle
+          textFormat: Text.PlainText
+          color: root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.title
+          font.bold: true
+        }
+        Text {
+          anchors.left: pageTitleText.right
+          anchors.leftMargin: Style.space(12)
+          anchors.right: parent.right
+          anchors.baseline: pageTitleText.baseline
+          text: root.pageSubtitle
+          textFormat: Text.PlainText
+          elide: Text.ElideRight
+          color: root.wallpaperBroken ? root.danger : root.muted
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.bodySmall
+        }
+      }
+
+      // Over the designs while a folded rail or preview column is out: a
+      // click on it puts that away again.
+      Rectangle {
+        z: 19
         anchors.top: header.bottom
         anchors.bottom: footer.top
         anchors.left: parent.left
+        anchors.right: parent.right
         anchors.leftMargin: card.contentLeftInset
-        anchors.topMargin: Style.space(4)
-        anchors.bottomMargin: Style.space(8)
+        anchors.rightMargin: card.contentRightInset
+        color: Qt.rgba(0, 0, 0, 0.28)
+        opacity: Math.max(root.sidebarDocked ? 0 : root.leftSlide, root.previewDocked ? 0 : root.rightSlide)
+        visible: opacity > 0.01
+        MouseArea { anchors.fill: parent; onClicked: root.closeDrawers() }
+      }
+
+      // The rail, as Settings' sidebar: a step off the window, the pages as
+      // rows with the open one filled with the accent, and what can be made
+      // at its foot. Where the window is too narrow it folds to a tab at the
+      // left edge and comes in over the designs from there.
+      Rectangle {
+        id: railBack
+        z: 20
+        visible: root.leftSlide > 0.01
+        x: card.contentLeftInset + root.leftPaneX
+        anchors.top: header.bottom
+        anchors.topMargin: Style.spacing.hairline
+        anchors.bottom: footer.top
         width: root.sidebarW
+        // Opaque under the rail's own shade, since it can sit over the designs.
+        color: root.background
+        Rectangle { anchors.fill: parent; color: root.railColor }
+        Rectangle {
+          anchors.right: parent.right
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          width: Style.spacing.hairline
+          color: root.hairlineColor
+        }
+        MouseArea { anchors.fill: parent; onClicked: {} }
+      }
+
+      // The pages, then what can be made at the foot: one column, which
+      // scrolls when the window is too short for both.
+      Flickable {
+        id: railFlick
+        z: 21
+        visible: root.leftSlide > 0.01
+        x: card.contentLeftInset + root.leftPaneX + Style.space(10)
+        anchors.top: header.bottom
+        anchors.bottom: footer.top
+        anchors.topMargin: Style.space(12)
+        anchors.bottomMargin: Style.space(12)
+        width: root.sidebarW - Style.space(20)
+        clip: true
+        contentWidth: width
+        contentHeight: railContent.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+
+      Column {
+        id: railContent
+        width: railFlick.width
+
+      Column {
+        id: sidebar
+        width: parent.width
         spacing: Style.space(2)
 
         Repeater {
           model: {
             var r = root.service ? root.service.designsRevision : 0
             return [
-              { id: "styling", name: "Styling", count: Designs.stylings(root.userDesigns).length },
-              { id: "animation", name: "Animation", count: Designs.animations(root.userDesigns).length },
-              { id: "seasonal", name: "Seasonal", count: Designs.seasonal(root.userDesigns).length },
-              { id: "favorites", name: "Favorites", count: root.favoriteDesigns().length },
-              { id: "boot", name: "Boot screen", count: 0 },
-              { id: "settings", name: "Settings", count: 0 }
+              { id: "styling", name: "Styling", icon: "", group: "Designs", count: Designs.stylings(root.userDesigns).length },
+              { id: "animation", name: "Animation", icon: "", group: "", count: Designs.animations(root.userDesigns).length },
+              { id: "seasonal", name: "Seasonal", icon: "", group: "", count: Designs.seasonal(root.userDesigns).length },
+              { id: "favorites", name: "Favorites", icon: "", group: "", count: root.favoriteDesigns().length },
+              { id: "boot", name: "Boot screen", icon: "", group: "Lock screen", count: 0 },
+              { id: "settings", name: "Settings", icon: "", group: "", count: 0 }
             ]
           }
-          Rectangle {
-            id: navItem
+          Column {
+            id: navEntry
             required property var modelData
             readonly property bool current: modelData.id === root.mainTab
-            width: root.sidebarW
-            height: Style.space(36)
-            color: navItem.current ? Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
-                   : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, navItemArea.containsMouse ? 0.05 : 0.0)
-            Behavior on color { ColorAnimation { duration: 100 } }
+            width: sidebar.width
+            spacing: Style.space(2)
 
-            Rectangle {
-              anchors.left: parent.left
-              anchors.top: parent.top
-              anchors.bottom: parent.bottom
-              width: Math.max(2, Style.space(2))
-              color: navItem.current ? root.accent : "transparent"
-            }
-
+            // A quiet heading over each cluster, as Settings has.
             Text {
-              anchors.left: parent.left
-              anchors.leftMargin: Style.space(12)
-              anchors.verticalCenter: parent.verticalCenter
-              text: (root.tr(navItem.modelData.name) + (navItem.modelData.id === "boot" && root.bootApplying ? " ·" : "")).toUpperCase()
-              color: navItem.current ? Commons.Color.menu.text : root.muted
-              font.family: root.fontFamily
-              font.pixelSize: Style.font.bodySmall
-              font.weight: navItem.current ? Font.Bold : Font.Normal
-              font.letterSpacing: 1
-            }
-
-            Text {
-              anchors.right: parent.right
-              anchors.rightMargin: Style.space(12)
-              anchors.verticalCenter: parent.verticalCenter
-              visible: navItem.modelData.count > 0
-              text: navItem.modelData.count
-              color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.45)
+              visible: navEntry.modelData.group !== ""
+              topPadding: navEntry.modelData.id === "styling" ? 0 : Style.space(10)
+              leftPadding: Style.space(11)
+              bottomPadding: Style.space(2)
+              text: root.tr(navEntry.modelData.group)
+              textFormat: Text.PlainText
+              color: root.muted
               font.family: root.fontFamily
               font.pixelSize: Style.font.caption
+              font.bold: true
+              font.capitalization: Font.AllUppercase
+              font.letterSpacing: Style.space(1)
             }
 
-            // Pending dot when the boot screen has an unapplied change.
             Rectangle {
-              anchors.right: parent.right
-              anchors.rightMargin: Style.space(12)
-              anchors.verticalCenter: parent.verticalCenter
-              visible: navItem.modelData.id === "boot" && root.bootApplying
-              width: Style.space(7); height: Style.space(7); radius: width / 2
-              color: root.accent
-            }
+              id: navItem
+              width: parent.width
+              height: Style.spacing.controlHeight + Style.space(4)
+              radius: Style.cornerRadius
+              color: navEntry.current ? root.accent : (navItemArea.containsMouse ? root.hoverColor : "transparent")
 
-            MouseArea {
-              id: navItemArea
-              anchors.fill: parent
-              hoverEnabled: true
-              onClicked: root.mainTab = navItem.modelData.id
+              Text {
+                id: navIcon
+                anchors.left: parent.left
+                anchors.leftMargin: Style.space(11)
+                anchors.verticalCenter: parent.verticalCenter
+                width: Style.space(18)
+                horizontalAlignment: Text.AlignHCenter
+                text: navEntry.modelData.icon
+                color: navEntry.current ? root.textOnAccent : root.muted
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.body
+              }
+
+              Text {
+                anchors.left: navIcon.right
+                anchors.leftMargin: Style.space(10)
+                anchors.right: navCount.left
+                anchors.rightMargin: Style.space(6)
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.tr(navEntry.modelData.name)
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: navEntry.current ? root.textOnAccent : root.foreground
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.subtitle
+                font.bold: true
+              }
+
+              Text {
+                id: navCount
+                anchors.right: parent.right
+                anchors.rightMargin: Style.space(11)
+                anchors.verticalCenter: parent.verticalCenter
+                visible: navEntry.modelData.count > 0
+                text: navEntry.modelData.count
+                color: navEntry.current ? root.textOnAccent : root.muted
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                font.bold: true
+              }
+
+              // Pending dot when the boot screen has an unapplied change.
+              Rectangle {
+                anchors.right: parent.right
+                anchors.rightMargin: Style.space(11)
+                anchors.verticalCenter: parent.verticalCenter
+                visible: navEntry.modelData.id === "boot" && root.bootApplying
+                width: Style.space(7); height: Style.space(7); radius: width / 2
+                color: navEntry.current ? root.textOnAccent : root.accent
+              }
+
+              MouseArea {
+                id: navItemArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.mainTab = navEntry.modelData.id
+              }
             }
           }
         }
       }
 
-      // "+ New design" at the top of the three: the visual designer, where a
-      // lock screen is put together by dragging pieces onto the screen.
-      Rectangle {
-        id: newDesignBtn
-        anchors.left: parent.left
-        anchors.leftMargin: card.contentLeftInset
-        anchors.bottom: newClipBtn.top
-        anchors.bottomMargin: Style.space(8)
-        width: root.sidebarW
-        height: Style.space(34)
-        color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, newDesignArea.containsMouse ? 0.28 : 0.14)
-        border.width: 1
-        border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.6)
-        Behavior on color { ColorAnimation { duration: 100 } }
 
-        Text {
-          anchors.centerIn: parent
-          text: "+ " + root.tr("New design")
-          color: root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.bodySmall
-          font.weight: Font.DemiBold
-        }
-
-        MouseArea {
-          id: newDesignArea
-          anchors.fill: parent
-          hoverEnabled: true
-          onClicked: root.newDesignerDesign()
-        }
+      // Room between the pages and the buttons, so the buttons sit at the
+      // foot of the rail when it is tall enough.
+      Item {
+        width: 1
+        height: Math.max(Style.space(14), railFlick.height - sidebar.height - railButtons.height)
       }
 
-      // "+ New clip" above it: your own video as an unlock clip design.
-      Rectangle {
-        id: newClipBtn
-        anchors.left: parent.left
-        anchors.leftMargin: card.contentLeftInset
-        anchors.bottom: newStylingBtn.top
-        anchors.bottomMargin: Style.space(8)
-        width: root.sidebarW
-        height: Style.space(34)
-        color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, newClipArea.containsMouse ? 0.08 : 0.0)
-        border.width: 1
-        border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.3)
-        Behavior on color { ColorAnimation { duration: 100 } }
-
-        Text {
-          anchors.centerIn: parent
-          text: "+ " + root.tr("New clip")
-          color: newClipArea.containsMouse ? Commons.Color.menu.text : root.muted
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.bodySmall
-        }
-
-        MouseArea {
-          id: newClipArea
-          anchors.fill: parent
-          hoverEnabled: true
-          onClicked: root.newClipDesign()
-        }
+      // What can be made: a design in the visual designer, your own video as
+      // an unlock clip, a boot screen styling.
+      Column {
+        id: railButtons
+        width: parent.width
+        spacing: Style.space(6)
+        RailButton { primary: true; label: root.tr("New design"); onClicked: root.newDesignerDesign() }
+        RailButton { label: root.tr("New clip"); onClicked: root.newClipDesign() }
+        RailButton { label: root.tr("New styling"); onClicked: root.newBootDesign() }
+      }
+      }
       }
 
-      // "+ New styling" pinned to the bottom of the sidebar.
+      // The preview column on the right, on the rail's surface: in place where
+      // the window is wide, else folded to a tab at the right edge.
       Rectangle {
-        id: newStylingBtn
-        anchors.left: parent.left
-        anchors.leftMargin: card.contentLeftInset
+        id: previewBack
+        z: 20
+        visible: root.previewAvailable && root.rightSlide > 0.01
+        x: card.width - card.contentRightInset - root.rightPaneX - width
+        anchors.top: header.bottom
+        anchors.topMargin: Style.spacing.hairline
         anchors.bottom: footer.top
-        anchors.bottomMargin: Style.space(14)
-        width: root.sidebarW
-        height: Style.space(34)
-        color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, newStylingArea.containsMouse ? 0.08 : 0.0)
-        border.width: 1
-        border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.3)
-        Behavior on color { ColorAnimation { duration: 100 } }
-
-        Text {
-          anchors.centerIn: parent
-          text: "+ " + root.tr("New styling")
-          color: newStylingArea.containsMouse ? Commons.Color.menu.text : root.muted
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.bodySmall
+        width: root.rightPanelW
+        color: root.background
+        Rectangle { anchors.fill: parent; color: root.railColor }
+        Rectangle {
+          anchors.left: parent.left
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          width: Style.spacing.hairline
+          color: root.hairlineColor
         }
+        MouseArea { anchors.fill: parent; onClicked: {} }
+      }
 
-        MouseArea {
-          id: newStylingArea
-          anchors.fill: parent
-          hoverEnabled: true
-          onClicked: root.newBootDesign()
-        }
+
+      EdgeTab {
+        visible: !root.sidebarDocked
+        leftSide: true
+        open: root.sidebarOpen
+        glyph: ""
+        x: card.contentLeftInset + Style.space(4)
+        onClicked: root.toggleSidebar()
+      }
+      EdgeTab {
+        visible: !root.previewDocked && root.previewAvailable
+        leftSide: false
+        open: root.previewOpen
+        glyph: ""
+        x: card.width - card.contentRightInset - Style.space(4) - width
+        onClicked: root.togglePreview()
       }
 
       // Right live-preview panel (redesign): the current lock screen rendered
@@ -4003,14 +4507,15 @@ Item {
       Column {
         id: previewPanel
         // The editor brings its own pair of previews; give it the width.
-        visible: root.mainTab !== "editor"
+        z: 21
+        visible: root.previewAvailable && root.rightSlide > 0.01
         anchors.top: header.bottom
         anchors.bottom: footer.top
         anchors.right: parent.right
-        anchors.rightMargin: card.contentRightInset + Style.space(8)
-        anchors.topMargin: Style.space(6)
+        anchors.rightMargin: card.contentRightInset + root.rightPaneX + root.pagePad
+        anchors.topMargin: Style.space(14)
         anchors.bottomMargin: Style.space(10)
-        width: root.rightPanelW - Style.space(8)
+        width: root.rightPanelW - root.pagePad * 2
         spacing: Style.space(12)
 
         Row {
@@ -4037,19 +4542,21 @@ Item {
         }
 
         // Live render of the selected design, scaled from full screen.
-        Rectangle {
+        ClippingRectangle {
+          // Clips what it shows to the inside of its rounded border, so a design's
+          // corners never stick out past the frame (Quickshell.Widgets).
+          contentInsideBorder: false
           width: parent.width
           height: Math.round(parent.width * 9 / 16)
           radius: root.cornerRadius
           color: Commons.Color.background
           border.width: 1
           border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-          clip: true
 
           Item {
-            width: panel.width
-            height: panel.height
-            scale: (parent.width - 2) / panel.width
+            width: root.screenW
+            height: root.screenH
+            scale: (parent.width - 2) / root.screenW
             transformOrigin: Item.TopLeft
             enabled: false   // never let the preview's input steal keyboard focus
             LockHost {
@@ -4120,14 +4627,16 @@ Item {
           width: parent.width
           spacing: Style.space(12)
 
-          Rectangle {
+          ClippingRectangle {
+            // Clips what it shows to the inside of its rounded border, so a design's
+            // corners never stick out past the frame (Quickshell.Widgets).
+            contentInsideBorder: false
             width: Style.space(150)
             height: Math.round(Style.space(150) * 9 / 16)
             radius: root.cornerRadius
             color: Commons.Color.background
             border.width: 1
             border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-            clip: true
             Image {
               id: appliedBootThumb
               anchors.fill: parent; anchors.margins: 1
@@ -4160,7 +4669,7 @@ Item {
               elide: Text.ElideRight
               text: root.bootNowName
               textFormat: Text.PlainText
-              color: Commons.Color.menu.text
+              color: root.foreground
               font.family: root.fontFamily
               font.pixelSize: Style.font.bodySmall
             }
@@ -4205,12 +4714,12 @@ Item {
       GridView {
         id: grid
         visible: root.gridTab
-        anchors.top: header.bottom
+        anchors.top: pageHeading.bottom
         anchors.bottom: footer.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: card.contentLeftInset + root.sidebarW + Style.space(20)
-        anchors.rightMargin: card.contentRightInset + root.rightPanelW + Style.space(20)
+        anchors.leftMargin: card.contentLeftInset + root.leftInset
+        anchors.rightMargin: card.contentRightInset + root.rightInset
         anchors.bottomMargin: Style.space(8)
         clip: true
         model: root.designs
@@ -4268,7 +4777,10 @@ Item {
               Qt.size(Math.round(root.thumbWidth * dpr), Math.round(root.thumbHeight * dpr)))
           }
 
-          Rectangle {
+          ClippingRectangle {
+            // Clips what it shows to the inside of its rounded border, so a design's
+            // corners never stick out past the frame (Quickshell.Widgets).
+            contentInsideBorder: false
             id: frame
             width: root.thumbWidth
             height: root.thumbHeight
@@ -4276,8 +4788,6 @@ Item {
             color: Commons.Color.background
             border.width: cell.selected ? 3 : 1
             border.color: cell.selected ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.18)
-            clip: true
-            Behavior on border.color { ColorAnimation { duration: 120 } }
 
             Item {
               anchors.fill: parent
@@ -4291,9 +4801,9 @@ Item {
                 smooth: true
               }
               Item {
-                width: panel.width
-                height: panel.height
-                scale: (frame.width - frame.border.width * 2) / panel.width
+                width: root.screenW
+                height: root.screenH
+                scale: (frame.width - frame.border.width * 2) / root.screenW
                 transformOrigin: Item.TopLeft
                 visible: cell.inView
                 opacity: cell.liveShown ? 1 : 0
@@ -4567,6 +5077,9 @@ Item {
         }
       }
 
+      // The keyhint bar across the foot of the window, as Settings and Welcome
+      // have it: the keys this page answers to, a note on what is going on,
+      // and on the designs' pages the size of the cards.
       Item {
         id: footer
         anchors.bottom: parent.bottom
@@ -4576,18 +5089,93 @@ Item {
         anchors.leftMargin: card.contentLeftInset
         anchors.rightMargin: card.contentRightInset
         height: root.footerHeight
-        Text {
+        z: 23
+        Rectangle { anchors.fill: parent; color: root.background }
+        Rectangle { anchors.fill: parent; color: root.chromeColor }
+        Rectangle { anchors.top: parent.top; width: parent.width; height: Style.spacing.hairline; color: root.hairlineColor }
+
+        Item {
+          id: hintArea
           anchors.left: parent.left
-          anchors.verticalCenter: parent.verticalCenter
-          text: {
-            if (root.mainTab === "editor") return root.tr("Changes save automatically   ·   Esc: back")
-            if (root.mainTab === "boot") return root.tr("Click a card to pick it   ·   Apply writes it to the boot image   ·   B / Esc: back   ·   ?: all keys")
-            if (root.mainTab === "settings") return root.tr("Arrows / PgUp / PgDn: scroll   ·   U / Esc: back   ·   ?: all keys")
-            return root.tr("Arrows: browse   Space: preview   Enter: select   /: search   F: favorite   D: designer   U: settings   ?: all keys   Esc: close")
+          anchors.leftMargin: root.pagePad
+          anchors.right: footerEnd.left
+          anchors.rightMargin: Style.space(16)
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          clip: true
+          Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Style.space(18)
+            Repeater {
+              model: root.hintModel
+              Row {
+                id: hint
+                required property var modelData
+                spacing: Style.space(5)
+                // Shown whole or not at all.
+                opacity: x + width <= hintArea.width ? 1 : 0
+                Repeater {
+                  model: hint.modelData.keys
+                  KeyCap {
+                    required property var modelData
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                    key: modelData
+                  }
+                }
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: hint.modelData.label
+                  textFormat: Text.PlainText
+                  color: root.muted
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.caption
+                  font.bold: true
+                }
+              }
+            }
           }
-          color: root.muted
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.bodySmall
+        }
+
+        Row {
+          id: footerEnd
+          anchors.right: parent.right
+          anchors.rightMargin: root.pagePad
+          anchors.verticalCenter: parent.verticalCenter
+          spacing: Style.space(10)
+          Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.hintNote.length > 0 && !root.headerNarrow
+            text: root.hintNote
+            textFormat: Text.PlainText
+            color: root.muted
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+            font.bold: true
+          }
+          Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: zoomSlider.visible
+            text: "\uf00e"
+            color: root.muted
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.bodySmall
+          }
+          PanelSlider {
+            id: zoomSlider
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.gridTab && root.zoomMax > root.zoomMin + 1
+            width: Style.space(130)
+            minimum: root.zoomMin
+            maximum: root.zoomMax
+            step: 1
+            value: root.zoomCard
+            wheelCommitDelay: 400
+            trackColor: appPalette.shade(0.14)
+            fillColor: root.accent
+            knobColor: root.foreground
+            onMoved: function(value) { root.setZoom(value, false) }
+            onReleased: function(value) { root.setZoom(value, true) }
+          }
         }
       }
     }
@@ -4597,10 +5185,10 @@ Item {
       visible: root.editing
       width: root.cardWidth
       height: root.cardHeight
-      radius: root.cornerRadius
+      radius: root.outerRadius
       anchors.centerIn: parent
-      color: root.background
-      borderSpec: root.borderSpec
+      color: root.surfaceColor
+      borderSpec: root.surfaceBorder
 
       MouseArea { anchors.fill: parent; onClicked: {} }
 
@@ -4701,8 +5289,8 @@ Item {
           foreground: root.foreground
           accent: root.accent
           fontFamily: root.fontFamily
-          screenWidth: panel.width
-          screenHeight: panel.height
+          screenWidth: root.screenW
+          screenHeight: root.screenH
           onCloseRequested: root.closeEditor()
           onOpenExternalRequested: function(path) { root.openExternal(path) }
         }
@@ -4714,10 +5302,10 @@ Item {
       visible: root.designing
       width: root.cardWidth
       height: root.cardHeight
-      radius: root.cornerRadius
+      radius: root.outerRadius
       anchors.centerIn: parent
-      color: root.background
-      borderSpec: root.borderSpec
+      color: root.surfaceColor
+      borderSpec: root.surfaceBorder
 
       MouseArea { anchors.fill: parent; onClicked: {} }
 
@@ -4735,8 +5323,8 @@ Item {
         foreground: root.foreground
         accent: root.accent
         fontFamily: root.fontFamily
-        screenWidth: panel.width
-        screenHeight: panel.height
+        screenWidth: root.screenW
+        screenHeight: root.screenH
         onCloseRequested: root.closeDesigner()
         onUseRequested: if (root.designingDesign) root.useDesign(root.designingDesign.id, false)
         onPickFileRequested: root.pickDesignerImage()
@@ -4748,18 +5336,25 @@ Item {
       }
     }
 
+    // Where a window would be: inside what the bar and the dock reserve,
+    // set in by Hyprland's outer gap.
     SidePanel {
       id: sidePanel
       explorer: root
-      screenWidth: panel.width
-      screenHeight: panel.height
+      screenWidth: root.screenW
+      screenHeight: root.screenH
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.right: parent.right
-      anchors.margins: Style.gapsOut
+      anchors.topMargin: root.screenReserved[1] + root.edgeGap
+      anchors.rightMargin: root.screenReserved[2] + root.edgeGap
+      anchors.bottomMargin: root.screenReserved[3] + root.edgeGap
     }
 
+    // Over the explorer's own layer in the shell; in a full-screen overlay of
+    // its own in the application (previewWindowLoader).
     Item {
+      parent: root.previewHost
       anchors.fill: parent
       visible: root.fullPreview
 
@@ -4837,7 +5432,7 @@ Item {
         anchors.centerIn: parent
         width: keysBody.implicitWidth + contentLeftInset + contentRightInset
         height: keysBody.implicitHeight + contentTopInset + contentBottomInset
-        radius: root.cornerRadius
+        radius: root.surfaceRadius
         color: root.background
         borderSpec: root.borderSpec
         padding: root.contentMargin

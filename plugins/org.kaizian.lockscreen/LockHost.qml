@@ -295,11 +295,14 @@ Item {
 
   onRevisionChanged: if (isUserDesign && userLocalPath.length > 0) userFile.reload()
 
+  // This plugin's shared parts, for the import line of a user's design.
+  readonly property string partsUrl: String(Qt.resolvedUrl("designs"))
+
   function rebuildUser() {
     if (userItem) { userItem.destroy(); userItem = null }
     if (!isUserDesign) return
     try {
-      var obj = Qt.createQmlObject(userFile.text(), userContainer, design.path)
+      var obj = Qt.createQmlObject(Designs.withPartsImport(userFile.text(), host.partsUrl), userContainer, design.path)
       obj.anchors.fill = userContainer
       attach(obj)
       userItem = obj

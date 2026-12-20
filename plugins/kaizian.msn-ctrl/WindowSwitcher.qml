@@ -67,7 +67,9 @@ Item {
     ? root.shell.serviceFor(root.pluginId) : null
   readonly property var look: root.lookService && root.lookService.hyprLook
     ? root.lookService.hyprLook : SwitcherModel.DEFAULT_LOOK
-  readonly property real panelAlpha: SwitcherModel.panelAlpha(root.look)
+  // See-through over blur, nearly opaque without, at the focused window
+  // opacity (Style.panelAlpha, base/shell/Commons/HyprLook.js).
+  readonly property real panelAlpha: Style.panelAlpha(true)
 
   readonly property color transparentColor: Util.alpha(Commons.Color.background, 0)
   readonly property color backgroundColor: Commons.Color.menu.background

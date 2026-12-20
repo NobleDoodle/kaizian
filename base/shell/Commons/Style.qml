@@ -4,6 +4,7 @@ import qs.Commons as Commons
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import "HyprLook.js" as HyprLook
 
 // Shared structural style tokens for the shell. Color is the palette
 // singleton; Style holds everything else themes can influence — corner
@@ -397,6 +398,32 @@ QtObject {
   // Hyprland's blur switch, for surfaces that want to know.
   property bool blurEnabled: false
 
+  // The rest of Hyprland's window look (HyprLook.js), for surfaces drawn the
+  // way a window is: the side panel of the lock screen, Alt-Tab, the dock.
+  // All follow a config reload, as the values above do; refresh() asks again
+  // for a value set without one (hyprctl eval, Settings' live apply).
+  property var hyprLook: HyprLook.DEFAULTS
+  // Focused and unfocused window opacity, as Hyprland has them (0-1).
+  readonly property real activeOpacity: hyprLook.activeOpacity
+  readonly property real inactiveOpacity: hyprLook.inactiveOpacity
+  readonly property real roundingPower: hyprLook.roundingPower
+  // general:gaps_in and gaps_out as they are (gapsOut above is half of it).
+  readonly property int hyprGapsIn: hyprLook.gapsIn
+  readonly property int hyprGapsOut: hyprLook.gapsOut
+  readonly property int borderSize: hyprLook.borderSize
+
+  // A panel's fill alpha: see-through over blur, nearly opaque without it,
+  // scaled by the focused (or unfocused) window opacity.
+  function panelAlpha(focused) {
+    return HyprLook.panelAlpha(hyprLook, focused)
+  }
+
+  // A frame as a window's border: Hyprland's width and its active (or
+  // inactive) colors, as a Border spec for BorderSurface.
+  function windowBorderSpec(focused) {
+    return HyprLook.borderSpec(hyprLook, focused)
+  }
+
   function duration(ms) {
     return reduceMotion ? 0 : ms
   }
@@ -449,23 +476,18 @@ QtObject {
   }
 
   function applyBatchOptionsJson(raw) {
-    var chunks = String(raw || "").trim().split(/\n\s*\n/)
-    for (var i = 0; i < chunks.length; i++) {
-      var chunk = chunks[i].trim()
-      if (!chunk) continue
-      try {
-        var json = JSON.parse(chunk)
-        if (json.option === "decoration:rounding") applyRoundingOption(json)
-        else if (json.option === "general:gaps_out") applyGapsOutOption(json)
-        else if (json.option === "animations:enabled") root.reduceMotion = json.bool === false
-        else if (json.option === "decoration:blur:enabled")
-          root.blurEnabled = json.bool === true || Number(json.int) === 1
-        else if (json.option === "decoration:inactive_opacity" && isFinite(json.float))
-          root.windowOpacity = Math.max(0.3, Math.min(1, Number(json.float)))
-      } catch (e) {
-        // hyprctl missing / Hyprland not running — leave the previous value.
-      }
-    }
+    var answers = HyprLook.answeredOptions(raw)
+    if (Object.keys(answers).length === 0) return
+    var look = HyprLook.parseBatch(raw, root.hyprLook)
+    if (JSON.stringify(look) !== JSON.stringify(root.hyprLook)) root.hyprLook = look
+    // The older fields, each only when Hyprland answered for it: Buoybar sets
+    // gapsOut itself, and a value nobody asked about must not be reset.
+    if (answers["decoration:rounding"] !== undefined) applyRoundingOption({ int: look.rounding })
+    if (answers["general:gaps_out"] !== undefined) gapsOut = Math.max(0, Math.round(look.gapsOut / 2))
+    if (answers["animations:enabled"] !== undefined) root.reduceMotion = !look.animations
+    if (answers["decoration:blur:enabled"] !== undefined) root.blurEnabled = look.blur
+    if (answers["decoration:inactive_opacity"] !== undefined)
+      root.windowOpacity = Math.max(0.3, Math.min(1, look.inactiveOpacity))
   }
 
   // Pull typography, bar dimensions, state tokens, and spacing out of the
@@ -533,7 +555,7 @@ QtObject {
 
   property Process hyprctlProc: Process {
     id: hyprctlProc
-    command: ["hyprctl", "-j", "--batch", "getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled ; getoption decoration:inactive_opacity ; getoption decoration:blur:enabled"]
+    command: ["hyprctl", "-j", "--batch", HyprLook.batchCommand()]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyBatchOptionsJson(text)

@@ -402,6 +402,37 @@ Item {
     return true
   }
 
+  // Lockscreen Settings' card size, from its zoom slider: the width in pixels
+  // a design's card aims for. 0 is the smallest, the most columns that fit (up
+  // to three). The window turns it into columns as it is resized. Saved on the
+  // plugin entry as `explorerZoom`.
+  property int explorerZoomOverride: -1
+  readonly property int configuredExplorerZoom: {
+    var cfg = root.settingsConfig
+    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i]
+      if (!entry || String(entry.id || "") !== pluginId) continue
+      var n = Math.round(Number(entry.explorerZoom))
+      return isFinite(n) && n > 0 ? Math.min(n, 4000) : 0
+    }
+    return 0
+  }
+  readonly property int explorerZoom: explorerZoomOverride >= 0 ? explorerZoomOverride : configuredExplorerZoom
+
+  function setExplorerZoom(value) {
+    var n = Math.round(Number(value))
+    if (!isFinite(n) || n < 0 || n > 4000) return false
+    if (n === root.explorerZoom) return true
+    explorerZoomOverride = n
+    if (shell && typeof shell.updateEntryInline === "function") {
+      var current = pluginEntry()
+      current.explorerZoom = n
+      writeEntry(current)
+    }
+    return true
+  }
+
   // The side panel's first-open tour has been through, or skipped. Saved on
   // the plugin entry as `tourSeen`, so it shows once per install.
   property int tourSeenOverride: -1
@@ -4800,6 +4831,7 @@ echo "$out"
       readonly property int ownerMessageMaxLength: root.ownerMessageMaxLength
       readonly property bool awayReport: root.awayReport
       readonly property string openAs: root.openAs
+      readonly property int explorerZoom: root.explorerZoom
       readonly property bool barIconShown: root.barIconShown
       readonly property bool tourSeen: root.tourSeen
       readonly property bool lockOnKeyRemoval: root.lockOnKeyRemoval
@@ -4855,6 +4887,9 @@ echo "$out"
       readonly property string bootShutdown: root.bootShutdown
       readonly property string bootClock: root.bootClock
       readonly property var bootRotation: root.bootRotation
+      // The full explorer is the Lockscreen Settings application when it is installed
+      // (ExplorerLink.qml); the side panel stays the shell's.
+      readonly property bool appAvailable: explorerLink.active
 
       signal designCustomized(string id, string path)
       signal designerDesignCreated(string id, string path)
@@ -4904,6 +4939,7 @@ echo "$out"
       function setOwnerMessage(value) { return root.setOwnerMessage(value) }
       function setAwayReport(value) { return root.setAwayReport(value) }
       function setOpenAs(value) { return root.setOpenAs(value) }
+      function setExplorerZoom(value) { return root.setExplorerZoom(value) }
       function setBarIcon(value) { return root.setBarIcon(value) }
       function setTourSeen(value) { return root.setTourSeen(value) }
       function setLockOnKeyRemoval(value) { return root.setLockOnKeyRemoval(value) }
@@ -4947,7 +4983,46 @@ echo "$out"
       function toggleBootRotation(id) { return root.toggleBootRotation(id) }
       function enableBootRotation() { return root.enableBootRotation() }
       function removeBootRotationHelper() { return root.removeBootRotationHelper() }
+      function openFullExplorer(tab, select) { return root.openExplorerApp({ tab: String(tab || ""), select: String(select || "") }) }
+      function showSidePanel(select) { return root.showSidePanel(select) }
     }
+  }
+
+  ExplorerLink {
+    id: explorerLink
+    api: root.explorerApi
+    pluginDir: root.pluginDir
+    onLogEvent: function(text) { root.logEvent(text) }
+    onGaveUp: function(request) { root.openExplorerOverlay(request) }
+  }
+
+  // The full explorer: the Lockscreen Settings application's window (a new one, or
+  // the one that is open, brought forward), on the tab, designer or design
+  // `request` names; the overlay where the application is not installed.
+  function openExplorerApp(request) {
+    var r = request || {}
+    root.watchLaunchOsd()
+    if (explorerLink.openApp(r)) return "ok"
+    return root.openExplorerOverlay(r)
+  }
+
+  function openExplorerOverlay(request) {
+    var r = request || {}
+    if (r.designer === true || r.tab === "designer") root.exploreTabRequested("designer")
+    else if (r.tab) root.exploreTabRequested(String(r.tab))
+    root.exploreViewRequested("full")
+    if (root.shell && typeof root.shell.summon === "function")
+      return root.shell.summon(root.pluginId, JSON.stringify(r.select ? { select: String(r.select) } : {})) ? "ok" : "failed"
+    return "no-shell"
+  }
+
+  // The side panel, on `select` when it names a design.
+  function showSidePanel(select) {
+    root.exploreViewRequested("panel")
+    var payload = String(select || "").length > 0 ? { select: String(select) } : {}
+    if (root.shell && typeof root.shell.summon === "function")
+      return root.shell.summon(root.pluginId, JSON.stringify(payload)) ? "ok" : "failed"
+    return "no-shell"
   }
 
   function publishExplorerApi() {
@@ -5036,6 +5111,7 @@ echo "$out"
 
   function summonExplorer(view) {
     root.rescanUserDesigns()
+    if (view === "full") return root.openExplorerApp({})
     root.watchLaunchOsd()
     root.exploreViewRequested(view)
     if (root.shell && typeof root.shell.summon === "function")
@@ -5644,30 +5720,21 @@ echo "$out"
     // Open the built-in editor on a custom boot layout.
     function editBootLayout(name: string): string {
       if (!root.loadBootDesign(String(name || ""))) return "invalid-name"
-      root.exploreViewRequested("full")
-      if (root.shell && typeof root.shell.summon === "function")
-        return root.shell.summon(root.pluginId, "{}") ? "ok" : "failed"
-      return "no-shell"
+      // The layout arrives (bootDesignLoaded) once the file is read: after
+      // the window's open, in order.
+      return root.openExplorerApp({})
     }
 
     function openDesigner(): string {
       root.rescanUserDesigns()
-      root.exploreTabRequested("designer")
-      root.exploreViewRequested("full")
-      if (root.shell && typeof root.shell.summon === "function")
-        return root.shell.summon(root.pluginId, "{}") ? "ok" : "failed"
-      return "no-shell"
+      return root.openExplorerApp({ designer: true })
     }
 
     // Open the explorer on a specific tab: styling, animation, boot or
     // settings. Also handy for scripting and screenshots.
     function exploreTab(tab: string): string {
       root.rescanUserDesigns()
-      root.exploreTabRequested(String(tab || "styling"))
-      root.exploreViewRequested("full")
-      if (root.shell && typeof root.shell.summon === "function")
-        return root.shell.summon(root.pluginId, "{}") ? "ok" : "failed"
-      return "no-shell"
+      return root.openExplorerApp({ tab: String(tab || "styling") })
     }
   }
 }

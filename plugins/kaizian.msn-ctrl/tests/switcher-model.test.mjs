@@ -167,48 +167,7 @@ test("reads Alt-Tab's switches from the plugin's bar entry", () => {
   assert.deepEqual(read({ layout: "x" }), [false, true])
 })
 
-const batch = (active, inactive, blur) => [
-  JSON.stringify({ option: "decoration:active_opacity", float: active, set: true }),
-  JSON.stringify({ option: "decoration:inactive_opacity", float: inactive, set: true }),
-  JSON.stringify({ option: "decoration:blur:enabled", bool: blur, set: true })
-].join("\n\n\n")
-
-test("reads Hyprland's opacity and blur from one batch of options", () => {
-  const look = model.parseHyprLook(batch(0.98, 0.95, true))
-  assert.equal(look.activeOpacity, 0.98)
-  assert.equal(look.inactiveOpacity, 0.95)
-  assert.equal(look.blur, true)
-  assert.equal(model.parseHyprLook(batch(1, 1, false)).blur, false)
-  // The older int form of a bool, and values out of range.
-  const odd = model.parseHyprLook('{"option":"decoration:blur:enabled","int":1}\n\n'
-    + '{"option":"decoration:active_opacity","float":7}')
-  assert.equal(odd.blur, true)
-  assert.equal(odd.activeOpacity, 1)
-})
-
-test("keeps the last look when Hyprland does not answer", () => {
-  const previous = { activeOpacity: 0.9, inactiveOpacity: 0.8, blur: true }
-  for (const text of ["", "not json", "{}", '{"option":"decoration:active_opacity","float":"x"}']) {
-    const look = model.parseHyprLook(text, previous)
-    assert.equal(look.activeOpacity, 0.9)
-    assert.equal(look.inactiveOpacity, 0.8)
-    assert.equal(look.blur, true)
-  }
-  const fresh = model.parseHyprLook("")
-  assert.equal(fresh.activeOpacity, 1)
-  assert.equal(fresh.blur, false)
-})
-
-test("the panel is see-through with blur behind it and nearly opaque without", () => {
-  const blurred = model.panelAlpha({ activeOpacity: 1, inactiveOpacity: 1, blur: true })
-  const plain = model.panelAlpha({ activeOpacity: 1, inactiveOpacity: 1, blur: false })
-  assert.equal(blurred, 0.72)
-  assert.equal(plain, 0.96)
-  // Hyprland's active window opacity scales it, within readable bounds.
-  assert.ok(Math.abs(model.panelAlpha({ activeOpacity: 0.9, blur: false }) - 0.864) < 1e-9)
-  assert.ok(model.panelAlpha({ activeOpacity: 0, blur: true }) >= 0.3)
-  assert.equal(model.panelAlpha(null), 0.96)
-})
+// Reading the look and the panel's alpha are the shell's (tests/hyprlook.test.mjs).
 
 test("cards are drawn at the active or the inactive window opacity", () => {
   const look = { activeOpacity: 0.98, inactiveOpacity: 0.8, blur: true }

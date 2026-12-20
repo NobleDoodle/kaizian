@@ -72,6 +72,13 @@ kaizian-icon-themes  /usr/share/icons/WhiteSur*/**
 # ~/.config/kaizian/plugins, for plugins of their own.
 kaizian-plugins  $TREE/plugins
 kaizian-plugins  $TREE/plugins/**
+# Lockscreen Settings, the lock screen plugin's explorer as an application (chroot/desktop.sh
+# desktop_lockscreen_app): it loads the plugin's QML, so it ships with the plugins.
+kaizian-plugins  $TREE/lockscreen
+kaizian-plugins  $TREE/lockscreen/**
+kaizian-plugins  /usr/bin/kaizian-lockscreen
+kaizian-plugins  /usr/share/applications/kaizian-lockscreen.desktop
+kaizian-plugins  /usr/share/icons/hicolor/scalable/apps/kaizian-lockscreen.svg
 kaizian-desktop  /etc/skel/.config/*/plugins
 kaizian-plugins  /usr/bin/hyprchroma
 kaizian-plugins  /usr/lib/hyprchroma

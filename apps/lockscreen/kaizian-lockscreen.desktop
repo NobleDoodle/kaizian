@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Lockscreen Settings
+GenericName=Lockscreen Settings Designs
+Comment=Preview, choose and design the lock screen, its unlock and the boot screen
+Exec=kaizian-lockscreen
+TryExec=kaizian-lockscreen
+Icon=kaizian-lockscreen
+StartupWMClass=kaizian-lockscreen
+Terminal=false
+StartupNotify=true
+Categories=Settings;DesktopSettings;
+Keywords=lock;screen;lockscreen;design;designer;unlock;boot;kaizian;

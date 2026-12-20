@@ -32,6 +32,7 @@ this repository ──(image build: chroot/*.sh)──► the installed system �
 | `/usr/bin/kaizian-{update,channel,version,last-update,debug}` | Kaizian's system commands (real files, not links into the tree) | `desktop_system_commands` |
 | `/usr/sbin/` | `apt-snapper`, `limine-snapper-sync`, `kaizian-snapshot-restore`, `kaizian-factory-restore`, `kaizian-browser-wrap`, `kaizian-art-sync` | `desktop_system_commands`, `look.sh` |
 | `/usr/share/kaizian/settings`, `/usr/share/kaizian/welcome` | the Settings and Welcome apps (`kaizian-settings`, `kaizian-welcome` in `/usr/bin`) | `desktop_settings_app`, `desktop_welcome_app` |
+| `/usr/share/kaizian/lockscreen` | Lockscreen Settings, the lock screen plugin's explorer as an app (`kaizian-lockscreen` in `/usr/bin`); its QML is the plugin's, in `/usr/share/kaizian/plugins/org.kaizian.lockscreen` | `desktop_lockscreen_app` |
 | `/usr/share/kaizian/pkg/` | the package layer: `lib.sh`, `kaizian-catalog.list`, `upstream-names.list`, `kaizian-desktop.list`, vendor `repos/`, release `install/` scripts | `desktop_wire` |
 | `/usr/share/kaizian/` (rest) | menu guards, shell profiles (`shell/kaizian.{fish,zsh}`), the AI-off layout, theme previews, the hardware report | `desktop_wire`, `system_identity` |
 | `/usr/share/kaizian/default/agents/skills/` | agent skills (`skills/kaizian*`), linked into each agent's skills folder | `desktop_skills` |

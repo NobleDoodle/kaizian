@@ -151,50 +151,14 @@ function switcherSettings(barConfig, pluginId) {
 
 // ---------------------------------------------------------------- the look
 
-// Hyprland's own decoration values, from one `hyprctl -j --batch` of
-// getoption calls (JSON objects separated by blank lines).
+// Hyprland's own decoration values, as the shell's Style reads them
+// (base/shell/Commons/HyprLook.js; the panel's alpha is Style.panelAlpha).
 var DEFAULT_LOOK = { activeOpacity: 1, inactiveOpacity: 1, blur: false }
 
 function unitValue(raw, fallback) {
   var value = Number(raw)
   if (!isFinite(value)) return fallback
   return Math.max(0, Math.min(1, value))
-}
-
-function parseHyprLook(text, previous) {
-  var base = previous || DEFAULT_LOOK
-  var look = {
-    activeOpacity: base.activeOpacity,
-    inactiveOpacity: base.inactiveOpacity,
-    blur: base.blur
-  }
-  var chunks = String(text || "").trim().split(/\n\s*\n/)
-  for (var i = 0; i < chunks.length; i++) {
-    var json = null
-    try { json = JSON.parse(chunks[i]) } catch (_error) { continue }
-    if (!json || typeof json !== "object") continue
-    var value = json.float !== undefined ? json.float
-      : json.int !== undefined ? json.int : json.bool
-    if (json.option === "decoration:active_opacity")
-      look.activeOpacity = unitValue(value, look.activeOpacity)
-    else if (json.option === "decoration:inactive_opacity")
-      look.inactiveOpacity = unitValue(value, look.inactiveOpacity)
-    else if (json.option === "decoration:blur:enabled")
-      look.blur = value === true || value === 1
-  }
-  return look
-}
-
-// With blur behind it the panel can be see-through, as the dock is (0.72);
-// without, what shows through is unreadable, so it is nearly opaque (0.96).
-// Hyprland's active window opacity scales both, as it does a window.
-var PANEL_ALPHA_BLURRED = 0.72
-var PANEL_ALPHA_PLAIN = 0.96
-
-function panelAlpha(look) {
-  var values = look || DEFAULT_LOOK
-  var base = values.blur ? PANEL_ALPHA_BLURRED : PANEL_ALPHA_PLAIN
-  return Math.max(0.3, Math.min(1, base * Math.max(0.5, unitValue(values.activeOpacity, 1))))
 }
 
 // A card is drawn as its window is: the selected one at the active window
