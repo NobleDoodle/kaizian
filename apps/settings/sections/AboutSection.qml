@@ -182,11 +182,12 @@ Ui.SectionBody {
 
     // From the Packages page's own last check, so the two pages give one
     // answer. Absent until something has checked: a count of zero from a
-    // check that never happened would read as "up to date".
-    Ui.Divider { visible: !searchHidden && root.known(root.about.lastUpdate) && Number(root.waiting.checkedAt || 0) > 0 }
+    // check that never happened would read as "up to date". Absent in the
+    // live session too, which takes no updates.
+    Ui.Divider { visible: !searchHidden && root.about.live !== true && root.known(root.about.lastUpdate) && Number(root.waiting.checkedAt || 0) > 0 }
 
     Ui.SettingRow {
-      visible: !searchHidden && Number(root.waiting.checkedAt || 0) > 0
+      visible: !searchHidden && root.about.live !== true && Number(root.waiting.checkedAt || 0) > 0
       label: "Waiting now"
       navKeys: Number(root.waiting.count || 0) > 0 ? [{ key: "↵", label: "Open Packages" }] : []
       onNavActivate: if (Number(root.waiting.count || 0) > 0) root.app.pageId = "packages"
