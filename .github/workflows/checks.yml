@@ -31,7 +31,7 @@ jobs:
       - name: Tools the tests use
         run: |
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps >/dev/null
+          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps lua5.4 >/dev/null
       - uses: actions/checkout@v4
       - name: Settings
         run: bash apps/settings/tests/run.sh
@@ -43,6 +43,8 @@ jobs:
         run: bash tests/layout-ai-off.sh
       - name: Layout presets and title bar buttons
         run: bash tests/layout-titlebar.sh
+      - name: Title bar styles, corners and colors (kaizian-titlebars.lua)
+        run: bash tests/titlebars-lua.sh
       - name: IPC handlers deregister on destruction
         run: bash tests/ipc-handlers.sh
       - name: Every kaizian command has a summary; apps are not commands
