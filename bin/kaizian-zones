@@ -825,6 +825,19 @@ def pick(zones, win, toggle=True, button=None):
             # The picker is a layer on that monitor: its own coordinates.
             spec["button"] = dict(button, x=button["x"] - int(mon["x"]), y=button["y"] - int(mon["y"]))
     shell("pick", json.dumps(spec))
+    # Hyprland gives a layer that maps under a still pointer no pointer focus until the pointer
+    # moves: the first click would go nowhere (not on the picker, not on the bar, which refuses
+    # clicks while a layer holds the keyboard). Putting the pointer where it already is, once
+    # the layer is up, hands it over. Seen on the laptop: no click reached the picker without
+    # it, every one with it.
+    import time
+    time.sleep(0.15)
+    try:
+        cursor = cursor_pos(zones.hypr)
+    except SystemExit:
+        return 0
+    zones.hypr.dispatch(f'hl.dsp.cursor.move({{ x = {cursor["x"]}, y = {cursor["y"]} }})')
+    zones.hypr.commit()
     return 0
 
 

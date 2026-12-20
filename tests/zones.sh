@@ -364,6 +364,8 @@ spec=$(cut -d' ' -f4- <<<"$out")
 is "and sends the monitor, the workspace and every zone's rectangle there, for the offer" \
    '0xabc eDP-1 1 16 {"x":10,"y":46,"width":945,"height":1024}' \
    "$(jq -r '[.address, .monitor, (.workspace | tostring), (.zones | length | tostring), (.zones.left | tojson)] | join(" ")' <<<"$spec")"
+is "then puts the pointer where it is, so the picker under it gets the first click" \
+   "$(jq -r '"hl.dsp.cursor.move({ x = \(.x), y = \(.y) })"' "$T/cursor.json")" "$(dispatched)"
 WORKSPACE=3 window 400 300 800 500
 zones pick
 is "on a workspace that is not floating it says so instead" "notify" "$(shown | cut -d' ' -f1)"
