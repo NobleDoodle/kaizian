@@ -14,10 +14,27 @@
 -- Loaded by default/hypr/kaizian.lua after the tiling bindings, and only when the defaults are
 -- on; a personal bindings.lua loads later still, so hl.unbind("SUPER + LEFT") there removes
 -- the zone key as it removed the focus key.
+--
+-- Settings > Windows > Zones can turn the zone keys off (kaizian-zones settings set keys false,
+-- which writes "keys": false into ~/.config/kaizian/zones.json and reloads): the arrows are then
+-- the tiling bindings everywhere. Super + Z stays; the Keybindings page can remove it.
 
 require("default.hypr.helpers")
+local paths = require("default.hypr.paths")
 
 local M = {}
+
+-- Whether the zone keys are on: kaizian-zones writes zones.json with json.dump, a key per
+-- line, and leaves a setting out while it has its default (on).
+function M.keys_enabled(path)
+  local file = io.open(path or (paths.config_home .. "/kaizian/zones.json"), "r")
+  if not file then
+    return true
+  end
+  local text = file:read("a") or ""
+  file:close()
+  return not text:find('"keys"%s*:%s*false')
+end
 
 local function floating_target()
   local window = hl.get_active_window()
@@ -47,14 +64,20 @@ local function bind_zone(keys, description, command, tiled)
 end
 
 function M.bind()
+  if M.keys_enabled() then
+    M.bind_keys()
+  end
+  -- The picker says so itself on a workspace that is not floating.
+  o.bind("SUPER + Z", "Zone layouts for the window", "kaizian-zones pick")
+end
+
+function M.bind_keys()
   bind_zone("SUPER + LEFT", "Focus left; on a floating workspace, snap the window left", "kaizian-zones left", hl.dsp.focus({ direction = "l" }))
   bind_zone("SUPER + RIGHT", "Focus right; on a floating workspace, snap the window right", "kaizian-zones right", hl.dsp.focus({ direction = "r" }))
   bind_zone("SUPER + UP", "Focus up; on a floating workspace, maximize the window", "kaizian-zones up", hl.dsp.focus({ direction = "u" }))
   bind_zone("SUPER + DOWN", "Focus down; on a floating workspace, restore the window, then minimize it", "kaizian-zones down", hl.dsp.focus({ direction = "d" }))
   bind_zone("SUPER + SHIFT + LEFT", "Swap window left; on a floating workspace, move it to the left monitor", "kaizian-zones monitor l", hl.dsp.window.swap({ direction = "l" }))
   bind_zone("SUPER + SHIFT + RIGHT", "Swap window right; on a floating workspace, move it to the right monitor", "kaizian-zones monitor r", hl.dsp.window.swap({ direction = "r" }))
-  -- The picker says so itself on a workspace that is not floating.
-  o.bind("SUPER + Z", "Zone layouts for the window", "kaizian-zones pick")
 end
 
 M.bind()

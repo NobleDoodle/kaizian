@@ -17,6 +17,7 @@
 #   menu.sh          the Kaizian menu definition: groups, actions, icon fonts
 #   herdr.sh         ~/.config/herdr/config.toml
 #   tmux.sh          ~/.config/tmux/tmux.conf
+#   zones.sh         window zones: kaizian-zones' ~/.config/kaizian/zones.json
 #   neovim.sh        ~/.config/nvim: init.lua, or LazyVim's options.lua
 #   bindings.sh      Hyprland keybindings
 #   wifi.sh          NetworkManager
@@ -67,7 +68,7 @@ OMACONTROL_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
 # itself: it is started from the window's own copy, which is not on any PATH.
 OMACONTROL_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
-for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux neovim bindings themes wifi bluetooth power audio pocket disk processes packages security hosts apps usage about branding overview migrate lockscreen system_layout themesync icons setters state; do
+for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux zones neovim bindings themes wifi bluetooth power audio pocket disk processes packages security hosts apps usage about branding overview migrate lockscreen system_layout themesync icons setters state; do
   # shellcheck source=/dev/null
   source "$OMACONTROL_LIB/$module.sh"
 done

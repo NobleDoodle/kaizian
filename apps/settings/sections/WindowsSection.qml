@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Commons
 import "../ui" as Ui
 
 // Injected by the window when the page is loaded: the state every
@@ -325,6 +326,178 @@ Ui.SectionBody {
       onCommitted: function(next) { page.app.setHypr("snap-monitor-gap", next) }
       changed: page.app.isChanged("snap-monitor-gap")
       onResetRequested: page.app.resetSetting("snap-monitor-gap")
+    }
+  }
+
+  // Window zones (kaizian-zones): its own group, kept by kaizian-zones in
+  // ~/.config/kaizian/zones.json and written through `set zones:<name>`.
+  Ui.SettingGroup {
+    id: zonesGroup
+    title: "Zones"
+    readonly property var values: page.app.zonesValues
+    readonly property bool edges: values.edges !== false
+    readonly property bool hover: values.hover !== false
+    readonly property var stored: Array.isArray(values.layouts) ? values.layouts : layouts.map(function(l) { return l.id })
+    // What was last asked for, until the state read brings it back: a second chip clicked
+    // before then must start from the first click, not from the list before it.
+    property var asked: null
+    readonly property var shown: asked !== null ? asked : stored
+    onStoredChanged: if (asked !== null && asked.join(",") === stored.join(",")) asked = null
+    // The picker's layouts, as org.kaizian.zones' ZonesModel.js has them.
+    readonly property var layouts: [
+      { id: "halves", name: "Halves" }, { id: "sixty-forty", name: "60 / 40" },
+      { id: "thirds", name: "Thirds" }, { id: "two-thirds", name: "Two thirds" },
+      { id: "quarters", name: "Quarters" }, { id: "one-and-two", name: "One and two" },
+      { id: "maximized", name: "Maximized" }
+    ]
+    // Super + Z as the Keybindings page lists it, wherever it was moved to.
+    readonly property string pickerKeys: {
+      var items = page.app.bindings.items !== undefined ? page.app.bindings.items : []
+      for (var i = 0; i < items.length; i++)
+        if (String(items[i].description) === "Zone layouts for the window") return String(items[i].keys)
+      return ""
+    }
+    note: page.app.zones.floatingInUse === true
+      ? "Zones work on workspaces in Floating mode: halves, quarters and the layouts below, for floating windows."
+      : "No workspace is in Floating mode, so these wait: Super + L makes a workspace floating, and Settings > System Layout makes Floating the default."
+
+    function toggleLayout(id) {
+      var next = zonesGroup.shown.indexOf(id) >= 0
+        ? zonesGroup.shown.filter(function(x) { return x !== id })
+        : zonesGroup.shown.concat([id])
+      if (next.length === 0) return
+      // In the picker's order, as kaizian-zones keeps them.
+      next = zonesGroup.layouts.map(function(l) { return l.id }).filter(function(x) { return next.indexOf(x) >= 0 })
+      zonesGroup.asked = next
+      page.app.setZones("layouts", next)
+    }
+
+    Ui.SwitchRow {
+      label: "Keyboard zones"
+      description: "Super + Left and Right snap the window to a half, then a quarter with Up or Down; Super + Up maximizes, Super + Down brings it back. Off, they move the focus as on tiled workspaces."
+      checked: zonesGroup.values.keys !== false
+      onRequested: function(next) { page.app.setZones("keys", next ? "true" : "false") }
+      changed: page.app.isChanged("zones:keys")
+      onResetRequested: page.app.resetSetting("zones:keys")
+    }
+
+    Ui.SwitchRow {
+      label: "Snap at screen edges"
+      description: "A window dragged by its title bar to the left or right edge takes that half, to a corner that quarter, to the top edge the whole screen."
+      checked: zonesGroup.edges
+      onRequested: function(next) { page.app.setZones("edges", next ? "true" : "false") }
+      changed: page.app.isChanged("zones:edges")
+      onResetRequested: page.app.resetSetting("zones:edges")
+    }
+
+    Ui.SwitchRow {
+      label: "Zone preview"
+      description: "While you drag, an outline shows the zone the window will take."
+      enabled: zonesGroup.edges
+      checked: zonesGroup.values.preview !== false
+      onRequested: function(next) { page.app.setZones("preview", next ? "true" : "false") }
+      changed: page.app.isChanged("zones:preview")
+      onResetRequested: page.app.resetSetting("zones:preview")
+    }
+
+    Ui.NumberRow {
+      label: "Edge width"
+      description: "How close to the screen's edge the pointer has to be."
+      suffix: "px"
+      enabled: zonesGroup.edges
+      value: zonesGroup.values.edgeWidth !== undefined ? zonesGroup.values.edgeWidth : 10
+      from: 2
+      to: 60
+      onCommitted: function(next) { page.app.setZones("edgeWidth", next) }
+      changed: page.app.isChanged("zones:edgeWidth")
+      onResetRequested: page.app.resetSetting("zones:edgeWidth")
+    }
+
+    Ui.SettingRow {
+      label: "Layouts"
+      description: "The ones the zone layouts picker shows. One always stays."
+      changed: page.app.isChanged("zones:layouts")
+      onResetRequested: page.app.resetSetting("zones:layouts")
+
+      Flow {
+        anchors.right: parent.right
+        width: parent.width
+        spacing: Style.space(6)
+
+        Repeater {
+          model: zonesGroup.layouts
+
+          delegate: Ui.Chip {
+            required property var modelData
+            text: modelData.name
+            on: zonesGroup.shown.indexOf(modelData.id) >= 0
+            onClicked: zonesGroup.toggleLayout(modelData.id)
+          }
+        }
+      }
+    }
+
+    Ui.SwitchRow {
+      label: "Offer other windows"
+      description: "After you pick a layout, each zone it leaves empty offers this workspace's other windows, the minimized ones too, as Snap Assist does on Windows."
+      checked: zonesGroup.values.offer !== false
+      onRequested: function(next) { page.app.setZones("offer", next ? "true" : "false") }
+      changed: page.app.isChanged("zones:offer")
+      onResetRequested: page.app.resetSetting("zones:offer")
+    }
+
+    Ui.SwitchRow {
+      label: "Picker on the maximize button"
+      description: page.titleBars
+        ? "Resting the pointer on a window's maximize button opens the picker for that window."
+        : "Needs title bars, which come with the kaizian-hyprbars package."
+      enabled: page.titleBars
+      checked: zonesGroup.hover
+      onRequested: function(next) { page.app.setZones("hover", next ? "true" : "false") }
+      changed: page.app.isChanged("zones:hover")
+      onResetRequested: page.app.resetSetting("zones:hover")
+    }
+
+    Ui.NumberRow {
+      label: "Wait before it opens"
+      suffix: "ms"
+      enabled: page.titleBars && zonesGroup.hover
+      value: zonesGroup.values.hoverDelay !== undefined ? zonesGroup.values.hoverDelay : 500
+      from: 150
+      to: 2000
+      step: 50
+      onCommitted: function(next) { page.app.setZones("hoverDelay", next) }
+      changed: page.app.isChanged("zones:hoverDelay")
+      onResetRequested: page.app.resetSetting("zones:hoverDelay")
+    }
+
+    Ui.SettingRow {
+      label: "Picker shortcut"
+      description: zonesGroup.pickerKeys !== ""
+        ? "Changed on the Keybindings page, as every other shortcut."
+        : "Not bound: the Keybindings page can give it a key."
+      navKeys: [{ key: "↵", label: "Open Keybindings" }]
+      onNavActivate: page.app.pageId = "bindings"
+
+      Row {
+        anchors.right: parent.right
+        spacing: Style.space(8)
+
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          visible: zonesGroup.pickerKeys !== ""
+          textFormat: Text.PlainText
+          text: zonesGroup.pickerKeys
+          color: Ui.Palette.foreground
+          font.family: Ui.Palette.fontFamily
+          font.pixelSize: Style.font.body
+        }
+
+        Ui.Chip {
+          text: "Keybindings…"
+          onClicked: page.app.pageId = "bindings"
+        }
+      }
     }
   }
 

@@ -32,6 +32,7 @@ case $1 in
   activewindow) cat "$T/active.json" ;;
   cursorpos) cat "$T/cursor.json" ;;
   getoption) jq -ce --arg k "$2" '.[$k] // error' "$T/options.json" 2>/dev/null || { echo "no such option"; exit 1; } ;;
+  reload) echo reload >>"$T/dispatch.log" ;;
   *) exit 1 ;;
 esac
 STUB
@@ -42,7 +43,7 @@ printf '#!/bin/bash\nprintf "%%s\\n" "notify $*" >>"%s/shell.log"\n' "$T" >"$T/b
 chmod +x "$T/bin/kaizian-window" "$T/bin/kaizian-shell" "$T/bin/kaizian-notification-send"
 echo '{"x":960,"y":540}' >"$T/cursor.json"
 
-zones() { PATH="$T/bin:/usr/bin:/bin" XDG_STATE_HOME="$T/state" XDG_RUNTIME_DIR="$T/run" "$REPO/bin/kaizian-zones" "$@"; }
+zones() { PATH="$T/bin:/usr/bin:/bin" HYPRLAND_INSTANCE_SIGNATURE="${ZONES_HIS:-}" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T/run" "$REPO/bin/kaizian-zones" "$@"; }
 mkdir -p "$T/run"
 shown() { cat "$T/shell.log" 2>/dev/null; : >"$T/shell.log"; }
 cursor() { echo "{\"x\":$1,\"y\":$2}" >"$T/cursor.json"; }
@@ -53,7 +54,7 @@ dispatched() { cat "$T/dispatch.log" 2>/dev/null; : >"$T/dispatch.log"; }
 
 # One 1920x1080 monitor with a 36 px bar on top; tiling's gaps and border; a 30 px title bar.
 monitors_single() {
-  echo '[{"id":0,"name":"eDP-1","x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"transform":0,"reserved":[0,36,0,0],"focused":true}]' >"$T/monitors.json"
+  echo '[{"id":0,"name":"eDP-1","x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"transform":0,"reserved":[0,36,0,0],"focused":true,"activeWorkspace":{"id":1,"name":"1"}}]' >"$T/monitors.json"
 }
 monitors_two() {
   echo '[{"id":0,"name":"eDP-1","x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"transform":0,"reserved":[0,36,0,0],"focused":true},
@@ -276,14 +277,123 @@ WORKSPACE=3 window 400 300 800 500
 zones drag-watch; rc=$?
 is "no watcher on a workspace that is not floating" "0 gone" "$rc $([[ -f $T/run/kaizian-zones-drag ]] || echo gone)"
 
+echo "== Settings"
+cfg=$T/config/kaizian/zones.json
+is "the defaults, without a settings file" \
+   '{"keys":true,"edges":true,"preview":true,"edgeWidth":10,"layouts":["halves","sixty-forty","thirds","two-thirds","quarters","one-and-two","maximized"],"offer":true,"hover":true,"hoverDelay":500}' \
+   "$(zones settings | jq -c .)"
+zones settings set offer off; zones settings set layouts "quarters, halves"; zones settings set edgeWidth 24
+is "set writes only what differs from the default, layouts in the picker's order" \
+   '{"offer":false,"layouts":["halves","quarters"],"edgeWidth":24}' "$(jq -c . "$cfg")"
+is "get reads one" "24 false" "$(zones settings get edgeWidth) $(zones settings get offer)"
+zones settings set offer true
+is "setting a default takes it out of the file" '["layouts","edgeWidth"]' "$(jq -c keys_unsorted "$cfg")"
+for bad in "edgeWidth 1" "edgeWidth 61" "edgeWidth wide" "hoverDelay 100" "hoverDelay 2001" "offer maybe" "layouts nonsense" "layouts ," "colour red"; do
+  # shellcheck disable=SC2086
+  zones settings set $bad 2>/dev/null; rc=$?
+  is "set refuses '$bad'" "2 unchanged" "$rc $([[ $(jq -c . "$cfg") == '{"layouts":["halves","quarters"],"edgeWidth":24}' ]] && echo unchanged)"
+done
+zones settings reset edgeWidth
+is "reset <key> puts one back" '{"layouts":["halves","quarters"]}' "$(jq -c . "$cfg")"
+echo '{"keys": "sideways", "edgeWidth": 500, "offer": false, "future": 1}' >"$cfg"
+is "a value a hand made wrong reads as its default; what is fine stays" 'true 10 false' "$(zones settings | jq -r '"\(.keys) \(.edgeWidth) \(.offer)"')"
+zones settings reset; : >"$T/dispatch.log"
+is "reset puts all back" '{}' "$(jq -c . "$cfg")"
+ZONES_HIS=signature zones settings set preview off
+is "a change other than the keys reloads nothing" "" "$(dispatched)"
+ZONES_HIS=signature zones settings set keys off
+is "the keys reload Hyprland, which binds them from zones.json" "reload" "$(dispatched)"
+ZONES_HIS=signature zones settings set keys off
+is "but not when they do not change" "" "$(dispatched)"
+zones settings reset
+
+echo "== Settings: the drag by the title bar"
+zones settings set edges off
+window 400 300 800 500; cursor 3 500; zones drop
+is "edges off: a drop at the edge does nothing" "" "$(dispatched)"
+zones drag-watch; rc=$?
+is "edges off: no watcher" "0 gone" "$rc $([[ -f $T/run/kaizian-zones-drag ]] || echo gone)"
+zones settings reset; zones settings set preview off; : >"$T/shell.log"
+zones drag-watch; rc=$?
+is "preview off: no watcher, so no outline" "0 gone " "$rc $([[ -f $T/run/kaizian-zones-drag ]] || echo gone) $(shown | grep preview)"
+window 400 300 800 500; cursor 3 500; zones drop
+is "preview off: the drop still snaps" "+kaizian-zone-left" "$(dispatched | grep -o '+kaizian-zone-left')"
+zones settings reset; zones settings set edgeWidth 30
+window 400 300 800 500; cursor 25 500; zones drop
+is "a wider edge: 25 px in counts" "+kaizian-zone-left" "$(dispatched | grep -o '+kaizian-zone-left')"
+zones settings reset
+window 400 300 800 500; cursor 25 500; zones drop
+is "the default edge: 25 px in does not" "" "$(dispatched)"
+: >"$T/shell.log"
+
 echo "== The picker"
 window 400 300 800 500
 zones pick
-is "pick opens the picker for the window" 'kaizian-shell org.kaizian.zones pick {"address": "0xabc"}' "$(shown)"
+out=$(shown)
+is "pick opens the picker for the window" 'kaizian-shell org.kaizian.zones pick' "$(cut -d' ' -f1-3 <<<"$out")"
+spec=$(cut -d' ' -f4- <<<"$out")
+is "and sends the monitor, the workspace and every zone's rectangle there, for the offer" \
+   '0xabc eDP-1 1 16 {"x":10,"y":46,"width":945,"height":1024}' \
+   "$(jq -r '[.address, .monitor, (.workspace | tostring), (.zones | length | tostring), (.zones.left | tojson)] | join(" ")' <<<"$spec")"
 WORKSPACE=3 window 400 300 800 500
 zones pick
 is "on a workspace that is not floating it says so instead" "notify" "$(shown | cut -d' ' -f1)"
+echo "== The maximize button's hover"
+zones settings set hoverDelay 150
+window 400 300 800 500; : >"$T/shell.log"
+zones hover 0xabc
+is "resting on the button opens the picker for that window, without toggling it" "0xabc false" "$(shown | cut -d' ' -f4- | jq -r '"\(.address) \(.toggle)"')"
+is "and its marker is gone" "gone" "$([[ -f $T/run/kaizian-zones-hover ]] || echo gone)"
+zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xabc; wait "$h"
+is "leaving before the wait is over: no picker" "" "$(shown)"
+zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xdef; wait "$h"
+is "another window's leave does not cancel it" "pick" "$(shown | cut -d' ' -f3)"
+zones hover 0xabc & h=$!; sleep 0.05; zones toggle-maximize >/dev/null; wait "$h"; dispatched >/dev/null
+is "a click on the button cancels it" "" "$(shown)"
+WORKSPACE=3 window 400 300 800 500
+zones hover 0xabc
+is "on a workspace that is not floating: nothing, and no notification" "" "$(shown)"
+window 400 300 800 500; zones settings set hover off
+zones hover 0xabc
+is "hover off: nothing" "gone " "$([[ -f $T/run/kaizian-zones-hover ]] || echo gone) $(shown)"
+zones settings reset
+
+echo "== Place: a window offered for a zone"
+# 0xabc was placed by the picker; 0xb is another window here, 0xc one minimized from here.
+# (No title bar from the section above on: the zone's window box is its outer box less the border.)
+place_clients() {
+  jq -nc '[{address:"0xabc",at:[10,76],size:[941,992],floating:true,fullscreen:0,monitor:0,workspace:{id:1,name:"1"},tags:["kaizian-zone-left","kaizian-zone-saved-800x500+400+300"],pinned:false},
+           {address:"0xb",at:[300,200],size:[700,400],floating:true,fullscreen:0,monitor:0,workspace:{id:1,name:"1"},tags:[],pinned:false},
+           {address:"0xc",at:[500,500],size:[600,300],floating:true,fullscreen:0,monitor:1,workspace:{id:-98,name:"special:minimized"},tags:["kaizian-minimized-from-1*"],pinned:false},
+           {address:"0xd",at:[500,500],size:[600,300],floating:true,fullscreen:0,monitor:0,workspace:{id:3,name:"3"},tags:[],pinned:false}]' >"$T/clients.json"
+}
+window 10 76 941 992 kaizian-zone-left; place_clients; : >"$T/dispatch.log"
+zones place right 0xb
+is "a window here: raised, its size saved, snapped, without taking the focus" \
+   'hl.dsp.window.alter_zorder({ mode = "top", window = "address:0xb" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-saved-700x400+300+200", window = "address:0xb" })
+hl.dsp.window.resize({ x = 941, y = 1020, relative = false, window = "address:0xb" })
+hl.dsp.window.move({ x = 967, y = 48, relative = false, window = "address:0xb" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-right", window = "address:0xb" })
+hl.dsp.global("kaizian:dock.geometry")' "$(dispatched)"
+zones place right 0xc
+is "a minimized window: back to the workspace it left, untagged, then snapped on that workspace's monitor" \
+   'hl.dsp.window.move({ workspace = "1", follow = false, window = "address:0xc" })
+hl.dsp.window.tag({ tag = "-kaizian-minimized-from-1", window = "address:0xc" })
+hl.dsp.window.alter_zorder({ mode = "top", window = "address:0xc" })
+hl.dsp.window.move({ x = 967, y = 48, relative = false, window = "address:0xc" })' \
+   "$(dispatched | grep -v 'saved\|resize\|zone-right\|global')"
+zones place right 0xd; rc=$?
+is "a window on a workspace that is not floating: refused" "1 " "$rc $(dispatched)"
+zones place sideways 0xb 2>/dev/null; rc=$?
+is "an unknown zone: refused" "2 " "$rc $(dispatched)"
+
 if command -v node >/dev/null; then
+  ids=$(sed -n 's/^LAYOUT_IDS = \[\(.*\)\]$/\1/p' "$REPO/bin/kaizian-zones" | tr -d '" ')
+  is "the settings' layout ids are the picker's" "$ids" \
+     "$(node -e 'const fs=require("fs"); const src=fs.readFileSync(process.argv[1],"utf8").replace(".pragma library",""); const m={}; new Function("exports", src+"; exports.LAYOUTS=LAYOUTS;")(m); console.log(m.LAYOUTS.map(l=>l.id).join(","))' "$REPO/plugins/org.kaizian.zones/ZonesModel.js")"
+  out=$(node --test "$REPO/plugins/org.kaizian.zones/tests/" 2>&1)
+  is "the plugin's model tests (node --test plugins/org.kaizian.zones/tests/)" "0" "$(grep -c '^not ok\|✖' <<<"$out")"
   js=$(node -e 'import("'"$REPO"'/plugins/org.kaizian.zones/ZonesModel.js").catch(()=>null); const fs=require("fs"); const src=fs.readFileSync("'"$REPO"'/plugins/org.kaizian.zones/ZonesModel.js","utf8").replace(".pragma library",""); const m={}; new Function("exports", src+"; exports.ZONES=ZONES; exports.LAYOUTS=LAYOUTS;")(m); console.log(Object.keys(m.ZONES).sort().join(" ")); console.log([...new Set(m.LAYOUTS.flatMap(l=>l.slots))].every(z=>m.ZONES[z]) ? "slots ok" : "slot missing")')
   is "the picker's zones are the CLI's zones" "$(zones zones | jq -r '.zones | keys | sort | join(" ")')
 slots ok" "$js"
@@ -304,9 +414,18 @@ is "a copy the account changed is left, with a note" "left: kaizian-zones toggle
 rm "$m/home/.config/hypr/kaizian-titlebars.lua"; migrate >/dev/null
 is "a missing copy is installed" "same" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same)"
 
+echo "== Migration 0016: the title bar file with the maximize button's hover"
+migrate16() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0016.sh | bash' 2>&1); }
+cp "$REPO/files/defaults/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/"
+git -C "$REPO" show 4214b16:files/defaults/hypr/kaizian-titlebars.lua >"$m/home/.config/hypr/kaizian-titlebars.lua"
+migrate16 >/dev/null
+is "the copy migration 0014 left is replaced" "kaizian-zones hover" "$(grep -o '"kaizian-zones hover"' "$m/home/.config/hypr/kaizian-titlebars.lua" | tr -d '"')"
+echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
+is "a copy the account changed is left, with a note" "left as it is" "$(migrate16 | grep -o 'left as it is')"
+
 echo "== default/hypr/zones.lua"
 if command -v lua >/dev/null; then
-  out=$(cd "$REPO/base" && lua -E - <<'LUA'
+  zones_lua() { cd "$REPO/base" && XDG_CONFIG_HOME="$T/config" lua -E - <<'LUA'
 package.path = "./?.lua;" .. package.path
 local binds, unbinds = {}, {}
 hl = setmetatable({
@@ -329,7 +448,8 @@ dofile("default/hypr/zones.lua")
 print(#unbinds .. " unbound; " .. #binds .. " bound")
 for _, b in ipairs(binds) do print(b) end
 LUA
-)
+}
+  out=$(zones_lua)
   is "zones.lua rebinds the six keys to the kaizian-zones commands, and binds Super + Z" \
      '6 unbound; 7 bound
 SUPER + LEFT = Focus left; on a floating workspace, snap the window left -> kaizian-zones left
@@ -339,6 +459,11 @@ SUPER + DOWN = Focus down; on a floating workspace, restore the window, then min
 SUPER + SHIFT + LEFT = Swap window left; on a floating workspace, move it to the left monitor -> kaizian-zones monitor l
 SUPER + SHIFT + RIGHT = Swap window right; on a floating workspace, move it to the right monitor -> kaizian-zones monitor r
 SUPER + Z = Zone layouts for the window -> kaizian-zones pick' "$out"
+  zones settings set keys off
+  is "with the keys off in the settings, Super + Z alone; the arrows stay tiling's" \
+     '0 unbound; 1 bound
+SUPER + Z = Zone layouts for the window -> kaizian-zones pick' "$(zones_lua)"
+  zones settings reset
 else
   echo "skip  zones.lua (no lua)"
 fi

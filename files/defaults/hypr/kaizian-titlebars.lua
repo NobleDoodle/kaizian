@@ -128,6 +128,9 @@ local maximize = "kaizian-zones toggle-maximize"
 -- A drag by the bar snaps the window into a zone at the screen's edges, with a preview while it
 -- is there; kaizian-hyprbars from 1kaizian4 runs these at the start and the end of a drag.
 local drag_hooks = hl.get_config("plugin.hyprbars.on_drag_end") ~= nil
+-- Resting the pointer on the maximize button opens the zone layouts picker for its window
+-- (kaizian-zones waits Settings' delay first); kaizian-hyprbars from 1kaizian5 runs these.
+local hover_hooks = hl.get_config("plugin.hyprbars.on_button_hover") ~= nil
 
 -- The buttons, by kind. A click on a bar focuses its window first, so they act on the active
 -- one. Icons are from the Nerd Font: window-close, -maximize and -minimize for Kaizian's own
@@ -236,6 +239,9 @@ hl.config({
       on_double_click = maximize,
       on_drag_start = drag_hooks and "kaizian-zones drag-watch" or nil,
       on_drag_end = drag_hooks and "kaizian-zones drop" or nil,
+      hover_button = hover_hooks and maximize or nil,
+      on_button_hover = hover_hooks and "kaizian-zones hover" or nil,
+      on_button_leave = hover_hooks and "kaizian-zones hover-end" or nil,
     },
   },
 })
