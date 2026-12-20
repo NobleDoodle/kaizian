@@ -1823,7 +1823,8 @@ Item {
               anchors.fill: filterInput
               verticalAlignment: Text.AlignVCenter
               visible: !root.filterText && !filterInput.preeditText
-              text: root.dmenuActive ? (root.dmenuPrompt + "…") : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…")
+              // A picker's prompt that is already a question (or ends in its own mark) takes no "…".
+              text: root.dmenuActive ? (root.dmenuPrompt + (/[?？؟;:…]$/.test(root.dmenuPrompt) ? "" : "…")) : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…")
               color: root.foreground
               opacity: 0.58
               font.family: root.fontFamily

@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Güncellemek için Kaizian'ı Kur",
+    "label": "Kaizian'ı Kur",
     "description": "Güncellemeler ve kanallar diskte Kaizian ister"
   },
   "update.kaizian": {

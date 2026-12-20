@@ -518,7 +518,7 @@
   "remove.development.elixir.phoenix": {"icon":"","label":"Phoenix","when":"[[ -d $HOME/.local/share/mise/installs/elixir ]]","action":"kaizian-launch-floating-terminal-with-presentation 'kaizian-remove-dev-env phoenix'"},
 
   // Update
-  "update.install-kaizian": {"icon":"󰋊","label":"Install Kaizian to Update","description":"Updates and channels need Kaizian on a disk","when":"kaizian-live-session","action":"kaizian-live-install"},
+  "update.install-kaizian": {"icon":"󰋊","label":"Install Kaizian","description":"Updates and channels need Kaizian on a disk","when":"kaizian-live-session","action":"kaizian-live-install"},
   "update.kaizian": {"icon":"","iconFont":"kaizian","label":"Kaizian","when":"! kaizian-live-session","action":"kaizian-launch-floating-terminal-with-presentation kaizian-update"},
   "update.channel": {"icon":"󰔫","label":"Channel","when":"! kaizian-live-session"},
   "update.kernel": {"icon":"","label":"Kernel","when":"! kaizian-live-session && (( $(kaizian-kernel list | wc -l) > 1 ))","provider":"kernels"},

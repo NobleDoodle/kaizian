@@ -79,20 +79,24 @@ confirm() {
   live || return 0
   local question go answer
   case $1 in
-    reboot) question=$(say "Reboot? Everything from this live session is lost." live.confirmReboot)
+    reboot) question=$(say "Reboot?" live.confirmReboot)
       go=$(say "Reboot" live.restart) ;;
-    firmware) question=$(say "Reboot into the firmware setup? Everything from this live session is lost." live.confirmFirmware)
+    firmware) question=$(say "Reboot into the firmware setup?" live.confirmFirmware)
       go=$(say "Reboot to BIOS" live.rebootToFirmware) ;;
-    shutdown) question=$(say "Shut down? Everything from this live session is lost." live.confirmShutdown)
+    shutdown) question=$(say "Shut down?" live.confirmShutdown)
       go=$(say "Shutdown" live.shutDown) ;;
     *) usage ;;
   esac
   # The System menu's own glyphs: Shutdown or Reboot, Install Kaizian, and a cross.
+  # The question stays short (the picker's header is one line); what is lost is said under
+  # the choice that loses it.
+  local lost
+  lost=$(say "Everything from this live session is lost." live.lost)
   local install keep icon=󰜉
   [[ $1 == shutdown ]] && icon=󰐥
   install=$(say "Install Kaizian" live.install)
   keep=$(say "Keep Trying" live.keepTrying)
-  answer=$(kaizian-menu-select "$question" "$icon"$'\t'"$go" "󰋊"$'\t'"$install" ""$'\t'"$keep" -- --width 520) || return 1
+  answer=$(kaizian-menu-select "$question" "$icon"$'\t'"$go"$'\t'"$lost" "󰋊"$'\t'"$install" ""$'\t'"$keep" -- --width 560) || return 1
   case ${answer%%$'\t'*} in
     "$go") return 0 ;;
     "$install") setsid -f kaizian-live-install >/dev/null 2>&1; return 1 ;;

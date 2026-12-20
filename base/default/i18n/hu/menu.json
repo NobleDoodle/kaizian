@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Telepítse a Kaiziant a frissítéshez",
+    "label": "Kaizian telepítése",
     "description": "A frissítésekhez és csatornákhoz lemezre telepített Kaizian kell"
   },
   "update.kaizian": {

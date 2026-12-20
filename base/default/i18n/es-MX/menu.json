@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Instala Kaizian para actualizar",
+    "label": "Instalar Kaizian",
     "description": "Las actualizaciones y los canales necesitan Kaizian en un disco"
   },
   "update.kaizian": {

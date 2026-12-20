@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "আপডেটের জন্য Kaizian ইনস্টল করুন",
+    "label": "Kaizian ইনস্টল করুন",
     "description": "আপডেট ও চ্যানেলের জন্য ডিস্কে Kaizian দরকার"
   },
   "update.kaizian": {

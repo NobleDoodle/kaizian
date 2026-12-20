@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Settu upp Kaizian til að uppfæra",
+    "label": "Setja upp Kaizian",
     "description": "Uppfærslur og rásir þurfa Kaizian á diski"
   },
   "update.kaizian": {

@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "ثبّت Kaizian للتحديث",
+    "label": "تثبيت Kaizian",
     "description": "التحديثات والقنوات تحتاج إلى Kaizian على قرص"
   },
   "update.kaizian": {

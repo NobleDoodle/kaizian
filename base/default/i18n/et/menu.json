@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Uuendamiseks paigalda Kaizian",
+    "label": "Paigalda Kaizian",
     "description": "Uuendused ja kanalid vajavad Kaiziani kettal"
   },
   "update.kaizian": {

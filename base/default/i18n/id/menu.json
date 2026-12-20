@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Pasang Kaizian untuk Memperbarui",
+    "label": "Pasang Kaizian",
     "description": "Pembaruan dan kanal memerlukan Kaizian di disk"
   },
   "update.kaizian": {

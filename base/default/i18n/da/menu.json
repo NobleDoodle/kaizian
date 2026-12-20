@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Installer Kaizian for at opdatere",
+    "label": "Installer Kaizian",
     "description": "Opdateringer og kanaler kræver Kaizian på en disk"
   },
   "update.kaizian": {

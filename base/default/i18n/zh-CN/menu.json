@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "安装 Kaizian 以更新",
+    "label": "安装 Kaizian",
     "description": "更新和渠道需要安装在磁盘上的 Kaizian"
   },
   "update.kaizian": {

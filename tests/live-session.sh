@@ -97,10 +97,10 @@ echo "== Leaving a live session asks once"
 stub kaizian-menu-select "echo \"kaizian-menu-select \$1\" >> '$T/calls'; [[ -n \${CHOICE:-} ]] || exit 1; printf '%s\n' \"\$CHOICE\""
 live_on
 run "CHOICE=Keep Trying" kaizian-system shutdown
-is "live, Keep Trying: asked, nothing shut down" "kaizian-menu-select Shut down? Everything from this live session is lost." "$(calls)"
+is "live, Keep Trying: asked, nothing shut down" "kaizian-menu-select Shut down?" "$(calls)"
 run CHOICE= kaizian-system reboot
-is "live, the picker dismissed: nothing rebooted" "kaizian-menu-select Reboot? Everything from this live session is lost." "$(calls)"
-run CHOICE=Shutdown kaizian-system shutdown
+is "live, the picker dismissed: nothing rebooted" "kaizian-menu-select Reboot?" "$(calls)"
+run "CHOICE=Shutdown"$'\t'"Everything from this live session is lost." kaizian-system shutdown
 is "live, Shutdown: asked, then the session exits" "yes yes" \
     "$(calls | awk '/^kaizian-menu-select/ { a = "yes" } /^systemd-run .* shutdown --execute$/ { b = "yes" } END { print a, b }')"
 run kaizian-system logout

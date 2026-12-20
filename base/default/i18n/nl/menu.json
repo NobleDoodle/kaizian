@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Installeer Kaizian om bij te werken",
+    "label": "Kaizian installeren",
     "description": "Updates en kanalen vragen Kaizian op een schijf"
   },
   "update.kaizian": {

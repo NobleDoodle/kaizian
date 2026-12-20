@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Инсталирајте Kaizian за ажурирања",
+    "label": "Инсталирај Kaizian",
     "description": "Ажурирања и канали траже Kaizian на диску"
   },
   "update.kaizian": {

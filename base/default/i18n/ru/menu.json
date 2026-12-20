@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Установите Kaizian для обновлений",
+    "label": "Установить Kaizian",
     "description": "Обновлениям и каналам нужен Kaizian на диске"
   },
   "update.kaizian": {

@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Asenna Kaizian päivittääksesi",
+    "label": "Asenna Kaizian",
     "description": "Päivitykset ja kanavat vaativat Kaizianin levyllä"
   },
   "update.kaizian": {

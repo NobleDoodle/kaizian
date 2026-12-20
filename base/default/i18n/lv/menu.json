@@ -767,7 +767,7 @@
     "label": "Phoenix"
   },
   "update.install-kaizian": {
-    "label": "Instalējiet Kaizian, lai atjauninātu",
+    "label": "Instalēt Kaizian",
     "description": "Atjauninājumiem un kanāliem vajag Kaizian diskā"
   },
   "update.kaizian": {
