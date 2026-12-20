@@ -75,14 +75,21 @@ PanelWindow {
   screen: Hyprland.focusedMonitor ? Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor.name) || null : null
   visible: opened || card.opacity > 0
   color: "transparent"
-  anchors { top: true; left: true; right: true }
-  margins.top: Style.space(72)
-  implicitHeight: card.implicitHeight + Style.space(24)
+  anchors { top: true; bottom: true; left: true; right: true }
   exclusionMode: ExclusionMode.Ignore
-  mask: Region { item: picker.opened ? card : null }
+  // The whole screen while it is open, so that a click beside the card closes it: Hyprland hands
+  // a click on a window nothing while a layer holds the keyboard.
+  mask: Region { item: picker.opened ? catcher : null }
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   WlrLayershell.namespace: "kaizian-zones-picker"
+
+  MouseArea {
+    id: catcher
+    anchors.fill: parent
+    acceptedButtons: Qt.AllButtons
+    onPressed: picker.close()
+  }
 
   // A click anywhere but the card closes it, as a menu would.
   HyprlandFocusGrab {
@@ -95,6 +102,7 @@ PanelWindow {
     id: card
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.top: parent.top
+    anchors.topMargin: Style.space(72)
     implicitWidth: column.implicitWidth + picker.pad * 2
     implicitHeight: column.implicitHeight + picker.pad * 2
     width: implicitWidth
@@ -109,6 +117,9 @@ PanelWindow {
 
     Behavior on opacity { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
     Behavior on scale { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
+
+    // A click on the card between its slots is the card's, not a click beside it.
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
     Keys.onPressed: function(event) {
       if (event.key === Qt.Key_Escape) { picker.close(); event.accepted = true }

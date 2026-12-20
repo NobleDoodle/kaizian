@@ -131,10 +131,20 @@ PanelWindow {
   color: "transparent"
   anchors { top: true; bottom: true; left: true; right: true }
   exclusionMode: ExclusionMode.Ignore
-  mask: Region { item: offer.active ? panel : null }
+  // The whole screen while it is up: a click anywhere but the panel stops it. Hyprland hands
+  // a click on a window nothing while a layer holds the keyboard, so the focus grab alone never
+  // hears it.
+  mask: Region { item: offer.active ? catcher : null }
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   WlrLayershell.namespace: "kaizian-zones-offer"
+
+  MouseArea {
+    id: catcher
+    anchors.fill: parent
+    acceptedButtons: Qt.AllButtons
+    onPressed: offer.stop()
+  }
 
   // A click anywhere but the panel stops the offer, as on Windows.
   HyprlandFocusGrab {
@@ -168,7 +178,7 @@ PanelWindow {
     width: offer.zoneRect ? offer.zoneRect.width : 0
     height: offer.zoneRect ? offer.zoneRect.height : 0
     radius: Style.space(10)
-    color: Util.alpha(Commons.Color.popups.background, 0.9)
+    color: Util.alpha(Commons.Color.popups.background, 0.97)
     border.color: Util.alpha(Commons.Color.accent, 0.9)
     border.width: Math.max(1, Style.space(2))
     opacity: offer.active ? 1 : 0
@@ -179,6 +189,9 @@ PanelWindow {
     Behavior on y { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
     Behavior on width { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
     Behavior on height { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+
+    // A click on the panel between its windows is the panel's, not a click beside it.
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
     Keys.onPressed: function(event) {
       if (event.key === Qt.Key_Escape) offer.stop()
