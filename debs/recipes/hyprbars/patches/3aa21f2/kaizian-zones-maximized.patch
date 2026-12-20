@@ -1,0 +1,196 @@
+Description: window zones: the maximize button shows restore while the window is maximized
+ A button can carry icon_maximized (Lua add_button; a sixth field of hyprbars-button), drawn
+ instead of its icon while the window is maximized: Hyprland's own maximize, or the max zone of
+ kaizian-zones (its kaizian-zone-max tag, which kaizian-zones toggle-maximize also goes by).
+ The hover command (kaizian-zones-hover.patch) gets the watched button's rectangle in layout
+ coordinates as KAIZIAN_HYPRBARS_BUTTON=x,y,w,h before it: the zone layouts picker it opens
+ covers the screen and holds the keyboard, so the bar gets no click on the button while it is up,
+ and the picker passes one there on as the button's action.
+Origin: Kaizian
+---
+diff --git i/hyprbars/barDeco.cpp w/hyprbars/barDeco.cpp
+index 4566fcc..6a31dc2 100644
+--- i/hyprbars/barDeco.cpp
++++ w/hyprbars/barDeco.cpp
+@@ -325,8 +325,9 @@ void CHyprBar::updateHoverButton() {
+         return;
+     }
+ 
+-    const auto PWINDOW = m_pWindow.lock();
+-    bool       over    = false;
++    const auto  PWINDOW = m_pWindow.lock();
++    bool        over    = false;
++    std::string buttonBox;
+     if (PWINDOW && validMapped(m_pWindow) && !m_hidden && !m_bDraggingThis && g_pGlobalState->config.enabled->value() && PWINDOW->m_workspace &&
+         PWINDOW->m_workspace->isVisible()) {
+         const auto BARPADDING       = g_pGlobalState->config.barPadding->value();
+@@ -340,6 +341,9 @@ void CHyprBar::updateHoverButton() {
+             const Vector2D POS = Vector2D{(BUTTONSRIGHT ? BARBUF.x - BARBUTTONPADDING - b.size - offset : offset), (BARBUF.y - b.size) / 2.0}.floor();
+             if (b.cmd == WATCHED) {
+                 over = VECINRECT(COORDS, POS.x, POS.y, POS.x + b.size + BARBUTTONPADDING, POS.y + b.size);
++                const auto ORIGIN = assignedBoxGlobal().pos();
++                buttonBox         = std::format("{},{},{},{}", (int)std::lround(ORIGIN.x + POS.x), (int)std::lround(ORIGIN.y + POS.y), (int)std::lround(b.size + BARBUTTONPADDING),
++                                                (int)std::lround(b.size));
+                 break;
+             }
+             offset += BARBUTTONPADDING + b.size;
+@@ -354,8 +358,11 @@ void CHyprBar::updateHoverButton() {
+     m_bHoverButtonOn = over;
+ 
+     const auto CMD = over ? ON_HOVER : g_pGlobalState->config.onButtonLeave->value();
++    // Kaizian: the hover also hands over the button's rectangle, in layout coordinates, for the
++    // picker it opens to pass a click there on (kaizian-zones: KAIZIAN_HYPRBARS_BUTTON).
+     if (!CMD.empty() && PWINDOW)
+-        Config::Supplementary::executor()->spawn(std::format("{} 0x{:x}", CMD, (uintptr_t)PWINDOW.get()));
++        Config::Supplementary::executor()->spawn(std::format("{}{} 0x{:x}", over && !buttonBox.empty() ? "KAIZIAN_HYPRBARS_BUTTON=" + buttonBox + " " : "", CMD,
++                                                             (uintptr_t)PWINDOW.get()));
+ }
+ 
+ void CHyprBar::onDragEnded() {
+@@ -383,6 +390,24 @@ bool CHyprBar::doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButt
+     return false;
+ }
+ 
++// Kaizian: whether the window is maximized, for a button's icon_maximized: Hyprland's own maximize,
++// or the max zone of kaizian-zones (its kaizian-zone-max tag; kaizian-zones toggle-maximize goes
++// by the same tag, so the icon says what a click does).
++bool CHyprBar::isMaximized() {
++    const auto PWINDOW = m_pWindow.lock();
++    if (!PWINDOW)
++        return false;
++
++    if (PWINDOW->m_fullscreenState.internal == FSMODE_MAXIMIZED)
++        return true;
++
++    for (const auto& tag : PWINDOW->m_ruleApplicator->m_tagKeeper.getTags()) {
++        if (tag == "kaizian-zone-max" || tag == "kaizian-zone-max*")
++            return true;
++    }
++    return false;
++}
++
+ void CHyprBar::renderBarTitle(const Vector2D& bufferSize, const float scale) {
+     const auto COLORVAL         = g_pGlobalState->config.textColor->value();
+     const auto SIZE             = g_pGlobalState->config.barTextSize->value();
+@@ -449,6 +474,8 @@ void CHyprBar::renderBarButtons(CBox* barBox, const float scale, const float a)
+             color = m_bWindowHasFocus ? color : configColor(INACTIVECOLOR);
+             if (INVALIDATEICONS && button.userfg && button.iconTex)
+                 button.iconTex = nullptr;
++            if (INVALIDATEICONS && button.userfg && button.iconMaximizedTex)
++                button.iconMaximizedTex = nullptr;
+         }
+ 
+         color.a *= a;
+@@ -473,6 +500,7 @@ void CHyprBar::renderBarButtonsText(CBox* barBox, const float scale, const float
+     const bool BUTTONSRIGHT = ALIGNBUTTONS != "left";
+     const auto visibleCount = getVisibleButtonCount(BARBUTTONPADDING, BARPADDING, Vector2D{barBox->w, barBox->h}, scale);
+     const auto COORDS       = cursorRelativeToBar();
++    const bool MAXIMIZED    = isMaximized();
+ 
+     int        offset        = BARPADDING * scale;
+     float      noScaleOffset = BARPADDING;
+@@ -488,22 +516,27 @@ void CHyprBar::renderBarButtonsText(CBox* barBox, const float scale, const float
+         bool       hovering   = VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + button.size + BARBUTTONPADDING, currentPos.y + button.size);
+         noScaleOffset += BARBUTTONPADDING + button.size;
+ 
+-        if ((!button.iconTex || button.iconTex->m_texID == 0) && !button.icon.empty()) {
++        // Kaizian: a button with icon_maximized shows it while the window is maximized.
++        const bool  ALT     = MAXIMIZED && !button.iconMaximized.empty();
++        const auto& ICON    = ALT ? button.iconMaximized : button.icon;
++        auto&       iconTex = ALT ? button.iconMaximizedTex : button.iconTex;
++
++        if ((!iconTex || iconTex->m_texID == 0) && !ICON.empty()) {
+             // render icon
+             auto fgcol = button.userfg ? button.fgcol : (button.bgcol.r + button.bgcol.g + button.bgcol.b < 1) ? CHyprColor(0xFFFFFFFF) : CHyprColor(0xFF000000);
+ 
+-            button.iconTex = g_pHyprRenderer->renderText(button.icon, fgcol, std::round(button.size * 0.62 * scale), false, "sans", scaledButtonSize);
++            iconTex = g_pHyprRenderer->renderText(ICON, fgcol, std::round(button.size * 0.62 * scale), false, "sans", scaledButtonSize);
+         }
+ 
+-        if (!button.iconTex || button.iconTex->m_texID == 0)
++        if (!iconTex || iconTex->m_texID == 0)
+             continue;
+ 
+-        const auto iconX = barBox->x + (BUTTONSRIGHT ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0) - button.iconTex->m_size.x / 2.0;
+-        const auto iconY = barBox->y + barBox->height / 2.0 - button.iconTex->m_size.y / 2.0;
+-        CBox       pos   = {iconX, iconY, button.iconTex->m_size.x, button.iconTex->m_size.y};
++        const auto iconX = barBox->x + (BUTTONSRIGHT ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0) - iconTex->m_size.x / 2.0;
++        const auto iconY = barBox->y + barBox->height / 2.0 - iconTex->m_size.y / 2.0;
++        CBox       pos   = {iconX, iconY, iconTex->m_size.x, iconTex->m_size.y};
+ 
+         if (!ICONONHOVER || (ICONONHOVER && m_iButtonHoverState > 0))
+-            g_pHyprOpenGL->renderTexture(button.iconTex, pos, {.a = a});
++            g_pHyprOpenGL->renderTexture(iconTex, pos, {.a = a});
+         offset += scaledButtonsPad + scaledButtonSize;
+ 
+         bool currentBit = (m_iButtonHoverState & (1 << i)) != 0;
+diff --git i/hyprbars/barDeco.hpp w/hyprbars/barDeco.hpp
+index 227661e..a162f7c 100644
+--- i/hyprbars/barDeco.hpp
++++ w/hyprbars/barDeco.hpp
+@@ -96,6 +96,7 @@ class CHyprBar : public IHyprWindowDecoration {
+     void leaveZoneForDrag();
+     void onDragEnded();
+     void updateHoverButton();
++    bool isMaximized();
+     bool doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS, bool BUTTONSRIGHT);
+ 
+     CBox assignedBoxGlobal();
+diff --git i/hyprbars/globals.hpp w/hyprbars/globals.hpp
+index 6d89cbc..fcdef7e 100644
+--- i/hyprbars/globals.hpp
++++ w/hyprbars/globals.hpp
+@@ -17,6 +17,9 @@ struct SHyprButton {
+     float                size    = 10;
+     std::string          icon    = "";
+     SP<Render::ITexture> iconTex;
++    // Kaizian: the icon while the window is maximized (CHyprBar::isMaximized), if any.
++    std::string          iconMaximized = "";
++    SP<Render::ITexture> iconMaximizedTex;
+ };
+ 
+ class CHyprBar;
+diff --git i/hyprbars/main.cpp w/hyprbars/main.cpp
+index 9b2b451..82a8a72 100644
+--- i/hyprbars/main.cpp
++++ w/hyprbars/main.cpp
+@@ -95,7 +95,7 @@ Hyprlang::CParseResult onNewButton(const char* K, const char* V) {
+         return result;
+     }
+ 
+-    if (vars.size() == 5) {
++    if (vars.size() >= 5) {
+         userfg  = true;
+         fgcolor = Config::ParserUtils::parseColor(vars[4]);
+     }
+@@ -106,6 +106,9 @@ Hyprlang::CParseResult onNewButton(const char* K, const char* V) {
+     }
+ 
+     g_pGlobalState->buttons.push_back(SHyprButton{vars[3], userfg, *fgcolor, *bgcolor, size, vars[2]});
++    // Kaizian: a sixth field, the icon while the window is maximized.
++    if (vars.size() >= 6)
++        g_pGlobalState->buttons.back().iconMaximized = vars[5];
+ 
+     for (auto& b : g_pGlobalState->bars) {
+         b->m_bButtonsDirty = true;
+@@ -180,6 +183,20 @@ int newLuaButton(lua_State* L) {
+         button.cmd = lua_tostring(L, -1);
+     }
+ 
++    // Kaizian: icon_maximized, the icon while the window is maximized (optional).
++    {
++        Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
++
++        lua_getfield(L, 1, "icon_maximized");
++
++        if (!lua_isnil(L, -1)) {
++            if (!lua_isstring(L, -1))
++                return Config::Lua::Bindings::Internal::configError(L, "add_button: icon_maximized must be a string");
++
++            button.iconMaximized = lua_tostring(L, -1);
++        }
++    }
++
+     g_pGlobalState->buttons.push_back(std::move(button));
+ 
+     for (auto& b : g_pGlobalState->bars) {

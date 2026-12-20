@@ -134,7 +134,10 @@ local hover_hooks = hl.get_config("plugin.hyprbars.on_button_hover") ~= nil
 
 -- The buttons, by kind. A click on a bar focuses its window first, so they act on the active
 -- one. Icons are from the Nerd Font: window-close, -maximize and -minimize for Kaizian's own
--- look, close, minus, plus and a rounded square for the round ones, view-quilt for tile.
+-- look, close, minus, plus and a rounded square for the round ones, view-quilt for tile. While
+-- a window is maximized (the max zone, or Hyprland's own maximize) its maximize button shows
+-- restore instead, two overlapping squares: window-restore, or rounded ones for the round
+-- styles. kaizian-hyprbars from 1kaizian6 draws it (icon_maximized); older ones ignore it.
 local kinds = {
   close = { action = "hyprctl dispatch 'hl.dsp.window.close()'" },
   maximize = { action = maximize },
@@ -151,10 +154,10 @@ if style == "circles" then
   -- macOS's: small circles in tones of the theme's accent, or in its red, yellow and green
   -- (blue for tile), the symbol on hover over any of them, all of them gray on an unfocused window.
   local size = math.max(12, math.min(20, math.floor(height * 0.46 + 0.5)))
-  local function circle(hex, icon)
+  local function circle(hex, icon, maximized)
     -- The symbol is dark on a light circle and light on a dark one.
     local fg = luminance(hex) > 110 and "rgba(000000a0)" or "rgba(ffffffd0)"
-    return { icon = icon, bg = "rgb(" .. hex .. ")", fg = fg, size = size }
+    return { icon = icon, maximized = maximized, bg = "rgb(" .. hex .. ")", fg = fg, size = size }
   end
   local colors
   if options.circles ~= "classic" then
@@ -181,14 +184,14 @@ if style == "circles" then
     inactive = "rgba(" .. foreground .. "40)",
     close = circle(colors.close, "󰅖"),
     minimize = circle(colors.minimize, "󰍴"),
-    maximize = circle(colors.maximize, "󰐕"),
+    maximize = circle(colors.maximize, "󰐕", "󰄷"),
     tile = circle(colors.tile, "󰕴"),
   }
 elseif style == "gnome" then
   -- GNOME's: round buttons with a faint fill of the title's color and the symbol always shown.
   local size = math.max(16, height - 8)
-  local function round(icon)
-    return { icon = icon, bg = "rgba(" .. foreground .. "1f)", fg = "rgb(" .. foreground .. ")", size = size }
+  local function round(icon, maximized)
+    return { icon = icon, maximized = maximized, bg = "rgba(" .. foreground .. "1f)", fg = "rgb(" .. foreground .. ")", size = size }
   end
   look = {
     padding = 6,
@@ -196,7 +199,7 @@ elseif style == "gnome" then
     on_hover = false,
     close = round("󰅖"),
     minimize = round("󰍴"),
-    maximize = round("󰄱"),
+    maximize = round("󰄱", "󰄷"),
     tile = round("󰕴"),
   }
 else
@@ -204,8 +207,8 @@ else
   -- show: kaizian-hyprbars before 1kaizian2 ignores the icon's color and draws black on a light
   -- button and white on a dark one, so the buttons, though invisible, suit the bar.
   local fill = luminance(background) > 140 and "rgba(ffffff00)" or "rgba(00000000)"
-  local function bare(icon)
-    return { icon = icon, bg = fill, fg = text, size = height }
+  local function bare(icon, maximized)
+    return { icon = icon, maximized = maximized, bg = fill, fg = text, size = height }
   end
   look = {
     padding = 4,
@@ -213,7 +216,7 @@ else
     on_hover = false,
     close = bare("󰖭"),
     minimize = bare("󰖰"),
-    maximize = bare("󰖯"),
+    maximize = bare("󰖯", "󰖲"),
     tile = bare("󰕴"),
   }
 end
@@ -267,6 +270,7 @@ for _, kind in ipairs(order) do
       fg_color = button.fg,
       size = button.size,
       icon = button.icon,
+      icon_maximized = button.maximized,
       action = kinds[kind].action,
     })
   end

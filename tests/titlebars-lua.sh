@@ -15,7 +15,8 @@ is() { # <what> <expected> <actual>
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 
 # run <theme dir> <can minimize: true|false> <options as a Lua table>: one line per option set
-# ("opt key value") and per button ("button icon bg fg size action"), in the order given.
+# ("opt key value") and per button ("button icon bg fg size icon_maximized action", "-" for no
+# icon_maximized), in the order given.
 run() {
     local home=$work/home-$RANDOM
     mkdir -p "$home/.local/state/kaizian/current"
@@ -35,7 +36,7 @@ hl = {
   plugin = {
     load = function()
       hl.plugin.hyprbars = { add_button = function(b)
-        out[#out + 1] = string.format("button %s %s %s %d %s", b.icon, b.bg_color, b.fg_color, b.size, b.action)
+        out[#out + 1] = string.format("button %s %s %s %d %s %s", b.icon, b.bg_color, b.fg_color, b.size, b.icon_maximized or "-", b.action)
       end }
     end,
   },
@@ -59,6 +60,8 @@ opt() { awk -v k="$1" '$1 == "opt" && $2 == k { print $3 }' <<<"$2"; }
 buttons() { # each button's kind, from its action
     awk '$1 == "button" { print /toggle-maximize/ ? "maximize" : /kaizian-window minimize/ ? "minimize" : /window-tile/ ? "tile" : /window.close/ ? "close" : "?" }' <<<"$1" | paste -sd' '
 }
+# Each button's icon and its icon while maximized, "kind:icon/maximized".
+icons() { awk '$1 == "button" { k = /toggle-maximize/ ? "maximize" : /kaizian-window minimize/ ? "minimize" : /window-tile/ ? "tile" : /window.close/ ? "close" : "?"; print k ":" $2 "/" $6 }' <<<"$1" | paste -sd' '; }
 fills() { awk '$1 == "button" { print $3 }' <<<"$1" | paste -sd' '; }
 field() { awk -v n="$1" '$1 == "button" { print $n }' <<<"$2" | sort -u | paste -sd' '; }
 
@@ -71,7 +74,10 @@ is "Kaizian: the corner, no symbols on hover, no inactive color, the title cente
 is "Kaizian: buttons as tall as the bar, unfilled, in the title's color" "30 rgba(00000000) rgb(d9cee8)" \
     "$(field 5 "$out") $(field 3 "$out") $(field 4 "$out")"
 
+is "Kaizian: maximize shows window-restore while the window is maximized, the others nothing else" "close:󰖭/- maximize:󰖯/󰖲 minimize:󰖰/-" "$(icons "$out")"
+
 out=$(run "$kaizian" true '{ buttons = "left", style = "circles" }')
+is "Circles: plus, and two rounded squares while maximized" "close:󰅖/- minimize:󰍴/- maximize:󰐕/󰄷" "$(icons "$out")"
 is "Circles at the left: close, minimize, maximize from the corner, as on macOS" "close minimize maximize" "$(buttons "$out")"
 is "Circles, by default in the theme's tones: Kaizian's purples (close, minimize, maximize)" "rgb(d67bec) rgb(9d7bec) rgb(7b92ec)" "$(fills "$out")"
 out=$(run "$kaizian" true '{ buttons = "left", style = "circles", circles = "classic" }')
@@ -105,6 +111,7 @@ out=$(run "$kaizian" true '{ style = "gnome", title = "left" }')
 is "GNOME: round, a faint fill of the title's color, symbols always" "22 rgba(d9cee81f) rgb(d9cee8) false" \
     "$(field 5 "$out") $(field 3 "$out") $(field 4 "$out") $(opt icon_on_hover "$out")"
 is "the title at the left" "left" "$(opt bar_text_align "$out")"
+is "GNOME: a rounded square, and two while maximized" "maximize:󰄱/󰄷" "$(icons "$out" | grep -o 'maximize:[^ ]*')"
 
 out=$(run "$kaizian" false '{ close = false, tile = true }')
 is "close off, tile on, a layout with nowhere to minimize to" "maximize tile" "$(buttons "$out")"
