@@ -559,7 +559,7 @@ zones left
 is "groups off: no group on a snap" "" "$(dispatched | grep group)"
 zones settings reset groups
 clients 0xabc "0xabc 12 78 941 990 $L,$G" "0xb 967 78 941 990 $R,$G"
-ZONES_HIS=test zones settings set groups false
+ZONES_HIS=session zones settings set groups false
 is "turned off in a session: every group tag goes" \
    'hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xabc" })
 hl.dsp.window.tag({ tag = "-kaizian-zone-group-abc", window = "address:0xb" })' "$(dispatched)"
