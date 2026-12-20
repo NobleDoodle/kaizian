@@ -11,6 +11,8 @@ set -Eeuo pipefail
 die() { echo "kaizian-snapshot-restore: $*" >&2; exit 1; }
 
 ((EUID == 0)) || die "run as root"
+# Never in the Try Kaizian live session (kaizian-live-session; missing, 127, it is not one).
+kaizian-live-session check 2>/dev/null && die "not in the live session: there is no installed system here"
 n=${1:-}
 [[ $n =~ ^[0-9]+$ ]] || die "usage: kaizian-snapshot-restore <number>"
 # shellcheck disable=SC1091

@@ -35,16 +35,22 @@ pending() {
     grep -c '^Inst ' <<< "$plan" || true
 }
 
+# The Try Kaizian live session (kaizian-live-session) runs from memory: nothing to update, so
+# --check says 0 (the bar's update notice never shows), and an update is refused.
+live() { kaizian-live-session check 2>/dev/null; }
+
 yes=0
 while (($#)); do
     case $1 in
-        --check | --available) pending; exit 0 ;;
+        --check | --available) if live; then echo 0; else pending; fi; exit 0 ;;
         -y | --yes) yes=1 ;;
         -h | --help) usage; exit 0 ;;
         *) usage >&2; exit 2 ;;
     esac
     shift
 done
+
+command -v kaizian-live-session >/dev/null && kaizian-live-session refuse update && exit 1
 
 if ((!yes)); then
     [[ -t 0 && -t 1 ]] || { echo "kaizian-update: no terminal to ask in; use --yes" >&2; exit 2; }

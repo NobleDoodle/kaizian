@@ -136,6 +136,11 @@ elif [[ ${2:-} == "--execute" ]]; then
     exit "$status"
   fi
 elif [[ -z ${2:-} ]]; then
+  # In the Try Kaizian live session, leaving it loses everything: ask once (kaizian-live-session
+  # answers 0 at once elsewhere, and a system without it, 127, goes on).
+  if [[ $action != logout ]] && command -v kaizian-live-session >/dev/null && ! kaizian-live-session confirm "$action"; then
+    exit 0
+  fi
   # Survive closing the terminal that requested the session exit.
   systemd-run --user --collect --quiet --property=Type=exec --property=RuntimeMaxSec=30s \
     --setenv=PATH --setenv=HYPRLAND_INSTANCE_SIGNATURE --setenv=KAIZIAN_PATH \

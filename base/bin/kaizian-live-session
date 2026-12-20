@@ -1,0 +1,112 @@
+#!/bin/bash
+
+# kaizian:summary=Whether this is the Try Kaizian live session, and what it says and refuses there
+# kaizian:args=[check | refuse <factory-restore|snapshots|channel|update> | notice | memory | confirm <reboot|firmware|shutdown>]
+# kaizian:examples=kaizian-live-session && echo live | kaizian-live-session refuse update && exit 1
+# kaizian:hidden=true
+
+# The one place that knows what a live session is (the "Try Kaizian" boot entry, ROADMAP 5B,
+# iso/LIVE-SESSION.md), how much memory it wants, and what it says:
+#
+#   kaizian-live-session [check]       exit 0 in a live session, 1 on an installed system
+#   kaizian-live-session refuse <what> in a live session, say why <what> cannot be done there
+#                                      (on stderr, translated) and exit 0; elsewhere exit 1
+#                                      without a word. Callers: `kaizian-live-session refuse
+#                                      update && exit 1`, so an older system without this
+#                                      command (127) goes on as before.
+#   kaizian-live-session notice        the sentence that changes are lost at shutdown
+#   kaizian-live-session memory        under MIN_MIB of memory, the warning (exit 0); else exit 1
+#   kaizian-live-session confirm <reboot|firmware|shutdown>
+#                                      in a live session, ask before leaving it (the menu's
+#                                      own picker); exit 0 to go on, 1 if not. Elsewhere 0.
+#
+# A live session is marked by /etc/kaizian/live (the live layer, iso/live/layer.sh, writes it)
+# or by live-boot's /run/live/medium. The installer's chroot has neither: it gets a /run of
+# its own and the untouched image.
+
+set -uo pipefail
+
+# Below this much memory the live session gets slow (the system runs from the medium and
+# everything written lives in RAM): 3.5 GiB, in MiB.
+MIN_MIB=3584
+
+# Tests may work on another root; root itself never takes one from the environment.
+ROOT=""
+((EUID == 0)) || ROOT=${KAIZIAN_ROOT:-}
+MEMINFO=${KAIZIAN_MEMINFO:-/proc/meminfo}
+((EUID == 0)) && MEMINFO=/proc/meminfo
+
+usage() { echo "Usage: kaizian-live-session [check | refuse <what> | notice | memory | confirm <action>]" >&2; exit 2; }
+
+live() { [[ -e $ROOT/etc/kaizian/live || -d $ROOT/run/live/medium ]]; }
+
+# say <english> <key> [args...]: kaizian-i18n's text, or the English one when it cannot answer
+# (a test's bare PATH, a broken install): it prints the key itself for a key it lacks.
+say() {
+  local english=$1 key=$2 text
+  shift 2
+  text=$(kaizian-i18n "$key" "$@" 2>/dev/null) && [[ -n $text && $text != "$key" ]] || text=$english
+  printf '%s\n' "$text"
+}
+
+refuse() {
+  live || return 1
+  # Literal keys, one per case, so a translation can inflect each sentence and the static
+  # i18n key check sees them.
+  case $1 in
+    factory-restore) say "Factory Restore does not work in the live session: there is no installed system to put back." live.refuseFactoryRestore ;;
+    snapshots) say "Snapshots do not work in the live session: it runs from memory and keeps nothing." live.refuseSnapshots ;;
+    channel) say "The release channel cannot be changed in the live session. Install Kaizian, then choose a channel." live.refuseChannel ;;
+    update) say "Updates do not work in the live session: they would fill memory and be lost at shutdown. Install Kaizian, then update." live.refuseUpdate ;;
+    *) usage ;;
+  esac >&2
+  say "To keep Kaizian, install it: Install Kaizian, in the menu or the app launcher." live.installHint >&2
+  return 0
+}
+
+memory() {
+  local kib gib
+  kib=$(awk '/^MemTotal:/ { print $2; exit }' "$MEMINFO" 2>/dev/null)
+  [[ $kib =~ ^[0-9]+$ ]] || return 1
+  ((kib / 1024 < MIN_MIB)) || return 1
+  # Whole GiB, rounded as a machine's memory is usually named (3.8 GiB usable is "4 GiB").
+  gib=$(((kib + 524288) / 1048576))
+  ((gib > 0)) || gib=1
+  say "This computer has $gib GiB of memory: the live session may be slow. Install Kaizian for full speed." live.lowMemory "$gib"
+}
+
+confirm() {
+  live || return 0
+  local question go answer
+  case $1 in
+    reboot) question=$(say "Reboot? Everything from this live session is lost." live.confirmReboot)
+      go=$(say "Reboot" live.restart) ;;
+    firmware) question=$(say "Reboot into the firmware setup? Everything from this live session is lost." live.confirmFirmware)
+      go=$(say "Reboot to BIOS" live.rebootToFirmware) ;;
+    shutdown) question=$(say "Shut down? Everything from this live session is lost." live.confirmShutdown)
+      go=$(say "Shutdown" live.shutDown) ;;
+    *) usage ;;
+  esac
+  # The System menu's own glyphs: Shutdown or Reboot, Install Kaizian, and a cross.
+  local install keep icon=󰜉
+  [[ $1 == shutdown ]] && icon=󰐥
+  install=$(say "Install Kaizian" live.install)
+  keep=$(say "Keep Trying" live.keepTrying)
+  answer=$(kaizian-menu-select "$question" "$icon"$'\t'"$go" "󰋊"$'\t'"$install" ""$'\t'"$keep" -- --width 520) || return 1
+  case ${answer%%$'\t'*} in
+    "$go") return 0 ;;
+    "$install") setsid -f kaizian-live-install >/dev/null 2>&1; return 1 ;;
+    *) return 1 ;;
+  esac
+}
+
+case ${1:-check} in
+  check) (($# <= 1)) || usage; live ;;
+  refuse) (($# == 2)) || usage; refuse "$2" ;;
+  notice) (($# == 1)) || usage
+    say "This is a live session: everything you change is kept in memory and lost at shutdown." live.notice ;;
+  memory) (($# == 1)) || usage; memory ;;
+  confirm) (($# == 2)) || usage; confirm "$2" ;;
+  -h | --help) echo "Usage: kaizian-live-session [check | refuse <what> | notice | memory | confirm <reboot|firmware|shutdown>]" ;;
+  *) usage ;;
+esac

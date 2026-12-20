@@ -15,6 +15,8 @@ set -Eeuo pipefail
 die() { echo "kaizian-factory-restore: $*" >&2; exit 1; }
 
 ((EUID == 0)) || die "run as root"
+# Never in the Try Kaizian live session (kaizian-live-session; missing, 127, it is not one).
+kaizian-live-session check 2>/dev/null && die "not in the live session: there is no installed system here"
 # shellcheck disable=SC1091
 source /etc/default/kaizian-limine
 : "${ROOT_DEV:?}" "${ESP:=/boot}" "${ROOT_SUBVOL:=@}" "${SNAP_DIR:=/.snapshots}"
