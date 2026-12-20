@@ -106,18 +106,20 @@ Ui.SectionBody {
       ? "Save the layout on screen under a name to come back to it: the bar and its widgets, the dock and its apps, the taskbar, the window mode and the title bar buttons. Theme, wallpaper and fonts stay as they are."
       : "Your saved layouts. Click one to load it; the bar, dock, taskbar, window mode and title bar buttons change live."
 
-    GridLayout {
+    // A Flow, not a grid: it places the cards that are shown and nothing else, and a card is
+    // as wide as a preset's however few there are.
+    Flow {
+      id: savedGrid
       width: parent.width
-      columns: 4
-      columnSpacing: Style.space(10)
-      rowSpacing: Style.space(10)
+      spacing: Style.space(10)
       visible: page.active.kind === "custom" || page.savedLayouts.length > 0
+      readonly property real cardWidth: Math.floor((width - spacing * 3) / 4)
 
       // What is on screen when it is neither a preset nor a saved layout.
       Ui.SavedLayoutCard {
         visible: page.active.kind === "custom"
-        Layout.fillWidth: true
-        Layout.preferredHeight: Style.space(124)
+        width: savedGrid.cardWidth
+        height: Style.space(152)
         layoutId: ""
         title: "Custom"
         tagline: "Changed, not saved"
@@ -136,8 +138,8 @@ Ui.SectionBody {
 
         delegate: Ui.SavedLayoutCard {
           required property var modelData
-          Layout.fillWidth: true
-          Layout.preferredHeight: Style.space(152)
+          width: savedGrid.cardWidth
+          height: Style.space(152)
           layoutId: String(modelData.id)
           title: String(modelData.name || modelData.id)
           tagline: page.savedTagline(modelData)
