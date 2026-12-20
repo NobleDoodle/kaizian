@@ -53,6 +53,8 @@ Kaizian ships sensible defaults and lets you swap any core piece from **Welcome*
 | **Terminal** | Ghostty | Ghostty, Foot, Alacritty, Kitty | `kaizian default terminal <id>` |
 | **Shell** | Fish | Fish, Zsh, Bash *(each pre-configured with prompt, mise, starship, zoxide, fzf)* | `kaizian default shell <id>` |
 | **Editor** | Plain | Plain, Neovim, Vim, Helix, Emacs, VS Code, Cursor, Zed, Sublime Text | `kaizian default editor <id>` |
+| **Media player** | mpv | mpv, Ferricone, VLC *(music and video)* | `kaizian default media <id>` |
+| **Image viewer** | imv | imv, GIMP | `kaizian default image <id>` |
 | **AI agent** | Optional | Off (`none`) or 15 coding agents (Claude Code, Codex, Gemini, OpenCode, Grok, Copilot, ...) | `kaizian ai off \| on \| use <id>` |
 | **Dictation** | Voxtype | Voxtype (100% local & offline), Hex, or Off | `kaizian default dictation <id>` |
 
@@ -64,7 +66,7 @@ Switching your **default file manager** updates folder opens (`inode/directory`)
 
 - **Theme Sync (`org.kaizian.chroma`) & 27 Curated Themes** — Four original Kaizian themes (`kaizian`, `joyful`, `verdant`, `scotch`) alongside 23 curated community themes, each previewed on a real sandboxed Kaizian desktop (`kaizian theme preview <slug>`). Theme Sync keeps GTK, Qt/KDE, browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons synchronized with your palette.
 - **Built-in Settings (`kaizian-settings`)** — A standalone, theme-aware Quickshell control center covering Network, Bluetooth, Appearance, Effects, Bar, System Layout, Windows, Workspaces, Keybindings, Input, Sound, Displays, Power, Idle & Lockscreen, Security, Storage & Snapshots, Processes, Date & Time, Default Apps, Apps, Packages (`apt`/`dpkg`), Plugins, Usage, and Configs — with live search and undo.
-- **First-Login Welcome (`kaizian-welcome`)** — Walks you through your layout, browser, file manager, terminal, shell, editor, AI, and offline dictation on first sign-in without forcing any single workflow.
+- **First-Login Welcome (`kaizian-welcome`)** — Walks you through your layout, browser, file manager, terminal, shell, editor, media player, image viewer, AI, and offline dictation on first sign-in without forcing any single workflow.
 - **System Layout Switcher (`kaizian-layout`)** — Switch instantaneously between 8 bar, dock, and taskbar geometries, toggle tiling vs. floating defaults, and choose floating or pinned bar styles at three icon scales.
 - **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine. Off until you choose it in Welcome or Settings › Defaults; then toggle it with `Super+Ctrl` or right `Ctrl+Alt`. Not using it? Delete it and its model (about 1.7 GB) from the same places, and pick it again to download it.
 - **Optional AI (`kaizian ai`)** — Keep coding agents one key away, or run `kaizian ai off` to remove AI from the bar, launchers, shortcuts, and Install menu without uninstalling anything.

@@ -87,6 +87,7 @@ hyprland-preview-share-picker  later                                            
 hyprpicker                     bp                  hyprpicker
 hyprsunset                     bp                  hyprsunset
 imagemagick                    apt                 imagemagick
+imv                            apt                 imv                             # in the image: the default image viewer
 inetutils                      apt                 inetutils-telnet inetutils-ftp  # hostname/ping come from Debian base
 inotify-tools                  apt                 inotify-tools
 inxi                           apt                 inxi
@@ -101,6 +102,7 @@ libyaml-0-2                    apt                 libyaml-0-2
 lua5.1                         apt                 lua5.1
 luarocks                       apt                 luarocks
 man-db                         apt                 man-db
+mpv                            apt                 mpv                             # in the image: the default media player
 libmariadb3                    apt                 libmariadb3
 mise                           repo                mise                            # mise's own apt repo (jdx), key fingerprint pinned in chroot/desktop.sh
 monologue                      dropped                                             # not shipped on Kaizian
@@ -226,6 +228,8 @@ openclaw                       script              openclaw                     
 
 # ---- Desktop apps from the Install menu ------------------------------------------------------
 ferricone                      deb                 ferricone                       # Ferricone Player, the release .deb for Debian 13 (extras/build.sh); not in the image
+vlc                            apt                 vlc                             # Setup > Defaults > Media player
+gimp                           apt                 gimp                            # Setup > Defaults > Image viewer
 chromium                       apt                 chromium
 firefox                        apt                 firefox                         # from Mozilla's apt repo (chroot/desktop.sh)
 flatpak                        apt                 flatpak

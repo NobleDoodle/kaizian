@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+
+# kaizian:summary=Make one app the default for a whole family of file types
+# kaizian:args=<desktop-id> <prefix[,prefix...]> [replaces...]
+# kaizian:hidden=true
+
+# What Setup > Defaults > Media player and Image viewer write. Every type the app's own desktop
+# entry declares under the given prefixes (audio/,video/ or image/) is pointed at it in
+# ~/.config/mimeapps.list, right under [Default Applications]. Lines of those families that
+# named one of the apps it replaces (the other choices of the same picker) go, so a type the
+# new app does not open falls back to Kaizian's system list rather than to the old choice.
+# Lines naming any other app for a type the new app does not claim stay: the user chose them.
+# hyprland-mimeapps.list is read before mimeapps.list, so the new app's types are cleared there.
+
+import os
+import sys
+import tempfile
+
+
+def usage():
+    print("Usage: kaizian-cmd-mime-default <desktop-id> <prefix[,prefix...]> [replaces...]", file=sys.stderr)
+    sys.exit(2)
+
+
+def desktop_file(desktop_id):
+    dirs = []
+    if os.environ.get("KZ_APPLICATIONS_DIR"):
+        dirs.append(os.environ["KZ_APPLICATIONS_DIR"])
+    data_home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    dirs.append(os.path.join(data_home, "applications"))
+    for d in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":"):
+        if d:
+            dirs.append(os.path.join(d, "applications"))
+    for d in dirs:
+        path = os.path.join(d, desktop_id)
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+def declared_types(path, prefixes):
+    types = []
+    in_entry = False
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("["):
+                in_entry = line == "[Desktop Entry]"
+            elif in_entry and line.startswith("MimeType="):
+                for t in line[len("MimeType="):].split(";"):
+                    t = t.strip()
+                    if t and t.startswith(prefixes) and t not in types:
+                        types.append(t)
+    return types
+
+
+def read_lines(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read().replace("\r", "").split("\n")
+    except FileNotFoundError:
+        return []
+
+
+def write_through(path, lines):
+    # A symlinked list (a dotfiles repo) stays a symlink: the file it points at is replaced.
+    real = os.path.realpath(path)
+    os.makedirs(os.path.dirname(real), exist_ok=True)
+    while lines and lines[-1] == "":
+        lines.pop()
+    fd, tmp = tempfile.mkstemp(prefix=".mimeapps.", dir=os.path.dirname(real))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, real)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def entry(line):
+    """(type, first app) of a key=value line, or None."""
+    if "=" not in line or line.lstrip().startswith("#"):
+        return None
+    key, value = line.split("=", 1)
+    return key.strip(), value.split(";")[0].strip()
+
+
+def main():
+    if len(sys.argv) < 3:
+        usage()
+    desktop_id, prefixes = sys.argv[1], tuple(p for p in sys.argv[2].split(",") if p)
+    replaces = set(sys.argv[3:]) | {desktop_id}
+    if not prefixes:
+        usage()
+
+    path = desktop_file(desktop_id)
+    if path is None:
+        print(f"kaizian-cmd-mime-default: no desktop entry {desktop_id}", file=sys.stderr)
+        sys.exit(1)
+    types = declared_types(path, prefixes)
+    if not types:
+        print(f"kaizian-cmd-mime-default: {desktop_id} declares no {','.join(prefixes)} types", file=sys.stderr)
+        sys.exit(1)
+    wanted = set(types)
+
+    config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    mimeapps = os.path.join(config_home, "mimeapps.list")
+    lines = read_lines(mimeapps)
+    if not any(l.strip() == "[Default Applications]" for l in lines):
+        if lines and lines[-1] != "":
+            lines.append("")
+        lines.append("[Default Applications]")
+
+    out, section, added = [], "", False
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("["):
+            section = stripped
+        elif section == "[Default Applications]":
+            e = entry(line)
+            if e and e[0].startswith(prefixes) and (e[0] in wanted or e[1] in replaces):
+                continue
+        out.append(line)
+        if stripped == "[Default Applications]" and not added:
+            added = True
+            out.extend(f"{t}={desktop_id}" for t in types)
+    write_through(mimeapps, out)
+
+    desktop_list = os.path.join(config_home, "hyprland-mimeapps.list")
+    if os.path.isfile(desktop_list) and not os.path.samefile(desktop_list, mimeapps):
+        kept, section, changed = [], "", False
+        for line in read_lines(desktop_list):
+            stripped = line.strip()
+            if stripped.startswith("["):
+                section = stripped
+            elif section == "[Default Applications]":
+                e = entry(line)
+                if e and e[0] in wanted:
+                    changed = True
+                    continue
+            kept.append(line)
+        if changed:
+            write_through(desktop_list, kept)
+
+
+if __name__ == "__main__":
+    main()

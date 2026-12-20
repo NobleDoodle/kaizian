@@ -119,6 +119,8 @@ apps_state() {
   par_run editor capture kaizian-default-editor
   par_run terminal capture kaizian-default-terminal
   par_run agent capture kaizian-default-agent
+  par_run media capture kaizian-default-media
+  par_run image capture kaizian-default-image
   par_wait
   roles=$(jq -cn \
     --arg browser "$(par_get browser | head -n1)" \
@@ -126,7 +128,10 @@ apps_state() {
     --arg editor "$(par_get editor | head -n1)" \
     --arg terminal "$(par_get terminal | head -n1)" \
     --arg agent "$(par_get agent | head -n1)" \
-    '{ Browser: $browser, "File manager": $files, Editor: $editor, Terminal: $terminal, Agent: $agent }
+    --arg media "$(par_get media | head -n1)" \
+    --arg image "$(par_get image | head -n1)" \
+    '{ Browser: $browser, "File manager": $files, Editor: $editor, Terminal: $terminal, Agent: $agent,
+       "Media player": $media, "Image viewer": $image }
      | with_entries(select(.value != ""))')
   par_end
 

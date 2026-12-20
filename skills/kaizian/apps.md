@@ -13,7 +13,8 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Dictation | Superwhisper | `kaizian default dictation <superwhisper\|voxtype\|hex>` |
 | Coding agent | chosen at first use | `kaizian default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Nautilus (Omarchy's Folio is not coming to Kaizian) | `kaizian default files <nautilus\|flea\|dolphin\|strata\|yazi>` |
-| Images, video, music | none chosen (Omaview is not on Kaizian yet) | `xdg-mime default <app>.desktop <mimetype>` |
+| Music and video | mpv | `kaizian default media <mpv\|ferricone\|vlc>` (every `audio/*` and `video/*` type the player declares) |
+| Images | imv | `kaizian default image <imv\|gimp>` (every `image/*` type the app declares; PDFs stay in Papers) |
 | PDF | Papers | `xdg-mime default <app>.desktop application/pdf` |
 | Markdown | Write (`kaizian-write`) | `xdg-mime default <app>.desktop text/markdown` |
 | Email links | HEY web app | `xdg-mime default <app>.desktop x-scheme-handler/mailto` |

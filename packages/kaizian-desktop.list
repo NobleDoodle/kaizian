@@ -71,6 +71,7 @@ hyprland-guiutils                 backports
 hyprpicker                        backports
 hyprsunset                        backports
 imagemagick
+imv  # the default image viewer (Setup > Defaults > Image viewer)
 inetutils-ftp
 inetutils-telnet
 inotify-tools
@@ -93,6 +94,7 @@ lua5.1
 lua5.4
 luarocks
 man-db
+mpv  # the default media player for music and video (Setup > Defaults > Media player)
 network-manager
 network-manager-config-connectivity-debian  # internet and sign-in-page check against Debian's endpoint
 nodejs

@@ -1,0 +1,58 @@
+#!/bin/bash
+
+# kaizian:summary=Set the default app for images (imv or GIMP)
+# kaizian:args=[imv|gimp]
+# kaizian:examples=kaizian default image | kaizian default image gimp | kaizian default image imv
+
+set -uo pipefail
+
+installing=false
+if [[ ${1:-} == "--install" ]]; then
+  installing=true
+  shift
+fi
+
+# The other choices of this picker: their lines give way to the new one.
+known=(imv.desktop imv-dir.desktop gimp.desktop)
+
+if (($# == 0)); then
+  desktop=$(xdg-mime query default image/png 2>/dev/null || true)
+  case "$desktop" in
+  imv.desktop | imv-dir.desktop | "") echo "imv" ;;
+  gimp.desktop) echo "gimp" ;;
+  *) echo "${desktop%.desktop}" ;;
+  esac
+  exit 0
+fi
+
+# Debian's imv has no imv command on the PATH: its entry runs /usr/libexec/imv/imv.
+case "$1" in
+imv) choice="imv"; name="imv"; package="imv"; cmd="imv-wayland"; desktop_id="imv.desktop" ;;
+gimp) choice="gimp"; name="GIMP"; package="gimp"; cmd="gimp"; desktop_id="gimp.desktop" ;;
+*)
+  echo "Usage: kaizian-default-image <imv|gimp>" >&2
+  exit 1
+  ;;
+esac
+
+missing=false
+kaizian-cmd-missing "$cmd" && missing=true
+[[ -f ${KZ_APPLICATIONS_DIR:-/usr/share/applications}/$desktop_id ]] || missing=true
+
+if $missing; then
+  if [[ $installing == "false" && ! -t 0 ]]; then
+    exec kaizian-launch-floating-terminal-with-presentation kaizian-default-image --install "$choice"
+  fi
+  echo "Installing $name..."
+  kaizian-pkg-add "$package" || exit 1
+fi
+
+# Images only: GIMP also claims PDF and PostScript, which stay with Papers.
+kaizian-cmd-mime-default "$desktop_id" image/ "${known[@]}" || {
+  echo "Could not set $name as the default for images" >&2
+  exit 1
+}
+
+kaizian-icons-follow-defaults
+kaizian-notification-send -g 󰋩 "$(kaizian-i18n default.imageSet "$name")" 2>/dev/null || true
+echo "$name now opens images."

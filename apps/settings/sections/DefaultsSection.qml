@@ -38,6 +38,20 @@ Ui.SectionBody {
       onPicked: function(next) { page.app.run(["menu", "run", "setup.default.editor." + next]) }
     }
 
+    Ui.PickerRow {
+      label: "Media player"
+      value: page.app.group("media").current
+      options: page.app.groupOptions("media")
+      onPicked: function(next) { page.app.run(["menu", "run", "setup.default.media." + next]) }
+    }
+
+    Ui.PickerRow {
+      label: "Image viewer"
+      value: page.app.group("image").current
+      options: page.app.groupOptions("image")
+      onPicked: function(next) { page.app.run(["menu", "run", "setup.default.image." + next]) }
+    }
+
   }
 
   Ui.SettingGroup {

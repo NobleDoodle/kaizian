@@ -9,7 +9,7 @@ import qs.Commons as Commons
 import qs.Ui
 
 // Kaizian Welcome (alpha): a first-login walk through the default apps — browser,
-// file manager, terminal, shell, editor, AI agent and dictation. Every choice is made with the same
+// file manager, terminal, shell, editor, media player, image viewer, AI agent and dictation. Every choice is made with the same
 // `kaizian default ...` command the Setup menu and Settings use, so Welcome never writes
 // a setting itself; a choice that has to be installed opens a terminal for the password,
 // and Welcome watches until the choice has taken.
@@ -104,6 +104,19 @@ Item {
         { id: "cursor", name: "Cursor", note: "An editor built around AI." },
         { id: "zed", name: "Zed", note: "Fast and collaborative." },
         { id: "sublime_text", name: "Sublime Text", note: "Quick, and paid after the trial." }
+      ] },
+    { id: "media", title: "Media player", command: "kaizian-default-media",
+      lead: "The player music and video files open in. mpv comes with Kaizian; the others install when you choose them.",
+      options: [
+        { id: "mpv", name: "mpv", note: "Plays almost anything. Included." },
+        { id: "ferricone", name: "Ferricone", note: "Follows your theme, on libVLC 4." },
+        { id: "vlc", name: "VLC", note: "The classic, with every option." }
+      ] },
+    { id: "image", title: "Image viewer", command: "kaizian-default-image",
+      lead: "The app pictures open in. imv comes with Kaizian; GIMP installs when you choose it.",
+      options: [
+        { id: "imv", name: "imv", note: "Keyboard-driven. Included." },
+        { id: "gimp", name: "GIMP", note: "Opens pictures ready to edit." }
       ] },
     { id: "agent", title: "AI agent", command: "kaizian-ai", optional: true,
       lead: "The coding agent the Agent launcher opens. Or no AI at all: it disappears from the bar, the menus and the shortcuts. You can change this later in Settings.",
@@ -589,7 +602,7 @@ Item {
             font.family: root.fontFamily
             font.pixelSize: Style.font.title
             text: root.step.id === "welcome"
-              ? "Let's choose the apps you work with: your browser, file manager, terminal, shell, editor, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
+              ? "Let's choose the apps you work with: your browser, file manager, terminal, shell, editor, media player, image viewer, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
               : root.step.id === "done"
               ? "Your defaults are set; change them any time in Settings. A few things to try next. Welcome won't open by itself again; find it in the app launcher."
               : root.step.lead
