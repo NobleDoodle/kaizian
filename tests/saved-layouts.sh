@@ -21,13 +21,16 @@ cat >"$T/bin/kaizian-hyprland-workspace-layout-default" <<STUB
 #!/bin/bash
 if ((\$#)); then echo "\$1" >"$T/mode"; else cat "$T/mode" 2>/dev/null || echo dwindle; fi
 STUB
+# Hyprland itself, for Settings' writes (title bar buttons a preset or a layout sets).
+printf '#!/bin/sh\nexit 0\n' >"$T/bin/hyprctl"
 chmod +x "$T/bin"/*
 # The plugins an installed system has: the shell's own and Kaizian's packaged ones.
 ln -s "$REPO/base/shell" "$T/kaizian/shell"
 ln -s "$REPO/plugins" "$T/kaizian/plugins"
 
 export HOME=$T/home XDG_CONFIG_HOME=$T/home/.config XDG_STATE_HOME=$T/home/.local/state
-export KAIZIAN_PATH=$T/kaizian PATH=$T/bin:/usr/bin:/bin
+# Settings from this tree: the title bar buttons are written through it.
+export KAIZIAN_PATH=$T/kaizian KAIZIAN_SETTINGS_DIR=$REPO/apps/settings PATH=$T/bin:/usr/bin:/bin
 sj=$XDG_CONFIG_HOME/kaizian/shell.json
 lj=$XDG_STATE_HOME/kaizian/layout.json
 dir=$XDG_CONFIG_HOME/kaizian/layouts
@@ -148,6 +151,21 @@ is "and it is current" saved:with-agents "$(kl current)"
 rm -f "$marker"
 kl load ai-off
 is "loaded with AI on, it is back in its place" 5 "$(jq '.bar.layout.right | map(.id) | index("kaizian.agents")' "$sj")"
+
+echo "== Title bar buttons"
+# Kept and put back once the title bar hooks report them (Settings > Windows).
+if [[ -n $(kl state | jq -r '.titleBar.corner // empty') ]]; then
+  kl apply macos; kl save 'Mac buttons' >/dev/null
+  is "a layout keeps the corner and style" '["left","circles"]' "$(jq -c '.titleBar | [.corner, .style]' "$dir/mac-buttons.json")"
+  kl apply kaizian
+  is "another preset moved them" '["right","kaizian"]' "$(kl state | jq -c '.titleBar | [.corner, .style]')"
+  kl load 'mac buttons'
+  is "loading puts them back" '["left","circles"]' "$(kl state | jq -c '.titleBar | [.corner, .style]')"
+  is "and it is current" saved:mac-buttons "$(kl current)"
+  kl delete mac-buttons
+else
+  echo "skip  title bar buttons: nothing in this tree reports them yet"
+fi
 
 echo "== The state document"
 is "state has the saved list and the title bar" '["array","object"]' "$(kl state | jq -c '[(.saved | type), (.titleBar | type)]')"
