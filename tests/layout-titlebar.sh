@@ -70,5 +70,26 @@ is "and back: every default, so no table" "" "$(table)"
 # Without Settings installed the layout still applies; the title bar is left as it is.
 KAIZIAN_SETTINGS_DIR=$work/none "$layout" apply macos && is "no Settings: macOS applies, buttons unchanged" '["right","kaizian","close,minimize,maximize"]' "$(tb)"
 
+# Migration 0014: existing homes get the kaizian-titlebars.lua that reads these settings.
+m=$work/m; mkdir -p "$m/skel/.config/hypr" "$m/home/.config/hypr"
+cp "$REPO/files/defaults/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/"
+migrate() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0014.sh | bash' 2>&1); }
+home_copy=$m/home/.config/hypr/kaizian-titlebars.lua
+same() { cmp -s "$home_copy" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same || echo differs; }
+for c in dc3b7a4 d481672; do
+    git -C "$REPO" show "$c:files/defaults/hypr/kaizian-titlebars.lua" >"$home_copy"
+    migrate >/dev/null
+    is "0014: the copy shipped at $c is replaced" same "$(same)"
+done
+git -C "$REPO" show d481672:files/defaults/hypr/kaizian-titlebars.lua >"$home_copy"; echo '-- mine' >>"$home_copy"
+out=$(migrate)
+is "0014: a copy the account changed is left, with a note" "differs changed by hand" "$(same) $(grep -o 'changed by hand' <<<"$out")"
+rm "$home_copy"; migrate >/dev/null
+is "0014: a missing copy is installed" same "$(same)"
+before=$(stat -c %Y.%i "$home_copy"); sleep 1; migrate >/dev/null
+is "0014: and running it again changes nothing" "$before" "$(stat -c %Y.%i "$home_copy")"
+rm "$home_copy"; ln -s "$m/skel/.config/hypr/kaizian-titlebars.lua" "$home_copy"; migrate >/dev/null
+is "0014: a link is left alone" yes "$([[ -L $home_copy ]] && echo yes)"
+
 echo
 ((failures == 0)) && echo "layout-titlebar: all passed" || { echo "layout-titlebar: $failures failed" >&2; exit 1; }
