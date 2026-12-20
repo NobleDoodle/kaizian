@@ -47,6 +47,7 @@ StatCard StatCard.qml
 SwitchRow SwitchRow.qml
 Tag Tag.qml
 TextRow TextRow.qml
+TitleBarPreview TitleBarPreview.qml
 ToggleTile ToggleTile.qml
 WidgetRow WidgetRow.qml
 WifiRow WifiRow.qml
