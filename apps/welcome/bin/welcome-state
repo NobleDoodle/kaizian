@@ -2,10 +2,30 @@
 # welcome-state: what Welcome shows, as one JSON document on stdout. For each kind of
 # default app: the current choice (asked of the same kaizian-default-* command Welcome
 # sets it with) and, per option, whether it is installed already. Read-only.
+#
+#   welcome-state          the whole state
+#   welcome-state steps    only {"live", "steps"}, at once: the window asks it before it shows
 set -uo pipefail
 
 have() { command -v "$1" >/dev/null 2>&1; }
 current() { timeout 5 "$@" 2>/dev/null | head -1; }
+
+# The Try Kaizian live session (kaizian-live-session; KAIZIAN_WELCOME_LIVE=1 to look at it
+# elsewhere) has a walk of its own: the live page (install, or keep trying), the layout, and
+# the last page. Left out there: the default apps (browser, files, terminal, shell, editor,
+# media, image), the AI agent, dictation and Tailscale, which install packages into memory
+# that is gone at shutdown (the installed system's own Welcome asks them all again), and the
+# fingerprint offer, which would enroll a finger for a system that is thrown away.
+# "steps" is null on an installed system: the window's own full walk.
+LIVE_STEPS='["live","layout","done"]'
+live=false
+{ [[ ${KAIZIAN_WELCOME_LIVE:-} == 1 ]] || kaizian-live-session check; } >/dev/null 2>&1 && live=true
+steps=null
+[[ $live == true ]] && steps=$LIVE_STEPS
+if [[ ${1:-} == steps ]]; then
+  printf '{"live":%s,"steps":%s}\n' "$live" "$steps"
+  exit 0
+fi
 
 # category | command that reads the current choice | option:command-that-shows-it-is-installed...
 CATEGORIES=(
@@ -50,8 +70,10 @@ voxbytes=0
 ((${#vox[@]})) && voxbytes=$(du -scb "${vox[@]}" 2>/dev/null | tail -n1 | cut -f1)
 printf ',"voxtypeBytes":%s' "${voxbytes:-0}"
 
-# Agents: each one's own check, in parallel (some are slow to answer).
+# Agents: each one's own check, in parallel (some are slow to answer). Not asked live, where
+# the agent page is not shown.
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+[[ $live == true ]] && AGENTS=()
 for a in "${AGENTS[@]}"; do
   (
     case $a in
@@ -66,7 +88,7 @@ agent=$(current kaizian-default-agent)
 [[ $(current kaizian-ai status) == off ]] && agent=none
 printf ',"agent":{"current":"%s","installed":{' "${agent//\"/}"
 f2=1
-for a in "${AGENTS[@]}"; do
+for a in ${AGENTS[@]+"${AGENTS[@]}"}; do
   ((f2)) || printf ','; f2=0
   [[ -e $tmp/$a ]] && printf '"%s":true' "$a" || printf '"%s":false' "$a"
 done
@@ -91,7 +113,16 @@ printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSi
 online=false; have nm-online && nm-online -q -x -t 2 >/dev/null 2>&1 && online=true
 have nm-online || online=true
 fingerprint=false
-have kaizian-hw-fingerprint && timeout 5 kaizian-hw-fingerprint >/dev/null 2>&1 && [[ ! -f /etc/pam.d/kaizian-lock-fingerprint ]] && fingerprint=true
+[[ $live == false ]] && have kaizian-hw-fingerprint && timeout 5 kaizian-hw-fingerprint >/dev/null 2>&1 && [[ ! -f /etc/pam.d/kaizian-lock-fingerprint ]] && fingerprint=true
 printf ',"online":%s,"fingerprint":%s' "$online" "$fingerprint"
+# The live page's words, from kaizian-live-session (translated there): that nothing is kept,
+# and a warning when memory is short.
+notice="" memory=""
+if [[ $live == true ]]; then
+  notice=$(kaizian-live-session notice 2>/dev/null)
+  memory=$(kaizian-live-session memory 2>/dev/null)
+fi
+printf ',"live":%s,"steps":%s,"notice":%s,"memory":%s' "$live" "$steps" \
+  "$(jq -Rn --arg s "$notice" '$s')" "$(jq -Rn --arg s "$memory" '$s')"
 printf ',"user":"%s","done":%s}\n' "$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | tr -d '"\\')" \
   "$([[ -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]] && echo true || echo false)"

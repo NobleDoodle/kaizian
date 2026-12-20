@@ -53,7 +53,11 @@ Item {
   ]
 
   // ---------------- the steps --------------------------------------------------
-  readonly property var steps: [
+  // Every page there is. The walk shown is `steps`: all of them but the live page on an
+  // installed system; in the Try Kaizian live session, the ones welcome-state names (the live
+  // page, the layout and the last page; it says why the others are left out).
+  readonly property var allSteps: [
+    { id: "live", title: "Try Kaizian", liveOnly: true },
     { id: "welcome", title: "Welcome" },
     { id: "layout", title: "Layout",
       lead: "Pick your desktop layout. Your bar, dock, and taskbar update immediately — customize details later in Settings > System Layout." },
@@ -155,6 +159,22 @@ Item {
       ] },
     { id: "done", title: "Done" }
   ]
+  // The live walk from welcome-state ("steps"), or null on an installed system; known once
+  // stepsProc has answered, before the window shows.
+  property var liveSteps: null
+  property bool stepsKnown: false
+  property bool showAsked: false
+  readonly property bool live: liveSteps !== null
+  readonly property var steps: {
+    var out = [], i, j
+    if (liveSteps) {
+      for (i = 0; i < liveSteps.length; i++)
+        for (j = 0; j < allSteps.length; j++) if (allSteps[j].id === liveSteps[i]) out.push(allSteps[j])
+      if (out.length > 0) return out
+    }
+    for (i = 0; i < allSteps.length; i++) if (!allSteps[i].liveOnly) out.push(allSteps[i])
+    return out
+  }
 
   property int index: 0
   readonly property var step: steps[index]
@@ -210,9 +230,9 @@ Item {
         if (layoutPresets[k].id === opt) return layoutPresets[k].name
       return opt
     }
-    for (var i = 0; i < steps.length; i++) {
-      if (steps[i].id !== stepId) continue
-      var o = steps[i].options || []
+    for (var i = 0; i < allSteps.length; i++) {
+      if (allSteps[i].id !== stepId) continue
+      var o = allSteps[i].options || []
       for (var j = 0; j < o.length; j++) if (o[j].id === opt) return o[j].name
     }
     return opt
@@ -333,11 +353,15 @@ Item {
 
   // The last page's next steps: the guide first, then what still applies here.
   readonly property var nextSteps: {
-    var list = [
+    var list = []
+    // Live, the way to keep it comes first.
+    if (live)
+      list.push({ glyph: "\uf0a0", title: "Install Kaizian", note: "Put it on this computer's disk, to keep it.", command: ["kaizian-live-install"] })
+    list = list.concat([
       { glyph: "\uf02d", title: "Read the user guide", note: "Keybindings, defaults, and where every setting lives.", command: ["kaizian-launch-manual"] },
       { glyph: "\uf11c", title: "Learn the keybindings", note: "Super + K lists them all.", command: ["kaizian-menu-keybindings"] },
       { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["kaizian-shell", "shell", "summon", "kaizian.image-picker", "{\"source\":\"themes\"}"] }
-    ]
+    ])
     if (state.online === false)
       list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["kaizian-shell", "shell", "toggle", "kaizian.network"] })
     if (state.fingerprint === true)
@@ -347,6 +371,17 @@ Item {
   }
   // Starts something of its own, detached, so closing Welcome leaves it running.
   function launch(cmd) { Quickshell.execDetached(cmd) }
+  // The live page's Install Kaizian: the same installer as the menu's and the launcher's, full
+  // screen; Welcome steps aside for it.
+  function installNow() { launch(["kaizian-live-install"]); Qt.quit() }
+  // What Enter and the accent button do on this page.
+  function primary() {
+    if (step.id === "done") Qt.quit()
+    else if (step.id === "live") installNow()
+    else next()
+  }
+  readonly property string primaryLabel: step.id === "welcome" ? "Get started" : step.id === "done" ? "Close"
+    : step.id === "live" ? "Install Kaizian" : "Continue"
 
   function next() {
     if (!step.command) { go(index + 1); return }
@@ -378,6 +413,32 @@ Item {
     removeProc.command = removal.command
     removeProc.running = true
     watch.start()
+  }
+
+  // Which walk this is, asked before the window shows so the live page is the first one seen.
+  Process {
+    id: stepsProc
+    command: ["bash", root.helper, "steps"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        try {
+          var answer = JSON.parse(text)
+          if (answer && Array.isArray(answer.steps)) root.liveSteps = answer.steps
+        } catch (e) {}
+        root.stepsReady()
+      }
+    }
+  }
+  // Should it not answer, the full walk after a second rather than no window.
+  Timer { id: stepsLate; interval: 1500; running: true; onTriggered: root.stepsReady() }
+  function stepsReady() {
+    if (stepsKnown) return
+    stepsKnown = true; stepsLate.stop()
+    // KAIZIAN_WELCOME_PAGE=<step id> opens on that page (for checking a page by itself).
+    var page = Quickshell.env("KAIZIAN_WELCOME_PAGE") || ""
+    for (var i = 0; i < steps.length; i++) if (steps[i].id === page) index = i
+    if (showAsked) window.visible = true
   }
 
   Process {
@@ -436,9 +497,7 @@ Item {
   }
 
   Component.onCompleted: {
-    // KAIZIAN_WELCOME_PAGE=<step id> opens on that page (for checking a page by itself).
-    var page = Quickshell.env("KAIZIAN_WELCOME_PAGE") || ""
-    for (var i = 0; i < steps.length; i++) if (steps[i].id === page) index = i
+    stepsProc.running = true
     if (Quickshell.env("KAIZIAN_WELCOME_CONFIRM_BRAVE") === "1") {
       offerBraveRemoval(nameFor("browser", Quickshell.env("KAIZIAN_WELCOME_SWITCHED") || "firefox"))
     }
@@ -446,7 +505,7 @@ Item {
     refresh()
   }
 
-  function show() { window.visible = true }
+  function show() { showAsked = true; if (stepsKnown) window.visible = true }
 
   // A key, drawn as Settings draws one (its ui/KeyCap.qml).
   component KeyCap: Rectangle {
@@ -494,8 +553,8 @@ Item {
         }
         if (event.key === Qt.Key_Escape) { Qt.quit(); event.accepted = true }
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-          // The primary button's own action: Close on the last page.
-          if (root.step.id === "done") Qt.quit(); else root.next()
+          // The primary button's own action: Close on the last page, Install on the live one.
+          root.primary()
           event.accepted = true
         }
         // The arrows and Tab move the pick along the page's cards, as a click
@@ -617,7 +676,7 @@ Item {
 
           // The full logo opens and closes the walk, in the theme's colors.
           LockupStacked {
-            visible: root.step.id === "welcome" || root.step.id === "done"
+            visible: root.step.id === "welcome" || root.step.id === "done" || root.step.id === "live"
             color: root.accent
             textColor: root.foreground
             Layout.alignment: Qt.AlignHCenter
@@ -628,8 +687,9 @@ Item {
           }
           Text {
             Layout.fillWidth: true
-            horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done") ? Text.AlignHCenter : Text.AlignLeft
-            text: root.step.id === "welcome" ? ("Welcome" + (root.state.user ? ", " + root.state.user : "")) :
+            horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done" || root.step.id === "live") ? Text.AlignHCenter : Text.AlignLeft
+            text: root.step.id === "live" ? "You're trying Kaizian" :
+                  root.step.id === "welcome" ? ("Welcome" + (root.state.user ? ", " + root.state.user : "")) :
                   root.step.id === "done" ? "You're all set" : root.step.title
             color: root.foreground
             font.family: root.fontFamily
@@ -639,11 +699,15 @@ Item {
           Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done") ? Text.AlignHCenter : Text.AlignLeft
+            horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done" || root.step.id === "live") ? Text.AlignHCenter : Text.AlignLeft
             color: root.muted
             font.family: root.fontFamily
             font.pixelSize: Style.font.title
-            text: root.step.id === "welcome"
+            text: root.step.id === "live"
+              ? "Nothing is saved: everything you change is kept in memory and lost at shutdown. Install Kaizian to keep it, or carry on trying: the layout is next, and the menu's first row installs at any time."
+              : root.step.id === "done" && root.live
+              ? "That's the tour. Everything here is lost at shutdown: install Kaizian to keep it. The installed system's Welcome then asks for your browser, editor and other apps."
+              : root.step.id === "welcome"
               ? "Let's choose the apps you work with: your browser, file manager, terminal, shell, editor, media player, image viewer, AI agent and dictation. Kaizian has picked a default for each; keep it, or choose another and Kaizian installs it. You can change any of them later from Setup > Defaults in the menu, or in Settings."
               : root.step.id === "done"
               ? "Your defaults are set; change them any time in Settings. A few things to try next. Welcome won't open by itself again; find it in the app launcher."
@@ -707,6 +771,27 @@ Item {
                   MouseArea { id: connectHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(["kaizian-shell", "shell", "toggle", "kaizian.network"]) }
                 }
               }
+            }
+          }
+
+          // The live page: a warning when memory is short (kaizian-live-session's words).
+          Rectangle {
+            Layout.fillWidth: true
+            visible: root.step.id === "live" && String(root.state.memory || "") !== ""
+            Layout.preferredHeight: memoryText.implicitHeight + root.px(24)
+            radius: appPalette.cardRadius
+            color: root.card
+            border.width: 1
+            border.color: root.accent
+            Text {
+              id: memoryText
+              anchors.fill: parent
+              anchors.margins: root.px(12)
+              wrapMode: Text.WordWrap
+              text: String(root.state.memory || "")
+              color: root.foreground
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.subtitle
             }
           }
 
@@ -1011,6 +1096,7 @@ Item {
             Repeater {
               model: [
                 { label: "Back", show: root.index > 0 && root.step.id !== "done", act: function() { root.go(root.index - 1) } },
+                { label: "Keep trying", show: root.step.id === "live", act: function() { root.go(root.index + 1) } },
                 { label: root.applying !== "" ? "Continue anyway" : "Skip", show: !!root.step.command, act: function() { root.go(root.index + 1) } }
               ]
               delegate: Rectangle {
@@ -1037,7 +1123,7 @@ Item {
               Text {
                 id: primary
                 anchors.centerIn: parent
-                text: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue"
+                text: root.primaryLabel
                 color: root.textOnAccent
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.subtitle
@@ -1048,7 +1134,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 enabled: root.applying === ""
-                onClicked: root.step.id === "done" ? Qt.quit() : root.next()
+                onClicked: root.primary()
               }
             }
           }
@@ -1069,7 +1155,7 @@ Item {
           spacing: Style.space(18)
           Repeater {
             model: (root.step.id === "layout" || !!root.step.options ? [{ key: "\u2190\u2192", label: "Pick" }] : []).concat([
-              { key: "enter", label: root.step.id === "welcome" ? "Get started" : root.step.id === "done" ? "Close" : "Continue" },
+              { key: "enter", label: root.primaryLabel },
               { key: "esc", label: "Close" }
             ])
             delegate: Row {

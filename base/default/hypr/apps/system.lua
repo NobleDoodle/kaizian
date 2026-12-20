@@ -46,3 +46,8 @@ o.window({ tag = "pop" }, { rounding = 8 })
 
 -- Prevent idle while open.
 o.window({ tag = "noidle" }, { idle_inhibit = "always" })
+
+-- The Try Kaizian live session's installer (iso/live/kaizian-live-install): full screen, as on
+-- tty1, whatever the terminal makes of its own fullscreen request; no idle lock or suspend
+-- while it works.
+o.window("kaizian-installer", { fullscreen = true, idle_inhibit = "always" })
