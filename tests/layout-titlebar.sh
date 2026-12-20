@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Title bar buttons and System Layout presets: each preset sets the buttons' corner and style
-# (macOS: left, circles), a change by hand stays until the next preset, `kaizian-layout state`
+# (macOS: left, circles in the theme's tones), a change by hand stays until the next preset, `kaizian-layout state`
 # reports them for saved layouts, and `kaizian-layout titlebar` refuses what Settings would.
 # Runs in a scratch HOME through Settings' own backend (apps/settings), with Hyprland and the
 # shell stubbed out: touches nothing of the running desktop. Exits 1 on a finding.
@@ -31,6 +31,7 @@ tb() { "$layout" state | jq -c '.titleBar | [.corner, .style, (.buttons | join("
 table() { grep -o 'kaizian_titlebars = {.*}' "$lua" 2>/dev/null; }
 
 is "nothing set: right, Kaizian, close, minimize and maximize" '["right","kaizian","close,minimize,maximize"]' "$(tb)"
+is "nothing set: circles in the theme's tones" theme "$("$layout" state | jq -r .titleBar.colors)"
 
 declare -A want=(
     [kaizian]='["right","kaizian"' [macos]='["left","circles"' [win11]='["right","kaizian"'
@@ -55,9 +56,17 @@ is "set by hand, and kept through other layout changes" '["left","gnome","close,
 is "until the next preset: corner and style follow it, the buttons shown stay" '["right","kaizian","close,maximize,tile"]' "$(tb)"
 is "a preset's defaults go out of omacontrol.lua again" 'kaizian_titlebars = { minimize = false, tile = true }' "$(table)"
 
-"$layout" titlebar colors theme
-is "circle colors are reported and kept for saved layouts" "theme" "$("$layout" state | jq -r .titleBar.colors)"
 "$layout" titlebar colors classic
+is "circle colors are reported and kept for saved layouts" "classic" "$("$layout" state | jq -r .titleBar.colors)"
+is "red, yellow and green are stored, as they are not the default" 'kaizian_titlebars = { circles = "classic", minimize = false, tile = true }' "$(table)"
+"$layout" apply macos
+is "macOS: circles in the theme's tones again" '["left","circles","theme"]' "$("$layout" state | jq -c '.titleBar | [.corner, .style, .colors]')"
+is "macOS: the theme's tones are the default, so not stored" "" "$(grep -o 'circles = "[a-z]*"' "$lua")"
+is "macOS: the layout is macOS" macos "$("$layout" current)"
+"$layout" titlebar colors classic
+is "macOS with red, yellow and green is a layout of one's own" custom "$("$layout" current)"
+"$layout" titlebar colors theme
+"$layout" apply win11
 bad=""
 for kv in "corner top" "style windows" "style" "colors purple" "buttons close,shade" "shape round"; do
     # shellcheck disable=SC2086
@@ -93,6 +102,5 @@ before=$(stat -c %Y.%i "$home_copy"); sleep 1; migrate >/dev/null
 is "0014: and running it again changes nothing" "$before" "$(stat -c %Y.%i "$home_copy")"
 rm "$home_copy"; ln -s "$m/skel/.config/hypr/kaizian-titlebars.lua" "$home_copy"; migrate >/dev/null
 is "0014: a link is left alone" yes "$([[ -L $home_copy ]] && echo yes)"
-
 echo
 ((failures == 0)) && echo "layout-titlebar: all passed" || { echo "layout-titlebar: $failures failed" >&2; exit 1; }
