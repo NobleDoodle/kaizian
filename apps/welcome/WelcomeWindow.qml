@@ -109,7 +109,7 @@ Item {
       lead: "The player music and video files open in. mpv comes with Kaizian; the others install when you choose them.",
       options: [
         { id: "mpv", name: "mpv", note: "Plays almost anything. Included." },
-        { id: "ferricone", name: "Ferricone", note: "Follows your theme, on libVLC 4." },
+        { id: "ferricone", name: "Ferricone", note: "Modern VLC redux, live theme sync." },
         { id: "vlc", name: "VLC", note: "The classic, with every option." }
       ] },
     { id: "image", title: "Image viewer", command: "kaizian-default-image",
