@@ -45,6 +45,8 @@ jobs:
         run: bash tests/layout-titlebar.sh
       - name: Title bar styles, corners and colors (kaizian-titlebars.lua)
         run: bash tests/titlebars-lua.sh
+      - name: One window mode for every workspace (Welcome, saved layouts)
+        run: bash tests/window-mode-all.sh
       - name: IPC handlers deregister on destruction
         run: bash tests/ipc-handlers.sh
       - name: Every kaizian command has a summary; apps are not commands

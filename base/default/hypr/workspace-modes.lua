@@ -35,6 +35,8 @@ local LONE_SHARE = 0.8
 local M = {}
 
 local modes = {}
+-- Workspaces given a tiled layout by a rule from here since the config loaded.
+local ruled = {}
 local default_mode = nil
 local watching = false
 -- Set up once per config load, on the first floating workspace.
@@ -474,6 +476,9 @@ function o.workspace_mode(spec)
   end
 
   modes[workspace] = spec.mode
+  if spec.mode ~= "floating" then
+    ruled[workspace] = true
+  end
 
   if anything_floats() then
     set_up_floating()
@@ -481,6 +486,52 @@ function o.workspace_mode(spec)
 
   arrange(hl.get_workspace_windows(workspace))
   sync_open_rules()
+end
+
+-- One mode for every workspace, on every monitor, at once (Welcome's window behavior,
+-- kaizian-hyprland-workspace-layout-default --all): it becomes the default and no workspace
+-- keeps a mode of its own, which is what the saved files say once the command has removed
+-- theirs, so a reload or the next login finds the same. Its windows are rearranged as a
+-- workspace switched with Super + L rearranges its own.
+--
+-- A tiled mode is given to every open workspace and to every one that took a tiled layout
+-- from a mode of its own, open or not: those keep their rule until the config reloads. A
+-- floating one leaves each tiled layout as it is, as a workspace floated alone does.
+function o.workspace_mode_all(mode)
+  if mode ~= "dwindle" and mode ~= "floating" and mode ~= "scrolling" then
+    error("expected dwindle, floating or scrolling, got " .. tostring(mode))
+  end
+
+  watch()
+  modes = {}
+  default_mode = mode
+
+  if mode ~= "floating" then
+    hl.config({ general = { layout = mode } })
+    for _, workspace in ipairs(hl.get_workspaces()) do
+      local id = tonumber(workspace.id)
+      if id and id >= 1 then
+        ruled[tostring(id)] = true
+      end
+    end
+    for id in pairs(ruled) do
+      hl.workspace_rule({ workspace = id, layout = mode })
+    end
+  end
+
+  if anything_floats() then
+    set_up_floating()
+  end
+
+  arrange(hl.get_windows())
+  sync_open_rules()
+
+  -- The window the mode was chosen in (Welcome) would end up under the ones just floated
+  -- around it: it stays on top.
+  local active = hl.get_active_window()
+  if active and active.floating then
+    hl.dispatch(hl.dsp.window.alter_zorder({ window = active, mode = "top" }))
+  end
 end
 
 -- Runs once every saved mode has loaded. A reload is a fresh start on this side
