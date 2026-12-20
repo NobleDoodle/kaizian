@@ -53,6 +53,23 @@ for d in /archive/dists/*/; do
     check "$s: apt accepts the signature" update
     names=$(sed -n 's/^Package: //p' "$d/main/binary-amd64/Packages" | xargs)
     [[ -n $names ]] || { echo "     (empty)"; continue; }
+    # A package the suite's others break without a version (kaizian-themes breaks the themes it
+    # dropped) is retired: promotions only add, so it stays in the suite, but no machine
+    # installs it beside them, and apt could not install the whole suite with it.
+    retired=$(python3 -c '
+import re, sys
+out = set()
+for stanza in open(sys.argv[1]).read().split("\n\n"):
+    m = re.search(r"^Breaks:(.*(?:\n .*)*)", stanza, re.M)
+    for part in (m.group(1).replace("\n", " ").split(",") if m else []):
+        part = part.strip()
+        if part and "(" not in part:
+            out.add(part.split()[0].split(":")[0])
+print(" ".join(sorted(out)))' "$d/main/binary-amd64/Packages")
+    if [[ -n $retired ]]; then
+        names=$(tr ' ' '\n' <<<"$names" | grep -vxF -f <(tr ' ' '\n' <<<"$retired") | xargs)
+        echo "     retired, left out: $retired"
+    fi
     [[ -n $first ]] || first=$s
     # shellcheck disable=SC2086
     check "$s: installs $names" apt-get install -y --no-install-recommends --allow-downgrades -t trixie-backports $names
