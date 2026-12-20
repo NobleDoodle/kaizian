@@ -364,6 +364,9 @@ desktop_system_tuning() {
     tune systemd/system/proc-sys-fs-binfmt_misc.mount.d/10-kaizian-conditions.conf
     # gpg's key servers, with a short connect timeout.
     tune gnupg/dirmngr.conf
+    # inotify: 1024 watchers per user instead of 128, which a desktop with a browser, an
+    # editor and the shell's own watchers ran out of (Settings' live refresh could not start).
+    tune sysctl.d/90-kaizian-file-watchers.conf
     # Login sessions need not wait for the network (systemd-user-sessions), and the firewall
     # loads before any interface comes up without holding sysinit (ufw): both full units,
     # since a drop-in cannot clear After= or Before=.
@@ -388,8 +391,9 @@ desktop_system_tuning() {
     # its handoff: Kaizian's is kaizian-splash-handoff and the measured shutdown shows one frame
     # between the desktop's cover and Plymouth's card); pam.d/greetd-greeter (upstream's greeter);
     # plymouth/plymouthd.conf (look_plymouth writes it); limine-entry-tool.d and intel_lpmd (no
-    # such packages). The sysctl, udev, tmpfiles, modprobe and NetworkManager files in etc/ are
-    # hardware and kernel tuning outside this step; ROADMAP 2B lists them for their own check.
+    # such packages). The other sysctl files and the udev, tmpfiles, modprobe and NetworkManager
+    # files in etc/ are hardware and kernel tuning outside this step; ROADMAP 2B lists them for
+    # their own check.
 }
 
 desktop_resolved() {

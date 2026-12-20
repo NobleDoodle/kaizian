@@ -765,8 +765,10 @@ QtObject {
 
   // The user's folder and, when it exists, Kaizian's packaged one (an apt upgrade rewrites it).
   property Process localPluginWatcher: Process {
+    // setpriv: the kernel ends the watcher when the shell goes, killed or not (the
+    // parent-death signal survives bash's exec of inotifywait).
     command: [
-      "bash", "-c",
+      "setpriv", "--pdeathsig", "TERM", "bash", "-c",
       "dirs=(); for d in \"$@\"; do [[ -n $d && -d $d ]] && dirs+=(\"$d\"); done; "
         + "exec inotifywait -m -r -q -e close_write,create,delete,move --format '%w%f' \"${dirs[@]}\"",
       "plugin-watcher", registry.pluginsDir, registry.systemPluginsDir

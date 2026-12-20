@@ -101,7 +101,9 @@ Item {
   }
   Process {
     id: modesWatch
-    command: ["inotifywait", "-mq", "-e", "close_write,moved_to,delete", root.workspaceModesDir]
+    // setpriv: a shell that is killed cannot stop its children, and a watcher left behind
+    // holds one of the user's 128 inotify instances until it hears an event it cannot deliver.
+    command: ["setpriv", "--pdeathsig", "TERM", "inotifywait", "-mq", "-e", "close_write,moved_to,delete", root.workspaceModesDir]
     stdout: SplitParser { onRead: function(_line) { modesTimer.restart() } }
   }
   Timer {
@@ -152,7 +154,8 @@ Item {
   }
   Process {
     id: aiWatch
-    command: ["inotifywait", "-mq", "-e", "create,delete,moved_to,moved_from", root.aiTogglesDir]
+    // setpriv, as for modesWatch: ended by the kernel when the shell goes.
+    command: ["setpriv", "--pdeathsig", "TERM", "inotifywait", "-mq", "-e", "create,delete,moved_to,moved_from", root.aiTogglesDir]
     stdout: SplitParser { onRead: function(_line) { aiTimer.restart() } }
   }
   Timer {
