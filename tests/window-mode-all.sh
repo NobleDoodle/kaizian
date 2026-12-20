@@ -119,7 +119,7 @@ local windows = {
   win("a", 1, false), win("b", 2, true, { "kaizian-mode-floated", "kaizian-floating-workspace" }),
   win("c", 2, true, { "kaizian-floating-workspace" }), win("d", 3, false),
 }
-local rules, layout, open_rules = {}, nil, {}
+local rules, layout, open_rules, raised, active = {}, nil, {}, {}, nil
 local function has(window, tag)
   for _, t in ipairs(window.tags) do if t == tag then return true end end
 end
@@ -135,6 +135,7 @@ hl = {
     end end,
     resize = function() return function() end end, move = function() return function() end end,
     center = function() return function() end end, fullscreen = function() return function() end end,
+    alter_zorder = function(a) return function() raised[#raised + 1] = a.window.address .. ":" .. a.mode end end,
   } },
   dispatch = function(f) f() end,
   get_windows = function(q)
@@ -148,6 +149,7 @@ hl = {
     for _, w in ipairs(windows) do if tostring(w.workspace.id) == id then r[#r + 1] = w end end
     return r
   end,
+  get_active_window = function() return active end,
   get_workspaces = function() return { { id = 1 }, { id = 2 }, { id = 3 }, { id = -98 } } end,
   workspace_rule = function(r) rules[r.workspace] = r.layout end,
   config = function(c) if c.general then layout = c.general.layout end end,
@@ -178,10 +180,16 @@ local function state()
     .. " | " .. tostring(layout) .. " | " .. table.concat(open, ",")
 end
 print("before " .. state())
+-- Chosen in a window that floats on its own account (Welcome): it is raised over the rest.
+active = windows[3]
 o.workspace_mode_all("floating")
 print("floating " .. state())
+print("raised " .. table.concat(raised, " "))
+-- A tiled active window is left as it is.
+active, raised = windows[4], {}
 o.workspace_mode_all("scrolling")
 print("scrolling " .. state())
+print("raised-tiled " .. table.concat(raised, " "))
 print("bad " .. tostring(pcall(o.workspace_mode_all, "sideways")))
 LUA
 )
@@ -191,6 +199,8 @@ LUA
     "aFc bFc cF dFc | FFFFF | 1=nil 2=nil 3=scrolling 4=scrolling | dwindle | r[1-2147483647]" "$(line floating)"
   is "all scrolling: every open workspace and the closed one ruled, the mode's windows tiled, the window floating on its own still floats" \
     "aT bT cF dT | TTTTT | 1=scrolling 2=scrolling 3=scrolling 4=scrolling | scrolling | " "$(line scrolling)"
+  is "the active window stays on top of the windows floated around it" "c:top" "$(line raised)"
+  is "a tiled one is not raised" "" "$(line raised-tiled)"
   is "another mode is an error" false "$(line bad)"
 fi
 

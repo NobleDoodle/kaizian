@@ -525,6 +525,13 @@ function o.workspace_mode_all(mode)
 
   arrange(hl.get_windows())
   sync_open_rules()
+
+  -- The window the mode was chosen in (Welcome) would end up under the ones just floated
+  -- around it: it stays on top.
+  local active = hl.get_active_window()
+  if active and active.floating then
+    hl.dispatch(hl.dsp.window.alter_zorder({ window = active, mode = "top" }))
+  end
 end
 
 -- Runs once every saved mode has loaded. A reload is a fresh start on this side
