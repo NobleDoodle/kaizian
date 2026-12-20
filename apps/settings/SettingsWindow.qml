@@ -947,6 +947,18 @@ Item {
 
   function setTmux(key, value) { run(["tmux", "set", key, String(value)]) }
 
+  // Window zones (Settings > Windows > Zones): kaizian-zones' own settings,
+  // written through `set zones:<name>` so they can be put back like the rest.
+  readonly property var zones: state.zones !== undefined ? state.zones : ({})
+  readonly property var zonesValues: zones.values !== undefined ? zones.values : ({})
+
+  function zonesValue(key, fallback) {
+    var value = zonesValues ? zonesValues[key] : undefined
+    return value === undefined || value === null ? fallback : value
+  }
+
+  function setZones(key, value) { set("zones:" + key, Array.isArray(value) ? value.join(",") : value) }
+
   readonly property var nvim: state.nvim !== undefined ? state.nvim : ({})
   readonly property var nvimValues: nvim.values !== undefined ? nvim.values : ({})
 
@@ -1603,6 +1615,7 @@ Item {
     if (name.indexOf("monitor") === 0) return ["monitors", "hyprChanged"]
     if (name.indexOf("herdr:") === 0) return ["herdr", "hyprChanged"]
     if (name.indexOf("tmux:") === 0) return ["tmux", "hyprChanged"]
+    if (name.indexOf("zones:") === 0) return ["zones", "hyprChanged"]
     if (name.indexOf("nvim:") === 0) return ["nvim", "hyprChanged"]
     if (name === "font") return ["font", "hyprChanged"]
     if (name === "text-scale") return ["textScale", "hyprChanged"]

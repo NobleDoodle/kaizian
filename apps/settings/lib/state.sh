@@ -221,6 +221,7 @@ state_slice() {
     datetime) jq -cn --argjson v "$(datetime_state)" '{ datetime: $v }' ;;
     herdr) jq -cn --argjson v "$(herdr_state)" '{ herdr: $v }' ;;
     tmux) jq -cn --argjson v "$(tmux_state)" '{ tmux: $v }' ;;
+    zones) jq -cn --argjson v "$(zones_state)" '{ zones: $v }' ;;
     nvim) jq -cn --argjson v "$(nvim_state)" '{ nvim: $v }' ;;
     bindings) jq -cn --argjson v "$(bindings_state)" '{ bindings: $v }' ;;
     workspaces) jq -cn --argjson v "$(workspaces_state)" '{ workspaces: $v }' ;;
@@ -328,6 +329,7 @@ state() {
   par_run datetime datetime_state
   par_run herdr herdr_state
   par_run tmuxstate tmux_state
+  par_run zonesstate zones_state
   par_run nvimstate nvim_state
   par_run bindings bindings_state
   par_run workspaces workspaces_state
@@ -369,6 +371,7 @@ state() {
   datetime=$(par_get datetime '{}')
   herdr=$(par_get herdr '{}')
   tmuxstate=$(par_get tmuxstate '{}')
+  zonesstate=$(par_get zonesstate '{}')
   nvimstate=$(par_get nvimstate '{}')
   bindings=$(par_get bindings '{}')
   workspaces=$(par_get workspaces '{}')
@@ -431,6 +434,7 @@ state() {
     --argjson groups "${groups:-{\}}" \
     --argjson herdr "${herdr:-{\}}" \
     --argjson tmux "${tmuxstate:-{\}}" \
+    --argjson zones "${zonesstate:-{\}}" \
     --argjson nvim "${nvimstate:-{\}}" \
     --argjson bindings "${bindings:-{\}}" \
     --argjson workspaces "${workspaces:-{\}}" \
@@ -466,6 +470,7 @@ state() {
       datetime: $datetime,
       herdr: $herdr,
       tmux: $tmux,
+      zones: $zones,
       nvim: $nvim,
       bindings: $bindings,
       workspaces: $workspaces,

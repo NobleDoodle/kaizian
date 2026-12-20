@@ -86,6 +86,7 @@ setting_current_prefixed() {
     tmux:*) jq -r --arg k "$name" '.values | if has($k) then .[$k] | tostring else empty end' <<<"$(tmux_state)" ;;
     nvim:*) jq -r --arg k "$name" '.values | if has($k) then .[$k] | tostring else empty end' <<<"$(nvim_state)" ;;
     herdr:*) jq -r --arg k "$name" '.values | if has($k) then .[$k] | tostring else empty end' <<<"$(herdr_state)" ;;
+    zones:*) zones_get "$name" ;;
     *) return 1 ;;
   esac
 }
@@ -94,7 +95,7 @@ setting_tracked() {
   setting_current "$1" >/dev/null 2>&1 && return 0
   case ${1:-} in
     monitor:*) [[ -n $(setting_current_prefixed "$1" 2>/dev/null) ]] && return 0 || return 1 ;;
-    tmux:*|nvim:*|herdr:*) return 0 ;;
+    tmux:*|nvim:*|herdr:*|zones:*) return 0 ;;
   esac
   return 1
 }
@@ -116,6 +117,7 @@ setting_write() {
     tmux:*) app_cmd tmux set "$name" "$value" ;;
     nvim:*) app_cmd nvim set "$name" "$value" ;;
     herdr:*) herdr_cmd set "$name" "$value" ;;
+    zones:*) zones_set "$name" "$value" ;;
     *) set_key_apply "$key" "$value" ;;
   esac
 }

@@ -269,6 +269,37 @@ is "off the bar: scratchpad windows read as on" "true" "$(om state bar | jq -r '
 is "off the bar: refused, the file untouched, and the page told" '1 {"bar":{"layout":{"left":[{"id":"kaizian.menu"}]}}} false' \
   "$(om set alttab-this-workspace true >/dev/null 2>&1; printf '%s ' "$?"; jq -c . "$sj" | tr -d '\n'; printf ' %s' "$(om state bar | jq -r '.bar.workspaces.onBar')")"
 
+echo "== Windows > Zones: kaizian-zones' own settings, through kaizian-zones settings"
+ln -sf "$APP/../../bin/kaizian-zones" "$T/bin/kaizian-zones"
+zj="$T/home/.config/kaizian/zones.json"
+is "the defaults, and no floating workspace yet" "false true 10 7" \
+  "$(om state zones | jq -r '.zones | [.floatingInUse, .values.keys, .values.edgeWidth, (.values.layouts | length)] | map(tostring) | join(" ")')"
+mkdir -p "$T/home/.local/state/kaizian/workspace-layouts"
+echo 'o.workspace_mode({ workspace = "2", mode = "floating" })' >"$T/home/.local/state/kaizian/workspace-layouts/2.lua"
+is "a workspace in Floating mode is seen" "true" "$(om state zones | jq -r '.zones.floatingInUse')"
+om set zones:keys false >/dev/null 2>&1
+is "keys off: written to zones.json, read back, and marked changed" '{"keys":false} false true' \
+  "$(jq -c . "$zj" | tr -d '\n'; printf ' %s %s' "$(om state zones | jq -r '.zones.values.keys')" "$(om state hyprChanged | jq -r '.hyprChanged | index("zones:keys") != null')")"
+om reset zones:keys >/dev/null 2>&1
+is "reset: back to on, and no longer changed" '{} false' \
+  "$(jq -c . "$zj" | tr -d '\n'; printf ' %s' "$(om state hyprChanged | jq -r '.hyprChanged | index("zones:keys") != null')")"
+om set zones:layouts quarters,halves >/dev/null 2>&1
+is "layouts: a list, kept in the picker's order" '["halves","quarters"]' "$(om state zones | jq -c '.zones.values.layouts')"
+om reset zones:layouts >/dev/null 2>&1
+is "and put back" "7" "$(om state zones | jq -r '.zones.values.layouts | length')"
+for k in edgeWidth:99 hoverDelay:5 layouts:nonsense offer:maybe colour:red; do
+  om set "zones:${k%%:*}" "${k#*:}" >/dev/null 2>"$T/err"; rc=$?
+  is "zones:${k%%:*} ${k#*:} is refused with kaizian-zones' reason, the file untouched" "1 {} yes" \
+    "$rc $(jq -c . "$zj") $(grep -q "kaizian-zones:" "$T/err" && echo no || echo yes)"
+done
+for k in edges:false preview:false edgeWidth:24 offer:false hover:false hoverDelay:800; do
+  om set "zones:${k%%:*}" "${k#*:}" >/dev/null 2>&1
+done
+is "every switch and number lands in zones.json" '{"edges":false,"preview":false,"edgeWidth":24,"offer":false,"hover":false,"hoverDelay":800}' "$(jq -c . "$zj")"
+for k in edges preview edgeWidth offer hover hoverDelay; do om reset "zones:$k" >/dev/null 2>&1; done
+is "and each reset puts its own back" "{} []" \
+  "$(jq -c . "$zj") $(om state hyprChanged | jq -c '[.hyprChanged[] | select(startswith("zones:"))]')"
+
 echo "== Bar look: transparent, gradient or solid, read from shell.json and set through kaizian bar"
 sj="$T/home/.config/kaizian/shell.json"
 echo '{"bar":{"background":"none"},"appearance":{"gradient":true}}' >"$sj"
