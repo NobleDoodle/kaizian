@@ -182,11 +182,8 @@ sed -i -e '/^insmod play$/d' -e '/^play /d' config/bootloaders/grub-pc/config.cf
 cp "$REPO/iso/grub/grub.cfg" "$REPO/iso/grub/splash.png" config/bootloaders/grub-pc/
 cp "$REPO/iso/grub/theme.txt" config/bootloaders/grub-pc/live-theme/theme.txt
 
-# Live session identity, applied after the packages so base-files can't put Debian's back.
-after=config/includes.chroot_after_packages   # the only includes dir live-build allows alongside packages
-mkdir -p "$after/etc" "$after/usr/lib"
-printf 'Kaizian live \\n \\l\n\n' > "$after/etc/issue"
-printf 'PRETTY_NAME="Kaizian live"\nNAME="Kaizian"\nID=kaizian\nID_LIKE=debian\nVERSION_CODENAME=%s\n' "$SUITE" > "$after/usr/lib/os-release"
+# The live system keeps Debian's os-release and issue, as an installed one does (Kaizian is the
+# desktop, not the OS: chroot/system.sh, system_identity).
 
 # The installer itself, the launcher, and root autologin on tty1.
 inc=config/includes.chroot_after_packages

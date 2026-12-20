@@ -32,7 +32,7 @@ import sys
 import time
 
 CONFIG = "/etc/greetd/config.toml"
-SESSION = ["systemd-cat", "--identifier=kaizian-session", "uwsm", "start", "hyprland.desktop"]
+SESSION = ["systemd-cat", "--identifier=kaizian-session", "uwsm", "start", "-D", "Kaizian:Hyprland", "hyprland.desktop"]
 WRONG = "Incorrect password, try again"
 
 

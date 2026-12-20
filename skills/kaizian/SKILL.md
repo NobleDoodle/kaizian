@@ -238,7 +238,7 @@ kaizian refresh hyprland
 
 ```bash
 kaizian update                             # Full system update (apt, snapshots, migrations)
-grep -E '^(NAME|VERSION)=' /etc/os-release # Kaizian version
+kaizian-version                            # Kaizian version (the OS reports as Debian 13)
 kaizian-debug --no-sudo --print # Debug info (ALWAYS use these flags)
 kaizian system lock             # Lock screen
 kaizian system shutdown         # Shutdown

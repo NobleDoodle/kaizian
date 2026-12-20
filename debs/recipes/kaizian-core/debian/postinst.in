@@ -5,6 +5,16 @@ if [ "$1" = configure ]; then
     # Chromium browsers read ~/.config/<browser>-flags.conf: wrap the ones installed now; the
     # apt hook (80kaizian-browser-wrap) wraps later ones after every apt run.
     /usr/sbin/kaizian-browser-wrap --all || echo "kaizian-core: kaizian-browser-wrap failed" >&2
+    # The system reports as Debian 13 (Kaizian is the desktop): images before that diverted
+    # base-files' os-release and issue files aside and wrote Kaizian's. Put Debian's back.
+    for f in /usr/lib/os-release /etc/issue /etc/issue.net; do
+        if [ "$(dpkg-divert --listpackage "$f")" = LOCAL ] &&
+            [ "$(dpkg-divert --truename "$f")" = "$f.base-files" ] && [ -e "$f.base-files" ]; then
+            rm -f "$f"
+            dpkg-divert --local --rename --remove "$f" >/dev/null
+        fi
+    done
+    [ -e /etc/os-release ] || ln -s ../usr/lib/os-release /etc/os-release
     if [ -z "$2" ]; then
 #KAIZIAN_UNITS#
         :

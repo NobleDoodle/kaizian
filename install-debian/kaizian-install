@@ -415,7 +415,7 @@ make_plan() {
     else
         step "Boot: $boot (the boot loader, ${BOOTLOADER:-none}, and the initramfs are left as they are)"
     fi
-    step "OS identity: Kaizian, ID_LIKE=debian (system_identity diverts os-release); services (system_services$( [[ $splash == off ]] && echo "; kaizian-art off: it draws the Plymouth splash, left out"))"
+    step "OS identity: Debian's, Kaizian as the desktop (system_identity records Kaizian's version); services (system_services$( [[ $splash == off ]] && echo "; kaizian-art off: it draws the Plymouth splash, left out"))"
     local signin="greetd on tty1 (system_greetd)"
     [[ $DM != none && $DM != greetd ]] && signin+=", $DM disabled"
     [[ $AUTOLOGIN == yes ]] && signin+=", first sign-in automatic for ${users[0]}" || signin+=", no automatic sign-in"
@@ -673,13 +673,13 @@ run_signin() {
         echo "vt = 1"
         echo
         echo "[default_session]"
-        echo "command = \"agreety --cmd 'systemd-cat --identifier=kaizian-session uwsm start hyprland.desktop'\""
+        echo "command = \"agreety --cmd 'systemd-cat --identifier=kaizian-session uwsm start -D Kaizian:Hyprland hyprland.desktop'\""
         echo "user = \"$greeter\""
         if [[ $AUTOLOGIN == yes ]]; then
             echo
             echo "# Behind the disk password, the owner is signed in once at boot."
             echo "[initial_session]"
-            echo "command = \"systemd-cat --identifier=kaizian-session uwsm start hyprland.desktop\""
+            echo "command = \"systemd-cat --identifier=kaizian-session uwsm start -D Kaizian:Hyprland hyprland.desktop\""
             echo "user = \"${users[0]}\""
         fi
     } > /etc/greetd/config.toml

@@ -161,6 +161,9 @@ hl.config({
     disable_splash_rendering = true,
     background_color = "rgb(" .. hold_color .. ")",
     disable_scale_notification = true,
+    -- The desktop names are Kaizian:Hyprland (envs.lua, the login's PAM environment): not the
+    -- "externally managed XDG environment" Hyprland would otherwise warn about at every start.
+    disable_xdg_env_checks = true,
     focus_on_activate = true,
     anr_missed_pings = 3,
     on_focus_under_fullscreen = 1,

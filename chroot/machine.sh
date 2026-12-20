@@ -135,7 +135,7 @@ user = "root"
 
 # The session's output goes to the journal, not onto the console under the desktop.
 [initial_session]
-command = "systemd-cat --identifier=kaizian-session uwsm start hyprland.desktop"
+command = "systemd-cat --identifier=kaizian-session uwsm start -D Kaizian:Hyprland hyprland.desktop"
 user = "$USERNAME"
 EOF
 

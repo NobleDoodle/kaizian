@@ -183,8 +183,9 @@ package's version. Installing from the ISO copies that image to disk, offline.
 
 Not harvested, because they need a real machine, a vendor's binary, or the network at install:
 the Debian package set itself (kaizian-desktop's Depends), kernel, firmware, NVIDIA, initramfs
-settings, Plymouth's packages, OS identity (`os-release` diversion, `/etc/kaizian/version`,
-`/etc/kaizian/image`), the Kaizian apt source and channel, vendor repositories other than Brave's
+settings, Plymouth's packages, Kaizian's version and image markers (`/etc/kaizian/version`,
+`/etc/kaizian/image`; the OS identity stays Debian's, and `kaizian-core`'s postinst undoes the
+os-release diversion earlier images made), the Kaizian apt source and channel, vendor repositories other than Brave's
 (mise, Mozilla, Flathub), LocalSend's vendor `.deb`, the extras (2E packages), dictation (Voxtype
 and its model), Brave Origin itself and its first-run profile with Dark Reader,
 systemd-resolved, `look_recommends`. Per machine (`chroot/machine.sh`): greetd's `config.toml`,

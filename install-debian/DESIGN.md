@@ -208,7 +208,7 @@ package the ISO installs and an install on Debian leaves out. Until then the alp
 | **NVIDIA** | Hyprland on nouveau is slow; DKMS modules need signing under Secure Boot | note; driver left out until `machine_gpu` exists |
 | **Existing homes** | `/etc/skel` carries Kaizian's Hyprland, shell and app configs | merged: a file that differs is kept as `*.pre-kaizian-<time>`; the login shell is not changed (`kaizian default shell`) |
 | **Privileges** | the `wheel` group gets passwordless sudo rules for menu actions | `wheel` only for accounts already in `sudo` |
-| **OS identity** | `system_identity` makes `ID=kaizian` (`ID_LIKE=debian`); tools that check `ID=debian` see Kaizian | as the ISO does; Debian's file stays as `os-release.base-files` |
+| **OS identity** | Debian's own: `system_identity` only records Kaizian's version in `/etc/kaizian/version`; Kaizian is the desktop (`XDG_CURRENT_DESKTOP=Kaizian:Hyprland`) | as the ISO does since 2026-12-20; earlier runs diverted os-release, which `kaizian-core`'s postinst and the uninstall put back |
 | **Downloads** | no `out/debs` or extras on the machine: pieces are missing | notes in the report |
 
 ## 6. Test Plan

@@ -346,31 +346,15 @@ system_snapper() {
     echo 'DISABLE_APT_SNAPSHOT="yes"' >> /etc/default/snapper
 }
 
-# OS identity: Kaizian. os-release and issue belong to base-files, so they are diverted:
-# a base-files upgrade then writes its copies aside instead of over ours. ID_LIKE and
-# VERSION_CODENAME stay, because apt-based tools and third-party repositories read them.
+# OS identity: Debian's. os-release and issue stay base-files' own, so the system reports as
+# Debian 13 to everything that asks (fetch tools, browsers' about pages, vendor install scripts
+# that check ID=debian), as it will when Kaizian is installed on an existing Debian. Kaizian names
+# itself as the desktop instead (XDG_CURRENT_DESKTOP=Kaizian:Hyprland, from the login's PAM
+# environment) and keeps its own version in /etc/kaizian/version.
 system_identity() {
-    local f codename
-    log "Setting the OS identity..."
-    for f in /usr/lib/os-release /etc/issue /etc/issue.net; do
-        dpkg-divert --local --rename --divert "$f.base-files" --add "$f" >/dev/null
-    done
-    codename=$(. /usr/lib/os-release.base-files && echo "${VERSION_CODENAME:-$SUITE}")
-    cat > /usr/lib/os-release <<OSREL
-PRETTY_NAME="Kaizian"
-NAME="Kaizian"
-ID=kaizian
-ID_LIKE=debian
-VERSION="0.1"
-VERSION_ID="0.1"
-VERSION_CODENAME=$codename
-ANSI_COLOR="38;2;250;73;225"
-LOGO=kaizian
-OSREL
-    ln -sf ../usr/lib/os-release /etc/os-release
+    log "Recording Kaizian's version (the OS identity stays Debian's)..."
+    install -d /etc/kaizian
     echo "$KAIZIAN_VERSION" > /etc/kaizian/version
-    printf 'Kaizian \\n \\l\n\n' > /etc/issue
-    echo 'Kaizian' > /etc/issue.net
 }
 
 # Services enabled on every machine.

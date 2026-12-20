@@ -79,13 +79,6 @@
       "format": "{result}"
     },
     {
-      "type": "command",
-      "key": "│ ├󰘬",
-      "keyColor": "blue",
-      "text": "kaizian-version-branch",
-      "format": "{result}"
-    },
-    {
       "type": "title",
       "key": "│ ├󰟀",
       "keyColor": "blue",
@@ -102,9 +95,18 @@
       "keyColor": "blue"
     },
     {
-      "type": "de",
+      "type": "command",
       "key": " DE",
-      "keyColor": "blue"
+      "keyColor": "blue",
+      "text": "v=$(kaizian-version 2>/dev/null); echo \"Kaizian${v:+ $v}\"",
+      "format": "{result}"
+    },
+    {
+      "type": "command",
+      "key": "│ ├󰘬",
+      "keyColor": "blue",
+      "text": "kaizian-version-branch",
+      "format": "{result}"
     },
     {
       "type": "packages",

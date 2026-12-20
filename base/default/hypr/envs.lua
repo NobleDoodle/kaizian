@@ -18,8 +18,9 @@ hl.env("OZONE_PLATFORM", "wayland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 
 -- Allow better support for screen sharing (Google Meet, Discord, etc).
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+-- Kaizian is the desktop, on Hyprland: the list keeps Hyprland for portals and OnlyShowIn.
+hl.env("XDG_CURRENT_DESKTOP", "Kaizian:Hyprland")
+hl.env("XDG_SESSION_DESKTOP", "Kaizian")
 
 -- Use XCompose file.
 hl.env("XCOMPOSEFILE", paths.home .. "/.XCompose")
