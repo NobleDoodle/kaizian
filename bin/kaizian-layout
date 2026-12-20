@@ -552,6 +552,7 @@ def cmd_state():
             "iconSize": str(bar.get("iconSize", "compact")).strip().lower() if str(bar.get("iconSize", "compact")).strip().lower() in ("compact", "medium", "large") else "compact",
         },
         "presets": [{"id": p["id"], "name": p["name"], "tagline": p["tagline"]} for p in PRESETS],
+        "titleBar": title_bar_state(),
     }
     print(json.dumps(doc))
 
@@ -674,6 +675,18 @@ def cmd_bar(field, value):
         print(f"kaizian-layout: unknown bar option '{field}'", file=sys.stderr)
         sys.exit(2)
     atomic_write_json(shell_path, shell)
+
+
+# Title bar buttons (Settings > Windows), owned by the title bar work: where they sit, how they
+# look and which are shown. `state` reports them, a saved layout keeps them and loading one puts
+# them back. Both take and give {"corner", "style", "buttons"}; missing or unknown keys are
+# ignored, and an empty dict changes nothing.
+def title_bar_state():
+    return {}
+
+
+def apply_title_bar(cfg):
+    return None
 
 
 def cmd_window_mode(mode):
