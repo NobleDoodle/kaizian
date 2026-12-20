@@ -458,14 +458,14 @@ is "the copy migration 0014 left is replaced" "kaizian-zones hover" "$(grep -o '
 echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
 is "a copy the account changed is left, with a note" "left as it is" "$(migrate16 | grep -o 'left as it is')"
 
-echo "== Migration 0018: the title bar file with the restore icon"
-migrate18() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0018.sh | bash' 2>&1); }
+echo "== Migration 0019: the title bar file with the restore icon"
+migrate19() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0019.sh | bash' 2>&1); }
 git -C "$REPO" show a510c2a:files/defaults/hypr/kaizian-titlebars.lua >"$m/home/.config/hypr/kaizian-titlebars.lua"
-migrate18 >/dev/null
+migrate19 >/dev/null
 is "the copy migration 0016 left is replaced" "icon_maximized" "$(grep -o 'icon_maximized' "$m/home/.config/hypr/kaizian-titlebars.lua" | head -1)"
 is "and is now the one new accounts get" "same" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same)"
 echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
-is "a copy the account changed is left, with a note" "left as it is" "$(migrate18 | grep -o 'left as it is')"
+is "a copy the account changed is left, with a note" "left as it is" "$(migrate19 | grep -o 'left as it is')"
 
 echo "== default/hypr/zones.lua"
 if command -v lua >/dev/null; then

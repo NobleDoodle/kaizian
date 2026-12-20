@@ -3,7 +3,9 @@ echo "Title bars: the maximize button shows restore while a window is maximized"
 # max zone of kaizian-zones, or Hyprland's own maximize); ~/.config/hypr/kaizian-titlebars.lua
 # gives the maximize button two overlapping squares there, in each style. A copy that is still
 # one Kaizian shipped is replaced with the new one (the one new accounts get); a copy the account
-# changed is left as it is, with a note. Shipped: every version before this one.
+# changed is left as it is, with a note. Shipped: every version before this one, among them
+# what 0015 and 0016 leave, so that 0015, 0016 then 0019 end with all three changes (circles in
+# the theme's tones, the hover on maximize, the restore icon) whichever copy an account had.
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
 file=$config_home/hypr/kaizian-titlebars.lua
 new=/etc/skel/.config/hypr/kaizian-titlebars.lua
