@@ -559,6 +559,57 @@ is "useBoot and setBootResync go through, the service's own calls do not" "useBo
   "$(paste -sd'|' "$T/lock-calls")"
 stub kaizian-shell 'exit 1'
 
+echo "== Watches end with the window"
+# The window starts each watch as `setpriv --pdeathsig TERM bash omacontrol <x> watch`
+# (watchCommand in SettingsWindow.qml); here a bash stands in for the window. What the
+# watches start is stubbed by a sleep that would outlive the test: pactl subscribe, gdbus
+# monitor, inotifywait. Every process of the watch's tree must be gone once the window is
+# killed (SIGKILL), once the window closes it (TERM to the helper), and, a little later,
+# once the helper itself is killed with SIGKILL, which no trap hears.
+mkdir -p "$T/watchbin"
+for s in pactl gdbus inotifywait; do
+  printf '#!/bin/bash\ncase "$1" in subscribe | monitor | -q | -mq) exec sleep 600 ;; esac\nexit 1\n' >"$T/watchbin/$s"
+done
+printf '#!/bin/bash\nexit 1\n' >"$T/watchbin/powerprofilesctl"
+chmod +x "$T/watchbin"/*
+tree_of() { local child; for child in $(pgrep -P "$1"); do echo "$child"; tree_of "$child"; done; }
+alive() { local pid n=0; for pid in $1; do kill -0 "$pid" 2>/dev/null && n=$((n + 1)); done; echo "$n"; }
+watch_env=(env -i PATH="$T/watchbin:$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run"
+  LANG=C.UTF-8 KAIZIAN_PATH="$T/kaizian")
+mkdir -p "$T/home/.config/kaizian" "$T/home/.local/state/kaizian"
+# <watch> <how the window goes: kill-window | close | kill-helper>: how many of its processes are left.
+watch_left() {
+  local window helper pids
+  "${watch_env[@]}" bash -c 'setpriv --pdeathsig TERM "$@" >/dev/null 2>&1 & wait' _ bash "$APP/bin/omacontrol" "$1" watch 2>/dev/null &
+  window=$!
+  sleep 1.5
+  helper=$(pgrep -P "$window" | head -n1)
+  pids="$helper $(tree_of "$helper")"
+  case $2 in
+    kill-window) kill -KILL "$window"; sleep 1 ;;
+    close) kill -TERM "$helper"; sleep 1 ;;
+    kill-helper) kill -KILL "$helper"; sleep 3.5 ;;
+  esac
+  wait "$window" 2>/dev/null
+  echo "$(wc -w <<<"$pids") $(alive "$pids")"
+}
+# The window's half, which needs a display to run: every watch goes through watchCommand,
+# and watchCommand starts it under the parent-death signal.
+is "the window starts its watches through watchCommand" "0 3" \
+  "$(grep -cE 'helperPath, "[a-z]+", "watch"' "$APP/SettingsWindow.qml") $(grep -c 'command: root.watchCommand("[a-z]*")' "$APP/SettingsWindow.qml")"
+is "and watchCommand under setpriv --pdeathsig TERM" 1 \
+  "$(grep -c 'return \["setpriv", "--pdeathsig", "TERM", "bash", root.helperPath, name, "watch"\]' "$APP/SettingsWindow.qml")"
+if command -v setpriv >/dev/null 2>&1; then
+  for w in state audio power; do
+    for how in kill-window close kill-helper; do
+      read -r started left <<<"$(watch_left "$w" "$how")"
+      is "$w watch, $how: its $started processes are gone" "0" "$left"
+    done
+  done
+else
+  echo "skip  setpriv is not installed"
+fi
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086

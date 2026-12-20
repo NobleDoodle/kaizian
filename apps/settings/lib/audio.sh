@@ -89,8 +89,15 @@ audio_watch() {
   command -v pactl >/dev/null 2>&1 || { echo '{"available": false}'; return; }
 
   audio_state
-  pactl subscribe 2>/dev/null \
-    | grep --line-buffered -E "on (sink|source|server)" \
+  local reader=$$
+  {
+    pactl subscribe 2>/dev/null &
+    local subscribe=$!
+    trap 'kill "$subscribe" 2>/dev/null' EXIT
+    # pactl notices nothing until its next event, which may be hours off: the reader
+    # (this helper) is watched instead, as state_watch and power_watch do.
+    while sleep 2; kill -0 "$reader" 2>/dev/null && kill -0 "$subscribe" 2>/dev/null; do :; done
+  } | grep --line-buffered -E "on (sink|source|server)" \
     | while read -r _; do
         # A single key press emits several events; draining the burst first
         # means one state read per change rather than four.
@@ -128,7 +135,7 @@ audio_cmd() {
 
   case $action in
     state) audio_state ;;
-    watch) audio_watch ;;
+    watch) watch_run audio_watch ;;
     default)
       [[ -n $value ]] || die "no device given"
       pactl "set-default-$device" "$value" >/dev/null 2>&1 || die "could not switch to that device"
