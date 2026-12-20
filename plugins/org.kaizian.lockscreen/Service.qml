@@ -402,6 +402,37 @@ Item {
     return true
   }
 
+  // Lockscreen Settings' card size, from its zoom slider: the width in pixels
+  // a design's card aims for. 0 is the smallest, the most columns that fit (up
+  // to three). The window turns it into columns as it is resized. Saved on the
+  // plugin entry as `explorerZoom`.
+  property int explorerZoomOverride: -1
+  readonly property int configuredExplorerZoom: {
+    var cfg = root.settingsConfig
+    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i]
+      if (!entry || String(entry.id || "") !== pluginId) continue
+      var n = Math.round(Number(entry.explorerZoom))
+      return isFinite(n) && n > 0 ? Math.min(n, 4000) : 0
+    }
+    return 0
+  }
+  readonly property int explorerZoom: explorerZoomOverride >= 0 ? explorerZoomOverride : configuredExplorerZoom
+
+  function setExplorerZoom(value) {
+    var n = Math.round(Number(value))
+    if (!isFinite(n) || n < 0 || n > 4000) return false
+    if (n === root.explorerZoom) return true
+    explorerZoomOverride = n
+    if (shell && typeof shell.updateEntryInline === "function") {
+      var current = pluginEntry()
+      current.explorerZoom = n
+      writeEntry(current)
+    }
+    return true
+  }
+
   // The side panel's first-open tour has been through, or skipped. Saved on
   // the plugin entry as `tourSeen`, so it shows once per install.
   property int tourSeenOverride: -1
@@ -4800,6 +4831,7 @@ echo "$out"
       readonly property int ownerMessageMaxLength: root.ownerMessageMaxLength
       readonly property bool awayReport: root.awayReport
       readonly property string openAs: root.openAs
+      readonly property int explorerZoom: root.explorerZoom
       readonly property bool barIconShown: root.barIconShown
       readonly property bool tourSeen: root.tourSeen
       readonly property bool lockOnKeyRemoval: root.lockOnKeyRemoval
@@ -4907,6 +4939,7 @@ echo "$out"
       function setOwnerMessage(value) { return root.setOwnerMessage(value) }
       function setAwayReport(value) { return root.setAwayReport(value) }
       function setOpenAs(value) { return root.setOpenAs(value) }
+      function setExplorerZoom(value) { return root.setExplorerZoom(value) }
       function setBarIcon(value) { return root.setBarIcon(value) }
       function setTourSeen(value) { return root.setTourSeen(value) }
       function setLockOnKeyRemoval(value) { return root.setLockOnKeyRemoval(value) }

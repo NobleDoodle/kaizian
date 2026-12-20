@@ -35,7 +35,10 @@ kaizian-shell lock status           # everything the lock screen knows, as JSON
 ```
 
 In the explorer, `?` lists every key it takes; `O` switches between Lockscreen Settings and the side
-panel, on the same design. The settings are saved on this plugin's entry
+panel, on the same design. The window is laid out as Settings is, and follows its size: up to three
+columns of designs (the size slider in the key bar, or Ctrl with + and - or the wheel, sets how big
+they are), and where it is narrow the preview column and then the page rail fold to tabs at its
+edges (`[` and `]` bring them in). The settings are saved on this plugin's entry
 in `~/.config/kaizian/shell.json`, with a copy in `~/.config/kaizian/lockscreen.json`.
 
 ## Sign-in methods
