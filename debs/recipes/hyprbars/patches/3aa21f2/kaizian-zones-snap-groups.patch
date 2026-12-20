@@ -217,10 +217,10 @@ index 0000000..4078f6d
 +}
 diff --git i/hyprbars/snapGroups.cpp w/hyprbars/snapGroups.cpp
 new file mode 100644
-index 0000000..efbc375
+index 0000000..8bdacdd
 --- /dev/null
 +++ w/hyprbars/snapGroups.cpp
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,215 @@
 +// Kaizian: snap groups (kaizian-zones). Windows snapped side by side on a floating workspace
 +// share kaizian-zone-group-<id>; a press with the left button on the edge between two of them
 +// (the gap, where Hyprland would start a corner resize of one) is taken here instead, and the
@@ -372,11 +372,19 @@ index 0000000..efbc375
 +    void end() {
 +        Cursor::overrideController->unsetOverride(Cursor::CURSOR_OVERRIDE_SPECIAL_ACTION);
 +        g_drag.active = false;
-+        if (g_drag.shift == 0)
++        if (g_drag.shift == 0) {
++            if (g_layoutManager->dragController()->target())
++                g_pKeybindManager->changeMouseBindMode(MBIND_INVALID);
 +            return;
++        }
 +
 +        auto boxes = g_drag.start;
 +        SnapGroups::applyShift(boxes, g_drag.line, g_drag.shift);
++        // Whatever drag Hyprland may have begun meanwhile ends here, and the windows are where
++        // the edge left them.
++        if (g_layoutManager->dragController()->target())
++            g_pKeybindManager->changeMouseBindMode(MBIND_INVALID);
++        place(boxes);
 +        std::vector<size_t> moved = g_drag.line.before;
 +        moved.insert(moved.end(), g_drag.line.after.begin(), g_drag.line.after.end());
 +        for (size_t i : moved) {
@@ -401,15 +409,16 @@ index 0000000..efbc375
 +
 +void SnapGroups::init() {
 +    g_buttonListener = Event::bus()->m_events.input.mouse.button.listen([](IPointer::SButtonEvent e, Event::SCallbackInfo& info) {
-+        if (e.button != BTN_LEFT)
-+            return;
-+        if (e.state == WL_POINTER_BUTTON_STATE_PRESSED) {
-+            if (!g_drag.active && begin())
-+                info.cancelled = true;
-+        } else if (g_drag.active) {
-+            end();
++        if (g_drag.active) {
++            // Every button is the drag's while it runs: a press Hyprland saw now would start its
++            // own border resize of the window under the pointer, applied at the next motion.
 +            info.cancelled = true;
++            if (e.button == BTN_LEFT && e.state == WL_POINTER_BUTTON_STATE_RELEASED)
++                end();
++            return;
 +        }
++        if (e.button == BTN_LEFT && e.state == WL_POINTER_BUTTON_STATE_PRESSED && begin())
++            info.cancelled = true;
 +    });
 +    g_moveListener = Event::bus()->m_events.input.mouse.move.listen([](Vector2D, Event::SCallbackInfo& info) {
 +        if (!g_drag.active)
