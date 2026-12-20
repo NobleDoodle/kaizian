@@ -190,6 +190,15 @@ set_key_apply() {
     title-bar-buttons)
       [[ $value == right || $value == left ]] || die "'$value' is not right or left"
       extras_set title-bar-buttons "$value" right ;;
+    title-bar-style)
+      [[ $value =~ ^(kaizian|circles|gnome)$ ]] || die "'$value' is not kaizian, circles or gnome"
+      extras_set title-bar-style "$value" kaizian ;;
+    title-bar-close | title-bar-minimize | title-bar-maximize | title-bar-tile)
+      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      extras_set "$key" "$value" "$(extras_default "$key")" ;;
+    title-bar-title-align)
+      [[ $value == center || $value == left ]] || die "'$value' is not center or left"
+      extras_set title-bar-title-align "$value" center ;;
     theme) [[ -n $value ]] || die "no theme given"; kaizian-theme-set "$value" ;;
     font) [[ -n $value ]] || die "no font given"; kaizian font set "$value" ;;
     text-scale) [[ -n $value ]] || die "no text size given"; kaizian display text size "$value" ;;

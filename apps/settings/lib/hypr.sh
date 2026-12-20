@@ -681,7 +681,7 @@ kaizian_animations() {
 }
 
 #
-# The title bars' three go to kaizian-titlebars.lua, which is loaded later and
+# The title bars' settings go to kaizian-titlebars.lua, which is loaded later and
 # reads them from this table. A default is left out: that file knows it.
 TITLE_BAR_PLUGIN=/usr/lib/x86_64-linux-gnu/hyprland/plugins/hyprbars.so
 title_bars_installed() { [[ -f $TITLE_BAR_PLUGIN ]] && echo true || echo false; }
@@ -693,6 +693,10 @@ extras_default() {
     title-bars) echo floating ;;
     title-bar-height) echo 30 ;;
     title-bar-buttons) echo right ;;
+    title-bar-style) echo kaizian ;;
+    title-bar-close | title-bar-minimize | title-bar-maximize) echo true ;;
+    title-bar-tile) echo false ;;
+    title-bar-title-align) echo center ;;
     workspace-swipe-reversed) echo false ;;
     *) return 1 ;;
   esac
@@ -703,12 +707,45 @@ render_title_bars_lua() {
   lua=$(jq -r '.extras // {}
     | [ (.["title-bars"] // empty | "show = " + @json),
         (.["title-bar-height"] // empty | "height = " + tostring),
-        (.["title-bar-buttons"] // empty | "buttons = " + @json) ]
+        (.["title-bar-buttons"] // empty | "buttons = " + @json),
+        (.["title-bar-style"] // empty | "style = " + @json),
+        (.["title-bar-close"] // empty | "close = " + tostring),
+        (.["title-bar-minimize"] // empty | "minimize = " + tostring),
+        (.["title-bar-maximize"] // empty | "maximize = " + tostring),
+        (.["title-bar-tile"] // empty | "tile = " + tostring),
+        (.["title-bar-title-align"] // empty | "title = " + @json) ]
     | if length > 0 then "kaizian_titlebars = { " + join(", ") + " }" else empty end' <<<"$(read_store)")
   [[ -n $lua ]] || return 0
   echo ""
   echo "-- Title bars, for kaizian-titlebars.lua."
   echo "$lua"
+}
+
+# The current theme's colors as kaizian-titlebars.lua picks them, for the preview on
+# Settings > Windows: the bar's background and title from [bar] in shell.toml or else the
+# palette, and the round buttons' red, yellow, green and blue, each with its Base16 slot and
+# then a stock color as the fallback. Every value is #rrggbb.
+title_bar_colors() {
+  local theme=${TITLE_BAR_THEME_DIR:-$HOME_DIR/.local/state/kaizian/current/theme}
+  {
+    [[ -r $theme/colors.toml ]] && sed -nE 's/^[[:space:]]*([A-Za-z0-9_-]+)[[:space:]]*=[[:space:]]*"#([0-9A-Fa-f]{6})".*/palette \1 \2/p' "$theme/colors.toml"
+    [[ -r $theme/shell.toml ]] && awk '
+      /^[[:space:]]*\[/ { section = $0; gsub(/[][[:space:]]/, "", section); next }
+      section == "bar" && match($0, /^[[:space:]]*[A-Za-z0-9_-]+[[:space:]]*=[[:space:]]*"#[0-9A-Fa-f]{6}/) {
+        line = substr($0, RSTART, RLENGTH); key = line; sub(/[[:space:]]*=.*/, "", key); gsub(/[[:space:]]/, "", key)
+        print "bar", key, substr(line, length(line) - 5)
+      }' "$theme/shell.toml"
+  } | jq -R -s -c '
+    [split("\n")[] | select(length > 0) | split(" ")] as $rows
+    | ([$rows[] | select(.[0] == "palette") | {(.[1]): .[2]}] | add // {}) as $p
+    | ([$rows[] | select(.[0] == "bar") | {(.[1]): .[2]}] | add // {}) as $b
+    | { background: ($b.background // $p.background // "150a1a"),
+        foreground: ($b.text // $p.foreground // "d9cee8"),
+        red: ($p.red // $p.color1 // "e5534b"),
+        yellow: ($p.yellow // $p.color3 // "e2b04a"),
+        green: ($p.green // $p.color2 // "57ab5a"),
+        blue: ($p.blue // $p.color4 // "539bf5") }
+    | map_values("#" + ascii_downcase)'
 }
 
 # Kaizian's horizontal swipes (default/hypr/gestures.lua) go the other way: three fingers

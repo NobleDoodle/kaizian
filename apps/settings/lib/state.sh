@@ -59,9 +59,20 @@ state_hypr() {
     --arg bars "$(extras_get title-bars floating)" \
     --argjson height "$(extras_get title-bar-height 30)" \
     --arg buttons "$(extras_get title-bar-buttons right)" \
+    --arg style "$(extras_get title-bar-style kaizian)" \
+    --argjson close "$(extras_get title-bar-close true)" \
+    --argjson minimize "$(extras_get title-bar-minimize true)" \
+    --argjson maximize "$(extras_get title-bar-maximize true)" \
+    --argjson tile "$(extras_get title-bar-tile false)" \
+    --arg align "$(extras_get title-bar-title-align center)" \
+    --argjson colors "$(title_bar_colors)" \
+    --argjson canmin "$(kaizian-window can-minimize >/dev/null 2>&1 && echo true || echo false)" \
     --argjson installed "$(title_bars_installed)" \
     '. + { "animation-speed": $speed, "opaque-windows": $opaque, "title-bars": $bars,
-      "title-bar-height": $height, "title-bar-buttons": $buttons,
+      "title-bar-height": $height, "title-bar-buttons": $buttons, "title-bar-style": $style,
+      "title-bar-close": $close, "title-bar-minimize": $minimize, "title-bar-maximize": $maximize,
+      "title-bar-tile": $tile, "title-bar-title-align": $align, "title-bar-colors": $colors,
+      "title-bar-can-minimize": $canmin,
       "title-bars-installed": $installed, "software-rendering": $software,
       "workspace-swipe-reversed": $swipe }' <<<"$(hypr_state)"
 }
