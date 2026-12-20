@@ -102,5 +102,20 @@ before=$(stat -c %Y.%i "$home_copy"); sleep 1; migrate >/dev/null
 is "0014: and running it again changes nothing" "$before" "$(stat -c %Y.%i "$home_copy")"
 rm "$home_copy"; ln -s "$m/skel/.config/hypr/kaizian-titlebars.lua" "$home_copy"; migrate >/dev/null
 is "0014: a link is left alone" yes "$([[ -L $home_copy ]] && echo yes)"
+rm "$home_copy"
+
+# Migration 0015: copies 0014 installed take the file where Circles default to the theme's tones.
+migrate() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0015.sh | bash' 2>&1); }
+for c in dc3b7a4 a75ee46 31b1dc9; do
+    git -C "$REPO" show "$c:files/defaults/hypr/kaizian-titlebars.lua" >"$home_copy"
+    migrate >/dev/null
+    is "0015: the copy shipped at $c is replaced" same "$(same)"
+done
+git -C "$REPO" show 31b1dc9:files/defaults/hypr/kaizian-titlebars.lua >"$home_copy"; echo '-- mine' >>"$home_copy"
+out=$(migrate)
+is "0015: a copy the account changed is left, with a note" "differs changed by hand" "$(same) $(grep -o 'changed by hand' <<<"$out")"
+before=$(stat -c %Y.%i "$home_copy"); sleep 1; migrate >/dev/null
+is "0015: and running it again changes nothing" "$before" "$(stat -c %Y.%i "$home_copy")"
+
 echo
 ((failures == 0)) && echo "layout-titlebar: all passed" || { echo "layout-titlebar: $failures failed" >&2; exit 1; }
