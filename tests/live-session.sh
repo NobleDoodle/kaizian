@@ -154,7 +154,7 @@ is "installed: the install rows hidden, the others asked as before" \
 
 echo "== The sign-in notice wears Kaizian's mark"
 # Sent as the image, which a notification card draws before any icon named "kaizian": an
-# account's icon set from before 2026-12-12 holds Omarchy's maze under that name.
+# account's icon set from before 2026-12-12 holds the upstream maze mark under that name.
 is "the notice sends /usr/share/pixmaps/kaizian.png as its image-path hint" yes \
     "$(grep -q -- '--hint=string:image-path:"$mark"' "$REPO/iso/live/kaizian-live-hello" && grep -q '^mark=/usr/share/pixmaps/kaizian.png$' "$REPO/iso/live/kaizian-live-hello" && echo yes)"
 
