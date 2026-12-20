@@ -652,13 +652,15 @@ echo "== default/hypr/zones.lua"
 if command -v lua >/dev/null; then
   zones_lua() { cd "$REPO/base" && XDG_CONFIG_HOME="$T/config" lua -E - <<'LUA'
 package.path = "./?.lua;" .. package.path
-local binds, unbinds = {}, {}
+local binds, unbinds, fns, handlers, ran = {}, {}, {}, {}, {}
+local active = nil
 hl = setmetatable({
-  bind = function(keys, fn, opts) binds[#binds + 1] = keys .. " = " .. (opts and opts.description or "?") .. " -> " .. (type(fn) == "string" and fn or tostring(o.bind_commands[fn])) end,
+  bind = function(keys, fn, opts) fns[keys] = fn; binds[#binds + 1] = keys .. " = " .. (opts and opts.description or "?") .. " -> " .. (type(fn) == "string" and fn or tostring(o.bind_commands[fn])) end,
   unbind = function(keys) unbinds[#unbinds + 1] = keys end,
-  exec_cmd = function() end,
-  dispatch = function() end,
-  get_active_window = function() return nil end,
+  exec_cmd = function(cmd) ran[#ran + 1] = "exec " .. cmd end,
+  dispatch = function(d) ran[#ran + 1] = "dispatch " .. tostring(d) end,
+  get_active_window = function() return active end,
+  on = function(name, fn) handlers[name] = fn end,
 }, { __index = function() return setmetatable({}, { __index = function() return function() return {} end end }) end })
 hl.dsp = setmetatable({}, { __index = function(_, k) return setmetatable({}, { __call = function() return k end, __index = function(_, k2) return function() return k .. "." .. k2 end end }) end })
 package.loaded["default.hypr.helpers"] = true
@@ -670,20 +672,51 @@ function o.bind(keys, description, dispatcher, options)
 end
 function o.rebind(keys, description, dispatcher, options) hl.unbind(keys); o.bind(keys, description, dispatcher, options) end
 dofile("default/hypr/zones.lua")
+if os.getenv("RUN") then
+  -- The resize key and the group hooks, for a window on a floating workspace.
+  o.workspace_floats = function() return true end
+  local function W(tags, fullscreen) return { address = "0xa", floating = true, fullscreen = fullscreen or 0, workspace = { id = 1 }, tags = tags } end
+  active = W({ "kaizian-zone-left", "kaizian-zone-group-a*" }); fns["SUPER + code:20"]()
+  active = W({ "kaizian-zone-left" }); fns["SUPER + code:20"]()
+  active = nil; fns["SUPER + SHIFT + code:21"]()
+  handlers["window.fullscreen"](W({ "kaizian-zone-group-a" }, 1))
+  handlers["window.fullscreen"](W({ "kaizian-zone-group-a" }, 0))
+  handlers["window.move_to_workspace"](W({ "kaizian-zone-group-a", "kaizian-zone-left" }), { id = 2 })
+  for _, r in ipairs(ran) do print(r) end
+  return
+end
 print(#unbinds .. " unbound; " .. #binds .. " bound")
 for _, b in ipairs(binds) do print(b) end
 LUA
 }
   out=$(zones_lua)
-  is "zones.lua rebinds the six keys to the kaizian-zones commands, and binds Super + Z" \
-     '6 unbound; 7 bound
+  is "zones.lua rebinds the six keys to the kaizian-zones commands and the twelve resize keys, and binds Super + Z" \
+     '18 unbound; 19 bound
 SUPER + LEFT = Focus left; on a floating workspace, snap the window left -> kaizian-zones left
 SUPER + RIGHT = Focus right; on a floating workspace, snap the window right -> kaizian-zones right
 SUPER + UP = Focus up; on a floating workspace, maximize the window -> kaizian-zones up
 SUPER + DOWN = Focus down; on a floating workspace, restore the window, then minimize it -> kaizian-zones down
 SUPER + SHIFT + LEFT = Swap window left; on a floating workspace, move it to the left monitor -> kaizian-zones monitor l
 SUPER + SHIFT + RIGHT = Swap window right; on a floating workspace, move it to the right monitor -> kaizian-zones monitor r
+SUPER + code:20 = Expand window left; in a snap group, its shared edge with the neighbors -> kaizian-zones resize -100 0
+SUPER + code:21 = Shrink window left; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 100 0
+SUPER + SHIFT + code:20 = Shrink window up; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 0 -100
+SUPER + SHIFT + code:21 = Expand window down; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 0 100
+SUPER + ALT + code:20 = Expand window left a little; in a snap group, its shared edge with the neighbors -> kaizian-zones resize -25 0
+SUPER + ALT + code:21 = Shrink window left a little; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 25 0
+SUPER + SHIFT + ALT + code:20 = Shrink window up a little; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 0 -25
+SUPER + SHIFT + ALT + code:21 = Expand window down a little; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 0 25
+SUPER + CTRL + code:20 = Expand window left a lot; in a snap group, its shared edge with the neighbors -> kaizian-zones resize -300 0
+SUPER + CTRL + code:21 = Shrink window left a lot; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 300 0
+SUPER + CTRL + SHIFT + code:20 = Shrink window up a lot; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 0 -300
+SUPER + CTRL + SHIFT + code:21 = Expand window down a lot; in a snap group, its shared edge with the neighbors -> kaizian-zones resize 0 300
 SUPER + Z = Zone layouts for the window -> kaizian-zones pick' "$out"
+  is "a resize key: kaizian-zones for a window in a snap group, Hyprland's resize otherwise; maximize and another workspace end the group" \
+     'exec kaizian-zones resize -100 0
+dispatch window.resize
+dispatch window.resize
+dispatch window.tag
+dispatch window.tag' "$(RUN=1 zones_lua)"
   zones settings set keys off
   is "with the keys off in the settings, Super + Z alone; the arrows stay tiling's" \
      '0 unbound; 1 bound

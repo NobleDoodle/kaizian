@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "org.kaizian.zones",
   "name": "Window Zones",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": "NobleDoodle",
   "license": "MIT",
-  "description": "Window zones on floating workspaces: the preview of the zone a window dragged by its title bar will snap into, the zone layouts picker (Super + Z), and the offer of the workspace's other windows for the zones a pick leaves empty. Part of Kaizian; the zones themselves are kaizian-zones, and the keys are Super + the arrows.",
+  "description": "Window zones on floating workspaces: the preview of the zone a window dragged by its title bar will snap into, the zone layouts picker (Super + Z), and the offer of the workspace's other windows for the zones a pick, a snap by the keys or a drag to an edge leaves empty. Part of Kaizian; the zones themselves are kaizian-zones, and the keys are Super + the arrows.",
   "kinds": [
     "service"
   ],

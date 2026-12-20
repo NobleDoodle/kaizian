@@ -18,6 +18,9 @@ import "ZonesModel.js" as Zones
 //       The zone layouts picker (Super + Z): a click on a slot puts that window there, and the
 //       zones left empty are offered the workspace's other windows (kaizian-zones pick sends the
 //       monitor, the workspace and the zones' rectangles for that).
+//   kaizian-shell org.kaizian.zones assist '{"address":"0x...","monitor":"eDP-1","workspace":1,"zones":{...},"remaining":["right"],"placed":["0x..."]}'
+//       The offer of the workspace's other windows for the zones a snap by the keys or a drag to
+//       an edge left empty (kaizian-zones sends it after the snap), as after a pick.
 //   kaizian-shell org.kaizian.zones status
 //       What is on screen, as JSON, for tests.
 //
@@ -144,6 +147,14 @@ Item {
       if (target.toggle === false) picker.open(target)
       else picker.toggle(target)
       return picker.opened ? "shown" : "hidden"
+    }
+
+    function assist(spec: string): string {
+      var s = {}
+      try { s = JSON.parse(String(spec || "{}")) || {} } catch (e) { return "bad json" }
+      if (!root.settings.offer) return "off"
+      picker.close()
+      return zoneOffer.start(s) ? "offered" : "nothing"
     }
 
     function close(): string {

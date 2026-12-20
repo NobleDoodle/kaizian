@@ -8,8 +8,8 @@ import qs.Commons
 import qs.Commons as Commons
 import "ZonesModel.js" as Zones
 
-// The offer of the workspace's other windows for the zones a layout pick left empty, as Snap
-// Assist does on Windows 11. The zones are offered one at a time: a panel in the zone's place on
+// The offer of the workspace's other windows for the zones a layout pick, a snap by the keys or a
+// drag to an edge left empty, as Snap Assist does on Windows 11. The zones are offered one at a time: a panel in the zone's place on
 // screen holds a live preview of each window (its icon where Hyprland cannot capture it), and
 // the next zones wait as outlines. A click or Return on a window puts it in the zone
 // (kaizian-zones place); Tab passes the zone over; Escape, or a click anywhere but the panel,
