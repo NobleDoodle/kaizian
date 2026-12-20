@@ -31,7 +31,7 @@ jobs:
       - name: Tools the tests use
         run: |
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps lua5.4 inotify-tools >/dev/null
+          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps lua5.4 inotify-tools g++ >/dev/null
       - uses: actions/checkout@v4
       - name: Settings
         run: bash apps/settings/tests/run.sh
@@ -47,6 +47,19 @@ jobs:
         run: bash tests/titlebars-lua.sh
       - name: One window mode for every workspace (Welcome, saved layouts)
         run: bash tests/window-mode-all.sh
+      - name: Window zones (kaizian-zones, the keys, the picker's offer)
+        run: bash tests/zones.sh
+      - name: Snap groups (shared edges, the title bar's edge drag)
+        run: bash tests/snap-groups.sh
+      - name: Saved layouts (save, load, rename, delete)
+        run: bash tests/saved-layouts.sh
+      # kaizian-live-session trusts KAIZIAN_ROOT only when not root, as the live guards must:
+      # the job's container runs as root, so this test runs as an ordinary user.
+      - name: The live session's rules (as an ordinary user)
+        run: |
+          useradd -m tester
+          chmod -R a+rX "$GITHUB_WORKSPACE"
+          su tester -c "cd '$GITHUB_WORKSPACE' && bash tests/live-session.sh"
       - name: IPC handlers deregister on destruction
         run: bash tests/ipc-handlers.sh
       - name: Every kaizian command has a summary; apps are not commands
