@@ -16,7 +16,10 @@
 #   down                a top quarter becomes its half, a half its bottom quarter, a bottom
 #                       quarter or a maximized window its own size again, and a window at its
 #                       own size is minimized (kaizian-window)
-#   maximize | restore | toggle-maximize
+#   maximize | restore
+#   toggle-maximize     the title bar's maximize button and double-click: a maximized window
+#                       (the max zone, or Hyprland's own maximize) its own size again, any
+#                       other maximized
 #   zone <name>         left, right, top, bottom, top-left, top-right, bottom-left, bottom-right,
 #                       left-third, center-third, right-third, left-two-thirds, right-two-thirds, max
 #   monitor <l|r|u|d>   the monitor in that direction, keeping the zone
@@ -38,8 +41,8 @@
 #
 # The keys (left, right, up, down, monitor) act only where the workspace layout is Floating,
 # read from the saved layouts under ~/.local/state/kaizian/workspace-layouts; toggle-maximize
-# falls back to Hyprland's own maximize elsewhere, for the title bar. zone, maximize and
-# restore act on any floating window.
+# falls back to Hyprland's own maximize elsewhere, for the title bar, and takes back Hyprland's
+# maximize wherever it came from. zone, maximize and restore act on any floating window.
 #
 # The usable area is the monitor less what the bar and dock reserve (hyprctl monitors), with
 # the outer gap tiling keeps (general:gaps_out) around it and the inner gap between zones.
@@ -801,8 +804,11 @@ def drop(zones):
     return 0 if zones.run(win, ("zone", zone)) else 1
 
 
-def pick(zones, win, toggle=True):
-    """The zone layouts picker, for this window (closed again by a second Super + Z)."""
+def pick(zones, win, toggle=True, button=None):
+    """The zone layouts picker, for this window (closed again by a second Super + Z).
+
+    button: the maximize button's rectangle in layout coordinates, when its hover opened the
+    picker; a click there while the picker is up is still the button's."""
     if not workspace_floats((win.get("workspace") or {}).get("id")):
         subprocess.run(["kaizian-notification-send", "-g", "󰕰", "Zones are for floating workspaces",
                         "Super + L makes this one floating; then Super + Z picks a layout, and Super + the arrows snap windows."],
@@ -815,6 +821,9 @@ def pick(zones, win, toggle=True):
     if mon is not None:
         spec.update(monitor=mon["name"], workspace=(win.get("workspace") or {}).get("id"),
                     zones={name: zones.zone_rect(name, mon) for name in ZONES})
+        if button is not None:
+            # The picker is a layer on that monitor: its own coordinates.
+            spec["button"] = dict(button, x=button["x"] - int(mon["x"]), y=button["y"] - int(mon["y"]))
     shell("pick", json.dumps(spec))
     return 0
 
@@ -860,6 +869,25 @@ def place(zones, name, address):
 # hover_button, on_button_hover, on_button_leave, from 1kaizian5). The wait is here, not in the
 # compositor: hover leaves a marker, sleeps, and opens the picker only if the marker is still its
 # own; hover-end, a click on the button (toggle-maximize) or the next hover takes it away.
+#
+# kaizian-hyprbars from 1kaizian6 also hands over the button's rectangle, in layout coordinates,
+# as KAIZIAN_HYPRBARS_BUTTON=<x>,<y>,<w>,<h>: the open picker holds the keyboard and covers the
+# screen, so the bar would not get a click on the button; the picker takes it and runs
+# toggle-maximize for the window instead.
+
+
+def button_box(text):
+    """KAIZIAN_HYPRBARS_BUTTON as a rectangle, or None."""
+    parts = (text or "").split(",")
+    if len(parts) != 4:
+        return None
+    try:
+        x, y, w, h = (int(round(float(p))) for p in parts)
+    except ValueError:
+        return None
+    if w <= 0 or h <= 0:
+        return None
+    return {"x": x, "y": y, "width": w, "height": h}
 
 
 def hover_marker():
@@ -907,7 +935,38 @@ def hover(zones, address):
         return 0
     if not workspace_floats((win.get("workspace") or {}).get("id")):
         return 0
-    return pick(zones, win, toggle=False)
+    return pick(zones, win, toggle=False, button=button_box(os.environ.get("KAIZIAN_HYPRBARS_BUTTON")))
+
+
+def toggle_maximize(zones, win):
+    """The title bar's maximize button and its double-click: a maximized window, however it was
+    maximized, goes back to its own size, and any other is maximized.
+
+    Maximized is what kaizian-hyprbars (from 1kaizian6) shows the restore icon for: the max
+    zone's tag, or Hyprland's own maximize (Super + Alt + F, or this button where the workspace
+    is not floating). The tag decides, not the exact place: a maximized window Hyprland moved or
+    resized (Super + drag) still shows restore, and restore brings back the size it had before.
+    A drag by the bar takes the tag away (kaizian-zones-drag.patch)."""
+    # A click on the button the pointer rests on: no picker after it.
+    hover_clear()
+    ref = window_ref(win["address"])
+    fullscreen = int(win.get("fullscreen") or 0)
+    if fullscreen == 2:
+        # Fullscreen has no title bar; a double-click cannot reach it either.
+        return True
+    if fullscreen == 1:
+        # Hyprland keeps the size the window had and gives it back.
+        zones.hypr.dispatch(f'hl.dsp.window.fullscreen({{ mode = "maximized", action = "unset", {ref} }})')
+        return zones.hypr.commit()
+    floating = bool(win.get("floating"))
+    if floating and zones.zone_of(win) == "max":
+        return zones.run(win, ("restore",))
+    if floating and workspace_floats((win.get("workspace") or {}).get("id")):
+        return zones.run(win, ("zone", "max"))
+    # A tiled window (title bars set to always), or a floating one on a workspace that is not
+    # floating: Hyprland's own maximize, as before zones.
+    zones.hypr.dispatch(f'hl.dsp.window.fullscreen({{ mode = "maximized", action = "toggle", {ref} }})')
+    return zones.hypr.commit()
 
 
 def usage(code=2):
@@ -983,6 +1042,10 @@ if command == "pick":
         sys.exit(0)
     sys.exit(pick(zones, win))
 
+if command == "toggle-maximize":
+    # Before the checks below: the title bar's button works on any window that has a bar.
+    sys.exit(0 if toggle_maximize(zones, win) else 1)
+
 if not win.get("floating"):
     print("kaizian-zones: the window is tiled; zones are for floating windows", file=sys.stderr)
     sys.exit(1)
@@ -1002,15 +1065,6 @@ elif command == "maximize":
     ok = zones.run(win, ("zone", "max"))
 elif command == "restore":
     ok = zones.run(win, ("restore",))
-elif command == "toggle-maximize":
-    # A click on the button the pointer rests on: no picker after it.
-    hover_clear()
-    if floats:
-        ok = zones.run(win, ("restore",) if zones.current_zone(win) == "max" else ("zone", "max"))
-    else:
-        # The title bar's maximize on a tiled workspace: Hyprland's own, as before zones.
-        hypr.dispatch(f'hl.dsp.window.fullscreen({{ mode = "maximized", action = "toggle", {window_ref(win["address"])} }})')
-        ok = hypr.commit()
 elif command == "minimize":
     ok = zones.run(win, ("minimize",))
 elif command == "zone":

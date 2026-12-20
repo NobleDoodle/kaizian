@@ -84,11 +84,24 @@ PanelWindow {
   WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   WlrLayershell.namespace: "kaizian-zones-picker"
 
+  // Opened by resting on a maximize button, the picker covers that button too, and the bar gets
+  // no click while a layer holds the keyboard: a press on the button is still the button's
+  // (spec.button, in this monitor's coordinates, from kaizian-zones hover).
+  function pressOnButton(x, y) {
+    var b = spec.button
+    if (!b || !picker.screen || picker.screen.name !== spec.monitor) return false
+    return x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height
+  }
+
   MouseArea {
     id: catcher
     anchors.fill: parent
     acceptedButtons: Qt.AllButtons
-    onPressed: picker.close()
+    onPressed: function(mouse) {
+      var maximize = mouse.button === Qt.LeftButton && picker.pressOnButton(mouse.x, mouse.y) && picker.address.length > 0
+      picker.close()
+      if (maximize) Quickshell.execDetached(["kaizian-zones", "toggle-maximize", picker.address])
+    }
   }
 
   // A click anywhere but the card closes it, as a menu would.
