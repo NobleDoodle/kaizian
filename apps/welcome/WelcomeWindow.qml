@@ -838,7 +838,7 @@ Item {
                 {
                   key: "buttonStyle",
                   title: "Window buttons",
-                  desc: "Circles are macOS's, in the theme's own tones or in red, yellow and green.",
+                  desc: "Circles follow the theme; classic ones are red, yellow, green.",
                   opts: [
                     { id: "kaizian", label: "Kaizian (Default)" },
                     { id: "circles", label: "Circles" },
