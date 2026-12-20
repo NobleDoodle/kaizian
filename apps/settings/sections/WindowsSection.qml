@@ -337,7 +337,12 @@ Ui.SectionBody {
     readonly property var values: page.app.zonesValues
     readonly property bool edges: values.edges !== false
     readonly property bool hover: values.hover !== false
-    readonly property var shown: Array.isArray(values.layouts) ? values.layouts : layouts.map(function(l) { return l.id })
+    readonly property var stored: Array.isArray(values.layouts) ? values.layouts : layouts.map(function(l) { return l.id })
+    // What was last asked for, until the state read brings it back: a second chip clicked
+    // before then must start from the first click, not from the list before it.
+    property var asked: null
+    readonly property var shown: asked !== null ? asked : stored
+    onStoredChanged: if (asked !== null && asked.join(",") === stored.join(",")) asked = null
     // The picker's layouts, as org.kaizian.zones' ZonesModel.js has them.
     readonly property var layouts: [
       { id: "halves", name: "Halves" }, { id: "sixty-forty", name: "60 / 40" },
@@ -360,7 +365,11 @@ Ui.SectionBody {
       var next = zonesGroup.shown.indexOf(id) >= 0
         ? zonesGroup.shown.filter(function(x) { return x !== id })
         : zonesGroup.shown.concat([id])
-      if (next.length > 0) page.app.setZones("layouts", next)
+      if (next.length === 0) return
+      // In the picker's order, as kaizian-zones keeps them.
+      next = zonesGroup.layouts.map(function(l) { return l.id }).filter(function(x) { return next.indexOf(x) >= 0 })
+      zonesGroup.asked = next
+      page.app.setZones("layouts", next)
     }
 
     Ui.SwitchRow {
@@ -413,7 +422,6 @@ Ui.SectionBody {
       Flow {
         anchors.right: parent.right
         width: parent.width
-        layoutDirection: Qt.RightToLeft
         spacing: Style.space(6)
 
         Repeater {
