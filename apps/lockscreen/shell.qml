@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons as Commons
 
-// Lock Screen as an application of its own: `qs -p /usr/share/kaizian/lockscreen`,
+// Lockscreen Settings as an application of its own: `qs -p /usr/share/kaizian/lockscreen`,
 // started by kaizian-lockscreen. The lock screen's explorer, designer and settings
 // in an ordinary window, with its own window class (kaizian-lockscreen), so Hyprland
 // tiles, floats, frames and minimizes it like any application and the dock and

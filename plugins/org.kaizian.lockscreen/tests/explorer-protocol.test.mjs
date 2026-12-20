@@ -1,5 +1,5 @@
 // ExplorerProtocol.js: the messages between the lock screen service (ExplorerLink.qml,
-// in the shell) and the Lock Screen application (ExplorerApp.qml), and the facade
+// in the shell) and the Lockscreen Settings application (ExplorerApp.qml), and the facade
 // they carry (Service.qml explorerApiComponent).
 //   node --test plugins/org.kaizian.lockscreen/tests/*.test.mjs
 import assert from "node:assert/strict"

@@ -1,7 +1,7 @@
 .pragma library
 
 // The messages between the lock screen service (ExplorerLink.qml, in the
-// shell) and the Lock Screen application (ExplorerApp.qml, in its own
+// shell) and the Lockscreen Settings application (ExplorerApp.qml, in its own
 // process): one JSON object per line over a Unix socket. Both ends are this
 // plugin's, so they change together; VERSION is checked anyway, for an
 // application left running across a plugin update. Free of QML so it can be

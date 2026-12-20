@@ -18,4 +18,4 @@ Description: Kaizian's default desktop plugins and Theme Sync
  Buoybar, the dock, the lock screen, Workspaces, kaizian-runner, Pocket,
  LocalSend and Theme Sync, put into new accounts (/etc/skel) until the shell
  loads plugins from a system folder; Theme Sync's engine (hyprchroma) and its
- user service; Lock Screen, the lock screen's explorer as an application.
+ user service; Lockscreen Settings, the lock screen's explorer as an application.

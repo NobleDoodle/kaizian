@@ -5,7 +5,7 @@ import qs.Commons
 import qs.Commons as Commons
 import "ExplorerProtocol.js" as Protocol
 
-// The Lock Screen application's content. apps/lockscreen/shell.qml (`qs -p
+// The Lockscreen Settings application's content. apps/lockscreen/shell.qml (`qs -p
 // /usr/share/kaizian/lockscreen`, started by kaizian-lockscreen) loads it from
 // the plugin folder the shell's lock screen runs from, so the explorer, its
 // designs and this end of the protocol are the ones the service speaks.
@@ -223,7 +223,7 @@ Item {
 
   FloatingWindow {
     visible: app.stranded
-    title: "Lock Screen"
+    title: "Lockscreen Settings"
     color: Commons.Color.background
     implicitWidth: Style.space(520)
     implicitHeight: Style.space(220)
@@ -244,7 +244,7 @@ Item {
       }
       Text {
         width: parent.width
-        text: "Its designs and settings come from the lock screen in the desktop shell, which is not running or has the lock screen plugin turned off. Restart the shell (kaizian restart shell) and open Lock Screen again."
+        text: "Its designs and settings come from the lock screen in the desktop shell, which is not running or has the lock screen plugin turned off. Restart the shell (kaizian restart shell) and open Lockscreen Settings again."
         color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.7)
         font.family: Style.font.menuFamily
         font.pixelSize: Style.font.body

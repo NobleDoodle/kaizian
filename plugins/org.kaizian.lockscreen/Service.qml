@@ -4855,7 +4855,7 @@ echo "$out"
       readonly property string bootShutdown: root.bootShutdown
       readonly property string bootClock: root.bootClock
       readonly property var bootRotation: root.bootRotation
-      // The full explorer is the Lock Screen application when it is installed
+      // The full explorer is the Lockscreen Settings application when it is installed
       // (ExplorerLink.qml); the side panel stays the shell's.
       readonly property bool appAvailable: explorerLink.active
 
@@ -4963,7 +4963,7 @@ echo "$out"
     onGaveUp: function(request) { root.openExplorerOverlay(request) }
   }
 
-  // The full explorer: the Lock Screen application's window (a new one, or
+  // The full explorer: the Lockscreen Settings application's window (a new one, or
   // the one that is open, brought forward), on the tab, designer or design
   // `request` names; the overlay where the application is not installed.
   function openExplorerApp(request) {

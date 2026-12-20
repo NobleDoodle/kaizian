@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
 import "ExplorerStrings.js" as UiText
@@ -193,7 +194,10 @@ Item {
       height: parent.height
       spacing: Style.space(10)
 
-      Rectangle {
+      ClippingRectangle {
+        // Clips what it shows to the inside of its rounded border, so a design's
+        // corners never stick out past the frame (Quickshell.Widgets).
+        contentInsideBorder: false
         id: previewFrame
         width: parent.width
         height: Math.round(width * editor.screenHeight / editor.screenWidth)
@@ -201,7 +205,6 @@ Item {
         color: Commons.Color.background
         border.width: 1
         border.color: Qt.rgba(editor.foreground.r, editor.foreground.g, editor.foreground.b, 0.18)
-        clip: true
         Item {
           anchors.fill: parent
           anchors.margins: 1

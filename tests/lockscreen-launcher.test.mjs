@@ -1,4 +1,4 @@
-// apps/lockscreen/kaizian-lockscreen: the Lock Screen application's launcher, with
+// apps/lockscreen/kaizian-lockscreen: the Lockscreen Settings application's launcher, with
 // kaizian-shell, qs, hyprctl and kaizian-window stubbed (they write what they were
 // asked into a log).
 //   node --test tests/lockscreen-launcher.test.mjs

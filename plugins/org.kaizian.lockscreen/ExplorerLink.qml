@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "ExplorerProtocol.js" as Protocol
 
-// The Lock Screen application (apps/lockscreen, `kaizian-lockscreen`) is the
+// The Lockscreen Settings application (apps/lockscreen, `kaizian-lockscreen`) is the
 // explorer in a window of its own, in a process of its own, so Hyprland, the
 // dock and Alt-Tab see an application: its own window class, a title bar when
 // floating, tiling, minimizing. Quickshell gives every window of a process

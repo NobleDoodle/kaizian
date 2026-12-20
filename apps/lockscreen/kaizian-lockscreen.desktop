@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Lock Screen
-GenericName=Lock Screen Designs
+Name=Lockscreen Settings
+GenericName=Lockscreen Settings Designs
 Comment=Preview, choose and design the lock screen, its unlock and the boot screen
 Exec=kaizian-lockscreen
 TryExec=kaizian-lockscreen

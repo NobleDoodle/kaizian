@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -45,7 +46,7 @@ Item {
   property string selectionError: ""
 
   property bool opened: false
-  // Whether the full explorer is the Lock Screen application (a window of its
+  // Whether the full explorer is the Lockscreen Settings application (a window of its
   // own, apps/lockscreen) rather than this overlay: the service says so when
   // kaizian-lockscreen is installed. The side panel stays here either way.
   readonly property bool appRoutes: !root.appMode && !!service && service.appAvailable === true
@@ -1102,7 +1103,7 @@ Item {
   // Controls inside take the same rounding, as Settings' do.
   readonly property int cornerRadius: Math.max(0, Style.cornerRadius)
   readonly property int edgeGap: Math.max(0, Style.hyprGapsOut)
-  // In its own window (apps/lockscreen, the Lock Screen application) Hyprland
+  // In its own window (apps/lockscreen, the Lockscreen Settings application) Hyprland
   // draws the frame, rounds the corners and applies the opacity and blur, as
   // for any window: the explorer's card fills the window, opaque and frameless.
   property bool appMode: false
@@ -1164,7 +1165,38 @@ Item {
   }
   readonly property string currentThemeName: service && service.bootCurrentTheme !== undefined && service.bootCurrentTheme.length > 0 ? service.bootCurrentTheme : "your theme"
 
-  readonly property int columns: 3
+  // Two columns of designs where two fit, else one: a card is never so narrow
+  // that the buttons on the selected one are cut off or a design is hard to
+  // make out. The narrowest card holds its widest row of buttons (Use, All
+  // themes while the design follows the theme, Customize or Edit and Delete).
+  readonly property int cardButtonsWidth: {
+    var pad = Style.space(16), sp = Style.space(6)
+    function w(m) { return Math.ceil(m.advanceWidth) + pad }
+    var middle = Math.max(w(customizeMetrics), w(editMetrics) + sp + w(deleteMetrics))
+    return w(useMetrics) + (root.followTheme ? sp + w(allThemesMetrics) : 0) + sp + middle
+  }
+  readonly property int minThumbWidth: Math.max(Style.space(320), root.cardButtonsWidth + Style.space(20) + 6 + Style.space(8))
+  readonly property int columns: grid.width >= 2 * (root.minThumbWidth + root.gap) ? 2 : 1
+  // The window is never narrower than the sidebar, one such card and the
+  // preview column beside it.
+  // The header's title and its buttons (search, Side panel, avatar, the
+  // design in use) side by side, too.
+  readonly property int minWindowWidth: Math.max(
+    root.contentMargin * 2 + root.sidebarW + root.rightPanelW + Style.space(40) + root.minThumbWidth + root.gap + Style.space(12),
+    root.contentMargin * 2 + headerTitle.implicitWidth + headerButtons.implicitWidth + Style.space(32))
+  readonly property int minWindowHeight: Math.max(Style.space(620), root.headerHeight + root.footerHeight
+    + root.contentMargin * 2 + Math.round(root.minThumbWidth * 9 / 16) + root.captionHeight + root.gap + Style.space(24))
+  TextMetrics { id: useMetrics; font.family: root.fontFamily; font.pixelSize: Style.font.caption; font.bold: true; text: root.tr("Use") + "  ⏎" }
+  TextMetrics { id: allThemesMetrics; font: useMetrics.font; text: root.tr("All themes") + "  ⇧⏎" }
+  TextMetrics { id: customizeMetrics; font: useMetrics.font; text: root.tr("Customize") + "  C" }
+  TextMetrics {
+    id: editMetrics; font: useMetrics.font
+    text: root.tr("Design").length >= root.tr("Edit").length ? root.tr("Design") + "  E" : root.tr("Edit") + "  E"
+  }
+  TextMetrics {
+    id: deleteMetrics; font: useMetrics.font
+    text: root.tr("Delete").length >= root.tr("Sure?").length ? root.tr("Delete") + "  X" : root.tr("Sure?") + "  X"
+  }
   readonly property int contentMargin: Style.spacing.panelPadding + Style.space(8)
   readonly property int gap: Style.space(20)
   readonly property int captionHeight: Style.space(58)
@@ -1870,7 +1902,7 @@ Item {
   }
 
   // In the shell: a full-screen layer over the desktop with the keyboard, for
-  // the side panel (and the full explorer where the Lock Screen application
+  // the side panel (and the full explorer where the Lockscreen Settings application
   // is not installed).
   PanelWindow {
     id: panel
@@ -1883,18 +1915,18 @@ Item {
     exclusionMode: ExclusionMode.Ignore
   }
 
-  // In the Lock Screen application: an ordinary window. Hyprland places,
+  // In the Lockscreen Settings application: an ordinary window. Hyprland places,
   // tiles, frames, rounds and blurs it like any other, it has a title bar
   // when floating, minimizes to the dock and is in Alt-Tab; closing it ends
   // the application (ExplorerApp.qml).
   FloatingWindow {
     id: appWindow
     visible: root.opened && root.appMode
-    title: "Lock Screen"
+    title: "Lockscreen Settings"
     color: root.background
-    implicitWidth: Style.space(1360)
-    implicitHeight: Style.space(880)
-    minimumSize: Qt.size(Style.space(960), Style.space(620))
+    implicitWidth: Math.max(Style.space(1360), root.minWindowWidth)
+    implicitHeight: Math.max(Style.space(880), root.minWindowHeight)
+    minimumSize: Qt.size(root.minWindowWidth, root.minWindowHeight)
     // Closed by Hyprland (its close, killactive, the title bar's button).
     onVisibleChanged: if (!visible && root.opened && root.appMode) root.dismiss()
   }
@@ -1996,6 +2028,7 @@ Item {
           anchors.top: parent.top
           spacing: 3
           Row {
+            id: headerTitle
             spacing: Style.space(8)
             Text {
               text: "::"
@@ -3383,7 +3416,10 @@ Item {
                     spacing: Style.space(6)
                     opacity: root.bootApplying ? 0.55 : 1
 
-                    Rectangle {
+                    ClippingRectangle {
+                      // Clips what it shows to the inside of its rounded border, so a design's
+                      // corners never stick out past the frame (Quickshell.Widgets).
+                      contentInsideBorder: false
                       width: Style.space(252)
                       height: Style.space(142)
                       radius: root.cornerRadius
@@ -3391,8 +3427,6 @@ Item {
                       border.width: bootCard.picked ? Math.max(2, Style.space(3)) : 1
                       border.color: bootCard.picked ? root.accent
                                   : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, bootCardArea.containsMouse ? 0.4 : 0.15)
-                      clip: true
-                      Behavior on border.color { ColorAnimation { duration: 100 } }
 
                       Text {
                         anchors.centerIn: parent
@@ -3617,15 +3651,16 @@ Item {
                     required property var modelData
                     spacing: Style.space(6)
 
-                    Rectangle {
+                    ClippingRectangle {
+                      // Clips what it shows to the inside of its rounded border, so a design's
+                      // corners never stick out past the frame (Quickshell.Widgets).
+                      contentInsideBorder: false
                       width: Style.space(252)
                       height: Style.space(142)
                       radius: root.cornerRadius
                       color: root.shade(0.3)
                       border.width: 1
                       border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, editorCardArea.containsMouse ? 0.4 : 0.15)
-                      clip: true
-                      Behavior on border.color { ColorAnimation { duration: 100 } }
 
                       Image {
                         anchors.fill: parent
@@ -3845,7 +3880,10 @@ Item {
                         font.pixelSize: Style.font.bodySmall
                         font.weight: Font.DemiBold
                       }
-                      Rectangle {
+                      ClippingRectangle {
+                        // Clips what it shows to the inside of its rounded border, so a design's
+                        // corners never stick out past the frame (Quickshell.Widgets).
+                        contentInsideBorder: false
                         id: edLockRect
                         width: Math.floor((settingsColumn.width - Style.space(360) - Style.space(24) - Style.space(14)) / 2)
                         height: Math.round(width * 9 / 16)
@@ -3853,7 +3891,6 @@ Item {
                         color: root.shade(0.3)
                         border.width: 1
                         border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-                        clip: true
                         Text {
                           anchors.centerIn: parent
                           visible: editorLockPreview.status !== Image.Ready
@@ -3907,14 +3944,16 @@ Item {
                         font.pixelSize: Style.font.bodySmall
                         font.weight: Font.DemiBold
                       }
-                      Rectangle {
+                      ClippingRectangle {
+                        // Clips what it shows to the inside of its rounded border, so a design's
+                        // corners never stick out past the frame (Quickshell.Widgets).
+                        contentInsideBorder: false
                         width: edLockRect.width
                         height: edLockRect.height
                         radius: root.cornerRadius
                         color: root.shade(0.3)
                         border.width: 1
                         border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-                        clip: true
                         Text {
                           anchors.centerIn: parent
                           visible: editorBootPreview.status !== Image.Ready
@@ -4194,14 +4233,16 @@ Item {
         }
 
         // Live render of the selected design, scaled from full screen.
-        Rectangle {
+        ClippingRectangle {
+          // Clips what it shows to the inside of its rounded border, so a design's
+          // corners never stick out past the frame (Quickshell.Widgets).
+          contentInsideBorder: false
           width: parent.width
           height: Math.round(parent.width * 9 / 16)
           radius: root.cornerRadius
           color: Commons.Color.background
           border.width: 1
           border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-          clip: true
 
           Item {
             width: root.screenW
@@ -4277,14 +4318,16 @@ Item {
           width: parent.width
           spacing: Style.space(12)
 
-          Rectangle {
+          ClippingRectangle {
+            // Clips what it shows to the inside of its rounded border, so a design's
+            // corners never stick out past the frame (Quickshell.Widgets).
+            contentInsideBorder: false
             width: Style.space(150)
             height: Math.round(Style.space(150) * 9 / 16)
             radius: root.cornerRadius
             color: Commons.Color.background
             border.width: 1
             border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-            clip: true
             Image {
               id: appliedBootThumb
               anchors.fill: parent; anchors.margins: 1
@@ -4425,7 +4468,10 @@ Item {
               Qt.size(Math.round(root.thumbWidth * dpr), Math.round(root.thumbHeight * dpr)))
           }
 
-          Rectangle {
+          ClippingRectangle {
+            // Clips what it shows to the inside of its rounded border, so a design's
+            // corners never stick out past the frame (Quickshell.Widgets).
+            contentInsideBorder: false
             id: frame
             width: root.thumbWidth
             height: root.thumbHeight
@@ -4433,8 +4479,6 @@ Item {
             color: Commons.Color.background
             border.width: cell.selected ? 3 : 1
             border.color: cell.selected ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.18)
-            clip: true
-            Behavior on border.color { ColorAnimation { duration: 120 } }
 
             Item {
               anchors.fill: parent

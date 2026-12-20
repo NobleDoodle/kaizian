@@ -9,7 +9,7 @@ of the box.
 
 Every setting is also on the **Lockscreen** page of Kaizian's Settings window.
 
-The full explorer, the designer and the code editor are **Lock Screen**, an application
+The full explorer, the designer and the code editor are **Lockscreen Settings**, an application
 window of its own (`kaizian-lockscreen`, in the app launcher): it tiles, floats with a title
 bar, minimizes to the dock and is in Alt-Tab. The side panel stays a panel over the desktop.
 Both look the way Hyprland makes windows look: its corner rounding, border, window opacity
@@ -23,18 +23,18 @@ everything that locks the screen keeps working.
 ## Commands
 
 ```sh
-kaizian-lockscreen [page]           # Lock Screen, on a page: styling, animation, boot, settings, designer...
-kaizian-shell lock explore          # the side panel or Lock Screen (Opens as)
+kaizian-lockscreen [page]           # Lockscreen Settings, on a page: styling, animation, boot, settings, designer...
+kaizian-shell lock explore          # the side panel or Lockscreen Settings (Opens as)
 kaizian-shell lock explorePanel     # the side panel
-kaizian-shell lock exploreFull      # Lock Screen
-kaizian-shell lock openDesigner     # the visual designer, in Lock Screen
+kaizian-shell lock exploreFull      # Lockscreen Settings
+kaizian-shell lock openDesigner     # the visual designer, in Lockscreen Settings
 kaizian-shell lock designs          # every design, as JSON
 kaizian-shell lock setDesign poster
 kaizian-shell lock previewDesign split
 kaizian-shell lock status           # everything the lock screen knows, as JSON
 ```
 
-In the explorer, `?` lists every key it takes; `O` switches between Lock Screen and the side
+In the explorer, `?` lists every key it takes; `O` switches between Lockscreen Settings and the side
 panel, on the same design. The settings are saved on this plugin's entry
 in `~/.config/kaizian/shell.json`, with a copy in `~/.config/kaizian/lockscreen.json`.
 

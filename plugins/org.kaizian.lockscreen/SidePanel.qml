@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -188,7 +189,10 @@ BorderSurface {
       }
 
       // The selected design, drawn live and scaled down from the full screen.
-      Rectangle {
+      ClippingRectangle {
+        // Clips what it shows to the inside of its rounded border, so a design's
+        // corners never stick out past the frame (Quickshell.Widgets).
+        contentInsideBorder: false
         id: previewFrame
         width: parent.width
         height: Math.round(width * 9 / 16)
@@ -196,7 +200,6 @@ BorderSurface {
         color: Commons.Color.background
         border.width: 1
         border.color: Qt.rgba(side.fg.r, side.fg.g, side.fg.b, 0.2)
-        clip: true
 
         Item {
           x: 1
@@ -467,7 +470,10 @@ BorderSurface {
           onDoubleClicked: { side.explorer.selectedIndex = row.index; side.explorer.useSelected() }
         }
 
-        Rectangle {
+        ClippingRectangle {
+          // Clips what it shows to the inside of its rounded border, so a design's
+          // corners never stick out past the frame (Quickshell.Widgets).
+          contentInsideBorder: false
           id: thumbFrame
           anchors.left: parent.left
           anchors.leftMargin: Style.space(8)
@@ -478,7 +484,6 @@ BorderSurface {
           color: Commons.Color.background
           border.width: 1
           border.color: row.active ? side.explorer.accent : Qt.rgba(side.fg.r, side.fg.g, side.fg.b, 0.18)
-          clip: true
 
           Image {
             anchors.fill: parent

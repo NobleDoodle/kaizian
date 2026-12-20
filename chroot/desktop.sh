@@ -605,7 +605,7 @@ desktop_settings_app() {
     install -D -m 0644 "$HERE/apps/settings/icon.png" /usr/share/icons/hicolor/256x256/apps/kaizian-settings.png
 }
 
-# Lock Screen (apps/lockscreen): the lock screen plugin's explorer, designer and settings as an
+# Lockscreen Settings (apps/lockscreen): the lock screen plugin's explorer, designer and settings as an
 # application of its own, run with `qs -p` by kaizian-lockscreen. Its QML is the plugin's
 # (ExplorerApp.qml, from the plugin folder the shell runs); this folder is the window's entry
 # and, as for Settings, Commons and Ui linked to the desktop shell's modules.

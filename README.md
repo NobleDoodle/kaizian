@@ -71,7 +71,7 @@ Switching your **default file manager** updates folder opens (`inode/directory`)
 - **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine. Off until you choose it in Welcome or Settings › Defaults; then toggle it with `Super+Ctrl` or right `Ctrl+Alt`. Not using it? Delete it and its model (about 1.7 GB) from the same places, and pick it again to download it.
 - **Optional AI (`kaizian ai`)** — Keep coding agents one key away, or run `kaizian ai off` to remove AI from the bar, launchers, shortcuts, and Install menu without uninstalling anything.
 - **Debian 13 Foundation & Bootable Snapshots** — Installed offline from a self-contained squashfs image onto LUKS2-encrypted Btrfs. Every `apt` run creates pre/post Snapper snapshots synced into the Limine boot menu (`apt-snapper`, `limine-snapper-sync`). Flatpak with Flathub is configured; `snapd` is pinned out.
-- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, Workspaces (`kaizian.msn-ctrl`), LocalSend panel, the lock screen (`org.kaizian.lockscreen`, with Lock Screen, `kaizian-lockscreen`, for its designs, designer and settings), `disktree`, Snap (screenshots), Calculator, Write, and Aether.
+- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, Workspaces (`kaizian.msn-ctrl`), LocalSend panel, the lock screen (`org.kaizian.lockscreen`, with Lockscreen Settings, `kaizian-lockscreen`, for its designs, designer and settings), `disktree`, Snap (screenshots), Calculator, Write, and Aether.
 
 ---
 
@@ -113,7 +113,7 @@ chroot/desktop.sh   Desktop package assembly, intact base/ installation, and sys
 chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
 chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
 chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, account, greetd, initramfs, boot menu
-apps/               standalone Quickshell apps: Settings (kaizian-settings), Welcome (kaizian-welcome) and Lock Screen (kaizian-lockscreen)
+apps/               standalone Quickshell apps: Settings (kaizian-settings), Welcome (kaizian-welcome) and Lockscreen Settings (kaizian-lockscreen)
 bin/                Kaizian commands (kaizian-layout, default-app/theme/AI wrappers, yazi-filemanager1, ...)
 extras/build.sh     extra tools and desktop apps built in clean Debian 13 containers
 debs/pack-extras.sh those as Debian packages (debs/extras.list), installed by the image and published with debs/

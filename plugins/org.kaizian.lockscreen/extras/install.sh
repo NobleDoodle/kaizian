@@ -18,7 +18,7 @@ icons=$HOME/.local/share/icons/hicolor/scalable/apps
 extensions=$HOME/.config/kaizian/extensions
 menu_name=kaizian-menu.jsonc
 key='"style.lockscreen"'
-# Kaizian's own launcher entry for the Lock Screen application (apps/lockscreen):
+# Kaizian's own launcher entry for the Lockscreen Settings application (apps/lockscreen):
 # where it is installed, this one would be a second entry for the same window.
 system_entry=${KAIZIAN_LOCKSCREEN_ENTRY:-/usr/share/applications/kaizian-lockscreen.desktop}
 
