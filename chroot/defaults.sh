@@ -18,7 +18,10 @@ ADW_GTK3_VER=v6.5
 ADW_GTK3_SHA=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
 # Yaru with every accent color Theme Sync maps to (Debian's 24.04 lacks wartybrown and
 # yellow): Ubuntu's architecture-independent icon package.
-YARU_DEB=https://mirrors.kernel.org/ubuntu/pool/main/y/yaru-theme/yaru-theme-icon_26.10.3ubuntu_all.deb
+# Ubuntu's archive first, a mirror second: the checksum pins the file, so either serves it
+# (mirrors.kernel.org was unreachable for an afternoon on 2026-12-20 and stopped a build).
+YARU_DEB=http://archive.ubuntu.com/ubuntu/pool/main/y/yaru-theme/yaru-theme-icon_26.10.3ubuntu_all.deb
+YARU_DEB_MIRROR=https://mirrors.kernel.org/ubuntu/pool/main/y/yaru-theme/yaru-theme-icon_26.10.3ubuntu_all.deb
 YARU_SHA=e6dc3e6336870cd32635e42283bdb3e7c92716f0ee3f4d7a973fb625cf820336
 REVERSAL_URL=https://github.com/yeyushengfan258/Reversal-icon-theme.git
 REVERSAL_COMMIT=2c8122287e3bad5a6bf860ddd8c7e3b78cf4d451
@@ -55,7 +58,8 @@ defaults_themes() {
 # draws on. A vendor package, not Kaizian's: the image installs it beside Kaizian's packages.
 defaults_yaru() {
     local tmp; tmp=$(mktemp -d)
-    if fetch_pinned "$YARU_DEB" "$YARU_SHA" "$tmp/yaru.deb"; then
+    if fetch_pinned "$YARU_DEB" "$YARU_SHA" "$tmp/yaru.deb" ||
+        fetch_pinned "$YARU_DEB_MIRROR" "$YARU_SHA" "$tmp/yaru.deb"; then
         apt-get install -y --no-install-recommends --allow-downgrades "$tmp/yaru.deb" >/dev/null || die "Yaru icons did not install"
     else
         die "Yaru icons: download failed or checksum mismatch"
