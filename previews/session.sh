@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The picture session: runs inside the sandbox bin/kaizian-theme-preview makes of a Kaizian
+# The picture session: runs inside the sandbox base/bin/kaizian-theme-preview makes of a Kaizian
 # system, on a private D-Bus, as a new account. Opens the same four windows once, then for every
 # theme: sets it the way the theme picker does, lets Theme Sync follow, reopens Files (GTK
 # reads its colors at start) in the same tile, checks that every window is where it was for
@@ -115,14 +115,17 @@ echo "status is-interactive; and ./tides.sh; and LD_PRELOAD=$S/shim.so PREVIEW_C
 # and these two are tiled.
 start org.kaizian.preview-terminal bash -c 'term org.kaizian.preview-terminal Terminal fish'
 focus plain
-start org.kaizian.preview-btop bash -c 'term org.kaizian.preview-btop btop env LD_PRELOAD=$0/shim.so PREVIEW_HOLD=$0/hold btop' $S
+start org.kaizian.preview-btop bash -c 'term org.kaizian.preview-btop btop btop' $S
 focus org.kaizian.preview-terminal
 files
 say "windows: $(count)"
 
-# Let btop fill its graphs, then stop it there: every picture has the same numbers.
+# Let btop fill its graphs, then keep them: it reads the processor once a day from here on.
+# (Stopping its clock instead hung it at the first theme switch, so every picture kept the
+# first theme's btop.)
 sleep 80
-touch $S/hold
+btop_set update_ms 86400000
+pkill -SIGUSR2 -x btop || true
 sleep 2
 
 # ---- the pictures ------------------------------------------------------------------------

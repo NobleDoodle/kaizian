@@ -4,8 +4,8 @@
  *          ask it for that.
  *   the shell, with PREVIEW_CLOCK=<unix time>: the bar's clock stands still, so every
  *          picture shows the same time. Only the wall clock: timers use the monotonic one.
- *   btop, with PREVIEW_HOLD=<file>: its clock stops once that file exists. btop redraws in
- *          a new theme's colors without its next update ever coming, so the numbers stay.
+ *   PREVIEW_HOLD=<file>: the wall clock stops once that file exists. btop no longer uses
+ *          it (session.sh): with its clock stopped it hung at the first theme switch.
  */
 #define _GNU_SOURCE
 #include <dlfcn.h>
