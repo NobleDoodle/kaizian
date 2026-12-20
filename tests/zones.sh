@@ -72,8 +72,8 @@ JSON
 window() {
   local x=$1 y=$2 w=$3 h=$4; shift 4
   local tags; tags=$(printf '%s\n' "$@" | jq -R . | jq -sc .)
-  jq -nc --argjson x "$x" --argjson y "$y" --argjson w "$w" --argjson h "$h" --argjson tags "$tags" --argjson fl "${FLOATING:-true}" --argjson mon "${MONITOR:-0}" --argjson ws "${WORKSPACE:-1}" \
-    '{address:"0xabc",at:[$x,$y],size:[$w,$h],floating:$fl,fullscreen:0,monitor:$mon,workspace:{id:$ws,name:($ws|tostring)},tags:$tags,pinned:false}' >"$T/active.json"
+  jq -nc --argjson x "$x" --argjson y "$y" --argjson w "$w" --argjson h "$h" --argjson tags "$tags" --argjson fl "${FLOATING:-true}" --argjson mon "${MONITOR:-0}" --argjson ws "${WORKSPACE:-1}" --argjson fs "${FULLSCREEN:-0}" \
+    '{address:"0xabc",at:[$x,$y],size:[$w,$h],floating:$fl,fullscreen:$fs,monitor:$mon,workspace:{id:$ws,name:($ws|tostring)},tags:$tags,pinned:false}' >"$T/active.json"
   jq -c '[.]' "$T/active.json" >"$T/clients.json"
 }
 monitors_single
@@ -144,6 +144,35 @@ is "toggle-maximize from maximized restores" 'hl.dsp.window.move({ x = 400, y = 
 window 400 300 800 500
 zones down
 is "down at its own size minimizes through kaizian-window" "kaizian-window minimize 0xabc" "$(dispatched)"
+
+echo "== The title bar's maximize button: maximized any way comes back"
+window 400 300 800 500
+zones toggle-maximize
+is "toggle-maximize at its own size maximizes, saving where it was" \
+   'hl.dsp.window.tag({ tag = "+kaizian-zone-saved-800x500+400+300", window = "address:0xabc" })
+hl.dsp.window.resize({ x = 1896, y = 990, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 12, y = 78, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-max", window = "address:0xabc" })' "$(dispatched | grep -v dock.geometry)"
+# Moved by Hyprland (Super + drag) or a bar that changed height: no longer exactly in place.
+window 40 90 1896 990 kaizian-zone-max kaizian-zone-saved-800x500+400+300
+zones toggle-maximize
+is "a maximized window moved off its place still restores: the tag decides, as the icon does" \
+   'hl.dsp.window.resize({ x = 800, y = 500, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 400, y = 300, relative = false, window = "address:0xabc" })' "$(dispatched | grep -E 'resize|move')"
+FULLSCREEN=1 window 5 41 1910 1034
+zones toggle-maximize; rc=$?
+is "Hyprland's own maximize (Super + Alt + F) is taken back, on a floating workspace" \
+   '0 hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = "address:0xabc" })' "$rc $(dispatched)"
+FULLSCREEN=1 WORKSPACE=3 window 5 41 1910 1034
+zones toggle-maximize
+is "and on one that is not" 'hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = "address:0xabc" })' "$(dispatched)"
+FULLSCREEN=2 window 0 0 1920 1080
+zones toggle-maximize; rc=$?
+is "fullscreen (no title bar) is left alone" "0 " "$rc $(dispatched)"
+FLOATING=false window 12 78 941 990
+zones toggle-maximize; rc=$?
+is "a tiled window with a bar (title bars always) gets Hyprland's maximize" \
+   '0 hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = "address:0xabc" })' "$rc $(dispatched)"
 
 # A saved place under the bar comes down to the area's top: 36, the border and the title bar.
 window 400 300 800 500 kaizian-zone-saved-1000x700+50+50
@@ -335,6 +364,8 @@ spec=$(cut -d' ' -f4- <<<"$out")
 is "and sends the monitor, the workspace and every zone's rectangle there, for the offer" \
    '0xabc eDP-1 1 16 {"x":10,"y":46,"width":945,"height":1024}' \
    "$(jq -r '[.address, .monitor, (.workspace | tostring), (.zones | length | tostring), (.zones.left | tojson)] | join(" ")' <<<"$spec")"
+is "then puts the pointer where it is, so the picker under it gets the first click" \
+   "$(jq -r '"hl.dsp.cursor.move({ x = \(.x), y = \(.y) })"' "$T/cursor.json")" "$(dispatched)"
 WORKSPACE=3 window 400 300 800 500
 zones pick
 is "on a workspace that is not floating it says so instead" "notify" "$(shown | cut -d' ' -f1)"
@@ -344,6 +375,10 @@ window 400 300 800 500; : >"$T/shell.log"
 zones hover 0xabc
 is "resting on the button opens the picker for that window, without toggling it" "0xabc false" "$(shown | cut -d' ' -f4- | jq -r '"\(.address) \(.toggle)"')"
 is "and its marker is gone" "gone" "$([[ -f $T/run/kaizian-zones-hover ]] || echo gone)"
+KAIZIAN_HYPRBARS_BUTTON=1499,177,30,30 zones hover 0xabc
+is "the button's rectangle from kaizian-hyprbars goes to the picker" '{"x":1499,"y":177,"width":30,"height":30}' "$(shown | cut -d' ' -f4- | jq -c .button)"
+KAIZIAN_HYPRBARS_BUTTON=nonsense zones hover 0xabc
+is "a rectangle that is not one is left out" "null" "$(shown | cut -d' ' -f4- | jq -c .button)"
 zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xabc; wait "$h"
 is "leaving before the wait is over: no picker" "" "$(shown)"
 zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xdef; wait "$h"
@@ -422,6 +457,29 @@ migrate16 >/dev/null
 is "the copy migration 0014 left is replaced" "kaizian-zones hover" "$(grep -o '"kaizian-zones hover"' "$m/home/.config/hypr/kaizian-titlebars.lua" | tr -d '"')"
 echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
 is "a copy the account changed is left, with a note" "left as it is" "$(migrate16 | grep -o 'left as it is')"
+
+echo "== Migration 0019: the title bar file with the restore icon"
+migrate19() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0019.sh | bash' 2>&1); }
+git -C "$REPO" show a510c2a:files/defaults/hypr/kaizian-titlebars.lua >"$m/home/.config/hypr/kaizian-titlebars.lua"
+migrate19 >/dev/null
+is "the copy migration 0016 left is replaced" "icon_maximized" "$(grep -o 'icon_maximized' "$m/home/.config/hypr/kaizian-titlebars.lua" | head -1)"
+is "and is now the one new accounts get" "same" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same)"
+echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
+is "a copy the account changed is left, with a note" "left as it is" "$(migrate19 | grep -o 'left as it is')"
+# Every version of the file Kaizian shipped (from git history), as an account's copy, through
+# 0015, 0016 and 0019 in order: each ends as the new file, with circles in the theme's tones, the
+# hover on maximize and the restore icon. Skipped in a clone without the history.
+if [[ $(git -C "$REPO" rev-parse --is-shallow-repository 2>/dev/null) == false ]]; then
+  chain() { local n; for n in 0015 0016 0019; do (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/'"$n"'.sh | bash' >/dev/null 2>&1); done; }
+  versions=0 ended=0
+  for c in $(git -C "$REPO" log --format=%h -- files/defaults/hypr/kaizian-titlebars.lua); do
+    git -C "$REPO" show "$c:files/defaults/hypr/kaizian-titlebars.lua" >"$m/home/.config/hypr/kaizian-titlebars.lua" 2>/dev/null || continue
+    versions=$((versions + 1)); chain
+    f=$m/home/.config/hypr/kaizian-titlebars.lua
+    cmp -s "$f" "$m/skel/.config/hypr/kaizian-titlebars.lua" && grep -q 'options.circles ~= "classic"' "$f" && grep -q '"kaizian-zones hover"' "$f" && grep -q 'icon_maximized' "$f" && ended=$((ended + 1))
+  done
+  is "0015, 0016 then 0019 bring every shipped copy to the new file, with all three changes" "$versions" "$ended"
+fi
 
 echo "== default/hypr/zones.lua"
 if command -v lua >/dev/null; then
