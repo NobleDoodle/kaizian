@@ -22,6 +22,11 @@ hl.layer_rule({ match = { namespace = "^(kaizian-menu|kaizian-dock-apps)$" }, bl
 -- bar has nothing under 0.3 alpha to blur.
 hl.layer_rule({ match = { namespace = "^(kaizian-bar|kaizian-dock)$" }, blur = true, ignore_alpha = 0.3 })
 
+-- The lock screen's side panel is drawn as a focused window is (its rounding,
+-- border and active opacity), so it is blurred behind like one when blur is
+-- on. The rest of its full-screen layer is clear and stays unblurred.
+hl.layer_rule({ match = { namespace = "^kaizian-lockscreen$" }, blur = true, ignore_alpha = 0.3 })
+
 -- A boot intro hands the desktop between OWE's video layer and the shell's
 -- background layer. The media fades itself, so a compositor fade on either
 -- layer only dips the screen toward the empty desktop during the handoff.

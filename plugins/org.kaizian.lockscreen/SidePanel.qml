@@ -25,7 +25,8 @@ BorderSurface {
   readonly property var service: explorer ? explorer.service : null
   readonly property color fg: explorer.foreground
   readonly property bool shown: explorer.opened && explorer.sideView
-  readonly property real offDistance: width + Style.gapsOut * 2
+  // Far enough right to be off the screen, frame and gap included.
+  readonly property real offDistance: width + explorer.edgeGap * 2 + explorer.screenReserved[2] + Style.space(8)
   property real slide: shown ? 0 : offDistance
   Behavior on slide {
     NumberAnimation { duration: side.explorer.motionReduced ? 0 : 220; easing.type: Easing.OutCubic }
@@ -38,8 +39,11 @@ BorderSurface {
            && (explorer.sideView || slide < offDistance - 1)
 
   width: Style.space(380) + contentLeftInset + contentRightInset
-  radius: explorer.cornerRadius
-  color: explorer.background
+  // A focused window's look (Explorer.qml: Hyprland's rounding, border and
+  // opacity; blur behind it comes from the layer rule for kaizian-lockscreen
+  // in default/hypr/apps/kaizian-shell.lua).
+  radius: explorer.surfaceRadius
+  color: explorer.panelBackground
   borderSpec: explorer.borderSpec
   padding: Style.space(16)
 

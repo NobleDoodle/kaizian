@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
@@ -1057,10 +1058,37 @@ Item {
   // foreground text stays readable on light themes too.
   readonly property color danger: Commons.Color.urgent
   function shade(alpha) { return Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, alpha) }
-  readonly property var borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, Math.max(1, Style.space(2)))
-  // Redesign visual language: sharp corners, everforest-style typography.
-  // Colors still follow the Kaizian theme.
-  readonly property int cornerRadius: 0
+  // The surfaces the shell draws (the side panel, and the explorer's cards
+  // when they are shown over the desktop) look as Hyprland makes a focused
+  // window look: its corner rounding, its border width and active border
+  // colors, see-through by the active window opacity with blur behind when
+  // blur is on and nearly opaque when it is off, and set in from the screen
+  // edge by the outer gap. Style reads all of it (base/shell/Commons/HyprLook.js)
+  // and follows a config reload; open() asks again for a value set without one.
+  // Colors and the font are the theme's.
+  readonly property var borderSpec: Style.windowBorderSpec(true)
+  readonly property color panelBackground: Qt.rgba(background.r, background.g, background.b,
+    background.a * Style.panelAlpha(true))
+  readonly property int surfaceRadius: Math.max(0, Style.cornerRadius)
+  // Controls inside take the same rounding, as Settings' do.
+  readonly property int cornerRadius: Math.max(0, Style.cornerRadius)
+  readonly property int edgeGap: Math.max(0, Style.hyprGapsOut)
+  // In its own window (apps/lockscreen, the Lock Screen application) Hyprland
+  // draws the frame, rounds the corners and applies the opacity and blur, as
+  // for any window: the explorer's card fills the window, opaque and frameless.
+  property bool appMode: false
+  readonly property color surfaceColor: appMode ? background : panelBackground
+  readonly property var surfaceBorder: appMode ? Border.none() : borderSpec
+  readonly property int outerRadius: appMode ? 0 : surfaceRadius
+  // What the bar and the dock reserve on the explorer's screen (Hyprland's
+  // monitor `reserved`: left, top, right, bottom), so the side panel sits
+  // where a window would.
+  readonly property var screenReserved: {
+    var monitor = panel.screen ? Hyprland.monitorFor(panel.screen) : null
+    var reserved = monitor && monitor.lastIpcObject ? monitor.lastIpcObject.reserved : null
+    if (!Array.isArray(reserved) || reserved.length !== 4) return [0, 0, 0, 0]
+    return reserved.map(function(v) { return Math.max(0, Number(v) || 0) })
+  }
   readonly property string fontFamily: Style.font.menuFamily
   readonly property int sidebarW: Style.space(172)
   readonly property int rightPanelW: Style.space(348)
@@ -1114,8 +1142,8 @@ Item {
   readonly property int headerHeight: Style.space(96)
   readonly property int footerHeight: Style.space(40)
   readonly property int borderWidth: Math.max(1, Style.space(2))
-  readonly property int cardWidth: Math.min(Style.space(1560), panel.width - Style.gapsOut * 4)
-  readonly property int cardHeight: panel.height - Style.gapsOut * 2
+  readonly property int cardWidth: Math.min(Style.space(1560), panel.width - root.edgeGap * 4)
+  readonly property int cardHeight: panel.height - root.edgeGap * 2
   readonly property int cellWidth: Math.floor(grid.width / columns)
   readonly property int thumbWidth: cellWidth - gap
   readonly property int thumbHeight: Math.round(thumbWidth * 9 / 16)
@@ -1134,6 +1162,10 @@ Item {
   }
 
   function open(payloadJson) {
+    // A rounding, opacity or blur set without a config reload (Settings'
+    // live apply), and the bar's reserved space, as they are now.
+    if (typeof Style.refresh === "function") Style.refresh()
+    Hyprland.refreshMonitors()
     root.opened = true
     root.fullPreview = false
     // Back from the file dialog: drop straight into the design that was open.
@@ -1815,10 +1847,10 @@ Item {
       visible: !root.fullPreview && !root.editing && !root.sideView
       width: root.cardWidth
       height: root.cardHeight
-      radius: root.cornerRadius
+      radius: root.outerRadius
       anchors.centerIn: parent
-      color: root.background
-      borderSpec: root.borderSpec
+      color: root.surfaceColor
+      borderSpec: root.surfaceBorder
       padding: root.contentMargin
 
       MouseArea { anchors.fill: parent; onClicked: {} }
@@ -4597,10 +4629,10 @@ Item {
       visible: root.editing
       width: root.cardWidth
       height: root.cardHeight
-      radius: root.cornerRadius
+      radius: root.outerRadius
       anchors.centerIn: parent
-      color: root.background
-      borderSpec: root.borderSpec
+      color: root.surfaceColor
+      borderSpec: root.surfaceBorder
 
       MouseArea { anchors.fill: parent; onClicked: {} }
 
@@ -4714,10 +4746,10 @@ Item {
       visible: root.designing
       width: root.cardWidth
       height: root.cardHeight
-      radius: root.cornerRadius
+      radius: root.outerRadius
       anchors.centerIn: parent
-      color: root.background
-      borderSpec: root.borderSpec
+      color: root.surfaceColor
+      borderSpec: root.surfaceBorder
 
       MouseArea { anchors.fill: parent; onClicked: {} }
 
@@ -4748,6 +4780,8 @@ Item {
       }
     }
 
+    // Where a window would be: inside what the bar and the dock reserve,
+    // set in by Hyprland's outer gap.
     SidePanel {
       id: sidePanel
       explorer: root
@@ -4756,7 +4790,9 @@ Item {
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.right: parent.right
-      anchors.margins: Style.gapsOut
+      anchors.topMargin: root.screenReserved[1] + root.edgeGap
+      anchors.rightMargin: root.screenReserved[2] + root.edgeGap
+      anchors.bottomMargin: root.screenReserved[3] + root.edgeGap
     }
 
     Item {
@@ -4837,7 +4873,7 @@ Item {
         anchors.centerIn: parent
         width: keysBody.implicitWidth + contentLeftInset + contentRightInset
         height: keysBody.implicitHeight + contentTopInset + contentBottomInset
-        radius: root.cornerRadius
+        radius: root.surfaceRadius
         color: root.background
         borderSpec: root.borderSpec
         padding: root.contentMargin
