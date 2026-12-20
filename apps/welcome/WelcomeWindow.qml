@@ -221,10 +221,11 @@ Item {
   function currentWindowMode() { return String(state.windowMode || "dwindle") }
   function currentBarStyle() { return state.barFloating === false ? "pinned" : "floating" }
   function currentBarIconSize() { return String(state.barIconSize || "compact") }
-  // Circles in the theme's tones show as a style of their own here: "circles-theme".
+  // Circles are in the theme's tones; in red, yellow and green they show as a style of their
+  // own here: "circles-classic".
   function currentButtonStyle() {
     var style = String(state.titleBarStyle || "kaizian")
-    return style === "circles" && state.titleBarColors === "theme" ? "circles-theme" : style
+    return style === "circles" && state.titleBarColors === "classic" ? "circles-classic" : style
   }
   function currentButtonCorner() { return String(state.titleBarCorner || "right") }
   function installed(stepId, opt) { return !!(((state[stepId] || {}).installed || {})[opt]) }
@@ -279,9 +280,7 @@ Item {
     for (var k = 0; k < layoutPresets.length; k++) {
       if (layoutPresets[k].id !== presetId) continue
       p._buttonCorner = layoutPresets[k].corner
-      // Circles keep the colors chosen for them.
-      p._buttonStyle = layoutPresets[k].buttonStyle === "circles" && pickedButtonStyle() === "circles-theme"
-        ? "circles-theme" : layoutPresets[k].buttonStyle
+      p._buttonStyle = layoutPresets[k].buttonStyle
     }
     picked = p
     layoutProc.command = ["kaizian-layout", "apply", presetId]
@@ -304,8 +303,8 @@ Item {
   }
   function applyButtonStyleLive(style) {
     var p = Object.assign({}, picked); p._buttonStyle = style; picked = p
-    // Circles also set their colors: the theme's red, yellow and green, or tones of its accent.
-    var circles = style === "circles-theme" ? "theme" : style === "circles" ? "classic" : ""
+    // Circles also set their colors: tones of the theme's accent, or its red, yellow and green.
+    var circles = style === "circles-classic" ? "classic" : style === "circles" ? "theme" : ""
     buttonStyleProc.command = ["bash", "-c", "kaizian-layout titlebar style \"$1\" && { [ -z \"$2\" ] || kaizian-layout titlebar colors \"$2\"; }",
       "welcome", circles !== "" ? "circles" : style, circles]
     buttonStyleProc.running = true
@@ -839,11 +838,11 @@ Item {
                 {
                   key: "buttonStyle",
                   title: "Window buttons",
-                  desc: "Circles are macOS's, in red, yellow and green or in the theme's own tones.",
+                  desc: "Circles follow the theme; classic ones are red, yellow, green.",
                   opts: [
                     { id: "kaizian", label: "Kaizian (Default)" },
                     { id: "circles", label: "Circles" },
-                    { id: "circles-theme", label: "Theme circles" },
+                    { id: "circles-classic", label: "Classic circles" },
                     { id: "gnome", label: "GNOME" }
                   ]
                 },

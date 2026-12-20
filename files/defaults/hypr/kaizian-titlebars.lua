@@ -2,10 +2,10 @@
 -- after kaizian-look). Without the package this does nothing. Settings > Windows > Title bars
 -- sets kaizian_titlebars in omacontrol.lua: show ("floating", "always" or "never"), height,
 -- buttons (the corner: "right" or "left"), style ("kaizian", "circles" or "gnome"), circles
--- (the circles' colors: "classic" red, yellow and green, or "theme", tones of the accent), close,
--- minimize, maximize and tile (false hides that button) and title ("center" or "left").
--- A layout preset (kaizian-layout) sets the corner and the style. This is the only place
--- the title bars are configured.
+-- (the circles' colors: "theme", tones of the accent, by default, or "classic" red, yellow
+-- and green), close, minimize, maximize and tile (false hides that button) and title ("center"
+-- or "left"). A layout preset (kaizian-layout) sets the corner and the style (macOS's also the
+-- circles' colors). This is the only place the title bars are configured.
 local options = kaizian_titlebars or {}
 local show = options.show or "floating"
 local style = options.style or "kaizian"
@@ -145,8 +145,8 @@ local kinds = {
 -- margins with the buttons.
 local look
 if style == "circles" then
-  -- macOS's: small circles in the theme's red, yellow and green (blue for tile), or in tones of
-  -- its accent, the symbol on hover over any of them, all of them gray on an unfocused window.
+  -- macOS's: small circles in tones of the theme's accent, or in its red, yellow and green
+  -- (blue for tile), the symbol on hover over any of them, all of them gray on an unfocused window.
   local size = math.max(12, math.min(20, math.floor(height * 0.46 + 0.5)))
   local function circle(hex, icon)
     -- The symbol is dark on a light circle and light on a dark one.
@@ -154,7 +154,7 @@ if style == "circles" then
     return { icon = icon, bg = "rgb(" .. hex .. ")", fg = fg, size = size }
   end
   local colors
-  if options.circles == "theme" then
+  if options.circles ~= "classic" then
     local accent = slot("accent", "color4", "9d7bec")
     local light_bar = luminance(background) > 140
     colors = {

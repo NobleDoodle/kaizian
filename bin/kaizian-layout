@@ -118,7 +118,7 @@ PRESETS = [
         },
         "dock": {"enabled": True, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 48, "showLauncher": True},
         "taskbar": {"showLabels": False, "iconSize": 22},
-        "titleBar": {"corner": "left", "style": "circles"},
+        "titleBar": {"corner": "left", "style": "circles", "colors": "theme"},
     },
     {
         "id": "win11",
@@ -701,11 +701,11 @@ def cmd_bar(field, value):
 # them back. Both take and give {"corner", "style", "colors", "buttons"}; missing or unknown keys are
 # ignored, and an empty dict changes nothing.
 # Each preset's "titleBar" sets the corner and the style, never which buttons show: macOS puts
-# them in the left corner as circles; elementary keeps close at the left and Ubuntu has round
+# them in the left corner as circles in the theme's tones (the default colors); elementary keeps close at the left and Ubuntu has round
 # buttons, both as GNOME draws them; the rest keep Kaizian's own on the right.
 TITLE_BAR_BUTTONS = ("close", "minimize", "maximize", "tile")
 TITLE_BAR_DEFAULTS = {"close": True, "minimize": True, "maximize": True, "tile": False}
-TITLE_BAR_VALUES = {"corner": ("right", "left"), "style": ("kaizian", "circles", "gnome"), "colors": ("classic", "theme")}
+TITLE_BAR_VALUES = {"corner": ("right", "left"), "style": ("kaizian", "circles", "gnome"), "colors": ("theme", "classic")}
 TITLE_BAR_KEYS = {"corner": "title-bar-buttons", "style": "title-bar-style", "colors": "title-bar-circle-colors"}
 
 
@@ -741,8 +741,8 @@ def settings_set(key, value):
 
 
 def set_title_bar(field, value):
-    # corner right|left, style kaizian|circles|gnome, colors classic|theme (Circles' red, yellow
-    # and green, or tones of the theme's accent), or buttons: the shown ones, comma-separated.
+    # corner right|left, style kaizian|circles|gnome, colors theme|classic (Circles in tones of
+    # the theme's accent, or its red, yellow and green), or buttons: the shown ones, comma-separated.
     if field in TITLE_BAR_VALUES:
         val = str(value or "").strip().lower()
         if val not in TITLE_BAR_VALUES[field]:
@@ -885,10 +885,11 @@ def matches_preset(live, spec, off):
         return False
     if (live["taskbar"]["showLabels"], live["taskbar"]["iconSize"]) != (spec["taskbar"]["showLabels"], spec["taskbar"]["iconSize"]):
         return False
-    # A preset that places the title bar buttons: their corner and style, never which are shown.
+    # A preset that places the title bar buttons: their corner, style and (macOS) colors, never
+    # which are shown.
     stb, tb = spec.get("titleBar"), live["titleBar"]
     if isinstance(stb, dict) and tb:
-        for key in ("corner", "style"):
+        for key in ("corner", "style", "colors"):
             if key in stb and key in tb and stb[key] != tb[key]:
                 return False
     return True

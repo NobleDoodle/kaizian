@@ -77,7 +77,7 @@ bar_floating=$(jq -r 'if .bar.floating == false then "false" else "true" end' <<
 bar_icon_size=$(jq -r '.bar.iconSize // "compact"' <<<"$layout_json" 2>/dev/null || echo compact)
 title_bar_style=$(jq -r '.titleBar.style // "kaizian"' <<<"$layout_json" 2>/dev/null || echo kaizian)
 title_bar_corner=$(jq -r '.titleBar.corner // "right"' <<<"$layout_json" 2>/dev/null || echo right)
-title_bar_colors=$(jq -r '.titleBar.colors // "classic"' <<<"$layout_json" 2>/dev/null || echo classic)
+title_bar_colors=$(jq -r '.titleBar.colors // "theme"' <<<"$layout_json" 2>/dev/null || echo theme)
 printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSize":"%s","titleBarStyle":"%s","titleBarCorner":"%s","titleBarColors":"%s"' \
   "${layout_cur//\"/}" \
   "$(current kaizian-hyprland-workspace-layout-default || echo dwindle)" \

@@ -15,7 +15,7 @@ Item {
 
   property string corner: "right"        // right | left
   property string buttonStyle: "kaizian" // kaizian | circles | gnome
-  property string circleColors: "classic" // classic (red, yellow, green) | theme (accent tones)
+  property string circleColors: "theme" // theme (accent tones) | classic (red, yellow, green)
   property string titleAlign: "center"   // center | left
   property int barHeight: 30
   property bool showClose: true
@@ -60,9 +60,9 @@ Item {
   readonly property var buttons: {
     var order = atLeft ? ["close", "minimize", "maximize", "tile"] : ["close", "maximize", "minimize", "tile"]
     var shown = { close: showClose, minimize: showMinimize, maximize: showMaximize, tile: showTile }
-    var circles = circleColors === "theme"
-      ? { close: accentTone(30), minimize: accentTone(0), maximize: accentTone(-30), tile: accentTone(-60) }
-      : { close: hex(colors.red, "#e5534b"), minimize: hex(colors.yellow, "#e2b04a"), maximize: hex(colors.green, "#57ab5a"), tile: hex(colors.blue, "#539bf5") }
+    var circles = circleColors === "classic"
+      ? { close: hex(colors.red, "#e5534b"), minimize: hex(colors.yellow, "#e2b04a"), maximize: hex(colors.green, "#57ab5a"), tile: hex(colors.blue, "#539bf5") }
+      : { close: accentTone(30), minimize: accentTone(0), maximize: accentTone(-30), tile: accentTone(-60) }
     var glyphs = buttonStyle === "kaizian"
       ? { close: "󰖭", minimize: "󰖰", maximize: "󰖯", tile: "󰕴" }
       : { close: "󰅖", minimize: "󰍴", maximize: buttonStyle === "circles" ? "󰐕" : "󰄱", tile: "󰕴" }
