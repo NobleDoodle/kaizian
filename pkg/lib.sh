@@ -11,7 +11,7 @@
 KZ_PKG_DIR=${KZ_PKG_DIR:-/usr/share/kaizian/pkg}
 KZ_SUITE=${KZ_SUITE:-trixie}
 
-# kz_resolve <name>: sets KZ_KIND (apt bp build kaizian fetch repo agent script later dropped none deb),
+# kz_resolve <name>: sets KZ_KIND (apt bp build fetch repo agent script later dropped none deb),
 # KZ_DEBS (Debian packages), KZ_REPO (repo:<id>: a vendor repository from repos/),
 # KZ_CMD + KZ_RECIPE for agents, KZ_SCRIPT for script (an installer in install/).
 kz_catalog_line() { awk -v n="$1" '!/^#/ && $1 == n { sub(/[[:space:]]+#.*/, ""); print; exit }' "$KZ_PKG_DIR/kaizian-catalog.list" 2>/dev/null; }
@@ -256,7 +256,7 @@ kz_add() {
     for n in "$@"; do
         kz_present "$n" && continue
         case $KZ_KIND in
-            apt | deb | kaizian | repo) apt+=("${KZ_DEBS[@]}"); [[ -n $KZ_REPO ]] && repos+=("$KZ_REPO") ;;
+            apt | deb | repo) apt+=("${KZ_DEBS[@]}"); [[ -n $KZ_REPO ]] && repos+=("$KZ_REPO") ;;
             bp)     bp+=("${KZ_DEBS[@]}") ;;
             agent)  agents+=("$KZ_CMD $KZ_RECIPE") ;;
             script) scripts+=("$KZ_SCRIPT") ;;
@@ -295,7 +295,7 @@ kz_drop() {
     for n in "$@"; do
         kz_resolve "$n"
         case $KZ_KIND in
-            apt | bp | deb | kaizian | repo) for d in "${KZ_DEBS[@]}"; do kz_deb_installed "$d" && debs+=("$d"); done ;;
+            apt | bp | deb | repo) for d in "${KZ_DEBS[@]}"; do kz_deb_installed "$d" && debs+=("$d"); done ;;
             script) kz_script "$KZ_SCRIPT" remove || true ;;
             agent)
                 if [[ $KZ_RECIPE == mise:* ]]; then

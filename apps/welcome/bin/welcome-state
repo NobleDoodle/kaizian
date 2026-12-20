@@ -14,6 +14,8 @@ CATEGORIES=(
   "terminal|kaizian-default-terminal|ghostty:ghostty foot:foot alacritty:alacritty kitty:kitty"
   "shell|kaizian-default-shell|fish:fish zsh:zsh bash:bash"
   "editor|kaizian-default-editor|plain:plain nvim:nvim vim:vim helix:helix emacs:emacs code:code cursor:cursor zed:zed sublime_text:subl"
+  "media|kaizian-default-media|mpv:mpv ferricone:ferricone vlc:vlc"
+  "image|kaizian-default-image|imv:imv-wayland gimp:gimp"
   "dictation|kaizian-default-dictation|voxtype:voxtype hex:hex"
   "tailscale|kaizian-setup-tailscale|tailscale:tailscale"
 )

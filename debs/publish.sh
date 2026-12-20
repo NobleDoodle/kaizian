@@ -80,7 +80,10 @@ if git -C "$PKG_DIR" rev-parse -q --verify '@{upstream}' >/dev/null 2>&1; then
     git -C "$PKG_DIR" merge-base --is-ancestor '@{upstream}' HEAD || die "$PKG_DIR is behind GitHub: pull first"
 fi
 
-work=$(mktemp -d)
+# The work folder holds a copy of the whole archive (hundreds of MB) plus a CI run's packages: on
+# disk under ~/.cache unless TMPDIR says otherwise, since a tmpfs /tmp with a quota runs out.
+mkdir -p "${TMPDIR:-$HOME/.cache}"
+work=$(mktemp -d "${TMPDIR:-$HOME/.cache}/kaizian-publish.XXXXXX")
 sdir=""
 read -ra bopt <<<"$BUILD_OPTS"; read -ra sopt <<<"$SIGN_OPTS"
 sopt+=(-o ControlMaster=auto -o ControlPath="$work/s" -o ControlPersist=10m)     # one login

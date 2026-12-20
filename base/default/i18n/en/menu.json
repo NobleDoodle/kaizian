@@ -1414,6 +1414,29 @@
   "setup.default.files.yazi": {
     "label": "Yazi"
   },
+  "setup.default.media": {
+    "label": "Media player",
+    "title": "Default Media Player"
+  },
+  "setup.default.media.mpv": {
+    "label": "mpv"
+  },
+  "setup.default.media.ferricone": {
+    "label": "Ferricone"
+  },
+  "setup.default.media.vlc": {
+    "label": "VLC"
+  },
+  "setup.default.image": {
+    "label": "Image viewer",
+    "title": "Default Image Viewer"
+  },
+  "setup.default.image.imv": {
+    "label": "imv"
+  },
+  "setup.default.image.gimp": {
+    "label": "GIMP"
+  },
   "setup.plugin.more": {
     "label": "More…",
     "description": "Installed plugins and their updates, in Settings"

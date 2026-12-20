@@ -448,13 +448,13 @@ extra_version() {   # extra_version <package>
 # this tree pins, so dpkg owns their files and the repository updates them. The image build
 # compiles nothing: extras/build.sh and debs/pack-extras.sh made them, debs/publish.sh
 # published them (system_kaizian_repo set up the source before this).
-# Herdr is published with them but installed only when AI is turned on (kaizian-ai; the
-# catalog's kind kaizian), so the image leaves it out.
-EXTRAS_ON_DEMAND=" herdr "
 desktop_extras() {
     local p want=()
     while read -r _ p _; do
-        [[ $EXTRAS_ON_DEMAND == *" $p "* ]] && continue
+        # A package the catalog lists as `deb` is in Kaizian's repository for installing on
+        # demand (Ferricone; Herdr, which comes with AI through kaizian-ai), not part of the image.
+        awk -v p="$p" '!/^#/ && $1 == p && $2 == "deb" { f = 1 } END { exit !f }' \
+            "$HERE/packages/kaizian-catalog.list" && continue
         want+=("$p=$(extra_version "$p")")
     done < <(awk '!/^#/ && NF' "$HERE/debs/extras.list")
     # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which the

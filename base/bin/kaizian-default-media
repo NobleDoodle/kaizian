@@ -1,0 +1,58 @@
+#!/bin/bash
+
+# kaizian:summary=Set the default media player for music and video (mpv, Ferricone or VLC)
+# kaizian:args=[mpv|ferricone|vlc]
+# kaizian:examples=kaizian default media | kaizian default media ferricone | kaizian default media vlc
+
+set -uo pipefail
+
+installing=false
+if [[ ${1:-} == "--install" ]]; then
+  installing=true
+  shift
+fi
+
+# The other choices of this picker: their lines give way to the new one.
+known=(mpv.desktop io.github.nobledoodle.ferricone.desktop vlc.desktop)
+
+if (($# == 0)); then
+  desktop=$(xdg-mime query default video/mp4 2>/dev/null || true)
+  case "$desktop" in
+  mpv.desktop | "") echo "mpv" ;;
+  io.github.nobledoodle.ferricone.desktop) echo "ferricone" ;;
+  vlc.desktop) echo "vlc" ;;
+  *) echo "${desktop%.desktop}" ;;
+  esac
+  exit 0
+fi
+
+case "$1" in
+mpv) choice="mpv"; name="mpv"; package="mpv"; cmd="mpv"; desktop_id="mpv.desktop" ;;
+ferricone) choice="ferricone"; name="Ferricone"; package="ferricone"; cmd="ferricone"; desktop_id="io.github.nobledoodle.ferricone.desktop" ;;
+vlc) choice="vlc"; name="VLC"; package="vlc"; cmd="vlc"; desktop_id="vlc.desktop" ;;
+*)
+  echo "Usage: kaizian-default-media <mpv|ferricone|vlc>" >&2
+  exit 1
+  ;;
+esac
+
+missing=false
+kaizian-cmd-missing "$cmd" && missing=true
+[[ -f ${KZ_APPLICATIONS_DIR:-/usr/share/applications}/$desktop_id ]] || missing=true
+
+if $missing; then
+  if [[ $installing == "false" && ! -t 0 ]]; then
+    exec kaizian-launch-floating-terminal-with-presentation kaizian-default-media --install "$choice"
+  fi
+  echo "Installing $name..."
+  kaizian-pkg-add "$package" || exit 1
+fi
+
+kaizian-cmd-mime-default "$desktop_id" audio/,video/ "${known[@]}" || {
+  echo "Could not set $name as the default for music and video" >&2
+  exit 1
+}
+
+kaizian-icons-follow-defaults
+kaizian-notification-send -g 󰐌 "$(kaizian-i18n default.mediaSet "$name")" 2>/dev/null || true
+echo "$name now plays music and video."

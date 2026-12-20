@@ -6,8 +6,6 @@
 #   apt     Debian packages from trixie
 #   bp      Debian packages from trixie-backports (newer, still Debian-built)
 #   build   built for Debian 13 by extras/build.sh from the pinned upstream release
-#   kaizian built the same way and published in Kaizian's repository, but left out of the image:
-#           installed when asked for (Herdr comes with AI, kaizian-ai)
 #   fetch   upstream release file, pinned by sha256 (fonts, data)
 #   repo    the vendor's own apt repository (pkg/repos/<id>.repo), key pinned by fingerprint
 #   script  an installer in pkg/install/ for apps published only as release files
@@ -16,6 +14,9 @@
 #   later   not on Kaizian yet: the package commands say so instead of failing obscurely
 #   dropped intentionally not shipped on Kaizian
 #   none    nothing to install on Kaizian (in the image another way): counts as present
+#   deb     a package in Kaizian's own repository that the image leaves out: installed on
+#           demand from there (extras/build.sh builds it, debs/extras.list names it;
+#           Herdr comes with AI, kaizian-ai)
 #
 # Names are Debian package names where one package does it, otherwise Kaizian's own.
 # Upstream (Arch) names that third-party plugins may still ask for are translated by
@@ -79,7 +80,7 @@ greetd                         bp                  greetd
 grim                           apt                 grim
 gum                            apt                 gum
 gvfs-backends                  apt                 gvfs-backends
-herdr                          kaizian             herdr                           # 0.9.5, Rust (backports) + pinned Zig 0.16 as a build tool
+herdr                          deb                 herdr                           # 0.9.5, Rust (backports) + pinned Zig 0.16 as a build tool
 hype                           dropped                                             # not shipped on Kaizian
 hyprland                       bp                  hyprland                        # 0.55.2 (upstream pins 0.57.2): see patches/
 hyprland-guiutils              bp                  hyprland-guiutils
@@ -87,6 +88,7 @@ hyprland-preview-share-picker  later                                            
 hyprpicker                     bp                  hyprpicker
 hyprsunset                     bp                  hyprsunset
 imagemagick                    apt                 imagemagick
+imv                            apt                 imv                             # in the image: the default image viewer
 inetutils                      apt                 inetutils-telnet inetutils-ftp  # hostname/ping come from Debian base
 inotify-tools                  apt                 inotify-tools
 inxi                           apt                 inxi
@@ -101,6 +103,7 @@ libyaml-0-2                    apt                 libyaml-0-2
 lua5.1                         apt                 lua5.1
 luarocks                       apt                 luarocks
 man-db                         apt                 man-db
+mpv                            apt                 mpv                             # in the image: the default media player
 libmariadb3                    apt                 libmariadb3
 mise                           repo                mise                            # mise's own apt repo (jdx), key fingerprint pinned in chroot/desktop.sh
 monologue                      dropped                                             # not shipped on Kaizian
@@ -225,6 +228,9 @@ devin-cli                      agent               devin kaizian:agent-devin
 openclaw                       script              openclaw                        # 2026.12.3 seed (npm release + its installer), pkg/install/openclaw.sh; not in the image
 
 # ---- Desktop apps from the Install menu ------------------------------------------------------
+ferricone                      deb                 ferricone                       # Ferricone Player, the release .deb for Debian 13 (extras/build.sh); not in the image
+vlc                            apt                 vlc                             # Setup > Defaults > Media player
+gimp                           apt                 gimp                            # Setup > Defaults > Image viewer
 chromium                       apt                 chromium
 firefox                        apt                 firefox                         # from Mozilla's apt repo (chroot/desktop.sh)
 flatpak                        apt                 flatpak

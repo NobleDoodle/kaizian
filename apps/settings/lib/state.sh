@@ -221,9 +221,11 @@ state_slice() {
       --argjson files "$(menu_group_state setup.default.files)" \
       --argjson terminal "$(menu_group_state setup.default.terminal)" \
       --argjson editor "$(menu_group_state setup.default.editor)" \
+      --argjson media "$(menu_group_state setup.default.media)" \
+      --argjson image "$(menu_group_state setup.default.image)" \
       --argjson dictation "$(dictation_state)" \
       --argjson dns "$(menu_group_state setup.network.dns)" \
-      '{ groups: { browser: $browser, files: $files, terminal: $terminal, editor: $editor, dictation: $dictation, dns: $dns } }' ;;
+      '{ groups: { browser: $browser, files: $files, terminal: $terminal, editor: $editor, media: $media, image: $image, dictation: $dictation, dns: $dns } }' ;;
 
     # searchIndex is deliberately absent: half of it is the rest of the
     # document, so it is only ever as fresh as a whole read.
@@ -303,6 +305,8 @@ state() {
   par_run files menu_group_state setup.default.files
   par_run terminal menu_group_state setup.default.terminal
   par_run editor menu_group_state setup.default.editor
+  par_run media menu_group_state setup.default.media
+  par_run image menu_group_state setup.default.image
   par_run dictation dictation_state
   par_run dns menu_group_state setup.network.dns
   par_run iconfonts icon_font_state
@@ -341,9 +345,11 @@ state() {
     --argjson files "$(par_get files '{}')" \
     --argjson terminal "$(par_get terminal '{}')" \
     --argjson editor "$(par_get editor '{}')" \
+    --argjson media "$(par_get media '{}')" \
+    --argjson image "$(par_get image '{}')" \
     --argjson dictation "$(par_get dictation '{}')" \
     --argjson dns "$(par_get dns '{}')" \
-    '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, dictation: $dictation, dns: $dns }')
+    '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, media: $media, image: $image, dictation: $dictation, dns: $dns }')
   iconfonts=$(par_get iconfonts '{}')
   branding=$(par_get branding '{}')
   systemlayout=$(par_get systemlayout '{}')
