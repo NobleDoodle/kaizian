@@ -77,13 +77,15 @@ bar_floating=$(jq -r 'if .bar.floating == false then "false" else "true" end' <<
 bar_icon_size=$(jq -r '.bar.iconSize // "compact"' <<<"$layout_json" 2>/dev/null || echo compact)
 title_bar_style=$(jq -r '.titleBar.style // "kaizian"' <<<"$layout_json" 2>/dev/null || echo kaizian)
 title_bar_corner=$(jq -r '.titleBar.corner // "right"' <<<"$layout_json" 2>/dev/null || echo right)
-printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSize":"%s","titleBarStyle":"%s","titleBarCorner":"%s"' \
+title_bar_colors=$(jq -r '.titleBar.colors // "classic"' <<<"$layout_json" 2>/dev/null || echo classic)
+printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSize":"%s","titleBarStyle":"%s","titleBarCorner":"%s","titleBarColors":"%s"' \
   "${layout_cur//\"/}" \
   "$(current kaizian-hyprland-workspace-layout-default || echo dwindle)" \
   "$bar_floating" \
   "${bar_icon_size//\"/}" \
   "${title_bar_style//\"/}" \
-  "${title_bar_corner//\"/}"
+  "${title_bar_corner//\"/}" \
+  "${title_bar_colors//\"/}"
 # What the last page offers to finish: Wi-Fi when offline (the apps install from
 # the network), fingerprint login when there is a reader not set up yet.
 online=false; have nm-online && nm-online -q -x -t 2 >/dev/null 2>&1 && online=true

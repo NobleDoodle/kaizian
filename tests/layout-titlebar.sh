@@ -55,8 +55,11 @@ is "set by hand, and kept through other layout changes" '["left","gnome","close,
 is "until the next preset: corner and style follow it, the buttons shown stay" '["right","kaizian","close,maximize,tile"]' "$(tb)"
 is "a preset's defaults go out of omacontrol.lua again" 'kaizian_titlebars = { minimize = false, tile = true }' "$(table)"
 
+"$layout" titlebar colors theme
+is "circle colors are reported and kept for saved layouts" "theme" "$("$layout" state | jq -r .titleBar.colors)"
+"$layout" titlebar colors classic
 bad=""
-for kv in "corner top" "style windows" "style" "buttons close,shade" "shape round"; do
+for kv in "corner top" "style windows" "style" "colors purple" "buttons close,shade" "shape round"; do
     # shellcheck disable=SC2086
     "$layout" titlebar $kv >/dev/null 2>&1 && bad+=" [$kv]"
 done

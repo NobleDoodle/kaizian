@@ -193,6 +193,9 @@ set_key_apply() {
     title-bar-style)
       [[ $value =~ ^(kaizian|circles|gnome)$ ]] || die "'$value' is not kaizian, circles or gnome"
       extras_set title-bar-style "$value" kaizian ;;
+    title-bar-circle-colors)
+      [[ $value == classic || $value == theme ]] || die "'$value' is not classic or theme"
+      extras_set title-bar-circle-colors "$value" classic ;;
     title-bar-close | title-bar-minimize | title-bar-maximize | title-bar-tile)
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       extras_set "$key" "$value" "$(extras_default "$key")" ;;

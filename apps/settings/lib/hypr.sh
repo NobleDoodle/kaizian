@@ -694,6 +694,7 @@ extras_default() {
     title-bar-height) echo 30 ;;
     title-bar-buttons) echo right ;;
     title-bar-style) echo kaizian ;;
+    title-bar-circle-colors) echo classic ;;
     title-bar-close | title-bar-minimize | title-bar-maximize) echo true ;;
     title-bar-tile) echo false ;;
     title-bar-title-align) echo center ;;
@@ -709,6 +710,7 @@ render_title_bars_lua() {
         (.["title-bar-height"] // empty | "height = " + tostring),
         (.["title-bar-buttons"] // empty | "buttons = " + @json),
         (.["title-bar-style"] // empty | "style = " + @json),
+        (.["title-bar-circle-colors"] // empty | "circles = " + @json),
         (.["title-bar-close"] // empty | "close = " + tostring),
         (.["title-bar-minimize"] // empty | "minimize = " + tostring),
         (.["title-bar-maximize"] // empty | "maximize = " + tostring),
@@ -723,8 +725,9 @@ render_title_bars_lua() {
 
 # The current theme's colors as kaizian-titlebars.lua picks them, for the preview on
 # Settings > Windows: the bar's background and title from [bar] in shell.toml or else the
-# palette, and the round buttons' red, yellow, green and blue, each with its Base16 slot and
-# then a stock color as the fallback. Every value is #rrggbb.
+# palette, the round buttons' red, yellow, green and blue, each with its Base16 slot and then a
+# stock color as the fallback, and the accent their theme tones are made from. Every value is
+# #rrggbb.
 title_bar_colors() {
   local theme=${TITLE_BAR_THEME_DIR:-$HOME_DIR/.local/state/kaizian/current/theme}
   {
@@ -744,7 +747,8 @@ title_bar_colors() {
         red: ($p.red // $p.color1 // "e5534b"),
         yellow: ($p.yellow // $p.color3 // "e2b04a"),
         green: ($p.green // $p.color2 // "57ab5a"),
-        blue: ($p.blue // $p.color4 // "539bf5") }
+        blue: ($p.blue // $p.color4 // "539bf5"),
+        accent: ($p.accent // $p.color4 // "9d7bec") }
     | map_values("#" + ascii_downcase)'
 }
 

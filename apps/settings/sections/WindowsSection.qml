@@ -129,6 +129,7 @@ Ui.SectionBody {
       visible: titleBarGroup.on
       corner: String(page.app.hyprValue("title-bar-buttons", "right"))
       buttonStyle: String(page.app.hyprValue("title-bar-style", "kaizian"))
+      circleColors: String(page.app.hyprValue("title-bar-circle-colors", "classic"))
       titleAlign: String(page.app.hyprValue("title-bar-title-align", "center"))
       barHeight: Number(page.app.hyprValue("title-bar-height", 30))
       showClose: page.app.hyprValue("title-bar-close", true) === true
@@ -142,7 +143,7 @@ Ui.SectionBody {
       label: "Button style"
       description: {
         var style = String(page.app.hyprValue("title-bar-style", "kaizian"))
-        if (style === "circles") return "Small circles in the theme's red, yellow and green, as on macOS. Their symbols show when you point at them."
+        if (style === "circles") return "Small circles, as on macOS. Their symbols show when you point at them."
         if (style === "gnome") return "Round buttons with a light fill and their symbols always shown, as on GNOME."
         return "Kaizian's own: the symbols alone, sized to the bar."
       }
@@ -156,6 +157,23 @@ Ui.SectionBody {
       onPicked: function(next) { page.app.setHypr("title-bar-style", next) }
       changed: page.app.isChanged("title-bar-style")
       onResetRequested: page.app.resetSetting("title-bar-style")
+    }
+
+    Ui.ChoiceRow {
+      label: "Circle colors"
+      description: String(page.app.hyprValue("title-bar-circle-colors", "classic")) === "theme"
+        ? "Three tones of the theme's accent, such as Kaizian's purples. They change with the theme."
+        : "The theme's own red, yellow and green, as on macOS. They change with the theme."
+      visible: String(page.app.hyprValue("title-bar-style", "kaizian")) === "circles"
+      enabled: titleBarGroup.on
+      value: String(page.app.hyprValue("title-bar-circle-colors", "classic"))
+      options: [
+        { value: "classic", label: "Red, yellow, green" },
+        { value: "theme", label: "Theme" }
+      ]
+      onPicked: function(next) { page.app.setHypr("title-bar-circle-colors", next) }
+      changed: page.app.isChanged("title-bar-circle-colors")
+      onResetRequested: page.app.resetSetting("title-bar-circle-colors")
     }
 
     Ui.ChoiceRow {

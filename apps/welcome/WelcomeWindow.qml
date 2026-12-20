@@ -221,7 +221,11 @@ Item {
   function currentWindowMode() { return String(state.windowMode || "dwindle") }
   function currentBarStyle() { return state.barFloating === false ? "pinned" : "floating" }
   function currentBarIconSize() { return String(state.barIconSize || "compact") }
-  function currentButtonStyle() { return String(state.titleBarStyle || "kaizian") }
+  // Circles in the theme's tones show as a style of their own here: "circles-theme".
+  function currentButtonStyle() {
+    var style = String(state.titleBarStyle || "kaizian")
+    return style === "circles" && state.titleBarColors === "theme" ? "circles-theme" : style
+  }
   function currentButtonCorner() { return String(state.titleBarCorner || "right") }
   function installed(stepId, opt) { return !!(((state[stepId] || {}).installed || {})[opt]) }
   function pickedFor(stepId) {
@@ -275,7 +279,9 @@ Item {
     for (var k = 0; k < layoutPresets.length; k++) {
       if (layoutPresets[k].id !== presetId) continue
       p._buttonCorner = layoutPresets[k].corner
-      p._buttonStyle = layoutPresets[k].buttonStyle
+      // Circles keep the colors chosen for them.
+      p._buttonStyle = layoutPresets[k].buttonStyle === "circles" && pickedButtonStyle() === "circles-theme"
+        ? "circles-theme" : layoutPresets[k].buttonStyle
     }
     picked = p
     layoutProc.command = ["kaizian-layout", "apply", presetId]
@@ -298,7 +304,10 @@ Item {
   }
   function applyButtonStyleLive(style) {
     var p = Object.assign({}, picked); p._buttonStyle = style; picked = p
-    buttonStyleProc.command = ["kaizian-layout", "titlebar", "style", style]
+    // Circles also set their colors: the theme's red, yellow and green, or tones of its accent.
+    var circles = style === "circles-theme" ? "theme" : style === "circles" ? "classic" : ""
+    buttonStyleProc.command = ["bash", "-c", "kaizian-layout titlebar style \"$1\" && { [ -z \"$2\" ] || kaizian-layout titlebar colors \"$2\"; }",
+      "welcome", circles !== "" ? "circles" : style, circles]
     buttonStyleProc.running = true
   }
   function applyButtonCornerLive(corner) {
@@ -766,10 +775,11 @@ Item {
 
           // Zorin-style System Layout picker (4x2 preset grid + Window, Bar style & icon size,
           // the title bar buttons' style and corner).
+          // Five rows of choices under the cards: kept tight so the page fits the window.
           ColumnLayout {
             Layout.fillWidth: true
             visible: root.step.id === "layout"
-            spacing: root.px(10)
+            spacing: root.px(6)
 
             GridLayout {
               Layout.fillWidth: true
@@ -782,7 +792,7 @@ Item {
                 delegate: LayoutPreviewCard {
                   required property var modelData
                   Layout.fillWidth: true
-                  Layout.preferredHeight: root.px(112)
+                  Layout.preferredHeight: root.px(106)
                   layoutId: String(modelData.id)
                   title: String(modelData.name)
                   tagline: String(modelData.tagline)
@@ -829,10 +839,11 @@ Item {
                 {
                   key: "buttonStyle",
                   title: "Window buttons",
-                  desc: "How close, minimize and maximize look on a window's title bar.",
+                  desc: "Circles are macOS's, in red, yellow and green or in the theme's own tones.",
                   opts: [
                     { id: "kaizian", label: "Kaizian (Default)" },
                     { id: "circles", label: "Circles" },
+                    { id: "circles-theme", label: "Theme circles" },
                     { id: "gnome", label: "GNOME" }
                   ]
                 },

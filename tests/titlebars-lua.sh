@@ -82,6 +82,17 @@ out=$(run "$joyful" true '{ buttons = "left", style = "circles", tile = true }')
 is "Circles in a second theme (joyful): its own red, yellow, green, and blue for tile" "rgb(cb626b) rgb(e2b85f) rgb(8fc077) rgb(82a5c8)" "$(fills "$out")"
 is "the same theme: unfocused gray from its own title color" "rgba(ece3cf40)" "$(opt inactive_button_color "$out")"
 
+out=$(run "$kaizian" true '{ buttons = "left", style = "circles", circles = "theme" }')
+is "Circles in the theme's tones: Kaizian's purples (close, minimize, maximize)" "rgb(d67bec) rgb(9d7bec) rgb(7b92ec)" "$(fills "$out")"
+out=$(run "$joyful" true '{ buttons = "left", style = "circles", circles = "theme", tile = true }')
+is "and joyful's warm reds, kept light enough for its dark bar" "rgb(c48255) rgb(c4555f) rgb(c45597) rgb(b955c4)" "$(fills "$out")"
+mkdir -p "$work/light"
+printf 'background = "#fafafa"\nforeground = "#202020"\naccent = "#a8c8ff"\n' >"$work/light/colors.toml"
+out=$(run "$work/light" true '{ style = "circles", circles = "theme" }')
+is "on a light bar a pale accent's tones are darkened to show (close, maximize, minimize)" "rgb(381aff) rgb(1ae1ff) rgb(1a6eff)" "$(fills "$out")"
+out=$(run "$kaizian" true '{ style = "circles", circles = "purple" }')
+is "unknown circle colors are red, yellow and green" "rgb(ff5c7a) rgb(7ee0a0) rgb(ffd479)" "$(fills "$out")"
+
 mkdir -p "$work/base16"
 printf 'background = "#fafafa"\nforeground = "#202020"\ncolor1 = "#202020"\ncolor2 = "#00aa00"\n' >"$work/base16/colors.toml"
 out=$(run "$work/base16" true '{ style = "circles" }')

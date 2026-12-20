@@ -60,6 +60,7 @@ state_hypr() {
     --argjson height "$(extras_get title-bar-height 30)" \
     --arg buttons "$(extras_get title-bar-buttons right)" \
     --arg style "$(extras_get title-bar-style kaizian)" \
+    --arg circles "$(extras_get title-bar-circle-colors classic)" \
     --argjson close "$(extras_get title-bar-close true)" \
     --argjson minimize "$(extras_get title-bar-minimize true)" \
     --argjson maximize "$(extras_get title-bar-maximize true)" \
@@ -70,6 +71,7 @@ state_hypr() {
     --argjson installed "$(title_bars_installed)" \
     '. + { "animation-speed": $speed, "opaque-windows": $opaque, "title-bars": $bars,
       "title-bar-height": $height, "title-bar-buttons": $buttons, "title-bar-style": $style,
+      "title-bar-circle-colors": $circles,
       "title-bar-close": $close, "title-bar-minimize": $minimize, "title-bar-maximize": $maximize,
       "title-bar-tile": $tile, "title-bar-title-align": $align, "title-bar-colors": $colors,
       "title-bar-can-minimize": $canmin,

@@ -337,15 +337,17 @@ echo "== Title bars: corner, buttons, style and title"
 tb() { grep -o 'kaizian_titlebars = {.*}' "$lua" 2>/dev/null; }
 om set title-bar-buttons left >/dev/null 2>&1
 om set title-bar-style circles >/dev/null 2>&1
+om set title-bar-circle-colors theme >/dev/null 2>&1
 om set title-bar-close false >/dev/null 2>&1
 om set title-bar-tile true >/dev/null 2>&1
 om set title-bar-title-align left >/dev/null 2>&1
-is "each setting is one field of the table" 'kaizian_titlebars = { buttons = "left", style = "circles", close = false, tile = true, title = "left" }' "$(tb)"
+is "each setting is one field of the table" 'kaizian_titlebars = { buttons = "left", style = "circles", circles = "theme", close = false, tile = true, title = "left" }' "$(tb)"
+om set title-bar-circle-colors classic >/dev/null 2>&1
 om set title-bar-minimize false >/dev/null 2>&1; om set title-bar-minimize true >/dev/null 2>&1
 om set title-bar-style kaizian >/dev/null 2>&1
 is "a default goes back out of it" 'kaizian_titlebars = { buttons = "left", close = false, tile = true, title = "left" }' "$(tb)"
 bad=""
-for kv in "title-bar-style windows" "title-bar-style Circles" "title-bar-close no" "title-bar-tile 1" "title-bar-maximize" "title-bar-title-align right" "title-bar-buttons top"; do
+for kv in "title-bar-style windows" "title-bar-style Circles" "title-bar-circle-colors purple" "title-bar-close no" "title-bar-tile 1" "title-bar-maximize" "title-bar-title-align right" "title-bar-buttons top"; do
   # shellcheck disable=SC2086
   om set $kv >/dev/null 2>&1 && bad+=" [$kv]"
 done
@@ -362,15 +364,15 @@ hs() {
     bash -c 'for m in core store hypr state; do source "$0/lib/$m.sh"; done; hypr_state() { echo "{}"; }; state_hypr' "$APP"
 }
 om set title-bar-style gnome >/dev/null 2>&1
-is "the page reads every one, defaults included" '["right","gnome",true,true,true,false,"center",false]' \
-  "$(hs | jq -c '[."title-bar-buttons", ."title-bar-style", ."title-bar-close", ."title-bar-minimize", ."title-bar-maximize", ."title-bar-tile", ."title-bar-title-align", ."title-bar-can-minimize"]')"
+is "the page reads every one, defaults included" '["right","gnome","classic",true,true,true,false,"center",false]' \
+  "$(hs | jq -c '[."title-bar-buttons", ."title-bar-style", ."title-bar-circle-colors", ."title-bar-close", ."title-bar-minimize", ."title-bar-maximize", ."title-bar-tile", ."title-bar-title-align", ."title-bar-can-minimize"]')"
 om reset title-bar-style >/dev/null 2>&1
-is "colors of the theme: background, title, red, yellow, green, blue" '["#150a1a","#d9cee8","#ff5c7a","#ffd479","#7ee0a0"]' \
-  "$(hs "$APP/../../themes/kaizian" | jq -c '."title-bar-colors" | [.background, .foreground, .red, .yellow, .green]')"
+is "colors of the theme: background, title, red, yellow, green, accent" '["#150a1a","#d9cee8","#ff5c7a","#ffd479","#7ee0a0","#9d7bec"]' \
+  "$(hs "$APP/../../themes/kaizian" | jq -c '."title-bar-colors" | [.background, .foreground, .red, .yellow, .green, .accent]')"
 mkdir -p "$T/theme2"
 printf 'background = "#FAFAFA"\nforeground = "#222222"\ncolor1 = "#aa0000"\ncolor2 = "#00aa00"\n' >"$T/theme2/colors.toml"
 printf '[bar]\nbackground = "#eeeeee"\ntext = "#111111"\n[menu]\nbackground = "#000000"\n' >"$T/theme2/shell.toml"
-is "the bar's own colors first, Base16 slots and stock ones after" '{"background":"#eeeeee","foreground":"#111111","red":"#aa0000","yellow":"#e2b04a","green":"#00aa00","blue":"#539bf5"}' \
+is "the bar's own colors first, Base16 slots and stock ones after" '{"background":"#eeeeee","foreground":"#111111","red":"#aa0000","yellow":"#e2b04a","green":"#00aa00","blue":"#539bf5","accent":"#9d7bec"}' \
   "$(hs "$T/theme2" | jq -c '."title-bar-colors"')"
 is "no theme: the stock colors" '"#150a1a #e5534b"' "$(hs | jq -c '."title-bar-colors" | "\(.background) \(.red)"')"
 

@@ -688,14 +688,15 @@ def cmd_bar(field, value):
 
 # Title bar buttons (Settings > Windows), owned by the title bar work: where they sit, how they
 # look and which are shown. `state` reports them, a saved layout keeps them and loading one puts
-# them back. Both take and give {"corner", "style", "buttons"}; missing or unknown keys are
+# them back. Both take and give {"corner", "style", "colors", "buttons"}; missing or unknown keys are
 # ignored, and an empty dict changes nothing.
 # Each preset's "titleBar" sets the corner and the style, never which buttons show: macOS puts
 # them in the left corner as circles; elementary keeps close at the left and Ubuntu has round
 # buttons, both as GNOME draws them; the rest keep Kaizian's own on the right.
 TITLE_BAR_BUTTONS = ("close", "minimize", "maximize", "tile")
 TITLE_BAR_DEFAULTS = {"close": True, "minimize": True, "maximize": True, "tile": False}
-TITLE_BAR_VALUES = {"corner": ("right", "left"), "style": ("kaizian", "circles", "gnome")}
+TITLE_BAR_VALUES = {"corner": ("right", "left"), "style": ("kaizian", "circles", "gnome"), "colors": ("classic", "theme")}
+TITLE_BAR_KEYS = {"corner": "title-bar-buttons", "style": "title-bar-style", "colors": "title-bar-circle-colors"}
 
 
 def title_bar_state():
@@ -712,6 +713,7 @@ def title_bar_state():
     return {
         "corner": pick("title-bar-buttons", TITLE_BAR_VALUES["corner"]),
         "style": pick("title-bar-style", TITLE_BAR_VALUES["style"]),
+        "colors": pick("title-bar-circle-colors", TITLE_BAR_VALUES["colors"]),
         "buttons": buttons,
     }
 
@@ -729,13 +731,14 @@ def settings_set(key, value):
 
 
 def set_title_bar(field, value):
-    # corner right|left, style kaizian|circles|gnome, or buttons: the shown ones, comma-separated.
+    # corner right|left, style kaizian|circles|gnome, colors classic|theme (Circles' red, yellow
+    # and green, or tones of the theme's accent), or buttons: the shown ones, comma-separated.
     if field in TITLE_BAR_VALUES:
         val = str(value or "").strip().lower()
         if val not in TITLE_BAR_VALUES[field]:
             raise ValueError(f"expected {'|'.join(TITLE_BAR_VALUES[field])}, got '{value}'")
         if title_bar_state()[field] != val:
-            settings_set("title-bar-buttons" if field == "corner" else "title-bar-style", val)
+            settings_set(TITLE_BAR_KEYS[field], val)
     elif field == "buttons":
         names = value if isinstance(value, list) else str(value or "").split(",")
         shown = {str(n).strip().lower() for n in names if str(n).strip()}
@@ -747,13 +750,13 @@ def set_title_bar(field, value):
             if (b in shown) != (b in current):
                 settings_set("title-bar-" + b, "true" if b in shown else "false")
     else:
-        raise ValueError(f"unknown title bar option '{field}' (corner, style, buttons)")
+        raise ValueError(f"unknown title bar option '{field}' (corner, style, colors, buttons)")
 
 
 def apply_title_bar(cfg):
     if not isinstance(cfg, dict):
         return None
-    for field in ("corner", "style", "buttons"):
+    for field in ("corner", "style", "colors", "buttons"):
         if field in cfg:
             try:
                 set_title_bar(field, cfg[field])
@@ -802,6 +805,6 @@ elif sub == "titlebar" and len(args) == 3:
         print(f"kaizian-layout: {e}", file=sys.stderr)
         sys.exit(2)
 else:
-    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>|titlebar <corner|style|buttons> <v>>", file=sys.stderr)
+    print("Usage: kaizian-layout <state|current|apply <preset>|dock <k> [<v>]|taskbar <k> <v>|bar <style|floating|icon-size> <v>|pin <id>|unpin <id>|window-mode <dwindle|floating|scrolling>|titlebar <corner|style|colors|buttons> <v>>", file=sys.stderr)
     sys.exit(2)
 PY

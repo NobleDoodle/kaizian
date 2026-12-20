@@ -1,7 +1,8 @@
 -- Title bars on floating windows, from the kaizian-hyprbars package (loaded from hyprland.lua
 -- after kaizian-look). Without the package this does nothing. Settings > Windows > Title bars
 -- sets kaizian_titlebars in omacontrol.lua: show ("floating", "always" or "never"), height,
--- buttons (the corner: "right" or "left"), style ("kaizian", "circles" or "gnome"), close,
+-- buttons (the corner: "right" or "left"), style ("kaizian", "circles" or "gnome"), circles
+-- (the circles' colors: "classic" red, yellow and green, or "theme", tones of the accent), close,
 -- minimize, maximize and tile (false hides that button) and title ("center" or "left").
 -- A layout preset (kaizian-layout) sets the corner and the style. This is the only place
 -- the title bars are configured.
@@ -78,6 +79,48 @@ local function luminance(hex)
   return tonumber(r, 16) * 0.299 + tonumber(g, 16) * 0.587 + tonumber(b, 16) * 0.114
 end
 
+-- Circles in the theme's tones: the accent's hue turned 30 degrees each way, so the three are
+-- told apart as macOS's are by hue, and all belong to the theme (Kaizian's violet gives purple,
+-- violet and periwinkle). Saturation and lightness are kept in a band that shows on the bar:
+-- light circles on a dark bar, darker ones on a light bar. TitleBarPreview.qml in Settings draws
+-- the same; change one and change the other.
+local function accent_tone(hex, turn, light_bar)
+  local r, g, b = hex:match("(%x%x)(%x%x)(%x%x)")
+  r, g, b = tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255
+  local max, min = math.max(r, g, b), math.min(r, g, b)
+  local h, s, l = 0, 0, (max + min) / 2
+  if max ~= min then
+    local d = max - min
+    s = l > 0.5 and d / (2 - max - min) or d / (max + min)
+    if max == r then
+      h = (g - b) / d + (g < b and 6 or 0)
+    elseif max == g then
+      h = (b - r) / d + 2
+    else
+      h = (r - g) / d + 4
+    end
+    h = h / 6
+  end
+  h = (h + turn / 360) % 1
+  s = math.max(s, 0.45)
+  if light_bar then
+    l = math.max(0.38, math.min(l, 0.55))
+  else
+    l = math.max(0.55, math.min(l, 0.72))
+  end
+  local function channel(t)
+    local q = l < 0.5 and l * (1 + s) or l + s - l * s
+    local p = 2 * l - q
+    t = t % 1
+    if t < 1 / 6 then return p + (q - p) * 6 * t end
+    if t < 1 / 2 then return q end
+    if t < 2 / 3 then return p + (q - p) * (2 / 3 - t) * 6 end
+    return p
+  end
+  local function byte(v) return math.floor(v * 255 + 0.5) end
+  return string.format("%02x%02x%02x", byte(channel(h + 1 / 3)), byte(channel(h)), byte(channel(h - 1 / 3)))
+end
+
 -- Maximize is a window zone (kaizian-zones): the window fills the usable screen and comes back to
 -- its own size, and can be dragged out of it by its bar. On a workspace that is not floating,
 -- kaizian-zones hands it to Hyprland's own maximize.
@@ -102,23 +145,41 @@ local kinds = {
 -- margins with the buttons.
 local look
 if style == "circles" then
-  -- macOS's: small circles in the theme's red, yellow and green (blue for tile), the symbol on
-  -- hover over any of them, all of them the muted gray on a window that is not focused.
+  -- macOS's: small circles in the theme's red, yellow and green (blue for tile), or in tones of
+  -- its accent, the symbol on hover over any of them, all of them gray on an unfocused window.
   local size = math.max(12, math.min(20, math.floor(height * 0.46 + 0.5)))
   local function circle(hex, icon)
     -- The symbol is dark on a light circle and light on a dark one.
     local fg = luminance(hex) > 110 and "rgba(000000a0)" or "rgba(ffffffd0)"
     return { icon = icon, bg = "rgb(" .. hex .. ")", fg = fg, size = size }
   end
+  local colors
+  if options.circles == "theme" then
+    local accent = slot("accent", "color4", "9d7bec")
+    local light_bar = luminance(background) > 140
+    colors = {
+      close = accent_tone(accent, 30, light_bar),
+      minimize = accent_tone(accent, 0, light_bar),
+      maximize = accent_tone(accent, -30, light_bar),
+      tile = accent_tone(accent, -60, light_bar),
+    }
+  else
+    colors = {
+      close = slot("red", "color1", "e5534b"),
+      minimize = slot("yellow", "color3", "e2b04a"),
+      maximize = slot("green", "color2", "57ab5a"),
+      tile = slot("blue", "color4", "539bf5"),
+    }
+  end
   look = {
     padding = math.max(8, math.floor((height - size) / 2 + 0.5)),
     gap = math.max(6, math.floor(size * 0.55 + 0.5)),
     on_hover = true,
     inactive = "rgba(" .. foreground .. "40)",
-    close = circle(slot("red", "color1", "e5534b"), "󰅖"),
-    minimize = circle(slot("yellow", "color3", "e2b04a"), "󰍴"),
-    maximize = circle(slot("green", "color2", "57ab5a"), "󰐕"),
-    tile = circle(slot("blue", "color4", "539bf5"), "󰕴"),
+    close = circle(colors.close, "󰅖"),
+    minimize = circle(colors.minimize, "󰍴"),
+    maximize = circle(colors.maximize, "󰐕"),
+    tile = circle(colors.tile, "󰕴"),
   }
 elseif style == "gnome" then
   -- GNOME's: round buttons with a faint fill of the title's color and the symbol always shown.

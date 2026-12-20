@@ -15,13 +15,14 @@ Item {
 
   property string corner: "right"        // right | left
   property string buttonStyle: "kaizian" // kaizian | circles | gnome
+  property string circleColors: "classic" // classic (red, yellow, green) | theme (accent tones)
   property string titleAlign: "center"   // center | left
   property int barHeight: 30
   property bool showClose: true
   property bool showMinimize: true
   property bool showMaximize: true
   property bool showTile: false
-  // #rrggbb each: background and foreground (the bar's), red, yellow, green and blue.
+  // #rrggbb each: background and foreground (the bar's), red, yellow, green, blue and accent.
   property var colors: ({})
 
   readonly property bool atLeft: corner === "left"
@@ -31,6 +32,18 @@ Item {
   function hex(value, fallback) { return String(value || "").match(/^#[0-9a-fA-F]{6}$/) ? String(value) : fallback }
   function luminance(c) { return (c.r * 0.299 + c.g * 0.587 + c.b * 0.114) * 255 }
   function withAlpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
+  // A tone of the accent for Circles' theme colors: its hue turned by `turn` degrees,
+  // saturation at least 0.45, lightness kept where it shows on the bar (accent_tone in
+  // kaizian-titlebars.lua).
+  function accentTone(turn) {
+    const accent = Qt.color(hex(colors.accent, "#9d7bec"))
+    const hue = ((Math.max(accent.hslHue, 0) + turn / 360) % 1 + 1) % 1
+    const sat = Math.max(accent.hslSaturation, 0.45)
+    const light = luminance(barColor) > 140
+      ? Math.max(0.38, Math.min(accent.hslLightness, 0.55))
+      : Math.max(0.55, Math.min(accent.hslLightness, 0.72))
+    return Qt.hsla(hue, sat, light, 1)
+  }
 
   readonly property var look: {
     var h = barHeight
@@ -47,7 +60,9 @@ Item {
   readonly property var buttons: {
     var order = atLeft ? ["close", "minimize", "maximize", "tile"] : ["close", "maximize", "minimize", "tile"]
     var shown = { close: showClose, minimize: showMinimize, maximize: showMaximize, tile: showTile }
-    var circles = { close: hex(colors.red, "#e5534b"), minimize: hex(colors.yellow, "#e2b04a"), maximize: hex(colors.green, "#57ab5a"), tile: hex(colors.blue, "#539bf5") }
+    var circles = circleColors === "theme"
+      ? { close: accentTone(30), minimize: accentTone(0), maximize: accentTone(-30), tile: accentTone(-60) }
+      : { close: hex(colors.red, "#e5534b"), minimize: hex(colors.yellow, "#e2b04a"), maximize: hex(colors.green, "#57ab5a"), tile: hex(colors.blue, "#539bf5") }
     var glyphs = buttonStyle === "kaizian"
       ? { close: "󰖭", minimize: "󰖰", maximize: "󰖯", tile: "󰕴" }
       : { close: "󰅖", minimize: "󰍴", maximize: buttonStyle === "circles" ? "󰐕" : "󰄱", tile: "󰕴" }
@@ -66,7 +81,7 @@ Item {
   component PreviewWindow: Rectangle {
     id: win
     property bool focused: true
-    property bool hovered: buttonArea.containsMouse
+    property bool hovered: buttonArea.hovered
     width: Math.min(root.width - Style.space(24), 420)
     height: root.barHeight + Style.space(58)
     radius: Style.space(8)
