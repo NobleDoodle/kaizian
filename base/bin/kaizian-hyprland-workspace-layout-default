@@ -104,7 +104,8 @@ if [[ $FLAG == --others ]]; then
 fi
 
 # Nothing to ask when no workspace with windows has another layout: every workspace takes
-# it. Otherwise the menu asks, its rows' glyph for the layout on the first choice.
+# it. Otherwise the menu asks: the menu rows' glyph for the layout on the first choice, and
+# the cross the live session's Keep Trying wears on the one that leaves things as they are.
 if [[ $FLAG == --ask ]]; then
   FLAG=--all
   if CHANGING=$(others "$1") && [[ -n $CHANGING ]]; then
@@ -117,7 +118,7 @@ if [[ $FLAG == --ask ]]; then
     EVERY_NOTE=$(say "Workspaces with another layout switch now" layout.askAllEveryNote)
     KEEP=$(say "Keep workspaces as they are" layout.askAllKeep)
     KEEP_NOTE=$(say "Only empty and new workspaces follow it" layout.askAllKeepNote)
-    ANSWER=$(kaizian-menu-select "$QUESTION" "$GLYPH"$'\t'"$EVERY"$'\t'"$EVERY_NOTE" ""$'\t'"$KEEP"$'\t'"$KEEP_NOTE" -- --width 560) || ANSWER=""
+    ANSWER=$(kaizian-menu-select "$QUESTION" "$GLYPH"$'\t'"$EVERY"$'\t'"$EVERY_NOTE" ""$'\t'"$KEEP"$'\t'"$KEEP_NOTE" -- --width 560) || ANSWER=""
     [[ ${ANSWER%%$'\t'*} == "$EVERY" ]] || FLAG=""
   fi
 fi
