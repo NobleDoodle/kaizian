@@ -447,6 +447,14 @@ Item {
       volatile: true,
       actionFor: function(value) { return "kaizian-kernel set " + Util.shellQuote(value) }
     },
+    // The layouts the user saved (Settings > System Layout > Custom); kaizian-layout gives the
+    // rows, and the one on screen as current. Picking one loads it live.
+    "saved-layouts": {
+      script: "kaizian-layout saved --menu 2>/dev/null",
+      icon: "\udb84\udcac",
+      volatile: true,
+      actionFor: function(value) { return "kaizian-layout load " + Util.shellQuote(value) }
+    },
     // The snapshots in the Limine menu, newest first, as limine-snapper-sync listed them.
     // Picking one restores it, after asking, in a terminal.
     "snapshots": {

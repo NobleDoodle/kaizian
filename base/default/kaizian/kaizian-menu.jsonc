@@ -142,6 +142,7 @@
   "appearance.system-layout.chromeos": {"icon":"","label":"ChromeOS","description":"Bottom shelf, centered apps","checked":"[[ $(kaizian-layout current) == \"chromeos\" ]]","action":"kaizian-layout apply chromeos"},
   "appearance.system-layout.compact": {"icon":"󰝘","label":"Compact Island","description":"Centered floating bottom island","checked":"[[ $(kaizian-layout current) == \"compact\" ]]","action":"kaizian-layout apply compact"},
   "appearance.system-layout.cinnamon": {"icon":"","label":"Cinnamon","description":"Bottom panel with window labels","checked":"[[ $(kaizian-layout current) == \"cinnamon\" ]]","action":"kaizian-layout apply cinnamon"},
+  "appearance.system-layout.saved": {"icon":"󱂬","label":"Saved Layouts","description":"Your own, from Settings","when":"[[ -n $(kaizian-layout saved --menu) ]]","provider":"saved-layouts"},
   "appearance.system-layout.more": {"icon":"","label":"More…","description":"Presets, the dock and the taskbar, in Settings","action":"kaizian-settings system-layout"},
   "appearance.display": {"icon":"󰍹","label":"Display"},
   "appearance.display.scale": {"icon":"󰍉","label":"Scale","title":"Display Scale"},
