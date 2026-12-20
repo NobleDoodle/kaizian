@@ -28,9 +28,10 @@ about_state() {
   par_run waiting about_waiting
   par_run age about_os_age
   par_run branding about_branding
+  par_run live live_session
   par_wait
 
-  local fetch version channel updated compositor disk age branding chassis waiting packages
+  local fetch version channel updated compositor disk age branding chassis waiting packages live
   fetch=$(par_get fetch '[]')
   version=$(par_get version '')
   channel=$(par_get channel '')
@@ -42,6 +43,7 @@ about_state() {
   waiting=$(emit_json "$(par_get waiting '{}')" '{}')
   age=$(par_get age null)
   branding=$(par_get branding '')
+  live=$(par_get live false)
   par_end
 
   jq -cn \
@@ -56,7 +58,8 @@ about_state() {
     --arg chassis "$chassis" \
     --argjson waiting "$waiting" \
     --argjson packages "${packages:-null}" \
-    --argjson updatedAt "${updated:-0}" '''
+    --argjson updatedAt "${updated:-0}" \
+    --argjson live "${live:-false}" '''
     # fastfetch answers as a list of modules; keyed by type it reads like a
     # record, which is what every line below wants.
     ( reduce $fetch[] as $m ({}; .[$m.type] = $m.result) ) as $f
@@ -79,6 +82,7 @@ about_state() {
         disk: { model: ($disk.model // ""), size: ($disk.size // null) },
         version: $version,
         channel: $channel,
+        live: $live,
         lastUpdate: $updated,
         lastUpdateAt: (if $updatedAt > 0 then $updatedAt else null end),
         chassis: $chassis,
@@ -165,6 +169,7 @@ about_cmd() {
         stable|test|dev) ;;
         *) die "usage: omacontrol about channel <stable|test|dev>" ;;
       esac
+      live_refuse channel
       # Changing channel changes what every future update pulls, so it goes
       # through Kaizian's own command and its confirmation.
       setsid -f kaizian-launch-floating-terminal-with-presentation \

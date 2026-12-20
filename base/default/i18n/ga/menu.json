@@ -2,6 +2,10 @@
   "root": {
     "label": "Téigh"
   },
+  "install-kaizian": {
+    "label": "Suiteáil Kaizian",
+    "description": "Cuir Kaizian ar dhiosca an ríomhaire seo"
+  },
   "apps": {
     "label": "Aipeanna"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Suiteáil Kaizian",
+    "description": "Teastaíonn Kaizian ar dhiosca do nuashonruithe agus cainéil"
   },
   "update.kaizian": {
     "label": "Kaizian"

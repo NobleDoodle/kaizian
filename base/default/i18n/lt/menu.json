@@ -2,6 +2,10 @@
   "root": {
     "label": "Eiti"
   },
+  "install-kaizian": {
+    "label": "Įdiegti Kaizian",
+    "description": "Įdiekite Kaizian į šio kompiuterio diską"
+  },
   "apps": {
     "label": "Programos"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Įdiegti Kaizian",
+    "description": "Atnaujinimams ir kanalams reikia Kaizian diske"
   },
   "update.kaizian": {
     "label": "Kaizian"

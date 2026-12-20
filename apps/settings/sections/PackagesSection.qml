@@ -349,7 +349,9 @@ Ui.SectionBody {
     // the table. A table declared navigable makes every row a cursor stop
     // offering ⏎ Open, and a row that is a count of other rows has nothing to
     // open — the legend would promise it once per visit and do nothing.
-    note: root.checkedAt === 0
+    note: root.app.packages.live === true
+      ? "Updates come after install: the live session runs from memory and keeps nothing."
+      : root.checkedAt === 0
       ? "Mirrors have not been checked yet — nothing here is known to be current."
       : "Mirrors last checked " + root.app.formatWhen(root.checkedAt) + ""
 
@@ -389,6 +391,7 @@ Ui.SectionBody {
     // still be no.
     Row {
       spacing: Style.space(8)
+      visible: root.app.packages.live !== true
 
       Ui.Chip {
         text: "Update all"

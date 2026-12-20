@@ -1,23 +1,44 @@
 #!/usr/bin/env bash
 # Kaizian live session: the first notification after sign-in. Says that changes are lost
-# at shutdown, warns when memory is short, and offers the installer.
+# at shutdown, warns when memory is short, and offers the installer. The words and the memory
+# threshold are kaizian-live-session's (translated there); the English below is only for an
+# image older than that command.
 set -uo pipefail
 
 logger -t kaizian-live "KAIZIAN-LIVE-SESSION-UP"
-mem_mib=$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)
-body="This is a live session: everything you change is kept in memory and lost at shutdown."
+have() { command -v "$1" >/dev/null 2>&1; }
+say() { # <english> <key>
+    local text=""
+    have kaizian-i18n && text=$(kaizian-i18n "$2" 2>/dev/null)
+    [[ -n $text && $text != "$2" ]] && printf '%s' "$text" || printf '%s' "$1"
+}
+
 urgency=normal
-if ((mem_mib < 3500)); then
-    body="$body This computer has $((mem_mib / 1024 + 1)) GiB of memory: the live session may run short. The \"Install Kaizian\" boot entry needs less."
-    urgency=critical
-    logger -t kaizian-live "low memory for a live session: ${mem_mib} MiB"
+if have kaizian-live-session; then
+    body=$(kaizian-live-session notice)
+    if low=$(kaizian-live-session memory); then
+        body="$body $low"
+        urgency=critical
+    fi
+else
+    body="This is a live session: everything you change is kept in memory and lost at shutdown."
+    mem_mib=$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)
+    if ((mem_mib < 3584)); then
+        body="$body This computer has $(((mem_mib + 512) / 1024)) GiB of memory: the live session may be slow. Install Kaizian for full speed."
+        urgency=critical
+    fi
 fi
+[[ $urgency == critical ]] && logger -t kaizian-live "low memory for a live session: $(awk '/^MemTotal:/ { print $2 }' /proc/meminfo) kB"
+
 # Wait for the desktop's notification service (up to 30 s).
 for _ in $(seq 60); do
     busctl --user status org.freedesktop.Notifications >/dev/null 2>&1 && break
     sleep 0.5
 done
-action=$(notify-send --app-name=Kaizian --urgency="$urgency" --icon=/usr/share/pixmaps/kaizian.png \
-    --action=install="Install Kaizian" --wait "Try Kaizian" "$body" 2>/dev/null)
+# The mark goes as the notification's image too: a card draws the image it is sent before any
+# icon named "kaizian", and an account's icon set may hold an older drawing under that name.
+mark=/usr/share/pixmaps/kaizian.png
+action=$(notify-send --app-name=Kaizian --urgency="$urgency" --icon="$mark" --hint=string:image-path:"$mark" \
+    --action=install="$(say "Install Kaizian" live.install)" --wait "$(say "Try Kaizian" live.noticeTitle)" "$body" 2>/dev/null)
 [[ $action == install ]] && exec kaizian-live-install
 exit 0

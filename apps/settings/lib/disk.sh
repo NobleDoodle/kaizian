@@ -363,15 +363,17 @@ disk_state() {
   par_run drives disk_drives
   par_run root disk_root
   par_run swap disk_swap
+  par_run live live_session
   par_wait
 
-  local mounts snapshots health drives root swap
+  local mounts snapshots health drives root swap live
   mounts=$(par_get mounts '[]')
   snapshots=$(par_get snapshots '[]')
   health=$(par_get health '{}')
   drives=$(par_get drives '[]')
   root=$(par_get root '{}')
   swap=$(par_get swap '[]')
+  live=$(par_get live false)
   par_end
 
   jq -cn \
@@ -381,8 +383,9 @@ disk_state() {
     --argjson drives "${drives:-[]}" \
     --argjson root "${root:-{\}}" \
     --argjson swap "${swap:-[]}" \
+    --argjson live "${live:-false}" \
     '{ mounts: $mounts, snapshots: $snapshots, health: $health,
-       drives: $drives, root: $root, swap: $swap }'
+       drives: $drives, root: $root, swap: $swap, live: $live }'
 }
 
 disk_cmd() {
@@ -398,7 +401,8 @@ disk_cmd() {
       capture_err udisksctl unmount -b "$1" ;;
     # Root's to do, so it asks in a terminal; the sync puts the new snapshot in
     # the Limine menu.
-    snapshot) setsid -f kaizian-launch-floating-terminal-with-presentation \
+    snapshot) live_refuse snapshots
+      setsid -f kaizian-launch-floating-terminal-with-presentation \
       "sudo snapper -c root create -c number -d 'Taken from Settings' && sudo /usr/sbin/limine-snapper-sync" \
       >/dev/null 2>&1 ;;
     open) shift; [[ -n ${1:-} ]] || die "usage: omacontrol disk open <path>"

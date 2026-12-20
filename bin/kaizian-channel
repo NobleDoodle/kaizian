@@ -142,6 +142,8 @@ case ${1:-current} in
     set | write)
         (($# == 2)) || usage
         rank "$2" >/dev/null || { echo "kaizian-channel: no channel '$2' (stable, test or dev)" >&2; exit 2; }
+        # Not in the Try Kaizian live session (it sees KAIZIAN_ROOT as this does).
+        [[ $1 == set ]] && command -v kaizian-live-session >/dev/null && kaizian-live-session refuse channel && exit 1
         if ((EUID != 0)) && [[ -z $ROOT ]]; then
             self=$(readlink -f "$0")
             if [[ -t 0 ]] || sudo -n true 2>/dev/null; then exec sudo "$self" "$@"; else exec pkexec "$self" "$@"; fi

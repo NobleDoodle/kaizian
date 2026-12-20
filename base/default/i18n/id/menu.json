@@ -2,6 +2,10 @@
   "root": {
     "label": "Buka"
   },
+  "install-kaizian": {
+    "label": "Pasang Kaizian",
+    "description": "Pasang Kaizian di disk komputer ini"
+  },
   "apps": {
     "label": "Aplikasi"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Pasang Kaizian",
+    "description": "Pembaruan dan kanal memerlukan Kaizian di disk"
   },
   "update.kaizian": {
     "label": "Kaizian"

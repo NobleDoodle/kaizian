@@ -2,6 +2,10 @@
   "root": {
     "label": "Перейти"
   },
+  "install-kaizian": {
+    "label": "Встановити Kaizian",
+    "description": "Поставити Kaizian на диск цього комп'ютера"
+  },
   "apps": {
     "label": "Програми"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Встановити Kaizian",
+    "description": "Оновленням і каналам потрібен Kaizian на диску"
   },
   "update.kaizian": {
     "label": "Kaizian"

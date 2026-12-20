@@ -9,6 +9,9 @@
 
 set -e
 
+if kaizian-live-session refuse factory-restore; then
+  exit 1
+fi
 if [[ ! -e /var/lib/kaizian/factory-restore ]]; then
   echo "This installation has no copy of the fresh install to restore."
   echo "Factory Restore is there on machines installed from a Kaizian ISO that keeps one."

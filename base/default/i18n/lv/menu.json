@@ -2,6 +2,10 @@
   "root": {
     "label": "Iet"
   },
+  "install-kaizian": {
+    "label": "Instalēt Kaizian",
+    "description": "Ielieciet Kaizian šī datora diskā"
+  },
   "apps": {
     "label": "Lietotnes"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Instalēt Kaizian",
+    "description": "Atjauninājumiem un kanāliem vajag Kaizian diskā"
   },
   "update.kaizian": {
     "label": "Kaizian"

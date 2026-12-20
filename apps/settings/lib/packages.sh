@@ -280,12 +280,14 @@ packages_state() {
   par_run housekeeping packages_housekeeping
   par_run history packages_history
   par_run updated packages_last_update
+  par_run live live_session
   par_wait
-  local inventory housekeeping history updated pending
+  local inventory housekeeping history updated pending live
   inventory=$(par_get inventory '{}')
   housekeeping=$(par_get housekeeping '{}')
   history=$(par_get history '[]')
   updated=$(par_get updated 0)
+  live=$(par_get live false)
   par_end
   pending=$(packages_pending_cached)
 
@@ -295,7 +297,9 @@ packages_state() {
     --argjson history "${history:-[]}" \
     --argjson updated "${updated:-0}" \
     --argjson pending "${pending:-{\}}" \
+    --argjson live "${live:-false}" \
     '$inventory + $housekeeping + { history: $history,
+                                    live: $live,
                                     updatedAt: $updated,
                                     pending: ($pending.items // []),
                                     checkedAt: ($pending.checkedAt // 0) }'
@@ -341,7 +345,8 @@ packages_cmd() {
     # Each of these happens in a terminal, where it says what it will do and asks.
     # kaizian-update and not apt: it takes one snapshot pair around the whole
     # update and refreshes the Limine entries afterwards.
-    update) setsid -f kaizian-launch-floating-terminal-with-presentation \
+    update) live_refuse update
+      setsid -f kaizian-launch-floating-terminal-with-presentation \
       kaizian-update >/dev/null 2>&1 ;;
     clean) setsid -f kaizian-launch-floating-terminal-with-presentation \
       "sudo apt clean" >/dev/null 2>&1 ;;

@@ -2,6 +2,10 @@
   "root": {
     "label": "Oʻtish"
   },
+  "install-kaizian": {
+    "label": "Kaizianni oʻrnatish",
+    "description": "Kaizianni bu kompyuter diskiga qoʻying"
+  },
   "apps": {
     "label": "Ilovalar"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Kaizianni oʻrnatish",
+    "description": "Yangilanishlar va kanallar uchun diskda Kaizian kerak"
   },
   "update.kaizian": {
     "label": "Kaizian"

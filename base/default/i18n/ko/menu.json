@@ -2,6 +2,10 @@
   "root": {
     "label": "이동"
   },
+  "install-kaizian": {
+    "label": "Kaizian 설치",
+    "description": "이 컴퓨터의 디스크에 Kaizian 설치"
+  },
   "apps": {
     "label": "앱"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Kaizian 설치",
+    "description": "업데이트와 채널은 디스크에 설치된 Kaizian이 필요합니다"
   },
   "update.kaizian": {
     "label": "Kaizian"

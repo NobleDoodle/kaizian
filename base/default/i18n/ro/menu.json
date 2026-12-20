@@ -2,6 +2,10 @@
   "root": {
     "label": "Start"
   },
+  "install-kaizian": {
+    "label": "Instalează Kaizian",
+    "description": "Puneți Kaizian pe discul acestui computer"
+  },
   "apps": {
     "label": "Aplicații"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Instalează Kaizian",
+    "description": "Actualizările și canalele cer Kaizian pe un disc"
   },
   "update.kaizian": {
     "label": "Kaizian"

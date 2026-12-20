@@ -2,6 +2,10 @@
   "root": {
     "label": "යන්න"
   },
+  "install-kaizian": {
+    "label": "Kaizian ස්ථාපනය කරන්න",
+    "description": "මෙම පරිගණකයේ තැටියට Kaizian දමන්න"
+  },
   "apps": {
     "label": "යෙදුම්"
   },
@@ -761,6 +765,10 @@
   },
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
+  },
+  "update.install-kaizian": {
+    "label": "Kaizian ස්ථාපනය කරන්න",
+    "description": "යාවත්කාලීන සහ නාලිකා සඳහා තැටියේ Kaizian අවශ්‍යයි"
   },
   "update.kaizian": {
     "label": "Kaizian"

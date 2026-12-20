@@ -22,6 +22,10 @@ if [[ -z ${1:-} ]]; then
   echo "$USAGE" >&2
   exit 1
 fi
+# Not in the Try Kaizian live session: its root is in memory, with nothing to snapshot.
+if [[ $1 == create || $1 == restore ]] && kaizian-live-session refuse snapshots; then
+  exit 1
+fi
 if kaizian-cmd-missing snapper; then
   exit 127
 fi

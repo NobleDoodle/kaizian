@@ -182,11 +182,12 @@ Ui.SectionBody {
 
     // From the Packages page's own last check, so the two pages give one
     // answer. Absent until something has checked: a count of zero from a
-    // check that never happened would read as "up to date".
-    Ui.Divider { visible: !searchHidden && root.known(root.about.lastUpdate) && Number(root.waiting.checkedAt || 0) > 0 }
+    // check that never happened would read as "up to date". Absent in the
+    // live session too, which takes no updates.
+    Ui.Divider { visible: !searchHidden && root.about.live !== true && root.known(root.about.lastUpdate) && Number(root.waiting.checkedAt || 0) > 0 }
 
     Ui.SettingRow {
-      visible: !searchHidden && Number(root.waiting.checkedAt || 0) > 0
+      visible: !searchHidden && root.about.live !== true && Number(root.waiting.checkedAt || 0) > 0
       label: "Waiting now"
       navKeys: Number(root.waiting.count || 0) > 0 ? [{ key: "↵", label: "Open Packages" }] : []
       onNavActivate: if (Number(root.waiting.count || 0) > 0) root.app.pageId = "packages"
@@ -213,8 +214,17 @@ Ui.SectionBody {
 
     // Changing it changes what every future update pulls, so it goes to
     // Kaizian's own command and its confirmation rather than being applied
-    // from here.
+    // from here. Not in the Try Kaizian live session: it keeps nothing, and
+    // kaizian-channel refuses there; the row says so instead.
+    Ui.ReadingRow {
+      visible: !searchHidden && root.about.live === true
+      label: "Release channel"
+      description: "Install Kaizian to choose one: the live session keeps nothing"
+      value: root.about.channel !== undefined ? root.about.channel : ""
+    }
+
     Ui.PickerRow {
+      visible: root.about.live !== true
       label: "Release channel"
       description: root.known(root.about.channel) && root.about.channel !== "stable"
         ? root.about.channel + " takes updates before they reach stable" : ""
