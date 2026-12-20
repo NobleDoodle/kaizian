@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# kaizian:summary=Show or set the layout of workspaces without one of their own: dwindle, floating, or scrolling; with --all, of every workspace at once
-# kaizian:args=[--all] [dwindle|floating|scrolling]
-# kaizian:examples=kaizian hyprland workspace layout default | kaizian hyprland workspace layout default scrolling | kaizian hyprland workspace layout default --all floating
+# kaizian:summary=Show or set the default layout of workspaces: dwindle, floating, or scrolling; --all sets every workspace at once, --ask asks first
+# kaizian:args=[--all|--ask|--others] [dwindle|floating|scrolling]
+# kaizian:examples=kaizian hyprland workspace layout default | kaizian hyprland workspace layout default scrolling | kaizian hyprland workspace layout default --all floating | kaizian hyprland workspace layout default --ask dwindle
 
 # Layout changes replace one notification instead of stacking a new one for
 # each press, so cycling through the layouts leaves a single, current one.
@@ -18,17 +18,31 @@ notify_layout() {
 MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layouts"
 DEFAULT_FILE="$MODES_DIR/default.lua"
 
-# --all (Welcome's window behavior, a saved layout loaded): every workspace takes the mode
-# now, not only the ones without a mode of their own.
-ALL=0
-if [[ ${1:-} == --all ]]; then
-  ALL=1
-  shift
-elif [[ ${2:-} == --all ]]; then
-  ALL=1
-  set -- "$1"
-fi
-(( ALL && $# == 0 )) && set -- invalid
+# A string from cli.json in the user's language, or the English given while a catalog lacks it.
+say() {
+  local english=$1 key=$2 text
+  text=$(kaizian-i18n "$key" 2>/dev/null) && [[ -n $text && $text != "$key" ]] || text=$english
+  printf '%s\n' "$text"
+}
+
+# At most one of these, before or after the mode:
+#   --all     every workspace takes the mode now, not only the ones without a mode of their
+#             own (Welcome's window behavior, a saved layout loaded, an answer to --ask).
+#   --ask     the System Menu's rows: when workspaces with windows have another layout, ask
+#             whether they switch too or keep theirs; dismissed, they keep theirs.
+#   --others  print those workspaces' ids, one a line, and change nothing (Settings asks
+#             the same question in its own window).
+FLAG=""
+ARGS=()
+for arg in "$@"; do
+  case $arg in
+    --all | --ask | --others) [[ -z $FLAG ]] && FLAG=$arg || ARGS+=(invalid) ;;
+    *) ARGS+=("$arg") ;;
+  esac
+done
+set -- "${ARGS[@]}"
+[[ -n $FLAG && $# -ne 1 ]] && set -- invalid
+(( $# > 1 )) && set -- invalid
 
 # Without a saved default, Hyprland's own layout is the default, which the
 # user's looknfeel may have set.
@@ -44,38 +58,12 @@ case $1 in
   scrolling) MESSAGE=$(kaizian-i18n layout.defaultScrolling) ;;
   floating) MESSAGE=$(kaizian-i18n layout.defaultFloating) ;;
   *)
-    echo "Usage: kaizian-hyprland-workspace-layout-default [--all] [dwindle|floating|scrolling]" >&2
+    echo "Usage: kaizian-hyprland-workspace-layout-default [--all|--ask|--others] [dwindle|floating|scrolling]" >&2
     exit 1
     ;;
 esac
 
-mkdir -p "$MODES_DIR"
-
-# Every workspace at once: the default is the mode and no workspace keeps one of its own,
-# so the files say what the screen shows. They are written first, so that a session whose
-# config cannot apply it live (one loaded before o.workspace_mode_all existed) gets it from
-# them on a reload instead. `hyprctl eval` exits 0 on a Lua error too, and prints "ok" only
-# on success.
-if (( ALL )); then
-  printf 'o.workspace_mode({ default = "%s" })\n' "$1" >"$DEFAULT_FILE" || exit 1
-  rm -f "$MODES_DIR"/[0-9]*.lua
-  if [[ $(hyprctl eval "o.workspace_mode_all(\"$1\")" 2>/dev/null) != ok ]] ||
-    { [[ $1 == floating ]] && ! hyprctl plugin list -j 2>/dev/null | jq -e 'any(.[]?; .name == "hyprbars")' >/dev/null 2>&1; }; then
-    # The titlebar plugin is loaded while the config loads, as in
-    # kaizian-hyprland-workspace-layout-toggle.
-    kaizian-restart-hyprctl
-  fi
-  kaizian-shell -q kaizian.workspace-layout refresh
-  notify_layout "$MESSAGE"
-  exit 0
-fi
-
-# A workspace with windows on it keeps the layout it has, so changing the
-# default never rearranges work in progress: it is saved as that workspace's
-# own layout. Every other workspace, empty or not opened yet, takes the new
-# default, including one given a layout of its own with Super + L.
-# Without a list of workspaces nothing can tell busy from empty, so nothing is
-# changed rather than every saved layout taken for an empty workspace's.
+# The workspaces with windows, minimized ones included, one id a line.
 busy_workspace_ids() {
   local workspaces clients
   workspaces=$(hyprctl workspaces -j) || return 1
@@ -99,6 +87,69 @@ busy_workspace_ids() {
   '
 }
 
+# The workspaces with windows whose layout is not the one given: what setting the default
+# alone leaves as it is.
+others() {
+  local busy workspace
+  busy=$(busy_workspace_ids) || return 1
+  while read -r workspace; do
+    [[ -n $workspace ]] || continue
+    [[ $(kaizian-hyprland-workspace-layout-current "$workspace") == "$1" ]] || echo "$workspace"
+  done <<<"$busy"
+}
+
+if [[ $FLAG == --others ]]; then
+  others "$1"
+  exit
+fi
+
+# Nothing to ask when no workspace with windows has another layout: every workspace takes
+# it. Otherwise the menu asks: the menu rows' glyph for the layout on the first choice, and
+# the cross the live session's Keep Trying wears on the one that leaves things as they are.
+if [[ $FLAG == --ask ]]; then
+  FLAG=--all
+  if CHANGING=$(others "$1") && [[ -n $CHANGING ]]; then
+    case $1 in
+      dwindle) QUESTION=$(say "Tiling on every workspace?" layout.askAllTiling) GLYPH=􀇀 ;;
+      scrolling) QUESTION=$(say "Scrolling on every workspace?" layout.askAllScrolling) GLYPH=􀇁 ;;
+      floating) QUESTION=$(say "Floating on every workspace?" layout.askAllFloating) GLYPH=􀇂 ;;
+    esac
+    EVERY=$(say "Every workspace" layout.askAllEvery)
+    EVERY_NOTE=$(say "Workspaces with another layout switch now" layout.askAllEveryNote)
+    KEEP=$(say "Keep workspaces as they are" layout.askAllKeep)
+    KEEP_NOTE=$(say "Only empty and new workspaces follow it" layout.askAllKeepNote)
+    ANSWER=$(kaizian-menu-select "$QUESTION" "$GLYPH"$'\t'"$EVERY"$'\t'"$EVERY_NOTE" ""$'\t'"$KEEP"$'\t'"$KEEP_NOTE" -- --width 560) || ANSWER=""
+    [[ ${ANSWER%%$'\t'*} == "$EVERY" ]] || FLAG=""
+  fi
+fi
+
+mkdir -p "$MODES_DIR"
+
+# Every workspace at once: the default is the mode and no workspace keeps one of its own,
+# so the files say what the screen shows. They are written first, so that a session whose
+# config cannot apply it live (one loaded before o.workspace_mode_all existed) gets it from
+# them on a reload instead. `hyprctl eval` exits 0 on a Lua error too, and prints "ok" only
+# on success.
+if [[ $FLAG == --all ]]; then
+  printf 'o.workspace_mode({ default = "%s" })\n' "$1" >"$DEFAULT_FILE" || exit 1
+  rm -f "$MODES_DIR"/[0-9]*.lua
+  if [[ $(hyprctl eval "o.workspace_mode_all(\"$1\")" 2>/dev/null) != ok ]] ||
+    { [[ $1 == floating ]] && ! hyprctl plugin list -j 2>/dev/null | jq -e 'any(.[]?; .name == "hyprbars")' >/dev/null 2>&1; }; then
+    # The titlebar plugin is loaded while the config loads, as in
+    # kaizian-hyprland-workspace-layout-toggle.
+    kaizian-restart-hyprctl
+  fi
+  kaizian-shell -q kaizian.workspace-layout refresh
+  notify_layout "$MESSAGE"
+  exit 0
+fi
+
+# The default alone: a workspace with windows on it keeps the layout it has, so
+# work in progress is not rearranged: it is saved as that workspace's own layout.
+# Every other workspace, empty or not opened yet, takes the new default, including
+# one given a layout of its own with Super + L. Without a list of workspaces
+# nothing can tell busy from empty, so nothing is changed rather than every saved
+# layout taken for an empty workspace's.
 if ! busy=$(busy_workspace_ids); then
   echo "kaizian-hyprland-workspace-layout-default: could not read the workspaces or the minimized windows, so nothing was changed" >&2
   exit 1

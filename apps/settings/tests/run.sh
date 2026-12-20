@@ -210,7 +210,7 @@ rm -rf "$T/home/.local/state/kaizian/workspace-layouts"
 echo "== System Layout: saved layouts"
 # The real kaizian-layout in the scratch HOME; the window mode in a file instead of Hyprland.
 ln -s "$APP/../../bin/kaizian-layout" "$T/bin/kaizian-layout"
-stub kaizian-hyprland-workspace-layout-default "if ((\$#)); then echo \"\${@: -1}\" >'$T/wsmode'; echo \"\$*\" >'$T/wsmode-call'; else cat '$T/wsmode' 2>/dev/null || echo dwindle; fi"
+stub kaizian-hyprland-workspace-layout-default "if [[ \$1 == --others ]]; then cat '$T/others' 2>/dev/null; exit; fi; if ((\$#)); then echo \"\${@: -1}\" >'$T/wsmode'; echo \"\$*\" >'$T/wsmode-call'; else cat '$T/wsmode' 2>/dev/null || echo dwindle; fi"
 saved_dir="$T/home/.config/kaizian/layouts"
 om layout apply macos
 om layout save 'Desk' >/dev/null 2>&1
@@ -238,6 +238,14 @@ om layout window-mode dwindle --every >/dev/null 2>&1
 is "another flag is refused" "1 scrolling" "$? $(cat "$T/wsmode")"
 om layout window-mode >/dev/null 2>&1
 is "so is no mode" 1 "$?"
+# What the page reads as a mode is picked, to know whether to ask.
+printf '2\n4\n' >"$T/others"
+is "the workspaces with another layout, as JSON" "[2,4]" "$(om layout window-mode-others floating)"
+: >"$T/others"
+is "none" "[]" "$(om layout window-mode-others floating)"
+om layout window-mode-others sideways >/dev/null 2>&1
+is "another mode is refused" 1 "$?"
+rm -f "$T/others"
 om layout load desk >/dev/null 2>&1
 om layout rename desk 'Den' >/dev/null 2>&1; is "rename" "0 den" "$? $(om state systemLayout | jq -r '.systemLayout.active.id')"
 om layout rename den >/dev/null 2>&1; is "rename needs two names" 1 "$?"
@@ -297,7 +305,7 @@ if command -v inotifywait >/dev/null 2>&1; then
 else
   echo "skip  inotifywait is not installed"
 fi
-rm -rf "$T/home/.config/kaizian" "$T/home/.local/state/kaizian" "$T/wsmode" "$T/wsmode-call" "$T/bin/kaizian-layout" "$T/bin/kaizian-hyprland-workspace-layout-default"
+rm -rf "$T/home/.config/kaizian" "$T/home/.local/state/kaizian" "$T/wsmode" "$T/wsmode-call" "$T/others" "$T/bin/kaizian-layout" "$T/bin/kaizian-hyprland-workspace-layout-default"
 
 echo "== Wi-Fi list on Debian 13's NetworkManager"
 # nmcli 1.52 has no BAND field and fails the whole list when it is asked for; the band

@@ -209,14 +209,14 @@ Ui.SectionBody {
 
     Ui.ChoiceRow {
       label: "Window mode"
-      description: "Kaizian keeps tiling active by default across every layout, or switch to floating."
+      description: "Tiling by default. A change reaches every workspace at once; when some have another layout, you are asked first."
       value: page.windowMode
       options: [
         { value: "dwindle", label: "Tiling (Default)" },
         { value: "floating", label: "Floating" },
         { value: "scrolling", label: "Scrolling" }
       ]
-      onPicked: function(next) { page.app.run(["layout", "window-mode", next]) }
+      onPicked: function(next) { page.app.pickWindowMode(next) }
     }
   }
 
