@@ -456,6 +456,15 @@ Ui.SectionBody {
     }
 
     Ui.SwitchRow {
+      label: "Make room for another snapped window"
+      description: "Snap a window with Super and the arrows, or by dragging it, to a corner another snapped window holds, and the layout grows to fit: two halves become one and two, then quarters, the windows already there moving over."
+      checked: zonesGroup.values.reflow !== false
+      onRequested: function(next) { page.app.setZones("reflow", next ? "true" : "false") }
+      changed: page.app.isChanged("zones:reflow")
+      onResetRequested: page.app.resetSetting("zones:reflow")
+    }
+
+    Ui.SwitchRow {
       label: "Picker on the maximize button"
       description: page.titleBars
         ? "Resting the pointer on a window's maximize button opens the picker for that window."

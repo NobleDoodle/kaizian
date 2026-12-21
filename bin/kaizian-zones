@@ -65,6 +65,16 @@
 # After a snap by the keys or by a drag to an edge, the zones its layout leaves empty are
 # offered the workspace's other windows, as the picker's are (org.kaizian.zones assist).
 #
+# Making room (roadmap 4A, the reflow setting): a window snapped by the keys or a drag to a
+# corner that another snapped window holds takes it, and the layout steps up to fit one more:
+# two halves become one and two, one and two becomes quarters. The window whose half holds the
+# corner moves into the other quarter of that half (so the corner chosen decides which side
+# stacks); a window in the quarter itself moves to a free quarter, its own column first, or
+# else across into the one half there is, beside the corner, the half's window taking the
+# quarter left. Windows stay in their snap group. Nothing moves for a fifth window, for a half
+# or maximize, among thirds or sixty-forty, or when windows already overlap; and nothing steps
+# back down when a window leaves: the zone it leaves is there for the next snap or the offer.
+#
 # Settings (Settings > Windows > Zones) live in ~/.config/kaizian/zones.json, written only by
 # `kaizian-zones settings set|reset`, which leaves defaults out:
 #   keys        Super + the arrows snap (default/hypr/zones.lua reads it at load; set reloads)
@@ -76,6 +86,8 @@
 #               workspace's other windows for the zones left empty (org.kaizian.zones)
 #   groups      snapped windows side by side resize together (snap groups); off, no window
 #               joins a group and the groups there are ended
+#   reflow      a window snapped to a corner another snapped window holds makes room: the
+#               layout steps up (halves, one and two, quarters) and the others move over
 #   hover       resting the pointer on the maximize button opens the picker (hover)
 #   hoverDelay  how long it rests there first, in ms (hover)
 set -euo pipefail
@@ -120,6 +132,10 @@ ZONES = {
 }
 LEFT_SIDE = {"left": "right", "top-left": "top-right", "bottom-left": "bottom-right"}
 RIGHT_SIDE = {v: k for k, v in LEFT_SIDE.items()}
+# The quarters, and the two each half holds: what making room moves between.
+QUARTERS = ("top-left", "top-right", "bottom-left", "bottom-right")
+HALF_QUARTERS = {"left": ("top-left", "bottom-left"), "right": ("top-right", "bottom-right"),
+                 "top": ("top-left", "top-right"), "bottom": ("bottom-left", "bottom-right")}
 
 # The picker's layouts, by id, in its order: the same ids as LAYOUTS in the plugin's
 # ZonesModel.js (tests/zones.sh checks the two agree).
@@ -143,6 +159,7 @@ SETTINGS = {
     "layouts": LAYOUT_IDS,
     "offer": True,
     "groups": True,
+    "reflow": True,
     "hover": True,
     "hoverDelay": 500,
 }
@@ -369,6 +386,48 @@ def apply_shift(boxes, before, after, axis, shift):
 def overlaps(a, b):
     return (min(a["x"] + a["width"], b["x"] + b["width"]) - max(a["x"], b["x"]) > TOLERANCE
             and min(a["y"] + a["height"], b["y"] + b["height"]) - max(a["y"], b["y"]) > TOLERANCE)
+
+
+def zones_overlap(a, b):
+    """Whether two zones cover some of the same area (as fractions, not on a monitor)."""
+    ax, ay, aw, ah = ZONES[a]
+    bx, by, bw, bh = ZONES[b]
+    return min(ax + aw, bx + bw) - max(ax, bx) > 1e-6 and min(ay + ah, by + bh) - max(ay, by) > 1e-6
+
+
+def room_moves(zone, placed):
+    """Making room for a window snapped into a corner: {address: zone} for the windows already
+    snapped there that move, from placed, {address: their zone}. Empty when nothing moves."""
+    if zone not in QUARTERS or not placed:
+        return {}
+    names = list(placed.values())
+    if any(n not in QUARTERS and n not in HALF_QUARTERS for n in names):
+        return {}
+    if any(zones_overlap(a, b) for i, a in enumerate(names) for b in names[i + 1:]):
+        return {}
+    holder = next((a for a, n in sorted(placed.items()) if n == zone or zone in HALF_QUARTERS.get(n, ())), None)
+    if holder is None:
+        return {}
+    held = placed[holder]
+    if held in HALF_QUARTERS:
+        # A half: the window keeps the other quarter of it.
+        return {holder: next(q for q in HALF_QUARTERS[held] if q != zone)}
+    # A quarter: a free one, in the same column first, then the same row, then across.
+    row, column = zone.split("-")
+    taken = names + [zone]
+    for quarter in (f"{'bottom' if row == 'top' else 'top'}-{column}",
+                    f"{row}-{'right' if column == 'left' else 'left'}",
+                    f"{'bottom' if row == 'top' else 'top'}-{'right' if column == 'left' else 'left'}"):
+        if not any(zones_overlap(quarter, t) for t in taken):
+            return {holder: quarter}
+    # None free: the one half splits, the window moving into the quarter of it beside the corner.
+    halves = [a for a, n in placed.items() if n in HALF_QUARTERS]
+    if len(halves) != 1:
+        return {}
+    half = halves[0]
+    beside = next(q for q in HALF_QUARTERS[placed[half]] if row in q.split("-") or column in q.split("-"))
+    other = next(q for q in HALF_QUARTERS[placed[half]] if q != beside)
+    return {holder: beside, half: other}
 
 
 def end_all_groups():
@@ -858,6 +917,25 @@ class Zones:
         if not self.same_box(box, nominal):
             self.tag(win, f'+{BOX_TAG}{box["width"]}x{box["height"]}+{box["x"]}+{box["y"]}')
 
+    def make_room(self, win, zone):
+        """Before a snap by the keys or a drag: the windows snapped where the window is going
+        move over (room_moves), committed, so that the window then joins them. Whether any did."""
+        if not settings()["reflow"] or zone not in QUARTERS:
+            return False
+        mon = self.monitor_of(win)
+        workspace = (win.get("workspace") or {}).get("id")
+        peers = self.placed_peers(win, workspace, mon)
+        moves = room_moves(zone, {p["address"]: self.current_zone(p) for p in peers})
+        if not moves:
+            return False
+        for peer in sorted(peers, key=lambda p: p["address"]):
+            if peer["address"] in moves:
+                self.apply_zone(peer, moves[peer["address"]], mon, workspace)
+        self.hypr.commit()
+        # Read again: where the others are now, for the window's own snap and the offer.
+        self._clients = None
+        return True
+
     def restore(self, win, mon=None):
         saved = self.saved_of(win)
         self.leave_group(win)
@@ -938,11 +1016,14 @@ class Zones:
             return ("restore",)
         return None
 
-    def run(self, win, action):
+    def run(self, win, action, room=False):
+        """An action; room: a snap by the keys or a drag, which makes room (make_room)."""
         if action is None:
             return True
         kind = action[0]
         if kind == "zone":
+            if room and self.make_room(win, action[1]):
+                win = self.window(win["address"]) or win
             self.apply_zone(win, action[1])
         elif kind == "restore":
             self.restore(win)
@@ -1118,7 +1199,7 @@ def drop(zones):
         return 0
     zones._clients = None
     win = zones.window(win["address"]) or win
-    if not zones.run(win, ("zone", zone)):
+    if not zones.run(win, ("zone", zone), room=True):
         return 1
     assist(zones, win, zone)
     return 0
@@ -1446,7 +1527,7 @@ if command in ("left", "right", "up", "down", "monitor") and not floats:
 
 if command in ("left", "right", "up", "down"):
     action = zones.step(win, command)
-    ok = zones.run(win, action)
+    ok = zones.run(win, action, room=True)
     if ok and action and action[0] == "zone":
         assist(zones, win, action[1])
 elif command == "resize":
