@@ -780,3 +780,11 @@ test("rows laid out again follow where the cards stand, so none swaps sides", ()
   const mixed = model.rowRects(real, stage, 16, [null, rect(-500, 0, 10, 10)])
   assert.ok(mixed.rects[1].x < mixed.rects[0].x)
 })
+
+test("the overview leaves out a window Hyprland never reported as mapped", () => {
+  const real = toplevel("0x1", 1, 0, 0)
+  const helper = toplevel("0x2", 1, 0, 1)
+  delete helper.lastIpcObject.mapped
+  assert.equal(model.isVisibleToplevel(real), true)
+  assert.equal(model.isVisibleToplevel(helper), false)
+})

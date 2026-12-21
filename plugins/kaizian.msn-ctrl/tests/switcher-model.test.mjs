@@ -309,3 +309,13 @@ test("matches desktop entries by StartupWMClass and executable name", () => {
   assert.equal(model.desktopEntry(rows, "", "tooltip", "").icon, "tool")
   assert.equal(model.safeIconName("Foot"), "foot")
 })
+
+test("leaves out a window Hyprland never reported as mapped", () => {
+  // Steam's hidden helpers and its "OpenGL 4.5" probes never map: Hyprland's client list leaves
+  // them out, so their record has no mapped field at all (seen on a fresh install's Alt-Tab).
+  const { mapped, ...helper } = win("0x9", 1, 6, { class: "steamwebhelper" })
+  const probe = { address: "0xa", workspace: { id: 1, name: "1" }, title: "OpenGL 4.5" }
+  const clients = [win("0x1", 1, 0), helper, probe, win("0x2", 1, 1)]
+  assert.equal(mapped, true)
+  assert.deepEqual(addresses(model.switchableClients(clients)), ["0x1", "0x2"])
+})

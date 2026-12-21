@@ -51,7 +51,8 @@ function isVisibleToplevel(toplevel) {
   if (!toplevel || !toplevel.wayland) return false
 
   var data = metadata(toplevel)
-  if (data.mapped === false || data.hidden === true || data.acceptsInput === false) return false
+  // As SwitcherModel.isSwitchable: a window Hyprland never reported as mapped is left out.
+  if (data.mapped !== true || data.hidden === true || data.acceptsInput === false) return false
   return workspaceId(toplevel) > 0 && monitorId(toplevel) >= 0
 }
 

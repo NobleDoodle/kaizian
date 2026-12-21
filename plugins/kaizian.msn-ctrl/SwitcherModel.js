@@ -87,7 +87,11 @@ function switcherScope(raw) {
 function isSwitchable(client, scope) {
   var data = metadata(client)
   if (!client || !address(client)) return false
-  if (data.mapped === false || data.hidden === true || data.acceptsInput === false) return false
+  // Only a window Hyprland reports as mapped. Its client list (j/clients) leaves unmapped
+  // windows out, so one that never maps (Steam's hidden helpers, its "OpenGL 4.5" probes) keeps
+  // a record without the field and showed as a card with a generic icon. A window that has
+  // only just opened is read again moments later (WindowSwitcher's ipcSettleTimer).
+  if (data.mapped !== true || data.hidden === true || data.acceptsInput === false) return false
   var wanted = switcherScope(scope)
   if (isMinimized(client)) return true
   var here = wanted.workspace !== null && workspaceId(client) === wanted.workspace
