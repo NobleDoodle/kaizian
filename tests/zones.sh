@@ -309,7 +309,7 @@ is "no watcher on a workspace that is not floating" "0 gone" "$rc $([[ -f $T/run
 echo "== Settings"
 cfg=$T/config/kaizian/zones.json
 is "the defaults, without a settings file" \
-   '{"keys":true,"edges":true,"preview":true,"edgeWidth":10,"layouts":["halves","sixty-forty","thirds","two-thirds","quarters","one-and-two","maximized"],"offer":true,"groups":true,"hover":true,"hoverDelay":500}' \
+   '{"keys":true,"edges":true,"preview":true,"edgeWidth":10,"layouts":["halves","sixty-forty","thirds","two-thirds","quarters","one-and-two","maximized"],"offer":true,"groups":true,"reflow":true,"hover":true,"hoverDelay":500}' \
    "$(zones settings | jq -c .)"
 zones settings set offer off; zones settings set layouts "quarters, halves"; zones settings set edgeWidth 24
 is "set writes only what differs from the default, layouts in the picker's order" \
@@ -602,6 +602,91 @@ if command -v node >/dev/null; then
   is "the layouts' zones are the picker's" "$(python3 -c 'import re,sys,ast; s=open(sys.argv[1]).read(); m=re.search(r"^LAYOUT_SLOTS = (\{.*?^\})", s, re.S|re.M); d=ast.literal_eval(m.group(1)); print(";".join(k+":"+",".join(v) for k,v in d.items()))' "$REPO/bin/kaizian-zones")" \
      "$(node -e 'const fs=require("fs"); const src=fs.readFileSync(process.argv[1],"utf8").replace(".pragma library",""); const m={}; new Function("exports", src+"; exports.LAYOUTS=LAYOUTS;")(m); console.log(m.LAYOUTS.map(l=>l.id+":"+l.slots.join(",")).join(";"))' "$REPO/plugins/org.kaizian.zones/ZonesModel.js")"
 fi
+echo "== Making room: the layout steps up"
+# room_moves on its own: the windows already snapped ({address: zone}) and the corner a window
+# is snapped to; out, the moves, as address:zone sorted, or "-" for none.
+room() {
+  python3 - "$REPO/bin/kaizian-zones" "$@" <<'PY'
+import ast, json, re, sys
+source = open(sys.argv[1]).read()
+source = source[source.index("<<'PY'\n") + 7:source.rindex("\nPY")]
+tree = ast.parse(source)
+names = {"ZONES", "QUARTERS", "HALF_QUARTERS"}
+keep = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name in ("zones_overlap", "room_moves"))
+        or (isinstance(n, ast.Assign) and any(getattr(t, "id", "") in names for t in n.targets))]
+env = {}
+exec(compile(ast.Module(body=keep, type_ignores=[]), "kaizian-zones", "exec"), env)
+placed = dict(item.split("=") for item in sys.argv[3:])
+moves = env["room_moves"](sys.argv[2], placed)
+print(" ".join(f"{a}:{z}" for a, z in sorted(moves.items())) or "-")
+PY
+}
+is "halves, a third to the top-right: the right half's window takes the bottom-right (one and two)" "b:bottom-right" "$(room top-right a=left b=right)"
+is "to the bottom-right: the right half's window takes the top-right" "b:top-right" "$(room bottom-right a=left b=right)"
+is "to the top-left: the left side stacks, the big zone on the right" "a:bottom-left" "$(room top-left a=left b=right)"
+is "top and bottom halves, to the bottom-left: the bottom splits" "b:bottom-right" "$(room bottom-left a=top b=bottom)"
+is "one and two, a fourth to a corner of the big zone: quarters" "a:top-left" "$(room bottom-left a=left b=top-right c=bottom-right)"
+is "one and two, a fourth to a stacked quarter: that window moves across beside it, the big one takes the rest" \
+   "a:bottom-left b:top-left" "$(room top-right a=left b=top-right c=bottom-right)"
+is "mirrored (the big zone on the right), a fourth to the bottom-left quarter: across to the bottom-right, the big one to the top-right" "a:top-right c:bottom-right" "$(room bottom-left a=right b=top-left c=bottom-left)"
+is "a quarter's window with a free quarter in its column moves there" "b:bottom-right" "$(room top-right a=left b=top-right)"
+is "or in its row when the column is full" "b:top-left" "$(room top-right b=top-right c=bottom-right)"
+is "quarters full, a fifth: nothing moves" "-" "$(room top-left a=top-left b=top-right c=bottom-left d=bottom-right)"
+is "a free corner: nothing moves" "-" "$(room top-right a=left)"
+is "a half or maximize: nothing moves" "- -" "$(room left a=left b=right) $(room max a=left b=right)"
+is "among thirds, or over a maximized window: nothing moves" "- -" "$(room top-left a=left-third b=center-third) $(room top-left a=max)"
+is "windows that already overlap: nothing moves" "-" "$(room top-right a=left b=right c=bottom-right)"
+
+# Through the keys and a drop. Content boxes as above: halves 941x990 at x 12 and 967, y 78;
+# quarters 941x473, the bottom row at y 595.
+Lg="kaizian-zone-left,kaizian-zone-saved-600x400+100+100,$G"
+Rg="kaizian-zone-right,kaizian-zone-saved-700x400+300+200,$G"
+clients 0xabc "0xa 12 78 941 990 $Lg" "0xb 967 78 941 990 $Rg" "0xabc 967 78 941 990 kaizian-zone-right,kaizian-zone-saved-800x500+400+300"
+zones up
+is "halves, a third snapped right then Super + Up: the right half's window moves down to the bottom-right first, keeping its group and saved size" \
+   'hl.dsp.window.resize({ x = 941, y = 473, relative = false, window = "address:0xb" })
+hl.dsp.window.move({ x = 967, y = 595, relative = false, window = "address:0xb" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-bottom-right", window = "address:0xb" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-group-abc", window = "address:0xb" })
+hl.dsp.window.resize({ x = 941, y = 473, relative = false, window = "address:0xabc" })
+hl.dsp.window.move({ x = 967, y = 78, relative = false, window = "address:0xabc" })
+hl.dsp.window.tag({ tag = "+kaizian-zone-top-right", window = "address:0xabc" })' \
+   "$(dispatched | tee "$T/room.log" | grep -v 'tag = "-\|global\|group-abc", window = "address:0xa"\|group-abc", window = "address:0xabc"')"
+is "and its saved size stays, its old zone goes" 'hl.dsp.window.tag({ tag = "-kaizian-zone-right", window = "address:0xb" })' \
+   "$(grep 'tag = "-' "$T/room.log" | grep 'address:0xb"' | grep -v group)"
+clients 0xabc "0xa 12 78 941 990 $Lg" "0xb 967 78 941 990 $Rg" "0xabc 400 300 800 500"
+echo "$$ 0xabc" >"$T/run/kaizian-zones-drag"; cursor 5 1000
+zones drop
+is "dropped in the bottom-left corner: the left half's window takes the top-left" \
+   "0xa top-left 941x473+12+78; 0xabc bottom-left 941x473+12+595" \
+   "$(dispatched | python3 -c '
+import re, sys
+out, size = {}, {}
+for line in sys.stdin:
+    m = re.search(r"resize\(\{ x = (\d+), y = (\d+).*address:(0x\w+)", line) or re.search(r"move\(\{ x = (\d+), y = (\d+).*address:(0x\w+)", line)
+    t = re.search(r"tag = \"\+kaizian-zone-((?:top|bottom)-(?:left|right))\".*address:(0x\w+)", line)
+    if t: out[t.group(2)] = t.group(1)
+    elif m and "resize" in line: size[m.group(3)] = f"{m.group(1)}x{m.group(2)}"
+    elif m: size[m.group(3)] += f"+{m.group(1)}+{m.group(2)}"
+print("; ".join(f"{a} {out[a]} {size[a]}" for a in sorted(out)))')"
+cursor 960 540
+Q3="kaizian-zone-group-q"
+clients 0xabc "0xa 12 78 941 990 kaizian-zone-left,$Q3" "0xb 967 78 941 473 kaizian-zone-top-right,$Q3" "0xc 967 595 941 473 kaizian-zone-bottom-right,$Q3" "0xabc 967 78 941 990 kaizian-zone-right"
+zones up
+is "one and two, a fourth snapped right then up: the top-right's window moves across to the top-left, the big one to the bottom-left (quarters)" \
+   "0xa bottom-left; 0xabc top-right; 0xb top-left" \
+   "$(dispatched | sed -n 's/.*tag = "+kaizian-zone-\(\(top\|bottom\)-\(left\|right\)\)", window = "address:\(0x[0-9a-f]*\)".*/\4 \1/p' | LC_ALL=C sort | paste -sd';' | sed 's/;/; /g')"
+clients 0xabc "0xa 12 78 941 990 $Lg" "0xb 967 78 941 990 $Rg" "0xabc 967 78 941 990 kaizian-zone-right"
+zones zone top-right
+is "the picker's zone command makes no room (a layout picked is the layout)" "" "$(dispatched | grep 'address:0xb' | grep -v tag)"
+zones settings set reflow false
+clients 0xabc "0xa 12 78 941 990 $Lg" "0xb 967 78 941 990 $Rg" "0xabc 967 78 941 990 kaizian-zone-right"
+zones up
+is "making room off in the settings: the others stay" "" "$(dispatched | grep 'address:0xb' | grep -v tag)"
+zones settings reset reflow
+clients 0xabc "0xa 12 78 941 990 $Lg" "0xb 967 595 941 473 kaizian-zone-bottom-right,$G" "0xabc 967 78 941 473 kaizian-zone-top-right,kaizian-zone-saved-800x500+400+300,$G"
+zones restore
+is "a window leaving one and two: the others stay where they are (no step back down)" "" "$(dispatched | grep -v 'address:0xabc' | grep -v -e 'tag = "-kaizian-zone-group' -e global)"
 echo
 echo "== Migration 0005: the title bar file in existing homes"
 m=$T/m; mkdir -p "$m/skel/.config/hypr" "$m/home/.config/hypr"
