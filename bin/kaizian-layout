@@ -116,7 +116,7 @@ PRESETS = [
                 ],
             },
         },
-        "dock": {"enabled": True, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 48, "showLauncher": True},
+        "dock": {"enabled": True, "position": "bottom", "mode": "floating", "visibility": "intellihide", "iconSize": 48, "showLauncher": False},
         "taskbar": {"showLabels": False, "iconSize": 22},
         "titleBar": {"corner": "left", "style": "circles", "colors": "theme"},
     },
