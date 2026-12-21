@@ -162,7 +162,7 @@ string on a miss.
   "bar": {
     "id": "kaizian.bar",
     "position": "top",
-    "background": "none",
+    "background": "opaque",
     "layout": {
       "left":        [ { "id": "kaizian.menu" } ],
       "centerBegin": [ { "id": "kaizian.indicators" } ],

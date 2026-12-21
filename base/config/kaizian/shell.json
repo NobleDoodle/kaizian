@@ -6,7 +6,7 @@
   },
   "bar": {
     "position": "top",
-    "background": "none",
+    "background": "opaque",
     "layout": {
       "left": [
         {
