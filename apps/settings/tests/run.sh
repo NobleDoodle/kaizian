@@ -375,18 +375,20 @@ om set zones:layouts quarters,halves >/dev/null 2>&1
 is "layouts: a list, kept in the picker's order" '["halves","quarters"]' "$(om state zones | jq -c '.zones.values.layouts')"
 om reset zones:layouts >/dev/null 2>&1
 is "and put back" "7" "$(om state zones | jq -r '.zones.values.layouts | length')"
-for k in edgeWidth:99 hoverDelay:5 layouts:nonsense offer:maybe groups:sometimes colour:red; do
+for k in edgeWidth:99 hoverDelay:5 layouts:nonsense offer:maybe groups:sometimes reflow:often colour:red; do
   om set "zones:${k%%:*}" "${k#*:}" >/dev/null 2>"$T/err"; rc=$?
   is "zones:${k%%:*} ${k#*:} is refused with kaizian-zones' reason, the file untouched" "1 {} yes" \
     "$rc $(jq -c . "$zj") $(grep -q "kaizian-zones:" "$T/err" && echo no || echo yes)"
 done
-for k in edges:false preview:false edgeWidth:24 offer:false groups:false hover:false hoverDelay:800; do
+for k in edges:false preview:false edgeWidth:24 offer:false groups:false reflow:false hover:false hoverDelay:800; do
   om set "zones:${k%%:*}" "${k#*:}" >/dev/null 2>&1
 done
-is "every switch and number lands in zones.json" '{"edges":false,"preview":false,"edgeWidth":24,"offer":false,"groups":false,"hover":false,"hoverDelay":800}' "$(jq -c . "$zj")"
+is "every switch and number lands in zones.json" '{"edges":false,"preview":false,"edgeWidth":24,"offer":false,"groups":false,"reflow":false,"hover":false,"hoverDelay":800}' "$(jq -c . "$zj")"
 is "snap groups off: read back off and marked changed" "false true" \
   "$(om state zones | jq -r '.zones.values.groups') $(om state hyprChanged | jq -r '.hyprChanged | index("zones:groups") != null')"
-for k in edges preview edgeWidth offer groups hover hoverDelay; do om reset "zones:$k" >/dev/null 2>&1; done
+is "making room off: read back off and marked changed" "false true" \
+  "$(om state zones | jq -r '.zones.values.reflow') $(om state hyprChanged | jq -r '.hyprChanged | index("zones:reflow") != null')"
+for k in edges preview edgeWidth offer groups reflow hover hoverDelay; do om reset "zones:$k" >/dev/null 2>&1; done
 is "and each reset puts its own back" "{} []" \
   "$(jq -c . "$zj") $(om state hyprChanged | jq -c '[.hyprChanged[] | select(startswith("zones:"))]')"
 
