@@ -1294,6 +1294,9 @@ Item {
   // (it arrives as the script's $0): an owner-checked, symlink-free directory
   // chain under $HOME and atomic replacement from inside the target directory.
   readonly property string safePathsLib: pluginDir + "/extras/safe-paths.sh"
+  // The helper scripts the service runs (lib/*.sh), each taking its input as
+  // arguments.
+  readonly property string libDir: pluginDir + "/lib"
 
   signal designCustomized(string id, string path)
 
@@ -1308,37 +1311,11 @@ Item {
     var source = d.template ? pluginDir + "/extras/lock-designs/" + d.file : pluginDir + "/designs/" + d.file
     if (customizeProc.running) return false
     var importLine = 'import "../plugins/' + pluginId + '/designs"'
-    customizeProc.command = Bounded.run(["bash", "-c", customizeScript, safePathsLib, source, userDesignsDir, d.file.replace(/\.qml$/, ""), d.template ? "" : importLine, d.name, fresh || d.template ? "fresh" : ""], { deadline: 30, cap: 65536 })
+    customizeProc.command = Bounded.run(["bash", root.libDir + "/customize-design.sh", source, userDesignsDir, d.file.replace(/\.qml$/, ""), d.template ? "" : importLine, d.name, fresh || d.template ? "fresh" : ""], { deadline: 30, cap: 65536 })
     customizeProc.running = true
     return true
   }
 
-  readonly property string customizeScript: '
-set -e; source "$0"
-src="$1"; dir="$2"; base="$3"; imp="$4"; name="$5"; fresh="$6"
-safe_dir "$dir"
-if [[ $fresh != fresh ]]; then
-  copy=""
-  for f in "$dir"/*.qml; do
-    [[ -f $f && ! -L $f ]] || continue
-    [[ $(head -c 200 -- "$f" | head -n 1) == "// Customized copy of the $name design."* ]] || continue
-    if [[ -z $copy || $f -nt $copy ]]; then copy=$f; fi
-  done
-  if [[ -n $copy ]]; then echo "$copy"; exit 0; fi
-fi
-target="$dir/$base.qml"; n=2
-while [[ -e "$target" ]]; do target="$dir/$base$n.qml"; n=$((n+1)); done
-{
-  if [[ $name == new ]]; then echo "// New design. Edit it in Lockscreen Settings (E) or with:"; else echo "// Customized copy of the $name design. Edit it here or with:"; fi
-  echo "//   kaizian-shell lock editDesign my-$(basename "$target" .qml | tr "[:upper:]" "[:lower:]")"
-  awk -v imp="$imp" \'
-    /^import / { last = NR }
-    { lines[NR] = $0 }
-    END { for (i = 1; i <= NR; i++) { print lines[i]; if (i == last && imp != "") print imp } }
-  \' "$src"
-} | put_file "$dir" "$(basename "$target")"
-echo "$target"
-'
 
   Process {
     id: customizeProc
@@ -1372,20 +1349,11 @@ echo "$target"
   // into the designer on it.
   function createDesignerDesign(content) {
     if (designerCreateProc.running) return false
-    designerCreateProc.command = Bounded.run(["bash", "-c", designerCreateScript, safePathsLib, userDesignsDir, String(content)], { deadline: 30, cap: 65536 })
+    designerCreateProc.command = Bounded.run(["bash", root.libDir + "/new-designer-design.sh", userDesignsDir, String(content)], { deadline: 30, cap: 65536 })
     designerCreateProc.running = true
     return true
   }
 
-  readonly property string designerCreateScript: '
-set -e; source "$0"
-dir="$1"; content="$2"
-safe_dir "$dir"
-target="$dir/MyLayout.qml"; n=2
-while [[ -e $target ]]; do target="$dir/MyLayout$n.qml"; n=$((n+1)); done
-printf %s "$content" | put_file "$dir" "$(basename "$target")"
-echo "$target"
-'
 
   Process {
     id: designerCreateProc
@@ -1564,17 +1532,10 @@ echo "$target"
     return true
   }
 
-  readonly property string detectAvatarScript: '
-for f in "$HOME/.config/kaizian/lock-avatar.png" "$HOME/.config/kaizian/lock-avatar.jpg" \
-         "$HOME/.config/kaizian/lock-avatar.jpeg" "$HOME/.config/kaizian/lock-avatar.webp" \
-         "$HOME/.face" "$HOME/.face.icon" "/var/lib/AccountsService/icons/$USER"; do
-  [[ -f $f ]] && { echo "$f"; exit 0; }
-done
-'
 
   Process {
     id: detectAvatarProc
-    command: Bounded.run(["bash", "-c", root.detectAvatarScript], { deadline: 15, cap: 65536 })
+    command: Bounded.run(["bash", root.libDir + "/detect-avatar.sh"], { deadline: 15, cap: 65536 })
     stdout: StdioCollector {
       id: detectAvatarOut
       waitForEnd: true
@@ -1700,42 +1661,12 @@ done
     if (src.indexOf("file://") === 0) src = decodeURIComponent(src.replace(/^file:\/\//, ""))
     if (src.length === 0 || clipDesignProc.running) return false
     var importLine = 'import "../plugins/' + pluginId + '/designs"'
-    clipDesignProc.command = Bounded.run(["bash", "-c", clipDesignScript, safePathsLib,
+    clipDesignProc.command = Bounded.run(["bash", root.libDir + "/new-clip-design.sh",
       src, home + "/.config/kaizian/lock-videos", userDesignsDir, importLine], { deadline: 900, cap: 65536 })
     clipDesignProc.running = true
     return true
   }
 
-  readonly property string clipDesignScript: '
-set -e; source "$0"
-src="$1"; videos="$2"; dir="$3"; imp="$4"
-safe_dir "$videos"; safe_dir "$dir"
-base=$(basename "$src")
-# The copied name is embedded in QML, comments and tab-separated metadata.
-# Keep it inert in all three, and compatible with the clipName scanner.
-# Only the imported copy is renamed; the source file is left untouched.
-base=$(printf %s "$base" | LC_ALL=C tr -c "a-zA-Z0-9._-" "_")
-if [[ -e "$videos/$base" ]] && ! cmp -s "$src" "$videos/$base"; then
-  stem="${base%.*}"; ext="${base##*.}"; n=2
-  while [[ -e "$videos/$stem-$n.$ext" ]]; do n=$((n+1)); done
-  base="$stem-$n.$ext"
-fi
-[[ -e "$videos/$base" ]] || put_file "$videos" "$base" < "$src"
-stem="${base%.*}"
-name=$(printf %s "$stem" | tr -cd "[:alnum:]_-")
-[[ -n "$name" ]] || name=Clip
-target="$dir/$name.qml"; n=2
-while [[ -e "$target" ]]; do target="$dir/$name$n.qml"; n=$((n+1)); done
-q=\'"\'
-{
-  echo "// Clip design: $base holds its first frame while locked and plays"
-  echo "// through as the unlock. The video lives in ~/.config/kaizian/lock-videos."
-  echo "$imp"
-  echo ""
-  echo "ClipDesign { clipName: $q$base$q }"
-} | put_file "$dir" "$(basename "$target")"
-printf "%s\\t%s\\n" "$target" "$base"
-'
 
   Process {
     id: clipDesignProc
@@ -1800,21 +1731,13 @@ printf "%s\\t%s\\n" "$target" "$base"
       if (keep) clip = ""
     }
     if (designId === d.id) setDesign(Designs.DEFAULT_ID)
-    deleteDesignProc.command = Bounded.run(["bash", "-c", deleteDesignScript, "deldesign",
+    deleteDesignProc.command = Bounded.run(["bash", root.libDir + "/delete-design.sh",
       file, home + "/.config/kaizian/lock-videos", clip, userDesignsDir], { deadline: 30 })
     deleteDesignProc.running = true
     logEvent("delete-design=" + d.id)
     return true
   }
 
-  readonly property string deleteDesignScript: '
-set -e
-file="$1"; videos="$2"; clip="$3"; dir="$4"
-rm -f -- "$file"
-if [[ -n $clip ]] && ! grep -D skip -qs -- "$clip" "$dir"/*.qml 2>/dev/null; then
-  rm -f -- "$videos/$clip"
-fi
-'
 
   Process {
     id: deleteDesignProc
@@ -1838,7 +1761,7 @@ fi
         || (stingPath.length >= tail.length && stingPath.lastIndexOf(tail) === stingPath.length - tail.length)) return false
     }
     if (bootSetting === v) setBoot("stock")
-    deleteBootItemProc.command = Bounded.run(["bash", "-c", deleteBootItemScript, "delboot",
+    deleteBootItemProc.command = Bounded.run(["bash", root.libDir + "/delete-boot-item.sh",
       v, home + "/.config/kaizian/lock-videos", home + "/.config/kaizian/boot-designs",
       home + "/.config/kaizian/lock-designs",
       home + "/.local/state/kaizian/lockscreen-boot-previews"], { deadline: 30 })
@@ -1847,25 +1770,6 @@ fi
     return true
   }
 
-  readonly property string deleteBootItemScript: '
-set -e
-id="$1"; videos="$2"; bootdir="$3"; lockdir="$4"; previews="$5"
-# The caller checks the name too; a separator or a dot-dot never gets here.
-case "${id#*:}" in */* | .* | *..* | "") exit 1 ;; esac
-case "$id" in
-  video:*)
-    f="${id#video:}"
-    rm -f -- "$videos/$f"
-    rm -f -- "$previews/video-$f-"*.png
-    ;;
-  custom:*)
-    n="${id#custom:}"
-    rm -f -- "$bootdir/$n.conf"
-    rm -f -- "$lockdir/$n.qml"
-    rm -f -- "$previews/custom-$n-"*.png
-    ;;
-esac
-'
 
   Process {
     id: deleteBootItemProc
@@ -1931,7 +1835,7 @@ esac
     if (!clipWallpaper || !path || String(path).length === 0) return
     if (clipWallPrepProc.running) return
     preparedClipWallpaper = ""
-    clipWallPrepProc.command = Bounded.run(["bash", "-c", clipWallScript, safePathsLib,
+    clipWallPrepProc.command = Bounded.run(["bash", root.libDir + "/clip-wallpaper.sh",
       String(path), home + "/.local/state/kaizian/lockscreen-clip-wallpapers"], { deadline: 300, cap: 65536 })
     clipWallPrepProc.running = true
   }
@@ -1942,23 +1846,6 @@ esac
     logEvent("clip-wallpaper-set=" + preparedClipWallpaper)
   }
 
-  readonly property string clipWallScript: '
-set -e; source "$0"
-src="$1"; dir="$2"
-safe_dir "$dir"
-stem=$(basename "$src"); stem="${stem%.*}"
-out="$dir/$stem.png"
-if [[ ! -s "$out" || "$src" -nt "$out" ]]; then
-  tmp=$(mktemp --suffix=.png)
-  trap "rm -f -- $tmp" EXIT
-  # A local video container from a file only, as in plymouth/cliptwin.sh.
-  clip_in=(-protocol_whitelist file -format_whitelist mov,mp4,m4a,3gp,3g2,mj2,matroska,webm)
-  ffmpeg -y -loglevel error -sseof -1 "${clip_in[@]}" -i "$src" -update 1 "$tmp" || true
-  [[ -s "$tmp" ]] || ffmpeg -y -loglevel error "${clip_in[@]}" -i "$src" -update 1 "$tmp"
-  put_file "$dir" "$stem.png" < "$tmp"
-fi
-echo "$out"
-'
 
   Process {
     id: clipWallPrepProc
