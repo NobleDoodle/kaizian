@@ -1,9 +1,8 @@
 #!/bin/bash
 # "Theme colors" boot screen: the stock Kaizian splash layout (logo, entry,
-# progress bar), recolored from the active theme the same way
-# kaizian-plymouth-set does, with the theme's unlock.png as the logo. For when
-# you want the boot screen themed but not tied to a lock design. Stages the
-# theme into the directory given as $1.
+# progress bar), recolored from the active theme, with the theme's
+# unlock.png as the logo. For when you want the boot screen themed but not
+# tied to a lock design. Stages the theme into the directory given as $1.
 set -euo pipefail
 source "$(dirname "$(realpath "$0")")/../common.sh"
 

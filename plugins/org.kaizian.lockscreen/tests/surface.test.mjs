@@ -185,3 +185,21 @@ test("every shell script in the plugin parses", () => {
   const scripts = execFileSync("git", ["-C", plugin, "ls-files", "*.sh"], { encoding: "utf8" }).trim().split("\n")
   for (const script of scripts) assert.equal(spawnSync("bash", ["-n", join(plugin, script)]).status, 0, script)
 })
+
+// plymouth/common.sh theme_color: the boot screen reads the theme through
+// kaizian-theme-color (the repository's, on a scratch home's colors.toml).
+test("theme_color resolves through kaizian-theme-color and drops anything but hex", () => {
+  const home = scratchHome()
+  try {
+    const theme = join(home, ".local/state/kaizian/current/theme")
+    mkdirSync(theme, { recursive: true })
+    writeFileSync(join(theme, "colors.toml"), 'background = "#1A1B26"\nforeground = "red; rm -rf /"\ncolor4 = "#7aa2f7"\n')
+    const color = (...args) => spawnSync("bash", ["-c", `source "${join(plugin, "plymouth/common.sh")}"; theme_color "$@"`, "bash", ...args], {
+      env: { PATH: `${join(plugin, "../../base/bin")}:${process.env.PATH}`, HOME: home }, encoding: "utf8" })
+    assert.equal(color("background").stdout, "1A1B26\n")
+    assert.equal(color("accent").stdout, "7aa2f7\n", "an alias the command resolves")
+    assert.equal(color("foreground").stdout, "", "not a hex color")
+    assert.equal(color("nothing").stdout, "")
+    assert.equal(color("nothing").status, 0)
+  } finally { rmSync(home, { recursive: true, force: true }) }
+})

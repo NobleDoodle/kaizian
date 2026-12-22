@@ -15,6 +15,8 @@
 # ~/.local/state/kaizian/lockscreen-boot for the explorer to read.
 set -euo pipefail
 here="$(dirname "$(realpath "$0")")"
+# shellcheck source=plymouth/common.sh
+source "$here/common.sh"
 
 # A theme crosses to the privileged side as one tar file on stdin, never as a
 # path or a directory for root to open: root copies the bytes into a place of
@@ -153,9 +155,7 @@ fi
 # Anything that is not a plain hex color is dropped: the value crosses the
 # pkexec boundary into a root sed on limine.conf, so it must never carry
 # sed syntax.
-theme_bg=$(awk -F= '/^[[:space:]]*background[[:space:]]*=/ {v=$2; gsub(/[[:space:]"]/,"",v); sub(/^#/,"",v); print v; exit}' \
-  "$HOME/.local/state/kaizian/current/theme/colors.toml" 2>/dev/null || true)
-[[ $theme_bg =~ ^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$ ]] || theme_bg=""
+theme_bg=$(theme_color background)
 
 theme_tar=$(pack_theme "$staging")
 trap 'rm -rf "$staging" "$theme_tar"' EXIT
