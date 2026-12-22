@@ -68,3 +68,12 @@ test("--restart-mode writes settings.json through safe_io and keeps what else is
     rmSync(home, { recursive: true, force: true })
   }
 })
+
+test("--version is the plugin's version", () => {
+  const version = readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim()
+  const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"))
+  assert.equal(manifest.version, version)
+  const result = run("--version")
+  assert.equal(result.status, 0)
+  assert.equal(result.stdout.trim().split(" ").pop(), version)
+})

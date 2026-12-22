@@ -263,7 +263,10 @@ case "${1:-}" in
     esac
     ;;
   --version|version)
-    echo "hyprchroma 4.2.1"
+    # share/VERSION once installed; the plugin's own VERSION in the source tree.
+    version_file=$HYPRCHROMA_SHARE/VERSION
+    [[ -f $version_file ]] || version_file=$HYPRCHROMA_SHARE/../VERSION
+    printf 'hyprchroma %s\n' "$(<"$version_file")"
     exit 0
     ;;
 esac

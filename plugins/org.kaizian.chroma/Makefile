@@ -32,6 +32,7 @@ install:
 	install -Dm644 lib/common.sh               $(LIB)/common.sh
 	install -Dm644 share/pear-theme.css.template $(SHARE)/pear-theme.css.template
 	install -Dm644 share/vesktop-theme.css.template $(SHARE)/vesktop-theme.css.template
+	install -Dm644 VERSION                     $(SHARE)/VERSION
 	install -Dm755 share/hooks/hyprchroma      $(SHARE)/hooks/hyprchroma
 	install -Dm644 share/hooks/hyprchroma.sha256 $(SHARE)/hooks/hyprchroma.sha256
 	install -Dm644 packaging/systemd/hyprchromad.service $(UNITS)/hyprchromad.service
