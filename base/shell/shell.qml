@@ -2167,8 +2167,8 @@ ShellRoot {
 
     // Switches the bar background between clear and opaque.
     function toggleBarTransparency(): string {
-      if (shell.bar && typeof shell.bar.cycleBackground === "function") {
-        shell.bar.cycleBackground()
+      if (shell.bar && typeof shell.bar.toggleTransparency === "function") {
+        shell.bar.toggleTransparency()
         return "ok"
       }
       return "no-bar"

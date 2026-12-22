@@ -37,6 +37,8 @@ for _ in \$(seq 1 40); do
 done
 echo "\$ready" >"$scratch/ready"
 timeout 5 quickshell ipc -p "$shell_qml" call shell listPlugins >"$scratch/plugins.json" 2>/dev/null
+timeout 5 quickshell ipc -p "$shell_qml" call shell toggleBarTransparency >"$scratch/toggle" 2>/dev/null
+sleep 1
 kill \$shell; wait \$shell
 swaymsg exit
 INNER
@@ -69,6 +71,13 @@ if [[ $bars == "${KAIZIAN_EXPECT_BAR:-kaizian.bar}" ]]; then
   echo "ok - the bar is $bars"
 else
   echo "not ok - the enabled bar is '${bars//$'\n'/ }', not ${KAIZIAN_EXPECT_BAR:-kaizian.bar}"
+  failed=1
+fi
+background=$(jq -r '.bar.background // empty' "$scratch/home/.config/kaizian/shell.json" 2>/dev/null)
+if [[ $(cat "$scratch/toggle" 2>/dev/null) == ok && $background == none ]]; then
+  echo "ok - toggleBarTransparency makes the opaque bar clear"
+else
+  echo "not ok - toggleBarTransparency answered '$(cat "$scratch/toggle" 2>/dev/null)', bar.background '$background'"
   failed=1
 fi
 exit "$failed"
