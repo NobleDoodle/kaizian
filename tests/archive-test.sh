@@ -23,7 +23,7 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends python3 gpg >/dev/null 2>&1
 key=/usr/share/keyrings/kaizian-archive-keyring.gpg
 gpg --batch --dearmor < /key.asc > $key; chmod 0644 $key
-cp -r /archive /srv/good; cp -r /archive /srv/bad
+cp -R /archive /srv/good; cp -R /archive /srv/bad
 python3 - <<'PY' &
 import http.server, os
 class H(http.server.SimpleHTTPRequestHandler):
@@ -75,7 +75,7 @@ check "indexes are fetched by hash" grep -q "by-hash/SHA256" /tmp/http.log
 if [[ -z $first ]]; then echo "FAIL every suite is empty"; exit 1; fi
 src good "$first" /usr/share/keyrings/debian-archive-keyring.gpg
 refuse "refused with another key" update
-find /srv/bad/dists/"$first" -path '*Packages*' -type l -o -path '*Packages*' -type f | xargs rm -f
+find /srv/bad/dists/"$first" -path '*Packages*' \( -type l -o -type f \) -delete
 find /srv/bad/dists/"$first" -path '*by-hash*' -type f -delete
 sed 's/^Version: /Version: 9/' "/archive/dists/$first/main/binary-amd64/Packages" > "/srv/bad/dists/$first/main/binary-amd64/Packages"
 src bad "$first" $key

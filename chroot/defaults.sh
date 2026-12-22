@@ -11,7 +11,6 @@
 
 DEFAULT_BROWSER=brave-origin     # Brave Origin, from Brave's apt repository (pkg/repos/brave.repo)
 DEFAULT_TERMINAL=com.mitchellh.ghostty.desktop   # Ghostty, built by extras/build.sh
-DEFAULT_SHELL=fish                # zsh and bash are a choice away: kaizian default shell
 DEFAULT_MONO_FONT="Noto Mono"   # monospace: terminals, the bar, code (upstream ships JetBrainsMono Nerd Font)
 # Theme Sync's GTK 3 theme and its default icon set, from upstream (not in Debian).
 ADW_GTK3_VER=v6.5
@@ -228,13 +227,13 @@ defaults_system() {
 # opened. Brave runs once, headless, in the profile, installs Dark Reader from the policy
 # and is closed; new accounts copy the profile with Dark Reader in place.
 defaults_brave_extensions() {
-    local p=$1 ext=eimadpbcbfnmbkopoojfekhnkhdbieeh i pid tmp
+    local p=$1 ext=eimadpbcbfnmbkopoojfekhnkhdbieeh pid tmp
     compgen -G "$p/Default/Extensions/$ext/*/manifest.json" >/dev/null && return 0
     tmp=$(mktemp -d)
     HOME=$tmp timeout 240 "$DEFAULT_BROWSER" --headless=new --no-sandbox --disable-gpu \
         --user-data-dir="$p" about:blank >/dev/null 2>&1 &
     pid=$!
-    for i in $(seq 1 180); do
+    for _ in {1..180}; do
         compgen -G "$p/Default/Extensions/$ext/*/manifest.json" >/dev/null && break
         kill -0 "$pid" 2>/dev/null || break
         sleep 1

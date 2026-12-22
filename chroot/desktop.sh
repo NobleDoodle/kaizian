@@ -552,10 +552,8 @@ desktop_skel() {
     install -D -m 0644 "$KAIZIAN/icon.txt" /etc/skel/.config/kaizian/branding/about.txt
     install -D -m 0644 "$KAIZIAN/logo.txt" /etc/skel/.config/kaizian/branding/screensaver.txt
     [[ -f $D/bashrc ]] && install -m 0644 "$D/bashrc" /etc/skel/.bashrc
-    local tg
-    for tg in flags; do   # as upstream: layout toggles stay off until the user turns them on
-        [[ -f $D/hypr/toggles/$tg.lua ]] && install -m 0644 "$D/hypr/toggles/$tg.lua" /etc/skel/.local/state/kaizian/toggles/hypr/
-    done
+    # Layout toggles stay off until the user turns them on.
+    [[ ! -f $D/hypr/toggles/flags.lua ]] || install -m 0644 "$D/hypr/toggles/flags.lua" /etc/skel/.local/state/kaizian/toggles/hypr/
 }
 
 # Settings is an application of its own (apps/settings), run with `qs -p` by

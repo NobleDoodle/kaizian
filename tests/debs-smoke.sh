@@ -98,14 +98,13 @@ for _ in {1..40}; do
     sleep 0.5
 done
 ctl() { as timeout 10 hyprctl -i "$sig" "$@" 2>&1; }
-if ! ctl version | grep -q '^Hyprland '; then
+if ! grep -q '^Hyprland ' < <(ctl version); then
     bad "Hyprland starts"; tail -40 /tmp/hypr.log; finish
 fi
 ok "Hyprland starts ($(ctl version | head -1 | cut -c1-40))"
-listed() { ctl plugin list | grep -qi hyprbars; }
+listed() { grep -qi hyprbars < <(ctl plugin list); }
 window() {      # a mapped foot window, and the compositor still answering
-    local i
-    for i in {1..20}; do ctl clients | grep -q 'class: foot' && return 0; sleep 0.5; done
+    for _ in {1..20}; do grep -q 'class: foot' < <(ctl clients) && return 0; sleep 0.5; done
     return 1
 }
 r=$(ctl plugin load $so); check "plugin load: $r" test "$r" = ok

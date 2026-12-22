@@ -68,6 +68,7 @@ R=/work/rootfs
 # Every mount at or under $R ($R itself is not a mount point, so findmnt -R would list nothing).
 mounts_under() { awk -v r="$R" '$5 == r || index($5, r "/") == 1 { print $5 }' /proc/self/mountinfo | sort -r; }
 unmount_all() { local m; for m in $(mounts_under); do umount -l "$m"; done; }
+# shellcheck disable=SC2154  # s is set inside the trap
 trap 's=$?; unmount_all; ((s == 0)) || echo "image build FAILED (exit $s)"' EXIT
 unmount_all; rm -rf "${R:?}"; mkdir -p "$R"
 
@@ -101,6 +102,7 @@ fi
 proxy_env=()
 if [[ -n ${KAIZIAN_BUILD_PROXY:-} ]]; then
     printf 'Acquire::https::Proxy "%s";\n' "$KAIZIAN_BUILD_PROXY" >> "$R/etc/apt/apt.conf.d/99-kaizian-proxy"
+    # shellcheck disable=SC2054  # the comma is no_proxy's own separator
     proxy_env=({http,https,HTTP,HTTPS}_proxy="$KAIZIAN_BUILD_PROXY" no_proxy=localhost,127.0.0.1)
 fi
 cp -L /etc/resolv.conf "$R/etc/resolv.conf"

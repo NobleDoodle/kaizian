@@ -146,13 +146,13 @@ restore_shell_toggles() {
 }
 
 walk_actions() {
-  local id cls label when action checked disabled err before cursor rc note jerr verdict
+  local id cls label when action err before cursor rc note jerr verdict
   # A screensaver up when the walk starts stays over every window it opens, and the shots
   # show the screensaver: it is dismissed first, as a key would.
   pkill -x kaizian-screensaver 2>/dev/null || true
   note_shell_toggles
   take_snapshot
-  while IFS=$'\037' read -r id cls label when action checked disabled; do
+  while IFS=$'\037' read -r id cls label when action _ _; do
     case $cls in action|toggle|launch) ;; *) continue ;; esac
     [[ $id == apps ]] && continue                          # the dock's own app grid: launch-only
     if ends_session "$action"; then record action "$id" SKIP 0 0 "ends the session: walk by hand"; continue; fi
@@ -184,8 +184,8 @@ walk_actions() {
 }
 
 walk_settings() {
-  local id cls label when action checked disabled page err rc
-  while IFS=$'\037' read -r id cls label when action checked disabled; do
+  local id cls label when action page err rc
+  while IFS=$'\037' read -r id cls label when action _ _; do
     [[ $cls == settings-page ]] || continue
     page=${label}
     err=$out/logs/settings.$(safe_name "$page").err

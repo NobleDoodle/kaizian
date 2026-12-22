@@ -79,13 +79,12 @@ EOF
 # Limine's EFI binary: the release pinned in debs/versions.env (LIMINE_TAG, its commit and the
 # binary's sha256), from the build cache when that holds the same binary. It goes to
 # /usr/lib/kaizian/limine (Debian leaves /usr/local to the administrator), where
-# limine-snapper-sync copies it to the ESP. Sets LIMINE_VERSION.
+# limine-snapper-sync copies it to the ESP.
 LIMINE_DIR=/usr/lib/kaizian/limine
 system_limine() {
     local tmp LIMINE_TAG LIMINE_COMMIT LIMINE_SHA256
     eval "$(grep -E '^LIMINE_(TAG|COMMIT|SHA256)=[A-Za-z0-9._-]+$' "$HERE/debs/versions.env")"
     [[ -n ${LIMINE_TAG:-} && -n ${LIMINE_COMMIT:-} && -n ${LIMINE_SHA256:-} ]] || die "no Limine pin in debs/versions.env"
-    LIMINE_VERSION=$LIMINE_TAG
     limine_pinned() { [[ -s $1 && $(sha256sum "$1" | cut -d' ' -f1) == "$LIMINE_SHA256" ]]; }
     if [[ ${REFRESH_CACHE:-0} != 1 ]] && limine_pinned "$BUILD_CACHE/limine/BOOTX64.EFI"; then
         info "Limine $LIMINE_TAG from cache"
@@ -424,7 +423,8 @@ system_seal() {
         echo "kernel=$KERNEL_VERSION"
         echo "limine=$(cat /usr/lib/kaizian/limine/VERSION 2>/dev/null)"
         # Kaizian's packages as the channel held them when the image was built.
-        dpkg-query -W -f 'package=${Package} ${Version}\n' $(sed 's/#.*//' "$HERE/debs/own.list") kaizian-hyprbars
+        mapfile -t own < <(sed 's/#.*//; /^[[:space:]]*$/d' "$HERE/debs/own.list")
+        dpkg-query -W -f 'package=${Package} ${Version}\n' "${own[@]}" kaizian-hyprbars
     } > /etc/kaizian/image
     log "Image stage done."
 }

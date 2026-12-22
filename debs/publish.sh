@@ -139,7 +139,7 @@ ssh "${sopt[@]}" "$SIGN_HOST" "cd $sdir && tar -cf - */InRelease */Release.gpg" 
 echo "== checking"
 mkdir -m 0700 "$work/gpg"
 gpg --homedir "$work/gpg" --batch --quiet --import "$pub"
-valid() { gpg --homedir "$work/gpg" --batch --status-fd 1 "$@" 2>/dev/null | grep -q "^\[GNUPG:\] VALIDSIG .* $KAIZIAN_KEY_FPR\$"; }
+valid() { grep -q "^\[GNUPG:\] VALIDSIG .* $KAIZIAN_KEY_FPR\$" < <(gpg --homedir "$work/gpg" --batch --status-fd 1 "$@" 2>/dev/null); }
 for rel in "$work"/apt/dists/*/Release; do
     d=${rel%/*}
     valid --verify "$rel.gpg" "$rel" || die "bad signature: $rel.gpg"

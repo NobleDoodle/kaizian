@@ -17,6 +17,7 @@ set -Eeuo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 export DEBIAN_FRONTEND=noninteractive
 SUITE=$(. /etc/os-release && echo "${VERSION_CODENAME:-trixie}")
+# shellcheck disable=SC2034  # read by lib/ui.sh, sourced below: no full-screen prompts
 KAIZIAN_PLAIN=1
 # shellcheck source=../lib/common.sh
 source "$HERE/lib/common.sh"

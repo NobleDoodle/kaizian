@@ -69,8 +69,9 @@ package() {   # package <source name> <version> <changelog line>: builds $SRC (d
 # The libraries' headers must be the minor versions Hyprland was built with, and the hash a
 # plugin will report must be the one the packaged Hyprland answers with.
 check_headers() {
-    local inc=/usr/include/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/hyprland/src/version.h
-    local helper=/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/hyprland/debian-abi-helper
+    local multiarch inc helper
+    multiarch=$(dpkg-architecture -qDEB_HOST_MULTIARCH)
+    inc=/usr/include/$multiarch/hyprland/src/version.h helper=/usr/lib/$multiarch/hyprland/debian-abi-helper
     local lib want have client server HYPRLAND_ABI
     macro() { sed -n "s/^#define $1 *\"\(.*\)\"$/\1/p" "$inc"; }
     have=$(dpkg-query -W -f='${Version}' hyprland-dev)
@@ -101,7 +102,7 @@ check_hyprbars() {   # check_hyprbars <deb>
     needed() { objdump -p "$1" | awk '$1 == "NEEDED" {print $2}'; }
     # Objects pass between the two: both must use the same build of these C++ libraries.
     while read -r lib; do
-        needed /usr/bin/Hyprland | grep -qxF "$lib" || die "hyprbars.so links $lib, which Hyprland does not"
+        grep -qxF "$lib" < <(needed /usr/bin/Hyprland) || die "hyprbars.so links $lib, which Hyprland does not"
     done < <(needed "$so" | grep -E '^lib(hypr|aquamarine)')
     dep=$(dpkg-deb -f "$1" Depends)
     abi=$(. /usr/lib/x86_64-linux-gnu/hyprland/debian-abi-helper; echo "$HYPRLAND_ABI")
@@ -120,7 +121,7 @@ inside() {
         ver=$HYPRBARS_UPSTREAM+git$HYPRBARS_DATE.${HYPRBARS_COMMIT:0:7}-1kaizian$HYPRBARS_REV~deb13
         apt_setup "$HYPRLAND_BP_SNAPSHOT"
         fetch "$HYPRBARS_REPO" "$HYPRBARS_COMMIT"
-        cp -r /debs/recipes/hyprbars/debian /build/src/
+        cp -R /debs/recipes/hyprbars/debian /build/src/
         # Fixes for this one upstream commit: a newer pin has its own folder, or needs none.
         for f in /debs/recipes/hyprbars/patches/${HYPRBARS_COMMIT:0:7}/*.patch; do
             [[ -f $f ]] || continue
@@ -133,7 +134,7 @@ inside() {
         ver=$QUICKSHELL_UPSTREAM+git$QUICKSHELL_DATE.${QUICKSHELL_COMMIT:0:7}-1kaizian$QUICKSHELL_REV~deb13
         apt_setup ""
         fetch "$QUICKSHELL_REPO" "$QUICKSHELL_COMMIT"
-        cp -r /debs/recipes/quickshell/debian /build/src/
+        cp -R /debs/recipes/quickshell/debian /build/src/
         package $pkg "$ver" "On-demand build on Debian 13's own Qt."
         ;;
     settings|welcome)
@@ -142,7 +143,7 @@ inside() {
         apt_setup ""
         mkdir -p /build/src
         cp -a /apps/$name /build/src/app
-        cp -r /debs/recipes/$pkg/debian /build/src/
+        cp -R /debs/recipes/$pkg/debian /build/src/
         export SOURCE_DATE_EPOCH=$KAIZIAN_APP_EPOCH
         package $pkg "$ver" "Kaizian's $name app at ${KAIZIAN_APP_STAMP#*.}."
         ;;
@@ -171,10 +172,10 @@ inside() {
             ver=$KAIZIAN_UPSTREAM+git$stamp-1kaizian$KAIZIAN_APPS_REV~deb13
             mkdir -p "/build/$pkg"
             if [[ $pkg == kaizian-wallpapers-* ]]; then
-                cp -r /debs/recipes/kaizian-wallpapers/debian "/build/$pkg/"
+                cp -R /debs/recipes/kaizian-wallpapers/debian "/build/$pkg/"
                 sed -i "s/@THEME@/${pkg#kaizian-wallpapers-}/g" "/build/$pkg"/debian/{control,copyright,rules}
             else
-                cp -r "/debs/recipes/$pkg/debian" "/build/$pkg/"
+                cp -R "/debs/recipes/$pkg/debian" "/build/$pkg/"
             fi
             [[ ! -d /harvest/$pkg ]] || ln -s "/harvest/$pkg" "/build/$pkg/stage"
             SOURCE_DATE_EPOCH=$epoch; export SOURCE_DATE_EPOCH
@@ -188,7 +189,7 @@ inside() {
         ver=$KEYRING_UPSTREAM-1kaizian$KEYRING_REV~deb13
         apt_setup ""
         apt-get install -y -qq --no-install-recommends gpg gpg-agent >/dev/null
-        cp -r /debs/recipes/kaizian-archive-keyring /build/src
+        cp -R /debs/recipes/kaizian-archive-keyring /build/src
         export GNUPGHOME=/build/gnupg; mkdir -m 0700 $GNUPGHOME
         f=/build/src/kaizian-archive-keyring.asc
         if [[ -n ${KAIZIAN_TEST_KEY:-} ]]; then

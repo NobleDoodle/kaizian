@@ -43,7 +43,7 @@ pack() {
     find "$stage" -type d -empty -delete
     [[ -z $(find "$stage" -path "$stage/usr/local*" -print -quit) ]] || die "$piece installs into /usr/local, which a package must not"
     arch=all
-    [[ -z $(find "$stage" -type f -exec file {} + 2>/dev/null | grep -m1 ELF) ]] || arch=amd64
+    [[ -z $(grep -m1 ELF < <(find "$stage" -type f -exec file {} + 2>/dev/null)) ]] || arch=amd64
     deps=$( { [[ -s $src/DEPENDS ]] && cat "$src/DEPENDS"; [[ -s $src/SETCAP ]] && echo libcap2-bin; true; } | tr ' ' '\n' | sed '/^$/d' | sort -u | paste -sd, | sed 's/,/, /g')
     size=$(du -sk --apparent-size "$stage" | cut -f1)
     install -d -m 0755 "$stage/DEBIAN"

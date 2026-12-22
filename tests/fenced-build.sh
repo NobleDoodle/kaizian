@@ -76,9 +76,9 @@ up() {
     # Through the fence: an allowed host answers, an unlisted one is refused, and
     # nothing gets out without the proxy.
     local probe=(run --rm --network "$NET" docker.io/library/debian:trixie bash -c)
-    "${ENGINE[@]}" "${probe[@]}" "exec 3<>/dev/tcp/$PROXY/$PORT && printf 'HEAD http://deb.debian.org/debian/dists/trixie/Release HTTP/1.0\r\nHost: deb.debian.org\r\n\r\n' >&3 && head -1 <&3" | grep -q ' 200 ' ||
+    grep -q ' 200 ' < <("${ENGINE[@]}" "${probe[@]}" "exec 3<>/dev/tcp/$PROXY/$PORT && printf 'HEAD http://deb.debian.org/debian/dists/trixie/Release HTTP/1.0\r\nHost: deb.debian.org\r\n\r\n' >&3 && head -1 <&3") ||
         { echo "fence: Debian not reachable through the proxy" >&2; return 1; }
-    "${ENGINE[@]}" "${probe[@]}" "exec 3<>/dev/tcp/$PROXY/$PORT && printf 'HEAD http://example.com/ HTTP/1.0\r\nHost: example.com\r\n\r\n' >&3 && head -1 <&3" | grep -q ' 403 ' ||
+    grep -q ' 403 ' < <("${ENGINE[@]}" "${probe[@]}" "exec 3<>/dev/tcp/$PROXY/$PORT && printf 'HEAD http://example.com/ HTTP/1.0\r\nHost: example.com\r\n\r\n' >&3 && head -1 <&3") ||
         { echo "fence: an unlisted host was not refused" >&2; return 1; }
     if "${ENGINE[@]}" "${probe[@]}" 'timeout 5 bash -c "exec 3<>/dev/tcp/1.1.1.1/443"' 2>/dev/null; then
         echo "fence: the network reaches out without the proxy" >&2; return 1

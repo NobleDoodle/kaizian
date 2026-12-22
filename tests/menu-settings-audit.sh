@@ -333,8 +333,9 @@ if ((settings)); then
         while IFS=: read -r f n c; do
             [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e apps/settings/$c || -e $tree/bin/kaizian${c#omarchy} ]] && continue
             # Only where a command stands; the rest are ids, files, layer namespaces and package names.
-            sed -n "${n}p" "$f" | grep -qv 'WlrLayershell\.namespace' &&
-                sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
+            line_text=$(sed -n "${n}p" "$f")
+            grep -qv 'WlrLayershell\.namespace' <<< "$line_text" &&
+                grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" <<< "$line_text" && echo "$f:$n: $c"
         done)
     none "Settings: every command it calls exists" "$findings"
 fi
@@ -383,7 +384,7 @@ if [[ $tree == "$REPO/base" ]]; then
         ((ok)) || findings+="$hit"$'\n'
     done <<< "$hits"
     for entry in "${url_pending[@]}"; do
-        grep -qF -- "${entry%%|*}:" <<< "$hits" && grep -F -- "${entry%%|*}:" <<< "$hits" | grep -qF -- "${entry#*|}" || unused+="$entry"$'\n'
+        grep -qF -- "${entry%%|*}:" <<< "$hits" && grep -qF -- "${entry#*|}" < <(grep -F -- "${entry%%|*}:" <<< "$hits") || unused+="$entry"$'\n'
     done
     none "no Omarchy hosts or repositories outside the 2H list" "${findings%$'\n'}"
     none "the 2H list names only what is still there (remove done entries)" "${unused%$'\n'}"
@@ -403,6 +404,7 @@ if [[ $tree == "$REPO/base" ]]; then
     done
     sjtmp=$(mktemp)
     cp "$sj" "$sjtmp"
+    # shellcheck disable=SC1090,SC2034  # KAIZIAN is read by the function sourced here
     (KAIZIAN=$REPO/base; source <(sed -n '/^defaults_shell_json() {/,/^}/p' "$REPO/chroot/defaults.sh"); defaults_shell_json "$sjtmp")
     cmp -s <(jq -S . "$sj") <(jq -S . "$sjtmp") || findings+="chroot/defaults.sh's defaults_shell_json changes the shipped shell.json"$'\n'
     rm -f "$sjtmp"

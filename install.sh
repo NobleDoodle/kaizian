@@ -77,8 +77,7 @@ cleanup() {
     mountpoint -q /mnt/btrfs-top && umount /mnt/btrfs-top
     if [[ -e /dev/mapper/$MAPPER && ${OPENED_LUKS:-} == yes ]]; then
         # Right after an unmount the kernel may still hold the device for a moment.
-        local try
-        for try in 1 2 3 4 5 6 7 8 9 10; do
+        for _ in {1..10}; do
             sync; udevadm settle 2>/dev/null
             cryptsetup close "$MAPPER" 2>/dev/null && break
             sleep 1
@@ -280,7 +279,7 @@ else
 fi
 mkdir -p /run/kaizian-boot && mv "$TARGET"/boot/* /run/kaizian-boot/ 2>/dev/null || true
 mount -o umask=0077,noatime "$ESP_PART" "$TARGET/boot"
-cp -rL --no-preserve=mode,ownership /run/kaizian-boot/. "$TARGET/boot/" && rm -rf /run/kaizian-boot
+cp -RL --no-preserve=mode,ownership /run/kaizian-boot/. "$TARGET/boot/" && rm -rf /run/kaizian-boot
 info "$(tr '\n' ' ' < "$TARGET/etc/kaizian/image")"
 
 prog 60 62 "Writing this computer's settings"
@@ -316,8 +315,10 @@ log "Preparing the chroot..."
 mkdir -p "$TARGET/opt/kaizian-installer"
 tar -C "$SCRIPT_DIR" --exclude=.git --exclude=tests -cf - . | tar -C "$TARGET/opt/kaizian-installer" -xf -
 
+# shellcheck disable=SC2034  # reaches kaizian-install.env through ${!v} below
 USER_HASH=$(printf '%s' "$USERPASS" | openssl passwd -6 -stdin)
 unset USERPASS
+# shellcheck disable=SC2034  # as USER_HASH
 ESP_PARTNUM=1
 umask 077
 for v in TARGET_HOSTNAME USERNAME USER_HASH FULL_NAME EMAIL TIMEZONE LOCALE KB_LAYOUT KB_VARIANT \

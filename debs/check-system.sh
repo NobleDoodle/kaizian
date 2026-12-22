@@ -123,7 +123,7 @@ inside() {
             n=$(dpkg-query -W -f '${Version}\n' | grep -c '~bpo' || true)
             [[ -z $miss ]] && echo "ok the pin covers all $n packages installed from backports (kaizian-core)" ||
                 echo "FAIL installed from backports, missing from kaizian-core's pin: $miss"
-            apt-cache policy | grep -q '^ *500 .*trixie-backports' &&
+            grep -q '^ *500 .*trixie-backports' < <(apt-cache policy) &&
                 echo "FAIL trixie-backports as a whole is at 500" || echo "ok trixie-backports as a whole keeps its default priority"
         else
             echo "FAIL no backports pin (kaizian-core)"
