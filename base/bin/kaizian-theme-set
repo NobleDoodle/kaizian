@@ -77,7 +77,7 @@ shell_ipc() {
 }
 
 # Wait, at most three seconds, while a shell call answers <pending>.
-wait_for_theme_intro() {
+wait_for_shell() {
   local pending="$1" deadline=$((SECONDS + 3))
   shift
   while (( SECONDS < deadline )) && [[ $(kaizian-shell shell "$@" 2>/dev/null) == "$pending" ]]; do
@@ -105,18 +105,7 @@ snapshot_background_path() {
 }
 
 snapshot_current_background() {
-  local current_background snapshot
-
-  # An interrupted intro is still moving; its final still would flash as a
-  # cover. Capture the frame already playing instead, when OWE supports it.
-  mkdir -p "$BACKGROUND_TRANSITION_CACHE"
-  snapshot="$BACKGROUND_TRANSITION_CACHE/previous-$$.ppm"
-  if owe render "$(jq -nc --arg path "$snapshot" '{cmd: "snapshot", path: $path}')" >/dev/null 2>&1; then
-    echo "$snapshot"
-  else
-    current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
-    snapshot_background_path "$current_background" "previous"
-  fi
+  snapshot_background_path "$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)" "previous"
 }
 
 theme_background_state_file() {
@@ -214,7 +203,7 @@ set_theme_background_link() {
 }
 
 set_theme_background() {
-  local new_background new_background_snapshot theme_id intro_prepared=false
+  local new_background new_background_snapshot
 
   if [[ -z $CHOSEN_THEME_BACKGROUND || ! -f $CHOSEN_THEME_BACKGROUND ]]; then
     if ! choose_theme_background; then
@@ -225,25 +214,6 @@ set_theme_background() {
   fi
 
   new_background="$CHOSEN_THEME_BACKGROUND"
-  if [[ $THEME_BACKGROUND_COVER == "true" ]]; then
-    if [[ -n $INTRO_PREPARE_PID ]] && wait "$INTRO_PREPARE_PID"; then
-      intro_prepared=true
-    fi
-    theme_id=$(stat -Lc '%d:%i' "$CURRENT_THEME_PATH")
-    # With its cover up, the shell takes the rest: the new still under the
-    # cover, the intro if there is one, the reveal with the new palette, and
-    # Hyprland's reload once no video plays, since a reload pauses video.
-    if shell_ipc shell prepareThemeIntro "$OLD_BACKGROUND_SNAPSHOT" "$theme_id" "$colors_payload" "$shell_payload"; then
-      ln -nsf "$new_background" "$CURRENT_BACKGROUND_LINK"
-      # The clip was found in the staged theme, which the swap renamed.
-      if shell_ipc shell playThemeIntro "$theme_id" "$new_background" "${THEME_BACKGROUND_INTRO/#$NEXT_THEME_PATH\//$CURRENT_THEME_PATH/}" "$intro_prepared"; then
-        THEME_INTRO_TOKEN="$theme_id"
-        return
-      fi
-      # A shell an update could not restart only knows to drop the cover.
-      shell_ipc shell finishThemeIntro "$theme_id" || true
-    fi
-  fi
   new_background_snapshot=""
   if [[ -n $PREPARED_BACKGROUND_SNAPSHOT && $PREPARED_BACKGROUND == "$new_background" ]]; then
     new_background_snapshot="$PREPARED_BACKGROUND_SNAPSHOT"
@@ -404,10 +374,10 @@ fi
 exec 9>"$THEME_SET_LOCK"
 flock 9
 
-# A current video frame only represents the screen after its opening fade.
-# Finish that short reveal before capturing the next outgoing cover.
+# A background change the shell is still revealing is not yet the screen, so
+# let it finish before capturing the next outgoing picture.
 if [[ $THEME_HEADLESS != "1" && $KAIZIAN_THEME_SKIP_BACKGROUND != "1" ]]; then
-  wait_for_theme_intro pending themeIntroBusy
+  wait_for_shell pending themeIntroBusy
 fi
 
 PREVIOUS_THEME_NAME=$(cat "$CURRENT_THEME_NAME_PATH" 2>/dev/null || true)
@@ -419,9 +389,8 @@ mkdir -p "$NEXT_THEME_PATH" && chmod 0755 "$NEXT_THEME_PATH"
 
 # Copy official theme first, then overlay the user's theme on top
 cp -r "$KAIZIAN_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
-# The stills ship from kaizian-wallpapers (intros and loops only with a theme that
-# carries its own) into the installed tree, never
-# the git checkout, so a dev-linked $KAIZIAN_PATH takes them from there.
+# The stills ship from kaizian-wallpapers into the installed tree, never the git
+# checkout, so a dev-linked $KAIZIAN_PATH takes them from there.
 packaged_backgrounds="$KAIZIAN_PACKAGED_THEMES_PATH/$THEME_NAME/backgrounds"
 if [[ -d $packaged_backgrounds ]]; then
   mkdir -p "$NEXT_THEME_PATH/backgrounds"
@@ -454,34 +423,11 @@ OLD_BACKGROUND_SNAPSHOT=""
 PREPARED_BACKGROUND=""
 PREPARED_BACKGROUND_SNAPSHOT=""
 BACKGROUND_TRANSITION_SNAPSHOTS=true
-THEME_BACKGROUND_INTRO=""
-THEME_BACKGROUND_COVER=false
-INTRO_PREPARE_PID=""
-THEME_INTRO_TOKEN=""
 if [[ $THEME_HEADLESS != "1" && $KAIZIAN_THEME_SKIP_BACKGROUND != "1" ]]; then
   # Resolve the staged choice while the old theme still exists. Video changes
   # switch directly to the durable path in QML, so neither side needs a copy.
   if choose_staged_theme_background; then
-    # Reselecting the current theme cycles its background, which plays that
-    # background's intro like any other background change.
-    if [[ $PREVIOUS_THEME_NAME != "$THEME_NAME" || $(readlink "$CURRENT_BACKGROUND_LINK") != "$CHOSEN_THEME_BACKGROUND" ]] &&
-      [[ ! -f $HOME/.local/state/kaizian/toggles/background-intros-off ]] &&
-      [[ $(hyprctl -j getoption animations:enabled 2>/dev/null | jq -r '.bool') == "true" ]]; then
-      THEME_BACKGROUND_INTRO=$(kaizian-theme-bg-boot-intro --resolve-only "$STAGED_THEME_BACKGROUND")
-    fi
-    # An intro still playing hides the shell's background, so an ordinary
-    # transition would run unseen and end in a cut. Hold its current frame
-    # under the same cover instead and fade that out once OWE hands back.
-    if [[ -n $THEME_BACKGROUND_INTRO || $(owe status 2>/dev/null | jq -r '.intro' 2>/dev/null) == "true" ]]; then
-      THEME_BACKGROUND_COVER=true
-      OLD_BACKGROUND_SNAPSHOT=$(snapshot_current_background)
-      if [[ -n $THEME_BACKGROUND_INTRO ]]; then
-        # OWE retains the opened clip across the staged directory's rename.
-        owe intro-prepare "$THEME_BACKGROUND_INTRO" >/dev/null 2>&1 9>&- &
-        INTRO_PREPARE_PID=$!
-      fi
-      shell_ipc shell prepareThemeIntro "$OLD_BACKGROUND_SNAPSHOT" "$(stat -Lc '%d:%i' "$NEXT_THEME_PATH")" "" "" || true
-    elif background_transition_uses_snapshots "$CHOSEN_THEME_BACKGROUND"; then
+    if background_transition_uses_snapshots "$CHOSEN_THEME_BACKGROUND"; then
       OLD_BACKGROUND_SNAPSHOT=$(snapshot_current_background)
 
       # Hand the shell the next background now, so it decodes while the
@@ -500,12 +446,6 @@ fi
 
 # Generate dynamic configs
 kaizian-theme-set-templates
-
-# Replacing the theme's still can cancel an active OWE intro even before the
-# background link changes. Present its cover before replacing either path.
-if [[ $THEME_BACKGROUND_COVER == "true" ]]; then
-  wait_for_theme_intro loading themeIntroCoverStatus "$(stat -Lc '%d:%i' "$NEXT_THEME_PATH")"
-fi
 
 # Swap next theme in as current
 rm -rf "$CURRENT_THEME_PATH"
@@ -546,9 +486,9 @@ fi
 flock -u 9
 
 # What the user is looking at: the terminals and the programs drawn inside
-# them, Kaizian's app icons in the dock, plus the window borders when no intro
-# is playing. These run as soon as the theme is in place, alongside the
-# wallpaper and bar transition, so the dock's icons fade with the palette.
+# them, Kaizian's app icons in the dock, and the window borders. These run as
+# soon as the theme is in place, alongside the wallpaper and bar transition, so
+# the dock's icons fade with the palette.
 visible_theme_commands=(
   kaizian-theme-set-icons
   kaizian-restart-terminal
@@ -558,6 +498,7 @@ visible_theme_commands=(
   kaizian-restart-opencode
   kaizian-restart-helix
   kaizian-theme-set-hunk
+  kaizian-restart-hyprctl
 )
 
 # Configs other apps read on their next refresh or launch: GTK, the browser
@@ -587,14 +528,8 @@ theme_still_current() {
 apply_other_theme_commands() {
   local detached="${1:-}"
 
-  # Let an intro's wallpaper and bar finish their reveal before these compete
-  # with video decoding and the shell's frame rendering.
-  if [[ -n $THEME_INTRO_TOKEN ]]; then
-    wait_for_theme_intro pending themeIntroStatus "$THEME_INTRO_TOKEN"
-  fi
-
   # Warm the background selector's thumbnails, which converts images on every
-  # core, so it too waits for the reveal. The theme picker keeps its own rows
+  # core, after what is on screen. The theme picker keeps its own rows
   # in the shell and refreshes them each time it opens.
   kaizian-theme-bg-cache </dev/null >/dev/null 2>&1 8>&- 9>&- &
 
@@ -635,11 +570,6 @@ apply_other_theme_commands() {
 }
 
 if [[ $THEME_HEADLESS != "1" ]]; then
-  # An intro reloads Hyprland after playback; ordinary theme changes reload it
-  # with the terminals.
-  if [[ -z $THEME_INTRO_TOKEN ]]; then
-    visible_theme_commands+=(kaizian-restart-hyprctl)
-  fi
   run_parallel "${visible_theme_commands[@]}"
 
   # A switch from the theme picker, the menu or a script returns once what is
