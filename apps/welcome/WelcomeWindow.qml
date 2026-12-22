@@ -149,7 +149,7 @@ Item {
 
   property int index: 0
   readonly property var step: steps[index]
-  property var state: ({})
+  property var stateDoc: ({})
   property bool loaded: false
   // What is picked on each page; starts at the current default.
   property var picked: ({})
@@ -167,9 +167,9 @@ Item {
   property var removal: null
   property bool removing: false
 
-  function voxtypeOnDisk() { return installed("dictation", "voxtype") || Number(state.voxtypeBytes || 0) > 0 }
+  function voxtypeOnDisk() { return installed("dictation", "voxtype") || Number(stateDoc.voxtypeBytes || 0) > 0 }
   function voxtypeSize() {
-    var gb = Number(state.voxtypeBytes || 0) / 1e9
+    var gb = Number(stateDoc.voxtypeBytes || 0) / 1e9
     return gb >= 1 ? gb.toFixed(1) + " GB" : Math.max(1, Math.round(gb * 1000)) + " MB"
   }
   function offerBraveRemoval(browserName) {
@@ -213,7 +213,7 @@ Item {
   // the step's own.
   function options(s) {
     if (!s || !s.menu) return s && s.options ? s.options : []
-    var list = (state[s.id] || {}).options || []
+    var list = (stateDoc[s.id] || {}).options || []
     var out = []
     for (var i = 0; i < list.length; i++) {
       var o = { id: String(list[i].id), name: String(list[i].label), arg: String(list[i].arg),
@@ -228,18 +228,18 @@ Item {
     for (var i = 0; i < list.length; i++) if (list[i].id === opt && list[i].arg) return list[i].arg
     return opt
   }
-  function current(stepId) { return (state[stepId] || {}).current || "" }
-  function currentWindowMode() { return String(state.windowMode || "dwindle") }
-  function currentBarStyle() { return state.barFloating === false ? "pinned" : "floating" }
-  function currentBarIconSize() { return String(state.barIconSize || "compact") }
+  function current(stepId) { return (stateDoc[stepId] || {}).current || "" }
+  function currentWindowMode() { return String(stateDoc.windowMode || "dwindle") }
+  function currentBarStyle() { return stateDoc.barFloating === false ? "pinned" : "floating" }
+  function currentBarIconSize() { return String(stateDoc.barIconSize || "compact") }
   // Circles are in the theme's tones; in red, yellow and green they show as a style of their
   // own here: "circles-classic".
   function currentButtonStyle() {
-    var style = String(state.titleBarStyle || "kaizian")
-    return style === "circles" && state.titleBarColors === "classic" ? "circles-classic" : style
+    var style = String(stateDoc.titleBarStyle || "kaizian")
+    return style === "circles" && stateDoc.titleBarColors === "classic" ? "circles-classic" : style
   }
-  function currentButtonCorner() { return String(state.titleBarCorner || "right") }
-  function installed(stepId, opt) { return !!(((state[stepId] || {}).installed || {})[opt]) }
+  function currentButtonCorner() { return String(stateDoc.titleBarCorner || "right") }
+  function installed(stepId, opt) { return !!(((stateDoc[stepId] || {}).installed || {})[opt]) }
   function pickedFor(stepId) {
     if (picked[stepId] !== undefined) return picked[stepId]
     return current(stepId)
@@ -355,9 +355,9 @@ Item {
       { glyph: "\uf11c", title: "Learn the keybindings", note: "Super + K lists them all.", command: ["kaizian-menu-keybindings"] },
       { glyph: "\uf1fc", title: "Try another theme", note: "Super + Ctrl + T, any time.", command: ["kaizian-shell", "shell", "summon", "kaizian.image-picker", "{\"source\":\"themes\"}"] }
     ])
-    if (state.online === false)
+    if (stateDoc.online === false)
       list.push({ glyph: "\uf1eb", title: "Connect to Wi-Fi", note: "For updates and new apps.", command: ["kaizian-shell", "shell", "toggle", "kaizian.network"] })
-    if (state.fingerprint === true)
+    if (stateDoc.fingerprint === true)
       list.push({ glyph: "\uf577", title: "Set up fingerprint", note: "Unlock and sudo with a touch.", command: ["kaizian-setup-security-fingerprint"] })
     list.push({ glyph: "\uf013", title: "Open Settings", note: "Everything else, in one place.", command: ["kaizian-settings"] })
     return list
@@ -442,7 +442,7 @@ Item {
       onStreamFinished: {
         try {
           var next = JSON.parse(text)
-          if (next && typeof next === "object") { root.state = next; root.loaded = true }
+          if (next && typeof next === "object") { root.stateDoc = next; root.loaded = true }
         } catch (e) {}
         // A choice taken (in its terminal, perhaps): offer to remove Brave Origin
         // when switching away from it, otherwise move on to the next page.
@@ -682,7 +682,7 @@ Item {
             Layout.fillWidth: true
             horizontalAlignment: (root.step.id === "welcome" || root.step.id === "done" || root.step.id === "live") ? Text.AlignHCenter : Text.AlignLeft
             text: root.step.id === "live" ? "You're trying Kaizian" :
-                  root.step.id === "welcome" ? ("Welcome" + (root.state.user ? ", " + root.state.user : "")) :
+                  root.step.id === "welcome" ? ("Welcome" + (root.stateDoc.user ? ", " + root.stateDoc.user : "")) :
                   root.step.id === "done" ? "You're all set" : root.step.title
             color: root.foreground
             font.family: root.fontFamily
@@ -736,7 +736,7 @@ Item {
 
             Rectangle {
               Layout.fillWidth: true
-              visible: root.loaded && root.state.online === false
+              visible: root.loaded && root.stateDoc.online === false
               Layout.preferredHeight: offlineRow.implicitHeight + root.px(24)
               radius: appPalette.cardRadius
               color: root.card
@@ -770,7 +770,7 @@ Item {
           // The live page: a warning when memory is short (kaizian-live-session's words).
           Rectangle {
             Layout.fillWidth: true
-            visible: root.step.id === "live" && String(root.state.memory || "") !== ""
+            visible: root.step.id === "live" && String(root.stateDoc.memory || "") !== ""
             Layout.preferredHeight: memoryText.implicitHeight + root.px(24)
             radius: appPalette.cardRadius
             color: root.card
@@ -781,7 +781,7 @@ Item {
               anchors.fill: parent
               anchors.margins: root.px(12)
               wrapMode: Text.WordWrap
-              text: String(root.state.memory || "")
+              text: String(root.stateDoc.memory || "")
               color: root.foreground
               font.family: root.fontFamily
               font.pixelSize: Style.font.subtitle

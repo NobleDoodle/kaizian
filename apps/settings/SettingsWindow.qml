@@ -69,23 +69,23 @@ Item {
   readonly property string helperPath: decodeURIComponent(String(Qt.resolvedUrl("bin/settings-helper")).replace(/^file:\/\//, ""))
 
   // ---------------- state --------------------------------------------------
-  property var state: ({})
+  property var stateDoc: ({})
   property bool loaded: false
   property bool busy: false
   property string lastError: ""
 
-  readonly property var hypr: state.hypr !== undefined ? state.hypr : ({})
-  readonly property var barState: state.bar !== undefined ? state.bar : ({})
-  readonly property var idleState: state.idle !== undefined ? state.idle : ({})
-  readonly property var pocketState: state.pocket !== undefined ? state.pocket : ({})
-  readonly property var monitors: state.monitors !== undefined ? state.monitors : []
-  readonly property var composeEntries: state.compose !== undefined ? state.compose : []
-  readonly property var plugins: state.plugins !== undefined ? state.plugins : []
-  readonly property var agentsState: state.agents !== undefined ? state.agents : ({})
-  readonly property var datetime: state.datetime !== undefined ? state.datetime : ({})
-  readonly property var groups: state.groups !== undefined ? state.groups : ({})
-  readonly property var branding: state.branding !== undefined ? state.branding : ({})
-  readonly property var systemLayout: state.systemLayout !== undefined ? state.systemLayout : ({})
+  readonly property var hypr: stateDoc.hypr !== undefined ? stateDoc.hypr : ({})
+  readonly property var barState: stateDoc.bar !== undefined ? stateDoc.bar : ({})
+  readonly property var idleState: stateDoc.idle !== undefined ? stateDoc.idle : ({})
+  readonly property var pocketState: stateDoc.pocket !== undefined ? stateDoc.pocket : ({})
+  readonly property var monitors: stateDoc.monitors !== undefined ? stateDoc.monitors : []
+  readonly property var composeEntries: stateDoc.compose !== undefined ? stateDoc.compose : []
+  readonly property var plugins: stateDoc.plugins !== undefined ? stateDoc.plugins : []
+  readonly property var agentsState: stateDoc.agents !== undefined ? stateDoc.agents : ({})
+  readonly property var datetime: stateDoc.datetime !== undefined ? stateDoc.datetime : ({})
+  readonly property var groups: stateDoc.groups !== undefined ? stateDoc.groups : ({})
+  readonly property var branding: stateDoc.branding !== undefined ? stateDoc.branding : ({})
+  readonly property var systemLayout: stateDoc.systemLayout !== undefined ? stateDoc.systemLayout : ({})
 
   // Shared Lockscreen Settings state and image-only preview modal across all
   // Lockscreen submenu pages.
@@ -193,7 +193,7 @@ Item {
   // track what is actually happening rather than what was true at last read.
   property var audioLive: null
   readonly property var audio: audioLive !== null ? audioLive
-    : (state.audio !== undefined ? state.audio : ({}))
+    : (stateDoc.audio !== undefined ? stateDoc.audio : ({}))
 
   Process {
     id: audioWatchProcess
@@ -218,7 +218,7 @@ Item {
 
   // Input devices. Each page lists its own, one group per device, so the
   // Keyboard and Mouse pages never have to say which device a control means.
-  readonly property var devices: state.devices !== undefined ? state.devices : ({})
+  readonly property var devices: stateDoc.devices !== undefined ? stateDoc.devices : ({})
 
   function setDevice(name, key, value, kind) {
     run(["devices", "set", name, key, String(value), kind])
@@ -235,7 +235,7 @@ Item {
   // is up, those events are followed directly rather than waited for.
   property var powerLive: null
   readonly property var power: powerLive !== null ? powerLive
-    : (state.power !== undefined ? state.power : ({}))
+    : (stateDoc.power !== undefined ? stateDoc.power : ({}))
 
   Process {
     id: powerWatchProcess
@@ -926,11 +926,11 @@ Item {
     }
   }
 
-  readonly property var bindings: state.bindings !== undefined ? state.bindings : ({})
+  readonly property var bindings: stateDoc.bindings !== undefined ? stateDoc.bindings : ({})
 
   // Which workspace an application opens on: the applications that can be
   // picked, and the rules in force for the ones already bound.
-  readonly property var workspaces: state.workspaces !== undefined ? state.workspaces : ({})
+  readonly property var workspaces: stateDoc.workspaces !== undefined ? stateDoc.workspaces : ({})
   readonly property var workspaceRules: workspaces.rules !== undefined ? workspaces.rules : []
   readonly property var workspaceSetups: workspaces.setups !== undefined ? workspaces.setups : []
   property string bindingFilter: ""
@@ -953,7 +953,7 @@ Item {
     return out
   }
 
-  readonly property var herdr: state.herdr !== undefined ? state.herdr : ({})
+  readonly property var herdr: stateDoc.herdr !== undefined ? stateDoc.herdr : ({})
   readonly property var herdrValues: herdr.values !== undefined ? herdr.values : ({})
 
   function herdrValue(key, fallback) {
@@ -963,7 +963,7 @@ Item {
 
   function setHerdr(key, value) { run(["herdr", "set", key, String(value)]) }
 
-  readonly property var tmux: state.tmux !== undefined ? state.tmux : ({})
+  readonly property var tmux: stateDoc.tmux !== undefined ? stateDoc.tmux : ({})
   readonly property var tmuxValues: tmux.values !== undefined ? tmux.values : ({})
 
   function tmuxValue(key, fallback) {
@@ -975,12 +975,12 @@ Item {
 
   // Window zones (Settings > Windows > Zones): kaizian-zones' own settings,
   // written through `set zones:<name>` so they can be put back like the rest.
-  readonly property var zones: state.zones !== undefined ? state.zones : ({})
+  readonly property var zones: stateDoc.zones !== undefined ? stateDoc.zones : ({})
   readonly property var zonesValues: zones.values !== undefined ? zones.values : ({})
 
   function setZones(key, value) { set("zones:" + key, Array.isArray(value) ? value.join(",") : value) }
 
-  readonly property var nvim: state.nvim !== undefined ? state.nvim : ({})
+  readonly property var nvim: stateDoc.nvim !== undefined ? stateDoc.nvim : ({})
   readonly property var nvimValues: nvim.values !== undefined ? nvim.values : ({})
 
   function nvimValue(key, fallback) {
@@ -1024,7 +1024,7 @@ Item {
   // which is not ours to reset.
   // Not "hyprChanged": the hypr property above already generates a signal of
   // that name, and the two would collide.
-  readonly property var changedSettings: state.hyprChanged !== undefined ? state.hyprChanged : []
+  readonly property var changedSettings: stateDoc.hyprChanged !== undefined ? stateDoc.hyprChanged : []
   function isChanged(key) { return changedSettings.indexOf(key) !== -1 }
 
   // Said the same way in both places it appears — beside the window's name and
@@ -1048,7 +1048,7 @@ Item {
   // that network, your bindings — which no source can know and only the
   // running system can say.
   property string searchQuery: ""
-  readonly property var searchIndex: state.searchIndex !== undefined ? state.searchIndex : ({})
+  readonly property var searchIndex: stateDoc.searchIndex !== undefined ? stateDoc.searchIndex : ({})
   readonly property string searchTerm: searchQuery.trim().toLowerCase()
   readonly property bool searching: searchTerm !== ""
 
@@ -1097,10 +1097,10 @@ Item {
   // thing it configured.
   function pageAvailable(id) {
     switch (id) {
-    case "apps.tmux": return state.tmux === undefined || state.tmux.installed !== false
-    case "apps.nvim": return state.nvim === undefined
-      || (state.nvim.installed !== false && state.nvim.editable !== false)
-    case "apps.herdr": return state.herdr === undefined || state.herdr.installed !== false
+    case "apps.tmux": return stateDoc.tmux === undefined || stateDoc.tmux.installed !== false
+    case "apps.nvim": return stateDoc.nvim === undefined
+      || (stateDoc.nvim.installed !== false && stateDoc.nvim.editable !== false)
+    case "apps.herdr": return stateDoc.herdr === undefined || stateDoc.herdr.installed !== false
     default: return true
     }
   }
@@ -1125,7 +1125,7 @@ Item {
     // page that is no longer there; step off it.
     if (!pageAvailable(pageId)) pageId = "overview"
     // The claimed font, released once the state agrees it is in force.
-    if (fontPending !== "" && String(state.font) === fontPending) fontPending = ""
+    if (fontPending !== "" && String(stateDoc.font) === fontPending) fontPending = ""
   }
 
   function pageShows(pageId) {
@@ -1628,9 +1628,9 @@ Item {
           if (!part || typeof part !== "object") return
           if (root.sliceReadAt !== root.writesDone) return
           var next = {}
-          for (var k in root.state) next[k] = root.state[k]
+          for (var k in root.stateDoc) next[k] = root.stateDoc[k]
           for (var j in part) next[j] = part[j]
-          root.state = next
+          root.stateDoc = next
           root.loaded = true
           // Wi-Fi and Bluetooth are not in the document any more, so nothing
           // here can be newer than what their pages are already polling.
@@ -1658,7 +1658,7 @@ Item {
           var next = JSON.parse(text)
           if (next && typeof next === "object") {
             if (root.loaded && root.stateReadAt !== root.writesDone) { Qt.callLater(root.refresh); return }
-            root.state = next
+            root.stateDoc = next
             root.loaded = true
           }
         } catch (e) {
