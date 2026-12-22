@@ -24,6 +24,8 @@ if o.preinstalled_bindings_enabled() then
   o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
   o.bind("SUPER + SHIFT + W", "Write", { launch = "kaizian-write" })
   o.bind("SUPER + SHIFT + " .. keyboard.key("SLASH"), "Passwords", { kaizian = "1password" })
+  -- A new chat each press, not the open one: no focus.
+  o.bind("SUPER + SHIFT + A", "Claude", { webapp = "https://claude.ai/new" })
 
   -- Hotkeys for apps whose services depend on the region
   -- (docs/regions.md).

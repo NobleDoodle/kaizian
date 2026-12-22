@@ -14,7 +14,7 @@ else
   KAIZIAN_PATH=/usr/share/kaizian
 fi
 export KAIZIAN_PATH
-# Plugins written for upstream read OMARCHY_PATH (compatibility shim, ROADMAP 2F).
+# Plugins written for Omarchy read OMARCHY_PATH (the compatibility shim).
 OMARCHY_PATH=$KAIZIAN_PATH
 export OMARCHY_PATH
 

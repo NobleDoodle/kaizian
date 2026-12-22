@@ -1,4 +1,0 @@
--- Hotkeys for apps whose services depend on the region, in China
--- (docs/regions.md). No web apps: a fresh install has none, and their hotkeys
--- went with them (bind your own in ~/.config/hypr/bindings.lua). Signal is
--- left out here as before.

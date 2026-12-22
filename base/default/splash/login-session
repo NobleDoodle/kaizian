@@ -1,6 +1,6 @@
 #!/bin/bash
 # The desktop session the login screen and autologin start: Kaizian's
-# Hyprland under uwsm, as default/wayland-sessions/kaizian.desktop runs it.
+# Hyprland under uwsm.
 #
 # greetd runs it on the login screen's console, so its output goes to the
 # journal instead of onto the screen while Hyprland starts.

@@ -1,8 +1,7 @@
 import QtQuick
 
-// The password typed into Splash.qml's field, and its line editing, which the
-// boot splash (shell.qml) and the login screen (greeter.qml) share so that a
-// password types the same at both. Each shell keeps one for all its screens.
+// The password typed into Splash.qml's field, and its line editing. The login
+// screen (greeter.qml) keeps one for all its screens.
 QtObject {
   id: password
 

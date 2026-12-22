@@ -1,7 +1,8 @@
 -- Dictation keys are bound only once the chosen backend's own program is
 -- installed (Kaizian ships every adapter), so a selected backend that was
--- removed doesn't hold Right Alt (AltGr) or Alt + Space for nothing.
--- Personal bindings.lua dictation keys use the same check.
+-- removed holds no keys for nothing. Personal bindings.lua dictation keys use
+-- the same check. Alt + Space and Right Alt stay the apps': Right Alt held to
+-- talk would turn Right Alt + Left (the browser's back) into dictation.
 local paths = require("default.hypr.paths")
 
 local function default_dictation()
@@ -26,23 +27,18 @@ function o.dictation_installed()
 end
 
 if o.dictation_installed() then
-  o.bind("ALT + SPACE", "Toggle dictation", "kaizian-dictation toggle")
-  -- A modifier's mask changes between its press and release. Match the keysym
-  -- independently of that mask.
-  local hold = { ignore_mods = true }
-  local keys = { "ALT + Alt_R" }
-
-  -- Where Right Alt types characters as AltGr, it records only once held alone
-  -- past the repeat delay, which any other key cancels. Hyprland resolves binds
-  -- against the first layout, so Right Alt is ISO_Level3_Shift when an AltGr
-  -- layout leads and Alt_R when one sits behind US. The press half doesn't
-  -- consume the key, or AltGr + 2 would be a partial match that swallows the 2.
-  if require("default.hypr.keyboard").altgr() then
-    hold.long_press, hold.non_consuming = true, true
-    table.insert(keys, "ISO_Level3_Shift")
-  end
-
-  for _, key in ipairs(keys) do
-    o.bind_hold(key, "Start dictation (push-to-talk)", "kaizian-dictation start", "Stop dictation (push-to-talk)", "kaizian-dictation stop", hold)
-  end
+  -- Super + Ctrl (left) or Ctrl + Alt (right), pressed together and let go, in
+  -- either order. Hyprland 0.55's release binds match a two-modifier chord
+  -- (from 0.57 the chord needs input.keyboard.key instead). Holding Super +
+  -- Ctrl also shadows the tap of Super, so the chord never opens the menu or
+  -- the runner.
+  local function toggle() hl.exec_cmd("kaizian-dictation toggle") end
+  o.bind_commands[toggle] = "kaizian-dictation toggle"
+  hl.bind("SUPER + CTRL + Control_L", toggle, { description = "Dictation (Super+Ctrl / right Ctrl+Alt)", release = true })
+  hl.bind("SUPER + CTRL + Super_L", toggle, { release = true })
+  hl.bind("CTRL + ALT + Control_R", toggle, { release = true })
+  hl.bind("CTRL + ALT + Alt_R", toggle, { release = true })
+  -- Over the Agents panel (bindings/utilities.lua) while dictation is installed.
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "kaizian-dictation toggle")
+  o.bind_hold("F9", "Start dictation (push-to-talk)", "kaizian-dictation start", "Stop dictation (push-to-talk)", "kaizian-dictation stop")
 end
