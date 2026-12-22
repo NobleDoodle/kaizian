@@ -56,6 +56,7 @@ ShellRoot {
     function() { explorer.mainTab = "seasonal" },
     function() { explorer.mainTab = "favorites" },
     function() { explorer.mainTab = "boot" },
+    function() { explorer.mainTab = "editor" },
     function() { explorer.openSettings(); explorer.requestedView = "full"; explorer.open("{}") },
     function() {
       explorer.mainTab = "styling"
