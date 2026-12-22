@@ -54,14 +54,25 @@
   "system.reboot": {
     "label": "Mulai Ulang"
   },
+  "system.firmware": {
+    "label": "Mulai ulang ke BIOS",
+    "description": "Mulai ulang ke pengaturan firmware UEFI"
+  },
   "system.shutdown": {
     "label": "Matikan"
+  },
+  "system.snapshots": {
+    "label": "Snapshot"
+  },
+  "system.snapshots.restore": {
+    "label": "Pulihkan Snapshot Ini"
   },
   "learn.keybindings": {
     "label": "Pintasan Tombol"
   },
   "learn.kaizian": {
-    "label": "Kaizian"
+    "label": "Kaizian",
+    "description": "Pintasan tombol, pengaturan bawaan, dan lokasi setiap pengaturan"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -78,6 +89,10 @@
   "appearance.font": {
     "label": "Font"
   },
+  "appearance.icons": {
+    "label": "Ikon",
+    "title": "Tema Ikon"
+  },
   "appearance.top-bar": {
     "label": "Bilah Menu"
   },
@@ -93,8 +108,26 @@
   "appearance.top-bar.background": {
     "label": "Latar Bilah"
   },
+  "appearance.top-bar.background.transparent": {
+    "label": "Transparan",
+    "description": "Tanpa latar: wallpaper terlihat tembus"
+  },
+  "appearance.top-bar.background.gradient": {
+    "label": "Gradasi",
+    "description": "Latar memudar dari atas ke bawah"
+  },
+  "appearance.top-bar.background.solid": {
+    "label": "Solid",
+    "description": "Satu warna, tanpa pudar"
+  },
   "appearance.top-bar.indicators": {
     "label": "Indikator Bilah"
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
+    "label": "Tampilkan % Baterai"
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "label": "Sembunyikan % Baterai"
   },
   "appearance.top-bar.indicators.clock": {
     "label": "Jam"
@@ -150,6 +183,15 @@
   "appearance.top-bar.position.right": {
     "label": "Bilah Kanan"
   },
+  "appearance.windows": {
+    "label": "Jendela"
+  },
+  "appearance.windows.gaps-on": {
+    "label": "Celah Jendela Aktif"
+  },
+  "appearance.windows.gaps-off": {
+    "label": "Celah Jendela Nonaktif"
+  },
   "appearance.windows.corners": {
     "label": "Sudut Jendela"
   },
@@ -162,6 +204,12 @@
   "appearance.windows.corners.rounded": {
     "label": "Sudut Melengkung"
   },
+  "appearance.windows.one-window-ratio-on": {
+    "label": "Rasio 1 Jendela Aktif"
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "label": "Rasio 1 Jendela Nonaktif"
+  },
   "appearance.workspace-layout": {
     "label": "Tata Letak Ruang Kerja",
     "title": "Tata Letak Ruang Kerja Bawaan"
@@ -169,14 +217,56 @@
   "appearance.workspace-layout.dwindle": {
     "label": "Ubin"
   },
-  "appearance.workspace-layout.scrolling": {
-    "label": "Gulir"
-  },
   "appearance.workspace-layout.floating": {
     "label": "Melayang"
   },
+  "appearance.workspace-layout.scrolling": {
+    "label": "Gulir"
+  },
+  "appearance.animations-on": {
+    "label": "Animasi Aktif"
+  },
+  "appearance.animations-off": {
+    "label": "Animasi Nonaktif"
+  },
+  "appearance.blur-on": {
+    "label": "Blur Aktif"
+  },
+  "appearance.blur-off": {
+    "label": "Blur Nonaktif"
+  },
   "trigger.toggle": {
     "label": "Alihkan"
+  },
+  "trigger.toggle.idle-lock-on": {
+    "label": "Tetap Terjaga"
+  },
+  "trigger.toggle.idle-lock-off": {
+    "label": "Izinkan Tidur"
+  },
+  "trigger.toggle.notifications-on": {
+    "label": "Notifikasi Aktif"
+  },
+  "trigger.toggle.notifications-off": {
+    "label": "Senyapkan Notifikasi"
+  },
+  "trigger.toggle.nightlight-on": {
+    "label": "Lampu Malam Aktif"
+  },
+  "trigger.toggle.nightlight-off": {
+    "label": "Lampu Malam Nonaktif"
+  },
+  "trigger.toggle.screensaver-on": {
+    "label": "Screensaver Aktif"
+  },
+  "trigger.toggle.screensaver-off": {
+    "label": "Screensaver Nonaktif"
+  },
+  "trigger.toggle.crash-capture-on": {
+    "label": "Tangkapan Crash Aktif"
+  },
+  "trigger.toggle.crash-capture-off": {
+    "label": "Rekam Crash Nonaktif"
   },
   "trigger.emoji": {
     "label": "Emoji"
@@ -232,6 +322,32 @@
   "trigger.tests": {
     "label": "Uji Kecepatan"
   },
+  "trigger.hardware.laptop-display-on": {
+    "label": "Layar Laptop Aktif"
+  },
+  "trigger.hardware.laptop-display-off": {
+    "label": "Layar Laptop Nonaktif"
+  },
+  "trigger.hardware.mirror-display-on": {
+    "label": "Aktifkan Cermin Layar"
+  },
+  "trigger.hardware.mirror-display-off": {
+    "label": "Matikan Cermin Layar"
+  },
+  "trigger.hardware.hybrid-gpu-on": {
+    "label": "Beralih ke dGPU",
+    "description": "Aktifkan GPU khusus hybrid"
+  },
+  "trigger.hardware.hybrid-gpu-off": {
+    "label": "Beralih ke iGPU",
+    "description": "Gunakan hanya GPU terintegrasi"
+  },
+  "trigger.hardware.touchpad-on": {
+    "label": "Aktifkan Touchpad"
+  },
+  "trigger.hardware.touchpad-off": {
+    "label": "Nonaktifkan Touchpad"
+  },
   "trigger.hardware.touchpad-haptics": {
     "label": "Haptik Touchpad"
   },
@@ -243,6 +359,12 @@
   },
   "trigger.hardware.touchpad-haptics.high": {
     "label": "tinggi"
+  },
+  "trigger.hardware.touchscreen-on": {
+    "label": "Aktifkan Layar Sentuh"
+  },
+  "trigger.hardware.touchscreen-off": {
+    "label": "Nonaktifkan Layar Sentuh"
   },
   "trigger.reminder.set": {
     "label": "Buat Satu"
@@ -271,14 +393,43 @@
   "trigger.tests.disk-speedtest": {
     "label": "Uji Kecepatan Disk"
   },
+  "setup.keyboard": {
+    "label": "Papan Ketik"
+  },
+  "setup.keyboard.keybindings": {
+    "label": "Pintasan Tombol"
+  },
+  "setup.keyboard.inputs": {
+    "label": "Masukan Keyboard"
+  },
+  "setup.keyboard.input-methods": {
+    "label": "Metode Masukan"
+  },
   "setup.input": {
     "label": "Masukan"
+  },
+  "setup.region": {
+    "label": "Wilayah"
   },
   "setup.region.language": {
     "label": "Bahasa"
   },
+  "setup.region.formats": {
+    "label": "Format",
+    "description": "Cara penulisan tanggal, waktu, angka, dan satuan"
+  },
   "setup.region.timezone": {
     "label": "Zona Waktu"
+  },
+  "setup.region.edition": {
+    "label": "Edisi",
+    "description": "Aplikasi, hotkey, dan mirror Tiongkok atau global"
+  },
+  "setup.region.edition.global": {
+    "label": "Global"
+  },
+  "setup.region.edition.cn": {
+    "label": "Tiongkok"
   },
   "setup.network": {
     "label": "Jaringan"
@@ -295,8 +446,14 @@
   "setup.network.dns.google": {
     "label": "Google"
   },
+  "setup.network.dns.alidns": {
+    "label": "AliDNS"
+  },
   "setup.network.dns.custom": {
     "label": "Kustom"
+  },
+  "setup.network.hostname": {
+    "label": "Nama host"
   },
   "setup.network.qr": {
     "label": "Kode QR"
@@ -329,9 +486,15 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
+  "setup.default.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "setup.default.dictation": {
     "label": "Dikte",
     "title": "Dikte Bawaan"
+  },
+  "setup.default.dictation.hex": {
+    "label": "Hex"
   },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"
@@ -356,11 +519,17 @@
     "label": "Editor",
     "title": "Editor Bawaan"
   },
+  "setup.default.editor.plain": {
+    "label": "Biasa"
+  },
   "setup.default.editor.neovim": {
     "label": "Neovim"
   },
   "setup.default.editor.vscode": {
     "label": "VSCode"
+  },
+  "setup.default.editor.cursor": {
+    "label": "Cursor"
   },
   "setup.default.editor.zed": {
     "label": "Zed"
@@ -419,6 +588,12 @@
   "setup.security.passwordless-sudo": {
     "label": "Sudo Tanpa Kata Sandi"
   },
+  "setup.security.passwordless-login": {
+    "label": "Login Tanpa Kata Sandi"
+  },
+  "setup.git": {
+    "label": "Git"
+  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
@@ -427,6 +602,15 @@
   },
   "install.ai": {
     "label": "AI"
+  },
+  "install.cli": {
+    "label": "CLI"
+  },
+  "install.ai.desktop": {
+    "label": "Desktop"
+  },
+  "install.ai.cli": {
+    "label": "CLI"
   },
   "install.service": {
     "label": "Layanan"
@@ -446,11 +630,18 @@
   "install.style.background": {
     "label": "Latar Belakang"
   },
+  "install.style.icons": {
+    "label": "Ikon"
+  },
   "install.style.font": {
     "label": "Font"
   },
-  "install.style.font.cascadia": {},
-  "install.style.font.fira": {},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
   "install.gaming": {
     "label": "Game"
   },
@@ -469,6 +660,9 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.browser.chromium": {
+    "label": "Chromium"
+  },
   "install.browser.chrome": {
     "label": "Chrome"
   },
@@ -486,6 +680,9 @@
   },
   "install.browser.zen": {
     "label": "Zen"
+  },
+  "install.browser.ladybird": {
+    "label": "Ladybird"
   },
   "install.service.microsoft": {
     "label": "Microsoft"
@@ -523,11 +720,83 @@
   "install.terminal.kitty": {
     "label": "Kitty"
   },
+  "install.ai.desktop.herdr": {
+    "label": "Herdr Desktop"
+  },
+  "install.cli.github": {
+    "label": "GitHub"
+  },
+  "install.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "install.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "install.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "install.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "install.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "install.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "install.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "install.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "install.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "install.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "install.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "install.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "install.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "install.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "install.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "install.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "install.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "install.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "install.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "install.ai.desktop.t3-code": {
+    "label": "T3 Code"
+  },
   "install.gaming.steam": {
     "label": "Steam"
   },
   "install.gaming.retroarch": {
     "label": "RetroArch"
+  },
+  "install.gaming.vibes": {
+    "label": "Game Vibes"
   },
   "install.gaming.geforce-now": {
     "label": "NVIDIA GeForce NOW"
@@ -540,6 +809,10 @@
   },
   "install.gaming.retro-launcher": {
     "label": "Peluncur Game RetroArch"
+  },
+  "install.gaming.tools": {
+    "label": "Alat Gaming",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "install.development.rails": {
     "label": "Ruby on Rails"
@@ -611,6 +884,18 @@
     "label": "AI",
     "title": "Hapus"
   },
+  "remove.cli": {
+    "label": "CLI",
+    "title": "Hapus"
+  },
+  "remove.ai.desktop": {
+    "label": "Desktop",
+    "title": "Hapus"
+  },
+  "remove.ai.cli": {
+    "label": "CLI",
+    "title": "Hapus"
+  },
   "remove.dictation": {
     "label": "Dikte"
   },
@@ -624,6 +909,9 @@
   },
   "remove.theme": {
     "label": "Tema"
+  },
+  "remove.icons": {
+    "label": "Ikon"
   },
   "remove.gaming": {
     "label": "Game",
@@ -658,6 +946,9 @@
   "remove.security.sudoless-docker": {
     "label": "Docker Tanpa Sudo"
   },
+  "remove.browser.chromium": {
+    "label": "Chromium"
+  },
   "remove.browser.chrome": {
     "label": "Chrome"
   },
@@ -676,6 +967,9 @@
   "remove.browser.zen": {
     "label": "Zen"
   },
+  "remove.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "remove.service.microsoft": {
     "label": "Microsoft"
   },
@@ -685,8 +979,77 @@
   "remove.service.tailscale": {
     "label": "Tailscale"
   },
+  "remove.dictation.hex": {
+    "label": "Hex"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
+  },
+  "remove.cli.github": {
+    "label": "GitHub"
+  },
+  "remove.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "remove.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "remove.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "remove.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "remove.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "remove.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "remove.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "remove.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "remove.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "remove.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "remove.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "remove.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "remove.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "remove.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "remove.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "remove.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "remove.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "remove.ai.desktop.t3-code": {
+    "label": "T3 Code"
   },
   "remove.gaming.steam": {
     "label": "Steam"
@@ -702,6 +1065,13 @@
   },
   "remove.gaming.lutris": {
     "label": "Lutris"
+  },
+  "remove.gaming.vibes": {
+    "label": "Game Vibes Game"
+  },
+  "remove.gaming.tools": {
+    "label": "Alat Gaming",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "remove.development.rails": {
     "label": "Ruby on Rails"
@@ -776,12 +1146,21 @@
   "update.channel": {
     "label": "Kanal"
   },
+  "update.kernel": {
+    "label": "Kernel"
+  },
   "update.config": {
     "label": "Konfigurasi",
     "title": "Atur Ulang ke Bawaan"
   },
   "update.themes": {
     "label": "Tema Tambahan"
+  },
+  "update.icons": {
+    "label": "Ikon Tambahan"
+  },
+  "update.games": {
+    "label": "Game Vibes Game"
   },
   "update.process": {
     "label": "Proses",
@@ -805,6 +1184,9 @@
   },
   "update.channel.dev": {
     "label": "Dev"
+  },
+  "update.process.browser": {
+    "label": "Browser"
   },
   "update.process.shell": {
     "label": "Shell"
@@ -830,423 +1212,21 @@
   "update.hardware.trackpad": {
     "label": "Trackpad"
   },
-  "trigger.toggle.crash-capture-off": {
-    "label": "Rekam Crash Nonaktif"
-  },
-  "trigger.hardware.laptop-display-on": {
-    "label": "Layar Laptop Aktif"
-  },
-  "trigger.hardware.laptop-display-off": {
-    "label": "Layar Laptop Nonaktif"
-  },
-  "trigger.hardware.mirror-display-on": {
-    "label": "Aktifkan Cermin Layar"
-  },
-  "trigger.hardware.mirror-display-off": {
-    "label": "Matikan Cermin Layar"
-  },
-  "trigger.hardware.hybrid-gpu-on": {
-    "label": "Beralih ke dGPU",
-    "description": "Aktifkan GPU khusus hybrid"
-  },
-  "trigger.hardware.hybrid-gpu-off": {
-    "label": "Beralih ke iGPU",
-    "description": "Gunakan hanya GPU terintegrasi"
-  },
-  "trigger.hardware.touchpad-on": {
-    "label": "Aktifkan Touchpad"
-  },
-  "trigger.hardware.touchpad-off": {
-    "label": "Nonaktifkan Touchpad"
-  },
-  "trigger.hardware.touchscreen-on": {
-    "label": "Aktifkan Layar Sentuh"
-  },
-  "trigger.hardware.touchscreen-off": {
-    "label": "Nonaktifkan Layar Sentuh"
-  },
-  "setup.git": {
-    "label": "Git"
-  },
-  "update.kernel": {
-    "label": "Kernel"
-  },
-  "appearance.top-bar.indicators.battery-percentage-on": {
-    "label": "Tampilkan % Baterai"
-  },
-  "appearance.top-bar.indicators.battery-percentage-off": {
-    "label": "Sembunyikan % Baterai"
-  },
-  "appearance.windows": {
-    "label": "Jendela"
-  },
-  "appearance.windows.gaps-on": {
-    "label": "Celah Jendela Aktif"
-  },
-  "appearance.windows.gaps-off": {
-    "label": "Celah Jendela Nonaktif"
-  },
-  "appearance.windows.one-window-ratio-on": {
-    "label": "Rasio 1 Jendela Aktif"
-  },
-  "appearance.windows.one-window-ratio-off": {
-    "label": "Rasio 1 Jendela Nonaktif"
-  },
-  "appearance.animations-on": {
-    "label": "Animasi Aktif"
-  },
-  "appearance.animations-off": {
-    "label": "Animasi Nonaktif"
-  },
-  "appearance.blur-on": {
-    "label": "Blur Aktif"
-  },
-  "appearance.blur-off": {
-    "label": "Blur Nonaktif"
-  },
-  "trigger.toggle.idle-lock-on": {
-    "label": "Tetap Terjaga"
-  },
-  "trigger.toggle.idle-lock-off": {
-    "label": "Izinkan Tidur"
-  },
-  "trigger.toggle.notifications-on": {
-    "label": "Notifikasi Aktif"
-  },
-  "trigger.toggle.notifications-off": {
-    "label": "Senyapkan Notifikasi"
-  },
-  "trigger.toggle.nightlight-on": {
-    "label": "Lampu Malam Aktif"
-  },
-  "trigger.toggle.nightlight-off": {
-    "label": "Lampu Malam Nonaktif"
-  },
-  "trigger.toggle.screensaver-on": {
-    "label": "Screensaver Aktif"
-  },
-  "trigger.toggle.screensaver-off": {
-    "label": "Screensaver Nonaktif"
-  },
-  "trigger.toggle.crash-capture-on": {
-    "label": "Tangkapan Crash Aktif"
-  },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
-  "remove.dictation.hex": {
-    "label": "Hex"
-  },
-  "setup.keyboard": {
-    "label": "Papan Ketik"
-  },
-  "setup.keyboard.keybindings": {
-    "label": "Pintasan Tombol"
-  },
-  "setup.keyboard.inputs": {
-    "label": "Masukan Keyboard"
-  },
-  "setup.keyboard.input-methods": {
-    "label": "Metode Masukan"
-  },
-  "setup.default.editor.plain": {
-    "label": "Biasa"
-  },
-  "install.browser.chromium": {
-    "label": "Chromium"
-  },
-  "remove.browser.chromium": {
-    "label": "Chromium"
-  },
-  "appearance.icons": {
-    "label": "Ikon",
-    "title": "Tema Ikon"
-  },
-  "install.style.icons": {
-    "label": "Ikon"
-  },
-  "remove.icons": {
-    "label": "Ikon"
-  },
-  "update.icons": {
-    "label": "Ikon Tambahan"
-  },
-  "system.firmware": {
-    "label": "Mulai ulang ke BIOS",
-    "description": "Mulai ulang ke pengaturan firmware UEFI"
-  },
-  "setup.region": {
-    "label": "Wilayah"
-  },
-  "setup.region.formats": {
-    "label": "Format",
-    "description": "Cara penulisan tanggal, waktu, angka, dan satuan"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes Game"
-  },
-  "update.games": {
-    "label": "Game Vibes Game"
-  },
-  "setup.network.hostname": {
-    "label": "Nama host"
-  },
-  "setup.network.dns.alidns": {
-    "label": "AliDNS"
-  },
-  "install.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "install.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "install.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "install.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "install.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "install.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "install.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "install.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "install.ai.cli.grok": {},
-  "install.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "install.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "install.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "install.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "install.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "install.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "install.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "install.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "install.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "install.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop": {
-    "label": "Desktop"
-  },
-  "install.ai.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop.herdr": {
-    "label": "Herdr Desktop"
-  },
-  "install.cli.github": {
-    "label": "GitHub"
-  },
-  "install.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "install.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "install.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "remove.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "remove.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "remove.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "remove.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "remove.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "remove.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "remove.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "remove.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "remove.ai.cli.grok": {},
-  "remove.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "remove.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "remove.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "remove.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "remove.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "remove.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "remove.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "remove.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "remove.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "remove.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "remove.cli": {
-    "label": "CLI",
-    "title": "Hapus"
-  },
-  "remove.ai.desktop": {
-    "label": "Desktop",
-    "title": "Hapus"
-  },
-  "remove.ai.cli": {
-    "label": "CLI",
-    "title": "Hapus"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "system.snapshots": {
-    "label": "Snapshot"
-  },
-  "system.snapshots.restore": {
-    "label": "Pulihkan Snapshot Ini"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Login Tanpa Kata Sandi"
-  },
-  "setup.default.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "remove.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.gaming.tools": {
-    "label": "Alat Gaming",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Alat Gaming",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.process.browser": {
-    "label": "Browser"
-  },
-  "setup.region.edition": {
-    "label": "Edisi",
-    "description": "Aplikasi, hotkey, dan mirror Tiongkok atau global"
-  },
-  "setup.region.edition.global": {
-    "label": "Global"
-  },
-  "setup.region.edition.cn": {
-    "label": "Tiongkok"
+  "system.factory-restore": {
+    "label": "Pemulihan Pabrik",
+    "description": "Kembali ke pemasangan baru: menghapus semua yang dibuat sejak itu"
   },
   "appearance.lockscreen": {
-    "label": "Layar Kunci"
+    "label": "Layar Kunci",
+    "description": "Desain, jam, blur, dan keamanan layar kunci"
+  },
+  "appearance.top-bar.pocket": {
+    "label": "Pocket",
+    "description": "Widget mana yang berada di balik tanda Pocket, di Pengaturan"
   },
   "appearance.top-bar.more": {
-    "label": "Lainnya…"
-  },
-  "appearance.dock.more": {
-    "label": "Lainnya…"
-  },
-  "appearance.windows.more": {
-    "label": "Lainnya…"
-  },
-  "appearance.workspace-layout.more": {
-    "label": "Lainnya…"
-  },
-  "appearance.system-layout.more": {
-    "label": "Lainnya…"
-  },
-  "appearance.display.more": {
-    "label": "Lainnya…"
-  },
-  "appearance.more": {
-    "label": "Lainnya…"
-  },
-  "trigger.toggle.more": {
-    "label": "Lainnya…"
-  },
-  "trigger.hardware.more": {
-    "label": "Lainnya…"
-  },
-  "setup.default.more": {
-    "label": "Lainnya…"
-  },
-  "setup.plugin.more": {
-    "label": "Lainnya…"
-  },
-  "setup.security.more": {
-    "label": "Lainnya…"
-  },
-  "setup.keyboard.more": {
-    "label": "Lainnya…"
-  },
-  "setup.region.more": {
-    "label": "Lainnya…"
-  },
-  "setup.network.more": {
-    "label": "Lainnya…"
-  },
-  "setup.bluetooth.more": {
-    "label": "Lainnya…"
-  },
-  "setup.sound.more": {
-    "label": "Lainnya…"
-  },
-  "setup.idle.more": {
-    "label": "Lainnya…"
-  },
-  "update.more": {
-    "label": "Lainnya…"
+    "label": "Lainnya…",
+    "description": "Semua pengaturan bilah, di Pengaturan"
   },
   "appearance.dock": {
     "label": "Dok"
@@ -1284,12 +1264,61 @@
   "appearance.dock.visibility.autohide": {
     "label": "Tersembunyi Sampai Disorot"
   },
+  "appearance.dock.more": {
+    "label": "Lainnya…",
+    "description": "Ikon dok, ukuran, dan aplikasi yang disematkan, di Pengaturan"
+  },
+  "appearance.windows.more": {
+    "label": "Lainnya…",
+    "description": "Border, celah, opasitas, dan bilah judul, di Pengaturan"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Lainnya…",
+    "description": "Tata letak per ruang kerja dan tombolnya, di Pengaturan"
+  },
   "appearance.system-layout": {
     "label": "Tata Letak Sistem",
     "title": "Prasetel Tata Letak Sistem"
   },
+  "appearance.system-layout.saved": {
+    "label": "Tata Letak Tersimpan",
+    "description": "Milik Anda sendiri, dari Pengaturan"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian",
+    "description": "Bilah atas mengambang, tanpa dok"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS",
+    "description": "Bilah atas, dok mengambang di bawah"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11",
+    "description": "Bilah bawah, aplikasi di tengah"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu",
+    "description": "Bilah atas, dok vertikal di kiri"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary",
+    "description": "Bilah atas minimal, dok di tengah"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS",
+    "description": "Rak bawah, aplikasi di tengah"
+  },
   "appearance.system-layout.compact": {
-    "label": "Pulau Ringkas"
+    "label": "Pulau Ringkas",
+    "description": "Pulau mengambang di tengah bawah"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon",
+    "description": "Panel bawah dengan label jendela"
+  },
+  "appearance.system-layout.more": {
+    "label": "Lainnya…",
+    "description": "Preset, dok, dan bilah tugas, di Pengaturan"
   },
   "appearance.display": {
     "label": "Layar"
@@ -1298,20 +1327,44 @@
     "label": "Skala",
     "title": "Skala Layar"
   },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
   "appearance.display.text-size": {
     "label": "Ukuran Teks"
   },
   "appearance.display.text-size.small": {
-    "label": "Teks Kecil"
+    "label": "Teks Kecil",
+    "description": "10 px"
   },
   "appearance.display.text-size.default": {
-    "label": "Teks Bawaan"
+    "label": "Teks Bawaan",
+    "description": "12 px"
   },
   "appearance.display.text-size.large": {
-    "label": "Teks Besar"
+    "label": "Teks Besar",
+    "description": "14 px"
   },
   "appearance.display.text-size.larger": {
-    "label": "Teks Lebih Besar"
+    "label": "Teks Lebih Besar",
+    "description": "16 px"
+  },
+  "appearance.display.more": {
+    "label": "Lainnya…",
+    "description": "Resolusi, susunan, rotasi, dan kecerahan, di Pengaturan"
+  },
+  "appearance.more": {
+    "label": "Lainnya…",
+    "description": "Tema, ikon, font, dan wallpaper, di Pengaturan"
   },
   "trigger.toggle.wifi-on": {
     "label": "Wi-Fi Aktif"
@@ -1325,20 +1378,107 @@
   "trigger.toggle.bluetooth-off": {
     "label": "Bluetooth Nonaktif"
   },
+  "trigger.toggle.more": {
+    "label": "Lainnya…",
+    "description": "Pengalih harian, di Ringkasan Pengaturan"
+  },
   "trigger.hardware.power-profile": {
     "label": "Profil Daya"
   },
+  "trigger.hardware.more": {
+    "label": "Lainnya…",
+    "description": "Baterai, profil daya, dan kesehatan, di Pengaturan"
+  },
   "setup.settings": {
-    "label": "Pengaturan"
+    "label": "Pengaturan",
+    "description": "Semua pengaturan, dalam satu jendela"
+  },
+  "setup.default.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "setup.default.dictation.off": {
+    "label": "Nonaktif"
+  },
+  "setup.default.files": {
+    "label": "Pengelola berkas",
+    "title": "Pengelola Berkas Bawaan"
+  },
+  "setup.default.more": {
+    "label": "Lainnya…",
+    "description": "Pengaturan bawaan dan aplikasi yang membuka tiap berkas, di Pengaturan"
+  },
+  "setup.default.files.nautilus": {
+    "label": "Nautilus"
+  },
+  "setup.default.files.flea": {
+    "label": "Flea"
+  },
+  "setup.default.files.dolphin": {
+    "label": "Dolphin"
+  },
+  "setup.default.files.strata": {
+    "label": "Strata"
+  },
+  "setup.default.files.yazi": {
+    "label": "Yazi"
+  },
+  "setup.default.media": {
+    "label": "Pemutar media",
+    "title": "Pemutar Media Bawaan"
+  },
+  "setup.default.media.mpv": {
+    "label": "mpv"
+  },
+  "setup.default.media.ferricone": {
+    "label": "Ferricone"
+  },
+  "setup.default.media.vlc": {
+    "label": "VLC"
+  },
+  "setup.default.image": {
+    "label": "Penampil gambar",
+    "title": "Penampil Gambar Bawaan"
+  },
+  "setup.default.image.imv": {
+    "label": "imv"
+  },
+  "setup.default.image.gimp": {
+    "label": "GIMP"
+  },
+  "setup.plugin.more": {
+    "label": "Lainnya…",
+    "description": "Plugin terpasang dan pembaruannya, di Pengaturan"
+  },
+  "setup.security.more": {
+    "label": "Lainnya…",
+    "description": "Masuk, firewall, dan port terbuka, di Pengaturan"
+  },
+  "setup.keyboard.more": {
+    "label": "Lainnya…",
+    "description": "Tata letak, laju pengulangan, dan pintasan tombol, di Pengaturan"
+  },
+  "setup.region.more": {
+    "label": "Lainnya…",
+    "description": "Tanggal, waktu, dan zona waktu, di Pengaturan"
   },
   "setup.network.wifi": {
-    "label": "Jaringan Wi-Fi"
+    "label": "Jaringan Wi-Fi",
+    "description": "Bergabung ke jaringan, lihat koneksi"
+  },
+  "setup.network.more": {
+    "label": "Lainnya…",
+    "description": "Koneksi, sinyal, band, DNS, dan hosts, di Pengaturan"
   },
   "setup.bluetooth": {
     "label": "Bluetooth"
   },
   "setup.bluetooth.devices": {
-    "label": "Perangkat"
+    "label": "Perangkat",
+    "description": "Hubungkan, pasangkan, dan lupakan"
+  },
+  "setup.bluetooth.more": {
+    "label": "Lainnya…",
+    "description": "Perangkat yang dipasangkan dan di sekitar, di Pengaturan"
   },
   "setup.sound": {
     "label": "Suara"
@@ -1348,6 +1488,10 @@
   },
   "setup.sound.next-output": {
     "label": "Keluaran Berikutnya"
+  },
+  "setup.sound.more": {
+    "label": "Lainnya…",
+    "description": "Output, input, volume, dan bisu, di Pengaturan"
   },
   "setup.idle": {
     "label": "Diam",
@@ -1377,38 +1521,37 @@
   "setup.idle.screensaver.2": {
     "label": "2 menit"
   },
-  "appearance.system-layout.kaizian": {
-    "label": "Kaizian"
+  "setup.idle.screensaver.5": {
+    "label": "5 menit"
   },
-  "appearance.system-layout.macos": {
-    "label": "macOS"
+  "setup.idle.screensaver.10": {
+    "label": "10 menit"
   },
-  "appearance.system-layout.win11": {
-    "label": "Windows 11"
+  "setup.idle.screensaver.30": {
+    "label": "30 menit"
   },
-  "appearance.system-layout.ubuntu": {
-    "label": "Ubuntu"
+  "setup.idle.more": {
+    "label": "Lainnya…",
+    "description": "Waktu hingga hitungan menit, di Pengaturan"
   },
-  "appearance.system-layout.elementary": {
-    "label": "elementary"
+  "install.style.font.hack": {
+    "label": "Hack"
   },
-  "appearance.system-layout.chromeos": {
-    "label": "ChromeOS"
+  "install.style.font.plex": {
+    "label": "IBM Plex Mono"
   },
-  "appearance.system-layout.cinnamon": {
-    "label": "Cinnamon"
+  "install.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.100": {
-    "label": "100%"
+  "remove.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.125": {
-    "label": "125%"
+  "update.more": {
+    "label": "Lainnya…",
+    "description": "Yang terpasang dan yang menunggu, di Pengaturan"
   },
-  "appearance.display.scale.160": {
-    "label": "160%"
-  },
-  "appearance.display.scale.200": {
-    "label": "200%"
+  "update.channel.test": {
+    "label": "Uji coba"
   },
   "appearance.icons.reversal": {
     "label": "Reversal"
@@ -1423,9 +1566,11 @@
     "label": "WhiteSur"
   },
   "appearance.icons.app-set": {
-    "label": "Set Ikon Aplikasi"
+    "label": "Set Ikon Aplikasi",
+    "description": "Papercraft, Arcade, atau ikon asli tiap aplikasi, digambar dengan warna tema"
   },
   "appearance.icons.more": {
-    "label": "Lainnya…"
+    "label": "Lainnya…",
+    "description": "Tema ikon, warna folder, dan sampul, di Pengaturan"
   }
 }
