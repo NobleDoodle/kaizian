@@ -178,4 +178,15 @@ is "make --agent kimi game asks the agent" "$tui kimi --prompt $(q "$game_prompt
 is "make with no target" "exit 1 Usage: kaizian-agent-make [--agent <id> | --provider <id>] <theme|plugin|app|game>" "$(make)"
 is "make --local-model is gone" "exit 1 Usage: kaizian-agent-make [--agent <id> | --provider <id>] <theme|plugin|app|game>" "$(make --local-model q game)"
 
+# ---- Migration 0026: a default of "local" is cleared; any other default stays.
+defaults=$HOME/.config/kaizian/defaults
+mkdir -p "$defaults"
+migrate() { (cd "$HOME" && bash "$REPO/base/migrations/0026.sh" >/dev/null) && cat "$defaults/agent" 2>/dev/null; ls "$defaults"; }
+echo local >"$defaults/agent"; echo qwen3-gufo >"$defaults/local-model"
+is "0026 clears a local default and its model" "" "$(migrate)"
+echo codex >"$defaults/agent"
+is "0026 keeps another default" $'codex\nagent' "$(migrate)"
+rm -rf "$defaults"
+is "0026 with no defaults" "exit 0" "$(run bash "$REPO/base/migrations/0026.sh" | tail -1)"
+
 ((failures == 0)) && echo "all passed" || { echo "$failures failed" >&2; exit 1; }
