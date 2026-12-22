@@ -105,7 +105,7 @@ Ui.SectionBody {
     title: "Title bars"
     readonly property bool on: page.titleBars && page.app.hyprValue("title-bars", "floating") !== "never"
     readonly property bool canMinimize: page.app.hyprValue("title-bar-can-minimize", false) === true
-    // Turning Close off asks first: without it a window closes only with Super + W or its
+    // Turning Close off asks first: without it a window closes only with Super + Q or its
     // own menu. The switch stays on until the notice below is answered.
     property bool askCloseOff: false
 
@@ -198,7 +198,7 @@ Ui.SectionBody {
       label: "Close button"
       description: page.app.hyprValue("title-bar-close", true) === true
         ? "Closes the window."
-        : "Hidden: windows close with Super + W, or from the app's own menu."
+        : "Hidden: windows close with Super + Q, or from the app's own menu."
       enabled: titleBarGroup.on
       checked: page.app.hyprValue("title-bar-close", true) === true
       onRequested: function(next) {
@@ -220,7 +220,7 @@ Ui.SectionBody {
       urgent: true
       glyph: "󰀦"
       label: "Hide the close button?"
-      description: "Without it, a window closes only with Super + W or from the app's own menu. Apps that draw no menu of their own can then only be closed from the keyboard."
+      description: "Without it, a window closes only with Super + Q or from the app's own menu. Apps that draw no menu of their own can then only be closed from the keyboard."
       actionText: "Hide close"
       dismissable: true
       onTriggered: {

@@ -6,7 +6,7 @@
 
 # Game Vibes Studio runs a local server behind Chrome --app so the app can
 # live-reload edits, stream changes through the default coding agent, toggle
-# fullscreen, and quit cleanly without Super+W. --url keeps the static file://
+# fullscreen, and quit cleanly without Super+Q. --url keeps the static file://
 # path for headless inspection with kaizian agent look page.
 
 set -euo pipefail

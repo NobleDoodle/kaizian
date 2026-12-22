@@ -113,6 +113,9 @@ is "the whole config loads (dozens of binds)" yes "$( (( $(wc -l <<<"$without") 
 # The defaults themselves.
 is "Super+Q closes the window" "Close window" "$(described "$without" "SUPER + Q")"
 is "Super+W is not bound (Super+Q closes)" "" "$(bound "$without" "SUPER + W")"
+# What Settings tells a user about closing windows names the key that does it.
+is "Settings names Super + Q as the close key, never Super + W" "" \
+    "$(grep -rnE 'Super ?\+ ?W\b' "$REPO/apps/settings" --include=*.qml | grep -iE 'clos' || true)"
 is "Super+[ moves the window to the previous workspace" "Move window to previous workspace" \
     "$(described "$without" "SUPER + BRACKETLEFT")"
 is "Super+] moves the window to the next workspace" "Move window to next workspace" \
