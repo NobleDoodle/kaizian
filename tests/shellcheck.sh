@@ -20,7 +20,7 @@ if [[ -n ${SHELLCHECK:-} ]]; then read -ra run <<<"$SHELLCHECK"     # a command,
 elif command -v shellcheck >/dev/null; then run=(shellcheck)
 else
     engine=$(command -v podman || command -v docker) || { echo "shellcheck.sh: needs shellcheck, podman or docker" >&2; exit 1; }
-    run=("$engine" run --rm -v "$PWD":/mnt:ro -w /mnt docker.io/koalaman/shellcheck:stable)
+    run=("$engine" run --rm -v "$PWD":/mnt:ro -w /mnt docker.io/koalaman/shellcheck:v0.12.0)
 fi
 echo "ShellCheck: ${#files[@]} scripts"
 "${run[@]}" -S error -f gcc "${files[@]}"

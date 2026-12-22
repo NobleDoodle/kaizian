@@ -18,9 +18,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # The same ShellCheck image tests/shellcheck.sh uses locally.
-      - run: SHELLCHECK="docker run --rm -v $PWD:/mnt:ro -w /mnt docker.io/koalaman/shellcheck:stable" tests/shellcheck.sh
+      - run: SHELLCHECK="docker run --rm -v $PWD:/mnt:ro -w /mnt docker.io/koalaman/shellcheck:v0.12.0" tests/shellcheck.sh
 
   tests:
     name: Tests (Debian 13)
@@ -32,7 +32,7 @@ jobs:
         run: |
           apt-get update -qq
           apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps lua5.4 inotify-tools g++ >/dev/null
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Settings
         run: bash apps/settings/tests/run.sh
       - name: Menu and Settings audit
@@ -70,8 +70,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - run: node --test plugins/*/tests/*.test.mjs tests/*.test.mjs
+      # No Qt here: the tests that need qmltestrunner skip themselves.
+      - run: node --test plugins/*/tests/*.test.mjs plugins/*/tests/*.test.js tests/*.test.mjs
+
+  syntax:
+    name: QML and Lua syntax (Debian 13)
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 15
+    steps:
+      - name: Tools the checks use
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends ca-certificates git jq lua5.4 qt6-declarative-dev-tools >/dev/null
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # The checkout belongs to another user than the container's root.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Lua compiles (luac -p)
+        run: bash tests/lua-syntax.sh
+      - name: QML parses (qmllint)
+        run: LC_ALL=C.UTF-8 bash tests/qmllint.sh
