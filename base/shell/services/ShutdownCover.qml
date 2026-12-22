@@ -100,7 +100,7 @@ Item {
   }
 
   // Full-screen transition rather than a repeated UI control; matches
-  // startup-cover.qml's 420 ms fade-out (agents/skills/motion.md).
+  // startup-cover.qml's 420 ms fade-out (docs/motion.md).
   NumberAnimation {
     id: fadeIn
     target: root

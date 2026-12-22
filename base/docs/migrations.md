@@ -1,6 +1,6 @@
 # Kaizian migrations
 
-Read this before creating or changing migrations under `migrations/`.
+Read this before creating or changing migrations under `base/migrations/`.
 
 Kaizian migrations are one-time repair scripts for existing installs. They are
 used when a package update needs to change state that apt cannot safely own by
@@ -130,7 +130,7 @@ New migration format:
 - Use helper commands such as `kaizian-cmd-present`, `kaizian-cmd-missing`,
   `kaizian-pkg-add`, `kaizian-pkg-drop`, `kaizian-pkg-present`, and
   `kaizian-pkg-missing` when appropriate.
-- Don't stop the update to ask the user to close an app. When a change can only land while an app is closed (a running browser writes its own Preferences back over it), queue an Kaizian command that finishes it with `kaizian-provision-next-boot add <kaizian-command>` and `kaizian-state set reboot-required`. Hyprland's start runs the queue before the user opens anything, and a command that fails stays queued for the next login.
+- Don't stop the update to ask the user to close an app. When a change can only land while an app is closed (a running browser writes its own Preferences back over it), queue a Kaizian command that finishes it with `kaizian-provision-next-boot add <kaizian-command>` and `kaizian-state set reboot-required`. Hyprland's start runs the queue before the user opens anything, and a command that fails stays queued for the next login.
 - Never restart the Kaizian shell. `kaizian update` restarts it unconditionally
   after migrations run, and the login-time shell already runs current code and
   hot-reloads `shell.json` edits.
@@ -164,10 +164,6 @@ rm ~/.local/state/kaizian/migrations/<migration>.sh
 kaizian-migrate
 ```
 
-Don't add a test for a migration under `test/`. It runs once per machine and is frozen once it ships, so the test stops guarding anything. If a migration needs logic worth testing, put that logic in a `bin/` command the migration calls and test the command. Tests of `kaizian-migrate`, the login notifier, and `kaizian-upgrade-to-quattro` stay.
+A migration that changes a file by matching what Kaizian shipped is worth a test against a scratch HOME, beside the tests of the feature it serves (`tests/zones.sh` runs 0005). Logic that outlives the migration belongs in a `base/bin/` command the migration calls, tested as that command.
 
-Kaizian 4.0 is upgraded through `bin/kaizian-upgrade-to-quattro`, not through the
-normal migration runner. Do not add compatibility migrations for old installer
-layouts; put pre-4 package-layout transition work in the upgrade command instead.
-
-Clearing a privileged file that a retired installer left on disk is the exception, and belongs in a migration whether or not that installer was part of a package layout transition. The upgrade command only runs on a machine still making the 3 to 4 crossing, so anything put there never reaches an install that crossed already, and it never runs at all for an installer that was retired on its own — while the file the installer wrote is still sitting on those machines. The upgrade command finishes by running `kaizian-migrate` (`run_post_upgrade_migrations`), so one migration reaches every population; a copy in the upgrade command would only be a second copy of the same predicate to keep correct. Such a migration must name the defect it clears and match what the old installer actually produced before deleting it. Leave safe administrator-authored files alone; if one still contains the vulnerable privileged action, preserve it under an inactive name rather than discarding custom content or leaving the action executable. A user config that depends on the same retired compatibility path may be repaired in that migration when doing so eliminates an overlapping migration, but only by matching and replacing the exact legacy path while preserving the rest of the file.
+Clearing a privileged file that a retired installer left on disk belongs in a migration. Such a migration must name the defect it clears and match what the old installer actually produced before deleting it. Leave safe administrator-authored files alone; if one still contains the vulnerable privileged action, preserve it under an inactive name rather than discarding custom content or leaving the action executable. A user config that depends on the same retired compatibility path may be repaired in that migration when doing so eliminates an overlapping migration, but only by matching and replacing the exact legacy path while preserving the rest of the file.
