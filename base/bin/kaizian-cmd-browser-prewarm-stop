@@ -25,9 +25,8 @@ left_unit() {
 
 browsers=()
 if left_unit "$main"; then
-  # Started straight into the browser, as Arch's chromium script does with
-  # exec. Its own children, like an extension's native messaging host, quit
-  # with it.
+  # Started straight into the browser (a launcher that execs it). Its own
+  # children, like an extension's native messaging host, quit with it.
   browsers=("$main")
 else
   # A vendor wrapper, like the one brave-origin ships, runs the browser as its

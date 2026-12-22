@@ -81,8 +81,8 @@ browser_policy_low_memory() {
   # and larger machines user-controlled.
   local low_memory_kib=9437184
 
-  # Image builds run on the build host, not the target machine; kaizian-provision-owner
-  # re-runs browser_policy_setup_dir on the target machine's first boot.
+  # Image builds run on the build host, which says nothing about the target machine's
+  # memory.
   (( EUID != 0 )) && image_root=${KAIZIAN_IMAGE_ROOT:-}
   [[ ! -e $image_root/var/lib/kaizian/image/target ]] || return 1
 
