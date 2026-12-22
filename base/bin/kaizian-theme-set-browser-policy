@@ -3,6 +3,7 @@
 # kaizian:summary=Write the current theme color into the browser policy directories
 # kaizian:args=<rrggbb>
 # kaizian:hidden=true
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 

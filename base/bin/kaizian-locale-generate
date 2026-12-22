@@ -3,6 +3,7 @@
 # kaizian:summary=Generate the system locale for an Kaizian language or region
 # kaizian:args=<code>
 # kaizian:hidden=true
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 

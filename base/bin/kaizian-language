@@ -3,6 +3,7 @@
 # kaizian:summary=Show or set the Kaizian language and the session's locale
 # kaizian:args=[<code>|list|locale [<code>]|seed <code>]
 # kaizian:examples=kaizian language | kaizian language da | kaizian language list
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 

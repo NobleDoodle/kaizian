@@ -2,6 +2,7 @@
 
 # kaizian:summary=Shared helpers for generating locales and handing them to the session (source this, don't run it).
 # kaizian:hidden=true
+# kaizian:requires-sudo=true
 
 # Sourced by kaizian-language (Setup > Region > Language) and kaizian-region-formats
 # (Setup > Region > Formats).

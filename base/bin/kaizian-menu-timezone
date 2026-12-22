@@ -3,6 +3,7 @@
 # kaizian:summary=Select and set the system timezone
 # kaizian:group=menu
 # kaizian:name=timezone
+# kaizian:requires-sudo=true
 
 set -e
 

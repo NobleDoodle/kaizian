@@ -3,6 +3,7 @@
 # kaizian:summary=Show or configure the system DNS provider
 # kaizian:args=[Cloudflare|Google|AliDNS|DHCP|Custom]
 # kaizian:examples=kaizian dns | kaizian dns Cloudflare | kaizian dns Custom
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
