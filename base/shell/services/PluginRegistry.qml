@@ -533,7 +533,7 @@ QtObject {
     shellConfigMutator(function(config) {
       ensureConfigShape(config)
 
-      // A placement that cannot be honoured is refused before anything
+      // A placement that cannot be honored is refused before anything
       // changes: a missing neighbour, or the tray asked into its own drawer.
       if (value && isBarWidget && placement && Object.keys(placement).length) {
         var requested = barTarget(config, placement, defaultBarWidgetSection(manifest), key)

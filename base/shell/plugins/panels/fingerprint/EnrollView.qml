@@ -143,7 +143,7 @@ Item {
       id: whorl
 
       // The print as five ridges on a 24-unit grid, core first, each one the
-      // centre line of a ridge of the Material Design fingerprint icon (Apache
+      // center line of a ridge of the Material Design fingerprint icon (Apache
       // 2.0), drawn one unit wide, with its length in those units.
       readonly property var ridges: [
         { length: 8.82, path: "M11.94 14.66C11.94 16.25 12.75 17.7 14.1 18.63C14.9 19.17 15.85 19.44 16.92 19.44C17.2 19.44 17.6 19.4 18.05 19.33" },

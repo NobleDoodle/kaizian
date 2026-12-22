@@ -1,20 +1,20 @@
 import QtQuick
 import qs.Commons
 // Named as well: Qt 6.12 gave QtQuick a `Color` value type of its own, and an
-// unversioned `import QtQuick` wins a bare `Color` — every colour here came
+// unversioned `import QtQuick` wins a bare `Color` — every color here came
 // back undefined and the window drew black on black.
 import qs.Commons as Commons
 
-// One place for the colours and type Kaizian's applications are drawn in:
+// One place for the colors and type Kaizian's applications are drawn in:
 // Settings (its ui/Palette singleton is one of these) and Welcome. Shared, so
 // the two windows look like one desktop's and follow the theme the same way.
 //
 // Kaizian Settings tracks the foundational palette rather than a themable surface of
 // its own, so it renders consistently under every theme. The design it follows
 // is drawn in a warm palette of its own; what is taken from that drawing is the
-// *hierarchy* — which surface sits on which, how far apart two greys are — and
+// *hierarchy* — which surface sits on which, how far apart two grays are — and
 // those are expressed here as alphas over the theme's own foreground, so a
-// Catppuccin desktop and a Gruvbox one each get the design in their own colours.
+// Catppuccin desktop and a Gruvbox one each get the design in their own colors.
 QtObject {
   id: palette
 
@@ -22,7 +22,7 @@ QtObject {
 
   readonly property color foreground: theme.popups.text
   // Popup surfaces are allowed to be translucent; a window full of text is
-  // not, so the same colour is taken at full opacity.
+  // not, so the same color is taken at full opacity.
   readonly property color background: Qt.rgba(theme.popups.background.r, theme.popups.background.g, theme.popups.background.b, 1)
   readonly property color accent: theme.accent
   readonly property color urgent: theme.urgent
@@ -31,15 +31,15 @@ QtObject {
   // one, and a theme supplies only the red. The other two are struck from that
   // red — its saturation and lightness kept, the hue moved — so a muted theme
   // gets a muted green and a loud one gets a loud one, and none of it is a
-  // colour typed into a page.
+  // color typed into a page.
   function statusHue(hue) {
     return Qt.hsla(hue, urgent.hslSaturation, urgent.hslLightness, 1)
   }
   readonly property color bad: urgent
   readonly property color caution: statusHue(0.11)
   readonly property color good: statusHue(0.33)
-  // Docker's blue, the same way: a brand's colour is how its mark is
-  // recognised, and struck from the theme's red it still sits in the theme.
+  // Docker's blue, the same way: a brand's color is how its mark is
+  // recognized, and struck from the theme's red it still sits in the theme.
   readonly property color docker: statusHue(0.57)
   readonly property color muted: shade(0.6)
   readonly property color hairline: shade(0.16)
@@ -50,17 +50,17 @@ QtObject {
   function shade(alpha) { return Qt.rgba(foreground.r, foreground.g, foreground.b, alpha) }
   function tint(alpha) { return Qt.rgba(accent.r, accent.g, accent.b, alpha) }
 
-  // A surface coloured by what it *says* rather than by what is under it — the
-  // amber box over a kernel arriving. Still the theme's own colour: the ambers
+  // A surface colored by what it *says* rather than by what is under it — the
+  // amber box over a kernel arriving. Still the theme's own color: the ambers
   // and greens here are its red with the hue moved, and this only decides how
   // much of one there is.
-  function washOf(colour, alpha) { return Qt.rgba(colour.r, colour.g, colour.b, alpha) }
+  function washOf(color, alpha) { return Qt.rgba(color.r, color.g, color.b, alpha) }
 
   // ---------------- surfaces ------------------------------------------------
   // Three steps, no more: the window, the rail beside it, and the cards on it.
   // The design draws the sidebar a shade off the window and the cards a shade
   // off again; anything finer than that stops being visible once a theme
-  // supplies the colours.
+  // supplies the colors.
   readonly property color surface: shade(0.04)
   readonly property color card: shade(0.03)
   // Between rows inside a card, where a full hairline would stripe the card.
@@ -102,16 +102,16 @@ QtObject {
   // "this is a value you can change", and a square one means nothing.
   readonly property int pillRadius: Style.space(999)
 
-  // ---------------- slice colours -------------------------------------------
+  // ---------------- slice colors -------------------------------------------
   // One bar cut into what is holding a disk, and the key under it.
   //
-  // Four different colours, because that is what tells four things apart.
+  // Four different colors, because that is what tells four things apart.
   // Shades of one accent do not: on a theme where the accent and the
   // foreground are the same — this machine's is — they collapse into one
-  // grey, and even when they do not, two steps of one ramp are two shades of
+  // gray, and even when they do not, two steps of one ramp are two shades of
   // the same thing.
   //
-  // Still not a colour typed into a page. `statusHue` already builds the
+  // Still not a color typed into a page. `statusHue` already builds the
   // green and the amber of a charge level out of the theme's own red by
   // keeping its saturation and lightness and moving the hue; these are the
   // same trick with more hues, so a muted theme gets muted slices and a loud

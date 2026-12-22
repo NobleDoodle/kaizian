@@ -1907,7 +1907,7 @@ Item {
                   // A Bar Marks glyph (U+100100..1001FF) sits small in a large em, framed for the
                   // bar's OpticalGlyph. Drawn in its own font, 1.4 times the size, its frame reads
                   // 1.3 times a Nerd Font icon's ink, as on the bar, and moving it down by its
-                  // frame's offset from the line's middle centres it on the label.
+                  // frame's offset from the line's middle centers it on the label.
                   readonly property bool mark: text.length === 2 && text.codePointAt(0) >= 0x100100 && text.codePointAt(0) <= 0x1001FF
                   text: row.altVariant ? row.altVariant.icon : row.icon
                   color: row.hasCursor ? root.selectedText : root.foreground
@@ -1920,7 +1920,7 @@ Item {
                   anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8)
                   y: contentColumn.y + labelText.y + (labelText.height - height) / 2
 
-                  // Nerd Font icons overhang their advance to the right, so centre
+                  // Nerd Font icons overhang their advance to the right, so center
                   // the ink instead, measured large as OpticalGlyph does.
                   TextMetrics {
                     id: iconMetrics

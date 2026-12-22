@@ -611,7 +611,7 @@ Panel {
     close()
   }
 
-  // Keep checking while login is needed, even with the panel closed in favour
+  // Keep checking while login is needed, even with the panel closed in favor
   // of the browser. Normal connected operation relies on NM's own schedule.
   Timer {
     id: connectivityPoll
@@ -1700,9 +1700,9 @@ Panel {
             }
 
             // Sized off the label rather than the theme's control height so it
-            // reads as part of the header, and centred on the label's *glyphs*:
+            // reads as part of the header, and centered on the label's *glyphs*:
             // PanelSectionHeader carries topPadding to protect Nerd Font
-            // overshoot, which pushes its text below its own box centre, so a
+            // overshoot, which pushes its text below its own box center, so a
             // plain verticalCenter would sit the switch visibly high.
             ToggleSwitch {
               id: bandAutoSwitch

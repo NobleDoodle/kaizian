@@ -84,7 +84,7 @@ BarWidget {
   //
   // Move every keyboard holding the same layout list, rather than the single one
   // the last reading spoke for. Naming one device puts the whole switch behind
-  // UNTYPED_KEYBOARDS recognising every non-keyboard by name, and that list
+  // UNTYPED_KEYBOARDS recognizing every non-keyboard by name, and that list
   // cannot keep up with what a seat carries: vendor hotkey blocks
   // (intel-hid-events, dell-wmi-hotkeys), HID consumer controls, and Bluetooth
   // AVRCP endpoints from a pair of headphones all arrive holding the seat's

@@ -990,7 +990,7 @@ Panel {
                 anchors.top: parent.top
                 anchors.leftMargin: Style.space(6)
                 anchors.rightMargin: Style.space(6)
-                // Alone, the slider centres in the row the way the output slider does.
+                // Alone, the slider centers in the row the way the output slider does.
                 anchors.topMargin: root.inputLevelShown ? 0 : Style.spacing.controlGap / 2
                 spacing: Style.space(5)
 

@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// The square in a panel hero's corner, such as the agents panel's +: grey
+// The square in a panel hero's corner, such as the agents panel's +: gray
 // until hovered or reached by the keyboard, then outlined in the accent.
 Rectangle {
   id: heroButton
@@ -13,12 +13,12 @@ Rectangle {
   property bool hasCursor: false
   property string fontFamily: Style.font.family
   readonly property bool hot: heroMouse.containsMouse || hasCursor
-  readonly property color grey: Qt.darker(Commons.Color.foreground, 1.55)
+  readonly property color gray: Qt.darker(Commons.Color.foreground, 1.55)
 
   implicitWidth: Style.space(34)
   implicitHeight: implicitWidth
   radius: Style.cornerRadius
-  color: Util.alpha(grey, 0.12)
+  color: Util.alpha(gray, 0.12)
   border.width: hot ? Math.max(1, Style.hoverBorderWidth) : 0
   border.color: Commons.Color.accent
 
@@ -26,7 +26,7 @@ Rectangle {
     anchors.centerIn: parent
     textFormat: Text.PlainText
     text: heroButton.glyph
-    color: heroButton.hot ? Commons.Color.accent : heroButton.grey
+    color: heroButton.hot ? Commons.Color.accent : heroButton.gray
     font.family: heroButton.fontFamily
     font.pixelSize: Style.font.heading
   }
