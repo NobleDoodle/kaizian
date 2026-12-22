@@ -420,5 +420,22 @@ is "migration 0027: a symlink stays a symlink" yes "$([[ -L $mhome/.config/hypr/
 is "migration 0027: the intro toggle's file goes" no "$([[ -e $mhome/.local/state/kaizian/toggles/background-intros-off ]] && echo yes || echo no)"
 is "migration 0027: an account with none of it" 0 "$(HOME=$work/empty bash "$REPO/base/migrations/0027.sh" >/dev/null; echo $?)"
 
+# ---- GPU memory: an integrated AMD GPU may map all of RAM but 8 GiB, from the next boot.
+gpu=$work/gpu
+mkdir -p "$gpu/pci/0000:c5:00.0" "$gpu/conf"
+echo 0x030000 >"$gpu/pci/0000:c5:00.0/class"; echo 0x1002 >"$gpu/pci/0000:c5:00.0/vendor"
+echo 'MemTotal:       67108864 kB' >"$gpu/meminfo"
+gpu_memory() {
+  KAIZIAN_PCI_DEVICES_PATH=$gpu/pci KAIZIAN_MEMINFO=$gpu/meminfo KAIZIAN_AMD_GPU_MEMORY_CONF=$gpu/conf/amd-gpu-memory.conf \
+    kaizian-apply-gpu-memory 2>&1
+}
+pages=$(( (67108864 - 8388608) / ($(getconf PAGESIZE) / 1024) ))
+is "gpu memory: raises the cap" "Letting the GPU map 56 GiB from the next boot" "$(gpu_memory)"
+is "gpu memory: in its own boot group" "ttm.pages_limit=$pages" "$(cat "$gpu/conf/amd-gpu-memory.conf" 2>/dev/null)"
+is "gpu memory: a second run changes nothing" "The GPU can already map 56 GiB" "$(gpu_memory)"
+echo 0x8086 >"$gpu/pci/0000:c5:00.0/vendor"
+rm -f "$gpu/conf/amd-gpu-memory.conf"
+is "gpu memory: no integrated GPU, nothing set" "" "$(gpu_memory; cat "$gpu/conf/amd-gpu-memory.conf" 2>/dev/null)"
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"
