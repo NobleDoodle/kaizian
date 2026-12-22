@@ -7,7 +7,7 @@ const adjacentWorkspace = qml.match(
   /function selectAdjacentWorkspace\(direction\)\s*\{[\s\S]*?\n  \}/,
 )?.[0] || ""
 
-test("Control arrows preview the adjacent space without closing Omission", () => {
+test("Control arrows preview the adjacent space without closing the overview", () => {
   assert.match(qml, /Qt\.Key_Left && \(event\.modifiers & Qt\.ControlModifier\)\)\s*\{\s*root\.selectAdjacentWorkspace\(-1\)/)
   assert.match(qml, /Qt\.Key_Right && \(event\.modifiers & Qt\.ControlModifier\)\)\s*\{\s*root\.selectAdjacentWorkspace\(1\)/)
   assert.match(adjacentWorkspace, /root\.workspaceIds\.indexOf\(root\.selectedWorkspaceId\)/)

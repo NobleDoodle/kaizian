@@ -61,8 +61,8 @@ Panel {
   readonly property var nearbyDevices: {
     var list = []
     if (!localsend || !(localsend.devices instanceof Array)) return list
-    for (var i = 0; i < localsend.devices.length; i++) {
-      var device = localsend.devices[i]
+    for (let i = 0; i < localsend.devices.length; i++) {
+      let device = localsend.devices[i]
       if (device && device.online === true) list.push(device)
     }
     return list
@@ -74,8 +74,8 @@ Panel {
     return localsend.transfers.slice(0, 6)
   }
   readonly property var activeTransfer: {
-    for (var i = 0; i < visibleTransfers.length; i++) {
-      var transfer = visibleTransfers[i]
+    for (let i = 0; i < visibleTransfers.length; i++) {
+      let transfer = visibleTransfers[i]
       if (isTransferActive(transfer) && String(transfer.state || "") !== "cancelling") return transfer
     }
     return null
@@ -186,7 +186,7 @@ Panel {
     else if (key === "d") closeForChooser("folder")
     else if (key === "c") localsend.chooseClipboard()
     else {
-      var digit = parseInt(key, 10)
+      let digit = parseInt(key, 10)
       if (digit >= 1 && digit <= 9) sendToIndex(digit - 1)
     }
   }
@@ -368,7 +368,7 @@ Panel {
     open: root.opened
     focusTarget: keyCatcher
     contentWidth: panel.fittedContentWidth(Style.space(360))
-    contentHeight: panel.fittedContentHeight(content.implicitHeight, Style.space(640))
+    contentHeight: panel.fittedContentHeight(panelContent.implicitHeight, Style.space(640))
 
     PanelKeyCatcher {
       id: keyCatcher
@@ -393,7 +393,7 @@ Panel {
         id: panelFlick
         anchors.fill: parent
         contentWidth: width
-        contentHeight: content.implicitHeight
+        contentHeight: panelContent.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.VerticalFlick
@@ -401,7 +401,7 @@ Panel {
         QQC.ScrollBar.vertical: QQC.ScrollBar { policy: QQC.ScrollBar.AsNeeded }
 
         Column {
-          id: content
+          id: panelContent
           objectName: "localsendPanelContent"
           width: panelFlick.width
           spacing: Style.space(4)
@@ -412,7 +412,7 @@ Panel {
           Item {
             id: header
             readonly property bool hero: root.mainShown
-            width: content.width
+            width: panelContent.width
             height: header.hero
               ? Math.max(heroIcon.implicitHeight, heroLabels.implicitHeight)
               : heading.implicitHeight
@@ -721,7 +721,7 @@ Panel {
 
             TransferRow {
               required property var modelData
-              width: content.width
+              width: panelContent.width
               transfer: modelData
             }
           }
@@ -731,7 +731,7 @@ Panel {
 
           Button {
             visible: root.mainShown && root.visibleNow
-            width: content.width
+            width: panelContent.width
             text: root.localsend && root.localsend.daemon.refreshing ? "Searching..." : "Search for devices  (r)"
             iconText: "󰑐"
             foreground: root.foreground
@@ -774,9 +774,9 @@ Panel {
             id: nameLoader
             active: root.settingsOpen && root.editingName
             visible: active
-            width: content.width
+            width: panelContent.width
             sourceComponent: Column {
-              width: content.width
+              width: panelContent.width
               spacing: Style.space(4)
 
               TextField {
@@ -887,7 +887,7 @@ Panel {
 
           Button {
             visible: root.settingsOpen && root.customSettings
-            width: content.width
+            width: panelContent.width
             text: "Reset to defaults  (x)"
             iconText: "󰑓"
             foreground: root.foreground
@@ -896,7 +896,7 @@ Panel {
 
           Button {
             visible: root.settingsOpen
-            width: content.width
+            width: panelContent.width
             text: "Back  (s)"
             iconText: "󰌍"
             foreground: root.foreground
@@ -918,7 +918,7 @@ Panel {
             delegate: Item {
               id: fact
               required property var modelData
-              width: content.width
+              width: panelContent.width
               height: Math.max(factLabel.implicitHeight, factValue.implicitHeight) + Style.space(4)
 
               Text {
@@ -954,7 +954,7 @@ Panel {
 
           Button {
             visible: root.aboutOpen
-            width: content.width
+            width: panelContent.width
             text: "Source on GitHub  (g)"
             iconText: "󰊤"
             foreground: root.foreground
@@ -963,7 +963,7 @@ Panel {
 
           Button {
             visible: root.aboutOpen
-            width: content.width
+            width: panelContent.width
             text: "Report an issue  (i)"
             iconText: "󰘥"
             foreground: root.foreground
@@ -972,7 +972,7 @@ Panel {
 
           Button {
             visible: root.aboutOpen
-            width: content.width
+            width: panelContent.width
             text: "Original by cryptobredda  (u)"
             iconText: "󰓁"
             foreground: root.foreground
@@ -981,7 +981,7 @@ Panel {
 
           Button {
             visible: root.aboutOpen
-            width: content.width
+            width: panelContent.width
             text: "Back  (?)"
             iconText: "󰌍"
             foreground: root.foreground
@@ -995,7 +995,7 @@ Panel {
   // A small muted heading between groups of rows, like Theme Sync's
   // "Show in panel".
   component SectionCaption: Text {
-    width: content.width
+    width: panelContent.width
     topPadding: Style.space(10)
     bottomPadding: Style.space(2)
     textFormat: Text.PlainText
@@ -1026,7 +1026,7 @@ Panel {
 
     readonly property color tint: enabled || !dimmedWhenDisabled ? root.foreground : root.dim
 
-    width: content.width
+    width: panelContent.width
     height: Math.max(Style.spacing.controlHeight, rowLabel.implicitHeight)
 
     Rectangle {

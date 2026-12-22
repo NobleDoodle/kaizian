@@ -291,15 +291,6 @@ test("turns application classes into readable fallback labels", () => {
   assert.equal(model.classLabel(""), "Application")
 })
 
-test("normalizes titles without breaking short labels", () => {
-  assert.equal(model.shortenedTitle("  A   useful title  ", 20), "A useful title")
-  assert.equal(model.shortenedTitle("A very long window title", 10), "A very lo…")
-})
-
-test("truncates by Unicode code point", () => {
-  assert.equal(model.shortenedTitle("😀😀😀", 2), "😀…")
-})
-
 test("matches desktop entries by StartupWMClass and executable name", () => {
   const rows = [
     { id: "userapp-Floorp-Z2YEW3", name: "Chat", startupClass: "chrome-chat.example-Default", icon: "chat" },

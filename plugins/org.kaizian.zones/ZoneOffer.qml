@@ -97,7 +97,7 @@ PanelWindow {
 
   function toplevelFor(address) {
     var list = Hyprland.toplevels.values || []
-    for (var i = 0; i < list.length; i++)
+    for (let i = 0; i < list.length; i++)
       if (Zones.hexAddress(list[i].address) === address) return list[i]
     return null
   }

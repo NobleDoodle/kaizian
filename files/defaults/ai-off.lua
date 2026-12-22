@@ -9,6 +9,5 @@ hl.unbind("SUPER + CTRL + K")           -- Herdr keybindings
 if not (o.dictation_installed and o.dictation_installed()) then
   hl.unbind("SUPER + CTRL + X")
 end
-if kaizian_default_gestures ~= false then
-  hl.gesture({ fingers = 3, direction = "up", action = "unset" })
-end
+-- The swipe up no longer opens the AI console (default gestures.lua).
+_G.kaizian_ai_console_swipe = false
