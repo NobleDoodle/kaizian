@@ -55,7 +55,7 @@ test("the lock IPC target offers exactly the pinned functions", () => {
 // make and the values it reads. A name here that the target no longer has is
 // a row Settings still shows; SETTINGS_PENDING lists those whose row the
 // apps branch drops (empty it once that is on dev).
-const SETTINGS_PENDING = ["setFaceStart", "setMenuEntry", "menuEntry", "setLanguage"]
+const SETTINGS_PENDING = []
 test("everything Settings asks the lock target for exists", () => {
   const settings = readFileSync(join(plugin, "../../apps/settings/lib/lockscreen.sh"), "utf8")
   const calls = /LOCKSCREEN_CALLS="([^"]*)"/.exec(settings)[1].trim().split(/\s+/)
