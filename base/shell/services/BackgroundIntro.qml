@@ -19,7 +19,6 @@ Item {
   property bool startupPending: !sessionConsumed
   property bool startupMediaReady: false
   readonly property bool desktopReady: !host || (!host.pluginReloading && (!host.pluginRegistry || !host.pluginRegistry.scanning) && (!("bar" in host) || !!host.bar))
-  property bool checked: false
   property string themeToken: ""
   property string transitionToken: ""
   readonly property string startupBackgroundPath: Quickshell.env("KAIZIAN_STARTUP_BACKGROUND")
@@ -136,8 +135,6 @@ Item {
   }
 
   function prepareTheme(fromPath, token, colors, shell) {
-    framePoll.stop()
-    frameStatus.consecutiveFailures = 0
     themeFade.stop()
     themeCutReveal.stop()
     revealDelayFrames = 0
@@ -159,8 +156,6 @@ Item {
   function revealTheme() {
     if (!themeToken && !cover) return
     themeFinishing = false
-    framePoll.stop()
-    frameStatus.consecutiveFailures = 0
     themeFallback.stop()
     // A background change keeps the theme, so it hands over no palette.
     if (themeToken && (themeColors || themeShell)) {
@@ -182,8 +177,7 @@ Item {
     }
   }
 
-  // OWE hands the desktop back to the shell when an intro ends or is cut
-  // short, and the new still may still be decoding then.
+  // The new still may still be decoding when a switch finishes.
   function finishTheme(token, cut) {
     if (token !== themeToken) return
     themeCut = !!cut
@@ -207,8 +201,6 @@ Item {
 
   function cancelTheme() {
     themeFinishing = false
-    framePoll.stop()
-    frameStatus.consecutiveFailures = 0
     themeFallback.stop()
     themeFade.stop()
     themeCutReveal.stop()
@@ -276,45 +268,6 @@ Item {
     onTriggered: root.revealTheme()
   }
 
-  // A renderer left over from another intro can first fade from its still.
-  // Keep that preparation hidden until the actual video is fully revealed.
-  // Stop once nothing is covered: a still wallpaper never reports video.
-  Timer {
-    id: framePoll
-    interval: 50
-    repeat: true
-    onTriggered: {
-      if (!root.cover && !root.themeToken) stop()
-      else if (!frameStatus.running) frameStatus.running = true
-    }
-  }
-
-  Process {
-    id: frameStatus
-    command: ["owe", "render-status"]
-    property string token: ""
-    property int consecutiveFailures: 0
-    onStarted: token = root.themeToken
-    stdout: StdioCollector { id: frameStatusOut }
-    onExited: function(exitCode) {
-      if (token !== root.themeToken || (!token && !root.cover)) return
-      if (exitCode !== 0) {
-        consecutiveFailures += 1
-        if (consecutiveFailures >= 5) {
-          framePoll.stop()
-          root.revealTheme()
-        }
-        return
-      }
-      consecutiveFailures = 0
-      try {
-        var status = JSON.parse(frameStatusOut.text)
-        if (status.kind === "video" && status.ready && !status.has_transition && status.time_pos > 0)
-          root.revealTheme()
-      } catch (e) {}
-    }
-  }
-
   // A shell restart shares this compositor session; a new login does not.
   FileView {
     id: sessionMarker
@@ -336,19 +289,8 @@ Item {
   }
 
   Component.onCompleted: {
-    checked = true
     if (!startupBackgroundPath && !startupPending) startupBackground.running = true
     introProc.running = true
-  }
-
-  onBackgroundActiveChanged: {
-    if (!backgroundActive && checked) {
-      if (cover || themeToken) {
-        frameStatus.consecutiveFailures = 0
-        framePoll.start()
-        if (!frameStatus.running) frameStatus.running = true
-      }
-    }
   }
 
   Variants {
@@ -469,8 +411,8 @@ Item {
         }
       }
 
-      // Give the ready image a frame to reach the compositor before OWE
-      // releases the shell's wallpaper underneath this cover.
+      // Give the ready image a frame to reach the compositor before the
+      // wallpaper underneath this cover changes.
       FrameAnimation {
         running: outgoingFrame.status === Image.Ready && panel.coverFrames < 2
         onTriggered: panel.coverFrames += 1
