@@ -6,16 +6,13 @@
 set -e
 
 ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
-OLD_ICON_DIR="$HOME/.local/share/applications/icons"
 DESKTOP_DIR="$HOME/.local/share/applications/"
 
 # Always index the launchers, so removal deletes the file that was found rather
-# than a path rebuilt from the displayed name. Installs predating the name
-# validation could nest the launcher inside directories, and those are exactly
-# the ones a reconstructed path cannot reach.
+# than a path rebuilt from the displayed name.
 WEB_APP_PATHS=()
 while IFS= read -r -d '' file; do
-  if grep -q '^Exec=.*\(kaizian-launch-webapp\|omarchy-webapp-handler\).*' "$file"; then
+  if grep -q '^Exec=.*kaizian-launch-webapp' "$file"; then
     WEB_APPS+=("$(basename "${file%.desktop}")")
     WEB_APP_PATHS+=("$file")
   fi
@@ -60,7 +57,7 @@ icon_name=$(printf '%s\n' "$APP_NAME" | tr '[:upper:]' '[:lower:]' | sed 's/[^[:
 rm -f "${desktop_file:-$DESKTOP_DIR/$APP_NAME.desktop}"
 [[ -n $icon_name ]] && rm -f "$ICON_DIR/$icon_name.png"
 if [[ $APP_NAME != */* && $APP_NAME != "." && $APP_NAME != ".." ]]; then
-  rm -f "$ICON_DIR/$APP_NAME.png" "$OLD_ICON_DIR/$APP_NAME.png"
+  rm -f "$ICON_DIR/$APP_NAME.png"
 fi
 
 if [[ ${KAIZIAN_REMOVE_NOTIFY:-true} != "false" ]]; then

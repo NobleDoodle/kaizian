@@ -442,5 +442,14 @@ mkdir -p "$work/rollcall"
 is "rollcall: the report's platform is the architecture" "$(uname -m)" \
   "$(KAIZIAN_ROLLCALL_ROOT=$work/rollcall kaizian-rollcall --json battery 2>/dev/null | jq -r .platform)"
 
+# ---- Web apps: removal takes Kaizian's web app launchers and their icons, nothing else.
+wa=$work/wa
+mkdir -p "$wa/apps" "$wa/home/.local/share/icons/hicolor/256x256/apps"
+printf '[Desktop Entry]\nName=Mail\nExec=kaizian-launch-webapp "https://mail.example"\n' >"$wa/apps/Mail.desktop"
+printf '[Desktop Entry]\nName=Editor\nExec=editor %%F\n' >"$wa/apps/Editor.desktop"
+: >"$wa/home/.local/share/icons/hicolor/256x256/apps/mail.png"
+HOME=$wa/home kaizian-webapp-remove-all "$wa/apps" >/dev/null 2>&1
+is "webapp remove all: the web app and its icon go, the other app stays" "Editor.desktop" "$(ls "$wa/apps"; ls "$wa/home/.local/share/icons/hicolor/256x256/apps")"
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"
