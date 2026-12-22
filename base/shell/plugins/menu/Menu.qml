@@ -347,23 +347,9 @@ Item {
     return root.items[id] || null
   }
 
-  // ------------------------------------------------------------------
-  // JSONC → normalized item array. Mirrors the bash bin's jq pipeline so
-  // the on-disk authoring format stays untouched.
-  // ------------------------------------------------------------------
-
-  function parseCatalog(raw) {
-    try {
-      var parsed = JSON.parse(raw || "{}")
-      return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : ({})
-    } catch (e) {
-      return ({})
-    }
-  }
 
   function setLanguage(raw) {
-    var code = String(raw || "").trim()
-    if (!/^[a-z]{2,3}(-[A-Za-z]{2})?$/.test(code)) code = "en"
+    var code = Catalog.languageCode(raw)
     if (root.language === code) return
     root.language = code
     menuCatalogFile.reload()
@@ -1439,7 +1425,7 @@ Item {
     path: root.kaizianPath + "/default/i18n/" + root.language + "/menu.json"
     watchChanges: true
     printErrors: false
-    onLoaded: { root.menuCatalog = root.parseCatalog(text()); root.rebuildItemsFromSources(true) }
+    onLoaded: { root.menuCatalog = Catalog.parse(text()); root.rebuildItemsFromSources(true) }
     onLoadFailed: { root.menuCatalog = ({}); root.rebuildItemsFromSources(true) }
     onFileChanged: reload()
   }
@@ -1907,7 +1893,7 @@ Item {
                   // A Bar Marks glyph (U+100100..1001FF) sits small in a large em, framed for the
                   // bar's OpticalGlyph. Drawn in its own font, 1.4 times the size, its frame reads
                   // 1.3 times a Nerd Font icon's ink, as on the bar, and moving it down by its
-                  // frame's offset from the line's middle centres it on the label.
+                  // frame's offset from the line's middle centers it on the label.
                   readonly property bool mark: text.length === 2 && text.codePointAt(0) >= 0x100100 && text.codePointAt(0) <= 0x1001FF
                   text: row.altVariant ? row.altVariant.icon : row.icon
                   color: row.hasCursor ? root.selectedText : root.foreground
@@ -1920,7 +1906,7 @@ Item {
                   anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8)
                   y: contentColumn.y + labelText.y + (labelText.height - height) / 2
 
-                  // Nerd Font icons overhang their advance to the right, so centre
+                  // Nerd Font icons overhang their advance to the right, so center
                   // the ink instead, measured large as OpticalGlyph does.
                   TextMetrics {
                     id: iconMetrics

@@ -43,7 +43,7 @@ Item {
   property string failure: ""
   // Set when the authorization prompt was dismissed, until the next run.
   property bool dismissed: false
-  property bool cancelling: false
+  property bool canceling: false
   property bool pendingStart: false
   // A registration asked for while the last run's helper was still stopping.
   property bool pendingBegin: false
@@ -89,7 +89,7 @@ Item {
       phase = "full"
       return
     }
-    cancelling = false
+    canceling = false
     phase = demo ? "setup" : "auth"
     // The helper's stderr, and pkexec's own, is the log of this run.
     if (demo) {
@@ -114,7 +114,7 @@ Item {
 
   function cancel() {
     if (run.running) {
-      cancelling = true
+      canceling = true
       // The line reaches a helper pkexec has made root; the signal reaches
       // pkexec itself while it still waits for authorization.
       run.write("cancel\n")
@@ -136,7 +136,7 @@ Item {
   }
 
   function handle(line) {
-    if (cancelling) return
+    if (canceling) return
     var event = Model.parseEvent(line)
     if (!event) return
     switch (event.kind) {
@@ -176,8 +176,8 @@ Item {
     stdinEnabled: true
     stdout: SplitParser { onRead: function(line) { root.handle(line) } }
     onExited: function(exitCode) {
-      if (root.cancelling) {
-        root.cancelling = false
+      if (root.canceling) {
+        root.canceling = false
         if (root.pendingBegin) root.begin()
         return
       }

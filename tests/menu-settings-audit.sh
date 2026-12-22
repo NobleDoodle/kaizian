@@ -73,7 +73,7 @@ ours = (
     | {p.name for p in (repo / "bin").glob("kaizian-*")}
     # The apps' launchers (kaizian-settings, kaizian-welcome), installed to /usr/bin with the app.
     | {p.name for p in (repo / "apps").glob("*/kaizian-*") if p.is_file()}
-    # The shell plugins' own commands (hyprchroma from Theme Sync), installed to /usr/bin with kaizian-plugins.
+    # The shell plugins' own commands (kaizian-theme-sync from Theme Sync), installed to /usr/bin with kaizian-plugins.
     | {p.name for p in (repo / "plugins").glob("*/bin/*") if p.is_file()}
     # The Try Kaizian session's own commands (iso/live/layer.sh installs them): its menu
     # rows show only there.
@@ -208,8 +208,9 @@ none "menu: every command and package exists ($(tail -n1 "$work/count"))" "$find
 findings=$(grep -rhoE '(omarchy|kaizian)-[a-z]+(-[a-z0-9]+)*' plugins/org.kaizian.runner/{core,services,ui,bin,*.qml} 2>/dev/null | sort -u |
     while read -r c; do
         [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/kaizian${c#omarchy} || -e pkg/bin/kaizian${c#omarchy} ]] && continue
-        # Names that are not commands: list ids, layer names, its own launcher.
-        case $c in kaizian-action | kaizian-link | kaizian-menu | kaizian-runner) continue ;; esac
+        # Names that are not commands: list ids, layer names, its own launcher and the names it
+        # gives its own windows and processes (kaizian-runner-glow, -setup, -zones).
+        case $c in kaizian-action | kaizian-link | kaizian-menu | kaizian-runner | kaizian-runner-*) continue ;; esac
         echo "$c"
     done)
 none "runner: every command it names exists" "$findings"
@@ -401,7 +402,7 @@ fi
 if [[ $tree == "$REPO/base" ]]; then
     sj=$REPO/base/config/kaizian/shell.json findings=""
     [[ $(jq -r '.bar.id' "$sj") == kaizian.bar ]] || findings+="bar.id is not kaizian.bar"$'\n'
-    for p in org.kaizian.runner org.kaizian.dock org.kaizian.chroma org.kaizian.lockscreen; do
+    for p in org.kaizian.runner org.kaizian.dock org.kaizian.theme-sync org.kaizian.lockscreen; do
         jq -e --arg p "$p" 'any(.plugins[]?; .id == $p)' "$sj" >/dev/null || findings+="plugins[] lacks $p"$'\n'
     done
     sjtmp=$(mktemp)

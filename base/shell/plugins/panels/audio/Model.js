@@ -1,12 +1,4 @@
-function isPlaybackStream(node) {
-  if (!node || !node.isStream) return false
-  if (node.isSink === true) return true
-
-  var mediaClass = String(node.type || "")
-  return mediaClass.indexOf("Stream/Output/Audio") !== -1
-    || mediaClass.indexOf("AudioOutStream") !== -1
-    || mediaClass.indexOf("Output") !== -1
-}
+.import "../../../Commons/AudioNodesModel.js" as AudioNodesModel
 
 function isAudioSource(node) {
   if (!node) return false
@@ -83,15 +75,11 @@ function friendlyDeviceLabel(text) {
   return label
 }
 
-function nodeProps(node) {
-  return node && node.ready && node.properties ? node.properties : {}
-}
-
 // tr as in outputVolumeName; only the fallback for a nameless device is UI copy.
 function nodeLabel(node, tr) {
   var t = typeof tr === "function" ? tr : function(key, english) { return english }
   if (!node) return t("audio.unknownDevice", "Unknown")
-  var p = nodeProps(node)
+  var p = AudioNodesModel.nodeProps(node)
   var nickname = friendlyDeviceLabel(node.nickname || node.nick || p["node.nick"] || p["device.profile.description"] || "")
   if (nickname) return nickname
   return friendlyDeviceLabel(node.description || p["node.description"] || node.name || t("audio.unknownDevice", "Unknown"))
@@ -99,7 +87,7 @@ function nodeLabel(node, tr) {
 
 function isHeadphones(node) {
   if (!node) return false
-  var p = nodeProps(node)
+  var p = AudioNodesModel.nodeProps(node)
   var blob = String([
     node.name, node.description, node.nickname,
     p["device.icon-name"] || "",
@@ -117,7 +105,7 @@ function isHeadphones(node) {
 function sinkGlyph(node) {
   if (!node) return "󰓃"
   if (isHeadphones(node)) return "󰋋"
-  var p = nodeProps(node)
+  var p = AudioNodesModel.nodeProps(node)
   var blob = String([
     node.name, node.description, node.nickname,
     p["device.icon-name"] || "",
@@ -130,7 +118,7 @@ function sinkGlyph(node) {
 
 function sourceGlyph(node) {
   if (!node) return "󰍬"
-  var p = nodeProps(node)
+  var p = AudioNodesModel.nodeProps(node)
   var blob = String([
     node.name, node.description, node.nickname,
     p["device.icon-name"] || ""
@@ -160,26 +148,12 @@ function streamLabelIsGeneric(label) {
   return streamLabelKey(label) === "audio-src"
 }
 
-function rawStreamLabel(node) {
-  if (!node) return ""
-  var p = nodeProps(node)
-  return p["application.name"]
-    || node.description
-    || p["media.name"]
-    || p["node.name"]
-    || node.name
-}
 
 function mprisPlayerLabel(player) {
   if (!player) return ""
   return friendlyStreamLabel(player.identity || player.desktopEntry || "")
 }
 
-function mprisPlayerIsProxy(player) {
-  var dbusName = String(player && player.dbusName || "").toLowerCase()
-  var desktopEntry = String(player && player.desktopEntry || "").toLowerCase()
-  return dbusName.indexOf("playerctld") !== -1 || desktopEntry === "playerctld"
-}
 
 function streamRepresentsMprisPlayer(streamLabel, playerLabel) {
   var streamKey = streamLabelKey(friendlyStreamLabel(streamLabel))
@@ -205,7 +179,7 @@ function mprisLabelsFor(players, predicate) {
     var playerLabel = mprisPlayerLabel(player)
     if (!playerLabel || !predicate(playerLabel)) continue
 
-    if (mprisPlayerIsProxy(player)) {
+    if (AudioNodesModel.isProxyPlayer(player)) {
       if (player.isPlaying) playingProxyCandidates.push(playerLabel)
       proxyCandidates.push(playerLabel)
     } else {
@@ -235,7 +209,7 @@ function unmatchedMprisStreamLabel(label, players, streams) {
     var values = Array.isArray(streams) ? streams : []
     for (var i = 0; i < values.length; i++) {
       var stream = values[i]
-      var streamLabel = rawStreamLabel(stream)
+      var streamLabel = AudioNodesModel.rawStreamLabel(stream)
       if (!streamLabelIsGeneric(streamLabel) && streamRepresentsMprisPlayer(streamLabel, playerLabel))
         return false
     }
@@ -247,7 +221,7 @@ function unmatchedMprisStreamLabel(label, players, streams) {
 function streamLabel(node, players, streams, tr) {
   var t = typeof tr === "function" ? tr : function(key, english) { return english }
   if (!node) return t("audio.stream", "Stream")
-  var label = rawStreamLabel(node)
+  var label = AudioNodesModel.rawStreamLabel(node)
   return friendlyStreamLabel(matchingMprisStreamLabel(label, players)
     || unmatchedMprisStreamLabel(label, players, streams)
     || label) || t("audio.stream", "Stream")
@@ -258,7 +232,7 @@ function streamRepresentsPlayer(node, player, players, streams) {
   var playerLabel = mprisPlayerLabel(player)
   if (!playerLabel) return false
 
-  var label = rawStreamLabel(node)
+  var label = AudioNodesModel.rawStreamLabel(node)
   if (!streamLabelIsGeneric(label)) return streamRepresentsMprisPlayer(label, playerLabel)
   return streamRepresentsMprisPlayer(streamLabel(node, players, streams), playerLabel)
 }
@@ -287,14 +261,12 @@ function availableDevices(candidates, availability, current) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    isPlaybackStream: isPlaybackStream,
     isAudioSource: isAudioSource,
     nodeRow: nodeRow,
     rowSnapshot: rowSnapshot,
     outputVolumeName: outputVolumeName,
     parseSinkAvailability: parseSinkAvailability,
     friendlyDeviceLabel: friendlyDeviceLabel,
-    nodeProps: nodeProps,
     nodeLabel: nodeLabel,
     isHeadphones: isHeadphones,
     sinkGlyph: sinkGlyph,
@@ -302,9 +274,7 @@ if (typeof module !== "undefined") {
     friendlyStreamLabel: friendlyStreamLabel,
     streamLabelKey: streamLabelKey,
     streamLabelIsGeneric: streamLabelIsGeneric,
-    rawStreamLabel: rawStreamLabel,
     mprisPlayerLabel: mprisPlayerLabel,
-    mprisPlayerIsProxy: mprisPlayerIsProxy,
     streamRepresentsMprisPlayer: streamRepresentsMprisPlayer,
     mprisLabelsFor: mprisLabelsFor,
     matchingMprisStreamLabel: matchingMprisStreamLabel,

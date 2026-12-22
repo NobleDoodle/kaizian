@@ -69,23 +69,17 @@ Panel {
   function moveCursor(dx, dy) {
     cursorActive = true
     ensureCursor()
-    if (dy === 0) return
-    if (focusSection === "header") {
-      if (dy > 0 && dropbox.files.length > 0) {
-        focusSection = "files"
-        fileIndex = 0
-        scrollCursorIntoView()
-      }
+    if (dy === 0 || (focusSection !== "header" && focusSection !== "files")) return
+    var sections = [SectionCursor.section("header")]
+    if (dropbox.files.length > 0) sections.push(SectionCursor.section("files", dropbox.files.length))
+    var next = SectionCursor.step(sections, { section: focusSection, index: focusSection === "files" ? fileIndex : 0 }, dy)
+    if (next.section === "header") {
+      if (focusSection !== "header") setHeaderCursor()
       return
     }
-    if (focusSection === "files") {
-      if (dy < 0 && fileIndex === 0) {
-        setHeaderCursor()
-        return
-      }
-      fileIndex = Math.max(0, Math.min(dropbox.files.length - 1, fileIndex + dy))
-      scrollCursorIntoView()
-    }
+    focusSection = next.section
+    fileIndex = next.index
+    scrollCursorIntoView()
   }
 
   function setHeaderCursor() {

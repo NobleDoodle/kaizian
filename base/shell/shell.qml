@@ -505,7 +505,7 @@ ShellRoot {
   }
 
   function publicIdleConfigFor(manifest) {
-    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     if (!metadata || String(metadata.clonedFrom || "") !== "kaizian.idle") return ({})
     var idle = shell.shellConfig && Util.isPlainObject(shell.shellConfig.idle)
       ? shell.shellConfig.idle : ({})
@@ -513,7 +513,7 @@ ShellRoot {
   }
 
   function pluginCloneMaySummon(manifest, requestedId) {
-    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     var sourceId = metadata ? String(metadata.clonedFrom || "") : ""
     var allowed = {
       "kaizian.audio": ["kaizian.osd"],
@@ -1067,6 +1067,15 @@ ShellRoot {
       loader.item.service = shell.panelServiceFor(pluginId)
   }
 
+  function pluginLoaded(pluginId, kinds) {
+    var id = String(pluginId)
+    var has = function(kind) { return Array.isArray(kinds) && kinds.indexOf(kind) !== -1 }
+    if (has("service") && (!!_services[id] || AuthServiceStore.has(id))) return true
+    if (has("bar-widget") && pluginRegistry.inBar(id) && barWidgetRegistry.has(id)) return true
+    var loader = panelLoaders[id]
+    return !!(loader && loader.item)
+  }
+
   function serviceFor(pluginId) {
     return _services[String(pluginId)] || null
   }
@@ -1148,13 +1157,11 @@ ShellRoot {
       if ("barWidgetRegistry" in inst) inst.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
       if ("pluginRegistry" in inst) inst.pluginRegistry = shell.pluginRegistryFor(manifest)
       if (authenticationService) {
-        var lockMetadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
-        var isLock = key === "kaizian.lock" || (!!lockMetadata && String(lockMetadata.clonedFrom || "") === "kaizian.lock")
-          || shell.manifestHasCapability(manifest, "session-lock")
-        if (isLock) {
+        // The session lock (org.kaizian.lockscreen) says whether the session
+        // is locked through publishSessionLocked.
+        if (shell.manifestHasCapability(manifest, "session-lock")) {
           var publishLock = function(locked) {
-            if (shell.pluginRegistry.resolveEnabledId("kaizian.lock") === key
-                || shell.manifestHasCapability(shell.pluginRegistry.installedPlugins[key], "session-lock")) {
+            if (shell.manifestHasCapability(shell.pluginRegistry.installedPlugins[key], "session-lock")) {
               shell._sessionLockPublisherId = key
               shell.sessionLocked = !!locked
             }
@@ -1288,7 +1295,7 @@ ShellRoot {
   }
 
   // keepLoaded services (lock, idle, polkit) must survive plugin hot-reload.
-  // Destroying kaizian.lock drops the ext-session-lock client while Hyprland
+  // Destroying the lock screen drops the ext-session-lock client while Hyprland
   // still holds the lock, which surfaces the crashed-lockscreen fallback.
   function unloadPluginServices() {
     _pendingServices = ({})
@@ -2094,39 +2101,21 @@ ShellRoot {
   ShellIpc {
     target: "shell"
 
-    function prepareThemeIntro(fromPath: string, token: string, colorsB64: string, shellB64: string): void {
-      shell.bootIntro.prepareTheme(fromPath, token, colorsB64, shellB64)
-    }
-
-    // A theme switch whose cover is up hands the rest over: the still, the
-    // reveal and Hyprland's reload. introPath and prepared are not used.
-    function playThemeIntro(token: string, stillPath: string, introPath: string, prepared: string): string {
-      return shell.backgroundSwitch.play(token, stillPath, introPath, prepared)
-    }
-
-    // kaizian-theme-bg-set's change. introPath is not used.
-    function switchBackground(path: string, introPath: string): string {
-      return shell.backgroundSwitch.switchTo(path, introPath)
+    // kaizian-theme-bg-set's change.
+    function switchBackground(path: string): string {
+      return shell.backgroundSwitch.switchTo(path)
     }
 
     // What the latest background selection names, ahead of the link while
-    // its change is still queued or setting up.
+    // its change waits for the startup reveal.
     function selectedBackground(): string {
       return shell.backgroundSwitch.selected()
     }
 
-    // A cover is up or revealing, so the screen does not yet show a frame a
-    // new switch could capture as its own outgoing cover.
+    // The startup reveal still runs, so the screen does not yet show a frame
+    // a theme switch could capture as its outgoing background.
     function themeIntroBusy(): string {
       return shell.backgroundSwitch.busy ? "pending" : "ready"
-    }
-
-    function themeIntroStatus(token: string): string {
-      return shell.bootIntro.themeStatus(token)
-    }
-
-    function themeIntroCoverStatus(token: string): string {
-      return shell.bootIntro.themeCoverStatus(token)
     }
 
     function showShutdownCover(): string {
@@ -2148,7 +2137,6 @@ ShellRoot {
     }
 
     function applyTheme(colorsB64: string, shellB64: string): string {
-      if (shell.bootIntro) shell.bootIntro.cancelTheme()
       var background = shell.firstPartyServiceFor("kaizian.background")
       if (background && typeof background.setPendingTheme === "function" && typeof background.applyPendingTheme === "function") {
         background.setPendingTheme(colorsB64, shellB64)
@@ -2247,18 +2235,20 @@ ShellRoot {
         var kinds = plugins[id].kinds || []
         var isBarOption = Array.isArray(kinds) && kinds.indexOf("bar") !== -1
         var isBarWidget = Array.isArray(kinds) && kinds.indexOf("bar-widget") !== -1
-        var active = isBarOption && shell.isActiveBarOption(id)
-        var metadata = plugins[id].kaizian
-        var clonedFrom = Util.isPlainObject(metadata) ? String(metadata.clonedFrom || "") : ""
+        var activeBar = isBarOption && shell.isActiveBarOption(id)
+        var metadata = Util.manifestMetadata(plugins[id])
+        var clonedFrom = metadata ? String(metadata.clonedFrom || "") : ""
         out.push({
           id: id,
           name: plugins[id].name,
           kinds: kinds,
           // What `kaizian plugin enable/disable` toggles: for a widget that is
           // its place in the bar, not whether its component is loadable.
-          enabled: isBarOption ? active
+          enabled: isBarOption ? activeBar
             : (isBarWidget ? shell.pluginRegistry.inBar(id) : shell.pluginRegistry.isEnabled(id)),
-          active: active,
+          // Loaded now: the bar in use, a service that runs, a widget on the
+          // bar, a panel, overlay or menu that is open or kept loaded.
+          active: isBarOption ? activeBar : shell.pluginLoaded(id, kinds),
           // A bar has no off, only a successor: you leave one by enabling
           // another, so there is nothing for disable to do to it. Said here so
           // that a caller offering the verbs does not have to read kinds and

@@ -101,11 +101,18 @@ function mergeMenuSources(defaultItems, userItems, rootLabel) {
       var entry = src[i]
       if (!entry || !entry.id) continue
       if (!nextItems[entry.id]) nextOrder.push(entry.id)
-      var prior = nextItems[entry.id] || {}
+      var prior = nextItems[entry.id]
       var merged = {}
       for (var k in prior) merged[k] = prior[k]
-      for (var k2 in entry) merged[k2] = entry[k2]
+      // A row over an item already there sets only what it says: a field
+      // still at normalizeItem's default was not in it.
+      var unset = prior ? normalizeItem(entry.id, {}) : {}
+      for (var k2 in entry) {
+        if (prior && k2 !== "kind" && JSON.stringify(entry[k2]) === JSON.stringify(unset[k2])) continue
+        merged[k2] = entry[k2]
+      }
       merged.id = entry.id
+      merged.kind = merged.action ? "action" : (merged.target ? "link" : "menu")
       nextItems[entry.id] = merged
     }
   }
@@ -126,9 +133,8 @@ function mergeMenuSources(defaultItems, userItems, rootLabel) {
 // assign in one go. They must never write into the maps they are handed: those
 // live in QML `var` properties, and an in-place write into such an object is
 // occasionally dropped by the engine — the key lands with an undefined value.
-// A lost write used to leave an id in itemOrder with no item behind it, and
-// the next merge then kept that orphan and appended a second row for the same
-// app, so the launcher listed it twice (and again on every later rescan).
+// A lost write leaves an id in itemOrder with no item behind it, and the next
+// merge would keep that orphan and append a second row for the same app.
 
 // Swaps every app row for the current set. Rows keep the order they arrive in;
 // ids already claimed (including duplicate desktop ids) are listed once.
@@ -496,7 +502,7 @@ var GUARD_READERS = [
   "kaizian-layout dock visibility",
   "kaizian-region",
   "kaizian-shell notifications isDnd",
-  "hyprchroma icons status",
+  "kaizian-theme-sync icons status",
   "kaizian-toggle-nightlight --status",
   "nmcli radio wifi"
 ]
@@ -619,7 +625,7 @@ function guardScript(items) {
 // bare call, such as a second command or a shell-expanded payload, is left to
 // bash.
 function summonAction(action) {
-  var match = /^(?:kaizian|omarchy)-shell shell summon ([A-Za-z0-9._-]+)(?: '([^']*)')?$/.exec(String(action || ""))
+  var match = /^kaizian-shell shell summon ([A-Za-z0-9._-]+)(?: '([^']*)')?$/.exec(String(action || ""))
   if (!match) return null
   return { id: match[1], payload: match[2] || "{}" }
 }

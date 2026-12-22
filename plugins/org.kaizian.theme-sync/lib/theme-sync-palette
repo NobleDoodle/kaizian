@@ -1,0 +1,82 @@
+#!/usr/bin/python3 -I
+"""The active Kaizian theme's palette, from Kaizian's own resolver (kaizian theme
+color --all), which keeps its alias cascade, derived shades and mode detection,
+instead of approximating them here.
+"""
+import os
+import re
+import subprocess
+import sys
+
+# The shared module sits beside this file, installed or in the source tree; -I keeps
+# this file's folder off sys.path, so it is put there.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from safe_io import trusted_path  # noqa: E402
+
+os.environ["PATH"] = trusted_path()
+
+
+# What the generators read. Every one must resolve to #rrggbb.
+REQUIRED = (
+    "background", "dark_background", "darker_background", "lighter_background",
+    "foreground", "dark_foreground", "light_foreground", "bright_foreground",
+    "selection", "selection_foreground", "accent", "muted",
+    "red", "bright_red", "green", "bright_green",
+    "yellow", "bright_yellow", "blue", "magenta",
+)
+HEX = re.compile(r"\A#[0-9A-Fa-f]{6}\Z")
+
+
+def resolve() -> dict:
+    """One run of Kaizian's resolver for the whole palette: asking key by key
+    ran its parser and color mixing once per key, about nine times slower."""
+    result = subprocess.run(["kaizian", "theme", "color", "--all"],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit("theme-sync-palette: kaizian could not resolve a palette")
+    values = {}
+    for line in result.stdout.splitlines():
+        key, _, value = line.partition("\t")
+        if key:
+            values[key.strip()] = value.strip()
+    missing = [key for key in REQUIRED if not HEX.match(values.get(key, ""))]
+    if missing:
+        raise SystemExit(
+            f"theme-sync-palette: kaizian has no usable {', '.join(missing)}")
+    resolved = {key: values[key] for key in REQUIRED}
+    resolved["mode"] = "light" if values.get("mode", "").lower() == "light" else "dark"
+    return resolved
+
+
+def theme_name() -> str:
+    """The theme's name, which identifies the palette for change detection."""
+    result = subprocess.run(["kaizian", "theme", "current"], capture_output=True, text=True)
+    return result.stdout.strip() or "kaizian"
+
+
+def main() -> int:
+    argument = sys.argv[1] if len(sys.argv) > 1 else ""
+    if argument == "--all":
+        for key, value in sorted(resolve().items()):
+            print(f"{key}\t{value}")
+        return 0
+    if argument == "--for-sync":
+        # --all and the theme's name in one start, for the sync.
+        for key, value in sorted(resolve().items()):
+            print(f"{key}\t{value}")
+        print(f"source_id\t{theme_name()}")
+        return 0
+    if not argument or argument.startswith("-"):
+        print("Usage: theme-sync-palette (--all | --for-sync | <key>)", file=sys.stderr)
+        return 2
+    value = resolve().get(argument)
+    if value is None:
+        print(f"theme-sync-palette: no such key: {argument}", file=sys.stderr)
+        return 1
+    print(value)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
