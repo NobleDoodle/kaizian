@@ -35,9 +35,9 @@ import re
 import sys
 from pathlib import Path
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   Stats,
   base_record,
@@ -204,7 +204,7 @@ HARNESSES = ("hermes", "kimi", "qwen", "vibe")
 
 
 def harness(name):
-  path = os.path.join(os.environ["KAIZIAN_PATH"], "bin", f"kaizian-agent-usage-{name}")
+  path = os.path.join(os.path.dirname(os.path.realpath(__file__)), f"kaizian-agent-usage-{name}")
   loader = importlib.machinery.SourceFileLoader(f"kaizian_agent_usage_{name}", path)
   module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
   loader.exec_module(module)

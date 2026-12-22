@@ -147,6 +147,14 @@ class Collectors(unittest.TestCase):
         self.assertRegex(record["usageStatusText"], "unavailable")
         self.assertNotEqual(record["usageStatusText"], self.records[name].get("usageStatusText"))
 
+  def test_without_kaizian_path_the_library_is_still_found(self) -> None:
+    for name in ("zai", "local"):
+      with self.subTest(name):
+        run = subprocess.run(["python3", "-B", str(BIN / f"kaizian-agent-usage-{name}")], capture_output=True, text=True,
+                             env={"HOME": str(self.home), "PATH": "/usr/bin:/bin"})
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["modelUsage"], self.records[name]["modelUsage"])
+
 
 if __name__ == "__main__":
   unittest.main()
