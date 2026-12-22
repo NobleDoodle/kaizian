@@ -12,8 +12,7 @@ import "../core/Rows.js" as Rows
 import "../core/Schema.js" as Schema
 import "FontScale.js" as FontScale
 
-// Kaizian 4.0.x dropped qs.Ui.OverlayWindow; this is the same full-screen
-// overlay layer the shell's own emoji picker uses.
+// A full-screen overlay layer, as the shell's own emoji picker uses.
 PanelWindow {
   id: window
 
