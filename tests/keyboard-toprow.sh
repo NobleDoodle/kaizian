@@ -49,8 +49,8 @@ is "fnkeys sets hid_apple's live mode" 2 "$(cat "$m/sys/hid_apple/parameters/fnm
 grep -qx 'options hid_apple fnmode=2' "$m/modprobe.d/kaizian-toprow.conf" && r=yes || r=no
 is "and the boot option" yes "$r"
 is "a loaded HID driver rebuilds the boot image" rebuilt "$(cat "$work/rebuilds")"
-[[ -e $m/rebuild-pending ]] && r=owed || r=done
-is "and the rebuild is no longer owed" done "$r"
+[[ -e $m/rebuild-pending ]] && r=owed || r=cleared
+is "and the rebuild is no longer owed" cleared "$r"
 is "now it reads fnkeys" fnkeys "$(run "$m")"
 is "asking again changes nothing" "The top row already sends F1-F12 by default." "$(run "$m" fnkeys)"
 
