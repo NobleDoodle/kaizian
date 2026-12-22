@@ -8,6 +8,7 @@ import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
 import "SwitcherModel.js" as SwitcherModel
+import "WindowModel.js" as WindowModel
 
 // Alt-Tab: a grid of live window previews for every window the user has (all
 // workspaces, all monitors, the minimized ones), most recently used first.
@@ -200,7 +201,7 @@ Item {
       stableId: SwitcherModel.stableId(toplevel),
       address: SwitcherModel.address(toplevel),
       appName: appName || SwitcherModel.classLabel(data.class || data.initialClass),
-      displayTitle: SwitcherModel.shortenedTitle(
+      displayTitle: WindowModel.shortenedTitle(
         String(toplevel.title || data.title || appName || ""), 96),
       iconSource: root.resolveIcon(iconName),
       placeLabel: root.placeLabel(toplevel),

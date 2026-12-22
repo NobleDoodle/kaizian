@@ -735,10 +735,14 @@ function spaceCardIndexAt(x, y, count, cardWidth, cardHeight, cardSpacing) {
 }
 
 
+// Counted in code points, so an emoji or another character outside the BMP is
+// never split in two.
 function shortenedTitle(value, limit) {
   var text = String(value || "").replace(/\s+/g, " ").trim()
   var maximum = Math.max(1, numberOr(limit, 80))
-  return text.length <= maximum ? text : text.slice(0, maximum - 1) + "…"
+  var characters = Array.from(text)
+  return characters.length <= maximum ? text
+    : characters.slice(0, maximum - 1).join("") + "…"
 }
 
 // Arrow-key movement over the tiled layout: the nearest window whose centre

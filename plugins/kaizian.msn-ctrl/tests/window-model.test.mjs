@@ -344,6 +344,11 @@ test("normalizes titles without breaking short labels", () => {
   assert.equal(model.shortenedTitle("A very long window title", 10), "A very lo…")
 })
 
+test("titles are shortened by code point, never splitting an emoji", () => {
+  assert.equal(model.shortenedTitle("😀😀😀", 2), "😀…")
+  assert.equal(model.shortenedTitle("😀😀", 2), "😀😀")
+})
+
 test("arrow keys move through the tiled layout by geometry", () => {
   // Dwindle: a wide left window, the right half split top and bottom, and the
   // bottom split again into left and right.
