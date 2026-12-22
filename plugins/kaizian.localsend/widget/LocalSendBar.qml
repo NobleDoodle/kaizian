@@ -237,7 +237,7 @@ Panel {
     if (!transfer) return ""
     var direction = String(transfer.direction || "") === "incoming" ? "From " : "To "
     var alias = transfer.peer ? String(transfer.peer.alias || "Unknown device") : "Unknown device"
-    return direction + alias + "  ·  " + (localsend ? localsend.formatBytes(transfer.totalBytes) : "")
+    return direction + alias + "  ·  " + Numbers.formatBytes(transfer.totalBytes)
   }
 
   function transferProgress(transfer) {
@@ -576,7 +576,7 @@ Panel {
                     var files = request.files instanceof Array ? request.files.length : 0
                     return request.messagePreview !== null && request.messagePreview !== undefined
                       ? "Wants to share clipboard text"
-                      : files + (files === 1 ? " file" : " files") + "  ·  " + root.localsend.formatBytes(request.totalBytes)
+                      : files + (files === 1 ? " file" : " files") + "  ·  " + Numbers.formatBytes(request.totalBytes)
                   }
                   color: root.muted
                   font.family: root.fontFamily

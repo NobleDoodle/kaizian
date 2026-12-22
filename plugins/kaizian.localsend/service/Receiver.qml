@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.Commons
 
 Item {
   id: root
@@ -112,19 +113,6 @@ Item {
       .replace(/\s+/g, " ")
       .trim()
       .substring(0, 120)
-  }
-
-  function formatBytes(value) {
-    var bytes = Number(value || 0)
-    if (!isFinite(bytes) || bytes < 0) bytes = 0
-    var units = ["B", "KB", "MB", "GB", "TB"]
-    var index = 0
-    while (bytes >= 1024 && index < units.length - 1) {
-      bytes /= 1024
-      index++
-    }
-    var precision = index === 0 ? 0 : (bytes >= 10 ? 1 : 2)
-    return bytes.toFixed(precision) + " " + units[index]
   }
 
   function baseName(path) {
@@ -506,7 +494,7 @@ Item {
     var count = request.files instanceof Array ? request.files.length : 0
     var body = request.messagePreview !== null && request.messagePreview !== undefined
       ? "Clipboard text from " + sender
-      : formatBytes(request.totalBytes) + " in " + count + (count === 1 ? " file" : " files") + " from " + sender
+      : Numbers.formatBytes(request.totalBytes) + " in " + count + (count === 1 ? " file" : " files") + " from " + sender
     Quickshell.execDetached([
       "kaizian-notification-send",
       "--app-name", "LocalSend",
