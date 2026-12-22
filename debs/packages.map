@@ -170,6 +170,8 @@ kaizian-desktop  /etc/cups/kaizian-cups-browsed.conf
 kaizian-desktop  /etc/systemd/system/greetd.service
 kaizian-desktop  /etc/systemd/system/kaizian-art.service
 kaizian-desktop  /etc/systemd/**
+kaizian-desktop  /etc/udev
+kaizian-desktop  /etc/udev/rules.d
 kaizian-desktop  /etc/udev/rules.d/62-shure-mv7plus.rules
 kaizian-desktop  /usr/share/nautilus-python
 kaizian-desktop  /usr/share/nautilus-python/extensions
