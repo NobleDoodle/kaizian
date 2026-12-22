@@ -1,0 +1,63 @@
+#!/bin/bash
+# Loads the lock screen service in Quickshell on a headless sway and prints
+# its LOCKSCREEN_OFFSCREEN lines (shell.qml). Everything is a scratch copy:
+# HOME, XDG folders and the runtime dir are new, so the compositor's socket
+# and Quickshell's IPC live only there; X, D-Bus and Hyprland are unset; and
+# PATH holds only harmless tools plus recorders for the commands the service
+# would send to the desktop (hyprctl, notify-send, kaizian-*), so nothing
+# reaches the session this runs in. Quickshell resolves a Process' bare
+# command with its own PATH, which is this one.
+#   tests/offscreen/run.sh [log]
+set -u
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+plugin=$(cd -- "$here/../.." && pwd)
+repo=$(cd -- "$plugin/../.." && pwd)
+quickshell=$(command -v quickshell || command -v qs) || { echo "offscreen: quickshell not found" >&2; exit 77; }
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/home/.config/kaizian" "$tmp/home/.local/state/kaizian" "$tmp/runtime" "$tmp/bin" "$tmp/root"
+chmod 700 "$tmp/home" "$tmp/runtime"
+
+for tool in bash sh env cat head tail cut tr sed awk grep find ls stat readlink realpath dirname basename \
+            mkdir mktemp rm mv cp ln chmod touch date sleep uname id printf echo test true false sort uniq \
+            wc tee jq python3 timeout setpriv stdbuf od base64 sha256sum xargs comm; do
+  path=$(command -v "$tool") && ln -s "$path" "$tmp/bin/$tool"
+done
+for cmd in hyprctl notify-send kaizian-shell kaizian-system kaizian-file-select kaizian-launch-editor \
+           kaizian-theme-bg-set kaizian-theme-color kaizian-pkg-add udevadm systemctl loginctl pkexec sudo \
+           fprintd-list brightnessctl wlr-randr magick ffmpeg ffprobe xdg-open; do
+  printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\nexit 1\n' "$cmd" "$tmp" > "$tmp/bin/$cmd"
+  chmod +x "$tmp/bin/$cmd"
+done
+
+ln -s "$repo/base/shell/Commons" "$tmp/root/Commons"
+ln -s "$repo/base/shell/Ui" "$tmp/root/Ui"
+ln -s "$plugin" "$tmp/root/plugin"
+cp "$here/shell.qml" "$tmp/root/shell.qml"
+
+sway=$(command -v sway) || { echo "offscreen: sway not found" >&2; exit 77; }
+scene=(env -i PATH="$tmp/bin" HOME="$tmp/home" USER="${USER:-tester}" LANG=C.UTF-8
+  XDG_CONFIG_HOME="$tmp/home/.config" XDG_STATE_HOME="$tmp/home/.local/state"
+  XDG_DATA_HOME="$tmp/home/.local/share" XDG_CACHE_HOME="$tmp/home/.cache" XDG_RUNTIME_DIR="$tmp/runtime")
+: > "$tmp/sway.conf"
+"${scene[@]}" WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
+  timeout -k 5 60 "$sway" -c "$tmp/sway.conf" > "$tmp/sway.log" 2>&1 &
+sway_pid=$!
+trap 'kill "$sway_pid" 2>/dev/null; wait "$sway_pid" 2>/dev/null; rm -rf "$tmp"' EXIT
+socket=""
+for _ in $(seq 50); do
+  for s in "$tmp"/runtime/wayland-*; do
+    [[ -S $s ]] && socket=${s##*/}
+  done
+  [[ -n $socket ]] && break
+  sleep 0.1
+done
+[[ -n $socket ]] || { cat "$tmp/sway.log"; echo "offscreen: headless sway did not start" >&2; exit 1; }
+
+"${scene[@]}" WAYLAND_DISPLAY="$socket" QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1 \
+  KAIZIAN_PATH="$repo/base" timeout -k 5 30 "$quickshell" -p "$tmp/root/shell.qml" --no-color > "$tmp/log" 2>&1
+status=$?
+cat "$tmp/log"
+[[ -f $tmp/calls ]] && sed 's/^/LOCKSCREEN_OFFSCREEN_CALL /' "$tmp/calls"
+grep -q "LOCKSCREEN_OFFSCREEN done" "$tmp/log" || { echo "offscreen: the service did not come up (status $status)" >&2; exit 1; }
