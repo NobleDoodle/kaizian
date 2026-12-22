@@ -4,7 +4,7 @@
 # stand-ins, so nothing on this machine is read, launched or changed.
 set -u
 APP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-T=$(mktemp -d) || exit 1
+T=$(mktemp -d -t kz-apps.XXXXXX) || exit 1
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T"/{bin,home,run,tmp,pam.d,kaizian/default/kaizian}
 chmod 700 "$T/run"

@@ -4,7 +4,7 @@
 set -u
 APP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 TREE=$(cd "$APP/../.." && pwd)
-T=$(mktemp -d) || exit 1
+T=$(mktemp -d -t kz-apps.XXXXXX) || exit 1
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T"/{bin,home}
 fails=0 count=0

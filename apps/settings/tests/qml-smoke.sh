@@ -8,7 +8,7 @@ set -u
 APP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 TREE=$(cd "$APP/../.." && pwd)
 command -v sway >/dev/null && command -v qs >/dev/null || { echo "skip  sway and qs are needed"; exit 0; }
-T=$(mktemp -d) || exit 1
+T=$(mktemp -d -t kz-apps.XXXXXX) || exit 1
 pids=()
 finish() {
   local p
