@@ -1,44 +1,11 @@
 #!/usr/bin/env bash
 
-# Commands are resolved from a fixed, verified set of directories rather than
-# from whatever PATH was inherited. Most of these scripts run unattended --
-# from the shell service and from theme hooks -- so a directory someone else
-# can write to appearing earlier in PATH would hand them every command run
-# here; the installer and uninstaller pin it for the same reason even though
-# a person starts those.
-# /usr/local/bin and /usr/local/sbin are not in the set -- nothing this plugin
-# invokes lives there, and they are the entries most often left group-writable
-# on a real machine -- and /bin, /sbin and /usr/sbin are usrmerge symlinks to
-# /usr/bin that add nothing. What is left is checked to be root-owned and
-# unwritable by anyone else rather than assumed to be. /usr/bin/stat is named
-# absolutely because it is the trust root the check is anchored to: if it
-# cannot be trusted, nothing here can be.
-hyprchroma_trusted_path() {
-  local directory owner mode trusted="" unmapped="" overflow inside count
-  # The overflow uid stands in for an owner this namespace does not map --
-  # root's /usr, under systemd's sandboxing. Where it is mapped, as in the host
-  # namespace, it is the nobody account, and trusted with nothing.
-  if [[ -r /proc/self/uid_map ]] && overflow=$(</proc/sys/kernel/overflowuid); then
-    unmapped=$overflow
-    while read -r inside _ count; do
-      (( overflow >= inside && overflow < inside + count )) && unmapped=""
-    done < /proc/self/uid_map
-  fi
-  for directory in /usr/bin /usr/share/kaizian/bin; do
-    [[ -d $directory ]] || continue
-    read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
-    # Root, or an owner not mapped into this namespace: under systemd's
-    # sandboxing /usr reports the overflow uid rather than root.
-    [[ $owner == 0 || ( -n $unmapped && $owner == "$unmapped" ) ]] || continue
-    (( (8#$mode & 8#022) == 0 )) || continue
-    trusted="${trusted:+$trusted:}$directory"
-  done
-  # With stat itself unavailable there is nothing to validate against, so fall
-  # back to the same fixed identities rather than to the inherited PATH.
-  printf '%s' "${trusted:-/usr/bin:/usr/share/kaizian/bin}"
-}
-PATH=$(hyprchroma_trusted_path)
+# Commands come only from root-owned directories (common.sh: trusted_path).
+# shellcheck source=../../lib/common.sh
+. /usr/lib/hyprchroma/common.sh || exit 0
+PATH=$(trusted_path)
 export PATH
+
 # A theme change is synchronized by the running service, inside its unit's
 # sandbox (no new privileges, unix sockets only, its system-call filter),
 # rather than here in kaizian-theme-set's process tree, which has none of
@@ -50,16 +17,16 @@ export PATH
 SERVICE=hyprchromad.service
 HANDOFF="${XDG_RUNTIME_DIR:-}/hyprchroma-handoff"
 
-# The watcher's pid and start time, the requests it has received, how many of
-# them its last finished sync covered, and that sync's exit status. Read only
-# as this user's own regular file (a FIFO would block), and only as numbers.
+# The watcher's handoff file: its pid, start time, the requests it has received,
+# how many its last sync covered and that sync's status. Only the pid is used
+# here. Read only as this user's own regular file (a FIFO would block), and only
+# as numbers.
 read_handoff() {
   local line
   [[ -n ${XDG_RUNTIME_DIR:-} && -f $HANDOFF && ! -L $HANDOFF && -O $HANDOFF ]] || return 1
   IFS= read -r -n 128 line <"$HANDOFF" || return 1
-  [[ $line =~ ^([1-9][0-9]{0,9})\ ([0-9]{1,20})\ ([0-9]{1,15})\ ([0-9]{1,15})\ ([0-9]{1,3})$ ]] || return 1
-  handoff_pid=${BASH_REMATCH[1]} handoff_started=${BASH_REMATCH[2]} handoff_requested=${BASH_REMATCH[3]}
-  handoff_done=${BASH_REMATCH[4]} handoff_status=${BASH_REMATCH[5]}
+  [[ $line =~ ^([1-9][0-9]{0,9})\ [0-9]{1,20}\ [0-9]{1,15}\ [0-9]{1,15}\ [0-9]{1,3}$ ]] || return 1
+  handoff_pid=${BASH_REMATCH[1]}
 }
 
 hand_off() {
@@ -77,10 +44,10 @@ hand_off() {
   exit 0
 }
 
-# Kaizian 4.6 sets GTK's icon theme to plain Adwaita at every theme change,
-# just before this hook runs. Icons puts its own back, but only when the sync
-# it starts is done, seconds later, and GTK apps showed stock Adwaita folders
-# until then. The name goes back here at once; the sync redraws the folders in
+# kaizian-theme-set-gnome sets GTK's icon theme to plain Adwaita at every
+# theme change, just before this hook runs. Icons puts its own back, but only when
+# the sync it starts is done, seconds later, and GTK apps would show stock
+# Adwaita folders until then. The name goes back here at once; the sync redraws the folders in
 # the new theme's colors and has running apps repaint them after. Only where
 # Icons is on and its theme exists, so nothing else is ever named.
 restore_icon_theme() {

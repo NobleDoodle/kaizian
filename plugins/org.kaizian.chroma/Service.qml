@@ -4,9 +4,9 @@ import Quickshell.Io
 
 // Theme Sync has no bar icon: its options and the list of apps still on the
 // old theme are in Settings > Appearance > Theme Sync, and after a theme
-// change a notification offers to restart those apps. This service keeps the
-// org.kaizian.chroma IPC names, so keys bound to them in bindings.lua still
-// work: each one runs hyprchroma, or opens that Settings page.
+// change a notification offers to restart those apps. This service gives keys
+// of the user's own its IPC (README: Global Keybindings): each function runs
+// hyprchroma, or opens that Settings page.
 Item {
   id: root
   visible: false
@@ -33,16 +33,9 @@ Item {
     // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
     Component.onDestruction: enabled = false
     target: "org.kaizian.chroma"
-    // There is no panel any more: opening Theme Sync opens its Settings page.
     function open(): void { root.openSettings() }
-    function show(): void { root.openSettings() }
-    function toggle(): void { root.openSettings() }
-    function openPanel(): void { root.openSettings() }
-    function close(): void {}
-    function hide(): void {}
 
     function toggleGtk(): void { root.toggleTarget("gtk") }
-    function toggleQtKde(): void { root.toggleTarget("qt-kde") }
     function toggleDarkReader(): void { root.toggleTarget("dark-reader") }
     function togglePear(): void { root.toggleTarget("pear") }
     function toggleThunderbird(): void { root.toggleTarget("thunderbird") }
