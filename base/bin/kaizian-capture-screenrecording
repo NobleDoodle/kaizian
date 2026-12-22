@@ -217,7 +217,7 @@ screenrecording_needs_cpu_encoder() {
 # Echoes "monitor:NAME" when the selection matches an entire monitor (prefer
 # -w <monitor> over a region capture — same kms backend, but no scaling math
 # and full native res), otherwise "region:WxH+X+Y". Returns non-zero if the
-# user cancelled the picker.
+# user canceled the picker.
 select_capture_target() {
   local target
   target=$(kaizian-capture-region smart --match-monitor) || return 1
@@ -643,7 +643,7 @@ fi
       select_recorder && { (( RECORDER_VERIFIED )) || kaizian-capture-screenrecording-process "${RECORDER[@]}"; }
     fi
   else
-    # A start still in its picker or waiting on its recorder is cancelled, not
+    # A start still in its picker or waiting on its recorder is canceled, not
     # queued behind: that toggle would otherwise begin another recording.
     # The start reads CANCEL_FILE only after it removes STARTING_FILE, so a
     # request left while STARTING_FILE stands is always seen. One that finds it
@@ -670,7 +670,7 @@ fi
       echo $$ >"$STARTING_FILE"
       if start_screenrecording; then
         rm -f "$STARTING_FILE"
-        # Cancelled while the recording was being saved as started.
+        # Canceled while the recording was being saved as started.
         if start_cancelled; then
           end_launched_recorder "$(<"$REC_PID_FILE")"
           wf_audio_cleanup

@@ -3,6 +3,7 @@
 # kaizian:summary=Show or set how dates, times, numbers and units are written
 # kaizian:args=[<code>|list|default]
 # kaizian:examples=kaizian region formats | kaizian region formats en-DK | kaizian region formats default | kaizian region formats list
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
@@ -71,7 +72,7 @@ set_region() {
   fi
   name=$(name_for "$code")
 
-  # Written only once the locale exists, so a cancelled password prompt
+  # Written only once the locale exists, so a canceled password prompt
   # cannot point the formats at a locale the system doesn't have.
   generate_locale "$code" "$locale"
 

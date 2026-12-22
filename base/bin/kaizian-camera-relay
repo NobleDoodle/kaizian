@@ -34,7 +34,7 @@ if [[ ${1:-} == "--wait-ready" ]]; then
   # and must not stall audio startup at login if the relay fails to open.
   for ((i = 0; i < 15; i++)); do
     if node="$(find_loopback_node)"; then
-      if v4l2-ctl -d "$dev_dir/$node" --info 2>/dev/null | grep -q "Video Capture"; then
+      if grep -q "Video Capture" < <(v4l2-ctl -d "$dev_dir/$node" --info 2>/dev/null); then
         exit 0
       fi
     fi

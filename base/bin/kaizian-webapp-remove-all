@@ -4,34 +4,21 @@
 
 set -e
 
-APP_DIR="${1:-$HOME/.local/share/applications}"
-ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
-OLD_ICON_DIR="$HOME/.local/share/applications/icons"
+DESKTOP_DIR="$HOME/.local/share/applications"
 
-echo "Scanning for web apps in $APP_DIR..."
+# kaizian-webapp-install's launchers open a web app; each goes as
+# kaizian-webapp-remove takes it, with its icon.
+mapfile -d '' web_apps < <(find "$DESKTOP_DIR" -maxdepth 1 -name '*.desktop' -exec grep -lZ '^Exec=.*kaizian-launch-webapp' {} + 2>/dev/null)
 
-webapp_desktop_files=()
-while IFS= read -r -d '' file; do
-  if grep -q "Exec=kaizian-launch-webapp\|Exec=omarchy-webapp-handler" "$file" 2>/dev/null; then
-    webapp_desktop_files+=("$file")
-  fi
-done < <(find "$APP_DIR" -maxdepth 1 -name "*.desktop" -print0 2>/dev/null)
-
-if (( ${#webapp_desktop_files[@]} == 0 )); then
+if (( ${#web_apps[@]} == 0 )); then
   echo "No web apps found."
   exit 0
 fi
 
-for file in "${webapp_desktop_files[@]}"; do
-  app_name=$(basename "$file" .desktop)
-  icon_name=$(printf '%s\n' "$app_name" | tr '[:upper:]' '[:lower:]' | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//')
+for file in "${web_apps[@]}"; do
+  app_name=$(basename -- "$file" .desktop)
   echo "Removing web app: $app_name"
-  rm -f "$file"
-  rm -f "$ICON_DIR/$icon_name.png" "$ICON_DIR/$app_name.png" "$OLD_ICON_DIR/$app_name.png"
+  KAIZIAN_REMOVE_NOTIFY=false kaizian-webapp-remove "$app_name"
 done
-
-if kaizian-cmd-present update-desktop-database; then
-  update-desktop-database "$APP_DIR" &>/dev/null || true
-fi
 
 echo "Web apps removed successfully."

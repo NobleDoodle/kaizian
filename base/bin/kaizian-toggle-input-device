@@ -4,6 +4,11 @@
 # kaizian:args=<touchpad|touchscreen> [on|off|toggle|cycle]
 # kaizian:hidden=true
 
+set -uo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 KIND="${1:-}"
 ACTION="${2:-toggle}"
 
@@ -42,10 +47,7 @@ require_device() {
 }
 
 apply_device() {
-  local enabled=$1
-  local quoted=${device//\\/\\\\}
-  quoted=${quoted//\"/\\\"}
-  hyprctl eval "hl.device({ name = \"$quoted\", enabled = $enabled })" >/dev/null
+  hypr_eval "hl.device({ name = $(lua_quote "$device"), enabled = $1 })"
 }
 
 enable() {

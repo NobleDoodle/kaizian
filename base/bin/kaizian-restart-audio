@@ -2,6 +2,15 @@
 
 # kaizian:summary=Restart audio services and recover stuck USB audio devices.
 # kaizian:examples=kaizian restart audio | kaizian-restart-audio
+# kaizian:requires-sudo=true
+
+set -uo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
+# /proc and /sys; tests put them elsewhere (never as root).
+((EUID == 0)) || ROOT=${KAIZIAN_ROOT:-}
 
 services=(wireplumber.service pipewire.service pipewire-pulse.service)
 
@@ -28,9 +37,9 @@ usb_device_for_card() {
   local card="$1"
   local path
 
-  path=$(readlink -f "/sys/class/sound/card$card" 2>/dev/null) || return 1
+  path=$(readlink -f "${ROOT:-}/sys/class/sound/card$card" 2>/dev/null) || return 1
 
-  while [[ $path != "/" ]]; do
+  while [[ $path != "${ROOT:-}" && $path != "/" ]]; do
     if [[ -f $path/idVendor && -f $path/idProduct && -f $path/busnum && -f $path/devnum ]]; then
       basename "$path"
       return 0
@@ -61,7 +70,7 @@ audio_process_blocked_on_usb() {
   local name
   local wchan
 
-  for pid in /proc/[0-9]*; do
+  for pid in "${ROOT:-}"/proc/[0-9]*; do
     [[ -r $pid/comm && -r $pid/wchan ]] || continue
 
     name=$(cat "$pid/comm" 2>/dev/null || true)
@@ -80,7 +89,7 @@ usb_audio_devices() {
   local devices=()
   local unique
 
-  for card in /sys/class/sound/card*; do
+  for card in "${ROOT:-}"/sys/class/sound/card*; do
     [[ -e $card && $card =~ /card([0-9]+)$ ]] || continue
 
     device=$(usb_device_for_card "${BASH_REMATCH[1]}" || true)
@@ -120,16 +129,16 @@ stuck_usb_audio_devices() {
   local devices=()
   local unique
 
-  for status in /proc/asound/card*/pcm*p/sub*/status; do
+  for status in "${ROOT:-}"/proc/asound/card*/pcm*p/sub*/status; do
     [[ -e $status ]] || continue
 
     state=$(awk '/^state:/ { print $2; exit }' "$status")
     [[ $state == "SETUP" ]] || continue
 
     owner_pid=$(awk '/^owner_pid[[:space:]]*:/ { print $3; exit }' "$status")
-    [[ -n $owner_pid && -r /proc/$owner_pid/comm ]] || continue
+    [[ -n $owner_pid && -r ${ROOT:-}/proc/$owner_pid/comm ]] || continue
 
-    owner_name=$(cat "/proc/$owner_pid/comm" 2>/dev/null || true)
+    owner_name=$(cat "${ROOT:-}/proc/$owner_pid/comm" 2>/dev/null || true)
     [[ $owner_name == "wireplumber" || $owner_name == "pipewire" ]] || continue
     [[ $status =~ /card([0-9]+)/ ]] || continue
 
@@ -144,7 +153,7 @@ stuck_usb_audio_devices() {
 
 reset_usb_audio_device() {
   local device="$1"
-  local sysfs="/sys/bus/usb/devices/$device"
+  local sysfs="${ROOT:-}/sys/bus/usb/devices/$device"
   local busnum
   local devnum
   local bus_device
@@ -164,7 +173,8 @@ reset_usb_audio_device() {
 
   echo -e "\nResetting stuck USB audio device: $product ($bus_device)..."
 
-  if timeout 25s sudo usbreset "$bus_device"; then
+  # From the menu it runs in a terminal, which carries sudo's prompt.
+  if run_privileged timeout 25s usbreset "$bus_device"; then
     return 0
   fi
 
