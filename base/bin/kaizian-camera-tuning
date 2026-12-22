@@ -123,7 +123,7 @@ load_overrides() {
 
 pipewire_source_present() {
   local label="$1"
-  wpctl status 2>/dev/null | awk '/Video/,/Settings/' | grep -Fq "$label (V4L2)"
+  grep -Fq "$label (V4L2)" < <(wpctl status 2>/dev/null | awk '/Video/,/Settings/')
 }
 
 render_env() {

@@ -1462,6 +1462,7 @@ To stop: kaizian-windows-vm stop"
   fi
   # If scale is less than 130%, don't set any scale (use default 100)
 
+  # shellcheck disable=SC2054  # the commas are FreeRDP's own option separators
   RDP_ARGS=(
     "/u:$WIN_USER"
     "/p:$WIN_PASS"

@@ -177,7 +177,7 @@ watch_logind_events() {
           "The name org.freedesktop.login1 is owned by "*)
             backoff=1
             new_owner=${line##* }
-            if (( reconnecting )) || [[ -n $owner && $new_owner != $owner ]]; then
+            if (( reconnecting )) || [[ -n $owner && $new_owner != "$owner" ]]; then
               reconnecting=0
               read_monotonic_seconds
               next_sync=$(( now + BACKSTOP_SECONDS ))

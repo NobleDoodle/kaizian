@@ -125,7 +125,8 @@ warp_point_in() {
 # well as window rects, so a cursor in a gap or over the bar highlights the
 # monitor rather than any window.
 geo_at_cursor() {
-  local pos=$(hyprctl cursorpos)
+  local pos
+  pos=$(hyprctl cursorpos)
   local x=${pos%,*}
   local y=${pos#*, }
 

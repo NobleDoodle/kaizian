@@ -74,7 +74,8 @@ glass() {
   [[ -n $lines ]] || return 0
 
   # A header may carry trailing space or a comment.
-  local header="^$(regex "$section")[[:space:]]*(#.*)?\$"
+  local header
+  header="^$(regex "$section")[[:space:]]*(#.*)?\$"
   if [[ -n $section ]] && grep -qE "$header" "$file"; then
     local block
     block=$(mktemp) || return 1

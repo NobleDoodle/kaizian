@@ -4,6 +4,7 @@
 # kaizian:args=<theme-dir>
 # kaizian:hidden=true
 
+# shellcheck disable=SC2154  # color0 to color15 are set below with printf -v
 set -e
 
 THEME_SOURCE="${1:-}"

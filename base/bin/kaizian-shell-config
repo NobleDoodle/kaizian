@@ -30,6 +30,7 @@ source_file() {
 # bar.layout.{left,centerBegin,center,centerEnd,right} arrays. Every mutation
 # pipes through this. A file without a bar keeps none, so the shell's fallback
 # bar stays.
+# shellcheck disable=SC2034  # read by the commands that source this file
 NORMALIZE='
   def object_or_empty: if type == "object" then . else {} end;
   def array_or_empty: if type == "array" then . else [] end;

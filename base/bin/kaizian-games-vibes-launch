@@ -94,6 +94,7 @@ else
   # window instead of opening a duplicate one. When invoked by an agent inside
   # Studio (KAIZIAN_GAME_VIBES_STUDIO=1), never spawn a second browser window.
   runtime_dir="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/run}"
+  # shellcheck disable=SC2174  # only this folder needs to be private
   mkdir -p -m 700 "$runtime_dir"
   runtime_file="$runtime_dir/kaizian-game-vibes.json"
   if [[ -f $runtime_file && ! -L $runtime_file && -O $runtime_file ]]; then

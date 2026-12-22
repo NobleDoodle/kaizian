@@ -183,7 +183,7 @@ journalctl -f -n 0 -o json \
     [[ $uid =~ ^[0-9]+$ ]] || continue
     ((uid == UID)) || continue
 
-    if [[ $msg_id == $OOMD_KILL_MESSAGE_ID || $msg_id == $OOM_KILL_MESSAGE_ID ]]; then
+    if [[ $msg_id == "$OOMD_KILL_MESSAGE_ID" || $msg_id == "$OOM_KILL_MESSAGE_ID" ]]; then
       # Kernel OOM events can propagate to parent slices; notify only for the
       # killed unit itself.
       [[ $user_unit == *.slice ]] && continue
@@ -195,7 +195,7 @@ journalctl -f -n 0 -o json \
       oom_app=""
       [[ $user_unit != "-" ]] && oom_app=$(oom_app_name "$user_unit")
       oom_survived=0
-      if [[ $msg_id == $OOM_KILL_MESSAGE_ID ]] && oom_unit_survived "$user_unit"; then
+      if [[ $msg_id == "$OOM_KILL_MESSAGE_ID" ]] && oom_unit_survived "$user_unit"; then
         oom_survived=1
       fi
       oom_key="${oom_app:-generic}:$oom_survived"

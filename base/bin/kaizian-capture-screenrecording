@@ -83,6 +83,7 @@ esac
 # --status only answers whether our recording runs, for the bar and the menu, so
 # it needs no recordings directory and never notifies.
 if [[ $STATUS != "true" ]]; then
+  # shellcheck source=/dev/null  # the user's own XDG folder names
   [[ -f ~/.config/user-dirs.dirs ]] && source ~/.config/user-dirs.dirs
   OUTPUT_DIR="${KAIZIAN_SCREENRECORD_DIR:-${XDG_VIDEOS_DIR:-$HOME/Videos}}"
   if [[ ! -d $OUTPUT_DIR ]]; then
@@ -106,7 +107,8 @@ start_webcam_overlay() {
   # Try preferred 16:9 resolutions in order, use first available
   local preferred_resolutions=("640x360" "1280x720" "1920x1080")
   local capture_options=(-framerate 30)
-  local available_formats=$(v4l2-ctl --list-formats-ext -d "$WEBCAM_DEVICE" 2>/dev/null)
+  local available_formats
+  available_formats=$(v4l2-ctl --list-formats-ext -d "$WEBCAM_DEVICE" 2>/dev/null)
 
   for resolution in "${preferred_resolutions[@]}"; do
     if echo "$available_formats" | grep -q "$resolution"; then
@@ -361,6 +363,7 @@ end_launched_recorder() {
   wait "$pid" 2>/dev/null
 }
 
+# shellcheck disable=SC2120  # its log line names any arguments; callers pass none today
 start_screenrecording() {
   # A pid left by a recording that ended without a stop would otherwise hide
   # this one from the toggle until it has started and saved its own.
@@ -398,7 +401,8 @@ start_screenrecording() {
   [[ $WEBCAM == "true" ]] && start_webcam_overlay "$target"
   start_cancelled && return 1
 
-  local filename="$OUTPUT_DIR/screenrecording-$(date +'%Y-%m-%d_%H-%M-%S').mp4"
+  local filename
+  filename="$OUTPUT_DIR/screenrecording-$(date +'%Y-%m-%d_%H-%M-%S').mp4"
   local backend pid=""
 
   for backend in $(recorder_backends); do
@@ -503,7 +507,8 @@ stop_screenrecording() {
     # No recording to finalize or show, as when stopping a recorder this script did not start.
     :
   else
-    local filename=$(cat "$RECORDING_FILE" 2>/dev/null)
+    local filename
+    filename=$(cat "$RECORDING_FILE" 2>/dev/null)
     local preview="$RUNTIME_DIR/kaizian-screenrecord-preview-$$.png"
 
     # Take the preview frame from the raw recording while finalizing runs,

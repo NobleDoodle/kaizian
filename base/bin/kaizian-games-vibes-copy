@@ -29,11 +29,12 @@ else
 fi
 
 if [[ -e $vibes/$name ]]; then
+  # shellcheck disable=SC2088  # the message names the folder as the user knows it
   echo "~/Games/vibes/$name already exists: give the copy another name, like kaizian-games-vibes-copy $game $name-2" >&2
   exit 1
 fi
 
 mkdir -p "$vibes"
-cp -r "$source" "$vibes/$name"
+cp -R "$source" "$vibes/$name"
 chmod -R u+w "$vibes/$name"
 echo "Copied $game to ~/Games/vibes/$name"

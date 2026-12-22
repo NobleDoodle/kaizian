@@ -114,7 +114,7 @@ fast_lookup() {
   [[ -f $catalog ]] || return 1
   while IFS= read -r line; do
     [[ $line == *$needle* ]] || continue
-    if [[ $line =~ ^[[:space:]]*\"([^\"]+)\"[[:space:]]*:[[:space:]]*\"([^\"\\]+)\"[[:space:]]*,?[[:space:]]*$ ]] && [[ ${BASH_REMATCH[1]} == $key ]]; then
+    if [[ $line =~ ^[[:space:]]*\"([^\"]+)\"[[:space:]]*:[[:space:]]*\"([^\"\\]+)\"[[:space:]]*,?[[:space:]]*$ ]] && [[ ${BASH_REMATCH[1]} == "$key" ]]; then
       string=${BASH_REMATCH[2]}
       return 0
     fi
