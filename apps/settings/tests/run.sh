@@ -180,6 +180,35 @@ is "no plugins of the user's: the packaged ones, without an error" '[["c.three",
 mv "$p.away" "$p"; rm -rf "$T/kaizian/plugins"
 om plugin site a.one; is "site opens the repository" "https://github.com/acme/one" "$(launched)"
 
+echo "== Plugins: an update or an add runs detached and leaves its verdict in the cache"
+cached() { om plugin updates-cached | jq -c "$1"; }
+stub kaizian-plugin-update 'echo "fetching"; echo "Updated $1."'
+om plugin update-run a.one
+is "update: the last line, ok, and nothing behind" '[{"ok":true,"message":"Updated a.one."},0,false]' \
+  "$(cached '[(.last["a.one"] | {ok, message}), .results["a.one"], (.running | has("a.one"))]')"
+stub kaizian-plugin-update 'echo "kaizian-plugin-update: a.one has local changes" >&2; exit 1'
+om plugin update-run a.one
+is "update refused: its reason, not ok" '{"ok":false,"message":"kaizian-plugin-update: a.one has local changes"}' \
+  "$(cached '.last["a.one"] | {ok, message}')"
+stub kaizian-plugin-update 'sleep 0.3; echo "b.two is up to date."'
+is "update started: running at once" true "$(om plugin update b.two | jq -c '.running | has("b.two")')"
+for _ in {1..40}; do [[ $(cached '.last["b.two"].ok') == true ]] && break; sleep 0.1; done
+is "and its verdict once it is done" '["b.two is up to date.",false]' "$(cached '[.last["b.two"].message, (.running | has("b.two"))]')"
+stub kaizian-plugin-add 'echo "Cloning"; echo "Added c.three into ~/.config/kaizian/plugins/c.three"; echo "$*" >'"'$T/added'"
+om plugin add-run https://example.com/c/three.git leave
+is "add, left off: the page's own sentence" '[{"ok":true,"message":"Added c.three. It stays off until you switch it on."},null]' \
+  "$(om plugin updates-cached | jq -c '[(.lastAdd | {ok, message}), .adding]')"
+om plugin add-run https://example.com/c/three.git enable
+is "add and switch on: --enable passed" '["Added c.three and switched it on.","https://example.com/c/three.git --yes --enable"]' \
+  "$(om plugin updates-cached | jq -c --arg a "$(cat "$T/added")" '[.lastAdd.message, $a]')"
+stub kaizian-plugin-add 'echo "kaizian-plugin-add: no manifest.json in that repository" >&2; exit 1'
+om plugin add-run https://example.com/c/three.git leave
+is "add refused: the reason without the command's name" '{"ok":false,"message":"no manifest.json in that repository"}' \
+  "$(om plugin updates-cached | jq -c '.lastAdd | {ok, message}')"
+is "add with a sign-in in the address is refused" 1 "$(om plugin add https://me:tok@example.com/x.git >/dev/null 2>&1; echo $?)"
+is "and the cleared verdict is gone" null "$(om plugin add-clear | jq -c .lastAdd)"
+rm -f "$T/bin/kaizian-plugin-update" "$T/bin/kaizian-plugin-add" "$T/added"
+
 echo "== Icon previews"
 # A Reversal of two icons, and Theme Sync's recolored folder for it: the card
 # takes the recolored folder and the rest from the set; without Theme Sync's
