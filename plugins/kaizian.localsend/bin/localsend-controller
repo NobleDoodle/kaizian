@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the LocalSend controller. On Kaizian it is a package (kaizian-localsend-controller),
 # built from controller/ in Kaizian's repository and updated by apt, so nothing is downloaded.
-# LOCALSEND_CONTROLLER_BINARY points at another build (scripts/build-controller's dist/).
+# LOCALSEND_CONTROLLER_BINARY points at another build, such as a local cargo build.
 
 set -euo pipefail
 
