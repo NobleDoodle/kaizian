@@ -11,7 +11,6 @@ kaizian theme current           # Show current theme
 kaizian theme set <name>        # Apply theme ("Rose Pine" and "rose-pine" both work)
 kaizian theme bg next           # Cycle background
 kaizian theme bg set <path>     # Use any image or video as the background
-kaizian theme bg intro <enable|disable>  # Background intros
 kaizian theme install <url>     # Install from git repo
 kaizian theme preview <name>    # Take the preview.png of a theme of your own (in a sandbox, 3 minutes)
 ```

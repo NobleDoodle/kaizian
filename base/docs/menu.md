@@ -9,8 +9,7 @@ never shells out to parse anything, and edits to either file take effect
 without restarting the shell. Rendering and behavior live in
 `shell/plugins/menu/Menu.qml`; the pure logic lives in
 `shell/plugins/menu/MenuModel.js`, which is plain JavaScript that Node can
-also load — the shell tests in `test/shell.d/menu-test.sh` and
-`menu-guards-test.sh` exercise it directly.
+also load (the runner's tests in `plugins/org.kaizian.runner/tests/` load it).
 
 JSONC here means JSON plus comments and trailing commas, stripped by the
 parser rather than a real JSONC grammar: only whole-line `//` comments are

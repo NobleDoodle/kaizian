@@ -16,7 +16,7 @@ The shell is the notification daemon: `shell/plugins/notifications/Service.qml` 
 | `Layout.js` | Pure deck layout: rows in, placements out |
 | `Delivery.js` | Quiet rules, ephemeral rules, bar clearance |
 
-The JS modules also load in Node: `test/shell.d/notifications-test.sh` covers them without a compositor, along with the startup cleanup.
+The JS modules also load in Node: `tests/notifications-deck.test.mjs` covers the deck without a compositor.
 
 ## Decks and the scene clock
 
