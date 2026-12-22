@@ -96,6 +96,7 @@ _kaizian_source_cached_init() {
   if [[ -n $stamp && -s $cache ]]; then
     IFS= read -r first <"$cache" 2>/dev/null || true
     if [[ $first == "$header" ]]; then
+      # shellcheck source=/dev/null
       source "$cache"
       return
     fi
@@ -112,6 +113,7 @@ _kaizian_source_cached_init() {
   if [[ -n $stamp ]] && mkdir -p "$cache_dir" 2>/dev/null; then
     local tmp="$cache.$$"
     if printf '%s\n%s\n' "$header" "$output" >"$tmp" 2>/dev/null && mv -f "$tmp" "$cache" 2>/dev/null; then
+      # shellcheck source=/dev/null
       source "$cache"
       return
     fi
@@ -188,7 +190,7 @@ fi
 
 _kaizian_set_title() {
   local cmd
-  cmd=$(HISTTIMEFORMAT= history 1)
+  cmd=$(HISTTIMEFORMAT='' history 1)
   cmd=${cmd#*[0-9]? }
   cmd=${cmd%%[[:space:]]*}
   printf "%s" "${cmd:+$'\033]2;'"${cmd##*/}"$'\007'}"
