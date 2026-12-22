@@ -51,3 +51,17 @@ test("the menu runs a bare kaizian-shell summon in-process, and leaves anything 
   assert.equal(menu.summonAction("kaizian-shell shell summon kaizian.menu; rm -rf ~"), null)
   assert.equal(menu.summonAction("omarchy-shell shell summon kaizian.menu"), null)
 })
+
+test("Catalog: a catalog file's strings, a lookup with its fallback, a language code", () => {
+  const catalog = loadQmlJs(new URL("../base/shell/Commons/Catalog.js", import.meta.url))
+  assert.deepEqual({ ...catalog.parse('{"a": "A"}') }, { a: "A" })
+  for (const raw of ["", "not json", "[1]", "null", "3"]) assert.deepEqual({ ...catalog.parse(raw) }, {})
+  const strings = { a: "A", empty: "", plural: { one: "one file", other: "%1 files" } }
+  assert.equal(catalog.lookup(strings, "a"), "A")
+  assert.equal(catalog.lookup(strings, "plural"), "%1 files")
+  assert.equal(catalog.lookup(strings, "empty", "Fallback"), "Fallback")
+  assert.equal(catalog.lookup(strings, "missing"), "missing")
+  assert.equal(catalog.languageCode(" da\n"), "da")
+  assert.equal(catalog.languageCode("pt-BR"), "pt-BR")
+  assert.equal(catalog.languageCode("../etc"), "en")
+})

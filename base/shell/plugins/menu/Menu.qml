@@ -347,18 +347,9 @@ Item {
     return root.items[id] || null
   }
 
-  function parseCatalog(raw) {
-    try {
-      var parsed = JSON.parse(raw || "{}")
-      return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : ({})
-    } catch (e) {
-      return ({})
-    }
-  }
 
   function setLanguage(raw) {
-    var code = String(raw || "").trim()
-    if (!/^[a-z]{2,3}(-[A-Za-z]{2})?$/.test(code)) code = "en"
+    var code = Catalog.languageCode(raw)
     if (root.language === code) return
     root.language = code
     menuCatalogFile.reload()
@@ -1434,7 +1425,7 @@ Item {
     path: root.kaizianPath + "/default/i18n/" + root.language + "/menu.json"
     watchChanges: true
     printErrors: false
-    onLoaded: { root.menuCatalog = root.parseCatalog(text()); root.rebuildItemsFromSources(true) }
+    onLoaded: { root.menuCatalog = Catalog.parse(text()); root.rebuildItemsFromSources(true) }
     onLoadFailed: { root.menuCatalog = ({}); root.rebuildItemsFromSources(true) }
     onFileChanged: reload()
   }
