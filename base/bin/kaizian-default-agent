@@ -78,7 +78,7 @@ if [[ -n ${agent_installer:-} ]]; then
   agent_present() { "$agent_installer" --check; }
   agent_install() { "$agent_installer" --now; }
 elif [[ $agent == "pi" ]]; then
-  # Kaizian: Pi installs on demand, from its release.
+  # Pi installs on demand, from its release.
   agent_present() { kaizian-cmd-present pi; }
   agent_install() { kaizian-pkg-add pi-coding-agent; }
 else

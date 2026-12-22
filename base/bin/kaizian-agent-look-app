@@ -4,7 +4,7 @@
 # kaizian:args=[--keys "Down Return"] [--theme <name|dir>] [--language <code>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]
 # kaizian:examples=kaizian agent look app -- ./build/tally | kaizian agent look app --keys "N" -- ./build/tally | kaizian agent look app --theme catppuccin-latte --language ar -- ./build/tally
 
-# An Kaizian app started from the kaizian-make-app scaffold draws itself offscreen
+# A Kaizian app started from the kaizian-make-app scaffold draws itself offscreen
 # when KAIZIAN_LOOK_SCREENSHOT names a file: it presses the keys in
 # KAIZIAN_LOOK_KEYS through its window's Shortcuts, saves the window, and
 # quits. That needs no display, takes no focus, and shows nothing on the
