@@ -54,14 +54,25 @@
   "system.reboot": {
     "label": "Herstarten"
   },
+  "system.firmware": {
+    "label": "Herstart naar BIOS",
+    "description": "Herstart in de UEFI-firmware-instellingen"
+  },
   "system.shutdown": {
     "label": "Afsluiten"
+  },
+  "system.snapshots": {
+    "label": "Momentopnames"
+  },
+  "system.snapshots.restore": {
+    "label": "Deze momentopname herstellen"
   },
   "learn.keybindings": {
     "label": "Sneltoetsen"
   },
   "learn.kaizian": {
-    "label": "Kaizian"
+    "label": "Kaizian",
+    "description": "Sneltoetsen, standaardinstellingen en waar elke instelling staat"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -78,6 +89,10 @@
   "appearance.font": {
     "label": "Lettertype"
   },
+  "appearance.icons": {
+    "label": "Pictogrammen",
+    "title": "Pictogramthema"
+  },
   "appearance.top-bar": {
     "label": "Menubalk"
   },
@@ -93,8 +108,26 @@
   "appearance.top-bar.background": {
     "label": "Balkachtergrond"
   },
+  "appearance.top-bar.background.transparent": {
+    "label": "Transparant",
+    "description": "Geen achtergrond: de achtergrondafbeelding schijnt erdoorheen"
+  },
+  "appearance.top-bar.background.gradient": {
+    "label": "Verloop",
+    "description": "De achtergrond vervaagt van boven naar beneden"
+  },
+  "appearance.top-bar.background.solid": {
+    "label": "Effen",
+    "description": "Eén kleur, geen verloop"
+  },
   "appearance.top-bar.indicators": {
     "label": "Balkindicatoren"
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
+    "label": "Accupercentage tonen"
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "label": "Accupercentage verbergen"
   },
   "appearance.top-bar.indicators.clock": {
     "label": "Klok"
@@ -150,6 +183,15 @@
   "appearance.top-bar.position.right": {
     "label": "Balk rechts"
   },
+  "appearance.windows": {
+    "label": "Vensters"
+  },
+  "appearance.windows.gaps-on": {
+    "label": "Vensterafstand aan"
+  },
+  "appearance.windows.gaps-off": {
+    "label": "Vensterafstand uit"
+  },
   "appearance.windows.corners": {
     "label": "Vensterhoeken"
   },
@@ -162,6 +204,12 @@
   "appearance.windows.corners.rounded": {
     "label": "Ronde hoeken"
   },
+  "appearance.windows.one-window-ratio-on": {
+    "label": "1-vensterverhouding aan"
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "label": "1-vensterverhouding uit"
+  },
   "appearance.workspace-layout": {
     "label": "Werkbladindeling",
     "title": "Standaard werkbladindeling"
@@ -169,14 +217,56 @@
   "appearance.workspace-layout.dwindle": {
     "label": "Tegelen"
   },
-  "appearance.workspace-layout.scrolling": {
-    "label": "Scrollen"
-  },
   "appearance.workspace-layout.floating": {
     "label": "Zwevend"
   },
+  "appearance.workspace-layout.scrolling": {
+    "label": "Scrollen"
+  },
+  "appearance.animations-on": {
+    "label": "Animaties aan"
+  },
+  "appearance.animations-off": {
+    "label": "Animaties uit"
+  },
+  "appearance.blur-on": {
+    "label": "Vervaging aan"
+  },
+  "appearance.blur-off": {
+    "label": "Vervaging uit"
+  },
   "trigger.toggle": {
     "label": "Schakelen"
+  },
+  "trigger.toggle.idle-lock-on": {
+    "label": "Wakker blijven"
+  },
+  "trigger.toggle.idle-lock-off": {
+    "label": "Slaapstand toestaan"
+  },
+  "trigger.toggle.notifications-on": {
+    "label": "Meldingen aan"
+  },
+  "trigger.toggle.notifications-off": {
+    "label": "Meldingen dempen"
+  },
+  "trigger.toggle.nightlight-on": {
+    "label": "Nachtlicht aan"
+  },
+  "trigger.toggle.nightlight-off": {
+    "label": "Nachtlicht uit"
+  },
+  "trigger.toggle.screensaver-on": {
+    "label": "Schermbeveiliging aan"
+  },
+  "trigger.toggle.screensaver-off": {
+    "label": "Schermbeveiliging uit"
+  },
+  "trigger.toggle.crash-capture-on": {
+    "label": "Crashopname aan"
+  },
+  "trigger.toggle.crash-capture-off": {
+    "label": "Crashregistratie uit"
   },
   "trigger.emoji": {
     "label": "Emoji"
@@ -232,6 +322,32 @@
   "trigger.tests": {
     "label": "Snelheidstest"
   },
+  "trigger.hardware.laptop-display-on": {
+    "label": "Laptopscherm aan"
+  },
+  "trigger.hardware.laptop-display-off": {
+    "label": "Laptopscherm uit"
+  },
+  "trigger.hardware.mirror-display-on": {
+    "label": "Spiegelen aan"
+  },
+  "trigger.hardware.mirror-display-off": {
+    "label": "Spiegelen uit"
+  },
+  "trigger.hardware.hybrid-gpu-on": {
+    "label": "dGPU gebruiken",
+    "description": "Hybride dGPU-modus inschakelen"
+  },
+  "trigger.hardware.hybrid-gpu-off": {
+    "label": "iGPU gebruiken",
+    "description": "Alleen geïntegreerde GPU gebruiken"
+  },
+  "trigger.hardware.touchpad-on": {
+    "label": "Touchpad inschakelen"
+  },
+  "trigger.hardware.touchpad-off": {
+    "label": "Touchpad uitschakelen"
+  },
   "trigger.hardware.touchpad-haptics": {
     "label": "Touchpad-haptiek"
   },
@@ -243,6 +359,12 @@
   },
   "trigger.hardware.touchpad-haptics.high": {
     "label": "hoog"
+  },
+  "trigger.hardware.touchscreen-on": {
+    "label": "Touchscreen inschakelen"
+  },
+  "trigger.hardware.touchscreen-off": {
+    "label": "Touchscreen uitschakelen"
   },
   "trigger.reminder.set": {
     "label": "Een instellen"
@@ -271,14 +393,43 @@
   "trigger.tests.disk-speedtest": {
     "label": "Schijfsnelheidstest"
   },
+  "setup.keyboard": {
+    "label": "Toetsenbord"
+  },
+  "setup.keyboard.keybindings": {
+    "label": "Sneltoetsen"
+  },
+  "setup.keyboard.inputs": {
+    "label": "Toetsenbordinvoer"
+  },
+  "setup.keyboard.input-methods": {
+    "label": "Invoermethoden"
+  },
   "setup.input": {
     "label": "Invoer"
+  },
+  "setup.region": {
+    "label": "Regio"
   },
   "setup.region.language": {
     "label": "Taal"
   },
+  "setup.region.formats": {
+    "label": "Opmaak",
+    "description": "Hoe datums, tijden, getallen en eenheden worden geschreven"
+  },
   "setup.region.timezone": {
     "label": "Tijdzone"
+  },
+  "setup.region.edition": {
+    "label": "Editie",
+    "description": "Apps, sneltoetsen en mirrors voor China of wereldwijd"
+  },
+  "setup.region.edition.global": {
+    "label": "Wereldwijd"
+  },
+  "setup.region.edition.cn": {
+    "label": "China"
   },
   "setup.network": {
     "label": "Netwerk"
@@ -295,8 +446,14 @@
   "setup.network.dns.google": {
     "label": "Google"
   },
+  "setup.network.dns.alidns": {
+    "label": "AliDNS"
+  },
   "setup.network.dns.custom": {
     "label": "Aangepast"
+  },
+  "setup.network.hostname": {
+    "label": "Hostnaam"
   },
   "setup.network.qr": {
     "label": "QR-code"
@@ -329,9 +486,15 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
+  "setup.default.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "setup.default.dictation": {
     "label": "Dicteren",
     "title": "Standaarddicteren"
+  },
+  "setup.default.dictation.hex": {
+    "label": "Hex"
   },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"
@@ -356,11 +519,17 @@
     "label": "Editor",
     "title": "Standaardeditor"
   },
+  "setup.default.editor.plain": {
+    "label": "Eenvoudig"
+  },
   "setup.default.editor.neovim": {
     "label": "Neovim"
   },
   "setup.default.editor.vscode": {
     "label": "VSCode"
+  },
+  "setup.default.editor.cursor": {
+    "label": "Cursor"
   },
   "setup.default.editor.zed": {
     "label": "Zed"
@@ -419,6 +588,12 @@
   "setup.security.passwordless-sudo": {
     "label": "Sudo zonder wachtwoord"
   },
+  "setup.security.passwordless-login": {
+    "label": "Inloggen zonder wachtwoord"
+  },
+  "setup.git": {
+    "label": "Git"
+  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
@@ -427,6 +602,15 @@
   },
   "install.ai": {
     "label": "AI"
+  },
+  "install.cli": {
+    "label": "CLI"
+  },
+  "install.ai.desktop": {
+    "label": "Bureaublad"
+  },
+  "install.ai.cli": {
+    "label": "CLI"
   },
   "install.service": {
     "label": "Dienst"
@@ -446,11 +630,18 @@
   "install.style.background": {
     "label": "Achtergrond"
   },
+  "install.style.icons": {
+    "label": "Pictogrammen"
+  },
   "install.style.font": {
     "label": "Lettertype"
   },
-  "install.style.font.cascadia": {},
-  "install.style.font.fira": {},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
   "install.gaming": {
     "label": "Gaming"
   },
@@ -469,6 +660,9 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.browser.chromium": {
+    "label": "Chromium"
+  },
   "install.browser.chrome": {
     "label": "Chrome"
   },
@@ -486,6 +680,9 @@
   },
   "install.browser.zen": {
     "label": "Zen"
+  },
+  "install.browser.ladybird": {
+    "label": "Ladybird"
   },
   "install.service.microsoft": {
     "label": "Microsoft"
@@ -523,11 +720,83 @@
   "install.terminal.kitty": {
     "label": "Kitty"
   },
+  "install.ai.desktop.herdr": {
+    "label": "Herdr Desktop"
+  },
+  "install.cli.github": {
+    "label": "GitHub"
+  },
+  "install.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "install.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "install.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "install.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "install.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "install.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "install.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "install.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "install.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "install.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "install.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "install.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "install.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "install.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "install.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "install.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "install.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "install.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "install.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "install.ai.desktop.t3-code": {
+    "label": "T3 Code"
+  },
   "install.gaming.steam": {
     "label": "Steam"
   },
   "install.gaming.retroarch": {
     "label": "RetroArch"
+  },
+  "install.gaming.vibes": {
+    "label": "Game Vibes"
   },
   "install.gaming.geforce-now": {
     "label": "NVIDIA GeForce NOW"
@@ -540,6 +809,10 @@
   },
   "install.gaming.retro-launcher": {
     "label": "RetroArch-spelstarter"
+  },
+  "install.gaming.tools": {
+    "label": "Gamingtools",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "install.development.rails": {
     "label": "Ruby on Rails"
@@ -611,6 +884,18 @@
     "label": "AI",
     "title": "Verwijderen"
   },
+  "remove.cli": {
+    "label": "CLI",
+    "title": "Verwijderen"
+  },
+  "remove.ai.desktop": {
+    "label": "Desktop",
+    "title": "Verwijderen"
+  },
+  "remove.ai.cli": {
+    "label": "CLI",
+    "title": "Verwijderen"
+  },
   "remove.dictation": {
     "label": "Dicteren"
   },
@@ -624,6 +909,9 @@
   },
   "remove.theme": {
     "label": "Thema"
+  },
+  "remove.icons": {
+    "label": "Pictogrammen"
   },
   "remove.gaming": {
     "label": "Gaming",
@@ -658,6 +946,9 @@
   "remove.security.sudoless-docker": {
     "label": "Docker zonder sudo"
   },
+  "remove.browser.chromium": {
+    "label": "Chromium"
+  },
   "remove.browser.chrome": {
     "label": "Chrome"
   },
@@ -676,6 +967,9 @@
   "remove.browser.zen": {
     "label": "Zen"
   },
+  "remove.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "remove.service.microsoft": {
     "label": "Microsoft"
   },
@@ -685,8 +979,77 @@
   "remove.service.tailscale": {
     "label": "Tailscale"
   },
+  "remove.dictation.hex": {
+    "label": "Hex"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
+  },
+  "remove.cli.github": {
+    "label": "GitHub"
+  },
+  "remove.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "remove.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "remove.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "remove.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "remove.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "remove.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "remove.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "remove.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "remove.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "remove.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "remove.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "remove.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "remove.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "remove.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "remove.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "remove.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "remove.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "remove.ai.desktop.t3-code": {
+    "label": "T3 Code"
   },
   "remove.gaming.steam": {
     "label": "Steam"
@@ -702,6 +1065,13 @@
   },
   "remove.gaming.lutris": {
     "label": "Lutris"
+  },
+  "remove.gaming.vibes": {
+    "label": "Game Vibes Game"
+  },
+  "remove.gaming.tools": {
+    "label": "Gamingtools",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "remove.development.rails": {
     "label": "Ruby on Rails"
@@ -776,12 +1146,21 @@
   "update.channel": {
     "label": "Kanaal"
   },
+  "update.kernel": {
+    "label": "Kernel"
+  },
   "update.config": {
     "label": "Configuratie",
     "title": "Standaard herstellen"
   },
   "update.themes": {
     "label": "Extra thema's"
+  },
+  "update.icons": {
+    "label": "Extra pictogrammen"
+  },
+  "update.games": {
+    "label": "Game Vibes Games"
   },
   "update.process": {
     "label": "Proces",
@@ -805,6 +1184,9 @@
   },
   "update.channel.dev": {
     "label": "Dev"
+  },
+  "update.process.browser": {
+    "label": "Browser"
   },
   "update.process.shell": {
     "label": "Shell"
@@ -830,423 +1212,21 @@
   "update.hardware.trackpad": {
     "label": "Trackpad"
   },
-  "appearance.top-bar.indicators.battery-percentage-on": {
-    "label": "Accupercentage tonen"
-  },
-  "appearance.top-bar.indicators.battery-percentage-off": {
-    "label": "Accupercentage verbergen"
-  },
-  "appearance.windows": {
-    "label": "Vensters"
-  },
-  "appearance.windows.gaps-on": {
-    "label": "Vensterafstand aan"
-  },
-  "appearance.windows.gaps-off": {
-    "label": "Vensterafstand uit"
-  },
-  "appearance.windows.one-window-ratio-on": {
-    "label": "1-vensterverhouding aan"
-  },
-  "appearance.windows.one-window-ratio-off": {
-    "label": "1-vensterverhouding uit"
-  },
-  "appearance.animations-on": {
-    "label": "Animaties aan"
-  },
-  "appearance.animations-off": {
-    "label": "Animaties uit"
-  },
-  "appearance.blur-on": {
-    "label": "Vervaging aan"
-  },
-  "appearance.blur-off": {
-    "label": "Vervaging uit"
-  },
-  "trigger.toggle.idle-lock-on": {
-    "label": "Wakker blijven"
-  },
-  "trigger.toggle.idle-lock-off": {
-    "label": "Slaapstand toestaan"
-  },
-  "trigger.toggle.notifications-on": {
-    "label": "Meldingen aan"
-  },
-  "trigger.toggle.notifications-off": {
-    "label": "Meldingen dempen"
-  },
-  "trigger.toggle.nightlight-on": {
-    "label": "Nachtlicht aan"
-  },
-  "trigger.toggle.nightlight-off": {
-    "label": "Nachtlicht uit"
-  },
-  "trigger.toggle.screensaver-on": {
-    "label": "Schermbeveiliging aan"
-  },
-  "trigger.toggle.screensaver-off": {
-    "label": "Schermbeveiliging uit"
-  },
-  "trigger.toggle.crash-capture-on": {
-    "label": "Crashopname aan"
-  },
-  "trigger.toggle.crash-capture-off": {
-    "label": "Crashregistratie uit"
-  },
-  "trigger.hardware.laptop-display-on": {
-    "label": "Laptopscherm aan"
-  },
-  "trigger.hardware.laptop-display-off": {
-    "label": "Laptopscherm uit"
-  },
-  "trigger.hardware.mirror-display-on": {
-    "label": "Spiegelen aan"
-  },
-  "trigger.hardware.mirror-display-off": {
-    "label": "Spiegelen uit"
-  },
-  "trigger.hardware.hybrid-gpu-on": {
-    "label": "dGPU gebruiken",
-    "description": "Hybride dGPU-modus inschakelen"
-  },
-  "trigger.hardware.hybrid-gpu-off": {
-    "label": "iGPU gebruiken",
-    "description": "Alleen geïntegreerde GPU gebruiken"
-  },
-  "trigger.hardware.touchpad-on": {
-    "label": "Touchpad inschakelen"
-  },
-  "trigger.hardware.touchpad-off": {
-    "label": "Touchpad uitschakelen"
-  },
-  "trigger.hardware.touchscreen-on": {
-    "label": "Touchscreen inschakelen"
-  },
-  "trigger.hardware.touchscreen-off": {
-    "label": "Touchscreen uitschakelen"
-  },
-  "setup.git": {
-    "label": "Git"
-  },
-  "update.kernel": {
-    "label": "Kernel"
-  },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
-  "remove.dictation.hex": {
-    "label": "Hex"
-  },
-  "setup.keyboard": {
-    "label": "Toetsenbord"
-  },
-  "setup.keyboard.keybindings": {
-    "label": "Sneltoetsen"
-  },
-  "setup.keyboard.inputs": {
-    "label": "Toetsenbordinvoer"
-  },
-  "setup.keyboard.input-methods": {
-    "label": "Invoermethoden"
-  },
-  "setup.default.editor.plain": {
-    "label": "Eenvoudig"
-  },
-  "install.browser.chromium": {
-    "label": "Chromium"
-  },
-  "remove.browser.chromium": {
-    "label": "Chromium"
-  },
-  "appearance.icons": {
-    "label": "Pictogrammen",
-    "title": "Pictogramthema"
-  },
-  "install.style.icons": {
-    "label": "Pictogrammen"
-  },
-  "remove.icons": {
-    "label": "Pictogrammen"
-  },
-  "update.icons": {
-    "label": "Extra pictogrammen"
-  },
-  "system.firmware": {
-    "label": "Herstart naar BIOS",
-    "description": "Herstart in de UEFI-firmware-instellingen"
-  },
-  "setup.region": {
-    "label": "Regio"
-  },
-  "setup.region.formats": {
-    "label": "Opmaak",
-    "description": "Hoe datums, tijden, getallen en eenheden worden geschreven"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes Game"
-  },
-  "update.games": {
-    "label": "Game Vibes Games"
-  },
-  "setup.network.hostname": {
-    "label": "Hostnaam"
-  },
-  "setup.network.dns.alidns": {
-    "label": "AliDNS"
-  },
-  "install.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop": {
-    "label": "Bureaublad"
-  },
-  "install.ai.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop.herdr": {
-    "label": "Herdr Desktop"
-  },
-  "install.cli.github": {
-    "label": "GitHub"
-  },
-  "install.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "install.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "install.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "install.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "install.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "install.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "install.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "install.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "install.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "install.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "install.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "install.ai.cli.grok": {},
-  "install.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "install.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "install.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "install.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "install.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "install.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "install.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "install.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "install.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "remove.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "remove.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "remove.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "remove.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "remove.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "remove.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "remove.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "remove.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "remove.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "remove.ai.cli.grok": {},
-  "remove.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "remove.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "remove.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "remove.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "remove.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "remove.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "remove.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "remove.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "remove.cli": {
-    "label": "CLI",
-    "title": "Verwijderen"
-  },
-  "remove.ai.desktop": {
-    "label": "Desktop",
-    "title": "Verwijderen"
-  },
-  "remove.ai.cli": {
-    "label": "CLI",
-    "title": "Verwijderen"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "remove.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "system.snapshots": {
-    "label": "Momentopnames"
-  },
-  "system.snapshots.restore": {
-    "label": "Deze momentopname herstellen"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Inloggen zonder wachtwoord"
-  },
-  "setup.default.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "remove.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.gaming.tools": {
-    "label": "Gamingtools",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Gamingtools",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.process.browser": {
-    "label": "Browser"
-  },
-  "setup.region.edition": {
-    "label": "Editie",
-    "description": "Apps, sneltoetsen en mirrors voor China of wereldwijd"
-  },
-  "setup.region.edition.global": {
-    "label": "Wereldwijd"
-  },
-  "setup.region.edition.cn": {
-    "label": "China"
+  "system.factory-restore": {
+    "label": "Fabrieksherstel",
+    "description": "Terug naar de verse installatie: wist alles sindsdien"
   },
   "appearance.lockscreen": {
-    "label": "Vergrendelscherm"
+    "label": "Vergrendelscherm",
+    "description": "Ontwerp, klok, vervaging en beveiliging van het vergrendelscherm"
+  },
+  "appearance.top-bar.pocket": {
+    "label": "Pocket",
+    "description": "Welke widgets achter het Pocket-teken zitten, in Instellingen"
   },
   "appearance.top-bar.more": {
-    "label": "Meer…"
-  },
-  "appearance.dock.more": {
-    "label": "Meer…"
-  },
-  "appearance.windows.more": {
-    "label": "Meer…"
-  },
-  "appearance.workspace-layout.more": {
-    "label": "Meer…"
-  },
-  "appearance.system-layout.more": {
-    "label": "Meer…"
-  },
-  "appearance.display.more": {
-    "label": "Meer…"
-  },
-  "appearance.more": {
-    "label": "Meer…"
-  },
-  "trigger.toggle.more": {
-    "label": "Meer…"
-  },
-  "trigger.hardware.more": {
-    "label": "Meer…"
-  },
-  "setup.default.more": {
-    "label": "Meer…"
-  },
-  "setup.plugin.more": {
-    "label": "Meer…"
-  },
-  "setup.security.more": {
-    "label": "Meer…"
-  },
-  "setup.keyboard.more": {
-    "label": "Meer…"
-  },
-  "setup.region.more": {
-    "label": "Meer…"
-  },
-  "setup.network.more": {
-    "label": "Meer…"
-  },
-  "setup.bluetooth.more": {
-    "label": "Meer…"
-  },
-  "setup.sound.more": {
-    "label": "Meer…"
-  },
-  "setup.idle.more": {
-    "label": "Meer…"
-  },
-  "update.more": {
-    "label": "Meer…"
+    "label": "Meer…",
+    "description": "Elke balkinstelling, in Instellingen"
   },
   "appearance.dock": {
     "label": "Dock"
@@ -1284,12 +1264,61 @@
   "appearance.dock.visibility.autohide": {
     "label": "Verborgen tot aanwijzen"
   },
+  "appearance.dock.more": {
+    "label": "Meer…",
+    "description": "Dock-pictogrammen, grootte en vastgezette apps, in Instellingen"
+  },
+  "appearance.windows.more": {
+    "label": "Meer…",
+    "description": "Randen, tussenruimtes, dekking en titelbalken, in Instellingen"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Meer…",
+    "description": "Indelingen per werkblad en hun toetsen, in Instellingen"
+  },
   "appearance.system-layout": {
     "label": "Systeemindeling",
     "title": "Voorinstelling systeemindeling"
   },
+  "appearance.system-layout.saved": {
+    "label": "Opgeslagen indelingen",
+    "description": "Je eigen, uit Instellingen"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian",
+    "description": "Zwevende bovenbalk, geen dock"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS",
+    "description": "Bovenbalk, zwevend dock onderaan"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11",
+    "description": "Onderbalk, gecentreerde apps"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu",
+    "description": "Bovenbalk, verticaal dock links"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary",
+    "description": "Minimale bovenbalk, gecentreerd dock"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS",
+    "description": "Plank onderaan, gecentreerde apps"
+  },
   "appearance.system-layout.compact": {
-    "label": "Compact eiland"
+    "label": "Compact eiland",
+    "description": "Gecentreerd zwevend eiland onderaan"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon",
+    "description": "Onderpaneel met venstertitels"
+  },
+  "appearance.system-layout.more": {
+    "label": "Meer…",
+    "description": "Voorinstellingen, het dock en de taakbalk, in Instellingen"
   },
   "appearance.display": {
     "label": "Beeldscherm"
@@ -1298,20 +1327,44 @@
     "label": "Schaal",
     "title": "Beeldschermschaal"
   },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
   "appearance.display.text-size": {
     "label": "Tekstgrootte"
   },
   "appearance.display.text-size.small": {
-    "label": "Kleine tekst"
+    "label": "Kleine tekst",
+    "description": "10 px"
   },
   "appearance.display.text-size.default": {
-    "label": "Standaardtekst"
+    "label": "Standaardtekst",
+    "description": "12 px"
   },
   "appearance.display.text-size.large": {
-    "label": "Grote tekst"
+    "label": "Grote tekst",
+    "description": "14 px"
   },
   "appearance.display.text-size.larger": {
-    "label": "Grotere tekst"
+    "label": "Grotere tekst",
+    "description": "16 px"
+  },
+  "appearance.display.more": {
+    "label": "Meer…",
+    "description": "Resolutie, schermindeling, rotatie en helderheid, in Instellingen"
+  },
+  "appearance.more": {
+    "label": "Meer…",
+    "description": "Thema, pictogrammen, lettertype en achtergrondafbeelding, in Instellingen"
   },
   "trigger.toggle.wifi-on": {
     "label": "Wi-Fi aan"
@@ -1325,20 +1378,107 @@
   "trigger.toggle.bluetooth-off": {
     "label": "Bluetooth uit"
   },
+  "trigger.toggle.more": {
+    "label": "Meer…",
+    "description": "De dagelijkse schakelaars, op het overzicht van Instellingen"
+  },
   "trigger.hardware.power-profile": {
     "label": "Energieprofiel"
   },
+  "trigger.hardware.more": {
+    "label": "Meer…",
+    "description": "Batterij, energieprofielen en gezondheid, in Instellingen"
+  },
   "setup.settings": {
-    "label": "Instellingen"
+    "label": "Instellingen",
+    "description": "Elke instelling, in één venster"
+  },
+  "setup.default.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "setup.default.dictation.off": {
+    "label": "Uit"
+  },
+  "setup.default.files": {
+    "label": "Bestandsbeheer",
+    "title": "Standaard bestandsbeheer"
+  },
+  "setup.default.more": {
+    "label": "Meer…",
+    "description": "Standaard-apps en wat elk bestand opent, in Instellingen"
+  },
+  "setup.default.files.nautilus": {
+    "label": "Nautilus"
+  },
+  "setup.default.files.flea": {
+    "label": "Flea"
+  },
+  "setup.default.files.dolphin": {
+    "label": "Dolphin"
+  },
+  "setup.default.files.strata": {
+    "label": "Strata"
+  },
+  "setup.default.files.yazi": {
+    "label": "Yazi"
+  },
+  "setup.default.media": {
+    "label": "Mediaspeler",
+    "title": "Standaard mediaspeler"
+  },
+  "setup.default.media.mpv": {
+    "label": "mpv"
+  },
+  "setup.default.media.ferricone": {
+    "label": "Ferricone"
+  },
+  "setup.default.media.vlc": {
+    "label": "VLC"
+  },
+  "setup.default.image": {
+    "label": "Afbeeldingsviewer",
+    "title": "Standaard afbeeldingsviewer"
+  },
+  "setup.default.image.imv": {
+    "label": "imv"
+  },
+  "setup.default.image.gimp": {
+    "label": "GIMP"
+  },
+  "setup.plugin.more": {
+    "label": "Meer…",
+    "description": "Geïnstalleerde plugins en hun updates, in Instellingen"
+  },
+  "setup.security.more": {
+    "label": "Meer…",
+    "description": "Aanmelden, firewall en open poorten, in Instellingen"
+  },
+  "setup.keyboard.more": {
+    "label": "Meer…",
+    "description": "Indelingen, herhalingssnelheid en sneltoetsen, in Instellingen"
+  },
+  "setup.region.more": {
+    "label": "Meer…",
+    "description": "Datum, tijd en tijdzone, in Instellingen"
   },
   "setup.network.wifi": {
-    "label": "Wi-Fi-netwerken"
+    "label": "Wi-Fi-netwerken",
+    "description": "Maak verbinding met een netwerk, bekijk de verbinding"
+  },
+  "setup.network.more": {
+    "label": "Meer…",
+    "description": "Verbinding, signaal, band, DNS en hosts, in Instellingen"
   },
   "setup.bluetooth": {
     "label": "Bluetooth"
   },
   "setup.bluetooth.devices": {
-    "label": "Apparaten"
+    "label": "Apparaten",
+    "description": "Verbinden, koppelen en vergeten"
+  },
+  "setup.bluetooth.more": {
+    "label": "Meer…",
+    "description": "Gekoppelde apparaten en apparaten in de buurt, in Instellingen"
   },
   "setup.sound": {
     "label": "Geluid"
@@ -1348,6 +1488,10 @@
   },
   "setup.sound.next-output": {
     "label": "Volgende uitgang"
+  },
+  "setup.sound.more": {
+    "label": "Meer…",
+    "description": "Uitvoer, invoer, volume en dempen, in Instellingen"
   },
   "setup.idle": {
     "label": "Inactiviteit",
@@ -1377,38 +1521,37 @@
   "setup.idle.screensaver.2": {
     "label": "2 minuten"
   },
-  "appearance.system-layout.kaizian": {
-    "label": "Kaizian"
+  "setup.idle.screensaver.5": {
+    "label": "5 minuten"
   },
-  "appearance.system-layout.macos": {
-    "label": "macOS"
+  "setup.idle.screensaver.10": {
+    "label": "10 minuten"
   },
-  "appearance.system-layout.win11": {
-    "label": "Windows 11"
+  "setup.idle.screensaver.30": {
+    "label": "30 minuten"
   },
-  "appearance.system-layout.ubuntu": {
-    "label": "Ubuntu"
+  "setup.idle.more": {
+    "label": "Meer…",
+    "description": "Timing tot op de minuut, in Instellingen"
   },
-  "appearance.system-layout.elementary": {
-    "label": "elementary"
+  "install.style.font.hack": {
+    "label": "Hack"
   },
-  "appearance.system-layout.chromeos": {
-    "label": "ChromeOS"
+  "install.style.font.plex": {
+    "label": "IBM Plex Mono"
   },
-  "appearance.system-layout.cinnamon": {
-    "label": "Cinnamon"
+  "install.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.100": {
-    "label": "100%"
+  "remove.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.125": {
-    "label": "125%"
+  "update.more": {
+    "label": "Meer…",
+    "description": "Wat is geïnstalleerd en wat wacht, in Instellingen"
   },
-  "appearance.display.scale.160": {
-    "label": "160%"
-  },
-  "appearance.display.scale.200": {
-    "label": "200%"
+  "update.channel.test": {
+    "label": "Test"
   },
   "appearance.icons.reversal": {
     "label": "Reversal"
@@ -1423,9 +1566,11 @@
     "label": "WhiteSur"
   },
   "appearance.icons.app-set": {
-    "label": "App-pictogramset"
+    "label": "App-pictogramset",
+    "description": "Papercraft, Arcade of het eigen pictogram van elke app, getekend in de kleuren van het thema"
   },
   "appearance.icons.more": {
-    "label": "Meer…"
+    "label": "Meer…",
+    "description": "Pictogramthema, mapkleur en covers, in Instellingen"
   }
 }

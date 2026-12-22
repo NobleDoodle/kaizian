@@ -43,30 +43,11 @@ function historyRank(client) {
   return isFinite(rank) && rank >= 0 ? rank : 2147483647
 }
 
-// Where Kaizian keeps a minimized window (kaizian-window): Hyprland has no
-// minimize, so the window waits on this special workspace.
-var MINIMIZED_WORKSPACE = "special:minimized"
-
-function workspaceName(client) {
-  if (client && client.workspace && typeof client.workspace === "object"
-      && client.workspace.name !== undefined)
-    return String(client.workspace.name || "")
-  var workspace = metadata(client).workspace
-  return String(workspace && typeof workspace === "object" ? (workspace.name || "") : "")
-}
-
-function isMinimized(client) {
-  return workspaceName(client) === MINIMIZED_WORKSPACE
-}
-
-// "0x…" as hyprctl prints it; Quickshell's own address has no prefix.
-function hexAddress(client) {
-  var raw = address(client).replace(/^0x/i, "").toLowerCase()
-  return /^[0-9a-f]{1,16}$/.test(raw) ? "0x" + raw : ""
-}
-
-function isScratchpad(client) {
-  return workspaceName(client).indexOf("special:") === 0 && !isMinimized(client)
+// A window on a special workspace other than the minimized one. `hypr` here
+// and below is the shell's Commons/Hypr.js, passed in from QML (a plugin's
+// JavaScript cannot import the shell).
+function isScratchpad(hypr, client) {
+  return hypr.workspaceName(client).indexOf("special:") === 0 && !hypr.isMinimized(client)
 }
 
 // The scope Alt-Tab cycles. By default every window the user has: all
@@ -84,7 +65,7 @@ function switcherScope(raw) {
   }
 }
 
-function isSwitchable(client, scope) {
+function isSwitchable(hypr, client, scope) {
   var data = metadata(client)
   if (!client || !address(client)) return false
   // Only a window Hyprland reports as mapped. Its client list (j/clients) leaves unmapped
@@ -93,21 +74,21 @@ function isSwitchable(client, scope) {
   // only just opened is read again moments later (WindowSwitcher's ipcSettleTimer).
   if (data.mapped !== true || data.hidden === true || data.acceptsInput === false) return false
   var wanted = switcherScope(scope)
-  if (isMinimized(client)) return true
+  if (hypr.isMinimized(client)) return true
   var here = wanted.workspace !== null && workspaceId(client) === wanted.workspace
   if (wanted.onlyWorkspace) return here
-  return wanted.scratchpads || here || !isScratchpad(client)
+  return wanted.scratchpads || here || !isScratchpad(hypr, client)
 }
 
 // Most recently used first, so the current window leads and one Tab reaches
 // the one used before it.
-function switchableClients(clients, scope, limit) {
+function switchableClients(hypr, clients, scope, limit) {
   var source = valuesOf(clients)
   var maximum = Math.max(1, Math.min(MAX_CLIENTS, Number(limit) || MAX_CLIENTS))
   var result = []
 
   for (var i = 0; i < source.length; i++) {
-    if (isSwitchable(source[i], scope)) result.push(source[i])
+    if (isSwitchable(hypr, source[i], scope)) result.push(source[i])
   }
 
   result.sort(function(left, right) {
@@ -120,12 +101,12 @@ function switchableClients(clients, scope, limit) {
   return result.slice(0, maximum)
 }
 
-function findSwitchableByStableId(clients, id, scope) {
+function findSwitchableByStableId(hypr, clients, id, scope) {
   var wanted = String(id || "")
   if (!STABLE_ID_PATTERN.test(wanted)) return null
   var source = valuesOf(clients)
   for (var i = 0; i < source.length; i++) {
-    if (stableId(source[i]) === wanted && isSwitchable(source[i], scope)) return source[i]
+    if (stableId(source[i]) === wanted && isSwitchable(hypr, source[i], scope)) return source[i]
   }
   return null
 }

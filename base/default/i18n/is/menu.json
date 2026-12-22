@@ -54,14 +54,25 @@
   "system.reboot": {
     "label": "Endurræsa"
   },
+  "system.firmware": {
+    "label": "Endurræsa í BIOS",
+    "description": "Endurræsa í UEFI-vélbúnaðaruppsetningu"
+  },
   "system.shutdown": {
     "label": "Slökkva"
+  },
+  "system.snapshots": {
+    "label": "Skyndimyndir"
+  },
+  "system.snapshots.restore": {
+    "label": "Endurheimta þessa skyndimynd"
   },
   "learn.keybindings": {
     "label": "Flýtilyklar"
   },
   "learn.kaizian": {
-    "label": "Kaizian"
+    "label": "Kaizian",
+    "description": "Flýtilyklar, sjálfgildi og hvar hver stilling er"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -78,6 +89,10 @@
   "appearance.font": {
     "label": "Leturgerð"
   },
+  "appearance.icons": {
+    "label": "Tákn",
+    "title": "Táknmyndaþema"
+  },
   "appearance.top-bar": {
     "label": "Valmyndastika"
   },
@@ -93,8 +108,26 @@
   "appearance.top-bar.background": {
     "label": "Bakgrunnur stiku"
   },
+  "appearance.top-bar.background.transparent": {
+    "label": "Gegnsær",
+    "description": "Enginn bakgrunnur: veggfóðrið sést í gegn"
+  },
+  "appearance.top-bar.background.gradient": {
+    "label": "Litaskil",
+    "description": "Bakgrunnurinn dofnar frá toppi til botns"
+  },
+  "appearance.top-bar.background.solid": {
+    "label": "Heill litur",
+    "description": "Einn litur, engin dofnun"
+  },
   "appearance.top-bar.indicators": {
     "label": "Vísar stiku"
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
+    "label": "Sýna rafhlöðu %"
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "label": "Fela rafhlöðu %"
   },
   "appearance.top-bar.indicators.clock": {
     "label": "Klukka"
@@ -150,6 +183,15 @@
   "appearance.top-bar.position.right": {
     "label": "Hægri stika"
   },
+  "appearance.windows": {
+    "label": "Gluggar"
+  },
+  "appearance.windows.gaps-on": {
+    "label": "Gluggabil á"
+  },
+  "appearance.windows.gaps-off": {
+    "label": "Gluggabil af"
+  },
   "appearance.windows.corners": {
     "label": "Gluggahorn"
   },
@@ -162,6 +204,12 @@
   "appearance.windows.corners.rounded": {
     "label": "Rúnnuð horn"
   },
+  "appearance.windows.one-window-ratio-on": {
+    "label": "1-glugga hlutfall á"
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "label": "1-glugga hlutfall af"
+  },
   "appearance.workspace-layout": {
     "label": "Vinnusvæðaskipun",
     "title": "Sjálfgefin vinnusvæðaskipun"
@@ -169,14 +217,56 @@
   "appearance.workspace-layout.dwindle": {
     "label": "Flísalögn"
   },
-  "appearance.workspace-layout.scrolling": {
-    "label": "Skrunun"
-  },
   "appearance.workspace-layout.floating": {
     "label": "Fljótandi"
   },
+  "appearance.workspace-layout.scrolling": {
+    "label": "Skrunun"
+  },
+  "appearance.animations-on": {
+    "label": "Hreyfimyndir á"
+  },
+  "appearance.animations-off": {
+    "label": "Hreyfimyndir af"
+  },
+  "appearance.blur-on": {
+    "label": "Móða á"
+  },
+  "appearance.blur-off": {
+    "label": "Móða af"
+  },
   "trigger.toggle": {
     "label": "Víxla"
+  },
+  "trigger.toggle.idle-lock-on": {
+    "label": "Halda vakandi"
+  },
+  "trigger.toggle.idle-lock-off": {
+    "label": "Leyfa svefn"
+  },
+  "trigger.toggle.notifications-on": {
+    "label": "Tilkynningar á"
+  },
+  "trigger.toggle.notifications-off": {
+    "label": "Þagga tilkynningar"
+  },
+  "trigger.toggle.nightlight-on": {
+    "label": "Næturbirta á"
+  },
+  "trigger.toggle.nightlight-off": {
+    "label": "Næturbirta af"
+  },
+  "trigger.toggle.screensaver-on": {
+    "label": "Skjáhvíld á"
+  },
+  "trigger.toggle.screensaver-off": {
+    "label": "Skjáhvíld af"
+  },
+  "trigger.toggle.crash-capture-on": {
+    "label": "Hrunupptaka á"
+  },
+  "trigger.toggle.crash-capture-off": {
+    "label": "Hrunskráning af"
   },
   "trigger.emoji": {
     "label": "Emoji"
@@ -232,6 +322,32 @@
   "trigger.tests": {
     "label": "Hraðapróf"
   },
+  "trigger.hardware.laptop-display-on": {
+    "label": "Fartölvuskjár á"
+  },
+  "trigger.hardware.laptop-display-off": {
+    "label": "Fartölvuskjár af"
+  },
+  "trigger.hardware.mirror-display-on": {
+    "label": "Kveikja á speglun skjás"
+  },
+  "trigger.hardware.mirror-display-off": {
+    "label": "Slökkva á speglun skjás"
+  },
+  "trigger.hardware.hybrid-gpu-on": {
+    "label": "Skipta í dGPU",
+    "description": "Virkja sérstakt skjákort"
+  },
+  "trigger.hardware.hybrid-gpu-off": {
+    "label": "Skipta í iGPU",
+    "description": "Nota aðeins innbyggt skjákort"
+  },
+  "trigger.hardware.touchpad-on": {
+    "label": "Virkja snertiborð"
+  },
+  "trigger.hardware.touchpad-off": {
+    "label": "Afvirkja snertiborð"
+  },
   "trigger.hardware.touchpad-haptics": {
     "label": "Snertisvörun flatar"
   },
@@ -243,6 +359,12 @@
   },
   "trigger.hardware.touchpad-haptics.high": {
     "label": "hátt"
+  },
+  "trigger.hardware.touchscreen-on": {
+    "label": "Virkja snertiskjá"
+  },
+  "trigger.hardware.touchscreen-off": {
+    "label": "Afvirkja snertiskjá"
   },
   "trigger.reminder.set": {
     "label": "Búa til eina"
@@ -271,14 +393,43 @@
   "trigger.tests.disk-speedtest": {
     "label": "Diskahraðapróf"
   },
+  "setup.keyboard": {
+    "label": "Lyklaborð"
+  },
+  "setup.keyboard.keybindings": {
+    "label": "Flýtilyklar"
+  },
+  "setup.keyboard.inputs": {
+    "label": "Lyklaborðsinntak"
+  },
+  "setup.keyboard.input-methods": {
+    "label": "Inntaksaðferðir"
+  },
   "setup.input": {
     "label": "Inntak"
+  },
+  "setup.region": {
+    "label": "Svæði"
   },
   "setup.region.language": {
     "label": "Tungumál"
   },
+  "setup.region.formats": {
+    "label": "Snið",
+    "description": "Hvernig dagsetningar, tímar, tölur og einingar eru skrifaðar"
+  },
   "setup.region.timezone": {
     "label": "Tímabelti"
+  },
+  "setup.region.edition": {
+    "label": "Útgáfa",
+    "description": "Kínversk eða alþjóðleg forrit, flýtilyklar og speglar"
+  },
+  "setup.region.edition.global": {
+    "label": "Alþjóðleg"
+  },
+  "setup.region.edition.cn": {
+    "label": "Kína"
   },
   "setup.network": {
     "label": "Net"
@@ -295,8 +446,14 @@
   "setup.network.dns.google": {
     "label": "Google"
   },
+  "setup.network.dns.alidns": {
+    "label": "AliDNS"
+  },
   "setup.network.dns.custom": {
     "label": "Sérsniðið"
+  },
+  "setup.network.hostname": {
+    "label": "Vélarnafn"
   },
   "setup.network.qr": {
     "label": "QR-kóði"
@@ -329,9 +486,15 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
+  "setup.default.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "setup.default.dictation": {
     "label": "Upplestur",
     "title": "Sjálfgefinn upplestur"
+  },
+  "setup.default.dictation.hex": {
+    "label": "Hex"
   },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"
@@ -356,11 +519,17 @@
     "label": "Ritill",
     "title": "Sjálfgefinn ritill"
   },
+  "setup.default.editor.plain": {
+    "label": "Venjulegt"
+  },
   "setup.default.editor.neovim": {
     "label": "Neovim"
   },
   "setup.default.editor.vscode": {
     "label": "VSCode"
+  },
+  "setup.default.editor.cursor": {
+    "label": "Cursor"
   },
   "setup.default.editor.zed": {
     "label": "Zed"
@@ -419,6 +588,12 @@
   "setup.security.passwordless-sudo": {
     "label": "Sudo án lykilorðs"
   },
+  "setup.security.passwordless-login": {
+    "label": "Innskráning án lykilorðs"
+  },
+  "setup.git": {
+    "label": "Git"
+  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
@@ -427,6 +602,15 @@
   },
   "install.ai": {
     "label": "AI"
+  },
+  "install.cli": {
+    "label": "CLI"
+  },
+  "install.ai.desktop": {
+    "label": "Skrifborð"
+  },
+  "install.ai.cli": {
+    "label": "CLI"
   },
   "install.service": {
     "label": "Þjónusta"
@@ -446,11 +630,18 @@
   "install.style.background": {
     "label": "Bakgrunnur"
   },
+  "install.style.icons": {
+    "label": "Tákn"
+  },
   "install.style.font": {
     "label": "Leturgerð"
   },
-  "install.style.font.cascadia": {},
-  "install.style.font.fira": {},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
   "install.gaming": {
     "label": "Leikir"
   },
@@ -469,6 +660,9 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.browser.chromium": {
+    "label": "Chromium"
+  },
   "install.browser.chrome": {
     "label": "Chrome"
   },
@@ -486,6 +680,9 @@
   },
   "install.browser.zen": {
     "label": "Zen"
+  },
+  "install.browser.ladybird": {
+    "label": "Ladybird"
   },
   "install.service.microsoft": {
     "label": "Microsoft"
@@ -523,11 +720,83 @@
   "install.terminal.kitty": {
     "label": "Kitty"
   },
+  "install.ai.desktop.herdr": {
+    "label": "Herdr Desktop"
+  },
+  "install.cli.github": {
+    "label": "GitHub"
+  },
+  "install.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "install.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "install.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "install.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "install.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "install.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "install.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "install.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "install.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "install.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "install.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "install.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "install.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "install.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "install.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "install.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "install.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "install.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "install.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "install.ai.desktop.t3-code": {
+    "label": "T3 Code"
+  },
   "install.gaming.steam": {
     "label": "Steam"
   },
   "install.gaming.retroarch": {
     "label": "RetroArch"
+  },
+  "install.gaming.vibes": {
+    "label": "Game Vibes"
   },
   "install.gaming.geforce-now": {
     "label": "NVIDIA GeForce NOW"
@@ -540,6 +809,10 @@
   },
   "install.gaming.retro-launcher": {
     "label": "RetroArch-leikjaræsi"
+  },
+  "install.gaming.tools": {
+    "label": "Leikjatól",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "install.development.rails": {
     "label": "Ruby on Rails"
@@ -611,6 +884,18 @@
     "label": "AI",
     "title": "Fjarlægja"
   },
+  "remove.cli": {
+    "label": "CLI",
+    "title": "Fjarlægja"
+  },
+  "remove.ai.desktop": {
+    "label": "Skrifborð",
+    "title": "Fjarlægja"
+  },
+  "remove.ai.cli": {
+    "label": "CLI",
+    "title": "Fjarlægja"
+  },
   "remove.dictation": {
     "label": "Upplestur"
   },
@@ -624,6 +909,9 @@
   },
   "remove.theme": {
     "label": "Þema"
+  },
+  "remove.icons": {
+    "label": "Tákn"
   },
   "remove.gaming": {
     "label": "Leikir",
@@ -658,6 +946,9 @@
   "remove.security.sudoless-docker": {
     "label": "Docker án sudo"
   },
+  "remove.browser.chromium": {
+    "label": "Chromium"
+  },
   "remove.browser.chrome": {
     "label": "Chrome"
   },
@@ -676,6 +967,9 @@
   "remove.browser.zen": {
     "label": "Zen"
   },
+  "remove.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "remove.service.microsoft": {
     "label": "Microsoft"
   },
@@ -685,8 +979,77 @@
   "remove.service.tailscale": {
     "label": "Tailscale"
   },
+  "remove.dictation.hex": {
+    "label": "Hex"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
+  },
+  "remove.cli.github": {
+    "label": "GitHub"
+  },
+  "remove.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "remove.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "remove.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "remove.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "remove.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "remove.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "remove.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "remove.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "remove.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "remove.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "remove.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "remove.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "remove.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "remove.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "remove.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "remove.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "remove.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "remove.ai.desktop.t3-code": {
+    "label": "T3 Code"
   },
   "remove.gaming.steam": {
     "label": "Steam"
@@ -702,6 +1065,13 @@
   },
   "remove.gaming.lutris": {
     "label": "Lutris"
+  },
+  "remove.gaming.vibes": {
+    "label": "Game Vibes-leikur"
+  },
+  "remove.gaming.tools": {
+    "label": "Leikjatól",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "remove.development.rails": {
     "label": "Ruby on Rails"
@@ -776,12 +1146,21 @@
   "update.channel": {
     "label": "Rás"
   },
+  "update.kernel": {
+    "label": "Kjarni"
+  },
   "update.config": {
     "label": "Stillingar",
     "title": "Endurstilla í sjálfgildi"
   },
   "update.themes": {
     "label": "Viðbótarþemu"
+  },
+  "update.icons": {
+    "label": "Aukatákn"
+  },
+  "update.games": {
+    "label": "Game Vibes-leikir"
   },
   "update.process": {
     "label": "Ferli",
@@ -805,6 +1184,9 @@
   },
   "update.channel.dev": {
     "label": "Dev"
+  },
+  "update.process.browser": {
+    "label": "Vafri"
   },
   "update.process.shell": {
     "label": "Shell"
@@ -830,423 +1212,21 @@
   "update.hardware.trackpad": {
     "label": "Snertiflötur"
   },
-  "appearance.top-bar.indicators.battery-percentage-on": {
-    "label": "Sýna rafhlöðu %"
-  },
-  "appearance.top-bar.indicators.battery-percentage-off": {
-    "label": "Fela rafhlöðu %"
-  },
-  "appearance.windows": {
-    "label": "Gluggar"
-  },
-  "appearance.windows.gaps-on": {
-    "label": "Gluggabil á"
-  },
-  "appearance.windows.gaps-off": {
-    "label": "Gluggabil af"
-  },
-  "appearance.windows.one-window-ratio-on": {
-    "label": "1-glugga hlutfall á"
-  },
-  "appearance.windows.one-window-ratio-off": {
-    "label": "1-glugga hlutfall af"
-  },
-  "appearance.animations-on": {
-    "label": "Hreyfimyndir á"
-  },
-  "appearance.animations-off": {
-    "label": "Hreyfimyndir af"
-  },
-  "appearance.blur-on": {
-    "label": "Móða á"
-  },
-  "appearance.blur-off": {
-    "label": "Móða af"
-  },
-  "trigger.toggle.idle-lock-on": {
-    "label": "Halda vakandi"
-  },
-  "trigger.toggle.idle-lock-off": {
-    "label": "Leyfa svefn"
-  },
-  "trigger.toggle.notifications-on": {
-    "label": "Tilkynningar á"
-  },
-  "trigger.toggle.notifications-off": {
-    "label": "Þagga tilkynningar"
-  },
-  "trigger.toggle.nightlight-on": {
-    "label": "Næturbirta á"
-  },
-  "trigger.toggle.nightlight-off": {
-    "label": "Næturbirta af"
-  },
-  "trigger.toggle.screensaver-on": {
-    "label": "Skjáhvíld á"
-  },
-  "trigger.toggle.screensaver-off": {
-    "label": "Skjáhvíld af"
-  },
-  "trigger.toggle.crash-capture-on": {
-    "label": "Hrunupptaka á"
-  },
-  "setup.git": {
-    "label": "Git"
-  },
-  "update.kernel": {
-    "label": "Kjarni"
-  },
-  "trigger.toggle.crash-capture-off": {
-    "label": "Hrunskráning af"
-  },
-  "trigger.hardware.laptop-display-on": {
-    "label": "Fartölvuskjár á"
-  },
-  "trigger.hardware.laptop-display-off": {
-    "label": "Fartölvuskjár af"
-  },
-  "trigger.hardware.mirror-display-on": {
-    "label": "Kveikja á speglun skjás"
-  },
-  "trigger.hardware.mirror-display-off": {
-    "label": "Slökkva á speglun skjás"
-  },
-  "trigger.hardware.hybrid-gpu-on": {
-    "label": "Skipta í dGPU",
-    "description": "Virkja sérstakt skjákort"
-  },
-  "trigger.hardware.hybrid-gpu-off": {
-    "label": "Skipta í iGPU",
-    "description": "Nota aðeins innbyggt skjákort"
-  },
-  "trigger.hardware.touchpad-on": {
-    "label": "Virkja snertiborð"
-  },
-  "trigger.hardware.touchpad-off": {
-    "label": "Afvirkja snertiborð"
-  },
-  "trigger.hardware.touchscreen-on": {
-    "label": "Virkja snertiskjá"
-  },
-  "trigger.hardware.touchscreen-off": {
-    "label": "Afvirkja snertiskjá"
-  },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
-  "remove.dictation.hex": {
-    "label": "Hex"
-  },
-  "setup.keyboard": {
-    "label": "Lyklaborð"
-  },
-  "setup.keyboard.keybindings": {
-    "label": "Flýtilyklar"
-  },
-  "setup.keyboard.inputs": {
-    "label": "Lyklaborðsinntak"
-  },
-  "setup.keyboard.input-methods": {
-    "label": "Inntaksaðferðir"
-  },
-  "setup.default.editor.plain": {
-    "label": "Venjulegt"
-  },
-  "install.browser.chromium": {
-    "label": "Chromium"
-  },
-  "remove.browser.chromium": {
-    "label": "Chromium"
-  },
-  "appearance.icons": {
-    "label": "Tákn",
-    "title": "Táknmyndaþema"
-  },
-  "install.style.icons": {
-    "label": "Tákn"
-  },
-  "remove.icons": {
-    "label": "Tákn"
-  },
-  "update.icons": {
-    "label": "Aukatákn"
-  },
-  "system.firmware": {
-    "label": "Endurræsa í BIOS",
-    "description": "Endurræsa í UEFI-vélbúnaðaruppsetningu"
-  },
-  "setup.region": {
-    "label": "Svæði"
-  },
-  "setup.region.formats": {
-    "label": "Snið",
-    "description": "Hvernig dagsetningar, tímar, tölur og einingar eru skrifaðar"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes-leikur"
-  },
-  "update.games": {
-    "label": "Game Vibes-leikir"
-  },
-  "setup.network.hostname": {
-    "label": "Vélarnafn"
-  },
-  "setup.network.dns.alidns": {
-    "label": "AliDNS"
-  },
-  "install.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "install.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "install.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "install.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "install.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "install.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "install.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "install.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "install.ai.cli.grok": {},
-  "install.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "install.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "install.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "install.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "install.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "install.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "install.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "install.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "install.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "install.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop": {
-    "label": "Skrifborð"
-  },
-  "install.ai.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop.herdr": {
-    "label": "Herdr Desktop"
-  },
-  "install.cli.github": {
-    "label": "GitHub"
-  },
-  "install.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "install.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "install.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.cli": {
-    "label": "CLI",
-    "title": "Fjarlægja"
-  },
-  "remove.ai.desktop": {
-    "label": "Skrifborð",
-    "title": "Fjarlægja"
-  },
-  "remove.ai.cli": {
-    "label": "CLI",
-    "title": "Fjarlægja"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "remove.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "remove.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "remove.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "remove.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "remove.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "remove.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "remove.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "remove.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "remove.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "remove.ai.cli.grok": {},
-  "remove.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "remove.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "remove.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "remove.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "remove.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "remove.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "remove.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "remove.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "remove.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "system.snapshots": {
-    "label": "Skyndimyndir"
-  },
-  "system.snapshots.restore": {
-    "label": "Endurheimta þessa skyndimynd"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Innskráning án lykilorðs"
-  },
-  "setup.default.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "remove.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.gaming.tools": {
-    "label": "Leikjatól",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Leikjatól",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.process.browser": {
-    "label": "Vafri"
-  },
-  "setup.region.edition": {
-    "label": "Útgáfa",
-    "description": "Kínversk eða alþjóðleg forrit, flýtilyklar og speglar"
-  },
-  "setup.region.edition.global": {
-    "label": "Alþjóðleg"
-  },
-  "setup.region.edition.cn": {
-    "label": "Kína"
+  "system.factory-restore": {
+    "label": "Verksmiðjustilling",
+    "description": "Aftur í nýja uppsetningu: eyðir öllu sem hefur bæst við síðan"
   },
   "appearance.lockscreen": {
-    "label": "Læsiskjár"
+    "label": "Læsiskjár",
+    "description": "Útlit, klukka, móða og öryggi læsiskjásins"
+  },
+  "appearance.top-bar.pocket": {
+    "label": "Pocket",
+    "description": "Hvaða græjur eru á bak við merki Pocket, í Stillingum"
   },
   "appearance.top-bar.more": {
-    "label": "Meira…"
-  },
-  "appearance.dock.more": {
-    "label": "Meira…"
-  },
-  "appearance.windows.more": {
-    "label": "Meira…"
-  },
-  "appearance.workspace-layout.more": {
-    "label": "Meira…"
-  },
-  "appearance.system-layout.more": {
-    "label": "Meira…"
-  },
-  "appearance.display.more": {
-    "label": "Meira…"
-  },
-  "appearance.more": {
-    "label": "Meira…"
-  },
-  "trigger.toggle.more": {
-    "label": "Meira…"
-  },
-  "trigger.hardware.more": {
-    "label": "Meira…"
-  },
-  "setup.default.more": {
-    "label": "Meira…"
-  },
-  "setup.plugin.more": {
-    "label": "Meira…"
-  },
-  "setup.security.more": {
-    "label": "Meira…"
-  },
-  "setup.keyboard.more": {
-    "label": "Meira…"
-  },
-  "setup.region.more": {
-    "label": "Meira…"
-  },
-  "setup.network.more": {
-    "label": "Meira…"
-  },
-  "setup.bluetooth.more": {
-    "label": "Meira…"
-  },
-  "setup.sound.more": {
-    "label": "Meira…"
-  },
-  "setup.idle.more": {
-    "label": "Meira…"
-  },
-  "update.more": {
-    "label": "Meira…"
+    "label": "Meira…",
+    "description": "Allar stillingar stikunnar, í Stillingum"
   },
   "appearance.dock": {
     "label": "Bryggja"
@@ -1284,12 +1264,61 @@
   "appearance.dock.visibility.autohide": {
     "label": "Falin þar til bent er"
   },
+  "appearance.dock.more": {
+    "label": "Meira…",
+    "description": "Bryggjutákn, stærð og fest forrit, í Stillingum"
+  },
+  "appearance.windows.more": {
+    "label": "Meira…",
+    "description": "Rammar, bil, gegnsæi og titilstikur, í Stillingum"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Meira…",
+    "description": "Skipulag hvers vinnusvæðis og lyklar þess, í Stillingum"
+  },
   "appearance.system-layout": {
     "label": "Kerfisskipan",
     "title": "Forstilling kerfisskipanar"
   },
+  "appearance.system-layout.saved": {
+    "label": "Vistað skipulag",
+    "description": "Þitt eigið, úr Stillingum"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian",
+    "description": "Fljótandi efsta stika, engin bryggja"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS",
+    "description": "Efsta stika, fljótandi bryggja neðst"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11",
+    "description": "Neðsta stika, forrit í miðju"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu",
+    "description": "Efsta stika, lóðrétt bryggja til vinstri"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary",
+    "description": "Mínímalísk efsta stika, bryggja í miðju"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS",
+    "description": "Neðri hilla, forrit í miðju"
+  },
   "appearance.system-layout.compact": {
-    "label": "Þétt eyja"
+    "label": "Þétt eyja",
+    "description": "Fljótandi eyja neðst í miðju"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon",
+    "description": "Neðra spjald með gluggaheitum"
+  },
+  "appearance.system-layout.more": {
+    "label": "Meira…",
+    "description": "Forstillingar, bryggjan og verkstikan, í Stillingum"
   },
   "appearance.display": {
     "label": "Skjár"
@@ -1298,20 +1327,44 @@
     "label": "Kvarði",
     "title": "Skjákvarði"
   },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
   "appearance.display.text-size": {
     "label": "Textastærð"
   },
   "appearance.display.text-size.small": {
-    "label": "Lítill texti"
+    "label": "Lítill texti",
+    "description": "10 px"
   },
   "appearance.display.text-size.default": {
-    "label": "Sjálfgefinn texti"
+    "label": "Sjálfgefinn texti",
+    "description": "12 px"
   },
   "appearance.display.text-size.large": {
-    "label": "Stór texti"
+    "label": "Stór texti",
+    "description": "14 px"
   },
   "appearance.display.text-size.larger": {
-    "label": "Stærri texti"
+    "label": "Stærri texti",
+    "description": "16 px"
+  },
+  "appearance.display.more": {
+    "label": "Meira…",
+    "description": "Upplausn, uppröðun, snúningur og birta, í Stillingum"
+  },
+  "appearance.more": {
+    "label": "Meira…",
+    "description": "Þema, tákn, leturgerð og veggfóður, í Stillingum"
   },
   "trigger.toggle.wifi-on": {
     "label": "Wi-Fi á"
@@ -1325,20 +1378,107 @@
   "trigger.toggle.bluetooth-off": {
     "label": "Bluetooth af"
   },
+  "trigger.toggle.more": {
+    "label": "Meira…",
+    "description": "Daglegu rofarnir, á yfirlitssíðu Stillinga"
+  },
   "trigger.hardware.power-profile": {
     "label": "Orkusnið"
   },
+  "trigger.hardware.more": {
+    "label": "Meira…",
+    "description": "Rafhlaða, orkusnið og ástand, í Stillingum"
+  },
   "setup.settings": {
-    "label": "Stillingar"
+    "label": "Stillingar",
+    "description": "Allar stillingar í einum glugga"
+  },
+  "setup.default.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "setup.default.dictation.off": {
+    "label": "Slökkt"
+  },
+  "setup.default.files": {
+    "label": "Skráastjóri",
+    "title": "Sjálfgefinn skráastjóri"
+  },
+  "setup.default.more": {
+    "label": "Meira…",
+    "description": "Sjálfgefin forrit og hvað opnar hverja skrá, í Stillingum"
+  },
+  "setup.default.files.nautilus": {
+    "label": "Nautilus"
+  },
+  "setup.default.files.flea": {
+    "label": "Flea"
+  },
+  "setup.default.files.dolphin": {
+    "label": "Dolphin"
+  },
+  "setup.default.files.strata": {
+    "label": "Strata"
+  },
+  "setup.default.files.yazi": {
+    "label": "Yazi"
+  },
+  "setup.default.media": {
+    "label": "Miðlaspilari",
+    "title": "Sjálfgefinn miðlaspilari"
+  },
+  "setup.default.media.mpv": {
+    "label": "mpv"
+  },
+  "setup.default.media.ferricone": {
+    "label": "Ferricone"
+  },
+  "setup.default.media.vlc": {
+    "label": "VLC"
+  },
+  "setup.default.image": {
+    "label": "Myndskoðari",
+    "title": "Sjálfgefinn myndskoðari"
+  },
+  "setup.default.image.imv": {
+    "label": "imv"
+  },
+  "setup.default.image.gimp": {
+    "label": "GIMP"
+  },
+  "setup.plugin.more": {
+    "label": "Meira…",
+    "description": "Uppsettar viðbætur og uppfærslur þeirra, í Stillingum"
+  },
+  "setup.security.more": {
+    "label": "Meira…",
+    "description": "Innskráning, eldveggur og opnar gáttir, í Stillingum"
+  },
+  "setup.keyboard.more": {
+    "label": "Meira…",
+    "description": "Lyklaborðsskipanir, endurtekningarhraði og flýtilyklar, í Stillingum"
+  },
+  "setup.region.more": {
+    "label": "Meira…",
+    "description": "Dagsetning, tími og tímabelti, í Stillingum"
   },
   "setup.network.wifi": {
-    "label": "Wi-Fi-net"
+    "label": "Wi-Fi-net",
+    "description": "Tengjast neti, sjá tenginguna"
+  },
+  "setup.network.more": {
+    "label": "Meira…",
+    "description": "Tenging, styrkur, tíðnisvið, DNS og hosts, í Stillingum"
   },
   "setup.bluetooth": {
     "label": "Bluetooth"
   },
   "setup.bluetooth.devices": {
-    "label": "Tæki"
+    "label": "Tæki",
+    "description": "Tengja, para og gleyma"
+  },
+  "setup.bluetooth.more": {
+    "label": "Meira…",
+    "description": "Pöruð tæki og tæki í nágrenninu, í Stillingum"
   },
   "setup.sound": {
     "label": "Hljóð"
@@ -1348,6 +1488,10 @@
   },
   "setup.sound.next-output": {
     "label": "Næsta úttak"
+  },
+  "setup.sound.more": {
+    "label": "Meira…",
+    "description": "Úttök, inntök, hljóðstyrkur og þöggun, í Stillingum"
   },
   "setup.idle": {
     "label": "Aðgerðaleysi",
@@ -1377,38 +1521,37 @@
   "setup.idle.screensaver.2": {
     "label": "2 mínútur"
   },
-  "appearance.system-layout.kaizian": {
-    "label": "Kaizian"
+  "setup.idle.screensaver.5": {
+    "label": "5 mínútur"
   },
-  "appearance.system-layout.macos": {
-    "label": "macOS"
+  "setup.idle.screensaver.10": {
+    "label": "10 mínútur"
   },
-  "appearance.system-layout.win11": {
-    "label": "Windows 11"
+  "setup.idle.screensaver.30": {
+    "label": "30 mínútur"
   },
-  "appearance.system-layout.ubuntu": {
-    "label": "Ubuntu"
+  "setup.idle.more": {
+    "label": "Meira…",
+    "description": "Tímasetning upp á mínútu, í Stillingum"
   },
-  "appearance.system-layout.elementary": {
-    "label": "elementary"
+  "install.style.font.hack": {
+    "label": "Hack"
   },
-  "appearance.system-layout.chromeos": {
-    "label": "ChromeOS"
+  "install.style.font.plex": {
+    "label": "IBM Plex Mono"
   },
-  "appearance.system-layout.cinnamon": {
-    "label": "Cinnamon"
+  "install.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.100": {
-    "label": "100%"
+  "remove.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.125": {
-    "label": "125%"
+  "update.more": {
+    "label": "Meira…",
+    "description": "Hvað er uppsett og hvað bíður, í Stillingum"
   },
-  "appearance.display.scale.160": {
-    "label": "160%"
-  },
-  "appearance.display.scale.200": {
-    "label": "200%"
+  "update.channel.test": {
+    "label": "Prófun"
   },
   "appearance.icons.reversal": {
     "label": "Reversal"
@@ -1423,9 +1566,11 @@
     "label": "WhiteSur"
   },
   "appearance.icons.app-set": {
-    "label": "Táknmyndasett forrita"
+    "label": "Táknmyndasett forrita",
+    "description": "Papercraft, Arcade eða tákn hvers forrits, teiknað í litum þemans"
   },
   "appearance.icons.more": {
-    "label": "Meira…"
+    "label": "Meira…",
+    "description": "Táknmyndaþema, möppulitur og kápur, í Stillingum"
   }
 }

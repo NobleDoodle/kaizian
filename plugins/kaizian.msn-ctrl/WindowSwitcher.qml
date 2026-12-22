@@ -51,15 +51,6 @@ Item {
   property var clients: []
   property var desktopRows: []
   property var desktopCache: ({})
-  // Commands resolve through root-owned directories only, never the PATH the
-  // shell inherited, so nothing earlier in that PATH can stand in for them.
-  readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  // Every command runs through env with this PATH, so the command and all it
-  // starts resolve there. A Process environment never arrives on Qt 6.8
-  // (Debian 13), which cannot convert a JS object to its QVariantHash
-  // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
-  // with the shell's own PATH.
-  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   property string modelError: ""
 
   // Hyprland's own look, read by the plugin service (at start, after every
@@ -171,20 +162,17 @@ Item {
     root.desktopRows = DesktopEntries.applications.values || []
   }
 
-  // Plugins only receive the shell's appLibrary when they declare the "menu"
-  // kind, so read the desktop entries and icon theme directly.
+  // The shell's icon lookup, as the menu and the dock draw app icons.
   function resolveIcon(iconName) {
-    var name = String(iconName || "")
-    if (name.charAt(0) === "/") return "file://" + name
-    var themed = name ? String(Quickshell.iconPath(name, true) || "") : ""
-    return themed || Quickshell.iconPath("application-x-executable", true)
+    var library = root.shell ? root.shell.appLibrary : null
+    return library ? library.iconSource(iconName) : ""
   }
 
   function placeLabel(toplevel) {
-    if (SwitcherModel.isMinimized(toplevel)) return "Minimized"
+    if (Hypr.isMinimized(toplevel)) return "Minimized"
     var workspace = SwitcherModel.workspaceId(toplevel)
     if (workspace === root.targetWorkspaceId) return ""
-    var name = SwitcherModel.workspaceName(toplevel)
+    var name = Hypr.workspaceName(toplevel)
     if (name.indexOf("special:") === 0) return "Scratchpad"
     return workspace > 0 ? "Workspace " + workspace : ""
   }
@@ -205,7 +193,7 @@ Item {
         String(toplevel.title || data.title || appName || ""), 96),
       iconSource: root.resolveIcon(iconName),
       placeLabel: root.placeLabel(toplevel),
-      minimized: SwitcherModel.isMinimized(toplevel),
+      minimized: Hypr.isMinimized(toplevel),
       width: Number(size[0]) || 0,
       height: Number(size[1]) || 0
     }
@@ -230,7 +218,7 @@ Item {
     var previousStableId = root.currentStableId()
     var previousIndex = root.selectedIndex
     try {
-      let filtered = SwitcherModel.switchableClients(Hyprland.toplevels.values,
+      let filtered = SwitcherModel.switchableClients(Hypr, Hyprland.toplevels.values,
         root.scope, SwitcherModel.MAX_CLIENTS)
       let decorated = []
       for (let i = 0; i < filtered.length; i++) decorated.push(root.decorate(filtered[i]))
@@ -423,27 +411,27 @@ Item {
     }
 
     var selectedStableId = String(root.clients[root.selectedIndex].stableId || "")
-    var live = SwitcherModel.findSwitchableByStableId(Hyprland.toplevels.values,
+    var live = SwitcherModel.findSwitchableByStableId(Hypr, Hyprland.toplevels.values,
       selectedStableId, root.scope)
     root.cancel()
     if (!live || !/^[0-9A-Fa-f]+$/.test(selectedStableId)) return
     // A minimized window goes back to the workspace it left, focused and on
     // top: kaizian-window owns that, as the dock's restore does.
-    if (SwitcherModel.isMinimized(live)) {
-      let minimizedAddress = SwitcherModel.hexAddress(live)
+    if (Hypr.isMinimized(live)) {
+      let minimizedAddress = Hypr.hexAddress(live)
       if (!minimizedAddress) return
       Quickshell.execDetached({
-        command: root.trusted(["kaizian-window", "restore", minimizedAddress])
+        command: Util.trustedArgv(["kaizian-window", "restore", minimizedAddress])
       })
       return
     }
     // Focusing a window on another workspace or monitor takes Hyprland there.
     // The window is named by its address, a validated hex number: Hyprland
     // 0.55 has no stable-id selector ("window not found").
-    var selectedAddress = SwitcherModel.hexAddress(live)
+    var selectedAddress = Hypr.hexAddress(live)
     if (!selectedAddress) return
     Quickshell.execDetached({
-      command: root.trusted([
+      command: Util.trustedArgv([
         "hyprctl", "eval",
         'hl.dispatch(hl.dsp.focus({ window = "address:' + selectedAddress + '" }))\n'
           + 'hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:'

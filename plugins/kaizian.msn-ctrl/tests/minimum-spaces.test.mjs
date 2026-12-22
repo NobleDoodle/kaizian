@@ -17,7 +17,7 @@ test("the overview and the bar draw the spaces the service keeps", () => {
 test("Hyprland is told again after a change and after a config reload", () => {
   assert.match(service, /onKeptSpacesLuaChanged: root\.queueKeep\(\)/)
   assert.match(service, /name === "configreloaded"\) \{[\s\S]*?root\.queueReady\(\)\s*root\.queueKeep\(\)/)
-  assert.match(service, /keepProcess\.command = root\.trusted\(\["hyprctl", "eval",\s*'_G\.kaizian_workspaces_owner = "' \+ root\.ownerToken \+ '"\\n' \+ root\.keptSpacesLua\]\)/)
+  assert.match(service, /keepProcess\.command = Util\.trustedArgv\(\["hyprctl", "eval",\s*'_G\.kaizian_workspaces_owner = "' \+ root\.ownerToken \+ '"\\n' \+ root\.keptSpacesLua\]\)/)
 })
 
 test("the last two spaces have no remove button, and adding one saves the spare", () => {

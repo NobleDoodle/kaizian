@@ -71,15 +71,6 @@ Item {
   readonly property int maxOverviewWindows: WindowModel.MAX_SELECTED_GRID_CAPTURES
   readonly property int maxSpaceThumbnailWindows: WindowModel.MAX_WORKSPACE_THUMBNAIL_CAPTURES
   property var desktopCache: ({})
-  // Commands resolve through root-owned directories only, never the PATH the
-  // shell inherited, so nothing earlier in that PATH can stand in for them.
-  readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  // Every command runs through env with this PATH, so the command and all it
-  // starts resolve there. A Process environment never arrives on Qt 6.8
-  // (Debian 13), which cannot convert a JS object to its QVariantHash
-  // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
-  // with the shell's own PATH.
-  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   // Breathing room in the space cards: the mini desktop sits this far inside
   // the card, and neighboring windows get this much extra space between them.
   readonly property real spaceCardPadding: 8
@@ -461,7 +452,7 @@ Item {
 
   Process {
     id: hyprDecoProcess
-    command: root.trusted(["hyprctl", "--batch", "j/getoption general:border_size ; "
+    command: Util.trustedArgv(["hyprctl", "--batch", "j/getoption general:border_size ; "
       + "j/getoption general:col.active_border ; j/getoption general:col.inactive_border ; "
       + "j/getoption decoration:rounding ; j/getoption decoration:rounding_power ; "
       + "j/getoption general:gaps_workspaces ; j/getoption animations:workspace_wraparound"])
@@ -471,7 +462,7 @@ Item {
 
   Process {
     id: hyprAnimationsProcess
-    command: root.trusted(["hyprctl", "-j", "animations"])
+    command: Util.trustedArgv(["hyprctl", "-j", "animations"])
     stdout: StdioCollector { id: hyprAnimationsStdout; waitForEnd: true }
     onExited: function(exitCode) { if (exitCode === 0) root.applyHyprAnimations(hyprAnimationsStdout.text) }
   }
@@ -533,7 +524,7 @@ Item {
     var monitor = Hyprland.focusedMonitor
     if (root.opened || root.backgroundResolved || !root.backgroundResolverPath
         || !monitor || backgroundPrewarmProcess.running) return
-    backgroundPrewarmProcess.command = root.trusted([root.backgroundResolverPath, String(monitor.name || "")])
+    backgroundPrewarmProcess.command = Util.trustedArgv([root.backgroundResolverPath, String(monitor.name || "")])
     backgroundPrewarmProcess.running = true
   }
 
@@ -638,7 +629,7 @@ Item {
     if (!root.opened || root.closing || !root.backgroundResolverPath
         || backgroundSourceProcess.running) return
     backgroundSourceProcess.requestGeneration = root.backgroundRequestGeneration
-    backgroundSourceProcess.command = root.trusted([root.backgroundResolverPath])
+    backgroundSourceProcess.command = Util.trustedArgv([root.backgroundResolverPath])
     backgroundSourceProcess.running = true
   }
 
@@ -666,13 +657,10 @@ Item {
     return entry
   }
 
-  // Plugins only receive the shell's appLibrary when they declare the "menu"
-  // kind, so read the desktop entries and icon theme directly.
+  // The shell's icon lookup, as the menu and the dock draw app icons.
   function resolveIcon(iconName) {
-    var name = String(iconName || "")
-    if (name.charAt(0) === "/") return "file://" + name
-    var themed = name ? String(Quickshell.iconPath(name, true) || "") : ""
-    return themed || Quickshell.iconPath("application-x-executable", true)
+    var library = root.shell ? root.shell.appLibrary : null
+    return library ? library.iconSource(iconName) : ""
   }
 
   function decorate(toplevel) {
@@ -1071,7 +1059,7 @@ Item {
       return false
     }
     workspaceProcess.operation = description
-    workspaceProcess.command = root.trusted(["hyprctl", "eval", lua])
+    workspaceProcess.command = Util.trustedArgv(["hyprctl", "eval", lua])
     workspaceProcess.running = true
     return true
   }
@@ -1194,12 +1182,12 @@ Item {
     }
 
     var selectedStableId = String(root.windows[index].stableId || "")
-    var live = SwitcherModel.findSwitchableByStableId(
+    var live = SwitcherModel.findSwitchableByStableId(Hypr,
       Hyprland.toplevels.values, selectedStableId,
       { onlyWorkspace: true, workspace: root.selectedWorkspaceId })
     // Named by its address, a validated hex number: Hyprland 0.55 has no
     // stable-id selector ("window not found").
-    var selectedAddress = live ? SwitcherModel.hexAddress(live) : ""
+    var selectedAddress = live ? Hypr.hexAddress(live) : ""
     if (selectedAddress && /^[0-9A-Fa-f]+$/.test(selectedStableId))
       root.focusAfterClose([
         'hl.dsp.focus({ window = "address:' + selectedAddress + '" })',

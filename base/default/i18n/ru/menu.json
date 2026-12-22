@@ -54,14 +54,25 @@
   "system.reboot": {
     "label": "Перезагрузка"
   },
+  "system.firmware": {
+    "label": "Перезагрузка в BIOS",
+    "description": "Перезагрузка в настройки прошивки UEFI"
+  },
   "system.shutdown": {
     "label": "Выключение"
+  },
+  "system.snapshots": {
+    "label": "Снимки"
+  },
+  "system.snapshots.restore": {
+    "label": "Восстановить этот снимок"
   },
   "learn.keybindings": {
     "label": "Сочетания клавиш"
   },
   "learn.kaizian": {
-    "label": "Kaizian"
+    "label": "Kaizian",
+    "description": "Сочетания клавиш, настройки по умолчанию и где находится каждая настройка"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -78,6 +89,10 @@
   "appearance.font": {
     "label": "Шрифт"
   },
+  "appearance.icons": {
+    "label": "Значки",
+    "title": "Тема значков"
+  },
   "appearance.top-bar": {
     "label": "Панель меню"
   },
@@ -93,8 +108,26 @@
   "appearance.top-bar.background": {
     "label": "Фон панели"
   },
+  "appearance.top-bar.background.transparent": {
+    "label": "Прозрачный",
+    "description": "Без фона: обои просвечивают"
+  },
+  "appearance.top-bar.background.gradient": {
+    "label": "Градиент",
+    "description": "Фон плавно исчезает сверху вниз"
+  },
+  "appearance.top-bar.background.solid": {
+    "label": "Сплошной",
+    "description": "Один цвет, без перехода"
+  },
   "appearance.top-bar.indicators": {
     "label": "Индикаторы панели"
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
+    "label": "Показать % батареи"
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "label": "Скрыть % батареи"
   },
   "appearance.top-bar.indicators.clock": {
     "label": "Часы"
@@ -150,6 +183,15 @@
   "appearance.top-bar.position.right": {
     "label": "Панель справа"
   },
+  "appearance.windows": {
+    "label": "Окна"
+  },
+  "appearance.windows.gaps-on": {
+    "label": "Зазоры окон: вкл."
+  },
+  "appearance.windows.gaps-off": {
+    "label": "Зазоры окон: выкл."
+  },
   "appearance.windows.corners": {
     "label": "Углы окон"
   },
@@ -162,6 +204,12 @@
   "appearance.windows.corners.rounded": {
     "label": "Скруглённые углы"
   },
+  "appearance.windows.one-window-ratio-on": {
+    "label": "Пропорции 1 окна: вкл."
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "label": "Пропорции 1 окна: выкл."
+  },
   "appearance.workspace-layout": {
     "label": "Раскладка рабочих пространств",
     "title": "Раскладка рабочих пространств по умолчанию"
@@ -169,14 +217,56 @@
   "appearance.workspace-layout.dwindle": {
     "label": "Мозаичная"
   },
-  "appearance.workspace-layout.scrolling": {
-    "label": "Прокрутка"
-  },
   "appearance.workspace-layout.floating": {
     "label": "Плавающий"
   },
+  "appearance.workspace-layout.scrolling": {
+    "label": "Прокрутка"
+  },
+  "appearance.animations-on": {
+    "label": "Анимации: вкл."
+  },
+  "appearance.animations-off": {
+    "label": "Анимации: выкл."
+  },
+  "appearance.blur-on": {
+    "label": "Размытие: вкл."
+  },
+  "appearance.blur-off": {
+    "label": "Размытие: выкл."
+  },
   "trigger.toggle": {
     "label": "Переключить"
+  },
+  "trigger.toggle.idle-lock-on": {
+    "label": "Не спать"
+  },
+  "trigger.toggle.idle-lock-off": {
+    "label": "Разрешить сон"
+  },
+  "trigger.toggle.notifications-on": {
+    "label": "Уведомления: вкл."
+  },
+  "trigger.toggle.notifications-off": {
+    "label": "Заглушить уведомления"
+  },
+  "trigger.toggle.nightlight-on": {
+    "label": "Ночной свет: вкл."
+  },
+  "trigger.toggle.nightlight-off": {
+    "label": "Ночной свет: выкл."
+  },
+  "trigger.toggle.screensaver-on": {
+    "label": "Заставка: вкл."
+  },
+  "trigger.toggle.screensaver-off": {
+    "label": "Заставка: выкл."
+  },
+  "trigger.toggle.crash-capture-on": {
+    "label": "Захват сбоев: вкл."
+  },
+  "trigger.toggle.crash-capture-off": {
+    "label": "Выключить захват сбоев"
   },
   "trigger.emoji": {
     "label": "Эмодзи"
@@ -232,6 +322,32 @@
   "trigger.tests": {
     "label": "Тест скорости"
   },
+  "trigger.hardware.laptop-display-on": {
+    "label": "Включить экран ноутбука"
+  },
+  "trigger.hardware.laptop-display-off": {
+    "label": "Выключить экран ноутбука"
+  },
+  "trigger.hardware.mirror-display-on": {
+    "label": "Включить дублирование экрана"
+  },
+  "trigger.hardware.mirror-display-off": {
+    "label": "Выключить дублирование экрана"
+  },
+  "trigger.hardware.hybrid-gpu-on": {
+    "label": "Переключить на dGPU",
+    "description": "Включить гибридный дискретный GPU"
+  },
+  "trigger.hardware.hybrid-gpu-off": {
+    "label": "Переключить на iGPU",
+    "description": "Использовать только встроенный GPU"
+  },
+  "trigger.hardware.touchpad-on": {
+    "label": "Включить тачпад"
+  },
+  "trigger.hardware.touchpad-off": {
+    "label": "Выключить тачпад"
+  },
   "trigger.hardware.touchpad-haptics": {
     "label": "Вибрация тачпада"
   },
@@ -243,6 +359,12 @@
   },
   "trigger.hardware.touchpad-haptics.high": {
     "label": "высокая"
+  },
+  "trigger.hardware.touchscreen-on": {
+    "label": "Включить сенсорный экран"
+  },
+  "trigger.hardware.touchscreen-off": {
+    "label": "Выключить сенсорный экран"
   },
   "trigger.reminder.set": {
     "label": "Создать"
@@ -271,14 +393,43 @@
   "trigger.tests.disk-speedtest": {
     "label": "Тест скорости диска"
   },
+  "setup.keyboard": {
+    "label": "Клавиатура"
+  },
+  "setup.keyboard.keybindings": {
+    "label": "Сочетания клавиш"
+  },
+  "setup.keyboard.inputs": {
+    "label": "Клавиатурный ввод"
+  },
+  "setup.keyboard.input-methods": {
+    "label": "Методы ввода"
+  },
   "setup.input": {
     "label": "Ввод"
+  },
+  "setup.region": {
+    "label": "Регион"
   },
   "setup.region.language": {
     "label": "Язык"
   },
+  "setup.region.formats": {
+    "label": "Форматы",
+    "description": "Как отображаются даты, время, числа и единицы измерения"
+  },
   "setup.region.timezone": {
     "label": "Часовой пояс"
+  },
+  "setup.region.edition": {
+    "label": "Издание",
+    "description": "Китайские или глобальные приложения, горячие клавиши и зеркала"
+  },
+  "setup.region.edition.global": {
+    "label": "Глобальное"
+  },
+  "setup.region.edition.cn": {
+    "label": "Китайское"
   },
   "setup.network": {
     "label": "Сеть"
@@ -295,8 +446,14 @@
   "setup.network.dns.google": {
     "label": "Google"
   },
+  "setup.network.dns.alidns": {
+    "label": "AliDNS"
+  },
   "setup.network.dns.custom": {
     "label": "Пользовательский"
+  },
+  "setup.network.hostname": {
+    "label": "Имя хоста"
   },
   "setup.network.qr": {
     "label": "QR-код"
@@ -329,9 +486,15 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
+  "setup.default.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "setup.default.dictation": {
     "label": "Диктовка",
     "title": "Диктовка по умолчанию"
+  },
+  "setup.default.dictation.hex": {
+    "label": "Hex"
   },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"
@@ -356,11 +519,17 @@
     "label": "Редактор",
     "title": "Редактор по умолчанию"
   },
+  "setup.default.editor.plain": {
+    "label": "Обычный"
+  },
   "setup.default.editor.neovim": {
     "label": "Neovim"
   },
   "setup.default.editor.vscode": {
     "label": "VSCode"
+  },
+  "setup.default.editor.cursor": {
+    "label": "Cursor"
   },
   "setup.default.editor.zed": {
     "label": "Zed"
@@ -419,6 +588,12 @@
   "setup.security.passwordless-sudo": {
     "label": "Sudo без пароля"
   },
+  "setup.security.passwordless-login": {
+    "label": "Беспарольный вход"
+  },
+  "setup.git": {
+    "label": "Git"
+  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
@@ -427,6 +602,15 @@
   },
   "install.ai": {
     "label": "AI"
+  },
+  "install.cli": {
+    "label": "CLI"
+  },
+  "install.ai.desktop": {
+    "label": "Десктоп"
+  },
+  "install.ai.cli": {
+    "label": "CLI"
   },
   "install.service": {
     "label": "Сервис"
@@ -446,11 +630,18 @@
   "install.style.background": {
     "label": "Фон"
   },
+  "install.style.icons": {
+    "label": "Значки"
+  },
   "install.style.font": {
     "label": "Шрифт"
   },
-  "install.style.font.cascadia": {},
-  "install.style.font.fira": {},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
   "install.gaming": {
     "label": "Игры"
   },
@@ -469,6 +660,9 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.browser.chromium": {
+    "label": "Chromium"
+  },
   "install.browser.chrome": {
     "label": "Chrome"
   },
@@ -486,6 +680,9 @@
   },
   "install.browser.zen": {
     "label": "Zen"
+  },
+  "install.browser.ladybird": {
+    "label": "Ladybird"
   },
   "install.service.microsoft": {
     "label": "Microsoft"
@@ -523,11 +720,83 @@
   "install.terminal.kitty": {
     "label": "Kitty"
   },
+  "install.ai.desktop.herdr": {
+    "label": "Herdr Desktop"
+  },
+  "install.cli.github": {
+    "label": "GitHub"
+  },
+  "install.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "install.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "install.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "install.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "install.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "install.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "install.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "install.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "install.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "install.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "install.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "install.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "install.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "install.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "install.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "install.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "install.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "install.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "install.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "install.ai.desktop.t3-code": {
+    "label": "T3 Code"
+  },
   "install.gaming.steam": {
     "label": "Steam"
   },
   "install.gaming.retroarch": {
     "label": "RetroArch"
+  },
+  "install.gaming.vibes": {
+    "label": "Игровой вайб"
   },
   "install.gaming.geforce-now": {
     "label": "NVIDIA GeForce NOW"
@@ -540,6 +809,10 @@
   },
   "install.gaming.retro-launcher": {
     "label": "Запуск игр RetroArch"
+  },
+  "install.gaming.tools": {
+    "label": "Игровые инструменты",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "install.development.rails": {
     "label": "Ruby on Rails"
@@ -611,6 +884,18 @@
     "label": "AI",
     "title": "Удалить"
   },
+  "remove.cli": {
+    "label": "CLI",
+    "title": "Удалить"
+  },
+  "remove.ai.desktop": {
+    "label": "Десктоп",
+    "title": "Удалить"
+  },
+  "remove.ai.cli": {
+    "label": "CLI",
+    "title": "Удалить"
+  },
   "remove.dictation": {
     "label": "Диктовка"
   },
@@ -624,6 +909,9 @@
   },
   "remove.theme": {
     "label": "Тема"
+  },
+  "remove.icons": {
+    "label": "Значки"
   },
   "remove.gaming": {
     "label": "Игры",
@@ -658,6 +946,9 @@
   "remove.security.sudoless-docker": {
     "label": "Docker без sudo"
   },
+  "remove.browser.chromium": {
+    "label": "Chromium"
+  },
   "remove.browser.chrome": {
     "label": "Chrome"
   },
@@ -676,6 +967,9 @@
   "remove.browser.zen": {
     "label": "Zen"
   },
+  "remove.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "remove.service.microsoft": {
     "label": "Microsoft"
   },
@@ -685,8 +979,77 @@
   "remove.service.tailscale": {
     "label": "Tailscale"
   },
+  "remove.dictation.hex": {
+    "label": "Hex"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
+  },
+  "remove.cli.github": {
+    "label": "GitHub"
+  },
+  "remove.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "remove.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "remove.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "remove.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "remove.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "remove.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "remove.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "remove.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "remove.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "remove.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "remove.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "remove.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "remove.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "remove.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "remove.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "remove.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "remove.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "remove.ai.desktop.t3-code": {
+    "label": "T3 Code"
   },
   "remove.gaming.steam": {
     "label": "Steam"
@@ -702,6 +1065,13 @@
   },
   "remove.gaming.lutris": {
     "label": "Lutris"
+  },
+  "remove.gaming.vibes": {
+    "label": "Игра «Игровой вайб»"
+  },
+  "remove.gaming.tools": {
+    "label": "Игровые инструменты",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "remove.development.rails": {
     "label": "Ruby on Rails"
@@ -776,12 +1146,21 @@
   "update.channel": {
     "label": "Канал"
   },
+  "update.kernel": {
+    "label": "Ядро"
+  },
   "update.config": {
     "label": "Конфигурация",
     "title": "Сбросить по умолчанию"
   },
   "update.themes": {
     "label": "Дополнительные темы"
+  },
+  "update.icons": {
+    "label": "Дополнительные значки"
+  },
+  "update.games": {
+    "label": "Игры «Игровой вайб»"
   },
   "update.process": {
     "label": "Процесс",
@@ -805,6 +1184,9 @@
   },
   "update.channel.dev": {
     "label": "Dev"
+  },
+  "update.process.browser": {
+    "label": "Браузер"
   },
   "update.process.shell": {
     "label": "Shell"
@@ -830,423 +1212,21 @@
   "update.hardware.trackpad": {
     "label": "Трекпад"
   },
-  "appearance.top-bar.indicators.battery-percentage-on": {
-    "label": "Показать % батареи"
-  },
-  "appearance.top-bar.indicators.battery-percentage-off": {
-    "label": "Скрыть % батареи"
-  },
-  "appearance.windows": {
-    "label": "Окна"
-  },
-  "appearance.windows.gaps-on": {
-    "label": "Зазоры окон: вкл."
-  },
-  "appearance.windows.gaps-off": {
-    "label": "Зазоры окон: выкл."
-  },
-  "appearance.windows.one-window-ratio-on": {
-    "label": "Пропорции 1 окна: вкл."
-  },
-  "appearance.windows.one-window-ratio-off": {
-    "label": "Пропорции 1 окна: выкл."
-  },
-  "appearance.animations-on": {
-    "label": "Анимации: вкл."
-  },
-  "appearance.animations-off": {
-    "label": "Анимации: выкл."
-  },
-  "appearance.blur-on": {
-    "label": "Размытие: вкл."
-  },
-  "appearance.blur-off": {
-    "label": "Размытие: выкл."
-  },
-  "trigger.toggle.idle-lock-on": {
-    "label": "Не спать"
-  },
-  "trigger.toggle.idle-lock-off": {
-    "label": "Разрешить сон"
-  },
-  "trigger.toggle.notifications-on": {
-    "label": "Уведомления: вкл."
-  },
-  "trigger.toggle.notifications-off": {
-    "label": "Заглушить уведомления"
-  },
-  "trigger.toggle.nightlight-on": {
-    "label": "Ночной свет: вкл."
-  },
-  "trigger.toggle.nightlight-off": {
-    "label": "Ночной свет: выкл."
-  },
-  "trigger.toggle.screensaver-on": {
-    "label": "Заставка: вкл."
-  },
-  "trigger.toggle.screensaver-off": {
-    "label": "Заставка: выкл."
-  },
-  "trigger.toggle.crash-capture-on": {
-    "label": "Захват сбоев: вкл."
-  },
-  "trigger.toggle.crash-capture-off": {
-    "label": "Выключить захват сбоев"
-  },
-  "trigger.hardware.laptop-display-on": {
-    "label": "Включить экран ноутбука"
-  },
-  "trigger.hardware.laptop-display-off": {
-    "label": "Выключить экран ноутбука"
-  },
-  "trigger.hardware.mirror-display-on": {
-    "label": "Включить дублирование экрана"
-  },
-  "trigger.hardware.mirror-display-off": {
-    "label": "Выключить дублирование экрана"
-  },
-  "trigger.hardware.hybrid-gpu-on": {
-    "label": "Переключить на dGPU",
-    "description": "Включить гибридный дискретный GPU"
-  },
-  "trigger.hardware.hybrid-gpu-off": {
-    "label": "Переключить на iGPU",
-    "description": "Использовать только встроенный GPU"
-  },
-  "trigger.hardware.touchpad-on": {
-    "label": "Включить тачпад"
-  },
-  "trigger.hardware.touchpad-off": {
-    "label": "Выключить тачпад"
-  },
-  "trigger.hardware.touchscreen-on": {
-    "label": "Включить сенсорный экран"
-  },
-  "trigger.hardware.touchscreen-off": {
-    "label": "Выключить сенсорный экран"
-  },
-  "setup.git": {
-    "label": "Git"
-  },
-  "update.kernel": {
-    "label": "Ядро"
-  },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
-  "remove.dictation.hex": {
-    "label": "Hex"
-  },
-  "setup.keyboard": {
-    "label": "Клавиатура"
-  },
-  "setup.keyboard.keybindings": {
-    "label": "Сочетания клавиш"
-  },
-  "setup.keyboard.inputs": {
-    "label": "Клавиатурный ввод"
-  },
-  "setup.keyboard.input-methods": {
-    "label": "Методы ввода"
-  },
-  "setup.default.editor.plain": {
-    "label": "Обычный"
-  },
-  "install.browser.chromium": {
-    "label": "Chromium"
-  },
-  "remove.browser.chromium": {
-    "label": "Chromium"
-  },
-  "appearance.icons": {
-    "label": "Значки",
-    "title": "Тема значков"
-  },
-  "install.style.icons": {
-    "label": "Значки"
-  },
-  "remove.icons": {
-    "label": "Значки"
-  },
-  "update.icons": {
-    "label": "Дополнительные значки"
-  },
-  "system.firmware": {
-    "label": "Перезагрузка в BIOS",
-    "description": "Перезагрузка в настройки прошивки UEFI"
-  },
-  "setup.region": {
-    "label": "Регион"
-  },
-  "setup.region.formats": {
-    "label": "Форматы",
-    "description": "Как отображаются даты, время, числа и единицы измерения"
-  },
-  "install.gaming.vibes": {
-    "label": "Игровой вайб"
-  },
-  "remove.gaming.vibes": {
-    "label": "Игра «Игровой вайб»"
-  },
-  "update.games": {
-    "label": "Игры «Игровой вайб»"
-  },
-  "setup.network.hostname": {
-    "label": "Имя хоста"
-  },
-  "setup.network.dns.alidns": {
-    "label": "AliDNS"
-  },
-  "install.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "install.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "install.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "install.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "install.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "install.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "install.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "install.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "install.ai.cli.grok": {},
-  "install.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "install.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "install.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "install.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "install.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "install.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "install.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "install.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "install.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "install.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop": {
-    "label": "Десктоп"
-  },
-  "install.ai.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop.herdr": {
-    "label": "Herdr Desktop"
-  },
-  "install.cli.github": {
-    "label": "GitHub"
-  },
-  "install.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "install.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "install.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "remove.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "remove.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "remove.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "remove.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "remove.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "remove.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "remove.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "remove.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "remove.ai.cli.grok": {},
-  "remove.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "remove.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "remove.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "remove.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "remove.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "remove.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "remove.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "remove.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "remove.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "remove.cli": {
-    "label": "CLI",
-    "title": "Удалить"
-  },
-  "remove.ai.desktop": {
-    "label": "Десктоп",
-    "title": "Удалить"
-  },
-  "remove.ai.cli": {
-    "label": "CLI",
-    "title": "Удалить"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "system.snapshots": {
-    "label": "Снимки"
-  },
-  "system.snapshots.restore": {
-    "label": "Восстановить этот снимок"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Беспарольный вход"
-  },
-  "setup.default.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "remove.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.gaming.tools": {
-    "label": "Игровые инструменты",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Игровые инструменты",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.process.browser": {
-    "label": "Браузер"
-  },
-  "setup.region.edition": {
-    "label": "Издание",
-    "description": "Китайские или глобальные приложения, горячие клавиши и зеркала"
-  },
-  "setup.region.edition.global": {
-    "label": "Глобальное"
-  },
-  "setup.region.edition.cn": {
-    "label": "Китайское"
+  "system.factory-restore": {
+    "label": "Сброс к заводским",
+    "description": "Назад к свежей установке: удаляет всё, что было после неё"
   },
   "appearance.lockscreen": {
-    "label": "Экран блокировки"
+    "label": "Экран блокировки",
+    "description": "Оформление, часы, размытие и безопасность экрана блокировки"
+  },
+  "appearance.top-bar.pocket": {
+    "label": "Pocket",
+    "description": "Какие виджеты скрыты за значком Pocket, в Настройках"
   },
   "appearance.top-bar.more": {
-    "label": "Ещё…"
-  },
-  "appearance.dock.more": {
-    "label": "Ещё…"
-  },
-  "appearance.windows.more": {
-    "label": "Ещё…"
-  },
-  "appearance.workspace-layout.more": {
-    "label": "Ещё…"
-  },
-  "appearance.system-layout.more": {
-    "label": "Ещё…"
-  },
-  "appearance.display.more": {
-    "label": "Ещё…"
-  },
-  "appearance.more": {
-    "label": "Ещё…"
-  },
-  "trigger.toggle.more": {
-    "label": "Ещё…"
-  },
-  "trigger.hardware.more": {
-    "label": "Ещё…"
-  },
-  "setup.default.more": {
-    "label": "Ещё…"
-  },
-  "setup.plugin.more": {
-    "label": "Ещё…"
-  },
-  "setup.security.more": {
-    "label": "Ещё…"
-  },
-  "setup.keyboard.more": {
-    "label": "Ещё…"
-  },
-  "setup.region.more": {
-    "label": "Ещё…"
-  },
-  "setup.network.more": {
-    "label": "Ещё…"
-  },
-  "setup.bluetooth.more": {
-    "label": "Ещё…"
-  },
-  "setup.sound.more": {
-    "label": "Ещё…"
-  },
-  "setup.idle.more": {
-    "label": "Ещё…"
-  },
-  "update.more": {
-    "label": "Ещё…"
+    "label": "Ещё…",
+    "description": "Все настройки панели, в Настройках"
   },
   "appearance.dock": {
     "label": "Док"
@@ -1284,12 +1264,61 @@
   "appearance.dock.visibility.autohide": {
     "label": "Скрыт до наведения"
   },
+  "appearance.dock.more": {
+    "label": "Ещё…",
+    "description": "Значки дока, размер и закреплённые приложения, в Настройках"
+  },
+  "appearance.windows.more": {
+    "label": "Ещё…",
+    "description": "Рамки, зазоры, прозрачность и заголовки окон, в Настройках"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "Ещё…",
+    "description": "Раскладки отдельных рабочих пространств и их клавиши, в Настройках"
+  },
   "appearance.system-layout": {
     "label": "Макет системы",
     "title": "Шаблон макета системы"
   },
+  "appearance.system-layout.saved": {
+    "label": "Сохранённые макеты",
+    "description": "Ваши собственные, из Настроек"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian",
+    "description": "Плавающая верхняя панель, без дока"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS",
+    "description": "Верхняя панель, плавающий док внизу"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11",
+    "description": "Нижняя панель, приложения по центру"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu",
+    "description": "Верхняя панель, вертикальный док слева"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary",
+    "description": "Минимальная верхняя панель, док по центру"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS",
+    "description": "Нижняя полка, приложения по центру"
+  },
   "appearance.system-layout.compact": {
-    "label": "Компактный остров"
+    "label": "Компактный остров",
+    "description": "Плавающий остров по центру внизу"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon",
+    "description": "Нижняя панель с названиями окон"
+  },
+  "appearance.system-layout.more": {
+    "label": "Ещё…",
+    "description": "Шаблоны, док и панель задач, в Настройках"
   },
   "appearance.display": {
     "label": "Экран"
@@ -1298,20 +1327,44 @@
     "label": "Масштаб",
     "title": "Масштаб экрана"
   },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
   "appearance.display.text-size": {
     "label": "Размер текста"
   },
   "appearance.display.text-size.small": {
-    "label": "Мелкий текст"
+    "label": "Мелкий текст",
+    "description": "10 px"
   },
   "appearance.display.text-size.default": {
-    "label": "Текст по умолчанию"
+    "label": "Текст по умолчанию",
+    "description": "12 px"
   },
   "appearance.display.text-size.large": {
-    "label": "Крупный текст"
+    "label": "Крупный текст",
+    "description": "14 px"
   },
   "appearance.display.text-size.larger": {
-    "label": "Ещё крупнее"
+    "label": "Ещё крупнее",
+    "description": "16 px"
+  },
+  "appearance.display.more": {
+    "label": "Ещё…",
+    "description": "Разрешение, расположение, поворот и яркость, в Настройках"
+  },
+  "appearance.more": {
+    "label": "Ещё…",
+    "description": "Тема, значки, шрифт и обои, в Настройках"
   },
   "trigger.toggle.wifi-on": {
     "label": "Wi-Fi: вкл."
@@ -1325,20 +1378,107 @@
   "trigger.toggle.bluetooth-off": {
     "label": "Bluetooth: выкл."
   },
+  "trigger.toggle.more": {
+    "label": "Ещё…",
+    "description": "Ежедневные переключатели, на странице «Обзор» в Настройках"
+  },
   "trigger.hardware.power-profile": {
     "label": "Профиль питания"
   },
+  "trigger.hardware.more": {
+    "label": "Ещё…",
+    "description": "Батарея, режимы питания и состояние, в Настройках"
+  },
   "setup.settings": {
-    "label": "Настройки"
+    "label": "Настройки",
+    "description": "Все настройки в одном окне"
+  },
+  "setup.default.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "setup.default.dictation.off": {
+    "label": "Выкл."
+  },
+  "setup.default.files": {
+    "label": "Файловый менеджер",
+    "title": "Файловый менеджер по умолчанию"
+  },
+  "setup.default.more": {
+    "label": "Ещё…",
+    "description": "Приложения по умолчанию и что открывает каждый файл, в Настройках"
+  },
+  "setup.default.files.nautilus": {
+    "label": "Nautilus"
+  },
+  "setup.default.files.flea": {
+    "label": "Flea"
+  },
+  "setup.default.files.dolphin": {
+    "label": "Dolphin"
+  },
+  "setup.default.files.strata": {
+    "label": "Strata"
+  },
+  "setup.default.files.yazi": {
+    "label": "Yazi"
+  },
+  "setup.default.media": {
+    "label": "Медиаплеер",
+    "title": "Медиаплеер по умолчанию"
+  },
+  "setup.default.media.mpv": {
+    "label": "mpv"
+  },
+  "setup.default.media.ferricone": {
+    "label": "Ferricone"
+  },
+  "setup.default.media.vlc": {
+    "label": "VLC"
+  },
+  "setup.default.image": {
+    "label": "Просмотр изображений",
+    "title": "Просмотр изображений по умолчанию"
+  },
+  "setup.default.image.imv": {
+    "label": "imv"
+  },
+  "setup.default.image.gimp": {
+    "label": "GIMP"
+  },
+  "setup.plugin.more": {
+    "label": "Ещё…",
+    "description": "Установленные плагины и их обновления, в Настройках"
+  },
+  "setup.security.more": {
+    "label": "Ещё…",
+    "description": "Вход, брандмауэр и открытые порты, в Настройках"
+  },
+  "setup.keyboard.more": {
+    "label": "Ещё…",
+    "description": "Раскладки, частота повтора и сочетания клавиш, в Настройках"
+  },
+  "setup.region.more": {
+    "label": "Ещё…",
+    "description": "Дата, время и часовой пояс, в Настройках"
   },
   "setup.network.wifi": {
-    "label": "Сети Wi-Fi"
+    "label": "Сети Wi-Fi",
+    "description": "Подключиться к сети, посмотреть соединение"
+  },
+  "setup.network.more": {
+    "label": "Ещё…",
+    "description": "Соединение, сигнал, диапазон, DNS и hosts, в Настройках"
   },
   "setup.bluetooth": {
     "label": "Bluetooth"
   },
   "setup.bluetooth.devices": {
-    "label": "Устройства"
+    "label": "Устройства",
+    "description": "Подключить, связать и забыть"
+  },
+  "setup.bluetooth.more": {
+    "label": "Ещё…",
+    "description": "Связанные и ближайшие устройства, в Настройках"
   },
   "setup.sound": {
     "label": "Звук"
@@ -1348,6 +1488,10 @@
   },
   "setup.sound.next-output": {
     "label": "Следующий выход"
+  },
+  "setup.sound.more": {
+    "label": "Ещё…",
+    "description": "Выходы, входы, громкость и отключение звука, в Настройках"
   },
   "setup.idle": {
     "label": "Бездействие",
@@ -1377,38 +1521,37 @@
   "setup.idle.screensaver.2": {
     "label": "2 минуты"
   },
-  "appearance.system-layout.kaizian": {
-    "label": "Kaizian"
+  "setup.idle.screensaver.5": {
+    "label": "5 минут"
   },
-  "appearance.system-layout.macos": {
-    "label": "macOS"
+  "setup.idle.screensaver.10": {
+    "label": "10 минут"
   },
-  "appearance.system-layout.win11": {
-    "label": "Windows 11"
+  "setup.idle.screensaver.30": {
+    "label": "30 минут"
   },
-  "appearance.system-layout.ubuntu": {
-    "label": "Ubuntu"
+  "setup.idle.more": {
+    "label": "Ещё…",
+    "description": "Время с точностью до минуты, в Настройках"
   },
-  "appearance.system-layout.elementary": {
-    "label": "elementary"
+  "install.style.font.hack": {
+    "label": "Hack"
   },
-  "appearance.system-layout.chromeos": {
-    "label": "ChromeOS"
+  "install.style.font.plex": {
+    "label": "IBM Plex Mono"
   },
-  "appearance.system-layout.cinnamon": {
-    "label": "Cinnamon"
+  "install.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.100": {
-    "label": "100%"
+  "remove.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.125": {
-    "label": "125%"
+  "update.more": {
+    "label": "Ещё…",
+    "description": "Что установлено и что ожидает, в Настройках"
   },
-  "appearance.display.scale.160": {
-    "label": "160%"
-  },
-  "appearance.display.scale.200": {
-    "label": "200%"
+  "update.channel.test": {
+    "label": "Тест"
   },
   "appearance.icons.reversal": {
     "label": "Reversal"
@@ -1423,9 +1566,11 @@
     "label": "WhiteSur"
   },
   "appearance.icons.app-set": {
-    "label": "Набор значков приложений"
+    "label": "Набор значков приложений",
+    "description": "Papercraft, Arcade или собственный значок каждого приложения, нарисованный в цветах темы"
   },
   "appearance.icons.more": {
-    "label": "Ещё…"
+    "label": "Ещё…",
+    "description": "Тема значков, цвет папок и обложки, в Настройках"
   }
 }

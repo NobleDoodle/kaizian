@@ -20,6 +20,7 @@ import "ZonesModel.js" as Zones
 PanelWindow {
   id: offer
 
+  property var shell: null
   property bool active: false
   property string monitorName: ""
   property int workspace: 0
@@ -70,7 +71,7 @@ PanelWindow {
   }
 
   function refreshCandidates() {
-    candidates = Zones.offerCandidates(clients, workspace, placed)
+    candidates = Zones.offerCandidates(Hypr, clients, workspace, placed)
     current = Math.min(current, Math.max(0, candidates.length - 1))
     if (candidates.length === 0) stop()
   }
@@ -98,16 +99,15 @@ PanelWindow {
   function toplevelFor(address) {
     var list = Hyprland.toplevels.values || []
     for (let i = 0; i < list.length; i++)
-      if (Zones.hexAddress(list[i].address) === address) return list[i]
+      if (Hypr.hexAddress(list[i].address) === address) return list[i]
     return null
   }
 
   function iconFor(entry) {
     var found = entry.appClass ? DesktopEntries.heuristicLookup(entry.appClass) : null
     if (!found && entry.initialClass) found = DesktopEntries.heuristicLookup(entry.initialClass)
-    var name = found && found.icon ? String(found.icon) : ""
-    if (name.charAt(0) === "/") return "file://" + name
-    return (name ? String(Quickshell.iconPath(name, true) || "") : "") || Quickshell.iconPath("application-x-executable", true)
+    var library = offer.shell ? offer.shell.appLibrary : null
+    return library ? library.iconSource(found && found.icon ? String(found.icon) : "") : ""
   }
 
   // A fresh list of the clients when the offer starts; the zones are then filled from it.

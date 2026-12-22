@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import vm from "node:vm"
+import { loadQmlJs } from "../../../tests/lib/qml-js.mjs"
 
 const source = readFileSync(new URL("../ZonesModel.js", import.meta.url), "utf8")
   .replace(/^\.pragma library\s*/m, "")
@@ -11,6 +12,8 @@ const m = {}
 vm.createContext(m)
 vm.runInContext(source, m, { filename: "ZonesModel.js" })
 
+// The shell's Hypr helpers, which ZoneOffer.qml passes in.
+const hypr = loadQmlJs(new URL("../../../base/shell/Commons/Hypr.js", import.meta.url))
 const plain = value => JSON.parse(JSON.stringify(value))
 const win = (address, workspace, focusHistoryID, extra = {}) => ({
   address, floating: true, mapped: true, hidden: false, pinned: false, fullscreen: 0,
@@ -84,7 +87,7 @@ test("the offer: this workspace's floating windows by recent use, then the ones 
     win("0x15", 1, 11, { hidden: true }),
     win("0x16", 1, 2, minimized(1)),
   ]
-  const offered = m.offerCandidates(clients, 1, ["0xa"])
+  const offered = m.offerCandidates(hypr, clients, 1, ["0xa"])
   assert.deepEqual(plain(offered.map(c => c.address)), ["0xc", "0xb", "0x16", "0xe"])
   assert.equal(offered[2].minimized, true)
   assert.equal(offered[0].minimized, false)
@@ -93,9 +96,9 @@ test("the offer: this workspace's floating windows by recent use, then the ones 
 
 test("the offer leaves out what was placed, whatever form its address has", () => {
   const clients = [win("0xb", 1, 1), win("0xc", 1, 2)]
-  assert.deepEqual(plain(m.offerCandidates(clients, 1, ["B"]).map(c => c.address)), ["0xc"])
-  assert.deepEqual(plain(m.offerCandidates(clients, 1, ["0xb", "0xc"])), [])
-  assert.deepEqual(plain(m.offerCandidates(null, 1, [])), [])
+  assert.deepEqual(plain(m.offerCandidates(hypr, clients, 1, ["B"]).map(c => c.address)), ["0xc"])
+  assert.deepEqual(plain(m.offerCandidates(hypr, clients, 1, ["0xb", "0xc"])), [])
+  assert.deepEqual(plain(m.offerCandidates(hypr, null, 1, [])), [])
 })
 
 test("the offer's grid: the largest cards that fit the zone", () => {
@@ -120,4 +123,13 @@ test("arrows move through the grid and stop at its edges", () => {
   assert.equal(m.gridStep(2, 5, 3, "down"), 4)
   assert.equal(m.gridStep(4, 5, 3, "up"), 1)
   assert.equal(m.gridStep(0, 0, 3, "down"), -1)
+})
+
+// Settings > Windows > Zones lists the picker's layouts in its own copy
+// (apps/settings/sections/WindowsSection.qml): the same ids, names and order.
+test("Settings' layout chips are the picker's layouts", () => {
+  const section = readFileSync(new URL("../../../apps/settings/sections/WindowsSection.qml", import.meta.url), "utf8")
+  const block = section.match(/readonly property var layouts: \[([\s\S]*?)\n    \]/)?.[1] || ""
+  const chips = [...block.matchAll(/\{ id: "([^"]+)", name: "([^"]+)" \}/g)].map(([, id, name]) => ({ id, name }))
+  assert.deepEqual(chips, plain(m.LAYOUTS).map(({ id, name }) => ({ id, name })))
 })

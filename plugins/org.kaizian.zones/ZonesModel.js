@@ -77,28 +77,9 @@ function remainingZones(layout, takenSlot) {
   return out
 }
 
-// "0x…" as hyprctl prints it, whatever form an address comes in.
-function hexAddress(value) {
-  var raw = String(value || "").replace(/^0x/i, "").toLowerCase()
-  return /^[0-9a-f]{1,16}$/.test(raw) ? "0x" + raw : ""
-}
-
-var MINIMIZED_WORKSPACE = "special:minimized"
-var MINIMIZED_FROM = "kaizian-minimized-from-"
-
-function workspaceOf(client) {
+function workspaceId(client) {
   var w = client && client.workspace
-  return { id: Number(w && typeof w === "object" ? w.id : w), name: String(w && typeof w === "object" ? (w.name || "") : "") }
-}
-
-// The workspace a minimized window left (kaizian-window tags it), or NaN.
-function minimizedFrom(client) {
-  var tags = (client && client.tags) || []
-  for (var i = 0; i < tags.length; i++) {
-    var tag = String(tags[i]).replace(/\*$/, "")
-    if (tag.indexOf(MINIMIZED_FROM) === 0) return Number(tag.slice(MINIMIZED_FROM.length))
-  }
-  return NaN
+  return Number(w && typeof w === "object" ? w.id : w)
 }
 
 function rank(client) {
@@ -110,36 +91,36 @@ function rank(client) {
 // floating windows, most recently used first, then the ones minimized from that workspace, most
 // recently used first. Not the windows in `exclude` (the one just placed, and those placed
 // since), nor fullscreen, pinned, unmapped or hidden ones; other workspaces' windows and
-// scratchpads stay where they are.
-function offerCandidates(clients, workspace, exclude) {
+// scratchpads stay where they are. `hypr` is the shell's Commons/Hypr.js (a plugin's
+// JavaScript cannot import the shell), for addresses and minimized windows.
+function offerCandidates(hypr, clients, workspace, exclude) {
   var skip = {}
   var list = Array.isArray(exclude) ? exclude : []
-  for (var i = 0; i < list.length; i++) skip[hexAddress(list[i])] = true
+  for (var i = 0; i < list.length; i++) skip[hypr.hexAddress(list[i])] = true
   var here = [], minimized = []
   var source = Array.isArray(clients) ? clients : []
   for (var j = 0; j < source.length; j++) {
     var c = source[j]
-    var address = hexAddress(c && c.address)
+    var address = hypr.hexAddress(c && c.address)
     if (!address || skip[address]) continue
     if (c.mapped === false || c.hidden === true || c.pinned === true) continue
     if ((Number(c.fullscreen) || 0) !== 0) continue
-    var w = workspaceOf(c)
-    if (w.name === MINIMIZED_WORKSPACE) {
-      if (minimizedFrom(c) === Number(workspace)) minimized.push(c)
-    } else if (w.id === Number(workspace) && c.floating === true) {
+    if (hypr.isMinimized(c)) {
+      if (hypr.minimizedFrom(c) === Number(workspace)) minimized.push(c)
+    } else if (workspaceId(c) === Number(workspace) && c.floating === true) {
       here.push(c)
     }
   }
-  var byRank = function(a, b) { return rank(a) - rank(b) || (hexAddress(a.address) < hexAddress(b.address) ? -1 : 1) }
+  var byRank = function(a, b) { return rank(a) - rank(b) || (hypr.hexAddress(a.address) < hypr.hexAddress(b.address) ? -1 : 1) }
   here.sort(byRank)
   minimized.sort(byRank)
   return here.concat(minimized).map(function(c) {
     return {
-      address: hexAddress(c.address),
+      address: hypr.hexAddress(c.address),
       title: String(c.title || ""),
       appClass: String(c.class || c.initialClass || ""),
       initialClass: String(c.initialClass || ""),
-      minimized: workspaceOf(c).name === MINIMIZED_WORKSPACE,
+      minimized: hypr.isMinimized(c),
       width: Number(c.size && c.size[0]) || 0,
       height: Number(c.size && c.size[1]) || 0
     }

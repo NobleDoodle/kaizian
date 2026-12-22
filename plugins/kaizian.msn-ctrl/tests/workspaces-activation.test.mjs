@@ -14,10 +14,10 @@ test("clicking an overview card activates that exact card", () => {
 
 test("window activation revalidates identity and uses the Alt-Tab focus path", () => {
   assert.match(qml, /stableId:\s*String\(toplevel\.stableId \|\| metadata\.stableId \|\| ""\)/)
-  assert.match(activateWindow, /SwitcherModel\.findSwitchableByStableId\(\s*Hyprland\.toplevels\.values, selectedStableId/)
+  assert.match(activateWindow, /SwitcherModel\.findSwitchableByStableId\(Hypr,\s*Hyprland\.toplevels\.values, selectedStableId/)
   assert.match(activateWindow, /root\.close\(\)/)
   // Hyprland 0.55 has no stable-id selector: the validated hex address names the window.
-  assert.match(activateWindow, /var selectedAddress = live \? SwitcherModel\.hexAddress\(live\) : ""/)
+  assert.match(activateWindow, /var selectedAddress = live \? Hypr\.hexAddress\(live\) : ""/)
   assert.match(activateWindow, /hl\.dsp\.focus\(\{ window = "address:' \+ selectedAddress/)
   assert.match(activateWindow, /hl\.dsp\.window\.alter_zorder\(\{ mode = "top", window = "address:' \+ selectedAddress/)
   assert.doesNotMatch(activateWindow, /stableid:/)

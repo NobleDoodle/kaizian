@@ -40,8 +40,8 @@ done
 # magick succeeds without drawing, so a boot screen apply gets as far as pkexec.
 sed -i 's/^exit 1$/exit 0/' "$tmp/bin/magick"
 
-# The session's language is Danish; a fixture catalog stands in for the
-# translation defaults adds.
+# The session's language is Danish; a fixture catalog stands in for Kaizian's
+# own (the explorer reads Kaizian's, base/default/i18n/da/lockscreen.json).
 printf 'da\n' > "$tmp/language"
 mkdir -p "$tmp/i18n/da"
 mkdir -p "$tmp/home/.config/kaizian/lock-designs"
