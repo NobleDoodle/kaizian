@@ -7,9 +7,9 @@ arch	tests	17
 mentions	.	1
 mentions	apps	6
 mentions	base/bin	1
-mentions	base/default	9
+mentions	base/default	8
 mentions	base/docs	4
-mentions	base/shell	17
+mentions	base/shell	4
 mentions	chroot	21
 mentions	docs	2
 mentions	extras	1

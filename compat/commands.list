@@ -463,7 +463,6 @@ omarchy-system-wake
 omarchy-tailscale-receive
 omarchy-tailscale-send
 omarchy-theme-available
-omarchy-theme-bg-boot-intro
 omarchy-theme-bg-cache
 omarchy-theme-bg-current
 omarchy-theme-bg-generate
