@@ -847,6 +847,18 @@ for t in qt-kde kde; do
   om themesync framework "$t" on >/dev/null 2>&1; is "framework $t is refused" 2 "$?"
 done
 
+echo "== The windows' change handlers name properties they declare"
+# A handler left behind by a renamed property binds to nothing of the window's (or to one of
+# Item's own, as onStateChanged did) and never runs, without a word in the log.
+bad=""
+for w in "$APP/SettingsWindow.qml" "$APP/../welcome/WelcomeWindow.qml"; do
+  while read -r name; do
+    prop="$(tr '[:upper:]' '[:lower:]' <<<"${name:0:1}")${name:1}"
+    grep -qE "^  (readonly )?(required )?property [a-z]+ $prop\b" "$w" || bad+=" ${w##*/}:on${name}Changed"
+  done < <(sed -nE 's/^  on([A-Z][A-Za-z0-9]*)Changed:.*/\1/p' "$w")
+done
+is "every on<Property>Changed has its property" "" "$bad"
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086

@@ -1117,10 +1117,10 @@ Item {
   }
 
   // Everything that has to happen when a fresh state lands. One handler,
-  // because a second `onStateChanged` on the same object is not a second
+  // because a second `onStateDocChanged` on the same object is not a second
   // handler — it is "Property value set multiple times", and the whole file
   // fails to load.
-  onStateChanged: {
+  onStateDocChanged: {
     // An application removed while its page is open leaves the window on a
     // page that is no longer there; step off it.
     if (!pageAvailable(pageId)) pageId = "overview"
