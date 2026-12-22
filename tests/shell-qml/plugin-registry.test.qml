@@ -49,14 +49,14 @@ ShellRoot {
     clones.parseScanOutput(
       scanEntry("firstparty", "/fp/lock", manifest("kaizian.lock", ["service"], { kaizian: { capabilities: ["authentication"] } }))
       + scanEntry("thirdparty", "/user/com.example.lock", manifest("com.example.lock", ["service"], { kaizian: { clonedFrom: "kaizian.lock", capabilities: ["session-lock"] } }))
-      + scanEntry("thirdparty", "/user/com.example.omarchy-lock", manifest("com.example.omarchy-lock", ["service"], { omarchy: { clonedFrom: "kaizian.lock" } }))
+      + scanEntry("thirdparty", "/user/com.example.compat-lock", manifest("com.example.compat-lock", ["service"], { omarchy: { clonedFrom: "kaizian.lock" } }))
       + scanEntry("thirdparty", "/user/kaizian.fake", manifest("kaizian.fake", ["service"], {})))
     check(capabilities(clones, "kaizian.lock") === '["authentication"]',
       "a built-in is trusted with the capabilities it declares")
     check(capabilities(clones, "com.example.lock") === '["authentication"]',
       "a third-party clone gets its source's capabilities, not its own")
-    check(capabilities(clones, "com.example.omarchy-lock") === '["authentication"]',
-      "an Omarchy plugin's omarchy metadata counts as its kaizian metadata")
+    check(capabilities(clones, "com.example.compat-lock") === '["authentication"]',
+      "a 2F plugin's compatibility metadata counts as its kaizian metadata")
     check(capabilities(clones, "kaizian.fake") === "missing",
       "a third-party kaizian.* id is refused")
 

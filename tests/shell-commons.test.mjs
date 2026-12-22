@@ -49,7 +49,7 @@ test("the menu runs a bare kaizian-shell summon in-process, and leaves anything 
   assert.deepEqual({ ...summon }, { id: "kaizian.clock", payload: "{\"tab\":1}" })
   assert.deepEqual({ ...menu.summonAction("kaizian-shell shell summon kaizian.menu") }, { id: "kaizian.menu", payload: "{}" })
   assert.equal(menu.summonAction("kaizian-shell shell summon kaizian.menu; rm -rf ~"), null)
-  assert.equal(menu.summonAction("omarchy-shell shell summon kaizian.menu"), null)
+  assert.equal(menu.summonAction("other-shell shell summon kaizian.menu"), null)
 })
 
 test("Catalog: a catalog file's strings, a lookup with its fallback, a language code", () => {

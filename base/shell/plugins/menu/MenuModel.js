@@ -101,11 +101,18 @@ function mergeMenuSources(defaultItems, userItems, rootLabel) {
       var entry = src[i]
       if (!entry || !entry.id) continue
       if (!nextItems[entry.id]) nextOrder.push(entry.id)
-      var prior = nextItems[entry.id] || {}
+      var prior = nextItems[entry.id]
       var merged = {}
       for (var k in prior) merged[k] = prior[k]
-      for (var k2 in entry) merged[k2] = entry[k2]
+      // A row over an item already there sets only what it says: a field
+      // still at normalizeItem's default was not in it.
+      var unset = prior ? normalizeItem(entry.id, {}) : {}
+      for (var k2 in entry) {
+        if (prior && k2 !== "kind" && JSON.stringify(entry[k2]) === JSON.stringify(unset[k2])) continue
+        merged[k2] = entry[k2]
+      }
       merged.id = entry.id
+      merged.kind = merged.action ? "action" : (merged.target ? "link" : "menu")
       nextItems[entry.id] = merged
     }
   }
