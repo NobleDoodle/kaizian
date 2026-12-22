@@ -2438,23 +2438,16 @@ def workspace_selector(workspace):
     return "name:" + name
 
 
-def window_dispatch(lua, legacy):
-    """One dispatch at one window: the Lua form current Hyprland speaks under
-    Kaizian's Lua config, then the dispatcher syntax older Hyprland takes.
-    True if Hyprland accepted either. The legacy form alone failed to parse
-    under the Lua config, and its output went to /dev/null -- so for a whole
-    release no window was ever actually asked to close."""
-    for args in (["dispatch", lua], ["dispatch", *legacy]):
-        if (hyprctl(*args) or "").strip() == "ok":
-            return True
-    return False
+def window_dispatch(lua):
+    """One Lua dispatch at one window; True if Hyprland answered "ok" (hyprctl
+    exits 0 on an error too)."""
+    return (hyprctl("dispatch", lua) or "").strip() == "ok"
 
 
 def close_window(address):
     if not WINDOW_ADDRESS.match(address or ""):
         return False
-    return window_dispatch(f'hl.dsp.window.close({{ window = "address:{address}" }})',
-                           ["closewindow", f"address:{address}"])
+    return window_dispatch(f'hl.dsp.window.close({{ window = "address:{address}" }})')
 
 
 # Where relaunched windows open, out of sight, until each is moved straight to
@@ -2509,8 +2502,7 @@ def move_window_silently(address, workspace):
     if not WINDOW_ADDRESS.match(address or "") or not workspace or not WORKSPACE_NAME.match(workspace):
         return False
     return window_dispatch(
-        f'hl.dsp.window.move({{ workspace = "{workspace}", follow = false, window = "address:{address}" }})',
-        ["movetoworkspacesilent", f"{workspace},address:{address}"])
+        f'hl.dsp.window.move({{ workspace = "{workspace}", follow = false, window = "address:{address}" }})')
 
 
 def stale_window_groups(since=None):
