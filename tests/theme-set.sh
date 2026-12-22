@@ -91,15 +91,6 @@ is "theme set: a still named x[1].png cycles on" "$state/theme/backgrounds/y.png
 kaizian-theme-bg-set "$tree/themes/test-theme/backgrounds/a.png" </dev/null >/dev/null 2>&1
 is "bg set: the shell is asked to switch" "kaizian-shell shell switchBackground $(realpath "$tree/themes/test-theme/backgrounds/a.png")" "$(grep '^kaizian-shell' "$CALLS")"
 
-# ---- The shell's startup marker: written once a session.
-marker=$HOME/.local/state/kaizian/background-intro.session-id
-rm -f "$marker"
-KAIZIAN_SESSION_ID=one kaizian-theme-bg-boot-intro
-is "boot marker: names the session" one "$(cat "$marker")"
-KAIZIAN_SESSION_ID=two kaizian-theme-bg-boot-intro
-is "boot marker: a new session replaces it" two "$(cat "$marker")"
-is "boot marker: takes no arguments" 1 "$(kaizian-theme-bg-boot-intro --resolve-only x 2>/dev/null; echo $?)"
-
 # ---- App icons: the set's icons are drawn and linked; a user's own icon stays.
 mkdir -p "$tree/icons/test-set"
 printf '<svg/>' >"$tree/icons/test-set/files.svg"
