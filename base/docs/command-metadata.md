@@ -1,10 +1,10 @@
 # Command Metadata
 
-Read this before adding or changing commands in `bin/`.
+Read this before adding or changing commands in `base/bin/`.
 
-Commands in `bin/` can declare CLI metadata in comments near the top of the
-file. `bin/kaizian` scans the first 80 lines, and tests expect command metadata
-to remain valid.
+Commands in `base/bin/` can declare CLI metadata in comments near the top of the
+file. `base/bin/kaizian` scans the first 80 lines, and `tests/commands-metadata.sh`
+expects command metadata to remain valid.
 
 Supported metadata keys:
 

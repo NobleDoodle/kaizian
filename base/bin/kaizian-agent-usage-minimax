@@ -25,19 +25,22 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   HttpError,
   LimitsCache,
   Stats,
   base_record as shared_base_record,
+  billed_by,
   cached_scan,
   data_home,
   emit,
   open_json,
+  opencode_credential_key,
   opencode_db,
+  pi_agent_dir,
   pi_session_roots,
   read_json,
   routed_match,
@@ -48,7 +51,6 @@ from collectors import (  # noqa: E402
   scan_routed,
   trusted_endpoint,
   warn,
-  opencode_credential_key,
 )
 
 AGENT_ID = "minimax"
@@ -79,13 +81,6 @@ class MiniMaxError(Exception):
 
 def base_record(**overrides: Any) -> dict[str, Any]:
   return shared_base_record(AGENT_ID, AGENT_NAME, **overrides)
-
-
-def limits_cache_paths(api_key: str, base_url: str) -> tuple[Path, Path]:
-  # Keyed by the credential and the host it signs in to: another key, or the
-  # same key in the other region, never shows this one's allowance.
-  cache = LimitsCache(AGENT_ID, base_url.rstrip("/"), api_key)
-  return cache.path, cache.lock_path
 
 
 # --------------------------------------------------------------------------
@@ -140,11 +135,6 @@ def config_base_url(config: dict[str, Any]) -> str:
     if region in ("cn", "global"):
       return CN_BASE_URL if region == "cn" else DEFAULT_BASE_URL
   return DEFAULT_BASE_URL
-
-
-def pi_agent_dir() -> Path:
-  configured = os.environ.get("PI_CODING_AGENT_DIR", "").strip()
-  return Path(os.path.expanduser(configured)) if configured else Path.home() / ".pi" / "agent"
 
 
 def saved_key(path: Path, providers: tuple[str, ...]) -> tuple[str, str]:
@@ -382,8 +372,7 @@ def collect_limits(api_key: str, base_url: str, force: bool) -> dict[str, Any]:
 
 # pi, omp, and opencode name the provider alike. Exact names: a custom
 # gateway in front of MiniMax is not this account.
-def billed_here(provider: str, model: str, entry: dict) -> bool:
-  return provider in PROVIDERS
+billed_here = billed_by(*PROVIDERS)
 
 
 def scan_sessions(reuse: bool = True) -> tuple[dict[str, Any], bool]:

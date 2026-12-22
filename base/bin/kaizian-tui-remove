@@ -5,52 +5,10 @@
 
 set -e
 
+DESKTOP_DIR="$HOME/.local/share/applications"
 ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
-OLD_ICON_DIR="$HOME/.local/share/applications/icons"
-DESKTOP_DIR="$HOME/.local/share/applications/"
 
-TUIS=()
-TUI_PATHS=()
-while IFS= read -r -d '' file; do
-  if grep -qE '^Exec=.*(\$TERMINAL|xdg-terminal-exec).*-e' "$file"; then
-    TUIS+=("$(basename -- "${file%.desktop}")")
-    TUI_PATHS+=("$file")
-  fi
-done < <(find "$DESKTOP_DIR" -name '*.desktop' -print0 2>/dev/null)
-
-path_for_tui() {
-  local wanted="$1" i
-  for i in "${!TUIS[@]}"; do
-    if [[ ${TUIS[$i]} == "$wanted" ]]; then
-      printf '%s\n' "${TUI_PATHS[$i]}"
-      return 0
-    fi
-  done
-}
-
-if (( $# == 0 )); then
-  if ((${#TUIS[@]})); then
-    mapfile -t SORTED_TUIS < <(printf '%s\n' "${TUIS[@]}" | sort)
-    APP_NAME=$(kaizian-menu-select "$(kaizian-i18n tui.selectRemove)" "${SORTED_TUIS[@]}" -- --width 520 --maxheight 520)
-  else
-    echo "No TUIs to remove."
-    exit 1
-  fi
-else
-  APP_NAME="$*"
-fi
-
-if [[ -z $APP_NAME ]]; then
-  echo "You must select a TUI to remove."
-  exit 1
-fi
-
-desktop_file=$(path_for_tui "$APP_NAME")
-if [[ -z $desktop_file && ( $APP_NAME == */* || $APP_NAME == "." || $APP_NAME == ".." ) ]]; then
-  echo "Invalid TUI name: $APP_NAME" >&2
-  exit 1
-fi
-
+# The icon name kaizian-tui-install gives a copied icon, from the app's name.
 safe_icon_name() {
   local name
   name=$(printf '%s\n' "$1" \
@@ -63,13 +21,44 @@ safe_icon_name() {
   fi
 }
 
-icon_name=$(safe_icon_name "$APP_NAME")
-rm -f "${desktop_file:-$DESKTOP_DIR/$APP_NAME.desktop}"
-rm -f "$ICON_DIR/$icon_name.png"
-if [[ $APP_NAME != */* && $APP_NAME != "." && $APP_NAME != ".." ]]; then
-  rm -f "$ICON_DIR/$APP_NAME.png" "$OLD_ICON_DIR/$APP_NAME.png"
+if (( $# == 0 )); then
+  # The ones to choose from are kaizian-tui-install's: they open their command
+  # in a TUI.float or TUI.tile window.
+  TUIS=()
+  while IFS= read -r -d '' file; do
+    TUIS+=("$(basename -- "${file%.desktop}")")
+  done < <(find "$DESKTOP_DIR" -maxdepth 1 -name '*.desktop' -exec grep -lZ '^Exec=xdg-terminal-exec --app-id=TUI\.' {} + 2>/dev/null)
+  if ((${#TUIS[@]} == 0)); then
+    echo "No TUIs to remove."
+    exit 1
+  fi
+  mapfile -t SORTED_TUIS < <(printf '%s\n' "${TUIS[@]}" | sort)
+  APP_NAME=$(kaizian-menu-select "$(kaizian-i18n tui.selectRemove)" "${SORTED_TUIS[@]}" -- --width 520 --maxheight 520)
+else
+  APP_NAME="$*"
 fi
+
+if [[ -z $APP_NAME ]]; then
+  echo "You must select a TUI to remove."
+  exit 1
+fi
+if [[ $APP_NAME == */* || $APP_NAME == "." || $APP_NAME == ".." ]]; then
+  echo "Invalid TUI name: $APP_NAME" >&2
+  exit 1
+fi
+
+# A launcher named here goes whoever made it (the launcher editor removes a
+# terminal launcher made by hand through this too), but only an icon
+# kaizian-tui-install copied for it goes with it: one named after the app, in
+# whatever format it was.
+desktop_file="$DESKTOP_DIR/$APP_NAME.desktop"
+icon_name=$(safe_icon_name "$APP_NAME")
+if [[ -f $desktop_file ]] && grep -qxF "Icon=$icon_name" "$desktop_file"; then
+  rm -f -- "$ICON_DIR/$icon_name".*
+  gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" &>/dev/null || true
+fi
+rm -f -- "$desktop_file"
 if [[ ${KAIZIAN_REMOVE_NOTIFY:-true} != "false" ]]; then
-  kaizian-notification-send -g  "$(kaizian-i18n tui.removed)" "$APP_NAME"
+  kaizian-notification-send -g  "$(kaizian-i18n tui.removed)" "$APP_NAME"
 fi
 update-desktop-database "$DESKTOP_DIR" &>/dev/null || true

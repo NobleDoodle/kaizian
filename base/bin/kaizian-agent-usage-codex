@@ -24,9 +24,9 @@ import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   LimitsCache,
   Stats,
@@ -95,22 +95,15 @@ def mise_shims_dir():
 
 
 def is_lazy_launcher(path):
-  # kaizian-mise-install writes a regular file whose first step is `mise use
-  # -g`, and mise's shims exec `mise x`; running either installs the tool it
-  # wraps. A shim is a symlink to the mise binary itself, so the symlink
-  # check comes after the shim checks: a symlink elsewhere is the user's own
-  # binary.
+  # mise's shims exec `mise x`, which installs the tool it wraps. A shim is in
+  # mise's shims folder, or a symlink to the mise binary itself; a symlink
+  # elsewhere is the user's own binary.
   if os.path.dirname(os.path.abspath(path)) == mise_shims_dir():
     return True
   if os.path.islink(path):
     mise = find_command("mise")
     return bool(mise) and os.path.realpath(path) == os.path.realpath(mise)
-  try:
-    with open(path, "rb") as handle:
-      head = handle.read(4096)
-    return b"mise use" in head or b"mise x " in head
-  except OSError:
-    return False
+  return False
 
 
 def find_codex_binary():

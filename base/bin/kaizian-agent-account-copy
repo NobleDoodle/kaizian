@@ -34,7 +34,7 @@ fi
 
 # Finish the export before connecting, so invalid input never reaches SSH.
 # The credentials stay in memory and stdin, never in command arguments.
-payload=$(kaizian-agent-account-transfer bundle "${providers[@]}")
+payload=$(kaizian-agent-account-transfer export "${providers[@]}")
 receiver=$(kaizian-agent-account-transfer receiver-command ${replace:+--replace})
 # Disable terminal allocation so SSH cannot echo the credential stream.
 printf '%s\n' "$payload" | ssh -T -- "$host" "$receiver"

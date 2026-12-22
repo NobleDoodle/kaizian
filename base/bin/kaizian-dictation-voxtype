@@ -2,6 +2,7 @@
 
 # kaizian:summary=Record dictation using Voxtype
 # kaizian:args=<start|stop|toggle>
+# kaizian:hidden=true
 
 case "${1:-}" in
   start|toggle) voxtype record "$1" ;;

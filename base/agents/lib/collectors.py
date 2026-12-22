@@ -38,7 +38,6 @@ import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, NamedTuple
@@ -174,6 +173,16 @@ def recent_dates() -> list[str]:
   return [date_string(now - timedelta(days=offset)) for offset in range(6, -1, -1)]
 
 
+def parse_time(value: Any) -> datetime | None:
+  """An ISO 8601 time, a trailing Z read as UTC and a time without a zone
+  taken as UTC; None when it doesn't parse."""
+  try:
+    parsed = datetime.fromisoformat(str(value or "").replace("Z", "+00:00"))
+  except ValueError:
+    return None
+  return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
 def local_day(value: Any) -> str | None:
   """The local day a row was spent on, or None when its time can't be
   trusted, so the caller skips that row rather than the whole scan.
@@ -257,6 +266,12 @@ def data_home() -> Path:
 
 def config_home() -> Path:
   return Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
+
+
+def expand_path(value: str) -> Path:
+  """A configured path as a shell would read it: ~ and $VARS expanded,
+  links resolved."""
+  return Path(os.path.expandvars(os.path.expanduser(value))).resolve()
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -563,6 +578,15 @@ def scan_max_age(force: bool, limits_only: bool) -> float:
   return LIMITS_ONLY_REUSE_SECONDS if limits_only else SCAN_REUSE_SECONDS
 
 
+def load_index(path: Path, version: int) -> dict[str, Any]:
+  """The per-file entries of a collector's session index, or none when the
+  index is missing or was written by another version of its reader."""
+  data = read_json(path)
+  if data.get("version") == version and isinstance(data.get("files"), dict):
+    return data["files"]
+  return {}
+
+
 def scan_cache_paths(agent_id: str, sources: Iterable[Any]) -> tuple[Path, Path]:
   """The scan cache and its lock, keyed by every data path the scan reads, so
   moving a source is a miss."""
@@ -673,6 +697,22 @@ class UsageRow(NamedTuple):
 # `entry` is the pi/omp message object, or the opencode row's data, for a
 # collector whose filter needs more than the provider and model.
 Accept = Callable[[str, str, dict], bool]
+
+
+def billed_by(*providers: str, fold_case: bool = False) -> Accept:
+  """An `accept` that takes the replies of these provider ids, compared as
+  written, or lowercased first with fold_case."""
+  ids = frozenset(providers)
+  if fold_case:
+    return lambda provider, model, entry: provider.lower() in ids
+  return lambda provider, model, entry: provider in ids
+
+
+def pi_agent_dir() -> Path:
+  """pi's agent folder, where it keeps auth.json: PI_CODING_AGENT_DIR, a
+  leading ~ expanded, else ~/.pi/agent."""
+  configured = os.environ.get("PI_CODING_AGENT_DIR", "").strip()
+  return Path(os.path.expanduser(configured)) if configured else Path.home() / ".pi" / "agent"
 
 
 def pi_session_roots() -> list[Path]:
@@ -2102,17 +2142,6 @@ def _claude_code_read_transcripts(files: list[Path], previous: dict[str, Any]) -
 
 
 _DEFAULT_INDEX = object()
-
-
-def scan_claude_code(
-  owner: str,
-  projects: Path | None = None,
-  index_file: Any = _DEFAULT_INDEX,
-  base_url: str | None = None,
-  reread: bool = False,
-) -> list[UsageRow]:
-  """claude_code_usage()'s rows alone."""
-  return claude_code_usage(owner, projects, index_file, base_url, reread)[0]
 
 
 def claude_code_usage(
