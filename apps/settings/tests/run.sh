@@ -16,6 +16,18 @@ om() {
     LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" OMACONTROL_PAM_DIR="$T/pam.d" \
     KAIZIAN_SNAPSHOT_LIST="$T/snapshots" KAIZIAN_SNAPSHOT_BYTES="$T/snapshots-bytes" OMACONTROL_READ_DRAIN=0.2 bash "$APP/bin/omacontrol" "$@"
 }
+# Runs bash code with the backend's modules sourced as bin/omacontrol sources them, in the same
+# scratch environment: for the functions no subcommand reaches with arguments of its own.
+lib_run() {
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
+    LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" APP="$APP" bash -c '
+    set -uo pipefail
+    OMACONTROL_LIB=$APP/lib OMACONTROL_BIN=$APP/bin/omacontrol
+    for module in $(sed -n "s/^for module in \(.*\); do$/\1/p" "$APP/bin/omacontrol"); do
+      source "$APP/lib/$module.sh"
+    done
+    '"$1"
+}
 is() { # <what> <expected> <actual>
   count=$((count + 1))
   if [[ $2 == "$3" ]]; then echo "ok    $1"
@@ -391,6 +403,13 @@ is "making room off: read back off and marked changed" "false true" \
 for k in edges preview edgeWidth offer groups reflow hover hoverDelay; do om reset "zones:$k" >/dev/null 2>&1; done
 is "and each reset puts its own back" "{} []" \
   "$(jq -c . "$zj") $(om state hyprChanged | jq -c '[.hyprChanged[] | select(startswith("zones:"))]')"
+
+echo "== A prefixed key is read and written by its own name, whatever its caller calls key"
+lib_run 'key=hover; setting_write zones:reflow false' >/dev/null 2>&1
+is "written under a caller's other key: that one, not the caller's" '{"reflow":false}' "$(jq -c . "$zj")"
+is "read with no key of the caller's" false "$(lib_run 'setting_current_prefixed zones:reflow')"
+is "read under a caller's other key" false "$(lib_run 'key=edges; setting_current_prefixed zones:reflow')"
+echo '{}' >"$zj"
 
 echo "== Bar look: transparent, gradient or solid, read from shell.json and set through kaizian bar"
 sj="$T/home/.config/kaizian/shell.json"
