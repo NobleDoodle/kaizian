@@ -91,9 +91,10 @@ var documents = {
 var configDefaults = {
   logLevel: "info",
   keepVisibleOnFocusLoss: false,
-  // Daily ECB reference rates from frankfurter.dev for currency conversion
-  // (SPEC §8 Calculator). The only network request noblerunner makes. [D]
-  currencyRates: true,
+  // Daily ECB reference rates from frankfurter.dev for currency conversion,
+  // the runner's only network request. Off: the launcher stays offline by
+  // default, and config.json can turn the rates on.
+  currencyRates: false,
   // Superwhisper's glow on the card. It needs a focused toplevel behind the
   // launcher, so it is only used when Superwhisper is installed. [D]
   superwhisperGlow: true,

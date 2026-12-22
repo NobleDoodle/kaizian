@@ -120,3 +120,11 @@ test("config rejects out-of-range calculator values and unknown choices", () => 
   assert.equal(Schema.withConfigDefaults({ clockFormat: "36h" }).clockFormat, "auto")
   assert.deepEqual(Schema.generalChoices.navigationBindings, ["emacs", "vim-motions"])
 })
+
+test("the calculator makes no network request unless currency rates are turned on", () => {
+  assert.equal(Schema.configDefaults.currencyRates, false)
+  assert.equal(Schema.withConfigDefaults(null).currencyRates, false)
+  assert.equal(Schema.withConfigDefaults({ currencyRates: true }).currencyRates, true)
+  const data = require("node:fs").readFileSync(require("node:path").join(__dirname, "../services/CalculatorData.qml"), "utf8")
+  assert.match(data, /property bool ratesEnabled: false/)
+})

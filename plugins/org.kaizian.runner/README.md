@@ -142,10 +142,10 @@ line yourself. Your settings and history stay in `~/.config/noblerunner`,
 already provides, and `hyprctl` for the hotkey. It adds no packages and no
 background services.
 
-- **Currency rates.** When you open the launcher and its rates are over 12 hours old, the calculator downloads
-  ECB exchange rates from `api.frankfurter.dev` (retrying 30 minutes after a failure) and caches them in
-  `~/.cache/noblerunner/currencies.json`. This is the only network request noblerunner makes. Turn it off with
-  `"currencyRates": false` in `~/.config/noblerunner/config.json`.
+- **Currency rates.** Off by default. With `"currencyRates": true` in `~/.config/noblerunner/config.json`,
+  opening the launcher when its rates are over 12 hours old downloads ECB exchange rates from
+  `api.frankfurter.dev` (retrying 30 minutes after a failure) and caches them in
+  `~/.cache/noblerunner/currencies.json`. This is the only network request noblerunner makes.
 - **Optional search helper.** With Rust (`cargo`) installed, `noblerunner install` (or `noblerunner build-search`)
   builds the small **flea-search** helper from `search/` on your machine. It matches titles, alternate names,
   subtitles and keywords outside the shell's UI thread and tolerates transposed or missing letters. Nothing is
@@ -212,7 +212,7 @@ A few options that rarely change are in `~/.config/noblerunner/config.json` (cre
 
 | Key | Default | What it does |
 |---|---|---|
-| `currencyRates` | `true` | Download ECB exchange rates for the calculator. |
+| `currencyRates` | `false` | Download ECB exchange rates for the calculator. |
 | `superwhisperGlow` | `true` | Show Superwhisper's glow on the card when Superwhisper is installed. |
 | `keepVisibleOnFocusLoss` | `false` | Keep the launcher open when you click outside it. |
 | `scrollSpeed` | `1` | Scroll speed of the lists, on the touchpad and the mouse wheel (three rows per notch at 1). 2 is twice as fast. A quick touchpad swipe keeps coasting after you lift your fingers. |
