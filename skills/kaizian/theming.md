@@ -86,7 +86,7 @@ kaizian branding screensaver <image|text|reset>
 
 - Kaizian's themes are `kaizian` (the default), `joyful`, `verdant` and `scotch`, beside
   the built-in ones that came from upstream; `kaizian theme list` shows them all.
-- Theme Sync (`org.kaizian.chroma`, the `hyprchroma` service; no bar icon) carries the theme
+- Theme Sync (`org.kaizian.theme-sync`, the `kaizian-theme-sync` service; no bar icon) carries the theme
   into apps the theme templates don't reach: browsers, GTK and Qt apps, and more. Its options,
   and the apps still on the old theme, are in `kaizian-settings themesync`.
 - `kaizian font set <name>` changes the monospace font everywhere: Kaizian patches the desktop's

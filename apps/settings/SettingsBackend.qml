@@ -311,7 +311,7 @@ Item {
   function pollApps() { pollInto(appsPoll, ["apps", "poll"]) }
   Poller { id: appsPoll; onParsed: function(value) { root.appsLive = value } }
 
-  // Theme Sync's service, frameworks and icons, from the hyprchroma it drives.
+  // Theme Sync's service, frameworks and icons, from the kaizian-theme-sync it drives.
   // Read by the page while it is on screen: a sync it starts rewrites the
   // files this reads for seconds after the command returns.
   property var themeSyncLive: null

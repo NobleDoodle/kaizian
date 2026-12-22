@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 #
 # Theme Sync: everything its old bar panel offered, for the Theme Sync page.
-# The work is hyprchroma's (the org.kaizian.chroma plugin's service); this
+# The work is kaizian-theme-sync's (the org.kaizian.theme-sync plugin's service); this
 # only reads what it keeps and calls it, with the same arguments the panel did.
 #
 #   themesync poll                       state of the service, frameworks, icons
@@ -10,15 +10,15 @@
 #   themesync restart-mode confirm|off   ask to restart apps after a theme change
 #   themesync restart-stale | dismiss-stale
 
-THEMESYNC_BIN=/usr/bin/hyprchroma
+THEMESYNC_BIN=/usr/bin/kaizian-theme-sync
 THEMESYNC_TARGETS=" gtk dark-reader pear flatpak browsers thunderbird vesktop icons "
 
-themesync_state_dir() { printf '%s' "${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma"; }
+themesync_state_dir() { printf '%s' "${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/theme-sync"; }
 
 # The user's copy of the plugin if they have one, else Kaizian's packaged one.
 themesync_plugin_dir() {
-  local user="$HOME/.config/kaizian/plugins/org.kaizian.chroma"
-  if [[ -d $user ]]; then printf '%s' "$user"; else printf '%s' "${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/org.kaizian.chroma"; fi
+  local user="$HOME/.config/kaizian/plugins/org.kaizian.theme-sync"
+  if [[ -d $user ]]; then printf '%s' "$user"; else printf '%s' "${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/org.kaizian.theme-sync"; fi
 }
 
 # A JSON file of the service's, or {} when it is missing, unreadable or not
@@ -41,7 +41,7 @@ themesync_poll() {
   local dir version service icons
   dir=$(themesync_state_dir)
   version=$(timeout 5 "$THEMESYNC_BIN" --version 2>/dev/null | awk '{ print $NF; exit }')
-  systemctl --user is-active --quiet hyprchromad.service && service=true || service=false
+  systemctl --user is-active --quiet kaizian-theme-sync.service && service=true || service=false
   icons=$(timeout 15 "$THEMESYNC_BIN" icons status 2>/dev/null)
   jq -e 'type == "object"' >/dev/null 2>&1 <<<"$icons" || icons='{}'
   jq -nc --arg version "$version" --argjson service "$service" \

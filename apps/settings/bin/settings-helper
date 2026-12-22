@@ -39,7 +39,7 @@
 #   overview.sh      the switches and notices on the Overview page
 #   lockscreen.sh    the lock screen plugin's settings, through its IPC
 #   system_layout.sh layout presets, the dock, taskbar and bar, through kaizian-layout
-#   themesync.sh     Theme Sync (hyprchroma): frameworks, icons, restarts
+#   themesync.sh     Theme Sync (kaizian-theme-sync): frameworks, icons, restarts
 #   icons.sh         icon sets and their folder colors
 #   setters.sh       the `set` and `reset` subcommands' routing
 #   state.sh         one JSON document assembled from all of the above

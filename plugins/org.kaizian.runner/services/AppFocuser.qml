@@ -25,7 +25,7 @@ Item {
   // Focusing the window is what moves you to its workspace. Hyprland refuses
   // focus to any window while the launcher's layer holds exclusive keyboard
   // focus, and refocuses the previous window when it unmaps, so wait (up to a
-  // second) for the "noblerunner" layer to go before dispatching, and retry the
+  // second) for the "kaizian-runner" layer to go before dispatching, and retry the
   // dispatch for half a second in case it still lands early.
   // On floating workspaces focus doesn't raise, so the window is then brought
   // to the top the way the dock does it; a window minimized to the dock is
@@ -33,7 +33,7 @@ Item {
   function focusWindow(address, minimized) {
     Quickshell.execDetached(["bash", "-c",
       'for _ in $(seq 20); do'
-      + ' hyprctl layers -j 2>/dev/null | grep -q \'"namespace": *"noblerunner"\' || break;'
+      + ' hyprctl layers -j 2>/dev/null | grep -q \'"namespace": *"kaizian-runner"\' || break;'
       + ' sleep 0.05;'
       + ' done;'
       + ' if [[ $1 == 1 ]]; then'

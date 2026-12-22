@@ -15,7 +15,7 @@ body:
         - Installer / Live ISO
         - Hyprland / Window Management
         - Shell / Bar / Dock / Runner / Lockscreen
-        - Theme Sync (org.kaizian.chroma)
+        - Theme Sync (org.kaizian.theme-sync)
         - Settings (kaizian-settings) / Welcome (kaizian-welcome)
         - Packages / Default Apps (apt / kaizian pkg)
         - Snapper / Limine / Boot
