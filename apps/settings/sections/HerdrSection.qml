@@ -32,7 +32,7 @@ Ui.SectionBody {
 
     Ui.TextRow {
       label: "Accent"
-      description: "A colour name, #rrggbb, or rgb(r,g,b)."
+      description: "A color name, #rrggbb, or rgb(r,g,b)."
       placeholder: "cyan"
       value: String(page.app.herdrValue("ui.accent", "cyan"))
       onCommitted: function(next) { page.app.setHerdr("ui.accent", next) }
