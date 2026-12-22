@@ -333,10 +333,9 @@ plugin_cmd() {
   [[ $action == poll ]] && { plugins_report; return; }
   # Adding is the one action whose argument is a git URL rather than an id:
   # there is no id until the clone has been read and validated. `add-run` is
-  # the detached half, re-entering after the shell's rescan has torn the
-  # caller down. See plugin_add_start.
+  # the detached half. See plugin_add_start.
   [[ $action == add ]] && { plugin_add_start "${2:-}" "${3:-}"; return; }
-  [[ $action == add-run ]] && { plugin_add_run "${2:-}" "${3:-}" "${4:-0}"; return; }
+  [[ $action == add-run ]] && { plugin_add_run "${2:-}" "${3:-}"; return; }
   [[ $action == add-clear ]] && { plugin_add_clear; return; }
   [[ -n $id ]] || die "no plugin id given"
   case $action in
@@ -347,15 +346,12 @@ plugin_cmd() {
     remove)
       setsid bash -lc "kaizian-launch-floating-terminal-with-presentation $(printf '%q' "kaizian-plugin-remove $(printf '%q' "$id")")" >/dev/null 2>&1 &
       disown 2>/dev/null || true ;;
-    # Updating asks nothing this window has not already asked — the row says
-    # how many commits are coming and what they say — so no terminal. It does
-    # detach, because upstream's last act reloads every plugin's QML and would
-    # otherwise kill the update it started. See plugin_update_start.
+    # Updating asks nothing this window has not already asked, so no terminal.
+    # See plugin_update_start.
     update) plugin_update_start "$id" ;;
     site) plugin_site "$id" ;;
-    # Not for the window to call: this is the detached half, re-entering to do
-    # the work after rescanPlugins has torn the caller down.
-    update-run) plugin_update_run "$id" "${3:-0}" ;;
+    # Not for the window to call: the detached half of update.
+    update-run) plugin_update_run "$id" ;;
     *) die "unknown plugin action '$action'" ;;
   esac
 }

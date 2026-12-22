@@ -20,9 +20,8 @@ plugin_updates_cache() {
           results: (.results // {}),
           changes: (.changes // {}),
           versions: (.versions // {}),
-          # An update detached from this window can be killed with the shell
-          # it was started from, and would then spin forever. A marker older
-          # than the longest plausible update is not an update in flight.
+          # A job killed part-way (a logout, a crash) leaves its marker behind.
+          # One older than the longest plausible update is not an update in flight.
           running: ((.running // {}) | with_entries(select(.value > $now - 600))),
           last: (.last // {}),
           # An add is one at a time rather than one per plugin — there is no
@@ -162,49 +161,13 @@ plugin_updates() {
 # An http(s) address with a user or token before the host. An ssh user name
 # (`git@github.com`) is not a secret and is not counted.
 url_signed_in() { [[ ${1,,} =~ ^https?://[^/]*@ ]]; }
+
 # ---------------------------------------------------------- applying one
 #
-# `kaizian-plugin-update <id> --yes` is entirely non-interactive: the diff and
-# the gum confirm it prints are the *unattended* half of the flow, skipped by
-# --yes. Only the asking needed a terminal, and this window has already asked
-# — the row says how many commits are coming and what they say.
-#
-# It does not run as a child of the window, though. The shell watches the
-# plugins directory with `inotifywait -m -r` and reloads every plugin widget
-# on any change under it — this window's host included — so a `git merge` in
-# there takes the window down while the merge is still running. A child of it
-# would be killed part-way through, and the answer would die with the window
-# that asked. So the work is detached, says what it did in the cache the page
-# reads, and then brings the window back.
-
-# Bringing the window back afterwards. The reload takes it down mid-update, so
-# the job that survived is the only thing left that knows it should return —
-# and it has to wait its turn: the shell may still be tearing down, rebuilding,
-# or (having been asked to rescan) starting the plugins up again. Summoning
-# into that lands on the panel that is going away, so this waits for the shell
-# to answer at all, lets the teardown settle, and then keeps asking.
-reopen_window() {
-  local page=${1:-plugins} i
-  for i in $(seq 1 60); do
-    [[ -n $(kaizian-shell shell ping 2>/dev/null) ]] && break
-    sleep 0.5
-  done
-  sleep 0.6
-  for i in $(seq 1 20); do
-    kaizian-shell omacontrol showPage "$page" >/dev/null 2>&1
-    window_open && return 0
-    sleep 0.5
-  done
-}
-
-# The layer, not the exit code: the IPC call returns nothing either way, and a
-# summon eaten by a dying panel looks exactly like one that worked.
-#
-# Kaizian: Settings is an application of its own, not a shell plugin, so a
-# plugin reload or a shell restart no longer takes it down: there is never a
-# window to bring back, and the page reads the job's result itself.
-window_open() { return 1; }
-
+# `kaizian-plugin-update <id> --yes` asks nothing: the diff and the confirm it
+# prints are skipped by --yes, and the row has already said how many commits
+# are coming and what they say. The job is detached, so it finishes when the
+# window is closed, and says what it did in the cache the page reads.
 plugin_update_start() {
   local id=$1
 
@@ -212,28 +175,16 @@ plugin_update_start() {
     '.running = ((.running // {}) | .[$id] = $at) | .last = ((.last // {}) | del(.[$id]))' \
     <<<"$(plugin_updates_cache)" 2>/dev/null | write_update_cache
 
-  # Whether to come back is decided here, while the window is still up to be
-  # asked. A summon after the fact cannot tell a window that was torn down
-  # from one the reader had already closed, and opening a window nobody asked
-  # for is worse than not returning to one.
-  local reopen=0
-  window_open && reopen=1
-
-  setsid bash "$OMACONTROL_BIN" plugin update-run "$id" "$reopen" >/dev/null 2>&1 &
-  disown 2>/dev/null || true
+  setsid -f bash "$OMACONTROL_BIN" plugin update-run "$id" >/dev/null 2>&1
 
   # The window wants the spinner now, not at the next poll.
   plugin_updates_cache
 }
 
-# Adding is the same shape as updating, and for the same reason: the clone
-# lands in the directory the shell watches, so the reload takes this window
-# down before git has finished — a child of the window would be killed
-# part-way through its own clone, leaving a half-cloned stage directory
-# beside the plugins. Detached, it reports into the cache and brings the
-# window back.
+# Adding is the same shape as updating: detached, so a clone is never left
+# half done when the window closes, and reported into the cache.
 plugin_add_start() {
-  local url=$1 enable=${2:-leave} reopen=0
+  local url=$1 enable=${2:-leave}
   [[ -n $url ]] || die "no git URL given"
   # Git would pass it to its https helper on the command line, and this
   # window to two processes of its own, all readable by every user here.
@@ -243,17 +194,13 @@ plugin_add_start() {
     '.adding = { url: $url, at: $at } | .lastAdd = null' \
     <<<"$(plugin_updates_cache)" 2>/dev/null | write_update_cache
 
-  # Asked while the window is still up to be asked, exactly as an update is.
-  window_open && reopen=1
-
-  setsid bash "$OMACONTROL_BIN" plugin add-run "$url" "$enable" "$reopen" >/dev/null 2>&1 &
-  disown 2>/dev/null || true
+  setsid -f bash "$OMACONTROL_BIN" plugin add-run "$url" "$enable" >/dev/null 2>&1
 
   plugin_updates_cache
 }
 
 plugin_add_run() {
-  local url=$1 enable=${2:-leave} reopen=${3:-0} out rc msg id args=()
+  local url=$1 enable=${2:-leave} out rc msg id args=()
 
   # --yes is the whole of what the terminal flow asked: the trust warning and
   # the confirm, both of which the page has already put in front of the
@@ -287,9 +234,6 @@ plugin_add_run() {
   jq -c --argjson ok "$(( rc == 0 ? 1 : 0 ))" --arg msg "$msg" --argjson at "$(date +%s)" \
     '.adding = null | .lastAdd = { ok: ($ok == 1), message: $msg, at: $at }' \
     <<<"$(plugin_updates_cache)" 2>/dev/null | write_update_cache
-
-  (( reopen == 1 )) && reopen_window
-  return 0
 }
 
 # What it said stands until the reader has read it and said so.
@@ -299,7 +243,7 @@ plugin_add_clear() {
 }
 
 plugin_update_run() {
-  local id=$1 reopen=${2:-0} out rc msg
+  local id=$1 out rc msg
   # Bounded by the tail rather than the head, and deliberately: `head -c`
   # closes the pipe once it has enough, and the SIGPIPE that follows would
   # land on a git merge half way through someone's plugin. Reading it all and
@@ -326,11 +270,6 @@ plugin_update_run() {
            | .changes = ((.changes // {}) | del(.[$id]))
          else . end' \
     <<<"$(plugin_updates_cache)" 2>/dev/null | write_update_cache
-
-  # The verdict is written before the window is asked back, so the page it
-  # opens on already has it.
-  (( reopen == 1 )) && reopen_window
-  return 0
 }
 
 # --------------------------------------------- what the machine itself knows
