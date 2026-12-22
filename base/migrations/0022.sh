@@ -61,10 +61,32 @@ rename_plugin_id jrmmhm.pocket org.kaizian.pocket
 rename_plugin_id org.kaizian.chroma org.kaizian.theme-sync
 rename_in_hypr org.kaizian.chroma org.kaizian.theme-sync
 
-# Theme Sync's engine: hyprchroma becomes kaizian-theme-sync. It waits for the package that
-# ships the new one (75 leaves this migration pending until it has landed).
+# The rest waits for the package that ships the new names (kaizian-plugins): 75 leaves this
+# migration pending until it has landed.
 hook_list=$root/usr/share/kaizian-theme-sync/hooks/kaizian-theme-sync.sha256
 [[ -f $hook_list ]] || exit 75
+
+# The runner: its folders move from noblerunner to kaizian/runner (a folder the new runner made
+# before this ran, from nothing, is kept beside the old one's, which wins); keys bound to its IPC
+# target and global shortcut take the new names. The old runtime folder is left: it goes with
+# the session.
+move_folder() {
+  local old=$1 new=$2
+  [[ -d $old && ! -L $old ]] || return 0
+  mkdir -p -- "${new%/*}"
+  if [[ -e $new || -L $new ]]; then
+    mv -T -- "$new" "$new.before-0022"
+  fi
+  mv -T -- "$old" "$new"
+}
+move_folder "$config_home/noblerunner" "$config_home/kaizian/runner"
+move_folder "$data_home/noblerunner" "$data_home/kaizian/runner"
+move_folder "$state_home/noblerunner" "$state_home/kaizian/runner"
+move_folder "${XDG_CACHE_HOME:-$HOME/.cache}/noblerunner" "${XDG_CACHE_HOME:-$HOME/.cache}/kaizian/runner"
+rename_in_hypr "kaizian-shell noblerunner" "kaizian-shell org.kaizian.runner"
+rename_in_hypr noblerunner:toggle org.kaizian.runner:toggle
+
+# Theme Sync's engine: hyprchroma becomes kaizian-theme-sync.
 # Neither service may write while its folders move: the old one runs on in a session that
 # started before the update, and the new one may have started since.
 if user_manager; then

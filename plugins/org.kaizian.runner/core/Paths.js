@@ -1,5 +1,5 @@
 
-var APP = "noblerunner"
+var APP = "kaizian/runner"
 
 function xdg(env, name, homeFallback) {
   var value = String(env(name) || "")
@@ -71,7 +71,7 @@ var SETUP_SCRIPT = [
 ].join("\n")
 
 function setupArgv(paths, files) {
-  return ["bash", "-c", SETUP_SCRIPT, "noblerunner-setup"]
+  return ["bash", "-c", SETUP_SCRIPT, "kaizian-runner-setup"]
     .concat(directoriesToCreate(paths), ["--"],
       privateRoots(paths), ["--"], privateTrees(paths), ["--"], files)
 }

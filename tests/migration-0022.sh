@@ -139,6 +139,33 @@ before=$(find "$home" -type f -exec md5sum {} + | sort)
 run; is "a second run succeeds" 0 $?
 is "a second run changes nothing" "$before" "$(find "$home" -type f -exec md5sum {} + | sort)"
 
+# ------------------------------------------------------------------ the runner
+new_home
+(umask 077 && for base in .config .local/share .local/state .cache; do mkdir -p "$home/$base/noblerunner"; done &&
+  mkdir -p "$home/.local/share/noblerunner/db")
+echo '{"items":{"app:firefox":{}}}' >"$home/.local/share/noblerunner/db/frecency.json"
+chmod 600 "$home/.local/share/noblerunner/db/frecency.json"
+echo '{"currencyRates":true}' >"$home/.config/noblerunner/config.json"
+mkdir -p "$home/.config/kaizian/runner"   # made by a runner that started before this ran
+echo '{}' >"$home/.config/kaizian/runner/config.json"
+mkdir -p "$home/.config/hypr"
+cat >"$home/.config/hypr/noblerunner.lua" <<'LUA'
+o.bind("ALT + SPACE", "launcher", hl.dsp.global("noblerunner:toggle"))
+o.bind("SUPER + R", "launcher", "kaizian-shell noblerunner toggle")
+require("hypr.noblerunner")
+LUA
+run; is "the runner's part succeeds" 0 $?
+is "its data moved under kaizian/, private" '600 {"items":{"app:firefox":{}}}' \
+  "$(stat -c %a "$home/.local/share/kaizian/runner/db/frecency.json") $(cat "$home/.local/share/kaizian/runner/db/frecency.json")"
+is "the old config wins over one made before the migration" '{"currencyRates":true} {}' \
+  "$(cat "$home/.config/kaizian/runner/config.json") $(cat "$home/.config/kaizian/runner.before-0022/config.json")"
+is "state and cache moved" "yes yes" "$([[ -d $home/.local/state/kaizian/runner ]] && echo yes) $([[ -d $home/.cache/kaizian/runner ]] && echo yes)"
+is "no noblerunner folder is left" 0 "$(find "$home" -name noblerunner -type d | wc -l)"
+is "keys bound to its shortcut and IPC" 'hl.dsp.global("org.kaizian.runner:toggle"))|"kaizian-shell org.kaizian.runner toggle")|require("hypr.noblerunner")' \
+  "$(grep -o 'hl.dsp.global.*\|"kaizian-shell.*\|require.*' "$home/.config/hypr/noblerunner.lua" | paste -sd'|')"
+before=$(find "$home" -type f -exec md5sum {} + | sort)
+run; is "a second run changes nothing" "$before" "$(find "$home" -type f -exec md5sum {} + | sort)"
+
 # A package that has not landed yet: the ids move, the engine's part waits.
 new_home
 mkdir -p "$home/.local/state/hyprchroma"

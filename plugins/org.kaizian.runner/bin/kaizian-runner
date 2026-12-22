@@ -5,11 +5,11 @@
 set -uo pipefail
 
 PLUGIN_ID="org.kaizian.runner"
-IPC_TARGET="noblerunner"
+IPC_TARGET="org.kaizian.runner"
 
 usage() {
   cat <<USAGE
-Usage: noblerunner <command> [args]
+Usage: kaizian-runner <command> [args]
 
   toggle                 Show or hide the launcher
   show | hide            Show or hide it
@@ -18,12 +18,12 @@ Usage: noblerunner <command> [args]
 USAGE
 }
 
-die() { echo "noblerunner: $*" >&2; exit 1; }
+die() { echo "kaizian-runner: $*" >&2; exit 1; }
 
 ipc() { kaizian-shell "$IPC_TARGET" "$@"; }
 
 need_shell() {
-  command -v kaizian-shell >/dev/null || die "kaizian-shell not found; noblerunner runs inside the Kaizian shell"
+  command -v kaizian-shell >/dev/null || die "kaizian-shell not found; kaizian-runner runs inside the Kaizian shell"
 }
 
 cmd_doctor() {
@@ -32,7 +32,7 @@ cmd_doctor() {
     local label=$1; shift
     if "$@" >/dev/null 2>&1; then printf '  ok    %s\n' "$label"; else printf '  FAIL  %s\n' "$label"; bad=1; fi
   }
-  echo "noblerunner doctor"
+  echo "kaizian-runner doctor"
   check "kaizian-shell is installed" command -v kaizian-shell
   check "kaizian-shell is running" kaizian-shell shell ping
   check "plugin is enabled" bash -c "kaizian plugin list --json 2>/dev/null | jq -e --arg id '$PLUGIN_ID' 'any(.[]; .id == \$id and .enabled)'"
@@ -42,7 +42,7 @@ cmd_doctor() {
 
 case "${1:-}" in
   toggle|show|hide) need_shell; ipc "$1" >/dev/null ;;
-  run) need_shell; [[ -n ${2:-} ]] || die "usage: noblerunner run <commandId>"; ipc run "$2" ;;
+  run) need_shell; [[ -n ${2:-} ]] || die "usage: kaizian-runner run <commandId>"; ipc run "$2" ;;
   doctor) cmd_doctor ;;
   -h|--help|help|"") usage ;;
   *) usage >&2; exit 1 ;;

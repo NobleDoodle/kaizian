@@ -48,9 +48,9 @@ test("an atomic save into a pre-created file keeps it private", (t) => {
 
 test("readable histories from older builds are repaired; stricter modes are kept", (t) => {
   const home = tempHome(t)
-  const db = home + "/.local/share/noblerunner/db"
+  const db = home + "/.local/share/kaizian/runner/db"
   fs.mkdirSync(db, { recursive: true, mode: 0o755 })
-  fs.chmodSync(home + "/.local/share/noblerunner", 0o755)
+  fs.chmodSync(home + "/.local/share/kaizian/runner", 0o755)
   fs.writeFileSync(db + "/frecency.json", "{}", { mode: 0o644 })
   fs.writeFileSync(db + "/calculator.json", "{}", { mode: 0o644 })
   fs.writeFileSync(db + "/settings.json", "{}")

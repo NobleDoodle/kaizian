@@ -206,8 +206,9 @@ none "menu: every command and package exists ($(tail -n1 "$work/count"))" "$find
 findings=$(grep -rhoE '(omarchy|kaizian)-[a-z]+(-[a-z0-9]+)*' plugins/org.kaizian.runner/{core,services,ui,bin,*.qml} 2>/dev/null | sort -u |
     while read -r c; do
         [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/kaizian${c#omarchy} || -e pkg/bin/kaizian${c#omarchy} ]] && continue
-        # Names that are not commands: list ids, layer names, its own launcher.
-        case $c in kaizian-action | kaizian-link | kaizian-menu | kaizian-runner) continue ;; esac
+        # Names that are not commands: list ids, layer names, its own launcher and the names it
+        # gives its own windows and processes (kaizian-runner-glow, -setup, -zones).
+        case $c in kaizian-action | kaizian-link | kaizian-menu | kaizian-runner | kaizian-runner-*) continue ;; esac
         echo "$c"
     done)
 none "runner: every command it names exists" "$findings"

@@ -166,9 +166,9 @@ if [ -z "${KAIZIAN_PATH:-}" ]; then
     [ -r /etc/kaizian.conf ] && . /etc/kaizian.conf 2>/dev/null
     export KAIZIAN_PATH="${KAIZIAN_PATH:-/usr/share/kaizian}"
 fi
-user="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.runner/bin/noblerunner"
+user="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.runner/bin/kaizian-runner"
 [ -x "$user" ] && exec "$user" "$@"
-exec "$KAIZIAN_PATH/plugins/org.kaizian.runner/bin/noblerunner" "$@"
+exec "$KAIZIAN_PATH/plugins/org.kaizian.runner/bin/kaizian-runner" "$@"
 SH
     chmod 0755 /usr/bin/kaizian-runner
     rm -f /usr/local/bin/kaizian-runner   # where a machine installed before had it

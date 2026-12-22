@@ -53,7 +53,7 @@ Item {
   }
 
   function run(commandId) {
-    // `noblerunner run` is explicit, so it skips the confirmation alert.
+    // `kaizian-runner run` is explicit, so it skips the confirmation alert.
     var r = backend.callSync("rootSearch.performAction", { id: commandId, action: "open", query: "", confirmed: true })
     if (!r.ok) return r
     var outcome = r.data || {}
@@ -83,7 +83,7 @@ Item {
   }
 
   GlobalShortcut {
-    appid: "noblerunner"
+    appid: "org.kaizian.runner"
     name: "toggle"
     description: "Toggle kaizian-runner"
     onPressed: root.toggle()
@@ -92,7 +92,7 @@ Item {
   IpcHandler {
     // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
     Component.onDestruction: enabled = false
-    target: "noblerunner"
+    target: "org.kaizian.runner"
 
     function toggle(): string {
       root.toggle()
