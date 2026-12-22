@@ -739,7 +739,7 @@ stub kaizian-shell 'exit 1'
 
 echo "== Watches end with the window"
 # The window starts each watch as `setpriv --pdeathsig TERM bash settings-helper <x> watch`
-# (watchCommand in SettingsWindow.qml); here a bash stands in for the window. What the
+# (watchCommand in SettingsBackend.qml); here a bash stands in for the window. What the
 # watches start is stubbed by a sleep that would outlive the test: pactl subscribe, gdbus
 # monitor, inotifywait. Every process of the watch's tree must be gone once the window is
 # killed (SIGKILL), once the window closes it (TERM to the helper), and, a little later,
@@ -781,9 +781,9 @@ watch_left() {
 # The window's half, which needs a display to run: every watch goes through watchCommand,
 # and watchCommand starts it under the parent-death signal.
 is "the window starts its watches through watchCommand" "0 3" \
-  "$(grep -cE 'helperPath, "[a-z]+", "watch"' "$APP/SettingsWindow.qml") $(grep -c 'command: root.watchCommand("[a-z]*")' "$APP/SettingsWindow.qml")"
+  "$(cat "$APP"/Settings*.qml | grep -cE 'helperPath, "[a-z]+", "watch"') $(cat "$APP"/Settings*.qml | grep -c 'command: root.watchCommand("[a-z]*")')"
 is "and watchCommand under setpriv --pdeathsig TERM" 1 \
-  "$(grep -c 'return \["setpriv", "--pdeathsig", "TERM", "bash", root.helperPath, name, "watch"\]' "$APP/SettingsWindow.qml")"
+  "$(cat "$APP"/Settings*.qml | grep -c 'return \["setpriv", "--pdeathsig", "TERM", "bash", root.helperPath, name, "watch"\]')"
 if command -v setpriv >/dev/null 2>&1; then
   for w in state audio power; do
     for how in kill-window close kill-helper; do
@@ -851,10 +851,12 @@ echo "== The windows' change handlers name properties they declare"
 # A handler left behind by a renamed property binds to nothing of the window's (or to one of
 # Item's own, as onStateChanged did) and never runs, without a word in the log.
 bad=""
-for w in "$APP/SettingsWindow.qml" "$APP/../welcome/WelcomeWindow.qml"; do
+# Settings' window declares its own and inherits SettingsBackend's.
+for w in "$APP/SettingsWindow.qml" "$APP/SettingsBackend.qml" "$APP/../welcome/WelcomeWindow.qml"; do
+  declared=("$w"); [[ $w == */Settings*.qml ]] && declared=("$APP/SettingsWindow.qml" "$APP/SettingsBackend.qml")
   while read -r name; do
     prop="$(tr '[:upper:]' '[:lower:]' <<<"${name:0:1}")${name:1}"
-    grep -qE "^  (readonly )?(required )?property [a-z]+ $prop\b" "$w" || bad+=" ${w##*/}:on${name}Changed"
+    cat "${declared[@]}" | grep -qE "^  (readonly )?(required )?property [a-z]+ $prop\b" || bad+=" ${w##*/}:on${name}Changed"
   done < <(sed -nE 's/^  on([A-Z][A-Za-z0-9]*)Changed:.*/\1/p' "$w")
 done
 is "every on<Property>Changed has its property" "" "$bad"
