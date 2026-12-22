@@ -18,7 +18,7 @@
   <!-- The crown, flaring upward. -->
   <path d="M176 140H336Q358 140 352 162L334 236H178L160 162Q154 140 176 140Z" fill="#0e0f17" transform="translate(0 8)"/>
   <path d="M176 140H336Q358 140 352 162L334 236H178L160 162Q154 140 176 140Z" fill="url(#body)"/>
-  <!-- Collar and cross, in the accent, standing out as Omacut's trim handles do. -->
+  <!-- Collar and cross, in the accent, so they stand out. -->
   <rect x="150" y="224" width="212" height="40" rx="20" fill="#0e0f17" transform="translate(0 8)"/>
   <rect x="150" y="224" width="212" height="40" rx="20" fill="#bb9af7"/>
   <path d="M240 60Q240 48 252 48H260Q272 48 272 60V76H296Q308 76 308 88V96Q308 108 296 108H272V140H240V108H216Q204 108 204 96V88Q204 76 216 76H240Z" fill="#0e0f17" transform="translate(0 8)"/>

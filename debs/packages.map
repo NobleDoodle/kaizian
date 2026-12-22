@@ -137,6 +137,8 @@ kaizian-desktop  /usr/share/xdg-terminal-exec/**
 kaizian-desktop  /usr/share/applications/mimeapps.list
 kaizian-desktop  /usr/lib/environment.d/*
 kaizian-desktop  /usr/lib/systemd/user/**
+kaizian-desktop  /usr/lib/systemd/system-sleep
+kaizian-desktop  /usr/lib/systemd/system-sleep/kaizian-sleep-stats
 kaizian-desktop  /usr/share/plymouth
 kaizian-desktop  /usr/share/plymouth/themes
 kaizian-desktop  /usr/share/plymouth/themes/kaizian
@@ -168,6 +170,10 @@ kaizian-desktop  /etc/cups/kaizian-cups-browsed.conf
 kaizian-desktop  /etc/systemd/system/greetd.service
 kaizian-desktop  /etc/systemd/system/kaizian-art.service
 kaizian-desktop  /etc/systemd/**
+kaizian-desktop  /etc/udev/rules.d/62-shure-mv7plus.rules
+kaizian-desktop  /usr/share/nautilus-python
+kaizian-desktop  /usr/share/nautilus-python/extensions
+kaizian-desktop  /usr/share/nautilus-python/extensions/kaizian-localsend.py
 # Brave's repository, as defaults_apps adds it through the package layer (the key checked
 # against pkg/repos/brave.repo's fingerprint at build time): the default browser installs
 # from it. Kaizian's copy of the key has its own name: brave-keyring, which Brave brings,

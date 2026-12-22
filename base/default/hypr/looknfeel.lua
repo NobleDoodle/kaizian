@@ -39,9 +39,9 @@ hl.config({
   decoration = {
     rounding = 0,
 
-    -- Windows are very slightly see-through by default, the focused one less so
-    -- (the owner, 2026-12-18). Settings > Windows changes both; a theme's own
-    -- transparent_window rules still apply on top.
+    -- Windows are very slightly see-through by default, the focused one less so.
+    -- Settings > Windows changes both; a theme's own transparent_window rules
+    -- still apply on top.
     active_opacity = 0.98,
     inactive_opacity = 0.95,
 
@@ -100,8 +100,7 @@ hl.curve("lqExit", { type = "bezier", points = { { 0.4, 0 }, { 1, 1 } } })
 hl.curve("lqMove", { type = "bezier", points = { { 0.3, 0 }, { 0.1, 1 } } })
 
 -- Speed is in tenths of a second. Workspaces slide (and the special workspace slides up),
--- windows pop in, layers fade: the set the owner's own desktop runs, so a new install moves
--- the way it does there.
+-- windows pop in, layers fade.
 hl.animation({ leaf = "global", enabled = true, speed = 9.52, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = 4.29, bezier = "lqMove" })
 hl.animation({ leaf = "windows", enabled = true, speed = 1.71, bezier = "lqEnter", style = "popin 90%" })

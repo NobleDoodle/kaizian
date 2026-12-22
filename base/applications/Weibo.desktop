@@ -1,9 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Name=Weibo
-Exec=kaizian-launch-webapp https://weibo.com/
-StartupWMClass=chrome-weibo.com__-Default
-Terminal=false
-Type=Application
-Icon=weibo
-StartupNotify=true

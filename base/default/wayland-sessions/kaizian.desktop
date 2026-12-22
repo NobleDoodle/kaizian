@@ -1,7 +1,0 @@
-[Desktop Entry]
-Name=Kaizian (Hyprland uwsm)
-Comment=Kaizian Hyprland session managed by uwsm
-Exec=uwsm start -g -1 -e -D Kaizian:Hyprland hyprland.desktop
-DesktopNames=Kaizian;Hyprland
-TryExec=uwsm
-Type=Application

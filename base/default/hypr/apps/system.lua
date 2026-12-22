@@ -38,9 +38,6 @@ o.window("io.github.lgse.Strata.FileChooser", { tag = "+floating-window" })
 
 o.window("kaizian-calc", { float = true })
 
--- Omaview sizes its window to the picture or video it opens, so it floats and
--- centers without the standard float's fixed size.
-
 -- Popped window rounding.
 o.window({ tag = "pop" }, { rounding = 8 })
 

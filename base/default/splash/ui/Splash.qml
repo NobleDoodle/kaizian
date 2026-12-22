@@ -7,11 +7,10 @@ import Quickshell.Wayland
 // left, and the progress bar where the field was. Clicking the eye inside the
 // field's right edge (or pressing Tab) toggles showing the password instead of
 // dots, and the keyboard in the bottom-right corner (or Shift+Tab) switches
-// the layout it is typed in. The boot splash (shell.qml) and the login screen
-// (greeter.qml) both draw it, each as its `shell`, which all its screens share:
-// `phase`, `progress`, `colors`, `password` (Password.qml), `layouts`
-// (Layouts.qml), `submit()`, `dismiss()` and `showPointer()`, and the boot
-// splash's `message` too.
+// the layout it is typed in. The login screen (greeter.qml) draws it, as its
+// `shell`, which all its screens share: `phase`, `progress`, `colors`,
+// `password` (Password.qml), `layouts` (Layouts.qml), `submit()`, `dismiss()`
+// and `showPointer()`.
 PanelWindow {
   id: window
 
@@ -41,7 +40,7 @@ PanelWindow {
 
   // No cursor over the splash, as over Plymouth's, until the pointer moves
   // while the field is up, for the eye. The compositor hides it again once it
-  // rests or a key is typed (shell.qml, greeter.lua). A compositor entering
+  // rests or a key is typed (greeter.lua). A compositor entering
   // the window under a pointer that stays put doesn't count as a move, nor
   // does one from before the field last came up.
   MouseArea {
@@ -236,19 +235,6 @@ PanelWindow {
       height: parent.height
       color: window.colors.foreground
     }
-  }
-
-  // A boot hook's message, under the field or the bar.
-  Text {
-    x: (parent.width - width) / 2
-    y: field.y + field.height + 24
-    width: Math.min(implicitWidth, parent.width - 80)
-    text: window.shell.message ?? ""
-    textFormat: Text.PlainText
-    elide: Text.ElideRight
-    font.family: mono.name
-    font.pixelSize: 16
-    color: window.colors.foreground
   }
 
   // Keys arrive through an invisible TextInput rather than a plain Item

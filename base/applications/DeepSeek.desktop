@@ -1,9 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Name=DeepSeek
-Exec=kaizian-launch-webapp https://chat.deepseek.com/
-StartupWMClass=chrome-chat.deepseek.com__-Default
-Terminal=false
-Type=Application
-Icon=kaizian-agent-dsh
-StartupNotify=true
