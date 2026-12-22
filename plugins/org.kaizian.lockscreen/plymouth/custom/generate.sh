@@ -173,8 +173,8 @@ fi
 # fitted. One with the design painted into it has something to lose off the
 # edges -- Split keeps its input box near the right edge, and a passphrase
 # field half off-screen is worse than a band -- so it is fitted whole and the
-# leftover is filled with the theme's background colour. A backdrop with no
-# layout in it fills the frame instead, the single-colour swatch included:
+# leftover is filled with the theme's background color. A backdrop with no
+# layout in it fills the frame instead, the single-color swatch included:
 # bg_has_box can catch that one, and a 64x64 swatch fitted whole would be a
 # postage stamp in the middle of the screen.
 bg_solid=""; [[ $background == '#'* ]] && bg_solid=1
@@ -200,7 +200,7 @@ hint_show=""
 # Reboot and shutdown run this theme too. By default they keep the design up
 # (its box-free capture, where there is one); BOOT_SHUTDOWN=plain, the
 # explorer's Reboot & shutdown setting, hides every part of the design on the
-# way down and leaves the theme's background colour.
+# way down and leaves the theme's background color.
 case "${BOOT_SHUTDOWN:-design}" in
   plain)  show_design_gate=$(emit_downward_gate show_design) ;;
   design) show_design_gate="global.show_design = 1;" ;;
@@ -226,7 +226,7 @@ Window.SetBackgroundBottomColor(${bg_f});
 # different size: on a wider one it is cropped, on a narrower one it sits off
 # to the side. Each head is measured separately here, and the
 # background below is drawn once per head, at that head's own origin.
-# Plymouth centres every head on the widest one, so their slices overlap and
+# Plymouth centers every head on the widest one, so their slices overlap and
 # any sprite shows on each head it touches: a copy sized for one head covered
 # the other's too. Each head is moved to a slice of its own, far enough apart
 # that a background filled past one head's edges never reaches the next.
@@ -260,7 +260,7 @@ if (display_count == 0) {
   display_count = 1;
 }
 
-# Plymouth centres the heads on each other again after every prompt, message
+# Plymouth centers the heads on each other again after every prompt, message
 # and keystroke (script_lib_update_displays in plugin.c), which would pull the
 # layout above back into the overlap. The refresh puts each head back in its
 # slice; Window.SetX/SetY only redraw when a position actually changes.
@@ -282,7 +282,7 @@ screen.h = dsp_h[0];
 EOF
 
 # Where the background gets drawn. One scale factor for both axes, and the
-# leftover centred: scaling each axis to the screen independently distorted
+# leftover centered: scaling each axis to the screen independently distorted
 # any background whose aspect ratio did not match the framebuffer -- 1920x1080
 # blown up to an ultrawide came out 34% too wide. bg_fit picks which of the
 # two factors wins.
@@ -333,7 +333,7 @@ while (n < bg_n) {
   global.boxed_ok[n] = 0;
   n++;
 }
-# Per head: one scale factor for both axes, the leftover centred on that head.
+# Per head: one scale factor for both axes, the leftover centered on that head.
 # Scaling each axis to the head independently distorted any background whose
 # aspect ratio did not match it -- 1920x1080 blown up to an ultrawide came out
 # 34% too wide. bg_fit picks which of the two factors wins.

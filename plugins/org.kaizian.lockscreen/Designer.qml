@@ -360,7 +360,7 @@ Item {
     select([n.nodeId])
     dirty = true
     if (!fill) {
-      // The size is only known once it has drawn, so centre it on the drop
+      // The size is only known once it has drawn, so center it on the drop
       // after the fact.
       var id = n.nodeId
       Qt.callLater(function() {

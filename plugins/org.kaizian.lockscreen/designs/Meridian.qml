@@ -82,7 +82,7 @@ DesignBase {
     }
   }
 
-  // Across the line, below: the field, centred on it.
+  // Across the line, below: the field, centered on it.
   Column {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.verticalCenter: parent.verticalCenter

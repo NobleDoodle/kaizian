@@ -190,8 +190,8 @@ BorderSurface {
     anchors.fill: parent
     anchors.topMargin: field.borderTop
     anchors.bottomMargin: field.borderBottom
-    // Mirrored only when the text is centred, which is what the mirroring is
-    // for: keeping it centred between the chrome on either side. A design that
+    // Mirrored only when the text is centered, which is what the mirroring is
+    // for: keeping it centered between the chrome on either side. A design that
     // aligns left or right has no such need, and mirroring there opens a gap
     // the width of the opposite side's icons before the first character.
     // Each side still reserves its own chrome, so text never runs under it.

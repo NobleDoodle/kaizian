@@ -772,7 +772,7 @@ function componentSlug(name) {
 }
 
 // Lay a saved component out at a screen position, as plain nodes ready to be
-// added to a design. Every piece takes the anchor of the group's centre, so
+// added to a design. Every piece takes the anchor of the group's center, so
 // the group travels together.
 function instantiate(takenIds, comp, x, y, screenW, screenH) {
   var made = []

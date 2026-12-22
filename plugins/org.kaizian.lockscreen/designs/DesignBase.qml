@@ -69,7 +69,7 @@ Item {
 
   // Previous, play or pause, and next for whatever is playing, with its
   // title, off unless the owner turned it on (Settings > Screen and power >
-  // Media controls). Every design gets the strip from here, top centre. A
+  // Media controls). Every design gets the strip from here, top center. A
   // design that draws controls of its own turns the strip off with
   // showMediaStrip and calls mediaAct(); one with something of its own at the
   // top moves it down with mediaStripAtBottom.
@@ -556,7 +556,7 @@ Item {
   }
 
   // A deeper shade of a theme color for a backdrop. Dark themes take the full
-  // factor; a light theme only dips a little, or it turns to muddy grey.
+  // factor; a light theme only dips a little, or it turns to muddy gray.
   function deepen(c, factor) {
     var light = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.5
     return Qt.darker(c, light ? 1 + (factor - 1) * 0.08 : factor)
@@ -578,9 +578,9 @@ Item {
   onFido2NeedsPinChanged: if (fido2NeedsPin && inputEnabled) Qt.callLater(forcePasswordFocus)
 
   // A suspend/resume cycle leaves the password field without item focus, and
-  // nothing here used to claim it back: inputEnabled stays true for the whole
-  // lock, so onInputEnabledChanged never fires, and Component.onCompleted ran
-  // long before. The lock screen then ignores the keyboard until the user
+  // nothing else claims it back: inputEnabled stays true for the whole lock,
+  // so onInputEnabledChanged never fires, and Component.onCompleted ran long
+  // before. Without this the lock screen ignores the keyboard until the user
   // clicks, or moves the pointer onto another output whose surface kept its
   // focus.
   //

@@ -4,7 +4,7 @@ import qs.Commons as Commons
 
 DesignBase {
   id: lock
-  // The clock sits top centre, where the media strip would.
+  // The clock sits top center, where the media strip would.
   mediaStripAtBottom: true
   inputItem: field.input
 

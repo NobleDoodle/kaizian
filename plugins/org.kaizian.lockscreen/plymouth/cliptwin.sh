@@ -107,7 +107,7 @@ Window.SetBackgroundTopColor(0, 0, 0);
 Window.SetBackgroundBottomColor(0, 0, 0);
 
 # Every head measured on its own and moved to a slice of the canvas of its
-# own, as in the custom generator: Plymouth centres the heads on each other,
+# own, as in the custom generator: Plymouth centers the heads on each other,
 # so a single Window.GetWidth() layout or one shared sprite lands on a head of
 # another shape stretched or cut off. The room between the slices
 # keeps a clip filled past one head's edges off the next.
@@ -141,7 +141,7 @@ if (display_count == 0) {
   display_count = 1;
 }
 
-# Plymouth centres the heads on each other again after every prompt, message
+# Plymouth centers the heads on each other again after every prompt, message
 # and keystroke (script_lib_update_displays in plugin.c), which would pull the
 # layout above back into the overlap. The refresh puts each head back in its
 # slice; Window.SetX/SetY only redraw when a position actually changes.
@@ -163,7 +163,7 @@ screen.h = dsp_h[0];
 
 # Per head: the frames were rendered at the session monitor's size, which need
 # not be this head's. One scale factor for both axes, filling the head, the
-# leftover centred off its edges -- scaling each axis to the screen
+# leftover centered off its edges -- scaling each axis to the screen
 # independently stretched the clip on any head of a different shape.
 i = 0;
 while (i < display_count) {

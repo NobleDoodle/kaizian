@@ -1164,7 +1164,7 @@ Item {
     return name.length > 0 ? name.charAt(0).toUpperCase() : "?"
   }
 
-  // In the window, the colours and type of Kaizian's applications (Settings
+  // In the window, the colors and type of Kaizian's applications (Settings
   // and Welcome, shell/Ui/AppPalette.qml); over the desktop, the menu's.
   AppPalette { id: appPalette }
   readonly property color background: appMode ? appPalette.background : Commons.Color.menu.background

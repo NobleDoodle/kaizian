@@ -2552,7 +2552,7 @@ echo "$out"
 
   // What reboot and shutdown show while a design snapshot or a custom layout
   // is the boot screen: "design" keeps the design's box-free capture up,
-  // "plain" leaves only the theme's background colour. Saved on
+  // "plain" leaves only the theme's background color. Saved on
   // the plugin entry as bootShutdown; absent means "design".
   property string bootShutdownOverride: ""
   readonly property string configuredBootShutdown: {
@@ -3020,10 +3020,10 @@ echo "$out"
   // keystrokes that switched the screen on never land in the password.
   property bool inputBlocked: false
   // Set by a blank, taken by the one wake that undoes it. Only that wake runs
-  // kaizian-system-wake and so starts the grace: a key or pointer move after
-  // it used to run the helpers again, and each run pushed the grace back, so
-  // the field stayed inert for as long as anyone kept typing. A shell
-  // started over a panel left dark still owes it one.
+  // kaizian-system-wake and so starts the grace: if every key or pointer move
+  // ran the helpers again, each run would push the grace back and the field
+  // would stay inert for as long as anyone kept typing. A shell started over
+  // a panel left dark still owes it one.
   property bool wakePending: true
   // Set for the wake that a resume from suspend runs. Nothing typed lit the
   // panel then, so that wake skips the grace.
@@ -3326,7 +3326,7 @@ echo "$out"
     unlocking = false
     clipUnlocking = false
     unlockPlayback = false
-    logEvent("unlock-cancelled")
+    logEvent("unlock-canceled")
   }
 
   function armBlankTimer() {
