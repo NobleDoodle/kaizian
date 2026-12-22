@@ -35,7 +35,7 @@ Ui.SectionBody {
   // Pictures or Downloads in Kaizian's file menu, copied into the theme's own folder in
   // ~/.config/kaizian/backgrounds and set at once (owner, 2026-12-18).
   property Component headerControl: Component {
-    Ui.PillButton {
+    PillButton {
       text: pickProcess.running ? "Pick an image…" : "Add wallpaper…"
       enabled: !pickProcess.running
       onClicked: pickProcess.running = true

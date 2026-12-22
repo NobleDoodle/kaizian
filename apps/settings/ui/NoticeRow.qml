@@ -79,7 +79,7 @@ Local.NavRow {
     anchors.verticalCenter: parent.verticalCenter
     spacing: Style.space(4)
 
-    Local.PillButton {
+    PillButton {
       anchors.verticalCenter: parent.verticalCenter
       visible: notice.actionText !== ""
       text: notice.actionText

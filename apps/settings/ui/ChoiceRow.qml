@@ -67,7 +67,7 @@ SettingRow {
   onNavStep: function(delta) { choiceRow.navPick(delta) }
   onNavActivate: choiceRow.navPick(1)
 
-  Local.PillGroup {
+  PillGroup {
     id: group
     anchors.right: parent.right
     options: choiceRow.normalized

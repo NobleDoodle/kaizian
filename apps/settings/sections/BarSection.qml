@@ -270,7 +270,7 @@ Ui.SectionBody {
             spacing: Style.space(6)
 
             // Its place within the section is a straight nudge.
-            Ui.PillButton {
+            PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: !widgetRow.choosing
               enabled: widgetRow.index > 0
@@ -284,7 +284,7 @@ Ui.SectionBody {
                                        "up", String(widgetRow.modelData)])
             }
 
-            Ui.PillButton {
+            PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: !widgetRow.choosing
               enabled: widgetRow.index < widgetRow.total - 1
@@ -298,7 +298,7 @@ Ui.SectionBody {
                                        "down", String(widgetRow.modelData)])
             }
 
-            Ui.PillButton {
+            PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: !widgetRow.choosing
               text: "Move"
@@ -313,7 +313,7 @@ Ui.SectionBody {
             // button: Move asks, and the two sections it is not in answer.
             Repeater {
               model: widgetRow.choosing ? widgetRow.elsewhere : []
-              delegate: Ui.PillButton {
+              delegate: PillButton {
                 required property var modelData
                 anchors.verticalCenter: parent.verticalCenter
                 text: widgetRow.sectionTitle(modelData)
@@ -340,7 +340,7 @@ Ui.SectionBody {
             }
 
             // Asking and then thinking better of it has to be possible.
-            Ui.PillButton {
+            PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: widgetRow.choosing
               text: "\uf00d"
@@ -353,7 +353,7 @@ Ui.SectionBody {
 
             // A spacer is removed rather than disabled: there is nothing of it
             // to keep, and nothing waiting in the Disabled group to come back.
-            Ui.PillButton {
+            PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: widgetRow.isSpacer && !widgetRow.choosing
               text: "Remove"
@@ -364,7 +364,7 @@ Ui.SectionBody {
               onClicked: page.app.run(["bar", "spacer", "remove", widgetRow.section, String(widgetRow.index)])
             }
 
-            Ui.PillButton {
+            PillButton {
               anchors.verticalCenter: parent.verticalCenter
               visible: !widgetRow.isSpacer && !widgetRow.choosing
               text: "Disable"
@@ -440,7 +440,7 @@ Ui.SectionBody {
       leading: Row {
         spacing: Style.space(6)
 
-        Ui.PillButton {
+        PillButton {
           anchors.verticalCenter: parent.verticalCenter
           visible: !addSpacer.choosing
           text: "Add"
@@ -453,7 +453,7 @@ Ui.SectionBody {
 
         Repeater {
           model: addSpacer.choosing ? ["left", "center", "right"] : []
-          delegate: Ui.PillButton {
+          delegate: PillButton {
             required property var modelData
             anchors.verticalCenter: parent.verticalCenter
             text: modelData === "left" ? "Left" : modelData === "center" ? "Center" : "Right"
@@ -470,7 +470,7 @@ Ui.SectionBody {
           }
         }
 
-        Ui.PillButton {
+        PillButton {
           anchors.verticalCenter: parent.verticalCenter
           visible: addSpacer.choosing
           text: "\uf00d"

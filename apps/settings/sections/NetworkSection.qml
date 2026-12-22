@@ -27,7 +27,7 @@ Ui.SectionBody {
       // this, so the two read as one feature rather than two — and the words
       // as well as the icon, since a lone glyph in a header is a guess until
       // you hover it.
-      Ui.PillButton {
+      PillButton {
         anchors.verticalCenter: parent.verticalCenter
         visible: page.connected
         iconText: "\udb81\udc32"
@@ -46,7 +46,7 @@ Ui.SectionBody {
       // speed-test panel rather than measuring anything here: a second opinion
       // about someone's bandwidth is worse than none, and that panel already
       // draws the result.
-      Ui.PillButton {
+      PillButton {
         anchors.verticalCenter: parent.verticalCenter
         visible: page.connected
         iconText: "\udb81\udcc5"
@@ -308,7 +308,7 @@ Ui.SectionBody {
         }
       }
 
-      Ui.PillButton {
+      PillButton {
         id: leave
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter

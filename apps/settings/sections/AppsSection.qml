@@ -228,7 +228,7 @@ Ui.SectionBody {
           font.pixelSize: Style.font.bodySmall
         }
 
-        Ui.PillGroup {
+        PillGroup {
           options: [
             { value: "float", label: "Floating" },
             { value: "tile", label: "Tiled" }
@@ -309,7 +309,7 @@ Ui.SectionBody {
       Row {
         spacing: Style.space(10)
 
-        Ui.PillButton {
+        PillButton {
           id: createButton
           text: root.creating === "webapp" ? "Create web app" : "Create TUI"
           enabled: root.newValid

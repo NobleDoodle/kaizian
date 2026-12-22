@@ -33,7 +33,7 @@ Ui.SectionBody {
         accent: page.app.accent
       }
 
-      Ui.PillButton {
+      PillButton {
         id: addButton
         text: "Add"
         foreground: page.app.foreground

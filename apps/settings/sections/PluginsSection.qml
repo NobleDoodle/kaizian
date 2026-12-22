@@ -503,7 +503,7 @@ Ui.SectionBody {
       Row {
         spacing: Style.space(10)
 
-        Ui.PillButton {
+        PillButton {
           id: addButton
           text: "Add plugin"
           enabled: urlField.error === "" && !page.working

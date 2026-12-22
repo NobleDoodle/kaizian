@@ -552,7 +552,7 @@ Column {
                   active: String(cell.cellData.action || "") !== ""
                   anchors.right: parent.right
                   anchors.verticalCenter: parent.verticalCenter
-                  sourceComponent: Local.PillButton {
+                  sourceComponent: PillButton {
                     enabled: cell.cellData.actionEnabled !== false
                     opacity: enabled ? 1 : 0.4
                     text: String(cell.cellData.action || "")

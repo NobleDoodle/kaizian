@@ -941,38 +941,12 @@ Item {
                   }
                 }
 
-                Row {
-                  spacing: root.px(6)
-                  Repeater {
-                    model: optRow.modelData.opts
-                    delegate: Rectangle {
-                      id: pillBtn
-                      required property var modelData
-                      readonly property bool chosen: root.layoutOptionValue(optRow.modelData.key) === String(pillBtn.modelData.id)
-                      height: root.px(30)
-                      width: pillLabel.implicitWidth + root.px(22)
-                      radius: appPalette.chipRadius
-                      color: pillBtn.chosen ? root.tint(0.18) : (pillHover.containsMouse ? root.hover : root.card)
-                      border.width: pillBtn.chosen ? 2 : 1
-                      border.color: pillBtn.chosen ? root.accent : root.hairline
-                      Text {
-                        id: pillLabel
-                        anchors.centerIn: parent
-                        text: pillBtn.modelData.label
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.body
-                        font.weight: pillBtn.chosen ? Font.DemiBold : Font.Normal
-                      }
-                      MouseArea {
-                        id: pillHover
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.applyLayoutOption(optRow.modelData.key, String(pillBtn.modelData.id))
-                      }
-                    }
-                  }
+                PillGroup {
+                  options: optRow.modelData.opts.map(function(o) { return { value: String(o.id), label: String(o.label) } })
+                  value: String(root.layoutOptionValue(optRow.modelData.key))
+                  // Welcome's keys pick the layout cards; these are for the pointer, as before.
+                  focusable: false
+                  onChanged: function(next) { root.applyLayoutOption(optRow.modelData.key, next) }
                 }
               }
             }
