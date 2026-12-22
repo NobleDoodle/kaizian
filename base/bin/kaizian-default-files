@@ -111,7 +111,7 @@ atomic_write() {
 
 dbus_override="$data_home/dbus-1/services/org.freedesktop.FileManager1.service"
 if [[ -f $dbus_override && ! -L $dbus_override ]] &&
-   ! grep -qE '^# Managed by (kaizian|filemanager-switch|kaizian-chroma)' "$dbus_override" 2>/dev/null; then
+   ! grep -qE '^# Managed by (kaizian|filemanager-switch|Theme Sync)' "$dbus_override" 2>/dev/null; then
   atomic_write "$dbus_override.bak.kaizian" 0600 <"$dbus_override" || exit 1
 fi
 

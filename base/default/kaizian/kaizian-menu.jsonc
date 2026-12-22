@@ -68,10 +68,10 @@
   // what Settings > Icons sets) and Kaizian's app icon sets, a few app icons redrawn in the
   // theme's colors. The submenu names both, the theme first.
   "appearance.icons": {"icon":"󰠱","label":"Icons","title":"Icon Theme"},
-  "appearance.icons.reversal": {"icon":"󰠱","label":"Reversal","when":"kaizian-cmd-present hyprchroma","checked":"[[ $(hyprchroma icons status) == *'\"icon_set\": \"reversal\"'* ]]","action":"hyprchroma icons set reversal && hyprchroma icons apply"},
-  "appearance.icons.yaru": {"icon":"󰠱","label":"Yaru","when":"kaizian-cmd-present hyprchroma","checked":"[[ $(hyprchroma icons status) == *'\"icon_set\": \"yaru\"'* ]]","action":"hyprchroma icons set yaru && hyprchroma icons apply"},
-  "appearance.icons.adwaita": {"icon":"󰠱","label":"Adwaita","when":"kaizian-cmd-present hyprchroma","checked":"[[ $(hyprchroma icons status) == *'\"icon_set\": \"adwaita\"'* ]]","action":"hyprchroma icons set adwaita && hyprchroma icons apply"},
-  "appearance.icons.whitesur": {"icon":"󰠱","label":"WhiteSur","when":"kaizian-cmd-present hyprchroma","checked":"[[ $(hyprchroma icons status) == *'\"icon_set\": \"whitesur\"'* ]]","action":"hyprchroma icons set whitesur && hyprchroma icons apply"},
+  "appearance.icons.reversal": {"icon":"󰠱","label":"Reversal","when":"kaizian-cmd-present kaizian-theme-sync","checked":"[[ $(kaizian-theme-sync icons status) == *'\"icon_set\": \"reversal\"'* ]]","action":"kaizian-theme-sync icons set reversal && kaizian-theme-sync icons apply"},
+  "appearance.icons.yaru": {"icon":"󰠱","label":"Yaru","when":"kaizian-cmd-present kaizian-theme-sync","checked":"[[ $(kaizian-theme-sync icons status) == *'\"icon_set\": \"yaru\"'* ]]","action":"kaizian-theme-sync icons set yaru && kaizian-theme-sync icons apply"},
+  "appearance.icons.adwaita": {"icon":"󰠱","label":"Adwaita","when":"kaizian-cmd-present kaizian-theme-sync","checked":"[[ $(kaizian-theme-sync icons status) == *'\"icon_set\": \"adwaita\"'* ]]","action":"kaizian-theme-sync icons set adwaita && kaizian-theme-sync icons apply"},
+  "appearance.icons.whitesur": {"icon":"󰠱","label":"WhiteSur","when":"kaizian-cmd-present kaizian-theme-sync","checked":"[[ $(kaizian-theme-sync icons status) == *'\"icon_set\": \"whitesur\"'* ]]","action":"kaizian-theme-sync icons set whitesur && kaizian-theme-sync icons apply"},
   "appearance.icons.app-set": {"icon":"󰀻","label":"App Icon Set","description":"Papercraft, Arcade or each app's own icon, drawn in the theme's colors","action":"icons=$(kaizian-icons-switcher); [[ -n $icons ]] && kaizian-icons-set \"$icons\""},
   "appearance.icons.more": {"icon":"","label":"More…","description":"Icon theme, folder color and covers, in Settings","action":"kaizian-settings icons"},
   "appearance.lockscreen": {"icon":"","label":"Lock Screen","description":"Design, clock, blur and security of the lock screen","action":"kaizian-settings lockscreen"},

@@ -502,7 +502,7 @@ var GUARD_READERS = [
   "kaizian-layout dock visibility",
   "kaizian-region",
   "kaizian-shell notifications isDnd",
-  "hyprchroma icons status",
+  "kaizian-theme-sync icons status",
   "kaizian-toggle-nightlight --status",
   "nmcli radio wifi"
 ]

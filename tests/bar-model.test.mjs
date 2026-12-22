@@ -17,12 +17,12 @@ test("the tray goes to the right section's inner edge", () => {
 test("a tray a Pocket holds stays in the Pocket's group (the Cinnamon layout, 2026-12-18)", () => {
   const right = [
     { id: "kaizian.msn-ctrl" }, { id: "kaizian.tailscale" }, { id: "kaizian.tray" },
-    { id: "jrmmhm.pocket", members: ["kaizian.tailscale", "kaizian.tray"] }, { id: "kaizian.clock" },
+    { id: "org.kaizian.pocket", members: ["kaizian.tailscale", "kaizian.tray"] }, { id: "kaizian.clock" },
   ]
   assert.deepEqual(ids(model.pinTrayToInner(right, "right")), ids(right))
 })
 
 test("Pocket's members as a comma list count too", () => {
-  const right = [{ id: "a" }, { id: "kaizian.tray" }, { id: "jrmmhm.pocket", members: "kaizian.tray, kaizian.tailscale" }]
-  assert.deepEqual(ids(model.pinTrayToInner(right, "right")), ["a", "kaizian.tray", "jrmmhm.pocket"])
+  const right = [{ id: "a" }, { id: "kaizian.tray" }, { id: "org.kaizian.pocket", members: "kaizian.tray, kaizian.tailscale" }]
+  assert.deepEqual(ids(model.pinTrayToInner(right, "right")), ["a", "kaizian.tray", "org.kaizian.pocket"])
 })

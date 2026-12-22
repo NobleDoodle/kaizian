@@ -99,10 +99,10 @@ test("kernel rows obey the menu visibility guard and remain searchable when visi
 })
 
 test("kernel enumeration reads list/get and set receives the selected value literally", t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "noblerunner-kernels-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kz-plugins-a."))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   fs.writeFileSync(path.join(dir, "kaizian-kernel"), '#!/bin/bash\ncase "$1" in\nget) echo linux-lts ;;\nlist) printf "linux\\nlinux-lts\\n" ;;\nset) printf "%s\\0" "$@" ;;\n*) exit 1 ;;\nesac\n', { mode: 0o755 })
-  const env = { ...process.env, PATH: dir + ":" + process.env.PATH }
+  const env = { PATH: dir + ":" + process.env.PATH, HOME: dir, XDG_CONFIG_HOME: dir + "/.config", XDG_DATA_HOME: dir + "/.local/share", XDG_STATE_HOME: dir + "/.local/state", XDG_CACHE_HOME: dir + "/.cache", XDG_RUNTIME_DIR: dir }
   const output = execFileSync("bash", ["-c", KaizianMenu.PROVIDERS.kernels.script], { env, encoding: "utf8" })
   const rows = KaizianMenu.providerItems(MenuModel, "update.kernel", "kernels", output)
   assert.deepEqual(rows.map(r => [r.label, r.isCurrent, r.action]), [["linux", false, "kaizian-kernel set 'linux'"], ["linux-lts", true, "kaizian-kernel set 'linux-lts'"]])

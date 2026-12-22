@@ -1,8 +1,0 @@
-# SHA-256 of every theme-set and font-set hook a Kaizian release has installed, and of the one
-# in this tree. The daemon replaces a hook matching one of these as an update; any other file
-# there is the user's own, and is moved into the state folder rather than overwritten. A change
-# to the hook adds its hash here, replacing the tree's last one if no release shipped it
-# (tests/hook-list.test.mjs checks the hook in the tree is listed).
-cf742c70fb3e101dc717a3db2c9195f11b4c128de6d85395dac650c7a0c756c4
-a45e03ddbff871cabe188a2d959087b885f18dc9903d2999a274392809425df1
-5cd37f057f73567b0ae7b625ce0883c3a97c46c705ae4e362cc14d4c93e15f48

@@ -145,7 +145,7 @@ settled() {
         sleep 1
     done
 }
-icons_follow() { hyprchroma icons status | jq -e --arg t "$1" '.active and .last_apply.slug == $t and .error == ""' >/dev/null; }
+icons_follow() { kaizian-theme-sync icons status | jq -e --arg t "$1" '.active and .last_apply.slug == $t and .error == ""' >/dev/null; }
 first_wallpaper() { grep -iEm1 '\.(jpe?g|png|gif|bmp|webp|mp4|m4v|mov|webm|mkv|avi)$' < <(
     find -L ~/.local/state/kaizian/current/theme/backgrounds -maxdepth 1 -type f | sort); }
 for theme in "$@"; do
@@ -153,11 +153,11 @@ for theme in "$@"; do
     KAIZIAN_THEME_WAIT=1 kaizian-theme-set "$theme" >> $S/log/theme.log 2>&1 || fail "kaizian-theme-set $theme failed"
     [[ $(< ~/.local/state/kaizian/current/theme.name) == "$theme" ]] || fail "the theme is not $theme"
     [[ $(readlink ~/.local/state/kaizian/current/background) == "$(first_wallpaper)" ]] || fail "$theme: not its first wallpaper"
-    hyprchroma >> $S/log/chroma.log 2>&1 || fail "Theme Sync failed on $theme"
+    kaizian-theme-sync >> $S/log/chroma.log 2>&1 || fail "Theme Sync failed on $theme"
     # On a busy machine its icon step can give up; the folders belong in the theme's color.
     for _ in 1 2 3; do
         icons_follow "$theme" && break
-        hyprchroma icons apply >> $S/log/chroma.log 2>&1 || true
+        kaizian-theme-sync icons apply >> $S/log/chroma.log 2>&1 || true
     done
     icons_follow "$theme" || fail "$theme: Theme Sync's icons did not follow"
     n=$(count)

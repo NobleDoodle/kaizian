@@ -84,9 +84,9 @@ setting `idle.lock` to `600`.
 
 - The bar is `kaizian.bar`, a floating bar; `kaizian bar ...` edits its layout.
   Kaizian's layout is in the Kaizian repository's `chroot/defaults.sh`.
-- **Pocket** (`jrmmhm.pocket`) is the bar's one drawer: the widgets in its `members` stay
+- **Pocket** (`org.kaizian.pocket`) is the bar's one drawer: the widgets in its `members` stay
   hidden until the pointer is on it. Tuck a widget away by dragging it onto Pocket, or with
-  `kaizian bar set jrmmhm.pocket members '["kaizian.tray","kaizian.tailscale"]' --json`.
+  `kaizian bar set org.kaizian.pocket members '["kaizian.tray","kaizian.tailscale"]' --json`.
   The tray has no chevron drawer here: every tray icon shows in the tray, and the tray sits
   in Pocket. Hide one icon with `kaizian bar set kaizian.tray hidden '["<item id>"]' --json`.
 - **Settings** is an application, not a bar widget: `kaizian-settings` opens it,
@@ -94,7 +94,7 @@ setting `idle.lock` to `600`.
 - The **lock screen** is Lockscreen Settings (`org.kaizian.lockscreen`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
   `kaizian-shell lock setDesign <id>`, and its page in Settings.
 - Other Kaizian plugins: `org.kaizian.runner` (Super+Space, or a Super tap after `kaizian menu keys swap`), `kaizian.msn-ctrl` (mission
-  control), `org.kaizian.chroma` (app theming), `kaizian.localsend`.
+  control), `org.kaizian.theme-sync` (app theming), `kaizian.localsend`.
 - Ids beginning `kaizian.` are reserved for Kaizian's own plugins (the built-ins and the
   packaged ones under `$KAIZIAN_PATH/plugins`); the shell rejects any other plugin that uses one.
 - If a plugin answers "Function not found" after its files changed, `kaizian restart shell`.

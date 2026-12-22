@@ -12,7 +12,7 @@ const root = path.join(__dirname, "..")
 const mode = (p) => fs.statSync(p).mode & 0o777
 
 function tempHome(t) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "noblerunner-privacy-"))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "kz-plugins-a."))
   fs.chmodSync(home, 0o755)
   t.after(() => fs.rmSync(home, { recursive: true, force: true }))
   return home
@@ -48,9 +48,9 @@ test("an atomic save into a pre-created file keeps it private", (t) => {
 
 test("readable histories from older builds are repaired; stricter modes are kept", (t) => {
   const home = tempHome(t)
-  const db = home + "/.local/share/noblerunner/db"
+  const db = home + "/.local/share/kaizian/runner/db"
   fs.mkdirSync(db, { recursive: true, mode: 0o755 })
-  fs.chmodSync(home + "/.local/share/noblerunner", 0o755)
+  fs.chmodSync(home + "/.local/share/kaizian/runner", 0o755)
   fs.writeFileSync(db + "/frecency.json", "{}", { mode: 0o644 })
   fs.writeFileSync(db + "/calculator.json", "{}", { mode: 0o644 })
   fs.writeFileSync(db + "/settings.json", "{}")
@@ -86,7 +86,7 @@ for (const kind of ["copy", "paste"]) {
     const script = clipboardScripts()[kind]
     const r = spawnSync("bash", ["-c", script], {
       input: secret, encoding: "utf8",
-      env: { ...process.env, LOG: log, PATH: home + ":" + process.env.PATH }
+      env: { PATH: home + ":" + process.env.PATH, HOME: home, XDG_CONFIG_HOME: home + "/.config", XDG_DATA_HOME: home + "/.local/share", XDG_STATE_HOME: home + "/.local/state", XDG_CACHE_HOME: home + "/.cache", XDG_RUNTIME_DIR: home, LOG: log }
     })
     assert.equal(r.status, 0, r.stderr)
     assert.equal(fs.readFileSync(log + ".clipboard", "utf8"), secret)
