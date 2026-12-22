@@ -183,17 +183,12 @@ Item {
   }
   readonly property bool powerActions: powerActionsOverride >= 0 ? powerActionsOverride === 1 : configuredPowerActions
 
-  // Kaizian's own commands, so a lock screen reboot is the reboot the menu
+  // Kaizian's own command, so a lock screen reboot is the reboot the menu
   // does. Nothing here runs without the setting on and a second click.
-  // Current Kaizian ships `kaizian-system <reboot|shutdown>`; the standalone
-  // kaizian-system-<action> scripts are only a fallback for older installs.
   function runPowerAction(action) {
     if (!powerActions) return false
     if (action === "suspend") Quickshell.execDetached(["systemctl", "suspend"])
-    else if (action === "reboot" || action === "shutdown")
-      Quickshell.execDetached(["bash", "-c",
-        "if command -v kaizian-system >/dev/null; then exec kaizian-system \"$1\"; else exec \"kaizian-system-$1\"; fi",
-        "bash", action])
+    else if (action === "reboot" || action === "shutdown") Quickshell.execDetached(["kaizian-system", action])
     else return false
     logEvent("power-action=" + action)
     return true
