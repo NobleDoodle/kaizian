@@ -208,6 +208,13 @@ is "add with a sign-in in the address is refused" 1 "$(om plugin add https://me:
 is "and the cleared verdict is gone" null "$(om plugin add-clear | jq -c .lastAdd)"
 rm -f "$T/bin/kaizian-plugin-update" "$T/bin/kaizian-plugin-add" "$T/added"
 
+echo "== Applications: what owns each one"
+cp "$T/bin/dpkg-query" "$T/dpkg-query.keep"
+stub dpkg-query '[[ $1 == -S ]] && { shift; [[ $1 == -- ]] && shift; for p in "$@"; do echo "pkg-$#: $p"; done; }; [[ $1 == -W ]] && cat >/dev/null && printf "pkg-2\t1.0\n"; true'
+is "paths with spaces reach dpkg-query whole: two paths, one owner each" '{"a":["pkg-2","1.0"],"b c":["pkg-2","1.0"]}' \
+  "$(lib_run 'app_entry_candidates() { printf "a\t/usr/share/applications/a.desktop\nb c\t/opt/My Apps/b c.desktop\n"; }; apps_owners' | jq -cS 'map_values([.package, .version])' 2>/dev/null)"
+mv "$T/dpkg-query.keep" "$T/bin/dpkg-query"
+
 echo "== Icon previews"
 # A Reversal of two icons, and Theme Sync's recolored folder for it: the card
 # takes the recolored folder and the rest from the set; without Theme Sync's

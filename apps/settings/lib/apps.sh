@@ -71,8 +71,9 @@ apps_owners() {
 
   # dpkg answers "package[:arch]: /path" for every owned path in one call; the
   # versions come from one more query over the owners it named.
-  local pairs versions
-  pairs=$(capture dpkg-query -S $(cut -f2 <<<"$candidates" | tr '\n' ' ') \
+  local pairs versions paths=()
+  mapfile -t paths < <(cut -f2 <<<"$candidates")
+  pairs=$(capture dpkg-query -S -- "${paths[@]}" \
     | sed -nE 's#^([^:, ]+)(:[a-z0-9]+)?: (/.*)$#\3\t\1#p')
   versions=$(cut -f2 <<<"$pairs" | sort -u | xargs -r dpkg-query -W -f='${Package}\t${Version}\n' 2>/dev/null)
   owned=$(awk -F'\t' -v OFS='\t' 'NR == FNR { v[$1] = $2; next } { print $1, $2, v[$2] }' \
@@ -217,10 +218,10 @@ apps_terminal_windows() {
 }
 
 apps_return_after_terminal() {
-  local before after new="" address i
+  local before after new="" address
   before=$1
 
-  for i in $(seq 1 40); do
+  for _ in {1..40}; do
     after=$(apps_terminal_windows)
     for address in $after; do
       [[ " $before " == *" $address "* ]] || { new=$address; break 2; }

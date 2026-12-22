@@ -409,7 +409,6 @@ state() {
   compose=$(par_get compose '[]')
   plugins=$(par_get plugins '[]')
   pluginupdates=$(par_get pluginupdates '{}')
-  selfupdate=$(par_get selfupdate '{}')
   agents=$(par_get agents null)
   groups=$(jq -cn \
     --argjson browser "$(par_get browser '{}')" \

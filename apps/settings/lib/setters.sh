@@ -15,7 +15,6 @@
 # move on their own, so "changed" would mean nothing there.
 
 setting_current() {
-  local cfg
   case ${1:-} in
     theme) kaizian-theme-current 2>/dev/null | head -n1 ;;
     font) kaizian font current 2>/dev/null | head -n1 ;;
