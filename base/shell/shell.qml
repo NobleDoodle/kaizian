@@ -505,7 +505,7 @@ ShellRoot {
   }
 
   function publicIdleConfigFor(manifest) {
-    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     if (!metadata || String(metadata.clonedFrom || "") !== "kaizian.idle") return ({})
     var idle = shell.shellConfig && Util.isPlainObject(shell.shellConfig.idle)
       ? shell.shellConfig.idle : ({})
@@ -513,7 +513,7 @@ ShellRoot {
   }
 
   function pluginCloneMaySummon(manifest, requestedId) {
-    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     var sourceId = metadata ? String(metadata.clonedFrom || "") : ""
     var allowed = {
       "kaizian.audio": ["kaizian.osd"],
@@ -1148,7 +1148,7 @@ ShellRoot {
       if ("barWidgetRegistry" in inst) inst.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
       if ("pluginRegistry" in inst) inst.pluginRegistry = shell.pluginRegistryFor(manifest)
       if (authenticationService) {
-        var lockMetadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+        var lockMetadata = Util.manifestMetadata(manifest)
         var isLock = key === "kaizian.lock" || (!!lockMetadata && String(lockMetadata.clonedFrom || "") === "kaizian.lock")
           || shell.manifestHasCapability(manifest, "session-lock")
         if (isLock) {

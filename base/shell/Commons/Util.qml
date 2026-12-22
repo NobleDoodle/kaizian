@@ -114,6 +114,15 @@ QtObject {
     return ["/usr/bin/env", "-u", "MALLOC_CONF", "PATH=/usr/local/bin:/usr/bin:/bin"].concat(argv)
   }
 
+  // A plugin manifest's Kaizian metadata (clonedFrom, capabilities, ...): its
+  // `kaizian` object, or `omarchy` for a third-party Omarchy plugin (2F).
+  // Null when it has neither.
+  function manifestMetadata(manifest) {
+    if (!isPlainObject(manifest)) return null
+    if (isPlainObject(manifest.kaizian)) return manifest.kaizian
+    return isPlainObject(manifest.omarchy) ? manifest.omarchy : null
+  }
+
   function isPlainObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value)
   }
