@@ -19,7 +19,7 @@ limit=${QMLLINT_TIMEOUT:-30}
 mapfile -t files < <(git ls-files '*.qml')
 ((${#files[@]})) || { echo "qmllint: no QML files found" >&2; exit 1; }
 
-out=$(mktemp -d)
+out=$(mktemp -d -t kz-qmllint.XXXXXX)
 trap 'rm -rf "$out"' EXIT
 # One qmllint per file, in parallel: "<status> <file>" lines, each file's JSON beside them.
 printf '%s\0' "${files[@]}" | xargs -0 -P "$(nproc)" -I{} bash -c '

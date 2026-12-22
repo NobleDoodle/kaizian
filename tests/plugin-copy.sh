@@ -4,7 +4,7 @@
 # there, a LICENSE stays, and no README, docs, sources or development files are left.
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-T=$(mktemp -d)
+T=$(mktemp -d -t kz-plugin-copy.XXXXXX)
 trap 'rm -rf "$T"' EXIT
 die() { echo "plugin-copy: $*" >&2; exit 1; }
 

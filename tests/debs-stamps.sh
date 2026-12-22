@@ -4,7 +4,7 @@
 # pinned package whose recipe or pins changed without a new version is refused.
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-T=$(mktemp -d)
+T=$(mktemp -d -t kz-debs-stamps.XXXXXX)
 trap 'rm -rf "$T"' EXIT
 REPO=$T/repo
 die() { echo "die: $*" >&2; exit 1; }
