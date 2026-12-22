@@ -84,6 +84,7 @@ apps=("$@")
 for app in "${apps[@]}"; do
   echo "== $app"
   stage "$app"
+  [[ $app == welcome && ! -d $T/apps/settings ]] && stage settings
   start "$app"; is "$app starts and answers its IPC" 0 "$?"
   if [[ $app == settings ]]; then
     pages=$(sed -n 's/^ *case "\([a-z.-]*\)": return "sections\/.*/\1/p' "$APP/SettingsWindow.qml")
@@ -105,7 +106,14 @@ for app in "${apps[@]}"; do
     done
     is "every page opens ($(wc -w <<<"$pages"))" "$(wc -w <<<"$pages") " "$opened$missed "
   else
+    # The pages with cards, each opened at start: the default apps come from the menu
+    # through Settings' helper.
     sleep 3
+    for page in browser editor dictation agent; do
+      ipc welcome close >/dev/null 2>&1; sleep 0.5
+      start welcome KAIZIAN_WELCOME_PAGE="$page" KAIZIAN_PATH="$TREE/base" KAIZIAN_SETTINGS_DIR="$T/apps/settings"
+      sleep 3
+    done
   fi
   is "$app logs no QML warning or error" "" "$(problems "$T/$app.log")"
   ipc "$app" close >/dev/null 2>&1

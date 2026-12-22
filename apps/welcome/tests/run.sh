@@ -33,13 +33,33 @@ is "parses" object "$(ws | jq -r type)"
 is "steps alone" '{"live":false}' "$(ws steps | jq -c .)"
 
 echo "== Answers that are not plain words stay inside their strings"
-stub kaizian-default-browser $'printf \'fire"fox\\\\\\\\x\\tq\\n\''
-stub kaizian-default-terminal 'printf "a\\\\b\\n"'
+stub kaizian-default-shell $'printf \'fi"sh\\\\\\\\x\\tq\\n\''
 printf '%s\n' 'tester:x:1000:1000:Ann "The" O\Brien,,,:/home/tester:/bin/bash' >"$T/passwd"
 stub getent "cat '$T/passwd'"
 out=$(ws)
 is "still parses" object "$(jq -r type <<<"$out" 2>/dev/null)"
+is "the shell's answer, whole" $'fi"sh\\\\x\tq' "$(jq -r .shell.current <<<"$out" 2>/dev/null)"
 is "the user's name, whole" 'Ann "The" O\Brien' "$(jq -r .user <<<"$out" 2>/dev/null)"
+
+echo "== Default apps: the Setup menu's groups, as Settings reads them"
+for c in browser files terminal editor media image dictation; do stub "kaizian-default-$c" 'exit 1'; done
+stub kaizian-default-editor 'echo zeditor'
+stub zen-browser 'exit 0'
+out=$(ws)
+settings_groups=$(env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" KAIZIAN_PATH="$TREE/base" \
+  bash "$TREE/apps/settings/bin/settings-helper" state groups)
+is "each group as Settings shows it: the menu's entries, in its order" \
+  "$(jq -c '[.groups | (.browser, .files, .terminal, .editor, .media, .image, .dictation) | [.items[] | [.id, .label]]]' <<<"$settings_groups")" \
+  "$(jq -c '[(.browser, .files, .terminal, .editor, .media, .image, .dictation) | [.options[] | [.id, .label]]]' <<<"$out")"
+is "Sublime Text by the menu: its label and the argument kaizian-default-editor takes" '{"id":"sublime","label":"Sublime Text","arg":"sublime_text"}' \
+  "$(jq -c '.editor.options[] | select(.id == "sublime")' <<<"$out")"
+is "current by the menu's own check (zeditor is Zed)" zed "$(jq -r .editor.current <<<"$out")"
+is "installed by its program (zen-browser, microsoft-edge-stable)" \
+  "true $(PATH="$T/bin:/usr/bin:/bin" command -v microsoft-edge-stable >/dev/null && echo true || echo false)" \
+  "$(jq -r '[.browser.installed.zen, .browser.installed.edge] | map(tostring) | join(" ")' <<<"$out")"
+is "dictation off is the menu's Off" off "$(jq -r .dictation.current <<<"$out")"
+is "the shell and Tailscale, which the menu has no group for, as before" '["fish","zsh","bash"] ["tailscale"]' \
+  "$(jq -c '.shell.installed | keys_unsorted' <<<"$out") $(jq -c '.tailscale.installed | keys_unsorted' <<<"$out")"
 
 echo
 echo "$((count - fails)) of $count passed"
