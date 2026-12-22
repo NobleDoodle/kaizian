@@ -40,7 +40,6 @@ Item {
     : 1
   readonly property real paintedWidth: tightWidth * paintedScale
   readonly property real paintedHeight: tightHeight * paintedScale
-  readonly property real horizontalCorrection: glyph.implicitWidth / 2 - (root.ink.x + tightWidth / 2)
   readonly property real paintedCenterX: glyph.x + (root.ink.x + tightWidth / 2) * paintedScale
   readonly property real paintedCenterY: glyph.y + (glyph.baselineOffset + root.ink.y + tightHeight / 2) * paintedScale
   readonly property real baselineY: glyph.y + glyph.baselineOffset * paintedScale

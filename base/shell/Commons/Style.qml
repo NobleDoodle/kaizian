@@ -183,40 +183,18 @@ QtObject {
   function selectedBorderFor(foreground, accent, urgent) { return Util.alpha(selectedStateColor(foreground, accent, urgent), selectedBorderAlpha) }
   function focusBorderFor(foreground, accent, urgent) { return Util.alpha(focusStateColor(foreground, accent, urgent), focusBorderAlpha) }
 
-  // Composite helpers for the focus > hover > normal priority chain used by
-  // every form control surface (TextField, NumberField, Dropdown, Toggle,
-  // etc.). Saves callers from re-writing the three-line ternary ladder for
-  // fill / border / border-width on every Rectangle background.
+  // The fill for the focus > hover > normal priority chain used by every form
+  // control surface (TextField, NumberField, Dropdown, Toggle, etc.).
   function controlFill(focused, hot, foreground, accent) {
     if (focused) return focusFillFor(foreground, accent)
     if (hot) return hoverFillFor(foreground, accent)
     return normalFillFor(foreground, accent)
   }
 
-  function controlBorder(focused, hot, foreground, accent) {
-    if (focused) return focusBorderFor(foreground, accent)
-    if (hot) return hoverBorderFor(foreground, accent)
-    return normalBorderFor(foreground, accent)
-  }
-
-  function controlBorderWidth(focused, hot) {
-    if (focused) return focusBorderWidth
-    if (hot) return hoverBorderWidth
-    return normalBorderWidth
-  }
-
   // Convenience colors resolved against the foundational palette.
-  readonly property color normalFill: normalFillFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
   readonly property color hoverFill: hoverFillFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
   readonly property color selectedFill: selectedFillFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
-  readonly property color pressedFill: pressedFillFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
-  readonly property color focusFillColor: focusFillFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
-  readonly property color normalBorderColor: normalBorderFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
-  readonly property color hoverBorderColor: hoverBorderFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
   readonly property color selectedBorderColor: selectedBorderFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
-  readonly property color focusBorderColor: focusBorderFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
-  readonly property color selectedAccentFill: Util.alpha(Commons.Color.accent, selectedFillAlpha)
-  readonly property color selectionFill: selectionFillFor(Commons.Color.foreground, Commons.Color.accent, Commons.Color.urgent)
 
   // ---------------------------------------------------------- spacing
   //
@@ -407,8 +385,6 @@ QtObject {
   readonly property real activeOpacity: hyprLook.activeOpacity
   readonly property real inactiveOpacity: hyprLook.inactiveOpacity
   readonly property real roundingPower: hyprLook.roundingPower
-  // general:gaps_in and gaps_out as they are (gapsOut above is half of it).
-  readonly property int hyprGapsIn: hyprLook.gapsIn
   readonly property int hyprGapsOut: hyprLook.gapsOut
   readonly property int borderSize: hyprLook.borderSize
 
@@ -457,22 +433,6 @@ QtObject {
     var parts = css.match(/-?\d+(?:\.\d+)?/g) || []
     var n = parts.length > 0 ? Number(parts[0]) : Number(json.int)
     if (isFinite(n) && n >= 0) gapsOut = Math.max(0, Math.round(n / 2))
-  }
-
-  function applyRoundingJson(raw) {
-    try {
-      applyRoundingOption(JSON.parse(raw || "{}"))
-    } catch (e) {
-      // hyprctl missing / Hyprland not running — leave the previous value.
-    }
-  }
-
-  function applyGapsOutJson(raw) {
-    try {
-      applyGapsOutOption(JSON.parse(raw || "{}"))
-    } catch (e) {
-      // hyprctl missing / Hyprland not running — leave the previous value.
-    }
   }
 
   function applyBatchOptionsJson(raw) {

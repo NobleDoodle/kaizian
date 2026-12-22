@@ -9,15 +9,12 @@ import qs.Commons as Commons
 // screen at any time across both keyboard and mouse interaction.
 //
 // Cursor paint is always the shared hover-cursor fill plus optional
-// hover-cursor border. `outline` remains as a compatibility flag for
-// callers that used to request border-only rows, but slider rows still
-// receive the same hover-cursor background as every other row.
+// hover-cursor border.
 BorderSurface {
   id: root
 
   property bool hasCursor: false
   property bool current: false
-  property bool outline: false
   property bool bordered: false
 
   property color foreground: Commons.Color.foreground
