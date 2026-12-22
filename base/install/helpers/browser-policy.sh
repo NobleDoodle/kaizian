@@ -4,6 +4,7 @@
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../lib" && pwd)/kaizian.sh"
 
+# shellcheck disable=SC2034 # read by the commands that source this
 BROWSER_POLICY_MANAGED_DIRS=(
   /etc/chromium/policies/managed
   /etc/opt/chrome/policies/managed
@@ -22,11 +23,6 @@ BROWSER_POLICY_PARENT_DIRS=(
   /etc/opt/edge/policies
   /etc/brave
   /etc/brave/policies
-)
-
-BROWSER_POLICY_FIREFOX_DIRS=(
-  /usr/lib/firefox/distribution
-  /opt/zen-browser/distribution
 )
 
 BROWSER_POLICY_DEFAULT_COLOR="#1c2027"
@@ -158,90 +154,11 @@ browser_policy_theme_hex() {
   printf '%s' "$BROWSER_POLICY_DEFAULT_COLOR"
 }
 
-browser_policy_install_color() {
-  local policy_dir=$1
-  local hex=$2
-  local dest=$policy_dir/color.json
-  local tmp
-
-  [[ -d $policy_dir && ! -L $policy_dir ]] || return 0
-  [[ $hex =~ ^#[0-9a-f]{6}$ ]] || return 1
-
-  tmp=$(mktemp) || return 1
-  printf '{"BrowserThemeColor": "%s", "BrowserColorScheme": "device"}\n' "$hex" >"$tmp"
-
-  if [[ -L $dest || -d $dest ]]; then
-    if ! rm -rf -- "$dest" 2>/dev/null; then
-      rm -f "$tmp"
-      return 1
-    fi
-  fi
-
-  if install -m 0644 -T "$tmp" "$dest" 2>/dev/null; then
-    rm -f "$tmp"
-    return 0
-  fi
-
-  rm -f "$tmp"
-  return 1
-}
-
-browser_policy_firefox_policy_file_ok() {
-  local file=$1
-  local mode
-  local group_write
-  local other_write
-
-  [[ -f $file && ! -L $file ]] || return 1
-  [[ $(stat -c '%U' "$file") == "root" ]] || return 1
-  mode=$(stat -c '%a' "$file")
-  group_write=$((8#${mode: -2:1}))
-  other_write=$((8#${mode: -1}))
-  (( (group_write & 2) == 0 && (other_write & 2) == 0 ))
-}
-
-browser_policy_firefox_hardened() {
-  local dir=$1
-
-  [[ -d $dir && ! -L $dir ]] || return 1
-  [[ $(stat -c '%a' "$dir") == "755" ]] || return 1
-  [[ $(stat -c '%U' "$dir") == "root" ]] || return 1
-  browser_policy_firefox_policy_file_ok "$dir/policies.json"
-}
-
 browser_policy_install_firefox_policies() {
   local distribution_dir=$1
   local policies=${2:-$KAIZIAN_PATH/default/firefox/policies.json}
 
   as_root install -m 644 -o root -g root -T "$policies" "$distribution_dir/policies.json"
-}
-
-# Turn one boolean policy on in an existing policies.json, keeping whatever
-# else an administrator put there.
-browser_policy_firefox_enable() {
-  local file=$1/policies.json
-  local policy=$2
-  local tmp
-  local status=0
-
-  browser_policy_firefox_policy_file_ok "$file" || return 0
-  [[ $(jq --arg policy "$policy" '.policies[$policy]' "$file" 2>/dev/null) == "true" ]] && return 0
-
-  tmp=$(mktemp) || return 1
-  if jq --arg policy "$policy" '.policies[$policy] = true' "$file" >"$tmp" 2>/dev/null; then
-    as_root install -m 644 -o root -g root -T "$tmp" "$file" || status=1
-  fi
-  rm -f "$tmp"
-  return $status
-}
-
-browser_policy_firefox_skip_default_check() {
-  browser_policy_firefox_enable "$1" DontCheckDefaultBrowser
-}
-
-# apt or Kaizian's installer updates Firefox and Zen; a vendor build's own updater can only nag.
-browser_policy_firefox_disable_app_update() {
-  browser_policy_firefox_enable "$1" DisableAppUpdate
 }
 
 browser_policy_setup_firefox_distribution() {
