@@ -1276,7 +1276,7 @@ Item {
       }
       out.push(entry)
     }
-    return JSON.stringify({ page: root.pageId, loaded: root.loaded, scroll: bodyScroll.contentY, busy: root.busy || callLockscreenProc.running,
+    return JSON.stringify({ page: root.pageId, pageReady: bodyLoader.status === Loader.Ready, loaded: root.loaded, scroll: bodyScroll.contentY, busy: root.busy || callLockscreenProc.running,
                             queued: root.applyQueue.length + callLockscreenProc.queue.length, rows: out })
   }
 
