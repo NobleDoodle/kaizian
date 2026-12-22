@@ -7,7 +7,7 @@
 
 -- Swipe through workspaces, empty ones included: the switch happens when the swipe
 -- ends, and the workspace slides in. Settings > Pointer > Touchpad > Reverse workspace
--- swipe turns the left/right swipes around (in the managed omacontrol.lua).
+-- swipe turns the left/right swipes around (in the managed kaizian-settings.lua).
 hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r-1" })) end })
 hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r+1" })) end })
 

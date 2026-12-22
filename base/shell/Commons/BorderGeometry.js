@@ -1,24 +1,19 @@
 .pragma library
-
-function clamp(value, min, max) {
-  var n = Number(value)
-  if (!isFinite(n)) return min
-  return Math.max(min, Math.min(max, n))
-}
+.import "Numbers.js" as Numbers
 
 function clampAlpha(value) {
-  return clamp(value, 0, 1)
+  return Numbers.clamp(value, 0, 1)
 }
 
 function padHex(value) {
-  var n = clamp(Math.round(Number(value)), 0, 255)
+  var n = Numbers.clamp(Math.round(Number(value)), 0, 255)
   var h = n.toString(16)
   return h.length < 2 ? "0" + h : h
 }
 
 function qmlHexColor(rgb, alphaByte) {
   var rgbPart = String(rgb || "").replace(/^#/, "")
-  var a = clamp(Math.round(Number(alphaByte)), 0, 255)
+  var a = Numbers.clamp(Math.round(Number(alphaByte)), 0, 255)
 
   if (typeof Qt !== "undefined" && Qt.rgba && rgbPart.length >= 6) {
     return Qt.rgba(
@@ -107,29 +102,6 @@ function withSideOverrides(widths, top, right, bottom, left) {
   if (bottom !== undefined && bottom !== null && bottom !== "") out.bottom = Math.max(0, Number(bottom) || 0)
   if (left !== undefined && left !== null && left !== "") out.left = Math.max(0, Number(left) || 0)
   return out
-}
-
-function parseGradientSpec(value, fallbackColor, alpha) {
-  var s = String(value || "").replace(/^\s+|\s+$/g, "")
-  var colors = []
-  var angle = 0
-  var parts = s.length > 0 ? s.split(/\s+/) : []
-
-  for (var i = 0; i < parts.length; i++) {
-    var part = parts[i]
-    var angleMatch = part.match(/^(-?\d+(?:\.\d+)?)deg$/)
-    if (angleMatch) angle = Number(angleMatch[1])
-    else colors.push(canonicalColor(part, alpha))
-  }
-
-  if (colors.length === 0 && fallbackColor !== undefined && fallbackColor !== null)
-    colors.push(canonicalColor(fallbackColor, alpha))
-
-  return {
-    colors: colors,
-    angle: isFinite(angle) ? angle : 0,
-    enabled: colors.length > 1,
-  }
 }
 
 function isUniform(widths) {
@@ -342,21 +314,29 @@ function ringPath(w, h, radius, widths) {
   return borderPaths(w, h, radius, widths).join(" ")
 }
 
-function gradientEndpoints(w, h, angle) {
-  w = Math.max(1, Number(w) || 1)
-  h = Math.max(1, Number(h) || 1)
-  var rad = (Number(angle) || 0) * Math.PI / 180
-  var dx = Math.cos(rad)
-  var dy = Math.sin(rad)
-  var len = (Math.abs(w * dx) + Math.abs(h * dy)) / 2
-  var cx = w / 2
-  var cy = h / 2
-  return {
-    x1: cx - dx * len,
-    y1: cy - dy * len,
-    x2: cx + dx * len,
-    y2: cy + dy * len,
-  }
+// The line a QML LinearGradient needs to reproduce Hyprland's border
+// gradient over a w x h border box. Hyprland's shader does not project a
+// geometric angle: for an angle in 0-90 degrees it takes
+// progress = sin(a) * y/h + (1 - sin(a)) * x/w, mirroring x, y or both for the
+// other quadrants. That is linear in x and y, so one gradient line holds it.
+function hyprGradientLine(w, h, angle) {
+  var width = Math.max(1, Number(w) || 1)
+  var height = Math.max(1, Number(h) || 1)
+  var degrees = (((Number(angle) || 0) % 360) + 360) % 360
+  var flipX = degrees > 90 && degrees <= 270
+  var flipY = degrees > 180
+  var finalAngle = degrees > 270 ? 360 - degrees
+    : degrees > 180 ? degrees - 180
+    : degrees > 90 ? 180 - degrees : degrees
+  var sine = Math.sin(finalAngle * Math.PI / 180)
+  // progress = c0 + cx * x + cy * y
+  var cx = (1 - sine) / width * (flipX ? -1 : 1)
+  var cy = sine / height * (flipY ? -1 : 1)
+  var c0 = (flipX ? 1 - sine : 0) + (flipY ? sine : 0)
+  var norm = cx * cx + cy * cy
+  var x1 = -c0 * cx / norm
+  var y1 = -c0 * cy / norm
+  return { x1: x1, y1: y1, x2: x1 + cx / norm, y2: y1 + cy / norm }
 }
 
 function stopColor(colors, index) {

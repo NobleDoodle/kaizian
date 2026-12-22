@@ -1,6 +1,4 @@
-function clamp(value, min, max) {
-  return Math.max(min, Math.min(max, value))
-}
+.import "../../Commons/Numbers.js" as Numbers
 
 // The widest glyph `iconFor` can return. The progress OSD sizes its icon
 // column to it so the bar keeps its place as the icon changes.
@@ -41,7 +39,7 @@ function stateForShow(iconName, rawMessage, rawValue, rawMax, rawProgressText, r
   var maxValue = Math.max(1, parseInt(rawMax || "100", 10))
   var parsedValue = parseInt(rawValue || "0", 10)
   var hasProgress = rawValue !== "" && !isNaN(parsedValue) && rawMessage === ""
-  var value = hasProgress ? clamp(parsedValue, 0, maxValue) : 0
+  var value = hasProgress ? Numbers.clamp(parsedValue, 0, maxValue) : 0
   var percent = hasProgress ? Math.round(value * 100 / maxValue) : -1
   var parsedDuration = parseInt(rawDuration || "1200", 10)
 

@@ -1,6 +1,7 @@
-# Kaizian's shared helpers for bash commands:
+# Kaizian's shared helpers for bash commands, loaded from beside the command's own real path (the
+# /usr/bin links lead into /usr/share/kaizian/bin, a dev checkout's into its base/bin):
 #
-#   source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+#   source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 #
 # Functions only: sourcing it sets no shell options and runs nothing. tests/kaizian-lib.sh covers
 # every function.
@@ -44,6 +45,23 @@ run_privileged() {
   fi
 }
 
+# sudo_keepalive: asks for the sudo password once, then keeps the credential fresh in the
+# background for as long as this shell runs, for a script with several sudo steps. It sets this
+# shell's EXIT trap to stop the refresher; the refresher also stops once the credential is gone.
+sudo_keepalive() {
+  sudo -v || return
+  (
+    trap 'kill "$nap" 2>/dev/null; exit' TERM
+    while sudo -n true; do
+      sleep 60 &
+      nap=$!
+      wait "$nap"
+    done
+  ) </dev/null >/dev/null 2>&1 &
+  _kaizian_sudo_keepalive_pid=$!
+  trap 'kill "$_kaizian_sudo_keepalive_pid" 2>/dev/null' EXIT
+}
+
 # ---- Hyprland ----------------------------------------------------------------------------------
 
 # Hyprland's socket answers "ok" or an error message, and hyprctl exits 0 either way, so these
@@ -85,6 +103,33 @@ lua_quote() {
     value=${value//"$char"/"$escape"}
   done
   printf '"%s"' "$value"
+}
+
+# ---- Chromium-family browsers ------------------------------------------------------------------
+
+# chromium_profile_roots: prints the configuration folder of each Chromium-family browser Kaizian
+# supports, one per line, whether it is installed or not.
+chromium_profile_roots() {
+  local config=${XDG_CONFIG_HOME:-$HOME/.config} browser
+  for browser in chromium google-chrome google-chrome-beta google-chrome-unstable \
+    BraveSoftware/Brave-Browser BraveSoftware/Brave-Browser-Beta BraveSoftware/Brave-Browser-Nightly \
+    BraveSoftware/Brave-Origin BraveSoftware/Brave-Origin-Beta BraveSoftware/Brave-Origin-Nightly \
+    microsoft-edge microsoft-edge-dev; do
+    printf '%s\n' "$config/$browser"
+  done
+}
+
+# install_chromium_native_host <host name> <host program>: registers a native messaging host with
+# every Chromium-family browser, from default/chromium/native-messaging-hosts/<host name>.json.
+# A browser installed later finds it at its first start.
+install_chromium_native_host() {
+  local name=$1 program=$2 manifest dir
+  manifest=$(sed "s|__HOST_PATH__|$program|g" \
+    "${KAIZIAN_PATH:-/usr/share/kaizian}/default/chromium/native-messaging-hosts/$name.json") || return
+  while IFS= read -r dir; do
+    mkdir -p "$dir/NativeMessagingHosts" || return
+    printf '%s\n' "$manifest" >"$dir/NativeMessagingHosts/$name.json" || return
+  done < <(chromium_profile_roots)
 }
 
 # ---- Desktop entries ---------------------------------------------------------------------------

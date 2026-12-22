@@ -125,7 +125,7 @@ function parseRow(row) {
   return runs
 }
 
-// Block elements are drawn as rectangles so neighbouring cells meet without
+// Block elements are drawn as rectangles so neighboring cells meet without
 // the hairline seams a font leaves. [x, y, w, h, alpha] in cell fractions.
 var BLOCKS = {
   "█": [0, 0, 1, 1, 1], "▀": [0, 0, 1, 0.5, 1], "▄": [0, 0.5, 1, 0.5, 1],

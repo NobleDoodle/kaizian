@@ -1,3 +1,5 @@
+.import "../../../Commons/Numbers.js" as Numbers
+
 // Display numbers go through the shell's I18n.formatNumber when QML passes
 // it; Node tests leave it out and get plain English digits.
 function formatter(fmt) {
@@ -310,18 +312,9 @@ function pingLatencyState(previous, next, limit, averageLimit) {
   }
 }
 
-function formatBytes(bytes, fmt) {
-  var f = formatter(fmt)
-  var n = Number(bytes)
-  if (!isFinite(n) || n < 0) n = 0
-  if (n < 1024) return f(Math.round(n)) + " B"
-  if (n < 1024 * 1024) return f(n / 1024, 1) + " KB"
-  if (n < 1024 * 1024 * 1024) return f(n / (1024 * 1024), 1) + " MB"
-  return f(n / (1024 * 1024 * 1024), 2) + " GB"
-}
 
 function formatRate(bytesPerSec, fmt) {
-  return formatBytes(bytesPerSec, fmt) + "/s"
+  return Numbers.formatBytes(bytesPerSec, formatter(fmt)) + "/s"
 }
 
 // `hasSamples` false means no probe has come back yet, which is different from
@@ -469,7 +462,6 @@ if (typeof module !== "undefined") {
     pingPacketLossPercent: pingPacketLossPercent,
     internetPingReadable: internetPingReadable,
     formatPacketLoss: formatPacketLoss,
-    formatBytes: formatBytes,
     formatRate: formatRate,
     formatPingLatency: formatPingLatency,
     wifiRow: wifiRow,

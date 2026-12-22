@@ -1,27 +1,16 @@
 #!/bin/bash
 # Privileged half of apply.sh, run through pkexec.
 #
-#   addon [bg]         build a stub initrd addon from the theme and install it
-#                      next to every Kaizian UKI -- the fast path: one small
-#                      file write per kernel image, no initramfs rebuild. The
-#                      theme is also copied to the root fs and made the
-#                      default: plymouth-reboot and poweroff run plymouthd
-#                      from the root, which never sees the addon, so this
-#                      copy is what the shutdown splash shows. The
-#                      addon still overrides whatever a later kernel-update
-#                      rebuild bakes in on the way up. When no Kaizian UKI
-#                      is on the ESP this falls through to the theme path
-#                      below: only root can tell, since /boot is commonly
-#                      mounted root-only and apply.sh runs as the user.
-#   theme [bg]         legacy path for non-UKI systems: bake the theme into
-#                      the initramfs and rebuild.
-#   stock              remove the addon and/or the baked theme; only rebuilds
-#                      if something was actually baked in.
+#   theme [bg]         install the theme as the default and rebuild the
+#                      initramfs, which carries it to the disk unlock prompt
+#   stock              put the stock theme back; only rebuilds if a theme
+#                      of the plugin's was baked in
+#   kaizian-stock      the same with Kaizian's installed splash, read from
+#                      the system instead of stdin
 #
-# Every mode reads one tar file made by apply.sh on stdin -- the theme, or for
-# stock the stock theme -- never a path or a directory: see receive_theme.
-# What is in it is checked, and the parts root acts on -- the .plymouth, and
-# the addon -- are root's own: see root-theme.sh.
+# theme and stock read one tar file made by apply.sh on stdin, never a path
+# or a directory: see receive_theme. What is in it is checked, and the
+# .plymouth root acts on is root's own: see root-theme.sh.
 set -euo pipefail
 # pkexec hands over a bare PATH, without the sbin directories that hold
 # plymouth-set-default-theme and update-initramfs on Debian.
@@ -29,7 +18,7 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 # shellcheck source=plymouth/root-theme.sh
 source "$(dirname "$0")/root-theme.sh"
 
-mode="${1:?usage: install-root.sh addon|theme [bg] | stock  (the theme tar on stdin)}"
+mode="${1:?usage: install-root.sh theme [bg] | stock  (the theme tar on stdin) | kaizian-stock}"
 bg_hex="${2:-}"   # theme background, so the bootloader matches the splash
 
 # The background lands in a sed expression run as root on limine.conf, so
@@ -49,28 +38,7 @@ echo "kaizian-boot-phase applying"
 
 theme_root=/usr/share/plymouth/themes
 quit_dropin=/etc/systemd/system/plymouth-quit.service.d/kaizian-lockscreen.conf
-limine_conf=/boot/limine.conf
-addon_name=kaizian-lockscreen.addon.efi
 need_rebuild=0
-
-# Each kernel's UKI is named after its package (kaizian_linux.efi for `linux`,
-# kaizian_linux-kaizian.efi for the Kaizian kernel that 4.0.4 migrated to,
-# kaizian_linux-t2.efi on T2 Macs), and 4.0.4 leaves the replaced kernel
-# installed as a fallback. Pinning the old name attached the addon to a UKI
-# the machine no longer boots (issue #33), so every Kaizian UKI is covered.
-uki_dir=/boot/EFI/Linux
-uki_glob='kaizian_linux*.efi'
-
-# The addon directory beside every UKI that is currently installed.
-extra_dirs() {
-  find "$uki_dir" -maxdepth 1 -name "$uki_glob" -type f -printf '%p.extra.d\n' 2>/dev/null
-}
-
-# Every addon directory on the ESP, including ones whose kernel has since been
-# removed: a leftover addon there would come back with that kernel.
-stale_extra_dirs() {
-  find "$uki_dir" -maxdepth 1 -name "$uki_glob.extra.d" -type d 2>/dev/null
-}
 
 # Paint the Limine menu the same color as the splash so the bootloader ->
 # plymouth handoff has no dark flash. Kaizian's limine-snapper-sync writes
@@ -83,11 +51,6 @@ limine_colors=/etc/kaizian/limine-colors.conf
 limine_sync=/usr/sbin/limine-snapper-sync
 limine_changed=0
 
-# Files older versions of this plugin left beside limine.conf.
-drop_legacy_limine_saves() {
-  rm -f "$limine_conf.kaizian-lockscreen.bak" "$limine_conf.kaizian-lockscreen.colors"
-}
-
 refresh_limine() {
   [[ -x $limine_sync ]] || return 0
   "$limine_sync" >/dev/null 2>&1 || echo "limine-snapper-sync failed; the boot menu keeps its old colors until the next kernel update" >&2
@@ -95,7 +58,6 @@ refresh_limine() {
 
 sync_limine_backdrop() {
   local hex="${1:0:6}"
-  drop_legacy_limine_saves
   mkdir -p "$(dirname "$limine_colors")"
   printf '# Written by the lock screen'"'"'s boot screen step; removed with Kaizian'"'"'s own boot screen.\nbackdrop: %s\nterm_background: %s\n' \
     "$hex" "$hex" > "$limine_colors"   # sec-ok: hex validated on entry
@@ -103,7 +65,6 @@ sync_limine_backdrop() {
   limine_changed=1
 }
 restore_limine_backdrop() {
-  drop_legacy_limine_saves
   [[ -e $limine_colors ]] || return 0
   rm -f "$limine_colors"
   limine_changed=1
@@ -173,7 +134,7 @@ install_theme() {
   local dest="$1" how="$2"
   [[ $how == merge ]] || rm -rf "$dest"
   mkdir -p "$dest"
-  cp -r --no-preserve=mode,ownership "$work/theme/." "$dest/"
+  cp -R --no-preserve=mode,ownership "$work/theme/." "$dest/"
   find "$dest" -type d -exec chmod 0755 {} + -o -type f -exec chmod 0644 {} +
 }
 
@@ -210,32 +171,6 @@ install_quit_dropin() {
 }
 
 case $mode in
-  addon)
-    receive_theme kaizian-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
-    installed=0
-    if [[ -n $(extra_dirs) ]]; then
-      build_addon "$work/theme" "$work/$addon_name" || { echo "Could not build the boot screen addon" >&2; exit 1; }
-      while IFS= read -r extra_dir; do
-        [[ -n $extra_dir ]] || continue
-        install -Dm644 "$work/$addon_name" "$extra_dir/$addon_name"
-        rm -f "$extra_dir/lockscreen.addon.efi"   # pre-release test name
-        installed=1
-      done < <(extra_dirs)
-    fi
-    if [[ $installed == 0 ]]; then
-      # Not a UKI boot: bake the theme in and rebuild, as the theme mode does.
-      echo "No Kaizian UKI under $uki_dir; baking the boot screen into the initramfs instead" >&2
-      need_rebuild=1
-    fi
-    install_quit_dropin
-    [[ -n $bg_hex ]] && sync_limine_backdrop "${bg_hex#\#}"
-    # The shutdown half: plymouth-reboot/poweroff run plymouthd from the root
-    # fs, which never sees the addon, so a live copy of the theme goes there
-    # too and becomes the default. plymouthd reads it directly -- no rebuild.
-    install_theme "$theme_root/kaizian-boot" replace
-    plymouth-set-default-theme kaizian-boot
-    install_hold
-    ;;
   theme)
     receive_theme kaizian-boot.plymouth || { echo "Refusing the theme: not a boot theme as the plugin makes them" >&2; exit 1; }
     install_theme "$theme_root/kaizian-boot" replace
@@ -246,17 +181,11 @@ case $mode in
     need_rebuild=1
     ;;
   stock)
-    while IFS= read -r extra_dir; do
-      [[ -n $extra_dir ]] || continue
-      rm -f "$extra_dir/$addon_name" "$extra_dir/lockscreen.addon.efi"
-      rmdir "$extra_dir" 2>/dev/null || true
-    done < <(stale_extra_dirs)
     receive_theme kaizian.plymouth || { echo "Refusing the theme: not the stock theme as the plugin packs it" >&2; exit 1; }
     install_theme "$theme_root/kaizian" merge
     plymouth-set-default-theme kaizian
     restore_hold
-    # Only rebuild when a theme was actually baked in by the old flow;
-    # removing the addon alone restores stock instantly.
+    # Only rebuild when a theme of the plugin's was baked in.
     if [[ -d $theme_root/kaizian-boot ]]; then
       rm -rf "$theme_root/kaizian-boot"
       need_rebuild=1
@@ -268,11 +197,6 @@ case $mode in
   kaizian-stock)
     # Kaizian's own splash: nothing to receive, it is installed by the system.
     [[ -f $theme_root/kaizian/kaizian.plymouth ]] || { echo "Kaizian's boot theme is missing" >&2; exit 1; }
-    while IFS= read -r extra_dir; do
-      [[ -n $extra_dir ]] || continue
-      rm -f "$extra_dir/$addon_name"
-      rmdir "$extra_dir" 2>/dev/null || true
-    done < <(stale_extra_dirs)
     plymouth-set-default-theme kaizian
     restore_hold
     if [[ -d $theme_root/kaizian-boot ]]; then

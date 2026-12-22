@@ -12,8 +12,7 @@ import "../core/Rows.js" as Rows
 import "../core/Schema.js" as Schema
 import "FontScale.js" as FontScale
 
-// Kaizian 4.0.x dropped qs.Ui.OverlayWindow; this is the same full-screen
-// overlay layer the shell's own emoji picker uses.
+// A full-screen overlay layer, as the shell's own emoji picker uses.
 PanelWindow {
   id: window
 
@@ -40,7 +39,7 @@ PanelWindow {
 
   // The layer is not a window, so Superwhisper's edge glow would sit on
   // whatever was focused behind it. A borderless toplevel (title
-  // noblerunner-glow, floated by the glowRule below) is focused first and then
+  // kaizian-runner-glow, floated by the glowRule below) is focused first and then
   // kept on the card. The real glow follows that window. The Hyprland
   // binds still start and stop dictation; calling record from here would
   // toggle it off again.
@@ -93,7 +92,7 @@ PanelWindow {
   function findAnchor() {
     var list = Hyprland.toplevels ? Hyprland.toplevels.values : []
     for (var i = 0; i < list.length; i++) {
-      if (list[i] && list[i].title === "noblerunner-glow") return list[i]
+      if (list[i] && list[i].title === "kaizian-runner-glow") return list[i]
     }
     return null
   }
@@ -108,7 +107,7 @@ PanelWindow {
     "import json,subprocess,sys\n"
     + "x,y,w,h=map(int,sys.argv[1:5])\n"
     + "cs=json.loads(subprocess.check_output(['hyprctl','clients','-j']))\n"
-    + "g=next((c for c in cs if c.get('title')=='noblerunner-glow' or c.get('initialTitle')=='noblerunner-glow'), None)\n"
+    + "g=next((c for c in cs if c.get('title')=='kaizian-runner-glow' or c.get('initialTitle')=='kaizian-runner-glow'), None)\n"
     + "if not g:\n"
     + " print('missing'); raise SystemExit\n"
     + "at=g.get('at') or [0,0]\n"
@@ -154,7 +153,7 @@ PanelWindow {
   }
   Process {
     id: glowRule
-    command: ["hyprctl", "eval", 'hl.window_rule({ match = { title = "^noblerunner-glow$" }, float = true, decorate = false, no_shadow = true, no_anim = true, no_blur = true, border_size = 0, rounding = 0 })']
+    command: ["hyprctl", "eval", 'hl.window_rule({ match = { title = "^kaizian-runner-glow$" }, float = true, decorate = false, no_shadow = true, no_anim = true, no_blur = true, border_size = 0, rounding = 0 })']
   }
   // Hyprland blurs a layer only when a rule says so. With this one a
   // see-through card (menu.background-alpha below 1) shows blur behind it,
@@ -162,12 +161,12 @@ PanelWindow {
   // the same either way. ignore_alpha leaves the clear surround alone.
   Process {
     id: blurRule
-    command: ["hyprctl", "eval", 'hl.layer_rule({ match = { namespace = "^noblerunner$" }, blur = true, ignore_alpha = 0.75 })']
+    command: ["hyprctl", "eval", 'hl.layer_rule({ match = { namespace = "^kaizian-runner$" }, blur = true, ignore_alpha = 0.75 })']
   }
   function raiseAnchor() {
     if (!window.glowWanted) { window.layerUp = true; return }
     var current = Hyprland.activeToplevel
-    if (current && window.anchorAddressOk(current.address) && current.title !== "noblerunner-glow")
+    if (current && window.anchorAddressOk(current.address) && current.title !== "kaizian-runner-glow")
       window.restoreAddress = current.address
     window.anchorSent = ""
     window.anchorPlacedKey = ""
@@ -210,7 +209,7 @@ PanelWindow {
   anchors { top: true; bottom: true; left: true; right: true }
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
-  WlrLayershell.namespace: "noblerunner"
+  WlrLayershell.namespace: "kaizian-runner"
   WlrLayershell.layer: WlrLayer.Overlay
   // Closing keeps the layer mapped for the slide. Exclusive focus and a full
   // input region would leave the desktop unable to take a click or a key.
@@ -371,8 +370,6 @@ PanelWindow {
   }
   property int selectedIndex: -1
   property var selectedRow: null
-  property int searchSerial: 0
-  property bool searchPending: false
   property bool actionPanelOpen: false
   property var actions: []
   property var toast: null
@@ -487,9 +484,6 @@ PanelWindow {
   }
 
   function beginClose() {
-    window.searchSerial++
-    window.backend.cancelSearch()
-    window.searchPending = false
     window.closePopups()
     window.closing = true
     // The card is still on screen for the slide, but the layer must not keep
@@ -579,7 +573,7 @@ PanelWindow {
 
   FloatingWindow {
     id: glowAnchor
-    title: "noblerunner-glow"
+    title: "kaizian-runner-glow"
     color: "transparent"
     visible: window.anchorUp
     // The client size is what Hyprland keeps: implicitWidth sets it (in
@@ -618,20 +612,12 @@ PanelWindow {
 
 
   function rebuild(resetSelection, restoreIndex) {
-    var serial = ++window.searchSerial
-    window.backend.cancelSearch()
     pointerGate.reset()
     var keepId = !resetSelection && window.selectedRow ? window.selectedRow.itemId : ""
-    window.searchPending = false
     if (window.view.kind === "alias") { Rows.update(rows, []); window.rowsQuery = window.query; window.select(-1); return }
     if (window.settingsOpen) { window.rowsQuery = window.query; return }
-    window.searchPending = true
-    var revision = window.backend.candidatesRevision
-    window.backend.searchAsync({ query: window.query, view: window.view, filter: window.atRoot ? window.rootFilter : "all" }, function(result) {
-      if (serial !== window.searchSerial || revision !== window.backend.candidatesRevision) return
-      window.applySearch(result, keepId, restoreIndex)
-      window.searchPending = false
-    })
+    var result = window.backend.callSync("rootSearch.search", { query: window.query, view: window.view, filter: window.atRoot ? window.rootFilter : "all" })
+    window.applySearch(result, keepId, restoreIndex)
   }
 
   function applySearch(result, keepId, restoreIndex) {
@@ -747,13 +733,12 @@ PanelWindow {
 
 
   function actionsForSelected() {
-    if (window.searchPending || !window.selectedRow) return []
+    if (!window.selectedRow) return []
     var r = window.backend.callSync("rootSearch.getActions", { id: window.selectedRow.itemId })
     return r.ok ? r.data : []
   }
 
   function perform(actionId, index) {
-    if (window.searchPending) return
     if (index !== undefined && index >= 0) window.select(index)
     if (!window.selectedRow) return
     window.actionPanelOpen = false

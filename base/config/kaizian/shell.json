@@ -52,7 +52,7 @@
           "id": "kaizian.tray"
         },
         {
-          "id": "jrmmhm.pocket",
+          "id": "org.kaizian.pocket",
           "members": [
             "kaizian.tailscale",
             "kaizian.tray"
@@ -82,7 +82,7 @@
         }
       ]
     },
-    "id": "io.github.nobledoodle.buoybar",
+    "id": "kaizian.bar",
     "floating": true,
     "iconSize": "compact",
     "transparent": false,
@@ -105,18 +105,12 @@
       "id": "org.kaizian.zones"
     },
     {
-      "id": "org.kaizian.chroma"
+      "id": "org.kaizian.theme-sync"
     },
     {
       "id": "org.kaizian.lockscreen",
       "design": "poster",
       "clock12": true
     }
-  ],
-  "disabledPlugins": [
-    "kaizian.lock"
-  ],
-  "cloneSourceRestores": [
-    "org.kaizian.lockscreen"
   ]
 }

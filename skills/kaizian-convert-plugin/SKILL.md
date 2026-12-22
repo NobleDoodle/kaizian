@@ -128,14 +128,14 @@ clear message.
 
 ### Kaizian's own way (`KAIZIAN`)
 
-- `"clonedFrom": "kaizian.lock"`: Kaizian's lock screen is already a clone of it
-  (Lockscreen Settings, `org.kaizian.lockscreen`). Two clones fight over the lock: ask the
-  user which one should own it, and disable the other with `kaizian plugin disable <id>`.
+- A lock screen (`"clonedFrom"` naming a lock): Kaizian's lock screen is
+  Lockscreen Settings (`org.kaizian.lockscreen`), and only plugins Kaizian's packages install are
+  trusted with authentication, so a converted lock screen can't take its place: say so.
 - `kaizian-shell settings ...`: on Kaizian, Settings is an application. Open a page with
   `kaizian-settings <page>`.
 - A widget meant for the tray's chevron drawer: Kaizian has none (Pocket is the bar's
   drawer). Put the widget in Pocket's `members` instead.
-- The bar is Buoybar: `kaizian bar put <id> --section right` places a widget as usual.
+- The bar is `kaizian.bar`: `kaizian bar put <id> --section right` places a widget as usual.
 
 ## 4. Check it renders
 

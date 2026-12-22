@@ -23,11 +23,6 @@ const STUDIO_HTML_PATH = path.join(KAIZIAN_PATH, 'default', 'games', 'vibes-stud
 const THEME_CURRENT_DIR = path.join(HOME, '.local', 'state', 'kaizian', 'current');
 const STATE_DIR = process.env.XDG_STATE_HOME || path.join(HOME, '.local', 'state');
 const PREFS_FILE = path.join(STATE_DIR, 'kaizian', 'game-vibes.json');
-const LOCAL_MODELS_DIR = path.join(STATE_DIR, 'kaizian', 'agent-local');
-const LOCAL_STATUS_FILE = path.join(LOCAL_MODELS_DIR, 'status.json');
-const NETWORK_MODELS_FILE = path.join(LOCAL_MODELS_DIR, 'network.json');
-let networkRefreshInFlight = null;
-let lastNetworkModels = null;     // { data, at }
 const RUNTIME_DIR = process.env.XDG_RUNTIME_DIR || path.join(STATE_DIR, 'kaizian', 'run');
 const RUNTIME_FILE = path.join(RUNTIME_DIR, 'kaizian-game-vibes.json');
 fs.mkdirSync(RUNTIME_DIR, { recursive: true, mode: 0o700 });
@@ -159,52 +154,6 @@ function runKaizian(cmd, args = [], timeout = 2000) {
   }
 }
 
-function readLocalModelsStatus({ live = false } = {}) {
-  const fromFile = () => {
-    try { return JSON.parse(fs.readFileSync(LOCAL_STATUS_FILE, 'utf8')); } catch { return null; }
-  };
-  const fromCli = () => {
-    const out = runKaizian('kaizian-models', ['status', '--json']);
-    try { return out ? JSON.parse(out) : null; } catch { return null; }
-  };
-  return live ? (fromCli() || fromFile()) : (fromFile() || fromCli());
-}
-
-function rememberNetworkModels(parsed) {
-  lastNetworkModels = { data: parsed || null, at: Math.max(Date.now(), Number(parsed?.updated_ms) || 0) };
-  return lastNetworkModels.data;
-}
-
-function readCachedNetworkModels() {
-  let file = null;
-  try { file = JSON.parse(fs.readFileSync(NETWORK_MODELS_FILE, 'utf8')); } catch {}
-  const fileAt = Number(file?.updated_ms) || 0;
-  if (lastNetworkModels && (!file || lastNetworkModels.at >= fileAt)) return lastNetworkModels;
-  return file ? { data: file, at: fileAt } : null;
-}
-
-function fetchNetworkModelsStatus() {
-  if (!networkRefreshInFlight) {
-    networkRefreshInFlight = new Promise(resolve => {
-      execFile(path.join(KAIZIAN_BIN, 'kaizian-models'), ['network', '--json'], { timeout: 6000 }, (err, stdout) => {
-        if (!err && stdout) {
-          try { return resolve(rememberNetworkModels(JSON.parse(stdout))); } catch {}
-        }
-        resolve(rememberNetworkModels(readCachedNetworkModels()?.data || null));
-      });
-    }).finally(() => { networkRefreshInFlight = null; });
-  }
-  return networkRefreshInFlight;
-}
-
-function readPinnedLocalModel() {
-  try {
-    return fs.readFileSync(path.join(HOME, '.config', 'kaizian', 'defaults', 'local-model'), 'utf8').trim();
-  } catch {
-    return '';
-  }
-}
-
 function readPalette() {
   const fallback = {
     mode: 'dark', background: '#1a1b26', dark_background: '#13141c', darker_background: '#0e0e14',
@@ -230,7 +179,7 @@ const SUPPORTED_AGENTS = [
   { id: 'opencode', label: 'OpenCode', bin: 'opencode' },
   { id: 'pi', label: 'Pi', bin: 'pi' },
 ];
-const VALID_AGENT_IDS = new Set([...SUPPORTED_AGENTS.map(a => a.id), 'local']);
+const VALID_AGENT_IDS = new Set(SUPPORTED_AGENTS.map(a => a.id));
 
 // Environment variables Pi recognizes as provider credentials.
 const PI_PROVIDER_ENV_VARS = [
@@ -280,57 +229,12 @@ function hasPiConfigured() {
   return false;
 }
 
-function extractLocalTextModels(status) {
-  return Object.entries(status?.models || {})
-    .filter(([id, info]) =>
-      MODEL_RE.test(id) &&
-      (!info?.kind || info.kind === 'text') &&
-      info?.unit !== 'installing' &&
-      info?.unit !== 'removing'
-    )
-    .map(([id, info]) => ({
-      id,
-      label: (typeof info?.name === 'string' && info.name.trim()) || id,
-      running: `${info?.unit || ''}/${info?.sub_state || ''}` === 'active/running',
-    }));
-}
-
-function extractNetworkTextModels(network) {
-  return Object.entries(network?.models || {})
-    .filter(([id, info]) =>
-      MODEL_RE.test(id) &&
-      id.includes('/') &&
-      (!info?.kind || info.kind === 'text') &&
-      info?.paired === true &&
-      info?.unit === 'active' &&
-      !info?.offline
-    )
-    .map(([id, info]) => {
-      const host = String(info?.host || id.split('/')[0] || '').trim();
-      const name = String(info?.name || info?.recipe || id.split('/')[1] || id).trim();
-      return { id, label: host ? `${name} (${host})` : name, running: true };
-    });
-}
-
-function readLocalTextModels(network = undefined, status = undefined) {
-  const local = extractLocalTextModels(status === undefined ? readLocalModelsStatus() : status);
-  const net = extractNetworkTextModels(network === undefined ? readCachedNetworkModels()?.data : network);
-  return [...local, ...net];
-}
-
-function hasLocalModel(network = undefined) {
-  return readLocalTextModels(network).length > 0;
-}
-
-function listAvailableAgents(includeAgent = '', includeModel = '', network = undefined) {
+function listAvailableAgents() {
   const list = [];
   for (const a of SUPPORTED_AGENTS) {
     if (!commandExists(a.bin)) continue;
     if (a.id === 'pi' && !hasPiConfigured()) continue;
     list.push({ id: a.id, label: a.label });
-  }
-  if (commandExists('pi') && (hasLocalModel(network) || (includeAgent === 'local' && Boolean(includeModel)))) {
-    list.push({ id: 'local', label: 'Local Model' });
   }
   return list;
 }
@@ -342,20 +246,6 @@ function fetchModelsForAgent(agent) {
   if (agent === 'pi' && !hasPiConfigured()) {
     modelCache.delete('pi');
     return Promise.resolve([]);
-  }
-  if (agent === 'local') {
-    const cached = readCachedNetworkModels();
-    if (cached) {
-      if (Date.now() - cached.at > 20000) {
-        const key = net => JSON.stringify(extractNetworkTextModels(net).map(({ id, label }) => [id, label]));
-        const before = key(cached.data);
-        fetchNetworkModelsStatus().then(fresh => {
-          if (key(fresh) !== before) broadcast({ type: 'models:changed', agent: 'local' });
-        }).catch(() => {});
-      }
-      return Promise.resolve(readLocalTextModels(cached.data));
-    }
-    return fetchNetworkModelsStatus().then(network => readLocalTextModels(network));
   }
   if (modelCache.has(agent)) return modelCache.get(agent);
 
@@ -508,15 +398,6 @@ function readDefaultModelForAgent(agent, models) {
       if (model) return matchOrFirst(model);
     } catch {}
     return matchOrFirst('');
-  }
-
-  if (agent === 'local') {
-    const pinned = readPinnedLocalModel();
-    if (pinned && models.some(m => m.id === pinned)) return pinned;
-    const running = models.find(m => m.running);
-    if (running) return running.id;
-    const last = readLocalModelsStatus()?.last || '';
-    return matchOrFirst(last);
   }
 
   return matchOrFirst('');
@@ -887,18 +768,10 @@ function buildAgentCommand(agent, prompt, sessionId, model) {
     args.push(prompt);
     return { cmd: 'opencode', args, env, format: 'opencode' };
   }
-  if (agent === 'pi' || agent === 'local') {
+  if (agent === 'pi') {
     const args = ['--print', '--mode', 'json'];
     if (sessionId) args.push('--session', sessionId);
-    if (agent === 'local') {
-      const target = resolveLocalModelTarget(safeModel);
-      const out = runKaizian('kaizian-models', target ? ['overlay', 'pi', target] : ['overlay', 'pi'], 6000);
-      const overlay = out ? out.split('\n') : [];
-      if (overlay.length !== 3) return null;
-      args.push('--extension', overlay[0], '--provider', overlay[1], '--model', overlay[2]);
-    } else if (safeModel) {
-      args.push('--model', safeModel);
-    }
+    if (safeModel) args.push('--model', safeModel);
     args.push(prompt);
     return { cmd: 'pi', args, env, format: 'pi' };
   }
@@ -1148,26 +1021,6 @@ function parseAgentLine(format, line, ctx) {
   }
 }
 
-function resolveLocalModelTarget(requestedModel, status = undefined) {
-  const safe = (typeof requestedModel === 'string' && MODEL_RE.test(requestedModel)) ? requestedModel : '';
-  if (safe) return safe;
-  const pinned = readPinnedLocalModel();
-  if (pinned) return pinned;
-  const st = status === undefined ? readLocalModelsStatus() : status;
-  if (st?.last && st?.models?.[st.last]) return st.last;
-  const models = readLocalTextModels(undefined, st);
-  return models.find(m => m.running)?.id || models[0]?.id || '';
-}
-
-function getLocalModelWarmupRecipe(requestedModel) {
-  const status = readLocalModelsStatus({ live: true });
-  const target = resolveLocalModelTarget(requestedModel, status);
-  if (!target || target.includes('/')) return null; // paired machines start their own models
-  const info = status?.models?.[target];
-  if (!info) return null;
-  return `${info.unit || ''}/${info.sub_state || ''}` === 'active/running' ? null : target;
-}
-
 function startVibeTurn(targetKey, promptText, isNewGame, requestedAgent, requestedModel) {
   if (activeTurns.has(targetKey)) return { error: 'Agent is already running for this game' };
 
@@ -1202,17 +1055,8 @@ function startVibeTurn(targetKey, promptText, isNewGame, requestedAgent, request
   // session lookup by project directory.
   if (sess.sessionId && sess.cwd) cwd = sess.cwd;
   const fullPrompt = buildGamePrompt(targetKey, promptText, !sess.sessionId, isNewGame);
-  const warmupRecipe = agent === 'local' ? getLocalModelWarmupRecipe(requestedModel) : null;
-  const initialSpec = warmupRecipe ? null : buildAgentCommand(agent, fullPrompt, sess.sessionId, requestedModel);
-  if (!warmupRecipe && !initialSpec) {
-    if (agent === 'local') {
-      const isNetwork = typeof requestedModel === 'string' && requestedModel.includes('/');
-      return {
-        error: isNetwork
-          ? `Failed to connect to network model ${requestedModel}. Check that it is running and paired in the Agents panel.`
-          : 'Failed to configure local model. Check that a local or network model is available in the Agents panel.',
-      };
-    }
+  const spec = buildAgentCommand(agent, fullPrompt, sess.sessionId, requestedModel);
+  if (!spec) {
     return { error: `Agent "${agent}" does not support streaming mode yet. Pick Antigravity, Claude Code, Codex, OpenCode, or Pi.` };
   }
 
@@ -1386,55 +1230,7 @@ function startVibeTurn(targetKey, promptText, isNewGame, requestedAgent, request
     });
   };
 
-  if (warmupRecipe) {
-    const warmLabel = `Starting local model ${warmupRecipe}`;
-    broadcast({ type: 'agent:activity', game: turn.game, id: 'warmup', label: warmLabel, state: 'running' });
-    const warmup = spawn(path.join(KAIZIAN_BIN, 'kaizian-models-warmup'), [warmupRecipe], {
-      cwd,
-      env: studioChildEnv(),
-      detached: true,
-      stdio: ['ignore', 'ignore', 'pipe'],
-    });
-    turn.proc = warmup;
-    let warmErr = '';
-    let warmErrored = false;
-    warmup.stderr.on('data', chunk => {
-      warmErr += chunk.toString('utf8');
-      if (warmErr.length > 4096) warmErr = warmErr.slice(-4096);
-    });
-    warmup.on('error', err => {
-      warmErrored = true;
-      activeTurns.delete(turn.game);
-      broadcast({ type: 'agent:activity', game: turn.game, id: 'warmup', label: warmLabel, state: 'error' });
-      broadcast({ type: 'agent:error', game: turn.game, message: `Failed to start local model ${warmupRecipe}: ${err.message}` });
-    });
-    warmup.on('close', code => {
-      if (warmErrored) return;
-      if (turn.stopped) {
-        activeTurns.delete(turn.game);
-        broadcast({ type: 'agent:done', game: turn.game, stopped: true, canUndo: snapshots.has(turn.game), durationMs: Date.now() - startedAt });
-        return;
-      }
-      if (code !== 0) {
-        activeTurns.delete(turn.game);
-        broadcast({ type: 'agent:activity', game: turn.game, id: 'warmup', label: warmLabel, state: 'error' });
-        const msg = warmErr.trim().split('\n').slice(-4).join('\n') || `Local model ${warmupRecipe} failed to start (exit ${code})`;
-        broadcast({ type: 'agent:error', game: turn.game, message: msg });
-        return;
-      }
-      broadcast({ type: 'agent:activity', game: turn.game, id: 'warmup', label: warmLabel, state: 'done', durationMs: Date.now() - startedAt });
-      broadcast({ type: 'agent:status', game: turn.game, status: 'Thinking…' });
-      const spec = buildAgentCommand(agent, fullPrompt, sess.sessionId, requestedModel);
-      if (!spec) {
-        activeTurns.delete(turn.game);
-        broadcast({ type: 'agent:error', game: turn.game, message: `Failed to configure local model ${warmupRecipe}` });
-        return;
-      }
-      launchAgentProc(spec);
-    });
-  } else {
-    launchAgentProc(initialSpec);
-  }
+  launchAgentProc(spec);
 
   return { ok: true, agent, copied };
 }
@@ -1663,8 +1459,6 @@ const shellServer = http.createServer(async (req, res) => {
       headers['Set-Cookie'] = `vibes_session=${sessionCookie}; HttpOnly; SameSite=Strict; Path=/`;
     }
     const safeInitialAgent = VALID_AGENT_IDS.has(initialAgent) ? initialAgent : '';
-    const cachedNet = readCachedNetworkModels();
-    const bootNetwork = cachedNet ? cachedNet.data : await fetchNetworkModelsStatus();
     const bootstrap = {
       // Only issue the API token on initial one-time boot redemption; same-tab refreshes
       // recover it from origin+port-scoped sessionStorage so a stolen loopback cookie alone
@@ -1676,7 +1470,7 @@ const shellServer = http.createServer(async (req, res) => {
       initialAgent: safeInitialAgent,
       initialModel,
       agent: getDefaultAgent(),
-      agents: listAvailableAgents(safeInitialAgent, initialModel, bootNetwork),
+      agents: listAvailableAgents(),
       palette: readPalette(),
       games: listGames(),
       prefs: readPrefs(),
@@ -1737,8 +1531,7 @@ const shellServer = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && url.pathname === '/api/agents') {
     modelCache.delete('pi');
-    const network = await fetchNetworkModelsStatus();
-    return sendJson(res, 200, { agent: getDefaultAgent(), agents: listAvailableAgents('', '', network) });
+    return sendJson(res, 200, { agent: getDefaultAgent(), agents: listAvailableAgents() });
   }
 
   if (req.method === 'GET' && url.pathname === '/api/state') {

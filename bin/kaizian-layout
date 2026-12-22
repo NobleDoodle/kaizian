@@ -63,7 +63,7 @@ PRESETS = [
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
-                    {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
+                    {"id": "org.kaizian.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
                     {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
@@ -105,7 +105,7 @@ PRESETS = [
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
-                    {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
+                    {"id": "org.kaizian.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
                     {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
@@ -146,7 +146,7 @@ PRESETS = [
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
-                    {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
+                    {"id": "org.kaizian.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
                     {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
@@ -192,7 +192,7 @@ PRESETS = [
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
-                    {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
+                    {"id": "org.kaizian.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
                     {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
@@ -234,7 +234,7 @@ PRESETS = [
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
-                    {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
+                    {"id": "org.kaizian.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
                     {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
@@ -274,7 +274,7 @@ PRESETS = [
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
-                    {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
+                    {"id": "org.kaizian.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
                     {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
@@ -315,7 +315,7 @@ PRESETS = [
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
-                    {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
+                    {"id": "org.kaizian.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
                     {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
@@ -357,7 +357,7 @@ PRESETS = [
                     {"id": "kaizian.keyboard-layout"},
                     {"id": "kaizian.tailscale"},
                     {"id": "kaizian.tray"},
-                    {"id": "jrmmhm.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
+                    {"id": "org.kaizian.pocket", "members": ["kaizian.tailscale", "kaizian.tray"], "pinned": ""},
                     {"id": "kaizian.localsend"},
                     {"id": "kaizian.agents"},
                     {"id": "kaizian.bluetooth"},
@@ -510,7 +510,7 @@ def write_shell_for_preset(spec):
     shell.pop("dock", None)
     bar = shell.setdefault("bar", {})
     if not bar.get("id"):
-        bar["id"] = "io.github.nobledoodle.buoybar"
+        bar["id"] = "kaizian.bar"
     bar["position"] = spec["bar"]["position"]
     bar["compact"] = spec["bar"]["compact"]
     if spec["bar"].get("compact"):
@@ -537,7 +537,7 @@ def write_shell_for_preset(spec):
     if not isinstance(plugins, list):
         plugins = shell["plugins"] = []
     # Theme Sync has no bar icon; its service still loads from plugins[].
-    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
+    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.theme-sync"):
         if not any(isinstance(p, dict) and p.get("id") == pid for p in plugins):
             plugins.append({"id": pid})
     atomic_write_json(shell_path, shell)
@@ -556,7 +556,7 @@ def cmd_state():
         "dock": lay["dock"],
         "taskbar": lay["taskbar"],
         "bar": {
-            "id": str(bar.get("id", "io.github.nobledoodle.buoybar")),
+            "id": str(bar.get("id", "kaizian.bar")),
             "position": str(bar.get("position", "top")),
             "compact": bar.get("compact") is True,
             "taskbar": any(isinstance(w, dict) and w.get("id") == "org.kaizian.dock"
@@ -711,7 +711,7 @@ TITLE_BAR_KEYS = {"corner": "title-bar-buttons", "style": "title-bar-style", "co
 
 def title_bar_state():
     # Settings keeps them in its own store; a key it holds no value for is at its default.
-    store = read_json(os.path.expanduser("~/.config/kaizian/omacontrol.json"), {})
+    store = read_json(os.path.expanduser("~/.config/kaizian/settings.json"), {})
     extras = store.get("extras") if isinstance(store.get("extras"), dict) else {}
 
     def pick(key, allowed):
@@ -730,12 +730,12 @@ def title_bar_state():
 
 def settings_set(key, value):
     # Through Settings' own backend, as kaizian-toggle-blur does: it checks the value, writes
-    # omacontrol.lua, reloads Hyprland, and the Windows page shows the setting as changed.
+    # kaizian-settings.lua, reloads Hyprland, and the Windows page shows the setting as changed.
     settings = os.environ.get("KAIZIAN_SETTINGS_DIR", "/usr/share/kaizian/settings")
-    omacontrol = os.path.join(settings, "bin", "omacontrol")
-    if not os.path.isfile(omacontrol):
+    helper = os.path.join(settings, "bin", "settings-helper")
+    if not os.path.isfile(helper):
         return False
-    res = subprocess.run(["bash", omacontrol, "set", key, value], env=dict(os.environ, OMACONTROL_WRITE="1"),
+    res = subprocess.run(["bash", helper, "set", key, value], env=dict(os.environ, KAIZIAN_SETTINGS_WRITE="1"),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return res.returncode == 0
 
@@ -1149,7 +1149,7 @@ def cmd_load(raw):
     bar = shell.get("bar") if isinstance(shell.get("bar"), dict) else {}
     shell["bar"] = bar
     if not bar.get("id"):
-        bar["id"] = "io.github.nobledoodle.buoybar"
+        bar["id"] = "kaizian.bar"
     pos = str(sbar.get("position", "")).strip().lower()
     if pos in BAR_POSITIONS:
         bar["position"] = pos
@@ -1171,7 +1171,7 @@ def cmd_load(raw):
         shell.pop("menu", None)
     plugins = shell.get("plugins") if isinstance(shell.get("plugins"), list) else []
     shell["plugins"] = plugins
-    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
+    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.theme-sync"):
         if not any(isinstance(p, dict) and p.get("id") == pid for p in plugins):
             plugins.append({"id": pid})
 

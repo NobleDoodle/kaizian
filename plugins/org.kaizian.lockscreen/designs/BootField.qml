@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// One labelled row in the boot layout editor. `control` picks the widget:
+// One labeled row in the boot layout editor. `control` picks the widget:
 // "text" (free text), "dropdown" (pick from `options`), "toggle" (on/off) or
 // "stepper" (-/+ around a number).
 Row {

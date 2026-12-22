@@ -8,7 +8,7 @@
 #   live-target.sh packages   pkexec, gtk-launch, every Recommends, mise/Mozilla/LocalSend
 #   live-target.sh desktop    the tree patched and renamed in place, then wired into the system
 #   live-target.sh user       each owner account: wheel, ~/.config/kaizian, About/screensaver art
-#   live-target.sh defaults   Kaizian's themes, plugins, Buoybar, spacing, font sizes, keybindings
+#   live-target.sh defaults   Kaizian's themes, plugins, the bar, spacing, font sizes, keybindings
 #   live-target.sh boot       artwork for this display, Plymouth, greetd handoff, initramfs, Limine
 #   live-target.sh extras [deb...]    the extras from Kaizian's repository at this tree's versions, as the
 #                             image installs them; or packages built here (debs/pack-extras.sh)
@@ -17,6 +17,7 @@ set -Eeuo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 export DEBIAN_FRONTEND=noninteractive
 SUITE=$(. /etc/os-release && echo "${VERSION_CODENAME:-trixie}")
+# shellcheck disable=SC2034  # read by lib/ui.sh, sourced below: no full-screen prompts
 KAIZIAN_PLAIN=1
 # shellcheck source=../lib/common.sh
 source "$HERE/lib/common.sh"
@@ -102,7 +103,7 @@ stage_user() {
 }
 
 # Kaizian's defaults into the system and /etc/skel, then into each owner's home (plugins,
-# Buoybar and the layout, spacing, font sizes, keybindings), keeping a copy of what it replaces.
+# the bar and its layout, spacing, font sizes, keybindings), keeping a copy of what it replaces.
 stage_defaults() {
     defaults_system
     local u h stamp f
@@ -114,18 +115,11 @@ stage_defaults() {
                  .config/ghostty/config .config/alacritty/alacritty.toml .config/kitty/kitty.conf; do
             [[ -f $h/$f ]] && cp -p "$h/$f" "$h/$f.pre-defaults-$stamp"
         done
-        # Earlier live runs: OmaControl, then the Settings bar plugin, now the
-        # kaizian-settings app. Their launcher entries would hide the system one.
-        rm -rf "$h/.config/kaizian/plugins/io.github.twiking.omacontrol" "$h/.config/kaizian/plugins/org.kaizian.settings"
-        grep -qs '^X-OmaControl-Managed=true$' "$h/.local/share/applications/omacontrol.desktop" &&
-            rm -f "$h/.local/share/applications/omacontrol.desktop"
-        grep -qs '^X-Kaizian-Settings-Managed=true$' "$h/.local/share/applications/kaizian-settings.desktop" &&
-            rm -f "$h/.local/share/applications/kaizian-settings.desktop"
         defaults_home "$h"
         # Agent skills: link Kaizian's into every agent's folder (drops the links to upstream's).
         runuser -u "$u" -- env HOME="$h" KAIZIAN_PATH="$KAIZIAN" "$KAIZIAN/bin/kaizian-agent-skills-link" >/dev/null || warn "agent skills not linked for $u"
         chown -R "$u:$u" "$h/.config/kaizian" "$h/.config/hypr" "$h/.config/voxtype"
-        for f in .config/ghostty .config/alacritty .config/kitty .config/foot .config/fontconfig .config/BraveSoftware .local/share/icons .local/state/hyprchroma .local/state/kaizian; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
+        for f in .config/ghostty .config/alacritty .config/kitty .config/foot .config/fontconfig .config/BraveSoftware .local/share/icons .local/state/kaizian/theme-sync .local/state/kaizian; do [[ -e $h/$f ]] && chown -R "$u:$u" "$h/$f"; done
     done
     return 0
 }

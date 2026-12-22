@@ -313,8 +313,8 @@ cmd_look() {
   esac
 }
 
-# The older on/off form of the background, kept for scripts and dotfiles:
-# transparent is none, and not transparent is opaque.
+# The background as on or off, as Settings sets it: transparent is none, and
+# not transparent is opaque.
 cmd_transparent() {
   local transparent="${1:-}"
   [[ -n $transparent ]] || fail "transparent is required"
@@ -358,8 +358,7 @@ bar_widget_default_section() {
 # Asks the shell to place a widget, waiting out one still coming up. Answers 0
 # with the reply in PUT_RESULT, 1 when there was no definitive answer to act
 # on (no shell, or one that never settled). A 1 is carried on from: the caller
-# treats it as done, so a shell that cannot be asked must not fail the update
-# (omacom/omarchy#13301).
+# treats it as done, so a shell that cannot be asked must not fail the update.
 PUT_RESULT=""
 SHELL_ANSWERED=0
 ask_to_put() {
@@ -432,7 +431,7 @@ cmd_put() {
   ask_to_put "$id" "$placement" || return 0
 
   # An update runs migrations before it restarts the shell, so this one can
-  # predate the fallback. Ask it again without the neighbour it cannot find.
+  # predate the fallback. Ask it again without the neighbor it cannot find.
   if [[ $PUT_RESULT == "could not find target widget"* ]]; then
     PLACEMENT_BEFORE=""
     PLACEMENT_AFTER=""

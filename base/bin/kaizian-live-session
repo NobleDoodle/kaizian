@@ -5,7 +5,7 @@
 # kaizian:examples=kaizian-live-session && echo live | kaizian-live-session refuse update && exit 1
 # kaizian:hidden=true
 
-# The one place that knows what a live session is (the "Try Kaizian" boot entry, ROADMAP 5B,
+# The one place that knows what a live session is (the "Try Kaizian" boot entry,
 # iso/LIVE-SESSION.md), how much memory it wants, and what it says:
 #
 #   kaizian-live-session [check]       exit 0 in a live session, 1 on an installed system

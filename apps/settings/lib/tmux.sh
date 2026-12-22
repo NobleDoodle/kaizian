@@ -1,11 +1,11 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ---------------------------------------------------------------------- tmux
 
 # tmux.conf is a script, not a settings file: the same option can be set more
 # than once and the last one wins. So a value is replaced where it already
 # stands, and appended only when the option is absent.
-TMUX_CONFIG="${OMACONTROL_TMUX_CONFIG:-$HOME_DIR/.config/tmux/tmux.conf}"
+TMUX_CONFIG="${KAIZIAN_SETTINGS_TMUX_CONFIG:-$HOME_DIR/.config/tmux/tmux.conf}"
 
 # key, type, default, scope (server/window). tmux spells booleans on/off.
 tmux_schema() {
@@ -137,8 +137,8 @@ tmux_write() {
 
   # The line arrives through the environment: `awk -v` runs escape sequences,
   # and a value is not the place for them.
-  OMACONTROL_LINE="$setter $key $(tmux_quote "$formatted")" awk -v key="$key" '
-    BEGIN { replaced = 0; line = ENVIRON["OMACONTROL_LINE"] }
+  KAIZIAN_SETTINGS_LINE="$setter $key $(tmux_quote "$formatted")" awk -v key="$key" '
+    BEGIN { replaced = 0; line = ENVIRON["KAIZIAN_SETTINGS_LINE"] }
     {
       lines[NR] = $0
       if ($0 ~ /^[ \t]*(set|setw|set-option|set-window-option)[ \t]/ && $0 !~ /^[ \t]*#/) {

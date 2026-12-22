@@ -6,7 +6,7 @@
 
 # The agents panel's own marks: the white logo, or its dark version under a
 # light theme where there is one. A vendor without a mark of its own gets the
-# local model's.
+# self-hosted one (local.svg, the "Local models" usage record's).
 id=${1:?Usage: kaizian-agent-logo <claude|codex|grok|vendor>}
 assets="$KAIZIAN_PATH/shell/plugins/agents/assets"
 

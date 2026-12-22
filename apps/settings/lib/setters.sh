@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ------------------------------------------------------------------- setters
 
@@ -13,19 +13,8 @@
 #
 # The live pages are deliberately absent — audio, network, bluetooth, power
 # move on their own, so "changed" would mean nothing there.
-# The gear's own switches, by setting key. They are keys of its layout entry
-# beside the id, which is where the bar hands a widget its settings.
-gear_field() {
-  case ${1:-} in
-    bar-active-switch-count) echo showActiveSwitchCount ;;
-    bar-network-warning) echo showNetworkWarning ;;
-    bar-battery-warnings) echo showBatteryWarnings ;;
-    *) return 1 ;;
-  esac
-}
 
 setting_current() {
-  local cfg
   case ${1:-} in
     theme) kaizian-theme-current 2>/dev/null | head -n1 ;;
     font) kaizian font current 2>/dev/null | head -n1 ;;
@@ -54,10 +43,6 @@ setting_current() {
     menu-hotkey-centered) jq -r '(.menu.hotkeyCentered != false) | tostring' <<<"$(read_shell_json)" ;;
     menu-super-key) super_key_choice ;;
     menu-align) jq -r 'if .menu.align == "bar" then "bar" else "button" end' <<<"$(read_shell_json)" ;;
-    bar-active-switch-count|bar-network-warning|bar-battery-warnings)
-      jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?
-        | select(.id == "org.kaizian.settings") | .[$field] ] | first | . != false' \
-        <<<"$(read_shell_json)" ;;
     # Alt-Tab's switches: keys of the Workspaces plugin's layout entry (its manifest schema).
     # Only this workspace is off unless set; scratchpad windows are on unless set off.
     alttab-this-workspace)
@@ -76,7 +61,8 @@ setting_current() {
 # as the block above — read the value, write it back to undo — but the keys
 # are named by what they configure, so they carry a prefix.
 setting_current_prefixed() {
-  local key=${1:-} name=${key#*:}
+  local key=${1:-}
+  local name=${key#*:}
   case $key in
     # A display carries which of its settings the key means, since it has
     # more than one that can be put back. The bare form is what earlier
@@ -107,10 +93,11 @@ setting_value_now() {
 
 # Writing a prefixed key means handing it back to the page that owns it.
 setting_write() {
-  local key=${1:-} value=${2:-} name=${key#*:}
+  local key=${1:-} value=${2:-}
+  local name=${key#*:}
   # The page's own command records for itself; this call is the mechanism, not
   # a change of its own.
-  local OMACONTROL_TRACKING=0
+  local KAIZIAN_SETTINGS_TRACKING=0
   case $key in
     monitor:*:*) monitor_set "${name%:*}" "${name##*:}" "$value" ;;
     monitor:*) monitor_set "$name" scale "$value" ;;
@@ -224,7 +211,7 @@ set_key_apply() {
         kaizian-shell -q nightlight refresh >/dev/null 2>&1
       else
         # The toggle starts hyprsunset without redirecting it, and a daemon
-        # left holding our stdout keeps bin/omacontrol's output open for ever.
+        # left holding our stdout keeps bin/settings-helper's output open for ever.
         kaizian-toggle-nightlight >/dev/null 2>&1
       fi ;;
     bar-position)
@@ -288,10 +275,6 @@ set_key_apply() {
     menu-super-key)
       [[ $value == menu || $value == runner ]] || die "'$value' is not menu or runner"
       kaizian-menu-keys "$value" >/dev/null ;;
-    bar-active-switch-count|bar-network-warning|bar-battery-warnings)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
-      edit_shell_json '(.bar.layout[]?[]? | select(.id == "org.kaizian.settings"))
-        |= (.[$field] = $enabled)' --arg field "$(gear_field "$key")" --argjson enabled "$value" ;;
     alttab-this-workspace|alttab-scratchpads)
       local alttab_field=altTabOnlyThisWorkspace; [[ $key == alttab-scratchpads ]] && alttab_field=altTabScratchpads
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
@@ -306,10 +289,6 @@ set_key_apply() {
         --arg field "$field" --arg seconds "$value" ;;
     # "<output>=<value>": both are per display, and the window sends the one
     # the user picked rather than assuming a single screen.
-    monitor-scale|monitor-mode)
-      local output=${value%%=*} setting=${value#*=}
-      [[ -n $output && $output != "$value" ]] || die "expected <output>=<value>"
-      monitor_set "$output" "${key#monitor-}" "$setting" ;;
     monitor-forget) monitor_forget "$value" ;;
     layout)
       hypr_set "$key" "$value" || die "unknown key '$key'"
@@ -319,7 +298,6 @@ set_key_apply() {
   esac
 }
 
-search_cmd() { search_index; }
 
 plugin_cmd() {
   local action=${1:-} id=${2:-}
@@ -329,14 +307,11 @@ plugin_cmd() {
   [[ $action == updates-cached ]] && { plugin_updates_cache; return; }
   # Everything the page reads.
   [[ $action == poll ]] && { plugins_report; return; }
-  [[ $action == self ]] && { self_update_state; return; }
-  [[ $action == self-check ]] && { self_check; return; }
   # Adding is the one action whose argument is a git URL rather than an id:
   # there is no id until the clone has been read and validated. `add-run` is
-  # the detached half, re-entering after the shell's rescan has torn the
-  # caller down. See plugin_add_start.
+  # the detached half. See plugin_add_start.
   [[ $action == add ]] && { plugin_add_start "${2:-}" "${3:-}"; return; }
-  [[ $action == add-run ]] && { plugin_add_run "${2:-}" "${3:-}" "${4:-0}"; return; }
+  [[ $action == add-run ]] && { plugin_add_run "${2:-}" "${3:-}"; return; }
   [[ $action == add-clear ]] && { plugin_add_clear; return; }
   [[ -n $id ]] || die "no plugin id given"
   case $action in
@@ -347,15 +322,12 @@ plugin_cmd() {
     remove)
       setsid bash -lc "kaizian-launch-floating-terminal-with-presentation $(printf '%q' "kaizian-plugin-remove $(printf '%q' "$id")")" >/dev/null 2>&1 &
       disown 2>/dev/null || true ;;
-    # Updating asks nothing this window has not already asked — the row says
-    # how many commits are coming and what they say — so no terminal. It does
-    # detach, because upstream's last act reloads every plugin's QML and would
-    # otherwise kill the update it started. See plugin_update_start.
+    # Updating asks nothing this window has not already asked, so no terminal.
+    # See plugin_update_start.
     update) plugin_update_start "$id" ;;
     site) plugin_site "$id" ;;
-    # Not for the window to call: this is the detached half, re-entering to do
-    # the work after rescanPlugins has torn the caller down.
-    update-run) plugin_update_run "$id" "${3:-0}" ;;
+    # Not for the window to call: the detached half of update.
+    update-run) plugin_update_run "$id" ;;
     *) die "unknown plugin action '$action'" ;;
   esac
 }
@@ -381,21 +353,18 @@ setting_reset() {
   # Everything this window has a hand in, each by its own way back. The
   # per-device overrides go through the same door as the rest rather than
   # being cleared behind their backs.
+  # Each in a subshell of its own: one that cannot be put back (die exits) stops
+  # none of the others, and is named at the end.
   if [[ $key == --all ]]; then
-    local k
+    local k failed=""
     while read -r k; do
       [[ -n $k ]] || continue
-      setting_reset "$k"
-    done < <(jq -r '(.written // {}) | keys[]' <<<"$(read_store)")
-    while read -r k; do
-      [[ -n $k ]] || continue
-      setting_reset "$k"
-    done < <(devices_changed | jq -r '.[]')
-    while read -r k; do
-      [[ -n $k ]] || continue
-      setting_reset "$k"
-    done < <(extras_changed | jq -r '.[]')
-    hypr_reset --all
+      ( setting_reset "$k" ) || failed+=" $k"
+    done < <(jq -r '(.written // {}) | keys[]' <<<"$(read_store)"
+             devices_changed | jq -r '.[]'
+             extras_changed | jq -r '.[]')
+    ( hypr_reset --all ) || failed+=" Hyprland"
+    [[ -z $failed ]] || die "could not put back:$failed"
     return
   fi
 

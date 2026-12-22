@@ -155,42 +155,15 @@ Item {
   function sectionFirstIndex(section) { return 0 }
   function sectionLastIndex(section) { return Math.max(0, sectionCount(section) - 1) }
 
+  // A row of buttons, the slider and a one-row section are left at once.
   function moveCursor(delta) {
-    var sections = visibleSections
-    var sIdx = sections.indexOf(focusSection)
-    if (sIdx < 0) {
-      focusSection = sections[0]
-      selectedIndex = sectionFirstIndex(focusSection)
-      return
-    }
-    if (sectionIsHorizontal(focusSection) || sectionAdjustsValue(focusSection)
-        || sectionCount(focusSection) <= 1) {
-      // Single-row / horizontal / value-adjust sections: j/k crosses to
-      // the next section.
-      if (delta > 0 && sIdx < sections.length - 1) {
-        focusSection = sections[sIdx + 1]
-        selectedIndex = sectionFirstIndex(focusSection)
-      } else if (delta < 0 && sIdx > 0) {
-        focusSection = sections[sIdx - 1]
-        selectedIndex = sectionLastIndex(focusSection)
-      }
-      return
-    }
-    // Vertical multi-row section: walk within, then cross at boundaries.
-    var next = selectedIndex + delta
-    if (next < 0) {
-      if (sIdx > 0) {
-        focusSection = sections[sIdx - 1]
-        selectedIndex = sectionLastIndex(focusSection)
-      }
-    } else if (next >= sectionCount(focusSection)) {
-      if (sIdx < sections.length - 1) {
-        focusSection = sections[sIdx + 1]
-        selectedIndex = sectionFirstIndex(focusSection)
-      }
-    } else {
-      selectedIndex = next
-    }
+    var sections = visibleSections.map(function(id) {
+      return { id: id, first: sectionFirstIndex(id), last: sectionLastIndex(id),
+               flat: sectionIsHorizontal(id) || sectionAdjustsValue(id) || sectionCount(id) <= 1 }
+    })
+    var next = SectionCursor.step(sections, { section: focusSection, index: selectedIndex }, delta)
+    focusSection = next.section
+    selectedIndex = next.index
   }
 
   function moveCursorH(delta) {
@@ -1243,7 +1216,6 @@ Item {
               id: sliderWrapper
               width: parent.width
               implicitHeight: sliderRow.implicitHeight + Style.spacing.rowPaddingX * 2
-              outline: true
               foreground: root.foreground
               hasCursor: root.focusSection === "slider"
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(this)

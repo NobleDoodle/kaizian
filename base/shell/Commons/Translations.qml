@@ -1,5 +1,6 @@
 import QtQuick
 import "Plural.js" as Plural
+import "Catalog.js" as Catalog
 
 // Strings for a plugin that ships its own catalogs, following the language
 // picked under Setup > Region > Language the same way the shell's I18n does. Point it
@@ -29,9 +30,9 @@ QtObject {
 
   // Read synchronously on the first lookup and on every change (WatchedFile),
   // and keep the maps bound to the watched files.
-  readonly property var englishStrings: parseCatalog(englishFile.text)
-  readonly property var baseStrings: parseCatalog(baseFile.text)
-  readonly property var languageStrings: parseCatalog(languageFile.text)
+  readonly property var englishStrings: Catalog.parse(englishFile.text)
+  readonly property var baseStrings: Catalog.parse(baseFile.text)
+  readonly property var languageStrings: Catalog.parse(languageFile.text)
   readonly property var strings: {
     var merged = ({})
     var layers = [root.englishStrings, root.baseStrings, root.languageStrings]
@@ -42,10 +43,7 @@ QtObject {
   }
 
   function t(key, fallback) {
-    var value = root.strings[key]
-    if (value && typeof value === "object") value = value.other
-    if (typeof value === "string" && value.length > 0) return value
-    return fallback !== undefined ? fallback : key
+    return Catalog.lookup(root.strings, key, fallback)
   }
 
   // The form of a plural entry for count, by the language's plural rules.
@@ -59,14 +57,6 @@ QtObject {
     return fallback !== undefined ? fallback : key
   }
 
-  function parseCatalog(raw) {
-    try {
-      var parsed = JSON.parse(raw || "{}")
-      return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : ({})
-    } catch (e) {
-      return ({})
-    }
-  }
 
   function catalogPath(code) {
     return root.directoryPath !== "" ? root.directoryPath + "/" + code + ".json" : ""

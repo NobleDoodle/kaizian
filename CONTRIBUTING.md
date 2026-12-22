@@ -52,7 +52,7 @@ Run the relevant checks before submitting a pull request:
 bash -n <file>
 
 # Theme Sync plugin checks
-make -C plugins/org.kaizian.chroma check
+make -C plugins/org.kaizian.theme-sync check
 
 # Verify every mapped Debian package resolves in trixie / trixie-backports
 tests/check-packages.sh
@@ -66,9 +66,13 @@ debs/build.sh && tests/debs-smoke.sh
 # Verify package layer mapping & installers (Podman + Debian 13)
 tests/pkg-layer.sh
 
-# Full offline VM install test (requires KVM + QEMU)
+# The ISO check: an offline install in a VM (requires KVM + QEMU)
 tests/vm-test.sh --iso out/kaizian-*.iso
 ```
+
+Check a change to the desktop by hand on real hardware: a spare machine with the ISO
+installed, `KAIZIAN_LIVE=user@host tests/live-apply.sh <stage>` to apply this checkout there
+(it takes a Snapper snapshot first), and the menu and Settings walk in `tests/walk/`.
 
 If you edit QML, check formatting/parsing with Qt 6.8's `qmlformat` (`qt6-declarative-dev-tools`) and avoid Qt 6.9+-only APIs (such as `RectangularShadow` or local variables named `native`).
 

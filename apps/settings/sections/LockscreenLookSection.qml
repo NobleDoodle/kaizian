@@ -70,18 +70,6 @@ Ui.SectionBody {
       onPicked: function(v) { page.app.lockscreenCall("setReduceMotion", [v]) }
     }
 
-    Ui.PickerRow {
-      label: "Language"
-      description: "The language of the lock screen and of its explorer."
-      value: String(page.status.languageSetting || "auto")
-      options: [{ value: "auto", label: "Automatic" }, { value: "en", label: "English" }, { value: "da", label: "Dansk" },
-                { value: "de", label: "Deutsch" }, { value: "es", label: "Español" }, { value: "fr", label: "Français" },
-                { value: "it", label: "Italiano" }, { value: "nl", label: "Nederlands" }, { value: "nb", label: "Norsk" },
-                { value: "pl", label: "Polski" }, { value: "pt", label: "Português" }, { value: "sv", label: "Svenska" },
-                { value: "ko", label: "한국어" }]
-      onPicked: function(v) { page.app.lockscreenCall("setLanguage", [v]) }
-    }
-
     Ui.ActionRow {
       label: "Profile picture"
       description: page.st.avatar ? String(page.st.avatar) : "None: the designs that show you use your initial."
@@ -133,6 +121,61 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
+    title: "Clips"
+    visible: page.available
+
+    Ui.ChoiceRow {
+      label: "Clip speed"
+      description: "How fast the clip designs and the unlock clip play."
+      value: {
+        var speeds = ["0.5", "0.75", "1", "1.25", "1.5", "2"]
+        for (var i = 0; i < speeds.length; i++)
+          if (Math.abs(Number(speeds[i]) - Number(page.st.clipSpeed || 1)) < 0.01) return speeds[i]
+        return ""
+      }
+      options: ["0.5", "0.75", "1", "1.25", "1.5", "2"].map(function(v) { return { value: v, label: v + "x" } })
+      onPicked: function(v) { page.app.lockscreenCall("setClipSpeed", [v]) }
+    }
+
+    Ui.SwitchRow {
+      label: "Video ends as wallpaper"
+      description: page.st.clipWallpaper === true
+        ? "The desktop opens on the frame the clip stopped on."
+        : "The desktop keeps its own wallpaper after a clip."
+      checked: page.st.clipWallpaper === true
+      onRequested: function(next) { page.app.lockscreenCall("setClipWallpaper", [next ? "on" : "off"]) }
+    }
+
+    Ui.ActionRow {
+      label: "Unlock clip"
+      description: page.st.sting ? String(page.st.sting) : "None: a video of your own, played as you unlock, whatever the design."
+      buttonText: "Choose"
+      onTriggered: page.app.lockscreenCall("pickSting", [])
+    }
+
+    Ui.ActionRow {
+      label: "Remove unlock clip"
+      visible: !!page.st.sting
+      buttonText: "Remove"
+      onTriggered: page.app.lockscreenCall("clearSting", [])
+    }
+
+    Ui.ActionRow {
+      label: "Motion video"
+      description: page.st.video ? String(page.st.video) : "None: the Motion design plays a video of your own behind the clock."
+      buttonText: "Choose"
+      onTriggered: page.app.lockscreenCall("pickVideo", [])
+    }
+
+    Ui.ActionRow {
+      label: "Remove Motion video"
+      visible: !!page.st.video
+      buttonText: "Remove"
+      onTriggered: page.app.lockscreenCall("clearVideo", [])
+    }
+  }
+
+  Ui.SettingGroup {
     title: "Password field"
     visible: page.available
 
@@ -159,7 +202,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Sign-in icons"
-      description: "The fingerprint, face and security key icons in the field."
+      description: "The fingerprint and security key icons in the field."
       checked: page.fields.icons !== false
       onRequested: function(next) { page.app.lockscreenCall("setFieldItem", ["icons", next ? "show" : "hide"]) }
     }

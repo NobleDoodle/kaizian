@@ -3,12 +3,17 @@
 # kaizian:summary=Tile a floating window
 # kaizian:args=[window-address]
 
+set -uo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 # The active window when given no address. This is what the titlebar's tile
 # button runs. A dispatch that fails tiled nothing, so it says nothing either.
 if [[ -n ${1:-} ]]; then
-  hyprctl dispatch "hl.dsp.window.float({ action = \"off\", window = \"address:$1\" })" >/dev/null || exit 1
+  hypr_dispatch "hl.dsp.window.float({ action = \"off\", window = $(lua_quote "address:$1") })" || exit 1
 else
-  hyprctl dispatch 'hl.dsp.window.float({ action = "off" })' >/dev/null || exit 1
+  hypr_dispatch 'hl.dsp.window.float({ action = "off" })' || exit 1
 fi
 
 # A tiled window has no titlebar, so no button to float it again with. The

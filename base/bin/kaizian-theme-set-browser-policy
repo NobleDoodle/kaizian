@@ -3,6 +3,7 @@
 # kaizian:summary=Write the current theme color into the browser policy directories
 # kaizian:args=<rrggbb>
 # kaizian:hidden=true
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
@@ -17,6 +18,9 @@ set -euo pipefail
 if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fi
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 # Enterprise policy trust roots. The list is fixed here rather than taken from
 # the caller: the caller chooses a color, never a path.
@@ -52,24 +56,12 @@ if [[ ! $color =~ ^[0-9a-f]{6}$ ]]; then
   exit 1
 fi
 
-# True when sudo would run this exact command without stopping for a password.
-# `sudo -l` on its own reports whether a command is permitted, which the blanket
-# %wheel rule answers yes to for everything; the long listing prints the matched
-# entry's tags, so !authenticate is the grant in
-# etc/sudoers.d/kaizian-theme-browser and nothing else. Listing runs nothing
-# and, under -n, prompts for nothing.
-sudo_grants_passwordless() {
-  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
-}
-
+# Through the grant in etc/sudoers.d/kaizian-theme-browser, sudo's prompt on a
+# terminal, polkit's on screen otherwise.
 require_root() {
-  if (( EUID == 0 )); then
-    return
-  elif [[ -t 0 ]] || sudo_grants_passwordless "$@"; then
-    exec sudo "$PACKAGED_PATH" "$@"
-  else
-    exec pkexec "$PACKAGED_PATH" "$@"
-  fi
+  (( EUID == 0 )) && return
+  run_privileged "$PACKAGED_PATH" "$@"
+  exit
 }
 
 require_root "$color"

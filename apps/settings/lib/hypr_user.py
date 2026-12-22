@@ -24,8 +24,8 @@ import os
 import re
 import sys
 
-BEGIN = "-- >>> omacontrol settings >>>"
-END = "-- <<< omacontrol settings <<<"
+BEGIN = "-- >>> kaizian-settings >>>"
+END = "-- <<< kaizian-settings <<<"
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
@@ -40,7 +40,7 @@ def load_order(hypr_dir):
     for line in text.splitlines():
         code = line.split("--", 1)[0]
         m = re.search(r"""require\s*\(?\s*["']hypr\.([A-Za-z0-9_.-]+)["']""", code)
-        if not m or m.group(1) == "omacontrol":
+        if not m or m.group(1) == "kaizian-settings":
             continue
         path = os.path.join(hypr_dir, m.group(1).replace(".", "/") + ".lua")
         if os.path.isfile(path):

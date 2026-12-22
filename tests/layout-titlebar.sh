@@ -13,6 +13,8 @@ is() { # <what> <expected> <actual>
 }
 
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$work"
 stubs=$work/stubs; mkdir -p "$stubs"
 for s in kaizian-shell hyprctl kaizian-plugin-catalog kaizian-hyprland-workspace-layout-default; do
     printf '#!/bin/sh\nexit 0\n' >"$stubs/$s"
@@ -25,7 +27,7 @@ mkdir -p "$HOME/.config/hypr" "$KAIZIAN_PATH/default/kaizian"
 printf 'require("default.hypr.kaizian")\n' >"$HOME/.config/hypr/hyprland.lua"
 echo '{}' >"$KAIZIAN_PATH/default/kaizian/kaizian-menu.jsonc"
 layout=$REPO/bin/kaizian-layout
-lua=$HOME/.config/hypr/omacontrol.lua
+lua=$HOME/.config/hypr/kaizian-settings.lua
 
 tb() { "$layout" state | jq -c '.titleBar | [.corner, .style, (.buttons | join(","))]'; }
 table() { grep -o 'kaizian_titlebars = {.*}' "$lua" 2>/dev/null; }
@@ -54,7 +56,7 @@ is "macOS writes them where Hyprland reads them" 'kaizian_titlebars = { buttons 
 is "set by hand, and kept through other layout changes" '["left","gnome","close,maximize,tile"]' "$(tb)"
 "$layout" apply win11
 is "until the next preset: corner and style follow it, the buttons shown stay" '["right","kaizian","close,maximize,tile"]' "$(tb)"
-is "a preset's defaults go out of omacontrol.lua again" 'kaizian_titlebars = { minimize = false, tile = true }' "$(table)"
+is "a preset's defaults go out of kaizian-settings.lua again" 'kaizian_titlebars = { minimize = false, tile = true }' "$(table)"
 
 "$layout" titlebar colors classic
 is "circle colors are reported and kept for saved layouts" "classic" "$("$layout" state | jq -r .titleBar.colors)"

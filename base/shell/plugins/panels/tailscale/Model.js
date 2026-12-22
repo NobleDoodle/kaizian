@@ -1,3 +1,5 @@
+.import "../../../Commons/ShellWords.js" as ShellWords
+
 function filterIPv4(ips) {
   var result = []
   if (!ips || typeof ips.length !== "number") return result
@@ -82,11 +84,6 @@ function loginPlan(needsLogin, authUrl) {
   return { authUrl: "", command: ["tailscale", "up"] }
 }
 
-function shellQuote(value) {
-  var text = String(value || "")
-  if (/^[A-Za-z0-9_@.,:+-]+$/.test(text)) return text
-  return "'" + text.replace(/'/g, "'\\''") + "'"
-}
 
 // `tailscale set --nickname` only reaches the profile that is currently
 // selected, so renaming any other connection has to switch to it, rename,
@@ -100,12 +97,12 @@ function renamePlan(accountId, selectedId, nickname) {
   if (id === "" || name === "") return null
   var target = String(selectedId || "").trim()
   if (id === target) {
-    return { command: ["bash", "-c", "tailscale set --nickname=" + shellQuote(name)] }
+    return { command: ["bash", "-c", "tailscale set --nickname=" + ShellWords.quote(name)] }
   }
   if (target === "") return null
-  var script = "r=0; s=0; tailscale switch " + shellQuote(id) + " || r=$?; "
-    + "if (( r == 0 )); then tailscale set --nickname=" + shellQuote(name) + " || r=$?; fi; "
-    + "tailscale switch " + shellQuote(target) + " || s=$?; (( r == 0 )) && r=$s; exit $r"
+  var script = "r=0; s=0; tailscale switch " + ShellWords.quote(id) + " || r=$?; "
+    + "if (( r == 0 )); then tailscale set --nickname=" + ShellWords.quote(name) + " || r=$?; fi; "
+    + "tailscale switch " + ShellWords.quote(target) + " || s=$?; (( r == 0 )) && r=$s; exit $r"
   return { command: ["bash", "-c", script] }
 }
 

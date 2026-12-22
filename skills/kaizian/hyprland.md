@@ -149,7 +149,7 @@ exist (`hyprctl getoption` says "no such option").
   the Super tap and Super+Space (menu and runner) follow `~/.config/kaizian/defaults/super-key` (`kaizian menu keys`); keys of your own for the runner go in `~/.config/hypr/kaizian-runner.lua`.
 - The Settings window (`kaizian-settings`) changes Hyprland settings in your own
   `input.lua` and `looknfeel.lua` (inside a marked block when the key wasn't set yet), and
-  writes window rules, devices and displays to `~/.config/hypr/omacontrol.lua`. Edits by
+  writes window rules, devices and displays to `~/.config/hypr/kaizian-settings.lua`. Edits by
   hand and from Settings don't fight: Settings reads the live value.
 - A resolution or scale chosen in Settings' Displays page is also saved in the monitor
   panel's store (`~/.local/state/kaizian/monitors/settings`), so both agree after a reload.

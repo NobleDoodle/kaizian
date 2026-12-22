@@ -245,7 +245,7 @@ Item {
 
   // VideoWallpaper imports QtMultimedia, so it is loaded by URL: naming the
   // type here would stop this file — and the explorer, which draws its
-  // thumbnails and canvas through it — from loading without qt6-multimedia.
+  // thumbnails and canvas through it — from loading without qml6-module-qtmultimedia.
   // There the piece falls back to the still wallpaper.
   Component {
     id: videoC

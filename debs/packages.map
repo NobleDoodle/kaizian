@@ -11,7 +11,7 @@
 # A new path no rule takes, or a change no edit rule allows, fails the build.
 
 # ---- not Kaizian's own --------------------------------------------------------------------------
-# Kaizian's own apps (their recipes build them) and xdg-terminal-exec (2E's package).
+# Kaizian's own apps (their recipes build them) and xdg-terminal-exec (an extras package).
 -  /usr/share/kaizian/settings
 -  /usr/share/kaizian/settings/**
 -  /usr/share/kaizian/welcome
@@ -59,7 +59,7 @@ kaizian-themes  $TREE/themes/**
 kaizian-themes  /usr/share/doc/kaizian-wallpapers
 kaizian-themes  /usr/share/doc/kaizian-wallpapers/**
 
-# ---- kaizian-icon-themes: the GTK 3 theme and icon sets Theme Sync uses (defaults_chroma_deps) --
+# ---- kaizian-icon-themes: the GTK 3 theme and icon sets Theme Sync uses (defaults_theme_sync_deps) --
 kaizian-icon-themes  /usr/share/themes/adw-gtk3*
 kaizian-icon-themes  /usr/share/themes/adw-gtk3*/**
 kaizian-icon-themes  /usr/share/icons/Reversal*
@@ -80,19 +80,19 @@ kaizian-plugins  /usr/bin/kaizian-lockscreen
 kaizian-plugins  /usr/share/applications/kaizian-lockscreen.desktop
 kaizian-plugins  /usr/share/icons/hicolor/scalable/apps/kaizian-lockscreen.svg
 kaizian-desktop  /etc/skel/.config/*/plugins
-kaizian-plugins  /usr/bin/hyprchroma
-kaizian-plugins  /usr/lib/hyprchroma
-kaizian-plugins  /usr/lib/hyprchroma/**
-kaizian-plugins  /usr/share/hyprchroma
-kaizian-plugins  /usr/share/hyprchroma/**
-kaizian-plugins  /usr/lib/systemd/user/hyprchroma*
-kaizian-plugins  /usr/share/doc/hyprchroma
-kaizian-plugins  /usr/share/doc/hyprchroma/**
-kaizian-plugins  /usr/share/licenses/hyprchroma
-kaizian-plugins  /usr/share/licenses/hyprchroma/**
+kaizian-plugins  /usr/bin/kaizian-theme-sync
+kaizian-plugins  /usr/lib/kaizian-theme-sync
+kaizian-plugins  /usr/lib/kaizian-theme-sync/**
+kaizian-plugins  /usr/share/kaizian-theme-sync
+kaizian-plugins  /usr/share/kaizian-theme-sync/**
+kaizian-plugins  /usr/lib/systemd/user/kaizian-theme-sync*
+kaizian-plugins  /usr/share/doc/kaizian-theme-sync
+kaizian-plugins  /usr/share/doc/kaizian-theme-sync/**
+kaizian-plugins  /usr/share/licenses/kaizian-theme-sync
+kaizian-plugins  /usr/share/licenses/kaizian-theme-sync/**
 kaizian-plugins  /usr/share/licenses
 kaizian-plugins  /usr/bin/kaizian-runner
-kaizian-plugins  /etc/systemd/user/**/hyprchroma*
+kaizian-plugins  /etc/systemd/user/**/kaizian-theme-sync*
 
 # ---- kaizian-snapshots ----------------------------------------------------------------------------
 kaizian-snapshots  /etc/snapper/configs/root
@@ -154,7 +154,7 @@ kaizian-desktop  /etc/fastfetch/*
 kaizian-desktop  /etc/pam.d/*
 kaizian-desktop  /etc/sysctl.d/10-kaizian-console.conf
 kaizian-desktop  /etc/sysctl.d/90-kaizian-file-watchers.conf
-# desktop_system_tuning: the system tuning from the desktop tree's etc/ (ROADMAP 2B).
+# desktop_system_tuning: the system tuning from the desktop tree's etc/.
 kaizian-desktop  /etc/docker
 kaizian-desktop  /etc/docker/daemon.json
 kaizian-desktop  /etc/gnupg
@@ -193,7 +193,7 @@ kaizian-desktop  /etc/brave/**
 kaizian-desktop  /etc/brave
 kaizian-desktop  /etc/kaizian
 kaizian-desktop  /etc/skel/**
-# The compatibility shim's paths (ROADMAP 2F): the old tree and config folder names, as links.
+# The compatibility shim's paths: the old tree and config folder names, as links.
 kaizian-desktop  /usr/share/$OLD
 edit:kaizian-desktop  /etc/group
 edit:kaizian-desktop  /etc/group-

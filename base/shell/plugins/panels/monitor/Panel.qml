@@ -272,14 +272,16 @@ Panel {
     return sections.length > 0 ? sections[0] : ""
   }
 
+  // Up and Down move by section, landing where sectionFirstIndex says.
   function moveCursor(delta) {
-    var sections = visibleSections
-    if (!sections || sections.length === 0) return
-    var sIdx = sections.indexOf(focusSection)
-    var next = sIdx < 0 ? 0 : Math.max(0, Math.min(sections.length - 1, sIdx + delta))
-    if (next === sIdx) return
-    focusSection = sections[next]
-    selectedIndex = sectionFirstIndex(focusSection)
+    var sections = (visibleSections || []).map(function(id) {
+      var index = sectionFirstIndex(id)
+      return { id: id, first: index, last: index, flat: true }
+    })
+    var next = SectionCursor.step(sections, { section: focusSection, index: sectionFirstIndex(focusSection) }, delta)
+    if (next.section === focusSection) return
+    focusSection = next.section
+    selectedIndex = next.index
   }
 
   // h/l: a slider moves, the picker shows the next display and a row of pills
@@ -1057,7 +1059,6 @@ Panel {
               hasCursor: root.cursorActive && root.focusSection === "brightness" && root.selectedIndex === -1
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(brightnessRow)
               foreground: root.bar.foreground
-              outline: true
 
               PanelSlider {
                 id: brightnessSlider
@@ -1128,7 +1129,6 @@ Panel {
               hasCursor: root.cursorActive && root.focusSection === "textsize" && root.selectedIndex === -1
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(textSizeRow)
               foreground: root.bar.foreground
-              outline: true
 
               PanelSlider {
                 id: textSizeSlider

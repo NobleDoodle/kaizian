@@ -59,8 +59,7 @@ hosts_current() {
 
 # The --load-extension value Chromium honors: the last such switch outside a
 # comment, which may share its line with other switches. A comment starts at a
-# # that begins a line or follows whitespace, as kaizian-install-video-decode
-# reads the same files.
+# # that begins a line or follows whitespace, as Chromium's launcher reads it.
 loaded_flag_extensions() {
   awk '{ sub(/(^|[[:space:]])#.*$/, ""); for (i = 1; i <= NF; i++) if ($i ~ /^--load-extension=/) last = substr($i, 18) } END { print last }' "$flags_file"
 }

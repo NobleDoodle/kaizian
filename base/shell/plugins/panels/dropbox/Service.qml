@@ -132,7 +132,7 @@ Item {
   }
 
   function runControl(command, desired) {
-    // No progress status here — the greyed icon and hero phrase already convey
+    // No progress status here — the grayed icon and hero phrase already convey
     // the pause/resume; only surface a message if the command fails.
     if (!installed || controlProcess.running) return
     _desired = desired
@@ -146,12 +146,6 @@ Item {
     if (!file || !file.path) return
     // Files opens a file's folder with the file selected.
     Quickshell.execDetached(["kaizian-launch-files", String(file.path)])
-  }
-
-  function fileUri(path) {
-    var parts = String(path || "").split("/")
-    for (var i = 0; i < parts.length; i++) parts[i] = encodeURIComponent(parts[i])
-    return "file://" + parts.join("/")
   }
 
   function openAuthUrlFrom(text) {

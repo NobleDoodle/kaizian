@@ -1,3 +1,5 @@
+.import "../../../Commons/Numbers.js" as Numbers
+
 var IMAGE_EXTENSIONS = {
   jpg: true, jpeg: true, png: true, gif: true, webp: true, avif: true, heic: true,
   svg: true, bmp: true, tif: true, tiff: true
@@ -55,7 +57,7 @@ function syncDetails(status, fmt, tr) {
   var speed = ""
   if (rate) {
     var unit = rate[2] === "" ? 0 : "KMGT".indexOf(rate[2].toUpperCase()) + 1
-    speed = formatBytes(Number(rate[1].replace(/,/g, "")) * Math.pow(1000, unit), fmt) + "/s"
+    speed = Numbers.formatBytes(Number(rate[1].replace(/,/g, "")) * Math.pow(1000, unit), fmt) + "/s"
   }
   var overall = lines[0].match(/^Syncing\s+([\d,]+)\s+files?\b/i)
   var count = transfer.match(/([\d,]+)\s+files?\b/i)
@@ -123,20 +125,6 @@ function fileGlyph(name) {
   return "󰈔"
 }
 
-function formatBytes(bytes, fmt) {
-  var f = formatter(fmt)
-  var value = Number(bytes || 0)
-  if (!isFinite(value) || value <= 0) return f(0) + " B"
-  var units = ["B", "KB", "MB", "GB", "TB"]
-  var index = 0
-  while (value >= 1000 && index < units.length - 1) {
-    value = value / 1000
-    index++
-  }
-  var decimals = value >= 100 || index === 0 ? 0 : (value >= 10 ? 1 : 2)
-  // Rounding through Number drops the trailing zeros ("1.50" reads 1.5).
-  return f(Number(value.toFixed(decimals))) + " " + units[index]
-}
 
 function formatPercent(value, fmt) {
   var f = formatter(fmt)
@@ -148,9 +136,9 @@ function formatPercent(value, fmt) {
 
 function usageText(usedBytes, quotaBytes, quotaKnown, tr, fmt) {
   if (quotaKnown && Number(quotaBytes || 0) > 0) {
-    return translator(tr)("dropbox.usedOfQuota", "%1 of %2").replace("%1", formatBytes(usedBytes, fmt)).replace("%2", formatBytes(quotaBytes, fmt))
+    return translator(tr)("dropbox.usedOfQuota", "%1 of %2").replace("%1", Numbers.formatBytes(usedBytes, fmt)).replace("%2", Numbers.formatBytes(quotaBytes, fmt))
   }
-  return formatBytes(usedBytes, fmt)
+  return Numbers.formatBytes(usedBytes, fmt)
 }
 
 function relativeTime(timestampSec, nowMs, tr, fmt) {
@@ -188,7 +176,6 @@ if (typeof module !== "undefined") {
     fileExtension: fileExtension,
     fileKind: fileKind,
     fileGlyph: fileGlyph,
-    formatBytes: formatBytes,
     formatPercent: formatPercent,
     usageText: usageText,
     relativeTime: relativeTime,

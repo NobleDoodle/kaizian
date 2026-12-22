@@ -12,7 +12,7 @@ const root = path.join(__dirname, "..")
 const mode = (p) => fs.statSync(p).mode & 0o777
 
 function tempHome(t) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "noblerunner-privacy-"))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "kz-plugins-a."))
   fs.chmodSync(home, 0o755)
   t.after(() => fs.rmSync(home, { recursive: true, force: true }))
   return home
@@ -48,9 +48,9 @@ test("an atomic save into a pre-created file keeps it private", (t) => {
 
 test("readable histories from older builds are repaired; stricter modes are kept", (t) => {
   const home = tempHome(t)
-  const db = home + "/.local/share/noblerunner/db"
+  const db = home + "/.local/share/kaizian/runner/db"
   fs.mkdirSync(db, { recursive: true, mode: 0o755 })
-  fs.chmodSync(home + "/.local/share/noblerunner", 0o755)
+  fs.chmodSync(home + "/.local/share/kaizian/runner", 0o755)
   fs.writeFileSync(db + "/frecency.json", "{}", { mode: 0o644 })
   fs.writeFileSync(db + "/calculator.json", "{}", { mode: 0o644 })
   fs.writeFileSync(db + "/settings.json", "{}")
@@ -64,40 +64,6 @@ test("readable histories from older builds are repaired; stricter modes are kept
   assert.equal(mode(db + "/calculator.json"), 0o600)
   assert.equal(mode(db + "/settings.json"), 0o400)
   assert.equal(fs.readFileSync(db + "/frecency.json", "utf8"), "{}", "repair never rewrites contents")
-})
-
-test("legacy omacast data moves and comes out private", (t) => {
-  const home = tempHome(t)
-  const old = home + "/.local/share/omacast/db"
-  fs.mkdirSync(old, { recursive: true })
-  fs.chmodSync(home + "/.local/share/omacast", 0o755)
-  fs.writeFileSync(old + "/calculator.json", '{"history":[]}', { mode: 0o644 })
-  fs.chmodSync(old + "/calculator.json", 0o644)
-  const p = runSetup(home)
-  assert.ok(!fs.existsSync(home + "/.local/share/omacast"))
-  assert.equal(mode(p.data), 0o700)
-  assert.equal(mode(p.db + "/calculator.json"), 0o600)
-})
-
-test("setup hyprland keeps a private legacy omacast.lua private", (t) => {
-  const home = tempHome(t)
-  const hypr = home + "/.config/hypr"
-  const bin = home + "/bin"
-  fs.mkdirSync(hypr, { recursive: true })
-  fs.mkdirSync(bin)
-  fs.mkdirSync(home + "/kaizian")
-  fs.writeFileSync(hypr + "/hyprland.lua", 'require("hypr.omacast")\n')
-  fs.writeFileSync(hypr + "/omacast.lua", 'o.bind("ALT + SPACE", "omacast launcher", hl.dsp.global("omacast:toggle"))\n-- token = "private"\n')
-  fs.chmodSync(hypr + "/omacast.lua", 0o600)
-  fs.writeFileSync(bin + "/hyprctl", "#!/bin/bash\nexit 0\n", { mode: 0o755 })
-  const r = spawnSync("bash", ["-c", 'umask 022; exec "$@"', "umask-022", path.join(root, "bin/noblerunner"), "setup", "hyprland", "--yes"], {
-    env: { HOME: home, XDG_CONFIG_HOME: home + "/.config", KAIZIAN_PATH: home + "/kaizian", PATH: bin + ":" + process.env.PATH },
-    encoding: "utf8"
-  })
-  assert.equal(r.status, 0, r.stdout + r.stderr)
-  assert.ok(!fs.existsSync(hypr + "/omacast.lua"))
-  assert.equal(mode(hypr + "/noblerunner.lua"), 0o600)
-  assert.match(fs.readFileSync(hypr + "/noblerunner.lua", "utf8"), /noblerunner:toggle/)
 })
 
 // The clipboard scripts run with the text on stdin. A fake wl-copy/wtype on
@@ -120,7 +86,7 @@ for (const kind of ["copy", "paste"]) {
     const script = clipboardScripts()[kind]
     const r = spawnSync("bash", ["-c", script], {
       input: secret, encoding: "utf8",
-      env: { ...process.env, LOG: log, PATH: home + ":" + process.env.PATH }
+      env: { PATH: home + ":" + process.env.PATH, HOME: home, XDG_CONFIG_HOME: home + "/.config", XDG_DATA_HOME: home + "/.local/share", XDG_STATE_HOME: home + "/.local/state", XDG_CACHE_HOME: home + "/.cache", XDG_RUNTIME_DIR: home, LOG: log }
     })
     assert.equal(r.status, 0, r.stderr)
     assert.equal(fs.readFileSync(log + ".clipboard", "utf8"), secret)

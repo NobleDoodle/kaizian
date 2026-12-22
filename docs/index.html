@@ -193,7 +193,7 @@
 
         <div class="bento-grid">
           <article class="bento-card wide">
-            <span class="bento-tag">org.kaizian.chroma</span>
+            <span class="bento-tag">org.kaizian.theme-sync</span>
             <h3>Theme Sync Across Apps &amp; Icons</h3>
             <p>
               Switch themes once and Theme Sync propagates colors across GTK 3/4, Qt/KDE, Chromium and Firefox-family browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons — with 27 curated themes and sandboxed desktop previews via <code>kaizian theme preview</code>.
@@ -233,10 +233,10 @@
           </article>
 
           <article class="bento-card">
-            <span class="bento-tag">Buoybar &middot; Pocket &middot; Runner</span>
+            <span class="bento-tag">Bar &middot; Pocket &middot; Runner</span>
             <h3>Wayland Desktop Polish</h3>
             <p>
-              Includes Buoybar, Pocket single-drawer tray, <code>kaizian-runner</code>, Workspaces (<code>kaizian.msn-ctrl</code>), Lockscreen Settings, LocalSend, <code>disktree</code>, Snap screenshots, Calculator, Write, and Flatpak (Flathub) with Snap disabled.
+              Includes a floating bar, Pocket single-drawer tray, <code>kaizian-runner</code>, Workspaces (<code>kaizian.msn-ctrl</code>), Lockscreen Settings, LocalSend, <code>disktree</code>, Snap screenshots, Calculator, Write, and Flatpak (Flathub) with Snap disabled.
             </p>
           </article>
 
@@ -341,7 +341,7 @@
           <div class="terminal-card">
             <div class="terminal-head">
               <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <span>build &amp; vm test</span>
+              <span>build &amp; iso check</span>
               <button class="copy-btn" data-copy-target="build-commands" type="button">Copy</button>
             </div>
             <pre><code id="build-commands"><span class="cmd-comment"># Clone and build the Debian 13 live ISO</span>
@@ -349,7 +349,7 @@ git clone https://github.com/NobleDoodle/kaizian.git
 cd kaizian
 bash iso/build.sh
 
-<span class="cmd-comment"># Run the automated KVM/QEMU offline install test</span>
+<span class="cmd-comment"># The ISO check: an offline install in a KVM/QEMU VM</span>
 tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
           </div>
 

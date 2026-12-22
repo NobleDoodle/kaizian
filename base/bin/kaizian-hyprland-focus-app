@@ -4,6 +4,11 @@
 # kaizian:args=<app-name>
 # kaizian:examples=kaizian hyprland focus app Slack
 
+set -uo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 usage() {
   echo "Usage: kaizian-hyprland-focus-app <app-name>" >&2
   exit 1
@@ -30,5 +35,4 @@ address=$(
 
 [[ -n $address ]] || exit 1
 
-hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null 2>&1 || \
-  hyprctl dispatch focuswindow "address:$address" >/dev/null
+hypr_dispatch "hl.dsp.focus({ window = $(lua_quote "address:$address") })"

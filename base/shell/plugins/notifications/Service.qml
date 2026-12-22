@@ -1162,9 +1162,9 @@ Item {
 
   // By address, because a class is not an identity.
   function focusWindow(win) {
-    if (!win) return
-    if (!/^0x[0-9a-f]+$/i.test(String(win.address || ""))) return
-    Hyprland.dispatch('hl.dsp.focus({window = hl.get_window("address:' + win.address + '")})')
+    var address = Hypr.hexAddress(win)
+    if (!address) return
+    Hyprland.dispatch('hl.dsp.focus({window = hl.get_window("address:' + address + '")})')
   }
 
   // A click: Kaizian's own --exec command first, then the sender's default
@@ -1480,7 +1480,7 @@ Item {
   function showPlaceholder(summary) {
     var key = "placeholder" + nextKey()
     if (!reserveLive(key)) return
-    var row = Store.normalise({ key: key, app: "kaizian-action", summary: summary, glyph: "\u{f009a}",
+    var row = Store.normalize({ key: key, app: "kaizian-action", summary: summary, glyph: "\u{f009a}",
                                 urgency: NotificationUrgency.Low, ts: Date.now() / 1000 })
     row.duration = lowDuration
     row.restored = true

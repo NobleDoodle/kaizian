@@ -16,6 +16,9 @@
 
 set -uo pipefail
 
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 usage="Usage: kaizian agent look plugin <plugin-dir> [--set property=value]... [--out file.png]"
 if [[ -z ${1:-} || $1 == -* ]]; then
   echo "$usage" >&2
@@ -138,11 +141,13 @@ EOF
 offscreen=false
 hyprctl monitors -j | jq -e 'any(.[]; .dpmsStatus)' >/dev/null || offscreen=true
 if [[ $offscreen == "true" ]]; then
+  # The empty values clear the session's platform theme and style for the preview.
+  # shellcheck disable=SC1007
   QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= \
     timeout 20 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null &
 else
   command="export HOME=${HOME@Q} KAIZIAN_PATH=${KAIZIAN_PATH@Q} QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE=; exec timeout 20 quickshell -p ${work@Q}/config --no-color >${work@Q}/log 2>&1"
-  hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "bash -c ${command@Q}" '$c'), { float = true, no_initial_focus = true })" >/dev/null
+  hypr_dispatch "hl.dsp.exec_cmd($(lua_quote "bash -c ${command@Q}"), { float = true, no_initial_focus = true })"
 fi
 for _ in {1..50}; do
   grep -qE "PREVIEW_SAVED|PREVIEW_ERROR" "$work/log" 2>/dev/null && break

@@ -2,7 +2,4 @@
 
 # kaizian:summary=Open Voxtype AI model setup
 
-set -e
-
-kaizian-launch-floating-terminal-with-presentation "voxtype setup model"
-kaizian-restart-shell
+exec kaizian-launch-floating-terminal-with-presentation "voxtype setup model"

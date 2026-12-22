@@ -42,12 +42,13 @@ CONF
 pkill -f "sway -c $conf" 2>/dev/null
 for _ in $(seq 1 20); do pgrep -f "sway -c $conf" >/dev/null || break; sleep 0.2; done
 sleep 0.5
-before=$(ls "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | grep -v lock)
+sockets() { local s; for s in "$XDG_RUNTIME_DIR"/wayland-*; do [[ -e $s && $s != *.lock ]] && echo "$s"; done; }
+before=$(sockets)
 env -i "${vars[@]}" WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 \
     setsid nohup sway -c "$conf" >"$out/sway.log" 2>&1 </dev/null &
 disp=""
 for _ in $(seq 1 50); do
-    for s in $(ls "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | grep -v lock); do
+    for s in $(sockets); do
         grep -qx "$s" <<<"$before" || disp=$(basename "$s")
     done
     [[ -n $disp ]] && break

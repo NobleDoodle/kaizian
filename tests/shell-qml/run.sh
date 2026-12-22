@@ -19,7 +19,7 @@ if ! command -v quickshell >/dev/null 2>&1; then
   exit 0
 fi
 
-scratch=$(mktemp -d)
+scratch=$(mktemp -d -t kz-shell.XXXXXX)
 trap 'rm -rf "$scratch"' EXIT
 mkdir -m 700 "$scratch/run" "$scratch/home"
 
@@ -32,6 +32,8 @@ for test in "${tests[@]}"; do
   cp "$test" "$root/shell.qml"
   log="$scratch/$name.log"
   env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$scratch/home" XDG_RUNTIME_DIR="$scratch/run" \
+    XDG_CONFIG_HOME="$scratch/home/.config" XDG_DATA_HOME="$scratch/home/.local/share" \
+    XDG_STATE_HOME="$scratch/home/.local/state" XDG_CACHE_HOME="$scratch/home/.cache" \
     QT_QPA_PLATFORM=offscreen quickshell --no-duplicate -p "$root/shell.qml" >"$log" 2>&1 &
   pid=$!
   for _ in $(seq 1 200); do

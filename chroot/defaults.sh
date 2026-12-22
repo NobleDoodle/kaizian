@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # Kaizian's defaults: its themes (Kaizian, the default, plus joyful, verdant, scotch), its
-# plugins (Buoybar as the bar, Workspaces, kaizian-runner, Theme Sync, LocalSend,
+# plugins (Workspaces, kaizian-runner, Theme Sync, LocalSend,
 # Settings with Lockscreen Settings, Pocket), its
 # window spacing, font sizes and keybindings. Everything comes from this repository:
 # themes/, plugins/, files/defaults/. Sourced by chroot/image.sh (run after desktop_system),
@@ -11,7 +11,6 @@
 
 DEFAULT_BROWSER=brave-origin     # Brave Origin, from Brave's apt repository (pkg/repos/brave.repo)
 DEFAULT_TERMINAL=com.mitchellh.ghostty.desktop   # Ghostty, built by extras/build.sh
-DEFAULT_SHELL=fish                # zsh and bash are a choice away: kaizian default shell
 DEFAULT_MONO_FONT="Noto Mono"   # monospace: terminals, the bar, code (upstream ships JetBrainsMono Nerd Font)
 # Theme Sync's GTK 3 theme and its default icon set, from upstream (not in Debian).
 ADW_GTK3_VER=v6.5
@@ -67,7 +66,7 @@ defaults_yaru() {
     rm -rf "$tmp"
 }
 
-defaults_chroma_deps() {
+defaults_theme_sync_deps() {
     log "Theme Sync: its engine and what it uses..."
     install_available jq python3 python3-pil python3-numpy python3-plyvel \
         adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of Theme Sync's packages failed"
@@ -114,20 +113,30 @@ defaults_chroma_deps() {
     done
     ((${#missing[@]} == 0)) || die "Theme Sync's icon sets are incomplete: ${missing[*]}"
     # The engine itself, as its Makefile installs it, on for every user.
-    make -s -C "$HERE/plugins/org.kaizian.chroma" install PREFIX=/usr >/dev/null
-    systemctl --global enable hyprchromad.service >/dev/null 2>&1 || warn "hyprchromad.service not enabled"
-    command -v hyprchroma >/dev/null || die "hyprchroma did not install"
+    make -s -C "$HERE/plugins/org.kaizian.theme-sync" install PREFIX=/usr >/dev/null
+    systemctl --global enable kaizian-theme-sync.service >/dev/null 2>&1 || warn "kaizian-theme-sync.service not enabled"
+    command -v kaizian-theme-sync >/dev/null || die "kaizian-theme-sync did not install"
 }
+
+# What a plugin's folder holds that it does not run, left out of the image (top level of each
+# plugin): its documentation and pictures nothing shows, development files, and sources the
+# image gets built (LocalSend's controller is the kaizian-localsend-controller package; Theme
+# Sync's Makefile and packaging/ install it from the tree, before the copy). LICENSE stays.
+PLUGIN_NOT_RUN=(README.md CHANGELOG.md WHATSNEW.md AGENTS.md CLAUDE.md SPEC.md preview.png docs
+    reference screenshots .github .gitignore .gitattributes .editorconfig .shellcheckrc mise.toml
+    scripts controller search Makefile packaging VERSION)
 
 # defaults_plugins: Kaizian's plugins, for every account, in $KAIZIAN/plugins (the shell's
 # system plugin folder; kaizian-plugins installs the same folder). A plugin a user has in
 # ~/.config/kaizian/plugins loads from there instead.
 defaults_plugins() {
-    local p
+    local p d f
     install -d -m 0755 "$KAIZIAN/plugins"
     for p in "$HERE"/plugins/*/; do
-        rm -rf "${KAIZIAN:?}/plugins/$(basename "$p")"
-        cp -R --no-preserve=ownership "$p" "$KAIZIAN/plugins/"
+        d=$KAIZIAN/plugins/$(basename "$p")
+        rm -rf "${d:?}"
+        cp -R --no-preserve=ownership "$p" "$d"
+        for f in "${PLUGIN_NOT_RUN[@]}"; do rm -rf "${d:?}/$f"; done
     done
     chmod -R u+rwX,go+rX,go-w "$KAIZIAN/plugins"
     [[ -f $KAIZIAN/plugins/org.kaizian.dock/manifest.json ]] || die "Kaizian's plugins did not install into $KAIZIAN/plugins"
@@ -166,9 +175,9 @@ if [ -z "${KAIZIAN_PATH:-}" ]; then
     [ -r /etc/kaizian.conf ] && . /etc/kaizian.conf 2>/dev/null
     export KAIZIAN_PATH="${KAIZIAN_PATH:-/usr/share/kaizian}"
 fi
-user="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.runner/bin/noblerunner"
+user="${XDG_CONFIG_HOME:-$HOME/.config}/kaizian/plugins/org.kaizian.runner/bin/kaizian-runner"
 [ -x "$user" ] && exec "$user" "$@"
-exec "$KAIZIAN_PATH/plugins/org.kaizian.runner/bin/noblerunner" "$@"
+exec "$KAIZIAN_PATH/plugins/org.kaizian.runner/bin/kaizian-runner" "$@"
 SH
     chmod 0755 /usr/bin/kaizian-runner
     rm -f /usr/local/bin/kaizian-runner   # where a machine installed before had it
@@ -176,7 +185,7 @@ SH
 
 defaults_system() {
     defaults_themes
-    defaults_chroma_deps
+    defaults_theme_sync_deps
     defaults_dictation
     defaults_plugins
 
@@ -207,7 +216,7 @@ defaults_system() {
 
     defaults_apps
 
-    log "New accounts: plugins, Buoybar, bar layout, spacing, font sizes, keybindings..."
+    log "New accounts: plugins, bar layout, spacing, font sizes, keybindings..."
     defaults_home /etc/skel
     defaults_brave_extensions /etc/skel/.config/BraveSoftware/Brave-Origin
 }
@@ -218,13 +227,13 @@ defaults_system() {
 # opened. Brave runs once, headless, in the profile, installs Dark Reader from the policy
 # and is closed; new accounts copy the profile with Dark Reader in place.
 defaults_brave_extensions() {
-    local p=$1 ext=eimadpbcbfnmbkopoojfekhnkhdbieeh i pid tmp
+    local p=$1 ext=eimadpbcbfnmbkopoojfekhnkhdbieeh pid tmp
     compgen -G "$p/Default/Extensions/$ext/*/manifest.json" >/dev/null && return 0
     tmp=$(mktemp -d)
     HOME=$tmp timeout 240 "$DEFAULT_BROWSER" --headless=new --no-sandbox --disable-gpu \
         --user-data-dir="$p" about:blank >/dev/null 2>&1 &
     pid=$!
-    for i in $(seq 1 180); do
+    for _ in {1..180}; do
         compgen -G "$p/Default/Extensions/$ext/*/manifest.json" >/dev/null && break
         kill -0 "$pid" 2>/dev/null || break
         sleep 1
@@ -361,7 +370,7 @@ PY_HYPR_LOOK
             > "$h/.local/state/kaizian/workspaces-settings.json"
         chmod 0644 "$h/.local/state/kaizian/workspaces-settings.json"
     fi
-    # Default System Layout preset state (Kaizian: top Buoybar, dock off).
+    # Default System Layout preset state (Kaizian: top bar, dock off).
     if [[ ! -f $h/.local/state/kaizian/layout.json ]]; then
         install -d -m 0755 "$h/.local/state/kaizian"
         cat > "$h/.local/state/kaizian/layout.json" <<'JSON'
@@ -392,12 +401,12 @@ JSON
         chmod 0644 "$h/.local/state/kaizian/layout.json"
     fi
     # Theme Sync is part of Kaizian and has no setup step: these seeds and the
-    # globally enabled hyprchromad.service are all it needs. It starts with every
+    # globally enabled kaizian-theme-sync.service are all it needs. It starts with every
     # active framework, Icons (Reversal) and the restart confirmation on (qtKde
     # stays off: Kaizian themes Qt); its first sync writes everything.
-    if [[ ! -f $h/.local/state/hyprchroma/settings.json ]]; then
-        install -d -m 0700 "$h/.local/state/hyprchroma"
-        cat > "$h/.local/state/hyprchroma/settings.json" <<'CHROMA_SETTINGS'
+    if [[ ! -f $h/.local/state/kaizian/theme-sync/settings.json ]]; then
+        install -d -m 0700 "$h/.local/state/kaizian/theme-sync"
+        cat > "$h/.local/state/kaizian/theme-sync/settings.json" <<'THEME_SYNC_SETTINGS'
 {
   "frameworks": {
     "gtk": true,
@@ -412,19 +421,19 @@ JSON
   },
   "restartMode": "confirm"
 }
-CHROMA_SETTINGS
-        chmod 0644 "$h/.local/state/hyprchroma/settings.json"
+THEME_SYNC_SETTINGS
+        chmod 0644 "$h/.local/state/kaizian/theme-sync/settings.json"
     fi
-    if [[ ! -f $h/.local/state/hyprchroma/icons/settings.json ]]; then
-        install -d -m 0700 "$h/.local/state/hyprchroma/icons"
-        cat > "$h/.local/state/hyprchroma/icons/settings.json" <<'ICON_SETTINGS'
+    if [[ ! -f $h/.local/state/kaizian/theme-sync/icons/settings.json ]]; then
+        install -d -m 0700 "$h/.local/state/kaizian/theme-sync/icons"
+        cat > "$h/.local/state/kaizian/theme-sync/icons/settings.json" <<'ICON_SETTINGS'
 {
   "icon_set": "reversal",
   "covers": true,
   "folder_mode": "accent"
 }
 ICON_SETTINGS
-        chmod 0644 "$h/.local/state/hyprchroma/icons/settings.json"
+        chmod 0644 "$h/.local/state/kaizian/theme-sync/icons/settings.json"
     fi
     # The cursor for apps that read the XCursor default theme rather than the session's.
     install -d "$h/.local/share/icons/default"
@@ -434,7 +443,7 @@ ICON_SETTINGS
 
 # defaults_shell_json <shell.json>: Kaizian's bar, plugins and look from the shipped shell.json
 # (base/config/kaizian/shell.json, which Reset Shell and `kaizian bar defaults` read too):
-# Buoybar with Kaizian's layout, kaizian-runner, the dock, Theme Sync, the lock screen on
+# The bar with Kaizian's layout, kaizian-runner, the dock, Theme Sync, the lock screen on
 # Poster, Effects > Gradient. A new account's file is the shipped one already; an existing
 # account's (live tests) gets them merged in, and everything else in it is kept.
 defaults_shell_json() {
@@ -456,8 +465,9 @@ for p in s.get("plugins", []):
     if not any(q.get("id") == p["id"] for q in plugins):
         plugins.append(p)
 for key in ("disabledPlugins", "cloneSourceRestores"):
-    have = d.setdefault(key, [])
-    have.extend(x for x in s.get(key, []) if x not in have)
+    add = [x for x in s.get(key, []) if x not in d.get(key, [])]
+    if add:
+        d.setdefault(key, []).extend(add)
 json.dump(d, open(path, "w"), indent=2, ensure_ascii=False)
 open(path, "a").write("\n")
 PY

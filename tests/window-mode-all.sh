@@ -13,6 +13,8 @@ is() { # <what> <expected> <actual>
   else echo "FAIL  $1"; echo "      expected: $2"; echo "      got:      $3"; failures=$((failures + 1)); fi
 }
 T=$(mktemp -d) || exit 1
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$T"
 trap 'rm -rf "$T"' EXIT
 
 echo "== The command"

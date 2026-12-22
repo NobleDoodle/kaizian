@@ -29,7 +29,6 @@ BorderSurface {
   // The sign-in icons, unless hidden in Settings (DesignBase.showAuthIcons).
   readonly property bool authIcons: lock ? lock.showAuthIcons !== false : true
   readonly property bool fingerprint: lock ? lock.fingerprintConfigured && authIcons : false
-  readonly property bool face: lock ? lock.faceConfigured && authIcons : false
   readonly property bool fido2: lock ? lock.fido2Configured && authIcons : false
   readonly property bool fido2Active: lock ? lock.fido2Active : false
   readonly property bool revealed: lock ? lock.passwordVisible : false
@@ -37,7 +36,7 @@ BorderSurface {
   readonly property int fieldFontSize: Math.round(Style.font.heading * fontScale)
   readonly property int dotFontSize: Math.round(Style.font.heading * 1.25 * fontScale)
   readonly property int dotLetterSpacing: Math.round(Style.font.heading * 0.19 * fontScale)
-  readonly property real fingerprintReserve: (fingerprint ? Math.round(fingerprintIcon.implicitWidth + 12) : 0) + (face ? Math.round(faceIcon.implicitWidth + 12) : 0) + (fido2 ? Math.round(fido2Icon.implicitWidth + 12) : 0) + (showToggle ? Math.round(eyeButton.width + 8) : 0)
+  readonly property real fingerprintReserve: (fingerprint ? Math.round(fingerprintIcon.implicitWidth + 12) : 0) + (fido2 ? Math.round(fido2Icon.implicitWidth + 12) : 0) + (showToggle ? Math.round(eyeButton.width + 8) : 0)
   // A password is typed blind, so a layout that is not a plain US keyboard is
   // said in the box. It goes with the lock glyph on the left, and is left out
   // of boot snapshots like the rest of the chrome.
@@ -191,8 +190,8 @@ BorderSurface {
     anchors.fill: parent
     anchors.topMargin: field.borderTop
     anchors.bottomMargin: field.borderBottom
-    // Mirrored only when the text is centred, which is what the mirroring is
-    // for: keeping it centred between the chrome on either side. A design that
+    // Mirrored only when the text is centered, which is what the mirroring is
+    // for: keeping it centered between the chrome on either side. A design that
     // aligns left or right has no such need, and mirroring there opens a gap
     // the width of the opposite side's icons before the first character.
     // Each side still reserves its own chrome, so text never runs under it.
@@ -260,28 +259,12 @@ BorderSurface {
 
   Text {
     id: fingerprintIcon
-    // Beside the face icon when there is one; otherwise in the slot the face
-    // icon would take. Anchoring to an invisible face icon left it on top of
-    // the eye button whenever a reader was enrolled without face unlock.
-    anchors.right: field.face ? faceIcon.left : parent.right
-    anchors.rightMargin: field.face ? -9 : field.borderRight + field.sidePadding
-      + (field.fido2 ? Math.round(fido2Icon.implicitWidth + 8) : 0)
-    anchors.verticalCenter: parent.verticalCenter
-    visible: field.fingerprint
-    text: "󰈷"
-    color: field.mutedColor
-    font.family: Style.font.family
-    font.pixelSize: Math.round(field.fieldFontSize * 1.1)
-  }
-
-  Text {
-    id: faceIcon
     anchors.right: parent.right
     anchors.rightMargin: field.borderRight + field.sidePadding
       + (field.fido2 ? Math.round(fido2Icon.implicitWidth + 8) : 0)
     anchors.verticalCenter: parent.verticalCenter
-    visible: field.face
-    text: "󰱻"
+    visible: field.fingerprint
+    text: "󰈷"
     color: field.mutedColor
     font.family: Style.font.family
     font.pixelSize: Math.round(field.fieldFontSize * 1.1)

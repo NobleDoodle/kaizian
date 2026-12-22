@@ -218,7 +218,7 @@ BorderSurface {
             wallpaperDim: side.explorer.wallpaperDimShift
             uiScale: side.explorer.uiScale
             holdStill: side.explorer.motionReduced
-            language: side.explorer.lockLanguage
+            strings: side.explorer.lockStrings
             fullName: side.explorer.accountName
             showLayoutBadge: side.explorer.showLayoutBadge
             showCapsBadge: side.explorer.showCapsBadge
@@ -271,7 +271,7 @@ BorderSurface {
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
-          onClicked: side.explorer.openFull("settings")
+          onClicked: if (side.explorer.service) side.explorer.service.runDoctor()
         }
       }
 
@@ -488,7 +488,7 @@ BorderSurface {
           Image {
             anchors.fill: parent
             anchors.margins: 1
-            visible: source != "" && !(row.liveShown && row.designUp)
+            visible: String(source).length > 0 && !(row.liveShown && row.designUp)
             source: row.cachedThumb
             cache: false
             smooth: true
@@ -518,7 +518,7 @@ BorderSurface {
                 uiScale: side.explorer.uiScale
                 // A row is too small for motion to read; a still is enough.
                 holdStill: true
-                language: side.explorer.lockLanguage
+                strings: side.explorer.lockStrings
                 fullName: side.explorer.accountName
                 showLayoutBadge: side.explorer.showLayoutBadge
                 showCapsBadge: side.explorer.showCapsBadge
@@ -627,7 +627,7 @@ BorderSurface {
       anchors.left: parent.left
       anchors.right: parent.right
       primary: true
-      label: side.explorer.tr("Open full explorer") + " · O"
+      label: side.explorer.tr("Open Lockscreen Settings") + " · O"
       onClicked: side.explorer.openFull("")
     }
 
@@ -646,7 +646,7 @@ BorderSurface {
         { title: "Find", top: head.y + searchBox.y, bottom: head.y + tabsRow.y + tabsRow.height,
           text: "/ searches every design. Left and Right switch between Favorites, Styling and Animation, and F stars the selected design." },
         { title: "Everything else", top: fullButton.y, bottom: fullButton.y + fullButton.height,
-          text: "O opens the full explorer: settings, the boot screen and the designer. Opens as, in Settings, picks which of the two opens first." }
+          text: "O opens Lockscreen Settings: every design, the boot screen and the designer. Opens as, in Settings > Lockscreen, picks which of the two opens first." }
       ]
       readonly property var step: steps[Math.max(0, Math.min(steps.length - 1, side.explorer.tourStep))]
       readonly property bool last: side.explorer.tourStep >= steps.length - 1

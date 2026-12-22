@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "org.kaizian.test-broken",
+  "name": "Test broken service",
+  "version": "1.0.0",
+  "author": "Kaizian",
+  "description": "tests/shell-load-selftest.sh: a service whose QML does not parse",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

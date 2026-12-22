@@ -27,7 +27,7 @@ done
 ratchet_folder() { awk -F/ '{ print (NF == 1 ? "." : ($1 == "base" && NF > 2) ? $1 "/" $2 : $1) }'; }
 # Migrations that take an account off an old upstream-named setup must name what they remove;
 # each is listed here by name (0002: the old Emacs preset; 0004: the old Flea and Strata paths), so no other one can add names.
-ratchet_exempt() { grep -vE '^(NOTICE|ROADMAP\.md|compat/.*|tools/rename-[a-z-]*\.py|tests/omarchy-baseline\.tsv|base/migrations/000[24]\.sh)(:|$)'; }
+ratchet_exempt() { grep -vE '^(NOTICE|ROADMAP\.md|compat/.*|tests/omarchy-baseline\.tsv|base/migrations/000[24]\.sh)(:|$)'; }
 # "metric<TAB>folder<TAB>count" for tracked and new (not ignored) files of the working tree.
 ratchet_counts() {
     {
@@ -46,6 +46,8 @@ flunk() { echo "FAIL  $*" >&2; failures=$((failures + 1)); }
 # none <what> <findings>: passes when there are none
 none() { if [[ -z $2 ]]; then pass "$1"; else flunk "$1:"; printf '%s\n' "$2" | cut -c1-200 | head -20 | sed 's/^/        /' >&2; fi; }
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$work"
 
 if [[ -z $tree ]]; then
     tree=$REPO/base
@@ -71,7 +73,7 @@ ours = (
     | {p.name for p in (repo / "bin").glob("kaizian-*")}
     # The apps' launchers (kaizian-settings, kaizian-welcome), installed to /usr/bin with the app.
     | {p.name for p in (repo / "apps").glob("*/kaizian-*") if p.is_file()}
-    # The shell plugins' own commands (hyprchroma from Theme Sync), installed to /usr/bin with kaizian-plugins.
+    # The shell plugins' own commands (kaizian-theme-sync from Theme Sync), installed to /usr/bin with kaizian-plugins.
     | {p.name for p in (repo / "plugins").glob("*/bin/*") if p.is_file()}
     # The Try Kaizian session's own commands (iso/live/layer.sh installs them): its menu
     # rows show only there.
@@ -206,8 +208,9 @@ none "menu: every command and package exists ($(tail -n1 "$work/count"))" "$find
 findings=$(grep -rhoE '(omarchy|kaizian)-[a-z]+(-[a-z0-9]+)*' plugins/org.kaizian.runner/{core,services,ui,bin,*.qml} 2>/dev/null | sort -u |
     while read -r c; do
         [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e $tree/bin/kaizian${c#omarchy} || -e pkg/bin/kaizian${c#omarchy} ]] && continue
-        # Names that are not commands: list ids, layer names, its own launcher.
-        case $c in kaizian-action | kaizian-link | kaizian-menu | kaizian-runner) continue ;; esac
+        # Names that are not commands: list ids, layer names, its own launcher and the names it
+        # gives its own windows and processes (kaizian-runner-glow, -setup, -zones).
+        case $c in kaizian-action | kaizian-link | kaizian-menu | kaizian-runner | kaizian-runner-*) continue ;; esac
         echo "$c"
     done)
 none "runner: every command it names exists" "$findings"
@@ -220,10 +223,10 @@ look() { grep -rnI --exclude='*.md' "$@" 2>/dev/null | sed "s|^$tree/||"; }
 none "no Arch tools in any command" \
     "$(look -wE 'pacman|pacman-(key|conf)|checkupdates|makepkg|yay|paru|aur|AUR|mkinitcpio|limine-mkinitcpio|limine-entry-tool|sbctl|bootctl|arch-chroot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files | grep -v 'bin/\(kaizian\|omarchy\)-\(hw-platform\|security-functions\|theme-set-gnome\):.*arch-chroot')"
 none "no systemd-boot guards" "$(look -F 'systemd-boot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files)"
-# Arch's logo glyphs (Nerd Font linux-archlinux U+F303 and Material arch U+F08C7): the Package rows
-# wore one until 2026-12-18. Anything branded after Arch takes Debian's (U+F306, U+F08DA).
-# A row with no glyph is a gap in the menu's icon column: on 2026-12-18 an editor stripped the
-# private-use glyphs from 38 new rows and the runner drew them blank.
+# Arch's logo glyphs (Nerd Font linux-archlinux U+F303 and Material arch U+F08C7): anything
+# branded after Arch takes Debian's (U+F306, U+F08DA).
+# A row with no glyph is a gap in the menu's icon column (an editor can strip private-use
+# glyphs, and the runner draws them blank).
 none "every menu row has an icon" "$(grep -nE '^  "[^"]+": \{"icon":""' "$menu" | cut -d: -f1-2)"
 none "no Arch logo glyphs" "$(look -P '\x{F303}|\x{F08C7}' "$menu" "$tree/default/i18n" "$tree/shell" "$tree/bin" apps plugins files 2>/dev/null)"
 none "no rc or edge channel" \
@@ -258,7 +261,7 @@ for root in roots:
                         print(f"{f}:{i}: {n} (catalog: {upstream[n]})")
 PY
 )"
-# On-screen text says Kaizian (ROADMAP 2F step 1): no translation string, menu label or alias
+# On-screen text says Kaizian: no translation string, menu label or alias
 # names Omarchy, in any language.
 none "on-screen text never says Omarchy" "$(python3 -I - "$tree" <<'PY'
 import json, re, sys
@@ -326,20 +329,21 @@ want "the outer snapshot guard" "$(KAIZIAN_SNAPPER_OUTER=1 bash -x files/apt-sna
 grep -q '/etc/kaizian/image' chroot/system.sh || findings+="system_seal writes no /etc/kaizian/image"$'\n'
 none "kaizian-channel and the snapshot guard keep the contract" "${findings%$'\n'}"
 
-# ---- 7. The Settings app (after both Phase 2 branches are merged) -----------------------------------------
+# ---- 7. The Settings app ----------------------------------------------------------------------------------
 if ((settings)); then
     # icon_previews.py runs nothing: its omarchy-*/kaizian-* words are icon names.
     findings=$(grep -rnoP --exclude=icon_previews.py '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
         while IFS=: read -r f n c; do
             [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c || -e files/$c || -e apps/settings/$c || -e $tree/bin/kaizian${c#omarchy} ]] && continue
             # Only where a command stands; the rest are ids, files, layer namespaces and package names.
-            sed -n "${n}p" "$f" | grep -qv 'WlrLayershell\.namespace' &&
-                sed -n "${n}p" "$f" | grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" && echo "$f:$n: $c"
+            line_text=$(sed -n "${n}p" "$f")
+            grep -qv 'WlrLayershell\.namespace' <<< "$line_text" &&
+                grep -qP "(capture\w*|run|exec|command|terminal|\\\$\(|[\"'\[;&|]|then|do)\s*[\"']?$c\b" <<< "$line_text" && echo "$f:$n: $c"
         done)
     none "Settings: every command it calls exists" "$findings"
 fi
 
-# ---- 8. The Omarchy and Arch ratchet (roadmap 2A) ---------------------------------------------------------
+# ---- 8. The Omarchy and Arch ratchet ----------------------------------------------------------------------
 # Per folder, counts may only go down: Omarchy mentions, paths named omarchy, and pacman/yay/makepkg/
 # mkinitcpio words, against tests/omarchy-baseline.tsv. NOTICE, the roadmap and the compatibility
 # shim (compat/) are exempt. Only for this repo, not an installed --tree.
@@ -361,11 +365,11 @@ if [[ $tree == "$REPO/base" ]]; then
     fi
 fi
 
-# ---- 9. No dependency on Omarchy's servers or repositories (roadmap 2H) -----------------------------------
+# ---- 9. No dependency on Omarchy's servers or repositories ------------------------------------------------
 # Nothing Kaizian runs or builds may fetch from or call an Omarchy host or repository: omarchy.org and its
 # subdomains, any https://...omarchy.<tld>, omacom.io, and GitHub's omacom, omacom-io and basecamp
 # accounts, also as a quoted "owner/repo" (what plugin managers such as lazy.nvim fetch). Credits are fine where nothing runs them: Markdown, NOTICE, the roadmap and comment lines.
-# url_pending lists what 2H still has to replace, as "file|text on the line"; an entry nothing matches
+# url_pending lists what still has to be replaced, as "file|text on the line"; an entry nothing matches
 # any more fails too, so the list only shrinks. Only for this repo, not an installed --tree.
 url_pattern='([a-z0-9-]+\.)*omarchy\.org|https?://([a-z0-9-]+\.)*omarchy\.[a-z]+|omacom\.io|github(usercontent)?\.com/(omacom|omacom-io|basecamp)/|["'"'"'](omacom|omacom-io|basecamp)/[A-Za-z0-9_.-]+["'"'"']'
 url_pending=(
@@ -383,26 +387,27 @@ if [[ $tree == "$REPO/base" ]]; then
         ((ok)) || findings+="$hit"$'\n'
     done <<< "$hits"
     for entry in "${url_pending[@]}"; do
-        grep -qF -- "${entry%%|*}:" <<< "$hits" && grep -F -- "${entry%%|*}:" <<< "$hits" | grep -qF -- "${entry#*|}" || unused+="$entry"$'\n'
+        grep -qF -- "${entry%%|*}:" <<< "$hits" && grep -qF -- "${entry#*|}" < <(grep -F -- "${entry%%|*}:" <<< "$hits") || unused+="$entry"$'\n'
     done
     none "no Omarchy hosts or repositories outside the 2H list" "${findings%$'\n'}"
     none "the 2H list names only what is still there (remove done entries)" "${unused%$'\n'}"
 fi
 
-# 2G walk findings kept fixed (only for this repo, not an installed --tree):
+# Walk findings kept fixed (only for this repo, not an installed --tree):
 # - Reset Shell and `kaizian bar defaults` read the shipped shell.json, so it must be the bar a new
-#   install has (Buoybar, runner, dock, Theme Sync, the lock screen), and the install's
+#   install has (the bar, runner, dock, Theme Sync, the lock screen), and the install's
 #   defaults_shell_json, which merges from it, must leave it as it is.
 # - A third-party bar's widget snapshot passed as createObject's initial properties loses its
 #   Component references (a bar switched to while the shell ran had no built-in widgets).
 if [[ $tree == "$REPO/base" ]]; then
     sj=$REPO/base/config/kaizian/shell.json findings=""
-    [[ $(jq -r '.bar.id' "$sj") == io.github.nobledoodle.buoybar ]] || findings+="bar.id is not the Buoybar"$'\n'
-    for p in org.kaizian.runner org.kaizian.dock org.kaizian.chroma org.kaizian.lockscreen; do
+    [[ $(jq -r '.bar.id' "$sj") == kaizian.bar ]] || findings+="bar.id is not kaizian.bar"$'\n'
+    for p in org.kaizian.runner org.kaizian.dock org.kaizian.theme-sync org.kaizian.lockscreen; do
         jq -e --arg p "$p" 'any(.plugins[]?; .id == $p)' "$sj" >/dev/null || findings+="plugins[] lacks $p"$'\n'
     done
     sjtmp=$(mktemp)
     cp "$sj" "$sjtmp"
+    # shellcheck disable=SC1090,SC2034  # KAIZIAN is read by the function sourced here
     (KAIZIAN=$REPO/base; source <(sed -n '/^defaults_shell_json() {/,/^}/p' "$REPO/chroot/defaults.sh"); defaults_shell_json "$sjtmp")
     cmp -s <(jq -S . "$sj") <(jq -S . "$sjtmp") || findings+="chroot/defaults.sh's defaults_shell_json changes the shipped shell.json"$'\n'
     rm -f "$sjtmp"

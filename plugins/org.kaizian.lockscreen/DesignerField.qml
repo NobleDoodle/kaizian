@@ -3,7 +3,6 @@ import qs.Commons
 import qs.Commons as Commons
 import "designs"
 import "Designer.js" as D
-import "ExplorerStrings.js" as UiText
 
 // One row in the designer's inspector. The kind's field list (Designer.js)
 // says which type to draw; every one of them reports back through edited().
@@ -11,8 +10,8 @@ Item {
   id: field
 
   property string label: ""
-  property string language: "en"
-  function tr(text) { return UiText.tr(field.language, text) }
+  property var strings: null
+  function tr(text) { return field.strings ? field.strings.tr(text) : String(text) }
   property string type: "text"
   property var value: null
   property var options: []

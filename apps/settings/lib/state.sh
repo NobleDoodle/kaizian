@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ------------------------------------------------------------------- state
 
@@ -132,13 +132,6 @@ BAR_STATE_JQ='{
     align: (if $cfg.menu.align == "bar" then "bar" else "button" end),
     superKey: $superKey
   },
-  # The gear absent from the bar has no entry, and reads as every default.
-  gear: ([ ($cfg.bar.layout // {})[][]? | select(.id == "org.kaizian.settings") ]
-    | (first // {}) | {
-      activeSwitchCount: (.showActiveSwitchCount != false),
-      networkWarning: (.showNetworkWarning != false),
-      batteryWarnings: (.showBatteryWarnings != false)
-    }),
   # Workspaces (kaizian.msn-ctrl): the switches of Alt-Tab are keys of its layout entry. Off the
   # bar it has no entry, so they have nowhere to be kept.
   workspaces: ([ ($cfg.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl") ]
@@ -213,9 +206,7 @@ state_slice() {
     compose) jq -cn --argjson v "$(compose_entries)" '{ compose: $v }' ;;
     plugins) jq -cn --argjson v "$(plugins_state)" '{ plugins: $v }' ;;
     pluginUpdates) jq -cn --argjson v "$(plugin_updates_cache)" '{ pluginUpdates: $v }' ;;
-    selfUpdate) jq -cn --argjson v "$(self_update_state)" '{ selfUpdate: $v }' ;;
     agents) jq -cn --argjson v "$(agents_state)" '{ agents: $v }' ;;
-    iconFonts) jq -cn --argjson v "$(icon_font_state)" '{ iconFonts: $v }' ;;
     branding) jq -cn --argjson v "$(branding_state)" '{ branding: $v }' ;;
     systemLayout) jq -cn --argjson v "$(system_layout_state)" '{ systemLayout: $v }' ;;
     datetime) jq -cn --argjson v "$(datetime_state)" '{ datetime: $v }' ;;
@@ -359,13 +350,12 @@ state() {
   # Named slices answer on their own; with nothing named, the whole document.
   if (( $# > 0 )); then state_slices "$@"; return; fi
 
-  local cfg themes fonts theme font nightlight hypr hyprchanged searchindex monitors compose plugins pluginupdates selfupdate agents groups iconfonts datetime herdr textscale workspaces branding systemlayout
+  local cfg themes fonts theme font nightlight hypr hyprchanged searchindex monitors compose plugins pluginupdates agents groups datetime herdr textscale workspaces branding systemlayout
   cfg=$(read_shell_json)
 
   # Before the block, both of them: this is the one part of a state read that
   # writes, and the menu cache is filled here so that every producer inherits
   # it rather than each subshell parsing the menu again and losing it.
-  heal_managed_lua
   menu_entries >/dev/null
 
   par_begin
@@ -381,7 +371,6 @@ state() {
   par_run compose compose_entries
   par_run plugins plugins_state
   par_run pluginupdates plugin_updates_cache
-  par_run selfupdate self_update_state
   par_run agents agents_state
   par_run browser menu_group_state setup.default.browser
   par_run files menu_group_state setup.default.files
@@ -391,7 +380,6 @@ state() {
   par_run image menu_group_state setup.default.image
   par_run dictation dictation_state
   par_run dns menu_group_state setup.network.dns
-  par_run iconfonts icon_font_state
   par_run branding branding_state
   par_run systemlayout system_layout_state
   par_run datetime datetime_state
@@ -421,7 +409,6 @@ state() {
   compose=$(par_get compose '[]')
   plugins=$(par_get plugins '[]')
   pluginupdates=$(par_get pluginupdates '{}')
-  selfupdate=$(par_get selfupdate '{}')
   agents=$(par_get agents null)
   groups=$(jq -cn \
     --argjson browser "$(par_get browser '{}')" \
@@ -433,7 +420,6 @@ state() {
     --argjson dictation "$(par_get dictation '{}')" \
     --argjson dns "$(par_get dns '{}')" \
     '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, media: $media, image: $image, dictation: $dictation, dns: $dns }')
-  iconfonts=$(par_get iconfonts '{}')
   branding=$(par_get branding '{}')
   systemlayout=$(par_get systemlayout '{}')
   datetime=$(par_get datetime '{}')
@@ -493,9 +479,7 @@ state() {
     --argjson compose "${compose:-[]}" \
     --argjson plugins "${plugins:-[]}" \
     --argjson pluginUpdates "${pluginupdates:-{\}}" \
-    --argjson selfUpdate "${selfupdate:-{\}}" \
     --argjson agents "${agents:-null}" \
-    --argjson iconFonts "${iconfonts:-{\}}" \
     --argjson branding "${branding:-{\}}" \
     --argjson systemLayout "${systemlayout:-{\}}" \
     --argjson datetime "${datetime:-{\}}" \
@@ -532,7 +516,6 @@ state() {
       compose: $compose,
       plugins: $plugins,
       pluginUpdates: $pluginUpdates,
-      selfUpdate: $selfUpdate,
       agents: $agents,
       groups: $groups,
       datetime: $datetime,
@@ -545,7 +528,6 @@ state() {
       devices: $devices,
       power: $power,
       audio: $audio,
-      iconFonts: $iconFonts,
       branding: $branding,
       systemLayout: $systemLayout
     }'

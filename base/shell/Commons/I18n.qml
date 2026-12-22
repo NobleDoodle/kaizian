@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import "Plural.js" as Plural
 import "Numbers.js" as Numbers
+import "Catalog.js" as Catalog
 
 // Display-language strings for the shell. The selected code lives in
 // ~/.config/kaizian/language (kaizian-language owns it); a missing file
@@ -19,8 +20,8 @@ QtObject {
   readonly property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
 
-  readonly property string language: languageCode(languageFile.text)
-  readonly property var localeSettings: parseCatalog(registryFile.text)[root.language] || ({})
+  readonly property string language: Catalog.languageCode(languageFile.text)
+  readonly property var localeSettings: Catalog.parse(registryFile.text)[root.language] || ({})
   readonly property string formatLocale: localeSettings.formatLocale || "en-US"
   // From the registry: how numbers are written and which way text runs.
   readonly property string decimal: localeSettings.decimal || "."
@@ -29,8 +30,8 @@ QtObject {
 
   // Reading text loads the catalog on the first lookup. These bindings
   // also rebuild the maps when a watched catalog changes.
-  readonly property var englishStrings: parseCatalog(englishCatalogFile.text)
-  readonly property var languageStrings: parseCatalog(languageCatalogFile.text)
+  readonly property var englishStrings: Catalog.parse(englishCatalogFile.text)
+  readonly property var languageStrings: Catalog.parse(languageCatalogFile.text)
   readonly property var strings: {
     var merged = ({})
     for (var k in root.englishStrings) merged[k] = root.englishStrings[k]
@@ -42,10 +43,7 @@ QtObject {
   // as their English text: for a key the catalogs do not carry, they keep
   // sensible English instead of a raw key.
   function t(key, fallback) {
-    var value = root.strings[key]
-    if (value && typeof value === "object") value = value.other
-    if (typeof value === "string" && value.length > 0) return value
-    return fallback !== undefined ? fallback : key
+    return Catalog.lookup(root.strings, key, fallback)
   }
 
   // The form of a plural entry for count, by the language's plural rules
@@ -64,20 +62,7 @@ QtObject {
     return Numbers.format(value, decimals, root.decimal, root.zeroDigit)
   }
 
-  function parseCatalog(raw) {
-    try {
-      var parsed = JSON.parse(raw || "{}")
-      return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : ({})
-    } catch (e) {
-      return ({})
-    }
-  }
 
-  function languageCode(raw) {
-    var code = String(raw || "").trim()
-    if (!/^[a-z]{2,3}(-[A-Za-z]{2})?$/.test(code)) code = "en"
-    return code
-  }
 
   // The catalogs are small local files, read synchronously (WatchedFile) so
   // the first binding to call t() already gets the string rather than the raw key.

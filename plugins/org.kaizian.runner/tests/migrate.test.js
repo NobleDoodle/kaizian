@@ -74,23 +74,19 @@ test("a new settings file gets Kaizian's defaults", () => {
   assert.equal(r.doc.schemaVersion, Schema.settingsMigrations.length)
   assert.deepEqual(r.doc.general, {
     windowMode: "expanded",
-    showFavoritesInCompactMode: true,
-    windowPresentationMode: "mouse-screen",
-    popToRootTimeout: 90,
     escapeKeyBehavior: "pop-back-or-close",
     navigationBindings: "emacs",
     rootSearchSensitivity: "medium",
     webSearch: "duckduckgo",
     uiZoom: 1.1,
-    animationSpeed: 1,
-    theme: "kaizian"
+    animationSpeed: 1
   })
   assert.deepEqual(r.doc.general, Schema.generalDefaults)
   assert.notEqual(r.doc.general, Schema.generalDefaults, "the document has its own copy")
   assert.deepEqual(r.doc.commands, {})
 })
 
-test("existing settings keep their values", () => {
+test("existing settings keep their values, and lose the ones nothing reads", () => {
   // As version 1 wrote it, before animationSpeed and webSearch.
   const general = {
     windowMode: "expanded", showFavoritesInCompactMode: true, windowPresentationMode: "mouse-screen",
@@ -98,7 +94,10 @@ test("existing settings keep their values", () => {
     rootSearchSensitivity: "medium", uiZoom: 1, theme: "kaizian"
   }
   const upgraded = Migrate.migrate({ general, commands: {}, schemaVersion: 1 }, Schema.settingsMigrations, 1).doc
-  assert.deepEqual(upgraded.general, { ...general, animationSpeed: 1, webSearch: "google" })
+  assert.deepEqual(upgraded.general, {
+    windowMode: "expanded", escapeKeyBehavior: "pop-back-or-close", navigationBindings: "emacs",
+    rootSearchSensitivity: "medium", uiZoom: 1, animationSpeed: 1, webSearch: "google"
+  })
   const again = Migrate.migrate(upgraded, Schema.settingsMigrations, 2)
   assert.equal(again.changed, false)
   assert.deepEqual(again.doc, upgraded)
@@ -119,4 +118,12 @@ test("config rejects out-of-range calculator values and unknown choices", () => 
   assert.equal(c.clockFormat, "24h")
   assert.equal(Schema.withConfigDefaults({ clockFormat: "36h" }).clockFormat, "auto")
   assert.deepEqual(Schema.generalChoices.navigationBindings, ["emacs", "vim-motions"])
+})
+
+test("the calculator makes no network request unless currency rates are turned on", () => {
+  assert.equal(Schema.configDefaults.currencyRates, false)
+  assert.equal(Schema.withConfigDefaults(null).currencyRates, false)
+  assert.equal(Schema.withConfigDefaults({ currencyRates: true }).currencyRates, true)
+  const data = require("node:fs").readFileSync(require("node:path").join(__dirname, "../services/CalculatorData.qml"), "utf8")
+  assert.match(data, /property bool ratesEnabled: false/)
 })

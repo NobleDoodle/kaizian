@@ -6,6 +6,9 @@
 
 set -e
 
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 if (( $# == 0 )); then
   mapfile -t cores < <(kaizian-games-retro-cores)
 
@@ -49,30 +52,6 @@ fi
 core_path=$(realpath -- "$core_path")
 game_path=$(realpath -- "$game_path")
 
-desktop_string_escape() {
-  local value="$1"
-
-  value=${value//\\/\\\\}
-  value=${value//$'\t'/\\t}
-  value=${value//$'\r'/\\r}
-  value=${value//$'\n'/\\n}
-  [[ $value == " "* ]] && value="\\s${value# }"
-
-  printf '%s' "$value"
-}
-
-desktop_exec_arg() {
-  local value="$1"
-
-  value=${value//\\/\\\\}
-  value=${value//\"/\\\"}
-  value=${value//\`/\\\`}
-  value=${value//\$/\\\$}
-  value=${value//%/%%}
-
-  printf '"%s"' "$value"
-}
-
 game_name=$(printf '%s' "${game_path##*/}" | sed 's/\.[^.]*$//; s/[[:space:]]*([^)]*)//g; s/[[:space:]]\+/ /g; s/^ //; s/ $//' | perl -Mopen=locale -pe 's/(^|[[:space:]])([^[:space:]])/$1\U$2/g')
 [[ -n $game_name ]] || game_name="${game_path##*/}"
 desktop_name="$game_name"
@@ -82,9 +61,9 @@ desktop_dir="$HOME/.local/share/applications"
 desktop_file="$desktop_dir/$desktop_id.desktop"
 mkdir -p "$desktop_dir"
 
-name_field=$(desktop_string_escape "$desktop_name")
-comment_field=$(desktop_string_escape "Play $game_name with RetroArch")
-exec_field=$(desktop_string_escape "retroarch -L $(desktop_exec_arg "$core_path") $(desktop_exec_arg "$game_path")")
+name_field=$(desktop_escape "$desktop_name")
+comment_field=$(desktop_escape "Play $game_name with RetroArch")
+exec_field=$(desktop_escape "retroarch -L $(desktop_exec_arg "$core_path") $(desktop_exec_arg "$game_path")")
 
 cat >"$desktop_file" <<EOF
 [Desktop Entry]

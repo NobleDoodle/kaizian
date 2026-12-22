@@ -97,13 +97,6 @@ if [[ $GLASSY == "true" ]]; then
   # blur protocol.
   glass ghostty.conf '' \
     '' "gtk-custom-css = $KAIZIAN_PATH/default/gtk/glass.css" || status=1
-
-  # Glassy used to give these a see-through background of their own as well,
-  # which doubled up with the window fade. Glassing them with no settings takes
-  # out a block an earlier glassy left in the current theme.
-  for file in alacritty.toml kitty.conf btop.theme; do
-    glass "$file" '' || status=1
-  done
 else
   # When glassy is off, scan all theme files in a single grep rather than
   # forking once per file on every theme switch.

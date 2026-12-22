@@ -3,16 +3,12 @@
 // missing. Existing settings files never take these over their own values.
 var generalDefaults = {
   windowMode: "expanded",
-  showFavoritesInCompactMode: true,
-  windowPresentationMode: "mouse-screen",
-  popToRootTimeout: 90,
   escapeKeyBehavior: "pop-back-or-close",
   navigationBindings: "emacs",
   rootSearchSensitivity: "medium",
   webSearch: "duckduckgo",
   uiZoom: 1.1,
-  animationSpeed: 1,
-  theme: "kaizian"
+  animationSpeed: 1
 }
 
 var settingsMigrations = [
@@ -41,6 +37,22 @@ var settingsMigrations = [
       if (!doc.general || typeof doc.general !== "object") doc.general = {}
       // A new file has it from version 1. A version 2 file was using Google.
       if (doc.general.webSearch === undefined) doc.general.webSearch = "google"
+      return doc
+    }
+  },
+  {
+    version: 4,
+    name: "drop-unread-settings",
+    up: function(doc) {
+      // Kept by earlier files, read by nothing: the launcher always opens at the root,
+      // on the focused screen, follows the Kaizian theme, and compact mode shows no
+      // favorites until you type.
+      if (doc.general && typeof doc.general === "object") {
+        delete doc.general.showFavoritesInCompactMode
+        delete doc.general.windowPresentationMode
+        delete doc.general.popToRootTimeout
+        delete doc.general.theme
+      }
       return doc
     }
   }
@@ -91,9 +103,10 @@ var documents = {
 var configDefaults = {
   logLevel: "info",
   keepVisibleOnFocusLoss: false,
-  // Daily ECB reference rates from frankfurter.dev for currency conversion
-  // (SPEC §8 Calculator). The only network request noblerunner makes. [D]
-  currencyRates: true,
+  // Daily ECB reference rates from frankfurter.dev for currency conversion,
+  // the runner's only network request. Off: the launcher stays offline by
+  // default, and config.json can turn the rates on.
+  currencyRates: false,
   // Superwhisper's glow on the card. It needs a focused toplevel behind the
   // launcher, so it is only used when Superwhisper is installed. [D]
   superwhisperGlow: true,

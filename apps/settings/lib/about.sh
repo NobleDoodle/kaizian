@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # What this machine is. Every line of it is a reading; the page writes nothing
 # except the release channel, which is Kaizian's own command.
@@ -167,7 +167,7 @@ about_cmd() {
     channel) shift
       case ${1:-} in
         stable|test|dev) ;;
-        *) die "usage: omacontrol about channel <stable|test|dev>" ;;
+        *) die "usage: settings-helper about channel <stable|test|dev>" ;;
       esac
       live_refuse channel
       # Changing channel changes what every future update pulls, so it goes
@@ -176,7 +176,7 @@ about_cmd() {
         "kaizian-channel set $1" >/dev/null 2>&1 ;;
     # One block of text, the way a bug report wants it.
     copy) about_text | wl-copy 2>/dev/null || die "could not copy" ;;
-    *) die "usage: omacontrol about state|poll|channel <name>|copy" ;;
+    *) die "usage: settings-helper about state|poll|channel <name>|copy" ;;
   esac
 }
 

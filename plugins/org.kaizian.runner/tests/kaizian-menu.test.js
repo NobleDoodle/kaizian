@@ -4,7 +4,10 @@ const fs = require("node:fs")
 const path = require("node:path")
 const { execFileSync } = require("node:child_process")
 const M = require("../core/KaizianMenu.js")
+const repo = path.join(__dirname, "../../..")
+const MenuModel = require(path.join(repo, "base/shell/plugins/menu/MenuModel.js"))
 
+const parse = text => MenuModel.parseMenuJsonc(text)
 const sample = `{
   // comment line
   "system": {"icon":"x","label":"System","aliases":["power-menu"]},
@@ -16,36 +19,28 @@ const sample = `{
   "trigger.clip": {"label":"Clipboard","action":"kaizian-shell shell summon kaizian.clipboard"},
 }`
 
-test("parses JSONC with comments and trailing commas, inferring kinds and parents", () => {
-  const { items, error } = M.parse(sample)
-  assert.equal(error, "")
-  const byId = Object.fromEntries(items.map((i) => [i.id, i]))
-  assert.equal(byId["system"].kind, "menu")
-  assert.equal(byId["system.lock"].kind, "action")
-  assert.equal(byId["system.lock"].parent, "system")
-  assert.equal(byId["link.to-style"].kind, "link")
-  assert.deepEqual(byId["system"].aliases, ["power-menu"])
+test("the tree infers kinds and parents from the shell's parse", () => {
+  const tree = M.buildTree(MenuModel, parse(sample), [])
+  assert.equal(tree.items["system"].kind, "menu")
+  assert.equal(tree.items["system.lock"].kind, "action")
+  assert.equal(tree.items["system.lock"].parent, "system")
+  assert.equal(tree.items["link.to-style"].kind, "link")
+  assert.deepEqual(tree.items["system"].aliases, ["power-menu"])
 })
 
-test("an unreadable file yields no items and an error", () => {
-  const r = M.parse("{nope")
-  assert.deepEqual(r.items, [])
-  assert.ok(r.error)
-})
-
-test("user items override fields of built-in ones and append new ids", () => {
-  const def = M.parse(sample).items
-  const user = M.parse(`{"system.lock":{"label":"Lock Screen"},"personal":{"label":"Personal"},"personal.notes":{"label":"Notes","action":"obsidian"}}`).items
-  const tree = M.buildTree(def, user)
+test("user items override only the fields they set, and append new ids", () => {
+  const user = parse(`{"system.lock":{"label":"Lock Screen"},"personal":{"label":"Personal"},"personal.notes":{"label":"Notes","action":"obsidian"}}`)
+  const tree = M.buildTree(MenuModel, parse(sample), user)
   assert.equal(tree.items["system.lock"].label, "Lock Screen")
   assert.equal(tree.items["system.lock"].action, "kaizian-system-lock")
+  assert.equal(tree.items["system.lock"].icon, "l")
   assert.equal(tree.items["system.lock"].kind, "action")
   assert.deepEqual(tree.children.root, ["system", "style", "link.to-style", "trigger.clip", "personal"])
   assert.deepEqual(tree.children["personal"], ["personal.notes"])
 })
 
 test("breadcrumbs and visibility follow the parent chain", () => {
-  const tree = M.buildTree(M.parse(sample).items, [])
+  const tree = M.buildTree(MenuModel, parse(sample), [])
   assert.deepEqual(M.breadcrumb(tree, "system.lock"), ["System"])
   assert.deepEqual(M.breadcrumb(tree, "system"), [])
   const guards = { when: { "system": false }, checked: {}, disabled: {} }
@@ -53,15 +48,21 @@ test("breadcrumbs and visibility follow the parent chain", () => {
   assert.equal(M.isVisible(tree, { when: {} }, "system.lock"), true)
 })
 
-test("the guard script runs in bash and reports each guard", () => {
-  const tree = M.buildTree(M.parse(sample).items, [])
-  const script = M.guardScript(tree)
-  const out = execFileSync("bash", ["-c", script], { encoding: "utf8" })
+test("the shell's guard script runs in bash and the runner reads its answers", () => {
+  const tree = M.buildTree(MenuModel, parse(sample), [])
+  const out = execFileSync("bash", ["-c", MenuModel.guardScript(tree.items)], { encoding: "utf8" })
   assert.deepEqual(M.parseGuardOutput(out).when, { "system.suspend": false })
 })
 
+test("translated rows take the catalog's label, and keep the English one as a search term", () => {
+  const translated = MenuModel.applyTranslations(parse(sample), { "system.lock": { label: "Verrouiller" } })
+  const tree = M.buildTree(MenuModel, translated, [])
+  assert.equal(tree.items["system.lock"].label, "Verrouiller")
+  assert.deepEqual(tree.items["system.lock"].searchTerms, ["Lock"])
+})
+
 test("provider output becomes action rows with quoted commands", () => {
-  const rows = M.providerItems("style.font", "fonts", "JetBrains Mono\tJetBrains Mono\tJetBrains Mono\nIt's Font\tIt's Font\tother\n")
+  const rows = M.providerItems(MenuModel, "style.font", "fonts", "JetBrains Mono\tJetBrains Mono\tJetBrains Mono\nIt's Font\tIt's Font\tother\n")
   assert.equal(rows.length, 2)
   assert.equal(rows[0].id, "style.font.jetbrains-mono")
   assert.equal(rows[0].isCurrent, true)
@@ -69,18 +70,18 @@ test("provider output becomes action rows with quoted commands", () => {
   assert.equal(rows[1].parent, "style.font")
 })
 
-test("only a bare summon is run in-process", () => {
-  assert.deepEqual(M.summonAction("kaizian-shell shell summon kaizian.clipboard"), { id: "kaizian.clipboard", payload: "{}" })
-  assert.deepEqual(M.summonAction(`kaizian-shell shell summon kaizian.image-picker '{"source":"themes"}'`), { id: "kaizian.image-picker", payload: '{"source":"themes"}' })
-  assert.equal(M.summonAction("kaizian-shell shell summon x; rm -rf ~"), null)
-})
-
-const shipped = path.join(process.env.KAIZIAN_PATH || "/usr/share/kaizian", "default/kaizian/kaizian-menu.jsonc")
-test("the installed Kaizian menu parses completely", { skip: !fs.existsSync(shipped) }, () => {
-  const r = M.parse(fs.readFileSync(shipped, "utf8"))
-  assert.equal(r.error, "")
-  assert.ok(r.items.length > 300, "expected the full menu, got " + r.items.length)
-  const tree = M.buildTree(r.items, [])
+// The menu Kaizian ships, read by the runner and by the shell's menu: the same rows, in the
+// same menus, with the same guards.
+test("the shipped menu: the runner has the shell menu's rows and guards", () => {
+  const items = parse(fs.readFileSync(path.join(repo, "base/default/kaizian/kaizian-menu.jsonc"), "utf8"))
+  assert.ok(items.length > 300, "expected the full menu, got " + items.length)
+  const tree = M.buildTree(MenuModel, items, [])
+  const shell = MenuModel.mergeMenuSources(items, [])
+  assert.deepEqual(tree.order, shell.itemOrder.filter(id => id !== "root"))
+  for (const id of tree.order) {
+    for (const field of ["parent", "kind", "label", "action", "target", "when", "checked", "disabled", "provider"])
+      assert.equal(tree.items[id][field], shell.items[id][field], id + " " + field)
+  }
+  assert.equal(MenuModel.guardScript(tree.items), MenuModel.guardScript(Object.fromEntries(tree.order.map(id => [id, shell.items[id]]))))
   for (const id of ["apps", "system", "setup", "install", "remove", "update"]) assert.ok(tree.children.root.includes(id), id)
-  assert.ok(tree.children.root.includes("style") || tree.children.root.includes("appearance"))
 })

@@ -120,28 +120,19 @@ QtObject {
     )
   }
 
-  function borderValue(raw, fallbackColor, opacity, legacyGradientRaw) {
+  function borderValue(raw, fallbackColor, opacity) {
     var fallback = cssColor(fallbackColor, opacity)
     var primaryRaw = String(raw || "").replace(/^\s+|\s+$/g, "")
     var primary = resolvedGradient(primaryRaw.length > 0 ? primaryRaw : fallbackColor, fallbackColor, opacity)
     var color = primary.colors.length > 0 ? primary.colors[0] : fallback
     var gradient = primary.enabled ? primary : { colors: [], angle: 0, enabled: false }
 
-    // Backward compatibility for existing configs written during the separate
-    // border-gradient experiment. New configs put solid colors and gradients in
-    // the same border token.
-    if (!gradient.enabled && String(legacyGradientRaw || "").replace(/^\s+|\s+$/g, "").length > 0) {
-      var legacy = resolvedGradient(legacyGradientRaw, color, opacity)
-      if (legacy.enabled) gradient = legacy
-    }
-
     return { color: color, gradient: gradient }
   }
 
   function surfaceSpec(section, token, fallbackColor, fallbackWidth, alphaKey) {
     var opacity = alpha(section, alphaKey || token + "-alpha", 1.0)
-    var legacyGradientRaw = valueOr(section, token === "border" ? ["border-gradient"] : [token + "-gradient", "border-gradient"])
-    var resolved = borderValue(resolveValueRef(value(section, token)), fallbackColor, opacity, legacyGradientRaw)
+    var resolved = borderValue(resolveValueRef(value(section, token)), fallbackColor, opacity)
 
     return {
       color: resolved.color,
@@ -153,16 +144,7 @@ QtObject {
   function hyprlandActiveSpec(fallbackColor, fallbackWidth) {
     var raw = value("hyprland", "active-border")
     var opacity = alpha("hyprland", "active-border-alpha", 1.0)
-
-    // Existing generated themes predate [hyprland] and already keep the active
-    // border under [notifications]. Use it as the compatibility source until
-    // the next theme refresh writes the shared token.
-    if (String(raw).length === 0) {
-      raw = value("notifications", "border")
-      opacity = alpha("notifications", "border-alpha", opacity)
-    }
-
-    var resolved = borderValue(resolveValueRef(raw), fallbackColor, opacity, "")
+    var resolved = borderValue(resolveValueRef(raw), fallbackColor, opacity)
     return {
       color: resolved.color,
       widths: Geometry.parseWidthSpec(value("hyprland", "active-border-width"), fallbackWidth),
@@ -219,8 +201,7 @@ QtObject {
     var resolved = borderValue(
       Style.styleOverrides[prefix + "-border"],
       controlColor(prefix, foreground, accent, urgent),
-      controlAlpha(prefix),
-      Style.styleOverrides[prefix + "-border-gradient"]
+      controlAlpha(prefix)
     )
 
     return { color: resolved.color, widths: controlWidths(prefix), gradient: resolved.gradient }
@@ -231,7 +212,6 @@ QtObject {
     return { color: spec.color, gradient: spec.gradient, widths: Geometry.parseWidthSpec(width, 0) }
   }
 
-  function isNone(spec) { return !spec || Geometry.maxWidth(spec.widths) <= 0 }
   function needsOverlay(spec) { return Geometry.needsOverlay(spec) }
   function canUseNative(spec) { return Geometry.canUseNative(spec) }
   function top(spec) { return spec && spec.widths ? spec.widths.top : 0 }

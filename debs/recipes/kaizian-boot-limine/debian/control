@@ -12,7 +12,6 @@ Architecture: amd64
 Depends: ${misc:Depends}, kaizian-core, btrfs-progs, util-linux
 Recommends: kaizian-snapshots, snapper
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Limine boot for Kaizian
  Limine's EFI binary (a pinned release), the kernel and initramfs hooks that
  keep the Limine menu current, limine-snapper-sync (snapshots as boot
