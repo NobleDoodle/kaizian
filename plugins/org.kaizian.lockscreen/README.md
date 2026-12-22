@@ -45,9 +45,9 @@ in `~/.config/kaizian/shell.json`, with a copy in `~/.config/kaizian/lockscreen.
 ## Sign-in methods
 
 - **Fingerprint**: enroll with `fprintd-enroll`; the lock screen listens as soon as it comes up.
-- **Security key**: install `libpam-u2f`, enroll a key, then run `bash extras/setup-fido2.sh`
-  from this folder. It writes `/etc/pam.d/kaizian-lock-fido2`, the only part that needs root;
-  `--remove` takes it out again.
+- **Security key**: Setup > Security > Fido2 in the Kaizian menu (`kaizian-setup-security-fido2`)
+  enrolls a key and writes `/etc/pam.d/kaizian-lock-fido2`; Remove > Security > Fido2 takes it out
+  again.
 
 ## Boot screen
 

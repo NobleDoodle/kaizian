@@ -137,7 +137,7 @@ fi
 if [[ -f /etc/pam.d/kaizian-lock-fido2 ]]; then
   ok "security key (/etc/pam.d/kaizian-lock-fido2)"
 else
-  warn "no security key service; bash $HERE/extras/setup-fido2.sh adds one after enrolling a key"
+  warn "no security key service; Setup > Security > Fido2 (kaizian-setup-security-fido2) enrolls a key and adds it"
 fi
 
 if command -v fprintd-list >/dev/null 2>&1; then

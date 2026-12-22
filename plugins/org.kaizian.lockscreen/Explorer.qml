@@ -999,9 +999,8 @@ Item {
 
   readonly property bool twelveHour: service && service.twelveHour !== undefined ? service.twelveHour : false
 
-  // Security-key unlock. The row only appears once the PAM side is in place
-  // (extras/setup-fido2.sh); the toggle decides whether the lock screen uses
-  // it, and never touches PAM itself.
+  // Security-key unlock, once the PAM side is in place (Setup > Security >
+  // Fido2, kaizian-setup-security-fido2); turning it off never touches PAM.
   readonly property bool fido2Installed: service && service.fido2Installed === true
   readonly property bool fido2Enabled: service && service.fido2Enabled !== undefined ? service.fido2Enabled : true
 
