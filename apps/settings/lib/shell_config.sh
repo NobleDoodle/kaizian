@@ -67,34 +67,38 @@ bar_check_at() {
 }
 
 # Moving a widget to another section, or one place within its own, addressed by
-# place. The object moves whole, settings and all.
+# place: kaizian-bar moves it through the shell, settings and all, as it does for
+# the menu and the command line. The shell checks the place still holds that
+# widget.
+bar_move_place() { # <id> <from-section> <from-index> <section> <index>
+  local error
+  error=$(kaizian-bar move "$1" --from-section "$2" --from-index "$3" --section "$4" --index "$5" 2>&1 >/dev/null) \
+    && return 0
+  error=${error%%$'\n'*}
+  error=${error#kaizian-bar: }
+  die "${error:-the bar did not answer}"
+}
+
 bar_move_at() {
-  local section=$1 index=$2 target=$3 id=${4:-}
+  local section=$1 index=$2 target=$3 id=${4:-} length
   bar_check_at "$section" "$index" "$id"
   bar_check_section "$target"
   [[ $section == "$target" ]] && return 0
-
-  edit_shell_json --arg s "$section" --argjson i "$index" --arg t "$target" '
-    .bar.layout[$s][$i] as $widget
-    | .bar.layout[$s] = (.bar.layout[$s] | del(.[$i]))
-    | .bar.layout[$t] = ((.bar.layout[$t] // []) + [$widget])'
+  length=$(read_shell_json | jq -r --arg t "$target" '(.bar.layout[$t] // []) | length')
+  bar_move_place "$(bar_entry_id_at "$section" "$index")" "$section" "$index" "$target" "${length:-0}"
 }
 
 bar_shift_at() {
-  local section=$1 index=$2 direction=$3 id=${4:-}
+  local section=$1 index=$2 direction=$3 id=${4:-} to length
   bar_check_at "$section" "$index" "$id"
   case $direction in
-    up | down) ;;
+    up) to=$((index - 1)) ;;
+    down) to=$((index + 1)) ;;
     *) die "expected up or down" ;;
   esac
-
-  edit_shell_json --arg s "$section" --argjson i "$index" --arg d "$direction" '
-    (.bar.layout[$s] // []) as $list
-    | ($i + (if $d == "up" then -1 else 1 end)) as $to
-    | if $to < 0 or $to >= ($list | length) then .
-      else .bar.layout[$s] = ($list | .[$i] as $moved | .[$to] as $displaced
-                                    | .[$i] = $displaced | .[$to] = $moved)
-      end'
+  length=$(read_shell_json | jq -r --arg s "$section" '(.bar.layout[$s] // []) | length')
+  ((to >= 0 && to < ${length:-0})) || return 0
+  bar_move_place "$(bar_entry_id_at "$section" "$index")" "$section" "$index" "$section" "$to"
 }
 
 # ------------------------------------------------------------- the spacer

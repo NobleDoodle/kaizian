@@ -481,6 +481,24 @@ is "read with no key of the caller's" false "$(lib_run 'setting_current_prefixed
 is "read under a caller's other key" false "$(lib_run 'key=edges; setting_current_prefixed zones:reflow')"
 echo '{}' >"$zj"
 
+echo "== Bar: a widget moved by place goes through kaizian-bar move"
+sj="$T/home/.config/kaizian/shell.json"; cp "$sj" "$T/shell.keep" 2>/dev/null || echo '{}' >"$T/shell.keep"
+echo '{"bar":{"layout":{"left":[{"id":"kaizian.menu"},{"id":"kaizian.spacer","width":8},{"id":"kaizian.spacer","width":20}],"center":[{"id":"kaizian.clock"}],"right":[{"id":"kaizian.tray"},{"id":"kaizian.battery"}]}}}' >"$sj"
+stub kaizian-bar 'echo "$*" >>'"'$T/bar-calls'"
+om bar move-at left 2 right kaizian.spacer
+om bar shift-at left 2 up kaizian.spacer
+om bar shift-at left 1 down
+om bar shift-at left 0 up kaizian.menu
+om bar shift-at left 2 down kaizian.spacer
+is "to the end of another section; one place up or down, by place (the second of two spacers); not past either end" \
+  "move kaizian.spacer --from-section left --from-index 2 --section right --index 2|move kaizian.spacer --from-section left --from-index 2 --section left --index 1|move kaizian.spacer --from-section left --from-index 1 --section left --index 2" \
+  "$(paste -sd'|' "$T/bar-calls")"
+rm -f "$T/bar-calls"; om bar move-at left 1 right kaizian.clock 2>/dev/null; rc=$?
+is "a place that holds another widget than the page thought: refused, nothing moved" "1 " "$rc $(cat "$T/bar-calls" 2>/dev/null)"
+stub kaizian-bar 'echo "kaizian-bar: the tray cannot go in its own drawer" >&2; exit 1'
+is "kaizian-bar's refusal, in its words" "kaizian-settings: the tray cannot go in its own drawer" "$(om bar move-at right 0 center kaizian.tray 2>&1 >/dev/null)"
+rm -f "$T/bin/kaizian-bar" "$T/bar-calls"; cp "$T/shell.keep" "$sj"
+
 echo "== Bar look: transparent, gradient or solid, read from shell.json and set through kaizian bar"
 sj="$T/home/.config/kaizian/shell.json"
 echo '{"bar":{"background":"none"},"appearance":{"gradient":true}}' >"$sj"
