@@ -9,7 +9,6 @@ SHELL_JSON="${KAIZIAN_SHELL_JSON:-$HOME_DIR/.config/kaizian/shell.json}"
 STORE="${OMACONTROL_STORE:-$HOME_DIR/.config/kaizian/omacontrol.json}"
 HYPR_DIR="${OMACONTROL_HYPR_DIR:-$HOME_DIR/.config/hypr}"
 MANAGED_LUA="$HYPR_DIR/omacontrol.lua"
-MANAGED_CONF="$HYPR_DIR/omacontrol.conf"
 XCOMPOSE="${OMACONTROL_XCOMPOSE:-$HOME_DIR/.XCompose}"
 
 MANAGED_MARKER="omacontrol:managed"

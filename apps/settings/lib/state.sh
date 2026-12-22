@@ -357,7 +357,6 @@ state() {
   # Before the block, both of them: this is the one part of a state read that
   # writes, and the menu cache is filled here so that every producer inherits
   # it rather than each subshell parsing the menu again and losing it.
-  heal_managed_lua
   menu_entries >/dev/null
 
   par_begin

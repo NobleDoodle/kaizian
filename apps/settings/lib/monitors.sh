@@ -20,9 +20,8 @@
 # 4K desktop panel handed the laptop dock's scale the moment it was plugged in.
 #
 # So a display is keyed by what it says about itself. Hyprland matches monitor
-# rules on `desc:<description>` as well as on connector name, which is what the
-# hand-written `monitor = desc:Dell Inc. DELL U2724D 1A2B3C4, ...` lines in a
-# .conf setup have always used. A key here is therefore:
+# rules on `desc:<description>` as well as on connector name. A key here is
+# therefore:
 #
 #   desc:Dell Inc. DELL U2724D 1A2B3C4   — a display with an EDID description
 #   DP-2                                  — the fallback, for a display that
@@ -33,64 +32,6 @@
 # kept alongside it for the page to show, and for the one place that still has
 # to speak connectors: see monitor_lua_scale.
 MONITOR_NAME_RE='^[A-Za-z][A-Za-z0-9]*(-[A-Za-z0-9]+)+$'
-
-MONITOR_SCHEMA=3
-
-# What an earlier version of this page wrote down.
-#
-# Schema 2: it recorded a scale and the mode it read off the display, then
-# applied both with `hyprctl keyword monitor` — which does nothing on a Lua
-# config. So every entry it left is a setting that never took effect: this
-# machine's store asked for scale 1.80 while both displays ran at 1.6. Now that
-# these entries are rendered into the managed file, keeping them would apply
-# years-old fiction to someone's screens on the next reload. They are dropped
-# once instead, and the page starts from what the displays are actually doing.
-#
-# Schema 3: entries were keyed by connector name. Those are re-keyed to the
-# description of whatever is in that connector now — the best guess there is,
-# and the same one the user was making when they set it.
-monitor_migrate() {
-  local schema
-  schema=$(jq -r '(.monitorsSchema // 0)' <<<"$(read_store)")
-  [[ $schema =~ ^[0-9]+$ ]] || schema=0
-  ((schema >= MONITOR_SCHEMA)) && return 0
-
-  # On a .conf setup the keyword worked, so those entries are real settings and
-  # not fiction — they are kept, and only the flag is written.
-  if ((schema < 2)) && [[ -f $HYPR_DIR/hyprland.lua ]]; then
-    edit_store '.monitors = {}
-      | if .written then .written |= with_entries(select(.key | startswith("monitor:") | not)) else . end'
-  fi
-
-  ((schema < 3)) && monitor_rekey_to_description
-
-  edit_store '.monitorsSchema = $v' --argjson v "$MONITOR_SCHEMA"
-}
-
-# Connector name → description key, for everything already written down. Only
-# the displays plugged in right now can be re-keyed: nothing else says what was
-# ever in that socket. An entry for a display that is not here keeps its
-# connector key and goes on working as one.
-monitor_rekey_to_description() {
-  local map
-  map=$(jq -c '
-    map(select(.key != .name)) | map({ (.name): .key }) | add // {}' <<<"$(monitor_live)")
-  [[ -z $map || $map == "{}" ]] && return 0
-
-  edit_store '
-    def rekey($k): $map[$k] // $k;
-    .monitors = ((.monitors // {}) | with_entries(.key |= rekey(.)))
-    | if .written then
-        .written |= with_entries(
-          if (.key | startswith("monitor:")) then
-            ((.key | ltrimstr("monitor:")) | split(":")) as $parts
-            | if ($parts | length) >= 2
-              then .key = "monitor:" + rekey($parts[:-1] | join(":")) + ":" + $parts[-1]
-              else .key = "monitor:" + rekey($parts | join(":"))
-              end
-          else . end)
-      else . end' --argjson map "$map"
-}
 
 # What Hyprland reports, including the displays it knows about but has turned
 # off. Modes arrive as "3840x2160@60.00Hz" and go back as "3840x2160@60.00",
@@ -254,7 +195,6 @@ monitor_config_settings() {
 # calling it the display's name. `label` is what to put on the group, since
 # "desc:Dell Inc. DELL U2724D 1A2B3C4" is an identity and not a title.
 monitor_state() {
-  monitor_migrate
   jq -c -n \
     --argjson live "$(monitor_live)" \
     --argjson stored "$(jq -c '.monitors // {}' <<<"$(read_store)")" \
@@ -432,7 +372,6 @@ monitor_mode_supported() {
 monitor_set() {
   local name=$1 field=$2 value=$3 json
   [[ -n $name ]] || die "no display given"
-  monitor_migrate
   # Whatever the caller named the display, the store speaks keys: a rule filed
   # under DP-2 would be handed to the next screen in that socket.
   name=$(monitor_key "$name")
@@ -648,8 +587,7 @@ monitor_internal_power() {
 }
 
 # Their toggles are Lua files loaded by a require in `hyprland.lua`. Where that
-# require is not there — a setup still on `.conf`, or a config that dropped it
-# — the toggle would write a file nothing reads, which is a switch that does
+# require is not there — a config that dropped it — the toggle would write a file nothing reads, which is a switch that does
 # nothing and says nothing about why. Our own rule goes in instead.
 monitor_toggles_loaded() {
   command -v kaizian-hyprland-monitor-internal >/dev/null 2>&1 || return 1
