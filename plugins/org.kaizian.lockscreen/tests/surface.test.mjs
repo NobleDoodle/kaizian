@@ -53,7 +53,7 @@ const LOCK_IPC = `
   favorites toggleFavorite wallpaperBlur setWallpaperBlur reduceMotion setReduceMotion fieldItems
   setFieldItem language setLanguage size setSize wallpaperDim setWallpaperDim wakeGrace setWakeGrace
   faceStart setFaceStart boot setBoot useBoot setBootResync bootRotation toggleBootRotation
-  enableBootRotation removeBootRotationHelper setBootClipSeconds bootShutdown setBootShutdown
+  enableBootRotation setBootClipSeconds bootShutdown setBootShutdown
   bootClock setBootClock previewDesign monitors inputMonitor setInputMonitor unlockAnimation
   setUnlockAnimation setUnlockDuration previewUnlock previewType previewFail customize editDesign
   reloadDesigns rescanDesigns rescanComponents components avatar setAvatar clearAvatar resetAvatar

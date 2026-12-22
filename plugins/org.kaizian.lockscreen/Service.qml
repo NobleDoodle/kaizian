@@ -2774,15 +2774,6 @@ echo "$out"
     return []
   }
   readonly property var bootRotation: bootRotationOverride !== null ? bootRotationOverride : configuredBootRotation
-  // Earlier versions could install a root path unit that applied the next
-  // theme without asking; a theme picks the plugin Plymouth loads as root,
-  // so that is passwordless root for anything running as the account. An
-  // update cannot take root files away by itself, so the first start that
-  // finds one asks to remove it (one polkit prompt, explained in a
-  // notification first) -- never while the screen is locked, where the
-  // dialog cannot show, and again at every start until it is gone.
-  property bool bootRotateHelperInstalled: false
-  property bool bootRotateRemovalAsked: false
   property string bootRotateNext: ""
 
   function toggleBootRotation(id) {
@@ -2835,52 +2826,6 @@ echo "$out"
     setBoot("rotate")
   }
 
-  function askBootRotationHelperRemoval() {
-    if (!bootRotateHelperInstalled || bootRotateRemovalAsked || locked || lockRequested) return
-    bootRotateRemovalAsked = true
-    logEvent("boot-rotate-helper-removal: asking")
-    Quickshell.execDetached(["notify-send", "-a", "Lockscreen Settings", "Removing an old boot screen helper",
-      "An earlier version installed a background service that could change the boot screen as root without asking. "
-      + "Enter your password to remove it."])
-    removeBootRotationHelper()
-  }
-
-  function removeBootRotationHelper() {
-    if (bootRotateRemoveProc.running) return false
-    bootRotateRemoveProc.command = Bounded.run(["pkexec", "bash", pluginDir + "/plymouth/rotate-setup.sh", "remove"], { deadline: 600, cap: 65536 })
-    bootRotateRemoveProc.running = true
-    return true
-  }
-
-  Process {
-    id: bootRotateRemoveProc
-    stdout: StdioCollector { }
-    stderr: StdioCollector { }
-    onExited: function(exitCode) {
-      root.logEvent(exitCode === 0 ? "boot-rotate-helper-removed" : "boot-rotate-helper-remove-failed=" + exitCode)
-      if (exitCode !== 0)
-        Quickshell.execDetached(["notify-send", "-a", "Lockscreen Settings", "The old boot screen helper is still installed",
-          "It will be asked for again at the next start, or run: kaizian-shell lock removeBootRotationHelper"])
-      bootRotateCheckProc.running = true
-    }
-  }
-
-  Process {
-    id: bootRotateCheckProc
-    // Any piece of it: the path unit, its service or the helper script.
-    command: Bounded.run(["bash", "-c", "for f in /etc/systemd/system/kaizian-lockscreen-boot.path /etc/systemd/system/kaizian-lockscreen-boot.service /usr/local/lib/kaizian-lockscreen-rotate.sh; do [ -e \"$f\" ] && { echo yes; exit; }; done; echo no"], { deadline: 10, cap: 65536 })
-    stdout: StdioCollector {
-      id: bootRotateCheckOut
-      waitForEnd: true
-      onStreamFinished: {
-        root.bootRotateHelperInstalled = String(bootRotateCheckOut.text || "").trim() === "yes"
-        if (root.bootRotateHelperInstalled) {
-          root.logEvent("boot-rotate-helper-present")
-          root.askBootRotationHelperRemoval()
-        }
-      }
-    }
-  }
 
   // Advance at most once per boot: the stamp file keeps the boot id, so
   // shell restarts inside the same boot leave the rotation alone.
@@ -2920,7 +2865,6 @@ echo "$out"
     onTriggered: {
       root.bootResyncArmed = true
       root.refreshBootLists()
-      bootRotateCheckProc.running = true
       // The resync runs after the rotation so one that just advanced
       // satisfies it.
       root.maybeRotateBoot()
@@ -3476,8 +3420,6 @@ echo "$out"
     // all while motion is reduced.
     if (hadClip) commitClipWallpaper()
     else if (!motionReduced) playSting()
-    // Asked for while the screen was locked: now the dialog can show.
-    Qt.callLater(askBootRotationHelperRemoval)
   }
 
   function cancelUnlockAnimation() {
@@ -4982,7 +4924,6 @@ echo "$out"
       function deleteBootItem(id) { return root.deleteBootItem(id) }
       function toggleBootRotation(id) { return root.toggleBootRotation(id) }
       function enableBootRotation() { return root.enableBootRotation() }
-      function removeBootRotationHelper() { return root.removeBootRotationHelper() }
       function openFullExplorer(tab, select) { return root.openExplorerApp({ tab: String(tab || ""), select: String(select || "") }) }
       function showSidePanel(select) { return root.showSidePanel(select) }
     }
@@ -5458,13 +5399,6 @@ echo "$out"
     function enableBootRotation(): string {
       root.enableBootRotation()
       return "ok"
-    }
-
-    // Takes out the passwordless rotation helper earlier versions installed
-    // (one polkit prompt); "absent" when there is none.
-    function removeBootRotationHelper(): string {
-      if (!root.bootRotateHelperInstalled) return "absent"
-      return root.removeBootRotationHelper() ? "ok" : "busy"
     }
 
     function setBootClipSeconds(value: string): string {
