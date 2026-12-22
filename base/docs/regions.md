@@ -33,8 +33,8 @@ Debian's own apt sources are never changed by a region: Kaizian uses Debian's mi
   Node, Go modules, Rust toolchains, PyPI for pip and uv, Hex for Elixir and Erlang).
 - `home/`: per-user configuration files for tools that read a mirror only from a config file
   (`cn`: RubyGems and Bundler, Cargo, Composer).
-- `applications`: the launchers a fresh install gets (no web apps, in either region; their
-  launchers stay in `applications/`).
+- `applications`: the launchers a fresh install gets (no web apps, in either region:
+  Install > Web App makes any).
 - `theme`: the starting theme.
 - `timezones`: the timezones that belong to the region (tzdata's backward-compatible names
   included), for an installer that derives the region from the chosen timezone.

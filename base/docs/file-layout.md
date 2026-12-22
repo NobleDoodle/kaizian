@@ -210,6 +210,7 @@ return to the packaged default.
 
 ## Kitty defaults and user overrides
 
-Kitty loads `/etc/xdg/kitty/kitty.conf` before `~/.config/kitty/kitty.conf`. The image installs the system file; the user template contains only the active theme include and commented examples for personal overrides. Keeping the theme include in the user file lets users remove it without changing the packaged defaults. Individual inherited keybindings can be unmapped with an empty `map <shortcut>` directive, or all inherited bindings can be cleared with `clear_all_shortcuts yes`.
-
-The system default uses `allow_remote_control socket-only` so Kaizian can query the active terminal directory over its Unix socket while Kitty rejects remote-control requests arriving through terminal output. Changing this setting requires restarting Kitty. The migration refreshes the exact previous stock config with a backup; customized configs retain their settings and ordering, with only explicit unrestricted `yes`, `y`, or `true` remote-control settings commented out.
+Kaizian ships no system-wide Kitty config. A new account gets `~/.config/kitty/kitty.conf`
+(`config/kitty/kitty.conf`): the active theme's include and commented examples. Removing the
+include disconnects Kitty from Kaizian's theming. Individual built-in keybindings can be unmapped
+with an empty `map <shortcut>` directive, or all of them cleared with `clear_all_shortcuts yes`.
