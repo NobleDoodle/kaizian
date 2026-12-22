@@ -25,5 +25,4 @@ override_dh_gencontrol:
 		"-Vkaizian:HyprlandVersion=$(HYPR_VER)" \
 		"-Vhyprland:ABI=$${HYPRLAND_ABI}" \
 		"-Vkaizian:HyprlandABI=$(KAIZIAN_ABI_HASH)" \
-		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
-		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)"
+		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)"

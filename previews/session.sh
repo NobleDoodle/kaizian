@@ -58,7 +58,9 @@ ln -snf ~/.local/state/kaizian/current/theme/btop.theme ~/.config/btop/themes/cu
 # Start on another theme than the first: setting a theme that is set already means its next
 # wallpaper, and the picture shows the first one.
 before=kaizian
-[[ $1 != "$before" ]] || before=$(cd "$KAIZIAN_PATH/themes" && printf '%s\n' */ | tr -d / | grep -vxm1 kaizian)
+if [[ $1 == "$before" ]]; then
+    for t in "$KAIZIAN_PATH"/themes/*/; do t=${t%/}; t=${t##*/}; [[ $t == kaizian ]] || { before=$t; break; }; done
+fi
 KAIZIAN_THEME_HEADLESS=1 kaizian-theme-set "$before" > $S/log/theme.log 2>&1
 hyprctl reload >/dev/null
 
@@ -144,8 +146,8 @@ settled() {
     done
 }
 icons_follow() { hyprchroma icons status | jq -e --arg t "$1" '.active and .last_apply.slug == $t and .error == ""' >/dev/null; }
-first_wallpaper() { find -L ~/.local/state/kaizian/current/theme/backgrounds -maxdepth 1 -type f | sort |
-    grep -iEm1 '\.(jpe?g|png|gif|bmp|webp|mp4|m4v|mov|webm|mkv|avi)$'; }
+first_wallpaper() { grep -iEm1 '\.(jpe?g|png|gif|bmp|webp|mp4|m4v|mov|webm|mkv|avi)$' < <(
+    find -L ~/.local/state/kaizian/current/theme/backgrounds -maxdepth 1 -type f | sort); }
 for theme in "$@"; do
     began=$SECONDS
     KAIZIAN_THEME_WAIT=1 kaizian-theme-set "$theme" >> $S/log/theme.log 2>&1 || fail "kaizian-theme-set $theme failed"

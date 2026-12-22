@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The 2G walk's checklist: every System Menu row and Settings page, sorted by what
+"""The menu walk's checklist: every System Menu row and Settings page, sorted by what
 walking it means. Reads base/default/kaizian/kaizian-menu.jsonc and the page list in apps/settings/SettingsWindow.qml.
 
     tests/walk/inventory.py [--tsv]      (default: a summary; --tsv: one row per entry)

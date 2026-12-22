@@ -4,12 +4,15 @@
 # missing libraries, missing QML modules and Qt 6.8 incompatibilities before an install.
 # Only the pieces out/extras holds are checked (CI builds just the changed ones); a program
 # that is missing from a piece that was built fails.
-#   tests/extras-smoke.sh      (podman + sudo, or PODMAN=podman rootless)
+#   tests/extras-smoke.sh      (PODMAN: debs/lib.sh)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 EX=$REPO/out/extras
 [[ -d $EX ]] || { echo "no $EX: run extras/build.sh" >&2; exit 1; }
-${PODMAN:-sudo podman} run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/library/debian:trixie bash -c '
+die() { echo "extras-smoke: $*" >&2; exit 1; }
+# shellcheck source=../debs/lib.sh
+. "$REPO/debs/lib.sh"
+"${podman[@]}" run --rm --network host --memory=2g -v "$EX":/ex:ro,Z docker.io/library/debian:trixie bash -c '
     export DEBIAN_FRONTEND=noninteractive
     echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
     apt-get update -qq >/dev/null

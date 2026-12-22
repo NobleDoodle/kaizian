@@ -21,7 +21,6 @@ Depends: ${misc:Depends},
  python3
 Recommends: network-manager, bluez, pulseaudio-utils, snapper
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's Settings application
  One window for appearance, the bar, windows, input, displays, idle, plugins
  and compose keys, run by kaizian-settings with Quickshell (qs -p). It takes

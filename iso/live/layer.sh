@@ -32,7 +32,7 @@ done
 log "Live layer: identity..."
 echo kaizian-live > /etc/hostname
 printf '127.0.0.1 localhost\n127.0.1.1 kaizian-live\n::1       localhost ip6-localhost ip6-loopback\n' > /etc/hosts
-if ! locale -a 2>/dev/null | grep -qix 'en_US\.utf-\?8'; then
+if ! grep -qix 'en_US\.utf-\?8' < <(locale -a 2>/dev/null); then
     sed -i 's/^# *en_US\.UTF-8 /en_US.UTF-8 /' /etc/locale.gen
     grep -q '^en_US.UTF-8 ' /etc/locale.gen || echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen
     locale-gen >/dev/null

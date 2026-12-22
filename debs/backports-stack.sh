@@ -3,7 +3,7 @@
 # packages of Hyprland's stack, pinned at 500 from trixie-backports, so plain apt keeps them and
 # whatever needs their libraries on backports, while every other package stays on trixie.
 #
-#   debs/backports-stack.sh [--check]     (podman, "sudo podman" unless PODMAN)
+#   debs/backports-stack.sh [--check]     (PODMAN: debs/lib.sh)
 #
 # The stack is derived, never typed: in a clean, memory-capped Debian 13 container the packages
 # packages/kaizian-desktop.list takes from backports (Hyprland, Quickshell, uwsm, ...; what
@@ -31,10 +31,11 @@ fi
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PIN=$REPO/debs/recipes/kaizian-core/debian/kaizian-backports
-PODMAN=${PODMAN:-sudo podman}
+# shellcheck source=lib.sh
+. "$REPO/debs/lib.sh"
 # shellcheck source=versions.env
 . "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}"
-mapfile -t src < <($PODMAN run --rm --network host --memory="${KAIZIAN_CHECK_MEM:-2g}" --memory-swap="${KAIZIAN_CHECK_MEM:-2g}" \
+mapfile -t src < <("${podman[@]}" run --rm --network host --memory="${KAIZIAN_CHECK_MEM:-2g}" --memory-swap="${KAIZIAN_CHECK_MEM:-2g}" \
     -v "$REPO/debs/backports-stack.sh":/stack.sh:ro -v "$REPO/packages/kaizian-desktop.list":/list:ro \
     "$DEBIAN_IMAGE" bash /stack.sh --inside)
 ((${#src[@]} > 5)) || die "no stack found: ${src[*]}"

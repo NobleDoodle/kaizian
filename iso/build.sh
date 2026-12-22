@@ -4,7 +4,7 @@
 #   iso/build.sh [outdir]        default outdir: ./out (relative to the repo)
 #
 # On a Debian 13 host with root it builds directly; anywhere else it runs itself
-# in a privileged debian:trixie container (podman, else docker). live-build
+# in a privileged debian:trixie container (debs/lib.sh privileged_engine). live-build
 # needs root for its chroot and mounts. The container is capped with
 # ISO_MEM (default 3g).
 #
@@ -42,12 +42,10 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     if [[ $EUID -eq 0 && ! -f /etc/kaizian/image ]] && grep -qs 'VERSION_CODENAME=trixie' /etc/os-release; then
         KAIZIAN_ISO_INSIDE=1 exec "$0" "$OUT"
     fi
-    engine=${CONTAINER_ENGINE:-}
-    if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-        engine=$(command -v docker)
-    fi
-    [[ -n $engine ]] || engine=$(command -v podman || command -v docker || true)
-    [[ -n $engine ]] || { echo "Needs podman or docker (or run as root on Debian 13)." >&2; exit 1; }
+    die() { echo "iso/build.sh: $*" >&2; exit 1; }
+    # shellcheck source=../debs/lib.sh
+    . "$REPO/debs/lib.sh"
+    privileged_engine
     # The complete system image: Kaizian's packages and extras from the channel's repository.
     if [[ ${ROOTFS_REUSE:-} == 1 && -s $OUT/rootfs.squashfs ]]; then
         echo "Reusing $OUT/rootfs.squashfs: $(tr '\n' ' ' < "$OUT/rootfs.info" 2>/dev/null)"
@@ -60,7 +58,7 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     # podman also mounts volumes nodev unless told otherwise.
     work_host=${ISO_WORKDIR:-/var/tmp/kaizian-iso-work}
     mkdir -p "$work_host"
-    devopts=""; [[ $(basename "$engine") == podman ]] && devopts=":dev,suid,exec"
+    devopts=""; [[ ${podman[-1]##*/} == podman ]] && devopts=":dev,suid,exec"
     cache_args=()
     if [[ -n $KAIZIAN_CACHE ]]; then
         mkdir -p "$KAIZIAN_CACHE/live-build"/{packages.chroot,packages.binary}
@@ -69,10 +67,10 @@ if [[ ${KAIZIAN_ISO_INSIDE:-} != 1 ]]; then
     [[ -n $APT_PROXY ]] && cache_args+=(-e APT_PROXY="$APT_PROXY")
     [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && cache_args+=(-e KAIZIAN_BUILD_PROXY="$KAIZIAN_BUILD_PROXY")
     cache_args+=(-e LIVE_SESSION="$LIVE_SESSION")
-    echo "Building inside debian:$SUITE with $(basename "$engine"), memory cap $ISO_MEM, chroot in $work_host..."
+    echo "Building inside debian:$SUITE with ${podman[*]}, memory cap $ISO_MEM, chroot in $work_host..."
     # Host networking: Kaizian's firewall leaves bridged containers without a network.
     # tests/fenced-build.sh names another network (KAIZIAN_BUILD_NET) and its proxy.
-    exec "$engine" run --rm --privileged --network "${KAIZIAN_BUILD_NET:-host}" --memory="$ISO_MEM" \
+    exec "${podman[@]}" run --rm --privileged --network "${KAIZIAN_BUILD_NET:-host}" --memory="$ISO_MEM" \
         -e KAIZIAN_ISO_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" \
         "${cache_args[@]}" \
         -v "$REPO":/src:ro -v "$OUT":/out -v "$work_host":/work"$devopts" \

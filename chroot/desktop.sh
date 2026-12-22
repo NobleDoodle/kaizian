@@ -162,9 +162,9 @@ desktop_wire() {
 
     # Commands in /usr/bin (units and sudo rules call /usr/bin/kaizian-*). Never over a Debian file.
     local f t n=0 old
-    # Broken links left from commands an older tree had go first. Twice, because an
-    # omarchy-* compatibility link points at its kaizian-* one.
-    for t in /usr/bin/kaizian /usr/bin/kaizian-* /usr/bin/omarchy /usr/bin/omarchy-* /usr/bin/omarchy-*; do
+    # Broken links left from commands an older tree had go first (-e follows a compatibility
+    # link through its kaizian-* one, so a link to a removed command is broken too).
+    for t in /usr/bin/kaizian /usr/bin/kaizian-* /usr/bin/omarchy /usr/bin/omarchy-*; do
         [[ -L $t && ! -e $t ]] && rm -f "$t"
     done
     for f in "$KAIZIAN"/bin/*; do
@@ -174,7 +174,7 @@ desktop_wire() {
     done
     [[ -x /usr/bin/kaizian ]] || die "no kaizian command"
     info "$n kaizian commands linked into /usr/bin"
-    # The compatibility shim (ROADMAP 2F): the old omarchy-* names, as links to Kaizian's, for
+    # The compatibility shim: the old omarchy-* names, as links to Kaizian's, for
     # third-party plugins and configs written before the rename. compat/commands.list names them.
     install -D -m 0644 "$HERE/compat/commands.list" /usr/share/kaizian/compat/commands.list
     n=0
@@ -193,7 +193,7 @@ desktop_wire() {
     install -m 0755 "$KAIZIAN/bin/kaizian-pkg-add-curated" /usr/bin/kaizian-pkg-add-curated
     install -D -m 0644 "$KAIZIAN/etc/profile.d/kaizian.sh" /etc/profile.d/kaizian.sh
     mkdir -p /etc/environment.d
-    # OMARCHY_PATH too, for plugins written for upstream (compatibility shim, ROADMAP 2F).
+    # OMARCHY_PATH too, for plugins written for upstream (the compatibility shim).
     printf 'KAIZIAN_PATH=%s\nOMARCHY_PATH=%s\n' "$KAIZIAN" "$KAIZIAN" > /etc/environment.d/90-kaizian.conf
     rm -f /etc/environment.d/90-omarchy.conf
     printf 'case ":$PATH:" in *:/usr/sbin:*) ;; *) PATH=$PATH:/usr/local/sbin:/usr/sbin:/sbin ;; esac\n' > /etc/profile.d/kaizian-sbin.sh
@@ -295,7 +295,7 @@ desktop_system_config() {
 # DNS through systemd-resolved (the network panel's DNS switch talks to
 # it). Installed last in the image build: it takes over /etc/resolv.conf, and the build
 # needs the network until then.
-# The system tuning the desktop tree carries in etc/ (ROADMAP 2B): what the image installs
+# The system tuning the desktop tree carries in etc/: what the image installs
 # of it, each with its reason here; the rest of etc/ is named at the end. Drop-ins for units
 # of packages the image does not have (thermald) are left out rather than installed for a
 # package that may never come.
@@ -310,8 +310,8 @@ desktop_system_tuning() {
     for f in 10-ignore-power-button 20-inhibit-delay 30-lid-external-power; do
         tune "systemd/logind.conf.d/$f.conf"
     done
-    # A shutdown or logout waits five seconds on a service, two on a user's, not ninety (the
-    # owner's logout of 2026-12-17 hung on one); the file-descriptor limit for desktop apps;
+    # A shutdown or logout waits five seconds on a service, two on a user's, not ninety (a
+    # logout hung on one); the file-descriptor limit for desktop apps;
     # mount events at thirty a second so local filesystems are not deferred at boot.
     for f in 10-faster-shutdown 20-kaizian-nofile 20-mount-events; do
         tune "systemd/system.conf.d/$f.conf"
@@ -325,10 +325,6 @@ desktop_system_tuning() {
     tune systemd/system/user-.slice.d/10-kaizian-memory.conf
     tune systemd/system/user.slice.d/10-kaizian-memory.conf
     install -D -m 0644 "$e/systemd/user/session.slice.d/10-kaizian.conf" /usr/lib/systemd/user/session.slice.d/10-kaizian.conf
-    # Local AI model containers in a slice of their own, behind the interactive apps.
-    install -D -m 0644 "$e/systemd/user/app-models.slice" /usr/lib/systemd/user/app-models.slice
-    install -D -m 0644 "$e/systemd/user/kaizian-agent-local-model-.service.d/10-kaizian.conf" \
-        /usr/lib/systemd/user/kaizian-agent-local-model-.service.d/10-kaizian.conf
     # The compositor's unit: start-hyprland stops Hyprland before its shell clients are killed,
     # so the wallpaper does not go first.
     install -D -m 0644 "$e/systemd/user/wayland-wm@hyprland.desktop.service.d/10-keep-shell.conf" \
@@ -392,8 +388,7 @@ desktop_system_tuning() {
     # between the desktop's cover and Plymouth's card); pam.d/greetd-greeter (upstream's greeter);
     # plymouth/plymouthd.conf (look_plymouth writes it); limine-entry-tool.d and intel_lpmd (no
     # such packages). The other sysctl files and the udev, tmpfiles, modprobe and NetworkManager
-    # files in etc/ are hardware and kernel tuning outside this step; ROADMAP 2B lists them for
-    # their own check.
+    # files in etc/ are hardware and kernel tuning outside this step, not installed.
 }
 
 desktop_resolved() {
@@ -438,14 +433,15 @@ desktop_fetched() {
 }
 
 # The version of an extra in Kaizian's repository, as debs/pack-extras.sh names it: the
-# piece's pinned version (extras/build.sh) and the package revision (debs/extras.list).
+# piece's pinned version (extras/build.sh) and the package revision (debs/extras.list). Empty
+# for a piece built from Kaizian's own code, whose version comes from git: the channel's.
 extra_version() {   # extra_version <package>
     local piece rev v
     read -r piece _ rev _ < <(awk -v p="$1" '!/^#/ && $2 == p' "$HERE/debs/extras.list")
     [[ -n $piece ]] || die "$1 is not in debs/extras.list"
     v=$(bash "$HERE/extras/build.sh" --versions | awk -v n="$piece" '$1 == n { print $2 }')
     [[ -n $v ]] || die "$piece is not a piece of extras/build.sh"
-    echo "$v-0kaizian$rev"
+    [[ $v == - ]] || echo "$v-0kaizian$rev"
 }
 
 # Pieces Debian lacks (debs/extras.list), installed from Kaizian's repository at the versions
@@ -453,13 +449,14 @@ extra_version() {   # extra_version <package>
 # compiles nothing: extras/build.sh and debs/pack-extras.sh made them, debs/publish.sh
 # published them (system_kaizian_repo set up the source before this).
 desktop_extras() {
-    local p want=()
+    local p v want=()
     while read -r _ p _; do
         # A package the catalog lists as `deb` is in Kaizian's repository for installing on
         # demand (Ferricone; Herdr, which comes with AI through kaizian-ai), not part of the image.
         awk -v p="$p" '!/^#/ && $1 == p && $2 == "deb" { f = 1 } END { exit !f }' \
             "$HERE/packages/kaizian-catalog.list" && continue
-        want+=("$p=$(extra_version "$p")")
+        v=$(extra_version "$p")
+        want+=("$p${v:+=$v}")
     done < <(awk '!/^#/ && NF' "$HERE/debs/extras.list")
     # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which the
     # desktop uses (given --print-id it opened a terminal at every sign-in); Kaizian's package
@@ -544,16 +541,14 @@ desktop_skel() {
     # New-user skeleton (config/ -> /etc/skel/.config, bashrc, Hyprland toggles).
     mkdir -p /etc/skel/.config /etc/skel/.local/state/kaizian/toggles/hypr
     cp -R "$KAIZIAN/config/." /etc/skel/.config/
-    # Compatibility shim (ROADMAP 2F): ~/.config/omarchy, where plugins written for upstream look.
+    # The compatibility shim: ~/.config/omarchy, where plugins written for upstream look.
     ln -sfn kaizian /etc/skel/.config/omarchy
     # The neon mark in About and fastfetch, the mark with the wordmark in the screensaver.
     install -D -m 0644 "$KAIZIAN/icon.txt" /etc/skel/.config/kaizian/branding/about.txt
     install -D -m 0644 "$KAIZIAN/logo.txt" /etc/skel/.config/kaizian/branding/screensaver.txt
     [[ -f $D/bashrc ]] && install -m 0644 "$D/bashrc" /etc/skel/.bashrc
-    local tg
-    for tg in flags; do   # as upstream: layout toggles stay off until the user turns them on
-        [[ -f $D/hypr/toggles/$tg.lua ]] && install -m 0644 "$D/hypr/toggles/$tg.lua" /etc/skel/.local/state/kaizian/toggles/hypr/
-    done
+    # Layout toggles stay off until the user turns them on.
+    [[ ! -f $D/hypr/toggles/flags.lua ]] || install -m 0644 "$D/hypr/toggles/flags.lua" /etc/skel/.local/state/kaizian/toggles/hypr/
 }
 
 # Settings is an application of its own (apps/settings), run with `qs -p` by
