@@ -72,6 +72,7 @@ case $1 in
   monitors) cat "$HYPR_MONITORS" ;;
   clients) cat "${HYPR_CLIENTS:-/dev/null}" 2>/dev/null || echo '[]' ;;
   activewindow) cat "${HYPR_ACTIVE:-/dev/null}" 2>/dev/null || echo '{}' ;;
+  activeworkspace) echo '{"id":3,"tiledLayout":"dwindle"}' ;;
 esac
 exit 0
 SH
@@ -194,7 +195,7 @@ run() { # <command> <args...>: the hl calls it made, and its exit status
   reset
   "$@" >/dev/null 2>&1
   local status=$?
-  grep -v '^hl\.dsp\.[a-z_.]*()' "$HYPR_LOG" | grep '^hl\.\|^o\.'
+  grep '^hl\.\|^o\.' "$HYPR_LOG"
   echo "exit $status"
 }
 refused() { HYPR_ANSWER="error: refused" run "$@" | tail -n1; }
@@ -247,6 +248,29 @@ exit 0' "$(run kaizian-toggle-input-device touchpad off)"
 is "input device: remembers the name" 'Pad "9" \ x' "$(cat "$HOME/.local/state/kaizian/toggles/hypr/touchpad-disabled-name")"
 is "input device: and turns it back on" 'hl.device({enabled=true,name=Pad "9" \ x})
 exit 0' "$(run kaizian-toggle-input-device touchpad toggle)"
+
+# The keybindings menu runs a chosen binding.
+is "keybindings menu: runs a command binding" 'hl.dsp.exec_cmd(notify-send "a b" \x)
+exit 0' "$(run kaizian-menu-keybindings --dispatch exec 'notify-send "a b" \x')"
+is "keybindings menu: a refused command fails" "exit 1" "$(refused kaizian-menu-keybindings --dispatch exec true)"
+is "keybindings menu: sends a shortcut down and up" 'hl.dsp.send_key_state({key=L,mods=SHIFT ALT,state=down,window=activewindow})
+hl.dsp.send_key_state({key=L,mods=SHIFT ALT,state=up,window=activewindow})
+exit 0' "$(run kaizian-menu-keybindings --dispatch sendshortcut 'SHIFT ALT,L,')"
+is "keybindings menu: runs a Lua binding" 'hl.dsp.window.close()
+exit 0' "$(run kaizian-menu-keybindings --dispatch lua 'hl.dsp.window.close()')"
+is "keybindings menu: a dispatcher name it can't run fails" "exit 1" "$(run kaizian-menu-keybindings --dispatch killactive '')"
+
+# Workspace layouts: a layout Hyprland refuses is neither saved nor announced as set.
+printf '#!/bin/bash\necho "kaizian-shell $*" >>"$CALLS"\n' >"$stubs/kaizian-shell"
+chmod +x "$stubs/kaizian-shell"
+layouts=$XDG_STATE_HOME/kaizian/workspace-layouts
+is "workspace layout: sets the next layout" 'o.workspace_mode({mode=floating,workspace=3})
+exit 0' "$(run kaizian-hyprland-workspace-layout-toggle)"
+is "workspace layout: and saves it" 'o.workspace_mode({ workspace = "3", mode = "floating" })' "$(cat "$layouts/3.lua")"
+rm -f "$layouts/3.lua"
+refused kaizian-hyprland-workspace-layout-toggle >/dev/null
+is "workspace layout: a refused layout isn't saved" no "$([[ -e $layouts/3.lua ]] && echo yes || echo no)"
+is "workspace layout: a refusal says a reload is needed" 1 "$(grep -c 'kaizian-notification-send.*reload' "$CALLS")"
 
 # ---- Captive portal: the sign-in window's class comes from the network's URL, so it is quoted.
 printf '#!/bin/bash\nexit 1\n' >"$stubs/kaizian-cmd-present"

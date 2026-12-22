@@ -4,6 +4,9 @@
 # kaizian:args=[--all|--ask|--others] [dwindle|floating|scrolling]
 # kaizian:examples=kaizian hyprland workspace layout default | kaizian hyprland workspace layout default scrolling | kaizian hyprland workspace layout default --all floating | kaizian hyprland workspace layout default --ask dwindle
 
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 # Layout changes replace one notification instead of stacking a new one for
 # each press, so cycling through the layouts leaves a single, current one.
 notify_layout() {
@@ -126,14 +129,12 @@ fi
 mkdir -p "$MODES_DIR"
 
 # Every workspace at once: the default is the mode and no workspace keeps one of its own,
-# so the files say what the screen shows. They are written first, so that a session whose
-# config cannot apply it live (one loaded before o.workspace_mode_all existed) gets it from
-# them on a reload instead. `hyprctl eval` exits 0 on a Lua error too, and prints "ok" only
-# on success.
+# so the files say what the screen shows. They are written first, so that a session that
+# cannot apply it live gets it from them on a reload instead.
 if [[ $FLAG == --all ]]; then
   printf 'o.workspace_mode({ default = "%s" })\n' "$1" >"$DEFAULT_FILE" || exit 1
   rm -f "$MODES_DIR"/[0-9]*.lua
-  if [[ $(hyprctl eval "o.workspace_mode_all(\"$1\")" 2>/dev/null) != ok ]] ||
+  if ! hypr_eval "o.workspace_mode_all($(lua_quote "$1"))" 2>/dev/null ||
     { [[ $1 == floating ]] && ! hyprctl plugin list -j 2>/dev/null | jq -e 'any(.[]?; .name == "hyprbars")' >/dev/null 2>&1; }; then
     # The titlebar plugin is loaded while the config loads, as in
     # kaizian-hyprland-workspace-layout-toggle.
