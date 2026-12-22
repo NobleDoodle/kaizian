@@ -32,6 +32,7 @@ from collectors import (  # noqa: E402
   LimitsCache,
   Stats,
   base_record as shared_base_record,
+  billed_by,
   cached_scan,
   data_home,
   dsh_home,
@@ -41,7 +42,9 @@ from collectors import (  # noqa: E402
   number,
   obj,
   open_json,
+  opencode_credential_key,
   opencode_db,
+  pi_agent_dir,
   pi_session_roots,
   read_json,
   routed_match,
@@ -53,7 +56,6 @@ from collectors import (  # noqa: E402
   scan_routed,
   trusted_endpoint,
   warn,
-  opencode_credential_key,
 )
 
 AGENT_ID = "deepseek"
@@ -85,8 +87,7 @@ def model_name(raw: Any) -> str:
 
 # pi, omp, and opencode name the provider alike. Exact match: a custom
 # gateway named like DeepSeek is not this account.
-def billed_here(provider: str, model: str, entry: dict) -> bool:
-  return provider == "deepseek"
+billed_here = billed_by("deepseek")
 
 
 def add_harness_rows(stats: Stats) -> bool:
@@ -148,11 +149,6 @@ def read_key_from_dict(parsed: Any, provider: str) -> str:
   # Only a literal key is taken: a pi `$VAR` or `!command` entry is resolved
   # by pi alone, and sent as it stands it would read as a refused key.
   return "" if key.startswith(("!", "$")) else key
-
-
-def pi_agent_dir() -> Path:
-  configured = os.environ.get("PI_CODING_AGENT_DIR", "").strip()
-  return Path(os.path.expanduser(configured)) if configured else Path.home() / ".pi" / "agent"
 
 
 def read_json_key(path: Path, provider: str) -> str:

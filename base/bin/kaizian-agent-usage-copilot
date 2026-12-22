@@ -56,9 +56,9 @@ from typing import Any
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
-  NUMBER_CEILING,
   HttpError,
   LimitsCache,
+  NUMBER_CEILING,
   Stats,
   base_record,
   cache_root,
@@ -67,6 +67,7 @@ from collectors import (  # noqa: E402
   emit,
   empty_bucket,
   empty_stats,
+  expand_path,
   find_command,
   local_day,
   number,
@@ -97,10 +98,6 @@ API_PLAN_LABELS = {
   "free": "Free",
   "max": "Max",
 }
-
-def expand_path(value: str) -> Path:
-  return Path(os.path.expandvars(os.path.expanduser(value))).resolve()
-
 
 def read_config() -> dict[str, Any]:
   return read_json(config_home() / "kaizian" / "agents" / "copilot.json")

@@ -35,6 +35,7 @@ from collectors import (  # noqa: E402
   Stats,
   UsageRow,
   base_record as shared_base_record,
+  billed_by,
   cached_scan,
   claude_code_owner,
   emit,
@@ -487,8 +488,7 @@ def code_home() -> Path:
 PROVIDERS = ("kimi-coding", "kimi-code", "kimi-code-plan-global", "kimi-code-plan-cn", "moonshotai", "moonshotai-cn", "moonshot")
 
 
-def billed_here(provider: str, model: str, entry: dict) -> bool:
-  return provider in PROVIDERS
+billed_here = billed_by(*PROVIDERS)
 
 
 # Kimi Code logs each agent of a session, subagents included, to its own

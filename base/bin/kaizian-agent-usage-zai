@@ -36,11 +36,14 @@ from collectors import (  # noqa: E402
   LimitsCache,
   Stats,
   base_record as shared_base_record,
+  billed_by,
   cached_scan,
   config_home,
   emit,
   open_json,
+  opencode_credential_key,
   opencode_db,
+  pi_agent_dir,
   pi_session_roots,
   read_json,
   routed_match,
@@ -49,7 +52,6 @@ from collectors import (  # noqa: E402
   scan_opencode,
   scan_pi_sessions,
   scan_routed,
-  opencode_credential_key,
 )
 
 AGENT_ID = "zai"
@@ -119,11 +121,6 @@ def read_env_file(path: Path) -> dict[str, str]:
 
 def read_config() -> dict[str, Any]:
   return read_json(config_home() / "kaizian" / "agents" / "zai.json")
-
-
-def pi_agent_dir() -> Path:
-  configured = os.environ.get("PI_CODING_AGENT_DIR", "").strip()
-  return Path(os.path.expanduser(configured)) if configured else Path.home() / ".pi" / "agent"
 
 
 def auth_json_key(path: Path, provider: str) -> str:
@@ -372,8 +369,7 @@ def collect_limits(api_key: str, platform: str, force: bool) -> dict[str, Any]:
 
 # pi, omp, and opencode name the provider alike. Exact names: a custom
 # `zai-proxy` gateway is not this subscription.
-def billed_here(provider: str, model: str, entry: dict) -> bool:
-  return provider.lower() in PROVIDERS
+billed_here = billed_by(*PROVIDERS, fold_case=True)
 
 
 def scan_sessions(reuse: bool = True) -> tuple[dict[str, Any], bool]:

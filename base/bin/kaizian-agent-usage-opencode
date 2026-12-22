@@ -32,7 +32,8 @@ from collectors import (  # noqa: E402
   LimitsCache,
   Stats,
   base_record,
-  cache_root,  # noqa: F401 - the tests reach the cache through it
+  billed_by,
+  cache_root,  # noqa: F401 - the tests reach the cache through it,
   cached_scan,
   data_home,
   emit,
@@ -40,6 +41,7 @@ from collectors import (  # noqa: E402
   number,
   open_json,
   opencode_db,
+  pi_agent_dir,
   pi_session_roots,
   scan_max_age,
   scan_opencode,
@@ -97,8 +99,7 @@ def model_name(raw):
 # Exact match: opencode provider ids are free-form, and a custom
 # "opencode-local" gateway is not this subscription. Anthropic and OpenAI runs
 # never match, so the claude and codex collectors keep those.
-def billed_here(provider, model, entry):
-  return provider in PROVIDERS
+billed_here = billed_by(*PROVIDERS)
 
 
 def run_local_scans():
@@ -150,11 +151,6 @@ def read_auth_key(path):
     if isinstance(entry, str) and entry.strip() and not entry.strip().startswith(("!", "$")):
       return entry.strip()
   return ""
-
-
-def pi_agent_dir():
-  configured = os.environ.get("PI_CODING_AGENT_DIR", "").strip()
-  return Path(os.path.expanduser(configured)) if configured else Path.home() / ".pi" / "agent"
 
 
 def read_store_credentials(db):

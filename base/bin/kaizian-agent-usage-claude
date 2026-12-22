@@ -31,13 +31,14 @@ from typing import Any
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
-  LIMITS_ONLY_REUSE_SECONDS,
-  SCAN_REUSE_SECONDS,
   HttpError,
+  LIMITS_ONLY_REUSE_SECONDS,
   LimitsCache,
+  SCAN_REUSE_SECONDS,
   Stats,
   account_entry,
   base_record,
+  billed_by,
   cache_root,
   cached_scan,
   claude_code_base_url,
@@ -45,8 +46,10 @@ from collectors import (  # noqa: E402
   claude_code_index_path,
   claude_code_owner,
   claude_code_scan_match,
+  claude_code_usage,
   emit,
   empty_bucket,
+  expand_path,
   number,
   obj,
   open_json,
@@ -55,7 +58,6 @@ from collectors import (  # noqa: E402
   read_json,
   recent_dates,
   registered_accounts,
-  claude_code_usage,
   scan_opencode,
   scan_pi_sessions,
   today as today_string,
@@ -74,10 +76,6 @@ CURRENT_ENOUGH_SECONDS = 900
 
 def config_dir() -> Path:
   return claude_code_dir()
-
-
-def expand_path(value: str) -> Path:
-  return Path(os.path.expandvars(os.path.expanduser(value))).resolve()
 
 
 # ---------------------------------------------------------------- local scan
@@ -265,8 +263,7 @@ PI_PATTERN = r'"provider"\s*:\s*"anthropic"'
 
 # Exact match: provider ids are free-form, and a custom "anthropic-proxy"
 # gateway is not this subscription.
-def billed_here(provider: str, model: str, entry: dict) -> bool:
-  return provider == "anthropic"
+billed_here = billed_by("anthropic")
 
 
 def opencode_model(model: str) -> str:

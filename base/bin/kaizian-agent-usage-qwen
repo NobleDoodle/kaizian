@@ -41,9 +41,11 @@ from collectors import (  # noqa: E402
   Stats,
   UsageRow,
   base_record,
+  billed_by,
   cached_scan,
   claude_code_owner,
   emit,
+  load_index,
   local_day,
   obj,
   opencode_db,
@@ -305,13 +307,6 @@ def parse_file(path, entry):
   }
 
 
-def load_index(path):
-  data = read_json(path)
-  if data.get("version") == INDEX_VERSION and isinstance(data.get("files"), dict):
-    return data["files"]
-  return {}
-
-
 # ------------------------------------------------------------------ routes
 
 # The variable Qwen Code takes an auth type's base URL from when no
@@ -519,7 +514,7 @@ def harness_rows(owner):
     index_file = index_path()
   except Exception:
     index_file = None
-  previous = load_index(index_file) if index_file else {}
+  previous = load_index(index_file, INDEX_VERSION) if index_file else {}
   current = {}
   complete = True
   originals, copies = [], []
@@ -550,8 +545,7 @@ def harness_rows(owner):
 
 
 # pi, omp, and opencode name the provider alike.
-def billed_here(provider, model, entry):
-  return provider.lower() in PROVIDERS
+billed_here = billed_by(*PROVIDERS, fold_case=True)
 
 
 def scan(reuse=True):
