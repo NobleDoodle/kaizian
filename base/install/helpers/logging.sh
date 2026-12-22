@@ -1,188 +1,35 @@
-kaizian_log_to_stdout() {
-  [[ ${KAIZIAN_LOG_TO_STDOUT:-} == "1" || -z ${KAIZIAN_INSTALL_LOG_FILE:-} ]]
-}
+# run_logged <leaf>: runs one of kaizian-provision-user's install leaves in its own bash with
+# errexit. Its output, and a Starting, Completed or Failed line, go to KAIZIAN_INSTALL_LOG_FILE
+# (the first-run log), or to stdout when that is unset. A failed leaf doesn't stop the ones after
+# it: it is counted in KAIZIAN_INSTALL_FAILURES, and the caller decides what that means.
+
+KAIZIAN_INSTALL_FAILURES=0
 
 kaizian_log_line() {
-  if kaizian_log_to_stdout; then
-    echo "$1"
+  local line
+  printf -v line '[%(%Y-%m-%d %H:%M:%S)T] %s' -1 "$1"
+  if [[ -n ${KAIZIAN_INSTALL_LOG_FILE:-} ]]; then
+    printf '%s\n' "$line" >>"$KAIZIAN_INSTALL_LOG_FILE"
   else
-    echo "$1" >>"$KAIZIAN_INSTALL_LOG_FILE"
+    printf '%s\n' "$line"
   fi
-}
-
-kaizian_log_timestamp() {
-  printf -v "$1" '%(%Y-%m-%d %H:%M:%S)T' -1
-}
-
-start_install_log() {
-  local start_time
-
-  if ! kaizian_log_to_stdout; then
-    mkdir -p "$(dirname "$KAIZIAN_INSTALL_LOG_FILE")"
-    touch "$KAIZIAN_INSTALL_LOG_FILE"
-    chmod 666 "$KAIZIAN_INSTALL_LOG_FILE" 2>/dev/null || true
-  fi
-
-  kaizian_log_timestamp start_time
-  export KAIZIAN_START_TIME="${KAIZIAN_START_TIME:-$start_time}"
-  export KAIZIAN_START_EPOCH="${KAIZIAN_START_EPOCH:-$EPOCHSECONDS}"
-
-  kaizian_log_line "=== Kaizian Setup Started: $KAIZIAN_START_TIME ==="
-}
-
-stop_install_log() {
-  local end_time end_epoch duration mins secs
-  kaizian_log_timestamp end_time
-  end_epoch=$EPOCHSECONDS
-
-  kaizian_log_line "=== Kaizian Setup Completed: $end_time ==="
-
-  if [[ -n ${KAIZIAN_START_EPOCH:-} ]]; then
-    duration=$((end_epoch - KAIZIAN_START_EPOCH))
-    mins=$((duration / 60))
-    secs=$((duration % 60))
-    kaizian_log_line "Kaizian setup: ${mins}m ${secs}s"
-  fi
-}
-
-kaizian_leaf_platform() {
-  local -n _platform_out="$2"
-
-  case "$1" in
-    hardware/amd/* | \
-      hardware/intel/* | \
-      hardware/apple/* | \
-      hardware/asus-rog.sh | \
-      hardware/framework16.sh | \
-      hardware/framework/qmk-hid.sh | \
-      hardware/surface.sh | \
-      hardware/asus/fix-asus-ptl-display-backlight.sh | \
-      hardware/asus/fix-asus-ptl-b9406-display.sh | \
-      hardware/asus/fix-asus-ptl-b9406-touchpad.sh | \
-      hardware/asus/fix-z13-touchpad.sh | \
-      hardware/hp/fix-hp-zbook-ultra-g3a-sleep.sh | \
-      hardware/hp/fix-hp-zbook-ultra-g3a-display.sh | \
-      hardware/lenovo/fix-yoga-pro7-bass-speakers.sh | \
-      hardware/fix-bcm43xx.sh | \
-      hardware/fix-surface-keyboard.sh | \
-      user/hardware/asus/fix-audio-mixer.sh | \
-      user/hardware/asus/fix-mic.sh | \
-      user/hardware/framework/fix-f13-amd-audio-input.sh | \
-      user/hardware/dell/xps13-text-scaling.sh)
-      _platform_out=x86
-      return 0
-      ;;
-    hardware/gb10/* | \
-      hardware/nvidia/dgx-spark-boot.sh)
-      _platform_out=aarch64-gb10
-      return 0
-      ;;
-    hardware/n1x.sh | \
-      hardware/fix-n1x-gpu-memory.sh | \
-      hardware/asus/fix-asus-proart-p14-speakers.sh)
-      _platform_out=aarch64-n1x
-      return 0
-      ;;
-    hardware/raspberrypi/*)
-      _platform_out=aarch64
-      return 0
-      ;;
-    hardware/qualcomm/* | \
-      hardware/anduril/* | \
-      hardware/acer/fix-acer-aspire-16-ai-speakers.sh | \
-      hardware/acer/fix-acer-aspire-16-ai-boot.sh | \
-      hardware/asus/fix-asus-zenbook-a16-speakers.sh | \
-      hardware/asus/fix-asus-zenbook-a16-boot.sh | \
-      hardware/asus/fix-asus-zenbook-a16-wifi.sh | \
-      hardware/asus/fix-asus-zenbook-a16-firmware.sh | \
-      hardware/asus/fix-asus-zenbook-14-ux3480qa-audio.sh | \
-      hardware/asus/fix-asus-zenbook-14-ux3480qa-boot.sh | \
-      hardware/asus/fix-asus-zenbook-14-ux3480qa-power.sh | \
-      hardware/asus/fix-asus-zenbook-a14-boot.sh | \
-      hardware/asus/fix-asus-proart-pz13-speakers.sh | \
-      hardware/asus/fix-asus-vivobook-s15-boot.sh | \
-      hardware/asus/fix-asus-vivobook-s16-boot.sh | \
-      hardware/hp/fix-hp-omnibook-3-speakers.sh | \
-      hardware/hp/fix-hp-omnibook-ultra-14-speakers.sh | \
-      hardware/hp/fix-hp-omnibook-x14-boot.sh | \
-      hardware/lenovo/fix-lenovo-ideacentre-mini-boot.sh | \
-      hardware/lenovo/yoga-slim7x.sh | \
-      hardware/lenovo/thinkpad-t14s-camera.sh | \
-      hardware/lenovo/ideapad-slim-5x.sh | \
-      hardware/microsoft/surface-pro-11.sh | \
-      hardware/microsoft/fix-surface-pro-11-boot.sh | \
-      hardware/microsoft/surface-laptop-7.sh | \
-      hardware/microsoft/surface-laptop8.sh | \
-      hardware/samsung/galaxy-book4-edge-14.sh | \
-      user/hardware/qualcomm/video-decode.sh)
-      _platform_out=aarch64-qualcomm
-      return 0
-      ;;
-    *)
-      return 1
-      ;;
-  esac
-}
-
-kaizian_skip_leaf() {
-  local install_root="${KAIZIAN_INSTALL:-}"
-  [[ -n $install_root ]] || return 1
-  local rel="${1#"${install_root%/}/"}"
-  local required=""
-
-  kaizian_leaf_platform "$rel" required || return 1
-
-  if [[ -z ${_kaizian_hw_platform:-} ]]; then
-    if ! kaizian-hw-aarch64; then
-      _kaizian_hw_platform=x86
-    else
-      _kaizian_hw_platform=$(kaizian-hw-platform 2>/dev/null || echo aarch64)
-    fi
-  fi
-
-  [[ $_kaizian_hw_platform != "$required" ]]
 }
 
 run_logged() {
-  local script="$1"
-  local exit_code errexit_was_set=0 ts
+  local script=$1 status=0
+  local name=${script#"${KAIZIAN_INSTALL%/}/"}
 
-  if kaizian_skip_leaf "$script"; then
-    return 0
-  fi
-
-  kaizian_log_timestamp ts
-  kaizian_log_line "[$ts] Starting: $script"
-
-  case $- in
-    *e*)
-      errexit_was_set=1
-      set +e
-      ;;
-  esac
-
-  local runner=(bash -eE)
-  if [[ ${KAIZIAN_INSTALL_DEBUG:-} == "1" ]]; then
-    runner=(bash -x -eE)
-  fi
-
-  if kaizian_log_to_stdout; then
-    PS4='+ ${BASH_SOURCE[0]##*/}:${LINENO}:${FUNCNAME[0]:-main}: ' \
-      "${runner[@]}" -c 'source "$1"' bash "$script" </dev/null 2>&1
+  kaizian_log_line "Starting: $name"
+  if [[ -n ${KAIZIAN_INSTALL_LOG_FILE:-} ]]; then
+    bash -eE -c 'source "$1"' bash "$script" </dev/null >>"$KAIZIAN_INSTALL_LOG_FILE" 2>&1 || status=$?
   else
-    PS4='+ ${BASH_SOURCE[0]##*/}:${LINENO}:${FUNCNAME[0]:-main}: ' \
-      "${runner[@]}" -c 'source "$1"' bash "$script" </dev/null >>"$KAIZIAN_INSTALL_LOG_FILE" 2>&1
+    bash -eE -c 'source "$1"' bash "$script" </dev/null 2>&1 || status=$?
   fi
 
-  exit_code=$?
-  (( errexit_was_set )) && set -e
-
-  kaizian_log_timestamp ts
-  if (( exit_code == 0 )); then
-    kaizian_log_line "[$ts] Completed: $script"
+  if (( status == 0 )); then
+    kaizian_log_line "Completed: $name"
   else
-    kaizian_log_line "[$ts] Failed: $script (exit code: $exit_code)"
+    kaizian_log_line "Failed: $name (exit code: $status)"
+    KAIZIAN_INSTALL_FAILURES=$((KAIZIAN_INSTALL_FAILURES + 1))
   fi
-
-  return $exit_code
 }

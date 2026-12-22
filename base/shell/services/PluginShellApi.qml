@@ -16,6 +16,9 @@ QtObject {
   property var bar: null
   property var barConfig: ({})
   property var idleConfig: ({})
+  // The plugin's own entry in shell.json's plugins[], a copy kept current.
+  // Write it back with updateEntryInline(pluginId, settings).
+  property var pluginConfig: ({})
   property bool sessionLocked: false
 
   property var _serviceLookup: null

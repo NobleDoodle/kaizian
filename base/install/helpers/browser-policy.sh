@@ -2,7 +2,7 @@
 # stay 0755 root:root; kaizian-theme-set-browser-policy is the privileged
 # write for color.json.
 
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/as-root.sh"
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../lib" && pwd)/kaizian.sh"
 
 BROWSER_POLICY_MANAGED_DIRS=(
   /etc/chromium/policies/managed

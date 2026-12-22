@@ -159,6 +159,8 @@
   "drive.passwordThatOpens": "Encryption password that opens %1 now (the new one if the change went through)",
   "drive.select": "Select drive",
   "files.selectFile": "Select file",
+  "firstLogin.failed": "First-login setup didn't finish",
+  "firstLogin.failedBody": "It tries again at your next sign-in. What went wrong is in %1.",
   "firstRun.agentBody": "Let your favorite agent help with Kaizian.",
   "firstRun.agentTitle": "Set up your agent",
   "firstRun.fingerprintBody": "Enable sudo and unlocking with your fingerprint.",

@@ -23,6 +23,14 @@ function isTrusted(id) {
   return trustedIds[String(id || "")] === true
 }
 
+// What an authentication service shows its own plugin's other parts: the
+// object it puts in its overlayApi property, never the service itself.
+function overlayApi(id) {
+  var service = services[String(id || "")]
+  var facade = service && "overlayApi" in service ? service.overlayApi : null
+  return facade && typeof facade === "object" ? facade : null
+}
+
 function ids() {
   return Object.keys(services)
 }
