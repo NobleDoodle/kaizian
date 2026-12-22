@@ -66,6 +66,14 @@ NOT_A_SETTING = {
     # The channel switch runs in a terminal that asks for sudo, and Settings hides itself to
     # hand over to it; a walk that stepped it lost the window and the keyboard.
     ("about", "Release channel"): "switches the update channel in a terminal (sudo), hiding Settings: by hand",
+    # The machine's own network, past the walk's restore (the menu walk skips the same rows,
+    # setup.network.dns.*): a walk that stepped them left the laptop on Cloudflare's DNS and
+    # its Wi-Fi held to 2.4 GHz, the steps back never reaching NetworkManager. By hand.
+    # AI on and off reaches the shortcuts, the panels and the menu; a walk that switched it on
+    # never got it off again (its step back wrote nothing). By hand.
+    ("apps.defaults", "AI features"): "turns the desktop's AI features on or off: by hand",
+    ("network", "DNS provider"): "changes the machine's DNS, past the walk's restore: by hand",
+    ("network", "Band"): "holds the Wi-Fi to one band and reconnects, past the walk's restore: by hand",
     ("keyboard", "Settings for one keyboard"): "chooses what the page shows",
     ("pointer", "Settings for one device"): "chooses what the page shows",
     ("workspaces", "Set up a workspace"): "chooses what the page shows",
@@ -80,8 +88,11 @@ LEAVE_ALONE = {tuple(e.split(":", 1)) for e in os.environ.get("WALK_LEAVE_ALONE"
 
 def not_a_setting(page, label, kind):
     if (page, label) in LEAVE_ALONE: return "left alone (WALK_LEAVE_ALONE)"
+    # A named control is left to a person whatever its kind; a whole page ("*") only for the
+    # rows that start a flow or choose what the page shows.
+    if (page, label) in NOT_A_SETTING: return NOT_A_SETTING[(page, label)]
     if kind not in ("picker", "choice"): return None
-    return NOT_A_SETTING.get((page, label)) or NOT_A_SETTING.get((page, "*"))
+    return NOT_A_SETTING.get((page, "*"))
 
 
 def run(*cmd, timeout=10):

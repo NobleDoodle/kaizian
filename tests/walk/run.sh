@@ -158,6 +158,11 @@ walk_actions() {
     [[ $id == apps ]] && continue                          # the dock's own app grid: launch-only
     if ends_session "$action"; then record action "$id" SKIP 0 0 "ends the session: walk by hand"; continue; fi
     if hardware_skip "$id"; then record action "$id" SKIP 0 0 "changes the machine past the walk's restore: walk by hand"; continue; fi
+    # Choosing a dictation backend that is not installed installs it (and waits for sudo): an
+    # install row, walked by hand like the others. The backend's name is its program's.
+    if [[ $id =~ ^setup\.default\.dictation\.([a-z0-9-]+)$ && ${BASH_REMATCH[1]} != off ]] && ! command -v "${BASH_REMATCH[1]}" >/dev/null; then
+        record action "$id" SKIP 0 0 "would install ${BASH_REMATCH[1]}: walk by hand"; continue
+    fi
     if ! shown "$when"; then record action "$id" SKIP 0 0 "row hidden here (when is false)"; continue; fi
     err=$out/logs/$(safe_name "$id").err
     before=$(mktemp); clients > "$before"
