@@ -263,39 +263,15 @@ Panel {
     return list
   }
 
+  // A section with a slider starts on it (row -1), then its devices.
   function moveCursor(delta) {
-    var sections = visibleSections
-    if (sections.length === 0) return
-    if (focusSection === "header") {
-      if (delta > 0) { focusSection = sections[0]; selectedIndex = sectionHasSlider(sections[0]) ? -1 : 0 }
-      return
-    }
-    var sIdx = sections.indexOf(focusSection)
-    if (sIdx < 0) { focusSection = sections[0]; selectedIndex = sectionHasSlider(focusSection) ? -1 : 0; return }
-
-    var idx = selectedIndex
-    var max = sectionCount(focusSection) - 1  // last device index
-    var hasSlider = sectionHasSlider(focusSection)
-    var floor = hasSlider ? -1 : 0  // -1 = slider row
-
-    if (delta > 0) {
-      if (idx < max) { selectedIndex = idx + 1; return }
-      // Fall through to next section.
-      if (sIdx < sections.length - 1) {
-        focusSection = sections[sIdx + 1]
-        selectedIndex = sectionHasSlider(focusSection) ? -1 : 0
-      }
-    } else {
-      if (idx > floor) { selectedIndex = idx - 1; return }
-      // Escape upward.
-      if (sIdx > 0) {
-        focusSection = sections[sIdx - 1]
-        var prevMax = sectionCount(focusSection) - 1
-        selectedIndex = prevMax >= 0 ? prevMax : (sectionHasSlider(focusSection) ? -1 : 0)
-      } else {
-        focusSection = "header"
-      }
-    }
+    var sections = [SectionCursor.section("header")].concat(visibleSections.map(function(id) {
+      var first = sectionHasSlider(id) ? -1 : 0
+      return { id: id, first: first, last: Math.max(first, sectionCount(id) - 1), flat: false }
+    }))
+    var next = SectionCursor.step(sections, { section: focusSection, index: focusSection === "header" ? 0 : selectedIndex }, delta)
+    focusSection = next.section
+    if (next.section !== "header") selectedIndex = next.index
   }
 
   function setHeaderCursor() {

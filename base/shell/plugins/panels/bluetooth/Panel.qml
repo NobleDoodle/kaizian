@@ -326,37 +326,13 @@ Panel {
   // j/k navigates the hero toggle ("header") and the device sections
   // row-by-row.
   function moveCursor(delta) {
-    var sections = visibleSections
-    if (focusSection === "header") {
-      if (delta > 0 && sections && sections.length > 0) {
-        focusSection = sections[0]; selectedIndex = 0; actionFocused = false
-      }
-      return
-    }
-    if (!sections || sections.length === 0) { focusSection = "header"; actionFocused = false; return }
-    var sIdx = sections.indexOf(focusSection)
-    if (sIdx < 0) { focusSection = sections[0]; selectedIndex = 0; actionFocused = false; return }
-
-    var idx = selectedIndex
-    var max = sectionCount(focusSection) - 1
-
-    if (delta > 0) {
-      if (idx < max) { selectedIndex = idx + 1; actionFocused = false; return }
-      if (sIdx < sections.length - 1) {
-        focusSection = sections[sIdx + 1]
-        selectedIndex = 0
-        actionFocused = false
-      }
-    } else {
-      if (idx > 0) { selectedIndex = idx - 1; actionFocused = false; return }
-      if (sIdx > 0) {
-        focusSection = sections[sIdx - 1]
-        selectedIndex = sectionCount(focusSection) - 1
-        actionFocused = false
-      } else {
-        focusSection = "header"; actionFocused = false
-      }
-    }
+    var sections = [SectionCursor.section("header")].concat((visibleSections || []).map(function(id) {
+      return SectionCursor.section(id, sectionCount(id))
+    }))
+    var next = SectionCursor.step(sections, { section: focusSection, index: focusSection === "header" ? 0 : selectedIndex }, delta)
+    focusSection = next.section
+    if (next.section !== "header") selectedIndex = next.index
+    actionFocused = false
   }
 
   function setHeaderCursor() {

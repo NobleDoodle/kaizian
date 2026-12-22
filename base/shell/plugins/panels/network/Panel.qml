@@ -261,6 +261,29 @@ Panel {
     else if (headerIndex === toggleHeaderIndex) toggleNetwork()
   }
 
+  // Up and Down through the sections shown: the header's buttons, the
+  // captive portal, the band (Automatic, then the pills while they show),
+  // DNS and the Wi-Fi list.
+  function moveCursor(dy) {
+    var sections = []
+    if (headerActionCount > 0) sections.push(SectionCursor.section("header"))
+    if (hasCaptivePortal) sections.push(SectionCursor.section("portal"))
+    if (canSelectBand) sections.push(SectionCursor.section("band", bandPillsVisible ? 2 : 1))
+    sections.push(SectionCursor.section("dns"))
+    if (wifiNetworks.length > 0) sections.push(SectionCursor.section("wifi", wifiNetworks.length))
+    var index = focusSection === "band" ? (bandAutoFocused ? 0 : 1) : (focusSection === "wifi" ? selectedIndex : 0)
+    var next = SectionCursor.step(sections, { section: focusSection, index: index }, dy)
+    if (next.section === "wifi" && focusSection === "wifi") {
+      selectByDelta(dy)
+      return
+    }
+    if (focusSection === "wifi") wifiActionFocused = false
+    focusSection = next.section
+    if (next.section === "header") headerIndex = 0
+    else if (next.section === "band") bandAutoFocused = next.index === 0
+    else if (next.section === "wifi") selectedIndex = next.index
+  }
+
   function setHeaderCursor(index) {
     cursorActive = true
     focusSection = "header"
@@ -1342,72 +1365,7 @@ Panel {
           root.cursorActive = true
           if (dy >= 0) return
         }
-        if (dy !== 0) {
-          // Hidden sections drop out of the keyboard chain entirely.
-          if (root.focusSection === "header") {
-            if (dy > 0) {
-              if (root.hasCaptivePortal) {
-                root.focusSection = "portal"
-              } else if (root.canSelectBand) {
-                root.focusSection = "band"
-                root.bandAutoFocused = true
-              } else {
-                root.focusSection = "dns"
-              }
-            }
-          } else if (root.focusSection === "portal") {
-            if (dy < 0 && root.headerActionCount > 0) {
-              root.focusSection = "header"
-              root.headerIndex = 0
-            } else if (dy > 0) {
-              root.focusSection = root.canSelectBand ? "band" : "dns"
-              root.bandAutoFocused = true
-            }
-          } else if (root.focusSection === "band") {
-            // Automatic on the header line, then the pills -- which collapse
-            // away under Automatic, leaving a single row to walk.
-            if (dy < 0) {
-              if (!root.bandAutoFocused) {
-                root.bandAutoFocused = true
-              } else if (root.hasCaptivePortal) {
-                root.focusSection = "portal"
-              } else if (root.headerActionCount > 0) {
-                root.focusSection = "header"
-                root.headerIndex = 0
-              }
-            } else if (root.bandAutoFocused && root.bandPillsVisible) {
-              root.bandAutoFocused = false
-            } else {
-              root.focusSection = "dns"
-            }
-          } else if (root.focusSection === "dns") {
-            // k from DNS moves up into the band section when it's on screen,
-            // then the disconnect button; otherwise stays put. j drops into the
-            // wifi list if there's anywhere to land.
-            if (dy < 0) {
-              if (root.canSelectBand) {
-                root.focusSection = "band"
-                root.bandAutoFocused = !root.bandPillsVisible
-              } else if (root.hasCaptivePortal) {
-                root.focusSection = "portal"
-              } else if (root.headerActionCount > 0) {
-                root.focusSection = "header"
-                root.headerIndex = 0
-              }
-            } else if (root.wifiNetworks.length > 0) {
-              root.focusSection = "wifi"
-              if (root.selectedIndex < 0) root.selectedIndex = 0
-            }
-          } else {  // wifi
-            // k from the top row escapes back up to the DNS row rather than
-            // wrapping around to the bottom of the list.
-            if (dy < 0 && root.selectedIndex <= 0) {
-              root.focusSection = "dns"
-              root.wifiActionFocused = false
-            }
-            else root.selectByDelta(dy)
-          }
-        }
+        if (dy !== 0) root.moveCursor(dy)
         if (dx !== 0) {
           if (root.focusSection === "header") root.selectHeaderByDelta(dx)
           else if (root.focusSection === "band") { if (!root.bandAutoFocused) root.selectBandByDelta(dx) }
