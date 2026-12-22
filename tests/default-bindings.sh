@@ -120,6 +120,11 @@ is "Super+] moves the window to the next workspace" "Move window to next workspa
 is "Super+Shift+A opens Claude in a new web-app window" \
     "Claude	kaizian-launch-webapp 'https://claude.ai/new'" "$(bound "$without" "SUPER + SHIFT + A")"
 
+# A launch that focuses an open window instead hands the command over as words after "--", for
+# bash to run, not as one string of shell code.
+is "launch or focus: the -- form" "Obsidian	kaizian-launch-or-focus '^obsidian\$' -- uwsm-app -- bash -c 'obsidian'" \
+    "$(bound "$without" "SUPER + SHIFT + O")"
+
 # Dictation: a Super+Ctrl or right Ctrl+Alt tap, Super+Ctrl+X, and F9 held; Alt+Space and Right
 # Alt stay the apps'.
 is "dictation: Alt+Space is not bound" "" "$(bound "$with" "ALT + SPACE")"
