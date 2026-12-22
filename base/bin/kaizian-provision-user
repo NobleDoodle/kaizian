@@ -72,14 +72,9 @@ if (( first_install )) && [[ $KAIZIAN_SETUP_CONTEXT == "runtime" ]]; then
   export KAIZIAN_SETUP_CONTEXT=iso-chroot
 fi
 
-if [[ -n ${KAIZIAN_INSTALL_LOG_FILE:-} && -f $KAIZIAN_INSTALL/helpers/logging.sh ]]; then
-  source "$KAIZIAN_INSTALL/helpers/logging.sh"
-else
-  run_logged() {
-    local script="$1"
-    bash -eE -c 'source "$1"' bash "$script"
-  }
-fi
+# run_logged, for install/user/all.sh. kaizian-provision-first-run sets
+# KAIZIAN_INSTALL_LOG_FILE to its log; run by hand, the leaves report here.
+source "$KAIZIAN_INSTALL/helpers/logging.sh"
 
 # Dev-aware skill symlinks. Cannot live in /etc/skel because KAIZIAN_PATH may
 # point at a dev checkout (kaizian dev link) where the target differs.
@@ -121,7 +116,7 @@ if (( first_install )); then
   done
 fi
 kaizian-refresh-applications
-XDG_CURRENT_DESKTOP= xdg-mime default google-chrome.desktop \
+XDG_CURRENT_DESKTOP='' xdg-mime default google-chrome.desktop \
   text/html x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown
 
 if (( first_install )); then
@@ -135,5 +130,10 @@ if (( first_install )); then
   fi
 fi
 
+# A failed leaf leaves finalization unmarked, so the next first login runs it again.
+if (( KAIZIAN_INSTALL_FAILURES )); then
+  echo "User finalization incomplete: $KAIZIAN_INSTALL_FAILURES step(s) failed${KAIZIAN_INSTALL_LOG_FILE:+ (see $KAIZIAN_INSTALL_LOG_FILE)}." >&2
+  exit 1
+fi
 kaizian-done mark finalize-user
 echo "User finalization complete."
