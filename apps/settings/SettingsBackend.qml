@@ -938,20 +938,19 @@ Item {
   readonly property var herdr: stateDoc.herdr !== undefined ? stateDoc.herdr : ({})
   readonly property var herdrValues: herdr.values !== undefined ? herdr.values : ({})
 
-  function herdrValue(key, fallback) {
-    var value = herdrValues ? herdrValues[key] : undefined
+  // One setting of a page's values, or the fallback when it has none.
+  function valueOf(map, key, fallback) {
+    var value = map ? map[key] : undefined
     return value === undefined || value === null ? fallback : value
   }
+  function herdrValue(key, fallback) { return valueOf(herdrValues, key, fallback) }
 
   function setHerdr(key, value) { run(["herdr", "set", key, String(value)]) }
 
   readonly property var tmux: stateDoc.tmux !== undefined ? stateDoc.tmux : ({})
   readonly property var tmuxValues: tmux.values !== undefined ? tmux.values : ({})
 
-  function tmuxValue(key, fallback) {
-    var value = tmuxValues ? tmuxValues[key] : undefined
-    return value === undefined || value === null ? fallback : value
-  }
+  function tmuxValue(key, fallback) { return valueOf(tmuxValues, key, fallback) }
 
   function setTmux(key, value) { run(["tmux", "set", key, String(value)]) }
 
@@ -965,10 +964,7 @@ Item {
   readonly property var nvim: stateDoc.nvim !== undefined ? stateDoc.nvim : ({})
   readonly property var nvimValues: nvim.values !== undefined ? nvim.values : ({})
 
-  function nvimValue(key, fallback) {
-    var value = nvimValues ? nvimValues[key] : undefined
-    return value === undefined || value === null ? fallback : value
-  }
+  function nvimValue(key, fallback) { return valueOf(nvimValues, key, fallback) }
 
   function setNvim(key, value) { run(["nvim", "set", key, String(value)]) }
 
@@ -1022,10 +1018,7 @@ Item {
   // the way it was found. The helper knows which is which.
   function resetSetting(key) { run(["reset", key]) }
 
-  function hyprValue(key, fallback) {
-    var value = hypr ? hypr[key] : undefined
-    return value === undefined || value === null ? fallback : value
-  }
+  function hyprValue(key, fallback) { return valueOf(hypr, key, fallback) }
 
   // A refresh asked for while one is out is owed, and runs when this one lands:
   // the read in flight left before the write it would have shown. Owed, not
@@ -1266,8 +1259,6 @@ Item {
   }
 
   function set(key, value) { run(["set", key, String(value)]) }
-  function setHypr(key, value) { set(key, value) }
-
   Process {
     id: stateProc
     stdout: StdioCollector {

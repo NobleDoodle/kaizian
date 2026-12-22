@@ -29,7 +29,7 @@ Ui.SectionBody {
       label: "Animations"
       description: "Windows, workspaces, the menu and the overview move instead of jumping."
       checked: page.app.hyprValue("animations", true) === true
-      onRequested: function(next) { page.app.setHypr("animations", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("animations", next ? "true" : "false") }
       changed: page.app.isChanged("animations")
       onResetRequested: page.app.resetSetting("animations")
     }
@@ -121,7 +121,7 @@ Ui.SectionBody {
       enabled: !page.softwareLook || page.blurOn
       description: page.softwareLook && !page.blurOn ? page.softwareNote : ""
       checked: page.blurOn
-      onRequested: function(next) { page.app.setHypr("blur", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("blur", next ? "true" : "false") }
       changed: page.app.isChanged("blur")
       onResetRequested: page.app.resetSetting("blur")
     }
@@ -133,7 +133,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("blur-size", 8)
       from: 1
       to: 20
-      onCommitted: function(next) { page.app.setHypr("blur-size", next) }
+      onCommitted: function(next) { page.app.set("blur-size", next) }
       changed: page.app.isChanged("blur-size")
       onResetRequested: page.app.resetSetting("blur-size")
     }
@@ -145,7 +145,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("blur-passes", 1)
       from: 1
       to: 5
-      onCommitted: function(next) { page.app.setHypr("blur-passes", next) }
+      onCommitted: function(next) { page.app.set("blur-passes", next) }
       changed: page.app.isChanged("blur-passes")
       onResetRequested: page.app.resetSetting("blur-passes")
     }
@@ -157,7 +157,7 @@ Ui.SectionBody {
       minimum: 0
       maximum: 0.2
       value: page.app.hyprValue("blur-noise", 0.02)
-      onCommitted: function(next) { page.app.setHypr("blur-noise", next) }
+      onCommitted: function(next) { page.app.set("blur-noise", next) }
       changed: page.app.isChanged("blur-noise")
       onResetRequested: page.app.resetSetting("blur-noise")
     }
@@ -168,7 +168,7 @@ Ui.SectionBody {
       minimum: 0
       maximum: 2
       value: page.app.hyprValue("blur-contrast", 1)
-      onCommitted: function(next) { page.app.setHypr("blur-contrast", next) }
+      onCommitted: function(next) { page.app.set("blur-contrast", next) }
       changed: page.app.isChanged("blur-contrast")
       onResetRequested: page.app.resetSetting("blur-contrast")
     }
@@ -179,7 +179,7 @@ Ui.SectionBody {
       minimum: 0
       maximum: 2
       value: page.app.hyprValue("blur-brightness", 1)
-      onCommitted: function(next) { page.app.setHypr("blur-brightness", next) }
+      onCommitted: function(next) { page.app.set("blur-brightness", next) }
       changed: page.app.isChanged("blur-brightness")
       onResetRequested: page.app.resetSetting("blur-brightness")
     }
@@ -189,7 +189,7 @@ Ui.SectionBody {
       description: "Saturation boost for the blurred image."
       enabled: page.blurOn
       value: page.app.hyprValue("blur-vibrancy", 0.17)
-      onCommitted: function(next) { page.app.setHypr("blur-vibrancy", next) }
+      onCommitted: function(next) { page.app.set("blur-vibrancy", next) }
       changed: page.app.isChanged("blur-vibrancy")
       onResetRequested: page.app.resetSetting("blur-vibrancy")
     }
@@ -199,7 +199,7 @@ Ui.SectionBody {
       description: "How much vibrancy applies to dark areas."
       enabled: page.blurOn
       value: page.app.hyprValue("blur-vibrancy-darkness", 0)
-      onCommitted: function(next) { page.app.setHypr("blur-vibrancy-darkness", next) }
+      onCommitted: function(next) { page.app.set("blur-vibrancy-darkness", next) }
       changed: page.app.isChanged("blur-vibrancy-darkness")
       onResetRequested: page.app.resetSetting("blur-vibrancy-darkness")
     }
@@ -209,7 +209,7 @@ Ui.SectionBody {
       description: "Blurs the wallpaper instead of the windows underneath."
       enabled: page.blurOn
       checked: page.app.hyprValue("blur-xray", false) === true
-      onRequested: function(next) { page.app.setHypr("blur-xray", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("blur-xray", next ? "true" : "false") }
       changed: page.app.isChanged("blur-xray")
       onResetRequested: page.app.resetSetting("blur-xray")
     }
@@ -219,7 +219,7 @@ Ui.SectionBody {
       description: "Blurs behind special workspaces."
       enabled: page.blurOn
       checked: page.app.hyprValue("blur-special", false) === true
-      onRequested: function(next) { page.app.setHypr("blur-special", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("blur-special", next ? "true" : "false") }
       changed: page.app.isChanged("blur-special")
       onResetRequested: page.app.resetSetting("blur-special")
     }
@@ -229,7 +229,7 @@ Ui.SectionBody {
       description: "Blurs behind menus and tooltips."
       enabled: page.blurOn
       checked: page.app.hyprValue("blur-popups", false) === true
-      onRequested: function(next) { page.app.setHypr("blur-popups", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("blur-popups", next ? "true" : "false") }
       changed: page.app.isChanged("blur-popups")
       onResetRequested: page.app.resetSetting("blur-popups")
     }
@@ -248,7 +248,7 @@ Ui.SectionBody {
       enabled: !page.softwareLook || page.shadowOn
       description: page.softwareLook && !page.shadowOn ? page.softwareNote : ""
       checked: page.shadowOn
-      onRequested: function(next) { page.app.setHypr("shadow", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("shadow", next ? "true" : "false") }
       changed: page.app.isChanged("shadow")
       onResetRequested: page.app.resetSetting("shadow")
     }
@@ -261,7 +261,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("shadow-range", 4)
       from: 0
       to: 50
-      onCommitted: function(next) { page.app.setHypr("shadow-range", next) }
+      onCommitted: function(next) { page.app.set("shadow-range", next) }
       changed: page.app.isChanged("shadow-range")
       onResetRequested: page.app.resetSetting("shadow-range")
     }
@@ -273,7 +273,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("shadow-render-power", 3)
       from: 1
       to: 4
-      onCommitted: function(next) { page.app.setHypr("shadow-render-power", next) }
+      onCommitted: function(next) { page.app.set("shadow-render-power", next) }
       changed: page.app.isChanged("shadow-render-power")
       onResetRequested: page.app.resetSetting("shadow-render-power")
     }
@@ -283,7 +283,7 @@ Ui.SectionBody {
       description: "Size of the shadow relative to the window."
       enabled: page.shadowOn
       value: page.app.hyprValue("shadow-scale", 1)
-      onCommitted: function(next) { page.app.setHypr("shadow-scale", next) }
+      onCommitted: function(next) { page.app.set("shadow-scale", next) }
       changed: page.app.isChanged("shadow-scale")
       onResetRequested: page.app.resetSetting("shadow-scale")
     }
@@ -293,7 +293,7 @@ Ui.SectionBody {
       description: "Hard-edged shadow with no gradient."
       enabled: page.shadowOn
       checked: page.app.hyprValue("shadow-sharp", false) === true
-      onRequested: function(next) { page.app.setHypr("shadow-sharp", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("shadow-sharp", next ? "true" : "false") }
       changed: page.app.isChanged("shadow-sharp")
       onResetRequested: page.app.resetSetting("shadow-sharp")
     }
@@ -309,7 +309,7 @@ Ui.SectionBody {
     Ui.SwitchRow {
       label: "Enabled"
       checked: page.glowOn
-      onRequested: function(next) { page.app.setHypr("glow", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("glow", next ? "true" : "false") }
       changed: page.app.isChanged("glow")
       onResetRequested: page.app.resetSetting("glow")
     }
@@ -322,7 +322,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("glow-range", 10)
       from: 0
       to: 50
-      onCommitted: function(next) { page.app.setHypr("glow-range", next) }
+      onCommitted: function(next) { page.app.set("glow-range", next) }
       changed: page.app.isChanged("glow-range")
       onResetRequested: page.app.resetSetting("glow-range")
     }
@@ -334,7 +334,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("glow-render-power", 3)
       from: 1
       to: 4
-      onCommitted: function(next) { page.app.setHypr("glow-render-power", next) }
+      onCommitted: function(next) { page.app.set("glow-render-power", next) }
       changed: page.app.isChanged("glow-render-power")
       onResetRequested: page.app.resetSetting("glow-render-power")
     }
