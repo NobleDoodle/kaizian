@@ -159,6 +159,7 @@ is "--pick keeps a prompt on the clipboard" \
   $'wl-copy make a game\nkaizian-notification-send -g 󰅇 agents.chooseForPrompt agents.promptOnClipboardBody\nkaizian-shell kaizian.agents open\nexit 0' \
   "$(DEFAULT_AGENT='' agent --pick --prompt 'make a game')"
 is "--local-model is gone" $'exit 1 Unexpected argument: --local-model\nTo pass a prompt: kaizian agent prompt "--local-model q"' "$(agent --local-model q)"
+is "--check is gone" $'exit 1 Unexpected argument: --check\nTo pass a prompt: kaizian agent prompt "--check"' "$(agent --check)"
 is "an unknown default" "exit 1 nope is not installed. Choose an installed agent with: kaizian default agent <name>" "$(DEFAULT_AGENT=nope agent)"
 is "a bare prompt is refused" $'exit 1 Unexpected argument: fix\nTo pass a prompt: kaizian agent prompt "fix it"' "$(agent fix it)"
 mkdir -p "$XDG_STATE_HOME/kaizian/toggles"; touch "$XDG_STATE_HOME/kaizian/toggles/ai-off"

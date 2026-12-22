@@ -12,7 +12,6 @@ fi
 
 inline=false
 pick=false
-check_only=false
 agent_override=""
 provider=""
 session=""
@@ -32,10 +31,6 @@ while (($#)); do
       ;;
     --pick)
       pick=true
-      shift
-      ;;
-    --check)
-      check_only=true
       shift
       ;;
     --agent)
@@ -119,7 +114,7 @@ fi
 
 # OpenClaw's launcher sets OpenClaw up when the package became the seed before
 # this user's OpenClaw moved, so with the package a missing command is its to fix.
-if [[ $check_only != "true" ]] && kaizian-cmd-missing "$agent" && ! { [[ $agent == "openclaw" ]] && kaizian-pkg-present openclaw; }; then
+if kaizian-cmd-missing "$agent" && ! { [[ $agent == "openclaw" ]] && kaizian-pkg-present openclaw; }; then
   # An agent you still have a sign-in for can be missing its CLI: removed, or
   # signed in to on another machine and copied over. Launching it installs the
   # CLI first and then opens as asked, in this terminal or a floating one.
@@ -314,10 +309,6 @@ esac
 if [[ -n $session || $continue_last == "true" ]] && [[ $resume_supported != "true" ]]; then
   echo "$agent does not support --session or --continue; omit it to open a new session with --prompt." >&2
   exit 2
-fi
-
-if [[ $check_only == "true" ]]; then
-  exit 0
 fi
 
 # --provider starts the session on one of the provider's models, passed at
