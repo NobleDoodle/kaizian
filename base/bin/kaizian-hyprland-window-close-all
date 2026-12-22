@@ -3,6 +3,9 @@
 # kaizian:summary=Close all open windows
 # kaizian:args=[--wait]
 
+# shellcheck source=../lib/kaizian.sh
+source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+
 clients=$(hyprctl clients -j) || exit 1
 
 # Capture the owning processes before their windows disappear. Window closure
@@ -20,8 +23,8 @@ if [[ -n $batch ]]; then
   hyprctl --batch "$batch" >/dev/null
 fi
 
-# Move to the focused monitor's first workspace
-hyprctl dispatch 'o.workspaces.focus(1)' >/dev/null 2>&1 || hyprctl dispatch workspace 1
+# The focused monitor's first workspace.
+hypr_dispatch 'o.workspaces.focus(1)'
 
 if [[ -n ${waiter:-} ]]; then
   # No matching process means the applications have already exited.

@@ -53,14 +53,25 @@ LUA
 cat >"$stubs/hyprctl" <<'SH'
 #!/bin/bash
 printf 'hyprctl %s\n' "$*" >>"$CALLS"
+answer() { # <eval|dispatch> <lua>
+  local chunk=$2 err
+  [[ $1 == dispatch ]] && chunk="local _ = ($2)"
+  if [[ -n ${HYPR_ANSWER:-} ]]; then echo "$HYPR_ANSWER"; return; fi
+  if err=$("$LUA" -e "dofile('${HYPR_LOG%/*}/hl.lua')" -e "$chunk" 2>&1); then echo ok
+  else echo "error: $err"; fi
+}
 case $1 in
-  eval | dispatch)
-    chunk=$2
-    [[ $1 == dispatch ]] && chunk="local _ = ($2)"
-    if [[ -n ${HYPR_ANSWER:-} ]]; then echo "$HYPR_ANSWER"; exit 0; fi
-    if err=$("$LUA" -e "dofile('${HYPR_LOG%/*}/hl.lua')" -e "$chunk" 2>&1); then echo ok
-    else echo "error: $err"; fi ;;
+  eval | dispatch) answer "$1" "$2" ;;
+  --batch)
+    rest=$2
+    while [[ -n $rest ]]; do
+      item=${rest%% ; *}
+      [[ $item == "$rest" ]] && rest="" || rest=${rest#* ; }
+      answer "${item%% *}" "${item#* }"
+    done ;;
   monitors) cat "$HYPR_MONITORS" ;;
+  clients) cat "${HYPR_CLIENTS:-/dev/null}" 2>/dev/null || echo '[]' ;;
+  activewindow) cat "${HYPR_ACTIVE:-/dev/null}" 2>/dev/null || echo '{}' ;;
 esac
 exit 0
 SH
@@ -83,7 +94,7 @@ cat >"$stubs/pkexec" <<'SH'
 echo "pkexec $*" >>"$CALLS"
 "$@"
 SH
-for quiet in kaizian-restart-shell kaizian-osd notify-send; do
+for quiet in kaizian-restart-shell kaizian-osd notify-send kaizian-notification-send kaizian-launch-webapp sleep; do
   printf '#!/bin/bash\necho "%s $*" >>"$CALLS"\n' "$quiet" >"$stubs/$quiet"
 done
 chmod +x "$stubs"/*
@@ -174,6 +185,78 @@ flag=$HOME/.local/state/kaizian/toggles/hypr/internal-monitor-clamshell.lua
 "$LUA" -e "dofile('$work/hl.lua')" "$flag" 2>/dev/null
 is "monitor clamshell: the Lua it writes turns the panel off" "hl.monitor({disabled=true,output=eDP-1})" "$(cat "$HYPR_LOG")"
 is "monitor clamshell: and restarts Hyprland's config" 1 "$(grep -c '^kaizian-restart-hyprctl' "$CALLS")"
+
+# ---- Windows: each dispatcher reaches Hyprland as Lua, and a refused one fails the command.
+export HYPR_CLIENTS=$work/clients.json HYPR_ACTIVE=$work/active.json
+echo '[{"address":"0xa1","class":"Slack","title":"general","initialClass":"Slack","initialTitle":"","focusHistoryID":1,"pid":0}]' >"$HYPR_CLIENTS"
+echo '{"address":"0xa1","pinned":false,"fullscreenClient":0,"class":"Slack","size":[800,600],"workspace":{"id":1}}' >"$HYPR_ACTIVE"
+run() { # <command> <args...>: the hl calls it made, and its exit status
+  reset
+  "$@" >/dev/null 2>&1
+  local status=$?
+  grep -v '^hl\.dsp\.[a-z_.]*()' "$HYPR_LOG" | grep '^hl\.\|^o\.'
+  echo "exit $status"
+}
+refused() { HYPR_ANSWER="error: refused" run "$@" | tail -n1; }
+
+is "focus app: focuses the match" "hl.dsp.focus({window=address:0xa1})
+exit 0" "$(run kaizian-hyprland-focus-app slack)"
+is "focus app: a refused focus fails" "exit 1" "$(refused kaizian-hyprland-focus-app slack)"
+is "launch-or-focus: focuses the match" "hl.dsp.focus({window=address:0xa1})
+exit 0" "$(run kaizian-launch-or-focus slack -- false)"
+is "launch-or-focus: a refused focus fails" "exit 1" "$(refused kaizian-launch-or-focus slack -- false)"
+reset
+kaizian-launch-or-focus nothing -- touch "$work/launched-args"
+is "launch-or-focus: -- runs the command as given" yes "$([[ -e $work/launched-args ]] && echo yes || echo no)"
+reset
+kaizian-launch-or-focus nothing "printf '%s|' \"a b\" ~ >'$work/launched-shell'"
+is "launch-or-focus: one string runs as shell code" "a b|$HOME|" "$(cat "$work/launched-shell" 2>/dev/null)"
+is "window tile: tiles the window given" "hl.dsp.window.float({action=off,window=address:0xa1})
+exit 0" "$(run kaizian-hyprland-window-tile 0xa1)"
+rm -f "$XDG_STATE_HOME/kaizian/window-tile-hinted"
+is "window tile: a refused tile fails" "exit 1" "$(refused kaizian-hyprland-window-tile 0xa1)"
+is "window tile: no hint after a refusal" 0 "$(grep -c kaizian-notification-send "$CALLS")"
+is "tiled fullscreen: asks for client fullscreen" "hl.dsp.window.fullscreen_state({client=2,internal=0})
+exit 0" "$(run kaizian-hyprland-window-tiled-fullscreen-toggle)"
+is "tiled fullscreen: a refusal fails" "exit 1" "$(refused kaizian-hyprland-window-tiled-fullscreen-toggle)"
+is "close all: closes each window, then workspace 1" "hl.dsp.window.close({window=address:0xa1})
+o.workspaces.focus(1)
+exit 0" "$(run kaizian-hyprland-window-close-all)"
+is "window pop: floats, sizes, centers, pins, raises and tags in one batch" \
+  "hl.dsp.window.float({action=toggle,window=address:0xa1})
+hl.dsp.window.resize({window=address:0xa1,x=1300,y=900})
+hl.dsp.window.center({window=address:0xa1})
+hl.dsp.window.pin({window=address:0xa1})
+hl.dsp.window.alter_zorder({mode=top,window=address:0xa1})
+hl.dsp.window.tag({tag=+pop,window=address:0xa1})
+exit 0" "$(run kaizian-hyprland-window-pop)"
+is "window pop: one batch" 1 "$(grep -c '^hyprctl --batch' "$CALLS")"
+is "window pop: a refused batch fails" "exit 1" "$(refused kaizian-hyprland-window-pop)"
+is "window pop: a size that isn't a number is refused" "exit 1" "$(run kaizian-hyprland-window-pop '1); x(' 2)"
+echo '{"address":"0xa1","pinned":true}' >"$HYPR_ACTIVE"
+is "window pop: a popped window goes back" "hl.dsp.window.pin({window=address:0xa1})
+hl.dsp.window.float({action=toggle,window=address:0xa1})
+hl.dsp.window.tag({tag=-pop,window=address:0xa1})
+exit 0" "$(run kaizian-hyprland-window-pop)"
+
+# Input devices: the name comes from the device itself.
+printf '#!/bin/bash\necho %q\n' 'Pad "9" \ x' >"$stubs/kaizian-hw-touchpad"
+chmod +x "$stubs/kaizian-hw-touchpad"
+is "input device: turns the touchpad off by its name" 'hl.device({enabled=false,name=Pad "9" \ x})
+exit 0' "$(run kaizian-toggle-input-device touchpad off)"
+is "input device: remembers the name" 'Pad "9" \ x' "$(cat "$HOME/.local/state/kaizian/toggles/hypr/touchpad-disabled-name")"
+is "input device: and turns it back on" 'hl.device({enabled=true,name=Pad "9" \ x})
+exit 0' "$(run kaizian-toggle-input-device touchpad toggle)"
+
+# ---- Captive portal: the sign-in window's class comes from the network's URL, so it is quoted.
+printf '#!/bin/bash\nexit 1\n' >"$stubs/kaizian-cmd-present"
+printf '#!/bin/bash\necho full\n' >"$stubs/nmcli"
+chmod +x "$stubs/kaizian-cmd-present" "$stubs/nmcli"
+echo '[{"address":"0xb2","class":"chrome-portal\".example__Default","title":"","pid":0}]' >"$HYPR_CLIENTS"
+export XDG_RUNTIME_DIR=$work
+is "captive portal: closes the sign-in window, whatever its host" \
+  'hl.dsp.window.close({window=class:^chrome-portal"[.]example__.*$})' \
+  "$(run kaizian-network-captive-portal 'http://portal".example/login' | sort -u | grep close)"
 
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"

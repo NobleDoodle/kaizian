@@ -2,6 +2,9 @@
 
 # kaizian:summary=Launch the fastfetch TUI that gives information about the current system.
 
+# shellcheck source=../lib/kaizian.sh
+source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+
 # The size that hugs the About content depends on the terminal font and the user's
 # logo, so it can only be measured from inside the terminal. We remember the size
 # that fit and apply it as a window rule before launching, so the window opens at
@@ -155,12 +158,6 @@ logo_dimensions() {
   printf '%s %s' "$(display_columns <"$LOGO_FILE")" "$(wc -l <"$LOGO_FILE")"
 }
 
-hypr_dispatch() {
-  local lua="$1"
-  shift
-  hyprctl dispatch "$lua" >/dev/null 2>&1 || hyprctl dispatch "$@" >/dev/null
-}
-
 remember_fit() {
   local directory tmp
   directory=$(dirname "$FIT_FILE")
@@ -172,12 +169,12 @@ remember_fit() {
 
 # Replaces the rule from the last launch so a remembered size never outlives the
 # fit it came from. Called without one it only clears, leaving the float rule's
-# starting size — where a Hyprland without the Lua API stays too.
+# starting size.
 apply_size_rule() {
   local rule=""
   (( $# == 2 )) && rule="kaizian_about_size_rule = hl.window_rule({ match = { class = \"org.kaizian.about\" }, size = { $1, $2 } })"
 
-  hyprctl eval "if kaizian_about_size_rule then kaizian_about_size_rule:set_enabled(false) end; kaizian_about_size_rule = nil; $rule" >/dev/null 2>&1
+  hypr_eval "if kaizian_about_size_rule then kaizian_about_size_rule:set_enabled(false) end; kaizian_about_size_rule = nil; $rule" 2>/dev/null || true
 }
 
 # Sized before the terminal is spawned, so the window maps at its final size.
@@ -208,7 +205,7 @@ settle_grid() {
 
   for _ in {1..20}; do
     current=$(stty size)
-    if [[ $current == $previous ]]; then
+    if [[ $current == "$previous" ]]; then
       (( ++held == 3 )) && break
     else
       held=0
@@ -270,8 +267,8 @@ fit_window() {
     target_w=$(( width + (shift_w >= 0 ? (shift_w + cols - 1) / cols : shift_w / cols) ))
     target_h=$(( height + (shift_h >= 0 ? (shift_h + rows - 1) / rows : shift_h / rows) ))
 
-    hypr_dispatch "hl.dsp.window.resize({ window = \"address:$address\", x = $target_w, y = $target_h })" resizewindowpixel "exact $target_w $target_h,address:$address"
-    hypr_dispatch "hl.dsp.window.center({ window = \"address:$address\" })" centerwindow
+    hypr_dispatch "hl.dsp.window.resize({ window = $(lua_quote "address:$address"), x = $target_w, y = $target_h })" 2>/dev/null
+    hypr_dispatch "hl.dsp.window.center({ window = $(lua_quote "address:$address") })" 2>/dev/null
     settle_grid
   done
 
@@ -465,7 +462,7 @@ if [[ ${1:-} == "--render" ]]; then
     build_sheen
     while play_sheen && rest_sheen; do :; done
     # A rebranded logo changes the content dimensions, so measure again.
-    if [[ $(stat -c %Y "$LOGO_FILE" 2>/dev/null) != $logo_stamp ]]; then
+    if [[ $(stat -c %Y "$LOGO_FILE" 2>/dev/null) != "$logo_stamp" ]]; then
       fitted=false
       passes=0
     fi

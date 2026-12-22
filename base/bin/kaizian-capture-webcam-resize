@@ -7,6 +7,9 @@
 
 set -euo pipefail
 
+# shellcheck source=../lib/kaizian.sh
+source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+
 readonly MARGIN=40
 # Has to resolve to whatever kaizian-capture-screenrecording writes, fallback
 # included, or a recording without a session runtime dir anchors the camera to
@@ -16,13 +19,6 @@ readonly REGION_FILE="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/k
 usage() {
   echo "Usage: kaizian-capture-webcam-resize <smaller|larger|reset|small|medium|large>" >&2
   exit 1
-}
-
-hypr_dispatch() {
-  local lua="$1"
-  shift
-
-  hyprctl dispatch "$lua" >/dev/null 2>&1 || hyprctl dispatch "$@" >/dev/null
 }
 
 action=${1:-}
@@ -143,10 +139,6 @@ target_y=$((anchor_y + anchor_height - target_height - MARGIN))
 ((target_x < anchor_x + MARGIN)) && target_x=$((anchor_x + MARGIN))
 ((target_y < anchor_y + MARGIN)) && target_y=$((anchor_y + MARGIN))
 
-window="address:$address"
-hypr_dispatch \
-  "hl.dsp.window.resize({ window = \"$window\", x = $target_width, y = $target_height })" \
-  resizewindowpixel "exact $target_width $target_height,$window"
-hypr_dispatch \
-  "hl.dsp.window.move({ window = \"$window\", x = $target_x, y = $target_y })" \
-  movewindowpixel "exact $target_x $target_y,$window"
+window=$(lua_quote "address:$address")
+hypr_dispatch "hl.dsp.window.resize({ window = $window, x = $target_width, y = $target_height })"
+hypr_dispatch "hl.dsp.window.move({ window = $window, x = $target_x, y = $target_y })"
