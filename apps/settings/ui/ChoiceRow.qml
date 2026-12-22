@@ -1,7 +1,6 @@
 import QtQuick
 import qs.Commons
 import qs.Ui
-import "." as Local
 
 // A short list of choices shown side by side rather than hidden behind a
 // dropdown: when there are only a handful and their names are short, seeing
