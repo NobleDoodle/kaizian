@@ -6,8 +6,9 @@ echo "Kaizian Settings keeps its files under its own name"
 #   ~/.cache/kaizian/omacontrol/      -> ~/.cache/kaizian/settings/
 #   <file>.omacontrol.bak             -> <file>.kaizian-settings.bak (the copy kept before
 #                                        Settings first changed a file of yours)
-# Only the marker lines and the require change in your files; a file of the new name that is
-# already there is left as it is. Waits for the Settings package that reads the new names.
+# Only the marker lines, the require and kaizian-titlebars.lua's note of the file change in
+# your files; a file of the new name that is already there is left as it is. Waits for the
+# Settings package that reads the new names.
 settings=${KAIZIAN_PATH:-/usr/share/kaizian}/settings
 [[ -f $settings/bin/settings-helper ]] || exit 75
 
@@ -46,6 +47,9 @@ for old, rep in (
     ("-- >>> omacontrol bindings (generated; edit them in Kaizian Settings)",
      "-- >>> kaizian-settings bindings (generated; edit them in Kaizian Settings)"),
     ("-- <<< omacontrol bindings", "-- <<< kaizian-settings bindings"),
+    # kaizian-titlebars.lua as Kaizian shipped it names the generated file in a comment:
+    # with it renamed, the copy is the one new accounts get.
+    ("-- sets kaizian_titlebars in omacontrol.lua:", "-- sets kaizian_titlebars in kaizian-settings.lua:"),
 ):
     new = new.replace(old, rep)
 # A display's scale kept for the clamshell watcher (monitors.lua): its comment lines start

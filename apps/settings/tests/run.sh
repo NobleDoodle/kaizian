@@ -758,6 +758,8 @@ printf 'require("hypr.looknfeel")\n\n-- Load settings written by Kaizian Setting
 printf 'hl.config({ general = { gaps_in = 5 } })\n\n-- >>> omacontrol settings >>>\nhl.config({\n  general = {\n    border_size = 3,\n  },\n})\n-- <<< omacontrol settings <<<\n' >"$mc/hypr/looknfeel.lua"
 printf 'o.bind("SUPER + A", "Mine", "a")\n-- >>> omacontrol bindings (generated; edit them in Kaizian Settings)\nhl.unbind("SUPER + B")\n-- <<< omacontrol bindings\n' >"$mc/hypr/bindings.lua"
 printf -- '-- omacontrol: the internal panel\nhl.monitor({ output = "eDP-1", scale = 1.5 })  -- omacontrol\n' >"$mc/hypr/monitors.lua"
+git -C "$APP/../.." show dev:files/defaults/hypr/kaizian-titlebars.lua >"$mc/hypr/kaizian-titlebars.lua" 2>/dev/null \
+  || sed 's/in kaizian-settings[.]lua:/in omacontrol.lua:/' "$APP/../../files/defaults/hypr/kaizian-titlebars.lua" >"$mc/hypr/kaizian-titlebars.lua"
 echo old >"$mc/hypr/input.lua.omacontrol.bak"; echo old >"$mh/.XCompose.omacontrol.bak"
 echo '{}' >"$mh/.cache/kaizian/omacontrol/apps.json"; echo log >"$mh/.local/state/omacontrol/migrate.log"
 mig() { env -i PATH="$T/bin:/usr/bin:/bin" HOME="$mh" KAIZIAN_PATH="$mk" bash -euo pipefail "$APP/../../base/migrations/0021.sh" >/dev/null 2>&1; }
@@ -772,6 +774,8 @@ is "hyprland.lua requires the new file; the user's own line keeps its words" \
   '1 1 0 1' "$(grep -c 'require("hypr.kaizian-settings")' "$mc/hypr/hyprland.lua") $(grep -c '(kaizian-settings:managed)' "$mc/hypr/hyprland.lua") $(grep -c 'hypr.omacontrol' "$mc/hypr/hyprland.lua") $(grep -c 'my omacontrol notes stay' "$mc/hypr/hyprland.lua")"
 is "the markers in looknfeel, bindings and monitors, and nothing else" '0 2 2 2 1' \
   "$(cat "$mc"/hypr/{looknfeel,bindings,monitors}.lua | grep -c omacontrol) $(grep -c 'kaizian-settings' "$mc/hypr/looknfeel.lua") $(grep -c 'kaizian-settings bindings' "$mc/hypr/bindings.lua") $(grep -c 'kaizian-settings' "$mc/hypr/monitors.lua") $(grep -c 'gaps_in = 5' "$mc/hypr/looknfeel.lua")"
+is "the shipped kaizian-titlebars.lua copy is the new one" same \
+  "$(cmp -s "$mc/hypr/kaizian-titlebars.lua" "$APP/../../files/defaults/hypr/kaizian-titlebars.lua" && echo same)"
 is "the first-touch copies renamed" "old old" "$(cat "$mc/hypr/input.lua.kaizian-settings.bak" "$mh/.XCompose.kaizian-settings.bak" | tr '\n' ' ' | sed 's/ $//')"
 if command -v luac >/dev/null 2>&1; then
   is "every Lua file still compiles" "" "$(for f in "$mc"/hypr/*.lua; do luac -p "$f" >/dev/null 2>&1 || echo "$f"; done)"
