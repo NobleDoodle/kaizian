@@ -65,3 +65,17 @@ test("Catalog: a catalog file's strings, a lookup with its fallback, a language 
   assert.equal(catalog.languageCode("pt-BR"), "pt-BR")
   assert.equal(catalog.languageCode("../etc"), "en")
 })
+
+test("AudioNodesModel: stream rules the audio panel, media service and Bluetooth share", () => {
+  const audio = loadQmlJs(new URL("../base/shell/Commons/AudioNodesModel.js", import.meta.url), { module: undefined })
+  const ready = { ready: true, isStream: true, type: "Stream/Output/Audio", properties: { "application.name": "Firefox", "node.name": "firefox" } }
+  assert.deepEqual({ ...audio.nodeProps(ready) }, ready.properties)
+  assert.deepEqual({ ...audio.nodeProps({ ...ready, ready: false }) }, {})
+  assert.equal(audio.isPlaybackStream(ready), true)
+  assert.equal(audio.isPlaybackStream({ isStream: true, type: "Stream/Input/Audio" }), false)
+  assert.equal(audio.isPlaybackStream({ isStream: false, isSink: true }), false)
+  assert.equal(audio.rawStreamLabel(ready), "Firefox")
+  assert.equal(audio.rawStreamLabel({ ready: false, description: "Speakers", name: "alsa" }), "Speakers")
+  assert.equal(audio.isProxyPlayer({ dbusName: "org.mpris.MediaPlayer2.playerctld" }), true)
+  assert.equal(audio.isProxyPlayer({ dbusName: "org.mpris.MediaPlayer2.spotify", desktopEntry: "spotify" }), false)
+})

@@ -82,7 +82,7 @@ Panel {
   // playback streams consistently accept audio input from clients and publish
   // `isSink: true`; capture streams publish as stream sources.
   function isPlaybackStream(node) {
-    return Model.isPlaybackStream(node)
+    return AudioNodesModel.isPlaybackStream(node)
   }
 
   function isAudioSource(node) {
@@ -526,7 +526,7 @@ Panel {
   }
 
   function nodeProps(node) {
-    return Model.nodeProps(node)
+    return AudioNodesModel.nodeProps(node)
   }
 
   function isHeadphones(node) {
@@ -554,7 +554,7 @@ Panel {
   }
 
   function rawStreamLabel(node) {
-    return Model.rawStreamLabel(node)
+    return AudioNodesModel.rawStreamLabel(node)
   }
 
   function mprisPlayerLabel(player) {
@@ -562,7 +562,7 @@ Panel {
   }
 
   function mprisPlayerIsProxy(player) {
-    return Model.mprisPlayerIsProxy(player)
+    return AudioNodesModel.isProxyPlayer(player)
   }
 
   function streamRepresentsMprisPlayer(streamLabel, playerLabel) {

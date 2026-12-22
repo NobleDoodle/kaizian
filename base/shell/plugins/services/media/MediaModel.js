@@ -1,8 +1,4 @@
-function isProxyPlayer(player) {
-  var dbusName = String(player && player.dbusName || "").toLowerCase()
-  var desktopEntry = String(player && player.desktopEntry || "").toLowerCase()
-  return dbusName.indexOf("playerctld") !== -1 || desktopEntry === "playerctld"
-}
+.import "../../../Commons/AudioNodesModel.js" as AudioNodesModel
 
 function hasMetadata(player) {
   return !!(player && (player.trackTitle || player.trackArtist || player.identity || player.desktopEntry))
@@ -37,7 +33,7 @@ function idlePlayer(players, preferred, hasPlaybackStream) {
       : ""
     if (!bucket) continue
 
-    var slot = bucket + (isProxyPlayer(p) ? "Proxy" : "Player")
+    var slot = bucket + (AudioNodesModel.isProxyPlayer(p) ? "Proxy" : "Player")
     if (prefersShown(slots[slot], p)) slots[slot] = p
   }
 
@@ -71,19 +67,6 @@ function canCycleSource(player) {
   return !!(player && hasMetadata(player) && (player.isPlaying || player.canPlay))
 }
 
-function nodeProps(node) {
-  return node && node.ready && node.properties ? node.properties : {}
-}
-
-function isPlaybackStream(node) {
-  if (!node || !node.isStream) return false
-  if (node.isSink === true) return true
-
-  var mediaClass = String(node.type || "")
-  return mediaClass.indexOf("Stream/Output/Audio") !== -1
-    || mediaClass.indexOf("AudioOutStream") !== -1
-    || mediaClass.indexOf("Output") !== -1
-}
 
 function streamLabelKey(label) {
   var key = String(label || "").toLowerCase()
@@ -94,15 +77,6 @@ function streamLabelKey(label) {
   return key
 }
 
-function rawStreamLabel(node) {
-  if (!node) return ""
-  var p = nodeProps(node)
-  return p["application.name"]
-    || node.description
-    || p["media.name"]
-    || p["node.name"]
-    || node.name
-}
 
 function playerAppLabel(player) {
   if (!player) return ""
@@ -118,7 +92,7 @@ function playerHasPlaybackStream(player, playbackStreams) {
 
   var streams = Array.isArray(playbackStreams) ? playbackStreams : []
   for (var i = 0; i < streams.length; i++) {
-    var streamKey = streamLabelKey(rawStreamLabel(streams[i]))
+    var streamKey = streamLabelKey(AudioNodesModel.rawStreamLabel(streams[i]))
     if (!streamKey) continue
     if (streamKey === playerKey
         || streamKey.indexOf(playerKey) !== -1
@@ -178,7 +152,6 @@ function volumeOsdIcon(percent, muted) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    isProxyPlayer: isProxyPlayer,
     hasMetadata: hasMetadata,
     hasTrackMetadata: hasTrackMetadata,
     hasShownTrack: hasShownTrack,
@@ -186,10 +159,7 @@ if (typeof module !== "undefined") {
     playerCanControl: playerCanControl,
     canHandleAction: canHandleAction,
     canCycleSource: canCycleSource,
-    nodeProps: nodeProps,
-    isPlaybackStream: isPlaybackStream,
     streamLabelKey: streamLabelKey,
-    rawStreamLabel: rawStreamLabel,
     playerAppLabel: playerAppLabel,
     playerHasPlaybackStream: playerHasPlaybackStream,
     playerKey: playerKey,

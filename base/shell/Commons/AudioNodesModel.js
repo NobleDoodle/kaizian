@@ -86,11 +86,47 @@ function parseWpctlVolume(text) {
   return { volume: parseFloat(match[1]), muted: !!match[2] }
 }
 
+// A PipeWire node's properties, {} until it is ready.
+function nodeProps(node) {
+  return node && node.ready && node.properties ? node.properties : {}
+}
+
+// playerctld's proxy, which stands in for whichever player it follows.
+function isProxyPlayer(player) {
+  var dbusName = String(player && player.dbusName || "").toLowerCase()
+  var desktopEntry = String(player && player.desktopEntry || "").toLowerCase()
+  return dbusName.indexOf("playerctld") !== -1 || desktopEntry === "playerctld"
+}
+
+function isPlaybackStream(node) {
+  if (!node || !node.isStream) return false
+  if (node.isSink === true) return true
+
+  var mediaClass = String(node.type || "")
+  return mediaClass.indexOf("Stream/Output/Audio") !== -1
+    || mediaClass.indexOf("AudioOutStream") !== -1
+    || mediaClass.indexOf("Output") !== -1
+}
+
+function rawStreamLabel(node) {
+  if (!node) return ""
+  var p = nodeProps(node)
+  return p["application.name"]
+    || node.description
+    || p["media.name"]
+    || p["node.name"]
+    || node.name
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     isShellLevelMeter: isShellLevelMeter,
     parsePlatformAudio: parsePlatformAudio,
     platformHidesNode: platformHidesNode,
-    parseWpctlVolume: parseWpctlVolume
+    parseWpctlVolume: parseWpctlVolume,
+    nodeProps: nodeProps,
+    isProxyPlayer: isProxyPlayer,
+    isPlaybackStream: isPlaybackStream,
+    rawStreamLabel: rawStreamLabel
   }
 }

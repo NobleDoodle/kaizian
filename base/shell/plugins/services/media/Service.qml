@@ -34,7 +34,7 @@ Item {
   readonly property string identity: activePlayer ? (activePlayer.identity || activePlayer.desktopEntry || "") : ""
 
   function isProxyPlayer(player) {
-    return MediaModel.isProxyPlayer(player)
+    return AudioNodesModel.isProxyPlayer(player)
   }
 
   function hasMetadata(player) {
@@ -58,11 +58,11 @@ Item {
   }
 
   function nodeProps(node) {
-    return MediaModel.nodeProps(node)
+    return AudioNodesModel.nodeProps(node)
   }
 
   function isPlaybackStream(node) {
-    return MediaModel.isPlaybackStream(node)
+    return AudioNodesModel.isPlaybackStream(node)
   }
 
   function streamLabelKey(label) {
@@ -70,7 +70,7 @@ Item {
   }
 
   function rawStreamLabel(node) {
-    return MediaModel.rawStreamLabel(node)
+    return AudioNodesModel.rawStreamLabel(node)
   }
 
   function playerAppLabel(player) {
