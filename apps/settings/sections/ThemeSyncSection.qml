@@ -1,5 +1,6 @@
 import QtQuick
 import "../ui" as Ui
+import "../ui/stamps.js" as Stamps
 
 // Theme Sync: every option its bar panel had, here with the rest of the
 // appearance. The service (kaizian-theme-sync) does the work; `themesync` in
@@ -53,7 +54,7 @@ Ui.SectionBody {
   function when(stamp) {
     if (!stamp) return "never"
     var date = typeof stamp === "number" ? new Date(stamp * 1000) : new Date(String(stamp))
-    return isNaN(date.getTime()) ? String(stamp) : date.toLocaleString(Qt.locale(), "d MMM, h:mm ap")
+    return isNaN(date.getTime()) ? String(stamp) : date.toLocaleString(Qt.locale(), Stamps.pattern(Qt.locale().dateFormat(Locale.ShortFormat), Qt.locale().timeFormat(Locale.ShortFormat)))
   }
 
   readonly property var frameworkRows: [

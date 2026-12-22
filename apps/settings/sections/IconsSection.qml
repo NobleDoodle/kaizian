@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import "../ui" as Ui
+import "../ui/stamps.js" as Stamps
 
 // Icons: one icon set for every theme, with folders in the theme's color.
 // Each set is shown by the same eight icons drawn from its own files
@@ -29,7 +30,7 @@ Ui.SectionBody {
   function when(stamp) {
     if (!stamp) return "never"
     var date = new Date(Number(stamp) * 1000)
-    return isNaN(date.getTime()) ? String(stamp) : date.toLocaleString(Qt.locale(), "d MMM, h:mm ap")
+    return isNaN(date.getTime()) ? String(stamp) : date.toLocaleString(Qt.locale(), Stamps.pattern(Qt.locale().dateFormat(Locale.ShortFormat), Qt.locale().timeFormat(Locale.ShortFormat)))
   }
 
   readonly property var sets: [
