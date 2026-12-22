@@ -2094,39 +2094,21 @@ ShellRoot {
   ShellIpc {
     target: "shell"
 
-    function prepareThemeIntro(fromPath: string, token: string, colorsB64: string, shellB64: string): void {
-      shell.bootIntro.prepareTheme(fromPath, token, colorsB64, shellB64)
-    }
-
-    // A theme switch whose cover is up hands the rest over: the still, the
-    // reveal and Hyprland's reload. introPath and prepared are not used.
-    function playThemeIntro(token: string, stillPath: string, introPath: string, prepared: string): string {
-      return shell.backgroundSwitch.play(token, stillPath, introPath, prepared)
-    }
-
-    // kaizian-theme-bg-set's change. introPath is not used.
-    function switchBackground(path: string, introPath: string): string {
-      return shell.backgroundSwitch.switchTo(path, introPath)
+    // kaizian-theme-bg-set's change.
+    function switchBackground(path: string): string {
+      return shell.backgroundSwitch.switchTo(path)
     }
 
     // What the latest background selection names, ahead of the link while
-    // its change is still queued or setting up.
+    // its change waits for the startup reveal.
     function selectedBackground(): string {
       return shell.backgroundSwitch.selected()
     }
 
-    // A cover is up or revealing, so the screen does not yet show a frame a
-    // new switch could capture as its own outgoing cover.
+    // The startup reveal still runs, so the screen does not yet show a frame
+    // a theme switch could capture as its outgoing background.
     function themeIntroBusy(): string {
       return shell.backgroundSwitch.busy ? "pending" : "ready"
-    }
-
-    function themeIntroStatus(token: string): string {
-      return shell.bootIntro.themeStatus(token)
-    }
-
-    function themeIntroCoverStatus(token: string): string {
-      return shell.bootIntro.themeCoverStatus(token)
     }
 
     function showShutdownCover(): string {
