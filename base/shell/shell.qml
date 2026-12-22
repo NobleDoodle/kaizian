@@ -1051,6 +1051,22 @@ ShellRoot {
   // looking a service up by id re-evaluates once that service exists.
   readonly property var services: _services
 
+  // What a plugin's panel or overlay gets as `service`: its service, or for
+  // an authentication service the facade it offers (overlayApi), never the
+  // service itself.
+  function panelServiceFor(pluginId) {
+    var id = String(pluginId)
+    return AuthServiceStore.has(id) ? AuthServiceStore.overlayApi(id) : shell.serviceFor(id)
+  }
+
+  // A plugin's loaded panel or overlay is handed its service again once that
+  // is created, replaced or gone.
+  function refreshPanelService(pluginId) {
+    var loader = panelLoaders[String(pluginId)]
+    if (loader && loader.item && "service" in loader.item)
+      loader.item.service = shell.panelServiceFor(pluginId)
+  }
+
   function serviceFor(pluginId) {
     return _services[String(pluginId)] || null
   }
@@ -1157,11 +1173,13 @@ ShellRoot {
         // import retains their lifetime without adding a traversable property
         // or QObject parent back to the host shell.
         AuthServiceStore.put(key, inst)
+        shell.refreshPanelService(key)
       } else {
         var snext = ({})
         for (var sk in _services) snext[sk] = _services[sk]
         snext[key] = inst
         _services = snext
+        shell.refreshPanelService(key)
       }
     }
     if (comp.status === Component.Loading) {
@@ -1208,6 +1226,7 @@ ShellRoot {
         // A service that loses its trusted authentication capability can move
         // back to the ordinary service map only after the isolated copy dies.
         AuthServiceStore.destroy(id)
+        shell.refreshPanelService(id)
       }
       ensureService(id)
     }
@@ -1254,6 +1273,7 @@ ShellRoot {
       if (stillAuthenticationService && pluginRegistry.isEnabled(authenticationId)
           && shell.isAuthenticationService(authenticationManifest, authenticationId)) continue
       AuthServiceStore.destroy(authenticationId)
+      shell.refreshPanelService(authenticationId)
       if (authenticationId === shell._sessionLockPublisherId) {
         shell._sessionLockPublisherId = ""
         shell.sessionLocked = false
@@ -1287,6 +1307,7 @@ ShellRoot {
       var authenticationId = authenticationIds[ai]
       if (!serviceKeepLoaded(authenticationId))
         AuthServiceStore.destroy(authenticationId)
+      shell.refreshPanelService(authenticationId)
     }
   }
 
@@ -1575,7 +1596,7 @@ ShellRoot {
         if (loader && loader.item) {
           if ("shell" in loader.item) loader.item.shell = shell.pluginShellFor(next.manifest)
           if ("manifest" in loader.item) loader.item.manifest = shell.publicPluginManifest(next.manifest)
-          if ("service" in loader.item) loader.item.service = shell.serviceFor(row.pluginId)
+          if ("service" in loader.item) loader.item.service = shell.panelServiceFor(row.pluginId)
         }
         delete wanted[row.pluginId]
       } else {
@@ -1634,9 +1655,9 @@ ShellRoot {
           if ("barWidgetRegistry" in item) item.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(panelEntry.manifest)
           if ("pluginRegistry" in item) item.pluginRegistry = shell.pluginRegistryFor(panelEntry.manifest)
           // Plugins that pair a panel UI with a service entry read shared
-          // state off `service`. Hand them the matching singleton if one was
-          // loaded.
-          if ("service" in item) item.service = shell.serviceFor(panelEntry.pluginId)
+          // state off `service` (panelServiceFor), handed again whenever the
+          // service comes or goes.
+          if ("service" in item) item.service = shell.panelServiceFor(panelEntry.pluginId)
           shell.registerPanelLoader(panelEntry.pluginId, this)
         }
         onStatusChanged: {

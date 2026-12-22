@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "org.kaizian.test-auth",
+  "name": "Test authentication service",
+  "version": "1.0.0",
+  "author": "Kaizian",
+  "description": "tests/shell-load.sh: a packaged authentication service with an overlay",
+  "kinds": [
+    "service",
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "overlay": "Overlay.qml"
+  },
+  "kaizian": {
+    "capabilities": [
+      "authentication"
+    ]
+  }
+}

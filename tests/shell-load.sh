@@ -22,7 +22,15 @@ mkdir -p "$scratch/home" "$scratch/kaizian"
 mkdir -m 700 "$scratch/run"
 # KAIZIAN_PATH as a package installs it: base/ with the plugins beside the shell.
 for entry in "$repo"/base/*; do ln -s "$entry" "$scratch/kaizian/"; done
-ln -s "$repo/plugins" "$scratch/kaizian/plugins"
+# Kaizian's plugins, plus the fixtures in tests/fixtures/shell-plugins, which the
+# account's shell.json (the shipped one) turns on.
+mkdir "$scratch/kaizian/plugins"
+for plugin in "$repo"/plugins/*/ "$repo"/tests/fixtures/shell-plugins/*/; do
+  ln -s "${plugin%/}" "$scratch/kaizian/plugins/"
+done
+mkdir -p "$scratch/home/.config/kaizian"
+jq '.plugins += [{id: "org.kaizian.test-auth", word: "configured"}]' "$repo/base/config/kaizian/shell.json" \
+  >"$scratch/home/.config/kaizian/shell.json"
 
 shell_qml="$repo/base/shell/shell.qml"
 cat >"$scratch/inner.sh" <<INNER
@@ -85,6 +93,20 @@ if [[ $(cat "$scratch/toggle" 2>/dev/null) == ok && $background == none ]]; then
   echo "ok - toggleBarTransparency makes the opaque bar clear"
 else
   echo "not ok - toggleBarTransparency answered '$(cat "$scratch/toggle" 2>/dev/null)', bar.background '$background'"
+  failed=1
+fi
+log=$(sed 's/\x1b\[[0-9;]*m//g' "$scratch/shell.log")
+if grep -q 'test-auth service: config {"id":"org.kaizian.test-auth","word":"configured"}' <<<"$log"; then
+  echo "ok - a packaged service gets its own shell.json entry (pluginConfig)"
+else
+  echo "not ok - the test service's pluginConfig: $(grep -o 'test-auth service: .*' <<<"$log" | head -1)"
+  failed=1
+fi
+if [[ $(grep -o 'test-auth overlay: service .*' <<<"$log" | tail -1) == "test-auth overlay: service facade" ]] \
+   && ! grep -q 'test-auth overlay: service service' <<<"$log"; then
+  echo "ok - an authentication service's overlay is handed its facade, never the service"
+else
+  echo "not ok - the test overlay was handed: $(grep -o 'test-auth overlay: service .*' <<<"$log" | tr '\n' ' ')"
   failed=1
 fi
 exit "$failed"
