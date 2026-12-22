@@ -8,10 +8,10 @@
 LC_ALL=C
 
 # For models that kaizian-hw-match cannot tell apart because they share a DMI
-# name. Unprivileged tests fake the device tree with the fixture roots
-# kaizian-hw-platform reads; root reads only the live one.
+# name. Unprivileged tests fake the device tree with fixture roots
+# (KAIZIAN_PROC_ROOT, KAIZIAN_SYS_ROOT); root reads only the live one.
 sources=(/proc/device-tree/compatible /sys/firmware/devicetree/base/compatible)
-if (( EUID != 0 )) && [[ -n ${KAIZIAN_PROC_ROOT:-}${KAIZIAN_SYS_ROOT:-}${KAIZIAN_IMAGE_ROOT:-} ]]; then
+if (( EUID != 0 )) && [[ -n ${KAIZIAN_PROC_ROOT:-}${KAIZIAN_SYS_ROOT:-} ]]; then
   sources=()
   [[ -z ${KAIZIAN_PROC_ROOT:-} ]] || sources+=("$KAIZIAN_PROC_ROOT/device-tree/compatible")
   [[ -z ${KAIZIAN_SYS_ROOT:-} ]] || sources+=("$KAIZIAN_SYS_ROOT/firmware/devicetree/base/compatible")

@@ -41,10 +41,9 @@ fprintd_chatter() {
 }
 
 # fprintd-enroll's results as instructions, AGAIN asking for more. Stages are
-# steps, as one can take several touches. With DUPLICATE_CHECK=1 the first stage
-# is fprintd's duplicate check, not an enrollment step, and isn't shown.
+# steps, as one can take several touches.
 enroll_progress() {
-  local again=$1 duplicate_check=${2:-0} line stages=0 steps=0
+  local again=$1 line steps=0
   while IFS= read -r line; do
     if [[ $line != "Enroll result: "* ]]; then
       fprintd_chatter "$line" || echo "  $line"
@@ -52,9 +51,7 @@ enroll_progress() {
     fi
     case ${line#Enroll result: } in
       enroll-stage-passed)
-        if (( ++stages > duplicate_check )); then
-          echo "  ✓ Step $(( ++steps )) done. $again"
-        fi
+        echo "  ✓ Step $(( ++steps )) done. $again"
         ;;
       enroll-retry-scan) echo "  That one didn't read. $again" ;;
       enroll-swipe-too-short) echo "  Too short. $again" ;;
@@ -169,18 +166,8 @@ case $(fingerprint_reader scan-type) in
     ;;
 esac
 
-# fprintd runs a duplicate check before enrolling on a reader that identifies,
-# which D-Bus doesn't say. Touch ID does, and its check needs no touch while
-# nothing is enrolled; any other reader's first stage counts, touched or not.
-# The name is the driver's full_name in libfprint/drivers/aurora/aurora.c, which
-# omarchy-pkgs adds to libfprint-git in pkgbuilds/libfprint-git/aurora-apple-sep.patch.
-# If it changes there, Touch ID shows one step early.
-duplicate_check=0
-if [[ $(fingerprint_reader name) == "Apple secure enclave fingerprint sensor" ]]; then
-  duplicate_check=1
-fi
 # The filters only print; the exit status is fprintd's.
-sudo fprintd-enroll "$USER" | enroll_progress "$again" "$duplicate_check"
+sudo fprintd-enroll "$USER" | enroll_progress "$again"
 enroll_status=${PIPESTATUS[0]}
 if (( enroll_status == 0 )); then
   echo -e "\e[32m\nFingerprint enrolled successfully!\e[0m"

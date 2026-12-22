@@ -46,10 +46,10 @@ param() {
 
 # Without an argument, print what the top row sends by default: the chosen
 # setting once there is one, otherwise what the loaded driver booted with.
-# Prints unsupported where Linux can't set it: Apple Silicon, or a keyboard
-# that keeps Fn-lock in its own firmware.
+# Prints unsupported where Linux can't set it: a keyboard that keeps Fn-lock
+# in its own firmware.
 if [[ -z $state ]]; then
-  if kaizian-hw-aarch64-apple || [[ ! -d $sys_module/hid_asus && ! -d $sys_module/asus_wmi && ! -d $sys_module/hid_apple ]]; then
+  if [[ ! -d $sys_module/hid_asus && ! -d $sys_module/asus_wmi && ! -d $sys_module/hid_apple ]]; then
     echo unsupported
   elif grep -qx 'options hid_asus fnlock_default=1' "$conf" 2>/dev/null; then
     echo fnkeys
@@ -64,11 +64,6 @@ if [[ -z $state ]]; then
     esac
   fi
   exit 0
-fi
-
-if kaizian-hw-aarch64-apple; then
-  echo "On Apple Silicon the kaizian-mac package sets the keyboard's mode." >&2
-  exit 1
 fi
 
 if [[ $state == "fnkeys" ]]; then
