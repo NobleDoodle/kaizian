@@ -18,10 +18,7 @@ import qs.Commons as Commons
 QtObject {
   id: palette
 
-  // Kaizian renamed its theme singleton `ShellColor`, and shells still give
-  // it the old name under the same version number. A name a shell lacks
-  // reads as undefined, so naming one alone drew black on black under the other.
-  readonly property var theme: Commons.ShellColor || Commons.Color
+  readonly property var theme: Commons.Color
 
   readonly property color foreground: theme.popups.text
   // Popup surfaces are allowed to be translucent; a window full of text is
