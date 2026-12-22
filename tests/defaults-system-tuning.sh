@@ -71,6 +71,12 @@ check "the hook records the last sleep" test -f "$run/last-sleep"
 check "kaizian-battery-status reads the hook's folder" \
     grep -q 'KAIZIAN_SLEEP_RUN_DIR:-/run/kaizian' "$REPO/base/bin/kaizian-battery-status"
 
+# The Shure MV7+ rule, at the path kaizian-audio-mv7plus names when it cannot open the device.
+rule=$root/etc/udev/rules.d/62-shure-mv7plus.rules
+check "the MV7+ udev rule is installed" test -f "$rule"
+check "kaizian-audio-mv7plus names that path" grep -q '/etc/udev/rules.d/62-shure-mv7plus.rules' "$REPO/base/bin/kaizian-audio-mv7plus"
+check "the rule gives the session's user the MV7+ hidraw device" grep -q 'idVendor}=="14ed".*TAG+="uaccess"' "$rule"
+
 # Every path the step installs has a package.
 mapfile -t paths < <(cd "$root" && find . -type f -printf '/%P\n' | sort)
 unmapped=$(python3 -I - "$REPO" "${paths[@]}" <<'PY'

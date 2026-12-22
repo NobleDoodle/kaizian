@@ -363,6 +363,8 @@ desktop_system_tuning() {
     tune systemd/system/plocate-updatedb.service.d/10-kaizian.conf
     install -D -m 0755 "$KAIZIAN/default/systemd/system-sleep/kaizian-sleep-stats" \
         /usr/lib/systemd/system-sleep/kaizian-sleep-stats
+    # The Shure MV7+ microphone's settings (kaizian-audio-mv7plus) for the session's user.
+    tune udev/rules.d/62-shure-mv7plus.rules
     # inotify: 1024 watchers per user instead of 128, which a desktop with a browser, an
     # editor and the shell's own watchers ran out of (Settings' live refresh could not start).
     tune sysctl.d/90-kaizian-file-watchers.conf
