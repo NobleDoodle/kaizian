@@ -13,7 +13,6 @@ Depends: ${misc:Depends}, kaizian-desktop, kaizian-icon-themes, python3, python3
  python3-plyvel, jq, adwaita-icon-theme, gnome-themes-extra, dconf-cli, git
 Recommends: yaru-theme-icon (>= 26.10)
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's default desktop plugins and Theme Sync
  Buoybar, the dock, the lock screen, Workspaces, kaizian-runner, Pocket,
  LocalSend and Theme Sync, put into new accounts (/etc/skel) until the shell

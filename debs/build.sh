@@ -18,7 +18,6 @@
 #
 # Environment:
 #   KAIZIAN_VERSIONS     another versions.env (debs/check-hyprland-bp.sh uses it)
-#   KAIZIAN_GIT_COMMIT, KAIZIAN_GIT_BRANCH   for a tree synced without .git
 #   KAIZIAN_TEST_KEY=1   keyring with a throwaway key, into out/debs-testkey/; never promotable
 #   PODMAN               default "sudo podman"; "podman" runs rootless (cgroup v2 memory caps)
 #   KAIZIAN_HARVEST_OUT  where system keeps its harvest (default out/harvest), with KEY: a hash
@@ -145,8 +144,6 @@ inside() {
         cp -a /apps/$name /build/src/app
         cp -r /debs/recipes/$pkg/debian /build/src/
         export SOURCE_DATE_EPOCH=$KAIZIAN_APP_EPOCH
-        # The commit the version comes from (see the host's stamp), so a rebuild is the same file.
-        export KAIZIAN_GIT_COMMIT=$KAIZIAN_APP_COMMIT
         package $pkg "$ver" "Kaizian's $name app at ${KAIZIAN_APP_STAMP#*.}."
         ;;
     system)
@@ -169,7 +166,7 @@ inside() {
         for entry in $KAIZIAN_STAMPS; do      # <package>=<YYYYMMDDhhmmss>.<sha>@<epoch>@<commit>
             pkg=${entry%%=*}
             IFS=@ read -r stamp epoch KAIZIAN_GIT_COMMIT <<<"${entry#*=}"
-            export KAIZIAN_GIT_COMMIT     # the commit the version comes from: a rebuild is the same file
+            export KAIZIAN_GIT_COMMIT
             [[ -z $KAIZIAN_SYSTEM_ONLY || " $KAIZIAN_SYSTEM_ONLY " == *" $pkg "* ]] || continue
             ver=$KAIZIAN_UPSTREAM+git$stamp-1kaizian$KAIZIAN_APPS_REV~deb13
             mkdir -p "/build/$pkg"
@@ -257,14 +254,13 @@ for name in "${want[@]}"; do
 done
 [[ -z ${KAIZIAN_TEST_KEY:-} ]] || OUT=$REPO/out/debs-testkey
 
-if [[ -z ${KAIZIAN_GIT_COMMIT:-} ]]; then
-    KAIZIAN_GIT_COMMIT=$(git -C "$REPO" rev-parse HEAD 2>/dev/null) || die "no git here: set KAIZIAN_GIT_COMMIT and KAIZIAN_GIT_BRANCH"
-    KAIZIAN_GIT_BRANCH=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
-    [[ -z $(git -C "$REPO" status --porcelain -- debs "${apps[@]}") ]] || KAIZIAN_GIT_COMMIT+=-dirty     # promote.sh refuses these
-fi
-# Pins that are not the checkout's are not in any commit either.
-cmp -s "$VERSIONS" "$REPO/debs/versions.env" || KAIZIAN_GIT_COMMIT=${KAIZIAN_GIT_COMMIT%-dirty}-dirty
-[[ $KAIZIAN_GIT_COMMIT =~ ^[0-9a-f]{40}(-dirty)?$ && -n ${KAIZIAN_GIT_BRANCH:-} ]] || die "KAIZIAN_GIT_COMMIT must be a full commit, with KAIZIAN_GIT_BRANCH"
+# Every package records the commit of its own inputs (debs/lib.sh), so the build needs the history.
+git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "no git history here: build from a clone"
+# Uncommitted changes, or pins that are not the checkout's, are in no commit: such a build's
+# packages record <commit>-dirty, which promote.sh refuses.
+dirty=""
+[[ -z $(git -C "$REPO" status --porcelain -- debs "${apps[@]}") ]] || dirty=-dirty
+cmp -s "$VERSIONS" "$REPO/debs/versions.env" || dirty=-dirty
 
 # Kaizian's own apps: where they install (debs/paths.env), and the desktop tree whose shell
 # modules they link to, which is where chroot/desktop.sh puts base/.
@@ -279,25 +275,19 @@ if ((${#apps[@]})); then
     for d in "$KAIZIAN_SETTINGS_DIR" "$KAIZIAN_WELCOME_DIR"; do
         [[ $d == /usr/share/?*/?* ]] || die "$d: an app installs under /usr/share"
     done
-    git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "settings and welcome need the git history: build from a clone"
 fi
-# stamp <path...> -> "<YYYYMMDDhhmmss>.<shortsha> <epoch> <commit>" of the last commit touching
-# the paths (UTC). The time keeps two builds of one day in order: by the hash alone a later one
-# could sort lower, and apt would never offer it. The package records that commit as
-# Kaizian-Git-Commit, not the one the build ran from: a rebuild of an unchanged package is
-# then the same file, which the archive already holds (debs/promote.sh refuses a version
-# whose bytes changed).
-# stamp_of <git log arguments> -> the same, for the last commit git log picks
-stamp_of() {
-    local h
-    h=$(TZ=UTC git -C "$REPO" log -1 --format='%cd %ct %H' --date=format-local:%Y%m%d%H%M%S "$@")
-    [[ -n $h ]] || die "no commit matches: $*"
-    set -- $h
-    echo "$1.${3:0:7} $2 $3"
+# shellcheck source=lib.sh
+. "$REPO/debs/lib.sh"
+own_commit() { echo "$1$dirty"; }
+# pinned <prefix> <recipe> [<other pin prefix>]: pinned_commit's commit. A build promote.sh
+# refuses anyway (-dirty: a new Hyprland tried with another versions.env) goes on without it.
+pinned() {
+    local c
+    if c=$(pinned_commit "$@"); then echo "$c$dirty"
+    elif [[ -n $dirty ]]; then echo "(not promotable: going on with HEAD's commit)" >&2; echo "$(git -C "$REPO" rev-parse HEAD)$dirty"
+    else exit 1
+    fi
 }
-stamp() { stamp_of -- "$@"; }
-# own_commit <commit>: with -dirty when the build has uncommitted changes (promote.sh refuses these)
-own_commit() { if [[ $KAIZIAN_GIT_COMMIT == *-dirty ]]; then echo "$1-dirty"; else echo "$1"; fi; }
 app_stamp() { stamp "apps/$1" "debs/recipes/kaizian-$1"; }
 # What the harvest reads (debs/harvest.sh: the image's steps and what they install), so a kept
 # harvest is reused only for the same sources. The recipes are not among them.
@@ -374,6 +364,9 @@ for name in "${want[@]}"; do
     mem=4g; jobs=3 stamp="" epoch="" commit="" stamps="" key=""
     [[ $name != quickshell ]] || { mem=8g; jobs=4; }
     case $name in
+        hyprbars) commit=$(pinned HYPRBARS debs/recipes/hyprbars HYPRLAND) ;;
+        quickshell) commit=$(pinned QUICKSHELL debs/recipes/quickshell) ;;
+        keyring) commit=$(pinned KEYRING debs/recipes/kaizian-archive-keyring KAIZIAN_KEY) ;;
         settings|welcome) mem=2g; read -r stamp epoch commit < <(app_stamp "$name"); commit=$(own_commit "$commit") ;;
         system)
             mem=${KAIZIAN_SYSTEM_MEM:-2g}; stamps=$(system_stamps); key=$(harvest_key)
@@ -395,8 +388,8 @@ for name in "${want[@]}"; do
         -v "$HARVEST_DIR":/harvest:Z -e KAIZIAN_HARVEST_KEY="$key" -e KAIZIAN_REUSE_HARVEST="${KAIZIAN_REUSE_HARVEST:-}" \
         -e KAIZIAN_SYSTEM_ONLY="${KAIZIAN_SYSTEM_ONLY:-}" \
         -e JOBS=$jobs -e OWNER="$owner" -e KAIZIAN_TEST_KEY="${KAIZIAN_TEST_KEY:-}" \
-        -e KAIZIAN_GIT_COMMIT="$KAIZIAN_GIT_COMMIT" -e KAIZIAN_GIT_BRANCH="$KAIZIAN_GIT_BRANCH" \
-        -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" -e KAIZIAN_APP_COMMIT="$commit" -e KAIZIAN_STAMPS="$stamps" \
+        -e KAIZIAN_GIT_COMMIT="$commit" \
+        -e KAIZIAN_APP_STAMP="$stamp" -e KAIZIAN_APP_EPOCH="$epoch" -e KAIZIAN_STAMPS="$stamps" \
         -e KAIZIAN_TREE="${KAIZIAN_TREE:-}" \
         -e KAIZIAN_SHELL_DIR="${KAIZIAN_TREE:+$KAIZIAN_TREE/shell}" \
         -e KAIZIAN_SETTINGS_DIR="${KAIZIAN_SETTINGS_DIR:-}" -e KAIZIAN_WELCOME_DIR="${KAIZIAN_WELCOME_DIR:-}" \

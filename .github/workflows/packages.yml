@@ -1,4 +1,4 @@
-# Builds the extras packages whose pins changed on dev, smoke-tests them and keeps them as the
+# Builds the extras packages whose pins or sources changed on dev, smoke-tests them and keeps them as the
 # "debs" artifact. Publishing stays on the owner's machines, where the archive key is:
 #   debs/publish.sh --run <this run's id> build dev    (then dev test, test stable)
 # Nothing here signs, promotes or pushes to the archive.
@@ -12,6 +12,9 @@ on:
       - debs/extras.list
       - debs/pack-extras.sh
       - debs/manifest.sh
+      # The LocalSend controller (extras/build.sh: a piece built from this checkout)
+      - plugins/kaizian.localsend/controller/**
+      - plugins/kaizian.localsend/LICENSE
   workflow_dispatch:
     inputs:
       pieces:
@@ -68,9 +71,6 @@ jobs:
 
       - name: Pack
         if: steps.pieces.outputs.pieces != ''
-        env:
-          KAIZIAN_GIT_COMMIT: ${{ github.sha }}
-          KAIZIAN_GIT_BRANCH: ${{ github.ref_name }}
         run: debs/pack-extras.sh ${{ steps.pieces.outputs.pieces }}
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

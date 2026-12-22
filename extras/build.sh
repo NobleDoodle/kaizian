@@ -12,7 +12,10 @@
 #   extras/build.sh [name...]     (podman + sudo, or PODMAN=podman rootless; memory-capped;
 #                                 default: all pieces)
 #   extras/build.sh --pieces      the current pieces' names, one per line
-#   extras/build.sh --versions    "<piece> <version>" per line
+#   extras/build.sh --versions    "<piece> <version>" per line ("-" for a piece built from this
+#                                 checkout: its version comes from git)
+#   extras/build.sh --version <piece>   its version, a piece from this checkout's included
+#   extras/build.sh --commit <piece>    the commit its package records (debs/lib.sh piece_commit)
 #
 # The ISO build does not run this: the image installs the extras from Kaizian's repository
 # (debs/pack-extras.sh packs them, debs/publish.sh publishes them).
@@ -21,10 +24,12 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 OUT=$REPO/out/extras
 
 # name | version | source (url, git+url#tag, deb+url of a release's own .deb, or repo:<folder>
-# of this checkout) | sha256 (tarball or .deb), commit (git) or - (repo: Kaizian's own code,
-# versioned by hand)
+# of this checkout) | sha256 (tarball or .deb), commit (git), or for repo: the paths under the
+# folder that make the program. A repo: piece is Kaizian's own code: its version is the one
+# given plus the time and commit of the last change to those paths, so a change to them is a
+# new version without anyone raising it.
 PIECES=(
-  "localsend-controller|2.0.4+kaizian.1|repo:plugins/kaizian.localsend|-"
+  "localsend-controller|2.0.4|repo:plugins/kaizian.localsend|controller LICENSE"
   "kaizian-screensaver|1.3.1+kaizian.1|https://github.com/NobleDoodle/kaizian-screensaver/archive/refs/tags/v1.3.1-kaizian.1.tar.gz|4639eeed2a3570b8aa15437875f1ba094d7340568817347af5a09de33c6d9bc1"
   "ttfx|0.5.1|https://github.com/NobleDoodle/ttfx/archive/refs/tags/v0.5.1.tar.gz|3f10b987b7690aa3caa2fa4f1749d8c7904e177380eff3e000d3422da8eb0134"
   "tzupdate|3.1.0|https://github.com/cdown/tzupdate/archive/refs/tags/3.1.0.tar.gz|aebf678afd261852bd3ebf4689a9a7382c3e4e43a92864b77cbee2d26ec62e22"
@@ -45,16 +50,48 @@ PIECES=(
   "kaizian-disktree|0.11.0+kaizian.1|https://github.com/NobleDoodle/kaizian-disktree/archive/refs/tags/v0.11.0-kaizian.1.tar.gz|b12bc729c6fffa9fbdabef31b7f59cf5ac5dc7c6cbd2dd3234de1b6fd670ef5a"
 )
 
-if [[ ${1:-} == --pieces ]]; then
-    for p in "${PIECES[@]}"; do echo "${p%%|*}"; done
-    exit 0
-fi
-# --versions: "<piece> <version>" per line (the image installs each extra at this version from
-# Kaizian's repository: chroot/desktop.sh extra_version).
-if [[ ${1:-} == --versions ]]; then
-    for p in "${PIECES[@]}"; do IFS='|' read -r n v _ <<<"$p"; echo "$n $v"; done
-    exit 0
-fi
+die() { echo "extras/build.sh: $*" >&2; exit 1; }
+# shellcheck source=../debs/lib.sh
+. "$REPO/debs/lib.sh"
+
+piece() {   # piece <name> -> "<version>|<source>|<pin>" of its PIECES line
+    local p
+    for p in "${PIECES[@]}"; do [[ ${p%%|*} != "$1" ]] || { echo "${p#*|}"; return; }; done
+    die "$1 is not a piece"
+}
+# repo_paths <source> <pin> -> the paths a repo: piece's version follows, from the checkout's top
+repo_paths() { local p; for p in $2; do echo "${1#repo:}/$p"; done; }
+# piece_version <name> -> the version it is built and packed at. A repo: piece's needs git:
+# <version>+kaizian.git<YYYYMMDDhhmmss>.<shortsha>, which sorts above a hand-raised
+# <version>+kaizian.<n>.
+piece_version() {
+    local v src pin s paths
+    IFS='|' read -r v src pin <<<"$(piece "$1")"
+    if [[ $src == repo:* ]]; then
+        mapfile -t paths < <(repo_paths "$src" "$pin")
+        read -r s _ < <(stamp "${paths[@]}") || die "no commit touches ${paths[*]}"
+        v+=+kaizian.git$s
+    fi
+    echo "$v"
+}
+
+case ${1:-} in
+    --pieces) for p in "${PIECES[@]}"; do echo "${p%%|*}"; done; exit 0 ;;
+    # The image installs each extra at this version from Kaizian's repository, and a piece built
+    # from this checkout at the channel's (chroot/desktop.sh extra_version): no git there.
+    --versions)
+        for p in "${PIECES[@]}"; do
+            IFS='|' read -r n v src _ <<<"$p"
+            [[ $src != repo:* ]] || v=-
+            echo "$n $v"
+        done
+        exit 0 ;;
+    --version) piece_version "${2:?--version <piece>}"; exit 0 ;;
+    --commit)
+        IFS='|' read -r _ src pin <<<"$(piece "${2:?--commit <piece>}")"
+        if [[ $src == repo:* ]]; then mapfile -t paths < <(repo_paths "$src" "$pin"); else paths=(); fi
+        piece_commit "$2" "${paths[@]}"; exit 0 ;;
+esac
 mkdir -p "$OUT"
 PODMAN=${PODMAN:-sudo podman}     # "podman" runs rootless, as for debs/build.sh
 
@@ -368,8 +405,9 @@ EOS
 # firewall denies routed traffic, which leaves a bridged container without a network.
 want=("$@")
 for p in "${PIECES[@]}"; do
-    IFS='|' read -r name ver src pin <<<"$p"
+    IFS='|' read -r name _ src pin <<<"$p"
     if ((${#want[@]})) && [[ " ${want[*]} " != *" $name "* ]]; then continue; fi
+    ver=$(piece_version "$name")
     if [[ -d $OUT/$name/root && $(cat "$OUT/$name/VERSION" 2>/dev/null) == "$ver" ]]; then
         echo "== $name $ver already built"; continue
     fi

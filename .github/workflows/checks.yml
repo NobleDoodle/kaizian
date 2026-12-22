@@ -64,6 +64,8 @@ jobs:
         run: bash tests/ipc-handlers.sh
       - name: Every kaizian command has a summary; apps are not commands
         run: bash tests/commands-metadata.sh
+      - name: Package provenance stamps (debs/lib.sh, debs/ci-pieces.sh)
+        run: bash tests/debs-stamps.sh
 
   plugins:
     name: Plugin and shell module tests

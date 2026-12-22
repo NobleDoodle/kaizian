@@ -7,11 +7,11 @@
 #   debs/pack-extras.sh [piece...]     (default: every piece in debs/extras.list that was built)
 #
 # Each package gets the files of root/ (owned by root), Depends from DEPENDS, a postinst that
-# sets the file capabilities SETCAP lists, and the same provenance fields as debs/build.sh's
-# (Kaizian-Git-Commit, Kaizian-Git-Branch), so promote.sh accepts it.
+# sets the file capabilities SETCAP lists, and Kaizian-Git-Commit as debs/build.sh's do: the
+# last commit that changed the piece (extras/build.sh --commit), so promote.sh accepts it and a
+# repack of an unchanged piece is the same file.
 #
-# Environment: KAIZIAN_EXTRAS_OUT (default out/extras), KAIZIAN_DEBS_OUT (default out/debs),
-# KAIZIAN_GIT_COMMIT and KAIZIAN_GIT_BRANCH for a tree synced without .git.
+# Environment: KAIZIAN_EXTRAS_OUT (default out/extras), KAIZIAN_DEBS_OUT (default out/debs).
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 EXTRAS=${KAIZIAN_EXTRAS_OUT:-$REPO/out/extras}
@@ -23,20 +23,20 @@ command -v dpkg-deb >/dev/null || die "needs dpkg-deb"
 # shellcheck source=manifest.sh
 . "$REPO/debs/manifest.sh"
 
-if [[ -z ${KAIZIAN_GIT_COMMIT:-} ]]; then
-    KAIZIAN_GIT_COMMIT=$(git -C "$REPO" rev-parse HEAD 2>/dev/null) || die "no git here: set KAIZIAN_GIT_COMMIT and KAIZIAN_GIT_BRANCH"
-    KAIZIAN_GIT_BRANCH=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
-    # promote.sh refuses a package from uncommitted recipes or lists.
-    [[ -z $(git -C "$REPO" status --porcelain -- extras debs) ]] || KAIZIAN_GIT_COMMIT+=-dirty
-fi
-[[ $KAIZIAN_GIT_COMMIT =~ ^[0-9a-f]{40}(-dirty)?$ && -n ${KAIZIAN_GIT_BRANCH:-} ]] || die "KAIZIAN_GIT_COMMIT must be a full commit, with KAIZIAN_GIT_BRANCH"
+git -C "$REPO" rev-parse -q --verify HEAD >/dev/null || die "no git history here: pack from a clone"
+# promote.sh refuses a package from uncommitted recipes or lists (<commit>-dirty).
+dirty=""
+[[ -z $(git -C "$REPO" status --porcelain -- extras debs) ]] || dirty=-dirty
 
 # pack <piece> <package> <rev> <section> <description>
 pack() {
     local piece=$1 pkg=$2 rev=$3 section=$4 desc=$5
-    local src=$EXTRAS/$piece work stage ver arch deps size file caps deb
+    local src=$EXTRAS/$piece work stage ver arch deps size file caps deb commit
     [[ -d $src/root && -s $src/VERSION ]] || die "$piece was not built (no $src/root or VERSION): run extras/build.sh $piece"
-    ver=$(<"$src/VERSION")-0kaizian$rev
+    ver=$(bash "$REPO/extras/build.sh" --version "$piece")
+    [[ $(<"$src/VERSION") == "$ver" ]] || die "$piece was built at $(<"$src/VERSION"), not this checkout's $ver: run extras/build.sh $piece"
+    ver+=-0kaizian$rev
+    commit=$(bash "$REPO/extras/build.sh" --commit "$piece")$dirty
     work=$(mktemp -d); stage=$work/$pkg
     cp -a "$src/root" "$stage"
     chmod -R u+rwX,go+rX,go-w "$stage"
@@ -56,8 +56,7 @@ pack() {
         [[ -n $deps ]] && echo "Depends: $deps"
         echo "Section: $section"
         echo "Priority: optional"
-        echo "Kaizian-Git-Commit: $KAIZIAN_GIT_COMMIT"
-        echo "Kaizian-Git-Branch: $KAIZIAN_GIT_BRANCH"
+        echo "Kaizian-Git-Commit: $commit"
         echo "Kaizian-Extras-Piece: $piece"
         echo "Description: $desc"
         echo " Built for Debian 13 by Kaizian's extras/build.sh from the pinned upstream release."

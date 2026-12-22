@@ -11,7 +11,6 @@ Package: kaizian-icon-themes
 Architecture: all
 Depends: ${misc:Depends}
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: GTK 3 theme and icon sets for Kaizian's Theme Sync
  adw-gtk3 (GTK 3 apps in the libadwaita look) and the Reversal and WhiteSur
  icon sets in every color Theme Sync maps a theme's accent to, at pinned

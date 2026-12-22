@@ -438,14 +438,15 @@ desktop_fetched() {
 }
 
 # The version of an extra in Kaizian's repository, as debs/pack-extras.sh names it: the
-# piece's pinned version (extras/build.sh) and the package revision (debs/extras.list).
+# piece's pinned version (extras/build.sh) and the package revision (debs/extras.list). Empty
+# for a piece built from Kaizian's own code, whose version comes from git: the channel's.
 extra_version() {   # extra_version <package>
     local piece rev v
     read -r piece _ rev _ < <(awk -v p="$1" '!/^#/ && $2 == p' "$HERE/debs/extras.list")
     [[ -n $piece ]] || die "$1 is not in debs/extras.list"
     v=$(bash "$HERE/extras/build.sh" --versions | awk -v n="$piece" '$1 == n { print $2 }')
     [[ -n $v ]] || die "$piece is not a piece of extras/build.sh"
-    echo "$v-0kaizian$rev"
+    [[ $v == - ]] || echo "$v-0kaizian$rev"
 }
 
 # Pieces Debian lacks (debs/extras.list), installed from Kaizian's repository at the versions
@@ -453,13 +454,14 @@ extra_version() {   # extra_version <package>
 # compiles nothing: extras/build.sh and debs/pack-extras.sh made them, debs/publish.sh
 # published them (system_kaizian_repo set up the source before this).
 desktop_extras() {
-    local p want=()
+    local p v want=()
     while read -r _ p _; do
         # A package the catalog lists as `deb` is in Kaizian's repository for installing on
         # demand (Ferricone; Herdr, which comes with AI through kaizian-ai), not part of the image.
         awk -v p="$p" '!/^#/ && $1 == p && $2 == "deb" { f = 1 } END { exit !f }' \
             "$HERE/packages/kaizian-catalog.list" && continue
-        want+=("$p=$(extra_version "$p")")
+        v=$(extra_version "$p")
+        want+=("$p${v:+=$v}")
     done < <(awk '!/^#/ && NF' "$HERE/debs/extras.list")
     # Debian 13's xdg-terminal-exec 0.12.3 has no --print-id, --app-id or --dir, which the
     # desktop uses (given --print-id it opened a terminal at every sign-in); Kaizian's package

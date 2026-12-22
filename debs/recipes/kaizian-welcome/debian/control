@@ -16,7 +16,6 @@ Depends: ${misc:Depends},
  qml6-module-qtquick-shapes,
  jq
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's first-login welcome
  Walks a new account through its default apps (browser, terminal, shell,
  editor, AI agent, dictation), run by kaizian-welcome with Quickshell
