@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# kaizian:summary=Set up FIDO2 authentication for sudo and polkit
+# kaizian:summary=Set up FIDO2 authentication for sudo, polkit, sign-in and the lock screen
 # kaizian:requires-sudo=true
 
 set -e
@@ -25,6 +25,35 @@ setup_pam_config() {
     echo "/etc/pam.d/common-auth was changed by hand, so it was left alone. Run: sudo pam-auth-update" >&2
     exit 1
   fi
+}
+
+# The lock screen's security-key unlock is a PAM service of its own, as fingerprint unlock is
+# (kaizian-apply-lock writes that one). A file there without this marker is the administrator's.
+lock_pam_marker="Written by kaizian-setup-security-fido2"
+
+# write_lock_pam <target> <authfile>
+write_lock_pam() {
+  local target=$1 authfile=$2
+
+  if [[ -L $target || ( -e $target && ! -f $target ) ]]; then
+    echo "$target is not a regular file, so the lock screen's key unlock was not set up." >&2
+    return 1
+  fi
+  if [[ -f $target ]] && ! grep -qF "$lock_pam_marker" "$target"; then
+    echo "$target was written by hand, so it was left alone." >&2
+    return 0
+  fi
+
+  # Its own service, not a line in the password one: there, a mistyped password would reach the
+  # key as a PIN attempt. `required` with no password fallback: Tab on the lock screen goes back
+  # to the password. No pinverification=1: pam_u2f would force a PIN onto keys enrolled without.
+  # install replaces the file rather than writing through it.
+  sudo install -o root -g root -m 0644 /dev/stdin "$target" <<EOF
+#%PAM-1.0
+# $lock_pam_marker: security-key unlock for the lock screen.
+auth       required    pam_u2f.so authfile=$authfile cue [cue_prompt=Touch your security key]
+account    include     common-account
+EOF
 }
 
 echo -e "\e[32mSetting up FIDO2 device for authentication.\n\e[0m"
@@ -122,6 +151,8 @@ fi
 
 # Configure PAM
 setup_pam_config
+echo "Configuring the lock screen for FIDO2 unlock..."
+write_lock_pam /etc/pam.d/kaizian-lock-fido2 "$authfile"
 
 # Test with sudo
 echo -e "\nTesting FIDO2 authentication with sudo..."

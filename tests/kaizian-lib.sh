@@ -10,7 +10,11 @@ is() { # <what> <expected> <actual>
   if [[ $2 == "$3" ]]; then echo "ok    $1"
   else echo "FAIL  $1" >&2; printf '      expected: %q\n      got:      %q\n' "$2" "$3" >&2; failures=$((failures + 1)); fi
 }
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -t kz-kaizian-lib.XXXXXX); trap 'rm -rf "$work"' EXIT
+# Nothing reaches this machine's home: HOME and every XDG folder are in the scratch folder.
+export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_DATA_HOME=$work/home/.local/share \
+  XDG_STATE_HOME=$work/home/.local/state XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work/run
+mkdir -p "$HOME" "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
 
 # Sourcing defines functions only: no options change, nothing runs.
 before=$(set +o; shopt -p)
@@ -33,6 +37,7 @@ if [[ $1 == -n && $2 == -l ]]; then
   for ((i = 0; i < 20000; i++)); do echo "    Commands: /usr/bin/some-command-$i"; done
   exit 0
 fi
+[[ $1 == -v ]] && exit "${SUDO_V_EXIT:-0}"
 [[ $1 == -n ]] && shift
 "$@"
 SH
@@ -82,6 +87,22 @@ else
   echo "skip  run_privileged on a terminal (no script)"
 fi
 
+# ---- sudo_keepalive: a refresher while the script runs, gone after.
+# Its own call log: a refresher being stopped may still write one call.
+keepalive_calls=$work/keepalive-calls
+pid=$(CALLS=$keepalive_calls bash -c 'source "$1"; sudo_keepalive; echo "$_kaizian_sudo_keepalive_pid"
+  kill -0 "$_kaizian_sudo_keepalive_pid" && echo alive >&2' _ "$LIB" 2>"$work/keepalive")
+is "sudo_keepalive refreshes in the background" alive "$(cat "$work/keepalive")"
+sleep 0.2
+kill -0 "$pid" 2>/dev/null && r=running || r=stopped
+is "and stops when the script exits" stopped "$r"
+CALLS=$keepalive_calls SUDO_V_EXIT=1 bash -c 'source "$1"; sudo_keepalive' _ "$LIB" && r=0 || r=1
+is "a refused password is a failure" 1 "$r"
+grep -q '^sudo -v$' "$keepalive_calls" && r=yes || r=no
+is "it asks once with sudo -v" yes "$r"
+out=$(CALLS=$keepalive_calls bash -c 'source "$1"; sudo_keepalive; echo finished' _ "$LIB")
+is "a caller's command substitution doesn't wait for it" finished "$out"
+
 # ---- hypr_dispatch and hypr_eval go by Hyprland's answer, not hyprctl's exit status.
 : >"$calls"
 HYPR_ANSWER=ok hypr_dispatch 'hl.dsp.window.pin({ window = "address:0x1" })' && r=0 || r=1
@@ -127,6 +148,21 @@ else
 fi
 is "lua_quote quotes" '"a"' "$(lua_quote a)"
 
+# ---- Chromium-family browsers
+roots=$(HOME=/h XDG_CONFIG_HOME='' chromium_profile_roots | head -n1)
+is "chromium_profile_roots under ~/.config" /h/.config/chromium "$roots"
+roots=$(HOME=/h XDG_CONFIG_HOME=/x chromium_profile_roots | wc -l)
+is "twelve browsers" 12 "$roots"
+is "XDG_CONFIG_HOME is followed" /x/microsoft-edge-dev "$(HOME=/h XDG_CONFIG_HOME=/x chromium_profile_roots | tail -n1)"
+(
+  export HOME=$work/browsers XDG_CONFIG_HOME='' KAIZIAN_PATH=$REPO/base
+  install_chromium_native_host com.kaizian.copy_url /opt/host
+) && r=0 || r=1
+is "install_chromium_native_host succeeds" 0 "$r"
+manifest=$work/browsers/.config/google-chrome/NativeMessagingHosts/com.kaizian.copy_url.json
+is "a manifest per browser" 12 "$(find "$work/browsers" -name com.kaizian.copy_url.json | wc -l | tr -d ' ')"
+is "naming the host program" /opt/host "$(jq -r .path "$manifest")"
+
 # ---- desktop_escape and desktop_exec_arg
 is "desktop_escape: plain" "Name" "$(desktop_escape Name)"
 is "desktop_escape: a newline can't start a key" 'A\nExec=evil' "$(desktop_escape $'A\nExec=evil')"
@@ -149,14 +185,13 @@ for f in kaizian-webapp-install kaizian-tui-install kaizian-games-retro-install;
 done
 
 # ---- Libraries that build on this one load it from their own place in the tree.
-for f in base/install/helpers/browser-policy.sh; do
-  bash -c 'set -e; source "$1"; declare -F as_root >/dev/null' _ "$REPO/$f" 2>/dev/null && r=yes || r=no
-  is "$f sources the library" yes "$r"
-done
+bash -c 'set -e; source "$1"; declare -F as_root >/dev/null' _ "$REPO/base/install/helpers/browser-policy.sh" 2>/dev/null && r=yes || r=no
+is "browser-policy.sh sources the library" yes "$r"
 
 # ---- Python: kaizian_cli
 if python3 -I - "$REPO/base/lib/python" "$work" <<'PY'
 import os, subprocess, sys
+sys.dont_write_bytecode = True
 sys.path.insert(0, sys.argv[1])
 import kaizian_cli as k
 
@@ -205,6 +240,7 @@ except RuntimeError as exc:
 # run(): exit codes and messages, in a child so SystemExit and signals stay there.
 prog = f"""
 import os, signal, sys, time
+sys.dont_write_bytecode = True
 sys.path.insert(0, {sys.argv[1]!r})
 import kaizian_cli as k
 def main(argv):
@@ -230,5 +266,7 @@ for what, code, err, out in [("ok", 0, "", ""), ("three", 3, "", ""), ("usage", 
 sys.exit(1 if fails else 0)
 PY
 then :; else failures=$((failures + 1)); fi
+[[ ! -e $REPO/base/lib/python/__pycache__ ]] && r=none || r=written
+is "importing kaizian_cli as documented writes no __pycache__" none "$r"
 
 (( failures == 0 )) && echo "kaizian-lib: all passed" || { echo "kaizian-lib: $failures failed" >&2; exit 1; }

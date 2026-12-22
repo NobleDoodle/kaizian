@@ -7,9 +7,6 @@ set -e
 
 echo "Removing T3 Code..."
 
-# Installs from before the AppImage came from these packages.
-kaizian-pkg-drop t3code t3code-nightly
-
 # A `t3` link to one of T3 Code's launchers would only dangle once it is gone.
 case $(readlink "$HOME/.local/bin/t3" || true) in
 "$HOME/.t3/bin/t3" | /usr/bin/t3 | /usr/bin/t3-nightly) rm -f "$HOME/.local/bin/t3" ;;
