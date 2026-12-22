@@ -105,7 +105,7 @@ herdr_write() {
 
   case $type in
     bool)
-      [[ $raw == true || $raw == false ]] || die "'$raw' is not true or false"
+      need_bool "$raw"
       formatted=$raw ;;
     int)
       [[ $raw =~ ^-?[0-9]+$ ]] || die "'$raw' is not a whole number"

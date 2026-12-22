@@ -177,6 +177,7 @@ is "no plugins of the user's: the packaged ones, without an error" '[["c.three",
   "$(lib_run plugin_local 2>"$T/err" | jq -c '[.[] | [.id, .version, .system]]') $(cat "$T/err")"
 mv "$p.away" "$p"; rm -rf "$T/kaizian/plugins"
 om plugin site a.one; is "site opens the repository" "https://github.com/acme/one" "$(launched)"
+om plugin remove "a.one"; is "remove asks in a terminal" "kaizian-plugin-remove a.one" "$(launched)"
 
 echo "== Plugins: an update or an add runs detached and leaves its verdict in the cache"
 cached() { om plugin updates-cached | jq -c "$1"; }

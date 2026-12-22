@@ -458,7 +458,7 @@ hypr_set() {
     grad) die "'$key' is read from Hyprland, not set here" ;;
     int|css) [[ $value =~ ^-?[0-9]+$ ]] || die "'$value' is not a whole number" ;;
     float) [[ $value =~ ^-?[0-9]+(\.[0-9]+)?$ ]] || die "'$value' is not a number" ;;
-    bool) [[ $value == true || $value == false ]] || die "'$value' is not true or false" ;;
+    bool) need_bool "$value" ;;
   esac
 
   kb_check "$key" "$value"

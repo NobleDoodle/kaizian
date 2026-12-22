@@ -394,7 +394,7 @@ monitor_set() {
       [[ $value =~ ^[0-2]$ ]] || die "'$value' is not a variable refresh mode"
       json=$value ;;
     hdr|disabled)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       # A display cannot be the only one and be turned off: the desktop would
       # have nowhere to be, and nothing on screen could turn it back on.
       [[ $field == disabled && $value == true ]] && monitor_last_one_on "$name" \

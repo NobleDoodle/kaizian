@@ -65,10 +65,9 @@ hosts_edit() {
   esac
   # A terminal, whatever the editor: sudo has to ask for the password
   # somewhere the reader can answer it.
-  setsid kaizian-launch-floating-terminal-with-presentation \
+  setsid -f kaizian-launch-floating-terminal-with-presentation \
     "SUDO_EDITOR=$(printf '%q' "$editor") sudoedit $(printf '%q' "$KAIZIAN_SETTINGS_HOSTS")" \
-    >/dev/null 2>&1 &
-  disown 2>/dev/null || true
+    >/dev/null 2>&1
 }
 
 hosts_cmd() {

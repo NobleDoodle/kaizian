@@ -143,8 +143,7 @@ menu_run() {
   local id=$1 command
   command=$(menu_entries | jq -r --arg id "$id" '.[$id].action // ""')
   [[ -n $command ]] || die "menu entry '$id' has no action"
-  setsid bash -lc "$command" >/dev/null 2>&1 &
-  disown 2>/dev/null || true
+  setsid -f bash -lc "$command" >/dev/null 2>&1
 }
 
 # What the Date & Time section shows next to those two actions.
@@ -170,8 +169,7 @@ agents_cmd() {
       agent_entries | jq -e --arg id "$id" 'any(.[]; .id == $id)' >/dev/null \
         || die "unknown agent '$id'"
       # Detached: an agent that isn't installed opens a terminal of its own.
-      setsid kaizian-ai use "$id" >/dev/null 2>&1 &
-      disown 2>/dev/null || true ;;
+      setsid -f kaizian-ai use "$id" >/dev/null 2>&1 ;;
     on|off) kaizian-ai "$action" >/dev/null || die "AI could not be turned $action" ;;
     *) die "unknown agents action '$action'" ;;
   esac

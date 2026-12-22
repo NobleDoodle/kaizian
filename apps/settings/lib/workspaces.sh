@@ -282,7 +282,7 @@ workspace_setup_set() {
       [[ -z $value || $value =~ ^[a-z]+$ ]] || die "'$value' is not a layout"
       json=$(jq -Rn --arg v "$value" '$v') ;;
     default|persistent|minimal)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       json=$value ;;
     *) die "unknown workspace setting '$field'" ;;
   esac
@@ -352,7 +352,7 @@ workspace_set() {
       [[ -z $value || $value =~ ^[0-9]+$ || $value == special ]] || die "'$value' is not a workspace"
       json=$(jq -Rn --arg v "$value" '$v') ;;
     silent|float|fullscreen|pin|no_initial_focus|idle_inhibit|no_screen_share)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       json=$value ;;
     monitor)
       [[ -z $value || $value =~ ^[^\"\\]+$ ]] || die "'$value' is not a display"
@@ -364,7 +364,7 @@ workspace_set() {
         || die "'$value' is not a percentage between 10 and 100"
       json=${value:-\"\"} ;;
     center)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       json=$value ;;
     # Started at login by desktop id, which is what uwsm launches by; the
     # value is the id so the render needs nothing but the store.

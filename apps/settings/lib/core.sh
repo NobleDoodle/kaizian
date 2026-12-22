@@ -16,6 +16,8 @@ MANAGED_MARKER="kaizian-settings:managed"
 KAIZIAN_SETTINGS_DIR="${KAIZIAN_SETTINGS_DIR:-$(cd "$KAIZIAN_SETTINGS_LIB/.." 2>/dev/null && pwd)}"
 
 die() { echo "kaizian-settings: $*" >&2; exit 1; }
+# A switch's value, as every setter takes it.
+need_bool() { [[ $1 == true || $1 == false ]] || die "'$1' is not true or false"; }
 
 # The Try Kaizian live session (kaizian-live-session): the pages show no snapshot, update or
 # channel controls there, and their setters refuse, in the command's own (translated) words.

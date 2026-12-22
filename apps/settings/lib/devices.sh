@@ -161,7 +161,7 @@ device_set() {
   case $type in
     int) [[ $raw =~ ^-?[0-9]+$ ]] || die "'$raw' is not a whole number"; formatted=$raw ;;
     float) [[ $raw =~ ^-?[0-9]+(\.[0-9]+)?$ ]] || die "'$raw' is not a number"; formatted=$raw ;;
-    bool) [[ $raw == true || $raw == false ]] || die "'$raw' is not true or false"; formatted=$raw ;;
+    bool) need_bool "$raw"; formatted=$raw ;;
     *) formatted=$(jq -Rn --arg v "$raw" '$v') ;;
   esac
 
