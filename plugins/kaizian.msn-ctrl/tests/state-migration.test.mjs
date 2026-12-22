@@ -13,18 +13,29 @@ const migration = fileURLToPath(new URL("../../../base/migrations/0023.sh", impo
 const kinds = ["spaces", "space-names", "settings"]
 
 function sandbox() {
-  const home = mkdtempSync(join(tmpdir(), "kaizian-workspaces-migration-"))
+  const home = mkdtempSync(join(tmpdir(), "kz-workspaces-migration-"))
   const state = join(home, ".local/state/kaizian")
   mkdirSync(state, { recursive: true })
   return { home, state, old: (k) => join(state, `omission-${k}.json`), now: (k) => join(state, `workspaces-${k}.json`) }
 }
+
+// A home and XDG folders inside the sandbox, so nothing outside it is read or made.
+const sandboxEnv = (home) => ({
+  PATH: "/usr/bin:/bin",
+  HOME: home,
+  XDG_CONFIG_HOME: join(home, ".config"),
+  XDG_DATA_HOME: join(home, ".local/share"),
+  XDG_STATE_HOME: join(home, ".local/state"),
+  XDG_CACHE_HOME: join(home, ".cache"),
+  XDG_RUNTIME_DIR: join(home, "run"),
+})
 
 // aiOff stands in for /usr/share/kaizian/ai-off.lua, the copy the package installs.
 function migrate(home, aiOff = "/nonexistent/ai-off.lua") {
   const script = readFileSync(migration, "utf8")
     .replace(/^shipped_ai_off=.*$/m, () => `shipped_ai_off=${aiOff}`)
   return execFileSync("bash", ["-euo", "pipefail", "-c", script], {
-    env: { PATH: "/usr/bin:/bin", HOME: home },
+    env: sandboxEnv(home),
     encoding: "utf8"
   })
 }
@@ -50,7 +61,7 @@ test("nothing to move: no files appear", () => {
 })
 
 test("no state folder at all: the migration still succeeds", () => {
-  const home = mkdtempSync(join(tmpdir(), "kaizian-workspaces-migration-"))
+  const home = mkdtempSync(join(tmpdir(), "kz-workspaces-migration-"))
   try {
     migrate(home)
     assert.equal(existsSync(join(home, ".local/state/kaizian")), false)

@@ -14,7 +14,7 @@ test("start marks the overview ready for the default bindings, and rebinds nothi
 })
 
 test("teardown is one eval of the cleanup, and never reloads Hyprland's config", () => {
-  assert.match(teardown, /root\.trusted\(\["hyprctl", "eval", root\.cleanupLua\(\)\]\)/)
+  assert.match(teardown, /Util\.trustedArgv\(\["hyprctl", "eval", root\.cleanupLua\(\)\]\)/)
   assert.equal((teardown.match(/execDetached/g) || []).length, 1)
   assert.doesNotMatch(service, /hyprctl reload|"reload"/)
 })

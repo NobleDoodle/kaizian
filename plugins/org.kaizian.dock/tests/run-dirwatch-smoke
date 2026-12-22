@@ -7,14 +7,24 @@ plugin_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 command -v quickshell >/dev/null 2>&1 || { echo "dirwatch smoke: quickshell not found" >&2; exit 1; }
 command -v inotifywait >/dev/null 2>&1 || { echo "dirwatch smoke: inotifywait not found" >&2; exit 1; }
 
-tmp=$(mktemp -d) || exit 1
+tmp=$(mktemp -d -t kz-dock-dirwatch.XXXXXX) || exit 1
 trap 'rm -rf "$tmp"' EXIT
-mkdir "$tmp/config"
-ln -s "$plugin_dir" "$tmp/config/plugin"
-ln -s "$plugin_dir/tests/runtime/dirwatch.qml" "$tmp/config/shell.qml"
+# Quickshell and the shell's Commons read and watch files in the account's folders: give them a
+# home and XDG folders of their own here, so nothing outside this folder is read or made. The
+# Wayland socket keeps its real place, named by an absolute WAYLAND_DISPLAY.
+[[ ${WAYLAND_DISPLAY:-} == /* || -z ${WAYLAND_DISPLAY:-} ]] || WAYLAND_DISPLAY=${XDG_RUNTIME_DIR:-/run/user/$UID}/$WAYLAND_DISPLAY
+export WAYLAND_DISPLAY
+mkdir -p "$tmp/home" "$tmp/config" "$tmp/data" "$tmp/state" "$tmp/cache"
+mkdir -m 700 "$tmp/run"
+export HOME=$tmp/home XDG_CONFIG_HOME=$tmp/config XDG_DATA_HOME=$tmp/data \
+  XDG_STATE_HOME=$tmp/state XDG_CACHE_HOME=$tmp/cache XDG_RUNTIME_DIR=$tmp/run
+unset HYPRLAND_INSTANCE_SIGNATURE
+mkdir "$tmp/qml"
+ln -s "$plugin_dir" "$tmp/qml/plugin"
+ln -s "$plugin_dir/tests/runtime/dirwatch.qml" "$tmp/qml/shell.qml"
 
 log="$tmp/quickshell.log"
-DIRWATCH_TEST_DIR=$tmp timeout 15 quickshell -p "$tmp/config/shell.qml" --no-color >"$log" 2>&1
+DIRWATCH_TEST_DIR=$tmp timeout 15 quickshell -p "$tmp/qml/shell.qml" --no-color >"$log" 2>&1
 status=$?
 grep -E 'DIRWATCH_SMOKE|ERROR|error' "$log"
 

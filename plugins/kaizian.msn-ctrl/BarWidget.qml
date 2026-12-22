@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import qs.Ui as Ui
 import "WindowModel.js" as WindowModel
 
 // Bar counterpart of the Workspaces overview, and Kaizian's workspace
@@ -13,7 +14,7 @@ import "WindowModel.js" as WindowModel
 // Hyprland restarts even while empty) plus every live workspace, and never
 // fewer than two, so adding or removing a space in Workspaces reshapes the bar
 // immediately. Each bar shows its own monitor's spaces, numbered from 1.
-BarWidget {
+Ui.BarWidget {
   id: root
   moduleName: "kaizian.msn-ctrl"
 

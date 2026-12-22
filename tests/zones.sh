@@ -392,12 +392,21 @@ is "a rectangle that is not one is left out" "null" "$(shown | cut -d' ' -f4- | 
 # A wait long enough for the cancel to land in it, once the hover has started (the most there is).
 zones settings set hoverDelay 2000
 is "the longest hover wait is taken" "2000" "$(zones settings get hoverDelay)"
-# The marker is made and then written: wait for the window's address in it, not for the file.
+# Each leave or click comes once the hover has written its marker (the window's address in it).
 hovering() { zones hover 0xabc & h=$!; await "hover marker" 'grep -qs 0xabc "$T/run/kaizian-zones-hover"'; }
 hovering; zones hover-end 0xabc; wait "$h"
 is "leaving before the wait is over: no picker" "" "$(shown)"
 hovering; zones hover-end 0xdef; wait "$h"
 is "another window's leave does not cancel it" "pick" "$(shown | cut -d' ' -f3)"
+# A quick pass: the hover process starts first (kaizian-hyprbars' order) but writes its marker
+# only after the hover-end has come and gone. exec keeps the subshell's start time.
+rm -f "$T/left"
+( for _ in {1..500}; do [[ -e $T/left ]] && break; sleep 0.02; done
+  PATH="$T/bin:/usr/bin:/bin" HYPRLAND_INSTANCE_SIGNATURE="${ZONES_HIS:-}" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T/run" exec "$REPO/bin/kaizian-zones" hover 0xabc ) & h=$!
+zones hover-end 0xabc; touch "$T/left"; wait "$h"
+is "a leave that ends before the hover has started its wait still cancels it" "" "$(shown)"
+zones hover 0xabc
+is "a later hover on the same button is not cancelled by that leave" "pick" "$(shown | cut -d' ' -f3)"
 hovering; zones toggle-maximize >/dev/null; wait "$h"; dispatched >/dev/null
 is "a click on the button cancels it" "" "$(shown)"
 zones settings set hoverDelay 150

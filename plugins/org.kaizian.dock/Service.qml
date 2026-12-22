@@ -15,11 +15,9 @@ Item {
 
   readonly property string homeDir: Quickshell.env("HOME")
   readonly property string xdgConfigHome: Quickshell.env("XDG_CONFIG_HOME") || (homeDir + "/.config")
-  readonly property string xdgDataHome: Quickshell.env("XDG_DATA_HOME") || (homeDir + "/.local/share")
   readonly property string xdgStateHome: Quickshell.env("XDG_STATE_HOME") || (homeDir + "/.local/state")
   readonly property string shellJsonPath: xdgConfigHome + "/kaizian/shell.json"
   readonly property string layoutStatePath: xdgStateHome + "/kaizian/layout.json"
-  readonly property string iconsRevisionPath: xdgStateHome + "/kaizian/current/icons.revision"
   property bool shellBarFloating: true
   property bool shellBarFloatingLoaded: false
   readonly property bool barFloating: shellBarFloatingLoaded
@@ -33,9 +31,6 @@ Item {
   readonly property int floatBorderWidth: Style.borderSize
   // Hyprland's blur switch, as the shell reads it.
   readonly property bool blurEnabled: Style.blurEnabled
-  property var iconIndex: ({})
-  property var pendingIconIndex: ({})
-  property int iconIndexVersion: 0
   property var layoutConfig: DockModel.normalizeLayout({})
   property bool layoutLoaded: false
 
@@ -194,14 +189,15 @@ Item {
       let wl = tl ? tl.wayland : null
       if (!wl) continue
       let ws = tl.workspace
-      if (ws && ws.id < 1 && String(ws.name || "") !== "special:minimized") continue
+      let minimized = Hypr.isMinimized(tl)
+      if (ws && ws.id < 1 && !minimized) continue
       let ipc = tl.lastIpcObject || ({})
       out.push({
         address: String(tl.address || ipc.address || ""),
         appId: String(wl.appId || ""),
         title: String(wl.title || ""),
         workspaceId: ws ? ws.id : -1,
-        minimized: !!ws && String(ws.name || "") === "special:minimized"
+        minimized: minimized
       })
     }
     return out
@@ -213,21 +209,15 @@ Item {
     root.toplevelSnapshots,
     root.focusedWindowAddress)
 
-  function normalizeAddr(address) {
-    var s = String(address || "").trim()
-    if (s && s.indexOf("0x") !== 0) s = "0x" + s
-    return /^0x[0-9a-f]+$/i.test(s) ? s : ""
-  }
-
   function focusAddress(address) {
-    var addr = normalizeAddr(address)
+    var addr = Hypr.hexAddress(address)
     if (!addr) return
     // A minimized window goes back to its workspace first: focused where it is, it would
     // only open the hidden workspace over this one.
     for (let i = 0; i < root.toplevelSnapshots.length; i++) {
       let win = root.toplevelSnapshots[i]
-      if (win.minimized && normalizeAddr(win.address).toLowerCase() === addr.toLowerCase()) {
-        Util.execArgv(["kaizian-window", "restore", addr.toLowerCase()])
+      if (win.minimized && Hypr.hexAddress(win.address) === addr) {
+        Util.execArgv(["kaizian-window", "restore", addr])
         return
       }
     }
@@ -262,10 +252,10 @@ Item {
       focusAddress(addrs[0])
       return
     }
-    var cur = normalizeAddr(root.focusedWindowAddress).toLowerCase()
+    var cur = Hypr.hexAddress(root.focusedWindowAddress)
     var nextIndex = 0
     for (let i = 0; i < addrs.length; i++) {
-      if (normalizeAddr(addrs[i]).toLowerCase() === cur) {
+      if (Hypr.hexAddress(addrs[i]) === cur) {
         nextIndex = (i + 1) % addrs.length
         break
       }
@@ -282,7 +272,7 @@ Item {
     if (!item) return
     var addrs = item.addresses || []
     for (let i = 0; i < addrs.length; i++) {
-      let addr = normalizeAddr(addrs[i])
+      let addr = Hypr.hexAddress(addrs[i])
       if (!addr) continue
       Hyprland.dispatch("hl.dsp.window.close({ window = \"address:" + addr + "\" })")
     }
@@ -338,15 +328,6 @@ Item {
   }
 
   FileView {
-    id: iconsRevisionFile
-    path: root.iconsRevisionPath
-    watchChanges: true
-    printErrors: false
-    onLoaded: root.refreshIconIndex()
-    onFileChanged: root.refreshIconIndex()
-  }
-
-  FileView {
     id: shellJsonFile
     path: root.shellJsonPath
     watchChanges: true
@@ -365,15 +346,9 @@ Item {
     }
   }
 
-  function refreshIconIndex() {
-    if (iconScan.running) return
-    root.pendingIconIndex = ({})
-    iconScan.running = true
-  }
-
   // Theme Sync puts its app icons in a new folder for each theme and deletes the last
-  // one, some seconds after the shell has heard of the theme: the paths the shell and the
-  // dock hold are then gone, and every icon drawn from then on (another layout) is blank.
+  // one, some seconds after the shell has heard of the theme: the paths the shell holds
+  // are then gone, and every icon drawn from then on (another layout) is blank.
   // So look again when that icon theme is rewritten, or when an icon fails to load.
   property var failedIcons: ({})
 
@@ -388,11 +363,7 @@ Item {
   Timer {
     id: iconsMovedTimer
     interval: 300
-    onTriggered: {
-      if (root.appLibrary && typeof root.appLibrary.refreshIcons === "function")
-        root.appLibrary.refreshIcons()
-      root.refreshIconIndex()
-    }
+    onTriggered: if (root.appLibrary) root.appLibrary.refreshIcons()
   }
 
   FileView {
@@ -406,81 +377,10 @@ Item {
     }
   }
 
-  Component.onCompleted: {
-    root.refreshIconIndex()
-  }
-
-  Process {
-    id: iconScan
-    command: [
-      "bash", "-c",
-      [
-        'scan() {',
-        '  for d in "$1" "$2"; do',
-        '    [ -d "$d" ] && find -L "$d" -path "*/apps/*" -name "*.svg" -readable 2>/dev/null;',
-        '    [ -d "$d" ] && find -L "$d" -path "*/apps/*" -name "*.png" -readable 2>/dev/null;',
-        '  done;',
-        '  if [ -d "$3" ]; then',
-        '    find -L "$3" -maxdepth 1 -name "*.svg" -readable 2>/dev/null;',
-        '    find -L "$3" -maxdepth 1 -name "*.png" -readable 2>/dev/null;',
-        '  fi;',
-        '  if [ -d /usr/share/icons/hicolor ]; then',
-        '    find -L /usr/share/icons/hicolor -path "*/apps/*" -name "*.svg" -readable 2>/dev/null;',
-        '    find -L /usr/share/icons/hicolor -path "*/apps/*" -name "*.png" -readable 2>/dev/null | sort -r;',
-        '  fi;',
-        '  if [ -d /usr/share/pixmaps ]; then',
-        '    find -L /usr/share/pixmaps -maxdepth 1 -name "*.svg" -readable 2>/dev/null;',
-        '    find -L /usr/share/pixmaps -maxdepth 1 -name "*.png" -readable 2>/dev/null;',
-        '  fi;',
-        '};',
-        'scan "$1" "$2" "$3" | awk \'{ p=$0; n=p; sub(/^.*\\//, "", n); sub(/\\.[^.]+$/, "", n); if (length(n) && !(n in seen)) { seen[n]=1; print n "\\t" p } }\''
-      ].join(" "),
-      "_",
-      root.xdgDataHome + "/icons",
-      root.homeDir + "/.icons",
-      (root.kaizianPath || "/usr/share/kaizian") + "/applications/icons"
-    ]
-    stdout: SplitParser {
-      onRead: function(line) {
-        var tab = line.indexOf("\t")
-        if (tab <= 0) return
-        var name = line.slice(0, tab)
-        var path = line.slice(tab + 1)
-        if (!name || !path) return
-        if (root.pendingIconIndex[name] === undefined)
-          root.pendingIconIndex[name] = path
-        var lower = name.toLowerCase()
-        if (root.pendingIconIndex[lower] === undefined)
-          root.pendingIconIndex[lower] = path
-      }
-    }
-    onExited: {
-      root.iconIndex = root.pendingIconIndex
-      root.iconIndexVersion++
-    }
-  }
-
+  // Icons come from the shell's app library, which rescans itself when
+  // icons.revision changes.
   function iconSourceFor(iconName) {
-    var ver = root.iconIndexVersion
-    var appLib = root.shell && root.shell.appLibrary ? root.shell.appLibrary : null
-    if (appLib && typeof appLib.iconSource === "function")
-      return appLib.iconSource(iconName)
-    var name = String(iconName || "").trim()
-    if (!name) return ""
-    if (name.indexOf("file://") === 0 || name.indexOf("image://") === 0)
-      return name
-    if (name.charAt(0) === "/")
-      return "file://" + name.replace(/ /g, "%20") + "?v=" + ver
-    var idx = root.iconIndex || ({})
-    var hit = idx[name] || idx[name.toLowerCase()] || ""
-    if (hit)
-      return "file://" + String(hit).replace(/ /g, "%20") + "?v=" + ver
-    var resolved = Quickshell.iconPath(name, true)
-    if (resolved) return resolved
-    var fallbackHit = idx["application-x-executable"] || ""
-    if (fallbackHit)
-      return "file://" + String(fallbackHit).replace(/ /g, "%20") + "?v=" + ver
-    return Quickshell.iconPath("application-x-executable", true) || ""
+    return root.appLibrary ? root.appLibrary.iconSource(iconName) : ""
   }
 
   // Hyprland 0.55 sends no event when a window is floated or tiled, and the dock hides from

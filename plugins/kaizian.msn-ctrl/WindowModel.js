@@ -377,31 +377,6 @@ function hyprBorderGradient(value) {
   return { colors: colors, angle: angle }
 }
 
-// The line a QML LinearGradient needs to reproduce Hyprland's border
-// gradient over a w x h border box. Hyprland's shader does not project a
-// geometric angle: for an angle in 0-90 degrees it takes
-// progress = sin(a) * y/h + (1 - sin(a)) * x/w, mirroring x, y or both for the
-// other quadrants. That is linear in x and y, so one gradient line holds it.
-function hyprGradientLine(w, h, angle) {
-  var width = Math.max(1, numberOr(w, 1))
-  var height = Math.max(1, numberOr(h, 1))
-  var degrees = ((numberOr(angle, 0) % 360) + 360) % 360
-  var flipX = degrees > 90 && degrees <= 270
-  var flipY = degrees > 180
-  var finalAngle = degrees > 270 ? 360 - degrees
-    : degrees > 180 ? degrees - 180
-    : degrees > 90 ? 180 - degrees : degrees
-  var sine = Math.sin(finalAngle * Math.PI / 180)
-  // progress = c0 + cx * x + cy * y
-  var cx = (1 - sine) / width * (flipX ? -1 : 1)
-  var cy = sine / height * (flipY ? -1 : 1)
-  var c0 = (flipX ? 1 - sine : 0) + (flipY ? sine : 0)
-  var norm = cx * cx + cy * cy
-  var x1 = -c0 * cx / norm
-  var y1 = -c0 * cy / norm
-  return { x1: x1, y1: y1, x2: x1 + cx / norm, y2: y1 + cy / norm }
-}
-
 // Hyprland's outer border radius: rounding + border_size, less the
 // correction it applies when rounding_power is under 2. Square stays square.
 function hyprOuterRadius(innerRadius, thickness, power) {
@@ -896,10 +871,6 @@ function rectsBounds(rects) {
   return box ? { x: box.left, y: box.top, width: box.right - box.left, height: box.bottom - box.top } : null
 }
 
-function clamp(value, low, high) {
-  return high < low ? (low + high) / 2 : Math.max(low, Math.min(high, value))
-}
-
 // Fits rectangles into `area`, all by one scale and never enlarged: shrunk only
 // when they do not fit, then moved as little as keeps them inside.
 function fitRects(rects, area) {
@@ -909,8 +880,9 @@ function fitRects(rects, area) {
   var scale = Math.min(1, area.width / Math.max(1, box.width), area.height / Math.max(1, box.height))
   var width = box.width * scale
   var height = box.height * scale
-  var left = clamp(box.x + (box.width - width) / 2, area.x, area.x + area.width - width)
-  var top = clamp(box.y + (box.height - height) / 2, area.y, area.y + area.height - height)
+  // Centered where it was, then moved back inside the area.
+  var left = Math.max(area.x, Math.min(area.x + area.width - width, box.x + (box.width - width) / 2))
+  var top = Math.max(area.y, Math.min(area.y + area.height - height, box.y + (box.height - height) / 2))
   return {
     rects: list.map(function(r) {
       return r ? {
@@ -924,7 +896,7 @@ function fitRects(rects, area) {
   }
 }
 
-// Every window in centred rows, top to bottom and left to right in the order
+// Every window in centered rows, top to bottom and left to right in the order
 // they stand on screen, all at one scale (never above 1). The number of rows
 // is the one that leaves the windows largest; ties go to fewer rows.
 // `orderRects`, when given, is where each window stands now (index for index,
@@ -1000,7 +972,7 @@ function rowRects(rects, area, gap, orderRects) {
 // can be seen whole, shrunk only as much as the stage needs. Windows that do
 // not overlap are left exactly as they are. Two ways are tried: pushing the
 // overlapping ones apart from where they are ("spread"), which keeps the
-// layout recognizable, and centred rows ("rows"), which suits a pile; the
+// layout recognizable, and centered rows ("rows"), which suits a pile; the
 // spread wins unless it leaves the windows much smaller (`preferSpread`, a
 // share of the rows' scale). `orderRects` (where the cards stand now) orders
 // the rows, as in rowRects. Gives the rects in the order given, a null for a

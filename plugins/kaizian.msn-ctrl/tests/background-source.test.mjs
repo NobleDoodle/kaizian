@@ -14,17 +14,24 @@ const script = fileURLToPath(new URL("../bin/background-source", import.meta.url
 // sandbox: a fake current-background link, injected through
 // KAIZIAN_WORKSPACES_BACKGROUND_LINK, so no real system state is ever read.
 
+// A home and XDG folders inside the sandbox, so nothing outside it is read or made.
+const sandboxEnv = (home) => ({
+  PATH: "/usr/bin:/bin",
+  HOME: home,
+  XDG_CONFIG_HOME: join(home, ".config"),
+  XDG_DATA_HOME: join(home, ".local/share"),
+  XDG_STATE_HOME: join(home, ".local/state"),
+  XDG_CACHE_HOME: join(home, ".cache"),
+  XDG_RUNTIME_DIR: join(home, "run"),
+})
+
 function makeSandbox() {
-  const root = mkdtempSync(join(tmpdir(), "kaizian-workspaces-background-source-"))
+  const root = mkdtempSync(join(tmpdir(), "kz-workspaces-background-source-"))
   const home = join(root, "home")
   const stateLink = join(root, "state", "background")
   mkdirSync(home)
   mkdirSync(dirname(stateLink))
-  const env = {
-    PATH: "/usr/bin:/bin",
-    HOME: home,
-    KAIZIAN_WORKSPACES_BACKGROUND_LINK: stateLink,
-  }
+  const env = { ...sandboxEnv(home), KAIZIAN_WORKSPACES_BACKGROUND_LINK: stateLink }
   return {
     root,
     env,
@@ -157,7 +164,7 @@ test("uses the default state link under HOME when KAIZIAN_WORKSPACES_BACKGROUND_
     const defaultLink = join(fx.env.HOME, ".local/state/kaizian/current/background")
     mkdirSync(dirname(defaultLink), { recursive: true })
     symlinkSync(background, defaultLink)
-    const { stdout } = await exec(script, [], { env: { PATH: fx.env.PATH, HOME: fx.env.HOME } })
+    const { stdout } = await exec(script, [], { env: sandboxEnv(fx.env.HOME) })
     assert.deepEqual(JSON.parse(stdout), { path: background, kind: "image", source: "state" })
   })
 })

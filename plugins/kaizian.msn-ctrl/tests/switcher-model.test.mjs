@@ -2,12 +2,15 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import vm from "node:vm"
+import { loadQmlJs } from "../../../tests/lib/qml-js.mjs"
 
 const source = readFileSync(new URL("../SwitcherModel.js", import.meta.url), "utf8")
   .replace(/^\.pragma library\s*/m, "")
 const model = {}
 vm.createContext(model)
 vm.runInContext(source, model, { filename: "SwitcherModel.js" })
+// The shell's Hypr helpers, which the QML passes in.
+const hypr = loadQmlJs(new URL("../../../base/shell/Commons/Hypr.js", import.meta.url))
 
 const addresses = list => Array.from(list, client => client.address)
 const win = (address, workspace, focusHistoryID, extra = {}) => ({
@@ -30,9 +33,9 @@ test("cycles every window on every workspace and monitor, most recently used fir
   ]
 
   // The current window (focus history 0) leads; unranked windows go last.
-  assert.deepEqual(addresses(model.switchableClients(clients)),
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients)),
     ["0x1", "0x2", "0x3", "0x7", "0x8", "0x6"])
-  assert.deepEqual(addresses(model.switchableClients(clients, { onlyWorkspace: false, workspace: 1 })),
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients, { onlyWorkspace: false, workspace: 1 })),
     ["0x1", "0x2", "0x3", "0x7", "0x8", "0x6"])
 })
 
@@ -41,7 +44,7 @@ test("excludes hidden clients", () => {
     win("0x1", 2, 0, { hidden: true }),
     win("0x2", 2, 1, { hidden: false })
   ]
-  assert.deepEqual(addresses(model.switchableClients(clients)), ["0x2"])
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients)), ["0x2"])
 })
 
 test("only this workspace: the active workspace's windows plus the minimized ones", () => {
@@ -54,12 +57,12 @@ test("only this workspace: the active workspace's windows plus the minimized one
     win("0x6", minimized, 0.5)
   ]
 
-  assert.deepEqual(addresses(model.switchableClients(clients, { onlyWorkspace: true, workspace: 3 })),
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients, { onlyWorkspace: true, workspace: 3 })),
     ["0x6", "0x1", "0x3", "0x5"])
-  assert.deepEqual(addresses(model.switchableClients(clients, { onlyWorkspace: true, workspace: -99 })),
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients, { onlyWorkspace: true, workspace: -99 })),
     ["0x6", "0x4", "0x5"])
   // No known workspace: the minimized ones are all that is certain.
-  assert.deepEqual(addresses(model.switchableClients(clients, { onlyWorkspace: true })),
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients, { onlyWorkspace: true })),
     ["0x6", "0x5"])
 })
 
@@ -69,7 +72,7 @@ test("equal focus ranks fall back to a stable order", () => {
     win("0xa", 1, 2, { stableId: "a" }),
     win("0xc", 1, 2)
   ]
-  assert.deepEqual(addresses(model.switchableClients(clients)), ["0xc", "0xa", "0xb"])
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients)), ["0xc", "0xa", "0xb"])
 })
 
 test("normalizes native toplevels and caps candidates", () => {
@@ -86,13 +89,13 @@ test("normalizes native toplevels and caps candidates", () => {
       focusHistoryID: index
     }
   }))
-  const result = model.switchableClients({ values: clients })
+  const result = model.switchableClients(hypr, { values: clients })
   assert.equal(result.length, 256)
   assert.equal(model.stableId(result[0]), "100")
   assert.equal(model.stableId(result[255]), "355")
-  assert.equal(model.switchableClients({ values: clients }, null, 12).length, 12)
+  assert.equal(model.switchableClients(hypr, { values: clients }, null, 12).length, 12)
   const qmlList = { 0: clients[0], length: 1 }
-  assert.equal(model.switchableClients(qmlList, { onlyWorkspace: true, workspace: 4 }).length, 1)
+  assert.equal(model.switchableClients(hypr, qmlList, { onlyWorkspace: true, workspace: 4 }).length, 1)
 })
 
 test("revalidates stable identity and current scope", () => {
@@ -104,23 +107,23 @@ test("revalidates stable identity and current scope", () => {
       stableId: "42", mapped: true, hidden: false, acceptsInput: true
     }
   }
-  assert.equal(model.findSwitchableByStableId([client], "42"), client)
-  assert.equal(model.findSwitchableByStableId([client], "42", { onlyWorkspace: true, workspace: 3 }), client)
-  assert.equal(model.findSwitchableByStableId([client], "42", { onlyWorkspace: true, workspace: 4 }), null)
-  assert.equal(model.findSwitchableByStableId([client], "0x2a"), null)
-  assert.equal(model.findSwitchableByStableId([client], "43"), null)
+  assert.equal(model.findSwitchableByStableId(hypr, [client], "42"), client)
+  assert.equal(model.findSwitchableByStableId(hypr, [client], "42", { onlyWorkspace: true, workspace: 3 }), client)
+  assert.equal(model.findSwitchableByStableId(hypr, [client], "42", { onlyWorkspace: true, workspace: 4 }), null)
+  assert.equal(model.findSwitchableByStableId(hypr, [client], "0x2a"), null)
+  assert.equal(model.findSwitchableByStableId(hypr, [client], "43"), null)
 })
 
-test("recognizes a minimized window by its special workspace, native or IPC", () => {
-  assert.equal(model.isMinimized(win("0x1", minimized, 0)), true)
-  assert.equal(model.isMinimized(win("0x1", 1, 0)), false)
-  assert.equal(model.isMinimized(win("0x1", { id: -99, name: "special:scratchpad" }, 0)), false)
+test("the shell's isMinimized reads a minimized window from both shapes the overlay has, native or IPC", () => {
+  assert.equal(hypr.isMinimized(win("0x1", minimized, 0)), true)
+  assert.equal(hypr.isMinimized(win("0x1", 1, 0)), false)
+  assert.equal(hypr.isMinimized(win("0x1", { id: -99, name: "special:scratchpad" }, 0)), false)
   // A native toplevel whose workspace object is not resolved yet: the IPC record.
-  assert.equal(model.isMinimized({
+  assert.equal(hypr.isMinimized({
     address: "1", workspace: null,
     lastIpcObject: { workspace: { id: -98, name: "special:minimized" } }
   }), true)
-  assert.equal(model.isMinimized({ address: "1", lastIpcObject: { workspace: 3 } }), false)
+  assert.equal(hypr.isMinimized({ address: "1", lastIpcObject: { workspace: 3 } }), false)
 })
 
 test("scratchpad windows can be left out; minimized ones never are", () => {
@@ -132,20 +135,20 @@ test("scratchpad windows can be left out; minimized ones never are", () => {
     win("0x4", { id: -97, name: "special:qconsole" }, 3),
     win("0x5", 5, 4)
   ]
-  assert.equal(model.isScratchpad(clients[1]), true)
-  assert.equal(model.isScratchpad(clients[2]), false)
-  assert.equal(model.isScratchpad(clients[0]), false)
-  assert.deepEqual(addresses(model.switchableClients(clients, { scratchpads: true, workspace: 3 })),
+  assert.equal(model.isScratchpad(hypr, clients[1]), true)
+  assert.equal(model.isScratchpad(hypr, clients[2]), false)
+  assert.equal(model.isScratchpad(hypr, clients[0]), false)
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients, { scratchpads: true, workspace: 3 })),
     ["0x1", "0x2", "0x3", "0x4", "0x5"])
-  assert.deepEqual(addresses(model.switchableClients(clients, { scratchpads: false, workspace: 3 })),
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients, { scratchpads: false, workspace: 3 })),
     ["0x1", "0x3", "0x5"])
   // Opened from a scratchpad, its own windows stay.
-  assert.deepEqual(addresses(model.switchableClients(clients, { scratchpads: false, workspace: -99 })),
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients, { scratchpads: false, workspace: -99 })),
     ["0x1", "0x2", "0x3", "0x5"])
   // Only this workspace already leaves them out, whatever the switch says.
-  assert.deepEqual(addresses(model.switchableClients(clients,
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients,
     { onlyWorkspace: true, scratchpads: true, workspace: 3 })), ["0x1", "0x3"])
-  assert.equal(model.findSwitchableByStableId(
+  assert.equal(model.findSwitchableByStableId(hypr,
     [win("0x2", scratch, 1, { stableId: "2a" })], "2a", { scratchpads: false, workspace: 3 }), null)
 })
 
@@ -308,5 +311,5 @@ test("leaves out a window Hyprland never reported as mapped", () => {
   const probe = { address: "0xa", workspace: { id: 1, name: "1" }, title: "OpenGL 4.5" }
   const clients = [win("0x1", 1, 0), helper, probe, win("0x2", 1, 1)]
   assert.equal(mapped, true)
-  assert.deepEqual(addresses(model.switchableClients(clients)), ["0x1", "0x2"])
+  assert.deepEqual(addresses(model.switchableClients(hypr, clients)), ["0x1", "0x2"])
 })

@@ -64,12 +64,7 @@ Item {
   }
 
   function iconSource(entry) {
-    if (!entry) return ""
-    if (root.appLibrary && typeof root.appLibrary.iconSource === "function")
-      return root.appLibrary.iconSource(entry.icon)
-    return root.dock && typeof root.dock.iconSourceFor === "function"
-      ? root.dock.iconSourceFor(entry.icon)
-      : ""
+    return entry && root.appLibrary ? root.appLibrary.iconSource(entry.icon) : ""
   }
 
   // The menu button on the focused screen (Commons/MenuAnchors), which the grid

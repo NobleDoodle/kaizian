@@ -13,15 +13,6 @@ Item {
   property string kaizianPath: ""
   readonly property string ownerToken: "kaizian.msn-ctrl-" + Date.now()
     + "-" + Math.random().toString(36).slice(2)
-  // Commands resolve through root-owned directories only, never the PATH the
-  // shell inherited, so nothing earlier in that PATH can stand in for them.
-  readonly property string trustedPath: "/usr/local/bin:/usr/bin:/bin"
-  // Every command runs through env with this PATH, so the command and all it
-  // starts resolve there. A Process environment never arrives on Qt 6.8
-  // (Debian 13), which cannot convert a JS object to its QVariantHash
-  // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
-  // with the shell's own PATH.
-  function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
   property bool readyQueued: false
   property bool shuttingDown: false
 
@@ -88,7 +79,7 @@ Item {
     root.keepQueued = false
     // The newest instance owns what it asks for: a restarted shell's old
     // instance, cleaning up late, then leaves these spaces alone.
-    keepProcess.command = root.trusted(["hyprctl", "eval",
+    keepProcess.command = Util.trustedArgv(["hyprctl", "eval",
       '_G.kaizian_workspaces_owner = "' + root.ownerToken + '"\n' + root.keptSpacesLua])
     keepProcess.running = true
   }
@@ -324,7 +315,7 @@ Item {
       return
     }
     root.readyQueued = false
-    readyProcess.command = root.trusted(["hyprctl", "eval", root.readyLua()])
+    readyProcess.command = Util.trustedArgv(["hyprctl", "eval", root.readyLua()])
     readyProcess.running = true
   }
 
@@ -487,6 +478,6 @@ Item {
     keepTimer.stop()
     if (keepProcess.running) keepProcess.running = false
     if (readyProcess.running) readyProcess.running = false
-    Quickshell.execDetached({ command: root.trusted(["hyprctl", "eval", root.cleanupLua()]) })
+    Quickshell.execDetached({ command: Util.trustedArgv(["hyprctl", "eval", root.cleanupLua()]) })
   }
 }
