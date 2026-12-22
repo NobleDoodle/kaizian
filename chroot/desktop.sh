@@ -295,10 +295,7 @@ desktop_system_config() {
 # DNS through systemd-resolved (the network panel's DNS switch talks to
 # it). Installed last in the image build: it takes over /etc/resolv.conf, and the build
 # needs the network until then.
-# The system tuning the desktop tree carries in etc/: what the image installs
-# of it, each with its reason here; the rest of etc/ is named at the end. Drop-ins for units
-# of packages the image does not have (thermald) are left out rather than installed for a
-# package that may never come.
+# The system tuning the desktop tree carries in etc/, each with its reason here.
 desktop_system_tuning() {
     log "System tuning from the desktop tree's etc/ (logind, shutdown, memory, DNS, printing)..."
     local e=$KAIZIAN/etc f
@@ -383,18 +380,6 @@ desktop_system_tuning() {
     # with logind as Wayland sessions of Hyprland (greetd sets neither, and logind would
     # record a tty session); the installer names it in greetd's config.
     tune pam.d/kaizian-login
-    # Not installed, with the reason: plocate-updatedb.service.d/ac-only.conf (ConditionACPower
-    # fails where there is no power supply information at all, a desktop or a VM, and plocate
-    # would never index: seen in the QEMU check); thermald/10-kaizian.conf (no thermald in the image);
-    # docker.service.d/no-block-boot.conf (DefaultDependencies=no on Docker starts it before
-    # the filesystems and the network it needs); the shutdown-splash set (kaizian-shutdown-splash,
-    # the plymouth-*.service overrides, greetd.service.d/20, session-.scope.d, user@.service.d/30)
-    # and kaizian-splash-hold.service and greetd.service.d/10 (upstream's Quickshell splash and
-    # its handoff: Kaizian's is kaizian-splash-handoff and the measured shutdown shows one frame
-    # between the desktop's cover and Plymouth's card); pam.d/greetd-greeter (upstream's greeter);
-    # plymouth/plymouthd.conf (look_plymouth writes it); limine-entry-tool.d and intel_lpmd (no
-    # such packages). The other sysctl files and the udev, tmpfiles, modprobe and NetworkManager
-    # files in etc/ are hardware and kernel tuning outside this step, not installed.
 }
 
 desktop_resolved() {
