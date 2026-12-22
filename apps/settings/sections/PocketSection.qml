@@ -27,7 +27,7 @@ Ui.SectionBody {
   readonly property bool iconsOnBar: icons.onBar === true
   readonly property var hiddenIcons: icons.hidden !== undefined ? icons.hidden : []
 
-  readonly property string pocketId: "jrmmhm.pocket"
+  readonly property string pocketId: "org.kaizian.pocket"
   readonly property string spacerId: "kaizian.spacer"
   // The strip the application icons sit in: the pocket holds it as a matter of
   // course, and its icons are listed below, so it is not offered as a widget.

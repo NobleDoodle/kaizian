@@ -91,7 +91,7 @@ function linkify(escaped) {
   })
 }
 
-// The body as drawn: the permitted subset, newlines honoured, and bare URLs
+// The body as drawn: the permitted subset, newlines honored, and bare URLs
 // made clickable unless the sender wrote its own links.
 function render(body) {
   var text = decodeEntities(body)

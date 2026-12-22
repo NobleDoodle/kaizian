@@ -33,7 +33,7 @@ Backend.qml        paths, config.json, stores, the method registry, launching
 ui/                the launcher window, action panel, settings panel, alerts
 services/          QML services that do I/O: menu source, stores, calculator data, focus, clipboard
 core/*.js          pure logic: ranker, frecency, root search, calculator, schema and migrations, menu tree
-bin/noblerunner    the CLI behind /usr/bin/kaizian-runner: toggle, show, hide, run, doctor
+bin/kaizian-runner    the CLI behind /usr/bin/kaizian-runner: toggle, show, hide, run, doctor
 tests/             node --test unit tests; smoke.sh is a live check against a running shell
 ```
 
@@ -43,7 +43,7 @@ tests/             node --test unit tests; smoke.sh is a live check against a ru
 node --test plugins/org.kaizian.runner/tests/*.test.js   # unit tests
 tests/shell-load.sh                                       # the whole shell headless, plugins included
 plugins/org.kaizian.runner/tests/smoke.sh                 # live: doctor and toggle latency
-qs log -n -p "$KAIZIAN_PATH/shell" -t 50                  # the shell log; ours starts with [noblerunner]
+qs log -n -p "$KAIZIAN_PATH/shell" -t 50                  # the shell log; ours starts with [kaizian-runner]
 ```
 
 Quickshell keeps every QML and JS file it has read for the life of the process: restart the shell

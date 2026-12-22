@@ -132,7 +132,7 @@ Item {
   }
 
   function runControl(command, desired) {
-    // No progress status here — the greyed icon and hero phrase already convey
+    // No progress status here — the grayed icon and hero phrase already convey
     // the pause/resume; only surface a message if the command fails.
     if (!installed || controlProcess.running) return
     _desired = desired

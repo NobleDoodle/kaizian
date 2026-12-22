@@ -1480,7 +1480,7 @@ Item {
   function showPlaceholder(summary) {
     var key = "placeholder" + nextKey()
     if (!reserveLive(key)) return
-    var row = Store.normalise({ key: key, app: "kaizian-action", summary: summary, glyph: "\u{f009a}",
+    var row = Store.normalize({ key: key, app: "kaizian-action", summary: summary, glyph: "\u{f009a}",
                                 urgency: NotificationUrgency.Low, ts: Date.now() / 1000 })
     row.duration = lowDuration
     row.restored = true

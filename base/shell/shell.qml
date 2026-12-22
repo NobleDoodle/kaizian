@@ -505,7 +505,7 @@ ShellRoot {
   }
 
   function publicIdleConfigFor(manifest) {
-    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     if (!metadata || String(metadata.clonedFrom || "") !== "kaizian.idle") return ({})
     var idle = shell.shellConfig && Util.isPlainObject(shell.shellConfig.idle)
       ? shell.shellConfig.idle : ({})
@@ -513,7 +513,7 @@ ShellRoot {
   }
 
   function pluginCloneMaySummon(manifest, requestedId) {
-    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     var sourceId = metadata ? String(metadata.clonedFrom || "") : ""
     var allowed = {
       "kaizian.audio": ["kaizian.osd"],
@@ -1148,13 +1148,11 @@ ShellRoot {
       if ("barWidgetRegistry" in inst) inst.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
       if ("pluginRegistry" in inst) inst.pluginRegistry = shell.pluginRegistryFor(manifest)
       if (authenticationService) {
-        var lockMetadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
-        var isLock = key === "kaizian.lock" || (!!lockMetadata && String(lockMetadata.clonedFrom || "") === "kaizian.lock")
-          || shell.manifestHasCapability(manifest, "session-lock")
-        if (isLock) {
+        // The session lock (org.kaizian.lockscreen) says whether the session
+        // is locked through publishSessionLocked.
+        if (shell.manifestHasCapability(manifest, "session-lock")) {
           var publishLock = function(locked) {
-            if (shell.pluginRegistry.resolveEnabledId("kaizian.lock") === key
-                || shell.manifestHasCapability(shell.pluginRegistry.installedPlugins[key], "session-lock")) {
+            if (shell.manifestHasCapability(shell.pluginRegistry.installedPlugins[key], "session-lock")) {
               shell._sessionLockPublisherId = key
               shell.sessionLocked = !!locked
             }
@@ -1288,7 +1286,7 @@ ShellRoot {
   }
 
   // keepLoaded services (lock, idle, polkit) must survive plugin hot-reload.
-  // Destroying kaizian.lock drops the ext-session-lock client while Hyprland
+  // Destroying the lock screen drops the ext-session-lock client while Hyprland
   // still holds the lock, which surfaces the crashed-lockscreen fallback.
   function unloadPluginServices() {
     _pendingServices = ({})
@@ -2094,39 +2092,21 @@ ShellRoot {
   ShellIpc {
     target: "shell"
 
-    function prepareThemeIntro(fromPath: string, token: string, colorsB64: string, shellB64: string): void {
-      shell.bootIntro.prepareTheme(fromPath, token, colorsB64, shellB64)
-    }
-
-    // A theme switch whose cover is up hands the rest over: the still, the
-    // reveal and Hyprland's reload. introPath and prepared are not used.
-    function playThemeIntro(token: string, stillPath: string, introPath: string, prepared: string): string {
-      return shell.backgroundSwitch.play(token, stillPath, introPath, prepared)
-    }
-
-    // kaizian-theme-bg-set's change. introPath is not used.
-    function switchBackground(path: string, introPath: string): string {
-      return shell.backgroundSwitch.switchTo(path, introPath)
+    // kaizian-theme-bg-set's change.
+    function switchBackground(path: string): string {
+      return shell.backgroundSwitch.switchTo(path)
     }
 
     // What the latest background selection names, ahead of the link while
-    // its change is still queued or setting up.
+    // its change waits for the startup reveal.
     function selectedBackground(): string {
       return shell.backgroundSwitch.selected()
     }
 
-    // A cover is up or revealing, so the screen does not yet show a frame a
-    // new switch could capture as its own outgoing cover.
+    // The startup reveal still runs, so the screen does not yet show a frame
+    // a theme switch could capture as its outgoing background.
     function themeIntroBusy(): string {
       return shell.backgroundSwitch.busy ? "pending" : "ready"
-    }
-
-    function themeIntroStatus(token: string): string {
-      return shell.bootIntro.themeStatus(token)
-    }
-
-    function themeIntroCoverStatus(token: string): string {
-      return shell.bootIntro.themeCoverStatus(token)
     }
 
     function showShutdownCover(): string {
@@ -2148,7 +2128,6 @@ ShellRoot {
     }
 
     function applyTheme(colorsB64: string, shellB64: string): string {
-      if (shell.bootIntro) shell.bootIntro.cancelTheme()
       var background = shell.firstPartyServiceFor("kaizian.background")
       if (background && typeof background.setPendingTheme === "function" && typeof background.applyPendingTheme === "function") {
         background.setPendingTheme(colorsB64, shellB64)

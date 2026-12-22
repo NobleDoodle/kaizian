@@ -4,7 +4,7 @@ the Icons page can draw a preview of each set from the set itself.
 
 Prints {"<set>": {"installed": bool, "icons": [path or "" per slot]}}.
 Every set shows what Theme Sync would draw for the current theme: the icons it
-recolors (folders, Reversal's file manager) come from `hyprchroma icons
+recolors (folders, Reversal's file manager) come from `kaizian-theme-sync icons
 preview`, whose JSON icons.sh passes on stdin, and the rest from the variant
 the set would inherit (Reversal-purple-dark, Yaru-red, ...). Without that JSON
 (an older Theme Sync), the set in use shows its folders from Kaizian-Icons and
@@ -97,7 +97,7 @@ def inherited(name, family, depth=4):
 
 
 def theme_sync_previews():
-    """`hyprchroma icons preview` output from stdin, or {} without it."""
+    """`kaizian-theme-sync icons preview` output from stdin, or {} without it."""
     if sys.stdin is None or sys.stdin.isatty():
         return {}
     try:
@@ -122,7 +122,7 @@ def drawn_icons(entry):
 def current_set():
     state = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state")
     try:
-        with open(state / "hyprchroma/icons/settings.json") as handle:
+        with open(state / "kaizian/theme-sync/icons/settings.json") as handle:
             value = json.load(handle).get("icon_set", "reversal")
     except (OSError, ValueError, AttributeError):
         value = "reversal"

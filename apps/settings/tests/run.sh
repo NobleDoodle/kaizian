@@ -392,11 +392,11 @@ is "accent tint off until set, then on" "false true" \
 
 echo "== Alt-Tab: only this workspace is a key of the Workspaces entry on the bar"
 sj="$T/home/.config/kaizian/shell.json"
-echo '{"bar":{"layout":{"left":[{"id":"kaizian.menu"},{"id":"kaizian.msn-ctrl"}],"right":[{"id":"jrmmhm.pocket","members":["kaizian.msn-ctrl"]}]}}}' >"$sj"
+echo '{"bar":{"layout":{"left":[{"id":"kaizian.menu"},{"id":"kaizian.msn-ctrl"}],"right":[{"id":"org.kaizian.pocket","members":["kaizian.msn-ctrl"]}]}}}' >"$sj"
 is "off until set, and the page knows the widget is there" "true false" \
   "$(om state bar | jq -r '.bar.workspaces | [.onBar, .altTabOnlyThisWorkspace] | map(tostring) | join(" ")')"
 om set alttab-this-workspace true >/dev/null 2>&1
-is "on: written to its entry and nowhere else" '[{"id":"kaizian.menu"},{"id":"kaizian.msn-ctrl","altTabOnlyThisWorkspace":true}] [{"id":"jrmmhm.pocket","members":["kaizian.msn-ctrl"]}]' \
+is "on: written to its entry and nowhere else" '[{"id":"kaizian.menu"},{"id":"kaizian.msn-ctrl","altTabOnlyThisWorkspace":true}] [{"id":"org.kaizian.pocket","members":["kaizian.msn-ctrl"]}]' \
   "$(jq -c '.bar.layout.left, .bar.layout.right' "$sj" | paste -sd' ')"
 is "the page reads it back" "true" "$(om state bar | jq -r '.bar.workspaces.altTabOnlyThisWorkspace')"
 om reset alttab-this-workspace >/dev/null 2>&1
@@ -468,23 +468,23 @@ rm -f "$T/kaizian.calls"; stub kaizian 'exit 1'
 
 echo "== Pocket: the pocket's members and the icon strip's hidden list in shell.json"
 sj="$T/home/.config/kaizian/shell.json"
-echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tailscale"},{"id":"kaizian.tray","hidden":["old"]},{"id":"jrmmhm.pocket","members":["kaizian.tailscale","kaizian.tray"]},{"id":"kaizian.clock"}]}}}' >"$sj"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.tailscale"},{"id":"kaizian.tray","hidden":["old"]},{"id":"org.kaizian.pocket","members":["kaizian.tailscale","kaizian.tray"]},{"id":"kaizian.clock"}]}}}' >"$sj"
 is "on the bar, with what it holds and hides" '[true,["kaizian.tailscale","kaizian.tray"],true,["old"]]' \
   "$(om state pocket | jq -c '.pocket | [.onBar, .members, .icons.onBar, .icons.hidden]')"
 om pocket tuck kaizian.clock >/dev/null; om pocket tuck kaizian.clock >/dev/null
 is "tuck adds the widget once, beside the others" '["kaizian.clock","kaizian.tailscale","kaizian.tray"]' "$(jq -c '.bar.layout.right[2].members' "$sj")"
 om pocket free kaizian.tailscale >/dev/null
 is "free takes it out, and the clock entry is untouched" '[["kaizian.clock","kaizian.tray"],{"id":"kaizian.clock"}]' "$(jq -c '[.bar.layout.right[2].members, .bar.layout.right[3]]' "$sj")"
-om pocket tuck jrmmhm.pocket 2>"$T/err"; is "the pocket cannot hold itself" "yes" "$(grep -q 'cannot hold itself' "$T/err" && echo yes)"
+om pocket tuck org.kaizian.pocket 2>"$T/err"; is "the pocket cannot hold itself" "yes" "$(grep -q 'cannot hold itself' "$T/err" && echo yes)"
 om pocket icon hide voxtype >/dev/null; om pocket icon hide voxtype >/dev/null
 is "icon hide adds the id once to the strip's list" '["old","voxtype"]' "$(jq -c '.bar.layout.right[1].hidden' "$sj")"
 om pocket icon show old >/dev/null
 is "icon show takes it out" '["voxtype"]' "$(jq -c '.bar.layout.right[1].hidden' "$sj")"
-echo '{"bar":{"layout":{"left":[],"center":[],"right":["kaizian.tailscale","jrmmhm.pocket",{"id":"kaizian.clock"}]}}}' >"$sj"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":["kaizian.tailscale","org.kaizian.pocket",{"id":"kaizian.clock"}]}}}' >"$sj"
 is "a comma list and bare ids read as the pocket reads them" '[true,[]]' "$(om state pocket | jq -c '.pocket | [.onBar, .members]')"
 om pocket tuck kaizian.tailscale >/dev/null
-is "a bare pocket id becomes an entry with members" '{"id":"jrmmhm.pocket","members":["kaizian.tailscale"]}' "$(jq -c '.bar.layout.right[1]' "$sj")"
-echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"jrmmhm.pocket","members":"kaizian.tray, kaizian.tailscale"}]}}}' >"$sj"
+is "a bare pocket id becomes an entry with members" '{"id":"org.kaizian.pocket","members":["kaizian.tailscale"]}' "$(jq -c '.bar.layout.right[1]' "$sj")"
+echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"org.kaizian.pocket","members":"kaizian.tray, kaizian.tailscale"}]}}}' >"$sj"
 is "a comma separated members string" '["kaizian.tailscale","kaizian.tray"]' "$(om state pocket | jq -c '.pocket.members')"
 echo '{"bar":{"layout":{"left":[],"center":[],"right":[{"id":"kaizian.clock"}]}}}' >"$sj"
 om pocket tuck x 2>"$T/err"; is "no pocket on the bar: refused, nothing written" "yes [{\"id\":\"kaizian.clock\"}]" \

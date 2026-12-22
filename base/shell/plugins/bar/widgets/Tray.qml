@@ -81,10 +81,9 @@ BarWidget {
     : trayMenuOpener.children
 
   // Changing level rebuilds the row delegates synchronously, so the next
-  // row lands under a cursor that hasn't moved. Submenu clicks used to be
-  // silent no-ops, which trained users to click them twice, and that second
-  // click would now fire whatever entry took the spot. Ignore row clicks for
-  // a beat after each level change; a deliberate follow-up click is slower.
+  // row lands under a cursor that hasn't moved, and a double click would fire
+  // whatever entry took the spot. Ignore row clicks for a beat after each
+  // level change; a deliberate follow-up click is slower.
   property bool menuLevelSettling: false
 
   Component {

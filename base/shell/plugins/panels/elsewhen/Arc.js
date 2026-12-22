@@ -26,11 +26,11 @@ function layout(widths, rise, smile) {
   var maxDrop = radius * (1 - Math.cos(halfAngle))
   var chordWidth = 2 * radius * Math.sin(halfAngle)
 
-  var travelled = 0
+  var traveled = 0
   var left = 0, right = chordWidth
   for (i = 0; i < widths.length; i++) {
     var w = widths[i]
-    var a = (travelled + w / 2 - total / 2) / radius
+    var a = (traveled + w / 2 - total / 2) / radius
     var drop = radius * (1 - Math.cos(a))
     var x = chordWidth / 2 + radius * Math.sin(a) - w / 2
     chars.push({
@@ -40,7 +40,7 @@ function layout(widths, rise, smile) {
     })
     left = Math.min(left, x)
     right = Math.max(right, x + w)
-    travelled += w
+    traveled += w
   }
 
   // End boxes hang past the chord; shift so x starts at zero and width covers them.

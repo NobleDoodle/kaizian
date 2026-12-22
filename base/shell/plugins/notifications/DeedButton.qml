@@ -1,6 +1,6 @@
 // One thing a notification can do: a segment of the card's button bar, its
-// name centred, filled on hover. It draws its own hairlines, above and on its
-// leading side, so the bar lets the card's colour through.
+// name centered, filled on hover. It draws its own hairlines, above and on its
+// leading side, so the bar lets the card's color through.
 
 import QtQuick
 import qs.Commons

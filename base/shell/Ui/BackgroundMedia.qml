@@ -1,8 +1,7 @@
 import QtQuick
 import qs.Commons
 
-// The shell draws stills only. OWE owns video backgrounds on the desktop, and
-// it feeds the lock screen through its own socket.
+// The shell draws stills only; a video background shows nothing here.
 Item {
   id: root
 

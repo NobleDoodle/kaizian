@@ -2,7 +2,7 @@
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
-cli=bin/noblerunner
+cli=bin/kaizian-runner
 fail=0
 pass() { printf '  ok    %s\n' "$1"; }
 bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
@@ -14,7 +14,7 @@ echo "toggle latency (show -> layer mapped, hide -> unmapped; budget 100 ms)"
 sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
 events=$(mktemp)
 socat -u "UNIX-CONNECT:$sock" - 2>/dev/null | while IFS= read -r line; do
-  case $line in *layer\>\>noblerunner*) echo "$(date +%s%N) ${line%%>>*}" >>"$events" ;; esac
+  case $line in *layer\>\>kaizian-runner*) echo "$(date +%s%N) ${line%%>>*}" >>"$events" ;; esac
 done &
 watcher=$!
 sleep 0.3
