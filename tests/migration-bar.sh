@@ -4,7 +4,7 @@
 set -uo pipefail
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-m=$(mktemp -d)
+m=$(mktemp -d -t kz-shell.XXXXXX)
 trap 'rm -rf "$m"' EXIT
 failures=0
 is() { if [[ $2 == "$3" ]]; then echo "ok    $1"; else echo "FAIL  $1: expected [$2], got [$3]"; failures=$((failures + 1)); fi; }

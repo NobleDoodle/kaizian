@@ -16,7 +16,7 @@ for tool in sway quickshell; do
   command -v "$tool" >/dev/null 2>&1 || { echo "skip: $tool is not installed"; exit 0; }
 done
 
-scratch=$(mktemp -d)
+scratch=$(mktemp -d -t kz-shell.XXXXXX)
 [[ ${1:-} == --keep ]] && echo "scratch: $scratch" || trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$scratch/home" "$scratch/kaizian"
 mkdir -m 700 "$scratch/run"

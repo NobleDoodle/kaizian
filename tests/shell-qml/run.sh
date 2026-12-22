@@ -19,7 +19,7 @@ if ! command -v quickshell >/dev/null 2>&1; then
   exit 0
 fi
 
-scratch=$(mktemp -d)
+scratch=$(mktemp -d -t kz-shell.XXXXXX)
 trap 'rm -rf "$scratch"' EXIT
 mkdir -m 700 "$scratch/run" "$scratch/home"
 
