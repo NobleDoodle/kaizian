@@ -1,12 +1,12 @@
 > Kaizian's launcher, a fork of [omacast](https://github.com/typecraft-dev/oma-cast) by typecraft (MIT, see `LICENSE`).
 > Plugin id `org.kaizian.runner`, command `kaizian-runner`, data under `~/.config`, `~/.local/share`,
-> `~/.cache` and `~/.local/state` in `noblerunner`.
+> `~/.cache` and `~/.local/state` in `kaizian-runner`.
 
 <div align="center">
 
-![noblerunner](preview.png)
+![kaizian-runner](preview.png)
 
-# noblerunner
+# kaizian-runner
 
 **A Raycast-esque launcher for [Kaizian](https://nobledoodle.github.io/kaizian/).**
 It learns what you use, searches your apps and every Kaizian action, and looks like it shipped with your theme.
@@ -19,7 +19,7 @@ It learns what you use, searches your apps and every Kaizian action, and looks l
 
 ## Why
 
-Kaizian's built-in menu is great at what it does. noblerunner adds what Raycast users miss on Linux:
+Kaizian's built-in menu is great at what it does. kaizian-runner adds what Raycast users miss on Linux:
 
 * **Learns your habits.** Results are ranked with a port of Raycast's root-search algorithm, plus frecency and learned search terms. The things you actually use float to the top, and if you type `ff` and pick Firefox, `ff` keeps meaning Firefox.
 * **One search for everything.** Your apps, all ~400 Kaizian menu actions (with breadcrumbs and live ✓ state), and web-search fallbacks.
@@ -40,7 +40,7 @@ Kaizian's built-in menu is great at what it does. noblerunner adds what Raycast 
     <td align="center"><b>Ctrl+K: actions for any result</b></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/hero.png" alt="noblerunner showing the empty catalog"></td>
+    <td width="50%"><img src="docs/screenshots/hero.png" alt="kaizian-runner showing the empty catalog"></td>
     <td width="50%"><img src="docs/screenshots/fallbacks.png" alt="An unmatched search offers the default web search"></td>
   </tr>
   <tr>
@@ -51,9 +51,9 @@ Kaizian's built-in menu is great at what it does. noblerunner adds what Raycast 
 
 ### Follows your Kaizian theme
 
-There's no theme config. noblerunner binds to Kaizian's own colors and to your Hyprland window border, so it changes the moment you switch themes.
+There's no theme config. kaizian-runner binds to Kaizian's own colors and to your Hyprland window border, so it changes the moment you switch themes.
 
-<img src="docs/screenshots/themes.png" alt="noblerunner in Tokyo Night, Gruvbox, Rose Pine, Flexoki Light, Everforest and Nord">
+<img src="docs/screenshots/themes.png" alt="kaizian-runner in Tokyo Night, Gruvbox, Rose Pine, Flexoki Light, Everforest and Nord">
 
 ## In Kaizian
 
@@ -70,22 +70,22 @@ translations and its `when`/`checked` guards through the shell menu's `MenuModel
 
 ### Network access
 
-- **Currency rates.** Off by default. With `"currencyRates": true` in `~/.config/noblerunner/config.json`,
+- **Currency rates.** Off by default. With `"currencyRates": true` in `~/.config/kaizian/runner/config.json`,
   opening the launcher when its rates are over 12 hours old downloads ECB exchange rates from
   `api.frankfurter.dev` (retrying 30 minutes after a failure) and caches them in
-  `~/.cache/noblerunner/currencies.json`. This is the only network request noblerunner makes.
-- **Blur.** noblerunner asks Hyprland to blur what is behind its card. It shows when your menu background is
+  `~/.cache/kaizian/runner/currencies.json`. This is the only network request kaizian-runner makes.
+- **Blur.** kaizian-runner asks Hyprland to blur what is behind its card. It shows when your menu background is
   see-through (`background-alpha` below 1 under `[menu]` in `~/.config/kaizian/shell.toml`); with Kaizian's
   default opaque menu the card looks the same.
 - **Superwhisper glow.** When Superwhisper is installed, the launcher opens an invisible window behind its
-  card while it is open, because Superwhisper draws its glow on the focused window. noblerunner adds a
+  card while it is open, because Superwhisper draws its glow on the focused window. kaizian-runner adds a
   Hyprland rule for that one window so it has no border or blur. Turn it off with `"superwhisperGlow": false`
-  in `~/.config/noblerunner/config.json`. Without Superwhisper none of this happens.
+  in `~/.config/kaizian/runner/config.json`. Without Superwhisper none of this happens.
 
 ### Privacy
 
 Your search history, learned search terms and calculator history stay on your machine, in owner-only
-files: noblerunner creates its `~/.config`, `~/.local/share`, `~/.cache` and `~/.local/state` directories as
+files: kaizian-runner creates its `~/.config`, `~/.local/share`, `~/.cache` and `~/.local/state` directories as
 `0700` and its database files as `0600`, and tightens any it finds readable by other users. Text you copy
 or paste from the calculator goes to `wl-copy` on stdin, never on a command line, so other local users
 can't read it from the process list. Paste sends Shift+Insert after copying, as Kaizian's clipboard history does.
@@ -100,7 +100,7 @@ Settings live inside the launcher. There is no separate window.
   <img src="docs/screenshots/settings.png" alt="The /settings panel with its seven rows" width="525">
 </p>
 
-1. Open noblerunner and type `/settings`. `/s` is enough.
+1. Open kaizian-runner and type `/settings`. `/s` is enough.
 2. Move between rows with `↑` and `↓` (or your navigation keys).
 3. Change the selected row with `→` or `↵`. `←` goes the other way. A click on a row also steps it forward.
 4. Each change applies and saves as you make it. There is nothing to confirm.
@@ -118,9 +118,9 @@ A new install starts with Compact, Back out then close, Emacs, Medium, DuckDuckG
 | Zoom | 80% to 150% | Size of the launcher, in steps of 10%. `Ctrl +` and `Ctrl −` change it from anywhere, and `Ctrl 0` returns to 110%. |
 | Animations | Off, 0.5×, 1×, 1.5×, 2× | Speed of the open, close and expand motion. 2× is twice as fast. |
 
-Settings are stored in `~/.local/share/noblerunner/db/settings.json`.
+Settings are stored in `~/.local/share/kaizian/runner/db/settings.json`.
 
-A few options that rarely change are in `~/.config/noblerunner/config.json` (create it if it is missing):
+A few options that rarely change are in `~/.config/kaizian/runner/config.json` (create it if it is missing):
 
 | Key | Default | What it does |
 |---|---|---|
@@ -131,7 +131,7 @@ A few options that rarely change are in `~/.config/noblerunner/config.json` (cre
 | `clockFormat` | `"auto"` | `"12h"` or `"24h"` for times in calculator answers. |
 | `remToPxRate` | `16` | Pixels per rem in unit conversions. |
 | `workHoursPerDay` | `8` | Hours in a work day for work-time conversions. |
-| `logLevel` | `"info"` | How much noblerunner writes to the shell log. |
+| `logLevel` | `"info"` | How much kaizian-runner writes to the shell log. |
 
 ## Keyboard
 
@@ -182,4 +182,4 @@ after editing the plugin. [`CLAUDE.md`](CLAUDE.md) has the layout and convention
 
 ## Notes
 
-noblerunner is an independent, clean-room project. It isn't affiliated with or endorsed by Raycast, and it contains no Raycast code or assets. It never contacts Raycast's servers and has no telemetry. It has no embedded AI features.
+kaizian-runner is an independent, clean-room project. It isn't affiliated with or endorsed by Raycast, and it contains no Raycast code or assets. It never contacts Raycast's servers and has no telemetry. It has no embedded AI features.
