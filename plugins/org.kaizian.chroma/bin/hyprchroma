@@ -290,12 +290,9 @@ case "${1:-}" in
     # the apps -- after the user has seen what will close. Nothing runs it on
     # its own.
     shift
-    want_notify=0
     for argument in "$@"; do
-      case "$argument" in
-        --notify) want_notify=1 ;;
-        *) echo "hyprchroma restart-stale: unknown option: $argument" >&2; exit 2 ;;
-      esac
+      echo "hyprchroma restart-stale: unknown option: $argument" >&2
+      exit 2
     done
     # One restart at a time: a second -- another monitor's panel, or this run
     # by hand -- would find the same applications closing and launch each of
@@ -363,7 +360,6 @@ case "${1:-}" in
 esac
 
 quiet=0
-notify=0
 force=0
 target="all"
 set_enabled=""
@@ -372,7 +368,6 @@ restart_mode=""
 for argument in "$@"; do
   case "$argument" in
     --quiet) quiet=1 ;;
-    --notify) notify=1 ;;
     --force) force=1 ;;
     --target=all) target="all" ;;
     --target=gtk) target="gtk" ;;
@@ -393,13 +388,13 @@ for argument in "$@"; do
     -h|--help)
       cat <<'USAGE'
 Usage: hyprchroma [--target=gtk|qt-kde|dark-reader|pear|flatpak|browsers|thunderbird|vesktop|icons]
-                  [--set-enabled=true|false|toggle] [--force] [--quiet] [--notify]
+                  [--set-enabled=true|false|toggle] [--force] [--quiet]
        hyprchroma daemon           watch for changes and keep everything in step
        hyprchroma install-hooks    place the Kaizian theme and font hooks
        hyprchroma icons (status|preview|folders [mode|next]|set reversal|yaru|adwaita|whitesur|covers on|off|apply)
        hyprchroma palette [--all|--capture|--template|--source]
        hyprchroma stale-apps       list apps still showing the old theme, and their windows
-       hyprchroma restart-stale [--notify]   close and relaunch every one of them
+       hyprchroma restart-stale    close and relaunch every one of them
        hyprchroma dismiss-stale    stop listing them until the next theme change
        hyprchroma --restart-mode=confirm|off   ask after a theme change, or not
        hyprchroma --version
@@ -415,11 +410,6 @@ done
 
 log() {
   (( quiet )) || printf 'Hyprchroma: %s\n' "$*"
-}
-
-notify_user() {
-  # Routine status belongs in Settings, including explicit --notify actions.
-  return 0
 }
 
 
@@ -509,7 +499,7 @@ offer_stale_restart() {
     answer=$(notify-send -a "Theme Sync" -i preferences-desktop-theme --wait \
       -A restart=Restart -A settings=Settings -- "$1" "Restart $2 to show the new theme? Anything unsaved in them is lost.")
     case $answer in
-      restart) exec "$3" restart-stale --notify ;;
+      restart) exec "$3" restart-stale ;;
       settings) exec kaizian-settings themesync ;;
     esac' hyprchroma-offer "$summary" "$apps" "$HYPRCHROMA_SELF" \
     </dev/null >/dev/null 2>&1 9>&- 7>&- || true
@@ -867,7 +857,6 @@ if [[ $set_enabled == "false" ]]; then
         --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" watch-browser-exit --action revert \
         >/dev/null 2>&1 </dev/null 9>&- &
       log "$target disabled; it reverts when the browser exits"
-      notify_user "Dark Reader disabled; it reverts when the browser exits"
       exit 0
     fi
   elif [[ $target == "icons" ]]; then
@@ -891,7 +880,6 @@ if [[ $set_enabled == "false" ]]; then
           --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" watch-kde-exit --action revert \
           >/dev/null 2>&1 </dev/null 9>&- &
         log "$target disabled; it reverts once these exit: $(sed ':a;N;$!ba;s/\n/, /g' <<<"$kde_clients")"
-        notify_user "Qt and KDE disabled; reverting once open KDE apps are closed"
         exit 0
       fi
     fi
@@ -911,7 +899,6 @@ if [[ $set_enabled == "false" ]]; then
     mark-theme-changed || true
   recycle_idle_apps
   log "$target disabled and reverted to its captured state"
-  notify_user "$target disabled and reverted"
   report_stale_apps
   exit 0
 fi
@@ -1194,7 +1181,6 @@ dark_reader_exit=0
 if [[ ( $target == "all" || $target == "dark-reader" ) ]] && target_enabled dark-reader \
    && [[ $dark_reader_known == "true" && $dark_reader_installed != "true" ]]; then
   log "Dark Reader is not installed in any supported browser; add it and Hyprchroma will theme it"
-  notify_user "Add Dark Reader to a browser and Hyprchroma will theme it"
 fi
 
 lane_gtk() {

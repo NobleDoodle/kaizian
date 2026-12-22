@@ -20,8 +20,7 @@ errors show at most one notification per desktop session, shared across the
 service and hooks. Further errors remain in the logs. The apps still on the
 previous theme are listed on the Theme Sync page; with "Offer to restart apps"
 on, a theme change that leaves some behind also says so in a notification,
-with Restart and Settings buttons. `--notify` remains accepted for
-compatibility, but no longer enables routine popups.
+with Restart and Settings buttons.
 
 ## Built in
 
