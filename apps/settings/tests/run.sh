@@ -783,6 +783,19 @@ fi
 cp "$mc/hypr/looknfeel.lua" "$T/looknfeel.migrated"; mig
 is "run again: nothing changes" "0 same" "$? $(cmp -s "$mc/hypr/looknfeel.lua" "$T/looknfeel.migrated" && echo same)"
 
+echo "== Usage: whichever agent's collector is installed"
+for p in claude grok update; do
+  stub "kaizian-agent-usage-$p" '[[ ${1:-} == --force ]] && { echo "$0 forced" >>'"'$T/usage-calls'"'; exit 0; }; echo "{\"name\":\"$(basename "$0")\",\"ready\":true}"'
+done
+stub kaizian-default-agent 'echo grok'
+is "the default agent's own collector, and every one installed but update" '["grok","kaizian-agent-usage-grok",["claude","grok"]]' \
+  "$(om usage poll | jq -c '[.provider, .name, .available]')"
+stub kaizian-default-agent 'echo amp'
+is "an agent with no collector: the first one installed" claude "$(om usage poll | jq -r .provider)"
+om usage refresh grok; om usage refresh update 2>/dev/null; om usage refresh ../x 2>/dev/null
+is "refresh: a collector that is installed, nothing else" "kaizian-agent-usage-grok forced" "$(sed "s#^$T/bin/##" "$T/usage-calls" 2>/dev/null)"
+rm -f "$T"/bin/kaizian-agent-usage-* "$T/usage-calls"; stub kaizian-default-agent 'exit 1'
+
 echo "== Theme Sync: GTK and the rest; no Qt/KDE framework"
 for t in qt-kde kde; do
   om themesync framework "$t" on >/dev/null 2>&1; is "framework $t is refused" 2 "$?"

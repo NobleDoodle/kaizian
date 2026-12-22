@@ -9,30 +9,23 @@
 # exactly that record and nothing else; so does this page. Recomputing any of
 # it here would be a second answer to a question that already has one.
 
-USAGE_PROVIDERS=(claude codex fireworks)
-
-# The provider this machine actually sends agent work to, which the menu
-# already tracks as the default agent.
-usage_provider() {
-  local current
-  current=$(agents_state | jq -r '.current // ""' 2>/dev/null)
-  case ${current:-} in
-    *claude*) printf 'claude' ;;
-    *codex*) printf 'codex' ;;
-    *fireworks*) printf 'fireworks' ;;
-    # Whichever one can answer, so a machine whose default agent is something
-    # else still gets the page rather than an empty one.
-    *) usage_first_ready ;;
-  esac
+# Every collector on this machine: kaizian-agent-usage-<provider>, the agents panel's source,
+# one per agent or provider (kaizian-agent-usage-update refreshes them and is not one).
+usage_providers() {
+  compgen -c kaizian-agent-usage- 2>/dev/null | sed -n 's/^kaizian-agent-usage-//p' \
+    | grep -vx update | grep -E '^[a-z0-9][a-z0-9-]*$' | sort -u
 }
 
-usage_first_ready() {
-  local provider
-  for provider in "${USAGE_PROVIDERS[@]}"; do
-    command -v "kaizian-agent-usage-$provider" >/dev/null 2>&1 || continue
-    printf '%s' "$provider"
-    return
+# The default agent's own collector (Cursor's agent is cursor-agent, its collector cursor), or
+# the first one there is, so a machine whose agent has none still gets the page.
+usage_provider() {
+  local current providers name
+  current=$(agents_state | jq -r '.current // ""' 2>/dev/null)
+  providers=$(usage_providers)
+  for name in "$current" "${current%-agent}"; do
+    [[ -n $name ]] && grep -qx -- "$name" <<<"$providers" && { printf '%s' "$name"; return; }
   done
+  head -n1 <<<"$providers"
 }
 
 # The record, as the provider's own collector prints it. Not forced: `--force`
@@ -54,10 +47,7 @@ usage_state() {
   record=$(usage_record "$provider")
 
   # Which providers this machine could show at all, for the picker.
-  available=$(printf '%s\n' "${USAGE_PROVIDERS[@]}" \
-    | while read -r name; do
-        command -v "kaizian-agent-usage-$name" >/dev/null 2>&1 && printf '%s\n' "$name"
-      done | jq -Rc -s '[ split("\n")[] | select(length > 0) ]')
+  available=$(usage_providers | jq -Rc -s '[ split("\n")[] | select(length > 0) ]')
 
   jq -cn --arg provider "$provider" \
     --argjson record "${record:-{\}}" \
@@ -100,6 +90,7 @@ usage_cmd() {
       local provider=${1:-}
       [[ -n $provider ]] || provider=$(usage_provider)
       [[ -n $provider ]] || die "no agent usage provider on this machine"
+      usage_providers | grep -qx -- "$provider" || die "no usage collector for $provider"
       timeout 60 "kaizian-agent-usage-$provider" --force >/dev/null 2>&1 ;;
     *) die "usage: settings-helper usage poll|refresh [provider]" ;;
   esac

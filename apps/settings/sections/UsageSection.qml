@@ -73,7 +73,7 @@ Ui.SectionBody {
 
     Ui.ReadingRow {
       label: "No agent usage to report"
-      description: "Nothing on this machine collects it. Kaizian ships collectors for Claude Code, Codex and Fireworks."
+      description: "Nothing on this machine collects it: no kaizian-agent-usage collector is installed."
     }
   }
 
