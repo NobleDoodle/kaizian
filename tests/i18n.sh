@@ -4,6 +4,7 @@
 #   - a string is a non-empty string where English has one; a plural is an object of CLDR forms
 #     (zero, one, two, few, many, other) with "other" in it, where English has one;
 #   - every %N placeholder of the English string is in the translation, and no other;
+#   - a package or command name (qml6-..., qt6-..., kaizian-...) stays as English writes it;
 #   - every cli.json key is named somewhere outside the catalogs (no dead strings).
 #   tests/i18n.sh               every locale
 #   tests/i18n.sh de fr ...     only those locales (the English checks are skipped)
@@ -40,6 +41,11 @@ def entries(data, catalog):
 
 def placeholders(text):
     return set(re.findall(r"%\d", text))
+
+
+def names(text):
+    """Package and command names, which stay as they are in every language."""
+    return set(re.findall(r"\b(?:qml6|qt6|kaizian)-[a-z0-9-]*[a-z0-9]", text))
 
 
 english = {c: entries(load(os.path.join(root, "en", c + ".json")), c) for c in catalogs}
@@ -85,6 +91,8 @@ for code in checked:
                     problems.append(f"{where}: empty or not a string")
                 elif placeholders(text) != placeholders(source):
                     problems.append(f"{where}: placeholders {sorted(placeholders(text))}, English has {sorted(placeholders(source))}")
+                elif names(source) - names(text):
+                    problems.append(f"{where}: names {sorted(names(source) - names(text))} changed or missing")
 
 if not only:
     # Every cli.json key is named outside the catalogs: by kaizian-i18n callers, which spell

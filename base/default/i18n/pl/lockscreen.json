@@ -454,7 +454,7 @@
   "Use your password": "Użyj hasła",
   "User name": "Nazwa użytkownika",
   "Video": "Wideo",
-  "Video designs need qml6-module-qtmultimedia": "Projekty wideo wymagają qt6-multimedia",
+  "Video designs need qml6-module-qtmultimedia": "Projekty wideo wymagają qml6-module-qtmultimedia",
   "Video designs, clip designs and the unlock clip need qml6-module-qtmultimedia.": "Projekty wideo, projekty klipów i klip odblokowania wymagają qml6-module-qtmultimedia.",
   "Vignette": "Winieta",
   "Waiting for your key…": "Czekam na klucz…",
@@ -480,7 +480,7 @@
   "your layout": "twój układ",
   "your lock screen": "twój ekran blokady",
   "Your picture, or your initial when there is none": "Twoje zdjęcie albo inicjał, gdy go brak",
-  "Your wallpaper is WebP, which the shell can only read with qt6-image-formats-plugins.": "Twoja tapeta jest w WebP, który powłoka odczyta tylko z qt6-imageformats.",
+  "Your wallpaper is WebP, which the shell can only read with qt6-image-formats-plugins.": "Twoja tapeta jest w WebP, który powłoka odczyta tylko z qt6-image-formats-plugins.",
   "Yours": "Twoje",
   "Zoom": "Przybliżenie"
 }
