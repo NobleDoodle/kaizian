@@ -8,6 +8,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
+import { scratchEnv } from "./scratch-env.mjs"
 
 const plugin = fileURLToPath(new URL("../", import.meta.url))
 const imp = 'import "../plugins/org.kaizian.lockscreen/designs"'
@@ -18,7 +19,7 @@ function withHome(fn) {
   const bin = join(home, ".bin")
   mkdirSync(bin)
   const run = (script, ...args) => spawnSync("bash", [join(plugin, "lib", script), ...args],
-    { env: { PATH: `${bin}:${process.env.PATH}`, HOME: home, USER: "tester" }, encoding: "utf8" })
+    { env: scratchEnv(home, { PATH: `${bin}:${process.env.PATH}`, USER: "tester" }), encoding: "utf8" })
   try { fn({ home, bin, run, designs: join(home, ".config/kaizian/lock-designs"), videos: join(home, ".config/kaizian/lock-videos") }) }
   finally { rmSync(home, { recursive: true, force: true }) }
 }

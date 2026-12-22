@@ -12,6 +12,7 @@ import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import vm from "node:vm"
 import { LOCK_IPC } from "./lock-ipc.mjs"
+import { scratchEnv } from "./scratch-env.mjs"
 
 const plugin = fileURLToPath(new URL("../", import.meta.url))
 const read = name => readFileSync(join(plugin, name), "utf8")
@@ -96,7 +97,7 @@ function scratchHome() {
 }
 function safePaths(home, args, input = "") {
   return spawnSync("python3", ["-I", join(plugin, "extras/safe-paths.py"), ...args],
-    { env: { PATH: process.env.PATH, HOME: home }, input, encoding: "utf8" })
+    { env: scratchEnv(home), input, encoding: "utf8" })
 }
 
 test("safe-paths writes a file under home through directories it creates", () => {
@@ -145,7 +146,7 @@ function barIcon(home, args) {
   mkdirSync(bin, { recursive: true })
   writeFileSync(join(bin, "kaizian-shell"), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
   return spawnSync("bash", [join(plugin, "extras/bar-icon.sh"), ...args], {
-    env: { PATH: `${bin}:${process.env.PATH}`, HOME: home, KAIZIAN_PATH: join(home, "kaizian") }, encoding: "utf8" })
+    env: scratchEnv(home, { PATH: `${bin}:${process.env.PATH}`, KAIZIAN_PATH: join(home, "kaizian") }), encoding: "utf8" })
 }
 
 test("bar-icon.sh adds the lock to the right of the bar once, keeps the rest, and removes it", () => {
@@ -195,7 +196,7 @@ test("theme_color resolves through kaizian-theme-color and drops anything but he
     mkdirSync(theme, { recursive: true })
     writeFileSync(join(theme, "colors.toml"), 'background = "#1A1B26"\nforeground = "red; rm -rf /"\ncolor4 = "#7aa2f7"\n')
     const color = (...args) => spawnSync("bash", ["-c", `source "${join(plugin, "plymouth/common.sh")}"; theme_color "$@"`, "bash", ...args], {
-      env: { PATH: `${join(plugin, "../../base/bin")}:${process.env.PATH}`, HOME: home }, encoding: "utf8" })
+      env: scratchEnv(home, { PATH: `${join(plugin, "../../base/bin")}:${process.env.PATH}` }), encoding: "utf8" })
     assert.equal(color("background").stdout, "1A1B26\n")
     assert.equal(color("accent").stdout, "7aa2f7\n", "an alias the command resolves")
     assert.equal(color("foreground").stdout, "", "not a hex color")

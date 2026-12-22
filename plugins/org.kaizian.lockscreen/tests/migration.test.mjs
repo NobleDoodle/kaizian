@@ -8,6 +8,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
+import { scratchEnv } from "./scratch-env.mjs"
 
 const migration = fileURLToPath(new URL("../../../base/migrations/0025.sh", import.meta.url))
 
@@ -28,7 +29,7 @@ test("0025 drops language, faceStart, the menu row and the opt-in launcher entry
     const bin = join(home, ".bin")
     mkdirSync(bin)
     writeFileSync(join(bin, "update-desktop-database"), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
-    const run = () => spawnSync("bash", [migration], { env: { PATH: `${bin}:${process.env.PATH}`, HOME: home }, encoding: "utf8" })
+    const run = () => spawnSync("bash", [migration], { env: scratchEnv(home, { PATH: `${bin}:${process.env.PATH}` }), encoding: "utf8" })
 
     assert.equal(run().status, 0)
     const after = JSON.parse(readFileSync(join(kz, "shell.json"), "utf8"))
@@ -51,7 +52,7 @@ test("0025 leaves a launcher entry of the user's own and a missing config alone"
     const apps = join(home, ".local/share/applications")
     mkdirSync(apps, { recursive: true })
     writeFileSync(join(apps, "lock-screen-explorer.desktop"), "[Desktop Entry]\nExec=my-own-thing\n")
-    assert.equal(spawnSync("bash", [migration], { env: { PATH: process.env.PATH, HOME: home } }).status, 0)
+    assert.equal(spawnSync("bash", [migration], { env: scratchEnv(home) }).status, 0)
     assert.ok(existsSync(join(apps, "lock-screen-explorer.desktop")))
     assert.ok(!existsSync(join(home, ".config/kaizian/shell.json")))
   } finally { rmSync(home, { recursive: true, force: true }) }
