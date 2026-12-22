@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ------------------------------------------------------- Hyprland plumbing
 
@@ -218,7 +218,7 @@ lua_value() {
 # top-level config loads it.
 render_managed() {
   render_managed_lua "$(read_store)"
-  ensure_loaded "$HYPR_DIR/hyprland.lua" 'require("hypr.omacontrol")'
+  ensure_loaded "$HYPR_DIR/hyprland.lua" 'require("hypr.kaizian-settings")'
 }
 
 render_managed_lua() {
@@ -300,9 +300,9 @@ ensure_loaded() {
   # The pattern arrives through the environment: awk runs escape sequences
   # through a `-v` assignment, so a regexp handed over that way loses every
   # backslash in it and stops being a regexp at all.
-  next=$(OMACONTROL_ANCHOR=$HYPR_TOGGLES_RE \
+  next=$(KAIZIAN_SETTINGS_ANCHOR=$HYPR_TOGGLES_RE \
          awk -v line="$line" -v marker="$MANAGED_MARKER" -v comment="$comment" '
-    BEGIN { anchor = ENVIRON["OMACONTROL_ANCHOR"] }
+    BEGIN { anchor = ENVIRON["KAIZIAN_SETTINGS_ANCHOR"] }
     function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
     function flush(  i) { for (i = 1; i <= held; i++) print hold[i]; held = 0 }
     function block(why) {
@@ -364,10 +364,10 @@ hypr_lua_table() {
   local keyword=$1 value=$2
   # The value arrives through the environment: `awk -v` runs escape sequences,
   # which undid the quoting the caller had just applied.
-  OMACONTROL_VALUE=$value awk -v keyword="$keyword" '
+  KAIZIAN_SETTINGS_VALUE=$value awk -v keyword="$keyword" '
     BEGIN {
       n = split(keyword, parts, ":")
-      out = ENVIRON["OMACONTROL_VALUE"]
+      out = ENVIRON["KAIZIAN_SETTINGS_VALUE"]
       for (i = n; i >= 1; i--) out = "{ " parts[i] " = " out " }"
       print out
     }
@@ -422,7 +422,7 @@ hypr_user_apply() {
   keyword=${spec%% *}
   [[ $json == null || -z $json ]] || literal=$(hypr_user_lua "$json")
 
-  changes=$(python3 -I "$OMACONTROL_LIB/hypr_user.py" "$mode" "$HYPR_DIR" "$keyword" "$literal") \
+  changes=$(python3 -I "$KAIZIAN_SETTINGS_LIB/hypr_user.py" "$mode" "$HYPR_DIR" "$keyword" "$literal") \
     || die "could not work out where $keyword is set in your Hyprland config"
   files=$(jq -r 'keys[]' <<<"$changes")
   [[ -n $files ]] || return 0
@@ -613,7 +613,7 @@ extras_set() {
 # the reason above; the managed file is not one of them.
 kaizian_animations() {
   local source="${KAIZIAN_PATH:-/usr/share/kaizian}/default/hypr/looknfeel.lua"
-  python3 -I "$OMACONTROL_LIB/hypr_user.py" animations "$HYPR_DIR" "$source" 2>/dev/null
+  python3 -I "$KAIZIAN_SETTINGS_LIB/hypr_user.py" animations "$HYPR_DIR" "$source" 2>/dev/null
 }
 
 #

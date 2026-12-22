@@ -15,7 +15,7 @@ import "ui" as Ui
 // and ~/.XCompose.
 //
 // The window never parses or rewrites those files itself. It reads one JSON
-// document from bin/omacontrol and sends every change back as a `set` call;
+// document from bin/settings-helper and sends every change back as a `set` call;
 // that script owns hyprctl, the kaizian commands, the generated Lua, and the
 // one-time backup taken before any hand-written file is touched.
 Item {
@@ -66,7 +66,7 @@ Item {
   readonly property string fontFamily: Style.font.family
 
   // Decoded, or a home directory with a space in it runs a path with %20 in it.
-  readonly property string helperPath: decodeURIComponent(String(Qt.resolvedUrl("bin/omacontrol")).replace(/^file:\/\//, ""))
+  readonly property string helperPath: decodeURIComponent(String(Qt.resolvedUrl("bin/settings-helper")).replace(/^file:\/\//, ""))
 
   // ---------------- state --------------------------------------------------
   property var state: ({})
@@ -99,7 +99,7 @@ Item {
   }
 
   function lockscreenCall(fn, args) {
-    var argv = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
+    var argv = ["env", "KAIZIAN_SETTINGS_WRITE=1", "bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
     var queue = callLockscreenProc.queue.slice()
     // A setter with one value (setWakeGrace 1250, setBlankDelay 60000) still waiting is
     // replaced by the newer value, as the apply queue merges a setting: six arrow presses
@@ -352,7 +352,7 @@ Item {
   // A question with two ways forward passes `other`: { text, action } for the second
   // button, which also answers Escape and a click beside the dialog; neither is drawn as
   // a warning.
-  // The helpers that run as long as a page is shown (`omacontrol state|audio|power watch`)
+  // The helpers that run as long as a page is shown (`settings-helper state|audio|power watch`)
   // hear TERM when this window goes, however it goes, killed with SIGKILL too
   // (setpriv: the parent-death signal), and take everything they started with them
   // (watch_run in lib/core.sh).
@@ -1465,7 +1465,7 @@ Item {
   function startApply(args) {
     root.busy = true
     root.lastArgs = args
-    applyProc.command = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath].concat(args)
+    applyProc.command = ["env", "KAIZIAN_SETTINGS_WRITE=1", "bash", root.helperPath].concat(args)
     applyProc.running = true
   }
 
@@ -1707,7 +1707,7 @@ Item {
   // ---------------- changes made elsewhere ----------------------------------
   // The System Menu, kaizian-layout and kaizian bar change the layout without this window:
   // a preset or saved layout loaded, a saved layout added, renamed or deleted, the bar, the
-  // dock, the window mode or the title bar set. One watcher in omacontrol follows the files
+  // dock, the window mode or the title bar set. One watcher in the helper follows the files
   // they write and names the slices to read again, for every page at once.
   //
   // This window's own writes come through it too, and are left to the reads that follow

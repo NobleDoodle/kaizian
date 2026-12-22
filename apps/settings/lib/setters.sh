@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ------------------------------------------------------------------- setters
 
@@ -97,7 +97,7 @@ setting_write() {
   local name=${key#*:}
   # The page's own command records for itself; this call is the mechanism, not
   # a change of its own.
-  local OMACONTROL_TRACKING=0
+  local KAIZIAN_SETTINGS_TRACKING=0
   case $key in
     monitor:*:*) monitor_set "${name%:*}" "${name##*:}" "$value" ;;
     monitor:*) monitor_set "$name" scale "$value" ;;
@@ -211,7 +211,7 @@ set_key_apply() {
         kaizian-shell -q nightlight refresh >/dev/null 2>&1
       else
         # The toggle starts hyprsunset without redirecting it, and a daemon
-        # left holding our stdout keeps bin/omacontrol's output open for ever.
+        # left holding our stdout keeps bin/settings-helper's output open for ever.
         kaizian-toggle-nightlight >/dev/null 2>&1
       fi ;;
     bar-position)

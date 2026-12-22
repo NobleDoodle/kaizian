@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # Bluetooth, driven through Kaizian's own wrappers rather than bluetoothctl:
 # powering an adapter means clearing an rfkill soft block (bluetoothctl alone

@@ -3,7 +3,7 @@ import "../ui" as Ui
 
 // Theme Sync: every option its bar panel had, here with the rest of the
 // appearance. The service (hyprchroma) does the work; `themesync` in
-// omacontrol reads what it keeps and calls it the way the panel did.
+// the helper reads what it keeps and calls it the way the panel did.
 //
 // A sync takes a few seconds after the switch that starts it, and rewrites
 // the files this reads, so the page reads them again every few seconds while

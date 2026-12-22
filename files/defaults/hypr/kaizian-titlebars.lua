@@ -1,6 +1,6 @@
 -- Title bars on floating windows, from the kaizian-hyprbars package (loaded from hyprland.lua
 -- after kaizian-look). Without the package this does nothing. Settings > Windows > Title bars
--- sets kaizian_titlebars in omacontrol.lua: show ("floating", "always" or "never"), height,
+-- sets kaizian_titlebars in kaizian-settings.lua: show ("floating", "always" or "never"), height,
 -- buttons (the corner: "right" or "left"), style ("kaizian", "circles" or "gnome"), circles
 -- (the circles' colors: "theme", tones of the accent, by default, or "classic" red, yellow
 -- and green), close, minimize, maximize and tile (false hides that button) and title ("center"

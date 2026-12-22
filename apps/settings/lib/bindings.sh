@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # --------------------------------------------------------------- keybindings
 
@@ -7,9 +7,9 @@
 # Kaizian Settings adds or disables is kept in its store and rendered into a marked
 # block at the end of the user's bindings file — the rest of that file, which
 # is theirs, is never parsed or rewritten.
-BINDINGS_LUA="${OMACONTROL_BINDINGS_LUA:-$HYPR_DIR/bindings.lua}"
-BINDINGS_BEGIN="-- >>> omacontrol bindings (generated; edit them in Kaizian Settings)"
-BINDINGS_END="-- <<< omacontrol bindings"
+BINDINGS_LUA="${KAIZIAN_SETTINGS_BINDINGS_LUA:-$HYPR_DIR/bindings.lua}"
+BINDINGS_BEGIN="-- >>> kaizian-settings bindings (generated; edit them in Kaizian Settings)"
+BINDINGS_END="-- <<< kaizian-settings bindings"
 
 # Normalised so "super+shift+r", "SUPER + SHIFT + R" and "Super Shift R" are
 # one binding rather than three.
@@ -35,8 +35,8 @@ render_bindings() {
   # The block is rewritten whole; everything outside it is copied through.
   # The body arrives through the environment: `awk -v` runs escape sequences,
   # so the \" in a quoted command came back out as a bare quote.
-  OMACONTROL_BODY=$body awk -v begin_marker="$BINDINGS_BEGIN" -v end_marker="$BINDINGS_END" '
-    BEGIN { inside = 0; seen = 0; body = ENVIRON["OMACONTROL_BODY"] }
+  KAIZIAN_SETTINGS_BODY=$body awk -v begin_marker="$BINDINGS_BEGIN" -v end_marker="$BINDINGS_END" '
+    BEGIN { inside = 0; seen = 0; body = ENVIRON["KAIZIAN_SETTINGS_BODY"] }
     # With nothing left to generate the block goes away entirely, rather
     # than leaving a pair of markers around nothing.
     $0 == begin_marker { inside = 1; seen = 1; if (body != "") { print; print body } next }

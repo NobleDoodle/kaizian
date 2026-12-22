@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ------------------------------------------------------------------ displays
 #
@@ -595,7 +595,7 @@ monitor_toggles_loaded() {
   read_file "$HYPR_DIR/hyprland.lua" | grep -qE "$HYPR_TOGGLES_RE"
 }
 
-MONITOR_LUA_MARKER="-- omacontrol"
+MONITOR_LUA_MARKER="-- kaizian-settings"
 
 # `--` removes what this window added; a number writes it. A rule the user wrote
 # themselves only ever has its scale replaced — the rest of their line, comment
@@ -764,6 +764,6 @@ monitor_cmd() {
     state) monitor_state ;;
     brightness) shift
       if (( $# >= 2 )); then monitor_brightness_set "$1" "$2"; else monitor_brightness; fi ;;
-    *) die "usage: omacontrol display state|brightness [<display> <percent>]" ;;
+    *) die "usage: settings-helper display state|brightness [<display> <percent>]" ;;
   esac
 }

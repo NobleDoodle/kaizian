@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # Every application on the machine, and what this desktop has been told to do
 # with it. The list is the one the launcher and the Kaizian menu show — the
@@ -374,7 +374,7 @@ apps_cmd() {
         setsid -f kaizian-launch-floating-terminal-with-presentation \
           "echo 'No package owns $(printf '%q' "$id"). It was installed by hand, so it has to be removed by hand.'" \
           >/dev/null 2>&1
-        setsid -f bash "$OMACONTROL_BIN" apps return-after "$before" >/dev/null 2>&1
+        setsid -f bash "$KAIZIAN_SETTINGS_BIN" apps return-after "$before" >/dev/null 2>&1
         return 0
       fi
       before=$(apps_terminal_windows)
@@ -382,7 +382,7 @@ apps_cmd() {
         "sudo apt purge $(printf '%q' "$owner")" >/dev/null 2>&1
       # Detached and re-entered rather than a child: the window is hiding as
       # this returns, and a job of its own would go with the page that asked.
-      setsid -f bash "$OMACONTROL_BIN" apps return-after "$before" >/dev/null 2>&1 ;;
+      setsid -f bash "$KAIZIAN_SETTINGS_BIN" apps return-after "$before" >/dev/null 2>&1 ;;
     # Not for the window to call: the detached half of `remove`.
     return-after) apps_return_after_terminal "$id" ;;
     create) shift; apps_create "$@" ;;
@@ -393,6 +393,6 @@ apps_cmd() {
     launch)
       [[ -n $id ]] || die "no application given"
       setsid -f uwsm app -- "$id.desktop" >/dev/null 2>&1 ;;
-    *) die "usage: omacontrol apps state|poll|remove <id>|launch <id>|create webapp <name> <url> [icon]|create tui <name> <command> <float|tile> <icon>|edit <id> <field> <value>|icons" ;;
+    *) die "usage: settings-helper apps state|poll|remove <id>|launch <id>|create webapp <name> <url> [icon]|create tui <name> <command> <float|tile> <icon>|edit <id> <field> <value>|icons" ;;
   esac
 }

@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ----------------------------------------------------------------- plugins
 
@@ -7,8 +7,8 @@
 # blank list waiting to be re-checked. It is derived data, re-earnable at any
 # time by checking again, so it lives in the cache rather than next to the
 # settings the user actually chose.
-OMACONTROL_FETCH_TIMEOUT="${OMACONTROL_FETCH_TIMEOUT:-30}"
-UPDATE_CACHE="${OMACONTROL_UPDATE_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/plugin-updates.json}"
+KAIZIAN_SETTINGS_FETCH_TIMEOUT="${KAIZIAN_SETTINGS_FETCH_TIMEOUT:-30}"
+UPDATE_CACHE="${KAIZIAN_SETTINGS_UPDATE_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/settings/plugin-updates.json}"
 
 # The cache path is as predictable as any other, and it is read straight into
 # the window, so it is read the same bounded, descriptor-checked way as
@@ -93,7 +93,7 @@ plugin_updates() {
   # `.<id>.bak.<stamp>`, which is a git checkout with a remote, so every sweep
   # spent a network fetch on it and reported it as something to update.
   { find -L "$dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' 2>/dev/null | sort |
-    PLUGINS_DIR="$dir" FETCH_TIMEOUT="$OMACONTROL_FETCH_TIMEOUT" xargs -r -P 6 -I{} bash -c '
+    PLUGINS_DIR="$dir" FETCH_TIMEOUT="$KAIZIAN_SETTINGS_FETCH_TIMEOUT" xargs -r -P 6 -I{} bash -c '
       id=$1
       repo="$PLUGINS_DIR/$id"
       if [[ ! -d $repo/.git ]]; then
@@ -175,7 +175,7 @@ plugin_update_start() {
     '.running = ((.running // {}) | .[$id] = $at) | .last = ((.last // {}) | del(.[$id]))' \
     <<<"$(plugin_updates_cache)" 2>/dev/null | write_update_cache
 
-  setsid -f bash "$OMACONTROL_BIN" plugin update-run "$id" >/dev/null 2>&1
+  setsid -f bash "$KAIZIAN_SETTINGS_BIN" plugin update-run "$id" >/dev/null 2>&1
 
   # The window wants the spinner now, not at the next poll.
   plugin_updates_cache
@@ -194,7 +194,7 @@ plugin_add_start() {
     '.adding = { url: $url, at: $at } | .lastAdd = null' \
     <<<"$(plugin_updates_cache)" 2>/dev/null | write_update_cache
 
-  setsid -f bash "$OMACONTROL_BIN" plugin add-run "$url" "$enable" >/dev/null 2>&1
+  setsid -f bash "$KAIZIAN_SETTINGS_BIN" plugin add-run "$url" "$enable" >/dev/null 2>&1
 
   plugin_updates_cache
 }

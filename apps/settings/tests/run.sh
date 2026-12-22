@@ -1,5 +1,5 @@
 #!/bin/bash
-# tests/run.sh: checks Settings' reader (bin/omacontrol) against the Kaizian commands
+# tests/run.sh: checks Settings' reader (bin/settings-helper) against the Kaizian commands
 # and Debian paths it relies on. Everything runs in a scratch HOME with a PATH of
 # stand-ins, so nothing on this machine is read, launched or changed.
 set -u
@@ -13,17 +13,17 @@ fails=0 count=0
 stub() { printf '#!/bin/bash\n%s\n' "$2" >"$T/bin/$1"; chmod +x "$T/bin/$1"; }
 om() {
   env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
-    LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" OMACONTROL_PAM_DIR="$T/pam.d" \
-    KAIZIAN_SNAPSHOT_LIST="$T/snapshots" KAIZIAN_SNAPSHOT_BYTES="$T/snapshots-bytes" OMACONTROL_READ_DRAIN=0.2 bash "$APP/bin/omacontrol" "$@"
+    LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" KAIZIAN_SETTINGS_PAM_DIR="$T/pam.d" \
+    KAIZIAN_SNAPSHOT_LIST="$T/snapshots" KAIZIAN_SNAPSHOT_BYTES="$T/snapshots-bytes" KAIZIAN_SETTINGS_READ_DRAIN=0.2 bash "$APP/bin/settings-helper" "$@"
 }
-# Runs bash code with the backend's modules sourced as bin/omacontrol sources them, in the same
+# Runs bash code with the backend's modules sourced as bin/settings-helper sources them, in the same
 # scratch environment: for the functions no subcommand reaches with arguments of its own.
 lib_run() {
   env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
     LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" APP="$APP" bash -c '
     set -uo pipefail
-    OMACONTROL_LIB=$APP/lib OMACONTROL_BIN=$APP/bin/omacontrol
-    for module in $(sed -n "s/^for module in \(.*\); do$/\1/p" "$APP/bin/omacontrol"); do
+    KAIZIAN_SETTINGS_LIB=$APP/lib KAIZIAN_SETTINGS_BIN=$APP/bin/settings-helper
+    for module in $(sed -n "s/^for module in \(.*\); do$/\1/p" "$APP/bin/settings-helper"); do
       source "$APP/lib/$module.sh"
     done
     '"$1"
@@ -97,7 +97,7 @@ is "live: About, Storage and Packages say so" "true true true" \
   "$(om about poll | jq .live) $(om disk poll | jq .live) $(om packages poll | jq .live)"
 for args in "about channel test:channel" "disk snapshot:snapshots" "packages update:update"; do
   err=$(om ${args%%:*} 2>&1 >/dev/null); code=$?
-  is "live: ${args%%:*} refuses in the command's words" "1 omacontrol: No ${args##*:} in the live session. " \
+  is "live: ${args%%:*} refuses in the command's words" "1 kaizian-settings: No ${args##*:} in the live session. " \
     "$code $err $(sleep 0.2; cat "$T/launched" 2>/dev/null; rm -f "$T/launched")"
 done
 rm -f "$T/bin/kaizian-live-session"
@@ -251,7 +251,7 @@ echo "== The layout and a saved workspace default"
 # floating one is left alone.
 follow() {
   env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" \
-    bash -c 'OMACONTROL_LIB=$1/lib; source "$1/lib/core.sh"; source "$1/lib/hypr.sh"; hypr_layout_default_follow "$2"' _ "$APP" "$1"
+    bash -c 'KAIZIAN_SETTINGS_LIB=$1/lib; source "$1/lib/core.sh"; source "$1/lib/hypr.sh"; hypr_layout_default_follow "$2"' _ "$APP" "$1"
   cat "$T/home/.local/state/kaizian/workspace-layouts/default.lua"
 }
 mkdir -p "$T/home/.local/state/kaizian/workspace-layouts"
@@ -308,7 +308,7 @@ om layout delete den >/dev/null 2>&1; is "deleting it again fails" 1 "$?"
 om layout load den >/dev/null 2>&1; is "so does loading it" 1 "$?"
 
 echo "== Settings follows layout changes made elsewhere"
-# `omacontrol state watch` is what the window runs while it is open: a line of slice names
+# `settings-helper state watch` is what the window runs while it is open: a line of slice names
 # for each burst of changes to the files the layout lives in. Each check makes a change the
 # way the System Menu or a terminal would, then reads what the window would read next.
 if command -v inotifywait >/dev/null 2>&1; then
@@ -317,8 +317,8 @@ if command -v inotifywait >/dev/null 2>&1; then
   : >"$T/watch"
   om state watch >>"$T/watch" 2>/dev/null &
   sleep 0.2
-  # om's own subshell; omacontrol itself is its child, and is what the window would stop.
-  watcher=$(pgrep -P $! -f 'omacontrol state watch')
+  # om's own subshell; the helper itself is its child, and is what the window would stop.
+  watcher=$(pgrep -P $! -f 'settings-helper state watch')
   sleep 0.3
   # The slice names the last change was worth, one each, in order.
   heard() { sleep 0.6; tr ' ' '\n' <"$T/watch" | sed '/^$/d' | sort -u | paste -sd' '; : >"$T/watch"; }
@@ -333,7 +333,7 @@ if command -v inotifywait >/dev/null 2>&1; then
   is "renamed elsewhere" "systemLayout Away" "$(printf '%s ' "$(heard)"; om state systemLayout | jq -r '.systemLayout.saved[0].name')"
   echo 'o.workspace_defaults({ default = "scrolling" })' >"$modes/default.lua"
   is "the window mode set elsewhere" "systemLayout" "$(heard)"
-  echo '{"extras":{"title-bar-buttons":"left"}}' >"$T/home/.config/kaizian/omacontrol.json"
+  echo '{"extras":{"title-bar-buttons":"left"}}' >"$T/home/.config/kaizian/settings.json"
   is "the title bar set elsewhere: the Windows page reads again" "hypr hyprChanged systemLayout" "$(heard)"
   # The Windows page's own values need a compositor to read; what has been set does not.
   is "and finds it set" '["title-bar-buttons"]' "$(om state hyprChanged | jq -c '.hyprChanged')"
@@ -351,7 +351,7 @@ if command -v inotifywait >/dev/null 2>&1; then
   : >"$T/watch"
   om state watch >>"$T/watch" 2>/dev/null &
   sleep 0.2
-  watcher=$(pgrep -P $! -f 'omacontrol state watch')
+  watcher=$(pgrep -P $! -f 'settings-helper state watch')
   sleep 4.5
   is "a watch that starts late reads everything once" "bar hypr hyprChanged idle pocket systemLayout" "$(heard)"
   kill "$watcher" 2>/dev/null
@@ -552,17 +552,17 @@ esac'
 hl() { grep -c "$1" "$hd/$2"; }
 om set gaps-in 10 >/dev/null 2>&1
 is "a key their file sets: changed where it stands, the comment kept" "1 0" \
-  "$(hl 'gaps_in = 10, -- mine' looknfeel.lua) $(hl 'omacontrol settings' looknfeel.lua)"
+  "$(hl 'gaps_in = 10, -- mine' looknfeel.lua) $(hl 'kaizian-settings >>>' looknfeel.lua)"
 is "applied live through hl.config" 'eval hl.config({ general = { gaps_in = 10 } })' "$(grep -m1 eval "$T/hypr-calls")"
 om set border-size 3 >/dev/null 2>&1
 is "a key no file sets: a marked block at the end of looknfeel.lua" "1 1" \
-  "$(hl 'border_size = 3,' looknfeel.lua) $(hl '^-- >>> omacontrol settings >>>' looknfeel.lua)"
+  "$(hl 'border_size = 3,' looknfeel.lua) $(hl '^-- >>> kaizian-settings >>>' looknfeel.lua)"
 om set follow-mouse 2 >/dev/null 2>&1
 is "an input key: the marked block goes into input.lua" "1 0" "$(hl 'follow_mouse = 2,' input.lua) $(hl follow_mouse looknfeel.lua)"
 is "all three marked changed" '["border-size","follow-mouse","gaps-in"]' \
   "$(om state hyprChanged | jq -c '[.hyprChanged[] | select(. == "gaps-in" or . == "border-size" or . == "follow-mouse")] | sort')"
 is "the managed file is loaded once, above nothing of theirs it would override" "1" \
-  "$(grep -c 'require("hypr.omacontrol")' "$hd/hyprland.lua")"
+  "$(grep -c 'require("hypr.kaizian-settings")' "$hd/hyprland.lua")"
 if command -v luac >/dev/null 2>&1; then
   is "every file still compiles" "" "$(for f in "$hd"/*.lua; do luac -p "$f" >/dev/null 2>&1 || echo "$f"; done)"
 fi
@@ -577,7 +577,7 @@ is "reset: both files exactly as they were" "same same" \
 is "and nothing marked changed" "[]" "$(om state hyprChanged | jq -c '[.hyprChanged[] | select(. == "gaps-in" or . == "border-size" or . == "follow-mouse")]')"
 # One setting that cannot be put back (Alt-Tab's, with Workspaces off the bar) stops neither the rest nor the
 # Hyprland keys; reset --all says which, and fails.
-st="$T/home/.config/kaizian/omacontrol.json"
+st="$T/home/.config/kaizian/settings.json"
 jq '.written["alttab-scratchpads"] = "false"' "$st" >"$st.new" && mv "$st.new" "$st"
 om set border-size 4 >/dev/null 2>&1; om set gaps-in 8 >/dev/null 2>&1
 err=$(om reset --all 2>&1 >/dev/null); rc=$?
@@ -587,7 +587,7 @@ jq 'del(.written["alttab-scratchpads"])' "$st" >"$st.new" && mv "$st.new" "$st"
 stub hyprctl 'exit 1'; rm -f "$T/hypr-calls"
 
 echo "== Reverse workspace swipe"
-lua="$T/home/.config/hypr/omacontrol.lua"
+lua="$T/home/.config/hypr/kaizian-settings.lua"
 mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"
 om set workspace-swipe-reversed true >/dev/null 2>&1
 is "on: Kaizian's left/right swipes are unset and go the other way" "2 1 1" \
@@ -596,7 +596,7 @@ om reset workspace-swipe-reversed >/dev/null 2>&1
 is "reset: Kaizian's own swipes again" "0" "$(grep -c 'Workspace swipes reversed' "$lua" 2>/dev/null || true)"
 
 echo "== Title bars: corner, buttons, style and title"
-# Settings > Windows > Title bars writes kaizian_titlebars into omacontrol.lua, which
+# Settings > Windows > Title bars writes kaizian_titlebars into kaizian-settings.lua, which
 # ~/.config/hypr/kaizian-titlebars.lua reads; a default is left out.
 tb() { grep -o 'kaizian_titlebars = {.*}' "$lua" 2>/dev/null; }
 om set title-bar-buttons left >/dev/null 2>&1
@@ -673,7 +673,7 @@ is "the multimedia module installs in a terminal, then the shell restarts" \
 rm -f "$T/lock-calls"
 for c in "setFido2Enabled off" "setClipSpeed 2" "doctor" "setMenuEntry on" "setFaceStart wake" "setLanguage da"; do
   # shellcheck disable=SC2086
-  OMACONTROL_WRITE=1 om lockscreen call $c >/dev/null 2>&1
+  KAIZIAN_SETTINGS_WRITE=1 om lockscreen call $c >/dev/null 2>&1
 done
 is "the security key, clip speed and install check go through; menu entry, face and language are gone" \
   "setFido2Enabled off|setClipSpeed 2|doctor" "$(paste -sd'|' "$T/lock-calls")"
@@ -683,16 +683,16 @@ is "a failure and its reason" '["failed","The password dialog was dismissed."]' 
 echo 'locked' >"$T/lock-status"
 is "the stock lock's status is no status" '{"available":false}' "$(om lockscreen status)"
 rm -f "$T/lock-calls"
-OMACONTROL_WRITE=1 om lockscreen call useBoot follow >/dev/null
-OMACONTROL_WRITE=1 om lockscreen call setBootResync off >/dev/null
-OMACONTROL_WRITE=1 om lockscreen call noteBootSnapshotFailed x >/dev/null 2>&1
-OMACONTROL_WRITE=1 om lockscreen call status >/dev/null 2>&1
+KAIZIAN_SETTINGS_WRITE=1 om lockscreen call useBoot follow >/dev/null
+KAIZIAN_SETTINGS_WRITE=1 om lockscreen call setBootResync off >/dev/null
+KAIZIAN_SETTINGS_WRITE=1 om lockscreen call noteBootSnapshotFailed x >/dev/null 2>&1
+KAIZIAN_SETTINGS_WRITE=1 om lockscreen call status >/dev/null 2>&1
 is "useBoot and setBootResync go through, the service's own calls do not" "useBoot follow|setBootResync off" \
   "$(paste -sd'|' "$T/lock-calls")"
 stub kaizian-shell 'exit 1'
 
 echo "== Watches end with the window"
-# The window starts each watch as `setpriv --pdeathsig TERM bash omacontrol <x> watch`
+# The window starts each watch as `setpriv --pdeathsig TERM bash settings-helper <x> watch`
 # (watchCommand in SettingsWindow.qml); here a bash stands in for the window. What the
 # watches start is stubbed by a sleep that would outlive the test: pactl subscribe, gdbus
 # monitor, inotifywait. Every process of the watch's tree must be gone once the window is
@@ -714,7 +714,7 @@ mkdir -p "$T/home/.config/kaizian" "$T/home/.local/state/kaizian"
 # growing, and the processes get up to 15 seconds to go, which a loaded machine needs.
 watch_left() {
   local window helper pids="" last="" i
-  "${watch_env[@]}" bash -c 'setpriv --pdeathsig TERM "$@" >/dev/null 2>&1 & wait' _ bash "$APP/bin/omacontrol" "$1" watch 2>/dev/null &
+  "${watch_env[@]}" bash -c 'setpriv --pdeathsig TERM "$@" >/dev/null 2>&1 & wait' _ bash "$APP/bin/settings-helper" "$1" watch 2>/dev/null &
   window=$!
   for i in {1..100}; do
     helper=$(pgrep -P "$window" | head -n1)
@@ -749,6 +749,36 @@ else
   echo "skip  setpriv is not installed"
 fi
 
+echo "== Migration 0021: Settings' files take its own name"
+mh="$T/mighome"; mc="$mh/.config"; mk="$T/migpath"
+mkdir -p "$mc/kaizian" "$mc/hypr" "$mh/.cache/kaizian/omacontrol" "$mh/.local/state/omacontrol" "$mk"
+echo '{"hypr":{"gaps-in":8}}' >"$mc/kaizian/omacontrol.json"
+printf -- '-- Generated by Kaizian Settings (omacontrol:managed) — do not edit by hand.\nkaizian_titlebars = { buttons = "left" }\n' >"$mc/hypr/omacontrol.lua"
+printf 'require("hypr.looknfeel")\n\n-- Load settings written by Kaizian Settings (omacontrol:managed).\nrequire("hypr.omacontrol")\n-- my omacontrol notes stay\n' >"$mc/hypr/hyprland.lua"
+printf 'hl.config({ general = { gaps_in = 5 } })\n\n-- >>> omacontrol settings >>>\nhl.config({\n  general = {\n    border_size = 3,\n  },\n})\n-- <<< omacontrol settings <<<\n' >"$mc/hypr/looknfeel.lua"
+printf 'o.bind("SUPER + A", "Mine", "a")\n-- >>> omacontrol bindings (generated; edit them in Kaizian Settings)\nhl.unbind("SUPER + B")\n-- <<< omacontrol bindings\n' >"$mc/hypr/bindings.lua"
+printf -- '-- omacontrol: the internal panel\nhl.monitor({ output = "eDP-1", scale = 1.5 })  -- omacontrol\n' >"$mc/hypr/monitors.lua"
+echo old >"$mc/hypr/input.lua.omacontrol.bak"; echo old >"$mh/.XCompose.omacontrol.bak"
+echo '{}' >"$mh/.cache/kaizian/omacontrol/apps.json"; echo log >"$mh/.local/state/omacontrol/migrate.log"
+mig() { env -i PATH="$T/bin:/usr/bin:/bin" HOME="$mh" KAIZIAN_PATH="$mk" bash -euo pipefail "$APP/../../base/migrations/0021.sh" >/dev/null 2>&1; }
+mig; is "without the Settings package that reads the new names: it waits (75), nothing moved" "75 yes" \
+  "$? $([[ -f $mc/kaizian/omacontrol.json && ! -e $mc/kaizian/settings.json ]] && echo yes)"
+mkdir -p "$mk/settings/bin"; touch "$mk/settings/bin/settings-helper"
+mig; is "with it: done" 0 "$?"
+is "the store, the generated file and the cache moved; the old migrate log gone" "yes" \
+  "$([[ -f $mc/kaizian/settings.json && ! -e $mc/kaizian/omacontrol.json && -f $mc/hypr/kaizian-settings.lua && ! -e $mc/hypr/omacontrol.lua \
+       && -f $mh/.cache/kaizian/settings/apps.json && ! -e $mh/.cache/kaizian/omacontrol && ! -e $mh/.local/state/omacontrol ]] && echo yes)"
+is "hyprland.lua requires the new file; the user's own line keeps its words" \
+  '1 1 0 1' "$(grep -c 'require("hypr.kaizian-settings")' "$mc/hypr/hyprland.lua") $(grep -c '(kaizian-settings:managed)' "$mc/hypr/hyprland.lua") $(grep -c 'hypr.omacontrol' "$mc/hypr/hyprland.lua") $(grep -c 'my omacontrol notes stay' "$mc/hypr/hyprland.lua")"
+is "the markers in looknfeel, bindings and monitors, and nothing else" '0 2 2 2 1' \
+  "$(cat "$mc"/hypr/{looknfeel,bindings,monitors}.lua | grep -c omacontrol) $(grep -c 'kaizian-settings' "$mc/hypr/looknfeel.lua") $(grep -c 'kaizian-settings bindings' "$mc/hypr/bindings.lua") $(grep -c 'kaizian-settings' "$mc/hypr/monitors.lua") $(grep -c 'gaps_in = 5' "$mc/hypr/looknfeel.lua")"
+is "the first-touch copies renamed" "old old" "$(cat "$mc/hypr/input.lua.kaizian-settings.bak" "$mh/.XCompose.kaizian-settings.bak" | tr '\n' ' ' | sed 's/ $//')"
+if command -v luac >/dev/null 2>&1; then
+  is "every Lua file still compiles" "" "$(for f in "$mc"/hypr/*.lua; do luac -p "$f" >/dev/null 2>&1 || echo "$f"; done)"
+fi
+cp "$mc/hypr/looknfeel.lua" "$T/looknfeel.migrated"; mig
+is "run again: nothing changes" "0 same" "$? $(cmp -s "$mc/hypr/looknfeel.lua" "$T/looknfeel.migrated" && echo same)"
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086
@@ -758,7 +788,7 @@ done
 is "no upstream or other-distribution references" "" "$(grep -rnE \
   'omarchy[.]org|omarchy[p]lugins|pac[n]ew|pac[m]an|make[p]kg|mkinit[c]pio|systemd[-]boot|sb[c]tl|\b[A]rch\b|\b[A]UR\b|/etc/kaizian[-]image|is-active [s]shd|"[r]c"|"[e]dge"|37[s]ignals|Base[c]amp|omarchy-([v]ersion|[c]hannel|[u]pdate|[s]napshot)\b' "$APP")"
 bad=""
-for f in "$APP/bin/omacontrol" "$APP/kaizian-settings" "$APP"/lib/*.sh "$APP"/tests/*.sh; do bash -n "$f" || bad+=" $f"; done
+for f in "$APP/bin/settings-helper" "$APP/kaizian-settings" "$APP"/lib/*.sh "$APP"/tests/*.sh; do bash -n "$f" || bad+=" $f"; done
 is "every script parses" "" "$bad"
 
 echo

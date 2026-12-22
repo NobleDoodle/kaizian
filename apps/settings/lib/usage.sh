@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # What the coding agent on this machine has been spending.
 #
@@ -45,7 +45,7 @@ usage_record() {
   # A longer bound than the other readers: this one can be reading a year of
   # transcripts on a first run.
   emit_json "$(timeout 30 "kaizian-agent-usage-$provider" 2>/dev/null \
-    | head -c "$OMACONTROL_READ_MAX")" '{}'
+    | head -c "$KAIZIAN_SETTINGS_READ_MAX")" '{}'
 }
 
 usage_state() {
@@ -101,6 +101,6 @@ usage_cmd() {
       [[ -n $provider ]] || provider=$(usage_provider)
       [[ -n $provider ]] || die "no agent usage provider on this machine"
       timeout 60 "kaizian-agent-usage-$provider" --force >/dev/null 2>&1 ;;
-    *) die "usage: omacontrol usage poll|refresh [provider]" ;;
+    *) die "usage: settings-helper usage poll|refresh [provider]" ;;
   esac
 }

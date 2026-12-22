@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # The Lockscreen page. Kaizian's lock screen is its own plugin (Lockscreen Settings,
 # org.kaizian.lockscreen), and everything it can be asked lives behind its IPC
@@ -105,6 +105,6 @@ lockscreen_cmd() {
     install-multimedia)
       setsid -f kaizian-launch-floating-terminal-with-presentation \
         "kaizian-pkg-add qml6-module-qtmultimedia && kaizian restart shell" >/dev/null 2>&1 ;;
-    *) die "usage: omacontrol lockscreen state | status | call <function> [args...] | install-multimedia" ;;
+    *) die "usage: settings-helper lockscreen state | status | call <function> [args...] | install-multimedia" ;;
   esac
 }

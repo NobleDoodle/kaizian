@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # The Overview page: the handful of switches people reach for several times a
 # day, the two things worth starting from here, and whatever needs attention.
@@ -247,14 +247,14 @@ overview_cmd() {
         dnd) capture_err kaizian-toggle-notification-silencing ;;
         awake) capture_err kaizian-toggle-idle ;;
         dictation) setsid -f voxtype record toggle >/dev/null 2>&1 ;;
-        *) die "usage: omacontrol overview toggle nightlight|dnd|awake|dictation" ;;
+        *) die "usage: settings-helper overview toggle nightlight|dnd|awake|dictation" ;;
       esac ;;
     # Waving a notice away is remembered for a day, not for ever: the
     # condition that raised it is still true, and a reader who dismisses it
     # wants it gone now rather than never mentioned again.
-    dismiss) shift; [[ -n ${1:-} ]] || die "usage: omacontrol overview dismiss <id>"
+    dismiss) shift; [[ -n ${1:-} ]] || die "usage: settings-helper overview dismiss <id>"
       overview_dismiss "$1" ;;
-    *) die "usage: omacontrol overview state|poll|switches|watch|toggle <switch>|dismiss <id>" ;;
+    *) die "usage: settings-helper overview state|poll|switches|watch|toggle <switch>|dismiss <id>" ;;
   esac
 }
 
@@ -263,7 +263,7 @@ overview_cmd() {
 # Kept in Kaizian Settings's own store, beside everything else this window
 # remembers. Stamped rather than flagged: a dismissal that never expires turns
 # the page into one that quietly stops mentioning a full disk.
-OVERVIEW_DISMISS_FOR=${OMACONTROL_DISMISS_FOR:-86400}
+OVERVIEW_DISMISS_FOR=${KAIZIAN_SETTINGS_DISMISS_FOR:-86400}
 
 overview_dismiss() {
   note_store '.dismissed = ((.dismissed // {}) | .[$id] = $at)' \

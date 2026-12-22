@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ----------------------------------------------------------------- agents
 
@@ -188,7 +188,7 @@ agents_cmd() {
 # A label built from data rather than written in the source — a device name, a
 # plugin name — cannot be indexed this way and is not searchable.
 search_index() {
-  local dir="$OMACONTROL_DIR"
+  local dir="$KAIZIAN_SETTINGS_DIR"
   [[ -d $dir/sections ]] || { echo '{}'; return; }
 
   # Which file is which page, taken from the window's own routing rather than

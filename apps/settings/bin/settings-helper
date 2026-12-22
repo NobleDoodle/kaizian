@@ -1,5 +1,5 @@
 #!/bin/bash
-# omacontrol — the state reader and mutator behind the Kaizian Settings window.
+# settings-helper — the state reader and mutator behind the Kaizian Settings window.
 #
 # The window stays declarative: it asks for `state` as one JSON document and
 # calls a subcommand for every change. Everything that shells out lives in
@@ -50,11 +50,11 @@ export PATH
 # KAIZIAN_SETTINGS_TRACE=<file>: one line per write when it starts and when it
 # ends (epoch seconds, then the arguments or the exit status), for the Settings
 # walk (tests/walk/settings-walk.py) to count the writes a control made. Writes
-# are what the window's apply queue and lockscreen calls run, marked OMACONTROL_WRITE=1;
+# are what the window's apply queue and lockscreen calls run, marked KAIZIAN_SETTINGS_WRITE=1;
 # reads and the pages' pollers are left out.
-if [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${OMACONTROL_WRITE:-} == 1 ]]; then
-  omacontrol_trace_start=$EPOCHREALTIME
-  printf '%s start %s\n' "$omacontrol_trace_start" "$*" >> "$KAIZIAN_SETTINGS_TRACE"
+if [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${KAIZIAN_SETTINGS_WRITE:-} == 1 ]]; then
+  settings_trace_start=$EPOCHREALTIME
+  printf '%s start %s\n' "$settings_trace_start" "$*" >> "$KAIZIAN_SETTINGS_TRACE"
   trap 'printf "%s end %s %s\n" "$EPOCHREALTIME" "$?" "$*" >> "$KAIZIAN_SETTINGS_TRACE"' EXIT
 elif [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${1:-} == state ]]; then
   # State reads, beside the writes rather than among them: when each left and landed.
@@ -62,14 +62,14 @@ elif [[ -n ${KAIZIAN_SETTINGS_TRACE:-} && ${1:-} == state ]]; then
   trap 'printf "%s end %s %s\n" "$EPOCHREALTIME" "$?" "$*" >> "${KAIZIAN_SETTINGS_TRACE%.log}-reads.log"' EXIT
 fi
 
-OMACONTROL_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
+KAIZIAN_SETTINGS_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
 # A detached update re-enters here, so this script has to be able to name
 # itself: it is started from the window's own copy, which is not on any PATH.
-OMACONTROL_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+KAIZIAN_SETTINGS_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
 for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux zones neovim bindings themes wifi bluetooth power audio pocket disk processes packages security hosts apps usage about branding overview lockscreen system_layout themesync icons setters state; do
   # shellcheck source=/dev/null
-  source "$OMACONTROL_LIB/$module.sh"
+  source "$KAIZIAN_SETTINGS_LIB/$module.sh"
 done
 unset module
 
@@ -110,44 +110,44 @@ case ${1:-state} in
   about) shift; about_cmd "$@" ;;
   lockscreen) shift; lockscreen_cmd "$@" ;;
   layout) shift; system_layout_cmd "$@" ;;
-  menu) shift; [[ ${1:-} == run ]] || die "usage: omacontrol menu run <entry-id>"; menu_run "${2:-}" ;;
+  menu) shift; [[ ${1:-} == run ]] || die "usage: settings-helper menu run <entry-id>"; menu_run "${2:-}" ;;
   *)
     cat >&2 <<'USAGE'
 usage:
-  omacontrol state
-  omacontrol set <key> <value>
-  omacontrol reset <key>|--all           (puts a setting back the way it was found)
-  omacontrol plugin enable|disable|remove|update <id> | plugin updates
-  omacontrol compose list | add "<Multi_key> <a> <b>" "text" | remove "<Multi_key> <a> <b>"
-  omacontrol agents list | run <agent-id>
-  omacontrol plugin poll | plugin site <id>      (what the page reads; the plugin's own repository)
-  omacontrol bar move-at|shift-at <section> <index> left|center|right|up|down [<widget-id>]
+  settings-helper state
+  settings-helper set <key> <value>
+  settings-helper reset <key>|--all           (puts a setting back the way it was found)
+  settings-helper plugin enable|disable|remove|update <id> | plugin updates
+  settings-helper compose list | add "<Multi_key> <a> <b>" "text" | remove "<Multi_key> <a> <b>"
+  settings-helper agents list | run <agent-id>
+  settings-helper plugin poll | plugin site <id>      (what the page reads; the plugin's own repository)
+  settings-helper bar move-at|shift-at <section> <index> left|center|right|up|down [<widget-id>]
                  | bar enable|disable <widget-id>   (in or out of the bar, settings and place kept)
-  omacontrol menu run <entry-id>            (runs an Kaizian menu entry's action)
-  omacontrol herdr state | set <key> <value>
-  omacontrol tmux state | tmux set <option> <value>
-  omacontrol nvim state | nvim set <option> <value>
-  omacontrol display state | display brightness [<display> <percent>]
-  omacontrol devices state | set <device> <option> <value> keyboard|pointer
+  settings-helper menu run <entry-id>            (runs an Kaizian menu entry's action)
+  settings-helper herdr state | set <key> <value>
+  settings-helper tmux state | tmux set <option> <value>
+  settings-helper nvim state | nvim set <option> <value>
+  settings-helper display state | display brightness [<display> <percent>]
+  settings-helper devices state | set <device> <option> <value> keyboard|pointer
                  | clear <device> [option] | remove <device>
-  omacontrol workspaces state | add <class> | set <class> <field> <value> | remove <class>
+  settings-helper workspaces state | add <class> | set <class> <field> <value> | remove <class>
                  | setup add <n> | setup set <n> <field> <value> | setup remove <n>
-  omacontrol keys list | add "<KEYS>" "<description>" "<command>" | remove "<KEYS>" | disable "<KEYS>"
-  omacontrol audio state | audio watch | default output|input <device> | volume output|input <percent>
+  settings-helper keys list | add "<KEYS>" "<description>" "<command>" | remove "<KEYS>" | disable "<KEYS>"
+  settings-helper audio state | audio watch | default output|input <device> | volume output|input <percent>
                  | mute output|input on|off|toggle
-  omacontrol power state | power watch | profile ac|battery <power-saver|balanced|performance>
-  omacontrol bluetooth state | power on|off | poll | pair|connect|disconnect|forget <address>
-  omacontrol theme list | backgrounds | bg <path>
-  omacontrol wifi list | poll | link | publicip | speedtest | connect <ssid> [password] | disconnect | forget <ssid>
+  settings-helper power state | power watch | profile ac|battery <power-saver|balanced|performance>
+  settings-helper bluetooth state | power on|off | poll | pair|connect|disconnect|forget <address>
+  settings-helper theme list | backgrounds | bg <path>
+  settings-helper wifi list | poll | link | publicip | speedtest | connect <ssid> [password] | disconnect | forget <ssid>
                  | radio on|off | band auto|2.4|5|6
-  omacontrol disk poll | breakdown | mount|unmount <device> | trim | snapshot | open <path>
-  omacontrol processes poll | end|kill <pid>...
-  omacontrol overview poll | toggle nightlight|dnd|awake|dictation | dismiss <id>
-  omacontrol packages poll | refresh | fetch | info <name> | update | remove <name> | pick | site <name>
-  omacontrol security poll              (the firewall's open ports, what is behind them, and how you sign in)
-  omacontrol hosts list | edit                (/etc/hosts: what it adds, and the reader's editor to change it)
-  omacontrol usage poll | refresh [provider]
-  omacontrol about poll | channel <stable|test|dev> | copy
+  settings-helper disk poll | breakdown | mount|unmount <device> | trim | snapshot | open <path>
+  settings-helper processes poll | end|kill <pid>...
+  settings-helper overview poll | toggle nightlight|dnd|awake|dictation | dismiss <id>
+  settings-helper packages poll | refresh | fetch | info <name> | update | remove <name> | pick | site <name>
+  settings-helper security poll              (the firewall's open ports, what is behind them, and how you sign in)
+  settings-helper hosts list | edit                (/etc/hosts: what it adds, and the reader's editor to change it)
+  settings-helper usage poll | refresh [provider]
+  settings-helper about poll | channel <stable|test|dev> | copy
 USAGE
     exit 1 ;;
 esac
@@ -157,4 +157,4 @@ esac
 # it reads in stdio's block buffer, so a line a watcher prints at once — the
 # volume moving, a switch flipping — reached the window only when the buffer
 # filled or the watcher died. The cap is what head is for; the delay was not.
-main "$@" | stdbuf -o0 head -c "$OMACONTROL_READ_MAX"
+main "$@" | stdbuf -o0 head -c "$KAIZIAN_SETTINGS_READ_MAX"

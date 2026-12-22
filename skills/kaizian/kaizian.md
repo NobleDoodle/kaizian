@@ -90,7 +90,7 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 
 | Piece | What it is | Where |
 |-------|------------|-------|
-| Settings | One window for the desktop's settings, an app of its own (`kaizian-settings [page]`, e.g. `kaizian-settings displays`) | `/usr/share/kaizian/settings`; writes `~/.config/kaizian/omacontrol.json`, your hypr files and `~/.config/hypr/omacontrol.lua` |
+| Settings | One window for the desktop's settings, an app of its own (`kaizian-settings [page]`, e.g. `kaizian-settings displays`) | `/usr/share/kaizian/settings`; writes `~/.config/kaizian/settings.json`, your hypr files and `~/.config/hypr/kaizian-settings.lua` |
 | Lockscreen Settings | The lock screen (plugin `org.kaizian.lockscreen`, a clone of `kaizian.lock`), Poster design by default | `kaizian-shell lock <call>`, `kaizian-shell lock status` |
 | Buoybar | The bar (`io.github.nobledoodle.buoybar`); `kaizian bar ...` edits its layout as usual | `shell.json` `bar` |
 | Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |

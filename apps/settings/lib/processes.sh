@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # What the machine is busy with. Read-only apart from the two things anyone
 # opens a process list to do: end something, or push it out of the way.
@@ -291,7 +291,7 @@ processes_temperature() {
 processes_signal() {
   local signal=$1 verb=$2 pid failed=0
   shift 2
-  (( $# > 0 )) || die "usage: omacontrol processes $verb <pid>..."
+  (( $# > 0 )) || die "usage: settings-helper processes $verb <pid>..."
   for pid in "$@"; do
     [[ $pid =~ ^[0-9]+$ ]] || die "not a process: $pid"
   done
@@ -308,6 +308,6 @@ processes_cmd() {
     # and a settings window is not the place that decides it may not.
     end) shift; processes_signal TERM end "$@" ;;
     kill) shift; processes_signal KILL kill "$@" ;;
-    *) die "usage: omacontrol processes state|poll|end <pid>...|kill <pid>..." ;;
+    *) die "usage: settings-helper processes state|poll|end <pid>...|kill <pid>..." ;;
   esac
 }

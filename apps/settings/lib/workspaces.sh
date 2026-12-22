@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ---------------------------------------------------------------- workspaces
 #
@@ -25,7 +25,7 @@
 # "slack", and a Hyprland regex is case-sensitive. A running window is the
 # truth, so where one is open under the same name in any case, its class is
 # the one kept.
-APPS_CACHE="${OMACONTROL_APPS_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/apps.json}"
+APPS_CACHE="${KAIZIAN_SETTINGS_APPS_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/settings/apps.json}"
 
 # The desktop entries, parsed once per change to their directories. A hundred
 # and sixty files are re-read on every state slice otherwise, and a slice is
@@ -475,8 +475,8 @@ workspace_remove() {
     # Both arrive through the environment, so awk looks for the same text grep
     # just found: `awk -v` runs escape sequences, and a class written as a
     # regex — `^foo\\.bar$` — matched there and then never here.
-    OMACONTROL_CLASS=$class OMACONTROL_DESKTOP=$desktop awk '
-      BEGIN { class = ENVIRON["OMACONTROL_CLASS"]; desktop = ENVIRON["OMACONTROL_DESKTOP"] }
+    KAIZIAN_SETTINGS_CLASS=$class KAIZIAN_SETTINGS_DESKTOP=$desktop awk '
+      BEGIN { class = ENVIRON["KAIZIAN_SETTINGS_CLASS"]; desktop = ENVIRON["KAIZIAN_SETTINGS_DESKTOP"] }
       (index($0, "o.window(\"" class "\",") && $0 ~ /^[ \t]*o\.window\(/) \
       || (desktop != "" && index($0, "o.launch_on_start(\"" desktop "\")") && $0 ~ /^[ \t]*o\.launch_on_start\(/) {
         print "-- " $0
@@ -551,8 +551,8 @@ workspaces_cmd() {
         add) workspace_setup_add "${3:-}" ;;
         set) workspace_setup_set "${3:-}" "${4:-}" "${5:-}" ;;
         remove) workspace_setup_remove "${3:-}" ;;
-        *) die "usage: omacontrol workspaces setup add <n> | set <n> monitor|default|persistent|name|layout|minimal <value> | remove <n>" ;;
+        *) die "usage: settings-helper workspaces setup add <n> | set <n> monitor|default|persistent|name|layout|minimal <value> | remove <n>" ;;
       esac ;;
-    *) die "usage: omacontrol workspaces state | add <class> | set <class> <field> <value> | remove <class> | setup ..." ;;
+    *) die "usage: settings-helper workspaces state | add <class> | set <class> <field> <value> | remove <class> | setup ..." ;;
   esac
 }
