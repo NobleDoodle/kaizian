@@ -234,26 +234,15 @@ Updating replaces the whole plugin: overview, bar widget, and Alt-Tab switcher t
 
 ## Development and verification
 
-Repository tasks use [mise](https://mise.jdx.dev/):
+From the repository root:
 
 ```bash
-mise run check
+node --test plugins/kaizian.msn-ctrl/tests/*.test.mjs
+plugins/kaizian.msn-ctrl/tests/run-qmllint
+plugins/kaizian.msn-ctrl/tests/run-runtime-smoke
 ```
 
-`check` is fully noninteractive: the model and generated-Lua tests, the QML security tests, strict QML diagnostics, an isolated invisible Quickshell construction smoke, manifest validation, and coverage gates (at least 90% line, branch, and function coverage on the executable model logic). It never changes the active desktop.
-
-The suites under `tests/live/` are inherited from Mission Control 4.0.0 and **inject real key and pointer events into your running session**, so they need explicit opt-in and must not be run while you use the desktop. The Alt-Tab smoke is unchanged. The overview's visual suite predates Workspaces's redesign and has not been re-run against it, so treat it as a starting point rather than a guarantee.
-
-```bash
-WINDOW_SWITCHER_LIVE_TEST=1 mise run test-live
-OMISSION_VISUAL_ALLOW_ACTIVE_SESSION=1 mise run visual-test   # inherited; not re-verified
-```
-
-Install a local checkout through the same plugin path used in production:
-
-```bash
-kaizian plugin add "file://$PWD" --enable --yes
-```
+The Node tests cover the window and switcher models, the generated Lua, the QML security rules, the wallpaper helper and the manifest. `run-qmllint` runs strict QML diagnostics against the installed shell (`KAIZIAN_SHELL_ROOT` points it at another), and `run-runtime-smoke` builds the overlay in an invisible Quickshell. None of them changes the running desktop.
 
 Live window pixels are provided directly by Hyprland's capture protocol to Quickshell. The plugin does not save previews to disk or send them over the network.
 

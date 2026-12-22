@@ -117,31 +117,15 @@ The device name is the one set in Settings. Without one, the receiver uses the a
 
 The socket and identity are created with mode `0600`. Incoming transfers are never accepted automatically.
 
-## Build From Source
+## Build and check
 
-Requirements:
-
-- Current stable Rust toolchain
-- `qmllint` for QML validation
-- Kaizian for manifest validation and runtime testing
-
-Build the controller and SHA-256 checksum into `dist/`:
+Kaizian's `extras/build.sh` builds the controller from `controller/` into the `kaizian-localsend-controller` package, which installs it as `/usr/lib/kaizian/localsend-controller`. `bin/localsend-controller` is a short launcher that runs it; `LOCALSEND_CONTROLLER_BINARY` points the launcher at a local build instead:
 
 ```bash
-./scripts/build-controller
+cargo fmt --manifest-path controller/Cargo.toml -- --check
+cargo clippy --manifest-path controller/Cargo.toml --all-targets --locked -- -D warnings
+cargo test --manifest-path controller/Cargo.toml --locked
 ```
-
-Run all local checks:
-
-```bash
-./scripts/check
-```
-
-Cargo output is kept under `$XDG_CACHE_HOME/kaizian-localsend/target` by default, outside the plugin tree. This avoids triggering Kaizian's recursive plugin watcher for every Cargo artifact.
-
-## Controller
-
-No compiled executable is in this folder. `bin/localsend-controller` is a short launcher that runs `/usr/lib/kaizian/localsend-controller` from the `kaizian-localsend-controller` package (built by Kaizian's `extras/build.sh` from `controller/`); `LOCALSEND_CONTROLLER_BINARY` points it at a local build from `scripts/build-controller` instead.
 
 ## Architecture
 
