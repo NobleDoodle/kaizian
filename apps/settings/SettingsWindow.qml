@@ -631,18 +631,6 @@ Item {
     return minutes + " m"
   }
 
-  // What the switch says underneath itself: the devices in hand, or why there
-  // are none.
-  readonly property string bluetoothSummary: {
-    if (bluetooth.available === false) return "No Bluetooth adapter"
-    if (bluetooth.powered !== true) return "Off"
-    var devices = bluetooth.devices !== undefined ? bluetooth.devices : []
-    var names = []
-    for (var i = 0; i < devices.length; i++)
-      if (devices[i].connected) names.push(devices[i].name !== "" ? devices[i].name : devices[i].address)
-    return names.length === 0 ? "Nothing connected" : "Connected to " + names.join(", ")
-  }
-
   // While the Network page is open it polls Wi-Fi on its own, far more often
   // than the whole state is worth re-reading. That poll's answer stands in
   // for the Wi-Fi part of the state until the next full read replaces it.
@@ -943,7 +931,6 @@ Item {
   // Which workspace an application opens on: the applications that can be
   // picked, and the rules in force for the ones already bound.
   readonly property var workspaces: state.workspaces !== undefined ? state.workspaces : ({})
-  readonly property var workspaceApps: workspaces.apps !== undefined ? workspaces.apps : []
   readonly property var workspaceRules: workspaces.rules !== undefined ? workspaces.rules : []
   readonly property var workspaceSetups: workspaces.setups !== undefined ? workspaces.setups : []
   property string bindingFilter: ""
@@ -991,11 +978,6 @@ Item {
   readonly property var zones: state.zones !== undefined ? state.zones : ({})
   readonly property var zonesValues: zones.values !== undefined ? zones.values : ({})
 
-  function zonesValue(key, fallback) {
-    var value = zonesValues ? zonesValues[key] : undefined
-    return value === undefined || value === null ? fallback : value
-  }
-
   function setZones(key, value) { set("zones:" + key, Array.isArray(value) ? value.join(",") : value) }
 
   readonly property var nvim: state.nvim !== undefined ? state.nvim : ({})
@@ -1035,22 +1017,6 @@ Item {
     for (var i = 0; i < items.length; i++)
       out.push({ value: String(items[i].id), label: String(items[i].label) })
     return out
-  }
-
-  // Menu entries can ask for Kaizian's own icon font. Asking Qt for the family
-  // by name is not enough — a stale user-installed kaizian.ttf with a single
-  // glyph shadows the complete system copy, and the icons come out blank — so
-  // the helper resolves which file actually carries the glyphs and this loads
-  // that file directly. Falling back to the family name keeps a system without
-  // fontconfig from losing the icons entirely.
-  readonly property string kaizianFontPath: state.iconFonts && state.iconFonts.kaizian
-    ? String(state.iconFonts.kaizian) : ""
-  readonly property string kaizianFontFamily: kaizianFontLoader.status === FontLoader.Ready
-    && kaizianFontLoader.font.family !== "" ? kaizianFontLoader.font.family : "kaizian"
-
-  FontLoader {
-    id: kaizianFontLoader
-    source: root.kaizianFontPath !== "" ? "file://" + root.kaizianFontPath : ""
   }
 
   // Which Hyprland settings this window has written, and the way to hand one
@@ -1317,12 +1283,6 @@ Item {
       bodyScroll.contentY = Math.round(Math.min(Math.max(0, bodyScroll.contentHeight - bodyScroll.height),
                                                 bottom - bodyScroll.height))
   }
-
-  // The list column holds one rail's pages — six at most, and Apps' seven
-  // under two headings — so it fits without scrolling, and the arithmetic that
-  // used to scroll a twenty-six row rail to the cursor went with it.
-  readonly property real listRowHeight: Style.spacing.controlHeight + Style.space(4)
-  readonly property real listRowGap: Style.space(2)
 
   function navActivate() {
     if (navInSidebar) {
@@ -1971,9 +1931,6 @@ Item {
   // Which item is open. Driven by the page rather than held on its own: an
   // item that could disagree with the page on screen is one that will.
   readonly property var openItem: itemOf(pageId)
-  // The pages under it, shown indented while it is open — and only when there
-  // is more than one, since an item that is a page needs no list of itself.
-  readonly property var openItemPages: openItem.pages.length > 1 ? itemPages(openItem) : []
 
   // Every page in sidebar order, which is what the arrows walk.
   readonly property var orderedPages: {
@@ -2919,10 +2876,7 @@ Item {
     }
   }
 
-  // ---------------- sections ----------------------------------------------
-
-
-  // The bar's centre section is anchored on a widget id; offer the ids the
+  // The bar's center section is anchored on a widget id; offer the ids the
   // user actually has in their bar rather than a hardcoded list.
   function barWidgetIds() {
     var ids = []
@@ -2933,8 +2887,4 @@ Item {
     }
     return ids
   }
-
-  // ---------------- shared row components ----------------------------------
-
-
 }

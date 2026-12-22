@@ -17,9 +17,6 @@ Ui.SectionBody {
   readonly property var settings: sync.settings || ({})
   readonly property var frameworks: settings.frameworks || ({})
   readonly property var status: sync.status || ({})
-  readonly property var icons: sync.icons || ({})
-  readonly property string iconSet: String(icons.icon_set || "reversal")
-  readonly property bool iconsOn: frameworkOn("icons")
   readonly property var staleApps: Array.isArray(status.staleApps) ? status.staleApps : []
 
   Timer {

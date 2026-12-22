@@ -30,4 +30,3 @@ note_store() {
   write_file "$STORE" managed <<<"$next" || die "failed to write $STORE"
 }
 
-store_get() { jq -r --arg k "$1" '.hypr[$k] // empty' <<<"$(read_store)"; }

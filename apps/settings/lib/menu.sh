@@ -177,61 +177,6 @@ agents_cmd() {
   esac
 }
 
-# Menu entries can name a custom icon font ("kaizian"), and asking Qt for that
-# family by name is not enough: an old user-installed kaizian.ttf carrying a
-# single glyph shadows the complete system one, and the icons come out blank —
-# which is exactly what happens in the Kaizian menu itself when that copy is
-# present. Resolve the file instead, picking whichever copy actually carries
-# the glyphs the entries use, and hand the window a path to load directly.
-icon_font_file() {
-    local family=$1
-    shift
-    local needed=("$@") file best="" best_score=-1 charset score
-
-    while read -r file; do
-      [[ -n $file ]] || continue
-      charset=$(capture fc-query -f '%{charset}' "$file")
-      score=$(COVER_CHARSET="$charset" awk -v want="${needed[*]}" '
-        BEGIN {
-          n = split(ENVIRON["COVER_CHARSET"], tokens, /[ \t\n]+/)
-          for (t = 1; t <= n; t++) {
-            if (tokens[t] ~ /-/) {
-              split(tokens[t], range, "-")
-              lo = strtonum("0x" range[1]); hi = strtonum("0x" range[2])
-            } else if (tokens[t] != "") {
-              lo = hi = strtonum("0x" tokens[t])
-            } else continue
-            for (c = lo; c <= hi; c++) have[c] = 1
-          }
-          w = split(want, wanted, / /)
-          for (i = 1; i <= w; i++)
-            if (wanted[i] != "" && have[strtonum("0x" wanted[i])]) covered++
-          print covered + 0
-        }')
-      if ((score > best_score)); then
-        best_score=$score
-        best=$file
-      fi
-    done < <(capture fc-list ":family=$family" file | sed 's/: *$//')
-
-    [[ $best_score -gt 0 ]] && echo "$best"
-}
-
-# The codepoints the current agent entries actually need, so the check follows
-# the menu rather than a list of glyphs frozen in here.
-icon_font_state() {
-  local codepoints path
-  codepoints=$(agent_entries | jq -r '.[] | select(.iconFont == "kaizian") | .icon' \
-    | while read -r glyph; do
-        [[ -n $glyph ]] && printf '%x\n' "'$glyph"
-      done)
-  # No custom-font entries means nothing to resolve.
-  [[ -n $codepoints ]] || { echo '{}'; return; }
-  # shellcheck disable=SC2086
-  path=$(icon_font_file kaizian $codepoints)
-  jq -cn --arg path "${path:-}" '{ kaizian: $path }'
-}
-
 # ------------------------------------------------------------------ search
 #
 # What settings exist on a page the window has not opened yet. Only the open

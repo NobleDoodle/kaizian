@@ -303,7 +303,6 @@ set_key_apply() {
   esac
 }
 
-search_cmd() { search_index; }
 
 plugin_cmd() {
   local action=${1:-} id=${2:-}

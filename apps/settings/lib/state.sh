@@ -207,7 +207,6 @@ state_slice() {
     plugins) jq -cn --argjson v "$(plugins_state)" '{ plugins: $v }' ;;
     pluginUpdates) jq -cn --argjson v "$(plugin_updates_cache)" '{ pluginUpdates: $v }' ;;
     agents) jq -cn --argjson v "$(agents_state)" '{ agents: $v }' ;;
-    iconFonts) jq -cn --argjson v "$(icon_font_state)" '{ iconFonts: $v }' ;;
     branding) jq -cn --argjson v "$(branding_state)" '{ branding: $v }' ;;
     systemLayout) jq -cn --argjson v "$(system_layout_state)" '{ systemLayout: $v }' ;;
     datetime) jq -cn --argjson v "$(datetime_state)" '{ datetime: $v }' ;;
@@ -351,7 +350,7 @@ state() {
   # Named slices answer on their own; with nothing named, the whole document.
   if (( $# > 0 )); then state_slices "$@"; return; fi
 
-  local cfg themes fonts theme font nightlight hypr hyprchanged searchindex monitors compose plugins pluginupdates selfupdate agents groups iconfonts datetime herdr textscale workspaces branding systemlayout
+  local cfg themes fonts theme font nightlight hypr hyprchanged searchindex monitors compose plugins pluginupdates agents groups datetime herdr textscale workspaces branding systemlayout
   cfg=$(read_shell_json)
 
   # Before the block, both of them: this is the one part of a state read that
@@ -381,7 +380,6 @@ state() {
   par_run image menu_group_state setup.default.image
   par_run dictation dictation_state
   par_run dns menu_group_state setup.network.dns
-  par_run iconfonts icon_font_state
   par_run branding branding_state
   par_run systemlayout system_layout_state
   par_run datetime datetime_state
@@ -423,7 +421,6 @@ state() {
     --argjson dictation "$(par_get dictation '{}')" \
     --argjson dns "$(par_get dns '{}')" \
     '{ browser: $browser, files: $files, terminal: $terminal, editor: $editor, media: $media, image: $image, dictation: $dictation, dns: $dns }')
-  iconfonts=$(par_get iconfonts '{}')
   branding=$(par_get branding '{}')
   systemlayout=$(par_get systemlayout '{}')
   datetime=$(par_get datetime '{}')
@@ -484,7 +481,6 @@ state() {
     --argjson plugins "${plugins:-[]}" \
     --argjson pluginUpdates "${pluginupdates:-{\}}" \
     --argjson agents "${agents:-null}" \
-    --argjson iconFonts "${iconfonts:-{\}}" \
     --argjson branding "${branding:-{\}}" \
     --argjson systemLayout "${systemlayout:-{\}}" \
     --argjson datetime "${datetime:-{\}}" \
@@ -533,7 +529,6 @@ state() {
       devices: $devices,
       power: $power,
       audio: $audio,
-      iconFonts: $iconFonts,
       branding: $branding,
       systemLayout: $systemLayout
     }'
