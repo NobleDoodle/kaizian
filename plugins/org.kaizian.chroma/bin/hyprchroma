@@ -1,70 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Commands are resolved from a fixed, verified set of directories rather than
-# from whatever PATH was inherited. Most of these scripts run unattended --
-# from the shell service and from theme hooks -- so a directory someone else
-# can write to appearing earlier in PATH would hand them every command run
-# here.
-# /usr/local/bin and /usr/local/sbin are not in the set -- nothing this plugin
-# invokes lives there, and they are the entries most often left group-writable
-# on a real machine -- and /bin, /sbin and /usr/sbin are usrmerge symlinks to
-# /usr/bin that add nothing. What is left is checked to be root-owned and
-# unwritable by anyone else rather than assumed to be. /usr/bin/stat is named
-# absolutely because it is the trust root the check is anchored to: if it
-# cannot be trusted, nothing here can be.
-hyprchroma_trusted_path() {
-  local directory owner mode trusted="" unmapped="" overflow inside count
-  # The overflow uid stands in for an owner this namespace does not map --
-  # root's /usr, under systemd's sandboxing. Where it is mapped, as in the host
-  # namespace, it is the nobody account, and trusted with nothing.
-  if [[ -r /proc/self/uid_map ]] && overflow=$(</proc/sys/kernel/overflowuid); then
-    unmapped=$overflow
-    while read -r inside _ count; do
-      (( overflow >= inside && overflow < inside + count )) && unmapped=""
-    done < /proc/self/uid_map
-  fi
-  for directory in /usr/bin /usr/share/kaizian/bin; do
-    [[ -d $directory ]] || continue
-    read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
-    # Root, or an owner not mapped into this namespace: under systemd's
-    # sandboxing /usr reports the overflow uid rather than root.
-    [[ $owner == 0 || ( -n $unmapped && $owner == "$unmapped" ) ]] || continue
-    (( (8#$mode & 8#022) == 0 )) || continue
-    trusted="${trusted:+$trusted:}$directory"
-  done
-  # With stat itself unavailable there is nothing to validate against, so fall
-  # back to the same fixed identities rather than to the inherited PATH.
-  printf '%s' "${trusted:-/usr/bin:/usr/share/kaizian/bin}"
-}
-PATH=$(hyprchroma_trusted_path)
-export PATH
-
-
-# Where the helpers live is derived from this script's own resolved location,
-# and never from the environment. A variable naming that directory would choose
-# which executables the daemon runs and which file is installed as an Kaizian
-# theme hook, and ~/.config/environment.d is read by systemd --user at login --
-# so it must not be settable. Installed under /usr this finds
-# /usr/lib/hyprchroma; run from a checkout it finds the checkout's own lib.
-HYPRCHROMA_SELF=$(realpath -- "${BASH_SOURCE[0]}")
-hyprchroma_prefix=$(dirname -- "$(dirname -- "$HYPRCHROMA_SELF")")
+# Where the helpers live comes from this script's own resolved location, never from the
+# environment: a variable naming it would choose what the daemon runs and which file is installed
+# as a theme hook, and ~/.config/environment.d reaches systemd --user. Installed under /usr this
+# finds /usr/lib/hyprchroma; in the source tree, its lib. Found before PATH is pinned, so only
+# /usr/bin/realpath and parameter expansion.
+HYPRCHROMA_SELF=$(/usr/bin/realpath -- "${BASH_SOURCE[0]}")
+hyprchroma_prefix=${HYPRCHROMA_SELF%/*/*}
 if [[ -d $hyprchroma_prefix/lib/hyprchroma ]]; then
   HYPRCHROMA_LIB="$hyprchroma_prefix/lib/hyprchroma"
-else
-  HYPRCHROMA_LIB="$hyprchroma_prefix/lib"
-fi
-if [[ -d $hyprchroma_prefix/share/hyprchroma ]]; then
   HYPRCHROMA_SHARE="$hyprchroma_prefix/share/hyprchroma"
 else
+  HYPRCHROMA_LIB="$hyprchroma_prefix/lib"
   HYPRCHROMA_SHARE="$hyprchroma_prefix/share"
 fi
 unset hyprchroma_prefix
-# Exported for the embedded Python below, which uses it to find the state
-# helper. This is the value derived above, not anything read from the
-# environment, and the sync libraries derive their own the same way rather than
-# trusting what they inherit.
-export HYPRCHROMA_LIB HYPRCHROMA_SHARE
+# shellcheck source=../lib/common.sh
+source "$HYPRCHROMA_LIB/common.sh"
+PATH=$(trusted_path)
+export PATH
+
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/hyprchroma"
 STATUS_FILE="$STATE_DIR/status.json"
@@ -454,44 +410,17 @@ offer_stale_restart() {
     </dev/null >/dev/null 2>&1 9>&- 7>&- || true
 }
 
-# The palette is resolved once and kept, not asked for a key at a time: each
-# call costs a process start, and a full sync reads more than fifty keys.
-declare -A PALETTE
-PALETTE_LOADED=0
-
 load_palette() {
-  local key value
-  # The palette and what identifies it, in one run of the resolver: separate
-  # runs for each, and a third to check a palette existed at all, each paid
-  # for a start of the resolver and of Kaizian's own.
-  while IFS=$'\t' read -r key value; do
-    [[ -n $key ]] && PALETTE[$key]=$value
-  done < <("$HYPRCHROMA_LIB/hyprchroma-palette" --for-sync 2>&1)
+  # The palette and the theme's name, in one run of the resolver.
+  palette_read < <("$HYPRCHROMA_LIB/hyprchroma-palette" --for-sync 2>&1)
   [[ -n ${PALETTE[background]:-} ]] ||
     fail "no palette available: Kaizian could not resolve the current theme's colors"
-  # For the GTK generator, which otherwise resolves it again.
-  # They validate every value as #rrggbb where they read it, as this does.
+  # For the GTK generator, which otherwise resolves it again; it checks every value as #rrggbb
+  # where it reads it, as color() does here.
   HYPRCHROMA_PALETTE_TSV=$(for key in "${!PALETTE[@]}"; do
     [[ $key == source_id ]] || printf '%s\t%s\n' "$key" "${PALETTE[$key]}"
   done)
   export HYPRCHROMA_PALETTE_TSV
-  PALETTE_LOADED=1
-}
-
-color() {
-  # Deliberately does not load: every call site is $(color x), which runs in a
-  # subshell, so anything this set would be discarded and the palette would be
-  # re-resolved once per key. The caller loads it once, in the parent shell.
-  local value=${PALETTE[$1]:-}
-  if [[ ! $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
-    echo "hyprchroma: invalid palette color '$1': $value" >&2
-    exit 1
-  fi
-  printf '%s' "$value"
-}
-
-palette_mode() {
-  [[ ${PALETTE[mode]:-dark} == light ]] && printf 'light' || printf 'dark'
 }
 
 # The palette is not checked here: load_palette says so when there is none,

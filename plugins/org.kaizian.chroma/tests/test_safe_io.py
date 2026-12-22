@@ -174,13 +174,9 @@ class TrustedPath(Scratch):
             safe_io.PATH_CANDIDATES = saved
 
     def test_the_bash_entry_points_agree(self):
-        script = (ROOT / "bin/hyprchroma").read_text()
-        start = script.index("hyprchroma_trusted_path() {")
-        end = script.index("\n}\n", start) + 3
-        bash = subprocess.run(["bash", "-c", script[start:end] + "hyprchroma_trusted_path"],
+        bash = subprocess.run(["bash", "-c", '. "$1" && trusted_path', "test", str(LIB / "common.sh")],
                               capture_output=True, text=True, check=True).stdout
         self.assertEqual(bash, safe_io.trusted_path())
-
 
 if __name__ == "__main__":
     unittest.main()
