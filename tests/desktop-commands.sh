@@ -396,5 +396,29 @@ is "plugin validate --first-party: org.kaizian.* passes" 0 "$(validate --first-p
 is "plugin validate --first-party: the other checks still apply" 1 "$(rm "$work/p/ours/Panel.qml"; validate --first-party "$work/p/ours")"
 is "plugin validate: no folder is an error" 1 "$(validate --first-party)"
 
+# ---- Migration 0027: an account's bindings move off the removed names.
+mhome=$work/mhome
+mkdir -p "$mhome/.config/hypr/bindings" "$mhome/.config/kaizian/extensions" "$mhome/.local/state/kaizian/toggles"
+cat >"$mhome/.config/hypr/bindings/mine.lua" <<'LUA'
+o.bind("SUPER + F", "Files", "kaizian-launch-nautilus")
+o.bind("SUPER + ALT + F", "Files here", "omarchy-launch-nautilus-cwd --new")
+o.bind("XF86TouchpadToggle", "Touchpad", "kaizian-toggle-touchpad toggle")
+o.bind("SUPER + G", "GPU", "kaizian-toggle-hybrid-gpu; kaizian-toggle-touchscreen")
+o.bind("SUPER + X", "Mine", "kaizian-toggle-touchpads-of-my-own")
+LUA
+echo '{"x": {"action": "kaizian-launch-nautilus-cwd"}}' >"$mhome/.config/kaizian/extensions/kaizian-menu.jsonc"
+ln -s "$mhome/.config/hypr/bindings/mine.lua" "$mhome/.config/hypr/linked.lua"
+touch "$mhome/.local/state/kaizian/toggles/background-intros-off"
+HOME=$mhome bash "$REPO/base/migrations/0027.sh" >/dev/null
+is "migration 0027: bindings run the current names" 'o.bind("SUPER + F", "Files", "kaizian-launch-files")
+o.bind("SUPER + ALT + F", "Files here", "kaizian-launch-files-cwd --new")
+o.bind("XF86TouchpadToggle", "Touchpad", "kaizian-device-touchpad toggle")
+o.bind("SUPER + G", "GPU", "kaizian-device-gpu-hybrid; kaizian-device-touchscreen")
+o.bind("SUPER + X", "Mine", "kaizian-toggle-touchpads-of-my-own")' "$(cat "$mhome/.config/hypr/bindings/mine.lua")"
+is "migration 0027: and the menu extensions" '{"x": {"action": "kaizian-launch-files-cwd"}}' "$(cat "$mhome/.config/kaizian/extensions/kaizian-menu.jsonc")"
+is "migration 0027: a symlink stays a symlink" yes "$([[ -L $mhome/.config/hypr/linked.lua ]] && echo yes || echo no)"
+is "migration 0027: the intro toggle's file goes" no "$([[ -e $mhome/.local/state/kaizian/toggles/background-intros-off ]] && echo yes || echo no)"
+is "migration 0027: an account with none of it" 0 "$(HOME=$work/empty bash "$REPO/base/migrations/0027.sh" >/dev/null; echo $?)"
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"
