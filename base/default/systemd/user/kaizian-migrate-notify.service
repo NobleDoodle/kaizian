@@ -1,11 +1,9 @@
 [Unit]
 Description=Notify about pending Kaizian migrations
-# Login-only. There used to be an kaizian-update-user-notify.path watching
-# /usr/share/kaizian/migrations, but the package manager writes that directory during every
-# update -- including the blessed `kaizian update`, which runs kaizian-migrate
-# itself a step later -- so the watcher notified about migrations that were
-# already being applied in the visible update terminal. Checking once per login
-# is the only trigger that cannot collide with a running update.
+# Login-only: the package manager writes /usr/share/kaizian/migrations during every update,
+# `kaizian update` included, which runs kaizian-migrate itself a step later, so a watcher on
+# that folder would notify about migrations already being applied in the update terminal.
+# Checking once per login cannot collide with a running update.
 ConditionPathIsDirectory=/usr/share/kaizian/migrations
 # The actionable notification launches its terminal through uwsm-app, whose
 # daemon starts after graphical-session.target. Run after the target too so this

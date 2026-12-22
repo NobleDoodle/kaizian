@@ -528,6 +528,9 @@
   "setup.default.editor.vscode": {
     "label": "VSCode"
   },
+  "setup.default.editor.cursor": {
+    "label": "Cursor"
+  },
   "setup.default.editor.zed": {
     "label": "Zed"
   },

@@ -284,7 +284,8 @@ system_kaizian_packages() {
     done
 }
 
-# Portals, firmware updates, the Recommends a desktop needs, PipeWire's user units, zram.
+# Portals, firmware updates, the Recommends a desktop needs, PipeWire's user units (zram's
+# settings come with kaizian-desktop: desktop_system_tuning).
 system_desktop_extras() {
     local loaders
     install_available xdg-desktop-portal-gtk || true
@@ -312,13 +313,6 @@ system_desktop_extras() {
     loaders=$(cat /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders.cache 2>/dev/null || true)
     [[ $loaders == *svg* ]] || die "GTK has no SVG loader: icons would be placeholders"
     systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service 2>/dev/null || true
-
-    cat > /etc/systemd/zram-generator.conf <<'EOF'
-[zram0]
-zram-size = ram / 2
-compression-algorithm = zstd
-swap-priority = 100
-EOF
 }
 
 # greetd on VT 1 (the installer writes config.toml with the owner's name), graphical boot.
