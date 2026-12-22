@@ -113,6 +113,7 @@ shown() { [[ -z $1 ]] || timeout 10 bash -c "$1" >/dev/null 2>&1 </dev/null; }
 
 walk_conditions() {
   local id cls label when action checked disabled field cond rc err hidden
+  # shellcheck disable=SC2034  # checked and disabled are read through ${!field} below
   while IFS=$'\037' read -r id cls label when action checked disabled; do
     [[ $id == id ]] && continue
     hidden=0
