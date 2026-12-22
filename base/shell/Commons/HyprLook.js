@@ -1,4 +1,5 @@
 .pragma library
+.import "Numbers.js" as Numbers
 
 // Hyprland's window look, for shell surfaces that want to look like windows:
 // the corner rounding, the focused and unfocused opacity, whether blur is on,
@@ -43,11 +44,6 @@ function batchCommand() {
   return parts.join(" ; ")
 }
 
-function clamp(value, min, max) {
-  var n = Number(value)
-  if (!isFinite(n)) return min
-  return Math.max(min, Math.min(max, n))
-}
 
 function copyLook(look) {
   var base = look || DEFAULTS
@@ -137,28 +133,28 @@ function parseBatch(text, previous) {
     var value = answers[option]
     switch (option) {
     case "decoration:rounding":
-      if (isFinite(Number(value))) look.rounding = clamp(value, 0, 100)
+      if (isFinite(Number(value))) look.rounding = Numbers.clamp(value, 0, 100)
       break
     case "decoration:rounding_power":
-      if (isFinite(Number(value))) look.roundingPower = clamp(value, 1, 10)
+      if (isFinite(Number(value))) look.roundingPower = Numbers.clamp(value, 1, 10)
       break
     case "decoration:active_opacity":
-      if (isFinite(Number(value))) look.activeOpacity = clamp(value, 0, 1)
+      if (isFinite(Number(value))) look.activeOpacity = Numbers.clamp(value, 0, 1)
       break
     case "decoration:inactive_opacity":
-      if (isFinite(Number(value))) look.inactiveOpacity = clamp(value, 0, 1)
+      if (isFinite(Number(value))) look.inactiveOpacity = Numbers.clamp(value, 0, 1)
       break
     case "decoration:blur:enabled":
       look.blur = truthy(value)
       break
     case "general:gaps_in":
-      if (isFinite(firstNumber(value))) look.gapsIn = clamp(Math.round(firstNumber(value)), 0, 500)
+      if (isFinite(firstNumber(value))) look.gapsIn = Numbers.clamp(Math.round(firstNumber(value)), 0, 500)
       break
     case "general:gaps_out":
-      if (isFinite(firstNumber(value))) look.gapsOut = clamp(Math.round(firstNumber(value)), 0, 500)
+      if (isFinite(firstNumber(value))) look.gapsOut = Numbers.clamp(Math.round(firstNumber(value)), 0, 500)
       break
     case "general:border_size":
-      if (isFinite(Number(value))) look.borderSize = clamp(Math.round(Number(value)), 0, 20)
+      if (isFinite(Number(value))) look.borderSize = Numbers.clamp(Math.round(Number(value)), 0, 20)
       break
     case "general:col.active_border":
       look.activeBorder = gradient(value) || look.activeBorder
@@ -185,7 +181,7 @@ function panelAlpha(look, focused) {
   var values = look || DEFAULTS
   var base = values.blur ? PANEL_ALPHA_BLURRED : PANEL_ALPHA_PLAIN
   var opacity = focused === false ? values.inactiveOpacity : values.activeOpacity
-  return clamp(base * Math.max(0.5, clamp(opacity === undefined ? 1 : opacity, 0, 1)), 0.3, 1)
+  return Numbers.clamp(base * Math.max(0.5, Numbers.clamp(opacity === undefined ? 1 : opacity, 0, 1)), 0.3, 1)
 }
 
 // A frame as a window's: Hyprland's border width and its active (or inactive)

@@ -33,10 +33,10 @@ function snapshot(n, key, urgencyEnum) {
   // it announced itself with.
   var id = Markup.identify(raw)
   var found = Detect.scan(id.summary, id.body)
-  // The hint may arrive as a list, which normalise() would read as no string.
+  // The hint may arrive as a list, which normalize() would read as no string.
   var argv = Security.parseExecArgv(hints["kaizian-exec-argv"])
   var actions = Security.parseExecActions(hints["kaizian-actions"])
-  return normalise({
+  return normalize({
     key: key,
     originalId: n.id || 0,
     // A terminal relaying a notification owns a window; its pid says which.
@@ -50,7 +50,7 @@ function snapshot(n, key, urgencyEnum) {
     sticky: hints["kaizian-sticky"] === true || hints["kaizian-sticky"] === 1,
     app: raw.app,
     // Else the desktop-entry hint, which names the app's .desktop file and so,
-    // usually, its icon. normalise() drops it when it is a path (Chrome's).
+    // usually, its icon. normalize() drops it when it is a path (Chrome's).
     appIcon: Security.bounded(n.appIcon || named || n.desktopEntry, 256),
     summary: id.summary,
     body: id.body,
@@ -104,7 +104,7 @@ var RESTORE_GRACE = 20000
 
 // Every field a row can have, with its default. A ListModel fixes its roles
 // from the first row it sees and silently drops keys that row lacked, so every
-// row goes through normalise() and carries every field.
+// row goes through normalize() and carries every field.
 var SHAPE = {
   key: "", originalId: 0, senderPid: 0, execArgv: "", execActions: "", glyph: "", transient: false, sticky: false, app: "", appIcon: "", summary: "", body: "",
   bodyRich: "", bodyLine: "", rawBody: "", source: "", groupKey: "", image: "",
@@ -113,7 +113,7 @@ var SHAPE = {
   restored: false
 }
 
-function normalise(row) {
+function normalize(row) {
   var out = {}
   for (var k in SHAPE) {
     var value = row ? row[k] : undefined
@@ -145,13 +145,13 @@ function normalise(row) {
 
 function restored(entry) {
   if (!entry || !entry.key) return null
-  var row = normalise(entry)
+  var row = normalize(entry)
   // persistable() drops the link so a stored entry cannot
   // assert capabilities. Recompute them from the text and re-validate. Codes
   // are not recomputed: a redacted entry has nothing left to find.
   var found = Detect.scan(row.summary, row.body)
   row.link = found.link
-  row = normalise(row)
+  row = normalize(row)
   // A critical card, or a sticky one, still waits for whoever comes back.
   row.duration = row.urgency === 2 || row.sticky ? 0 : RESTORE_GRACE
   row.restored = true
@@ -324,7 +324,7 @@ function redacted(row) {
 // A secret-bearing notification persists only as a placeholder, so encoded
 // variants, URLs and sender metadata cannot leak it.
 function sanitiseForPersistence(row) {
-  var out = normalise(row)
+  var out = normalize(row)
   // Strip literal markup before detection so long attributes cannot push a
   // code outside the keyword window in a legacy/raw-only entry. A row already
   // redacted stays exactly as it was written.

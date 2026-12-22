@@ -25,8 +25,7 @@ BarWidget {
 
   // Shape contract for shell.summon/hide/toggle routing (Bar.findPanelWidget
   // requires open/close/opened on the bar-widget root). Open maps to the
-  // panel's hotkey path so summoning suppresses the center hover reveal,
-  // matching what the old per-plugin IpcHandler did.
+  // panel's hotkey path so summoning suppresses the center hover reveal.
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
 
   function open() {

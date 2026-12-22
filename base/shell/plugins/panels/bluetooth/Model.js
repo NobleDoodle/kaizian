@@ -1,3 +1,5 @@
+.import "../../../Commons/AudioNodesModel.js" as AudioNodesModel
+
 function deviceLabel(device) {
   if (!device) return ""
   return String(device.deviceName || device.name || "").trim()
@@ -38,12 +40,8 @@ function hasHumanName(device) {
   return label !== "" && !isUuidLike(label) && !isAddressLike(label)
 }
 
-function nodeProps(node) {
-  return node && node.ready && node.properties ? node.properties : {}
-}
-
 function nodeText(node) {
-  var props = nodeProps(node)
+  var props = AudioNodesModel.nodeProps(node)
   return [
     node ? node.name : "",
     node ? node.description : "",
@@ -162,7 +160,6 @@ if (typeof module !== "undefined") {
     isAddressLike: isAddressLike,
     normalizedAddress: normalizedAddress,
     hasHumanName: hasHumanName,
-    nodeProps: nodeProps,
     nodeText: nodeText,
     bluetoothSinkMatchesDevice: bluetoothSinkMatchesDevice,
     sortedByLabel: sortedByLabel,

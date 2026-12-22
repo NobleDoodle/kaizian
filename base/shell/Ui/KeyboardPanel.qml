@@ -108,7 +108,7 @@ PanelWindow {
   // a close. Root-level panel code reaches into it through `loadedContent`,
   // which is null until then, so anything that must run while the panel is
   // closed (timers, data, IPC) belongs outside the content. Panels that
-  // declare children directly keep the old eager behaviour.
+  // declare children directly build them at once.
   property Component content: null
   property bool contentRequested: false
   readonly property Item loadedContent: contentLoader.item

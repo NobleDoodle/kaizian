@@ -251,10 +251,6 @@ Panel {
         wifi: root.wifiDevice ? String(root.wifiDevice.name) + ":" + root.wifiDevice.connected : null,
         network: root.connectedWifiNetwork ? String(root.connectedWifiNetwork.name) : null })
     }
-    // Compat routes for configs that summon the centered cards through the
-    // network target; both cards are their own plugins now.
-    function showQr() { root.summonWifiQr(true) }
-    function speedTest() { root.summonSpeedTest() }
     function openCaptivePortal() { root.openCaptivePortal() }
     function checkConnectivity() { root.checkConnectivity() }
   }
@@ -263,6 +259,29 @@ Panel {
     if (headerIndex === qrHeaderIndex) summonWifiQr()
     else if (headerIndex === speedHeaderIndex) summonSpeedTest()
     else if (headerIndex === toggleHeaderIndex) toggleNetwork()
+  }
+
+  // Up and Down through the sections shown: the header's buttons, the
+  // captive portal, the band (Automatic, then the pills while they show),
+  // DNS and the Wi-Fi list.
+  function moveCursor(dy) {
+    var sections = []
+    if (headerActionCount > 0) sections.push(SectionCursor.section("header"))
+    if (hasCaptivePortal) sections.push(SectionCursor.section("portal"))
+    if (canSelectBand) sections.push(SectionCursor.section("band", bandPillsVisible ? 2 : 1))
+    sections.push(SectionCursor.section("dns"))
+    if (wifiNetworks.length > 0) sections.push(SectionCursor.section("wifi", wifiNetworks.length))
+    var index = focusSection === "band" ? (bandAutoFocused ? 0 : 1) : (focusSection === "wifi" ? selectedIndex : 0)
+    var next = SectionCursor.step(sections, { section: focusSection, index: index }, dy)
+    if (next.section === "wifi" && focusSection === "wifi") {
+      selectByDelta(dy)
+      return
+    }
+    if (focusSection === "wifi") wifiActionFocused = false
+    focusSection = next.section
+    if (next.section === "header") headerIndex = 0
+    else if (next.section === "band") bandAutoFocused = next.index === 0
+    else if (next.section === "wifi") selectedIndex = next.index
   }
 
   function setHeaderCursor(index) {
@@ -611,7 +630,7 @@ Panel {
     close()
   }
 
-  // Keep checking while login is needed, even with the panel closed in favour
+  // Keep checking while login is needed, even with the panel closed in favor
   // of the browser. Normal connected operation relies on NM's own schedule.
   Timer {
     id: connectivityPoll
@@ -724,7 +743,7 @@ Panel {
   }
 
   function formatBytes(bytes) {
-    return Model.formatBytes(bytes, Commons.I18n.formatNumber)
+    return Numbers.formatBytes(bytes, Commons.I18n.formatNumber)
   }
 
   function formatRate(bytesPerSec) {
@@ -1305,9 +1324,9 @@ Panel {
     onPressed: function(b) {
       if (root.opened) root.close()
       // open() is enough: onOpenedChanged runs refresh(true), which defers the
-      // PHY scan past the first frame. The bare refresh() that used to follow
-      // took the no-scan branch and set scannerEnabled synchronously, undoing
-      // that deferral and stalling the open on NetworkManager's AP flood.
+      // PHY scan past the first frame. A bare refresh() here would take the
+      // no-scan branch and set scannerEnabled synchronously, undoing that
+      // deferral and stalling the open on NetworkManager's AP flood.
       else root.open()
     }
   }
@@ -1346,72 +1365,7 @@ Panel {
           root.cursorActive = true
           if (dy >= 0) return
         }
-        if (dy !== 0) {
-          // Hidden sections drop out of the keyboard chain entirely.
-          if (root.focusSection === "header") {
-            if (dy > 0) {
-              if (root.hasCaptivePortal) {
-                root.focusSection = "portal"
-              } else if (root.canSelectBand) {
-                root.focusSection = "band"
-                root.bandAutoFocused = true
-              } else {
-                root.focusSection = "dns"
-              }
-            }
-          } else if (root.focusSection === "portal") {
-            if (dy < 0 && root.headerActionCount > 0) {
-              root.focusSection = "header"
-              root.headerIndex = 0
-            } else if (dy > 0) {
-              root.focusSection = root.canSelectBand ? "band" : "dns"
-              root.bandAutoFocused = true
-            }
-          } else if (root.focusSection === "band") {
-            // Automatic on the header line, then the pills -- which collapse
-            // away under Automatic, leaving a single row to walk.
-            if (dy < 0) {
-              if (!root.bandAutoFocused) {
-                root.bandAutoFocused = true
-              } else if (root.hasCaptivePortal) {
-                root.focusSection = "portal"
-              } else if (root.headerActionCount > 0) {
-                root.focusSection = "header"
-                root.headerIndex = 0
-              }
-            } else if (root.bandAutoFocused && root.bandPillsVisible) {
-              root.bandAutoFocused = false
-            } else {
-              root.focusSection = "dns"
-            }
-          } else if (root.focusSection === "dns") {
-            // k from DNS moves up into the band section when it's on screen,
-            // then the disconnect button; otherwise stays put. j drops into the
-            // wifi list if there's anywhere to land.
-            if (dy < 0) {
-              if (root.canSelectBand) {
-                root.focusSection = "band"
-                root.bandAutoFocused = !root.bandPillsVisible
-              } else if (root.hasCaptivePortal) {
-                root.focusSection = "portal"
-              } else if (root.headerActionCount > 0) {
-                root.focusSection = "header"
-                root.headerIndex = 0
-              }
-            } else if (root.wifiNetworks.length > 0) {
-              root.focusSection = "wifi"
-              if (root.selectedIndex < 0) root.selectedIndex = 0
-            }
-          } else {  // wifi
-            // k from the top row escapes back up to the DNS row rather than
-            // wrapping around to the bottom of the list.
-            if (dy < 0 && root.selectedIndex <= 0) {
-              root.focusSection = "dns"
-              root.wifiActionFocused = false
-            }
-            else root.selectByDelta(dy)
-          }
-        }
+        if (dy !== 0) root.moveCursor(dy)
         if (dx !== 0) {
           if (root.focusSection === "header") root.selectHeaderByDelta(dx)
           else if (root.focusSection === "band") { if (!root.bandAutoFocused) root.selectBandByDelta(dx) }
@@ -1617,10 +1571,9 @@ Panel {
           columnSpacing: Style.space(20)
           rowSpacing: Style.spacing.labelGap
 
-          // Always mounted: these two used to appear a beat after the panel
-          // opened, once the first probe returned, shoving everything below
-          // them down. They now hold their place and read "--" until there is
-          // a sample, and while the internet is out of reach.
+          // Always mounted, so nothing below them moves when the first probe
+          // returns: they read "--" until there is a sample, and while the
+          // internet is out of reach.
           InfoLabel { text: Commons.I18n.t("network.ping") }
           DetailValue {
             text: root.formatPingLatency(root.internetPingLatency)
@@ -1700,9 +1653,9 @@ Panel {
             }
 
             // Sized off the label rather than the theme's control height so it
-            // reads as part of the header, and centred on the label's *glyphs*:
+            // reads as part of the header, and centered on the label's *glyphs*:
             // PanelSectionHeader carries topPadding to protect Nerd Font
-            // overshoot, which pushes its text below its own box centre, so a
+            // overshoot, which pushes its text below its own box center, so a
             // plain verticalCenter would sit the switch visibly high.
             ToggleSwitch {
               id: bandAutoSwitch

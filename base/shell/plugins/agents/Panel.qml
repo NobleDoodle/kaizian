@@ -192,13 +192,13 @@ Panel {
     pointerActive = false
     if (keyRows.length === 0) return
     if (!cursorActive) {
-      keyRow = clamp(keyRow, 0, keyRows.length - 1)
-      keyColumn = clamp(keyColumn, 0, keyRows[keyRow].length - 1)
+      keyRow = Util.clamp(keyRow, 0, keyRows.length - 1)
+      keyColumn = Util.clamp(keyColumn, 0, keyRows[keyRow].length - 1)
       cursorActive = true
       return
     }
     if (dy !== 0) {
-      keyRow = clamp(keyRow + dy, 0, keyRows.length - 1)
+      keyRow = Util.clamp(keyRow + dy, 0, keyRows.length - 1)
       // Arriving on an agent or account lands on its terminal button, so
       // Down then Enter starts the next one; a line without one lands on its
       // rightmost stop.
@@ -208,8 +208,8 @@ Panel {
     } else if (dx !== 0) {
       // A row can go while the cursor is on it, like the starters when the
       // last agent stops.
-      keyRow = clamp(keyRow, 0, keyRows.length - 1)
-      keyColumn = clamp(Math.min(keyColumn, keyRows[keyRow].length - 1) + dx, 0, keyRows[keyRow].length - 1)
+      keyRow = Util.clamp(keyRow, 0, keyRows.length - 1)
+      keyColumn = Util.clamp(Math.min(keyColumn, keyRows[keyRow].length - 1) + dx, 0, keyRows[keyRow].length - 1)
     }
   }
 
@@ -231,7 +231,7 @@ Panel {
     if (dragIndex >= 0) return
     var from = providerIndexOfKey()
     if (from < 0) return
-    var to = clamp(from + dy, 0, providers.length - 1)
+    var to = Util.clamp(from + dy, 0, providers.length - 1)
     if (to === from) return
     usage.moveProvider(usage.lineId(providers[from]), to)
     Qt.callLater(function() { pointAtProvider(to) })
@@ -345,7 +345,6 @@ Panel {
     return false
   }
 
-  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)) }
   function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
   // A provider's accounts, when it has any. The list arrives as a sequence
@@ -455,11 +454,11 @@ Panel {
   // through downloading, verifying, and extracting/hooks. Creeps gently while
   // waiting for the first event, so the bar never sits empty.
   function cliInstallProgress(stage, done, total, startedMs, nowMs) {
-    var fraction = total > 0 ? clamp(done / total, 0, 1) : 0
+    var fraction = total > 0 ? Util.clamp(done / total, 0, 1) : 0
     if (stage === "downloading") return 0.05 + 0.70 * fraction
     if (stage === "verifying") return 0.75 + 0.07 * fraction
     if (stage === "installing") return 0.82 + 0.16 * fraction
-    if (total > 0) return clamp(fraction, 0, 0.98)
+    if (total > 0) return Util.clamp(fraction, 0, 0.98)
     var elapsed = Math.max(0, (nowMs - (startedMs || nowMs)) / 1000)
     return 0.03 + 0.09 * phaseProgress(elapsed, 10) / 0.98
   }
@@ -1655,7 +1654,7 @@ Panel {
         // its links, and a code field takes its own keys once it's open.
         if (root.addStage === "" || root.addStage === "running" || root.addStage === "more" || root.picking) root.moveKey(dx, dy)
         else if (dy !== 0)
-          panelFlick.contentY = root.clamp(panelFlick.contentY + dy * Style.space(56), 0,
+          panelFlick.contentY = Util.clamp(panelFlick.contentY + dy * Style.space(56), 0,
                                            Math.max(0, panelFlick.contentHeight - panelFlick.height))
       }
       onDeleteRequested: root.deleteSelected()
@@ -2762,7 +2761,7 @@ Panel {
         // what it cost. A mirrored row counts from the other end.
         readonly property real hoverX: LayoutMirroring.enabled ? width - dayHover.point.position.x : dayHover.point.position.x
         readonly property int hoveredDay: dayHover.hovered && days.length > 0
-          ? root.clamp(Math.floor(hoverX / width * days.length), 0, days.length - 1) : -1
+          ? Util.clamp(Math.floor(hoverX / width * days.length), 0, days.length - 1) : -1
 
         HoverHandler { id: dayHover }
 
@@ -3077,7 +3076,7 @@ Panel {
       anchors.verticalCenter: meterTrack.verticalCenter
       height: meterTrack.height
       radius: meterTrack.radius
-      width: meterTrack.width * root.clamp(meter.value, 0, 1)
+      width: meterTrack.width * Util.clamp(meter.value, 0, 1)
       color: meter.alarming ? root.urgent : root.foreground
 
       Behavior on width {
@@ -3096,7 +3095,7 @@ Panel {
         anchors.verticalCenter: meterTrack.verticalCenter
         // Explicit x doesn't mirror, so the tick measures from the end the
         // fill grows from.
-        readonly property real along: root.clamp(meterTrack.width * root.clamp(Number(modelData.percent), 0, 1) - width / 2, 0, meterTrack.width - width)
+        readonly property real along: Util.clamp(meterTrack.width * Util.clamp(Number(modelData.percent), 0, 1) - width / 2, 0, meterTrack.width - width)
         x: LayoutMirroring.enabled ? meterTrack.width - width - along : along
         color: meter.alarming ? root.urgent : root.foreground
       }

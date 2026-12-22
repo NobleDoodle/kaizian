@@ -105,7 +105,7 @@ QtObject {
   // of it), is trusted with the capabilities its manifest declares.
   function trustedCapabilities(manifest) {
     if (!manifest || !(manifest.__isFirstParty || manifest.__isSystem)) return []
-    var metadata = Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     var declared = metadata && Array.isArray(metadata.capabilities) ? metadata.capabilities : []
     var out = []
     for (var i = 0; i < declared.length; i++) {
@@ -125,7 +125,7 @@ QtObject {
         manifest.__hostCapabilities = trustedCapabilities(manifest)
         continue
       }
-      var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+      var metadata = Util.manifestMetadata(manifest)
       var clonedFrom = metadata ? String(metadata.clonedFrom || "") : ""
       var source = clonedFrom ? firstParty[clonedFrom] : null
       manifest.__hostCapabilities = source && Array.isArray(source.__hostCapabilities)
@@ -192,7 +192,7 @@ QtObject {
     // manifest is the implementation that should receive the call.
     for (var candidate in installedPlugins) {
       var manifest = installedPlugins[candidate]
-      var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+      var metadata = Util.manifestMetadata(manifest)
       if (metadata && String(metadata.clonedFrom || "") === key && isEnabled(candidate))
         return candidate
     }
@@ -271,7 +271,7 @@ QtObject {
   // The tray, or a clone standing in for it.
   function isTray(id) {
     var manifest = installedPlugins[id]
-    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     return id === "kaizian.tray" || (!!metadata && Util.canonicalWidgetId(String(metadata.clonedFrom || "")) === "kaizian.tray")
   }
 
@@ -358,7 +358,7 @@ QtObject {
     if (inBar(id)) return ""
     var config = shellConfigProvider ? shellConfigProvider() : null
     // Enabling a source whose clone is active switches back to the built-in,
-    // which is the owner's call, not an unattended caller's.
+    // which is the user's call, not an unattended caller's.
     if (findRelativeBarLocation(config, id, "").found) return ""
     // The manifest scan is a subprocess and IPC answers before it returns, so
     // an id it has not reached yet is not one that does not exist.
@@ -463,8 +463,7 @@ QtObject {
   function activeCloneFor(config, sourceId) {
     for (var candidate in installedPlugins) {
       var candidateManifest = installedPlugins[candidate]
-      var candidateMetadata = candidateManifest && Util.isPlainObject(candidateManifest.kaizian)
-        ? candidateManifest.kaizian : null
+      var candidateMetadata = Util.manifestMetadata(candidateManifest)
       if (!candidateMetadata || String(candidateMetadata.clonedFrom || "") !== sourceId) continue
       if (Array.isArray(candidateManifest.kinds) && candidateManifest.kinds.indexOf("bar") !== -1) {
         if (Util.canonicalWidgetId(String(config.bar.id || "")) === candidate) return candidate
@@ -528,12 +527,12 @@ QtObject {
     var isBarWidget = manifest && Array.isArray(manifest.kinds) && manifest.kinds.indexOf("bar-widget") !== -1
     var hasNonWidgetKind = manifest && Array.isArray(manifest.kinds)
       && manifest.kinds.some(function(kind) { return kind !== "bar-widget" })
-    var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
+    var metadata = Util.manifestMetadata(manifest)
     var clonedFrom = metadata ? Util.canonicalWidgetId(String(metadata.clonedFrom || "")) : ""
     shellConfigMutator(function(config) {
       ensureConfigShape(config)
 
-      // A placement that cannot be honoured is refused before anything
+      // A placement that cannot be honored is refused before anything
       // changes: a missing neighbour, or the tray asked into its own drawer.
       if (value && isBarWidget && placement && Object.keys(placement).length) {
         var requested = barTarget(config, placement, defaultBarWidgetSection(manifest), key)

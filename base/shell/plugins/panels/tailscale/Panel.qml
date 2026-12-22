@@ -296,44 +296,17 @@ Panel {
     cursorActive = true
     ensureCursor()
     if (dy !== 0) {
-      if (focusSection === "header") {
-        if (dy > 0) {
-          if (tailscale.accountsAccessDenied) focusSection = "auth"
-          else if (tailscale.accounts.length > 1) focusSection = "accounts"
-          else if (showExitNodes) focusSection = "exitNodes"
-          else if (showPeers) focusSection = "peers"
-        }
-      } else if (focusSection === "auth") {
-        if (dy < 0) focusSection = "header"
-        else if (tailscale.accounts.length > 1) focusSection = "accounts"
-        else if (showExitNodes) focusSection = "exitNodes"
-        else if (showPeers) focusSection = "peers"
-      } else if (focusSection === "accounts") {
-        if (dy < 0) {
-          if (accountIndex <= 0) focusSection = tailscale.accountsAccessDenied ? "auth" : "header"
-          else accountIndex--
-        } else {
-          if (accountIndex < tailscale.accounts.length - 1) accountIndex++
-          else if (showExitNodes) focusSection = "exitNodes"
-          else if (showPeers) focusSection = "peers"
-        }
-      } else if (focusSection === "peers") {
-        if (dy < 0) {
-          if (peerIndex <= 0) focusSection = showExitNodes ? "exitNodes" : (tailscale.accounts.length > 1 ? "accounts" : (tailscale.accountsAccessDenied ? "auth" : "header"))
-          else peerIndex--
-        } else if (peerIndex < filteredPeers.length - 1) {
-          peerIndex++
-        }
-      } else if (focusSection === "exitNodes") {
-        if (dy < 0) {
-          if (exitNodeIndex <= 0) focusSection = tailscale.accounts.length > 1 ? "accounts" : (tailscale.accountsAccessDenied ? "auth" : "header")
-          else exitNodeIndex--
-        } else if (exitNodeIndex < exitNodes.length - 1) {
-          exitNodeIndex++
-        } else if (showPeers) {
-          focusSection = "peers"
-        }
-      }
+      var sections = [SectionCursor.section("header")]
+      if (tailscale.accountsAccessDenied) sections.push(SectionCursor.section("auth"))
+      if (tailscale.accounts.length > 1) sections.push(SectionCursor.section("accounts", tailscale.accounts.length))
+      if (showExitNodes) sections.push(SectionCursor.section("exitNodes", exitNodes.length))
+      if (showPeers) sections.push(SectionCursor.section("peers", filteredPeers.length))
+      var indexes = { accounts: accountIndex, exitNodes: exitNodeIndex, peers: peerIndex }
+      var next = SectionCursor.step(sections, { section: focusSection, index: indexes[focusSection] || 0 }, dy)
+      focusSection = next.section
+      if (next.section === "accounts") accountIndex = next.index
+      else if (next.section === "exitNodes") exitNodeIndex = next.index
+      else if (next.section === "peers") peerIndex = next.index
     }
     ensureCursor()
     scrollCursorIntoView()

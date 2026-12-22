@@ -199,8 +199,8 @@ QtObject {
   // ---------------------------------------------------------- spacing
   //
   // The spacing scale is the shell equivalent of rem for margins, gaps,
-  // and padding. Components keep their existing proportions by asking for
-  // the old pixel value through `Style.space(px)` (or `spaceReal(px)` for
+  // and padding. Components ask for a size in pixels at scale 1 through
+  // `Style.space(px)` (or `spaceReal(px)` for
   // fractional geometry); themes can make the shell denser or roomier
   // with `[spacing] scale`, or pin individual tokens.
   property real spacingScale: 1.0
@@ -492,9 +492,8 @@ QtObject {
           if (key === "scale") nextSpacingScale = fval
           else spacingOut[key] = fval
         }
-      } else if (section === "controls" || section === "style") {
+      } else if (section === "controls") {
         // Strings are passed through; styleRawNum/styleString coerce on read.
-        // [style] is the legacy name for [controls].
         styleOut[key] = raw
       }
     }
