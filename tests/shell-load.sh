@@ -134,4 +134,18 @@ else
   echo "not ok - the session marker is '$(cat "$scratch/home/.local/state/kaizian/background-intro.session-id" 2>/dev/null)'"
   failed=1
 fi
+# listPlugins' active: loaded now. The bar in use, a service that runs, a
+# widget on the bar; an overlay nobody opened is not.
+loaded=$(jq -r '[.[] | select(.active) | .id] | join(" ")' "$scratch/plugins.json" 2>/dev/null)
+missing="" wrong=""
+for id in kaizian.bar org.kaizian.lockscreen org.kaizian.test-auth kaizian.clock jrmmhm.pocket; do
+  [[ " $loaded " == *" $id "* ]] || missing+=" $id"
+done
+[[ " $loaded " == *" kaizian.emojis "* ]] && wrong=" kaizian.emojis"
+if [[ -z $missing && -z $wrong ]]; then
+  echo "ok - listPlugins marks what is loaded active"
+else
+  echo "not ok - listPlugins active: missing${missing:- none}, wrongly active${wrong:- none}"
+  failed=1
+fi
 exit "$failed"

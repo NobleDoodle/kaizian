@@ -1067,6 +1067,15 @@ ShellRoot {
       loader.item.service = shell.panelServiceFor(pluginId)
   }
 
+  function pluginLoaded(pluginId, kinds) {
+    var id = String(pluginId)
+    var has = function(kind) { return Array.isArray(kinds) && kinds.indexOf(kind) !== -1 }
+    if (has("service") && (!!_services[id] || AuthServiceStore.has(id))) return true
+    if (has("bar-widget") && pluginRegistry.inBar(id) && barWidgetRegistry.has(id)) return true
+    var loader = panelLoaders[id]
+    return !!(loader && loader.item)
+  }
+
   function serviceFor(pluginId) {
     return _services[String(pluginId)] || null
   }
@@ -2226,18 +2235,20 @@ ShellRoot {
         var kinds = plugins[id].kinds || []
         var isBarOption = Array.isArray(kinds) && kinds.indexOf("bar") !== -1
         var isBarWidget = Array.isArray(kinds) && kinds.indexOf("bar-widget") !== -1
-        var active = isBarOption && shell.isActiveBarOption(id)
-        var metadata = plugins[id].kaizian
-        var clonedFrom = Util.isPlainObject(metadata) ? String(metadata.clonedFrom || "") : ""
+        var activeBar = isBarOption && shell.isActiveBarOption(id)
+        var metadata = Util.manifestMetadata(plugins[id])
+        var clonedFrom = metadata ? String(metadata.clonedFrom || "") : ""
         out.push({
           id: id,
           name: plugins[id].name,
           kinds: kinds,
           // What `kaizian plugin enable/disable` toggles: for a widget that is
           // its place in the bar, not whether its component is loadable.
-          enabled: isBarOption ? active
+          enabled: isBarOption ? activeBar
             : (isBarWidget ? shell.pluginRegistry.inBar(id) : shell.pluginRegistry.isEnabled(id)),
-          active: active,
+          // Loaded now: the bar in use, a service that runs, a widget on the
+          // bar, a panel, overlay or menu that is open or kept loaded.
+          active: isBarOption ? activeBar : shell.pluginLoaded(id, kinds),
           // A bar has no off, only a successor: you leave one by enabling
           // another, so there is nothing for disable to do to it. Said here so
           // that a caller offering the verbs does not have to read kinds and
