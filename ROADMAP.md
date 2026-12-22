@@ -203,9 +203,9 @@ Goal: Kaizian builds, installs and runs with nothing fetched from, called on or 
   - the update and migrations 0020-0032, first-run completing, zram capped;
   - the bar, Alt-Tab, panels, swipes;
   - lock and unlock by password.
+- [x] `kaizian update` reloads Hyprland before restarting the shell (7704a9a); checked on the test laptop.
+- [x] The lock screen counts wrong passwords in its own tally (/run/kaizian-lock-faillock), a timed lockout lifts, and a success starts the count over (5dd0649, 6cb8e4a); checked on the test laptop.
 - [ ] Follow-ups from the live test:
-  - `kaizian update` reloads Hyprland, so new default bindings apply and runtime-only binds of removed code go;
-  - the lock screen's PAM file and pam_faillock: the tally isn't writable as the user, so failures aren't counted;
   - the lock screen's date follows the locale's order;
   - Settings: an unknown page opens Overview, and loading a page marks no change;
   - the remaining British spellings in comments, docs and the bundled games.
