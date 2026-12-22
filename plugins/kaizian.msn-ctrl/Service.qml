@@ -22,7 +22,7 @@ Item {
   // ("Unable to assign QJSValue to QVariantHash"): the commands then ran
   // with the shell's own PATH.
   function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
-  property bool applyQueued: false
+  property bool readyQueued: false
   property bool shuttingDown: false
 
   readonly property string spacesStatePath: Quickshell.env("HOME")
@@ -86,7 +86,10 @@ Item {
       return
     }
     root.keepQueued = false
-    keepProcess.command = root.trusted(["hyprctl", "eval", root.keptSpacesLua])
+    // The newest instance owns what it asks for: a restarted shell's old
+    // instance, cleaning up late, then leaves these spaces alone.
+    keepProcess.command = root.trusted(["hyprctl", "eval",
+      '_G.kaizian_workspaces_owner = "' + root.ownerToken + '"\n' + root.keptSpacesLua])
     keepProcess.running = true
   }
 
@@ -265,17 +268,17 @@ Item {
     onFileChanged: reload()
   }
 
-  function removeGestureLua() {
-    return [
-      'hl.gesture({ fingers = 3, direction = "up", mods = "", scale = 1.0, action = "unset" })',
-      'hl.gesture({ fingers = 3, direction = "down", mods = "", scale = 1.0, action = "unset" })'
-    ].join("\n")
-  }
-
-  function applyLua() {
+  // Workspaces' keys and swipes are Kaizian's default bindings
+  // (base/default/hypr/bindings/workspaces.lua and gestures.lua). They reach
+  // the overview and the switcher while _G.kaizian_workspaces_ready is set,
+  // and do what Hyprland does without it, so Settings > Keybindings shows and
+  // moves them and nothing is rebound here. A config reload starts Hyprland's
+  // Lua over, so the flag and the surfaces' layer rules are set again then.
+  function readyLua() {
     return [
       'local owner = "' + root.ownerToken + '"',
       '_G.kaizian_workspaces_owner = owner',
+      '_G.kaizian_workspaces_ready = true',
       'if not _G.kaizian_workspaces_layer_rule then',
       '  hl.layer_rule({ match = { namespace = "^kaizian-workspaces$" }, no_anim = true, animation = "none" })',
       '  _G.kaizian_workspaces_layer_rule = true',
@@ -286,106 +289,65 @@ Item {
       'if not _G.kaizian_workspaces_switcher_layer_rule then',
       '  hl.layer_rule({ match = { namespace = "^kaizian-workspaces-switcher$" }, no_anim = true, animation = "none", blur = true, ignore_alpha = 0.3 })',
       '  _G.kaizian_workspaces_switcher_layer_rule = true',
-      'end',
-      'hl.unbind("CTRL + UP")',
-      'hl.unbind("CTRL + DOWN")',
-      'hl.bind("CTRL + UP",',
-      '  hl.dsp.exec_cmd("kaizian-shell -q shell summon kaizian.msn-ctrl {}"),',
-      '  { description = "Open Workspaces" })',
-      'hl.bind("CTRL + DOWN",',
-      '  hl.dsp.exec_cmd("kaizian-shell -q shell hide kaizian.msn-ctrl"),',
-      '  { description = "Close Workspaces" })',
-      'hl.gesture({',
-      '  fingers = 3,',
-      '  direction = "up",',
-      '  mods = "",',
-      '  scale = 1.0,',
-      '  action = function()',
-      '    hl.exec_cmd("kaizian-shell -q shell summon kaizian.msn-ctrl {}")',
-      '  end',
-      '})',
-      'hl.gesture({',
-      '  fingers = 3,',
-      '  direction = "down",',
-      '  mods = "",',
-      '  scale = 1.0,',
-      '  action = function()',
-      '    hl.exec_cmd("kaizian-shell -q shell call kaizian.msn-ctrl activateDisplayed ignored")',
-      '  end',
-      '})'
+      'end'
     ].join("\n")
   }
 
+  // Run when the service goes: the keys go back to Hyprland's own behavior,
+  // a switch under way ends, and the spaces kept only for the overview are
+  // let go. A newer instance that has taken over is left alone.
   function cleanupLua() {
     return [
       'local owner = "' + root.ownerToken + '"',
       'if _G.kaizian_workspaces_owner == owner then',
       '  _G.kaizian_workspaces_owner = nil',
-      '  hl.unbind("CTRL + UP")',
-      '  hl.unbind("CTRL + DOWN")',
-      '  hl.gesture({ fingers = 3, direction = "up", mods = "", scale = 1.0, action = "unset" })',
-      '  hl.gesture({ fingers = 3, direction = "down", mods = "", scale = 1.0, action = "unset" })',
+      '  _G.kaizian_workspaces_ready = nil',
+      '  if hl.get_current_submap() == "kaizian-workspaces-alt-tab" then',
+      '    hl.dispatch(hl.dsp.submap("reset"))',
+      '  end',
+      '  for id in pairs(_G.kaizian_workspaces_kept_spaces or {}) do',
+      '    hl.workspace_rule({ workspace = tostring(id), persistent = false })',
+      '  end',
+      '  _G.kaizian_workspaces_kept_spaces = nil',
       'end'
     ].join("\n")
   }
 
-  function queueApply() {
-    if (!root.shuttingDown) applyTimer.restart()
+  function queueReady() {
+    if (!root.shuttingDown) readyTimer.restart()
   }
 
-  function applyBindings() {
+  function markReady() {
     if (root.shuttingDown) return
-    if (removeGestureProcess.running || applyProcess.running) {
-      root.applyQueued = true
+    if (readyProcess.running) {
+      root.readyQueued = true
       return
     }
-
-    root.applyQueued = false
-    removeGestureProcess.command = root.trusted(["hyprctl", "eval", root.removeGestureLua()])
-    removeGestureProcess.running = true
-  }
-
-  function startApply() {
-    if (root.shuttingDown) return
-    applyProcess.command = root.trusted(["hyprctl", "eval", root.applyLua()])
-    applyProcess.running = true
+    root.readyQueued = false
+    readyProcess.command = root.trusted(["hyprctl", "eval", root.readyLua()])
+    readyProcess.running = true
   }
 
   Timer {
-    id: applyTimer
+    id: readyTimer
     interval: 100
     repeat: false
-    onTriggered: root.applyBindings()
+    onTriggered: root.markReady()
   }
 
   Process {
-    id: removeGestureProcess
-    onExited: root.startApply()
-  }
-
-  Process {
-    id: applyProcess
-    stdout: StdioCollector { id: applyStdout; waitForEnd: true }
-    stderr: StdioCollector { id: applyStderr; waitForEnd: true }
+    id: readyProcess
+    stdout: StdioCollector { id: readyStdout; waitForEnd: true }
+    stderr: StdioCollector { id: readyStderr; waitForEnd: true }
     onExited: function(exitCode) {
       if (root.shuttingDown) return
       if (exitCode !== 0) {
-        var detail = String(applyStdout.text || applyStderr.text || "").trim()
-        console.warn("kaizian.msn-ctrl: failed to register shortcut and gesture (exit "
+        var detail = String(readyStdout.text || readyStderr.text || "").trim()
+        console.warn("kaizian.msn-ctrl: failed to tell Hyprland the overview is ready (exit "
           + exitCode + ")" + (detail ? ": " + detail : ""))
       }
-      if (root.applyQueued) root.queueApply()
+      if (root.readyQueued) root.queueReady()
     }
-  }
-
-  // Alt-Tab registration is delegated to a dedicated binding component.
-  // On integrated teardown it launches nothing itself; the destruction
-  // handler below sequences its cleanupScript with this service's own
-  // cleanup and the single restoring reload in one detached command.
-  AltTabService {
-    id: altTabService
-    shell: root.shell
-    integrationMode: true
   }
 
   Connections {
@@ -393,7 +355,10 @@ Item {
     function onRawEvent(event) {
       var name = event ? String(event.name) : ""
       if (name === "configreloaded") {
-        root.queueApply()
+        // The reload ended any switch under way in Hyprland; end the shown one too.
+        if (root.shell && typeof root.shell.callIfLoaded === "function")
+          root.shell.callIfLoaded("kaizian.msn-ctrl", "cancel", "config-reload")
+        root.queueReady()
         root.queueKeep()
       }
       // Quickshell credits a workspace switch to the focused monitor and does
@@ -408,7 +373,7 @@ Item {
   }
 
   Component.onCompleted: {
-    root.queueApply()
+    root.queueReady()
   }
 
   FileView {
@@ -518,23 +483,10 @@ Item {
 
   Component.onDestruction: {
     root.shuttingDown = true
-    applyTimer.stop()
+    readyTimer.stop()
     keepTimer.stop()
     if (keepProcess.running) keepProcess.running = false
-    if (removeGestureProcess.running) removeGestureProcess.running = false
-    if (applyProcess.running) applyProcess.running = false
-    // One sequential detached command: Alt-Tab cleanup, then this
-    // service's cleanup, then the single restoring reload. Sequencing —
-    // never a timed delay — guarantees no Alt-Tab unbind lands after the
-    // reload has restored configured bindings.
-    Quickshell.execDetached({
-      command: root.trusted([
-        "sh", "-c",
-        'hyprctl eval "$1" >/dev/null 2>&1; hyprctl eval "$2" >/dev/null 2>&1; hyprctl reload >/dev/null 2>&1',
-        "kaizian-workspaces-cleanup",
-        altTabService.cleanupScript,
-        root.cleanupLua()
-      ])
-    })
+    if (readyProcess.running) readyProcess.running = false
+    Quickshell.execDetached({ command: root.trusted(["hyprctl", "eval", root.cleanupLua()]) })
   }
 }

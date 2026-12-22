@@ -82,7 +82,7 @@ Go to the space it is showing with a three-finger swipe **down**. `Control + Dow
 | Window close button | Ask the application to close that window |
 | Gear at the top left, or `S` | Open the bar settings panel (below) |
 
-The plugin registers its shortcuts and gestures at runtime. If any of them replaced one of yours, disabling or removing the plugin reloads Hyprland so your own mapping returns.
+These keys and swipes are Kaizian's default bindings (`base/default/hypr/bindings/workspaces.lua` and `gestures.lua`), so Settings > Keybindings shows them and can move or turn them off. With the plugin off, `Alt+Tab` cycles windows as Hyprland does, the swipe up opens the AI console and the swipe down the Kaizian menu.
 
 **Sideways swipes.** Workspaces does not bind three-finger *sideways* swipes itself. If your own Hyprland config switches workspaces with them, the overview follows the desktop: it shows whichever space becomes active while it is open, and a swipe down then stays there.
 
@@ -148,7 +148,7 @@ kaizian-shell kaizian.msn-ctrl-state showBarSpaces false
 
 ## Use: the Alt-Tab switcher
 
-The switcher is bound to the two chords it intentionally replaces:
+The switcher has two keys of Kaizian's default bindings:
 
 - `Alt+Tab`: open the switcher and select the next window
 - `Alt+Shift+Tab`: open the switcher and select the previous window
@@ -188,21 +188,20 @@ Kaizian shell plugins are unsandboxed. This plugin loads a persistent `service`,
 The service:
 
 - Owns `~/.local/state/kaizian/workspaces-spaces.json`, `~/.local/state/kaizian/workspaces-space-names.json`, and `~/.local/state/kaizian/workspaces-settings.json`, and renumbers Hyprland workspace IDs to match managed spaces. It never writes to `~/.config/kaizian/shell.json` or `bar.layout`; bar-widget placement happens only through Kaizian's own plugin commands when you run them.
-- Registers the `Control+Up` and `Control+Down` shortcuts and the three-finger swipe-up and swipe-down gestures at runtime through `hyprctl eval`. The bindings run fixed `kaizian-shell -q shell …` command lines through Hyprland's `exec_cmd`. This replaces any three-finger vertical gestures you configured, until the plugin is disabled.
+- Sets `_G.kaizian_workspaces_ready` in Hyprland's Lua (through `hyprctl eval`) at start and after a config reload; Kaizian's default bindings for `Control+Up`, `Control+Down`, `Alt+Tab`, `Alt+Shift+Tab` and the three-finger swipes up and down reach the plugin while it is set. The plugin binds no key itself.
 - Registers one Hyprland layer rule (`hl.layer_rule`) that turns off Hyprland's fade for the overview's own layer namespace, `kaizian-workspaces`, so the hand-over is not washed out by a second animation, and one for the Alt-Tab switcher's namespace, `kaizian-workspaces-switcher`, that turns the fade off and asks for blur behind what it paints above 0.3 alpha.
 - Reads `decoration:active_opacity`, `decoration:inactive_opacity`, and `decoration:blur:enabled` with one read-only `hyprctl -j --batch` at start, after a config reload, and when the switcher opens.
 - Reads `~/.config/kaizian/shell.json` (and watches it) for two keys on its own bar entry, `altTabOnlyThisWorkspace` and `altTabScratchpads`. It never writes the file.
 - Keeps saved spaces, and the spare ones that make two on every monitor, alive while they are empty, with persistent `hl.workspace_rule` entries set at runtime through `hyprctl eval`. They are built only from workspace numbers and validated connector names, withdrawn when a space is no longer kept, and cleared by the reload when the plugin is disabled.
-- Intentionally replaces the configured `Alt+Tab` and `Alt+Shift+Tab` chords while enabled, with owner-guarded Hyprland Lua callbacks and a temporary switcher submap, release binds on `Alt_L` and `Alt_R` inside that submap only (plus bounded Alt-state polling where Hyprland offers `hl.is_key_down`, from 0.56), and coalesced navigation.
 - Invokes fixed `kaizian-shell` IPC methods on `kaizian.msn-ctrl`: `advance`, `move`, `commit`, and `cancel` (Alt-Tab), and `activateDisplayed` (the swipe-down gesture).
-- Tears down through one serialized `sh -c` chain (Alt-Tab cleanup, then host cleanup, then exactly one final `hyprctl reload` that restores configured bindings), with no fixed sleep and no independent second cleanup process.
+- Tears down with one `hyprctl eval` that clears the flag, leaves the switcher's submap if a switch is under way, and lets the kept spaces go. It does not reload Hyprland's config.
 - Uses `notify-send` only if binding registration fails after bounded retries.
 
 The overlay reads Quickshell's native Hyprland toplevel model and drives workspace renumbering and window moves with `hyprctl eval`. After you activate a window or space it sends a fixed `hl.dsp.focus(...)` expression, built only from a validated hexadecimal window address or a workspace number, over Hyprland's IPC socket through Quickshell's own `Hyprland.dispatch`, once Hyprland reports the overlay's layer closed. On startup and after a config reload it runs one read-only `hyprctl --batch` to read `general:border_size`, `general:col.active_border`, `general:col.inactive_border`, `decoration:rounding`, `decoration:rounding_power`, `general:gaps_workspaces`, and `animations:workspace_wraparound` for the outlines, corners, and space-switch motion, and one read-only `hyprctl -j animations` for the workspace animation's style, speed, and curve. For desktop thumbnails it executes the bundled `bin/background-source` helper, a read-only Bash script that inspects local process metadata under `/proc` and the Kaizian current-background state link and canonicalizes wallpaper candidates with coreutils `realpath`. It also loads the current wallpaper image file. Neither the overlay nor the helper performs network requests, privileged commands, package installation, or filesystem writes.
 
 The bar widget renders from the same in-process service and writes nothing. Clicking a space sends one `hl.dsp.focus(...)` expression (two when the bar is on a monitor without focus), built only from a workspace number and the monitor's validated connector name, through Quickshell's `Hyprland.dispatch`; no shell is involved.
 
-Runtime commands, exactly as shipped: `hyprctl` (`eval`, `reload`, read-only `--batch`es of `getoption` calls, and read-only `-j animations`); `kaizian-window restore <address>` (a minimized window picked in Alt-Tab, its address checked to be hexadecimal); `kaizian-shell` (invoked by the registered Hyprland bindings and by the generated Alt-Tab Lua); the bundled `bin/background-source` script (Bash through `/usr/bin/env`, using coreutils `realpath`); `sh -c` (the serialized teardown chain only); and optional failure-path `notify-send`. All of them ship with a stock Kaizian installation, and none requires root privileges, downloads, or network access. Every one is launched with `PATH` pinned to the root-owned `/usr/local/bin:/usr/bin:/bin`, so a directory earlier in the `PATH` the shell inherited cannot stand in for any of them.
+Runtime commands, exactly as shipped: `hyprctl` (`eval`, read-only `--batch`es of `getoption` calls, and read-only `-j animations`); `kaizian-window restore <address>` (a minimized window picked in Alt-Tab, its address checked to be hexadecimal); `kaizian-shell` (invoked by the registered Hyprland bindings and by the generated Alt-Tab Lua); the bundled `bin/background-source` script (Bash through `/usr/bin/env`, using coreutils `realpath`); `sh -c` (the serialized teardown chain only); and optional failure-path `notify-send`. All of them ship with a stock Kaizian installation, and none requires root privileges, downloads, or network access. Every one is launched with `PATH` pinned to the root-owned `/usr/local/bin:/usr/bin:/bin`, so a directory earlier in the `PATH` the shell inherited cannot stand in for any of them.
 
 ## Limits
 
@@ -223,14 +222,9 @@ kaizian restart shell
 
 Inspect configuration errors with `hyprctl configerrors`.
 
-## Update or remove
+## Updates and turning it off
 
-```bash
-kaizian plugin update kaizian.msn-ctrl
-kaizian plugin remove kaizian.msn-ctrl
-```
-
-Updating replaces the whole plugin: overview, bar widget, and Alt-Tab switcher together. Disabling or removing reloads Hyprland, so your configured `Control+Up` mapping, the swipe gestures, and the original `Alt+Tab` and `Alt+Shift+Tab` chords all return. Kaizian removes this plugin's bar-widget entry while leaving every other widget and layout entry untouched. The two state files under `~/.local/state/kaizian/` remain so a reinstall preserves spaces and names; remove them yourself only if you want to discard that state.
+Workspaces comes with Kaizian and is updated with it (`kaizian update`). Turning it off in Settings > Plugins, or with `kaizian plugin disable kaizian.msn-ctrl` (`kaizian plugin remove kaizian.msn-ctrl` also only turns a packaged plugin off), gives `Alt+Tab` and the swipes back to their behavior without it. Its three state files under `~/.local/state/kaizian/` stay, so turning it on again keeps your spaces and names.
 
 ## Development and verification
 
@@ -242,7 +236,7 @@ plugins/kaizian.msn-ctrl/tests/run-qmllint
 plugins/kaizian.msn-ctrl/tests/run-runtime-smoke
 ```
 
-The Node tests cover the window and switcher models, the generated Lua, the QML security rules, the wallpaper helper and the manifest. `run-qmllint` runs strict QML diagnostics against the installed shell (`KAIZIAN_SHELL_ROOT` points it at another), and `run-runtime-smoke` builds the overlay in an invisible Quickshell. None of them changes the running desktop.
+The Node tests cover the window and switcher models, the kept-spaces Lua, the default key bindings (under `lua`), the QML security rules, the wallpaper helper and the manifest. `run-qmllint` runs strict QML diagnostics against the installed shell (`KAIZIAN_SHELL_ROOT` points it at another), and `run-runtime-smoke` builds the overlay in an invisible Quickshell. None of them changes the running desktop.
 
 Live window pixels are provided directly by Hyprland's capture protocol to Quickshell. The plugin does not save previews to disk or send them over the network.
 

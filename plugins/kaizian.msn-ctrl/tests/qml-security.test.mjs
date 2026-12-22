@@ -91,7 +91,7 @@ test("The overview's client-metadata fallback icons are sanitized before resolut
 })
 
 test("every launched command resolves through a pinned, root-owned PATH", () => {
-  for (const file of ["Service.qml", "AltTabService.qml", "Overview.qml", "WindowSwitcher.qml"]) {
+  for (const file of ["Service.qml", "Overview.qml", "WindowSwitcher.qml"]) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
     assert.match(source, /readonly property string trustedPath: "\/usr\/local\/bin:\/usr\/bin:\/bin"/, file)
     assert.match(source, /function trusted\(command\) \{ return \["\/usr\/bin\/env", "PATH=" \+ root\.trustedPath\]\.concat\(command\) \}/, file)

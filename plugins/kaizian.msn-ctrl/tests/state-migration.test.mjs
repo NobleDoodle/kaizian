@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -18,8 +19,11 @@ function sandbox() {
   return { home, state, old: (k) => join(state, `omission-${k}.json`), now: (k) => join(state, `workspaces-${k}.json`) }
 }
 
-function migrate(home) {
-  return execFileSync("bash", ["-euo", "pipefail", migration], {
+// aiOff stands in for /usr/share/kaizian/ai-off.lua, the copy the package installs.
+function migrate(home, aiOff = "/nonexistent/ai-off.lua") {
+  const script = readFileSync(migration, "utf8")
+    .replace(/^shipped_ai_off=.*$/m, () => `shipped_ai_off=${aiOff}`)
+  return execFileSync("bash", ["-euo", "pipefail", "-c", script], {
     env: { PATH: "/usr/bin:/bin", HOME: home },
     encoding: "utf8"
   })
@@ -85,4 +89,67 @@ test("running twice changes nothing more", () => {
     migrate(s.home)
     assert.equal(readFileSync(s.now("space-names"), "utf8"), "{\"3\":\"Mail\"}\n")
   } finally { rmSync(s.home, { recursive: true, force: true }) }
+})
+
+// The AI-off bindings an account holds while AI is off: a copy Kaizian shipped is replaced with
+// the new one, which no longer unsets the swipe up that Workspaces uses.
+const repo = fileURLToPath(new URL("../../../", import.meta.url))
+// The copy Kaizian shipped until this change, as `kaizian ai off` installs it.
+const shippedAiOff = [
+  "-- AI is off (kaizian ai off): its shortcuts and the swipe to the AI console are taken away.",
+  "-- Copied into ~/.local/state/kaizian/toggles/hypr/ while it is off; kaizian ai on removes it.",
+  "hl.unbind(\"SUPER + SHIFT + A\")          -- Claude or ChatGPT",
+  "hl.unbind(\"SUPER + SHIFT + ALT + A\")    -- Grok",
+  "hl.unbind(\"SUPER + SHIFT + CTRL + A\")   -- Agent",
+  "hl.unbind(\"SUPER + CTRL + RETURN\")      -- Herdr",
+  "hl.unbind(\"SUPER + CTRL + K\")           -- Herdr keybindings",
+  "-- The Agents panel, unless dictation has taken the key over (Kaizian's bindings.lua).",
+  "if not (o.dictation_installed and o.dictation_installed()) then",
+  "  hl.unbind(\"SUPER + CTRL + X\")",
+  "end",
+  "if kaizian_default_gestures ~= false then",
+  "  hl.gesture({ fingers = 3, direction = \"up\", action = \"unset\" })",
+  "end"
+].join("\n") + "\n"
+const newAiOff = readFileSync(join(repo, "files/defaults/ai-off.lua"), "utf8")
+
+function aiOffSandbox(content) {
+  const s = sandbox()
+  const toggles = join(s.state, "toggles/hypr")
+  mkdirSync(toggles, { recursive: true })
+  if (content !== null) writeFileSync(join(toggles, "ai-off.lua"), content)
+  const shipped = join(s.home, "shipped-ai-off.lua")
+  writeFileSync(shipped, newAiOff)
+  return { ...s, copy: join(toggles, "ai-off.lua"), shipped }
+}
+
+test("a shipped AI-off copy is replaced with the new one", () => {
+  const s = aiOffSandbox(shippedAiOff)
+  try {
+    migrate(s.home, s.shipped)
+    assert.equal(readFileSync(s.copy, "utf8"), newAiOff)
+    assert.doesNotMatch(readFileSync(s.copy, "utf8"), /action = "unset"/)
+  } finally { rmSync(s.home, { recursive: true, force: true }) }
+})
+
+test("an AI-off copy the user changed is left as it is", () => {
+  const changed = shippedAiOff + "hl.unbind(\"SUPER + G\")\n"
+  const s = aiOffSandbox(changed)
+  try {
+    migrate(s.home, s.shipped)
+    assert.equal(readFileSync(s.copy, "utf8"), changed)
+  } finally { rmSync(s.home, { recursive: true, force: true }) }
+})
+
+test("AI on (no copy): none is made", () => {
+  const s = aiOffSandbox(null)
+  try {
+    migrate(s.home, s.shipped)
+    assert.equal(existsSync(s.copy), false)
+  } finally { rmSync(s.home, { recursive: true, force: true }) }
+})
+
+test("the migration knows the shipped copy by its checksum", () => {
+  const sum = createHash("sha256").update(shippedAiOff).digest("hex")
+  assert.match(readFileSync(migration, "utf8"), new RegExp(sum))
 })
