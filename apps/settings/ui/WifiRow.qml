@@ -246,8 +246,8 @@ Item {
         font.bold: true
       }
 
-      // The padlock that used to sit beside the name is gone: "Open" is a fact
-      // worth naming, and the absence of a padlock is not.
+      // No padlock beside the name: "Open" is a fact worth naming, and the
+      // absence of a padlock is not.
       Text {
         textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter

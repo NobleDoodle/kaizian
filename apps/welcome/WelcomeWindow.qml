@@ -298,7 +298,8 @@ Item {
     layoutProc.running = true
   }
   // Every workspace on every monitor takes the window behavior at once, not only the ones
-  // without a mode of their own (owner, 2026-12-20).
+  // without a mode of their own: simpler by default; Settings > System Layout asks first and
+  // can keep the others.
   function applyWindowModeLive(mode) {
     var p = Object.assign({}, picked); p._windowMode = mode; picked = p
     windowModeProc.command = ["kaizian-layout", "window-mode", mode, "--all"]
@@ -769,7 +770,7 @@ Item {
             }
           }
 
-          // What the first-login notifications used to offer, as one set of next steps.
+          // The next steps, in one place.
           GridLayout {
             Layout.fillWidth: true
             visible: root.step.id === "done"

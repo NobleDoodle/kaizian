@@ -91,8 +91,8 @@ menu_group() {
         when: (.value.when // "") }]'
 }
 
-# Omarchy 4.6 took the agents out of its menu (they live in the Agents panel), so this page
-# keeps the list itself: the agents Kaizian can install, as in Welcome.
+# The menu has no agent group (agents live in the Agents panel), so this page keeps the
+# list itself: the agents Kaizian can install, as in Welcome.
 agent_entries() {
   jq -cn '[["claude","Claude Code"],["codex","Codex"],["agy","Gemini (Antigravity)"],["opencode","OpenCode"],
            ["grok","Grok"],["copilot","Copilot"],["crush","Crush"],["cursor-agent","Cursor Agent"],["amp","Amp"],

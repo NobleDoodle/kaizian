@@ -99,7 +99,7 @@ hypr_keyword() {
     # applies them to nothing else.
     mouse-natural-scroll) echo "input:natural_scroll bool" ;;
     mouse-scroll-factor) echo "input:scroll_factor float" ;;
-    # Kaizian: read only, so the window can draw itself the way Hyprland
+    # Read only, so the window can draw itself the way Hyprland
     # draws a window — its border gradient and its shadow's colour.
     look-active-border) echo "general:col.active_border grad" ;;
     look-shadow-color) echo "decoration:shadow:color grad" ;;
@@ -178,10 +178,9 @@ hypr_state() {
   [[ -n $batch ]] || { echo '{}'; return; }
 
   # An option this Hyprland does not have answers "no such option" in plain
-  # text among the JSON, and one such line used to fail the whole parse: every
-  # switch and slider fell back to its default (0.55 has no
-  # group:groupbar:disable_when_only, so natural scrolling always read off).
-  # Pretty-printed JSON never starts a line with a letter; an error always does.
+  # text among the JSON, and one such line would fail the whole parse: every
+  # switch and slider would fall back to its default. Those lines go first:
+  # pretty-printed JSON never starts a line with a letter; an error always does.
   capture hyprctl -j --batch "${batch% ; }" | grep -v '^[A-Za-z]' | jq -s -c --arg pairs "$pairs" '
     def value(o; t):
       if t == "int" then (o.int // 0)
@@ -280,8 +279,7 @@ HYPR_TOGGLES_RE="^[^-]*require *\\( *[\"']default\\.hypr\\.toggles"
 # behind it, silently did nothing. Everything else in their config still loads
 # before us.
 #
-# A line an earlier version appended at the end is moved rather than left
-# where it is — that install is exactly the one with the broken toggle.
+# A require of ours below the toggles is moved above them, comment and all.
 ensure_loaded() {
   local file=$1 line=$2 content ours anchor comment="--" next
   [[ -f $file ]] || return 0
@@ -607,7 +605,7 @@ extras_set() {
 # The animation set as Kaizian ships it: leaf, speed, and the rest of the line
 # to hand back unchanged.
 #
-# Kaizian: Kaizian's set with the user's own animations laid over it, leaf
+# Kaizian's set with the user's own animations laid over it, leaf
 # by leaf, so Speed scales what is on screen instead of putting Kaizian's
 # stock set back. Still read from files rather than the running config, for
 # the reason above; the managed file is not one of them.

@@ -878,9 +878,8 @@ SettingsBackend {
       // ---------------- window header --------------------------------------
       // Above both columns, because what it holds belongs to the window and
       // not to either of them: what this window is, what it has changed, and
-      // the two keys that are true on every page. The name used to sit at the
-      // top of the sidebar, where it was read as a heading for the menu under
-      // it rather than as the name of the window.
+      // the two keys that are true on every page. At the top of the sidebar the
+      // name would read as a heading for the menu under it.
       Rectangle {
         Layout.fillWidth: true
         implicitHeight: Style.spacing.controlHeight + Style.space(8)
@@ -1378,7 +1377,7 @@ SettingsBackend {
             // kept on whole pixels. Left to Flickable, each event started a small flick that
             // StopAtBounds then clamped, so at the top and bottom of a page a touchpad's stream
             // of pixel deltas shook it back and forth, and fractional positions made text shimmer
-            // as it scrolled (owner, 2026-12-18). Rows under the pointer that take the wheel
+            // as it scrolled. Rows under the pointer that take the wheel
             // themselves (sliders) still get it first.
             WheelHandler {
               acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad

@@ -239,8 +239,7 @@ Ui.SectionBody {
     onTriggered: { page.app.pollWifiLink(); page.app.pollWifiWired() }
   }
 
-  // The networks themselves, which used to arrive with the state document and
-  // now have no other source: NetworkManager is asked by this page while it is
+  // The networks themselves: NetworkManager is asked by this page while it is
   // on screen, and by nothing else. Slower than the link readings above,
   // because a scan is rate-limited and the list moves by the minute rather
   // than by the second.

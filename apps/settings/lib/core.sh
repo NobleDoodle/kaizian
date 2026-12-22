@@ -32,8 +32,8 @@ live_refuse() { # <factory-restore|snapshots|channel|update>
 # what this window hands it is often a document read from a private file:
 # shell.json, with whatever tokens and keys a widget keeps in its settings; the
 # store, which holds those settings while the widget is switched off; a
-# plugin's remote, which can carry credentials. A review found the
-# whole of shell.json going past that way on every state read.
+# plugin's remote, which can carry credentials. The whole of shell.json would
+# go past that way on every state read.
 #
 # So no value reaches jq through argv. Each `--arg` and `--argjson` travels in
 # the environment of that one jq process instead, which /proc shows to its own

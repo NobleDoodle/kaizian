@@ -197,7 +197,7 @@ set_key_apply() {
     nightlight)
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
       [[ $(nightlight_enabled) == "$value" ]] && return 0
-      # Kaizian: the shell's nightlight service owns the temperature. Its
+      # The shell's nightlight service owns the temperature. Its
       # off restores the hyprsunset.conf profile in force (the warm base),
       # where the toggle's off would clear the screen to neutral.
       if [[ $(capture kaizian-shell nightlight status) == *enabled* ]]; then

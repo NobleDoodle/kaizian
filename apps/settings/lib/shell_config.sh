@@ -204,8 +204,8 @@ bar_enable() {
   local id=$1 stash
   [[ -n $id ]] || die "no widget id given"
 
-  # Already there — put back by hand, or by Kaizian — so what this remembered
-  # about where it used to sit is no longer about anything.
+  # Already there (put back by hand, or by Kaizian): what this remembered
+  # about its place is about nothing now.
   if [[ -n $(bar_widget_section "$id") ]]; then
     jq -e --arg id "$id" '(.barHidden // {}) | has($id)' <<<"$(read_store)" >/dev/null \
       && edit_store 'if .barHidden then .barHidden |= del(.[$id]) else . end' --arg id "$id"

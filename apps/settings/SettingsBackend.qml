@@ -355,8 +355,8 @@ Item {
     root.confirmAsked(message, confirmText, other && other.text ? other.text : "Cancel", !other, other ? 1 : 0)
   }
 
-  // System Layout > Window mode. Every workspace takes the mode at once, as in Welcome
-  // (owner, 2026-12-20); when workspaces with windows have another layout, which is read
+  // System Layout > Window mode. Every workspace takes the mode at once, as in Welcome:
+  // simpler by default. When workspaces with windows have another layout, which is read
   // fresh as the mode is picked, the window asks first, and dismissed they keep theirs.
   Poller {
     id: windowModeOthers
@@ -1027,13 +1027,10 @@ Item {
     return value === undefined || value === null ? fallback : value
   }
 
-  // A refresh asked for while one is already out used to be dropped. The read
-  // in flight had left before the write it would have shown, so the second of
-  // two quick presses moved the file and nothing on screen — which reads as a
-  // window that ignored you, not one that was busy. One is owed instead, and
-  // runs when this one lands. Owed, not queued: any number of presses during
-  // a read are answered by a single re-read, since the state is whatever it
-  // is by the time it is asked.
+  // A refresh asked for while one is out is owed, and runs when this one lands:
+  // the read in flight left before the write it would have shown. Owed, not
+  // queued: any number of presses during a read are answered by one re-read,
+  // since the state is whatever it is by the time it is asked.
   property bool refreshOwed: false
 
   // A read that a write finished during may carry what the write replaced:
@@ -1057,11 +1054,10 @@ Item {
 
   // Every mutation is the same shape: hand the helper a command, then re-read
   // the world once it settles rather than guessing what changed.
-  // Writes go out one at a time, in the order they were asked for. A Process
-  // asked to run again while running runs only the latest command once it is
-  // free, so the second of three quick switches, or every key step but the
-  // last, used to be dropped without a word. Now they wait here instead. A
-  // waiting write that sets the same setting as a newer one is replaced by it:
+  // Writes go out one at a time, in the order they were asked for: a Process
+  // asked to run again while running runs only the latest command, so they
+  // wait here rather than be dropped. A waiting write that sets the same
+  // setting as a newer one is replaced by it:
   // twenty wheel notches or key presses on one slider are one write of where
   // it ended, and no other setting's write is lost.
   property var applyQueue: []
@@ -1103,8 +1099,8 @@ Item {
 
   // ---------------- what a change is worth re-reading ----------------------
   //
-  // A click used to be answered by re-reading everything: the theme, the
-  // plugins, the battery, bluetoothctl — for moving a widget one place up.
+  // A change re-reads only the parts of the state it can have touched, not the
+  // theme, the plugins and the battery for moving a widget one place up.
   // Which parts a command can have changed is knowable, and it is knowable
   // *here*, from the command itself, rather than at the two hundred and eighty
   // places that call this. A page cannot forget to declare what it changed if
@@ -1117,11 +1113,9 @@ Item {
   // and is simply as fast as it was before.
   property var lastArgs: []
 
-  // A live page's own reader, re-run once the write it asked for has actually
-  // finished. Pages used to call their poller on the line after `run`, which
-  // races the write: dismissing a notice marks it in the store while the poll
-  // that would notice is already reading it, so it went five seconds later on
-  // the next tick instead of at once.
+  // A live page's own reader, re-run once the write it asked for has finished:
+  // polling on the line after `run` would race the write (a dismissed notice
+  // would stay until the next tick).
   function pollFor(args) {
     if (!args || args.length === 0) return
     switch (String(args[0])) {
@@ -1309,8 +1303,7 @@ Item {
       else root.busy = false
       if (root.leaving) { if (root.applyQueue.length === 0) root.quitWhenIdle(); return }
       // What the change was about, answered now; everything else a beat
-      // later. The wait used to come first, so a click that had already
-      // landed sat there for 400ms before the window even asked what it did.
+      // later, so a click that has landed shows at once.
       root.refreshSlices(root.slicesFor(finished))
       root.pollFor(finished)
       // Theme and font switches ripple through other processes; re-reading a
