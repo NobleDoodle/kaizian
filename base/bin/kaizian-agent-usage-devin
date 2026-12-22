@@ -28,12 +28,13 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   Stats,
   base_record,
+  billed_by,
   cache_root,
   cached_scan,
   data_home,
@@ -177,7 +178,7 @@ def scan_session_totals(conn, stats, prefix, tables):
     if day is not None:
       stats.add(day, prefix + str(session_id), model_name(model), token_count(total_tokens), 0, 0, 0, prompts=0)
   if "messages" in tables and {"role", "timestamp", "session_id"} <= table_columns(conn, "messages"):
-    for session_id, role, timestamp in conn.execute("SELECT session_id, role, timestamp FROM messages WHERE role = 'assistant'"):
+    for session_id, timestamp in conn.execute("SELECT session_id, timestamp FROM messages WHERE role = 'assistant'"):
       day = stored_day(timestamp)
       if day is not None:
         stats.add_prompts(day, prefix + str(session_id))
@@ -221,8 +222,7 @@ def scan_devin_database(path, stats):
 
 
 # pi, omp, and opencode name the provider alike, by its exact id.
-def billed_here(provider, model, entry):
-  return provider == PROVIDER
+billed_here = billed_by(PROVIDER)
 
 
 # -------------------------------------------------------------- scan cache

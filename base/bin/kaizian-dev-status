@@ -6,7 +6,6 @@
 set -euo pipefail
 
 default_target="/usr/share/kaizian"
-sudoers_file="/etc/sudoers.d/kaizian-dev-path"
 configured="$default_target"
 conf_present=0
 linked=0

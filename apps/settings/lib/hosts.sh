@@ -1,10 +1,10 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # /etc/hosts: read for the Network page, and handed to the reader's own editor
 # to change. It is root's, it is hand-written, and an ad-blocking list makes
 # it a hundred thousand lines, so nothing here ever writes it.
 
-OMACONTROL_HOSTS=${OMACONTROL_HOSTS:-/etc/hosts}
+KAIZIAN_SETTINGS_HOSTS=${KAIZIAN_SETTINGS_HOSTS:-/etc/hosts}
 
 # A list that size is not a table anyone reads, and the window holds whatever
 # this prints for as long as the bar runs.
@@ -14,7 +14,7 @@ HOSTS_SHOWN_MAX=200
 # table on most of them and say nothing; what is worth seeing is what someone
 # added.
 hosts_list() {
-  if [[ ! -r $OMACONTROL_HOSTS ]]; then
+  if [[ ! -r $KAIZIAN_SETTINGS_HOSTS ]]; then
     jq -cn '{ readable: false, entries: [], total: 0 }'
     return
   fi
@@ -22,9 +22,9 @@ hosts_list() {
   host=$(cat /proc/sys/kernel/hostname 2>/dev/null)
   # The hostname through the environment, as the kernel holds it: `awk -v`
   # would run escape sequences in it.
-  OMACONTROL_HOST=$host awk -v max="$HOSTS_SHOWN_MAX" '
+  KAIZIAN_SETTINGS_HOST=$host awk -v max="$HOSTS_SHOWN_MAX" '
     BEGIN {
-      host = ENVIRON["OMACONTROL_HOST"]
+      host = ENVIRON["KAIZIAN_SETTINGS_HOST"]
       split("localhost localhost.localdomain ip6-localhost ip6-loopback ip6-localnet ip6-mcastprefix ip6-allnodes ip6-allrouters ip6-allhosts", d, " ")
       for (i in d) usual[d[i]] = 1
       if (host != "") { usual[host] = 1; usual[host ".localdomain"] = 1 }
@@ -40,7 +40,7 @@ hosts_list() {
         if (total <= max) printf "%s\t%s\n", $1, $i
       }
     }
-    END { printf "#total\t%d\n", total + 0 }' "$OMACONTROL_HOSTS" \
+    END { printf "#total\t%d\n", total + 0 }' "$KAIZIAN_SETTINGS_HOSTS" \
   | jq -R -s -c 'split("\n") | map(select(length > 0) | split("\t"))
       | { readable: true,
           total: (map(select(.[0] == "#total"))[0][1] | tonumber? // 0),
@@ -66,7 +66,7 @@ hosts_edit() {
   # A terminal, whatever the editor: sudo has to ask for the password
   # somewhere the reader can answer it.
   setsid kaizian-launch-floating-terminal-with-presentation \
-    "SUDO_EDITOR=$(printf '%q' "$editor") sudoedit $(printf '%q' "$OMACONTROL_HOSTS")" \
+    "SUDO_EDITOR=$(printf '%q' "$editor") sudoedit $(printf '%q' "$KAIZIAN_SETTINGS_HOSTS")" \
     >/dev/null 2>&1 &
   disown 2>/dev/null || true
 }

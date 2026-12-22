@@ -7,8 +7,8 @@ echo "Workspaces: the overview, bar spaces and Alt-Tab plugin is now kaizian.msn
 # string or an array), disabledPlugins and the bar's center anchor. The shell watches the
 # file and loads the plugin under its new id at once.
 #
-# The plugin's own state (~/.local/state/kaizian/omission-*.json: saved spaces, their names,
-# the bar style) is not named after the id and stays where it is.
+# The plugin's own state files (saved spaces, their names, the bar style) are not named after the
+# id, so this migration leaves them; 0023 gives them the plugin's name.
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
 shell_json=$config_home/kaizian/shell.json
 if [[ -f $shell_json && ! -L $shell_json ]]; then

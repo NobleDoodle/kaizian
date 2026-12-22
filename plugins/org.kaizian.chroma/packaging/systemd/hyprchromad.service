@@ -10,7 +10,7 @@ ExecStart=/usr/bin/hyprchroma daemon
 # Always, not on-failure: the watcher returns 0 when Hyprland's socket is not
 # up yet, which is the ordinary case at login, and on-failure would leave the
 # daemon permanently stopped after that first clean exit. 78 is EX_CONFIG,
-# which the daemon uses for "this is not an Kaizian system" -- the one failure
+# which the daemon uses when Kaizian has no palette to give -- the one failure
 # restarting cannot fix.
 Restart=always
 RestartSec=2

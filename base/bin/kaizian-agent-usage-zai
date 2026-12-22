@@ -28,19 +28,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   HttpError,
   LimitsCache,
   Stats,
   base_record as shared_base_record,
+  billed_by,
   cached_scan,
   config_home,
   emit,
   open_json,
+  opencode_credential_key,
   opencode_db,
+  pi_agent_dir,
   pi_session_roots,
   read_json,
   routed_match,
@@ -49,7 +52,6 @@ from collectors import (  # noqa: E402
   scan_opencode,
   scan_pi_sessions,
   scan_routed,
-  opencode_credential_key,
 )
 
 AGENT_ID = "zai"
@@ -119,11 +121,6 @@ def read_env_file(path: Path) -> dict[str, str]:
 
 def read_config() -> dict[str, Any]:
   return read_json(config_home() / "kaizian" / "agents" / "zai.json")
-
-
-def pi_agent_dir() -> Path:
-  configured = os.environ.get("PI_CODING_AGENT_DIR", "").strip()
-  return Path(os.path.expanduser(configured)) if configured else Path.home() / ".pi" / "agent"
 
 
 def auth_json_key(path: Path, provider: str) -> str:
@@ -285,13 +282,6 @@ def fetch_limits(api_key: str, platform: str) -> dict[str, Any]:
   return {"ok": True, "limits": limits, "tierLabel": tier[:1].upper() + tier[1:].lower() if tier else ""}
 
 
-def limits_cache_paths(api_key: str, platform: str) -> tuple[Path, Path]:
-  # Keyed by who the numbers belong to: another key, or the same key on the
-  # other host, never shows this one's allowance.
-  cache = LimitsCache(AGENT_ID, platform, api_key)
-  return cache.path, cache.lock_path
-
-
 def collect_limits(api_key: str, platform: str, force: bool) -> dict[str, Any]:
   """Fresh limits when a probe is due, else the last known ones.
 
@@ -372,8 +362,7 @@ def collect_limits(api_key: str, platform: str, force: bool) -> dict[str, Any]:
 
 # pi, omp, and opencode name the provider alike. Exact names: a custom
 # `zai-proxy` gateway is not this subscription.
-def billed_here(provider: str, model: str, entry: dict) -> bool:
-  return provider.lower() in PROVIDERS
+billed_here = billed_by(*PROVIDERS, fold_case=True)
 
 
 def scan_sessions(reuse: bool = True) -> tuple[dict[str, Any], bool]:

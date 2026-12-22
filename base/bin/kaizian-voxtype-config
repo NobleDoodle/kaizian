@@ -2,7 +2,4 @@
 
 # kaizian:summary=Open Voxtype configuration
 
-set -e
-
-kaizian-launch-floating-terminal-with-presentation "voxtype configure"
-kaizian-restart-shell
+exec kaizian-launch-floating-terminal-with-presentation "voxtype configure"

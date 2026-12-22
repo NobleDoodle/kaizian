@@ -20,7 +20,6 @@ Local.SettingRow {
   // the page does not take the focus, so the last field anyone typed into has
   // still reported nothing when Create is pressed, and the form submits
   // without it.
-  readonly property alias currentText: field.text
 
   // A field that is an entry box rather than a setting: what is typed is added
   // somewhere and the box goes back to empty, and a button says so where an

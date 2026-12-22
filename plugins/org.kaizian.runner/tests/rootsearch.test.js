@@ -16,7 +16,8 @@ const apps = ["firefox", "chromium", "signal-desktop", "org.gnome.Nautilus", "Al
   icon: id
 }))
 
-const menu = KaizianMenu.buildTree(KaizianMenu.parse(`{
+const MenuModel = require("../../../base/shell/plugins/menu/MenuModel.js")
+const menu = KaizianMenu.buildTree(MenuModel, MenuModel.parseMenuJsonc(`{
   "system": {"label":"System"},
   "system.lock": {"icon":"l","label":"Lock","action":"kaizian-system-lock"},
   "system.shutdown": {"label":"Shutdown","action":"kaizian-system shutdown"},
@@ -25,7 +26,7 @@ const menu = KaizianMenu.buildTree(KaizianMenu.parse(`{
   "trigger.toggle.nightlight": {"label":"Nightlight","action":"kaizian-toggle-nightlight"},
   "style": {"label":"Style"},
   "style.font": {"label":"Font","provider":"fonts"}
-}`).items, [])
+}`), [])
 
 function candidates(guards, providerItems) {
   return apps.map(RS.appCandidate)
@@ -106,7 +107,7 @@ test("a submenu lists its children, and searches its descendants", () => {
 })
 
 test("provider rows are searchable under their menu", () => {
-  const rows = KaizianMenu.providerItems("style.font", "fonts", "Iosevka\tIosevka\tIosevka\n")
+  const rows = KaizianMenu.providerItems(MenuModel, "style.font", "fonts", "Iosevka\tIosevka\tIosevka\n")
   const sections = RS.rootSections(candidates(null, { "style.font": rows }), "iosevka", ctx(), deps)
   const hit = sections[0].rows[0].candidate
   assert.equal(hit.title, "Iosevka")
@@ -206,4 +207,13 @@ test("actions: apps offer Open New Window on Shift+Enter", () => {
   const app = RS.decorate(RS.appCandidate(apps[0]), ctx(), deps)
   const openNew = RS.actionsFor(app).find((a) => a.id === "open-new")
   assert.equal(openNew.shortcut, "Shift ↵")
+})
+
+test("a translated menu row is found by its English label too", () => {
+  const translated = MenuModel.applyTranslations(MenuModel.parseMenuJsonc('{"system":{"label":"System"},"system.lock":{"label":"Lock","action":"kaizian-system-lock"}}'), { "system.lock": { label: "Verrouiller" } })
+  const tree = KaizianMenu.buildTree(MenuModel, translated, [])
+  const rows = RS.menuCandidates(tree, { when: {}, checked: {}, disabled: {} }, {}, deps)
+  const lock = rows.find(c => c.id === "kaizian:system.lock")
+  assert.equal(lock.title, "Verrouiller")
+  assert.ok(lock.keywords.includes("Lock"))
 })

@@ -21,14 +21,10 @@ elif [[ ${1:-} == "--select" ]]; then
   # for the agents panel's star.
   selecting=true
   shift
-  # A local model to pin may follow "local".
-  (($# == 1)) || { [[ $1 == "local" ]] && (($# == 2)); } || exit 1
+  (($# == 1)) || exit 1
 fi
 
 agent_file="$HOME/.config/kaizian/defaults/agent"
-# The local model a default of "local" opens: a recipe, or host/recipe for one
-# a paired machine shares. Without one it opens the model started last.
-local_model_file="$HOME/.config/kaizian/defaults/local-model"
 
 if (($# == 0)); then
   if [[ -f $agent_file ]]; then
@@ -82,14 +78,9 @@ if [[ -n ${agent_installer:-} ]]; then
   agent_present() { "$agent_installer" --check; }
   agent_install() { "$agent_installer" --now; }
 elif [[ $agent == "pi" ]]; then
-  # Kaizian: Pi installs on demand, from its release.
+  # Pi installs on demand, from its release.
   agent_present() { kaizian-cmd-present pi; }
   agent_install() { kaizian-pkg-add pi-coding-agent; }
-elif [[ $agent == "local" ]]; then
-  # Pi is one of Kaizian's base packages, and the local model opens in it, so
-  # there is nothing to install.
-  agent_present() { true; }
-  agent_install() { true; }
 else
   agent_present() { kaizian-install-ai-cli --check "$agent"; }
   agent_install() { kaizian-install-ai-cli "$agent"; }
@@ -103,7 +94,7 @@ fi
 if [[ $selecting == "true" ]] && ! agent_present; then
   # The agents panel's star on a subscription whose CLI isn't installed here
   # installs it in a terminal, then makes it the default.
-  if [[ -z ${agent_installer:-} && $agent != "local" && $agent != "pi" ]]; then
+  if [[ -z ${agent_installer:-} && $agent != "pi" ]]; then
     exec kaizian-launch-floating-terminal-with-presentation "kaizian-install-ai-cli $agent && kaizian-default-agent --select $agent"
   fi
   echo "$name is not installed" >&2
@@ -119,11 +110,6 @@ fi
 
 mkdir -p "$(dirname "$agent_file")"
 printf '%s\n' "$agent" >"$agent_file"
-if [[ $agent == "local" && -n ${2:-} ]]; then
-  printf '%s\n' "$2" >"$local_model_file"
-elif [[ $agent == "local" ]]; then
-  rm -f "$local_model_file"
-fi
 
 # An installed harness gets a launcher of its own beside Agent, as signing in
 # to a subscription adds one, and claude, codex or grok its account dispatcher.

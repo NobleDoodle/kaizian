@@ -341,7 +341,7 @@
           <div class="terminal-card">
             <div class="terminal-head">
               <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <span>build &amp; vm test</span>
+              <span>build &amp; iso check</span>
               <button class="copy-btn" data-copy-target="build-commands" type="button">Copy</button>
             </div>
             <pre><code id="build-commands"><span class="cmd-comment"># Clone and build the Debian 13 live ISO</span>
@@ -349,7 +349,7 @@ git clone https://github.com/NobleDoodle/kaizian.git
 cd kaizian
 bash iso/build.sh
 
-<span class="cmd-comment"># Run the automated KVM/QEMU offline install test</span>
+<span class="cmd-comment"># The ISO check: an offline install in a KVM/QEMU VM</span>
 tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
           </div>
 

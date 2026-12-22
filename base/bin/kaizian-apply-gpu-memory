@@ -9,16 +9,16 @@ set -euo pipefail
 # The kernel lets a GPU map at most half of RAM (ttm.pages_limit). An AMD APU
 # like Strix Halo, or Intel graphics on the xe driver like the Arc B390, has
 # next to no VRAM of its own, so that is all the GPU can use: a 64 GB machine
-# can't load a 38 GiB local model. Raise the cap to all of RAM but 8 GiB for
-# the desktop, the reserve kaizian-local-ai keeps too. It is a limit, not a
-# reservation: the RAM stays the desktop's while the GPU doesn't hold it. On
-# 16 GB or less the default is already as high, so nothing is set.
+# can't load a 38 GiB model. Raise the cap to all of RAM but 8 GiB, which stays
+# the desktop's. It is a limit, not a reservation: the RAM stays the desktop's
+# while the GPU doesn't hold it. On 16 GB or less the default is already as
+# high, so nothing is set.
 #
 # amdgpu sizes its GTT from the cap when it loads, and xe sizes its own share
 # at all of RAM, leaving the cap as the only limit, so this writes a boot
 # setting and builds nothing; the caller rebuilds the boot image, and the new
-# cap applies from the next boot. The parameter group keeps the name it had
-# when only AMD got it, which kaizian-local-ai reads to tell a raise is waiting.
+# cap applies from the next boot. The parameter group is amd-gpu-memory for
+# Intel too, the name installed machines have it under.
 
 # Written through kaizian-boot-cmdline as the amd-gpu-memory group; the test
 # seam names the group's file.
@@ -28,8 +28,7 @@ meminfo="${KAIZIAN_MEMINFO:-/proc/meminfo}"
 reserve_kib=$(( 8 * 1024 * 1024 ))
 
 # An AMD display controller, or Intel's integrated graphics, which is always
-# the device at 00:02.0, on xe. The older i915 driver's GPUs are left alone:
-# kaizian-local-ai runs no model on them.
+# the device at 00:02.0, on xe. The older i915 driver's GPUs are left alone.
 unified_gpu() {
   local device vendor
 
@@ -58,7 +57,7 @@ if (( pages <= total_kib / 2 / page_kib )); then
 fi
 
 cmdline() {
-  KAIZIAN_BOOT_LIMINE_DROPINS=$(dirname "$drop_in") kaizian-boot-cmdline "$1" "$(basename "$drop_in" .conf)" "${@:2}"
+  KAIZIAN_BOOT_CMDLINE_DIR=$(dirname "$drop_in") kaizian-boot-cmdline "$1" "$(basename "$drop_in" .conf)" "${@:2}"
 }
 
 if [[ $(cmdline get) == "ttm.pages_limit=$pages" ]]; then

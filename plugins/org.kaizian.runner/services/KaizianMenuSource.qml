@@ -1,6 +1,9 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// The shell's menu model, from the shell's own folder: the runner reads the menu,
+// its translations and its guards exactly as the Kaizian menu does.
+import "root:/plugins/menu/MenuModel.js" as MenuModel
 import "../core/KaizianMenu.js" as KaizianMenu
 
 Item {
@@ -9,34 +12,22 @@ Item {
   property string kaizianPath: Quickshell.env("KAIZIAN_PATH") || "/usr/share/kaizian"
   readonly property string defaultPath: source.kaizianPath + "/default/kaizian/kaizian-menu.jsonc"
   readonly property string userPath: Quickshell.env("HOME") + "/.config/kaizian/extensions/kaizian-menu.jsonc"
+  // The display language, as the shell's menu reads it (kaizian-language owns the file).
+  readonly property string languagePath: Quickshell.env("KAIZIAN_LANGUAGE_FILE") || ((Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/kaizian/language")
+  property string language: "en"
+  property var catalog: ({})
 
   property var defaultItems: []
   property var userItems: []
-  property var tree: KaizianMenu.buildTree([], [])
+  property var tree: KaizianMenu.buildTree(MenuModel, [], [])
   property var guards: ({ when: {}, checked: {}, disabled: {} })
   property var providerItems: ({})
   property bool loading: guardProc.running || providerProc.running
   property int revision: 0
-  property var guardCompiler: null
 
   signal message(string level, string text, var metadata)
 
-  function createGuardCompiler() {
-    try {
-      var path = source.kaizianPath + "/shell/plugins/menu/MenuModel.js"
-      var url = "file://" + path.split("/").map(encodeURIComponent).join("/")
-      source.guardCompiler = Qt.createQmlObject(
-        "import QtQml\nimport " + JSON.stringify(url) + " as Stock\n"
-          + "QtObject { function compile(items) { return Stock.guardScript(items) } }",
-        source, "KaizianGuardCompiler")
-    } catch (error) {
-      source.guardCompiler = null
-    }
-  }
-
-  Component.onCompleted: { source.createGuardCompiler(); source.refresh() }
-  Component.onDestruction: if (source.guardCompiler) source.guardCompiler.destroy()
-
+  // Rows whose ids can stand in a guard's output line.
   function guardItems(tree) {
     var items = Object.create(null)
     for (var i = 0; i < tree.order.length; i++) {
@@ -46,18 +37,6 @@ Item {
       if (item && /^[A-Za-z0-9._-]+$/.test(item.id)) items[item.id] = item
     }
     return items
-  }
-
-  function compileGuards(tree, items) {
-    if (source.guardCompiler) {
-      try {
-        var script = source.guardCompiler.compile(items)
-        if (typeof script === "string") return script
-      } catch (error) {}
-      source.guardCompiler.destroy()
-      source.guardCompiler = null
-    }
-    return KaizianMenu.guardScript(tree)
   }
 
   function guardKeys(items) {
@@ -70,6 +49,9 @@ Item {
     return keys
   }
 
+  // Published only when the batch finished and answered every guard asked of it:
+  // a row whose `when` went unanswered would show, so a partial answer keeps the
+  // previous one.
   function finishGuards(exitCode, exitStatus) {
     var tree = guardProc.requestTree
     var expected = guardProc.expectedGuards
@@ -99,7 +81,8 @@ Item {
   }
 
   function rebuild() {
-    source.tree = KaizianMenu.buildTree(source.defaultItems, source.userItems)
+    var translated = MenuModel.applyTranslations(source.defaultItems, source.catalog)
+    source.tree = KaizianMenu.buildTree(MenuModel, translated, source.userItems)
     source.revision++
     source.refresh()
   }
@@ -107,7 +90,7 @@ Item {
   function refresh() {
     if (!guardProc.running) {
       var items = source.guardItems(source.tree)
-      var script = source.compileGuards(source.tree, items)
+      var script = MenuModel.guardScript(items)
       if (script) {
         guardProc.collected = ""
         guardProc.requestTree = source.tree
@@ -150,11 +133,24 @@ Item {
     providerProc.running = true
   }
 
+  // A file read mid-write (an update, an editor's save) keeps the rows it had;
+  // the shipped menu is never empty, so an empty read of it is one too.
   function load(which, text) {
-    var parsed = KaizianMenu.parse(text)
-    if (parsed.error) source.message("warning", "ignoring unreadable " + (which === "user" ? source.userPath : source.defaultPath) + ": " + parsed.error, null)
-    if (which === "user") source.userItems = parsed.items
-    else source.defaultItems = parsed.items
+    if (which === "user") source.userItems = MenuModel.keepMenuRows(source.userItems, text, false)
+    else source.defaultItems = MenuModel.keepMenuRows(source.defaultItems, text, true)
+    source.rebuild()
+  }
+
+  function setLanguage(raw) {
+    var code = String(raw || "").trim()
+    if (!/^[a-z]{2,3}(-[A-Za-z]{2})?$/.test(code)) code = "en"
+    if (source.language !== code) source.language = code
+  }
+
+  function setCatalog(raw) {
+    var parsed = null
+    try { parsed = JSON.parse(raw || "{}") } catch (e) {}
+    source.catalog = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : ({})
     source.rebuild()
   }
 
@@ -179,7 +175,7 @@ Item {
       if (item) {
         var next = ({})
         for (var k in source.pendingProviderItems) next[k] = source.pendingProviderItems[k]
-        next[providerProc.menuId] = KaizianMenu.providerItems(providerProc.menuId, item.provider, providerProc.collected)
+        next[providerProc.menuId] = KaizianMenu.providerItems(MenuModel, providerProc.menuId, item.provider, providerProc.collected)
         source.pendingProviderItems = next
       }
       source.startNextProvider()
@@ -192,7 +188,7 @@ Item {
     printErrors: false
     onFileChanged: reload()
     onLoaded: source.load("default", text())
-    onLoadFailed: { source.message("error", "Kaizian menu not found at " + source.defaultPath, null); source.load("default", "") }
+    onLoadFailed: source.message("error", "Kaizian menu not found at " + source.defaultPath, null)
   }
 
   FileView {
@@ -201,6 +197,24 @@ Item {
     printErrors: false
     onFileChanged: reload()
     onLoaded: source.load("user", text())
-    onLoadFailed: source.load("user", "")
+    onLoadFailed: { source.userItems = []; source.rebuild() }
+  }
+
+  FileView {
+    path: source.languagePath
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: source.setLanguage(text())
+    onLoadFailed: source.setLanguage("")
+  }
+
+  FileView {
+    path: source.kaizianPath + "/default/i18n/" + source.language + "/menu.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: source.setCatalog(text())
+    onLoadFailed: source.setCatalog("")
   }
 }

@@ -130,7 +130,7 @@ def read_shipped_defaults(tuning_name: str) -> dict[str, float]:
         kaizian_path, "default", "camera", "tunings", tuning_name, "tuning.conf"
     )
     parsed = parse_shell_env(conf_path)
-    for key, _env_key, lo, hi, fallback, _signed in CONTROLS:
+    for key, _env_key, lo, hi, _fallback, _signed in CONTROLS:
         raw = parsed.get(key)
         if raw:
             try:
@@ -549,7 +549,7 @@ if __name__ == "__main__":
         raise SystemExit(main(sys.argv[1:]))
     except UsageError as exc:
         sys.stderr.write(f"kaizian-camera: {exc}\n")
-        raise SystemExit(2)
+        raise SystemExit(2) from None
     except RuntimeError as exc:
         sys.stderr.write(f"kaizian-camera: {exc}\n")
-        raise SystemExit(1)
+        raise SystemExit(1) from None

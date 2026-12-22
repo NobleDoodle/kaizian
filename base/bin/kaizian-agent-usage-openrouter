@@ -22,9 +22,6 @@ GET /api/v1/activity instead of the local DB -- account-global numbers that
 cover every machine and client, grouped by day and model. The /key response
 carries is_management_key, so a key that cannot do this fails visibly as
 403 and the collector falls back to tier 1 automatically.
-
-Refs: omacom/omarchy#8270 (pi on OpenRouter invisible in panel),
-omacom/omarchy#10330 (dedicated pi collector proposal).
 """
 
 from __future__ import annotations
@@ -38,20 +35,21 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   HttpError,
   LimitsCache,
+  SPEND_DAYS,
   Stats,
   age_below,
   base_record as shared_base_record,
-  cache_root,  # noqa: F401 - the tests find the cached answers through it
+  billed_by,
+  cache_root,  # noqa: F401 - the tests find the cached answers through it,
   cached_scan,
   config_home,
   data_home,
-  SPEND_DAYS,
   dsh_home,
   emit,
   empty_bucket,
@@ -62,8 +60,9 @@ from collectors import (  # noqa: E402
   number,
   open_json,
   open_limits,
-  opencode_db,
   opencode_credential_key,
+  opencode_db,
+  pi_agent_dir,
   pi_session_roots,
   read_json,
   routed_match,
@@ -107,12 +106,6 @@ def read_opencode_key(path: Path) -> str:
   if not isinstance(entry, dict):
     return ""
   return str(entry.get("key") or "").strip()
-
-
-def pi_agent_dir() -> Path:
-  # PI_CODING_AGENT_DIR moves pi's agent dir, as pi itself reads it.
-  configured = os.environ.get("PI_CODING_AGENT_DIR", "").strip()
-  return Path(os.path.expanduser(configured)) if configured else Path.home() / ".pi" / "agent"
 
 
 def read_pi_key(path: Path) -> str:
@@ -294,8 +287,7 @@ def activity_stats(key: str, today: datetime, max_age: float) -> tuple[dict[str,
 
 # pi, omp, and opencode name the provider alike. Exact match: a custom
 # gateway named like OpenRouter is not this account.
-def billed_here(provider: str, model: str, entry: dict) -> bool:
-  return provider == PROVIDER
+billed_here = billed_by(PROVIDER)
 
 
 def scan_opencode(stats: Stats) -> bool:

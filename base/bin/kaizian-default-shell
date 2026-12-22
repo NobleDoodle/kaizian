@@ -4,7 +4,7 @@
 # kaizian:args=[fish|zsh|bash]
 # kaizian:examples=kaizian default shell | kaizian default shell fish | kaizian default shell zsh
 
-# Kaizian's own command (upstream has no shell choice: its setup is bash's). Fish and zsh get
+# Fish and zsh get
 # Kaizian's setup for them (/usr/share/kaizian/profile): Kaizian's environment, mise, the
 # starship prompt, zoxide, fzf and the same aliases as bash. Changing the login shell and
 # installing a shell need your password, so without a terminal this reopens itself in one.

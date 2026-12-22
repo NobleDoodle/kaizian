@@ -29,16 +29,18 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   Stats,
   UsageRow,
   base_record,
+  billed_by,
   cached_scan,
   claude_code_owner,
   emit,
+  load_index,
   obj,
   opencode_db,
   pi_session_roots,
@@ -458,13 +460,6 @@ def unified_signature(session_dir, config_path):
   ]
 
 
-def load_index(path):
-  data = read_json(path)
-  if data.get("version") == INDEX_VERSION and isinstance(data.get("files"), dict):
-    return data["files"]
-  return {}
-
-
 def harness_sources():
   return scan_sources()
 
@@ -496,7 +491,7 @@ def harness_rows(owner, index_file=False):
       warn(f"session index unavailable ({exc})")
       index_file = None
   save_dir, prefix = session_logging()
-  previous = load_index(index_file) if index_file else {}
+  previous = load_index(index_file, INDEX_VERSION) if index_file else {}
   current = {}
   complete = True
   rows = []
@@ -618,8 +613,7 @@ def tier_label():
 # pi, omp, and opencode name the provider alike. Exact match: opencode
 # provider ids are free-form, and a custom gateway named like Mistral is not
 # Mistral's API.
-def billed_here(provider, model, entry):
-  return provider == PROVIDER
+billed_here = billed_by(PROVIDER)
 
 
 def add_harness_rows(stats):

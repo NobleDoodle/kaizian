@@ -130,7 +130,7 @@ esac
 
 # Sample the first frame only. Without the selector a video background makes
 # ImageMagick decode the whole file and emit one value per frame, and the match
-# below then fails into the fallback colour. Let JPEG decode at about canvas size
+# below then fails into the fallback color. Let JPEG decode at about canvas size
 # and box-scale to the canvas, so a 6K or 8K photo fits the limit without a
 # second full-size resize buffer. Do not let an oversized image spill its pixel
 # cache into a memory map or /tmp (a tmpfs on Kaizian); fall back to the
@@ -141,7 +141,7 @@ esac
 # (dark ink beside bright paper) into a false mid-tone that looks readable on
 # paper but buries glyphs in the live bar, while coprime dimensions keep fine
 # stripes from aliasing onto one phase. Lay a soft mist behind the strip if
-# neither theme colour can hold 2.2:1 across 90% of the strip (severe glare or
+# neither theme color can hold 2.2:1 across 90% of the strip (severe glare or
 # stipple), or if the strip is broadly low-contrast (under 3.2:1 on the worst
 # 10% and under WCAG AA 4.5:1 across half the bar).
 #
@@ -149,9 +149,9 @@ esac
 # widget (stars under the clock). With --spans (start-end fractions along the
 # bar, comma separated) each stretch that holds widgets is checked on its own
 # too, in windows about a clock wide, for speckle: samples where the chosen
-# colour falls under 2.3:1 that have readable wallpaper both beside and above or
+# color falls under 2.3:1 that have readable wallpaper both beside and above or
 # below them. Stars and bright photo detail are ragged that way and break up
-# glyphs; a flat block of colour or a smooth gradient is not, and text over
+# glyphs; a flat block of color or a smooth gradient is not, and text over
 # one stays legible at a low contrast, so those stay clear. Mist once speckle
 # makes up 3% of a window. A patch between the widgets counts for nothing.
 samples=$(MAGICK_MEMORY_LIMIT=512MiB \
@@ -186,7 +186,7 @@ result=$(awk -v fg="$text_color" -v bg="$background_color" -v spans="$widget_spa
   function rgb_luminance(r, g, b) {
     return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
   }
-  # Contrast of the chosen colour at a sample, by its place along and across the bar.
+  # Contrast of the chosen color at a sample, by its place along and across the bar.
   function text_cr(along, across, i) {
     i = major == "y" ? along * w + across + 1 : across * w + along + 1
     return best_color == bg ? bg_cr[i] : fg_cr[i]

@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # --------------------------------------------------------------------- themes
 #
@@ -125,7 +125,7 @@ themes_cmd() {
     bg-pick)
       local start="$HOME_DIR/Pictures"
       [[ -d $start ]] || start=$HOME_DIR
-      /usr/bin/python3 -I "$OMACONTROL_LIB/pick_image.py" "Add a wallpaper to this theme" "$start" 2>/dev/null || true ;;
+      /usr/bin/python3 -I "$KAIZIAN_SETTINGS_LIB/pick_image.py" "Add a wallpaper to this theme" "$start" 2>/dev/null || true ;;
     # Copies an image into this theme's own wallpaper folder (~/.config/kaizian/backgrounds/
     # <theme>, which the theme's wallpaper list and "next background" read) and sets it.
     bg-add)
@@ -144,7 +144,6 @@ themes_cmd() {
       [[ -e $dest ]] || cp -- "$2" "$dest" || die "could not copy the image"
       kaizian-theme-bg-set "$dest" >/dev/null 2>&1 || die "could not set the background" ;;
     # Opens this theme's own wallpaper folder in the file manager.
-    bg-folder) setsid -f kaizian-theme-bg-install >/dev/null 2>&1 ;;
     *) die "unknown theme action '$action'" ;;
   esac
 }

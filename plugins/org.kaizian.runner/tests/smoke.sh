@@ -10,20 +10,6 @@ bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
 echo "doctor"
 $cli doctor | sed 's/^/  /' || fail=1
 
-echo "ipc"
-[[ $($cli call system.healthPing '{}') == '{"ok":true,"data":null}' ]] && pass "system.healthPing round trip" || bad "system.healthPing round trip"
-[[ $($cli call foo.bar) == '{"ok":false,"error":"Unknown method foo.bar"}' ]] && pass "unknown methods are errors" || bad "unknown methods are errors"
-$cli call settings.getGeneralSettings | grep -q '"popToRootTimeout"' && pass "settings document loaded" || bad "settings document loaded"
-
-echo "root search (Phase 1)"
-search() { $cli call rootSearch.search "{\"query\":\"$1\"}"; }
-first() { search "$1" | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["data"][0]["rows"][0]["title"] if d["ok"] and d["data"] else "")'; }
-[[ $(first nightlight) =~ ^Nightlight(\ On|\ Off)?$ ]] && pass "menu items are searchable (nightlight)" || bad "menu items are searchable (nightlight)"
-[[ $(first "") != "" ]] && pass "empty root has sections" || bad "empty root has sections"
-search zzzz-no-match | grep -q '"id":"fallback-commands"' && pass "fallback section for unmatched queries" || bad "fallback section for unmatched queries"
-count=$($cli call system.info | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["data"]["candidates"])')
-(( count > 300 )) && pass "$count candidates (apps + Kaizian menu)" || bad "only $count candidates"
-
 echo "toggle latency (show -> layer mapped, hide -> unmapped; budget 100 ms)"
 sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
 events=$(mktemp)

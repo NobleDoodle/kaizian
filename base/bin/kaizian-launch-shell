@@ -77,7 +77,7 @@ trap stop HUP INT TERM
 # The startup cover, up until the shell has loaded and reveals the desktop: a
 # small instance of its own, with the shell's settings, which fades out when the
 # shell says, after 10 seconds at the latest (shell/startup-cover.qml). Only for
-# a session's first shell: the shell's intro marks the session as started
+# a session's first shell: the shell marks the session as started
 # (kaizian-theme-bg-boot-intro), and a restart has no startup to cover. Started
 # once: a shell relaunched before that mark reports to it in the same way, and
 # one relaunched after it leaves the cover to its 10 seconds.

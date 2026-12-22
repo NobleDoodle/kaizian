@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck shell=bash
+# shellcheck shell=bash disable=SC2034 # sets variables install.sh reads
 # Kaizian installer TUI: centered screens with the KAIZIAN wordmark on top.
 #
 # Active when a terminal is reachable at /dev/tty (the ISO's tty1), off for

@@ -22,7 +22,7 @@ DesignBase {
     id: still
     anchors.fill: parent
     lock: lock
-    clip: lock.clipPath
+    path: lock.clipPath
   }
 
   MouseArea {

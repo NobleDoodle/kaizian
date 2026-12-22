@@ -47,15 +47,16 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   HttpError,
   LimitsCache,
   Stats,
   account_key,
   base_record,
+  billed_by,
   cache_root,
   cached_scan,
   config_home,
@@ -480,8 +481,7 @@ def scan_native_muse_sessions(stats, indexed=frozenset()):
 PROVIDERS = ("meta", "muse-code")
 
 
-def billed_here(provider, model, entry):
-  return provider in PROVIDERS
+billed_here = billed_by(*PROVIDERS)
 
 
 def scan_shared_stores(stats):

@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
-import "Strings.js" as Strings
 
 Item {
   id: base
@@ -13,7 +12,6 @@ Item {
   property string avatarPath: ""
   property int avatarVersion: 0
   property bool fingerprintConfigured: false
-  property bool faceConfigured: false
   property bool fido2Configured: false
   property bool fido2Active: false
   // True only while pam_u2f has an assertion open. The field is inert then,
@@ -70,7 +68,7 @@ Item {
 
   // Previous, play or pause, and next for whatever is playing, with its
   // title, off unless the owner turned it on (Settings > Screen and power >
-  // Media controls). Every design gets the strip from here, top centre. A
+  // Media controls). Every design gets the strip from here, top center. A
   // design that draws controls of its own turns the strip off with
   // showMediaStrip and calls mediaAct(); one with something of its own at the
   // top moves it down with mediaStripAtBottom.
@@ -124,7 +122,6 @@ Item {
   signal passwordTextEdited(string password)
   signal clearFailureRequested()
   signal wakeRequested()
-  signal faceRequested()
   signal fido2Requested()
   signal passwordRequested()
   signal submitFido2Pin(string pin)
@@ -189,7 +186,7 @@ Item {
   property bool snapshotBare: false
   // The explorer sets this for a boot snapshot when "Clock on boot screen" is
   // Hide. A snapshot is a still image shown on later boots, so a clock in it
-  // stays at the time of the grab (issue #74); hideTime is the one switch
+  // stays at the time of the grab; hideTime is the one switch
   // designs read to leave their time, date and day-bound parts out of it.
   property bool snapshotHideClock: false
   readonly property bool hideTime: snapshotMode && snapshotHideClock
@@ -495,18 +492,19 @@ Item {
   // design asks for, and the dim shift is added to the design's own.
   property real wallpaperBlur: -1
   property real wallpaperDim: 0
-  // The lock screen's language (see Strings.js), set by the service from the
-  // system locale or the Language setting. tr() gives a design's own text in
-  // it, date() and clock() write month and day names in it.
-  property string language: "en"
+  // The lock screen's text in Kaizian's language (LockStrings.qml), set by
+  // the host. tr() gives a design's own text in it, date() and clock() write
+  // month and day names in it; language is its code (da, pt-BR, ...).
+  property var strings: null
+  readonly property string language: strings ? strings.language : "en"
   // Set from Settings > Password field; PasswordField reads them. A design
   // that draws its own field can read them too.
   property bool showLayoutBadge: true
   property bool showCapsBadge: true
   property bool allowPasswordToggle: true
   property bool showAuthIcons: true
-  readonly property var dateLocale: Qt.locale(Strings.localeName(language))
-  function tr(text) { return Strings.tr(language, text) }
+  readonly property var dateLocale: Qt.locale(strings ? strings.formatLocale : "en-US")
+  function tr(text) { return strings ? strings.tr(text) : String(text === undefined || text === null ? "" : text) }
   // date() and clock() render empty in a snapshot with the clock hidden (see
   // hideTime); a date passed in explicitly still shows.
   function date(spec, when) {
@@ -558,7 +556,7 @@ Item {
   }
 
   // A deeper shade of a theme color for a backdrop. Dark themes take the full
-  // factor; a light theme only dips a little, or it turns to muddy grey.
+  // factor; a light theme only dips a little, or it turns to muddy gray.
   function deepen(c, factor) {
     var light = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.5
     return Qt.darker(c, light ? 1 + (factor - 1) * 0.08 : factor)
@@ -580,9 +578,9 @@ Item {
   onFido2NeedsPinChanged: if (fido2NeedsPin && inputEnabled) Qt.callLater(forcePasswordFocus)
 
   // A suspend/resume cycle leaves the password field without item focus, and
-  // nothing here used to claim it back: inputEnabled stays true for the whole
-  // lock, so onInputEnabledChanged never fires, and Component.onCompleted ran
-  // long before. The lock screen then ignores the keyboard until the user
+  // nothing else claims it back: inputEnabled stays true for the whole lock,
+  // so onInputEnabledChanged never fires, and Component.onCompleted ran long
+  // before. Without this the lock screen ignores the keyboard until the user
   // clicks, or moves the pointer onto another output whose surface kept its
   // focus.
   //

@@ -17,7 +17,6 @@ Item {
   property string avatarPath: ""
   property int avatarVersion: 0
   property bool fingerprintConfigured: false
-  property bool faceConfigured: false
   property bool fido2Configured: false
   property bool fido2Active: false
   property bool fido2Authenticating: false
@@ -66,8 +65,8 @@ Item {
   // of it, taken once it has settled and again whenever something it says
   // changes -- a typed character, a failed attempt, the minute on the clock.
   property bool holdStill: false
-  // The design's language, see Strings.js.
-  property string language: "en"
+  // The lock screen's text in Kaizian's language (LockStrings.qml).
+  property var strings: null
   // The account's full name, see DesignBase.displayName.
   property string fullName: ""
   // What the password field shows beside the text.
@@ -83,7 +82,6 @@ Item {
   signal passwordTextEdited(string password)
   signal clearFailureRequested()
   signal wakeRequested()
-  signal faceRequested()
   signal fido2Requested()
   signal passwordRequested()
   signal submitFido2Pin(string pin)
@@ -96,7 +94,7 @@ Item {
   readonly property bool isUserDesign: design && design.path ? true : false
   readonly property string userLocalPath: isUserDesign ? decodeURIComponent(String(design.path).replace(/^file:\/\//, "")) : ""
   property Item userItem: null
-  readonly property Item item: userItem !== null ? userItem : loader.item
+  readonly property Item item: userItem !== null ? userItem : loader.item as Item
   readonly property bool ready: item !== null
   property string loadError: ""
   // A broken design must never leave a locked screen without a password
@@ -124,7 +122,7 @@ Item {
   onWindowActiveChanged: if (windowActive && inputEnabled) Qt.callLater(forcePasswordFocus)
   // The window stays active through a blank and a resume, so the claim above
   // never fires there. The end of the wake grace is the other moment the
-  // field comes back to life: claim it then as well (#85).
+  // field comes back to life: claim it then as well.
   onInputBlockedChanged: if (!inputBlocked && inputEnabled) Qt.callLater(forcePasswordFocus)
 
   onDesignIdChanged: designFallback = false
@@ -135,7 +133,6 @@ Item {
     it.avatarPath = Qt.binding(function() { return host.avatarPath })
     it.avatarVersion = Qt.binding(function() { return host.avatarVersion })
     it.fingerprintConfigured = Qt.binding(function() { return host.fingerprintConfigured })
-    it.faceConfigured = Qt.binding(function() { return host.faceConfigured })
     it.fido2Configured = Qt.binding(function() { return host.fido2Configured })
     it.fido2Active = Qt.binding(function() { return host.fido2Active })
     it.fido2Authenticating = Qt.binding(function() { return host.fido2Authenticating })
@@ -166,7 +163,7 @@ Item {
     if (it.twelveHour !== undefined) it.twelveHour = Qt.binding(function() { return host.twelveHour })
     if (it.wallpaperBlur !== undefined) it.wallpaperBlur = Qt.binding(function() { return host.wallpaperBlur })
     if (it.wallpaperDim !== undefined) it.wallpaperDim = Qt.binding(function() { return host.wallpaperDim })
-    if (it.language !== undefined) it.language = Qt.binding(function() { return host.language })
+    if (it.strings !== undefined) it.strings = Qt.binding(function() { return host.strings })
     if (it.fullName !== undefined) it.fullName = Qt.binding(function() { return host.fullName })
     if (it.showLayoutBadge !== undefined) it.showLayoutBadge = Qt.binding(function() { return host.showLayoutBadge })
     if (it.showCapsBadge !== undefined) it.showCapsBadge = Qt.binding(function() { return host.showCapsBadge })
@@ -275,11 +272,17 @@ Item {
     function onWallpaperDimChanged() { host.regrab() }
     function onBackgroundVersionChanged() { host.restill() }
     function onAvatarVersionChanged() { host.regrab() }
-    function onLanguageChanged() { host.regrab() }
+    function onStringsChanged() { host.regrab() }
     function onShowLayoutBadgeChanged() { host.regrab() }
     function onShowCapsBadgeChanged() { host.regrab() }
     function onAllowPasswordToggleChanged() { host.regrab() }
     function onShowAuthIconsChanged() { host.regrab() }
+  }
+  // A language switch changes the text, not the strings object.
+  Connections {
+    target: host.strings
+    ignoreUnknownSignals: true
+    function onLookupChanged() { host.regrab() }
   }
 
   // A design file of the user's own: read as a plain file (a link to one is
@@ -330,7 +333,6 @@ Item {
     function onClearFailureRequested() { host.clearFailureRequested() }
     function onWakeRequested() { host.wakeRequested() }
     function onUnlockFinished() { host.unlockFinished() }
-    function onFaceRequested() { host.faceRequested() }
     function onFido2Requested() { host.fido2Requested() }
     function onPasswordRequested() { host.passwordRequested() }
     function onSubmitFido2Pin(pin) { host.submitFido2Pin(pin) }

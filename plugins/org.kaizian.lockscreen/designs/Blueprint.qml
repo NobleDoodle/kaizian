@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// Blueprint: a drafting sheet in the theme's colours. Grid paper, the time
+// Blueprint: a drafting sheet in the theme's colors. Grid paper, the time
 // as an outlined drawing with its dimensions called out, a title block in
 // the corner with the host, the user and the date, and the sign-in boxed as
 // a detail. Nothing moves; a wrong password stamps the sheet REJECTED.
@@ -50,7 +50,7 @@ DesignBase {
       ctx.strokeRect(28.5, 28.5, width - 57, height - 57)
       ctx.lineWidth = 1
       ctx.strokeRect(36.5, 36.5, width - 73, height - 73)
-      // Fold marks at the centre of each edge.
+      // Fold marks at the center of each edge.
       ctx.strokeStyle = lock.withAlpha(lock.ink, 0.5)
       ctx.beginPath()
       ctx.moveTo(width / 2, 28); ctx.lineTo(width / 2, 48)
@@ -134,7 +134,7 @@ DesignBase {
         ctx.rotate(-Math.PI / 2)
         ctx.fillText(Math.round(h) + " px", 0, 0)
         ctx.restore()
-        // Centre marks and a datum.
+        // Center marks and a datum.
         ctx.strokeStyle = lock.withAlpha(c, 0.55)
         ctx.setLineDash([6, 5])
         ctx.beginPath()

@@ -240,7 +240,7 @@ Your config files are never parsed and rewritten, since that is how a settings
 app eats someone's setup. Instead:
 
 - **Hyprland settings** are applied live with `hyprctl eval` and written to a
-  file of its own, `~/.config/hypr/omacontrol.lua`, loaded last from a single
+  file of its own, `~/.config/hypr/kaizian-settings.lua`, loaded last from a single
   `require` line appended to your `hyprland.lua`. Your own files keep saying
   exactly what you wrote.
 - **Keybindings** live in a marked block in `bindings.lua`. Everything outside
@@ -254,7 +254,7 @@ there is something to *do* they hand off to the command that owns it — the sam
 a snapshot. That is why those pages cannot disagree with the bar.
 
 Before the first write to any file you could have written yourself, a copy is
-kept beside it as `<file>.omacontrol.bak`. Every write is checked in the
+kept beside it as `<file>.kaizian-settings.bak`. Every write is checked in the
 format's own terms, with `herdr config check`, by compiling the Lua, or by
 applying the tmux option, and rolled back if it fails.
 

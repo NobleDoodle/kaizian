@@ -90,7 +90,7 @@ done
 if [[ -z $url ]]; then
   interactive ||
     fail "a git URL is required (e.g. kaizian plugin add https://github.com/acme/kaizian-weather.git)"
-  url=$(gum input --prompt "$(kaizian-i18n plugin.gitUrlPrompt)") || fail "cancelled"
+  url=$(gum input --prompt "$(kaizian-i18n plugin.gitUrlPrompt)") || fail "canceled"
   [[ -n $url ]] || fail "a git URL is required"
 fi
 

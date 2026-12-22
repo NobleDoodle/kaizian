@@ -7,8 +7,6 @@ import qs.Commons
 import qs.Commons as Commons
 import "Designs.js" as Designs
 import "DisplayPower.js" as DisplayPower
-import "Bridge.js" as Bridge
-import "designs/Strings.js" as Strings
 import "designs/Bounded.js" as Bounded
 import "designs" as Parts
 
@@ -19,20 +17,18 @@ Item {
   property var manifest: null
   property string kaizianPath: ""
 
-  LocalSettings { id: localSettings; pluginId: root.pluginId }
-  readonly property var settingsConfig: shell && shell.shellConfig
-    ? shell.shellConfig : localSettings.config
+  // This plugin's entry in shell.json's plugins[], which the shell keeps
+  // current (pluginConfig); every setting below is read from it and written
+  // back whole through updateEntryInline (writeEntry).
+  readonly property var settingsEntry: shell && shell.pluginConfig && typeof shell.pluginConfig === "object"
+    ? shell.pluginConfig : ({})
 
   // selected design lives on this plugin's entry in shell.json
   readonly property string pluginId: manifest && manifest.id ? String(manifest.id) : "org.kaizian.lockscreen"
   property string designOverride: ""
   readonly property string configuredDesignId: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.design) return String(entry.design)
-    }
+    var entry = root.settingsEntry
+    if (entry.design) return String(entry.design)
     return Designs.DEFAULT_ID
   }
   readonly property string designId: designOverride.length > 0 ? designOverride : configuredDesignId
@@ -54,12 +50,8 @@ Item {
   // monitors get the companion screen.
   property string inputMonitorOverride: ""
   readonly property string configuredInputMonitor: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.inputMonitor) return String(entry.inputMonitor)
-    }
+    var entry = root.settingsEntry
+    if (entry.inputMonitor) return String(entry.inputMonitor)
     return "all"
   }
   readonly property string inputMonitor: inputMonitorOverride.length > 0 ? inputMonitorOverride : configuredInputMonitor
@@ -72,22 +64,14 @@ Item {
   property string unlockOverride: ""
   property int unlockDurationOverride: -1
   readonly property string configuredUnlock: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.unlock) return String(entry.unlock)
-    }
+    var entry = root.settingsEntry
+    if (entry.unlock) return String(entry.unlock)
     return "none"
   }
   readonly property int configuredUnlockDuration: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.unlockMs !== undefined)
-        return Math.max(0, Math.min(2000, Number(entry.unlockMs) || 0))
-    }
+    var entry = root.settingsEntry
+    if (entry.unlockMs !== undefined)
+      return Math.max(0, Math.min(2000, Number(entry.unlockMs) || 0))
     return defaultUnlockDuration
   }
   readonly property string unlockAnimation: {
@@ -104,13 +88,9 @@ Item {
   readonly property int defaultBlankDelay: 5000
   property int blankDelayOverride: -1
   readonly property int configuredBlankDelay: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.blankMs !== undefined)
-        return Math.max(1000, Math.min(3600000, Number(entry.blankMs) || defaultBlankDelay))
-    }
+    var entry = root.settingsEntry
+    if (entry.blankMs !== undefined)
+      return Math.max(1000, Math.min(3600000, Number(entry.blankMs) || defaultBlankDelay))
     return defaultBlankDelay
   }
   readonly property int blankDelay: blankDelayOverride >= 0 ? blankDelayOverride : configuredBlankDelay
@@ -124,48 +104,12 @@ Item {
   readonly property int maxWakeGrace: 5000
   property int wakeGraceOverride: -1
   readonly property int configuredWakeGrace: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.wakeGraceMs !== undefined)
-        return Math.max(0, Math.min(maxWakeGrace, Number(entry.wakeGraceMs) || 0))
-    }
+    var entry = root.settingsEntry
+    if (entry.wakeGraceMs !== undefined)
+      return Math.max(0, Math.min(maxWakeGrace, Number(entry.wakeGraceMs) || 0))
     return defaultWakeGrace
   }
   readonly property int wakeInputGrace: wakeGraceOverride >= 0 ? wakeGraceOverride : configuredWakeGrace
-
-  // When face unlock starts scanning on its own. "wake" (the default) scans
-  // when a blanked or sleeping panel comes back -- a lid opened, a key
-  // pressed -- but not when the screen is locked while you are sitting in
-  // front of it, which would recognise you and unlock again. "always" scans
-  // as soon as the session locks, "off" leaves it to Enter on an empty field
-  // or the face button. Saved on the plugin entry as `faceStart`.
-  readonly property string defaultFaceStart: "wake"
-  readonly property var faceStartOptions: ["always", "wake", "off"]
-  property string faceStartOverride: ""
-  readonly property string configuredFaceStart: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.faceStart !== undefined) {
-        var value = String(entry.faceStart)
-        if (faceStartOptions.indexOf(value) !== -1) return value
-      }
-    }
-    return defaultFaceStart
-  }
-  readonly property string faceStart: faceStartOverride.length > 0 ? faceStartOverride : configuredFaceStart
-  // "wake" needs a moment that says somebody came back. A panel powering on
-  // is the clear one, but a screen that never blanks (the keep-lit option, or
-  // hardware the display-power helper cannot drive) has none -- so an
-  // interaction a while after the lock counts too. The delay keeps the lock
-  // you just asked for from scanning the face still sitting in front of it.
-  readonly property int faceWakeQuiet: 15000
-  readonly property int faceRoundGap: 10000
-  property real lockedAt: 0
-  property real lastFaceRound: 0
 
   // Sleep, restart and shut down from the lock screen. Off by default: a
   // locked machine anyone can reboot is a different trade than a locked
@@ -173,27 +117,17 @@ Item {
   // on the plugin entry as `powerActions`.
   property int powerActionsOverride: -1
   readonly property bool configuredPowerActions: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry.powerActions === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry.powerActions === true
   }
   readonly property bool powerActions: powerActionsOverride >= 0 ? powerActionsOverride === 1 : configuredPowerActions
 
-  // Kaizian's own commands, so a lock screen reboot is the reboot the menu
+  // Kaizian's own command, so a lock screen reboot is the reboot the menu
   // does. Nothing here runs without the setting on and a second click.
-  // Current Kaizian ships `kaizian-system <reboot|shutdown>`; the standalone
-  // kaizian-system-<action> scripts are only a fallback for older installs.
   function runPowerAction(action) {
     if (!powerActions) return false
     if (action === "suspend") Quickshell.execDetached(["systemctl", "suspend"])
-    else if (action === "reboot" || action === "shutdown")
-      Quickshell.execDetached(["bash", "-c",
-        "if command -v kaizian-system >/dev/null; then exec kaizian-system \"$1\"; else exec \"kaizian-system-$1\"; fi",
-        "bash", action])
+    else if (action === "reboot" || action === "shutdown") Quickshell.execDetached(["kaizian-system", action])
     else return false
     logEvent("power-action=" + action)
     return true
@@ -205,18 +139,13 @@ Item {
   // in shell.json.
   property int keepDisplayOnOverride: -1
   readonly property bool configuredKeepDisplayOn: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry.keepDisplayOn === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry.keepDisplayOn === true
   }
   readonly property bool keepDisplayOn: keepDisplayOnOverride >= 0 ? keepDisplayOnOverride === 1 : configuredKeepDisplayOn
 
   // Some monitors drop off the bus when DPMS turns them off (a lone DisplayPort
-  // panel on NVIDIA, issue #34). With no output left while the session lock is
+  // panel on NVIDIA). With no output left while the session lock is
   // held the shell dies, relaunches, recovers the stranded lock and blanks
   // again -- a loop for as long as the session stays locked. The blank leaves
   // a marker in the runtime dir that the wake removes, so a shell that starts
@@ -228,7 +157,7 @@ Item {
 
   // Opt-in HDMI workaround; Never still applies independently on every setup.
   readonly property bool displayBlankingSuppressed: keepDisplayOn || blankCrashed || DisplayPower.keepDisplaysOn(
-    root.settingsConfig, pluginId, Quickshell.screens)
+    root.settingsEntry, Quickshell.screens)
   onDisplayBlankingSuppressedChanged: {
     // The one-shot blank timer may already have fired while HDMI was present.
     // Start a fresh delay on disconnect (or when the option is turned off).
@@ -240,12 +169,8 @@ Item {
   // wants the initial back, an empty setting falls back to the usual dotfiles.
   property string avatarOverride: ""
   readonly property string configuredAvatar: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.avatar) return String(entry.avatar)
-    }
+    var entry = root.settingsEntry
+    if (entry.avatar) return String(entry.avatar)
     return ""
   }
   property string detectedAvatar: ""
@@ -265,12 +190,8 @@ Item {
   // it was cleared on purpose.
   property string videoOverride: ""
   readonly property string configuredVideo: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.video) return String(entry.video)
-    }
+    var entry = root.settingsEntry
+    if (entry.video) return String(entry.video)
     return ""
   }
   readonly property string videoSetting: videoOverride.length > 0 ? videoOverride : configuredVideo
@@ -278,12 +199,8 @@ Item {
 
   property string stingOverride: ""
   readonly property string configuredSting: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.sting) return String(entry.sting)
-    }
+    var entry = root.settingsEntry
+    if (entry.sting) return String(entry.sting)
     return ""
   }
   readonly property string stingSetting: stingOverride.length > 0 ? stingOverride : configuredSting
@@ -296,13 +213,9 @@ Item {
 
   property int stingVolumeOverride: -1
   readonly property int configuredStingVolume: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.stingVolume !== undefined)
-        return Math.max(0, Math.min(100, Number(entry.stingVolume) || 0))
-    }
+    var entry = root.settingsEntry
+    if (entry.stingVolume !== undefined)
+      return Math.max(0, Math.min(100, Number(entry.stingVolume) || 0))
     return 0
   }
   readonly property int stingVolume: stingVolumeOverride >= 0 ? stingVolumeOverride : configuredStingVolume
@@ -312,14 +225,10 @@ Item {
   // `clipSpeed` when it is not 1.
   property real clipSpeedOverride: -1
   readonly property real configuredClipSpeed: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.clipSpeed !== undefined) {
-        var v = Number(entry.clipSpeed)
-        if (isFinite(v) && v > 0) return Math.max(0.25, Math.min(4, v))
-      }
+    var entry = root.settingsEntry
+    if (entry.clipSpeed !== undefined) {
+      var v = Number(entry.clipSpeed)
+      if (isFinite(v) && v > 0) return Math.max(0.25, Math.min(4, v))
     }
     return 1
   }
@@ -345,13 +254,9 @@ Item {
   // 24-hour setup keeps the entry it always had.
   property int twelveHourOverride: -1
   readonly property bool configuredTwelveHour: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.clock12 !== undefined)
-        return entry.clock12 === true || String(entry.clock12) === "true"
-    }
+    var entry = root.settingsEntry
+    if (entry.clock12 !== undefined)
+      return entry.clock12 === true || String(entry.clock12) === "true"
     return false
   }
   readonly property bool twelveHour: twelveHourOverride >= 0 ? twelveHourOverride === 1 : configuredTwelveHour
@@ -377,15 +282,9 @@ Item {
   // the first setting saved, so it does not flip once there is one.
   property string openAsOverride: ""
   readonly property string configuredOpenAs: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (!entry || String(entry.id || "") !== pluginId) continue
-      if (entry.openAs === "panel" || entry.openAs === "full") return entry.openAs
-      return settingKeys(entry).length > 0 ? "full" : "panel"
-    }
-    return "panel"
+    var entry = root.settingsEntry
+    if (entry.openAs === "panel" || entry.openAs === "full") return entry.openAs
+    return settingKeys(entry).length > 0 ? "full" : "panel"
   }
   readonly property string openAs: openAsOverride.length > 0 ? openAsOverride : configuredOpenAs
 
@@ -408,15 +307,9 @@ Item {
   // plugin entry as `explorerZoom`.
   property int explorerZoomOverride: -1
   readonly property int configuredExplorerZoom: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (!entry || String(entry.id || "") !== pluginId) continue
-      var n = Math.round(Number(entry.explorerZoom))
-      return isFinite(n) && n > 0 ? Math.min(n, 4000) : 0
-    }
-    return 0
+    var entry = root.settingsEntry
+    var n = Math.round(Number(entry.explorerZoom))
+    return isFinite(n) && n > 0 ? Math.min(n, 4000) : 0
   }
   readonly property int explorerZoom: explorerZoomOverride >= 0 ? explorerZoomOverride : configuredExplorerZoom
 
@@ -437,13 +330,9 @@ Item {
   // the plugin entry as `tourSeen`, so it shows once per install.
   property int tourSeenOverride: -1
   readonly property bool configuredTourSeen: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.tourSeen !== undefined)
-        return entry.tourSeen === true || String(entry.tourSeen) === "true"
-    }
+    var entry = root.settingsEntry
+    if (entry.tourSeen !== undefined)
+      return entry.tourSeen === true || String(entry.tourSeen) === "true"
     return false
   }
   readonly property bool tourSeen: tourSeenOverride >= 0 ? tourSeenOverride === 1 : configuredTourSeen
@@ -466,13 +355,9 @@ Item {
   // the plugin entry as `awayReportOff` only when it is turned off.
   property int awayReportOverride: -1
   readonly property bool configuredAwayReport: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.awayReportOff !== undefined)
-        return !(entry.awayReportOff === true || String(entry.awayReportOff) === "true")
-    }
+    var entry = root.settingsEntry
+    if (entry.awayReportOff !== undefined)
+      return !(entry.awayReportOff === true || String(entry.awayReportOff) === "true")
     return true
   }
   readonly property bool awayReport: awayReportOverride >= 0 ? awayReportOverride === 1 : configuredAwayReport
@@ -496,13 +381,8 @@ Item {
   readonly property bool fingerprintInDark: !(fingerprintDarkOffOverride >= 0 ? fingerprintDarkOffOverride === 1 : configuredFingerprintDarkOff)
 
   function pluginFlag(name) {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry[name] === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry[name] === true
   }
 
   function setPluginFlag(name, value) {
@@ -570,7 +450,7 @@ Item {
     var count = times.length
     var last = new Date(times[count - 1])
     var today = new Date()
-    var locale = Qt.locale(Strings.localeName(language))
+    var locale = Qt.locale(lockStrings.formatLocale)
     var clock = last.toLocaleString(locale, twelveHour ? "h:mm AP" : "HH:mm")
     var when = last.toDateString() === today.toDateString() ? clock : last.toLocaleString(locale, "ddd") + " " + clock
     var summary = count === 1 ? t("1 failed attempt to unlock") : t("%1 failed attempts to unlock").arg(count)
@@ -584,13 +464,9 @@ Item {
   // one; ids of designs that no longer exist are kept and simply not shown.
   property var favoritesOverride: null
   readonly property var configuredFavorites: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && Array.isArray(entry.favorites))
-        return entry.favorites.map(function(id) { return String(id) })
-    }
+    var entry = root.settingsEntry
+    if (Array.isArray(entry.favorites))
+      return entry.favorites.map(function(id) { return String(id) })
     return []
   }
   readonly property var favorites: favoritesOverride !== null ? favoritesOverride : configuredFavorites
@@ -623,13 +499,8 @@ Item {
   property var fieldItemOverrides: ({})
   function fieldItemHidden(key) {
     if (fieldItemOverrides[key] !== undefined) return fieldItemOverrides[key]
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry[key] === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry[key] === true
   }
   readonly property bool showLayoutBadge: !fieldItemHidden("hideLayoutBadge")
   readonly property bool showCapsBadge: !fieldItemHidden("hideCapsBadge")
@@ -654,40 +525,11 @@ Item {
     return true
   }
 
-  // The lock screen's language: the system's (LANG, through Qt.locale()) when
-  // Strings.js has it, English otherwise, or one picked in Settings. Saved on
-  // the plugin entry as `language` only once it is picked.
-  readonly property var languages: Strings.LANGUAGES
-  readonly property string systemLanguage: Strings.fromLocale(Qt.locale().name)
-  property string languageOverride: ""
-  readonly property string configuredLanguage: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.language !== undefined && Strings.known(String(entry.language)))
-        return String(entry.language)
-    }
-    return "auto"
-  }
-  readonly property string languageSetting: languageOverride.length > 0 ? languageOverride : configuredLanguage
-  readonly property string language: languageSetting === "auto" ? systemLanguage : languageSetting
-  function t(text) { return Strings.tr(language, text) }
-
-  function setLanguage(value) {
-    var text = String(value === undefined ? "" : value).trim().toLowerCase()
-    if (text !== "auto") text = text === "no" || text === "nn" ? "nb" : text
-    if (text !== "auto" && !Strings.known(text)) return false
-    languageOverride = text
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (text === "auto") delete current.language
-      else current.language = text
-      writeEntry(current)
-    }
-    logEvent("language=" + text)
-    return true
-  }
+  // The lock screen's language is Kaizian's (LockStrings.qml): designs read
+  // it as lock.language, and t() gives the service's own text in it.
+  LockStrings { id: lockStrings }
+  readonly property string language: lockStrings.language
+  function t(text) { return lockStrings.tr(text) }
 
   // Reduce motion: off, on, or only while on battery. Size: how much larger
   // than the design drew itself the lock screen is shown. Both are applied by
@@ -698,23 +540,15 @@ Item {
   property string reduceMotionOverride: ""
   property real uiScaleOverride: 0
   readonly property string configuredReduceMotion: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && reduceMotionOptions.indexOf(String(entry.reduceMotion)) !== -1)
-        return String(entry.reduceMotion)
-    }
+    var entry = root.settingsEntry
+    if (reduceMotionOptions.indexOf(String(entry.reduceMotion)) !== -1)
+      return String(entry.reduceMotion)
     return "off"
   }
   readonly property real configuredUiScale: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && uiScaleOptions.indexOf(Number(entry.uiScale)) !== -1)
-        return Number(entry.uiScale)
-    }
+    var entry = root.settingsEntry
+    if (uiScaleOptions.indexOf(Number(entry.uiScale)) !== -1)
+      return Number(entry.uiScale)
     return 1
   }
   readonly property string reduceMotion: reduceMotionOverride.length > 0 ? reduceMotionOverride : configuredReduceMotion
@@ -776,13 +610,9 @@ Item {
   property string wallpaperBlurOverride: ""
   property string wallpaperDimOverride: ""
   function configuredWallpaperOption(key, options) {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && options[String(entry[key])] !== undefined)
-        return String(entry[key])
-    }
+    var entry = root.settingsEntry
+    if (options[String(entry[key])] !== undefined)
+      return String(entry[key])
     return "design"
   }
   readonly property string wallpaperBlur: wallpaperBlurOverride.length > 0 ? wallpaperBlurOverride
@@ -814,13 +644,9 @@ Item {
   // touches this keeps the entry it always had.
   property int fido2EnabledOverride: -1
   readonly property bool configuredFido2Enabled: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.fido2Off !== undefined)
-        return !(entry.fido2Off === true || String(entry.fido2Off) === "true")
-    }
+    var entry = root.settingsEntry
+    if (entry.fido2Off !== undefined)
+      return !(entry.fido2Off === true || String(entry.fido2Off) === "true")
     return true
   }
   readonly property bool fido2Enabled: fido2EnabledOverride >= 0 ? fido2EnabledOverride === 1 : configuredFido2Enabled
@@ -856,20 +682,14 @@ Item {
   }
 
   function pluginEntry() {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++)
-      if (list[i] && String(list[i].id || "") === pluginId) return Util.cloneJson(list[i])
-    return {}
+    return Util.cloneJson(root.settingsEntry)
   }
 
   // Every setting is saved read-modify-write on this plugin's entry, and the
-  // host replaces the entry with what it is handed. The write-through copy in
-  // LocalSettings is what keeps two changes made back to back from clobbering
-  // each other while the file watcher catches up.
+  // shell replaces the entry with what it is handed and updates pluginConfig
+  // before it returns, so two changes made back to back both land.
   function writeEntry(entry) {
     if (entry.openAs === undefined) entry.openAs = root.openAs
-    localSettings.remember(entry)
     saveSettingsBackup(entry)
     return shell.updateEntryInline(pluginId, entry)
   }
@@ -1018,13 +838,8 @@ Item {
   // `mediaControls`, and only on the screen the password goes in.
   property int mediaControlsOverride: -1
   readonly property bool configuredMediaControls: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry.mediaControls === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry.mediaControls === true
   }
   readonly property bool mediaControls: mediaControlsOverride >= 0 ? mediaControlsOverride === 1 : configuredMediaControls
 
@@ -1052,28 +867,17 @@ Item {
   // map stays when it is turned off, so turning it on again finds it.
   property int followThemeOverride: -1
   readonly property bool configuredFollowTheme: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry.followTheme === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry.followTheme === true
   }
   readonly property bool followTheme: followThemeOverride >= 0 ? followThemeOverride === 1 : configuredFollowTheme
   // The entry may load after the theme name did; the check runs again then.
   onConfiguredFollowThemeChanged: followThemeDesign()
   property var themeDesignsOverride: null
   readonly property var configuredThemeDesigns: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (!entry || String(entry.id || "") !== pluginId) continue
-      var map = entry.themeDesigns
-      return map && typeof map === "object" && !Array.isArray(map) ? map : {}
-    }
-    return {}
+    var entry = root.settingsEntry
+    var map = entry.themeDesigns
+    return map && typeof map === "object" && !Array.isArray(map) ? map : {}
   }
   readonly property var themeDesigns: themeDesignsOverride ? themeDesignsOverride : configuredThemeDesigns
 
@@ -1121,13 +925,9 @@ Item {
   // length capped so a corner note stays one.
   property var ownerMessageOverride: null
   readonly property string configuredOwnerMessage: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      // The same cap as setOwnerMessage: the file can say anything.
-      if (entry && String(entry.id || "") === pluginId && entry.ownerMessage !== undefined) return String(entry.ownerMessage).substring(0, 120)
-    }
+    var entry = root.settingsEntry
+    // The same cap as setOwnerMessage: the file can say anything.
+    if (entry.ownerMessage !== undefined) return String(entry.ownerMessage).substring(0, 120)
     return ""
   }
   readonly property string ownerMessage: ownerMessageOverride !== null ? ownerMessageOverride : configuredOwnerMessage
@@ -1156,24 +956,16 @@ Item {
   readonly property var rotateDesignsOptions: ["off", "lock", "day"]
   property string rotateDesignsOverride: ""
   readonly property string configuredRotateDesigns: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && (entry.rotateDesigns === "lock" || entry.rotateDesigns === "day"))
-        return entry.rotateDesigns
-    }
+    var entry = root.settingsEntry
+    if ((entry.rotateDesigns === "lock" || entry.rotateDesigns === "day"))
+      return entry.rotateDesigns
     return "off"
   }
   readonly property string rotateDesigns: rotateDesignsOverride.length > 0 ? rotateDesignsOverride : configuredRotateDesigns
   property string rotatedOnOverride: ""
   readonly property string configuredRotatedOn: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.rotatedOn) return String(entry.rotatedOn)
-    }
+    var entry = root.settingsEntry
+    if (entry.rotatedOn) return String(entry.rotatedOn)
     return ""
   }
   readonly property string rotatedOn: rotatedOnOverride.length > 0 ? rotatedOnOverride : configuredRotatedOn
@@ -1231,22 +1023,6 @@ Item {
     return true
   }
 
-  function setFaceStart(value) {
-    var text = String(value === undefined ? "" : value).trim().toLowerCase()
-    if (faceStartOptions.indexOf(text) === -1) return false
-
-    faceStartOverride = text
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (text === defaultFaceStart) delete current.faceStart
-      else current.faceStart = text
-      writeEntry(current)
-    }
-    logEvent("face-start=" + text)
-    if (text === "off") stopFace()
-    return true
-  }
-
   function setWakeGrace(ms) {
     var text = String(ms === undefined ? "" : ms).trim()
     var value = Math.round(Number(text))
@@ -1299,8 +1075,11 @@ Item {
   property string previewFailure: ""
   property bool previewUnlocking: false
   Timer { id: previewFailureTimer; interval: 2500; onTriggered: root.previewFailure = "" }
+  function clearPreviewFailureSoon() { previewFailureTimer.restart() }
 
   // Runs the unlock animation on the preview so it can be seen without locking.
+  function startPreviewUnlock() { previewUnlockTimer.restart() }
+  function stopPreviewUnlock() { previewUnlockTimer.stop() }
   Timer {
     id: previewUnlockTimer
     interval: Math.max(1, root.unlockDuration + 80)
@@ -1347,7 +1126,7 @@ Item {
   // A timestamped backup copy left in ~/.config/kaizian/plugins/ is found as a
   // second plugin with this same id, and which of the two the shell loads is
   // not something either copy decides. It costs an afternoon to work out from
-  // the symptoms, so say it plainly at startup (issue #29).
+  // the symptoms, so say it plainly at startup.
   property var shadowingDirs: []
 
   Process {
@@ -1373,17 +1152,18 @@ Item {
     }
   }
 
-  // Another enabled plugin that also replaces kaizian.lock registers the same
-  // `lock` IPC target. Whichever loads first keeps it, so `kaizian-shell lock
-  // explore` answers "Function not found" and nothing in the shell says why
-  // (issue #41). Ask the shell which plugins are on and name the other one.
+  // A third-party lock screen made to replace Kaizian's lock (clonedFrom
+  // kaizian.lock) registers the same `lock` IPC target. Whichever loads first
+  // keeps it, so `kaizian-shell lock explore` answers "Function not found" and
+  // nothing in the shell says why. Ask the shell which plugins are on and name
+  // the other one.
   property var rivalLockPlugins: []
   property bool rivalLockNotified: false
 
   Timer {
     id: rivalLockCheckTimer
-    // After the shell has settled; right after a reload it may still list the
-    // stock lock being swapped out.
+    // After the shell has settled; right after a reload it may still list
+    // plugins being swapped out.
     interval: 5000
     onTriggered: if (!rivalLockProc.running) rivalLockProc.running = true
   }
@@ -1416,7 +1196,7 @@ Item {
   // in a terminal the user can see: apt asks for the password there, and
   // the doctor's report stays on screen until a key is pressed. Only the
   // packages the plugin itself uses can be asked for.
-  readonly property var installablePackages: ["qt6-multimedia", "qt6-imageformats"]
+  readonly property var installablePackages: ["qml6-module-qtmultimedia", "qt6-image-formats-plugins"]
   readonly property string doctorPath: pluginDir + "/extras/doctor.sh"
 
   function shellQuote(text) { return "'" + String(text).replace(/'/g, "'\\''") + "'" }
@@ -1439,7 +1219,7 @@ Item {
   function openInTerminal(command, fallback) {
     if (terminalProc.running) return false
     terminalFallback = fallback || command
-    terminalProc.command = Bounded.run(["bash", "-c", "count() { hyprctl clients -j 2>/dev/null | jq '[.[] | select(.class == \"org.kaizian.terminal\")] | length' 2>/dev/null; }; launch() { setsid -f kaizian-launch-floating-terminal-with-presentation \"$1\" >/dev/null 2>&1; }; if ! command -v hyprctl >/dev/null || ! command -v jq >/dev/null; then launch \"$1\"; exit 0; fi; before=$(count); before=${before:-0}; launch \"$1\"; for _ in $(seq 24); do sleep 0.25; now=$(count); (( ${now:-0} > before )) && exit 0; done; exit 1", "bash", command], { deadline: 30 })
+    terminalProc.command = Bounded.run(["bash", root.libDir + "/open-in-terminal.sh", command], { deadline: 30 })
     terminalProc.running = true
     return true
   }
@@ -1447,10 +1227,8 @@ Item {
   function installPackages(names) {
     var list = (names || []).map(String).filter(function(n) { return installablePackages.indexOf(n) !== -1 })
     if (list.length === 0) return false
-    var debian = { "qt6-multimedia": "qml6-module-qtmultimedia", "qt6-imageformats": "qt6-image-formats-plugins" }
-    var pkgs = list.map(function(n) { return debian[n] || n })
-    openInTerminal("sudo apt install " + pkgs.join(" ") + " && kaizian restart shell",
-                   "sudo apt install " + pkgs.join(" ") + " && kaizian restart shell")
+    var command = "kaizian-pkg-add " + list.join(" ") + " && kaizian restart shell"
+    openInTerminal(command, command)
     logEvent("install " + list.join(" "))
     return true
   }
@@ -1476,25 +1254,28 @@ Item {
   }
 
   function runDoctor() {
-    openInTerminal("bash " + shellQuote(doctorPath), "bash " + shellQuote(doctorPath))
+    if (!openInTerminal("bash " + shellQuote(doctorPath), "bash " + shellQuote(doctorPath))) return false
     logEvent("doctor")
     return true
   }
 
-  readonly property string checkFaceAuthPath: pluginDir + "/check-face-auth.sh"
   readonly property string checkFido2AuthPath: pluginDir + "/check-fido2-auth.sh"
 
-  // The app launcher entry and the Kaizian menu entry (Style -> Lock Screen).
-  // A plugin cannot run anything when it is installed, so they are opt-in:
-  // the Settings tab's "Kaizian menu" row and `kaizian-shell lock setMenuEntry`
-  // run extras/install.sh, which also takes them out again.
-  readonly property string menuInstallPath: pluginDir + "/extras/install.sh"
   // The lock in the bar (BarWidget.qml), a custom module in the bar layout
   // of shell.json put there by extras/bar-icon.sh: the Settings tab's "Bar
   // icon" row and `kaizian-shell lock setBarIcon on`. Whether it is there is
   // read off the file, which the shell rewrites when the layout changes.
   readonly property string barIconPath: pluginDir + "/extras/bar-icon.sh"
-  readonly property bool barIconShown: localSettings.barHasWidget
+  readonly property bool barIconShown: {
+    var layout = shell && shell.barConfig && shell.barConfig.layout ? shell.barConfig.layout : null
+    var sections = ["left", "center", "right"]
+    for (var s = 0; layout && s < sections.length; s++) {
+      var items = Array.isArray(layout[sections[s]]) ? layout[sections[s]] : []
+      for (var i = 0; i < items.length; i++)
+        if (items[i] && String(items[i].id || "") === "lockscreen") return true
+    }
+    return false
+  }
 
   function setBarIcon(v) {
     var on = v === true || v === 1 || v === "true" || v === "on" || v === "1"
@@ -1507,1426 +1288,102 @@ Item {
 
   Process {
     id: barIconApplyProc
-    onExited: localSettings.reload()
   }
 
   // Every embedded script that writes a file of the user's sources this first
   // (it arrives as the script's $0): an owner-checked, symlink-free directory
   // chain under $HOME and atomic replacement from inside the target directory.
   readonly property string safePathsLib: pluginDir + "/extras/safe-paths.sh"
-  property bool menuEntryInstalled: false
-
-  function refreshMenuEntry() {
-    if (!menuEntryStatusProc.running) menuEntryStatusProc.running = true
-  }
-
-  function setMenuEntry(v) {
-    var on = v === true || v === 1 || v === "true" || v === "on" || v === "1"
-    if (menuEntryApplyProc.running) return false
-    menuEntryApplyProc.command = Bounded.run(on ? [menuInstallPath] : [menuInstallPath, "--remove"], { deadline: 30 })
-    menuEntryApplyProc.running = true
-    logEvent("menu-entry=" + (on ? "on" : "off"))
-    return true
-  }
-
-  Process {
-    id: menuEntryStatusProc
-    command: Bounded.run([root.menuInstallPath, "--status"], { deadline: 15, cap: 65536 })
-    stdout: StdioCollector { id: menuEntryStatusOut; waitForEnd: true }
-    onExited: root.menuEntryInstalled = String(menuEntryStatusOut.text || "").trim() === "installed"
-  }
-
-  Process {
-    id: menuEntryApplyProc
-    onExited: root.refreshMenuEntry()
-  }
+  // The helper scripts the service runs (lib/*.sh), each taking its input as
+  // arguments.
+  readonly property string libDir: pluginDir + "/lib"
 
   signal designCustomized(string id, string path)
 
-  // A stock design you have customized before opens that copy, the newest if
-  // there are several; `fresh` makes a new copy anyway.
-  function customizeDesign(id, fresh) {
-    var d = String(id || "") === "new"
-      ? { id: "new", file: "MyDesign.qml", name: "new", template: true }
-      : Designs.byId(String(id || ""), root.userDesigns)
-    if (!d) return false
-    if (d.path) { designCustomized(d.id, decodeURIComponent(d.path.replace(/^file:\/\//, ""))); return true }
-    var source = d.template ? pluginDir + "/extras/lock-designs/" + d.file : pluginDir + "/designs/" + d.file
-    if (customizeProc.running) return false
-    var importLine = 'import "../plugins/' + pluginId + '/designs"'
-    customizeProc.command = Bounded.run(["bash", "-c", customizeScript, safePathsLib, source, userDesignsDir, d.file.replace(/\.qml$/, ""), d.template ? "" : importLine, d.name, fresh || d.template ? "fresh" : ""], { deadline: 30, cap: 65536 })
-    customizeProc.running = true
-    return true
-  }
-
-  readonly property string customizeScript: '
-set -e; source "$0"
-src="$1"; dir="$2"; base="$3"; imp="$4"; name="$5"; fresh="$6"
-safe_dir "$dir"
-if [[ $fresh != fresh ]]; then
-  copy=""
-  for f in "$dir"/*.qml; do
-    [[ -f $f && ! -L $f ]] || continue
-    [[ $(head -c 200 -- "$f" | head -n 1) == "// Customized copy of the $name design."* ]] || continue
-    if [[ -z $copy || $f -nt $copy ]]; then copy=$f; fi
-  done
-  if [[ -n $copy ]]; then echo "$copy"; exit 0; fi
-fi
-target="$dir/$base.qml"; n=2
-while [[ -e "$target" ]]; do target="$dir/$base$n.qml"; n=$((n+1)); done
-{
-  if [[ $name == new ]]; then echo "// New design. Edit it in the explorer (E) or with:"; else echo "// Customized copy of the $name design. Edit it here or with:"; fi
-  echo "//   kaizian-shell lock editDesign my-$(basename "$target" .qml | tr "[:upper:]" "[:lower:]")"
-  awk -v imp="$imp" \'
-    /^import / { last = NR }
-    { lines[NR] = $0 }
-    END { for (i = 1; i <= NR; i++) { print lines[i]; if (i == last && imp != "") print imp } }
-  \' "$src"
-} | put_file "$dir" "$(basename "$target")"
-echo "$target"
-'
-
-  Process {
-    id: customizeProc
-    stdout: StdioCollector {
-      id: customizeOut
-      waitForEnd: true
-      onStreamFinished: {
-        var target = String(customizeOut.text || "").trim()
-        if (target.length === 0) return
-        var d = Designs.fromUserFile(target)
-        if (!Designs.byId(d.id, root.userDesigns)) {
-          root.userDesigns = root.userDesigns.concat([d])
-          root.designsRevision += 1
-        }
-        root.designCustomized(d.id, target)
-        root.rescanUserDesigns()
-      }
-    }
-  }
-
-  // ---------------------------------------------------------------- designer
-  //
-  // The visual designer writes ordinary designs into the same folder; a
-  // layout comment at the top is what tells it apart, and is what lets the
-  // designer open one again. Explorer.qml owns the editing, the service owns
-  // the files.
-
   signal designerDesignCreated(string id, string path)
-
-  // Makes the file and hands its path back, so the explorer can drop straight
-  // into the designer on it.
-  function createDesignerDesign(content) {
-    if (designerCreateProc.running) return false
-    designerCreateProc.command = Bounded.run(["bash", "-c", designerCreateScript, safePathsLib, userDesignsDir, String(content)], { deadline: 30, cap: 65536 })
-    designerCreateProc.running = true
-    return true
-  }
-
-  readonly property string designerCreateScript: '
-set -e; source "$0"
-dir="$1"; content="$2"
-safe_dir "$dir"
-target="$dir/MyLayout.qml"; n=2
-while [[ -e $target ]]; do target="$dir/MyLayout$n.qml"; n=$((n+1)); done
-printf %s "$content" | put_file "$dir" "$(basename "$target")"
-echo "$target"
-'
-
-  Process {
-    id: designerCreateProc
-    stdout: StdioCollector {
-      id: designerCreateOut
-      waitForEnd: true
-      onStreamFinished: {
-        var target = String(designerCreateOut.text || "").trim()
-        if (target.length === 0) return
-        var d = Designs.fromUserFile(target)
-        d.designer = true
-        root.userDesigns = root.userDesigns.concat([d])
-        root.designsRevision += 1
-        root.designerDesignCreated(d.id, target)
-        root.rescanUserDesigns()
-        root.logEvent("designer-design=" + d.id)
-      }
-    }
-  }
-
-  // -------------------------------------------------------------- components
-  //
-  // Pieces saved out of the designer, so they can be dropped into any design
-  // later. One JSON file each in ~/.config/kaizian/lock-components, written
-  // on a single line; the scan below reads them all in one go.
-
-  readonly property string componentsDir: home + "/.config/kaizian/lock-components"
-  property var components: []
-
-  function rescanComponents() {
-    if (!componentsProc.running) componentsProc.running = true
-  }
-
-  function saveComponent(slug, json) {
-    var safe = String(slug || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "")
-    if (safe.length === 0 || String(json || "").length === 0) return false
-    if (componentSaveProc.running) return false
-    if (String(json).length > 65536) return false
-    componentSaveProc.command = Bounded.run(["bash", "-c",
-      'source "$4" && safe_dir "$1" && printf %s "$3" | put_file "$1" "$2.json"', "savecomponent", componentsDir, safe, String(json), safePathsLib], { deadline: 15 })
-    componentSaveProc.running = true
-    logEvent("component-saved=" + safe)
-    return true
-  }
-
-  function deleteComponent(slug) {
-    var safe = String(slug || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "")
-    if (safe.length === 0) return false
-    if (componentDeleteProc.running) return false
-    componentDeleteProc.command = Bounded.run(["bash", "-c",
-      'rm -f -- "$1/$2.json"', "delcomponent", componentsDir, safe], { deadline: 15 })
-    componentDeleteProc.running = true
-    logEvent("component-deleted=" + safe)
-    return true
-  }
-
-  Process {
-    id: componentsProc
-    running: true
-    // slug<TAB>json, one component per line. The files the designer writes
-    // have no newlines in them; tr keeps a hand-edited one from splitting the
-    // listing across lines. Plain files of at most 64 KiB only: a FIFO or a
-    // huge file would hold the scan up.
-    command: Bounded.run(["bash", "-c",
-      'dir="$1"; mkdir -p "$dir"; for f in "$dir"/*.json; do [ -f "$f" ] && [ ! -L "$f" ] && [ "$(stat -c %s -- "$f")" -le 65536 ] || continue; printf "%s\\t" "$(basename "$f" .json)"; head -c 65536 -- "$f" | tr -d "\\n"; printf "\\n"; done',
-      "components", root.componentsDir], { deadline: 15, cap: 1048576 })
-    stdout: StdioCollector {
-      id: componentsOut
-      waitForEnd: true
-      onStreamFinished: {
-        var lines = String(componentsOut.text || "").split("\n")
-        var list = []
-        for (var i = 0; i < lines.length; i++) {
-          var tab = lines[i].indexOf("\t")
-          if (tab === -1) continue
-          var slug = lines[i].substring(0, tab).trim()
-          try {
-            var comp = JSON.parse(lines[i].substring(tab + 1))
-            if (comp && comp.nodes instanceof Array) list.push({ slug: slug, comp: comp })
-          } catch (e) {
-            console.warn("lockscreen: cannot read component", slug, e)
-          }
-        }
-        list.sort(function(a, b) { return String(a.comp.name).localeCompare(String(b.comp.name)) })
-        if (JSON.stringify(list) === JSON.stringify(root.components)) return
-        root.components = list
-      }
-    }
-  }
-
-  Process {
-    id: componentSaveProc
-    onExited: root.rescanComponents()
-  }
-
-  Process {
-    id: componentDeleteProc
-    onExited: root.rescanComponents()
-  }
-
-  // The file dialog again, for the designer's Image piece. Same dance as the
-  // avatar: the explorer steps aside while it is up.
   signal imagePicked(string path)
-  property bool imagePickReopens: false
-
-  function pickImage(reopenExplorer) {
-    if (imagePickProc.running) return false
-    imagePickReopens = reopenExplorer === true
-    imagePickProc.running = true
-    return true
-  }
-
-  Process {
-    id: imagePickProc
-    command: Bounded.run(["kaizian-file-select", "--title", "Pick an image for the design", "--extensions", "png jpg jpeg webp svg"], { deadline: 1800, cap: 65536 })
-    stdout: StdioCollector {
-      id: imagePickOut
-      waitForEnd: true
-      onStreamFinished: {
-        var picked = String(imagePickOut.text || "").trim().split("\n")[0] || ""
-        if (picked.length > 0) root.imagePicked(picked)
-        if (root.imagePickReopens && root.shell && typeof root.shell.summon === "function")
-          root.shell.summon(root.pluginId, "{}")
-        root.imagePickReopens = false
-      }
-    }
-  }
-
-  // ------------------------------------------------------------------ avatar
-
-  function setAvatar(path) {
-    var value = String(path || "").trim()
-    if (value.indexOf("file://") === 0) value = decodeURIComponent(value.replace(/^file:\/\//, ""))
-    var setting = value.length > 0 ? value : "none"
-    avatarOverride = setting
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      current.avatar = setting
-      writeEntry(current)
-    }
-    avatarVersion += 1
-    logEvent("avatar=" + setting)
-    return true
-  }
-
-  function clearAvatar() {
-    return setAvatar("")
-  }
-
-  // Back to the detected ~/.face and friends.
-  function resetAvatar() {
-    avatarOverride = ""
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      delete current.avatar
-      writeEntry(current)
-    }
-    avatarVersion += 1
-    detectAvatar()
-    logEvent("avatar=auto")
-    return true
-  }
-
-  function detectAvatar() {
-    if (!detectAvatarProc.running) detectAvatarProc.running = true
-  }
-
-  // The desktop file chooser, so picking a picture is a normal file dialog.
-  // The explorer grabs the keyboard, so it closes itself before asking for one
-  // and comes back when the dialog is answered.
-  property bool avatarPickReopens: false
-  function pickAvatar(reopenExplorer) {
-    if (avatarPickProc.running) return false
-    avatarPickReopens = reopenExplorer === true
-    avatarPickProc.running = true
-    return true
-  }
-
-  readonly property string detectAvatarScript: '
-for f in "$HOME/.config/kaizian/lock-avatar.png" "$HOME/.config/kaizian/lock-avatar.jpg" \
-         "$HOME/.config/kaizian/lock-avatar.jpeg" "$HOME/.config/kaizian/lock-avatar.webp" \
-         "$HOME/.face" "$HOME/.face.icon" "/var/lib/AccountsService/icons/$USER"; do
-  [[ -f $f ]] && { echo "$f"; exit 0; }
-done
-'
-
-  Process {
-    id: detectAvatarProc
-    command: Bounded.run(["bash", "-c", root.detectAvatarScript], { deadline: 15, cap: 65536 })
-    stdout: StdioCollector {
-      id: detectAvatarOut
-      waitForEnd: true
-      onStreamFinished: {
-        var found = String(detectAvatarOut.text || "").trim().split("\n")[0] || ""
-        if (found !== root.detectedAvatar) {
-          root.detectedAvatar = found
-          root.avatarVersion += 1
-        }
-      }
-    }
-  }
-
-  Process {
-    id: avatarPickProc
-    command: Bounded.run(["kaizian-file-select", "--title", "Pick a lock screen avatar", "--extensions", "png jpg jpeg webp"], { deadline: 1800, cap: 65536 })
-    stdout: StdioCollector {
-      id: avatarPickOut
-      waitForEnd: true
-      onStreamFinished: {
-        var picked = String(avatarPickOut.text || "").trim().split("\n")[0] || ""
-        if (picked.length > 0) root.setAvatar(picked)
-        if (root.avatarPickReopens && root.shell && typeof root.shell.summon === "function")
-          root.shell.summon(root.pluginId, "{}")
-        root.avatarPickReopens = false
-      }
-    }
-  }
-
-  // ------------------------------------------------------------------- video
-
-  function setVideo(path) {
-    var value = String(path || "").trim()
-    if (value.indexOf("file://") === 0) value = decodeURIComponent(value.replace(/^file:\/\//, ""))
-    var setting = value.length > 0 ? value : "none"
-    videoOverride = setting
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (setting === "none") delete current.video
-      else current.video = setting
-      writeEntry(current)
-    }
-    logEvent("video=" + setting)
-    return true
-  }
-
-  function clearVideo() { return setVideo("") }
-
-  function setSting(path) {
-    var value = String(path || "").trim()
-    if (value.indexOf("file://") === 0) value = decodeURIComponent(value.replace(/^file:\/\//, ""))
-    var setting = value.length > 0 ? value : "none"
-    stingOverride = setting
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (setting === "none") delete current.sting
-      else current.sting = setting
-      writeEntry(current)
-    }
-    logEvent("sting=" + setting)
-    return true
-  }
-
-  function clearSting() { return setSting("") }
-
-  function setStingVolume(value) {
-    var text = String(value === undefined ? "" : value).trim()
-    var v = Math.round(Number(text))
-    if (text.length === 0 || !isFinite(v) || v < 0 || v > 100) return false
-    stingVolumeOverride = v
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (v === 0) delete current.stingVolume
-      else current.stingVolume = v
-      writeEntry(current)
-    }
-    logEvent("sting-volume=" + v)
-    return true
-  }
-
-  // Same dance as the avatar picker: the explorer steps aside for the dialog.
-  property bool videoPickReopens: false
-  property string videoPickTarget: "video"
-  function pickVideo(reopenExplorer, target) {
-    if (videoPickProc.running) return false
-    videoPickTarget = String(target || "video")
-    videoPickReopens = reopenExplorer === true
-    videoPickProc.command = Bounded.run(["kaizian-file-select",
-      "--title", videoPickTarget === "sting" ? "Pick an unlock clip"
-        : videoPickTarget === "clip" ? "Pick a video for a new clip design"
-        : "Pick a lock screen video",
-      "--extensions", "mp4 mkv webm mov m4v"], { deadline: 1800, cap: 65536 })
-    videoPickProc.running = true
-    return true
-  }
-
-  Process {
-    id: videoPickProc
-    stdout: StdioCollector {
-      id: videoPickOut
-      waitForEnd: true
-      onStreamFinished: {
-        var picked = String(videoPickOut.text || "").trim().split("\n")[0] || ""
-        if (picked.length > 0) {
-          if (root.videoPickTarget === "sting") root.setSting(picked)
-          else if (root.videoPickTarget === "clip") root.createClipDesign(picked)
-          else root.setVideo(picked)
-        }
-        if (root.videoPickReopens && root.shell && typeof root.shell.summon === "function")
-          root.shell.summon(root.pluginId, "{}")
-        root.videoPickReopens = false
-      }
-    }
-  }
-
-  // A picked video becomes a one-line ClipDesign in ~/.config/kaizian/lock-designs,
-  // with the file itself copied to ~/.config/kaizian/lock-videos where ClipDesign
-  // resolves clips from. Same freeze-then-play-on-unlock behavior as Storm.
   signal clipDesignAdded(string id)
 
-  function createClipDesign(path) {
-    var src = String(path || "").trim()
-    if (src.indexOf("file://") === 0) src = decodeURIComponent(src.replace(/^file:\/\//, ""))
-    if (src.length === 0 || clipDesignProc.running) return false
-    var importLine = 'import "../plugins/' + pluginId + '/designs"'
-    clipDesignProc.command = Bounded.run(["bash", "-c", clipDesignScript, safePathsLib,
-      src, home + "/.config/kaizian/lock-videos", userDesignsDir, importLine], { deadline: 900, cap: 65536 })
-    clipDesignProc.running = true
-    return true
-  }
+  // DesignStore.qml, and what the rest of the service, the facade and the IPC use of it.
+  DesignStore { id: store; service: root }
+  function bootItemValid(v) { return store.bootItemValid(v) }
+  function clearAvatar() { return store.clearAvatar() }
+  function clearSting() { return store.clearSting() }
+  function clearVideo() { return store.clearVideo() }
+  property alias clipWallpaper: store.clipWallpaper
+  function commitClipWallpaper() { return store.commitClipWallpaper() }
+  property alias components: store.components
+  function createClipDesign(path) { return store.createClipDesign(path) }
+  function createDesignerDesign(content) { return store.createDesignerDesign(content) }
+  function customizeDesign(id, fresh) { return store.customizeDesign(id, fresh) }
+  function deleteBootItem(id) { return store.deleteBootItem(id) }
+  function deleteComponent(slug) { return store.deleteComponent(slug) }
+  function deleteDesign(id) { return store.deleteDesign(id) }
+  function detectAvatar() { return store.detectAvatar() }
+  function endSting() { return store.endSting() }
+  function layoutNameValid(n) { return store.layoutNameValid(n) }
+  function pickAvatar(reopenExplorer) { return store.pickAvatar(reopenExplorer) }
+  function pickImage(reopenExplorer) { return store.pickImage(reopenExplorer) }
+  function pickVideo(reopenExplorer, target) { return store.pickVideo(reopenExplorer, target) }
+  function playSting() { return store.playSting() }
+  function prepareClipWallpaper(path) { return store.prepareClipWallpaper(path) }
+  property alias preparedClipWallpaper: store.preparedClipWallpaper
+  function rescanComponents() { return store.rescanComponents() }
+  function resetAvatar() { return store.resetAvatar() }
+  function saveComponent(slug, json) { return store.saveComponent(slug, json) }
+  function setAvatar(path) { return store.setAvatar(path) }
+  function setClipWallpaper(on) { return store.setClipWallpaper(on) }
+  function setSting(path) { return store.setSting(path) }
+  function setStingVolume(value) { return store.setStingVolume(value) }
+  function setVideo(path) { return store.setVideo(path) }
+  property alias stingPlaying: store.stingPlaying
 
-  readonly property string clipDesignScript: '
-set -e; source "$0"
-src="$1"; videos="$2"; dir="$3"; imp="$4"
-safe_dir "$videos"; safe_dir "$dir"
-base=$(basename "$src")
-# The copied name is embedded in QML, comments and tab-separated metadata.
-# Keep it inert in all three, and compatible with the clipName scanner.
-# Only the imported copy is renamed; the source file is left untouched.
-base=$(printf %s "$base" | LC_ALL=C tr -c "a-zA-Z0-9._-" "_")
-if [[ -e "$videos/$base" ]] && ! cmp -s "$src" "$videos/$base"; then
-  stem="${base%.*}"; ext="${base##*.}"; n=2
-  while [[ -e "$videos/$stem-$n.$ext" ]]; do n=$((n+1)); done
-  base="$stem-$n.$ext"
-fi
-[[ -e "$videos/$base" ]] || put_file "$videos" "$base" < "$src"
-stem="${base%.*}"
-name=$(printf %s "$stem" | tr -cd "[:alnum:]_-")
-[[ -n "$name" ]] || name=Clip
-target="$dir/$name.qml"; n=2
-while [[ -e "$target" ]]; do target="$dir/$name$n.qml"; n=$((n+1)); done
-q=\'"\'
-{
-  echo "// Clip design: $base holds its first frame while locked and plays"
-  echo "// through as the unlock. The video lives in ~/.config/kaizian/lock-videos."
-  echo "$imp"
-  echo ""
-  echo "ClipDesign { clipName: $q$base$q }"
-} | put_file "$dir" "$(basename "$target")"
-printf "%s\\t%s\\n" "$target" "$base"
-'
-
-  Process {
-    id: clipDesignProc
-    stdout: StdioCollector {
-      id: clipDesignOut
-      waitForEnd: true
-      onStreamFinished: {
-        var last = String(clipDesignOut.text || "").trim().split("\n").pop() || ""
-        var parts = last.split("\t")
-        var target = (parts[0] || "").trim()
-        if (target.length === 0) return
-        var d = Designs.fromUserFile(target)
-        d.anim = true
-        d.clip = true
-        if (parts.length > 1 && parts[1].trim().length > 0) d.clipFile = parts[1].trim()
-        root.userDesigns = root.userDesigns.concat([d])
-        root.designsRevision += 1
-        root.rescanUserDesigns()
-        root.clipDesignAdded(d.id)
-        root.logEvent("clip-design=" + target)
-      }
-    }
-  }
-
-  // Names that are joined into a path under one of the plugin's folders. They
-  // arrive over IPC (any process of the account can call it), from the saved
-  // settings and from design files, so they are held to a pattern instead of
-  // trusted: no separator, no leading dot, no "..".
-  function fileItemNameValid(n) {
-    var v = String(n || "")
-    return /^[A-Za-z0-9_-][A-Za-z0-9._ -]{0,127}$/.test(v) && v.indexOf("..") === -1
-  }
-  function layoutNameValid(n) {
-    return /^[A-Za-z0-9_-]{1,64}$/.test(String(n || ""))
-  }
-  // A boot option: a design id, or video:/custom:/snapshot: and a name.
-  function bootItemValid(v) {
-    v = String(v || "")
-    if (v.indexOf("custom:") === 0) return layoutNameValid(v.substring(7))
-    if (v.indexOf("video:") === 0) return fileItemNameValid(v.substring(6))
-    if (v.indexOf("snapshot:") === 0) return fileItemNameValid(v.substring(9))
-    return /^[a-z0-9-]{1,32}$/.test(v)
-  }
-
-  // Delete a user design from ~/.config/kaizian/lock-designs. A clip design's
-  // video goes with it, unless the boot screen, the Motion video or the unlock
-  // clip still point at it, or another design names it.
-  function deleteDesign(id) {
-    var d = Designs.byId(String(id || ""), root.userDesigns)
-    if (!d || !d.path) return false
-    var file = decodeURIComponent(String(d.path).replace(/^file:\/\//, ""))
-    if (file.indexOf(userDesignsDir + "/") !== 0) return false
-    // The clip name is whatever the design file says; only a plain file name
-    // in lock-videos is ever deleted along with it.
-    var clip = String(d.clipFile || "")
-    if (!fileItemNameValid(clip)) clip = ""
-    if (clip.length > 0) {
-      var tail = "/" + clip
-      var keep = bootSetting === "video:" + clip
-        || (videoPath.length >= tail.length && videoPath.lastIndexOf(tail) === videoPath.length - tail.length)
-        || (stingPath.length >= tail.length && stingPath.lastIndexOf(tail) === stingPath.length - tail.length)
-      if (keep) clip = ""
-    }
-    if (designId === d.id) setDesign(Designs.DEFAULT_ID)
-    deleteDesignProc.command = Bounded.run(["bash", "-c", deleteDesignScript, "deldesign",
-      file, home + "/.config/kaizian/lock-videos", clip, userDesignsDir], { deadline: 30 })
-    deleteDesignProc.running = true
-    logEvent("delete-design=" + d.id)
-    return true
-  }
-
-  readonly property string deleteDesignScript: '
-set -e
-file="$1"; videos="$2"; clip="$3"; dir="$4"
-rm -f -- "$file"
-if [[ -n $clip ]] && ! grep -D skip -qs -- "$clip" "$dir"/*.qml 2>/dev/null; then
-  rm -f -- "$videos/$clip"
-fi
-'
-
-  Process {
-    id: deleteDesignProc
-    onExited: function(exitCode) {
-      root.rescanUserDesigns()
-      root.refreshBootLists()
-    }
-  }
-
-  // Delete a boot card of the user's own: a video from
-  // ~/.config/kaizian/lock-videos (video:<file>) or a custom boot layout
-  // (custom:<name>, taking its generated lock design along). Videos still
-  // used as the Motion video or the unlock clip are left alone.
-  function deleteBootItem(id) {
-    var v = String(id || "")
-    if (v.indexOf("video:") !== 0 && v.indexOf("custom:") !== 0) return false
-    if (!bootItemValid(v)) return false
-    if (v.indexOf("video:") === 0) {
-      var tail = "/" + v.substring(6)
-      if ((videoPath.length >= tail.length && videoPath.lastIndexOf(tail) === videoPath.length - tail.length)
-        || (stingPath.length >= tail.length && stingPath.lastIndexOf(tail) === stingPath.length - tail.length)) return false
-    }
-    if (bootSetting === v) setBoot("stock")
-    deleteBootItemProc.command = Bounded.run(["bash", "-c", deleteBootItemScript, "delboot",
-      v, home + "/.config/kaizian/lock-videos", home + "/.config/kaizian/boot-designs",
-      home + "/.config/kaizian/lock-designs",
-      home + "/.local/state/kaizian/lockscreen-boot-previews"], { deadline: 30 })
-    deleteBootItemProc.running = true
-    logEvent("delete-boot=" + v)
-    return true
-  }
-
-  readonly property string deleteBootItemScript: '
-set -e
-id="$1"; videos="$2"; bootdir="$3"; lockdir="$4"; previews="$5"
-# The caller checks the name too; a separator or a dot-dot never gets here.
-case "${id#*:}" in */* | .* | *..* | "") exit 1 ;; esac
-case "$id" in
-  video:*)
-    f="${id#video:}"
-    rm -f -- "$videos/$f"
-    rm -f -- "$previews/video-$f-"*.png
-    ;;
-  custom:*)
-    n="${id#custom:}"
-    rm -f -- "$bootdir/$n.conf"
-    rm -f -- "$lockdir/$n.qml"
-    rm -f -- "$previews/custom-$n-"*.png
-    ;;
-esac
-'
-
-  Process {
-    id: deleteBootItemProc
-    onExited: function(exitCode) {
-      root.refreshBootLists()
-      root.rescanUserDesigns()
-      root.refreshBootPreviews()
-    }
-  }
-
-  // The clip that plays once the lock surface is gone. It runs over the live
-  // desktop rather than holding the session lock, so nothing it does can leave
-  // the screen stuck: any key, any click, the end of the clip or the failsafe
-  // timer takes it away.
-  property bool stingPlaying: false
-
-  function playSting() {
-    if (stingPath.length === 0 || stingPlaying) return false
-    // No player without qt6-multimedia; setting stingPlaying anyway would
-    // stick, since only the window's timers ever call endSting().
-    if (!multimediaAvailable) return false
-    stingPlaying = true
-    logEvent("sting-playing")
-    return true
-  }
-
-  function endSting() {
-    if (!stingPlaying) return
-    stingPlaying = false
-    logEvent("sting-done")
-    commitClipWallpaper()
-  }
-
-  // "The last frame becomes your wallpaper": with clipWallpaper on, the frame
-  // the unlock video ends on is extracted while the screen is still locked and
-  // handed to kaizian-theme-bg-set the moment the clip gives the screen back,
-  // so the desktop opens exactly where the video stopped. Saved on the plugin
-  // entry as `clipWallpaper: true`, off by default.
-  property int clipWallpaperOverride: -1
-  readonly property bool configuredClipWallpaper: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.clipWallpaper === true) return true
-    }
-    return false
-  }
-  readonly property bool clipWallpaper: clipWallpaperOverride === -1 ? configuredClipWallpaper : clipWallpaperOverride === 1
-
-  function setClipWallpaper(on) {
-    var enabled = on === true || on === "true" || on === "on"
-    clipWallpaperOverride = enabled ? 1 : 0
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (enabled) current.clipWallpaper = true
-      else delete current.clipWallpaper
-      writeEntry(current)
-    }
-    logEvent("clip-wallpaper=" + enabled)
-    return true
-  }
-
-  property string preparedClipWallpaper: ""
-
-  function prepareClipWallpaper(path) {
-    if (!clipWallpaper || !path || String(path).length === 0) return
-    if (clipWallPrepProc.running) return
-    preparedClipWallpaper = ""
-    clipWallPrepProc.command = Bounded.run(["bash", "-c", clipWallScript, safePathsLib,
-      String(path), home + "/.local/state/kaizian/lockscreen-clip-wallpapers"], { deadline: 300, cap: 65536 })
-    clipWallPrepProc.running = true
-  }
-
-  function commitClipWallpaper() {
-    if (!clipWallpaper || preparedClipWallpaper.length === 0) return
-    Quickshell.execDetached(["kaizian-theme-bg-set", preparedClipWallpaper])
-    logEvent("clip-wallpaper-set=" + preparedClipWallpaper)
-  }
-
-  readonly property string clipWallScript: '
-set -e; source "$0"
-src="$1"; dir="$2"
-safe_dir "$dir"
-stem=$(basename "$src"); stem="${stem%.*}"
-out="$dir/$stem.png"
-if [[ ! -s "$out" || "$src" -nt "$out" ]]; then
-  tmp=$(mktemp --suffix=.png)
-  trap "rm -f -- $tmp" EXIT
-  # A local video container from a file only, as in plymouth/cliptwin.sh.
-  clip_in=(-protocol_whitelist file -format_whitelist mov,mp4,m4a,3gp,3g2,mj2,matroska,webm)
-  ffmpeg -y -loglevel error -sseof -1 "${clip_in[@]}" -i "$src" -update 1 "$tmp" || true
-  [[ -s "$tmp" ]] || ffmpeg -y -loglevel error "${clip_in[@]}" -i "$src" -update 1 "$tmp"
-  put_file "$dir" "$stem.png" < "$tmp"
-fi
-echo "$out"
-'
-
-  Process {
-    id: clipWallPrepProc
-    stdout: StdioCollector {
-      id: clipWallPrepOut
-      waitForEnd: true
-      onStreamFinished: {
-        root.preparedClipWallpaper = String(clipWallPrepOut.text || "").trim().split("\n").pop() || ""
-      }
-    }
-  }
-
-  // The boot (LUKS decrypt) screen, styled with Plymouth. Saved on the plugin
-  // entry as `boot`: "follow" keeps it matched to the lock design whenever the
-  // design has a twin under plymouth/, a design id pins it to that design, and
-  // absent means the stock Kaizian boot theme is left alone. Applying bakes the
-  // current theme colors into a generated theme and rebuilds the initramfs
-  // through a single polkit prompt (see plymouth/apply.sh).
-  property string bootOverride: ""
-  readonly property string configuredBoot: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.boot) return String(entry.boot)
-    }
-    return "stock"
-  }
-  readonly property string bootSetting: {
-    var value = bootOverride.length > 0 ? bootOverride : configuredBoot
-    if (value === "follow" || value === "stock" || value === "theme" || value === "rotate") return value
-    if (value.indexOf("snapshot:") === 0 || value.indexOf("video:") === 0 || value.indexOf("custom:") === 0)
-      return bootItemValid(value) ? value : "stock"
-    var d = Designs.byId(value, root.userDesigns)
-    return d && d.boot === true ? value : "stock"
-  }
-  property bool bootApplying: false
-  property string bootApplyTarget: ""
-  property string bootApplied: ""  // last installed twin, "" = stock/untouched
-  property int bootAppliedVersion: 0
-
-  // Where a boot screen change is, start to end, for Settings (it reads this
-  // through the IPC status, so it is right however often the window is closed
-  // and opened again): "snapshot" while the explorer grabs the lock design,
-  // "preparing" while apply.sh builds the theme, "password" while pkexec asks,
-  // "applying" once root is installing it; "done" or "failed" when it ends,
-  // failed with bootPhaseError, a short reason. bootPhaseTarget is what is
-  // being applied, bootPhaseAt when the phase began (ms since the epoch).
-  property string bootPhase: ""
-  property string bootPhaseTarget: ""
-  property string bootPhaseError: ""
-  property double bootPhaseAt: 0
-  // A snapshot being taken is a change under way as much as a rebuild is.
-  readonly property bool bootBusy: bootApplying || bootPhase === "snapshot"
-
-  function setBootPhase(phase, target, error) {
-    bootPhase = phase
-    if (target !== undefined) bootPhaseTarget = String(target)
-    bootPhaseError = String(error || "")
-    bootPhaseAt = Date.now()
-    if (phase === "snapshot") bootSnapshotWatch.restart()
-    else bootSnapshotWatch.stop()
-  }
-
-  // The explorer's snapshot flow, as it goes (see Explorer.qml snapshotAndApply).
-  function noteBootSnapshot(id) {
-    if (!bootApplying) setBootPhase("snapshot", "snapshot:" + id)
-  }
-  function noteBootSnapshotFailed(reason) {
-    if (bootPhase !== "snapshot") return
-    setBootPhase("failed", undefined, reason)
-    logEvent("boot-snapshot-failed " + reason)
-  }
-
-  // A snapshot that never ends (the explorer could not be built, say) must
-  // not leave Settings saying it is being taken.
-  Timer {
-    id: bootSnapshotWatch
-    interval: 60000
-    onTriggered: root.noteBootSnapshotFailed("The snapshot of the lock screen design was not taken.")
-  }
-
-  // The reason Settings shows for a failed apply: what pkexec's exit says when
-  // the password was what stopped it, else the first line of the error.
-  function bootFailureReason(exitCode, stderrText) {
-    if (bootPhase === "password" && exitCode === 126) return "The password dialog was dismissed."
-    if (bootPhase === "password" && exitCode === 127) return "The password was not accepted."
-    if (exitCode === 124 || exitCode === 137) return "It took longer than 20 minutes and was stopped."
-    var lines = String(stderrText || "").split("\n").map(function(l) { return l.trim() })
-      .filter(function(l) { return l.length > 0 })
-    // update-initramfs' warnings and notes come ahead of the error itself.
-    var real = lines.filter(function(l) { return !/^[WI]: /.test(l) })
-    var first = real.length > 0 ? real[0] : (lines.length > 0 ? lines[0] : "")
-    if (first.length > 160) first = first.substring(0, 157) + "..."
-    return first.length > 0 ? first : "It stopped with exit code " + exitCode + "."
-  }
-
-  readonly property string bootTarget: {
-    if (bootSetting === "stock") return "stock"
-    if (bootSetting === "theme") return "theme"
-    if (bootSetting === "rotate") return ""
-    if (bootSetting.indexOf("snapshot:") === 0) return bootSetting
-    if (bootSetting === "follow") {
-      var d = Designs.byId(designId, root.userDesigns)
-      return d && d.boot === true ? d.id : ""
-    }
-    return bootSetting
-  }
-
-  function setBoot(value) {
-    var v = String(value || "").trim().toLowerCase()
-    if (v !== "follow" && v !== "stock" && v !== "theme" && v !== "rotate" && v.indexOf("video:") !== 0 && v.indexOf("custom:") !== 0 && v.indexOf("snapshot:") !== 0) {
-      var d = Designs.byId(v, root.userDesigns)
-      if (!d || d.boot !== true) return false
-    } else if (v.indexOf(":") > 0 && !bootItemValid(v)) {
-      return false
-    }
-    if (bootApplying) return false
-    bootOverride = v
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (v === "stock") delete current.boot
-      else current.boot = v
-      writeEntry(current)
-    }
-    logEvent("boot=" + v)
-    // Redesign: picking a boot option only sets the desired choice; the
-    // rebuild happens when the Apply button is pressed.
-    return true
-  }
-
-  // Settings' boot choice: record it and apply it at once, behind one password
-  // prompt (the explorer records first and applies on its Apply button). Follow
-  // on a lock design without a Plymouth twin needs a snapshot of the design,
-  // which the explorer takes in the background and then applies.
-  function useBoot(value) {
-    if (bootBusy || !setBoot(value)) return false
-    if (bootSetting === "follow" && bootTarget.length === 0) {
-      bootResnapshotRequested(designId, false)
-      return true
-    }
-    if (bootTarget.length > 0) applyBoot(true, bootTarget)
-    return true
-  }
-
-  // force reapplies even when the target already matches, so a changed Kaizian
-  // theme gets its colors baked in again.
-  function applyBoot(force, explicitTarget) {
-    if (bootApplying) return
-    var target = explicitTarget !== undefined && String(explicitTarget).length > 0 ? String(explicitTarget) : bootTarget
-    if (target.length === 0) return  // follow, but this design has no twin
-    if (target === "stock" && bootApplied.length === 0) return  // nothing to restore
-    if (!force && target === bootApplied) return
-    bootApplying = true
-    bootApplyTarget = target
-    setBootPhase("preparing", target)
-    bootApplyProc.command = Bounded.run(["env", "BOOT_CLIP_SECONDS=" + bootClipSeconds, "BOOT_SHUTDOWN=" + bootShutdown, "bash", pluginDir + "/plymouth/apply.sh", target], { deadline: 1200, line: 4096 })
-    bootApplyProc.running = true
-  }
-
-  Process {
-    id: bootApplyProc
-    // apply.sh says when it hands over to pkexec, and install-root.sh when
-    // it has been let in: the rest of what they print is not for the shell.
-    // Read line by line (Bounded's line mode): a total cap goes through
-    // head -c, which holds every line back until the apply has ended.
-    stdout: SplitParser {
-      onRead: function(line) {
-        var m = /^kaizian-boot-phase (password|applying)$/.exec(String(line).trim())
-        if (m && root.bootApplying) root.setBootPhase(m[1])
-      }
-    }
-    stderr: StdioCollector {
-      id: bootApplyErr
-      waitForEnd: true
-    }
-    onExited: function(exitCode) {
-      root.bootApplying = false
-      if (exitCode === 0) {
-        root.bootApplied = root.bootApplyTarget === "stock" ? "" : root.bootApplyTarget
-        root.setBootPhase("done", root.bootApplyTarget)
-        root.logEvent("boot-applied=" + (root.bootApplied.length > 0 ? root.bootApplied : "stock"))
-      } else {
-        var err = String(bootApplyErr.text || "").trim()
-        root.setBootPhase("failed", root.bootApplyTarget, root.bootFailureReason(exitCode, err))
-        root.logEvent("boot-apply-failed=" + exitCode + " " + root.bootPhaseError)
-        console.warn("lockscreen: plymouth apply failed:", err)
-      }
-    }
-  }
-
-  // apply.sh records what it installed and which Kaizian theme the colors
-  // came from; picking it up here keeps the state right across shell restarts
-  // and command line applies.
-  // Watched by a FileView that never reads; the read is a CappedFile.
-  FileView {
-    path: root.stateHome + "/kaizian/lockscreen-boot"
-    preload: false
-    watchChanges: true
-    printErrors: false
-    onFileChanged: bootStateFile.reload()
-  }
-  Parts.CappedFile {
-    id: bootStateFile
-    path: root.stateHome + "/kaizian/lockscreen-boot"
-    maxBytes: 4096
-    onLoaded: {
-      var parts = String(text()).trim().split(/\s+/)
-      var value = parts[0] || ""
-      root.bootApplied = value === "stock" ? "" : value
-      root.bootAppliedTheme = parts.length > 1 ? parts[1] : ""
-      // Cache-buster for the applied-boot preview image, which is rewritten
-      // on every apply (same-id re-applies included).
-      root.bootAppliedVersion += 1
-    }
-    onLoadFailed: { root.bootApplied = ""; root.bootAppliedTheme = "" }
-  }
-
-  // The boot screen colors are baked in at apply time, so a theme switch
-  // would leave it in the old palette right until the retained last frame
-  // hands over to the new wallpaper. Regenerate when the theme changes,
-  // unless the user opted out (`bootResync: false` on the plugin entry).
-  property string bootAppliedTheme: ""
-  property string bootCurrentTheme: ""
-  property int bootResyncOverride: -1
-  readonly property bool configuredBootResync: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.bootResync === false) return false
-    }
-    return true
-  }
-  readonly property bool bootResync: bootResyncOverride === -1 ? configuredBootResync : bootResyncOverride === 1
-
-  function setBootResync(on) {
-    var enabled = on === true || on === "on" || on === "true"
-    bootResyncOverride = enabled ? 1 : 0
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (enabled) delete current.bootResync
-      else current.bootResync = false
-      writeEntry(current)
-    }
-    logEvent("boot-resync=" + (enabled ? "on" : "off"))
-    if (enabled) maybeResyncBoot()
-    return true
-  }
-
-  // Snapshot boot screens can't be re-baked from the old picture: the theme
-  // change moved the wallpaper and colors, so the explorer has to take a
-  // fresh snapshot (which also carries the entry geometry).
   signal bootResnapshotRequested(string designId, bool persist)
-  // However it was asked for, a snapshot is the first step of a change.
-  onBootResnapshotRequested: function(designId) { noteBootSnapshot(designId) }
   signal exploreTabRequested(string tab)
   signal exploreViewRequested(string view)
-
-  function maybeResyncBoot() {
-    if (!bootResync || bootApplying || !bootResyncArmed) return
-    if (bootApplied.length === 0 || bootAppliedTheme.length === 0 || bootCurrentTheme.length === 0) return
-    if (bootAppliedTheme === bootCurrentTheme) return
-    logEvent("boot-resync " + bootAppliedTheme + " -> " + bootCurrentTheme)
-    if (bootApplied.indexOf("snapshot:") === 0) {
-      // The fresh snapshot carries the new background too.
-      bootBgResyncTimer.stop()
-      bootResnapshotRequested(bootApplied.substring(9), bootSetting !== "follow")
-      return
-    }
-    // Re-bake what is actually installed: with follow and a twin-less lock
-    // design the setting resolves to nothing, but the installed twin still
-    // needs the new colors.
-    applyBoot(true, bootApplied)
-  }
-
-  // Cycling the background inside a theme leaves an applied snapshot showing
-  // the old wallpaper. Retake it once the cycling settles; same opt-out as
-  // the theme resync.
-  property string bootLastBackground: ""
-
-  onBackgroundPathChanged: {
-    if (backgroundPath.length === 0) return
-    if (bootLastBackground.length === 0) { bootLastBackground = backgroundPath; return }
-    if (bootLastBackground === backgroundPath) return
-    bootLastBackground = backgroundPath
-    if (!bootResync || !bootResyncArmed) return
-    if (bootApplied.indexOf("snapshot:") !== 0) return
-    bootBgResyncTimer.restart()
-  }
-
-  Timer {
-    id: bootBgResyncTimer
-    interval: 8000
-    onTriggered: {
-      if (!root.bootResync || root.bootApplying) return
-      if (root.bootApplied.indexOf("snapshot:") !== 0) return
-      root.logEvent("boot-resync background")
-      root.bootResnapshotRequested(root.bootApplied.substring(9), root.bootSetting !== "follow")
-    }
-  }
-
-
-  // Thumbnails for the explorer's boot cards, one per option and theme,
-  // rendered in the background by plymouth/previews.sh.
-  property int bootPreviewsVersion: 0
-  property bool bootPreviewsRunning: false
-
-  property bool bootPreviewsPending: false
-
-  function refreshBootPreviews() {
-    refreshBootLists()
-    // A request landing mid-run must queue a follow-up: the running pass
-    // rendered the state before this change and would leave stale previews.
-    if (bootPreviewsRunning) { bootPreviewsPending = true; return }
-    bootPreviewsRunning = true
-    bootPreviewsProc.command = Bounded.run(["bash", pluginDir + "/plymouth/previews.sh"], { deadline: 600, cap: 1048576 })
-    bootPreviewsProc.running = true
-  }
-
-  Process {
-    id: bootPreviewsProc
-    stdout: StdioCollector { }
-    stderr: StdioCollector { }
-    onExited: function(exitCode) {
-      root.bootPreviewsRunning = false
-      root.bootPreviewsVersion++
-      if (root.bootPreviewsPending) {
-        root.bootPreviewsPending = false
-        root.refreshBootPreviews()
-      }
-    }
-  }
-
-
-  // The user's own clips and boot layouts, listed as cards on the boot tab.
-  property var bootVideos: []
-  property var bootCustomDesigns: []
-
-  function refreshBootLists() { bootListsProc.running = true }
-
-  Process {
-    id: bootListsProc
-    command: Bounded.run(["bash", "-c", "ls -1 \"$HOME/.config/kaizian/lock-videos\" 2>/dev/null; echo ::; for f in \"$HOME\"/.config/kaizian/boot-designs/*.conf; do [ -f \"$f\" ] && basename \"$f\" .conf; done"], { deadline: 15, cap: 1048576 })
-    stdout: StdioCollector {
-      id: bootListsOut
-      waitForEnd: true
-      onStreamFinished: {
-        var parts = String(bootListsOut.text || "").split("::")
-        root.bootVideos = (parts[0] || "").split("\n")
-          .map(function(l) { return l.trim() })
-          .filter(function(l) { return /\.(mp4|mkv|webm|mov|m4v)$/i.test(l) })
-        root.bootCustomDesigns = (parts.length > 1 ? parts[1] : "").split("\n")
-          .map(function(l) { return l.trim() })
-          .filter(function(l) { return l.length > 0 })
-      }
-    }
-  }
-
-  // How much of a clip boot screen plays, in seconds; 0 plays it all. Saved
-  // on the plugin entry as bootClipSeconds.
-  property int bootClipSecondsOverride: -1
-  readonly property int configuredBootClipSeconds: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.bootClipSeconds !== undefined)
-        return Math.max(0, Math.min(30, Number(entry.bootClipSeconds) || 0))
-    }
-    return 0
-  }
-  readonly property int bootClipSeconds: bootClipSecondsOverride >= 0 ? bootClipSecondsOverride : configuredBootClipSeconds
-
-  function setBootClipSeconds(n) {
-    var v = Math.max(0, Math.min(30, Math.round(Number(n) || 0)))
-    bootClipSecondsOverride = v
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (v === 0) delete current.bootClipSeconds
-      else current.bootClipSeconds = v
-      writeEntry(current)
-    }
-    logEvent("boot-clip=" + v)
-    var appliedIsClip = bootApplied.indexOf("video:") === 0
-    if (!appliedIsClip) {
-      var d = Designs.byId(bootApplied, root.userDesigns)
-      appliedIsClip = !!(d && d.bootKind === "clip")
-    }
-    if (appliedIsClip) applyBoot(true, bootApplied)
-    return true
-  }
-
-  // Whether a design snapshot used as the boot screen keeps the design's clock.
-  // Plymouth cannot read the time, so a clock in the snapshot shows the moment
-  // it was grabbed (issue #74): "show" keeps the design as it is, "hide" leaves
-  // its time, date and day-bound parts out (DesignBase.hideTime). Saved on
-  // the plugin entry as bootClock; absent means "show".
-  property string bootClockOverride: ""
-  readonly property string configuredBootClock: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.bootClock === "hide")
-        return "hide"
-    }
-    return "show"
-  }
-  readonly property string bootClock: bootClockOverride.length > 0 ? bootClockOverride : configuredBootClock
-
-  function setBootClock(value) {
-    var v = String(value || "")
-    if (v !== "show" && v !== "hide") return false
-    bootClockOverride = v
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (v === "show") delete current.bootClock
-      else current.bootClock = v
-      writeEntry(current)
-    }
-    logEvent("boot-clock=" + v)
-    // Only a snapshot carries the design's clock; it is grabbed again.
-    if (bootApplied.indexOf("snapshot:") === 0)
-      bootResnapshotRequested(bootApplied.substring(9), bootSetting !== "follow")
-    return true
-  }
-
-  // What reboot and shutdown show while a design snapshot or a custom layout
-  // is the boot screen: "design" keeps the design's box-free capture up,
-  // "plain" leaves only the theme's background colour (issue #76). Saved on
-  // the plugin entry as bootShutdown; absent means "design".
-  property string bootShutdownOverride: ""
-  readonly property string configuredBootShutdown: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.bootShutdown === "plain")
-        return "plain"
-    }
-    return "design"
-  }
-  readonly property string bootShutdown: bootShutdownOverride.length > 0 ? bootShutdownOverride : configuredBootShutdown
-
-  function setBootShutdown(value) {
-    var v = String(value || "")
-    if (v !== "design" && v !== "plain") return false
-    bootShutdownOverride = v
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (v === "design") delete current.bootShutdown
-      else current.bootShutdown = v
-      writeEntry(current)
-    }
-    logEvent("boot-shutdown=" + v)
-    // Baked into the generated theme, so an installed snapshot or layout is
-    // rebuilt with it. A snapshot goes back through the explorer, which
-    // carries the entry geometry the boot theme needs.
-    if (bootApplied.indexOf("snapshot:") === 0)
-      bootResnapshotRequested(bootApplied.substring(9), bootSetting !== "follow")
-    else if (bootApplied.indexOf("custom:") === 0)
-      applyBoot(true, bootApplied)
-    return true
-  }
-
-  // Plumbing for the boot layout editor in the explorer.
   signal bootDesignLoaded(string name, string content)
-  property string bootDesignPendingLoad: ""
 
-  // Layouts are read as a plain file of at most 64 KiB, never through a link
-  // or anything that could block (a FIFO), and only by a checked name.
-  function loadBootDesign(name) {
-    if (!layoutNameValid(name)) return false
-    bootDesignPendingLoad = String(name)
-    bootLoadProc.command = Bounded.run(["bash", "-c",
-      'f="$1"; [ -f "$f" ] && [ ! -L "$f" ] && [ "$(stat -c %s -- "$f")" -le 65536 ] && head -c 65536 -- "$f"',
-      "--", home + "/.config/kaizian/boot-designs/" + bootDesignPendingLoad + ".conf"], { deadline: 15, cap: 1048576 })
-    bootLoadProc.running = true
-    return true
-  }
-
-  Process {
-    id: bootLoadProc
-    stdout: StdioCollector {
-      id: bootLoadOut
-      waitForEnd: true
-      onStreamFinished: root.bootDesignLoaded(root.bootDesignPendingLoad, String(bootLoadOut.text || ""))
-    }
-  }
-
-  property string bootSaveName: ""
-  function saveBootDesign(name, content) {
-    if (!layoutNameValid(name)) return false
-    var text = String(content || "")
-    if (text.length > 65536) return false
-    bootSaveName = String(name)
-    bootSaveProc.command = Bounded.run(["bash", "-c",
-      'source "$1" && d="$HOME/.config/kaizian/boot-designs" && safe_dir "$d" && printf %s "$2" | put_file "$d" "$3.conf"',
-      "--", safePathsLib, text, bootSaveName], { deadline: 15 })
-    bootSaveProc.running = true
-    return true
-  }
-
-  Process {
-    id: bootSaveProc
-    onExited: function(exitCode) {
-      // Generate the matching lock screen QML + its preview from the same
-      // layout, so the pair stays in sync.
-      var previews = root.stateHome + "/kaizian/lockscreen-boot-previews"
-      lockGenProc.command = Bounded.run(["bash", "-c",
-        'mkdir -p "$3" && bash "$1" "$HOME/.config/kaizian/boot-designs/$2.conf" "$2" "$3/custom-$2-lock-$4.png"',
-        "--", root.pluginDir + "/plymouth/custom/genlock.sh", root.bootSaveName, previews, root.bootCurrentTheme], { deadline: 600 })
-      lockGenProc.running = true
-    }
-  }
-
-  Process {
-    id: lockGenProc
-    onExited: function(exitCode) {
-      root.refreshBootPreviews()
-      root.rescanUserDesigns()
-      root.logEvent("boot-design-saved")
-    }
-  }
-
-  function createBootDesign() {
-    bootCreateProc.command = Bounded.run(["bash", "-c",
-      'source "$2" || exit 1; dir="$HOME/.config/kaizian/boot-designs"; safe_dir "$dir"; n="my-boot"; i=2; while [ -e "$dir/$n.conf" ] || [ -L "$dir/$n.conf" ]; do n="my-boot-$i"; i=$((i+1)); done; put_file "$dir" "$n.conf" < "$1" && echo "$n"',
-      "--", pluginDir + "/plymouth/custom/template.conf", safePathsLib], { deadline: 600, cap: 65536 })
-    bootCreateProc.running = true
-  }
-
-  Process {
-    id: bootCreateProc
-    stdout: StdioCollector {
-      id: bootCreateOut
-      waitForEnd: true
-      onStreamFinished: {
-        var n = String(bootCreateOut.text || "").trim()
-        if (n.length > 0) {
-          root.refreshBootLists()
-          root.loadBootDesign(n)
-        }
-      }
-    }
-  }
-
-
-  // Boot screen rotation: a set of options that advances one step after
-  // every boot. The screen is baked into the boot image, so the swap happens
-  // right after login, through the same polkit prompt as any boot screen
-  // change. Saved on the plugin entry as bootRotation.
-  property var bootRotationOverride: null
-  readonly property var configuredBootRotation: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && Array.isArray(entry.bootRotation))
-        return entry.bootRotation.filter(function(x) { return root.bootItemValid(x) })
-    }
-    return []
-  }
-  readonly property var bootRotation: bootRotationOverride !== null ? bootRotationOverride : configuredBootRotation
-  // Earlier versions could install a root path unit that applied the next
-  // theme without asking; a theme picks the plugin Plymouth loads as root,
-  // so that is passwordless root for anything running as the account. An
-  // update cannot take root files away by itself, so the first start that
-  // finds one asks to remove it (one polkit prompt, explained in a
-  // notification first) -- never while the screen is locked, where the
-  // dialog cannot show, and again at every start until it is gone.
-  property bool bootRotateHelperInstalled: false
-  property bool bootRotateRemovalAsked: false
-  property string bootRotateNext: ""
-
-  function toggleBootRotation(id) {
-    var v = String(id || "")
-    if (v.length === 0 || v === "stock" || !bootItemValid(v)) return false
-    var list = bootRotation.slice()
-    var idx = list.indexOf(v)
-    if (idx === -1) list.push(v)
-    else list.splice(idx, 1)
-    bootRotationOverride = list
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (list.length === 0) delete current.bootRotation
-      else current.bootRotation = list
-      writeEntry(current)
-    }
-    logEvent("boot-rotation=" + list.join(","))
-    return true
-  }
-
-  // persist=false applies the snapshot as the on-disk artifact but leaves the
-  // saved boot setting alone (used by follow mode, which stays "follow").
-  // entryRect ("cx,cy,w,h" in percent) is where the design's own input box
-  // sits in the snapshot; the boot theme puts its bullets there.
-  // extraRects ("WxH=cx,cy,w,h,align;...") are the same for the captures of
-  // the other monitor sizes (<id>@WxH.png, see the explorer's snapshot flow).
-  function applyBootSnapshot(id, persist, entryRect, extraRects) {
-    if (bootApplying) return
-    if (persist === undefined) persist = true
-    if (persist) {
-      bootOverride = "snapshot:" + id
-      if (shell && typeof shell.updateEntryInline === "function") {
-        var current = pluginEntry()
-        current.boot = "snapshot:" + id
-        writeEntry(current)
-      }
-    }
-    bootApplying = true
-    bootApplyTarget = "snapshot:" + id
-    setBootPhase("preparing", bootApplyTarget)
-    bootApplyProc.command = Bounded.run(["env", "BOOT_CLIP_SECONDS=0", "BOOT_SHUTDOWN=" + bootShutdown,
-      "SNAPSHOT_ENTRY=" + String(entryRect || ""),
-      "SNAPSHOT_ENTRY_EXTRA=" + String(extraRects || ""),
-      "bash", pluginDir + "/plymouth/apply.sh", "snapshot:" + id], { deadline: 1200, line: 4096 })
-    bootApplyProc.running = true
-    logEvent("boot-snapshot=" + id + (persist ? "" : " (follow)"))
-  }
-
-  function enableBootRotation() {
-    setBoot("rotate")
-  }
-
-  function askBootRotationHelperRemoval() {
-    if (!bootRotateHelperInstalled || bootRotateRemovalAsked || locked || lockRequested) return
-    bootRotateRemovalAsked = true
-    logEvent("boot-rotate-helper-removal: asking")
-    Quickshell.execDetached(["notify-send", "-a", "Lockscreen Settings", "Removing an old boot screen helper",
-      "An earlier version installed a background service that could change the boot screen as root without asking. "
-      + "Enter your password to remove it."])
-    removeBootRotationHelper()
-  }
-
-  function removeBootRotationHelper() {
-    if (bootRotateRemoveProc.running) return false
-    bootRotateRemoveProc.command = Bounded.run(["pkexec", "bash", pluginDir + "/plymouth/rotate-setup.sh", "remove"], { deadline: 600, cap: 65536 })
-    bootRotateRemoveProc.running = true
-    return true
-  }
-
-  Process {
-    id: bootRotateRemoveProc
-    stdout: StdioCollector { }
-    stderr: StdioCollector { }
-    onExited: function(exitCode) {
-      root.logEvent(exitCode === 0 ? "boot-rotate-helper-removed" : "boot-rotate-helper-remove-failed=" + exitCode)
-      if (exitCode !== 0)
-        Quickshell.execDetached(["notify-send", "-a", "Lockscreen Settings", "The old boot screen helper is still installed",
-          "It will be asked for again at the next start, or run: kaizian-shell lock removeBootRotationHelper"])
-      bootRotateCheckProc.running = true
-    }
-  }
-
-  Process {
-    id: bootRotateCheckProc
-    // Any piece of it: the path unit, its service or the helper script.
-    command: Bounded.run(["bash", "-c", "for f in /etc/systemd/system/kaizian-lockscreen-boot.path /etc/systemd/system/kaizian-lockscreen-boot.service /usr/local/lib/kaizian-lockscreen-rotate.sh; do [ -e \"$f\" ] && { echo yes; exit; }; done; echo no"], { deadline: 10, cap: 65536 })
-    stdout: StdioCollector {
-      id: bootRotateCheckOut
-      waitForEnd: true
-      onStreamFinished: {
-        root.bootRotateHelperInstalled = String(bootRotateCheckOut.text || "").trim() === "yes"
-        if (root.bootRotateHelperInstalled) {
-          root.logEvent("boot-rotate-helper-present")
-          root.askBootRotationHelperRemoval()
-        }
-      }
-    }
-  }
-
-  // Advance at most once per boot: the stamp file keeps the boot id, so
-  // shell restarts inside the same boot leave the rotation alone.
-  function maybeRotateBoot() {
-    if (bootSetting !== "rotate") return
-    var list = bootRotation
-    if (!list || list.length === 0) return
-    var idx = list.indexOf(bootApplied)
-    var next = list[(idx + 1) % list.length]
-    if (next === bootApplied) return
-    bootRotateNext = next
-    bootRotateStampProc.running = true
-  }
-
-  Process {
-    id: bootRotateStampProc
-    command: Bounded.run(["bash", "-c", "bid=$(cat /proc/sys/kernel/random/boot_id); f=\"$HOME/.local/state/kaizian/lockscreen-boot-rotated\"; [ -f \"$f\" ] && [ ! -L \"$f\" ] && [ \"$(head -c 64 -- \"$f\")\" = \"$bid\" ] && echo skip || { [ ! -L \"$f\" ] || rm -f -- \"$f\"; echo \"$bid\" > \"$f\"; echo go; }"], { deadline: 10, cap: 65536 })
-    stdout: StdioCollector {
-      id: bootRotateStampOut
-      waitForEnd: true
-      onStreamFinished: {
-        if (String(bootRotateStampOut.text || "").trim() !== "go") return
-        if (root.bootRotateNext.length === 0 || root.bootApplying) return
-        root.logEvent("boot-rotate -> " + root.bootRotateNext)
-        root.applyBoot(true, root.bootRotateNext)
-      }
-    }
-  }
-
-  // Armed a little after startup so a stale palette right after login gets
-  // one polkit prompt once the desktop has settled, not mid-splash.
-  property bool bootResyncArmed: false
-
-  Timer {
-    interval: 12000
-    running: true
-    onTriggered: {
-      root.bootResyncArmed = true
-      root.refreshBootLists()
-      bootRotateCheckProc.running = true
-      // The resync runs after the rotation so one that just advanced
-      // satisfies it.
-      root.maybeRotateBoot()
-      root.maybeResyncBoot()
-    }
-  }
+  // The boot screen (BootScreen.qml), and what the rest of the service, the
+  // facade and the IPC use of it.
+  BootScreen { id: boot; service: root }
+  function applyBoot(force, explicitTarget) { return boot.applyBoot(force, explicitTarget) }
+  function applyBootSnapshot(id, persist, entryRect, extraRects) { return boot.applyBootSnapshot(id, persist, entryRect, extraRects) }
+  property alias bootApplied: boot.bootApplied
+  property alias bootAppliedTheme: boot.bootAppliedTheme
+  property alias bootAppliedVersion: boot.bootAppliedVersion
+  property alias bootApplying: boot.bootApplying
+  property alias bootBusy: boot.bootBusy
+  property alias bootClipSeconds: boot.bootClipSeconds
+  property alias bootClock: boot.bootClock
+  property alias bootCurrentTheme: boot.bootCurrentTheme
+  property alias bootCustomDesigns: boot.bootCustomDesigns
+  property alias bootPhase: boot.bootPhase
+  property alias bootPhaseError: boot.bootPhaseError
+  property alias bootPhaseTarget: boot.bootPhaseTarget
+  property alias bootPreviewsPending: boot.bootPreviewsPending
+  property alias bootPreviewsRunning: boot.bootPreviewsRunning
+  property alias bootPreviewsVersion: boot.bootPreviewsVersion
+  property alias bootResync: boot.bootResync
+  property alias bootRotation: boot.bootRotation
+  property alias bootSetting: boot.bootSetting
+  property alias bootShutdown: boot.bootShutdown
+  property alias bootVideos: boot.bootVideos
+  function createBootDesign() { return boot.createBootDesign() }
+  function enableBootRotation() { return boot.enableBootRotation() }
+  function loadBootDesign(name) { return boot.loadBootDesign(name) }
+  function maybeResyncBoot() { return boot.maybeResyncBoot() }
+  function noteBootSnapshot(id) { return boot.noteBootSnapshot(id) }
+  function noteBootSnapshotFailed(reason) { return boot.noteBootSnapshotFailed(reason) }
+  function refreshBootLists() { return boot.refreshBootLists() }
+  function refreshBootPreviews() { return boot.refreshBootPreviews() }
+  function saveBootDesign(name, content) { return boot.saveBootDesign(name, content) }
+  function setBoot(value) { return boot.setBoot(value) }
+  function setBootClipSeconds(n) { return boot.setBootClipSeconds(n) }
+  function setBootClock(value) { return boot.setBootClock(value) }
+  function setBootResync(on) { return boot.setBootResync(on) }
+  function setBootShutdown(value) { return boot.setBootShutdown(value) }
+  function toggleBootRotation(id) { return boot.toggleBootRotation(id) }
+  function useBoot(value) { return boot.useBoot(value) }
 
   // The Kaizian theme that is on: the boot screen resyncs its palette to it,
   // and the design follows it when asked to (followThemeDesign).
@@ -2986,22 +1443,15 @@ echo "$out"
   property bool pendingSessionLock: false
   property bool authenticatingPassword: false
   property bool fingerprintAuthenticating: false
-  property bool faceAuthenticating: false
-  // Face retries on its own after a miss, but not forever: a camera that
-  // errors out at once would otherwise spin the PAM stack four times a
-  // second for as long as the screen stays locked. Enter on an empty field
-  // or the face button starts a fresh round.
-  readonly property int faceRetryLimit: 5
-  property int faceMisses: 0
   // Every fingerprint round is a PAM claim on the reader, and pam_fprintd resets
   // the device on each claim (the kernel logs a USB port reset per round). On a
   // dark panel nobody is there to touch it, so the rounds have to stop with the
-  // screen: same accounting as face.
+  // screen, and a reader that errors out at once does not spin the PAM stack for
+  // as long as the screen stays locked.
   readonly property int fingerprintRetryLimit: 5
   property int fingerprintMisses: 0
   property bool passwordPamConfigured: false
   property bool fingerprintConfigured: false
-  property bool faceConfigured: false
   // Security-key unlock is a mode the user is in. It does not run alongside
   // the password: pam_u2f gets its own PAM service and its own context, since
   // sharing kaizian-lock-password would send every mistyped password to the
@@ -3111,8 +1561,8 @@ echo "$out"
   // clipUnlocking is the hold, clipFailsafe the way out if the file misbehaves.
   property bool clipUnlocking: false
   property bool unlockPlayback: false
-  // Set only by finishUnlock, which only a successful password, fingerprint,
-  // face or security-key check reaches; releaseLock drops the session lock
+  // Set only by finishUnlock, which only a successful password, fingerprint
+  // or security-key check reaches; releaseLock drops the session lock
   // for nothing else. A design says when its unlock clip is done, and a user
   // design is arbitrary QML: its word must never be enough on its own.
   property bool unlockAuthorized: false
@@ -3170,13 +1620,13 @@ echo "$out"
   // keystrokes that switched the screen on never land in the password.
   property bool inputBlocked: false
   // Set by a blank, taken by the one wake that undoes it. Only that wake runs
-  // kaizian-system-wake and so starts the grace: a key or pointer move after
-  // it used to run the helpers again, and each run pushed the grace back, so
-  // the field stayed inert for as long as anyone kept typing (#86). A shell
-  // started over a panel left dark still owes it one.
+  // kaizian-system-wake and so starts the grace: if every key or pointer move
+  // ran the helpers again, each run would push the grace back and the field
+  // would stay inert for as long as anyone kept typing. A shell started over
+  // a panel left dark still owes it one.
   property bool wakePending: true
   // Set for the wake that a resume from suspend runs. Nothing typed lit the
-  // panel then, so that wake skips the grace (#85).
+  // panel then, so that wake skips the grace.
   property bool resumeWake: false
   // A wake that came while the blank was still running, held until it is done.
   property bool wakeAfterBlank: false
@@ -3190,14 +1640,14 @@ echo "$out"
   // the native properties after release rather than retaining a stale binding.
   property int lockStateRevision: 0
   readonly property bool locked: {
-    root.lockStateRevision
+    void root.lockStateRevision // re-evaluated when it moves
     return lockRequested || sessionLock.locked || sessionLock.secure
   }
 
   function refreshLockState() {
     lockStateRevision += 1
   }
-  readonly property bool authenticating: authenticatingPassword || fingerprintAuthenticating || faceAuthenticating || fido2Authenticating
+  readonly property bool authenticating: authenticatingPassword || fingerprintAuthenticating || fido2Authenticating
 
   function realScreenCount() {
     var screens = Quickshell.screens || []
@@ -3279,7 +1729,7 @@ echo "$out"
   readonly property string lockClaimPath: (Quickshell.env("XDG_RUNTIME_DIR") || (Quickshell.env("HOME") + "/.cache")) + "/kaizian-lockscreen.lock-held"
   readonly property string instanceToken: String(Date.now()) + "-" + String(Math.floor(Math.random() * 1e9))
   readonly property bool holdsLock: {
-    root.lockStateRevision
+    void root.lockStateRevision // re-evaluated when it moves
     return sessionLock.locked || sessionLock.secure
   }
 
@@ -3326,10 +1776,6 @@ echo "$out"
     if (!fingerprintCheckProc.running) fingerprintCheckProc.running = true
   }
 
-  function refreshFaceStatus() {
-    if (!faceCheckProc.running) faceCheckProc.running = true
-  }
-
   // A probe already running is not an answer to a request made after it
   // started, so the request is queued and the probe runs once more.
   // Capped: a flapping hidraw device (a bad cable, a receiver reconnecting)
@@ -3365,11 +1811,8 @@ echo "$out"
     fingerprintRetryTimer.stop()
     fingerprintMisses = 0
     clearFingerprintStatus()
-    faceMisses = 0
-    faceRetryTimer.stop()
     if (passwordPam.active) passwordPam.abort()
     if (fingerprintPam.active) fingerprintPam.abort()
-    if (facePam.active) facePam.abort()
     abortFido2()
     fido2PinAttempts = 0
     fido2PinSubmitted = false
@@ -3390,8 +1833,6 @@ echo "$out"
     inputBlocked = false
     inputUnblockTimer.stop()
     lockRequested = true
-    lockedAt = Date.now()
-    lastFaceRound = 0
     armBlankTimer()
     logEvent("lock-requested")
     queueSessionLock()
@@ -3399,7 +1840,6 @@ echo "$out"
     Qt.callLater(function() {
       root.refreshBackground()
       root.refreshFingerprintStatus()
-      root.refreshFaceStatus()
       root.refreshFido2Status()
       root.refreshKeyboardLayout()
       root.refreshSessionLockXray()
@@ -3432,7 +1872,7 @@ echo "$out"
     // animation never runs, so nothing can leave the session stuck behind it.
     // A clip design keeps the surface and plays its video as the unlock. The
     // design says when it is done; the failsafe does not care what it thinks.
-    // Without qt6-multimedia a clip design has already fallen back to
+    // Without qml6-module-qtmultimedia a clip design has already fallen back to
     // Classic, so unlock instantly instead of waiting on the clip failsafe.
     // Reduce motion means no moving unlock either: no clip, no animation.
     if (designHasClip && multimediaAvailable && !motionReduced && (sessionLock.locked || sessionLock.secure)) {
@@ -3476,8 +1916,6 @@ echo "$out"
     // all while motion is reduced.
     if (hadClip) commitClipWallpaper()
     else if (!motionReduced) playSting()
-    // Asked for while the screen was locked: now the dialog can show.
-    Qt.callLater(askBootRotationHelperRemoval)
   }
 
   function cancelUnlockAnimation() {
@@ -3488,7 +1926,7 @@ echo "$out"
     unlocking = false
     clipUnlocking = false
     unlockPlayback = false
-    logEvent("unlock-cancelled")
+    logEvent("unlock-canceled")
   }
 
   function armBlankTimer() {
@@ -3499,15 +1937,6 @@ echo "$out"
   function runWake() {
     var wasBlanked = screenBlanked
     screenBlanked = false
-    // A panel coming back is the moment to look: the lid just opened, or
-    // somebody touched the machine. Locking with the screen already on is
-    // not, unless the setting says otherwise.
-    if (lockRequested && sessionLock.secure && faceStart !== "off") {
-      var now = Date.now()
-      if (wasBlanked
-          || (faceStart === "wake" && now - lockedAt > faceWakeQuiet && now - lastFaceRound > faceRoundGap))
-        Qt.callLater(retryFace)
-    }
     if (wasBlanked && lockRequested && sessionLock.secure) Qt.callLater(retryFido2)
     // The panel coming back is the first moment a finger can be on the reader
     // again, and the misses from before the blank no longer describe this round.
@@ -3527,7 +1956,7 @@ echo "$out"
       wakePending = false
       // A key while the blank is still on its way would light the displays
       // before the blank switches them off, leaving the lock awake on dark
-      // screens (#87). The wake follows the blank instead.
+      // screens. The wake follows the blank instead.
       if (blankProcess.running) {
         wakeAfterBlank = true
         logEvent("wake: after the blank")
@@ -3560,9 +1989,6 @@ echo "$out"
     inputUnblockTimer.stop()
     wakePending = true
     wakeAfterBlank = false
-    // Nothing to authenticate to while the panel is dark: drop the scan and
-    // let go of the camera until it comes back.
-    if (screenBlanked) stopFace()
     // A reader kept listening in the dark starts over there, even one that
     // paused on misses while the panel was lit.
     if (screenBlanked && fingerprintInDark && lockRequested && fingerprintConfigured) {
@@ -3577,10 +2003,7 @@ echo "$out"
     // A password submitted while on the key (emergency field, custom design)
     // is a password: leave key mode first so it never meets fido2Pam.
     if (password.length > 0 && fido2Active) setAuthMode("password")
-    if (!lockRequested || authenticatingPassword || password.length === 0) {
-      if (password.length === 0 && faceConfigured) root.retryFace()
-      return
-    }
+    if (!lockRequested || authenticatingPassword || password.length === 0) return
 
     runWake()
     pendingPassword = password
@@ -3649,60 +2072,12 @@ echo "$out"
     else logEvent("fingerprint-paused after " + fingerprintMisses + " misses")
   }
 
-  // The camera runs only behind a lock screen someone can actually see: a
-  // dark panel means nobody is in front of it, and a scan there is a camera
-  // on for no one. Blanking stops the round; the wake starts a fresh one.
-  function startFace() {
-    if (!lockRequested || !sessionLock.secure || !faceConfigured) return
-    // "off" stops the automatic rounds, not the face button or Enter on an
-    // empty field, which come through retryFace.
-    if (screenBlanked) return
-    if (facePam.active || faceAuthenticating) return
-
-    faceAuthenticating = true
-    lastFaceRound = Date.now()
-    if (!facePam.start()) faceAuthenticating = false
-  }
-
   // Wake and retry ask the probe rather than trusting the last answer: a key
   // that left while the session slept is otherwise still "present", and the
   // first round after wake is charged for it. The probe starts the round.
   function retryFido2() {
     fido2TouchMisses = 0
     refreshFido2Status()
-  }
-
-  function retryFace() {
-    faceMisses = 0
-    startFace()
-  }
-
-  function stopFace() {
-    faceRetryTimer.stop()
-    faceMisses = 0
-    if (facePam.active) facePam.abort()
-    faceAuthenticating = false
-  }
-
-  function handleFaceFinished(result) {
-    faceAuthenticating = false
-
-    if (!lockRequested) return
-    // A result from a round the blanking cut short says nothing about who is
-    // in front of the screen now.
-    if (screenBlanked) return
-    if (result === PamResult.Success) {
-      finishUnlock()
-    } else {
-      faceMissed()
-    }
-  }
-
-  function faceMissed() {
-    if (!lockRequested || !faceConfigured || screenBlanked) return
-    faceMisses += 1
-    if (faceMisses < faceRetryLimit) faceRetryTimer.restart()
-    else logEvent("face-paused after " + faceMisses + " misses")
   }
 
   // Key mode when a key is enrolled and plugged in at lock time, password
@@ -3750,8 +2125,9 @@ echo "$out"
     refreshFido2Status()
   }
 
-  // Same reasoning as startFace: a dark panel means nobody is in front of it,
-  // and a key blinking there is asking for a finger that is not coming.
+  // The key runs only behind a lock screen someone can actually see: a dark
+  // panel means nobody is in front of it, and a key blinking there is asking
+  // for a finger that is not coming.
   // Blanking ends the round; the wake starts a fresh one.
   function startFido2() {
     // Same gate as startFingerprint: a success before the surface is secure
@@ -3933,6 +2309,10 @@ echo "$out"
     runWake()
   }
 
+  // The session lock's own state, for status (LockIpc.qml).
+  readonly property bool sessionLocked: sessionLock.locked
+  readonly property bool sessionSecure: sessionLock.secure
+
   WlSessionLock {
     id: sessionLock
 
@@ -3947,7 +2327,6 @@ echo "$out"
         sessionLockStabilizeTimer.stop()
         pendingSessionLockTimer.stop()
         root.startFingerprint()
-        if (root.faceStart === "always") root.startFace()
         root.startFido2()
       }
     }
@@ -4006,7 +2385,6 @@ echo "$out"
           powerActions: root.powerActions
           mediaControls: root.mediaControls && root.showsInput(lockSurface.screen)
           onPowerActionRequested: function(action) { root.runPowerAction(action) }
-          faceConfigured: root.faceConfigured
           fido2Configured: root.fido2Configured
           fido2Active: root.fido2Active
           fido2Authenticating: root.fido2Authenticating
@@ -4031,7 +2409,7 @@ echo "$out"
           wallpaperDim: root.wallpaperDimShift
           uiScale: root.uiScale
           holdStill: root.motionReduced
-          language: root.language
+          strings: lockStrings
           fullName: root.accountName
           showLayoutBadge: root.showLayoutBadge
           showCapsBadge: root.showCapsBadge
@@ -4043,7 +2421,6 @@ echo "$out"
           onSubmitPassword: function(password) { root.submitPassword(password) }
           onClearFailureRequested: root.failureMessage = ""
           onWakeRequested: root.runWake()
-          onFaceRequested: root.retryFace()
           onFido2Requested: root.requestFido2()
           onPasswordRequested: root.setAuthMode("password")
           onSubmitFido2Pin: function(pin) { root.submitFido2Pin(pin) }
@@ -4086,7 +2463,6 @@ echo "$out"
         passwordText: root.previewTyped
         videoPath: root.videoPath
         videoPlaying: root.previewVisible
-        faceConfigured: root.faceConfigured
         fido2Configured: root.fido2Configured
         unlockPlayback: root.previewClipPlaying
         clipSpeed: root.clipSpeed
@@ -4095,7 +2471,7 @@ echo "$out"
         wallpaperDim: root.wallpaperDimShift
         uiScale: root.uiScale
         holdStill: root.motionReduced
-        language: root.language
+        strings: lockStrings
         fullName: root.accountName
         showLayoutBadge: root.showLayoutBadge
         showCapsBadge: root.showCapsBadge
@@ -4108,7 +2484,6 @@ echo "$out"
         // to the start; Esc (hidePreview) resets it.
         onUnlockFinished: {}
         onPasswordTextEdited: function(password) { root.previewTyped = password }
-        onFaceRequested: root.retryFace()
       }
     }
 
@@ -4121,7 +2496,7 @@ echo "$out"
 
   // The unlock clip window (see StingWindow.qml). It is the only part of the
   // service that touches QtMultimedia, so it loads through this Loader:
-  // without qt6-multimedia the load fails, the video features switch off and
+  // without qml6-module-qtmultimedia the load fails, the video features switch off and
   // the rest of the service — the lock screen and the `lock` IPC target —
   // carries on. Importing QtMultimedia at the top of this file instead would
   // take the whole service down with a bare "Target not found".
@@ -4133,8 +2508,8 @@ echo "$out"
     onLoaded: item.lock = root
     onStatusChanged: {
       if (status === Loader.Error) {
-        console.warn("lockscreen: qt6-multimedia is not installed; video designs and unlock clips are disabled."
-          + " Install it with `sudo apt install qml6-module-qtmultimedia`, then run `kaizian restart shell`.")
+        console.warn("lockscreen: qml6-module-qtmultimedia is not installed; video designs and unlock clips are disabled."
+          + " Install it with `kaizian-pkg-add qml6-module-qtmultimedia`, then run `kaizian restart shell`.")
       }
     }
   }
@@ -4175,21 +2550,6 @@ echo "$out"
     // completed(PamResult.Error) follows every error and counts the miss.
     onError: function(error) {
       root.fingerprintAuthenticating = false
-    }
-  }
-
-  PamContext {
-    id: facePam
-    config: "kaizian-lock-face"
-    user: root.userName
-
-    onCompleted: function(result) {
-      root.handleFaceFinished(result)
-    }
-
-    onError: function(error) {
-      root.faceAuthenticating = false
-      root.faceMissed()
     }
   }
 
@@ -4247,8 +2607,7 @@ echo "$out"
     }
   }
 
-  // Longer than faceRetryTimer: a round that ends the instant it starts would
-  // otherwise spin, and nothing here is racing a camera frame.
+  // A round that ends the instant it starts would otherwise spin.
   Timer {
     id: fido2RetryTimer
     interval: 500
@@ -4262,13 +2621,6 @@ echo "$out"
     interval: 400
     repeat: false
     onTriggered: root.refreshFido2Status()
-  }
-
-  Timer {
-    id: faceRetryTimer
-    interval: 250
-    repeat: false
-    onTriggered: root.startFace()
   }
 
   // A key plugged in or pulled out while locked has to be noticed, and polling
@@ -4366,7 +2718,7 @@ echo "$out"
     // Files built on ClipDesign are tagged (with their clip file when it is
     // named inline) so they keep their animation flag and their video across
     // rescans.
-    command: Bounded.run(["bash", "-c", "for f in \"$0\"/*.qml; do [ -f \"$f\" ] || continue; c=$(grep -o 'clipName: \"[^\"]*\"' \"$f\" 2>/dev/null | head -1 | cut -d'\"' -f2); if [ -n \"$c\" ]; then printf '%s\\tclip\\t%s\\n' \"$f\" \"$c\"; elif grep -q ClipDesign \"$f\" 2>/dev/null; then printf '%s\\tclip\\n' \"$f\"; elif grep -q '// designer:1:' \"$f\" 2>/dev/null; then printf '%s\\tdesigner\\n' \"$f\"; else printf '%s\\n' \"$f\"; fi; done", root.userDesignsDir], { deadline: 30, cap: 1048576 })
+    command: Bounded.run(["bash", root.libDir + "/scan-user-designs.sh", root.userDesignsDir], { deadline: 30, cap: 1048576 })
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -4492,17 +2844,6 @@ echo "$out"
       root.fingerprintConfigured = String(fingerprintCheckStdout.text || "").trim() === "yes"
       if (root.lockRequested && root.fingerprintConfigured) root.startFingerprint()
       else if (!root.fingerprintConfigured && fingerprintPam.active) fingerprintPam.abort()
-    }
-  }
-
-  Process {
-    id: faceCheckProc
-    command: Bounded.run([root.checkFaceAuthPath, "--yes"], { deadline: 20, cap: 65536 })
-    stdout: StdioCollector { id: faceCheckStdout; waitForEnd: true }
-    onExited: {
-      root.faceConfigured = String(faceCheckStdout.text || "").trim() === "yes"
-      if (root.lockRequested && root.faceConfigured && root.faceStart === "always") root.startFace()
-      else if (!root.faceConfigured && facePam.active) facePam.abort()
     }
   }
 
@@ -4787,13 +3128,15 @@ echo "$out"
   }
 
   // ------------------------------------------------- explorer facade
-  // What the explorer, editor and designer get to see of this service on
-  // Kaizian 4.0.3+, where the host keeps authentication services private
-  // and hands the overlay `service = null` (issue #16). Published through
-  // Bridge.js; it has no QObject parent and no reference back to this
-  // object, so nothing here leads to the PAM contexts or the typed
-  // password. extras/test-service-api.py keeps it in step with the UI.
+  // What the explorer, editor and designer get to see of this service: the
+  // shell keeps authentication services private and hands the plugin's own
+  // overlay this instead (overlayApi). It has no QObject parent and no
+  // reference back to this object, so nothing here leads to the PAM contexts
+  // or the typed password. The Lockscreen Settings application gets a mirror
+  // of it (ExplorerLink.qml); tests/explorer-protocol.test.mjs keeps the two
+  // in step.
   property var explorerApi: null
+  readonly property var overlayApi: explorerApi
 
   Component {
     id: explorerApiComponent
@@ -4853,20 +3196,14 @@ echo "$out"
       readonly property string reduceMotion: root.reduceMotion
       readonly property bool motionReduced: root.motionReduced
       readonly property real uiScale: root.uiScale
-      readonly property var languages: root.languages
       readonly property string language: root.language
-      readonly property string languageSetting: root.languageSetting
-      readonly property string systemLanguage: root.systemLanguage
       readonly property bool keepDisplayOn: root.keepDisplayOn
       readonly property bool displayBlankingSuppressed: root.displayBlankingSuppressed
       readonly property bool fingerprintConfigured: root.fingerprintConfigured
-      readonly property bool faceConfigured: root.faceConfigured
-      readonly property string faceStart: root.faceStart
       readonly property bool fido2Configured: root.fido2Configured
       readonly property bool fido2Installed: root.fido2Installed
       readonly property bool fido2Enabled: root.fido2Enabled
       readonly property bool multimediaAvailable: root.multimediaAvailable
-      readonly property bool menuEntryInstalled: root.menuEntryInstalled
       readonly property var components: root.components
       readonly property bool locked: root.locked
       readonly property bool previewVisible: root.previewVisible
@@ -4931,7 +3268,6 @@ echo "$out"
       function setUnlockDuration(ms) { return root.setUnlockDuration(ms) }
       function setBlankDelay(ms) { return root.setBlankDelay(ms) }
       function setWakeGrace(ms) { return root.setWakeGrace(ms) }
-      function setFaceStart(value) { return root.setFaceStart(value) }
       function setPowerActions(value) { return root.setPowerActions(value) }
       function setMediaControls(value) { return root.setMediaControls(value) }
       function setFollowTheme(value) { return root.setFollowTheme(value) }
@@ -4955,16 +3291,12 @@ echo "$out"
       function setWallpaperDim(value) { return root.setWallpaperDim(value) }
       function setReduceMotion(value) { return root.setReduceMotion(value) }
       function setUiScale(value) { return root.setUiScale(value) }
-      function setLanguage(value) { return root.setLanguage(value) }
       function runPowerAction(action) { return root.runPowerAction(action) }
       function setKeepDisplayOn(on) { return root.setKeepDisplayOn(on) }
       function refreshBackground() { return root.refreshBackground() }
       function refreshFingerprintStatus() { return root.refreshFingerprintStatus() }
-      function refreshFaceStatus() { return root.refreshFaceStatus() }
       function refreshFido2Status() { return root.refreshFido2Status() }
       function setFido2Enabled(v) { return root.setFido2Enabled(v) }
-      function refreshMenuEntry() { return root.refreshMenuEntry() }
-      function setMenuEntry(v) { return root.setMenuEntry(v) }
       function logEvent(event) { return root.logEvent(event) }
       function setBoot(value) { return root.setBoot(value) }
       function applyBoot(force, explicitTarget) { return root.applyBoot(force, explicitTarget) }
@@ -4982,7 +3314,6 @@ echo "$out"
       function deleteBootItem(id) { return root.deleteBootItem(id) }
       function toggleBootRotation(id) { return root.toggleBootRotation(id) }
       function enableBootRotation() { return root.enableBootRotation() }
-      function removeBootRotationHelper() { return root.removeBootRotationHelper() }
       function openFullExplorer(tab, select) { return root.openExplorerApp({ tab: String(tab || ""), select: String(select || "") }) }
       function showSidePanel(select) { return root.showSidePanel(select) }
     }
@@ -5038,23 +3369,19 @@ echo "$out"
     root.exploreViewRequested.connect(api.exploreViewRequested)
     root.bootDesignLoaded.connect(api.bootDesignLoaded)
     explorerApi = api
-    Bridge.publish(api)
   }
 
   function retireExplorerApi() {
     if (!explorerApi) return
     var api = explorerApi
     explorerApi = null
-    Bridge.unpublish(api)
     api.destroy()
   }
 
   Component.onCompleted: {
     publishExplorerApi()
-    refreshMenuEntry()
     refreshBackground()
     refreshFingerprintStatus()
-    refreshFaceStatus()
     refreshFido2Status()
     refreshSessionLockXray()
     rescanUserDesigns()
@@ -5119,622 +3446,5 @@ echo "$out"
     return "no-shell"
   }
 
-  IpcHandler {
-    // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
-    Component.onDestruction: enabled = false
-    target: "lock"
-
-    function lock(): string {
-      if (!root.passwordPamConfigured) return "missing-pam"
-      // lockRequested, not locked: during the unlock animation the session is
-      // still locked but on its way out, and a lock asked for then (before
-      // sleep, say) has to cancel that instead of being answered "ok".
-      if (!root.lockRequested && !root.beginLock()) return "failed"
-      return "ok"
-    }
-
-    function isLocked(): string {
-      return root.locked ? "true" : "false"
-    }
-
-    function status(): string {
-      return JSON.stringify({
-        locked: root.locked,
-        requested: root.lockRequested,
-        pending: root.pendingSessionLock,
-        sessionLocked: sessionLock.locked,
-        secure: sessionLock.secure,
-        realScreens: root.realScreenCount(),
-        passwordPam: root.passwordPamConfigured,
-        multimedia: root.multimediaAvailable,
-        fingerprint: root.fingerprintConfigured,
-        fingerprintConfigured: root.fingerprintConfigured,
-        faceConfigured: root.faceConfigured,
-        faceAuthenticating: root.faceAuthenticating,
-        fido2Configured: root.fido2Configured,
-        fido2Installed: root.fido2Installed,
-        fido2Enabled: root.fido2Enabled,
-        fido2Token: root.fido2TokenPresent,
-        fido2Authenticating: root.fido2Authenticating,
-        fido2PinAttempts: root.fido2PinAttempts,
-        authMode: root.authMode,
-        authenticating: root.authenticating,
-        lastEvent: root.lastEvent,
-        lastEventAt: root.lastEventAt,
-        design: root.designId,
-        boot: root.bootSetting,
-        bootApplied: root.bootApplied,
-        bootApplying: root.bootApplying,
-        bootPhase: root.bootPhase,
-        bootPhaseTarget: root.bootPhaseTarget,
-        bootPhaseError: root.bootPhaseError,
-        bootPhaseAt: root.bootPhaseAt,
-        bootResync: root.bootResync,
-        unlock: root.unlockAnimation,
-        unlockMs: root.unlockDuration,
-        unlockAnimated: root.unlockAnimated,
-        blankMs: root.blankDelay,
-        inputBlocked: root.inputBlocked,
-        keyboardLayout: root.keyboardLayout,
-        capsLock: root.capsLock,
-        fingerprintStatus: root.fingerprintStatus,
-        shadowedBy: root.shadowingDirs,
-        rivalLockPlugins: root.rivalLockPlugins,
-        wakeGraceMs: root.wakeInputGrace,
-        faceStart: root.faceStart,
-        powerActions: root.powerActions,
-        mediaControls: root.mediaControls,
-        awayReport: root.awayReport,
-        fingerprintInDark: root.fingerprintInDark,
-        wallpaperBlur: root.wallpaperBlur,
-        wallpaperDim: root.wallpaperDim,
-        reduceMotion: root.reduceMotion,
-        motionReduced: root.motionReduced,
-        onBattery: root.onBattery,
-        batteryPercent: root.batteryPercent,
-        batteryLow: root.batteryLow,
-        uiScale: root.uiScale,
-        language: root.language,
-        fieldItems: { layout: root.showLayoutBadge, caps: root.showCapsBadge, reveal: root.allowPasswordToggle, icons: root.showAuthIcons },
-        languageSetting: root.languageSetting,
-        keepDisplayOn: root.keepDisplayOn,
-        displayBlankingSuppressed: root.displayBlankingSuppressed,
-        unlocking: root.unlocking,
-        clipDesign: root.designHasClip,
-        clipUnlocking: root.clipUnlocking,
-        video: root.videoPath,
-        sting: root.stingPath,
-        stingPlaying: root.stingPlaying,
-        previewTyped: root.previewTyped.length
-      })
-    }
-
-    function preview(): string {
-      root.previewUnlocking = false
-      root.previewClipPlaying = false
-      root.refreshBackground()
-      root.refreshFingerprintStatus()
-      root.previewVisible = true
-      return "ok"
-    }
-
-    function hidePreview(): string {
-      previewUnlockTimer.stop()
-      root.previewUnlocking = false
-      root.previewClipPlaying = false
-      root.previewVisible = false
-      root.previewDesignId = ""
-      root.previewTyped = ""
-      return "ok"
-    }
-
-    function design(): string {
-      return root.designId
-    }
-
-    function designs(): string {
-      return JSON.stringify(Designs.all(root.userDesigns).map(function(d) {
-        return { id: d.id, name: d.name, description: d.description, active: d.id === root.designId }
-      }))
-    }
-
-    function setDesign(id: string): string {
-      return root.setDesign(id) ? "ok" : "unknown-design"
-    }
-
-    // The same, for every theme at once: the per-theme picks are forgotten.
-    function setDesignForAll(id: string): string {
-      return root.setDesign(id, "all") ? "ok" : "unknown-design"
-    }
-
-    function setKeepDisplayOn(value: string): string {
-      return root.setKeepDisplayOn(value) ? "ok" : "invalid-value"
-    }
-
-    function setBlankDelay(value: string): string {
-      return root.setBlankDelay(value) ? "ok" : "invalid-value"
-    }
-
-    function powerActions(): string {
-      return root.powerActions ? "on" : "off"
-    }
-
-    function setPowerActions(value: string): string {
-      return root.setPowerActions(value) ? "ok" : "invalid-value"
-    }
-
-    function mediaControls(): string {
-      return root.mediaControls ? "on" : "off"
-    }
-
-    function setMediaControls(value: string): string {
-      return root.setMediaControls(value) ? "ok" : "invalid-value"
-    }
-
-    function followTheme(): string {
-      return root.followTheme ? "on" : "off"
-    }
-
-    // on or off: remember a design per Kaizian theme and switch with the theme.
-    function setFollowTheme(value: string): string {
-      return root.setFollowTheme(value) ? "ok" : "invalid-value"
-    }
-
-    function rotateDesigns(): string {
-      return root.rotateDesigns
-    }
-
-    // off, lock or day: the favorites take turns on each lock, or daily.
-    function setRotateDesigns(value: string): string {
-      return root.setRotateDesigns(value) ? "ok" : "invalid-value"
-    }
-
-    function ownerMessage(): string {
-      return root.ownerMessage
-    }
-
-    // A line in the bottom left corner of every design; empty clears it.
-    function setOwnerMessage(value: string): string {
-      return root.setOwnerMessage(value) ? "ok" : "too-long"
-    }
-
-    function awayReport(): string {
-      return root.awayReport ? "on" : "off"
-    }
-
-    function setAwayReport(value: string): string {
-      return root.setAwayReport(value) ? "ok" : "invalid-value"
-    }
-
-    function openAs(): string {
-      return root.openAs
-    }
-
-    // panel or full: what `explore` opens.
-    function setOpenAs(value: string): string {
-      return root.setOpenAs(value) ? "ok" : "invalid-value"
-    }
-
-    // The side panel with its first-open tour, again.
-    function tour(): string {
-      root.setTourSeen(false)
-      return root.summonExplorer("panel")
-    }
-
-    function barIcon(): string {
-      return root.barIconShown ? "on" : "off"
-    }
-
-    function setBarIcon(value: string): string {
-      return root.setBarIcon(value) ? "ok" : "invalid-value"
-    }
-
-    function lockOnKeyRemoval(): string {
-      return root.lockOnKeyRemoval ? "on" : "off"
-    }
-
-    function setLockOnKeyRemoval(value: string): string {
-      return root.setLockOnKeyRemoval(value) ? "ok" : "invalid-value"
-    }
-
-    function wakeOnKeyInsert(): string {
-      return root.wakeOnKeyInsert ? "on" : "off"
-    }
-
-    function setWakeOnKeyInsert(value: string): string {
-      return root.setWakeOnKeyInsert(value) ? "ok" : "invalid-value"
-    }
-
-    function fingerprintInDark(): string {
-      return root.fingerprintInDark ? "on" : "off"
-    }
-
-    function setFingerprintInDark(value: string): string {
-      return root.setFingerprintInDark(value) ? "ok" : "invalid-value"
-    }
-
-    function favorites(): string {
-      return root.favorites.join("\n")
-    }
-
-    function toggleFavorite(id: string): string {
-      return root.toggleFavorite(id) ? (root.favorites.indexOf(id) !== -1 ? "on" : "off") : "unknown-design"
-    }
-
-    function wallpaperBlur(): string {
-      return root.wallpaperBlur
-    }
-
-    function setWallpaperBlur(value: string): string {
-      return root.setWallpaperBlur(value) ? "ok" : "invalid-value"
-    }
-
-    function reduceMotion(): string {
-      return root.reduceMotion
-    }
-
-    function setReduceMotion(value: string): string {
-      return root.setReduceMotion(value) ? "ok" : "invalid-value"
-    }
-
-    function fieldItems(): string {
-      return "layout=" + (root.showLayoutBadge ? "show" : "hide") + " caps=" + (root.showCapsBadge ? "show" : "hide")
-        + " reveal=" + (root.allowPasswordToggle ? "show" : "hide") + " icons=" + (root.showAuthIcons ? "show" : "hide")
-    }
-
-    function setFieldItem(name: string, value: string): string {
-      if (["show", "hide", "on", "off"].indexOf(value) === -1) return "invalid-value"
-      return root.setFieldItem(name, value === "show" || value === "on") ? "ok" : "invalid-item"
-    }
-
-    function language(): string {
-      return root.languageSetting === "auto" ? "auto (" + root.language + ")" : root.language
-    }
-
-    function setLanguage(value: string): string {
-      return root.setLanguage(value) ? "ok" : "invalid-value"
-    }
-
-    function size(): string {
-      return Math.round(root.uiScale * 100) + "%"
-    }
-
-    function setSize(value: string): string {
-      return root.setUiScale(value) ? "ok" : "invalid-value"
-    }
-
-    function wallpaperDim(): string {
-      return root.wallpaperDim
-    }
-
-    function setWallpaperDim(value: string): string {
-      return root.setWallpaperDim(value) ? "ok" : "invalid-value"
-    }
-
-    function wakeGrace(): string {
-      return String(root.wakeInputGrace)
-    }
-
-    function setWakeGrace(value: string): string {
-      return root.setWakeGrace(value) ? "ok" : "invalid-value"
-    }
-
-    function faceStart(): string {
-      return root.faceStart
-    }
-
-    function setFaceStart(value: string): string {
-      return root.setFaceStart(value) ? "ok" : "invalid-value (always, wake or off)"
-    }
-
-    function boot(): string {
-      var applied = root.bootApplied.length > 0 ? root.bootApplied : "stock"
-      return root.bootSetting + " (applied: " + applied + (root.bootApplying ? ", rebuilding" : "") + ")"
-    }
-
-    function setBoot(value: string): string {
-      if (root.bootBusy) return "busy"
-      return root.setBoot(value) ? "ok" : "unknown-boot"
-    }
-
-    // Record a boot choice and apply it now (Settings' boot screen row).
-    function useBoot(value: string): string {
-      if (root.bootBusy) return "busy"
-      return root.useBoot(value) ? "ok" : "unknown-boot"
-    }
-
-    function setBootResync(value: string): string {
-      return root.setBootResync(value === "on" || value === "true") ? "ok" : "failed"
-    }
-
-    function bootRotation(): string {
-      return (root.bootRotation || []).join(",")
-    }
-
-    function toggleBootRotation(id: string): string {
-      return root.toggleBootRotation(id) ? "ok" : "failed"
-    }
-
-    function enableBootRotation(): string {
-      root.enableBootRotation()
-      return "ok"
-    }
-
-    // Takes out the passwordless rotation helper earlier versions installed
-    // (one polkit prompt); "absent" when there is none.
-    function removeBootRotationHelper(): string {
-      if (!root.bootRotateHelperInstalled) return "absent"
-      return root.removeBootRotationHelper() ? "ok" : "busy"
-    }
-
-    function setBootClipSeconds(value: string): string {
-      return root.setBootClipSeconds(value) ? "ok" : "failed"
-    }
-
-    // design or plain, see bootShutdown.
-    function bootShutdown(): string {
-      return root.bootShutdown
-    }
-
-    function setBootShutdown(value: string): string {
-      return root.setBootShutdown(value) ? "ok" : "invalid-value (design or plain)"
-    }
-
-    // show or hide, see bootClock.
-    function bootClock(): string {
-      return root.bootClock
-    }
-
-    function setBootClock(value: string): string {
-      return root.setBootClock(value) ? "ok" : "invalid-value (show or hide)"
-    }
-
-    function previewDesign(id: string): string {
-      root.rescanUserDesigns()
-      if (!Designs.byId(String(id || ""), root.userDesigns)) return "unknown-design"
-      root.previewDesignId = String(id)
-      root.previewUnlocking = false
-      root.refreshBackground()
-      root.refreshFingerprintStatus()
-      root.previewVisible = true
-      return "ok"
-    }
-
-    function monitors(): string {
-      var screens = Quickshell.screens || []
-      return JSON.stringify(screens.map(function(s) { return { name: s.name, width: s.width, height: s.height, input: root.showsInput(s) } }))
-    }
-
-    function inputMonitor(): string {
-      return root.inputMonitor
-    }
-
-    function setInputMonitor(name: string): string {
-      return root.setInputMonitor(name) ? "ok" : "failed"
-    }
-
-    function unlockAnimation(): string {
-      return root.unlockAnimated ? root.unlockAnimation + " " + root.unlockDuration + "ms" : "none"
-    }
-
-    function setUnlockAnimation(name: string): string {
-      return root.setUnlockAnimation(name) ? "ok" : "unknown-animation"
-    }
-
-    function setUnlockDuration(ms: string): string {
-      return root.setUnlockDuration(ms) ? "ok" : "out-of-range"
-    }
-
-    function previewUnlock(): string {
-      if (!root.previewVisible) return "no-preview"
-      var pd = Designs.byId(root.previewDesignId.length > 0 ? root.previewDesignId : root.designId, root.userDesigns)
-      if (pd && pd.clip) {
-        root.previewClipPlaying = true
-        return "ok"
-      }
-      if (!root.unlockAnimated) {
-        root.previewVisible = false
-        root.previewDesignId = ""
-        root.previewTyped = ""
-        return "ok"
-      }
-      root.previewUnlocking = true
-      previewUnlockTimer.restart()
-      return "ok"
-    }
-
-    // Feeds the preview's password field, so a demo can type without hands.
-    function previewType(text: string): string {
-      if (!root.previewVisible) return "no-preview"
-      root.previewTyped = String(text || "")
-      return "ok"
-    }
-
-    function previewFail(): string {
-      root.previewFailure = ""
-      root.previewFailure = "Authentication failed (1)"
-      previewFailureTimer.restart()
-      return "ok"
-    }
-
-    function customize(id: string): string {
-      return root.customizeDesign(id) ? "ok" : "unknown-design"
-    }
-
-    function editDesign(id: string): string {
-      var d = Designs.byId(String(id || ""), root.userDesigns)
-      if (!d || !d.path) return "not-a-custom-design"
-      Quickshell.execDetached(["kaizian-launch-editor", decodeURIComponent(d.path.replace(/^file:\/\//, ""))])
-      return "ok"
-    }
-
-    function reloadDesigns(): string {
-      root.reloadDesigns()
-      return "ok"
-    }
-
-    function rescanDesigns(): string {
-      root.rescanUserDesigns()
-      return "ok"
-    }
-
-    function rescanComponents(): string {
-      root.rescanComponents()
-      return "ok"
-    }
-
-    function components(): string {
-      var names = []
-      for (var i = 0; i < root.components.length; i++) names.push(root.components[i].comp.name)
-      return names.length > 0 ? names.join("\n") : "none"
-    }
-
-    function avatar(): string {
-      return root.avatarPath
-    }
-
-    function setAvatar(path: string): string {
-      return root.setAvatar(path) ? "ok" : "failed"
-    }
-
-    function clearAvatar(): string {
-      return root.clearAvatar() ? "ok" : "failed"
-    }
-
-    function resetAvatar(): string {
-      return root.resetAvatar() ? "ok" : "failed"
-    }
-
-    function pickAvatar(): string {
-      return root.pickAvatar(false) ? "ok" : "busy"
-    }
-
-    function video(): string {
-      return root.videoPath.length > 0 ? root.videoPath : "none"
-    }
-
-    function setVideo(path: string): string {
-      return root.setVideo(path) ? "ok" : "failed"
-    }
-
-    function clearVideo(): string {
-      return root.clearVideo() ? "ok" : "failed"
-    }
-
-    function pickVideo(): string {
-      return root.pickVideo(false, "video") ? "ok" : "busy"
-    }
-
-    function sting(): string {
-      return root.stingPath.length > 0 ? root.stingPath : "none"
-    }
-
-    function setSting(path: string): string {
-      return root.setSting(path) ? "ok" : "failed"
-    }
-
-    function clearSting(): string {
-      return root.clearSting() ? "ok" : "failed"
-    }
-
-    function pickSting(): string {
-      return root.pickVideo(false, "sting") ? "ok" : "busy"
-    }
-
-    function newClipDesign(): string {
-      return root.pickVideo(false, "clip") ? "ok" : "busy"
-    }
-
-    function clipWallpaper(): string {
-      return root.clipWallpaper ? "on" : "off"
-    }
-
-    function setClipWallpaper(on: string): string {
-      return root.setClipWallpaper(on) ? "ok" : "failed"
-    }
-
-    function clipSpeed(): string {
-      return String(root.clipSpeed)
-    }
-
-    function setClipSpeed(v: string): string {
-      return root.setClipSpeed(v) ? "ok" : "failed"
-    }
-
-    function menuEntry(): string {
-      return root.menuEntryInstalled ? "on" : "off"
-    }
-
-    function setMenuEntry(v: string): string {
-      return root.setMenuEntry(v === "on" || v === "true" || v === "1") ? "ok" : "failed"
-    }
-
-    function clockFormat(): string {
-      return root.twelveHour ? "12" : "24"
-    }
-
-    function setClockFormat(v: string): string {
-      return root.setTwelveHour(v === "12" || v === "12h" || v === "true" || v === "on") ? "ok" : "failed"
-    }
-
-    function createClipDesign(path: string): string {
-      return root.createClipDesign(path) ? "ok" : "failed"
-    }
-
-    function deleteDesign(id: string): string {
-      return root.deleteDesign(id) ? "ok" : "failed"
-    }
-
-    function deleteBootItem(id: string): string {
-      return root.deleteBootItem(id) ? "ok" : "failed"
-    }
-
-    function stingVolume(): string {
-      return String(root.stingVolume)
-    }
-
-    function setStingVolume(value: string): string {
-      return root.setStingVolume(value) ? "ok" : "failed"
-    }
-
-    function previewSting(): string {
-      if (root.stingPath.length === 0) return "no-clip"
-      return root.playSting() ? "ok" : "busy"
-    }
-
-    // The side panel or the full explorer, whichever Settings > System >
-    // Opens as says.
-    function explore(): string {
-      return root.summonExplorer(root.openAs)
-    }
-
-    // The same, whatever the setting says.
-    function explorePanel(): string {
-      return root.summonExplorer("panel")
-    }
-
-    function exploreFull(): string {
-      return root.summonExplorer("full")
-    }
-
-    // Open the built-in editor on a custom boot layout.
-    function editBootLayout(name: string): string {
-      if (!root.loadBootDesign(String(name || ""))) return "invalid-name"
-      // The layout arrives (bootDesignLoaded) once the file is read: after
-      // the window's open, in order.
-      return root.openExplorerApp({})
-    }
-
-    function openDesigner(): string {
-      root.rescanUserDesigns()
-      return root.openExplorerApp({ designer: true })
-    }
-
-    // Open the explorer on a specific tab: styling, animation, boot or
-    // settings. Also handy for scripting and screenshots.
-    function exploreTab(tab: string): string {
-      root.rescanUserDesigns()
-      return root.openExplorerApp({ tab: String(tab || "styling") })
-    }
-  }
+  LockIpc { service: root }
 }

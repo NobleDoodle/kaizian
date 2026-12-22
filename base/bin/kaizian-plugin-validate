@@ -2,14 +2,14 @@
 
 # kaizian:summary=Validate a plugin folder against the Kaizian plugin manifest schema
 # kaizian:group=plugin
-# kaizian:args=<plugin-folder>
-# kaizian:examples=kaizian plugin validate ./my-plugin
+# kaizian:args=[--first-party] <plugin-folder>
+# kaizian:examples=kaizian plugin validate ./my-plugin | kaizian plugin validate --first-party plugins/org.kaizian.dock
 
 # Mirrors the checks in shell/services/PluginRegistry.qml so the CLI refuses to
 # install anything the running shell would silently reject (or worse, load
 # unsafely). The shell never trusts manifests blindly; neither do we.
 
-set -o pipefail
+set -uo pipefail
 
 fail() {
   echo "kaizian-plugin-validate: $*" >&2
@@ -18,14 +18,25 @@ fail() {
 
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
   cat <<USAGE
-Usage: kaizian plugin validate <plugin-folder>
+Usage: kaizian plugin validate [--first-party] <plugin-folder>
 
 Checks a plugin folder's manifest.json against the schema the shell enforces:
 schemaVersion, required fields, safe relative entry points that exist, an entry
 point for each kind that needs one, no symlinks, and an id that is not reserved.
 Exits 0 if valid — handy for plugin authors before publishing.
+
+  --first-party   a plugin Kaizian packages itself, which may use the reserved
+                  kaizian.* ids
 USAGE
   exit 0
+fi
+
+# Kaizian's own packaged plugins are installed where the shell trusts the ids
+# they reserve; one a user adds never is.
+first_party=false
+if [[ ${1:-} == --first-party ]]; then
+  first_party=true
+  shift
 fi
 
 PLUGIN_DIR="${1:-}"
@@ -50,7 +61,7 @@ ID=$(jq -r '.id // ""' "$MANIFEST")
 [[ -n $ID ]] || fail "manifest 'id' is empty"
 [[ $ID =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail "invalid plugin id '$ID'"
 [[ $ID != *".."* ]] || fail "invalid plugin id '$ID'"
-[[ $ID != kaizian.* ]] || fail "plugin id '$ID' uses the reserved kaizian.* namespace"
+[[ $first_party == true || $ID != kaizian.* ]] || fail "plugin id '$ID' uses the reserved kaizian.* namespace"
 
 # kinds must be a non-empty array.
 jq -e '(.kinds | type) == "array" and (.kinds | length) > 0' "$MANIFEST" >/dev/null 2>&1 \
@@ -92,8 +103,7 @@ done < <(jq -c '.entryPoints | to_entries[] | .value' "$MANIFEST")
 # everywhere else -- the bar falls back to the built-in, the widget is skipped --
 # leaving a plugin that installs, enables, and does nothing, explained only by a
 # line on the shell's console. Refuse it here, while there is still someone to
-# tell. First-party plugins are held to the same table in plugins-test.sh; a kind
-# not listed is left alone rather than guessed at.
+# tell. A kind not listed is left alone rather than guessed at.
 for kind_entry_point in \
   "bar:bar" \
   "bar-widget:barWidget" \

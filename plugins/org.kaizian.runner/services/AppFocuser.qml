@@ -25,9 +25,8 @@ Item {
   // Focusing the window is what moves you to its workspace. Hyprland refuses
   // focus to any window while the launcher's layer holds exclusive keyboard
   // focus, and refocuses the previous window when it unmaps, so wait (up to a
-  // second) for the "noblerunner" layer to go before dispatching. The Lua-config
-  // dispatcher is tried first and the classic keyword form is the fallback;
-  // the dispatch is retried for half a second in case it still lands early.
+  // second) for the "noblerunner" layer to go before dispatching, and retry the
+  // dispatch for half a second in case it still lands early.
   // On floating workspaces focus doesn't raise, so the window is then brought
   // to the top the way the dock does it; a window minimized to the dock is
   // first moved back to the workspace in front of the user.
@@ -39,15 +38,12 @@ Item {
       + ' done;'
       + ' if [[ $1 == 1 ]]; then'
       + ' ws=$(hyprctl activeworkspace -j | jq -r .id);'
-      + ' hyprctl dispatch "hl.dsp.window.move({ workspace = \\"$ws\\", window = \\"address:$0\\" })" >/dev/null 2>&1'
-      + ' || hyprctl dispatch movetoworkspacesilent "$ws,address:$0" >/dev/null 2>&1;'
+      + ' hyprctl dispatch "hl.dsp.window.move({ workspace = \\"$ws\\", window = \\"address:$0\\" })" >/dev/null 2>&1;'
       + ' fi;'
       + ' for _ in 1 2 3 4 5 6 7 8 9 10; do'
-      + ' hyprctl dispatch "hl.dsp.focus({ window = \\"address:$0\\" })" >/dev/null 2>&1'
-      + ' || hyprctl dispatch focuswindow "address:$0" >/dev/null 2>&1;'
+      + ' hyprctl dispatch "hl.dsp.focus({ window = \\"address:$0\\" })" >/dev/null 2>&1;'
       + ' if [[ $(hyprctl activewindow -j | jq -r .address) == "$0" ]]; then'
-      + ' hyprctl dispatch "hl.dsp.window.alter_zorder({ mode = \\"top\\", window = \\"address:$0\\" })" >/dev/null 2>&1'
-      + ' || hyprctl dispatch alterzorder "top,address:$0" >/dev/null 2>&1;'
+      + ' hyprctl dispatch "hl.dsp.window.alter_zorder({ mode = \\"top\\", window = \\"address:$0\\" })" >/dev/null 2>&1;'
       + ' exit 0;'
       + ' fi;'
       + ' sleep 0.05;'

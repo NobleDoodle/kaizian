@@ -169,13 +169,6 @@ generate_thumbnail() {
   local tmp="$thumbnail.$$.jpg"
   local thumbnail_command
 
-  # Older releases used directories as locks, which could survive a killed
-  # generator and block this thumbnail forever. Only reap aged ones, so a
-  # legacy generator still running through an upgrade keeps its lock.
-  if [[ -d $lock ]] && (( $(date +%s) - $(stat -c '%Y' "$lock" 2>/dev/null || date +%s) > 120 )); then
-    rmdir "$lock" 2>/dev/null
-  fi
-
   exec {lock_fd}>"$lock" || return
   flock -w 30 "$lock_fd" || return
 

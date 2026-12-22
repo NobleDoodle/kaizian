@@ -11,8 +11,6 @@ import "designs"
 import "Designs.js" as Designs
 import "designs/Bounded.js" as Bounded
 import "Designer.js" as Layout
-import "Bridge.js" as Bridge
-import "ExplorerStrings.js" as UiText
 
 Item {
   id: root
@@ -20,29 +18,10 @@ Item {
   property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
+  // The service's facade (Service.qml overlayApi), or in the application
+  // its mirror (ExplorerLink.qml).
   property var service: null
   readonly property var userDesigns: service && service.userDesigns ? service.userDesigns : []
-
-  // Kaizian 4.0.3 hands this overlay `service = null`: the service is an
-  // authentication service (a clone of kaizian.lock) and the host keeps those
-  // private (issue #16). The service publishes a facade of itself through
-  // Bridge.js instead; adopt it whenever the injected one is missing, and
-  // again whenever the service is reloaded. Older hosts still inject the
-  // service directly and nothing here gets in their way.
-  function adoptService() {
-    if (root.service) return
-    var api = Bridge.current()
-    if (api) root.service = api
-  }
-  onServiceChanged: if (!service) Qt.callLater(root.adoptService)
-  property var bridgeUnsubscribe: null
-  Component.onCompleted: {
-    root.bridgeUnsubscribe = Bridge.subscribe(function() { Qt.callLater(root.adoptService) })
-    root.adoptService()
-  }
-  Component.onDestruction: if (root.bridgeUnsubscribe) root.bridgeUnsubscribe()
-
-  LocalSettings { id: localSettings; pluginId: root.pluginId }
 
   // A key, drawn as the key, as in Settings' keyhint bar.
   component KeyCap: Rectangle {
@@ -150,7 +129,7 @@ Item {
   // frame (no scene graph); it parks here and runs on the next open.
   property var pendingResnapshot: null
 
-  // Stock Kaizian ships Qt without a WebP decoder (issue #6): designs then
+  // Without qt6-image-formats-plugins Qt has no WebP decoder: designs then
   // render the theme color instead of the wallpaper. Probe the current
   // wallpaper so the header can say so instead of leaving users guessing.
   readonly property string wallpaperProbePath: root.service ? String(root.service.backgroundPath || "") : ""
@@ -173,8 +152,6 @@ Item {
     if (!opened) return
     thumbSlots = 0
     Quickshell.execDetached(["kaizian-shell", "osd", "close"])
-    // The entries can be added or removed outside the explorer too.
-    if (root.service && typeof root.service.refreshMenuEntry === "function") root.service.refreshMenuEntry()
     if (pendingResnapshot) {
       var p = pendingResnapshot
       pendingResnapshot = null
@@ -191,12 +168,7 @@ Item {
   readonly property bool sideView: view === "panel"
   property string requestedView: ""
   property bool everOpened: false
-  readonly property string openAs: {
-    if (service && service.openAs !== undefined) return String(service.openAs)
-    var saved = String(localSettings.entry.openAs || "")
-    return saved === "panel" || saved === "full" ? saved : "full"
-  }
-  readonly property var openAsOptions: [{ id: "panel", name: root.tr("Side panel") }, { id: "full", name: root.tr("Full explorer") }]
+  readonly property string openAs: service && service.openAs !== undefined ? String(service.openAs) : "full"
   readonly property bool barIconShown: !!service && service.barIconShown === true
   readonly property bool followTheme: !!service && service.followTheme === true
   readonly property string rotateDesigns: service && service.rotateDesigns !== undefined ? String(service.rotateDesigns) : "off"
@@ -222,25 +194,6 @@ Item {
     tourDone = true
     if (root.service && typeof root.service.setTourSeen === "function") root.service.setTourSeen(true)
     refocus()
-  }
-  function replayTour() {
-    root.tourDone = false
-    if (root.appMode) {
-      // The tour is the side panel's, which is the shell's.
-      if (root.service && typeof root.service.setTourSeen === "function") root.service.setTourSeen(false)
-      if (root.service && typeof root.service.showSidePanel === "function") root.service.showSidePanel("")
-      return
-    }
-    root.showPanel()
-    root.tourStep = 0
-  }
-  function setBarIcon(on) {
-    if (!root.service || typeof root.service.setBarIcon !== "function") return
-    root.service.setBarIcon(on)
-  }
-  function setOpenAs(id) {
-    if (!root.service || typeof root.service.setOpenAs !== "function") return
-    root.service.setOpenAs(id)
   }
 
   // From the side panel into the full explorer, on the design that was
@@ -341,7 +294,7 @@ Item {
     } else if (event.key === Qt.Key_O) {
       root.openFull("")
     } else if (event.key === Qt.Key_U) {
-      root.openFull("settings")
+      root.openSettings()
     } else if (event.key === Qt.Key_B) {
       root.openFull("boot")
     } else {
@@ -383,7 +336,7 @@ Item {
       { keys: ["[", "]"], text: "Sidebar and preview, where the window folds them" },
       { keys: ["Ctrl+=", "Ctrl+-"], text: "Bigger or smaller designs (also Ctrl with the wheel)" },
       { keys: ["?"], text: "This list" },
-      { keys: ["Esc"], text: "Back, or close the explorer" }
+      { keys: ["Esc"], text: "Back, or close" }
     ] }
   ]
   property bool editing: false
@@ -417,11 +370,11 @@ Item {
   readonly property var healthIssues: {
     var list = []
     if (root.multimediaMissing)
-      list.push({ text: root.tr("Video designs, clip designs and the unlock clip need qml6-module-qtmultimedia, which Kaizian does not install."),
-                  packages: ["qt6-multimedia"] })
+      list.push({ text: root.tr("Video designs, clip designs and the unlock clip need qml6-module-qtmultimedia."),
+                  packages: ["qml6-module-qtmultimedia"] })
     if (root.wallpaperBroken && root.wallpaperIsWebp)
       list.push({ text: root.tr("Your wallpaper is WebP, which the shell can only read with qt6-image-formats-plugins."),
-                  packages: ["qt6-imageformats"] })
+                  packages: ["qt6-image-formats-plugins"] })
     var dirs = service && service.shadowingDirs ? service.shadowingDirs : []
     if (dirs.length > 0)
       list.push({ text: root.tr("Another copy of this plugin may load instead of this one: %1. Move it out of ~/.config/kaizian/plugins/ (to ~/.local/share/kaizian/lockscreen-backups) and restart the shell.").arg(dirs.join(", ")),
@@ -433,23 +386,7 @@ Item {
     return list
   }
 
-  function installPackages(names) {
-    if (!root.service || typeof root.service.installPackages !== "function") return
-    if (!root.appMode) root.dismiss()
-    root.service.installPackages(names)
-  }
-
   readonly property bool movingCopies: !!service && service.movingCopies === true
-  function moveCopies() {
-    if (!root.service || typeof root.service.moveCopies !== "function" || root.movingCopies) return
-    root.service.moveCopies()
-  }
-
-  function runDoctor() {
-    if (!root.service || typeof root.service.runDoctor !== "function") return
-    if (!root.appMode) root.dismiss()
-    root.service.runDoctor()
-  }
 
   readonly property bool gridTab: mainTab === "styling" || mainTab === "animation" || mainTab === "seasonal" || mainTab === "favorites"
 
@@ -464,7 +401,7 @@ Item {
     service ? service.designsRevision : 0,
     service ? service.backgroundPath : "", service ? service.backgroundVersion : 0,
     service ? service.avatarPath : "", service ? service.avatarVersion : 0,
-    lockLanguage, accountName, twelveHour, wallpaperBlurValue, wallpaperDimShift, uiScale, motionReduced,
+    lockStrings.language, accountName, twelveHour, wallpaperBlurValue, wallpaperDimShift, uiScale, motionReduced,
     showLayoutBadge, showCapsBadge, allowPasswordToggle, showAuthIcons,
     String(Commons.Color.lock.text), String(Commons.Color.lock.background), String(Commons.Color.background), thumbWidth
   ].join("|")
@@ -502,25 +439,14 @@ Item {
     return Designs.stylings(root.userDesigns)
   }
   readonly property string pluginId: manifest && manifest.id ? String(manifest.id) : "org.kaizian.lockscreen"
-  readonly property string activeDesignId: service ? service.designId
-    : String(localSettings.entry.design || Designs.DEFAULT_ID)
+  readonly property string activeDesignId: service ? service.designId : Designs.DEFAULT_ID
   readonly property var selectedDesign: designs.length > 0 ? designs[Math.max(0, Math.min(selectedIndex, designs.length - 1))] : null
   readonly property string avatarUrl: service ? service.avatarUrl : ""
 
-  // Quick setting for the unlock animation, the same one `kaizian-shell lock
-  // setUnlockAnimation` writes. Off by default.
-  readonly property var unlockOptions: [
-    { id: "none", name: "Off", hint: "The lock screen disappears at once" },
-    { id: "fade", name: "Fade", hint: "It fades into the wallpaper" },
-    { id: "zoom", name: "Zoom", hint: "It fades and pushes in a little" },
-    { id: "rise", name: "Rise", hint: "It fades upwards off the screen" }
-  ]
-  readonly property var unlockDurations: [200, 300, 400, 600, 800]
   readonly property string unlockAnimation: service ? service.unlockAnimation : "none"
   readonly property int unlockDuration: service ? service.unlockDuration : 400
   readonly property bool keepDisplayOn: service ? service.keepDisplayOn : false
   readonly property int blankDelay: service ? service.blankDelay : 5000
-  readonly property var blankPresets: [5000, 15000, 30000, 60000, 300000]
   readonly property int wakeGrace: service && service.wakeGrace !== undefined ? service.wakeGrace : 1000
   readonly property bool powerActions: service && service.powerActions === true
   readonly property bool awayReport: !service || service.awayReport !== false
@@ -535,51 +461,16 @@ Item {
   readonly property bool motionReduced: !!service && service.motionReduced === true
   readonly property real uiScale: service && service.uiScale !== undefined ? service.uiScale : 1
   readonly property string accountName: service && service.accountName !== undefined ? String(service.accountName) : ""
-  readonly property string lockLanguage: service && service.language !== undefined ? String(service.language) : "en"
-  // The explorer speaks the lock screen's language (ExplorerStrings.js).
-  function tr(text) { return UiText.tr(root.lockLanguage, text) }
-  readonly property string languageSetting: service && service.languageSetting !== undefined ? String(service.languageSetting) : "auto"
-  readonly property var languageChoices: {
-    var list = service && service.languages ? service.languages : []
-    var system = service && service.systemLanguage ? String(service.systemLanguage) : "en"
-    var sysName = "English"
-    for (var i = 0; i < list.length; i++) if (list[i].id === system) sysName = list[i].name
-    return [{ id: "auto", name: root.tr("System (%1)").arg(sysName) }].concat(list.map(function(l) { return { id: l.id, name: l.name } }))
-  }
-  readonly property var reduceMotionChoices: [
-    { id: "off", name: root.tr("Off") }, { id: "on", name: root.tr("On") }, { id: "battery", name: root.tr("On battery") }
-  ]
-  readonly property var uiScaleChoices: [
-    { id: 1, name: "100%" }, { id: 1.25, name: "125%" }, { id: 1.5, name: "150%" }
-  ]
-  readonly property var wallpaperBlurChoices: [
-    { id: "design", name: root.tr("As designed") }, { id: "sharp", name: root.tr("Sharp") },
-    { id: "soft", name: root.tr("Soft") }, { id: "heavy", name: root.tr("Heavy") }
-  ]
-  readonly property var wallpaperDimChoices: [
-    { id: "lighter", name: root.tr("Lighter") }, { id: "design", name: root.tr("As designed") }, { id: "darker", name: root.tr("Darker") }
-  ]
-  readonly property bool faceConfigured: service && service.faceConfigured === true
-  readonly property string faceStart: service && service.faceStart !== undefined ? String(service.faceStart) : "wake"
-  readonly property var onOffOptions: [{ id: "on", name: root.tr("On") }, { id: "off", name: root.tr("Off") }]
-  readonly property var shownHiddenOptions: [{ id: "show", name: root.tr("Show") }, { id: "hide", name: root.tr("Hide") }]
+  // Lockscreen Settings and its previews speak Kaizian's language, as the lock
+  // screen does (LockStrings.qml).
+  readonly property LockStrings lockStrings: LockStrings { }
+  function tr(text) { return root.lockStrings.tr(text) }
   // What the password field shows beside the text (Settings > Password field).
   readonly property bool showLayoutBadge: !service || service.showLayoutBadge !== false
   readonly property bool showCapsBadge: !service || service.showCapsBadge !== false
   readonly property bool allowPasswordToggle: !service || service.allowPasswordToggle !== false
   readonly property bool showAuthIcons: !service || service.showAuthIcons !== false
-  function setFieldItem(name, show) {
-    if (!root.service || typeof root.service.setFieldItem !== "function") return
-    root.service.setFieldItem(name, show)
-  }
   property bool customDelayEditing: false
-  property string customDelayText: ""
-  readonly property bool blankDelayIsCustom: !root.keepDisplayOn && root.blankPresets.indexOf(root.blankDelay) === -1
-  readonly property string unlockLabel: {
-    for (var i = 0; i < unlockOptions.length; i++)
-      if (unlockOptions[i].id === unlockAnimation) return root.tr(unlockOptions[i].name)
-    return root.tr("Off")
-  }
   // Top level view: the design grid, or one of the settings pages.
   property string mainTab: "styling"
   onMainTabChanged: {
@@ -591,7 +482,13 @@ Item {
     refocus()
   }
 
-  function toggleSettings(tab) {
+  // The lock screen's settings are on Settings' Lockscreen page.
+  function openSettings() {
+    Quickshell.execDetached(["kaizian-settings", "lockscreen"])
+    if (!root.appMode) root.dismiss()
+  }
+
+  function togglePage(tab) {
     mainTab = mainTab === tab ? "styling" : tab
   }
 
@@ -636,6 +533,7 @@ Item {
   }
 
   function refocus() { Qt.callLater(function() { keyCatcher.forceActiveFocus() }) }
+  function focusKeys() { keyCatcher.forceActiveFocus() }
 
   function focusSearch() {
     root.searching = true
@@ -668,13 +566,6 @@ Item {
     if (d.bootKind === "reactive") return root.tr("reacts to typing")
     if (d.bootKind === "animated") return root.tr("animated")
     return root.tr("theme styling")
-  }
-  readonly property var bootTwins: {
-    var twins = Designs.bootCapable()
-    var rows = []
-    for (var i = 0; i < twins.length; i++)
-      rows.push({ id: twins[i].id, name: twins[i].name, hint: twins[i].description, kind: bootKindLabel(twins[i]) })
-    return rows
   }
   readonly property string bootApplied: service ? service.bootApplied : ""
   readonly property string bootAppliedTheme: service ? service.bootAppliedTheme : ""
@@ -728,7 +619,6 @@ Item {
   }
 
   property string bootEditing: ""
-  property string bootEditorText: ""
 
   function openBootEditor(name) {
     root.mainTab = "editor"
@@ -809,12 +699,6 @@ Item {
   // Escape is handled by the keyCatcher (the Kaizian layer-shell idiom); the
   // editor's text fields forward it via BootField.escaped().
 
-  function saveBootDesignEdits() {
-    if (root.bootEditing.length === 0) return
-    if (root.service && typeof root.service.saveBootDesign === "function")
-      root.service.saveBootDesign(root.bootEditing, bootEditorArea.text)
-  }
-
   function newBootDesign() {
     root.mainTab = "editor"
     if (root.service && typeof root.service.createBootDesign === "function") root.service.createBootDesign()
@@ -861,8 +745,8 @@ Item {
   readonly property var snapshotScreen: snapshotWindow.screen || root.hostScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
   // A design is laid out for the size it is rendered at, so one capture only
   // fits monitors of that shape: with a 3440x1440 and a 2560x1440 display the
-  // second showed the ultrawide layout shrunk to fit, banded top and bottom
-  // (issue #38). Every other monitor size gets a pass of its own; pass 0 is
+  // second showed the ultrawide layout shrunk to fit, banded top and bottom.
+  // Every other monitor size gets a pass of its own; pass 0 is
   // the snapshot screen and keeps the old file names, the others are saved
   // as <id>@<W>x<H>.png and apply.sh hands them to the boot theme, which
   // gives each head the capture whose shape matches it.
@@ -998,7 +882,7 @@ Item {
       if (!grabOk && pass > 0) { root.snapshotApply(); return }
       if (!grabOk) {
         var deferredPersist = root.snapshotPersist
-        root.snapshotAbort("The snapshot is taken the next time the explorer opens: open Boot screen designs once and it is applied then.")
+        root.snapshotAbort("The snapshot is taken the next time Lockscreen Settings opens: open Boot screen designs once and it is applied then.")
         if (root.service) root.service.logEvent("snapshot-grab-deferred " + id)
         // Never-shown window: park the request for the next open and say so.
         if (!root.pendingResnapshot) {
@@ -1071,17 +955,6 @@ Item {
     }
   }
 
-  // Apply a lock styling as the boot screen: its hand-written Plymouth twin if
-  // it has one, otherwise a full-screen snapshot. This is what makes every
-  // styling available for the boot screen too. persist=false keeps the boot
-  // setting on "follow".
-  function bootUseStyling(id, persist) {
-    if (root.bootApplying) return
-    var d = Designs.byId(id, root.userDesigns)
-    if (d && d.boot === true) root.setBoot(id)
-    else root.snapshotAndApply(id, persist === undefined ? true : persist)
-  }
-
   function toggleFollow() {
     if (root.bootApplying) return
     // Just sets the desired choice; Apply builds it.
@@ -1095,17 +968,6 @@ Item {
 
   readonly property string bootSetting: service ? service.bootSetting : "stock"
   readonly property bool bootApplying: service ? service.bootApplying : false
-  readonly property string bootLabel: {
-    if (bootApplying) return "applying..."
-    if (bootSetting === "stock") return "Untouched"
-    if (bootSetting === "theme") return "Theme colors"
-    if (bootSetting === "follow") {
-      var d = Designs.byId(activeDesignId, root.userDesigns)
-      return d && d.boot === true ? "Match lock (" + d.name + ")" : "Match lock (no twin)"
-    }
-    var picked = Designs.byId(bootSetting, root.userDesigns)
-    return picked ? picked.name : bootSetting
-  }
   readonly property bool bootResync: service && service.bootResync !== undefined ? service.bootResync : true
 
   function setBoot(id) {
@@ -1133,42 +995,14 @@ Item {
 
   readonly property bool clipWallpaper: service && service.clipWallpaper !== undefined ? service.clipWallpaper : false
 
-  function toggleClipWallpaper() {
-    if (root.service && typeof root.service.setClipWallpaper === "function") root.service.setClipWallpaper(!root.clipWallpaper)
-  }
-
   readonly property real clipSpeed: service && service.clipSpeed !== undefined ? service.clipSpeed : 1
-  readonly property var clipSpeeds: [0.5, 0.75, 1, 1.25, 1.5, 2]
-
-  function setClipSpeed(v) {
-    if (root.service && typeof root.service.setClipSpeed === "function") root.service.setClipSpeed(v)
-  }
 
   readonly property bool twelveHour: service && service.twelveHour !== undefined ? service.twelveHour : false
-  readonly property var clockFormats: [{ id: "24", name: "24h" }, { id: "12", name: "12h AM/PM" }]
 
-  function setTwelveHour(on) {
-    if (root.service && typeof root.service.setTwelveHour === "function") root.service.setTwelveHour(on)
-  }
-
-  // The launcher and Kaizian menu entries, see extras/install.sh.
-  readonly property bool menuEntryInstalled: service && service.menuEntryInstalled === true
-  readonly property var menuEntryOptions: [{ id: "on", name: root.tr("Added") }, { id: "off", name: root.tr("Not added") }]
-
-  function setMenuEntry(on) {
-    if (root.service && typeof root.service.setMenuEntry === "function") root.service.setMenuEntry(on)
-  }
-
-  // Security-key unlock. The row only appears once the PAM side is in place
-  // (extras/setup-fido2.sh); the toggle decides whether the lock screen uses
-  // it, and never touches PAM itself.
+  // Security-key unlock, once the PAM side is in place (Setup > Security >
+  // Fido2, kaizian-setup-security-fido2); turning it off never touches PAM.
   readonly property bool fido2Installed: service && service.fido2Installed === true
   readonly property bool fido2Enabled: service && service.fido2Enabled !== undefined ? service.fido2Enabled : true
-  readonly property var fido2Options: [{ id: "on", name: root.tr("On") }, { id: "off", name: root.tr("Off") }]
-
-  function setFido2Enabled(on) {
-    if (root.service && typeof root.service.setFido2Enabled === "function") root.service.setFido2Enabled(on)
-  }
 
   readonly property bool hasAvatar: avatarUrl.length > 0
   readonly property string userInitial: {
@@ -1176,7 +1010,7 @@ Item {
     return name.length > 0 ? name.charAt(0).toUpperCase() : "?"
   }
 
-  // In the window, the colours and type of Kaizian's applications (Settings
+  // In the window, the colors and type of Kaizian's applications (Settings
   // and Welcome, shell/Ui/AppPalette.qml); over the desktop, the menu's.
   AppPalette { id: appPalette }
   readonly property color background: appMode ? appPalette.background : Commons.Color.menu.background
@@ -1376,15 +1210,13 @@ Item {
     case "seasonal": return root.tr("Seasonal")
     case "favorites": return root.tr("Favorites")
     case "boot": return root.tr("Boot screen")
-    case "settings": return root.tr("Settings")
     case "editor": return root.tr("Boot screen editor")
     }
     return ""
   }
   readonly property string pageSubtitle: {
     if (root.wallpaperBroken) return root.tr("Wallpaper failed to load")
-      + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("sudo apt install qt6-image-formats-plugins").arg("kaizian restart shell") : "")
-    if (root.mainTab === "settings") return root.tr("How the lock screen looks, unlocks and looks after itself")
+      + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("kaizian-pkg-add qt6-image-formats-plugins").arg("kaizian restart shell") : "")
     if (root.mainTab === "boot") return root.tr("The disk-passphrase screen at first boot") + " · " + root.tr("A broken theme falls back to a plain text prompt")
     if (root.mainTab === "animation" && root.multimediaMissing)
       return root.tr("Video designs need qml6-module-qtmultimedia") + " · " + root.tr("Settings (U) installs it")
@@ -1403,8 +1235,6 @@ Item {
   readonly property var hintModel: {
     if (root.mainTab === "editor") return [{ keys: ["esc"], label: root.tr("Back") }]
     if (root.mainTab === "boot") return [{ keys: ["B", "esc"], label: root.tr("Back") }, { keys: ["?"], label: root.tr("All keys") }]
-    if (root.mainTab === "settings") return [{ keys: ["↑", "↓"], label: root.tr("Scroll") }, { keys: ["PgUp", "PgDn"], label: root.tr("Page") },
-      { keys: ["U", "esc"], label: root.tr("Back") }, { keys: ["?"], label: root.tr("All keys") }]
     return [{ keys: ["←", "→"], label: root.tr("Browse") }, { keys: ["space"], label: root.tr("Preview") },
       { keys: ["↵"], label: root.tr("Use") }, { keys: ["/"], label: root.tr("Search") }, { keys: ["F"], label: root.tr("Favorite") },
       { keys: ["D"], label: root.tr("Designer") }, { keys: ["?"], label: root.tr("All keys") }]
@@ -1557,7 +1387,8 @@ Item {
 
   function reveal(mode) {
     positionAtSelected(mode)
-    Qt.callLater(function() { positionAtSelected(mode) })
+    // Once more after layout; the explorer may be gone by then (a reload).
+    Qt.callLater(function() { if (typeof root !== "undefined" && root) root.positionAtSelected(mode) })
   }
 
   function setCategory(id) {
@@ -1632,128 +1463,11 @@ Item {
     root.service.playSting()
   }
 
-  function setUnlock(id) {
-    if (root.service) root.service.setUnlockAnimation(id)
-  }
-
-  function setUnlockDuration(ms) {
-    if (root.service) root.service.setUnlockDuration(ms)
-  }
-
-  function setBlankAfter(ms) {
-    if (!root.service) return
-    root.customDelayEditing = false
-    if (ms === 0) {
-      root.service.setKeepDisplayOn(true)
-      return
-    }
-    root.service.setKeepDisplayOn(false)
-    root.service.setBlankDelay(ms)
-  }
-
   // How long the field stays inert after a key has woken the display, so the
   // keys that lit the panel stay out of the password.
   // Sleep, restart and shut down on the lock screen. Off by default: with it
   // on, anyone at the machine can restart it without the password.
   readonly property bool mediaControls: service && service.mediaControls === true
-  function setMediaControls(on) {
-    if (!root.service || typeof root.service.setMediaControls !== "function") return
-    root.service.setMediaControls(on)
-  }
-
-  function setPowerActions(on) {
-    if (!root.service || typeof root.service.setPowerActions !== "function") return
-    root.service.setPowerActions(on)
-  }
-
-  function setWallpaperBlur(id) {
-    if (!root.service || typeof root.service.setWallpaperBlur !== "function") return
-    root.service.setWallpaperBlur(id)
-  }
-
-  function setReduceMotion(id) {
-    if (!root.service || typeof root.service.setReduceMotion !== "function") return
-    root.service.setReduceMotion(id)
-  }
-
-  function setLanguage(id) {
-    if (!root.service || typeof root.service.setLanguage !== "function") return
-    root.service.setLanguage(id)
-  }
-
-  function setUiScale(id) {
-    if (!root.service || typeof root.service.setUiScale !== "function") return
-    root.service.setUiScale(id)
-  }
-
-  function setWallpaperDim(id) {
-    if (!root.service || typeof root.service.setWallpaperDim !== "function") return
-    root.service.setWallpaperDim(id)
-  }
-
-  function setAwayReport(on) {
-    if (!root.service || typeof root.service.setAwayReport !== "function") return
-    root.service.setAwayReport(on)
-  }
-
-  function setFollowTheme(on) {
-    if (!root.service || typeof root.service.setFollowTheme !== "function") return
-    root.service.setFollowTheme(on)
-  }
-
-  function setRotateDesigns(id) {
-    if (!root.service || typeof root.service.setRotateDesigns !== "function") return
-    root.service.setRotateDesigns(id)
-  }
-
-  function setOwnerMessage(text) {
-    if (!root.service || typeof root.service.setOwnerMessage !== "function") return
-    root.service.setOwnerMessage(text)
-  }
-
-  function setLockOnKeyRemoval(on) {
-    if (!root.service || typeof root.service.setLockOnKeyRemoval !== "function") return
-    root.service.setLockOnKeyRemoval(on)
-  }
-
-  function setWakeOnKeyInsert(on) {
-    if (!root.service || typeof root.service.setWakeOnKeyInsert !== "function") return
-    root.service.setWakeOnKeyInsert(on)
-  }
-
-  function setFingerprintInDark(on) {
-    if (!root.service || typeof root.service.setFingerprintInDark !== "function") return
-    root.service.setFingerprintInDark(on)
-  }
-
-  function setWakeGrace(ms) {
-    if (!root.service || typeof root.service.setWakeGrace !== "function") return
-    root.service.setWakeGrace(ms)
-  }
-
-  function setFaceStart(value) {
-    if (!root.service || typeof root.service.setFaceStart !== "function") return
-    root.service.setFaceStart(value)
-  }
-
-  function beginCustomDelay() {
-    root.customDelayText = root.keepDisplayOn ? "" : String(Math.max(1, Math.round(root.blankDelay / 60000)))
-    root.customDelayEditing = true
-    Qt.callLater(function() {
-      customDelayInput.forceActiveFocus()
-      customDelayInput.selectAll()
-    })
-  }
-
-  function commitCustomDelay() {
-    var minutes = Math.round(Number(root.customDelayText))
-    if (!isFinite(minutes) || minutes < 1 || minutes > 60) return
-    if (!root.service) return
-    root.service.setKeepDisplayOn(false)
-    root.service.setBlankDelay(minutes * 60000)
-    root.customDelayEditing = false
-    keyCatcher.forceActiveFocus()
-  }
 
   // A stock design opens the copy you made of it before; `fresh` (Shift+C)
   // makes another one.
@@ -1903,7 +1617,8 @@ Item {
         if (root.opened) Qt.callLater(root.startRequestedDesigner)
         return
       }
-      if (tab !== "styling" && tab !== "animation" && tab !== "seasonal" && tab !== "favorites" && tab !== "boot" && tab !== "settings") return
+      if (tab === "settings") { root.openSettings(); return }
+      if (tab !== "styling" && tab !== "animation" && tab !== "seasonal" && tab !== "favorites" && tab !== "boot") return
       // summon() re-runs open() even when already open, and open() resets the
       // tab — stash the request so it survives either path.
       root.requestedTab = tab
@@ -1924,32 +1639,12 @@ Item {
   }
 
   function useDesign(id, dismissAfter, everywhere) {
-    if (!Designs.byId(String(id), root.userDesigns) || selectDesignProc.running) return
+    if (!Designs.byId(String(id), root.userDesigns) || !root.service) return
     root.selectionError = ""
     var how = everywhere && root.followTheme ? "all" : undefined
-    if (root.service && typeof root.service.setDesign === "function") {
-      if (root.service.setDesign(id, how)) {
-        if (dismissAfter && !root.appMode) root.dismiss()
-      } else root.selectionError = "Could not select this lock design"
-      return
-    }
-    // The authentication service is intentionally private in Kaizian 4.0.3.
-    // Use its existing settings command, never expose the PAM service to UI.
-    selectDesignProc.dismissAfter = dismissAfter
-    selectDesignProc.command = Bounded.run(["kaizian-shell", "lock", how === "all" ? "setDesignForAll" : "setDesign", String(id)], { deadline: 15, cap: 65536 })
-    selectDesignProc.running = true
-  }
-
-  Process {
-    id: selectDesignProc
-    property bool dismissAfter: false
-    stdout: StdioCollector { id: selectDesignOut; waitForEnd: true }
-    onExited: function(code) {
-      if (code === 0 && String(selectDesignOut.text || "").trim() === "ok") {
-        localSettings.reload()
-        if (dismissAfter && !root.appMode) root.dismiss()
-      } else root.selectionError = "Could not select this lock design; please try again"
-    }
+    if (root.service.setDesign(id, how)) {
+      if (dismissAfter && !root.appMode) root.dismiss()
+    } else root.selectionError = "Could not select this lock design"
   }
 
   function apply(everywhere) {
@@ -1987,27 +1682,9 @@ Item {
       event.accepted = true
       return
     }
-    // The settings pages scroll from the keyboard as well as the wheel.
-    if (!root.gridTab && root.mainTab === "settings") {
-      var page = settingsFlick.height * 0.85
-      var bottom = Math.max(0, settingsFlick.contentHeight - settingsFlick.height)
-      var y = settingsFlick.contentY
-      if (event.key === Qt.Key_Down || event.key === Qt.Key_J) y += Style.space(60)
-      else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) y -= Style.space(60)
-      else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Space) y += page
-      else if (event.key === Qt.Key_PageUp) y -= page
-      else if (event.key === Qt.Key_Home) y = 0
-      else if (event.key === Qt.Key_End) y = bottom
-      else y = -1
-      if (y !== -1) {
-        settingsFlick.contentY = Math.max(0, Math.min(bottom, y))
-        event.accepted = true
-        return
-      }
-    }
     if (!root.gridTab) {
-      if (event.key === Qt.Key_U) { root.toggleSettings("settings"); event.accepted = true }
-      else if (event.key === Qt.Key_B) { root.toggleSettings("boot"); event.accepted = true }
+      if (event.key === Qt.Key_U) { root.openSettings(); event.accepted = true }
+      else if (event.key === Qt.Key_B) { root.togglePage("boot"); event.accepted = true }
       return
     }
     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -2041,10 +1718,10 @@ Item {
       else root.pickVideo("sting")
       event.accepted = true
     } else if (event.key === Qt.Key_U) {
-      root.toggleSettings("settings")
+      root.openSettings()
       event.accepted = true
     } else if (event.key === Qt.Key_B) {
-      root.toggleSettings("boot")
+      root.togglePage("boot")
       event.accepted = true
     } else if (event.key === Qt.Key_O) {
       root.showPanel()
@@ -2118,7 +1795,7 @@ Item {
         wallpaperDim: root.wallpaperDimShift
         uiScale: root.uiScale
         holdStill: root.motionReduced
-        language: root.lockLanguage
+        strings: root.lockStrings
         fullName: root.accountName
         showLayoutBadge: root.showLayoutBadge
         showCapsBadge: root.showCapsBadge
@@ -2209,7 +1886,7 @@ Item {
     parent: root.appMode ? appWindow.contentItem : panel.contentItem
     anchors.fill: parent
 
-    // The side panel leaves the desktop as it is; the full explorer dims it.
+    // The side panel leaves the desktop as it is; Lockscreen Settings dims it.
     Rectangle { anchors.fill: parent; color: root.scrim; visible: !root.appMode && (!root.sideView || root.fullPreview) }
     MouseArea { anchors.fill: parent; enabled: !root.appMode; onClicked: root.dismiss() }
 
@@ -2538,1685 +2215,8 @@ Item {
             width: settingsPane.width
             spacing: Style.space(14)
 
-            Column {
-              width: Math.min(parent.width, Style.space(900))
-              visible: root.mainTab === "settings"
-              spacing: Style.space(18)
-
-              // Health: only when something is missing, with the fix a click
-              // away. The full check is extras/doctor.sh, under System.
-              SettingSection {
-                explorer: root
-                visible: root.healthIssues.length > 0
-                title: root.tr("Health")
-                description: root.tr("Something here keeps part of the plugin from working.")
-
-                Column {
-                  width: parent.width
-                  spacing: Style.space(8)
-
-                  Repeater {
-                    model: root.healthIssues
-                    Rectangle {
-                      id: issueRow
-                      required property var modelData
-                      width: parent.width
-                      height: issueLine.implicitHeight + Style.space(22)
-                      radius: root.cornerRadius
-                      color: Qt.rgba(root.danger.r, root.danger.g, root.danger.b, 0.12)
-                      border.width: 1
-                      border.color: Qt.rgba(root.danger.r, root.danger.g, root.danger.b, 0.45)
-
-                      Text {
-                        id: issueLine
-                        anchors.left: parent.left
-                        anchors.right: installButton.visible ? installButton.left : parent.right
-                        anchors.leftMargin: Style.space(14)
-                        anchors.rightMargin: Style.space(14)
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: issueRow.modelData.text
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.bodySmall
-                      }
-
-                      Rectangle {
-                        id: installButton
-                        visible: issueRow.modelData.packages.length > 0 || !!issueRow.modelData.fix
-                        anchors.right: parent.right
-                        anchors.rightMargin: Style.space(10)
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: installLabel.implicitWidth + Style.space(26)
-                        height: Style.space(34)
-                        radius: root.cornerRadius
-                        color: installArea.containsMouse ? Qt.lighter(root.accent, 1.15) : root.accent
-                        Text {
-                          id: installLabel
-                          anchors.centerIn: parent
-                          text: issueRow.modelData.fix === "copies" ? root.tr(root.movingCopies ? "Moving…" : "Move it out") : root.tr("Install")
-                          color: Commons.Color.background
-                          font.family: root.fontFamily
-                          font.pixelSize: Style.font.bodySmall
-                          font.weight: Font.DemiBold
-                        }
-                        MouseArea {
-                          id: installArea
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          cursorShape: Qt.PointingHandCursor
-                          onClicked: {
-                            if (issueRow.modelData.fix === "copies") root.moveCopies()
-                            else root.installPackages(issueRow.modelData.packages)
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Unlock")
-                description: root.tr("What happens once the password is right.")
-
-                // The animation the lock screen leaves with.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Animation")
-                  help: root.motionReduced
-                        ? root.tr("Reduce motion is on, so the lock screen leaves at once and no unlock clip plays.")
-                        : (root.unlockAnimation === "none" ? "" : root.tr("The lock screen stays up while it plays."))
-
-                  Column {
-                    width: parent.width
-                    spacing: Style.space(2)
-                    Repeater {
-                      model: root.unlockOptions
-                      Rectangle {
-                        id: unlockOptionRow
-                        required property var modelData
-                        readonly property bool current: modelData.id === root.unlockAnimation
-                        width: Math.min(parent.width, Style.space(460))
-                        height: Style.space(50)
-                        radius: root.cornerRadius
-                        color: current ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.14)
-                                       : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, unlockOptionArea.containsMouse ? 0.07 : 0.0)
-                        Behavior on color { ColorAnimation { duration: 100 } }
-
-                        Rectangle {
-                          id: unlockOptionRadio
-                          anchors.verticalCenter: parent.verticalCenter
-                          anchors.left: parent.left
-                          anchors.leftMargin: Style.space(12)
-                          width: Style.space(18)
-                          height: Style.space(18)
-                          radius: width / 2
-                          color: "transparent"
-                          border.width: Math.max(1, Style.space(2))
-                          border.color: unlockOptionRow.current ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
-
-                          Rectangle {
-                            anchors.centerIn: parent
-                            width: Style.space(9)
-                            height: Style.space(9)
-                            radius: width / 2
-                            color: root.accent
-                            visible: unlockOptionRow.current
-                          }
-                        }
-
-                        Column {
-                          anchors.verticalCenter: parent.verticalCenter
-                          anchors.left: unlockOptionRadio.right
-                          anchors.leftMargin: Style.space(12)
-                          spacing: 2
-
-                          Text {
-                            text: root.tr(unlockOptionRow.modelData.name)
-                            color: root.foreground
-                            font.family: root.fontFamily
-                            font.pixelSize: Style.font.body
-                            font.weight: unlockOptionRow.current ? Font.DemiBold : Font.Normal
-                          }
-
-                          Text {
-                            text: root.tr(unlockOptionRow.modelData.hint)
-                            color: root.muted
-                            font.family: root.fontFamily
-                            font.pixelSize: Style.font.bodySmall
-                          }
-                        }
-
-                        MouseArea {
-                          id: unlockOptionArea
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          cursorShape: Qt.PointingHandCursor
-                          onClicked: root.setUnlock(unlockOptionRow.modelData.id)
-                        }
-                      }
-                    }
-                  }
-                }
-
-                SettingRow {
-                  explorer: root
-                  visible: root.unlockAnimation !== "none"
-                  label: root.tr("Length")
-                  options: root.unlockDurations.map(function(ms) { return { id: ms, name: (ms / 1000).toFixed(1) + "s" } })
-                  current: root.unlockDuration
-                  onPicked: function(id) { root.setUnlockDuration(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Clip speed")
-                  help: root.tr("How fast the clip designs and the unlock clip play.")
-                  options: root.clipSpeeds.map(function(v) { return { id: v, name: v + "x" } })
-                  current: {
-                    for (var i = 0; i < root.clipSpeeds.length; i++)
-                      if (Math.abs(root.clipSpeeds[i] - root.clipSpeed) < 0.01) return root.clipSpeeds[i]
-                    return undefined
-                  }
-                  onPicked: function(id) { root.setClipSpeed(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Video ends as wallpaper")
-                  help: root.clipWallpaper
-                        ? root.tr("The desktop opens on the frame the clip stopped on, set with kaizian-theme-bg-set.")
-                        : root.tr("The desktop keeps its own wallpaper after a clip.")
-                  options: root.onOffOptions
-                  current: root.clipWallpaper ? "on" : "off"
-                  onPicked: function(id) { if ((id === "on") !== root.clipWallpaper) root.toggleClipWallpaper() }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Look")
-                description: root.tr("How every design is drawn. The preview on the right follows along.")
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Clock")
-                  options: root.clockFormats
-                  current: root.twelveHour ? "12" : "24"
-                  onPicked: function(id) { root.setTwelveHour(id === "12") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Language")
-                  help: root.tr("The language of the lock screen and of this explorer.")
-                  options: root.languageChoices
-                  current: root.languageSetting
-                  onPicked: function(id) { root.setLanguage(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Wallpaper blur")
-                  options: root.wallpaperBlurChoices
-                  current: root.wallpaperBlur
-                  onPicked: function(id) { root.setWallpaperBlur(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Wallpaper dim")
-                  help: root.wallpaperBlur === "design" && root.wallpaperDim === "design"
-                        ? root.tr("Each design blurs and darkens the wallpaper its own way.")
-                        : root.tr("Designs drawn over a solid color or their own art are not affected.")
-                  options: root.wallpaperDimChoices
-                  current: root.wallpaperDim
-                  onPicked: function(id) { root.setWallpaperDim(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Size")
-                  help: root.tr("Draws the whole lock screen larger, so text, field and avatar grow together.")
-                  options: root.uiScaleChoices
-                  current: root.uiScale
-                  onPicked: function(id) { root.setUiScale(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Reduce motion")
-                  help: root.reduceMotion === "off"
-                        ? root.tr("Animated designs move as they were made to.")
-                        : root.tr("Designs hold still, changing only for what you type, a wrong password or the minute.")
-                          + (root.reduceMotion === "battery" ? " " + root.tr(root.motionReduced ? root.tr("On battery now.") : root.tr("Moving now: on mains power.")) : "")
-                  options: root.reduceMotionChoices
-                  current: root.reduceMotion
-                  onPicked: function(id) { root.setReduceMotion(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Design follows the theme")
-                  help: !root.followTheme
-                        ? root.tr("The same design shows whichever theme is active.")
-                        : (root.rotateDesigns !== "off"
-                           ? root.tr("Off while the designs rotate.")
-                           : root.tr("Each theme remembers the design picked while it is active, and a theme change brings it back.")
-                             + " " + root.tr("Enter picks for the theme that is on, Shift+Enter for all of them."))
-                  options: root.onOffOptions
-                  current: root.followTheme ? "on" : "off"
-                  onPicked: function(id) { root.setFollowTheme(id === "on") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Rotate designs")
-                  help: root.rotateDesigns === "off"
-                        ? root.tr("The same design every time.")
-                        : (root.favoriteIds.length < 2
-                           ? root.tr("Star at least two designs as favorites (F) and they take turns.")
-                           : (root.rotateDesigns === "lock"
-                              ? root.tr("The favorites take turns: the next one each time the screen locks.")
-                              : root.tr("The favorites take turns: a new one each day.")))
-                  options: root.rotateDesignsOptions
-                  current: root.rotateDesigns
-                  onPicked: function(id) { root.setRotateDesigns(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Owner message")
-                  help: root.ownerMessage.length > 0
-                        ? root.tr("Shown in the bottom left corner of every design, for whoever finds the computer.")
-                        : root.tr("Nothing is shown. A line here, such as who to call, sits in the bottom left corner of every design.")
-
-                  Rectangle {
-                    width: Style.space(440)
-                    height: Style.space(34)
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
-                    border.width: Math.max(1, Style.space(2))
-                    border.color: ownerInput.activeFocus ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
-
-                    Text {
-                      anchors.verticalCenter: parent.verticalCenter
-                      anchors.right: parent.right
-                      anchors.rightMargin: Style.space(10)
-                      visible: ownerInput.activeFocus
-                      text: root.tr("Enter saves")
-                      color: root.muted
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-
-                    Text {
-                      anchors.verticalCenter: parent.verticalCenter
-                      anchors.left: parent.left
-                      anchors.leftMargin: Style.space(10)
-                      visible: ownerInput.text.length === 0 && !ownerInput.activeFocus
-                      text: root.tr("If found, please call …")
-                      color: root.muted
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-
-                    // Enter saves, Escape puts the saved line back. Typing breaks
-                    // the binding to the saved line, so a change from elsewhere
-                    // (the IPC) is copied in by hand.
-                    TypedInput {
-                      id: ownerInput
-                      anchors.fill: parent
-                      anchors.leftMargin: Style.space(10)
-                      anchors.rightMargin: Style.space(100)
-                      verticalAlignment: TextInput.AlignVCenter
-                      clip: true
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                      maximumLength: root.ownerMessageMaxLength
-                      text: root.ownerMessage
-                      onActiveFocusChanged: root.ownerEditing = activeFocus
-                      Keys.onEscapePressed: { text = root.ownerMessage; keyCatcher.forceActiveFocus() }
-                      Keys.onReturnPressed: { root.setOwnerMessage(text); keyCatcher.forceActiveFocus() }
-                      Connections {
-                        target: root
-                        function onOwnerMessageChanged() { if (!ownerInput.activeFocus) ownerInput.text = root.ownerMessage }
-                      }
-                    }
-                  }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Password field")
-                description: root.tr("What the field shows next to what you type, in the designs that use it.")
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Keyboard layout")
-                  help: root.tr("The layout code, such as DK or DE, shown when it is not US or when you have more than one. Click it to switch.")
-                  options: root.shownHiddenOptions
-                  current: root.showLayoutBadge ? "show" : "hide"
-                  onPicked: function(id) { root.setFieldItem("layout", id === "show") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Caps lock warning")
-                  help: root.tr("A CAPS badge while caps lock is on.")
-                  options: root.shownHiddenOptions
-                  current: root.showCapsBadge ? "show" : "hide"
-                  onPicked: function(id) { root.setFieldItem("caps", id === "show") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Show password button")
-                  help: root.tr("The eye that shows what you typed. Ctrl+E does the same either way.")
-                  options: root.shownHiddenOptions
-                  current: root.allowPasswordToggle ? "show" : "hide"
-                  onPicked: function(id) { root.setFieldItem("reveal", id === "show") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Sign-in icons")
-                  help: root.tr("The fingerprint, face and security key icons. Without them Tab still switches to the key and Enter on an empty field still starts face unlock.")
-                  options: root.shownHiddenOptions
-                  current: root.showAuthIcons ? "show" : "hide"
-                  onPicked: function(id) { root.setFieldItem("icons", id === "show") }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Screen and power")
-                description: root.tr("How long the lock screen stays lit, and what it can do besides take a password.")
-
-                // Never keeps it powered for the whole lock: video designs keep
-                // playing and slow monitors are never re-blanked mid-wake.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Blank the display after")
-                  help: root.keepDisplayOn
-                        ? root.tr("The lock screen stays lit for the whole lock: video designs keep playing.")
-                        : root.tr("The lock screen stays lit, then the display powers down.")
-                  options: [
-                    { id: 5000, name: "5s" }, { id: 15000, name: "15s" }, { id: 30000, name: "30s" },
-                    { id: 60000, name: "1m" }, { id: 300000, name: "5m" },
-                    { id: -1, name: root.blankDelayIsCustom ? root.tr("Custom (%1m)").arg(Math.round(root.blankDelay / 60000)) : root.tr("Custom") },
-                    { id: 0, name: root.tr("Never") }
-                  ]
-                  current: root.keepDisplayOn ? 0 : (root.blankDelayIsCustom ? -1 : root.blankDelay)
-                  onPicked: function(id) {
-                    if (id === -1) root.beginCustomDelay()
-                    else root.setBlankAfter(id)
-                  }
-
-                  Rectangle {
-                    visible: root.customDelayEditing
-                    width: Style.space(150)
-                    height: visible ? Style.space(34) : 0
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
-                    border.width: Math.max(1, Style.space(2))
-                    border.color: root.accent
-
-                    // The unit hint lives inside the box, right-aligned, and the
-                    // input reserves its width so typed digits never run under it.
-                    Text {
-                      anchors.verticalCenter: parent.verticalCenter
-                      anchors.right: parent.right
-                      anchors.rightMargin: Style.space(10)
-                      text: root.tr("min, Enter")
-                      color: root.muted
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-
-                    TypedInput {
-                      id: customDelayInput
-                      anchors.fill: parent
-                      anchors.leftMargin: Style.space(10)
-                      anchors.rightMargin: Style.space(80)
-                      verticalAlignment: TextInput.AlignVCenter
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                      text: root.customDelayText
-                      onTextEdited: root.customDelayText = text
-                      focus: root.customDelayEditing
-                      validator: IntValidator { bottom: 1; top: 60 }
-
-                      Keys.onEscapePressed: {
-                        root.customDelayEditing = false
-                        keyCatcher.forceActiveFocus()
-                      }
-                      Keys.onReturnPressed: root.commitCustomDelay()
-                    }
-                  }
-                }
-
-                // A key pressed into a blanked screen only wakes it. Nothing
-                // says when a panel is lit again, so this is how long the field
-                // keeps ignoring keys after the wake has run.
-                SettingRow {
-                  explorer: root
-                  visible: !root.keepDisplayOn
-                  label: root.tr("Ignore keys after waking")
-                  help: root.wakeGrace === 0
-                        ? root.tr("Only the keys pressed before the screen wakes are dropped.")
-                        : root.tr("Keys keep waking the screen without typing until the panel has had %1 to light up.")
-                            .arg(root.wakeGrace % 1000 === 0 ? root.wakeGrace / 1000 + "s" : root.wakeGrace + "ms")
-                  options: [{ id: 0, name: root.tr("Off") }, { id: 500, name: "0.5s" }, { id: 1000, name: "1s" }, { id: 2000, name: "2s" }]
-                  current: root.wakeGrace
-                  onPicked: function(id) { root.setWakeGrace(id) }
-                }
-
-                // Off by default: with it on, anyone at the machine can restart
-                // it without knowing the password.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Power buttons")
-                  help: root.powerActions
-                        ? root.tr("Sleep, restart and shut down sit in the corner. Each asks once more before it happens.")
-                        : root.tr("The lock screen takes a password and nothing else.")
-                  options: root.onOffOptions
-                  current: root.powerActions ? "on" : "off"
-                  onPicked: function(id) { root.setPowerActions(id === "on") }
-                }
-
-                // Off by default too: on, the lock screen says what is playing.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Media controls")
-                  help: root.mediaControls
-                        ? root.tr("While something plays, its title sits at the top of the lock screen with previous, play or pause, and next.")
-                        : root.tr("The lock screen leaves what is playing alone, and does not say what it is.")
-                  options: root.onOffOptions
-                  current: root.mediaControls ? "on" : "off"
-                  onPicked: function(id) { root.setMediaControls(id === "on") }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Sign-in and security")
-
-                // Face unlock can look the moment the lock comes up, which
-                // recognises whoever locked the screen and lets them straight
-                // back in. Only shown when a face is enrolled.
-                SettingRow {
-                  explorer: root
-                  visible: root.faceConfigured
-                  label: root.tr("Face unlock starts")
-                  help: root.faceStart === "always"
-                        ? root.tr("The camera looks as soon as the screen locks. Locking while you sit in front of it can unlock it again.")
-                        : root.faceStart === "off"
-                          ? root.tr("The camera only looks when you press Enter on an empty field or click the face button.")
-                          : root.tr("The camera looks when the display wakes, or when you come back to a screen that stayed lit, and on Enter or the face button. It never looks at a blanked screen.")
-                  options: [{ id: "wake", name: root.tr("On wake") }, { id: "always", name: root.tr("Always") }, { id: "off", name: root.tr("On request") }]
-                  current: root.faceStart
-                  onPicked: function(id) { root.setFaceStart(id) }
-                }
-
-                // Only with an enrolled finger: without one there is no reader to rest.
-                SettingRow {
-                  explorer: root
-                  visible: root.service ? root.service.fingerprintConfigured === true : false
-                  label: root.tr("Fingerprint on a dark screen")
-                  help: root.fingerprintInDark
-                        ? root.tr("The reader keeps listening while the display is off, so a touch unlocks a dark screen.")
-                        : root.tr("The reader rests while the display is off; wake the screen first. For readers that reset on every try.")
-                  options: root.onOffOptions
-                  current: root.fingerprintInDark ? "on" : "off"
-                  onPicked: function(id) { root.setFingerprintInDark(id === "on") }
-                }
-
-                // Only once /etc/pam.d/kaizian-lock-fido2 is in place; off sends
-                // the lock screen back to the password without touching PAM, so
-                // the key still works everywhere else.
-                SettingRow {
-                  explorer: root
-                  visible: root.fido2Installed
-                  label: root.tr("Security key")
-                  help: root.tr("Off sends the lock screen back to the password; the key still works for sudo and the rest.")
-                  options: root.fido2Options
-                  current: root.fido2Enabled ? "on" : "off"
-                  onPicked: function(id) { root.setFido2Enabled(id === "on") }
-                }
-
-                // Both off by default, and only with the key turned on above:
-                // they follow the key, so without it they have nothing to do.
-                SettingRow {
-                  explorer: root
-                  visible: root.fido2Installed && root.fido2Enabled
-                  label: root.tr("Lock when the key is removed")
-                  help: root.tr("Removing the security key locks the screen.")
-                  options: root.onOffOptions
-                  current: root.lockOnKeyRemoval ? "on" : "off"
-                  onPicked: function(id) { root.setLockOnKeyRemoval(id === "on") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  visible: root.fido2Installed && root.fido2Enabled
-                  label: root.tr("Wake when the key is inserted")
-                  help: root.tr("Inserting the security key lights a dark lock screen, ready for a touch.")
-                  options: root.onOffOptions
-                  current: root.wakeOnKeyInsert ? "on" : "off"
-                  onPicked: function(id) { root.setWakeOnKeyInsert(id === "on") }
-                }
-
-                // Mistakes on your own way in are left out.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Report failed attempts")
-                  help: root.awayReport
-                        ? root.tr("After you unlock, a notification says if somebody got it wrong while you were away.")
-                        : root.tr("Failed attempts are not reported.")
-                  options: root.onOffOptions
-                  current: root.awayReport ? "on" : "off"
-                  onPicked: function(id) { root.setAwayReport(id === "on") }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("System")
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Opens as")
-                  help: root.tr("What kaizian-shell lock explore opens first. The side panel has a button for the full explorer.")
-                  options: root.openAsOptions
-                  current: root.openAs
-                  onPicked: function(id) { root.setOpenAs(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Side panel tour")
-                  help: root.tr("The three hints from the first time the side panel opened.")
-
-                  Rectangle {
-                    width: tourLabel.implicitWidth + Style.space(26)
-                    height: Style.space(34)
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, tourArea.containsMouse ? 0.13 : 0.06)
-                    border.width: 1
-                    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
-                    Text {
-                      id: tourLabel
-                      anchors.centerIn: parent
-                      text: root.tr("Show the tour")
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-                    MouseArea {
-                      id: tourArea
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      cursorShape: Qt.PointingHandCursor
-                      onClicked: root.replayTour()
-                    }
-                  }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Bar icon")
-                  help: root.tr("A lock in the bar. A click opens the same as kaizian-shell lock explore, a right click the full explorer.")
-                  options: root.shownHiddenOptions
-                  current: root.barIconShown ? "show" : "hide"
-                  onPicked: function(id) { root.setBarIcon(id === "show") }
-                }
-
-                // An entry in the app launcher and under Style in the Kaizian
-                // menu. A plugin cannot add those on install, so it is a choice.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Kaizian menu")
-                  help: root.tr("An entry in the app launcher and under Style in the Kaizian menu.")
-                  options: root.menuEntryOptions
-                  current: root.menuEntryInstalled ? "on" : "off"
-                  onPicked: function(id) { root.setMenuEntry(id === "on") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Check this install")
-                  help: root.healthIssues.length === 0
-                        ? root.tr("Nothing missing that the explorer can see. The full check opens in a terminal, with a fix for anything it finds.")
-                        : root.tr("Opens a terminal with every check and its fix.")
-
-                  Rectangle {
-                    width: doctorLabel.implicitWidth + Style.space(26)
-                    height: Style.space(34)
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, doctorArea.containsMouse ? 0.13 : 0.06)
-                    border.width: 1
-                    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
-                    Text {
-                      id: doctorLabel
-                      anchors.centerIn: parent
-                      text: root.tr("Run the check")
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-                    MouseArea {
-                      id: doctorArea
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      cursorShape: Qt.PointingHandCursor
-                      onClicked: root.runDoctor()
-                    }
-                  }
-                }
-              }
-            }
-
-            Column {
-              // Sized to the pane, not to the widest child: children bind to
-              // parent.width, so an unset width here balloons to the longest
-              // unwrapped text and pushes the Apply button under the preview.
-              width: parent.width
-              visible: root.mainTab === "boot" || root.mainTab === "editor"
-              spacing: Style.space(14)
-
-              Text {
-                visible: root.mainTab === "boot"
-                width: parent.width
-                wrapMode: Text.WordWrap
-                text: root.tr("Now: %1").arg(root.bootNowName) + (root.bootAppliedTheme.length > 0 ? " \u00b7 " + root.tr("Baked from %1").arg(root.bootAppliedTheme) : "")
-                textFormat: Text.PlainText
-                color: root.muted
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.bodySmall
-              }
-
-              // Apply banner: nothing is built until you press Apply.
-              Rectangle {
-                visible: root.mainTab === "boot" && (root.bootDirty || root.bootApplying)
-                width: parent.width
-                height: applyBannerRow.implicitHeight + Style.space(20)
-                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.10)
-                border.width: 1
-                border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.4)
-
-                Row {
-                  id: applyBannerRow
-                  anchors.left: parent.left
-                  anchors.right: parent.right
-                  anchors.verticalCenter: parent.verticalCenter
-                  anchors.leftMargin: Style.space(14)
-                  anchors.rightMargin: Style.space(14)
-                  spacing: Style.space(14)
-
-                  Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Style.space(8); height: Style.space(8); radius: width / 2
-                    color: root.accent
-                  }
-
-                  Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - applyBtn.width - Style.space(50)
-                    wrapMode: Text.WordWrap
-                    text: root.bootApplying
-                      ? root.tr("Applying the boot theme\u2026")
-                      : root.tr("Set to %1. Applying writes the boot theme to the EFI partition and asks for your password.").arg(root.bootDesiredName)
-                    textFormat: Text.PlainText
-                    color: root.foreground
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.caption
-                  }
-
-                  Rectangle {
-                    id: applyBtn
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: applyBtnLabel.implicitWidth + Style.space(24)
-                    height: Style.space(30)
-                    radius: root.cornerRadius
-                    opacity: root.bootApplying ? 0.5 : 1
-                    color: root.accent
-                    Text {
-                      id: applyBtnLabel
-                      anchors.centerIn: parent
-                      text: root.bootApplying ? root.tr("Building\u2026") : root.tr("Apply")
-                      color: Commons.Color.background
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                      font.weight: Font.DemiBold
-                    }
-                    MouseArea {
-                      anchors.fill: parent
-                      enabled: !root.bootApplying
-                      onClicked: root.applyPendingBoot()
-                    }
-                  }
-                }
-              }
-
-              Row {
-                visible: root.mainTab === "boot"
-                spacing: Style.space(20)
-
-                Rectangle {
-                  width: followRow.implicitWidth + Style.space(8)
-                  height: Style.space(30)
-                  color: "transparent"
-
-                  Row {
-                    id: followRow
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Style.space(8)
-
-                    Rectangle {
-                      anchors.verticalCenter: parent.verticalCenter
-                      width: Style.space(18)
-                      height: Style.space(18)
-                      radius: root.cornerRadius
-                      color: root.bootSetting === "follow" ? root.accent : "transparent"
-                      border.width: Math.max(1, Style.space(2))
-                      border.color: root.bootSetting === "follow" ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
-
-                      Text {
-                        anchors.centerIn: parent
-                        visible: root.bootSetting === "follow"
-                        text: "\u2713"
-                        color: Commons.Color.background
-                        font.pixelSize: Style.font.caption
-                        font.weight: Font.Bold
-                      }
-                    }
-
-                    Column {
-                      anchors.verticalCenter: parent.verticalCenter
-                      spacing: 0
-
-                      Text {
-                        text: root.tr("Follow my lock screen")
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-
-                      Text {
-                        text: root.followHint
-                        textFormat: Text.PlainText
-                        color: root.muted
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-                    }
-                  }
-
-                  MouseArea {
-                    anchors.fill: parent
-                    anchors.margins: -Style.space(4)
-                    onClicked: root.toggleFollow()
-                  }
-                }
-
-                Rectangle {
-                  width: resyncRow.implicitWidth + Style.space(8)
-                  height: Style.space(30)
-                  color: "transparent"
-
-                  Row {
-                    id: resyncRow
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Style.space(8)
-
-                    Rectangle {
-                      anchors.verticalCenter: parent.verticalCenter
-                      width: Style.space(18)
-                      height: Style.space(18)
-                      radius: root.cornerRadius
-                      color: root.bootResync ? root.accent : "transparent"
-                      border.width: Math.max(1, Style.space(2))
-                      border.color: root.bootResync ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
-
-                      Text {
-                        anchors.centerIn: parent
-                        visible: root.bootResync
-                        text: "\u2713"
-                        color: Commons.Color.background
-                        font.pixelSize: Style.font.caption
-                        font.weight: Font.Bold
-                      }
-                    }
-
-                    Text {
-                      anchors.verticalCenter: parent.verticalCenter
-                      text: root.tr("Re-apply when the theme or wallpaper changes")
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.caption
-                    }
-                  }
-
-                  MouseArea {
-                    anchors.fill: parent
-                    anchors.margins: -Style.space(4)
-                    onClicked: root.toggleBootResync()
-                  }
-                }
-
-                Rectangle {
-                  // Rotation ships hidden: it has not been tested end to
-                  // end, and each step asks through polkit after login.
-                  visible: false
-                  width: rotateRow.implicitWidth + Style.space(8)
-                  height: Style.space(30)
-                  color: "transparent"
-
-                  Row {
-                    id: rotateRow
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Style.space(8)
-
-                    Rectangle {
-                      anchors.verticalCenter: parent.verticalCenter
-                      width: Style.space(18)
-                      height: Style.space(18)
-                      radius: root.cornerRadius
-                      color: root.bootRotating ? root.accent : "transparent"
-                      border.width: Math.max(1, Style.space(2))
-                      border.color: root.bootRotating ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
-
-                      Text {
-                        anchors.centerIn: parent
-                        visible: root.bootRotating
-                        text: "\u2713"
-                        color: Commons.Color.background
-                        font.pixelSize: Style.font.caption
-                        font.weight: Font.Bold
-                      }
-                    }
-
-                    Column {
-                      anchors.verticalCenter: parent.verticalCenter
-                      spacing: 0
-
-                      Text {
-                        text: root.tr("Rotate boot screens")
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-
-                      Text {
-                        // The toggles row can meet the preview panel; give in
-                        // gracefully instead of drawing under it.
-                        width: Math.min(implicitWidth, Style.space(230))
-                        elide: Text.ElideRight
-                        text: root.bootRotating
-                          ? root.tr("Tick the cards below") + " \u00b7 " + root.tr("advances one per boot (%1 picked)").arg(root.bootRotation.length)
-                          : root.tr("A different one each boot, set up once")
-                        color: root.muted
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-                    }
-                  }
-
-                  MouseArea {
-                    anchors.fill: parent
-                    anchors.margins: -Style.space(4)
-                    onClicked: root.toggleRotationMode()
-                  }
-                }
-              }
-
-              Row {
-                visible: root.mainTab === "boot"
-                spacing: Style.space(6)
-
-                  Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.tr("Clip length")
-                    color: root.muted
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.caption
-                  }
-
-                  Repeater {
-                    model: [0, 2, 4, 6]
-                    Rectangle {
-                      id: clipLen
-                      required property int modelData
-                      readonly property bool current: modelData === root.bootClipSeconds
-                      width: clipLenLabel.implicitWidth + Style.space(16)
-                      height: Style.space(24)
-                      radius: root.cornerRadius
-                      color: current ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, clipLenArea.containsMouse ? 0.12 : 0.06)
-                      Behavior on color { ColorAnimation { duration: 100 } }
-
-                      Text {
-                        id: clipLenLabel
-                        anchors.centerIn: parent
-                        text: clipLen.modelData === 0 ? root.tr("Full") : clipLen.modelData + "s"
-                        color: clipLen.current ? Commons.Color.background : root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                        font.weight: clipLen.current ? Font.DemiBold : Font.Normal
-                      }
-
-                      MouseArea {
-                        id: clipLenArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.setBootClipSeconds(clipLen.modelData)
-                      }
-                    }
-                  }
-
-                  Item { width: Style.space(10); height: 1 }
-
-                  // What reboot and shutdown show on a snapshot or custom
-                  // boot screen, see bootShutdown in Service.qml.
-                  Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.tr("Reboot & shutdown")
-                    color: root.muted
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.caption
-                  }
-
-                  Repeater {
-                    model: ["design", "plain"]
-                    Rectangle {
-                      id: downMode
-                      required property string modelData
-                      readonly property bool current: modelData === root.bootShutdown
-                      width: downModeLabel.implicitWidth + Style.space(16)
-                      height: Style.space(24)
-                      radius: root.cornerRadius
-                      color: current ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, downModeArea.containsMouse ? 0.12 : 0.06)
-                      Behavior on color { ColorAnimation { duration: 100 } }
-
-                      Text {
-                        id: downModeLabel
-                        anchors.centerIn: parent
-                        text: downMode.modelData === "design" ? root.tr("Design") : root.tr("Plain")
-                        color: downMode.current ? Commons.Color.background : root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                        font.weight: downMode.current ? Font.DemiBold : Font.Normal
-                      }
-
-                      MouseArea {
-                        id: downModeArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.setBootShutdown(downMode.modelData)
-                      }
-                    }
-                  }
-
-                  Item { width: Style.space(10); height: 1 }
-
-                  // Whether a snapshot boot screen keeps the design's clock,
-                  // see bootClock in Service.qml.
-                  Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.tr("Clock on boot screen")
-                    color: root.muted
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.caption
-                  }
-
-                  Repeater {
-                    model: ["show", "hide"]
-                    Rectangle {
-                      id: bootClk
-                      required property string modelData
-                      readonly property bool current: modelData === root.bootClock
-                      width: bootClkLabel.implicitWidth + Style.space(16)
-                      height: Style.space(24)
-                      radius: root.cornerRadius
-                      color: current ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, bootClkArea.containsMouse ? 0.12 : 0.06)
-                      Behavior on color { ColorAnimation { duration: 100 } }
-
-                      Text {
-                        id: bootClkLabel
-                        anchors.centerIn: parent
-                        text: bootClk.modelData === "show" ? root.tr("Show") : root.tr("Hide")
-                        color: bootClk.current ? Commons.Color.background : root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                        font.weight: bootClk.current ? Font.DemiBold : Font.Normal
-                      }
-
-                      MouseArea {
-                        id: bootClkArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.setBootClock(bootClk.modelData)
-                      }
-                    }
-                  }
-                }
-
-              Flow {
-                visible: root.mainTab === "boot"
-                width: settingsPane.width - Style.space(20)
-                spacing: Style.space(14)
-
-                Repeater {
-                  model: root.bootCards
-                  Column {
-                    id: bootCard
-                    required property var modelData
-                    readonly property bool picked: root.bootSetting === modelData.id || root.bootFollowTarget === modelData.id
-                    readonly property bool onDisk: root.bootApplied === modelData.id || (modelData.id === "stock" && root.bootApplied.length === 0)
-                    readonly property bool editable: modelData.id.indexOf("custom:") === 0
-                    spacing: Style.space(6)
-                    opacity: root.bootApplying ? 0.55 : 1
-
-                    ClippingRectangle {
-                      // Clips what it shows to the inside of its rounded border, so a design's
-                      // corners never stick out past the frame (Quickshell.Widgets).
-                      contentInsideBorder: false
-                      width: Style.space(252)
-                      height: Style.space(142)
-                      radius: root.cornerRadius
-                      color: root.shade(0.3)
-                      border.width: bootCard.picked ? Math.max(2, Style.space(3)) : 1
-                      border.color: bootCard.picked ? root.accent
-                                  : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, bootCardArea.containsMouse ? 0.4 : 0.15)
-
-                      Text {
-                        anchors.centerIn: parent
-                        text: root.tr("rendering preview...")
-                        color: root.muted
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-
-                      Image {
-                        anchors.fill: parent
-                        anchors.margins: 1
-                        source: root.bootCardPreview(bootCard.modelData.id)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: false
-                      }
-
-                      Rectangle {
-                        visible: bootCard.onDisk && !root.bootRotating
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.margins: Style.space(8)
-                        width: onDiskLabel.implicitWidth + Style.space(14)
-                        height: Style.space(24)
-                        radius: root.cornerRadius
-                        color: root.accent
-
-                        Text {
-                          id: onDiskLabel
-                          anchors.centerIn: parent
-                          text: "\u2713 " + root.tr("Applied")
-                          color: Commons.Color.background
-                          font.family: root.fontFamily
-                          font.pixelSize: Style.font.caption
-                          font.weight: Font.DemiBold
-                        }
-                      }
-
-                      MouseArea {
-                        id: bootCardArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.bootRotating
-                          ? (bootCard.modelData.id !== "stock" ? root.toggleInRotation(bootCard.modelData.id) : undefined)
-                          : root.setBoot(bootCard.modelData.id)
-                      }
-
-                      // Rotation membership tick, shown while rotating.
-                      Rectangle {
-                        visible: root.bootRotating && bootCard.modelData.id !== "stock"
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.margins: Style.space(8)
-                        width: Style.space(26)
-                        height: Style.space(26)
-                        radius: root.cornerRadius
-                        color: root.inRotation(bootCard.modelData.id) ? root.accent : root.shade(0.55)
-                        border.width: 1
-                        border.color: root.inRotation(bootCard.modelData.id) ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
-
-                        Text {
-                          anchors.centerIn: parent
-                          text: root.inRotation(bootCard.modelData.id) ? "\u2713" : "+"
-                          color: root.inRotation(bootCard.modelData.id) ? Commons.Color.background : root.foreground
-                          font.family: root.fontFamily
-                          font.pixelSize: Style.font.bodySmall
-                          font.weight: Font.Bold
-                        }
-                      }
-
-                      Rectangle {
-                        visible: bootCard.editable
-                        anchors.bottom: parent.bottom
-                        anchors.right: parent.right
-                        anchors.margins: Style.space(8)
-                        width: bootEditLabel.implicitWidth + Style.space(14)
-                        height: Style.space(24)
-                        radius: root.cornerRadius
-                        color: root.shade(bootEditArea.containsMouse ? 0.8 : 0.55)
-                        border.width: 1
-                        border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.3)
-
-                        Text {
-                          id: bootEditLabel
-                          anchors.centerIn: parent
-                          text: root.tr("Edit")
-                          color: root.foreground
-                          font.family: root.fontFamily
-                          font.pixelSize: Style.font.caption
-                        }
-
-                        MouseArea {
-                          id: bootEditArea
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          onClicked: root.openBootEditor(bootCard.modelData.id.substring(7))
-                        }
-                      }
-
-                      // Your own videos and layouts can be deleted; press twice.
-                      Rectangle {
-                        visible: (bootCard.modelData.id.indexOf("video:") === 0 || bootCard.editable) && !root.bootRotating
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        anchors.margins: Style.space(8)
-                        width: bootDelLabel.implicitWidth + Style.space(14)
-                        height: Style.space(24)
-                        radius: root.cornerRadius
-                        color: root.confirmingDelete === bootCard.modelData.id ? root.danger : root.shade(bootDelArea.containsMouse ? 0.8 : 0.55)
-                        border.width: 1
-                        border.color: root.confirmingDelete === bootCard.modelData.id ? Qt.lighter(root.danger, 1.3) : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.3)
-
-                        Text {
-                          id: bootDelLabel
-                          anchors.centerIn: parent
-                          text: root.tr(root.confirmingDelete === bootCard.modelData.id ? "Sure?" : "Delete")
-                          color: root.confirmingDelete === bootCard.modelData.id ? Commons.Color.background : root.foreground
-                          font.family: root.fontFamily
-                          font.pixelSize: Style.font.caption
-                        }
-
-                        MouseArea {
-                          id: bootDelArea
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          onClicked: root.deleteBootCard(bootCard.modelData.id)
-                        }
-                      }
-                    }
-
-                    Row {
-                      spacing: Style.space(8)
-
-                      Text {
-                        text: bootCard.modelData.name
-                        textFormat: Text.PlainText
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.bodySmall
-                        font.weight: bootCard.picked ? Font.DemiBold : Font.Normal
-                      }
-
-                      Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: bootCard.modelData.kind
-                        textFormat: Text.PlainText
-                        color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.9)
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-                    }
-                  }
-                }
-
-                // Snapshot the current lock screen as a static boot background.
-                Column {
-                  spacing: Style.space(6)
-
-                  Rectangle {
-                    width: Style.space(252)
-                    height: Style.space(142)
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, snapshotCardArea.containsMouse ? 0.16 : 0.08)
-                    border.width: 1
-                    border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.5)
-                    Behavior on color { ColorAnimation { duration: 100 } }
-
-                    Column {
-                      anchors.centerIn: parent
-                      spacing: Style.space(4)
-                      width: parent.width - Style.space(24)
-
-                      Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "+"
-                        color: root.accent
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.heading
-                      }
-                      Text {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                        text: root.tr("Snapshot this lock screen")
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-                    }
-
-                    MouseArea {
-                      id: snapshotCardArea
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      onClicked: root.snapshotActiveDesign()
-                    }
-                  }
-
-                  Text {
-                    text: root.tr("%1 as a still").arg(Designs.byId(root.activeDesignId, root.userDesigns) ? Designs.byId(root.activeDesignId, root.userDesigns).name : root.tr("current"))
-                    textFormat: Text.PlainText
-                    color: root.muted
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.caption
-                  }
-                }
-
-              }
-
-              // Editor tab, gallery view: existing custom layouts to edit,
-              // plus a card to start a new one.
-              Flow {
-                visible: root.mainTab === "editor" && root.bootEditing.length === 0
-                width: settingsPane.width - Style.space(20)
-                spacing: Style.space(14)
-
-                Repeater {
-                  model: root.bootCustomDesigns
-                  Column {
-                    id: editorCard
-                    required property var modelData
-                    spacing: Style.space(6)
-
-                    ClippingRectangle {
-                      // Clips what it shows to the inside of its rounded border, so a design's
-                      // corners never stick out past the frame (Quickshell.Widgets).
-                      contentInsideBorder: false
-                      width: Style.space(252)
-                      height: Style.space(142)
-                      radius: root.cornerRadius
-                      color: root.shade(0.3)
-                      border.width: 1
-                      border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, editorCardArea.containsMouse ? 0.4 : 0.15)
-
-                      Image {
-                        anchors.fill: parent
-                        anchors.margins: 1
-                        source: root.bootCardPreview("custom:" + editorCard.modelData)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: false
-                      }
-
-                      MouseArea {
-                        id: editorCardArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.openBootEditor(editorCard.modelData)
-                      }
-                    }
-
-                    Text {
-                      text: editorCard.modelData
-                      textFormat: Text.PlainText
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-                  }
-                }
-
-                Column {
-                  spacing: Style.space(6)
-
-                  Rectangle {
-                    width: Style.space(252)
-                    height: Style.space(142)
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, newBootArea.containsMouse ? 0.10 : 0.04)
-                    border.width: 1
-                    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
-                    Behavior on color { ColorAnimation { duration: 100 } }
-
-                    Column {
-                      anchors.centerIn: parent
-                      spacing: Style.space(4)
-
-                      Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "+"
-                        color: root.muted
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.display
-                      }
-
-                      Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.tr("New layout")
-                        color: root.muted
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-                    }
-
-                    MouseArea {
-                      id: newBootArea
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      onClicked: root.newBootDesign()
-                    }
-                  }
-
-                  Text {
-                    text: root.tr("One layout, both screens")
-                    color: root.muted
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.caption
-                  }
-                }
-              }
-
-              // Unified layout editor: fields on the left, the matching lock
-              // and boot previews on the right. Changes save and re-render.
-              Row {
-                visible: root.mainTab === "editor" && root.bootEditing.length > 0
-                spacing: Style.space(24)
-
-                Column {
-                  width: Style.space(360)
-                  spacing: Style.space(12)
-
-                  Text {
-                    text: root.bootEditing
-                    textFormat: Text.PlainText
-                    color: root.foreground
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.body
-                    font.weight: Font.DemiBold
-                  }
-
-                  BootField {
-                    label: root.tr("Background")
-                    control: "dropdown"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("background", "theme")
-                    optionNames: root.bootOptionNames
-                    options: ["theme", "wallpaper"]
-                    onSelected: function(o) { root.bootFormSet("background", o) }
-                  }
-                  BootField {
-                    label: root.tr("Logo")
-                    control: "dropdown"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("logo", "theme")
-                    optionNames: root.bootOptionNames
-                    options: ["theme", "none"]
-                    onSelected: function(o) { root.bootFormSet("logo", o) }
-                  }
-                  BootField {
-                    label: root.tr("Title")
-                    control: "text"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("title", "")
-                    onEdited: function(t) { root.bootFormSet("title", t) }
-                  }
-                  BootField {
-                    label: root.tr("Subtitle")
-                    control: "text"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("subtitle", "")
-                    onEdited: function(t) { root.bootFormSet("subtitle", t) }
-                  }
-                  BootField {
-                    label: root.tr("Clock (lock screen)")
-                    control: "toggle"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    on: root.bootFormGet("clock", "on") === "on"
-                    onToggled: root.bootFormSet("clock", root.bootFormGet("clock", "on") === "on" ? "off" : "on")
-                  }
-                  BootField {
-                    label: root.tr("Passphrase field")
-                    control: "dropdown"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("entry", "pill")
-                    optionNames: root.bootOptionNames
-                    options: ["pill", "line", "none"]
-                    onSelected: function(o) { root.bootFormSet("entry", o) }
-                  }
-                  BootField {
-                    label: root.tr("Scanlines")
-                    control: "toggle"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    on: root.bootFormGet("scanlines", "off") === "on"
-                    onToggled: root.bootFormSet("scanlines", root.bootFormGet("scanlines", "off") === "on" ? "off" : "on")
-                  }
-                  BootField {
-                    label: root.tr("Title position")
-                    control: "stepper"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("title_y", "18")
-                    onStep: function(d) { root.bootFormSet("title_y", Math.max(0, Math.min(100, (parseInt(root.bootFormGet("title_y", "18")) || 18) + d * 4))) }
-                  }
-                  BootField {
-                    label: root.tr("Title size")
-                    control: "stepper"
-                    suffix: ""
-                    rev: root.bootFormRev
-                    onEscaped: root.handleEscape()
-                    value: root.bootFormGet("title_size", "26")
-                    onStep: function(d) { root.bootFormSet("title_size", Math.max(10, Math.min(64, (parseInt(root.bootFormGet("title_size", "26")) || 26) + d * 2))) }
-                  }
-                  BootField {
-                    label: root.tr("Subtitle position")
-                    control: "stepper"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("subtitle_y", "26")
-                    onStep: function(d) { root.bootFormSet("subtitle_y", Math.max(0, Math.min(100, (parseInt(root.bootFormGet("subtitle_y", "26")) || 26) + d * 4))) }
-                  }
-                  BootField {
-                    label: root.tr("Subtitle size")
-                    control: "stepper"
-                    suffix: ""
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("subtitle_size", "15")
-                    onStep: function(d) { root.bootFormSet("subtitle_size", Math.max(8, Math.min(40, (parseInt(root.bootFormGet("subtitle_size", "15")) || 15) + d * 1))) }
-                  }
-                  BootField {
-                    label: root.tr("Field position")
-                    control: "stepper"
-                    rev: root.bootFormRev
-                    onEscaped: { keyCatcher.forceActiveFocus(); root.handleEscape() }
-                    value: root.bootFormGet("entry_y", "72")
-                    onStep: function(d) { root.bootFormSet("entry_y", Math.max(0, Math.min(100, (parseInt(root.bootFormGet("entry_y", "72")) || 72) + d * 4))) }
-                  }
-                }
-
-                Column {
-                  spacing: Style.space(14)
-
-                  // Both previews on one row so neither hides below the fold.
-                  Row {
-                    spacing: Style.space(14)
-
-                    Column {
-                      spacing: Style.space(6)
-                      Text {
-                        text: root.tr("Lock screen")
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.bodySmall
-                        font.weight: Font.DemiBold
-                      }
-                      ClippingRectangle {
-                        // Clips what it shows to the inside of its rounded border, so a design's
-                        // corners never stick out past the frame (Quickshell.Widgets).
-                        contentInsideBorder: false
-                        id: edLockRect
-                        width: Math.floor((settingsColumn.width - Style.space(360) - Style.space(24) - Style.space(14)) / 2)
-                        height: Math.round(width * 9 / 16)
-                        radius: root.cornerRadius
-                        color: root.shade(0.3)
-                        border.width: 1
-                        border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-                        Text {
-                          anchors.centerIn: parent
-                          visible: editorLockPreview.status !== Image.Ready
-                          text: root.tr("rendering preview...")
-                          color: root.muted
-                          font.family: root.fontFamily
-                          font.pixelSize: Style.font.caption
-                        }
-                        Rectangle {
-                          visible: root.bootEditBusy
-                          z: 2
-                          anchors.right: parent.right
-                          anchors.bottom: parent.bottom
-                          anchors.margins: Style.space(8)
-                          width: busyLabel1.implicitWidth + Style.space(14)
-                          height: Style.space(22)
-                          radius: root.cornerRadius
-                          color: root.shade(0.6)
-                          Text {
-                            id: busyLabel1
-                            anchors.centerIn: parent
-                            text: root.tr("re-rendering…")
-                            color: root.foreground
-                            font.family: root.fontFamily
-                            font.pixelSize: Style.font.caption
-                            SequentialAnimation on opacity {
-                              running: root.bootEditBusy
-                              loops: Animation.Infinite
-                              NumberAnimation { from: 1; to: 0.35; duration: 600 }
-                              NumberAnimation { from: 0.35; to: 1; duration: 600 }
-                            }
-                          }
-                        }
-                        Image {
-                          id: editorLockPreview
-                          anchors.fill: parent; anchors.margins: 1
-                          source: "file://" + Quickshell.env("HOME") + "/.local/state/kaizian/lockscreen-boot-previews/custom-" + root.bootEditing + "-lock-" + root.bootCurrentTheme + ".png?v=" + root.bootPreviewsVersion
-                          fillMode: Image.PreserveAspectCrop
-                          asynchronous: true
-                          cache: false
-                        }
-                      }
-                    }
-
-                    Column {
-                      spacing: Style.space(6)
-                      Text {
-                        text: root.tr("Boot screen")
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.bodySmall
-                        font.weight: Font.DemiBold
-                      }
-                      ClippingRectangle {
-                        // Clips what it shows to the inside of its rounded border, so a design's
-                        // corners never stick out past the frame (Quickshell.Widgets).
-                        contentInsideBorder: false
-                        width: edLockRect.width
-                        height: edLockRect.height
-                        radius: root.cornerRadius
-                        color: root.shade(0.3)
-                        border.width: 1
-                        border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.2)
-                        Text {
-                          anchors.centerIn: parent
-                          visible: editorBootPreview.status !== Image.Ready
-                          text: root.tr("rendering preview...")
-                          color: root.muted
-                          font.family: root.fontFamily
-                          font.pixelSize: Style.font.caption
-                        }
-                        Rectangle {
-                          visible: root.bootEditBusy
-                          z: 2
-                          anchors.right: parent.right
-                          anchors.bottom: parent.bottom
-                          anchors.margins: Style.space(8)
-                          width: busyLabel2.implicitWidth + Style.space(14)
-                          height: Style.space(22)
-                          radius: root.cornerRadius
-                          color: root.shade(0.6)
-                          Text {
-                            id: busyLabel2
-                            anchors.centerIn: parent
-                            text: root.tr("re-rendering…")
-                            color: root.foreground
-                            font.family: root.fontFamily
-                            font.pixelSize: Style.font.caption
-                            SequentialAnimation on opacity {
-                              running: root.bootEditBusy
-                              loops: Animation.Infinite
-                              NumberAnimation { from: 1; to: 0.35; duration: 600 }
-                              NumberAnimation { from: 0.35; to: 1; duration: 600 }
-                            }
-                          }
-                        }
-                        Image {
-                          id: editorBootPreview
-                          anchors.fill: parent; anchors.margins: 1
-                          source: root.bootCardPreview("custom:" + root.bootEditing)
-                          fillMode: Image.PreserveAspectCrop
-                          asynchronous: true
-                          cache: false
-                        }
-                      }
-                    }
-                  }
-
-                  Text {
-                    width: edLockRect.width * 2 + Style.space(14)
-                    wrapMode: Text.WordWrap
-                    text: root.tr("Changes save and re-render automatically") + " \u00b7 " + root.tr("Esc goes back") + " \u00b7 "
-                      + root.tr("apply the boot screen from its card, pick the lock screen under Styling or Animation. $USER and $HOST expand.")
-                    color: root.muted
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.caption
-                  }
-                }
-              }
+            BootPage {
+              explorer: root
             }
           }
           }
@@ -4433,7 +2433,10 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.mainTab = navEntry.modelData.id
+                onClicked: {
+                  if (navEntry.modelData.id === "settings") root.openSettings()
+                  else root.mainTab = navEntry.modelData.id
+                }
               }
             }
           }
@@ -4569,7 +2572,7 @@ Item {
               wallpaperDim: root.wallpaperDimShift
               uiScale: root.uiScale
               holdStill: root.motionReduced
-              language: root.lockLanguage
+              strings: root.lockStrings
               fullName: root.accountName
               showLayoutBadge: root.showLayoutBadge
               showCapsBadge: root.showCapsBadge
@@ -4731,316 +2734,7 @@ Item {
         flickDeceleration: 4000
         maximumFlickVelocity: 3000
 
-        delegate: Item {
-          id: cell
-          required property var modelData
-          required property int index
-          readonly property bool selected: index === root.selectedIndex
-          readonly property bool active: modelData.id === root.activeDesignId
-          // A preview is a whole lock screen, so only the ones on screen are
-          // worth drawing. The rest stay built but out of the scene graph.
-          readonly property bool inView: (y + height > grid.contentY - grid.cellHeight / 2)
-            && (y < grid.contentY + grid.height + grid.cellHeight / 2)
-          width: grid.cellWidth
-          height: grid.cellHeight
-
-          // Its turn to build: see thumbSlots. Once started it stays built.
-          readonly property int rank: index - root.gridTopRow * root.columns
-          readonly property bool mayLoad: inView && rank < root.thumbSlots
-          property bool wanted: false
-          onMayLoadChanged: if (mayLoad) wanted = true
-          Component.onCompleted: if (mayLoad) wanted = true
-
-          readonly property string cachedThumb: root.thumbFor(modelData.id)
-          readonly property bool designUp: thumbLoader.status === Loader.Ready && !!thumbLoader.item && !!thumbLoader.item.item
-          // Over a picture the live design fades in once it has had a moment
-          // to draw; with no picture it shows as soon as it is there.
-          property bool liveShown: false
-          onDesignUpChanged: {
-            if (!designUp) return
-            if (cachedThumb.length === 0) liveShown = true
-            else thumbnailRevealTimer.restart()
-            if (cachedThumb.length === 0) grabTimer.restart()
-          }
-          onCachedThumbChanged: if (cachedThumb.length === 0 && designUp) grabTimer.restart()
-          Timer { id: thumbnailRevealTimer; interval: 700; onTriggered: cell.liveShown = true }
-          // A first picture soon, so a quick change of tab already has one,
-          // and a second once slow wallpapers and intros have finished.
-          Timer { id: grabTimer; interval: 1200; onTriggered: { cell.grabThumb(false); regrabTimer.restart() } }
-          Timer { id: regrabTimer; interval: 3500; onTriggered: cell.grabThumb(true) }
-          function grabThumb(again) {
-            if (!root.opened || !cell.inView || !thumbLoader.item || (!again && cell.cachedThumb.length > 0)) return
-            var id = cell.modelData.id
-            var key = root.thumbStateKey
-            var dpr = Screen.devicePixelRatio || 1
-            thumbLoader.item.grabToImage(function(result) { root.keepThumb(id, key, result) },
-              Qt.size(Math.round(root.thumbWidth * dpr), Math.round(root.thumbHeight * dpr)))
-          }
-
-          ClippingRectangle {
-            // Clips what it shows to the inside of its rounded border, so a design's
-            // corners never stick out past the frame (Quickshell.Widgets).
-            contentInsideBorder: false
-            id: frame
-            width: root.thumbWidth
-            height: root.thumbHeight
-            radius: root.cornerRadius
-            color: Commons.Color.background
-            border.width: cell.selected ? 3 : 1
-            border.color: cell.selected ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.18)
-
-            Item {
-              anchors.fill: parent
-              anchors.margins: frame.border.width
-              clip: true
-              Image {
-                anchors.fill: parent
-                visible: cell.inView && source != "" && !(cell.liveShown && cell.designUp)
-                source: cell.cachedThumb
-                cache: false
-                smooth: true
-              }
-              Item {
-                width: root.screenW
-                height: root.screenH
-                scale: (frame.width - frame.border.width * 2) / root.screenW
-                transformOrigin: Item.TopLeft
-                visible: cell.inView
-                opacity: cell.liveShown ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 180 } }
-                Loader {
-                  id: thumbLoader
-                  anchors.fill: parent
-                  asynchronous: true
-                  active: cell.wanted
-                  sourceComponent: LockHost {
-                    stillTextureSize: Qt.size(root.thumbWidth, root.thumbHeight)
-                    designId: cell.modelData.id
-                    revision: root.service ? root.service.designsRevision : 0
-                    userDesigns: root.userDesigns
-                    twelveHour: root.twelveHour
-                    wallpaperBlur: root.wallpaperBlurValue
-                    wallpaperDim: root.wallpaperDimShift
-                    uiScale: root.uiScale
-                    holdStill: root.motionReduced
-                    language: root.lockLanguage
-                    fullName: root.accountName
-                    showLayoutBadge: root.showLayoutBadge
-                    showCapsBadge: root.showCapsBadge
-                    allowPasswordToggle: root.allowPasswordToggle
-                    showAuthIcons: root.showAuthIcons
-                    backgroundPath: root.service ? root.service.backgroundPath : ""
-                    backgroundVersion: root.service ? root.service.backgroundVersion : 0
-                    avatarPath: root.service ? root.service.avatarPath : ""
-                    avatarVersion: root.service ? root.service.avatarVersion : 0
-                    fingerprintConfigured: root.service ? root.service.fingerprintConfigured : false
-                    inputEnabled: false
-                    loadBackground: root.opened
-                    passwordText: "kaizian"
-                    videoPath: root.service ? root.service.videoPath : ""
-                    // Only the cell on screen decodes, the rest hold still.
-                    videoPlaying: cell.inView
-                  }
-                }
-              }
-            }
-
-            Rectangle {
-              anchors.left: parent.left; anchors.top: parent.top; anchors.margins: Style.space(10)
-              width: Style.space(24); height: Style.space(24); radius: 5
-              color: root.shade(0.55)
-              Text {
-                anchors.centerIn: parent
-                text: (cell.index + 1)
-                color: root.foreground
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
-                font.bold: true
-              }
-            }
-
-            // Favorite: shown when starred, and on the selected card as the
-            // way to star it with the mouse. Above the card's own click area,
-            // which is declared after it.
-            Rectangle {
-              z: 2
-              readonly property bool starred: root.isFavorite(cell.modelData.id)
-              visible: starred || cell.selected
-              anchors.left: parent.left; anchors.top: parent.top
-              anchors.leftMargin: Style.space(40); anchors.topMargin: Style.space(10)
-              width: Style.space(24); height: Style.space(24); radius: 5
-              color: root.shade(0.55)
-              Text {
-                anchors.centerIn: parent
-                text: parent.starred ? "★" : "☆"
-                color: parent.starred ? root.accent : root.muted
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.bodySmall
-              }
-              MouseArea {
-                anchors.fill: parent
-                z: 1
-                onClicked: {
-                  root.selectedIndex = cell.index
-                  if (root.service && typeof root.service.toggleFavorite === "function") root.service.toggleFavorite(cell.modelData.id)
-                }
-              }
-            }
-
-            Rectangle {
-              visible: cell.active
-              anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.space(10)
-              width: activeText.implicitWidth + Style.space(14); height: Style.space(24); radius: root.cornerRadius
-              color: root.accent
-              Text {
-                id: activeText
-                anchors.centerIn: parent
-                text: "󰄬 " + root.tr("Active")
-                color: Commons.Color.background
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
-                font.bold: true
-              }
-            }
-
-            MouseArea {
-              anchors.fill: parent
-              onClicked: root.selectedIndex = cell.index
-              onDoubleClicked: { root.selectedIndex = cell.index; root.apply() }
-            }
-
-            Row {
-              visible: cell.selected
-              anchors.right: parent.right
-              anchors.bottom: parent.bottom
-              anchors.margins: Style.space(10)
-              spacing: Style.space(6)
-              Rectangle {
-                width: useLabel.implicitWidth + Style.space(16); height: Style.space(26); radius: 6
-                color: root.accent
-                Text {
-                  id: useLabel
-                  anchors.centerIn: parent
-                  text: root.tr("Use") + "  ⏎"
-                  color: Commons.Color.background
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.caption
-                  font.bold: true
-                }
-                MouseArea { anchors.fill: parent; onClicked: { root.selectedIndex = cell.index; root.apply() } }
-              }
-              // While the design follows the theme, Use picks for the theme that
-              // is on; this picks for all of them and forgets the per-theme picks.
-              Rectangle {
-                visible: root.followTheme
-                width: allLabel.implicitWidth + Style.space(16); height: Style.space(26); radius: 6
-                color: root.shade(0.6)
-                border.width: 1
-                border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.6)
-                Text {
-                  id: allLabel
-                  anchors.centerIn: parent
-                  text: root.tr("All themes") + "  ⇧⏎"
-                  color: root.foreground
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.caption
-                  font.bold: true
-                }
-                MouseArea { anchors.fill: parent; onClicked: { root.selectedIndex = cell.index; root.apply(true) } }
-              }
-              Rectangle {
-                width: custLabel.implicitWidth + Style.space(16); height: Style.space(26); radius: 6
-                color: root.shade(0.6)
-                border.width: 1
-                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
-                Text {
-                  id: custLabel
-                  anchors.centerIn: parent
-                  text: cell.modelData.designer ? root.tr("Design") + "  E"
-                    : (cell.modelData.path ? root.tr("Edit") + "  E" : root.tr("Customize") + "  C")
-                  color: root.foreground
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.caption
-                  font.bold: true
-                }
-                MouseArea { anchors.fill: parent; onClicked: { root.selectedIndex = cell.index; root.customizeSelected() } }
-              }
-              // Only your own designs can be deleted; two clicks to confirm.
-              Rectangle {
-                visible: cell.modelData.path ? true : false
-                width: delLabel.implicitWidth + Style.space(16); height: Style.space(26); radius: 6
-                color: root.confirmingDelete === cell.modelData.id ? root.danger : root.shade(0.6)
-                border.width: 1
-                border.color: root.confirmingDelete === cell.modelData.id ? Qt.lighter(root.danger, 1.3) : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
-                Text {
-                  id: delLabel
-                  anchors.centerIn: parent
-                  text: root.tr(root.confirmingDelete === cell.modelData.id ? "Sure?" : "Delete") + "  X"
-                  color: root.confirmingDelete === cell.modelData.id ? Commons.Color.background : root.foreground
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.caption
-                  font.bold: true
-                }
-                MouseArea { anchors.fill: parent; onClicked: { root.selectedIndex = cell.index; root.deleteSelected() } }
-              }
-            }
-          }
-
-          Column {
-            anchors.top: frame.bottom
-            anchors.topMargin: Style.space(8)
-            width: root.thumbWidth
-            spacing: 2
-            Row {
-              spacing: Style.space(8)
-              Text {
-                text: cell.modelData.name
-                textFormat: Text.PlainText
-                color: cell.selected ? root.foreground : root.muted
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.title
-                font.weight: cell.selected ? Font.DemiBold : Font.Normal
-              }
-              Row {
-                spacing: Style.space(4)
-                anchors.verticalCenter: parent.verticalCenter
-                Repeater {
-                  model: cell.modelData.tags || []
-                  Rectangle {
-                    required property string modelData
-                    width: tagLabel.implicitWidth + Style.space(10)
-                    height: Style.space(18)
-                    radius: 4
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
-                    Text {
-                      id: tagLabel
-                      anchors.centerIn: parent
-                      text: {
-                        var cats = Designs.categories()
-                        for (var i = 0; i < cats.length; i++) if (cats[i].id === parent.modelData) return root.tr(cats[i].name)
-                        return parent.modelData
-                      }
-                      textFormat: Text.PlainText
-                      color: root.muted
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.caption
-                    }
-                  }
-                }
-              }
-            }
-            Text {
-              width: parent.width
-              text: cell.modelData.description + (cell.modelData.credit ? "  ·  " + root.tr("Clip by %1").arg(cell.modelData.credit) : "")
-              textFormat: Text.PlainText
-              color: root.muted
-              font.family: root.fontFamily
-              font.pixelSize: Style.font.caption
-              elide: Text.ElideRight
-              maximumLineCount: 1
-            }
-          }
-        }
+        delegate: DesignCard { explorer: root }
       }
 
       // Above the grid: every design has a MouseArea of its own and so does the
@@ -5284,6 +2978,7 @@ Item {
           anchors.left: parent.left
           anchors.right: parent.right
           service: root.service
+          strings: root.lockStrings
           design: root.editing ? root.editingDesign : null
           background: root.background
           foreground: root.foreground
@@ -5317,6 +3012,7 @@ Item {
         anchors.leftMargin: designerCard.contentLeftInset + root.contentMargin
         anchors.rightMargin: designerCard.contentRightInset + root.contentMargin
         service: root.service
+        strings: root.lockStrings
         design: root.designing ? root.designingDesign : null
         pluginId: root.pluginId
         background: root.background
@@ -5368,7 +3064,7 @@ Item {
         wallpaperDim: root.wallpaperDimShift
         uiScale: root.uiScale
         holdStill: root.motionReduced
-        language: root.lockLanguage
+        strings: root.lockStrings
         fullName: root.accountName
         showLayoutBadge: root.showLayoutBadge
         showCapsBadge: root.showCapsBadge

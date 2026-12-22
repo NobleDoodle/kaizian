@@ -12,8 +12,7 @@ import "../core/Rows.js" as Rows
 import "../core/Schema.js" as Schema
 import "FontScale.js" as FontScale
 
-// Kaizian 4.0.x dropped qs.Ui.OverlayWindow; this is the same full-screen
-// overlay layer the shell's own emoji picker uses.
+// A full-screen overlay layer, as the shell's own emoji picker uses.
 PanelWindow {
   id: window
 
@@ -371,8 +370,6 @@ PanelWindow {
   }
   property int selectedIndex: -1
   property var selectedRow: null
-  property int searchSerial: 0
-  property bool searchPending: false
   property bool actionPanelOpen: false
   property var actions: []
   property var toast: null
@@ -487,9 +484,6 @@ PanelWindow {
   }
 
   function beginClose() {
-    window.searchSerial++
-    window.backend.cancelSearch()
-    window.searchPending = false
     window.closePopups()
     window.closing = true
     // The card is still on screen for the slide, but the layer must not keep
@@ -618,20 +612,12 @@ PanelWindow {
 
 
   function rebuild(resetSelection, restoreIndex) {
-    var serial = ++window.searchSerial
-    window.backend.cancelSearch()
     pointerGate.reset()
     var keepId = !resetSelection && window.selectedRow ? window.selectedRow.itemId : ""
-    window.searchPending = false
     if (window.view.kind === "alias") { Rows.update(rows, []); window.rowsQuery = window.query; window.select(-1); return }
     if (window.settingsOpen) { window.rowsQuery = window.query; return }
-    window.searchPending = true
-    var revision = window.backend.candidatesRevision
-    window.backend.searchAsync({ query: window.query, view: window.view, filter: window.atRoot ? window.rootFilter : "all" }, function(result) {
-      if (serial !== window.searchSerial || revision !== window.backend.candidatesRevision) return
-      window.applySearch(result, keepId, restoreIndex)
-      window.searchPending = false
-    })
+    var result = window.backend.callSync("rootSearch.search", { query: window.query, view: window.view, filter: window.atRoot ? window.rootFilter : "all" })
+    window.applySearch(result, keepId, restoreIndex)
   }
 
   function applySearch(result, keepId, restoreIndex) {
@@ -747,13 +733,12 @@ PanelWindow {
 
 
   function actionsForSelected() {
-    if (window.searchPending || !window.selectedRow) return []
+    if (!window.selectedRow) return []
     var r = window.backend.callSync("rootSearch.getActions", { id: window.selectedRow.itemId })
     return r.ok ? r.data : []
   }
 
   function perform(actionId, index) {
-    if (window.searchPending) return
     if (index !== undefined && index >= 0) window.select(index)
     if (!window.selectedRow) return
     window.actionPanelOpen = false

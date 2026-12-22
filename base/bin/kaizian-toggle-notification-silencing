@@ -2,5 +2,5 @@
 
 # kaizian:summary=Toggle notification do-not-disturb mode
 
-state=$(kaizian-shell notifications toggleDnd 2>/dev/null || echo "")
+kaizian-shell -q notifications toggleDnd
 kaizian-shell -q kaizian.indicators refresh

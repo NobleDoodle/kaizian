@@ -2,9 +2,9 @@
 # Every IPC handler in the shell and its plugins deregisters while its QML context still exists.
 # Quickshell 0.3.0 deregisters a handler in its destructor only if it can still find that
 # context; a widget that outlives the bar that made it has lost it, so the freed handler stayed
-# registered and the next `qs ipc` call to its target crashed the shell (the 2G walk on the
-# test laptop, trigger.share.clipboard). ShellIpc disables itself in Component.onDestruction;
-# a plugin's own IpcHandler must do the same. Retire with Quickshell 0.3.2 (ROADMAP 6.4).
+# registered and the next `qs ipc` call to its target crashed the shell (seen on
+# trigger.share.clipboard). ShellIpc disables itself in Component.onDestruction;
+# a plugin's own IpcHandler must do the same. Retire with Quickshell 0.3.2.
 #
 #   tests/ipc-handlers.sh        exits 1 and names each handler that does not
 set -Eeuo pipefail

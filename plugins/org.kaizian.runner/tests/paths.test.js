@@ -39,13 +39,3 @@ test("startup creates the persistent dirs and the runtime dir", () => {
     "/h/.local/state/noblerunner/logs", "/h/.local/state/noblerunner/backups", "/r/noblerunner"
   ])
 })
-
-test("directories under the old omacast name move to noblerunner", () => {
-  const p = Paths.resolve(envOf({ HOME: "/h", XDG_CONFIG_HOME: "/cfg" }))
-  assert.deepEqual(Paths.legacyMoves(p), [
-    ["/cfg/omacast", "/cfg/noblerunner"],
-    ["/h/.local/share/omacast", "/h/.local/share/noblerunner"],
-    ["/h/.cache/omacast", "/h/.cache/noblerunner"],
-    ["/h/.local/state/omacast", "/h/.local/state/noblerunner"]
-  ])
-})

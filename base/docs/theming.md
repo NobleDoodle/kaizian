@@ -8,7 +8,7 @@ Kaizian themes live under `themes/<name>/` in the source tree (installed at
 
 Beyond `colors.toml` and hand-written config overrides, a first-party theme can ship `backgrounds/` (users overlay their own via `~/.config/kaizian/backgrounds/<name>/`; the active image is the `~/.local/state/kaizian/current/background` symlink), `preview.png` for the theme switcher, `keyboard.rgb`, and a `light.mode` marker file.
 
-The boot splash, with its drive-unlock prompt, the login screen, and the shutdown icon take the theme's `background`, `foreground`, `accent` and `red` (or optional `splash_background`, `splash_foreground`, `splash_accent` and `splash_error` overrides in `colors.toml`), not images it ships ([boot-splash.md](boot-splash.md#colors)). Apple Silicon keeps Plymouth, in Kaizian's default look, for its drive unlock.
+The boot splash, its drive-unlock prompt and the shutdown card are Plymouth's, drawn for the display by `kaizian-art-sync` (or a lock screen design's boot twin), and do not follow the theme ([boot-splash.md](boot-splash.md)).
 
 The built-in themes' stills live in [NobleDoodle/kaizian-wallpapers](https://github.com/NobleDoodle/kaizian-wallpapers), not in this repository; the image build installs a pinned release into `/usr/share/kaizian/themes/<name>/backgrounds/`. `kaizian-theme-set` copies that packaged `backgrounds/` (stills, intros and loops) into the theme it stages without overwriting what the theme ships, so a dev-linked checkout gets them too. A theme left with no backgrounds at all, its own or the user's, gets one drawn from its colors: `kaizian-theme-bg-generate` writes `backgrounds/kaizian.png`, the Kaizian mark in the theme's `accent` centered on its `background`.
 

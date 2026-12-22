@@ -38,11 +38,9 @@ if (( EUID == 0 )); then
   for dir in "${EXTENSION_DIRS[@]}"; do
     printf '%s\n' "$EXTENSION_JSON" | install -D -m 0644 /dev/stdin "$dir/$EXTENSION_ID.json"
   done
-elif [[ -t 0 ]] || sudo -n -l -l "$PACKAGED_PATH" 2>/dev/null | grep -q '!authenticate'; then
-  # The long listing prints the matched entry's tags, so !authenticate is the
-  # passwordless grant in etc/sudoers.d/kaizian-chromium-claude, not the
-  # blanket %wheel rule. Without it, and without a terminal, polkit asks.
-  exec sudo "$PACKAGED_PATH"
 else
-  exec pkexec "$PACKAGED_PATH"
+  # sudo under the passwordless grant in etc/sudoers.d/kaizian-chromium-claude or on a
+  # terminal, otherwise polkit.
+  source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+  run_privileged "$PACKAGED_PATH"
 fi
