@@ -75,6 +75,6 @@ themesync_cmd() {
       ;;
     restart-stale) "$THEMESYNC_BIN" restart-stale ;;
     dismiss-stale) "$THEMESYNC_BIN" dismiss-stale ;;
-    *) echo "Usage: omacontrol themesync poll|framework|refresh|restart-mode|restart-stale|dismiss-stale" >&2; return 2 ;;
+    *) echo "Usage: settings-helper themesync poll|framework|refresh|restart-mode|restart-stale|dismiss-stale" >&2; return 2 ;;
   esac
 }

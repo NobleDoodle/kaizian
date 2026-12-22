@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ---------------------------------------------------------------- our store
 
@@ -30,4 +30,3 @@ note_store() {
   write_file "$STORE" managed <<<"$next" || die "failed to write $STORE"
 }
 
-store_get() { jq -r --arg k "$1" '.hypr[$k] // empty' <<<"$(read_store)"; }

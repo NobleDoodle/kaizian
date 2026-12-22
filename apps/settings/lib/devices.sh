@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # Per-device input settings — Hyprland's `hl.device` — for when one keyboard or
 # one mouse should not follow the global input settings. A trackball that needs
@@ -151,7 +151,7 @@ device_set() {
   [[ -n $name ]] || die "no device given"
   # Matched as typed, not through `awk -v`, whose escapes would let a
   # backslashed key pass for one it is not.
-  type=$(device_schema "$kind" | OMACONTROL_KEY=$key awk -F'\t' '$1 == ENVIRON["OMACONTROL_KEY"] { print $2 }')
+  type=$(device_schema "$kind" | KAIZIAN_SETTINGS_KEY=$key awk -F'\t' '$1 == ENVIRON["KAIZIAN_SETTINGS_KEY"] { print $2 }')
   [[ -n $type ]] || die "a $kind cannot set '$key'"
 
   # One device with a keymap that will not compile is the same problem as all
@@ -214,8 +214,8 @@ device_remove() {
     # The name arrives through the environment, so awk looks for the same text
     # grep just found: `awk -v` runs escape sequences, and a name with a
     # backslash in it matched there and then never here.
-    OMACONTROL_NAME=$name awk '
-      BEGIN { name = ENVIRON["OMACONTROL_NAME"] }
+    KAIZIAN_SETTINGS_NAME=$name awk '
+      BEGIN { name = ENVIRON["KAIZIAN_SETTINGS_NAME"] }
       function flush(disable,   i) {
         for (i = 1; i <= count; i++)
           print (disable ? "-- " block[i] : block[i])
