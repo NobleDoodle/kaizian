@@ -173,7 +173,7 @@ unset -f _kaizian_source_cached_init _kaizian_transform_mise_init _kaizian_trans
 if command -v try &> /dev/null; then
   try() {
     unset -f try
-    eval "$(SHELL=/bin/bash command try init ~/Work/tries)"
+    eval "$(SHELL=/bin/bash command try init)"
     try "$@"
   }
 fi
