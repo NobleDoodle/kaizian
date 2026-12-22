@@ -606,7 +606,7 @@ Item {
     var kind = String(record.kind)
     var source = String(record.source)
     if (kind !== "image" && kind !== "video" && kind !== "none") return null
-    if (source !== "mpvpaper" && source !== "state" && source !== "none") return null
+    if (source !== "state" && source !== "none") return null
     if (kind === "none") {
       if (path !== "" || source !== "none") return null
     } else if (!path || path.charAt(0) !== "/" || path.indexOf("\u0000") !== -1
@@ -636,13 +636,9 @@ Item {
 
   function refreshBackgroundSource() {
     if (!root.opened || root.closing || !root.backgroundResolverPath
-        || !root.targetMonitorName || backgroundSourceProcess.running) return
+        || backgroundSourceProcess.running) return
     backgroundSourceProcess.requestGeneration = root.backgroundRequestGeneration
-    backgroundSourceProcess.requestedMonitor = root.targetMonitorName
-    backgroundSourceProcess.command = root.trusted([
-      root.backgroundResolverPath,
-      root.targetMonitorName
-    ])
+    backgroundSourceProcess.command = root.trusted([root.backgroundResolverPath])
     backgroundSourceProcess.running = true
   }
 
@@ -1529,13 +1525,11 @@ Item {
   Process {
     id: backgroundSourceProcess
     property int requestGeneration: -1
-    property string requestedMonitor: ""
     stdout: StdioCollector { id: backgroundSourceStdout; waitForEnd: true }
     stderr: StdioCollector { id: backgroundSourceStderr; waitForEnd: true }
     onExited: function(exitCode) {
       if (!root.opened || root.closing) return
-      if (requestGeneration !== root.backgroundRequestGeneration
-          || requestedMonitor !== root.targetMonitorName) {
+      if (requestGeneration !== root.backgroundRequestGeneration) {
         Qt.callLater(function() { root.refreshBackgroundSource() })
         return
       }
