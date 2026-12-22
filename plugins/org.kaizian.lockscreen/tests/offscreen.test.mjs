@@ -71,7 +71,8 @@ test("the explorer opens full, shows every page and the designer, then the side 
   assert.equal(report("designer"), true)
   assert.deepEqual(report("panel"), [true, "panel"])
   assert.ok(calls.includes("kaizian-settings lockscreen"), "U and the Settings page open Settings > Lockscreen")
-  assert.equal(report("explorer"), "Locked")
+  // The explorer reads Kaizian's own catalogs, where Danish has its translations.
+  assert.equal(report("explorer"), "Låst")
   assert.deepEqual(report("overlay"), [true, true], "the overlay entry builds its explorer on the facade and opens it")
 })
 
