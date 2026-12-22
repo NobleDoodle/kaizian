@@ -218,7 +218,7 @@ function isEnabled(candidate, ctx) {
 }
 
 function rankOptions(ctx) {
-  return { sensitivity: ctx.sensitivity || "medium", nowMs: ctx.nowMs, fleaHits: ctx.fleaHits || null }
+  return { sensitivity: ctx.sensitivity || "medium", nowMs: ctx.nowMs }
 }
 
 function fallbackRows(query, engineId) {
