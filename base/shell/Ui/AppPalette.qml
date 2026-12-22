@@ -118,7 +118,7 @@ QtObject {
   // one gets loud ones.
   readonly property var sliceHues: [0.58, 0.33, 0.11, 0.80, 0.50, 0.92]
 
-  function sliceColour(step) {
+  function sliceColor(step) {
     return statusHue(sliceHues[step % sliceHues.length])
   }
 }
