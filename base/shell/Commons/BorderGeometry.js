@@ -342,21 +342,29 @@ function ringPath(w, h, radius, widths) {
   return borderPaths(w, h, radius, widths).join(" ")
 }
 
-function gradientEndpoints(w, h, angle) {
-  w = Math.max(1, Number(w) || 1)
-  h = Math.max(1, Number(h) || 1)
-  var rad = (Number(angle) || 0) * Math.PI / 180
-  var dx = Math.cos(rad)
-  var dy = Math.sin(rad)
-  var len = (Math.abs(w * dx) + Math.abs(h * dy)) / 2
-  var cx = w / 2
-  var cy = h / 2
-  return {
-    x1: cx - dx * len,
-    y1: cy - dy * len,
-    x2: cx + dx * len,
-    y2: cy + dy * len,
-  }
+// The line a QML LinearGradient needs to reproduce Hyprland's border
+// gradient over a w x h border box. Hyprland's shader does not project a
+// geometric angle: for an angle in 0-90 degrees it takes
+// progress = sin(a) * y/h + (1 - sin(a)) * x/w, mirroring x, y or both for the
+// other quadrants. That is linear in x and y, so one gradient line holds it.
+function hyprGradientLine(w, h, angle) {
+  var width = Math.max(1, Number(w) || 1)
+  var height = Math.max(1, Number(h) || 1)
+  var degrees = (((Number(angle) || 0) % 360) + 360) % 360
+  var flipX = degrees > 90 && degrees <= 270
+  var flipY = degrees > 180
+  var finalAngle = degrees > 270 ? 360 - degrees
+    : degrees > 180 ? degrees - 180
+    : degrees > 90 ? 180 - degrees : degrees
+  var sine = Math.sin(finalAngle * Math.PI / 180)
+  // progress = c0 + cx * x + cy * y
+  var cx = (1 - sine) / width * (flipX ? -1 : 1)
+  var cy = sine / height * (flipY ? -1 : 1)
+  var c0 = (flipX ? 1 - sine : 0) + (flipY ? sine : 0)
+  var norm = cx * cx + cy * cy
+  var x1 = -c0 * cx / norm
+  var y1 = -c0 * cy / norm
+  return { x1: x1, y1: y1, x2: x1 + cx / norm, y2: y1 + cy / norm }
 }
 
 function stopColor(colors, index) {
