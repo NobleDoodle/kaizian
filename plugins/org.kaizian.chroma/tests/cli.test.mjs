@@ -38,3 +38,9 @@ test("--notify is refused: Theme Sync reports in Settings", () => {
 test("an unknown option exits 2", () => {
   assert.equal(run("--bogus").status, 2)
 })
+
+test("Qt and KDE are Kaizian's own: there is no qt-kde target", () => {
+  const result = run("--target=qt-kde", "--set-enabled=false")
+  assert.equal(result.status, 2)
+  assert.doesNotMatch(run("--help").stdout, /qt-kde/)
+})

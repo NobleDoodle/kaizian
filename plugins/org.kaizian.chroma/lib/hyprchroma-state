@@ -93,16 +93,12 @@ def trusted_path() -> str:
 
 os.environ["PATH"] = trusted_path()
 
-APP_COLOR_SCHEME_GROUP = "UiSettings"
-APP_COLOR_SCHEME_KEY = "ColorScheme"
-
-TARGETS = ("gtk", "qt-kde", "pear", "flatpak", "browsers", "thunderbird", "vesktop")
+TARGETS = ("gtk", "pear", "flatpak", "browsers", "thunderbird", "vesktop")
 
 # Which snapshot entries belong to which framework, so a single framework can be
 # reverted on its own when its toggle is switched off.
 TARGET_FILE_KEYS = {
     "gtk": ("gtk3_css", "gtk4_css", "gtk3_hyprchroma_css", "gtk4_hyprchroma_css"),
-    "qt-kde": ("kdeglobals", "hyprchroma_colors"),
     "pear": ("pear_config", "pear_css"),
     "flatpak": (),
     "browsers": (),
@@ -138,8 +134,6 @@ RESTORE_DESTINATIONS = {
     "gtk4_css": ".config/gtk-4.0/gtk.css",
     "gtk3_hyprchroma_css": ".config/gtk-3.0/hyprchroma.css",
     "gtk4_hyprchroma_css": ".config/gtk-4.0/hyprchroma.css",
-    "kdeglobals": ".config/kdeglobals",
-    "hyprchroma_colors": ".local/share/color-schemes/Hyprchroma.colors",
     "pear_config": ".config/YouTube Music/config.json",
     "pear_css": ".config/YouTube Music/hyprchroma.css",
 }
@@ -452,10 +446,6 @@ def generated_by_marker(path):
         return False
 
 
-def generated_kdeglobals(path):
-    return "ColorScheme=Hyprchroma" in (read_capped(path) or "")
-
-
 def always_generated(path):
     return True
 
@@ -501,8 +491,6 @@ GENERATED_PROBES = {
     # gtk.css is the user's; what is ours in it is the one import line.
     "gtk3_css": has_hyprchroma_import,
     "gtk4_css": has_hyprchroma_import,
-    "kdeglobals": generated_kdeglobals,
-    "hyprchroma_colors": always_generated,
     "pear_css": always_generated,
 }
 
@@ -512,86 +500,10 @@ GENERATED_PROBES = {
 # header is ours whole; one without it is the user's and is captured normally.
 # gtk.css is the user's: only an import line is added to it, so it is backed
 # up as their file. What is wholly generated is the stylesheet it points at.
-WHOLLY_GENERATED = frozenset({"hyprchroma_colors", "pear_css",
+WHOLLY_GENERATED = frozenset({"pear_css",
                               "gtk3_hyprchroma_css", "gtk4_hyprchroma_css"})
 
-# kdeglobals is the one file Hyprchroma shares with its owner: KDE and the user
-# keep real settings there. These are the parts Hyprchroma writes -- whole
-# sections it replaces from the generated scheme, and individual keys it sets in
-# sections it does not own -- mirroring lib/sync-qt-kde-theme.
-HYPRCHROMA_KDE_SECTION_PREFIXES = ("[Colors:", "[ColorEffects:")
-HYPRCHROMA_KDE_SECTIONS = frozenset({"[WM]"})
-HYPRCHROMA_KDE_KEYS = {
-    "[General]": {"ColorScheme", "ColorSchemeHash"},
-    "[KDE]": {"contrast"},
-    "[UiSettings]": {"ColorScheme"},
-    "[Icons]": {"Theme"},
-}
-
-
-def strip_generated_kdeglobals(path):
-    """kdeglobals with everything Hyprchroma wrote removed, or None if nothing
-    of the user's is left.
-
-    A backup must never hold Hyprchroma's own output: restoring it would put
-    back the colors the restore was meant to remove, and capturing it again
-    later would carry the same content forward indefinitely."""
-    return strip_generated_kdeglobals_text(read_capped(path))
-
-
-def strip_generated_kdeglobals_text(text):
-    """strip_generated_kdeglobals for text already read."""
-    if text is None:
-        return None
-    lines = text.splitlines()
-
-    kept, section, owned = [], None, False
-    for line in lines:
-        stripped = line.strip()
-        if stripped.startswith("[") and stripped.endswith("]"):
-            # "[Colors:Header][Inactive]" is a subgroup of a section we own.
-            section = stripped
-            owned = (section in HYPRCHROMA_KDE_SECTIONS
-                     or section.startswith(HYPRCHROMA_KDE_SECTION_PREFIXES))
-            if not owned:
-                kept.append(line)
-            continue
-        if owned:
-            continue
-        if section in HYPRCHROMA_KDE_KEYS and "=" in stripped:
-            if stripped.split("=", 1)[0].strip() in HYPRCHROMA_KDE_KEYS[section]:
-                continue
-        kept.append(line)
-
-    # Drop sections left with nothing under them, then decide if anything real
-    # survived at all.
-    result, index = [], 0
-    while index < len(kept):
-        line = kept[index].strip()
-        if line.startswith("[") and line.endswith("]"):
-            body = []
-            probe = index + 1
-            while probe < len(kept):
-                nxt = kept[probe].strip()
-                if nxt.startswith("[") and nxt.endswith("]"):
-                    break
-                if nxt:
-                    body.append(kept[probe])
-                probe += 1
-            if body:
-                result.append(kept[index])
-                result.extend(body)
-            index = probe
-            continue
-        if line:
-            result.append(kept[index])
-        index += 1
-
-    return "\n".join(result) + "\n" if result else None
-
-
-GENERATED_CLEANERS = {"kdeglobals": strip_generated_kdeglobals,
-                      "gtk3_css": strip_hyprchroma_import,
+GENERATED_CLEANERS = {"gtk3_css": strip_hyprchroma_import,
                       "gtk4_css": strip_hyprchroma_import}
 
 
@@ -2362,9 +2274,6 @@ def snapshot(state_dir, data_dir, target):
         snapshot_file(snapshot_dir, manifest, "gtk4_hyprchroma_css",
                       home / ".config/gtk-4.0/hyprchroma.css")
         snapshot_gsettings(manifest)
-    elif target == "qt-kde":
-        snapshot_file(snapshot_dir, manifest, "kdeglobals", home / ".config/kdeglobals")
-        snapshot_file(snapshot_dir, manifest, "hyprchroma_colors", home / ".local/share/color-schemes/Hyprchroma.colors")
     elif target == "pear":
         snapshot_file(snapshot_dir, manifest, "pear_config", home / ".config/YouTube Music/config.json")
         snapshot_file(snapshot_dir, manifest, "pear_css", home / ".config/YouTube Music/hyprchroma.css")
@@ -2402,12 +2311,9 @@ def restore_file(snapshot_dir, key, entry):
     What may come back is decided per file, by what a program does with it:
     - gtk.css is a stylesheet, which can style but not run anything, and is
       the user's own: it comes back whole.
-    - The files named after Hyprchroma -- its two stylesheets, its KDE color
-      scheme and Pear's stylesheet -- are Hyprchroma's by name, so a revert
-      removes them, whatever a capture says.
-    - kdeglobals is shared with KDE, and KDE reads settings from it that start
-      programs; only the keys Hyprchroma writes come back, checked, into the
-      file as it is now (restore_kdeglobals).
+    - The files named after Hyprchroma -- its two stylesheets and Pear's
+      stylesheet -- are Hyprchroma's by name, so a revert removes them,
+      whatever a capture says.
     - Pear's config.json is edited in place by the caller."""
     relative = RESTORE_DESTINATIONS.get(key)
     if relative is None or not isinstance(entry, dict):
@@ -2415,8 +2321,6 @@ def restore_file(snapshot_dir, key, entry):
     path = Path.home() / relative
     if key in WHOLLY_GENERATED:
         safe_unlink(path)
-    elif key == "kdeglobals":
-        restore_kdeglobals(snapshot_dir, entry, path)
     elif not entry.get("existed"):
         safe_unlink(path)
     else:
@@ -2434,81 +2338,6 @@ def restore_file(snapshot_dir, key, entry):
         # renames over the path, which replaces a link left there rather than
         # following it somewhere else.
         atomic_write(path, data, mode=mode)
-
-
-# kdeglobals lines a restore may put back: a key Hyprchroma writes, with a
-# value of the kinds those keys hold -- colors, numbers, scheme and icon theme
-# names. No KConfig flags ("Key[$e]" expands a shell command), no paths, no
-# shell characters.
-_KDE_KEY = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}")
-_KDE_VALUE = re.compile(r"[A-Za-z0-9 ,._+#-]{0,128}")
-_KDE_SECTION = re.compile(r"\[(?:Colors|ColorEffects):[A-Za-z]{1,32}\](?:\[[A-Za-z]{1,32}\])?|\[WM\]")
-
-
-def owned_kdeglobals_lines(text):
-    """The parts of a captured kdeglobals that Hyprchroma writes, as
-    {section: [line, ...]}, each checked; everything else in it is ignored."""
-    owned, section = {}, None
-    for raw in (text or "").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("[") and line.endswith("]"):
-            whole = (line in HYPRCHROMA_KDE_SECTIONS
-                     or line.startswith(HYPRCHROMA_KDE_SECTION_PREFIXES))
-            if whole and not _KDE_SECTION.fullmatch(line):
-                section = None  # a section name with anything unexpected in it
-            elif whole or line in HYPRCHROMA_KDE_KEYS:
-                section = line
-            else:
-                section = None
-            continue
-        if section is None or "=" not in line:
-            continue
-        key, value = (part.strip() for part in line.split("=", 1))
-        if not _KDE_KEY.fullmatch(key) or not _KDE_VALUE.fullmatch(value):
-            continue
-        if section in HYPRCHROMA_KDE_KEYS and key not in HYPRCHROMA_KDE_KEYS[section]:
-            continue
-        owned.setdefault(section, []).append(f"{key}={value}")
-    return owned
-
-
-def restore_kdeglobals(snapshot_dir, entry, path):
-    """kdeglobals as it is now, with what Hyprchroma wrote taken out and the
-    user's own values for those same keys -- from the capture, checked -- put
-    back. Whatever else is in it, KDE's and the user's, is the live file's."""
-    if path.is_symlink():
-        safe_unlink(path)
-        current = ""
-    elif path.exists():
-        current = read_capped(path)
-        if current is None:
-            return  # not a regular file, or too large to be one KDE wrote: left alone
-    else:
-        current = ""
-    kept = strip_generated_kdeglobals_text(current) or ""
-    original = {}
-    if entry.get("existed"):
-        original = owned_kdeglobals_lines(read_capped(captured_backup(snapshot_dir, "kdeglobals")))
-    lines = kept.splitlines()
-    for section, values in original.items():
-        if section in HYPRCHROMA_KDE_KEYS:
-            # A section the user owns: the keys go back into it, or it is added.
-            try:
-                at = next(i for i, line in enumerate(lines) if line.strip() == section)
-                lines[at + 1:at + 1] = values
-                continue
-            except StopIteration:
-                pass
-        if lines and lines[-1].strip():
-            lines.append("")
-        lines.append(section)
-        lines.extend(values)
-    if any(line.strip() for line in lines):
-        atomic_write(path, "\n".join(lines).rstrip("\n") + "\n")
-    else:
-        safe_unlink(path)
 
 
 # The GNOME interface keys a capture records (snapshot_gsettings), and the
@@ -2531,29 +2360,6 @@ def restore_gsettings(values):
                            check=False, timeout=10)
         except (OSError, subprocess.TimeoutExpired):
             pass
-
-
-def config_home():
-    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-
-
-def find_ini_key(lines, group, key):
-    """Index and value of key inside [group], or (None, None). Subgroups such as
-    "[UiSettings][Foo]" are deliberately not matched."""
-    in_group = False
-    for index, line in enumerate(lines):
-        stripped = line.strip()
-        if stripped.startswith("[") and stripped.endswith("]"):
-            in_group = stripped == f"[{group}]"
-        elif in_group and "=" in stripped:
-            name, value = stripped.split("=", 1)
-            if name.strip() == key:
-                return index, value.strip()
-    return None, None
-
-
-def write_lines(path, lines):
-    atomic_write(path, "".join(lines))
 
 
 MAX_FOREIGN_FILE = 8 * 1024 * 1024
@@ -2615,99 +2421,6 @@ def read_capped(path, limit=MAX_FOREIGN_FILE):
     except (OSError, UnicodeDecodeError):
         return None
     return None if len(data) > limit else data
-
-
-def readable_rc_files():
-    for path in sorted(config_home().glob("*rc")):
-        if path.is_symlink() or not path.is_file():
-            continue
-        text = read_capped(path)
-        if text is None:
-            continue
-        yield path, text.splitlines(keepends=True)
-
-
-def clear_app_color_schemes(state_dir):
-    """A KDE app can pin its own color scheme in its rc file, which wins over
-    kdeglobals and leaves that app ignoring the synchronized palette. Record the
-    original value once, then drop the key so every app follows kdeglobals. The
-    key is only ever removed, never rewritten to track the theme; the
-    uninstaller puts the original back."""
-    manifest_path = state_dir / "original/manifest.json"
-    manifest = read_json(manifest_path)
-    before = json.dumps(manifest, sort_keys=True)
-    recorded = manifest.setdefault("appColorSchemes", {})
-    running = running_executables()
-
-    for path, lines in readable_rc_files():
-        index, value = find_ini_key(lines, APP_COLOR_SCHEME_GROUP, APP_COLOR_SCHEME_KEY)
-        if index is None:
-            continue
-        # "kdenliverc" belongs to "kdenlive". A running app rewrites its rc on
-        # exit, so editing it underneath would be undone anyway; leave the file,
-        # and the process, exactly as they are. It is cleared the next time a
-        # sync runs with the app closed.
-        owner = path.name[:-2] if path.name.endswith("rc") else path.name
-        if owner in running:
-            print(f"Hyprchroma: {owner} is running; leaving its pinned "
-                  f"{value} color scheme alone until it is restarted")
-            continue
-        recorded.setdefault(str(path), {"existed": True, "value": value})
-        del lines[index]
-        write_lines(path, lines)
-        print(f"Hyprchroma: cleared the {value} color scheme pinned in {path.name}")
-
-    # Only when something was recorded: this runs on every window event, and
-    # rewriting -- and fsyncing -- an unchanged manifest each time was all cost.
-    if json.dumps(manifest, sort_keys=True) != before:
-        write_json(manifest_path, manifest)
-
-
-_RC_NAME = re.compile(r"[A-Za-z0-9._-]{1,64}rc")
-_SCHEME_NAME = re.compile(r"[A-Za-z0-9 ._+-]{1,128}")
-
-
-def restore_app_color_schemes(manifest):
-    """Put back the color schemes clear_app_color_schemes removed. Only into
-    an rc file directly in this user's config folder -- the only kind that
-    clears -- and only a scheme name: the manifest that lists them can be
-    written by any program running as this user."""
-    recorded = manifest.get("appColorSchemes", {})
-    if not isinstance(recorded, dict):
-        return
-    folder = config_home()
-    for raw_path, entry in recorded.items():
-        if not isinstance(entry, dict) or not entry.get("existed"):
-            continue
-        name = os.path.basename(str(raw_path))
-        value = entry.get("value")
-        if (str(raw_path) != str(folder / name) or not _RC_NAME.fullmatch(name)
-                or not isinstance(value, str) or not _SCHEME_NAME.fullmatch(value)):
-            continue
-        path = folder / name
-        if path.is_symlink() or not path.is_file():
-            continue
-        text = read_capped(path)
-        if text is None:
-            continue
-        lines = text.splitlines(keepends=True)
-        restored = f"{APP_COLOR_SCHEME_KEY}={value}\n"
-        index, _ = find_ini_key(lines, APP_COLOR_SCHEME_GROUP, APP_COLOR_SCHEME_KEY)
-        if index is not None:
-            lines[index] = restored
-        else:
-            group = next(
-                (i for i, line in enumerate(lines)
-                 if line.strip() == f"[{APP_COLOR_SCHEME_GROUP}]"),
-                None,
-            )
-            if group is None:
-                if lines and not lines[-1].endswith("\n"):
-                    lines.append("\n")
-                lines.extend([f"[{APP_COLOR_SCHEME_GROUP}]\n", restored])
-            else:
-                lines.insert(group + 1, restored)
-        write_lines(path, lines)
 
 
 def running_executables():
@@ -2792,11 +2505,8 @@ def theme_changed_at(state_dir):
 
     The one baseline for "is this application showing the previous theme": the
     sync's report, the daemon's count on each window event, idle recycling and
-    the panel all measure against it. They used to measure against three
-    different moments -- now, the last theme switch, and the last sync -- and a
-    sync that changed nothing (a Dark Reader retry, a Qt/KDE write, a toggle)
-    moved the last of them, so every window open at the time counted as stale
-    and the count on the bar icon changed as unrelated windows came and went.
+    Settings all measure against it, so a sync that changed nothing (a Dark
+    Reader retry, a toggle) does not make every open window count as stale.
     Set when the fingerprint changes, when a sync rewrites a generated file,
     and when a framework is reverted; an older status file has only lastSync."""
     status = read_json(state_dir / "status.json")
@@ -3478,7 +3188,7 @@ WINDOW_CLOSE_GRACE_SECONDS = 5.0
 # How long the rest of an application -- a browser's renderers, its GPU and
 # network processes -- is given to follow its main process out. Whatever has
 # to wait for an application to be closed (Dark Reader in a browser profile,
-# the additional browsers' theming, Qt/KDE) waits for every process running
+# the additional browsers' theming) waits for every process running
 # its binary, not only the one that owned the window.
 APPLICATION_SETTLE_SECONDS = 5.0
 
@@ -3860,14 +3570,8 @@ def place_windows(plans, before):
     return reappeared
 
 
-
-# Any process with KColorScheme mapped reads the colors in kdeglobals and
-# reloads when they change. That is the predicate, rather than a list of KDE
-# applications, so it covers ones this plugin has never heard of.
-KDE_COLOR_LIBRARY = "libKF6ColorScheme"
-
-# Bound on re-arming, so a session spent opening and closing KDE apps cannot
-# leave this looping forever. The recovery service covers anything past it.
+# Bound on re-arming, so a session spent opening and closing apps cannot leave
+# a waiter looping forever. The recovery service covers anything past it.
 WATCH_ROUNDS = 32
 
 # How long a waiter lingers before leaving it to the recovery service.
@@ -3896,54 +3600,6 @@ HANDOFF_FILE = "hyprchroma-handoff"
 OPT_IN_FRAMEWORKS = ("flatpak", "browsers")
 
 
-def kde_color_clients():
-    """Names of running processes that would reload if kdeglobals were rewritten
-    and have a window to disturb.
-
-    Having the library mapped is not enough on its own. A process with no window
-    has nothing on screen to interrupt, and treating one as a reason to hold the
-    palette back is how a stray background copy of an application blocks its own
-    theming indefinitely. Only windows count."""
-    windows = open_windows()
-    if windows is None:
-        # Without a window list this cannot tell an idle process from one in
-        # use, so it holds back rather than risk writing under a live window.
-        return ["unknown"]
-    windowed = {pid for _, _, pid in windows}
-    names = set()
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdigit() or int(entry.name) not in windowed:
-            continue
-        try:
-            with open(entry / "maps") as handle:
-                if not any(KDE_COLOR_LIBRARY in line for line in handle):
-                    continue
-        except OSError:
-            continue
-        names.add(display_name(window_executable(entry.name) or entry.name))
-    return sorted(names)
-
-
-def kde_color_client_pids():
-    """PIDs behind the windows that are holding the color files open."""
-    windows = open_windows()
-    if windows is None:
-        return []
-    windowed = {pid for _, _, pid in windows}
-    pids = []
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdigit() or int(entry.name) not in windowed:
-            continue
-        try:
-            with open(entry / "maps") as handle:
-                if not any(KDE_COLOR_LIBRARY in line for line in handle):
-                    continue
-        except OSError:
-            continue
-        pids.append(int(entry.name))
-    return pids
-
-
 def hyprland_event_socket():
     """Hyprland's event stream, or None when it cannot be reached."""
     signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
@@ -3955,47 +3611,6 @@ def hyprland_event_socket():
         return path if path.is_socket() else None
     except OSError:
         return None
-
-
-def apply_and_check_clear(state_dir, data_dir, action):
-    """Write the Qt/KDE palette -- or revert it -- and report a clear run at it."""
-    if action == "revert":
-        # A sync cannot do this: qtKde was disabled a moment ago, so every sync
-        # from here skips the framework and the revert would never happen.
-        restore(state_dir, data_dir, ("qt-kde",))
-    else:
-        subprocess.run(
-            ["/usr/bin/hyprchroma", "--target=qt-kde", "--quiet"],
-            check=False,
-        )
-    return not kde_color_client_pids()
-
-
-def watch_windows_close(stream, state_dir, data_dir, action):
-    """Write the palette once no KDE window is holding the files, waking on
-    Hyprland's window events.
-
-    The condition being waited on is a window going away, not a process ending.
-    Closing a KDE application often leaves the process alive with no window --
-    kdenlive routinely leaves several -- so waiting for the process to exit
-    waits for something that may never happen, which is why this used to fall
-    through to the recovery service a minute later."""
-    stream.settimeout(WATCH_TIMEOUT_SECONDS)
-    pending = b""
-    while True:
-        if not kde_color_client_pids() and apply_and_check_clear(state_dir, data_dir, action):
-            return
-        try:
-            received = stream.recv(4096)
-        except TimeoutError:
-            return  # the recovery service covers anything past this
-        if not received:
-            return  # Hyprland went away
-        pending += received
-        while b"\n" in pending:
-            line, pending = pending.split(b"\n", 1)
-            if line.startswith(b"closewindow"):
-                break  # re-check who is holding the files
 
 
 def gdbus(*args):
@@ -4595,9 +4210,9 @@ def browser_client_groups():
     """The processes of each browser holding a Dark Reader profile open, one
     list per browser, or None if the helper cannot say.
 
-    Dark Reader's settings live inside each browser's own database, so unlike
-    the KDE color files this waits for the processes to end rather than for a
-    window to close -- and a browser leaves a good many running for a while
+    Dark Reader's settings live inside each browser's own database, so this
+    waits for the processes to end rather than for a window to close -- and a
+    browser leaves a good many running for a while
     after its last window goes. Since the window is already gone by then, no
     further window event arrives to prompt a retry, which is why this needs its
     own wait."""
@@ -4700,22 +4315,10 @@ def watch_browser_exit(state_dir, data_dir, action="sync"):
             return
 
 
-def kaizian_themes_qt():
-    """Whether Kaizian themes Qt itself (4.6 and later), as bin/hyprchroma's
-    kaizian_themes_qt decides it: its kaizian-theme-set-qt is there."""
-    roots = [KAIZIAN_PACKAGED_BIN]
-    if os.environ.get("KAIZIAN_PATH", "").startswith("/"):
-        roots.append(Path(os.environ["KAIZIAN_PATH"]) / "bin")
-    return any(os.path.exists(root / "kaizian-theme-set-qt") for root in roots)
-
-
 def framework_enabled(frameworks, key):
     """As the sync script reads it: only a recorded true turns an opt-in
-    framework on, and only a recorded false turns any other off. Qt/KDE is
-    locked off where Kaizian themes Qt itself, whatever is recorded."""
+    framework on, and only a recorded false turns any other off."""
     value = frameworks.get(key)
-    if key == "qtKde" and kaizian_themes_qt():
-        return False
     if key in OPT_IN_FRAMEWORKS:
         return value is True
     return value is not False
@@ -4816,8 +4419,6 @@ def event_work(state_dir, data_dir, memory):
     frameworks = frameworks if isinstance(frameworks, dict) else {}
     # What every quiet sync did before deciding whether anything changed, and
     # the part of an event that is about the application that just closed.
-    if framework_enabled(frameworks, "qtKde"):
-        clear_app_color_schemes(state_dir)
     refresh_idle_apps(stale_baseline(state_dir))
     # The window that opened or closed may be one still on the previous theme:
     # the count the bar widget shows follows it here, within the same pass.
@@ -4840,9 +4441,6 @@ def event_work(state_dir, data_dir, memory):
     status = read_json(state_dir / "status.json")
     helper = [own_helper(), "--state-dir", str(state_dir), "--data-dir", str(data_dir)]
     work = []
-    if (framework_enabled(frameworks, "qtKde") and status.get("qtKde") == "deferred"
-            and not waiter_running(state_dir, "hyprchroma-kde-wait.lock")):
-        work.append((helper + ["watch-kde-exit"], True))
     if (framework_enabled(frameworks, "darkReader")
             and status.get("darkReader") == "pending-browser-exit"
             and not waiter_running(state_dir, "hyprchroma-browser-wait.lock")):
@@ -5003,7 +4601,7 @@ def watch_events(state_dir, data_dir):
     # event, and the unit's Restart=always brings up the new version.
     own_code = file_signature(os.path.realpath(__file__))
     record_stale_now(state_dir)
-    import socket  # here, not at the top: only the daemon and the KDE waiter need it
+    import socket  # here, not at the top: only the daemon needs it
     # The theme hook's request: SIGUSR1, sent to this
     # process alone (the unit's main process). The handler does nothing; the
     # signal machinery writes the signal's number into a socket this loop
@@ -5060,86 +4658,6 @@ def watch_events(state_dir, data_dir):
         signal.set_wakeup_fd(-1)
         wake.close()
         wake_writer.close()
-
-
-def watch_kde_exit(state_dir, data_dir, action="sync"):
-    """Wait for the KDE applications holding the color files to exit, then
-    write the palette once -- or revert it, when a toggle was switched off.
-
-    The wait is on pidfds handed to poll(), so the kernel wakes this the moment
-    a process ends. Nothing is polled and nothing is signalled: it sleeps at zero
-    cost until there is something to do. One instance at a time, so a waiter per
-    theme change cannot pile up, and a pid that has already gone simply never
-    registers."""
-    runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or state_dir)
-    # Created following no symlink, then opened read-only: flock needs no
-    # write access, so this path can never be truncated or written through.
-    prepare_lock(runtime / "hyprchroma-kde-wait.lock")
-    lock = open(runtime / "hyprchroma-kde-wait.lock", "r")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        return  # another waiter already holds this
-
-    stream_path = hyprland_event_socket()
-    if stream_path is not None:
-        import socket  # here, not at the top: only the daemon and this waiter need it
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as stream:
-            try:
-                stream.connect(str(stream_path))
-            except OSError:
-                stream_path = None
-            else:
-                watch_windows_close(stream, state_dir, data_dir, action)
-                return
-
-    # No event stream: fall back to waiting for the processes themselves to end.
-    # Re-arm rather than hand off. A replacement spawned by a later sync cannot
-    # take this lock while it is still held, so handing off would leave that
-    # replacement exiting and nothing watching at all.
-    for _ in range(WATCH_ROUNDS):
-        descriptors = []
-        for pid in kde_color_client_pids():
-            try:
-                descriptors.append(os.pidfd_open(pid))
-            except OSError:
-                continue  # exited between listing it and waiting on it
-
-        if descriptors:
-            poller = select.poll()
-            for descriptor in descriptors:
-                poller.register(descriptor, select.POLLIN)
-            remaining = set(descriptors)
-            while remaining:
-                for descriptor, _ in poller.poll():
-                    poller.unregister(descriptor)
-                    os.close(descriptor)
-                    remaining.discard(descriptor)
-
-        if apply_and_check_clear(state_dir, data_dir, action):
-            return  # nothing holding the files, so that run wrote the palette
-
-
-def remove_hybrid_icon_theme():
-    """Take away the kaizian-chroma icon theme the Qt/KDE sync writes for KDE
-    applications: its two files, then the directories they leave empty. Only
-    ever these exact names, and through verified descriptors like every other
-    removal here; a directory something else has put files in is left."""
-    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
-    theme = data / "icons" / "kaizian-chroma"
-    safe_unlink(theme / "index.theme")
-    safe_unlink(theme / "actions" / "22" / ".omarchroma")
-    for parent, name in ((theme / "actions", "22"), (theme, "actions"), (data / "icons", "kaizian-chroma")):
-        try:
-            descriptor = open_dir(parent)
-        except OSError:
-            continue
-        try:
-            os.rmdir(name, dir_fd=descriptor)
-        except OSError:
-            pass
-        finally:
-            os.close(descriptor)
 
 
 def rewrite_pear_themes(chosen):
@@ -5200,9 +4718,6 @@ def restore_target_captured(snapshot_dir, manifest, target):
         for directory in (".config/gtk-3.0", ".config/gtk-4.0"):
             remove_import(Path.home() / directory / "gtk.css",
                           '@import url("hyprchroma.css");')
-    elif target == "qt-kde":
-        restore_app_color_schemes(manifest)
-        remove_hybrid_icon_theme()
     elif target == "flatpak":
         # No record means this never granted anything, so there is nothing of
         # its own to take back -- whatever is there is the user's.
@@ -5545,7 +5060,6 @@ def main():
     rest = sub.add_parser("restore")
     # One framework at a time: what switching it off reverts.
     rest.add_argument("--target", required=True, choices=TARGETS)
-    sub.add_parser("clear-app-color-schemes")
     preserve = sub.add_parser("preserve-file")
     preserve.add_argument("--path", required=True, type=Path)
     preserve.add_argument("--into", required=True, type=Path)
@@ -5578,14 +5092,10 @@ def main():
     # The hyprchroma entry point to run once everything is closed and before
     # anything is relaunched; given by bin/hyprchroma as its own path.
     restart.add_argument("--sync-command")
-    sub.add_parser("kde-color-clients")
-    kde_wait = sub.add_parser("watch-kde-exit")
-    kde_wait.add_argument("--action", default="sync", choices=("sync", "revert"))
     sub.add_parser("watch-events")
     # The two things every quiet sync does before deciding whether anything
     # changed, in one process instead of one each.
     event = sub.add_parser("event-pass")
-    event.add_argument("--clear-app-color-schemes", action="store_true")
     event.add_argument("--refresh-idle-apps", action="store_true")
     idle = sub.add_parser("refresh-idle-apps")
     idle.add_argument("--written-now", action="store_true",
@@ -5649,8 +5159,6 @@ def main():
     if args.command == "snapshot":
         for target in args.target:
             snapshot(args.state_dir, args.data_dir, target)
-    elif args.command == "clear-app-color-schemes":
-        clear_app_color_schemes(args.state_dir)
     elif args.command == "preserve-file":
         if not preserve_file(args.path, args.into, args.name):
             sys.exit(3)
@@ -5724,18 +5232,11 @@ def main():
     elif args.command == "dismiss-stale-apps":
         if not dismiss_stale_apps(args.state_dir):
             print("Hyprchroma: no theme change recorded yet; nothing to dismiss", file=sys.stderr)
-    elif args.command == "kde-color-clients":
-        for name in kde_color_clients():
-            print(name)
-    elif args.command == "watch-kde-exit":
-        watch_kde_exit(args.state_dir, args.data_dir, args.action)
     elif args.command == "watch-events":
         watch_events(args.state_dir, args.data_dir)
     elif args.command == "resend-color-scheme":
         resend_color_scheme_locked(through="opposite")
     elif args.command == "event-pass":
-        if args.clear_app_color_schemes:
-            clear_app_color_schemes(args.state_dir)
         if args.refresh_idle_apps:
             # Its failure never failed the sync on its own, and does not here.
             try:

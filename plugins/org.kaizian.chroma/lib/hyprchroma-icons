@@ -753,8 +753,6 @@ def theme_file(slug: str, name: str) -> Path | None:
     return None
 
 
-
-
 def theme_color(slug: str, key: str) -> str | None:
     texts = [_read(theme_file(slug, "colors.toml"))]
     if slug and slug == current_theme_slug():
@@ -1644,11 +1642,9 @@ def apps_stamp(chosen_set: str, covers: bool, store: Path) -> str:
         if len(names) > _STAMP_LIMIT:
             return ""
         for name in names:
-            # Reversal, Yaru and what kaizian-chroma writes itself -- this
-            # theme, and the Qt/KDE generator's "kaizian-chroma", rewritten at
-            # every light/dark switch -- hold no artwork for covers, and
-            # writing them must not count as a change.
-            if name.startswith(("Reversal", "Yaru", "WhiteSur", "kaizian-chroma", THEME_NAME)):
+            # The base sets and this theme, which Icons writes itself, hold no
+            # artwork for covers, and writing them must not count as a change.
+            if name.startswith(("Reversal", "Yaru", "WhiteSur", THEME_NAME)):
                 continue
             parts.append(f"{root}/{name} {_mtime(root / name)}")
         hicolor = root / "hicolor"
@@ -2061,8 +2057,8 @@ def install_theme(base: str) -> bool:
     """Build ~/.icons/Kaizian-Icons inheriting base; True when Inherits= changed.
 
     The tree lives in ~/.icons, which the app menu scans before hicolor; a
-    directory symlink in ~/.local/share/icons lets Qt/KDE (kaizian-chroma's own
-    KDE icon list among them) find it by name without the menu seeing it twice."""
+    directory symlink in ~/.local/share/icons lets Qt and KDE apps find it by
+    name without the menu seeing it twice."""
     changed = inherited_base() != base
     generation = _covers_generation()
     apps = theme_dir() / "apps"
@@ -2170,7 +2166,7 @@ def write_theme_pointers(base_changed: bool) -> None:
 
 
 # ------------------------------------------------------------------- Qt --
-# Kaizian 4.6 themes Qt through qtengine, whose config names the icon theme.
+# Kaizian themes Qt through qtengine, whose config names the icon theme.
 # Kaizian sets it to Adwaita at every theme change (kaizian-theme-set-qt),
 # before its hooks run, so Icons points it back at this theme on every apply.
 # Only an existing config is changed: without one, qtengine is not in use.
@@ -2263,23 +2259,10 @@ def point_qt(manifest: dict, nudge: bool) -> bool:
 # ------------------------------------------------------------------ KDE --
 # KDE apps (Dolphin, Kate, Okular...) call KIconTheme::initTheme(), which under
 # any platform theme but Plasma's ignores the one qtengine names: it takes
-# [Icons] Theme from kdeglobals, else Breeze, for the app's whole life. Before
-# Kaizian 4.6 the Qt/KDE framework wrote that key; on 4.6, where that is
-# locked off, Icons writes it. Running KDE apps reload the theme's contents on
+# [Icons] Theme from kdeglobals, else Breeze, for the app's whole life, so
+# Icons writes that key. Running KDE apps reload the theme's contents on
 # nudge_kde's signal; one started before the key was written keeps Breeze
 # until it restarts.
-
-_KAIZIAN_PACKAGED_BIN = Path("/usr/share/kaizian/bin")
-
-
-def kaizian_themes_qt() -> bool:
-    """Kaizian 4.6 or later, decided as bin/hyprchroma decides it: its
-    kaizian-theme-set-qt is there."""
-    roots = [_KAIZIAN_PACKAGED_BIN]
-    if os.environ.get("KAIZIAN_PATH", "").startswith("/"):
-        roots.append(Path(os.environ["KAIZIAN_PATH"]) / "bin")
-    return any(os.path.exists(root / "kaizian-theme-set-qt") for root in roots)
-
 
 def kdeglobals_path() -> Path:
     return _xdg("XDG_CONFIG_HOME", ".config") / "kdeglobals"
@@ -2345,11 +2328,9 @@ def ini_set(text: str, group: str, key: str, value: str | None) -> str:
 
 
 def point_kde(manifest: dict) -> bool:
-    """Name this theme in kdeglobals on Kaizian 4.6, written through a validated
-    dotfile manager's link. What it named before, and whether there was a file
-    at all, is kept in manifest for revert, once. True when manifest changed."""
-    if not kaizian_themes_qt():
-        return False
+    """Name this theme in kdeglobals, written through a validated dotfile
+    manager's link. What it named before, and whether there was a file at all,
+    is kept in manifest for revert, once. True when manifest changed."""
     path = kdeglobals_path()
     real = resolve_dotfile_link(path)
     if real is None:

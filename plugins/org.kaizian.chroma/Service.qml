@@ -42,7 +42,6 @@ Item {
     function hide(): void {}
 
     function toggleGtk(): void { root.toggleTarget("gtk") }
-    function toggleQtKde(): void { root.toggleTarget("qt-kde") }
     function toggleDarkReader(): void { root.toggleTarget("dark-reader") }
     function togglePear(): void { root.toggleTarget("pear") }
     function toggleThunderbird(): void { root.toggleTarget("thunderbird") }
