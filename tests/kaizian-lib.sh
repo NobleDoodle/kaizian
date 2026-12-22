@@ -84,17 +84,19 @@ else
 fi
 
 # ---- sudo_keepalive: a refresher while the script runs, gone after.
-pid=$(bash -c 'source "$1"; sudo_keepalive; echo "$_kaizian_sudo_keepalive_pid"
+# Its own call log: a refresher being stopped may still write one call.
+keepalive_calls=$work/keepalive-calls
+pid=$(CALLS=$keepalive_calls bash -c 'source "$1"; sudo_keepalive; echo "$_kaizian_sudo_keepalive_pid"
   kill -0 "$_kaizian_sudo_keepalive_pid" && echo alive >&2' _ "$LIB" 2>"$work/keepalive")
 is "sudo_keepalive refreshes in the background" alive "$(cat "$work/keepalive")"
 sleep 0.2
 kill -0 "$pid" 2>/dev/null && r=running || r=stopped
 is "and stops when the script exits" stopped "$r"
-SUDO_V_EXIT=1 bash -c 'source "$1"; sudo_keepalive' _ "$LIB" && r=0 || r=1
+CALLS=$keepalive_calls SUDO_V_EXIT=1 bash -c 'source "$1"; sudo_keepalive' _ "$LIB" && r=0 || r=1
 is "a refused password is a failure" 1 "$r"
-grep -q '^sudo -v$' "$calls" && r=yes || r=no
+grep -q '^sudo -v$' "$keepalive_calls" && r=yes || r=no
 is "it asks once with sudo -v" yes "$r"
-out=$(bash -c 'source "$1"; sudo_keepalive; echo finished' _ "$LIB")
+out=$(CALLS=$keepalive_calls bash -c 'source "$1"; sudo_keepalive; echo finished' _ "$LIB")
 is "a caller's command substitution doesn't wait for it" finished "$out"
 
 # ---- hypr_dispatch and hypr_eval go by Hyprland's answer, not hyprctl's exit status.
