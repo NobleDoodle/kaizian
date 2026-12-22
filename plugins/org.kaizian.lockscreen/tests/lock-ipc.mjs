@@ -15,7 +15,7 @@ export const LOCK_IPC = `
   setUnlockAnimation setUnlockDuration previewUnlock previewType previewFail customize editDesign
   reloadDesigns rescanDesigns rescanComponents components avatar setAvatar clearAvatar resetAvatar
   pickAvatar video setVideo clearVideo pickVideo sting setSting clearSting pickSting newClipDesign
-  clipWallpaper setClipWallpaper clipSpeed setClipSpeed menuEntry setMenuEntry clockFormat
+  clipWallpaper setClipWallpaper clipSpeed setClipSpeed clockFormat
   setClockFormat createClipDesign deleteDesign deleteBootItem stingVolume setStingVolume
   previewSting explore explorePanel exploreFull editBootLayout openDesigner exploreTab
 `.trim().split(/\s+/)

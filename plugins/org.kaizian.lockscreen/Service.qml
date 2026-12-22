@@ -1430,11 +1430,6 @@ Item {
 
   readonly property string checkFido2AuthPath: pluginDir + "/check-fido2-auth.sh"
 
-  // The app launcher entry and the Kaizian menu entry (Style -> Lock Screen).
-  // A plugin cannot run anything when it is installed, so they are opt-in:
-  // the Settings tab's "Kaizian menu" row and `kaizian-shell lock setMenuEntry`
-  // run extras/install.sh, which also takes them out again.
-  readonly property string menuInstallPath: pluginDir + "/extras/install.sh"
   // The lock in the bar (BarWidget.qml), a custom module in the bar layout
   // of shell.json put there by extras/bar-icon.sh: the Settings tab's "Bar
   // icon" row and `kaizian-shell lock setBarIcon on`. Whether it is there is
@@ -1460,32 +1455,6 @@ Item {
   // (it arrives as the script's $0): an owner-checked, symlink-free directory
   // chain under $HOME and atomic replacement from inside the target directory.
   readonly property string safePathsLib: pluginDir + "/extras/safe-paths.sh"
-  property bool menuEntryInstalled: false
-
-  function refreshMenuEntry() {
-    if (!menuEntryStatusProc.running) menuEntryStatusProc.running = true
-  }
-
-  function setMenuEntry(v) {
-    var on = v === true || v === 1 || v === "true" || v === "on" || v === "1"
-    if (menuEntryApplyProc.running) return false
-    menuEntryApplyProc.command = Bounded.run(on ? [menuInstallPath] : [menuInstallPath, "--remove"], { deadline: 30 })
-    menuEntryApplyProc.running = true
-    logEvent("menu-entry=" + (on ? "on" : "off"))
-    return true
-  }
-
-  Process {
-    id: menuEntryStatusProc
-    command: Bounded.run([root.menuInstallPath, "--status"], { deadline: 15, cap: 65536 })
-    stdout: StdioCollector { id: menuEntryStatusOut; waitForEnd: true }
-    onExited: root.menuEntryInstalled = String(menuEntryStatusOut.text || "").trim() === "installed"
-  }
-
-  Process {
-    id: menuEntryApplyProc
-    onExited: root.refreshMenuEntry()
-  }
 
   signal designCustomized(string id, string path)
 
@@ -4634,7 +4603,6 @@ echo "$out"
       readonly property bool fido2Installed: root.fido2Installed
       readonly property bool fido2Enabled: root.fido2Enabled
       readonly property bool multimediaAvailable: root.multimediaAvailable
-      readonly property bool menuEntryInstalled: root.menuEntryInstalled
       readonly property var components: root.components
       readonly property bool locked: root.locked
       readonly property bool previewVisible: root.previewVisible
@@ -4729,8 +4697,6 @@ echo "$out"
       function refreshFingerprintStatus() { return root.refreshFingerprintStatus() }
       function refreshFido2Status() { return root.refreshFido2Status() }
       function setFido2Enabled(v) { return root.setFido2Enabled(v) }
-      function refreshMenuEntry() { return root.refreshMenuEntry() }
-      function setMenuEntry(v) { return root.setMenuEntry(v) }
       function logEvent(event) { return root.logEvent(event) }
       function setBoot(value) { return root.setBoot(value) }
       function applyBoot(force, explicitTarget) { return root.applyBoot(force, explicitTarget) }
@@ -4816,7 +4782,6 @@ echo "$out"
 
   Component.onCompleted: {
     publishExplorerApi()
-    refreshMenuEntry()
     refreshBackground()
     refreshFingerprintStatus()
     refreshFido2Status()
@@ -5405,14 +5370,6 @@ echo "$out"
 
     function setClipSpeed(v: string): string {
       return root.setClipSpeed(v) ? "ok" : "failed"
-    }
-
-    function menuEntry(): string {
-      return root.menuEntryInstalled ? "on" : "off"
-    }
-
-    function setMenuEntry(v: string): string {
-      return root.setMenuEntry(v === "on" || v === "true" || v === "1") ? "ok" : "failed"
     }
 
     function clockFormat(): string {

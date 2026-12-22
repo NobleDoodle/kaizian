@@ -173,8 +173,6 @@ Item {
     if (!opened) return
     thumbSlots = 0
     Quickshell.execDetached(["kaizian-shell", "osd", "close"])
-    // The entries can be added or removed outside the explorer too.
-    if (root.service && typeof root.service.refreshMenuEntry === "function") root.service.refreshMenuEntry()
     if (pendingResnapshot) {
       var p = pendingResnapshot
       pendingResnapshot = null
@@ -1147,14 +1145,6 @@ Item {
 
   function setTwelveHour(on) {
     if (root.service && typeof root.service.setTwelveHour === "function") root.service.setTwelveHour(on)
-  }
-
-  // The launcher and Kaizian menu entries, see extras/install.sh.
-  readonly property bool menuEntryInstalled: service && service.menuEntryInstalled === true
-  readonly property var menuEntryOptions: [{ id: "on", name: root.tr("Added") }, { id: "off", name: root.tr("Not added") }]
-
-  function setMenuEntry(on) {
-    if (root.service && typeof root.service.setMenuEntry === "function") root.service.setMenuEntry(on)
   }
 
   // Security-key unlock. The row only appears once the PAM side is in place
@@ -3152,17 +3142,6 @@ Item {
                   options: root.shownHiddenOptions
                   current: root.barIconShown ? "show" : "hide"
                   onPicked: function(id) { root.setBarIcon(id === "show") }
-                }
-
-                // An entry in the app launcher and under Style in the Kaizian
-                // menu. A plugin cannot add those on install, so it is a choice.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Kaizian menu")
-                  help: root.tr("An entry in the app launcher and under Style in the Kaizian menu.")
-                  options: root.menuEntryOptions
-                  current: root.menuEntryInstalled ? "on" : "off"
-                  onPicked: function(id) { root.setMenuEntry(id === "on") }
                 }
 
                 SettingRow {
