@@ -148,12 +148,6 @@ Item {
     Quickshell.execDetached(["kaizian-launch-files", String(file.path)])
   }
 
-  function fileUri(path) {
-    var parts = String(path || "").split("/")
-    for (var i = 0; i < parts.length; i++) parts[i] = encodeURIComponent(parts[i])
-    return "file://" + parts.join("/")
-  }
-
   function openAuthUrlFrom(text) {
     if (_loginUrlOpened) return true
     var match = String(text || "").match(/https?:\/\/\S+/)

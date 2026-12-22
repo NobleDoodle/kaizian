@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # Kaizian's defaults: its themes (Kaizian, the default, plus joyful, verdant, scotch), its
-# plugins (Buoybar as the bar, Workspaces, kaizian-runner, Theme Sync, LocalSend,
+# plugins (Workspaces, kaizian-runner, Theme Sync, LocalSend,
 # Settings with Lockscreen Settings, Pocket), its
 # window spacing, font sizes and keybindings. Everything comes from this repository:
 # themes/, plugins/, files/defaults/. Sourced by chroot/image.sh (run after desktop_system),
@@ -216,7 +216,7 @@ defaults_system() {
 
     defaults_apps
 
-    log "New accounts: plugins, Buoybar, bar layout, spacing, font sizes, keybindings..."
+    log "New accounts: plugins, bar layout, spacing, font sizes, keybindings..."
     defaults_home /etc/skel
     defaults_brave_extensions /etc/skel/.config/BraveSoftware/Brave-Origin
 }
@@ -370,7 +370,7 @@ PY_HYPR_LOOK
             > "$h/.local/state/kaizian/workspaces-settings.json"
         chmod 0644 "$h/.local/state/kaizian/workspaces-settings.json"
     fi
-    # Default System Layout preset state (Kaizian: top Buoybar, dock off).
+    # Default System Layout preset state (Kaizian: top bar, dock off).
     if [[ ! -f $h/.local/state/kaizian/layout.json ]]; then
         install -d -m 0755 "$h/.local/state/kaizian"
         cat > "$h/.local/state/kaizian/layout.json" <<'JSON'
@@ -443,7 +443,7 @@ ICON_SETTINGS
 
 # defaults_shell_json <shell.json>: Kaizian's bar, plugins and look from the shipped shell.json
 # (base/config/kaizian/shell.json, which Reset Shell and `kaizian bar defaults` read too):
-# Buoybar with Kaizian's layout, kaizian-runner, the dock, Theme Sync, the lock screen on
+# The bar with Kaizian's layout, kaizian-runner, the dock, Theme Sync, the lock screen on
 # Poster, Effects > Gradient. A new account's file is the shipped one already; an existing
 # account's (live tests) gets them merged in, and everything else in it is kept.
 defaults_shell_json() {

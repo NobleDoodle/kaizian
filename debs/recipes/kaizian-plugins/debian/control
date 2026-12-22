@@ -14,7 +14,7 @@ Depends: ${misc:Depends}, kaizian-desktop, kaizian-icon-themes, python3, python3
 Recommends: yaru-theme-icon (>= 26.10)
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
 Description: Kaizian's default desktop plugins and Theme Sync
- Buoybar, the dock, the lock screen, Workspaces, kaizian-runner, Pocket,
+ The dock, the lock screen, Workspaces, kaizian-runner, Pocket,
  LocalSend and Theme Sync, put into new accounts (/etc/skel) until the shell
  loads plugins from a system folder; Theme Sync's engine (hyprchroma) and its
  user service; Lockscreen Settings, the lock screen's explorer as an application.

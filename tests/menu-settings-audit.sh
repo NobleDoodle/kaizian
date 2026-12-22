@@ -392,13 +392,13 @@ fi
 
 # Walk findings kept fixed (only for this repo, not an installed --tree):
 # - Reset Shell and `kaizian bar defaults` read the shipped shell.json, so it must be the bar a new
-#   install has (Buoybar, runner, dock, Theme Sync, the lock screen), and the install's
+#   install has (the bar, runner, dock, Theme Sync, the lock screen), and the install's
 #   defaults_shell_json, which merges from it, must leave it as it is.
 # - A third-party bar's widget snapshot passed as createObject's initial properties loses its
 #   Component references (a bar switched to while the shell ran had no built-in widgets).
 if [[ $tree == "$REPO/base" ]]; then
     sj=$REPO/base/config/kaizian/shell.json findings=""
-    [[ $(jq -r '.bar.id' "$sj") == io.github.nobledoodle.buoybar ]] || findings+="bar.id is not the Buoybar"$'\n'
+    [[ $(jq -r '.bar.id' "$sj") == kaizian.bar ]] || findings+="bar.id is not kaizian.bar"$'\n'
     for p in org.kaizian.runner org.kaizian.dock org.kaizian.chroma org.kaizian.lockscreen; do
         jq -e --arg p "$p" 'any(.plugins[]?; .id == $p)' "$sj" >/dev/null || findings+="plugins[] lacks $p"$'\n'
     done

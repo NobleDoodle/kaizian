@@ -8,7 +8,7 @@
 #   live-target.sh packages   pkexec, gtk-launch, every Recommends, mise/Mozilla/LocalSend
 #   live-target.sh desktop    the tree patched and renamed in place, then wired into the system
 #   live-target.sh user       each owner account: wheel, ~/.config/kaizian, About/screensaver art
-#   live-target.sh defaults   Kaizian's themes, plugins, Buoybar, spacing, font sizes, keybindings
+#   live-target.sh defaults   Kaizian's themes, plugins, the bar, spacing, font sizes, keybindings
 #   live-target.sh boot       artwork for this display, Plymouth, greetd handoff, initramfs, Limine
 #   live-target.sh extras [deb...]    the extras from Kaizian's repository at this tree's versions, as the
 #                             image installs them; or packages built here (debs/pack-extras.sh)
@@ -103,7 +103,7 @@ stage_user() {
 }
 
 # Kaizian's defaults into the system and /etc/skel, then into each owner's home (plugins,
-# Buoybar and the layout, spacing, font sizes, keybindings), keeping a copy of what it replaces.
+# the bar and its layout, spacing, font sizes, keybindings), keeping a copy of what it replaces.
 stage_defaults() {
     defaults_system
     local u h stamp f
