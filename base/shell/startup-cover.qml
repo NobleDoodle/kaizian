@@ -16,19 +16,15 @@ import qs.Commons
 // (docs/boot-splash.md). The shell (BackgroundIntro.qml) says over the socket
 // below when to reveal the desktop; this fades out then, and quits, which tells
 // the shell the reveal is over. It fades out after 10 seconds whatever the
-// shell does. After first-boot setup it shows setup's last picture instead.
+// shell does.
 ShellRoot {
   id: root
 
-  // The first login after first-boot setup comes from setup's last frame, not
-  // from the splash: the picture setup painted as it finished, which this shows
-  // in place of the splash's frame (kaizian-launch-shell).
-  readonly property string setupPicture: Quickshell.env("KAIZIAN_STARTUP_COVER_IMAGE") || ""
   // The frame drawn for this display; the packaged 1920x1080 one where none was.
   readonly property string drawnPicture: "/var/lib/kaizian/login/startup.png"
   readonly property string packagedPicture: Quickshell.env("KAIZIAN_PATH") + "/default/plymouth/startup.png"
   property bool usePackaged: false
-  readonly property string holdPicture: setupPicture || (usePackaged ? packagedPicture : drawnPicture)
+  readonly property string holdPicture: usePackaged ? packagedPicture : drawnPicture
   property real coverOpacity: 1
 
   NumberAnimation {
@@ -89,7 +85,7 @@ ShellRoot {
           smooth: true
           cache: false
           onStatusChanged: {
-            if (status === Image.Error && !root.setupPicture && !root.usePackaged) root.usePackaged = true
+            if (status === Image.Error && !root.usePackaged) root.usePackaged = true
           }
         }
       }
