@@ -2144,17 +2144,6 @@ def _claude_code_read_transcripts(files: list[Path], previous: dict[str, Any]) -
 _DEFAULT_INDEX = object()
 
 
-def scan_claude_code(
-  owner: str,
-  projects: Path | None = None,
-  index_file: Any = _DEFAULT_INDEX,
-  base_url: str | None = None,
-  reread: bool = False,
-) -> list[UsageRow]:
-  """claude_code_usage()'s rows alone."""
-  return claude_code_usage(owner, projects, index_file, base_url, reread)[0]
-
-
 def claude_code_usage(
   owner: str,
   projects: Path | None = None,

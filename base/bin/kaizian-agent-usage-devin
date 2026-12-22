@@ -178,7 +178,7 @@ def scan_session_totals(conn, stats, prefix, tables):
     if day is not None:
       stats.add(day, prefix + str(session_id), model_name(model), token_count(total_tokens), 0, 0, 0, prompts=0)
   if "messages" in tables and {"role", "timestamp", "session_id"} <= table_columns(conn, "messages"):
-    for session_id, role, timestamp in conn.execute("SELECT session_id, role, timestamp FROM messages WHERE role = 'assistant'"):
+    for session_id, timestamp in conn.execute("SELECT session_id, timestamp FROM messages WHERE role = 'assistant'"):
       day = stored_day(timestamp)
       if day is not None:
         stats.add_prompts(day, prefix + str(session_id))
