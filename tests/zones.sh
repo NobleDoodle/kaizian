@@ -6,6 +6,8 @@
 set -u
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 T=$(mktemp -d) || exit 1
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$T"
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin"
 fails=0 count=0

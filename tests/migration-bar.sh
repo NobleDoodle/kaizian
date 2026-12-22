@@ -5,6 +5,8 @@ set -uo pipefail
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 m=$(mktemp -d)
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$m"
 trap 'rm -rf "$m"' EXIT
 failures=0
 is() { if [[ $2 == "$3" ]]; then echo "ok    $1"; else echo "FAIL  $1: expected [$2], got [$3]"; failures=$((failures + 1)); fi; }
