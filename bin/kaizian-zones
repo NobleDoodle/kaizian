@@ -1376,10 +1376,17 @@ def hover(zones, address):
         return 0
     marker = hover_marker()
     token = f"{os.getpid()} {address}"
+    # Written whole and renamed into place: a hover-end must never read it half written.
+    partial = f"{marker}.{os.getpid()}"
     try:
-        with open(marker, "w", encoding="utf-8") as f:
+        with open(partial, "w", encoding="utf-8") as f:
             f.write(token + "\n")
+        os.replace(partial, marker)
     except OSError:
+        try:
+            os.remove(partial)
+        except OSError:
+            pass
         return 1
     deadline = time.monotonic() + conf["hoverDelay"] / 1000
     while time.monotonic() < deadline:
