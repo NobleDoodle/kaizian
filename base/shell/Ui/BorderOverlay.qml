@@ -16,7 +16,7 @@ Item {
   readonly property bool hasBorder: Geometry.maxWidth(_widths) > 0
   readonly property var _gradient: borderSpec && borderSpec.gradient ? borderSpec.gradient : ({ colors: [], angle: 0, enabled: false })
   readonly property var _colors: _gradient.enabled ? _gradient.colors : [Border.color(borderSpec), Border.color(borderSpec)]
-  readonly property var _endpoints: Geometry.gradientEndpoints(width, height, _gradient.angle || 0)
+  readonly property var _endpoints: Geometry.hyprGradientLine(width, height, _gradient.angle || 0)
   readonly property string _path: Geometry.ringPath(width, height, radius, _widths)
 
   visible: hasBorder && width > 0 && height > 0

@@ -510,7 +510,7 @@ def write_shell_for_preset(spec):
     shell.pop("dock", None)
     bar = shell.setdefault("bar", {})
     if not bar.get("id"):
-        bar["id"] = "io.github.nobledoodle.buoybar"
+        bar["id"] = "kaizian.bar"
     bar["position"] = spec["bar"]["position"]
     bar["compact"] = spec["bar"]["compact"]
     if spec["bar"].get("compact"):
@@ -556,7 +556,7 @@ def cmd_state():
         "dock": lay["dock"],
         "taskbar": lay["taskbar"],
         "bar": {
-            "id": str(bar.get("id", "io.github.nobledoodle.buoybar")),
+            "id": str(bar.get("id", "kaizian.bar")),
             "position": str(bar.get("position", "top")),
             "compact": bar.get("compact") is True,
             "taskbar": any(isinstance(w, dict) and w.get("id") == "org.kaizian.dock"
@@ -1149,7 +1149,7 @@ def cmd_load(raw):
     bar = shell.get("bar") if isinstance(shell.get("bar"), dict) else {}
     shell["bar"] = bar
     if not bar.get("id"):
-        bar["id"] = "io.github.nobledoodle.buoybar"
+        bar["id"] = "kaizian.bar"
     pos = str(sbar.get("position", "")).strip().lower()
     if pos in BAR_POSITIONS:
         bar["position"] = pos

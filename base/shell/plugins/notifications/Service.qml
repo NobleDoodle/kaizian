@@ -1162,9 +1162,9 @@ Item {
 
   // By address, because a class is not an identity.
   function focusWindow(win) {
-    if (!win) return
-    if (!/^0x[0-9a-f]+$/i.test(String(win.address || ""))) return
-    Hyprland.dispatch('hl.dsp.focus({window = hl.get_window("address:' + win.address + '")})')
+    var address = Hypr.hexAddress(win)
+    if (!address) return
+    Hyprland.dispatch('hl.dsp.focus({window = hl.get_window("address:' + address + '")})')
   }
 
   // A click: Kaizian's own --exec command first, then the sender's default
