@@ -56,6 +56,12 @@ if [[ $mode != "--reboot-only" ]]; then
     fi
   done
 
+  # An update can replace the default bindings and the Lua they load; Hyprland reads them
+  # only on a reload, and binds the old code made at run time stay until then. Before the
+  # shell restarts, so its plugins register on the new config. A replaced compositor is
+  # skipped: the reboot prompt covers it.
+  KAIZIAN_RELOAD_SKIP_REPLACED=1 kaizian-restart-hyprctl || true
+
   # An update can replace the shell's QML under the running shell. A restart that fails
   # (locked session, ssh, TTY) only says why: the next login gets a fresh shell anyway.
   echo -e "\e[32m\n$(kaizian-i18n update.restartingShell)\e[0m"
