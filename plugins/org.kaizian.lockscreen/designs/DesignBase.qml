@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
+import "../DateOrder.js" as DateOrder
 
 Item {
   id: base
@@ -504,12 +505,14 @@ Item {
   property bool allowPasswordToggle: true
   property bool showAuthIcons: true
   readonly property var dateLocale: Qt.locale(strings ? strings.formatLocale : "en-US")
+  // A language that writes the month first gets the designs' day-first dates turned around.
+  readonly property bool monthFirst: DateOrder.monthFirst(dateLocale.dateFormat(Locale.ShortFormat))
   function tr(text) { return strings ? strings.tr(text) : String(text === undefined || text === null ? "" : text) }
   // date() and clock() render empty in a snapshot with the clock hidden (see
   // hideTime); a date passed in explicitly still shows.
   function date(spec, when) {
     if (hideTime && !when) return ""
-    return (when || now).toLocaleString(dateLocale, String(spec))
+    return (when || now).toLocaleString(dateLocale, DateOrder.localize(spec, monthFirst))
   }
 
   // Designs pass their ordinary 24-hour Qt format string here. With the
@@ -517,7 +520,7 @@ Item {
   // this still behaves exactly as before.
   function clock(spec) {
     if (hideTime) return ""
-    var s = String(spec)
+    var s = DateOrder.localize(spec, monthFirst)
     if (!twelveHour || s.indexOf("H") === -1) return now.toLocaleString(dateLocale, s)
     // An hour standing on its own -- a flip tile, a poster numeral -- has
     // nowhere to put AM/PM, so it just counts 1 to 12. Qt only reads h/hh as
