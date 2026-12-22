@@ -92,6 +92,12 @@ test("customizing a design writes the user's copy, which the design scan then li
   assert.deepEqual(report("userDesigns"), ["my-mydesign", "my-poster"])
 })
 
+test("lock doctor opens the install check in a terminal, its path quoted as one word", { skip }, () => {
+  assert.equal(report("doctor"), "ok")
+  assert.ok(calls.some(c => /^kaizian-launch-floating-terminal-with-presentation bash '\/\S+\/extras\/doctor\.sh'$/.test(c)),
+    calls.filter(c => c.startsWith("kaizian-launch")).join(" | "))
+})
+
 test("nothing reached a real command: only recorders ran", { skip }, () => {
   report("ipc")
   for (const call of calls) assert.match(call, /^(hyprctl|notify-send|kaizian-[a-z-]+|udevadm|systemctl|loginctl|fprintd-list|magick|ffmpeg|ffprobe|pkexec|fc-match) /, call)
