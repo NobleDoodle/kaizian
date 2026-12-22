@@ -29,9 +29,15 @@ User-installed plugins live alongside these conceptually but on disk under
 | Network       | `kaizian.network`         | `bar-widget`            | `panels/network/Panel.qml`            |
 | Power         | `kaizian.power`           | `bar-widget`            | `panels/power/Panel.qml`              |
 | Tailscale     | `kaizian.tailscale`       | `bar-widget`            | `panels/tailscale/Panel.qml`          |
-| Agents   | `kaizian.agents`     | `bar-widget`            | `agents/Panel.qml`               |
-| Local models | `kaizian.local-models` | `service`           | `local-models/Models.qml`             |
+| Agents        | `kaizian.agents`          | `bar-widget`            | `agents/Panel.qml`                    |
 | Weather       | `kaizian.weather`         | `bar-widget`            | `panels/weather/BarWidget.qml`        |
+| Camera        | `kaizian.camera`          | `bar-widget`            | `panels/camera/Panel.qml`             |
+| Dropbox       | `kaizian.dropbox`         | `bar-widget`            | `panels/dropbox/Panel.qml`            |
+| Wi-Fi QR      | `kaizian.wifiqr`          | `panel`                 | `panels/wifiqr/Panel.qml`             |
+| Speed test    | `kaizian.speedtest`       | `panel`                 | `panels/speedtest/Panel.qml`          |
+| Disk speed    | `kaizian.disk-speedtest`  | `panel`                 | `panels/disk-speedtest/Panel.qml`     |
+| Background    | `kaizian.background`      | `service`               | `background/Background.qml`           |
+| Dev gallery   | `kaizian.dev-gallery`     | `panel`                 | `dev-gallery/GalleryPanel.qml`        |
 | Media         | `kaizian.media`           | `service`, `bar-widget` | `services/media/Service.qml`, `services/media/BarWidget.qml` |
 | Battery       | `kaizian.battery`         | `service`               | `services/battery/Service.qml`        |
 | Idle          | `kaizian.idle`            | `service`               | `services/idle/Service.qml`           |
@@ -41,7 +47,6 @@ User-installed plugins live alongside these conceptually but on disk under
 | Fingerprint   | `kaizian.fingerprint`     | `panel`                 | `panels/fingerprint/Panel.qml`        |
 | OSD           | `kaizian.osd`             | `panel`                 | `osd/Osd.qml`                         |
 | Polkit agent  | `kaizian.polkit`          | `service`               | `polkit/PolkitAgent.qml`              |
-| Dock          | `kaizian.dock`            | `service`               | `dock/Dock.qml`                       |
 
 First-party bar-only widgets also carry manifests next to their QML files,
 e.g. `bar/widgets/WorkspaceLayout.manifest.json`. Rich popup widgets live in their
@@ -131,7 +136,3 @@ bash expressions in a single batched subprocess, and executes the
 selected `action:` string directly via `Quickshell.execDetached`. The
 long-running shell process keeps the parsed menu in memory, so the
 keybind → IPC → visible path costs ~30ms cold.
-
-## Coming soon
-
-- `kaizian.theme-switcher` — folds theme switching into the shell.
