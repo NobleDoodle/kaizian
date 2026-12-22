@@ -1,9 +1,9 @@
-"""lib/hyprchroma-state: window dispatches go out in Hyprland's Lua form only."""
+"""lib/theme-sync-state: window dispatches go out in Hyprland's Lua form only."""
 import unittest
 
 from test_safe_io import LIB, load
 
-state = load("theme_sync_state", LIB / "hyprchroma-state")
+state = load("theme_sync_state", LIB / "theme-sync-state")
 
 
 class WindowDispatch(unittest.TestCase):

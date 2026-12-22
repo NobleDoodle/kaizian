@@ -67,7 +67,7 @@ defaults_yaru() {
     rm -rf "$tmp"
 }
 
-defaults_chroma_deps() {
+defaults_theme_sync_deps() {
     log "Theme Sync: its engine and what it uses..."
     install_available jq python3 python3-pil python3-numpy python3-plyvel \
         adwaita-icon-theme gnome-themes-extra dconf-cli git >/dev/null || warn "some of Theme Sync's packages failed"
@@ -115,8 +115,8 @@ defaults_chroma_deps() {
     ((${#missing[@]} == 0)) || die "Theme Sync's icon sets are incomplete: ${missing[*]}"
     # The engine itself, as its Makefile installs it, on for every user.
     make -s -C "$HERE/plugins/org.kaizian.theme-sync" install PREFIX=/usr >/dev/null
-    systemctl --global enable hyprchromad.service >/dev/null 2>&1 || warn "hyprchromad.service not enabled"
-    command -v hyprchroma >/dev/null || die "hyprchroma did not install"
+    systemctl --global enable kaizian-theme-sync.service >/dev/null 2>&1 || warn "kaizian-theme-sync.service not enabled"
+    command -v kaizian-theme-sync >/dev/null || die "kaizian-theme-sync did not install"
 }
 
 # defaults_plugins: Kaizian's plugins, for every account, in $KAIZIAN/plugins (the shell's
@@ -176,7 +176,7 @@ SH
 
 defaults_system() {
     defaults_themes
-    defaults_chroma_deps
+    defaults_theme_sync_deps
     defaults_dictation
     defaults_plugins
 
@@ -392,12 +392,12 @@ JSON
         chmod 0644 "$h/.local/state/kaizian/layout.json"
     fi
     # Theme Sync is part of Kaizian and has no setup step: these seeds and the
-    # globally enabled hyprchromad.service are all it needs. It starts with every
+    # globally enabled kaizian-theme-sync.service are all it needs. It starts with every
     # active framework, Icons (Reversal) and the restart confirmation on (qtKde
     # stays off: Kaizian themes Qt); its first sync writes everything.
-    if [[ ! -f $h/.local/state/hyprchroma/settings.json ]]; then
-        install -d -m 0700 "$h/.local/state/hyprchroma"
-        cat > "$h/.local/state/hyprchroma/settings.json" <<'CHROMA_SETTINGS'
+    if [[ ! -f $h/.local/state/kaizian/theme-sync/settings.json ]]; then
+        install -d -m 0700 "$h/.local/state/kaizian/theme-sync"
+        cat > "$h/.local/state/kaizian/theme-sync/settings.json" <<'THEME_SYNC_SETTINGS'
 {
   "frameworks": {
     "gtk": true,
@@ -412,19 +412,19 @@ JSON
   },
   "restartMode": "confirm"
 }
-CHROMA_SETTINGS
-        chmod 0644 "$h/.local/state/hyprchroma/settings.json"
+THEME_SYNC_SETTINGS
+        chmod 0644 "$h/.local/state/kaizian/theme-sync/settings.json"
     fi
-    if [[ ! -f $h/.local/state/hyprchroma/icons/settings.json ]]; then
-        install -d -m 0700 "$h/.local/state/hyprchroma/icons"
-        cat > "$h/.local/state/hyprchroma/icons/settings.json" <<'ICON_SETTINGS'
+    if [[ ! -f $h/.local/state/kaizian/theme-sync/icons/settings.json ]]; then
+        install -d -m 0700 "$h/.local/state/kaizian/theme-sync/icons"
+        cat > "$h/.local/state/kaizian/theme-sync/icons/settings.json" <<'ICON_SETTINGS'
 {
   "icon_set": "reversal",
   "covers": true,
   "folder_mode": "accent"
 }
 ICON_SETTINGS
-        chmod 0644 "$h/.local/state/hyprchroma/icons/settings.json"
+        chmod 0644 "$h/.local/state/kaizian/theme-sync/icons/settings.json"
     fi
     # The cursor for apps that read the XCursor default theme rather than the session's.
     install -d "$h/.local/share/icons/default"

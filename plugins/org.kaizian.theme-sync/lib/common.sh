@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Theme Sync's shared bash: the trusted PATH and the palette. Sourced by absolute path, before
-# PATH is pinned, by bin/hyprchroma, lib/sync-gtk-theme and the theme hook.
+# PATH is pinned, by bin/kaizian-theme-sync, lib/sync-gtk-theme and the theme hook.
 
 # Commands come only from root-owned directories nobody else can write, never from the inherited
 # PATH: these scripts run unattended from a user service and theme hooks (see lib/safe_io.py).

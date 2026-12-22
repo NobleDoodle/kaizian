@@ -2,7 +2,7 @@ import QtQuick
 import "../ui" as Ui
 
 // Theme Sync: every option its bar panel had, here with the rest of the
-// appearance. The service (hyprchroma) does the work; `themesync` in
+// appearance. The service (kaizian-theme-sync) does the work; `themesync` in
 // omacontrol reads what it keeps and calls it the way the panel did.
 //
 // A sync takes a few seconds after the switch that starts it, and rewrites
@@ -96,7 +96,7 @@ Ui.SectionBody {
         { key: "synced", label: "Last synchronized", span: 2 }
       ]
       values: ({
-        service: (page.sync.version ? "hyprchroma " + page.sync.version : "hyprchroma")
+        service: (page.sync.version ? "kaizian-theme-sync " + page.sync.version : "kaizian-theme-sync")
           + (page.sync.service ? ", running" : ", stopped"),
         theme: String(page.status.theme || "unknown"),
         synced: page.when(page.status.lastSync)

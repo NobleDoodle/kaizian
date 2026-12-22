@@ -71,7 +71,7 @@ ours = (
     | {p.name for p in (repo / "bin").glob("kaizian-*")}
     # The apps' launchers (kaizian-settings, kaizian-welcome), installed to /usr/bin with the app.
     | {p.name for p in (repo / "apps").glob("*/kaizian-*") if p.is_file()}
-    # The shell plugins' own commands (hyprchroma from Theme Sync), installed to /usr/bin with kaizian-plugins.
+    # The shell plugins' own commands (kaizian-theme-sync from Theme Sync), installed to /usr/bin with kaizian-plugins.
     | {p.name for p in (repo / "plugins").glob("*/bin/*") if p.is_file()}
     # The Try Kaizian session's own commands (iso/live/layer.sh installs them): its menu
     # rows show only there.

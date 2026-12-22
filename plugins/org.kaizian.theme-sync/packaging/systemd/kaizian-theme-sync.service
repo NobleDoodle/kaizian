@@ -1,12 +1,12 @@
 [Unit]
-Description=Hyprchroma theme synchronization daemon
-Documentation=https://github.com/NobleDoodle/hyprchroma
+Description=Kaizian Theme Sync
+Documentation=https://github.com/NobleDoodle/kaizian/tree/main/plugins/org.kaizian.theme-sync
 PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/hyprchroma daemon
+ExecStart=/usr/bin/kaizian-theme-sync daemon
 # Always, not on-failure: the watcher returns 0 when Hyprland's socket is not
 # up yet, which is the ordinary case at login, and on-failure would leave the
 # daemon permanently stopped after that first clean exit. 78 is EX_CONFIG,

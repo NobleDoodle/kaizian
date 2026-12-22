@@ -11,7 +11,7 @@ Floorp, Zen, LibreWolf, Waterfox and Vivaldi. If you like, it themes your icons
 too: Reversal, Yaru or Adwaita in the color nearest your theme's accent, with
 folders that take their color from the theme and change with it.
 
-It is part of Kaizian: the engine (`hyprchroma`, run by the `hyprchromad` user
+It is part of Kaizian: the engine (`kaizian-theme-sync`, run by the `kaizian-theme-sync` user
 service) comes with the system, and its options are in Settings > Appearance >
 Theme Sync (`kaizian-settings themesync`). It has no bar icon.
 
@@ -41,15 +41,15 @@ uninstall: change its options in Settings > Appearance > Theme Sync.
 ## Use
 
 ```bash
-hyprchroma                        # sync only what changed
-hyprchroma --force                # rewrite everything
-hyprchroma --target=gtk --force   # gtk | dark-reader | pear | flatpak | browsers | thunderbird | vesktop | icons
-hyprchroma icons folders next     # folder color: background | accent | border | yaru | next
-hyprchroma icons set adwaita      # icon set: reversal | yaru | adwaita | whitesur
-hyprchroma icons covers off       # covers for app icons Reversal lacks: on | off
-hyprchroma icons preview          # each set's folders in this theme's colors, for Settings (JSON)
-hyprchroma restart-stale          # close and relaunch every stale application
-hyprchroma --restart-mode=confirm # confirm | off -- see below
+kaizian-theme-sync                        # sync only what changed
+kaizian-theme-sync --force                # rewrite everything
+kaizian-theme-sync --target=gtk --force   # gtk | dark-reader | pear | flatpak | browsers | thunderbird | vesktop | icons
+kaizian-theme-sync icons folders next     # folder color: background | accent | border | yaru | next
+kaizian-theme-sync icons set adwaita      # icon set: reversal | yaru | adwaita | whitesur
+kaizian-theme-sync icons covers off       # covers for app icons Reversal lacks: on | off
+kaizian-theme-sync icons preview          # each set's folders in this theme's colors, for Settings (JSON)
+kaizian-theme-sync restart-stale          # close and relaunch every stale application
+kaizian-theme-sync --restart-mode=confirm # confirm | off -- see below
 ```
 
 Every switch below is in Settings > Appearance > Theme Sync, and the icon
@@ -57,7 +57,7 @@ sets in Settings > Appearance > Icons.
 
 * Turning a framework off reverts it to its original state.
 * KDE apps get your Kaizian theme's icon set too, with KDE's own Breeze filling
-  in the many icons it lacks: Theme Sync writes a hidden `kaizian-chroma` icon theme
+  in the many icons it lacks: Theme Sync writes a hidden `Theme Sync` icon theme
   that looks in your theme's set first (its dark variant on a dark theme) and
   then in `breeze-dark` (or `breeze` on a light theme). Without it, the icons a set
   like Yaru lacks fell back to light-background Breeze: dark on a dark window.
@@ -93,7 +93,7 @@ sets in Settings > Appearance > Icons.
   is reopened: it redraws its view's icons only when Qt's palette changes,
   which Kaizian does early in a theme change, before Icons has recolored them.
   After a theme change it is listed with the apps to restart, like any app
-  still showing the old theme (the Theme Sync page, `hyprchroma
+  still showing the old theme (the Theme Sync page, `kaizian-theme-sync
   stale-apps`). Files (Nautilus) and other GTK apps repaint on their own.
 * GTK is always included. Qt apps take their colors from Kaizian itself
   (qtengine); Icons still reaches them. Dark Reader, Flatpak apps, Additional
@@ -204,26 +204,26 @@ Without a theme Kaizian can resolve, the daemon stops and changes nothing.
 The daemon runs rootless, modifying only files in your home directory.
 
 * **GTK:** Injects a single `@import` line at the top of `gtk.css` to load
-  generated colors from `hyprchroma.css`. Custom overrides remain intact.
+  generated colors from `kaizian-theme-sync.css`. Custom overrides remain intact.
 * **KDE icons** (Icons only): sets `[Icons] Theme` in `kdeglobals`, and puts
   back what was there when switched off.
 * **Hooks:** a theme-set or font-set hook of your own that is already named
-  `hyprchroma` is moved to `~/.local/state/hyprchroma/replaced-hooks/`, not
+  `kaizian-theme-sync` is moved to `~/.local/state/kaizian/theme-sync/replaced-hooks/`, not
   overwritten.
 * **Flatpak apps** (only when switched on): adds four read-only grants to your
   user's global Flatpak override, so every Flatpak app can read the theme files
-  above, and keeps `GTK_THEME` out of the sandbox. Nothing of hyprchroma's own
+  above, and keeps `GTK_THEME` out of the sandbox. Nothing of kaizian-theme-sync's own
   state is granted. Switching it off removes exactly those entries and leaves
   the rest of your overrides as they were.
 * **Thunderbird** (only when switched on, under Additional Apps): colors the
   toolbars, folder list and message list. Each profile gets its own
-  `chrome/hyprchroma.css`, one `@import` line at the top of `userChrome.css`,
+  `chrome/kaizian-theme-sync.css`, one `@import` line at the top of `userChrome.css`,
   and one line in `user.js` that lets Thunderbird load it. A `userChrome.css`
   or `user.js` that is a link is left alone. Switching it off removes exactly
   what it added. Thunderbird reads the sheet the next time it starts.
 * **Additional browsers** (only when switched on): colors the tabs, toolbar and
   menus of every supported browser with a profile. Each Firefox-family profile
-  gets its own `chrome/hyprchroma.css`, one `@import` line at the top of
+  gets its own `chrome/kaizian-theme-sync.css`, one `@import` line at the top of
   `userChrome.css`, and one line in `user.js` that lets the browser load it.
   Vivaldi gets a custom theme named Kaizian, selected, and written only while
   Vivaldi is closed. A `userChrome.css`, `user.js` or `Preferences` that is a
@@ -237,7 +237,7 @@ The daemon runs rootless, modifying only files in your home directory.
   own `icons.theme` is saved first and put back when Icons is switched off.
   With covers on, a desktop file of your own whose `Icon=` is a full path is
   changed to name its cover, with its original kept on an
-  `X-kaizian-chroma-Original-Icon=` line, and changed back on switch-off. A full
+  `X-Kaizian-Theme-Sync-Original-Icon=` line, and changed back on switch-off. A full
   path is used only for app artwork: under `/usr`, `/opt`, Flatpak's and
   Snap's folders, or, in your home, `~/.local/share`, `~/.local/opt`,
   `~/.icons`, `~/Applications` and Kaizian's plugin folder. It must be an
@@ -249,23 +249,23 @@ The daemon runs rootless, modifying only files in your home directory.
 Generated output is never included in backups.
 
 ```text
-~/.config/gtk-{3,4}.0/hyprchroma.css   generated colors
+~/.config/gtk-{3,4}.0/kaizian-theme-sync.css   generated colors
 ~/.config/gtk-{3,4}.0/gtk.css          one @import line, nothing else
 ~/.config/kdeglobals                   Icons only: [Icons] Theme
-~/.config/YouTube Music/hyprchroma.css
-~/.local/{share,state}/hyprchroma/
-~/.config/kaizian/hooks/{theme-set,font-set}.d/hyprchroma
+~/.config/YouTube Music/kaizian-theme-sync.css
+~/.local/{share,state}/kaizian-theme-sync/
+~/.config/kaizian/hooks/{theme-set,font-set}.d/kaizian-theme-sync
 ~/.local/share/flatpak/overrides/global  Flatpak apps only, when switched on:
     xdg-config/gtk-3.0:ro  xdg-config/gtk-4.0:ro  xdg-config/kdeglobals:ro
     xdg-data/color-schemes:ro  and GTK_THEME unset
-<Thunderbird profile>/chrome/hyprchroma.css  Thunderbird only, when switched on
-<browser profile>/chrome/hyprchroma.css  Additional browsers only, when switched on
+<Thunderbird profile>/chrome/kaizian-theme-sync.css  Thunderbird only, when switched on
+<browser profile>/chrome/kaizian-theme-sync.css  Additional browsers only, when switched on
 <browser profile>/chrome/userChrome.css  one @import line, nothing else
 <browser profile>/user.js                one preference line, nothing else
 <Vivaldi profile>/Preferences            the Kaizian theme, selected
 ~/.config/kaizian/themes/*/icons.theme   Icons only: "Kaizian-Icons"
 ~/.icons/Kaizian-Icons, ~/.local/share/icons/Kaizian-Icons  Icons only
-~/.local/share/hyprchroma/icons/         Icons only: folders and covers
+~/.local/share/kaizian/theme-sync/icons/         Icons only: folders and covers
 ```
 
 ## Global Keybindings
@@ -288,7 +288,7 @@ o.bind("SUPER + ALT + R", "Theme Sync: refresh", om .. " refresh")
 o.bind("SUPER + ALT + A", "Theme Sync: restart stale applications", om .. " restartStaleApps")
 ```
 
-These run `hyprchroma` (the toggles as `--set-enabled=toggle`, refresh as
+These run `kaizian-theme-sync` (the toggles as `--set-enabled=toggle`, refresh as
 `--force`); `restartStaleApps`, like `open`, opens the Theme Sync page in
 Settings, where the restart is confirmed.
 

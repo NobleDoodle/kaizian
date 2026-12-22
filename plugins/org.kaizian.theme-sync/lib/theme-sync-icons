@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Hyprchroma's Icons framework: Reversal, Yaru or Adwaita for every Kaizian theme.
+"""Theme Sync's Icons framework: Reversal, Yaru or Adwaita for every Kaizian theme.
 
 Every Kaizian theme points at one icon theme, Kaizian-Icons, in ~/.icons. Its
 Inherits= line names the color variant of the chosen base set (Reversal or
@@ -14,7 +14,7 @@ Yaru ships its folders as PNG only, so they are traced to SVG once (the
 vectorize section below) and then recolor by hex like Reversal's do. Adwaita's
 are SVG, and recolor by hex as they are.
 
-Started by bin/hyprchroma, which holds the sync lock around apply and revert.
+Started by bin/kaizian-theme-sync, which holds the sync lock around apply and revert.
 Every file written goes through safe_io: a verified parent directory
 descriptor, an exclusive temporary, and a rename relative to that descriptor,
 so nothing swapped into a path redirects a write.
@@ -79,11 +79,11 @@ def _xdg(name: str, fallback: str) -> Path:
 
 
 def state_dir() -> Path:
-    return _xdg("XDG_STATE_HOME", ".local/state") / "hyprchroma" / "icons"
+    return _xdg("XDG_STATE_HOME", ".local/state") / "kaizian" / "theme-sync" / "icons"
 
 
 def data_dir() -> Path:
-    return _xdg("XDG_DATA_HOME", ".local/share") / "hyprchroma" / "icons"
+    return _xdg("XDG_DATA_HOME", ".local/share") / "kaizian" / "theme-sync" / "icons"
 
 
 def cover_store() -> Path:
@@ -147,7 +147,7 @@ def set_installed(icon_set: str) -> bool:
 
 def isolated() -> bool:
     """Tests and scratch homes: never reach a session bus."""
-    return os.environ.get("HYPRCHROMA_ICONS_ISOLATED") == "1"
+    return os.environ.get("KAIZIAN_THEME_SYNC_ICONS_ISOLATED") == "1"
 
 
 # ------------------------------------------------------------- safe write --
@@ -321,7 +321,7 @@ def write_json_file(path: Path, value) -> None:
 def lock_dir() -> Path:
     runtime = os.environ.get("XDG_RUNTIME_DIR", "")
     if runtime.startswith("/"):
-        return Path(runtime) / "hyprchroma-icons"
+        return Path(runtime) / "theme-sync-icons"
     return state_dir()
 
 
@@ -1053,7 +1053,7 @@ def icon_source(icon: object) -> tuple[Path, bytes] | None:
 # Icons gave it. Revert puts back only what a file records about itself:
 # absolute-icons.json, which anything running as this user can write, only
 # says which files to look at.
-_ORIGINAL_KEY = "X-kaizian-chroma-Original-Icon"
+_ORIGINAL_KEY = "X-Kaizian-Theme-Sync-Original-Icon"
 
 
 def _own_desktop_file(path) -> Path | None:
@@ -1095,7 +1095,7 @@ def _recorded_original(desktop: Path, recorded: object) -> str | None:
 def _rewrite_absolute(path: Path, icon_name: str, originals: dict[str, str]) -> None:
     """An absolute Icon= cannot be themed, so a desktop file of the user's own
     names the cover instead. Its original line is kept beside it, as
-    X-kaizian-chroma-Original-Icon, and listed in absolute-icons.json, for revert."""
+    X-Kaizian-Theme-Sync-Original-Icon, and listed in absolute-icons.json, for revert."""
     own = _own_desktop_file(path)
     if own is None:
         return
@@ -1606,7 +1606,7 @@ def generate(store: Path, covers: bool, chosen_set: str) -> dict[str, int]:
             one(icon, desktop)
         except Exception as error:  # noqa: BLE001 -- counted and reported, as a skipped entry
             counts["skipped"] += 1
-            print(f"hyprchroma-icons: skipped {desktop.name!r}: {error}", file=sys.stderr)
+            print(f"theme-sync-icons: skipped {desktop.name!r}: {error}", file=sys.stderr)
 
     for existing in list(store.iterdir()):
         if existing.name.startswith("."):
@@ -2756,7 +2756,7 @@ def previews(slug: str = "") -> dict:
 # -------------------------------------------------------------------- cli --
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="hyprchroma-icons")
+    parser = argparse.ArgumentParser(prog="theme-sync-icons")
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("apply")
     run.add_argument("--theme", default="")

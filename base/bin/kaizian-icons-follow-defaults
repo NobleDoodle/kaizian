@@ -7,10 +7,10 @@
 # again. kaizian-default-* call this after a change: the redraw runs in the background, one at
 # a time, and only where Theme Sync draws icons. The dock's Browser, Terminal and Agent
 # launchers keep their own themed icons whichever app is chosen.
-command -v hyprchroma >/dev/null 2>&1 || exit 0
-settings=${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma/settings.json
+command -v kaizian-theme-sync >/dev/null 2>&1 || exit 0
+settings=${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/theme-sync/settings.json
 [[ $(jq -r '.frameworks.icons // true' "$settings" 2>/dev/null) == false ]] && exit 0
 
 lock=${XDG_RUNTIME_DIR:-/tmp}/kaizian-icons-follow-defaults.lock
-setsid -f flock "$lock" hyprchroma icons apply >/dev/null 2>&1 </dev/null
+setsid -f flock "$lock" kaizian-theme-sync icons apply >/dev/null 2>&1 </dev/null
 exit 0

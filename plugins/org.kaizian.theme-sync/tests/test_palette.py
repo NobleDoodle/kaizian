@@ -1,4 +1,4 @@
-"""lib/hyprchroma-palette: the Kaizian theme's palette, from Kaizian's resolver alone."""
+"""lib/theme-sync-palette: the Kaizian theme's palette, from Kaizian's resolver alone."""
 import contextlib
 import io
 import os
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from test_safe_io import LIB, load
 
-palette = load("theme_sync_palette", LIB / "hyprchroma-palette")
+palette = load("theme_sync_palette", LIB / "theme-sync-palette")
 
 COLORS = {key: "#%06x" % (index * 0x0a0b0c) for index, key in enumerate(palette.REQUIRED, 1)}
 
@@ -55,8 +55,8 @@ class Resolve(unittest.TestCase):
 
     def test_a_palette_file_is_not_a_source(self):
         with tempfile.TemporaryDirectory(prefix="kz-plugins-a.") as config:
-            (Path(config) / "hyprchroma").mkdir()
-            (Path(config) / "hyprchroma/palette.toml").write_text(
+            (Path(config) / "kaizian-theme-sync").mkdir()
+            (Path(config) / "kaizian-theme-sync/palette.toml").write_text(
                 "".join(f'{k} = "#000000"\n' for k in palette.REQUIRED))
             saved = os.environ.get("XDG_CONFIG_HOME")
             os.environ["XDG_CONFIG_HOME"] = config
@@ -74,7 +74,7 @@ class Resolve(unittest.TestCase):
         self.use(FakeKaizian(COLORS))
         out = io.StringIO()
         saved = palette.sys.argv
-        palette.sys.argv = ["hyprchroma-palette", "--for-sync"]
+        palette.sys.argv = ["theme-sync-palette", "--for-sync"]
         try:
             with contextlib.redirect_stdout(out):
                 self.assertEqual(palette.main(), 0)

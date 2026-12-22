@@ -29,7 +29,7 @@ function scratch() {
     XDG_RUNTIME_DIR: join(home, "run"),
     GSETTINGS_BACKEND: "memory",
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/nonexistent",
-    HYPRCHROMA_PALETTE_TSV: Object.entries(PALETTE).map(([k, v]) => `${k}\t${v}`).join("\n"),
+    KAIZIAN_THEME_SYNC_PALETTE_TSV: Object.entries(PALETTE).map(([k, v]) => `${k}\t${v}`).join("\n"),
   }
   mkdirSync(env.XDG_RUNTIME_DIR, { mode: 0o700 })
   return { home, env }
@@ -46,11 +46,11 @@ test("GTK 3 and 4 get the palette, and gtk.css keeps the user's rules below the 
     assert.equal(run.status, 0, run.stderr)
     for (const version of ["gtk-3.0", "gtk-4.0"]) {
       const dir = join(home, ".config", version)
-      const css = readFileSync(join(dir, "hyprchroma.css"), "utf8")
+      const css = readFileSync(join(dir, "kaizian-theme-sync.css"), "utf8")
       assert.match(css, /@define-color accent_bg_color #7aa2f7;/)
       assert.match(css, /#1a1b26/)
       const gtk = readFileSync(join(dir, "gtk.css"), "utf8")
-      assert.equal(gtk.split("\n")[0], '@import url("hyprchroma.css");')
+      assert.equal(gtk.split("\n")[0], '@import url("kaizian-theme-sync.css");')
       assert.ok(readdirSync(dir).every(name => !name.endsWith(".tmp")), "no temporaries left")
     }
     assert.match(readFileSync(join(home, ".config/gtk-3.0/gtk.css"), "utf8"), /window \{ padding: 1px; \}/)
@@ -63,7 +63,7 @@ test("a second run with the same palette rewrites nothing", () => {
   const { home, env } = scratch()
   try {
     assert.equal(sync(env).status, 0)
-    const css = join(home, ".config/gtk-4.0/hyprchroma.css")
+    const css = join(home, ".config/gtk-4.0/kaizian-theme-sync.css")
     const before = spawnSync("stat", ["-c", "%i %Y", css], { encoding: "utf8" }).stdout
     assert.equal(sync(env).status, 0)
     assert.equal(spawnSync("stat", ["-c", "%i %Y", css], { encoding: "utf8" }).stdout, before)
@@ -75,11 +75,11 @@ test("a second run with the same palette rewrites nothing", () => {
 test("a color that is not #rrggbb stops the writer before anything is written", () => {
   const { home, env } = scratch()
   try {
-    env.HYPRCHROMA_PALETTE_TSV = env.HYPRCHROMA_PALETTE_TSV.replace("#7aa2f7", "red;}*{x")
+    env.KAIZIAN_THEME_SYNC_PALETTE_TSV = env.KAIZIAN_THEME_SYNC_PALETTE_TSV.replace("#7aa2f7", "red;}*{x")
     const run = sync(env)
     assert.notEqual(run.status, 0)
     assert.match(run.stderr, /invalid palette color/)
-    assert.throws(() => readFileSync(join(home, ".config/gtk-3.0/hyprchroma.css")))
+    assert.throws(() => readFileSync(join(home, ".config/gtk-3.0/kaizian-theme-sync.css")))
   } finally {
     rmSync(home, { recursive: true, force: true })
   }

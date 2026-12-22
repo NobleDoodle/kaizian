@@ -2,7 +2,7 @@
 
 # Commands come only from root-owned directories (common.sh: trusted_path).
 # shellcheck source=../../lib/common.sh
-. /usr/lib/hyprchroma/common.sh || exit 0
+. /usr/lib/kaizian-theme-sync/common.sh || exit 0
 PATH=$(trusted_path)
 export PATH
 
@@ -14,8 +14,8 @@ export PATH
 # theme picker does not wait for the sync, and its result is the service's
 # to report. Hooks after this one may run before it has finished. Anything
 # unexpected before the signal, and it runs the sync itself, as before.
-SERVICE=hyprchromad.service
-HANDOFF="${XDG_RUNTIME_DIR:-}/hyprchroma-handoff"
+SERVICE=kaizian-theme-sync.service
+HANDOFF="${XDG_RUNTIME_DIR:-}/kaizian-theme-sync-handoff"
 
 # The watcher's handoff file: its pid, start time, the requests it has received,
 # how many its last sync covered and that sync's status. Only the pid is used
@@ -51,7 +51,7 @@ hand_off() {
 # the new theme's colors and has running apps repaint them after. Only where
 # Icons is on and its theme exists, so nothing else is ever named.
 restore_icon_theme() {
-  local settings=${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma/settings.json
+  local settings=${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/theme-sync/settings.json
   [[ -f $settings && ! -L $settings && -O $settings ]] || return 0
   (( $(stat -c %s -- "$settings" 2>/dev/null || echo 65537) <= 65536 )) || return 0
   [[ $(timeout 2 head -c 65537 -- "$settings" 2>/dev/null | timeout 2 jq -r '.frameworks.icons // false' 2>/dev/null) == true ]] || return 0
@@ -63,4 +63,4 @@ restore_icon_theme() {
 restore_icon_theme
 hand_off
 # Theme changes stay quiet; synchronization errors share a session budget.
-exec /usr/bin/hyprchroma --force --quiet
+exec /usr/bin/kaizian-theme-sync --force --quiet

@@ -34,7 +34,7 @@ def resolve() -> dict:
     result = subprocess.run(["kaizian", "theme", "color", "--all"],
                             capture_output=True, text=True)
     if result.returncode != 0:
-        raise SystemExit("hyprchroma-palette: kaizian could not resolve a palette")
+        raise SystemExit("theme-sync-palette: kaizian could not resolve a palette")
     values = {}
     for line in result.stdout.splitlines():
         key, _, value = line.partition("\t")
@@ -43,7 +43,7 @@ def resolve() -> dict:
     missing = [key for key in REQUIRED if not HEX.match(values.get(key, ""))]
     if missing:
         raise SystemExit(
-            f"hyprchroma-palette: kaizian has no usable {', '.join(missing)}")
+            f"theme-sync-palette: kaizian has no usable {', '.join(missing)}")
     resolved = {key: values[key] for key in REQUIRED}
     resolved["mode"] = "light" if values.get("mode", "").lower() == "light" else "dark"
     return resolved
@@ -68,11 +68,11 @@ def main() -> int:
         print(f"source_id\t{theme_name()}")
         return 0
     if not argument or argument.startswith("-"):
-        print("Usage: hyprchroma-palette (--all | --for-sync | <key>)", file=sys.stderr)
+        print("Usage: theme-sync-palette (--all | --for-sync | <key>)", file=sys.stderr)
         return 2
     value = resolve().get(argument)
     if value is None:
-        print(f"hyprchroma-palette: no such key: {argument}", file=sys.stderr)
+        print(f"theme-sync-palette: no such key: {argument}", file=sys.stderr)
         return 1
     print(value)
     return 0

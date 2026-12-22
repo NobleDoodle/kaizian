@@ -10,7 +10,7 @@ import { join } from "node:path"
 import { test } from "node:test"
 
 const root = new URL("..", import.meta.url).pathname
-const hookPath = join(root, "share/hooks/hyprchroma")
+const hookPath = join(root, "share/hooks/kaizian-theme-sync")
 const listPath = `${hookPath}.sha256`
 const sha256 = data => createHash("sha256").update(data).digest("hex")
 const listed = readFileSync(listPath, "utf8").split("\n").filter(line => /^[0-9a-f]{64}$/.test(line))
@@ -22,25 +22,25 @@ const SHIPPED = [
 ]
 
 test("the hook in the tree is listed", () => {
-  assert.ok(listed.includes(sha256(readFileSync(hookPath))), "add its sha256 to share/hooks/hyprchroma.sha256")
+  assert.ok(listed.includes(sha256(readFileSync(hookPath))), "add its sha256 to share/hooks/kaizian-theme-sync.sha256")
 })
 
 test("every hook Kaizian shipped stays listed", () => {
   for (const sum of SHIPPED) assert.ok(listed.includes(sum), `${sum} is missing`)
 })
 
-// shipped_hook() itself, taken from bin/hyprchroma: a listed hook is an update, an edited one is the user's.
+// shipped_hook() itself, taken from bin/kaizian-theme-sync: a listed hook is an update, an edited one is the user's.
 test("shipped_hook tells a shipped hook from the user's own", () => {
-  const script = readFileSync(join(root, "bin/hyprchroma"), "utf8")
+  const script = readFileSync(join(root, "bin/kaizian-theme-sync"), "utf8")
   const fn = script.match(/^shipped_hook\(\) \{\n[\s\S]*?\n\}\n/m)
-  assert.ok(fn, "shipped_hook() not found in bin/hyprchroma")
+  assert.ok(fn, "shipped_hook() not found in bin/kaizian-theme-sync")
   const dir = mkdtempSync(join(tmpdir(), "kz-plugins-a."))
   try {
     const hook = readFileSync(hookPath)
     writeFileSync(join(dir, "shipped"), hook)
     writeFileSync(join(dir, "edited"), Buffer.concat([hook, Buffer.from("# mine\n")]))
     const run = file => spawnSync("bash", ["-c", `${fn[0]}\nshipped_hook "$1"`, "test", join(dir, file)], {
-      env: { PATH: process.env.PATH, HOME: dir, XDG_CONFIG_HOME: join(dir, ".config"), XDG_DATA_HOME: join(dir, ".local/share"), XDG_STATE_HOME: join(dir, ".local/state"), XDG_CACHE_HOME: join(dir, ".cache"), XDG_RUNTIME_DIR: dir, HYPRCHROMA_SHARE: join(root, "share") },
+      env: { PATH: process.env.PATH, HOME: dir, XDG_CONFIG_HOME: join(dir, ".config"), XDG_DATA_HOME: join(dir, ".local/share"), XDG_STATE_HOME: join(dir, ".local/state"), XDG_CACHE_HOME: join(dir, ".cache"), XDG_RUNTIME_DIR: dir, THEME_SYNC_SHARE: join(root, "share") },
     }).status
     assert.equal(run("shipped"), 0)
     assert.equal(run("edited"), 1)

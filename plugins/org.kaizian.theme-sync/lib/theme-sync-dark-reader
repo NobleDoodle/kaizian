@@ -28,7 +28,7 @@ os.environ["PATH"] = trusted_path()
 CHROMIUM_STORE_EXTENSION_ID = "eimadpbcbfnmbkopoojfekhnkhdbieeh"
 FIREFOX_EXTENSION_ID = "addon@darkreader.org"
 
-# Every key Hyprchroma writes or edits. Snapshotting records these, and a reset
+# Every key Theme Sync writes or edits. Snapshotting records these, and a reset
 # (no capture to put back) deletes them so Dark Reader regenerates its own
 # defaults on next start.
 MANAGED_KEYS = [
@@ -83,7 +83,7 @@ def read_capped_json(path: Path):
 
 
 # Dark Reader declares alarms, fontSettings, scripting and storage. Requiring
-# storage is not a guess about branding: Hyprchroma writes the theme into the
+# storage is not a guess about branding: Theme Sync writes the theme into the
 # extension's own storage, so one that never asked for storage cannot be the
 # extension being themed.
 DARK_READER_REQUIRED_PERMISSION = "storage"
@@ -133,7 +133,7 @@ def chromium_dark_reader_candidates(profile: Path) -> list[str]:
 def chromium_extension_id(profile: Path) -> str:
     """Which id Dark Reader actually has in this profile.
 
-    Hyprchroma writes the theme into the extension's own storage, which is keyed
+    Theme Sync writes the theme into the extension's own storage, which is keyed
     by id, so guessing wrong writes it nowhere -- or into something else. The
     store id wins when it is installed. Otherwise exactly one candidate must
     present itself as Dark Reader: if several do, this refuses to choose between
@@ -145,7 +145,7 @@ def chromium_extension_id(profile: Path) -> str:
     if len(candidates) == 1:
         return candidates[0]
     if len(candidates) > 1:
-        print(f"Hyprchroma: {len(candidates)} extensions present themselves as Dark Reader "
+        print(f"Theme Sync: {len(candidates)} extensions present themselves as Dark Reader "
               f"({', '.join(candidates)}); not theming any of them", file=sys.stderr)
 
     return CHROMIUM_STORE_EXTENSION_ID
@@ -166,7 +166,7 @@ def chromium_dark_reader_installed(profile: Path) -> bool:
 
     Deliberately does not count "Sync Extension Settings/<id>": apply_theme
     creates that directory itself, so counting it made this return true for any
-    browser Hyprchroma had ever themed, whether or not the extension existed.
+    browser Theme Sync had ever themed, whether or not the extension existed.
 
     A bare key in Preferences does not count either. A force-install policy the
     browser accepted but could not fetch leaves an empty entry there -- a
@@ -726,7 +726,7 @@ def for_each_target(targets, act, verb: str) -> tuple[list, list, list]:
         except Pending:
             pending.append(target.name)
         except Exception as error:  # noqa: BLE001 -- reported, and counted as failed
-            print(f"Hyprchroma: could not {verb} Dark Reader in {target.name} "
+            print(f"Theme Sync: could not {verb} Dark Reader in {target.name} "
                   f"({target.profile.name}): {error}", file=sys.stderr)
             failed.append(target.name)
     return sorted(set(done)), sorted(set(pending)), sorted(set(failed))
@@ -736,28 +736,28 @@ def outcome(done, pending, failed, finished: str, waiting: str, status_file) -> 
     write_status(status_file, darkReader=waiting if pending else finished,
                  darkReaderBrowsers=done, darkReaderPending=pending)
     if done:
-        print(f"Hyprchroma: Dark Reader {finished} for {', '.join(done)}")
+        print(f"Theme Sync: Dark Reader {finished} for {', '.join(done)}")
     if pending:
-        print(f"Hyprchroma: Dark Reader waits for {' and '.join(pending)} to close")
+        print(f"Theme Sync: Dark Reader waits for {' and '.join(pending)} to close")
     return 1 if failed else 2 if pending else 0
 
 
 def apply_theme(theme_file: Path, state_dir: Path | None, status_file: Path | None) -> int:
     theme = read_capped_json(theme_file)
     if not theme:
-        print(f"Hyprchroma: cannot read the Dark Reader theme {theme_file}", file=sys.stderr)
+        print(f"Theme Sync: cannot read the Dark Reader theme {theme_file}", file=sys.stderr)
         return 1
     targets = dark_reader_targets()
     if not targets:
         write_status(status_file, darkReader="not-installed", darkReaderBrowsers=[],
                      darkReaderPending=[])
-        print("Hyprchroma: Dark Reader is not installed in any supported browser")
+        print("Theme Sync: Dark Reader is not installed in any supported browser")
         return 0
     snapshot = load_snapshot(state_dir) if state_dir is not None else empty_snapshot()
     if snapshot is None:
         # Rewriting it would lose every original in it; theming without it would
         # leave nothing to revert to.
-        print("Hyprchroma: the Dark Reader snapshot is unreadable; not theming anything",
+        print("Theme Sync: the Dark Reader snapshot is unreadable; not theming anything",
               file=sys.stderr)
         return 1
 
@@ -779,11 +779,11 @@ def apply_theme(theme_file: Path, state_dir: Path | None, status_file: Path | No
 def restore_theme(state_dir: Path, status_file: Path | None) -> int:
     snapshot = load_snapshot(state_dir)
     if snapshot is None:
-        print("Hyprchroma: the Dark Reader snapshot is unreadable; not restoring it",
+        print("Theme Sync: the Dark Reader snapshot is unreadable; not restoring it",
               file=sys.stderr)
         return 1
     if not snapshot["targets"]:
-        print("Hyprchroma: no Dark Reader snapshot found")
+        print("Theme Sync: no Dark Reader snapshot found")
         return 0
 
     def act(target):
@@ -798,7 +798,7 @@ def restore_theme(state_dir: Path, status_file: Path | None) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="hyprchroma-dark-reader")
+    parser = argparse.ArgumentParser(prog="theme-sync-dark-reader")
     parser.add_argument("--info", action="store_true")
     parser.add_argument("--running", action="store_true",
                         help="with --info, also which of those browsers are open")

@@ -6,15 +6,15 @@ import Quickshell.Io
 // old theme are in Settings > Appearance > Theme Sync, and after a theme
 // change a notification offers to restart those apps. This service gives keys
 // of the user's own its IPC (README: Global Keybindings): each function runs
-// hyprchroma, or opens that Settings page.
+// kaizian-theme-sync, or opens that Settings page.
 Item {
   id: root
   visible: false
 
-  // hyprchroma and kaizian-settings are installed with Kaizian; started by
+  // kaizian-theme-sync and kaizian-settings are installed with Kaizian; started by
   // absolute path or from the system bin directories only, never from a PATH
   // the shell happened to inherit.
-  readonly property string hyprchroma: "/usr/bin/hyprchroma"
+  readonly property string kaizian-theme-sync: "/usr/bin/kaizian-theme-sync"
   readonly property string trustedPath: "/usr/bin:/usr/share/kaizian/bin"
   // Through env, not an execDetached environment: Qt 6.8 (Debian 13) cannot
   // convert that object ("Could not convert [object Object] to QVariantHash"),
@@ -22,7 +22,7 @@ Item {
   function trusted(command) { return ["/usr/bin/env", "PATH=" + root.trustedPath].concat(command) }
 
   function run(args) {
-    Quickshell.execDetached({ command: root.trusted([root.hyprchroma].concat(args)) })
+    Quickshell.execDetached({ command: root.trusted([root.kaizian-theme-sync].concat(args)) })
   }
   function openSettings() {
     Quickshell.execDetached({ command: root.trusted(["kaizian-settings", "themesync"]) })

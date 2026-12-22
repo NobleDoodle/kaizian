@@ -1,4 +1,4 @@
-"""lib/hyprchroma-dark-reader's snapshot: one format, and anything else is refused, never guessed."""
+"""lib/theme-sync-dark-reader's snapshot: one format, and anything else is refused, never guessed."""
 import json
 import tempfile
 import unittest
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from test_safe_io import LIB, load
 
-dark_reader = load("theme_sync_dark_reader", LIB / "hyprchroma-dark-reader")
+dark_reader = load("theme_sync_dark_reader", LIB / "theme-sync-dark-reader")
 
 
 class Snapshot(unittest.TestCase):
