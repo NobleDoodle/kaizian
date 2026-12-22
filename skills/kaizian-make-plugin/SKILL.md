@@ -226,5 +226,5 @@ Write for those versions:
   (`../kaizian/kaizian.md`).
 - A plugin with an `IpcHandler` can keep answering "Function not found" after its files
   change: `kaizian restart shell` after editing it.
-- Put a widget on Kaizian's bar (Buoybar) with `kaizian bar put <id> --section right`;
+- Put a widget on Kaizian's bar (`kaizian.bar`) with `kaizian bar put <id> --section right`;
   tuck it into Pocket by adding its id to Pocket's `members`.

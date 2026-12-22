@@ -329,7 +329,6 @@ ShellRoot {
       kaizianPath: shellRoot.kaizianPath
       barWidgetRegistry: shellRoot.barWidgetRegistry
       barConfig: shellRoot.barConfig
-      shell: shellRoot
       manifest: shellRoot.barManifestFor(shellRoot.defaultBarId)
     }
   }
@@ -567,18 +566,26 @@ ShellRoot {
     return true
   }
 
-  function pluginAppLibraryFor(cacheKey, pluginId) {
-    if (_pluginAppLibraryApis[cacheKey]) return _pluginAppLibraryApis[cacheKey]
-    var api = pluginAppLibraryApiComponent.createObject(null, {
+  // Every plugin looks icons up through the shell (iconSource). Menus and the
+  // dock also list, launch and remove applications.
+  function pluginAppLibraryFor(cacheKey, pluginId, listsApps) {
+    var cached = _pluginAppLibraryApis[cacheKey]
+    if (cached && cached.listsApps === !!listsApps) return cached
+    if (cached) _pluginAppLibraryApis = shell.cacheWithoutKey(_pluginAppLibraryApis, cacheKey, true)
+    var callbacks = {
       ownerPluginId: pluginId,
-      _entryName: function(entry) { return shell.appLibrary.entryName(entry) },
-      _entrySubtext: function(entry) { return shell.appLibrary.entrySubtext(entry) },
-      _sortedEntries: function(query) { return shell.appLibrary.sortedEntries(query) },
+      listsApps: !!listsApps,
       _iconSource: function(icon) { return shell.appLibrary.iconSource(icon) },
-      _refreshIcons: function() { shell.appLibrary.refreshIcons() },
-      _launch: function(desktopId, name) { shell.appLibrary.launch(desktopId, name) },
-      _remove: function(desktopId, name) { shell.appLibrary.remove(desktopId, name) }
-    })
+      _refreshIcons: function() { shell.appLibrary.refreshIcons() }
+    }
+    if (listsApps) {
+      callbacks._entryName = function(entry) { return shell.appLibrary.entryName(entry) }
+      callbacks._entrySubtext = function(entry) { return shell.appLibrary.entrySubtext(entry) }
+      callbacks._sortedEntries = function(query) { return shell.appLibrary.sortedEntries(query) }
+      callbacks._launch = function(desktopId, name) { shell.appLibrary.launch(desktopId, name) }
+      callbacks._remove = function(desktopId, name) { shell.appLibrary.remove(desktopId, name) }
+    }
+    var api = pluginAppLibraryApiComponent.createObject(null, callbacks)
     if (!api) return null
     var next = ({})
     for (var id in _pluginAppLibraryApis) next[id] = _pluginAppLibraryApis[id]
@@ -587,26 +594,12 @@ ShellRoot {
     return api
   }
 
-  // A copy of the active bar's per-screen thickness (screen name -> number),
-  // so a plugin holds no reference into the bar. A bar that reports none
-  // gives an empty map.
-  function detachedBarSizes(sizes) {
-    var copy = ({})
-    if (!Util.isPlainObject(sizes)) return copy
-    for (var name in sizes) {
-      var size = Number(sizes[name])
-      if (size > 0) copy[name] = size
-    }
-    return copy
-  }
-
   function pluginBarStateFor(cacheKey, pluginId) {
     if (_pluginBarStateApis[cacheKey]) return _pluginBarStateApis[cacheKey]
     var api = pluginBarStateApiComponent.createObject(null, { ownerPluginId: pluginId })
     if (!api) return null
     api.barHidden = Qt.binding(function() { return shell.bar ? shell.bar.barHidden === true : false })
     api.barSize = Qt.binding(function() { return shell.bar ? Math.max(0, shell.bar.barSize || 0) : 0 })
-    api.barSizes = Qt.binding(function() { return shell.bar ? shell.detachedBarSizes(shell.bar.screenBarSizes) : ({}) })
     api.fontFamily = Qt.binding(function() { return shell.bar ? String(shell.bar.fontFamily || "") : "" })
     api.position = Qt.binding(function() { return shell.bar ? String(shell.bar.position || "top") : "top" })
     var next = ({})
@@ -771,8 +764,8 @@ ShellRoot {
 
     var api = pluginShellApiComponent.createObject(null, {
       pluginId: key,
-      appLibrary: (shell.manifestHasKind(manifest, "menu") || key === "org.kaizian.dock")
-        ? shell.pluginAppLibraryFor(cacheKey, key) : null,
+      appLibrary: shell.pluginAppLibraryFor(cacheKey, key,
+        shell.manifestHasKind(manifest, "menu") || key === "org.kaizian.dock"),
       bar: shell.pluginBarStateFor(cacheKey, key),
       barConfig: shell.publicBarConfig(),
       idleConfig: shell.publicIdleConfigFor(manifest),
@@ -1058,6 +1051,22 @@ ShellRoot {
   // looking a service up by id re-evaluates once that service exists.
   readonly property var services: _services
 
+  // What a plugin's panel or overlay gets as `service`: its service, or for
+  // an authentication service the facade it offers (overlayApi), never the
+  // service itself.
+  function panelServiceFor(pluginId) {
+    var id = String(pluginId)
+    return AuthServiceStore.has(id) ? AuthServiceStore.overlayApi(id) : shell.serviceFor(id)
+  }
+
+  // A plugin's loaded panel or overlay is handed its service again once that
+  // is created, replaced or gone.
+  function refreshPanelService(pluginId) {
+    var loader = panelLoaders[String(pluginId)]
+    if (loader && loader.item && "service" in loader.item)
+      loader.item.service = shell.panelServiceFor(pluginId)
+  }
+
   function serviceFor(pluginId) {
     return _services[String(pluginId)] || null
   }
@@ -1164,11 +1173,13 @@ ShellRoot {
         // import retains their lifetime without adding a traversable property
         // or QObject parent back to the host shell.
         AuthServiceStore.put(key, inst)
+        shell.refreshPanelService(key)
       } else {
         var snext = ({})
         for (var sk in _services) snext[sk] = _services[sk]
         snext[key] = inst
         _services = snext
+        shell.refreshPanelService(key)
       }
     }
     if (comp.status === Component.Loading) {
@@ -1215,6 +1226,7 @@ ShellRoot {
         // A service that loses its trusted authentication capability can move
         // back to the ordinary service map only after the isolated copy dies.
         AuthServiceStore.destroy(id)
+        shell.refreshPanelService(id)
       }
       ensureService(id)
     }
@@ -1261,6 +1273,7 @@ ShellRoot {
       if (stillAuthenticationService && pluginRegistry.isEnabled(authenticationId)
           && shell.isAuthenticationService(authenticationManifest, authenticationId)) continue
       AuthServiceStore.destroy(authenticationId)
+      shell.refreshPanelService(authenticationId)
       if (authenticationId === shell._sessionLockPublisherId) {
         shell._sessionLockPublisherId = ""
         shell.sessionLocked = false
@@ -1294,6 +1307,7 @@ ShellRoot {
       var authenticationId = authenticationIds[ai]
       if (!serviceKeepLoaded(authenticationId))
         AuthServiceStore.destroy(authenticationId)
+      shell.refreshPanelService(authenticationId)
     }
   }
 
@@ -1582,7 +1596,7 @@ ShellRoot {
         if (loader && loader.item) {
           if ("shell" in loader.item) loader.item.shell = shell.pluginShellFor(next.manifest)
           if ("manifest" in loader.item) loader.item.manifest = shell.publicPluginManifest(next.manifest)
-          if ("service" in loader.item) loader.item.service = shell.serviceFor(row.pluginId)
+          if ("service" in loader.item) loader.item.service = shell.panelServiceFor(row.pluginId)
         }
         delete wanted[row.pluginId]
       } else {
@@ -1641,9 +1655,9 @@ ShellRoot {
           if ("barWidgetRegistry" in item) item.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(panelEntry.manifest)
           if ("pluginRegistry" in item) item.pluginRegistry = shell.pluginRegistryFor(panelEntry.manifest)
           // Plugins that pair a panel UI with a service entry read shared
-          // state off `service`. Hand them the matching singleton if one was
-          // loaded.
-          if ("service" in item) item.service = shell.serviceFor(panelEntry.pluginId)
+          // state off `service` (panelServiceFor), handed again whenever the
+          // service comes or goes.
+          if ("service" in item) item.service = shell.panelServiceFor(panelEntry.pluginId)
           shell.registerPanelLoader(panelEntry.pluginId, this)
         }
         onStatusChanged: {
@@ -2128,10 +2142,9 @@ ShellRoot {
     }
 
     // ping answers while the bar and wallpaper are still loading; a restart
-    // keeps its cover up until they are there to fade into. A bar plugin that
-    // doesn't say whether it has drawn counts as drawn.
+    // keeps its cover up until they are there to fade into.
     function desktopReady(): bool {
-      return shell.bootIntro.desktopReady && !shell.bootIntro.cover && (typeof shell.bar.drawn !== "function" || shell.bar.drawn())
+      return shell.bootIntro.desktopReady && !shell.bootIntro.cover
     }
 
     function applyTheme(colorsB64: string, shellB64: string): string {
@@ -2175,8 +2188,8 @@ ShellRoot {
 
     // Switches the bar background between clear and opaque.
     function toggleBarTransparency(): string {
-      if (shell.bar && typeof shell.bar.cycleBackground === "function") {
-        shell.bar.cycleBackground()
+      if (shell.bar && typeof shell.bar.toggleTransparency === "function") {
+        shell.bar.toggleTransparency()
         return "ok"
       }
       return "no-bar"
@@ -2277,12 +2290,6 @@ ShellRoot {
 
     function debugBarGeometry(): string {
       return JSON.stringify(shell.bar && shell.bar.debugBarGeometry ? shell.bar.debugBarGeometry() : [])
-    }
-
-    // The stretches of the bar that hold widgets, as the clear bar's text
-    // color check is handed them (Bar.widgetSpans).
-    function debugBarWidgetSpans(): string {
-      return shell.bar && shell.bar.widgetSpans ? shell.bar.widgetSpans() : ""
     }
 
     function summon(id: string, payloadJson: string): string {

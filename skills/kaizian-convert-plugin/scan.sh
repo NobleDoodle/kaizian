@@ -20,7 +20,7 @@ mapfile -t files < <(find "$dir" -type f \( -path '*/.git/*' -o -path '*/node_mo
     -type f -print | while read -r f; do grep -Iq . "$f" 2>/dev/null && printf '%s\n' "$f"; done)
 code_files=() qml_files=() shell_files=()
 for f in "${files[@]}"; do
-    if [[ $f == *.sh ]] || head -n1 "$f" 2>/dev/null | grep -qE '^#!.*\b(ba)?sh\b'; then shell_files+=("$f"); fi
+    if [[ $f == *.sh ]] || grep -qE '^#!.*\b(ba)?sh\b' < <(head -n1 "$f" 2>/dev/null); then shell_files+=("$f"); fi
     case $f in
         *.md | *.txt | */LICENSE* | */CHANGELOG*) ;;
         *) code_files+=("$f") ;;
@@ -45,7 +45,8 @@ for f in "${qml_files[@]}"; do
     grep -qE '\bDelegate(Chooser|Choice)\b' "$f" && ! grep -q '^import Qt.labs.qmlmodels' "$f" &&
         hit QT68 '^import QtQml\.Models' "$f"
 done
-hit QT68 '\b(var|let|const)[[:space:]]+native\b|\bnative\.(width|height|x|y)\b' "${qml_files[@]}" $(printf '%s\n' "${code_files[@]}" | grep '\.js$')
+js_files=(); for f in "${code_files[@]}"; do [[ $f != *.js ]] || js_files+=("$f"); done
+hit QT68 '\b(var|let|const)[[:space:]]+native\b|\bnative\.(width|height|x|y)\b' "${qml_files[@]}" "${js_files[@]}"
 
 # Hyprland newer than 0.55, and legacy hyprctl forms on a Lua config.
 hit HYPR 'hl\.dsp\.workspace\.change_id|workspace\.special_active|monitor\.reserved|disable_when_only|hl\.is_key_down|stableid:' "${code_files[@]}"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck shell=bash
+# shellcheck shell=bash disable=SC2034 # sets variables install.sh reads
 # Shared helpers for the installer (live ISO side) and the chroot stage.
 # Prompt and apt helpers adapted from KiziCat/debian_gaming (GPL-3.0).
 

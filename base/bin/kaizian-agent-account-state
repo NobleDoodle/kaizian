@@ -148,6 +148,22 @@ def read_json(path: Path) -> Any:
     return None
 
 
+# Every file written here holds or sits beside a login: readable by its owner
+# only, and replaced whole, so a reader never sees half of one. A dotfiles
+# symlink stays a symlink; its target is what's replaced.
+def write_private(path: Path, text: str, prefix: str = "") -> None:
+  path = path.resolve()
+  fd, tmp = tempfile.mkstemp(prefix=prefix or path.name + ".", dir=str(path.parent))
+  try:
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+      handle.write(text)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+  except BaseException:
+    Path(tmp).unlink(missing_ok=True)
+    raise
+
+
 def plan_label(tier: str, subscription: str) -> str:
   match = re.search(r"max_(\d+x)", tier or "", re.IGNORECASE)
   if match:
@@ -264,16 +280,7 @@ def save(provider: str, registry: dict[str, Any]) -> None:
   path = registry_path(provider)
   path.parent.mkdir(parents=True, exist_ok=True)
   os.chmod(path.parent, 0o700)
-  fd, tmp = tempfile.mkstemp(prefix=path.name + ".", dir=str(path.parent))
-  try:
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-      json.dump(registry, handle, indent=2)
-      handle.write("\n")
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, path)
-  except Exception:
-    Path(tmp).unlink(missing_ok=True)
-    raise
+  write_private(path, json.dumps(registry, indent=2) + "\n")
 
 
 # Every change is read-modify-write under one lock per provider, so the panel,
@@ -355,11 +362,7 @@ def carry_settings(provider: str, home: Path) -> None:
   for key in keys:
     if key in source and key not in data:
       data[key] = source[key]
-  fd, tmp = tempfile.mkstemp(prefix=path.name + ".", dir=str(path.parent))
-  with os.fdopen(fd, "w", encoding="utf-8") as handle:
-    json.dump(data, handle, indent=2)
-  os.chmod(tmp, 0o600)
-  os.replace(tmp, path)
+  write_private(path, json.dumps(data, indent=2))
 
 
 # A login in progress gets a scratch home beside the real ones. Its receipt
@@ -373,15 +376,7 @@ def process_start(pid: int) -> str:
 
 
 def write_receipt(home: Path, receipt: dict[str, Any]) -> None:
-  path = home / LOGIN_RECEIPT
-  fd, tmp = tempfile.mkstemp(prefix=LOGIN_RECEIPT, dir=str(home))
-  try:
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-      json.dump(receipt, handle)
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, path)
-  finally:
-    Path(tmp).unlink(missing_ok=True)
+  write_private(home / LOGIN_RECEIPT, json.dumps(receipt))
 
 
 def begin(provider: str, label: str = "", owner: int = 0) -> Path:
@@ -715,20 +710,6 @@ class LockDirs:
       except OSError:
         pass
     self.held = []
-
-
-def write_private(path: Path, text: str) -> None:
-  # A dotfiles symlink stays a symlink; its target is what's replaced.
-  path = path.resolve()
-  fd, tmp = tempfile.mkstemp(prefix=path.name + ".", dir=str(path.parent))
-  try:
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-      handle.write(text)
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, path)
-  except BaseException:
-    Path(tmp).unlink(missing_ok=True)
-    raise
 
 
 # Refuses an account file that exists but doesn't parse: ~/.claude.json holds

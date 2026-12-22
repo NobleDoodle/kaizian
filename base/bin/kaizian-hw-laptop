@@ -16,10 +16,9 @@ for state in "${acpi_states[@]}"; do
   [[ -e $state ]] && exit 0
 done
 
-# Without an ACPI lid (Apple Silicon, for one), any input device that reports a
-# lid switch (SW_LID, bit 0 of its switch capabilities, the last word of the
-# bitmap) counts. The switch's name varies: Apple's SMC input device carries
-# the same name on a Mac mini, where it reports no lid.
+# Without an ACPI lid, any input device that reports a lid switch (SW_LID, bit 0
+# of its switch capabilities, the last word of the bitmap) counts, whatever its
+# name.
 for switches in "${input_switches[@]}"; do
   [[ -r $switches ]] || continue
   read -r -a words <"$switches" || true

@@ -158,7 +158,7 @@ The image build runs the same per-user steps for the owner's account at install
 
 ## Migrations (`kaizian-migrate`)
 
-See [`migrations.md`](../agents/skills/migrations.md). Kaizian's migrations are
+See [`migrations.md`](migrations.md). Kaizian's migrations are
 `migrations/NNNN.sh`, run per user by `kaizian-migrate` (completion state in
 `~/.local/state/kaizian/migrations/`). `kaizian update` runs them after apt, in the update's
 terminal; `kaizian-migrate-notify.service` offers them at login to a user who did not run

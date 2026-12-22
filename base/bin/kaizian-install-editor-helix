@@ -16,13 +16,3 @@ if [[ ! -f ~/.config/helix/config.toml ]]; then
 theme = "kaizian"
 EOF
 fi
-
-# Ensure the symlink target exists for users whose current theme predates this template
-if [[ ! -e $HOME/.local/state/kaizian/current/theme/helix.toml ]]; then
-  kaizian-theme-refresh
-fi
-
-# Arch-based distros ship Helix as 'helix' rather than the upstream 'hx'.
-if ! grep -q '^alias hx="helix"' ~/.bashrc 2>/dev/null; then
-  echo 'alias hx="helix"' >>~/.bashrc
-fi

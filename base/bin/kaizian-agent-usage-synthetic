@@ -21,20 +21,22 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   HttpError,
   LimitsCache,
   Stats,
   base_record,
+  billed_by,
   cached_scan,
   data_home,
   emit,
   number,
   obj,
   open_json,
+  opencode_credential_key,
   opencode_db,
   pi_session_roots,
   read_json,
@@ -45,7 +47,6 @@ from collectors import (  # noqa: E402
   scan_pi_sessions,
   scan_routed,
   trusted_endpoint,
-  opencode_credential_key,
 )
 
 AGENT_ID = "synthetic"
@@ -87,8 +88,7 @@ def pi_agent_dirs():
 
 # pi, omp, and opencode name the provider alike. Exact match: opencode
 # provider ids are free-form.
-def billed_here(provider, model, entry):
-  return provider == PROVIDER
+billed_here = billed_by(PROVIDER)
 
 
 def run_local_scans(reuse=True):

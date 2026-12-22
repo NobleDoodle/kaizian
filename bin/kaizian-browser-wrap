@@ -2,9 +2,9 @@
 # kaizian-browser-wrap --all | <command> <flags-file>
 #
 # Kaizian keeps each Chromium browser's switches (Wayland, the bundled extensions, video
-# decoding) in ~/.config/<browser>-flags.conf, which Arch's launchers read. Debian's
-# packages ship launchers that don't (chromium reads /etc/chromium.d; Brave Origin reads
-# nothing), so the switches never reached the browser. This puts a small launcher in front
+# decoding) in ~/.config/<browser>-flags.conf. Debian's packages ship launchers that don't
+# read it (chromium reads /etc/chromium.d; Brave Origin reads nothing), so the switches
+# would never reach the browser. This puts a small launcher in front
 # of the browser's command that reads the file, through a dpkg diversion so upgrades keep
 # it. A launcher that already reads its file is left alone. Run as root; apt runs
 # --all after every transaction (/etc/apt/apt.conf.d/80kaizian-browser-wrap).
@@ -37,7 +37,7 @@ wrap() {
   cat >"$bin.tmp" <<EOF
 #!/bin/bash
 $MARK: $cmd with the switches in ~/.config/$flags (one or more per line, # comments),
-# as Arch's launcher reads them; Debian's doesn't. The browser itself is $real.
+# which Debian's launcher doesn't read. The browser itself is $real.
 conf=\${XDG_CONFIG_HOME:-\$HOME/.config}/$flags
 args=()
 if [[ -r \$conf ]]; then

@@ -2,9 +2,12 @@
 # Checks that every Debian package the image installs (packages/kaizian-desktop.list) and
 # every one the install catalog names (packages/kaizian-catalog.list) exists in its suite
 # (trixie, or trixie-backports), in a Debian 13 container.
-#   tests/check-packages.sh      (podman + sudo; prints MISSING lines, exit 1 if any)
+#   tests/check-packages.sh      (PODMAN: debs/lib.sh; prints MISSING lines, exit 1 if any)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+die() { echo "check-packages: $*" >&2; exit 1; }
+# shellcheck source=../debs/lib.sh
+. "$REPO/debs/lib.sh"
 MAP=("$REPO"/packages/kaizian-catalog.list)
 LIST=$REPO/packages/kaizian-desktop.list
 apt_pkgs=$({ awk '!/^#/ && $2 == "apt" { for (i = 3; i <= NF && $i !~ /^#/; i++) print $i }' "${MAP[@]}"
@@ -14,7 +17,7 @@ bp_pkgs=$({ awk '!/^#/ && $2 == "bp" { for (i = 3; i <= NF && $i !~ /^#/; i++) p
 # Mozilla's repository too, as the image adds it (chroot/desktop.sh): "firefox" comes from there.
 moz_repo=$(sed -n 's/^MOZ_REPO=//p' "$REPO/chroot/desktop.sh") moz_key=$(sed -n 's/^MOZ_KEY_URL=//p' "$REPO/chroot/desktop.sh")
 [[ -n $moz_repo && -n $moz_key ]] || { echo "check-packages: no MOZ_REPO/MOZ_KEY_URL in chroot/desktop.sh" >&2; exit 1; }
-sudo podman run --rm --memory=1g -e APT_PKGS="$apt_pkgs" -e BP_PKGS="$bp_pkgs" -e MOZ_REPO="$moz_repo" -e MOZ_KEY_URL="$moz_key" \
+"${podman[@]}" run --rm --memory=1g -e APT_PKGS="$apt_pkgs" -e BP_PKGS="$bp_pkgs" -e MOZ_REPO="$moz_repo" -e MOZ_KEY_URL="$moz_key" \
     docker.io/library/debian:trixie bash -c '
     sed -i "s/^Components: main$/Components: main contrib non-free non-free-firmware/" /etc/apt/sources.list.d/debian.sources
     echo "deb http://deb.debian.org/debian trixie-backports main contrib non-free non-free-firmware" > /etc/apt/sources.list.d/backports.list

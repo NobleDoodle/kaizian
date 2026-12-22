@@ -24,30 +24,6 @@ Item {
   property bool useFallback: false
   property real coverOpacity: 0
 
-  // Mirror plymouth 26.134's ply_guess_device_scale / get_device_scale (libply
-  // ply-utils.c) so the icon renders at the physical pixel size Plymouth picks.
-  function plymouthDeviceScale(width, height, mmWidth, mmHeight) {
-    return 1  // Kaizian: plymouthd runs at device scale 1 (plymouthd.conf)
-    if (!(width > 0) || !(height > 0) || !(mmWidth > 0) || !(mmHeight > 0)) return 1
-    if ((mmWidth === 160 && (mmHeight === 90 || mmHeight === 100)) ||
-        (mmWidth === 16 && (mmHeight === 9 || mmHeight === 10))) {
-      return 1
-    }
-
-    var dpiX = Math.floor((254 * width) / (10 * mmWidth + 10))
-    var dpiY = Math.floor((254 * height) / (10 * mmHeight + 10))
-    if (dpiX <= 96 || dpiY <= 96) {
-      var big = Math.max(width, height)
-      var small = Math.min(width, height)
-      if (big / small === 1.5) return (big > 1799 && small > 1199) ? 2 : 1
-      return (big > 2879 && small > 1619) ? 2 : 1
-    }
-
-    var diagInches = Math.sqrt(mmWidth * mmWidth + mmHeight * mmHeight) / 25.4
-    var dpi = Math.sqrt(width * width + height * height) / diagInches
-    return (dpi / (diagInches < 20.0 ? 135.0 : 110.0)) > 1.625 ? 2 : 1
-  }
-
   // Mirror default/plymouth/kaizian.script: native size unless the window is
   // larger than the 4K reference canvas, in which case scale up by the smallest
   // whole factor.
@@ -57,10 +33,10 @@ Item {
     var physW = info && info.width > 0 ? info.width : Math.round((screen ? screen.width : 0) * dpr)
     var physH = info && info.height > 0 ? info.height : Math.round((screen ? screen.height : 0) * dpr)
     var hyprScale = monitor && monitor.scale > 0 ? monitor.scale : dpr
-    var plyScale = plymouthDeviceScale(physW, physH, info ? (info.physicalWidth || 0) : 0, info ? (info.physicalHeight || 0) : 0)
-    var scale = Math.max((physW / plyScale) / referenceCanvasSize.width, (physH / plyScale) / referenceCanvasSize.height)
+    // Plymouth draws at device scale 1 (Kaizian's plymouthd.conf).
+    var scale = Math.max(physW / referenceCanvasSize.width, physH / referenceCanvasSize.height)
     var imgScale = scale <= 1 ? 1 : Math.ceil(scale)
-    return (imgScale * plyScale) / hyprScale
+    return imgScale / hyprScale
   }
 
   function show() {
@@ -100,7 +76,7 @@ Item {
   }
 
   // Full-screen transition rather than a repeated UI control; matches
-  // startup-cover.qml's 420 ms fade-out (agents/skills/motion.md).
+  // startup-cover.qml's 420 ms fade-out (docs/motion.md).
   NumberAnimation {
     id: fadeIn
     target: root

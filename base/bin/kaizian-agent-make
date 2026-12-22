@@ -1,16 +1,16 @@
 #!/bin/bash
 
 # kaizian:summary=Have an agent make a new theme, plugin, app, or game
-# kaizian:args=[--agent <id> | --provider <id> | --local-model <model>] <theme|plugin|app|game>
-# kaizian:examples=kaizian agent make theme | kaizian agent make --agent claude app | kaizian agent make --local-model qwen3.8-27b-gufo game
+# kaizian:args=[--agent <id> | --provider <id>] <theme|plugin|app|game>
+# kaizian:examples=kaizian agent make theme | kaizian agent make --agent claude app | kaizian agent make --provider fireworks game
 
 # A few ways into making Kaizian your own, shared by the agents panel's starter
-# tiles and the make icons on each of its lines. The task goes to the default agent, or to the agent, provider, or
-# local model named first.
+# tiles and the make icons on each of its lines. The task goes to the default
+# agent, or to the agent or provider named first.
 
 target=()
 case "${1:-}" in
---agent | --provider | --local-model)
+--agent | --provider)
   target=("$1" "${2:?$1 needs a value}")
   shift 2
   ;;
@@ -26,11 +26,9 @@ game)
   studio_args=()
   if (( ${#target[@]} == 0 )); then
     studio_args=(--new)
-  elif [[ ${target[0]} == "--local-model" ]]; then
-    studio_args=(--new --agent local --model "${target[1]}")
   elif [[ ${target[0]} == "--agent" ]]; then
     case "${target[1]}" in
-    agy | claude | codex | opencode | pi | local)
+    agy | claude | codex | opencode | pi)
       studio_args=(--new --agent "${target[1]}")
       ;;
     esac
@@ -42,7 +40,7 @@ game)
   fi
   ;;
 *)
-  echo "Usage: kaizian-agent-make [--agent <id> | --provider <id> | --local-model <model>] <theme|plugin|app|game>" >&2
+  echo "Usage: kaizian-agent-make [--agent <id> | --provider <id>] <theme|plugin|app|game>" >&2
   exit 1
   ;;
 esac
