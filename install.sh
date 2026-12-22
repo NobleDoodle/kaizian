@@ -95,11 +95,7 @@ part_of() { [[ $1 =~ [0-9]$ ]] && echo "${1}p$2" || echo "${1}$2"; }
 # --------------------------------------------------------------------------------------
 # 0. Checks + tools on the live system
 # --------------------------------------------------------------------------------------
-# TEST_HOST=1 (tests/vm-test.sh): installing into a VM disk from another machine; skips the UEFI
-# check and never writes that machine's firmware boot menu.
-if [[ -z ${TEST_HOST:-} ]]; then
-    [[ -d /sys/firmware/efi ]] || die "Booted in legacy BIOS mode. Boot the live ISO in UEFI mode."
-fi
+[[ -d /sys/firmware/efi ]] || die "Booted in legacy BIOS mode. Boot the live ISO in UEFI mode."
 [[ -r $ROOTFS_IMAGE ]] || die "No system image at $ROOTFS_IMAGE (set ROOTFS_IMAGE, or boot the Kaizian ISO)."
 for t in unsquashfs sgdisk partprobe cryptsetup mkfs.btrfs mkfs.vfat efibootmgr lspci openssl; do
     command -v "$t" >/dev/null || die "$t is missing on this live system"
@@ -130,7 +126,7 @@ if [[ -z ${KB_LAYOUT:-} ]]; then
     ui_screen 1 "Keyboard" "The layout for the disk password and the desktop."
     pick_keyboard
     # Type the rest of the answers (the password!) in that layout already.
-    if [[ -z ${TEST_HOST:-} && -w /etc/default/keyboard ]] && command -v setupcon >/dev/null; then
+    if [[ -w /etc/default/keyboard ]] && command -v setupcon >/dev/null; then
         sed -i -e "s/^XKBLAYOUT=.*/XKBLAYOUT=\"$KB_LAYOUT\"/" -e "s/^XKBVARIANT=.*/XKBVARIANT=\"$KB_VARIANT\"/" /etc/default/keyboard
         setupcon -k --force </dev/tty >/dev/null 2>&1 || true
     fi
@@ -323,10 +319,9 @@ tar -C "$SCRIPT_DIR" --exclude=.git --exclude=tests -cf - . | tar -C "$TARGET/op
 USER_HASH=$(printf '%s' "$USERPASS" | openssl passwd -6 -stdin)
 unset USERPASS
 ESP_PARTNUM=1
-TEST_HOST=${TEST_HOST:-}
 umask 077
 for v in TARGET_HOSTNAME USERNAME USER_HASH FULL_NAME EMAIL TIMEZONE LOCALE KB_LAYOUT KB_VARIANT \
-         MAPPER LUKS_UUID ROOT_UUID ESP_UUID DISK ESP_PARTNUM TEST_HOST \
+         MAPPER LUKS_UUID ROOT_UUID ESP_UUID DISK ESP_PARTNUM \
          HW_CPU_VENDOR HW_GPU_AMD HW_GPU_INTEL HW_GPU_NVIDIA HW_VM; do
     printf '%s=%q\n' "$v" "${!v}"
 done > "$TARGET/etc/kaizian-install.env"

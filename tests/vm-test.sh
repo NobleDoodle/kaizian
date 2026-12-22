@@ -1,33 +1,29 @@
 #!/usr/bin/env bash
-# End-to-end test of install.sh without a live ISO:
-#   1. install into a qcow2 disk attached through qemu-nbd (TEST_HOST=1)
-#   2. boot that disk under QEMU + OVMF, type the disk password at Plymouth
-#      through the QEMU monitor, and save screenshots of each stage.
+# The ISO check: installs an ISO into a blank VM disk and boots it, under QEMU + OVMF.
+# It boots the ISO, types the installer's answers through the QEMU monitor, waits for the
+# install (serial console), then boots the disk, types the disk password at Plymouth and
+# saves screenshots of each stage. Changes to the installed desktop are checked by hand on
+# real hardware instead (tests/live-apply.sh, tests/walk/).
 #
-# Run as root on a Debian/Ubuntu machine with KVM and enough free memory for a
-# 4 GiB VM. NEVER on a machine whose own root is /dev/mapper/kaizian-test.
+# Run as root on a Debian/Ubuntu machine with KVM and enough free memory for a 4 GiB VM.
 #
-#   sudo tests/vm-test.sh [workdir]        default workdir: /var/tmp/kaizian-test
-#   sudo tests/vm-test.sh --boot-only [workdir]
-#   sudo tests/vm-test.sh --iso out/kaizian-YYYYMMDD.iso [workdir]
+#   sudo tests/vm-test.sh --iso out/kaizian-YYYYMMDD.iso [workdir]   default workdir: /var/tmp/kaizian-test
 #   sudo tests/vm-test.sh --look out/kaizian-YYYYMMDD.iso [workdir]
 #        the installer's look only: GRUB menu and every question screen (plus one
 #        error), stopping at "Type YES" without installing anything.
-#        boots the ISO on a blank disk, types the answers through the QEMU
-#        monitor, waits for the install (serial console), then boots the disk.
+#   sudo tests/vm-test.sh --boot-only [workdir]     boot the disk an earlier run installed
 #
 # Answers are fixed test values; the password is "kaizian".
 set -Eeuo pipefail
 
-HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BOOT_ONLY=no ISO=""
 [[ ${1:-} == --boot-only ]] && { BOOT_ONLY=yes; shift; }
 LOOK=no
 if [[ ${1:-} == --iso ]]; then ISO=$(realpath "$2"); shift 2; fi
 if [[ ${1:-} == --look ]]; then ISO=$(realpath "$2"); LOOK=yes; shift 2; fi
+[[ -n $ISO || $BOOT_ONLY == yes ]] || { sed -n '10,14p' "$0" >&2; exit 2; }
 WORK=${1:-/var/tmp/kaizian-test}
 DISK_IMG=$WORK/disk.qcow2
-NBD=${NBD:-/dev/nbd0}
 VM_MEM=${VM_MEM:-4096}
 PASS=kaizian
 
@@ -37,7 +33,7 @@ rm -f "$WORK"/shots/*.ppm   # never mistake an older run's screenshot for this o
 
 need() { command -v "$1" >/dev/null || { echo "missing: $1 (apt install $2)" >&2; exit 1; }; }
 need qemu-system-x86_64 qemu-system-x86
-need qemu-nbd qemu-utils
+need qemu-img qemu-utils
 first_file() { local f; for f in "$@"; do [[ -f $f ]] && { echo "$f"; return 0; }; done; return 0; }
 OVMF_CODE=$(first_file /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd /usr/share/edk2/x64/OVMF_CODE.4m.fd)
 OVMF_VARS=$(first_file /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd /usr/share/edk2/x64/OVMF_VARS.4m.fd)
@@ -154,28 +150,6 @@ if [[ -n $ISO ]]; then
     sleep 5; kill "$QEMU_PID" 2>/dev/null || true; wait "$QEMU_PID" 2>/dev/null || true
     trap - EXIT
     BOOT_ONLY=yes
-fi
-
-# ---- 1b. install through qemu-nbd (never after an ISO run, even one that broke) -----------
-if [[ -z $ISO && $BOOT_ONLY == no ]]; then
-    rm -f "$DISK_IMG"
-    qemu-img create -f qcow2 "$DISK_IMG" 40G >/dev/null
-    modprobe nbd max_part=8
-    qemu-nbd --disconnect "$NBD" >/dev/null 2>&1 || true
-    qemu-nbd --connect="$NBD" "$DISK_IMG"
-    trap 'qemu-nbd --disconnect "$NBD" >/dev/null 2>&1 || true' EXIT
-    udevadm settle
-
-    TEST_HOST=1 ASSUME_YES=1 DISK=$NBD MAPPER=kaizian-test TARGET=$WORK/target \
-    ROOTFS_IMAGE=${ROOTFS_IMAGE:-$HERE/out/rootfs.squashfs} \
-    USERNAME=tester USERPASS=$PASS FULL_NAME="Test Owner" EMAIL=tester@example.invalid \
-    TARGET_HOSTNAME=kaizian-vm TIMEZONE=America/Chicago KB_LAYOUT=us \
-        unshare --mount --propagation private "$HERE/install.sh" 2>&1 | tee "$WORK/install.log"
-    # (private mount namespace: the target's mounts must never propagate into
-    #  system services' namespaces, where PrivateTmp would hide them from cleanup)
-    [[ ${PIPESTATUS[0]} -eq 0 ]] || { echo "install.sh failed, see $WORK/install.log" >&2; exit 1; }
-
-    qemu-nbd --disconnect "$NBD"; trap - EXIT
 fi
 
 # ---- 2. boot -----------------------------------------------------------------------------

@@ -144,7 +144,6 @@ EOF
 #    (installed last so the install itself doesn't fill the snapshot list)
 # =====================================================================================
 log "Registering Kaizian in the UEFI boot menu..."
-[[ -n ${TEST_HOST:-} ]] && info "test host: firmware boot menu left alone (the VM uses EFI/BOOT/BOOTX64.EFI)" ||
 efibootmgr --create --disk "$DISK" --part "$ESP_PARTNUM" --label "Kaizian" \
     --loader '\EFI\limine\BOOTX64.EFI' >/dev/null 2>&1 \
     || warn "efibootmgr failed; the firmware still finds the fallback EFI/BOOT/BOOTX64.EFI"

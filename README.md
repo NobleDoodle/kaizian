@@ -87,12 +87,19 @@ Boot the ISO in UEFI mode. It signs in on its own, helps connect to Wi-Fi if nee
 
 ## Test
 
-On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about 5 GB free memory):
+The ISO check, on a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about 5 GB free memory):
 
 ```bash
 tests/vm-test.sh --iso out/kaizian-YYYYMMDD.iso   # boot the ISO, answer, install, unlock, screenshots
-tests/vm-test.sh                                  # install from this checkout through qemu-nbd
-tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, offline install test, as a background unit
+tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, then the ISO check, as a background unit
+```
+
+Changes to the desktop are checked by hand on real hardware: install the ISO on a spare machine,
+then `KAIZIAN_LIVE=user@host tests/live-apply.sh <stage>` copies this checkout there and applies
+it (a Snapper snapshot first), and [tests/walk/](tests/walk/README.md) walks every menu row and
+Settings page.
+
+```bash
 tests/check-packages.sh                           # every mapped Debian name exists
 tests/extras-smoke.sh                             # the extras start on a clean Debian 13
 tests/pkg-layer.sh                                # package layer on apt, mise agents

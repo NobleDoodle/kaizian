@@ -1,32 +1,31 @@
-# The 2G walk
+# The walk
 
-Every System Menu row and Settings page, on a fresh install of the current tree in a
-throwaway VM. Never on a real desktop: `run.sh` runs every safe menu action and restores
-the account's settings between them.
+Every System Menu row and Settings page, on a test machine: a fresh install of the ISO on
+real hardware, not a desktop someone uses. `run.sh` runs every safe menu action and restores
+the account's settings between them; `settings-walk.py` drives every Settings control and
+puts each back. Changes that outlive a restore are skipped and walked by hand.
 
 ## Automated part
 
-1. Build the ISO from the commit under test and install it in the throwaway VM
-   (`tests/vbox-test.sh install`, then sign in once).
-2. On the server, serve the tree and the start scripts (`git archive` as
-   `kaizian-walk.tgz`, with `walk.sh` and `settings-walk.sh`, on 127.0.0.1:8765) and start
-   the receiver: `tests/walk/receive.py /var/tmp/kz-walk` (port 8766). The VM reaches both
-   as 10.0.2.2 (`vbox-test.sh install` turns that on).
-3. In the VM, on a console logged in as the desktop user (Ctrl+Alt+F2), with the desktop
-   session running on the first:
-   - the menu walk: `curl -fsS http://10.0.2.2:8765/walk.sh | bash`
-   - the Settings walk: `curl -fsS http://10.0.2.2:8765/settings-walk.sh | bash`
+1. Install the ISO from the commit under test on the test machine, sign in once, and copy
+   the tree there: `KAIZIAN_LIVE=user@host tests/live-apply.sh` (or apply the stages you
+   changed: see `tests/live-target.sh`). Snapper takes a snapshot before every stage.
+2. Back up `~/.config` and `~/.local/state/kaizian` there, to a folder of the account's own.
+3. On the test machine, as the desktop user (its console or SSH):
+   - the menu walk: `bash ~/kaizian/tests/walk/walk.sh`
+   - the Settings walk: `bash ~/kaizian/tests/walk/settings-walk.sh` (needs ydotoold:
+     `systemctl --user start ydotool`)
 
-   Each runs detached in the session's environment and uploads its results when done.
-   Reset the VM to its fresh install between the two (`vbox-test.sh reset`).
+   Each runs detached in the session's environment. Put the backup back after each.
 
-`inventory.py` sorts the 487 menu rows: `conditions` evaluates every `when`, `checked` and
+`inventory.py` sorts the menu rows: `conditions` evaluates every `when`, `checked` and
 `disabled` (a missing command or a syntax error is a bug even when the row looks right);
-`actions` runs the 241 action, toggle and launch rows (never one that ends, locks or suspends the session) with a screenshot each; `settings`
-opens the 42 Settings pages. `settings-walk.py` drives every control on them with a real
-pointer and keyboard (its docstring says what it checks); the Displays page stays by hand. Results: `results.tsv`, one line per check, verdict `ok`,
-`WARN` (new journal errors), `HANG` (still running after the timeout; often a window that
-stays, so check the shot) or `FAIL`.
+`actions` runs the action, toggle and launch rows (never one that ends, locks or suspends
+the session) with a screenshot each; `settings` opens the Settings pages. `settings-walk.py`
+drives every control on them with a real pointer and keyboard (its docstring says what it
+checks); the Displays page stays by hand. Results: `results.tsv` in `~/walk` and
+`~/settings-walk`, one line per check, verdict `ok`, `WARN` (new journal errors), `HANG`
+(still running after the timeout; often a window that stays, so check the shot) or `FAIL`.
 
 ## On a desktop whose session is locked or in use
 
@@ -43,9 +42,9 @@ names controls the walk must not touch. Results land in `~/settings-walk` as abo
 What the script cannot judge or must not run:
 
 - the screenshots: does each panel, page and app look right, in the current theme;
-- the 8 power rows (lock, screensaver, suspend, hibernate, log out, reboot, firmware, shut down);
-- the 80 install and 69 remove rows: a sample of each kind (apt, backports, vendor repo,
-  release file, agent, web app) per run, then remove it again;
-- the 5 provider submenus and the 84 submenus: open each and see it fill;
-- anything that needs hardware the VM lacks (Wi-Fi, Bluetooth, fingerprint, brightness,
-  battery, a second display), which moves to the bare-metal install.
+- the power rows (lock, screensaver, suspend, hibernate, log out, reboot, firmware, shut down);
+- the rows `run.sh` skips on hardware (`hardware_skip`: updates, restores, the radios, DNS,
+  the display scale, ...);
+- the install and remove rows: a sample of each kind (apt, backports, vendor repo, release
+  file, agent, web app) per run, then remove it again;
+- the provider submenus and the other submenus: open each and see it fill.
