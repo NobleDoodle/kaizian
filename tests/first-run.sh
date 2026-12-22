@@ -11,7 +11,7 @@ failures=0
 ok() { echo "ok    $1"; }
 fail() { echo "FAIL  $1" >&2; [[ -z ${2:-} ]] || printf '      %s\n' "$2" >&2; failures=$((failures + 1)); }
 check() { if eval "$2"; then ok "$1"; else fail "$1" "${3:-}"; fi; } # <what> <test> [detail]
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -t kz-first-run.XXXXXX); trap 'rm -rf "$work"' EXIT
 
 tools=$work/tools
 mkdir -p "$tools"

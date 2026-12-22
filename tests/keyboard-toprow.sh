@@ -10,7 +10,7 @@ is() { # <what> <expected> <actual>
   if [[ $2 == "$3" ]]; then echo "ok    $1"
   else echo "FAIL  $1" >&2; echo "      expected: $2" >&2; echo "      got:      $3" >&2; failures=$((failures + 1)); fi
 }
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -t kz-keyboard-toprow.XXXXXX); trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$work/bin"
 printf '#!/bin/bash\nexec "$@"\n' >"$work/bin/sudo"

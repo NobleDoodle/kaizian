@@ -10,7 +10,7 @@ is() { # <what> <expected> <actual>
   if [[ $2 == "$3" ]]; then echo "ok    $1"
   else echo "FAIL  $1" >&2; printf '      expected: %q\n      got:      %q\n' "$2" "$3" >&2; failures=$((failures + 1)); fi
 }
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -t kz-kaizian-lib.XXXXXX); trap 'rm -rf "$work"' EXIT
 
 # Sourcing defines functions only: no options change, nothing runs.
 before=$(set +o; shopt -p)
