@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs ShellCheck at error severity over every shell script Kaizian ships or builds with: tracked
+# Runs ShellCheck at warning severity over every shell script Kaizian ships or builds with: tracked
 # files named *.sh or starting with a bash/sh shebang, outside previews/, themes/, docs/ and out/.
 # Templates (*.in) are left out: they are shell only after their placeholders are filled in.
 # Sourced libraries without a shebang are read as bash (.shellcheckrc). Exits 1 on any finding.
@@ -23,5 +23,5 @@ else
     run=("$engine" run --rm -v "$PWD":/mnt:ro -w /mnt docker.io/koalaman/shellcheck:v0.12.0)
 fi
 echo "ShellCheck: ${#files[@]} scripts"
-"${run[@]}" -S error -f gcc "${files[@]}"
-echo "ok: no errors"
+"${run[@]}" -S warning -f gcc "${files[@]}"
+echo "ok: no warnings"

@@ -80,7 +80,7 @@ fi
 # staging while it does; it selects whichever palette is current at that time.
 flock -u "$theme_lock"
 if (( activate == 1 )); then
-  if ! HERDR_APP_HOME="$app_home" herdr-app do app.theme --name kaizian; then
+  if ! HERDR_APP_HOME="$app_home" herdr-app 'do' app.theme --name kaizian; then
     echo "Kaizian was published. Open Herdr and rerun with --activate to select it." >&2
     exit 1
   fi

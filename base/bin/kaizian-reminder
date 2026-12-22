@@ -50,7 +50,8 @@ show_reminders() {
   local timer next remaining reminder reminder_minutes body=""
   local reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/kaizian-reminders"
   local reminder_message=""
-  local now=$(date +%s)
+  local now
+  now=$(date +%s)
 
   while IFS=$'\t' read -r timer next; do
     remaining=$((next - now))
@@ -74,7 +75,8 @@ show_reminders() {
 show_json() {
   local timer next remaining reminder reminder_minutes unit reminder_message label item_json reminders_json="[]"
   local reminder_dir="${XDG_RUNTIME_DIR:-/tmp}/kaizian-reminders"
-  local now=$(date +%s)
+  local now
+  now=$(date +%s)
   local count=0
   local tooltip
   tooltip=$(kaizian-i18n reminder.setTooltip)

@@ -40,6 +40,7 @@ targets=$(list_targets)
 
 theme=$(cat "$HOME/.local/state/kaizian/current/theme.name" 2>/dev/null)
 control_dir="$XDG_RUNTIME_DIR/kaizian-theme-sync"
+# shellcheck disable=SC2174  # only this folder needs to be private
 mkdir -m 700 -p "$control_dir"
 
 # Runs on the remote machine under a login shell, so KAIZIAN_PATH and PATH are set there.

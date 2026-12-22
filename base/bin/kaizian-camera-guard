@@ -27,7 +27,7 @@ if [[ ${1-} == "--needed" ]]; then
   exit 0
 fi
 
-RELAY= INUSE=0
+RELAY='' INUSE=0
 read_relay() {
   RELAY=
   if [[ -r $procs ]]; then

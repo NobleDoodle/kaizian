@@ -144,7 +144,7 @@ hermes_holders check
 # with no way to restart it cleanly.
 for unit_file in "$unit_dir"/hermes-gateway*.service; do
   [[ -f $unit_file ]] || continue
-  grep '^ExecStart=' "$unit_file" | grep -qF "$HOME/.hermes/hermes-agent/" || continue
+  grep -qF "$HOME/.hermes/hermes-agent/" < <(grep '^ExecStart=' "$unit_file") || continue
   unit=${unit_file##*/}
   if systemctl --user disable --now "$unit" 2>/dev/null || unit_stopped "$unit"; then
     # .bak is what `gateway install --force` leaves behind when it rewrites a
