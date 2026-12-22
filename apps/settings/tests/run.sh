@@ -783,6 +783,11 @@ fi
 cp "$mc/hypr/looknfeel.lua" "$T/looknfeel.migrated"; mig
 is "run again: nothing changes" "0 same" "$? $(cmp -s "$mc/hypr/looknfeel.lua" "$T/looknfeel.migrated" && echo same)"
 
+echo "== Theme Sync: GTK and the rest; no Qt/KDE framework"
+for t in qt-kde kde; do
+  om themesync framework "$t" on >/dev/null 2>&1; is "framework $t is refused" 2 "$?"
+done
+
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do
   # shellcheck disable=SC2086
