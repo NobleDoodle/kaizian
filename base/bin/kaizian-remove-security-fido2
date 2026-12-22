@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# kaizian:summary=Remove FIDO2 authentication from sudo and polkit
+# kaizian:summary=Remove FIDO2 authentication from sudo, polkit, sign-in and the lock screen
 # kaizian:requires-sudo=true
 
 set -e
@@ -16,8 +16,20 @@ remove_pam_config() {
   fi
 }
 
+# remove_lock_pam <target>: the lock screen's service, when kaizian-setup-security-fido2 wrote it.
+remove_lock_pam() {
+  local target=$1
+  [[ -f $target && ! -L $target ]] || return 0
+  if grep -qF "Written by kaizian-setup-security-fido2" "$target"; then
+    sudo rm -f -- "$target"
+  else
+    echo "$target was written by hand, so it was left alone." >&2
+  fi
+}
+
 echo -e "\e[32mRemoving FIDO2 device from authentication.\n\e[0m"
 
+remove_lock_pam /etc/pam.d/kaizian-lock-fido2
 remove_pam_config
 
 authdir=/etc/fido2
