@@ -125,6 +125,7 @@ Item {
 
   ZoneOffer {
     id: zoneOffer
+    shell: root.shell
   }
 
   IpcHandler {
