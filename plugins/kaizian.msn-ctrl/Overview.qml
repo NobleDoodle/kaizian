@@ -43,7 +43,7 @@ Item {
   // The settings panel behind the rail's gear (or S): bar indicator style
   // and visibility, saved by the service for every bar.
   property bool settingsOpen: false
-  readonly property var omissionSettings: spaceService && spaceService.settingsLoaded
+  readonly property var spaceSettings: spaceService && spaceService.settingsLoaded
     ? spaceService.settings : WindowModel.normalizedSettings({})
   readonly property var barStyleTitles: ({
     numbers: "Numbers", dots: "Dots", pills: "Pills", lines: "Lines"
@@ -157,7 +157,7 @@ Item {
   // with them, as the real ones would.
   readonly property real hyprRounding: Math.max(0, Number(root.hyprDeco.rounding) || 0)
     * root.hyprDeco.power / 2
-  // The open/close motion, 20% faster than upstream's 240 ms in / 160 ms out.
+  // The open/close motion: 192 ms in, 128 ms out.
   // Style.duration: 0 with animations off (Settings > Effects, or the menu's
   // Animations Off), so the overview opens and closes at once.
   readonly property int openDuration: Style.duration(192)
@@ -199,7 +199,7 @@ Item {
     var list = root.pendingFocus
     root.pendingFocus = []
     if (root.opened) return
-    for (var i = 0; i < list.length; i++) Hyprland.dispatch(list[i])
+    for (let i = 0; i < list.length; i++) Hyprland.dispatch(list[i])
   }
 
   Timer {
@@ -243,8 +243,8 @@ Item {
       || workAreaWallpaper.status === Image.Error)
   readonly property bool stageCaptured: {
     var windows = root.windows
-    for (var i = 0; i < windowRepeater.count; i++) {
-      var item = windowRepeater.itemAt(i)
+    for (let i = 0; i < windowRepeater.count; i++) {
+      let item = windowRepeater.itemAt(i)
       if (item && item.waiting) return false
     }
     return true
@@ -329,10 +329,10 @@ Item {
     // Where the cards stand now, once the overview is up: rows laid out again
     // keep their order, so no two cards cross over to swap sides.
     var standing = []
-    for (var i = 0; i < windows.length; i++) {
+    for (let i = 0; i < windows.length; i++) {
       toplevels.push(windows[i].toplevel)
       rects.push(root.stageRect(root.realRect(windows[i].toplevel)))
-      var standingKey = String(windows[i].address || "")
+      let standingKey = String(windows[i].address || "")
       standing.push(root.stageReady && standingKey ? (root.cardPlaces[standingKey] || null) : null)
     }
     var floating = WindowModel.isFloatingSpace(toplevels)
@@ -347,8 +347,8 @@ Item {
       orderRects: standing
     })
     var byAddress = ({})
-    for (var j = 0; j < windows.length; j++) {
-      var key = String(windows[j].address || "")
+    for (let j = 0; j < windows.length; j++) {
+      let key = String(windows[j].address || "")
       if (key && layout.rects[j]) byAddress[key] = layout.rects[j]
     }
     return {
@@ -359,7 +359,6 @@ Item {
       byAddress: byAddress
     }
   }
-  readonly property bool floatingSpace: root.fanLayout.floating
 
   // Where a window's card stands once the overview is up.
   function targetRectFor(window) {
@@ -373,7 +372,7 @@ Item {
 
   function targetRects() {
     var rects = []
-    for (var i = 0; i < root.windows.length; i++) rects.push(root.targetRectFor(root.windows[i]))
+    for (let i = 0; i < root.windows.length; i++) rects.push(root.targetRectFor(root.windows[i]))
     return rects
   }
 
@@ -418,11 +417,11 @@ Item {
       inactiveGradient: root.hyprDeco.inactiveGradient
     }
     var chunks = String(text || "").split(/\n\s*\n/)
-    for (var i = 0; i < chunks.length; i++) {
-      var entry = null
+    for (let i = 0; i < chunks.length; i++) {
+      let entry = null
       try { entry = JSON.parse(chunks[i]) } catch (_error) { continue }
       if (!entry) continue
-      var value = entry.gradient !== undefined ? entry.gradient
+      let value = entry.gradient !== undefined ? entry.gradient
         : entry.str !== undefined ? entry.str
         : entry.float !== undefined ? entry.float : entry.int
       if (entry.option === "general:border_size" && isFinite(Number(value)))
@@ -453,7 +452,7 @@ Item {
 
   function applyHyprAnimations(text) {
     try {
-      var parsed = JSON.parse(String(text || ""))
+      let parsed = JSON.parse(String(text || ""))
       if (Array.isArray(parsed)) root.hyprAnimations = parsed
     } catch (_error) { }
   }
@@ -487,7 +486,7 @@ Item {
       // the old window or space is on screen for under a frame instead of the
       // ~40 ms a timer needs. The timer stays as a fallback.
       else if (String(event.name) === "closelayer"
-          && String(event.data) === "omission")
+          && String(event.data) === "kaizian-workspaces")
         root.runPendingFocus()
     }
   }
@@ -577,7 +576,7 @@ Item {
 
   function monitorScreen(name) {
     var screens = Quickshell.screens || []
-    for (var i = 0; i < screens.length; i++) {
+    for (let i = 0; i < screens.length; i++) {
       if (String(screens[i].name || "") === String(name || "")) return screens[i]
     }
     return screens.length > 0 ? screens[0] : null
@@ -585,7 +584,7 @@ Item {
 
   function monitorById(monitorId) {
     var monitors = Hyprland.monitors.values
-    for (var i = 0; i < monitors.length; i++) {
+    for (let i = 0; i < monitors.length; i++) {
       if (Number(monitors[i].id) === Number(monitorId)) return monitors[i]
     }
     return null
@@ -607,7 +606,7 @@ Item {
     var kind = String(record.kind)
     var source = String(record.source)
     if (kind !== "image" && kind !== "video" && kind !== "none") return null
-    if (source !== "mpvpaper" && source !== "state" && source !== "none") return null
+    if (source !== "state" && source !== "none") return null
     if (kind === "none") {
       if (path !== "" || source !== "none") return null
     } else if (!path || path.charAt(0) !== "/" || path.indexOf("\u0000") !== -1
@@ -637,13 +636,9 @@ Item {
 
   function refreshBackgroundSource() {
     if (!root.opened || root.closing || !root.backgroundResolverPath
-        || !root.targetMonitorName || backgroundSourceProcess.running) return
+        || backgroundSourceProcess.running) return
     backgroundSourceProcess.requestGeneration = root.backgroundRequestGeneration
-    backgroundSourceProcess.requestedMonitor = root.targetMonitorName
-    backgroundSourceProcess.command = root.trusted([
-      root.backgroundResolverPath,
-      root.targetMonitorName
-    ])
+    backgroundSourceProcess.command = root.trusted([root.backgroundResolverPath])
     backgroundSourceProcess.running = true
   }
 
@@ -710,7 +705,7 @@ Item {
 
   function sameWindows(current, next) {
     if (!current || current.length !== next.length) return false
-    for (var i = 0; i < next.length; i++) {
+    for (let i = 0; i < next.length; i++) {
       if (current[i].toplevel !== next[i].toplevel
           || current[i].address !== next[i].address
           || current[i].iconSource !== next[i].iconSource
@@ -726,7 +721,7 @@ Item {
     root.totalWindowCount = captureModel.totalCount
     var handles = captureModel.items
     var nextWindows = []
-    for (var i = 0; i < handles.length; i++) nextWindows.push(root.decorate(handles[i]))
+    for (let i = 0; i < handles.length; i++) nextWindows.push(root.decorate(handles[i]))
 
     // Rebuilding the cards drops their captures, and a fresh card shows its
     // app icon until the first frame lands, so a refresh that finds the same
@@ -736,7 +731,7 @@ Item {
     var wantedAddress = String(preferredAddress || "")
     var nextIndex = -1
 
-    for (var j = 0; j < nextWindows.length; j++) {
+    for (let j = 0; j < nextWindows.length; j++) {
       if (wantedAddress && nextWindows[j].address === wantedAddress) {
         nextIndex = j
         break
@@ -883,7 +878,7 @@ Item {
     root.finishStageSwitch()
     var openIds = []
     var open = Hyprland.workspaces.values
-    for (var i = 0; i < open.length; i++) if (open[i]) openIds.push(open[i].id)
+    for (let i = 0; i < open.length; i++) if (open[i]) openIds.push(open[i].id)
     root.switchLeft = WindowModel.workspaceSlideLeft(nextId, root.selectedWorkspaceId,
       openIds, root.hyprDeco.wraparound)
     root.selectedWorkspaceId = nextId
@@ -1104,7 +1099,7 @@ Item {
     if (removedId <= 0 || neighbor <= 0) return
 
     var nextManaged = []
-    for (var i = 0; i < root.managedWorkspaceIds.length; i++) {
+    for (let i = 0; i < root.managedWorkspaceIds.length; i++) {
       if (root.managedWorkspaceIds[i] !== removedId)
         nextManaged.push(root.managedWorkspaceIds[i])
     }
@@ -1117,7 +1112,7 @@ Item {
     ]
     var handles = WindowModel.visibleToplevels(
       Hyprland.toplevels.values, removedId, root.targetMonitorId)
-    for (var j = 0; j < handles.length; j++) {
+    for (let j = 0; j < handles.length; j++) {
       lua.push('hl.dispatch(hl.dsp.window.move({ window = ' + root.windowSelector(handles[j])
         + ', workspace = ' + root.workspaceSelector(neighbor) + ', follow = false }))')
     }
@@ -1133,7 +1128,7 @@ Item {
     if (!desiredIds) return
 
     var maxId = 0
-    for (var i = 0; i < currentIds.length; i++)
+    for (let i = 0; i < currentIds.length; i++)
       maxId = Math.max(maxId, Math.floor(Number(currentIds[i]) || 0))
 
     var actualIds = WindowModel.workspaceIds(
@@ -1141,8 +1136,8 @@ Item {
     var moves = WindowModel.reassignPlan(
       currentIds, desiredIds, 1000 + maxId, actualIds)
     if (moves.length > 0) {
-      var lua = []
-      for (var j = 0; j < moves.length; j++) {
+      let lua = []
+      for (let j = 0; j < moves.length; j++) {
         lua.push('hl.dispatch(hl.dsp.workspace.change_id({ workspace = '
           + root.workspaceSelector(moves[j].workspace) + ', id = '
           + Math.floor(moves[j].id) + ' }))')
@@ -1272,7 +1267,7 @@ Item {
   // While the panel is open it owns the keyboard: nothing reaches the stage.
   function handleSettingsKey(event) {
     var key = event.key
-    var style = root.omissionSettings.barStyle
+    var style = root.spaceSettings.barStyle
     var number = root.workspaceNumberForKey(key)
     if (key === Qt.Key_Escape || key === Qt.Key_S || key === Qt.Key_Q)
       root.settingsOpen = false
@@ -1283,9 +1278,9 @@ Item {
         || key === Qt.Key_J || key === Qt.Key_Tab)
       root.setBarStyle(WindowModel.nextBarStyle(style, 1))
     else if (key === Qt.Key_M)
-      root.setBarSpacesMode(WindowModel.nextBarSpacesMode(root.omissionSettings.barSpacesMode, 1))
+      root.setBarSpacesMode(WindowModel.nextBarSpacesMode(root.spaceSettings.barSpacesMode, 1))
     else if (key === Qt.Key_Space || key === Qt.Key_Return || key === Qt.Key_Enter)
-      root.setShowBarSpaces(!root.omissionSettings.showBarSpaces)
+      root.setShowBarSpaces(!root.spaceSettings.showBarSpaces)
     else if (number > 0 && number <= WindowModel.BAR_STYLES.length)
       root.setBarStyle(WindowModel.BAR_STYLES[number - 1])
   }
@@ -1354,8 +1349,8 @@ Item {
 
   function interactionGeometry(_argument) {
     var spaces = []
-    for (var i = 0; i < workspaceRepeater.count; i++) {
-      var space = workspaceRepeater.itemAt(i)
+    for (let i = 0; i < workspaceRepeater.count; i++) {
+      let space = workspaceRepeater.itemAt(i)
       if (!space) continue
       spaces.push({
         index: i,
@@ -1370,8 +1365,8 @@ Item {
     }
 
     var windows = []
-    for (var j = 0; j < windowRepeater.count; j++) {
-      var windowItem = windowRepeater.itemAt(j)
+    for (let j = 0; j < windowRepeater.count; j++) {
+      let windowItem = windowRepeater.itemAt(j)
       if (!windowItem) continue
       windows.push({
         index: j,
@@ -1514,7 +1509,7 @@ Item {
     stderr: StdioCollector { id: workspaceStderr; waitForEnd: true }
     onExited: function(exitCode) {
       if (exitCode !== 0) {
-        var detail = String(workspaceStdout.text || workspaceStderr.text || "").trim()
+        let detail = String(workspaceStdout.text || workspaceStderr.text || "").trim()
         console.warn("kaizian.msn-ctrl: failed to " + operation
           + " (exit " + exitCode + ")" + (detail ? ": " + detail : ""))
       }
@@ -1530,18 +1525,16 @@ Item {
   Process {
     id: backgroundSourceProcess
     property int requestGeneration: -1
-    property string requestedMonitor: ""
     stdout: StdioCollector { id: backgroundSourceStdout; waitForEnd: true }
     stderr: StdioCollector { id: backgroundSourceStderr; waitForEnd: true }
     onExited: function(exitCode) {
       if (!root.opened || root.closing) return
-      if (requestGeneration !== root.backgroundRequestGeneration
-          || requestedMonitor !== root.targetMonitorName) {
+      if (requestGeneration !== root.backgroundRequestGeneration) {
         Qt.callLater(function() { root.refreshBackgroundSource() })
         return
       }
       if (exitCode !== 0) {
-        var detail = String(
+        let detail = String(
           backgroundSourceStderr.text || backgroundSourceStdout.text || "").trim()
         console.warn("kaizian.msn-ctrl: background resolver failed (exit "
           + exitCode + ")" + (detail ? ": " + detail : ""))
@@ -1585,7 +1578,7 @@ Item {
     anchors { top: true; right: true; bottom: true; left: true }
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omission"
+    WlrLayershell.namespace: "kaizian-workspaces"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: root.stageReady
       && (!root.closing || root.pendingFocus.length > 0)
@@ -1622,7 +1615,7 @@ Item {
           root.activateSelected()
           event.accepted = true
         } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-          var reverse = event.key === Qt.Key_Backtab || !!(event.modifiers & Qt.ShiftModifier)
+          let reverse = event.key === Qt.Key_Backtab || !!(event.modifiers & Qt.ShiftModifier)
           root.cycleSelection(reverse ? -1 : 1)
           event.accepted = true
         } else if (event.key === Qt.Key_Left && (event.modifiers & Qt.ShiftModifier)) {
@@ -1650,7 +1643,7 @@ Item {
           root.moveSelection(0, 1)
           event.accepted = true
         } else if (workspaceNumber > 0) {
-          var workspaceId = root.spaceBlock * WindowModel.SPACE_SLOTS + workspaceNumber
+          let workspaceId = root.spaceBlock * WindowModel.SPACE_SLOTS + workspaceNumber
           if (root.workspaceIds.indexOf(workspaceId) !== -1) {
             if (event.modifiers & Qt.ShiftModifier)
               root.moveSelectedWindowToWorkspace(workspaceId)
@@ -2299,7 +2292,7 @@ Item {
               width: styleTiles.width
               label: "Show on the bar"
               description: "Hiding it keeps the overview and Alt-Tab running."
-              checked: root.omissionSettings.showBarSpaces
+              checked: root.spaceSettings.showBarSpaces
               foreground: root.foregroundColor
               onClicked: root.setShowBarSpaces(!checked)
             }
@@ -2324,7 +2317,7 @@ Item {
                   id: styleTile
                   required property string modelData
                   required property int index
-                  readonly property bool chosen: root.omissionSettings.barStyle === modelData
+                  readonly property bool chosen: root.spaceSettings.barStyle === modelData
 
                   width: Math.max(Style.space(136), 136)
                   height: Math.max(Style.space(78), 78)
@@ -2334,7 +2327,7 @@ Item {
                   border.color: chosen ? root.selectedBorderColor
                     : Util.alpha(root.foregroundColor, 0.12)
                   border.width: chosen ? 2 : 1
-                  opacity: root.omissionSettings.showBarSpaces ? 1 : 0.55
+                  opacity: root.spaceSettings.showBarSpaces ? 1 : 0.55
 
                   Row {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -2399,7 +2392,7 @@ Item {
                 Rectangle {
                   id: modeTile
                   required property string modelData
-                  readonly property bool chosen: root.omissionSettings.barSpacesMode === modelData
+                  readonly property bool chosen: root.spaceSettings.barSpacesMode === modelData
 
                   width: Math.floor((styleTiles.width - modeTiles.spacing * 2) / 3)
                   height: Math.max(Style.space(52), 52)
@@ -2409,7 +2402,7 @@ Item {
                   border.color: chosen ? root.selectedBorderColor
                     : Util.alpha(root.foregroundColor, 0.12)
                   border.width: chosen ? 2 : 1
-                  opacity: root.omissionSettings.showBarSpaces ? 1 : 0.55
+                  opacity: root.spaceSettings.showBarSpaces ? 1 : 0.55
 
                   Column {
                     anchors.centerIn: parent
@@ -2535,7 +2528,7 @@ Item {
 
               onTargetRectChanged: {
                 if (root.stageReady && !root.closing && windowCell.shownTarget) {
-                  var from = windowCell.shownRect()
+                  let from = windowCell.shownRect()
                   windowCell.shownTarget = windowCell.targetRect
                   windowCell.glideFrom(from)
                 } else {

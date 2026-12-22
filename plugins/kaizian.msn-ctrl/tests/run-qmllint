@@ -30,7 +30,6 @@ ln -s "$plugin_dir" "$tmp/plugin"
   --max-warnings 0 \
   "$plugin_dir/Overlay.qml" \
   "$plugin_dir/WindowSwitcher.qml" \
-  "$plugin_dir/AltTabService.qml" \
   "$plugin_dir/Overview.qml" \
   "$plugin_dir/Service.qml" \
   "$plugin_dir/BarWidget.qml" \

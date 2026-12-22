@@ -284,7 +284,7 @@ function keptSpacesLua(plan) {
   }
   return [
     "local wanted = { " + wanted.join(", ") + " }",
-    "local kept = _G.omission_kept_spaces or {}",
+    "local kept = _G.kaizian_workspaces_kept_spaces or {}",
     "for id, monitor in pairs(wanted) do",
     "  if kept[id] ~= monitor then",
     "    hl.workspace_rule({ workspace = tostring(id), monitor = monitor, persistent = true })",
@@ -295,7 +295,7 @@ function keptSpacesLua(plan) {
     "    hl.workspace_rule({ workspace = tostring(id), persistent = false })",
     "  end",
     "end",
-    "_G.omission_kept_spaces = wanted"
+    "_G.kaizian_workspaces_kept_spaces = wanted"
   ].join("\n")
 }
 
@@ -556,7 +556,7 @@ var BAR_SPACES_MODES = ["five", "ten", "dynamic"]
 var DEFAULT_BAR_STYLE = "pills"
 var DEFAULT_BAR_SPACES_MODE = "dynamic"
 
-// The plugin's own settings (omission-settings.json), chosen in the overview:
+// The plugin's own settings (workspaces-settings.json), chosen in the overview:
 // the bar indicator's style, workspace range mode, and whether it shows at all.
 // Anything missing or unknown falls back to the defaults above, shown.
 function normalizedSettings(values) {
@@ -596,30 +596,6 @@ function gridColumns(count, width, height) {
   var aspect = Math.max(0.5, Math.min(6, availableWidth / availableHeight))
   var columns = Math.ceil(Math.sqrt(size * aspect * 0.95))
   return Math.max(1, Math.min(size, columns))
-}
-
-function nextGridIndex(index, horizontal, vertical, columns, count) {
-  var size = Math.max(0, Math.floor(numberOr(count, 0)))
-  if (size === 0) return -1
-
-  var current = Math.floor(numberOr(index, 0))
-  if (current < 0 || current >= size) current = 0
-
-  var horizontalStep = Math.sign(numberOr(horizontal, 0))
-  if (horizontalStep !== 0)
-    return ((current + horizontalStep) % size + size) % size
-
-  var verticalStep = Math.sign(numberOr(vertical, 0))
-  if (verticalStep === 0) return current
-
-  var columnCount = Math.max(1, Math.min(size, Math.floor(numberOr(columns, 1))))
-  var rowCount = Math.ceil(size / columnCount)
-  var currentRow = Math.floor(current / columnCount)
-  var currentColumn = current % columnCount
-  var targetRow = ((currentRow + verticalStep) % rowCount + rowCount) % rowCount
-  var rowStart = targetRow * columnCount
-  var rowLength = Math.min(columnCount, size - rowStart)
-  return rowStart + Math.min(currentColumn, rowLength - 1)
 }
 
 function nextFreeWorkspaceId(existingIds, cap) {
@@ -759,10 +735,14 @@ function spaceCardIndexAt(x, y, count, cardWidth, cardHeight, cardSpacing) {
 }
 
 
+// Counted in code points, so an emoji or another character outside the BMP is
+// never split in two.
 function shortenedTitle(value, limit) {
   var text = String(value || "").replace(/\s+/g, " ").trim()
   var maximum = Math.max(1, numberOr(limit, 80))
-  return text.length <= maximum ? text : text.slice(0, maximum - 1) + "…"
+  var characters = Array.from(text)
+  return characters.length <= maximum ? text
+    : characters.slice(0, maximum - 1).join("") + "…"
 }
 
 // Arrow-key movement over the tiled layout: the nearest window whose centre
