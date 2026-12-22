@@ -20,9 +20,9 @@ const exported = [
   "nextFreeWorkspaceId", "moveArrayValue", "reassignPlan",
   "removalNeighbor", "remapWorkspaceIds", "normalizedSpaceName",
   "remapSpaceNames", "spaceCardIndexAt", "shortenedTitle",
-  "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "DEFAULT_BAR_STYLE", "DEFAULT_BAR_SPACES_MODE", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "MIN_SPACES", "isSpaceId", "spaceBlock", "spaceSlot", "normalizedSpaceIds", "keptSpaces", "keptSpacesLua", "hyprBorderGradient", "hyprGradientLine", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion",
+  "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "DEFAULT_BAR_STYLE", "DEFAULT_BAR_SPACES_MODE", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "MIN_SPACES", "isSpaceId", "spaceBlock", "spaceSlot", "normalizedSpaceIds", "keptSpaces", "keptSpacesLua", "hyprBorderGradient", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion",
   "FLOATING_WORKSPACE_TAG", "hasTag", "isFloatingSpace", "copyRect", "overlapAmount",
-  "rectsOverlap", "spreadRects", "rectsBounds", "clamp", "fitRects", "rowRects", "fanOutRects"
+  "rectsOverlap", "spreadRects", "rectsBounds", "fitRects", "rowRects", "fanOutRects"
 ]
 
 const source = readFileSync(modelUrl, "utf8")
@@ -509,31 +509,6 @@ test("Hyprland border colors keep every gradient stop and the angle", () => {
   assert.equal(model.hyprBorderGradient(Array(12).fill("ff000000").join(" ")).colors.length, 10)
 })
 
-// Hyprland's shader: progress = sin(a) * y/h + (1 - sin(a)) * x/w for a in
-// 0-90 degrees, mirrored for the other quadrants.
-function hyprProgress(x, y, w, h, angle) {
-  let a = ((angle % 360) + 360) % 360
-  let nx = x / w, ny = y / h
-  if (a > 270) { ny = 1 - ny; a = 360 - a }
-  else if (a > 180) { nx = 1 - nx; ny = 1 - ny; a = a - 180 }
-  else if (a > 90) { nx = 1 - nx; a = 180 - a }
-  const s = Math.sin(a * Math.PI / 180)
-  return ny * s + nx * (1 - s)
-}
-
-test("the border gradient line reproduces Hyprland's progress at every angle", () => {
-  const w = 941, h = 508
-  for (const angle of [0, 30, 45, 90, 135, 180, 225, 270, 300, 359, -45, 405]) {
-    const line = model.hyprGradientLine(w, h, angle)
-    const dx = line.x2 - line.x1, dy = line.y2 - line.y1
-    for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h], [300, 120], [w / 2, h / 2]]) {
-      const ours = ((x - line.x1) * dx + (y - line.y1) * dy) / (dx * dx + dy * dy)
-      assert.ok(Math.abs(ours - hyprProgress(x, y, w, h, angle)) < 1e-9, `angle ${angle} at ${x},${y}`)
-    }
-  }
-  assert.ok(isFinite(model.hyprGradientLine(0, 0, "x").x2))
-})
-
 test("the outer border radius follows Hyprland's rounding_power correction", () => {
   assert.equal(model.hyprOuterRadius(9, 4, 2), 13)
   assert.equal(model.hyprOuterRadius(13.5, 4, 3), 17.5)
@@ -678,7 +653,7 @@ test("two overlapping windows spread apart from where they are", () => {
     assert.ok(Math.abs(out.rects[i].width / pair[i].width - out.scale) < 1e-9)
 })
 
-test("a pile goes into centred rows, in the order the windows stand", () => {
+test("a pile goes into centered rows, in the order the windows stand", () => {
   const out = model.fanOutRects(cascade(5), stage, { gap: 16 })
   assert.equal(out.mode, "rows")
   assert.equal(model.rectsOverlap(out.rects, 0), false)
@@ -688,7 +663,7 @@ test("a pile goes into centred rows, in the order the windows stand", () => {
   assert.deepEqual(out.rects.map(rowOf), [0, 0, 0, 1, 1])
   assert.ok(out.rects[0].x < out.rects[1].x && out.rects[1].x < out.rects[2].x)
   assert.ok(out.rects[3].x < out.rects[4].x)
-  // The shorter row is centred under the longer one.
+  // The shorter row is centered under the longer one.
   const rowMiddle = (a, b) => (a.x + b.x + b.width) / 2
   assert.ok(Math.abs(rowMiddle(out.rects[3], out.rects[4]) - rowMiddle(out.rects[0], out.rects[2])) < 1e-6)
   assert.ok(out.scale > 0.8 && out.scale < 0.85, String(out.scale))
@@ -732,7 +707,7 @@ test("windows with one centre part deterministically, and nulls stay null", () =
   assert.equal(rows.rects[1], null)
 })
 
-test("the pieces: spreading, bounds, clamping, fitting and rows", () => {
+test("the pieces: spreading, bounds, fitting and rows", () => {
   const spread = model.spreadRects([rect(0, 0, 100, 100), rect(10, 50, 100, 100)], 0)
   assert.equal(spread.settled, true)
   assert.equal(model.rectsOverlap(spread.rects, 0), false)
@@ -743,16 +718,12 @@ test("the pieces: spreading, bounds, clamping, fitting and rows", () => {
   assert.equal(model.rectsBounds([]), null)
   assert.deepEqual(model.rectsBounds([null, rect(10, 20, 30, 40), rect(0, 50, 5, 5)]),
     { x: 0, y: 20, width: 40, height: 40 })
-  assert.equal(model.clamp(5, 0, 10), 5)
-  assert.equal(model.clamp(-5, 0, 10), 0)
-  assert.equal(model.clamp(50, 0, 10), 10)
-  assert.equal(model.clamp(3, 10, 0), 5, "an empty range keeps the middle")
   assert.deepEqual(model.fitRects([], stage), { rects: [], scale: 1 })
   // A box that fits is only moved back inside, never scaled.
   const moved = model.fitRects([rect(-100, 0, 200, 100)], stage)
   assert.equal(moved.scale, 1)
   assert.deepEqual(moved.rects[0], rect(0, 0, 200, 100))
-  // One too wide is shrunk to the stage and centred where it was.
+  // One too wide is shrunk to the stage and centered where it was.
   const shrunk = model.fitRects([rect(0, 300, 3000, 200), null], stage)
   assert.equal(shrunk.scale, 0.5)
   assert.deepEqual(shrunk.rects[0], rect(0, 350, 1500, 100))

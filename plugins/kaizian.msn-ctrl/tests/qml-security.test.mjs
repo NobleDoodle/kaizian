@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import vm from "node:vm"
+import { loadQmlJs } from "../../../tests/lib/qml-js.mjs"
 
 const qml = readFileSync(new URL("../WindowSwitcher.qml", import.meta.url), "utf8")
 const overviewQml = readFileSync(new URL("../Overview.qml", import.meta.url), "utf8")
@@ -10,6 +11,8 @@ const switcherSource = readFileSync(new URL("../SwitcherModel.js", import.meta.u
 const switcherModel = {}
 vm.createContext(switcherModel)
 vm.runInContext(switcherSource, switcherModel, { filename: "SwitcherModel.js" })
+// The shell's Hypr helpers, which the QML passes to SwitcherModel.
+const hypr = loadQmlJs(new URL("../../../base/shell/Commons/Hypr.js", import.meta.url))
 
 test("client-derived labels are always rendered as plain text", () => {
   const plainTextBindings = qml.match(/textFormat:\s*Text\.PlainText/g) || []
@@ -32,17 +35,17 @@ test("The overview renders workspace and client labels as plain text", () => {
 })
 
 test("window discovery uses the bounded native Hyprland model", () => {
-  assert.match(qml, /SwitcherModel\.switchableClients\(Hyprland\.toplevels/)
+  assert.match(qml, /SwitcherModel\.switchableClients\(Hypr, Hyprland\.toplevels/)
   assert.match(qml, /SwitcherModel\.MAX_CLIENTS/)
   assert.doesNotMatch(qml, /hyprctl["']?\s*,\s*["']-j["']\s*,\s*["']clients/)
   assert.doesNotMatch(qml, /StdioCollector/)
 })
 
 test("commit revalidates and focuses stable identity", () => {
-  assert.match(qml, /findSwitchableByStableId\(Hyprland\.toplevels/)
+  assert.match(qml, /findSwitchableByStableId\(Hypr, Hyprland\.toplevels/)
   // The stable id finds the window again; its address, checked to be hex, names it to
   // Hyprland (0.55 has no stable-id selector). Nothing else is spliced into the Lua.
-  assert.match(qml, /var selectedAddress = SwitcherModel\.hexAddress\(live\)\s*if \(!selectedAddress\) return/)
+  assert.match(qml, /var selectedAddress = Hypr\.hexAddress\(live\)\s*if \(!selectedAddress\) return/)
   assert.equal((qml.match(/window = "address:' \+ selectedAddress/g) || []).length, 1)
   assert.equal((qml.match(/window = "address:'\s*\+ selectedAddress/g) || []).length, 2)
   assert.doesNotMatch(qml, /stableid:/)
@@ -50,11 +53,11 @@ test("commit revalidates and focuses stable identity", () => {
 
 test("a minimized window is restored by kaizian-window, from a validated address", () => {
   assert.match(qml,
-    /if \(SwitcherModel\.isMinimized\(live\)\) \{\s*let minimizedAddress = SwitcherModel\.hexAddress\(live\)\s*if \(!minimizedAddress\) return\s*Quickshell\.execDetached\(\{\s*command: root\.trusted\(\["kaizian-window", "restore", minimizedAddress\]\)/)
-  assert.equal(switcherModel.hexAddress({ address: "561e3ABFF1a0" }), "0x561e3abff1a0")
-  assert.equal(switcherModel.hexAddress({ address: "0x1f" }), "0x1f")
-  assert.equal(switcherModel.hexAddress({ address: "1f; rm -rf" }), "")
-  assert.equal(switcherModel.hexAddress({}), "")
+    /if \(Hypr\.isMinimized\(live\)\) \{\s*let minimizedAddress = Hypr\.hexAddress\(live\)\s*if \(!minimizedAddress\) return\s*Quickshell\.execDetached\(\{\s*command: Util\.trustedArgv\(\["kaizian-window", "restore", minimizedAddress\]\)/)
+  assert.equal(hypr.hexAddress({ address: "561e3ABFF1a0" }), "0x561e3abff1a0")
+  assert.equal(hypr.hexAddress({ address: "0x1f" }), "0x1f")
+  assert.equal(hypr.hexAddress({ address: "1f; rm -rf" }), "")
+  assert.equal(hypr.hexAddress({}), "")
 })
 
 test("class fallback icons pass through the strict model sanitizer", () => {
@@ -70,7 +73,7 @@ test("The overview's client-metadata fallback icons are sanitized before resolut
   assert.match(overviewQml,
     /var iconName = entry \? String\(entry\.icon \|\| ""\)\s*\n\s*: SwitcherModel\.safeIconName\(metadata\.initialClass \|\| metadata\.class\)/)
   assert.match(overviewQml, /root\.resolveIcon\(iconName\)/)
-  assert.match(overviewQml, /Quickshell\.iconPath\(name, true\)/)
+  assert.match(overviewQml, /library\.iconSource\(iconName\)/)
   assert.doesNotMatch(overviewQml,
     /(?:iconSource|iconPath)\(String\(metadata\.(?:initialClass|class)/)
   assert.doesNotMatch(overviewQml, /safeIconName\(entry\.icon/)
@@ -93,18 +96,19 @@ test("The overview's client-metadata fallback icons are sanitized before resolut
 test("every launched command resolves through a pinned, root-owned PATH", () => {
   for (const file of ["Service.qml", "Overview.qml", "WindowSwitcher.qml"]) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
-    assert.match(source, /readonly property string trustedPath: "\/usr\/local\/bin:\/usr\/bin:\/bin"/, file)
-    assert.match(source, /function trusted\(command\) \{ return \["\/usr\/bin\/env", "PATH=" \+ root\.trustedPath\]\.concat\(command\) \}/, file)
     // Process.environment never reaches the command on Qt 6.8 (Debian 13):
     // the PATH goes through env instead.
     assert.doesNotMatch(source, /\benvironment:/, `${file} sets an environment Qt 6.8 drops`)
-    for (const assignment of source.match(/\bcommand\s*[:=]\s*(?:\[|root\.)\S*/g) || [])
-      assert.match(assignment, /command\s*[:=]\s*root\.trusted\(/, `${file}: ${assignment}`)
+    for (const assignment of source.match(/\bcommand\s*[:=]\s*(?:\[|root\.|Util\.)\S*/g) || [])
+      assert.match(assignment, /command\s*[:=]\s*Util\.trustedArgv\(/, `${file}: ${assignment}`)
     assert.doesNotMatch(source, /execDetached\(\[/, `${file} launches without a pinned PATH`)
     const detached = source.match(/execDetached\(\{[\s\S]*?\n\s*\}\)/g) || []
     for (const call of detached)
-      assert.match(call, /command: root\.trusted\(\[/, file)
+      assert.match(call, /command: Util\.trustedArgv\(\[/, file)
   }
+  // The shell's Util.trustedArgv pins that PATH.
+  const util = readFileSync(new URL("../../../base/shell/Commons/Util.qml", import.meta.url), "utf8")
+  assert.match(util, /function trustedArgv\(argv\) \{\s*return \["\/usr\/bin\/env", "-u", "MALLOC_CONF", "PATH=\/usr\/local\/bin:\/usr\/bin:\/bin"\]\.concat\(argv\)/)
 })
 
 test("the bar focuses spaces in process, from a bounded workspace number", () => {
