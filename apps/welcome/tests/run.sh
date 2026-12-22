@@ -61,6 +61,19 @@ is "dictation off is the menu's Off" off "$(jq -r .dictation.current <<<"$out")"
 is "the shell and Tailscale, which the menu has no group for, as before" '["fish","zsh","bash"] ["tailscale"]' \
   "$(jq -c '.shell.installed | keys_unsorted' <<<"$out") $(jq -c '.tailscale.installed | keys_unsorted' <<<"$out")"
 
+echo "== kaizian-welcome: one window"
+kw() { env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" KAIZIAN_WELCOME_DIR="$APP" QS_RUNNING="${QS_RUNNING:-1}" bash "$APP/kaizian-welcome" "$@"; }
+stub qs 'echo "qs $*" >>'"'$T/calls'"'; [[ $* == *"ipc call welcome show"* ]] && exit ${QS_RUNNING:-1}; exit 0'
+stub kaizian-hyprland-focus-app 'echo "focus $*" >>'"'$T/calls'"
+rm -f "$T/calls"; QS_RUNNING=0 kw
+is "already open: shown and brought to the front, no second copy" "qs -p $APP ipc call welcome show|focus ^kaizian-welcome\$" \
+  "$(paste -sd'|' "$T/calls")"
+rm -f "$T/calls"; kw
+is "not open: started" "qs -p $APP ipc call welcome show|qs -n -p $APP" "$(paste -sd'|' "$T/calls")"
+mkdir -p "$T/home/.local/state/kaizian"; touch "$T/home/.local/state/kaizian/welcome-done"
+rm -f "$T/calls"; kw --first-run
+is "first run, already finished: nothing" "" "$(cat "$T/calls" 2>/dev/null)"
+
 echo
 echo "$((count - fails)) of $count passed"
 ((fails == 0))
