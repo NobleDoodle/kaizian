@@ -584,9 +584,11 @@ ShellRoot {
       callbacks._sortedEntries = function(query) { return shell.appLibrary.sortedEntries(query) }
       callbacks._launch = function(desktopId, name) { shell.appLibrary.launch(desktopId, name) }
       callbacks._remove = function(desktopId, name) { shell.appLibrary.remove(desktopId, name) }
+      callbacks._refreshVersions = function() { shell.appLibrary.refreshVersions() }
     }
     var api = pluginAppLibraryApiComponent.createObject(null, callbacks)
     if (!api) return null
+    if (listsApps) api.versions = Qt.binding(function() { return shell.appLibrary.versions })
     var next = ({})
     for (var id in _pluginAppLibraryApis) next[id] = _pluginAppLibraryApis[id]
     next[cacheKey] = api

@@ -17,6 +17,10 @@ QtObject {
   property var _iconSource: null
   property var _refreshIcons: null
   property var _launch: null
+  property var _refreshVersions: null
+  // Each app's package version by desktop id, for menus and the dock (a copy
+  // the shell keeps current); version() reads it, so bindings follow it.
+  property var versions: ({})
   property var _remove: null
 
   function entryName(entry) {
@@ -37,6 +41,14 @@ QtObject {
 
   function refreshIcons() {
     if (_refreshIcons) _refreshIcons()
+  }
+
+  function version(entry) {
+    return String(versions[String((entry && entry.id) || "")] || "")
+  }
+
+  function refreshVersions() {
+    if (_refreshVersions) _refreshVersions()
   }
 
   function launch(desktopId, name) {
