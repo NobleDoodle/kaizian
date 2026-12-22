@@ -467,5 +467,15 @@ HOME=$wa kaizian-webapp-remove-all >/dev/null 2>&1
 is "webapp remove all: every web app goes, with the icons copied for them; a bundled icon's name and other apps stay" \
   "Editor.desktop discord.png" "$(left)"
 
+echo "== tailscale-receive: a received file takes a free name"
+# claim_path alone, from the command: it moves a staged file into $dir under its own name, or
+# under <name>-<n><ext> when that is taken.
+tsr=$work/tailscale-receive
+mkdir -p "$tsr/downloads" "$tsr/staging"
+echo new >"$tsr/staging/photo.jpg"; echo old >"$tsr/downloads/photo.jpg"
+got=$(bash -c 'eval "$(sed -n "/^claim_path() {/,/^}/p" "$1")"; dir=$2; claim_path "$3"' _ \
+  "$REPO/base/bin/kaizian-tailscale-receive" "$tsr/downloads" "$tsr/staging/photo.jpg")
+is "a taken name gets -1 before its extension" "$tsr/downloads/photo-1.jpg new" "$got $(cat "$tsr/downloads/photo-1.jpg" 2>/dev/null)"
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"
