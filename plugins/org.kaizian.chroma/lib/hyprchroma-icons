@@ -48,7 +48,6 @@ from safe_io import trusted_path, _TEMPORARY_ATTEMPTS, open_dir, atomic_write, s
 os.environ["PATH"] = trusted_path()
 
 
-
 THEME_NAME = "Kaizian-Icons"
 # The same theme under a second name, for Qt. qtengine reloads icons only when
 # the name in its config changes, so each change Qt apps must see swaps the
@@ -685,11 +684,6 @@ def mode_source(slug: str, mode: str) -> str:
 # About as saturated as an sRGB color gets in OKLCh, outside the reds and
 # magentas; see relative_roles.
 _FULL_CHROMA = 0.25
-
-
-def yaru_roles(face: str) -> dict[str, str]:
-    """Every Yaru folder role for a new face, keeping Yaru's own steps."""
-    return relative_roles(face, ROLES)
 
 
 def relative_roles(face: str, template: dict[str, str]) -> dict[str, str]:

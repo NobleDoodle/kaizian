@@ -296,7 +296,6 @@ Theme Sync does not edit your Hyprland config. Bind your own keys in
 local om = "kaizian-shell org.kaizian.chroma"
 
 o.bind("SUPER + ALT + G", "Theme Sync: toggle GTK", om .. " toggleGtk")
-o.bind("SUPER + ALT + K", "Theme Sync: toggle Qt/KDE", om .. " toggleQtKde")
 o.bind("SUPER + ALT + D", "Theme Sync: toggle Dark Reader", om .. " toggleDarkReader")
 o.bind("SUPER + ALT + P", "Theme Sync: toggle Pear Desktop", om .. " togglePear")
 o.bind("SUPER + ALT + T", "Theme Sync: toggle Thunderbird", om .. " toggleThunderbird")
