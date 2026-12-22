@@ -13,6 +13,7 @@
 set -euo pipefail
 
 unset KEYMAP XKBLAYOUT XKBMODEL XKBVARIANT XKBOPTIONS
+# shellcheck source=/dev/null  # the machine's vconsole.conf, named by the caller
 [[ ! -f $1 ]] || . "$1"
 
 # A console keymap with no XKB layout, which the splash leaves to the console
