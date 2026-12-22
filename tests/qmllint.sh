@@ -21,6 +21,8 @@ mapfile -t files < <(git ls-files '*.qml')
 
 out=$(mktemp -d -t kz-qmllint.XXXXXX)
 trap 'rm -rf "$out"' EXIT
+# shellcheck source=lib.sh
+. tests/lib.sh; test_home "$out"
 # One qmllint per file, in parallel: "<status> <file>" lines, each file's JSON beside them.
 printf '%s\0' "${files[@]}" | xargs -0 -P "$(nproc)" -I{} bash -c '
     log=$1/$(printf %s "$2" | tr / _).log

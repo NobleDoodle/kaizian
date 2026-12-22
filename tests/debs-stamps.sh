@@ -5,6 +5,8 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 T=$(mktemp -d -t kz-debs-stamps.XXXXXX)
+# shellcheck source=lib.sh
+. "$HERE/tests/lib.sh"; test_home "$T"
 trap 'rm -rf "$T"' EXIT
 REPO=$T/repo
 die() { echo "die: $*" >&2; exit 1; }

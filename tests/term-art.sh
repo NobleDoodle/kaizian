@@ -6,6 +6,10 @@ set -euo pipefail
 export LC_ALL=C.UTF-8
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ART=branding/kaizian-art
+T=$(mktemp -d -t kz-term-art.XXXXXX)
+trap 'rm -rf "$T"' EXIT
+# shellcheck source=lib.sh
+. tests/lib.sh; test_home "$T"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 check() {   # check NAME ALLOWED-CHARACTERS MAX-COLUMNS MAX-ROWS
     local art w h

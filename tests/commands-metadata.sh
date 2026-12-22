@@ -6,6 +6,8 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 tmp=$(mktemp -d)
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/tree" "$tmp/usr-bin"
 
