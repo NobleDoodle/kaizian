@@ -637,19 +637,26 @@ watch_env=(env -i PATH="$T/watchbin:$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR=
   LANG=C.UTF-8 KAIZIAN_PATH="$T/kaizian")
 mkdir -p "$T/home/.config/kaizian" "$T/home/.local/state/kaizian"
 # <watch> <how the window goes: kill-window | close | kill-helper>: how many of its processes are left.
+# Timed by what the processes do, not by sleeps: the tree is taken once it has stopped
+# growing, and the processes get up to 15 seconds to go, which a loaded machine needs.
 watch_left() {
-  local window helper pids
+  local window helper pids="" last="" i
   "${watch_env[@]}" bash -c 'setpriv --pdeathsig TERM "$@" >/dev/null 2>&1 & wait' _ bash "$APP/bin/omacontrol" "$1" watch 2>/dev/null &
   window=$!
-  sleep 1.5
-  helper=$(pgrep -P "$window" | head -n1)
-  pids="$helper $(tree_of "$helper")"
+  for i in {1..100}; do
+    helper=$(pgrep -P "$window" | head -n1)
+    [[ -n $helper ]] && pids="$helper $(tree_of "$helper" | sort -n | tr '\n' ' ')"
+    [[ -n $helper && $pids == "$last" ]] && ((i > 5)) && break
+    last=$pids
+    sleep 0.3
+  done
   case $2 in
-    kill-window) kill -KILL "$window"; sleep 1 ;;
-    close) kill -TERM "$helper"; sleep 1 ;;
-    kill-helper) kill -KILL "$helper"; sleep 3.5 ;;
+    kill-window) kill -KILL "$window" ;;
+    close) kill -TERM "$helper" ;;
+    kill-helper) kill -KILL "$helper" ;;
   esac
-  wait "$window" 2>/dev/null
+  for i in {1..150}; do (( $(alive "$pids") == 0 )) && break; sleep 0.1; done
+  kill -KILL "$window" 2>/dev/null; wait "$window" 2>/dev/null
   echo "$(wc -w <<<"$pids") $(alive "$pids")"
 }
 # The window's half, which needs a display to run: every watch goes through watchCommand,
