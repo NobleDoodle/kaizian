@@ -199,7 +199,16 @@ Goal: Kaizian builds, installs and runs with nothing fetched from, called on or 
   - **Removed:** local models; the Qt/KDE lane and the palette-file mode of Theme Sync; the runner's standalone setup; aarch64 and Apple paths; dead code and orphaned commands.
   - **Translations:** all 49 languages are complete and checked by `tests/i18n.sh`.
   - **Tests:** every test keeps HOME and every XDG folder in its own scratch folder.
-- [ ] Live test on the test laptop after the republish.
+- [x] Live test on the test laptop after the republish (2026-12-22):
+  - the update and migrations 0020-0032, first-run completing, zram capped;
+  - the bar, Alt-Tab, panels, swipes;
+  - lock and unlock by password.
+- [ ] Follow-ups from the live test:
+  - `kaizian update` reloads Hyprland, so new default bindings apply and runtime-only binds of removed code go;
+  - the lock screen's PAM file and pam_faillock: the tally isn't writable as the user, so failures aren't counted;
+  - the lock screen's date follows the locale's order;
+  - Settings: an unknown page opens Overview, and loading a page marks no change;
+  - the remaining British spellings in comments, docs and the bundled games.
 
 ## Phase 3 — Kaizian's Own Packages *(Next)*
 
