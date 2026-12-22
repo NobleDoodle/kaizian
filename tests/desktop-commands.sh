@@ -18,7 +18,7 @@ work=$(mktemp -d -t kz-cmd-desktop.XXXXXX); trap 'rm -rf "$work"' EXIT
 stubs=$work/bin
 mkdir -p "$stubs" "$work/home"
 export HOME=$work/home XDG_STATE_HOME=$work/home/.local/state XDG_CONFIG_HOME=$work/home/.config \
-  XDG_DATA_HOME=$work/home/.local/share XDG_CACHE_HOME=$work/home/.cache
+  XDG_DATA_HOME=$work/home/.local/share XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work
 export KAIZIAN_PATH=$REPO/base CALLS=$work/calls HYPR_LOG=$work/hypr.log LUA PWNED=$work/pwned
 export HYPRLAND_INSTANCE_SIGNATURE=test
 
@@ -279,7 +279,6 @@ printf '#!/bin/bash\nexit 1\n' >"$stubs/kaizian-cmd-present"
 printf '#!/bin/bash\necho full\n' >"$stubs/nmcli"
 chmod +x "$stubs/kaizian-cmd-present" "$stubs/nmcli"
 echo '[{"address":"0xb2","class":"chrome-portal\".example__Default","title":"","pid":0}]' >"$HYPR_CLIENTS"
-export XDG_RUNTIME_DIR=$work
 is "captive portal: closes the sign-in window, whatever its host" \
   'hl.dsp.window.close({window=class:^chrome-portal"[.]example__.*$})' \
   "$(run kaizian-network-captive-portal 'http://portal".example/login' | sort -u | grep close)"
