@@ -2,49 +2,19 @@
 # Apply a lock design's boot screen twin as the Plymouth theme used for the
 # LUKS decrypt prompt (and the rest of the boot splash).
 #
-#   apply.sh <design>              generate + install (instant, see below)
+#   apply.sh <design>              generate + install
 #   apply.sh stock                 restore the stock Kaizian boot theme
 #   apply.sh <design> --stage-only generate only, print the staging dir
 #                                  (handy for testing in a VM, no root needed)
 #
-# On Kaizian's UKI boot (Limine -> systemd-stub) the theme ships as a stub
-# initrd ADDON on the ESP — kaizian_linux*.efi.extra.d/*.addon.efi — which the
-# stub concatenates after the baked-in initrd, so later cpio entries win and
-# the theme applies with NO initramfs rebuild (proven on real hardware
-# 2026-08-24, see extras/no-rebuild-boot-theme.md). Systems without a UKI
-# or the addon stub fall back to the old bake-and-rebuild path; whether a
-# UKI is there is decided on the root side (see addon_capable).
-#
-# The privileged part (one file write to the ESP, or the legacy install +
-# rebuild) runs through a single pkexec call, so the shell UI gets one polkit
-# dialog. On success the applied design id is recorded in
+# The theme is baked into the initramfs, which is what carries it to the disk
+# unlock prompt, so a change rebuilds it (update-initramfs -k all, every
+# kernel, so the boot screen is the same whichever entry is picked). The
+# privileged part runs through a single pkexec call, so the shell UI gets one
+# polkit dialog. On success the applied design id is recorded in
 # ~/.local/state/kaizian/lockscreen-boot for the explorer to read.
 set -euo pipefail
 here="$(dirname "$(realpath "$0")")"
-
-# Limine's entry tool names every kernel's UKI after its package, so there is
-# no single fixed filename: kaizian_linux.efi for `linux`, kaizian_linux-t2.efi
-# on T2 Macs, and kaizian_linux-kaizian.efi since Kaizian 4.0.4 moved to the
-# linux-kaizian kernel. That update leaves the old kernel installed as a
-# fallback, so kaizian_linux.efi is still on the ESP while the machine boots a
-# different image: matching only that name parked the addon next to a UKI
-# nothing boots and the boot screen silently stopped changing (issue #33).
-# Every Kaizian UKI gets the addon instead, which also matches the legacy
-# bake-and-rebuild path — update-initramfs -k all rebuilds every
-# kernel — so the boot screen is the same whichever entry is picked.
-addon_stub=/usr/lib/systemd/boot/efi/addonx64.efi.stub
-
-# Whether there is a UKI to attach to is for the root side to say. /boot is
-# commonly mounted root-only (fmask/dmask=0077), and this script runs as the
-# user: a find on /boot/EFI/Linux from here then sees nothing, which used to
-# pass for "no UKI" and quietly took the bake-and-rebuild path instead, while
-# the shell went on reporting the design as applied (issue #59). So with the
-# stub installed the theme always goes over in addon mode, and install-root.sh
-# builds the addon and attaches it next to every UKI it finds, baking the
-# theme in only when there is none. Root builds the addon itself, from the
-# theme it has checked (see root-theme.sh): an addon's initrd is laid over
-# the boot image's own, so this side never hands one over.
-addon_capable() { [[ -f $addon_stub ]]; }
 
 # A theme crosses to the privileged side as one tar file on stdin, never as a
 # path or a directory for root to open: root copies the bytes into a place of
@@ -190,11 +160,7 @@ theme_bg=$(awk -F= '/^[[:space:]]*background[[:space:]]*=/ {v=$2; gsub(/[[:space
 theme_tar=$(pack_theme "$staging")
 trap 'rm -rf "$staging" "$theme_tar"' EXIT
 phase password
-if addon_capable; then
-  pkexec bash "$here/install-root.sh" addon "$theme_bg" < "$theme_tar"
-else
-  pkexec bash "$here/install-root.sh" theme "$theme_bg" < "$theme_tar"
-fi
+pkexec bash "$here/install-root.sh" theme "$theme_bg" < "$theme_tar"
 # Record which Kaizian theme the colors were baked from, so the shell can
 # offer to regenerate when the theme changes.
 # One line in the state file the shell reads back: held to a name pattern.
