@@ -24,12 +24,11 @@ printf 'png-b' >"$tree/themes/test-theme/backgrounds/b.png"
 printf 'clip' >"$tree/themes/test-theme/backgrounds/intros/a.mp4"
 
 stubs=$work/bin
-mkdir -p "$stubs" "$work/home" "$work/run"
-export HOME=$work/home XDG_RUNTIME_DIR=$work/run KAIZIAN_PATH=$tree CALLS=$work/calls \
-  KAIZIAN_PACKAGED_THEMES_PATH=$work/none KAIZIAN_THEME_WAIT=1
-# Every XDG folder inside the scratch HOME: some commands put files in XDG_DATA_HOME.
-export XDG_STATE_HOME=$HOME/.local/state XDG_CONFIG_HOME=$HOME/.config XDG_DATA_HOME=$HOME/.local/share \
-  XDG_CACHE_HOME=$HOME/.cache
+mkdir -p "$stubs"
+# shellcheck source=lib.sh
+source "$REPO/tests/lib.sh"
+test_home "$work"
+export KAIZIAN_PATH=$tree CALLS=$work/calls KAIZIAN_PACKAGED_THEMES_PATH=$work/none KAIZIAN_THEME_WAIT=1
 unset KAIZIAN_THEME_HEADLESS KAIZIAN_THEME_OFFLINE KAIZIAN_THEME_SKIP_BACKGROUND
 
 # The shell answers ok, and ready to a status; every call is logged.
