@@ -162,9 +162,9 @@ desktop_wire() {
 
     # Commands in /usr/bin (units and sudo rules call /usr/bin/kaizian-*). Never over a Debian file.
     local f t n=0 old
-    # Broken links left from commands an older tree had go first. Twice, because an
-    # omarchy-* compatibility link points at its kaizian-* one.
-    for t in /usr/bin/kaizian /usr/bin/kaizian-* /usr/bin/omarchy /usr/bin/omarchy-* /usr/bin/omarchy-*; do
+    # Broken links left from commands an older tree had go first (-e follows a compatibility
+    # link through its kaizian-* one, so a link to a removed command is broken too).
+    for t in /usr/bin/kaizian /usr/bin/kaizian-* /usr/bin/omarchy /usr/bin/omarchy-*; do
         [[ -L $t && ! -e $t ]] && rm -f "$t"
     done
     for f in "$KAIZIAN"/bin/*; do
