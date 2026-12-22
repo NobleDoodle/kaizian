@@ -56,6 +56,7 @@ test("status answers with the lock state and the settings Settings reads", { ski
 test("settings round trip through the IPC target, and a bad value is refused", { skip }, () => {
   assert.deepEqual(report("setDesign"), ["ok", "split"])
   assert.deepEqual(report("setOpenAs"), ["invalid-value", "ok", "panel"])
+  assert.deepEqual(report("setFido2Enabled"), ["invalid-value (on or off)", "ok", false])
 })
 
 test("nothing reached a real command: only recorders ran", { skip }, () => {

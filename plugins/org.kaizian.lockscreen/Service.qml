@@ -1421,7 +1421,7 @@ Item {
   }
 
   function runDoctor() {
-    openInTerminal("bash " + shellQuote(doctorPath), "bash " + shellQuote(doctorPath))
+    if (!openInTerminal("bash " + shellQuote(doctorPath), "bash " + shellQuote(doctorPath))) return false
     logEvent("doctor")
     return true
   }
@@ -5368,6 +5368,18 @@ echo "$out"
 
     function setClipSpeed(v: string): string {
       return root.setClipSpeed(v) ? "ok" : "failed"
+    }
+
+    // Security-key sign-in on the lock screen (status: fido2Installed,
+    // fido2Enabled). Off leaves PAM alone, so the key still works elsewhere.
+    function setFido2Enabled(on: string): string {
+      if (["on", "off", "true", "false"].indexOf(on) === -1) return "invalid-value (on or off)"
+      return root.setFido2Enabled(on) ? "ok" : "failed"
+    }
+
+    // The install check (extras/doctor.sh), in a terminal, with its fixes.
+    function doctor(): string {
+      return root.runDoctor() ? "ok" : "busy"
     }
 
     function clockFormat(): string {

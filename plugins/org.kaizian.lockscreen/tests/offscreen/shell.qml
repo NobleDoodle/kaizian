@@ -39,6 +39,7 @@ ShellRoot {
       shell.report("setDesign", ipc ? [ipc.setDesign("split"), ipc.design()] : null)
       shell.report("setOpenAs", ipc ? [ipc.setOpenAs("bogus"), ipc.setOpenAs("panel"), ipc.openAs()] : null)
       shell.report("isLocked", ipc ? ipc.isLocked() : null)
+      shell.report("setFido2Enabled", ipc ? [ipc.setFido2Enabled("maybe"), ipc.setFido2Enabled("off"), JSON.parse(ipc.status()).fido2Enabled] : null)
       console.log("LOCKSCREEN_OFFSCREEN done")
       Qt.quit()
     }
