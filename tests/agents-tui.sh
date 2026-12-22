@@ -30,6 +30,9 @@ hash=tui-$(printf '%s' "+++" | sha256sum | cut -c1-12)
 is "install writes launchers and copies icons" \
   "applications/+++.desktop applications/Disk.desktop applications/Lazy Docker.desktop icons/hicolor/256x256/apps/lazy-docker.svg icons/hicolor/256x256/apps/$hash.png " "$(state)"
 is "the launcher runs the command in a TUI window" "Exec=xdg-terminal-exec --app-id=TUI.float -e lazydocker" "$(grep '^Exec=' "$apps/Lazy Docker.desktop")"
+kaizian-tui-install "Two Lines" $'top\nExec=evil' tile utilities-terminal
+is "a newline in the command stays inside one Exec value" 'Exec=xdg-terminal-exec --app-id=TUI.tile -e top\nExec=evil' "$(grep '^Exec=' "$apps/Two Lines.desktop")"
+rm "$apps/Two Lines.desktop"
 is "a bundled icon is named, not copied" "Icon=utilities-terminal" "$(grep '^Icon=' "$apps/Disk.desktop")"
 
 # Launchers that are not kaizian-tui-install's: a web app, and a terminal launcher made by hand.
