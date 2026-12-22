@@ -15,7 +15,7 @@ ShellRoot {
     id: settings
     Component.onCompleted: {
       var page = Quickshell.env("KAIZIAN_SETTINGS_PAGE") || ""
-      if (page !== "") pageId = page
+      if (page !== "" && pageAvailable(page)) pageId = page
       show()
     }
   }

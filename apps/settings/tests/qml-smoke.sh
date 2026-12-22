@@ -105,6 +105,14 @@ for app in "${apps[@]}"; do
       sleep "${QML_SMOKE_PAGE_WAIT:-1}"
     done
     is "every page opens ($(wc -w <<<"$pages"))" "$(wc -w <<<"$pages") " "$opened$missed "
+    # A name that is no page: a running window stays where it is, and a start opens the
+    # Overview (it once showed Herdr's page with the Overview lit in the rail).
+    before=$(ipc settings rows | jq -r .page)
+    ipc settings showPage no-such-page >/dev/null 2>&1; sleep 0.5
+    is "an unknown page leaves the open window where it was" "$before" "$(ipc settings rows | jq -r .page)"
+    ipc settings close >/dev/null 2>&1; sleep 0.5
+    start settings KAIZIAN_SETTINGS_PAGE=no-such-page; sleep 1
+    is "an unknown page at start opens the Overview" overview "$(ipc settings rows | jq -r .page)"
   else
     # The pages with cards, each opened at start: the default apps come from the menu
     # through Settings' helper.

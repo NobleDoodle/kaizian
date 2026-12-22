@@ -109,7 +109,9 @@ SettingsBackend {
     case "apps.nvim": return stateDoc.nvim === undefined
       || (stateDoc.nvim.installed !== false && stateDoc.nvim.editable !== false)
     case "apps.herdr": return stateDoc.herdr === undefined || stateDoc.herdr.installed !== false
-    default: return true
+    // A name that is no page (a typo, a page that was renamed) opens nothing: the window stays
+    // where it is, or on the Overview when it starts.
+    default: return pageTitles[id] !== undefined
     }
   }
 
@@ -692,7 +694,7 @@ SettingsBackend {
     // cases to learn which file holds which page, and a page reachable only
     // through the default is a page it cannot see.
     case "apps.herdr": return "sections/HerdrSection.qml"
-    default: return "sections/HerdrSection.qml"
+    default: return "sections/OverviewSection.qml"
     }
   }
 
@@ -1103,7 +1105,7 @@ SettingsBackend {
                           }
 
                           // A fixed column for the glyph, with the glyph
-                          // centred in it by its ink. See ui/GlyphIcon.qml:
+                          // centered in it by its ink. See ui/GlyphIcon.qml:
                           // these glyphs share neither an advance nor an ink
                           // width, so a label anchored to the glyph's own
                           // right edge starts at a different x on every row.
@@ -1318,8 +1320,8 @@ SettingsBackend {
                   font.bold: true
                 }
 
-                // On the title's baseline rather than centred on it: two
-                // sizes centred against each other read as two things, and
+                // On the title's baseline rather than centered on it: two
+                // sizes centered against each other read as two things, and
                 // this is the page said once and then qualified.
                 Text {
                   textFormat: Text.PlainText
