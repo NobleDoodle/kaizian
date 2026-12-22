@@ -65,8 +65,8 @@ Item {
   // of it, taken once it has settled and again whenever something it says
   // changes -- a typed character, a failed attempt, the minute on the clock.
   property bool holdStill: false
-  // The design's language, see Strings.js.
-  property string language: "en"
+  // The lock screen's text in Kaizian's language (LockStrings.qml).
+  property var strings: null
   // The account's full name, see DesignBase.displayName.
   property string fullName: ""
   // What the password field shows beside the text.
@@ -163,7 +163,7 @@ Item {
     if (it.twelveHour !== undefined) it.twelveHour = Qt.binding(function() { return host.twelveHour })
     if (it.wallpaperBlur !== undefined) it.wallpaperBlur = Qt.binding(function() { return host.wallpaperBlur })
     if (it.wallpaperDim !== undefined) it.wallpaperDim = Qt.binding(function() { return host.wallpaperDim })
-    if (it.language !== undefined) it.language = Qt.binding(function() { return host.language })
+    if (it.strings !== undefined) it.strings = Qt.binding(function() { return host.strings })
     if (it.fullName !== undefined) it.fullName = Qt.binding(function() { return host.fullName })
     if (it.showLayoutBadge !== undefined) it.showLayoutBadge = Qt.binding(function() { return host.showLayoutBadge })
     if (it.showCapsBadge !== undefined) it.showCapsBadge = Qt.binding(function() { return host.showCapsBadge })
@@ -272,11 +272,17 @@ Item {
     function onWallpaperDimChanged() { host.regrab() }
     function onBackgroundVersionChanged() { host.restill() }
     function onAvatarVersionChanged() { host.regrab() }
-    function onLanguageChanged() { host.regrab() }
+    function onStringsChanged() { host.regrab() }
     function onShowLayoutBadgeChanged() { host.regrab() }
     function onShowCapsBadgeChanged() { host.regrab() }
     function onAllowPasswordToggleChanged() { host.regrab() }
     function onShowAuthIconsChanged() { host.regrab() }
+  }
+  // A language switch changes the text, not the strings object.
+  Connections {
+    target: host.strings
+    ignoreUnknownSignals: true
+    function onLookupChanged() { host.regrab() }
   }
 
   // A design file of the user's own: read as a plain file (a link to one is

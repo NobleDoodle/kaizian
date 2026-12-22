@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
-import "Strings.js" as Strings
 
 Item {
   id: base
@@ -493,18 +492,19 @@ Item {
   // design asks for, and the dim shift is added to the design's own.
   property real wallpaperBlur: -1
   property real wallpaperDim: 0
-  // The lock screen's language (see Strings.js), set by the service from the
-  // system locale or the Language setting. tr() gives a design's own text in
-  // it, date() and clock() write month and day names in it.
-  property string language: "en"
+  // The lock screen's text in Kaizian's language (LockStrings.qml), set by
+  // the host. tr() gives a design's own text in it, date() and clock() write
+  // month and day names in it; language is its code (da, pt-BR, ...).
+  property var strings: null
+  readonly property string language: strings ? strings.language : "en"
   // Set from Settings > Password field; PasswordField reads them. A design
   // that draws its own field can read them too.
   property bool showLayoutBadge: true
   property bool showCapsBadge: true
   property bool allowPasswordToggle: true
   property bool showAuthIcons: true
-  readonly property var dateLocale: Qt.locale(Strings.localeName(language))
-  function tr(text) { return Strings.tr(language, text) }
+  readonly property var dateLocale: Qt.locale(strings ? strings.formatLocale : "en-US")
+  function tr(text) { return strings ? strings.tr(text) : String(text === undefined || text === null ? "" : text) }
   // date() and clock() render empty in a snapshot with the clock hidden (see
   // hideTime); a date passed in explicitly still shows.
   function date(spec, when) {

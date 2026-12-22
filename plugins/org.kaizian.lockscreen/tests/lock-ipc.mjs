@@ -8,7 +8,7 @@ export const LOCK_IPC = `
   awayReport setAwayReport openAs setOpenAs tour barIcon setBarIcon lockOnKeyRemoval
   setLockOnKeyRemoval wakeOnKeyInsert setWakeOnKeyInsert fingerprintInDark setFingerprintInDark
   favorites toggleFavorite wallpaperBlur setWallpaperBlur reduceMotion setReduceMotion fieldItems
-  setFieldItem language setLanguage size setSize wallpaperDim setWallpaperDim wakeGrace setWakeGrace
+  setFieldItem language size setSize wallpaperDim setWallpaperDim wakeGrace setWakeGrace
   boot setBoot useBoot setBootResync bootRotation toggleBootRotation
   enableBootRotation setBootClipSeconds bootShutdown setBootShutdown
   bootClock setBootClock previewDesign monitors inputMonitor setInputMonitor unlockAnimation

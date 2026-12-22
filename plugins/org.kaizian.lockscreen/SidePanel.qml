@@ -218,7 +218,7 @@ BorderSurface {
             wallpaperDim: side.explorer.wallpaperDimShift
             uiScale: side.explorer.uiScale
             holdStill: side.explorer.motionReduced
-            language: side.explorer.lockLanguage
+            strings: side.explorer.lockStrings
             fullName: side.explorer.accountName
             showLayoutBadge: side.explorer.showLayoutBadge
             showCapsBadge: side.explorer.showCapsBadge
@@ -518,7 +518,7 @@ BorderSurface {
                 uiScale: side.explorer.uiScale
                 // A row is too small for motion to read; a still is enough.
                 holdStill: true
-                language: side.explorer.lockLanguage
+                strings: side.explorer.lockStrings
                 fullName: side.explorer.accountName
                 showLayoutBadge: side.explorer.showLayoutBadge
                 showCapsBadge: side.explorer.showCapsBadge

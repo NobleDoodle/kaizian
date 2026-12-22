@@ -12,7 +12,6 @@ import "Designs.js" as Designs
 import "designs/Bounded.js" as Bounded
 import "Designer.js" as Layout
 import "Bridge.js" as Bridge
-import "ExplorerStrings.js" as UiText
 
 Item {
   id: root
@@ -462,7 +461,7 @@ Item {
     service ? service.designsRevision : 0,
     service ? service.backgroundPath : "", service ? service.backgroundVersion : 0,
     service ? service.avatarPath : "", service ? service.avatarVersion : 0,
-    lockLanguage, accountName, twelveHour, wallpaperBlurValue, wallpaperDimShift, uiScale, motionReduced,
+    lockStrings.language, accountName, twelveHour, wallpaperBlurValue, wallpaperDimShift, uiScale, motionReduced,
     showLayoutBadge, showCapsBadge, allowPasswordToggle, showAuthIcons,
     String(Commons.Color.lock.text), String(Commons.Color.lock.background), String(Commons.Color.background), thumbWidth
   ].join("|")
@@ -533,17 +532,10 @@ Item {
   readonly property bool motionReduced: !!service && service.motionReduced === true
   readonly property real uiScale: service && service.uiScale !== undefined ? service.uiScale : 1
   readonly property string accountName: service && service.accountName !== undefined ? String(service.accountName) : ""
-  readonly property string lockLanguage: service && service.language !== undefined ? String(service.language) : "en"
-  // The explorer speaks the lock screen's language (ExplorerStrings.js).
-  function tr(text) { return UiText.tr(root.lockLanguage, text) }
-  readonly property string languageSetting: service && service.languageSetting !== undefined ? String(service.languageSetting) : "auto"
-  readonly property var languageChoices: {
-    var list = service && service.languages ? service.languages : []
-    var system = service && service.systemLanguage ? String(service.systemLanguage) : "en"
-    var sysName = "English"
-    for (var i = 0; i < list.length; i++) if (list[i].id === system) sysName = list[i].name
-    return [{ id: "auto", name: root.tr("System (%1)").arg(sysName) }].concat(list.map(function(l) { return { id: l.id, name: l.name } }))
-  }
+  // Lockscreen Settings and its previews speak Kaizian's language, as the lock
+  // screen does (LockStrings.qml).
+  readonly property LockStrings lockStrings: LockStrings { }
+  function tr(text) { return root.lockStrings.tr(text) }
   readonly property var reduceMotionChoices: [
     { id: "off", name: root.tr("Off") }, { id: "on", name: root.tr("On") }, { id: "battery", name: root.tr("On battery") }
   ]
@@ -1664,11 +1656,6 @@ Item {
     root.service.setReduceMotion(id)
   }
 
-  function setLanguage(id) {
-    if (!root.service || typeof root.service.setLanguage !== "function") return
-    root.service.setLanguage(id)
-  }
-
   function setUiScale(id) {
     if (!root.service || typeof root.service.setUiScale !== "function") return
     root.service.setUiScale(id)
@@ -2101,7 +2088,7 @@ Item {
         wallpaperDim: root.wallpaperDimShift
         uiScale: root.uiScale
         holdStill: root.motionReduced
-        language: root.lockLanguage
+        strings: root.lockStrings
         fullName: root.accountName
         showLayoutBadge: root.showLayoutBadge
         showCapsBadge: root.showCapsBadge
@@ -2730,15 +2717,6 @@ Item {
                   options: root.clockFormats
                   current: root.twelveHour ? "12" : "24"
                   onPicked: function(id) { root.setTwelveHour(id === "12") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Language")
-                  help: root.tr("The language of the lock screen and of Lockscreen Settings.")
-                  options: root.languageChoices
-                  current: root.languageSetting
-                  onPicked: function(id) { root.setLanguage(id) }
                 }
 
                 SettingRow {
@@ -4524,7 +4502,7 @@ Item {
               wallpaperDim: root.wallpaperDimShift
               uiScale: root.uiScale
               holdStill: root.motionReduced
-              language: root.lockLanguage
+              strings: root.lockStrings
               fullName: root.accountName
               showLayoutBadge: root.showLayoutBadge
               showCapsBadge: root.showCapsBadge
@@ -4778,7 +4756,7 @@ Item {
                     wallpaperDim: root.wallpaperDimShift
                     uiScale: root.uiScale
                     holdStill: root.motionReduced
-                    language: root.lockLanguage
+                    strings: root.lockStrings
                     fullName: root.accountName
                     showLayoutBadge: root.showLayoutBadge
                     showCapsBadge: root.showCapsBadge
@@ -5239,6 +5217,7 @@ Item {
           anchors.left: parent.left
           anchors.right: parent.right
           service: root.service
+          strings: root.lockStrings
           design: root.editing ? root.editingDesign : null
           background: root.background
           foreground: root.foreground
@@ -5272,6 +5251,7 @@ Item {
         anchors.leftMargin: designerCard.contentLeftInset + root.contentMargin
         anchors.rightMargin: designerCard.contentRightInset + root.contentMargin
         service: root.service
+        strings: root.lockStrings
         design: root.designing ? root.designingDesign : null
         pluginId: root.pluginId
         background: root.background
@@ -5323,7 +5303,7 @@ Item {
         wallpaperDim: root.wallpaperDimShift
         uiScale: root.uiScale
         holdStill: root.motionReduced
-        language: root.lockLanguage
+        strings: root.lockStrings
         fullName: root.accountName
         showLayoutBadge: root.showLayoutBadge
         showCapsBadge: root.showCapsBadge

@@ -59,7 +59,22 @@ test("settings round trip through the IPC target, and a bad value is refused", {
   assert.deepEqual(report("setFido2Enabled"), ["invalid-value (on or off)", "ok", false])
 })
 
+test("the lock screen follows Kaizian's language, from its catalogs", { skip }, () => {
+  assert.deepEqual(report("strings"), ["da", "da", "da-DK", "Låst", "󰌾  LÅST  ·  Esc rydder feltet", "Not translated"])
+})
+
+test("the explorer opens full, shows every page and the designer, then the side panel", { skip }, () => {
+  assert.equal(report("designer"), true)
+  assert.deepEqual(report("explorer"), [true, "panel", "Locked"])
+})
+
+test("no QML error from the plugin while it ran", { skip }, () => {
+  report("ipc")
+  const errors = (run.stdout || "").split("\n").filter(line => /@plugin\//.test(line) && /Error|is not a function|Cannot (read|assign|call)|Unable to assign|is not defined/.test(line))
+  assert.deepEqual(errors, [])
+})
+
 test("nothing reached a real command: only recorders ran", { skip }, () => {
   report("ipc")
-  for (const call of calls) assert.match(call, /^(hyprctl|notify-send|kaizian-[a-z-]+|udevadm|systemctl|loginctl|fprintd-list) /, call)
+  for (const call of calls) assert.match(call, /^(hyprctl|notify-send|kaizian-[a-z-]+|udevadm|systemctl|loginctl|fprintd-list|magick|ffmpeg|ffprobe) /, call)
 })
