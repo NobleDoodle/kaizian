@@ -171,7 +171,6 @@ agents() {
             result PASS agents/openclaw "installed ($(as_user "$H/.openclaw/bin/openclaw" --version 2>/dev/null | head -1))"
         else result FAIL agents/openclaw "$(tail -2 /results/agents-openclaw.log | tr '\n' ' ' | cut -c1-200)"; fi
     fi
-    result PASS "agents/local" "nothing to install"
 }
 
 dictation() {
