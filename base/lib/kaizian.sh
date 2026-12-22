@@ -104,6 +104,33 @@ lua_quote() {
   printf '"%s"' "$value"
 }
 
+# ---- Chromium-family browsers ------------------------------------------------------------------
+
+# chromium_profile_roots: prints the configuration folder of each Chromium-family browser Kaizian
+# supports, one per line, whether it is installed or not.
+chromium_profile_roots() {
+  local config=${XDG_CONFIG_HOME:-$HOME/.config} browser
+  for browser in chromium google-chrome google-chrome-beta google-chrome-unstable \
+    BraveSoftware/Brave-Browser BraveSoftware/Brave-Browser-Beta BraveSoftware/Brave-Browser-Nightly \
+    BraveSoftware/Brave-Origin BraveSoftware/Brave-Origin-Beta BraveSoftware/Brave-Origin-Nightly \
+    microsoft-edge microsoft-edge-dev; do
+    printf '%s\n' "$config/$browser"
+  done
+}
+
+# install_chromium_native_host <host name> <host program>: registers a native messaging host with
+# every Chromium-family browser, from default/chromium/native-messaging-hosts/<host name>.json.
+# A browser installed later finds it at its first start.
+install_chromium_native_host() {
+  local name=$1 program=$2 manifest dir
+  manifest=$(sed "s|__HOST_PATH__|$program|g" \
+    "${KAIZIAN_PATH:-/usr/share/kaizian}/default/chromium/native-messaging-hosts/$name.json") || return
+  while IFS= read -r dir; do
+    mkdir -p "$dir/NativeMessagingHosts" || return
+    printf '%s\n' "$manifest" >"$dir/NativeMessagingHosts/$name.json" || return
+  done < <(chromium_profile_roots)
+}
+
 # ---- Desktop entries ---------------------------------------------------------------------------
 
 # desktop_escape <value>: prints the value as a Desktop Entry string value (freedesktop Desktop

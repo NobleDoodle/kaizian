@@ -144,6 +144,21 @@ else
 fi
 is "lua_quote quotes" '"a"' "$(lua_quote a)"
 
+# ---- Chromium-family browsers
+roots=$(HOME=/h XDG_CONFIG_HOME='' chromium_profile_roots | head -n1)
+is "chromium_profile_roots under ~/.config" /h/.config/chromium "$roots"
+roots=$(HOME=/h XDG_CONFIG_HOME=/x chromium_profile_roots | wc -l)
+is "twelve browsers" 12 "$roots"
+is "XDG_CONFIG_HOME is followed" /x/microsoft-edge-dev "$(HOME=/h XDG_CONFIG_HOME=/x chromium_profile_roots | tail -n1)"
+(
+  export HOME=$work/browsers XDG_CONFIG_HOME='' KAIZIAN_PATH=$REPO/base
+  install_chromium_native_host com.kaizian.copy_url /opt/host
+) && r=0 || r=1
+is "install_chromium_native_host succeeds" 0 "$r"
+manifest=$work/browsers/.config/google-chrome/NativeMessagingHosts/com.kaizian.copy_url.json
+is "a manifest per browser" 12 "$(find "$work/browsers" -name com.kaizian.copy_url.json | wc -l | tr -d ' ')"
+is "naming the host program" /opt/host "$(jq -r .path "$manifest")"
+
 # ---- desktop_escape and desktop_exec_arg
 is "desktop_escape: plain" "Name" "$(desktop_escape Name)"
 is "desktop_escape: a newline can't start a key" 'A\nExec=evil' "$(desktop_escape $'A\nExec=evil')"
