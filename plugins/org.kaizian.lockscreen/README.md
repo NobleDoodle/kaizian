@@ -3,7 +3,7 @@
 Kaizian's lock screen: dozens of designs, from minimal to animated, typing-reactive and
 video clips that play as you unlock; an explorer to preview and switch between them; a
 visual designer and a code editor for designs of your own; unlock animations; a matching
-boot screen for the disk unlock prompt. Unlock with your password, a fingerprint, your face
+boot screen for the disk unlock prompt. Unlock with your password, a fingerprint
 or a FIDO2 security key. Colors and fonts follow the Kaizian theme. Poster is the design out
 of the box.
 
@@ -47,8 +47,6 @@ in `~/.config/kaizian/shell.json`, with a copy in `~/.config/kaizian/lockscreen.
 - **Security key**: install `libpam-u2f`, enroll a key, then run `bash extras/setup-fido2.sh`
   from this folder. It writes `/etc/pam.d/kaizian-lock-fido2`, the only part that needs root;
   `--remove` takes it out again.
-- **Face**: with `pam_facelock` set up (`/etc/pam.d/kaizian-lock-face`), Enter on an empty
-  password field starts a face check.
 
 ## Boot screen
 

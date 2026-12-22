@@ -13,7 +13,6 @@ Item {
   property string avatarPath: ""
   property int avatarVersion: 0
   property bool fingerprintConfigured: false
-  property bool faceConfigured: false
   property bool fido2Configured: false
   property bool fido2Active: false
   // True only while pam_u2f has an assertion open. The field is inert then,
@@ -124,7 +123,6 @@ Item {
   signal passwordTextEdited(string password)
   signal clearFailureRequested()
   signal wakeRequested()
-  signal faceRequested()
   signal fido2Requested()
   signal passwordRequested()
   signal submitFido2Pin(string pin)

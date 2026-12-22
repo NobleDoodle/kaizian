@@ -135,38 +135,6 @@ Item {
   }
   readonly property int wakeInputGrace: wakeGraceOverride >= 0 ? wakeGraceOverride : configuredWakeGrace
 
-  // When face unlock starts scanning on its own. "wake" (the default) scans
-  // when a blanked or sleeping panel comes back -- a lid opened, a key
-  // pressed -- but not when the screen is locked while you are sitting in
-  // front of it, which would recognise you and unlock again. "always" scans
-  // as soon as the session locks, "off" leaves it to Enter on an empty field
-  // or the face button. Saved on the plugin entry as `faceStart`.
-  readonly property string defaultFaceStart: "wake"
-  readonly property var faceStartOptions: ["always", "wake", "off"]
-  property string faceStartOverride: ""
-  readonly property string configuredFaceStart: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.faceStart !== undefined) {
-        var value = String(entry.faceStart)
-        if (faceStartOptions.indexOf(value) !== -1) return value
-      }
-    }
-    return defaultFaceStart
-  }
-  readonly property string faceStart: faceStartOverride.length > 0 ? faceStartOverride : configuredFaceStart
-  // "wake" needs a moment that says somebody came back. A panel powering on
-  // is the clear one, but a screen that never blanks (the keep-lit option, or
-  // hardware the display-power helper cannot drive) has none -- so an
-  // interaction a while after the lock counts too. The delay keeps the lock
-  // you just asked for from scanning the face still sitting in front of it.
-  readonly property int faceWakeQuiet: 15000
-  readonly property int faceRoundGap: 10000
-  property real lockedAt: 0
-  property real lastFaceRound: 0
-
   // Sleep, restart and shut down from the lock screen. Off by default: a
   // locked machine anyone can reboot is a different trade than a locked
   // machine that only takes a password, and that is the owner's call. Saved
@@ -1226,22 +1194,6 @@ Item {
     return true
   }
 
-  function setFaceStart(value) {
-    var text = String(value === undefined ? "" : value).trim().toLowerCase()
-    if (faceStartOptions.indexOf(text) === -1) return false
-
-    faceStartOverride = text
-    if (shell && typeof shell.updateEntryInline === "function") {
-      var current = pluginEntry()
-      if (text === defaultFaceStart) delete current.faceStart
-      else current.faceStart = text
-      writeEntry(current)
-    }
-    logEvent("face-start=" + text)
-    if (text === "off") stopFace()
-    return true
-  }
-
   function setWakeGrace(ms) {
     var text = String(ms === undefined ? "" : ms).trim()
     var value = Math.round(Number(text))
@@ -1476,7 +1428,6 @@ Item {
     return true
   }
 
-  readonly property string checkFaceAuthPath: pluginDir + "/check-face-auth.sh"
   readonly property string checkFido2AuthPath: pluginDir + "/check-fido2-auth.sh"
 
   // The app launcher entry and the Kaizian menu entry (Style -> Lock Screen).
@@ -2925,22 +2876,15 @@ echo "$out"
   property bool pendingSessionLock: false
   property bool authenticatingPassword: false
   property bool fingerprintAuthenticating: false
-  property bool faceAuthenticating: false
-  // Face retries on its own after a miss, but not forever: a camera that
-  // errors out at once would otherwise spin the PAM stack four times a
-  // second for as long as the screen stays locked. Enter on an empty field
-  // or the face button starts a fresh round.
-  readonly property int faceRetryLimit: 5
-  property int faceMisses: 0
   // Every fingerprint round is a PAM claim on the reader, and pam_fprintd resets
   // the device on each claim (the kernel logs a USB port reset per round). On a
   // dark panel nobody is there to touch it, so the rounds have to stop with the
-  // screen: same accounting as face.
+  // screen, and a reader that errors out at once does not spin the PAM stack for
+  // as long as the screen stays locked.
   readonly property int fingerprintRetryLimit: 5
   property int fingerprintMisses: 0
   property bool passwordPamConfigured: false
   property bool fingerprintConfigured: false
-  property bool faceConfigured: false
   // Security-key unlock is a mode the user is in. It does not run alongside
   // the password: pam_u2f gets its own PAM service and its own context, since
   // sharing kaizian-lock-password would send every mistyped password to the
@@ -3050,8 +2994,8 @@ echo "$out"
   // clipUnlocking is the hold, clipFailsafe the way out if the file misbehaves.
   property bool clipUnlocking: false
   property bool unlockPlayback: false
-  // Set only by finishUnlock, which only a successful password, fingerprint,
-  // face or security-key check reaches; releaseLock drops the session lock
+  // Set only by finishUnlock, which only a successful password, fingerprint
+  // or security-key check reaches; releaseLock drops the session lock
   // for nothing else. A design says when its unlock clip is done, and a user
   // design is arbitrary QML: its word must never be enough on its own.
   property bool unlockAuthorized: false
@@ -3136,7 +3080,7 @@ echo "$out"
   function refreshLockState() {
     lockStateRevision += 1
   }
-  readonly property bool authenticating: authenticatingPassword || fingerprintAuthenticating || faceAuthenticating || fido2Authenticating
+  readonly property bool authenticating: authenticatingPassword || fingerprintAuthenticating || fido2Authenticating
 
   function realScreenCount() {
     var screens = Quickshell.screens || []
@@ -3265,10 +3209,6 @@ echo "$out"
     if (!fingerprintCheckProc.running) fingerprintCheckProc.running = true
   }
 
-  function refreshFaceStatus() {
-    if (!faceCheckProc.running) faceCheckProc.running = true
-  }
-
   // A probe already running is not an answer to a request made after it
   // started, so the request is queued and the probe runs once more.
   // Capped: a flapping hidraw device (a bad cable, a receiver reconnecting)
@@ -3304,11 +3244,8 @@ echo "$out"
     fingerprintRetryTimer.stop()
     fingerprintMisses = 0
     clearFingerprintStatus()
-    faceMisses = 0
-    faceRetryTimer.stop()
     if (passwordPam.active) passwordPam.abort()
     if (fingerprintPam.active) fingerprintPam.abort()
-    if (facePam.active) facePam.abort()
     abortFido2()
     fido2PinAttempts = 0
     fido2PinSubmitted = false
@@ -3329,8 +3266,6 @@ echo "$out"
     inputBlocked = false
     inputUnblockTimer.stop()
     lockRequested = true
-    lockedAt = Date.now()
-    lastFaceRound = 0
     armBlankTimer()
     logEvent("lock-requested")
     queueSessionLock()
@@ -3338,7 +3273,6 @@ echo "$out"
     Qt.callLater(function() {
       root.refreshBackground()
       root.refreshFingerprintStatus()
-      root.refreshFaceStatus()
       root.refreshFido2Status()
       root.refreshKeyboardLayout()
       root.refreshSessionLockXray()
@@ -3436,15 +3370,6 @@ echo "$out"
   function runWake() {
     var wasBlanked = screenBlanked
     screenBlanked = false
-    // A panel coming back is the moment to look: the lid just opened, or
-    // somebody touched the machine. Locking with the screen already on is
-    // not, unless the setting says otherwise.
-    if (lockRequested && sessionLock.secure && faceStart !== "off") {
-      var now = Date.now()
-      if (wasBlanked
-          || (faceStart === "wake" && now - lockedAt > faceWakeQuiet && now - lastFaceRound > faceRoundGap))
-        Qt.callLater(retryFace)
-    }
     if (wasBlanked && lockRequested && sessionLock.secure) Qt.callLater(retryFido2)
     // The panel coming back is the first moment a finger can be on the reader
     // again, and the misses from before the blank no longer describe this round.
@@ -3497,9 +3422,6 @@ echo "$out"
     inputUnblockTimer.stop()
     wakePending = true
     wakeAfterBlank = false
-    // Nothing to authenticate to while the panel is dark: drop the scan and
-    // let go of the camera until it comes back.
-    if (screenBlanked) stopFace()
     // A reader kept listening in the dark starts over there, even one that
     // paused on misses while the panel was lit.
     if (screenBlanked && fingerprintInDark && lockRequested && fingerprintConfigured) {
@@ -3514,10 +3436,7 @@ echo "$out"
     // A password submitted while on the key (emergency field, custom design)
     // is a password: leave key mode first so it never meets fido2Pam.
     if (password.length > 0 && fido2Active) setAuthMode("password")
-    if (!lockRequested || authenticatingPassword || password.length === 0) {
-      if (password.length === 0 && faceConfigured) root.retryFace()
-      return
-    }
+    if (!lockRequested || authenticatingPassword || password.length === 0) return
 
     runWake()
     pendingPassword = password
@@ -3586,60 +3505,12 @@ echo "$out"
     else logEvent("fingerprint-paused after " + fingerprintMisses + " misses")
   }
 
-  // The camera runs only behind a lock screen someone can actually see: a
-  // dark panel means nobody is in front of it, and a scan there is a camera
-  // on for no one. Blanking stops the round; the wake starts a fresh one.
-  function startFace() {
-    if (!lockRequested || !sessionLock.secure || !faceConfigured) return
-    // "off" stops the automatic rounds, not the face button or Enter on an
-    // empty field, which come through retryFace.
-    if (screenBlanked) return
-    if (facePam.active || faceAuthenticating) return
-
-    faceAuthenticating = true
-    lastFaceRound = Date.now()
-    if (!facePam.start()) faceAuthenticating = false
-  }
-
   // Wake and retry ask the probe rather than trusting the last answer: a key
   // that left while the session slept is otherwise still "present", and the
   // first round after wake is charged for it. The probe starts the round.
   function retryFido2() {
     fido2TouchMisses = 0
     refreshFido2Status()
-  }
-
-  function retryFace() {
-    faceMisses = 0
-    startFace()
-  }
-
-  function stopFace() {
-    faceRetryTimer.stop()
-    faceMisses = 0
-    if (facePam.active) facePam.abort()
-    faceAuthenticating = false
-  }
-
-  function handleFaceFinished(result) {
-    faceAuthenticating = false
-
-    if (!lockRequested) return
-    // A result from a round the blanking cut short says nothing about who is
-    // in front of the screen now.
-    if (screenBlanked) return
-    if (result === PamResult.Success) {
-      finishUnlock()
-    } else {
-      faceMissed()
-    }
-  }
-
-  function faceMissed() {
-    if (!lockRequested || !faceConfigured || screenBlanked) return
-    faceMisses += 1
-    if (faceMisses < faceRetryLimit) faceRetryTimer.restart()
-    else logEvent("face-paused after " + faceMisses + " misses")
   }
 
   // Key mode when a key is enrolled and plugged in at lock time, password
@@ -3687,8 +3558,9 @@ echo "$out"
     refreshFido2Status()
   }
 
-  // Same reasoning as startFace: a dark panel means nobody is in front of it,
-  // and a key blinking there is asking for a finger that is not coming.
+  // The key runs only behind a lock screen someone can actually see: a dark
+  // panel means nobody is in front of it, and a key blinking there is asking
+  // for a finger that is not coming.
   // Blanking ends the round; the wake starts a fresh one.
   function startFido2() {
     // Same gate as startFingerprint: a success before the surface is secure
@@ -3884,7 +3756,6 @@ echo "$out"
         sessionLockStabilizeTimer.stop()
         pendingSessionLockTimer.stop()
         root.startFingerprint()
-        if (root.faceStart === "always") root.startFace()
         root.startFido2()
       }
     }
@@ -3943,7 +3814,6 @@ echo "$out"
           powerActions: root.powerActions
           mediaControls: root.mediaControls && root.showsInput(lockSurface.screen)
           onPowerActionRequested: function(action) { root.runPowerAction(action) }
-          faceConfigured: root.faceConfigured
           fido2Configured: root.fido2Configured
           fido2Active: root.fido2Active
           fido2Authenticating: root.fido2Authenticating
@@ -3980,7 +3850,6 @@ echo "$out"
           onSubmitPassword: function(password) { root.submitPassword(password) }
           onClearFailureRequested: root.failureMessage = ""
           onWakeRequested: root.runWake()
-          onFaceRequested: root.retryFace()
           onFido2Requested: root.requestFido2()
           onPasswordRequested: root.setAuthMode("password")
           onSubmitFido2Pin: function(pin) { root.submitFido2Pin(pin) }
@@ -4023,7 +3892,6 @@ echo "$out"
         passwordText: root.previewTyped
         videoPath: root.videoPath
         videoPlaying: root.previewVisible
-        faceConfigured: root.faceConfigured
         fido2Configured: root.fido2Configured
         unlockPlayback: root.previewClipPlaying
         clipSpeed: root.clipSpeed
@@ -4045,7 +3913,6 @@ echo "$out"
         // to the start; Esc (hidePreview) resets it.
         onUnlockFinished: {}
         onPasswordTextEdited: function(password) { root.previewTyped = password }
-        onFaceRequested: root.retryFace()
       }
     }
 
@@ -4116,21 +3983,6 @@ echo "$out"
   }
 
   PamContext {
-    id: facePam
-    config: "kaizian-lock-face"
-    user: root.userName
-
-    onCompleted: function(result) {
-      root.handleFaceFinished(result)
-    }
-
-    onError: function(error) {
-      root.faceAuthenticating = false
-      root.faceMissed()
-    }
-  }
-
-  PamContext {
     id: fido2Pam
     config: "kaizian-lock-fido2"
     user: root.userName
@@ -4184,8 +4036,7 @@ echo "$out"
     }
   }
 
-  // Longer than faceRetryTimer: a round that ends the instant it starts would
-  // otherwise spin, and nothing here is racing a camera frame.
+  // A round that ends the instant it starts would otherwise spin.
   Timer {
     id: fido2RetryTimer
     interval: 500
@@ -4199,13 +4050,6 @@ echo "$out"
     interval: 400
     repeat: false
     onTriggered: root.refreshFido2Status()
-  }
-
-  Timer {
-    id: faceRetryTimer
-    interval: 250
-    repeat: false
-    onTriggered: root.startFace()
   }
 
   // A key plugged in or pulled out while locked has to be noticed, and polling
@@ -4429,17 +4273,6 @@ echo "$out"
       root.fingerprintConfigured = String(fingerprintCheckStdout.text || "").trim() === "yes"
       if (root.lockRequested && root.fingerprintConfigured) root.startFingerprint()
       else if (!root.fingerprintConfigured && fingerprintPam.active) fingerprintPam.abort()
-    }
-  }
-
-  Process {
-    id: faceCheckProc
-    command: Bounded.run([root.checkFaceAuthPath, "--yes"], { deadline: 20, cap: 65536 })
-    stdout: StdioCollector { id: faceCheckStdout; waitForEnd: true }
-    onExited: {
-      root.faceConfigured = String(faceCheckStdout.text || "").trim() === "yes"
-      if (root.lockRequested && root.faceConfigured && root.faceStart === "always") root.startFace()
-      else if (!root.faceConfigured && facePam.active) facePam.abort()
     }
   }
 
@@ -4797,8 +4630,6 @@ echo "$out"
       readonly property bool keepDisplayOn: root.keepDisplayOn
       readonly property bool displayBlankingSuppressed: root.displayBlankingSuppressed
       readonly property bool fingerprintConfigured: root.fingerprintConfigured
-      readonly property bool faceConfigured: root.faceConfigured
-      readonly property string faceStart: root.faceStart
       readonly property bool fido2Configured: root.fido2Configured
       readonly property bool fido2Installed: root.fido2Installed
       readonly property bool fido2Enabled: root.fido2Enabled
@@ -4868,7 +4699,6 @@ echo "$out"
       function setUnlockDuration(ms) { return root.setUnlockDuration(ms) }
       function setBlankDelay(ms) { return root.setBlankDelay(ms) }
       function setWakeGrace(ms) { return root.setWakeGrace(ms) }
-      function setFaceStart(value) { return root.setFaceStart(value) }
       function setPowerActions(value) { return root.setPowerActions(value) }
       function setMediaControls(value) { return root.setMediaControls(value) }
       function setFollowTheme(value) { return root.setFollowTheme(value) }
@@ -4897,7 +4727,6 @@ echo "$out"
       function setKeepDisplayOn(on) { return root.setKeepDisplayOn(on) }
       function refreshBackground() { return root.refreshBackground() }
       function refreshFingerprintStatus() { return root.refreshFingerprintStatus() }
-      function refreshFaceStatus() { return root.refreshFaceStatus() }
       function refreshFido2Status() { return root.refreshFido2Status() }
       function setFido2Enabled(v) { return root.setFido2Enabled(v) }
       function refreshMenuEntry() { return root.refreshMenuEntry() }
@@ -4990,7 +4819,6 @@ echo "$out"
     refreshMenuEntry()
     refreshBackground()
     refreshFingerprintStatus()
-    refreshFaceStatus()
     refreshFido2Status()
     refreshSessionLockXray()
     rescanUserDesigns()
@@ -5085,8 +4913,6 @@ echo "$out"
         multimedia: root.multimediaAvailable,
         fingerprint: root.fingerprintConfigured,
         fingerprintConfigured: root.fingerprintConfigured,
-        faceConfigured: root.faceConfigured,
-        faceAuthenticating: root.faceAuthenticating,
         fido2Configured: root.fido2Configured,
         fido2Installed: root.fido2Installed,
         fido2Enabled: root.fido2Enabled,
@@ -5117,7 +4943,6 @@ echo "$out"
         shadowedBy: root.shadowingDirs,
         rivalLockPlugins: root.rivalLockPlugins,
         wakeGraceMs: root.wakeInputGrace,
-        faceStart: root.faceStart,
         powerActions: root.powerActions,
         mediaControls: root.mediaControls,
         awayReport: root.awayReport,
@@ -5353,14 +5178,6 @@ echo "$out"
 
     function setWakeGrace(value: string): string {
       return root.setWakeGrace(value) ? "ok" : "invalid-value"
-    }
-
-    function faceStart(): string {
-      return root.faceStart
-    }
-
-    function setFaceStart(value: string): string {
-      return root.setFaceStart(value) ? "ok" : "invalid-value (always, wake or off)"
     }
 
     function boot(): string {

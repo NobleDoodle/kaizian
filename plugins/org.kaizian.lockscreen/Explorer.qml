@@ -559,8 +559,6 @@ Item {
   readonly property var wallpaperDimChoices: [
     { id: "lighter", name: root.tr("Lighter") }, { id: "design", name: root.tr("As designed") }, { id: "darker", name: root.tr("Darker") }
   ]
-  readonly property bool faceConfigured: service && service.faceConfigured === true
-  readonly property string faceStart: service && service.faceStart !== undefined ? String(service.faceStart) : "wake"
   readonly property var onOffOptions: [{ id: "on", name: root.tr("On") }, { id: "off", name: root.tr("Off") }]
   readonly property var shownHiddenOptions: [{ id: "show", name: root.tr("Show") }, { id: "hide", name: root.tr("Hide") }]
   // What the password field shows beside the text (Settings > Password field).
@@ -1729,11 +1727,6 @@ Item {
   function setWakeGrace(ms) {
     if (!root.service || typeof root.service.setWakeGrace !== "function") return
     root.service.setWakeGrace(ms)
-  }
-
-  function setFaceStart(value) {
-    if (!root.service || typeof root.service.setFaceStart !== "function") return
-    root.service.setFaceStart(value)
   }
 
   function beginCustomDelay() {
@@ -2926,7 +2919,7 @@ Item {
                 SettingRow {
                   explorer: root
                   label: root.tr("Sign-in icons")
-                  help: root.tr("The fingerprint, face and security key icons. Without them Tab still switches to the key and Enter on an empty field still starts face unlock.")
+                  help: root.tr("The fingerprint and security key icons. Without them Tab still switches to the key.")
                   options: root.shownHiddenOptions
                   current: root.showAuthIcons ? "show" : "hide"
                   onPicked: function(id) { root.setFieldItem("icons", id === "show") }
@@ -3047,23 +3040,6 @@ Item {
               SettingSection {
                 explorer: root
                 title: root.tr("Sign-in and security")
-
-                // Face unlock can look the moment the lock comes up, which
-                // recognises whoever locked the screen and lets them straight
-                // back in. Only shown when a face is enrolled.
-                SettingRow {
-                  explorer: root
-                  visible: root.faceConfigured
-                  label: root.tr("Face unlock starts")
-                  help: root.faceStart === "always"
-                        ? root.tr("The camera looks as soon as the screen locks. Locking while you sit in front of it can unlock it again.")
-                        : root.faceStart === "off"
-                          ? root.tr("The camera only looks when you press Enter on an empty field or click the face button.")
-                          : root.tr("The camera looks when the display wakes, or when you come back to a screen that stayed lit, and on Enter or the face button. It never looks at a blanked screen.")
-                  options: [{ id: "wake", name: root.tr("On wake") }, { id: "always", name: root.tr("Always") }, { id: "off", name: root.tr("On request") }]
-                  current: root.faceStart
-                  onPicked: function(id) { root.setFaceStart(id) }
-                }
 
                 // Only with an enrolled finger: without one there is no reader to rest.
                 SettingRow {

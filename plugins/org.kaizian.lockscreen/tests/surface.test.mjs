@@ -52,7 +52,7 @@ const LOCK_IPC = `
   setLockOnKeyRemoval wakeOnKeyInsert setWakeOnKeyInsert fingerprintInDark setFingerprintInDark
   favorites toggleFavorite wallpaperBlur setWallpaperBlur reduceMotion setReduceMotion fieldItems
   setFieldItem language setLanguage size setSize wallpaperDim setWallpaperDim wakeGrace setWakeGrace
-  faceStart setFaceStart boot setBoot useBoot setBootResync bootRotation toggleBootRotation
+  boot setBoot useBoot setBootResync bootRotation toggleBootRotation
   enableBootRotation setBootClipSeconds bootShutdown setBootShutdown
   bootClock setBootClock previewDesign monitors inputMonitor setInputMonitor unlockAnimation
   setUnlockAnimation setUnlockDuration previewUnlock previewType previewFail customize editDesign
@@ -73,7 +73,7 @@ test("the lock IPC target offers exactly the pinned functions", () => {
 // make and the values it reads. A name here that the target no longer has is
 // a row Settings still shows; SETTINGS_PENDING lists those whose row Settings
 // has yet to drop.
-const SETTINGS_PENDING = []
+const SETTINGS_PENDING = ["setFaceStart"]
 test("everything Settings asks the lock target for exists", () => {
   const settings = readFileSync(join(plugin, "../../apps/settings/lib/lockscreen.sh"), "utf8")
   const calls = /LOCKSCREEN_CALLS="([^"]*)"/.exec(settings)[1].trim().split(/\s+/)

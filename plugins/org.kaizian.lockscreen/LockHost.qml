@@ -17,7 +17,6 @@ Item {
   property string avatarPath: ""
   property int avatarVersion: 0
   property bool fingerprintConfigured: false
-  property bool faceConfigured: false
   property bool fido2Configured: false
   property bool fido2Active: false
   property bool fido2Authenticating: false
@@ -83,7 +82,6 @@ Item {
   signal passwordTextEdited(string password)
   signal clearFailureRequested()
   signal wakeRequested()
-  signal faceRequested()
   signal fido2Requested()
   signal passwordRequested()
   signal submitFido2Pin(string pin)
@@ -135,7 +133,6 @@ Item {
     it.avatarPath = Qt.binding(function() { return host.avatarPath })
     it.avatarVersion = Qt.binding(function() { return host.avatarVersion })
     it.fingerprintConfigured = Qt.binding(function() { return host.fingerprintConfigured })
-    it.faceConfigured = Qt.binding(function() { return host.faceConfigured })
     it.fido2Configured = Qt.binding(function() { return host.fido2Configured })
     it.fido2Active = Qt.binding(function() { return host.fido2Active })
     it.fido2Authenticating = Qt.binding(function() { return host.fido2Authenticating })
@@ -330,7 +327,6 @@ Item {
     function onClearFailureRequested() { host.clearFailureRequested() }
     function onWakeRequested() { host.wakeRequested() }
     function onUnlockFinished() { host.unlockFinished() }
-    function onFaceRequested() { host.faceRequested() }
     function onFido2Requested() { host.fido2Requested() }
     function onPasswordRequested() { host.passwordRequested() }
     function onSubmitFido2Pin(pin) { host.submitFido2Pin(pin) }
