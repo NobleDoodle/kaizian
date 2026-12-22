@@ -179,6 +179,12 @@ is "make --agent kimi game asks the agent" "$tui kimi --prompt $(q "$game_prompt
 is "make with no target" "exit 1 Usage: kaizian-agent-make [--agent <id> | --provider <id>] <theme|plugin|app|game>" "$(make)"
 is "make --local-model is gone" "exit 1 Usage: kaizian-agent-make [--agent <id> | --provider <id>] <theme|plugin|app|game>" "$(make --local-model q game)"
 
+# ---- The Hermes installer's modes: --check answers without installing anything.
+is "hermes cli: --check with no Hermes" "exit 1" "$(run kaizian-install-hermes-cli --check)"
+is "hermes cli: no mode is not --now" "exit 1 Usage: kaizian-install-hermes-cli <--check|--now>" "$(run kaizian-install-hermes-cli)"
+is "hermes cli: --retire-mise is gone" "exit 1 Usage: kaizian-install-hermes-cli <--check|--now>" "$(run kaizian-install-hermes-cli --retire-mise)"
+is "hermes cli: --check left no trace" "" "$(ls -A "$HOME/.hermes" "$HOME/.local/bin" 2>/dev/null)"
+
 # ---- Migration 0026: a default of "local" is cleared; any other default stays.
 defaults=$HOME/.config/kaizian/defaults
 mkdir -p "$defaults"

@@ -1,15 +1,14 @@
 #!/bin/bash
 
 # kaizian:summary=Install Hermes Desktop for the default agent; its runtime provides the hermes command
-# kaizian:args=<--check|--now|--retire-mise>
+# kaizian:args=<--check|--now>
 # kaizian:examples=kaizian install hermes cli --now | kaizian install hermes cli --check
 # kaizian:requires-sudo=true
 
 # There is one Hermes on a machine, and it is the desktop app's. hermes-desktop
 # ships upstream's installer and the release it was built from, and that
 # installer makes the only Hermes that can update itself: a checkout under
-# ~/.hermes with its own venv, which `hermes update` fast-forwards. The mise
-# build this replaced had no checkout, so nothing an update could move.
+# ~/.hermes with its own venv, which `hermes update` fast-forwards.
 # Choosing Hermes as the default agent therefore installs the app, the way
 # Install > AI does, short of opening its window; see kaizian-install-ai-hermes.
 # Hermes is only ever installed through the app: --check asks whether the
@@ -17,13 +16,8 @@
 # --now installs the app whatever else answered to hermes before, saving
 # whatever held the command's name aside before upstream's installer takes it.
 #
-# The wrapper the retired installer wrote, and the mise environment it built,
-# are known here and nowhere else: --retire-mise is what the migration runs,
-# and --now runs the same removal once it has replaced the wrapper.
-#
-# Each mode is named outright. The app's launcher used to call this with no
-# arguments to reconcile a mise copy, and a default of --now would turn every
-# launch of the app into an install.
+# Each mode is named outright: a default of --now would turn a call with no
+# arguments into an install.
 
 set -euo pipefail
 
@@ -45,90 +39,6 @@ command_path="$HOME/.local/bin/hermes"
 # place instead of landing beside it.
 release_dir="$runtime/apps/desktop/release"
 native_app="$release_dir/linux-unpacked"
-
-# The wrapper the retired mise-backed installer wrote, matched whole so a
-# wrapper that merely mentions it is not mistaken for it, and the tool it
-# built. Running the wrapper built Hermes through mise, so it is never run to
-# find out whether Hermes is there.
-legacy_marker='# Written by kaizian-install-hermes-cli.'
-legacy_tool='pipx:hermes-agent[extras=all]'
-
-legacy_stub() {
-  [[ -f $command_path ]] && grep -qxF "$legacy_marker" "$command_path"
-}
-
-# Only the wrapper Kaizian wrote proves the environment is Kaizian's to remove:
-# the regular file at its path, or the copy a run of this installer saved aside
-# before upstream's installer took the name, since a user who chose Hermes
-# before the migration ran has it there and the environment still requested.
-# A link is someone else's arrangement, even when it lands on the wrapper, and
-# so is a linked backup directory: the installer makes real ones.
-saved_wrapper() {
-  [[ ! -L ${1%/hermes} && -f $1 && ! -L $1 ]] && grep -qxF "$legacy_marker" "$1"
-}
-
-legacy_owned() {
-  local saved
-  if legacy_stub && [[ ! -L $command_path ]]; then
-    return 0
-  fi
-  for saved in "$HOME/.local/bin"/.hermes-before-desktop.*/hermes; do
-    if saved_wrapper "$saved"; then
-      return 0
-    fi
-  done
-  return 1
-}
-
-# Gone means neither installed nor still asked for in the global config, where
-# `mise up` would build it again. `mise rm -g` exits 0 whether or not it removed
-# anything, so the listing is read instead, and a listing that cannot be read
-# -- mise broken, or not there to read it -- is not an answer. The key carries
-# the backend and name, with or without the options.
-mise_retired() {
-  local requested
-  requested=$(mise ls -g --json 2>/dev/null) || return 1
-  ! mise where "$legacy_tool" >/dev/null 2>&1 && ! grep -qE '"pipx:hermes-agent(\[|")' <<<"$requested"
-}
-
-# Removes the environment the retired wrapper built, judged by what is left
-# rather than by what the commands claimed. Only for a caller that has proved
-# it Kaizian's.
-retire_mise() {
-  if mise_retired; then
-    return 0
-  fi
-  mise rm -g "$legacy_tool" >/dev/null 2>&1 || true
-  mise uninstall --all "$legacy_tool" >/dev/null 2>&1 || true
-  if mise_retired; then
-    return 0
-  fi
-  echo "Could not remove the Hermes that mise built. Finish by hand:" >&2
-  if kaizian-cmd-missing mise; then
-    echo "  kaizian pkg add mise" >&2
-  fi
-  echo "  mise rm -g '$legacy_tool'" >&2
-  echo "  mise uninstall --all '$legacy_tool'" >&2
-  return 1
-}
-
-# Once the environment is gone the proof has done its work. Left behind it
-# would keep --check answering no for an install that is finished, and claim
-# an environment the user builds later as Kaizian's. The copies are Kaizian's
-# own wrapper, so removing them takes nothing of the user's; a backup directory
-# that held nothing else goes with them.
-forget_legacy() {
-  local saved
-  if legacy_stub && [[ ! -L $command_path ]]; then
-    rm -f "$command_path"
-  fi
-  for saved in "$HOME/.local/bin"/.hermes-before-desktop.*/hermes; do
-    if saved_wrapper "$saved"; then
-      rm -f "$saved"
-      rmdir "${saved%/hermes}" 2>/dev/null || true
-    fi
-  done
-}
 
 # A hermes at that path is usable when it is a command that runs: a regular
 # executable whose --version answers. The executable bit alone proves little -- a
@@ -202,28 +112,19 @@ native_app_complete() {
 # upstream's installer wrote, the runtime's completion marker and the seeded
 # packaged app, because the app only runs against a runtime it prepared and
 # the terminal has to be on the same one -- and that command is the one PATH
-# finds, with nothing of the retired wrapper's left to remove. The two agree
+# finds. The two agree
 # on purpose: choosing Hermes from the menu asks first and opens a terminal
 # only on a no, so a yes here has to mean --now would take no minutes-long
 # step where nobody can watch it.
 installed() {
   on_path || return 1
-  if legacy_owned; then
-    return 1
-  fi
   kaizian-pkg-present hermes-desktop && ours && [[ -f $runtime/.hermes-bootstrap-complete ]] && native_app_complete && hermes_prompt_ready
 }
 
-# Once a Hermes answers at the command's path, the environment the retired
-# wrapper built goes with whatever proof is left of it, and then PATH has to
-# agree with the probe: a mise shim, or anything else ahead of ~/.local/bin, is
-# what the default agent would run instead.
+# Once a Hermes answers at the command's path, PATH has to agree with the
+# probe: a mise shim, or anything else ahead of ~/.local/bin, is what the
+# default agent would run instead.
 settle_path() {
-  if legacy_owned; then
-    echo "Removing the Hermes that mise built; Hermes now updates itself..."
-    retire_mise || return 1
-    forget_legacy
-  fi
   if ! on_path; then
     echo "$command_path is ready, but 'hermes' on PATH is $(shadowing_hermes), which is what the default agent runs." >&2
     echo "Remove or reorder it, then run kaizian-install-hermes-cli --now again." >&2
@@ -331,19 +232,9 @@ case "$mode" in
 --check)
   if installed; then exit 0; else exit 1; fi
   ;;
---retire-mise)
-  # The migration's whole job. The environment goes before the wrapper, since
-  # once the wrapper is gone nothing marks the environment as Kaizian's and a
-  # rerun could not finish what a failed removal left behind.
-  if legacy_owned; then
-    retire_mise || exit 1
-    forget_legacy
-  fi
-  exit 0
-  ;;
 --now) ;;
 *)
-  echo "Usage: kaizian-install-hermes-cli <--check|--now|--retire-mise>" >&2
+  echo "Usage: kaizian-install-hermes-cli <--check|--now>" >&2
   exit 1
   ;;
 esac
@@ -435,9 +326,9 @@ fi
 set_up=false
 
 # The command is the runtime's own and runs; anything else at the path gets
-# replaced below. The retired wrapper is never run to find out.
+# replaced below.
 command_ready=false
-if ! legacy_stub && ours && hermes_runs; then
+if ours && hermes_runs; then
   command_ready=true
 fi
 
@@ -474,7 +365,7 @@ if [[ $runtime_present == "false" ]]; then
   set_up=true
 elif [[ $command_ready == "false" ]]; then
   # The runtime is in place but the command is not its own, or does not run:
-  # gone, the retired wrapper, one the user put there, or the runtime's own
+  # gone, one the user put there, or the runtime's own
   # with its mode bits stripped. Upstream's path stage writes its commands
   # without touching the checkout.
   echo "Restoring the Hermes commands..."
