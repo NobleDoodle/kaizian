@@ -24,7 +24,7 @@ elif [[ ${2:-} == "--" ]]; then
   exec setsid "$@"
 elif (($# >= 2)); then
   # One string is shell code, run by bash: the form bindings built by
-  # default/hypr/helpers.lua and the omarchy-launch-or-focus name pass.
+  # default/hypr/helpers.lua pass, and the upstream name (compat/commands.list).
   exec setsid bash -c "$2"
 else
   exec setsid uwsm-app -- "$WINDOW_PATTERN"
