@@ -1488,7 +1488,7 @@ fi
 target="$dir/$base.qml"; n=2
 while [[ -e "$target" ]]; do target="$dir/$base$n.qml"; n=$((n+1)); done
 {
-  if [[ $name == new ]]; then echo "// New design. Edit it in the explorer (E) or with:"; else echo "// Customized copy of the $name design. Edit it here or with:"; fi
+  if [[ $name == new ]]; then echo "// New design. Edit it in Lockscreen Settings (E) or with:"; else echo "// Customized copy of the $name design. Edit it here or with:"; fi
   echo "//   kaizian-shell lock editDesign my-$(basename "$target" .qml | tr "[:upper:]" "[:lower:]")"
   awk -v imp="$imp" \'
     /^import / { last = NR }

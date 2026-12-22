@@ -1,7 +1,7 @@
 # Lockscreen Settings
 
 Kaizian's lock screen: dozens of designs, from minimal to animated, typing-reactive and
-video clips that play as you unlock; an explorer to preview and switch between them; a
+video clips that play as you unlock; Lockscreen Settings to preview and switch between them; a
 visual designer and a code editor for designs of your own; unlock animations; a matching
 boot screen for the disk unlock prompt. Unlock with your password, a fingerprint
 or a FIDO2 security key. Colors and fonts follow the Kaizian theme. Poster is the design out
@@ -9,7 +9,7 @@ of the box.
 
 Every setting is also on the **Lockscreen** page of Kaizian's Settings window.
 
-The full explorer, the designer and the code editor are **Lockscreen Settings**, an application
+Lockscreen Settings, with the designer and the code editor, is an application
 window of its own (`kaizian-lockscreen`, in the app launcher): it tiles, floats with a title
 bar, minimizes to the dock and is in Alt-Tab. The side panel stays a panel over the desktop.
 Both look the way Hyprland makes windows look: its corner rounding, border, window opacity
@@ -34,7 +34,7 @@ kaizian-shell lock previewDesign split
 kaizian-shell lock status           # everything the lock screen knows, as JSON
 ```
 
-In the explorer, `?` lists every key it takes; `O` switches between Lockscreen Settings and the side
+In Lockscreen Settings, `?` lists every key it takes; `O` switches between Lockscreen Settings and the side
 panel, on the same design. The window is laid out as Settings is, and follows its size: up to three
 columns of designs (the size slider in the key bar, or Ctrl with + and - or the wheel, sets how big
 they are), and where it is narrow the preview column and then the page rail fold to tabs at its
@@ -50,7 +50,7 @@ in `~/.config/kaizian/shell.json`, with a copy in `~/.config/kaizian/lockscreen.
 
 ## Boot screen
 
-The boot screen stays Kaizian's own until you pick another in the explorer (`B`) or on the
+The boot screen stays Kaizian's own until you pick another in Lockscreen Settings (`B`) or on the
 Settings page. Picking one rebuilds the initramfs with `update-initramfs` after a password
 prompt; picking Kaizian again restores Kaizian's splash.
 

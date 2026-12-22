@@ -627,7 +627,7 @@ BorderSurface {
       anchors.left: parent.left
       anchors.right: parent.right
       primary: true
-      label: side.explorer.tr("Open full explorer") + " · O"
+      label: side.explorer.tr("Open Lockscreen Settings") + " · O"
       onClicked: side.explorer.openFull("")
     }
 
@@ -646,7 +646,7 @@ BorderSurface {
         { title: "Find", top: head.y + searchBox.y, bottom: head.y + tabsRow.y + tabsRow.height,
           text: "/ searches every design. Left and Right switch between Favorites, Styling and Animation, and F stars the selected design." },
         { title: "Everything else", top: fullButton.y, bottom: fullButton.y + fullButton.height,
-          text: "O opens the full explorer: settings, the boot screen and the designer. Opens as, in Settings, picks which of the two opens first." }
+          text: "O opens Lockscreen Settings: every design, the boot screen and the designer. Opens as, in Settings > Lockscreen, picks which of the two opens first." }
       ]
       readonly property var step: steps[Math.max(0, Math.min(steps.length - 1, side.explorer.tourStep))]
       readonly property bool last: side.explorer.tourStep >= steps.length - 1

@@ -194,7 +194,7 @@ Item {
     var saved = String(localSettings.entry.openAs || "")
     return saved === "panel" || saved === "full" ? saved : "full"
   }
-  readonly property var openAsOptions: [{ id: "panel", name: root.tr("Side panel") }, { id: "full", name: root.tr("Full explorer") }]
+  readonly property var openAsOptions: [{ id: "panel", name: root.tr("Side panel") }, { id: "full", name: root.tr("Lockscreen Settings") }]
   readonly property bool barIconShown: !!service && service.barIconShown === true
   readonly property bool followTheme: !!service && service.followTheme === true
   readonly property string rotateDesigns: service && service.rotateDesigns !== undefined ? String(service.rotateDesigns) : "off"
@@ -381,7 +381,7 @@ Item {
       { keys: ["[", "]"], text: "Sidebar and preview, where the window folds them" },
       { keys: ["Ctrl+=", "Ctrl+-"], text: "Bigger or smaller designs (also Ctrl with the wheel)" },
       { keys: ["?"], text: "This list" },
-      { keys: ["Esc"], text: "Back, or close the explorer" }
+      { keys: ["Esc"], text: "Back, or close" }
     ] }
   ]
   property bool editing: false
@@ -994,7 +994,7 @@ Item {
       if (!grabOk && pass > 0) { root.snapshotApply(); return }
       if (!grabOk) {
         var deferredPersist = root.snapshotPersist
-        root.snapshotAbort("The snapshot is taken the next time the explorer opens: open Boot screen designs once and it is applied then.")
+        root.snapshotAbort("The snapshot is taken the next time Lockscreen Settings opens: open Boot screen designs once and it is applied then.")
         if (root.service) root.service.logEvent("snapshot-grab-deferred " + id)
         // Never-shown window: park the request for the next open and say so.
         if (!root.pendingResnapshot) {
@@ -2192,7 +2192,7 @@ Item {
     parent: root.appMode ? appWindow.contentItem : panel.contentItem
     anchors.fill: parent
 
-    // The side panel leaves the desktop as it is; the full explorer dims it.
+    // The side panel leaves the desktop as it is; Lockscreen Settings dims it.
     Rectangle { anchors.fill: parent; color: root.scrim; visible: !root.appMode && (!root.sideView || root.fullPreview) }
     MouseArea { anchors.fill: parent; enabled: !root.appMode; onClicked: root.dismiss() }
 
@@ -2735,7 +2735,7 @@ Item {
                 SettingRow {
                   explorer: root
                   label: root.tr("Language")
-                  help: root.tr("The language of the lock screen and of this explorer.")
+                  help: root.tr("The language of the lock screen and of Lockscreen Settings.")
                   options: root.languageChoices
                   current: root.languageSetting
                   onPicked: function(id) { root.setLanguage(id) }
@@ -3099,7 +3099,7 @@ Item {
                 SettingRow {
                   explorer: root
                   label: root.tr("Opens as")
-                  help: root.tr("What kaizian-shell lock explore opens first. The side panel has a button for the full explorer.")
+                  help: root.tr("What kaizian-shell lock explore opens first. The side panel has a button for Lockscreen Settings.")
                   options: root.openAsOptions
                   current: root.openAs
                   onPicked: function(id) { root.setOpenAs(id) }
@@ -3138,7 +3138,7 @@ Item {
                 SettingRow {
                   explorer: root
                   label: root.tr("Bar icon")
-                  help: root.tr("A lock in the bar. A click opens the same as kaizian-shell lock explore, a right click the full explorer.")
+                  help: root.tr("A lock in the bar. A click opens the same as kaizian-shell lock explore, a right click Lockscreen Settings.")
                   options: root.shownHiddenOptions
                   current: root.barIconShown ? "show" : "hide"
                   onPicked: function(id) { root.setBarIcon(id === "show") }
@@ -3148,7 +3148,7 @@ Item {
                   explorer: root
                   label: root.tr("Check this install")
                   help: root.healthIssues.length === 0
-                        ? root.tr("Nothing missing that the explorer can see. The full check opens in a terminal, with a fix for anything it finds.")
+                        ? root.tr("Nothing missing that Lockscreen Settings can see. The full check opens in a terminal, with a fix for anything it finds.")
                         : root.tr("Opens a terminal with every check and its fix.")
 
                   Rectangle {
