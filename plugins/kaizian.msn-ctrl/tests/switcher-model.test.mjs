@@ -152,7 +152,7 @@ test("scratchpad windows can be left out; minimized ones never are", () => {
 test("reads Alt-Tab's switches from the plugin's bar entry", () => {
   const bar = entry => ({ layout: {
     left: [{ id: "kaizian.menu" }, { id: "kaizian.msn-ctrl", ...entry }],
-    right: [{ id: "jrmmhm.pocket", members: ["kaizian.msn-ctrl"] }, "kaizian.clock"]
+    right: [{ id: "org.kaizian.pocket", members: ["kaizian.msn-ctrl"] }, "kaizian.clock"]
   } })
   const read = config => {
     const settings = model.switcherSettings(config, "kaizian.msn-ctrl")

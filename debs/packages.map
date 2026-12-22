@@ -59,7 +59,7 @@ kaizian-themes  $TREE/themes/**
 kaizian-themes  /usr/share/doc/kaizian-wallpapers
 kaizian-themes  /usr/share/doc/kaizian-wallpapers/**
 
-# ---- kaizian-icon-themes: the GTK 3 theme and icon sets Theme Sync uses (defaults_chroma_deps) --
+# ---- kaizian-icon-themes: the GTK 3 theme and icon sets Theme Sync uses (defaults_theme_sync_deps) --
 kaizian-icon-themes  /usr/share/themes/adw-gtk3*
 kaizian-icon-themes  /usr/share/themes/adw-gtk3*/**
 kaizian-icon-themes  /usr/share/icons/Reversal*
@@ -80,19 +80,19 @@ kaizian-plugins  /usr/bin/kaizian-lockscreen
 kaizian-plugins  /usr/share/applications/kaizian-lockscreen.desktop
 kaizian-plugins  /usr/share/icons/hicolor/scalable/apps/kaizian-lockscreen.svg
 kaizian-desktop  /etc/skel/.config/*/plugins
-kaizian-plugins  /usr/bin/hyprchroma
-kaizian-plugins  /usr/lib/hyprchroma
-kaizian-plugins  /usr/lib/hyprchroma/**
-kaizian-plugins  /usr/share/hyprchroma
-kaizian-plugins  /usr/share/hyprchroma/**
-kaizian-plugins  /usr/lib/systemd/user/hyprchroma*
-kaizian-plugins  /usr/share/doc/hyprchroma
-kaizian-plugins  /usr/share/doc/hyprchroma/**
-kaizian-plugins  /usr/share/licenses/hyprchroma
-kaizian-plugins  /usr/share/licenses/hyprchroma/**
+kaizian-plugins  /usr/bin/kaizian-theme-sync
+kaizian-plugins  /usr/lib/kaizian-theme-sync
+kaizian-plugins  /usr/lib/kaizian-theme-sync/**
+kaizian-plugins  /usr/share/kaizian-theme-sync
+kaizian-plugins  /usr/share/kaizian-theme-sync/**
+kaizian-plugins  /usr/lib/systemd/user/kaizian-theme-sync*
+kaizian-plugins  /usr/share/doc/kaizian-theme-sync
+kaizian-plugins  /usr/share/doc/kaizian-theme-sync/**
+kaizian-plugins  /usr/share/licenses/kaizian-theme-sync
+kaizian-plugins  /usr/share/licenses/kaizian-theme-sync/**
 kaizian-plugins  /usr/share/licenses
 kaizian-plugins  /usr/bin/kaizian-runner
-kaizian-plugins  /etc/systemd/user/**/hyprchroma*
+kaizian-plugins  /etc/systemd/user/**/kaizian-theme-sync*
 
 # ---- kaizian-snapshots ----------------------------------------------------------------------------
 kaizian-snapshots  /etc/snapper/configs/root

@@ -95,7 +95,7 @@ Sizes from the first build (`.deb`, xz).
 | `kaizian-themes` | about 17 MB | `$TREE/themes`, without the wallpapers | every `kaizian-wallpapers-<theme>` |
 | `kaizian-wallpapers-<theme>` | 44 KB to 49 MB | one theme's wallpapers: one package per theme (25, named in `own.list`), since GitHub, which serves the archive, refuses files over 100 MB and a whole-set package was 162 MB; a changed theme then downloads only its own | none |
 | `kaizian-icon-themes` | 71 MB | Theme Sync's GTK 3 theme and icon sets: adw-gtk3, Reversal (every color), WhiteSur | none |
-| `kaizian-plugins` | 13 MB | the default plugins in `/etc/skel`, Theme Sync's engine (`hyprchroma`) and user service, `kaizian-runner` | `kaizian-desktop`, `kaizian-icon-themes`, Theme Sync's Python packages |
+| `kaizian-plugins` | 13 MB | the default plugins in `/etc/skel`, Theme Sync's engine (`kaizian-theme-sync`) and user service, `kaizian-runner` | `kaizian-desktop`, `kaizian-icon-themes`, Theme Sync's Python packages |
 | `kaizian-snapshots` | 6 KB | Snapper's root config, `apt-snapper`, snapshot and factory restore | `snapper`, `btrfs-progs` |
 | `kaizian-boot-limine` | 126 KB | Limine's EFI binary (pinned: `LIMINE_*` in versions.env), the kernel and initramfs hooks, `limine-snapper-sync`, the menu's look, `/etc/default/kaizian-limine` | `kaizian-core` |
 | `kaizian` | 2 KB | metapackage | core, desktop, plugins, themes; recommends snapshots, boot-limine |
@@ -117,7 +117,7 @@ only (`$2` empty), so an upgrade keeps what the owner changed since.
 | desktop | postinst, first install | foot-server off (desktop_wire); ufw rules, service list, NetworkManager-wait-online masked (desktop_system_config); `kaizian-art.service` (system_services); greetd enabled, graphical target (look_greetd, system_greetd); splash drawn and set at scale 1 (look_plymouth); the five `--global` masks (desktop_wire, from units.list) |
 | desktop | postrm purge | units back; the artwork `kaizian-art-sync` drew |
 | desktop | triggers | `update-initramfs` (the splash is in the initramfs) |
-| plugins | postinst, first install / postrm purge | `hyprchromad.service` on for every account (defaults_chroma_deps) / off |
+| plugins | postinst, first install / postrm purge | `kaizian-theme-sync.service` on for every account (defaults_chroma_deps) / off |
 | snapshots | postinst | `SNAPPER_CONFIGS="root"`, Debian's apt snapshot hook off (system_snapper); on first install snapper-cleanup on, timeline off (system_services) |
 | boot-limine | none | the hooks act at the next kernel or initramfs change |
 
