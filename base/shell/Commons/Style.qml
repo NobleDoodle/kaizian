@@ -480,7 +480,7 @@ QtObject {
     if (Object.keys(answers).length === 0) return
     var look = HyprLook.parseBatch(raw, root.hyprLook)
     if (JSON.stringify(look) !== JSON.stringify(root.hyprLook)) root.hyprLook = look
-    // The older fields, each only when Hyprland answered for it: Buoybar sets
+    // The older fields, each only when Hyprland answered for it: the bar sets
     // gapsOut itself, and a value nobody asked about must not be reset.
     if (answers["decoration:rounding"] !== undefined) applyRoundingOption({ int: look.rounding })
     if (answers["general:gaps_out"] !== undefined) gapsOut = Math.max(0, Math.round(look.gapsOut / 2))

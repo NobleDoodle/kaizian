@@ -329,7 +329,6 @@ ShellRoot {
       kaizianPath: shellRoot.kaizianPath
       barWidgetRegistry: shellRoot.barWidgetRegistry
       barConfig: shellRoot.barConfig
-      shell: shellRoot
       manifest: shellRoot.barManifestFor(shellRoot.defaultBarId)
     }
   }

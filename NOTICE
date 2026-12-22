@@ -66,7 +66,6 @@ Kaizian includes work from these projects. Their notices must stay with it.
      NobleDoodle fork's changes.
    - Theme Sync (Omarchroma), Workspaces (`kaizian.msn-ctrl`, from Omission) and kaizian-runner (noblerunner) —
      NobleDoodle (MIT), renamed for Kaizian; Theme Sync adapted to Debian.
-   - Buoybar — NobleDoodle, part of Kaizian.
 
 7. Installed at image build from upstream, under their own licenses:
    - Reversal icon theme — https://github.com/yeyushengfan258/Reversal-icon-theme (GPL-3.0)
