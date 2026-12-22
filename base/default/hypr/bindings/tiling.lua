@@ -1,6 +1,5 @@
 local keyboard = require("default.hypr.keyboard")
 
-o.bind("SUPER + W", "Close window", hl.dsp.window.close())
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.bind("CTRL + ALT + DELETE", "Close all windows", "kaizian-hyprland-window-close-all")
 
@@ -45,6 +44,8 @@ o.bind("SUPER + SHIFT + code:49", "Move window to Quake console", hl.dsp.window.
 o.bind("SUPER + TAB", "Next workspace", hl.dsp.focus({ workspace = "m+1" }))
 o.bind("SUPER + SHIFT + TAB", "Previous workspace", hl.dsp.focus({ workspace = "m-1" }))
 o.bind("SUPER + CTRL + TAB", "Former workspace", hl.dsp.focus({ workspace = "previous_per_monitor" }))
+o.bind("SUPER + BRACKETLEFT", "Move window to previous workspace", hl.dsp.window.move({ workspace = "-1" }))
+o.bind("SUPER + BRACKETRIGHT", "Move window to next workspace", hl.dsp.window.move({ workspace = "+1" }))
 
 o.bind("SUPER + SHIFT + ALT + LEFT", "Move workspace to left monitor", o.workspaces.move_to_monitor("l"))
 o.bind("SUPER + SHIFT + ALT + RIGHT", "Move workspace to right monitor", o.workspaces.move_to_monitor("r"))

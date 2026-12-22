@@ -325,7 +325,6 @@ defaults_home() {
     done
     defaults_shell_json "$h/.config/kaizian/shell.json"
     defaults_dictation_home "$h"
-    install -m 0644 "$HERE/files/defaults/hypr/bindings.lua" "$h/.config/hypr/bindings.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-runner.lua" "$h/.config/hypr/kaizian-runner.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-look.lua" "$h/.config/hypr/kaizian-look.lua"
     install -m 0644 "$HERE/files/defaults/hypr/kaizian-titlebars.lua" "$h/.config/hypr/kaizian-titlebars.lua"
