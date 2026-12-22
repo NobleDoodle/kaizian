@@ -121,10 +121,8 @@ overview_attention() {
 # cannot find out any other way — a Bluetooth peripheral does not warn you, it
 # just stops. upower knows, because BlueZ tells it.
 #
-# 10 % is the threshold, here and on the badge on the bar's gear, which reads
-# this same list: one answer everywhere. Low enough that it never nags about a
-# device with days left in it, and still minutes before it drops off
-# mid-sentence.
+# 10 %: low enough that it never nags about a device with days left in it, and
+# still minutes before it drops off mid-sentence.
 OVERVIEW_PERIPHERAL_LOW=10
 OVERVIEW_PERIPHERAL_KINDS='mouse|keyboard|headset|headphones|pen|touchpad'
 
@@ -234,153 +232,9 @@ overview_state() {
        uptime: $uptime, updates: $updates }'
 }
 
-# The three switches the bar's gear counts, from the same readers the page
-# uses, so the badge and the page cannot disagree. Dictation is not one: it is
-# on only while someone is speaking, and the bar has its own recording mark.
-overview_switches() {
-  local nightlight dnd awake
-  nightlight=$(overview_nightlight)
-  dnd=$(overview_dnd)
-  awake=$(overview_stay_awake)
-  jq -cn --argjson n "$(emit_json "$nightlight" '{}')" --argjson d "$(emit_json "$dnd" '{}')" \
-    --argjson a "$(emit_json "$awake" '{}')" \
-    '{ nightlight: ($n.on == true), dnd: ($d.on == true), awake: ($a.on == true) }'
-}
-
-# Whether this machine is on a network at all. NetworkManager's own state
-# rather than the Wi-Fi radio's: a docked laptop on a cable has no Wi-Fi and is
-# online, and saying otherwise would be a false alarm every day it is docked.
-# Null when NetworkManager is not there to ask, which is not the same as
-# offline.
-overview_online() {
-  command -v nmcli >/dev/null 2>&1 || { printf null; return; }
-  local state
-  state=$(capture nmcli -t -g STATE general)
-  [[ -n $state ]] || { printf null; return; }
-  [[ $state == connected* ]] && printf true || printf false
-}
-
-overview_compose() {
-  local switches=$1 online=$2 low=$3
-  jq -cn --argjson s "$(emit_json "$switches" '{}')" --argjson online "${online:-null}" \
-    --argjson low "$(emit_json "$low" '[]')" \
-    '$s + { online: $online, lowDevices: [ $low[] | { name: .device, percent } ] }'
-}
-
-# The switches and the connection as they change, one line each time, for as
-# long as the bar is up. Plugins other than a whole bar are not given
-# Kaizian's services, so the gear cannot bind to them the way the bar's own
-# indicators do.
-#
-# This runs for as long as the bar does, so each part is asked only when
-# something says it moved, and on its own clock otherwise. A read of all of it
-# is some fifty processes, and asking everything whenever anything stirred
-# once kept the load near 7 on a laptop.
-#
-# Stay awake and do not disturb are files under Kaizian's state directory, and
-# NetworkManager reports its own changes, so those are asked at once and never
-# on a clock. Night light is a temperature held by hyprsunset with no file
-# behind it, so the switches are asked again every minute: a badge that is a
-# minute late about a choice the reader made costs nothing.
-#
-# UPower signals a Bluetooth device's battery moving, but it also signals the
-# laptop's own battery and its DisplayDevice roughly every second, plugged in
-# or not, mostly nothing but UpdateTime. Nothing here reads that battery, so
-# only the kinds lowDevices lists are acted on. The peripherals are asked again
-# every five minutes besides, in case a signal was missed.
-OVERVIEW_SWITCHES_RECHECK=60
-OVERVIEW_PERIPHERALS_RECHECK=300
-
-overview_watch() {
-  local state="$HOME_DIR/.local/state/kaizian" last next line rc wait_for
-  local switches online low switches_at=$SECONDS low_at=$SECONDS
-  local want_switches=0 want_online=0 want_low=0
-  mkdir -p "$state/indicators" 2>/dev/null
-  switches=$(overview_switches)
-  online=$(overview_online)
-  low=$(overview_low_peripherals)
-  last=$(overview_compose "$switches" "$online" "$low")
-  printf '%s\n' "$last"
-
-  # Sets a flag rather than printing one, so a wake that wants nothing costs
-  # no process at all.
-  overview_wanted_by() {
-    case $1 in
-      # The state directory is shared with the clipboard history and a dozen
-      # others, so only these two names are worth a read.
-      file:stay-awake|file:notifications.json) want_switches=1 ;;
-      file:*) ;;
-      /org/freedesktop/UPower/devices/*)
-        [[ $1 =~ ^/org/freedesktop/UPower/devices/($OVERVIEW_PERIPHERAL_KINDS)_ ]] \
-          && want_low=1 ;;
-      # A device arriving or leaving.
-      /org/freedesktop/UPower:*) want_low=1 ;;
-      # gdbus announcing itself; the first read has already been done.
-      "Monitoring signals"*|"The name org.freedesktop.UPower"*) ;;
-      *) want_online=1 ;;
-    esac
-  }
-
-  local reader=$$ shell_pid=$PPID
-  {
-    local pids=()
-    trap 'kill "${pids[@]}" 2>/dev/null' EXIT
-    # Files arrive tagged, so anything untagged is NetworkManager or UPower.
-    inotifywait -q -m -e create,delete,close_write,moved_to --format 'file:%f' \
-      "$state/indicators" "$state" 2>/dev/null & pids+=($!)
-    # nmcli holds its output in a block buffer when it is writing to a pipe,
-    # exactly as head did.
-    command -v nmcli >/dev/null 2>&1 \
-      && { stdbuf -oL nmcli monitor 2>/dev/null & pids+=($!); }
-    command -v gdbus >/dev/null 2>&1 \
-      && { gdbus monitor --system --dest org.freedesktop.UPower 2>/dev/null & pids+=($!); }
-    # Nothing here notices the bar going away until the next event, which may
-    # be hours off, so the reader is watched instead — and so is the shell
-    # that started it. A shell restart does not end the reader: it is handed to
-    # the user's systemd and goes on waiting for this loop, which saw it alive
-    # and went on too. Each restart left one more pair behind (35 on the test
-    # machine in a day). Its parent changing is the shell gone; a PID check on
-    # the shell itself could be fooled by the number being reused.
-    local stat ppid
-    while kill -0 "$reader" 2>/dev/null; do
-      read -r stat 2>/dev/null </proc/"$reader"/stat || break
-      stat=${stat##*) }
-      read -r _ ppid _ <<<"$stat"
-      [[ $ppid == "$shell_pid" ]] || break
-      sleep 2
-    done
-  } | while :; do
-        wait_for=$(( switches_at + OVERVIEW_SWITCHES_RECHECK - SECONDS ))
-        (( low_at + OVERVIEW_PERIPHERALS_RECHECK - SECONDS < wait_for )) \
-          && wait_for=$(( low_at + OVERVIEW_PERIPHERALS_RECHECK - SECONDS ))
-        (( wait_for < 1 )) && wait_for=1
-        read -r -t "$wait_for" line; rc=$?
-        # End of input is the watcher gone; anything over 128 is the timeout.
-        (( rc != 0 && rc <= 128 )) && break
-        (( rc == 0 )) && overview_wanted_by "$line"
-        # A burst is read whole before anything is asked, or one key press
-        # costs four reads.
-        if (( want_switches || want_online || want_low )); then
-          while read -r -t 0.2 line; do overview_wanted_by "$line"; done
-        fi
-        (( SECONDS - switches_at >= OVERVIEW_SWITCHES_RECHECK )) && want_switches=1
-        (( SECONDS - low_at >= OVERVIEW_PERIPHERALS_RECHECK )) && want_low=1
-        (( want_switches || want_online || want_low )) || continue
-
-        (( want_switches )) && { switches=$(overview_switches); switches_at=$SECONDS; }
-        (( want_online )) && online=$(overview_online)
-        (( want_low )) && { low=$(overview_low_peripherals); low_at=$SECONDS; }
-        want_switches=0 want_online=0 want_low=0
-        next=$(overview_compose "$switches" "$online" "$low")
-        [[ $next != "$last" ]] && { printf '%s\n' "$next"; last=$next; }
-      done
-}
-
 overview_cmd() {
   case ${1:-state} in
     state|poll) overview_state ;;
-    switches) overview_switches ;;
-    watch) overview_watch ;;
     # The command that owns a switch is the one that flips it, side effects
     # and all: starting hyprsunset, telling the bar to redraw its indicator.
     toggle) shift

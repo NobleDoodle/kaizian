@@ -132,13 +132,6 @@ BAR_STATE_JQ='{
     align: (if $cfg.menu.align == "bar" then "bar" else "button" end),
     superKey: $superKey
   },
-  # The gear absent from the bar has no entry, and reads as every default.
-  gear: ([ ($cfg.bar.layout // {})[][]? | select(.id == "org.kaizian.settings") ]
-    | (first // {}) | {
-      activeSwitchCount: (.showActiveSwitchCount != false),
-      networkWarning: (.showNetworkWarning != false),
-      batteryWarnings: (.showBatteryWarnings != false)
-    }),
   # Workspaces (kaizian.msn-ctrl): the switches of Alt-Tab are keys of its layout entry. Off the
   # bar it has no entry, so they have nowhere to be kept.
   workspaces: ([ ($cfg.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl") ]

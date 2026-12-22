@@ -13,16 +13,6 @@
 #
 # The live pages are deliberately absent — audio, network, bluetooth, power
 # move on their own, so "changed" would mean nothing there.
-# The gear's own switches, by setting key. They are keys of its layout entry
-# beside the id, which is where the bar hands a widget its settings.
-gear_field() {
-  case ${1:-} in
-    bar-active-switch-count) echo showActiveSwitchCount ;;
-    bar-network-warning) echo showNetworkWarning ;;
-    bar-battery-warnings) echo showBatteryWarnings ;;
-    *) return 1 ;;
-  esac
-}
 
 setting_current() {
   local cfg
@@ -54,10 +44,6 @@ setting_current() {
     menu-hotkey-centered) jq -r '(.menu.hotkeyCentered != false) | tostring' <<<"$(read_shell_json)" ;;
     menu-super-key) super_key_choice ;;
     menu-align) jq -r 'if .menu.align == "bar" then "bar" else "button" end' <<<"$(read_shell_json)" ;;
-    bar-active-switch-count|bar-network-warning|bar-battery-warnings)
-      jq -r --arg field "$(gear_field "$1")" '[ (.bar.layout // {})[][]?
-        | select(.id == "org.kaizian.settings") | .[$field] ] | first | . != false' \
-        <<<"$(read_shell_json)" ;;
     # Alt-Tab's switches: keys of the Workspaces plugin's layout entry (its manifest schema).
     # Only this workspace is off unless set; scratchpad windows are on unless set off.
     alttab-this-workspace)
@@ -290,10 +276,6 @@ set_key_apply() {
     menu-super-key)
       [[ $value == menu || $value == runner ]] || die "'$value' is not menu or runner"
       kaizian-menu-keys "$value" >/dev/null ;;
-    bar-active-switch-count|bar-network-warning|bar-battery-warnings)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
-      edit_shell_json '(.bar.layout[]?[]? | select(.id == "org.kaizian.settings"))
-        |= (.[$field] = $enabled)' --arg field "$(gear_field "$key")" --argjson enabled "$value" ;;
     alttab-this-workspace|alttab-scratchpads)
       local alttab_field=altTabOnlyThisWorkspace; [[ $key == alttab-scratchpads ]] && alttab_field=altTabScratchpads
       [[ $value == true || $value == false ]] || die "'$value' is not true or false"
