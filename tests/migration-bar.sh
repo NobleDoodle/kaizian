@@ -24,7 +24,7 @@ cat >"$cfg/shell.json" <<JSON
 {"version": 1,
  "bar": {"id": "$old", "floating": true, "layout": {"left": [{"id": "kaizian.menu"}], "right": [{"id": "kaizian.clock", "format": "HH:mm"}]}},
  "plugins": [{"id": "$old"}, {"id": "org.kaizian.dock"}],
- "disabledPlugins": ["kaizian.lock", "$old"],
+ "disabledPlugins": ["kaizian.camera", "$old"],
  "cloneSourceRestores": ["$old"]}
 JSON
 printf '{"version":1,"name":"Mine","bar":{"id":"%s","position":"left"}}\n' "$old" >"$cfg/layouts/mine.json"
@@ -33,7 +33,7 @@ is "the bar is kaizian.bar" kaizian.bar "$(jq -r .bar.id "$cfg/shell.json")"
 is "the bar's settings and widgets stay" 'true kaizian.menu HH:mm' \
   "$(jq -r '"\(.bar.floating) \(.bar.layout.left[0].id) \(.bar.layout.right[0].format)"' "$cfg/shell.json")"
 is "no entry names the old id" 0 "$(grep -c "$old" "$cfg/shell.json")"
-is "other entries stay" 'org.kaizian.dock kaizian.lock' "$(jq -r '"\(.plugins[0].id) \(.disabledPlugins[0])"' "$cfg/shell.json")"
+is "other entries stay" 'org.kaizian.dock kaizian.camera' "$(jq -r '"\(.plugins[0].id) \(.disabledPlugins[0])"' "$cfg/shell.json")"
 is "an emptied list goes" null "$(jq -r .cloneSourceRestores "$cfg/shell.json")"
 is "a saved layout's bar is kaizian.bar" 'kaizian.bar left' "$(jq -r '"\(.bar.id) \(.bar.position)"' "$cfg/layouts/mine.json")"
 

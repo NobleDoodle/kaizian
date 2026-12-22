@@ -47,15 +47,15 @@ ShellRoot {
       "a user's copy of a packaged plugin is trusted with nothing")
 
     clones.parseScanOutput(
-      scanEntry("firstparty", "/fp/lock", manifest("kaizian.lock", ["service"], { kaizian: { capabilities: ["authentication"] } }))
-      + scanEntry("thirdparty", "/user/com.example.lock", manifest("com.example.lock", ["service"], { kaizian: { clonedFrom: "kaizian.lock", capabilities: ["session-lock"] } }))
-      + scanEntry("thirdparty", "/user/com.example.compat-lock", manifest("com.example.compat-lock", ["service"], { omarchy: { clonedFrom: "kaizian.lock" } }))
+      scanEntry("firstparty", "/fp/example", manifest("kaizian.example", ["service"], { kaizian: { capabilities: ["authentication"] } }))
+      + scanEntry("thirdparty", "/user/com.example.clone", manifest("com.example.clone", ["service"], { kaizian: { clonedFrom: "kaizian.example", capabilities: ["session-lock"] } }))
+      + scanEntry("thirdparty", "/user/com.example.compat-clone", manifest("com.example.compat-clone", ["service"], { omarchy: { clonedFrom: "kaizian.example" } }))
       + scanEntry("thirdparty", "/user/kaizian.fake", manifest("kaizian.fake", ["service"], {})))
-    check(capabilities(clones, "kaizian.lock") === '["authentication"]',
+    check(capabilities(clones, "kaizian.example") === '["authentication"]',
       "a built-in is trusted with the capabilities it declares")
-    check(capabilities(clones, "com.example.lock") === '["authentication"]',
+    check(capabilities(clones, "com.example.clone") === '["authentication"]',
       "a third-party clone gets its source's capabilities, not its own")
-    check(capabilities(clones, "com.example.compat-lock") === '["authentication"]',
+    check(capabilities(clones, "com.example.compat-clone") === '["authentication"]',
       "a 2F plugin's compatibility metadata counts as its kaizian metadata")
     check(capabilities(clones, "kaizian.fake") === "missing",
       "a third-party kaizian.* id is refused")

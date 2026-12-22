@@ -1148,13 +1148,11 @@ ShellRoot {
       if ("barWidgetRegistry" in inst) inst.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
       if ("pluginRegistry" in inst) inst.pluginRegistry = shell.pluginRegistryFor(manifest)
       if (authenticationService) {
-        var lockMetadata = Util.manifestMetadata(manifest)
-        var isLock = key === "kaizian.lock" || (!!lockMetadata && String(lockMetadata.clonedFrom || "") === "kaizian.lock")
-          || shell.manifestHasCapability(manifest, "session-lock")
-        if (isLock) {
+        // The session lock (org.kaizian.lockscreen) says whether the session
+        // is locked through publishSessionLocked.
+        if (shell.manifestHasCapability(manifest, "session-lock")) {
           var publishLock = function(locked) {
-            if (shell.pluginRegistry.resolveEnabledId("kaizian.lock") === key
-                || shell.manifestHasCapability(shell.pluginRegistry.installedPlugins[key], "session-lock")) {
+            if (shell.manifestHasCapability(shell.pluginRegistry.installedPlugins[key], "session-lock")) {
               shell._sessionLockPublisherId = key
               shell.sessionLocked = !!locked
             }
@@ -1288,7 +1286,7 @@ ShellRoot {
   }
 
   // keepLoaded services (lock, idle, polkit) must survive plugin hot-reload.
-  // Destroying kaizian.lock drops the ext-session-lock client while Hyprland
+  // Destroying the lock screen drops the ext-session-lock client while Hyprland
   // still holds the lock, which surfaces the crashed-lockscreen fallback.
   function unloadPluginServices() {
     _pendingServices = ({})

@@ -91,8 +91,7 @@ setting `idle.lock` to `600`.
   in Pocket. Hide one icon with `kaizian bar set kaizian.tray hidden '["<item id>"]' --json`.
 - **Settings** is an application, not a bar widget: `kaizian-settings` opens it,
   `kaizian-settings <page>` opens a page (`displays`, `pointer`, `lockscreen`, `idle`, ...).
-- The **lock screen** is Lockscreen Settings (`org.kaizian.lockscreen`, a clone of
-  `kaizian.lock`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
+- The **lock screen** is Lockscreen Settings (`org.kaizian.lockscreen`, design Poster): `kaizian-shell lock status`, `kaizian-shell lock designs`,
   `kaizian-shell lock setDesign <id>`, and its page in Settings.
 - Other Kaizian plugins: `org.kaizian.runner` (Super+Space, or a Super tap after `kaizian menu keys swap`), `kaizian.msn-ctrl` (mission
   control), `org.kaizian.chroma` (app theming), `kaizian.localsend`.

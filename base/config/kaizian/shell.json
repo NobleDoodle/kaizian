@@ -112,11 +112,5 @@
       "design": "poster",
       "clock12": true
     }
-  ],
-  "disabledPlugins": [
-    "kaizian.lock"
-  ],
-  "cloneSourceRestores": [
-    "org.kaizian.lockscreen"
   ]
 }
