@@ -4,6 +4,9 @@
 # kaizian:args=[--monitor NAME] [WIDTHxHEIGHT[@RATE]]
 # kaizian:examples=kaizian hyprland monitor resolution | kaizian hyprland monitor resolution 3840x2160 | kaizian hyprland monitor resolution --monitor DP-2 2560x1440@144
 
+# shellcheck source=../lib/kaizian.sh
+source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+
 usage() {
   echo "Usage: kaizian-hyprland-monitor-resolution [--monitor NAME] [WIDTHxHEIGHT[@RATE]]"
 }
@@ -62,8 +65,8 @@ rate="${BASH_REMATCH[3]}"
 
 active_monitor=$(jq -r '.name' <<<"$monitor_info")
 
-# active_monitor is written into the Lua string eval'd below, so only a plain
-# connector name may pass; a hostile output name could execute otherwise.
+# Only a plain connector name is saved (kaizian-hyprland-monitor-persist), so
+# any other is refused before anything changes.
 if [[ ! $active_monitor =~ ^[A-Za-z0-9._-]+$ ]]; then
   echo "Refusing unsafe monitor name" >&2
   exit 1
@@ -97,5 +100,5 @@ others=$(hyprctl monitors -j | jq --arg name "$active_monitor" '[.[] | select(.n
 if (( others > 0 )); then
   kaizian-hyprland-monitor-layout --resized "$active_monitor" "$old_size" "$old_scale" "$size" "$scale" "$mode"
 else
-  hyprctl eval "hl.monitor({ output = \"$active_monitor\", mode = \"$mode\", position = \"auto\", scale = $scale })" >/dev/null
+  hypr_eval "hl.monitor({ output = $(lua_quote "$active_monitor"), mode = $(lua_quote "$mode"), position = \"auto\", scale = $scale })" || exit 1
 fi

@@ -124,5 +124,56 @@ is "locale-session: a passwordless grant runs sudo -n" "sudo -n true da" "$(gene
 is "locale-session: no grant and no terminal asks polkit" "pkexec true da" "$(generate plain)"
 is "locale-session: no sudo rights asks polkit" "pkexec true da" "$(generate none)"
 
+# ---- Monitors: the change reaches hl.monitor, and a change Hyprland refuses fails the command.
+monitor() { # <name> <x>: one monitor's hyprctl -j entry
+  printf '{"name":"%s","focused":%s,"x":%s,"y":0,"width":2560,"height":1600,"scale":1.25,"transform":0,"refreshRate":60.0,"mirrorOf":"none","availableModes":["2560x1600@60.00Hz","1920x1200@59.95Hz"]}' \
+    "$1" "$([[ $2 == 0 ]] && echo true || echo false)" "$2"
+}
+printf '#!/bin/bash\necho "id-$1"\n' >"$stubs/kaizian-hyprland-monitor-identity"
+chmod +x "$stubs/kaizian-hyprland-monitor-identity"
+export HYPR_MONITORS=$work/monitors.json
+echo "[$(monitor eDP-1 0)]" >"$HYPR_MONITORS"
+monitor_call() { # <command> <args...>: the hl calls it made, and its exit status
+  reset
+  "$@" >/dev/null 2>&1
+  local status=$?
+  grep '^hl\.monitor' "$HYPR_LOG"
+  echo "exit $status"
+}
+is "monitor resolution: sets the mode" "hl.monitor({mode=1920x1200@59.95,output=eDP-1,position=auto,scale=1.25})
+exit 0" "$(monitor_call kaizian-hyprland-monitor-resolution 1920x1200)"
+is "monitor rotate: turns the monitor" "hl.monitor({mode=2560x1600@60.0,output=eDP-1,position=auto,scale=1.25,transform=1})
+exit 0" "$(monitor_call kaizian-hyprland-monitor-rotate 90)"
+is "monitor scaling: sets the scale" "hl.monitor({mode=2560x1600@60.0,output=eDP-1,position=auto,scale=2})
+exit 0" "$(monitor_call kaizian-hyprland-monitor-scaling 2)"
+for command in "kaizian-hyprland-monitor-resolution 1920x1200" "kaizian-hyprland-monitor-rotate 90" \
+  "kaizian-hyprland-monitor-scaling 2" "kaizian-hyprland-monitor-layout eDP-1=0x0"; do
+  # shellcheck disable=SC2086 # the command and its argument
+  is "${command%% *}: a refused change fails" "exit 1" "$(HYPR_ANSWER="error: refused" monitor_call $command)"
+done
+echo "[$(monitor eDP-1 0),$(monitor DP-1 2048)]" >"$HYPR_MONITORS"
+is "monitor layout: places each monitor in one eval" "hl.monitor({output=eDP-1,position=0x0})
+hl.monitor({output=DP-1,position=2048x0})
+exit 0" "$(monitor_call kaizian-hyprland-monitor-layout eDP-1=0x0 DP-1=2048x0)"
+is "monitor layout: one eval" 1 "$(grep -c "^hyprctl eval hl.monitor" "$CALLS")"
+is "monitor scaling beside another: the layout resizes it" "hl.monitor({mode=2560x1600@60.0,output=eDP-1,position=0x0,scale=2})
+hl.monitor({output=DP-1,position=1280x0})
+exit 0" "$(monitor_call kaizian-hyprland-monitor-scaling 2)"
+
+# Clamshell: closed with a display attached, the built-in one is turned off by a Lua file the
+# config loads.
+for stub in kaizian-hyprland-monitor-internal kaizian-hyprland-monitor-internal-mirror kaizian-restart-hyprctl \
+  kaizian-hw-clamshell kaizian-hyprland-monitor-external-active; do
+  printf '#!/bin/bash\necho "%s $*" >>"$CALLS"\n' "$stub" >"$stubs/$stub"
+done
+printf '#!/bin/bash\necho eDP-1\n' >"$stubs/kaizian-hyprland-monitor-laptop"
+chmod +x "$stubs"/*
+reset
+kaizian-hyprland-monitor-clamshell >/dev/null 2>&1
+flag=$HOME/.local/state/kaizian/toggles/hypr/internal-monitor-clamshell.lua
+"$LUA" -e "dofile('$work/hl.lua')" "$flag" 2>/dev/null
+is "monitor clamshell: the Lua it writes turns the panel off" "hl.monitor({disabled=true,output=eDP-1})" "$(cat "$HYPR_LOG")"
+is "monitor clamshell: and restarts Hyprland's config" 1 "$(grep -c '^kaizian-restart-hyprctl' "$CALLS")"
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"

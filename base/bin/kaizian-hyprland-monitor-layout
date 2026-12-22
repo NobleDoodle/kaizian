@@ -5,6 +5,9 @@
 # kaizian:examples=kaizian hyprland monitor layout eDP-1=0x0 DP-1=1280x0 | kaizian hyprland monitor layout --resized DP-1 6016x3384 2 5120x2880 2
 # kaizian:hidden=true
 
+# shellcheck source=../lib/kaizian.sh
+source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+
 # Positions are in Hyprland's layout space: logical pixels, after each
 # monitor's scale. Every position is applied in one eval, so the monitors never
 # pass through a half-moved arrangement, and then saved for each monitor.
@@ -96,8 +99,7 @@ positions=()
 expr=""
 
 for arg in "$@"; do
-  # The name is written into the Lua string eval'd below, so only a plain
-  # connector name may pass; a hostile one could execute otherwise.
+  # Only a plain connector name is saved (kaizian-hyprland-monitor-persist).
   if [[ ! $arg =~ ^([A-Za-z0-9._-]+)=(-?[0-9]+x-?[0-9]+)$ ]]; then
     usage >&2
     exit 1
@@ -115,13 +117,13 @@ for arg in "$@"; do
   if [[ $name == "$resized_name" && -n $resized_mode ]]; then
     turn=""
     [[ -n $resized_transform ]] && turn=", transform = $resized_transform"
-    expr+="hl.monitor({ output = \"$name\", mode = \"$resized_mode\", position = \"$position\", scale = $resized_scale$turn }) "
+    expr+="hl.monitor({ output = $(lua_quote "$name"), mode = $(lua_quote "$resized_mode"), position = $(lua_quote "$position"), scale = $resized_scale$turn }) "
   else
-    expr+="hl.monitor({ output = \"$name\", position = \"$position\" }) "
+    expr+="hl.monitor({ output = $(lua_quote "$name"), position = $(lua_quote "$position") }) "
   fi
 done
 
-hyprctl eval "$expr" >/dev/null
+hypr_eval "$expr" || exit 1
 
 for i in "${!names[@]}"; do
   # The resized monitor saves the scale it was given, not one read back from

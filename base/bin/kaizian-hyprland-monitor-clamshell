@@ -3,6 +3,9 @@
 # kaizian:summary=Apply clamshell display state to Hyprland monitors
 # kaizian:hidden=true
 
+# shellcheck source=../lib/kaizian.sh
+source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+
 TOGGLES_DIR="$HOME/.local/state/kaizian/toggles/hypr"
 CLAMSHELL_FLAG="$TOGGLES_DIR/internal-monitor-clamshell.lua"
 MANUAL_DISABLE_FLAG="$TOGGLES_DIR/internal-monitor-disable.lua"
@@ -12,9 +15,8 @@ MONITOR_SETTINGS="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/monitors/setting
 
 INTERNAL=$(kaizian-hyprland-monitor-laptop)
 
-# INTERNAL is written into generated Lua and hyprctl eval/dispatch below, so a
-# name that is not a plain connector string could execute on the next reload.
-# Names come from hyprctl; a user-created headless output can carry anything.
+# Only a plain connector name is saved or written into the Lua the config
+# loads; a user-created headless output can carry anything.
 if [[ -n $INTERNAL && ! $INTERNAL =~ ^[A-Za-z0-9._-]+$ ]]; then
   echo "Refusing unsafe internal monitor name" >&2
   exit 1
@@ -241,10 +243,10 @@ enable_internal_output() {
   # disabled = true and no flag, and an update of its mode, position and scale
   # leaves that in force. Say disabled = false only while no external display
   # is physically connected and no other output is enabled: that is the unplug
-  # this recovers from (#16307). Otherwise the choice to run elsewhere stands,
+  # this recovers from. Otherwise the choice to run elsewhere stands,
   # and this is reached every two seconds by the docked poll.
   kaizian-hw-external-monitors || other_output_enabled || enable="disabled = false, "
-  hyprctl eval "hl.monitor({ output = \"$INTERNAL\", ${enable}mode = \"$mode\", position = \"$position\", scale = $scale })" >/dev/null 2>&1 || true
+  hypr_eval "hl.monitor({ output = $(lua_quote "$INTERNAL"), ${enable}mode = $(lua_quote "$mode"), position = $(lua_quote "$position"), scale = $scale })" 2>/dev/null || true
 }
 
 sync_internal_scale() {
@@ -284,7 +286,7 @@ dpms_internal() {
   local action="$1"
 
   [[ -n $INTERNAL ]] || return 0
-  hyprctl dispatch "hl.dsp.dpms({ action = \"$action\", monitor = \"$INTERNAL\" })" >/dev/null 2>&1 || true
+  hypr_dispatch "hl.dsp.dpms({ action = $(lua_quote "$action"), monitor = $(lua_quote "$INTERNAL") })" 2>/dev/null || true
 }
 
 enable_internal() {
@@ -315,9 +317,9 @@ disable_internal() {
   remember_internal_scale
 
   local config
-  config=$(printf 'hl.monitor({ output = "%s", disabled = true })' "$INTERNAL")
+  config="hl.monitor({ output = $(lua_quote "$INTERNAL"), disabled = true })"
 
-  if [[ ! -f $CLAMSHELL_FLAG ]] || [[ $(< "$CLAMSHELL_FLAG") != $config ]]; then
+  if [[ ! -f $CLAMSHELL_FLAG ]] || [[ $(< "$CLAMSHELL_FLAG") != "$config" ]]; then
     printf '%s\n' "$config" >"$CLAMSHELL_FLAG"
     kaizian-restart-hyprctl
   fi
