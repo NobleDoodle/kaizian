@@ -149,8 +149,8 @@ Package what [extras/build.sh](extras/build.sh) builds as `.deb`s in the signed 
 ### 2F Rename Omarchy to Kaizian *(One Owner, Freeze Windows)*
 Scripted, one commit per area, tests and a VM install after each step:
 - [x] **Step 1, on-screen text:** menus, notifications, Settings and Welcome text, translations, About. The audit fails on Omarchy in any translation, menu label or alias. Paths shown on screen (`~/.config/omarchy/...`) change with step 3.
-- [x] **Step 2, commands:** `omarchy-*` becomes `kaizian-*`; the old names stay as links in the compatibility shim. 625 commands and the router ([tools/rename-commands.py](tools/rename-commands.py)); [compat/commands.list](compat/commands.list) names the old ones, which the image links. Wayland layer names, window classes and unit names that look like commands wait for steps 3 and 4; plugins keep working through the links.
-- [x ] **Step 3, paths:** `/usr/share/omarchy` → `/usr/share/kaizian`, `~/.config/omarchy` → `~/.config/kaizian`, `~/.local/state/omarchy` → `~/.local/state/kaizian` (and the share and cache folders), with an idempotent migration for alpha installs and links in the shim. Also systemd units, polkit policies, the glyph font (`kaizian.ttf`) and the Hyprland Lua framework. *(Done 2026-12-11 with step 4: [tools/rename-names.py](tools/rename-names.py); booted and checked in a VM.)*
+- [x] **Step 2, commands:** `omarchy-*` becomes `kaizian-*`; the old names stay as links in the compatibility shim. 625 commands and the router (a one-time script, `tools/rename-commands.py`, removed once its work was done); [compat/commands.list](compat/commands.list) names the old ones, which the image links. Wayland layer names, window classes and unit names that look like commands wait for steps 3 and 4; plugins keep working through the links.
+- [x ] **Step 3, paths:** `/usr/share/omarchy` → `/usr/share/kaizian`, `~/.config/omarchy` → `~/.config/kaizian`, `~/.local/state/omarchy` → `~/.local/state/kaizian` (and the share and cache folders), with an idempotent migration for alpha installs and links in the shim. Also systemd units, polkit policies, the glyph font (`kaizian.ttf`) and the Hyprland Lua framework. *(Done 2026-12-11 with step 4: `tools/rename-names.py` (one-time, since removed); booted and checked in a VM.)*
 - [x ] **Step 4, shell identifiers:** `omarchy.*` widget and plugin IDs become `org.kaizian.*` (bar, Pocket, dock, runner, lock screen, notifications, OSD, polkit prompt, wallpaper and idle services, Theme Sync), rewritten in existing `shell.json` layouts by the migration.
 - [x ] **Compatibility shim, minimal:** old command names, paths and the `qs.Commons`/`qs.Ui` QML imports that unchanged third-party plugins expect. One removable folder; packaged as `kaizian-compat` in 4B. *(Old command names, `/usr/share/omarchy` and `~/.config/omarchy` links, `OMARCHY_PATH`, manifests' `"omarchy"` metadata; `compat/commands.list`. Packaging as `kaizian-compat` waits for 4B.)*
 - [x] **Prose pass:** "Omarchy" stays only where it must: credits and fork notes, upstream issue references, the compatibility code and its tests, the upstream-name map, upstream-version test fixtures and the plugin-conversion skill (391 mentions to 256, most in the audit's own checks, the compatibility code and the convert-plugin skill). Comments that meant the project Kaizian came from say "upstream"; ones that described Kaizian say Kaizian. Stale facts fixed on the way: the nonexistent `omarchy-settings` package (one message users see, in `kaizian-sudo-passwordless`), the manual's per-language sites, the themes' intro and loop packages, and the app skill's "no package repository".
@@ -191,6 +191,16 @@ Goal: Kaizian builds, installs and runs with nothing fetched from, called on or 
 
 ---
 
+### 2I Production-Readiness Review *(Done 2026-12-22)*
+- [x] Every area audited, then remediated by parallel sessions with one owner per file. The owner's decisions are kept outside the repository with the review's reports.
+  - **Bugs fixed:** first login now completes, and a failure shows; hyprctl Lua values are quoted; sudo without a terminal goes through pkexec; the SC2337 races; plocate no longer indexes snapshots; zram is capped; the real default bindings live in `base/default/hypr/bindings/`.
+  - **Shared code:** `base/lib/kaizian.sh` for commands, `kaizian_cli` for Python, and helpers in the shell's Commons.
+  - **Renamed:** Buoybar became the bar (`kaizian.bar`), the old bar engine and the built-in lock are retired, and every old internal name is gone (omission, omacontrol, hyprchroma, noblerunner, `org.kaizian.chroma`, `jrmmhm.pocket`), each with a migration (0021–0032).
+  - **Removed:** local models; the Qt/KDE lane and the palette-file mode of Theme Sync; the runner's standalone setup; aarch64 and Apple paths; dead code and orphaned commands.
+  - **Translations:** all 49 languages are complete and checked by `tests/i18n.sh`.
+  - **Tests:** every test keeps HOME and every XDG folder in its own scratch folder.
+- [ ] Live test on the test laptop after the republish.
+
 ## Phase 3 — Kaizian's Own Packages *(Next)*
 
 ### 3A Kaizian's Own Packages
@@ -201,7 +211,7 @@ Kaizian's own files become packages in the signed repo, so updates and the insta
 | `kaizian-core` | `kaizian-update`, `-channel`, `-version`, `-last-update`, `-debug`; the package layer, menu guards, browser wrapper, apt periodic settings |
 | `kaizian-desktop` | The desktop tree, `kaizian-layout`, `kaizian-window`, fonts, uwsm environment, polkit policies, user units, `/etc/skel` defaults; `Depends:` on the desktop package set, `kaizian-settings` and `kaizian-welcome` |
 | `kaizian-settings`, `kaizian-welcome` | The Settings and Welcome apps, each its own package (recipes in `debs/recipes/`, checked by [debs/check-apps.sh](debs/check-apps.sh); plan in [debs/PACKAGES.md](debs/PACKAGES.md)) |
-| `kaizian-plugins` | Buoybar, dock, lock screen, Workspaces, runner, Pocket, LocalSend, Theme Sync |
+| `kaizian-plugins` | The bar, dock, lock screen, Workspaces, runner, Pocket, LocalSend, Theme Sync |
 | `kaizian-themes` | `themes/` without the backgrounds; each theme's backgrounds are their own `kaizian-wallpapers-<theme>` package (25), which `kaizian-themes` depends on (GitHub refuses files over 100 MB) |
 | `kaizian-icon-themes` | The GTK 3 theme and icon sets Theme Sync switches between |
 | `kaizian-boot-limine` | Pinned Limine, kernel hooks, `limine-snapper-sync`, the boot look |
@@ -324,7 +334,7 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 - [ ] Remove temporary test accounts, SSH test drop-ins and test firewall rules from every development and test machine before shipping.
 
 ### 6.4 Upstream Watch *(Ongoing)*
-- [ ] When `trixie-backports` reaches Hyprland 0.57+, retire Kaizian's 0.55 compatibility code (`qconsole.lua`, `monitor-workspaces.lua`, `monitor-settings.lua` fixes) and move the two-modifier Voxtype release chords in [files/defaults/hypr/bindings.lua](files/defaults/hypr/bindings.lua) to `hl.on("input.keyboard.key", ...)`; retire the `IpcRegistry.qml` fix and the IPC handlers' `Component.onDestruction: enabled = false` ([tests/ipc-handlers.sh](tests/ipc-handlers.sh); Quickshell 0.3.0 can leave a destroyed handler registered, which crashed the shell on the laptop walk, fixed upstream in `28771c7c7`) once Quickshell 0.3.2+ arrives.
+- [ ] When `trixie-backports` reaches Hyprland 0.57+, retire Kaizian's 0.55 compatibility code (`qconsole.lua`, `monitor-workspaces.lua`, `monitor-settings.lua` fixes) and move the two-modifier Voxtype release chords in [base/default/hypr/bindings/dictation.lua](base/default/hypr/bindings/dictation.lua) to `hl.on("input.keyboard.key", ...)`; retire the `IpcRegistry.qml` fix and the IPC handlers' `Component.onDestruction: enabled = false` ([tests/ipc-handlers.sh](tests/ipc-handlers.sh); Quickshell 0.3.0 can leave a destroyed handler registered, which crashed the shell on the laptop walk, fixed upstream in `28771c7c7`) once Quickshell 0.3.2+ arrives.
 - [ ] Keep the 18-package Hyprland 0.57.2 + Quickshell 0.3.2 self-hosting plan archived as an escape hatch in case `trixie-backports` stalls.
 - [ ] The daily `kaizian-hyprbars` backports check ([debs/check-hyprland-bp.sh](debs/check-hyprland-bp.sh)) keeps rebuilding it against new backports Hyprland releases.
 
@@ -357,7 +367,7 @@ Until then:
 ### 7A What the Alpha Does Today
 - [x] `kaizian-install`: detection first, `--dry-run`; refuses anything not Debian 13 amd64; reuses 2D's functions on the running system; `--boot keep` (GRUB, Kaizian's Plymouth splash), `--snapshots auto|off`, `--replace-dm` (greetd), autologin only on an encrypted disk. See [install-debian/DESIGN.md](install-debian/DESIGN.md).
 - [x] `kaizian-uninstall`: from a record taken before the install, back to the Debian system that was there; **Uninstall Kaizian** in the menu and the launcher, on these installs only.
-- [x] Tested: Debian 13 cloud image (ext4, GRUB) in a VM; a laptop with Debian GNOME on LUKS (install, uninstall back to GNOME, reinstall). [install-debian/REPORT-5A.md](install-debian/REPORT-5A.md).
+- [x] Tested: Debian 13 cloud image (ext4, GRUB) in a VM; a laptop with Debian GNOME on LUKS (install, uninstall back to GNOME, reinstall). (The lane report is kept with the project's assets, outside the repository.)
 - [ ] Not done: `--boot limine`, Btrfs and snapshots, the rest of the matrix (Btrfs + GRUB, Btrfs + Limine, small ESP, unencrypted), `--source repo` on 3A's packages.
 
 ### 7B To Revisit
