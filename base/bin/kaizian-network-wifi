@@ -20,9 +20,21 @@ import json
 import os
 import re
 import signal
-import subprocess
 import sys
 import uuid as uuid_mod
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "lib", "python"))
+from kaizian_cli import (  # noqa: E402
+    nm_parse_kv,
+    nm_split_escaped,
+    parse_global_flags,
+    run as kaizian_cli_run,
+    run_cmd,
+    strip_double_dash,
+    UsageError,
+    wants_help,
+)
 
 USAGE = """\
 Usage: kaizian network wifi [--json] <command> [args...]
@@ -42,49 +54,6 @@ Usage: kaizian network wifi [--json] <command> [args...]
   password [interface]                  Print the active Wi-Fi connection's password
   band [auto|2.4|5|6] [--json]          Show or pin the Wi-Fi frequency band
 """
-
-
-class UsageError(Exception):
-    pass
-
-
-class CancelledError(BaseException):
-    pass
-
-
-def _handle_sigterm(_signum: int, _frame: object) -> None:
-    raise CancelledError("cancelled")
-
-
-def c_env() -> dict[str, str]:
-    env = os.environ.copy()
-    env["LC_ALL"] = "C"
-    return env
-
-
-def run_cmd(
-    args: list[str],
-    *,
-    input_text: str | None = None,
-    check: bool = False,
-    timeout: float | None = None,
-) -> subprocess.CompletedProcess[str]:
-    try:
-        proc = subprocess.run(
-            args,
-            input=input_text,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            env=c_env(),
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(f"command timed out: {' '.join(args)}") from exc
-    if check and proc.returncode != 0:
-        msg = (proc.stderr or proc.stdout).strip()
-        raise RuntimeError(msg or f"{args[0]} exited with status {proc.returncode}")
-    return proc
 
 
 def cleanup_cancelled_connection(
@@ -108,42 +77,6 @@ def cleanup_cancelled_connection(
         pass
     finally:
         signal.signal(signal.SIGTERM, prev_handler)
-
-
-def nm_split_escaped(line: str) -> list[str]:
-    """Split an nmcli `-t` line on unescaped `:` and unescape `\\:` / `\\\\`."""
-    fields: list[str] = []
-    cur: list[str] = []
-    esc = False
-    for ch in line:
-        if esc:
-            cur.append(ch)
-            esc = False
-        elif ch == "\\":
-            esc = True
-        elif ch == ":":
-            fields.append("".join(cur))
-            cur = []
-        else:
-            cur.append(ch)
-    if esc:
-        cur.append("\\")
-    fields.append("".join(cur))
-    return fields
-
-
-def nm_parse_kv(output: str) -> dict[str, list[str]]:
-    result: dict[str, list[str]] = {}
-    for line in output.splitlines():
-        if ":" not in line:
-            continue
-        key, val = line.split(":", 1)
-        key = key.strip()
-        val = val.strip()
-        if not val or val == "--":
-            continue
-        result.setdefault(key, []).append(val)
-    return result
 
 
 def band_for_freq(freq_raw: str) -> str:
@@ -822,12 +755,6 @@ def connect_open_via_profile(
         raise
 
 
-def strip_double_dash(args: list[str]) -> list[str]:
-    if args and args[0] == "--":
-        return args[1:]
-    return args
-
-
 def cmd_connect(args: list[str], as_json: bool) -> int:
     ssid: str | None = None
     password: str | None = None
@@ -990,38 +917,12 @@ def cmd_band(args: list[str], as_json: bool) -> int:
     return 0
 
 
-def parse_global_flags(argv: list[str]) -> tuple[bool, list[str]]:
-    as_json = False
-    rest: list[str] = []
-    after_dash = False
-    skip_next = False
-    value_flags = {"--password", "--identity", "--interface"}
-    for arg in argv:
-        if skip_next:
-            rest.append(arg)
-            skip_next = False
-            continue
-        if not after_dash and arg == "--":
-            after_dash = True
-            rest.append(arg)
-            continue
-        if not after_dash and arg in value_flags:
-            rest.append(arg)
-            skip_next = True
-            continue
-        if not after_dash and arg == "--json":
-            as_json = True
-            continue
-        rest.append(arg)
-    return as_json, rest
-
-
 def main(argv: list[str]) -> int:
-    if any(a in ("-h", "--help") for a in argv[:2]) and "--" not in argv[:2]:
+    if wants_help(argv):
         print(USAGE, end="")
         return 0
 
-    as_json, args = parse_global_flags(argv)
+    as_json, args = parse_global_flags(argv, ('--password', '--identity', '--interface'))
     cmd = args[0] if args else "status"
     rest = args[1:]
 
@@ -1113,16 +1014,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGTERM, _handle_sigterm)
-    try:
-        raise SystemExit(main(sys.argv[1:]))
-    except CancelledError:
-        raise SystemExit(143)
-    except KeyboardInterrupt:
-        raise SystemExit(130)
-    except UsageError as exc:
-        sys.stderr.write(f"kaizian-network-wifi: {exc}\n")
-        raise SystemExit(2)
-    except (RuntimeError, OSError) as exc:
-        sys.stderr.write(f"kaizian-network-wifi: {exc}\n")
-        raise SystemExit(1)
+    kaizian_cli_run(main, "kaizian-network-wifi", cancel_on_sigterm=True)
