@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# DirWatch under Quickshell (tests/runtime/dirwatch.qml): it needs quickshell,
+# inotifywait and a Wayland display, and writes only to a temporary folder.
+set -u
+
+plugin_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+command -v quickshell >/dev/null 2>&1 || { echo "dirwatch smoke: quickshell not found" >&2; exit 1; }
+command -v inotifywait >/dev/null 2>&1 || { echo "dirwatch smoke: inotifywait not found" >&2; exit 1; }
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/config"
+ln -s "$plugin_dir" "$tmp/config/plugin"
+ln -s "$plugin_dir/tests/runtime/dirwatch.qml" "$tmp/config/shell.qml"
+
+log="$tmp/quickshell.log"
+DIRWATCH_TEST_DIR=$tmp timeout 15 quickshell -p "$tmp/config/shell.qml" --no-color >"$log" 2>&1
+status=$?
+grep -E 'DIRWATCH_SMOKE|ERROR|error' "$log"
+
+if grep -q "DIRWATCH_SMOKE_PASS" "$log" && { [[ $status -eq 0 ]] || [[ $status -eq 124 ]]; }; then
+  echo "dirwatch smoke: PASS"
+  exit 0
+fi
+echo "dirwatch smoke: FAIL (status $status)" >&2
+exit 1

@@ -31,8 +31,7 @@ Item {
   // wears a window's border width.
   readonly property int floatGap: Style.hyprGapsOut
   readonly property int floatBorderWidth: Style.borderSize
-  // Hyprland's blur switch, as the shell reads it (it is a bool, which the int
-  // parser below never matched, so the dock never saw blur on).
+  // Hyprland's blur switch, as the shell reads it.
   readonly property bool blurEnabled: Style.blurEnabled
   property var iconIndex: ({})
   property var pendingIconIndex: ({})
@@ -49,7 +48,7 @@ Item {
   property var workspaceModes: ({})
   readonly property int minimizedCount: {
     var n = 0
-    for (var i = 0; i < toplevelSnapshots.length; i++) if (toplevelSnapshots[i].minimized) n++
+    for (let i = 0; i < toplevelSnapshots.length; i++) if (toplevelSnapshots[i].minimized) n++
     return n
   }
   // Some workspace may show the dock: which ones is each DockWindow's question.
@@ -62,7 +61,6 @@ Item {
   readonly property bool showLauncher: dockConfig.showLauncher
   readonly property bool launcherAtEnd: dockConfig.launcherAtEnd === true
   readonly property bool taskbarShowLabels: taskbarConfig.showLabels === true
-  readonly property int taskbarIconSize: taskbarConfig.iconSize
 
   function dockShownOn(workspaceId) {
     return DockModel.dockShown(dockConfig, taskbarInBar,
@@ -82,7 +80,7 @@ Item {
       if (!root.layoutKnown || root.titleBarsKnow === root.minimizeSupported) return
       var first = root.titleBarsKnow === undefined
       root.titleBarsKnow = root.minimizeSupported
-      if (!first) Quickshell.execDetached(["hyprctl", "reload"])
+      if (!first) Util.execArgv(["hyprctl", "reload"])
     }
   }
 
@@ -90,21 +88,19 @@ Item {
   readonly property string workspaceModesDir: xdgStateHome + "/kaizian/workspace-layouts"
   Process {
     id: modesScan
-    running: true
-    command: ["sh", "-c", "mkdir -p \"$1\" && grep -Hos -e 'mode = \"[a-z]*\"' -e 'default = \"[a-z]*\"' \"$1\"/*.lua; true", "_", root.workspaceModesDir]
+    command: ["sh", "-c", "grep -Hos -e 'mode = \"[a-z]*\"' -e 'default = \"[a-z]*\"' \"$1\"/*.lua; true", "_", root.workspaceModesDir]
     property bool again: false
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.workspaceModes = DockModel.parseWorkspaceModes(text)
     }
-    onExited: if (again) { again = false; running = true } else if (!modesWatch.running) modesWatch.running = true
+    onExited: if (again) { again = false; running = true }
   }
-  Process {
+  DirWatch {
     id: modesWatch
-    // setpriv: a shell that is killed cannot stop its children, and a watcher left behind
-    // holds one of the user's 128 inotify instances until it hears an event it cannot deliver.
-    command: ["setpriv", "--pdeathsig", "TERM", "inotifywait", "-mq", "-e", "close_write,moved_to,delete", root.workspaceModesDir]
-    stdout: SplitParser { onRead: function(_line) { modesTimer.restart() } }
+    dir: root.workspaceModesDir
+    events: "close_write,moved_to,delete"
+    onChanged: modesTimer.restart()
   }
   Timer {
     id: modesTimer
@@ -143,20 +139,19 @@ Item {
   property bool aiOff: false
   Process {
     id: aiScan
-    running: true
-    command: ["sh", "-c", "mkdir -p \"$1\"; test -e \"$1/ai-off\" && echo off || echo on", "_", root.aiTogglesDir]
+    command: ["sh", "-c", "test -e \"$1/ai-off\" && echo off || echo on", "_", root.aiTogglesDir]
     property bool again: false
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.aiOff = text.trim() === "off"
     }
-    onExited: if (again) { again = false; running = true } else if (!aiWatch.running) aiWatch.running = true
+    onExited: if (again) { again = false; running = true }
   }
-  Process {
+  DirWatch {
     id: aiWatch
-    // setpriv, as for modesWatch: ended by the kernel when the shell goes.
-    command: ["setpriv", "--pdeathsig", "TERM", "inotifywait", "-mq", "-e", "create,delete,moved_to,moved_from", root.aiTogglesDir]
-    stdout: SplitParser { onRead: function(_line) { aiTimer.restart() } }
+    dir: root.aiTogglesDir
+    events: "create,delete,moved_to,moved_from"
+    onChanged: aiTimer.restart()
   }
   Timer {
     id: aiTimer
@@ -169,8 +164,8 @@ Item {
   readonly property var desktopEntrySnapshots: {
     var list = DesktopEntries.applications.values
     var out = []
-    for (var i = 0; i < list.length; i++) {
-      var e = list[i]
+    for (let i = 0; i < list.length; i++) {
+      let e = list[i]
       if (!e) continue
       out.push({
         id: String(e.id || ""),
@@ -194,13 +189,13 @@ Item {
   readonly property var toplevelSnapshots: {
     var list = Hyprland.toplevels.values
     var out = []
-    for (var i = 0; i < list.length; i++) {
-      var tl = list[i]
-      var wl = tl ? tl.wayland : null
+    for (let i = 0; i < list.length; i++) {
+      let tl = list[i]
+      let wl = tl ? tl.wayland : null
       if (!wl) continue
-      var ws = tl.workspace
+      let ws = tl.workspace
       if (ws && ws.id < 1 && String(ws.name || "") !== "special:minimized") continue
-      var ipc = tl.lastIpcObject || ({})
+      let ipc = tl.lastIpcObject || ({})
       out.push({
         address: String(tl.address || ipc.address || ""),
         appId: String(wl.appId || ""),
@@ -229,10 +224,10 @@ Item {
     if (!addr) return
     // A minimized window goes back to its workspace first: focused where it is, it would
     // only open the hidden workspace over this one.
-    for (var i = 0; i < root.toplevelSnapshots.length; i++) {
-      var win = root.toplevelSnapshots[i]
+    for (let i = 0; i < root.toplevelSnapshots.length; i++) {
+      let win = root.toplevelSnapshots[i]
       if (win.minimized && normalizeAddr(win.address).toLowerCase() === addr.toLowerCase()) {
-        Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-window", "restore", addr.toLowerCase()])
+        Util.execArgv(["kaizian-window", "restore", addr.toLowerCase()])
         return
       }
     }
@@ -253,7 +248,7 @@ Item {
       entry.execute()
       return
     }
-    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "gtk-launch", id])
+    Util.execArgv(["gtk-launch", id])
   }
 
   function activateItem(item) {
@@ -269,7 +264,7 @@ Item {
     }
     var cur = normalizeAddr(root.focusedWindowAddress).toLowerCase()
     var nextIndex = 0
-    for (var i = 0; i < addrs.length; i++) {
+    for (let i = 0; i < addrs.length; i++) {
       if (normalizeAddr(addrs[i]).toLowerCase() === cur) {
         nextIndex = (i + 1) % addrs.length
         break
@@ -286,8 +281,8 @@ Item {
   function closeItem(item) {
     if (!item) return
     var addrs = item.addresses || []
-    for (var i = 0; i < addrs.length; i++) {
-      var addr = normalizeAddr(addrs[i])
+    for (let i = 0; i < addrs.length; i++) {
+      let addr = normalizeAddr(addrs[i])
       if (!addr) continue
       Hyprland.dispatch("hl.dsp.window.close({ window = \"address:" + addr + "\" })")
     }
@@ -296,14 +291,14 @@ Item {
   function togglePin(item) {
     if (!item || !item.id) return
     var verb = item.pinned ? "unpin" : "pin"
-    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", verb, String(item.id)])
+    Util.execArgv(["kaizian-layout", verb, String(item.id)])
   }
 
   function isPinned(desktopId) {
     var needle = DockModel.normalizeAppKey(desktopId)
     if (!needle) return false
     var pins = root.dockConfig && Array.isArray(root.dockConfig.pinned) ? root.dockConfig.pinned : []
-    for (var i = 0; i < pins.length; i++) {
+    for (let i = 0; i < pins.length; i++) {
       if (DockModel.normalizeAppKey(pins[i]) === needle) return true
     }
     return false
@@ -312,16 +307,12 @@ Item {
   function setPinned(desktopId, pinned) {
     var id = String(desktopId || "").trim()
     if (!id) return
-    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", pinned ? "pin" : "unpin", id])
+    Util.execArgv(["kaizian-layout", pinned ? "pin" : "unpin", id])
   }
 
   function launchEntry(entry) {
     if (!entry) return
     root.launchDesktopId(entry.id, entry.name)
-  }
-
-  function toggleApps() {
-    appGrid.toggle()
   }
 
   function openApps() {
@@ -339,11 +330,11 @@ Item {
     if (root.shell && typeof root.shell.toggle === "function"
         && root.shell.toggle("kaizian.menu", payload))
       return
-    Quickshell.execDetached(["sh", "-c", "kaizian-menu toggle root >/dev/null 2>&1"])
+    Util.execArgv(["kaizian-menu", "toggle", "root"])
   }
 
   function openSettings() {
-    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-settings", "system-layout"])
+    Util.execArgv(["kaizian-settings", "system-layout"])
   }
 
   FileView {
@@ -366,7 +357,7 @@ Item {
 
   function applyRawShellJson(raw) {
     try {
-      var parsed = JSON.parse(String(raw || "{}"))
+      let parsed = JSON.parse(String(raw || "{}"))
       root.shellBarFloating = !(parsed && parsed.bar && parsed.bar.floating === false)
       root.shellBarHasTaskbar = DockModel.barHasTaskbar(parsed ? parsed.bar : null)
       root.shellBarFloatingLoaded = true
@@ -567,12 +558,12 @@ Item {
     }
 
     function pin(id: string): string {
-      Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", "pin", String(id || "")])
+      Util.execArgv(["kaizian-layout", "pin", String(id || "")])
       return "ok"
     }
 
     function unpin(id: string): string {
-      Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", "unpin", String(id || "")])
+      Util.execArgv(["kaizian-layout", "unpin", String(id || "")])
       return "ok"
     }
   }
