@@ -9,6 +9,7 @@ import "core/Schema.js" as Schema
 import "core/Ranker.js" as Ranker
 import "core/Frecency.js" as Frecency
 import "core/KaizianMenu.js" as KaizianMenu
+import "root:/plugins/menu/MenuModel.js" as MenuModel
 import "core/RootSearch.js" as RootSearch
 import "core/Calculator.js" as Calculator
 import "services"
@@ -176,7 +177,7 @@ Item {
   }
 
   function runShell(command) {
-    var summon = KaizianMenu.summonAction(command)
+    var summon = MenuModel.summonAction(command)
     if (summon) backend.summonPlugin(summon.id, summon.payload)
     else Util.execDetached(command)
   }

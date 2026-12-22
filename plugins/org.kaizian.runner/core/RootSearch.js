@@ -138,7 +138,8 @@ function findAppWindow(clients, keys) {
 
 function menuCandidate(tree, item, guards, deps) {
   var crumbs = deps.KaizianMenu.breadcrumb(tree, item.id)
-  var keywords = item.aliases.map(words).filter(function(k) { return k })
+  // searchTerms: a translated row's English label, so English search still finds it.
+  var keywords = item.aliases.concat(item.searchTerms || []).map(words).filter(function(k) { return k })
   if (item.title && item.title !== item.label) keywords.push(item.title)
   if (item.description) keywords.push(item.description)
   return {
