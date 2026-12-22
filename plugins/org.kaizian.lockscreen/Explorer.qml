@@ -1387,7 +1387,8 @@ Item {
 
   function reveal(mode) {
     positionAtSelected(mode)
-    Qt.callLater(function() { positionAtSelected(mode) })
+    // Once more after layout; the explorer may be gone by then (a reload).
+    Qt.callLater(function() { if (typeof root !== "undefined" && root) root.positionAtSelected(mode) })
   }
 
   function setCategory(id) {
