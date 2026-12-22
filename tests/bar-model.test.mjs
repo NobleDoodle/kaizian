@@ -1,15 +1,10 @@
 // base/shell/plugins/bar/BarModel.js
-//   node --test tests/bar-model.test.js
-// BarModel.js is a QML JavaScript resource, not a module: it is run in a context of its own.
-const test = require("node:test")
-const assert = require("node:assert/strict")
-const fs = require("node:fs")
-const path = require("node:path")
-const vm = require("node:vm")
+//   node --test tests/bar-model.test.mjs
+import assert from "node:assert/strict"
+import test from "node:test"
+import { loadQmlJs } from "./lib/qml-js.mjs"
 
-const model = {}
-vm.createContext(model)
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "base", "shell", "plugins", "bar", "BarModel.js"), "utf8"), model)
+const model = loadQmlJs(new URL("../base/shell/plugins/bar/BarModel.js", import.meta.url))
 // Copied out: arrays made in the context have its prototypes, which deepStrictEqual compares.
 const ids = (entries) => Array.from(entries, (e) => (typeof e === "string" ? e : e.id))
 
