@@ -3,6 +3,15 @@
 # kaizian:summary=Show or adjust Apple Studio Display and Apple XDR Display brightness using asdcontrol.
 # kaizian:args=[--no-osd] [+N%|N%-|N%]
 # kaizian:examples=kaizian brightness display apple | kaizian brightness display apple +5% | kaizian brightness display apple --no-osd 50%
+# kaizian:requires-sudo=true
+
+set -uo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
+# The device folders; tests put them elsewhere (never as root).
+((EUID == 0)) || ROOT=${KAIZIAN_ROOT:-}
 
 # Only cache under the user-private runtime dir. With no XDG_RUNTIME_DIR we skip
 # caching (detect every run) rather than fall back to a predictable, world-writable
@@ -17,17 +26,28 @@ if [[ ${1:-} == "--no-osd" ]]; then
   shift
 fi
 
+# asd <device> <asdcontrol arguments...>: straight to the display where its
+# device is the user's to write, as root otherwise. Bound to the brightness
+# keys there is no terminal, so polkit asks on screen.
+asd() {
+  if [[ -w $1 ]]; then
+    asdcontrol "${@:2}"
+  else
+    run_privileged asdcontrol "${@:2}"
+  fi
+}
+
 detect_apple_display_device() {
   local devices=()
   local path=""
 
-  for path in /dev/usb/hiddev* /dev/hiddev*; do
+  for path in "${ROOT:-}"/dev/usb/hiddev* "${ROOT:-}"/dev/hiddev*; do
     [[ -e $path ]] && devices+=("$path")
   done
 
   (( ${#devices[@]} > 0 )) || return 1
 
-  sudo asdcontrol --detect "${devices[@]}" 2>/dev/null | awk -F: '/^\/dev\/(usb\/)?hiddev/{ print $1; exit }'
+  asd "${devices[0]}" --detect "${devices[@]}" 2>/dev/null | awk -F: '$1 ~ /\/hiddev[0-9]+$/ { print $1; exit }'
 }
 
 find_apple_display_device() {
@@ -41,7 +61,7 @@ find_apple_display_device() {
     # we re-detect instead of handing an arbitrary path to asdcontrol. The globs
     # are left unquoted on purpose: [[ ]] pattern-matches an unquoted right side,
     # and quoting them would turn the match into a literal string comparison.
-    if [[ ( $cached == /dev/hiddev* || $cached == /dev/usb/hiddev* ) && -c $cached ]]; then
+    if [[ ( $cached == "${ROOT:-}"/dev/hiddev* || $cached == "${ROOT:-}"/dev/usb/hiddev* ) && -c $cached ]]; then
       printf '%s\n' "$cached"
       return 0
     fi
@@ -59,7 +79,7 @@ find_apple_display_device() {
 current_brightness() {
   local device="$1"
 
-  sudo asdcontrol "$device" 2>/dev/null | awk -F= '
+  asd "$device" "$device" 2>/dev/null | awk -F= '
     /BRIGHTNESS=/ {
       print int($2 * 100 / 60000)
       found = 1
@@ -99,9 +119,9 @@ if [[ $step =~ ^([0-9]+)%-$ ]]; then
   step="-${BASH_REMATCH[1]}%"
 fi
 
-if ! sudo asdcontrol "$device" -- "$step" >/dev/null; then
+if ! asd "$device" "$device" -- "$step" >/dev/null; then
   retry_with_fresh_device
-  sudo asdcontrol "$device" -- "$step" >/dev/null
+  asd "$device" "$device" -- "$step" >/dev/null
 fi
 
 (( no_osd )) || kaizian-osd -i brightness -p "$(current_brightness "$device")"

@@ -32,7 +32,6 @@ if [[ -z $THEME_NAME || $THEME_NAME == .* || $THEME_NAME == */* ]]; then
   exit 1
 fi
 
-# Check if theme exists before attempting removal
 if [[ ! -d $THEME_PATH ]]; then
   if [[ -d $KAIZIAN_PATH/themes/$THEME_NAME ]]; then
     echo "Error: Theme '$THEME_NAME' comes with Kaizian and cannot be removed."

@@ -2,9 +2,13 @@
 
 # kaizian:summary=Shared helpers for generating locales and handing them to the session (source this, don't run it).
 # kaizian:hidden=true
+# kaizian:requires-sudo=true
 
 # Sourced by kaizian-language (Setup > Region > Language) and kaizian-region-formats
 # (Setup > Region > Formats).
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 locale_generated() {
   # locale -a normalizes punctuation away (en_US.utf8), so compare squashed.
@@ -22,32 +26,12 @@ locale_generated() {
 generator=/usr/bin/kaizian-locale-generate
 [[ -x $generator ]] || generator=$KAIZIAN_PATH/bin/kaizian-locale-generate
 
-# True when sudo would run the helper for this code without a password. `sudo
-# -l` alone only says a command is permitted, which the blanket %wheel rule
-# answers yes to; the long listing prints the matched entry's tags, so
-# !authenticate is the grant and nothing else. Under -n it prompts for
-# nothing, so a machine whose system files predate the grant falls
-# through to a prompt instead of failing.
-generator_is_passwordless() {
-  sudo -n -l -l "$generator" "$1" 2>/dev/null | grep -q '!authenticate'
-}
-
-# generate_locale <registry code> <locale>
+# generate_locale <registry code> <locale>: from the menu there is no terminal,
+# so without the grant polkit asks on screen.
 generate_locale() {
   local code=$1 locale=$2
   locale_generated "$locale" && return
-
-  if (( EUID == 0 )); then
-    "$generator" "$code"
-  elif generator_is_passwordless "$code"; then
-    sudo -n "$generator" "$code"
-  elif [[ -t 0 ]]; then
-    # A terminal can carry sudo's own prompt.
-    sudo "$generator" "$code"
-  else
-    # Picked from the menu there is no terminal, so polkit asks on screen.
-    pkexec "$generator" "$code"
-  fi
+  run_privileged "$generator" "$code"
 }
 
 # apply_session_env <name>=<value>...
@@ -59,13 +43,14 @@ generate_locale() {
 # passing it on to the systemd and D-Bus activation environments services
 # start from, and the shell is respawned from Hyprland to inherit them. An
 # empty value counts as unset for every locale category. Apps already running
-# keep what they started with.
+# keep what they started with. The env file is what counts, so a value the
+# session refuses is reported and the rest still go.
 apply_session_env() {
   [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 0
 
   local assignment
   for assignment in "$@"; do
-    hyprctl eval "hl.env(\"${assignment%%=*}\", \"${assignment#*=}\", true)" >/dev/null 2>&1 || return 0
+    hypr_eval "hl.env($(lua_quote "${assignment%%=*}"), $(lua_quote "${assignment#*=}"), true)" || true
   done
   kaizian-restart-shell >/dev/null 2>&1 || true
 }

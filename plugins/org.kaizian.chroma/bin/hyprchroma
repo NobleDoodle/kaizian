@@ -1,70 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Commands are resolved from a fixed, verified set of directories rather than
-# from whatever PATH was inherited. Most of these scripts run unattended --
-# from the shell service and from theme hooks -- so a directory someone else
-# can write to appearing earlier in PATH would hand them every command run
-# here.
-# /usr/local/bin and /usr/local/sbin are not in the set -- nothing this plugin
-# invokes lives there, and they are the entries most often left group-writable
-# on a real machine -- and /bin, /sbin and /usr/sbin are usrmerge symlinks to
-# /usr/bin that add nothing. What is left is checked to be root-owned and
-# unwritable by anyone else rather than assumed to be. /usr/bin/stat is named
-# absolutely because it is the trust root the check is anchored to: if it
-# cannot be trusted, nothing here can be.
-hyprchroma_trusted_path() {
-  local directory owner mode trusted="" unmapped="" overflow inside count
-  # The overflow uid stands in for an owner this namespace does not map --
-  # root's /usr, under systemd's sandboxing. Where it is mapped, as in the host
-  # namespace, it is the nobody account, and trusted with nothing.
-  if [[ -r /proc/self/uid_map ]] && overflow=$(</proc/sys/kernel/overflowuid); then
-    unmapped=$overflow
-    while read -r inside _ count; do
-      (( overflow >= inside && overflow < inside + count )) && unmapped=""
-    done < /proc/self/uid_map
-  fi
-  for directory in /usr/bin /usr/share/kaizian/bin; do
-    [[ -d $directory ]] || continue
-    read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
-    # Root, or an owner not mapped into this namespace: under systemd's
-    # sandboxing /usr reports the overflow uid rather than root.
-    [[ $owner == 0 || ( -n $unmapped && $owner == "$unmapped" ) ]] || continue
-    (( (8#$mode & 8#022) == 0 )) || continue
-    trusted="${trusted:+$trusted:}$directory"
-  done
-  # With stat itself unavailable there is nothing to validate against, so fall
-  # back to the same fixed identities rather than to the inherited PATH.
-  printf '%s' "${trusted:-/usr/bin:/usr/share/kaizian/bin}"
-}
-PATH=$(hyprchroma_trusted_path)
-export PATH
-
-
-# Where the helpers live is derived from this script's own resolved location,
-# and never from the environment. A variable naming that directory would choose
-# which executables the daemon runs and which file is installed as an Kaizian
-# theme hook, and ~/.config/environment.d is read by systemd --user at login --
-# so it must not be settable. Installed under /usr this finds
-# /usr/lib/hyprchroma; run from a checkout it finds the checkout's own lib.
-HYPRCHROMA_SELF=$(realpath -- "${BASH_SOURCE[0]}")
-hyprchroma_prefix=$(dirname -- "$(dirname -- "$HYPRCHROMA_SELF")")
+# Where the helpers live comes from this script's own resolved location, never from the
+# environment: a variable naming it would choose what the daemon runs and which file is installed
+# as a theme hook, and ~/.config/environment.d reaches systemd --user. Installed under /usr this
+# finds /usr/lib/hyprchroma; in the source tree, its lib. Found before PATH is pinned, so only
+# /usr/bin/realpath and parameter expansion.
+HYPRCHROMA_SELF=$(/usr/bin/realpath -- "${BASH_SOURCE[0]}")
+hyprchroma_prefix=${HYPRCHROMA_SELF%/*/*}
 if [[ -d $hyprchroma_prefix/lib/hyprchroma ]]; then
   HYPRCHROMA_LIB="$hyprchroma_prefix/lib/hyprchroma"
-else
-  HYPRCHROMA_LIB="$hyprchroma_prefix/lib"
-fi
-if [[ -d $hyprchroma_prefix/share/hyprchroma ]]; then
   HYPRCHROMA_SHARE="$hyprchroma_prefix/share/hyprchroma"
 else
+  HYPRCHROMA_LIB="$hyprchroma_prefix/lib"
   HYPRCHROMA_SHARE="$hyprchroma_prefix/share"
 fi
 unset hyprchroma_prefix
-# Exported for the embedded Python below, which uses it to find the state
-# helper. This is the value derived above, not anything read from the
-# environment, and the sync libraries derive their own the same way rather than
-# trusting what they inherit.
-export HYPRCHROMA_LIB HYPRCHROMA_SHARE
+# shellcheck source=../lib/common.sh
+source "$HYPRCHROMA_LIB/common.sh"
+PATH=$(trusted_path)
+export PATH
+
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/hyprchroma"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/hyprchroma"
 STATUS_FILE="$STATE_DIR/status.json"
@@ -79,21 +35,6 @@ SETTINGS_FILE="$STATE_DIR/settings.json"
 # shared host.
 LOCK_FILE="${XDG_RUNTIME_DIR:-$STATE_DIR}/hyprchroma-sync.lock"
 
-# Migrate a state directory left by a release that used the omarchroma name.
-# The captured baseline is the only record of what the desktop looked like
-# before any of this ran, so it is moved rather than left behind and orphaned.
-migrate_from_omarchroma() {
-  local old="${XDG_STATE_HOME:-$HOME/.local/state}/omarchroma"
-  local old_data="${XDG_DATA_HOME:-$HOME/.local/share}/omarchroma"
-  [[ -d $old && ! -d $STATE_DIR ]] && mv -- "$old" "$STATE_DIR"
-  [[ -d $old_data && ! -d $DATA_DIR ]] && mv -- "$old_data" "$DATA_DIR"
-  # Its generated files carry the old name; drop them so a machine is not left
-  # showing two color schemes, one of which nothing maintains any more.
-  rm -f -- "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/kaizian-chroma.colors" \
-           "$HOME/.config/YouTube Music/omarchroma.css"
-  return 0
-}
-
 # The Kaizian theme and font hooks are per-user files; a system package cannot
 # place them. The daemon runs as the user, so it installs them itself and keeps
 # them current, which is also what makes a theme change apply immediately
@@ -101,23 +42,16 @@ migrate_from_omarchroma() {
 install_hooks() {
   local hook source="$HYPRCHROMA_SHARE/hooks/hyprchroma"
   [[ -r $source ]] || return 0
-  # Only where Kaizian is actually the palette source. These hooks exist to
-  # catch an Kaizian theme change; on a system driven by a palette file they
-  # would be directories nothing owns holding a hook nothing runs. Asking the
-  # resolver is the precise question -- "is kaizian on PATH" is not, since a
-  # machine can have the binary and still be driven by a file.
-  [[ $("$HYPRCHROMA_LIB/hyprchroma-palette" --source 2>/dev/null) == kaizian ]] || return 0
   for hook in theme-set font-set; do
     local destination="$HOME/.config/kaizian/hooks/$hook.d/hyprchroma"
     if [[ -f $destination && ! -L $destination ]] && timeout 5 cmp -s -- "$source" "$destination" 2>/dev/null; then
       continue  # already this release's
     fi
-    # Something else is there. One of the hooks an earlier release installed
-    # is replaced as an update. Anything else is a hook of the user's own that
-    # happens to have this name: it is moved into the state folder -- kept,
-    # never deleted, and no longer run, since a copy of an old kaizian-chroma
-    # hook running beside this one would sync every theme change twice -- and
-    # said so. One that cannot be moved (a FIFO, a folder) is left exactly
+    # Something else is there. A hook a Kaizian release installed is replaced
+    # as an update. Anything else is a hook of the user's own that happens to
+    # have this name: it is moved into the state folder -- kept, never deleted,
+    # and not run, since an older copy running beside this one would sync every
+    # theme change twice -- and said so. One that cannot be moved (a FIFO, a folder) is left exactly
     # where it is, and this hook is not installed beside it.
     if [[ -e $destination || -L $destination ]] && ! shipped_hook "$destination"; then
       if ! "$HYPRCHROMA_LIB/hyprchroma-state" --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" \
@@ -192,7 +126,6 @@ prepare_lock_file() {
 target_key() {
   case "$1" in
     gtk) printf 'gtk' ;;
-    qt-kde) printf 'qtKde' ;;
     dark-reader) printf 'darkReader' ;;
     pear) printf 'pear' ;;
     flatpak) printf 'flatpak' ;;
@@ -206,17 +139,10 @@ target_key() {
 
 case "${1:-}" in
   daemon)
-    # Kaizian is where the palette comes from, so without it there is nothing
-    # to follow. Said once, plainly, before anything is written -- rather than
-    # surfacing later as an empty color, and rather than leaving Kaizian hook
-    # directories in a home that has no Kaizian. Exit 78 is EX_CONFIG, and the
-    # unit is told not to restart on it: this will not fix itself.
-    # Asking for a color, rather than only asking whether the binary exists:
-    # present-but-unusable and present-but-no-theme-set both end in the same
-    # place, and existence alone does not tell them apart from working.
-    # A palette has to come from somewhere: a palette file, or Kaizian. The
-    # resolver decides which and says so if neither is there. Checked before
-    # anything is written, so a machine with no palette is left alone.
+    # The palette is the Kaizian theme's: with no theme set, or Kaizian unable
+    # to resolve one, there is nothing to follow. Said once, before anything
+    # is written. Exit 78 is EX_CONFIG, and the unit is told not to restart
+    # on it: this will not fix itself.
     if ! "$HYPRCHROMA_LIB/hyprchroma-palette" background >/dev/null 2>&1; then
       # || true: this pipeline is expected to fail -- it is being run for its
       # message -- and pipefail would otherwise end the script here, at status
@@ -225,7 +151,6 @@ case "${1:-}" in
       echo "hyprchroma: nothing has been changed." >&2
       exit 78
     fi
-    migrate_from_omarchroma
     install_hooks
     # SIGUSR1 is how the theme hook asks the watcher below for a sync, and the
     # hook sends it only once the watcher says it is listening. Ignored until
@@ -248,26 +173,9 @@ case "${1:-}" in
     install_hooks
     exit 0
     ;;
-  palette)
-    shift
-    case "${1:-}" in
-      --capture)
-        # Written through the state helper so it lands the same way every other
-        # file this project writes does.
-        "$HYPRCHROMA_LIB/hyprchroma-palette" --capture |
-          "$HYPRCHROMA_LIB/hyprchroma-state" write-file \
-            --path "${XDG_CONFIG_HOME:-$HOME/.config}/hyprchroma/palette.toml" --mode 644 &&
-          echo "hyprchroma: palette written to ${XDG_CONFIG_HOME:-$HOME/.config}/hyprchroma/palette.toml"
-        ;;
-      --template|--source|--source-id|--all) "$HYPRCHROMA_LIB/hyprchroma-palette" "$1" ;;
-      "") "$HYPRCHROMA_LIB/hyprchroma-palette" --all ;;
-      *) echo "hyprchroma palette: unknown option: $1" >&2; exit 2 ;;
-    esac
-    exit $?
-    ;;
   stale-apps)
-    # The applications still drawing the previous palette. Exposed here so a
-    # bar widget can ask without reaching into /usr/lib for an internal helper.
+    # The applications still drawing the previous palette, for a user or a
+    # script, without reaching into /usr/lib for an internal helper.
     shift
     "$HYPRCHROMA_LIB/hyprchroma-state" \
       --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" \
@@ -290,12 +198,9 @@ case "${1:-}" in
     # the apps -- after the user has seen what will close. Nothing runs it on
     # its own.
     shift
-    want_notify=0
     for argument in "$@"; do
-      case "$argument" in
-        --notify) want_notify=1 ;;
-        *) echo "hyprchroma restart-stale: unknown option: $argument" >&2; exit 2 ;;
-      esac
+      echo "hyprchroma restart-stale: unknown option: $argument" >&2
+      exit 2
     done
     # One restart at a time: a second -- another monitor's panel, or this run
     # by hand -- would find the same applications closing and launch each of
@@ -317,14 +222,14 @@ case "${1:-}" in
     [[ -n $pending ]] && printf 'Hyprchroma: still open, could not be closed: %s\n' "${pending//$'\n'/, }"
     [[ -n $failed ]] && printf 'Hyprchroma: could not be restarted: %s\n' "${failed//$'\n'/, }"
     [[ -z $pending && -z $failed ]] || notify_error_once
-    # The list the panel shows is only current once this has had its say.
+    # The list Settings shows is only current once this has had its say.
     "$HYPRCHROMA_LIB/hyprchroma-state" \
       --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" \
       report-stale-apps --since-last-sync --record >/dev/null 2>&1 || true
     exit 0
     ;;
   icons)
-    # The Icons framework's own controls, for the panel: which set, whether
+    # The Icons framework's own controls, for Settings: which set, whether
     # missing app icons get covers, and where folders take their color. A
     # choice made while Icons is off is only saved; it applies once it is on.
     shift
@@ -357,13 +262,15 @@ case "${1:-}" in
     esac
     ;;
   --version|version)
-    echo "hyprchroma 4.2.1"
+    # share/VERSION once installed; the plugin's own VERSION in the source tree.
+    version_file=$HYPRCHROMA_SHARE/VERSION
+    [[ -f $version_file ]] || version_file=$HYPRCHROMA_SHARE/../VERSION
+    printf 'hyprchroma %s\n' "$(<"$version_file")"
     exit 0
     ;;
 esac
 
 quiet=0
-notify=0
 force=0
 target="all"
 set_enabled=""
@@ -372,11 +279,9 @@ restart_mode=""
 for argument in "$@"; do
   case "$argument" in
     --quiet) quiet=1 ;;
-    --notify) notify=1 ;;
     --force) force=1 ;;
     --target=all) target="all" ;;
     --target=gtk) target="gtk" ;;
-    --target=qt-kde) target="qt-kde" ;;
     --target=dark-reader) target="dark-reader" ;;
     --target=pear) target="pear" ;;
     --target=flatpak) target="flatpak" ;;
@@ -392,14 +297,13 @@ for argument in "$@"; do
     --restart-mode=off) restart_mode="off" ;;
     -h|--help)
       cat <<'USAGE'
-Usage: hyprchroma [--target=gtk|qt-kde|dark-reader|pear|flatpak|browsers|thunderbird|vesktop|icons]
-                  [--set-enabled=true|false|toggle] [--force] [--quiet] [--notify]
+Usage: hyprchroma [--target=gtk|dark-reader|pear|flatpak|browsers|thunderbird|vesktop|icons]
+                  [--set-enabled=true|false|toggle] [--force] [--quiet]
        hyprchroma daemon           watch for changes and keep everything in step
        hyprchroma install-hooks    place the Kaizian theme and font hooks
        hyprchroma icons (status|preview|folders [mode|next]|set reversal|yaru|adwaita|whitesur|covers on|off|apply)
-       hyprchroma palette [--all|--capture|--template|--source]
        hyprchroma stale-apps       list apps still showing the old theme, and their windows
-       hyprchroma restart-stale [--notify]   close and relaunch every one of them
+       hyprchroma restart-stale    close and relaunch every one of them
        hyprchroma dismiss-stale    stop listing them until the next theme change
        hyprchroma --restart-mode=confirm|off   ask after a theme change, or not
        hyprchroma --version
@@ -417,11 +321,6 @@ log() {
   (( quiet )) || printf 'Hyprchroma: %s\n' "$*"
 }
 
-notify_user() {
-  # Routine status belongs in Settings, including explicit --notify actions.
-  return 0
-}
-
 
 # Both measure against one stored moment: when what this applies last actually
 # changed (see theme_changed_at in the state helper).
@@ -431,16 +330,14 @@ recycle_idle_apps() {
 }
 
 # What the generators write, as it stands. Compared before and after the
-# frameworks run: a sync that rewrote nothing -- a Dark Reader retry, a Qt/KDE
-# write already current, a refresh over an unchanged palette -- is not a theme
+# frameworks run: a sync that rewrote nothing -- a Dark Reader retry, a
+# refresh over an unchanged palette -- is not a theme
 # change, and must not make every open window count as stale. Every write is a
 # rename, so a rewritten file has a new inode even within the same second.
 theme_outputs() {
   stat -c '%n %i %Y %s' -- \
     "$HOME/.config/gtk-3.0/hyprchroma.css" "$HOME/.config/gtk-4.0/hyprchroma.css" \
     "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" \
-    "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/Hyprchroma.colors" \
-    "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" \
     "$HOME/.config/YouTube Music/hyprchroma.css" 2>/dev/null || true
 }
 
@@ -493,7 +390,7 @@ report_stale_apps() {
   # Listed in Settings; offer_stale_restart says so after a theme change.
 }
 
-# The notification that took over from the bar icon's count. notify-send waits
+# The notification naming the apps still on the old theme. notify-send waits
 # for the answer, so it runs apart from this sync -- detached, its own session,
 # with the sync lock (fd 9) closed -- and this run finishes at once.
 offer_stale_restart() {
@@ -509,56 +406,27 @@ offer_stale_restart() {
     answer=$(notify-send -a "Theme Sync" -i preferences-desktop-theme --wait \
       -A restart=Restart -A settings=Settings -- "$1" "Restart $2 to show the new theme? Anything unsaved in them is lost.")
     case $answer in
-      restart) exec "$3" restart-stale --notify ;;
+      restart) exec "$3" restart-stale ;;
       settings) exec kaizian-settings themesync ;;
     esac' hyprchroma-offer "$summary" "$apps" "$HYPRCHROMA_SELF" \
     </dev/null >/dev/null 2>&1 9>&- 7>&- || true
 }
 
-# The palette is resolved once and kept, not asked for a key at a time: each
-# call costs a process start, and a full sync reads more than fifty keys.
-declare -A PALETTE
-PALETTE_LOADED=0
-
 load_palette() {
-  local key value
-  # The palette and what identifies it, in one run of the resolver: separate
-  # runs for each, and a third to check a palette existed at all, each paid
-  # for a start of the resolver and of Kaizian's own.
-  while IFS=$'\t' read -r key value; do
-    [[ -n $key ]] && PALETTE[$key]=$value
-  done < <("$HYPRCHROMA_LIB/hyprchroma-palette" --for-sync 2>&1)
+  # The palette and the theme's name, in one run of the resolver.
+  palette_read < <("$HYPRCHROMA_LIB/hyprchroma-palette" --for-sync 2>&1)
   [[ -n ${PALETTE[background]:-} ]] ||
-    fail "no palette available; see 'hyprchroma palette --template'"
-  # For the GTK and Qt/KDE generators, which otherwise each resolve it again.
-  # They validate every value as #rrggbb where they read it, as this does.
+    fail "no palette available: Kaizian could not resolve the current theme's colors"
+  # For the GTK generator, which otherwise resolves it again; it checks every value as #rrggbb
+  # where it reads it, as color() does here.
   HYPRCHROMA_PALETTE_TSV=$(for key in "${!PALETTE[@]}"; do
     [[ $key == source_id ]] || printf '%s\t%s\n' "$key" "${PALETTE[$key]}"
   done)
   export HYPRCHROMA_PALETTE_TSV
-  PALETTE_LOADED=1
 }
 
-color() {
-  # Deliberately does not load: every call site is $(color x), which runs in a
-  # subshell, so anything this set would be discarded and the palette would be
-  # re-resolved once per key. The caller loads it once, in the parent shell.
-  local value=${PALETTE[$1]:-}
-  if [[ ! $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
-    echo "hyprchroma: invalid palette color '$1': $value" >&2
-    exit 1
-  fi
-  printf '%s' "$value"
-}
-
-palette_mode() {
-  [[ ${PALETTE[mode]:-dark} == light ]] && printf 'light' || printf 'dark'
-}
-
-# Kaizian is one palette source, not a requirement: the resolver decides, and
-# load_palette says so when nothing can provide one. Not checked up front any
-# more: that was a whole run of the resolver on every sync, and a revert needs
-# no palette at all.
+# The palette is not checked here: load_palette says so when there is none,
+# and a revert needs no palette at all.
 # Checked rather than assumed: jq gates every framework through target_enabled,
 # whose "|| echo true" fallback would silently report each one enabled if jq
 # were missing, and python3 writes the settings and status files. Both ship with
@@ -566,7 +434,6 @@ palette_mode() {
 command -v jq >/dev/null || fail "jq is not available"
 command -v python3 >/dev/null || fail "python3 is not available"
 [[ -x "$HYPRCHROMA_LIB/sync-gtk-theme" ]] || fail "GTK synchronizer is missing"
-[[ -x "$HYPRCHROMA_LIB/sync-qt-kde-theme" ]] || fail "Qt/KDE synchronizer is missing"
 [[ -f "$HYPRCHROMA_SHARE/pear-theme.css.template" ]] || fail "Pear CSS template is missing"
 [[ -f "$HYPRCHROMA_SHARE/vesktop-theme.css.template" ]] || fail "Vesktop CSS template is missing"
 [[ -x "$HYPRCHROMA_LIB/hyprchroma-dark-reader" ]] || fail "Dark Reader helper is missing"
@@ -595,42 +462,11 @@ read_framework_switches() {
   FRAMEWORKS_READ=1
 }
 
-# Kaizian 4.6 themes Qt itself: it makes qtengine the Qt platform theme and
-# writes qtengine's colors from each theme (kaizian-theme-set-qt), which leaves
-# kdeglobals -- what Qt/KDE here writes -- out of Qt apps' palette. Known by
-# that helper being there rather than by a version number, which reads "dev"
-# or names kaizian-dev on the dev and edge channels. Looked for where
-# Kaizian's own commands are, and under KAIZIAN_PATH, as the stale-app check
-# does: it only decides a default, never what runs.
-#
-# There, Qt/KDE here is locked off: whatever settings record, it never runs,
-# and it cannot be switched on. Icons still reaches Qt, through qtengine.
-kaizian_themes_qt() {
-  [[ -e /usr/share/kaizian/bin/kaizian-theme-set-qt ]] ||
-    [[ ${KAIZIAN_PATH:-} == /* && -e $KAIZIAN_PATH/bin/kaizian-theme-set-qt ]]
-}
-
-# Whether Qt/KDE's own files are still in place from before Kaizian 4.6
-# locked it off, and not yet put back: the color scheme and KDE icon theme
-# only it writes, with settings not already recording it off.
-qt_kde_left_applied() {
-  local data=${XDG_DATA_HOME:-$HOME/.local/share} setting=on
-  if [[ -f $SETTINGS_FILE && ! -L $SETTINGS_FILE ]] &&
-     (( $(stat -c %s -- "$SETTINGS_FILE" 2>/dev/null || echo 65537) <= 65536 )); then
-    setting=$(timeout 2 head -c 65537 -- "$SETTINGS_FILE" 2>/dev/null |
-      timeout 2 jq -r '.frameworks.qtKde | if . == false then "off" else "on" end' 2>/dev/null || echo on)
-  fi
-  [[ $setting == on ]] &&
-    [[ -e $data/color-schemes/Hyprchroma.colors || -e $data/icons/kaizian-chroma/index.theme ]]
-}
-
 target_enabled() {
   local key default=true val
   key=$(target_key "$1") || return 1
-  # All non-locked frameworks are enabled by default at install so every app
-  # framework is themed out of the box unless explicitly switched off.
-  # Locked off where Kaizian themes Qt itself (4.6+): see kaizian_themes_qt.
-  [[ $key == qtKde ]] && kaizian_themes_qt && return 1
+  # Every framework is on by default, so every app is themed out of the box
+  # unless switched off.
   if (( ${FRAMEWORKS_READ:-0} )); then
     [[ ${FRAMEWORK_SWITCH[$key]:-$default} == "true" ]]
     return
@@ -660,9 +496,7 @@ restart_mode() {
       timeout 2 jq -r '.restartMode // "off"' 2>/dev/null) || mode="off"
   fi
   case "$mode" in
-    # "force" restarted without asking; removed as too risky (unsaved work
-    # can be lost), and a setting left from it now means the confirmation.
-    force|confirm) echo confirm ;;
+    confirm) echo confirm ;;
     *) echo "off" ;;
   esac
 }
@@ -673,69 +507,21 @@ if [[ -n $set_enabled ]]; then
   if [[ $set_enabled == toggle ]]; then
     if target_enabled "$target"; then set_enabled=false; else set_enabled=true; fi
   fi
-  if [[ $target == qt-kde && $set_enabled == true ]] && kaizian_themes_qt; then
-    fail "Qt and KDE stays off: Kaizian 4.6 themes Qt apps itself (Icons still reaches them)"
-  fi
-  qt_default=true
-  kaizian_themes_qt && qt_default=false
-  /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$SETTINGS_FILE" "$settings_key" "$set_enabled" "$qt_default" <<'PY'
-import sys; HELPER = sys.argv.pop(1)  # this installation's own helper, handed over by the shell
+  /usr/bin/python3 -I - "$HYPRCHROMA_LIB" "$SETTINGS_FILE" "$settings_key" "$set_enabled" <<'PY'
+import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv.pop(1))  # this installation's lib
+from safe_io import atomic_write, read_json
 import json
-import os
-import stat
-import subprocess
-import sys
 from pathlib import Path
-
-
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-
-
-def atomic_write(path, data):
-    """Hand the write to the state helper.
-
-    This used to be its own mkstemp-and-replace, which made the temporary name
-    exclusive but still resolved the destination directory and the rename by
-    pathname. The helper does both relative to a directory descriptor it has
-    verified, so routing through it leaves exactly one implementation of this
-    in the project instead of five."""
-    subprocess.run(
-        [HELPER,
-         "write-file", "--path", str(path)],
-        input=data if isinstance(data, bytes) else data.encode(),
-        check=True,
-    )
 
 path = Path(sys.argv[1])
 key = sys.argv[2]
 enabled = sys.argv[3] == "true"
-settings = read_dict(path)
+settings = read_json(path)
 frameworks = settings.setdefault("frameworks", {})
 if not isinstance(frameworks, dict):
     frameworks = settings["frameworks"] = {}
 for name in ("gtk", "darkReader", "pear", "flatpak", "browsers", "thunderbird", "vesktop", "icons"):
     frameworks.setdefault(name, True)
-# Off by default where Kaizian themes Qt itself: see kaizian_themes_qt.
-frameworks.setdefault("qtKde", sys.argv[4] == "true")
 frameworks[key] = enabled
 atomic_write(path, json.dumps(settings, indent=2) + "\n")
 PY
@@ -745,42 +531,16 @@ fi
 if [[ -n $restart_mode ]]; then
   # A setting of its own, not tied to any framework, so it is written and
   # left at that rather than falling into a sync the way --set-enabled does.
-  /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$SETTINGS_FILE" "$restart_mode" <<'PY'
-import sys; HELPER = sys.argv.pop(1)  # this installation's own helper, handed over by the shell
+  /usr/bin/python3 -I - "$HYPRCHROMA_LIB" "$SETTINGS_FILE" "$restart_mode" <<'PY'
+import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv.pop(1))  # this installation's lib
+from safe_io import atomic_write, read_json
 import json
-import os
-import stat
-import subprocess
 from pathlib import Path
 
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-
 path, mode = Path(sys.argv[1]), sys.argv[2]
-settings = read_dict(path)
+settings = read_json(path)
 settings["restartMode"] = mode
-subprocess.run(
-    [HELPER, "write-file", "--path", str(path)],
-    input=(json.dumps(settings, indent=2) + "\n").encode(), check=True,
-)
+atomic_write(path, json.dumps(settings, indent=2) + "\n")
 PY
   echo "Hyprchroma: restart mode set to $restart_mode"
   exit 0
@@ -810,20 +570,11 @@ if [[ -n ${XDG_RUNTIME_DIR:-} && -f $STATE_DIR/trace-timing && ! -L $STATE_DIR/t
   fi
 fi
 
-# Kaizian upgraded to 4.6 under a Qt/KDE that was on: KDE's files are put
-# back once, by the same switch-off the panel used to offer, which records it
-# off so this does not come round again. Not from that switch-off itself.
-if [[ -z $set_enabled ]] && kaizian_themes_qt && qt_kde_left_applied; then
-  "$HYPRCHROMA_SELF" --target=qt-kde --set-enabled=false --quiet ||
-    log "could not put KDE's files back now that Kaizian themes Qt; the next sync tries again"
-fi
-
 prepare_lock_file "$LOCK_FILE"
 exec 9<"$LOCK_FILE"
-# Waited for, not skipped. A run that found another holding the lock used to
-# leave, and the one running may have started too early to see what this one
-# was started for -- a waiter's write, or the window that just closed -- so it
-# sat undone until some later event happened along. A plain quiet run, the
+# Waited for, not skipped: the run holding the lock may have started too early
+# to see what this one was started for (a waiter's write, or the window that
+# just closed), and nothing else would come back for it. A plain quiet run, the
 # kind the daemon and a person at a terminal start, queues at most one behind
 # it: each compares everything afresh, so one waiting covers any number more.
 # Anything more specific -- a target, a toggle, a forced run -- always waits.
@@ -867,7 +618,6 @@ if [[ $set_enabled == "false" ]]; then
         --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" watch-browser-exit --action revert \
         >/dev/null 2>&1 </dev/null 9>&- &
       log "$target disabled; it reverts when the browser exits"
-      notify_user "Dark Reader disabled; it reverts when the browser exits"
       exit 0
     fi
   elif [[ $target == "icons" ]]; then
@@ -879,22 +629,6 @@ if [[ $set_enabled == "false" ]]; then
       "$HYPRCHROMA_LIB/hyprchroma-icons" revert >/dev/null || revert_exit=$?
     fi
   else
-    if [[ $target == "qt-kde" ]]; then
-      # Reverting rewrites kdeglobals and the generated color scheme, which is
-      # the same write that disturbs a running KDE application -- switching the
-      # toggle off must not do to them what syncing is careful not to. Defer on
-      # exactly the condition the sync path defers on.
-      kde_clients=$("$HYPRCHROMA_LIB/hyprchroma-state" \
-        --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" kde-color-clients 2>/dev/null || true)
-      if [[ -n $kde_clients ]]; then
-        setsid "$HYPRCHROMA_LIB/hyprchroma-state" \
-          --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" watch-kde-exit --action revert \
-          >/dev/null 2>&1 </dev/null 9>&- &
-        log "$target disabled; it reverts once these exit: $(sed ':a;N;$!ba;s/\n/, /g' <<<"$kde_clients")"
-        notify_user "Qt and KDE disabled; reverting once open KDE apps are closed"
-        exit 0
-      fi
-    fi
     "$HYPRCHROMA_LIB/hyprchroma-state" \
       --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" \
       restore --target "$target" || revert_exit=$?
@@ -911,13 +645,10 @@ if [[ $set_enabled == "false" ]]; then
     mark-theme-changed || true
   recycle_idle_apps
   log "$target disabled and reverted to its captured state"
-  notify_user "$target disabled and reverted"
   report_stale_apps
   exit 0
 fi
 
-# Identifies the palette for change detection: Kaizian's theme name when
-# Kaizian is the source, the file's own content when it is not.
 # Dark Reader's lookup reads the browsers' profiles and needs nothing from the
 # palette, so it runs while the palette resolves.
 exec {dark_reader_info_fd}< <("$HYPRCHROMA_LIB/hyprchroma-dark-reader" --info 2>/dev/null || printf '{}')
@@ -981,7 +712,7 @@ fingerprint=$(
     sha256sum | cut -d' ' -f1
 )
 
-previous_fingerprint="" dark_reader_state="" qt_kde_state="" browsers_previous="" thunderbird_previous=""
+previous_fingerprint="" dark_reader_state="" browsers_previous="" thunderbird_previous=""
 icons_apps_previous=""
 if [[ -f $STATUS_FILE && ! -L $STATUS_FILE ]] &&
    (( $(stat -c %s -- "$STATUS_FILE" 2>/dev/null || echo 4194305) <= 4194304 )); then
@@ -989,43 +720,29 @@ if [[ -f $STATUS_FILE && ! -L $STATUS_FILE ]] &&
   # not a tab: a tab is whitespace to read, which runs empty fields together
   # and shifts every later value into the wrong variable. Each value is
   # stripped of the separator first, so none can spill into the next.
-  IFS=$'\x1f' read -r previous_fingerprint dark_reader_state qt_kde_state browsers_previous thunderbird_previous icons_apps_previous < <(
+  IFS=$'\x1f' read -r previous_fingerprint dark_reader_state browsers_previous thunderbird_previous icons_apps_previous < <(
     timeout 2 head -c 4194305 -- "$STATUS_FILE" 2>/dev/null |
-    timeout 2 jq -r '[.fingerprint, .darkReader, .qtKde, .browsers, .thunderbird, .iconsApps]
+    timeout 2 jq -r '[.fingerprint, .darkReader, .browsers, .thunderbird, .iconsApps]
            | map(. // "" | tostring | gsub("\u001f"; " ")) | join("\u001f")' 2>/dev/null) || true
 fi
 
-# Both before the unchanged-state short-circuit, and in one run of the helper
-# rather than one each.
-#
-# A per-application color scheme overrides the one kdeglobals sets for every
-# app, so an app that writes one back drops out of theming until something
-# changes. Clearing pins here enforces that on every run rather than only when
-# the palette moves.
+# Before the unchanged-state short-circuit.
 #
 # An application with a window open is skipped by recycling, so the run that
 # closes it is the one that has to recycle it -- and that run is usually a
 # no-op for the palette; skipping it here would leave an application that was
 # open during the theme change never recycled at all. A forced run never
 # short-circuits, so it recycles after writing instead: see below.
-event_flags=()
-if [[ ( $target == "all" || $target == "qt-kde" ) ]] && target_enabled qt-kde; then
-  event_flags+=(--clear-app-color-schemes)
-fi
-# Recycling is for GTK applications; a run for Qt/KDE alone -- the one a KDE
-# application closing sets off -- has none to recycle.
+# Recycling is for GTK applications.
 if (( ! force )) && [[ $target == "all" || $target == "gtk" ]]; then
-  event_flags+=(--refresh-idle-apps)
-fi
-if (( ${#event_flags[@]} )); then
   "$HYPRCHROMA_LIB/hyprchroma-state" \
-    --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" event-pass "${event_flags[@]}"
+    --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" event-pass --refresh-idle-apps
 fi
 
 # Browser work that had to wait for a browser to close can outlive the waiter
 # left to finish it: a browser kept open all afternoon. It is retried here, on
 # its own, rather than by letting "pending" defeat the unchanged-state check
-# below as Qt/KDE's "deferred" does -- that would run every framework on every
+# below -- that would run every framework on every
 # window event for as long as the browser stayed open. Both checks are jq, so a
 # quiet window event starts nothing new; a capture outlives only an unfinished
 # revert, so one found while switched off is exactly that.
@@ -1090,8 +807,7 @@ if [[ $target == "all" || $target == "icons" ]] && target_enabled icons; then
 fi
 
 if (( ! force )) && [[ $fingerprint == "$previous_fingerprint" ]] && \
-   [[ $dark_reader_state != "pending-browser-exit" ]] && \
-   [[ $qt_kde_state != "deferred" ]] && [[ $target == "all" ]]; then
+   [[ $dark_reader_state != "pending-browser-exit" ]] && [[ $target == "all" ]]; then
   log "colors are already synchronized"
   exit 0
 fi
@@ -1099,17 +815,15 @@ fi
 outputs_before=$(theme_outputs)
 
 # --- the writers, at the same time --------------------
-# Each framework's writer used to wait for the one before it. They now run in
-# lanes, each in a subshell of its own, all under this run's one lock:
+# The writers run in lanes, each in a subshell of its own, all under this
+# run's one lock:
 #   gtk          GTK's stylesheets and settings.
 #   icons        the generated icon theme, its covers and the themes' pointers.
-#   qt-kde       kdeglobals, its color scheme and the kaizian-chroma icon theme.
-#                GTK and Qt/KDE both read the theme's icons.theme, which Icons
-#                is what points at its own set, and GTK and Icons both set GTK's
-#                icon theme. So until that pointer is in place -- the first sync
-#                with Icons on, or a theme it has not seen -- the three run in
-#                one lane, gtk-icons, in that order. Once it is, they read the
-#                same pointer and set the same name in either order.
+#                GTK reads the theme's icons.theme, which Icons is what points
+#                at its own set, and both set GTK's icon theme. So until that
+#                pointer is in place -- the first sync with Icons on, or a theme
+#                it has not seen -- the two run in one lane, gtk-icons, in that
+#                order. Once it is, they set the same name in either order.
 #   pear         Pear Desktop's stylesheet and config.
 #   files        Flatpak, then browsers, then Thunderbird. Each rewrites
 #                original/manifest.json, so they stay one at a time.
@@ -1117,11 +831,9 @@ outputs_before=$(theme_outputs)
 # No two lanes write the same file. Every snapshot is taken first, in one call,
 # so none of them touches the manifest while the files lane does. Each lane's
 # stdout and stderr are kept and replayed in this order once all have finished,
-# so a log reads as it did when they ran one after another. A failing lane
-# fails the sync as before, once the others have finished; it no longer stops
-# the frameworks after it.
-gtk_write=0 pear_write=0 qt_kde_write=0 qt_kde_deferred=0 qt_kde_after_icons=0
-kde_clients=""
+# so a log reads as if they ran one after another. A failing lane fails the
+# sync once the others have finished.
+gtk_write=0 pear_write=0
 snapshot_targets=()
 if [[ ( $target == "all" || $target == "gtk" ) ]] && target_enabled gtk; then
   gtk_write=1; snapshot_targets+=(--target gtk)
@@ -1143,20 +855,6 @@ if [[ ( $target == "all" || $target == "icons" ) ]] && target_enabled icons; the
   fi
   [[ $icons_pointer == Kaizian-Icons ]] || icons_in_order=1
 fi
-qt_kde_check=0
-if [[ ( $target == "all" || $target == "qt-kde" ) ]] && target_enabled qt-kde; then
-  # kdeglobals and the generated color scheme are read by every running KDE
-  # application, and rewriting them underneath one is what disturbs it. If any
-  # process still has KColorScheme mapped, leave both files exactly as they are;
-  # the restart report names those applications, and the next sync after they
-  # exit writes the palette for everything started from then on.
-  # The check scans every process, so it runs while the snapshots are taken.
-  # Qt/KDE's is taken either way: a capture is made once, of the user's own
-  # files, and changes nothing.
-  exec {kde_clients_fd}< <("$HYPRCHROMA_LIB/hyprchroma-state" \
-    --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" kde-color-clients 2>/dev/null || true)
-  qt_kde_check=1; snapshot_targets+=(--target qt-kde)
-fi
 # What the lanes hand back, for a run in which one of them does not start.
 icons_state="disabled" icons_summary="" pear_state="not-installed"
 if [[ ( $target == "all" || $target == "pear" ) ]] && target_enabled pear && (( pear_installed )); then
@@ -1166,26 +864,6 @@ if (( ${#snapshot_targets[@]} )); then
   "$HYPRCHROMA_LIB/hyprchroma-state" \
     --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" snapshot "${snapshot_targets[@]}"
 fi
-if (( qt_kde_check )); then
-  IFS= read -r -d '' kde_clients <&"$kde_clients_fd" || true
-  exec {kde_clients_fd}<&-
-  while [[ $kde_clients == *$'\n' ]]; do kde_clients=${kde_clients%$'\n'}; done  # as $(...) would
-  if [[ -n $kde_clients ]]; then
-    qt_kde_deferred=1
-    # Wait on those processes rather than polling for them: the helper sleeps on
-    # a pidfd and is woken by the kernel the moment the last one exits, then
-    # applies the palette. It holds a lock, so one waiter exists at a time.
-    # 9>&- matters: fd 9 holds this run's flock, and a child that inherits it
-    # keeps the lock held, so the sync the waiter runs later would find the lock
-    # taken and quietly do nothing.
-    setsid "$HYPRCHROMA_LIB/hyprchroma-state" \
-      --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" watch-kde-exit \
-      >/dev/null 2>&1 </dev/null 9>&- &
-  else
-    qt_kde_write=1
-    (( ! icons_in_order )) || qt_kde_after_icons=1
-  fi
-fi
 
 dark_reader_exit=0
 # Hyprchroma installs nothing into a browser. If Dark Reader is in none of
@@ -1194,7 +872,6 @@ dark_reader_exit=0
 if [[ ( $target == "all" || $target == "dark-reader" ) ]] && target_enabled dark-reader \
    && [[ $dark_reader_known == "true" && $dark_reader_installed != "true" ]]; then
   log "Dark Reader is not installed in any supported browser; add it and Hyprchroma will theme it"
-  notify_user "Add Dark Reader to a browser and Hyprchroma will theme it"
 fi
 
 lane_gtk() {
@@ -1247,19 +924,9 @@ lane_icons() {
   lane_result icons_summary "$icons_summary"
 }
 
-lane_qt_kde() {
-  if (( qt_kde_deferred )); then
-    log "Qt and KDE left untouched; still running: $(sed ':a;N;$!ba;s/\n/, /g' <<<"$kde_clients")"
-  else
-    log "synchronizing Qt and KDE"
-    "$HYPRCHROMA_LIB/sync-qt-kde-theme"
-  fi
-}
-
 lane_gtk_icons() {
   (( ! gtk_write )) || lane_gtk
   lane_icons
-  (( ! qt_kde_after_icons )) || lane_qt_kde
 }
 
 lane_pear() {
@@ -1292,56 +959,15 @@ lane_pear() {
       "$HYPRCHROMA_LIB/hyprchroma-state" write-file --path "$pear_css" --mode 644
   fi
 
-  /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$pear_dir/config.json" "$pear_css" <<'PY'
-import sys; HELPER = sys.argv.pop(1)  # this installation's own helper, handed over by the shell
+  /usr/bin/python3 -I - "$HYPRCHROMA_LIB" "$pear_dir/config.json" "$pear_css" <<'PY'
+import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv.pop(1))  # this installation's lib
+from safe_io import atomic_write, read_json
 import json
-import os
-import stat
-import subprocess
-import sys
 from pathlib import Path
-
-
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-
-
-def atomic_write(path, data):
-    """Hand the write to the state helper.
-
-    This used to be its own mkstemp-and-replace, which made the temporary name
-    exclusive but still resolved the destination directory and the rename by
-    pathname. The helper does both relative to a directory descriptor it has
-    verified, so routing through it leaves exactly one implementation of this
-    in the project instead of five."""
-    subprocess.run(
-        [HELPER,
-         "write-file", "--path", str(path)],
-        input=data if isinstance(data, bytes) else data.encode(),
-        check=True,
-    )
 
 path = Path(sys.argv[1])
 theme = sys.argv[2]
-config = read_dict(path)
+config = read_json(path)
 options = config.setdefault("options", {})
 if not isinstance(options, dict):
     options = config["options"] = {}
@@ -1442,31 +1068,13 @@ lane_files() {
 
 lane_dark_reader() {
   dark_reader_theme="$DATA_DIR/dark-reader-theme.json"
-  /usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$dark_reader_theme" \
+  /usr/bin/python3 -I - "$HYPRCHROMA_LIB" "$dark_reader_theme" \
   "$theme_name" "$background" "$foreground" "$selection" \
   "$dark_background" "$accent" <<'PY'
-import sys; HELPER = sys.argv.pop(1)  # this installation's own helper, handed over by the shell
+import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv.pop(1))  # this installation's lib
+from safe_io import atomic_write, read_json
 import json
-import os
-import subprocess
-import sys
 from pathlib import Path
-
-
-def atomic_write(path, data):
-    """Hand the write to the state helper.
-
-    This used to be its own mkstemp-and-replace, which made the temporary name
-    exclusive but still resolved the destination directory and the rename by
-    pathname. The helper does both relative to a directory descriptor it has
-    verified, so routing through it leaves exactly one implementation of this
-    in the project instead of five."""
-    subprocess.run(
-        [HELPER,
-         "write-file", "--path", str(path)],
-        input=data if isinstance(data, bytes) else data.encode(),
-        check=True,
-    )
 
 path = Path(sys.argv[1])
 name, background, foreground, selection, dark_background, accent = sys.argv[2:]
@@ -1570,7 +1178,6 @@ else
   if (( gtk_write )); then start_lane gtk lane_gtk; fi
   if (( icons_write )); then start_lane icons lane_icons; fi
 fi
-if (( (qt_kde_write || qt_kde_deferred) && ! qt_kde_after_icons )); then start_lane qt-kde lane_qt_kde; fi
 if (( pear_write )); then start_lane pear lane_pear; fi
 start_lane files lane_files
 if [[ ( $target == "all" || $target == "dark-reader" ) ]] && target_enabled dark-reader; then
@@ -1637,66 +1244,21 @@ if [[ $fingerprint != "$previous_fingerprint" || $outputs_before != "$(theme_out
   theme_changed=1
 fi
 
-# Qt/KDE's status says disabled when it is switched off -- the default on
-# Kaizian 4.6 -- rather than synchronized for a sync that never ran it.
-qt_kde_status=$qt_kde_deferred
-target_enabled qt-kde || qt_kde_status=disabled
-/usr/bin/python3 -I - "$HYPRCHROMA_LIB/hyprchroma-state" "$STATUS_FILE" "$theme_name" "$fingerprint" "$pear_state" "$target" "$dark_reader_exit" "$qt_kde_status" "$flatpak_state" "$browsers_state" "$thunderbird_state" "$theme_changed" "$icons_state" "$icons_apps_signature" "$vesktop_state" <<'PY'
-import sys; HELPER = sys.argv.pop(1)  # this installation's own helper, handed over by the shell
+/usr/bin/python3 -I - "$HYPRCHROMA_LIB" "$STATUS_FILE" "$theme_name" "$fingerprint" "$pear_state" "$target" "$dark_reader_exit" "$flatpak_state" "$browsers_state" "$thunderbird_state" "$theme_changed" "$icons_state" "$icons_apps_signature" "$vesktop_state" <<'PY'
+import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv.pop(1))  # this installation's lib
+from safe_io import atomic_write, read_json
 import json
-import os
-import stat
-import subprocess
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-
-def read_dict(p):
-    try:
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-    except OSError:
-        return {}
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return {}
-        raw = os.read(fd, 4194305)
-    except OSError:
-        return {}
-    finally:
-        os.close(fd)
-    if len(raw) > 4194304:
-        return {}
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-
-
-def atomic_write(path, data):
-    """Hand the write to the state helper.
-
-    This used to be its own mkstemp-and-replace, which made the temporary name
-    exclusive but still resolved the destination directory and the rename by
-    pathname. The helper does both relative to a directory descriptor it has
-    verified, so routing through it leaves exactly one implementation of this
-    in the project instead of five."""
-    subprocess.run(
-        [HELPER,
-         "write-file", "--path", str(path)],
-        input=data if isinstance(data, bytes) else data.encode(),
-        check=True,
-    )
-
 path = Path(sys.argv[1])
-state = read_dict(path)
+state = read_json(path)
 state.update({
     "theme": sys.argv[2],
     "fingerprint": sys.argv[3],
     "lastSync": datetime.now(timezone.utc).isoformat(),
 })
-(pear_state, target, dark_reader_exit, qt_kde_deferred, flatpak_state, browsers_state,
+(pear_state, target, dark_reader_exit, flatpak_state, browsers_state,
  thunderbird_state, theme_changed, icons_state, icons_apps, vesktop_state) = sys.argv[4:]
 # The baseline every stale-application question measures against; moved only
 # by a real change, never by a sync that found everything already current.
@@ -1704,10 +1266,6 @@ if theme_changed == "1" or "themeChangedAt" not in state:
     state["themeChangedAt"] = state["lastSync"]
 if target in {"all", "gtk"}:
     state["gtk"] = "synchronized"
-if target in {"all", "qt-kde"}:
-    # "deferred" keeps the next run from short-circuiting, so the palette lands
-    # as soon as whatever was holding kdeglobals open has exited.
-    state["qtKde"] = {"1": "deferred", "disabled": "disabled"}.get(qt_kde_deferred, "synchronized")
 if target in {"all", "pear"}:
     state["pearDesktop"] = pear_state
 if target in {"all", "flatpak"}:
@@ -1740,9 +1298,6 @@ if (( dark_reader_exit == 2 )); then
 else
   case "$target" in
     gtk) message="GTK and GNOME synchronized" ;;
-    qt-kde) message=$( (( qt_kde_deferred )) \
-             && echo "Qt/KDE deferred while KDE apps are open" \
-             || echo "Qt and KDE synchronized" ) ;;
     dark-reader) message="Dark Reader synchronized" ;;
     pear) message=$([[ $pear_state == "synchronized" ]] && echo "Pear Desktop synchronized" || echo "Pear Desktop is not installed") ;;
     flatpak) case "$flatpak_state" in
@@ -1771,14 +1326,9 @@ else
              missing|failed) message="Icons: $icons_summary" ;;
              *) message="Icons are switched off" ;;
            esac ;;
-    *) # Name what this run actually did. The fixed list claimed GTK and Qt/KDE
-       # every time, which was invisible only while no toggle could really
-       # disable anything.
+    *) # What this run actually did.
        synced=()
        target_enabled gtk && synced+=("GTK")
-       if target_enabled qt-kde; then
-         (( qt_kde_deferred )) || synced+=("Qt/KDE")
-       fi
        target_enabled dark-reader && synced+=("Dark Reader")
        target_enabled pear && (( pear_installed )) && synced+=("Pear Desktop")
        [[ $flatpak_state == "synchronized" ]] && synced+=("Flatpak apps")
@@ -1791,9 +1341,6 @@ else
        else
          message=$(printf '%s, ' "${synced[@]}")
          message="${message%, } synchronized"
-       fi
-       if target_enabled qt-kde && (( qt_kde_deferred )); then
-         message+="; Qt/KDE deferred while KDE apps are open"
        fi ;;
   esac
 fi

@@ -15,7 +15,7 @@ fi
 
 gum confirm "Remove hibernation setup?" || exit 0
 
-if swapon --show=NAME --noheadings | grep -qxF "$SWAP_FILE"; then
+if grep -qxF "$SWAP_FILE" < <(swapon --show=NAME --noheadings); then
   echo "Turning the swapfile off"
   sudo swapoff "$SWAP_FILE"
 fi

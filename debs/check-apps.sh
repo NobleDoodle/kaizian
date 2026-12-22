@@ -8,9 +8,9 @@
 #   3. removes (purge) the packages: nothing of theirs may be left.
 # (Alpha installs are reinstalled, not moved onto packages: no alpha step.)
 #
-#   debs/check-apps.sh [deb folder]     (default out/debs; podman, "sudo podman" unless PODMAN)
+#   debs/check-apps.sh [deb folder]     (default out/debs; PODMAN: debs/lib.sh)
 #
-# Environment: PODMAN (default "sudo podman"), KAIZIAN_VERSIONS like debs/build.sh.
+# Environment: PODMAN (debs/lib.sh), KAIZIAN_VERSIONS like debs/build.sh.
 set -Eeuo pipefail
 die() { echo "check-apps: $*" >&2; exit 1; }
 
@@ -95,9 +95,10 @@ fi
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 DEBS=$(realpath "${1:-$REPO/out/debs}")
 VERSIONS=$(realpath "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}")
-PODMAN=${PODMAN:-sudo podman}
+# shellcheck source=lib.sh
+. "$REPO/debs/lib.sh"
 # Rootless podman maps the container's root to the caller.
-owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
+owner=$(container_owner)
 # shellcheck source=versions.env
 . "$VERSIONS"
 # shellcheck source=paths.env
@@ -114,7 +115,7 @@ trap 'rm -rf "$work"' EXIT
 tree_export "$REPO" "$work/tree" || die "could not copy the tree's files"
 for step in image package; do
     echo "== $step"
-    $PODMAN run --rm --network host --memory=2g --memory-swap=2g \
+    "${podman[@]}" run --rm --network host --memory=2g --memory-swap=2g \
         -v "$work/tree":/repo:ro -v "$DEBS":/debs:ro -v "$VERSIONS":/versions.env:ro -v "$work":/out:Z \
         -e OWNER="$owner" -e KAIZIAN_SHELL_DIR="$KAIZIAN_TREE/shell" \
         -e KAIZIAN_SETTINGS_DIR="$KAIZIAN_SETTINGS_DIR" -e KAIZIAN_WELCOME_DIR="$KAIZIAN_WELCOME_DIR" \

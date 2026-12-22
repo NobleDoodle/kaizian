@@ -5,7 +5,7 @@ import qs.Commons as Commons
 
 DesignBase {
   id: lock
-  // The island is top centre, where the media strip would be.
+  // The island is top center, where the media strip would be.
   mediaStripAtBottom: true
   chromeRadius: 20
   inputItem: field.input

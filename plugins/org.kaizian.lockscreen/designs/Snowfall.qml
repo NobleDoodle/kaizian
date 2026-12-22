@@ -260,7 +260,7 @@ DesignBase {
         if (o.layer === 2 && d.length > 0 && o.x >= 0 && o.x < w) {
           var c = Math.floor(o.x / w * lock.columns)
           if (o.y >= h - d[c]) {
-            // Lands: the drift grows a touch, and the neighbours take some.
+            // Lands: the drift grows a touch, and the neighbors take some.
             var add = o.r * 0.35
             d[c] = Math.min(lock.driftMax, d[c] + add)
             if (c > 0) d[c - 1] = Math.min(lock.driftMax, d[c - 1] + add * 0.4)

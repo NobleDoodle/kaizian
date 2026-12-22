@@ -5,6 +5,11 @@
 # kaizian:examples=kaizian hyprland monitor layout eDP-1=0x0 DP-1=1280x0 | kaizian hyprland monitor layout --resized DP-1 6016x3384 2 5120x2880 2
 # kaizian:hidden=true
 
+set -uo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 # Positions are in Hyprland's layout space: logical pixels, after each
 # monitor's scale. Every position is applied in one eval, so the monitors never
 # pass through a half-moved arrangement, and then saved for each monitor.
@@ -23,18 +28,18 @@ resized_transform=""
 # A monitor whose mode or scale changed keeps its corner, and every monitor to
 # its right or below it shifts by however much it grew or shrank, so the
 # monitors that touched it still do. Otherwise a smaller monitor leaves a gap
-# beside it, and a larger one overlaps its neighbour. Shifting sideways and
-# down at once can push two neighbours onto each other, so while any overlap
+# beside it, and a larger one overlaps its neighbor. Shifting sideways and
+# down at once can push two neighbors onto each other, so while any overlap
 # remains, a shifted monitor goes back where it was whenever that spot is free,
 # the overlapping ones first and then any whose return frees the way for them;
 # a gap is better than a pile-up. If overlaps still remain, the monitors keep
 # their old places when those are clear.
 #
 # Given the MODE, the resized monitor takes its new mode and scale in the same
-# eval as its neighbours move, ordered so no step overlaps: the ones moving away
+# eval as its neighbors move, ordered so no step overlaps: the ones moving away
 # from it first, farthest first, then it, then the ones closing in, nearest
 # first, so none moves into a spot another hasn't left. Resized on its own first, a
-# monitor that grew would sit over a neighbour until it moved, and Hyprland
+# monitor that grew would sit over a neighbor until it moved, and Hyprland
 # warns about the overlap. Given a TRANSFORM too, it turns in the same eval; a
 # quarter turn's swapped size comes in as its NEW_SIZE.
 if [[ ${1:-} == "--resized" ]]; then
@@ -96,8 +101,7 @@ positions=()
 expr=""
 
 for arg in "$@"; do
-  # The name is written into the Lua string eval'd below, so only a plain
-  # connector name may pass; a hostile one could execute otherwise.
+  # Only a plain connector name is saved (kaizian-hyprland-monitor-persist).
   if [[ ! $arg =~ ^([A-Za-z0-9._-]+)=(-?[0-9]+x-?[0-9]+)$ ]]; then
     usage >&2
     exit 1
@@ -115,13 +119,13 @@ for arg in "$@"; do
   if [[ $name == "$resized_name" && -n $resized_mode ]]; then
     turn=""
     [[ -n $resized_transform ]] && turn=", transform = $resized_transform"
-    expr+="hl.monitor({ output = \"$name\", mode = \"$resized_mode\", position = \"$position\", scale = $resized_scale$turn }) "
+    expr+="hl.monitor({ output = $(lua_quote "$name"), mode = $(lua_quote "$resized_mode"), position = $(lua_quote "$position"), scale = $resized_scale$turn }) "
   else
-    expr+="hl.monitor({ output = \"$name\", position = \"$position\" }) "
+    expr+="hl.monitor({ output = $(lua_quote "$name"), position = $(lua_quote "$position") }) "
   fi
 done
 
-hyprctl eval "$expr" >/dev/null
+hypr_eval "$expr" || exit 1
 
 for i in "${!names[@]}"; do
   # The resized monitor saves the scale it was given, not one read back from

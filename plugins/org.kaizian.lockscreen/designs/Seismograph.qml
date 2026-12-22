@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// Seismograph: a strip chart scrolling under a pen, in the theme's colours.
+// Seismograph: a strip chart scrolling under a pen, in the theme's colors.
 // Left alone the trace is a faint tremble; every key is a sharp event the
 // pen records and the picks row logs, and a wrong password is a quake that
 // takes seconds to settle. The clock is the station's time stamp.
@@ -164,7 +164,7 @@ DesignBase {
           ctx.strokeStyle = lock.withAlpha(lock.ink, r === 3 ? 0.25 : 0.08)
           ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(width, gy); ctx.stroke()
         }
-        // The trace, pen colour, red while the quake lasts.
+        // The trace, pen color, red while the quake lasts.
         var s = lock.samples
         var n = s.length
         var c = lock.quake > 0.05 ? Qt.rgba(lock.pen.r + (lock.red.r - lock.pen.r) * lock.quake, lock.pen.g + (lock.red.g - lock.pen.g) * lock.quake, lock.pen.b + (lock.red.b - lock.pen.b) * lock.quake, 1) : lock.pen

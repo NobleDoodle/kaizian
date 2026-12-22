@@ -13,6 +13,8 @@ is() { # <what> <expected> <actual>
 }
 
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$work"
 stubs=$work/stubs; mkdir -p "$stubs"
 for s in kaizian-shell hyprctl kaizian-plugin-catalog kaizian-hyprland-workspace-layout-default; do
     printf '#!/bin/sh\nexit 0\n' >"$stubs/$s"

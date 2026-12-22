@@ -18,13 +18,8 @@ if [[ -z $target_user && -n ${PKEXEC_UID:-} ]]; then
 fi
 target_user=${target_user:-$USER}
 
-as_root() {
-  if (( EUID == 0 )); then
-    "$@"
-  else
-    sudo "$@"
-  fi
-}
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 echo "Configuring lock screen password authentication..."
 

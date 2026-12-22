@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# kaizian:summary=Print OSC sequences for an Kaizian color theme
+# kaizian:summary=Print OSC sequences for a Kaizian color theme
 # kaizian:hidden=true
 
 theme="${1:-$HOME/.local/state/kaizian/current/theme/colors.toml}"

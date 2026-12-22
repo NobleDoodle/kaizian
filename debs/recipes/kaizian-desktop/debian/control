@@ -14,7 +14,6 @@ Depends: ${misc:Depends}, ${kaizian:DesktopDepends}, ${kaizian:StepDepends},
  xdg-terminal-exec (>= 0.14.4), sudo, gawk, passwd, python3, librsvg2-bin
 Recommends: kaizian-plugins, brave-origin, plymouth, plymouth-label, greetd, ufw
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's Hyprland desktop
  The desktop tree (shell, commands, defaults, migrations), its commands in
  /usr/bin with the old names as links for third-party plugins, fonts, the uwsm

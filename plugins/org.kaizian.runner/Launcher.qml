@@ -120,15 +120,5 @@ Item {
     function run(commandId: string): string {
       return JSON.stringify(root.run(commandId))
     }
-
-    function call(method: string, dataJson: string): string {
-      var data = null
-      if (dataJson && dataJson.length > 0) {
-        try { data = JSON.parse(dataJson) } catch (e) {
-          return JSON.stringify({ ok: false, error: "data is not JSON: " + e })
-        }
-      }
-      return JSON.stringify(backend.callSync(method, data))
-    }
   }
 }

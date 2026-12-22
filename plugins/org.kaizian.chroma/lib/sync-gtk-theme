@@ -2,44 +2,13 @@
 
 set -euo pipefail
 
-# Commands are resolved from a fixed, verified set of directories rather than
-# from whatever PATH was inherited. Most of these scripts run unattended --
-# from the shell service and from theme hooks -- so a directory someone else
-# can write to appearing earlier in PATH would hand them every command run
-# here; the installer and uninstaller pin it for the same reason even though
-# a person starts those.
-# /usr/local/bin and /usr/local/sbin are not in the set -- nothing this plugin
-# invokes lives there, and they are the entries most often left group-writable
-# on a real machine -- and /bin, /sbin and /usr/sbin are usrmerge symlinks to
-# /usr/bin that add nothing. What is left is checked to be root-owned and
-# unwritable by anyone else rather than assumed to be. /usr/bin/stat is named
-# absolutely because it is the trust root the check is anchored to: if it
-# cannot be trusted, nothing here can be.
-hyprchroma_trusted_path() {
-  local directory owner mode trusted="" unmapped="" overflow inside count
-  # The overflow uid stands in for an owner this namespace does not map --
-  # root's /usr, under systemd's sandboxing. Where it is mapped, as in the host
-  # namespace, it is the nobody account, and trusted with nothing.
-  if [[ -r /proc/self/uid_map ]] && overflow=$(</proc/sys/kernel/overflowuid); then
-    unmapped=$overflow
-    while read -r inside _ count; do
-      (( overflow >= inside && overflow < inside + count )) && unmapped=""
-    done < /proc/self/uid_map
-  fi
-  for directory in /usr/bin /usr/share/kaizian/bin; do
-    [[ -d $directory ]] || continue
-    read -r owner mode < <(/usr/bin/stat -Lc '%u %a' "$directory" 2>/dev/null) || continue
-    # Root, or an owner not mapped into this namespace: under systemd's
-    # sandboxing /usr reports the overflow uid rather than root.
-    [[ $owner == 0 || ( -n $unmapped && $owner == "$unmapped" ) ]] || continue
-    (( (8#$mode & 8#022) == 0 )) || continue
-    trusted="${trusted:+$trusted:}$directory"
-  done
-  # With stat itself unavailable there is nothing to validate against, so fall
-  # back to the same fixed identities rather than to the inherited PATH.
-  printf '%s' "${trusted:-/usr/bin:/usr/share/kaizian/bin}"
-}
-PATH=$(hyprchroma_trusted_path)
+# Derived from this script's own resolved location, never from the environment: it chooses which
+# executable performs every write (see bin/hyprchroma).
+HYPRCHROMA_LIB=$(/usr/bin/realpath -- "${BASH_SOURCE[0]}")
+HYPRCHROMA_LIB=${HYPRCHROMA_LIB%/*}
+# shellcheck source=common.sh
+source "$HYPRCHROMA_LIB/common.sh"
+PATH=$(trusted_path)
 export PATH
 
 # Step timing, only while the hyprchroma sync that started this has it on
@@ -52,50 +21,18 @@ if [[ ${HYPRCHROMA_TRACE_FD:-} =~ ^[1-9][0-9]+$ && -w /proc/self/fd/$HYPRCHROMA_
 fi
 unset HYPRCHROMA_TRACE_FD
 
-# Derived from this script's own resolved location, never from the
-# environment: it chooses which executable performs every write. See the same
-# reasoning in bin/hyprchroma.
-HYPRCHROMA_LIB=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
-
-
-# The palette is resolved once and kept, not asked for a key at a time: each
-# call costs a process start, and a full sync reads more than fifty keys.
-declare -A PALETTE
-PALETTE_LOADED=0
-
 load_palette() {
-  local key value
-  # The sync hands over the palette it has just resolved; this resolves its
-  # own only when run on its own. Every value is checked as #rrggbb by color()
-  # either way, so what arrives here can choose colors and nothing else.
-  while IFS=$'\t' read -r key value; do
-    [[ -n $key ]] && PALETTE[$key]=$value
-  done < <(if [[ -n ${HYPRCHROMA_PALETTE_TSV:-} ]]; then
-             printf '%s\n' "$HYPRCHROMA_PALETTE_TSV"
-           else
-             "$HYPRCHROMA_LIB/hyprchroma-palette" --all 2>&1
-           fi)
+  # The sync hands over the palette it has just resolved; this resolves its own only when run on
+  # its own. Every value is checked as #rrggbb by color() either way.
+  if [[ -n ${HYPRCHROMA_PALETTE_TSV:-} ]]; then
+    palette_read <<<"$HYPRCHROMA_PALETTE_TSV"
+  else
+    palette_read < <("$HYPRCHROMA_LIB/hyprchroma-palette" --all 2>&1)
+  fi
   if [[ -z ${PALETTE[background]:-} ]]; then
-    echo "sync-gtk-theme: no palette available; see 'hyprchroma palette --template'" >&2
+    echo "sync-gtk-theme: no palette available" >&2
     exit 1
   fi
-  PALETTE_LOADED=1
-}
-
-color() {
-  # Deliberately does not load: every call site is $(color x), which runs in a
-  # subshell, so anything this set would be discarded and the palette would be
-  # re-resolved once per key. The caller loads it once, in the parent shell.
-  local value=${PALETTE[$1]:-}
-  if [[ ! $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
-    echo "sync-gtk-theme: invalid palette color '$1': $value" >&2
-    exit 1
-  fi
-  printf '%s' "$value"
-}
-
-palette_mode() {
-  [[ ${PALETTE[mode]:-dark} == light ]] && printf 'light' || printf 'dark'
 }
 
 rgb() {

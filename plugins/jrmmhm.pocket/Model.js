@@ -1,9 +1,6 @@
-// Pure logic for the Pocket bar widget. Everything here is decidable without a
-// running shell, which is what makes it testable — the QML side keeps only the
-// parts that need live objects.
-//
-// Loaded from BarWidget.qml as `import "Model.js" as Model` and from
-// tests/model-test.js as a CommonJS module.
+// Pure logic for the Pocket bar widget, testable without a running shell; BarWidget.qml
+// keeps what needs live objects. Loaded as `import "Model.js" as Model`, and by
+// tests/model.test.mjs through require().
 
 // Widget ids as the shell writes them: kaizian.audio, jerome.focus, omaplug,
 // kaizian-overview. Anchored on both ends, because a half-matching id would
@@ -15,16 +12,13 @@ function isWidgetId(value) {
 }
 
 // The `members` setting is written by hand in shell.json or through Kaizian's
-// settings form. The form can only produce a string, so both shapes have to
-// work: ["kaizian.audio", "omaplug"] and "kaizian.audio, omaplug".
+// settings form, which can only produce a string, so both shapes work:
+// ["kaizian.audio", "omaplug"] and "kaizian.audio, omaplug".
 //
-// Deliberately not Array.isArray(). The bar parses shell.json into a
-// QVariantList and injects it, and what arrives in QML is a sequence type that
-// indexes and reports `length` like an array while failing Array.isArray().
-// Measured on 2026-08-26: an array-valued `members` parsed as nothing at all,
-// silently, and the pocket rendered an empty count over a bar it never touched.
-// Duck-typing is the fix; the string case is tested first because a string
-// carries `length` too.
+// Not Array.isArray(): the bar injects shell.json's arrays as a QVariantList
+// sequence, which indexes and reports `length` like an array but fails
+// Array.isArray(). The string case is tested first because a string carries
+// `length` too.
 function toList(value) {
   if (value === null || value === undefined) return []
   if (typeof value === "string") return value.split(/[,\s]+/)
@@ -39,19 +33,12 @@ function toList(value) {
   return out
 }
 
-// Order is the user's; duplicates and the pocket's own id are dropped. Naming
-// itself would make the pocket hide the slot it lives in, and there would then
-// be nothing left to hover.
+// Order is the user's; duplicates and the pocket's own id are dropped (naming
+// itself would hide the slot it hovers in).
 //
-// The list it is building is also what it asks about duplicates. A lookup
-// object was the obvious tool and the wrong one: an id is a name, and on a bare
-// object some names answer before anything has been put there -- `"toString" in
-// {}` is true, and so are `constructor`, `valueOf` and four more, every one of
-// which ID_PATTERN accepts. Each was refused as a duplicate it had never seen,
-// and refused HERE, upstream of rejectedMembers(), so the tooltip named nothing
-// and the member simply was not on the bar. Asking the output list costs a
-// linear scan over a run that is four widgets long in every real config, and
-// there is no second structure left to disagree with it.
+// Duplicates are checked against the output list, not a lookup object: on a
+// bare object `"toString" in {}` is true, and so are `constructor`, `valueOf`
+// and other names ID_PATTERN accepts, which would be refused as duplicates.
 function parseMembers(value, selfId) {
   var raw = toList(value)
   var self = typeof selfId === "string" ? selfId : ""
@@ -67,20 +54,11 @@ function parseMembers(value, selfId) {
 }
 
 // The entries toList() could not read at all -- neither a string nor an object
-// carrying a string `id` -- named by their position in the list, 1-based
-// because that is how a person counts a JSON array.
-//
-// A position rather than a value, because the whole reason such an entry was
-// dropped is that it carries nothing quotable: `{"name": "omaplug"}` and `42`
-// have no id to print back at the user. The position is what finds it again in
-// shell.json, which is the same job rejectedMembers() does for a value it can
-// still show.
-//
-// It exists because toList() runs BEFORE rejectedMembers(), so these entries
-// were gone before anything could name them: a `members` list made entirely of
-// them left the tooltip saying "Pocket is empty" to a user who had written
-// four. A `members` value that is not a list at all is the same mistake with
-// one entry, and answers as that entry -- which is the place to look.
+// carrying a string `id` -- by their 1-based position, the way a person counts
+// a JSON array: such an entry has no id to quote back. toList() drops them
+// before rejectedMembers() sees anything, so without this a `members` list made
+// only of them read as an empty pocket. A value that is not a list at all
+// counts as one entry.
 function unreadableEntries(value) {
   if (value === null || value === undefined) return []
   if (typeof value === "string") return []
@@ -116,24 +94,13 @@ function rejectedMembers(value, selfId) {
 // Whether a bar slot belongs to the surface this pocket lives on.
 //
 // `Bar.qml` is one object with a window per screen, and every surface's slots
-// land in one shared array, so this comparison is the only thing keeping one
-// screen's pocket off another screen's widgets. The host owns the comparison
-// itself; what belongs here is what to do when its answer is not available.
-//
-// An instance that does not know its own window matches NOTHING. It used to
-// match everything — the comparison was skipped whenever the window was null —
-// and null is reachable twice over: a dying instance loses its window while its
-// bindings are still live, and a live surface loses its window for as long as a
-// monitor move unmaps it. Either way the instance adopted another screen's
-// slots, and handed them back visible on the way out. The host's own
-// sameWindow() already answers this way; only the caller disagreed.
-// docs/decisions/0005 has both paths, their sources, and what each costs.
-//
-// A host that cannot tell its surfaces apart at all is the separate, older
-// case: there is one answer to give and the pocket gives it, which is the
-// single-surface degradation a custom bar has always been offered. It is asked
-// second on purpose, so that a caller which forgot to say what it knows gets
-// the refusal rather than the old answer.
+// land in one shared array, so this keeps one screen's pocket off another
+// screen's widgets. The host owns the comparison; this decides what happens
+// without its answer. An instance that does not know its own window (a dying
+// one, or a surface a monitor move unmapped) matches nothing, as the host's
+// sameWindow() does. A host that cannot tell its surfaces apart at all gets the
+// single-surface answer, asked second so that a caller which forgot to pass
+// what it knows gets the refusal.
 function ownsSlot(state) {
   var s = state || {}
   if (s.surfaceKnown !== true) return false
@@ -156,39 +123,25 @@ function isPlainObject(value) {
   return !!value && typeof value === "object" && !Array.isArray(value)
 }
 
-// Members are kept in the order their widgets physically sit on the bar, not
-// in the order they were added, so that shell.json reads the way the bar
-// looks. The cascade does not rest on it: cascadeRanks() reads the layout
-// itself, because the list a running pocket holds can lag the bar (see
-// docs/decisions/0018). The bar decides where a dropped widget lands, so the
-// list follows the bar.
+// Members are kept in the order their widgets sit on the bar, so shell.json
+// reads the way the bar looks; the bar decides where a dropped widget lands,
+// and the list follows it. The cascade reads the layout itself (cascadeRanks()),
+// because a running pocket's list can lag the bar.
 //
-// Ids the layout does not know — a typo the user has not fixed yet — keep
-// their relative order and collect at the end rather than being dropped.
+// Ids the layout does not know (a typo not yet fixed) keep their relative order
+// and collect at the end rather than being dropped.
 function orderMembers(list, layoutIds) {
-  // The layout's own ids, normalised once. A rank is a position in this list,
-  // and indexOf() answers with the FIRST one, which is the rule a repeated
-  // layout id needs.
-  //
-  // This used to be a lookup object, and it failed the way parseMembers() did,
-  // one step further along. The guard that kept the first index of a repeated
-  // id, `!(key in rank)`, answers true for a name nothing put there, so an id
-  // called `toString` or `valueOf` never got a rank and the comparator
-  // subtracted a function: NaN. What NaN does to a sort is the engine's
-  // business, and the two engines this file runs in disagree -- V8 leaves the
-  // order alone, Qt's V4 does not, and in V4 the result had no fixpoint at all.
-  // membersInLayoutOrder() then answered false for ever and repairMemberOrder()
-  // wrote a different wrong order into the user's shell.json on every bar
-  // rebuild. tests/qml/model.qml runs the fixtures in the engine that showed it.
+  // The layout's own ids, normalized once. A rank is a position in this list,
+  // and indexOf() answers with the first one, the rule a repeated layout id
+  // needs. Not a lookup object, for the reason parseMembers() gives: an id
+  // called `toString` would rank as a function, and the comparator would
+  // return NaN, which Qt's V4 sorts without a fixpoint.
   var ids = layoutIds || []
   var known = []
   for (var i = 0; i < ids.length; i++) known.push(String(ids[i]).trim())
 
   // One rank past the last known position, so every unknown id shares a rank
-  // and falls through to its original index. A sentinel that had to be
-  // special-cased in the comparator instead produced a comparator that could
-  // report a < b and b < a at once; a four-element array still came out right
-  // by luck, which is exactly the kind of green that means nothing.
+  // and falls through to its original index.
   var unknown = known.length
   var decorated = []
   var source = list || []
@@ -201,10 +154,8 @@ function orderMembers(list, layoutIds) {
     decorated.push({ value: source[j], rank: at === -1 ? unknown : at, at: j })
   }
 
-  // The `at` tiebreak is not redundant even though ES2019 requires a stable
-  // sort: this file also runs in Qt's V4 engine, which makes no such promise.
-  // node cannot show the difference, so no test can either — it is here on the
-  // engine's terms, not the test suite's.
+  // The `at` tiebreak is not redundant: Qt's V4 engine, unlike ES2019, does
+  // not promise a stable sort.
   decorated.sort(function (a, b) {
     return a.rank === b.rank ? a.at - b.at : a.rank - b.rank
   })
@@ -214,16 +165,10 @@ function orderMembers(list, layoutIds) {
   return out
 }
 
-// Whether the member list already sits in the order the widgets physically do.
-// Deliberately asked as "would orderMembers() change anything", so that the
-// check and the repair can never disagree about what "in order" means.
-//
-// It has to be checked on sight rather than folded into a gesture: reordering
-// a member inside the run moves widgets without this pocket writing anything
-// at all. The host can hand a running pocket the old list back after the
-// repair has written the new one; this then keeps answering false and the
-// repair finds nothing to write, which is harmless, and is why the cascade
-// asks the layout instead. docs/decisions/0018 has when and why.
+// Whether the member list already sits in the order the widgets do, asked as
+// "would orderMembers() change anything" so the check and the repair agree.
+// Checked on sight: reordering inside the run moves widgets without this pocket
+// writing anything.
 function membersInLayoutOrder(rawList, layoutIds) {
   var source = rawList || []
   var ordered = orderMembers(source, layoutIds)
@@ -247,17 +192,11 @@ function withoutMember(rawList, id) {
   return out
 }
 
-// The member list a finished drag leaves behind.
-//
-// The layout is consulted only for the members that did NOT move, because the
-// pocket writes before the bar does: at this moment the dragged widget is
-// still recorded at its old position, and ranking it there would put it at the
-// wrong end of the list. Its new position is not a guess either: a widget
-// aimed at the pocket ends up against the pocket, which is the near end of the
-// run by definition — whether the drop steering placed it there directly or
-// the placement invariant pulled it back afterwards, the end of the run it
-// belongs to is the same one. So order the survivors by the layout and append
-// the newcomer to the end that faces the pocket.
+// The member list a finished drag leaves behind. The pocket writes before the
+// bar does, so the dragged widget is still recorded at its old position: the
+// members that did not move are ordered by the layout, and the newcomer goes to
+// the end that faces the pocket, which is where a widget aimed at the pocket
+// lands.
 function nextMembers(rawList, layoutIds, id, intent, nearestAtEnd) {
   var ordered = orderMembers(withoutMember(rawList, id), layoutIds)
   if (intent !== "add") return ordered
@@ -286,40 +225,21 @@ function membersValue(list, previousRaw) {
   return items.join(", ")
 }
 
-// Whether the gap the bar is drawing its insertion line in has one of this
-// pocket's members against it, on either side.
+// Whether the gap the bar draws its insertion line in has one of this pocket's
+// run members against it, on either side.
 //
-// The user aims at a gap, and a gap has two slots against it. Asking which of
-// the two the bar picked is what made the membership rule wrong twice over.
+// Asked of ids out of the layout, not of the slot the bar picked: adjacent
+// slots share a gap, so the slot answer flips on a sub-pixel tie, and each
+// screen's instance resolves only its own slots. Ids are the same on every
+// screen and describe both sides of the gap.
 //
-// BarModel.nearestDropTarget resolves to the candidate with the nearest edge,
-// and adjacent slots share a gap — so the gap at the outer end of the run came
-// back as the neighbour outside it or as the first member inside it, on a
-// sub-pixel tie, and those two answers meant opposite things. And the answer
-// was drawn from the pocket's resolved member slots, which every instance
-// filters to its own window: on a multi-monitor bar the instance the drag was
-// not on saw every member as a stranger and concluded the member was leaving.
+// Only members in the run count (onPocketSide()): a member on the wrong side of
+// the mark would otherwise make the gaps on both its sides read as inside the
+// group, and no drop could take it out.
 //
-// Ids out of the layout have neither problem. They are the same on every
-// screen, and they describe both sides of the gap rather than one of them.
-// See docs/decisions/0004.
-//
-// "One of this pocket's members" is narrower than "any id in `members`", and
-// the difference is a member the user has put on the wrong side of the mark.
-// The run is what fans out, and it lies on the side firstMisplacedMember()
-// already names — which is why both ask onPocketSide() and neither owns the
-// answer. Counting a member outside the run made the gaps on both of ITS sides
-// read as inside the group, so such a member could not be taken out by any
-// drop near itself: measured twice on a real bar, an 89px drag of a far-side
-// member back into the gap beside it wrote nothing at all. See
-// docs/decisions/0016.
-//
-// A layout this pocket cannot find itself in answers `true`, which is the safe
-// direction: nothing is ejected on the strength of a layout whose sides cannot
-// be told apart. It is reachable — `layoutConfig` is a snapshot refreshed on
-// registry events and can lag a hand edit, and a surface that has not resolved
-// its own slot yet has no region to read. The old rule needed no such guard
-// because it never asked where the pocket was.
+// A layout this pocket cannot find itself in (a stale snapshot, a surface that
+// has not resolved its slot) answers true: nothing is ejected on a layout whose
+// sides cannot be told apart.
 function gapTouchesMember(layoutIds, memberIds, targetId, after, pocketId, nearestAtEnd) {
   var ids = layoutIds || []
   var want = String(targetId || "").trim()
@@ -341,26 +261,17 @@ function gapTouchesMember(layoutIds, memberIds, targetId, after, pocketId, neare
   }
   if (selfAt === -1) return true
 
-  // Both edges are answered by POSITION rather than by id. A hand-written
-  // layout may carry the same id twice, and the side test needs the index the
-  // gap actually touches — resolving the member's id to its first occurrence
-  // would answer for the other copy.
-  //
-  // The range guards inside memberOfRunAt() are on the engine's terms, not the
-  // test suite's. In node an out-of-range index is undefined and falls out
-  // harmlessly; the layout reaching this from QML is a sequence type, which is
-  // not obliged to be so forgiving. node cannot show the difference, so no test
-  // can either — the same reason the tiebreak in orderMembers() carries a
-  // comment instead of a fixture.
+  // Both edges are answered by position rather than by id: a hand-written
+  // layout may carry an id twice. memberOfRunAt() guards its range because the
+  // layout from QML is a sequence type, less forgiving than an array.
   return memberOfRunAt(ids, at - 1, selfAt, memberIds, nearestAtEnd)
     || memberOfRunAt(ids, at, selfAt, memberIds, nearestAtEnd)
 }
 
-// Which side of the mark the run lies on, as one sentence both callers ask.
-// With `nearestAtEnd` the members precede the pocket, so the run is at the
-// lower indices; in the `left` section it is the other way round. 0004 warns
-// that two copies of a membership rule drift apart, and this is the rule
-// firstMisplacedMember() was already applying by hand.
+// Which side of the mark the run lies on: the one rule gapTouchesMember() and
+// firstMisplacedMember() both ask. With `nearestAtEnd` the members precede the
+// pocket, so the run is at the lower indices; in the `left` section it is the
+// other way round.
 function onPocketSide(index, selfAt, nearestAtEnd) {
   return nearestAtEnd ? index < selfAt : index > selfAt
 }
@@ -381,21 +292,15 @@ function memberOfRunAt(ids, index, selfAt, memberIds, nearestAtEnd) {
   return false
 }
 
-// What a finished drag means for membership. Deliberately expressed in terms
-// of the bar's own drop marker rather than pointer coordinates: barDragTarget
-// and barDragAfter are the two values Bar.qml already uses to draw the line,
-// so the pocket's answer and the line the user is looking at can never
-// disagree.
+// What a finished drag means for membership, in terms of the bar's own drop
+// marker (barDragTarget and barDragAfter, which Bar.qml draws the line from),
+// so the answer and the line on screen never disagree: aiming at the pocket
+// takes a widget in, from either side, and a member stays in while the line is
+// drawn against the group.
 //
-// The rule in two sentences: aiming at the pocket takes a widget in, from
-// either side; and a member stays in for as long as the line is drawn against
-// the group.
-//
-// Only `targetIsSelf` is an object identity test, and only the `add` branch
-// consults it. That is what keeps it safe on a bar built once per monitor: the
-// instance that is not being aimed at falls through to doing nothing, rather
-// than to acting on a conclusion the other instances did not reach. Everything
-// the membership branch reads is an id, identical on every screen.
+// Only the `add` branch asks `targetIsSelf`, an object identity: on a bar built
+// per monitor, the instance not being aimed at does nothing. The membership
+// branch reads ids, the same on every screen.
 function dropDecision(state) {
   var s = state || {}
   var source = String(s.sourceId || "").trim()
@@ -413,10 +318,8 @@ function dropDecision(state) {
     if (String(members[i]).trim() === source) { isMember = true; break }
   }
 
-  // Onto the pocket means in, from either side. Splitting the icon so that its
-  // two halves meant opposite things was measured on a real bar and felt wrong
-  // for the obvious reason: half of the thing you are aiming at did the
-  // opposite of what aiming at it looks like.
+  // Onto the pocket means in, from either side: a mark whose two halves meant
+  // opposite things felt wrong on a real bar.
   if (!isMember) return s.targetIsSelf === true ? "add" : "none"
 
   // Leaving needs somewhere to land. A drag released off the bar produces no
@@ -433,31 +336,19 @@ function dropDecision(state) {
 // --------------------------------------------------------- drop steering
 
 // Which side of the pocket the bar should be told to place an arriving widget
-// on, as { after: <bool> }, or null when the pocket must not touch the bar's
-// drop marker at all. See docs/decisions/0003.
+// on, as { after: <bool> }, or null to leave the bar's drop marker alone.
 //
-// Only `after === false` is ever returned, and that is a property of the host
-// rather than a simplification. Bar.qml's dropBarModuleAtTarget() resolves
-// `after === true` through nextVisibleModuleName(), which walks past every
-// module that is not drawn — and a collapsed pocket's members are exactly
-// that — so a widget steered that way lands at the far end of the run instead
-// of against the pocket. `after === false` names the target slot itself and is
-// exact. That is the side the members occupy wherever they lead from the end
-// of the list, which is every section but `left`.
+// Only `after === false` is returned: Bar.qml resolves `after === true` through
+// nextVisibleModuleName(), which walks past undrawn modules (a collapsed
+// pocket's members), so the widget would land at the far end of the run.
+// `after === false` names the target slot itself, the side the members occupy
+// in every section but `left`.
 //
-// The write permission is the same one that decides whether `members` may be
-// written at all. Steering without writing would move a widget the user did
-// not aim there and then not record it as a member.
-//
-// `aimedAtOwnSlot` is the bar naming this pocket's own slot as the drop target,
-// and it is not implied by the intent: a widget aimed at the mark's near edge
-// arms the pocket while `barDragTarget` still points at the widget drawn before
-// it. Steering that would write a marker rect computed from THIS slot against a
-// target that is the neighbour, and `dropBarModuleAtTarget()` resolves the
-// placement from the target — the widget would land beside the neighbour while
-// the bar drew its line at the mark. That is a single monitor's defect; on
-// several it is also what keeps a drag on one screen from dragging the line
-// onto another screen's pocket. See docs/decisions/0008.
+// Only where `members` may be written: steering without recording would move a
+// widget the user did not aim there. And only when the bar names this pocket's
+// own slot (`aimedAtOwnSlot`): aimed at the mark's near edge, the target can
+// still be the neighbor, and the widget would land beside it while the line
+// shows at the mark.
 function steerDropAfter(state) {
   var s = state || {}
   if (s.intent !== "add") return null
@@ -468,24 +359,12 @@ function steerDropAfter(state) {
 }
 
 // Which gap the bar would draw its insertion line in, given the pointer and the
-// slots that are actually drawn. This is the host's own `nearestDropTarget`
-// rule, reimplemented rather than imported.
-//
-// Reimplemented, because importing `plugins/bar/BarModel.js` by absolute path
-// would make a renamed host file a hard load failure — the one degradation the
-// README says this plugin does not have. Copied rather than invented, because
-// the answer has to be the bar's: what the pocket decides and the line the user
-// is looking at must not disagree, and the bar places the widget from its own
-// answer whatever this one says.
-//
-// The copy is held to the original by tests/qml/neighbourhood.qml, which sweeps
-// both over the same neighbourhoods and fails on the first disagreement. That
-// is the guard; this comment is only the reason.
-//
-// The rule itself: every drawn slot offers two edges, the line goes in whichever
-// edge is nearest the pointer, and ties keep the first candidate walked — which
-// is why the caller must walk slots in the host's order and not, say, sorted by
-// position. `after` says the line sits on the far edge of the slot it names.
+// drawn slots: the bar's own nearestDropTarget rule, copied so the pocket's
+// answer and the line agree without loading the bar's file (a change there
+// cannot stop Pocket loading; keep the two in step). Every drawn slot offers two
+// edges, the line goes in the edge nearest the pointer, and ties keep the first
+// candidate walked, so the caller walks slots in the host's order. `after` puts
+// the line on the far edge of the slot it names.
 function nearestDropTarget(candidates, point, vertical) {
   var rows = candidates || []
   var axis = vertical ? Number(point && point.y) : Number(point && point.x)
@@ -579,43 +458,27 @@ function setMembersOnEntry(config, region, id, value) {
 // Settings keys that disarm a bar entry. `exec` means a command module,
 // `source` means a bare qml file, and `type` is taken literally; any of them on
 // an entry makes the bar skip registry resolution, and the slot renders as an
-// empty item with no warning anywhere. This list is the one owner of that fact:
-// tests/model-test.js holds the manifest to it, and mergedEntrySettings()
-// refuses to carry one into a write.
+// empty item with no warning anywhere. mergedEntrySettings() refuses to carry
+// one into a write.
 var RESERVED_ENTRY_KEYS = ["type", "exec", "source"]
 
 function isReservedEntryKey(key) {
   return RESERVED_ENTRY_KEYS.indexOf(String(key || "")) !== -1
 }
 
-// The settings an inline write has to carry.
+// The settings an inline write has to carry. The host's inline writer rebuilds
+// the entry as `{id}` plus what it is handed, so a key left out here is deleted
+// from shell.json.
 //
-// The host's own inline writer rebuilds the entry as `{id}` plus exactly what
-// it is handed, so every key omitted here is DELETED from the user's
-// shell.json. The README promises this plugin never touches anything else on
-// the entry, and without this merge that promise would be false the first time
-// anyone put a second key there — which the author's own bar does.
-//
-// It is built from ONE copy of the entry: `live`, the widget's own injected
-// `settings`. The host hands that over as the whole entry minus `id`, in the
-// file's key order (BarModel.js::entrySettings), and assigns it again on every
-// inline change through the bar's delta path — so it holds what the user wrote,
-// including what the user deleted and where the user put a key.
-//
-// The two other copies a plugin can see are each stale exactly where this one
-// is needed. The facade's `layoutConfig` snapshot is not refreshed by that delta
-// path, so a key deleted by hand came back on the next write and a key inserted
-// mid-entry moved to its end (#16) — that snapshot used to be the base here. The
-// shell facade's `barConfig` is refreshed, but from inside the change handler,
-// before the binding it copies has re-evaluated, so it is always one change late
-// (omacom/omarchy#11505). docs/decisions/0019 has the measurement and the one
-// known way `live` lags, which only ever concerns `members`.
+// Built from `live`, the widget's injected `settings`: the host hands over the
+// whole entry minus `id`, in the file's key order, and assigns it again on
+// every inline change. The facade's `layoutConfig` snapshot misses that delta
+// path, and its `barConfig` is one change late (omacom/omarchy#11505; this can
+// use it once the facade updates after the binding).
 //
 // A key that disarms the entry is refused, from `live` and as the written key,
-// so this plugin's own write can never be the way one reaches the user's
-// config. That is all it can promise: `live` is a writable `var` in a scene
-// every plugin shares, and a plugin that wanted to could call the same writer
-// directly. `id` is dropped because the host sets it from the entry it matched.
+// so this plugin's write never puts one into the user's config. `id` is dropped
+// because the host sets it from the entry it matched.
 function mergedEntrySettings(live, key, value) {
   var out = {}
 
@@ -636,9 +499,8 @@ function mergedEntrySettings(live, key, value) {
 // the file's key order. Null when the text is not a version-1 config or does not
 // hold exactly one entry for `selfId`: with two pockets there is no telling
 // which entry is this one, and anything unreadable is no evidence at all.
-//
-// It exists because the host can hand a reloaded pocket settings older than
-// the file (omacom/omarchy#7691, docs/decisions/0025).
+// The host can hand a reloaded pocket settings older than the file
+// (omacom/omarchy#7691); this is how the pocket reads its own.
 function ownEntrySettings(text, selfId) {
   var want = String(selfId || "").trim()
   if (want === "") return null
@@ -698,9 +560,8 @@ function firstMisplacedMember(layoutIds, selfId, memberIds, nearestAtEnd) {
     if (want === "" || want === self) continue
     for (var j = 0; j < ids.length; j++) {
       if (String(ids[j]).trim() !== want) continue
-      // The same sentence gapTouchesMember() asks, and deliberately the same
-      // function: "on the wrong side of the mark" and "not part of the run"
-      // must not be able to disagree. See docs/decisions/0016.
+      // The same function gapTouchesMember() asks, so "on the wrong side of the
+      // mark" and "not part of the run" cannot disagree.
       if (!onPocketSide(j, selfAt, nearestAtEnd)) return want
       break
     }
@@ -710,8 +571,8 @@ function firstMisplacedMember(layoutIds, selfId, memberIds, nearestAtEnd) {
 
 // Whether a member sits directly against the pocket, on the side its members
 // fan out from: whether there is a run for the mark to be dragged away from.
-// Only the neighbour counts, so a mark that already stands apart from its
-// members can still be dragged back to them. See docs/decisions/0024.
+// Only the neighbor counts, so a mark that already stands apart from its
+// members can still be dragged back to them.
 function hasRun(layoutIds, selfId, memberIds, nearestAtEnd) {
   var ids = layoutIds || []
   var self = String(selfId || "").trim()
@@ -771,10 +632,9 @@ function countEntries(layout, id) {
   return total
 }
 
-// Whether this pocket is allowed to write at all. Two pockets sharing a member
-// would fight over it, and the loser's write would land on the winner's entry
-// — so neither writes. The README carries this as a promise, which is why it
-// is a function with a test rather than a condition inside a handler.
+// Whether this pocket may write at all. Two pockets sharing a member would
+// fight over it, and the loser's write would land on the winner's entry, so
+// neither writes.
 function mayWrite(layout, selfId) {
   return countEntries(layout, selfId) <= 1
 }
@@ -805,7 +665,7 @@ function revealFraction(progress, index, count, maxStagger) {
 // The room a member's slot takes along the bar at its share of the reveal: its
 // width, or its height on a vertical bar. The bar lays its slots out in a Row
 // (a Column when vertical), so that extent is the only thing that moves the
-// neighbours: driving it with the same fraction as the fade slides them along
+// neighbors: driving it with the same fraction as the fade slides them along
 // with the members instead of jumping them when `visible` flips.
 function revealExtent(fullExtent, fraction) {
   var e = Number(fullExtent)
@@ -816,24 +676,12 @@ function revealExtent(fullExtent, fraction) {
 }
 
 // Each member's place in the cascade, 0 leading, for the members in the order
-// they are handed over. revealFraction() takes this as its `index`.
-//
-// Counted along the LAYOUT, not along the list: the list a running pocket
-// holds can lag the bar after a reorder, and a cascade counted along it ran in
-// a direction that was not on screen — the moved widget fanned out on its own.
-// docs/decisions/0018 has the measurement, and why the layout does not lag in
-// the same way.
-//
-// Nearest the pocket leads: the highest layout position where the members
-// precede it (`nearestAtEnd`), the lowest where they follow it. An id the
-// layout does not hold — a member in another section, or a layout not known
-// yet — goes to the far end of the cascade, keeping the relative place the old
-// list-counted cascade gave it, so a layout that knows nothing reproduces that
-// cascade exactly. A repeated layout id ranks at its first occurrence, the
-// same rule orderMembers() applies.
-//
-// The comparator never answers NaN and never contradicts itself; orderMembers()
-// records what V4 does with one that does.
+// they are handed over; revealFraction() takes it as `index`. Counted along the
+// layout, not the list, which can lag the bar after a reorder. Nearest the
+// pocket leads: the highest layout position where the members precede it
+// (`nearestAtEnd`), the lowest where they follow it. An id the layout does not
+// hold goes to the far end, in list order; a repeated layout id ranks at its
+// first occurrence, as in orderMembers().
 function cascadeRanks(ids, layoutIds, nearestAtEnd) {
   var source = ids || []
   var layout = layoutIds || []
@@ -866,19 +714,12 @@ function cascadeRanks(ids, layoutIds, nearestAtEnd) {
 
 // ------------------------------------------------------- per-screen state
 
-// Which screen a pocket is on, as a name that survives a restart and a replug.
-// The same split the author's monitor tool makes: a laptop panel by its
-// connector, because there is exactly one and its EDID description has been
-// seen to change under a disk swap; every other screen by what it is rather
-// than where it is plugged in, so it keeps its state on another port and a
-// different monitor on the same port starts fresh.
-//
-// "What it is" is the model and the serial number, the two fields Quickshell's
-// ShellScreen carries. Where the serial does not arrive, two identical monitors
-// share one name and one state; the connector cannot tell them apart reliably
-// either, because a dock renumbers it. docs/decisions/0021 has what arrives on
-// which stack. Commas are dropped because the setting is a comma-separated list
-// by hand.
+// Which screen a pocket is on, as a name that survives a restart and a replug:
+// a laptop panel by its connector (there is one, and its EDID description can
+// change), any other screen by its model and serial, so it keeps its state on
+// another port. Without a serial, two identical monitors share one name; the
+// connector cannot tell them apart either, since a dock renumbers it. Commas
+// are dropped because the setting is a comma-separated list.
 var INTERNAL_OUTPUT = /^(eDP|LVDS|DSI)-/
 
 function screenKey(screen) {
@@ -900,10 +741,8 @@ function screenKeyAfter(previous, live) {
 }
 
 // The screens a per-screen setting (`pinned`, `locked`) names. A string is
-// split on commas only — a model name has spaces in it — and an array is
-// duck-typed for the reason toList() gives. Anything else names no screen,
-// which is what the unreleased boolean `locked` of 0020 now reads as: locked
-// nowhere, until the next right click writes a list.
+// split on commas only (a model name has spaces), an array is duck-typed for
+// the reason toList() gives, and anything else names no screen.
 function screenList(value) {
   if (value === null || value === undefined) return []
   var raw = []
@@ -935,35 +774,18 @@ function withScreen(value, key, on) {
 
 // ---------------------------------------------------------- tooltip text
 
-// The plugin's text boundary. Everything a value contributes to the tooltip
-// goes through here first, because the widget does not own the item that
-// renders it: the string travels through Bar.qml's showTooltip() into a `Text`
-// with no `textFormat`, which is `Text.AutoText`. Qt answers that with
-// Qt::mightBeRichText(), and a positive answer means StyledText — which parses
-// `<img src=…>` and loads it, over the network included. Qt's own documentation
-// names two ways out, explicit `Text.PlainText` at the sink or stripping the
-// content, and only the second one is a plugin's to take.
+// The plugin's text boundary. Every value reaches the tooltip through here,
+// because the item that renders it is the bar's: a `Text` with no `textFormat`,
+// which is AutoText, and Qt's mightBeRichText() can turn that into StyledText,
+// which loads `<img src=…>`, over the network included.
 //
-// Escaping to `&lt;` would be the wrong half of that advice. It is the answer
-// for a sink known to be rich; against AutoText it is also a way IN, because
-// mightBeRichText() returns true on an `&lt;` before the first line break. The
-// `&` has to go, not just the `<` it introduces.
-//
-// Escapes rather than one replacement glyph, because the only reason this line
-// exists is to let the user find the entry again in shell.json. A `<`, an `&`
-// and a tab that all render as the same box are three mistakes nobody can tell
-// apart. Backslash is escaped along with them, so every backslash in the output
-// belongs to an escape this function wrote and no output can be read two ways.
-// The cut is the one lossy step, and it says so with its own marker — it can
-// land inside an escape, and what is left of one is ASCII letters and digits
-// with an ellipsis behind them. See docs/decisions/0011.
+// `&` is escaped along with `<`: mightBeRichText() also answers true on an
+// `&lt;`. Each character gets its own escape, so the user can find the entry in
+// shell.json again, and backslash is escaped too, so the output reads one way
+// only. The cut is the one lossy step, and says so with its own marker.
 
-// Written as code point ranges rather than as a character class, for two
-// reasons that are both about being read. A regex literal full of escapes is a
-// line nobody proof-reads, and half of these characters are invisible — spelling
-// them out is the only way the set can be checked against what it claims. It
-// also keeps this file free of regex escape semantics, which is one engine
-// difference fewer between node and Qt's V4.
+// Code point ranges rather than a character class: half of these are
+// invisible, and spelled out the set can be checked against what it claims.
 var TOOLTIP_UNSAFE_RANGES = [
   [0x26, 0x26],     // & — the entity introducer, and on its own enough to turn
                     // Qt's AutoText heuristic to rich by way of &lt;
@@ -981,16 +803,11 @@ var TOOLTIP_UNSAFE_RANGES = [
   [0xfff9, 0xfffb]  // the interlinear annotation marks
 ]
 
-// Only U+000A and U+2028 actually forge a line in the host's `Text`; the rest
-// of this set is deliberate excess. A tab or a right-to-left override inside a
-// widget id is a mistake worth seeing spelled out, and the bidi controls are
-// the one group that can rewrite the line's meaning without changing a single
-// metric — including the `Not a widget id: ` this file wrote itself.
-//
-// It is not every invisible character, and does not claim to be: the ordinary
-// space separators pass through, and a range test over UTF-16 units cannot
-// reach an astral format character at all. What it covers is what can change
-// what the line MEANS. See docs/decisions/0011.
+// Only U+000A and U+2028 forge a line in the host's `Text`; the rest is
+// deliberate excess: a tab or a bidi control inside an id is worth seeing
+// spelled out, and bidi controls can change what a line means. Not every
+// invisible character: ordinary spaces pass, and a UTF-16 range test cannot
+// reach astral format characters.
 function tooltipUnsafe(code) {
   for (var i = 0; i < TOOLTIP_UNSAFE_RANGES.length; i++) {
     if (code >= TOOLTIP_UNSAFE_RANGES[i][0] && code <= TOOLTIP_UNSAFE_RANGES[i][1]) return true
@@ -998,14 +815,10 @@ function tooltipUnsafe(code) {
   return false
 }
 
-// Two caps, because one oversized value and very many small ones are different
-// failures and neither bounds the other. The host's `Text` does not wrap and
-// Bar.qml sizes the popup window from it, so an unbounded line is an unbounded
-// window; docs/decisions/0011 carries what each measured.
-//
-// 160 for the value, chosen above ID_PATTERN's own 128-character ceiling so
-// that every id the allowlist would have ACCEPTED passes through unchanged —
-// this line carries ids that were merely not found, too.
+// Two caps, because one oversized value and many small ones are different
+// failures. The host's `Text` does not wrap and Bar.qml sizes the popup from it,
+// so an unbounded line is an unbounded window. 160 for a value, above
+// ID_PATTERN's 128, so every id the allowlist accepts passes unchanged.
 var MAX_LABEL = 160
 var MAX_LINE = 160
 
@@ -1020,24 +833,11 @@ function tooltipEscape(code) {
 function tooltipSafe(value) {
   if (value === null || value === undefined) return ""
 
-  // Escape first, cut afterwards. The other order is the obvious one and it
-  // does not bound anything: one escape turns one character into six, so a
-  // value cut to 160 first came back out at 960, and the cap that was supposed
-  // to keep the line short only ever held for values that had nothing to
-  // escape. The whole point is a bound that holds for hostile input, and
-  // hostile input is exactly the input that escapes.
-  //
-  // That bounds the RESULT and not the walk, and the walk is over whatever
-  // shell.json holds: one megabyte in a single entry cost 111 ms per call in
-  // node, on a binding the tooltip re-evaluates every time the pointer arrives.
-  // Only the first MAX_LABEL + 1 units can reach the kept output, because every
-  // input unit produces at least one output unit -- an escape produces six, an
-  // ordinary character one, and nothing produces none. So the loop stops there
-  // and the result is the same string. Measured against the unsliced function
-  // over 20735 differential cases, surrogate pairs laid on every index around
-  // the cut included: no difference, and 111 ms became 0.03. The "at least one
-  // unit" precondition is asserted in tests/model-test.js, because it is the
-  // only thing holding this up and a future edit could take it away silently.
+  // Escape first, cut afterwards: one escape turns one character into six, so a
+  // value cut first could come out six times the cap. The walk stops at
+  // MAX_LABEL + 1 input units, the most that can reach the kept output, since
+  // every input unit produces at least one output unit: shell.json can hold a
+  // megabyte in one entry, and the tooltip re-evaluates on every hover.
   var text = String(value).slice(0, MAX_LABEL + 1)
 
   var out = ""
@@ -1084,16 +884,10 @@ function tooltipList(values) {
 }
 
 // One tooltip line per condition: what the pocket is doing, what the two
-// buttons would do, and then every problem, most actionable first. The pocket
-// is the only place these problems surface: a member that never appears
-// produces no error anywhere else in the shell.
-//
-// Every value it interpolates goes through tooltipList(), including the three
-// lists that can only hold ids the allowlist already accepted. That those are
-// safe is an argument about where they came from, and an argument about
-// provenance is exactly what made this tooltip's safety accidental in the first
-// place. Here it is a property of the function, and it costs an accepted id
-// nothing.
+// clicks would do, then every problem, most actionable first. The pocket is the
+// only place these surface. Every value goes through tooltipList(), even ids
+// the allowlist accepted, so the tooltip's safety does not rest on where a
+// value came from.
 function describe(state) {
   var s = state || {}
   var members = s.members || []
@@ -1104,19 +898,9 @@ function describe(state) {
   var foreign = s.foreign || []
   var selfHidden = s.selfHidden || []
 
-  // An instance that does not know which bar surface it is on resolved nothing,
-  // and every member came back unfound — but it never looked, so saying "not on
-  // this bar" would be a claim about widgets that are in fact right there. It
-  // gets its own line, and the lines drawn from the resolution are suppressed.
-  //
-  // Normally a state no one can see, because an instance without a window is on
-  // a surface that is not being drawn. It is permanent, and then this line is
-  // the only account of it, if the widget ever stops resolving its window at
-  // all — losing the `Quickshell` import is the way that happens, and the
-  // header of BarWidget.qml is where it is warned about. Kept in step with
-  // ownsSlot(): the same condition that makes the pocket own no slot is the one
-  // that puts this line up, so the tooltip cannot describe a different pocket
-  // than the one on screen.
+  // An instance that does not know its surface resolved nothing, so "not on
+  // this bar" would be a false claim: it gets its own line instead, under the
+  // same condition that makes ownsSlot() own nothing.
   var unknown = s.surfaceUnknown === true
 
   // What the pocket actually holds, not what it was asked to hold. Counting the
@@ -1131,10 +915,8 @@ function describe(state) {
   } else if (members.length === 0 && rejected.length === 0 && unreadable.length === 0) {
     lines.push("Pocket is empty — drag a widget onto it, or set `members` on its bar entry")
   } else if (members.length === 0) {
-    // Empty, but not for want of being told. Saying "set `members`" here is
-    // instructing the user to do the thing they have already done, and the
-    // lines below are about to explain why it did not take -- which is the
-    // whole reason unreadableEntries() exists.
+    // Empty, but not for want of being told: the lines below say why what the
+    // user wrote did not take.
     lines.push("Pocket holding nothing — nothing in `members` could be used")
   } else if (held === 0) {
     lines.push("Pocket holding nothing — none of the widgets it names can be used")
@@ -1150,13 +932,10 @@ function describe(state) {
     lines.push("Pocket holding " + held + " widget" + (held === 1 ? "" : "s"))
   }
 
-  // What the two buttons do, directly under the first line — the one thing on
-  // the mark nothing else explains. Each names what THIS click would do next,
-  // so the line changes with the state. Not on an empty pocket, where neither
-  // does anything worth saying, unless one of them is what is holding it. The
-  // right click is left out where it cannot write (`lockable`), because a hint
-  // for a click that does nothing is a hint that lies. Both say "on this
-  // screen", because that is all either of them reaches (docs/decisions/0021).
+  // What the two clicks do, directly under the first line, each naming what
+  // this click would do next. Not on an empty pocket, unless a click is what is
+  // holding it; the right click is left out where it cannot write
+  // (`lockable`). Both say "on this screen", the most either reaches.
   if (!unknown && (held > 0 || s.pinned || s.locked)) {
     lines.push("Left click: " + (s.pinned ? "release the pin" : "pin it open on this screen"))
     if (s.lockable !== false)
@@ -1178,10 +957,8 @@ function describe(state) {
   if (!unknown && selfHidden.length > 0)
     lines.push("Hiding itself, so it cannot be dragged out — edit `members` to release it: "
       + tooltipList(selfHidden))
-  // Named rather than repaired. Moving another widget's entry needs a write
-  // this shell no longer grants an installed plugin, so the standing invariant
-  // that used to put it back silently has nothing to act with — and a rule that
-  // stops working must say so rather than simply stop.
+  // Named rather than repaired: moving another widget's entry needs a write
+  // this shell does not grant an installed plugin.
   if (!unknown && typeof s.misplaced === "string" && s.misplaced !== "")
     lines.push("On the wrong side of the mark, and this shell will not let Pocket move it: "
       + tooltipSafe(s.misplaced))

@@ -6,6 +6,10 @@
 # dispatcher __lua, 0.57 as HL.Dispatcher(<name>) or function: 0x... with a
 # display-only number. Keep a lightweight source-derived cache so the menu can
 # still show and dispatch those bindings.
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 declare -A LUA_BIND_KEY_MAP
 declare -A LUA_BIND_DISPATCHER_MAP
 declare -A LUA_BIND_ARG_MAP
@@ -483,9 +487,9 @@ static_bindings() {
 }
 
 # Actions Kaizian binds to a second chord meant as an alternative, named one at
-# a time. A rule would be wrong here: Alt + Tab and Shift + Alt + Tab both say
-# "Reveal active window on top" while cycling opposite ways, and a media key is
-# nobody's idea of an alternative to a Super chord. Only chords a user reaches
+# a time. A rule would be wrong here: two chords that cycle opposite ways can
+# share a label, and a media key is nobody's idea of an alternative to a Super
+# chord. Only chords a user reaches
 # for interchangeably belong on one row.
 alternative_chord_actions() {
   cat <<'ACTIONS'
@@ -788,29 +792,8 @@ trim() {
   printf '%s\n' "$value"
 }
 
-lua_string() {
-  jq -Rnr --arg value "$1" '$value | @json'
-}
-
-dispatch_lua_expression() {
-  local expression="$1"
-  local output status
-
-  output=$(hyprctl dispatch "$expression" 2>&1)
-  status=$?
-
-  if (( status == 0 )) && [[ -z $output || $output == "ok" ]]; then
-    [[ -n $output ]] && printf '%s\n' "$output"
-    return 0
-  fi
-
-  return 1
-}
-
 dispatch_exec_binding() {
-  local command="$1"
-
-  dispatch_lua_expression "hl.dsp.exec_cmd($(lua_string "$command"))" || hyprctl dispatch exec "$command"
+  hypr_dispatch "hl.dsp.exec_cmd($(lua_quote "$1"))"
 }
 
 dispatch_sendshortcut_binding() {
@@ -824,13 +807,12 @@ dispatch_sendshortcut_binding() {
 
   [[ -z $window ]] && window="activewindow"
 
-  if [[ -n $key ]] && dispatch_lua_expression "hl.dsp.send_key_state({ mods = $(lua_string "$mods"), key = $(lua_string "$key"), state = \"down\", window = $(lua_string "$window") })"; then
-    sleep 0.05
-    dispatch_lua_expression "hl.dsp.send_key_state({ mods = $(lua_string "$mods"), key = $(lua_string "$key"), state = \"up\", window = $(lua_string "$window") })"
-    return
-  fi
-
-  hyprctl dispatch sendshortcut "$arg"
+  [[ -n $key ]] || return 1
+  local target
+  target="mods = $(lua_quote "$mods"), key = $(lua_quote "$key"), window = $(lua_quote "$window")"
+  hypr_dispatch "hl.dsp.send_key_state({ $target, state = \"down\" })" || return 1
+  sleep 0.05
+  hypr_dispatch "hl.dsp.send_key_state({ $target, state = \"up\" })"
 }
 
 dispatch_binding() {
@@ -845,15 +827,12 @@ dispatch_binding() {
       [[ -n $arg ]] && dispatch_sendshortcut_binding "$arg"
       ;;
     lua)
-      [[ -n $arg ]] && hyprctl dispatch "$arg"
+      [[ -n $arg ]] && hypr_dispatch "$arg"
       ;;
-    "") return 1 ;;
     *)
-      if [[ -n $arg ]]; then
-        hyprctl dispatch "$dispatcher" "$arg"
-      else
-        hyprctl dispatch "$dispatcher"
-      fi
+      # Every bind is Lua, so a name Hyprland's dispatch can't take is one
+      # this can't run.
+      return 1
       ;;
   esac
 }

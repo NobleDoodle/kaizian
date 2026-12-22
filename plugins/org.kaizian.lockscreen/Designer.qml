@@ -5,7 +5,6 @@ import qs.Commons
 import qs.Commons as Commons
 import "designs"
 import "Designer.js" as D
-import "ExplorerStrings.js" as UiText
 
 // The visual designer: a palette of pieces on the left, the lock screen at
 // its real size in the middle, and the settings for whatever is selected on
@@ -19,9 +18,9 @@ Item {
   id: designer
 
   property var service: null
-  // The explorer's language, which is the lock screen's (ExplorerStrings.js).
-  readonly property string language: service && service.language !== undefined ? String(service.language) : "en"
-  function tr(text) { return UiText.tr(designer.language, text) }
+  // The explorer's text (LockStrings.qml), set by the explorer.
+  property var strings: null
+  function tr(text) { return designer.strings ? designer.strings.tr(text) : String(text) }
   property var design: null
   property string pluginId: "org.kaizian.lockscreen"
   property color background: Commons.Color.menu.background
@@ -360,7 +359,7 @@ Item {
     select([n.nodeId])
     dirty = true
     if (!fill) {
-      // The size is only known once it has drawn, so centre it on the drop
+      // The size is only known once it has drawn, so center it on the drop
       // after the fact.
       var id = n.nodeId
       Qt.callLater(function() {
@@ -1182,7 +1181,7 @@ Item {
         twelveHour: designer.service && designer.service.twelveHour !== undefined ? designer.service.twelveHour : false
         wallpaperBlur: designer.service && designer.service.wallpaperBlurValue !== undefined ? designer.service.wallpaperBlurValue : -1
         wallpaperDim: designer.service && designer.service.wallpaperDimShift !== undefined ? designer.service.wallpaperDimShift : 0
-        language: designer.service && designer.service.language !== undefined ? designer.service.language : "en"
+        strings: designer.strings
         fullName: designer.service && designer.service.accountName !== undefined ? designer.service.accountName : ""
         // Something in the box, so the input pieces are visible while arranging.
         passwordText: "kaizian"
@@ -1256,7 +1255,7 @@ Item {
 
         DesignerField {
 
-          language: designer.language
+          strings: designer.strings
           width: parent.width
           label: designer.tr("DESIGN NAME")
           type: "text"
@@ -1274,7 +1273,7 @@ Item {
         // The base's own chrome (media strip, owner message) follows the
         // design: square for a sharp layout, a pill for a round one.
         DesignerField {
-          language: designer.language
+          strings: designer.strings
           width: parent.width
           label: designer.tr("CORNERS")
           type: "number"
@@ -1376,7 +1375,7 @@ Item {
               spacing: Style.space(4)
               width: inspectorColumn.width - Style.space(84)
               DesignerField {
-                language: designer.language
+                strings: designer.strings
                 width: parent.width
                 label: designer.tr("OFFSET X")
                 type: "number"
@@ -1390,7 +1389,7 @@ Item {
                 onEscaped: designer.focusCanvas()
               }
               DesignerField {
-                language: designer.language
+                strings: designer.strings
                 width: parent.width
                 label: designer.tr("OFFSET Y")
                 type: "number"
@@ -1410,7 +1409,7 @@ Item {
             spacing: Style.space(8)
             visible: designer.primary !== null && D.isSized(designer.primary)
             DesignerField {
-              language: designer.language
+              strings: designer.strings
               width: (inspectorColumn.width - Style.space(8)) / 2
               label: designer.tr("WIDTH")
               type: "number"
@@ -1424,7 +1423,7 @@ Item {
               onEscaped: designer.focusCanvas()
             }
             DesignerField {
-              language: designer.language
+              strings: designer.strings
               width: (inspectorColumn.width - Style.space(8)) / 2
               label: designer.tr("HEIGHT")
               type: "number"
@@ -1453,7 +1452,7 @@ Item {
 
           DesignerField {
 
-            language: designer.language
+            strings: designer.strings
             width: parent.width
             visible: designer.primary !== null && !D.isSized(designer.primary)
             label: designer.tr("WIDTH (0 = FIT TEXT)")
@@ -1483,7 +1482,7 @@ Item {
 
           DesignerField {
 
-            language: designer.language
+            strings: designer.strings
             required property var modelData
             width: inspectorColumn.width
             label: designer.tr(modelData.label).toUpperCase()

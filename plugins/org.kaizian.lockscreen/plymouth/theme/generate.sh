@@ -1,9 +1,8 @@
 #!/bin/bash
 # "Theme colors" boot screen: the stock Kaizian splash layout (logo, entry,
-# progress bar), recolored from the active theme the same way
-# kaizian-plymouth-set does, with the theme's unlock.png as the logo. For when
-# you want the boot screen themed but not tied to a lock design. Stages the
-# theme into the directory given as $1.
+# progress bar), recolored from the active theme, with the theme's
+# unlock.png as the logo. For when you want the boot screen themed but not
+# tied to a lock design. Stages the theme into the directory given as $1.
 set -euo pipefail
 source "$(dirname "$(realpath "$0")")/../common.sh"
 
@@ -34,7 +33,7 @@ sed -i "s/^background(.*/background($bg_f);/" "$staging/kaizian-boot.script"   #
 grep -qx "background($bg_f);" "$staging/kaizian-boot.script" || { echo "The stock script has no background line" >&2; exit 1; }
 
 for asset in bullet.png entry.png lock.png progress_bar.png; do
-  [[ -f $staging/$asset ]] && magick "$staging/$asset" -channel RGB +level-colors "#$fg","#$fg" "$staging/$asset"
+  [[ -f $staging/$asset ]] && magick "$staging/$asset" -channel RGB +level-colors "#$fg,#$fg" "$staging/$asset"
 done
 
 # The script sizes every piece from the logo's height, so the theme's picture takes the

@@ -26,7 +26,7 @@ if [ "$1" = configure ]; then
     # desktop_system_config: the desktop's PATH for SSH logins (pam_env.conf).
     @TREEVAR@=$TREE bash "$TREE/install/config/ssh-command-path.sh" || true
     # machine.sh: the login screen after a logout is kaizian-greeter, the boot splash asking
-    # for the password (2026-12-18); a machine installed with agreety's text login moves over.
+    # for the password; a machine installed with agreety's text login moves over.
     if [ -f /etc/greetd/config.toml ] && grep -q '^command = "agreety ' /etc/greetd/config.toml; then
         sed -i -e 's|^command = "agreety .*|command = "kaizian-greeter"|' \
                -e '/^command = "kaizian-greeter"$/{n;s|^user = ".*"$|user = "root"|}' /etc/greetd/config.toml

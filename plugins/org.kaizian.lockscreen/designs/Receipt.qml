@@ -3,7 +3,7 @@ import QtQuick.Effects
 import qs.Commons
 import qs.Commons as Commons
 
-// Receipt: the lock screen printed on till paper, in the theme's colours
+// Receipt: the lock screen printed on till paper, in the theme's colors
 // turned inside out. The date, the time, the user and the host are the
 // lines, the password is the PIN line, a barcode encodes the date, and a
 // wrong password gets the receipt stamped DECLINED.
@@ -16,8 +16,8 @@ DesignBase {
   readonly property color paper: lock.withAlpha(Commons.Color.lock.text, 1)
   readonly property color ink: lock.withAlpha(Commons.Color.background, 1)
   readonly property color faint: lock.withAlpha(ink, 0.45)
-  // The theme's error colour, unless it would vanish on the paper, which is
-  // the theme's text colour; then the red a till really stamps in.
+  // The theme's error color, unless it would vanish on the paper, which is
+  // the theme's text color; then the red a till really stamps in.
   readonly property color stamp: {
     var e = Commons.Color.lock.textError
     var lum = function(c) { return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b }

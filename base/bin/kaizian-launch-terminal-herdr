@@ -4,4 +4,4 @@
 
 # Its own app id, so the dock matches the window to the Herdr launcher, and a
 # second launch focuses that window instead of attaching another terminal.
-exec kaizian-launch-or-focus org.kaizian.herdr "kaizian-launch-terminal --app-id=org.kaizian.herdr herdr"
+exec kaizian-launch-or-focus org.kaizian.herdr -- kaizian-launch-terminal --app-id=org.kaizian.herdr herdr

@@ -4,7 +4,6 @@ import Quickshell.Io
 import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
-import "ExplorerStrings.js" as UiText
 import "designs"
 
 // Code on the left, live preview on the right. Ctrl+S saves and reloads the
@@ -13,9 +12,9 @@ Item {
   id: editor
 
   property var service: null
-  function tr(text) {
-    return UiText.tr(editor.service && editor.service.language !== undefined ? String(editor.service.language) : "en", text)
-  }
+  // The explorer's text (LockStrings.qml), set by the explorer.
+  property var strings: null
+  function tr(text) { return editor.strings ? editor.strings.tr(text) : String(text) }
   property var design: null
   property color background: Commons.Color.menu.background
   property color foreground: Commons.Color.menu.text
@@ -226,7 +225,7 @@ Item {
               wallpaperDim: editor.service && editor.service.wallpaperDimShift !== undefined ? editor.service.wallpaperDimShift : 0
               uiScale: editor.service && editor.service.uiScale !== undefined ? editor.service.uiScale : 1
               holdStill: editor.service ? editor.service.motionReduced === true : false
-              language: editor.service && editor.service.language !== undefined ? editor.service.language : "en"
+              strings: editor.strings
               fullName: editor.service && editor.service.accountName !== undefined ? editor.service.accountName : ""
               fingerprintConfigured: editor.service ? editor.service.fingerprintConfigured : false
               inputEnabled: false

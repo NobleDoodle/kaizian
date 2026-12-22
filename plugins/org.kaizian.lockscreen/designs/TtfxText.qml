@@ -108,7 +108,7 @@ Item {
   property bool gotFrame: false
   property var frame: []
 
-  function palette() {
+  function effectPalette() {
     return { text: textColor, accent: accentColor, muted: mutedColor, error: errorColor, background: backgroundColor }
   }
 
@@ -136,7 +136,7 @@ Item {
     runningRate = rate
     var option = effectOptions ? effectOptions[name] : undefined
     var ttfxEffect = option && option.effect ? option.effect : name
-    var extra = option ? (option.effect ? option.args || [] : option) : Ttfx.effectArgs(name, palette())
+    var extra = option ? (option.effect ? option.args || [] : option) : Ttfx.effectArgs(name, effectPalette())
     frameRows = []
     frameStarted = false
     proc.command = Bounded.run([

@@ -6,6 +6,9 @@
 
 set -euo pipefail
 
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 STATE_DIR="$HOME/.local/state/kaizian/windows"
 
 usage() {
@@ -50,13 +53,6 @@ notify_saved_width() {
   kaizian-notification-send -g  "$(kaizian-i18n window.savedWidth "$key" "$workspace")" "$(kaizian-i18n window.restoreWidthHint)"
 }
 
-hypr_dispatch() {
-  local lua="$1"
-  shift
-
-  hyprctl dispatch "$lua" >/dev/null 2>&1 || hyprctl dispatch "$@" >/dev/null
-}
-
 window_width() {
   local address="$1"
 
@@ -67,7 +63,7 @@ resize_width_by() {
   local window="$1"
   local delta="$2"
 
-  hypr_dispatch "hl.dsp.window.resize({ window = \"$window\", x = $delta, y = 0, relative = true })" resizeactive "$delta" 0 "$window"
+  hypr_dispatch "hl.dsp.window.resize({ window = $(lua_quote "$window"), x = $delta, y = 0, relative = true })"
 }
 
 save_width() {

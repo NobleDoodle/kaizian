@@ -3,6 +3,7 @@
 # kaizian:summary=Show or set the Kaizian language and the session's locale
 # kaizian:args=[<code>|list|locale [<code>]|seed <code>]
 # kaizian:examples=kaizian language | kaizian language da | kaizian language list
+# kaizian:requires-sudo=true
 
 set -euo pipefail
 
@@ -101,7 +102,7 @@ set_language() {
 
   generate_locale "$code" "$locale"
 
-  # The choice is only persisted once the locale exists, so a cancelled
+  # The choice is only persisted once the locale exists, so a canceled
   # password prompt cannot leave the interface switched with LANG behind it.
   mkdir -p "$(dirname "$language_file")"
   echo "$code" >"$language_file"

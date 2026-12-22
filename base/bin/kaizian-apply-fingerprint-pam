@@ -13,9 +13,8 @@
 
 set -e
 
-as_root() {
-  if (( EUID == 0 )); then "$@"; else sudo "$@"; fi
-}
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 if [[ ${1:-} == "--remove" ]]; then
   as_root env DEBIAN_FRONTEND=noninteractive /usr/sbin/pam-auth-update --disable kaizian-fingerprint fprintd

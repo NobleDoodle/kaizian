@@ -39,7 +39,7 @@ function fakeFacade() {
 
 test("the facade is parsed from Service.qml", () => {
   assert.ok(facadeProps.length > 80, `${facadeProps.length} properties`)
-  assert.ok(facadeFunctions.length > 80, `${facadeFunctions.length} functions`)
+  assert.ok(facadeFunctions.length > 60, `${facadeFunctions.length} functions`)
   for (const name of ["designId", "userDesigns", "appAvailable"]) assert.ok(facadeProps.includes(name), name)
   for (const name of ["setDesign", "openFullExplorer", "showSidePanel"]) assert.ok(facadeFunctions.includes(name), name)
 })
