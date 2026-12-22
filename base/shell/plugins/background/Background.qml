@@ -12,7 +12,6 @@ Item {
   id: root
 
   property var shell: null
-  property bool suspended: false
   readonly property string home: Quickshell.env("HOME")
   readonly property string stateHome: home + "/.local/state"
   readonly property string currentBackgroundLink: stateHome + "/kaizian/current/background"
@@ -78,7 +77,7 @@ Item {
   // missing panel, or a newer on-disk file signature means the desktop cache
   // cannot satisfy the request yet.
   function stillCacheEntry(screen, path, signature) {
-    if (!screen || !path || !signature || suspended || isVideo(path)) return null
+    if (!screen || !path || !signature || isVideo(path)) return null
     if (displayedBackground !== path) return null
     var meta = nativeSizes[path]
     if (!meta || !meta.signature || meta.signature !== signature) return null
@@ -99,7 +98,7 @@ Item {
   // different wallpaper). Lets the unlocked lock-service preload wait for the
   // desktop's in-flight decode instead of firing a duplicate startup decode.
   function stillPending(screen, path, signature) {
-    if (!screen || !path || suspended || isVideo(path)) return false
+    if (!screen || !path || isVideo(path)) return false
     if (displayedBackground !== "" && displayedBackground !== path) return false
     var panel = panelForScreen(screen)
     if (!panel) return false
@@ -168,11 +167,8 @@ Item {
     failedBackground = ""
     revealStartedVersion = -1
 
-    // OWE draws a video background and fades the last still into it. That
-    // still stays on screen until OWE has the first frame and suspends this
-    // layer, so the desktop does not show an empty background meanwhile. A
-    // running reveal finishes on its incoming still, which OWE fades from.
-    if (!instant && !root.suspended && displayedBackground && isVideo(path) && !isVideo(displayedBackground)) return
+    // Nothing here draws a video, so the last still stays on screen.
+    if (!instant && displayedBackground && isVideo(path) && !isVideo(displayedBackground)) return
 
     revealAnimation.stop()
     revealGraceTimer.stop()
@@ -388,10 +384,6 @@ Item {
       root.setBackground(path, true)
     }
 
-    function setSuspended(value: string): void {
-      root.suspended = value === "true"
-    }
-
     function transition(fromPath: string, path: string): void {
       root.transitionBackground(fromPath, path, path, false, false)
     }
@@ -462,7 +454,6 @@ Item {
       required property var modelData
 
       screen: modelData
-      visible: !root.suspended
       anchors { top: true; bottom: true; left: true; right: true }
 
       color: "transparent"
@@ -621,28 +612,6 @@ Item {
           panel.maybeStartReveal()
         }
       }
-
-      DesktopClicks { service: root }
-    }
-  }
-
-  // OWE's video layer takes no clicks, and this service's own layer is hidden
-  // under it while a video plays. A clear layer above the video and below
-  // every window keeps the desktop's double-clicks working meanwhile.
-  Variants {
-    model: Quickshell.screens
-
-    PanelWindow {
-      required property var modelData
-
-      screen: modelData
-      visible: root.suspended
-      color: "transparent"
-      anchors { top: true; bottom: true; left: true; right: true }
-      exclusionMode: ExclusionMode.Ignore
-      WlrLayershell.namespace: "kaizian-background"
-      WlrLayershell.layer: WlrLayer.Bottom
-      WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
       DesktopClicks { service: root }
     }

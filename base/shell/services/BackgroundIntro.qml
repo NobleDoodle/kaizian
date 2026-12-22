@@ -41,8 +41,7 @@ Item {
   // The outgoing frame reached, or failed to reach, the screen.
   signal coverPresented()
   readonly property var backgroundService: host && host.services ? host.firstPartyServiceFor("kaizian.background") : null
-  readonly property bool backgroundActive: !!backgroundService && !backgroundService.suspended
-  readonly property bool backgroundReady: backgroundActive && backgroundService.ready !== false
+  readonly property bool backgroundReady: !!backgroundService && backgroundService.ready !== false
 
   function finishStartup() {
     if (!cover || !startupSettled) return

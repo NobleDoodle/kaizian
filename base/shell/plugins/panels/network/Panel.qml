@@ -251,10 +251,6 @@ Panel {
         wifi: root.wifiDevice ? String(root.wifiDevice.name) + ":" + root.wifiDevice.connected : null,
         network: root.connectedWifiNetwork ? String(root.connectedWifiNetwork.name) : null })
     }
-    // Compat routes for configs that summon the centered cards through the
-    // network target; both cards are their own plugins now.
-    function showQr() { root.summonWifiQr(true) }
-    function speedTest() { root.summonSpeedTest() }
     function openCaptivePortal() { root.openCaptivePortal() }
     function checkConnectivity() { root.checkConnectivity() }
   }
