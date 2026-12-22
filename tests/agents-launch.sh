@@ -52,9 +52,9 @@ echo "$*"
 SH
 chmod +x "$stubs"/*
 
-export HOME=$work/home XDG_STATE_HOME=$work/home/.local/state
+export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_DATA_HOME=$work/home/.local/share XDG_STATE_HOME=$work/home/.local/state XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work/run
 export KAIZIAN_PATH=$REPO/base PATH=$stubs:$REPO/base/bin:/usr/bin:/bin CALLS=$work/calls
-mkdir -p "$HOME/Work"
+mkdir -p "$HOME/Work" "$XDG_RUNTIME_DIR"
 unset CLAUDE_CONFIG_DIR CODEX_HOME GROK_HOME KAIZIAN_AGENT_CLAUDE_HOME KAIZIAN_AGENT_CODEX_HOME KAIZIAN_AGENT_GROK_HOME
 
 # run <command> [args...]: the calls it made, then "exit <status>" and its stderr.

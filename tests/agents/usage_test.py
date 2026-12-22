@@ -90,7 +90,9 @@ def collect(home: Path, name: str, *args: str, **env: str) -> dict:
   run = subprocess.run(
     ["python3", "-B", str(BIN / f"kaizian-agent-usage-{name}"), *args],
     capture_output=True, text=True, timeout=60,
-    env={"HOME": str(home), "PATH": "/usr/bin:/bin", "KAIZIAN_PATH": str(REPO / "base"), "LANG": "C.UTF-8", **env},
+    env={"HOME": str(home), "PATH": "/usr/bin:/bin", "KAIZIAN_PATH": str(REPO / "base"), "LANG": "C.UTF-8",
+         "XDG_CONFIG_HOME": str(home / ".config"), "XDG_DATA_HOME": str(home / ".local/share"), "XDG_STATE_HOME": str(home / ".local/state"),
+         "XDG_CACHE_HOME": str(home / ".cache"), "XDG_RUNTIME_DIR": str(home / "run"), **env},
   )
   if run.returncode != 0:
     raise AssertionError(f"{name} exited {run.returncode}: {run.stderr}")
@@ -151,7 +153,8 @@ class Collectors(unittest.TestCase):
     for name in ("zai", "local"):
       with self.subTest(name):
         run = subprocess.run(["python3", "-B", str(BIN / f"kaizian-agent-usage-{name}")], capture_output=True, text=True,
-                             env={"HOME": str(self.home), "PATH": "/usr/bin:/bin"})
+                             env={"HOME": str(self.home), "PATH": "/usr/bin:/bin", "XDG_CACHE_HOME": str(self.home / ".cache"),
+                              "XDG_STATE_HOME": str(self.home / ".local/state"), "XDG_RUNTIME_DIR": str(self.home / "run")})
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout)["modelUsage"], self.records[name]["modelUsage"])
 

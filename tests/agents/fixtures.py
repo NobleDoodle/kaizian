@@ -61,7 +61,7 @@ def mode(path: Path) -> int:
 
 
 class ScratchHome(unittest.TestCase):
-  """Each test runs in its own HOME and XDG_STATE_HOME, with a PATH of recording stubs."""
+  """Each test runs in its own HOME and XDG folders, with a PATH of recording stubs."""
 
   def setUp(self) -> None:
     self.root = Path(tempfile.mkdtemp(prefix="kz-cmd-agents."))
@@ -76,11 +76,15 @@ class ScratchHome(unittest.TestCase):
       stub.write_text('#!/bin/sh\nprintf "%s" "${0##*/}" >>"$CALLS"; for a in "$@"; do printf "|%s" "$a" >>"$CALLS"; done; echo >>"$CALLS"\n')
       stub.chmod(0o755)
     self.saved_env = dict(os.environ)
-    for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "GROK_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
+    for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "GROK_HOME"):
       os.environ.pop(name, None)
     os.environ.update({
       "HOME": str(self.home),
+      "XDG_CONFIG_HOME": str(self.home / ".config"),
+      "XDG_DATA_HOME": str(self.home / ".local" / "share"),
       "XDG_STATE_HOME": str(self.home / ".local" / "state"),
+      "XDG_CACHE_HOME": str(self.home / ".cache"),
+      "XDG_RUNTIME_DIR": str(self.root / "run"),
       "KAIZIAN_PATH": str(REPO / "base"),
       "PATH": f"{self.stubs}:{BIN}:/usr/bin:/bin",
       "CALLS": str(self.calls),

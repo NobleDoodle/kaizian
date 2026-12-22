@@ -12,7 +12,7 @@ is() { # <what> <expected> <actual>
 }
 work=$(mktemp -d -t kz-cmd-agents.XXXXXX); trap 'rm -rf "$work"' EXIT
 stubs=$work/bin
-mkdir -p "$stubs" "$work/home" "$work/app"
+mkdir -p "$stubs" "$work/home" "$work/app" "$work/run"
 cat >"$stubs/hyprctl" <<'SH'
 #!/bin/bash
 case $1 in
@@ -28,7 +28,7 @@ cat >"$work/app/my app" <<'SH'
 printf '%s\0' "$@" >"$ARGS_SEEN"
 SH
 chmod +x "$work/app/my app"
-export TMPDIR=$work HOME=$work/home PATH=$stubs:$REPO/base/bin:/usr/bin:/bin KAIZIAN_PATH=$REPO/base DISPATCHED=$work/dispatched ARGS_SEEN=$work/args
+export TMPDIR=$work HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_DATA_HOME=$work/home/.local/share XDG_STATE_HOME=$work/home/.local/state XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work/run PATH=$stubs:$REPO/base/bin:/usr/bin:/bin KAIZIAN_PATH=$REPO/base DISPATCHED=$work/dispatched ARGS_SEEN=$work/args
 
 # What the dispatched Lua hands to exec_cmd, and the window's size.
 read_back() {

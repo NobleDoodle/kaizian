@@ -16,9 +16,9 @@ for s in kaizian-notification-send gtk-update-icon-cache update-desktop-database
   printf '#!/bin/sh\nexit 0\n' >"$stubs/$s"
 done
 chmod +x "$stubs"/*
-export LC_ALL=C.UTF-8 HOME=$work/home PATH=$stubs:$REPO/base/bin:/usr/bin:/bin KAIZIAN_PATH=$REPO/base
+export LC_ALL=C.UTF-8 HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_DATA_HOME=$work/home/.local/share XDG_STATE_HOME=$work/home/.local/state XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work/run PATH=$stubs:$REPO/base/bin:/usr/bin:/bin KAIZIAN_PATH=$REPO/base
 apps=$HOME/.local/share/applications
-mkdir -p "$apps" "$HOME/src"
+mkdir -p "$apps" "$HOME/src" "$XDG_RUNTIME_DIR"
 printf '<svg/>' >"$HOME/src/logo.svg"
 printf 'PNG' >"$HOME/src/logo.png"
 state() { (cd "$HOME/.local/share" && find applications icons -type f 2>/dev/null | LC_ALL=C sort | tr '\n' ' '); }
