@@ -148,6 +148,12 @@ for f in kaizian-webapp-install kaizian-tui-install kaizian-games-retro-install;
   done
 done
 
+# ---- Libraries that build on this one load it from their own place in the tree.
+for f in base/install/helpers/browser-policy.sh; do
+  bash -c 'set -e; source "$1"; declare -F as_root >/dev/null' _ "$REPO/$f" 2>/dev/null && r=yes || r=no
+  is "$f sources the library" yes "$r"
+done
+
 # ---- Python: kaizian_cli
 if python3 -I - "$REPO/base/lib/python" "$work" <<'PY'
 import os, subprocess, sys
