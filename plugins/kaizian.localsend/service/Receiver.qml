@@ -78,12 +78,12 @@ Item {
   readonly property bool busy: choosing || rpcProcess.running
   readonly property int onlineDeviceCount: {
     var count = 0
-    for (var i = 0; i < devices.length; i++) if (devices[i] && devices[i].online === true) count++
+    for (let i = 0; i < devices.length; i++) if (devices[i] && devices[i].online === true) count++
     return count
   }
   readonly property bool hasActiveTransfer: {
-    for (var i = 0; i < transfers.length; i++) {
-      var state = String(transfers[i] && transfers[i].state || "")
+    for (let i = 0; i < transfers.length; i++) {
+      let state = String(transfers[i] && transfers[i].state || "")
       if (state === "preparing" || state === "transferring" || state === "cancelling") return true
     }
     return false
@@ -449,7 +449,7 @@ Item {
     }
 
     if (_rpcTimedOut || !response || response.ok !== true) {
-      var message = _rpcTimedOut
+      let message = _rpcTimedOut
         ? "Controller request timed out"
         : (response && response.error ? String(response.error.message || "Controller request failed") : concise(_rpcError || raw || "Controller request failed"))
       if (current.kind === "snapshot") {
@@ -506,7 +506,7 @@ Item {
     var id = String(request.id || "")
     if (id === "" || _notifiedRequests[id] || !notificationsEnabled) return
     var next = ({})
-    for (var key in _notifiedRequests) next[key] = _notifiedRequests[key]
+    for (let key in _notifiedRequests) next[key] = _notifiedRequests[key]
     next[id] = true
     _notifiedRequests = next
     var sender = safeRemote(request.sender && request.sender.alias)
@@ -567,7 +567,7 @@ Item {
     }
     var lines = String(_chooserOutput || chooserStdout.text || "").replace(/\r/g, "").split("\n")
     var paths = []
-    for (var i = 0; i < lines.length; i++) if (lines[i].length > 0) paths.push(lines[i])
+    for (let i = 0; i < lines.length; i++) if (lines[i].length > 0) paths.push(lines[i])
     if (paths.length === 0) return
     if (_chooserMode === "destination") {
       setDestination(paths[0])
@@ -588,7 +588,7 @@ Item {
   // ready to send to whichever nearby device is chosen in the panel.
   function stagePaths(paths, folder) {
     var list = []
-    for (var i = 0; i < paths.length; i++) if (String(paths[i]).length > 0) list.push(String(paths[i]))
+    for (let i = 0; i < paths.length; i++) if (String(paths[i]).length > 0) list.push(String(paths[i]))
     if (list.length === 0) return false
     payloadKind = "files"
     selectedPaths = list
@@ -614,7 +614,7 @@ Item {
       return
     }
     var args = ["send-files", "--device", device]
-    for (var i = 0; i < selectedPaths.length; i++) args.push("--path", String(selectedPaths[i]))
+    for (let i = 0; i < selectedPaths.length; i++) args.push("--path", String(selectedPaths[i]))
     queueRpc("send", args, "Transfer requested", true)
   }
 

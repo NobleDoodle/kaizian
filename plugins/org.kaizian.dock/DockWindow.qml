@@ -120,10 +120,10 @@ PanelWindow {
     var _rev = geomRev
     var out = []
     var list = Hyprland.toplevels.values
-    for (var i = 0; i < list.length; i++) {
-      var tl = list[i]
+    for (let i = 0; i < list.length; i++) {
+      let tl = list[i]
       if (!tl.workspace || tl.workspace.id !== workspaceId) continue
-      var ipc = tl.lastIpcObject
+      let ipc = tl.lastIpcObject
       if (!ipc) {
         out.push({ mapped: true, hidden: false, at: null, size: null })
         continue
@@ -159,10 +159,10 @@ PanelWindow {
   readonly property bool fullscreenCovered: {
     var _rev = geomRev
     var list = Hyprland.toplevels.values
-    for (var i = 0; i < list.length; i++) {
-      var tl = list[i]
+    for (let i = 0; i < list.length; i++) {
+      let tl = list[i]
       if (!tl.workspace || tl.workspace.id !== workspaceId) continue
-      var ipc = tl.lastIpcObject
+      let ipc = tl.lastIpcObject
       if (ipc && ipc.fullscreen >= 2) return true
     }
     return false
@@ -196,12 +196,12 @@ PanelWindow {
 
   function handleCursorPos(raw) {
     try {
-      var pt = JSON.parse(String(raw || "{}"))
-      var r = dockRect
-      var span = vertical
+      let pt = JSON.parse(String(raw || "{}"))
+      let r = dockRect
+      let span = vertical
         ? { start: r.y, length: r.height }
         : { start: r.x, length: r.width }
-      var inBand = DockModel.pointerInVicinity(
+      let inBand = DockModel.pointerInVicinity(
         position,
         pt,
         monitorRect,

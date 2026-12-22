@@ -49,7 +49,7 @@ Item {
   property var workspaceModes: ({})
   readonly property int minimizedCount: {
     var n = 0
-    for (var i = 0; i < toplevelSnapshots.length; i++) if (toplevelSnapshots[i].minimized) n++
+    for (let i = 0; i < toplevelSnapshots.length; i++) if (toplevelSnapshots[i].minimized) n++
     return n
   }
   // Some workspace may show the dock: which ones is each DockWindow's question.
@@ -168,8 +168,8 @@ Item {
   readonly property var desktopEntrySnapshots: {
     var list = DesktopEntries.applications.values
     var out = []
-    for (var i = 0; i < list.length; i++) {
-      var e = list[i]
+    for (let i = 0; i < list.length; i++) {
+      let e = list[i]
       if (!e) continue
       out.push({
         id: String(e.id || ""),
@@ -193,13 +193,13 @@ Item {
   readonly property var toplevelSnapshots: {
     var list = Hyprland.toplevels.values
     var out = []
-    for (var i = 0; i < list.length; i++) {
-      var tl = list[i]
-      var wl = tl ? tl.wayland : null
+    for (let i = 0; i < list.length; i++) {
+      let tl = list[i]
+      let wl = tl ? tl.wayland : null
       if (!wl) continue
-      var ws = tl.workspace
+      let ws = tl.workspace
       if (ws && ws.id < 1 && String(ws.name || "") !== "special:minimized") continue
-      var ipc = tl.lastIpcObject || ({})
+      let ipc = tl.lastIpcObject || ({})
       out.push({
         address: String(tl.address || ipc.address || ""),
         appId: String(wl.appId || ""),
@@ -228,8 +228,8 @@ Item {
     if (!addr) return
     // A minimized window goes back to its workspace first: focused where it is, it would
     // only open the hidden workspace over this one.
-    for (var i = 0; i < root.toplevelSnapshots.length; i++) {
-      var win = root.toplevelSnapshots[i]
+    for (let i = 0; i < root.toplevelSnapshots.length; i++) {
+      let win = root.toplevelSnapshots[i]
       if (win.minimized && normalizeAddr(win.address).toLowerCase() === addr.toLowerCase()) {
         Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-window", "restore", addr.toLowerCase()])
         return
@@ -268,7 +268,7 @@ Item {
     }
     var cur = normalizeAddr(root.focusedWindowAddress).toLowerCase()
     var nextIndex = 0
-    for (var i = 0; i < addrs.length; i++) {
+    for (let i = 0; i < addrs.length; i++) {
       if (normalizeAddr(addrs[i]).toLowerCase() === cur) {
         nextIndex = (i + 1) % addrs.length
         break
@@ -285,8 +285,8 @@ Item {
   function closeItem(item) {
     if (!item) return
     var addrs = item.addresses || []
-    for (var i = 0; i < addrs.length; i++) {
-      var addr = normalizeAddr(addrs[i])
+    for (let i = 0; i < addrs.length; i++) {
+      let addr = normalizeAddr(addrs[i])
       if (!addr) continue
       Hyprland.dispatch("hl.dsp.window.close({ window = \"address:" + addr + "\" })")
     }
@@ -302,7 +302,7 @@ Item {
     var needle = DockModel.normalizeAppKey(desktopId)
     if (!needle) return false
     var pins = root.dockConfig && Array.isArray(root.dockConfig.pinned) ? root.dockConfig.pinned : []
-    for (var i = 0; i < pins.length; i++) {
+    for (let i = 0; i < pins.length; i++) {
       if (DockModel.normalizeAppKey(pins[i]) === needle) return true
     }
     return false
@@ -361,7 +361,7 @@ Item {
 
   function applyRawShellJson(raw) {
     try {
-      var parsed = JSON.parse(String(raw || "{}"))
+      let parsed = JSON.parse(String(raw || "{}"))
       root.shellBarFloating = !(parsed && parsed.bar && parsed.bar.floating === false)
       root.shellBarHasTaskbar = DockModel.barHasTaskbar(parsed ? parsed.bar : null)
       root.shellBarFloatingLoaded = true
