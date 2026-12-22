@@ -1,11 +1,11 @@
 import QtQuick
 // For the `Layout` attached properties of a slot that a section layout sizes,
-// and to recognise such a layout (layoutSized()).
+// and to recognize such a layout (layoutSized()).
 import QtQuick.Layouts
-// Quickshell, not just its submodules: the QsWindow attached property used to
-// tell this bar surface from the one on the other monitor lives in the base
-// module, and without it the lookup silently yields null — at which point one
-// screen's pocket would drive the other screen's widgets.
+// Quickshell, not just its submodules: the QsWindow attached property that tells
+// this bar surface from the one on the other monitor lives in the base module,
+// and without it the lookup silently yields null, so one screen's pocket would
+// drive the other screen's widgets.
 import Quickshell
 import Quickshell.Io
 import qs.Commons
@@ -16,27 +16,19 @@ import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
-// A bar widget that tucks its neighbours away.
+// A bar widget that tucks its neighbors away.
 //
-// It never moves a widget. The members stay exactly where the user put them in
-// `bar.layout`, in their own module slots, built by the bar itself — the pocket
-// flips `visible` on those slots, and a Row does not lay out an invisible child.
-// On the way in and out it also drives their opacity, scale and extent, and
-// hands the extent back to the slot once they are out. That is the whole
-// mechanism, and it is the reason every Kaizian tool keeps telling the truth
-// about a tucked-away widget: `inBar` still finds it, `findPanelWidget` still
-// finds it, its settings still live on its own entry.
+// It never moves a widget. The members stay where the user put them in
+// `bar.layout`, in their own module slots built by the bar; the pocket flips
+// `visible` on those slots (a Row does not lay out an invisible child), and on
+// the way in and out drives their opacity, scale and extent. So every Kaizian
+// tool still tells the truth about a tucked-away widget: `inBar` and
+// `findPanelWidget` still find it, and its settings stay on its own entry.
 //
-// Membership can be changed by dragging, and that is what the pocket writes:
-// its own `members` key, on its own layout entry, through the host's own config
-// mutator — and its per-screen `pinned` and `locked` lists the same way. The
-// gesture itself belongs to the bar — the pocket only reads the drop marker the
-// bar is already drawing. See
-// docs/decisions/0001-pocket-writes-its-own-members.md, 0020 and 0021.
-//
-// The alternative — mounting other widgets' components inside this one — is
-// what ianswope.stack does, and it forces the members out of `bar.layout`,
-// which is where all four of its defects come from.
+// What the pocket writes is its own entry, through the host's config mutator:
+// its `members` when a drag changes them, and its per-screen `pinned` and
+// `locked` lists. The drag itself is the bar's; the pocket only reads the drop
+// marker the bar draws.
 BarWidget {
   id: root
   moduleName: "jrmmhm.pocket"
@@ -52,21 +44,20 @@ BarWidget {
   // pocket to someone who had configured four widgets.
   readonly property var unreadableAt: Model.unreadableEntries(setting("members", ""))
 
-  // A hot reload can hand this pocket settings older than shell.json. The host
+  // A hot reload can hand this pocket settings older than shell.json: the host
   // patches an inline change into the running widget but not into its slot's
-  // entry, and a reload injects that entry again (omacom/omarchy#7691). The
-  // next pin or drag would then put the old members and pins back, because the
-  // inline write rebuilds the entry from `settings` (0019). So the pocket reads
-  // its own entry from the file, and while the host is still handing it the
-  // slot's frozen copy, takes the file's instead. docs/decisions/0025.
+  // entry, and a reload injects that entry again (omacom/omarchy#7691). The next
+  // pin or drag would then write the old members and pins back. So the pocket
+  // reads its own entry from the file, and while the host still hands it the
+  // slot's frozen copy, takes the file's instead.
   property string configPath: Quickshell.env("HOME") + "/.config/kaizian/shell.json"
 
   // The file's copy once it has been taken over, or null.
   property var adoptedSettings: null
 
-  // Set when the slot's own `moduleSettings` changes. A host whose slots follow
-  // their entry (the fix in omacom/omarchy#7692) never injects a frozen copy,
-  // and the file is left be.
+  // Set when the slot's own `moduleSettings` changes: a host whose slots follow
+  // their entry (omacom/omarchy#7692) never injects a frozen copy, and the file
+  // is left alone. The workaround above can go once the shell has that fix.
   property bool slotTracksEntry: false
 
   // Whether the file has been asked about the `settings` held now. The order
@@ -95,9 +86,8 @@ BarWidget {
   // over from the file, are replaced. Anything else came from the host's delta
   // path and is newer than both. Told apart by identity: the host injects the
   // slot's own object, and a delta is always a new one, even one equal in value.
-  //
-  // The file is read here and nowhere else, fresh, a moment after the pocket is
-  // born or finds its slot: the file lags the host's own config (0025).
+  // The file is read here and nowhere else, a moment after the pocket is born or
+  // finds its slot.
   function adoptFileSettings() {
     var slot = root.ownSlot
     if (root.slotTracksEntry || !("moduleSettings" in slot)) return
@@ -136,12 +126,9 @@ BarWidget {
 
   // The bar exists once per monitor and every surface's slots land in the same
   // `bar.moduleSlots` array, so a pocket has to filter to its own window or it
-  // would hide the other screen's widgets too.
-  //
-  // Null is a state, not an impossibility: a dying instance loses its window
-  // while its bindings still run, and a live surface loses its window for as
-  // long as a monitor move unmaps it. Both are answered in Model.ownsSlot(),
-  // which matches nothing rather than everything. See docs/decisions/0005.
+  // would hide the other screen's widgets too. A null window is a real state (a
+  // dying instance, a surface a monitor move unmapped): Model.ownsSlot() then
+  // matches nothing rather than everything.
   readonly property var ownWindow: root.QsWindow ? root.QsWindow.window : null
 
   // Whether the host publishes the two helpers that tell one bar surface's
@@ -157,15 +144,14 @@ BarWidget {
   readonly property bool surfaceUnknown: ownWindow === null
 
   // Which screen this pocket is on, by a name that survives a restart and a
-  // replug: what the per-screen `pinned` and `locked` lists are keyed by.
-  // Model.screenKey() owns the rule, docs/decisions/0021 the measurement.
+  // replug: what the per-screen `pinned` and `locked` lists are keyed by
+  // (Model.screenKey()).
   readonly property string liveScreenKey: Model.screenKey(root.ownWindow ? root.ownWindow.screen : null)
 
-  // Latched rather than bound. A monitor move unmaps the surface for a moment
-  // (0005), and a name that went blank for that moment would drop the pin and
-  // the lock and bring them back in whatever order the bindings run — a pinned
-  // and locked pocket would fold and reopen on every undock. Writable, so that
-  // tests/qml can put two screens' pockets in one offscreen window.
+  // Latched rather than bound. A monitor move unmaps the surface for a moment,
+  // and a name that went blank for that moment would drop the pin and the lock
+  // and bring them back in whatever order the bindings run: a pinned and locked
+  // pocket would fold and reopen on every undock.
   property string screenKey: ""
   onLiveScreenKeyChanged: screenKey = Model.screenKeyAfter(screenKey, liveScreenKey)
 
@@ -188,24 +174,15 @@ BarWidget {
     return config && typeof config.centerAnchor === "string" ? canonical(config.centerAnchor) : ""
   }
 
-  // Whether a slot is the centre anchor, decided by where it hangs rather than
-  // by its id. The anchored slot is mounted directly beside the section loaders,
-  // while every ordinary slot is laid out by a `Row` or a `Column` — and those
-  // carry `spacing`. That one slot is the only place in Bar.qml where a slot's
-  // `visible` holds a binding of the host's own, so writing it would destroy
-  // that binding for the rest of the session with nothing to report it.
+  // Whether a slot is the center anchor, decided by where it hangs rather than
+  // by its id: the anchored slot is mounted beside the section loaders, while
+  // every ordinary slot is laid out by a Row, a Column or a GridLayout. It is the
+  // one slot whose `visible` holds a binding of the host's own, so writing it
+  // would destroy that binding for the rest of the session.
   //
-  // Asked only where the host is present and does not publish `centerAnchor`.
-  // Both halves are needed: `bar` is null until the host injects it, on every
-  // version, so testing the property alone would arm this against a bar that
-  // does publish an anchor and would refuse a centre member the previous
-  // behaviour hid. That is the one place this could have changed behaviour on
-  // an older Kaizian, and the hard requirement is that it does not.
-  //
-  // A slot that a section layout sizes is in a section by construction. From
-  // Kaizian 4.5.0 on every section is a GridLayout, which has no `spacing`
-  // either, and there is no centre anchor at all: asked by `spacing` alone,
-  // every member in `center` was refused (docs/decisions/0027).
+  // Asked only where the host is present and does not publish `centerAnchor`:
+  // `bar` is null until the host injects it. A slot a section layout sizes is in
+  // a section by construction.
   function anchoredByStructure(slot) {
     if (!bar) return false
     if ("centerAnchor" in bar) return false
@@ -266,34 +243,17 @@ BarWidget {
     return { slots: found, missing: missing, anchored: anchored, foreign: foreign }
   }
 
-  // Members whose own widget has hidden itself — the battery with no battery,
-  // the bluetooth icon with the adapter off, a widget that only appears when it
-  // has something to say.
+  // Members whose own widget has hidden itself: the battery with no battery,
+  // the bluetooth icon with the adapter off. A one-way door worth a tooltip
+  // line: the bar starts a drag only on a slot it is drawing, so such a member
+  // cannot be dragged back out, and from the outside it looks exactly like one
+  // the pocket holds.
   //
-  // It earns a tooltip line because it is a one-way door: the bar starts a drag
-  // only on a slot it is drawing, so a member in this state cannot be taken out
-  // by the gesture that put it in, on any host, and the only way back is to edit
-  // `members`. From the outside it looks exactly like a widget the pocket is
-  // holding, so nothing else can tell the user.
-  //
-  // Two things decide where this may live, and both are load-bearing.
-  //
-  // It asks `slot.visible` and therefore may NOT sit inside `resolution`:
-  // `resolution` feeds apply(), apply() writes `visible` on these very slots,
-  // and that is the loop 0002 refused — a cycle through a binding's own writes,
-  // whether or not the value ever changes. It sits here, where nothing
-  // downstream writes anything. The suite caught it the first time it was put
-  // in the wrong place.
-  //
-  // And it is asked only while the slot IS shown, because `Item.visible` is
-  // EFFECTIVE visibility: it reads false whenever an ancestor is invisible, and
-  // a collapsed pocket makes the slot invisible — so without that guard every
-  // member would report as hiding itself the moment the pocket closed.
-  // tests/live.sh caught that one, on the first run against a real bar.
-  //
-  // The cost is that the line arrives on the second hover rather than the
-  // first, which is the snapshot behaviour the README already describes for
-  // every line that reports a state the pointer has just caused.
+  // It asks `slot.visible`, so it must not sit inside `resolution`, which feeds
+  // apply(), which writes `visible` on these slots: a binding loop. And it is
+  // asked only while the slot is shown, because `Item.visible` is effective
+  // visibility, false whenever an ancestor is hidden, so a closed pocket would
+  // report every member. The line therefore arrives on the second hover.
   readonly property var selfHiddenMembers: {
     var list = root.resolution.slots
     var out = []
@@ -325,25 +285,21 @@ BarWidget {
   // many pockets are there". Guarded because a custom bar need not have it.
   readonly property var barLayout: bar && ("layoutConfig" in bar) ? bar.layoutConfig : null
 
-  // Whether the host hands out its slot registry at all. Kaizian 4.0.3 stopped
-  // doing so for installed plugins: a third-party bar widget is given the
-  // capability-scoped `Ui/PluginBarApi` facade instead of the bar, and that
-  // facade publishes none of the symbols this file used to read — 0015 lists
-  // them. Asked
-  // as "is the property there", never as a version number, so a host that gives
-  // it back is used again without changing a line here.
+  // Whether the host hands out its slot registry. An installed plugin may get
+  // the capability-scoped `Ui/PluginBarApi` facade instead of the bar, and that
+  // facade publishes none of these symbols. Asked as "is the property there",
+  // never as a version.
   readonly property bool hostPublishesSlots: !!bar && bar.moduleSlots !== undefined
     && bar.moduleSlots !== null
 
-  // This bar surface's own root item, and the anchor for everything the fallback
-  // does. Quickshell's content item rather than Qt's `Window.contentItem`: both
-  // deliver pointer events — measured on the live bar, one at a time, because
-  // measured together only the upper one reports — but the Qt window is
+  // This bar surface's own root item, and the anchor for everything the
+  // fallback does. Quickshell's content item rather than Qt's
+  // `Window.contentItem`: both deliver pointer events, but the Qt window is
   // destroyed and rebuilt when a monitor moves, while this one is reparented and
-  // survives. See docs/decisions/0015.
+  // survives.
   readonly property var surfaceRoot: root.QsWindow ? root.QsWindow.contentItem : null
 
-  // A module slot, recognised by what it carries rather than by its type, which
+  // A module slot, recognized by what it carries rather than by its type, which
   // is a `component` inside Bar.qml and not nameable from here. All three are
   // required together: the section loader carries `region` alone, and a custom
   // command module carries `moduleName` alone, so either one on its own would
@@ -364,11 +320,9 @@ BarWidget {
     return out
   }
 
-  // The slots found by walking this surface. Deliberately the WHOLE surface and
-  // not this pocket's own row: a member in another section is hidden today, and
-  // the centre anchor is mounted beside the section loaders rather than inside
-  // one, so a walk over the row alone would silently stop hiding the first and
-  // stop refusing the second. 0015 has what the live bar measured.
+  // The slots found by walking this surface: the whole surface, not this
+  // pocket's own row, because a member may sit in another section and the center
+  // anchor is mounted beside the section loaders.
   //
   // Everything it finds is on this surface by construction — `children` is the
   // visual tree of one window — which is why the fallback needs no window
@@ -381,19 +335,12 @@ BarWidget {
     return true
   }
 
-  // The walk is a snapshot where `bar.moduleSlots` was a live array, and that
-  // difference is the whole of this function's reason to exist. The host
-  // replaced its array on every register and unregister, so every binding that
-  // read it re-ran; nothing re-runs a walk. Slots are created in layout order,
-  // so a pocket early in its section — every `left` pocket — completes before
-  // the slots after it exist and would find nothing at all.
-  //
-  // It also has to replace the array only when the set actually changed, which
-  // is the other half of matching the host. Assigning a fresh array on every
-  // call notifies every downstream binding whether or not anything moved, and
-  // `resolution` feeds `apply()`, which re-asserts state that feeds back here:
-  // measured as a binding loop on the tooltip — the one surface that exists to
-  // explain a pocket that cannot work, dark again, and for the second time.
+  // The walk is a snapshot where `bar.moduleSlots` was a live array, so this
+  // re-walks when the set can have changed: slots are created in layout order,
+  // so a pocket early in its section (every `left` pocket) finds nothing on its
+  // first walk. It replaces the array only when the set changed: a fresh array
+  // on every call notifies every binding downstream, and `resolution` feeds
+  // apply(), which feeds back here, a binding loop.
   function refreshWalk() {
     if (root.hostPublishesSlots) return
     var next = root.collectSlots(root.surfaceRoot, [])
@@ -421,7 +368,7 @@ BarWidget {
 
   onSettingsChanged: {
     refreshWalk()
-    // The host can inject the frozen copy again after it was taken over (0025).
+    // The host can inject the frozen copy again after it was taken over.
     if (root.ownSlot && root.settings === root.ownSlot.moduleSettings && !root.slotTracksEntry) {
       root.settingsChecked = false
       reconcileTimer.restart()
@@ -444,15 +391,10 @@ BarWidget {
     }
   }
 
-  // Every module slot this pocket may look at. On a host that publishes its
-  // registry this is exactly what it always was; on one that does not, it is the
-  // walk above.
-  //
-  // Guarded on the property and not on the bar, which is the lesson this
-  // property was already carrying: `bar ? bar.moduleSlots : []` guards a null
-  // bar and not a renamed one, and a host without it handed `slots.length` an
-  // undefined — five TypeErrors per evaluation, and the tooltip that exists to
-  // explain a broken pocket was itself the thing that went dark.
+  // Every module slot this pocket may look at: the host's registry where it
+  // publishes one, else the walk above. Guarded on the property, not on the
+  // bar: `bar ? bar.moduleSlots : []` guards a null bar and not a host without
+  // the property, where `slots.length` would read undefined.
   readonly property var barSlots: root.hostPublishesSlots ? bar.moduleSlots : root.walkedSlots
 
   function layoutIds(region) {
@@ -471,19 +413,17 @@ BarWidget {
   // screen it is on, and it may write its entry.
   readonly property bool persistsScreenState: root.screenKey !== "" && root.mayWriteMembers
 
-  // Pinned open on this screen. A per-screen setting, so it survives a restart
-  // and every rebuild, and it stays on the screen it was set on. The session
-  // pin is the old unwritten one, kept for a pocket that cannot persist one —
-  // a second Pocket entry, a host with no write left, a screen with no name
-  // yet — so the click still does what it says there. docs/decisions/0021.
+  // Pinned open on this screen: a per-screen setting, so it survives a restart
+  // and every rebuild. The session pin, which is not written, is for a pocket
+  // that cannot write one (a second Pocket entry, a screen with no name yet), so
+  // the click still does what it says there.
   property bool sessionPinned: false
   readonly property bool pinned: root.sessionPinned
     || (root.persistsScreenState && Model.onScreen(setting("pinned", ""), root.screenKey))
 
-  // Locked shut on this screen: the pointer no longer opens the pocket. A mode
-  // rather than a pointer aid, kept per screen like the pin. Read whether or
-  // not this pocket may write, as before: a lock set by hand still holds where
-  // the right click cannot lift it. See docs/decisions/0020 and 0021.
+  // Locked shut on this screen: the pointer no longer opens the pocket. Kept
+  // per screen like the pin, and read whether or not this pocket may write: a
+  // lock set by hand still holds where the right click cannot lift it.
   readonly property bool locked: Model.onScreen(setting("locked", ""), root.screenKey)
 
   // This screen switched on or off in a per-screen list, every other screen
@@ -545,19 +485,15 @@ BarWidget {
   }
 
   // A bar panel covers the whole screen with an input mask while it is open, so
-  // no hover reaches the bar at all during that time. Without this the pocket
-  // would fold up underneath the panel the user just opened from it.
+  // no hover reaches the bar then. Without this the pocket would fold up under
+  // the panel the user just opened from it.
   //
-  // A host that will not say WHOSE panel is open — the facade hands every popout
-  // this plugin does not own over as an anonymous `{ foreign: true }` — is asked
-  // the member instead: a member whose own widget keeps the host's panel
-  // contract (`open()`, `close()`, `opened`, the test Bar.qml's
-  // panelNavigationSlots() makes) and reports `opened`. A keybinding opens the
-  // focused screen's copy, and the resolution is this surface's slots, so only
-  // that screen's pocket opens. Without it a summoned member's panel hung from
-  // a hidden slot on every 4.0.3+ host, and the pocket stayed shut — measured,
-  // docs/decisions/0022. Asked only for the marker, so a host that hands over
-  // the object answers exactly as before.
+  // A host that will not say whose panel is open (the facade hands every popout
+  // this plugin does not own over as `{ foreign: true }`) is asked the member
+  // instead: a member whose widget keeps the host's panel contract (`open()`,
+  // `close()`, `opened`, the test Bar.qml's panelNavigationSlots() makes) and
+  // reports `opened`. A keybinding opens the focused screen's copy, and the
+  // resolution is this surface's slots, so only that screen's pocket opens.
   readonly property bool memberPanelOpen: {
     var active = bar ? bar.activePopout : null
     if (!active) return false
@@ -581,15 +517,11 @@ BarWidget {
   // from anyone else's, so any foreign popout holds the pocket.
   //
   // Holding on it is right: a panel opened from the pocket must not fold the
-  // pocket away underneath itself. Opening on it is not — `activePopout` is
-  // shell-wide, so every pocket on every monitor would fan out the moment
-  // anything anywhere opened a panel, and the README promises nothing opens by
-  // itself. Hence `expanded &&`, the same shape and the same reason as
-  // dragHoldsOpen below.
-  //
-  // Only where some member lacks the contract: a member that keeps it is
-  // answered exactly by memberPanelOpen above, and holding for it here as well
-  // kept a pocket open on one screen for a panel opened on another.
+  // pocket away under itself. Opening on it is not: `activePopout` is
+  // shell-wide, so every pocket on every monitor would fan out whenever anything
+  // opened a panel. Hence `expanded &&`, as in dragHoldsOpen below. Only where
+  // some member lacks the contract: one that keeps it is answered exactly by
+  // memberPanelOpen above.
   readonly property bool foreignPanelHold: {
     if (!root.expanded) return false
     var active = bar ? bar.activePopout : null
@@ -631,28 +563,24 @@ BarWidget {
 
   // ------------------------------------------------------- pointer overlay
 
-  // An invisible, non-painting item spanning this bar surface, carrying the two
-  // pointer handlers that answer what the host stopped answering: where the
-  // pointer is while it is NOT pressed (what the fold guard asks, see
-  // pointerOnRun()), and where it is WHILE another item holds the mouse grab
-  // (the drag the host described with `barDragTarget`).
+  // An invisible, non-painting item spanning this bar surface, carrying the two pointer
+  // handlers that answer what the host stopped answering: where the pointer is while it is NOT
+  // pressed (what the fold guard asks, see pointerOnRun()), and where it is WHILE another item
+  // holds the mouse grab (the drag the host described with `barDragTarget`).
   //
-  // Both halves are needed and neither substitutes for the other. Qt delivers
-  // hover only while no exclusive grabber exists — the same line sits in every
-  // release from 6.5 to 6.11, so it is a design and not a bug — and a
-  // PointHandler answers only while a point is pressed, resetting its position
-  // to (0,0) on release. A PointHandler that takes a PASSIVE grab keeps
-  // receiving every move and the release regardless of the foreign exclusive
-  // grab, which is what makes the drag readable at all.
+  // Both halves are needed and neither substitutes for the other. Qt delivers hover only while
+  // no exclusive grabber exists — the same line sits in every release from 6.5 to 6.11, so it
+  // is a design and not a bug — and a PointHandler answers only while a point is pressed,
+  // resetting its position to (0,0) on release. A PointHandler that takes a PASSIVE grab keeps
+  // receiving every move and the release regardless of the foreign exclusive grab, which is
+  // what makes the drag readable at all.
   //
-  // It has to hang here rather than on this widget: the passive grab is only
-  // available to an item hit at press time, before the slot's own MouseArea
-  // grabs, and in reverse paint order that means an item above the whole bar.
-  // Measured on the live bar: continuous positions throughout a drag, correct
-  // drag source, and no effect on the host's own gesture.
+  // It has to hang here rather than on this widget: the passive grab is only available to an
+  // item hit at press time, before the slot's own MouseArea grabs, and in reverse paint order
+  // that means an item above the whole bar.
   //
-  // Created only where the host has stopped publishing the drag, so a bar that
-  // still does gets no overlay at all and behaves exactly as before.
+  // Created only where the host has stopped publishing the drag, so a bar that still does gets
+  // no overlay at all and behaves exactly as before.
   property var overlay: null
 
   readonly property bool overlayWanted: !!bar && !("barDragSource" in bar)
@@ -667,37 +595,32 @@ BarWidget {
       objectName: root.overlayName
       z: 99999
 
-      // Owned by the one pocket instance that built it, and destroyed by that
-      // instance and no other. Every handler body below runs in the QML context
-      // of the instance that CREATED this item and dies with it. Shared between
-      // the instances of a surface, the overlay outlived its creator on the
-      // first rebuild, and from then on no press ever reached `pressed`: the
-      // gesture worked once per session. See docs/decisions/0017.
+      // Owned by the one pocket instance that built it, and destroyed by that instance and no
+      // other. Every handler body below runs in the QML context of the instance that CREATED
+      // this item and dies with it. Shared between the instances of a surface, the overlay
+      // outlived its creator on the first rebuild, and from then on no press ever reached
+      // `pressed`: the gesture worked once per session.
 
       property bool hovered: false
       property bool pressed: false
       property real sceneX: 0
       property real sceneY: 0
 
-      // Parented to the surface root and NOT to this item, which is the whole
-      // difference between a bar that still hovers and one that does not.
+      // Parented to the surface root and NOT to this item, which is the whole difference
+      // between a bar that still hovers and one that does not.
       //
       // Qt walks a hover down the children in reverse paint order, and
-      // `deliverHoverEventRecursive` breaks out of that loop as soon as any
-      // HoverHandler reports itself hovered — `blocking` only decides whether
-      // the walk stops entirely, not whether it skips the remaining SIBLINGS.
-      // This item sits above the whole bar by construction, so a handler here
-      // was visited first every time and the bar underneath never saw a hover
-      // at all: the mark stopped fanning out on pointer, and nothing in the
+      // `deliverHoverEventRecursive` breaks out of that loop as soon as any HoverHandler
+      // reports itself hovered — `blocking` only decides whether the walk stops entirely, not
+      // whether it skips the remaining SIBLINGS. This item sits above the whole bar by
+      // construction, so a handler here was visited first every time and the bar underneath
+      // never saw a hover at all: the mark stopped fanning out on pointer, and nothing in the
       // plugin could tell, because from the inside it simply never happened.
-      // Measured on the live bar, and the reason the earlier build appeared to
-      // work is that its overlay was never built.
       //
-      // The same function says where a handler may sit without doing that:
-      // "Don't propagate to siblings, only to ancestors". An ancestor is
-      // served after its children, so this sees every pointer on the surface
-      // and takes none of them away. It is also where the host puts its own
-      // bar hover — a HoverHandler on the bar's strip-filling loader.
+      // The same function says where a handler may sit without doing that: "Don't propagate to
+      // siblings, only to ancestors". An ancestor is served after its children, so this sees
+      // every pointer on the surface and takes none of them away. It is also where the host
+      // puts its own bar hover — a HoverHandler on the bar's strip-filling loader.
       HoverHandler {
         id: surfaceHover
         parent: glass.parent
@@ -710,36 +633,26 @@ BarWidget {
         }
       }
 
-      // For tests/qml/facade.qml, which has to reach the handler from outside to
-      // see that it goes with this item and that a surviving one stays armed.
       readonly property var hoverHandler: surfaceHover
 
-      // A bar rebuild destroys and recreates every item on this surface while a
-      // hover is in flight, and Qt's hover bookkeeping does not always survive
-      // it: measured on the live bar as `hovered` stuck true at a frozen
-      // position on the one surface the drop happened on, with no leave event
-      // ever arriving. A frozen position over the run would hold the pocket
-      // open for the rest of the session.
+      // A frozen position over the run would hold the pocket open for the rest of the session.
       //
-      // Re-arming is the reset: a disabled handler drops its hover, and an
-      // enabled one takes it again from the next pointer event. The cost is one
-      // stale `false` for a pointer that is resting on the bar and not moving,
-      // and it is a cost worth paying — while the pointer is on the pocket or on
-      // one of its members, `holdOpen` holds it open through their own hover.
+      // Re-arming is the reset: a disabled handler drops its hover, and an enabled one takes it
+      // again from the next pointer event. The cost is one stale `false` for a pointer that is
+      // resting on the bar and not moving, and it is a cost worth paying — while the pointer is
+      // on the pocket or on one of its members, `holdOpen` holds it open through their own
+      // hover.
       function rearmHover() {
         surfaceHover.enabled = false
         glass.hovered = false
         surfaceHover.enabled = true
       }
 
-      // The handler is declared here but reparented onto the surface root, and
-      // that moves its ownership with it: destroying this item does NOT destroy
-      // the handler. Measured — it is still there afterwards, and `destroy()`
-      // does not take it either, because `destroy()` only works on objects that
-      // were created dynamically. With one overlay per instance that would leave
-      // a live handler on the surface for every rebuild, so it is handed back
-      // before this item goes: switched off, and parented to this item again,
-      // which takes its ownership back with it. Measured: gone with the item.
+      // The handler is declared here but reparented onto the surface root, and that moves its
+      // ownership with it: destroying this item does NOT destroy the handler. With one overlay
+      // per instance that would leave a live handler on the surface for every rebuild, so it is
+      // handed back before this item goes: switched off, and parented to this item again, which
+      // takes its ownership back with it.
       function retire() {
         surfaceHover.enabled = false
         surfaceHover.parent = glass
@@ -776,18 +689,13 @@ BarWidget {
     root.overlay = glass
   }
 
-  // Inline, and only ever this instance's own overlay. Nothing adopts one any
-  // more, so there is no claim to wait for — and a Qt.callLater scheduled from
-  // an instance that is being destroyed is dropped without a word, which would
-  // leave the overlay on the surface for good.
+  // Inline, and only ever this instance's own overlay. Nothing adopts one any more, so there is
+  // no claim to wait for — and a Qt.callLater scheduled from an instance that is being
+  // destroyed is dropped without a word, which would leave the overlay on the surface for good.
   //
-  // Taken off the surface before it is destroyed, because destroy() is
-  // deferred: in that gap an item still in the window goes on being
-  // hit-tested, and its destructor would reach into the window. The bar takes
-  // its own items out of the window before deleting them — measured, an old
-  // pocket instance loses its window well before it is destroyed — and this
-  // does the same, so no rebuild adds a deferred delete of an item still
-  // attached to one. Why that matters is the open question in 0017.
+  // Taken off the surface before it is destroyed, because destroy() is deferred: in that gap an
+  // item still in the window goes on being hit-tested, and its destructor would reach into the
+  // window.
   function detachOverlay() {
     var glass = root.overlay
     root.overlay = null
@@ -823,41 +731,31 @@ BarWidget {
 
   // ----------------------------------------------------------------- drag
 
-  // The bar already owns widget drag-and-drop, and it publishes the three
-  // values it draws its own drop marker from: the slot being dragged, the slot
-  // the drop would land on, and which side of that slot the marker sits on.
-  // Reading those three is the whole of this feature. The pocket starts no
-  // drag, grabs no pointer, and never asks where the cursor is — so what it
+  // The bar already owns widget drag-and-drop, and it publishes the three values it draws its
+  // own drop marker from: the slot being dragged, the slot the drop would land on, and which
+  // side of that slot the marker sits on. Reading those three is the whole of this feature. The
+  // pocket starts no drag, grabs no pointer, and never asks where the cursor is — so what it
   // decides and what the user is looking at cannot disagree.
   //
-  // Pointer coordinates were the obvious alternative and are the wrong tool:
-  // Qt delivers no hover at all under a mouse grab, scene coordinates are per
-  // window, and a bar surface exists per monitor. Object identity has none of
-  // those problems.
-  // `barDragSource` is guarded on the property for the same reason `barSlots`
-  // is, and it was the last one that needed it. Not because anything throws:
-  // because `dragHoldsOpen` below asks `dragSource !== null`, and an undefined
-  // is not null. A host that renamed this symbol made that term true the first
-  // time the pocket opened, `holdOpen` latched, and the fold timer returned
-  // early on every tick for the rest of the session — the pocket stayed fanned
-  // out with no way to close it. Measured against a bar publishing everything
-  // else: `dragHoldsOpen` and `holdOpen` both true with no drag in existence.
+  // Pointer coordinates were the obvious alternative and are the wrong tool: Qt delivers no
+  // hover at all under a mouse grab, scene coordinates are per window, and a bar surface exists
+  // per monitor. Object identity has none of those problems. `barDragSource` is guarded on the
+  // property for the same reason `barSlots` is, and it was the last one that needed it. Not
+  // because anything throws: because `dragHoldsOpen` below asks `dragSource !== null`, and an
+  // undefined is not null. A host that renamed this symbol made that term true the first time
+  // the pocket opened, `holdOpen` latched, and the fold timer returned early on every tick for
+  // the rest of the session — the pocket stayed fanned out with no way to close it.
   //
-  // The remaining three drag reads need no guard and are left alone, which is
-  // checkable rather than assumed: `barDragTarget` is only ever read through
-  // `!!` or an identity test against a slot, and `barDragAfter` through
-  // `=== true`, so an undefined cannot survive either; `barDragTargetGeometry`
-  // is read only inside steerDrop(), behind an `in` check.
+  // The remaining three drag reads need no guard and are left alone, which is checkable rather
+  // than assumed: `barDragTarget` is only ever read through `!!` or an identity test against a
+  // slot, and `barDragAfter` through `=== true`, so an undefined cannot survive either;
+  // `barDragTargetGeometry` is read only inside steerDrop(), behind an `in` check.
   readonly property bool hostPublishesDrag: !!bar && ("barDragSource" in bar)
 
-  // The dragged slot, read off the slots themselves. Every ModuleSlot mirrors
-  // the host's answer as its own `dragSource`, so the surface still carries it
-  // even when the facade does not — and only the surface the drag is ON carries
-  // it, which is why exactly one pocket ever acts on a gesture. That is a
-  // per-instance input into a rule 0004 asked to keep free of them; it is safe
-  // for the reason 0004 gives for `targetIsSelf`, because the instance that is
-  // not being aimed at falls through to doing nothing rather than to acting on
-  // a conclusion the others did not reach. See docs/decisions/0015.
+  // The dragged slot, read off the slots themselves. Every ModuleSlot mirrors the host's answer
+  // as its own `dragSource`, so the surface still carries it even when the facade does not —
+  // and only the surface the drag is ON carries it, which is why exactly one pocket ever acts
+  // on a gesture.
   readonly property var walkedDragSource: {
     var slots = root.barSlots
     for (var i = 0; i < slots.length; i++) {
@@ -866,16 +764,12 @@ BarWidget {
     return null
   }
 
-  // Where the bar would draw its insertion line, computed here because the
-  // facade no longer says. The pointer comes from the overlay — hover is dead
-  // under the host's grab, a passive grab is not — and the geometry from the
-  // slots, which this surface can still see. Everything else about the gesture,
-  // including every rule in 0004, 0008 and 0009, is unchanged and reads these
-  // two values exactly as it read the host's.
+  // Where the bar would draw its insertion line, computed here because the facade no longer
+  // says. The pointer comes from the overlay — hover is dead under the host's grab, a passive
+  // grab is not — and the geometry from the slots, which this surface can still see.
   //
-  // Walked in `barSlots` order and not sorted: the host breaks a tie by keeping
-  // the first candidate it walked, and adjacent slots sit flush, so the order is
-  // part of the answer.
+  // Walked in `barSlots` order and not sorted: the host breaks a tie by keeping the first
+  // candidate it walked, and adjacent slots sit flush, so the order is part of the answer.
   readonly property var localDrop: {
     if (root.hostPublishesDrag) return null
     var glass = root.overlay
@@ -934,23 +828,19 @@ BarWidget {
   readonly property string dragSourceId: dragSource ? canonical(dragSource.moduleName) : ""
   readonly property string dragTargetId: dragTarget ? canonical(dragTarget.moduleName) : ""
 
-  // What this pocket held when the drag began, and what the whole gesture is
-  // decided against.
+  // What this pocket held when the drag began, and what the whole gesture is decided against.
   //
-  // Deliberately not the live list. A members-only write is an inline settings
-  // change, so the host patches it into EVERY instance's `settings` — including
-  // the instances whose falling edge has not run yet, because `clearBarDrag()`
-  // nulls `barDragSource` in one statement and the entire cascade, this
-  // pocket's write included, happens inside it. The instance the drag is aimed
-  // at then recomputes with the member already stripped while its own slot is
-  // still the drop target, and `dropDecision()` reads that as a widget arriving
-  // from outside: the gesture that has just taken a widget out puts it straight
-  // back, within the same handful of milliseconds. It needs a second instance to
-  // happen at all, which is why a single-window harness never saw it. Both write
-  // recordings and their timings are in docs/decisions/0009.
+  // Deliberately not the live list. A members-only write is an inline settings change, so the
+  // host patches it into EVERY instance's `settings` — including the instances whose falling
+  // edge has not run yet, because `clearBarDrag()` nulls `barDragSource` in one statement and
+  // the entire cascade, this pocket's write included, happens inside it. The instance the drag
+  // is aimed at then recomputes with the member already stripped while its own slot is still
+  // the drop target, and `dropDecision()` reads that as a widget arriving from outside: the
+  // gesture that has just taken a widget out puts it straight back, within the same handful of
+  // milliseconds.
   //
-  // Copied rather than referenced, so that the snapshot does not rest on
-  // Model.parseMembers() returning a fresh array on every evaluation.
+  // Copied rather than referenced, so that the snapshot does not rest on Model.parseMembers()
+  // returning a fresh array on every evaluation.
   property var dragMembers: []
 
   // Read by the drop decision and by nothing else. What the pocket holds NOW —
@@ -959,38 +849,35 @@ BarWidget {
   // would make the tooltip contradict the widgets beside it.
   readonly property var gestureMembers: root.dragSeen ? root.dragMembers : root.memberIds
 
-  // The gap the bar is drawing its line in, answered from ids rather than from
-  // this instance's own resolved slots. `resolution` is filtered to one window,
-  // and the bar is built once per monitor — reading it here made the instance
-  // the drag was NOT on see every member as a stranger and eject it.
+  // The gap the bar is drawing its line in, answered from ids rather than from this instance's
+  // own resolved slots. `resolution` is filtered to one window, and the bar is built once per
+  // monitor — reading it here made the instance the drag was NOT on see every member as a
+  // stranger and eject it.
   //
-  // The last two arguments are what narrows "a member" to "a member of the
-  // run": without them the rule cannot tell which side of the mark the group
-  // is on, and a member the user has put on the far side reads as the group on
-  // both of its own sides — which is the way out of the pocket closing behind
-  // it. See docs/decisions/0016.
+  // The last two arguments are what narrows "a member" to "a member of the run": without them
+  // the rule cannot tell which side of the mark the group is on, and a member the user has put
+  // on the far side reads as the group on both of its own sides — which is the way out of the
+  // pocket closing behind it.
   readonly property bool dropGapTouchesMember: Model.gapTouchesMember(
     root.layoutIds(root.ownRegion), root.gestureMembers, root.dragTargetId, root.dragAfter,
     root.moduleName, root.membersLeadFromEnd)
 
   // The slot the bar names when it draws its line against the mark's NEAR edge.
   //
-  // Module slots sit flush against one another — Bar.qml lays them out in a
-  // `Row` with `spacing: 0` — so that edge is at exactly the same distance from
-  // two candidates, and `BarModel.nearestDropTarget()` breaks the tie by
-  // keeping the first one it walked. `moduleSlots` is appended in slot creation
-  // order, which is layout order, so the pocket loses the tie at its near edge
-  // to whatever is drawn before it and wins the one at its far edge. Measured
-  // across the whole neighbourhood in docs/decisions/0008.
+  // Module slots sit flush against one another — Bar.qml lays them out in a `Row` with
+  // `spacing: 0` — so that edge is at exactly the same distance from two candidates, and
+  // `BarModel.nearestDropTarget()` breaks the tie by keeping the first one it walked.
+  // `moduleSlots` is appended in slot creation order, which is layout order, so the pocket
+  // loses the tie at its near edge to whatever is drawn before it and wins the one at its far
+  // edge.
   //
-  // Walked in layout order rather than in `moduleSlots` order, because the two
-  // agree everywhere except for the second copy the bar builds of every centre
-  // widget when `centerAnchor` is set, whose registration order is its own.
+  // Walked in layout order rather than in `moduleSlots` order, because the two agree everywhere
+  // except for the second copy the bar builds of every center widget when `centerAnchor` is
+  // set, whose registration order is its own.
   //
-  // Reading `slot.visible` here is not the loop 0002 refused. That one read it
-  // inside the binding that writes it; nothing downstream of this one writes
-  // `visible` — it reaches the drop decision, the mark's colour and the
-  // steering, and stops there.
+  // That one read it inside the binding that writes it; nothing downstream of this one writes
+  // `visible` — it reaches the drop decision, the mark's color and the steering, and stops
+  // there.
   readonly property var slotBeforeSelf: {
     var ids = root.layoutIds(root.ownRegion)
     var slots = root.barSlots
@@ -999,7 +886,7 @@ BarWidget {
     // A slot answers for one layout entry and then steps aside. The host lets
     // some widgets be added twice — a spacer, the indicators — and taking the
     // first slot carrying the id every time would answer with the earlier copy
-    // for both of them: the mark's real neighbour would go unrecognised while
+    // for both of them: the mark's real neighbor would go unrecognized while
     // a gap further out armed the pocket instead. Slots are created in layout
     // order, so consuming them in that order pairs the nth entry with the nth
     // slot.
@@ -1031,36 +918,29 @@ BarWidget {
     return last
   }
 
-  // Aiming at the mark means aiming at either of its two edges. The far one the
-  // bar names by this slot; the near one it names by the widget drawn before
-  // it, with the marker on that widget's far side — the same gap under its
-  // other name. Without the second term the near half of the mark never armed
-  // at all, which is what made the README's "from either side" untrue for half
-  // the icon while 0002 believed it had settled the question.
+  // Aiming at the mark means aiming at either of its two edges. The far one the bar names by
+  // this slot; the near one it names by the widget drawn before it, with the marker on that
+  // widget's far side — the same gap under its other name.
   //
-  // Both terms are object identity against slots this instance can see, so the
-  // instance that is not being aimed at still falls through to doing nothing.
-  // That is the property 0004 asks the `add` branch to keep, and the reason the
-  // steering below may still be hung on the narrower of the two.
+  // Both terms are object identity against slots this instance can see, so the instance that is
+  // not being aimed at still falls through to doing nothing.
   readonly property bool aimsAtSelf: !!root.dragTarget
     && (root.dragTarget === root.ownSlot
         || (root.dragAfter && root.dragTarget === root.slotBeforeSelf))
 
-  // Aiming at the gap the members occupy, which on a host that cannot be
-  // steered is the only gap a widget may join from.
+  // Aiming at the gap the members occupy, which on a host that cannot be steered is the only
+  // gap a widget may join from.
   //
-  // With steering, "from either side" is honest: a far-side arrival is placed
-  // against the pocket, and where the override does not apply the standing
-  // invariant pulls it back. Neither is available once the host refuses a write
-  // to another widget's entry — so a far-side release would leave the widget on
-  // the far side for good, splitting the run around the mark and, worse, making
-  // "drag a member past the mark to take it out" stop working there, because the
-  // gap past the mark would then have a member against it.
+  // With steering, "from either side" is honest: a far-side arrival is placed against the
+  // pocket, and where the override does not apply the standing invariant pulls it back. Neither
+  // is available once the host refuses a write to another widget's entry — so a far-side
+  // release would leave the widget on the far side for good, splitting the run around the mark
+  // and, worse, making "drag a member past the mark to take it out" stop working there, because
+  // the gap past the mark would then have a member against it.
   //
-  // Refusing that release is the smaller loss, and it is not a silent one: this
-  // is the same predicate that lights the mark, so the far half simply does not
-  // light and the answer is visible before the button comes up. See
-  // docs/decisions/0015; docs/decisions/0002 gains the amendment.
+  // Refusing that release is the smaller loss, and it is not a silent one: this is the same
+  // predicate that lights the mark, so the far half simply does not light and the answer is
+  // visible before the button comes up.
   readonly property bool aimsAtNearSide: {
     if (!root.dragTarget) return false
     var atSelf = root.dragTarget === root.ownSlot
@@ -1090,11 +970,8 @@ BarWidget {
   // thing the light is not allowed to do.
   readonly property bool dropArmed: dropIntent === "add" && mayWriteMembers
 
-  // Lit while a release would let a member go. Unlike the add above, this
-  // answer is taken from ids alone (0004), so every screen's pocket reaches it
-  // in the same instant — the light has to ask separately whether the drag is
-  // on this surface. The resolved member slots are already filtered to it, so
-  // asking them costs no further reading of the host.
+  // Lit while a release would let a member go. The resolved member slots are already filtered
+  // to it, so asking them costs no further reading of the host.
   readonly property bool dropReleases: dropIntent === "remove" && mayWriteMembers
     && root.resolution.slots.indexOf(root.dragSource) !== -1
 
@@ -1104,19 +981,14 @@ BarWidget {
   property string pendingId: ""
   property bool dragSeen: false
 
-  // From Kaizian 4.5.0 on, Bar.qml no longer clears the drag in its release
-  // handler: the released widget's ghost glides to where it lands, and only
-  // then is the drag cleared (Bar.qml::settleBarDrag; 0026 has the length).
-  // The overlay sees the button come up at the start of that glide, the drop
-  // target goes with it, and an intent recomputed then reads "no target,
-  // nothing to do" — every drop came to nothing, and the host moved the widget
-  // all the same.
+  // The overlay sees the button come up at the start of that glide, the drop target goes with
+  // it, and an intent recomputed then reads "no target, nothing to do" — every drop came to
+  // nothing, and the host moved the widget all the same.
   //
-  // So on the overlay's path the intent is taken only while the button is
-  // down, and sealed the moment it comes up during a drag: a new press during
-  // the glide (which is what makes the host finish it) must not re-aim a drop
-  // already released. The seal is lifted when the drag ends. A host that
-  // publishes the drag itself answers until it clears it, as before.
+  // So on the overlay's path the intent is taken only while the button is down, and sealed the
+  // moment it comes up during a drag: a new press during the glide (which is what makes the
+  // host finish it) must not re-aim a drop already released. The seal is lifted when the drag
+  // ends. A host that publishes the drag itself answers until it clears it, as before.
   property bool intentSealed: false
 
   readonly property bool overlayPressed: !!root.overlay && root.overlay.pressed === true
@@ -1135,13 +1007,10 @@ BarWidget {
     root.pendingId = root.dragSourceId
   }
 
-  // The mark stays with its run. The bar moves only the entry that is dragged,
-  // so a mark dragged away leaves its members where they were, fanning out
-  // apart from it, and a mark dropped between them splits the run. Neither can
-  // be repaired afterwards: from 4.0.3 on the host lets a plugin write no other
-  // widget's entry. So the drag is refused instead, while a member stands
-  // against the mark; a mark already apart from its members, or an empty one,
-  // still moves. docs/decisions/0024.
+  // The mark stays with its run. The bar moves only the entry that is dragged, so a mark
+  // dragged away leaves its members where they were, fanning out apart from it, and a mark
+  // dropped between them splits the run. Neither can be repaired afterwards: the host lets a
+  // plugin write no other widget's entry.
   readonly property bool draggingSelf: !!root.dragSource && root.dragSource === root.ownSlot
 
   onDraggingSelfChanged: {
@@ -1219,13 +1088,11 @@ BarWidget {
 
   // ------------------------------------------------- removed off the bar
 
-  // A member the host has announced it is removing, and how many entries
-  // carried its id when it did. The host writes the removal only once the
-  // widget's poof has played (Bar.qml::poofTimer, commitBarRemoval), and it can
-  // fail to: the layout may have changed under it, or the shell gone away. So
-  // the member is forgotten when one of its entries has actually left the
-  // layout, and the announcement lapses after `removalPatience` without one.
-  // An entry that leaves later is not this gesture's doing. docs/decisions/0027.
+  // A member the host has announced it is removing, and how many entries carried its id when it
+  // did. The host writes the removal only once the widget's poof has played
+  // (Bar.qml::poofTimer, commitBarRemoval), and it can fail to: the layout may have changed
+  // under it, or the shell gone away. So the member is forgotten when one of its entries has
+  // actually left the layout, and the announcement lapses after `removalPatience` without one.
   property string removalId: ""
   property int removalCount: 0
   property int removalPatience: 3000
@@ -1280,17 +1147,15 @@ BarWidget {
 
   // -------------------------------------------------------- drop steering
 
-  // Left to itself, the bar places a widget where its own drop marker said, so
-  // one aimed at the pocket from the far side lands on the far side and the
-  // invariant below has to move it back — a second layout write, and therefore
-  // a second full rebuild of every widget on every monitor. Told where the
-  // widget belongs while the drag is still running, the bar places it correctly
-  // the first time and the invariant finds nothing to do.
+  // Left to itself, the bar places a widget where its own drop marker said, so one aimed at the
+  // pocket from the far side lands on the far side and the invariant below has to move it back
+  // — a second layout write, and therefore a second full rebuild of every widget on every
+  // monitor. Told where the widget belongs while the drag is still running, the bar places it
+  // correctly the first time and the invariant finds nothing to do.
   //
-  // Everything here is optional by construction. A missing property or a
-  // renamed dropMarkerRect() makes the override stop applying, and the
-  // invariant still produces the correct layout — one rebuild slower. That is
-  // why the invariant was not replaced by this. See docs/decisions/0003.
+  // Everything here is optional by construction. A missing property or a renamed
+  // dropMarkerRect() makes the override stop applying, and the invariant still produces the
+  // correct layout — one rebuild slower. That is why the invariant was not replaced by this.
 
   readonly property var steerAfter: Model.steerDropAfter({
     intent: root.dropIntent,
@@ -1304,26 +1169,19 @@ BarWidget {
   // Qt delivers those synchronously.
   property bool steering: false
 
-  // Listened to, rather than sampled into a property of this widget's own. A
-  // property that reads these two values with a handler that writes them back
-  // is a cycle through that property's own binding: Qt finds its update()
-  // re-entered, prints "Binding loop detected" and SKIPS the re-evaluation, so
-  // the flag above was never even reached. The near miss is measured too:
-  // hanging the handlers on the mirror properties this file already has
-  // (`dragAfter`) loops in exactly the same way, because any binding that
-  // transitively depends on what its handler writes does. docs/decisions/0006
-  // has the engine version and the counts.
+  // Listened to, rather than sampled into a property of this widget's own. A property that
+  // reads these two values with a handler that writes them back is a cycle through that
+  // property's own binding: Qt finds its update() re-entered, prints "Binding loop detected"
+  // and SKIPS the re-evaluation, so the flag above was never even reached.
   //
-  // Both signals call the same function and that function re-asserts BOTH
-  // values, so a change to either fixes both. Bar.qml writes them one after the
-  // other on every pointer move, and reacting to only one would make the
-  // outcome depend on which it writes last: reverse those two assignments and
-  // the bar would draw its insertion line on one side of the pocket while
-  // placing the widget on the other. A marker that lies is worse than no
-  // override at all.
+  // Both signals call the same function and that function re-asserts BOTH values, so a change
+  // to either fixes both. Bar.qml writes them one after the other on every pointer move, and
+  // reacting to only one would make the outcome depend on which it writes last: reverse those
+  // two assignments and the bar would draw its insertion line on one side of the pocket while
+  // placing the widget on the other. A marker that lies is worse than no override at all.
   //
-  // ignoreUnknownSignals is what keeps this host access optional like every
-  // other one here: a custom bar that publishes neither property gets silence.
+  // ignoreUnknownSignals is what keeps this host access optional like every other one here: a
+  // custom bar that publishes neither property gets silence.
   Connections {
     target: root.bar
     ignoreUnknownSignals: true
@@ -1349,16 +1207,12 @@ BarWidget {
     // widget is not going to.
     if (bar.barDragAfter === want && Model.sameMarkerRect(bar.barDragTargetGeometry, rect)) return
 
-    // Guarded so a host that turned one of these readonly cannot leave the flag
-    // latched and the override off for the rest of the session. Both values are
-    // applied or neither: the write that decides the placement goes first, so a
-    // refusal there applies nothing at all, and a refusal on the geometry is
-    // rolled back. Leaving that one half-written is the one outcome this
-    // override must never produce — measured against a host with a readonly
-    // geometry, it placed the widget against the pocket while the bar kept
-    // drawing its line on the far side. The invariant below carries the result
-    // either way. `finally` would say this more directly, but Qt 5's qmlformat
-    // segfaults on it, and that is the parser named in the README.
+    // Guarded so a host that turned one of these readonly cannot leave the flag latched and the
+    // override off for the rest of the session. Both values are applied or neither: the write
+    // that decides the placement goes first, so a refusal there applies nothing at all, and a
+    // refusal on the geometry is rolled back. The invariant below carries the result either
+    // way. `finally` would say this more directly, but Qt 5's qmlformat segfaults on it, and
+    // that is the parser named in the README.
     root.steering = true
     var hostAfter = bar.barDragAfter
     try {
@@ -1404,12 +1258,12 @@ BarWidget {
 
   // The one place `members` is written, whichever way the host allows.
   //
-  // Preferred is the host's own mutator over the whole config, which is what
-  // this plugin has always used and what keeps a hand-written entry — a bare id
-  // string — working, because setMembersOnEntry() converts it in place.
+  // Preferred is the host's own mutator over the whole config, which keeps a
+  // hand-written entry (a bare id string) working: setMembersOnEntry() converts
+  // it in place.
   //
-  // The fallback is the single write an installed plugin still has in Kaizian
-  // 4.0.3: an inline update of its OWN entry. It rebuilds the entry from what it
+  // The fallback is the one write an installed plugin may have: an inline
+  // update of its own entry. It rebuilds the entry from what it
   // is handed, so it is handed the whole entry (see Model.mergedEntrySettings).
   // It cannot match a bare id string, so a hand-written entry of that shape has
   // no write path left there at all — the tooltip is what says so.
@@ -1439,18 +1293,14 @@ BarWidget {
     }
 
     if (typeof bar.shell.updateEntryInline !== "function") return false
-    // The injected `settings` and not the layout snapshot: the snapshot goes
-    // stale on an inline-only config change (#16, docs/decisions/0019).
     var next = root.settings
     for (var k = 0; k < keys.length; k++)
       next = Model.mergedEntrySettings(next, keys[k], changes[keys[k]])
 
-    // The one key `settings` is known to hold stale: after a reorder the host
-    // can hand a running pocket its old `members` back (docs/decisions/0018).
-    // Carried as it stands, a write of any other key would put that old order
-    // back into shell.json, and the order repair would not see it — the value
-    // it compares does not change. So it goes out in layout order, which is
-    // exactly what repairMemberOrder() would write, under the same guard.
+    // Carried as it stands, a write of any other key would put that old order back into
+    // shell.json, and the order repair would not see it — the value it compares does not
+    // change. So it goes out in layout order, which is exactly what repairMemberOrder() would
+    // write, under the same guard.
     if (keys.indexOf("members") === -1 && root.membersMisordered) {
       var raw = root.setting("members", "")
       next.members = Model.membersValue(
@@ -1554,25 +1404,22 @@ BarWidget {
 
   // ---------------------------------------------------- member order repair
 
-  // The member list is kept in the order the widgets physically sit in, and
-  // reordering a member inside the run is the one way that order changes
-  // without this pocket writing anything — the bar moves the widget, and
-  // membership does not change, so no gesture of ours runs. The same standing
-  // invariant shape as the placement repair above, and separate from it
-  // because it is a different mistake and a much cheaper one: `members` is an
-  // inline settings change, which the bar patches into the running widgets
-  // instead of rebuilding them. See docs/decisions/0002 for what each costs.
+  // The member list is kept in the order the widgets physically sit in, and reordering a member
+  // inside the run is the one way that order changes without this pocket writing anything — the
+  // bar moves the widget, and membership does not change, so no gesture of ours runs. The same
+  // standing invariant shape as the placement repair above, and separate from it because it is
+  // a different mistake and a much cheaper one: `members` is an inline settings change, which
+  // the bar patches into the running widgets instead of rebuilding them.
   //
-  // It converges for the same reason: ordering by the layout is idempotent,
-  // and nothing puts the list back out of order.
+  // It converges for the same reason: ordering by the layout is idempotent, and nothing puts
+  // the list back out of order.
   //
-  // It writes back what toList() produced, so it must not run over a list
-  // toList() cannot reproduce. A hand-written entry with spaces in it comes
-  // back split, and joined again it is no longer what the user wrote — a typo
-  // would be silently rewritten into several ids, one of them possibly a
-  // duplicate. An id the parser rejects is exactly that marker, and the
-  // tooltip is already asking the user to fix it. Every gesture that writes
-  // has the same lossy step, but a gesture is asked for; this is not.
+  // It writes back what toList() produced, so it must not run over a list toList() cannot
+  // reproduce. A hand-written entry with spaces in it comes back split, and joined again it is
+  // no longer what the user wrote — a typo would be silently rewritten into several ids, one of
+  // them possibly a duplicate. An id the parser rejects is exactly that marker, and the tooltip
+  // is already asking the user to fix it. Every gesture that writes has the same lossy step,
+  // but a gesture is asked for; this is not.
   readonly property bool membersMisordered: root.rejectedIds.length === 0
     && !Model.membersInLayoutOrder(
       Model.toList(root.setting("members", "")), root.layoutIds(root.ownRegion))
@@ -1611,7 +1458,7 @@ BarWidget {
   }
 
   // Which end of the member list sits against the pocket. In the right section
-  // the members precede it, so the last one is its neighbour and should lead
+  // the members precede it, so the last one is its neighbor and should lead
   // the cascade; in the left section the first one does.
   readonly property bool membersLeadFromEnd: ownRegion !== "left"
 
@@ -1622,14 +1469,12 @@ BarWidget {
 
   onRevealProgressChanged: applyReveal()
 
-  // Each driven slot's place in the cascade, counted along the bar rather than
-  // along `members`. The list this instance holds can lag the bar after a
-  // reorder, and counting along it made the moved widget fan out alone, at the
-  // place it had left. Model.cascadeRanks() owns the rule; docs/decisions/0018
-  // the measurement.
+  // Each driven slot's place in the cascade, counted along the bar rather than along `members`.
+  // The list this instance holds can lag the bar after a reorder, and counting along it made
+  // the moved widget fan out alone, at the place it had left.
   //
-  // Reads `driven`, the slots' own names and the layout, and nothing that
-  // applyReveal() writes, so it cannot feed back into the reveal it steers.
+  // Reads `driven`, the slots' own names and the layout, and nothing that applyReveal() writes,
+  // so it cannot feed back into the reveal it steers.
   readonly property var revealRanks: {
     var list = root.driven
     var names = []
@@ -1666,19 +1511,15 @@ BarWidget {
 
   function setSlotVisible(slot, value) { setSlotProperty(slot, "visible", value) }
 
-  // The bar's Row (Column when vertical) moves a slot's neighbours by the
-  // slot's extent along it alone, so that extent rides the member's share of
-  // the reveal and the neighbours slide with the fade. Clipped while it is
-  // shorter than what it paints. Fully out, the host's own sizing goes back, so
-  // a widget whose label changes while the pocket is open still sizes itself.
+  // The bar's Row (Column when vertical) moves a slot's neighbors by the slot's extent along
+  // it alone, so that extent rides the member's share of the reveal and the neighbors slide
+  // with the fade. Clipped while it is shorter than what it paints. Fully out, the host's own
+  // sizing goes back, so a widget whose label changes while the pocket is open still sizes
+  // itself.
   //
-  // A section that is a layout -- a GridLayout from Kaizian 4.5.0 on
-  // (Bar.qml::ModuleList) -- does not read `width`: it sizes the slot from the
-  // slot's `Layout.preferredWidth`, which the host binds to the full size, and
-  // overrules a written width on its next pass. The pocket caps that size
-  // instead, through the slot's `Layout.maximumWidth`: a layout clamps a
-  // preferred size into [minimum, maximum], so the host's own binding stays
-  // untouched and the neighbours slide. docs/decisions/0027.
+  // A section that is a layout -- a GridLayout from Kaizian 4.5.0 on (Bar.qml::ModuleList) --
+  // does not read `width`: it sizes the slot from the slot's `Layout.preferredWidth`, which the
+  // host binds to the full size, and overrules a written width on its next pass.
   function setSlotExtent(slot, fraction) {
     if (fraction >= 1) {
       root.restoreSlotExtent(slot)
@@ -1695,14 +1536,10 @@ BarWidget {
     root.setSlotProperty(slot, root.vertical ? "height" : "width", extent)
   }
 
-  // A reset, not a binding: `undefined` hands the size back to the slot, which
-  // then follows its implicit size natively, in nobody's context. A binding made
-  // here would belong to this instance and stop with it, and a hot reload would
-  // leave a released member frozen at the width it had at that moment
-  // (docs/decisions/0023). Both axes, because resetting one that was never
-  // driven changes nothing. In a layout the reset is -1, which Qt documents as
-  // "back to the implicit maximum": no limit, for an item that is not itself a
-  // layout.
+  // A reset, not a binding: `undefined` hands the size back to the slot, which then follows its
+  // implicit size natively, in nobody's context. Both axes, because resetting one that was
+  // never driven changes nothing. In a layout the reset is -1, which Qt documents as "back to
+  // the implicit maximum": no limit, for an item that is not itself a layout.
   function restoreSlotExtent(slot) {
     if (!root.isSizedSlot(slot)) return
     if (root.layoutSized(slot)) {
@@ -1719,8 +1556,6 @@ BarWidget {
     try { slot.Layout[name] = value } catch (e) { }
   }
 
-  // Every Item has an implicit size; only the QtObject stand-ins in tests/qml
-  // do not, and they have no extent to drive.
   function isSizedSlot(slot) { return !!slot && "implicitWidth" in slot }
 
   // Whether a Qt Quick layout sizes this slot, rather than a Row or a Column
@@ -1780,18 +1615,15 @@ BarWidget {
   // and holdOpen would then never *change* — it was already true when this
   // instance was born.
   Component.onCompleted: {
-    // A binding's first value raises no change signal, so the latch takes it
-    // here — before holdOpen is asked, because a persisted pin is part of it.
-    // On Kaizian 4.0.4 the window arrives after this and the handler above
-    // takes it instead (measured, 0021); this covers a host that builds the
-    // widget inside its window.
+    // A binding's first value raises no change signal, so the latch takes it here — before
+    // holdOpen is asked, because a persisted pin is part of it.
     screenKey = Model.screenKeyAfter(screenKey, liveScreenKey)
     // Before anything reads `barSlots`: on a host that does not publish its
     // registry the walk IS the registry, and an empty one resolves nothing.
     root.attachOverlay()
     root.refreshWalk()
     // Slots are built in layout order, so a pocket early in its section has
-    // neighbours that do not exist yet. callLater catches the rest of this
+    // neighbors that do not exist yet. callLater catches the rest of this
     // build; the timer catches a build that outlives it.
     Qt.callLater(root.refreshWalk)
     settle.restart()
@@ -1840,22 +1672,14 @@ BarWidget {
 
   onLockedChanged: foldIfLocked()
 
-  // The pocket folds as soon as the pointer has left the run — the mark and
-  // its members — wherever on the bar it went (docs/decisions/0026).
+  // The run is asked by where the pointer is, not only by which slot reports a hover, because
+  // Qt hovers on motion. In the center sections opening the pocket slides the mark away from
+  // the pointer that opened it, and the member that slides under that still pointer reports
+  // nothing. Where the pointer is comes from the overlay's surface hover; across the whole
+  // strip, so the slivers above and below a widget shorter than the bar count as the run.
   //
-  // The run is asked by where the pointer is, not only by which slot reports a
-  // hover, because Qt hovers on motion. In the centre sections opening the
-  // pocket slides the mark away from the pointer that opened it, and the
-  // member that slides under that still pointer reports nothing. Asked by
-  // hover alone, the pocket folded there, the mark slid back under the
-  // pointer, and it opened and folded for as long as the pointer rested on it
-  // — measured on the live bar. Where the pointer is comes from the overlay's
-  // surface hover; across the whole strip, so the slivers above and below a
-  // widget shorter than the bar count as the run.
-  //
-  // A host that publishes its drag builds no overlay, and publishes its bar
-  // hover as well: there the pocket waits for the pointer to leave the bar, as
-  // it always did.
+  // A host that publishes its drag builds no overlay, and publishes its bar hover as well:
+  // there the pocket waits for the pointer to leave the bar, as it always did.
   function pointerOnRun() {
     var glass = root.overlay
     if (!glass) return !!bar && ("barHovered" in bar) && bar.barHovered === true
@@ -1936,9 +1760,9 @@ BarWidget {
     // the light a drag answers with would weaken the one answer it gives before
     // the button comes up, and a pinned pocket is open, not shut.
     dimmed: root.locked && !root.pinned && !root.dropArmed && !root.dropReleases
-    // Two answers, two colours, because they are opposite answers and the
-    // difference is the whole gesture: taking a widget in keeps the colour the
-    // bar gives an active widget, letting a member go borrows the colour
+    // Two answers, two colors, because they are opposite answers and the
+    // difference is the whole gesture: taking a widget in keeps the color the
+    // bar gives an active widget, letting a member go borrows the color
     // Bar.qml paints its own insertion line in — the line the user is looking
     // at while the pocket decides. A theme whose accent is its bar text reads
     // that state as unlit, which is the state it replaced.
@@ -1949,17 +1773,14 @@ BarWidget {
     activeColor: root.dropReleases
       ? Commons.Color.accent
       : (root.bar && ("urgent" in root.bar) ? root.bar.urgent : Commons.Color.urgent)
-    // Deliberately not the stock tray's chevron: the tray sits in the same
-    // section doing a visually similar thing, and two identical glyphs side by
-    // side are two things a user cannot tell apart. Dots read as "there is more
-    // here", and turning them upright rides the same scalar as everything else,
-    // so it is the drawer's move by construction rather than by a copied number.
+    // Deliberately not the stock tray's chevron: the tray sits in the same section doing a
+    // visually similar thing, and two identical glyphs side by side are two things a user
+    // cannot tell apart. Dots read as "there is more here", and turning them upright rides the
+    // same scalar as everything else, so it is the drawer's move by construction rather than by
+    // a copied number.
     //
-    // The upright dots (md-dots_vertical), laid flat by the rotation, rather
-    // than the flat ones (md-dots_horizontal) turned upright: the same picture
-    // at every angle. Kaizian 4.5.0 fits a bar icon to its painted bounds, and
-    // the flat glyph came out of that above the middle of the bar while the
-    // upright one sits in it (tests/qml/glyph.qml asks; 0026 has the numbers).
+    // The upright dots (md-dots_vertical), laid flat by the rotation, rather than the flat ones
+    // (md-dots_horizontal) turned upright: the same picture at every angle.
     text: String.fromCodePoint(0xf01d9)
     // Derived from the animated scalar, so it must not carry a Behavior of its
     // own — two animations on one value fight and the slower one wins twice.
@@ -1983,22 +1804,12 @@ BarWidget {
       misplaced: root.hostMutatorRuns ? "" : root.misplacedMember
     })
 
-    // The pointer is the primary gesture; the click is the way out of the cases
-    // where no leave event is coming — a panel grabbing input, a workspace
-    // switch teleporting the cursor.
+    // The pointer is the primary gesture; the click is the way out of the cases where no leave
+    // event is coming — a panel grabbing input, a workspace switch teleporting the cursor.
     //
-    // Both are written per screen: the pin and the lock each change this
-    // screen's name in a list on Pocket's own entry, so they survive a restart
-    // and leave every other screen alone (docs/decisions/0021). The right click
-    // locks, every other button pins and never touches the lock. A left click
-    // reaches the pocket through the bar's own hit test, which on overlapping
-    // outputs can pick another screen's pocket (docs/decisions/0007): there it
-    // pins that screen, and the pin stays until it is clicked off. The right
-    // click bypasses that hit test. The host passes the button as `code`; see
-    // docs/decisions/0020.
+    // The right click locks, every other button pins and never touches the lock. The right
+    // click bypasses that hit test.
     onPressed: function(code) {
-      // Before `pinned` and `locked` are read, so the click answers what the
-      // file holds rather than a frozen copy (0025).
       root.settleSettings()
       if (code === Qt.RightButton) {
         root.toggleLock()
