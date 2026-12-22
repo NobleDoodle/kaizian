@@ -13,15 +13,13 @@ set -euo pipefail
 kaizian-input-method configure --defaults || echo "Input method defaults deferred; run kaizian setup input after login." >&2
 
 # Enable one at a time without reloading on every call: given a list, systemctl
-# enables none of it when it cannot find one unit, while 8 separate reloads
+# enables none of it when it cannot find one unit, while a reload per unit would
 # stall the user manager during first-login startup.
 units=(
   bt-agent.service
-  owed.service
   kaizian-recover-internal-monitor.service
   kaizian-sleep-lock.service
   kaizian-migrate-notify.service
-  kaizian-boot-notify.service
   kaizian-fcitx5.service
   kaizian-crash-watch.service
   kaizian-clock-resync.timer
@@ -45,5 +43,4 @@ for unit in "${enabled[@]}"; do
   systemctl --user start "$unit" || failed=1
 done
 
-kaizian-hook-install theme-set /usr/share/owe/10-owe-sync
 exit "$failed"
