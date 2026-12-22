@@ -14,7 +14,7 @@ plugin=$(cd -- "$here/../.." && pwd)
 repo=$(cd -- "$plugin/../.." && pwd)
 quickshell=$(command -v quickshell || command -v qs) || { echo "offscreen: quickshell not found" >&2; exit 77; }
 
-tmp=$(mktemp -d) || exit 1
+tmp=$(mktemp -d -t kz-lockscreen.XXXXXX) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/home/.config/kaizian" "$tmp/home/.local/state/kaizian" "$tmp/runtime" "$tmp/bin" "$tmp/root" "$tmp/tmp"
 chmod 700 "$tmp/home" "$tmp/runtime"
