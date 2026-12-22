@@ -161,11 +161,13 @@ class Transfer(ScratchHome):
 
   # ---- over SSH: what account copy runs at the other end
   def test_receiver_command_imports_with_the_installed_command(self) -> None:
+    # Only the destination's own importer runs there: the stream is data.
     self.signed_in_source()
     receiver = self.run_in(self.source, "receiver-command").stdout.strip()
     self.assertTrue(receiver.startswith("/bin/bash --noprofile --norc -p -c "))
     self.assertNotIn("tok-", receiver)
-    payload = self.run_in(self.source, "bundle", "codex").stdout
+    self.assertIn("exec /usr/bin/python3 -I", receiver)
+    payload = self.export("codex")
     run = subprocess.run(["/bin/bash", "-c", receiver], input=payload, capture_output=True, text=True, env=self.env(self.dest))
     self.assertEqual(run.returncode, 0, run.stderr)
     self.assertEqual(self.registry(self.dest, "codex")["accounts"][0]["email"], "me@example.com")
