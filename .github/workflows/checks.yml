@@ -105,3 +105,24 @@ jobs:
         run: bash tests/lua-syntax.sh
       - name: QML parses (qmllint)
         run: LC_ALL=C.UTF-8 bash tests/qmllint.sh
+
+  shell:
+    name: The shell loads (headless sway, Debian 13)
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Quickshell from trixie-backports and the QML modules the image installs.
+      - name: Tools the test uses
+        run: |
+          echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends ca-certificates git jq sway \
+            $(awk '!/^#/ && $1 ~ /^qml6-module|^qt6-(svg|wayland|image)/ { print $1 }' packages/kaizian-desktop.list) >/dev/null
+          apt-get install -y -qq --no-install-recommends -t trixie-backports quickshell >/dev/null
+      - name: The whole shell and Kaizian's plugins load (as an ordinary user)
+        run: |
+          useradd -m tester
+          chmod -R a+rX "$GITHUB_WORKSPACE"
+          su tester -c "cd '$GITHUB_WORKSPACE' && LC_ALL=C.UTF-8 bash tests/shell-load.sh"
