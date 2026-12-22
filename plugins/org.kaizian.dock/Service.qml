@@ -189,14 +189,15 @@ Item {
       let wl = tl ? tl.wayland : null
       if (!wl) continue
       let ws = tl.workspace
-      if (ws && ws.id < 1 && String(ws.name || "") !== "special:minimized") continue
+      let minimized = Hypr.isMinimized(tl)
+      if (ws && ws.id < 1 && !minimized) continue
       let ipc = tl.lastIpcObject || ({})
       out.push({
         address: String(tl.address || ipc.address || ""),
         appId: String(wl.appId || ""),
         title: String(wl.title || ""),
         workspaceId: ws ? ws.id : -1,
-        minimized: !!ws && String(ws.name || "") === "special:minimized"
+        minimized: minimized
       })
     }
     return out
@@ -208,21 +209,15 @@ Item {
     root.toplevelSnapshots,
     root.focusedWindowAddress)
 
-  function normalizeAddr(address) {
-    var s = String(address || "").trim()
-    if (s && s.indexOf("0x") !== 0) s = "0x" + s
-    return /^0x[0-9a-f]+$/i.test(s) ? s : ""
-  }
-
   function focusAddress(address) {
-    var addr = normalizeAddr(address)
+    var addr = Hypr.hexAddress(address)
     if (!addr) return
     // A minimized window goes back to its workspace first: focused where it is, it would
     // only open the hidden workspace over this one.
     for (let i = 0; i < root.toplevelSnapshots.length; i++) {
       let win = root.toplevelSnapshots[i]
-      if (win.minimized && normalizeAddr(win.address).toLowerCase() === addr.toLowerCase()) {
-        Util.execArgv(["kaizian-window", "restore", addr.toLowerCase()])
+      if (win.minimized && Hypr.hexAddress(win.address) === addr) {
+        Util.execArgv(["kaizian-window", "restore", addr])
         return
       }
     }
@@ -257,10 +252,10 @@ Item {
       focusAddress(addrs[0])
       return
     }
-    var cur = normalizeAddr(root.focusedWindowAddress).toLowerCase()
+    var cur = Hypr.hexAddress(root.focusedWindowAddress)
     var nextIndex = 0
     for (let i = 0; i < addrs.length; i++) {
-      if (normalizeAddr(addrs[i]).toLowerCase() === cur) {
+      if (Hypr.hexAddress(addrs[i]) === cur) {
         nextIndex = (i + 1) % addrs.length
         break
       }
@@ -277,7 +272,7 @@ Item {
     if (!item) return
     var addrs = item.addresses || []
     for (let i = 0; i < addrs.length; i++) {
-      let addr = normalizeAddr(addrs[i])
+      let addr = Hypr.hexAddress(addrs[i])
       if (!addr) continue
       Hyprland.dispatch("hl.dsp.window.close({ window = \"address:" + addr + "\" })")
     }
