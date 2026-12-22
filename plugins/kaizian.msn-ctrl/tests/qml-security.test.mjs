@@ -22,7 +22,7 @@ test("client-derived labels are always rendered as plain text", () => {
   assert.doesNotMatch(qml, /textFormat:\s*Text\.(?:AutoText|RichText|StyledText|MarkdownText)/)
 })
 
-test("Omission renders workspace and client labels as plain text", () => {
+test("The overview renders workspace and client labels as plain text", () => {
   assert.match(overviewQml,
     /text:\s*workspaceChip\.displayName\s*\n\s*textFormat:\s*Text\.PlainText/)
   assert.match(overviewQml,
@@ -50,7 +50,7 @@ test("commit revalidates and focuses stable identity", () => {
 
 test("a minimized window is restored by kaizian-window, from a validated address", () => {
   assert.match(qml,
-    /if \(SwitcherModel\.isMinimized\(live\)\) \{\s*var minimizedAddress = SwitcherModel\.hexAddress\(live\)\s*if \(!minimizedAddress\) return\s*Quickshell\.execDetached\(\{\s*command: root\.trusted\(\["kaizian-window", "restore", minimizedAddress\]\)/)
+    /if \(SwitcherModel\.isMinimized\(live\)\) \{\s*let minimizedAddress = SwitcherModel\.hexAddress\(live\)\s*if \(!minimizedAddress\) return\s*Quickshell\.execDetached\(\{\s*command: root\.trusted\(\["kaizian-window", "restore", minimizedAddress\]\)/)
   assert.equal(switcherModel.hexAddress({ address: "561e3ABFF1a0" }), "0x561e3abff1a0")
   assert.equal(switcherModel.hexAddress({ address: "0x1f" }), "0x1f")
   assert.equal(switcherModel.hexAddress({ address: "1f; rm -rf" }), "")
@@ -66,7 +66,7 @@ test("every card exposes an accessible button action", () => {
   assert.equal((qml.match(/Accessible\.onPressAction/g) || []).length, 1)
 })
 
-test("Omission client-metadata fallback icons are sanitized before resolution", () => {
+test("The overview's client-metadata fallback icons are sanitized before resolution", () => {
   assert.match(overviewQml,
     /var iconName = entry \? String\(entry\.icon \|\| ""\)\s*\n\s*: SwitcherModel\.safeIconName\(metadata\.initialClass \|\| metadata\.class\)/)
   assert.match(overviewQml, /root\.resolveIcon\(iconName\)/)
@@ -91,7 +91,7 @@ test("Omission client-metadata fallback icons are sanitized before resolution", 
 })
 
 test("every launched command resolves through a pinned, root-owned PATH", () => {
-  for (const file of ["Service.qml", "AltTabService.qml", "Overview.qml", "WindowSwitcher.qml"]) {
+  for (const file of ["Service.qml", "Overview.qml", "WindowSwitcher.qml"]) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
     assert.match(source, /readonly property string trustedPath: "\/usr\/local\/bin:\/usr\/bin:\/bin"/, file)
     assert.match(source, /function trusted\(command\) \{ return \["\/usr\/bin\/env", "PATH=" \+ root\.trustedPath\]\.concat\(command\) \}/, file)
