@@ -60,6 +60,11 @@ jobs:
           useradd -m tester
           chmod -R a+rX "$GITHUB_WORKSPACE"
           su tester -c "cd '$GITHUB_WORKSPACE' && bash tests/live-session.sh"
+      # These stand in for sudo and pkexec, which an ordinary user's commands reach for.
+      - name: The commands' shared library (base/lib, as an ordinary user)
+        run: su tester -c "cd '$GITHUB_WORKSPACE' && bash tests/kaizian-lib.sh"
+      - name: First login completes in a scratch home (as an ordinary user)
+        run: su tester -c "cd '$GITHUB_WORKSPACE' && bash tests/first-run.sh"
       - name: IPC handlers deregister on destruction
         run: bash tests/ipc-handlers.sh
       - name: Every kaizian command has a summary; apps are not commands
