@@ -1,0 +1,26 @@
+// bin/noblerunner: the launcher's commands only. Kaizian sets the runner's keys
+// (kaizian menu keys, ~/.config/hypr/kaizian-runner.lua) and installs the plugin.
+const test = require("node:test")
+const assert = require("node:assert/strict")
+const path = require("node:path")
+const { spawnSync } = require("node:child_process")
+
+const cli = path.join(__dirname, "../bin/noblerunner")
+const run = (...args) => spawnSync(cli, args, { encoding: "utf8", env: { PATH: "/usr/bin:/bin", HOME: "/nonexistent" } })
+
+test("--help lists the launcher's commands", () => {
+  const help = run("--help")
+  assert.equal(help.status, 0)
+  for (const command of ["toggle", "show | hide", "run <commandId>", "doctor"]) assert.match(help.stdout, new RegExp(command.replace(/[|<>]/g, "\\$&")))
+  for (const gone of ["install", "setup", "build-search", "reload", "dev", "call"]) {
+    assert.doesNotMatch(help.stdout, new RegExp(`^  ${gone}\\b`, "m"), gone)
+  }
+})
+
+test("the standalone setup and debug commands are gone", () => {
+  for (const args of [["install"], ["uninstall", "--yes"], ["setup", "hyprland", "--yes"], ["dev"], ["reload"], ["build-search"], ["call", "system.info"]]) {
+    const result = run(...args)
+    assert.equal(result.status, 1, args.join(" "))
+    assert.match(result.stderr, /Usage: noblerunner/)
+  }
+})
