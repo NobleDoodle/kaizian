@@ -12,7 +12,11 @@ is() { # <what> <expected> <actual>
   if [[ $2 == "$3" ]]; then echo "ok    $1"
   else echo "FAIL  $1" >&2; echo "      expected: $2" >&2; echo "      got:      $3" >&2; failures=$((failures + 1)); fi
 }
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -t kz-add-migration.XXXXXX); trap 'rm -rf "$work"' EXIT
+# Nothing reaches this machine's home: HOME and every XDG folder are in the scratch folder.
+export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_DATA_HOME=$work/home/.local/share \
+  XDG_STATE_HOME=$work/home/.local/state XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work/run
+mkdir -p "$HOME" "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
 
 # tree <name> <record or -> <migration numbers...>: a scratch KAIZIAN_PATH.
 tree() {

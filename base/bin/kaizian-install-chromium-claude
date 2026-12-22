@@ -41,6 +41,6 @@ if (( EUID == 0 )); then
 else
   # sudo under the passwordless grant in etc/sudoers.d/kaizian-chromium-claude or on a
   # terminal, otherwise polkit.
-  source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+  source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
   run_privileged "$PACKAGED_PATH"
 fi

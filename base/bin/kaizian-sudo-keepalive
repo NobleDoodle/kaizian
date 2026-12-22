@@ -6,5 +6,5 @@
 
 # Sourced (`source kaizian-sudo-keepalive`), for scripts written against the omarchy-* names;
 # Kaizian's own use sudo_keepalive from the library.
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 sudo_keepalive
