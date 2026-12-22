@@ -47,12 +47,11 @@ install_hooks() {
     if [[ -f $destination && ! -L $destination ]] && timeout 5 cmp -s -- "$source" "$destination" 2>/dev/null; then
       continue  # already this release's
     fi
-    # Something else is there. One of the hooks an earlier release installed
-    # is replaced as an update. Anything else is a hook of the user's own that
-    # happens to have this name: it is moved into the state folder -- kept,
-    # never deleted, and no longer run, since a copy of an old kaizian-chroma
-    # hook running beside this one would sync every theme change twice -- and
-    # said so. One that cannot be moved (a FIFO, a folder) is left exactly
+    # Something else is there. A hook a Kaizian release installed is replaced
+    # as an update. Anything else is a hook of the user's own that happens to
+    # have this name: it is moved into the state folder -- kept, never deleted,
+    # and not run, since an older copy running beside this one would sync every
+    # theme change twice -- and said so. One that cannot be moved (a FIFO, a folder) is left exactly
     # where it is, and this hook is not installed beside it.
     if [[ -e $destination || -L $destination ]] && ! shipped_hook "$destination"; then
       if ! "$HYPRCHROMA_LIB/hyprchroma-state" --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" \
@@ -175,8 +174,8 @@ case "${1:-}" in
     exit 0
     ;;
   stale-apps)
-    # The applications still drawing the previous palette. Exposed here so a
-    # bar widget can ask without reaching into /usr/lib for an internal helper.
+    # The applications still drawing the previous palette, for a user or a
+    # script, without reaching into /usr/lib for an internal helper.
     shift
     "$HYPRCHROMA_LIB/hyprchroma-state" \
       --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" \
@@ -223,14 +222,14 @@ case "${1:-}" in
     [[ -n $pending ]] && printf 'Hyprchroma: still open, could not be closed: %s\n' "${pending//$'\n'/, }"
     [[ -n $failed ]] && printf 'Hyprchroma: could not be restarted: %s\n' "${failed//$'\n'/, }"
     [[ -z $pending && -z $failed ]] || notify_error_once
-    # The list the panel shows is only current once this has had its say.
+    # The list Settings shows is only current once this has had its say.
     "$HYPRCHROMA_LIB/hyprchroma-state" \
       --state-dir "$STATE_DIR" --data-dir "$DATA_DIR" \
       report-stale-apps --since-last-sync --record >/dev/null 2>&1 || true
     exit 0
     ;;
   icons)
-    # The Icons framework's own controls, for the panel: which set, whether
+    # The Icons framework's own controls, for Settings: which set, whether
     # missing app icons get covers, and where folders take their color. A
     # choice made while Icons is off is only saved; it applies once it is on.
     shift
@@ -391,7 +390,7 @@ report_stale_apps() {
   # Listed in Settings; offer_stale_restart says so after a theme change.
 }
 
-# The notification that took over from the bar icon's count. notify-send waits
+# The notification naming the apps still on the old theme. notify-send waits
 # for the answer, so it runs apart from this sync -- detached, its own session,
 # with the sync lock (fd 9) closed -- and this run finishes at once.
 offer_stale_restart() {
@@ -497,9 +496,7 @@ restart_mode() {
       timeout 2 jq -r '.restartMode // "off"' 2>/dev/null) || mode="off"
   fi
   case "$mode" in
-    # "force" restarted without asking; removed as too risky (unsaved work
-    # can be lost), and a setting left from it now means the confirmation.
-    force|confirm) echo confirm ;;
+    confirm) echo confirm ;;
     *) echo "off" ;;
   esac
 }
@@ -575,10 +572,9 @@ fi
 
 prepare_lock_file "$LOCK_FILE"
 exec 9<"$LOCK_FILE"
-# Waited for, not skipped. A run that found another holding the lock used to
-# leave, and the one running may have started too early to see what this one
-# was started for -- a waiter's write, or the window that just closed -- so it
-# sat undone until some later event happened along. A plain quiet run, the
+# Waited for, not skipped: the run holding the lock may have started too early
+# to see what this one was started for (a waiter's write, or the window that
+# just closed), and nothing else would come back for it. A plain quiet run, the
 # kind the daemon and a person at a terminal start, queues at most one behind
 # it: each compares everything afresh, so one waiting covers any number more.
 # Anything more specific -- a target, a toggle, a forced run -- always waits.

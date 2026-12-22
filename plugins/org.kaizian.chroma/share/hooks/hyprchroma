@@ -44,10 +44,10 @@ hand_off() {
   exit 0
 }
 
-# Kaizian 4.6 sets GTK's icon theme to plain Adwaita at every theme change,
-# just before this hook runs. Icons puts its own back, but only when the sync
-# it starts is done, seconds later, and GTK apps showed stock Adwaita folders
-# until then. The name goes back here at once; the sync redraws the folders in
+# kaizian-theme-set-gnome sets GTK's icon theme to plain Adwaita at every
+# theme change, just before this hook runs. Icons puts its own back, but only when
+# the sync it starts is done, seconds later, and GTK apps would show stock
+# Adwaita folders until then. The name goes back here at once; the sync redraws the folders in
 # the new theme's colors and has running apps repaint them after. Only where
 # Icons is on and its theme exists, so nothing else is ever named.
 restore_icon_theme() {

@@ -3249,9 +3249,8 @@ EVENT_RETRY_SECONDS = 0.5
 # this long, so anything the watch misses is caught within it.
 FULL_CHECK_SECONDS = 600
 QUIET_SYNC = ["/usr/bin/hyprchroma", "--quiet"]
-# What the theme hook used to run itself. It now asks this service with
-# SIGUSR1, so the sync runs here, in the unit's sandbox, and the hook returns
-# at once -- see share/hooks/hyprchroma.
+# The sync the theme hook asks for with SIGUSR1: it runs here, in the unit's
+# sandbox, and the hook returns at once (share/hooks/hyprchroma).
 FORCED_SYNC = ["/usr/bin/hyprchroma", "--force", "--quiet"]
 HANDOFF_FILE = "hyprchroma-handoff"
 OPT_IN_FRAMEWORKS = ("flatpak", "browsers")
@@ -4076,7 +4075,7 @@ def event_work(state_dir, data_dir, memory):
     # the part of an event that is about the application that just closed.
     refresh_idle_apps(stale_baseline(state_dir))
     # The window that opened or closed may be one still on the previous theme:
-    # the count the bar widget shows follows it here, within the same pass.
+    # the list Settings shows follows it here, within the same pass.
     # Display only: failing it must not cost a whole sync, as a failed pass does.
     try:
         record_stale_apps(state_dir, stale_open_windows(stale_baseline(state_dir)))

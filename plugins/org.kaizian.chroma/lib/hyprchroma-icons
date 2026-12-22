@@ -577,7 +577,7 @@ def base_theme_for(slug: str, chosen_set: str | None = None) -> str:
         return "Adwaita"
     if chosen_set == "whitesur":
         # Its color variants differ only in their folders, which carry the
-        # theme's color anyway: the blue one, light or dark for the panel.
+        # theme's color anyway: the blue one, light or dark for the panels.
         name = "WhiteSur-light" if theme_mode(slug) == "light" else "WhiteSur-dark"
         return name if find_theme(name) else "WhiteSur"
     accent = theme_color(slug, "accent")
@@ -725,7 +725,7 @@ def mode_available(slug: str, mode: str) -> bool:
 def folder_palette(slug: str, mode: str | None = None, chosen_set: str | None = None) -> dict[str, str]:
     chosen = mode if mode in FOLDER_MODES else folder_mode()
     # Saved, but with nothing to read for this theme: the accent, which is
-    # what it would show anyway, and what the panel then marks. A theme that
+    # what it would show anyway, and what Settings then marks. A theme that
     # names a Yaru color takes it again.
     if not mode_available(slug, chosen):
         chosen = "accent"
@@ -962,8 +962,8 @@ def _safe_stem(name: str) -> str:
 
 # An icon name as it may name a file in the store: the characters themes and
 # desktop entries use, and short enough that the store's temporary names stay
-# inside the 255-byte limit. One that failed that limit used to abort the whole
-# apply; anything else is now skipped.
+# inside the 255-byte limit. Any other name is skipped, never fatal to the
+# whole apply.
 _ICON_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]{0,199}$")
 
 
@@ -1485,8 +1485,8 @@ def generate(store: Path, covers: bool, chosen_set: str) -> dict[str, int]:
     counts = {"clip": 0, "plate": 0, "plain": 0, "alias": 0, "skipped": 0}
     wanted: set[str] = set()
     originals = read_json_file(state_dir() / "absolute-icons.json", {})
-    # Rebuilt by every scan and never read back for what to draw: a planted
-    # entry here used to pick the artwork for any icon name.
+    # Rebuilt by every scan and never read back for what to draw, so a planted
+    # entry here cannot pick the artwork for an icon name.
     # apps_stamp still stats what it lists, to notice artwork changing.
     absolute_sources: dict[str, str] = {}
     cache = read_json_file(state_dir() / "cache.json", {})
