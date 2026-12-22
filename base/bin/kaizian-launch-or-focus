@@ -4,7 +4,7 @@
 # kaizian:args=<window-pattern> [-- <command> [args...]|<shell-command>]
 
 # shellcheck source=../lib/kaizian.sh
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 usage() {
   echo "Usage: kaizian-launch-or-focus <window-pattern> [-- <command> [args...]|<shell-command>]" >&2

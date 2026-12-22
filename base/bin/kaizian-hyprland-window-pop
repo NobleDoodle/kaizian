@@ -16,7 +16,7 @@ usage() {
 [[ -z $x$y || ( $x =~ ^-?[0-9]+$ && $y =~ ^-?[0-9]+$ ) ]] || usage
 
 # shellcheck source=../lib/kaizian.sh
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 read -r pinned addr < <(hyprctl activewindow -j | jq -r '"\(.pinned // false) \(.address // "")"')
 [[ -n $addr ]] || exit 0

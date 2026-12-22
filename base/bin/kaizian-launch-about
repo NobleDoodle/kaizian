@@ -3,7 +3,7 @@
 # kaizian:summary=Launch the fastfetch TUI that gives information about the current system.
 
 # shellcheck source=../lib/kaizian.sh
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 # The size that hugs the About content depends on the terminal font and the user's
 # logo, so it can only be measured from inside the terminal. We remember the size

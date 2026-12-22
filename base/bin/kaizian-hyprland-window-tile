@@ -4,7 +4,7 @@
 # kaizian:args=[window-address]
 
 # shellcheck source=../lib/kaizian.sh
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 # The active window when given no address. This is what the titlebar's tile
 # button runs. A dispatch that fails tiled nothing, so it says nothing either.

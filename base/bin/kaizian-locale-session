@@ -7,7 +7,7 @@
 # (Setup > Region > Formats).
 
 # shellcheck source=../lib/kaizian.sh
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 locale_generated() {
   # locale -a normalizes punctuation away (en_US.utf8), so compare squashed.
