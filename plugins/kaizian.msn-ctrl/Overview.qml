@@ -359,7 +359,6 @@ Item {
       byAddress: byAddress
     }
   }
-  readonly property bool floatingSpace: root.fanLayout.floating
 
   // Where a window's card stands once the overview is up.
   function targetRectFor(window) {

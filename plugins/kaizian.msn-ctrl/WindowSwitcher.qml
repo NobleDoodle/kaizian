@@ -71,7 +71,6 @@ Item {
   // opacity (Style.panelAlpha, base/shell/Commons/HyprLook.js).
   readonly property real panelAlpha: Style.panelAlpha(true)
 
-  readonly property color transparentColor: Util.alpha(Commons.Color.background, 0)
   readonly property color backgroundColor: Commons.Color.menu.background
   readonly property color foregroundColor: Commons.Color.menu.text
   readonly property color borderColor: Commons.Color.menu.border

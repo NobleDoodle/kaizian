@@ -17,7 +17,7 @@ const exported = [
   "desktopToplevels", "boundedFront", "boundedBackStack",
   "selectedGridCaptureModel", "workspaceThumbnailCaptureModel",
   "workspaceThumbnailRect", "workspaceIds", "gridColumns",
-  "nextGridIndex", "nextFreeWorkspaceId", "moveArrayValue", "reassignPlan",
+  "nextFreeWorkspaceId", "moveArrayValue", "reassignPlan",
   "removalNeighbor", "remapWorkspaceIds", "normalizedSpaceName",
   "remapSpaceNames", "spaceCardIndexAt", "shortenedTitle",
   "spatialNeighborIndex", "BAR_STYLES", "BAR_SPACES_MODES", "DEFAULT_BAR_STYLE", "DEFAULT_BAR_SPACES_MODE", "normalizedSettings", "nextBarStyle", "nextBarSpacesMode", "barWorkspaceIds", "MIN_SPACES", "isSpaceId", "spaceBlock", "spaceSlot", "normalizedSpaceIds", "keptSpaces", "keptSpacesLua", "hyprBorderGradient", "hyprGradientLine", "hyprOuterRadius", "superellipseRectPath", "hyprBorderPath", "hyprAnimation", "workspaceSlideLeft", "workspaceSwitchMotion",
@@ -205,16 +205,6 @@ test("chooses an adaptive grid for normal and ultrawide monitors", () => {
   assert.equal(model.gridColumns(5, 1920, 1080), 3)
   assert.equal(model.gridColumns(5, 7680, 1600), 5)
   assert.equal(model.gridColumns(4, 800, 1200), 2)
-})
-
-test("keyboard navigation wraps and preserves columns across short rows", () => {
-  assert.equal(model.nextGridIndex(4, 1, 0, 3, 5), 0)
-  assert.equal(model.nextGridIndex(0, -1, 0, 3, 5), 4)
-  assert.equal(model.nextGridIndex(1, 0, 1, 3, 5), 4)
-  assert.equal(model.nextGridIndex(2, 0, 1, 3, 5), 4)
-  assert.equal(model.nextGridIndex(4, 0, 1, 3, 5), 1)
-  assert.equal(model.nextGridIndex(-1, 0, 0, 3, 5), 0)
-  assert.equal(model.nextGridIndex(0, 1, 0, 0, 0), -1)
 })
 
 test("finds the lowest free workspace id within the cap", () => {

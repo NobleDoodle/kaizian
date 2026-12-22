@@ -62,7 +62,6 @@ Item {
   readonly property bool showLauncher: dockConfig.showLauncher
   readonly property bool launcherAtEnd: dockConfig.launcherAtEnd === true
   readonly property bool taskbarShowLabels: taskbarConfig.showLabels === true
-  readonly property int taskbarIconSize: taskbarConfig.iconSize
 
   function dockShownOn(workspaceId) {
     return DockModel.dockShown(dockConfig, taskbarInBar,
@@ -318,10 +317,6 @@ Item {
   function launchEntry(entry) {
     if (!entry) return
     root.launchDesktopId(entry.id, entry.name)
-  }
-
-  function toggleApps() {
-    appGrid.toggle()
   }
 
   function openApps() {

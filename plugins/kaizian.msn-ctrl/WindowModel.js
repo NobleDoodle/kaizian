@@ -598,30 +598,6 @@ function gridColumns(count, width, height) {
   return Math.max(1, Math.min(size, columns))
 }
 
-function nextGridIndex(index, horizontal, vertical, columns, count) {
-  var size = Math.max(0, Math.floor(numberOr(count, 0)))
-  if (size === 0) return -1
-
-  var current = Math.floor(numberOr(index, 0))
-  if (current < 0 || current >= size) current = 0
-
-  var horizontalStep = Math.sign(numberOr(horizontal, 0))
-  if (horizontalStep !== 0)
-    return ((current + horizontalStep) % size + size) % size
-
-  var verticalStep = Math.sign(numberOr(vertical, 0))
-  if (verticalStep === 0) return current
-
-  var columnCount = Math.max(1, Math.min(size, Math.floor(numberOr(columns, 1))))
-  var rowCount = Math.ceil(size / columnCount)
-  var currentRow = Math.floor(current / columnCount)
-  var currentColumn = current % columnCount
-  var targetRow = ((currentRow + verticalStep) % rowCount + rowCount) % rowCount
-  var rowStart = targetRow * columnCount
-  var rowLength = Math.min(columnCount, size - rowStart)
-  return rowStart + Math.min(currentColumn, rowLength - 1)
-}
-
 function nextFreeWorkspaceId(existingIds, cap) {
   var ceiling = Math.floor(numberOr(cap, 10))
   if (ceiling < 1) return -1
