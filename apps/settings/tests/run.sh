@@ -394,6 +394,22 @@ err=$(om wifi forget Bad 2>&1 >/dev/null); rc=$?
 is "its refusal, in its words" "1 kaizian-settings: no saved Wi-Fi profile matching 'Bad'" "$rc $err"
 rm -f "$T/bin/kaizian-network-wifi" "$T/wifi-calls"
 
+echo "== Sound: the default output through kaizian-audio-output-set-default"
+stub pactl 'echo "pactl $*" >>'"'$T/audio-calls'"'; case "$*" in
+  "-f json list sinks") echo "[{\"index\":41,\"name\":\"alsa_output.hdmi\"},{\"index\":57,\"name\":\"bluez_output.headset\"}]" ;;
+  "list short source-outputs") printf "7\t3\tprotocol\n" ;;
+esac; exit 0'
+stub kaizian-audio-output-set-default 'echo "set-default $*" >>'"'$T/audio-calls'"
+om audio default output bluez_output.headset
+is "output: the command, with the sink's index and name" "set-default 57 bluez_output.headset" "$(grep -v '^pactl' "$T/audio-calls")"
+is "and no stream moved here" "" "$(grep 'move-sink-input' "$T/audio-calls")"
+rm -f "$T/audio-calls"; om audio default output nope 2>/dev/null; rc=$?
+is "an output that is not there: refused, nothing set" "1 " "$rc $(grep -v '^pactl' "$T/audio-calls" 2>/dev/null)"
+rm -f "$T/audio-calls"; om audio default input alsa_input.usb
+is "input: the default source, and the recording streams moved to it" "pactl set-default-source alsa_input.usb|pactl move-source-output 7 alsa_input.usb" \
+  "$(grep -E 'set-default|move' "$T/audio-calls" | paste -sd'|')"
+rm -f "$T/bin/kaizian-audio-output-set-default" "$T/audio-calls"; stub pactl 'exit 1'
+
 echo "== Gradient: the bar and the dock each have their own switch"
 sj="$T/home/.config/kaizian/shell.json"
 mkdir -p "$(dirname "$sj")"; [[ -f $sj ]] || echo '{"appearance":{"gradient":true}}' >"$sj"
