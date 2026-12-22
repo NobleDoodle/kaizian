@@ -63,6 +63,7 @@ ShellRoot {
                               path: "file://" + Quickshell.env("HOME") + "/.config/kaizian/lock-designs/MyDesign.qml" })
     },
     function() { shell.report("designer", explorer.designing) },
+    function() { shell.report("userDesigns", service.userDesigns.map(function(d) { return d.id }).sort()) },
     function() { explorer.dismiss(); explorer.requestedView = "panel"; explorer.open("{}") },
     function() { shell.report("panel", [explorer.opened, explorer.view]) },
     function() { explorer.dismiss(); overlay.open("{}") },
@@ -119,6 +120,7 @@ ShellRoot {
       // The boot screen (BootScreen.qml): a bad id is refused; stock is
       // applied through apply.sh, which asks pkexec (a recorder here).
       shell.report("setBoot", ipc ? [ipc.setBoot("../nope"), ipc.useBoot("theme"), fakeShell.pluginConfig.boot] : null)
+      shell.report("customize", ipc ? ipc.customize("poster") : null)
       shell.report("setFido2Enabled", ipc ? [ipc.setFido2Enabled("maybe"), ipc.setFido2Enabled("off"), JSON.parse(ipc.status()).fido2Enabled] : null)
       shell.report("strings", [service.language, fixtureStrings.language, fixtureStrings.formatLocale,
         fixtureStrings.tr("Locked"), fixtureStrings.tr("󰌾  LOCKED  ·  Esc clears input"), fixtureStrings.tr("Not translated")])

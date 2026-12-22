@@ -87,6 +87,11 @@ test("the boot screen setting lands on the entry and is applied through apply.sh
     "apply.sh asked pkexec: " + calls.filter(c => /^pkexec /.test(c)).join(" | "))
 })
 
+test("customizing a design writes the user's copy, which the design scan then lists", { skip }, () => {
+  assert.equal(report("customize"), "ok")
+  assert.deepEqual(report("userDesigns"), ["my-mydesign", "my-poster"])
+})
+
 test("nothing reached a real command: only recorders ran", { skip }, () => {
   report("ipc")
   for (const call of calls) assert.match(call, /^(hyprctl|notify-send|kaizian-[a-z-]+|udevadm|systemctl|loginctl|fprintd-list|magick|ffmpeg|ffprobe|pkexec|fc-match) /, call)
