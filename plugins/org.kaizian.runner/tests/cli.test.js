@@ -24,3 +24,10 @@ test("the standalone setup and debug commands are gone", () => {
     assert.match(result.stderr, /Usage: noblerunner/)
   }
 })
+
+test("the IPC target offers the launcher's functions, not a backend debug call", () => {
+  const source = require("node:fs").readFileSync(path.join(__dirname, "../Launcher.qml"), "utf8")
+  const ipc = source.slice(source.indexOf("IpcHandler {"))
+  const names = [...ipc.matchAll(/^    function (\w+)\(/gm)].map(m => m[1])
+  assert.deepEqual(names, ["toggle", "show", "hide", "isOpen", "ping", "run"])
+})

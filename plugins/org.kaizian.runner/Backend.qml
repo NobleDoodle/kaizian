@@ -17,9 +17,7 @@ import "services"
 Item {
   id: backend
 
-  readonly property string version: "0.1.0"
   readonly property var paths: Paths.resolve(function(name) { return Quickshell.env(name) })
-  readonly property string desktop: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? "hyprland" : "unknown"
 
   property var appLibrary: null
   property var summon: null
@@ -29,7 +27,6 @@ Item {
   readonly property bool ready: directoriesReady && settingsStore.loaded && frecencyStore.loaded && calculatorStore.loaded
 
   readonly property var registry: Rpc.createRegistry()
-  readonly property double startedAt: Date.now()
   readonly property var deps: ({ Ranker: Ranker, Frecency: Frecency, KaizianMenu: KaizianMenu })
 
   property var candidates: []
@@ -43,7 +40,6 @@ Item {
   signal notification(string method, var data)
 
 
-  function call(method, data) { return Rpc.call(backend.registry, method, data) }
   function callSync(method, data) { return Rpc.callSync(backend.registry, method, data) }
   function cancelSearch() { nativeSearch.cancel() }
 
@@ -64,14 +60,7 @@ Item {
     id: nativeSearch
     onFailed: function(message) { backend.log("warning", "search", message) }
   }
-  function subscribe(method, callback) { return Rpc.subscribe(backend.registry, method, callback) }
-
-  function emit(method, data) {
-    Rpc.emit(backend.registry, method, data, function(m, error) {
-      backend.log("error", "rpc", "subscriber of " + m + " threw: " + error)
-    })
-    backend.notification(method, data)
-  }
+  function emit(method, data) { backend.notification(method, data) }
 
   function log(level, category, message, metadata) {
     if (!Log.shouldLog(level, backend.config.logLevel)) return
@@ -352,33 +341,6 @@ Item {
 
 
   function registerServices() {
-    Rpc.register(backend.registry, "system", {
-      healthPing: function() { return null },
-      healthDatabase: function() {
-        var t0 = Date.now()
-        JSON.stringify(settingsStore.doc)
-        JSON.stringify(frecencyStore.doc)
-        return {
-          workMs: Date.now() - t0,
-          settings: { loaded: settingsStore.loaded, readOnly: settingsStore.readOnly, error: settingsStore.lastError },
-          frecency: { loaded: frecencyStore.loaded, readOnly: frecencyStore.readOnly, error: frecencyStore.lastError },
-          loaded: settingsStore.loaded, readOnly: settingsStore.readOnly, error: settingsStore.lastError
-        }
-      },
-      info: function() {
-        return {
-          version: backend.version,
-          desktop: backend.desktop,
-          ready: backend.ready,
-          uptimeMs: Date.now() - backend.startedAt,
-          candidates: backend.candidates.length,
-          appLibrary: !!backend.appLibrary,
-          methods: Rpc.methods(backend.registry)
-        }
-      },
-      getPaths: function() { return backend.paths }
-    })
-
     Rpc.register(backend.registry, "settings", {
       getGeneralSettings: function() {
         if (!settingsStore.loaded) throw new Error("settings not loaded")
@@ -401,8 +363,6 @@ Item {
         backend.emit("settings.generalSettingsChanged", settingsStore.doc.general)
         return settingsStore.doc.general
       },
-      getAllCommandSettings: function() { return settingsStore.doc.commands },
-      getCommandSettings: function(data) { return settingsStore.doc.commands[String(data && data.commandId || "")] || {} },
       updateCommandSettings: function(data) {
         var id = String(data && data.commandId || "")
         if (!backend.candidatesById[id]) throw new Error("Unknown command " + id)
@@ -497,38 +457,6 @@ Item {
         return backend.performAction(data)
       },
       getSearchHistory: function() { return frecencyStore.loaded ? frecencyStore.doc.searchHistory : [] }
-    })
-
-    // Names from Raycast's calculator namespace (ref 02 §2).
-    Rpc.register(backend.registry, "calculator", {
-      calculate: function(data) { return backend.calculate(String(data && data.query || "")) },
-      historyGetAll: function() { return calculatorStore.loaded ? calculatorStore.doc.history : [] },
-      historyDelete: function(data) { return backend.calculatorAction("delete-entry", null, String(data && data.id || "")) },
-      historyDeleteAll: function() { return backend.calculatorAction("delete-all-entries", null, "") },
-      refreshCurrencies: function() {
-        if (!backend.config.currencyRates) throw new Error("currencyRates is off in config.json")
-        calculatorData.fetchRates()
-        return null
-      },
-      getCurrencies: function() {
-        var r = calculatorData.rates
-        return {
-          enabled: backend.config.currencyRates,
-          date: r ? r.date : null,
-          base: r ? r.base : null,
-          currencies: r ? Object.keys(r.rates).concat([r.base]).sort() : [],
-          fetchedAt: calculatorData.ratesFetchedAt || null,
-          zones: Object.keys(calculatorData.zones).length
-        }
-      }
-    })
-
-    Rpc.register(backend.registry, "frecency", {
-      visit: function(data) { backend.recordVisit(String(data.id), String(data.query || "")); return null },
-      get: function(data) {
-        var entry = frecencyStore.doc.items[String(data && data.id || "")]
-        return entry ? { anchor: entry.anchor, openedAt: entry.openedAt, score: Frecency.score(entry.anchor, Date.now() / 1000), searchTerms: entry.searchTerms } : null
-      }
     })
   }
 
