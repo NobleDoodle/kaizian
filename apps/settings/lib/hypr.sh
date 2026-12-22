@@ -100,7 +100,7 @@ hypr_keyword() {
     mouse-natural-scroll) echo "input:natural_scroll bool" ;;
     mouse-scroll-factor) echo "input:scroll_factor float" ;;
     # Read only, so the window can draw itself the way Hyprland
-    # draws a window — its border gradient and its shadow's colour.
+    # draws a window — its border gradient and its shadow's color.
     look-active-border) echo "general:col.active_border grad" ;;
     look-shadow-color) echo "decoration:shadow:color grad" ;;
     *) return 1 ;;

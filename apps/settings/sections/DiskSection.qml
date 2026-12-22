@@ -212,7 +212,7 @@ Ui.SectionBody {
       readonly property var slices: modelData.system === true ? page.breakdown : []
       // Free is in the key as well as in the bar. The bar's last stretch is
       // the answer to the question people actually came with, and leaving it
-      // as the only unlabelled thing on the card made it read as a gap rather
+      // as the only unlabeled thing on the card made it read as a gap rather
       // than as space.
       readonly property var legend: slices.length > 0
         ? slices.concat([{ label: "Free", bytes: space.free, free: true }]) : []
@@ -384,7 +384,7 @@ Ui.SectionBody {
               required property int index
               spacing: Style.space(6)
 
-              // A swatch rather than a dot: a colour is easier to match
+              // A swatch rather than a dot: a color is easier to match
               // against the bar over a shape with some area to it.
               Rectangle {
                 anchors.verticalCenter: parent.verticalCenter

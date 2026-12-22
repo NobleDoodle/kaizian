@@ -136,7 +136,7 @@ wifi_networks() {
 # Cloudflare, because `kaizian-network-status` already pings 1.1.1.1 for the
 # latency on this same page: they see this machine either way, where ipify or
 # ipinfo would be a new party learning an address. `cdn-cgi/trace` is plain
-# key=value text and needs no key, and `colo` names the datacentre that
+# key=value text and needs no key, and `colo` names the datacenter that
 # answered, which is the nearest thing to a location that costs nothing.
 PUBLIC_IP_CACHE="${KAIZIAN_SETTINGS_PUBLIC_IP_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/settings/publicip.json}"
 PUBLIC_IP_MIN_INTERVAL=${KAIZIAN_SETTINGS_PUBLIC_IP_MIN_INTERVAL:-15}

@@ -204,10 +204,10 @@ Panel {
     var value = String(state || "")
     if (value === "preparing") return "WAITING"
     if (value === "transferring") return "TRANSFERRING"
-    if (value === "cancelling") return "CANCELLING"
+    if (value === "cancelling") return "CANCELING"
     if (value === "completed") return "COMPLETE"
     if (value === "declined") return "DECLINED"
-    if (value === "cancelled") return "CANCELLED"
+    if (value === "cancelled") return "CANCELED"
     if (value === "failed") return "FAILED"
     return value.toUpperCase()
   }

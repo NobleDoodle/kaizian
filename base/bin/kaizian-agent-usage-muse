@@ -212,7 +212,7 @@ def scan_session_index(stats):
       continue
     session_id = str(session_id)
     counts[session_id] = prompts
-    # created_at_us is microseconds, which local_day recognises by size.
+    # created_at_us is microseconds, which local_day recognizes by size.
     created[session_id] = local_day(created_at_us)
   grown = prompts_today(database, counts, {key for key, day in created.items() if day == stats.today}, stats.today)
   for session_id, prompts in counts.items():

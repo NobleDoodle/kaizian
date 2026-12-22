@@ -98,7 +98,7 @@ f({ key:'applications', title:'Applications', description:'…', icon, availabil
 | web-searches | Web Searches | Google / DuckDuckGo / Bing search (fallbacks). | all |
 | window-management | Window Management | Move and resize your application windows. | all |
 | windows-run | Run | Improved Windows Run dialog. | Windows |
-| windows-taskbar | Taskbar | Customizable taskbar behaviour. | Windows |
+| windows-taskbar | Taskbar | Customizable taskbar behavior. | Windows |
 | **ai** | AI | AI that works with your OS | **EXCLUDED** |
 
 ### 1.C Per-extension commands, behavior, settings
@@ -897,7 +897,7 @@ Format: `CMD <key> <Title> -- <Description> type=<view-command|no-view-command|a
   CMD createRunCommand Create Run Command -- Create a new custom run command with an alias. type=view-command avail=all
   CMD runCommand e=>e.payload.alias.charAt(0).toUpperCase()+e.payload.alias.slice(1) --   avail=all
 
-### EXT windows-taskbar | Taskbar | Customizable taskbar behaviour.
+### EXT windows-taskbar | Taskbar | Customizable taskbar behavior.
   PREFS: showTaskbar=!1[local]; disableWindowsTaskbar=!1[local]; position=bn[local]; sidebar=!1[local]; compact=!1[local]; size=Cn[local]; widgets=En[local]
   CMD toggleTaskbar Toggle Taskbar Window --   avail=all
 ```
@@ -1108,7 +1108,7 @@ windows-taskbar.toggleTaskbar Toggle Taskbar Window kw=bar,show,hide
   - syncedDevices: Synced Devices -- View devices connected to Cloud Sync.
   - syncedContent: Synced Content -- See which content categories are synced across devices.
   - deleteData: Delete Cloud Sync Data & Devices -- Delete your synced data and devices from Cloud Sync.
-  - enabled: Cloud Sync -- Keep settings and content synchronised across devices.
+  - enabled: Cloud Sync -- Keep settings and content synchronized across devices.
 
 ## contacts
   - sortOrder: Sort By -- Sort contacts by first or last name

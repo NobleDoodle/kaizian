@@ -84,7 +84,7 @@ Paths the code references that do not exist yet [O code]: `extensions/<uuid|name
 - The SQL strings used are `ATTACH DATABASE ?1 AS ?2 KEY ?3`, `pragma_update_key`, `pragma_rekey`, `vacuum_after_rekey`, `write_encryption_key_hash`, `write_default_key_marker`, "No database exists and no encryption key provided, using default key", "Rekeying database from default key to user-provided key", and `sqlite-encryption/src/lib.rs`.
 
 ### 2.2 Conclusion
-- **[I, high confidence]** Raycast X DBs use **SEE with AES-256-OFB**: a 12-byte per-page nonce in the reserved area, with page-1 bytes 16–23 left in clear. These are SEE's default behaviours. SEE is proprietary, so a Linux clone cannot read these files directly and should not try. Migrate through `.rayconfig` export instead (§5).
+- **[I, high confidence]** Raycast X DBs use **SEE with AES-256-OFB**: a 12-byte per-page nonce in the reserved area, with page-1 bytes 16–23 left in clear. These are SEE's default behaviors. SEE is proprietary, so a Linux clone cannot read these files directly and should not try. Migrate through `.rayconfig` export instead (§5).
 - Raycast **v1 ("Classic")** DBs were **SQLCipher v4**. They are opened in `index.mjs` with `cipher='sqlcipher'`, `legacy=4`, `key='<hex>'`, where `hex = sha256(classic_database_key_from_keychain + <hard-coded app salt string>)`. [O] (The salt constant exists in `index.mjs` and is deliberately not reproduced here.)
 
 ### 2.3 Key management [O strings / I flow]
@@ -175,7 +175,7 @@ last 16 B  : GCM auth tag               (only if header.encryption present)
 - Header JSON: `{exportedAt (ISO), appVersion, osName, osVersion, osArch, schemaVersion: 3, encryption?: {iv: hex(16 bytes), salt: hex(16 bytes)}}`.
 - KDF: `key = scrypt(password, salt, 32)` using Node's default scrypt parameters (N=16384, r=8, p=1). Cipher: `aes-256-gcm`, 16-byte IV, 16-byte tag appended at EOF. The pipeline is gzip → encrypt.
 - Writes go to `<file>.<6 random bytes hex>.part`, then rename.
-- Payload is one top-level JSON object streamed per category key: `ai`, `clipboardHistory`, `emoji`, `focusCategories`, `mcpServers`, `nodeExtensions`, `notes`, `quicklinks`, `settings`, `snippets`, `userActivity` (labelled "Raycast Wrapped"), `windowLayouts`. Each category value carries its own `schemaVersion`.
+- Payload is one top-level JSON object streamed per category key: `ai`, `clipboardHistory`, `emoji`, `focusCategories`, `mcpServers`, `nodeExtensions`, `notes`, `quicklinks`, `settings`, `snippets`, `userActivity` (labeled "Raycast Wrapped"), `windowLayouts`. Each category value carries its own `schemaVersion`.
   - `clipboardHistory`: `{clipboardEntries:[{title, items:[{representations:[{content, contentType: text|blob|url, mimeType}]}], categories[], tags[], source?{name,url,host:MacOS|Windows|iOS}, pinned?, copyCount?, contentHash (md5 of mimeType+content), createdAt?, updatedAt?}], schemaVersion:1}`. Image entries whose file URL is missing are skipped on import.
   - `emoji`: `{emojis:[{symbol, customKeywords[], frecencyDate?, pinned?}]}`.
   - `nodeExtensions`: `{extensions:[{uuid, name, author, owner, version}]}`. Import re-downloads these from the Store; extension code is not embedded.

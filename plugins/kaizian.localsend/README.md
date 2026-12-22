@@ -9,7 +9,7 @@ It comes with Kaizian, in the `kaizian-plugins` package, with its controller in 
 ## Features
 
 - A bar icon from the bar's icon font, 󱜠, and 󱜡 while the receiver is off; the urgent color and a slow pulse mark a waiting request, and the tooltip shows the receiver's state and how many devices are nearby.
-- **A receiver switch:** the panel's first row, a right-click on the icon, or `o`. Off stops the controller: nothing listens on port `53317` and nothing is announced. A pending request is declined and a transfer under way is cancelled. Kept across shell restarts in `$XDG_STATE_HOME/kaizian/localsend-receiver`.
+- **A receiver switch:** the panel's first row, a right-click on the icon, or `o`. Off stops the controller: nothing listens on port `53317` and nothing is announced. A pending request is declined and a transfer under way is canceled. Kept across shell restarts in `$XDG_STATE_HOME/kaizian/localsend-receiver`.
 - **The panel opens for a request,** on its main view, except while the screen is locked. Accept and Decline (`a` / `n`) wait one second after it opens, so a letter typed for another window cannot answer for you. Turn it off in Settings.
 - **Hidden while you are away:** *Hide after inactivity* (off, or 5 to 60 minutes without keyboard or mouse input; a playing video counts as present) and *Hide while locked* (on) stop the receiver and bring it back when you return. A transfer under way finishes first.
 - **Settings:** the device name nearby devices see, the folder received files go to, opening the panel for a request, and notifications, in `$XDG_STATE_HOME/kaizian/localsend-settings.json`. A new name or folder restarts the receiver, so it waits while a request or transfer is in progress.

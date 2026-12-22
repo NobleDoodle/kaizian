@@ -103,7 +103,7 @@ Ui.SectionBody {
     return total > 0 ? Math.max(0, Math.min(1, Number(value) / total)) : 0
   }
 
-  // Docker's whale on a container's badge: the name alone is a grey word
+  // Docker's whale on a container's badge: the name alone is a gray word
   // that could be anything, and the whale says what kind of thing it is
   // before the word is read.
   readonly property string dockerGlyph: "\uf308"

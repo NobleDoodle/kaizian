@@ -88,7 +88,7 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
-    title: "Behaviour"
+    title: "Behavior"
 
     Ui.SwitchRow {
       label: "Mouse"

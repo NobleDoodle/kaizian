@@ -67,7 +67,7 @@ function unescapeAllowed(text) {
 function hostname(value) { return Security.canonicalHostname(value) }
 
 // A browser body that opens with a link to the site's own origin is the site
-// labelling itself. Lift it out as the source.
+// labeling itself. Lift it out as the source.
 function liftSource(body) {
   var text = Security.bounded(body, Security.MAX_BODY)
   var m = text.match(/^\s*<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*/i)
@@ -117,7 +117,7 @@ function isBrowser(app) {
   return BROWSERS.test(String(app || "").trim())
 }
 
-// Who a notification is from, and its body with the sender's own labelling
+// Who a notification is from, and its body with the sender's own labeling
 // taken off.
 function identify(row) {
   var app = String(row.app || "")

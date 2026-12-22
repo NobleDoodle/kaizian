@@ -690,7 +690,7 @@ test("the spread gives way to rows when it would shrink windows too far", () => 
   assert.equal(hurried.mode, "rows")
 })
 
-test("windows with one centre part deterministically, and nulls stay null", () => {
+test("windows with one center part deterministically, and nulls stay null", () => {
   const same = [rect(100, 100, 300, 200), null, rect(100, 100, 300, 200)]
   const once = model.fanOutRects(same, stage, { gap: 8, preferSpread: 0 })
   const again = model.fanOutRects(same, stage, { gap: 8, preferSpread: 0 })

@@ -64,8 +64,8 @@
 // =============================================================================
 // SETTINGS — change these.
 // NAME namespaces saved data. PALETTE is the desktop's theme, which Game Vibes hands the game
-// as it opens; the colours written here only stand in without one, so leave them and take
-// every colour in the game from PALETTE.
+// as it opens; the colors written here only stand in without one, so leave them and take
+// every color in the game from PALETTE.
 // =============================================================================
 const NAME = 'dodge';
 const PALETTE = themed({
@@ -143,7 +143,7 @@ scene.fog = new THREE.Fog(PALETTE.background, 30, 70);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
 
-// Lit this way, a MeshStandardMaterial shows close to its PALETTE colour in dark and light themes alike.
+// Lit this way, a MeshStandardMaterial shows close to its PALETTE color in dark and light themes alike.
 const _light = PALETTE.mode === 'light';
 scene.add(new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.7 : 0.9));
 const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.2 : 1.5);

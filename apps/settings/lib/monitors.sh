@@ -164,7 +164,7 @@ monitor_output_name() {
 #
 # Their output string is put through monitor_key, so a rule they wrote against
 # DP-2 and one this window wrote against the description of the screen in DP-2
-# are recognised as being about the same display.
+# are recognized as being about the same display.
 monitor_config_settings() {
   local file line name mode scale live out='{}'
   live=$(monitor_live)

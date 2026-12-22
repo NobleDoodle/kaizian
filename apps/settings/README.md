@@ -84,8 +84,8 @@ Hyprland has for them.
 <tr>
 <td width="50%" valign="top">
 <b>Bar</b><br>
-Position, transparency, which widget the centre is anchored on, and which
-widgets sit left, centre and right — moved, added, disabled and spaced out.
+Position, transparency, which widget the center is anchored on, and which
+widgets sit left, center and right — moved, added, disabled and spaced out.
 Pocket: which widgets the bar's drawer holds behind its mark, and which of
 the icons applications put on the bar are hidden.
 </td>
@@ -173,7 +173,7 @@ a tree. End something without leaving for a terminal.
 </td>
 <td width="50%" valign="top">
 <b>Date & Time</b><br>
-The timezone, and whether the clock is synchronised — with a resync when it
+The timezone, and whether the clock is synchronized — with a resync when it
 is not.
 </td>
 </tr>

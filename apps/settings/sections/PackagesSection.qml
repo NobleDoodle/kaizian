@@ -487,7 +487,7 @@ Ui.SectionBody {
           var p = root.shown[i]
           var waiting = root.updateFor[p.name]
           var cells = [
-            // A grey pill after the name, and nothing at all on the ones
+            // A gray pill after the name, and nothing at all on the ones
             // you asked for: the answer to "what could go" is the rows that
             // are only a name. Weight said the same thing without naming it,
             // which left the reader to work out what the two kinds of row

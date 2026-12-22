@@ -103,7 +103,7 @@ SettingGroup {
   }
 
   Local.SwitchRow {
-    label: "Centred"
+    label: "Centered"
     description: "Opens in the middle of the screen."
     visible: appRules.floating
     checked: appRules.modelData.center === true

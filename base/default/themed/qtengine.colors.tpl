@@ -1,5 +1,5 @@
 # KDE color scheme that qtengine turns into the Qt palette. Explicit normal
-# and inactive groups keep inherited kdeglobals colours out. KColorScheme
+# and inactive groups keep inherited kdeglobals colors out. KColorScheme
 # selects an Inactive subgroup instead of falling back to the normal group.
 #
 # Content (lists, text fields, editors, buttons) sits on background, the color

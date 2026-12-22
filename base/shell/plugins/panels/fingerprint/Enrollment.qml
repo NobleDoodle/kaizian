@@ -56,7 +56,7 @@ Item {
   // Registers the next free finger: reads what the reader holds, then starts.
   function begin() {
     if (busy) return
-    // A cancelled helper that pkexec made root ends in its own time, and a
+    // A canceled helper that pkexec made root ends in its own time, and a
     // status read being stopped has lines still in the pipe: begin once
     // either has gone.
     if (run.running || statusProc.running) {

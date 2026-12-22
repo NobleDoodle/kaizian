@@ -37,7 +37,7 @@ Item {
   readonly property color hairline: Ui.Palette.hairline
   // The rail beside the page, and the two strips of chrome that frame both
   // columns. Three steps off the window and no more: anything finer stops
-  // being visible once a theme supplies the colours.
+  // being visible once a theme supplies the colors.
   readonly property color surface: Ui.Palette.surface
   readonly property color chrome: Ui.Palette.chrome
   readonly property string fontFamily: Style.font.family
@@ -980,7 +980,7 @@ Item {
     return out
   }
 
-  // A menu group as dropdown options, labelled the way the menu labels them.
+  // A menu group as dropdown options, labeled the way the menu labels them.
   function groupOptions(name) {
     var items = group(name).items || []
     var out = []
@@ -1202,7 +1202,7 @@ Item {
     if (name === "font") return ["font", "hyprChanged"]
     if (name === "text-scale") return ["textScale", "hyprChanged"]
     if (name === "nightlight") return ["nightlight"]
-    // A theme moves more than it is asked to — colours, fonts, the bar — so
+    // A theme moves more than it is asked to — colors, fonts, the bar — so
     // it is left to the whole read rather than guessed at in parts.
     if (name === "theme") return []
     return ["hypr", "hyprChanged"]

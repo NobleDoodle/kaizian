@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 
 // One screen of the splash, laid out as the Kaizian Plymouth theme laid it
-// out: the logo centred, the unlock field 40px under it with the lock to its
+// out: the logo centered, the unlock field 40px under it with the lock to its
 // left, and the progress bar where the field was. Clicking the eye inside the
 // field's right edge (or pressing Tab) toggles showing the password instead of
 // dots, and the keyboard in the bottom-right corner (or Shift+Tab) switches

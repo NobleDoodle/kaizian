@@ -465,7 +465,7 @@ if [[ -f $COLORS_FILE ]]; then
       (( ++icon_roles ))
     done < <({
       for key in "${!THEME_COLORS[@]}"; do printf '%s\t%s\n' "$key" "${THEME_COLORS[$key]}"; done
-      # The keys the theme wrote itself, so its own greys aren't taken for gaps.
+      # The keys the theme wrote itself, so its own grays aren't taken for gaps.
       kaizian-theme-color --file "$COLORS_FILE" --raw | sed 's/^/raw_/'
     } | kaizian-theme-icon-palette)
 

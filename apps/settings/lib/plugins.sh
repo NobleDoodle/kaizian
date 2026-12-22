@@ -300,7 +300,7 @@ plugin_origin() {
 # What each installed plugin declares about itself, and what it occupies.
 #
 # `kaizian plugin list` answers none of this: it knows an id, a name, the kinds
-# and whether the plugin is on. The version, the author and the licence are in
+# and whether the plugin is on. The version, the author and the license are in
 # the manifest beside each plugin — the same file Kaizian reads to build that
 # list, and the one place a plugin's version is written.
 #

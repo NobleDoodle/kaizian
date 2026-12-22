@@ -96,7 +96,7 @@ awk -F '\t' '
   # True when the palette names no colors of its own, as a theme that only
   # sets its accent, background and foreground. Told from the keys the theme
   # wrote (the raw_ lines) when given them, so a monochrome theme that names
-  # its greys keeps them; otherwise guessed from a red that is just the
+  # its grays keeps them; otherwise guessed from a red that is just the
   # foreground again and nothing but the accent having a hue.
   function bare(    list, n, i, c) {
     if (has_raw) {
@@ -186,7 +186,7 @@ awk -F '\t' '
     mark = pick("bright_magenta magenta", 245, 290)
     if (mark == "") mark = pick("yellow bright_yellow green orange", 30, 55)
     if (mark == "") mark = vivid()
-    # A theme with hues of its own that chose greys keeps them; one with no hue
+    # A theme with hues of its own that chose grays keeps them; one with no hue
     # but its accent gets the accent turned 40 degrees.
     if (mark == "" && bare() && sat(main) >= 0.2) mark = from_hls(hue(main) + 40, light(main), sat(main))
     if (mark == "") mark = mix(fg, edge, 0.5)

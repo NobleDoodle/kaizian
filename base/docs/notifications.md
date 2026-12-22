@@ -8,7 +8,7 @@ The shell is the notification daemon: `shell/plugins/notifications/Service.qml` 
 |---|---|
 | `Service.qml` | The daemon: admission, quiet rules, the scene clock, click routing, IPC, one layer surface per output |
 | `Toast.qml`, `DeedButton.qml` | One card and its buttons; a card is positioned by the service and animates nothing itself |
-| `Store.js` | Notification snapshots, normalisation, what a stored row keeps, the stored file formats, restore |
+| `Store.js` | Notification snapshots, normalization, what a stored row keeps, the stored file formats, restore |
 | `Markup.js` | Safe body markup, source lifting (`web:app.slack.com`), one-line previews |
 | `Detect.js` | Verification codes and links |
 | `Security.js` | URL policy, bounds, the sender image path policy, the `kaizian-exec-argv` and glyph checks |
@@ -61,9 +61,9 @@ Icons are resolved in the shell, the way the dock resolves its own, by each card
 
 When Qt's themed lookup misses a name, the card also checks the app library's file index, which refreshes when desktop entries change. This picks up newly installed app icons without restarting the shell, including names whose earlier lookup failed. The index contains app and device icons across installed themes and `/usr/share/pixmaps`; it is checked only when the active theme misses. Copying an icon file alone does not trigger a rescan. A missing name still falls through to the glyph or letter.
 
-An icon named `*-symbolic`, or a file under a `symbolic/` directory, is a one-colour mark and is tinted with the theme's text colour.
+An icon named `*-symbolic`, or a file under a `symbolic/` directory, is a one-colour mark and is tinted with the theme's text color.
 
-A site's icon is never fetched: the site name comes from the notification body and a browser is recognised by its self-asserted app name, so fetching would let any sender make the host contact a server of its choosing.
+A site's icon is never fetched: the site name comes from the notification body and a browser is recognized by its self-asserted app name, so fetching would let any sender make the host contact a server of its choosing.
 
 Images are decoded in the shell process like every other image it draws. A sender's file path (`Security.localImagePath`) must be absolute, at most 1024 characters, free of control characters and of empty, `.` and `..` segments, and not under `/proc`, `/sys`, `/dev` or `/run` and `/var/run` (other than `/run/user/<uid>/`); `file://` URLs are accepted and decoded first. No extension is required, as Chromium's temp files (`/tmp/.org.chromium.Chromium.*/…`) have none. A native sender already runs as you and could read the file itself; a sandboxed one can only name a file for you to see. Images are never persisted, so restored and replayed cards fall back to the source's icon.
 
@@ -81,7 +81,7 @@ Silenced notifications are recorded in history, so `showHistory` can put them ba
 
 ## Appearance
 
-Notifications have no settings of their own. A new deck lands on the focused display and stays there until it empties. Everything else follows the desktop: text size, the theme's outer gap, the locale's time format. Colours come from the theme's `[notifications]` in `shell.toml`, and corners from Hyprland's `decoration:rounding`.
+Notifications have no settings of their own. A new deck lands on the focused display and stays there until it empties. Everything else follows the desktop: text size, the theme's outer gap, the locale's time format. Colors come from the theme's `[notifications]` in `shell.toml`, and corners from Hyprland's `decoration:rounding`.
 
 ## The sender contract
 

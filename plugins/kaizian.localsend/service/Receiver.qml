@@ -608,7 +608,7 @@ Item {
   }
 
   function cancelTransfer(id) {
-    queueRpc("cancel", ["cancel", "--transfer", String(id || "")], "Cancelling transfer", false)
+    queueRpc("cancel", ["cancel", "--transfer", String(id || "")], "Canceling transfer", false)
   }
 
   onControllerPathChanged: if (controllerPath !== "") launchTimer.restart()

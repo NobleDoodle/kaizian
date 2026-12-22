@@ -10,7 +10,7 @@ AI (to skip): RPC namespaces `ai.*` (117 methods), `aiRuntime.*` (95), `memoryHi
 
 ## 0. Process & IPC architecture [O]
 
-- `index.mjs` is one esbuild/rolldown ESM bundle with Sentry debug IDs. Its entry runs `_1a()`, which calls `dsn()` to initialise the server.
+- `index.mjs` is one esbuild/rolldown ESM bundle with Sentry debug IDs. Its entry runs `_1a()`, which calls `dsn()` to initialize the server.
 - **Two transports**:
   1. **stdio** (class `csn`). This is the normal mode.
   2. **embedded mode** through `process._linkedBinding("raycast_host_bridge")` with `registerServer`, `emitLog`, `emitPerformanceLog`. The host can embed Node in-process.
@@ -1713,7 +1713,7 @@ Keyboard model [O]: `KeyboardShortcutV1::{LayoutDependent, LayoutIndependent, Mo
 - **No tantivy.** Filename search uses Raycast's own **`minidex`** crate (git dep `minidex-17c333fe7363231a`).
   - It is an LSM-style segmented index: `memtable`, `wal` (`journal.wal`, `.flushing.wal`), `segmented_index` with background `compactor`, `tombstones` (incl. prefix tombstones), and an FST via the **`fst` 0.4.7** crate.
   - Search lives in `search/{matching,scoring,scratch}.rs` with a SIMD tokenizer.
-  - Normalisation is "minidex normalization", where `café` matches `cafe`, with CJK segmentation.
+  - Normalization is "minidex normalization", where `café` matches `cafe`, with CJK segmentation.
 - Crawling uses `walkdir`, `ignore`/`globset` (gitignore-aware, `CACHEDIR.TAG`, `!node_modules`, `*.tmp`), and `notify` (FSEvents with poll fallback, replays dropped events from FSEvents history). The volume watcher handles mount/unmount, there is a "churn hotspot" auto-exclusion, and low-disk/low-power pauses.
 - **Content extraction** runs in a separate process ("Raycast Content Indexer", `extractionWorkerPath`) for crash isolation, with a strike/quarantine list. Extractors:
   - `oxidize-pdf` (PDF, JBIG2/DCT)
@@ -1782,7 +1782,7 @@ Each command's `rootSearch` config has:
 - `pinned` priority
 - `alwaysMatching`
 
-### 4.2 Text normalisation [O]
+### 4.2 Text normalization [O]
 
 - `nf(s)` returns `{normalizedText: s.toLowerCase(), wordBoundaries}`. A boundary is marked at index n when char n-1 is `[a-z0-9]` and char n is `[A-Z]` (camelCase).
 - Separator set `sf`: `\t \n space - . / ( ) [ ]`.
@@ -1925,13 +1925,13 @@ visit(t):  a  = max(anchor_old, t)                                   // NaN-safe
   - file representation: `file` (plus `image` if the file is an image)
   - image data: `image`
   - text that is a URL: `link` (plus `email` for mailto)
-  - colour literal: `color`
+  - color literal: `color`
   - otherwise `text`
   - `text/uri-list` non-file URLs get a synthesised `text/plain` representation.
 - **Large data**: text representations of **30,720 bytes or more** are written to `SUPPORT_DIR/clipboard/file-<md5>.<ext>` and stored as `contentType:"url"` (path). Other blobs are stored the same way (prefixes `file-`, `dyn-`). A maintenance task deletes orphaned cache files.
 - **Retention** (`historyDuration`, synced; **default `P1W`**):
   - Values `P1D, P1W, P1M, P3M, P6M, P1Y, unlimited`.
-  - Organisations can force `"<N>m"`, where N is a minute count (`organization_clipboard_history_retention_days` is mapped to minutes).
+  - Organizations can force `"<N>m"`, where N is a minute count (`organization_clipboard_history_retention_days` is mapped to minutes).
   - The maintenance task runs `deleteAllBeforeDate({date: now - duration, includePinned:false})`. **Pinned entries are kept.**
   - Telemetry buckets "beyondFreeRetention" [I: the free tier caps at 3 months].
 - **Other**:
@@ -2018,7 +2018,7 @@ visit(t):  a  = max(anchor_old, t)                                   // NaN-safe
   - Typical usage is `{argument name="query" default="…"}` or legacy `{query}` / `{anything:default}`.
   - Also usable: `{clipboard}`, `{selection}`, `{date …}`, `{uuid}`, `{calculator …}` and modifiers.
   - `{browser-tab*}` and `{cursor}` are rejected.
-  - URL percent-encoding of argument values by default, with `| raw` to opt out, is [I]: the modifier exists and the documented behaviour matches, but the substitution step is in the frontend or host, not in index.mjs.
+  - URL percent-encoding of argument values by default, with `| raw` to opt out, is [I]: the modifier exists and the documented behavior matches, but the substitution step is in the frontend or host, not in index.mjs.
 - **Root search**: dynamic command `quicklink`, type priority 3. Up to 3 arguments become inline argument fields. Quicklinks can be fallback commands.
 
 **Linux:** open with `xdg-open` / `gio open`, or a specific `.desktop` app via `gtk-launch`/`gio launch` (stored in an `open_with_linux` column).

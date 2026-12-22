@@ -2753,7 +2753,7 @@
 
       drawCheckerFloor(m, MW, MH, cx, horizon, t * 0.6, t);
 
-      // Elapsed timer + live agent activity status, centred cleanly in the starfield
+      // Elapsed timer + live agent activity status, centered cleanly in the starfield
       const timeSize = Math.max(18, Math.min(44, Math.round(MW / 7.5), Math.round(MH / 5.5)));
       const timeH = Math.round(timeSize * 1.35), logoEnd = 8 + amp * 2 + logoH;
       const ty = Math.round(Math.max(logoEnd + 4, (MH - timeH) * 0.43));
@@ -2766,7 +2766,7 @@
 
       const fat = MH < 200 ? 14 : 20;
       if (REDUCED) {
-        // Calm, centred prompt on up to two lines: nothing moves but the clock
+        // Calm, centered prompt on up to two lines: nothing moves but the clock
         const small = Math.max(8, Math.min(13, Math.round(MW / 24))), room = Math.max(8, Math.floor((MW - 12) / pitch(small))), lines = [''];
         for (const word of prompt.split(' ')) {
           if (lines.at(-1) && lines.length < 2 && lines.at(-1).length + word.length >= room) lines.push(word);

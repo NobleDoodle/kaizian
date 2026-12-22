@@ -74,7 +74,7 @@ Local.SettingRow {
     id: field
     anchors.left: parent.left
     // Never to the holder's verticalCenter: it sizes itself from its children,
-    // and a child centred in it is a binding loop.
+    // and a child centered in it is a binding loop.
     anchors.right: addButton.visible ? addButton.left : parent.right
     anchors.rightMargin: addButton.visible ? Style.space(8) : 0
     text: textRow.value

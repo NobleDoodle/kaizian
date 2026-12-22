@@ -172,7 +172,7 @@ Ui.SectionBody {
         ? String(app.wifiConnection.ip) + (app.wifiConnection.prefix ? "/" + app.wifiConnection.prefix : "")
         : "—",
       gateway: reading(app.wifiConnection.gateway),
-      // Just the address. The datacentre code that answered is a fact about
+      // Just the address. The datacenter code that answered is a fact about
       // Cloudflare's routing rather than about this connection, and an age
       // beside it asks the reader to think about a number that changes maybe
       // twice a year.

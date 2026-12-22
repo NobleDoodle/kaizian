@@ -720,7 +720,7 @@ function shortenedTitle(value, limit) {
     : characters.slice(0, maximum - 1).join("") + "…"
 }
 
-// Arrow-key movement over the tiled layout: the nearest window whose centre
+// Arrow-key movement over the tiled layout: the nearest window whose center
 // lies in the pressed direction, preferring ones that share the current
 // window's row (or column), the way Hyprland's own focus movement does. Ties
 // go to the most recently used window. Stays put at an edge, no wrapping.
@@ -835,7 +835,7 @@ function spreadRects(rects, gap, rounds) {
         var needY = cut.y + space
         if (needX <= 0.01 || needY <= 0.01) continue
         // The later window goes right (or down) of the earlier one when their
-        // centres line up, so the result never depends on rounding.
+        // centers line up, so the result never depends on rounding.
         if (needX <= needY) {
           var towardX = (b.x + b.width / 2) - (a.x + a.width / 2) < 0 ? -1 : 1
           a.x -= towardX * needX / 2
@@ -908,12 +908,12 @@ function rowRects(rects, area, gap, orderRects) {
   var space = Math.max(0, numberOr(gap, 0))
   var order = []
   for (var i = 0; i < list.length; i++) if (list[i]) order.push(i)
-  var centre = function(index, axis) {
+  var center = function(index, axis) {
     var r = hints[index] || list[index]
     return axis === "x" ? r.x + r.width / 2 : r.y + r.height / 2
   }
   order.sort(function(a, b) {
-    return centre(a, "y") - centre(b, "y") || centre(a, "x") - centre(b, "x") || a - b
+    return center(a, "y") - center(b, "y") || center(a, "x") - center(b, "x") || a - b
   })
   var count = order.length
   var best = null
@@ -923,7 +923,7 @@ function rowRects(rects, area, gap, orderRects) {
     for (var k = 0; k < rowCount; k++) {
       var size = Math.floor(count / rowCount) + (k < count % rowCount ? 1 : 0)
       rows.push(order.slice(start, start + size).sort(function(a, b) {
-        return centre(a, "x") - centre(b, "x") || a - b
+        return center(a, "x") - center(b, "x") || a - b
       }))
       start += size
     }

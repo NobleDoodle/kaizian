@@ -105,7 +105,7 @@
 // SETTINGS — change these.
 // NAME namespaces saved data. PALETTE is the Kaizian theme the game was made in, from
 // `kaizian-theme-color --all`. Launched from the app launcher, themed() swaps in the
-// desktop's current theme, so take every colour from PALETTE and keep themed() around it.
+// desktop's current theme, so take every color from PALETTE and keep themed() around it.
 // =============================================================================
 const NAME = 'death-wish';
 const PALETTE = themed({
@@ -181,7 +181,7 @@ scene.fog = null;                         // a flat pixel world: nothing fades w
 
 const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 200);
 
-// Lit this way, a MeshStandardMaterial shows close to its PALETTE colour in dark and light themes alike.
+// Lit this way, a MeshStandardMaterial shows close to its PALETTE color in dark and light themes alike.
 const _light = PALETTE.mode === 'light';
 scene.add(new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.7 : 0.9));
 const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.2 : 1.5);

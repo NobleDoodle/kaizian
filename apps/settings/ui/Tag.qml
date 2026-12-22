@@ -12,10 +12,10 @@ Rectangle {
   // Accented when the fact is about something the reader did, plain when it is
   // something the machine is reporting.
   property bool accented: true
-  // A glyph before the word, for a fact that is recognised faster by its
+  // A glyph before the word, for a fact that is recognized faster by its
   // picture than read — a container is the whale before it is its name.
   property string icon: ""
-  // The glyph's own colour where the thing it stands for has one. Otherwise
+  // The glyph's own color where the thing it stands for has one. Otherwise
   // it is the word's.
   property var iconColor: null
 

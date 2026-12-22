@@ -111,7 +111,7 @@ processes_cpu_by_pid() {
 # Fixed-width columns, because a command name can hold a space ("Web Content")
 # and would otherwise shift every field after it.
 #
-# The name is the one a reader would recognise, which is not always the one
+# The name is the one a reader would recognize, which is not always the one
 # the kernel holds: Node calls its main thread `MainThread`, and a Nix wrapper
 # is `.foo-wrapped`. For those the first argument that is neither a flag nor
 # an interpreter names the program instead.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ask the desktop's file chooser (the xdg-desktop-portal FileChooser) for one image and print
-its path; print nothing when the dialog is cancelled. Used by Settings > Wallpaper.
+its path; print nothing when the dialog is canceled. Used by Settings > Wallpaper.
 
     pick_image.py <title> [start folder]
 """

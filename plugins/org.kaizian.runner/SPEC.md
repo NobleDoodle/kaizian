@@ -22,10 +22,10 @@ Legend: **[O]** = observed in the shipped binaries or JS. **[I]** = inferred. **
 
 ## 0. Ground rules (read before writing any code)
 
-1. **Clean room.** Do not copy, bundle or redistribute anything from `/Applications/Raycast.app`: no frontend JS, `index.mjs`, `@raycast/api/index.js` from the app bundle, icons, PNGs, fonts or `.node` modules. They are proprietary. This spec describes *behaviour and interfaces* so you can write your own implementation. The open-source pieces you can use are the public npm package `@raycast/api` (type definitions and the `ray` CLI; check its license for the version you pin), `@raycast/utils`, and the `raycast/extensions` GitHub repo (MIT), which is the corpus you test compatibility against.
+1. **Clean room.** Do not copy, bundle or redistribute anything from `/Applications/Raycast.app`: no frontend JS, `index.mjs`, `@raycast/api/index.js` from the app bundle, icons, PNGs, fonts or `.node` modules. They are proprietary. This spec describes *behavior and interfaces* so you can write your own implementation. The open-source pieces you can use are the public npm package `@raycast/api` (type definitions and the `ray` CLI; check its license for the version you pin), `@raycast/utils`, and the `raycast/extensions` GitHub repo (MIT), which is the corpus you test compatibility against.
 2. **Don't call Raycast's servers.** Store, account, sync, currency rates, translation and telemetry all go to `*.raycast.com`. A third-party client must not use them. Get extensions from the `raycast/extensions` repo and build them locally (§9.8). Use your own or public data sources for everything else.
 3. **No telemetry.** Drop Sentry and PostHog completely.
-4. **Embedded AI is out of scope.** Where another built-in mixes AI with non-AI behaviour (Dictation, Translator), build only the non-AI path and leave a `// AI: not implemented` seam.
+4. **Embedded AI is out of scope.** Where another built-in mixes AI with non-AI behavior (Dictation, Translator), build only the non-AI path and leave a `// AI: not implemented` seam.
 5. **Prior art to study, not copy:** Vicinae (an open-source Linux launcher with Raycast-extension compatibility; check its current state), Espanso (text expansion via evdev/uinput), cliphist/clipse (Wayland clipboard history), plocate/fsearch (file index), Ulauncher/Walker/Anyrun (launcher UX on Wayland).
 
 ---
@@ -171,7 +171,7 @@ Why this shape:
 ### 3.1 Destinations [O → D]
 `host`, `backend`, `frontend:main`, `frontend:settings`, `frontend:notes`, `frontend:themeStudio`, `frontend:hud`, `frontend:welcome` (AI windows dropped). Methods are dotted strings `namespace.method` (e.g. `rootSearch.search`, `clipboard.placeInClipboard`). Keep Raycast's namespace names where they exist; it makes the reference files directly usable.
 
-### 3.2 Frontend ↔ host [D, modelled on O]
+### 3.2 Frontend ↔ host [D, modeled on O]
 - Request: `invoke("ipc", { method, data, destination: "host"|"backend", timeoutMs? })` → `Promise<any>`. In the frontend, wrap it in a Proxy so call sites read `ipc.backend.clipboard.getAll(args)` (Raycast does exactly this [O]).
 - Host → page request: the host evaluates `window.__ipcRequest(id, method, dataJson)`, and the page answers through `invoke("ipc_reply", {id, data|error})`. Use this for backend→`frontend:main` requests such as `extensionHost.render` and `general.showToast`.
 - Notification: Tauri `emit_to(windowLabel, "ipc-notification", {method, data})`. Frontend subscribers look like `ipcNotification.clipboard.subscribeStateChanged(cb)` ↔ method `clipboard.stateChanged`.
@@ -197,7 +197,7 @@ For the clone, use **plain NDJSON both ways**:
 {"type":"shutdownCheckpoint","phase":"started"|"graceful"}
 {"type":"log","level":"trace|debug|info|warning|error|fatal","message":"…"}
 ```
-Supervisor behaviour, copied from Raycast [O; numbers I]:
+Supervisor behavior, copied from Raycast [O; numbers I]:
 - **Startup.** Spawn node with `--max-semi-space-size=4`, write `initialize`, then wait for `startupCheckpoint`. Startup timeout is 30 s, and each `step` extends it by 10 s. Queue requests that arrive while the backend is starting.
 - **Requests.** The default per-request timeout is 5 s. Pause the timeout clock while the system sleeps (logind `PrepareForSleep`).
 - **Health.** Probe `system.healthPing` / `system.healthDatabase` every ~10 s. If the backend stalls, restart it, but only while no window is open.
@@ -229,7 +229,7 @@ trait Frontmost     { fn app(&self)->Option<AppRef>; }   // desktop-file id + pi
 
 | Capability | Hyprland (primary) | KDE Plasma 6 | GNOME 46+ | X11 |
 |---|---|---|---|---|
-| Launcher window | Normal toplevel, class `<app>`, with **windowrules**: float, pin, center, noborder, noshadow, stayfocused, `blur` on `layerrule` (layer-shell optional later) | layer-shell (KWin supports it) or toplevel + KWin rule | Undecorated always-on-top toplevel (no layer-shell). Centre on the primary monitor | override-redirect or `_NET_WM_STATE_ABOVE` |
+| Launcher window | Normal toplevel, class `<app>`, with **windowrules**: float, pin, center, noborder, noshadow, stayfocused, `blur` on `layerrule` (layer-shell optional later) | layer-shell (KWin supports it) or toplevel + KWin rule | Undecorated always-on-top toplevel (no layer-shell). Center on the primary monitor | override-redirect or `_NET_WM_STATE_ABOVE` |
 | Show on monitor with cursor | `hyprctl -j cursorpos` + `monitors` | KWin script | not available without an extension → primary | XQueryPointer + XRandR |
 | Global launcher hotkey | `bind = ALT, SPACE, exec, <app> toggle` (written for the user by an onboarding step) or GlobalShortcuts portal (xdph) | GlobalShortcuts portal | GlobalShortcuts portal (GNOME 48+) or a custom keybinding via gsettings | XGrabKey |
 | Per-command hotkeys | same, binding `<app> run <commandId>` | portal | portal / gsettings | XGrabKey |
@@ -256,10 +256,10 @@ Common to all DEs: logind (lock/suspend/hibernate/poweroff/reboot), PipeWire `wp
 
 ## 5. Host responsibilities in detail
 
-### 5.1 Launcher window [O behaviour]
+### 5.1 Launcher window [O behavior]
 - Size **750 × 475** logical px at `uiZoom` 1. Header 66, footer 42. Corner radius 8 (Raycast uses 26 on macOS 26). Transparent window; the page paints `--color-window-bg` = theme background at **40 % alpha**, over compositor blur.
-- **Compact mode** (`windowMode: compact`): only the 66 px search bar shows until the user types, then the window grows to full height. Optionally a row of favourite icons.
-- **Show:** pick the monitor (`windowPresentationMode`: `mouse-screen` default / `active-screen` / `primary-screen`), place the window horizontally centred about 1/4 down from the top [I], focus the search field.
+- **Compact mode** (`windowMode: compact`): only the 66 px search bar shows until the user types, then the window grows to full height. Optionally a row of favorite icons.
+- **Show:** pick the monitor (`windowPresentationMode`: `mouse-screen` default / `active-screen` / `primary-screen`), place the window horizontally centered about 1/4 down from the top [I], focus the search field.
   - **Buffer keystrokes** typed between the hotkey and webview focus, then replay them. Raycast does this explicitly [O], and it matters on Wayland where focus is slow.
   - Keep the webview warm (hidden, not destroyed) so the window appears instantly.
 - **Hide** on focus loss, unless `keepMainWindowVisibleOnResignKey` (dev aid) is set or the view requests it.
@@ -406,7 +406,7 @@ Each command definition carries `rootSearch: {when: empty|searching|always, matc
 
 ### 7.3 Matching and ordering
 Port **exactly** from `reference/02-backend.md §4.2–4.5`. It is about 300 lines. Do not substitute `fzf`, `nucleo` or `fuse.js`; they rank differently and the result won't feel like Raycast. In summary:
-- Normalise: lowercase, record camelCase word boundaries, transliterate to ASCII. The separator set is `\t \n space - . / ( ) [ ]`.
+- Normalize: lowercase, record camelCase word boundaries, transliterate to ASCII. The separator set is `\t \n space - . / ( ) [ ]`.
 - Fuzzy DP scores per matched char:
   - 4 for the first char at position 0
   - 3 at a word start
@@ -486,12 +486,12 @@ Features that are **store extensions, not built-ins** [O]: Kill Process, Color P
   - file → `file` (+ `image` if the file is an image)
   - image data → `image`
   - URL text → `link` (+ `email` for mailto)
-  - colour literal → `color`
+  - color literal → `color`
   - otherwise `text`
 - Text ≥ **30,720 bytes** and all blobs are stored as files under `clipboard/` and referenced by path.
 - **Retention** `historyDuration`: `P1D`, `P1W` (default), `P1M`, `P3M`, `P6M`, `P1Y`, `unlimited`. A periodic job deletes old rows. **Pinned entries are kept.**
 - **OCR on images** (`textRecognitionEnabled` true, `ocrLevel` fast/accurate) feeds the FTS index. QR codes are decoded too (`rqrr`).
-- **UI:** list on the left; detail on the right (text with syntax highlighting, image preview with dimensions, colour swatch, file preview) with metadata (source app, content type, chars/words, copied N times, first/last copied).
+- **UI:** list on the left; detail on the right (text with syntax highlighting, image preview with dimensions, color swatch, file preview) with metadata (source app, content type, chars/words, copied N times, first/last copied).
 - **Actions:** Paste (↵), Copy (Ctrl+Enter), Paste as Plain Text, Pin (Ctrl+.), Edit, Rename, Delete (Ctrl+X), Delete All (Ctrl+Shift+X), Save as Snippet, Save as Quicklink (for links), Open link, Reveal file.
 - **Paste Sequentially:** pastes the history from oldest to newest, one item per invocation, with optional newline (`addNewLine` true).
 
@@ -628,7 +628,7 @@ Each running menu-bar command owns one SNI item (ksni):
   - Optional keys: `packageName, icon, iconDark, description, author, authorURL, currentDirectoryPath, needsConfirmation, refreshTime, argument1..3` (JSON `{type: text|password|dropdown, placeholder, optional, percentEncoded, data}`).
 - Execution: run the file directly with cwd = `currentDirectoryPath` relative to the script, env = login-shell env (`$SHELL -lc env`, cached), and arguments as `$1..$3`.
 - Modes:
-  - `fullOutput`: output view with streamed stdout/stderr and ANSI colours
+  - `fullOutput`: output view with streamed stdout/stderr and ANSI colors
   - `compact`: toast showing the last non-empty line
   - `silent`: close the window, then a HUD with the last line
   - `inline`: the first line becomes the root-item subtitle, refreshed every `refreshTime` (≥ 10 s)
@@ -652,7 +652,7 @@ Each running menu-bar command owns one SNI item (ksni):
   - optional right-side dropdown accessory (Ctrl+P)
   - a static divider under the header; loading feedback stays in the footer [D, 2026-10-28]
 - **Body:** sectioned list.
-  - Row: icon 22 px, title, subtitle in secondary colour, and right-aligned accessories in this order: tags/text/date, alias badge, hotkey glyphs, type label ("Application", "Command", "Quicklink", …).
+  - Row: icon 22 px, title, subtitle in secondary color, and right-aligned accessories in this order: tags/text/date, alias badge, hotkey glyphs, type label ("Application", "Command", "Quicklink", …).
   - Master-detail split for list detail (~40/60). Grid view (columns 1–8). Empty state with icon, title and description.
 - **Footer (42 px):**
   - left: current context icon + title, or the active toast (style icon, title, message); show quiet "Loading…" after 500 ms of visible loading, with toast priority and reset on hide [D, 2026-10-28]
@@ -662,7 +662,7 @@ Each running menu-bar command owns one SNI item (ksni):
   - Primary = ↵, secondary = Ctrl+↵, tertiary = Ctrl+Shift+↵ (Windows column), and so on.
   - Shared groups [O]: Favorites (Add/Remove/Move Up/Down), Deeplink (Copy Deeplink), Configure (Configure Command, Configure Extension, Reset Ranking), Delete (Disable Command).
 - **Toast → HUD:** while the window is visible and expanded, toasts render in the footer. Otherwise they become a **HUD**, a small pill window near the bottom-centre that shows for ~1.5 s [I] (e.g. "Copied to Clipboard"). Ctrl+T focuses toast actions.
-- **Alerts:** centred modal inside the launcher, with a destructive style.
+- **Alerts:** centered modal inside the launcher, with a destructive style.
 - **Navigation:** push/pop stack. Back = Esc or Ctrl+[; pop to root = Shift+Esc (Raycast's Windows binding) [O].
 
 ### 10.3 Default shortcuts (Linux = Raycast's Windows column) [O]
@@ -688,7 +688,7 @@ Each running menu-bar command owns one SNI item (ksni):
 
 ### 10.4 Theming [O, port exactly]
 - **Theme JSON** (15 fields): `{id, name, appearance: light|dark, background, backgroundSecondary, foreground, accent, selection, loader, red, orange, yellow, green, blue, purple, magenta}`.
-- **Bundled themes:** Raycast Dark/Light, Sky, Sunset, Midnight, Dawn, Overcast, Noon. Exact hex values are in ref 04 §4.1. Theme values are data, so reusing these colour values is fine, but rename the themes.
+- **Bundled themes:** Raycast Dark/Light, Sky, Sunset, Midnight, Dawn, Overcast, Noon. Exact hex values are in ref 04 §4.1. Theme values are data, so reusing these color values is fine, but rename the themes.
 - **CSS variables:**
   - Raw: `--bg --bg-secondary --fg --accent --selection --loader --red…--magenta`.
   - Alpha ramps for each: `-0 -5 -10 -20 -40 -60 -80`, using `rgb(from var(--x) r g b / N%)` (WebKitGTK ≥ 2.44; otherwise precompute them in JS).
@@ -701,7 +701,7 @@ Each running menu-bar command owns one SNI item (ksni):
   - easing `cubic-bezier(.16,1,.3,1)`
   - fonts: **Inter** (variable, features `ss03`) and **JetBrains Mono**, both OFL, so bundle them
 - Follow the system light/dark via the portal `org.freedesktop.appearance color-scheme`. Settings: `appearance: system|light|dark`, `themeLightId`, `themeDarkId`.
-- **Theme Studio:** a separate window with an installed-themes list, an editor for primary and support colours (hex + HSL sliders), live mock-launcher preview, duplicate/delete/save, set as light/dark, and copy as JSON. Install from a deep link `<app>://theme?…` (match the ray.so URL params [I]).
+- **Theme Studio:** a separate window with an installed-themes list, an editor for primary and support colors (hex + HSL sliders), live mock-launcher preview, duplicate/delete/save, set as light/dark, and copy as JSON. Install from a deep link `<app>://theme?…` (match the ray.so URL params [I]).
 
 ### 10.5 Settings window [O]
 - Normal decorated window with a sidebar (searchable) and content.
@@ -781,13 +781,13 @@ Repo layout [D]:
 - **Accept:** `<app> toggle` shows and hides in under 100 ms warm. Killing node triggers a restart within 2 s and the UI recovers. Unit tests for framing and the supervisor state machine.
 
 ### Phase 1: Launcher shell and root search
-- Window behaviour (§5.1): Hyprland rules + generic toplevel, focus-loss hide, pop-to-root timer, keystroke buffering, compact mode.
+- Window behavior (§5.1): Hyprland rules + generic toplevel, focus-loss hide, pop-to-root timer, keystroke buffering, compact mode.
   - Quickshell build: the layer surface maps about 25 ms after the call, and keys sent before that go to the window underneath. Phase 0 measured this with `wtype`, which types faster than a person. Buffering needs a surface that already holds keyboard focus at the keypress. One option is a pre-mapped, input-transparent layer that takes `Exclusive` focus on show; it must survive monitor hot-plug, which is why Kaizian's OverlayWindow remaps on every open.
 - Theme system with the 8 themes and CSS variables (§10.4). Inter/JetBrains Mono.
 - Declarative catalog. Applications provider (`.desktop`) plus System Settings panels.
 - Root search per §7, ported exactly, with unit tests built from ref 02 §4 (fuzzy scores, thresholds, comparator), frecency, aliases, favorites, sections, fallback commands.
 - Action panel, footer, toasts, HUD window, alerts, navigation stack, all shortcuts in §10.3.
-- **Accept:** type "fir" → Firefox first. Launching bumps frecency. Alias "ff" → exact top. Ctrl+K opens actions. Esc behaviour matches the setting. Golden tests for the ranker.
+- **Accept:** type "fir" → Firefox first. Launching bumps frecency. Alias "ff" → exact top. Ctrl+K opens actions. Esc behavior matches the setting. Golden tests for the ranker.
 - **Quickshell build [D, 2026-10-19]:**
   - **Kaizian menu.** Every item from `kaizian-menu.jsonc` (default plus the user's `~/.config/kaizian/extensions/` file) is a root-search command (`core/KaizianMenu.js`). Its subtitle is the breadcrumb ("Trigger › Toggle"). `when` guards hide rows, `checked` adds ✓, and `disabled` dims a row. The `fonts` and `power-profiles` provider rows are searchable too. Top-level menus show in the empty root's Commands section; deeper items appear only while searching. Opening a submenu pushes it as a view, and Ctrl+↵ opens the item in the original Kaizian menu.
   - **Apps** come from the shell's `appLibrary`, which handles hidden entries, icons and `uwsm-app` launching.
@@ -812,7 +812,7 @@ Repo layout [D]:
 
 ### Phase 3: Clipboard history
 - Watcher per §5.3 (data-control first, X11 second), storage per §6.4 and §8.2, list/detail UI, paste/plain-paste, Paste Sequentially, pins, retention job, OCR (tesseract), disabled apps.
-- **Accept:** copy text, image, file and colour from various apps and see them categorized. Dedup bumps the count. Paste lands in the previously focused window (including terminals with Ctrl+Shift+V). Secrets from KeePassXC are not recorded.
+- **Accept:** copy text, image, file and color from various apps and see them categorized. Dedup bumps the count. Paste lands in the previously focused window (including terminals with Ctrl+Shift+V). Secrets from KeePassXC are not recorded.
 
 ### Phase 4: Snippets and expansion
 - CRUD + search + paste, the placeholder engine (§8.3) with an argument form, import/export.
@@ -855,7 +855,7 @@ Repo layout [D]:
 ## 13. Risks and open questions
 - **Wayland focus and positioning.** Each compositor behaves differently. Test the launcher on Hyprland first and treat GNOME as a degraded tier: it has no layer-shell, no cursor position and no data-control without the companion extension.
 - **Extension compatibility ceiling.** Many store extensions are macOS-bound (AppleScript, `~/Library` paths, Mac apps). Expect roughly a minority to need changes. Measure it with the compatibility script, and prefer extensions that list `Windows` in `platforms`.
-- **`@raycast/api` behaviour drift.** Raycast evolves the API, so pin a version (2.8.2 shipped API whose template depends on `@raycast/api ^2.6.3`, `@raycast/utils ^2.2.7` [O]). Track the public changelog.
+- **`@raycast/api` behavior drift.** Raycast evolves the API, so pin a version (2.8.2 shipped API whose template depends on `@raycast/api ^2.6.3`, `@raycast/utils ^2.2.7` [O]). Track the public changelog.
 - **Snippet expansion needs input-device access.** This is a security trade-off; keep it opt-in, and do the IBus/Fcitx5 engine as the cleaner long-term path.
 - **Unrecovered numbers** [I]: backend timeouts and restart limits, HUD duration, the Suggestions section size, and window y-offset. Pick sensible values (given above) and tune them.
 - **Frecency epoch:** Raycast's anchor epoch wasn't confirmed. It doesn't matter for a clone that uses Unix seconds consistently, but convert carefully when importing `frecency` from `.rayconfig` (check whether values look like 2001-epoch seconds, i.e. ≈ 8×10⁸ vs Unix ≈ 1.7×10⁹).

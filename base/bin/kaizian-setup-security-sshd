@@ -216,7 +216,7 @@ CONF
 echo -e "\e[32mSetting up SSH server access with key-based authentication.\n\e[0m"
 
 # Nothing listens and no port opens until a key is authorized and passwords are
-# off, so a cancelled prompt or a rejected key leaves the machine as it was.
+# off, so a canceled prompt or a rejected key leaves the machine as it was.
 install_openssh
 
 echo

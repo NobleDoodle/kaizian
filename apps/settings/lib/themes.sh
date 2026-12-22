@@ -34,7 +34,7 @@ theme_slug() {
 # Both homes of a theme, user first. `kaizian-theme-dir` answers with one or
 # the other, and on this machine the user's copy of Catppuccin holds a single
 # neovim.lua — a partial override — so asking it alone finds a theme with no
-# colours and no backgrounds. Everything here reads the pair.
+# colors and no backgrounds. Everything here reads the pair.
 theme_dirs() {
   local slug=$1
   [[ -d $HOME_DIR/.config/kaizian/themes/$slug ]] && printf '%s\n' "$HOME_DIR/.config/kaizian/themes/$slug"
@@ -66,7 +66,7 @@ themes_list() {
     done <<<"$dirs"
 
     # A directory in the themes folder is not a theme unless it says what the
-    # colours are; both folders collect other things.
+    # colors are; both folders collect other things.
     [[ $isTheme == true ]] || continue
     rows+="$name"$'\t'"$first"$'\t'"$preview"$'\n'
   done <<<"$names"
@@ -121,7 +121,7 @@ themes_cmd() {
       [[ -f $2 ]] || die "no such image"
       kaizian-theme-bg-set "$2" >/dev/null 2>&1 || die "could not set the background" ;;
     # Picks an image in the desktop's file chooser (the portal's, the GTK dialog), starting in
-    # Pictures, and prints its path; prints nothing when it is cancelled.
+    # Pictures, and prints its path; prints nothing when it is canceled.
     bg-pick)
       local start="$HOME_DIR/Pictures"
       [[ -d $start ]] || start=$HOME_DIR

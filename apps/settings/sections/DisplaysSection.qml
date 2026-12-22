@@ -276,7 +276,7 @@ Ui.SectionBody {
       // is worse than no switch, because it gives no reason why.
       Ui.SwitchRow {
         label: "HDR"
-        description: "Wide colour and ten-bit output. Everything that is not HDR is mapped into it, which some desktops render washed out."
+        description: "Wide color and ten-bit output. Everything that is not HDR is mapped into it, which some desktops render washed out."
         visible: !searchHidden && displayGroup.modelData.hdrCapable === true
         checked: displayGroup.modelData.hdr === true
         onRequested: function(next) {

@@ -301,7 +301,7 @@ Ui.SectionBody {
 
   Ui.SettingGroup {
     title: "Glow"
-    note: "Halo around the focused window. Its colour is a separate Hyprland option this page leaves alone."
+    note: "Halo around the focused window. Its color is a separate Hyprland option this page leaves alone."
 
     // "Enabled", not the effect's own name: the heading above has already
     // said which effect this is, and a row repeating it read as a second,

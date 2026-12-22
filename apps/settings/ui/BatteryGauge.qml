@@ -3,13 +3,13 @@ import qs.Commons
 import "." as Local
 
 // The battery drawn rather than set in a font: a glyph can only step through
-// ten levels and can only be one colour, and this is the one thing on the
+// ten levels and can only be one color, and this is the one thing on the
 // Power page that should be readable from across the desk.
 //
 // Lying down, because that is the shape a battery is drawn in everywhere a
 // picture of one is meant to be read as a gauge — the fill then runs the way
 // a bar does, left to right, and the level is a length rather than a glyph to
-// be recognised.
+// be recognized.
 Item {
   id: gauge
 
@@ -45,7 +45,7 @@ Item {
       x: gauge.inset
       y: gauge.inset
       height: parent.height - gauge.inset * 2
-      // Never a sliver of colour with nothing in it: below a few percent the
+      // Never a sliver of color with nothing in it: below a few percent the
       // fill is rounder than it is wide and reads as a dot rather than as an
       // amount, so it keeps its own height as a minimum.
       width: Math.max(gauge.shown > 0 ? height : 0,

@@ -183,7 +183,7 @@ Item {
 
   function driveChecked(device, exitCode, error) {
     if (exitCode === 0) driveQueue = driveQueue.filter(function(d) { return d.device !== device })
-    // An answer for a drive no longer asked for (cancelled, or set aside for polkit).
+    // An answer for a drive no longer asked for (canceled, or set aside for polkit).
     if (device !== driveDevice) return
     if (exitCode !== 0 && /Incorrect passphrase|No passphrase/.test(error)) {
       triggerFailureFeedback()

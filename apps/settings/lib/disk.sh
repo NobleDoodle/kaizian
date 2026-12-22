@@ -271,7 +271,7 @@ disk_drives() {
       if (busy < 0) busy = 0
       if (busy > 100) busy = 100
       # /proc/diskstats counts in 512-byte units whatever the drive sector
-      # size is; the kernel normalises it.
+      # size is; the kernel normalizes it.
       printf "%s %.0f %.0f %.0f %.0f %.0f\n", $3,
         ($6 - r1[$3]) * 512 / secs, ($10 - w1[$3]) * 512 / secs, busy,
         $6 * 512, $10 * 512

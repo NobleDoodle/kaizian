@@ -11,7 +11,7 @@ BINDINGS_LUA="${KAIZIAN_SETTINGS_BINDINGS_LUA:-$HYPR_DIR/bindings.lua}"
 BINDINGS_BEGIN="-- >>> kaizian-settings bindings (generated; edit them in Kaizian Settings)"
 BINDINGS_END="-- <<< kaizian-settings bindings"
 
-# Normalised so "super+shift+r", "SUPER + SHIFT + R" and "Super Shift R" are
+# Normalized so "super+shift+r", "SUPER + SHIFT + R" and "Super Shift R" are
 # one binding rather than three.
 keys_normalise() {
   tr 'a-z' 'A-Z' <<<"$1" | sed -E 's/[[:space:]]*\+[[:space:]]*/ + /g; s/[[:space:]]+/ + /g; s/(\+ ){2,}/+ /g; s/^ *| *$//g'

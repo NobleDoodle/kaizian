@@ -84,7 +84,7 @@ const { OutputPass } = THREE;
 // SETTINGS — change these.
 // NAME namespaces saved data. PALETTE is the Kaizian theme the game was made in, from
 // `kaizian-theme-color --all`. Launched from the app launcher, themed() swaps in the
-// desktop's current theme, so take every colour from PALETTE and keep themed() around it.
+// desktop's current theme, so take every color from PALETTE and keep themed() around it.
 // =============================================================================
 const NAME = 'neon-swarm';
 const PALETTE = themed({
@@ -160,7 +160,7 @@ scene.fog = new THREE.Fog(PALETTE.background, 30, 70);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
 
-// Lit this way, a MeshStandardMaterial shows close to its PALETTE colour in dark and light themes alike.
+// Lit this way, a MeshStandardMaterial shows close to its PALETTE color in dark and light themes alike.
 const _light = PALETTE.mode === 'light';
 scene.add(new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.7 : 0.9));
 const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.2 : 1.5);
@@ -286,7 +286,7 @@ let _helpFrom = 'title';
 //   random()           use instead of Math.random(), so #seed=1 plays the same round every time
 //   endRound(won, { title, detail })   call when the round is lost (false) or won (true)
 // =============================================================================
-const HALF_W = 16, HALF_D = 10;           // the arena, from its centre to its walls
+const HALF_W = 16, HALF_D = 10;           // the arena, from its center to its walls
 const DARK = PALETTE.mode === 'dark';
 const TAU = Math.PI * 2;
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);

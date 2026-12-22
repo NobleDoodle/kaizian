@@ -102,15 +102,15 @@ Ui.SectionBody {
   // hardware.
   property var opened: []
 
-  function isCustomised(device) {
+  function isCustomized(device) {
     return Object.keys(device.settings || ({})).length > 0
       || Object.keys(device.configured || ({})).length > 0
       || opened.indexOf(String(device.name)) !== -1
   }
 
   readonly property var allDevices: app.devices.keyboards !== undefined ? app.devices.keyboards : []
-  readonly property var customised: allDevices.filter(isCustomised)
-  readonly property var untouched: allDevices.filter(function(device) { return !isCustomised(device) })
+  readonly property var customized: allDevices.filter(isCustomized)
+  readonly property var untouched: allDevices.filter(function(device) { return !isCustomized(device) })
 
   function openDevice(name) {
     var next = opened.slice()
@@ -125,7 +125,7 @@ Ui.SectionBody {
   }
 
   Repeater {
-    model: page.customised
+    model: page.customized
 
     delegate: Ui.SettingGroup {
       id: deviceGroup

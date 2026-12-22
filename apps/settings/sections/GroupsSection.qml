@@ -4,7 +4,7 @@ import "../ui" as Ui
 // Injected by the window when the page is loaded: the state every
 // row reads, and the calls every control makes.
 //
-// The tab strip drawn on grouped windows. Its colours come from the theme.
+// The tab strip drawn on grouped windows. Its colors come from the theme.
 Ui.SectionBody {
   id: page
   property var app: null

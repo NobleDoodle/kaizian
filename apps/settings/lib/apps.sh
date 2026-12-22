@@ -317,7 +317,7 @@ apps_edit() {
   made=$(app_made_with "$id" "$kind")
   # The name is the file it lives in, so it is not one of the things that can
   # be changed from here: a rename is a new launcher and the old one left
-  # behind, which is not what a field labelled Name would promise.
+  # behind, which is not what a field labeled Name would promise.
   name=$(apps_state | jq -r --arg id "$id" '.[] | select(.id == $id) | .name')
 
   local url command style icon

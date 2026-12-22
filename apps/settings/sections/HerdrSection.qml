@@ -144,7 +144,7 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
-    title: "Behaviour"
+    title: "Behavior"
 
     Ui.PickerRow {
       label: "New panes open in"

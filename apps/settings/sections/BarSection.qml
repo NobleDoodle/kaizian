@@ -96,7 +96,7 @@ Ui.SectionBody {
 
     Ui.PickerRow {
       label: "Centered widget"
-      description: "The widget the centre section is anchored on."
+      description: "The widget the center section is anchored on."
       value: page.app.barState.centerAnchor !== undefined ? String(page.app.barState.centerAnchor) : ""
       options: page.app.barWidgetIds()
       searchable: true

@@ -52,7 +52,7 @@ a no-op; pass `--force` when iterating on a tuning in place.
 ## Adding a tuning
 
 Add a directory with a `tuning.conf` and a `filter-chain.conf`. No new command is
-needed: matching is data. A tuning declares how to recognise its hardware, plus the
+needed: matching is data. A tuning declares how to recognize its hardware, plus the
 `sink_pattern` its graph targets:
 
 | Key | Matches on | Notes |

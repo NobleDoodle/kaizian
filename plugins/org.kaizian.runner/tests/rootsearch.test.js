@@ -124,7 +124,7 @@ test("actions: primary first, favourites and alias offered", () => {
   assert.deepEqual(RS.actionsFor(menuItem).slice(0, 2).map((a) => a.id), ["open", "open-in-kaizian-menu"])
 })
 
-test("favourite reordering", () => {
+test("favorite reordering", () => {
   const cmds = { a: { favoriteOrder: 0 }, b: { favoriteOrder: 1 }, c: {} }
   assert.deepEqual(RS.reorderFavorites(cmds, "c", "favorite-add"), { a: 0, b: 1, c: 2 })
   assert.deepEqual(RS.reorderFavorites(cmds, "b", "favorite-up"), { b: 0, a: 1 })

@@ -104,9 +104,9 @@ local function anything_floats()
   return false
 end
 
--- How far a cascaded window sits from the centre of its monitor, each one a
+-- How far a cascaded window sits from the center of its monitor, each one a
 -- step down and to the right of the last. A step clears the titlebar of the
--- window beneath. The cascade starts at the centre and only goes down: a step
+-- window beneath. The cascade starts at the center and only goes down: a step
 -- up would lift the titlebar under the bar on a short screen.
 local function cascade_offset()
   return cascade * CASCADE_STEP

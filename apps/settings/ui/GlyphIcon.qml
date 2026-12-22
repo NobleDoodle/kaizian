@@ -2,12 +2,12 @@ import QtQuick
 import qs.Commons
 import "." as Local
 
-// One glyph, centred by its ink rather than by its advance.
+// One glyph, centered by its ink rather than by its advance.
 //
 // Icon-font glyphs share neither an advance width nor an ink width: a wifi arc
 // is 10 px of ink, a speaker 20, and each sits at a different offset inside
 // its own advance box. Setting a width on the Text and asking for AlignHCenter
-// centres the *advance*, and when the advance is as wide as the column — which
+// centers the *advance*, and when the advance is as wide as the column — which
 // it is for most of these — that does nothing at all: every glyph lands hard
 // against the left edge and the column reads as ragged as it did before.
 //

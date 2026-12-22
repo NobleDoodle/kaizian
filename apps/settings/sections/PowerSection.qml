@@ -30,7 +30,7 @@ Ui.SectionBody {
   readonly property string sourceLabel: onBattery ? "On battery" : "Plugged in"
 
   // On the mains the battery's own word for itself is not a state anyone
-  // recognises: a full pack on a dock reports `discharging` while it trickles
+  // recognizes: a full pack on a dock reports `discharging` while it trickles
   // a few hundredths of a watt out, so the card read "100% Discharging" on a
   // laptop that was plainly done charging. What the reader means by the
   // question is whether energy is going in, and on the mains that is answered
@@ -89,7 +89,7 @@ Ui.SectionBody {
   }
 
   // Red, amber, green, on the thresholds a battery indicator has always used:
-  // under a fifth left is the one worth a colour that alarms, under a half is
+  // under a fifth left is the one worth a color that alarms, under a half is
   // worth noticing, and the rest is fine. Charging is green whatever the
   // level, because the number is on its way up and a red icon over a battery
   // that is filling is a warning about nothing.
@@ -147,7 +147,7 @@ Ui.SectionBody {
       implicitHeight: Math.max(glyph.implicitHeight, identity.implicitHeight, source.implicitHeight)
 
       // Drawn rather than set in a font: a glyph steps through ten levels in
-      // one colour, where this fills to the charge and takes the colour the
+      // one color, where this fills to the charge and takes the color the
       // level has earned. While charging it fills itself over and over, which
       // is the only way a still picture of a battery says that something is
       // happening to it.

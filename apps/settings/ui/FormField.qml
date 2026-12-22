@@ -3,7 +3,7 @@ import qs.Commons
 import qs.Ui
 import "." as Local
 
-// One labelled field of a form, with its own validation.
+// One labeled field of a form, with its own validation.
 //
 // A form is not a page of settings: the label goes over the box, the box is
 // the width of the form, and what is wrong with a value is said under the box

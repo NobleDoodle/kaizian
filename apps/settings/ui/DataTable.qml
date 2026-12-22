@@ -20,14 +20,14 @@ import "." as Local
 // belongs to the thing rather than a value of its own, which is why it travels
 // with the name instead of taking a column and a heading to explain itself.
 //
-// `tag` is the same thought when the state needs a word — a grey pill after
+// `tag` is the same thought when the state needs a word — a gray pill after
 // the name, in the size the window puts a reported fact in everywhere else.
 // It says what a dot cannot and costs no column: on a list where four rows in
 // five carry one, a column would be that word printed a thousand times under
 // a heading asking a question nobody had.
 // `tagIcon` puts a glyph in the pill before the word, where the kind of
-// thing it names is worth recognising before reading it, and `tagIconColor`
-// gives the glyph a colour of its own.
+// thing it names is worth recognizing before reading it, and `tagIconColor`
+// gives the glyph a color of its own.
 //
 // A cell can also be a control rather than a reading — `{ action: "Update",
 // id:, actionEnabled: }` draws a button in the column and `{ toggle: true,
@@ -124,14 +124,14 @@ Column {
   readonly property real gap: Style.space(12)
   readonly property real pad: Style.space(14)
 
-  // Anything painted over the card here is mixed down to an opaque colour
+  // Anything painted over the card here is mixed down to an opaque color
   // first. Both ends of the table are drawn in two pieces — rounded where
   // they carry the card's corner, square where they meet the rest of it — and
-  // a translucent colour drawn twice is not the same colour: the overlap came
+  // a translucent color drawn twice is not the same color: the overlap came
   // out a shade off, which read as a band with a lid on it. It is the header
   // as much as the last row; the header's seam was simply fainter.
-  function overCard(colour) {
-    return Qt.tint(Qt.tint(Local.Palette.background, Local.Palette.card), colour)
+  function overCard(color) {
+    return Qt.tint(Qt.tint(Local.Palette.background, Local.Palette.card), color)
   }
 
   function rowFill(alpha) { return overCard(Local.Palette.tint(alpha)) }
@@ -156,7 +156,7 @@ Column {
   // `clip` is not what keeps them inside it. Clipping is to the bounding box
   // and knows nothing about a radius, so a filled header and a hovered last
   // row both painted square into the rounded corners — the card's outline ran
-  // *behind* a block of colour at each end. The two ends round themselves
+  // *behind* a block of color at each end. The two ends round themselves
   // instead, and square off the edge that meets the rest of the table.
   Rectangle {
     width: table.width
@@ -320,7 +320,7 @@ Column {
                 // By the text even where the cell holds a button, which is
                 // taller: a Row is as tall as its tallest child and lines the
                 // rest up at the top of it, so one measured cell would leave
-                // every figure beside it riding above the button's centre.
+                // every figure beside it riding above the button's center.
                 // The button overflows its cell instead, evenly, and the row
                 // has the height for it.
                 implicitHeight: Math.max(cellText.implicitHeight,
@@ -410,7 +410,7 @@ Column {
                 // column. Stacked, the two sat a few pixels apart in a row
                 // this short and the bar read as a strikethrough across its
                 // own number.
-                // An application's icon is how it is recognised — faster than
+                // An application's icon is how it is recognized — faster than
                 // its name, and the reason a list of sixty-five can be scanned
                 // at all. A missing one leaves the gap rather than a
                 // placeholder, so the names stay in one column.
@@ -485,7 +485,7 @@ Column {
                     return Math.min(implicitWidth, Math.max(Style.space(48), room - name))
                   }
                   // The machine is reporting it, not the reader having done
-                  // something: grey, not the accent.
+                  // something: gray, not the accent.
                   accented: false
                 }
 
@@ -545,7 +545,7 @@ Column {
                 }
 
                 // The same button the pages use for an action anywhere else,
-                // so one that turns up in a table is recognised as the thing
+                // so one that turns up in a table is recognized as the thing
                 // it already is. Tighter than the kit's own padding, because
                 // it has to sit inside a row height the figures set.
                 Loader {

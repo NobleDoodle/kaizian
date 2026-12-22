@@ -10,7 +10,7 @@ Item {
   // 0 to 1. Anything outside that is clamped rather than drawn past the end.
   property real value: 0
   property color fill: Local.Palette.accent
-  // The one reading worth a colour of its own: nearly full, on something
+  // The one reading worth a color of its own: nearly full, on something
   // where full is a problem.
   property bool warn: false
 

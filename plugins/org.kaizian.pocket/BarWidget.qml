@@ -1020,7 +1020,7 @@ BarWidget {
                       root.membersLeadFromEnd)) return
     // Not from here. This runs inside Bar.qml's position handler, at the line
     // that names the drag source, and the handler goes on to set `dragging`
-    // after it: cancelled now, that flag would outlive the grab, and the next
+    // after it: canceled now, that flag would outlive the grab, and the next
     // press on the mark would drop it wherever the pointer went.
     Qt.callLater(root.refuseSelfDrag)
   }

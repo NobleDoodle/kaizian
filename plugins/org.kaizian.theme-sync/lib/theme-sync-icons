@@ -514,9 +514,9 @@ def base_family(accent: str, chosen_set: str = "reversal") -> str:
         if score < best_score:
             best_name, best_score = name, score
     if chosen_set == "yaru":
-        # Yaru has no grey: near-grey accents take its quietest color.
+        # Yaru has no gray: near-grey accents take its quietest color.
         return "Yaru-sage" if chroma < 0.03 else best_name
-    # Near-grey stays grey, unless it is green enough to be sage.
+    # Near-grey stays gray, unless it is green enough to be sage.
     if chroma < 0.02 or (chroma < 0.04 and best_name != "Reversal-sage"):
         return "Reversal-black" if lightness < 0.50 else "Reversal-grey"
     return best_name

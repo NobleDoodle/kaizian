@@ -121,7 +121,7 @@ NavRow {
     // Measured from what the controls ask for, not from where they ended up.
     // `childrenRect` is the tempting way to write this and the wrong one: the
     // row's height is built from this value (see implicitHeight above), and
-    // this holder centres its children against that same height, so reading
+    // this holder centers its children against that same height, so reading
     // their laid-out geometry closes the circle and Qt freezes the row at
     // whatever height it happened to have. Implicit sizes are what a control
     // wants before anyone has placed it, so asking for those stays outside

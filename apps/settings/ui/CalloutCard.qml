@@ -12,7 +12,7 @@ import "." as Local
 // part they already do, and a sentence saying it again was there on every
 // visit after the first.
 //
-// The tone is a status rather than a colour. `Palette.caution` is the theme's
+// The tone is a status rather than a color. `Palette.caution` is the theme's
 // own red with the hue moved, so a yellow box is that theme's yellow.
 Rectangle {
   id: card

@@ -45,7 +45,7 @@ Item {
   property var placesFor: function(text) { return [] }
   property var placesPending: function(text) { return false }
 
-  // Always shown, always labelled, drawn in the accent like the hero globe's marker.
+  // Always shown, always labeled, drawn in the accent like the hero globe's marker.
   property var homeRow: []
   readonly property string homeName:
     homeRow.length > 0 ? String(homeRow[0]).toLowerCase() : ""

@@ -203,7 +203,7 @@ fail() {
   exit 1
 }
 
-# Cancelling from the panel stops the CLI's login too, and leaves no
+# Canceling from the panel stops the CLI's login too, and leaves no
 # half-made home behind.
 home=""
 browser=""

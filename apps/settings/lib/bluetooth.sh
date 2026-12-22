@@ -7,10 +7,10 @@
 
 # `bluetoothctl devices [Paired|Connected]` prints "Device <mac> <name>".
 #
-# It colours some of those lines and not others — a device it holds but has
-# not bonded comes back wrapped in grey — and the escape sequence lands in
+# It colors some of those lines and not others — a device it holds but has
+# not bonded comes back wrapped in gray — and the escape sequence lands in
 # the first field, so a match on "Device" silently dropped exactly those
-# devices from every list, connected ones included. Strip the colour before
+# devices from every list, connected ones included. Strip the color before
 # reading the line; a `[CHG]` event line arriving mid-listing still fails the
 # match, which is what should happen to it.
 #

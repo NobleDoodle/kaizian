@@ -58,7 +58,7 @@ The zone matches come first and are there on the first keystroke; the places joi
 
 Keeping the offline matches first means the old keyboard flow is untouched: three letters and Return pick what they always did. A city both lists know is shown once, and the offline entry takes the geocoder's region and coordinates, so "Portland" reads `Portland  Oregon, US` and adding it never geocodes again. A place's row shows its region in place of the zone name - "Florida, US" says where it is better than `America/New_York` does, and the offset beside it still says what time it keeps.
 
-A place added from the search brings its coordinates with it, and a row with coordinates is never geocoded by name. That stops a city's weather depending on the geocoder guessing right a second time, and it is what lets two Springfields be told apart: Springfield, Illinois and Springfield, Missouri both keep Central time, are listed separately, and the second one added is named `Springfield (Missouri)`, since a row is known by its name and zone. A place already on the list is left out of the results, recognised by where it is.
+A place added from the search brings its coordinates with it, and a row with coordinates is never geocoded by name. That stops a city's weather depending on the geocoder guessing right a second time, and it is what lets two Springfields be told apart: Springfield, Illinois and Springfield, Missouri both keep Central time, are listed separately, and the second one added is named `Springfield (Missouri)`, since a row is known by its name and zone. A place already on the list is left out of the results, recognized by where it is.
 
 A weather reading remembers the point it was taken for, so a city whose coordinates move - a better pick for here, say - gets fresh weather rather than its old spot's for the rest of twenty minutes.
 
@@ -158,7 +158,7 @@ Cities are geocoded by their **label**, not their zone, which matters for aliase
 
 ## The hour's greeting
 
-Point at a row and its date line turns into what people there would actually be saying to each other at that moment: Tokyo at midday says こんにちは, at eight in the evening こんばんは, at three in the morning おやすみ. The pronunciation follows it in grey, because a greeting you cannot say out loud is only a decoration.
+Point at a row and its date line turns into what people there would actually be saying to each other at that moment: Tokyo at midday says こんにちは, at eight in the evening こんばんは, at three in the morning おやすみ. The pronunciation follows it in gray, because a greeting you cannot say out loud is only a decoration.
 
 The number is the one thing about a time zone that does not travel. "18:40" is the same symbol in every city on the list and says nothing about what 18:40 *is* there. The greeting is the hour as the people in it experience it.
 
@@ -196,7 +196,7 @@ Drag any row's daylight strip and **every** clock moves together, so you can ask
 
 The drag maps *absolutely*: the pointer's position across the strip is a local time-of-day for that city, measured against the unscrubbed present, so a drag cannot accumulate drift. It resolves to the nearest occurrence of that time, so dragging slightly left means an hour ago, never twenty-three hours on.
 
-The rows are modelled on the zone list rather than on the computed clock rows. The clock rows are a binding on the scrubbable, ticking time, so using them as the model would rebuild every delegate on every tick and destroy the `MouseArea` mid-gesture, turning every drag into a single click.
+The rows are modeled on the zone list rather than on the computed clock rows. The clock rows are a binding on the scrubbable, ticking time, so using them as the model would rebuild every delegate on every tick and destroy the `MouseArea` mid-gesture, turning every drag into a single click.
 
 ## Globe mode
 
@@ -236,7 +236,7 @@ It is one element carrying two facts rather than a new thing on the row, which i
 
 City dots on the globe use the same rule as the list: gold in daylight, pale at night.
 
-**The city you are in is always on the globe**, always labelled, and drawn the way the panel globe draws it - the dot in the accent color, a dark edge so it does not vanish into the land, and a halo. It is merged in ahead of everything else, so a built-in or a tracked row of the same name cannot shadow it.
+**The city you are in is always on the globe**, always labeled, and drawn the way the panel globe draws it - the dot in the accent color, a dark edge so it does not vanish into the land, and a halo. It is merged in ahead of everything else, so a built-in or a tracked row of the same name cannot shadow it.
 
 **Cities the list is tracking** get an accent ring around the dot, and first claim on a label slot so they are always named. Matching is by city name, not zone - tracking Miami does not light up New York, because they are different cities that happen to share `America/New_York`. A tracked city that is not one of the globe's own built-ins is merged in using the coordinates the weather script already geocoded, so a city in the list can never be missing from the globe.
 

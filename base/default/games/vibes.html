@@ -109,7 +109,7 @@ function scale(to) {
 function resize() { scale(Math.max(2, Math.min(Math.round(innerHeight / 290), Math.floor(innerWidth / 420)))); }   // wide enough for the deck
 addEventListener('resize', resize); resize();
 
-// Text is drawn once per string, size and colour, with its soft edges snapped to whole pixels.
+// Text is drawn once per string, size and color, with its soft edges snapped to whole pixels.
 const drawnText = new Map();
 function glyphs(text, size, color, weight = 800) {
   const key = `${text}|${size}|${color}|${weight}`;
@@ -222,7 +222,7 @@ function drawDeck(now, t) {
   });
 }
 
-// A colour wheel through the theme's hues, for everything that cycles.
+// A color wheel through the theme's hues, for everything that cycles.
 const WHEEL = [];
 { const stops = [P.red, P.orange, P.yellow, P.green, P.cyan, P.blue, P.magenta];
   stops.forEach((from, k) => { for (let s = 0; s < 8; s++) WHEEL.push(mix(from, stops[(k + 1) % stops.length], s / 8)); }); }
@@ -319,7 +319,7 @@ function frame(now) {
     c.fillStyle = r === 0 ? tint(color, 0.45) : mix(color, BG, edge * (LIGHT ? 0.75 : 0.9)); c.fillRect(0, Math.round(bar.y) + r, canvas.width, 1);
   }
 
-  // The logo: colours run down it, and every row leans on its own sine.
+  // The logo: colors run down it, and every row leans on its own sine.
   const mask = logoMask();
   if (logo.width !== mask.width || logo.height !== mask.height) { logo.width = mask.width; logo.height = mask.height; }
   lg.globalCompositeOperation = 'source-over';

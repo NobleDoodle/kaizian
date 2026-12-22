@@ -406,7 +406,7 @@ rm -f "$T/left"
 zones hover-end 0xabc; touch "$T/left"; wait "$h"
 is "a leave that ends before the hover has started its wait still cancels it" "" "$(shown)"
 zones hover 0xabc
-is "a later hover on the same button is not cancelled by that leave" "pick" "$(shown | cut -d' ' -f3)"
+is "a later hover on the same button is not canceled by that leave" "pick" "$(shown | cut -d' ' -f3)"
 hovering; zones toggle-maximize >/dev/null; wait "$h"; dispatched >/dev/null
 is "a click on the button cancels it" "" "$(shown)"
 zones settings set hoverDelay 150

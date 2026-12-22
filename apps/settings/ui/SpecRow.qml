@@ -53,7 +53,7 @@ Local.NavRow {
       font.pixelSize: Style.font.body
     }
 
-    // Centred on the value's first line, which is the line it qualifies.
+    // Centered on the value's first line, which is the line it qualifies.
     Local.Tag {
       id: tagPill
       visible: specRow.tag !== ""
