@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell.Io
 import qs.Commons
 import qs.Ui
 import "../ui" as Ui
@@ -60,7 +59,7 @@ Ui.SectionBody {
         accent: page.app.accent
       }
 
-      Ui.PillButton {
+      PillButton {
         id: addBindingButton
         text: "Add"
         foreground: page.app.foreground

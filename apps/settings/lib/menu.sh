@@ -91,8 +91,8 @@ menu_group() {
         when: (.value.when // "") }]'
 }
 
-# Omarchy 4.6 took the agents out of its menu (they live in the Agents panel), so this page
-# keeps the list itself: the agents Kaizian can install, as in Welcome.
+# The menu has no agent group (agents live in the Agents panel), so this page keeps the
+# list itself: the agents Kaizian can install, as in Welcome.
 agent_entries() {
   jq -cn '[["claude","Claude Code"],["codex","Codex"],["agy","Gemini (Antigravity)"],["opencode","OpenCode"],
            ["grok","Grok"],["copilot","Copilot"],["crush","Crush"],["cursor-agent","Cursor Agent"],["amp","Amp"],
@@ -104,7 +104,8 @@ agent_entries() {
 # They all run in one shell rather than one process per entry: a settings
 # window that takes a second to open is a settings window nobody opens.
 # $2 names the field (check, or when): a row the menu would hide (AliDNS outside China) is
-# no choice here either.
+# no choice here either. The expressions are the menu's own, Kaizian's file and the user's
+# extension, run as the menu itself runs them; nothing from the window goes into them.
 evaluate_checks() {
   local entries=$1 field=${2:-check} script
   script=$(jq -r --arg f "$field" '.[] | select(.[$f] != "") | "if " + .[$f] + "; then echo \"" + .id + "\ttrue\"; else echo \"" + .id + "\tfalse\"; fi"' <<<"$entries")
@@ -143,8 +144,7 @@ menu_run() {
   local id=$1 command
   command=$(menu_entries | jq -r --arg id "$id" '.[$id].action // ""')
   [[ -n $command ]] || die "menu entry '$id' has no action"
-  setsid bash -lc "$command" >/dev/null 2>&1 &
-  disown 2>/dev/null || true
+  setsid -f bash -lc "$command" >/dev/null 2>&1
 }
 
 # What the Date & Time section shows next to those two actions.
@@ -170,8 +170,7 @@ agents_cmd() {
       agent_entries | jq -e --arg id "$id" 'any(.[]; .id == $id)' >/dev/null \
         || die "unknown agent '$id'"
       # Detached: an agent that isn't installed opens a terminal of its own.
-      setsid kaizian-ai use "$id" >/dev/null 2>&1 &
-      disown 2>/dev/null || true ;;
+      setsid -f kaizian-ai use "$id" >/dev/null 2>&1 ;;
     on|off) kaizian-ai "$action" >/dev/null || die "AI could not be turned $action" ;;
     *) die "unknown agents action '$action'" ;;
   esac

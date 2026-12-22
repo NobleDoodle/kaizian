@@ -342,6 +342,16 @@ wifi_state() {
        connected: (($networks[] | select(.active) | .ssid) // "") }'
 }
 
+# kaizian-network-wifi, with its first complaint as this command's; it waits up to 30 s for
+# NetworkManager to join a network.
+wifi_command() {
+  local error
+  error=$(timeout 45 kaizian-network-wifi "$@" 2>&1 >/dev/null) && return 0
+  error=${error%%$'\n'*}
+  error=${error#kaizian-network-wifi: }
+  die "${error:-Wi-Fi did not answer}"
+}
+
 wifi_cmd() {
   local action=${1:-} ssid=${2:-} password=${3:-}
   command -v nmcli >/dev/null 2>&1 || die "NetworkManager is not available"
@@ -375,44 +385,31 @@ wifi_cmd() {
       # NetworkManager's percentage every few polls.
       wifi_state
       nmcli dev wifi rescan >/dev/null 2>&1 || true ;;
+    # Changes go through kaizian-network-wifi, as the bar's network panel's do; its
+    # refusal is said in its own words.
     radio)
       case $ssid in
-        on|off) nmcli radio wifi "$ssid" >/dev/null 2>&1 || die "could not turn Wi-Fi $ssid" ;;
+        on|off) wifi_command "$ssid" ;;
         *) die "expected on or off" ;;
       esac ;;
     connect)
       [[ -n $ssid ]] || die "no network given"
-      local output
-      # A passphrase on our own command line is readable by every process on
-      # the machine, so the window hands it over on stdin instead and says so
-      # with this flag rather than passing the secret itself.
+      # A passphrase on a command line is readable by every process on the machine, so
+      # the window hands it over on stdin, and so does this.
       if [[ $password == --password-stdin ]]; then
-        IFS= read -r password || password=""
-      fi
-      if [[ -n $password ]]; then
-        # --ask reads the passphrase from stdin, so it never appears in the
-        # process list the way `nmcli ... password <secret>` would.
-        output=$(printf '%s\n' "$password" | timeout 45 nmcli --ask dev wifi connect "$ssid" 2>&1)
-      elif wifi_saved | grep -qxF "$ssid"; then
-        output=$(timeout 45 nmcli con up id "$ssid" 2>&1)
+        wifi_command connect -- "$ssid" --password-stdin
       else
-        output=$(timeout 45 nmcli dev wifi connect "$ssid" 2>&1)
-      fi
-      grep -qiE '^error|failed' <<<"$output" && die "${output#Error: }"
-      true ;;
+        wifi_command connect -- "$ssid"
+      fi ;;
     band)
       case $ssid in
-        auto|2.4|5|6) kaizian-network-band "$ssid" >/dev/null 2>&1 || die "could not pin the band to $ssid" ;;
+        auto|2.4|5|6) wifi_command band "$ssid" ;;
         *) die "expected auto, 2.4, 5 or 6" ;;
       esac ;;
-    disconnect)
-      local device
-      device=$(wifi_device)
-      [[ -n $device ]] || die "no Wi-Fi device"
-      nmcli dev disconnect "$device" >/dev/null 2>&1 || die "could not disconnect" ;;
+    disconnect) wifi_command disconnect ;;
     forget)
       [[ -n $ssid ]] || die "no network given"
-      nmcli con delete id "$ssid" >/dev/null 2>&1 || die "no saved network called '$ssid'" ;;
+      wifi_command forget --ssid -- "$ssid" ;;
     *) die "unknown wifi action '$action'" ;;
   esac
 }

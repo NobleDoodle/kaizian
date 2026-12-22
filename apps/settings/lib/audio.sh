@@ -106,18 +106,15 @@ audio_watch() {
       done
 }
 
-# Switching the default alone leaves whatever is already playing on the old
-# device, which reads as the setting not working. Move the streams too, the
-# way every audio panel does.
-audio_move_streams() {
-  local kind=$1 target=$2 stream
-  local list_kind=sink-inputs move=move-sink-input
-  [[ $kind == input ]] && { list_kind=source-outputs; move=move-source-output; }
-
+# Switching the default input alone leaves whatever is recording on the old device, which
+# reads as the setting not working: those streams move too. (An output goes through
+# kaizian-audio-output-set-default, which does the same for playback.)
+audio_move_recordings() {
+  local target=$1 stream
   while read -r stream _; do
     [[ -n $stream ]] || continue
-    pactl "$move" "$stream" "$target" >/dev/null 2>&1 || true
-  done < <(capture pactl list short "$list_kind")
+    pactl move-source-output "$stream" "$target" >/dev/null 2>&1 || true
+  done < <(capture pactl list short source-outputs)
 }
 
 audio_cmd() {
@@ -138,8 +135,18 @@ audio_cmd() {
     watch) watch_run audio_watch ;;
     default)
       [[ -n $value ]] || die "no device given"
-      pactl "set-default-$device" "$value" >/dev/null 2>&1 || die "could not switch to that device"
-      audio_move_streams "$kind" "$value" ;;
+      if [[ $kind == output ]]; then
+        # As the bar's audio panel and the output switch do: the sink by its index and
+        # name, and the applications' streams moved to it (a DSP filter's are left).
+        local index
+        index=$(capture pactl -f json list sinks \
+          | jq -r --arg name "$value" 'first(.[] | select(.name == $name) | .index) // empty' 2>/dev/null)
+        [[ $index =~ ^[0-9]+$ ]] || die "there is no output called $value"
+        kaizian-audio-output-set-default "$index" "$value" >/dev/null 2>&1 || die "could not switch to that device"
+      else
+        pactl set-default-source "$value" >/dev/null 2>&1 || die "could not switch to that device"
+        audio_move_recordings "$value"
+      fi ;;
     volume)
       [[ $value =~ ^[0-9]+$ ]] || die "'$value' is not a percentage"
       ((value <= 150)) || die "that is louder than this will go"

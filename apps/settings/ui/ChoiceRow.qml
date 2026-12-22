@@ -1,7 +1,6 @@
 import QtQuick
 import qs.Commons
 import qs.Ui
-import "." as Local
 
 // A short list of choices shown side by side rather than hidden behind a
 // dropdown: when there are only a handful and their names are short, seeing
@@ -67,7 +66,7 @@ SettingRow {
   onNavStep: function(delta) { choiceRow.navPick(delta) }
   onNavActivate: choiceRow.navPick(1)
 
-  Local.PillGroup {
+  PillGroup {
     id: group
     anchors.right: parent.right
     options: choiceRow.normalized

@@ -119,7 +119,7 @@ tmux_write() {
 
   case $type in
     bool)
-      [[ $raw == true || $raw == false ]] || die "'$raw' is not true or false"
+      need_bool "$raw"
       [[ $raw == true ]] && formatted=on || formatted=off ;;
     int)
       [[ $raw =~ ^[0-9]+$ ]] || die "'$raw' is not a whole number"

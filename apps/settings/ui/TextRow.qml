@@ -104,7 +104,7 @@ Local.SettingRow {
     }
   }
 
-  Local.PillButton {
+  PillButton {
     id: addButton
     anchors.right: parent.right
     visible: textRow.buttonText !== ""

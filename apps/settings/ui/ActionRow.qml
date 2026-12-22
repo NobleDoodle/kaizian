@@ -19,7 +19,7 @@ Local.SettingRow {
 
   onNavActivate: if (actionRow.actionEnabled) actionRow.triggered()
 
-  Local.PillButton {
+  PillButton {
     anchors.right: parent.right
     enabled: actionRow.actionEnabled
     opacity: actionRow.actionEnabled ? 1 : 0.4

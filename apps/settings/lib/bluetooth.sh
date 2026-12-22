@@ -142,8 +142,7 @@ bluetooth_cmd() {
       # polling, discovery stops by itself shortly after.
       if [[ $(capture kaizian-bluetooth-power is-on >/dev/null 2>&1 && echo on) == on ]] \
         && ! capture bluetoothctl show | grep -q "Discovering: yes"; then
-        setsid bluetoothctl --timeout 30 scan on >/dev/null 2>&1 &
-        disown 2>/dev/null || true
+        setsid -f bluetoothctl --timeout 30 scan on >/dev/null 2>&1
       fi
       bluetooth_state ;;
     pair|connect|disconnect|forget)

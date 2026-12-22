@@ -4,10 +4,9 @@
 # writes: mounting and snapshotting are Kaizian's or the system's to do, and
 # the page offers them as actions rather than as settings.
 #
-# Trimming used to be one of them. `fstrim --all` needs privileges it does not
-# have here and, given `--all`, skips what it may not touch without a word —
-# so the button reported success and trimmed nothing. It belongs to
-# `fstrim.timer`, which is the system's job and not a settings window's.
+# Trimming is not one of them: `fstrim --all` needs privileges it does not have
+# here and skips what it may not touch without a word, so a button would report
+# success and trim nothing. It is `fstrim.timer`'s job.
 #
 # None of this joins the state document. A state read happens after every
 # write in the window, and `df` on a machine with a network mount is the one
@@ -399,12 +398,11 @@ disk_cmd() {
       capture_err udisksctl mount -b "$1" ;;
     unmount) shift; [[ -n ${1:-} ]] || die "usage: settings-helper disk unmount <device>"
       capture_err udisksctl unmount -b "$1" ;;
-    # Root's to do, so it asks in a terminal; the sync puts the new snapshot in
-    # the Limine menu.
+    # kaizian-snapshot, as the menu takes one: root's to do, so in a terminal that asks;
+    # it puts the new snapshot in the boot menu.
     snapshot) live_refuse snapshots
       setsid -f kaizian-launch-floating-terminal-with-presentation \
-      "sudo snapper -c root create -c number -d 'Taken from Settings' && sudo /usr/sbin/limine-snapper-sync" \
-      >/dev/null 2>&1 ;;
+      "kaizian-snapshot create 'Taken from Settings'" >/dev/null 2>&1 ;;
     open) shift; [[ -n ${1:-} ]] || die "usage: settings-helper disk open <path>"
       setsid -f xdg-open "$1" >/dev/null 2>&1 ;;
     *) die "usage: settings-helper disk state|poll|breakdown|mount <device>|unmount <device>|snapshot|open <path>" ;;

@@ -17,7 +17,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("gaps-in", 0)
       from: 0
       to: 40
-      onCommitted: function(next) { page.app.setHypr("gaps-in", next) }
+      onCommitted: function(next) { page.app.set("gaps-in", next) }
       changed: page.app.isChanged("gaps-in")
       onResetRequested: page.app.resetSetting("gaps-in")
     }
@@ -28,7 +28,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("gaps-out", 0)
       from: 0
       to: 60
-      onCommitted: function(next) { page.app.setHypr("gaps-out", next) }
+      onCommitted: function(next) { page.app.set("gaps-out", next) }
       changed: page.app.isChanged("gaps-out")
       onResetRequested: page.app.resetSetting("gaps-out")
     }
@@ -39,7 +39,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("border-size", 0)
       from: 0
       to: 10
-      onCommitted: function(next) { page.app.setHypr("border-size", next) }
+      onCommitted: function(next) { page.app.set("border-size", next) }
       changed: page.app.isChanged("border-size")
       onResetRequested: page.app.resetSetting("border-size")
     }
@@ -51,7 +51,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("float-gaps", 0)
       from: 0
       to: 40
-      onCommitted: function(next) { page.app.setHypr("float-gaps", next) }
+      onCommitted: function(next) { page.app.set("float-gaps", next) }
       changed: page.app.isChanged("float-gaps")
       onResetRequested: page.app.resetSetting("float-gaps")
     }
@@ -63,7 +63,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("gaps-workspaces", 0)
       from: 0
       to: 100
-      onCommitted: function(next) { page.app.setHypr("gaps-workspaces", next) }
+      onCommitted: function(next) { page.app.set("gaps-workspaces", next) }
       changed: page.app.isChanged("gaps-workspaces")
       onResetRequested: page.app.resetSetting("gaps-workspaces")
     }
@@ -72,7 +72,7 @@ Ui.SectionBody {
       label: "Border inside window"
       description: "Counts the border as part of the window rather than drawing it outside."
       checked: page.app.hyprValue("border-part-of-window", true) === true
-      onRequested: function(next) { page.app.setHypr("border-part-of-window", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("border-part-of-window", next ? "true" : "false") }
       changed: page.app.isChanged("border-part-of-window")
       onResetRequested: page.app.resetSetting("border-part-of-window")
     }
@@ -83,7 +83,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("rounding", 0)
       from: 0
       to: 30
-      onCommitted: function(next) { page.app.setHypr("rounding", next) }
+      onCommitted: function(next) { page.app.set("rounding", next) }
       changed: page.app.isChanged("rounding")
       onResetRequested: page.app.resetSetting("rounding")
     }
@@ -94,7 +94,7 @@ Ui.SectionBody {
       minimum: 1
       maximum: 10
       value: page.app.hyprValue("rounding-power", 2)
-      onCommitted: function(next) { page.app.setHypr("rounding-power", next) }
+      onCommitted: function(next) { page.app.set("rounding-power", next) }
       changed: page.app.isChanged("rounding-power")
       onResetRequested: page.app.resetSetting("rounding-power")
     }
@@ -121,7 +121,7 @@ Ui.SectionBody {
         { value: "always", label: "Always" },
         { value: "never", label: "Never" }
       ]
-      onPicked: function(next) { page.app.setHypr("title-bars", next) }
+      onPicked: function(next) { page.app.set("title-bars", next) }
       changed: page.app.isChanged("title-bars")
       onResetRequested: page.app.resetSetting("title-bars")
     }
@@ -155,7 +155,7 @@ Ui.SectionBody {
         { value: "circles", label: "Circles" },
         { value: "gnome", label: "GNOME" }
       ]
-      onPicked: function(next) { page.app.setHypr("title-bar-style", next) }
+      onPicked: function(next) { page.app.set("title-bar-style", next) }
       changed: page.app.isChanged("title-bar-style")
       onResetRequested: page.app.resetSetting("title-bar-style")
     }
@@ -172,7 +172,7 @@ Ui.SectionBody {
         { value: "theme", label: "Theme" },
         { value: "classic", label: "Red, yellow, green" }
       ]
-      onPicked: function(next) { page.app.setHypr("title-bar-circle-colors", next) }
+      onPicked: function(next) { page.app.set("title-bar-circle-colors", next) }
       changed: page.app.isChanged("title-bar-circle-colors")
       onResetRequested: page.app.resetSetting("title-bar-circle-colors")
     }
@@ -188,7 +188,7 @@ Ui.SectionBody {
         { value: "right", label: "Right" },
         { value: "left", label: "Left" }
       ]
-      onPicked: function(next) { page.app.setHypr("title-bar-buttons", next) }
+      onPicked: function(next) { page.app.set("title-bar-buttons", next) }
       changed: page.app.isChanged("title-bar-buttons")
       onResetRequested: page.app.resetSetting("title-bar-buttons")
     }
@@ -204,7 +204,7 @@ Ui.SectionBody {
       onRequested: function(next) {
         if (next) {
           titleBarGroup.askCloseOff = false
-          page.app.setHypr("title-bar-close", "true")
+          page.app.set("title-bar-close", "true")
         } else {
           // Not yet: the switch stays on until the warning is answered.
           closeRow.asked = false
@@ -225,7 +225,7 @@ Ui.SectionBody {
       dismissable: true
       onTriggered: {
         titleBarGroup.askCloseOff = false
-        page.app.setHypr("title-bar-close", "false")
+        page.app.set("title-bar-close", "false")
       }
       onDismissed: titleBarGroup.askCloseOff = false
     }
@@ -237,7 +237,7 @@ Ui.SectionBody {
         : "Shown only in a layout with a dock or taskbar to minimize to; this one has neither."
       enabled: titleBarGroup.on
       checked: page.app.hyprValue("title-bar-minimize", true) === true
-      onRequested: function(next) { page.app.setHypr("title-bar-minimize", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("title-bar-minimize", next ? "true" : "false") }
       changed: page.app.isChanged("title-bar-minimize")
       onResetRequested: page.app.resetSetting("title-bar-minimize")
     }
@@ -247,7 +247,7 @@ Ui.SectionBody {
       description: "Fills the screen and back. Double-clicking the bar does the same."
       enabled: titleBarGroup.on
       checked: page.app.hyprValue("title-bar-maximize", true) === true
-      onRequested: function(next) { page.app.setHypr("title-bar-maximize", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("title-bar-maximize", next ? "true" : "false") }
       changed: page.app.isChanged("title-bar-maximize")
       onResetRequested: page.app.resetSetting("title-bar-maximize")
     }
@@ -257,7 +257,7 @@ Ui.SectionBody {
       description: "Puts a floating window back into the tiling. Super + T floats it again."
       enabled: titleBarGroup.on
       checked: page.app.hyprValue("title-bar-tile", false) === true
-      onRequested: function(next) { page.app.setHypr("title-bar-tile", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("title-bar-tile", next ? "true" : "false") }
       changed: page.app.isChanged("title-bar-tile")
       onResetRequested: page.app.resetSetting("title-bar-tile")
     }
@@ -271,7 +271,7 @@ Ui.SectionBody {
         { value: "center", label: "Centered" },
         { value: "left", label: "Left" }
       ]
-      onPicked: function(next) { page.app.setHypr("title-bar-title-align", next) }
+      onPicked: function(next) { page.app.set("title-bar-title-align", next) }
       changed: page.app.isChanged("title-bar-title-align")
       onResetRequested: page.app.resetSetting("title-bar-title-align")
     }
@@ -283,7 +283,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("title-bar-height", 30)
       from: 20
       to: 48
-      onCommitted: function(next) { page.app.setHypr("title-bar-height", next) }
+      onCommitted: function(next) { page.app.set("title-bar-height", next) }
       changed: page.app.isChanged("title-bar-height")
       onResetRequested: page.app.resetSetting("title-bar-height")
     }
@@ -297,7 +297,7 @@ Ui.SectionBody {
       label: "Enabled"
       description: "Snap floating windows to each other and to screen edges."
       checked: page.app.hyprValue("snap", false) === true
-      onRequested: function(next) { page.app.setHypr("snap", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("snap", next ? "true" : "false") }
       changed: page.app.isChanged("snap")
       onResetRequested: page.app.resetSetting("snap")
     }
@@ -310,7 +310,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("snap-window-gap", 10)
       from: 0
       to: 50
-      onCommitted: function(next) { page.app.setHypr("snap-window-gap", next) }
+      onCommitted: function(next) { page.app.set("snap-window-gap", next) }
       changed: page.app.isChanged("snap-window-gap")
       onResetRequested: page.app.resetSetting("snap-window-gap")
     }
@@ -323,7 +323,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("snap-monitor-gap", 10)
       from: 0
       to: 50
-      onCommitted: function(next) { page.app.setHypr("snap-monitor-gap", next) }
+      onCommitted: function(next) { page.app.set("snap-monitor-gap", next) }
       changed: page.app.isChanged("snap-monitor-gap")
       onResetRequested: page.app.resetSetting("snap-monitor-gap")
     }
@@ -557,7 +557,7 @@ Ui.SectionBody {
       label: "Full opacity"
       description: "Kaizian fades every window to 98.5%, which multiplies with the settings below. This clears it, so 100% is 100%."
       checked: page.app.hyprValue("opaque-windows", false) === true
-      onRequested: function(next) { page.app.setHypr("opaque-windows", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("opaque-windows", next ? "true" : "false") }
       changed: page.app.isChanged("opaque-windows")
       onResetRequested: page.app.resetSetting("opaque-windows")
     }
@@ -566,7 +566,7 @@ Ui.SectionBody {
       label: "Active window opacity"
       description: "On floating workspaces the active window is always solid."
       value: page.app.hyprValue("active-opacity", 1)
-      onCommitted: function(next) { page.app.setHypr("active-opacity", next) }
+      onCommitted: function(next) { page.app.set("active-opacity", next) }
       changed: page.app.isChanged("active-opacity")
       onResetRequested: page.app.resetSetting("active-opacity")
     }
@@ -575,7 +575,7 @@ Ui.SectionBody {
       label: "Inactive window opacity"
       description: "On floating workspaces, at least 90% with blur on and 94% without, so overlapping windows stay readable."
       value: page.app.hyprValue("inactive-opacity", 1)
-      onCommitted: function(next) { page.app.setHypr("inactive-opacity", next) }
+      onCommitted: function(next) { page.app.set("inactive-opacity", next) }
       changed: page.app.isChanged("inactive-opacity")
       onResetRequested: page.app.resetSetting("inactive-opacity")
     }
@@ -584,7 +584,7 @@ Ui.SectionBody {
       label: "Fullscreen opacity"
       description: "Opacity while a window is fullscreen."
       value: page.app.hyprValue("fullscreen-opacity", 1)
-      onCommitted: function(next) { page.app.setHypr("fullscreen-opacity", next) }
+      onCommitted: function(next) { page.app.set("fullscreen-opacity", next) }
       changed: page.app.isChanged("fullscreen-opacity")
       onResetRequested: page.app.resetSetting("fullscreen-opacity")
     }
@@ -592,7 +592,7 @@ Ui.SectionBody {
     Ui.SwitchRow {
       label: "Dim inactive windows"
       checked: page.app.hyprValue("dim-inactive", false) === true
-      onRequested: function(next) { page.app.setHypr("dim-inactive", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("dim-inactive", next ? "true" : "false") }
       changed: page.app.isChanged("dim-inactive")
       onResetRequested: page.app.resetSetting("dim-inactive")
     }
@@ -601,7 +601,7 @@ Ui.SectionBody {
       label: "Dim strength"
       enabled: page.app.hyprValue("dim-inactive", false) === true
       value: page.app.hyprValue("dim-strength", 0.5)
-      onCommitted: function(next) { page.app.setHypr("dim-strength", next) }
+      onCommitted: function(next) { page.app.set("dim-strength", next) }
       changed: page.app.isChanged("dim-strength")
       onResetRequested: page.app.resetSetting("dim-strength")
     }
@@ -610,7 +610,7 @@ Ui.SectionBody {
       label: "Special workspace dim"
       description: "Dimming applied behind a special workspace."
       value: page.app.hyprValue("dim-special", 0.2)
-      onCommitted: function(next) { page.app.setHypr("dim-special", next) }
+      onCommitted: function(next) { page.app.set("dim-special", next) }
       changed: page.app.isChanged("dim-special")
       onResetRequested: page.app.resetSetting("dim-special")
     }
@@ -619,7 +619,7 @@ Ui.SectionBody {
       label: "Dim around"
       description: "Dimming behind windows using the dimaround window rule."
       value: page.app.hyprValue("dim-around", 0.4)
-      onCommitted: function(next) { page.app.setHypr("dim-around", next) }
+      onCommitted: function(next) { page.app.set("dim-around", next) }
       changed: page.app.isChanged("dim-around")
       onResetRequested: page.app.resetSetting("dim-around")
     }
@@ -628,7 +628,7 @@ Ui.SectionBody {
       label: "Dim behind modals"
       description: "Darkens a window while one of its dialogs is open."
       checked: page.app.hyprValue("dim-modal", true) === true
-      onRequested: function(next) { page.app.setHypr("dim-modal", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("dim-modal", next ? "true" : "false") }
       changed: page.app.isChanged("dim-modal")
       onResetRequested: page.app.resetSetting("dim-modal")
     }
@@ -643,7 +643,7 @@ Ui.SectionBody {
       label: "Enabled"
       description: "Windows, workspaces, the menu and the overview move instead of jumping. The same switch as Animations On / Off in the menu."
       checked: page.app.hyprValue("animations", true) === true
-      onRequested: function(next) { page.app.setHypr("animations", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("animations", next ? "true" : "false") }
       changed: page.app.isChanged("animations")
       onResetRequested: page.app.resetSetting("animations")
     }
@@ -655,7 +655,7 @@ Ui.SectionBody {
       minimum: 0.25
       maximum: 3
       value: page.app.hyprValue("animation-speed", 1)
-      onCommitted: function(next) { page.app.setHypr("animation-speed", next) }
+      onCommitted: function(next) { page.app.set("animation-speed", next) }
       changed: page.app.isChanged("animation-speed")
       onResetRequested: page.app.resetSetting("animation-speed")
     }
@@ -665,7 +665,7 @@ Ui.SectionBody {
       description: "Slides the short way when moving between the first and last workspace."
       enabled: page.app.hyprValue("animations", true) === true
       checked: page.app.hyprValue("animations-wraparound", false) === true
-      onRequested: function(next) { page.app.setHypr("animations-wraparound", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("animations-wraparound", next ? "true" : "false") }
       changed: page.app.isChanged("animations-wraparound")
       onResetRequested: page.app.resetSetting("animations-wraparound")
     }

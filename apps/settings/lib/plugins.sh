@@ -113,8 +113,7 @@ plugin_updates() {
         #
         # The subjects come off the FETCH_HEAD the count was just taken from,
         # so saying what is coming costs no second round trip. They stand in
-        # for the diff the terminal used to print: enough to decide with,
-        # short enough to sit on a row.
+        # for a diff: enough to decide with, short enough to sit on a row.
         #
         # The version upstream is calling itself comes off the same FETCH_HEAD
         # too, so the row can name what is coming rather than only counting

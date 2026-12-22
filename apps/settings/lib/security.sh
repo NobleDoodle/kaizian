@@ -199,8 +199,9 @@ security_sign_in() {
   security_pam_has pam_u2f && fido2=true
   security_ssh_running && sshd_running=true
   passwords=$(security_sshd_passwords)
-  # An Kaizian older than these entries, or a menu someone has trimmed, has
-  # nothing for a button to run.
+  # A menu without these entries (one its owner trimmed) has nothing for a
+  # button to run. The checks below are the menu's own expressions, run as the
+  # menu runs them.
   entries=$(menu_entries | jq -c --args '. as $menu | [$ARGS.positional[] as $id
     | { key: $id, value: { canSetup: ($menu | has("setup.security." + $id)),
                            canRemove: ($menu | has("remove.security." + $id)) } }] | from_entries' \

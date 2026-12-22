@@ -15,7 +15,7 @@ Ui.SectionBody {
       label: "Layouts"
       placeholder: "us,se"
       value: String(page.app.hyprValue("kb-layout", ""))
-      onCommitted: function(next) { page.app.setHypr("kb-layout", next) }
+      onCommitted: function(next) { page.app.set("kb-layout", next) }
       changed: page.app.isChanged("kb-layout")
       onResetRequested: page.app.resetSetting("kb-layout")
     }
@@ -24,7 +24,7 @@ Ui.SectionBody {
       label: "Variant"
       placeholder: "intl"
       value: String(page.app.hyprValue("kb-variant", ""))
-      onCommitted: function(next) { page.app.setHypr("kb-variant", next) }
+      onCommitted: function(next) { page.app.set("kb-variant", next) }
       changed: page.app.isChanged("kb-variant")
       onResetRequested: page.app.resetSetting("kb-variant")
     }
@@ -33,7 +33,7 @@ Ui.SectionBody {
       label: "Options"
       placeholder: "compose:caps,grp:alts_toggle"
       value: String(page.app.hyprValue("kb-options", ""))
-      onCommitted: function(next) { page.app.setHypr("kb-options", next) }
+      onCommitted: function(next) { page.app.set("kb-options", next) }
       changed: page.app.isChanged("kb-options")
       onResetRequested: page.app.resetSetting("kb-options")
     }
@@ -67,7 +67,7 @@ Ui.SectionBody {
       value: page.app.hyprValue("repeat-rate", 25)
       from: 1
       to: 100
-      onCommitted: function(next) { page.app.setHypr("repeat-rate", next) }
+      onCommitted: function(next) { page.app.set("repeat-rate", next) }
       changed: page.app.isChanged("repeat-rate")
       onResetRequested: page.app.resetSetting("repeat-rate")
     }
@@ -79,7 +79,7 @@ Ui.SectionBody {
       from: 100
       to: 1000
       step: 50
-      onCommitted: function(next) { page.app.setHypr("repeat-delay", next) }
+      onCommitted: function(next) { page.app.set("repeat-delay", next) }
       changed: page.app.isChanged("repeat-delay")
       onResetRequested: page.app.resetSetting("repeat-delay")
     }
@@ -87,7 +87,7 @@ Ui.SectionBody {
     Ui.SwitchRow {
       label: "Num lock on at login"
       checked: page.app.hyprValue("numlock", false) === true
-      onRequested: function(next) { page.app.setHypr("numlock", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("numlock", next ? "true" : "false") }
       changed: page.app.isChanged("numlock")
       onResetRequested: page.app.resetSetting("numlock")
     }

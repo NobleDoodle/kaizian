@@ -11,8 +11,6 @@ BrandingRow BrandingRow.qml
 CalloutCard CalloutCard.qml
 Chip Chip.qml
 ChoiceRow ChoiceRow.qml
-PillButton PillButton.qml
-PillGroup PillGroup.qml
 DataTable DataTable.qml
 DeviceRow DeviceRow.qml
 DisplayCanvas DisplayCanvas.qml
@@ -22,8 +20,6 @@ FactorRow FactorRow.qml
 FormField FormField.qml
 GlyphIcon GlyphIcon.qml
 HeroCard HeroCard.qml
-KeyCap KeyCap.qml
-LayoutPreviewCard LayoutPreviewCard.qml
 SavedLayoutCard SavedLayoutCard.qml
 LockscreenPreview LockscreenPreview.qml
 Meter Meter.qml

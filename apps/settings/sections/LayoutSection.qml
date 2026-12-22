@@ -25,7 +25,7 @@ Ui.SectionBody {
         { value: "master", label: "Master" },
         { value: "scrolling", label: "Scrolling" }
       ]
-      onPicked: function(next) { page.app.setHypr("layout", next) }
+      onPicked: function(next) { page.app.set("layout", next) }
       changed: page.app.isChanged("layout")
       onResetRequested: page.app.resetSetting("layout")
     }
@@ -39,7 +39,7 @@ Ui.SectionBody {
       label: "Preserve split"
       description: "Keeps the split direction when a window closes."
       checked: page.app.hyprValue("dwindle-preserve-split", true) === true
-      onRequested: function(next) { page.app.setHypr("dwindle-preserve-split", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("dwindle-preserve-split", next ? "true" : "false") }
       changed: page.app.isChanged("dwindle-preserve-split")
       onResetRequested: page.app.resetSetting("dwindle-preserve-split")
     }
@@ -48,7 +48,7 @@ Ui.SectionBody {
       label: "Smart split"
       description: "Picks the split direction from where in the window you drop."
       checked: page.app.hyprValue("dwindle-smart-split", false) === true
-      onRequested: function(next) { page.app.setHypr("dwindle-smart-split", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("dwindle-smart-split", next ? "true" : "false") }
       changed: page.app.isChanged("dwindle-smart-split")
       onResetRequested: page.app.resetSetting("dwindle-smart-split")
     }
@@ -62,7 +62,7 @@ Ui.SectionBody {
         { value: "1", label: "Before" },
         { value: "2", label: "After" }
       ]
-      onPicked: function(next) { page.app.setHypr("dwindle-force-split", next) }
+      onPicked: function(next) { page.app.set("dwindle-force-split", next) }
       changed: page.app.isChanged("dwindle-force-split")
       onResetRequested: page.app.resetSetting("dwindle-force-split")
     }
@@ -73,7 +73,7 @@ Ui.SectionBody {
       minimum: 0.5
       maximum: 2
       value: page.app.hyprValue("dwindle-split-width-multiplier", 1)
-      onCommitted: function(next) { page.app.setHypr("dwindle-split-width-multiplier", next) }
+      onCommitted: function(next) { page.app.set("dwindle-split-width-multiplier", next) }
       changed: page.app.isChanged("dwindle-split-width-multiplier")
       onResetRequested: page.app.resetSetting("dwindle-split-width-multiplier")
     }
@@ -84,7 +84,7 @@ Ui.SectionBody {
       minimum: 0.5
       maximum: 1.5
       value: page.app.hyprValue("dwindle-default-split-ratio", 1)
-      onCommitted: function(next) { page.app.setHypr("dwindle-default-split-ratio", next) }
+      onCommitted: function(next) { page.app.set("dwindle-default-split-ratio", next) }
       changed: page.app.isChanged("dwindle-default-split-ratio")
       onResetRequested: page.app.resetSetting("dwindle-default-split-ratio")
     }
@@ -98,7 +98,7 @@ Ui.SectionBody {
       label: "Master size"
       description: "Fraction of the screen the master window takes."
       value: page.app.hyprValue("master-mfact", 0.55)
-      onCommitted: function(next) { page.app.setHypr("master-mfact", next) }
+      onCommitted: function(next) { page.app.set("master-mfact", next) }
       changed: page.app.isChanged("master-mfact")
       onResetRequested: page.app.resetSetting("master-mfact")
     }
@@ -114,7 +114,7 @@ Ui.SectionBody {
         { value: "bottom", label: "Bottom" },
         { value: "center", label: "Center" }
       ]
-      onPicked: function(next) { page.app.setHypr("master-orientation", next) }
+      onPicked: function(next) { page.app.set("master-orientation", next) }
       changed: page.app.isChanged("master-orientation")
       onResetRequested: page.app.resetSetting("master-orientation")
     }
@@ -128,7 +128,7 @@ Ui.SectionBody {
         { value: "slave", label: "Slave" },
         { value: "inherit", label: "Inherit" }
       ]
-      onPicked: function(next) { page.app.setHypr("master-new-status", next) }
+      onPicked: function(next) { page.app.set("master-new-status", next) }
       changed: page.app.isChanged("master-new-status")
       onResetRequested: page.app.resetSetting("master-new-status")
     }
@@ -142,7 +142,7 @@ Ui.SectionBody {
       label: "Column width"
       description: "Fraction of the screen one column takes. 97% shows one at a time."
       value: page.app.hyprValue("scrolling-column-width", 0.5)
-      onCommitted: function(next) { page.app.setHypr("scrolling-column-width", next) }
+      onCommitted: function(next) { page.app.set("scrolling-column-width", next) }
       changed: page.app.isChanged("scrolling-column-width")
       onResetRequested: page.app.resetSetting("scrolling-column-width")
     }
@@ -151,7 +151,7 @@ Ui.SectionBody {
       label: "Fill on one column"
       description: "Lets a lone column use the whole screen."
       checked: page.app.hyprValue("scrolling-fullscreen-on-one-column", false) === true
-      onRequested: function(next) { page.app.setHypr("scrolling-fullscreen-on-one-column", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("scrolling-fullscreen-on-one-column", next ? "true" : "false") }
       changed: page.app.isChanged("scrolling-fullscreen-on-one-column")
       onResetRequested: page.app.resetSetting("scrolling-fullscreen-on-one-column")
     }

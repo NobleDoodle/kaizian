@@ -12,8 +12,7 @@ current() { timeout 5 "$@" 2>/dev/null | head -1; }
 
 # In the Try Kaizian live session (kaizian-live-session; KAIZIAN_WELCOME_LIVE=1 to look at it
 # elsewhere) the window puts its live page (install, or keep trying) before the whole walk an
-# install has (the owner's choice, 2026-12-20): every choice can be tried, and is lost at
-# shutdown, as that page says.
+# install has: every choice can be tried, and is lost at shutdown, as that page says.
 live=false
 { [[ ${KAIZIAN_WELCOME_LIVE:-} == 1 ]] || kaizian-live-session check; } >/dev/null 2>&1 && live=true
 if [[ ${1:-} == steps ]]; then

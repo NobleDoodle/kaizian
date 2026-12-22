@@ -2,10 +2,9 @@
 
 # ------------------------------------------------------------------- state
 
-# Kaizian: the shell's nightlight service decides what "on" means. Kaizian's
-# toggle calls anything under 6000 K on, so a warm everyday base temperature
-# in hyprsunset.conf (5800 K here) read as night light; the night light service only
-# counts its own night temperature or warmer.
+# The shell's nightlight service decides what "on" means: it counts its own night
+# temperature or warmer, so a warm everyday base in hyprsunset.conf does not read as
+# night light (the toggle's own rule, anything under 6000 K, would).
 nightlight_status() {
   local status
   status=$(capture kaizian-shell nightlight status)

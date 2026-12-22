@@ -165,10 +165,10 @@ set_key_apply() {
       [[ $value =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "'$value' is not a speed"
       extras_set animation-speed "$value" 1 ;;
     opaque-windows)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       extras_set opaque-windows "$value" false ;;
     workspace-swipe-reversed)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       extras_set workspace-swipe-reversed "$value" false ;;
     title-bars)
       [[ $value =~ ^(floating|always|never)$ ]] || die "'$value' is not floating, always or never"
@@ -186,7 +186,7 @@ set_key_apply() {
       [[ $value == theme || $value == classic ]] || die "'$value' is not theme or classic"
       extras_set title-bar-circle-colors "$value" theme ;;
     title-bar-close | title-bar-minimize | title-bar-maximize | title-bar-tile)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       extras_set "$key" "$value" "$(extras_default "$key")" ;;
     title-bar-title-align)
       [[ $value == center || $value == left ]] || die "'$value' is not center or left"
@@ -195,9 +195,9 @@ set_key_apply() {
     font) [[ -n $value ]] || die "no font given"; kaizian font set "$value" ;;
     text-scale) [[ -n $value ]] || die "no text size given"; kaizian display text size "$value" ;;
     nightlight)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       [[ $(nightlight_enabled) == "$value" ]] && return 0
-      # Kaizian: the shell's nightlight service owns the temperature. Its
+      # The shell's nightlight service owns the temperature. Its
       # off restores the hyprsunset.conf profile in force (the warm base),
       # where the toggle's off would clear the screen to neutral.
       if [[ $(capture kaizian-shell nightlight status) == *enabled* ]]; then
@@ -254,7 +254,7 @@ set_key_apply() {
       [[ -n $value ]] || die "no widget id given"
       edit_shell_json '.bar = ((.bar // {}) | .centerAnchor = $id)' --arg id "$value" ;;
     animations)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       # Earlier versions of this window set animations:enabled itself, which then
       # outranked the toggle: that override goes first.
       if jq -e '(.hyprOriginal // {}) | has("animations")' <<<"$(read_store)" >/dev/null 2>&1; then
@@ -263,7 +263,7 @@ set_key_apply() {
       if [[ $value == true ]]; then kaizian-toggle-animations on >/dev/null 2>&1
       else kaizian-toggle-animations off >/dev/null 2>&1; fi ;;
     menu-follow-button|menu-hotkey-centered)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       local menu_key=followButton; [[ $key == menu-hotkey-centered ]] && menu_key=hotkeyCentered
       edit_shell_json '.menu = ((.menu // {}) | .[$k] = $enabled)' --arg k "$menu_key" --argjson enabled "$value" ;;
     menu-align)
@@ -277,7 +277,7 @@ set_key_apply() {
       kaizian-menu-keys "$value" >/dev/null ;;
     alttab-this-workspace|alttab-scratchpads)
       local alttab_field=altTabOnlyThisWorkspace; [[ $key == alttab-scratchpads ]] && alttab_field=altTabScratchpads
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       jq -e '[ (.bar.layout // {})[][]? | objects | select(.id == "kaizian.msn-ctrl") ] | length > 0' \
         <<<"$(read_shell_json)" >/dev/null || die "Workspaces is not on the bar, so there is nowhere to keep this"
       edit_shell_json '(.bar.layout[]?[]? | objects | select(.id == "kaizian.msn-ctrl"))
@@ -320,8 +320,8 @@ plugin_cmd() {
     # Removal asks for confirmation and prints what it deleted, so it belongs
     # in a terminal of its own — and one that outlives this window.
     remove)
-      setsid bash -lc "kaizian-launch-floating-terminal-with-presentation $(printf '%q' "kaizian-plugin-remove $(printf '%q' "$id")")" >/dev/null 2>&1 &
-      disown 2>/dev/null || true ;;
+      setsid -f kaizian-launch-floating-terminal-with-presentation \
+        "kaizian-plugin-remove $(printf '%q' "$id")" >/dev/null 2>&1 ;;
     # Updating asks nothing this window has not already asked, so no terminal.
     # See plugin_update_start.
     update) plugin_update_start "$id" ;;

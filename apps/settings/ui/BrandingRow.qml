@@ -14,7 +14,7 @@ Local.SettingRow {
     anchors.right: parent.right
     spacing: Style.space(8)
 
-    Local.PillButton {
+    PillButton {
       text: "Text…"
       foreground: Local.Palette.foreground
       accent: Local.Palette.accent
@@ -22,7 +22,7 @@ Local.SettingRow {
       onClicked: brandingRow.chose("text")
     }
 
-    Local.PillButton {
+    PillButton {
       text: "Image…"
       foreground: Local.Palette.foreground
       accent: Local.Palette.accent
@@ -30,7 +30,7 @@ Local.SettingRow {
       onClicked: brandingRow.chose("image")
     }
 
-    Local.PillButton {
+    PillButton {
       text: "Reset"
       foreground: Local.Palette.foreground
       accent: Local.Palette.accent

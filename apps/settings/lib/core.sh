@@ -16,6 +16,8 @@ MANAGED_MARKER="kaizian-settings:managed"
 KAIZIAN_SETTINGS_DIR="${KAIZIAN_SETTINGS_DIR:-$(cd "$KAIZIAN_SETTINGS_LIB/.." 2>/dev/null && pwd)}"
 
 die() { echo "kaizian-settings: $*" >&2; exit 1; }
+# A switch's value, as every setter takes it.
+need_bool() { [[ $1 == true || $1 == false ]] || die "'$1' is not true or false"; }
 
 # The Try Kaizian live session (kaizian-live-session): the pages show no snapshot, update or
 # channel controls there, and their setters refuse, in the command's own (translated) words.
@@ -32,8 +34,8 @@ live_refuse() { # <factory-restore|snapshots|channel|update>
 # what this window hands it is often a document read from a private file:
 # shell.json, with whatever tokens and keys a widget keeps in its settings; the
 # store, which holds those settings while the widget is switched off; a
-# plugin's remote, which can carry credentials. A review found the
-# whole of shell.json going past that way on every state read.
+# plugin's remote, which can carry credentials. The whole of shell.json would
+# go past that way on every state read.
 #
 # So no value reaches jq through argv. Each `--arg` and `--argjson` travels in
 # the environment of that one jq process instead, which /proc shows to its own

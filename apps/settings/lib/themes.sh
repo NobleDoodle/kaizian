@@ -125,7 +125,7 @@ themes_cmd() {
     bg-pick)
       local start="$HOME_DIR/Pictures"
       [[ -d $start ]] || start=$HOME_DIR
-      /usr/bin/python3 -I "$KAIZIAN_SETTINGS_LIB/pick_image.py" "Add a wallpaper to this theme" "$start" 2>/dev/null || true ;;
+      python3 -I "$KAIZIAN_SETTINGS_LIB/pick_image.py" "Add a wallpaper to this theme" "$start" 2>/dev/null || true ;;
     # Copies an image into this theme's own wallpaper folder (~/.config/kaizian/backgrounds/
     # <theme>, which the theme's wallpaper list and "next background" read) and sets it.
     bg-add)

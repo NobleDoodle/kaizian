@@ -94,7 +94,7 @@ Item {
     font.pixelSize: Style.font.caption
   }
 
-  Local.PillButton {
+  PillButton {
     anchors.right: parent.right
     anchors.rightMargin: Style.space(4)
     anchors.verticalCenter: parent.verticalCenter
