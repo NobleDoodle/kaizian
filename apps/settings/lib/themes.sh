@@ -144,7 +144,6 @@ themes_cmd() {
       [[ -e $dest ]] || cp -- "$2" "$dest" || die "could not copy the image"
       kaizian-theme-bg-set "$dest" >/dev/null 2>&1 || die "could not set the background" ;;
     # Opens this theme's own wallpaper folder in the file manager.
-    bg-folder) setsid -f kaizian-theme-bg-install >/dev/null 2>&1 ;;
     *) die "unknown theme action '$action'" ;;
   esac
 }

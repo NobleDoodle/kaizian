@@ -120,7 +120,6 @@ is "a stopped voxtype offers no Dictation tile" 0 "$(om overview poll | jq '[.to
 stub voxtype 'echo "{\"class\":\"idle\",\"model\":\"/usr/share/voxtype/models/m.gguf\"}"'
 is "a running one, off and Ready" '[false,"Ready · /usr/share/voxtype/models/m.gguf"]' "$(om overview poll | jq -c '[.toggles[] | select(.id == "dictation")][0] | [.on, .note]')"
 stub kaizian-cmd-present 'exit 1'; stub voxtype 'exit 1'
-om packages conffiles; is "conffiles looks for dpkg's copies" yes "$([[ $(launched) == *dpkg-dist*ucf-dist* ]] && echo yes)"
 om disk snapshot; is "snapshot goes through snapper and Limine" yes \
   "$([[ $(launched) == *"snapper -c root create"*"/usr/sbin/limine-snapper-sync" ]] && echo yes)"
 # Snapper's own list needs root: Settings reads limine-snapper-sync's list, old or new form.

@@ -290,10 +290,6 @@ set_key_apply() {
         --arg field "$field" --arg seconds "$value" ;;
     # "<output>=<value>": both are per display, and the window sends the one
     # the user picked rather than assuming a single screen.
-    monitor-scale|monitor-mode)
-      local output=${value%%=*} setting=${value#*=}
-      [[ -n $output && $output != "$value" ]] || die "expected <output>=<value>"
-      monitor_set "$output" "${key#monitor-}" "$setting" ;;
     monitor-forget) monitor_forget "$value" ;;
     layout)
       hypr_set "$key" "$value" || die "unknown key '$key'"

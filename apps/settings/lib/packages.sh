@@ -10,7 +10,6 @@
 # round trip -- so it is cached, stamped, and never made because someone opened a page.
 
 PACKAGES_CACHE="${OMACONTROL_PACKAGES_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/updates.json}"
-PACKAGES_MAX_AGE=${OMACONTROL_PACKAGES_MAX_AGE:-3600}
 # How long a check may stand before the page makes one itself.
 PACKAGES_AUTO_AGE=${OMACONTROL_PACKAGES_AUTO_AGE:-86400}
 # A private copy of apt's package lists, refreshed without root and without apt's lock
@@ -114,13 +113,6 @@ packages_kernels() {
 packages_pending_cached() {
   [[ -f $PACKAGES_CACHE ]] || { echo '{}'; return; }
   emit_json "$(read_file "$PACKAGES_CACHE")" '{}'
-}
-
-packages_stale() {
-  [[ ! -f $PACKAGES_CACHE ]] && return 0
-  local at
-  at=$(packages_pending_cached | jq -r '.checkedAt // 0' 2>/dev/null)
-  (( $(date +%s) - ${at:-0} > PACKAGES_MAX_AGE ))
 }
 
 packages_fetch() {
@@ -340,7 +332,6 @@ packages_cmd() {
     list) packages_all ;;
     refresh) packages_refresh ;;
     fetch) packages_fetch ;;
-    stale) packages_stale && echo true || echo false ;;
     info) shift; packages_info "${1:-}" ;;
     # Each of these happens in a terminal, where it says what it will do and asks.
     # kaizian-update and not apt: it takes one snapshot pair around the whole
@@ -348,13 +339,6 @@ packages_cmd() {
     update) live_refuse update
       setsid -f kaizian-launch-floating-terminal-with-presentation \
       kaizian-update >/dev/null 2>&1 ;;
-    clean) setsid -f kaizian-launch-floating-terminal-with-presentation \
-      "sudo apt clean" >/dev/null 2>&1 ;;
-    orphans) setsid -f kaizian-launch-floating-terminal-with-presentation \
-      "sudo apt autoremove --purge" >/dev/null 2>&1 ;;
-    # The configuration updates waiting beside yours, each shown as a diff.
-    conffiles) setsid -f kaizian-launch-floating-terminal-with-presentation \
-      "find /etc -maxdepth 3 \\( -name '*.dpkg-dist' -o -name '*.dpkg-new' -o -name '*.ucf-dist' \\) -print -exec sh -c 'diff -u \"\${1%.*}\" \"\$1\"' _ {} \\; | less -R" >/dev/null 2>&1 ;;
     remove) shift
       [[ -n ${1:-} ]] || die "usage: omacontrol packages remove <name>"
       setsid -f kaizian-launch-floating-terminal-with-presentation \
@@ -369,7 +353,6 @@ packages_cmd() {
       url=$(capture dpkg-query -W -f='${Homepage}' -- "$1" | head -n1)
       [[ $url == http://* || $url == https://* ]] || die "no web page for $1"
       setsid -f xdg-open "$url" >/dev/null 2>&1 ;;
-    log) setsid -f kaizian-launch-tui "less +G $APT_LOG" >/dev/null 2>&1 ;;
-    *) die "usage: omacontrol packages poll|list|refresh|fetch|stale|info <name>|update|clean|orphans|conffiles|remove <name>|pick|site <name>|log" ;;
+    *) die "usage: omacontrol packages poll|list|refresh|fetch|info <name>|update|remove <name>|pick|site <name>" ;;
   esac
 }

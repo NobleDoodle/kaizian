@@ -346,9 +346,6 @@ apps_cmd() {
   local action=${1:-state} id=${2:-}
   case $action in
     state|poll) apps_state_full ;;
-    owner)
-      [[ -n $id ]] || die "no application given"
-      app_owner "$id" || true ;;
     # Removing an application is a package operation with a password prompt
     # and a confirmation, like everything else on the Packages page, so it is
     # handed to a terminal rather than run headless. The owning package is
@@ -387,30 +384,14 @@ apps_cmd() {
       setsid -f bash "$OMACONTROL_BIN" apps return-after "$before" >/dev/null 2>&1 ;;
     # Not for the window to call: the detached half of `remove`.
     return-after) apps_return_after_terminal "$id" ;;
-    # Making one of these is a script that asks questions in a terminal, and
-    # the menu already has both — so the menu entry is what runs, rather than a
-    # second copy of the command that drifts from it.
-    install)
-      local opening
-      # Read before the terminal is launched, or the window it opens is in the
-      # list of the ones that were already there and nothing is ever waited on.
-      opening=$(apps_terminal_windows)
-      case $id in
-        webapp) menu_run install.webapp ;;
-        tui) menu_run install.tui ;;
-        *) die "unknown thing to install '$id'" ;;
-      esac
-      setsid -f bash "$OMACONTROL_BIN" apps return-after "$opening" >/dev/null 2>&1 ;;
     create) shift; apps_create "$@" ;;
     edit) shift; apps_edit "$@" ;;
-    made-with) [[ -n $id ]] || die "no application given"
-      app_made_with "$id" "${3:-}" ;;
     # A fixed address, opened in the browser: the field takes an icon URL and
     # nothing in the window says where to find one.
     icons) setsid -f xdg-open "https://dashboardicons.com" >/dev/null 2>&1 ;;
     launch)
       [[ -n $id ]] || die "no application given"
       setsid -f uwsm app -- "$id.desktop" >/dev/null 2>&1 ;;
-    *) die "usage: omacontrol apps state|poll|owner <id>|remove <id>|launch <id>|install webapp|tui|create webapp <name> <url> [icon]|create tui <name> <command> <float|tile> <icon>" ;;
+    *) die "usage: omacontrol apps state|poll|remove <id>|launch <id>|create webapp <name> <url> [icon]|create tui <name> <command> <float|tile> <icon>|edit <id> <field> <value>|icons" ;;
   esac
 }

@@ -349,12 +349,6 @@ wifi_cmd() {
   case $action in
     list) wifi_state ;;
     wired) wired_state ;;
-    rescan)
-      nmcli dev wifi rescan >/dev/null 2>&1 || true
-      # A scan takes a moment to land; without the pause the list that comes
-      # back is the one we already had.
-      sleep 2
-      wifi_state ;;
     publicip) public_ip_fetch ;;
     speedtest)
       # The bar's network panel does not run `kaizian-network-speedtest`

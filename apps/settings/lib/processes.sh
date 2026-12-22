@@ -308,8 +308,6 @@ processes_cmd() {
     # and a settings window is not the place that decides it may not.
     end) shift; processes_signal TERM end "$@" ;;
     kill) shift; processes_signal KILL kill "$@" ;;
-    renice) shift; [[ -n ${1:-} && -n ${2:-} ]] || die "usage: omacontrol processes renice <pid> <nice>"
-      renice -n "$2" -p "$1" >/dev/null 2>&1 || die "could not renice $1" ;;
-    *) die "usage: omacontrol processes state|poll|end <pid>...|kill <pid>...|renice <pid> <nice>" ;;
+    *) die "usage: omacontrol processes state|poll|end <pid>...|kill <pid>..." ;;
   esac
 }
