@@ -2526,8 +2526,16 @@ Item {
       root.pendingPassword = ""
 
       if (!root.lockRequested) return
-      if (result === PamResult.Success) root.finishUnlock()
-      else root.handlePasswordFailure()
+      if (result === PamResult.Success) {
+        // A success starts the failed-password count over. PAM can't do it here: Quickshell
+        // runs only the auth phase, and pam_faillock's authsucc, run as the user, never lifts
+        // a timed lock (/etc/pam.d/kaizian-lock-password, written by kaizian-apply-lock).
+        Quickshell.execDetached(["/usr/sbin/faillock", "--dir", "/run/kaizian-lock-faillock",
+                                 "--user", root.userName, "--reset"])
+        root.finishUnlock()
+      } else {
+        root.handlePasswordFailure()
+      }
     }
 
     onError: function(error) {

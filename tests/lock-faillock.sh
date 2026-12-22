@@ -10,13 +10,20 @@ fail=0; pass=0
 ok() { pass=$((pass + 1)); }
 no() { echo "FAIL  $1"; fail=$((fail + 1)); }
 
-lines=$(grep -E '^[-a-z]*auth.*pam_faillock\.so' "$REPO/base/bin/kaizian-apply-lock")
-[[ $(grep -c . <<<"$lines") -eq 3 ]] && ok || no "kaizian-apply-lock writes three pam_faillock lines (preauth, authfail, authsucc)"
-bad=$(grep -v "dir=$DIR\b" <<<"$lines")
+lines=$(grep -E '^(auth|account) .*pam_faillock\.so' "$REPO/base/bin/kaizian-apply-lock")
+[[ $(grep -c . <<<"$lines") -eq 2 ]] && ok || no "kaizian-apply-lock writes two pam_faillock lines (preauth, authfail)"
+bad=$(grep -v "dir=${DIR}\b" <<<"$lines")
 [[ -z $bad ]] && ok || no "pam_faillock without dir=$DIR: $bad"
+# authsucc checks the count again after a timed unlock and, as a normal user, fails sending its
+# audit record, so the lock never lifts.
+grep -q 'authsucc' <<<"$lines" && no "pam_faillock authsucc: as a normal user it keeps the lock after unlock_time" || ok
+# Quickshell runs only the auth phase, so the lock screen starts the count over on a success.
+grep -qF '"/usr/sbin/faillock", "--dir", "'"$DIR"'"' "$REPO/plugins/org.kaizian.lockscreen/Service.qml" \
+    && grep -qF '"--reset"' "$REPO/plugins/org.kaizian.lockscreen/Service.qml" && ok \
+    || no "the lock screen resets its count after a successful password"
 
 conf=$REPO/base/etc/tmpfiles.d/kaizian-lock-faillock.conf
-grep -qE "^d[[:space:]]+$DIR[[:space:]]+1733[[:space:]]+root[[:space:]]+root" "$conf" 2>/dev/null && ok \
+grep -qE "^d[[:space:]]+${DIR}[[:space:]]+1733[[:space:]]+root[[:space:]]+root" "$conf" 2>/dev/null && ok \
     || no "$conf declares $DIR as 1733 root:root"
 grep -q 'etc/tmpfiles.d/kaizian-lock-faillock.conf" /etc/tmpfiles.d/kaizian-lock-faillock.conf' "$REPO/chroot/desktop.sh" && ok \
     || no "chroot/desktop.sh installs the tmpfiles declaration"
