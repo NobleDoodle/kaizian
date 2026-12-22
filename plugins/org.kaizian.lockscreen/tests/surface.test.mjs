@@ -52,8 +52,8 @@ test("the lock IPC target offers exactly the pinned functions", () => {
 
 // Settings > Lockscreen (apps/settings/lib/lockscreen.sh): the calls it may
 // make and the values it reads. A name here that the target no longer has is
-// a row Settings still shows; SETTINGS_PENDING lists those whose row Settings
-// has yet to drop.
+// a row Settings still shows; SETTINGS_PENDING lists those whose row the
+// apps branch drops (empty it once that is on dev).
 const SETTINGS_PENDING = ["setFaceStart", "setMenuEntry", "menuEntry", "setLanguage"]
 test("everything Settings asks the lock target for exists", () => {
   const settings = readFileSync(join(plugin, "../../apps/settings/lib/lockscreen.sh"), "utf8")
@@ -61,8 +61,8 @@ test("everything Settings asks the lock target for exists", () => {
   const state = /for k in ([^;]*); do/.exec(settings)[1].replace(/\\\n/g, " ").trim().split(/\s+/)
   assert.ok(calls.length > 40 && state.length > 10, `${calls.length} calls, ${state.length} values`)
   const actual = new Set(lockTarget())
-  const missing = [...calls, ...state].filter(name => !actual.has(name))
-  assert.deepEqual(missing.sort(), [...SETTINGS_PENDING].sort())
+  const missing = [...calls, ...state].filter(name => !actual.has(name) && !SETTINGS_PENDING.includes(name))
+  assert.deepEqual(missing, [])
 })
 
 const registry = {}
