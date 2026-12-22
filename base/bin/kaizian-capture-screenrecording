@@ -527,8 +527,7 @@ stop_screenrecording() {
 
     kaizian-notification-send "$(kaizian-i18n capture.recordingSaved)" "$(recording_details "$filename")" \
       -t 10000 "${image_args[@]}" \
-      --action "$(kaizian-i18n capture.recordingOpen)" omaview open \
-      --action "$(kaizian-i18n capture.recordingCut)" omacut \
+      --action "$(kaizian-i18n capture.recordingOpen)" xdg-open \
       --with "$filename"
 
     # The shell loads the preview into memory when the toast appears and never
