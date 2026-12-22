@@ -2063,12 +2063,12 @@ ShellRoot {
     }
 
     // A theme switch whose cover is up hands the rest over: the still, the
-    // intro if there is one, the reveal and Hyprland's reload.
+    // reveal and Hyprland's reload. introPath and prepared are not used.
     function playThemeIntro(token: string, stillPath: string, introPath: string, prepared: string): string {
       return shell.backgroundSwitch.play(token, stillPath, introPath, prepared)
     }
 
-    // kaizian-theme-bg-set's change, with the intro it found or none.
+    // kaizian-theme-bg-set's change. introPath is not used.
     function switchBackground(path: string, introPath: string): string {
       return shell.backgroundSwitch.switchTo(path, introPath)
     }
