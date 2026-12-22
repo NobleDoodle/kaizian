@@ -500,25 +500,6 @@ Item {
 
   function show() { showAsked = true; if (stepsKnown) window.visible = true }
 
-  // A key, drawn as Settings draws one (its ui/KeyCap.qml).
-  component KeyCap: Rectangle {
-    id: cap
-    property string key: ""
-    implicitWidth: Math.max(Style.space(18), capLabel.implicitWidth + Style.space(10))
-    implicitHeight: Style.space(18)
-    radius: appPalette.chipRadius
-    color: root.shade(0.11)
-    Text {
-      id: capLabel
-      anchors.centerIn: parent
-      text: cap.key
-      color: root.shade(0.8)
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
-      font.bold: true
-    }
-  }
-
   FloatingWindow {
     id: window
     visible: false
@@ -874,10 +855,6 @@ Item {
                   title: String(modelData.name)
                   tagline: String(modelData.tagline)
                   selected: (root.pickedFor("layout") || "kaizian") === String(modelData.id)
-                  foregroundColor: root.foreground
-                  surfaceColor: root.surface
-                  accentColor: root.accent
-                  fontFamily: root.fontFamily
                   onPicked: function(id) { root.applyLayoutLive(id) }
                 }
               }

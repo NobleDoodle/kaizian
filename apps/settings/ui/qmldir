@@ -22,8 +22,6 @@ FactorRow FactorRow.qml
 FormField FormField.qml
 GlyphIcon GlyphIcon.qml
 HeroCard HeroCard.qml
-KeyCap KeyCap.qml
-LayoutPreviewCard LayoutPreviewCard.qml
 SavedLayoutCard SavedLayoutCard.qml
 LockscreenPreview LockscreenPreview.qml
 Meter Meter.qml

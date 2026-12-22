@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Ui
 import "../ui" as Ui
 
 // Zorin-Appearance-style System Layout configuration page: visual preset cards,
@@ -86,7 +87,7 @@ Ui.SectionBody {
       Repeater {
         model: page.presets
 
-        delegate: Ui.LayoutPreviewCard {
+        delegate: LayoutPreviewCard {
           required property var modelData
           Layout.fillWidth: true
           Layout.preferredHeight: Style.space(124)

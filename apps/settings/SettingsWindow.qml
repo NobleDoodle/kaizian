@@ -2273,7 +2273,7 @@ Item {
             onClicked: resetAllDialog.opened = true
           }
 
-          Ui.KeyCap {
+          KeyCap {
             anchors.verticalCenter: parent.verticalCenter
             key: "esc"
           }
@@ -2799,7 +2799,7 @@ Item {
               Repeater {
                 model: legendKey.modelData.keys
 
-                delegate: Ui.KeyCap {
+                delegate: KeyCap {
                   required property var modelData
                   // A delegate is made before it is parented: null for a moment, and the
                   // legend rebuilt on every row change logged that moment thousands of times.
