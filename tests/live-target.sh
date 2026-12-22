@@ -115,13 +115,6 @@ stage_defaults() {
                  .config/ghostty/config .config/alacritty/alacritty.toml .config/kitty/kitty.conf; do
             [[ -f $h/$f ]] && cp -p "$h/$f" "$h/$f.pre-defaults-$stamp"
         done
-        # Earlier live runs: OmaControl, then the Settings bar plugin, now the
-        # kaizian-settings app. Their launcher entries would hide the system one.
-        rm -rf "$h/.config/kaizian/plugins/io.github.twiking.omacontrol" "$h/.config/kaizian/plugins/org.kaizian.settings"
-        grep -qs '^X-OmaControl-Managed=true$' "$h/.local/share/applications/omacontrol.desktop" &&
-            rm -f "$h/.local/share/applications/omacontrol.desktop"
-        grep -qs '^X-Kaizian-Settings-Managed=true$' "$h/.local/share/applications/kaizian-settings.desktop" &&
-            rm -f "$h/.local/share/applications/kaizian-settings.desktop"
         defaults_home "$h"
         # Agent skills: link Kaizian's into every agent's folder (drops the links to upstream's).
         runuser -u "$u" -- env HOME="$h" KAIZIAN_PATH="$KAIZIAN" "$KAIZIAN/bin/kaizian-agent-skills-link" >/dev/null || warn "agent skills not linked for $u"

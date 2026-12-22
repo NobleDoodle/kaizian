@@ -325,10 +325,6 @@ desktop_system_tuning() {
     tune systemd/system/user-.slice.d/10-kaizian-memory.conf
     tune systemd/system/user.slice.d/10-kaizian-memory.conf
     install -D -m 0644 "$e/systemd/user/session.slice.d/10-kaizian.conf" /usr/lib/systemd/user/session.slice.d/10-kaizian.conf
-    # Local AI model containers in a slice of their own, behind the interactive apps.
-    install -D -m 0644 "$e/systemd/user/app-models.slice" /usr/lib/systemd/user/app-models.slice
-    install -D -m 0644 "$e/systemd/user/kaizian-agent-local-model-.service.d/10-kaizian.conf" \
-        /usr/lib/systemd/user/kaizian-agent-local-model-.service.d/10-kaizian.conf
     # The compositor's unit: start-hyprland stops Hyprland before its shell clients are killed,
     # so the wallpaper does not go first.
     install -D -m 0644 "$e/systemd/user/wayland-wm@hyprland.desktop.service.d/10-keep-shell.conf" \
