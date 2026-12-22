@@ -169,7 +169,6 @@ Item {
   property string requestedView: ""
   property bool everOpened: false
   readonly property string openAs: service && service.openAs !== undefined ? String(service.openAs) : "full"
-  readonly property var openAsOptions: [{ id: "panel", name: root.tr("Side panel") }, { id: "full", name: root.tr("Lockscreen Settings") }]
   readonly property bool barIconShown: !!service && service.barIconShown === true
   readonly property bool followTheme: !!service && service.followTheme === true
   readonly property string rotateDesigns: service && service.rotateDesigns !== undefined ? String(service.rotateDesigns) : "off"
@@ -195,25 +194,6 @@ Item {
     tourDone = true
     if (root.service && typeof root.service.setTourSeen === "function") root.service.setTourSeen(true)
     refocus()
-  }
-  function replayTour() {
-    root.tourDone = false
-    if (root.appMode) {
-      // The tour is the side panel's, which is the shell's.
-      if (root.service && typeof root.service.setTourSeen === "function") root.service.setTourSeen(false)
-      if (root.service && typeof root.service.showSidePanel === "function") root.service.showSidePanel("")
-      return
-    }
-    root.showPanel()
-    root.tourStep = 0
-  }
-  function setBarIcon(on) {
-    if (!root.service || typeof root.service.setBarIcon !== "function") return
-    root.service.setBarIcon(on)
-  }
-  function setOpenAs(id) {
-    if (!root.service || typeof root.service.setOpenAs !== "function") return
-    root.service.setOpenAs(id)
   }
 
   // From the side panel into the full explorer, on the design that was
@@ -314,7 +294,7 @@ Item {
     } else if (event.key === Qt.Key_O) {
       root.openFull("")
     } else if (event.key === Qt.Key_U) {
-      root.openFull("settings")
+      root.openSettings()
     } else if (event.key === Qt.Key_B) {
       root.openFull("boot")
     } else {
@@ -406,23 +386,7 @@ Item {
     return list
   }
 
-  function installPackages(names) {
-    if (!root.service || typeof root.service.installPackages !== "function") return
-    if (!root.appMode) root.dismiss()
-    root.service.installPackages(names)
-  }
-
   readonly property bool movingCopies: !!service && service.movingCopies === true
-  function moveCopies() {
-    if (!root.service || typeof root.service.moveCopies !== "function" || root.movingCopies) return
-    root.service.moveCopies()
-  }
-
-  function runDoctor() {
-    if (!root.service || typeof root.service.runDoctor !== "function") return
-    if (!root.appMode) root.dismiss()
-    root.service.runDoctor()
-  }
 
   readonly property bool gridTab: mainTab === "styling" || mainTab === "animation" || mainTab === "seasonal" || mainTab === "favorites"
 
@@ -479,20 +443,10 @@ Item {
   readonly property var selectedDesign: designs.length > 0 ? designs[Math.max(0, Math.min(selectedIndex, designs.length - 1))] : null
   readonly property string avatarUrl: service ? service.avatarUrl : ""
 
-  // Quick setting for the unlock animation, the same one `kaizian-shell lock
-  // setUnlockAnimation` writes. Off by default.
-  readonly property var unlockOptions: [
-    { id: "none", name: "Off", hint: "The lock screen disappears at once" },
-    { id: "fade", name: "Fade", hint: "It fades into the wallpaper" },
-    { id: "zoom", name: "Zoom", hint: "It fades and pushes in a little" },
-    { id: "rise", name: "Rise", hint: "It fades upwards off the screen" }
-  ]
-  readonly property var unlockDurations: [200, 300, 400, 600, 800]
   readonly property string unlockAnimation: service ? service.unlockAnimation : "none"
   readonly property int unlockDuration: service ? service.unlockDuration : 400
   readonly property bool keepDisplayOn: service ? service.keepDisplayOn : false
   readonly property int blankDelay: service ? service.blankDelay : 5000
-  readonly property var blankPresets: [5000, 15000, 30000, 60000, 300000]
   readonly property int wakeGrace: service && service.wakeGrace !== undefined ? service.wakeGrace : 1000
   readonly property bool powerActions: service && service.powerActions === true
   readonly property bool awayReport: !service || service.awayReport !== false
@@ -511,38 +465,12 @@ Item {
   // screen does (LockStrings.qml).
   readonly property LockStrings lockStrings: LockStrings { }
   function tr(text) { return root.lockStrings.tr(text) }
-  readonly property var reduceMotionChoices: [
-    { id: "off", name: root.tr("Off") }, { id: "on", name: root.tr("On") }, { id: "battery", name: root.tr("On battery") }
-  ]
-  readonly property var uiScaleChoices: [
-    { id: 1, name: "100%" }, { id: 1.25, name: "125%" }, { id: 1.5, name: "150%" }
-  ]
-  readonly property var wallpaperBlurChoices: [
-    { id: "design", name: root.tr("As designed") }, { id: "sharp", name: root.tr("Sharp") },
-    { id: "soft", name: root.tr("Soft") }, { id: "heavy", name: root.tr("Heavy") }
-  ]
-  readonly property var wallpaperDimChoices: [
-    { id: "lighter", name: root.tr("Lighter") }, { id: "design", name: root.tr("As designed") }, { id: "darker", name: root.tr("Darker") }
-  ]
-  readonly property var onOffOptions: [{ id: "on", name: root.tr("On") }, { id: "off", name: root.tr("Off") }]
-  readonly property var shownHiddenOptions: [{ id: "show", name: root.tr("Show") }, { id: "hide", name: root.tr("Hide") }]
   // What the password field shows beside the text (Settings > Password field).
   readonly property bool showLayoutBadge: !service || service.showLayoutBadge !== false
   readonly property bool showCapsBadge: !service || service.showCapsBadge !== false
   readonly property bool allowPasswordToggle: !service || service.allowPasswordToggle !== false
   readonly property bool showAuthIcons: !service || service.showAuthIcons !== false
-  function setFieldItem(name, show) {
-    if (!root.service || typeof root.service.setFieldItem !== "function") return
-    root.service.setFieldItem(name, show)
-  }
   property bool customDelayEditing: false
-  property string customDelayText: ""
-  readonly property bool blankDelayIsCustom: !root.keepDisplayOn && root.blankPresets.indexOf(root.blankDelay) === -1
-  readonly property string unlockLabel: {
-    for (var i = 0; i < unlockOptions.length; i++)
-      if (unlockOptions[i].id === unlockAnimation) return root.tr(unlockOptions[i].name)
-    return root.tr("Off")
-  }
   // Top level view: the design grid, or one of the settings pages.
   property string mainTab: "styling"
   onMainTabChanged: {
@@ -554,7 +482,13 @@ Item {
     refocus()
   }
 
-  function toggleSettings(tab) {
+  // The lock screen's settings are on Settings' Lockscreen page.
+  function openSettings() {
+    Quickshell.execDetached(["kaizian-settings", "lockscreen"])
+    if (!root.appMode) root.dismiss()
+  }
+
+  function togglePage(tab) {
     mainTab = mainTab === tab ? "styling" : tab
   }
 
@@ -632,13 +566,6 @@ Item {
     if (d.bootKind === "animated") return root.tr("animated")
     return root.tr("theme styling")
   }
-  readonly property var bootTwins: {
-    var twins = Designs.bootCapable()
-    var rows = []
-    for (var i = 0; i < twins.length; i++)
-      rows.push({ id: twins[i].id, name: twins[i].name, hint: twins[i].description, kind: bootKindLabel(twins[i]) })
-    return rows
-  }
   readonly property string bootApplied: service ? service.bootApplied : ""
   readonly property string bootAppliedTheme: service ? service.bootAppliedTheme : ""
   readonly property string bootNowName: {
@@ -691,7 +618,6 @@ Item {
   }
 
   property string bootEditing: ""
-  property string bootEditorText: ""
 
   function openBootEditor(name) {
     root.mainTab = "editor"
@@ -771,12 +697,6 @@ Item {
 
   // Escape is handled by the keyCatcher (the Kaizian layer-shell idiom); the
   // editor's text fields forward it via BootField.escaped().
-
-  function saveBootDesignEdits() {
-    if (root.bootEditing.length === 0) return
-    if (root.service && typeof root.service.saveBootDesign === "function")
-      root.service.saveBootDesign(root.bootEditing, bootEditorArea.text)
-  }
 
   function newBootDesign() {
     root.mainTab = "editor"
@@ -1034,17 +954,6 @@ Item {
     }
   }
 
-  // Apply a lock styling as the boot screen: its hand-written Plymouth twin if
-  // it has one, otherwise a full-screen snapshot. This is what makes every
-  // styling available for the boot screen too. persist=false keeps the boot
-  // setting on "follow".
-  function bootUseStyling(id, persist) {
-    if (root.bootApplying) return
-    var d = Designs.byId(id, root.userDesigns)
-    if (d && d.boot === true) root.setBoot(id)
-    else root.snapshotAndApply(id, persist === undefined ? true : persist)
-  }
-
   function toggleFollow() {
     if (root.bootApplying) return
     // Just sets the desired choice; Apply builds it.
@@ -1058,17 +967,6 @@ Item {
 
   readonly property string bootSetting: service ? service.bootSetting : "stock"
   readonly property bool bootApplying: service ? service.bootApplying : false
-  readonly property string bootLabel: {
-    if (bootApplying) return "applying..."
-    if (bootSetting === "stock") return "Untouched"
-    if (bootSetting === "theme") return "Theme colors"
-    if (bootSetting === "follow") {
-      var d = Designs.byId(activeDesignId, root.userDesigns)
-      return d && d.boot === true ? "Match lock (" + d.name + ")" : "Match lock (no twin)"
-    }
-    var picked = Designs.byId(bootSetting, root.userDesigns)
-    return picked ? picked.name : bootSetting
-  }
   readonly property bool bootResync: service && service.bootResync !== undefined ? service.bootResync : true
 
   function setBoot(id) {
@@ -1096,34 +994,15 @@ Item {
 
   readonly property bool clipWallpaper: service && service.clipWallpaper !== undefined ? service.clipWallpaper : false
 
-  function toggleClipWallpaper() {
-    if (root.service && typeof root.service.setClipWallpaper === "function") root.service.setClipWallpaper(!root.clipWallpaper)
-  }
-
   readonly property real clipSpeed: service && service.clipSpeed !== undefined ? service.clipSpeed : 1
-  readonly property var clipSpeeds: [0.5, 0.75, 1, 1.25, 1.5, 2]
-
-  function setClipSpeed(v) {
-    if (root.service && typeof root.service.setClipSpeed === "function") root.service.setClipSpeed(v)
-  }
 
   readonly property bool twelveHour: service && service.twelveHour !== undefined ? service.twelveHour : false
-  readonly property var clockFormats: [{ id: "24", name: "24h" }, { id: "12", name: "12h AM/PM" }]
-
-  function setTwelveHour(on) {
-    if (root.service && typeof root.service.setTwelveHour === "function") root.service.setTwelveHour(on)
-  }
 
   // Security-key unlock. The row only appears once the PAM side is in place
   // (extras/setup-fido2.sh); the toggle decides whether the lock screen uses
   // it, and never touches PAM itself.
   readonly property bool fido2Installed: service && service.fido2Installed === true
   readonly property bool fido2Enabled: service && service.fido2Enabled !== undefined ? service.fido2Enabled : true
-  readonly property var fido2Options: [{ id: "on", name: root.tr("On") }, { id: "off", name: root.tr("Off") }]
-
-  function setFido2Enabled(on) {
-    if (root.service && typeof root.service.setFido2Enabled === "function") root.service.setFido2Enabled(on)
-  }
 
   readonly property bool hasAvatar: avatarUrl.length > 0
   readonly property string userInitial: {
@@ -1331,7 +1210,6 @@ Item {
     case "seasonal": return root.tr("Seasonal")
     case "favorites": return root.tr("Favorites")
     case "boot": return root.tr("Boot screen")
-    case "settings": return root.tr("Settings")
     case "editor": return root.tr("Boot screen editor")
     }
     return ""
@@ -1339,7 +1217,6 @@ Item {
   readonly property string pageSubtitle: {
     if (root.wallpaperBroken) return root.tr("Wallpaper failed to load")
       + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("kaizian-pkg-add qt6-image-formats-plugins").arg("kaizian restart shell") : "")
-    if (root.mainTab === "settings") return root.tr("How the lock screen looks, unlocks and looks after itself")
     if (root.mainTab === "boot") return root.tr("The disk-passphrase screen at first boot") + " · " + root.tr("A broken theme falls back to a plain text prompt")
     if (root.mainTab === "animation" && root.multimediaMissing)
       return root.tr("Video designs need qml6-module-qtmultimedia") + " · " + root.tr("Settings (U) installs it")
@@ -1358,8 +1235,6 @@ Item {
   readonly property var hintModel: {
     if (root.mainTab === "editor") return [{ keys: ["esc"], label: root.tr("Back") }]
     if (root.mainTab === "boot") return [{ keys: ["B", "esc"], label: root.tr("Back") }, { keys: ["?"], label: root.tr("All keys") }]
-    if (root.mainTab === "settings") return [{ keys: ["↑", "↓"], label: root.tr("Scroll") }, { keys: ["PgUp", "PgDn"], label: root.tr("Page") },
-      { keys: ["U", "esc"], label: root.tr("Back") }, { keys: ["?"], label: root.tr("All keys") }]
     return [{ keys: ["←", "→"], label: root.tr("Browse") }, { keys: ["space"], label: root.tr("Preview") },
       { keys: ["↵"], label: root.tr("Use") }, { keys: ["/"], label: root.tr("Search") }, { keys: ["F"], label: root.tr("Favorite") },
       { keys: ["D"], label: root.tr("Designer") }, { keys: ["?"], label: root.tr("All keys") }]
@@ -1587,118 +1462,11 @@ Item {
     root.service.playSting()
   }
 
-  function setUnlock(id) {
-    if (root.service) root.service.setUnlockAnimation(id)
-  }
-
-  function setUnlockDuration(ms) {
-    if (root.service) root.service.setUnlockDuration(ms)
-  }
-
-  function setBlankAfter(ms) {
-    if (!root.service) return
-    root.customDelayEditing = false
-    if (ms === 0) {
-      root.service.setKeepDisplayOn(true)
-      return
-    }
-    root.service.setKeepDisplayOn(false)
-    root.service.setBlankDelay(ms)
-  }
-
   // How long the field stays inert after a key has woken the display, so the
   // keys that lit the panel stay out of the password.
   // Sleep, restart and shut down on the lock screen. Off by default: with it
   // on, anyone at the machine can restart it without the password.
   readonly property bool mediaControls: service && service.mediaControls === true
-  function setMediaControls(on) {
-    if (!root.service || typeof root.service.setMediaControls !== "function") return
-    root.service.setMediaControls(on)
-  }
-
-  function setPowerActions(on) {
-    if (!root.service || typeof root.service.setPowerActions !== "function") return
-    root.service.setPowerActions(on)
-  }
-
-  function setWallpaperBlur(id) {
-    if (!root.service || typeof root.service.setWallpaperBlur !== "function") return
-    root.service.setWallpaperBlur(id)
-  }
-
-  function setReduceMotion(id) {
-    if (!root.service || typeof root.service.setReduceMotion !== "function") return
-    root.service.setReduceMotion(id)
-  }
-
-  function setUiScale(id) {
-    if (!root.service || typeof root.service.setUiScale !== "function") return
-    root.service.setUiScale(id)
-  }
-
-  function setWallpaperDim(id) {
-    if (!root.service || typeof root.service.setWallpaperDim !== "function") return
-    root.service.setWallpaperDim(id)
-  }
-
-  function setAwayReport(on) {
-    if (!root.service || typeof root.service.setAwayReport !== "function") return
-    root.service.setAwayReport(on)
-  }
-
-  function setFollowTheme(on) {
-    if (!root.service || typeof root.service.setFollowTheme !== "function") return
-    root.service.setFollowTheme(on)
-  }
-
-  function setRotateDesigns(id) {
-    if (!root.service || typeof root.service.setRotateDesigns !== "function") return
-    root.service.setRotateDesigns(id)
-  }
-
-  function setOwnerMessage(text) {
-    if (!root.service || typeof root.service.setOwnerMessage !== "function") return
-    root.service.setOwnerMessage(text)
-  }
-
-  function setLockOnKeyRemoval(on) {
-    if (!root.service || typeof root.service.setLockOnKeyRemoval !== "function") return
-    root.service.setLockOnKeyRemoval(on)
-  }
-
-  function setWakeOnKeyInsert(on) {
-    if (!root.service || typeof root.service.setWakeOnKeyInsert !== "function") return
-    root.service.setWakeOnKeyInsert(on)
-  }
-
-  function setFingerprintInDark(on) {
-    if (!root.service || typeof root.service.setFingerprintInDark !== "function") return
-    root.service.setFingerprintInDark(on)
-  }
-
-  function setWakeGrace(ms) {
-    if (!root.service || typeof root.service.setWakeGrace !== "function") return
-    root.service.setWakeGrace(ms)
-  }
-
-  function beginCustomDelay() {
-    root.customDelayText = root.keepDisplayOn ? "" : String(Math.max(1, Math.round(root.blankDelay / 60000)))
-    root.customDelayEditing = true
-    Qt.callLater(function() {
-      customDelayInput.forceActiveFocus()
-      customDelayInput.selectAll()
-    })
-  }
-
-  function commitCustomDelay() {
-    var minutes = Math.round(Number(root.customDelayText))
-    if (!isFinite(minutes) || minutes < 1 || minutes > 60) return
-    if (!root.service) return
-    root.service.setKeepDisplayOn(false)
-    root.service.setBlankDelay(minutes * 60000)
-    root.customDelayEditing = false
-    keyCatcher.forceActiveFocus()
-  }
 
   // A stock design opens the copy you made of it before; `fresh` (Shift+C)
   // makes another one.
@@ -1848,7 +1616,8 @@ Item {
         if (root.opened) Qt.callLater(root.startRequestedDesigner)
         return
       }
-      if (tab !== "styling" && tab !== "animation" && tab !== "seasonal" && tab !== "favorites" && tab !== "boot" && tab !== "settings") return
+      if (tab === "settings") { root.openSettings(); return }
+      if (tab !== "styling" && tab !== "animation" && tab !== "seasonal" && tab !== "favorites" && tab !== "boot") return
       // summon() re-runs open() even when already open, and open() resets the
       // tab — stash the request so it survives either path.
       root.requestedTab = tab
@@ -1912,27 +1681,9 @@ Item {
       event.accepted = true
       return
     }
-    // The settings pages scroll from the keyboard as well as the wheel.
-    if (!root.gridTab && root.mainTab === "settings") {
-      var page = settingsFlick.height * 0.85
-      var bottom = Math.max(0, settingsFlick.contentHeight - settingsFlick.height)
-      var y = settingsFlick.contentY
-      if (event.key === Qt.Key_Down || event.key === Qt.Key_J) y += Style.space(60)
-      else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) y -= Style.space(60)
-      else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Space) y += page
-      else if (event.key === Qt.Key_PageUp) y -= page
-      else if (event.key === Qt.Key_Home) y = 0
-      else if (event.key === Qt.Key_End) y = bottom
-      else y = -1
-      if (y !== -1) {
-        settingsFlick.contentY = Math.max(0, Math.min(bottom, y))
-        event.accepted = true
-        return
-      }
-    }
     if (!root.gridTab) {
-      if (event.key === Qt.Key_U) { root.toggleSettings("settings"); event.accepted = true }
-      else if (event.key === Qt.Key_B) { root.toggleSettings("boot"); event.accepted = true }
+      if (event.key === Qt.Key_U) { root.openSettings(); event.accepted = true }
+      else if (event.key === Qt.Key_B) { root.togglePage("boot"); event.accepted = true }
       return
     }
     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -1966,10 +1717,10 @@ Item {
       else root.pickVideo("sting")
       event.accepted = true
     } else if (event.key === Qt.Key_U) {
-      root.toggleSettings("settings")
+      root.openSettings()
       event.accepted = true
     } else if (event.key === Qt.Key_B) {
-      root.toggleSettings("boot")
+      root.togglePage("boot")
       event.accepted = true
     } else if (event.key === Qt.Key_O) {
       root.showPanel()
@@ -2462,654 +2213,6 @@ Item {
             id: settingsColumn
             width: settingsPane.width
             spacing: Style.space(14)
-
-            Column {
-              width: Math.min(parent.width, Style.space(900))
-              visible: root.mainTab === "settings"
-              spacing: Style.space(18)
-
-              // Health: only when something is missing, with the fix a click
-              // away. The full check is extras/doctor.sh, under System.
-              SettingSection {
-                explorer: root
-                visible: root.healthIssues.length > 0
-                title: root.tr("Health")
-                description: root.tr("Something here keeps part of the plugin from working.")
-
-                Column {
-                  width: parent.width
-                  spacing: Style.space(8)
-
-                  Repeater {
-                    model: root.healthIssues
-                    Rectangle {
-                      id: issueRow
-                      required property var modelData
-                      width: parent.width
-                      height: issueLine.implicitHeight + Style.space(22)
-                      radius: root.cornerRadius
-                      color: Qt.rgba(root.danger.r, root.danger.g, root.danger.b, 0.12)
-                      border.width: 1
-                      border.color: Qt.rgba(root.danger.r, root.danger.g, root.danger.b, 0.45)
-
-                      Text {
-                        id: issueLine
-                        anchors.left: parent.left
-                        anchors.right: installButton.visible ? installButton.left : parent.right
-                        anchors.leftMargin: Style.space(14)
-                        anchors.rightMargin: Style.space(14)
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: issueRow.modelData.text
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        color: root.foreground
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.bodySmall
-                      }
-
-                      Rectangle {
-                        id: installButton
-                        visible: issueRow.modelData.packages.length > 0 || !!issueRow.modelData.fix
-                        anchors.right: parent.right
-                        anchors.rightMargin: Style.space(10)
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: installLabel.implicitWidth + Style.space(26)
-                        height: Style.space(34)
-                        radius: root.cornerRadius
-                        color: installArea.containsMouse ? Qt.lighter(root.accent, 1.15) : root.accent
-                        Text {
-                          id: installLabel
-                          anchors.centerIn: parent
-                          text: issueRow.modelData.fix === "copies" ? root.tr(root.movingCopies ? "Moving…" : "Move it out") : root.tr("Install")
-                          color: Commons.Color.background
-                          font.family: root.fontFamily
-                          font.pixelSize: Style.font.bodySmall
-                          font.weight: Font.DemiBold
-                        }
-                        MouseArea {
-                          id: installArea
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          cursorShape: Qt.PointingHandCursor
-                          onClicked: {
-                            if (issueRow.modelData.fix === "copies") root.moveCopies()
-                            else root.installPackages(issueRow.modelData.packages)
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Unlock")
-                description: root.tr("What happens once the password is right.")
-
-                // The animation the lock screen leaves with.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Animation")
-                  help: root.motionReduced
-                        ? root.tr("Reduce motion is on, so the lock screen leaves at once and no unlock clip plays.")
-                        : (root.unlockAnimation === "none" ? "" : root.tr("The lock screen stays up while it plays."))
-
-                  Column {
-                    width: parent.width
-                    spacing: Style.space(2)
-                    Repeater {
-                      model: root.unlockOptions
-                      Rectangle {
-                        id: unlockOptionRow
-                        required property var modelData
-                        readonly property bool current: modelData.id === root.unlockAnimation
-                        width: Math.min(parent.width, Style.space(460))
-                        height: Style.space(50)
-                        radius: root.cornerRadius
-                        color: current ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.14)
-                                       : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, unlockOptionArea.containsMouse ? 0.07 : 0.0)
-                        Behavior on color { ColorAnimation { duration: 100 } }
-
-                        Rectangle {
-                          id: unlockOptionRadio
-                          anchors.verticalCenter: parent.verticalCenter
-                          anchors.left: parent.left
-                          anchors.leftMargin: Style.space(12)
-                          width: Style.space(18)
-                          height: Style.space(18)
-                          radius: width / 2
-                          color: "transparent"
-                          border.width: Math.max(1, Style.space(2))
-                          border.color: unlockOptionRow.current ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
-
-                          Rectangle {
-                            anchors.centerIn: parent
-                            width: Style.space(9)
-                            height: Style.space(9)
-                            radius: width / 2
-                            color: root.accent
-                            visible: unlockOptionRow.current
-                          }
-                        }
-
-                        Column {
-                          anchors.verticalCenter: parent.verticalCenter
-                          anchors.left: unlockOptionRadio.right
-                          anchors.leftMargin: Style.space(12)
-                          spacing: 2
-
-                          Text {
-                            text: root.tr(unlockOptionRow.modelData.name)
-                            color: root.foreground
-                            font.family: root.fontFamily
-                            font.pixelSize: Style.font.body
-                            font.weight: unlockOptionRow.current ? Font.DemiBold : Font.Normal
-                          }
-
-                          Text {
-                            text: root.tr(unlockOptionRow.modelData.hint)
-                            color: root.muted
-                            font.family: root.fontFamily
-                            font.pixelSize: Style.font.bodySmall
-                          }
-                        }
-
-                        MouseArea {
-                          id: unlockOptionArea
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          cursorShape: Qt.PointingHandCursor
-                          onClicked: root.setUnlock(unlockOptionRow.modelData.id)
-                        }
-                      }
-                    }
-                  }
-                }
-
-                SettingRow {
-                  explorer: root
-                  visible: root.unlockAnimation !== "none"
-                  label: root.tr("Length")
-                  options: root.unlockDurations.map(function(ms) { return { id: ms, name: (ms / 1000).toFixed(1) + "s" } })
-                  current: root.unlockDuration
-                  onPicked: function(id) { root.setUnlockDuration(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Clip speed")
-                  help: root.tr("How fast the clip designs and the unlock clip play.")
-                  options: root.clipSpeeds.map(function(v) { return { id: v, name: v + "x" } })
-                  current: {
-                    for (var i = 0; i < root.clipSpeeds.length; i++)
-                      if (Math.abs(root.clipSpeeds[i] - root.clipSpeed) < 0.01) return root.clipSpeeds[i]
-                    return undefined
-                  }
-                  onPicked: function(id) { root.setClipSpeed(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Video ends as wallpaper")
-                  help: root.clipWallpaper
-                        ? root.tr("The desktop opens on the frame the clip stopped on, set with kaizian-theme-bg-set.")
-                        : root.tr("The desktop keeps its own wallpaper after a clip.")
-                  options: root.onOffOptions
-                  current: root.clipWallpaper ? "on" : "off"
-                  onPicked: function(id) { if ((id === "on") !== root.clipWallpaper) root.toggleClipWallpaper() }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Look")
-                description: root.tr("How every design is drawn. The preview on the right follows along.")
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Clock")
-                  options: root.clockFormats
-                  current: root.twelveHour ? "12" : "24"
-                  onPicked: function(id) { root.setTwelveHour(id === "12") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Wallpaper blur")
-                  options: root.wallpaperBlurChoices
-                  current: root.wallpaperBlur
-                  onPicked: function(id) { root.setWallpaperBlur(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Wallpaper dim")
-                  help: root.wallpaperBlur === "design" && root.wallpaperDim === "design"
-                        ? root.tr("Each design blurs and darkens the wallpaper its own way.")
-                        : root.tr("Designs drawn over a solid color or their own art are not affected.")
-                  options: root.wallpaperDimChoices
-                  current: root.wallpaperDim
-                  onPicked: function(id) { root.setWallpaperDim(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Size")
-                  help: root.tr("Draws the whole lock screen larger, so text, field and avatar grow together.")
-                  options: root.uiScaleChoices
-                  current: root.uiScale
-                  onPicked: function(id) { root.setUiScale(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Reduce motion")
-                  help: root.reduceMotion === "off"
-                        ? root.tr("Animated designs move as they were made to.")
-                        : root.tr("Designs hold still, changing only for what you type, a wrong password or the minute.")
-                          + (root.reduceMotion === "battery" ? " " + root.tr(root.motionReduced ? root.tr("On battery now.") : root.tr("Moving now: on mains power.")) : "")
-                  options: root.reduceMotionChoices
-                  current: root.reduceMotion
-                  onPicked: function(id) { root.setReduceMotion(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Design follows the theme")
-                  help: !root.followTheme
-                        ? root.tr("The same design shows whichever theme is active.")
-                        : (root.rotateDesigns !== "off"
-                           ? root.tr("Off while the designs rotate.")
-                           : root.tr("Each theme remembers the design picked while it is active, and a theme change brings it back.")
-                             + " " + root.tr("Enter picks for the theme that is on, Shift+Enter for all of them."))
-                  options: root.onOffOptions
-                  current: root.followTheme ? "on" : "off"
-                  onPicked: function(id) { root.setFollowTheme(id === "on") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Rotate designs")
-                  help: root.rotateDesigns === "off"
-                        ? root.tr("The same design every time.")
-                        : (root.favoriteIds.length < 2
-                           ? root.tr("Star at least two designs as favorites (F) and they take turns.")
-                           : (root.rotateDesigns === "lock"
-                              ? root.tr("The favorites take turns: the next one each time the screen locks.")
-                              : root.tr("The favorites take turns: a new one each day.")))
-                  options: root.rotateDesignsOptions
-                  current: root.rotateDesigns
-                  onPicked: function(id) { root.setRotateDesigns(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Owner message")
-                  help: root.ownerMessage.length > 0
-                        ? root.tr("Shown in the bottom left corner of every design, for whoever finds the computer.")
-                        : root.tr("Nothing is shown. A line here, such as who to call, sits in the bottom left corner of every design.")
-
-                  Rectangle {
-                    width: Style.space(440)
-                    height: Style.space(34)
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
-                    border.width: Math.max(1, Style.space(2))
-                    border.color: ownerInput.activeFocus ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
-
-                    Text {
-                      anchors.verticalCenter: parent.verticalCenter
-                      anchors.right: parent.right
-                      anchors.rightMargin: Style.space(10)
-                      visible: ownerInput.activeFocus
-                      text: root.tr("Enter saves")
-                      color: root.muted
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-
-                    Text {
-                      anchors.verticalCenter: parent.verticalCenter
-                      anchors.left: parent.left
-                      anchors.leftMargin: Style.space(10)
-                      visible: ownerInput.text.length === 0 && !ownerInput.activeFocus
-                      text: root.tr("If found, please call …")
-                      color: root.muted
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-
-                    // Enter saves, Escape puts the saved line back. Typing breaks
-                    // the binding to the saved line, so a change from elsewhere
-                    // (the IPC) is copied in by hand.
-                    TypedInput {
-                      id: ownerInput
-                      anchors.fill: parent
-                      anchors.leftMargin: Style.space(10)
-                      anchors.rightMargin: Style.space(100)
-                      verticalAlignment: TextInput.AlignVCenter
-                      clip: true
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                      maximumLength: root.ownerMessageMaxLength
-                      text: root.ownerMessage
-                      onActiveFocusChanged: root.ownerEditing = activeFocus
-                      Keys.onEscapePressed: { text = root.ownerMessage; keyCatcher.forceActiveFocus() }
-                      Keys.onReturnPressed: { root.setOwnerMessage(text); keyCatcher.forceActiveFocus() }
-                      Connections {
-                        target: root
-                        function onOwnerMessageChanged() { if (!ownerInput.activeFocus) ownerInput.text = root.ownerMessage }
-                      }
-                    }
-                  }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Password field")
-                description: root.tr("What the field shows next to what you type, in the designs that use it.")
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Keyboard layout")
-                  help: root.tr("The layout code, such as DK or DE, shown when it is not US or when you have more than one. Click it to switch.")
-                  options: root.shownHiddenOptions
-                  current: root.showLayoutBadge ? "show" : "hide"
-                  onPicked: function(id) { root.setFieldItem("layout", id === "show") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Caps lock warning")
-                  help: root.tr("A CAPS badge while caps lock is on.")
-                  options: root.shownHiddenOptions
-                  current: root.showCapsBadge ? "show" : "hide"
-                  onPicked: function(id) { root.setFieldItem("caps", id === "show") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Show password button")
-                  help: root.tr("The eye that shows what you typed. Ctrl+E does the same either way.")
-                  options: root.shownHiddenOptions
-                  current: root.allowPasswordToggle ? "show" : "hide"
-                  onPicked: function(id) { root.setFieldItem("reveal", id === "show") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Sign-in icons")
-                  help: root.tr("The fingerprint and security key icons. Without them Tab still switches to the key.")
-                  options: root.shownHiddenOptions
-                  current: root.showAuthIcons ? "show" : "hide"
-                  onPicked: function(id) { root.setFieldItem("icons", id === "show") }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Screen and power")
-                description: root.tr("How long the lock screen stays lit, and what it can do besides take a password.")
-
-                // Never keeps it powered for the whole lock: video designs keep
-                // playing and slow monitors are never re-blanked mid-wake.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Blank the display after")
-                  help: root.keepDisplayOn
-                        ? root.tr("The lock screen stays lit for the whole lock: video designs keep playing.")
-                        : root.tr("The lock screen stays lit, then the display powers down.")
-                  options: [
-                    { id: 5000, name: "5s" }, { id: 15000, name: "15s" }, { id: 30000, name: "30s" },
-                    { id: 60000, name: "1m" }, { id: 300000, name: "5m" },
-                    { id: -1, name: root.blankDelayIsCustom ? root.tr("Custom (%1m)").arg(Math.round(root.blankDelay / 60000)) : root.tr("Custom") },
-                    { id: 0, name: root.tr("Never") }
-                  ]
-                  current: root.keepDisplayOn ? 0 : (root.blankDelayIsCustom ? -1 : root.blankDelay)
-                  onPicked: function(id) {
-                    if (id === -1) root.beginCustomDelay()
-                    else root.setBlankAfter(id)
-                  }
-
-                  Rectangle {
-                    visible: root.customDelayEditing
-                    width: Style.space(150)
-                    height: visible ? Style.space(34) : 0
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
-                    border.width: Math.max(1, Style.space(2))
-                    border.color: root.accent
-
-                    // The unit hint lives inside the box, right-aligned, and the
-                    // input reserves its width so typed digits never run under it.
-                    Text {
-                      anchors.verticalCenter: parent.verticalCenter
-                      anchors.right: parent.right
-                      anchors.rightMargin: Style.space(10)
-                      text: root.tr("min, Enter")
-                      color: root.muted
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-
-                    TypedInput {
-                      id: customDelayInput
-                      anchors.fill: parent
-                      anchors.leftMargin: Style.space(10)
-                      anchors.rightMargin: Style.space(80)
-                      verticalAlignment: TextInput.AlignVCenter
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                      text: root.customDelayText
-                      onTextEdited: root.customDelayText = text
-                      focus: root.customDelayEditing
-                      validator: IntValidator { bottom: 1; top: 60 }
-
-                      Keys.onEscapePressed: {
-                        root.customDelayEditing = false
-                        keyCatcher.forceActiveFocus()
-                      }
-                      Keys.onReturnPressed: root.commitCustomDelay()
-                    }
-                  }
-                }
-
-                // A key pressed into a blanked screen only wakes it. Nothing
-                // says when a panel is lit again, so this is how long the field
-                // keeps ignoring keys after the wake has run.
-                SettingRow {
-                  explorer: root
-                  visible: !root.keepDisplayOn
-                  label: root.tr("Ignore keys after waking")
-                  help: root.wakeGrace === 0
-                        ? root.tr("Only the keys pressed before the screen wakes are dropped.")
-                        : root.tr("Keys keep waking the screen without typing until the panel has had %1 to light up.")
-                            .arg(root.wakeGrace % 1000 === 0 ? root.wakeGrace / 1000 + "s" : root.wakeGrace + "ms")
-                  options: [{ id: 0, name: root.tr("Off") }, { id: 500, name: "0.5s" }, { id: 1000, name: "1s" }, { id: 2000, name: "2s" }]
-                  current: root.wakeGrace
-                  onPicked: function(id) { root.setWakeGrace(id) }
-                }
-
-                // Off by default: with it on, anyone at the machine can restart
-                // it without knowing the password.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Power buttons")
-                  help: root.powerActions
-                        ? root.tr("Sleep, restart and shut down sit in the corner. Each asks once more before it happens.")
-                        : root.tr("The lock screen takes a password and nothing else.")
-                  options: root.onOffOptions
-                  current: root.powerActions ? "on" : "off"
-                  onPicked: function(id) { root.setPowerActions(id === "on") }
-                }
-
-                // Off by default too: on, the lock screen says what is playing.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Media controls")
-                  help: root.mediaControls
-                        ? root.tr("While something plays, its title sits at the top of the lock screen with previous, play or pause, and next.")
-                        : root.tr("The lock screen leaves what is playing alone, and does not say what it is.")
-                  options: root.onOffOptions
-                  current: root.mediaControls ? "on" : "off"
-                  onPicked: function(id) { root.setMediaControls(id === "on") }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("Sign-in and security")
-
-                // Only with an enrolled finger: without one there is no reader to rest.
-                SettingRow {
-                  explorer: root
-                  visible: root.service ? root.service.fingerprintConfigured === true : false
-                  label: root.tr("Fingerprint on a dark screen")
-                  help: root.fingerprintInDark
-                        ? root.tr("The reader keeps listening while the display is off, so a touch unlocks a dark screen.")
-                        : root.tr("The reader rests while the display is off; wake the screen first. For readers that reset on every try.")
-                  options: root.onOffOptions
-                  current: root.fingerprintInDark ? "on" : "off"
-                  onPicked: function(id) { root.setFingerprintInDark(id === "on") }
-                }
-
-                // Only once /etc/pam.d/kaizian-lock-fido2 is in place; off sends
-                // the lock screen back to the password without touching PAM, so
-                // the key still works everywhere else.
-                SettingRow {
-                  explorer: root
-                  visible: root.fido2Installed
-                  label: root.tr("Security key")
-                  help: root.tr("Off sends the lock screen back to the password; the key still works for sudo and the rest.")
-                  options: root.fido2Options
-                  current: root.fido2Enabled ? "on" : "off"
-                  onPicked: function(id) { root.setFido2Enabled(id === "on") }
-                }
-
-                // Both off by default, and only with the key turned on above:
-                // they follow the key, so without it they have nothing to do.
-                SettingRow {
-                  explorer: root
-                  visible: root.fido2Installed && root.fido2Enabled
-                  label: root.tr("Lock when the key is removed")
-                  help: root.tr("Removing the security key locks the screen.")
-                  options: root.onOffOptions
-                  current: root.lockOnKeyRemoval ? "on" : "off"
-                  onPicked: function(id) { root.setLockOnKeyRemoval(id === "on") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  visible: root.fido2Installed && root.fido2Enabled
-                  label: root.tr("Wake when the key is inserted")
-                  help: root.tr("Inserting the security key lights a dark lock screen, ready for a touch.")
-                  options: root.onOffOptions
-                  current: root.wakeOnKeyInsert ? "on" : "off"
-                  onPicked: function(id) { root.setWakeOnKeyInsert(id === "on") }
-                }
-
-                // Mistakes on your own way in are left out.
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Report failed attempts")
-                  help: root.awayReport
-                        ? root.tr("After you unlock, a notification says if somebody got it wrong while you were away.")
-                        : root.tr("Failed attempts are not reported.")
-                  options: root.onOffOptions
-                  current: root.awayReport ? "on" : "off"
-                  onPicked: function(id) { root.setAwayReport(id === "on") }
-                }
-              }
-
-              SettingSection {
-                explorer: root
-                title: root.tr("System")
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Opens as")
-                  help: root.tr("What kaizian-shell lock explore opens first. The side panel has a button for Lockscreen Settings.")
-                  options: root.openAsOptions
-                  current: root.openAs
-                  onPicked: function(id) { root.setOpenAs(id) }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Side panel tour")
-                  help: root.tr("The three hints from the first time the side panel opened.")
-
-                  Rectangle {
-                    width: tourLabel.implicitWidth + Style.space(26)
-                    height: Style.space(34)
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, tourArea.containsMouse ? 0.13 : 0.06)
-                    border.width: 1
-                    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
-                    Text {
-                      id: tourLabel
-                      anchors.centerIn: parent
-                      text: root.tr("Show the tour")
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-                    MouseArea {
-                      id: tourArea
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      cursorShape: Qt.PointingHandCursor
-                      onClicked: root.replayTour()
-                    }
-                  }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Bar icon")
-                  help: root.tr("A lock in the bar. A click opens the same as kaizian-shell lock explore, a right click Lockscreen Settings.")
-                  options: root.shownHiddenOptions
-                  current: root.barIconShown ? "show" : "hide"
-                  onPicked: function(id) { root.setBarIcon(id === "show") }
-                }
-
-                SettingRow {
-                  explorer: root
-                  label: root.tr("Check this install")
-                  help: root.healthIssues.length === 0
-                        ? root.tr("Nothing missing that Lockscreen Settings can see. The full check opens in a terminal, with a fix for anything it finds.")
-                        : root.tr("Opens a terminal with every check and its fix.")
-
-                  Rectangle {
-                    width: doctorLabel.implicitWidth + Style.space(26)
-                    height: Style.space(34)
-                    radius: root.cornerRadius
-                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, doctorArea.containsMouse ? 0.13 : 0.06)
-                    border.width: 1
-                    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
-                    Text {
-                      id: doctorLabel
-                      anchors.centerIn: parent
-                      text: root.tr("Run the check")
-                      color: root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.bodySmall
-                    }
-                    MouseArea {
-                      id: doctorArea
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      cursorShape: Qt.PointingHandCursor
-                      onClicked: root.runDoctor()
-                    }
-                  }
-                }
-              }
-            }
 
             Column {
               // Sized to the pane, not to the widest child: children bind to
@@ -4321,7 +3424,10 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.mainTab = navEntry.modelData.id
+                onClicked: {
+                  if (navEntry.modelData.id === "settings") root.openSettings()
+                  else root.mainTab = navEntry.modelData.id
+                }
               }
             }
           }

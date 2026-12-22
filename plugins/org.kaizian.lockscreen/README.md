@@ -7,7 +7,8 @@ boot screen for the disk unlock prompt. Unlock with your password, a fingerprint
 or a FIDO2 security key. Colors and fonts follow the Kaizian theme. Poster is the design out
 of the box.
 
-Every setting is also on the **Lockscreen** page of Kaizian's Settings window.
+Its settings are on the **Lockscreen** page of Kaizian's Settings window (`kaizian-settings
+lockscreen`); Lockscreen Settings is for picking and making designs and the boot screen.
 
 Lockscreen Settings, with the designer and the code editor, is an application
 window of its own (`kaizian-lockscreen`, in the app launcher): it tiles, floats with a title
@@ -23,7 +24,7 @@ and sign-in (`capabilities` in `manifest.json`) because Kaizian's packages insta
 ## Commands
 
 ```sh
-kaizian-lockscreen [page]           # Lockscreen Settings, on a page: styling, animation, boot, settings, designer...
+kaizian-lockscreen [page]           # Lockscreen Settings, on a page: styling, animation, boot, designer...
 kaizian-shell lock explore          # the side panel or Lockscreen Settings (Opens as)
 kaizian-shell lock explorePanel     # the side panel
 kaizian-shell lock exploreFull      # Lockscreen Settings

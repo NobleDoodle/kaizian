@@ -1,5 +1,5 @@
 #!/bin/bash
-# kaizian:summary=Open Lockscreen Settings: the lock screen's designs, designer and settings in a window
+# kaizian:summary=Open Lockscreen Settings: the lock screen's designs, designer and boot screen in a window
 # kaizian:args=[styling|animation|seasonal|favorites|boot|settings|designer]
 # kaizian-lockscreen [page]: opens Lockscreen Settings, or brings the window that is already open
 # forward, on that page. The window is the lock screen plugin's explorer and works on the
@@ -14,9 +14,9 @@ usage() {
     cat <<'USAGE'
 Usage: kaizian-lockscreen [page]
 
-Opens Lockscreen Settings, the lock screen's designs, designer and settings, or brings the
-window that is open forward. page: styling, animation, seasonal, favorites, boot,
-settings or designer.
+Opens Lockscreen Settings, the lock screen's designs, designer and boot screen, or brings
+the window that is open forward. page: styling, animation, seasonal, favorites, boot or
+designer; settings opens Settings > Lockscreen.
 USAGE
 }
 

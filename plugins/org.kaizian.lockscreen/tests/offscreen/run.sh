@@ -24,7 +24,7 @@ for tool in bash sh env cat head tail cut tr sed awk grep find ls stat readlink 
             wc tee jq python3 timeout setpriv stdbuf od base64 sha256sum xargs comm; do
   path=$(command -v "$tool") && ln -s "$path" "$tmp/bin/$tool"
 done
-for cmd in hyprctl notify-send kaizian-shell kaizian-system kaizian-file-select kaizian-launch-editor \
+for cmd in hyprctl notify-send kaizian-shell kaizian-system kaizian-settings kaizian-file-select kaizian-launch-editor \
            kaizian-theme-bg-set kaizian-theme-color kaizian-pkg-add udevadm systemctl loginctl pkexec sudo \
            fprintd-list brightnessctl wlr-randr magick ffmpeg ffprobe xdg-open; do
   printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\nexit 1\n' "$cmd" "$tmp" > "$tmp/bin/$cmd"

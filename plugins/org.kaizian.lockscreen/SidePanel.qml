@@ -271,7 +271,7 @@ BorderSurface {
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
-          onClicked: side.explorer.openFull("settings")
+          onClicked: if (side.explorer.service) side.explorer.service.runDoctor()
         }
       }
 
