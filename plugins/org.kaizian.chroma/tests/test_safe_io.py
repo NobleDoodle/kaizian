@@ -24,7 +24,7 @@ def load(name, path):
     return module
 
 
-safe_io = load("theme_sync_state", LIB / "hyprchroma-state")
+safe_io = load("safe_io_under_test", LIB / "safe_io.py")
 
 
 class Scratch(unittest.TestCase):

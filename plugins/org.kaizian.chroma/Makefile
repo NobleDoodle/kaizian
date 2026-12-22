@@ -25,6 +25,7 @@ install:
 	  sed "s/@MODULE@/$$module/g" packaging/launcher.py > "$(LIB)/$$helper" || exit 1; \
 	  chmod 755 "$(LIB)/$$helper"; \
 	done
+	install -Dm644 lib/safe_io.py              $(LIB)/safe_io.py
 	/usr/bin/python3 -I -m compileall -q --invalidation-mode checked-hash \
 	  -d $(PREFIX)/lib/hyprchroma $(LIB)
 	install -Dm755 lib/sync-gtk-theme          $(LIB)/sync-gtk-theme
@@ -37,4 +38,4 @@ install:
 	install -Dm644 LICENSE                     $(LICENSES)/LICENSE
 
 check:
-	/usr/bin/python3 -I -c "import ast;[ast.parse(open(f).read()) for f in ['lib/hyprchroma-state','lib/hyprchroma-dark-reader','lib/hyprchroma-palette','lib/hyprchroma-icons','packaging/launcher.py']]"
+	/usr/bin/python3 -I -c "import ast;[ast.parse(open(f).read()) for f in ['lib/hyprchroma-state','lib/hyprchroma-dark-reader','lib/hyprchroma-palette','lib/hyprchroma-icons','lib/safe_io.py','packaging/launcher.py']]"
