@@ -185,6 +185,11 @@ is "hermes cli: no mode is not --now" "exit 1 Usage: kaizian-install-hermes-cli 
 is "hermes cli: --retire-mise is gone" "exit 1 Usage: kaizian-install-hermes-cli <--check|--now>" "$(run kaizian-install-hermes-cli --retire-mise)"
 is "hermes cli: --check left no trace" "" "$(ls -A "$HOME/.hermes" "$HOME/.local/bin" 2>/dev/null)"
 
+# ---- The OpenClaw installer's modes, likewise.
+is "openclaw cli: --check with no OpenClaw" "exit 1" "$(run kaizian-install-openclaw-cli --check)"
+is "openclaw cli: no mode is not --now" "exit 1 Usage: kaizian-install-openclaw-cli <--check|--now>" "$(run kaizian-install-openclaw-cli)"
+is "openclaw cli: --check left no trace" "" "$(ls -A "$HOME/.openclaw" "$HOME/.local/bin" "$XDG_STATE_HOME/kaizian/openclaw-stopped" 2>/dev/null)"
+
 # ---- Migration 0026: a default of "local" is cleared; any other default stays.
 defaults=$HOME/.config/kaizian/defaults
 mkdir -p "$defaults"
