@@ -1,8 +1,8 @@
 import QtQuick
 import "../ui" as Ui
 
-// Lockscreen > Boot & Explorer: initramfs/Plymouth boot screen design and
-// explorer bar/menu/tour integration settings.
+// Lockscreen > Boot & More: the boot screen, how Lockscreen Settings opens, and
+// the install check.
 Ui.SectionBody {
   id: page
   property var app: null
@@ -79,7 +79,7 @@ Ui.SectionBody {
       description: page.busy ? "Changing the boot screen..."
         : String(page.status.boot || "stock") === "stock" ? "Kaizian's own boot screen."
         : String(page.status.boot) === "follow" ? "Matches the lock screen design, when it has a boot twin."
-        : "A design picked in the explorer."
+        : "A design picked in Lockscreen Settings."
       value: ["stock", "follow"].indexOf(String(page.status.boot || "stock")) !== -1 ? String(page.status.boot || "stock") : "other"
       options: [{ value: "stock", label: "Kaizian" }, { value: "follow", label: "Follow the lock screen" },
                 { value: "other", label: "Other..." }]
@@ -126,29 +126,22 @@ Ui.SectionBody {
   }
 
   Ui.SettingGroup {
-    title: "Explorer"
+    title: "Lockscreen Settings"
     visible: page.available
 
     Ui.ChoiceRow {
       label: "Opens as"
       description: "What opens first when you browse lock screen designs."
       value: page.st.openAs === "full" ? "full" : "panel"
-      options: [{ value: "panel", label: "Side panel" }, { value: "full", label: "Full explorer" }]
+      options: [{ value: "panel", label: "Side panel" }, { value: "full", label: "Lockscreen Settings" }]
       onPicked: function(v) { page.app.lockscreenCall("setOpenAs", [v]) }
     }
 
     Ui.SwitchRow {
       label: "Bar icon"
-      description: "A lock in the bar. A click opens the explorer."
+      description: "A lock in the bar. A click opens Lockscreen Settings."
       checked: page.st.barIcon === true
       onRequested: function(next) { page.app.lockscreenCall("setBarIcon", [next ? "on" : "off"]) }
-    }
-
-    Ui.SwitchRow {
-      label: "Menu and launcher entries"
-      description: "Lockscreen Settings in the app launcher and under Style in the Kaizian menu."
-      checked: page.st.menuEntry === true
-      onRequested: function(next) { page.app.lockscreenCall("setMenuEntry", [next ? "on" : "off"]) }
     }
 
     Ui.ActionRow {
@@ -160,9 +153,16 @@ Ui.SectionBody {
 
     Ui.ActionRow {
       label: "More settings"
-      description: "Clip speed, the unlock clip, video wallpapers and the install check."
+      description: "The unlock clip and video wallpapers."
       buttonText: "Open"
       onTriggered: page.app.lockscreenCall("exploreTab", ["settings"])
+    }
+
+    Ui.ActionRow {
+      label: "Check this install"
+      description: "Looks for what the lock screen needs, in a terminal, and offers the fixes."
+      buttonText: "Check"
+      onTriggered: page.app.lockscreenCall("doctor", [])
     }
   }
 }

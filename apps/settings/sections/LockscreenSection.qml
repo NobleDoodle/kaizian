@@ -2,7 +2,7 @@ import QtQuick
 import "../ui" as Ui
 
 // Lockscreen > Design: inline design preview, design picker, image-only Preview,
-// favorites/theme sync, and explorer/designer launchers.
+// favorites/theme sync, and the Lockscreen Settings and designer launchers.
 Ui.SectionBody {
   id: page
   property var app: null
@@ -53,7 +53,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Favorite"
-      description: "Favorites are listed first in the explorer, and are the designs that take turns."
+      description: "Favorites are listed first in Lockscreen Settings, and are the designs that take turns."
       checked: page.favorite
       onRequested: page.app.lockscreenCall("toggleFavorite", [page.designId])
     }

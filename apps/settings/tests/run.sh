@@ -594,7 +594,9 @@ echo "\$*" >>"$T/lock-calls"
 case \$1 in
   status) cat "$T/lock-status" ;;
   designs) echo '[{"id":"aurora","name":"Aurora"}]' ;;
-  useBoot|setBootResync) echo ok ;;
+  useBoot|setBootResync|setFido2Enabled|setClipSpeed|doctor) echo ok ;;
+  clipSpeed) echo 1.5 ;;
+  clipWallpaper) echo on ;;
   *) echo "" ;;
 esac
 SH
@@ -604,6 +606,14 @@ is "status alone, with the phase and the rebuild switch" '["password","snapshot:
   "$(om lockscreen status | jq -c '[.bootPhase, .bootPhaseTarget, .bootApplying, .bootResync]')"
 is "the whole page carries it too" '["password","Aurora"]' \
   "$(om lockscreen state | jq -c '[.status.bootPhase, .designs[0].name]')"
+is "the clip speed and the clip as wallpaper" '[1.5,true]' "$(om lockscreen state | jq -c '[.clipSpeed, .clipWallpaper]')"
+rm -f "$T/lock-calls"
+for c in "setFido2Enabled off" "setClipSpeed 2" "doctor" "setMenuEntry on" "setFaceStart wake" "setLanguage da"; do
+  # shellcheck disable=SC2086
+  OMACONTROL_WRITE=1 om lockscreen call $c >/dev/null 2>&1
+done
+is "the security key, clip speed and install check go through; menu entry, face and language are gone" \
+  "setFido2Enabled off|setClipSpeed 2|doctor" "$(paste -sd'|' "$T/lock-calls")"
 echo '{"design":"aurora","boot":"follow","bootApplying":false,"bootPhase":"failed","bootPhaseTarget":"snapshot:aurora","bootPhaseError":"The password dialog was dismissed.","bootPhaseAt":1790000000000}' >"$T/lock-status"
 is "a failure and its reason" '["failed","The password dialog was dismissed."]' \
   "$(om lockscreen status | jq -c '[.bootPhase, .bootPhaseError]')"

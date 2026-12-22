@@ -1968,7 +1968,7 @@ Item {
     "lockscreen": "Design",
     "lockscreen.look": "Look & Unlock",
     "lockscreen.security": "Screen & Security",
-    "lockscreen.boot": "Boot & Explorer"
+    "lockscreen.boot": "Boot & More"
   })
 
   // Which item is open. Driven by the page rather than held on its own: an
