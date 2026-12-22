@@ -121,3 +121,12 @@ test("arrows move through the grid and stop at its edges", () => {
   assert.equal(m.gridStep(4, 5, 3, "up"), 1)
   assert.equal(m.gridStep(0, 0, 3, "down"), -1)
 })
+
+// Settings > Windows > Zones lists the picker's layouts in its own copy
+// (apps/settings/sections/WindowsSection.qml): the same ids, names and order.
+test("Settings' layout chips are the picker's layouts", () => {
+  const section = readFileSync(new URL("../../../apps/settings/sections/WindowsSection.qml", import.meta.url), "utf8")
+  const block = section.match(/readonly property var layouts: \[([\s\S]*?)\n    \]/)?.[1] || ""
+  const chips = [...block.matchAll(/\{ id: "([^"]+)", name: "([^"]+)" \}/g)].map(([, id, name]) => ({ id, name }))
+  assert.deepEqual(chips, plain(m.LAYOUTS).map(({ id, name }) => ({ id, name })))
+})
