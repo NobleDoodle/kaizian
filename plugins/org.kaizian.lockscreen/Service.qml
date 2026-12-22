@@ -1199,8 +1199,6 @@ Item {
   readonly property var installablePackages: ["qml6-module-qtmultimedia", "qt6-image-formats-plugins"]
   readonly property string doctorPath: pluginDir + "/extras/doctor.sh"
 
-  function shellQuote(text) { return "'" + String(text).replace(/'/g, "'\\''") + "'" }
-
   // The terminal is Kaizian's floating one. Whether it came up is read off
   // Hyprland's window list: a terminal that cannot start (Ghostty without
   // OpenGL 4.3, a missing default) would otherwise close the explorer onto
@@ -1254,7 +1252,8 @@ Item {
   }
 
   function runDoctor() {
-    if (!openInTerminal("bash " + shellQuote(doctorPath), "bash " + shellQuote(doctorPath))) return false
+    var command = "bash " + ShellWords.quote(doctorPath)
+    if (!openInTerminal(command, command)) return false
     logEvent("doctor")
     return true
   }
