@@ -137,6 +137,8 @@ kaizian-desktop  /usr/share/xdg-terminal-exec/**
 kaizian-desktop  /usr/share/applications/mimeapps.list
 kaizian-desktop  /usr/lib/environment.d/*
 kaizian-desktop  /usr/lib/systemd/user/**
+kaizian-desktop  /usr/lib/systemd/system-sleep
+kaizian-desktop  /usr/lib/systemd/system-sleep/kaizian-sleep-stats
 kaizian-desktop  /usr/share/plymouth
 kaizian-desktop  /usr/share/plymouth/themes
 kaizian-desktop  /usr/share/plymouth/themes/kaizian

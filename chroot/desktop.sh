@@ -360,6 +360,12 @@ desktop_system_tuning() {
     tune systemd/system/proc-sys-fs-binfmt_misc.mount.d/10-kaizian-conditions.conf
     # gpg's key servers, with a short connect timeout.
     tune gnupg/dirmngr.conf
+    # Compressed swap in RAM, capped at 8 GiB; plocate indexes the homes but not the snapshots;
+    # the battery's drain across each sleep, which the power panel shows (kaizian-battery-status).
+    tune systemd/zram-generator.conf.d/90-kaizian.conf
+    tune systemd/system/plocate-updatedb.service.d/10-kaizian.conf
+    install -D -m 0755 "$KAIZIAN/default/systemd/system-sleep/kaizian-sleep-stats" \
+        /usr/lib/systemd/system-sleep/kaizian-sleep-stats
     # inotify: 1024 watchers per user instead of 128, which a desktop with a browser, an
     # editor and the shell's own watchers ran out of (Settings' live refresh could not start).
     tune sysctl.d/90-kaizian-file-watchers.conf
