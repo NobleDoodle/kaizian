@@ -81,7 +81,13 @@ test("no QML error from the plugin while it ran", { skip }, () => {
   assert.deepEqual(errors, [])
 })
 
+test("the boot screen setting lands on the entry and is applied through apply.sh and pkexec", { skip }, () => {
+  assert.deepEqual(report("setBoot"), ["unknown-boot", "ok", "theme"])
+  assert.ok(calls.some(c => /^pkexec bash \S+\/plymouth\/install-root\.sh theme /.test(c)),
+    "apply.sh asked pkexec: " + calls.filter(c => /^pkexec /.test(c)).join(" | "))
+})
+
 test("nothing reached a real command: only recorders ran", { skip }, () => {
   report("ipc")
-  for (const call of calls) assert.match(call, /^(hyprctl|notify-send|kaizian-[a-z-]+|udevadm|systemctl|loginctl|fprintd-list|magick|ffmpeg|ffprobe) /, call)
+  for (const call of calls) assert.match(call, /^(hyprctl|notify-send|kaizian-[a-z-]+|udevadm|systemctl|loginctl|fprintd-list|magick|ffmpeg|ffprobe|pkexec|fc-match) /, call)
 })

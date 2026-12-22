@@ -30,6 +30,8 @@ for cmd in hyprctl notify-send kaizian-shell kaizian-system kaizian-settings kai
   printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\nexit 1\n' "$cmd" "$tmp" > "$tmp/bin/$cmd"
   chmod +x "$tmp/bin/$cmd"
 done
+# magick succeeds without drawing, so a boot screen apply gets as far as pkexec.
+sed -i 's/^exit 1$/exit 0/' "$tmp/bin/magick"
 
 # The session's language is Danish; a fixture catalog stands in for the
 # translation defaults adds.
