@@ -529,6 +529,48 @@ is "the Off entry is current, and Voxtype's data counts as files to delete" "off
   "$(om state groups 2>/dev/null | jq -r '.groups.dictation | "\(.current) \(.voxtype.bytes >= 4096)"' 2>/dev/null)"
 rm -rf "$T/home/.local/share/voxtype"; rm -f "$T/bin/kaizian-default-dictation"; mv -f "$menu.keep" "$menu"
 
+echo "== Hyprland keys: written where the user's own files set them, and put back"
+hd="$T/home/.config/hypr"; mkdir -p "$hd"
+printf 'require("default.hypr.kaizian")\nrequire("hypr.input")\nrequire("hypr.looknfeel")\n' >"$hd/hyprland.lua"
+printf 'hl.config({\n  general = {\n    gaps_in = 5, -- mine\n  },\n})\n' >"$hd/looknfeel.lua"
+printf 'hl.config({\n  input = {\n    kb_layout = "us",\n  },\n})\n' >"$hd/input.lua"
+cp "$hd/looknfeel.lua" "$T/looknfeel.orig"; cp "$hd/input.lua" "$T/input.orig"
+stub hyprctl 'case "$*" in
+  "-j getoption general:gaps_in") echo "{\"css\":\"5 5 5 5\"}" ;;
+  "-j getoption general:border_size") echo "{\"int\":2}" ;;
+  "-j getoption input:follow_mouse") echo "{\"int\":1}" ;;
+  "-j getoption"*) echo "{\"int\":0}" ;;
+  eval*) echo "$*" >>'"'$T/hypr-calls'"' ;;
+  reload) echo reload >>'"'$T/hypr-calls'"' ;;
+esac'
+hl() { grep -c "$1" "$hd/$2"; }
+om set gaps-in 10 >/dev/null 2>&1
+is "a key their file sets: changed where it stands, the comment kept" "1 0" \
+  "$(hl 'gaps_in = 10, -- mine' looknfeel.lua) $(hl 'omacontrol settings' looknfeel.lua)"
+is "applied live through hl.config" 'eval hl.config({ general = { gaps_in = 10 } })' "$(grep -m1 eval "$T/hypr-calls")"
+om set border-size 3 >/dev/null 2>&1
+is "a key no file sets: a marked block at the end of looknfeel.lua" "1 1" \
+  "$(hl 'border_size = 3,' looknfeel.lua) $(hl '^-- >>> omacontrol settings >>>' looknfeel.lua)"
+om set follow-mouse 2 >/dev/null 2>&1
+is "an input key: the marked block goes into input.lua" "1 0" "$(hl 'follow_mouse = 2,' input.lua) $(hl follow_mouse looknfeel.lua)"
+is "all three marked changed" '["border-size","follow-mouse","gaps-in"]' \
+  "$(om state hyprChanged | jq -c '[.hyprChanged[] | select(. == "gaps-in" or . == "border-size" or . == "follow-mouse")] | sort')"
+is "the managed file is loaded once, above nothing of theirs it would override" "1" \
+  "$(grep -c 'require("hypr.omacontrol")' "$hd/hyprland.lua")"
+if command -v luac >/dev/null 2>&1; then
+  is "every file still compiles" "" "$(for f in "$hd"/*.lua; do luac -p "$f" >/dev/null 2>&1 || echo "$f"; done)"
+fi
+om set gaps-in 5 >/dev/null 2>&1
+is "set back to what it was: their line as it was, and no longer changed" "1 false" \
+  "$(hl 'gaps_in = 5, -- mine' looknfeel.lua) $(om state hyprChanged | jq -r '.hyprChanged | index("gaps-in") != null')"
+om set gaps-in abc >/dev/null 2>&1; rc=$?
+is "a bad value is refused, the file untouched" "1 1" "$rc $(hl 'gaps_in = 5, -- mine' looknfeel.lua)"
+om reset border-size >/dev/null 2>&1; om reset follow-mouse >/dev/null 2>&1
+is "reset: both files exactly as they were" "same same" \
+  "$(cmp -s "$hd/looknfeel.lua" "$T/looknfeel.orig" && echo same) $(cmp -s "$hd/input.lua" "$T/input.orig" && echo same)"
+is "and nothing marked changed" "[]" "$(om state hyprChanged | jq -c '[.hyprChanged[] | select(. == "gaps-in" or . == "border-size" or . == "follow-mouse")]')"
+stub hyprctl 'exit 1'; rm -f "$T/hypr-calls"
+
 echo "== Reverse workspace swipe"
 lua="$T/home/.config/hypr/omacontrol.lua"
 mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"
