@@ -93,8 +93,8 @@ fi
 # so signing in is generating the token and pasting it here instead of
 # answering gh's own run of questions.
 github_sign_in() {
-  local url="https://github.com/settings/tokens/new?description=$(uname -n)&scopes=repo,workflow,write:packages,read:org&default_expires_at=none"
-  local token
+  local url token
+  url="https://github.com/settings/tokens/new?description=$(uname -n)&scopes=repo,workflow,write:packages,read:org&default_expires_at=none"
 
   kaizian-pkg-add-curated gh
 

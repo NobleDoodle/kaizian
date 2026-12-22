@@ -395,7 +395,7 @@ register_command_files() {
 
   local key route fallback_route group name summary usage args subcommands_raw
   local examples aliases requires_sudo hidden has_summary metadata_errors
-  local subcommands sub_entry alias_route
+  local subcommands alias_route
   local -a alias_routes
 
   while IFS=$'\x1f' read -r \
@@ -1314,7 +1314,7 @@ show_command_help() {
   local key="$1"
   local aliases="${COMMAND_ALIASES[$key]}"
   local examples="${COMMAND_EXAMPLES[$key]}"
-  local args="${COMMAND_ARGS[$key]}"
+  local arg_text="${COMMAND_ARGS[$key]}"
   local example=""
   local alias=""
   local rows=""
@@ -1329,10 +1329,10 @@ show_command_help() {
   echo ""
   echo "${COMMAND_SUMMARY[$key]}"
 
-  if [[ -z ${COMMAND_SUBCOMMANDS[$key]} && -n $args ]]; then
+  if [[ -z ${COMMAND_SUBCOMMANDS[$key]} && -n $arg_text ]]; then
     echo ""
     echo "Arguments:"
-    echo "  $args"
+    echo "  $arg_text"
   fi
 
   if [[ -n $examples ]]; then
@@ -1379,7 +1379,6 @@ resolve_route() {
     if [[ -n $key ]]; then
       RESOLVED_KEY="$key"
       RESOLVED_COUNT="$prefix_count"
-      RESOLVED_ROUTE="$route"
       return 0
     fi
   done

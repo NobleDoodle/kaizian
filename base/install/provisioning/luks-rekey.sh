@@ -368,5 +368,6 @@ luks_rekey() {
     shred -u "$PROVISIONING_DIR/luks-key" 2>/dev/null || rm -f "$PROVISIONING_DIR/luks-key" || return 1
   fi
   rm -f "$REKEY_STATE".??????
+  # shellcheck disable=SC1010 # "done" here is a quoted word
   [[ $phase == "done" ]] || rekey_state_put phase done
 }
