@@ -34,13 +34,13 @@ test("shipped_hook tells a shipped hook from the user's own", () => {
   const script = readFileSync(join(root, "bin/hyprchroma"), "utf8")
   const fn = script.match(/^shipped_hook\(\) \{\n[\s\S]*?\n\}\n/m)
   assert.ok(fn, "shipped_hook() not found in bin/hyprchroma")
-  const dir = mkdtempSync(join(tmpdir(), "theme-sync-hook-"))
+  const dir = mkdtempSync(join(tmpdir(), "kz-plugins-a."))
   try {
     const hook = readFileSync(hookPath)
     writeFileSync(join(dir, "shipped"), hook)
     writeFileSync(join(dir, "edited"), Buffer.concat([hook, Buffer.from("# mine\n")]))
     const run = file => spawnSync("bash", ["-c", `${fn[0]}\nshipped_hook "$1"`, "test", join(dir, file)], {
-      env: { ...process.env, HYPRCHROMA_SHARE: join(root, "share") },
+      env: { PATH: process.env.PATH, HOME: dir, XDG_CONFIG_HOME: join(dir, ".config"), XDG_DATA_HOME: join(dir, ".local/share"), XDG_STATE_HOME: join(dir, ".local/state"), XDG_CACHE_HOME: join(dir, ".cache"), XDG_RUNTIME_DIR: dir, HYPRCHROMA_SHARE: join(root, "share") },
     }).status
     assert.equal(run("shipped"), 0)
     assert.equal(run("edited"), 1)

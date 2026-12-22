@@ -19,12 +19,13 @@ const PALETTE = {
 }
 
 function scratch() {
-  const home = mkdtempSync(join(tmpdir(), "theme-sync-gtk-"))
+  const home = mkdtempSync(join(tmpdir(), "kz-plugins-a."))
   const env = {
     HOME: home,
     XDG_CONFIG_HOME: join(home, ".config"),
     XDG_DATA_HOME: join(home, ".local/share"),
     XDG_STATE_HOME: join(home, ".local/state"),
+    XDG_CACHE_HOME: join(home, ".cache"),
     XDG_RUNTIME_DIR: join(home, "run"),
     GSETTINGS_BACKEND: "memory",
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/nonexistent",

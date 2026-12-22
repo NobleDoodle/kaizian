@@ -18,13 +18,13 @@ function qmlBlock(signature) {
 
 test("loading feedback delays fast work, preserves toasts and resets across hide and reopen", { skip: !process.env.NOBLERUNNER_QML_RUNNER }, t => {
   const parent = fs.realpathSync(os.tmpdir())
-  const root = fs.mkdtempSync(path.join(parent, "noblerunner-loading-probe-"))
+  const root = fs.mkdtempSync(path.join(parent, "kz-plugins-a."))
   const marker = path.join(root, ".noblerunner-loading-probe")
   fs.writeFileSync(marker, "loading feedback fixture\n")
   t.after(() => {
     assert.ok(path.isAbsolute(root))
     assert.equal(path.dirname(root), parent)
-    assert.ok(path.basename(root).startsWith("noblerunner-loading-probe-"))
+    assert.ok(path.basename(root).startsWith("kz-plugins-a."))
     assert.equal(fs.readFileSync(marker, "utf8"), "loading feedback fixture\n")
     fs.rmSync(root, { recursive: true, force: true })
   })

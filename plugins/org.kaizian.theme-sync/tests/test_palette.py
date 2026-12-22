@@ -54,7 +54,7 @@ class Resolve(unittest.TestCase):
             palette.resolve()
 
     def test_a_palette_file_is_not_a_source(self):
-        with tempfile.TemporaryDirectory() as config:
+        with tempfile.TemporaryDirectory(prefix="kz-plugins-a.") as config:
             (Path(config) / "hyprchroma").mkdir()
             (Path(config) / "hyprchroma/palette.toml").write_text(
                 "".join(f'{k} = "#000000"\n' for k in palette.REQUIRED))

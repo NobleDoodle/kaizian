@@ -29,7 +29,7 @@ safe_io = load("safe_io_under_test", LIB / "safe_io.py")
 
 class Scratch(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(prefix="kz-plugins-a.")
         self.dir = Path(self.tmp.name)
         os.chmod(self.dir, 0o700)
 

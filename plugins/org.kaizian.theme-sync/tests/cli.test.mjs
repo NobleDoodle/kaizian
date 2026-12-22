@@ -9,11 +9,11 @@ import { test } from "node:test"
 const bin = new URL("../bin/hyprchroma", import.meta.url).pathname
 
 function run(...args) {
-  const home = mkdtempSync(join(tmpdir(), "theme-sync-cli-"))
+  const home = mkdtempSync(join(tmpdir(), "kz-plugins-a."))
   try {
     return spawnSync(bin, args, {
       encoding: "utf8",
-      env: { HOME: home, XDG_RUNTIME_DIR: home, DBUS_SESSION_BUS_ADDRESS: "unix:path=/nonexistent" },
+      env: { HOME: home, XDG_CONFIG_HOME: join(home, ".config"), XDG_DATA_HOME: join(home, ".local/share"), XDG_STATE_HOME: join(home, ".local/state"), XDG_CACHE_HOME: join(home, ".cache"), XDG_RUNTIME_DIR: home, DBUS_SESSION_BUS_ADDRESS: "unix:path=/nonexistent" },
     })
   } finally {
     rmSync(home, { recursive: true, force: true })
@@ -51,14 +51,14 @@ test("the palette comes from the Kaizian theme: no palette command", () => {
 })
 
 test("--restart-mode writes settings.json through safe_io and keeps what else is there", () => {
-  const home = mkdtempSync(join(tmpdir(), "theme-sync-cli-"))
+  const home = mkdtempSync(join(tmpdir(), "kz-plugins-a."))
   try {
     const state = join(home, ".local/state/hyprchroma")
     mkdirSync(state, { recursive: true, mode: 0o700 })
     writeFileSync(join(state, "settings.json"), JSON.stringify({ frameworks: { gtk: false } }))
     const result = spawnSync(bin, ["--restart-mode=confirm"], {
       encoding: "utf8",
-      env: { HOME: home, XDG_RUNTIME_DIR: home, DBUS_SESSION_BUS_ADDRESS: "unix:path=/nonexistent" },
+      env: { HOME: home, XDG_CONFIG_HOME: join(home, ".config"), XDG_DATA_HOME: join(home, ".local/share"), XDG_STATE_HOME: join(home, ".local/state"), XDG_CACHE_HOME: join(home, ".cache"), XDG_RUNTIME_DIR: home, DBUS_SESSION_BUS_ADDRESS: "unix:path=/nonexistent" },
     })
     assert.equal(result.status, 0, result.stderr)
     const settings = JSON.parse(readFileSync(join(state, "settings.json"), "utf8"))

@@ -11,7 +11,7 @@ dark_reader = load("theme_sync_dark_reader", LIB / "hyprchroma-dark-reader")
 
 class Snapshot(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(prefix="kz-plugins-a.")
         self.addCleanup(self.tmp.cleanup)
         self.state = Path(self.tmp.name)
 
