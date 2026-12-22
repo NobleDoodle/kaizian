@@ -23,7 +23,7 @@ ShellRoot {
   function fail(message) {
     if (root.failed) return
     root.failed = true
-    console.error("OMISSION_RUNTIME_SMOKE_FAIL: " + message)
+    console.error("WORKSPACES_RUNTIME_SMOKE_FAIL: " + message)
   }
 
   function check(condition, message) {
@@ -81,15 +81,15 @@ ShellRoot {
     var closedSwitcher = root.parsedSwitcherStatus()
     root.check(closedSwitcher.open === false, "initial switcher state must be closed")
     var closedControl = root.parsedStatus()
-    root.check(closedControl.open === false, "initial Omission state must be closed")
+    root.check(closedControl.open === false, "initial overview state must be closed")
     root.check(Array.isArray(closedControl.workspaceIds),
-      "Omission status must publish workspaceIds")
+      "overview status must publish workspaceIds")
 
     // Forwarding is verbatim, not a re-encoding.
     root.check(root.overlay.switcherStatus("x") === switcher.status("x"),
       "switcherStatus must forward the switcher status verbatim")
     root.check(root.overlay.status("x") === overview.status("x"),
-      "status must forward the Omission status verbatim")
+      "status must forward the overview's status verbatim")
 
     // Zero-client state.
     switcher.clients = []
@@ -131,7 +131,7 @@ ShellRoot {
     root.overlay.cancel("smoke")
     root.overlay.commit("0")
     root.check(root.parsedSwitcherStatus().open === false, "cancel did not keep switcher closed")
-    root.check(root.parsedStatus().open === false, "close did not keep Omission closed")
+    root.check(root.parsedStatus().open === false, "close did not keep the overview closed")
 
     themeTimer.start()
   }
@@ -158,13 +158,13 @@ ShellRoot {
     root.check(switcherColor.indexOf("123456") >= 0,
       "switcher background did not react to theme token mutation (got " + switcherColor + ")")
     root.check(controlColor.indexOf("123456") >= 0,
-      "Omission background did not react to theme token mutation (got " + controlColor + ")")
+      "overview background did not react to theme token mutation (got " + controlColor + ")")
     Commons.Color.background = root.originalBackground
     Commons.Color.themeShellValues = root.originalThemeShellValues || ({})
     Commons.Color.userShellValues = root.originalUserShellValues || ({})
     Commons.Color.mergeShell()
     root.overlay.cancel("theme-check")
     root.check(root.parsedSwitcherStatus().open === false, "cancel did not close switcher")
-    if (!root.failed) console.log("OMISSION_RUNTIME_SMOKE_PASS")
+    if (!root.failed) console.log("WORKSPACES_RUNTIME_SMOKE_PASS")
   }
 }

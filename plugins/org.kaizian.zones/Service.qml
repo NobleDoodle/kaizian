@@ -70,7 +70,7 @@ Item {
     model: Quickshell.screens
 
     PanelWindow {
-      id: layer
+      id: zoneLayer
       required property var modelData
       readonly property bool mine: root.previewShown && (root.previewMonitor === "" || root.previewMonitor === String(modelData.name))
 
@@ -87,15 +87,15 @@ Item {
       Rectangle {
         id: outline
         // Layout coordinates to this screen's own: the screen's place in the layout comes off.
-        x: root.previewRect.x - layer.modelData.x
-        y: root.previewRect.y - layer.modelData.y
+        x: root.previewRect.x - zoneLayer.modelData.x
+        y: root.previewRect.y - zoneLayer.modelData.y
         width: root.previewRect.width
         height: root.previewRect.height
         radius: Style.space(10)
         color: Util.alpha(Commons.Color.accent, 0.22)
         border.color: Util.alpha(Commons.Color.accent, 0.9)
         border.width: Math.max(1, Style.space(2))
-        opacity: layer.mine ? 1 : 0
+        opacity: zoneLayer.mine ? 1 : 0
 
         Behavior on opacity { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
         Behavior on x { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }

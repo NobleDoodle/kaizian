@@ -7,7 +7,7 @@ const activateWindow = qml.match(
   /function activateWindow\(index\)\s*\{[\s\S]*?\n  \}\n\n  function activateSelected/,
 )?.[0] || ""
 
-test("clicking a Omission card activates that exact card", () => {
+test("clicking an overview card activates that exact card", () => {
   assert.match(qml, /onClicked:\s*if \(!moved\) root\.activateWindow\(windowCell\.index\)/)
   assert.match(qml, /function activateSelected\(\)\s*\{\s*root\.activateWindow\(root\.selectedIndex\)/)
 })
