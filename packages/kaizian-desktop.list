@@ -105,6 +105,7 @@ plymouth
 podman
 power-profiles-daemon
 python3-gi
+python3-nautilus           # Nautilus loads "Send via LocalSend" (default/nautilus-python)
 python3-poetry-core
 qemu-user-binfmt
 qml6-module-qt-labs-qmlmodels

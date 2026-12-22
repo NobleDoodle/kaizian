@@ -365,6 +365,9 @@ desktop_system_tuning() {
         /usr/lib/systemd/system-sleep/kaizian-sleep-stats
     # The Shure MV7+ microphone's settings (kaizian-audio-mv7plus) for the session's user.
     tune udev/rules.d/62-shure-mv7plus.rules
+    # Nautilus' "Send via LocalSend" (kaizian-menu-share), where nautilus-python loads it.
+    install -D -m 0644 "$KAIZIAN/default/nautilus-python/extensions/localsend.py" \
+        /usr/share/nautilus-python/extensions/kaizian-localsend.py
     # inotify: 1024 watchers per user instead of 128, which a desktop with a browser, an
     # editor and the shell's own watchers ran out of (Settings' live refresh could not start).
     tune sysctl.d/90-kaizian-file-watchers.conf

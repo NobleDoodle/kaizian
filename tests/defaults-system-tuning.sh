@@ -77,6 +77,35 @@ check "the MV7+ udev rule is installed" test -f "$rule"
 check "kaizian-audio-mv7plus names that path" grep -q '/etc/udev/rules.d/62-shure-mv7plus.rules' "$REPO/base/bin/kaizian-audio-mv7plus"
 check "the rule gives the session's user the MV7+ hidraw device" grep -q 'idVendor}=="14ed".*TAG+="uaccess"' "$rule"
 
+# Nautilus' "Send via LocalSend": installed where nautilus-python loads extensions, with
+# nautilus-python itself, and handing the selection to kaizian-menu-share.
+ext=$root/usr/share/nautilus-python/extensions/kaizian-localsend.py
+check "the LocalSend Nautilus extension is installed" test -f "$ext"
+check "nautilus-python is in the desktop's packages" grep -qE '^python3-nautilus( |$)' "$REPO/packages/kaizian-desktop.list"
+mkdir -p "$work/bin" "$work/folder" "$work/gi/repository"
+printf '#!/bin/sh
+' >"$work/bin/kaizian-menu-share" && chmod +x "$work/bin/kaizian-menu-share"
+printf 'def require_version(*a): pass
+' >"$work/gi/__init__.py"
+printf 'class GObject:
+    class GObject: pass
+class Gio: pass
+class Nautilus:
+    class MenuProvider: pass
+' >"$work/gi/repository/__init__.py"
+commands=$(PATH=$work/bin PYTHONPATH=$work "$(command -v python3)" -c '
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("ext", sys.argv[1]); ext = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ext)
+print(ext.share_command([sys.argv[2]])[1:], ext.share_command(["/a", "/b"])[1:], ext.share_command([]))
+' "$REPO/base/default/nautilus-python/extensions/localsend.py" "$work/folder" 2>&1)
+check "a folder is shared as a folder, files as files" test "$commands" = "['folder', '$work/folder'] ['file', '/a', '/b'] None"
+check "the extension asks for the typelib Debian ships (Nautilus-4.0)" \
+    grep -q 'require_version("Nautilus", "4.0")' "$REPO/base/default/nautilus-python/extensions/localsend.py"
+for e in "$REPO"/base/default/nautilus-python/extensions/*.py; do
+    check "only the LocalSend extension ships ($(basename "$e"))" has "$(basename "$e")" localsend.py
+done
+
 # Every path the step installs has a package.
 mapfile -t paths < <(cd "$root" && find . -type f -printf '/%P\n' | sort)
 unmapped=$(python3 -I - "$REPO" "${paths[@]}" <<'PY'
