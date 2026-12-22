@@ -488,7 +488,7 @@ test("the Lua keeps validated spaces only and withdraws the rest", () => {
   assert.doesNotMatch(lua, /evil|os\.exit/)
   assert.match(lua, /monitor = monitor, persistent = true/)
   assert.match(lua, /if not wanted\[id\] then\n\s*hl\.workspace_rule\(\{ workspace = tostring\(id\), persistent = false \}\)/)
-  assert.match(lua, /_G\.omission_kept_spaces = wanted$/)
+  assert.match(lua, /_G\.kaizian_workspaces_kept_spaces = wanted$/)
 })
 
 test("Hyprland border colors keep every gradient stop and the angle", () => {

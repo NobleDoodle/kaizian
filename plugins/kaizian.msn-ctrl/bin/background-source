@@ -6,25 +6,25 @@
 # Prints exactly one compact JSON object on stdout and exits 0:
 #   {"path":"<canonical path or empty>","kind":"image|video|none","source":"mpvpaper|state|none"}
 #
-#   1. mpvpaper — a live process under OMISSION_PROC_ROOT (default /proc) whose
+#   1. mpvpaper — a live process under KAIZIAN_WORKSPACES_PROC_ROOT (default /proc) whose
 #      <output> operand equals the requested monitor or is "*" (all
 #      outputs). Exact monitor matches beat wildcards. A process counts as
 #      mpvpaper only after authentication: its process directory must be
 #      owned by the effective user and its /proc/<pid>/exe symlink must
 #      canonicalize to the mpvpaper executable resolved from PATH. argv[0]
 #      is chosen by the process itself and proves nothing.
-#   2. state — the Kaizian current-background symlink, OMISSION_BACKGROUND_LINK
+#   2. state — the Kaizian current-background symlink, KAIZIAN_WORKSPACES_BACKGROUND_LINK
 #      (default $HOME/.local/state/kaizian/current/background). A link left dangling
 #      (a theme applied from a folder that is gone) falls back, as the shell's own
 #      wallpaper does, to the applied theme's copy beside it: the file of the same
-#      name in OMISSION_THEME_BACKGROUNDS (default: theme/backgrounds next to the
+#      name in KAIZIAN_WORKSPACES_THEME_BACKGROUNDS (default: theme/backgrounds next to the
 #      link), else that folder's first image. Reported as "state" too.
 #
 # Safety: argv bytes from other processes are only ever compared or passed as
 # quoted arguments to realpath(1) — never evaluated or interpolated into
 # shell syntax. Reads are count- and byte-bounded and use shell builtins; the
-# script writes nothing and performs no network I/O. OMISSION_PROC_ROOT and
-# OMISSION_BACKGROUND_LINK exist so tests can inject deterministic fixtures.
+# script writes nothing and performs no network I/O. KAIZIAN_WORKSPACES_PROC_ROOT and
+# KAIZIAN_WORKSPACES_BACKGROUND_LINK exist so tests can inject deterministic fixtures.
 
 set -euo pipefail
 export LC_ALL=C
@@ -35,7 +35,7 @@ SCAN_ENTRIES_MAX=4096     # max processes per scan
 
 (( $# == 1 )) || { printf 'usage: background-source <monitor>\n' >&2; exit 2; }
 monitor=$1
-proc_root=${OMISSION_PROC_ROOT:-/proc}
+proc_root=${KAIZIAN_WORKSPACES_PROC_ROOT:-/proc}
 
 argv=()
 MPV_EXACT=()
@@ -216,7 +216,7 @@ find_mpvpaper_candidates() {
 # bounded). The link's target is only used for its last path component.
 theme_fallback() {
   local link=$1 dir target name candidate count=0
-  dir=${OMISSION_THEME_BACKGROUNDS:-${link%/*}/theme/backgrounds}
+  dir=${KAIZIAN_WORKSPACES_THEME_BACKGROUNDS:-${link%/*}/theme/backgrounds}
   [[ -d $dir ]] || return 1
   target=$(readlink -- "$link" 2>/dev/null) || target=
   name=${target##*/}
@@ -257,7 +257,7 @@ main() {
     fi
   done
 
-  link=${OMISSION_BACKGROUND_LINK:-}
+  link=${KAIZIAN_WORKSPACES_BACKGROUND_LINK:-}
   if [[ -z $link && -n ${HOME:-} ]]; then
     link=$HOME/.local/state/kaizian/current/background
   fi

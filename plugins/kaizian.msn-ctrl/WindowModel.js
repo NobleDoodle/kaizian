@@ -284,7 +284,7 @@ function keptSpacesLua(plan) {
   }
   return [
     "local wanted = { " + wanted.join(", ") + " }",
-    "local kept = _G.omission_kept_spaces or {}",
+    "local kept = _G.kaizian_workspaces_kept_spaces or {}",
     "for id, monitor in pairs(wanted) do",
     "  if kept[id] ~= monitor then",
     "    hl.workspace_rule({ workspace = tostring(id), monitor = monitor, persistent = true })",
@@ -295,7 +295,7 @@ function keptSpacesLua(plan) {
     "    hl.workspace_rule({ workspace = tostring(id), persistent = false })",
     "  end",
     "end",
-    "_G.omission_kept_spaces = wanted"
+    "_G.kaizian_workspaces_kept_spaces = wanted"
   ].join("\n")
 }
 
@@ -556,7 +556,7 @@ var BAR_SPACES_MODES = ["five", "ten", "dynamic"]
 var DEFAULT_BAR_STYLE = "pills"
 var DEFAULT_BAR_SPACES_MODE = "dynamic"
 
-// The plugin's own settings (omission-settings.json), chosen in the overview:
+// The plugin's own settings (workspaces-settings.json), chosen in the overview:
 // the bar indicator's style, workspace range mode, and whether it shows at all.
 // Anything missing or unknown falls back to the defaults above, shown.
 function normalizedSettings(values) {

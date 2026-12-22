@@ -137,7 +137,7 @@ Item {
       command: root.trusted([
         "sh", "-c",
         'hyprctl eval "$1" >/dev/null 2>&1; hyprctl reload >/dev/null 2>&1',
-        "omission-alt-tab-cleanup",
+        "kaizian-workspaces-alt-tab-cleanup",
         root.cleanupScript
       ])
     })

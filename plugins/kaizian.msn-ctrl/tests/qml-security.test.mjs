@@ -22,7 +22,7 @@ test("client-derived labels are always rendered as plain text", () => {
   assert.doesNotMatch(qml, /textFormat:\s*Text\.(?:AutoText|RichText|StyledText|MarkdownText)/)
 })
 
-test("Omission renders workspace and client labels as plain text", () => {
+test("The overview renders workspace and client labels as plain text", () => {
   assert.match(overviewQml,
     /text:\s*workspaceChip\.displayName\s*\n\s*textFormat:\s*Text\.PlainText/)
   assert.match(overviewQml,
@@ -66,7 +66,7 @@ test("every card exposes an accessible button action", () => {
   assert.equal((qml.match(/Accessible\.onPressAction/g) || []).length, 1)
 })
 
-test("Omission client-metadata fallback icons are sanitized before resolution", () => {
+test("The overview's client-metadata fallback icons are sanitized before resolution", () => {
   assert.match(overviewQml,
     /var iconName = entry \? String\(entry\.icon \|\| ""\)\s*\n\s*: SwitcherModel\.safeIconName\(metadata\.initialClass \|\| metadata\.class\)/)
   assert.match(overviewQml, /root\.resolveIcon\(iconName\)/)

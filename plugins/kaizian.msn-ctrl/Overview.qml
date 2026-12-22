@@ -43,7 +43,7 @@ Item {
   // The settings panel behind the rail's gear (or S): bar indicator style
   // and visibility, saved by the service for every bar.
   property bool settingsOpen: false
-  readonly property var omissionSettings: spaceService && spaceService.settingsLoaded
+  readonly property var spaceSettings: spaceService && spaceService.settingsLoaded
     ? spaceService.settings : WindowModel.normalizedSettings({})
   readonly property var barStyleTitles: ({
     numbers: "Numbers", dots: "Dots", pills: "Pills", lines: "Lines"
@@ -486,7 +486,7 @@ Item {
       // the old window or space is on screen for under a frame instead of the
       // ~40 ms a timer needs. The timer stays as a fallback.
       else if (String(event.name) === "closelayer"
-          && String(event.data) === "omission")
+          && String(event.data) === "kaizian-workspaces")
         root.runPendingFocus()
     }
   }
@@ -1271,7 +1271,7 @@ Item {
   // While the panel is open it owns the keyboard: nothing reaches the stage.
   function handleSettingsKey(event) {
     var key = event.key
-    var style = root.omissionSettings.barStyle
+    var style = root.spaceSettings.barStyle
     var number = root.workspaceNumberForKey(key)
     if (key === Qt.Key_Escape || key === Qt.Key_S || key === Qt.Key_Q)
       root.settingsOpen = false
@@ -1282,9 +1282,9 @@ Item {
         || key === Qt.Key_J || key === Qt.Key_Tab)
       root.setBarStyle(WindowModel.nextBarStyle(style, 1))
     else if (key === Qt.Key_M)
-      root.setBarSpacesMode(WindowModel.nextBarSpacesMode(root.omissionSettings.barSpacesMode, 1))
+      root.setBarSpacesMode(WindowModel.nextBarSpacesMode(root.spaceSettings.barSpacesMode, 1))
     else if (key === Qt.Key_Space || key === Qt.Key_Return || key === Qt.Key_Enter)
-      root.setShowBarSpaces(!root.omissionSettings.showBarSpaces)
+      root.setShowBarSpaces(!root.spaceSettings.showBarSpaces)
     else if (number > 0 && number <= WindowModel.BAR_STYLES.length)
       root.setBarStyle(WindowModel.BAR_STYLES[number - 1])
   }
@@ -1584,7 +1584,7 @@ Item {
     anchors { top: true; right: true; bottom: true; left: true }
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omission"
+    WlrLayershell.namespace: "kaizian-workspaces"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: root.stageReady
       && (!root.closing || root.pendingFocus.length > 0)
@@ -2298,7 +2298,7 @@ Item {
               width: styleTiles.width
               label: "Show on the bar"
               description: "Hiding it keeps the overview and Alt-Tab running."
-              checked: root.omissionSettings.showBarSpaces
+              checked: root.spaceSettings.showBarSpaces
               foreground: root.foregroundColor
               onClicked: root.setShowBarSpaces(!checked)
             }
@@ -2323,7 +2323,7 @@ Item {
                   id: styleTile
                   required property string modelData
                   required property int index
-                  readonly property bool chosen: root.omissionSettings.barStyle === modelData
+                  readonly property bool chosen: root.spaceSettings.barStyle === modelData
 
                   width: Math.max(Style.space(136), 136)
                   height: Math.max(Style.space(78), 78)
@@ -2333,7 +2333,7 @@ Item {
                   border.color: chosen ? root.selectedBorderColor
                     : Util.alpha(root.foregroundColor, 0.12)
                   border.width: chosen ? 2 : 1
-                  opacity: root.omissionSettings.showBarSpaces ? 1 : 0.55
+                  opacity: root.spaceSettings.showBarSpaces ? 1 : 0.55
 
                   Row {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -2398,7 +2398,7 @@ Item {
                 Rectangle {
                   id: modeTile
                   required property string modelData
-                  readonly property bool chosen: root.omissionSettings.barSpacesMode === modelData
+                  readonly property bool chosen: root.spaceSettings.barSpacesMode === modelData
 
                   width: Math.floor((styleTiles.width - modeTiles.spacing * 2) / 3)
                   height: Math.max(Style.space(52), 52)
@@ -2408,7 +2408,7 @@ Item {
                   border.color: chosen ? root.selectedBorderColor
                     : Util.alpha(root.foregroundColor, 0.12)
                   border.width: chosen ? 2 : 1
-                  opacity: root.omissionSettings.showBarSpaces ? 1 : 0.55
+                  opacity: root.spaceSettings.showBarSpaces ? 1 : 0.55
 
                   Column {
                     anchors.centerIn: parent

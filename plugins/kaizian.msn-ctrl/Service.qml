@@ -26,16 +26,16 @@ Item {
   property bool shuttingDown: false
 
   readonly property string spacesStatePath: Quickshell.env("HOME")
-    + "/.local/state/kaizian/omission-spaces.json"
+    + "/.local/state/kaizian/workspaces-spaces.json"
   property var managedWorkspaceIds: []
   property bool spacesLoaded: false
   readonly property string spaceNamesPath: Quickshell.env("HOME")
-    + "/.local/state/kaizian/omission-space-names.json"
+    + "/.local/state/kaizian/workspaces-space-names.json"
   property var spaceNames: ({})
   property bool namesLoaded: false
   // The overview's settings panel writes these; every bar instance binds them.
   readonly property string settingsPath: Quickshell.env("HOME")
-    + "/.local/state/kaizian/omission-settings.json"
+    + "/.local/state/kaizian/workspaces-settings.json"
   property var settings: WindowModel.normalizedSettings({})
   property bool settingsLoaded: false
 
@@ -275,17 +275,17 @@ Item {
   function applyLua() {
     return [
       'local owner = "' + root.ownerToken + '"',
-      '_G.omission_owner = owner',
-      'if not _G.omission_layer_rule then',
-      '  hl.layer_rule({ match = { namespace = "^omission$" }, no_anim = true, animation = "none" })',
-      '  _G.omission_layer_rule = true',
+      '_G.kaizian_workspaces_owner = owner',
+      'if not _G.kaizian_workspaces_layer_rule then',
+      '  hl.layer_rule({ match = { namespace = "^kaizian-workspaces$" }, no_anim = true, animation = "none" })',
+      '  _G.kaizian_workspaces_layer_rule = true',
       'end',
       // The Alt-Tab switcher's layer: no fade of Hyprland's own, so it is up
       // at once, and blur behind what it paints above 0.3 alpha (the panel,
       // not its scrim). The rule does nothing while decoration:blur is off.
-      'if not _G.omission_switcher_layer_rule then',
-      '  hl.layer_rule({ match = { namespace = "^omission-switcher$" }, no_anim = true, animation = "none", blur = true, ignore_alpha = 0.3 })',
-      '  _G.omission_switcher_layer_rule = true',
+      'if not _G.kaizian_workspaces_switcher_layer_rule then',
+      '  hl.layer_rule({ match = { namespace = "^kaizian-workspaces-switcher$" }, no_anim = true, animation = "none", blur = true, ignore_alpha = 0.3 })',
+      '  _G.kaizian_workspaces_switcher_layer_rule = true',
       'end',
       'hl.unbind("CTRL + UP")',
       'hl.unbind("CTRL + DOWN")',
@@ -319,8 +319,8 @@ Item {
   function cleanupLua() {
     return [
       'local owner = "' + root.ownerToken + '"',
-      'if _G.omission_owner == owner then',
-      '  _G.omission_owner = nil',
+      'if _G.kaizian_workspaces_owner == owner then',
+      '  _G.kaizian_workspaces_owner = nil',
       '  hl.unbind("CTRL + UP")',
       '  hl.unbind("CTRL + DOWN")',
       '  hl.gesture({ fingers = 3, direction = "up", mods = "", scale = 1.0, action = "unset" })',
@@ -531,7 +531,7 @@ Item {
       command: root.trusted([
         "sh", "-c",
         'hyprctl eval "$1" >/dev/null 2>&1; hyprctl eval "$2" >/dev/null 2>&1; hyprctl reload >/dev/null 2>&1',
-        "omission-cleanup",
+        "kaizian-workspaces-cleanup",
         altTabService.cleanupScript,
         root.cleanupLua()
       ])

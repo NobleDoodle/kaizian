@@ -13,11 +13,11 @@ const script = fileURLToPath(new URL("../bin/background-source", import.meta.url
 // Every test drives the real bin/background-source against a throwaway
 // sandbox: a fake /proc tree with synthetic NUL-delimited cmdlines and exe
 // symlinks, a fake mpvpaper executable installed on a sandbox-only PATH,
-// and a fake state symlink, injected through OMISSION_PROC_ROOT/OMISSION_BACKGROUND_LINK
+// and a fake state symlink, injected through KAIZIAN_WORKSPACES_PROC_ROOT/KAIZIAN_WORKSPACES_BACKGROUND_LINK
 // so no real system state is ever read.
 
 function makeSandbox() {
-  const root = mkdtempSync(join(tmpdir(), "omission-background-source-"))
+  const root = mkdtempSync(join(tmpdir(), "kaizian-workspaces-background-source-"))
   const proc = join(root, "proc")
   const home = join(root, "home")
   const stateLink = join(root, "state", "background")
@@ -35,8 +35,8 @@ function makeSandbox() {
   const env = {
     PATH: `${binDir}:/usr/bin:/bin`,
     HOME: home,
-    OMISSION_PROC_ROOT: proc,
-    OMISSION_BACKGROUND_LINK: stateLink,
+    KAIZIAN_WORKSPACES_PROC_ROOT: proc,
+    KAIZIAN_WORKSPACES_BACKGROUND_LINK: stateLink,
   }
   return {
     root,
@@ -206,7 +206,7 @@ test("escapes control characters so the result stays one JSON line", async () =>
 
 test("reports none when no mpvpaper runs and the state link is broken", async () => {
   await withSandbox(async (fx) => {
-    symlinkSync(join(fx.root, "state", "gone.png"), fx.env.OMISSION_BACKGROUND_LINK)
+    symlinkSync(join(fx.root, "state", "gone.png"), fx.env.KAIZIAN_WORKSPACES_BACKGROUND_LINK)
     const { stdout } = await fx.source("DP-1")
     assert.equal(stdout, '{"path":"","kind":"none","source":"none"}\n')
   })
@@ -214,7 +214,7 @@ test("reports none when no mpvpaper runs and the state link is broken", async ()
 
 test("a dangling state link falls back to the applied theme's copy of the same file", async () => {
   await withSandbox(async (fx) => {
-    symlinkSync(join(fx.root, "themes", "gone", "backgrounds", "wall.jpg"), fx.env.OMISSION_BACKGROUND_LINK)
+    symlinkSync(join(fx.root, "themes", "gone", "backgrounds", "wall.jpg"), fx.env.KAIZIAN_WORKSPACES_BACKGROUND_LINK)
     fx.addFile("state/theme/backgrounds/another.jpg")
     const copy = fx.addFile("state/theme/backgrounds/wall.jpg")
     const { stdout } = await fx.source("DP-1")
@@ -224,7 +224,7 @@ test("a dangling state link falls back to the applied theme's copy of the same f
 
 test("a dangling state link with no same-named copy takes the theme's first image", async () => {
   await withSandbox(async (fx) => {
-    symlinkSync(join(fx.root, "themes", "gone", "backgrounds", "wall.jpg"), fx.env.OMISSION_BACKGROUND_LINK)
+    symlinkSync(join(fx.root, "themes", "gone", "backgrounds", "wall.jpg"), fx.env.KAIZIAN_WORKSPACES_BACKGROUND_LINK)
     fx.addFile("state/theme/backgrounds/notes.txt")
     fx.addFile("state/theme/backgrounds/b.png")
     const first = fx.addFile("state/theme/backgrounds/a.jpg")
@@ -233,14 +233,14 @@ test("a dangling state link with no same-named copy takes the theme's first imag
   })
 })
 
-test("uses the default state link under HOME when OMISSION_BACKGROUND_LINK is unset", async () => {
+test("uses the default state link under HOME when KAIZIAN_WORKSPACES_BACKGROUND_LINK is unset", async () => {
   await withSandbox(async (fx) => {
     const background = fx.addFile("home-background.png")
     const defaultLink = join(fx.env.HOME, ".local/state/kaizian/current/background")
     mkdirSync(dirname(defaultLink), { recursive: true })
     symlinkSync(background, defaultLink)
     const { stdout } = await exec(script, ["DP-1"], {
-      env: { PATH: fx.env.PATH, HOME: fx.env.HOME, OMISSION_PROC_ROOT: fx.env.OMISSION_PROC_ROOT },
+      env: { PATH: fx.env.PATH, HOME: fx.env.HOME, KAIZIAN_WORKSPACES_PROC_ROOT: fx.env.KAIZIAN_WORKSPACES_PROC_ROOT },
     })
     assert.deepEqual(JSON.parse(stdout), { path: background, kind: "image", source: "state" })
   })
@@ -301,7 +301,7 @@ test("rejects candidates whose process directory is owned by another user", asyn
     }
     const video = fx.addFile("wallpapers/foreign.mp4")
     fx.addProcess(920, ["mpvpaper", "DP-1", video])
-    chownSync(join(fx.env.OMISSION_PROC_ROOT, "920"), 65534, 65534) // nobody: foreign to euid 0
+    chownSync(join(fx.env.KAIZIAN_WORKSPACES_PROC_ROOT, "920"), 65534, 65534) // nobody: foreign to euid 0
     const background = fx.addFile("state/background.png")
     fx.linkState(background)
     const { stdout } = await fx.source("DP-1")

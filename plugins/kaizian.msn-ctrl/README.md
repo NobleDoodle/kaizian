@@ -88,7 +88,7 @@ The plugin registers its shortcuts and gestures at runtime. If any of them repla
 
 **Closing returns you to where you opened it.** `Escape`, `Q`, and `Control + Down` restore the window that was focused when the overview opened, which is Hyprland's behavior when a layer surface closes. Use a swipe down, `Enter`, or a double-click to go somewhere else.
 
-Workspaces remembers managed spaces in `~/.local/state/kaizian/omission-spaces.json` and custom names in `~/.local/state/kaizian/omission-space-names.json`. Names follow their space when positions are reordered and appear in the dynamic Kaizian bar. It supports ten spaces on each monitor, numbered 1 through 10, matching Kaizian's workspace conventions (Hyprland's own IDs are 11 through 20 on the second monitor, and so on).
+Workspaces remembers managed spaces in `~/.local/state/kaizian/workspaces-spaces.json` and custom names in `~/.local/state/kaizian/workspaces-space-names.json`. Names follow their space when positions are reordered and appear in the dynamic Kaizian bar. It supports ten spaces on each monitor, numbered 1 through 10, matching Kaizian's workspace conventions (Hyprland's own IDs are 11 through 20 on the second monitor, and so on).
 
 **There are always at least two spaces on every monitor.** When only one is in use, the lowest free one is kept beside it, empty. It is a real Hyprland workspace, so `Super + Tab`, `Super + 2`, a sideways swipe, and a click on the bar all reach it. It goes away when two other spaces are in use or saved, and comes back when they are not. With two spaces left, the `×` button is hidden. There is nothing to turn on, and no window is moved or renumbered to make room.
 
@@ -104,7 +104,7 @@ Static wallpaper paths come from Kaizian's current-background state link. When `
 
 The plugin also ships a bar widget, `Workspaces`. Instead of always painting workspaces 1-5, it renders the union of the overview's saved spaces and the workspaces Hyprland currently has (up to space 10), and never fewer than two, so the bar grows and shrinks with the overview. Each bar shows its own monitor's spaces. Occupied and focused spaces keep the stock styling, vertical bars are supported, and clicking a space focuses it.
 
-The plugin service is the single owner of `~/.local/state/kaizian/omission-spaces.json`. The overview and every bar instance bind directly to that service's normalized ID array, so create, remove, or reorder updates are synchronous and cannot diverge across independent file watchers.
+The plugin service is the single owner of `~/.local/state/kaizian/workspaces-spaces.json`. The overview and every bar instance bind directly to that service's normalized ID array, so create, remove, or reorder updates are synchronous and cannot diverge across independent file watchers.
 
 ### Placing the widget
 
@@ -139,7 +139,7 @@ A new install starts on **Pills** and **Dynamic**, shown; a missing or unknown v
 
 With the panel open, `1` to `4` or the arrow keys pick a style, `Space` or `Enter` shows or hides the indicator, and `S`, `Q`, or `Escape` close the panel. A click outside the panel closes it too. Dots and lines show custom names as tooltips.
 
-The choice is saved by the plugin service in `~/.local/state/kaizian/omission-settings.json` (`{"barStyle": "dots", "showBarSpaces": true}`) and applied to every bar immediately. It can also be set from a script:
+The choice is saved by the plugin service in `~/.local/state/kaizian/workspaces-settings.json` (`{"barStyle": "dots", "showBarSpaces": true}`) and applied to every bar immediately. It can also be set from a script:
 
 ```bash
 kaizian-shell kaizian.msn-ctrl-state barStyle lines
@@ -187,9 +187,9 @@ Kaizian shell plugins are unsandboxed. This plugin loads a persistent `service`,
 
 The service:
 
-- Owns `~/.local/state/kaizian/omission-spaces.json`, `~/.local/state/kaizian/omission-space-names.json`, and `~/.local/state/kaizian/omission-settings.json`, and renumbers Hyprland workspace IDs to match managed spaces. It never writes to `~/.config/kaizian/shell.json` or `bar.layout`; bar-widget placement happens only through Kaizian's own plugin commands when you run them.
+- Owns `~/.local/state/kaizian/workspaces-spaces.json`, `~/.local/state/kaizian/workspaces-space-names.json`, and `~/.local/state/kaizian/workspaces-settings.json`, and renumbers Hyprland workspace IDs to match managed spaces. It never writes to `~/.config/kaizian/shell.json` or `bar.layout`; bar-widget placement happens only through Kaizian's own plugin commands when you run them.
 - Registers the `Control+Up` and `Control+Down` shortcuts and the three-finger swipe-up and swipe-down gestures at runtime through `hyprctl eval`. The bindings run fixed `kaizian-shell -q shell …` command lines through Hyprland's `exec_cmd`. This replaces any three-finger vertical gestures you configured, until the plugin is disabled.
-- Registers one Hyprland layer rule (`hl.layer_rule`) that turns off Hyprland's fade for the overview's own layer namespace, `omission`, so the hand-over is not washed out by a second animation, and one for the Alt-Tab switcher's namespace, `omission-switcher`, that turns the fade off and asks for blur behind what it paints above 0.3 alpha.
+- Registers one Hyprland layer rule (`hl.layer_rule`) that turns off Hyprland's fade for the overview's own layer namespace, `kaizian-workspaces`, so the hand-over is not washed out by a second animation, and one for the Alt-Tab switcher's namespace, `kaizian-workspaces-switcher`, that turns the fade off and asks for blur behind what it paints above 0.3 alpha.
 - Reads `decoration:active_opacity`, `decoration:inactive_opacity`, and `decoration:blur:enabled` with one read-only `hyprctl -j --batch` at start, after a config reload, and when the switcher opens.
 - Reads `~/.config/kaizian/shell.json` (and watches it) for two keys on its own bar entry, `altTabOnlyThisWorkspace` and `altTabScratchpads`. It never writes the file.
 - Keeps saved spaces, and the spare ones that make two on every monitor, alive while they are empty, with persistent `hl.workspace_rule` entries set at runtime through `hyprctl eval`. They are built only from workspace numbers and validated connector names, withdrawn when a space is no longer kept, and cleared by the reload when the plugin is disabled.

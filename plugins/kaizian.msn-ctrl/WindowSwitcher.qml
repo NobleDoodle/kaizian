@@ -613,7 +613,7 @@ Item {
     // The service's layer rule for this namespace turns Hyprland's own fade
     // off and asks for blur behind every pixel above 0.3 alpha: the panel,
     // never the scrim.
-    WlrLayershell.namespace: "omission-switcher"
+    WlrLayershell.namespace: "kaizian-workspaces-switcher"
     WlrLayershell.layer: root.opened ? WlrLayer.Overlay : WlrLayer.Background
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     // Parked, it takes no pointer input: an empty region.

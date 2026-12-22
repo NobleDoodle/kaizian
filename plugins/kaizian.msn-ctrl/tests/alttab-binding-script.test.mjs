@@ -45,10 +45,10 @@ test("rejects owner tokens that could inject Lua", () => {
 test("interpolates only a fixed inventory of validated Lua string literals", () => {
   const allowed = new Set([
     OWNER,
-    "omission-alt-tab",
-    "omission_alt_tab_owner",
-    "omission_alt_tab_active",
-    "omission_alt_tab_binds",
+    "kaizian-workspaces-alt-tab",
+    "kaizian_workspaces_alt_tab_owner",
+    "kaizian_workspaces_alt_tab_active",
+    "kaizian_workspaces_alt_tab_binds",
     "kaizian-shell -q shell call kaizian.msn-ctrl ",
     "reset",
     "table",
@@ -152,8 +152,8 @@ test("every keybind callback is owner-guarded before acting", () => {
 test("reapply retires exact tracked handles before creating new binds", () => {
   const resetCall = apply.indexOf("\nreset_our_submap()\n")
   const disableLoop = apply.indexOf("disable(previous[index])")
-  const registry = apply.indexOf("_G.omission_alt_tab_binds = {}")
-  const ownerSet = apply.indexOf("_G.omission_alt_tab_owner = owner")
+  const registry = apply.indexOf("_G.kaizian_workspaces_alt_tab_binds = {}")
+  const ownerSet = apply.indexOf("_G.kaizian_workspaces_alt_tab_owner = owner")
   const firstBind = apply.indexOf("hl.bind(")
   for (const index of [resetCall, disableLoop, registry, ownerSet, firstBind]) {
     assert.ok(index > -1)
@@ -199,9 +199,9 @@ test("Alt's release is seen by submap release binds, and by polling where Hyprla
   // Without polling, one timer keeps the same maximum lifetime, for this switch only.
   assert.match(apply,
     /if can_poll then\s+hl\.timer\(watch_alt, \{ timeout = poll_ms, type = "oneshot" \}\)\s+else\s+--[^\n]*\n\s+local mine = generation\s+hl\.timer\(function\(\)\s+if live\(\) and generation == mine then settle\("commit", true\) end\s+end, \{ timeout = poll_ms \* max_poll_ticks, type = "oneshot" \}\)\s+end/)
-  assert.match(apply, /generation = generation \+ 1\s+_G\.omission_alt_tab_active = true/)
+  assert.match(apply, /generation = generation \+ 1\s+_G\.kaizian_workspaces_alt_tab_active = true/)
   // settle is idempotent: the second path to see the release finds nothing live.
-  assert.match(apply, /local was_active = _G\.omission_alt_tab_active == true[\s\S]*?stop\(\)\s+if was_active and method then/)
+  assert.match(apply, /local was_active = _G\.kaizian_workspaces_alt_tab_active == true[\s\S]*?stop\(\)\s+if was_active and method then/)
   assert.match(apply, /poll_ticks = poll_ticks \+ 1/)
   assert.match(apply, /if poll_ticks >= max_poll_ticks then\s+settle\("commit", true\)/)
   assert.match(apply,
@@ -243,9 +243,9 @@ test("registration retry policy is bounded", () => {
 test("cleanup disables tracked handles and clears state without side effects", () => {
   assert.doesNotMatch(cleanup, /hl\.bind\(|hl\.timer\(|pending_delta|watch_alt/)
   assert.equal((cleanup.match(/set_enabled\(false\)/g) || []).length, 1)
-  assert.match(cleanup, /_G\.omission_alt_tab_binds = nil/)
-  const ownerGate = cleanup.indexOf("if _G.omission_alt_tab_owner == owner then")
-  const ownerClear = cleanup.indexOf("_G.omission_alt_tab_owner = nil")
+  assert.match(cleanup, /_G\.kaizian_workspaces_alt_tab_binds = nil/)
+  const ownerGate = cleanup.indexOf("if _G.kaizian_workspaces_alt_tab_owner == owner then")
+  const ownerClear = cleanup.indexOf("_G.kaizian_workspaces_alt_tab_owner = nil")
   assert.ok(ownerGate > -1 && ownerGate < ownerClear)
 })
 

@@ -89,8 +89,8 @@ test("keys move spatially, tab cycles, and activation animates back", () => {
 })
 
 test("hyprland's layer fade is disabled for the overlay, once per Lua state", () => {
-  assert.match(service, /if not _G\.omission_layer_rule then/)
-  assert.match(service, /hl\.layer_rule\(\{ match = \{ namespace = "\^omission\$" \}, no_anim = true, animation = "none" \}\)/)
+  assert.match(service, /if not _G\.kaizian_workspaces_layer_rule then/)
+  assert.match(service, /hl\.layer_rule\(\{ match = \{ namespace = "\^kaizian-workspaces\$" \}, no_anim = true, animation = "none" \}\)/)
 })
 
 test("the selection ring is the active window's outline: colors, gradient angle, border_size", () => {
@@ -141,7 +141,7 @@ test("focus changes wait for the overlay to unmap, then dispatch in-process", ()
   assert.match(activateWorkspace, /hl\.dsp\.focus\(\{ workspace = /)
   assert.match(qml, /function finishClose\(\)[\s\S]*?if \(root\.pendingFocus\.length > 0\) pendingFocusTimer\.restart\(\)/)
   assert.match(qml, /id: pendingFocusTimer\s*interval: \d+/)
-  assert.match(qml, /"closelayer"\s*&& String\(event\.data\) === "omission"\)\s*root\.runPendingFocus\(\)/)
+  assert.match(qml, /"closelayer"\s*&& String\(event\.data\) === "kaizian-workspaces"\)\s*root\.runPendingFocus\(\)/)
   assert.match(qml, /function runPendingFocus\(\)[\s\S]*?if \(root\.opened\) return[\s\S]*?Hyprland\.dispatch\(list\[i\]\)/)
   assert.match(qml, /function open\(payloadJson\)[\s\S]*?pendingFocusTimer\.stop\(\)\s*root\.pendingFocus = \[\]/)
 })
@@ -200,14 +200,14 @@ test("a gear at the strip's top left, or S, opens the bar settings panel", () =>
   assert.match(rail, /onClicked: root\.toggleSettings\(\)/)
   assert.match(qml, /event\.key === Qt\.Key_S && event\.modifiers === Qt\.NoModifier\) \{\s*root\.settingsOpen = true/)
   assert.match(qml, /if \(root\.settingsOpen\) \{\s*root\.handleSettingsKey\(event\)\s*event\.accepted = true\s*return/)
-  assert.match(qml, /Ui\.Toggle \{[\s\S]*?checked: root\.omissionSettings\.showBarSpaces[\s\S]*?onClicked: root\.setShowBarSpaces\(!checked\)/)
+  assert.match(qml, /Ui\.Toggle \{[\s\S]*?checked: root\.spaceSettings\.showBarSpaces[\s\S]*?onClicked: root\.setShowBarSpaces\(!checked\)/)
   assert.match(qml, /model: WindowModel\.BAR_STYLES/)
   // Closing or resetting the overview always closes the panel too.
   assert.equal((qml.match(/root\.settingsOpen = false\n/g) || []).length >= 3, true)
 })
 
 test("the service owns the settings file the bar and overview bind to", () => {
-  assert.match(service, /"\/\.local\/state\/kaizian\/omission-settings\.json"/)
+  assert.match(service, /"\/\.local\/state\/kaizian\/workspaces-settings\.json"/)
   assert.match(service, /id: settingsFile[\s\S]*?atomicWrites: true[\s\S]*?onLoaded: root\.loadSettings\(text\(\)\)/)
   assert.match(service, /var next = WindowModel\.normalizedSettings\(merged\)/)
   const bar = readFileSync(new URL("../BarWidget.qml", import.meta.url), "utf8")
