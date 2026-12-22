@@ -495,6 +495,16 @@ ShellRoot {
     return shell.manifestHasKind(manifest, "bar")
   }
 
+  function publicPluginConfigFor(pluginId) {
+    var key = String(pluginId || "")
+    var entries = shell.shellConfig && Array.isArray(shell.shellConfig.plugins) ? shell.shellConfig.plugins : []
+    for (var i = 0; i < entries.length; i++) {
+      if (Util.isPlainObject(entries[i]) && Util.canonicalWidgetId(String(entries[i].id || "")) === key)
+        return JSON.parse(JSON.stringify(entries[i]))
+    }
+    return ({})
+  }
+
   function publicIdleConfigFor(manifest) {
     var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
     if (!metadata || String(metadata.clonedFrom || "") !== "kaizian.idle") return ({})
@@ -522,9 +532,12 @@ ShellRoot {
     return shell.pluginRegistry.resolveEnabledId(String(requestedId || "")) === caller
   }
 
+  // An authentication service is never handed out; its own plugin gets the
+  // facade it offers instead (AuthServiceStore.overlayApi).
   function pluginServiceFor(pluginId, requestedId) {
     if (!shell.pluginOwnsTarget(pluginId, requestedId)) return null
-    return shell.serviceFor(shell.pluginRegistry.resolveEnabledId(requestedId))
+    var id = shell.pluginRegistry.resolveEnabledId(requestedId)
+    return AuthServiceStore.has(id) ? AuthServiceStore.overlayApi(id) : shell.serviceFor(id)
   }
 
   function barEntryConfigured(pluginId) {
@@ -763,6 +776,7 @@ ShellRoot {
       bar: shell.pluginBarStateFor(cacheKey, key),
       barConfig: shell.publicBarConfig(),
       idleConfig: shell.publicIdleConfigFor(manifest),
+      pluginConfig: shell.publicPluginConfigFor(key),
       _serviceLookup: function(requestedId) {
         return allowOwnService ? shell.pluginServiceFor(key, requestedId) : null
       },
@@ -1034,6 +1048,7 @@ ShellRoot {
       var shellManifest = descriptor ? plugins[descriptor.pluginId] : null
       shellApi.barConfig = shell.publicBarConfig()
       shellApi.idleConfig = shell.publicIdleConfigFor(shellManifest)
+      if (descriptor) shellApi.pluginConfig = shell.publicPluginConfigFor(descriptor.pluginId)
     }
     for (var entryKey in _pluginBarEntryShellApis)
       _pluginBarEntryShellApis[entryKey].barConfig = shell.publicBarConfig()
@@ -1049,6 +1064,11 @@ ShellRoot {
 
   function firstPartyServiceFor(pluginId) {
     return serviceFor(shell.pluginRegistry.resolveEnabledId(pluginId))
+  }
+
+  function manifestHasCapability(manifest, capability) {
+    return !!manifest && Array.isArray(manifest.__hostCapabilities)
+      && manifest.__hostCapabilities.indexOf(capability) !== -1
   }
 
   function isAuthenticationService(manifest, pluginId) {
@@ -1121,9 +1141,11 @@ ShellRoot {
       if (authenticationService) {
         var lockMetadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
         var isLock = key === "kaizian.lock" || (!!lockMetadata && String(lockMetadata.clonedFrom || "") === "kaizian.lock")
+          || shell.manifestHasCapability(manifest, "session-lock")
         if (isLock) {
           var publishLock = function(locked) {
-            if (shell.pluginRegistry.resolveEnabledId("kaizian.lock") === key) {
+            if (shell.pluginRegistry.resolveEnabledId("kaizian.lock") === key
+                || shell.manifestHasCapability(shell.pluginRegistry.installedPlugins[key], "session-lock")) {
               shell._sessionLockPublisherId = key
               shell.sessionLocked = !!locked
             }
