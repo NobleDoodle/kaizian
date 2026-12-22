@@ -8,8 +8,11 @@ trap 'rm -rf "$T"' EXIT
 # shellcheck source=lib.sh
 . "$REPO/tests/lib.sh"; test_home "$T"
 
+# The plugin folders git tracks: a stale folder left on a developer's disk is no plugin of Kaizian's.
+mapfile -t plugins < <(git -C "$REPO" ls-files -- 'plugins/*/*' | cut -d/ -f1-2 | sort -u)
 n=0 fails=0
-for d in "$REPO"/plugins/*/; do
+for p in "${plugins[@]}"; do
+    d=$REPO/$p/
     n=$((n + 1))
     if out=$("$REPO/base/bin/kaizian-plugin-validate" --first-party "$d" 2>&1); then echo "ok    ${d%/}"
     else echo "FAIL  ${d%/}: $out"; fails=$((fails + 1)); fi
