@@ -3,6 +3,8 @@
 # kaizian:summary=Close all open windows
 # kaizian:args=[--wait]
 
+set -uo pipefail
+
 # shellcheck source=../lib/kaizian.sh
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 

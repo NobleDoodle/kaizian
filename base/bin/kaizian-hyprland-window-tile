@@ -3,6 +3,8 @@
 # kaizian:summary=Tile a floating window
 # kaizian:args=[window-address]
 
+set -uo pipefail
+
 # shellcheck source=../lib/kaizian.sh
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 

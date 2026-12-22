@@ -4,6 +4,8 @@
 # kaizian:args=[--monitor NAME] [up|down|SCALE]
 # kaizian:examples=kaizian hyprland monitor scaling | kaizian hyprland monitor scaling 1.6 | kaizian hyprland monitor scaling up | kaizian hyprland monitor scaling --monitor DP-2 2
 
+set -uo pipefail
+
 # shellcheck source=../lib/kaizian.sh
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 

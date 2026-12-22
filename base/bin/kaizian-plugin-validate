@@ -9,7 +9,7 @@
 # install anything the running shell would silently reject (or worse, load
 # unsafely). The shell never trusts manifests blindly; neither do we.
 
-set -o pipefail
+set -uo pipefail
 
 fail() {
   echo "kaizian-plugin-validate: $*" >&2

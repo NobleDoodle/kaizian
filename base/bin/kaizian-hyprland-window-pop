@@ -3,6 +3,8 @@
 # kaizian:summary=Toggle to pop-out a tile to stay fixed on a display basis.
 # kaizian:args=[width height x y]
 
+set -uo pipefail
+
 width=${1:-1300}
 height=${2:-900}
 x=${3:-}

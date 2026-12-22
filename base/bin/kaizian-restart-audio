@@ -4,6 +4,8 @@
 # kaizian:examples=kaizian restart audio | kaizian-restart-audio
 # kaizian:requires-sudo=true
 
+set -uo pipefail
+
 # shellcheck source=../lib/kaizian.sh
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 

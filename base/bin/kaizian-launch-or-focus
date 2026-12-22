@@ -3,6 +3,8 @@
 # kaizian:summary=Launch an app or focus an existing window matching a pattern
 # kaizian:args=<window-pattern> [-- <command> [args...]|<shell-command>]
 
+set -uo pipefail
+
 # shellcheck source=../lib/kaizian.sh
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 

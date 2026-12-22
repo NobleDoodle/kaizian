@@ -5,6 +5,8 @@
 # kaizian:examples=kaizian brightness display apple | kaizian brightness display apple +5% | kaizian brightness display apple --no-osd 50%
 # kaizian:requires-sudo=true
 
+set -uo pipefail
+
 # shellcheck source=../lib/kaizian.sh
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 

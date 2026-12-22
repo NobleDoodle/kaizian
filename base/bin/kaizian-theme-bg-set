@@ -4,7 +4,9 @@
 # kaizian:args=<path-to-media>
 # kaizian:examples=kaizian theme bg set ~/Pictures/background.png
 
-if [[ -z $1 ]]; then
+set -uo pipefail
+
+if [[ -z ${1:-} ]]; then
   echo "Usage: kaizian-theme-bg-set <path-to-media>" >&2
   exit 1
 fi

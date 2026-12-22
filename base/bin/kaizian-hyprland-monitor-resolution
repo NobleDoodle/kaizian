@@ -4,6 +4,8 @@
 # kaizian:args=[--monitor NAME] [WIDTHxHEIGHT[@RATE]]
 # kaizian:examples=kaizian hyprland monitor resolution | kaizian hyprland monitor resolution 3840x2160 | kaizian hyprland monitor resolution --monitor DP-2 2560x1440@144
 
+set -uo pipefail
+
 # shellcheck source=../lib/kaizian.sh
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 

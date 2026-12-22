@@ -4,6 +4,8 @@
 # kaizian:args=<app-name>
 # kaizian:examples=kaizian hyprland focus app Slack
 
+set -uo pipefail
+
 # shellcheck source=../lib/kaizian.sh
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
