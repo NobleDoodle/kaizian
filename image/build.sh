@@ -5,7 +5,7 @@
 #
 #   KAIZIAN_CHANNEL=dev|test|stable image/build.sh [outdir]   default ./out -> out/rootfs.squashfs (+ .info)
 #
-# Runs itself in a privileged debian:trixie container (podman, else docker), capped
+# Runs itself in a privileged debian:trixie container (debs/lib.sh privileged_engine), capped
 # at IMAGE_MEM (default 4g: the NVIDIA modules compile here). It builds and packs nothing of
 # Kaizian's: the image holds exactly what the channel holds (publish there first,
 # debs/publish.sh). It pulls from Debian and Kaizian's repository, and from upstream only what
@@ -29,16 +29,14 @@ if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
     . "$REPO/lib/tree-files.sh"
     mkdir -p "$OUT"
     tree_files "$REPO" > "$OUT/image-src.list" || exit 1
-    engine=${CONTAINER_ENGINE:-}
-    if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-        engine=$(command -v docker)
-    fi
-    [[ -n $engine ]] || engine=$(command -v podman || command -v docker || true)
-    [[ -n $engine ]] || { echo "Needs podman or docker." >&2; exit 1; }
+    die() { echo "image/build.sh: $*" >&2; exit 1; }
+    # shellcheck source=../debs/lib.sh
+    . "$REPO/debs/lib.sh"
+    privileged_engine
     # The chroot needs device nodes, so it lives on a host directory mounted dev,suid,exec.
     work_host=${IMAGE_WORKDIR:-/var/tmp/kaizian-image-work}
     mkdir -p "$work_host"
-    devopts=""; [[ $(basename "$engine") == podman ]] && devopts=":dev,suid,exec"
+    devopts=""; [[ ${podman[-1]##*/} == podman ]] && devopts=":dev,suid,exec"
     cache_args=()
     if [[ -n $KAIZIAN_CACHE ]]; then
         mkdir -p "$KAIZIAN_CACHE"/{apt-image,debootstrap,downloads,limine,live-build}
@@ -48,10 +46,10 @@ if [[ ${KAIZIAN_IMAGE_INSIDE:-} != 1 ]]; then
     [[ -n $APT_PROXY ]] && cache_args+=(-e APT_PROXY="$APT_PROXY")
     [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && cache_args+=(-e KAIZIAN_BUILD_PROXY="$KAIZIAN_BUILD_PROXY")
     [[ -n ${REFRESH_CACHE:-} ]] && cache_args+=(-e REFRESH_CACHE="$REFRESH_CACHE")
-    echo "Building the system image in debian:$SUITE ($(basename "$engine"), memory cap $IMAGE_MEM)..."
+    echo "Building the system image in debian:$SUITE (${podman[*]}, memory cap $IMAGE_MEM)..."
     # Host networking: Kaizian's firewall leaves bridged containers without a network.
     # tests/fenced-build.sh names another network (KAIZIAN_BUILD_NET) and its proxy.
-    exec "$engine" run --rm --privileged --network "${KAIZIAN_BUILD_NET:-host}" --memory="$IMAGE_MEM" \
+    exec "${podman[@]}" run --rm --privileged --network "${KAIZIAN_BUILD_NET:-host}" --memory="$IMAGE_MEM" \
         -e KAIZIAN_IMAGE_INSIDE=1 -e DEBIAN_MIRROR="$MIRROR" -e SUITE="$SUITE" -e KERNEL_FROM="${KERNEL_FROM:-stable}" \
         -e KAIZIAN_CHANNEL="${KAIZIAN_CHANNEL:-stable}" \
         -e KAIZIAN_APT_URL="${KAIZIAN_APT_URL:-https://nobledoodle.github.io/kaizian-pkg/apt}" \

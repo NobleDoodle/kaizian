@@ -86,6 +86,8 @@ fi
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 . "$ROOT/debs/versions.env"
+# shellcheck source=lib.sh
+. "$ROOT/debs/lib.sh"
 ARCHIVE=${KAIZIAN_REPO:-$ROOT/out/repo}
 manifest=$ROOT/out/debs/ABI.env
 args=()
@@ -116,17 +118,11 @@ if [[ -d $ARCHIVE ]]; then
     for d in conf db dists; do [[ ! -d $ARCHIVE/$d ]] || cp -a "$ARCHIVE/$d" "$next/"; done
     [[ ! -d $ARCHIVE/pool ]] || cp -al "$ARCHIVE/pool" "$next/"
 fi
-# The engine as image/build.sh picks it: CONTAINER_ENGINE, else docker for a user in the
-# docker group (a build host without sudo), else podman through sudo.
-engine=${CONTAINER_ENGINE:-}
-if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-    engine=$(command -v docker)
-fi
-if [[ -n $engine ]]; then run=("$engine"); else run=(sudo podman); fi
-trap '"${run[@]}" run --rm -v "${next%/*}":/w "$DEBIAN_IMAGE" rm -rf "/w/${next##*/}" >/dev/null 2>&1 || rm -rf "$next"' EXIT
-"${run[@]}" run --rm --network host --memory=2g --memory-swap=2g \
+# reprepro runs in a container (PODMAN, debs/lib.sh).
+trap '"${podman[@]}" run --rm -v "${next%/*}":/w "$DEBIAN_IMAGE" rm -rf "/w/${next##*/}" >/dev/null 2>&1 || rm -rf "$next"' EXIT
+"${podman[@]}" run --rm --network host --memory=2g --memory-swap=2g \
     -v "$next":/repo:Z -v "$(realpath "$(dirname "$manifest")")":/manifest:ro -v "$ROOT/debs":/debs:ro \
-    -e OWNER="$(id -u):$(id -g)" "$DEBIAN_IMAGE" bash /debs/promote.sh --inside "$from" "$to"
+    -e OWNER="$(container_owner)" "$DEBIAN_IMAGE" bash /debs/promote.sh --inside "$from" "$to"
 [[ ! -d $ARCHIVE ]] || mv "$ARCHIVE" "$old"
 mv "$next" "$ARCHIVE"
 rm -rf "$old"

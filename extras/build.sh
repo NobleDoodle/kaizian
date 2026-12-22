@@ -9,8 +9,8 @@
 #   DEPENDS    Debian runtime packages, found from what the binaries link against
 #   VERSION    the pinned version
 #
-#   extras/build.sh [name...]     (podman + sudo, or PODMAN=podman rootless; memory-capped;
-#                                 default: all pieces)
+#   extras/build.sh [name...]     (memory-capped containers, PODMAN: debs/lib.sh; default:
+#                                 all pieces)
 #   extras/build.sh --pieces      the current pieces' names, one per line
 #   extras/build.sh --versions    "<piece> <version>" per line ("-" for a piece built from this
 #                                 checkout: its version comes from git)
@@ -93,7 +93,6 @@ case ${1:-} in
         piece_commit "$2" "${paths[@]}"; exit 0 ;;
 esac
 mkdir -p "$OUT"
-PODMAN=${PODMAN:-sudo podman}     # "podman" runs rootless, as for debs/build.sh
 
 # Build dependencies per piece: "trixie packages ; trixie-backports packages"
 builddeps() {
@@ -412,8 +411,8 @@ for p in "${PIECES[@]}"; do
         echo "== $name $ver already built"; continue
     fi
     echo "== $name $ver"
-    # A failed build leaves root-owned files (a rootless one: files of the container's users).
-    if [[ $PODMAN == sudo* ]]; then sudo rm -rf "${OUT:?}/$name"; else podman unshare rm -rf "${OUT:?}/$name"; fi
+    # A failed build leaves files of the container's users: a container removes them.
+    [[ ! -e $OUT/$name ]] || "${podman[@]}" run --rm -v "$OUT":/o:Z docker.io/library/debian:trixie rm -rf "/o/$name"
     mkdir -p "$OUT/$name"
     IFS=';' read -r bd_main bd_bp <<<"$(builddeps "$name")"
     mem=3g; [[ $name == ghostty ]] && mem=16g    # Zig compiles Ghostty (and glslang) in one process
@@ -421,7 +420,7 @@ for p in "${PIECES[@]}"; do
     [[ $name == kaizian-disktree ]] && mem=6g     # GPUI, linked with thin LTO in one codegen unit
     repo_mount=(); [[ $src == repo:* ]] && repo_mount=(-v "$REPO/${src#repo:}":/repo-src:ro)
     proxy_env=(); [[ -n ${KAIZIAN_BUILD_PROXY:-} ]] && for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; do proxy_env+=(-e "$v=$KAIZIAN_BUILD_PROXY"); done
-    $PODMAN run --rm --network "${KAIZIAN_BUILD_NET:-host}" "${proxy_env[@]}" --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
+    "${podman[@]}" run --rm --network "${KAIZIAN_BUILD_NET:-host}" "${proxy_env[@]}" --memory=$mem --memory-swap=$mem -v "$OUT/$name":/out:Z "${repo_mount[@]}" \
         -e NAME="$name" -e VER="$ver" -e SRC="$src" -e PIN="$pin" -e BD_MAIN="$bd_main" -e BD_BP="$bd_bp" \
         -e RECIPE="$(recipe "$name")" docker.io/library/debian:trixie bash -c '
         set -euo pipefail
@@ -470,6 +469,6 @@ for p in "${PIECES[@]}"; do
         sort -u -o /out/DEPENDS /out/DEPENDS
         echo "depends: $(tr "\n" " " < /out/DEPENDS)"'
     echo "$ver" > "$OUT/$name/VERSION"
-    [[ $PODMAN != sudo* ]] || sudo chown -R "$(id -u):$(id -g)" "$OUT/$name"
+    "${podman[@]}" run --rm -v "$OUT/$name":/o:Z docker.io/library/debian:trixie chown -R "$(container_owner)" /o
     (cd "$OUT/$name/root" && find . -type f | sed 's|^\.||' | head -12) || true   # head closes the pipe early
 done

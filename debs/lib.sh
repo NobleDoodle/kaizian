@@ -1,6 +1,31 @@
 # shellcheck shell=bash
-# What the package scripts share: provenance stamps from git. Sourced with REPO set to the
-# checkout.
+# What the build scripts share: the container engine and provenance stamps from git. Sourced
+# with REPO set to the checkout and die defined.
+
+# The container engine, one convention for every build script: PODMAN, a command split into
+# words (default rootless podman; "sudo podman" or docker work too).
+podman_given=${PODMAN:-}
+PODMAN=${PODMAN:-podman}
+read -ra podman <<<"$PODMAN"
+# container_owner -> the uid:gid that, inside a container, is the caller outside: root under
+# rootless podman (it maps the caller to root), the caller's own ids under sudo or docker.
+container_owner() {
+    if [[ ${podman[0]##*/} == podman ]] && ((EUID != 0)); then echo 0:0; else echo "$(id -u):$(id -g)"; fi
+}
+# privileged_engine: sets podman for the image and ISO builds, whose chroots need device nodes,
+# which rootless podman cannot make: PODMAN if set, else docker for a user in the docker group
+# (a build host without sudo), else podman, through sudo unless root.
+privileged_engine() {
+    if [[ -n $podman_given ]]; then return; fi
+    if ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+        podman=(docker)
+    elif ((EUID != 0)); then
+        podman=(sudo podman); echo "Using podman through sudo (set PODMAN to choose another engine)." >&2
+    else
+        podman=(podman)
+    fi
+    command -v "${podman[-1]}" >/dev/null 2>&1 || die "needs podman or docker"
+}
 #
 # A package records the commit of its own inputs (Kaizian-Git-Commit), never the commit or
 # branch the build ran from, so a rebuild of an unchanged package is the same file, which

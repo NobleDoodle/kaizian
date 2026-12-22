@@ -2,7 +2,7 @@
 # Builds Kaizian's .deb packages, each in a fresh, memory-capped Debian 13 container with
 # trixie-backports. Pins are in debs/versions.env, packaging in debs/recipes/<name>/debian.
 #
-#   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome] [system]   (podman + sudo)
+#   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome] [system]
 #       default: hyprbars, and keyring once its public key is in the recipe.
 #       quickshell, settings, welcome and system are built only when named.
 #       settings and welcome are Kaizian's own apps (apps/<name>, Phase 3A): they need the
@@ -19,7 +19,7 @@
 # Environment:
 #   KAIZIAN_VERSIONS     another versions.env (debs/check-hyprland-bp.sh uses it)
 #   KAIZIAN_TEST_KEY=1   keyring with a throwaway key, into out/debs-testkey/; never promotable
-#   PODMAN               default "sudo podman"; "podman" runs rootless (cgroup v2 memory caps)
+#   PODMAN               the container engine (debs/lib.sh: rootless podman unless set)
 #   KAIZIAN_HARVEST_OUT  where system keeps its harvest (default out/harvest), with KEY: a hash
 #                        of every source the harvest reads
 #   KAIZIAN_REUSE_HARVEST=1   system packs from the kept harvest instead of running the image's
@@ -344,9 +344,7 @@ system_stamps() {
     echo "$out"
 }
 
-PODMAN=${PODMAN:-sudo podman}
-# Rootless podman maps the container's root to the caller.
-owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
+owner=$(container_owner)
 HARVEST_DIR=${KAIZIAN_HARVEST_OUT:-$REPO/out/harvest}
 mkdir -p "$OUT" "$HARVEST_DIR"
 # Kaizian's own packages are built from the tree's files as the image takes them
@@ -383,7 +381,7 @@ for name in "${want[@]}"; do
     esac
     echo "== $name"
     # Host networking: Kaizian's firewall denies routed traffic, so a bridged container has none.
-    $PODMAN run --rm --network host --memory=$mem --memory-swap=$mem \
+    "${podman[@]}" run --rm --network host --memory=$mem --memory-swap=$mem \
         -v "$REPO/debs":/debs:ro -v "$SRC_TREE/apps":/apps:ro -v "$SRC_TREE":/repo:ro -v "$VERSIONS":/versions.env:ro -v "$OUT":/out:Z \
         -v "$HARVEST_DIR":/harvest:Z -e KAIZIAN_HARVEST_KEY="$key" -e KAIZIAN_REUSE_HARVEST="${KAIZIAN_REUSE_HARVEST:-}" \
         -e KAIZIAN_SYSTEM_ONLY="${KAIZIAN_SYSTEM_ONLY:-}" \

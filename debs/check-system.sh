@@ -10,12 +10,12 @@
 #   3. an update (a newer build of every package, one file dropped) leaves the same files, less that one;
 #   4. after apt purge of Kaizian's packages, none of their files or links is left.
 #
-#   debs/check-system.sh [deb folder]     (default out/debs; podman, "sudo podman" unless PODMAN)
+#   debs/check-system.sh [deb folder]     (default out/debs; PODMAN: debs/lib.sh)
 #
 # The folder must hold the system packages, image.list and units.list (build.sh copies them
 # next to the .debs), kaizian-settings, kaizian-welcome, and the packages they need that are
 # not in Debian: kaizian-archive-keyring and xdg-terminal-exec (debs/pack-extras.sh).
-# Environment: PODMAN (default "sudo podman"), KAIZIAN_CHECK_MEM (default 2g),
+# Environment: PODMAN (debs/lib.sh), KAIZIAN_CHECK_MEM (default 2g),
 # KAIZIAN_VERSIONS (another versions.env, as for debs/build.sh), KAIZIAN_CHECK_OUT (keep the
 # lists and logs there).
 set -Eeuo pipefail
@@ -161,8 +161,9 @@ fi
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 DEBS=$(realpath "${1:-$REPO/out/debs}")
-PODMAN=${PODMAN:-sudo podman}
-owner="$(id -u):$(id -g)"; [[ $PODMAN == sudo* ]] || owner=0:0
+# shellcheck source=lib.sh
+. "$REPO/debs/lib.sh"
+owner=$(container_owner)
 # shellcheck source=versions.env
 . "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}"
 for f in image.list units.list; do [[ -s $DEBS/$f || $f == units.list ]] || die "no $f in $DEBS: run debs/build.sh system"; done
@@ -173,7 +174,7 @@ done
 # The results stay in KAIZIAN_CHECK_OUT (default: a temporary folder, removed afterwards).
 if [[ -n ${KAIZIAN_CHECK_OUT:-} ]]; then work=$KAIZIAN_CHECK_OUT; mkdir -p "$work"
 else work=$(mktemp -d); trap 'rm -rf "$work"' EXIT; fi
-$PODMAN run --rm --network host --memory="${KAIZIAN_CHECK_MEM:-2g}" --memory-swap="${KAIZIAN_CHECK_MEM:-2g}" \
+"${podman[@]}" run --rm --network host --memory="${KAIZIAN_CHECK_MEM:-2g}" --memory-swap="${KAIZIAN_CHECK_MEM:-2g}" \
     -v "$REPO/debs/check-system.sh":/check.sh:ro -v "$DEBS":/debs:ro \
     -v "$REPO/debs/redrawn.list":/redrawn.list:ro -v "$REPO/debs/own.list":/own.list:ro -v "$work":/out:Z -e OWNER="$owner" \
     "$DEBIAN_IMAGE" bash /check.sh --inside
