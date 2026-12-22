@@ -104,7 +104,8 @@ agent_entries() {
 # They all run in one shell rather than one process per entry: a settings
 # window that takes a second to open is a settings window nobody opens.
 # $2 names the field (check, or when): a row the menu would hide (AliDNS outside China) is
-# no choice here either.
+# no choice here either. The expressions are the menu's own, Kaizian's file and the user's
+# extension, run as the menu itself runs them; nothing from the window goes into them.
 evaluate_checks() {
   local entries=$1 field=${2:-check} script
   script=$(jq -r --arg f "$field" '.[] | select(.[$f] != "") | "if " + .[$f] + "; then echo \"" + .id + "\ttrue\"; else echo \"" + .id + "\tfalse\"; fi"' <<<"$entries")
