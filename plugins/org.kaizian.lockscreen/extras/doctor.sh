@@ -21,7 +21,6 @@ esac
 
 ID="org.kaizian.lockscreen"
 PLUGINS="$HOME/.config/kaizian/plugins"
-SHELL_JSON="$HOME/.config/kaizian/shell.json"
 HERE="$(cd "$(dirname "$(realpath "$0")")/.." && pwd)"
 
 problems=0
