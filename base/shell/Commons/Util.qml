@@ -1,6 +1,8 @@
 pragma Singleton
 import Quickshell
 import QtQuick
+import "Numbers.js" as Numbers
+import "ShellWords.js" as ShellWords
 
 // Shared utility helpers used across plugins. Pure functions only — no
 // state. Anything stateful belongs on Color, Style, or a service.
@@ -19,9 +21,7 @@ QtObject {
   }
 
   function clamp(value, min, max) {
-    var n = Number(value)
-    if (!isFinite(n)) return min
-    return Math.max(min, Math.min(max, n))
+    return Numbers.clamp(value, min, max)
   }
 
   function clampAlpha(value) {
@@ -89,7 +89,7 @@ QtObject {
   // Single-quote a string for bash. The replace handles embedded single
   // quotes by closing, escaping, and re-opening the literal.
   function shellQuote(value) {
-    return "'" + String(value || "").replace(/'/g, "'\\''") + "'"
+    return ShellWords.quote(value)
   }
 
   function execDetached(command) {

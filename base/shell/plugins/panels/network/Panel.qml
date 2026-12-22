@@ -724,7 +724,7 @@ Panel {
   }
 
   function formatBytes(bytes) {
-    return Model.formatBytes(bytes, Commons.I18n.formatNumber)
+    return Numbers.formatBytes(bytes, Commons.I18n.formatNumber)
   }
 
   function formatRate(bytesPerSec) {

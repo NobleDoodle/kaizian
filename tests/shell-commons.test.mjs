@@ -1,0 +1,44 @@
+// base/shell/Commons/Numbers.js and ShellWords.js: the helpers the shell and
+// its plugins share (Util, BorderGeometry, HyprLook and the panels' models).
+//   node --test tests/shell-commons.test.mjs
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { loadQmlJs } from "./lib/qml-js.mjs"
+
+const numbers = loadQmlJs(new URL("../base/shell/Commons/Numbers.js", import.meta.url))
+const words = loadQmlJs(new URL("../base/shell/Commons/ShellWords.js", import.meta.url))
+
+test("clamp keeps a number in range; anything not a number is the minimum", () => {
+  assert.equal(numbers.clamp(5, 0, 10), 5)
+  assert.equal(numbers.clamp(-1, 0, 10), 0)
+  assert.equal(numbers.clamp(11, 0, 10), 10)
+  assert.equal(numbers.clamp("3", 0, 10), 3)
+  assert.equal(numbers.clamp(NaN, 2, 10), 2)
+  assert.equal(numbers.clamp(undefined, 2, 10), 2)
+})
+
+test("formatBytes: decimal units, one decimal under 100, none from 100 on", () => {
+  assert.equal(numbers.formatBytes(0), "0 B")
+  assert.equal(numbers.formatBytes(999), "999 B")
+  assert.equal(numbers.formatBytes(1000), "1 KB")
+  assert.equal(numbers.formatBytes(1500), "1.5 KB")
+  assert.equal(numbers.formatBytes(99_940_000), "99.9 MB")
+  assert.equal(numbers.formatBytes(255_230_000_000), "255 GB")
+  assert.equal(numbers.formatBytes(2.5e12), "2.5 TB")
+  assert.equal(numbers.formatBytes(-5), "0 B")
+  assert.equal(numbers.formatBytes("junk"), "0 B")
+})
+
+test("formatBytes writes the number with the formatter it is given", () => {
+  const comma = (value, decimals) => Number(value).toFixed(decimals ?? 0).replace(".", ",")
+  assert.equal(numbers.formatBytes(1500, comma), "1,5 KB")
+  assert.equal(numbers.formatBytes(12, comma), "12 B")
+})
+
+test("quote makes any value one bash word", () => {
+  assert.equal(words.quote("plain"), "'plain'")
+  assert.equal(words.quote("it's"), "'it'\\''s'")
+  assert.equal(words.quote("$(id)"), "'$(id)'")
+  assert.equal(words.quote(""), "''")
+  assert.equal(words.quote(null), "''")
+})

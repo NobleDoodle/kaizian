@@ -15,3 +15,5 @@ Translations 1.0 Translations.qml
 WatchedFile 1.0 WatchedFile.qml
 Hypr 1.0 Hypr.js
 BorderGeometry 1.0 BorderGeometry.js
+Numbers 1.0 Numbers.js
+ShellWords 1.0 ShellWords.js
