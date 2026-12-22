@@ -170,6 +170,7 @@ is "browser-policy.sh sources the library" yes "$r"
 # ---- Python: kaizian_cli
 if python3 -I - "$REPO/base/lib/python" "$work" <<'PY'
 import os, subprocess, sys
+sys.dont_write_bytecode = True
 sys.path.insert(0, sys.argv[1])
 import kaizian_cli as k
 
@@ -218,6 +219,7 @@ except RuntimeError as exc:
 # run(): exit codes and messages, in a child so SystemExit and signals stay there.
 prog = f"""
 import os, signal, sys, time
+sys.dont_write_bytecode = True
 sys.path.insert(0, {sys.argv[1]!r})
 import kaizian_cli as k
 def main(argv):
@@ -243,5 +245,7 @@ for what, code, err, out in [("ok", 0, "", ""), ("three", 3, "", ""), ("usage", 
 sys.exit(1 if fails else 0)
 PY
 then :; else failures=$((failures + 1)); fi
+[[ ! -e $REPO/base/lib/python/__pycache__ ]] && r=none || r=written
+is "importing kaizian_cli as documented writes no __pycache__" none "$r"
 
 (( failures == 0 )) && echo "kaizian-lib: all passed" || { echo "kaizian-lib: $failures failed" >&2; exit 1; }
