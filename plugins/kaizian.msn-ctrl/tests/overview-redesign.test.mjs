@@ -52,7 +52,7 @@ test("a floating space fans its overlapping windows out, and cards glide to new 
   assert.match(qml, /readonly property var fanLayout: \{[\s\S]*?var floating = WindowModel\.isFloatingSpace\(toplevels\)[\s\S]*?WindowModel\.fanOutRects\(rects, \{[\s\S]*?enabled: floating/)
   // Keyed by address from the list the layout was made from: a card rebuilt
   // before the layout is redone never takes another window's place.
-  assert.match(qml, /var key = String\(windows\[j\]\.address \|\| ""\)\s*if \(key && layout\.rects\[j\]\) byAddress\[key\] = layout\.rects\[j\]/)
+  assert.match(qml, /let key = String\(windows\[j\]\.address \|\| ""\)\s*if \(key && layout\.rects\[j\]\) byAddress\[key\] = layout\.rects\[j\]/)
   assert.match(qml, /function targetRectFor\(window\) \{[\s\S]*?root\.fanLayout\.byAddress\[key\][\s\S]*?root\.cardPlaces\[key\][\s\S]*?root\.stageRect\(root\.realRect\(window\.toplevel\)\)/)
   // Re-laid rows keep the order the cards stand in, once the overview is up.
   assert.match(qml, /standing\.push\(root\.stageReady && standingKey \? \(root\.cardPlaces\[standingKey\] \|\| null\) : null\)/)

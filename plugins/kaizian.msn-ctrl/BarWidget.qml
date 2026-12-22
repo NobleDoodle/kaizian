@@ -35,7 +35,7 @@ BarWidget {
 
   function workspaceById(id) {
     var values = Hyprland.workspaces.values
-    for (var i = 0; i < values.length; i++) {
+    for (let i = 0; i < values.length; i++) {
       if (values[i].id === id) return values[i]
     }
 
@@ -82,8 +82,8 @@ BarWidget {
 
   function interactionGeometry() {
     var spaces = []
-    for (var i = 0; i < workspaceButtons.count; i++) {
-      var button = workspaceButtons.itemAt(i)
+    for (let i = 0; i < workspaceButtons.count; i++) {
+      let button = workspaceButtons.itemAt(i)
       if (!button) continue
       spaces.push({
         index: i,

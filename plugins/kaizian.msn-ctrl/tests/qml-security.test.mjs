@@ -50,7 +50,7 @@ test("commit revalidates and focuses stable identity", () => {
 
 test("a minimized window is restored by kaizian-window, from a validated address", () => {
   assert.match(qml,
-    /if \(SwitcherModel\.isMinimized\(live\)\) \{\s*var minimizedAddress = SwitcherModel\.hexAddress\(live\)\s*if \(!minimizedAddress\) return\s*Quickshell\.execDetached\(\{\s*command: root\.trusted\(\["kaizian-window", "restore", minimizedAddress\]\)/)
+    /if \(SwitcherModel\.isMinimized\(live\)\) \{\s*let minimizedAddress = SwitcherModel\.hexAddress\(live\)\s*if \(!minimizedAddress\) return\s*Quickshell\.execDetached\(\{\s*command: root\.trusted\(\["kaizian-window", "restore", minimizedAddress\]\)/)
   assert.equal(switcherModel.hexAddress({ address: "561e3ABFF1a0" }), "0x561e3abff1a0")
   assert.equal(switcherModel.hexAddress({ address: "0x1f" }), "0x1f")
   assert.equal(switcherModel.hexAddress({ address: "1f; rm -rf" }), "")

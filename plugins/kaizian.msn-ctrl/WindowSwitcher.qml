@@ -149,7 +149,7 @@ Item {
 
   function monitorScreen(name) {
     var screens = Quickshell.screens || []
-    for (var i = 0; i < screens.length; i++) {
+    for (let i = 0; i < screens.length; i++) {
       if (String(screens[i].name || "") === String(name || "")) return screens[i]
     }
     return screens.length > 0 ? screens[0] : null
@@ -218,7 +218,7 @@ Item {
   function selectedIndexForStableId(id, windows) {
     var wanted = String(id || "")
     if (!wanted) return -1
-    for (var i = 0; i < windows.length; i++) {
+    for (let i = 0; i < windows.length; i++) {
       if (String(windows[i].stableId || "") === wanted) return i
     }
     return -1
@@ -229,10 +229,10 @@ Item {
     var previousStableId = root.currentStableId()
     var previousIndex = root.selectedIndex
     try {
-      var filtered = SwitcherModel.switchableClients(Hyprland.toplevels.values,
+      let filtered = SwitcherModel.switchableClients(Hyprland.toplevels.values,
         root.scope, SwitcherModel.MAX_CLIENTS)
-      var decorated = []
-      for (var i = 0; i < filtered.length; i++) decorated.push(root.decorate(filtered[i]))
+      let decorated = []
+      for (let i = 0; i < filtered.length; i++) decorated.push(root.decorate(filtered[i]))
       root.clients = decorated
       root.modelError = ""
 
@@ -242,7 +242,7 @@ Item {
           root.selectedIndex = SwitcherModel.nextIndex(
             root.selectedIndex, root.queuedDelta, decorated.length)
       } else {
-        var preserved = root.selectedIndexForStableId(previousStableId, decorated)
+        let preserved = root.selectedIndexForStableId(previousStableId, decorated)
         root.selectedIndex = preserved >= 0 ? preserved
           : decorated.length > 0 ? Math.min(Math.max(previousIndex, 0), decorated.length - 1) : -1
       }
@@ -357,7 +357,7 @@ Item {
   function open(payloadJson) {
     var direction = 1
     try {
-      var payload = JSON.parse(payloadJson || "{}")
+      let payload = JSON.parse(payloadJson || "{}")
       direction = Number(payload.direction)
       if (!isFinite(direction) || direction === 0) direction = 1
     } catch (_error) { }
@@ -429,7 +429,7 @@ Item {
     // A minimized window goes back to the workspace it left, focused and on
     // top: kaizian-window owns that, as the dock's restore does.
     if (SwitcherModel.isMinimized(live)) {
-      var minimizedAddress = SwitcherModel.hexAddress(live)
+      let minimizedAddress = SwitcherModel.hexAddress(live)
       if (!minimizedAddress) return
       Quickshell.execDetached({
         command: root.trusted(["kaizian-window", "restore", minimizedAddress])
@@ -499,8 +499,8 @@ Item {
   function geometry(_argument) {
     var cards = []
     var cells = root.grid.cells
-    for (var i = 0; i < cells.length && i < root.clients.length; i++) {
-      var point = cardLayer.mapToItem(keyScope, cells[i].x, cells[i].y)
+    for (let i = 0; i < cells.length && i < root.clients.length; i++) {
+      let point = cardLayer.mapToItem(keyScope, cells[i].x, cells[i].y)
       cards.push({
         index: i,
         stableId: String(root.clients[i].stableId || ""),

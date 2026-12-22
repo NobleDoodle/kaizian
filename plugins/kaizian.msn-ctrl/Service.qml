@@ -46,7 +46,7 @@ Item {
     if (!root.spacesLoaded) return []
     var monitors = []
     var screens = Hyprland.monitors.values
-    for (var i = 0; i < screens.length; i++) {
+    for (let i = 0; i < screens.length; i++) {
       monitors.push({
         id: screens[i].id,
         name: screens[i].name,
@@ -55,7 +55,7 @@ Item {
     }
     var live = []
     var workspaces = Hyprland.workspaces.values
-    for (var j = 0; j < workspaces.length; j++) {
+    for (let j = 0; j < workspaces.length; j++) {
       live.push({
         id: workspaces[j].id,
         monitorId: workspaces[j].monitor ? workspaces[j].monitor.id : -1,
@@ -70,7 +70,7 @@ Item {
   onKeptSpacesLuaChanged: root.queueKeep()
 
   function keptFor(monitorId) {
-    for (var i = 0; i < root.keptSpaces.length; i++)
+    for (let i = 0; i < root.keptSpaces.length; i++)
       if (root.keptSpaces[i].id === Number(monitorId)) return root.keptSpaces[i].ids
     return []
   }
@@ -121,7 +121,7 @@ Item {
   function loadManagedSpaces(raw) {
     var values = []
     try {
-      var parsed = JSON.parse(String(raw || "[]"))
+      let parsed = JSON.parse(String(raw || "[]"))
       if (Array.isArray(parsed)) values = parsed
     } catch (_error) { }
     var next = root.normalizedManagedSpaces(values)
@@ -142,9 +142,9 @@ Item {
   function normalizedSpaceNames(values) {
     var source = values && typeof values === "object" ? values : ({})
     var next = ({})
-    for (var key in source) {
-      var id = Math.floor(Number(key))
-      var name = WindowModel.normalizedSpaceName(source[key], 32)
+    for (let key in source) {
+      let id = Math.floor(Number(key))
+      let name = WindowModel.normalizedSpaceName(source[key], 32)
       if (WindowModel.isSpaceId(id) && name) next[String(id)] = name
     }
     return next
@@ -153,7 +153,7 @@ Item {
   function loadSpaceNames(raw) {
     var values = ({})
     try {
-      var parsed = JSON.parse(String(raw || "{}"))
+      let parsed = JSON.parse(String(raw || "{}"))
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
         values = parsed
     } catch (_error) { }
@@ -203,7 +203,7 @@ Item {
 
   function setSettings(changes) {
     var merged = JSON.parse(JSON.stringify(root.settings))
-    for (var key in changes) merged[key] = changes[key]
+    for (let key in changes) merged[key] = changes[key]
     var next = WindowModel.normalizedSettings(merged)
     if (JSON.stringify(next) !== JSON.stringify(root.settings))
       root.settings = next
@@ -252,8 +252,8 @@ Item {
 
   function applyRawShellJson(raw) {
     try {
-      var parsed = JSON.parse(String(raw || "{}"))
-      var settings = SwitcherModel.switcherSettings(
+      let parsed = JSON.parse(String(raw || "{}"))
+      let settings = SwitcherModel.switcherSettings(
         parsed ? parsed.bar : null, "kaizian.msn-ctrl")
       root.altTabOnlyThisWorkspace = settings.onlyWorkspace
       root.altTabScratchpads = settings.scratchpads
@@ -342,7 +342,7 @@ Item {
     onExited: function(exitCode) {
       if (root.shuttingDown) return
       if (exitCode !== 0) {
-        var detail = String(readyStdout.text || readyStderr.text || "").trim()
+        let detail = String(readyStdout.text || readyStderr.text || "").trim()
         console.warn("kaizian.msn-ctrl: failed to tell Hyprland the overview is ready (exit "
           + exitCode + ")" + (detail ? ": " + detail : ""))
       }
@@ -434,7 +434,7 @@ Item {
     function set(ids: string): string {
       var raw = String(ids || "").trim()
       var values = raw ? raw.split(":") : []
-      for (var i = 0; i < values.length; i++) {
+      for (let i = 0; i < values.length; i++) {
         if (!/^\d+$/.test(values[i])) return "invalid"
         values[i] = Number(values[i])
       }
