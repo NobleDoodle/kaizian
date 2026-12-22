@@ -415,11 +415,11 @@ Item {
   readonly property var healthIssues: {
     var list = []
     if (root.multimediaMissing)
-      list.push({ text: root.tr("Video designs, clip designs and the unlock clip need qml6-module-qtmultimedia, which Kaizian does not install."),
-                  packages: ["qt6-multimedia"] })
+      list.push({ text: root.tr("Video designs, clip designs and the unlock clip need qml6-module-qtmultimedia."),
+                  packages: ["qml6-module-qtmultimedia"] })
     if (root.wallpaperBroken && root.wallpaperIsWebp)
       list.push({ text: root.tr("Your wallpaper is WebP, which the shell can only read with qt6-image-formats-plugins."),
-                  packages: ["qt6-imageformats"] })
+                  packages: ["qt6-image-formats-plugins"] })
     var dirs = service && service.shadowingDirs ? service.shadowingDirs : []
     if (dirs.length > 0)
       list.push({ text: root.tr("Another copy of this plugin may load instead of this one: %1. Move it out of ~/.config/kaizian/plugins/ (to ~/.local/share/kaizian/lockscreen-backups) and restart the shell.").arg(dirs.join(", ")),

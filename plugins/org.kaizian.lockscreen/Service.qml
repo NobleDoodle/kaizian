@@ -1363,7 +1363,7 @@ Item {
   // in a terminal the user can see: apt asks for the password there, and
   // the doctor's report stays on screen until a key is pressed. Only the
   // packages the plugin itself uses can be asked for.
-  readonly property var installablePackages: ["qt6-multimedia", "qt6-imageformats"]
+  readonly property var installablePackages: ["qml6-module-qtmultimedia", "qt6-image-formats-plugins"]
   readonly property string doctorPath: pluginDir + "/extras/doctor.sh"
 
   function shellQuote(text) { return "'" + String(text).replace(/'/g, "'\\''") + "'" }
@@ -1394,9 +1394,7 @@ Item {
   function installPackages(names) {
     var list = (names || []).map(String).filter(function(n) { return installablePackages.indexOf(n) !== -1 })
     if (list.length === 0) return false
-    var debian = { "qt6-multimedia": "qml6-module-qtmultimedia", "qt6-imageformats": "qt6-image-formats-plugins" }
-    var pkgs = list.map(function(n) { return debian[n] || n })
-    var command = "kaizian-pkg-add " + pkgs.join(" ") + " && kaizian restart shell"
+    var command = "kaizian-pkg-add " + list.join(" ") + " && kaizian restart shell"
     openInTerminal(command, command)
     logEvent("install " + list.join(" "))
     return true
@@ -2045,7 +2043,7 @@ esac
 
   function playSting() {
     if (stingPath.length === 0 || stingPlaying) return false
-    // No player without qt6-multimedia; setting stingPlaying anyway would
+    // No player without qml6-module-qtmultimedia; setting stingPlaying anyway would
     // stick, since only the window's timers ever call endSting().
     if (!multimediaAvailable) return false
     stingPlaying = true
@@ -3274,7 +3272,7 @@ echo "$out"
     // animation never runs, so nothing can leave the session stuck behind it.
     // A clip design keeps the surface and plays its video as the unlock. The
     // design says when it is done; the failsafe does not care what it thinks.
-    // Without qt6-multimedia a clip design has already fallen back to
+    // Without qml6-module-qtmultimedia a clip design has already fallen back to
     // Classic, so unlock instantly instead of waiting on the clip failsafe.
     // Reduce motion means no moving unlock either: no clip, no animation.
     if (designHasClip && multimediaAvailable && !motionReduced && (sessionLock.locked || sessionLock.secure)) {
@@ -3894,7 +3892,7 @@ echo "$out"
 
   // The unlock clip window (see StingWindow.qml). It is the only part of the
   // service that touches QtMultimedia, so it loads through this Loader:
-  // without qt6-multimedia the load fails, the video features switch off and
+  // without qml6-module-qtmultimedia the load fails, the video features switch off and
   // the rest of the service — the lock screen and the `lock` IPC target —
   // carries on. Importing QtMultimedia at the top of this file instead would
   // take the whole service down with a bare "Target not found".
@@ -3906,7 +3904,7 @@ echo "$out"
     onLoaded: item.lock = root
     onStatusChanged: {
       if (status === Loader.Error) {
-        console.warn("lockscreen: qt6-multimedia is not installed; video designs and unlock clips are disabled."
+        console.warn("lockscreen: qml6-module-qtmultimedia is not installed; video designs and unlock clips are disabled."
           + " Install it with `kaizian-pkg-add qml6-module-qtmultimedia`, then run `kaizian restart shell`.")
       }
     }
