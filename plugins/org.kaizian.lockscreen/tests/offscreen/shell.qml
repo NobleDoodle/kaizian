@@ -82,10 +82,15 @@ ShellRoot {
     onTriggered: shell.explorerSteps[shell.explorerStep++]()
   }
 
-  function lockTarget() {
-    var list = service.data
-    for (var i = 0; i < list.length; i++)
-      if (list[i] && list[i].target === "lock") return list[i]
+  // The service's IpcHandler for "lock", wherever it sits under the service.
+  function lockTarget(node) {
+    var list = (node || service).data || []
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i]) continue
+      if (list[i].target === "lock") return list[i]
+      var found = list[i].data ? shell.lockTarget(list[i]) : null
+      if (found) return found
+    }
     return null
   }
 
