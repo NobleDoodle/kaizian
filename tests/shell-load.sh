@@ -3,6 +3,8 @@
 # with a scratch HOME and runtime folder, and fail on any QML error or a
 # desktop that never gets ready (the bar built, the plugins scanned).
 #   tests/shell-load.sh [--keep]     needs sway and quickshell
+# A plugin that fails to load (a service, panel or bar) fails it too, as does
+# any QML syntax error the log reports (tests/shell-load-selftest.sh proves it).
 #   KAIZIAN_SUMMON="kaizian.agents kaizian.clock" also opens those panels, and
 #   their QML errors count too.
 # Kaizian's commands are not on PATH, so every one the shell runs fails to
@@ -26,12 +28,16 @@ for entry in "$repo"/base/*; do ln -s "$entry" "$scratch/kaizian/"; done
 # Kaizian's plugins, plus the fixtures in tests/fixtures/shell-plugins, which the
 # account's shell.json (the shipped one) turns on.
 mkdir "$scratch/kaizian/plugins"
-for plugin in "$repo"/plugins/*/ "$repo"/tests/fixtures/shell-plugins/*/; do
+# KAIZIAN_EXTRA_PLUGINS names more plugin folders to install and turn on
+# (tests/shell-load-selftest.sh plants a broken one).
+extra_ids=()
+for plugin in "$repo"/plugins/*/ "$repo"/tests/fixtures/shell-plugins/*/ ${KAIZIAN_EXTRA_PLUGINS:-}; do
   ln -s "${plugin%/}" "$scratch/kaizian/plugins/"
 done
+for plugin in ${KAIZIAN_EXTRA_PLUGINS:-}; do extra_ids+=("$(jq -r .id "$plugin/manifest.json")"); done
 mkdir -p "$scratch/home/.config/kaizian" "$scratch/home/.local/state/kaizian/current"
-jq '.plugins += [{id: "org.kaizian.test-auth", word: "configured"}]' "$repo/base/config/kaizian/shell.json" \
-  >"$scratch/home/.config/kaizian/shell.json"
+jq '.plugins += [{id: "org.kaizian.test-auth", word: "configured"}] + [$ARGS.positional[] | {id: .}]' \
+  "$repo/base/config/kaizian/shell.json" --args "${extra_ids[@]}" >"$scratch/home/.config/kaizian/shell.json"
 
 shell_qml="$repo/base/shell/shell.qml"
 cat >"$scratch/inner.sh" <<INNER
@@ -72,7 +78,7 @@ env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$scratch/home" XDG_RUNTIME_DIR="$sc
 
 failed=0
 errors=$(sed 's/\x1b\[[0-9;]*m//g' "$scratch/shell.log" \
-  | grep -E 'TypeError|ReferenceError|SyntaxError|is not a function|Cannot (read|assign)|unavailable|is not a type|Failed to load|not found|Binding loop' \
+  | grep -iE 'TypeError|ReferenceError|SyntaxError|Syntax error|Expected token|Unexpected token|is not a function|Cannot (read|assign)|unavailable|is not a type|failed to load|load failed for|is not installed|not found|Binding loop' \
   | grep -v 'binary could not be found' | sort -u)
 if [[ -n $errors ]]; then
   echo "not ok - QML errors:"
@@ -126,6 +132,20 @@ if [[ $(cat "$scratch/home/.local/state/kaizian/background-intro.session-id" 2>/
   echo "ok - a new login writes the session marker"
 else
   echo "not ok - the session marker is '$(cat "$scratch/home/.local/state/kaizian/background-intro.session-id" 2>/dev/null)'"
+  failed=1
+fi
+# listPlugins' active: loaded now. The bar in use, a service that runs, a
+# widget on the bar; an overlay nobody opened is not.
+loaded=$(jq -r '[.[] | select(.active) | .id] | join(" ")' "$scratch/plugins.json" 2>/dev/null)
+missing="" wrong=""
+for id in kaizian.bar org.kaizian.lockscreen org.kaizian.test-auth kaizian.clock org.kaizian.pocket; do
+  [[ " $loaded " == *" $id "* ]] || missing+=" $id"
+done
+[[ " $loaded " == *" kaizian.emojis "* ]] && wrong=" kaizian.emojis"
+if [[ -z $missing && -z $wrong ]]; then
+  echo "ok - listPlugins marks what is loaded active"
+else
+  echo "not ok - listPlugins active: missing${missing:- none}, wrongly active${wrong:- none}"
   failed=1
 fi
 exit "$failed"
