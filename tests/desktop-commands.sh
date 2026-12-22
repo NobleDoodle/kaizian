@@ -401,7 +401,7 @@ mhome=$work/mhome
 mkdir -p "$mhome/.config/hypr/bindings" "$mhome/.config/kaizian/extensions" "$mhome/.local/state/kaizian/toggles"
 cat >"$mhome/.config/hypr/bindings/mine.lua" <<'LUA'
 o.bind("SUPER + F", "Files", "kaizian-launch-nautilus")
-o.bind("SUPER + ALT + F", "Files here", "omarchy-launch-nautilus-cwd --new")
+o.bind("SUPER + ALT + F", "Files here", "kaizian-launch-nautilus-cwd --new")
 o.bind("XF86TouchpadToggle", "Touchpad", "kaizian-toggle-touchpad toggle")
 o.bind("SUPER + G", "GPU", "kaizian-toggle-hybrid-gpu; kaizian-toggle-touchscreen")
 o.bind("SUPER + X", "Mine", "kaizian-toggle-touchpads-of-my-own")

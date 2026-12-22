@@ -47,7 +47,7 @@ run() { # <command> <args...>: exit status, then stdout and stderr
 
 for command in kaizian-network-wifi kaizian-network-ethernet kaizian-bluetooth; do
   is "$command --help: usage, exit 0" "exit 0" "$(run "$command" --help | head -n1)"
-  is "$command --help: the usage text" yes "$(run "$command" --help | grep -q '^Usage: kaizian ' && echo yes || echo no)"
+  is "$command --help: the usage text" yes "$(grep -q '^Usage: kaizian ' <<<"$(run "$command" --help)" && echo yes || echo no)"
   is "$command: an unknown command exits 2" "exit 2
 $command: unknown command 'frobnicate'" "$(run "$command" frobnicate | head -n2)"
 done

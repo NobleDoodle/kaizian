@@ -808,7 +808,8 @@ dispatch_sendshortcut_binding() {
   [[ -z $window ]] && window="activewindow"
 
   [[ -n $key ]] || return 1
-  local target="mods = $(lua_quote "$mods"), key = $(lua_quote "$key"), window = $(lua_quote "$window")"
+  local target
+  target="mods = $(lua_quote "$mods"), key = $(lua_quote "$key"), window = $(lua_quote "$window")"
   hypr_dispatch "hl.dsp.send_key_state({ $target, state = \"down\" })" || return 1
   sleep 0.05
   hypr_dispatch "hl.dsp.send_key_state({ $target, state = \"up\" })"
