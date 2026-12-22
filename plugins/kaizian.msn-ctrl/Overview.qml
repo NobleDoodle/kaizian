@@ -157,7 +157,7 @@ Item {
   // with them, as the real ones would.
   readonly property real hyprRounding: Math.max(0, Number(root.hyprDeco.rounding) || 0)
     * root.hyprDeco.power / 2
-  // The open/close motion, 20% faster than upstream's 240 ms in / 160 ms out.
+  // The open/close motion: 192 ms in, 128 ms out.
   // Style.duration: 0 with animations off (Settings > Effects, or the menu's
   // Animations Off), so the overview opens and closes at once.
   readonly property int openDuration: Style.duration(192)

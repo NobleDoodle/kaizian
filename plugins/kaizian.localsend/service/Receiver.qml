@@ -9,14 +9,7 @@ Item {
   property var shell: null
   property var manifest: null
 
-  // Some Kaizian 4.x releases (from 4.0.3) strip __sourceDir from third-party manifests
-  // (upstream issues #7 and #10); fall back to this file's own location.
-  readonly property string sourceDir: {
-    if (manifest && manifest.__sourceDir) return String(manifest.__sourceDir)
-    var url = String(Qt.resolvedUrl(".."))
-    if (url.indexOf("file://") !== 0) return ""
-    return decodeURIComponent(url.substring(7)).replace(/\/+$/, "")
-  }
+  readonly property string sourceDir: manifest && manifest.__sourceDir ? String(manifest.__sourceDir) : ""
   readonly property string controllerPath: sourceDir === "" ? "" : sourceDir + "/bin/localsend-controller"
 
   // The receiver switch. Off stops the daemon entirely: nothing listens on

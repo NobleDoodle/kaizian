@@ -31,8 +31,7 @@ Item {
   // wears a window's border width.
   readonly property int floatGap: Style.hyprGapsOut
   readonly property int floatBorderWidth: Style.borderSize
-  // Hyprland's blur switch, as the shell reads it (it is a bool, which the int
-  // parser below never matched, so the dock never saw blur on).
+  // Hyprland's blur switch, as the shell reads it.
   readonly property bool blurEnabled: Style.blurEnabled
   property var iconIndex: ({})
   property var pendingIconIndex: ({})
