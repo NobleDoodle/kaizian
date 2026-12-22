@@ -10,6 +10,10 @@ is() { # <what> <expected> <actual>
   else echo "FAIL  $1" >&2; echo "      expected: $2" >&2; echo "      got:      $3" >&2; failures=$((failures + 1)); fi
 }
 work=$(mktemp -d -t kz-hardware-fixes.XXXXXX); trap 'rm -rf "$work"' EXIT
+# Nothing reaches this machine's home: HOME and every XDG folder are in the scratch folder.
+export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_DATA_HOME=$work/home/.local/share \
+  XDG_STATE_HOME=$work/home/.local/state XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work/run
+mkdir -p "$HOME" "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
 
 # gpu <name> <vendor> <slot> <driver> <MemTotal kB>: runs the fix on that machine and prints the
 # boot parameters it left ("" for none).
