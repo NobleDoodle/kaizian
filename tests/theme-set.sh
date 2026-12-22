@@ -75,6 +75,15 @@ is "theme set: Hyprland reloads with the terminals" 1 "$(grep -c '^kaizian-resta
 kaizian-theme-set test-theme </dev/null >/dev/null 2>&1
 is "theme set again: the next still" "$state/theme/backgrounds/b.png" "$(readlink "$state/background")"
 
+# ---- A still whose name is also a glob pattern is still the one it names.
+mkdir -p "$tree/themes/glob-theme/backgrounds"
+cp "$tree/themes/test-theme/colors.toml" "$tree/themes/glob-theme/"
+printf 'x' >"$tree/themes/glob-theme/backgrounds/x[1].png"
+printf 'y' >"$tree/themes/glob-theme/backgrounds/y.png"
+kaizian-theme-set glob-theme </dev/null >/dev/null 2>&1
+kaizian-theme-set glob-theme </dev/null >/dev/null 2>&1
+is "theme set: a still named x[1].png cycles on" "$state/theme/backgrounds/y.png" "$(readlink "$state/background")"
+
 # ---- A background of its own: the shell switches it.
 : >"$CALLS"
 kaizian-theme-bg-set "$tree/themes/test-theme/backgrounds/a.png" </dev/null >/dev/null 2>&1

@@ -111,7 +111,7 @@ snapshot_current_background() {
 theme_background_state_file() {
   local theme="$1"
 
-  [[ -n $theme && ${theme##*/} == $theme && $theme != "." && $theme != ".." ]] || return 1
+  [[ -n $theme && ${theme##*/} == "$theme" && $theme != "." && $theme != ".." ]] || return 1
   printf '%s/%s\n' "$THEME_BACKGROUND_STATE_PATH" "$theme"
 }
 
@@ -152,13 +152,13 @@ choose_theme_background() {
 
   if [[ $PREVIOUS_THEME_NAME == "$THEME_NAME" ]]; then
     current_background=$(readlink "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
-    if [[ $theme_path != $CURRENT_THEME_PATH && ${current_background%/*} == $current_theme_backgrounds ]]; then
+    if [[ $theme_path != "$CURRENT_THEME_PATH" && ${current_background%/*} == "$current_theme_backgrounds" ]]; then
       current_background="$theme_path/backgrounds/${current_background##*/}"
     fi
 
     index=-1
     for i in "${!backgrounds[@]}"; do
-      if [[ ${backgrounds[$i]} == $current_background ]]; then
+      if [[ ${backgrounds[$i]} == "$current_background" ]]; then
         index=$i
         break
       fi
@@ -175,7 +175,7 @@ choose_theme_background() {
 
   state_file=$(theme_background_state_file "$THEME_NAME" 2>/dev/null || true)
   remembered_background=$(cat "$state_file" 2>/dev/null || true)
-  if [[ $theme_path != $CURRENT_THEME_PATH && ${remembered_background%/*} == $current_theme_backgrounds ]]; then
+  if [[ $theme_path != "$CURRENT_THEME_PATH" && ${remembered_background%/*} == "$current_theme_backgrounds" ]]; then
     remembered_background="$theme_path/backgrounds/${remembered_background##*/}"
   fi
   if [[ -f $remembered_background ]]; then
@@ -192,7 +192,7 @@ choose_staged_theme_background() {
   choose_theme_background "$NEXT_THEME_PATH" || return 1
   STAGED_THEME_BACKGROUND="$CHOSEN_THEME_BACKGROUND"
 
-  if [[ ${CHOSEN_THEME_BACKGROUND%/*} == $next_theme_backgrounds ]]; then
+  if [[ ${CHOSEN_THEME_BACKGROUND%/*} == "$next_theme_backgrounds" ]]; then
     CHOSEN_THEME_BACKGROUND="$CURRENT_THEME_PATH/backgrounds/${CHOSEN_THEME_BACKGROUND##*/}"
   fi
 }
@@ -388,20 +388,20 @@ rm -rf "$NEXT_THEME_PATH"
 mkdir -p "$NEXT_THEME_PATH" && chmod 0755 "$NEXT_THEME_PATH"
 
 # Copy official theme first, then overlay the user's theme on top
-cp -r "$KAIZIAN_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
+cp -R "$KAIZIAN_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
 # The stills ship from kaizian-wallpapers into the installed tree, never the git
 # checkout, so a dev-linked $KAIZIAN_PATH takes them from there.
 packaged_backgrounds="$KAIZIAN_PACKAGED_THEMES_PATH/$THEME_NAME/backgrounds"
 if [[ -d $packaged_backgrounds ]]; then
   mkdir -p "$NEXT_THEME_PATH/backgrounds"
-  cp -r --update=none "$packaged_backgrounds/." "$NEXT_THEME_PATH/backgrounds/"
+  cp -R --update=none "$packaged_backgrounds/." "$NEXT_THEME_PATH/backgrounds/"
 fi
 
 if theme_came_from_a_repo "$USER_THEMES_PATH/$THEME_NAME"; then
   stage_installed_theme "$USER_THEMES_PATH/$THEME_NAME"
   report_ignored_theme_files
 else
-  cp -r "$USER_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
+  cp -R "$USER_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
 fi
 
 # Generate colors.toml from alacritty.toml if theme is missing colors.toml
