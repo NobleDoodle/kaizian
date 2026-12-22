@@ -237,4 +237,3 @@ checks: `systemctl is-active greetd`, `kaizian-version`, `snapper list` (B), `uf
 - `kaizian-install`: the script.
 - `kaizian-uninstall`: back to the system from before (section 1b); installed by the script.
 - `vm-run.sh`: one throwaway VM from Debian's cloud image (row A), driven over SSH.
-- `REPORT-5A.md`: what was run, and what is left.
