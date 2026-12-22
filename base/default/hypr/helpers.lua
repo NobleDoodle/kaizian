@@ -93,7 +93,7 @@ local function shell_shortcut_registered(name)
 end
 
 -- Reach the shell through its global shortcut when it registers one, so the
--- keypress spawns nothing. Anything else runs the command as before.
+-- keypress spawns nothing. Anything else runs the command.
 local function shell_dispatcher(kind, target, command)
   local name = kind .. "." .. target
   if shell_shortcut_registered(name) then

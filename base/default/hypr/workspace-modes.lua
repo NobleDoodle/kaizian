@@ -242,7 +242,7 @@ end
 -- A window snapped into a zone on a floating workspace tiles too, even one that
 -- was floating before the mode (an app that floats by its own rule, or one
 -- floated with Super + T): the snap made it part of the layout, so a workspace
--- switched to tiling or scrolling takes it in (owner, 2026-12-18). It loses the
+-- switched to tiling or scrolling takes it in. It loses the
 -- zone and keeps the size it had before it, for kaizian-zones restore. A floating
 -- window snapped on a tiled workspace never carried the floating workspace's tag,
 -- so it is left floating.
