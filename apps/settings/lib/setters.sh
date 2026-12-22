@@ -331,8 +331,6 @@ plugin_cmd() {
   [[ $action == updates-cached ]] && { plugin_updates_cache; return; }
   # Everything the page reads.
   [[ $action == poll ]] && { plugins_report; return; }
-  [[ $action == self ]] && { self_update_state; return; }
-  [[ $action == self-check ]] && { self_check; return; }
   # Adding is the one action whose argument is a git URL rather than an id:
   # there is no id until the clone has been read and validated. `add-run` is
   # the detached half, re-entering after the shell's rescan has torn the

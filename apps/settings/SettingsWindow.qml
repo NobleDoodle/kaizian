@@ -1074,24 +1074,6 @@ Item {
   // the way it was found. The helper knows which is which.
   function resetSetting(key) { run(["reset", key]) }
 
-  // Whether this window is itself behind its remote. The cached answer draws
-  // the header at once; the check behind it corrects the cache a moment later.
-  readonly property var selfUpdate: state.selfUpdate !== undefined ? state.selfUpdate : ({})
-  readonly property int selfBehind: selfUpdate.behind !== undefined ? Number(selfUpdate.behind) : 0
-  readonly property string selfId: selfUpdate.id !== undefined ? String(selfUpdate.id) : ""
-  // Read from the manifest, which is where a version is decided; the title
-  // shows nothing until the state arrives rather than a number to correct.
-  readonly property string selfVersion: selfUpdate.version !== undefined ? String(selfUpdate.version) : ""
-
-  Process {
-    id: selfCheckProcess
-    command: ["bash", root.helperPath, "plugin", "self-check"]
-    // Once per opening, and never on the path of anything the user is waiting
-    // for: a fetch is a network round trip.
-    running: false
-    onRunningChanged: if (!running) Qt.callLater(function() { root.refresh() })
-  }
-
   // ---------------- search --------------------------------------------------
   //
   // Only the open page exists, so what the other pages hold cannot be asked of
@@ -1589,7 +1571,7 @@ Item {
       case "bar": return ["bar"]
       case "pocket": return ["pocket"]
       case "layout": return ["systemLayout", "bar", "hypr"]
-      case "plugin": return ["plugins", "pluginUpdates", "selfUpdate"]
+      case "plugin": return ["plugins", "pluginUpdates"]
       case "keys": return ["bindings"]
       case "workspaces": return ["workspaces"]
       case "compose": return ["compose"]
@@ -2307,17 +2289,6 @@ Item {
             font.pixelSize: Style.font.title
             font.bold: true
           }
-
-          // A number in the name's own weight would be read as part of it.
-          Text {
-            textFormat: Text.PlainText
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.selfVersion !== ""
-            text: root.selfVersion
-            color: root.muted
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-          }
         }
 
         Row {
@@ -2325,32 +2296,6 @@ Item {
           anchors.rightMargin: Style.spacing.panelPadding
           anchors.verticalCenter: parent.verticalCenter
           spacing: Style.space(8)
-
-          // Beside the count rather than at the foot of the sidebar: being
-          // behind is a fact about the window, like what it has changed, and
-          // the foot of a long menu is the last place anyone reads.
-          Text {
-            textFormat: Text.PlainText
-            anchors.verticalCenter: parent.verticalCenter
-            visible: !root.busy && root.loaded && root.selfBehind > 0
-            text: "\uf0e7  Update available ("
-              + (root.selfBehind === 1 ? "1 commit behind" : root.selfBehind + " commits behind") + ")"
-            color: root.accent
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-            font.bold: true
-            font.underline: updateMouse.containsMouse
-            rightPadding: Style.space(8)
-
-            MouseArea {
-              id: updateMouse
-              anchors.fill: parent
-              anchors.margins: -Style.space(4)
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: if (root.selfId !== "") root.run(["plugin", "update", root.selfId])
-            }
-          }
 
           // What has changed is a fact about the window, not about the page
           // on screen — the live pages change nothing this window tracks, and

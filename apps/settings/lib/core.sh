@@ -13,6 +13,8 @@ MANAGED_CONF="$HYPR_DIR/omacontrol.conf"
 XCOMPOSE="${OMACONTROL_XCOMPOSE:-$HOME_DIR/.XCompose}"
 
 MANAGED_MARKER="omacontrol:managed"
+# The app's own folder: the search index reads its pages there.
+OMACONTROL_DIR="${OMACONTROL_DIR:-$(cd "$OMACONTROL_LIB/.." 2>/dev/null && pwd)}"
 
 die() { echo "omacontrol: $*" >&2; exit 1; }
 

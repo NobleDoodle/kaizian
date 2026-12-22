@@ -213,7 +213,6 @@ state_slice() {
     compose) jq -cn --argjson v "$(compose_entries)" '{ compose: $v }' ;;
     plugins) jq -cn --argjson v "$(plugins_state)" '{ plugins: $v }' ;;
     pluginUpdates) jq -cn --argjson v "$(plugin_updates_cache)" '{ pluginUpdates: $v }' ;;
-    selfUpdate) jq -cn --argjson v "$(self_update_state)" '{ selfUpdate: $v }' ;;
     agents) jq -cn --argjson v "$(agents_state)" '{ agents: $v }' ;;
     iconFonts) jq -cn --argjson v "$(icon_font_state)" '{ iconFonts: $v }' ;;
     branding) jq -cn --argjson v "$(branding_state)" '{ branding: $v }' ;;
@@ -381,7 +380,6 @@ state() {
   par_run compose compose_entries
   par_run plugins plugins_state
   par_run pluginupdates plugin_updates_cache
-  par_run selfupdate self_update_state
   par_run agents agents_state
   par_run browser menu_group_state setup.default.browser
   par_run files menu_group_state setup.default.files
@@ -493,7 +491,6 @@ state() {
     --argjson compose "${compose:-[]}" \
     --argjson plugins "${plugins:-[]}" \
     --argjson pluginUpdates "${pluginupdates:-{\}}" \
-    --argjson selfUpdate "${selfupdate:-{\}}" \
     --argjson agents "${agents:-null}" \
     --argjson iconFonts "${iconfonts:-{\}}" \
     --argjson branding "${branding:-{\}}" \
@@ -532,7 +529,6 @@ state() {
       compose: $compose,
       plugins: $plugins,
       pluginUpdates: $pluginUpdates,
-      selfUpdate: $selfUpdate,
       agents: $agents,
       groups: $groups,
       datetime: $datetime,

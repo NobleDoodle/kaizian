@@ -159,72 +159,9 @@ plugin_updates() {
   rm -f "$out"
 }
 
-# ------------------------------------------------------- our own update
-#
-# The window is itself a plugin, and a plugin that is behind says so in its
-# own corner rather than waiting to be noticed on the Plugins page. The id
-# comes from the manifest beside this code, so a fork or a clone reports on
-# itself rather than on whoever it was forked from.
-OMACONTROL_DIR="${OMACONTROL_DIR:-$(cd "$OMACONTROL_LIB/.." 2>/dev/null && pwd)}"
-
-self_id() {
-  jq -r '.id // empty' "$OMACONTROL_DIR/manifest.json" 2>/dev/null
-}
-
-# The manifest is the one place a version is written, so it is the one place
-# it is read from: a copy anywhere else is a number that goes stale on the
-# release that forgets it.
-self_version() {
-  jq -r '.version // empty' "$OMACONTROL_DIR/manifest.json" 2>/dev/null
-}
-
-# What the last sweep — the Plugins page, or self_check below — learned about
-# us. Reading the cache costs nothing, so the corner can be drawn immediately
-# and corrected once the check behind it lands.
-self_update_state() {
-  local id version
-  id=$(self_id)
-  version=$(self_version)
-  [[ -n $id ]] || { echo '{"behind":0,"checkedAt":0,"version":""}'; return; }
-
-  plugin_updates_cache | jq -c --arg id "$id" --arg version "$version" '
-    { id: $id, version: $version, behind: ((.results[$id] // 0)), checkedAt: (.checkedAt // 0) }'
-}
-
 # An http(s) address with a user or token before the host. An ssh user name
 # (`git@github.com`) is not a secret and is not counted.
 url_signed_in() { [[ ${1,,} =~ ^https?://[^/]*@ ]]; }
-plugin_remote_signed_in() {
-  url_signed_in "$(capture git -C "$1" remote get-url origin)"
-}
-
-# One fetch, ours only, folded into the same cache the Plugins page reads.
-# The window runs it in the background on open: it is a network round trip,
-# and nothing should wait on it.
-self_check() {
-  local id repo behind
-  id=$(self_id)
-  [[ -n $id ]] || return 0
-  repo="$HOME_DIR/.config/kaizian/plugins/$id"
-  [[ -d $repo/.git ]] || { self_update_state; return 0; }
-
-  # Not fetched with a sign-in in the address, for the reason the sweep gives.
-  if plugin_remote_signed_in "$repo"; then
-    behind=-3
-  elif GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -oBatchMode=yes}" \
-     git -C "$repo" fetch -q origin HEAD 2>/dev/null; then
-    behind=$(capture git -C "$repo" rev-list --count HEAD..FETCH_HEAD || echo 0)
-  else
-    behind=-2
-  fi
-
-  jq -c --arg id "$id" --argjson behind "${behind:-0}" --argjson at "$(date +%s)" \
-    '.checkedAt = $at | .results = ((.results // {}) | .[$id] = $behind)' \
-    <<<"$(plugin_updates_cache)" 2>/dev/null | write_update_cache
-
-  self_update_state
-}
-
 # ---------------------------------------------------------- applying one
 #
 # `kaizian-plugin-update <id> --yes` is entirely non-interactive: the diff and
