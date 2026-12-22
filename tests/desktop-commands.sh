@@ -282,5 +282,63 @@ is "captive portal: closes the sign-in window, whatever its host" \
   'hl.dsp.window.close({window=class:^chrome-portal"[.]example__.*$})' \
   "$(run kaizian-network-captive-portal 'http://portal".example/login' | sort -u | grep close)"
 
+# ---- Root without a terminal (P4): polkit asks, never a sudo that can't prompt.
+root=$work/root
+export KAIZIAN_ROOT=$root
+printf '#!/bin/bash\n[[ $1 == usbreset ]]\n' >"$stubs/kaizian-cmd-present"
+cat >"$stubs/asdcontrol" <<'SH'
+#!/bin/bash
+echo "asdcontrol $*" >>"$CALLS"
+case $1 in
+  --detect) echo "$2: Apple Studio Display" ;;
+  *) [[ $# == 1 ]] && echo "BRIGHTNESS=30000" ;;
+esac
+exit 0
+SH
+cat >"$stubs/usbreset" <<'SH'
+#!/bin/bash
+echo "usbreset $*" >>"$CALLS"
+rm -f "$KAIZIAN_ROOT/audio-stuck"
+SH
+cat >"$stubs/wpctl" <<'SH'
+#!/bin/bash
+[[ ! -e $KAIZIAN_ROOT/audio-stuck ]]
+SH
+printf '#!/bin/bash\nexit 0\n' >"$stubs/systemctl"
+chmod +x "$stubs"/*
+privileged() { grep -E '^(sudo|pkexec) [^-]' "$CALLS" | sed 's/ --detect.*/ --detect/; s/ -- .*//'; }
+
+mkdir -p "$root/dev/usb"
+: >"$root/dev/usb/hiddev0"
+chmod 444 "$root/dev/usb/hiddev0"
+reset
+kaizian-brightness-display-apple +5% </dev/null >/dev/null 2>&1
+is "Apple display brightness: as root through polkit" "pkexec asdcontrol --detect
+pkexec asdcontrol $root/dev/usb/hiddev0
+pkexec asdcontrol $root/dev/usb/hiddev0" "$(privileged)"
+is "Apple display brightness: the OSD shows the new level" "kaizian-osd -i brightness -p 50" "$(grep kaizian-osd "$CALLS")"
+chmod 644 "$root/dev/usb/hiddev0"
+reset
+kaizian-brightness-display-apple --no-osd 40% </dev/null >/dev/null 2>&1
+is "Apple display brightness: a device the user may write needs no root" "" "$(privileged)"
+is "Apple display brightness: sets the level asked" "asdcontrol --detect $root/dev/usb/hiddev0
+asdcontrol $root/dev/usb/hiddev0 -- 40%" "$(grep ^asdcontrol "$CALLS")"
+
+# A USB audio device stuck in SETUP under WirePlumber gets a reset.
+usb=$root/sys/bus/usb/devices/1-2
+mkdir -p "$usb/sound/card1" "$root/sys/class/sound" "$root/proc/asound/card1/pcm0p/sub0" "$root/proc/4242"
+printf '%s\n' 1234 >"$usb/idVendor"; printf '%s\n' 5678 >"$usb/idProduct"
+printf '%s\n' 1 >"$usb/busnum"; printf '%s\n' 2 >"$usb/devnum"; printf '%s\n' 'USB Mic' >"$usb/product"
+ln -sfn "$usb/sound/card1" "$root/sys/class/sound/card1"
+printf 'state: SETUP\nowner_pid   : 4242\n' >"$root/proc/asound/card1/pcm0p/sub0/status"
+echo wireplumber >"$root/proc/4242/comm"
+: >"$root/audio-stuck"
+reset
+kaizian-restart-audio </dev/null >/dev/null 2>&1
+status=$?
+is "restart audio: resets the stuck device as root through polkit" "pkexec timeout 25s usbreset 001/002" "$(privileged)"
+is "restart audio: and audio comes back" 0 "$status"
+unset KAIZIAN_ROOT
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"
