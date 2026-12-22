@@ -89,21 +89,19 @@ Item {
   readonly property string workspaceModesDir: xdgStateHome + "/kaizian/workspace-layouts"
   Process {
     id: modesScan
-    running: true
-    command: ["sh", "-c", "mkdir -p \"$1\" && grep -Hos -e 'mode = \"[a-z]*\"' -e 'default = \"[a-z]*\"' \"$1\"/*.lua; true", "_", root.workspaceModesDir]
+    command: ["sh", "-c", "grep -Hos -e 'mode = \"[a-z]*\"' -e 'default = \"[a-z]*\"' \"$1\"/*.lua; true", "_", root.workspaceModesDir]
     property bool again: false
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.workspaceModes = DockModel.parseWorkspaceModes(text)
     }
-    onExited: if (again) { again = false; running = true } else if (!modesWatch.running) modesWatch.running = true
+    onExited: if (again) { again = false; running = true }
   }
-  Process {
+  DirWatch {
     id: modesWatch
-    // setpriv: a shell that is killed cannot stop its children, and a watcher left behind
-    // holds one of the user's 128 inotify instances until it hears an event it cannot deliver.
-    command: ["setpriv", "--pdeathsig", "TERM", "inotifywait", "-mq", "-e", "close_write,moved_to,delete", root.workspaceModesDir]
-    stdout: SplitParser { onRead: function(_line) { modesTimer.restart() } }
+    dir: root.workspaceModesDir
+    events: "close_write,moved_to,delete"
+    onChanged: modesTimer.restart()
   }
   Timer {
     id: modesTimer
@@ -142,20 +140,19 @@ Item {
   property bool aiOff: false
   Process {
     id: aiScan
-    running: true
-    command: ["sh", "-c", "mkdir -p \"$1\"; test -e \"$1/ai-off\" && echo off || echo on", "_", root.aiTogglesDir]
+    command: ["sh", "-c", "test -e \"$1/ai-off\" && echo off || echo on", "_", root.aiTogglesDir]
     property bool again: false
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.aiOff = text.trim() === "off"
     }
-    onExited: if (again) { again = false; running = true } else if (!aiWatch.running) aiWatch.running = true
+    onExited: if (again) { again = false; running = true }
   }
-  Process {
+  DirWatch {
     id: aiWatch
-    // setpriv, as for modesWatch: ended by the kernel when the shell goes.
-    command: ["setpriv", "--pdeathsig", "TERM", "inotifywait", "-mq", "-e", "create,delete,moved_to,moved_from", root.aiTogglesDir]
-    stdout: SplitParser { onRead: function(_line) { aiTimer.restart() } }
+    dir: root.aiTogglesDir
+    events: "create,delete,moved_to,moved_from"
+    onChanged: aiTimer.restart()
   }
   Timer {
     id: aiTimer
