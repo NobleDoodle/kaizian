@@ -431,7 +431,7 @@ Item {
     onFinished: {
       if (root.incomingBackground) {
         // After a video was chosen during the reveal, the incoming still
-        // stays until OWE takes the background.
+        // stays: nothing here draws a video.
         root.displayedBackground = root.currentBackground && !root.isVideo(root.currentBackground)
           ? root.currentBackground : root.incomingBackground
         root.finishingTransition = true
@@ -460,7 +460,7 @@ Item {
       // Keep render updates enabled. The background layer has been observed to
       // lose its committed buffer while parked with updatesEnabled=false,
       // leaving a black desktop until kaizian-shell is restarted. A still
-      // wallpaper costs nothing to keep enabled. OWE manages video layers.
+      // wallpaper costs nothing to keep enabled.
       updatesEnabled: true
 
       property bool maskReady: false
@@ -512,8 +512,7 @@ Item {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       exclusionMode: ExclusionMode.Ignore
 
-      // OWE owns video backgrounds. This layer draws stills, and stays empty
-      // behind a video so OWE's own layer shows through.
+      // This layer draws stills; it stays empty for a video.
       BackgroundMedia {
         id: base
         anchors.fill: parent

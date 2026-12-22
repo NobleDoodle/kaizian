@@ -2130,7 +2130,6 @@ ShellRoot {
     }
 
     function applyTheme(colorsB64: string, shellB64: string): string {
-      if (shell.bootIntro) shell.bootIntro.cancelTheme()
       var background = shell.firstPartyServiceFor("kaizian.background")
       if (background && typeof background.setPendingTheme === "function" && typeof background.applyPendingTheme === "function") {
         background.setPendingTheme(colorsB64, shellB64)

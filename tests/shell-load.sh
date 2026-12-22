@@ -36,7 +36,7 @@ jq '.plugins += [{id: "org.kaizian.test-auth", word: "configured"}]' "$repo/base
 shell_qml="$repo/base/shell/shell.qml"
 cat >"$scratch/inner.sh" <<INNER
 #!/bin/bash
-QT_QPA_PLATFORM=wayland KAIZIAN_PATH="$scratch/kaizian" \
+QT_QPA_PLATFORM=wayland KAIZIAN_PATH="$scratch/kaizian" KAIZIAN_SESSION_ID=kz-shell-load \
   quickshell --no-duplicate -p "$shell_qml" >"$scratch/shell.log" 2>&1 &
 shell=\$!
 ready=false
@@ -118,6 +118,12 @@ if [[ $(tr '\n' ' ' <"$scratch/switch") == "ok $scratch/still.png " ]] \
   echo "ok - switchBackground takes the still and moves the link"
 else
   echo "not ok - switchBackground: $(tr '\n' ' ' <"$scratch/switch"), link $(readlink "$scratch/home/.local/state/kaizian/current/background")"
+  failed=1
+fi
+if [[ $(cat "$scratch/home/.local/state/kaizian/background-intro.session-id" 2>/dev/null) == kz-shell-load ]]; then
+  echo "ok - a new login writes the session marker"
+else
+  echo "not ok - the session marker is '$(cat "$scratch/home/.local/state/kaizian/background-intro.session-id" 2>/dev/null)'"
   failed=1
 fi
 exit "$failed"
