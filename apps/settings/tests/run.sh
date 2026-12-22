@@ -381,6 +381,19 @@ is "the networks list, with bands from the frequency" '[["Home",true,"5 GHz"],["
   "$(om wifi poll 2>/dev/null | jq -c '[.networks[] | [.ssid, .active, .band]]' 2>/dev/null)"
 stub nmcli 'exit 1'
 
+echo "== Network: Wi-Fi changes go through kaizian-network-wifi"
+stub kaizian-network-wifi '{ printf "%s|" "$@"; [[ $* == *--password-stdin* ]] && { IFS= read -r pw; printf "stdin=%s" "$pw"; }; echo; } >>'"'$T/wifi-calls'"'
+[[ $* == *Bad* ]] && { echo "kaizian-network-wifi: no saved Wi-Fi profile matching '"'"'Bad'"'"'" >&2; exit 1; }; exit 0'
+om wifi radio off; om wifi radio on
+printf 'p@ss word\n' | om wifi connect "My Net" --password-stdin
+om wifi connect -Cafe; om wifi disconnect; om wifi forget Home; om wifi band 5
+is "radio, connect (the secret on stdin, never as an argument), disconnect, forget by SSID, band" \
+  "off|,on|,connect|--|My Net|--password-stdin|stdin=p@ss word,connect|--|-Cafe|,disconnect|,forget|--ssid|--|Home|,band|5|" \
+  "$(paste -sd, "$T/wifi-calls")"
+err=$(om wifi forget Bad 2>&1 >/dev/null); rc=$?
+is "its refusal, in its words" "1 kaizian-settings: no saved Wi-Fi profile matching 'Bad'" "$rc $err"
+rm -f "$T/bin/kaizian-network-wifi" "$T/wifi-calls"
+
 echo "== Gradient: the bar and the dock each have their own switch"
 sj="$T/home/.config/kaizian/shell.json"
 mkdir -p "$(dirname "$sj")"; [[ -f $sj ]] || echo '{"appearance":{"gradient":true}}' >"$sj"
