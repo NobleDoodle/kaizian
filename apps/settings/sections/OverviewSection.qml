@@ -114,9 +114,7 @@ Ui.SectionBody {
         dismissable: modelData.id !== undefined
 
         onTriggered: {
-          if (modelData.migrate === true) {
-            page.app.run(["migrate", "start"])
-          } else if (modelData.page !== undefined) {
+          if (modelData.page !== undefined) {
             page.app.pageId = modelData.page
           } else if (modelData.action !== undefined) {
             page.app.pageId = modelData.action
