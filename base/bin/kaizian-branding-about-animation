@@ -22,21 +22,24 @@ ESC=$'\e'
 SHEEN_BAND="${ESC}[1m${ESC}[97m"
 SHEEN_SLANT=2
 SHEEN_HALF=2
+# The pace, which kaizian-launch-about keeps.
+# shellcheck disable=SC2034
 SHEEN_FRAME_SECONDS=0.025
+# shellcheck disable=SC2034
 SHEEN_REST_TICKS=8
 # Re-measure the grid every half second, the cadence a still logo already cost,
 # rather than spawning a process per frame.
+# shellcheck disable=SC2034
 SHEEN_POLL_FRAMES=20
 
 # A frame is one string holding every row of the logo, positioned and coloured,
 # so a tick writes the whole logo at once and never shows it half drawn.
 compose_frame() {
   local centre=$1
-  local row line length at from to frame=""
+  local row line at from to frame=""
 
   for (( row = 0; row < SHEEN_ROWS; row++ )); do
     line=${SHEEN_LINES[row]}
-    length=${#line}
 
     # Where the band crosses this row. Running off the right needs no clamp,
     # because a slice that starts past the end of a line is already empty, but a

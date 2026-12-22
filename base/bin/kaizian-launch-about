@@ -22,7 +22,6 @@ ABOUT_CONFIG=${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/kaizian/about-fastfetch.jsonc}
 # size the window, and the sheen has to repaint the very cells fastfetch drew the
 # logo on, so both read the padding from here.
 LOGO_PAD_LEFT=2
-LOGO_PAD_TOP=2
 LOGO_PAD_RIGHT=6
 
 # The content is measured once and then goes on living: an uptime that turns

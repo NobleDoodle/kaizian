@@ -311,7 +311,7 @@ def acquire_lock(path: str, timeout_s: float = 3.0):
         except OSError as exc:
             if exc.errno not in (errno.EACCES, errno.EAGAIN) or time.monotonic() >= deadline:
                 os.close(fd)
-                raise TimeoutError("HID device lock busy")
+                raise TimeoutError("HID device lock busy") from exc
             time.sleep(0.05)
 
 
