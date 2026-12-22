@@ -594,26 +594,12 @@ ShellRoot {
     return api
   }
 
-  // A copy of the active bar's per-screen thickness (screen name -> number),
-  // so a plugin holds no reference into the bar. A bar that reports none
-  // gives an empty map.
-  function detachedBarSizes(sizes) {
-    var copy = ({})
-    if (!Util.isPlainObject(sizes)) return copy
-    for (var name in sizes) {
-      var size = Number(sizes[name])
-      if (size > 0) copy[name] = size
-    }
-    return copy
-  }
-
   function pluginBarStateFor(cacheKey, pluginId) {
     if (_pluginBarStateApis[cacheKey]) return _pluginBarStateApis[cacheKey]
     var api = pluginBarStateApiComponent.createObject(null, { ownerPluginId: pluginId })
     if (!api) return null
     api.barHidden = Qt.binding(function() { return shell.bar ? shell.bar.barHidden === true : false })
     api.barSize = Qt.binding(function() { return shell.bar ? Math.max(0, shell.bar.barSize || 0) : 0 })
-    api.barSizes = Qt.binding(function() { return shell.bar ? shell.detachedBarSizes(shell.bar.screenBarSizes) : ({}) })
     api.fontFamily = Qt.binding(function() { return shell.bar ? String(shell.bar.fontFamily || "") : "" })
     api.position = Qt.binding(function() { return shell.bar ? String(shell.bar.position || "top") : "top" })
     var next = ({})
@@ -2135,10 +2121,9 @@ ShellRoot {
     }
 
     // ping answers while the bar and wallpaper are still loading; a restart
-    // keeps its cover up until they are there to fade into. A bar plugin that
-    // doesn't say whether it has drawn counts as drawn.
+    // keeps its cover up until they are there to fade into.
     function desktopReady(): bool {
-      return shell.bootIntro.desktopReady && !shell.bootIntro.cover && (typeof shell.bar.drawn !== "function" || shell.bar.drawn())
+      return shell.bootIntro.desktopReady && !shell.bootIntro.cover
     }
 
     function applyTheme(colorsB64: string, shellB64: string): string {
@@ -2284,12 +2269,6 @@ ShellRoot {
 
     function debugBarGeometry(): string {
       return JSON.stringify(shell.bar && shell.bar.debugBarGeometry ? shell.bar.debugBarGeometry() : [])
-    }
-
-    // The stretches of the bar that hold widgets, as the clear bar's text
-    // color check is handed them (Bar.widgetSpans).
-    function debugBarWidgetSpans(): string {
-      return shell.bar && shell.bar.widgetSpans ? shell.bar.widgetSpans() : ""
     }
 
     function summon(id: string, payloadJson: string): string {
