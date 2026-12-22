@@ -35,23 +35,23 @@ CATEGORIES=(
 )
 AGENTS=(claude codex opencode pi grok copilot crush cursor-agent amp kimi qwen kilo devin agy omp ori muse dsh mcode freebuff openclaw)
 
-printf '{'
-first=1
+# One JSON document, built by jq from the answers as they came: a choice or a name with a
+# quote or a backslash in it stays inside its string.
+categories='{}'
 for c in "${CATEGORIES[@]}"; do
   IFS='|' read -r cat cmd opts <<<"$c"
   cur=$(current "$cmd")
   # The editor setting stores a command (subl, zed): report the option it belongs to.
   [[ $cat == editor && $cur == subl ]] && cur=sublime_text
   [[ $cat == dictation && -z $cur ]] && cur=none
-  ((first)) || printf ','; first=0
-  printf '"%s":{"current":"%s","installed":{' "$cat" "${cur//\"/}"
-  f2=1
+  installed='{}'
   for o in $opts; do
     id=${o%%:*} bin=${o#*:}
-    ((f2)) || printf ','; f2=0
-    have "$bin" && printf '"%s":true' "$id" || printf '"%s":false' "$id"
+    have "$bin" && v=true || v=false
+    installed=$(jq -c --arg id "$id" --argjson v "$v" '.[$id] = $v' <<<"$installed")
   done
-  printf '}}'
+  categories=$(jq -c --arg cat "$cat" --arg cur "$cur" --argjson installed "$installed" \
+    '.[$cat] = { current: $cur, installed: $installed }' <<<"$categories")
 done
 
 # Voxtype's files on disk (the package, its Parakeet model, this account's data): what
@@ -62,14 +62,14 @@ for f in /usr/lib/voxtype /usr/share/voxtype "${XDG_DATA_HOME:-$HOME/.local/shar
 done
 voxbytes=0
 ((${#vox[@]})) && voxbytes=$(du -scb "${vox[@]}" 2>/dev/null | tail -n1 | cut -f1)
-printf ',"voxtypeBytes":%s' "${voxbytes:-0}"
+[[ $voxbytes =~ ^[0-9]+$ ]] || voxbytes=0
 
 # Agents: each one's own check, in parallel (some are slow to answer).
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 for a in "${AGENTS[@]}"; do
   (
     case $a in
-    openclaw | hermes) timeout 10 "kaizian-install-$a-cli" --check >/dev/null 2>&1 ;;
+    openclaw) timeout 10 kaizian-install-openclaw-cli --check >/dev/null 2>&1 ;;
     pi) have pi ;;
     *) timeout 10 kaizian-install-ai-cli --check "$a" >/dev/null 2>&1 ;;
     esac && touch "$tmp/$a"
@@ -78,35 +78,22 @@ done
 wait
 agent=$(current kaizian-default-agent)
 [[ $(current kaizian-ai status) == off ]] && agent=none
-printf ',"agent":{"current":"%s","installed":{' "${agent//\"/}"
-f2=1
-for a in ${AGENTS[@]+"${AGENTS[@]}"}; do
-  ((f2)) || printf ','; f2=0
-  [[ -e $tmp/$a ]] && printf '"%s":true' "$a" || printf '"%s":false' "$a"
+agents='{}'
+for a in "${AGENTS[@]}"; do
+  [[ -e $tmp/$a ]] && v=true || v=false
+  agents=$(jq -c --arg a "$a" --argjson v "$v" '.[$a] = $v' <<<"$agents")
 done
-printf '}}'
-layout_json=$(current kaizian-layout state || echo '{}')
-layout_cur=$(jq -r '.preset // "kaizian"' <<<"$layout_json" 2>/dev/null || echo kaizian)
-bar_floating=$(jq -r 'if .bar.floating == false then "false" else "true" end' <<<"$layout_json" 2>/dev/null || echo true)
-bar_icon_size=$(jq -r '.bar.iconSize // "compact"' <<<"$layout_json" 2>/dev/null || echo compact)
-title_bar_style=$(jq -r '.titleBar.style // "kaizian"' <<<"$layout_json" 2>/dev/null || echo kaizian)
-title_bar_corner=$(jq -r '.titleBar.corner // "right"' <<<"$layout_json" 2>/dev/null || echo right)
-title_bar_colors=$(jq -r '.titleBar.colors // "theme"' <<<"$layout_json" 2>/dev/null || echo theme)
-printf ',"layout":{"current":"%s"},"windowMode":"%s","barFloating":%s,"barIconSize":"%s","titleBarStyle":"%s","titleBarCorner":"%s","titleBarColors":"%s"' \
-  "${layout_cur//\"/}" \
-  "$(current kaizian-hyprland-workspace-layout-default || echo dwindle)" \
-  "$bar_floating" \
-  "${bar_icon_size//\"/}" \
-  "${title_bar_style//\"/}" \
-  "${title_bar_corner//\"/}" \
-  "${title_bar_colors//\"/}"
+
+layout_json=$(current kaizian-layout state)
+jq -e 'type == "object"' >/dev/null 2>&1 <<<"$layout_json" || layout_json='{}'
+window_mode=$(current kaizian-hyprland-workspace-layout-default)
+
 # What the last page offers to finish: Wi-Fi when offline (the apps install from
 # the network), fingerprint login when there is a reader not set up yet.
 online=false; have nm-online && nm-online -q -x -t 2 >/dev/null 2>&1 && online=true
 have nm-online || online=true
 fingerprint=false
 have kaizian-hw-fingerprint && timeout 5 kaizian-hw-fingerprint >/dev/null 2>&1 && [[ ! -f /etc/pam.d/kaizian-lock-fingerprint ]] && fingerprint=true
-printf ',"online":%s,"fingerprint":%s' "$online" "$fingerprint"
 # The live page's words, from kaizian-live-session (translated there): that nothing is kept,
 # and a warning when memory is short.
 notice="" memory=""
@@ -114,7 +101,25 @@ if [[ $live == true ]]; then
   notice=$(kaizian-live-session notice 2>/dev/null)
   memory=$(kaizian-live-session memory 2>/dev/null)
 fi
-printf ',"live":%s,"notice":%s,"memory":%s' "$live" \
-  "$(jq -Rn --arg s "$notice" '$s')" "$(jq -Rn --arg s "$memory" '$s')"
-printf ',"user":"%s","done":%s}\n' "$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | tr -d '"\\')" \
-  "$([[ -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]] && echo true || echo false)"
+user=$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1)
+done_file=${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done
+[[ -e $done_file ]] && finished=true || finished=false
+
+jq -n --argjson categories "$categories" --argjson voxbytes "$voxbytes" \
+  --arg agent "$agent" --argjson agents "$agents" --argjson layout "$layout_json" \
+  --arg windowMode "${window_mode:-dwindle}" \
+  --argjson online "$online" --argjson fingerprint "$fingerprint" --argjson live "$live" \
+  --arg notice "$notice" --arg memory "$memory" --arg user "$user" --argjson finished "$finished" '
+  $categories + {
+    voxtypeBytes: $voxbytes,
+    agent: { current: $agent, installed: $agents },
+    layout: { current: ($layout.preset // "kaizian") },
+    windowMode: $windowMode,
+    barFloating: ($layout.bar.floating != false),
+    barIconSize: ($layout.bar.iconSize // "compact"),
+    titleBarStyle: ($layout.titleBar.style // "kaizian"),
+    titleBarCorner: ($layout.titleBar.corner // "right"),
+    titleBarColors: ($layout.titleBar.colors // "theme"),
+    online: $online, fingerprint: $fingerprint,
+    live: $live, notice: $notice, memory: $memory,
+    user: $user, done: $finished }'
