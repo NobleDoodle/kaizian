@@ -71,15 +71,16 @@ new_home
 st=$home/.local/state/hyprchroma
 dt=$home/.local/share/hyprchroma
 profile=$home/.mozilla/firefox/abc.default
+open_profile=$home/.mozilla/firefox/open.default
 mkdir -p "$st/original/files" "$st/icons" "$dt/icons/apps" "$home/.icons/Kaizian-Icons/apps" \
   "$home/.config/gtk-3.0" "$home/.config/gtk-4.0" "$home/.config/YouTube Music" "$home/.config/vesktop/settings" \
-  "$home/.local/share/applications" "$profile/chrome" "$home/.config/kaizian/hooks/theme-set.d" \
+  "$home/.local/share/applications" "$profile/chrome" "$open_profile/chrome" "$home/.config/kaizian/hooks/theme-set.d" \
   "$home/.config/kaizian/hooks/font-set.d"
 echo '{"frameworks":{"gtk":true},"restartMode":"confirm"}' >"$st/settings.json"
 echo '{"fingerprint":"abc","theme":"tokyo-night"}' >"$st/status.json"
 cat >"$st/original/manifest.json" <<JSON
 {"files":{"gtk3_hyprchroma_css":{"existed":false},"gtk3_css":{"existed":true}},
- "browsers":{"firefox":{"$profile":{"existed":{"chrome":false}}}}}
+ "browsers":{"firefox":{"$profile":{"existed":{"chrome":false}},"$open_profile":{"existed":{"chrome":true,"userChrome":true}}}}}
 JSON
 echo "user css" >"$st/original/files/gtk3_css"
 echo "{\"icon\":\"$dt/icons/apps/x.svg\"}" >"$st/icons/settings.json"
@@ -99,20 +100,22 @@ printf '[Desktop Entry]\nIcon=kaizian-covers-x\nX-kaizian-chroma-Original-Icon=/
 echo 'firefox' >"$profile/chrome/hyprchroma.css"
 printf '@import url("hyprchroma.css");\n#nav-bar {}\n' >"$profile/chrome/userChrome.css"
 : >"$profile/.parentlock"
+echo 'open' >"$open_profile/chrome/hyprchroma.css"
+printf '@import url("hyprchroma.css");\n#tabs {}\n' >"$open_profile/chrome/userChrome.css"
+: >"$open_profile/.parentlock"
 # The hook Kaizian installed as hyprchroma (a45e03dd in the list).
 git -C "$repo" show 126507a:plugins/org.kaizian.chroma/share/hooks/hyprchroma >"$home/.config/kaizian/hooks/theme-set.d/hyprchroma"
 echo '# mine' >"$home/.config/kaizian/hooks/font-set.d/hyprchroma"
 
-# The browser holds its profile's lock open: the profile waits, everything else moves.
-exec 7<"$profile/.parentlock"
-run; is "a profile in use leaves the migration pending" 75 $?
+# One browser holds its profile's lock open: that profile is left to Theme Sync, everything else
+# moves, and the migration is done.
+exec 7<"$open_profile/.parentlock"
+run; is "a profile in use does not hold the migration" 0 $?
 ns=$home/.local/state/kaizian/theme-sync
 nd=$home/.local/share/kaizian/theme-sync
 is "the state folder moved under kaizian/" "yes no" "$([[ -d $ns ]] && echo yes) $([[ -e $st ]] && echo yes || echo no)"
 is "the data folder moved under kaizian/" "yes no" "$([[ -d $nd ]] && echo yes) $([[ -e $dt ]] && echo yes || echo no)"
-is "the in-use profile is untouched" "yes" "$([[ -f $profile/chrome/hyprchroma.css ]] && echo yes)"
-exec 7<&-
-run; is "with the browser closed it finishes" 0 $?
+is "the profile in use is left as it was" 'open @import url("hyprchroma.css");' "$(cat "$open_profile/chrome/hyprchroma.css") $(head -1 "$open_profile/chrome/userChrome.css")"
 
 is "a shipped hook goes" no "$([[ -e $home/.config/kaizian/hooks/theme-set.d/hyprchroma ]] && echo yes || echo no)"
 is "the user's own hook is kept, not run" "# mine" "$(cat "$ns"/replaced-hooks/font-set-* 2>/dev/null)"
@@ -138,6 +141,26 @@ is "the profile's stylesheet and import" 'firefox @import url("kaizian-theme-syn
 before=$(find "$home" -type f -exec md5sum {} + | sort)
 run; is "a second run succeeds" 0 $?
 is "a second run changes nothing" "$before" "$(find "$home" -type f -exec md5sum {} + | sort)"
+
+# The browser closes; Theme Sync's next write of that profile (sync_firefox_profile, as
+# sync-browsers runs it) takes the old names out and writes the new ones.
+exec 7<&-
+env -i PATH=/usr/bin:/bin HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
+  XDG_STATE_HOME="$home/.local/state" XDG_CACHE_HOME="$home/.cache" XDG_RUNTIME_DIR="$home/run" \
+  python3 -I -B - "$repo/plugins/org.kaizian.theme-sync/lib/theme-sync-state" "$open_profile" "$ns" <<'PY' 2>"$scratch/err" || cat "$scratch/err"
+import json, os, sys
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+loader = SourceFileLoader("theme_sync_state", sys.argv[1])
+state = module_from_spec(spec_from_loader(loader.name, loader))
+loader.exec_module(state)
+profile = state.BrowserProfile(os.path.dirname(sys.argv[2]), (os.path.basename(sys.argv[2]),))
+manifest = json.load(open(os.path.join(sys.argv[3], "original/manifest.json")))
+assert state.sync_firefox_profile(profile, "new", manifest) == []
+PY
+is "the later sync takes the old names out" "no" "$([[ -e $open_profile/chrome/hyprchroma.css ]] && echo yes || echo no)"
+is "and writes the new ones, the user's rules kept" 'new|@import url("kaizian-theme-sync.css");|#tabs {}' \
+  "$(cat "$open_profile/chrome/kaizian-theme-sync.css")|$(paste -sd'|' "$open_profile/chrome/userChrome.css")"
 
 # ------------------------------------------------------------------ the runner
 new_home

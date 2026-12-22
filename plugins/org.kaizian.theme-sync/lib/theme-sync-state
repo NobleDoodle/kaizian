@@ -1345,10 +1345,38 @@ def strip_line(descriptor, name, line, keep_empty):
         os.unlink(name, dir_fd=descriptor)
 
 
+# What a release named hyprchroma wrote into a browser or Thunderbird profile: its stylesheets
+# and the userChrome.css and userContent.css lines that import them. Migration 0022 renames
+# them in a profile that is closed; one that was open then is cleaned up here, once, the next
+# time Theme Sync writes or reverts it with the app closed. Keyed on the old file being there,
+# so it keeps no state of its own. While the app is open this returns its PIDs, so the browser
+# is reported pending and the waiter runs this again when it closes.
+OLD_PROFILE_SHEETS = (("hyprchroma.css", "userChrome.css"),
+                      ("hyprchroma-content.css", "userContent.css"))
+
+
+def clean_old_names(profile, chrome, existed):
+    if not any(lstat_at(chrome, old) is not None for old, _ in OLD_PROFILE_SHEETS):
+        return []
+    holders = profile_holders(profile)
+    if holders:
+        return holders
+    for old, sheet in OLD_PROFILE_SHEETS:
+        info = lstat_at(chrome, old)
+        if info is None:
+            continue
+        if not stat.S_ISDIR(info.st_mode):
+            os.unlink(old, dir_fd=chrome)
+        key = "userChrome" if sheet == "userChrome.css" else "userContent"
+        strip_line(chrome, sheet, f'@import url("{old}");', keep_empty=existed.get(key) is True)
+    return []
+
+
 def sync_firefox_profile(profile, stylesheet, manifest, group="browsers", bucket="firefox",
                          content_stylesheet=None):
     """Theme one Firefox-family profile. The stylesheet is ours outright; the
-    other two files are the user's and get one line each.
+    other two files are the user's and get one line each. Returns the PIDs to
+    wait for before the profile's old-named files can go (clean_old_names).
 
     group and bucket choose the manifest record. Additional browsers keep the
     historical browsers/firefox record; Thunderbird passes its own so a revert
@@ -1389,6 +1417,7 @@ def sync_firefox_profile(profile, stylesheet, manifest, group="browsers", bucket
             }
         chrome = open_child(descriptor, "chrome", create=True)
         try:
+            held = clean_old_names(profile, chrome, captured[str(profile)].get("existed", {}))
             if read_at(chrome, BROWSER_STYLESHEET) != stylesheet:
                 atomic_write_at(chrome, BROWSER_STYLESHEET, stylesheet, 0o644)
             prepend_line(chrome, "userChrome.css", USERCHROME_IMPORT)
@@ -1401,6 +1430,7 @@ def sync_firefox_profile(profile, stylesheet, manifest, group="browsers", bucket
         prepend_line(descriptor, "user.js", USERJS_PREF)
     finally:
         os.close(descriptor)
+    return held
 
 
 def revert_firefox_profile(profile, manifest, group="browsers", bucket="firefox", content=False):
@@ -1414,8 +1444,10 @@ def revert_firefox_profile(profile, manifest, group="browsers", bucket="firefox"
             chrome = open_child(descriptor, "chrome")
         except OSError:
             chrome = None  # absent, or a link this never wrote through
+        held = []
         if chrome is not None:
             try:
+                held = clean_old_names(profile, chrome, existed)
                 info = lstat_at(chrome, BROWSER_STYLESHEET)
                 if info is not None and not stat.S_ISDIR(info.st_mode):
                     os.unlink(BROWSER_STYLESHEET, dir_fd=chrome)
@@ -1437,7 +1469,7 @@ def revert_firefox_profile(profile, manifest, group="browsers", bucket="firefox"
             except OSError:
                 pass
         if not isinstance(record, dict):
-            return []  # never themed by this, so the preference is the user's own
+            return held  # never themed by this, so the preference is the user's own
         text = read_at(descriptor, "prefs.js")
         if not record.get("stylesheetsPref") and stylesheets_pref_on(text):
             # The browser writes prefs.js out whole from memory when it exits, so
@@ -1451,6 +1483,8 @@ def revert_firefox_profile(profile, manifest, group="browsers", bucket="firefox"
             atomic_write_at(descriptor, "prefs.js", kept, stat.S_IMODE(info.st_mode))
     finally:
         os.close(descriptor)
+    if held:
+        return held  # its old-named files wait for the app to close; the record stays until then
     captured.pop(str(profile), None)
     return []
 
@@ -1681,7 +1715,7 @@ def sync_browsers(state_dir, data_dir, revert=False, spawn=True):
                         if revert:
                             held += revert_firefox_profile(profile, manifest)
                         else:
-                            sync_firefox_profile(profile, stylesheet, manifest)
+                            held += sync_firefox_profile(profile, stylesheet, manifest)
                     elif revert:
                         revert_vivaldi_profile(profile, manifest)
                     elif not sync_vivaldi_profile(profile, palette, manifest):
@@ -1792,7 +1826,7 @@ def sync_thunderbird(state_dir, data_dir, revert=False, spawn=True):
             if revert:
                 held += revert_firefox_profile(profile, manifest, "thunderbird", "profiles", content=True)
             else:
-                sync_firefox_profile(
+                held += sync_firefox_profile(
                     profile, stylesheet, manifest, "thunderbird", "profiles",
                     content_stylesheet=thunderbird_content_stylesheet(palette))
             changed = True

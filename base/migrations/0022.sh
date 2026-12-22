@@ -105,10 +105,10 @@ for hook in theme-set font-set; do
   fi
 done
 # The state and data folders move under kaizian/, and what Theme Sync wrote into apps' own
-# configs takes the new names. A browser or Thunderbird profile in use is left as it is until
-# the app is closed: this migration then exits 75 and runs again at the next update.
-status=0
-python3 -I - "$state_home" "$data_home" "$config_home" "$HOME" <<'MOVE' || status=$?
+# configs takes the new names. A browser or Thunderbird profile in use is left as it is: Theme
+# Sync takes its old files out the next time it writes that profile with the app closed
+# (clean_old_names in theme-sync-state).
+python3 -I - "$state_home" "$data_home" "$config_home" "$HOME" <<'MOVE'
 import json, os, re, sys
 from pathlib import Path
 
@@ -273,26 +273,21 @@ except (OSError, ValueError):
     manifest = {}
 profiles = [*((manifest.get("browsers") or {}).get("firefox") or {}),
             *((manifest.get("thunderbird") or {}).get("profiles") or {})]
-waiting = False
 for profile in profiles:
     chrome = Path(profile) / "chrome"
     if not chrome.is_dir() or chrome.is_symlink():
         continue
     if in_use(profile):
-        waiting = True
         continue
     rename_file(chrome, "hyprchroma.css", "kaizian-theme-sync.css")
     rename_file(chrome, "hyprchroma-content.css", "kaizian-theme-sync-content.css")
     edit(chrome / "userChrome.css", import_renamed)
     edit(chrome / "userContent.css", import_renamed)
-sys.exit(75 if waiting else 0)
 MOVE
 if user_manager; then
   systemctl --user daemon-reload >/dev/null 2>&1 || true
   systemctl --user start kaizian-theme-sync.service >/dev/null 2>&1 || true
 fi
-((status == 0 || status == 75)) || exit "$status"
 
 kaizian-shell -q shell rescanPlugins 2>/dev/null || true
-((status == 0)) || exit 75
 exit 0
