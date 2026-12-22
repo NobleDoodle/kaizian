@@ -831,13 +831,6 @@ def load_snapshot(state_dir: Path) -> dict | None:
     snapshot = read_capped_json(path)
     if snapshot.get("version") == 2 and isinstance(snapshot.get("targets"), dict):
         return snapshot
-    if "browserDesktop" in snapshot:
-        # Written back at once: the migration reads status.json's single-browser
-        # fields, and the next status write drops them, so a migration kept
-        # only in memory would lose a browser themed without a capture.
-        snapshot = migrate_snapshot(snapshot, state_dir)
-        save_snapshot(state_dir, snapshot)
-        return snapshot
     return None
 
 
@@ -845,45 +838,10 @@ def save_snapshot(state_dir: Path, snapshot: dict) -> None:
     atomic_write(state_dir / SNAPSHOT, json.dumps(snapshot, indent=2) + "\n")
 
 
-def browser_for_desktop(desktop: object) -> str | None:
-    return next((browser for browser, spec in BROWSERS.items()
-                 if desktop in spec["desktops"]), None)
-
-
-def migrate_snapshot(legacy: dict, state_dir: Path) -> dict:
-    """A capture from the releases that themed only the default browser.
-
-    Those captured the first default browser and never another: one themed
-    after the default changed has no original to go back to. status.json names
-    the last one themed, and if that is not the captured one it is recorded as
-    themed without a capture, which a revert resets to Dark Reader's own
-    defaults rather than leaving it themed for good."""
-    snapshot = empty_snapshot()
-    browser = browser_for_desktop(legacy.get("browserDesktop"))
-    profile = legacy.get("browserProfile")
-    if browser and isinstance(profile, str):
-        entry = {"browser": browser, "captured": True}
-        if BROWSERS[browser]["family"] == "firefox":
-            entry.update(dataExisted=bool(legacy.get("dataExisted")), data=legacy.get("data") or {})
-        else:
-            entry.update(extensionId=Path(str(legacy.get("database", ""))).name,
-                         entries=legacy.get("entries") or {})
-        snapshot["targets"][os.path.realpath(profile)] = entry
-    status = read_capped_json(state_dir / "status.json")
-    themed, browser = status.get("browserProfile"), browser_for_desktop(status.get("browserDesktop"))
-    if (browser and isinstance(themed, str) and status.get("darkReader") == "synchronized"
-            and os.path.realpath(themed) not in snapshot["targets"]):
-        snapshot["targets"][os.path.realpath(themed)] = {"browser": browser, "captured": False}
-    return snapshot
-
-
 def write_status(path: Path | None, **values: object) -> None:
     if path is None:
         return
     current = read_capped_json(path)
-    # Written by the releases that themed one browser; the lists replace them.
-    for legacy in ("browser", "browserDesktop", "browserProfile"):
-        current.pop(legacy, None)
     current.update(values)
     atomic_write(path, json.dumps(current, indent=2) + "\n")
 

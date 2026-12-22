@@ -79,21 +79,6 @@ SETTINGS_FILE="$STATE_DIR/settings.json"
 # shared host.
 LOCK_FILE="${XDG_RUNTIME_DIR:-$STATE_DIR}/hyprchroma-sync.lock"
 
-# Migrate a state directory left by a release that used the omarchroma name.
-# The captured baseline is the only record of what the desktop looked like
-# before any of this ran, so it is moved rather than left behind and orphaned.
-migrate_from_omarchroma() {
-  local old="${XDG_STATE_HOME:-$HOME/.local/state}/omarchroma"
-  local old_data="${XDG_DATA_HOME:-$HOME/.local/share}/omarchroma"
-  [[ -d $old && ! -d $STATE_DIR ]] && mv -- "$old" "$STATE_DIR"
-  [[ -d $old_data && ! -d $DATA_DIR ]] && mv -- "$old_data" "$DATA_DIR"
-  # Its generated files carry the old name; drop them so a machine is not left
-  # showing two color schemes, one of which nothing maintains any more.
-  rm -f -- "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/kaizian-chroma.colors" \
-           "$HOME/.config/YouTube Music/omarchroma.css"
-  return 0
-}
-
 # The Kaizian theme and font hooks are per-user files; a system package cannot
 # place them. The daemon runs as the user, so it installs them itself and keeps
 # them current, which is also what makes a theme change apply immediately
@@ -211,7 +196,6 @@ case "${1:-}" in
       echo "hyprchroma: nothing has been changed." >&2
       exit 78
     fi
-    migrate_from_omarchroma
     install_hooks
     # SIGUSR1 is how the theme hook asks the watcher below for a sync, and the
     # hook sends it only once the watcher says it is listening. Ignored until
