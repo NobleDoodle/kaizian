@@ -1,7 +1,6 @@
 #!/usr/bin/make -f
 # Settings as chroot/desktop.sh (desktop_settings_app) installs it, from apps/settings, which
-# debs/build.sh copies to app/. Paths come from debs/build.sh, so the 2F rename moves them
-# in one place:
+# debs/build.sh copies to app/. Paths come from debs/build.sh (debs/paths.env):
 #   KAIZIAN_SETTINGS_DIR   where the app lives (/usr/share/kaizian/settings)
 #   KAIZIAN_SHELL_DIR      the desktop shell's modules; Commons and Ui link into it
 P := debian/kaizian-settings

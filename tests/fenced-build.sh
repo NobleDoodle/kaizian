@@ -1,5 +1,5 @@
 #!/bin/bash
-# The ISO build with its network fenced (ROADMAP 2H): every build container sits on an
+# The ISO build with its network fenced: every build container sits on an
 # internal Docker network whose only way out is a small proxy that allows the hosts in
 # tests/fenced-build.allow. Anything else is refused, so a download the list does not
 # name fails the build instead of passing unseen. Needs Docker with working bridged

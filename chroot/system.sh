@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # The system steps of the Kaizian image, as functions (sourced, never run): chroot/image.sh
-# calls them in order for the ISO; the install on an existing Debian system (ROADMAP 5A)
+# calls them in order for the ISO; the install on an existing Debian system (install-debian/)
 # and tests/live-target.sh can call the ones they need. None reads the machine the system
 # will finally run on.
 #
@@ -244,7 +244,7 @@ system_kaizian_repo() {
 
 # kaizian_install <package...>: Kaizian's packages from the channel, each at the version the
 # channel holds; the build stops if the channel lacks one. The image is exactly what the channel
-# holds: nothing of Kaizian's is built or copied here (decided 2026-12-14).
+# holds: nothing of Kaizian's is built or copied here.
 kaizian_install() {
     local p v want=()
     for p; do

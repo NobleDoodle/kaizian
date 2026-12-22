@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the live session's layer (5B spike), INSIDE the ISO build container (iso/build.sh,
+# Build the live session's layer, INSIDE the ISO build container (iso/build.sh,
 # LIVE_SESSION=1). The system image (rootfs.squashfs) is mounted read-only with an overlay
 # on top; iso/live/layer.sh makes the live-only changes in a chroot of that overlay, and
 # only the overlay's upper directory is packed, as live.squashfs. At boot live-boot stacks

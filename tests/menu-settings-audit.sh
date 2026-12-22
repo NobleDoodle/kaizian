@@ -220,10 +220,10 @@ look() { grep -rnI --exclude='*.md' "$@" 2>/dev/null | sed "s|^$tree/||"; }
 none "no Arch tools in any command" \
     "$(look -wE 'pacman|pacman-(key|conf)|checkupdates|makepkg|yay|paru|aur|AUR|mkinitcpio|limine-mkinitcpio|limine-entry-tool|sbctl|bootctl|arch-chroot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files | grep -v 'bin/\(kaizian\|omarchy\)-\(hw-platform\|security-functions\|theme-set-gnome\):.*arch-chroot')"
 none "no systemd-boot guards" "$(look -F 'systemd-boot' "$tree/bin" "$menu" "$tree/shell/plugins/menu" bin files)"
-# Arch's logo glyphs (Nerd Font linux-archlinux U+F303 and Material arch U+F08C7): the Package rows
-# wore one until 2026-12-18. Anything branded after Arch takes Debian's (U+F306, U+F08DA).
-# A row with no glyph is a gap in the menu's icon column: on 2026-12-18 an editor stripped the
-# private-use glyphs from 38 new rows and the runner drew them blank.
+# Arch's logo glyphs (Nerd Font linux-archlinux U+F303 and Material arch U+F08C7): anything
+# branded after Arch takes Debian's (U+F306, U+F08DA).
+# A row with no glyph is a gap in the menu's icon column (an editor can strip private-use
+# glyphs, and the runner draws them blank).
 none "every menu row has an icon" "$(grep -nE '^  "[^"]+": \{"icon":""' "$menu" | cut -d: -f1-2)"
 none "no Arch logo glyphs" "$(look -P '\x{F303}|\x{F08C7}' "$menu" "$tree/default/i18n" "$tree/shell" "$tree/bin" apps plugins files 2>/dev/null)"
 none "no rc or edge channel" \
@@ -258,7 +258,7 @@ for root in roots:
                         print(f"{f}:{i}: {n} (catalog: {upstream[n]})")
 PY
 )"
-# On-screen text says Kaizian (ROADMAP 2F step 1): no translation string, menu label or alias
+# On-screen text says Kaizian: no translation string, menu label or alias
 # names Omarchy, in any language.
 none "on-screen text never says Omarchy" "$(python3 -I - "$tree" <<'PY'
 import json, re, sys
@@ -326,7 +326,7 @@ want "the outer snapshot guard" "$(KAIZIAN_SNAPPER_OUTER=1 bash -x files/apt-sna
 grep -q '/etc/kaizian/image' chroot/system.sh || findings+="system_seal writes no /etc/kaizian/image"$'\n'
 none "kaizian-channel and the snapshot guard keep the contract" "${findings%$'\n'}"
 
-# ---- 7. The Settings app (after both Phase 2 branches are merged) -----------------------------------------
+# ---- 7. The Settings app ----------------------------------------------------------------------------------
 if ((settings)); then
     # icon_previews.py runs nothing: its omarchy-*/kaizian-* words are icon names.
     findings=$(grep -rnoP --exclude=icon_previews.py '(?<![\w./-])(?:omarchy|kaizian)-[a-z]+(?:-[a-z0-9]+)*(?![\w-])' apps/settings/{bin,lib,sections,*.qml} |
@@ -340,7 +340,7 @@ if ((settings)); then
     none "Settings: every command it calls exists" "$findings"
 fi
 
-# ---- 8. The Omarchy and Arch ratchet (roadmap 2A) ---------------------------------------------------------
+# ---- 8. The Omarchy and Arch ratchet ----------------------------------------------------------------------
 # Per folder, counts may only go down: Omarchy mentions, paths named omarchy, and pacman/yay/makepkg/
 # mkinitcpio words, against tests/omarchy-baseline.tsv. NOTICE, the roadmap and the compatibility
 # shim (compat/) are exempt. Only for this repo, not an installed --tree.
@@ -362,11 +362,11 @@ if [[ $tree == "$REPO/base" ]]; then
     fi
 fi
 
-# ---- 9. No dependency on Omarchy's servers or repositories (roadmap 2H) -----------------------------------
+# ---- 9. No dependency on Omarchy's servers or repositories ------------------------------------------------
 # Nothing Kaizian runs or builds may fetch from or call an Omarchy host or repository: omarchy.org and its
 # subdomains, any https://...omarchy.<tld>, omacom.io, and GitHub's omacom, omacom-io and basecamp
 # accounts, also as a quoted "owner/repo" (what plugin managers such as lazy.nvim fetch). Credits are fine where nothing runs them: Markdown, NOTICE, the roadmap and comment lines.
-# url_pending lists what 2H still has to replace, as "file|text on the line"; an entry nothing matches
+# url_pending lists what still has to be replaced, as "file|text on the line"; an entry nothing matches
 # any more fails too, so the list only shrinks. Only for this repo, not an installed --tree.
 url_pattern='([a-z0-9-]+\.)*omarchy\.org|https?://([a-z0-9-]+\.)*omarchy\.[a-z]+|omacom\.io|github(usercontent)?\.com/(omacom|omacom-io|basecamp)/|["'"'"'](omacom|omacom-io|basecamp)/[A-Za-z0-9_.-]+["'"'"']'
 url_pending=(
@@ -390,7 +390,7 @@ if [[ $tree == "$REPO/base" ]]; then
     none "the 2H list names only what is still there (remove done entries)" "${unused%$'\n'}"
 fi
 
-# 2G walk findings kept fixed (only for this repo, not an installed --tree):
+# Walk findings kept fixed (only for this repo, not an installed --tree):
 # - Reset Shell and `kaizian bar defaults` read the shipped shell.json, so it must be the bar a new
 #   install has (Buoybar, runner, dock, Theme Sync, the lock screen), and the install's
 #   defaults_shell_json, which merges from it, must leave it as it is.

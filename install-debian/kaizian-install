@@ -14,8 +14,8 @@
 #   --splash on|off           with --boot keep: Kaizian's Plymouth splash under GRUB, which also
 #                             asks for the disk password (default on)
 #   --snapshots auto|off      Snapper on a Btrfs root (auto, the default) or never
-#   --source local|repo       local: the image's copy steps plus the .debs in out/debs (default
-#                             until 3A's packages are published); repo: apt install kaizian
+#   --source local|repo       local: the image's copy steps plus the .debs in out/debs
+#                             (default); repo: apt install kaizian
 #   --channel stable|test|dev Kaizian's APT channel (default stable)
 #   --user NAME               set up this account (repeatable; default: the account that ran
 #                             sudo, else the only person's account)
@@ -262,11 +262,11 @@ detect_users() {
 detect_sources() {
     LOCAL_DEBS=()
     local deb
-    # Only the apps 3A packages so far; each one found replaces the image's copy of it.
+    # Settings and Welcome, when built; each one found replaces the image's copy of it.
     for deb in "$HERE"/out/debs/kaizian-{settings,welcome}_*_all.deb; do [[ -f $deb ]] && LOCAL_DEBS+=("$deb"); done
     EXTRAS=no
     compgen -G "$HERE/extras-bin/*/root" >/dev/null || compgen -G "$HERE/extras-debs/*.deb" >/dev/null && EXTRAS=yes
-    # The functions this script calls (2D): a rename or split shows here, before anything runs.
+    # The functions this script calls: a rename or split shows here, before anything runs.
     FUNCS_MISSING=()
     local f
     (
@@ -653,7 +653,7 @@ run_desktop_local() {
 
 run_desktop_repo() {
     stage "Kaizian's packages"
-    has_candidate kaizian || die "the $channel channel has no 'kaizian' package yet: use --source local until 3A's packages are published"
+    has_candidate kaizian || die "the $channel channel has no 'kaizian' package: use --source local"
     apt-get install -y kaizian
 }
 

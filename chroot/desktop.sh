@@ -174,7 +174,7 @@ desktop_wire() {
     done
     [[ -x /usr/bin/kaizian ]] || die "no kaizian command"
     info "$n kaizian commands linked into /usr/bin"
-    # The compatibility shim (ROADMAP 2F): the old omarchy-* names, as links to Kaizian's, for
+    # The compatibility shim: the old omarchy-* names, as links to Kaizian's, for
     # third-party plugins and configs written before the rename. compat/commands.list names them.
     install -D -m 0644 "$HERE/compat/commands.list" /usr/share/kaizian/compat/commands.list
     n=0
@@ -193,7 +193,7 @@ desktop_wire() {
     install -m 0755 "$KAIZIAN/bin/kaizian-pkg-add-curated" /usr/bin/kaizian-pkg-add-curated
     install -D -m 0644 "$KAIZIAN/etc/profile.d/kaizian.sh" /etc/profile.d/kaizian.sh
     mkdir -p /etc/environment.d
-    # OMARCHY_PATH too, for plugins written for upstream (compatibility shim, ROADMAP 2F).
+    # OMARCHY_PATH too, for plugins written for upstream (the compatibility shim).
     printf 'KAIZIAN_PATH=%s\nOMARCHY_PATH=%s\n' "$KAIZIAN" "$KAIZIAN" > /etc/environment.d/90-kaizian.conf
     rm -f /etc/environment.d/90-omarchy.conf
     printf 'case ":$PATH:" in *:/usr/sbin:*) ;; *) PATH=$PATH:/usr/local/sbin:/usr/sbin:/sbin ;; esac\n' > /etc/profile.d/kaizian-sbin.sh
@@ -295,7 +295,7 @@ desktop_system_config() {
 # DNS through systemd-resolved (the network panel's DNS switch talks to
 # it). Installed last in the image build: it takes over /etc/resolv.conf, and the build
 # needs the network until then.
-# The system tuning the desktop tree carries in etc/ (ROADMAP 2B): what the image installs
+# The system tuning the desktop tree carries in etc/: what the image installs
 # of it, each with its reason here; the rest of etc/ is named at the end. Drop-ins for units
 # of packages the image does not have (thermald) are left out rather than installed for a
 # package that may never come.
@@ -310,8 +310,8 @@ desktop_system_tuning() {
     for f in 10-ignore-power-button 20-inhibit-delay 30-lid-external-power; do
         tune "systemd/logind.conf.d/$f.conf"
     done
-    # A shutdown or logout waits five seconds on a service, two on a user's, not ninety (the
-    # owner's logout of 2026-12-17 hung on one); the file-descriptor limit for desktop apps;
+    # A shutdown or logout waits five seconds on a service, two on a user's, not ninety (a
+    # logout hung on one); the file-descriptor limit for desktop apps;
     # mount events at thirty a second so local filesystems are not deferred at boot.
     for f in 10-faster-shutdown 20-kaizian-nofile 20-mount-events; do
         tune "systemd/system.conf.d/$f.conf"
@@ -392,8 +392,7 @@ desktop_system_tuning() {
     # between the desktop's cover and Plymouth's card); pam.d/greetd-greeter (upstream's greeter);
     # plymouth/plymouthd.conf (look_plymouth writes it); limine-entry-tool.d and intel_lpmd (no
     # such packages). The other sysctl files and the udev, tmpfiles, modprobe and NetworkManager
-    # files in etc/ are hardware and kernel tuning outside this step; ROADMAP 2B lists them for
-    # their own check.
+    # files in etc/ are hardware and kernel tuning outside this step, not installed.
 }
 
 desktop_resolved() {
@@ -546,7 +545,7 @@ desktop_skel() {
     # New-user skeleton (config/ -> /etc/skel/.config, bashrc, Hyprland toggles).
     mkdir -p /etc/skel/.config /etc/skel/.local/state/kaizian/toggles/hypr
     cp -R "$KAIZIAN/config/." /etc/skel/.config/
-    # Compatibility shim (ROADMAP 2F): ~/.config/omarchy, where plugins written for upstream look.
+    # The compatibility shim: ~/.config/omarchy, where plugins written for upstream look.
     ln -sfn kaizian /etc/skel/.config/omarchy
     # The neon mark in About and fastfetch, the mark with the wordmark in the screensaver.
     install -D -m 0644 "$KAIZIAN/icon.txt" /etc/skel/.config/kaizian/branding/about.txt

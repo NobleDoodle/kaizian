@@ -11,7 +11,7 @@ Package: kaizian-themes
 Architecture: all
 Depends: ${misc:Depends}, ${kaizian:Wallpapers}
 # Themes no longer shipped (Starship and Tokyo Night removed, Jade Horse and Lumon renamed
-# Jade and B-Suite in 3B): their wallpaper packages go when this one is upgraded, as a fresh
+# Jade and B-Suite): their wallpaper packages go when this one is upgraded, as a fresh
 # install has none of them. kaizian-update's dist-upgrade removes what this breaks.
 Breaks: kaizian-wallpapers-jade-horse, kaizian-wallpapers-lumon, kaizian-wallpapers-starship,
  kaizian-wallpapers-tokyo-night

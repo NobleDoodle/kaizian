@@ -5,9 +5,9 @@
 #   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome] [system]
 #       default: hyprbars, and keyring once its public key is in the recipe.
 #       quickshell, settings, welcome and system are built only when named.
-#       settings and welcome are Kaizian's own apps (apps/<name>, Phase 3A): they need the
+#       settings and welcome are Kaizian's own apps (apps/<name>): they need the
 #       git history, and install where debs/paths.env says.
-#       system is the rest of Kaizian's own files (Phase 3A): kaizian-core, -desktop, -themes,
+#       system is the rest of Kaizian's own files: kaizian-core, -desktop, -themes,
 #       -icon-themes, -plugins, -snapshots, -boot-limine and the kaizian metapackage, filled by running the
 #       image's own steps in the container (debs/harvest.sh, debs/packages.map).
 #
