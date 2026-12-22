@@ -74,23 +74,19 @@ test("a new settings file gets Kaizian's defaults", () => {
   assert.equal(r.doc.schemaVersion, Schema.settingsMigrations.length)
   assert.deepEqual(r.doc.general, {
     windowMode: "expanded",
-    showFavoritesInCompactMode: true,
-    windowPresentationMode: "mouse-screen",
-    popToRootTimeout: 90,
     escapeKeyBehavior: "pop-back-or-close",
     navigationBindings: "emacs",
     rootSearchSensitivity: "medium",
     webSearch: "duckduckgo",
     uiZoom: 1.1,
-    animationSpeed: 1,
-    theme: "kaizian"
+    animationSpeed: 1
   })
   assert.deepEqual(r.doc.general, Schema.generalDefaults)
   assert.notEqual(r.doc.general, Schema.generalDefaults, "the document has its own copy")
   assert.deepEqual(r.doc.commands, {})
 })
 
-test("existing settings keep their values", () => {
+test("existing settings keep their values, and lose the ones nothing reads", () => {
   // As version 1 wrote it, before animationSpeed and webSearch.
   const general = {
     windowMode: "expanded", showFavoritesInCompactMode: true, windowPresentationMode: "mouse-screen",
@@ -98,7 +94,10 @@ test("existing settings keep their values", () => {
     rootSearchSensitivity: "medium", uiZoom: 1, theme: "kaizian"
   }
   const upgraded = Migrate.migrate({ general, commands: {}, schemaVersion: 1 }, Schema.settingsMigrations, 1).doc
-  assert.deepEqual(upgraded.general, { ...general, animationSpeed: 1, webSearch: "google" })
+  assert.deepEqual(upgraded.general, {
+    windowMode: "expanded", escapeKeyBehavior: "pop-back-or-close", navigationBindings: "emacs",
+    rootSearchSensitivity: "medium", uiZoom: 1, animationSpeed: 1, webSearch: "google"
+  })
   const again = Migrate.migrate(upgraded, Schema.settingsMigrations, 2)
   assert.equal(again.changed, false)
   assert.deepEqual(again.doc, upgraded)
