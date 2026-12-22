@@ -138,7 +138,7 @@ fi
 # widget on the bar; an overlay nobody opened is not.
 loaded=$(jq -r '[.[] | select(.active) | .id] | join(" ")' "$scratch/plugins.json" 2>/dev/null)
 missing="" wrong=""
-for id in kaizian.bar org.kaizian.lockscreen org.kaizian.test-auth kaizian.clock jrmmhm.pocket; do
+for id in kaizian.bar org.kaizian.lockscreen org.kaizian.test-auth kaizian.clock org.kaizian.pocket; do
   [[ " $loaded " == *" $id "* ]] || missing+=" $id"
 done
 [[ " $loaded " == *" kaizian.emojis "* ]] && wrong=" kaizian.emojis"
