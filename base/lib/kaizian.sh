@@ -44,6 +44,23 @@ run_privileged() {
   fi
 }
 
+# sudo_keepalive: asks for the sudo password once, then keeps the credential fresh in the
+# background for as long as this shell runs, for a script with several sudo steps. It sets this
+# shell's EXIT trap to stop the refresher; the refresher also stops once the credential is gone.
+sudo_keepalive() {
+  sudo -v || return
+  (
+    trap 'kill "$nap" 2>/dev/null; exit' TERM
+    while sudo -n true; do
+      sleep 60 &
+      nap=$!
+      wait "$nap"
+    done
+  ) </dev/null >/dev/null 2>&1 &
+  _kaizian_sudo_keepalive_pid=$!
+  trap 'kill "$_kaizian_sudo_keepalive_pid" 2>/dev/null' EXIT
+}
+
 # ---- Hyprland ----------------------------------------------------------------------------------
 
 # Hyprland's socket answers "ok" or an error message, and hyprctl exits 0 either way, so these
