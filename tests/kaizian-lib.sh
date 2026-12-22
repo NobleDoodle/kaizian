@@ -189,7 +189,11 @@ bash -c 'set -e; source "$1"; declare -F as_root >/dev/null' _ "$REPO/base/insta
 is "browser-policy.sh sources the library" yes "$r"
 
 # ---- Python: kaizian_cli
-if python3 -I - "$REPO/base/lib/python" "$work" <<'PY'
+# A fresh copy in scratch: whatever an older run left in the tree can't hide what this one writes.
+pylib=$work/pylib
+cp -R "$REPO/base/lib/python" "$pylib"
+rm -rf "$pylib/__pycache__"
+if python3 -I - "$pylib" "$work" <<'PY'
 import os, subprocess, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, sys.argv[1])
@@ -266,7 +270,7 @@ for what, code, err, out in [("ok", 0, "", ""), ("three", 3, "", ""), ("usage", 
 sys.exit(1 if fails else 0)
 PY
 then :; else failures=$((failures + 1)); fi
-[[ ! -e $REPO/base/lib/python/__pycache__ ]] && r=none || r=written
+[[ ! -e $pylib/__pycache__ ]] && r=none || r=written
 is "importing kaizian_cli as documented writes no __pycache__" none "$r"
 
 (( failures == 0 )) && echo "kaizian-lib: all passed" || { echo "kaizian-lib: $failures failed" >&2; exit 1; }
