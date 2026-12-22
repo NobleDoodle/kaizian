@@ -1,14 +1,13 @@
 #!/bin/bash
 
-# kaizian:summary=Install and enable ydotool mouse automation for Kaizian development
-# kaizian:requires-sudo=true
+# Installs and enables ydotool mouse automation for Kaizian development.
 
 set -euo pipefail
 
 RULE_FILE="/etc/udev/rules.d/80-uinput.rules"
 
 if ! getent group input >/dev/null; then
-  echo "kaizian-dev-install-ydoo: input group does not exist" >&2
+  echo "dev-install-ydoo: input group does not exist" >&2
   exit 1
 fi
 
@@ -42,7 +41,7 @@ systemctl --user reset-failed ydotool.service >/dev/null 2>&1 || true
 systemctl --user start ydotool.service
 
 if ! systemctl --user is-active --quiet ydotool.service; then
-  echo "kaizian-dev-install-ydoo: ydotool.service did not start" >&2
+  echo "dev-install-ydoo: ydotool.service did not start" >&2
   systemctl --user status ydotool.service --no-pager >&2 || true
   exit 1
 fi

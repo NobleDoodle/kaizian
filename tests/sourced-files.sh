@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Files that other scripts source: every `source`/`.` of a path in the Kaizian tree
+# ("$KAIZIAN_PATH/…", "${KAIZIAN_PATH:-/usr/share/kaizian}/…", "$KAIZIAN_INSTALL/…") names a file
+# that exists in base/, and every shared library (base/lib, base/install/helpers,
+# base/install/provisioning) sources cleanly on its own under `set -euo pipefail`, printing
+# nothing, so a helper removed or moved fails here. Exits 1 on a finding.
+set -uo pipefail
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$REPO" || exit 1
+failures=0
+ok() { echo "ok    $1"; }
+fail() { echo "FAIL  $1" >&2; [[ -z ${2:-} ]] || printf '      %s\n' "$2" >&2; failures=$((failures + 1)); }
+
+# Every source line that loads a file of the tree.
+checked=0
+while IFS= read -r hit; do
+  file=${hit%%:*}
+  rest=${hit#*:}
+  line=${rest%%:*}
+  text=${rest#*:}
+  rel=$(sed -nE 's/.*(\$\{?KAIZIAN_PATH(:-\/usr\/share\/kaizian|%\/)?\}?\/|\$\{?KAIZIAN_INSTALL\}?\/)([^"$ ]+).*/\1|\3/p' <<<"$text")
+  [[ -n $rel ]] || continue
+  prefix=${rel%%|*}
+  path=${rel#*|}
+  path=${path#/}
+  [[ $prefix == *KAIZIAN_INSTALL* ]] && path=install/$path
+  checked=$((checked + 1))
+  if [[ -f base/$path ]]; then
+    ok "$file:$line sources base/$path"
+  else
+    fail "$file:$line sources base/$path, which doesn't exist" "$text"
+  fi
+done < <(git grep -n -E '^[[:space:]]*(source|\.)[[:space:]]+"?\$\{?KAIZIAN_(PATH|INSTALL)' -- \
+  'base/*' 'bin/*' 'lib/*' 'pkg/*' 'chroot/*' 'apps/*' 'plugins/*' 'files/*' 'install.sh')
+(( checked > 0 )) || fail "no source lines found: the pattern is broken"
+
+# Each shared library alone.
+for lib in base/lib/*.sh base/install/helpers/*.sh base/install/provisioning/*.sh; do
+  [[ -f $lib ]] || continue
+  out=$(cd / && env -i PATH=/usr/bin:/bin HOME=/nonexistent KAIZIAN_PATH="$REPO/base" \
+    bash -c 'set -euo pipefail; source "$1"' _ "$REPO/$lib" 2>&1)
+  status=$?
+  if (( status == 0 )) && [[ -z $out ]]; then
+    ok "$lib sources cleanly"
+  else
+    fail "$lib does not source cleanly (exit $status)" "$out"
+  fi
+done
+
+(( failures == 0 )) && echo "sourced-files: all passed" || { echo "sourced-files: $failures failed" >&2; exit 1; }

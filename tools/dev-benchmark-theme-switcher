@@ -1,13 +1,10 @@
 #!/bin/bash
 
-# kaizian:summary=Measure theme switcher cache and selector prep times
-# kaizian:args=[--repeat=<count>] [--keep-cache]
-# kaizian:examples=kaizian dev benchmark theme switcher | kaizian dev benchmark theme-switcher --repeat=10
-# kaizian:aliases=kaizian dev benchmark theme-switcher
+# Measures the theme switcher's cache and selector preparation times (run from a checkout).
 
 set -euo pipefail
 
-KAIZIAN_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+KAIZIAN_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../base/bin" && pwd)
 KAIZIAN_ROOT=$(cd -- "$KAIZIAN_BIN_DIR/.." && pwd)
 REPEAT=5
 KEEP_CACHE=false
@@ -15,7 +12,7 @@ KEEP_CACHE=false
 show_help() {
   cat <<'EOF'
 Usage:
-  kaizian dev benchmark theme switcher [--repeat=<count>] [--keep-cache]
+  tools/dev-benchmark-theme-switcher [--repeat=<count>] [--keep-cache]
 
 Measure the non-interactive parts of the theme switcher:
 - theme preview index build (kaizian-theme-switcher before UI handoff)

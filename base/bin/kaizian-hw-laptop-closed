@@ -35,10 +35,9 @@ if (( ${#acpi_states[@]} )); then
     [[ $(<"$state") == *"closed"* ]] && exit 0
   done
 elif has_lid_switch; then
-  # Elsewhere (Apple Silicon's SMC, for one) only logind reads the switch. Ask
-  # it only then: it answers "open" when it tracks no lid. This runs in sudo's
-  # and polkit's PAM stack where fingerprint login is set up, so a stalled
-  # logind must not hold up every sudo.
+  # Elsewhere only logind reads the switch. Ask it only then: it answers "open"
+  # when it tracks no lid. This runs in sudo's and polkit's PAM stack where
+  # fingerprint login is set up, so a stalled logind must not hold up every sudo.
   lid_state=$(busctl --timeout=2 get-property org.freedesktop.login1 \
     /org/freedesktop/login1 org.freedesktop.login1.Manager LidClosed 2>/dev/null)
   [[ $lid_state == "b true" ]] && exit 0

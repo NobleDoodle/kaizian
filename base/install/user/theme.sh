@@ -5,7 +5,7 @@ mkdir -p ~/.config/kaizian/themes
 default_theme=$(kaizian-theme-default)
 
 if [[ ! -s $HOME/.local/state/kaizian/current/theme.name ]]; then
-  # iso-chroot and provision-owner both run without a live session to notify.
+  # A setup outside a session (KAIZIAN_SETUP_CONTEXT) has no session to notify.
   if [[ ${KAIZIAN_SETUP_CONTEXT:-runtime} != "runtime" ]]; then
     KAIZIAN_THEME_HEADLESS=1 kaizian-theme-set "$default_theme"
     rm -f ~/.config/google-chrome/SingletonLock ~/.config/chromium/SingletonLock # otherwise archiso owns the browser singleton
