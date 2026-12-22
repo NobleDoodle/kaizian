@@ -30,7 +30,7 @@ is() { # <what> <expected> <actual>
 for c in hyprctl kaizian-shell notify-send sudo pkexec systemctl xdg-open setsid; do
   printf '#!/bin/bash\nexit 1\n' >"$T/bin/$c"; chmod +x "$T/bin/$c"
 done
-run_env=(env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_RUNTIME_DIR="$T/run"
+run_env=(env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_CACHE_HOME="$T/home/.cache" XDG_RUNTIME_DIR="$T/run"
          LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$TREE")
 
 cat >"$T/sway.conf" <<'CONF'

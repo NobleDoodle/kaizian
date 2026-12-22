@@ -12,14 +12,14 @@ fails=0 count=0
 
 stub() { printf '#!/bin/bash\n%s\n' "$2" >"$T/bin/$1"; chmod +x "$T/bin/$1"; }
 om() {
-  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_CACHE_HOME="$T/home/.cache" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
     LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" KAIZIAN_SETTINGS_PAM_DIR="$T/pam.d" \
     KAIZIAN_SNAPSHOT_LIST="$T/snapshots" KAIZIAN_SNAPSHOT_BYTES="$T/snapshots-bytes" KAIZIAN_SETTINGS_READ_DRAIN=0.2 bash "$APP/bin/settings-helper" "$@"
 }
 # Runs bash code with the backend's modules sourced as bin/settings-helper sources them, in the same
 # scratch environment: for the functions no subcommand reaches with arguments of its own.
 lib_run() {
-  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_CACHE_HOME="$T/home/.cache" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run" \
     LANG=C.UTF-8 TZ=UTC USER=tester KAIZIAN_PATH="$T/kaizian" APP="$APP" bash -c '
     set -uo pipefail
     KAIZIAN_SETTINGS_LIB=$APP/lib KAIZIAN_SETTINGS_BIN=$APP/bin/settings-helper
@@ -164,8 +164,8 @@ p="$T/home/.config/kaizian/plugins"
 for pair in "a.one git@github.com:acme/one.git" "b.two https://user:secret@example.com/acme/two.git"; do
   d=$p/${pair%% *}; mkdir -p "$d"
   echo "{\"id\":\"${pair%% *}\",\"version\":\"1.2\",\"author\":\"Acme\"}" >"$d/manifest.json"
-  env -i PATH=/usr/bin:/bin HOME="$T/home" git init -q "$d"
-  env -i PATH=/usr/bin:/bin HOME="$T/home" git -C "$d" remote add origin "${pair#* }"
+  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$T/home/.cache" git init -q "$d"
+  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$T/home/.cache" git -C "$d" remote add origin "${pair#* }"
 done
 is "local report, sign-in left out" \
   '[["a.one","1.2","Acme","https://github.com/acme/one"],["b.two","1.2","Acme","https://example.com/acme/two"]]' \
@@ -224,7 +224,7 @@ mkdir -p "$ic/places/scalable" "$ic/apps/scalable" "$T/drawn"
 printf '[Icon Theme]\nName=Reversal\n' >"$ic/index.theme"
 touch "$ic/places/scalable/folder.svg" "$ic/apps/scalable/firefox.svg" "$T/drawn/folder.svg"
 pv() { # <Theme Sync's preview JSON>: the Reversal card's folder
-  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_DATA_DIRS="$T/share" \
+  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$T/home/.cache" XDG_DATA_DIRS="$T/share" \
     /usr/bin/python3 -I "$APP/lib/icon_previews.py" <<<"$1" | jq -r '.reversal.icons[0]'
 }
 is "the folder Theme Sync recolored" "$T/drawn/folder.svg" \
@@ -235,7 +235,7 @@ echo "== Drawn without a GPU"
 # The Effects page grays out Blur and Shadow while the session has the lighter look.
 # The flag itself (state hypr needs a compositor to answer at all).
 sw() {
-  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_RUNTIME_DIR="$T/run" HYPRLAND_INSTANCE_SIGNATURE=test-sig \
+  env -i PATH=/usr/bin:/bin HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_CACHE_HOME="$T/home/.cache" XDG_RUNTIME_DIR="$T/run" HYPRLAND_INSTANCE_SIGNATURE=test-sig \
     bash -c 'source "$1/lib/state.sh"; software_rendering_look' _ "$APP"
 }
 is "the flag is in the hypr slice" yes "$(grep -q '"software-rendering": $software' "$APP/lib/state.sh" && echo yes)"
@@ -250,7 +250,7 @@ echo "== The layout and a saved workspace default"
 # A tiled default (Super + L's, loaded after looknfeel) follows the Layout row; a
 # floating one is left alone.
 follow() {
-  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" \
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$T/home/.cache" TMPDIR="$T/tmp" \
     bash -c 'KAIZIAN_SETTINGS_LIB=$1/lib; source "$1/lib/core.sh"; source "$1/lib/hypr.sh"; hypr_layout_default_follow "$2"' _ "$APP" "$1"
   cat "$T/home/.local/state/kaizian/workspace-layouts/default.lua"
 }
@@ -624,7 +624,7 @@ is "reset, one by one: no table at all" "" "$(tb)"
 # The Windows page reads them from the hypr slice (state_hypr), which needs a compositor to
 # answer; here the compositor's part is empty.
 hs() {
-  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" TITLE_BAR_THEME_DIR="${1:-$T/none}" \
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$T/home/.cache" TITLE_BAR_THEME_DIR="${1:-$T/none}" \
     bash -c 'for m in core store hypr state; do source "$0/lib/$m.sh"; done; hypr_state() { echo "{}"; }; state_hypr' "$APP"
 }
 om set title-bar-style gnome >/dev/null 2>&1
@@ -706,7 +706,7 @@ printf '#!/bin/bash\nexit 1\n' >"$T/watchbin/powerprofilesctl"
 chmod +x "$T/watchbin"/*
 tree_of() { local child; for child in $(pgrep -P "$1"); do echo "$child"; tree_of "$child"; done; }
 alive() { local pid n=0; for pid in $1; do kill -0 "$pid" 2>/dev/null && n=$((n + 1)); done; echo "$n"; }
-watch_env=(env -i PATH="$T/watchbin:$T/bin:/usr/bin:/bin" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run"
+watch_env=(env -i PATH="$T/watchbin:$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_CACHE_HOME="$T/home/.cache" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/run"
   LANG=C.UTF-8 KAIZIAN_PATH="$T/kaizian")
 mkdir -p "$T/home/.config/kaizian" "$T/home/.local/state/kaizian"
 # <watch> <how the window goes: kill-window | close | kill-helper>: how many of its processes are left.
@@ -762,7 +762,7 @@ git -C "$APP/../.." show dev:files/defaults/hypr/kaizian-titlebars.lua >"$mc/hyp
   || sed 's/in kaizian-settings[.]lua:/in omacontrol.lua:/' "$APP/../../files/defaults/hypr/kaizian-titlebars.lua" >"$mc/hypr/kaizian-titlebars.lua"
 echo old >"$mc/hypr/input.lua.omacontrol.bak"; echo old >"$mh/.XCompose.omacontrol.bak"
 echo '{}' >"$mh/.cache/kaizian/omacontrol/apps.json"; echo log >"$mh/.local/state/omacontrol/migrate.log"
-mig() { env -i PATH="$T/bin:/usr/bin:/bin" HOME="$mh" KAIZIAN_PATH="$mk" bash -euo pipefail "$APP/../../base/migrations/0021.sh" >/dev/null 2>&1; }
+mig() { env -i PATH="$T/bin:/usr/bin:/bin" HOME="$mh" XDG_CONFIG_HOME="$mh/.config" XDG_DATA_HOME="$mh/.local/share" XDG_STATE_HOME="$mh/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$mh/.cache" KAIZIAN_PATH="$mk" bash -euo pipefail "$APP/../../base/migrations/0021.sh" >/dev/null 2>&1; }
 mig; is "without the Settings package that reads the new names: it waits (75), nothing moved" "75 yes" \
   "$? $([[ -f $mc/kaizian/omacontrol.json && ! -e $mc/kaizian/settings.json ]] && echo yes)"
 mkdir -p "$mk/settings/bin"; touch "$mk/settings/bin/settings-helper"

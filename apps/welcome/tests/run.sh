@@ -6,7 +6,8 @@ APP=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 TREE=$(cd "$APP/../.." && pwd)
 T=$(mktemp -d -t kz-apps.XXXXXX) || exit 1
 trap 'rm -rf "$T"' EXIT
-mkdir -p "$T"/{bin,home}
+mkdir -p "$T"/{bin,home,run}
+chmod 700 "$T/run"
 fails=0 count=0
 
 stub() { printf '#!/bin/bash\n%s\n' "$2" >"$T/bin/$1"; chmod +x "$T/bin/$1"; }
@@ -16,7 +17,7 @@ is() { # <what> <expected> <actual>
   else echo "FAIL  $1"; echo "      expected: $2"; echo "      got:      $3"; fails=$((fails + 1)); fi
 }
 ws() {
-  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" USER=tester LANG=C.UTF-8 \
+  env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$T/home/.cache" USER=tester LANG=C.UTF-8 \
     KAIZIAN_PATH="$TREE/base" KAIZIAN_SETTINGS_DIR="$TREE/apps/settings" bash "$APP/bin/welcome-state" "$@"
 }
 
@@ -46,7 +47,7 @@ for c in browser files terminal editor media image dictation; do stub "kaizian-d
 stub kaizian-default-editor 'echo zeditor'
 stub zen-browser 'exit 0'
 out=$(ws)
-settings_groups=$(env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" KAIZIAN_PATH="$TREE/base" \
+settings_groups=$(env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$T/home/.cache" KAIZIAN_PATH="$TREE/base" \
   bash "$TREE/apps/settings/bin/settings-helper" state groups)
 is "each group as Settings shows it: the menu's entries, in its order" \
   "$(jq -c '[.groups | (.browser, .files, .terminal, .editor, .media, .image, .dictation) | [.items[] | [.id, .label]]]' <<<"$settings_groups")" \
@@ -62,7 +63,7 @@ is "the shell and Tailscale, which the menu has no group for, as before" '["fish
   "$(jq -c '.shell.installed | keys_unsorted' <<<"$out") $(jq -c '.tailscale.installed | keys_unsorted' <<<"$out")"
 
 echo "== kaizian-welcome: one window"
-kw() { env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" KAIZIAN_WELCOME_DIR="$APP" QS_RUNNING="${QS_RUNNING:-1}" bash "$APP/kaizian-welcome" "$@"; }
+kw() { env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/home/.local/state" XDG_RUNTIME_DIR="$T/run" XDG_CACHE_HOME="$T/home/.cache" KAIZIAN_WELCOME_DIR="$APP" QS_RUNNING="${QS_RUNNING:-1}" bash "$APP/kaizian-welcome" "$@"; }
 stub qs 'echo "qs $*" >>'"'$T/calls'"'; [[ $* == *"ipc call welcome show"* ]] && exit ${QS_RUNNING:-1}; exit 0'
 stub kaizian-hyprland-focus-app 'echo "focus $*" >>'"'$T/calls'"
 rm -f "$T/calls"; QS_RUNNING=0 kw
