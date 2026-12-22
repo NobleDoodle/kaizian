@@ -469,13 +469,6 @@
   "mv7plus.tooltipLive": "Shure MV7+ · %1",
   "mv7plus.tooltipMuted": "Shure MV7+ · Muted",
   "mv7plus.unmute": "Unmute microphone",
-  "multiSelect.exited": "Options command exited %1",
-  "multiSelect.invalidJson": "Options command emitted invalid JSON",
-  "multiSelect.selectedCount": {
-    "one": "%1 selected",
-    "other": "%1 selected"
-  },
-  "multiSelect.timedOut": "Options command timed out",
   "network.automatic": "AUTOMATIC",
   "network.bandAuto": "Auto",
   "network.bandAutoTooltip": "Let Wi-Fi pick the band",
