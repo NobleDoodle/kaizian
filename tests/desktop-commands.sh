@@ -437,5 +437,10 @@ echo 0x8086 >"$gpu/pci/0000:c5:00.0/vendor"
 rm -f "$gpu/conf/amd-gpu-memory.conf"
 is "gpu memory: no integrated GPU, nothing set" "" "$(gpu_memory; cat "$gpu/conf/amd-gpu-memory.conf" 2>/dev/null)"
 
+# ---- Rollcall: its report names the machine's architecture.
+mkdir -p "$work/rollcall"
+is "rollcall: the report's platform is the architecture" "$(uname -m)" \
+  "$(KAIZIAN_ROLLCALL_ROOT=$work/rollcall kaizian-rollcall --json battery 2>/dev/null | jq -r .platform)"
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"

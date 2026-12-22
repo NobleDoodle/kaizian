@@ -827,7 +827,7 @@ else
     --arg kaizian "$(kaizian-version 2>/dev/null)" \
     --arg channel "$(kaizian-channel current 2>/dev/null)" \
     --arg kernel "$(uname -r)" \
-    --arg platform "$(kaizian-hw-platform 2>/dev/null)" \
+    --arg platform "$(uname -m)" \
     --argjson machine "$(machine_json)" \
     --argjson checks "$(run_checks | jq -sc .)" \
     '{version: 1, kaizian: $kaizian, channel: $channel, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
