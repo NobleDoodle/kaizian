@@ -97,6 +97,7 @@ setting_write() {
   local name=${key#*:}
   # The page's own command records for itself; this call is the mechanism, not
   # a change of its own.
+  # shellcheck disable=SC2034  # read by the setters called below (lib/herdr.sh, ...)
   local KAIZIAN_SETTINGS_TRACKING=0
   case $key in
     monitor:*:*) monitor_set "${name%:*}" "${name##*:}" "$value" ;;

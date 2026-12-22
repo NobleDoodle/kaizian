@@ -71,6 +71,7 @@ fi
 KAIZIAN_SETTINGS_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
 # A detached update re-enters here, so this script has to be able to name
 # itself: it is started from the window's own copy, which is not on any PATH.
+# shellcheck disable=SC2034  # read by lib/plugins.sh and lib/apps.sh, sourced below
 KAIZIAN_SETTINGS_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
 for module in core store hypr devices monitors workspaces shell_config compose plugins menu herdr tmux zones neovim bindings themes wifi bluetooth power audio pocket disk processes packages security hosts apps usage about branding overview lockscreen system_layout themesync icons setters state; do

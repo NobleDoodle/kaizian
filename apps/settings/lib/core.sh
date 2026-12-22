@@ -4,6 +4,7 @@
 # written, and the promise that a hand-written file is copied before it is
 # first touched.
 
+# shellcheck disable=SC2034  # the paths below are read by the other modules settings-helper sources
 HOME_DIR=${HOME:?}
 SHELL_JSON="${KAIZIAN_SHELL_JSON:-$HOME_DIR/.config/kaizian/shell.json}"
 STORE="${KAIZIAN_SETTINGS_STORE:-$HOME_DIR/.config/kaizian/settings.json}"
