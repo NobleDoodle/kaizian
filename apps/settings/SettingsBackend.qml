@@ -550,16 +550,12 @@ Item {
   // rather than in the pages because two pages ask the same questions of them
   // and the answers have to match: 1.4 GB on the Disk page and 1.4 GB on the
   // Processes page cannot be arrived at two different ways.
+  // As the shell writes a size (Numbers.formatBytes: "255 GB", "1.5 MB"); a size
+  // that is not known leaves its cell empty rather than saying 0 B.
   function formatBytes(bytes) {
     var n = Number(bytes)
     if (!isFinite(n) || n < 0) return ""
-    var units = ["B", "kB", "MB", "GB", "TB", "PB"]
-    var unit = 0
-    while (n >= 1000 && unit < units.length - 1) { n = n / 1000; unit++ }
-    // One decimal up to a hundred, none past it: "255.2 GB" is a size someone
-    // reads, "255.23 GB" is a measurement, and "1004 GB" should have been TB.
-    var digits = unit === 0 ? 0 : (n < 100 ? 1 : 0)
-    return n.toFixed(digits) + " " + units[unit]
+    return Numbers.formatBytes(n)
   }
 
   // A span, said the way someone would say it: minutes until an hour, then
