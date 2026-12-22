@@ -352,22 +352,6 @@ Item {
   // the on-disk authoring format stays untouched.
   // ------------------------------------------------------------------
 
-  function stripJsonc(raw) {
-    return MenuModel.stripJsonc(raw)
-  }
-
-  function normalizeAliases(value) {
-    return MenuModel.normalizeAliases(value)
-  }
-
-  function normalizeItem(id, raw) {
-    return MenuModel.normalizeItem(id, raw)
-  }
-
-  function parseMenuJsonc(raw) {
-    return MenuModel.parseMenuJsonc(raw)
-  }
-
   function parseCatalog(raw) {
     try {
       var parsed = JSON.parse(raw || "{}")

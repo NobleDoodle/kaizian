@@ -3,6 +3,8 @@
 # with a scratch HOME and runtime folder, and fail on any QML error or a
 # desktop that never gets ready (the bar built, the plugins scanned).
 #   tests/shell-load.sh [--keep]     needs sway and quickshell
+#   KAIZIAN_SUMMON="kaizian.agents kaizian.clock" also opens those panels, and
+#   their QML errors count too.
 # Kaizian's commands are not on PATH, so every one the shell runs fails to
 # start, and no D-Bus is reachable: it changes nothing outside the scratch
 # folder. The polkit agent's system bus is pointed at nothing for the same
@@ -20,7 +22,15 @@ mkdir -p "$scratch/home" "$scratch/kaizian"
 mkdir -m 700 "$scratch/run"
 # KAIZIAN_PATH as a package installs it: base/ with the plugins beside the shell.
 for entry in "$repo"/base/*; do ln -s "$entry" "$scratch/kaizian/"; done
-ln -s "$repo/plugins" "$scratch/kaizian/plugins"
+# Kaizian's plugins, plus the fixtures in tests/fixtures/shell-plugins, which the
+# account's shell.json (the shipped one) turns on.
+mkdir "$scratch/kaizian/plugins"
+for plugin in "$repo"/plugins/*/ "$repo"/tests/fixtures/shell-plugins/*/; do
+  ln -s "${plugin%/}" "$scratch/kaizian/plugins/"
+done
+mkdir -p "$scratch/home/.config/kaizian"
+jq '.plugins += [{id: "org.kaizian.test-auth", word: "configured"}]' "$repo/base/config/kaizian/shell.json" \
+  >"$scratch/home/.config/kaizian/shell.json"
 
 shell_qml="$repo/base/shell/shell.qml"
 cat >"$scratch/inner.sh" <<INNER
@@ -37,6 +47,13 @@ for _ in \$(seq 1 40); do
 done
 echo "\$ready" >"$scratch/ready"
 timeout 5 quickshell ipc -p "$shell_qml" call shell listPlugins >"$scratch/plugins.json" 2>/dev/null
+for id in ${KAIZIAN_SUMMON:-}; do
+  echo "summon \$id: \$(timeout 5 quickshell ipc -p "$shell_qml" call shell summon "\$id" '{}' 2>&1)" >>"$scratch/ipc.log"
+  sleep 2
+  timeout 5 quickshell ipc -p "$shell_qml" call shell hide "\$id" >/dev/null 2>&1
+done
+timeout 5 quickshell ipc -p "$shell_qml" call shell toggleBarTransparency >"$scratch/toggle" 2>/dev/null
+sleep 1
 kill \$shell; wait \$shell
 swaymsg exit
 INNER
@@ -69,6 +86,27 @@ if [[ $bars == "${KAIZIAN_EXPECT_BAR:-kaizian.bar}" ]]; then
   echo "ok - the bar is $bars"
 else
   echo "not ok - the enabled bar is '${bars//$'\n'/ }', not ${KAIZIAN_EXPECT_BAR:-kaizian.bar}"
+  failed=1
+fi
+background=$(jq -r '.bar.background // empty' "$scratch/home/.config/kaizian/shell.json" 2>/dev/null)
+if [[ $(cat "$scratch/toggle" 2>/dev/null) == ok && $background == none ]]; then
+  echo "ok - toggleBarTransparency makes the opaque bar clear"
+else
+  echo "not ok - toggleBarTransparency answered '$(cat "$scratch/toggle" 2>/dev/null)', bar.background '$background'"
+  failed=1
+fi
+log=$(sed 's/\x1b\[[0-9;]*m//g' "$scratch/shell.log")
+if grep -q 'test-auth service: config {"id":"org.kaizian.test-auth","word":"configured"}' <<<"$log"; then
+  echo "ok - a packaged service gets its own shell.json entry (pluginConfig)"
+else
+  echo "not ok - the test service's pluginConfig: $(grep -o 'test-auth service: .*' <<<"$log" | head -1)"
+  failed=1
+fi
+if [[ $(grep -o 'test-auth overlay: service .*' <<<"$log" | tail -1) == "test-auth overlay: service facade" ]] \
+   && ! grep -q 'test-auth overlay: service service' <<<"$log"; then
+  echo "ok - an authentication service's overlay is handed its facade, never the service"
+else
+  echo "not ok - the test overlay was handed: $(grep -o 'test-auth overlay: service .*' <<<"$log" | tr '\n' ' ')"
   failed=1
 fi
 exit "$failed"

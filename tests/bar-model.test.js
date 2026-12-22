@@ -1,4 +1,5 @@
-// node --test plugins/io.github.nobledoodle.buoybar/tests
+// base/shell/plugins/bar/BarModel.js
+//   node --test tests/bar-model.test.js
 // BarModel.js is a QML JavaScript resource, not a module: it is run in a context of its own.
 const test = require("node:test")
 const assert = require("node:assert/strict")
@@ -8,7 +9,7 @@ const vm = require("node:vm")
 
 const model = {}
 vm.createContext(model)
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "BarModel.js"), "utf8"), model)
+vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "base", "shell", "plugins", "bar", "BarModel.js"), "utf8"), model)
 // Copied out: arrays made in the context have its prototypes, which deepStrictEqual compares.
 const ids = (entries) => Array.from(entries, (e) => (typeof e === "string" ? e : e.id))
 

@@ -1057,7 +1057,6 @@ Panel {
               hasCursor: root.cursorActive && root.focusSection === "brightness" && root.selectedIndex === -1
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(brightnessRow)
               foreground: root.bar.foreground
-              outline: true
 
               PanelSlider {
                 id: brightnessSlider
@@ -1128,7 +1127,6 @@ Panel {
               hasCursor: root.cursorActive && root.focusSection === "textsize" && root.selectedIndex === -1
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(textSizeRow)
               foreground: root.bar.foreground
-              outline: true
 
               PanelSlider {
                 id: textSizeSlider
