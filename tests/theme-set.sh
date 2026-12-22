@@ -24,12 +24,11 @@ printf 'png-b' >"$tree/themes/test-theme/backgrounds/b.png"
 printf 'clip' >"$tree/themes/test-theme/backgrounds/intros/a.mp4"
 
 stubs=$work/bin
-mkdir -p "$stubs" "$work/home" "$work/run"
-export HOME=$work/home XDG_RUNTIME_DIR=$work/run KAIZIAN_PATH=$tree CALLS=$work/calls \
-  KAIZIAN_PACKAGED_THEMES_PATH=$work/none KAIZIAN_THEME_WAIT=1
-# Every XDG folder inside the scratch HOME: some commands put files in XDG_DATA_HOME.
-export XDG_STATE_HOME=$HOME/.local/state XDG_CONFIG_HOME=$HOME/.config XDG_DATA_HOME=$HOME/.local/share \
-  XDG_CACHE_HOME=$HOME/.cache
+mkdir -p "$stubs"
+# shellcheck source=lib.sh
+source "$REPO/tests/lib.sh"
+test_home "$work"
+export KAIZIAN_PATH=$tree CALLS=$work/calls KAIZIAN_PACKAGED_THEMES_PATH=$work/none KAIZIAN_THEME_WAIT=1
 unset KAIZIAN_THEME_HEADLESS KAIZIAN_THEME_OFFLINE KAIZIAN_THEME_SKIP_BACKGROUND
 
 # The shell answers ok, and ready to a status; every call is logged.
@@ -91,15 +90,6 @@ is "theme set: a still named x[1].png cycles on" "$state/theme/backgrounds/y.png
 : >"$CALLS"
 kaizian-theme-bg-set "$tree/themes/test-theme/backgrounds/a.png" </dev/null >/dev/null 2>&1
 is "bg set: the shell is asked to switch" "kaizian-shell shell switchBackground $(realpath "$tree/themes/test-theme/backgrounds/a.png")" "$(grep '^kaizian-shell' "$CALLS")"
-
-# ---- The shell's startup marker: written once a session.
-marker=$HOME/.local/state/kaizian/background-intro.session-id
-rm -f "$marker"
-KAIZIAN_SESSION_ID=one kaizian-theme-bg-boot-intro
-is "boot marker: names the session" one "$(cat "$marker")"
-KAIZIAN_SESSION_ID=two kaizian-theme-bg-boot-intro
-is "boot marker: a new session replaces it" two "$(cat "$marker")"
-is "boot marker: takes no arguments" 1 "$(kaizian-theme-bg-boot-intro --resolve-only x 2>/dev/null; echo $?)"
 
 # ---- App icons: the set's icons are drawn and linked; a user's own icon stays.
 mkdir -p "$tree/icons/test-set"

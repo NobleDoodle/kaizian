@@ -208,14 +208,13 @@ download_url() {
 
     # Best-effort: the download already succeeded, and under `set -e` a failed
     # toast would exit before the thumbnail cleanup below is ever scheduled.
-    # Open plays it, Cut takes it into Omacut; clicking the card plays it too.
-    # Omaview has no `--`, so the path it gets is always the absolute one
+    # Open plays it in the default player, as clicking the card does.
+    # xdg-open has no `--`, so the path it gets is always the absolute one
     # resolve_download_file returned, which can't pass for an option; it is one
     # discrete --with argument, so it never reaches a shell.
     kaizian-notification-send -g 󰄬 "$(kaizian-i18n download.complete)" "$title" \
       -t 10000 --image "${preview:-$filepath}" \
-      --action "$(kaizian-i18n download.open)" omaview open \
-      --action "$(kaizian-i18n download.cut)" omacut \
+      --action "$(kaizian-i18n download.open)" xdg-open \
       --with "$filepath" || true
 
     # The shell loads the thumbnail into memory when the toast appears and never

@@ -16,9 +16,10 @@ LUA=$(command -v lua lua5.4 lua5.5 2>/dev/null | head -n1)
 
 work=$(mktemp -d -t kz-cmd-desktop.XXXXXX); trap 'rm -rf "$work"' EXIT
 stubs=$work/bin
-mkdir -p "$stubs" "$work/home"
-export HOME=$work/home XDG_STATE_HOME=$work/home/.local/state XDG_CONFIG_HOME=$work/home/.config \
-  XDG_DATA_HOME=$work/home/.local/share XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work
+mkdir -p "$stubs"
+# shellcheck source=lib.sh
+source "$REPO/tests/lib.sh"
+test_home "$work"
 export KAIZIAN_PATH=$REPO/base CALLS=$work/calls HYPR_LOG=$work/hypr.log LUA PWNED=$work/pwned
 export HYPRLAND_INSTANCE_SIGNATURE=test
 
