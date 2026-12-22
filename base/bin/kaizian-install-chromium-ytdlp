@@ -4,5 +4,5 @@
 
 set -euo pipefail
 
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 install_chromium_native_host com.kaizian.ytdlp "${KAIZIAN_PATH:-/usr/share/kaizian}/bin/kaizian-chromium-ytdlp-host"

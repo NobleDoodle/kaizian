@@ -1,6 +1,7 @@
-# Kaizian's shared helpers for bash commands:
+# Kaizian's shared helpers for bash commands, loaded from beside the command's own real path (the
+# /usr/bin links lead into /usr/share/kaizian/bin, a dev checkout's into its base/bin):
 #
-#   source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+#   source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 #
 # Functions only: sourcing it sets no shell options and runs nothing. tests/kaizian-lib.sh covers
 # every function.
