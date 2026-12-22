@@ -15,7 +15,7 @@ usage() {
   echo "Usage: kaizian crash mute [--] [<program>] [on|off|toggle]" >&2
 }
 
-# Only regular files, because that is all the watcher honours: anything else in
+# Only regular files, because that is all the watcher honors: anything else in
 # there would be reported as muted while the crashes kept arriving. The dotted
 # glob is for a program legitimately called .hidden, and `.` and `..` fail the
 # same -f test that keeps them out.

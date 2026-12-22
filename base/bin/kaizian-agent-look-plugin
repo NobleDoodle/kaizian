@@ -17,7 +17,7 @@
 set -uo pipefail
 
 # shellcheck source=../lib/kaizian.sh
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 usage="Usage: kaizian agent look plugin <plugin-dir> [--set property=value]... [--out file.png]"
 if [[ -z ${1:-} || $1 == -* ]]; then

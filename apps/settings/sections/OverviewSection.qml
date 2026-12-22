@@ -27,30 +27,13 @@ Ui.SectionBody {
     "dictation": "\uf130"
   })
 
-  // Mostly the reader's, plus the one thing the window already knows about
-  // itself. Nothing here re-reads what it is already holding.
+  // Nothing here re-reads what the window is already holding.
   readonly property var updates: app.overview.updates !== undefined ? app.overview.updates : ({})
   readonly property var updatePlugins: updates.plugins !== undefined ? updates.plugins : []
   readonly property bool hasUpdates: (updates.kaizian !== undefined && updates.kaizian.length > 0)
     || updates.packages > 0 || updatePlugins.length > 0
 
-  readonly property var attention: {
-    var items = []
-    var reported = app.overview.attention !== undefined ? app.overview.attention : []
-    for (var i = 0; i < reported.length; i++) items.push(reported[i])
-
-    if (app.selfBehind > 0)
-      items.push({
-        id: "self",
-        title: "Settings is " + app.selfBehind
-          + (app.selfBehind === 1 ? " commit behind" : " commits behind"),
-        note: "Checked once this opening.",
-        actionLabel: "Update",
-        update: true
-      })
-
-    return items
-  }
+  readonly property var attention: app.overview.attention !== undefined ? app.overview.attention : []
 
   readonly property string headerNote: attention.length === 0 ? ""
     : (attention.length === 1 ? "1 thing needs attention"
@@ -131,11 +114,7 @@ Ui.SectionBody {
         dismissable: modelData.id !== undefined
 
         onTriggered: {
-          if (modelData.update === true) {
-            if (page.app.selfId !== "") page.app.run(["plugin", "update", page.app.selfId])
-          } else if (modelData.migrate === true) {
-            page.app.run(["migrate", "start"])
-          } else if (modelData.page !== undefined) {
+          if (modelData.page !== undefined) {
             page.app.pageId = modelData.page
           } else if (modelData.action !== undefined) {
             page.app.pageId = modelData.action

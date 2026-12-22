@@ -11,7 +11,14 @@ import "Bounded.js" as Bounded
 Item {
   id: weather
   property var lock: null
-  readonly property string language: lock && lock.language ? String(lock.language) : "en"
+  // Kaizian's language code as wttr.in writes it: lowercase, with the plain
+  // code where it has no regional one (es, zh, nb).
+  readonly property string language: {
+    var code = lock && lock.language ? String(lock.language).toLowerCase() : "en"
+    var aliases = { "es-mx": "es", "zh-cn": "zh", "no": "nb" }
+    code = aliases[code] || code
+    return /^[a-z]{2,3}(-[a-z]{2})?$/.test(code) ? code : "en"
+  }
 
   property string locationQuery: ""
   property var report: null

@@ -63,34 +63,23 @@ Item {
       lead: "Pick your desktop layout. Your bar, dock, and taskbar update immediately — customize details later in Settings > System Layout." },
     { id: "browser", title: "Browser", command: "kaizian-default-browser",
       lead: "The browser links open in. Brave Origin comes with Kaizian; the others install when you choose them.",
-      options: [
-        { id: "brave-origin", name: "Brave Origin", note: "Brave, without the extras. Included." },
-        { id: "chromium", name: "Chromium", note: "The open-source base of Chrome." },
-        { id: "firefox", name: "Firefox", note: "Mozilla's browser." },
-        { id: "zen", name: "Zen", note: "A calm Firefox, with vertical tabs." },
-        { id: "vivaldi", name: "Vivaldi", note: "Every setting you could want." },
-        { id: "brave", name: "Brave", note: "Brave, with Rewards, Wallet and Leo." },
-        { id: "chrome", name: "Chrome", note: "Google's browser." },
-        { id: "edge", name: "Edge", note: "Microsoft's browser." },
-        { id: "ladybird", name: "Ladybird", note: "A new, independent engine. Alpha." }
-      ] },
+      menu: true, first: "brave-origin",
+      notes: { "brave-origin": "Brave, without the extras. Included.", "chromium": "The open-source base of Chrome.",
+               "firefox": "Mozilla's browser.", "zen": "A calm Firefox, with vertical tabs.",
+               "vivaldi": "Every setting you could want.", "brave": "Brave, with Rewards, Wallet and Leo.",
+               "chrome": "Google's browser.", "edge": "Microsoft's browser.",
+               "ladybird": "A new, independent engine. Alpha." } },
     { id: "files", title: "File manager", command: "kaizian-default-files",
       lead: "The file manager Super+Shift+F and folders open in. Nautilus comes with Kaizian; the others install when you choose them.",
-      options: [
-        { id: "nautilus", name: "Nautilus", note: "GNOME Files. Included." },
-        { id: "flea", name: "Flea", note: "Fast and keyboard-first, with its own file dialog." },
-        { id: "dolphin", name: "Dolphin", note: "KDE's full-featured file manager." },
-        { id: "strata", name: "Strata", note: "Columns, previews and its own file dialog." },
-        { id: "yazi", name: "Yazi", note: "Fast file manager in the terminal." }
-      ] },
+      menu: true, first: "nautilus",
+      notes: { "nautilus": "GNOME Files. Included.", "flea": "Fast and keyboard-first, with its own file dialog.",
+               "dolphin": "KDE's full-featured file manager.", "strata": "Columns, previews and its own file dialog.",
+               "yazi": "Fast file manager in the terminal." } },
     { id: "terminal", title: "Terminal", command: "kaizian-default-terminal",
       lead: "The terminal Super+Return opens.",
-      options: [
-        { id: "ghostty", name: "Ghostty", note: "Fast and native. The default." },
-        { id: "foot", name: "Foot", note: "Small and quick, Wayland only." },
-        { id: "alacritty", name: "Alacritty", note: "GPU-drawn and minimal." },
-        { id: "kitty", name: "Kitty", note: "GPU-drawn, with images and tabs." }
-      ] },
+      menu: true, first: "ghostty",
+      notes: { "ghostty": "Fast and native. The default.", "foot": "Small and quick, Wayland only.",
+               "alacritty": "GPU-drawn and minimal.", "kitty": "GPU-drawn, with images and tabs." } },
     { id: "shell", title: "Shell", command: "kaizian-default-shell",
       lead: "The shell your terminals start. Each comes with Kaizian's prompt, tools and shortcuts.",
       options: [
@@ -100,30 +89,20 @@ Item {
       ] },
     { id: "editor", title: "Editor", command: "kaizian-default-editor",
       lead: "The editor that opens text and config files, and the one git and sudoedit use.",
-      options: [
-        { id: "plain", name: "Plain", note: "A simple editor for config files. The default." },
-        { id: "nvim", name: "Neovim", note: "Vim, extended. In the terminal." },
-        { id: "vim", name: "Vim", note: "In the terminal." },
-        { id: "helix", name: "Helix", note: "A modal editor that works out of the box." },
-        { id: "emacs", name: "Emacs", note: "With Kaizian's Emacs setup." },
-        { id: "code", name: "VS Code", note: "Microsoft's editor." },
-        { id: "cursor", name: "Cursor", note: "An editor built around AI." },
-        { id: "zed", name: "Zed", note: "Fast and collaborative." },
-        { id: "sublime_text", name: "Sublime Text", note: "Quick, and paid after the trial." }
-      ] },
+      menu: true, first: "plain",
+      notes: { "plain": "A simple editor for config files. The default.", "neovim": "Vim, extended. In the terminal.",
+               "vim": "In the terminal.", "helix": "A modal editor that works out of the box.",
+               "emacs": "With Kaizian's Emacs setup.", "vscode": "Microsoft's editor.",
+               "zed": "Fast and collaborative.", "sublime": "Quick, and paid after the trial." } },
     { id: "media", title: "Media player", command: "kaizian-default-media",
       lead: "The player music and video files open in. mpv comes with Kaizian; the others install when you choose them.",
-      options: [
-        { id: "mpv", name: "mpv", note: "Plays almost anything. Included." },
-        { id: "ferricone", name: "Ferricone", note: "Modern VLC redux, live theme sync." },
-        { id: "vlc", name: "VLC", note: "The classic, with every option." }
-      ] },
+      menu: true, first: "mpv",
+      notes: { "mpv": "Plays almost anything. Included.", "ferricone": "Modern VLC redux, live theme sync.",
+               "vlc": "The classic, with every option." } },
     { id: "image", title: "Image viewer", command: "kaizian-default-image",
       lead: "The app pictures open in. imv comes with Kaizian; GIMP installs when you choose it.",
-      options: [
-        { id: "imv", name: "imv", note: "Keyboard-driven. Included." },
-        { id: "gimp", name: "GIMP", note: "Opens pictures ready to edit." }
-      ] },
+      menu: true, first: "imv",
+      notes: { "imv": "Keyboard-driven. Included.", "gimp": "Opens pictures ready to edit." } },
     { id: "agent", title: "AI agent", command: "kaizian-ai", optional: true,
       lead: "The coding agent the Agent launcher opens. Or no AI at all: it disappears from the bar, the menus and the shortcuts. You can change this later in Settings.",
       options: [
@@ -146,11 +125,9 @@ Item {
       ] },
     { id: "dictation", title: "Dictation", command: "kaizian-default-dictation", optional: true,
       lead: "Speech to text that runs 100% locally and offline — your voice never leaves this machine. It stays off until you choose it; then press Super+Ctrl (or right Ctrl+Alt) to dictate.",
-      options: [
-        { id: "voxtype", name: "Voxtype", note: "100% local & offline, on Parakeet Ultra." },
-        { id: "hex", name: "Hex", note: "100% local & offline (Linux beta)." },
-        { id: "none", name: "No dictation", note: "Off. No background service or keys." }
-      ] },
+      menu: true, first: "voxtype",
+      notes: { "voxtype": "100% local & offline, on Parakeet Ultra.", "hex": "100% local & offline (Linux beta).",
+               "off": "Off. No background service or keys." } },
     { id: "tailscale", title: "Tailscale", command: "kaizian-setup-tailscale", optional: true,
       lead: "Tailscale joins your computers and phone in one private network, so you can reach this one from anywhere, and send files to it. Setting it up installs Tailscale and signs you in in your browser. Already set up, choose No Tailscale to remove it. Later, it's in the menu under Install › Service and Remove › Services.",
       options: [
@@ -226,9 +203,29 @@ Item {
     }
     for (var i = 0; i < allSteps.length; i++) {
       if (allSteps[i].id !== stepId) continue
-      var o = allSteps[i].options || []
+      var o = options(allSteps[i])
       for (var j = 0; j < o.length; j++) if (o[j].id === opt) return o[j].name
     }
+    return opt
+  }
+  // A step's cards. The default apps are the Setup menu's entries (welcome-state reads them as
+  // Settings does), with this page's note for each and its `first` shown first; the rest are
+  // the step's own.
+  function options(s) {
+    if (!s || !s.menu) return s && s.options ? s.options : []
+    var list = (state[s.id] || {}).options || []
+    var out = []
+    for (var i = 0; i < list.length; i++) {
+      var o = { id: String(list[i].id), name: String(list[i].label), arg: String(list[i].arg),
+                note: (s.notes || {})[list[i].id] || "" }
+      if (o.id === s.first) out.unshift(o); else out.push(o)
+    }
+    return out
+  }
+  // What the step's command takes for an option: the menu entry's argument, or the id.
+  function argFor(s, opt) {
+    var list = options(s)
+    for (var i = 0; i < list.length; i++) if (list[i].id === opt && list[i].arg) return list[i].arg
     return opt
   }
   function current(stepId) { return (state[stepId] || {}).current || "" }
@@ -278,7 +275,7 @@ Item {
     if (applying !== "" || removal) return false
     var ids = []
     if (step.id === "layout") for (var k = 0; k < layoutPresets.length; k++) ids.push(String(layoutPresets[k].id))
-    else if (step.options) for (var i = 0; i < step.options.length; i++) ids.push(String(step.options[i].id))
+    else { var cards = options(step); for (var i = 0; i < cards.length; i++) ids.push(String(cards[i].id)) }
     if (ids.length < 2) return false
     var now = step.id === "layout" ? String(pickedFor("layout") || "kaizian") : String(pickedFor(step.id))
     var at = ids.indexOf(now)
@@ -383,14 +380,14 @@ Item {
     if (!step.command) { go(index + 1); return }
     var choice = pickedFor(step.id)
     // Dictation already off, with Voxtype still on disk (a new install has it, off).
-    if (step.id === "dictation" && choice === "none" && choice === current(step.id) && voxtypeOnDisk()) {
+    if (step.id === "dictation" && choice === "off" && choice === current(step.id) && voxtypeOnDisk()) {
       offerVoxtypeRemoval(); return
     }
     if (choice === "" || choice === current(step.id)) { go(index + 1); return }
     applying = choice; waited = 0; applyFailed = false
     applyProc.command = step.id === "agent"
       ? (choice === "none" ? [step.command, "off"] : [step.command, "use", choice])
-      : [step.command, choice]
+      : [step.command, argFor(step, choice)]
     applyProc.running = true
     watch.start()
   }
@@ -454,7 +451,7 @@ Item {
             const switchedTo = root.nameFor("browser", root.applying)
             root.applying = ""; watch.stop()
             root.offerBraveRemoval(switchedTo)
-          } else if (root.step.id === "dictation" && root.applying === "none" && root.voxtypeOnDisk()) {
+          } else if (root.step.id === "dictation" && root.applying === "off" && root.voxtypeOnDisk()) {
             root.applying = ""; watch.stop()
             root.offerVoxtypeRemoval()
           } else {
@@ -1007,12 +1004,12 @@ Item {
           // Options, two columns of cards.
           GridLayout {
             Layout.fillWidth: true
-            visible: !!root.step.options
-            columns: (root.step.options || []).length > 9 ? 3 : 2
+            visible: root.options(root.step).length > 0
+            columns: root.options(root.step).length > 9 ? 3 : 2
             columnSpacing: root.px(12)
-            rowSpacing: (root.step.options || []).length > 9 ? root.px(8) : root.px(12)
+            rowSpacing: root.options(root.step).length > 9 ? root.px(8) : root.px(12)
             Repeater {
-              model: root.step.options || []
+              model: root.options(root.step)
               delegate: Rectangle {
                 id: card
                 required property var modelData
@@ -1020,7 +1017,7 @@ Item {
                 readonly property bool isDefault: root.current(root.step.id) === card.modelData.id
                 readonly property bool have: root.installed(root.step.id, card.modelData.id)
                 Layout.fillWidth: true
-                Layout.preferredHeight: (root.step.options || []).length > 9 ? root.px(56) : root.px(66)
+                Layout.preferredHeight: root.options(root.step).length > 9 ? root.px(56) : root.px(66)
                 radius: appPalette.cardRadius
                 color: card.chosen ? root.tint(0.16) : (hover.containsMouse ? root.hover : root.card)
                 border.width: card.chosen ? 2 : 1
@@ -1053,7 +1050,7 @@ Item {
                   anchors.right: parent.right
                   anchors.rightMargin: root.px(16)
                   anchors.verticalCenter: parent.verticalCenter
-                  text: card.isDefault ? "Current" : card.modelData.id === "none" ? "" : (card.have ? "Installed" : "Installs")
+                  text: card.isDefault ? "Current" : (card.modelData.id === "none" || card.modelData.id === "off") ? "" : (card.have ? "Installed" : "Installs")
                   color: card.isDefault ? root.accent : root.muted
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.body
@@ -1150,7 +1147,7 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           spacing: Style.space(18)
           Repeater {
-            model: (root.step.id === "layout" || !!root.step.options ? [{ key: "\u2190\u2192", label: "Pick" }] : []).concat([
+            model: (root.step.id === "layout" || root.options(root.step).length > 0 ? [{ key: "\u2190\u2192", label: "Pick" }] : []).concat([
               { key: "enter", label: root.primaryLabel },
               { key: "esc", label: "Close" }
             ])

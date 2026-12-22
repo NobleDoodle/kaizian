@@ -51,9 +51,9 @@ Window.SetBackgroundTopColor(bg.r, bg.g, bg.b);
 Window.SetBackgroundBottomColor(bg.r, bg.g, bg.b);
 
 # Every head measured on its own and moved to a slice of the canvas of its
-# own, as in the custom generator: Plymouth centres the heads on each other,
+# own, as in the custom generator: Plymouth centers the heads on each other,
 # so a layout built from a single Window.GetWidth() starts off the left edge
-# of a narrower head (issue #38). The room between the slices keeps a long
+# of a narrower head. The room between the slices keeps a long
 # boot message, which starts at the first head's left, off the next.
 display_count = 0;
 next_x = 0;
@@ -85,7 +85,7 @@ if (display_count == 0) {
   display_count = 1;
 }
 
-# Plymouth centres the heads on each other again after every prompt, message
+# Plymouth centers the heads on each other again after every prompt, message
 # and keystroke (script_lib_update_displays in plugin.c), which would pull the
 # layout above back into the overlap. The refresh puts each head back in its
 # slice; Window.SetX/SetY only redraw when a position actually changes.

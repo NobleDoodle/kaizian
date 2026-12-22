@@ -9,11 +9,11 @@
 # Tokyo Night's violet but Gruvbox's and Nord's pink, and bright_foreground is
 # the lightest color of a dark theme but the darkest of a light one.
 #
-#   icon_main      the theme's accent, or blue when the accent is grey or
+#   icon_main      the theme's accent, or blue when the accent is gray or
 #                  too close to the paper to stand out on it
 #   icon_main_end  the far end of icon_main's gradient
 #   icon_mark      handles, cursors and keys: the theme's violet, else its
-#                  amber, else its most vivid other color, else a mid grey
+#                  amber, else its most vivid other color, else a mid gray
 #   icon_paper, icon_body, icon_edge, icon_ink, icon_shadow
 #                  the neutral pieces, read the right way round in light themes
 #   icon_contrast  what stands out most on the paper: the shadow in a dark

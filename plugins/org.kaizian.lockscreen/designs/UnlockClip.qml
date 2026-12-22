@@ -11,10 +11,11 @@ Item {
   id: still
 
   property var lock: null
-  property string clip: ""
+  // The video's path ("clip" would shadow Item.clip).
+  property string path: ""
   readonly property string clipUrl: {
-    if (clip.length === 0) return ""
-    var encoded = String(clip).split("/").map(encodeURIComponent).join("/")
+    if (path.length === 0) return ""
+    var encoded = String(path).split("/").map(encodeURIComponent).join("/")
     return "file://" + encoded
   }
   // True once the clip has been tried and will not play, which is what the

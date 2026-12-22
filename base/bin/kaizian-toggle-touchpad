@@ -1,7 +1,0 @@
-#!/bin/bash
-
-# kaizian:summary=Enable, disable, or toggle the touchpad (the old name of kaizian-device-touchpad).
-# kaizian:hidden=true
-
-# Kept for bindings, menus and scripts that still call it by this name.
-exec kaizian-device-touchpad "$@"

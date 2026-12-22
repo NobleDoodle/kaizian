@@ -5,6 +5,8 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 T=$(mktemp -d -t kz-plugin-copy.XXXXXX)
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$T"
 trap 'rm -rf "$T"' EXIT
 die() { echo "plugin-copy: $*" >&2; exit 1; }
 

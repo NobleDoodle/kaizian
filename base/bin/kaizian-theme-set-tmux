@@ -68,7 +68,7 @@ load_tmux_pane_ttys() {
   done < <(tmux list-panes -a -F "#{pane_tty}" 2>/dev/null | sort -u)
 }
 
-# One resolver run covers every colour below.
+# One resolver run covers every color below.
 load_theme_colors() {
   local key value
 
@@ -114,9 +114,9 @@ sync_tmux_window_style() {
   queue_tmux_command set-option -g window-style "fg=$foreground,bg=$background"
   queue_tmux_command set-option -g window-active-style "fg=$foreground,bg=$background"
 
-  # Apps like nvim clear the per-pane cursor colour with OSC 112. Without a
+  # Apps like nvim clear the per-pane cursor color with OSC 112. Without a
   # global fallback, tmux then resets the outer terminal's cursor, which in
-  # terminals that can't reload their config (foot) restores the colour from
+  # terminals that can't reload their config (foot) restores the color from
   # whatever theme was active when the terminal launched.
   if [[ -n $cursor ]]; then
     queue_tmux_command set-option -g cursor-colour "$cursor"

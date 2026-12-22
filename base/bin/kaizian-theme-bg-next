@@ -27,7 +27,6 @@ else
     CURRENT_BACKGROUND=$(readlink "$CURRENT_BACKGROUND_LINK")
   fi
 
-  # Find current background index
   INDEX=-1
   for i in "${!BACKGROUNDS[@]}"; do
     if [[ ${BACKGROUNDS[$i]} == "$CURRENT_BACKGROUND" ]]; then
@@ -36,7 +35,6 @@ else
     fi
   done
 
-  # Get next background (wrap around)
   if (( INDEX == -1 )); then
     # Use the first background when no match was found
     NEW_BACKGROUND="${BACKGROUNDS[0]}"

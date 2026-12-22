@@ -77,7 +77,7 @@ Item {
     anchors.fill: stack
     source: stack
     // Hidden until a picture has decoded: with a broken wallpaper (e.g. WebP
-    // without qt6-imageformats) the effect paints its empty source as solid
+    // without qt6-image-formats-plugins) the effect paints its empty source as solid
     // black, hiding the theme-color fallback underneath.
     visible: wall.shownBlur > 0 && wall.anyReady
     autoPaddingEnabled: false

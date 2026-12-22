@@ -88,13 +88,11 @@ done < <(awk '
 
 names=(black red green yellow blue magenta cyan white)
 
-# Extract normal colors (color0-7)
 for i in {0..7}; do
   name="${names[$i]}"
   printf -v "color$i" "%s" "${COLORS[colors.normal.$name]}"
 done
 
-# Validate we have all normal colors (required)
 for c in color0 color1 color2 color3 color4 color5 color6 color7; do
   if [[ -z ${!c} ]]; then
     echo "Warning: Cannot extract all normal colors from $ALACRITTY_FILE, skipping generation" >&2
@@ -102,7 +100,6 @@ for c in color0 color1 color2 color3 color4 color5 color6 color7; do
   fi
 done
 
-# Extract bright colors (color8-15), falling back to normal
 for i in {0..7}; do
   normal="color$i"
   name="${names[$i]}"
@@ -110,12 +107,10 @@ for i in {0..7}; do
   printf -v "color$((i + 8))" "%s" "${val:-${!normal}}"
 done
 
-# Extract primary and selection colors
 background="${COLORS[colors.primary.background]}"
 foreground="${COLORS[colors.primary.foreground]}"
 selection_background="${COLORS[colors.selection.background]}"
 
-# Apply defaults
 background=${background:-$color0}
 foreground=${foreground:-$color7}
 color0=$background

@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Directory-descriptor backed implementation of the safe-paths rules.
 
-safe-paths.sh used to walk a target as a pathname -- a chain of `[[ -L ]]`,
-`[[ -d ]]` and `[[ -O ]]` tests -- and then hand the same pathname to
-`cd -P`. Every one of those tests resolves the path again, so nothing tied
-the directory that was checked to the directory that was written to: an
-attacker able to write to any ancestor could swap a component in between and
-`cd -P` would follow it. The ownership test was also `-O` alone, which says
-who owns a directory but not who may write to it, so an owned but
-group- or world-writable ancestor passed.
+Walking a target as a pathname -- a chain of `[[ -L ]]`, `[[ -d ]]` and
+`[[ -O ]]` tests, then `cd -P` -- resolves the path again at every step, so
+nothing ties the directory that was checked to the directory that is written
+to: an attacker able to write to any ancestor could swap a component in
+between. And `-O` alone says who owns a directory, not who may write to it,
+so an owned but group- or world-writable ancestor would pass.
 
 So the walk happens on file descriptors instead. Each component is opened
 with O_NOFOLLOW | O_DIRECTORY relative to its parent's descriptor, which

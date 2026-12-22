@@ -1,33 +1,24 @@
 import QtQuick
 import Quickshell
-import "Bridge.js" as Bridge
 
 // The overlay entry point. The manifest keeps this plugin loaded so the lock
 // service survives a plugin reload, and the shell then builds the overlay at
 // login as well. The explorer is most of the plugin's QML, so building it
-// there made the shell seconds slower to start on slower machines (issue
-// #91). This stands in for it and builds it the first time it is needed: an
-// open, or a request from the service the explorer has to act on. Once built
-// it stays, as before.
+// there would make the shell seconds slower to start on slower machines. This
+// stands in for it and builds it the first time it is needed: an open, or a
+// request from the service the explorer has to act on. Once built it stays.
 Item {
   id: host
 
   property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
+  // The service's facade (Service.qml overlayApi), never the service itself:
+  // the shell hands it over, and again whenever the service is reloaded.
   property var service: null
 
   // What the shell reads to decide whether a toggle hides or summons.
   readonly property bool opened: explorer.item ? explorer.item.opened === true : false
-
-  // The same adoption as the explorer's (Kaizian 4.0.3+ hands this overlay
-  // no service; the service publishes a facade through Bridge.js), so the
-  // requests below are heard before the explorer exists.
-  readonly property var serviceApi: service ? service : bridged
-  property var bridged: Bridge.current()
-  property var bridgeUnsubscribe: null
-  Component.onCompleted: host.bridgeUnsubscribe = Bridge.subscribe(function(api) { host.bridged = api })
-  Component.onDestruction: if (host.bridgeUnsubscribe) host.bridgeUnsubscribe()
 
   // Calls and service requests that came before the explorer was built,
   // replayed in order once it is.
@@ -57,9 +48,9 @@ Item {
   // Screen application installed the full explorer's own (a tab, a boot
   // layout, a new clip) are the application's, and the side panel has no use
   // for them: no explorer is built here for those.
-  readonly property bool fullElsewhere: !!host.serviceApi && host.serviceApi.appAvailable === true
+  readonly property bool fullElsewhere: !!host.service && host.service.appAvailable === true
   Connections {
-    target: explorer.item ? null : host.serviceApi
+    target: explorer.item ? null : host.service
     ignoreUnknownSignals: true
     function onExploreTabRequested(tab) { if (!host.fullElsewhere) host.deliver({ event: "onExploreTabRequested", args: [tab] }) }
     function onExploreViewRequested(view) { host.deliver({ event: "onExploreViewRequested", args: [view] }) }
@@ -77,7 +68,7 @@ Item {
       item.kaizianPath = Qt.binding(function() { return host.kaizianPath })
       item.shell = Qt.binding(function() { return host.shell })
       item.manifest = Qt.binding(function() { return host.manifest })
-      if (host.service) item.service = host.service
+      item.service = Qt.binding(function() { return host.service })
       var queue = host.pending
       host.pending = []
       for (var i = 0; i < queue.length; i++) {
@@ -85,7 +76,4 @@ Item {
       }
     }
   }
-  // The explorer adopts the bridged facade itself when it has none; a service
-  // the shell hands over later still reaches it.
-  onServiceChanged: if (explorer.item && host.service) explorer.item.service = host.service
 }

@@ -6,6 +6,8 @@
 set -u
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 T=$(mktemp -d) || exit 1
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$T"
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin"
 fails=0 count=0
@@ -719,10 +721,12 @@ is "and is now the one new accounts get" "same" "$(cmp -s "$m/home/.config/hypr/
 echo '-- mine' >>"$m/home/.config/hypr/kaizian-titlebars.lua"
 is "a copy the account changed is left, with a note" "left as it is" "$(migrate19 | grep -o 'left as it is')"
 # Every version of the file Kaizian shipped (from git history), as an account's copy, through
-# 0015, 0016 and 0019 in order: each ends as the new file, with circles in the theme's tones, the
-# hover on maximize and the restore icon. Skipped in a clone without the history.
+# 0015, 0016, 0019 and 0021 (which renames the generated file the copy's note names) in order:
+# each ends as the new file, with circles in the theme's tones, the hover on maximize and the
+# restore icon. Skipped in a clone without the history.
 if [[ $(git -C "$REPO" rev-parse --is-shallow-repository 2>/dev/null) == false ]]; then
-  chain() { local n; for n in 0015 0016 0019; do (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/'"$n"'.sh | bash' >/dev/null 2>&1); done; }
+  mkdir -p "$m/kaizian-path/settings/bin"; touch "$m/kaizian-path/settings/bin/settings-helper"
+  chain() { local n; for n in 0015 0016 0019 0021; do (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" KAIZIAN_PATH="$m/kaizian-path" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/'"$n"'.sh | bash' >/dev/null 2>&1); done; }
   versions=0 ended=0
   for c in $(git -C "$REPO" log --format=%h -- files/defaults/hypr/kaizian-titlebars.lua); do
     git -C "$REPO" show "$c:files/defaults/hypr/kaizian-titlebars.lua" >"$m/home/.config/hypr/kaizian-titlebars.lua" 2>/dev/null || continue
@@ -730,7 +734,7 @@ if [[ $(git -C "$REPO" rev-parse --is-shallow-repository 2>/dev/null) == false ]
     f=$m/home/.config/hypr/kaizian-titlebars.lua
     cmp -s "$f" "$m/skel/.config/hypr/kaizian-titlebars.lua" && grep -q 'options.circles ~= "classic"' "$f" && grep -q '"kaizian-zones hover"' "$f" && grep -q 'icon_maximized' "$f" && ended=$((ended + 1))
   done
-  is "0015, 0016 then 0019 bring every shipped copy to the new file, with all three changes" "$versions" "$ended"
+  is "0015, 0016, 0019 then 0021 bring every shipped copy to the new file, with all three changes" "$versions" "$ended"
 fi
 
 echo "== default/hypr/zones.lua"

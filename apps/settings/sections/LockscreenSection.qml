@@ -2,7 +2,7 @@ import QtQuick
 import "../ui" as Ui
 
 // Lockscreen > Design: inline design preview, design picker, image-only Preview,
-// favorites/theme sync, and explorer/designer launchers.
+// favorites/theme sync, and the Lockscreen Settings and designer launchers.
 Ui.SectionBody {
   id: page
   property var app: null
@@ -23,6 +23,46 @@ Ui.SectionBody {
     title: "Lock screen"
     note: "Lockscreen Settings is not running, so the lock screen cannot be set from here. Run kaizian restart shell, then open this page again."
     visible: page.loaded && !page.available
+  }
+
+  // What the lock screen found wrong with its own install. Nothing shows when
+  // all is well.
+  readonly property var shadowedBy: Array.isArray(status.shadowedBy) ? status.shadowedBy : []
+  readonly property var rivals: Array.isArray(status.rivalLockPlugins) ? status.rivalLockPlugins : []
+
+  Ui.SettingGroup {
+    title: "Needs attention"
+    visible: page.available && (page.status.multimedia === false || page.shadowedBy.length > 0 || page.rivals.length > 0)
+
+    Ui.NoticeRow {
+      visible: page.status.multimedia === false
+      urgent: true
+      glyph: "\uf071"
+      label: "Video designs, clip designs and the unlock clip are off"
+      description: "They need Qt's multimedia module (qml6-module-qtmultimedia), which is not installed."
+      actionText: "Install"
+      onTriggered: page.app.run(["lockscreen", "install-multimedia"])
+    }
+
+    Ui.NoticeRow {
+      visible: page.shadowedBy.length > 0
+      urgent: true
+      glyph: "\uf071"
+      label: "A second copy of the lock screen is in your plugins folder"
+      description: page.shadowedBy.join(", ") + ". The install check moves it aside."
+      actionText: "Check"
+      onTriggered: page.app.lockscreenCall("doctor", [])
+    }
+
+    Ui.NoticeRow {
+      visible: page.rivals.length > 0
+      urgent: true
+      glyph: "\uf071"
+      label: "Another plugin also answers for the lock screen"
+      description: page.rivals.join(", ") + ". Switch it off on the Plugins page."
+      actionText: "Open Plugins"
+      onTriggered: page.app.pageId = "plugins"
+    }
   }
 
   Ui.SettingGroup {
@@ -53,7 +93,7 @@ Ui.SectionBody {
 
     Ui.SwitchRow {
       label: "Favorite"
-      description: "Favorites are listed first in the explorer, and are the designs that take turns."
+      description: "Favorites are listed first in Lockscreen Settings, and are the designs that take turns."
       checked: page.favorite
       onRequested: page.app.lockscreenCall("toggleFavorite", [page.designId])
     }

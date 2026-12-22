@@ -29,7 +29,6 @@ LockscreenPreview LockscreenPreview.qml
 Meter Meter.qml
 MinutesRow MinutesRow.qml
 NavCursor NavCursor.qml
-NavIcon NavIcon.qml
 NavRow NavRow.qml
 NoticeRow NoticeRow.qml
 NumberRow NumberRow.qml
@@ -52,4 +51,3 @@ TitleBarPreview TitleBarPreview.qml
 ToggleTile ToggleTile.qml
 WidgetRow WidgetRow.qml
 WifiRow WifiRow.qml
-HyprBorder HyprBorder.qml

@@ -16,7 +16,10 @@
     "overlay": "ExplorerHost.qml"
   },
   "kaizian": {
-    "clonedFrom": "kaizian.lock"
+    "capabilities": [
+      "authentication",
+      "session-lock"
+    ]
   },
   "homepage": "https://github.com/SirJul1337/omarchy-lock-explorer"
 }

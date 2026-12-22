@@ -22,7 +22,6 @@ preview_out="${3:-}"
 val() { layout_val "$conf" "$1" "$2"; }
 
 background=$(val background theme)
-logo=$(val logo none)
 title=$(val title "")
 title_y=$(val title_y 18)
 subtitle=$(val subtitle "")
@@ -164,7 +163,6 @@ echo "$qml"
 
 bg_t=$(theme_color background); fg_t=$(theme_color foreground)
 family=$(mono_font_family); font_file=$(fc-match -f '%{file}' "$family")
-tc=$(theme_color foreground)
 pv=( -size 720x405 "xc:#$bg_t" )
 if [[ $background == wallpaper || ( $background != theme && $background != '#'* ) ]]; then
   link="$HOME/.local/state/kaizian/current/background"
@@ -175,16 +173,16 @@ fi
 args=( magick "${pv[@]}" -font "$font_file" -gravity north )
 if [[ $clock == on ]]; then
   cy=$(awk -v y="$title_y" 'BEGIN{printf "%d", 405*y/100}')
-  args+=( -pointsize 54 -fill "#$fg_t" -annotate +0+$cy "09:41" )
-  [[ -n $title ]] && args+=( -pointsize 16 -fill "#$fg_t" -annotate +0+$((cy + 66)) "$title" )
+  args+=( -pointsize 54 -fill "#$fg_t" -annotate "+0+$cy" "09:41" )
+  [[ -n $title ]] && args+=( -pointsize 16 -fill "#$fg_t" -annotate "+0+$((cy + 66))" "$title" )
 elif [[ -n $title ]]; then
   cy=$(awk -v y="$title_y" 'BEGIN{printf "%d", 405*y/100}')
-  args+=( -pointsize 22 -fill "#$fg_t" -annotate +0+$cy "$title" )
+  args+=( -pointsize 22 -fill "#$fg_t" -annotate "+0+$cy" "$title" )
 fi
 if [[ $entry != none ]]; then
   ey=$(awk -v y="$entry_y" 'BEGIN{printf "%d", 405*y/100 - 12}')
   bg_i=$(hex_ints "$bg_t")
-  args+=( \( -size 190x24 xc:none -draw "fill rgba($bg_i,0.55) roundrectangle 0,0 189,23 $([[ $entry == line ]] && echo 0 || echo 12),$([[ $entry == line ]] && echo 0 || echo 12)" \) -geometry +0+$ey -composite )
+  args+=( \( -size 190x24 xc:none -draw "fill rgba($bg_i,0.55) roundrectangle 0,0 189,23 $([[ $entry == line ]] && echo 0 || echo 12),$([[ $entry == line ]] && echo 0 || echo 12)" \) -geometry "+0+$ey" -composite )
 fi
 pv_tmp=$(mktemp --suffix=.png)
 trap 'rm -f -- "$pv_tmp"' EXIT

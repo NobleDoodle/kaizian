@@ -21,9 +21,8 @@ if (($# == 0)); then
   exit 1
 fi
 
-# Preserve legacy single-string command invocations (e.g. from Hyprland
-# helpers.lua or user menu extensions) via the existing eval path so tilde
-# expansion and quoting continue to work, while multi-arg calls bypass eval.
+# One string with spaces is shell code (a binding's `tui = ...`, a menu
+# extension): it goes on as one, so tildes and quoting in it work.
 if (($# == 1)) && [[ $1 == *[[:space:]]* && ! -x $1 ]]; then
   read -r first _ <<<"$1"
   if [[ -z $APP_ID ]]; then

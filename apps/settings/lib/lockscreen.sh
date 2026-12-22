@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # The Lockscreen page. Kaizian's lock screen is its own plugin (Lockscreen Settings,
 # org.kaizian.lockscreen), and everything it can be asked lives behind its IPC
@@ -11,11 +11,11 @@
 # run as a command of its own.
 LOCKSCREEN_CALLS=" lock explore explorePanel exploreFull exploreTab openDesigner tour
   setDesign setDesignForAll previewDesign hidePreview previewUnlock previewFail toggleFavorite customize
-  setFollowTheme setRotateDesigns setOwnerMessage setOpenAs setBarIcon setMenuEntry
+  setFollowTheme setRotateDesigns setOwnerMessage setOpenAs setBarIcon
   setUnlockAnimation setUnlockDuration setClockFormat setWallpaperBlur setWallpaperDim
-  setReduceMotion setSize setLanguage setFieldItem setInputMonitor
+  setReduceMotion setSize setFieldItem setInputMonitor setClipSpeed setClipWallpaper
   setKeepDisplayOn setBlankDelay setWakeGrace setPowerActions setMediaControls setAwayReport
-  setFaceStart setFingerprintInDark setLockOnKeyRemoval setWakeOnKeyInsert
+  setFingerprintInDark setFido2Enabled setLockOnKeyRemoval setWakeOnKeyInsert doctor
   setBoot useBoot setBootShutdown setBootClock setBootResync
   pickAvatar clearAvatar resetAvatar pickVideo clearVideo pickSting clearSting newClipDesign "
 
@@ -28,8 +28,8 @@ lockscreen_state() {
   dir=$(mktemp -d) || { echo '{"available":false}'; return; }
   # One reply per file, all asked at once: sixteen in a row is two seconds.
   for k in status designs monitors favorites followTheme rotateDesigns ownerMessage openAs \
-           barIcon menuEntry clockFormat inputMonitor bootShutdown bootClock avatar \
-           lockOnKeyRemoval wakeOnKeyInsert; do
+           barIcon clockFormat inputMonitor bootShutdown bootClock avatar \
+           lockOnKeyRemoval wakeOnKeyInsert clipSpeed clipWallpaper video sting; do
     lockscreen_get "$k" > "$dir/$k" &
   done
   wait
@@ -54,7 +54,6 @@ lockscreen_state() {
     --arg ownerMessage "$(r ownerMessage)" \
     --arg openAs "$(r openAs)" \
     --arg barIcon "$(r barIcon)" \
-    --arg menuEntry "$(r menuEntry)" \
     --arg clock "$(r clockFormat)" \
     --arg inputMonitor "$(r inputMonitor)" \
     --arg bootShutdown "$(r bootShutdown)" \
@@ -62,14 +61,21 @@ lockscreen_state() {
     --arg avatar "$(r avatar)" \
     --arg lockOnKeyRemoval "$(r lockOnKeyRemoval)" \
     --arg wakeOnKeyInsert "$(r wakeOnKeyInsert)" \
+    --arg clipSpeed "$(r clipSpeed)" \
+    --arg clipWallpaper "$(r clipWallpaper)" \
+    --arg video "$(r video)" \
+    --arg sting "$(r sting)" \
     '{ available: true, status: $status[0], designs: $designs[0], monitors: $monitors[0],
        backgroundPath: $backgroundPath,
        favorites: ($favorites | split("\n") | map(select(length > 0))),
        followTheme: ($followTheme == "on"), rotateDesigns: $rotateDesigns,
        ownerMessage: $ownerMessage, openAs: $openAs, barIcon: ($barIcon == "on"),
-       menuEntry: ($menuEntry == "on"), clock: $clock, inputMonitor: $inputMonitor,
+       clock: $clock, inputMonitor: $inputMonitor,
        bootShutdown: $bootShutdown, bootClock: $bootClock, avatar: $avatar,
-       lockOnKeyRemoval: ($lockOnKeyRemoval == "on"), wakeOnKeyInsert: ($wakeOnKeyInsert == "on") }'
+       lockOnKeyRemoval: ($lockOnKeyRemoval == "on"), wakeOnKeyInsert: ($wakeOnKeyInsert == "on"),
+       clipSpeed: ($clipSpeed | tonumber? // 1), clipWallpaper: ($clipWallpaper == "on"),
+       video: (if $video == "none" then "" else $video end),
+       sting: (if $sting == "none" then "" else $sting end) }'
   rm -rf "$dir"
 }
 
@@ -94,6 +100,11 @@ lockscreen_cmd() {
     state) lockscreen_state ;;
     status) lockscreen_status ;;
     call) shift; lockscreen_call "$@" ;;
-    *) die "usage: omacontrol lockscreen state | status | call <function> [args...]" ;;
+    # Video designs, clip designs and the unlock clip need Qt's multimedia module; the
+    # shell loads it at start, hence the restart. In a terminal: it asks for a password.
+    install-multimedia)
+      setsid -f kaizian-launch-floating-terminal-with-presentation \
+        "kaizian-pkg-add qml6-module-qtmultimedia && kaizian restart shell" >/dev/null 2>&1 ;;
+    *) die "usage: settings-helper lockscreen state | status | call <function> [args...] | install-multimedia" ;;
   esac
 }

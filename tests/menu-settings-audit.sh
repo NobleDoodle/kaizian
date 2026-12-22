@@ -46,6 +46,8 @@ flunk() { echo "FAIL  $*" >&2; failures=$((failures + 1)); }
 # none <what> <findings>: passes when there are none
 none() { if [[ -z $2 ]]; then pass "$1"; else flunk "$1:"; printf '%s\n' "$2" | cut -c1-200 | head -20 | sed 's/^/        /' >&2; fi; }
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$work"
 
 if [[ -z $tree ]]; then
     tree=$REPO/base

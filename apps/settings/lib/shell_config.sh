@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ------------------------------------------------------------- shell.json
 
@@ -66,56 +66,8 @@ bar_check_at() {
     die "$section $index holds '$found', not '$want'"
 }
 
-# Move a widget to another section, at the end of it.
-bar_move() {
-  local id=$1 target=$2
-  [[ -n $id ]] || die "no widget id given"
-  case $target in
-    left | center | right) ;;
-    *) die "expected left, center or right" ;;
-  esac
-  [[ -n $(bar_widget_section "$id") ]] || die "'$id' is not in the bar"
-
-  edit_shell_json --arg id "$id" --arg target "$target" '
-    .bar //= {}
-    | .bar.layout //= {}
-    | ([(.bar.layout.left // []), (.bar.layout.center // []), (.bar.layout.right // [])]
-       | flatten | map(select(.id == $id)) | first) as $widget
-    | .bar.layout.left = ((.bar.layout.left // []) | map(select(.id != $id)))
-    | .bar.layout.center = ((.bar.layout.center // []) | map(select(.id != $id)))
-    | .bar.layout.right = ((.bar.layout.right // []) | map(select(.id != $id)))
-    | .bar.layout[$target] = ((.bar.layout[$target] // []) + [$widget])'
-}
-
-# Move a widget one place within its own section. Asking to go past either end
-# is a no-op rather than an error: the button is simply at the end of its run.
-bar_shift() {
-  local id=$1 direction=$2
-  [[ -n $id ]] || die "no widget id given"
-  case $direction in
-    up | down) ;;
-    *) die "expected up or down" ;;
-  esac
-
-  local section
-  section=$(bar_widget_section "$id")
-  [[ -n $section ]] || die "'$id' is not in the bar"
-
-  edit_shell_json --arg id "$id" --arg section "$section" --arg direction "$direction" '
-    .bar //= {}
-    | .bar.layout //= {}
-    | (.bar.layout[$section] // []) as $list
-    | ($list | map(.id) | index($id)) as $from
-    | ($from + (if $direction == "up" then -1 else 1 end)) as $to
-    | if $from == null or $to < 0 or $to >= ($list | length) then .
-      else .bar.layout[$section] = ($list | .[$from] as $moved | .[$to] as $displaced
-                                          | .[$from] = $displaced | .[$to] = $moved)
-      end'
-}
-
-# The same two moves as above, addressed by place rather than by id, which is
-# the only way to say which of several identical widgets is meant. The object
-# moves whole here too.
+# Moving a widget to another section, or one place within its own, addressed by
+# place. The object moves whole, settings and all.
 bar_move_at() {
   local section=$1 index=$2 target=$3 id=${4:-}
   bar_check_at "$section" "$index" "$id"
@@ -282,10 +234,9 @@ bar_cmd() {
   local action=${1:-}
   shift || true
   case $action in
-    move) bar_move "${1:-}" "${2:-}" ;;
-    shift) bar_shift "${1:-}" "${2:-}" ;;
-    # The positional forms. The id is optional and only checked, so a stale
-    # list cannot move the widget that has taken that place since.
+    # By place, which is the only way to say which of several identical widgets
+    # is meant. The id is optional and only checked, so a stale list cannot move
+    # the widget that has taken that place since.
     move-at) bar_move_at "${1:-}" "${2:-}" "${3:-}" "${4:-}" ;;
     shift-at) bar_shift_at "${1:-}" "${2:-}" "${3:-}" "${4:-}" ;;
     spacer)

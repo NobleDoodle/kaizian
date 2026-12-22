@@ -9,5 +9,9 @@ dir=${KAIZIAN_WELCOME_DIR:-/usr/share/kaizian/welcome}
 if [[ ${1:-} == --first-run && -e ${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/welcome-done ]]; then
     exit 0
 fi
-qs -p "$dir" ipc call welcome show >/dev/null 2>&1 && exit 0
+# Open already: that window, shown and brought to the front, rather than a second one.
+if qs -p "$dir" ipc call welcome show >/dev/null 2>&1; then
+    kaizian-hyprland-focus-app '^kaizian-welcome$' >/dev/null 2>&1 || true
+    exit 0
+fi
 exec qs -n -p "$dir"

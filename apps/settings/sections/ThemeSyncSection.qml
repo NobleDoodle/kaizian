@@ -3,7 +3,7 @@ import "../ui" as Ui
 
 // Theme Sync: every option its bar panel had, here with the rest of the
 // appearance. The service (kaizian-theme-sync) does the work; `themesync` in
-// omacontrol reads what it keeps and calls it the way the panel did.
+// the helper reads what it keeps and calls it the way the panel did.
 //
 // A sync takes a few seconds after the switch that starts it, and rewrites
 // the files this reads, so the page reads them again every few seconds while
@@ -17,9 +17,6 @@ Ui.SectionBody {
   readonly property var settings: sync.settings || ({})
   readonly property var frameworks: settings.frameworks || ({})
   readonly property var status: sync.status || ({})
-  readonly property var icons: sync.icons || ({})
-  readonly property string iconSet: String(icons.icon_set || "reversal")
-  readonly property bool iconsOn: frameworkOn("icons")
   readonly property var staleApps: Array.isArray(status.staleApps) ? status.staleApps : []
 
   Timer {
@@ -32,13 +29,12 @@ Ui.SectionBody {
 
   // The settings file's name for a framework, and the status file's.
   function settingKey(target) {
-    return { "qt-kde": "qtKde", "dark-reader": "darkReader" }[target] || target
+    return { "dark-reader": "darkReader" }[target] || target
   }
   function statusKey(target) {
-    return { "qt-kde": "qtKde", "dark-reader": "darkReader", "pear": "pearDesktop" }[target] || target
+    return { "dark-reader": "darkReader", "pear": "pearDesktop" }[target] || target
   }
   function frameworkOn(target) {
-    if (target === "qt-kde") return !page.sync.qtLocked && page.frameworks.qtKde === true
     return page.frameworks[settingKey(target)] !== false
   }
   function frameworkState(target) {
@@ -47,7 +43,6 @@ Ui.SectionBody {
       "synchronized": "Synchronized",
       "not-installed": "Not installed here",
       "disabled": "Off",
-      "deferred": "Waits for open KDE apps to close",
       "failed": "The last sync failed",
       "missing": "Its icon set is missing"
     }[value] || (value === "" ? "" : value)
@@ -63,8 +58,6 @@ Ui.SectionBody {
 
   readonly property var frameworkRows: [
     { target: "gtk", label: "GTK and GNOME apps", description: "Colors, the dark or light scheme, and GTK 4 and libadwaita." },
-    { target: "qt-kde", label: "Qt and KDE apps",
-      description: page.sync.qtLocked ? "Kaizian colors Qt apps itself, so this stays off." : "kdeglobals and a color scheme for KDE apps." },
     { target: "dark-reader", label: "Dark Reader", description: "Web pages in the theme's colors, in browsers that have the extension." },
     { target: "browsers", label: "Additional browsers", description: "Firefox, Zen, LibreWolf, Floorp, Waterfox and Vivaldi themselves." },
     { target: "flatpak", label: "Flatpak apps", description: "The same GTK colors, for apps in their sandbox." },
@@ -123,7 +116,6 @@ Ui.SectionBody {
         label: modelData.label
         description: modelData.description
           + (page.frameworkState(modelData.target) !== "" ? "  " + page.frameworkState(modelData.target) + "." : "")
-        enabled: !(modelData.target === "qt-kde" && page.sync.qtLocked)
         checked: page.frameworkOn(modelData.target)
         onRequested: function(next) { page.setFramework(modelData.target, next) }
       }

@@ -73,7 +73,7 @@ if [[ -f $THEME_SOURCE ]]; then
 fi
 
 # Image= entries resolve inside the theme's own directory. fcitx5's page and
-# menu glyphs are neutral grey, so the packaged ones suit every palette.
+# menu glyphs are neutral gray, so the packaged ones suit every palette.
 for glyph in "$PACKAGED_THEME"/*.svg; do
   [[ -e $glyph ]] && ln -sfn "$glyph" "$THEME_DIR/${glyph##*/}"
 done

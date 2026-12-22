@@ -100,14 +100,14 @@ fi
 # fully exited. A large bar can take longer than a few seconds to tear down,
 # so the client gets time to see that through, and the wait below covers a
 # client that timed out anyway: the fresh shell refuses to start next to a
-# still-dying instance (-n), which is how a restart used to end with no bar.
+# still-dying instance (-n), and a restart would end with no bar.
 #
 # Another checkout's shell goes too: a worktree's, left after a visual check.
 # kaizian-shell cannot reach it, and until it is gone it keeps the
 # notification server and polkit agent from the fresh shell. Only a config
-# inside an Kaizian tree counts, so someone's own Quickshell config stays.
+# inside a Kaizian tree counts, so someone's own Quickshell config stays.
 # A worktree is often deleted while its shell still runs, leaving nothing on
-# disk to recognise, so the shell's own KAIZIAN_PATH naming its tree counts too.
+# disk to recognize, so the shell's own KAIZIAN_PATH naming its tree counts too.
 kaizian_shell_pids() {
   local pid dir tree
 

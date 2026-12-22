@@ -10,7 +10,7 @@ import Quickshell.Wayland
 //
 // This window lives in its own file because it is the only part of the
 // service that needs QtMultimedia, which stock Kaizian does not install.
-// Service.qml loads it through a Loader: without qt6-multimedia only this
+// Service.qml loads it through a Loader: without qml6-module-qtmultimedia only this
 // window goes missing, the service itself still comes up and keeps the
 // `lock` IPC target.
 PanelWindow {
@@ -37,7 +37,7 @@ PanelWindow {
   // enumerate its hardware decoders, which opens the NVIDIA device nodes on a
   // hybrid laptop and keeps the dGPU from suspending for as long as the
   // player lives. The QtMultimedia import above is harmless on its own, so the
-  // Loader in Service.qml still detects qt6-multimedia without it.
+  // Loader in Service.qml still detects qml6-module-qtmultimedia without it.
   property bool armed: false
   // A shell restarted under the lock comes up already locked.
   onLockChanged: if (lock && lock.locked) armed = true

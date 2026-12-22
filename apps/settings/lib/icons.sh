@@ -21,7 +21,7 @@ icons_poll() {
   # the previews pick its files up, and the rest of each set from its own.
   drawn=$(timeout 15 "$ICONS_BIN" icons preview 2>/dev/null)
   jq -e 'type == "object"' >/dev/null 2>&1 <<<"$drawn" || drawn='{}'
-  previews=$(timeout 20 /usr/bin/python3 -I "$OMACONTROL_LIB/icon_previews.py" 2>/dev/null <<<"$drawn")
+  previews=$(timeout 20 /usr/bin/python3 -I "$KAIZIAN_SETTINGS_LIB/icon_previews.py" 2>/dev/null <<<"$drawn")
   jq -e 'type == "object"' >/dev/null 2>&1 <<<"$previews" || previews='{}'
   local enabled
   enabled=$(jq -r 'if .frameworks.icons == false then "false" else "true" end' \
@@ -46,6 +46,6 @@ icons_cmd() {
       "$ICONS_BIN" icons covers "$2" && "$ICONS_BIN" icons apply
       ;;
     apply) "$ICONS_BIN" icons apply ;;
-    *) echo "Usage: omacontrol icons poll|set|folders|covers|apply" >&2; return 2 ;;
+    *) echo "Usage: settings-helper icons poll|set|folders|covers|apply" >&2; return 2 ;;
   esac
 }

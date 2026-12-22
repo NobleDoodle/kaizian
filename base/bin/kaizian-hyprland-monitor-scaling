@@ -4,6 +4,11 @@
 # kaizian:args=[--monitor NAME] [up|down|SCALE]
 # kaizian:examples=kaizian hyprland monitor scaling | kaizian hyprland monitor scaling 1.6 | kaizian hyprland monitor scaling up | kaizian hyprland monitor scaling --monitor DP-2 2
 
+set -uo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
 SCALES=(1 1.25 1.6 2 3 4)
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian"
 SCALE_LOG="$STATE_DIR/monitors/scaling"
@@ -79,34 +84,35 @@ normalize_scale() {
 set_scale() {
   local requested_scale="$1"
   local requested="${2:-$requested_scale}"
-  local monitor_info="$(target_monitor_info)"
-  local active_monitor="$(echo "$monitor_info" | jq -r '.name')"
-  local current_scale="$(echo "$monitor_info" | jq -r '.scale')"
-  local width="$(echo "$monitor_info" | jq -r '.width')"
-  local height="$(echo "$monitor_info" | jq -r '.height')"
-  local refresh_rate="$(echo "$monitor_info" | jq -r '.refreshRate')"
+  local monitor_info active_monitor current_scale width height refresh_rate new_scale mode others
+  monitor_info=$(target_monitor_info)
+  active_monitor=$(jq -r '.name' <<<"$monitor_info")
+  current_scale=$(jq -r '.scale' <<<"$monitor_info")
+  width=$(jq -r '.width' <<<"$monitor_info")
+  height=$(jq -r '.height' <<<"$monitor_info")
+  refresh_rate=$(jq -r '.refreshRate' <<<"$monitor_info")
 
-  # active_monitor is written into the Lua string eval'd below, so only a plain
-  # connector name may pass; a hostile output name could execute otherwise.
+  # Only a plain connector name is saved (kaizian-hyprland-monitor-persist), so
+  # any other is refused before anything changes.
   if [[ ! $active_monitor =~ ^[A-Za-z0-9._-]+$ ]]; then
     echo "Refusing unsafe monitor name" >&2
     exit 1
   fi
 
-  local new_scale="$(clean_scale "$requested_scale" "$width" "$height")"
+  new_scale=$(clean_scale "$requested_scale" "$width" "$height")
 
-  local mode="${width}x${height}@${refresh_rate}"
+  mode="${width}x${height}@${refresh_rate}"
 
   kaizian-hyprland-monitor-persist "$active_monitor" "$new_scale"
 
   # Beside other monitors it keeps its place, and the layout applies the new
   # scale in the same step as closing up around its new size, so the two never
   # overlap. Alone, Hyprland places it.
-  local others="$(hyprctl monitors -j | jq --arg name "$active_monitor" '[.[] | select(.name != $name)] | length')"
+  others=$(hyprctl monitors -j | jq --arg name "$active_monitor" '[.[] | select(.name != $name)] | length')
   if (( others > 0 )); then
     kaizian-hyprland-monitor-layout --resized "$active_monitor" "${width}x${height}" "$current_scale" "${width}x${height}" "$new_scale" "$mode"
   else
-    hyprctl eval "hl.monitor({ output = \"$active_monitor\", mode = \"$mode\", position = \"auto\", scale = $new_scale })" >/dev/null
+    hypr_eval "hl.monitor({ output = $(lua_quote "$active_monitor"), mode = $(lua_quote "$mode"), position = \"auto\", scale = $new_scale })" || exit 1
   fi
   audit_scale_change "$requested" "$active_monitor" "$current_scale" "$new_scale"
 }

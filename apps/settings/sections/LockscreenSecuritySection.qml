@@ -2,7 +2,7 @@ import QtQuick
 import "../ui" as Ui
 
 // Lockscreen > Screen & Security: display power behavior, media controls,
-// multi-monitor input target, and biometric / FIDO2 sign-in security options.
+// multi-monitor input target, and fingerprint and security key sign-in options.
 Ui.SectionBody {
   id: page
   property var app: null
@@ -89,13 +89,12 @@ Ui.SectionBody {
       onRequested: function(next) { page.app.lockscreenCall("setAwayReport", [next ? "on" : "off"]) }
     }
 
-    Ui.ChoiceRow {
-      label: "Face unlock starts"
-      description: "When the camera looks. Enter on an empty field or the face button work in every mode."
-      visible: page.status.faceConfigured === true
-      value: String(page.status.faceStart || "wake")
-      options: [{ value: "wake", label: "On wake" }, { value: "always", label: "Always" }, { value: "off", label: "On request" }]
-      onPicked: function(v) { page.app.lockscreenCall("setFaceStart", [v]) }
+    Ui.SwitchRow {
+      label: "Security key"
+      description: "Unlock with a touch of your security key. Off, the key still works everywhere else."
+      visible: page.status.fido2Installed === true
+      checked: page.status.fido2Enabled !== false
+      onRequested: function(next) { page.app.lockscreenCall("setFido2Enabled", [next ? "on" : "off"]) }
     }
 
     Ui.SwitchRow {

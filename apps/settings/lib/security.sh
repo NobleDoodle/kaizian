@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # What can reach this machine, and how you sign in to it. Every line is a
 # reading. The firewall is never written from here: changing it takes root,
@@ -12,7 +12,7 @@ SECURITY_UFW_RULES=(/etc/ufw/user.rules /etc/ufw/user6.rules)
 # Debian keeps the ways of signing in in common-auth, where pam-auth-update puts
 # them and which sudo, polkit and the login screen include. The other two are for
 # a line written into one of them by hand.
-SECURITY_PAM_DIR="${OMACONTROL_PAM_DIR:-/etc/pam.d}"
+SECURITY_PAM_DIR="${KAIZIAN_SETTINGS_PAM_DIR:-/etc/pam.d}"
 SECURITY_PAM_FILES=(common-auth sudo polkit-1)
 SECURITY_UFW_AFTER=/etc/ufw/after.rules
 SECURITY_SSHD_CONFIG=/etc/ssh/sshd_config

@@ -11,7 +11,7 @@
 #   themesync restart-stale | dismiss-stale
 
 THEMESYNC_BIN=/usr/bin/kaizian-theme-sync
-THEMESYNC_TARGETS=" gtk qt-kde dark-reader pear flatpak browsers thunderbird vesktop icons "
+THEMESYNC_TARGETS=" gtk dark-reader pear flatpak browsers thunderbird vesktop icons "
 
 themesync_state_dir() { printf '%s' "${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/theme-sync"; }
 
@@ -38,21 +38,18 @@ themesync_poll() {
       '{installed: false, plugin: $plugin}'
     return
   fi
-  local dir version service qt_locked icons
+  local dir version service icons
   dir=$(themesync_state_dir)
   version=$(timeout 5 "$THEMESYNC_BIN" --version 2>/dev/null | awk '{ print $NF; exit }')
   systemctl --user is-active --quiet kaizian-theme-sync.service && service=true || service=false
-  # Kaizian themes Qt itself (qtengine), so Qt/KDE is locked off there.
-  qt_locked=false
-  [[ -e ${KAIZIAN_PATH:-/usr/share/kaizian}/bin/kaizian-theme-set-qt ]] && qt_locked=true
   icons=$(timeout 15 "$THEMESYNC_BIN" icons status 2>/dev/null)
   jq -e 'type == "object"' >/dev/null 2>&1 <<<"$icons" || icons='{}'
-  jq -nc --arg version "$version" --argjson service "$service" --argjson qtLocked "$qt_locked" \
+  jq -nc --arg version "$version" --argjson service "$service" \
     --argjson settings "$(themesync_json_file "$dir/settings.json")" \
     --argjson status "$(themesync_json_file "$dir/status.json")" \
     --argjson icons "$icons" \
     --argjson plugin "$([[ -d $(themesync_plugin_dir) ]] && echo true || echo false)" \
-    '{installed: true, plugin: $plugin, version: $version, service: $service, qtLocked: $qtLocked,
+    '{installed: true, plugin: $plugin, version: $version, service: $service,
       settings: $settings, status: $status, icons: $icons}'
 }
 
@@ -75,6 +72,6 @@ themesync_cmd() {
       ;;
     restart-stale) "$THEMESYNC_BIN" restart-stale ;;
     dismiss-stale) "$THEMESYNC_BIN" dismiss-stale ;;
-    *) echo "Usage: omacontrol themesync poll|framework|refresh|restart-mode|restart-stale|dismiss-stale" >&2; return 2 ;;
+    *) echo "Usage: settings-helper themesync poll|framework|refresh|restart-mode|restart-stale|dismiss-stale" >&2; return 2 ;;
   esac
 }
