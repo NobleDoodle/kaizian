@@ -128,7 +128,7 @@ clear message.
 
 ### Kaizian's own way (`KAIZIAN`)
 
-- A lock screen (`"clonedFrom": "kaizian.lock"` or `omarchy.lock`): Kaizian's lock screen is
+- A lock screen (`"clonedFrom"` naming a lock): Kaizian's lock screen is
   Lockscreen Settings (`org.kaizian.lockscreen`), and only plugins Kaizian's packages install are
   trusted with authentication, so a converted lock screen can't take its place: say so.
 - `kaizian-shell settings ...`: on Kaizian, Settings is an application. Open a page with
