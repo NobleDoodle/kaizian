@@ -66,6 +66,8 @@ jobs:
         run: bash tests/commands-metadata.sh
       - name: Package provenance stamps (debs/lib.sh, debs/ci-pieces.sh)
         run: bash tests/debs-stamps.sh
+      - name: The image's plugin copy keeps what the plugins run
+        run: bash tests/plugin-copy.sh
 
   plugins:
     name: Plugin and shell module tests
@@ -76,6 +78,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      # workspaces-keys.test.mjs runs the default bindings' Lua with a stand-in hl.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends lua5.4 >/dev/null
       # No Qt here: the tests that need qmltestrunner skip themselves.
       - run: node --test plugins/*/tests/*.test.mjs plugins/*/tests/*.test.js tests/*.test.mjs
 

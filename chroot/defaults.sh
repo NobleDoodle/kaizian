@@ -119,15 +119,25 @@ defaults_chroma_deps() {
     command -v hyprchroma >/dev/null || die "hyprchroma did not install"
 }
 
+# What a plugin's folder holds that it does not run, left out of the image (top level of each
+# plugin): its documentation and pictures nothing shows, development files, and sources the
+# image gets built (LocalSend's controller is the kaizian-localsend-controller package; Theme
+# Sync's Makefile and packaging/ install it from the tree, before the copy). LICENSE stays.
+PLUGIN_NOT_RUN=(README.md CHANGELOG.md WHATSNEW.md AGENTS.md CLAUDE.md SPEC.md preview.png docs
+    reference screenshots .github .gitignore .gitattributes .editorconfig .shellcheckrc mise.toml
+    scripts controller search Makefile packaging VERSION)
+
 # defaults_plugins: Kaizian's plugins, for every account, in $KAIZIAN/plugins (the shell's
 # system plugin folder; kaizian-plugins installs the same folder). A plugin a user has in
 # ~/.config/kaizian/plugins loads from there instead.
 defaults_plugins() {
-    local p
+    local p d f
     install -d -m 0755 "$KAIZIAN/plugins"
     for p in "$HERE"/plugins/*/; do
-        rm -rf "${KAIZIAN:?}/plugins/$(basename "$p")"
-        cp -R --no-preserve=ownership "$p" "$KAIZIAN/plugins/"
+        d=$KAIZIAN/plugins/$(basename "$p")
+        rm -rf "${d:?}"
+        cp -R --no-preserve=ownership "$p" "$d"
+        for f in "${PLUGIN_NOT_RUN[@]}"; do rm -rf "${d:?}/$f"; done
     done
     chmod -R u+rwX,go+rX,go-w "$KAIZIAN/plugins"
     [[ -f $KAIZIAN/plugins/org.kaizian.dock/manifest.json ]] || die "Kaizian's plugins did not install into $KAIZIAN/plugins"
