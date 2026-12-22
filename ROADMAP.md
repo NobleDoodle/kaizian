@@ -205,10 +205,12 @@ Goal: Kaizian builds, installs and runs with nothing fetched from, called on or 
   - lock and unlock by password.
 - [x] `kaizian update` reloads Hyprland before restarting the shell (7704a9a); checked on the test laptop.
 - [x] The lock screen counts wrong passwords in its own tally (/run/kaizian-lock-faillock), a timed lockout lifts, and a success starts the count over (5dd0649, 6cb8e4a); checked on the test laptop.
-- [ ] Follow-ups from the live test:
-  - the lock screen's date follows the locale's order;
-  - Settings: an unknown page opens Overview, and loading a page marks no change;
-  - the remaining British spellings in comments, docs and the bundled games.
+- [x] Follow-ups from the live test, checked on the test laptop:
+  - the lock screen's dates follow the language's order ("Tue, Dec 22") (8ca90e6);
+  - Settings' "Last synchronized" does too ("Dec 22, 7:17 AM") (90e7d37);
+  - Settings: an unknown page leaves the window where it is, or starts on the Overview (eb61574);
+  - American English in comments, docs and the text Kaizian shows (4f88866). British spellings stay only where other programs read the name: tmux options, icon themes, Python's and tokio's APIs, LocalSend's wire states.
+  - "1 setting changed" was correct, not a bug: Settings counts the settings changed from its window (here the title-bar style).
 
 ## Phase 3 — Kaizian's Own Packages *(Next)*
 
