@@ -24,13 +24,8 @@ conf=/etc/bluetooth/main.conf
 restart=true
 [[ ${1:-} == --no-restart ]] && restart=false
 
-as_root() {
-  if (( EUID == 0 )); then
-    "$@"
-  else
-    sudo "$@"
-  fi
-}
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 # A restart that never happened (refused, or interrupted after the write) leaves
 # the daemon on the old file; a later run finishes it.

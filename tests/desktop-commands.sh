@@ -353,5 +353,30 @@ is "browser policy: the grant runs it through sudo -n" "sudo -n /usr/bin/kaizian
 is "browser policy: no grant and no terminal asks polkit" "pkexec /usr/bin/kaizian-theme-set-browser-policy 336699" \
   "$(grant plain kaizian-theme-set-browser-policy 336699)"
 
+# as_root from base/lib: sudo for a user, nothing for root.
+reset
+PRIV_DRY=1 kaizian-apply-fingerprint-pam --remove </dev/null >/dev/null 2>&1
+is "apply fingerprint pam: removes through sudo" \
+  "sudo env DEBIAN_FRONTEND=noninteractive /usr/sbin/pam-auth-update --disable kaizian-fingerprint fprintd" "$(cat "$CALLS")"
+
+# ---- Desktop entries: every value is escaped, so none can add a key.
+apps=$HOME/.local/share/applications
+reset
+kaizian-webapp-install ' Web\App' 'https://example.com/a"b$c%d`e' Discord >/dev/null 2>&1
+is "webapp install: the entry's values, escaped" 'Name=\sWeb\\App
+Comment=\sWeb\\App
+Exec=kaizian-launch-webapp "https://example.com/a\\"b\\$c%%d\\`e"
+Icon=Discord' "$(grep -E '^(Name|Comment|Exec|Icon)=' "$apps/ Web\\App.desktop" 2>/dev/null)"
+kaizian-webapp-install Mail 'https://example.com/' Mail $'kaizian-launch-webapp x\nExec=evil' >/dev/null 2>&1
+is "webapp install: a newline in a custom Exec stays in it" 'Exec=kaizian-launch-webapp x\nExec=evil' "$(grep '^Exec=' "$apps/Mail.desktop")"
+
+mkdir -p "$work/roms" "$work/cores"
+: >"$work/roms/super \$game\` (usa).sfc"; : >"$work/cores/snes9x_libretro.so"
+kaizian-games-retro-install "$work/cores/snes9x_libretro.so" "$work/roms/super \$game\` (usa).sfc" >/dev/null 2>&1
+is "retro install: the entry's values, escaped" "Name=Super \$game\`
+Comment=Play Super \$game\` with RetroArch
+Exec=retroarch -L \"$work/cores/snes9x_libretro.so\" \"$work/roms/super \\\\\$game\\\\\` (usa).sfc\"" \
+  "$(grep -E '^(Name|Comment|Exec)=' "$apps/super-game.desktop" 2>/dev/null)"
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"
