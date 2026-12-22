@@ -399,12 +399,11 @@ disk_cmd() {
       capture_err udisksctl mount -b "$1" ;;
     unmount) shift; [[ -n ${1:-} ]] || die "usage: settings-helper disk unmount <device>"
       capture_err udisksctl unmount -b "$1" ;;
-    # Root's to do, so it asks in a terminal; the sync puts the new snapshot in
-    # the Limine menu.
+    # kaizian-snapshot, as the menu takes one: root's to do, so in a terminal that asks;
+    # it puts the new snapshot in the boot menu.
     snapshot) live_refuse snapshots
       setsid -f kaizian-launch-floating-terminal-with-presentation \
-      "sudo snapper -c root create -c number -d 'Taken from Settings' && sudo /usr/sbin/limine-snapper-sync" \
-      >/dev/null 2>&1 ;;
+      "kaizian-snapshot create 'Taken from Settings'" >/dev/null 2>&1 ;;
     open) shift; [[ -n ${1:-} ]] || die "usage: settings-helper disk open <path>"
       setsid -f xdg-open "$1" >/dev/null 2>&1 ;;
     *) die "usage: settings-helper disk state|poll|breakdown|mount <device>|unmount <device>|snapshot|open <path>" ;;
