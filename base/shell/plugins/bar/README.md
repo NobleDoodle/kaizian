@@ -12,6 +12,40 @@ the shell for its whole session.
 - The bar receives its config from the host shell as a `barConfig` property; the host loads it from `~/.config/kaizian/shell.json` (or `config/kaizian/shell.json` when the user has no file).
 - `kaizian bar position` updates only the user shell.json file.
 
+## Floating
+
+With `bar.floating` on (the default) the bar sits off every screen edge like a
+window does:
+
+- **Gap**: Hyprland's `general:gaps_out` on every anchored edge. The exclusive
+  zone covers only the bar itself, so windows sit the same gap below it.
+- **Rounding**: `decoration:rounding` + `general:border_size`, the radius
+  Hyprland gives a window's outer border edge.
+- **Border**: `general:border_size` wide, in the theme's `[hyprland]
+  active-border` color (gradients included).
+- **Opacity and blur**: filled like an inactive window. Its opacity is
+  `decoration:inactive_opacity` x the inactive value of Kaizian's
+  `default-opacity` window rule (read off a tagged window, 0.96 until one
+  exists), so `[bar] background-alpha` does not apply. Blur uses the same
+  `decoration:blur` settings Hyprland uses for windows. The transparent toggle
+  still works.
+
+Gap, border width, rounding and opacity are re-read on every Hyprland
+`configreloaded`. With `floating` off the bar is flush with its edge.
+
+Notification toasts, the panels bar widgets open and popup cards sit where
+windows do: `general:gaps_out` below the bar, and toasts `gaps_out` from the
+right edge. The bar window is flush with its screen edges and the card sits
+`gaps_out` inside it (the gap stays click-through), so panels dropped from the
+window's far edge clear the card. The bar also sets the shell's
+`Style.gapsOut`, which Kaizian keeps at half of `gaps_out`, to the full value,
+and re-applies it after theme switches and Hyprland reloads; unloading the bar
+gives the shell its own value back. Popup cards (xdg-popups) measure from the
+bar's content strip, so the bar adds the border width to the margin of each
+card that opens on it. Shell-level readers of `shell.bar.barSize`
+(notification toasts, the keyboard panel) get the bar's full footprint;
+widgets see the content height through their `bar` object.
+
 ## Customizing
 
 The bar config lives under the `bar:` key of [`~/.config/kaizian/shell.json`](../../../docs/kaizian-shell.md#shelljson). Out of the box the shell uses [`config/kaizian/shell.json`](../../../config/kaizian/shell.json). Once you customize anything via the bar gestures, `kaizian bar ...`, or by editing shell.json directly, your file is canonical — there is no deep-merge.

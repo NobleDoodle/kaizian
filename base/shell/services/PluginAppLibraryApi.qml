@@ -1,10 +1,12 @@
 import QtQuick
 
-// Detached application-library capability for third-party menus. Callbacks
-// expose the supported app-list operations without retaining AppLibrary or its
-// ShellRoot parent in the plugin-visible object graph.
+// Detached application-library capability for plugins: icon lookup for every
+// plugin, and the app list, launch and removal for menus and the dock
+// (listsApps). Callbacks expose those operations without retaining AppLibrary
+// or its ShellRoot parent in the plugin-visible object graph.
 QtObject {
   required property string ownerPluginId
+  property bool listsApps: false
 
   signal appsChanged()
   signal removalNeedsTerminal()
