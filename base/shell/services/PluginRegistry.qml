@@ -101,8 +101,10 @@ QtObject {
     return manifest
   }
 
+  // A built-in, or a plugin Kaizian's packages installed (not a user's copy
+  // of it), is trusted with the capabilities its manifest declares.
   function trustedCapabilities(manifest) {
-    if (!manifest || !manifest.__isFirstParty) return []
+    if (!manifest || !(manifest.__isFirstParty || manifest.__isSystem)) return []
     var metadata = Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
     var declared = metadata && Array.isArray(metadata.capabilities) ? metadata.capabilities : []
     var out = []
@@ -119,6 +121,10 @@ QtObject {
 
     for (var thirdPartyId in thirdParty) {
       var manifest = thirdParty[thirdPartyId]
+      if (manifest && manifest.__isSystem) {
+        manifest.__hostCapabilities = trustedCapabilities(manifest)
+        continue
+      }
       var metadata = manifest && Util.isPlainObject(manifest.kaizian) ? manifest.kaizian : (Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null)
       var clonedFrom = metadata ? String(metadata.clonedFrom || "") : ""
       var source = clonedFrom ? firstParty[clonedFrom] : null
