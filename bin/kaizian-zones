@@ -1356,6 +1356,60 @@ def hover_marker():
     return os.path.join(runtime_dir(), "kaizian-zones-hover")
 
 
+# A quick pass over the button can end before the hover has written its marker: hover-end then
+# has nothing to take away. So it also leaves a note of the leave, which a hover started no
+# later (by the kernel's start time, which keeps kaizian-hyprbars' order) takes as its own.
+def hover_left_marker():
+    return os.path.join(runtime_dir(), "kaizian-zones-hover-left")
+
+
+def started_at():
+    """When this process started, in clock ticks since boot (/proc/self/stat, field 22)."""
+    try:
+        with open("/proc/self/stat", encoding="utf-8") as f:
+            return int(f.read().rsplit(")", 1)[1].split()[19])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def write_whole(path, text):
+    """Write a file whole and rename it into place, so no reader ever sees it half written."""
+    partial = f"{path}.{os.getpid()}"
+    try:
+        with open(partial, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(partial, path)
+    except OSError:
+        try:
+            os.remove(partial)
+        except OSError:
+            pass
+        raise
+
+
+def hover_left(address):
+    """The pointer left this window's button: note it, and take away its hover's marker."""
+    start = started_at()
+    if start is not None:
+        try:
+            write_whole(hover_left_marker(), f"{start} {address}\n")
+        except OSError:
+            pass
+    hover_clear(address)
+
+
+def left_since(address, start):
+    """Whether this window's button was left by a hover-end started no earlier than `start`."""
+    if start is None:
+        return False
+    try:
+        with open(hover_left_marker(), encoding="utf-8") as f:
+            parts = f.read().split()
+        return len(parts) == 2 and parts[1] == address and int(parts[0]) >= start
+    except (OSError, ValueError):
+        return False
+
+
 def hover_clear(address=None):
     """Take the marker away: any, or only the one this window's hover left."""
     try:
@@ -1371,22 +1425,17 @@ def hover_clear(address=None):
 
 def hover(zones, address):
     import time
+    start = started_at()
     conf = settings()
     if not conf["hover"]:
         return 0
     marker = hover_marker()
     token = f"{os.getpid()} {address}"
-    # Written whole and renamed into place: a hover-end must never read it half written.
-    partial = f"{marker}.{os.getpid()}"
+    if left_since(address, start):
+        return 0
     try:
-        with open(partial, "w", encoding="utf-8") as f:
-            f.write(token + "\n")
-        os.replace(partial, marker)
+        write_whole(marker, token + "\n")
     except OSError:
-        try:
-            os.remove(partial)
-        except OSError:
-            pass
         return 1
     deadline = time.monotonic() + conf["hoverDelay"] / 1000
     while time.monotonic() < deadline:
@@ -1396,6 +1445,9 @@ def hover(zones, address):
                 if f.read().strip() != token:
                     return 0
         except OSError:
+            return 0
+        if left_since(address, start):
+            hover_clear(address)
             return 0
     hover_clear()
     win = zones.window(address)
@@ -1453,7 +1505,10 @@ if command == "settings":
 if command == "hover-end":
     # The pointer left the button; a leave from another window's (a quick move across) keeps
     # that window's own wait.
-    hover_clear(args[1] if len(args) > 1 else None)
+    if len(args) > 1:
+        hover_left(args[1])
+    else:
+        hover_clear()
     sys.exit(0)
 hypr = Hypr()
 zones = Zones(hypr)

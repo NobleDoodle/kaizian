@@ -385,6 +385,13 @@ zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xabc; wait "$h"
 is "leaving before the wait is over: no picker" "" "$(shown)"
 zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xdef; wait "$h"
 is "another window's leave does not cancel it" "pick" "$(shown | cut -d' ' -f3)"
+# A quick pass: the hover process starts first (kaizian-hyprbars' order) but writes its marker
+# only after the hover-end has come and gone. exec keeps the subshell's start time.
+( sleep 0.4; PATH="$T/bin:/usr/bin:/bin" HYPRLAND_INSTANCE_SIGNATURE="${ZONES_HIS:-}" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T/run" exec "$REPO/bin/kaizian-zones" hover 0xabc ) & h=$!
+sleep 0.1; zones hover-end 0xabc; wait "$h"
+is "a leave that ends before the hover has started its wait still cancels it" "" "$(shown)"
+zones hover 0xabc
+is "a later hover on the same button is not cancelled by that leave" "pick" "$(shown | cut -d' ' -f3)"
 zones hover 0xabc & h=$!; sleep 0.05; zones toggle-maximize >/dev/null; wait "$h"; dispatched >/dev/null
 is "a click on the button cancels it" "" "$(shown)"
 WORKSPACE=3 window 400 300 800 500
