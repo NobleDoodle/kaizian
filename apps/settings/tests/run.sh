@@ -632,6 +632,20 @@ is "reset everything past one that fails: their files as they were, the failure 
 jq 'del(.written["alttab-scratchpads"])' "$st" >"$st.new" && mv "$st.new" "$st"
 stub hyprctl 'exit 1'; rm -f "$T/hypr-calls"
 
+echo "== Window rules: written as o.window lines in the generated file"
+lua="$T/home/.config/hypr/kaizian-settings.lua"
+for kv in "workspace 3" "float true" "width 60" "center true"; do
+  # shellcheck disable=SC2086
+  om workspaces set Foo $kv >/dev/null 2>&1
+done
+is "workspace, floating, a width (the height takes the same share), centered" \
+  'o.window("Foo", { workspace = "3", float = true, size = {"monitor_w * 0.6", "monitor_h * 0.6"}, center = true })' \
+  "$(grep -o 'o.window("Foo".*' "$lua" 2>/dev/null)"
+om workspaces set Foo shown tiled >/dev/null 2>&1
+is "tiled again: size and centering go with floating" 'o.window("Foo", { workspace = "3" })' "$(grep -o 'o.window("Foo".*' "$lua" 2>/dev/null)"
+om workspaces remove Foo >/dev/null 2>&1
+is "and the rule goes" "" "$(grep -o 'o.window("Foo".*' "$lua" 2>/dev/null)"
+
 echo "== Reverse workspace swipe"
 lua="$T/home/.config/hypr/kaizian-settings.lua"
 mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"
