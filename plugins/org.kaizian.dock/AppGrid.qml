@@ -79,8 +79,8 @@ Item {
 
   function open() {
     if (!root.opened) {
-      var monitor = Hyprland.focusedMonitor
-      var found = monitor ? MenuAnchors.on(monitor.name) : null
+      let monitor = Hyprland.focusedMonitor
+      let found = monitor ? MenuAnchors.on(monitor.name) : null
       root.originRect = found && ["top", "bottom", "left", "right"].indexOf(found.edge) >= 0 ? found : null
       slideAnimation.stop()
       slideFrame.slide = root.originRect && Style.duration(1) > 0 ? 0 : 1
@@ -164,19 +164,19 @@ Item {
   function rebuild() {
     root.appsStale = false
     if (root.appLibrary && typeof root.appLibrary.sortedEntries === "function") {
-      var rows = root.appLibrary.sortedEntries(root.filterText)
+      let rows = root.appLibrary.sortedEntries(root.filterText)
       root.apps = rows.map(function(row) { return row.entry })
     } else {
-      var values = DesktopEntries.applications.values || []
-      var needle = String(root.filterText || "").trim().toLowerCase()
-      var list = []
-      for (var i = 0; i < values.length; i++) {
-        var entry = values[i]
+      let values = DesktopEntries.applications.values || []
+      let needle = String(root.filterText || "").trim().toLowerCase()
+      let list = []
+      for (let i = 0; i < values.length; i++) {
+        let entry = values[i]
         if (!entry || entry.noDisplay) continue
-        var name = String(entry.name || entry.id || "")
+        let name = String(entry.name || entry.id || "")
         if (!name) continue
         if (needle) {
-          var haystack = (name + " " + String(entry.id || "")).toLowerCase()
+          let haystack = (name + " " + String(entry.id || "")).toLowerCase()
           if (haystack.indexOf(needle) < 0) continue
         }
         list.push(entry)

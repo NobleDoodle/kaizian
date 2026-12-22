@@ -358,11 +358,3 @@ function classLabel(value) {
   }
   return words.join(" ")
 }
-
-function shortenedTitle(value, limit) {
-  var text = String(value || "").replace(/\s+/g, " ").trim()
-  var maximum = Math.max(1, Number(limit) || 80)
-  var characters = Array.from(text)
-  return characters.length <= maximum ? text
-    : characters.slice(0, Math.max(0, maximum - 1)).join("") + "…"
-}

@@ -364,11 +364,11 @@ PY_HYPR_LOOK
     defaults_apps_home "$h"
     defaults_ai_off_home "$h"
     # Workspaces' bar spaces (kaizian.msn-ctrl): pills, dynamic (the plugin's own fallback too, WindowModel.js).
-    if [[ ! -f $h/.local/state/kaizian/omission-settings.json ]]; then
+    if [[ ! -f $h/.local/state/kaizian/workspaces-settings.json ]]; then
         install -d -m 0755 "$h/.local/state/kaizian"
         printf '%s\n' '{"barStyle":"pills","showBarSpaces":true,"barSpacesMode":"dynamic"}' \
-            > "$h/.local/state/kaizian/omission-settings.json"
-        chmod 0644 "$h/.local/state/kaizian/omission-settings.json"
+            > "$h/.local/state/kaizian/workspaces-settings.json"
+        chmod 0644 "$h/.local/state/kaizian/workspaces-settings.json"
     fi
     # Default System Layout preset state (Kaizian: top Buoybar, dock off).
     if [[ ! -f $h/.local/state/kaizian/layout.json ]]; then
