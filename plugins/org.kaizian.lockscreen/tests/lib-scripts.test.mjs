@@ -106,3 +106,21 @@ test("clip-wallpaper.sh makes the frame once and only from a local file", () => 
   assert.equal(calls.length, 1, "made once")
   assert.match(calls[0], /-protocol_whitelist file -format_whitelist /)
 }))
+
+test("scan-user-designs.sh tags clip and designer designs", () => withHome(({ run, designs }) => {
+  mkdirSync(designs, { recursive: true })
+  writeFileSync(join(designs, "A.qml"), 'ClipDesign { clipName: "a.mp4" }')
+  writeFileSync(join(designs, "B.qml"), "ClipDesign { }")
+  writeFileSync(join(designs, "C.qml"), "// designer:1:{}\nItem {}")
+  writeFileSync(join(designs, "D.qml"), "Item {}")
+  assert.deepEqual(run("scan-user-designs.sh", designs).stdout.trim().split("\n").sort(), [
+    `${designs}/A.qml\tclip\ta.mp4`, `${designs}/B.qml\tclip`, `${designs}/C.qml\tdesigner`, `${designs}/D.qml`])
+  assert.equal(run("scan-user-designs.sh", join(designs, "none")).stdout, "")
+}))
+
+test("new-boot-design.sh copies the template under the next free my-boot name", () => withHome(({ home, run }) => {
+  const template = join(plugin, "plymouth/custom/template.conf")
+  assert.equal(run("new-boot-design.sh", template).stdout.trim(), "my-boot")
+  assert.equal(run("new-boot-design.sh", template).stdout.trim(), "my-boot-2")
+  assert.equal(readFileSync(join(home, ".config/kaizian/boot-designs/my-boot.conf"), "utf8"), readFileSync(template, "utf8"))
+}))

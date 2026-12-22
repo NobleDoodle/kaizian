@@ -1219,7 +1219,7 @@ Item {
   function openInTerminal(command, fallback) {
     if (terminalProc.running) return false
     terminalFallback = fallback || command
-    terminalProc.command = Bounded.run(["bash", "-c", "count() { hyprctl clients -j 2>/dev/null | jq '[.[] | select(.class == \"org.kaizian.terminal\")] | length' 2>/dev/null; }; launch() { setsid -f kaizian-launch-floating-terminal-with-presentation \"$1\" >/dev/null 2>&1; }; if ! command -v hyprctl >/dev/null || ! command -v jq >/dev/null; then launch \"$1\"; exit 0; fi; before=$(count); before=${before:-0}; launch \"$1\"; for _ in $(seq 24); do sleep 0.25; now=$(count); (( ${now:-0} > before )) && exit 0; done; exit 1", "bash", command], { deadline: 30 })
+    terminalProc.command = Bounded.run(["bash", root.libDir + "/open-in-terminal.sh", command], { deadline: 30 })
     terminalProc.running = true
     return true
   }
@@ -2353,9 +2353,7 @@ Item {
   }
 
   function createBootDesign() {
-    bootCreateProc.command = Bounded.run(["bash", "-c",
-      'source "$2" || exit 1; dir="$HOME/.config/kaizian/boot-designs"; safe_dir "$dir"; n="my-boot"; i=2; while [ -e "$dir/$n.conf" ] || [ -L "$dir/$n.conf" ]; do n="my-boot-$i"; i=$((i+1)); done; put_file "$dir" "$n.conf" < "$1" && echo "$n"',
-      "--", pluginDir + "/plymouth/custom/template.conf", safePathsLib], { deadline: 600, cap: 65536 })
+    bootCreateProc.command = Bounded.run(["bash", root.libDir + "/new-boot-design.sh", pluginDir + "/plymouth/custom/template.conf"], { deadline: 600, cap: 65536 })
     bootCreateProc.running = true
   }
 
@@ -3818,7 +3816,7 @@ Item {
     // Files built on ClipDesign are tagged (with their clip file when it is
     // named inline) so they keep their animation flag and their video across
     // rescans.
-    command: Bounded.run(["bash", "-c", "for f in \"$0\"/*.qml; do [ -f \"$f\" ] || continue; c=$(grep -o 'clipName: \"[^\"]*\"' \"$f\" 2>/dev/null | head -1 | cut -d'\"' -f2); if [ -n \"$c\" ]; then printf '%s\\tclip\\t%s\\n' \"$f\" \"$c\"; elif grep -q ClipDesign \"$f\" 2>/dev/null; then printf '%s\\tclip\\n' \"$f\"; elif grep -q '// designer:1:' \"$f\" 2>/dev/null; then printf '%s\\tdesigner\\n' \"$f\"; else printf '%s\\n' \"$f\"; fi; done", root.userDesignsDir], { deadline: 30, cap: 1048576 })
+    command: Bounded.run(["bash", root.libDir + "/scan-user-designs.sh", root.userDesignsDir], { deadline: 30, cap: 1048576 })
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
