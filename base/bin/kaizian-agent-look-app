@@ -21,6 +21,9 @@
 
 set -uo pipefail
 
+# shellcheck source=../lib/kaizian.sh
+source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+
 keys="" after=2 size="" out="" theme="" language=""
 while (( $# )) && [[ $1 != "--" ]]; do
   case $1 in
@@ -146,7 +149,7 @@ fi
 pidfile=$(mktemp)
 command="echo \$\$ >${pidfile@Q}; cd ${PWD@Q} && export HOME=${HOME@Q} PATH=${PATH@Q} && exec ${*@Q} >${log@Q} 2>&1"
 [[ -n $size ]] || size=1280x800
-hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "setsid bash -c ${command@Q}" '$c'), { float = true, no_initial_focus = true, size = { ${size/x/, } } })" >/dev/null
+hypr_dispatch "hl.dsp.exec_cmd($(lua_quote "setsid bash -c ${command@Q}"), { float = true, no_initial_focus = true, size = { ${size/x/, } } })"
 
 # Whether a process is the launched program or one it started: in its
 # session, or, for one that started a session of its own, below it.
