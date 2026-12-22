@@ -88,12 +88,12 @@ if [[ $1 == -n && $2 == -l ]]; then
   exit 0
 fi
 [[ $1 == -n ]] && shift
-"$@"
+[[ -n ${PRIV_DRY:-} ]] || "$@"
 SH
 cat >"$stubs/pkexec" <<'SH'
 #!/bin/bash
 echo "pkexec $*" >>"$CALLS"
-"$@"
+[[ -n ${PRIV_DRY:-} ]] || "$@"
 SH
 for quiet in kaizian-restart-shell kaizian-osd notify-send kaizian-notification-send kaizian-launch-webapp sleep; do
   printf '#!/bin/bash\necho "%s $*" >>"$CALLS"\n' "$quiet" >"$stubs/$quiet"
@@ -339,6 +339,19 @@ status=$?
 is "restart audio: resets the stuck device as root through polkit" "pkexec timeout 25s usbreset 001/002" "$(privileged)"
 is "restart audio: and audio comes back" 0 "$status"
 unset KAIZIAN_ROOT
+
+# The commands with their own sudoers grant (P5): a long listing under pipefail still finds it.
+grant() { # <sudo listing> <command> <args...>: the privileged call made, run nothing
+  reset
+  SUDO_LIST=$1 PRIV_DRY=1 "${@:2}" </dev/null >/dev/null 2>&1
+  grep -v '^sudo -n -l' "$CALLS" | grep -E '^(sudo|pkexec) ' | head -n1
+}
+is "dns: the grant runs it through sudo -n" "sudo -n /usr/bin/kaizian-dns Cloudflare" "$(grant grant kaizian-dns Cloudflare)"
+is "dns: no grant and no terminal asks polkit" "pkexec /usr/bin/kaizian-dns Cloudflare" "$(grant plain kaizian-dns Cloudflare)"
+is "browser policy: the grant runs it through sudo -n" "sudo -n /usr/bin/kaizian-theme-set-browser-policy 336699" \
+  "$(grant grant kaizian-theme-set-browser-policy 336699)"
+is "browser policy: no grant and no terminal asks polkit" "pkexec /usr/bin/kaizian-theme-set-browser-policy 336699" \
+  "$(grant plain kaizian-theme-set-browser-policy 336699)"
 
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"

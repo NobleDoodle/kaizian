@@ -67,7 +67,7 @@ if ! sudo swaplabel "$SWAP_FILE" &>/dev/null; then
   echo "Creating the swapfile"
   sudo btrfs filesystem mkswapfile -s "$(awk '/MemTotal/ { print $2 }' /proc/meminfo)k" "$SWAP_FILE"
 fi
-swapon --show=NAME --noheadings | grep -qxF "$SWAP_FILE" || sudo swapon -p 0 "$SWAP_FILE"
+grep -qxF "$SWAP_FILE" < <(swapon --show=NAME --noheadings) || sudo swapon -p 0 "$SWAP_FILE"
 
 if ! sudo install -Dm755 -o root -g root "$KAIZIAN_PATH/default/systemd/system-sleep/keyboard-backlight" \
   /usr/lib/systemd/system-sleep/keyboard-backlight; then
