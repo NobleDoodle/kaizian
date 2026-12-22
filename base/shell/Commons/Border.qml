@@ -231,7 +231,6 @@ QtObject {
     return { color: spec.color, gradient: spec.gradient, widths: Geometry.parseWidthSpec(width, 0) }
   }
 
-  function isNone(spec) { return !spec || Geometry.maxWidth(spec.widths) <= 0 }
   function needsOverlay(spec) { return Geometry.needsOverlay(spec) }
   function canUseNative(spec) { return Geometry.canUseNative(spec) }
   function top(spec) { return spec && spec.widths ? spec.widths.top : 0 }

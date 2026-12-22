@@ -265,72 +265,7 @@ Item {
   readonly property string orderPath: (Quickshell.env("XDG_STATE_HOME") || home + "/.local/state") + "/kaizian/agents/order.json"
   property var providerOrder: []
 
-  readonly property var panelProviders: orderedProviders(accountLines(subscribedProviders).concat(localModelLines.filter(localModelAdded)))
-
-  // A line for each coding model set up here or running on a paired
-  // machine, built by the panel from the local models service.
-  property var localModelLines: []
-
-  // Every coding model set up on this machine gets a line, whether it was set
-  // up from the add screen or from the CLI. Paired machines' models are kept
-  // here (by host/recipe) so unlinking one takes it off the panel while it
-  // keeps running there; the default local target always keeps a line too.
-  property var addedLocalModels: []
-
-  function localModelAdded(line) {
-    if (line.localModel.host === "") return true
-    var target = line.localModel.target
-    return addedLocalModels.indexOf(target) >= 0 || (defaultAgent === "local" && target === localDefaultTarget)
-  }
-
-  function addLocalModel(target) {
-    if (addedLocalModels.indexOf(target) >= 0) return
-    saveLocalModels(addedLocalModels.concat([target]))
-  }
-
-  // A model taken off the panel, or removed from this machine, is offered
-  // on the add screen again.
-  function removeLocalModels(targets) {
-    var kept = addedLocalModels.filter(function(target) { return targets.indexOf(target) < 0 })
-    if (kept.length !== addedLocalModels.length) saveLocalModels(kept)
-  }
-
-  function saveLocalModels(targets) {
-    addedLocalModels = targets
-    addedLocalModelsFile.setText(JSON.stringify(targets) + "\n")
-  }
-
-  // Set by the panel, which knows what is running.
-  property string localDefaultTarget: ""
-
-  FileView {
-    id: addedLocalModelsFile
-    path: (Quickshell.env("XDG_STATE_HOME") || root.home + "/.local/state") + "/kaizian/agents/local-models.json"
-    watchChanges: true
-    atomicWrites: true
-    printErrors: false
-    onLoaded: {
-      var parsed = []
-      try { parsed = JSON.parse(text()) } catch (e) { parsed = [] }
-      root.addedLocalModels = Array.isArray(parsed) ? parsed.map(String) : []
-    }
-    onLoadFailed: root.addedLocalModels = []
-    onFileChanged: reload()
-  }
-
-  // The local model a default of "local" opens, as `kaizian default agent
-  // local <model>` pins it. Empty when none is: it opens the one started last.
-  property string localPin: ""
-
-  FileView {
-    id: localPinFile
-    path: root.home + "/.config/kaizian/defaults/local-model"
-    watchChanges: true
-    printErrors: false
-    onLoaded: root.localPin = text().trim()
-    onLoadFailed: root.localPin = ""
-    onFileChanged: reload()
-  }
+  readonly property var panelProviders: orderedProviders(accountLines(subscribedProviders))
 
   // The panel shows a line for each subscription account: an agent with
   // several is split into one per account, carrying that account's limits,
@@ -397,14 +332,13 @@ Item {
     orderFile.setText(JSON.stringify(ids) + "\n")
   }
 
-  // The default agent, as `kaizian default agent` keeps it: a harness id, or
-  // "local" for the local model. Empty until one is chosen.
+  // The default agent, as `kaizian default agent` keeps it: a harness id.
+  // Empty until one is chosen.
   property string defaultAgent: ""
 
-  // The default and the local model pin, read again after they're written.
+  // The default, read again after it's written.
   function reloadDefaults() {
     defaultAgentFile.reload()
-    localPinFile.reload()
   }
 
   FileView {
@@ -554,7 +488,6 @@ Item {
   property bool syncRunning: false
   property bool syncRequestedWhileRunning: false
   property string syncStatusText: ""
-  property double aggregateUpdatedAtMs: aggregateData && aggregateData.updatedAtMs ? Number(aggregateData.updatedAtMs) : 0
 
   onSyncEnabledChanged: syncSettingsChanged()
   onSyncDirChanged: syncSettingsChanged()

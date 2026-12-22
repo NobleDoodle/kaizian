@@ -92,7 +92,7 @@ if [[ -n $browser && $browser != "kaizian-browser.desktop" ]] && installed "$bro
   exit 0
 fi
 
-browser=$(XDG_CURRENT_DESKTOP= xdg-mime query default x-scheme-handler/https 2>/dev/null)
+browser=$(XDG_CURRENT_DESKTOP='' xdg-mime query default x-scheme-handler/https 2>/dev/null)
 if [[ -n $browser && $browser != "kaizian-browser.desktop" ]] && installed "$browser"; then
   echo "$browser"
   exit 0

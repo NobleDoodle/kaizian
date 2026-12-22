@@ -209,10 +209,6 @@ Item {
     root.appsChanged()
   }
 
-  function dockClickMode(desktopId) {
-    return root.dockClickModes[root.normalizeDesktopId(desktopId)] || ""
-  }
-
   function iconIndexScanCommand() {
     // List one winning app/device icon per basename across the XDG icon dirs
     // and /usr/share/pixmaps as "<path>" lines. Some desktop entries, such as

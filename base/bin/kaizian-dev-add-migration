@@ -5,40 +5,58 @@
 
 set -euo pipefail
 
-no_edit=0
+usage() {
+  echo "Usage: kaizian-dev-add-migration [--no-edit]"
+}
 
+no_edit=0
 while (($#)); do
   case "$1" in
     --no-edit)
       no_edit=1
       shift
       ;;
-    system|user)
-      echo "kaizian-dev-add-migration: migration scopes are no longer used; creating a regular migration." >&2
-      shift
-      ;;
     -h|--help)
-      echo "Usage: kaizian-dev-add-migration [--no-edit]"
+      usage
       exit 0
       ;;
     *)
       echo "Unknown option: $1" >&2
-      echo "Usage: kaizian-dev-add-migration [--no-edit]" >&2
+      usage >&2
       exit 1
       ;;
   esac
 done
 
-cd "${KAIZIAN_PATH:-$(pwd)}"
-mkdir -p migrations
-# Numbered from 0001, padded so the migration runner's glob keeps them in order.
-last=$(find migrations -maxdepth 1 -name '[0-9][0-9][0-9][0-9].sh' -printf '%f\n' | sort | tail -n1)
-last=${last%.sh}
-migration_file=$(printf 'migrations/%04d.sh' $((10#${last:-0} + 1)))
+# The tree this command belongs to (kaizian dev link points KAIZIAN_PATH at a checkout's base/).
+root=${KAIZIAN_PATH:-$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")}
+migrations=$root/migrations
+mkdir -p "$migrations"
+
+# Installed machines remember each migration they ran by its number, so a number is never given
+# out twice: .last-number keeps the highest one used or reserved, and retired files can go.
+record=$migrations/.last-number
+last=0
+if [[ -f $record ]]; then
+  read -r last <"$record" || true
+  if [[ ! $last =~ ^[0-9]{4}$ ]]; then
+    echo "kaizian-dev-add-migration: $record holds '$last', not a four-digit number." >&2
+    exit 1
+  fi
+fi
+highest=$(find "$migrations" -maxdepth 1 -name '[0-9][0-9][0-9][0-9].sh' -printf '%f\n' | sort | tail -n1)
+highest=${highest%.sh}
+(( 10#${highest:-0} > 10#$last )) && last=$highest
+
+# Padded so the migration runner's glob keeps them in order.
+printf -v number '%04d' $((10#$last + 1))
+migration_file=$migrations/$number.sh
 touch "$migration_file"
+echo "$number" >"$record"
 
 if (( ! no_edit )); then
-  nvim "$migration_file"
+  read -ra editor <<<"${VISUAL:-${EDITOR:-nvim}}"
+  "${editor[@]}" "$migration_file"
 fi
 
-printf '%s\n' "$PWD/$migration_file"
+printf '%s\n' "$migration_file"

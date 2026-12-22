@@ -2,10 +2,13 @@
 
 A command finds this module beside its own real path, so a dev checkout uses its own copy:
 
+    sys.dont_write_bytecode = True
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "lib", "python"))
     import kaizian_cli
 
 Commands in /usr/bin are links into /usr/share/kaizian/bin, so the path is the same for both.
+dont_write_bytecode comes first: run as root, the import would otherwise write a __pycache__ into
+/usr/share/kaizian/lib/python, a folder dpkg owns.
 tests/kaizian-lib.sh covers every function.
 """
 

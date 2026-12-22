@@ -1,5 +1,5 @@
-# SSH commands (ssh host cmd) run without a login or interactive shell, so on
-# Arch the PAM environment is the only place they can inherit PATH from. Add
+# SSH commands (ssh host cmd) run without a login or interactive shell, so the
+# PAM environment is the only place they can inherit PATH from. Add
 # the user-level tool paths there so remote tools (herdr, editors, agent CLIs)
 # find mise-managed installs, ahead of system binaries as in a desktop session and
 # behind the account dispatchers so `ssh host codex` runs as the selected
