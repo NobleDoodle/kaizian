@@ -18,7 +18,7 @@ as_user() {   # as_user <command...>: the user's login environment, no display
         KAIZIAN_PATH="$KAIZIAN" PATH="$H/.local/bin:$KAIZIAN/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin" \
         XDG_RUNTIME_DIR=/tmp/xdg-$U timeout 1200 "$@"
 }
-mkdir -p -m 0700 /tmp/xdg-$U; chown "$U" /tmp/xdg-$U
+install -d -m 0700 -o "$U" "/tmp/xdg-$U"
 # As the image build does once its apt work is done (chroot/desktop.sh desktop_wire).
 /usr/sbin/kaizian-browser-wrap --all
 
@@ -163,15 +163,14 @@ agents() {
     else result FAIL "agents/pi" "$(tail -2 /results/agents-pi.log | tr '\n' ' ' | cut -c1-200)"; fi
     fi
     result SKIP "agents/hermes" "Hermes runs from upstream's Hermes desktop app, not on Kaizian yet"
-    for a in openclaw; do
-        want "$a" || continue
-        run_case "agents/$a" as_user "kaizian-install-$a-cli" --now
+    if want openclaw; then
+        run_case agents/openclaw as_user kaizian-install-openclaw-cli --now
         # Its own --check also passes when there is no seed to install from, so the runtime
         # itself must run.
-        if as_user "kaizian-install-$a-cli" --check >/dev/null 2>&1 && as_user "$H/.openclaw/bin/openclaw" --version >/dev/null 2>&1; then
-            result PASS "agents/$a" "installed ($(as_user "$H/.openclaw/bin/openclaw" --version 2>/dev/null | head -1))"
-        else result FAIL "agents/$a" "$(tail -2 "/results/agents-$a.log" | tr '\n' ' ' | cut -c1-200)"; fi
-    done
+        if as_user kaizian-install-openclaw-cli --check >/dev/null 2>&1 && as_user "$H/.openclaw/bin/openclaw" --version >/dev/null 2>&1; then
+            result PASS agents/openclaw "installed ($(as_user "$H/.openclaw/bin/openclaw" --version 2>/dev/null | head -1))"
+        else result FAIL agents/openclaw "$(tail -2 /results/agents-openclaw.log | tr '\n' ' ' | cut -c1-200)"; fi
+    fi
     result PASS "agents/local" "nothing to install"
 }
 

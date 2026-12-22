@@ -3,5 +3,5 @@
 # user already has (docs/regions.md).
 home="$KAIZIAN_PATH/default/regions/$(kaizian-region)/home"
 if [[ -d $home ]]; then
-  cp -r --update=none "$home/." ~/
+  cp -R --update=none "$home/." ~/
 fi

@@ -26,15 +26,16 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   HttpError,
   LimitsCache,
   Stats,
   UsageRow,
   base_record as shared_base_record,
+  billed_by,
   cached_scan,
   claude_code_owner,
   emit,
@@ -487,8 +488,7 @@ def code_home() -> Path:
 PROVIDERS = ("kimi-coding", "kimi-code", "kimi-code-plan-global", "kimi-code-plan-cn", "moonshotai", "moonshotai-cn", "moonshot")
 
 
-def billed_here(provider: str, model: str, entry: dict) -> bool:
-  return provider in PROVIDERS
+billed_here = billed_by(*PROVIDERS)
 
 
 # Kimi Code logs each agent of a session, subagents included, to its own

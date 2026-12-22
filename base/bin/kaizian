@@ -37,13 +37,13 @@ declare -A BINARY_TO_KEY
 declare -A GROUP_DESCRIPTIONS
 
 GROUP_DESCRIPTIONS[agent]="AI coding agents, their usage, and subscription accounts"
+GROUP_DESCRIPTIONS[ai]="The desktop's AI features, on or off"
 GROUP_DESCRIPTIONS[ascii]="Text drawn as ASCII art"
 GROUP_DESCRIPTIONS[audio]="Audio input and output controls"
 GROUP_DESCRIPTIONS[bar]="Kaizian shell bar layout and settings"
 GROUP_DESCRIPTIONS[battery]="Battery status helpers"
 GROUP_DESCRIPTIONS[bluetooth]="Bluetooth device controls"
 GROUP_DESCRIPTIONS[boot]="Boot loader, boot images and snapshot boot entries"
-GROUP_DESCRIPTIONS[branch]="Kaizian git branch management"
 GROUP_DESCRIPTIONS[branding]="About and screensaver branding"
 GROUP_DESCRIPTIONS[brightness]="Display and keyboard brightness"
 GROUP_DESCRIPTIONS[camera]="Webcam relay and image tuning"
@@ -51,38 +51,39 @@ GROUP_DESCRIPTIONS[capture]="Screenshots and screen recording"
 GROUP_DESCRIPTIONS[channel]="Kaizian release channel management"
 GROUP_DESCRIPTIONS[clipboard]="Clipboard helpers"
 GROUP_DESCRIPTIONS[cmd]="Command and shortcut helpers"
-GROUP_DESCRIPTIONS[config]="System configuration helpers"
 GROUP_DESCRIPTIONS[crash]="Crash notification controls"
-GROUP_DESCRIPTIONS[finalize]="Finalize user setup"
+GROUP_DESCRIPTIONS[debug]="Bug reports and idle diagnostics"
 GROUP_DESCRIPTIONS[default]="Default application selection"
 GROUP_DESCRIPTIONS[dev]="Kaizian development tools"
 GROUP_DESCRIPTIONS[device]="Hardware controls and settings"
-GROUP_DESCRIPTIONS[disk]="Disk performance helpers"
 GROUP_DESCRIPTIONS[dictation]="Dictation recording"
+GROUP_DESCRIPTIONS[disk]="Disk performance helpers"
 GROUP_DESCRIPTIONS[display]="Display and text scaling"
 GROUP_DESCRIPTIONS[dns]="DNS resolver configuration"
-GROUP_DESCRIPTIONS[dock]="Dock shown on floating workspaces"
 GROUP_DESCRIPTIONS[drive]="Drive selection and encryption"
 GROUP_DESCRIPTIONS[file]="File selection helpers"
 GROUP_DESCRIPTIONS[font]="Font management"
 GROUP_DESCRIPTIONS[games]="Game launchers and helpers"
+GROUP_DESCRIPTIONS[geolocate]="Where this network is, from its public IP address"
 GROUP_DESCRIPTIONS[hibernation]="Hibernation setup and removal"
 GROUP_DESCRIPTIONS[hook]="User hook runner"
 GROUP_DESCRIPTIONS[hw]="Hardware detection"
 GROUP_DESCRIPTIONS[hyprland]="Hyprland window, monitor, and toggle controls"
 GROUP_DESCRIPTIONS[icons]="App icon set management"
+GROUP_DESCRIPTIONS[idle]="Idle time before the screensaver and lock"
 GROUP_DESCRIPTIONS[install]="Optional software installers"
-GROUP_DESCRIPTIONS[installed]="Installed optional service checks"
-GROUP_DESCRIPTIONS[launch]="Application launchers"
 GROUP_DESCRIPTIONS[kernel]="Default boot kernel selection"
 GROUP_DESCRIPTIONS[language]="Display language and system locale"
+GROUP_DESCRIPTIONS[last]="When system packages were last upgraded"
+GROUP_DESCRIPTIONS[launch]="Application launchers"
+GROUP_DESCRIPTIONS[layout]="Layout presets, saved layouts, dock, taskbar and window mode"
+GROUP_DESCRIPTIONS[lockscreen]="Lock screen designs and settings"
 GROUP_DESCRIPTIONS[menu]="Kaizian menu commands"
 GROUP_DESCRIPTIONS[migrate]="Migration runner"
+GROUP_DESCRIPTIONS[mise]="Mise tool wrappers"
 GROUP_DESCRIPTIONS[monitor]="Monitor status helpers"
 GROUP_DESCRIPTIONS[network]="Network, Wi-Fi, and Ethernet controls"
 GROUP_DESCRIPTIONS[notification]="Notification helpers"
-GROUP_DESCRIPTIONS[models]="Open models running on this machine and the tailnet"
-GROUP_DESCRIPTIONS[mise]="Mise tool wrappers"
 GROUP_DESCRIPTIONS[openclaw]="OpenClaw agent platform setup"
 GROUP_DESCRIPTIONS[osd]="On-screen display status helpers"
 GROUP_DESCRIPTIONS[pkg]="Package management helpers"
@@ -96,8 +97,13 @@ GROUP_DESCRIPTIONS[reminder]="Desktop notification reminders"
 GROUP_DESCRIPTIONS[remove]="Removal workflows"
 GROUP_DESCRIPTIONS[restart]="Restart Kaizian components"
 GROUP_DESCRIPTIONS[rollcall]="Hardware roll call: what answers, what is there but broken, what is absent"
+GROUP_DESCRIPTIONS[runner]="Kaizian's launcher"
+GROUP_DESCRIPTIONS[runs]="Checks for running apps"
+GROUP_DESCRIPTIONS[settings]="The Settings app"
 GROUP_DESCRIPTIONS[setup]="Interactive setup wizards"
+GROUP_DESCRIPTIONS[share]="Sharing with LocalSend"
 GROUP_DESCRIPTIONS[shell]="Kaizian shell IPC helpers"
+GROUP_DESCRIPTIONS[show]="Terminal messages and the logo"
 GROUP_DESCRIPTIONS[snapshot]="System snapshots"
 GROUP_DESCRIPTIONS[sudo]="Sudo configuration helpers"
 GROUP_DESCRIPTIONS[system]="System status, reboot, shutdown, logout, and lock"
@@ -111,8 +117,10 @@ GROUP_DESCRIPTIONS[version]="Version and channel information"
 GROUP_DESCRIPTIONS[voxtype]="Voxtype dictation"
 GROUP_DESCRIPTIONS[weather]="Weather status"
 GROUP_DESCRIPTIONS[webapp]="Web app launchers"
-GROUP_DESCRIPTIONS[wifi]="Wi-Fi helpers"
+GROUP_DESCRIPTIONS[welcome]="The first-login walk through the default apps"
+GROUP_DESCRIPTIONS[window]="Minimizing windows to the dock or taskbar"
 GROUP_DESCRIPTIONS[windows]="Windows VM management"
+GROUP_DESCRIPTIONS[zones]="Snapping windows into zones"
 
 join_words() {
   local separator="$1"
@@ -386,7 +394,7 @@ register_command_files() {
 
   local key route fallback_route group name summary usage args subcommands_raw
   local examples aliases requires_sudo hidden has_summary metadata_errors
-  local subcommands sub_entry alias_route
+  local subcommands alias_route
   local -a alias_routes
 
   while IFS=$'\x1f' read -r \
@@ -904,13 +912,31 @@ examples_as_lines() {
   pipe_values_as_lines "$1"
 }
 
-show_group_list() {
-  local sorted_group=""
+# collect_groups <shown> <all>: the groups that hold a command `kaizian commands` shows, and those
+# that hold any command, as the keys of the two named associative arrays.
+# shellcheck disable=SC2034 # namerefs: the caller reads them
+collect_groups() {
+  local -n shown_groups_ref="$1"
+  local -n all_groups_ref="$2"
+  local key=""
 
-  printf '%s\n' "${!GROUP_DESCRIPTIONS[@]}" | sort | while IFS= read -r sorted_group; do
-    [[ -n $sorted_group ]] || continue
-    printf '  %-14s %s\n' "$sorted_group" "${GROUP_DESCRIPTIONS[$sorted_group]}"
+  for key in "${COMMAND_KEYS[@]}"; do
+    all_groups_ref["${COMMAND_GROUP[$key]}"]=1
+    [[ ${COMMAND_HIDDEN[$key]} == "true" ]] || shown_groups_ref["${COMMAND_GROUP[$key]}"]=1
   done
+}
+
+# The groups that hold a command it shows, so none is empty and none is missing.
+show_group_list() {
+  local -A shown=() all=()
+  local group=""
+
+  (( ${#COMMAND_KEYS[@]} )) || load_commands
+  collect_groups shown all
+  while IFS= read -r group; do
+    [[ -n $group ]] || continue
+    printf '  %-14s %s\n' "$group" "${GROUP_DESCRIPTIONS[$group]:-}"
+  done < <(printf '%s\n' "${!shown[@]}" | sort)
 }
 
 show_main_help() {
@@ -1132,6 +1158,20 @@ show_commands_check() {
     fi
   done
 
+  local -A shown=() all=()
+  local group=""
+  collect_groups shown all
+  for group in "${!GROUP_DESCRIPTIONS[@]}"; do
+    [[ -n ${all[$group]:-} ]] && continue
+    echo "Group description without commands: $group" >&2
+    failures=$((failures + 1))
+  done
+  for group in "${!shown[@]}"; do
+    [[ -n ${GROUP_DESCRIPTIONS[$group]:-} ]] && continue
+    echo "Group without a description: $group" >&2
+    failures=$((failures + 1))
+  done
+
   if (( failures > 0 )); then
     echo "Command metadata check failed ($failures issues)" >&2
     return 1
@@ -1273,7 +1313,7 @@ show_command_help() {
   local key="$1"
   local aliases="${COMMAND_ALIASES[$key]}"
   local examples="${COMMAND_EXAMPLES[$key]}"
-  local args="${COMMAND_ARGS[$key]}"
+  local arg_text="${COMMAND_ARGS[$key]}"
   local example=""
   local alias=""
   local rows=""
@@ -1288,10 +1328,10 @@ show_command_help() {
   echo ""
   echo "${COMMAND_SUMMARY[$key]}"
 
-  if [[ -z ${COMMAND_SUBCOMMANDS[$key]} && -n $args ]]; then
+  if [[ -z ${COMMAND_SUBCOMMANDS[$key]} && -n $arg_text ]]; then
     echo ""
     echo "Arguments:"
-    echo "  $args"
+    echo "  $arg_text"
   fi
 
   if [[ -n $examples ]]; then
@@ -1338,7 +1378,6 @@ resolve_route() {
     if [[ -n $key ]]; then
       RESOLVED_KEY="$key"
       RESOLVED_COUNT="$prefix_count"
-      RESOLVED_ROUTE="$route"
       return 0
     fi
   done

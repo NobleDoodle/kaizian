@@ -11,7 +11,7 @@
 # A new path no rule takes, or a change no edit rule allows, fails the build.
 
 # ---- not Kaizian's own --------------------------------------------------------------------------
-# Kaizian's own apps (their recipes build them) and xdg-terminal-exec (2E's package).
+# Kaizian's own apps (their recipes build them) and xdg-terminal-exec (an extras package).
 -  /usr/share/kaizian/settings
 -  /usr/share/kaizian/settings/**
 -  /usr/share/kaizian/welcome
@@ -154,7 +154,7 @@ kaizian-desktop  /etc/fastfetch/*
 kaizian-desktop  /etc/pam.d/*
 kaizian-desktop  /etc/sysctl.d/10-kaizian-console.conf
 kaizian-desktop  /etc/sysctl.d/90-kaizian-file-watchers.conf
-# desktop_system_tuning: the system tuning from the desktop tree's etc/ (ROADMAP 2B).
+# desktop_system_tuning: the system tuning from the desktop tree's etc/.
 kaizian-desktop  /etc/docker
 kaizian-desktop  /etc/docker/daemon.json
 kaizian-desktop  /etc/gnupg
@@ -193,7 +193,7 @@ kaizian-desktop  /etc/brave/**
 kaizian-desktop  /etc/brave
 kaizian-desktop  /etc/kaizian
 kaizian-desktop  /etc/skel/**
-# The compatibility shim's paths (ROADMAP 2F): the old tree and config folder names, as links.
+# The compatibility shim's paths: the old tree and config folder names, as links.
 kaizian-desktop  /usr/share/$OLD
 edit:kaizian-desktop  /etc/group
 edit:kaizian-desktop  /etc/group-

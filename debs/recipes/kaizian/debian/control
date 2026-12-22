@@ -12,7 +12,6 @@ Architecture: all
 Depends: ${misc:Depends}, kaizian-core, kaizian-desktop, kaizian-plugins, kaizian-themes
 Recommends: kaizian-snapshots, kaizian-boot-limine
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian, a Hyprland desktop on Debian 13 (metapackage)
  Installs Kaizian's system commands, desktop, plugins and themes; snapshots
  and Limine boot are recommended.

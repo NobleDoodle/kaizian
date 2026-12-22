@@ -12,7 +12,6 @@ Architecture: all
 Depends: ${misc:Depends}, kaizian-core, snapper, btrfs-progs, gawk | mawk
 Recommends: kaizian-boot-limine
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's Btrfs snapshots
  Snapper's configuration for the root subvolume, the apt snapshot hook's
  command, and snapshot and factory restore.

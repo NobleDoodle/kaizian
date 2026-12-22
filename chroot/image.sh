@@ -3,7 +3,7 @@
 # the machine being installed. Everything that is the same on every machine happens
 # here: Debian, the kernel, firmware, NVIDIA modules, and Kaizian's packages and extras from
 # the channel's repository, exactly as the channel holds them (nothing of Kaizian's is built
-# or copied: decided 2026-12-14), then what vendors provide. The installer then only unpacks
+# or copied), then what vendors provide. The installer then only unpacks
 # this image and runs chroot/machine.sh.
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C

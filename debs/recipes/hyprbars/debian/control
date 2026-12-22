@@ -37,7 +37,6 @@ Provides: hyprland-plugin-hyprbars (= ${binary:Version})
 Conflicts: hyprland-plugin-hyprbars
 Replaces: hyprland-plugin-hyprbars
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 XB-Kaizian-Hyprland-ABI: ${kaizian:HyprlandABI}
 Description: window title bars for Hyprland, matched to Debian's build
  The hyprbars plugin draws a title bar with configurable buttons on windows.

@@ -1,7 +1,6 @@
 #!/usr/bin/make -f
 # Welcome as chroot/desktop.sh (desktop_welcome_app) installs it, from apps/welcome, which
-# debs/build.sh copies to app/. Paths come from debs/build.sh, so the 2F rename moves them
-# in one place:
+# debs/build.sh copies to app/. Paths come from debs/build.sh (debs/paths.env):
 #   KAIZIAN_WELCOME_DIR    where the app lives (/usr/share/kaizian/welcome)
 #   KAIZIAN_SHELL_DIR      the desktop shell's modules; Commons and Ui link into it
 P := debian/kaizian-welcome
@@ -36,5 +35,4 @@ override_dh_strip_nondeterminism:
 
 override_dh_gencontrol:
 	dh_gencontrol -- \
-		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
-		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)"
+		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)"

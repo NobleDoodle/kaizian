@@ -6,6 +6,7 @@
 set -Eeuo pipefail
 HERE=/src
 SUITE=$(. /etc/os-release && echo "$VERSION_CODENAME")
+# shellcheck disable=SC2034  # read by lib/ui.sh, sourced below: no full-screen prompts
 KAIZIAN_PLAIN=1
 export DEBIAN_FRONTEND=noninteractive
 # shellcheck source=../lib/common.sh

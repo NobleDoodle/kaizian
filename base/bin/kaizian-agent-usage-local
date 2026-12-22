@@ -35,9 +35,9 @@ import re
 import sys
 from pathlib import Path
 
-# The shared collector plumbing ships with the agents panel.
+# The collectors' shared library, beside the commands' own folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["KAIZIAN_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "agents", "lib"))
 from collectors import (  # noqa: E402
   Stats,
   base_record,
@@ -74,7 +74,7 @@ AGENT_NAME = "Local models"
 # Codex's built-in `--oss` providers have no config.toml entry.
 KNOWN_LOCAL_PROVIDERS = {
   "gpt4all", "jan", "koboldcpp", "llama-cpp", "llamacpp", "llamafile",
-  "lm-studio", "lmstudio", "local", "localai", "mlx", "ollama", "kaizian-local",
+  "lm-studio", "lmstudio", "local", "localai", "mlx", "ollama",
   "openai-local", "oss", "sglang", "tabby", "text-generation-webui", "vllm",
 }
 
@@ -139,11 +139,6 @@ def antigravity_row(provider, model):
   return str(provider or "").strip().lower().startswith("google") and str(model or "").startswith("antigravity-")
 
 
-# The provider ids Kaizian gives a paired machine's models on the tailnet,
-# kaizian-local-<host>: self-hosted, whatever the host is called.
-PAIRED_PREFIX = "kaizian-local-"
-
-
 class Classifier:
   def __init__(self):
     self.configured = configured_providers()
@@ -156,7 +151,7 @@ class Classifier:
 
   def provider_is_local(self, provider):
     pid = str(provider or "").strip().lower()
-    return pid in self.local_ids or pid.startswith(PAIRED_PREFIX)
+    return pid in self.local_ids
 
   def accepts(self, provider, model):
     return self.provider_is_local(provider) and not cloud_model(model)
@@ -176,7 +171,7 @@ def classifier():
 
 
 def pi_pattern():
-  ids = "|".join([re.escape(pid) for pid in sorted(classifier().local_ids)] + [re.escape(PAIRED_PREFIX) + '[^"]*'])
+  ids = "|".join(re.escape(pid) for pid in sorted(classifier().local_ids))
   return r'(?i)"provider"\s*:\s*"(?:' + ids + ')"'
 
 
@@ -204,7 +199,7 @@ HARNESSES = ("hermes", "kimi", "qwen", "vibe")
 
 
 def harness(name):
-  path = os.path.join(os.environ["KAIZIAN_PATH"], "bin", f"kaizian-agent-usage-{name}")
+  path = os.path.join(os.path.dirname(os.path.realpath(__file__)), f"kaizian-agent-usage-{name}")
   loader = importlib.machinery.SourceFileLoader(f"kaizian_agent_usage_{name}", path)
   module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
   loader.exec_module(module)
@@ -290,8 +285,7 @@ def run_local_scans(max_age):
   complete = scan_codex(stats, use_file_cache=max_age > 0)
   pi_rows, pi_complete = scan_pi_sessions(pi_pattern(), accept_pi)
   # The closing quote makes the database's prefilter match the whole id.
-  # A paired machine's ids share a prefix, so it stays open.
-  db_rows, db_complete = scan_opencode([pid + '"' for pid in sorted(classifier().local_ids)] + [PAIRED_PREFIX], accept_opencode)
+  db_rows, db_complete = scan_opencode([pid + '"' for pid in sorted(classifier().local_ids)], accept_opencode)
   # Claude Code pointed at a self-hosted endpoint, for the models that ran
   # there, and MiniMax Code's custom providers on one.
   routed_rows, routed_complete = scan_routed(AGENT_ID)

@@ -20,7 +20,7 @@ for arg in "$@"; do
 done
 
 usage_dir="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/agents/usage"
-accounts=$(kaizian-agent-account-state list $provider) || exit 1
+accounts=$(kaizian-agent-account-state list ${provider:+"$provider"}) || exit 1
 
 # Join each account with the limits its provider's usage record last saw. With
 # a single account the collectors keep its limits at the record's top level.

@@ -2,6 +2,7 @@
 
 # kaizian:summary=Record dictation using Hex
 # kaizian:args=<start|stop|toggle>
+# kaizian:hidden=true
 
 # Hex's control commands exit 3 when no Hex is running and never launch it.
 not_running=3

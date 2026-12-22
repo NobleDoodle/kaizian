@@ -730,9 +730,9 @@
           </div>
         </div>
         <div class="new-card blank-card hidden" id="no-models-card">
-          <h2>NO MODELS</h2>
-          <div class="insert warn">Install a model first</div>
-          <p>Vibe Studio needs a local or network model, or a cloud coding agent (Antigravity, Claude Code, Codex, OpenCode, or Pi) to build and live-edit games. You can still play any existing game without one.</p>
+          <h2>NO AGENTS</h2>
+          <div class="insert warn">Install an agent first</div>
+          <p>Vibe Studio needs a coding agent (Antigravity, Claude Code, Codex, OpenCode, or Pi) to build and live-edit games. You can still play any existing game without one.</p>
           <div class="blank-actions">
             <button class="key candy" data-open-agents="1">Open Agents Panel</button>
             <button class="key" data-recheck-agents="1">↻ Check again</button>
@@ -884,12 +884,11 @@
       return;
     }
     const cached = modelsByAgent.get(agent);
-    if (cached && agent !== 'local') {
+    if (cached) {
       renderModelSelect(agent, cached);
       return;
     }
-    if (cached) renderModelSelect(agent, cached);
-    else renderModelSelect(agent, null, true);
+    renderModelSelect(agent, null, true);
     try {
       const data = await api('GET', `/api/models?agent=${encodeURIComponent(agent)}`);
       const entry = { models: Array.isArray(data.models) ? data.models : [], defaultModel: data.defaultModel || '' };
@@ -1185,7 +1184,7 @@
       : (game?.shipped ? `Shipped (${game.name}) · auto-copies to ~/Games/vibes` : `~/Games/vibes/${activeGame}`);
     $('prompt-input').disabled = !hasAgent;
     $('prompt-input').placeholder = !hasAgent
-      ? 'Install a local or cloud model to start vibing…'
+      ? 'Install a coding agent to start vibing…'
       : (chat?.running
         ? 'Queue another prompt while the agent works…'
         : (isNew ? 'Describe the game you want to build…' : 'Change rules, speed, visuals, sound…'));
@@ -1467,8 +1466,8 @@
       if (!AGENTS.length) {
         log.innerHTML = `
           <div class="chat-empty">
-            <strong>Install a model first</strong>
-            Vibe Studio needs a local or network model, or a cloud coding agent (Antigravity, Claude Code, Codex, OpenCode, or Pi) to build and live-edit games. You can keep playing any game without one.
+            <strong>Install an agent first</strong>
+            Vibe Studio needs a coding agent (Antigravity, Claude Code, Codex, OpenCode, or Pi) to build and live-edit games. You can keep playing any game without one.
             <div class="setup-actions">
               <button class="key candy" data-open-agents="1">Open Agents Panel</button>
               <button class="key" data-recheck-agents="1">↻ Check again</button>
@@ -1579,11 +1578,6 @@
   function handleEvent(ev) {
     if (ev.type === 'palette' && ev.palette) {
       applyPalette(ev.palette);
-      return;
-    }
-    if (ev.type === 'models:changed' && ev.agent) {
-      modelsByAgent.delete(ev.agent);
-      if (selectedAgent === ev.agent) loadModelsForAgent(ev.agent);
       return;
     }
     if (ev.type === 'games' && Array.isArray(ev.games)) {

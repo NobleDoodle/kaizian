@@ -11,7 +11,6 @@ Package: kaizian-wallpapers-@THEME@
 Architecture: all
 Depends: ${misc:Depends}
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Wallpapers of Kaizian's @THEME@ theme
  The wallpapers of the @THEME@ theme, apart from the theme itself (in
  kaizian-themes), so a changed theme downloads only its own wallpapers.

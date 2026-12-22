@@ -1,6 +1,6 @@
 # Hosts the fenced ISO build (tests/fenced-build.sh) may reach; every other request is
 # refused and listed in the build's fence report. One host per line; a leading dot
-# also allows its subdomains. Grouped as ROADMAP 2H words it: Debian, Kaizian's
+# also allows its subdomains. Grouped: Debian, Kaizian's
 # repositories, and the pinned third-party sources (each checked by tag, commit or
 # sha256 where the build fetches it).
 

@@ -25,7 +25,6 @@ copy_chromium_flags() {
   cp -f "$KAIZIAN_PATH/config/chromium-flags.conf" "$1"
   kaizian-install-chromium-copy-url
   kaizian-install-chromium-ytdlp
-  kaizian-install-video-decode
   kaizian-install-camera
 }
 
