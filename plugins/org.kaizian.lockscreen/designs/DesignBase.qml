@@ -187,7 +187,7 @@ Item {
   property bool snapshotBare: false
   // The explorer sets this for a boot snapshot when "Clock on boot screen" is
   // Hide. A snapshot is a still image shown on later boots, so a clock in it
-  // stays at the time of the grab (issue #74); hideTime is the one switch
+  // stays at the time of the grab; hideTime is the one switch
   // designs read to leave their time, date and day-bound parts out of it.
   property bool snapshotHideClock: false
   readonly property bool hideTime: snapshotMode && snapshotHideClock

@@ -134,7 +134,7 @@ install_theme() {
   local dest="$1" how="$2"
   [[ $how == merge ]] || rm -rf "$dest"
   mkdir -p "$dest"
-  cp -r --no-preserve=mode,ownership "$work/theme/." "$dest/"
+  cp -R --no-preserve=mode,ownership "$work/theme/." "$dest/"
   find "$dest" -type d -exec chmod 0755 {} + -o -type f -exec chmod 0644 {} +
 }
 

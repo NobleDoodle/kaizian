@@ -84,4 +84,4 @@ for conf in "$HOME"/.config/kaizian/boot-designs/*.conf; do
   fi
 done
 
-echo done
+echo "done"

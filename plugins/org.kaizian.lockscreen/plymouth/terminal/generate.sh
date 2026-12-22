@@ -53,7 +53,7 @@ Window.SetBackgroundBottomColor(bg.r, bg.g, bg.b);
 # Every head measured on its own and moved to a slice of the canvas of its
 # own, as in the custom generator: Plymouth centres the heads on each other,
 # so a layout built from a single Window.GetWidth() starts off the left edge
-# of a narrower head (issue #38). The room between the slices keeps a long
+# of a narrower head. The room between the slices keeps a long
 # boot message, which starts at the first head's left, off the next.
 display_count = 0;
 next_x = 0;

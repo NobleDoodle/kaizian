@@ -81,7 +81,7 @@ else
 fi
 
 # Another enabled plugin that also replaces kaizian.lock registers the same
-# `lock` IPC target, and whichever loads first keeps it (issue #41).
+# `lock` IPC target, and whichever loads first keeps it.
 rivals=()
 if command -v jq >/dev/null 2>&1; then
   mapfile -t rivals < <(timeout 5 kaizian-shell shell listPlugins 2>/dev/null \

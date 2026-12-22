@@ -25,7 +25,7 @@ Item {
 
   // Kaizian 4.0.3 hands this overlay `service = null`: the service is an
   // authentication service (a clone of kaizian.lock) and the host keeps those
-  // private (issue #16). The service publishes a facade of itself through
+  // private. The service publishes a facade of itself through
   // Bridge.js instead; adopt it whenever the injected one is missing, and
   // again whenever the service is reloaded. Older hosts still inject the
   // service directly and nothing here gets in their way.
@@ -150,7 +150,7 @@ Item {
   // frame (no scene graph); it parks here and runs on the next open.
   property var pendingResnapshot: null
 
-  // Stock Kaizian ships Qt without a WebP decoder (issue #6): designs then
+  // Without qt6-image-formats-plugins Qt has no WebP decoder: designs then
   // render the theme color instead of the wallpaper. Probe the current
   // wallpaper so the header can say so instead of leaving users guessing.
   readonly property string wallpaperProbePath: root.service ? String(root.service.backgroundPath || "") : ""
@@ -857,8 +857,8 @@ Item {
   readonly property var snapshotScreen: snapshotWindow.screen || root.hostScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
   // A design is laid out for the size it is rendered at, so one capture only
   // fits monitors of that shape: with a 3440x1440 and a 2560x1440 display the
-  // second showed the ultrawide layout shrunk to fit, banded top and bottom
-  // (issue #38). Every other monitor size gets a pass of its own; pass 0 is
+  // second showed the ultrawide layout shrunk to fit, banded top and bottom.
+  // Every other monitor size gets a pass of its own; pass 0 is
   // the snapshot screen and keeps the old file names, the others are saved
   // as <id>@<W>x<H>.png and apply.sh hands them to the boot theme, which
   // gives each head the capture whose shape matches it.

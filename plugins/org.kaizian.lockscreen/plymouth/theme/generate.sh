@@ -33,7 +33,7 @@ sed -i "s/^background(.*/background($bg_f);/" "$staging/kaizian-boot.script"   #
 grep -qx "background($bg_f);" "$staging/kaizian-boot.script" || { echo "The stock script has no background line" >&2; exit 1; }
 
 for asset in bullet.png entry.png lock.png progress_bar.png; do
-  [[ -f $staging/$asset ]] && magick "$staging/$asset" -channel RGB +level-colors "#$fg","#$fg" "$staging/$asset"
+  [[ -f $staging/$asset ]] && magick "$staging/$asset" -channel RGB +level-colors "#$fg,#$fg" "$staging/$asset"
 done
 
 # The script sizes every piece from the logo's height, so the theme's picture takes the

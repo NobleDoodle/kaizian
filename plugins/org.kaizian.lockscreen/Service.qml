@@ -179,7 +179,7 @@ Item {
   readonly property bool keepDisplayOn: keepDisplayOnOverride >= 0 ? keepDisplayOnOverride === 1 : configuredKeepDisplayOn
 
   // Some monitors drop off the bus when DPMS turns them off (a lone DisplayPort
-  // panel on NVIDIA, issue #34). With no output left while the session lock is
+  // panel on NVIDIA). With no output left while the session lock is
   // held the shell dies, relaunches, recovers the stranded lock and blanks
   // again -- a loop for as long as the session stays locked. The blank leaves
   // a marker in the runtime dir that the wake removes, so a shell that starts
@@ -1294,7 +1294,7 @@ Item {
   // A timestamped backup copy left in ~/.config/kaizian/plugins/ is found as a
   // second plugin with this same id, and which of the two the shell loads is
   // not something either copy decides. It costs an afternoon to work out from
-  // the symptoms, so say it plainly at startup (issue #29).
+  // the symptoms, so say it plainly at startup.
   property var shadowingDirs: []
 
   Process {
@@ -1322,8 +1322,8 @@ Item {
 
   // Another enabled plugin that also replaces kaizian.lock registers the same
   // `lock` IPC target. Whichever loads first keeps it, so `kaizian-shell lock
-  // explore` answers "Function not found" and nothing in the shell says why
-  // (issue #41). Ask the shell which plugins are on and name the other one.
+  // explore` answers "Function not found" and nothing in the shell says why.
+  // Ask the shell which plugins are on and name the other one.
   property var rivalLockPlugins: []
   property bool rivalLockNotified: false
 
@@ -2517,7 +2517,7 @@ echo "$out"
 
   // Whether a design snapshot used as the boot screen keeps the design's clock.
   // Plymouth cannot read the time, so a clock in the snapshot shows the moment
-  // it was grabbed (issue #74): "show" keeps the design as it is, "hide" leaves
+  // it was grabbed: "show" keeps the design as it is, "hide" leaves
   // its time, date and day-bound parts out (DesignBase.hideTime). Saved on
   // the plugin entry as bootClock; absent means "show".
   property string bootClockOverride: ""
@@ -2552,7 +2552,7 @@ echo "$out"
 
   // What reboot and shutdown show while a design snapshot or a custom layout
   // is the boot screen: "design" keeps the design's box-free capture up,
-  // "plain" leaves only the theme's background colour (issue #76). Saved on
+  // "plain" leaves only the theme's background colour. Saved on
   // the plugin entry as bootShutdown; absent means "design".
   property string bootShutdownOverride: ""
   readonly property string configuredBootShutdown: {
@@ -3022,11 +3022,11 @@ echo "$out"
   // Set by a blank, taken by the one wake that undoes it. Only that wake runs
   // kaizian-system-wake and so starts the grace: a key or pointer move after
   // it used to run the helpers again, and each run pushed the grace back, so
-  // the field stayed inert for as long as anyone kept typing (#86). A shell
+  // the field stayed inert for as long as anyone kept typing. A shell
   // started over a panel left dark still owes it one.
   property bool wakePending: true
   // Set for the wake that a resume from suspend runs. Nothing typed lit the
-  // panel then, so that wake skips the grace (#85).
+  // panel then, so that wake skips the grace.
   property bool resumeWake: false
   // A wake that came while the blank was still running, held until it is done.
   property bool wakeAfterBlank: false
@@ -3356,7 +3356,7 @@ echo "$out"
       wakePending = false
       // A key while the blank is still on its way would light the displays
       // before the blank switches them off, leaving the lock awake on dark
-      // screens (#87). The wake follows the blank instead.
+      // screens. The wake follows the blank instead.
       if (blankProcess.running) {
         wakeAfterBlank = true
         logEvent("wake: after the blank")
@@ -4526,7 +4526,7 @@ echo "$out"
   // ------------------------------------------------- explorer facade
   // What the explorer, editor and designer get to see of this service on
   // Kaizian 4.0.3+, where the host keeps authentication services private
-  // and hands the overlay `service = null` (issue #16). Published through
+  // and hands the overlay `service = null`. Published through
   // Bridge.js; it has no QObject parent and no reference back to this
   // object, so nothing here leads to the PAM contexts or the typed
   // password. extras/test-service-api.py keeps it in step with the UI.

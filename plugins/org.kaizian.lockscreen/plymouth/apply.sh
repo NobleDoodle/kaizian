@@ -99,7 +99,7 @@ case $target in
     [[ -f $plain && $plain -nt $snap ]] || plain=""
     # Captures of the design at the other monitor sizes, <id>@<W>x<H>.png,
     # taken in the same flow right after the main one (so newer than it): the
-    # boot theme gives each head the one whose shape matches (issue #38).
+    # boot theme gives each head the one whose shape matches.
     # Each carries its own input box rect from SNAPSHOT_ENTRY_EXTRA
     # ("WxH=cx,cy,w,h,align;..."); a capture without one is left out, since
     # its bullets would have nowhere to go.

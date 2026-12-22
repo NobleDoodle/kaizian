@@ -15,6 +15,7 @@ clip="$HOME/.config/kaizian/lock-videos/${3:?missing clip filename}"
 [[ $3 =~ ^[A-Za-z0-9_-][A-Za-z0-9._\ -]{0,127}$ && $3 != *..* ]] || { echo "Refusing clip name: $3" >&2; exit 1; }
 # Only a local video container is opened, and only from a file: a playlist or
 # concat "video" would otherwise have ffmpeg read other files into the theme.
+# shellcheck disable=SC2054 # ffmpeg takes the formats as one comma-separated argument
 clip_in=(-protocol_whitelist file -format_whitelist mov,mp4,m4a,3gp,3g2,mj2,matroska,webm)
 
 if [[ ! -f $clip ]]; then
@@ -108,7 +109,7 @@ Window.SetBackgroundBottomColor(0, 0, 0);
 # Every head measured on its own and moved to a slice of the canvas of its
 # own, as in the custom generator: Plymouth centres the heads on each other,
 # so a single Window.GetWidth() layout or one shared sprite lands on a head of
-# another shape stretched or cut off (issue #38). The room between the slices
+# another shape stretched or cut off. The room between the slices
 # keeps a clip filled past one head's edges off the next.
 display_count = 0;
 next_x = 0;
