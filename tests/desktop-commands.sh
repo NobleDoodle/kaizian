@@ -378,5 +378,23 @@ Comment=Play Super \$game\` with RetroArch
 Exec=retroarch -L \"$work/cores/snes9x_libretro.so\" \"$work/roms/super \\\\\$game\\\\\` (usa).sfc\"" \
   "$(grep -E '^(Name|Comment|Exec)=' "$apps/super-game.desktop" 2>/dev/null)"
 
+# ---- Plugin validation: kaizian.* is reserved, except for Kaizian's own packaged plugins.
+plugin() { # <dir> <id>: a minimal valid plugin
+  mkdir -p "$1"
+  printf '{"schemaVersion":1,"id":"%s","name":"T","version":"1","kinds":["panel"],"entryPoints":{"panel":"Panel.qml"}}\n' "$2" >"$1/manifest.json"
+  : >"$1/Panel.qml"
+}
+validate() { kaizian-plugin-validate "$@" >/dev/null 2>&1; echo $?; }
+plugin "$work/p/third" com.example.thing
+plugin "$work/p/ours" kaizian.thing
+plugin "$work/p/org" org.kaizian.thing
+is "plugin validate: a third-party id" 0 "$(validate "$work/p/third")"
+is "plugin validate: kaizian.* is reserved" 1 "$(validate "$work/p/ours")"
+is "plugin validate: org.kaizian.* passes as before" 0 "$(validate "$work/p/org")"
+is "plugin validate --first-party: kaizian.* passes" 0 "$(validate --first-party "$work/p/ours")"
+is "plugin validate --first-party: org.kaizian.* passes" 0 "$(validate --first-party "$work/p/org")"
+is "plugin validate --first-party: the other checks still apply" 1 "$(rm "$work/p/ours/Panel.qml"; validate --first-party "$work/p/ours")"
+is "plugin validate: no folder is an error" 1 "$(validate --first-party)"
+
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"
