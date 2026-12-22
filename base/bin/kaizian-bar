@@ -313,8 +313,8 @@ cmd_look() {
   esac
 }
 
-# The older on/off form of the background, kept for scripts and dotfiles:
-# transparent is none, and not transparent is opaque.
+# The background as on or off, as Settings sets it: transparent is none, and
+# not transparent is opaque.
 cmd_transparent() {
   local transparent="${1:-}"
   [[ -n $transparent ]] || fail "transparent is required"

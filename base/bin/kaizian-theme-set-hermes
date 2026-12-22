@@ -53,7 +53,7 @@ note() {
   fi
 }
 
-# A theme applied before the template existed has no skin rendered yet.
+# With no skin rendered for the current theme, render the theme again.
 if [[ ! -f $HERMES_SOURCE_PATH ]]; then
   (( HERMES_ACTIVATE == 1 )) || exit 0
 

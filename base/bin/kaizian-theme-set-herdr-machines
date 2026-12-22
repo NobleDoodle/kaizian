@@ -44,7 +44,7 @@ mkdir -m 700 -p "$control_dir"
 
 # Runs on the remote machine under a login shell, so KAIZIAN_PATH and PATH are set there.
 # SSH carries no desktop session, so the environment comes from the live Hyprland instance.
-# The flag is read directly, so a Kaizian that predates theme sync simply counts as off.
+# The flag is read directly, so a machine without it counts as off.
 # Braces make bash read the whole script before running it, so nothing it runs can consume the rest.
 read -r -d '' REMOTE_SCRIPT <<'EOF'
 {

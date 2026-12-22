@@ -13,9 +13,8 @@ fi
 MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/workspace-layouts"
 
 # Hyprland only reports the tiled layout, and floating is not one, so the mode is
-# read back from the file kaizian-hyprland-workspace-layout-toggle wrote. Files
-# saved before floating existed name no mode, and a workspace without a mode of
-# its own follows the default layout.
+# read back from the file kaizian-hyprland-workspace-layout-toggle wrote. A
+# workspace without a mode of its own follows the default layout.
 if [[ $WORKSPACE_ID =~ ^[0-9]+$ ]] && (( WORKSPACE_ID >= 1 )); then
   MODE=$(sed -n 's/.*mode = "\([a-z]*\)".*/\1/p' "$MODES_DIR/$WORKSPACE_ID.lua" 2>/dev/null)
 

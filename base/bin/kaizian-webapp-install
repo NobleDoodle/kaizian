@@ -166,7 +166,7 @@ elif [[ -f $ICON_REF ]]; then
   ICON_VALUE=$(install_user_icon "$ICON_REF" "$(safe_icon_name "$APP_NAME")")
 else
   # Bundled Kaizian icons are package-owned under /usr/share/icons/hicolor.
-  # Accept either "Discord" or the historical "Discord.png" argument form.
+  # Either "Discord" or "Discord.png".
   ICON_VALUE=$(icon_name_from_ref "$ICON_REF")
 fi
 

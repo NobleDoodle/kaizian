@@ -31,8 +31,7 @@ KAIZIAN_PACKAGED_THEMES_PATH="${KAIZIAN_PACKAGED_THEMES_PATH:-/usr/share/kaizian
 # arbitrary JavaScript. Everything else a theme ships is color and is kept.
 #
 # Adding a template for another terminal, or for another editor that loads Lua,
-# means adding it here. test/shell.d/theme-staging-test.sh fails on a generated
-# theme file that is neither denied here nor recorded there as color-only.
+# means adding it here.
 INSTALLED_THEME_DENIED=(alacritty.toml foot.ini ghostty.conf kitty.conf vscode.json)
 IGNORED_THEME_FILES=()
 
@@ -444,10 +443,8 @@ if [[ $THEME_HEADLESS != "1" && $KAIZIAN_THEME_SKIP_BACKGROUND != "1" ]]; then
   fi
 fi
 
-# Generate dynamic configs
 kaizian-theme-set-templates
 
-# Swap next theme in as current
 rm -rf "$CURRENT_THEME_PATH"
 mv "$NEXT_THEME_PATH" "$CURRENT_THEME_PATH"
 # Name this switch, so its deferred retints can tell when a later one replaced
@@ -459,7 +456,6 @@ if ! printf '%s\n' "$APPLIED_THEME_GENERATION" 2>/dev/null >"$THEME_GENERATION_P
   APPLIED_THEME_GENERATION=""
 fi
 
-# Store theme name for reference
 echo "$THEME_NAME" >"$CURRENT_THEME_NAME_PATH"
 
 # Make the running shell pick up the new palette immediately while the rest of
