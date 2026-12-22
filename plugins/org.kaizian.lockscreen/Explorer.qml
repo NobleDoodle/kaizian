@@ -1371,7 +1371,7 @@ Item {
   }
   readonly property string pageSubtitle: {
     if (root.wallpaperBroken) return root.tr("Wallpaper failed to load")
-      + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("sudo apt install qt6-image-formats-plugins").arg("kaizian restart shell") : "")
+      + (root.wallpaperIsWebp ? " — " + root.tr("WebP needs %1, then %2").arg("kaizian-pkg-add qt6-image-formats-plugins").arg("kaizian restart shell") : "")
     if (root.mainTab === "settings") return root.tr("How the lock screen looks, unlocks and looks after itself")
     if (root.mainTab === "boot") return root.tr("The disk-passphrase screen at first boot") + " · " + root.tr("A broken theme falls back to a plain text prompt")
     if (root.mainTab === "animation" && root.multimediaMissing)

@@ -1396,8 +1396,8 @@ Item {
     if (list.length === 0) return false
     var debian = { "qt6-multimedia": "qml6-module-qtmultimedia", "qt6-imageformats": "qt6-image-formats-plugins" }
     var pkgs = list.map(function(n) { return debian[n] || n })
-    openInTerminal("sudo apt install " + pkgs.join(" ") + " && kaizian restart shell",
-                   "sudo apt install " + pkgs.join(" ") + " && kaizian restart shell")
+    var command = "kaizian-pkg-add " + pkgs.join(" ") + " && kaizian restart shell"
+    openInTerminal(command, command)
     logEvent("install " + list.join(" "))
     return true
   }
@@ -3907,7 +3907,7 @@ echo "$out"
     onStatusChanged: {
       if (status === Loader.Error) {
         console.warn("lockscreen: qt6-multimedia is not installed; video designs and unlock clips are disabled."
-          + " Install it with `sudo apt install qml6-module-qtmultimedia`, then run `kaizian restart shell`.")
+          + " Install it with `kaizian-pkg-add qml6-module-qtmultimedia`, then run `kaizian restart shell`.")
       }
     }
   }

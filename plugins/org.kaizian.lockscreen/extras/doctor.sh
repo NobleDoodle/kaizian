@@ -133,7 +133,7 @@ if dpkg -s qml6-module-qtmultimedia >/dev/null 2>&1; then
   ok "qml6-module-qtmultimedia (video designs, clip designs, the unlock clip)"
 else
   fail "qml6-module-qtmultimedia is missing: video designs fall back to Classic" \
-       "sudo apt install qml6-module-qtmultimedia && kaizian restart shell"
+       "kaizian-pkg-add qml6-module-qtmultimedia && kaizian restart shell"
 fi
 
 wallpaper="$(readlink -f "${XDG_STATE_HOME:-$HOME/.local/state}/kaizian/current/background" 2>/dev/null || true)"
@@ -141,7 +141,7 @@ if dpkg -s qt6-image-formats-plugins >/dev/null 2>&1; then
   ok "qt6-image-formats-plugins (WebP wallpapers)"
 elif [[ ${wallpaper,,} == *.webp ]]; then
   fail "qt6-image-formats-plugins is missing and your wallpaper is WebP: designs show the theme color instead" \
-       "sudo apt install qt6-image-formats-plugins && kaizian restart shell"
+       "kaizian-pkg-add qt6-image-formats-plugins && kaizian restart shell"
 else
   warn "qt6-image-formats-plugins is not installed; only needed for a WebP wallpaper"
 fi
