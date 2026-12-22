@@ -30,7 +30,7 @@ Item {
   width: parent ? parent.width : 0
   implicitHeight: Style.spacing.controlHeight + Style.space(4)
 
-  Local.PillButton {
+  PillButton {
     id: actionButton
     anchors.left: parent.left
     anchors.verticalCenter: parent.verticalCenter

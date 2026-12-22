@@ -25,8 +25,8 @@ elif [[ ${2:-} == "--" ]]; then
   (($# == 0)) && usage
   exec setsid "$@"
 elif (($# >= 2)); then
-  # One string is shell code, run by bash: the form bindings built by
-  # default/hypr/helpers.lua pass, and the upstream name (compat/commands.list).
+  # One string is shell code, run by bash, as callers of the upstream name
+  # (compat/commands.list) pass it.
   exec setsid bash -c "$2"
 else
   exec setsid uwsm-app -- "$WINDOW_PATTERN"

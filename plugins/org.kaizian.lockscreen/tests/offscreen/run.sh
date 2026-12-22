@@ -21,13 +21,20 @@ chmod 700 "$tmp/home" "$tmp/runtime"
 
 for tool in bash sh env cat head tail cut tr sed awk grep find ls stat readlink realpath dirname basename \
             mkdir mktemp rm mv cp ln chmod touch date sleep uname id printf echo test true false sort uniq \
-            wc tee jq python3 timeout setpriv stdbuf od base64 sha256sum xargs comm; do
+            wc tee jq python3 timeout setpriv setsid stdbuf od base64 sha256sum xargs comm; do
   path=$(command -v "$tool") && ln -s "$path" "$tmp/bin/$tool"
 done
-for cmd in hyprctl notify-send kaizian-shell kaizian-system kaizian-settings kaizian-file-select kaizian-launch-editor \
+for cmd in hyprctl notify-send kaizian-shell kaizian-system kaizian-settings kaizian-launch-floating-terminal-with-presentation kaizian-file-select kaizian-launch-editor \
            kaizian-theme-bg-set kaizian-theme-color kaizian-pkg-add udevadm systemctl loginctl pkexec sudo \
            fprintd-list brightnessctl wlr-randr magick ffmpeg ffprobe xdg-open; do
-  printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\nexit 1\n' "$cmd" "$tmp" > "$tmp/bin/$cmd"
+  # One line a call, written at once (recorders run side by side); an
+  # argument with a line break in it (a notification's text) is folded.
+  cat > "$tmp/bin/$cmd" <<RECORDER
+#!/bin/sh
+line=\$(printf '%s %s' "$cmd" "\$*" | tr '\\n' ' ')
+printf '%s\\n' "\$line" >> "$tmp/calls"
+exit 1
+RECORDER
   chmod +x "$tmp/bin/$cmd"
 done
 # magick succeeds without drawing, so a boot screen apply gets as far as pkexec.

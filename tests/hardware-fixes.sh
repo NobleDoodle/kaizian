@@ -24,7 +24,7 @@ gpu() {
   mkdir -p "$dev"
   echo 0x030000 >"$dev/class"
   echo "$2" >"$dev/vendor"
-  ln -s "$m/drivers/$4" "$dev/driver"
+  ln -sfnT "$m/drivers/$4" "$dev/driver"
   echo "MemTotal: $5 kB" >"$m/meminfo"
   PATH="$REPO/base/bin:$PATH" KAIZIAN_PCI_DEVICES_PATH=$m/pci KAIZIAN_MEMINFO=$m/meminfo \
     KAIZIAN_AMD_GPU_MEMORY_CONF=$m/cmdline.d/amd-gpu-memory.conf KAIZIAN_BOOT_CMDLINE_DIR=$m/cmdline.d \

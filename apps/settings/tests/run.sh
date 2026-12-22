@@ -120,8 +120,7 @@ is "a stopped voxtype offers no Dictation tile" 0 "$(om overview poll | jq '[.to
 stub voxtype 'echo "{\"class\":\"idle\",\"model\":\"/usr/share/voxtype/models/m.gguf\"}"'
 is "a running one, off and Ready" '[false,"Ready · /usr/share/voxtype/models/m.gguf"]' "$(om overview poll | jq -c '[.toggles[] | select(.id == "dictation")][0] | [.on, .note]')"
 stub kaizian-cmd-present 'exit 1'; stub voxtype 'exit 1'
-om disk snapshot; is "snapshot goes through snapper and Limine" yes \
-  "$([[ $(launched) == *"snapper -c root create"*"/usr/sbin/limine-snapper-sync" ]] && echo yes)"
+om disk snapshot; is "snapshot through kaizian-snapshot, in a terminal" "kaizian-snapshot create 'Taken from Settings'" "$(launched)"
 # Snapper's own list needs root: Settings reads limine-snapper-sync's list, old or new form.
 printf '12\tSnapshot 12 (apt transaction \xc2\xb7 2026-12-08 10:11)\t2026-12-08 10:11:12\tpre\tapt transaction\n1\tSnapshot 1 (Fresh install \xc2\xb7 2026-12-07 09:00)\n' >"$T/snapshots"
 is "snapshots from limine-snapper-sync's list" '[["12","pre","2026-12-08 10:11:12","apt transaction"],["1","","2026-12-07 09:00","Fresh install"]]' \
@@ -178,6 +177,7 @@ is "no plugins of the user's: the packaged ones, without an error" '[["c.three",
   "$(lib_run plugin_local 2>"$T/err" | jq -c '[.[] | [.id, .version, .system]]') $(cat "$T/err")"
 mv "$p.away" "$p"; rm -rf "$T/kaizian/plugins"
 om plugin site a.one; is "site opens the repository" "https://github.com/acme/one" "$(launched)"
+om plugin remove "a.one"; is "remove asks in a terminal" "kaizian-plugin-remove a.one" "$(launched)"
 
 echo "== Plugins: an update or an add runs detached and leaves its verdict in the cache"
 cached() { om plugin updates-cached | jq -c "$1"; }
@@ -381,6 +381,35 @@ is "the networks list, with bands from the frequency" '[["Home",true,"5 GHz"],["
   "$(om wifi poll 2>/dev/null | jq -c '[.networks[] | [.ssid, .active, .band]]' 2>/dev/null)"
 stub nmcli 'exit 1'
 
+echo "== Network: Wi-Fi changes go through kaizian-network-wifi"
+stub kaizian-network-wifi '{ printf "%s|" "$@"; [[ $* == *--password-stdin* ]] && { IFS= read -r pw; printf "stdin=%s" "$pw"; }; echo; } >>'"'$T/wifi-calls'"'
+[[ $* == *Bad* ]] && { echo "kaizian-network-wifi: no saved Wi-Fi profile matching '"'"'Bad'"'"'" >&2; exit 1; }; exit 0'
+om wifi radio off; om wifi radio on
+printf 'p@ss word\n' | om wifi connect "My Net" --password-stdin
+om wifi connect -Cafe; om wifi disconnect; om wifi forget Home; om wifi band 5
+is "radio, connect (the secret on stdin, never as an argument), disconnect, forget by SSID, band" \
+  "off|,on|,connect|--|My Net|--password-stdin|stdin=p@ss word,connect|--|-Cafe|,disconnect|,forget|--ssid|--|Home|,band|5|" \
+  "$(paste -sd, "$T/wifi-calls")"
+err=$(om wifi forget Bad 2>&1 >/dev/null); rc=$?
+is "its refusal, in its words" "1 kaizian-settings: no saved Wi-Fi profile matching 'Bad'" "$rc $err"
+rm -f "$T/bin/kaizian-network-wifi" "$T/wifi-calls"
+
+echo "== Sound: the default output through kaizian-audio-output-set-default"
+stub pactl 'echo "pactl $*" >>'"'$T/audio-calls'"'; case "$*" in
+  "-f json list sinks") echo "[{\"index\":41,\"name\":\"alsa_output.hdmi\"},{\"index\":57,\"name\":\"bluez_output.headset\"}]" ;;
+  "list short source-outputs") printf "7\t3\tprotocol\n" ;;
+esac; exit 0'
+stub kaizian-audio-output-set-default 'echo "set-default $*" >>'"'$T/audio-calls'"
+om audio default output bluez_output.headset
+is "output: the command, with the sink's index and name" "set-default 57 bluez_output.headset" "$(grep -v '^pactl' "$T/audio-calls")"
+is "and no stream moved here" "" "$(grep 'move-sink-input' "$T/audio-calls")"
+rm -f "$T/audio-calls"; om audio default output nope 2>/dev/null; rc=$?
+is "an output that is not there: refused, nothing set" "1 " "$rc $(grep -v '^pactl' "$T/audio-calls" 2>/dev/null)"
+rm -f "$T/audio-calls"; om audio default input alsa_input.usb
+is "input: the default source, and the recording streams moved to it" "pactl set-default-source alsa_input.usb|pactl move-source-output 7 alsa_input.usb" \
+  "$(grep -E 'set-default|move' "$T/audio-calls" | paste -sd'|')"
+rm -f "$T/bin/kaizian-audio-output-set-default" "$T/audio-calls"; stub pactl 'exit 1'
+
 echo "== Gradient: the bar and the dock each have their own switch"
 sj="$T/home/.config/kaizian/shell.json"
 mkdir -p "$(dirname "$sj")"; [[ -f $sj ]] || echo '{"appearance":{"gradient":true}}' >"$sj"
@@ -452,6 +481,24 @@ is "written under a caller's other key: that one, not the caller's" '{"reflow":f
 is "read with no key of the caller's" false "$(lib_run 'setting_current_prefixed zones:reflow')"
 is "read under a caller's other key" false "$(lib_run 'key=edges; setting_current_prefixed zones:reflow')"
 echo '{}' >"$zj"
+
+echo "== Bar: a widget moved by place goes through kaizian-bar move"
+sj="$T/home/.config/kaizian/shell.json"; cp "$sj" "$T/shell.keep" 2>/dev/null || echo '{}' >"$T/shell.keep"
+echo '{"bar":{"layout":{"left":[{"id":"kaizian.menu"},{"id":"kaizian.spacer","width":8},{"id":"kaizian.spacer","width":20}],"center":[{"id":"kaizian.clock"}],"right":[{"id":"kaizian.tray"},{"id":"kaizian.battery"}]}}}' >"$sj"
+stub kaizian-bar 'echo "$*" >>'"'$T/bar-calls'"
+om bar move-at left 2 right kaizian.spacer
+om bar shift-at left 2 up kaizian.spacer
+om bar shift-at left 1 down
+om bar shift-at left 0 up kaizian.menu
+om bar shift-at left 2 down kaizian.spacer
+is "to the end of another section; one place up or down, by place (the second of two spacers); not past either end" \
+  "move kaizian.spacer --from-section left --from-index 2 --section right --index 2|move kaizian.spacer --from-section left --from-index 2 --section left --index 1|move kaizian.spacer --from-section left --from-index 1 --section left --index 2" \
+  "$(paste -sd'|' "$T/bar-calls")"
+rm -f "$T/bar-calls"; om bar move-at left 1 right kaizian.clock 2>/dev/null; rc=$?
+is "a place that holds another widget than the page thought: refused, nothing moved" "1 " "$rc $(cat "$T/bar-calls" 2>/dev/null)"
+stub kaizian-bar 'echo "kaizian-bar: the tray cannot go in its own drawer" >&2; exit 1'
+is "kaizian-bar's refusal, in its words" "kaizian-settings: the tray cannot go in its own drawer" "$(om bar move-at right 0 center kaizian.tray 2>&1 >/dev/null)"
+rm -f "$T/bin/kaizian-bar" "$T/bar-calls"; cp "$T/shell.keep" "$sj"
 
 echo "== Bar look: transparent, gradient or solid, read from shell.json and set through kaizian bar"
 sj="$T/home/.config/kaizian/shell.json"
@@ -586,6 +633,20 @@ is "reset everything past one that fails: their files as they were, the failure 
 jq 'del(.written["alttab-scratchpads"])' "$st" >"$st.new" && mv "$st.new" "$st"
 stub hyprctl 'exit 1'; rm -f "$T/hypr-calls"
 
+echo "== Window rules: written as o.window lines in the generated file"
+lua="$T/home/.config/hypr/kaizian-settings.lua"
+for kv in "workspace 3" "float true" "width 60" "center true"; do
+  # shellcheck disable=SC2086
+  om workspaces set Foo $kv >/dev/null 2>&1
+done
+is "workspace, floating, a width (the height takes the same share), centered" \
+  'o.window("Foo", { workspace = "3", float = true, size = {"monitor_w * 0.6", "monitor_h * 0.6"}, center = true })' \
+  "$(grep -o 'o.window("Foo".*' "$lua" 2>/dev/null)"
+om workspaces set Foo shown tiled >/dev/null 2>&1
+is "tiled again: size and centering go with floating" 'o.window("Foo", { workspace = "3" })' "$(grep -o 'o.window("Foo".*' "$lua" 2>/dev/null)"
+om workspaces remove Foo >/dev/null 2>&1
+is "and the rule goes" "" "$(grep -o 'o.window("Foo".*' "$lua" 2>/dev/null)"
+
 echo "== Reverse workspace swipe"
 lua="$T/home/.config/hypr/kaizian-settings.lua"
 mkdir -p "$T/home/.config/hypr"; [[ -f $T/home/.config/hypr/hyprland.lua ]] || printf 'require("default.hypr.kaizian")\n' >"$T/home/.config/hypr/hyprland.lua"
@@ -693,7 +754,7 @@ stub kaizian-shell 'exit 1'
 
 echo "== Watches end with the window"
 # The window starts each watch as `setpriv --pdeathsig TERM bash settings-helper <x> watch`
-# (watchCommand in SettingsWindow.qml); here a bash stands in for the window. What the
+# (watchCommand in SettingsBackend.qml); here a bash stands in for the window. What the
 # watches start is stubbed by a sleep that would outlive the test: pactl subscribe, gdbus
 # monitor, inotifywait. Every process of the watch's tree must be gone once the window is
 # killed (SIGKILL), once the window closes it (TERM to the helper), and, a little later,
@@ -735,9 +796,9 @@ watch_left() {
 # The window's half, which needs a display to run: every watch goes through watchCommand,
 # and watchCommand starts it under the parent-death signal.
 is "the window starts its watches through watchCommand" "0 3" \
-  "$(grep -cE 'helperPath, "[a-z]+", "watch"' "$APP/SettingsWindow.qml") $(grep -c 'command: root.watchCommand("[a-z]*")' "$APP/SettingsWindow.qml")"
+  "$(cat "$APP"/Settings*.qml | grep -cE 'helperPath, "[a-z]+", "watch"') $(cat "$APP"/Settings*.qml | grep -c 'command: root.watchCommand("[a-z]*")')"
 is "and watchCommand under setpriv --pdeathsig TERM" 1 \
-  "$(grep -c 'return \["setpriv", "--pdeathsig", "TERM", "bash", root.helperPath, name, "watch"\]' "$APP/SettingsWindow.qml")"
+  "$(cat "$APP"/Settings*.qml | grep -c 'return \["setpriv", "--pdeathsig", "TERM", "bash", root.helperPath, name, "watch"\]')"
 if command -v setpriv >/dev/null 2>&1; then
   for w in state audio power; do
     for how in kill-window close kill-helper; do
@@ -782,6 +843,38 @@ if command -v luac >/dev/null 2>&1; then
 fi
 cp "$mc/hypr/looknfeel.lua" "$T/looknfeel.migrated"; mig
 is "run again: nothing changes" "0 same" "$? $(cmp -s "$mc/hypr/looknfeel.lua" "$T/looknfeel.migrated" && echo same)"
+
+echo "== Usage: whichever agent's collector is installed"
+for p in claude grok update; do
+  stub "kaizian-agent-usage-$p" '[[ ${1:-} == --force ]] && { echo "$0 forced" >>'"'$T/usage-calls'"'; exit 0; }; echo "{\"name\":\"$(basename "$0")\",\"ready\":true}"'
+done
+stub kaizian-default-agent 'echo grok'
+is "the default agent's own collector, and every one installed but update" '["grok","kaizian-agent-usage-grok",["claude","grok"]]' \
+  "$(om usage poll | jq -c '[.provider, .name, .available]')"
+stub kaizian-default-agent 'echo amp'
+is "an agent with no collector: the first one installed" claude "$(om usage poll | jq -r .provider)"
+om usage refresh grok; om usage refresh update 2>/dev/null; om usage refresh ../x 2>/dev/null
+is "refresh: a collector that is installed, nothing else" "kaizian-agent-usage-grok forced" "$(sed "s#^$T/bin/##" "$T/usage-calls" 2>/dev/null)"
+rm -f "$T"/bin/kaizian-agent-usage-* "$T/usage-calls"; stub kaizian-default-agent 'exit 1'
+
+echo "== Theme Sync: GTK and the rest; no Qt/KDE framework"
+for t in qt-kde kde; do
+  om themesync framework "$t" on >/dev/null 2>&1; is "framework $t is refused" 2 "$?"
+done
+
+echo "== The windows' change handlers name properties they declare"
+# A handler left behind by a renamed property binds to nothing of the window's (or to one of
+# Item's own, as onStateChanged did) and never runs, without a word in the log.
+bad=""
+# Settings' window declares its own and inherits SettingsBackend's.
+for w in "$APP/SettingsWindow.qml" "$APP/SettingsBackend.qml" "$APP/../welcome/WelcomeWindow.qml"; do
+  declared=("$w"); [[ $w == */Settings*.qml ]] && declared=("$APP/SettingsWindow.qml" "$APP/SettingsBackend.qml")
+  while read -r name; do
+    prop="$(tr '[:upper:]' '[:lower:]' <<<"${name:0:1}")${name:1}"
+    cat "${declared[@]}" | grep -qE "^  (readonly )?(required )?property [a-z]+ $prop\b" || bad+=" ${w##*/}:on${name}Changed"
+  done < <(sed -nE 's/^  on([A-Z][A-Za-z0-9]*)Changed:.*/\1/p' "$w")
+done
+is "every on<Property>Changed has its property" "" "$bad"
 
 echo "== Removed, and not coming back"
 for c in "news poll" "plugin directory-fetch x"; do

@@ -13,7 +13,7 @@ Ui.SectionBody {
       label: "Sensitivity"
       description: "How far the pointer travels for the same hand movement."
       value: (Number(page.app.hyprValue("sensitivity", 0)) + 1) / 2
-      onCommitted: function(next) { page.app.setHypr("sensitivity", (next * 2 - 1).toFixed(2)) }
+      onCommitted: function(next) { page.app.set("sensitivity", (next * 2 - 1).toFixed(2)) }
       changed: page.app.isChanged("sensitivity")
       onResetRequested: page.app.resetSetting("sensitivity")
     }
@@ -26,7 +26,7 @@ Ui.SectionBody {
         { value: "flat", label: "Flat — no acceleration" },
         { value: "adaptive", label: "Adaptive" }
       ]
-      onPicked: function(next) { page.app.setHypr("accel-profile", next) }
+      onPicked: function(next) { page.app.set("accel-profile", next) }
       changed: page.app.isChanged("accel-profile")
       onResetRequested: page.app.resetSetting("accel-profile")
     }
@@ -40,7 +40,7 @@ Ui.SectionBody {
         { value: "2", label: "On, but keyboard stays" },
         { value: "3", label: "On, without raising" }
       ]
-      onPicked: function(next) { page.app.setHypr("follow-mouse", next) }
+      onPicked: function(next) { page.app.set("follow-mouse", next) }
       changed: page.app.isChanged("follow-mouse")
       onResetRequested: page.app.resetSetting("follow-mouse")
     }
@@ -53,7 +53,7 @@ Ui.SectionBody {
       label: "Reverse workspace swipe"
       description: "Swipe left with three fingers for the next workspace and right for the previous one (four fingers take the window along)."
       checked: page.app.hyprValue("workspace-swipe-reversed", false) === true
-      onRequested: function(next) { page.app.setHypr("workspace-swipe-reversed", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("workspace-swipe-reversed", next ? "true" : "false") }
       changed: page.app.isChanged("workspace-swipe-reversed")
       onResetRequested: page.app.resetSetting("workspace-swipe-reversed")
     }
@@ -61,7 +61,7 @@ Ui.SectionBody {
     Ui.SwitchRow {
       label: "Natural scrolling"
       checked: page.app.hyprValue("natural-scroll", false) === true
-      onRequested: function(next) { page.app.setHypr("natural-scroll", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("natural-scroll", next ? "true" : "false") }
       changed: page.app.isChanged("natural-scroll")
       onResetRequested: page.app.resetSetting("natural-scroll")
     }
@@ -69,7 +69,7 @@ Ui.SectionBody {
     Ui.SwitchRow {
       label: "Tap to click"
       checked: page.app.hyprValue("tap-to-click", true) === true
-      onRequested: function(next) { page.app.setHypr("tap-to-click", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("tap-to-click", next ? "true" : "false") }
       changed: page.app.isChanged("tap-to-click")
       onResetRequested: page.app.resetSetting("tap-to-click")
     }
@@ -78,7 +78,7 @@ Ui.SectionBody {
       label: "Two-finger right click"
       description: "Off uses the lower-right corner instead."
       checked: page.app.hyprValue("clickfinger", false) === true
-      onRequested: function(next) { page.app.setHypr("clickfinger", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("clickfinger", next ? "true" : "false") }
       changed: page.app.isChanged("clickfinger")
       onResetRequested: page.app.resetSetting("clickfinger")
     }
@@ -86,7 +86,7 @@ Ui.SectionBody {
     Ui.SwitchRow {
       label: "Disable while typing"
       checked: page.app.hyprValue("disable-while-typing", true) === true
-      onRequested: function(next) { page.app.setHypr("disable-while-typing", next ? "true" : "false") }
+      onRequested: function(next) { page.app.set("disable-while-typing", next ? "true" : "false") }
       changed: page.app.isChanged("disable-while-typing")
       onResetRequested: page.app.resetSetting("disable-while-typing")
     }
@@ -94,7 +94,7 @@ Ui.SectionBody {
     Ui.FactorRow {
       label: "Scroll speed"
       value: Number(page.app.hyprValue("scroll-factor", 1))
-      onCommitted: function(next) { page.app.setHypr("scroll-factor", next) }
+      onCommitted: function(next) { page.app.set("scroll-factor", next) }
       changed: page.app.isChanged("scroll-factor")
       onResetRequested: page.app.resetSetting("scroll-factor")
     }

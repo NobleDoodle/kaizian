@@ -348,6 +348,12 @@ fi
 # mkinitcpio words, against tests/omarchy-baseline.tsv. NOTICE, the roadmap and the compatibility
 # shim (compat/) are exempt. Only for this repo, not an installed --tree.
 if [[ $tree == "$REPO/base" ]]; then
+    # The shim links an old name only to a command that exists: a deleted command takes its row along.
+    findings=$(grep -v '^#' compat/commands.list | grep . | while read -r old; do
+        c=kaizian-${old#*-}
+        [[ -e $tree/bin/$c || -e bin/$c || -e pkg/bin/$c ]] || compgen -G "apps/*/$c" >/dev/null || echo "$old: no $c"
+    done)
+    none "compat/commands.list names only commands that exist" "$findings"
     ratchet_counts > "$work/counts"
     if ((rebaseline)); then
         raised=""; [[ -f $BASELINE ]] && raised=$(ratchet_compare "$work/counts" "$BASELINE")

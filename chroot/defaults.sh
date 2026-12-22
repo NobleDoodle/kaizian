@@ -401,8 +401,8 @@ JSON
     fi
     # Theme Sync is part of Kaizian and has no setup step: these seeds and the
     # globally enabled kaizian-theme-sync.service are all it needs. It starts with every
-    # active framework, Icons (Reversal) and the restart confirmation on (qtKde
-    # stays off: Kaizian themes Qt); its first sync writes everything.
+    # active framework, Icons (Reversal) and the restart confirmation on; its first
+    # sync writes everything.
     if [[ ! -f $h/.local/state/kaizian/theme-sync/settings.json ]]; then
         install -d -m 0700 "$h/.local/state/kaizian/theme-sync"
         cat > "$h/.local/state/kaizian/theme-sync/settings.json" <<'THEME_SYNC_SETTINGS'
@@ -411,7 +411,6 @@ JSON
     "gtk": true,
     "darkReader": true,
     "pear": true,
-    "qtKde": false,
     "flatpak": true,
     "browsers": true,
     "thunderbird": true,

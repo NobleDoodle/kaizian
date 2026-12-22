@@ -33,9 +33,9 @@ Ui.SectionBody {
 
   // Add a wallpaper to this theme: one button beside the page name. The image is picked from
   // Pictures or Downloads in Kaizian's file menu, copied into the theme's own folder in
-  // ~/.config/kaizian/backgrounds and set at once (owner, 2026-12-18).
+  // ~/.config/kaizian/backgrounds and set at once.
   property Component headerControl: Component {
-    Ui.PillButton {
+    PillButton {
       text: pickProcess.running ? "Pick an image…" : "Add wallpaper…"
       enabled: !pickProcess.running
       onClicked: pickProcess.running = true

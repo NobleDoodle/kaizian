@@ -109,7 +109,7 @@ for app in "${apps[@]}"; do
     # The pages with cards, each opened at start: the default apps come from the menu
     # through Settings' helper.
     sleep 3
-    for page in browser editor dictation agent; do
+    for page in layout browser editor dictation agent; do
       ipc welcome close >/dev/null 2>&1; sleep 0.5
       start welcome KAIZIAN_WELCOME_PAGE="$page" KAIZIAN_PATH="$TREE/base" KAIZIAN_SETTINGS_DIR="$T/apps/settings"
       sleep 3

@@ -15,6 +15,9 @@ How its parts work, in `docs/`:
 - [theming.md](docs/theming.md): themes, `colors.toml` and the generated configs
 - [i18n.md](docs/i18n.md): the language catalogs
 - [boot-splash.md](docs/boot-splash.md): Plymouth, greetd and the handoff to the desktop
+- [command-metadata.md](docs/command-metadata.md): the `# kaizian:` header every command carries
+- [migrations.md](docs/migrations.md): changing installed machines with `migrations/`
+- [shell-dev.md](docs/shell-dev.md) and [motion.md](docs/motion.md): writing shell QML, and how it moves
 - [regions.md](docs/regions.md), [input-methods.md](docs/input-methods.md),
   [passwordless-sudo.md](docs/passwordless-sudo.md), [audio-tuning.md](docs/audio-tuning.md),
   [agent-usage-collectors.md](docs/agent-usage-collectors.md), [elsewhen.md](docs/elsewhen.md)

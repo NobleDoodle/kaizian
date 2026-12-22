@@ -221,8 +221,8 @@ monitor_state() {
           refreshRate: $live.refreshRate,
           # What the display is running, when it is here: a rule can be
           # overridden after it is applied (the shell re-applies its monitor
-          # panel on every config reload), and the page once said 1080p over a
-          # panel running 720p. Else what was set here, else their config.
+          # panel on every config reload). Else what was set here, else their
+          # config.
           mode: ($live.mode // $ours.mode // $theirs.mode // "preferred"),
           scale: ($live.scale // $ours.scale // $theirs.scale // 1),
           # The rest of a monitor rule, each read the same way: what was set
@@ -252,8 +252,7 @@ monitor_state() {
 
 # The fields a display's settings make, in the order and the spelling Hyprland
 # takes them — one definition, because the live apply and the generated file
-# have to say exactly the same thing and once did not: the file rendered its
-# own `hdr = true`, which is not a Hyprland key at all.
+# have to say exactly the same thing.
 #
 # Two fields are not written the way they are stored. `disabled` is the whole
 # rule — a display that is off has no mode, position or scale to be given —
@@ -395,7 +394,7 @@ monitor_set() {
       [[ $value =~ ^[0-2]$ ]] || die "'$value' is not a variable refresh mode"
       json=$value ;;
     hdr|disabled)
-      [[ $value == true || $value == false ]] || die "'$value' is not true or false"
+      need_bool "$value"
       # A display cannot be the only one and be turned off: the desktop would
       # have nowhere to be, and nothing on screen could turn it back on.
       [[ $field == disabled && $value == true ]] && monitor_last_one_on "$name" \
@@ -463,8 +462,8 @@ monitor_set() {
 }
 
 # What a display is running, in the shape a rule takes — because our rule
-# replaces Kaizian's whole, rather than merging with it. Sending a mode on its
-# own therefore used to take the scale with it.
+# replaces Kaizian's whole, rather than merging with it: a mode sent on its
+# own would take the scale with it.
 #
 # Position is deliberately absent unless the arrangement is already ours:
 # Kaizian places every display with `position = "auto"`, and pinning

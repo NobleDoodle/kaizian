@@ -12,9 +12,10 @@ is() { # <what> <expected> <actual>
 }
 work=$(mktemp -d -t kz-cmd-desktop.XXXXXX); trap 'rm -rf "$work"' EXIT
 stubs=$work/bin
-mkdir -p "$stubs" "$work/home" "$work/run"
-export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_DATA_HOME=$work/home/.local/share \
-  XDG_STATE_HOME=$work/home/.local/state XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work/run
+mkdir -p "$stubs"
+# shellcheck source=lib.sh
+source "$REPO/tests/lib.sh"
+test_home "$work"
 export PATH="$stubs:$PATH" PYTHONDONTWRITEBYTECODE=1
 
 cat >"$stubs/nmcli" <<'SH'

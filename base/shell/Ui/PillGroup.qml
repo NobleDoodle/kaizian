@@ -1,21 +1,22 @@
 import QtQuick
 import qs.Commons
-import "." as Local
 
-// Settings' row of mutually exclusive choices: the kit's ButtonGroup (same
-// options, value, changed(), keys and optionGeometry() for the walk), with its
-// chips drawn as Welcome draws its option pills: a card fill, a palette
-// hairline, the chosen one on an accent edge. The kit's own group stays as it
+// A row of mutually exclusive choices for Settings and Welcome: ButtonGroup's
+// options, value, changed(), keys and optionGeometry() (for the Settings walk),
+// with its chips drawn as PillButtons in the application palette: a card fill,
+// a palette hairline, the chosen one on an accent edge. ButtonGroup stays as it
 // is for the shell's panels.
 Row {
   id: root
 
+  AppPalette { id: palette }
+
   property var options: []
   property string value: ""
-  property color foreground: Local.Palette.foreground
-  property color background: Local.Palette.card
-  property color accent: Local.Palette.accent
-  property string fontFamily: Local.Palette.fontFamily
+  property color foreground: palette.foreground
+  property color background: palette.card
+  property color accent: palette.accent
+  property string fontFamily: palette.fontFamily
   property real fontSize: Style.font.caption
   property bool focusable: true
 
@@ -107,7 +108,7 @@ Row {
     id: optionRepeater
     model: root.options
 
-    delegate: Local.PillButton {
+    delegate: PillButton {
       required property var modelData
       required property int index
       text: root.optionLabel(modelData)

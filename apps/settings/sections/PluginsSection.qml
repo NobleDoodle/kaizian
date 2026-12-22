@@ -32,15 +32,15 @@ Ui.SectionBody {
   property var checking: ({})
   // Seeded from the last sweep's cache, so leaving the page and coming back
   // shows what was already learned instead of an empty list.
-  property var behind: (app.state.pluginUpdates && app.state.pluginUpdates.results) || ({})
+  property var behind: (app.stateDoc.pluginUpdates && app.stateDoc.pluginUpdates.results) || ({})
   // What the incoming commits say, keyed by plugin id — the sweep read them
   // off the same FETCH_HEAD it counted, so a row can say what an update is
   // before it is taken.
-  property var changes: (app.state.pluginUpdates && app.state.pluginUpdates.changes) || ({})
+  property var changes: (app.stateDoc.pluginUpdates && app.stateDoc.pluginUpdates.changes) || ({})
   // And what upstream is calling itself at that commit, off the same read: the
   // version the Update button would actually install.
-  property var upstream: (app.state.pluginUpdates && app.state.pluginUpdates.versions) || ({})
-  property double checkedAt: (app.state.pluginUpdates && app.state.pluginUpdates.checkedAt) || 0
+  property var upstream: (app.stateDoc.pluginUpdates && app.stateDoc.pluginUpdates.versions) || ({})
+  property double checkedAt: (app.stateDoc.pluginUpdates && app.stateDoc.pluginUpdates.checkedAt) || 0
   property bool checked: checkedAt > 0
 
   // Adding and removing hand off to a terminal flow that outlives
@@ -85,13 +85,13 @@ Ui.SectionBody {
   // its plugins. So the page does not own the work; it watches the cache the
   // work reports into, and picks up an update already in flight when it is
   // built again.
-  property var updating: (app.state.pluginUpdates && app.state.pluginUpdates.running) || ({})
-  property var updateResult: (app.state.pluginUpdates && app.state.pluginUpdates.last) || ({})
+  property var updating: (app.stateDoc.pluginUpdates && app.stateDoc.pluginUpdates.running) || ({})
+  property var updateResult: (app.stateDoc.pluginUpdates && app.stateDoc.pluginUpdates.last) || ({})
   // Adding one is the same work in the same cache: a clone lands in the
   // directory the shell watches, so this window goes down and comes back
   // with the answer. There is one at a time and no id to key it by.
-  property var adding: (app.state.pluginUpdates && app.state.pluginUpdates.adding) || null
-  property var addResult: (app.state.pluginUpdates && app.state.pluginUpdates.lastAdd) || null
+  property var adding: (app.stateDoc.pluginUpdates && app.stateDoc.pluginUpdates.adding) || null
+  property var addResult: (app.stateDoc.pluginUpdates && app.stateDoc.pluginUpdates.lastAdd) || null
 
   readonly property bool addingNow: adding !== null && adding !== undefined
 
@@ -503,7 +503,7 @@ Ui.SectionBody {
       Row {
         spacing: Style.space(10)
 
-        Ui.PillButton {
+        PillButton {
           id: addButton
           text: "Add plugin"
           enabled: urlField.error === "" && !page.working

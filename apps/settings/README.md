@@ -26,25 +26,22 @@ feed and the online plugin catalog are gone.
 
 ## Lockscreen
 
-The Lockscreen page sets Kaizian's lock screen (the Lockscreen Settings plugin,
-`org.kaizian.lockscreen`): the design, favorites and rotation, the unlock
-animation, clock, wallpaper blur and dim, size, motion and language, the
-password field, screen blanking and power buttons, fingerprint, face and
-security-key behavior, the boot screen, and the explorer itself. It opens the
-explorer for the parts that are drawn: browsing designs with live previews, the
-visual designer, the code editor and boot screen designs. The lock screen keeps
-its settings on its own `shell.json` entry, so the page and the explorer always
-agree.
+The Lockscreen pages are where Kaizian's lock screen (the `org.kaizian.lockscreen`
+plugin) is set: the design, favorites and rotation, the unlock animation, clock,
+wallpaper blur and dim, size and motion, clips and the unlock clip, the password
+field, screen blanking and power buttons, fingerprint and security-key sign-in, the
+boot screen, and how Lockscreen Settings opens. Lockscreen Settings, the lock
+screen's own window, is for the parts that are drawn: browsing designs with live
+previews, the visual designer, the code editor and boot screen designs. The lock
+screen keeps its settings on its own `shell.json` entry, so both always agree.
 
 ## Everything in the menu
 
-The sections below follow the sidebar, top to bottom. Click a screenshot for
-the full size.
+The sections below follow the sidebar, top to bottom.
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="preview.png"><img src="preview.png" alt="Overview page"></a><br>
 <b>Overview</b><br>
 Opens on what needs you: a partition filling up, a peripheral about to run
 out of battery. The switches you reach for daily — night light, do not
@@ -239,10 +236,12 @@ way into the rest of each file for anything the page does not cover.
 Your config files are never parsed and rewritten, since that is how a settings
 app eats someone's setup. Instead:
 
-- **Hyprland settings** are applied live with `hyprctl eval` and written to a
-  file of its own, `~/.config/hypr/kaizian-settings.lua`, loaded last from a single
-  `require` line appended to your `hyprland.lua`. Your own files keep saying
-  exactly what you wrote.
+- **Hyprland settings** are applied live with `hyprctl eval` and written where your
+  own files set them: the value is changed on that line, comment and all, and a
+  setting none of your files has goes into a marked block at the end of `input.lua`
+  or `looknfeel.lua`. Window rules, devices and displays go to a file of Settings'
+  own, `~/.config/hypr/kaizian-settings.lua`, loaded by one `require` line in your
+  `hyprland.lua`.
 - **Keybindings** live in a marked block in `bindings.lua`. Everything outside
   the markers is copied through untouched.
 - **Everything else**, meaning Herdr, tmux and Neovim, is edited one value at a
@@ -250,8 +249,10 @@ app eats someone's setup. Instead:
 
 Overview, Storage and Processes write nothing at all. They report, and where
 there is something to *do* they hand off to the command that owns it — the same
-`kaizian-toggle-nightlight` the bar uses, `udisksctl` for a mount, `snapper` for
-a snapshot. That is why those pages cannot disagree with the bar.
+`kaizian-toggle-nightlight` the bar uses, `udisksctl` for a mount, `kaizian-snapshot`
+for a snapshot. Wi-Fi, the default output and moving bar widgets go through
+`kaizian-network-wifi`, `kaizian-audio-output-set-default` and `kaizian-bar` the
+same way. That is why those pages cannot disagree with the bar.
 
 Before the first write to any file you could have written yourself, a copy is
 kept beside it as `<file>.kaizian-settings.bak`. Every write is checked in the

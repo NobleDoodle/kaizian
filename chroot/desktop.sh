@@ -80,7 +80,7 @@ desktop_tree() {
             [[ -e $e ]] || continue
             rsync -a --delete --no-owner --no-group \
                 --exclude='/themes/*/backgrounds' --exclude='/default/agents/skills/kaizian*' \
-                --exclude='/*/backgrounds' --exclude='/agents/skills/kaizian*' \
+                --exclude='/*/backgrounds' \
                 "$e" "$KAIZIAN/"
         done
     else

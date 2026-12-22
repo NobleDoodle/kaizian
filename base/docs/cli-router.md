@@ -112,7 +112,7 @@ examples, aliases, `filename_route`, and `routes` (the union of everything
 that resolves to the binary). Per-command JSON comes from `kaizian <route>
 --help --json`.
 
-`kaizian commands --check` is the metadata lint, run by `test/cli`. It stays scoped to `KAIZIAN_BIN_DIR` rather than the fallback system directory, so compiled binaries packaged into `/usr/bin` do not fail checkout checks and conflicts against packaged-only binaries are outside its scope. It fails on:
+`kaizian commands --check` is the metadata lint, run by `tests/commands-metadata.sh`. It stays scoped to `KAIZIAN_BIN_DIR` rather than the fallback system directory, so compiled binaries packaged into `/usr/bin` do not fail checkout checks and conflicts against packaged-only binaries are outside its scope. It fails on:
 
 - route collisions between binaries
 - a missing explicit `# kaizian:summary=` — a plain-comment fallback renders

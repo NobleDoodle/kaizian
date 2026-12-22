@@ -180,7 +180,7 @@ Item {
         font.pixelSize: Style.font.caption
       }
 
-      Local.PillButton {
+      PillButton {
         anchors.verticalCenter: parent.verticalCenter
         visible: wifiRow.active && !wifiRow.connecting
         text: "Disconnect"
@@ -191,7 +191,7 @@ Item {
         onClicked: wifiRow.disconnectRequested()
       }
 
-      Local.PillButton {
+      PillButton {
         anchors.verticalCenter: parent.verticalCenter
         // Under the keyboard cursor as well as under the mouse: the row is
         // reachable both ways, so its actions have to be visible both ways.
@@ -246,8 +246,8 @@ Item {
         font.bold: true
       }
 
-      // The padlock that used to sit beside the name is gone: "Open" is a fact
-      // worth naming, and the absence of a padlock is not.
+      // No padlock beside the name: "Open" is a fact worth naming, and the
+      // absence of a padlock is not.
       Text {
         textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter
@@ -303,7 +303,7 @@ Item {
       }
     }
 
-    Local.PillButton {
+    PillButton {
       id: connectButton
       anchors.verticalCenter: parent.verticalCenter
       text: "Connect"

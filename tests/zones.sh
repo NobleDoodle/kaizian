@@ -48,11 +48,16 @@ echo '{"x":960,"y":540}' >"$T/cursor.json"
 zones() { PATH="$T/bin:/usr/bin:/bin" HYPRLAND_INSTANCE_SIGNATURE="${ZONES_HIS:-}" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T/run" "$REPO/bin/kaizian-zones" "$@"; }
 mkdir -p "$T/run"
 shown() { cat "$T/shell.log" 2>/dev/null; : >"$T/shell.log"; }
-cursor() { echo "{\"x\":$1,\"y\":$2}" >"$T/cursor.json"; }
+# Written whole and moved in place: a watcher reading it mid-write would see half a position.
+cursor() { echo "{\"x\":$1,\"y\":$2}" >"$T/cursor.json.new" && mv "$T/cursor.json.new" "$T/cursor.json"; }
 # Workspace 1 is in Floating mode, as Super + L leaves it; 3 is not.
 mkdir -p "$T/state/kaizian/workspace-layouts"
 echo 'o.workspace_mode({ workspace = "1", mode = "floating" })' >"$T/state/kaizian/workspace-layouts/1.lua"
 dispatched() { cat "$T/dispatch.log" 2>/dev/null; : >"$T/dispatch.log"; }
+# await <what> <condition>: up to 10 s for a background command to get there, so how fast it
+# starts under load decides no check.
+await() { for _ in {1..200}; do eval "$2" && return 0; sleep 0.05; done; echo "      (no $1 after 10 s)"; }
+logged() { [[ $(wc -l <"$T/shell.log" 2>/dev/null || echo 0) -ge $1 ]]; }
 
 # One 1920x1080 monitor with a 36 px bar on top; tiling's gaps and border; a 30 px title bar.
 monitors_single() {
@@ -295,7 +300,10 @@ echo "== The drag by the title bar: the watcher"
 window 400 300 800 500
 cursor 900 540
 zones drag-watch & watcher=$!
-sleep 0.3; cursor 3 500; sleep 0.3; cursor 1916 900; sleep 0.3; cursor 900 540; sleep 0.3
+await "watcher" '[[ -f $T/run/kaizian-zones-drag ]]'
+cursor 3 500; await "left-half preview" 'logged 1'
+cursor 1916 900; await "quarter preview" 'logged 2'
+cursor 900 540; await "hide" 'logged 3'
 is "the watcher left its marker" "yes" "$([[ -f $T/run/kaizian-zones-drag ]] && echo yes)"
 zones drop; wait "$watcher"
 is "the preview followed the cursor: left half, bottom-right quarter, away, and off at the drop" \
@@ -381,19 +389,27 @@ KAIZIAN_HYPRBARS_BUTTON=1499,177,30,30 zones hover 0xabc
 is "the button's rectangle from kaizian-hyprbars goes to the picker" '{"x":1499,"y":177,"width":30,"height":30}' "$(shown | cut -d' ' -f4- | jq -c .button)"
 KAIZIAN_HYPRBARS_BUTTON=nonsense zones hover 0xabc
 is "a rectangle that is not one is left out" "null" "$(shown | cut -d' ' -f4- | jq -c .button)"
-zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xabc; wait "$h"
+# A wait long enough for the cancel to land in it, once the hover has started (the most there is).
+zones settings set hoverDelay 2000
+is "the longest hover wait is taken" "2000" "$(zones settings get hoverDelay)"
+# Each leave or click comes once the hover has written its marker (the window's address in it).
+hovering() { zones hover 0xabc & h=$!; await "hover marker" 'grep -qs 0xabc "$T/run/kaizian-zones-hover"'; }
+hovering; zones hover-end 0xabc; wait "$h"
 is "leaving before the wait is over: no picker" "" "$(shown)"
-zones hover 0xabc & h=$!; sleep 0.05; zones hover-end 0xdef; wait "$h"
+hovering; zones hover-end 0xdef; wait "$h"
 is "another window's leave does not cancel it" "pick" "$(shown | cut -d' ' -f3)"
 # A quick pass: the hover process starts first (kaizian-hyprbars' order) but writes its marker
 # only after the hover-end has come and gone. exec keeps the subshell's start time.
-( sleep 0.4; PATH="$T/bin:/usr/bin:/bin" HYPRLAND_INSTANCE_SIGNATURE="${ZONES_HIS:-}" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T/run" exec "$REPO/bin/kaizian-zones" hover 0xabc ) & h=$!
-sleep 0.1; zones hover-end 0xabc; wait "$h"
+rm -f "$T/left"
+( for _ in {1..500}; do [[ -e $T/left ]] && break; sleep 0.02; done
+  PATH="$T/bin:/usr/bin:/bin" HYPRLAND_INSTANCE_SIGNATURE="${ZONES_HIS:-}" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T/run" exec "$REPO/bin/kaizian-zones" hover 0xabc ) & h=$!
+zones hover-end 0xabc; touch "$T/left"; wait "$h"
 is "a leave that ends before the hover has started its wait still cancels it" "" "$(shown)"
 zones hover 0xabc
 is "a later hover on the same button is not cancelled by that leave" "pick" "$(shown | cut -d' ' -f3)"
-zones hover 0xabc & h=$!; sleep 0.05; zones toggle-maximize >/dev/null; wait "$h"; dispatched >/dev/null
+hovering; zones toggle-maximize >/dev/null; wait "$h"; dispatched >/dev/null
 is "a click on the button cancels it" "" "$(shown)"
+zones settings set hoverDelay 150
 WORKSPACE=3 window 400 300 800 500
 zones hover 0xabc
 is "on a workspace that is not floating: nothing, and no notification" "" "$(shown)"

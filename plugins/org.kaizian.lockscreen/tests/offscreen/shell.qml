@@ -122,6 +122,7 @@ ShellRoot {
       // applied through apply.sh, which asks pkexec (a recorder here).
       shell.report("setBoot", ipc ? [ipc.setBoot("../nope"), ipc.useBoot("theme"), fakeShell.pluginConfig.boot] : null)
       shell.report("customize", ipc ? ipc.customize("poster") : null)
+      shell.report("doctor", ipc ? ipc.doctor() : null)
       shell.report("setFido2Enabled", ipc ? [ipc.setFido2Enabled("maybe"), ipc.setFido2Enabled("off"), JSON.parse(ipc.status()).fido2Enabled] : null)
       shell.report("strings", [service.language, fixtureStrings.language, fixtureStrings.formatLocale,
         fixtureStrings.tr("Locked"), fixtureStrings.tr("󰌾  LOCKED  ·  Esc clears input"), fixtureStrings.tr("Not translated")])
