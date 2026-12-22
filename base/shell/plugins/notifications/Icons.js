@@ -50,7 +50,7 @@ function candidates(row) {
   }
 }
 
-// A one-colour icon to tint with the theme's text colour, known by the
+// A one-color icon to tint with the theme's text color, known by the
 // freedesktop -symbolic name, as an image://icon/ name or a file path.
 function isSymbolic(source) {
   var text = String(source || "").split("?")[0]

@@ -45,7 +45,7 @@ function parseEvent(line) {
 }
 
 // How a failure is shown: "line" for one the status line explains, "terminal"
-// for a reader its platform keeps off until the owner agrees (the terminal
+// for a reader its platform keeps off until the user agrees (the terminal
 // setup explains and asks), and "log" for everything else, which opens what
 // the commands said.
 function failureKind(code) {

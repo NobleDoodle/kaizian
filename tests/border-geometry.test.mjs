@@ -2,15 +2,10 @@
 // Hyprland draws a window border.
 //   node --test tests/border-geometry.test.mjs
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { test } from "node:test"
-import vm from "node:vm"
+import { loadQmlJs } from "./lib/qml-js.mjs"
 
-const source = readFileSync(new URL("../base/shell/Commons/BorderGeometry.js", import.meta.url), "utf8")
-  .replace(/^\.pragma library\s*/m, "")
-const geometry = {}
-vm.createContext(geometry)
-vm.runInContext(source, geometry, { filename: "BorderGeometry.js" })
+const geometry = loadQmlJs(new URL("../base/shell/Commons/BorderGeometry.js", import.meta.url))
 
 // Hyprland's border shader: for an angle in 0-90 degrees the colors run along
 // sin(a) * y/h + (1 - sin(a)) * x/w, mirrored in x, y or both for the others.

@@ -30,12 +30,6 @@ WidgetButton {
   readonly property real opticalCenterErrorY:
     content.y + (glyph.visible ? glyph.paintedCenterY : customIcon.height / 2 + customIcon.centerErrorY) - root.height / 2
   readonly property real glyphPaintedWidth: glyph.visible ? glyph.paintedWidth : 0
-  readonly property real glyphPaintedHeight: glyph.visible ? glyph.paintedHeight : 0
-  readonly property real glyphBaselineY: glyph.visible ? glyph.baselineY : 0
-  readonly property int glyphFontSize: glyph.visible ? glyph.renderedFontSize : 0
-  readonly property real componentPaintedWidth: customIcon.visible ? customIcon.paintedWidth : 0
-  readonly property real componentPaintedHeight: customIcon.visible ? customIcon.paintedHeight : 0
-  readonly property rect componentSourceBounds: customIcon.sourceBounds
 
   labelVisible: false
   hasVisualContent: text !== "" || iconComponent !== null || labelText !== ""

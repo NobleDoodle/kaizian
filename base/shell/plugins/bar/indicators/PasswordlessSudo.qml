@@ -1,52 +1,15 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
-import qs.Commons as Commons
-import qs.Ui
 
-BarIndicator {
+// Passwordless sudo is on (kaizian-sudo-passwordless, which also refreshes
+// this on expiry); a click turns it off.
+PasswordlessIndicator {
   id: root
 
-  property bool granted: false
-  property bool refreshPending: false
-
-  active: granted
+  statusCommand: ["kaizian-sudo-passwordless", "--active"]
   activeText: "󰟵"
   activeTooltipText: I18n.t("bar.disablePasswordlessSudo")
-  useActiveColor: true
-  activeColor: Commons.Color.urgent
-  revealWhenInactive: false
-
-  function refresh() {
-    if (!root.bar) return
-    if (statusProc.running) {
-      root.refreshPending = true
-      return
-    }
-    root.refreshPending = false
-    statusProc.running = true
-  }
-
-  onBarChanged: refresh()
-  Component.onCompleted: refresh()
-
-  // No polling: each probe is a hardened script plus sudo calls that can log.
-  // kaizian-sudo-passwordless refreshes kaizian.indicators on enable, disable
-  // and expiry instead.
-  Connections {
-    target: root.indicatorHost
-    ignoreUnknownSignals: true
-    function onRefreshRequested() { root.refresh() }
-  }
-
-  Process {
-    id: statusProc
-    command: ["kaizian-sudo-passwordless", "--active"]
-    onExited: function(exitCode, exitStatus) {
-      root.granted = exitCode === 0 && exitStatus === 0
-      if (root.refreshPending) Qt.callLater(root.refresh)
-    }
-  }
 
   Process {
     id: disableProc
