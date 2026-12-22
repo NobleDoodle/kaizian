@@ -31,7 +31,7 @@ import "Model.js" as Model
 // marker the bar draws.
 BarWidget {
   id: root
-  moduleName: "jrmmhm.pocket"
+  moduleName: "org.kaizian.pocket"
 
   // ------------------------------------------------------------- settings
 
@@ -585,7 +585,7 @@ BarWidget {
 
   readonly property bool overlayWanted: !!bar && !("barDragSource" in bar)
 
-  readonly property string overlayName: "jrmmhm.pocket.overlay"
+  readonly property string overlayName: "org.kaizian.pocket.overlay"
 
   Component {
     id: overlayComponent

@@ -103,14 +103,14 @@ is "so is another mode" "2 floating" "$rc $(cat "$T/mode")"
 is "no temporary file left" "" "$(find "$dir" "$(dirname "$sj")" "$(dirname "$lj")" -name '.tmp-*')"
 
 echo "== A widget no longer installed"
-jq '.bar.layout.left += [{"id":"someone.gone"}] | .bar.layout.right |= map(if .id == "jrmmhm.pocket" then .members += ["someone.gone"] else . end)' \
+jq '.bar.layout.left += [{"id":"someone.gone"}] | .bar.layout.right |= map(if .id == "org.kaizian.pocket" then .members += ["someone.gone"] else . end)' \
   "$dir/my-desk.json" >"$T/x" && cp "$T/x" "$dir/my-desk.json"
 is "the list names it" '["someone.gone"]' "$(kl saved | jq -c '.[] | select(.id == "my-desk") | .missing')"
 err=$(kl load my-desk 2>&1 >/dev/null); rc=$?
 is "load still exits 0" 0 "$rc"
 is "and says what it left off" "kaizian-layout: not installed, left off the bar: someone.gone" "$err"
 is "it is not on the bar" 0 "$(jq '[.bar.layout[][] | select(.id == "someone.gone")] | length' "$sj")"
-is "nor in a Pocket" '["kaizian.tailscale","kaizian.tray"]' "$(jq -c '.bar.layout.right[] | select(.id == "jrmmhm.pocket") | .members' "$sj")"
+is "nor in a Pocket" '["kaizian.tailscale","kaizian.tray"]' "$(jq -c '.bar.layout.right[] | select(.id == "org.kaizian.pocket") | .members' "$sj")"
 is "the saved file keeps it" 1 "$(jq '[.bar.layout.left[] | select(.id == "someone.gone")] | length' "$dir/my-desk.json")"
 
 echo "== Names"

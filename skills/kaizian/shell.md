@@ -85,9 +85,9 @@ setting `idle.lock` to `600`.
 - The bar is **Buoybar** (`io.github.nobledoodle.buoybar`), a floating bar; `kaizian bar ...`
   edits its layout like the stock bar's. `kaizian bar reset` goes back to Kaizian's built-in
   bar, not Kaizian's; Kaizian's layout is in the Kaizian repository's `chroot/defaults.sh`.
-- **Pocket** (`jrmmhm.pocket`) is the bar's one drawer: the widgets in its `members` stay
+- **Pocket** (`org.kaizian.pocket`) is the bar's one drawer: the widgets in its `members` stay
   hidden until the pointer is on it. Tuck a widget away by dragging it onto Pocket, or with
-  `kaizian bar set jrmmhm.pocket members '["kaizian.tray","kaizian.tailscale"]' --json`.
+  `kaizian bar set org.kaizian.pocket members '["kaizian.tray","kaizian.tailscale"]' --json`.
   The tray has no chevron drawer here: every tray icon shows in the tray, and the tray sits
   in Pocket. Hide one icon with `kaizian bar set kaizian.tray hidden '["<item id>"]' --json`.
 - **Settings** is an application, not a bar widget: `kaizian-settings` opens it,

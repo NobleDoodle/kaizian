@@ -2,7 +2,7 @@
 
 # ----------------------------------------------------------------- pocket
 #
-# The pocket (jrmmhm.pocket) is the bar's drawer: the widgets it holds sit
+# The pocket (org.kaizian.pocket) is the bar's drawer: the widgets it holds sit
 # behind one mark and slide out while the pointer is on it. What it holds is
 # its own `members` list, on its own layout entry in shell.json; the shell
 # hands the entry to the running pocket as soon as the file changes. The
@@ -14,7 +14,7 @@
 # hides on its own entry. The page shows those icons too, named for what they
 # are to the user: icons applications put on the bar.
 
-POCKET_ID="jrmmhm.pocket"
+POCKET_ID="org.kaizian.pocket"
 POCKET_ICONS_ID="kaizian.tray"
 
 # A layout entry is an id or an object with one; a list setting is an array of

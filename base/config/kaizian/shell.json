@@ -52,7 +52,7 @@
           "id": "kaizian.tray"
         },
         {
-          "id": "jrmmhm.pocket",
+          "id": "org.kaizian.pocket",
           "members": [
             "kaizian.tailscale",
             "kaizian.tray"

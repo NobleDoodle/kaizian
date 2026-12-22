@@ -2,7 +2,7 @@
 
 A drawer for the bar: the widgets you rarely use hide behind one mark and come back while the
 pointer is on it. They stay real bar widgets, enabled and in their own slots, and only their
-display folds away. Kaizian ships it as its tray's drawer (`jrmmhm.pocket`).
+display folds away. Kaizian ships it as its tray's drawer (`org.kaizian.pocket`).
 
 ## Putting widgets in and taking them out
 
@@ -25,7 +25,7 @@ display folds away. Kaizian ships it as its tray's drawer (`jrmmhm.pocket`).
 
 ## Settings
 
-Pocket's entry in `~/.config/kaizian/shell.json` (also `kaizian bar set jrmmhm.pocket <key> <value>`):
+Pocket's entry in `~/.config/kaizian/shell.json` (also `kaizian bar set org.kaizian.pocket <key> <value>`):
 
 | Setting | Default | What it does |
 | :--- | :--- | :--- |

@@ -93,7 +93,7 @@ Herdr, LocalSend, btop, the screensaver and the web apps are here.
 | Settings | One window for the desktop's settings, an app of its own (`kaizian-settings [page]`, e.g. `kaizian-settings displays`) | `/usr/share/kaizian/settings`; writes `~/.config/kaizian/omacontrol.json`, your hypr files and `~/.config/hypr/omacontrol.lua` |
 | Lockscreen Settings | The lock screen (plugin `org.kaizian.lockscreen`, a clone of `kaizian.lock`), Poster design by default | `kaizian-shell lock <call>`, `kaizian-shell lock status` |
 | Buoybar | The bar (`io.github.nobledoodle.buoybar`); `kaizian bar ...` edits its layout as usual | `shell.json` `bar` |
-| Pocket | The only drawer on the bar (`jrmmhm.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
+| Pocket | The only drawer on the bar (`org.kaizian.pocket`): hides its `members` until hovered. The tray has no chevron drawer of its own here | Pocket's `members` in `shell.json` |
 | kaizian-runner | Super+Space opens it, a tap of Super the Kaizian menu; `kaizian menu keys swap` switches them (`org.kaizian.runner`) | `~/.config/kaizian/defaults/super-key`; keys of your own in `~/.config/hypr/kaizian-runner.lua` |
 | Workspaces (`kaizian.msn-ctrl`), Theme Sync, LocalSend | Mission control, app theming (browsers, GTK, Qt...), LocalSend | plugins in `~/.config/kaizian/plugins/` |
 | Welcome | The first-login walk through the default apps (browser, file manager, terminal, shell, editor, media player, image viewer, agent, dictation): `kaizian-welcome` | `/usr/share/kaizian/welcome` |
