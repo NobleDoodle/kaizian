@@ -14,10 +14,11 @@ is() { # <what> <expected> <actual>
 LUA=$(command -v lua lua5.4 lua5.5 2>/dev/null | head -n1)
 [[ -n $LUA ]] || { echo "skip  desktop commands (no lua)"; exit 0; }
 
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -t kz-cmd-desktop.XXXXXX); trap 'rm -rf "$work"' EXIT
 stubs=$work/bin
 mkdir -p "$stubs" "$work/home"
-export HOME=$work/home XDG_STATE_HOME=$work/home/.local/state XDG_CONFIG_HOME=$work/home/.config
+export HOME=$work/home XDG_STATE_HOME=$work/home/.local/state XDG_CONFIG_HOME=$work/home/.config \
+  XDG_DATA_HOME=$work/home/.local/share XDG_CACHE_HOME=$work/home/.cache
 export KAIZIAN_PATH=$REPO/base CALLS=$work/calls HYPR_LOG=$work/hypr.log LUA PWNED=$work/pwned
 export HYPRLAND_INSTANCE_SIGNATURE=test
 
@@ -95,7 +96,8 @@ cat >"$stubs/pkexec" <<'SH'
 echo "pkexec $*" >>"$CALLS"
 [[ -n ${PRIV_DRY:-} ]] || "$@"
 SH
-for quiet in kaizian-restart-shell kaizian-osd notify-send kaizian-notification-send kaizian-launch-webapp sleep; do
+for quiet in kaizian-restart-shell kaizian-osd notify-send kaizian-notification-send kaizian-launch-webapp sleep \
+  update-desktop-database gtk-update-icon-cache; do
   printf '#!/bin/bash\necho "%s $*" >>"$CALLS"\n' "$quiet" >"$stubs/$quiet"
 done
 chmod +x "$stubs"/*
@@ -442,14 +444,28 @@ mkdir -p "$work/rollcall"
 is "rollcall: the report's platform is the architecture" "$(uname -m)" \
   "$(KAIZIAN_ROLLCALL_ROOT=$work/rollcall kaizian-rollcall --json battery 2>/dev/null | jq -r .platform)"
 
-# ---- Web apps: removal takes Kaizian's web app launchers and their icons, nothing else.
+# ---- Web apps: removal takes webapp-install's launchers and the icon it copied, in any format.
 wa=$work/wa
-mkdir -p "$wa/apps" "$wa/home/.local/share/icons/hicolor/256x256/apps"
-printf '[Desktop Entry]\nName=Mail\nExec=kaizian-launch-webapp "https://mail.example"\n' >"$wa/apps/Mail.desktop"
-printf '[Desktop Entry]\nName=Editor\nExec=editor %%F\n' >"$wa/apps/Editor.desktop"
-: >"$wa/home/.local/share/icons/hicolor/256x256/apps/mail.png"
-HOME=$wa/home kaizian-webapp-remove-all "$wa/apps" >/dev/null 2>&1
-is "webapp remove all: the web app and its icon go, the other app stays" "Editor.desktop" "$(ls "$wa/apps"; ls "$wa/home/.local/share/icons/hicolor/256x256/apps")"
+waapps=$wa/.local/share/applications waicons=$wa/.local/share/icons/hicolor/256x256/apps
+webapp() { # <name> <Icon= value>: a launcher as kaizian-webapp-install writes it
+  printf '[Desktop Entry]\nName=%s\nExec=kaizian-launch-webapp "https://%s.example"\nIcon=%s\n' "$1" "$1" "$2" >"$waapps/$1.desktop"
+}
+reset_webapps() {
+  rm -rf "$wa"; mkdir -p "$waapps" "$waicons"
+  webapp Mail mail; : >"$waicons/mail.svg"
+  webapp Chat chat; : >"$waicons/chat.png"
+  webapp Discord Discord; : >"$waicons/discord.png"
+  printf '[Desktop Entry]\nName=Editor\nExec=editor %%F\n' >"$waapps/Editor.desktop"
+}
+left() { local f out=(); for f in "$waapps"/* "$waicons"/*; do [[ -e $f ]] && out+=("${f##*/}"); done; echo "${out[*]}"; }
+reset_webapps
+HOME=$wa KAIZIAN_REMOVE_NOTIFY=false kaizian-webapp-remove Mail >/dev/null 2>&1
+is "webapp remove: the launcher and its copied icon, an .svg too" "Chat.desktop Discord.desktop Editor.desktop chat.png discord.png" \
+  "$(left)"
+reset_webapps
+HOME=$wa kaizian-webapp-remove-all >/dev/null 2>&1
+is "webapp remove all: every web app goes, with the icons copied for them; a bundled icon's name and other apps stay" \
+  "Editor.desktop discord.png" "$(left)"
 
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"

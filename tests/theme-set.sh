@@ -10,7 +10,7 @@ is() { # <what> <expected> <actual>
   if [[ $2 == "$3" ]]; then echo "ok    $1"
   else echo "FAIL  $1" >&2; printf '      expected: %q\n      got:      %q\n' "$2" "$3" >&2; failures=$((failures + 1)); fi
 }
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -t kz-cmd-desktop.XXXXXX); trap 'rm -rf "$work"' EXIT
 
 # The tree: Kaizian's own commands and templates, and one test theme.
 tree=$work/kaizian
@@ -27,7 +27,10 @@ stubs=$work/bin
 mkdir -p "$stubs" "$work/home" "$work/run"
 export HOME=$work/home XDG_RUNTIME_DIR=$work/run KAIZIAN_PATH=$tree CALLS=$work/calls \
   KAIZIAN_PACKAGED_THEMES_PATH=$work/none KAIZIAN_THEME_WAIT=1
-unset XDG_STATE_HOME XDG_CONFIG_HOME KAIZIAN_THEME_HEADLESS KAIZIAN_THEME_OFFLINE KAIZIAN_THEME_SKIP_BACKGROUND
+# Every XDG folder inside the scratch HOME: some commands put files in XDG_DATA_HOME.
+export XDG_STATE_HOME=$HOME/.local/state XDG_CONFIG_HOME=$HOME/.config XDG_DATA_HOME=$HOME/.local/share \
+  XDG_CACHE_HOME=$HOME/.cache
+unset KAIZIAN_THEME_HEADLESS KAIZIAN_THEME_OFFLINE KAIZIAN_THEME_SKIP_BACKGROUND
 
 # The shell answers ok, and ready to a status; every call is logged.
 cat >"$stubs/kaizian-shell" <<'SH'
@@ -97,6 +100,21 @@ is "boot marker: names the session" one "$(cat "$marker")"
 KAIZIAN_SESSION_ID=two kaizian-theme-bg-boot-intro
 is "boot marker: a new session replaces it" two "$(cat "$marker")"
 is "boot marker: takes no arguments" 1 "$(kaizian-theme-bg-boot-intro --resolve-only x 2>/dev/null; echo $?)"
+
+# ---- App icons: the set's icons are drawn and linked; a user's own icon stays.
+mkdir -p "$tree/icons/test-set"
+printf '<svg/>' >"$tree/icons/test-set/files.svg"
+printf '<svg/>' >"$tree/icons/test-set/mail.svg"
+printf '#!/bin/bash\necho test-set\n' >"$stubs/kaizian-icons-current"; chmod +x "$stubs/kaizian-icons-current"
+links=$HOME/.local/share/icons/hicolor/scalable/apps
+mkdir -p "$links"; printf '<svg/>' >"$links/mail.svg"
+"$REPO/base/bin/kaizian-theme-set-icons" >/dev/null 2>&1
+is "icons: the set's icon is linked" "$state/icons/files.svg" "$(readlink "$links/files.svg")"
+is "icons: a user's own icon stays" no "$([[ -L $links/mail.svg ]] && echo yes || echo no)"
+rm "$tree/icons/test-set/files.svg"
+"$REPO/base/bin/kaizian-theme-set-icons" >/dev/null 2>&1
+is "icons: one the set no longer draws goes, link and all" "no no" \
+  "$([[ -e $state/icons/files.svg ]] && echo yes || echo no) $([[ -L $links/files.svg ]] && echo yes || echo no)"
 
 if (( failures )); then echo "$failures failure(s)" >&2; exit 1; fi
 echo "all ok"
