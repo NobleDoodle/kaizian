@@ -359,21 +359,18 @@ setting_reset() {
   # Everything this window has a hand in, each by its own way back. The
   # per-device overrides go through the same door as the rest rather than
   # being cleared behind their backs.
+  # Each in a subshell of its own: one that cannot be put back (die exits) stops
+  # none of the others, and is named at the end.
   if [[ $key == --all ]]; then
-    local k
+    local k failed=""
     while read -r k; do
       [[ -n $k ]] || continue
-      setting_reset "$k"
-    done < <(jq -r '(.written // {}) | keys[]' <<<"$(read_store)")
-    while read -r k; do
-      [[ -n $k ]] || continue
-      setting_reset "$k"
-    done < <(devices_changed | jq -r '.[]')
-    while read -r k; do
-      [[ -n $k ]] || continue
-      setting_reset "$k"
-    done < <(extras_changed | jq -r '.[]')
-    hypr_reset --all
+      ( setting_reset "$k" ) || failed+=" $k"
+    done < <(jq -r '(.written // {}) | keys[]' <<<"$(read_store)"
+             devices_changed | jq -r '.[]'
+             extras_changed | jq -r '.[]')
+    ( hypr_reset --all ) || failed+=" Hyprland"
+    [[ -z $failed ]] || die "could not put back:$failed"
     return
   fi
 

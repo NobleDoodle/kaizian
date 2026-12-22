@@ -569,6 +569,15 @@ om reset border-size >/dev/null 2>&1; om reset follow-mouse >/dev/null 2>&1
 is "reset: both files exactly as they were" "same same" \
   "$(cmp -s "$hd/looknfeel.lua" "$T/looknfeel.orig" && echo same) $(cmp -s "$hd/input.lua" "$T/input.orig" && echo same)"
 is "and nothing marked changed" "[]" "$(om state hyprChanged | jq -c '[.hyprChanged[] | select(. == "gaps-in" or . == "border-size" or . == "follow-mouse")]')"
+# One setting that cannot be put back (Alt-Tab's, with Workspaces off the bar) stops neither the rest nor the
+# Hyprland keys; reset --all says which, and fails.
+st="$T/home/.config/kaizian/omacontrol.json"
+jq '.written["alttab-scratchpads"] = "false"' "$st" >"$st.new" && mv "$st.new" "$st"
+om set border-size 4 >/dev/null 2>&1; om set gaps-in 8 >/dev/null 2>&1
+err=$(om reset --all 2>&1 >/dev/null); rc=$?
+is "reset everything past one that fails: their files as they were, the failure named" "same same 1 yes" \
+  "$(cmp -s "$hd/looknfeel.lua" "$T/looknfeel.orig" && echo same) $(cmp -s "$hd/input.lua" "$T/input.orig" && echo same) $rc $([[ $err == *"could not put back: alttab-scratchpads" ]] && echo yes)"
+jq 'del(.written["alttab-scratchpads"])' "$st" >"$st.new" && mv "$st.new" "$st"
 stub hyprctl 'exit 1'; rm -f "$T/hypr-calls"
 
 echo "== Reverse workspace swipe"
