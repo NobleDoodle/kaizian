@@ -7,6 +7,8 @@
 #       --run ID   the packages a CI run built (.github/workflows/packages.yml, its "debs"
 #                  artifact) instead of the build host's out/debs. Give the same run to all three
 #                  steps: each moves exactly the packages that run's manifest names.
+#       --retire   test stable: also remove from stable what Kaizian no longer builds
+#                  (debs/promote.sh; dev and test lose those at every promotion)
 #
 # Where things are comes from ~/.config/kaizian/publish.env (or KAIZIAN_PUBLISH_CONF):
 #   PKG_DIR      the kaizian-pkg checkout here; its apt/ folder is the archive
@@ -50,18 +52,19 @@ fi
 # ---- here --------------------------------------------------------------------------------
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-run=""
+run="" retire=""
 args=()
 while (($#)); do
     case $1 in
         --run) run=${2:?--run needs a CI run id}; shift 2 ;;
+        --retire) retire=--retire; shift ;;
         -*) die "unknown option $1" ;;
         *) args+=("$1"); shift ;;
     esac
 done
 set -- "${args[@]}"
 [[ -z $run || $run =~ ^[0-9]+$ ]] || die "--run takes the run's number"
-(($# == 2)) || die "usage: publish.sh [--run ID] build dev | dev test | test stable"
+(($# == 2)) || die "usage: publish.sh [--run ID] [--retire] build dev | dev test | test stable"
 from=$1 to=${2/#main/stable}
 case "$from $to" in "build dev"|"dev test"|"test stable") ;; *) die "only build -> dev, dev -> test and test -> stable are allowed" ;; esac
 CONF=${KAIZIAN_PUBLISH_CONF:-$HOME/.config/kaizian/publish.env}
@@ -121,7 +124,7 @@ mkdir "$work/apt"
 [[ ! -d $PKG_DIR/apt ]] || cp -a "$PKG_DIR/apt/." "$work/apt/"
 build "mkdir -p out/publish/apt"
 sync "$work/apt/" "$there"
-build "KAIZIAN_REPO=\$PWD/out/publish/apt debs/promote.sh $from $to $manifest"
+build "KAIZIAN_REPO=\$PWD/out/publish/apt debs/promote.sh $from $to $manifest $retire"
 sync "$there" "$work/apt/"
 
 echo "== signing on the key's host"

@@ -7,6 +7,11 @@
 #   debs/promote.sh test stable          trixie-kaizian-test -> trixie-kaizian-stable ("main" works too)
 #       --manifest FILE   which package=version set moves (default out/debs/ABI.env, with the
 #                         SHA256SUMS beside it)
+#       --retire          into stable: also remove what Kaizian no longer builds
+#
+# A package Kaizian no longer builds (in none of debs/own.list, debs/extras.list and the pinned
+# ones of debs/build.sh) leaves dev and test at their next promotion, so apt stops offering it;
+# stable keeps it, with a warning, until a promotion with --retire.
 #
 # The archive is a local reprepro tree in out/repo (KAIZIAN_REPO changes it). The change is
 # made on a copy, every package must install from the target suite, and only then does the
@@ -47,12 +52,26 @@ if [[ ${1:-} == --inside ]]; then
     done | sort)
     [[ $(cut -d' ' -f2,3 <<<"$want" | tr ' ' = | sort) == $(printf '%s\n' "${pkgs[@]}" | sort) ]] || die "ABI.env and the packages beside it disagree"
     holds() { [[ -z $(comm -23 <(echo "$want") <(sums "$1")) ]]; }
+    ours=$(tr ' ' '\n' <<<"$KAIZIAN_PACKAGES" | sed '/^$/d' | sort -u)
+    [[ -n $ours ]] || die "no list of the packages Kaizian builds"
+    unknown=$(printf '%s\n' "${pkgs[@]%%=*}" | sort -u | comm -23 - <(echo "$ours"))
+    [[ -z $unknown ]] || die "the manifest names packages Kaizian no longer builds: $(echo $unknown)"
 
     if [[ $from == build ]]; then
         rp includedeb "trixie-kaizian-$to" /manifest/*.deb
     else
         holds "$from" || die "trixie-kaizian-$from does not hold exactly these builds"
         rp copy "trixie-kaizian-$to" "trixie-kaizian-$from" "${pkgs[@]%%=*}"
+    fi
+    # Packages Kaizian no longer builds: retired from dev and test, from stable on --retire.
+    mapfile -t strays < <(rp list "trixie-kaizian-$to" | awk '{ print $2 }' | sort -u | comm -23 - <(echo "$ours"))
+    if ((${#strays[@]})); then
+        if [[ $to != stable || $RETIRE == 1 ]]; then
+            rp remove "trixie-kaizian-$to" "${strays[@]}"
+            echo "== retired from trixie-kaizian-$to: ${strays[*]}"
+        else
+            echo "promote.sh: trixie-kaizian-stable still holds what Kaizian no longer builds: ${strays[*]} (promote with --retire to remove them)" >&2
+        fi
     fi
     # The same bytes: what the target index promises, and what is in the pool.
     holds "$to" || die "trixie-kaizian-$to does not hold exactly these builds afterwards"
@@ -86,19 +105,21 @@ fi
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 . "$ROOT/debs/versions.env"
+REPO=$ROOT
 # shellcheck source=lib.sh
 . "$ROOT/debs/lib.sh"
 ARCHIVE=${KAIZIAN_REPO:-$ROOT/out/repo}
 manifest=$ROOT/out/debs/ABI.env
-args=()
+args=() retire=0
 while (($#)); do
     case $1 in
         --manifest) manifest=${2:?--manifest needs a file}; shift 2 ;;
+        --retire) retire=1; shift ;;
         -*) die "unknown option $1" ;;
         *) args+=("$1"); shift ;;
     esac
 done
-((${#args[@]} == 2)) || die "usage: promote.sh <build|dev|test> <dev|test|stable> [--manifest out/debs/ABI.env]"
+((${#args[@]} == 2)) || die "usage: promote.sh <build|dev|test> <dev|test|stable> [--manifest out/debs/ABI.env] [--retire]"
 from=${args[0]} to=${args[1]/#main/stable}
 case "$from $to" in
     "build dev"|"dev test"|"test stable") ;;
@@ -122,7 +143,8 @@ fi
 trap '"${podman[@]}" run --rm -v "${next%/*}":/w "$DEBIAN_IMAGE" rm -rf "/w/${next##*/}" >/dev/null 2>&1 || rm -rf "$next"' EXIT
 "${podman[@]}" run --rm --network host --memory=2g --memory-swap=2g \
     -v "$next":/repo:Z -v "$(realpath "$(dirname "$manifest")")":/manifest:ro -v "$ROOT/debs":/debs:ro \
-    -e OWNER="$(container_owner)" "$DEBIAN_IMAGE" bash /debs/promote.sh --inside "$from" "$to"
+    -e OWNER="$(container_owner)" -e RETIRE="$retire" -e KAIZIAN_PACKAGES="${KAIZIAN_PACKAGES:-$(built_packages | paste -sd' ')}" \
+    "$DEBIAN_IMAGE" bash /debs/promote.sh --inside "$from" "$to"
 [[ ! -d $ARCHIVE ]] || mv "$ARCHIVE" "$old"
 mv "$next" "$ARCHIVE"
 rm -rf "$old"

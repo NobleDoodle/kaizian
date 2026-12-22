@@ -31,6 +31,14 @@ privileged_engine() {
 # branch the build ran from, so a rebuild of an unchanged package is the same file, which
 # the archive already holds (debs/promote.sh refuses a version whose bytes changed).
 
+# built_packages -> the names of every package Kaizian builds, one per line: its own
+# (debs/own.list), the pinned ones of debs/build.sh, and the extras (debs/extras.list).
+built_packages() {
+    sed 's/#.*//' "$REPO/debs/own.list" | awk 'NF { print $1 }'
+    printf '%s\n' kaizian-hyprbars kaizian-quickshell kaizian-archive-keyring
+    awk '!/^#/ && NF { print $2 }' "$REPO/debs/extras.list"
+}
+
 # stamp_of <git log arguments> -> "<YYYYMMDDhhmmss>.<shortsha> <epoch> <commit>" of the last
 # commit git log picks (UTC). The time keeps two builds of one day in order: by the hash alone
 # a later one could sort lower, and apt would never offer it.
