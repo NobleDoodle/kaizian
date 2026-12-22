@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # kaizian:summary=Launch the default coding agent in a terminal
-# kaizian:args=[--inline] [--pick] [--local-model <recipe>] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai>] [--session <id>|--continue] [--app-id=<app-id>]
+# kaizian:args=[--inline] [--pick] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai>] [--session <id>|--continue] [--app-id=<app-id>]
 # kaizian:examples=kaizian agent | kaizian agent --inline | kaizian agent --agent codex | kaizian agent --provider fireworks
 
 # Kaizian: AI turned off.
@@ -13,8 +13,6 @@ fi
 inline=false
 pick=false
 check_only=false
-use_local=false
-local_model=""
 agent_override=""
 provider=""
 session=""
@@ -39,11 +37,6 @@ while (($#)); do
     --check)
       check_only=true
       shift
-      ;;
-    --local-model)
-      use_local=true
-      local_model=${2:?--local-model needs a recipe id}
-      shift 2
       ;;
     --agent)
       agent_override=${2:?--agent needs an agent id}
@@ -105,25 +98,6 @@ fi
 # (Fireworks, OpenRouter, and the agents panel's More list) in OpenCode, where
 # the panel's sign-in saves its key.
 [[ -n $provider ]] && agent=opencode
-
-# A default of "local" is the local model. It opens in pi, as --local-model
-# does whatever the default agent is: the agents panel launches a model
-# whether or not a default was chosen. An agent asked for by name is opened
-# as asked.
-if [[ $agent == "local" ]]; then
-  use_local=true
-  agent=pi
-  # The model the default pins, unless it's since been removed from this
-  # machine; a paired machine's is that machine's to answer for.
-  pinned=$(cat "$HOME/.config/kaizian/defaults/local-model" 2>/dev/null)
-  if [[ -z $local_model && -n $pinned ]]; then
-    if [[ $pinned == */* ]] || kaizian-models status --json 2>/dev/null | jq -e --arg recipe "$pinned" '.models[$recipe]' >/dev/null; then
-      local_model=$pinned
-    fi
-  fi
-elif [[ $use_local == "true" ]]; then
-  agent=pi
-fi
 
 # Kaizian ships without a default, so there is nothing to launch until one is
 # picked. --pick offers the choice instead of the error, which is what the
@@ -344,35 +318,6 @@ fi
 
 if [[ $check_only == "true" ]]; then
   exit 0
-fi
-
-# A model that is set up but not running, as one opened from its launcher may
-# be, is started first, in the terminal the agent will have: loading takes a
-# minute or so, and shows that it does. So
-# a launch from outside a terminal reruns itself inside one. A model on a
-# paired machine is that machine's to start.
-if [[ $use_local == "true" && $local_model != */* ]]; then
-  local_state=$(kaizian-models status --json 2>/dev/null | jq -r --arg recipe "$local_model" '
-    (if $recipe == "" then .last // "" else $recipe end) as $recipe
-    | .models[$recipe] // empty | "\(.unit)/\(.sub_state)"' 2>/dev/null)
-  if [[ -n $local_state && $local_state != "active/running" ]]; then
-    if [[ $inline == "true" ]]; then
-      kaizian-models start ${local_model:+"$local_model"} || exit 1
-    else
-      exec kaizian-launch-tui --app-id="$app_id" kaizian-agent --inline "${launch_args[@]}"
-    fi
-  fi
-fi
-
-# A local model points pi at the model `kaizian models use` runs, through a
-# launch-time overlay Kaizian owns, never by editing pi's own config.
-if [[ $use_local == "true" ]]; then
-  mapfile -t overlay < <(kaizian-models overlay pi ${local_model:+"$local_model"})
-  if (( ${#overlay[@]} != 3 )); then
-    kaizian-notification-send -u critical "$(kaizian-i18n agents.localMissing)" "$(kaizian-i18n agents.localMissingBody)"
-    exit 1
-  fi
-  command+=(--extension "${overlay[0]}" --provider "${overlay[1]}" --model "${overlay[2]}")
 fi
 
 # --provider starts the session on one of the provider's models, passed at

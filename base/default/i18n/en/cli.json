@@ -26,8 +26,6 @@
   "agents.newSessionsUse": "New %1 sessions now use %2",
   "agents.noAccountNamed": "No %1 account named %2.",
   "agents.offerSwitch": "%1 is at %2%. Click to switch new sessions to it.",
-  "agents.localMissing": "No local model to open",
-  "agents.localMissingBody": "Set one up with: kaizian models use best text",
   "agents.chooseForPrompt": "Choose an agent for this task",
   "agents.promptOnClipboard": "%1 takes no starting prompt",
   "agents.promptOnClipboardBody": "Your prompt is on the clipboard. Paste it into the session.",

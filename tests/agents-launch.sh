@@ -158,8 +158,7 @@ is "--pick opens the agents panel" "kaizian-shell kaizian.agents open"$'\nexit 0
 is "--pick keeps a prompt on the clipboard" \
   $'wl-copy make a game\nkaizian-notification-send -g 󰅇 agents.chooseForPrompt agents.promptOnClipboardBody\nkaizian-shell kaizian.agents open\nexit 0' \
   "$(DEFAULT_AGENT='' agent --pick --prompt 'make a game')"
-is "a local model" "kaizian-notification-send -u critical agents.localMissing agents.localMissingBody"$'\nexit 1 Kaizian does not ship local models.' "$(agent --local-model q)"
-is "a default of local" "kaizian-notification-send -u critical agents.localMissing agents.localMissingBody"$'\nexit 1 Kaizian does not ship local models.' "$(DEFAULT_AGENT=local agent)"
+is "--local-model is gone" $'exit 1 Unexpected argument: --local-model\nTo pass a prompt: kaizian agent prompt "--local-model q"' "$(agent --local-model q)"
 is "an unknown default" "exit 1 nope is not installed. Choose an installed agent with: kaizian default agent <name>" "$(DEFAULT_AGENT=nope agent)"
 is "a bare prompt is refused" $'exit 1 Unexpected argument: fix\nTo pass a prompt: kaizian agent prompt "fix it"' "$(agent fix it)"
 mkdir -p "$XDG_STATE_HOME/kaizian/toggles"; touch "$XDG_STATE_HOME/kaizian/toggles/ai-off"
@@ -176,7 +175,7 @@ is "make --agent pi theme" "$tui pi $(q "$theme_prompt")"$'\nexit 0' "$(make --a
 is "make game opens Studio" "kaizian-games-vibes-launch --new"$'\nexit 0' "$(make game)"
 is "make --agent claude game" "kaizian-games-vibes-launch --new --agent claude"$'\nexit 0' "$(make --agent claude game)"
 is "make --agent kimi game asks the agent" "$tui kimi --prompt $(q "$game_prompt")"$'\nexit 0' "$(make --agent kimi game)"
-is "make with no target" "exit 1 Usage: kaizian-agent-make [--agent <id> | --provider <id> | --local-model <model>] <theme|plugin|app|game>" "$(make)"
-is "make --local-model game" "kaizian-games-vibes-launch --new --agent local --model q"$'\nexit 0' "$(make --local-model q game)"
+is "make with no target" "exit 1 Usage: kaizian-agent-make [--agent <id> | --provider <id>] <theme|plugin|app|game>" "$(make)"
+is "make --local-model is gone" "exit 1 Usage: kaizian-agent-make [--agent <id> | --provider <id>] <theme|plugin|app|game>" "$(make --local-model q game)"
 
 ((failures == 0)) && echo "all passed" || { echo "$failures failed" >&2; exit 1; }
