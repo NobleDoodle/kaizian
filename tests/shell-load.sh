@@ -1,0 +1,74 @@
+#!/bin/bash
+# Load the whole shell, Kaizian's packaged plugins included, in a headless sway
+# with a scratch HOME and runtime folder, and fail on any QML error or a
+# desktop that never gets ready (the bar built, the plugins scanned).
+#   tests/shell-load.sh [--keep]     needs sway and quickshell
+# Kaizian's commands are not on PATH, so every one the shell runs fails to
+# start, and no D-Bus is reachable: it changes nothing outside the scratch
+# folder. The polkit agent's system bus is pointed at nothing for the same
+# reason.
+set -uo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+for tool in sway quickshell; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "skip: $tool is not installed"; exit 0; }
+done
+
+scratch=$(mktemp -d)
+[[ ${1:-} == --keep ]] && echo "scratch: $scratch" || trap 'rm -rf "$scratch"' EXIT
+mkdir -p "$scratch/home" "$scratch/kaizian"
+mkdir -m 700 "$scratch/run"
+# KAIZIAN_PATH as a package installs it: base/ with the plugins beside the shell.
+for entry in "$repo"/base/*; do ln -s "$entry" "$scratch/kaizian/"; done
+ln -s "$repo/plugins" "$scratch/kaizian/plugins"
+
+shell_qml="$repo/base/shell/shell.qml"
+cat >"$scratch/inner.sh" <<INNER
+#!/bin/bash
+QT_QPA_PLATFORM=wayland KAIZIAN_PATH="$scratch/kaizian" \
+  quickshell --no-duplicate -p "$shell_qml" >"$scratch/shell.log" 2>&1 &
+shell=\$!
+ready=false
+for _ in \$(seq 1 40); do
+  sleep 0.5
+  answer=\$(timeout 5 quickshell ipc -p "$shell_qml" call shell desktopReady 2>&1)
+  echo "\$answer" >>"$scratch/ipc.log"
+  if [[ \$answer == true ]]; then ready=true; break; fi
+done
+echo "\$ready" >"$scratch/ready"
+timeout 5 quickshell ipc -p "$shell_qml" call shell listPlugins >"$scratch/plugins.json" 2>/dev/null
+kill \$shell; wait \$shell
+swaymsg exit
+INNER
+chmod +x "$scratch/inner.sh"
+printf 'output HEADLESS-1 resolution 1920x1080\nexec %s\n' "$scratch/inner.sh" >"$scratch/sway.conf"
+
+env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$scratch/home" XDG_RUNTIME_DIR="$scratch/run" \
+  DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 \
+  WLR_RENDERER=pixman timeout 90 sway -c "$scratch/sway.conf" >"$scratch/sway.log" 2>&1
+
+failed=0
+errors=$(sed 's/\x1b\[[0-9;]*m//g' "$scratch/shell.log" \
+  | grep -E 'TypeError|ReferenceError|SyntaxError|is not a function|Cannot (read|assign)|unavailable|is not a type|Failed to load|not found|Binding loop' \
+  | grep -v 'binary could not be found' | sort -u)
+if [[ -n $errors ]]; then
+  echo "not ok - QML errors:"
+  printf '%s\n' "$errors" | head -40
+  failed=1
+else
+  echo "ok - no QML errors"
+fi
+if [[ $(cat "$scratch/ready" 2>/dev/null) == true ]]; then
+  echo "ok - the desktop got ready"
+else
+  echo "not ok - the desktop never got ready"
+  failed=1
+fi
+bars=$(jq -r '.[] | select(.enabled and (.kinds | index("bar"))) | .id' "$scratch/plugins.json" 2>/dev/null)
+if [[ $bars == "${KAIZIAN_EXPECT_BAR:-kaizian.bar}" ]]; then
+  echo "ok - the bar is $bars"
+else
+  echo "not ok - the enabled bar is '${bars//$'\n'/ }', not ${KAIZIAN_EXPECT_BAR:-kaizian.bar}"
+  failed=1
+fi
+exit "$failed"
