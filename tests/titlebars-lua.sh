@@ -20,9 +20,11 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 # ("opt key value") and per button ("button icon bg fg size icon_maximized action", "-" for no
 # icon_maximized), in the order given.
 run() {
-    local home=$work/home-$RANDOM
+    # A home of its own each time: with a reused one, ln would put the link inside the last theme.
+    local home
+    home=$(mktemp -d "$work/home.XXXXXX")
     mkdir -p "$home/.local/state/kaizian/current"
-    ln -s "$1" "$home/.local/state/kaizian/current/theme"
+    ln -sfnT "$1" "$home/.local/state/kaizian/current/theme"
     HOME=$home "$LUA" -E - "$REPO/files/defaults/hypr/kaizian-titlebars.lua" "$2" "$3" <<'LUA'
 local file, can_minimize, options = arg[1], arg[2] == "true", arg[3]
 kaizian_titlebars = load("return " .. options)()

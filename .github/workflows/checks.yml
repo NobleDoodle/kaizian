@@ -31,7 +31,7 @@ jobs:
       - name: Tools the tests use
         run: |
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps lua5.4 inotify-tools g++ >/dev/null
+          apt-get install -y -qq --no-install-recommends ca-certificates git jq python3 gawk procps lua5.4 inotify-tools g++ sqlite3 ripgrep file >/dev/null
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Settings
         run: bash apps/settings/tests/run.sh
@@ -65,6 +65,20 @@ jobs:
         run: su tester -c "cd '$GITHUB_WORKSPACE' && bash tests/kaizian-lib.sh"
       - name: First login completes in a scratch home (as an ordinary user)
         run: su tester -c "cd '$GITHUB_WORKSPACE' && bash tests/first-run.sh"
+      # Each in a scratch HOME with sudo, pkexec, hyprctl and the hardware tools stubbed.
+      - name: Kaizian's commands against stubs (as an ordinary user)
+        run: |
+          failed=""
+          for t in add-migration agents-launch agents-look agents-python agents-tui desktop-commands \
+                   desktop-python hardware-fixes keyboard-toprow luks-helpers migration-bar router-groups \
+                   security-fido2 sourced-files theme-set plugins-validate; do
+            echo "::group::$t"
+            su tester -c "cd '$GITHUB_WORKSPACE' && bash tests/$t.sh" || failed+=" $t"
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
+      - name: Welcome's reader (as an ordinary user)
+        run: su tester -c "cd '$GITHUB_WORKSPACE' && bash apps/welcome/tests/run.sh"
       - name: IPC handlers deregister on destruction
         run: bash tests/ipc-handlers.sh
       - name: Every kaizian command has a summary; apps are not commands
@@ -105,6 +119,8 @@ jobs:
         run: bash tests/lua-syntax.sh
       - name: QML parses (qmllint)
         run: LC_ALL=C.UTF-8 bash tests/qmllint.sh
+      - name: Mission Control's QML (its own qmllint pass)
+        run: LC_ALL=C.UTF-8 bash plugins/kaizian.msn-ctrl/tests/run-qmllint
 
   shell:
     name: The shell loads (headless sway, Debian 13)
@@ -126,3 +142,7 @@ jobs:
           useradd -m tester
           chmod -R a+rX "$GITHUB_WORKSPACE"
           su tester -c "cd '$GITHUB_WORKSPACE' && LC_ALL=C.UTF-8 bash tests/shell-load.sh"
+      - name: The shell's services under Quickshell (as an ordinary user)
+        run: su tester -c "cd '$GITHUB_WORKSPACE' && LC_ALL=C.UTF-8 bash tests/shell-qml/run.sh"
+      - name: Settings and Welcome start (as an ordinary user)
+        run: su tester -c "cd '$GITHUB_WORKSPACE' && LC_ALL=C.UTF-8 bash apps/settings/tests/qml-smoke.sh"

@@ -16,7 +16,8 @@ qmllint=${QMLLINT:-/usr/lib/qt6/bin/qmllint}
 [[ -x $qmllint ]] || { echo "qmllint: $qmllint not found (Debian: qt6-declarative-dev-tools)" >&2; exit 1; }
 command -v jq >/dev/null || { echo "qmllint: needs jq" >&2; exit 1; }
 limit=${QMLLINT_TIMEOUT:-30}
-mapfile -t files < <(git ls-files '*.qml')
+# Not the shell's broken fixture: it is broken on purpose, so tests/shell-load.sh can fail on it.
+mapfile -t files < <(git ls-files -- '*.qml' ':(exclude,glob)tests/fixtures/shell-plugins-broken/**')
 ((${#files[@]})) || { echo "qmllint: no QML files found" >&2; exit 1; }
 
 out=$(mktemp -d -t kz-qmllint.XXXXXX)

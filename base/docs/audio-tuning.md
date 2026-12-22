@@ -93,16 +93,10 @@ Two hard requirements:
 
 ## Building one
 
-Measuring a laptop and fitting a filter-chain to it is a separate job with its own
-tools, in [kaizian-audio-tuner](https://github.com/omacom-io/omarchy-audio-tuner).
-It is not installed by default — almost nobody authoring a tuning, and it needs
-python, ffmpeg and mpv.
-
-```bash
-kaizian pkg add kaizian-audio-tuner
-```
-
-Its README is the walkthrough, and covers both cases: copying a reference that
+Measuring a laptop and fitting a filter-chain to it is a separate job, with tools
+Kaizian does not package. Upstream's
+[audio tuner](https://github.com/omacom-io/omarchy-audio-tuner) is one (it
+needs python, ffmpeg and mpv), and its README is the walkthrough, covering both cases: copying a reference that
 already sounds right (how the XPS 14 tuning was made, no microphone needed), and
 designing from scratch, which needs a *calibrated* measurement mic and a target
 curve that measurement alone cannot give you.
