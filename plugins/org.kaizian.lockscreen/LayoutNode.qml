@@ -12,7 +12,7 @@ QtObject {
   property string nodeId: ""
   property string kind: "label"
 
-  // Which corner, edge or centre of the screen it holds on to, and how far it
+  // Which corner, edge or center of the screen it holds on to, and how far it
   // sits from there (positive is right and down).
   property string anchor: "center"
   property int dx: 0

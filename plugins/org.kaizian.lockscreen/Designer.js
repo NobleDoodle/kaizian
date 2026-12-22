@@ -676,7 +676,7 @@ function generate(doc, pluginId) {
   for (var i = 0; i < nodes.length; i++) if (isInput(nodes[i])) { inputNode = nodes[i]; break }
 
   out.push("// " + doc.name + " — made with the lock screen designer.")
-  out.push("// Open it there again with E in the explorer (kaizian-shell lock explore).")
+  out.push("// Open it there again with E in Lockscreen Settings (kaizian-lockscreen).")
   out.push("// Everything below the layout line is generated from it: edit the code by")
   out.push("// hand and the next save from the designer replaces it.")
   out.push("// " + MARKER + serialize(doc))
@@ -772,7 +772,7 @@ function componentSlug(name) {
 }
 
 // Lay a saved component out at a screen position, as plain nodes ready to be
-// added to a design. Every piece takes the anchor of the group's centre, so
+// added to a design. Every piece takes the anchor of the group's center, so
 // the group travels together.
 function instantiate(takenIds, comp, x, y, screenW, screenH) {
   var made = []

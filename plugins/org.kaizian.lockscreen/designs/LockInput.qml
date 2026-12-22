@@ -72,7 +72,6 @@ TypedInput {
     }
     if (submitted.length > 0) lock.submitPassword(submitted)
     else if (lock.fido2Active) lock.fido2Requested()
-    else if (lock.faceConfigured) lock.faceRequested()
   }
 
   Keys.onPressed: function(event) {

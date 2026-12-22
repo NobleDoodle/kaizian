@@ -115,9 +115,7 @@ DesignBase {
     anchors.bottomMargin: 36
     text: lock.fido2Configured
       ? lock.tr("  Touch your key or Tab for password  ·  Esc clears")
-      : (lock.faceConfigured
-      ? lock.tr("󰱻  Look at sensor or type password  ·  Esc clears")
-      : (lock.fingerprintConfigured ? lock.fingerprintHint(lock.tr("󰆠  Touch sensor or type password  ·  Esc clears")) : lock.tr("󰌾  Locked  ·  Esc clears input")))
+      : (lock.fingerprintConfigured ? lock.fingerprintHint(lock.tr("󰆠  Touch sensor or type password  ·  Esc clears")) : lock.tr("󰌾  Locked  ·  Esc clears input"))
     textFormat: Text.PlainText
     color: lock.withAlpha(Commons.Color.lock.text, 0.55)
     font.family: Style.font.family

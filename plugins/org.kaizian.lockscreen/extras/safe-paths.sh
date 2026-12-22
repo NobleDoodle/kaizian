@@ -16,9 +16,9 @@
 #
 # The walk itself lives in safe-paths.py, because holding a directory open and
 # working relative to it needs openat/renameat, which bash has no way to call.
-# Checking a pathname and then reopening it by name -- what this file used to
-# do with `cd -P` -- leaves the checked directory and the written-to directory
-# two different lookups, with room to swap a component in between.
+# Checking a pathname and then reopening it by name (`cd -P`) leaves the
+# checked directory and the written-to directory two different lookups, with
+# room to swap a component in between.
 
 _safe_paths_py="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/safe-paths.py"
 

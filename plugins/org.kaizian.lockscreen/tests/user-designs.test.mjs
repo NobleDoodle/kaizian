@@ -20,9 +20,9 @@ test("the template's import, and the ones the service and the designer write, re
   assert.ok(!out.includes("../plugins/"))
   // Everything else in the file stays as it is.
   assert.equal(out.replace(parts, "../plugins/org.kaizian.lockscreen/designs"), template)
-  // What Service.qml (customize, clips) and Designer.js (the designer) write.
-  for (const source of [read("Service.qml"), read("Designer.js")])
-    assert.match(source, /import "\.\.\/plugins\/' \+ pluginId \+ '\/designs"/)
+  // What DesignStore.qml (customize, clips) and Designer.js (the designer) write.
+  for (const source of [read("DesignStore.qml"), read("Designer.js")])
+    assert.match(source, /import "\.\.\/plugins\/' \+ (service\.)?pluginId \+ '\/designs"/)
 })
 
 test("an older plugin id, an alias and indentation are kept; other imports are not touched", () => {

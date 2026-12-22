@@ -97,7 +97,7 @@ fi
 # multi-monitor setup, see apply.sh): <background>@WxH.png next to the main
 # one, each with its own input box rect. A design lays itself out for the
 # size it is rendered at, so a 21:9 capture fitted onto a 16:9 head is the
-# wrong composition, banded top and bottom (issue #38); the script below
+# wrong composition, banded top and bottom; the script below
 # gives each head the capture whose shape is closest to its own. A variant
 # goes in only with the same plain/boxed pair the main capture has.
 variants=$(val variants "")
@@ -173,8 +173,8 @@ fi
 # fitted. One with the design painted into it has something to lose off the
 # edges -- Split keeps its input box near the right edge, and a passphrase
 # field half off-screen is worse than a band -- so it is fitted whole and the
-# leftover is filled with the theme's background colour. A backdrop with no
-# layout in it fills the frame instead, the single-colour swatch included:
+# leftover is filled with the theme's background color. A backdrop with no
+# layout in it fills the frame instead, the single-color swatch included:
 # bg_has_box can catch that one, and a 64x64 swatch fitted whole would be a
 # postage stamp in the middle of the screen.
 bg_solid=""; [[ $background == '#'* ]] && bg_solid=1
@@ -200,7 +200,7 @@ hint_show=""
 # Reboot and shutdown run this theme too. By default they keep the design up
 # (its box-free capture, where there is one); BOOT_SHUTDOWN=plain, the
 # explorer's Reboot & shutdown setting, hides every part of the design on the
-# way down and leaves the theme's background colour (issue #76).
+# way down and leaves the theme's background color.
 case "${BOOT_SHUTDOWN:-design}" in
   plain)  show_design_gate=$(emit_downward_gate show_design) ;;
   design) show_design_gate="global.show_design = 1;" ;;
@@ -224,9 +224,9 @@ Window.SetBackgroundBottomColor(${bg_f});
 # Plymouth composites one canvas and every head shows its own slice of it, so
 # a layout built from a single Window.GetWidth() lands wrong on any head of a
 # different size: on a wider one it is cropped, on a narrower one it sits off
-# to the side (issue #38). Each head is measured separately here, and the
+# to the side. Each head is measured separately here, and the
 # background below is drawn once per head, at that head's own origin.
-# Plymouth centres every head on the widest one, so their slices overlap and
+# Plymouth centers every head on the widest one, so their slices overlap and
 # any sprite shows on each head it touches: a copy sized for one head covered
 # the other's too. Each head is moved to a slice of its own, far enough apart
 # that a background filled past one head's edges never reaches the next.
@@ -260,7 +260,7 @@ if (display_count == 0) {
   display_count = 1;
 }
 
-# Plymouth centres the heads on each other again after every prompt, message
+# Plymouth centers the heads on each other again after every prompt, message
 # and keystroke (script_lib_update_displays in plugin.c), which would pull the
 # layout above back into the overlap. The refresh puts each head back in its
 # slice; Window.SetX/SetY only redraw when a position actually changes.
@@ -282,7 +282,7 @@ screen.h = dsp_h[0];
 EOF
 
 # Where the background gets drawn. One scale factor for both axes, and the
-# leftover centred: scaling each axis to the screen independently distorted
+# leftover centered: scaling each axis to the screen independently distorted
 # any background whose aspect ratio did not match the framebuffer -- 1920x1080
 # blown up to an ultrawide came out 34% too wide. bg_fit picks which of the
 # two factors wins.
@@ -295,7 +295,7 @@ cat <<EOF
 # The captures of the design: 0 is the main one, any others the same design
 # rendered at another monitor size. Head i shows capture hs[i]: one of its
 # exact size, else the one closest to its aspect ratio, so each monitor gets
-# the layout the design makes for its shape (issue #38).
+# the layout the design makes for its shape.
 bg_n = $(( 1 + ${#v_keys[@]} ));
 src_file[0] = "bg.png"; src_plain[0] = "bg-plain.png";
 src_iw[0] = $bg_iw; src_ih[0] = $bg_ih;
@@ -333,7 +333,7 @@ while (n < bg_n) {
   global.boxed_ok[n] = 0;
   n++;
 }
-# Per head: one scale factor for both axes, the leftover centred on that head.
+# Per head: one scale factor for both axes, the leftover centered on that head.
 # Scaling each axis to the head independently distorted any background whose
 # aspect ratio did not match it -- 1920x1080 blown up to an ultrawide came out
 # 34% too wide. bg_fit picks which of the two factors wins.
@@ -497,8 +497,8 @@ if [[ $entry != none ]]; then
 # background already lands on each one, and Plymouth's head order is the
 # kernel's connector order, not the session's primary display: with the
 # bullets on the first head alone, a laptop panel enumerated after an external
-# monitor showed an input box that never filled as the passphrase was typed
-# (issue #75). Per-head state sits in arrays indexed by head.
+# monitor showed an input box that never filled as the passphrase was typed.
+# Per-head state sits in arrays indexed by head.
 if [[ -f $staging/entry.png ]]; then
 cat <<EOF
 entry.image = Image("entry.png");
@@ -706,20 +706,20 @@ args=( magick "${pv[@]}" -gravity northwest )
 [[ -f $staging/scanline.png ]] && args+=( \( -size 8x3 xc:none -fill 'rgba(0,0,0,0.12)' -draw 'rectangle 0,2 7,2' -write mpr:sc +delete -size 720x405 tile:mpr:sc \) -composite )
 if [[ -f $staging/logo.png ]]; then
   lh=$(awk -v h="$logo_h" 'BEGIN{printf "%d", h * 0.375}')
-  args+=( \( "$staging/logo.png" -resize x$lh \) -gravity north -geometry +0+$(awk -v y="$logo_y" -v h="$lh" 'BEGIN{printf "%d", 405*y/100 - h/2}') -composite )
+  args+=( \( "$staging/logo.png" -resize "x$lh" \) -gravity north -geometry "+0+$(awk -v y="$logo_y" -v h="$lh" 'BEGIN{printf "%d", 405*y/100 - h/2}')" -composite )
 fi
 font_file=$(fc-match -f '%{file}' "$family")
 if [[ -n $title ]]; then
   ts=$(awk -v s="$title_size" 'BEGIN{printf "%d", s*0.6 < 8 ? 8 : s*0.6}')
-  args+=( -font "$font_file" -pointsize "$ts" -fill "#$title_c" -gravity north -annotate +0+$(awk -v y="$title_y" -v s="$ts" 'BEGIN{printf "%d", 405*y/100 - s/2}') "$title" )
+  args+=( -font "$font_file" -pointsize "$ts" -fill "#$title_c" -gravity north -annotate "+0+$(awk -v y="$title_y" -v s="$ts" 'BEGIN{printf "%d", 405*y/100 - s/2}')" "$title" )
 fi
 if [[ -n $subtitle ]]; then
   ss=$(awk -v s="$subtitle_size" 'BEGIN{printf "%d", s*0.6 < 7 ? 7 : s*0.6}')
-  args+=( -font "$font_file" -pointsize "$ss" -fill "#$subtitle_c" -gravity north -annotate +0+$(awk -v y="$subtitle_y" -v s="$ss" 'BEGIN{printf "%d", 405*y/100 - s/2}') "$subtitle" )
+  args+=( -font "$font_file" -pointsize "$ss" -fill "#$subtitle_c" -gravity north -annotate "+0+$(awk -v y="$subtitle_y" -v s="$ss" 'BEGIN{printf "%d", 405*y/100 - s/2}')" "$subtitle" )
 fi
 if [[ -f $staging/entry.png ]]; then
   ew=$(awk -v w="$entry_w" 'BEGIN{printf "%d", w*0.5}')
-  args+=( \( "$staging/entry.png" -resize "${ew}x" \) -gravity north -geometry +0+$(awk -v y="$entry_y" 'BEGIN{printf "%d", 405*y/100 - 12}') -composite )
+  args+=( \( "$staging/entry.png" -resize "${ew}x" \) -gravity north -geometry "+0+$(awk -v y="$entry_y" 'BEGIN{printf "%d", 405*y/100 - 12}')" -composite )
 fi
 [[ -n $hint ]] && args+=( -font "$font_file" -pointsize 8 -fill "#$dim_t" -gravity southeast -annotate +24+20 "$hint" )
 args+=( "$staging/preview.png" )

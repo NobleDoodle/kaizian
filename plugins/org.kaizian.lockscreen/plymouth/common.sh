@@ -1,31 +1,18 @@
 # shellcheck shell=bash
 # Shared helpers for the Plymouth boot screen generators. Sourced, not run.
-# Colors come from the active Kaizian theme so the boot screen matches the
-# shell, the same way kaizian-plymouth-set-by-theme reads them.
+# Colors come from the active Kaizian theme through kaizian-theme-color, so
+# the boot screen resolves the same palette as the desktop.
 
-kaizian_theme_dir="$HOME/.local/state/kaizian/current/theme"
-
-# theme_color <key> [fallback-key] -> hex without '#', empty if neither is set
-# or the value is not a plain hex color. Theme files are third-party input and
-# these values end up inside generated scripts and privileged commands, so
-# anything that is not hex is dropped here at the source.
+# theme_color <key> [fallback] -> hex without '#', empty when the theme has
+# neither or the value is not a plain hex color. Theme files are third-party
+# input and these values end up inside generated scripts and privileged
+# commands, so anything that is not hex is dropped here.
 theme_color() {
-  awk -F= -v key="$1" -v fallback="${2:-}" '
-    function clean(raw) {
-      gsub(/^[[:space:]]+|[[:space:]]+$/, "", raw)
-      if (raw ~ /^"/) { sub(/^"/, "", raw); sub(/".*$/, "", raw) }
-      sub(/^#/, "", raw)
-      if (raw !~ /^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/) raw = ""
-      return raw
-    }
-    {
-      field = $1
-      gsub(/^[[:space:]]+|[[:space:]]+$/, "", field)
-      if (field == key) { print clean($2); found = 1; exit }
-      if (fallback != "" && field == fallback) fallback_value = clean($2)
-    }
-    END { if (!found && fallback_value != "") print fallback_value }
-  ' "$kaizian_theme_dir/colors.toml"
+  local hex
+  hex=$(kaizian-theme-color "$@" 2>/dev/null) || return 0
+  hex=${hex#\#}
+  [[ $hex =~ ^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$ ]] && printf '%s\n' "$hex"
+  return 0
 }
 
 # layout_val <conf> <key> <default>: one key of a boot design layout

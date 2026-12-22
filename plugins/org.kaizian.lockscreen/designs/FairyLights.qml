@@ -25,7 +25,7 @@ DesignBase {
   readonly property color forest: "#0f1a14"
   readonly property var bulbColors: ["#ff3b3b", "#2fe36d", "#ffc23d", "#3f8cff", "#ff8a2a"]
 
-  // Every bulb: where it hangs, its colour, how it twinkles, and `flare`, the
+  // Every bulb: where it hangs, its color, how it twinkles, and `flare`, the
   // pop when a key lights it. `front` bulbs are the ones the typing lights.
   property var bulbs: []
   property var wires: []
