@@ -567,18 +567,26 @@ ShellRoot {
     return true
   }
 
-  function pluginAppLibraryFor(cacheKey, pluginId) {
-    if (_pluginAppLibraryApis[cacheKey]) return _pluginAppLibraryApis[cacheKey]
-    var api = pluginAppLibraryApiComponent.createObject(null, {
+  // Every plugin looks icons up through the shell (iconSource). Menus and the
+  // dock also list, launch and remove applications.
+  function pluginAppLibraryFor(cacheKey, pluginId, listsApps) {
+    var cached = _pluginAppLibraryApis[cacheKey]
+    if (cached && cached.listsApps === !!listsApps) return cached
+    if (cached) _pluginAppLibraryApis = shell.cacheWithoutKey(_pluginAppLibraryApis, cacheKey, true)
+    var callbacks = {
       ownerPluginId: pluginId,
-      _entryName: function(entry) { return shell.appLibrary.entryName(entry) },
-      _entrySubtext: function(entry) { return shell.appLibrary.entrySubtext(entry) },
-      _sortedEntries: function(query) { return shell.appLibrary.sortedEntries(query) },
+      listsApps: !!listsApps,
       _iconSource: function(icon) { return shell.appLibrary.iconSource(icon) },
-      _refreshIcons: function() { shell.appLibrary.refreshIcons() },
-      _launch: function(desktopId, name) { shell.appLibrary.launch(desktopId, name) },
-      _remove: function(desktopId, name) { shell.appLibrary.remove(desktopId, name) }
-    })
+      _refreshIcons: function() { shell.appLibrary.refreshIcons() }
+    }
+    if (listsApps) {
+      callbacks._entryName = function(entry) { return shell.appLibrary.entryName(entry) }
+      callbacks._entrySubtext = function(entry) { return shell.appLibrary.entrySubtext(entry) }
+      callbacks._sortedEntries = function(query) { return shell.appLibrary.sortedEntries(query) }
+      callbacks._launch = function(desktopId, name) { shell.appLibrary.launch(desktopId, name) }
+      callbacks._remove = function(desktopId, name) { shell.appLibrary.remove(desktopId, name) }
+    }
+    var api = pluginAppLibraryApiComponent.createObject(null, callbacks)
     if (!api) return null
     var next = ({})
     for (var id in _pluginAppLibraryApis) next[id] = _pluginAppLibraryApis[id]
@@ -771,8 +779,8 @@ ShellRoot {
 
     var api = pluginShellApiComponent.createObject(null, {
       pluginId: key,
-      appLibrary: (shell.manifestHasKind(manifest, "menu") || key === "org.kaizian.dock")
-        ? shell.pluginAppLibraryFor(cacheKey, key) : null,
+      appLibrary: shell.pluginAppLibraryFor(cacheKey, key,
+        shell.manifestHasKind(manifest, "menu") || key === "org.kaizian.dock"),
       bar: shell.pluginBarStateFor(cacheKey, key),
       barConfig: shell.publicBarConfig(),
       idleConfig: shell.publicIdleConfigFor(manifest),
