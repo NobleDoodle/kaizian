@@ -100,7 +100,7 @@ def collect(home: Path, name: str, *args: str, **env: str) -> dict:
 class Collectors(unittest.TestCase):
   @classmethod
   def setUpClass(cls) -> None:
-    cls.root = Path(tempfile.mkdtemp(prefix="kz-usage-"))
+    cls.root = Path(tempfile.mkdtemp(prefix="kz-cmd-agents."))
     cls.home = cls.root / "home"
     build(cls.home)
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:

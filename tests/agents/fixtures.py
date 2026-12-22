@@ -64,7 +64,7 @@ class ScratchHome(unittest.TestCase):
   """Each test runs in its own HOME and XDG_STATE_HOME, with a PATH of recording stubs."""
 
   def setUp(self) -> None:
-    self.root = Path(tempfile.mkdtemp(prefix="kz-agents-"))
+    self.root = Path(tempfile.mkdtemp(prefix="kz-cmd-agents."))
     self.home = self.root / "home"
     self.home.mkdir()
     self.stubs = self.root / "bin"

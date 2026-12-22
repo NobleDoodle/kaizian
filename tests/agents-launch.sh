@@ -10,7 +10,7 @@ is() { # <what> <expected> <actual>
   if [[ $2 == "$3" ]]; then echo "ok    $1"
   else echo "FAIL  $1" >&2; printf '      expected: %s\n      got:      %s\n' "$2" "$3" >&2; failures=$((failures + 1)); fi
 }
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -t kz-cmd-agents.XXXXXX); trap 'rm -rf "$work"' EXIT
 
 stubs=$work/bin
 mkdir -p "$stubs"
