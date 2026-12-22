@@ -20,6 +20,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+sys.dont_write_bytecode = True
 loader = importlib.machinery.SourceFileLoader("accounts", str(Path(__file__).resolve().with_name("kaizian-agent-account-state")))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 accounts = importlib.util.module_from_spec(spec)
