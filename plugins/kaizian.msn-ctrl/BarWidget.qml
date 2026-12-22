@@ -35,7 +35,7 @@ BarWidget {
 
   function workspaceById(id) {
     var values = Hyprland.workspaces.values
-    for (var i = 0; i < values.length; i++) {
+    for (let i = 0; i < values.length; i++) {
       if (values[i].id === id) return values[i]
     }
 
@@ -82,8 +82,8 @@ BarWidget {
 
   function interactionGeometry() {
     var spaces = []
-    for (var i = 0; i < workspaceButtons.count; i++) {
-      var button = workspaceButtons.itemAt(i)
+    for (let i = 0; i < workspaceButtons.count; i++) {
+      let button = workspaceButtons.itemAt(i)
       if (!button) continue
       spaces.push({
         index: i,
@@ -100,12 +100,12 @@ BarWidget {
   // Style and visibility come from the overview's settings panel, through
   // the service, so every bar instance follows one saved choice. Nothing is
   // drawn until those settings load, so a saved style never flashes numbers.
-  readonly property var omissionSettings: root.spaceService
+  readonly property var spaceSettings: root.spaceService
     ? (root.spaceService.settingsLoaded ? root.spaceService.settings : null)
     : WindowModel.normalizedSettings({})
-  readonly property string barStyle: omissionSettings ? omissionSettings.barStyle : WindowModel.DEFAULT_BAR_STYLE
-  readonly property string barSpacesMode: omissionSettings ? omissionSettings.barSpacesMode : WindowModel.DEFAULT_BAR_SPACES_MODE
-  readonly property bool showSpaces: !!omissionSettings && omissionSettings.showBarSpaces
+  readonly property string barStyle: spaceSettings ? spaceSettings.barStyle : WindowModel.DEFAULT_BAR_STYLE
+  readonly property string barSpacesMode: spaceSettings ? spaceSettings.barSpacesMode : WindowModel.DEFAULT_BAR_SPACES_MODE
+  readonly property bool showSpaces: !!spaceSettings && spaceSettings.showBarSpaces
   readonly property var shownIds: showSpaces ? spaceIds : []
   readonly property bool numbered: barStyle === "numbers"
   // Dots and lines carry their gap inside each button, as Workspace Dots does.

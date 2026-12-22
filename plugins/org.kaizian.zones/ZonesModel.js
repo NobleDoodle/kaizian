@@ -56,10 +56,6 @@ function shownLayouts(ids) {
   return out.length > 0 ? out : LAYOUTS.slice()
 }
 
-function zoneNames() {
-  return Object.keys(ZONES)
-}
-
 // Every slot of every layout in reading order, for the keyboard.
 function flatSlots(layouts) {
   var list = layouts || LAYOUTS
