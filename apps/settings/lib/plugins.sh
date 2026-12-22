@@ -438,7 +438,7 @@ plugin_local() {
   # Kaizian's packaged plugins, described too; a user's copy of one is the one described.
   local system_dir="${KAIZIAN_PATH:-/usr/share/kaizian}/plugins"
 
-  local names system_names
+  local names='' system_names=''
   [[ -d $dir ]] && names=$(capture find -L "$dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort)
   [[ -d $system_dir ]] && system_names=$(capture find -L "$system_dir" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort)
   [[ -n $names || -n $system_names ]] || { echo '{}'; return; }

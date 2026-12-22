@@ -171,6 +171,13 @@ done
 is "local report, sign-in left out" \
   '[["a.one","1.2","Acme","https://github.com/acme/one"],["b.two","1.2","Acme","https://example.com/acme/two"]]' \
   "$(om plugin poll | jq -c '[.items[] | [.id, .version, .author, .repo]]')"
+is "no packaged plugins folder: the user's, without an error" '["a.one","b.two"] ' \
+  "$(lib_run plugin_local 2>"$T/err" | jq -c keys) $(cat "$T/err")"
+mkdir -p "$T/kaizian/plugins/c.three"; echo '{"id":"c.three","version":"2"}' >"$T/kaizian/plugins/c.three/manifest.json"
+mv "$p" "$p.away"
+is "no plugins of the user's: the packaged ones, without an error" '[["c.three","2",true]] ' \
+  "$(lib_run plugin_local 2>"$T/err" | jq -c '[.[] | [.id, .version, .system]]') $(cat "$T/err")"
+mv "$p.away" "$p"; rm -rf "$T/kaizian/plugins"
 om plugin site a.one; is "site opens the repository" "https://github.com/acme/one" "$(launched)"
 
 echo "== Icon previews"
