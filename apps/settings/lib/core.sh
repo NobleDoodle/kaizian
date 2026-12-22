@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # Paths, and the handful of helpers every other module leans on: how a file is
 # written, and the promise that a hand-written file is copied before it is
@@ -6,15 +6,16 @@
 
 HOME_DIR=${HOME:?}
 SHELL_JSON="${KAIZIAN_SHELL_JSON:-$HOME_DIR/.config/kaizian/shell.json}"
-STORE="${OMACONTROL_STORE:-$HOME_DIR/.config/kaizian/omacontrol.json}"
-HYPR_DIR="${OMACONTROL_HYPR_DIR:-$HOME_DIR/.config/hypr}"
-MANAGED_LUA="$HYPR_DIR/omacontrol.lua"
-MANAGED_CONF="$HYPR_DIR/omacontrol.conf"
-XCOMPOSE="${OMACONTROL_XCOMPOSE:-$HOME_DIR/.XCompose}"
+STORE="${KAIZIAN_SETTINGS_STORE:-$HOME_DIR/.config/kaizian/settings.json}"
+HYPR_DIR="${KAIZIAN_SETTINGS_HYPR_DIR:-$HOME_DIR/.config/hypr}"
+MANAGED_LUA="$HYPR_DIR/kaizian-settings.lua"
+XCOMPOSE="${KAIZIAN_SETTINGS_XCOMPOSE:-$HOME_DIR/.XCompose}"
 
-MANAGED_MARKER="omacontrol:managed"
+MANAGED_MARKER="kaizian-settings:managed"
+# The app's own folder: the search index reads its pages there.
+KAIZIAN_SETTINGS_DIR="${KAIZIAN_SETTINGS_DIR:-$(cd "$KAIZIAN_SETTINGS_LIB/.." 2>/dev/null && pwd)}"
 
-die() { echo "omacontrol: $*" >&2; exit 1; }
+die() { echo "kaizian-settings: $*" >&2; exit 1; }
 
 # The Try Kaizian live session (kaizian-live-session): the pages show no snapshot, update or
 # channel controls there, and their setters refuse, in the command's own (translated) words.
@@ -22,7 +23,7 @@ live_session() { kaizian-live-session check >/dev/null 2>&1 && echo true || echo
 live_refuse() { # <factory-restore|snapshots|channel|update>
   local why
   why=$(kaizian-live-session refuse "$1" 2>&1) || return 0
-  echo "omacontrol: ${why%%$'\n'*}" >&2
+  echo "kaizian-settings: ${why%%$'\n'*}" >&2
   exit 1
 }
 
@@ -64,7 +65,7 @@ jq() {
           if [[ $1 == --slurpfile || $1 == --rawfile ]]; then
             options+=("$1" "$2" "$3")
           elif [[ $2 =~ ^[A-Za-z_][A-Za-z0-9_]*$ && $2 != __loc__ && $2 != ENV ]]; then
-            var=OMACONTROL_JQ_VAR_$((n++))
+            var=KAIZIAN_SETTINGS_JQ_VAR_$((n++))
             local -x "$var=$3"
             if [[ $1 == --arg ]]; then bound+="env.$var as \$$2 | "
             else bound+="(env.$var | try fromjson catch error(\"--argjson $2 is not JSON\")) as \$$2 | "; fi
@@ -108,8 +109,8 @@ jq() {
 # reader prints, so a producer that hangs or never stops is its problem too.
 # Every read of the compositor or the system goes through here: bounded in
 # time, and bounded in bytes before any of it is held.
-OMACONTROL_READ_TIMEOUT=${OMACONTROL_READ_TIMEOUT:-5}
-OMACONTROL_READ_MAX=${OMACONTROL_READ_MAX:-4194304}
+KAIZIAN_SETTINGS_READ_TIMEOUT=${KAIZIAN_SETTINGS_READ_TIMEOUT:-5}
+KAIZIAN_SETTINGS_READ_MAX=${KAIZIAN_SETTINGS_READ_MAX:-4194304}
 
 # A pipe ends when the last writer closes it, not when the producer exits, and
 # a command that backgrounds a daemon without redirecting it hands that daemon
@@ -129,13 +130,13 @@ OMACONTROL_READ_MAX=${OMACONTROL_READ_MAX:-4194304}
 #
 # The status is the producer's, as it was through `pipefail`, so a producer
 # that failed is told apart from one that said nothing.
-OMACONTROL_READ_DRAIN=${OMACONTROL_READ_DRAIN:-1}
+KAIZIAN_SETTINGS_READ_DRAIN=${KAIZIAN_SETTINGS_READ_DRAIN:-1}
 
 read_bounded() {
   local how=$1 seconds=$2 out pipe reader drain rc
   shift 2
   out=$(mktemp) || return 1
-  exec {pipe}> >(exec >/dev/null 2>&1; stdbuf -o0 head -c "$OMACONTROL_READ_MAX" >"$out"; exec cat)
+  exec {pipe}> >(exec >/dev/null 2>&1; stdbuf -o0 head -c "$KAIZIAN_SETTINGS_READ_MAX" >"$out"; exec cat)
   reader=$!
   if [[ $how == err ]]; then
     timeout "$seconds" "$@" 1>&"$pipe" 2>&1
@@ -144,16 +145,16 @@ read_bounded() {
   fi
   rc=$?
   exec {pipe}>&-
-  sleep "$OMACONTROL_READ_DRAIN" >/dev/null 2>&1 &
+  sleep "$KAIZIAN_SETTINGS_READ_DRAIN" >/dev/null 2>&1 &
   drain=$!
   wait -n "$reader" "$drain" 2>/dev/null
   kill "$drain" 2>/dev/null
-  head -c "$OMACONTROL_READ_MAX" "$out"
+  head -c "$KAIZIAN_SETTINGS_READ_MAX" "$out"
   rm -f "$out"
   return "$rc"
 }
 
-capture() { read_bounded out "$OMACONTROL_READ_TIMEOUT" "$@"; }
+capture() { read_bounded out "$KAIZIAN_SETTINGS_READ_TIMEOUT" "$@"; }
 
 # A directory walk is not a read, and five seconds is not its budget.
 #
@@ -163,7 +164,7 @@ capture() { read_bounded out "$OMACONTROL_READ_TIMEOUT" "$@"; }
 # cache however fast the drive is. Held to the read timeout it never finished
 # on a real machine, so the answer was always "could not measure" and the
 # space went on being reported as something else.
-OMACONTROL_WALK_TIMEOUT=${OMACONTROL_WALK_TIMEOUT:-120}
+KAIZIAN_SETTINGS_WALK_TIMEOUT=${KAIZIAN_SETTINGS_WALK_TIMEOUT:-120}
 
 capture_for() {
   local seconds=$1
@@ -208,7 +209,7 @@ par_wait() { wait; }
 # before the shell that lives as long as the bar parses them.
 par_get() {
   local file=$PAR_DIR/$1
-  [[ -s $file ]] && head -c "$OMACONTROL_READ_MAX" "$file" && return
+  [[ -s $file ]] && head -c "$KAIZIAN_SETTINGS_READ_MAX" "$file" && return
   printf '%s' "${2:-}"
 }
 
@@ -249,7 +250,7 @@ watch_stop() {
 
 # Same bounds, but the tool's own complaint is what the caller is after: a
 # validator that rejects a write has to be able to say why.
-capture_err() { read_bounded err "$OMACONTROL_READ_TIMEOUT" "$@"; }
+capture_err() { read_bounded err "$KAIZIAN_SETTINGS_READ_TIMEOUT" "$@"; }
 
 # Reading someone else's file means reading a name, and a name is not a
 # promise: between the test and the open it can become a symlink somewhere
@@ -259,14 +260,14 @@ capture_err() { read_bounded err "$OMACONTROL_READ_TIMEOUT" "$@"; }
 # reads, because what is verified is that the descriptor is the regular file
 # the path resolves to, and the read is bounded either way.
 read_file() {
-  timeout "$OMACONTROL_READ_TIMEOUT" sh -c '
+  timeout "$KAIZIAN_SETTINGS_READ_TIMEOUT" sh -c '
     exec 3<"$1" || exit 1
     [ -f /dev/fd/3 ] || exit 1
     opened=$(stat -Lc "%d:%i" /dev/fd/3 2>/dev/null) || exit 1
     named=$(stat -Lc "%d:%i" -- "$1" 2>/dev/null) || exit 1
     [ "$opened" = "$named" ] || exit 1
     head -c "$2" <&3
-  ' sh "$1" "$OMACONTROL_READ_MAX" 2>/dev/null
+  ' sh "$1" "$KAIZIAN_SETTINGS_READ_MAX" 2>/dev/null
 }
 
 # The first time Kaizian Settings writes to a file the user could have edited by
@@ -277,10 +278,10 @@ read_file() {
 # copy is created exclusively by linking a fresh sibling into place.
 backup_once() {
   local file=$1 bak tmp
-  bak="$file.omacontrol.bak"
+  bak="$file.kaizian-settings.bak"
   [[ -e $file || -L $file ]] || return 0
   [[ -e $bak || -L $bak ]] && return 0
-  tmp=$(mktemp "$file.omacontrol.bak.XXXXXX") || return 1
+  tmp=$(mktemp "$file.kaizian-settings.bak.XXXXXX") || return 1
   # A file we cannot read as a bounded regular file is one we will not write
   # either: the caller aborts rather than changing something it could not copy.
   read_file "$file" >"$tmp" || { rm -f "$tmp"; return 1; }
@@ -315,7 +316,7 @@ write_file() {
   # for that to be true, which ensure_regular_file has already said.
   target=$(readlink -f -- "$file") && [[ -f $target ]] || target=$file
   mkdir -p "$(dirname "$target")"
-  tmp=$(mktemp "$target.omacontrol.XXXXXX") || return 1
+  tmp=$(mktemp "$target.kaizian-settings.XXXXXX") || return 1
   cat >"$tmp" || { rm -f "$tmp"; return 1; }
   chmod --reference="$target" "$tmp" 2>/dev/null
   mv "$tmp" "$target"
@@ -329,7 +330,7 @@ lines_to_array() { jq -Rn '[inputs | select(length > 0)]'; }
 # it was given — so `... | jq ... || echo '[]'` prints jq's answer *and* the
 # fallback, and the two together are not JSON at all. That cost a page that
 # worked in every test run by hand and failed the moment it was run through
-# bin/omacontrol, which is the only place `pipefail` is set.
+# bin/settings-helper, which is the only place `pipefail` is set.
 #
 # So the value decides. What is emitted is what parses.
 emit_json() {

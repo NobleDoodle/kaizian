@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # ----------------------------------------------------------------- pocket
 #
@@ -51,7 +51,7 @@ pocket_cmd() {
   local action=${1:-} id=${2:-}
   case $action in
     tuck|free)
-      [[ -n $id ]] || die "usage: omacontrol pocket tuck|free <widget id>"
+      [[ -n $id ]] || die "usage: settings-helper pocket tuck|free <widget id>"
       [[ $id != "$POCKET_ID" ]] || die "the pocket cannot hold itself"
       [[ $(pocket_state | jq -r .onBar) == true ]] || die "the pocket is not on the bar"
       pocket_entry_objects
@@ -65,15 +65,15 @@ pocket_cmd() {
       esac ;;
     icon)
       local which=${2:-} icon=${3:-}
-      [[ -n $icon ]] || die "usage: omacontrol pocket icon hide|show <icon id>"
+      [[ -n $icon ]] || die "usage: settings-helper pocket icon hide|show <icon id>"
       [[ $(pocket_state | jq -r .icons.onBar) == true ]] || die "the application icons are not on the bar"
       case $which in
         hide) edit_shell_json '(.bar.layout[]?[]? | objects | select(.id == $strip))
             |= (.hidden = (((.hidden // []) | map(tostring)) + [$id] | unique) | .pinned = ((.pinned // []) - [$id]))' --arg strip "$POCKET_ICONS_ID" --arg id "$icon" ;;
         show) edit_shell_json '(.bar.layout[]?[]? | objects | select(.id == $strip))
             |= (.hidden = ((.hidden // []) | map(tostring) - [$id]))' --arg strip "$POCKET_ICONS_ID" --arg id "$icon" ;;
-        *) die "usage: omacontrol pocket icon hide|show <icon id>" ;;
+        *) die "usage: settings-helper pocket icon hide|show <icon id>" ;;
       esac ;;
-    *) die "usage: omacontrol pocket tuck|free <widget id> | pocket icon hide|show <icon id>" ;;
+    *) die "usage: settings-helper pocket tuck|free <widget id> | pocket icon hide|show <icon id>" ;;
   esac
 }

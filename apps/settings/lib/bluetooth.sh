@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # Bluetooth, driven through Kaizian's own wrappers rather than bluetoothctl:
 # powering an adapter means clearing an rfkill soft block (bluetoothctl alone
@@ -135,11 +135,6 @@ bluetooth_cmd() {
             || die "could not make this computer $([[ $address == on ]] && echo discoverable || echo hidden)" ;;
         *) die "expected on or off" ;;
       esac ;;
-    scan)
-      # A scan has to run for a while to find anything; bluetoothctl's own
-      # timeout ends it, and the state that follows includes what it found.
-      timeout 20 bluetoothctl --timeout 12 scan on >/dev/null 2>&1 || true
-      bluetooth_state ;;
     poll)
       # For the page's own refresh loop. Discovery is a mode the adapter has
       # to be left in, not a one-shot, so this keeps one running and returns

@@ -8,6 +8,8 @@ set -u
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PATCH=$(ls "$REPO"/debs/recipes/hyprbars/patches/*/kaizian-zones-snap-groups.patch)
 T=$(mktemp -d) || exit 1
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$T"
 trap 'rm -rf "$T"' EXIT
 
 # The header, as the patch creates it.

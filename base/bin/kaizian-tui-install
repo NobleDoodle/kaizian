@@ -6,7 +6,7 @@
 set -e
 
 # shellcheck source=../lib/kaizian.sh
-source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
 
 ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 

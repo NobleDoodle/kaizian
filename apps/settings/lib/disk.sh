@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # What the disks are holding, and what they are doing about it. Nothing here
 # writes: mounting and snapshotting are Kaizian's or the system's to do, and
@@ -133,7 +133,7 @@ disk_breakdown() {
 # home directory of three million files takes 13 seconds warm and 47 cold.
 du_bytes() {
   local out
-  out=$(capture_for "$OMACONTROL_WALK_TIMEOUT" du -sbx "$1" | cut -f1 | tr -dc '0-9')
+  out=$(capture_for "$KAIZIAN_SETTINGS_WALK_TIMEOUT" du -sbx "$1" | cut -f1 | tr -dc '0-9')
   [[ -n ${out:-} ]] && printf '%s' "$out" || printf 'null'
 }
 
@@ -166,7 +166,7 @@ disk_snapshot_bytes() {
   if [[ -r $file ]]; then
     read -r used < "$file" || true
   elif ((EUID == 0)); then
-    used=$(capture_for "$OMACONTROL_WALK_TIMEOUT" btrfs filesystem du -s --raw /.snapshots \
+    used=$(capture_for "$KAIZIAN_SETTINGS_WALK_TIMEOUT" btrfs filesystem du -s --raw /.snapshots \
       | awk 'NR==2 { print $2 }')
   fi
   [[ $used =~ ^[0-9]+$ ]] || used=0
@@ -395,9 +395,9 @@ disk_cmd() {
     # Mounting is udisks' job. Doing it this way means the mount lands where
     # the file manager would have put it and is owned by the user who asked,
     # neither of which is true of a bare `mount`.
-    mount) shift; [[ -n ${1:-} ]] || die "usage: omacontrol disk mount <device>"
+    mount) shift; [[ -n ${1:-} ]] || die "usage: settings-helper disk mount <device>"
       capture_err udisksctl mount -b "$1" ;;
-    unmount) shift; [[ -n ${1:-} ]] || die "usage: omacontrol disk unmount <device>"
+    unmount) shift; [[ -n ${1:-} ]] || die "usage: settings-helper disk unmount <device>"
       capture_err udisksctl unmount -b "$1" ;;
     # Root's to do, so it asks in a terminal; the sync puts the new snapshot in
     # the Limine menu.
@@ -405,8 +405,8 @@ disk_cmd() {
       setsid -f kaizian-launch-floating-terminal-with-presentation \
       "sudo snapper -c root create -c number -d 'Taken from Settings' && sudo /usr/sbin/limine-snapper-sync" \
       >/dev/null 2>&1 ;;
-    open) shift; [[ -n ${1:-} ]] || die "usage: omacontrol disk open <path>"
+    open) shift; [[ -n ${1:-} ]] || die "usage: settings-helper disk open <path>"
       setsid -f xdg-open "$1" >/dev/null 2>&1 ;;
-    *) die "usage: omacontrol disk state|poll|breakdown|mount <device>|unmount <device>|snapshot|open <path>" ;;
+    *) die "usage: settings-helper disk state|poll|breakdown|mount <device>|unmount <device>|snapshot|open <path>" ;;
   esac
 }

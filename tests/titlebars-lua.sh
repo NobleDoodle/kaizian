@@ -13,6 +13,8 @@ is() { # <what> <expected> <actual>
     else echo "FAIL  $1" >&2; echo "      expected: $2" >&2; echo "      got:      $3" >&2; failures=$((failures + 1)); fi
 }
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$work"
 
 # run <theme dir> <can minimize: true|false> <options as a Lua table>: one line per option set
 # ("opt key value") and per button ("button icon bg fg size icon_maximized action", "-" for no

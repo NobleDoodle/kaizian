@@ -14,6 +14,8 @@ is() { # <what> <expected> <actual>
 }
 
 T=$(mktemp -d) || exit 1
+# shellcheck source=lib.sh
+. "$REPO/tests/lib.sh"; test_home "$T"
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/kaizian"
 # The window mode, kept in a file instead of Hyprland; each call's arguments in another, to

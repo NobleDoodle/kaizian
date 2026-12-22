@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # --------------------------------------------------------------------- herdr
 
@@ -6,7 +6,7 @@
 # explaining every choice, so it is edited in place, one value at a time,
 # rather than regenerated: a settings window that eats your comments is worse
 # than no settings window.
-HERDR_CONFIG="${OMACONTROL_HERDR_CONFIG:-$HOME_DIR/.config/herdr/config.toml}"
+HERDR_CONFIG="${KAIZIAN_SETTINGS_HERDR_CONFIG:-$HOME_DIR/.config/herdr/config.toml}"
 
 # The settings this page manages: dotted key, type, and herdr's own default
 # for when the file leaves it out.
@@ -122,9 +122,9 @@ herdr_write() {
 
   # The line arrives through the environment: `awk -v` runs escape sequences,
   # so the \" jq just wrote came back out as a bare quote and broke the TOML.
-  OMACONTROL_LINE="$name = $formatted" awk -v table="$table" -v name="$name" '
+  KAIZIAN_SETTINGS_LINE="$name = $formatted" awk -v table="$table" -v name="$name" '
     function trim(v) { gsub(/^[ \t]+|[ \t]+$/, "", v); return v }
-    BEGIN { section = ""; done = 0; lastInTable = 0; line = ENVIRON["OMACONTROL_LINE"] }
+    BEGIN { section = ""; done = 0; lastInTable = 0; line = ENVIRON["KAIZIAN_SETTINGS_LINE"] }
     {
       lines[NR] = $0
       current = $0
@@ -183,12 +183,12 @@ herdr_cmd() {
       local type
       # Matched as typed, not through `awk -v`, whose escapes would let a
       # backslashed key pass for one it is not.
-      type=$(herdr_schema | OMACONTROL_KEY=$key awk -F'\t' '$1 == ENVIRON["OMACONTROL_KEY"] { print $2 }')
+      type=$(herdr_schema | KAIZIAN_SETTINGS_KEY=$key awk -F'\t' '$1 == ENVIRON["KAIZIAN_SETTINGS_KEY"] { print $2 }')
       [[ -n $type ]] || die "unknown herdr setting '$key'"
       local before_herdr
       before_herdr=$(setting_value_now "herdr:$key")
       herdr_write "$key" "$value" "$type"
-      [[ ${OMACONTROL_TRACKING:-1} == 1 ]] && track_write "herdr:$key" "$value" "$before_herdr"
+      [[ ${KAIZIAN_SETTINGS_TRACKING:-1} == 1 ]] && track_write "herdr:$key" "$value" "$before_herdr"
       true ;;
     *) die "unknown herdr action '$action'" ;;
   esac

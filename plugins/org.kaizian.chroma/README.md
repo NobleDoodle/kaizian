@@ -5,7 +5,7 @@
 **Change your Kaizian theme once and let your desktop follow.**
 
 Theme Sync applies your active palette to GTK 3/4, libadwaita, GNOME settings,
-Qt/KDE Frameworks, Dark Reader, Flatpak apps, Thunderbird, Pear Desktop
+Dark Reader, Flatpak apps, Thunderbird, Pear Desktop
 (YouTube Music), and the browsers Kaizian does not theme itself: Firefox,
 Floorp, Zen, LibreWolf, Waterfox and Vivaldi. If you like, it themes your icons
 too: Reversal, Yaru or Adwaita in the color nearest your theme's accent, with
@@ -20,8 +20,7 @@ errors show at most one notification per desktop session, shared across the
 service and hooks. Further errors remain in the logs. The apps still on the
 previous theme are listed on the Theme Sync page; with "Offer to restart apps"
 on, a theme change that leaves some behind also says so in a notification,
-with Restart and Settings buttons. `--notify` remains accepted for
-compatibility, but no longer enables routine popups.
+with Restart and Settings buttons.
 
 ## Built in
 
@@ -36,7 +35,7 @@ uninstall: change its options in Settings > Appearance > Theme Sync.
 
 | Theme | What it shows |
 |---|---|
-| ![Custom theme synchronized across desktop apps](screenshots/custom-theme.png) | GTK/libadwaita, Qt/KDE surfaces, Dark Reader, and Pear Desktop following a custom palette. |
+| ![Custom theme synchronized across desktop apps](screenshots/custom-theme.png) | GTK/libadwaita, Dark Reader, and Pear Desktop following a custom palette. |
 | ![Nord theme synchronized across desktop apps](screenshots/nord.png) | The same app set following a Nord palette after a theme change. |
 
 ## Use
@@ -44,12 +43,11 @@ uninstall: change its options in Settings > Appearance > Theme Sync.
 ```bash
 hyprchroma                        # sync only what changed
 hyprchroma --force                # rewrite everything
-hyprchroma --target=gtk --force   # gtk | qt-kde | dark-reader | pear | flatpak | browsers | thunderbird | icons
+hyprchroma --target=gtk --force   # gtk | dark-reader | pear | flatpak | browsers | thunderbird | vesktop | icons
 hyprchroma icons folders next     # folder color: background | accent | border | yaru | next
 hyprchroma icons set adwaita      # icon set: reversal | yaru | adwaita | whitesur
 hyprchroma icons covers off       # covers for app icons Reversal lacks: on | off
 hyprchroma icons preview          # each set's folders in this theme's colors, for Settings (JSON)
-hyprchroma palette --capture      # pin the current palette to a file
 hyprchroma restart-stale          # close and relaunch every stale application
 hyprchroma --restart-mode=confirm # confirm | off -- see below
 ```
@@ -78,7 +76,7 @@ sets in Settings > Appearance > Icons.
   Theme Sync traces them to vectors once and recolors those; Adwaita's are
   vectors already. Every set ships with Kaizian. Switching Icons
   off puts every theme's own `icons.theme` back.
-* On Kaizian 4.6, Icons also points Qt apps at the theme, through qtengine's
+* Icons also points Qt apps at the theme, through qtengine's
   `~/.config/qtengine/config.json` (written through a dotfile manager's link,
   and only its `iconTheme`). Kaizian resets that to Adwaita at every theme
   change, before its hooks run; Icons points it back right after. qtengine
@@ -88,8 +86,8 @@ sets in Settings > Appearance > Icons.
   Switching Icons off puts back the name qtengine had.
 * KDE apps (Dolphin, Kate, Okular) ignore qtengine's icon theme outside Plasma:
   they take `[Icons] Theme` from `~/.config/kdeglobals`, else Breeze, once at
-  start. On Kaizian 4.6 Icons sets that one key to `Kaizian-Icons` (before
-  4.6 the Qt/KDE sync did), and puts back what was there when switched off. A
+  start. Icons sets that one key to `Kaizian-Icons`, and puts back what was
+  there when switched off. A
   KDE app opened before it was set shows Breeze until it is restarted.
 * A KDE app such as Dolphin keeps the previous theme's folder colors until it
   is reopened: it redraws its view's icons only when Qt's palette changes,
@@ -97,12 +95,8 @@ sets in Settings > Appearance > Icons.
   After a theme change it is listed with the apps to restart, like any app
   still showing the old theme (the Theme Sync page, `hyprchroma
   stale-apps`). Files (Nautilus) and other GTK apps repaint on their own.
-* GTK is always included. Qt/KDE is too before Kaizian 4.6; from 4.6, where
-  Kaizian colors Qt apps itself through qtengine, it is locked off and hidden:
-  Settings shows no switch for it, and
-  `hyprchroma --target=qt-kde --set-enabled=true` is refused. An install that
-  had it on before the upgrade gets KDE's files put back once, at the next
-  sync. Icons still reaches Qt apps. Dark Reader, Flatpak apps, Additional
+* GTK is always included. Qt apps take their colors from Kaizian itself
+  (qtengine); Icons still reaches them. Dark Reader, Flatpak apps, Additional
   browsers, Icons and Additional Apps are optional. Additional Apps holds Thunderbird
   (off until you switch it on), Pear Desktop (YouTube Music) and Vesktop (Discord,
   off until you switch it on). Install the
@@ -157,7 +151,7 @@ sets in Settings > Appearance > Icons.
      not just the one that owned the window.
   3. **Sync.** A sync runs while they are all closed, for what can only be
      written then: Dark Reader in a browser profile, the additional browsers'
-     theming, Qt/KDE, and Pear's config if the app rewrote it on its way out.
+     theming, and Pear's config if the app rewrote it on its way out.
   4. **Relaunch.** Each comes back through its own installed launcher where
      one exists (the same systemd scope and wrapper script your launcher
      uses), in your session's environment. An app with no launcher is
@@ -177,27 +171,16 @@ sets in Settings > Appearance > Icons.
   theme changes, such as terminals and the shell. VS Code is listed: Kaizian
   writes its settings, but an open editor keeps its old colors until restarted.
 
-## Palette Sources
+## The palette
 
-**Kaizian:** The daemon installs `theme-set` and `font-set` hooks. Kaizian's own
-resolver answers, so derived shades match what Kaizian computes.
-
-**Standalone (plain Hyprland, Quickshell, etc.):**
-
-```bash
-hyprchroma palette --template > ~/.config/hyprchroma/palette.toml
-$EDITOR ~/.config/hyprchroma/palette.toml
-hyprchroma --force
-```
-
-Requires twenty named `#rrggbb` keys (`mode` is inferred from the background).
-This file overrides Kaizian if present. Use `palette --capture` to save the
-active palette and `palette --source` to verify the active source.
+The palette is your Kaizian theme's, as Kaizian's own resolver gives it
+(`kaizian theme color --all`), so derived shades match what Kaizian computes.
+The daemon installs `theme-set` and `font-set` hooks, so a theme change syncs
+at once.
 
 ## Requirements
 
-Requires a palette source (Kaizian or the TOML file). Without one, the daemon
-stops and changes nothing.
+Without a theme Kaizian can resolve, the daemon stops and changes nothing.
 
 | Dependency | Needed for | If missing |
 |---|---|---|
@@ -222,9 +205,8 @@ The daemon runs rootless, modifying only files in your home directory.
 
 * **GTK:** Injects a single `@import` line at the top of `gtk.css` to load
   generated colors from `hyprchroma.css`. Custom overrides remain intact.
-* **KDE:** Edits `kdeglobals` in place, touching only the color sections
-  Theme Sync manages. Switching it off takes those back out and puts your own
-  values for them back; the rest of the file stays as it is.
+* **KDE icons** (Icons only): sets `[Icons] Theme` in `kdeglobals`, and puts
+  back what was there when switched off.
 * **Hooks:** a theme-set or font-set hook of your own that is already named
   `hyprchroma` is moved to `~/.local/state/hyprchroma/replaced-hooks/`, not
   overwritten.
@@ -269,10 +251,8 @@ Generated output is never included in backups.
 ```text
 ~/.config/gtk-{3,4}.0/hyprchroma.css   generated colors
 ~/.config/gtk-{3,4}.0/gtk.css          one @import line, nothing else
-~/.config/kdeglobals                   only the color sections
-~/.config/*rc                          only [UiSettings] ColorScheme
+~/.config/kdeglobals                   Icons only: [Icons] Theme
 ~/.config/YouTube Music/hyprchroma.css
-~/.local/share/color-schemes/Hyprchroma.colors
 ~/.local/{share,state}/hyprchroma/
 ~/.config/kaizian/hooks/{theme-set,font-set}.d/hyprchroma
 ~/.local/share/flatpak/overrides/global  Flatpak apps only, when switched on:
@@ -297,7 +277,6 @@ Theme Sync does not edit your Hyprland config. Bind your own keys in
 local om = "kaizian-shell org.kaizian.chroma"
 
 o.bind("SUPER + ALT + G", "Theme Sync: toggle GTK", om .. " toggleGtk")
-o.bind("SUPER + ALT + K", "Theme Sync: toggle Qt/KDE", om .. " toggleQtKde")
 o.bind("SUPER + ALT + D", "Theme Sync: toggle Dark Reader", om .. " toggleDarkReader")
 o.bind("SUPER + ALT + P", "Theme Sync: toggle Pear Desktop", om .. " togglePear")
 o.bind("SUPER + ALT + T", "Theme Sync: toggle Thunderbird", om .. " toggleThunderbird")

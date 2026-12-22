@@ -11,7 +11,7 @@ Item {
 
   // $XDG_CACHE_HOME/noblerunner; empty until the directory exists.
   property string cacheDir: ""
-  property bool ratesEnabled: true
+  property bool ratesEnabled: false
 
   property var rates: null          // {base, date, rates: {CODE: perBase}}
   property var zones: ({})          // IANA name -> minutes east of UTC

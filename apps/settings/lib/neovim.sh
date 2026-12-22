@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # -------------------------------------------------------------------- neovim
 
@@ -12,14 +12,14 @@
 #                       it makes Neovim refuse both
 #
 # Same rule as the other hand-written files: replace in place, append when absent.
-NVIM_DIR="${OMACONTROL_NVIM_DIR:-$HOME_DIR/.config/nvim}"
+NVIM_DIR="${KAIZIAN_SETTINGS_NVIM_DIR:-$HOME_DIR/.config/nvim}"
 
 nvim_is_lazyvim() {
   grep -qsE '^[^-]*LazyVim/LazyVim' "$NVIM_DIR/init.lua" "$NVIM_DIR/lua/config/lazy.lua"
 }
 
-if [[ -n ${OMACONTROL_NVIM_OPTIONS:-} ]]; then
-  NVIM_OPTIONS=$OMACONTROL_NVIM_OPTIONS
+if [[ -n ${KAIZIAN_SETTINGS_NVIM_OPTIONS:-} ]]; then
+  NVIM_OPTIONS=$KAIZIAN_SETTINGS_NVIM_OPTIONS
 elif nvim_is_lazyvim || { [[ -f $NVIM_DIR/lua/config/options.lua ]] \
      && grep -qsE '^[^-]*require.*config[./]options' "$NVIM_DIR/init.lua"; }; then
   NVIM_OPTIONS=$NVIM_DIR/lua/config/options.lua
@@ -138,8 +138,8 @@ nvim_write() {
 
   # The line arrives through the environment: `awk -v` runs escape sequences,
   # so the \" jq just wrote came back out as a bare quote and broke the Lua.
-  OMACONTROL_LINE="vim.opt.$key = $formatted" awk -v key="$key" '
-    BEGIN { line = ENVIRON["OMACONTROL_LINE"] }
+  KAIZIAN_SETTINGS_LINE="vim.opt.$key = $formatted" awk -v key="$key" '
+    BEGIN { line = ENVIRON["KAIZIAN_SETTINGS_LINE"] }
     {
       lines[NR] = $0
       if ($0 !~ /^[ \t]*--/ && $0 ~ "^[ \t]*vim\\.(opt|o)\\." key "[ \t]*=") last = NR
@@ -175,7 +175,7 @@ app_cmd() {
       local spec type scope
       # Matched as typed, not through `awk -v`, whose escapes would let a
       # backslashed key pass for one it is not.
-      spec=$(tmux_schema | OMACONTROL_KEY=$key awk -F'\t' '$1 == ENVIRON["OMACONTROL_KEY"] { print $2 "\t" $4 }')
+      spec=$(tmux_schema | KAIZIAN_SETTINGS_KEY=$key awk -F'\t' '$1 == ENVIRON["KAIZIAN_SETTINGS_KEY"] { print $2 "\t" $4 }')
       [[ -n $spec ]] || die "unknown tmux setting '$key'"
       type=${spec%%$'\t'*}
       scope=${spec##*$'\t'}
@@ -184,17 +184,17 @@ app_cmd() {
       before_tmux=$(setting_value_now "tmux:$key")
       tmux_write "$key" "$value" "$type" "$scope"
       # Written from the window, so the window can say so and put it back.
-      [[ ${OMACONTROL_TRACKING:-1} == 1 ]] && track_write "tmux:$key" "$value" "$before_tmux"
+      [[ ${KAIZIAN_SETTINGS_TRACKING:-1} == 1 ]] && track_write "tmux:$key" "$value" "$before_tmux"
       true ;;
     nvim/state) nvim_state ;;
     nvim/set)
       local type
-      type=$(nvim_schema | OMACONTROL_KEY=$key awk -F'\t' '$1 == ENVIRON["OMACONTROL_KEY"] { print $2 }')
+      type=$(nvim_schema | KAIZIAN_SETTINGS_KEY=$key awk -F'\t' '$1 == ENVIRON["KAIZIAN_SETTINGS_KEY"] { print $2 }')
       [[ -n $type ]] || die "unknown neovim setting '$key'"
       local before_nvim
       before_nvim=$(setting_value_now "nvim:$key")
       nvim_write "$key" "$value" "$type"
-      [[ ${OMACONTROL_TRACKING:-1} == 1 ]] && track_write "nvim:$key" "$value" "$before_nvim"
+      [[ ${KAIZIAN_SETTINGS_TRACKING:-1} == 1 ]] && track_write "nvim:$key" "$value" "$before_nvim"
       true ;;
     *) die "unknown app command '$app $action'" ;;
   esac

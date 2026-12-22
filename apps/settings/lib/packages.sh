@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 #
 # What apt has, what it is costing, and what it is waiting to do (Kaizian is Debian
 # underneath, so this reads dpkg and apt). Read-only apart from the housekeeping the
@@ -9,14 +9,13 @@
 # Knowing what is *available* means fetching the package lists, which is a network
 # round trip -- so it is cached, stamped, and never made because someone opened a page.
 
-PACKAGES_CACHE="${OMACONTROL_PACKAGES_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/updates.json}"
-PACKAGES_MAX_AGE=${OMACONTROL_PACKAGES_MAX_AGE:-3600}
+PACKAGES_CACHE="${KAIZIAN_SETTINGS_PACKAGES_CACHE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/settings/updates.json}"
 # How long a check may stand before the page makes one itself.
-PACKAGES_AUTO_AGE=${OMACONTROL_PACKAGES_AUTO_AGE:-86400}
+PACKAGES_AUTO_AGE=${KAIZIAN_SETTINGS_PACKAGES_AUTO_AGE:-86400}
 # A private copy of apt's package lists, refreshed without root and without apt's lock
 # so asking "what is waiting" never touches the
 # system's own lists.
-PACKAGES_LISTS="${OMACONTROL_PACKAGES_LISTS:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/omacontrol/apt-lists}"
+PACKAGES_LISTS="${KAIZIAN_SETTINGS_PACKAGES_LISTS:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/kaizian/settings/apt-lists}"
 APT_LOG=/var/log/apt/history.log
 
 # -------------------------------------------------------------- what is here
@@ -114,13 +113,6 @@ packages_kernels() {
 packages_pending_cached() {
   [[ -f $PACKAGES_CACHE ]] || { echo '{}'; return; }
   emit_json "$(read_file "$PACKAGES_CACHE")" '{}'
-}
-
-packages_stale() {
-  [[ ! -f $PACKAGES_CACHE ]] && return 0
-  local at
-  at=$(packages_pending_cached | jq -r '.checkedAt // 0' 2>/dev/null)
-  (( $(date +%s) - ${at:-0} > PACKAGES_MAX_AGE ))
 }
 
 packages_fetch() {
@@ -340,7 +332,6 @@ packages_cmd() {
     list) packages_all ;;
     refresh) packages_refresh ;;
     fetch) packages_fetch ;;
-    stale) packages_stale && echo true || echo false ;;
     info) shift; packages_info "${1:-}" ;;
     # Each of these happens in a terminal, where it says what it will do and asks.
     # kaizian-update and not apt: it takes one snapshot pair around the whole
@@ -348,15 +339,8 @@ packages_cmd() {
     update) live_refuse update
       setsid -f kaizian-launch-floating-terminal-with-presentation \
       kaizian-update >/dev/null 2>&1 ;;
-    clean) setsid -f kaizian-launch-floating-terminal-with-presentation \
-      "sudo apt clean" >/dev/null 2>&1 ;;
-    orphans) setsid -f kaizian-launch-floating-terminal-with-presentation \
-      "sudo apt autoremove --purge" >/dev/null 2>&1 ;;
-    # The configuration updates waiting beside yours, each shown as a diff.
-    conffiles) setsid -f kaizian-launch-floating-terminal-with-presentation \
-      "find /etc -maxdepth 3 \\( -name '*.dpkg-dist' -o -name '*.dpkg-new' -o -name '*.ucf-dist' \\) -print -exec sh -c 'diff -u \"\${1%.*}\" \"\$1\"' _ {} \\; | less -R" >/dev/null 2>&1 ;;
     remove) shift
-      [[ -n ${1:-} ]] || die "usage: omacontrol packages remove <name>"
+      [[ -n ${1:-} ]] || die "usage: settings-helper packages remove <name>"
       setsid -f kaizian-launch-floating-terminal-with-presentation \
         "sudo apt purge $(printf '%q' "$1")" >/dev/null 2>&1 ;;
     # Pick from the packages that were asked for (a dependency is not one to remove
@@ -364,12 +348,11 @@ packages_cmd() {
     pick) setsid -f kaizian-launch-floating-terminal-with-presentation \
       "apt-mark showmanual | fzf -m --prompt='Remove> ' | xargs -r -o sudo apt purge" >/dev/null 2>&1 ;;
     site) shift
-      [[ -n ${1:-} ]] || die "usage: omacontrol packages site <name>"
+      [[ -n ${1:-} ]] || die "usage: settings-helper packages site <name>"
       local url
       url=$(capture dpkg-query -W -f='${Homepage}' -- "$1" | head -n1)
       [[ $url == http://* || $url == https://* ]] || die "no web page for $1"
       setsid -f xdg-open "$url" >/dev/null 2>&1 ;;
-    log) setsid -f kaizian-launch-tui "less +G $APT_LOG" >/dev/null 2>&1 ;;
-    *) die "usage: omacontrol packages poll|list|refresh|fetch|stale|info <name>|update|clean|orphans|conffiles|remove <name>|pick|site <name>|log" ;;
+    *) die "usage: settings-helper packages poll|list|refresh|fetch|info <name>|update|remove <name>|pick|site <name>" ;;
   esac
 }

@@ -15,7 +15,7 @@ import "ui" as Ui
 // and ~/.XCompose.
 //
 // The window never parses or rewrites those files itself. It reads one JSON
-// document from bin/omacontrol and sends every change back as a `set` call;
+// document from bin/settings-helper and sends every change back as a `set` call;
 // that script owns hyprctl, the kaizian commands, the generated Lua, and the
 // one-time backup taken before any hand-written file is touched.
 Item {
@@ -66,7 +66,7 @@ Item {
   readonly property string fontFamily: Style.font.family
 
   // Decoded, or a home directory with a space in it runs a path with %20 in it.
-  readonly property string helperPath: decodeURIComponent(String(Qt.resolvedUrl("bin/omacontrol")).replace(/^file:\/\//, ""))
+  readonly property string helperPath: decodeURIComponent(String(Qt.resolvedUrl("bin/settings-helper")).replace(/^file:\/\//, ""))
 
   // ---------------- state --------------------------------------------------
   property var state: ({})
@@ -99,7 +99,7 @@ Item {
   }
 
   function lockscreenCall(fn, args) {
-    var argv = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
+    var argv = ["env", "KAIZIAN_SETTINGS_WRITE=1", "bash", root.helperPath, "lockscreen", "call", String(fn)].concat((args || []).map(String))
     var queue = callLockscreenProc.queue.slice()
     // A setter with one value (setWakeGrace 1250, setBlankDelay 60000) still waiting is
     // replaced by the newer value, as the apply queue merges a setting: six arrow presses
@@ -352,7 +352,7 @@ Item {
   // A question with two ways forward passes `other`: { text, action } for the second
   // button, which also answers Escape and a click beside the dialog; neither is drawn as
   // a warning.
-  // The helpers that run as long as a page is shown (`omacontrol state|audio|power watch`)
+  // The helpers that run as long as a page is shown (`settings-helper state|audio|power watch`)
   // hear TERM when this window goes, however it goes, killed with SIGKILL too
   // (setpriv: the parent-death signal), and take everything they started with them
   // (watch_run in lib/core.sh).
@@ -629,18 +629,6 @@ Item {
     if (days > 0) return days + " d" + (hours > 0 ? " " + hours + " h" : "")
     if (hours > 0) return hours + " h" + (minutes > 0 ? " " + minutes + " m" : "")
     return minutes + " m"
-  }
-
-  // What the switch says underneath itself: the devices in hand, or why there
-  // are none.
-  readonly property string bluetoothSummary: {
-    if (bluetooth.available === false) return "No Bluetooth adapter"
-    if (bluetooth.powered !== true) return "Off"
-    var devices = bluetooth.devices !== undefined ? bluetooth.devices : []
-    var names = []
-    for (var i = 0; i < devices.length; i++)
-      if (devices[i].connected) names.push(devices[i].name !== "" ? devices[i].name : devices[i].address)
-    return names.length === 0 ? "Nothing connected" : "Connected to " + names.join(", ")
   }
 
   // While the Network page is open it polls Wi-Fi on its own, far more often
@@ -943,7 +931,6 @@ Item {
   // Which workspace an application opens on: the applications that can be
   // picked, and the rules in force for the ones already bound.
   readonly property var workspaces: state.workspaces !== undefined ? state.workspaces : ({})
-  readonly property var workspaceApps: workspaces.apps !== undefined ? workspaces.apps : []
   readonly property var workspaceRules: workspaces.rules !== undefined ? workspaces.rules : []
   readonly property var workspaceSetups: workspaces.setups !== undefined ? workspaces.setups : []
   property string bindingFilter: ""
@@ -991,11 +978,6 @@ Item {
   readonly property var zones: state.zones !== undefined ? state.zones : ({})
   readonly property var zonesValues: zones.values !== undefined ? zones.values : ({})
 
-  function zonesValue(key, fallback) {
-    var value = zonesValues ? zonesValues[key] : undefined
-    return value === undefined || value === null ? fallback : value
-  }
-
   function setZones(key, value) { set("zones:" + key, Array.isArray(value) ? value.join(",") : value) }
 
   readonly property var nvim: state.nvim !== undefined ? state.nvim : ({})
@@ -1037,22 +1019,6 @@ Item {
     return out
   }
 
-  // Menu entries can ask for Kaizian's own icon font. Asking Qt for the family
-  // by name is not enough — a stale user-installed kaizian.ttf with a single
-  // glyph shadows the complete system copy, and the icons come out blank — so
-  // the helper resolves which file actually carries the glyphs and this loads
-  // that file directly. Falling back to the family name keeps a system without
-  // fontconfig from losing the icons entirely.
-  readonly property string kaizianFontPath: state.iconFonts && state.iconFonts.kaizian
-    ? String(state.iconFonts.kaizian) : ""
-  readonly property string kaizianFontFamily: kaizianFontLoader.status === FontLoader.Ready
-    && kaizianFontLoader.font.family !== "" ? kaizianFontLoader.font.family : "kaizian"
-
-  FontLoader {
-    id: kaizianFontLoader
-    source: root.kaizianFontPath !== "" ? "file://" + root.kaizianFontPath : ""
-  }
-
   // Which Hyprland settings this window has written, and the way to hand one
   // back. Anything not in this list is showing a value the system supplies,
   // which is not ours to reset.
@@ -1073,24 +1039,6 @@ Item {
   // Both families: a Hyprland key is dropped, anything else is written back
   // the way it was found. The helper knows which is which.
   function resetSetting(key) { run(["reset", key]) }
-
-  // Whether this window is itself behind its remote. The cached answer draws
-  // the header at once; the check behind it corrects the cache a moment later.
-  readonly property var selfUpdate: state.selfUpdate !== undefined ? state.selfUpdate : ({})
-  readonly property int selfBehind: selfUpdate.behind !== undefined ? Number(selfUpdate.behind) : 0
-  readonly property string selfId: selfUpdate.id !== undefined ? String(selfUpdate.id) : ""
-  // Read from the manifest, which is where a version is decided; the title
-  // shows nothing until the state arrives rather than a number to correct.
-  readonly property string selfVersion: selfUpdate.version !== undefined ? String(selfUpdate.version) : ""
-
-  Process {
-    id: selfCheckProcess
-    command: ["bash", root.helperPath, "plugin", "self-check"]
-    // Once per opening, and never on the path of anything the user is waiting
-    // for: a fetch is a network round trip.
-    running: false
-    onRunningChanged: if (!running) Qt.callLater(function() { root.refresh() })
-  }
 
   // ---------------- search --------------------------------------------------
   //
@@ -1276,7 +1224,7 @@ Item {
       }
       out.push(entry)
     }
-    return JSON.stringify({ page: root.pageId, loaded: root.loaded, scroll: bodyScroll.contentY, busy: root.busy || callLockscreenProc.running,
+    return JSON.stringify({ page: root.pageId, pageReady: bodyLoader.status === Loader.Ready, loaded: root.loaded, scroll: bodyScroll.contentY, busy: root.busy || callLockscreenProc.running,
                             queued: root.applyQueue.length + callLockscreenProc.queue.length, rows: out })
   }
 
@@ -1335,12 +1283,6 @@ Item {
       bodyScroll.contentY = Math.round(Math.min(Math.max(0, bodyScroll.contentHeight - bodyScroll.height),
                                                 bottom - bodyScroll.height))
   }
-
-  // The list column holds one rail's pages — six at most, and Apps' seven
-  // under two headings — so it fits without scrolling, and the arithmetic that
-  // used to scroll a twenty-six row rail to the cursor went with it.
-  readonly property real listRowHeight: Style.spacing.controlHeight + Style.space(4)
-  readonly property real listRowGap: Style.space(2)
 
   function navActivate() {
     if (navInSidebar) {
@@ -1523,7 +1465,7 @@ Item {
   function startApply(args) {
     root.busy = true
     root.lastArgs = args
-    applyProc.command = ["env", "OMACONTROL_WRITE=1", "bash", root.helperPath].concat(args)
+    applyProc.command = ["env", "KAIZIAN_SETTINGS_WRITE=1", "bash", root.helperPath].concat(args)
     applyProc.running = true
   }
 
@@ -1589,7 +1531,7 @@ Item {
       case "bar": return ["bar"]
       case "pocket": return ["pocket"]
       case "layout": return ["systemLayout", "bar", "hypr"]
-      case "plugin": return ["plugins", "pluginUpdates", "selfUpdate"]
+      case "plugin": return ["plugins", "pluginUpdates"]
       case "keys": return ["bindings"]
       case "workspaces": return ["workspaces"]
       case "compose": return ["compose"]
@@ -1634,11 +1576,8 @@ Item {
       || command === "packages" || command === "apps" || command === "usage"
       || command === "themesync" || command === "icons"
       || command === "about"
-      // Opening an editor changes nothing until the editor is closed.
-      || command === "hosts"
-      // Starting the migration only detaches it; the Overview poll is what
-      // hears how it went.
-      || command === "migrate"
+      // Opening an editor, or a terminal for an install, changes nothing until it is closed.
+      || command === "hosts" || command === "lockscreen"
       // Brightness is the screen in front of you and nothing this window holds.
       || command === "display"
   }
@@ -1768,7 +1707,7 @@ Item {
   // ---------------- changes made elsewhere ----------------------------------
   // The System Menu, kaizian-layout and kaizian bar change the layout without this window:
   // a preset or saved layout loaded, a saved layout added, renamed or deleted, the bar, the
-  // dock, the window mode or the title bar set. One watcher in omacontrol follows the files
+  // dock, the window mode or the title bar set. One watcher in the helper follows the files
   // they write and names the slices to read again, for every page at once.
   //
   // This window's own writes come through it too, and are left to the reads that follow
@@ -1986,15 +1925,12 @@ Item {
     "lockscreen": "Design",
     "lockscreen.look": "Look & Unlock",
     "lockscreen.security": "Screen & Security",
-    "lockscreen.boot": "Boot & Explorer"
+    "lockscreen.boot": "Boot & More"
   })
 
   // Which item is open. Driven by the page rather than held on its own: an
   // item that could disagree with the page on screen is one that will.
   readonly property var openItem: itemOf(pageId)
-  // The pages under it, shown indented while it is open — and only when there
-  // is more than one, since an item that is a page needs no list of itself.
-  readonly property var openItemPages: openItem.pages.length > 1 ? itemPages(openItem) : []
 
   // Every page in sidebar order, which is what the arrows walk.
   readonly property var orderedPages: {
@@ -2307,17 +2243,6 @@ Item {
             font.pixelSize: Style.font.title
             font.bold: true
           }
-
-          // A number in the name's own weight would be read as part of it.
-          Text {
-            textFormat: Text.PlainText
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.selfVersion !== ""
-            text: root.selfVersion
-            color: root.muted
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-          }
         }
 
         Row {
@@ -2325,32 +2250,6 @@ Item {
           anchors.rightMargin: Style.spacing.panelPadding
           anchors.verticalCenter: parent.verticalCenter
           spacing: Style.space(8)
-
-          // Beside the count rather than at the foot of the sidebar: being
-          // behind is a fact about the window, like what it has changed, and
-          // the foot of a long menu is the last place anyone reads.
-          Text {
-            textFormat: Text.PlainText
-            anchors.verticalCenter: parent.verticalCenter
-            visible: !root.busy && root.loaded && root.selfBehind > 0
-            text: "\uf0e7  Update available ("
-              + (root.selfBehind === 1 ? "1 commit behind" : root.selfBehind + " commits behind") + ")"
-            color: root.accent
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-            font.bold: true
-            font.underline: updateMouse.containsMouse
-            rightPadding: Style.space(8)
-
-            MouseArea {
-              id: updateMouse
-              anchors.fill: parent
-              anchors.margins: -Style.space(4)
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: if (root.selfId !== "") root.run(["plugin", "update", root.selfId])
-            }
-          }
 
           // What has changed is a fact about the window, not about the page
           // on screen — the live pages change nothing this window tracks, and
@@ -2977,10 +2876,7 @@ Item {
     }
   }
 
-  // ---------------- sections ----------------------------------------------
-
-
-  // The bar's centre section is anchored on a widget id; offer the ids the
+  // The bar's center section is anchored on a widget id; offer the ids the
   // user actually has in their bar rather than a hardcoded list.
   function barWidgetIds() {
     var ids = []
@@ -2991,8 +2887,4 @@ Item {
     }
     return ids
   }
-
-  // ---------------- shared row components ----------------------------------
-
-
 }

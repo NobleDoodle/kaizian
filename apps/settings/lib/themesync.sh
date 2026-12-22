@@ -62,19 +62,19 @@ themesync_cmd() {
     framework)
       [[ $THEMESYNC_TARGETS == *" ${2:-} "* ]] || { echo "themesync: no framework ${2:-}" >&2; return 2; }
       case ${3:-} in on) on=true ;; off) on=false ;; *) echo "themesync: on or off" >&2; return 2 ;; esac
-      "$THEMESYNC_BIN" --target="$2" --set-enabled="$on" --notify
+      "$THEMESYNC_BIN" --target="$2" --set-enabled="$on"
       ;;
     refresh)
       local target=${2:-all}
       [[ $target == all || $THEMESYNC_TARGETS == *" $target "* ]] || { echo "themesync: no framework $target" >&2; return 2; }
-      "$THEMESYNC_BIN" --target="$target" --force --notify
+      "$THEMESYNC_BIN" --target="$target" --force
       ;;
     restart-mode)
       [[ ${2:-} == confirm || ${2:-} == off ]] || { echo "themesync: confirm or off" >&2; return 2; }
       "$THEMESYNC_BIN" --restart-mode="$2"
       ;;
-    restart-stale) "$THEMESYNC_BIN" restart-stale --notify ;;
+    restart-stale) "$THEMESYNC_BIN" restart-stale ;;
     dismiss-stale) "$THEMESYNC_BIN" dismiss-stale ;;
-    *) echo "Usage: omacontrol themesync poll|framework|refresh|restart-mode|restart-stale|dismiss-stale" >&2; return 2 ;;
+    *) echo "Usage: settings-helper themesync poll|framework|refresh|restart-mode|restart-stale|dismiss-stale" >&2; return 2 ;;
   esac
 }

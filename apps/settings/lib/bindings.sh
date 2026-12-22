@@ -1,4 +1,4 @@
-# Part of Kaizian Settings. Sourced by bin/omacontrol; not run on its own.
+# Part of Kaizian Settings. Sourced by bin/settings-helper; not run on its own.
 
 # --------------------------------------------------------------- keybindings
 
@@ -7,10 +7,9 @@
 # Kaizian Settings adds or disables is kept in its store and rendered into a marked
 # block at the end of the user's bindings file — the rest of that file, which
 # is theirs, is never parsed or rewritten.
-BINDINGS_LUA="${OMACONTROL_BINDINGS_LUA:-$HYPR_DIR/bindings.lua}"
-BINDINGS_CONF="${OMACONTROL_BINDINGS_CONF:-$HYPR_DIR/bindings.conf}"
-BINDINGS_BEGIN="-- >>> omacontrol bindings (generated; edit them in Kaizian Settings)"
-BINDINGS_END="-- <<< omacontrol bindings"
+BINDINGS_LUA="${KAIZIAN_SETTINGS_BINDINGS_LUA:-$HYPR_DIR/bindings.lua}"
+BINDINGS_BEGIN="-- >>> kaizian-settings bindings (generated; edit them in Kaizian Settings)"
+BINDINGS_END="-- <<< kaizian-settings bindings"
 
 # Normalised so "super+shift+r", "SUPER + SHIFT + R" and "Super Shift R" are
 # one binding rather than three.
@@ -20,68 +19,24 @@ keys_normalise() {
 
 bindings_store() { read_store | jq -c '.bindings // {added: [], disabled: []}'; }
 
-BINDINGS_SCHEMA=1
-
-# Schema 1: a binding is stored as typed. Before it, keys, descriptions and
-# commands were stored Lua-escaped, because the Lua renderer pasted them
-# between bare quotes — and the .conf renderer, which reads the same fields and
-# wants no escaping at all, came out right only because `awk -v` stripped it
-# back off on the way out. The old escaping doubled backslashes and then put
-# one before each quote, so undoing it in the opposite order is exact.
-#
-# Not idempotent: each run halves the backslashes again, so only the flag
-# stands between a store and a second unescape. A flag that is not a number is
-# taken as already done for the same reason. It runs only before a change,
-# never from bindings_state: the state read runs its producers in parallel,
-# and a store write in there races monitor_migrate's own and undoes it.
-bindings_migrate() {
-  local current schema next
-  current=$(read_store)
-  schema=$(jq -r '(.bindingsSchema // 0)' <<<"$current")
-  [[ $schema =~ ^[0-9]+$ ]] || return 0
-  ((schema >= BINDINGS_SCHEMA)) && return 0
-
-  next=$(jq -c '
-    def unescape: if type == "string"
-      then gsub("\\\\\""; "\"") | gsub("\\\\\\\\"; "\\") else . end;
-    if .bindings then
-      .bindings.added = ((.bindings.added // [])
-          | map(.keys |= unescape | .description |= unescape | .command |= unescape))
-      | .bindings.disabled = ((.bindings.disabled // []) | map(unescape))
-    else . end
-    | .bindingsSchema = $v' --argjson v "$BINDINGS_SCHEMA" <<<"$current") \
-    || die "failed to update $STORE"
-  write_file "$STORE" managed <<<"$next" || die "failed to write $STORE"
-}
-
 render_bindings() {
-  local store target begin_line body
+  local store target=$BINDINGS_LUA body
   store=$(bindings_store)
-
-  target=$BINDINGS_LUA
-  [[ -f $BINDINGS_LUA ]] || { [[ -f $BINDINGS_CONF ]] && target=$BINDINGS_CONF; }
   [[ -f $target ]] || return 0
 
-  if [[ $target == *.lua ]]; then
-    body=$(jq -r '
-      ((.disabled // [])[] | "hl.unbind(" + (. | @json) + ")"),
-      ((.added // [])[] | "o.bind(" + (.keys | @json) + ", " + (.description | @json)
-        + ", " + (.command | @json) + ")")
-    ' <<<"$store")
-  else
-    body=$(jq -r '
-      ((.disabled // [])[] | "unbind = " + (. | sub(" \\+ (?<k>[A-Z0-9_]+)$"; ", \(.k)") | sub(" \\+ "; " "; "g"))),
-      ((.added // [])[] | "bindd = " + (.keys | sub(" \\+ (?<k>.+)$"; ", \(.k)") | sub(" \\+ "; " "; "g")) + ", " + .description + ", exec, " + .command)
-    ' <<<"$store")
-  fi
+  body=$(jq -r '
+    ((.disabled // [])[] | "hl.unbind(" + (. | @json) + ")"),
+    ((.added // [])[] | "o.bind(" + (.keys | @json) + ", " + (.description | @json)
+      + ", " + (.command | @json) + ")")
+  ' <<<"$store")
 
   backup_once "$target"
 
   # The block is rewritten whole; everything outside it is copied through.
   # The body arrives through the environment: `awk -v` runs escape sequences,
   # so the \" in a quoted command came back out as a bare quote.
-  OMACONTROL_BODY=$body awk -v begin_marker="$BINDINGS_BEGIN" -v end_marker="$BINDINGS_END" '
-    BEGIN { inside = 0; seen = 0; body = ENVIRON["OMACONTROL_BODY"] }
+  KAIZIAN_SETTINGS_BODY=$body awk -v begin_marker="$BINDINGS_BEGIN" -v end_marker="$BINDINGS_END" '
+    BEGIN { inside = 0; seen = 0; body = ENVIRON["KAIZIAN_SETTINGS_BODY"] }
     # With nothing left to generate the block goes away entirely, rather
     # than leaving a pair of markers around nothing.
     $0 == begin_marker { inside = 1; seen = 1; if (body != "") { print; print body } next }
@@ -167,7 +122,6 @@ bindings_state() {
 
 keys_cmd() {
   local action=${1:-} keys=${2:-} description=${3:-} command=${4:-}
-  case $action in add|remove|disable) bindings_migrate ;; esac
   case $action in
     list) bindings_state ;;
     add)
