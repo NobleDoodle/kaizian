@@ -32,7 +32,7 @@ Item {
   IpcHandler {
     // Deregister while the QML context exists (Quickshell 0.3.0: see ShellIpc.qml).
     Component.onDestruction: enabled = false
-    target: "org.kaizian.chroma"
+    target: "org.kaizian.theme-sync"
     function open(): void { root.openSettings() }
 
     function toggleGtk(): void { root.toggleTarget("gtk") }

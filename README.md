@@ -64,7 +64,7 @@ Switching your **default file manager** updates folder opens (`inode/directory`)
 
 ## Key Features
 
-- **Theme Sync (`org.kaizian.chroma`) & 27 Curated Themes** — Four original Kaizian themes (`kaizian`, `joyful`, `verdant`, `scotch`) alongside 23 curated community themes, each previewed on a real sandboxed Kaizian desktop (`kaizian theme preview <slug>`). Theme Sync keeps GTK, Qt/KDE, browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons synchronized with your palette.
+- **Theme Sync (`org.kaizian.theme-sync`) & 27 Curated Themes** — Four original Kaizian themes (`kaizian`, `joyful`, `verdant`, `scotch`) alongside 23 curated community themes, each previewed on a real sandboxed Kaizian desktop (`kaizian theme preview <slug>`). Theme Sync keeps GTK, Qt/KDE, browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons synchronized with your palette.
 - **Built-in Settings (`kaizian-settings`)** — A standalone, theme-aware Quickshell control center covering Network, Bluetooth, Appearance, Effects, Bar, System Layout, Windows, Workspaces, Keybindings, Input, Sound, Displays, Power, Idle & Lockscreen, Security, Storage & Snapshots, Processes, Date & Time, Default Apps, Apps, Packages (`apt`/`dpkg`), Plugins, Usage, and Configs — with live search and undo.
 - **First-Login Welcome (`kaizian-welcome`)** — Walks you through your layout, browser, file manager, terminal, shell, editor, media player, image viewer, AI, and offline dictation on first sign-in without forcing any single workflow.
 - **System Layout Switcher (`kaizian-layout`)** — Switch instantaneously between 8 bar, dock, and taskbar geometries, toggle tiling vs. floating defaults, and choose floating or pinned bar styles at three icon scales.

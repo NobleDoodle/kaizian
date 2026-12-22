@@ -274,7 +274,7 @@ Theme Sync does not edit your Hyprland config. Bind your own keys in
 `~/.config/hypr/bindings.lua`:
 
 ```lua
-local om = "kaizian-shell org.kaizian.chroma"
+local om = "kaizian-shell org.kaizian.theme-sync"
 
 o.bind("SUPER + ALT + G", "Theme Sync: toggle GTK", om .. " toggleGtk")
 o.bind("SUPER + ALT + D", "Theme Sync: toggle Dark Reader", om .. " toggleDarkReader")

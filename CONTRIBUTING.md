@@ -52,7 +52,7 @@ Run the relevant checks before submitting a pull request:
 bash -n <file>
 
 # Theme Sync plugin checks
-make -C plugins/org.kaizian.chroma check
+make -C plugins/org.kaizian.theme-sync check
 
 # Verify every mapped Debian package resolves in trixie / trixie-backports
 tests/check-packages.sh

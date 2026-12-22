@@ -398,7 +398,7 @@ fi
 if [[ $tree == "$REPO/base" ]]; then
     sj=$REPO/base/config/kaizian/shell.json findings=""
     [[ $(jq -r '.bar.id' "$sj") == io.github.nobledoodle.buoybar ]] || findings+="bar.id is not the Buoybar"$'\n'
-    for p in org.kaizian.runner org.kaizian.dock org.kaizian.chroma org.kaizian.lockscreen; do
+    for p in org.kaizian.runner org.kaizian.dock org.kaizian.theme-sync org.kaizian.lockscreen; do
         jq -e --arg p "$p" 'any(.plugins[]?; .id == $p)' "$sj" >/dev/null || findings+="plugins[] lacks $p"$'\n'
     done
     sjtmp=$(mktemp)

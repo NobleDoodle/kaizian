@@ -22,6 +22,15 @@ JSON
 chmod 600 "$home/dotfiles/shell.json"
 ln -s ../../dotfiles/shell.json "$home/.config/kaizian/shell.json"
 echo '{"version":1,"bar":{"layout":{"right":[{"id":"jrmmhm.pocket","members":[]}]}}}' >"$home/.config/kaizian/layouts/work.json"
+mkdir -p "$home/.config/hypr"
+cat >"$home/dotfiles/bindings.lua" <<'LUA'
+local om = "kaizian-shell org.kaizian.chroma"
+o.bind("SUPER + ALT + G", "Theme Sync: GTK", om .. " toggleGtk")
+o.bind("SUPER + ALT + R", "refresh", "kaizian-shell org.kaizian.chroma refresh; kaizian-shell org.kaizian.chroma open")
+-- org.kaizian.chromatic is someone else's
+LUA
+chmod 640 "$home/dotfiles/bindings.lua"
+ln -s ../../dotfiles/bindings.lua "$home/.config/hypr/bindings.lua"
 
 run; is "the migration succeeds" 0 $?
 sj=$home/dotfiles/shell.json
@@ -29,11 +38,17 @@ is "shell.json stays a link to the dotfile" yes "$([[ -L $home/.config/kaizian/s
 is "its mode is kept" 600 "$(stat -c %a "$sj")"
 is "Pocket's entries, bare and object" '[{"id":"kaizian.tray"},{"id":"org.kaizian.pocket","members":["kaizian.tray"],"pinned":"eDP-1"},"org.kaizian.pocket"]' "$(jq -c '.bar.layout.right' "$sj")"
 is "text that only mentions the id stays" "jrmmhm.pocket is the drawer" "$(jq -r '.note' "$sj")"
+is "Theme Sync's plugin entry" '["org.kaizian.theme-sync","org.kaizian.runner"]' "$(jq -c '[.plugins[].id]' "$sj")"
+bl=$home/dotfiles/bindings.lua
+is "keys bound to Theme Sync's IPC" 3 "$(grep -o 'org\.kaizian\.theme-sync' "$bl" | wc -l)"
+is "every one, side by side too" 0 "$(grep -c 'org\.kaizian\.chroma[^t]' "$bl")"
+is "a longer name is someone else's" 1 "$(grep -c 'org\.kaizian\.chromatic' "$bl")"
+is "the Lua file stays a link, its mode kept" "yes 640" "$([[ -L $home/.config/hypr/bindings.lua ]] && echo yes) $(stat -c %a "$bl")"
 is "a saved layout's Pocket" org.kaizian.pocket "$(jq -r '.bar.layout.right[0].id' "$home/.config/kaizian/layouts/work.json")"
 
-before=$(md5sum "$sj" "$home/.config/kaizian/layouts/work.json")
+before=$(md5sum "$sj" "$bl" "$home/.config/kaizian/layouts/work.json")
 run; is "a second run succeeds" 0 $?
-is "a second run changes nothing" "$before" "$(md5sum "$sj" "$home/.config/kaizian/layouts/work.json")"
+is "a second run changes nothing" "$before" "$(md5sum "$sj" "$bl" "$home/.config/kaizian/layouts/work.json")"
 
 new_home
 run; is "an account with no Kaizian config is left alone" 0 $?

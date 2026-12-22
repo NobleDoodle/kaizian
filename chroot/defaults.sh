@@ -114,7 +114,7 @@ defaults_chroma_deps() {
     done
     ((${#missing[@]} == 0)) || die "Theme Sync's icon sets are incomplete: ${missing[*]}"
     # The engine itself, as its Makefile installs it, on for every user.
-    make -s -C "$HERE/plugins/org.kaizian.chroma" install PREFIX=/usr >/dev/null
+    make -s -C "$HERE/plugins/org.kaizian.theme-sync" install PREFIX=/usr >/dev/null
     systemctl --global enable hyprchromad.service >/dev/null 2>&1 || warn "hyprchromad.service not enabled"
     command -v hyprchroma >/dev/null || die "hyprchroma did not install"
 }

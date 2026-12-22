@@ -23,7 +23,7 @@ Replies happen directly inside the private advisory thread. Once a fix is releas
 Kaizian spans the live installer, Debian 13 system assembly, desktop shell plugins, and package installers. Issues worth reporting include:
 
 - Privilege escalation or unsafe root actions in `install.sh`, `chroot/`, `sudoers` rules, polkit policies, `apt-snapper`, `limine-snapper-sync`, `kaizian-browser-wrap`, or package/vendor-repository installers (`pkg/`).
-- Command or argument injection through theme names, palette files, desktop entries, filenames, IPC handlers (`kaizian-settings`, `kaizian-welcome`, `kaizian-layout`, shell plugins), or Theme Sync (`org.kaizian.chroma`) hooks.
+- Command or argument injection through theme names, palette files, desktop entries, filenames, IPC handlers (`kaizian-settings`, `kaizian-welcome`, `kaizian-layout`, shell plugins), or Theme Sync (`org.kaizian.theme-sync`) hooks.
 - File writes, deletions, or symlink traversal outside documented user/state paths (especially across Theme Sync, `kaizian-settings`, `kaizian-welcome`, and `kaizian-layout`).
 - Bypasses of pinned SHA-256 digests, GPG key fingerprint checks (`pkg/repos/`, `pkg/install/`), or container build sandboxes (`extras/build.sh`).
 - Lockscreen (`org.kaizian.lockscreen`) or input handling bugs that bypass authentication, crash the shell, hang, or exhaust memory without bound.

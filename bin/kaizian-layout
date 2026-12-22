@@ -537,7 +537,7 @@ def write_shell_for_preset(spec):
     if not isinstance(plugins, list):
         plugins = shell["plugins"] = []
     # Theme Sync has no bar icon; its service still loads from plugins[].
-    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
+    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.theme-sync"):
         if not any(isinstance(p, dict) and p.get("id") == pid for p in plugins):
             plugins.append({"id": pid})
     atomic_write_json(shell_path, shell)
@@ -1171,7 +1171,7 @@ def cmd_load(raw):
         shell.pop("menu", None)
     plugins = shell.get("plugins") if isinstance(shell.get("plugins"), list) else []
     shell["plugins"] = plugins
-    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.chroma"):
+    for pid in ("org.kaizian.runner", "org.kaizian.dock", "org.kaizian.theme-sync"):
         if not any(isinstance(p, dict) and p.get("id") == pid for p in plugins):
             plugins.append({"id": pid})
 

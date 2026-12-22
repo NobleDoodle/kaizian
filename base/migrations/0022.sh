@@ -33,8 +33,26 @@ rename_plugin_id() {
   return 0
 }
 
+# The user's own Hyprland files (~/.config/hypr, keys bound to a plugin's IPC or command):
+# every whole word that is $1 becomes $2. Written where a link points, mode kept, and only a
+# file that names it.
+rename_in_hypr() {
+  local file target
+  while IFS= read -r -d '' file; do
+    target=$file
+    [[ -L $target ]] && target=$(realpath -- "$target")
+    [[ -f $target ]] && grep -qF -- "$1" "$target" || continue
+    OLD=$1 NEW=$2 perl -pi -e 's/(?<![A-Za-z0-9_.-])\Q$ENV{OLD}\E(?![A-Za-z0-9_.-])/$ENV{NEW}/g' -- "$target"
+  done < <(find "$config_home/hypr" -name '*.lua' \( -type f -o -type l \) -print0 2>/dev/null)
+  return 0
+}
+
 # Pocket: jrmmhm.pocket becomes org.kaizian.pocket.
 rename_plugin_id jrmmhm.pocket org.kaizian.pocket
+
+# Theme Sync: org.kaizian.chroma becomes org.kaizian.theme-sync, its IPC target too.
+rename_plugin_id org.kaizian.chroma org.kaizian.theme-sync
+rename_in_hypr org.kaizian.chroma org.kaizian.theme-sync
 
 kaizian-shell -q shell rescanPlugins 2>/dev/null || true
 exit 0

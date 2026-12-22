@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 #
 # Theme Sync: everything its old bar panel offered, for the Theme Sync page.
-# The work is hyprchroma's (the org.kaizian.chroma plugin's service); this
+# The work is hyprchroma's (the org.kaizian.theme-sync plugin's service); this
 # only reads what it keeps and calls it, with the same arguments the panel did.
 #
 #   themesync poll                       state of the service, frameworks, icons
@@ -17,8 +17,8 @@ themesync_state_dir() { printf '%s' "${XDG_STATE_HOME:-$HOME/.local/state}/hyprc
 
 # The user's copy of the plugin if they have one, else Kaizian's packaged one.
 themesync_plugin_dir() {
-  local user="$HOME/.config/kaizian/plugins/org.kaizian.chroma"
-  if [[ -d $user ]]; then printf '%s' "$user"; else printf '%s' "${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/org.kaizian.chroma"; fi
+  local user="$HOME/.config/kaizian/plugins/org.kaizian.theme-sync"
+  if [[ -d $user ]]; then printf '%s' "$user"; else printf '%s' "${KAIZIAN_PATH:-/usr/share/kaizian}/plugins/org.kaizian.theme-sync"; fi
 }
 
 # A JSON file of the service's, or {} when it is missing, unreadable or not
